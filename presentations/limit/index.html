@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.1 Предел</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 2.1 extras: limit pictures */
+.pic .band-y{fill:var(--y);fill-opacity:.16;stroke:none}
+.pic .band-x{fill:var(--x);fill-opacity:.16;stroke:none}
+.pic .edge-y{stroke:var(--y);stroke-width:1.5;stroke-dasharray:5 4}
+.pic .edge-x{stroke:var(--x);stroke-width:1.5;stroke-dasharray:5 4}
+.pic .hole{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.pic .hi-ok{fill:none;stroke:var(--r);stroke-width:6;stroke-linecap:round}
+.pic .hi-no{fill:none;stroke:var(--g);stroke-width:6;stroke-linecap:round}
+.pic .lx{fill:none;stroke:var(--x);stroke-width:4}
+.pic .ly{fill:none;stroke:var(--y);stroke-width:4}
+.pic .hole-x{fill:var(--surface);stroke:var(--x);stroke-width:2.5}
+.pic .hole-y{fill:var(--surface);stroke:var(--y);stroke-width:2.5}
+.pic .pty{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.status{font-weight:600}
+.status.ok{color:var(--r)}.status.no{color:var(--g)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 2.1</p>
+  <h1>Предел</h1>
+  <p class="lede">К какому числу подходят значения функции, когда аргумент подходит к точке, и почему для этого не важно, что происходит в самой точке. Строим понятие с нуля и строго: предел на числах, определение «эпсилон — дельта», односторонние пределы и случаи, когда предела нет, правила вычисления и неопределённость \(\frac00\), первый замечательный предел. В каждой части — разбор по шагам, таблица чисел и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <span class="here">2.1 · Предел</span>
+    <a href="../derivative/index.html"><span>2.2 · Производная</span></a>
+    <a href="../differentiation-rules/index.html"><span>2.3 · Правила дифференцирования</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Предел на числах</a><a href="#p2"><b>2</b>Эпсилон — дельта</a><a href="#p3"><b>3</b>Когда предела нет</a>
+    <a href="#p4"><b>4</b>Как считать</a><a href="#p5"><b>5</b>sin x / x</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Предел на числах</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p>Предел отвечает на вопрос: к какому числу подходят значения \(f(x)\), когда \(x\) подходит к точке \(a\)? Важно: сама точка \(a\) в вопросе не участвует. Функция может быть в ней не определена или равна чему угодно другому.</p>
+    <div class="box"><p class="lbl">Обозначение</p>
+      <div class="f">\[\lim_{x\to a}f(x)=L\]</div>
+      <p class="say" style="margin-top:4px">Читается: «предел \(f(x)\) при \(x\), стремящемся к \(a\), равен \(L\)». Пока неформально: \(f(x)\) сколь угодно близко к \(L\), если \(x\) достаточно близко к \(a\) и \(x\ne a\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Функция \(f(x)=\dfrac{x^2-1}{x-1}\): дырка в точке \(1\)</h3>
+    <p class="hint">Уменьшайте расстояние \(h\): <span class="cy">точка слева</span> \(1-h\) и <span class="cx">точка справа</span> \(1+h\) подбираются к высоте \(2\). В самой точке \(1\) значения нет.</p>
+    <div class="two">
+      <svg class="pic" id="hole" viewBox="0 0 380 300" aria-label="График с выколотой точкой"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="hh">h <input type="range" id="hh" min="0.05" max="1.5" step="0.05" value="0.8"><span class="num" id="hhv"></span></label></div>
+        <div class="read">
+          <div class="row cy"><b>слева: f(1 − h)</b><span class="num" id="h1"></span></div>
+          <div class="row cx"><b>справа: f(1 + h)</b><span class="num" id="h2"></span></div>
+          <div class="row"><b>расстояние до 2: |f(x) − 2|</b><span class="num" id="h3"></span></div>
+          <div class="row tot"><b>f(1)</b><span class="num cr">не определено</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(\displaystyle\lim_{x\to1}\frac{x^2-1}{x-1}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Подставить \(x=1\) нельзя — ищем, к чему подходят значения рядом.</p>
+      <ol class="sol">
+        <li><div><p class="why">Подстановка даёт неопределённость:</p>\[\frac{1-1}{1-1}=\frac00\]</div></li>
+        <li><div><p class="why">Раскладываем числитель:</p>\[x^2-1=(x-1)(x+1)\]</div></li>
+        <li><div><p class="why">При \(x\ne1\) сокращаем — это законно, ведь \(x=1\) не рассматривается:</p>\[f(x)=x+1\]</div></li>
+        <li><div><p class="why">Теперь \(x\to1\):</p>\[\lim_{x\to1}f(x)=1+1=\R2\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="near" style="margin-top:0">
+      <h3>Слева и справа</h3>
+      <p class="hint">\(f(1-h)=2-h\), \(f(1+h)=2+h\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(\displaystyle\lim_{x\to2}\frac{x^2-4}{x-2}\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="4.1"><p class="q">\(f(2{,}1)=\frac{4{,}41-4}{0{,}1}\)?</p><p class="exp">\(\frac{0{,}41}{0{,}1}=4{,}1\).</p></li>
+      <li data-ans="3.9"><p class="q">\(f(1{,}9)=\frac{3{,}61-4}{-0{,}1}\)?</p><p class="exp">\(\frac{-0{,}39}{-0{,}1}=3{,}9\).</p></li>
+      <li data-ans="4"><p class="q">При \(x\ne2\) дробь равна \(x+2\). Чему равен предел?</p><p class="exp">\(2+2=4\).</p></li>
+      <li data-ans="0.1"><p class="q">Расстояние до предела \(|f(2{,}1)-4|\)?</p><p class="exp">\(0{,}1\) — ровно столько же, сколько \(|x-2|\).</p></li>
+    </ol>
+    <p class="fin">Готово: значение в самой точке не нужно, важно только поведение рядом.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Определение «эпсилон — дельта»</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение (Коши)</p>
+      <p>\(\displaystyle\lim_{x\to a}f(x)=L\), если</p>
+      <div class="f">\[\forall\,\Y{\varepsilon}>0\ \ \exists\,\X{\delta}>0:\]</div>
+      <div class="f">\[0<|x-a|<\X{\delta}\ \Longrightarrow\ |f(x)-L|<\Y{\varepsilon}\]</div>
+    </div>
+    <p style="margin-top:14px"><b>Как игра.</b> Противник называет точность \(\Y{\varepsilon}\) — <span class="cy">полосу \((L-\varepsilon;\,L+\varepsilon)\)</span>. Вы отвечаете числом \(\X\delta\) — <span class="cx">окрестностью \((a-\delta;\,a+\delta)\)</span>, где все значения функции попадают в полосу. Если ответ находится для <b>любого</b> \(\varepsilon\), то \(L\) — предел. Условие \(0<|x-a|\) выбрасывает саму точку \(a\).</p>
+  </div>
+  <div class="fig">
+    <h3>Игра для \(f(x)=x^2\) у точки \(a=2\), \(L=4\)</h3>
+    <p class="hint">Задайте \(\varepsilon\), затем подберите \(\delta\). Кусок графика над <span class="cx">синей полосой</span> должен целиком лежать в <span class="cy">оранжевой</span>.</p>
+    <div class="two">
+      <svg class="pic" id="eps" viewBox="0 0 380 300" aria-label="Полосы эпсилон и дельта"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="ee">ε <input type="range" id="ee" min="0.2" max="4" step="0.1" value="2"><span class="num" id="eev"></span></label></div>
+        <div class="ctrl"><label for="ed">δ <input type="range" id="ed" min="0.05" max="1" step="0.05" value="0.6"><span class="num" id="edv"></span></label></div>
+        <div class="read">
+          <div class="row cx"><b>наибольшее |x² − 4| при |x − 2| &lt; δ</b><span class="num" id="e3"></span></div>
+          <div class="row cy"><b>допустимо: ε</b><span class="num" id="e4"></span></div>
+          <div class="row"><b>самый большой подходящий δ</b><span class="num" id="e5"></span></div>
+          <div class="row tot"><b>итог</b><span class="status" id="e6"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: доказать, что \(\displaystyle\lim_{x\to2}(3x+1)=7\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Для любого \(\varepsilon\) надо предъявить \(\delta\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Оцениваем отклонение от \(7\):</p>\[|f(x)-7|=|3x-6|=3\,|x-2|\]</div></li>
+        <li><div><p class="why">Хотим \(3|x-2|<\varepsilon\), то есть:</p>\[|x-2|<\frac\varepsilon3\]</div></li>
+        <li><div><p class="why">Значит, годится:</p>\[\delta=\R{\frac\varepsilon3}\]</div></li>
+        <li><div><p class="why">Например, \(\varepsilon=0{,}3\):</p>\[\delta=0{,}1:\quad|x-2|<0{,}1\ \Rightarrow\ |f(x)-7|<0{,}3\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="eps" style="margin-top:0">
+      <h3>Для \(x^2\) у точки \(2\): как \(\delta\) зависит от \(\varepsilon\)</h3>
+      <p class="hint">Наибольший подходящий \(\delta=\sqrt{4+\varepsilon}-2\) и более простой \(\delta=\min\!\left(1,\frac\varepsilon5\right)\) из доказательства ниже. Уменьшаем \(\varepsilon\) в 10 раз.</p>
+    </div>
+  </div>
+  <details class="box" style="margin-top:12px"><summary><b>Строгое доказательство для \(x^2\)</b> (нажмите)</summary>
+    <div class="f">\[|x^2-4|=|x-2|\cdot|x+2|\]</div>
+    <p>Если \(|x-2|<1\), то \(1<x<3\) и \(|x+2|<5\). Тогда \(|x^2-4|<5|x-2|\). Берём \(\delta=\min\!\left(1,\ \frac\varepsilon5\right)\): при \(0<|x-2|<\delta\) получаем \(|x^2-4|<5\cdot\frac\varepsilon5=\varepsilon\). ∎</p>
+  </details>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(\displaystyle\lim_{x\to3}(2x-1)=5\). Найдите \(\delta\) для \(\varepsilon=0{,}1\)</h3>
+    <p class="hint">Действуйте как в разборе.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">\(|f(x)-5|=|2x-6|=k\,|x-3|\). Чему равно \(k\)?</p><p class="exp">\(2\).</p></li>
+      <li data-ans="0.05"><p class="q">\(\delta=\varepsilon/k\) при \(\varepsilon=0{,}1\)?</p><p class="exp">\(0{,}1/2=0{,}05\).</p></li>
+      <li data-ans="0.08"><p class="q">Проверка: \(x=3{,}04\) (оно в окрестности). Чему равно \(|f(x)-5|\)?</p><p class="exp">\(|6{,}08-1-5|=0{,}08<0{,}1\ \checkmark\)</p></li>
+      <li data-ans="0.16"><p class="q">А если взять \(\delta=0{,}1\) и \(x=3{,}08\)?</p><p class="exp">\(0{,}16>0{,}1\): такой \(\delta\) слишком велик.</p></li>
+    </ol>
+    <p class="fin">Готово: \(\delta\) зависит от \(\varepsilon\) — чем точнее требование, тем ближе к \(a\) приходится держаться.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Односторонние пределы и когда предела нет</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box"><p class="lbl">Односторонние пределы</p>
+      <div class="f">\[\lim_{x\to a^-}f(x)\ \ (\text{только }x<a),\qquad\lim_{x\to a^+}f(x)\ \ (\text{только }x>a)\]</div>
+    </div>
+    <div class="box thm"><p class="lbl">Теорема</p>
+      <p>\(\lim_{x\to a}f(x)=L\) тогда и только тогда, когда оба односторонних предела существуют и оба равны \(L\).</p>
+    </div>
+    <div class="box warn"><p class="lbl">Три способа не иметь предела</p>
+      <p><b>Скачок:</b> \(\frac{|x|}{x}\) в нуле — слева \(-1\), справа \(1\). <b>Уход в бесконечность:</b> \(\frac1{x^2}\to+\infty\) — пишут \(\lim=\infty\), но конечного предела нет. <b>Колебания:</b> \(\sin\frac1x\) у нуля мечется между \(-1\) и \(1\) и ни к чему не подходит.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: есть ли \(\displaystyle\lim_{x\to0}\frac{|x|}{x}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Считаем пределы слева и справа отдельно.</p>
+      <ol class="sol">
+        <li><div><p class="why">Справа, \(x>0\): \(|x|=x\):</p>\[\frac{|x|}{x}=\X1\ \Rightarrow\ \lim_{x\to0^+}=\X1\]</div></li>
+        <li><div><p class="why">Слева, \(x<0\): \(|x|=-x\):</p>\[\frac{|x|}{x}=\Y{-1}\ \Rightarrow\ \lim_{x\to0^-}=\Y{-1}\]</div></li>
+        <li><div><p class="why">Сравниваем:</p>\[\X1\ne\Y{-1}\]</div></li>
+        <li><div><p class="why">По теореме:</p>\[\lim_{x\to0}\frac{|x|}{x}\ \ \R{\text{не существует}}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="inf" style="margin-top:0">
+      <h3>Ещё случай: \(f(x)=\frac1x\) у нуля</h3>
+      <p class="hint">Значения не подходят ни к какому числу, а уходят в \(\pm\infty\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2\) при \(x<2\) и \(f(x)=x+1\) при \(x\ge2\)</h3>
+    <p class="hint">Слева работает первая формула, справа — вторая.</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">\(\lim_{x\to2^-}f(x)\)?</p><p class="exp">\(2^2=4\).</p></li>
+      <li data-ans="3"><p class="q">\(\lim_{x\to2^+}f(x)\)?</p><p class="exp">\(2+1=3\). Пределы разные — общего предела нет.</p></li>
+      <li data-ans="2"><p class="q">При каком \(b\) правая часть \(x+b\) дала бы справа тоже \(4\)?</p><p class="exp">\(2+b=4\), \(b=2\). Тогда предел в точке \(2\) существует и равен \(4\).</p></li>
+    </ol>
+    <p class="fin">Готово: предел есть, только если «слева» и «справа» договорились.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Как считать пределы</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Арифметика пределов: если \(\lim f=A\), \(\lim g=B\)</p>
+      <div class="f">\[\lim(f\pm g)=A\pm B,\qquad\lim(f\,g)=A\,B,\qquad\lim\frac fg=\frac AB\ \ (B\ne0)\]</div>
+    </div>
+    <p style="margin-top:14px">Многочлены, корни, \(e^x\), \(\sin x\) <b>непрерывны</b>: для них \(\lim_{x\to a}f(x)=f(a)\) — достаточно подставить точку. Трудность начинается, когда подстановка даёт \(\frac00\): это не число, а сигнал «упрости выражение».</p>
+    <div class="box"><p class="lbl">Неопределённость \(\frac00\): два главных приёма</p>
+      <p><b>1. Разложить и сократить</b> общий множитель \((x-a)\): \(\frac{x^2-9}{x-3}=x+3\to6\).</p>
+      <p><b>2. Умножить на сопряжённое</b>, если мешает корень: \(\big(\sqrt u-c\big)\big(\sqrt u+c\big)=u-c^2\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(\displaystyle\lim_{x\to0}\frac{\sqrt{x+4}-2}{x}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Корень в числителе — значит, сопряжённое.</p>
+      <ol class="sol">
+        <li><div><p class="why">Подстановка:</p>\[\frac{\sqrt4-2}{0}=\frac00\]</div></li>
+        <li><div><p class="why">Умножаем числитель и знаменатель на \(\sqrt{x+4}+2\):</p>\[\frac{(x+4)-4}{x\,\big(\sqrt{x+4}+2\big)}\]</div></li>
+        <li><div><p class="why">Сокращаем \(x\) (\(x\ne0\)):</p>\[\frac1{\sqrt{x+4}+2}\]</div></li>
+        <li><div><p class="why">Теперь подстановка работает:</p>\[\frac1{2+2}=\R{0{,}25}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="conj" style="margin-top:0">
+      <h3>Проверка числами</h3>
+      <p class="hint">Отношение подходит к \(0{,}25\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(\displaystyle\lim_{x\to1}\frac{x^3-1}{x-1}\)</h3>
+    <p class="hint">\(x^3-1=(x-1)(x^2+x+1)\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">После сокращения остаётся \(x^2+x+1\). Чему оно равно при \(x=1\)?</p><p class="exp">\(1+1+1=3\).</p></li>
+      <li data-ans="3"><p class="q">Значит, предел равен?</p><p class="exp">\(3\).</p></li>
+      <li data-ans="3.0301"><p class="q">Проверка: \(f(1{,}01)=\frac{1{,}030301-1}{0{,}01}\)?</p><p class="exp">\(3{,}0301\) — близко к \(3\).</p></li>
+      <li data-ans="10"><p class="q">А \(\lim_{x\to3}(x^2+1)\)? Здесь нет неопределённости.</p><p class="exp">Подставляем: \(9+1=10\).</p></li>
+    </ol>
+    <p class="fin">Готово: сначала подставляем; если вышло \(\frac00\) — упрощаем.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Сжатие и замечательный предел</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Теорема о сжатии («о двух милиционерах»)</p>
+      <p>Если рядом с \(a\) выполнено \(g(x)\le f(x)\le h(x)\) и \(\lim g=\lim h=L\), то и \(\lim f=L\).</p>
+    </div>
+    <div class="box thm"><p class="lbl">Первый замечательный предел</p>
+      <div class="f">\[\lim_{x\to0}\frac{\sin x}{x}=1\qquad(x\ \text{в радианах})\]</div>
+    </div>
+    <details class="box" style="margin-top:12px"><summary><b>Доказательство</b> (нажмите)</summary>
+      <p style="margin-top:8px">На единичной окружности при \(0<x<\frac\pi2\) площади треугольника, сектора и большого треугольника дают \(\frac12\sin x<\frac12x<\frac12\tan x\). Делим на \(\frac12\sin x>0\) и переворачиваем:</p>
+      <div class="f">\[\cos x<\frac{\sin x}{x}<1\]</div>
+      <p>\(\cos x\to1\), правая граница тоже \(1\) — по теореме о сжатии \(\frac{\sin x}x\to1\). При \(x<0\) дробь та же, ведь \(\frac{\sin(-x)}{-x}=\frac{\sin x}x\). ∎</p>
+    </details>
+    <p style="margin-top:14px"><b>Пределы на бесконечности</b> считаются делением на старшую степень: \(\displaystyle\lim_{x\to\infty}\frac{2x+1}{x+3}=\lim_{x\to\infty}\frac{2+\frac1x}{1+\frac3x}=2\), потому что \(\frac1x\to0\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(\displaystyle\lim_{x\to0}\frac{\sin3x}{x}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Сводим к замечательному пределу.</p>
+      <ol class="sol">
+        <li><div><p class="why">Домножим и разделим на \(3\):</p>\[\frac{\sin3x}{x}=3\cdot\frac{\sin3x}{3x}\]</div></li>
+        <li><div><p class="why">Замена \(t=3x\); при \(x\to0\) и \(t\to0\):</p>\[\frac{\sin t}{t}\to1\]</div></li>
+        <li><div><p class="why">Ответ:</p>\[\lim_{x\to0}\frac{\sin3x}{x}=3\cdot1=\R3\]</div></li>
+        <li><div><p class="why">Проверка числом, \(x=0{,}01\):</p>\[\frac{\sin0{,}03}{0{,}01}\approx2{,}9996\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sin" style="margin-top:0">
+      <h3>\(\frac{\sin x}{x}\) при \(x\to0\)</h3>
+      <p class="hint">\(x\) в радианах.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(\displaystyle\lim_{x\to\infty}\frac{3x^2+x}{x^2+5}\) и \(\displaystyle\lim_{x\to0}\frac{\sin5x}{x}\)</h3>
+    <p class="hint">В первом делим на \(x^2\), во втором — как в разборе.</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">Числитель после деления на \(x^2\): \(3+\frac1x\). К чему он стремится?</p><p class="exp">\(3\).</p></li>
+      <li data-ans="1"><p class="q">Знаменатель: \(1+\frac5{x^2}\to\)?</p><p class="exp">\(1\).</p></li>
+      <li data-ans="3"><p class="q">Первый предел?</p><p class="exp">\(\frac31=3\).</p></li>
+      <li data-ans="5"><p class="q">\(\lim_{x\to0}\frac{\sin5x}{x}\)?</p><p class="exp">\(5\cdot\frac{\sin5x}{5x}\to5\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(\lim\limits_{x\to a}f(x)=L\)<span>значение \(f(a)\) не важно</span></div>
+    <div>\(0<|x-a|<\delta\Rightarrow|f(x)-L|<\varepsilon\)<span>для любого \(\varepsilon\) есть \(\delta\)</span></div>
+    <div>\(\lim\limits_{x\to a^-}=\lim\limits_{x\to a^+}\)<span>иначе предела нет</span></div>
+    <div>\(\lim(fg)=\lim f\cdot\lim g\)<span>и так же \(\pm\) и \(\div\), если знаменатель \(\ne0\)</span></div>
+    <div>\(\frac00\)<span>разложить и сократить или сопряжённое</span></div>
+    <div>\(\lim\limits_{x\to0}\frac{\sin x}x=1\)<span>через сжатие</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">«\(f(a)\) не определено — значит, предела нет»</td><td>\(\frac{x^2-1}{x-1}\): в точке \(1\) значения нет, а предел \(2\)</td></tr>
+      <tr><td class="bad">\(\frac00=0\) или \(\frac00=1\)</td><td>\(\frac00\) — неопределённость: упрощаем выражение</td></tr>
+      <tr><td class="bad">Одно \(\delta\) на все \(\varepsilon\)</td><td>\(\delta\) зависит от \(\varepsilon\): меньше \(\varepsilon\) — меньше \(\delta\)</td></tr>
+      <tr><td class="bad">«Есть предел слева — значит, есть предел»</td><td>Нужны оба односторонних, и равные</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box" style="margin-top:18px"><p class="lbl">Зачем это всё: производная — тоже предел</p>
+    <div class="f">\[f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}\]</div>
+    <p class="say" style="margin-top:4px">Здесь всегда \(\frac00\) при подстановке \(h=0\) — и раскрывается она теми же приёмами. Подробно — в <a href="../derivative/index.html">уроке 2.2</a>.</p>
+  </div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · неопределённость: \(\displaystyle\lim_{x\to2}\frac{x^2+x-6}{x-2}\)</h3>
+    <p class="hint">\(x^2+x-6=(x+3)(x-2)\).</p>
+    <ol class="ask">
+      <li data-ans="0"><p class="q">Числитель при \(x=2\)?</p><p class="exp">\(4+2-6=0\): неопределённость \(\frac00\).</p></li>
+      <li data-ans="5"><p class="q">После сокращения остаётся \(x+3\). Предел?</p><p class="exp">\(2+3=5\).</p></li>
+      <li data-ans="5.1"><p class="q">Проверка: \(f(2{,}1)=\frac{4{,}41+2{,}1-6}{0{,}1}\)?</p><p class="exp">\(\frac{0{,}51}{0{,}1}=5{,}1\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · по определению: \(\displaystyle\lim_{x\to1}(5x-2)=3\)</h3>
+    <p class="hint">\(|f(x)-3|=|5x-5|\).</p>
+    <ol class="ask">
+      <li data-ans="5"><p class="q">\(|f(x)-3|=k\,|x-1|\). \(k\)?</p><p class="exp">\(5\).</p></li>
+      <li data-ans="0.002"><p class="q">\(\delta\) для \(\varepsilon=0{,}01\)?</p><p class="exp">\(0{,}01/5=0{,}002\).</p></li>
+      <li data-ans="0.005"><p class="q">Проверка: \(x=1{,}001\). \(|f(x)-3|\)?</p><p class="exp">\(5\cdot0{,}001=0{,}005<0{,}01\ \checkmark\)</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: сигмоида \(\sigma(x)=\dfrac1{1+e^{-x}}\) на бесконечности</h3>
+    <p class="hint">\(e^{-x}\to0\) при \(x\to+\infty\) и \(e^{-x}\to+\infty\) при \(x\to-\infty\).</p>
+    <ol class="ask">
+      <li data-ans="0.5"><p class="q">\(\sigma(0)\)?</p><p class="exp">\(\frac1{1+1}=0{,}5\).</p></li>
+      <li data-ans="0"><p class="q">\(\lim_{x\to+\infty}e^{-x}\)?</p><p class="exp">\(0\).</p></li>
+      <li data-ans="1"><p class="q">\(\lim_{x\to+\infty}\sigma(x)\)?</p><p class="exp">\(\frac1{1+0}=1\).</p></li>
+      <li data-ans="0"><p class="q">\(\lim_{x\to-\infty}\sigma(x)\)?</p><p class="exp">Знаменатель неограниченно растёт, дробь \(\to0\).</p></li>
+    </ol>
+    <p class="fin">Готово: выход сигмоиды всегда между \(0\) и \(1\), поэтому его читают как вероятность.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--accent)"><span>Предел — число, к которому \(f(x)\) подходит сколь угодно близко при \(x\to a\); значение в самой точке не важно.</span></li>
+      <li style="--c:var(--y)"><span>Строго: для любого \(\varepsilon>0\) найдётся \(\delta>0\).</span></li>
+      <li style="--c:var(--x)"><span>Предел есть, только если пределы слева и справа существуют и равны.</span></li>
+      <li style="--c:var(--r)"><span>\(\frac00\) раскрывают сокращением или сопряжённым; \(\frac{\sin x}x\to1\) — через сжатие.</span></li>
+    </ul>
+    <div class="next"><a href="../derivative/index.html">2.2 Производная →</a><a href="../differentiation-rules/index.html">2.3 Правила дифференцирования →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 2.1</p>
+      <h2 class="hero">Предел</h2>
+      <p class="sub">к чему подходит функция — строго и по шагам</p>
+      <div class="f big rv-1" style="margin-top:36px">\[\lim_{x\to a}f(x)=L\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Предел на числах</p><h2 class="ttl">Дырка в графике</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-1"><line class="ax" x1="20" y1="280" x2="405" y2="280"/><line class="ax" x1="50" y1="292" x2="50" y2="25"/><line class="crv" x1="17" y1="241.5" x2="391" y2="54.5"/><text x="392" y="272">x</text></g>
+            <g class="rv-4"><line class="dash" x1="50" y1="170" x2="160" y2="170"/><text x="28" y="176" style="fill:var(--r)">2</text></g>
+            <g class="rv-2"><circle class="hole" cx="160" cy="170" r="8"/><text x="150" y="300">1</text></g>
+            <g class="rv-3"><circle class="pty" cx="116" cy="192" r="7"/><text x="70" y="226" style="fill:var(--y)">x → 1⁻</text></g>
+            <g class="rv-4"><circle class="ptq" cx="204" cy="148" r="7"/><text x="210" y="128" style="fill:var(--x)">x → 1⁺</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[f(x)=\frac{x^2-1}{x-1},\quad f(1)=\frac00\]</div>
+          <div class="f md rv-6">\[x\ne1:\quad f(x)=x+1\]</div>
+          <div class="f md rv-7">\[f(0{,}9)=1{,}9,\qquad f(1{,}1)=2{,}1\]</div>
+          <div class="f big rv-8">\[\lim_{x\to1}f(x)=\R2\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Эпсилон — дельта</p><h2 class="ttl">Предел как игра</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-2"><rect class="band-y" x="40" y="136.5" width="365" height="81"/><line class="edge-y" x1="40" y1="136.5" x2="405" y2="136.5"/><line class="edge-y" x1="40" y1="217.5" x2="405" y2="217.5"/><text x="330" y="130" style="fill:var(--y)">L ± ε</text></g>
+            <g class="rv-3"><rect class="band-x" x="151.3" y="20" width="117.4" height="265"/><line class="edge-x" x1="151.3" y1="20" x2="151.3" y2="285"/><line class="edge-x" x1="268.7" y1="20" x2="268.7" y2="285"/><text x="176" y="40" style="fill:var(--x)">a ± δ</text></g>
+            <g class="rv-1"><line class="ax" x1="30" y1="285" x2="410" y2="285"/><line class="ax" x1="40" y1="295" x2="40" y2="15"/><path class="crv" d="M40.0,258.0 L47.4,255.6 L54.9,253.1 L62.3,250.4 L69.8,247.7 L77.2,244.9 L84.6,242.0 L92.1,238.9 L99.5,235.8 L106.9,232.6 L114.4,229.2 L121.8,225.8 L129.2,222.2 L136.7,218.6 L144.1,214.8 L151.6,210.9 L159.0,207.0 L166.4,202.9 L173.9,198.7 L181.3,194.5 L188.8,190.1 L196.2,185.6 L203.6,181.0 L211.1,176.3 L218.5,171.5 L225.9,166.6 L233.4,161.6 L240.8,156.5 L248.3,151.3 L255.7,146.0 L263.1,140.6 L270.6,135.1 L278.0,129.5 L285.4,123.8 L292.9,117.9 L300.3,112.0 L307.8,106.0 L315.2,99.8 L322.6,93.6 L330.1,87.3 L337.5,80.8 L344.9,74.3 L352.4,67.6 L359.8,60.9 L367.2,54.0 L374.7,47.0 L382.1,40.0 L389.6,32.8 L397.0,25.5"/><circle class="hole" cx="210" cy="177" r="6"/><text x="205" y="300">a</text><text x="18" y="183">L</text></g>
+            <g class="rv-4"><path class="hi-ok" d="M151.3,211.1 L158.7,207.2 L166.0,203.2 L173.3,199.0 L180.7,194.8 L188.0,190.5 L195.3,186.1 L202.7,181.6 L210.0,177.0 L217.3,172.3 L224.7,167.5 L232.0,162.6 L239.3,157.6 L246.7,152.4 L254.0,147.2 L261.3,141.9 L268.7,136.5"/></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-2">Вы задаёте точность \(\Y\varepsilon\) — полосу вокруг \(L\).</p>
+          <p class="note rv-3">Нужно найти \(\X\delta\) — окрестность \(a\).</p>
+          <div class="f md rv-5">\[\forall\varepsilon>0\ \exists\delta>0:\]</div>
+          <div class="f md rv-5">\[0<|x-a|<\delta\Rightarrow|f(x)-L|<\varepsilon\]</div>
+          <p class="note rv-6">\(0<|x-a|\): саму точку \(a\) не рассматриваем.</p>
+          <div class="f md rv-7">\[|3x+1-7|=3|x-2|\]</div>
+          <div class="f md rv-8">\[\delta=\R{\tfrac\varepsilon3}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Когда предела нет</p><h2 class="ttl">Слева и справа</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 260" aria-hidden="true" style="max-height:300px">
+            <g class="rv-1"><line class="ax" x1="20" y1="130" x2="405" y2="130"/><line class="ax" x1="210" y1="250" x2="210" y2="15"/><text x="215" y="150">0</text><text x="40" y="40" style="fill:var(--ink)">y = |x| / x</text></g>
+            <g class="rv-2"><line class="lx" x1="218" y1="60" x2="395" y2="60"/><circle class="hole-x" cx="210" cy="60" r="7"/><text x="330" y="48" style="fill:var(--x)">1</text></g>
+            <g class="rv-3"><line class="ly" x1="25" y1="200" x2="202" y2="200"/><circle class="hole-y" cx="210" cy="200" r="7"/><text x="60" y="230" style="fill:var(--y)">−1</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-2">\[\lim_{x\to0^+}\frac{|x|}{x}=\X1\]</div>
+          <div class="f md rv-3">\[\lim_{x\to0^-}\frac{|x|}{x}=\Y{-1}\]</div>
+          <div class="f md rv-4">\[\lim_{x\to0}\ \ \R{\text{нет}}\]</div>
+          <div class="f md rv-5">\[\frac1{x^2}\to+\infty:\ \text{конечного предела нет}\]</div>
+          <p class="note rv-6">Предел есть ⇔ <b>слева = справа</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Как считать</p><h2 class="ttl">Подставить или упростить</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\lim(f\pm g),\ \lim(fg),\ \lim\tfrac fg\ (B\ne0)\]</div>
+          <p class="note rv-1">Сумма, произведение, частное пределов.</p>
+          <p class="note rv-2"><b>Непрерывные</b> функции: просто подставить точку.</p>
+          <div class="f md rv-3">\[\frac{x^2-9}{x-3}\ \Big|_{x=3}=\frac00\]</div>
+          <div class="f md rv-4">\[=x+3\ \to\ \R6\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[\frac{\sqrt{x+4}-2}{x}\cdot\frac{\sqrt{x+4}+2}{\sqrt{x+4}+2}\]</div>
+          <div class="f md rv-6">\[=\frac1{\sqrt{x+4}+2}\ \to\ \R{\tfrac14}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Сжатие</p><h2 class="ttl">Замечательный предел</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f big rv-1">\[\lim_{x\to0}\frac{\sin x}{x}=1\]</div>
+          <div class="f md rv-2">\[\cos x<\frac{\sin x}{x}<1\]</div>
+          <p class="note rv-3">Оба края → 1, значит, и середина → 1: <b>теорема о двух милиционерах</b>.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[x=0{,}1:\quad\frac{\sin x}{x}=0{,}998\ldots\]</div>
+          <div class="f md rv-5">\[\frac{\sin3x}{x}=3\cdot\frac{\sin3x}{3x}\to\R3\]</div>
+          <div class="f md rv-6">\[\lim_{x\to\infty}\frac{2x+1}{x+3}=\lim\frac{2+\frac1x}{1+\frac3x}=\R2\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Сократить</p>
+          <div class="f sm rv-1">\[\frac{x^2+x-6}{x-2},\ x\to2\]</div>
+          <div class="f sm rv-2">\[=\frac{(x+3)(x-2)}{x-2}\]</div>
+          <div class="f md rv-3">\[x+3\to\R5\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · По определению</p>
+          <div class="f sm rv-4">\[5x-2\to3,\ x\to1\]</div>
+          <div class="f sm rv-5">\[|f-3|=5|x-1|\]</div>
+          <div class="f md rv-6">\[\varepsilon=0{,}01:\ \delta=\R{0{,}002}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Сигмоида</p>
+          <div class="f sm rv-7">\[\sigma=\frac1{1+e^{-x}}\]</div>
+          <div class="f sm rv-8">\[x\to+\infty:\ \sigma\to\R1\]</div>
+          <div class="f sm rv-9">\[x\to-\infty:\ \sigma\to\R0\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Что такое предел</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>К чему подходит f(x) при x → a; f(a) не важно</li>
+            <li class="rv-2"><span class="k">2</span>Строго: для любого ε найдётся δ</li>
+            <li class="rv-3"><span class="k">3</span>Предел есть ⇔ слева = справа</li>
+            <li class="rv-4"><span class="k">4</span>0/0 — сократить или сопряжённое</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Производная — тоже предел. Решайте примеры на странице ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: h (or ε, or x) shrinks 10× per row ---------- */
+const F1=x=>(x*x-1)/(x-1);
+const DQ={
+  near:{head:["h","f(1 − h)","f(1 + h)"],row:h=>[F1(1-h),F1(1+h)],lim:"Слева и справа → 2, хотя f(1) не определено"},
+  eps:{head:["ε","наибольший δ = √(4+ε) − 2","δ из доказательства = min(1, ε/5)"],row:h=>[Math.sqrt(4+h)-2,Math.min(1,h/5)],lim:"δ из доказательства всегда меньше наибольшего — значит, годится; оба уменьшаются вместе с ε"},
+  inf:{head:["h","f(−h) = −1/h","f(h) = 1/h"],row:h=>[-1/h,1/h],lim:"Слева → −∞, справа → +∞: конечного предела нет"},
+  conj:{head:["x","√(x+4) − 2","(√(x+4) − 2)/x"],row:h=>[Math.sqrt(h+4)-2,(Math.sqrt(h+4)-2)/h],lim:"Отношение → 0,25 = 1/4"},
+  sin:{head:["x","sin x","sin x / x"],row:h=>[Math.sin(h),Math.sin(h)/h],lim:"sin x / x → 1"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},"Уменьшить в 10 раз"),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{const h=10**-n;tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,num(h)),...cfg.row(h).map(v=>H("td",null,num(v,8)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+/* ---------- part 1: hole at x = 1 ---------- */
+(()=>{const svg=$("#hole"),X=x=>40+95*x,Y=y=>285-60*y;
+  S("line",{class:"ax",x1:X(-.3),y1:Y(0),x2:X(3.4),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),y1:Y(-.1),x2:X(0),y2:Y(4.5)},svg);
+  S("line",{class:"crv",x1:X(-.3),y1:Y(.7),x2:X(3.2),y2:Y(4.2)},svg);
+  S("line",{class:"dash",x1:X(0),y1:Y(2),x2:X(1),y2:Y(2)},svg);
+  const t2=S("text",{x:X(0)-24,y:Y(2)+5,style:"fill:var(--r)"},svg);t2.textContent="2";
+  const t1=S("text",{x:X(1)-4,y:Y(0)+14},svg);t1.textContent="1";
+  const gl=S("line",{class:"edge-y"},svg),gr=S("line",{class:"edge-x"},svg);
+  S("circle",{class:"hole",cx:X(1),cy:Y(2),r:7},svg);
+  const pl=S("circle",{class:"pty",r:6},svg),pr=S("circle",{class:"ptq",r:6},svg);
+  function draw(){const h=+$("#hh").value,a=1-h,b=1+h;
+    setA(pl,{cx:X(a),cy:Y(F1(a))});setA(pr,{cx:X(b),cy:Y(F1(b))});
+    setA(gl,{x1:X(a),y1:Y(0),x2:X(a),y2:Y(F1(a))});setA(gr,{x1:X(b),y1:Y(0),x2:X(b),y2:Y(F1(b))});
+    $("#hhv").textContent=num(h,2);$("#h1").textContent=num(F1(a),4);$("#h2").textContent=num(F1(b),4);$("#h3").textContent=num(h,4)}
+  $("#hh").addEventListener("input",draw);draw()})();
+
+/* ---------- part 2: ε–δ game for x² at a = 2 ---------- */
+(()=>{const svg=$("#eps"),X=x=>30+125*(x-.6),Y=y=>285-26*y,f=x=>x*x;
+  const by=S("rect",{class:"band-y"},svg),bx=S("rect",{class:"band-x"},svg);
+  const ey1=S("line",{class:"edge-y"},svg),ey2=S("line",{class:"edge-y"},svg),ex1=S("line",{class:"edge-x"},svg),ex2=S("line",{class:"edge-x"},svg);
+  S("line",{class:"ax",x1:X(.6),y1:Y(0),x2:X(3.2),y2:Y(0)},svg);S("line",{class:"ax",x1:X(.6),y1:Y(0),x2:X(.6),y2:Y(10.3)},svg);
+  let d="";for(let i=0;i<=60;i++){const x=.6+i*2.6/60;if(f(x)>10.3)break;d+=(d?"L":"M")+X(x).toFixed(1)+","+Y(f(x)).toFixed(1)}
+  S("path",{class:"crv",d},svg);
+  const hi=S("path",{},svg);S("circle",{class:"hole",cx:X(2),cy:Y(4),r:6},svg);
+  const ta=S("text",{x:X(2)-4,y:Y(0)+14},svg);ta.textContent="2";const tl=S("text",{x:X(.6)-24,y:Y(4)+5},svg);tl.textContent="4";
+  function draw(){const e=+$("#ee").value,dl=+$("#ed").value,dev=4*dl+dl*dl,ok=dev<=e+1e-9,best=Math.sqrt(4+e)-2;
+    setA(by,{x:X(.6),y:Y(4+e),width:X(3.2)-X(.6),height:Y(4-e)-Y(4+e)});
+    setA(bx,{x:X(2-dl),y:Y(10.3),width:X(2+dl)-X(2-dl),height:Y(0)-Y(10.3)});
+    setA(ey1,{x1:X(.6),x2:X(3.2),y1:Y(4+e),y2:Y(4+e)});setA(ey2,{x1:X(.6),x2:X(3.2),y1:Y(4-e),y2:Y(4-e)});
+    setA(ex1,{x1:X(2-dl),x2:X(2-dl),y1:Y(0),y2:Y(10.3)});setA(ex2,{x1:X(2+dl),x2:X(2+dl),y1:Y(0),y2:Y(10.3)});
+    let p="";for(let i=0;i<=24;i++){const x=2-dl+i*2*dl/24;p+=(i?"L":"M")+X(x).toFixed(1)+","+Y(f(x)).toFixed(1)}
+    setA(hi,{d:p,class:ok?"hi-ok":"hi-no"});
+    $("#eev").textContent=num(e,1);$("#edv").textContent=num(dl,2);$("#e3").textContent=num(dev,4);$("#e4").textContent=num(e,1);
+    $("#e5").textContent=num(best,4);const st=$("#e6");st.className="status "+(ok?"ok":"no");
+    st.textContent=ok?"✓ δ подходит: график над окрестностью внутри полосы":"✗ δ велик: график выходит из полосы"}
+  for(const id of["#ee","#ed"])$(id).addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4,5],[6,7],[8,9],[10,11],[12,13,14],[15]];
+const CH=["Вступление","Предел на числах","Эпсилон — дельта","Когда предела нет","Как считать","Замечательный предел","Итого: три примера","Итог"];
+const SEG=[
+{d:20.19,t:"Это урок о пределе — понятии, на котором держится вся математика изменения. Сначала поймём предел на числах, потом дадим строгое определение через эпсилон и дельту, разберём, когда предела нет, научимся считать пределы и раскрывать неопределённость ноль на ноль. Каждый шаг закрепим примером, который решим сами.",c:[["потом дадим строгое",1],["Каждый шаг",2]]},
+{d:17.08,t:"Возьмём функцию: икс в квадрате минус один, делённое на икс минус один. В точке один она не определена: получается ноль на ноль. Но что происходит рядом? Подставим икс чуть меньше единицы и чуть больше — значения подбираются к двум с обеих сторон.",c:[["Возьмём функцию",1],["В точке один",2],["Подставим икс",3],["с обеих сторон",4]]},
+{d:25.97,t:"Почему? При икс, не равном единице, дробь сокращается: икс в квадрате минус один — это икс минус один, умноженное на икс плюс один. Остаётся икс плюс один. При икс одна целая одна десятая — два и одна десятая, при ноль целых девять десятых — один и девять. Предел при икс, стремящемся к единице, равен двум. Значение в самой точке на предел не влияет.",c:[["Почему",5],["Остаётся икс плюс один",6],["При икс одна",7],["Предел при икс",8]]},
+{d:19.72,t:"Теперь строго. Слова «подбирается сколь угодно близко» превращаются в игру. Вы задаёте точность эпсилон — полосу вокруг эль. Нужно найти дельту — окрестность точки а, где все значения функции попадают в эту полосу. Если для любого эпсилон такая дельта найдётся, число эль — предел.",c:[["Теперь строго",1],["Вы задаёте",2],["Нужно найти",3],["Если для любого",4]]},
+{d:21.16,t:"Записывается это так: для любого эпсилон больше нуля существует дельта больше нуля, такая что из неравенства ноль меньше модуля икс минус а меньше дельты следует, что модуль эф от икс минус эль меньше эпсилон. Условие ноль меньше модуля значит, что саму точку а мы не рассматриваем.",c:[["Записывается",5],["Условие ноль",6]]},
+{d:21.24,t:"Пример: три икс плюс один при икс, стремящемся к двум. Предел — семь. Проверим по определению: модуль три икс плюс один минус семь равен трём модулям икс минус два. Он меньше эпсилон, если модуль икс минус два меньше эпсилон на три. Значит, подходит дельта, равная эпсилон, делённому на три.",c:[["Пример",7],["Значит, подходит",8]]},
+{d:12.51,t:"Предела может и не быть. Возьмём модуль икс, делённый на икс. Справа от нуля это единица, слева — минус единица. Односторонние пределы разные, значит, общего предела в нуле нет.",c:[["Возьмём модуль",1],["Справа от нуля",2],["слева",3],["Односторонние",4]]},
+{d:20.51,t:"Есть и другой случай: единица, делённая на икс в квадрате, при икс, стремящемся к нулю, неограниченно растёт. Пишут, что предел равен бесконечности, но конечного предела нет. Правило простое: предел в точке существует тогда и только тогда, когда пределы слева и справа существуют и равны.",c:[["Есть и другой",5],["Правило простое",6]]},
+{d:14.52,t:"Как считать пределы? Предел суммы равен сумме пределов, произведения — произведению, частного — частному, если предел знаменателя не ноль. Для многочленов и других непрерывных функций можно просто подставить точку.",c:[["Предел суммы",1],["Для многочленов",2]]},
+{d:24.27,t:"Трудный случай — ноль на ноль. Икс в квадрате минус девять, делённое на икс минус три: раскладываем числитель, сокращаем икс минус три и получаем икс плюс три. Предел — шесть. Если в числителе корень, умножаем на сопряжённое: корень из икс плюс четыре минус два, делённое на икс, превращается в единицу, делённую на корень плюс два. Предел — одна четвёртая.",c:[["Трудный случай",3],["раскладываем",4],["Если в числителе",5],["Предел — одна четвёртая",6]]},
+{d:26.36,t:"Первый замечательный предел: синус икс, делённый на икс, стремится к единице. Из геометрии единичной окружности для малых икс выполняется неравенство: косинус икс меньше синуса икс на икс, а это меньше единицы. Косинус стремится к единице, правый край — тоже единица, значит, и средняя дробь зажата и стремится к единице. Это теорема о двух милиционерах.",c:[["Первый замечательный",1],["Из геометрии",2],["Косинус стремится",3]]},
+{d:18.76,t:"Проверим на числах: при икс одна десятая дробь равна ноль целых девятьсот девяносто восемь тысячных. Отсюда синус три икс на икс стремится к трём. А на бесконечности: два икс плюс один, делённое на икс плюс три, — делим числитель и знаменатель на икс и получаем два.",c:[["Проверим",4],["Отсюда",5],["А на бесконечности",6]]},
+{d:13.87,t:"Итого — три примера. Первый: икс в квадрате плюс икс минус шесть, делённое на икс минус два. Числитель раскладывается на икс плюс три и икс минус два. Сокращаем — предел равен пяти.",c:[["Первый",1],["Числитель",2],["Сокращаем",3]]},
+{d:13.71,t:"Второй — по определению: пять икс минус два при икс, стремящемся к единице, стремится к трём. Отклонение равно пяти модулям икс минус один. Для эпсилон одна сотая подходит дельта две тысячных.",c:[["Второй",4],["Отклонение равно",5],["Для эпсилон",6]]},
+{d:23.88,t:"Третий — из машинного обучения. Сигмоида — единица, делённая на один плюс е в степени минус икс. При икс, стремящемся к плюс бесконечности, е в степени минус икс стремится к нулю, и сигмоида стремится к единице. При минус бесконечности знаменатель неограниченно растёт, и сигмоида стремится к нулю. Поэтому её выход и читают как вероятность.",c:[["Третий",7],["При икс, стремящемся",8],["При минус",9]]},
+{d:25.89,t:"Подведём итог. Предел — это число, к которому функция подходит сколь угодно близко, когда икс приближается к точке. Строго — через эпсилон и дельту. Предел есть, только если пределы слева и справа равны. Неопределённость ноль на ноль раскрывают сокращением или сопряжённым. И главное: производная — это тоже предел. Решайте примеры на странице сами, шаг за шагом.",c:[["Предел — это",1],["Строго",2],["Предел есть",3],["Неопределённость",4],["И главное",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
