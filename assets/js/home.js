@@ -170,6 +170,11 @@
         ? H('span', { class: 'lm' }, done ? H('span', { class: 'tag done' }, MC.ui.icon('check'), T.passed) : null, T.minutes(l.minutes), MC.ui.icon('arrow', 'go'))
         : H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.soon));
       const inner = [H('span', { class: 'ln' }, l.id), H('span', { class: 'lt' }, H('b', null, highlight(l.title, query)), H('span', null, highlight(l.summary, query))), meta];
+      // урок ещё «скоро», но есть отдельная презентация (пока только на русском) — строка ведёт на неё
+      if (!ready && l.presentation && MC.lang === 'ru') {
+        inner[2] = H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'));
+        return H('li', null, H('a', { class: 'lrow ready', href: MC.page.rootPath() + l.presentation }, inner));
+      }
       return H('li', null, ready ? H('a', { class: 'lrow ready', href: MC.course.href(l.id, MC.page.rootPath()) }, inner) : H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner));
     };
 
