@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цепное правило: ещё примеры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Same notebook layout and colour code as the main chain-rule page:
+   blue = path through the first variable, orange = through the second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:720px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:38em}
+.lede a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+
+section.part{padding:44px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.idea{margin-top:16px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:flex;gap:14px;align-items:baseline}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:14px;font-weight:600;transform:translateY(3px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:currentColor;vertical-align:-1px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+canvas,svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+td.bad{color:var(--g)}td.good{color:var(--r)}
+.tw{overflow-x:auto}
+.quiz{display:grid;gap:18px;margin-top:8px}
+.q p{font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 13px;cursor:pointer;text-align:left}
+.opts button:hover{border-color:var(--accent)}
+.opts button.ok{border-color:var(--r);color:var(--r);font-weight:600}
+.opts button.no{border-color:var(--g);color:var(--g)}
+.fb{font-size:15px;color:var(--muted);margin-top:6px;min-height:1.6em}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+.next a{color:var(--accent)}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* pictures drawn with SVG */
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .ink{stroke:var(--ink);fill:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.gear circle.rim{fill:none;stroke-width:12;stroke-dasharray:7 6}
+.gear circle.disc{fill:var(--surface)}
+.gear line{stroke-width:3;stroke-linecap:round}
+
+/* computation graph (shared with the main page) */
+.graph{position:relative;aspect-ratio:600/440;width:100%;container-type:inline-size}
+.graph>*{transition:opacity .6s}
+.graph:not(.drawn)>*{opacity:0}
+.graph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.graph .e line{stroke:var(--edge);stroke-width:3;stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
+.graph .e polygon{fill:var(--edge);transition:fill .3s}
+.graph.hx .ex line{stroke:var(--x);stroke-width:4.5}.graph.hx .ex polygon{fill:var(--x)}
+.graph.hy .ey line{stroke:var(--y);stroke-width:4.5}.graph.hy .ey polygon{fill:var(--y)}
+.graph circle.nd{fill:var(--node);stroke:var(--ink);stroke-width:2.5}
+.graph circle.nx{stroke:var(--x)}.graph circle.ny{stroke:var(--y)}
+.graph .pl{opacity:0}
+.graph .pl.px{fill:var(--x)}.graph .pl.py{fill:var(--y)}
+.graph .gl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:3.1cqw;line-height:1;transition:opacity .4s}
+.graph .nl{font-size:4.3cqw}
+.graph .el{opacity:0}.graph.lab .el{opacity:1}
+.graph .el.ex{color:var(--x)}.graph .el.ey{color:var(--y)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:54px 72px 40px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:40px;font-weight:700;margin-top:10px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;margin-top:18px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:14px;align-content:center}
+.slide .f{font-size:30px;margin:0}
+.slide .f.big{font-size:40px}.slide .f.md{font-size:26px}.slide .f.sm{font-size:21px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"],.slide .mid mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:22px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:30px;font-weight:600;margin-top:34px}
+.slide .bul{display:grid;gap:22px;font-size:30px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:22px}
+.slide .mis{display:grid;gap:26px;font-size:26px}
+.slide .mis div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.slide .mis .bad{color:var(--g)}.slide .mis .good{color:var(--r)}
+.slide svg.pic{max-height:520px}
+.slide .pic text{font-size:18px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · ещё примеры</p>
+  <h1>Цепное правило: ещё примеры, по-простому</h1>
+  <p class="lede">Пять примеров из жизни: шестерёнки, растущий прямоугольник, прогулка по городу, бег по кругу и один нейрон. Сначала картинка, потом формула. Если хотите сначала вывод правила, загляните в <a href="../chain-rule/index.html">основной урок</a>.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">9 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Рецепт</a><a href="#p2"><b>2</b>Шестерёнки</a><a href="#p3"><b>3</b>Прямоугольник</a>
+    <a href="#p4"><b>4</b>Прогулка</a><a href="#p5"><b>5</b>По кругу</a><a href="#p6"><b>6</b>Нейрон</a>
+    <a href="#p7"><b>7</b>Ошибки</a><a href="#p8"><b>8</b>Проверка</a>
+  </nav>
+</header>
+
+<main>
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Рецепт в три шага</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><span><b>Нарисуйте, кто от кого зависит.</b> Стрелки идут от \(t\) к промежуточным переменным, а от них к результату.</span></li>
+        <li><span><b>Подпишите каждую стрелку её производной:</b> насколько быстро меняется конец стрелки, когда чуть-чуть меняется её начало.</span></li>
+        <li><span><b>Вдоль каждого пути перемножьте</b> числа на стрелках, <b>а результаты разных путей сложите.</b></span></li>
+      </ol>
+      <div class="f">\[\frac{dz}{dt}=\X{\frac{\partial z}{\partial x}\cdot\frac{dx}{dt}}+\Y{\frac{\partial z}{\partial y}\cdot\frac{dy}{dt}}\]</div>
+      <div class="ctrl"><button class="btn sm" id="pulseBtn">Пустить сигнал по путям</button></div>
+    </div>
+    <div id="gRecipe"></div>
+  </div>
+</section>
+
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Шестерёнки: один путь</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <p>Когда первая шестерёнка делает оборот, вторая делает два. Третья крутится в три раза быстрее второй. Значит, третья быстрее первой в \(2\cdot3=6\) раз. Это и есть цепное правило для одного пути: вдоль пути скорости <b>перемножаются</b>.</p>
+    <div class="f">\[\X{x=2t},\qquad z=3x\qquad\Longrightarrow\qquad \frac{dz}{dt}=\frac{dz}{dx}\cdot\X{\frac{dx}{dt}}=3\cdot\X{2}=\R{6}\]</div>
+  </div>
+  <div class="fig">
+    <h3>Покрутите передаточные числа</h3>
+    <p class="hint">Метка на каждой шестерёнке считает обороты. Сравните счётчики третьей и первой.</p>
+    <svg class="pic" id="gears" viewBox="0 0 600 250" aria-label="Три шестерёнки"></svg>
+    <div class="ctrl">
+      <label for="k1">вторая / первая <input type="range" id="k1" min="0.5" max="4" step="0.5" value="2"><span class="num" id="k1v"></span></label>
+      <label for="k2">третья / вторая <input type="range" id="k2" min="0.5" max="4" step="0.5" value="3"><span class="num" id="k2v"></span></label>
+      <button class="btn sm" id="gearsPlay">❚❚ Пауза</button>
+    </div>
+    <div class="read" style="margin-top:12px">
+      <div class="row"><b>обороты: первая · вторая · третья</b><span class="num" id="turns"></span></div>
+      <div class="row tot"><b>третья быстрее первой</b><span class="num" id="kk"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Растущий прямоугольник: два пути</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p>Ширина \(a\) прибавляет 1 см в секунду, высота \(b\) прибавляет 2 см в секунду. Площадь \(S=a\cdot b\) зависит от времени через два пути: через ширину и через высоту.</p>
+    <div class="f">\[S=a\,b,\qquad \X{a=2+t},\qquad \Y{b=3+2t}\]</div>
+    <p>Когда подрастает ширина, справа добавляется <span class="cx">синяя полоска</span>: высота, умноженная на прирост ширины. Когда подрастает высота, сверху добавляется <span class="cy">оранжевая полоска</span>: ширина, умноженная на прирост высоты.</p>
+    <div class="f">\[\frac{dS}{dt}=\X{b\cdot\frac{da}{dt}}+\Y{a\cdot\frac{db}{dt}}=\X{3\cdot1}+\Y{2\cdot2}=\R{7}\ \text{см}^2/\text{с}\quad\text{при }t=0\]</div>
+    <p>Серый уголок, где полоски пересекаются, равен \(\Delta a\cdot\Delta b\). Он уменьшается гораздо быстрее полосок, поэтому в производную не попадает.</p>
+  </div>
+  <div class="fig">
+    <h3>Уменьшайте шаг Δt и смотрите, как исчезает уголок</h3>
+    <p class="hint">Честный прирост площади за шаг, делённый на шаг, приближается к сумме двух путей.</p>
+    <div class="two">
+      <svg class="pic" id="rect" viewBox="0 0 270 375" style="max-height:440px" aria-label="Прямоугольник с полосками прироста"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0">
+          <label for="rt">t <input type="range" id="rt" min="0" max="1.5" step="0.1" value="0"><span class="num" id="rtv"></span></label>
+        </div>
+        <div class="ctrl">
+          <label for="rd">Δt <input type="range" id="rd" min="0.05" max="1" step="0.05" value="0.4"><span class="num" id="rdv"></span></label>
+        </div>
+        <div class="read" style="margin-top:12px">
+          <div class="row"><b>ширина a, высота b</b><span class="num" id="rab"></span></div>
+          <div class="row cx"><b>через ширину: b · 1</b><span class="num" id="rx"></span></div>
+          <div class="row cy"><b>через высоту: a · 2</b><span class="num" id="ry"></span></div>
+          <div class="row cm"><b>уголок: 2 · Δt</b><span class="num" id="rc"></span></div>
+          <div class="row"><b>честно: ΔS / Δt</b><span class="num" id="rh"></span></div>
+          <div class="row tot"><b>dS/dt = b + 2a</b><span class="num cr" id="rs"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Прогулка по городу: вклад бывает отрицательным</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <p>Температура вокруг вас равна \(T=20+2x-y\): на восток (\(x\)) теплеет, на север (\(y\)) холодает. Каждую секунду вы проходите 1 м на восток и 3 м на север.</p>
+    <div class="f">\[\frac{dT}{dt}=\X{2\cdot1}+\Y{(-1)\cdot3}=\X{+2}\Y{\,-\,3}=\R{-1}\ ^\circ\text{C}/\text{с}\]</div>
+    <p>Хотя на восток теплеет, северный вклад перевесил, и в целом вы идёте в холод. Знак слагаемого показывает, помогает путь или мешает.</p>
+  </div>
+  <div class="fig">
+    <h3>Выберите направление прогулки</h3>
+    <p class="hint">Цвет — температура: синий холоднее, оранжевый теплее. Стрелка — ваша скорость за секунду.</p>
+    <div class="two">
+      <canvas id="walk" width="560" height="340" aria-label="Карта температуры и направление движения"></canvas>
+      <div>
+        <div class="ctrl" style="margin-top:0">
+          <label for="vx">на восток, м/с <input type="range" id="vx" min="-3" max="3" step="0.5" value="1"><span class="num" id="vxv"></span></label>
+        </div>
+        <div class="ctrl">
+          <label for="vy">на север, м/с <input type="range" id="vy" min="-3" max="3" step="0.5" value="3"><span class="num" id="vyv"></span></label>
+        </div>
+        <div class="read" style="margin-top:12px">
+          <div class="row cx"><b>через x: 2 · (на восток)</b><span class="num" id="wx"></span></div>
+          <div class="row cy"><b>через y: −1 · (на север)</b><span class="num" id="wy"></span></div>
+          <div class="row tot"><b>dT/dt, °C/с</b><span class="num cr" id="ws"></span></div>
+        </div>
+        <p class="say" id="wsay"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Бег по кругу: вклады гасят друг друга</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <p>Пусть \(z=x^2+y^2\) — квадрат расстояния до центра. Точка бежит по кругу: \(x=\cos t\), \(y=\sin t\).</p>
+    <div class="f">\[\frac{dz}{dt}=\X{2x\cdot(-\sin t)}+\Y{2y\cdot\cos t}=\X{-2\cos t\sin t}\Y{\,+\,2\sin t\cos t}=\R{0}\]</div>
+    <p>Оба пути работают, но тянут в разные стороны с одинаковой силой. И это понятно без формул: на круге расстояние до центра не меняется.</p>
+  </div>
+  <div class="fig">
+    <h3>Запустите точку по кругу</h3>
+    <p class="hint">Справа — вклады двух путей. Они всё время равны по величине и противоположны по знаку.</p>
+    <svg class="pic" id="circ" viewBox="0 0 600 330" aria-label="Точка на окружности и вклады путей"></svg>
+    <div class="ctrl">
+      <label for="ct">t <input type="range" id="ct" min="0" max="6.28" step="0.01" value="0.7"><span class="num" id="ctv"></span></label>
+      <button class="btn sm" id="ctPlay">▶ Бежать</button>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Как учится нейрон</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="col">
+    <p>Модель предсказывает \(p=2w+1\), где \(w\) — вес. Правильный ответ равен 5, ошибка \(L=(p-5)^2\). Цепочка одна: вес влияет на предсказание, предсказание влияет на ошибку.</p>
+    <div class="f">\[w\ \xrightarrow{\ \ \frac{dp}{dw}=2\ \ }\ p\ \xrightarrow{\ \ \frac{dL}{dp}=2(p-5)\ \ }\ L\]</div>
+    <p>При \(w=1\): \(p=3\), \(L=4\). Перемножаем вдоль пути:</p>
+    <div class="f">\[\G{\frac{dL}{dw}}=\frac{dL}{dp}\cdot\frac{dp}{dw}=2(3-5)\cdot2=\G{-8}\]</div>
+    <p>Минус значит: если увеличить вес, ошибка уменьшится. Шаг обучения с \(\eta=0{,}1\): \(w\leftarrow 1-0{,}1\cdot(\G{-8})=\R{1{,}8}\). Теперь \(p=4{,}6\), а ошибка упала с 4 до 0,16.</p>
+  </div>
+  <div class="fig">
+    <h3>Обучите нейрон сами</h3>
+    <p class="hint">Каждый шаг считает градиент по цепному правилу и сдвигает вес против него. Попробуйте большое η.</p>
+    <div class="two">
+      <canvas id="nn" width="560" height="300" aria-label="Ошибка L в зависимости от веса w"></canvas>
+      <div>
+        <div class="ctrl" style="margin-top:0">
+          <label for="eta">η <input type="range" id="eta" min="0.02" max="0.3" step="0.01" value="0.1"><span class="num" id="etav"></span></label>
+        </div>
+        <div class="ctrl">
+          <button class="btn sm" id="nStep">Сделать шаг</button>
+          <button class="btn sm" id="nReset">Сначала</button>
+        </div>
+        <div class="read" style="margin-top:12px">
+          <div class="row"><b>шаг · вес w</b><span class="num" id="nw"></span></div>
+          <div class="row"><b>предсказание p · ошибка L</b><span class="num" id="np"></span></div>
+          <div class="row"><b>dL/dp = 2(p − 5)</b><span class="num" id="nd1"></span></div>
+          <div class="row"><b>dp/dw</b><span class="num">2</span></div>
+          <div class="row tot cg"><b>dL/dw</b><span class="num" id="ng"></span></div>
+        </div>
+        <p class="say" id="nsay"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p7">
+  <div class="ph"><span class="n">07</span><h2>Три частые ошибки</h2><button class="btn sm" data-scene="7">▶ Слушать</button></div>
+  <div class="tw"><table>
+    <thead><tr><th>Ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">Забыть один из путей: \(\frac{dS}{dt}=b\cdot1=3\)</td><td class="good">Пройти все пути от \(t\) к результату: \(3\cdot1+2\cdot2=7\)</td></tr>
+      <tr><td class="bad">Складывать вдоль пути: шестерёнки \(2+3=5\)</td><td class="good">Вдоль пути умножать: \(2\cdot3=6\)</td></tr>
+      <tr><td class="bad">Брать производные в разных точках: \(a\) при \(t=0\), а \(b\) при \(t=1\)</td><td class="good">Все значения подставлять в одну и ту же точку</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="p8">
+  <div class="ph"><span class="n">08</span><h2>Проверьте себя и итог</h2><button class="btn sm" data-scene="8">▶ Слушать</button></div>
+  <div class="fig" style="margin-top:0">
+    <h3>Четыре вопроса</h3>
+    <div class="quiz" id="quiz"></div>
+  </div>
+  <div class="col" style="margin-top:26px">
+    <ul class="sum">
+      <li style="--c:var(--accent)">Нарисуйте граф: кто от кого зависит.</li>
+      <li style="--c:var(--x)">Подпишите стрелки производными.</li>
+      <li style="--c:var(--y)">Вдоль пути умножайте, разные пути складывайте.</li>
+      <li style="--c:var(--g)">Знак слагаемого показывает, помогает путь или мешает.</li>
+    </ul>
+    <div class="next"><a href="../chain-rule/index.html">← Основной урок «Цепное правило»</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок · ещё примеры</p>
+      <h2 class="hero">Цепное правило</h2>
+      <p class="sub">ещё примеры — по-простому</p>
+      <div class="f big rv-1" style="margin-top:40px">\[\frac{dz}{dt}=\X{\frac{\partial z}{\partial x}\cdot\frac{dx}{dt}}+\Y{\frac{\partial z}{\partial y}\cdot\frac{dy}{dt}}\]</div>
+      <p class="key rv-2">Рецепт в три шага</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Рецепт</p><h2 class="ttl">Три шага</h2>
+      <div class="body">
+        <div class="stack" style="gap:26px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Нарисуйте, кто от кого зависит</li>
+            <li class="rv-3"><span class="k">2</span>Подпишите стрелки производными</li>
+            <li class="rv-4"><span class="k">3</span>Вдоль пути — умножайте</li>
+            <li class="rv-5"><span class="k">+</span>Разные пути — складывайте</li>
+          </ul>
+        </div>
+        <div data-g="1"></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Пример 1 — один путь</p><h2 class="ttl">Шестерёнки</h2>
+      <div class="body">
+        <svg class="pic" viewBox="0 0 600 300" aria-hidden="true">
+          <g class="rv-1"><circle cx="110" cy="150" r="80" class="soft" stroke-width="3"/><text x="110" y="156" text-anchor="middle">t</text></g>
+          <g class="rv-2"><circle cx="300" cy="150" r="58" class="soft cx" stroke-width="3" fill-opacity=".15"/><text x="300" y="156" text-anchor="middle">x</text><text x="205" y="60" text-anchor="middle" class="cx" style="fill:var(--x);font-size:24px">×2</text></g>
+          <g class="rv-3"><circle cx="465" cy="150" r="40" class="soft cy" stroke-width="3" fill-opacity=".15"/><text x="465" y="156" text-anchor="middle">z</text><text x="385" y="60" text-anchor="middle" style="fill:var(--y);font-size:24px">×3</text></g>
+          <text x="300" y="275" text-anchor="middle" class="rv-5" style="fill:var(--r);font-size:26px">×2 · ×3 = ×6</text>
+        </svg>
+        <div class="stack">
+          <div class="f rv-2">\[\X{x=2t}\]</div>
+          <div class="f rv-3">\[\Y{z=3x}\]</div>
+          <div class="f rv-4">\[\frac{dz}{dt}=\ ?\]</div>
+          <div class="f big rv-5">\[\frac{dz}{dt}=\X{2}\cdot\Y{3}=\R{6}\]</div>
+          <p class="note rv-6"><b>Вдоль пути скорости перемножаются.</b></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Пример 2 — два пути</p><h2 class="ttl">Растущий прямоугольник</h2>
+      <div class="body">
+        <svg class="pic" viewBox="0 0 440 400" aria-hidden="true">
+          <g class="rv-1">
+            <rect x="80" y="130" width="160" height="240" class="soft" stroke-width="2"/>
+            <text x="160" y="395" text-anchor="middle">a = 2</text>
+            <text x="58" y="255" text-anchor="middle">b = 3</text>
+            <text x="160" y="258" text-anchor="middle" style="font-size:24px;fill:var(--ink)">S = ab</text>
+          </g>
+          <g class="rv-5"><rect x="240" y="130" width="36" height="240" class="fx" stroke-width="2"/><text x="330" y="255" text-anchor="middle" style="fill:var(--x)">b·Δa</text></g>
+          <g class="rv-6"><rect x="80" y="66" width="160" height="64" class="fy" stroke-width="2"/><text x="160" y="56" text-anchor="middle" style="fill:var(--y)">a·Δb</text></g>
+          <g class="rv-12"><rect x="240" y="66" width="36" height="64" class="fc" stroke-width="2"/><text x="330" y="104" text-anchor="middle">Δa·Δb</text></g>
+        </svg>
+        <div class="stack">
+          <div class="f rv-1">\[S=a\cdot b\]</div>
+          <div class="f md rv-2">\[\X{a=2+t,\ \ \frac{da}{dt}=1}\qquad \Y{b=3+2t,\ \ \frac{db}{dt}=2}\]</div>
+          <div class="f rv-3">\[\frac{dS}{dt}=\X{b\cdot\frac{da}{dt}}+\Y{a\cdot\frac{db}{dt}}\]</div>
+          <div class="f big">\[\rv{9}{\X{3\cdot1}}\;\rv{10}{+\;\Y{2\cdot2}}\;\rv{11}{=\R{7}}\]</div>
+          <p class="note rv-12">Уголок \(\Delta a\cdot\Delta b\) слишком мал — в производную он не попадает.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Пример 3 — знак минус</p><h2 class="ttl">Прогулка по городу</h2>
+      <div class="body">
+        <svg class="pic" viewBox="0 0 460 380" aria-hidden="true">
+          <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="0.5"><stop offset="0" stop-color="#3D7CC9"/><stop offset=".5" stop-color="#1A2233"/><stop offset="1" stop-color="#D2852F"/></linearGradient>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#EEF2F8"/></marker></defs>
+          <rect x="20" y="20" width="420" height="340" rx="10" fill="url(#tg)" class="rv-1"/>
+          <text x="420" y="196" text-anchor="end" class="rv-2" style="fill:#EEF2F8">восток: теплее →</text>
+          <text x="40" y="48" class="rv-2" style="fill:#EEF2F8">↑ север: холоднее</text>
+          <g class="rv-3"><line x1="200" y1="300" x2="240" y2="180" stroke="#EEF2F8" stroke-width="5" marker-end="url(#ah)"/><circle cx="200" cy="300" r="8" fill="#EEF2F8"/><text x="255" y="250" style="fill:#EEF2F8">(1; 3) м/с</text></g>
+        </svg>
+        <div class="stack">
+          <div class="f rv-2">\[T=20+\X{2x}\,\Y{-\,y}\]</div>
+          <div class="f md rv-3">\[\X{x=t},\qquad \Y{y=3t}\]</div>
+          <div class="f rv-4">\[\text{через }x:\ \X{2\cdot1=+2}\]</div>
+          <div class="f rv-5">\[\text{через }y:\ \Y{(-1)\cdot3=-3}\]</div>
+          <div class="f big rv-6">\[\frac{dT}{dt}=\R{-1}\]</div>
+          <p class="note rv-7"><b>Северный вклад перевесил</b> — в целом вы идёте в холод.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Пример 4 — вклады гасятся</p><h2 class="ttl">Бег по кругу</h2>
+      <div class="body">
+        <svg class="pic" viewBox="0 0 420 380" aria-hidden="true">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#72DBA2"/></marker></defs>
+          <g class="rv-1"><circle cx="200" cy="190" r="140" fill="none" stroke="#46526C" stroke-width="3"/><circle cx="200" cy="190" r="5" fill="#EEF2F8"/></g>
+          <g class="rv-2"><line x1="200" y1="190" x2="307" y2="100" stroke="#8E9BB0" stroke-width="3" stroke-dasharray="7 6"/><text x="236" y="168">расстояние</text></g>
+          <g class="rv-3"><circle cx="307" cy="100" r="10" fill="#EEF2F8"/><line x1="307" y1="100" x2="255" y2="38" stroke="#72DBA2" stroke-width="5" marker-end="url(#ah2)"/><text x="262" y="30" style="fill:#72DBA2">скорость ⟂ радиусу</text></g>
+        </svg>
+        <div class="stack">
+          <div class="f rv-1">\[z=x^2+y^2\]</div>
+          <p class="note rv-2">квадрат расстояния до центра</p>
+          <div class="f md rv-3">\[\X{x=\cos t},\qquad \Y{y=\sin t}\]</div>
+          <div class="f md">\[\frac{dz}{dt}=\rv{4}{\X{2x\cdot(-\sin t)}}\;\rv{5}{+\;\Y{2y\cdot\cos t}}\]</div>
+          <div class="f md rv-6">\[=\X{-2\cos t\sin t}\Y{\,+\,2\sin t\cos t}=\R{0}\]</div>
+          <p class="note rv-7"><b>На круге расстояние до центра не меняется.</b></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Пример 5 — машинное обучение</p><h2 class="ttl">Как учится нейрон</h2>
+      <div class="body">
+        <div class="stack" style="gap:22px">
+          <div class="f rv-5">\[w\ \xrightarrow{\ \ \frac{dp}{dw}\ \ }\ p\ \xrightarrow{\ \ \frac{dL}{dp}\ \ }\ L\]</div>
+          <div class="f md rv-6">\[\frac{dL}{dp}=2(p-5)=2(3-5)=-4\]</div>
+          <div class="f md rv-7">\[\frac{dp}{dw}=2\]</div>
+          <div class="f big rv-8">\[\G{\frac{dL}{dw}}=-4\cdot2=\G{-8}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f rv-1">\[p=2w+1\]</div>
+          <p class="note rv-2">правильный ответ: <b>5</b></p>
+          <div class="f rv-3">\[L=(p-5)^2\]</div>
+          <div class="f md rv-4">\[w=1:\quad p=3,\quad L=4\]</div>
+          <p class="note rv-9"><b>Минус:</b> увеличим вес — ошибка уменьшится.</p>
+          <div class="f md rv-10">\[w\leftarrow 1-0.1\cdot(\G{-8})=\R{1.8}\]</div>
+          <div class="f md rv-11">\[p=4.6,\qquad L:\ 4\ \to\ \R{0.16}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Осторожно</p><h2 class="ttl">Три частые ошибки</h2>
+      <div class="body one">
+        <div class="mis">
+          <div class="rv-1"><span class="bad">✗ Забыть путь: \(3\cdot1=3\)</span><span class="good">✓ Все пути: \(3\cdot1+2\cdot2=7\)</span></div>
+          <div class="rv-2"><span class="bad">✗ Складывать вдоль пути: \(2+3=5\)</span><span class="good">✓ Умножать: \(2\cdot3=6\)</span></div>
+          <div class="rv-3"><span class="bad">✗ Производные в разных точках</span><span class="good">✓ Одна и та же точка</span></div>
+          <p class="note rv-4" style="text-align:center;margin-top:10px">Все значения подставляйте в одну и ту же точку.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">08 · Итог</p><h2 class="ttl">Рецепт в три шага</h2>
+      <div class="body one">
+        <div class="stack" style="gap:34px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Нарисовать граф зависимостей</li>
+            <li class="rv-2"><span class="k">2</span>Подписать стрелки производными</li>
+            <li class="rv-3"><span class="k">3</span>Перемножить вдоль путей, сложить пути</li>
+          </ul>
+          <p class="key rv-4" style="margin-top:6px">Попробуйте сами — примеры ниже на странице ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=(v,d=2)=>(Math.abs(v)<5e-7?0:v).toFixed(d).replace(".",",").replace("-","−");
+const sgn=(v,d=2)=>(v>5e-7?"+":"")+fmt(v,d);
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgb=h=>{h=h.replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function fit(c,w,h){const d=Math.min(2,window.devicePixelRatio||1);if(c.width!==w*d){c.width=w*d;c.height=h*d}
+  const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return g}
+function arrow(g,x0,y0,x1,y1,col,w){const a=Math.atan2(y1-y0,x1-x0);g.strokeStyle=g.fillStyle=col;g.lineWidth=w||2.5;g.lineCap="round";
+  g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.beginPath();g.moveTo(x1+8*Math.cos(a),y1+8*Math.sin(a));
+  g.lineTo(x1+7*Math.cos(a+2.4),y1+7*Math.sin(a+2.4));g.lineTo(x1+7*Math.cos(a-2.4),y1+7*Math.sin(a-2.4));g.closePath();g.fill()}
+
+/* ---------- computation graph ---------- */
+const GP={t:[70,220],x:[300,100],y:[300,340],z:[530,220]},GR=34;
+function Graph(host,o){
+  o=o||{};const L=o.labels||{},off=o.off||34;
+  const pos=p=>"left:"+(p[0]/6).toFixed(2)+"%;top:"+(p[1]/4.4).toFixed(2)+"%";
+  const edge=(a,b,c)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,
+    x0=a[0]+ux*(GR+5),y0=a[1]+uy*(GR+5),x1=b[0]-ux*(GR+17),y1=b[1]-uy*(GR+17),hx=b[0]-ux*(GR+5),hy=b[1]-uy*(GR+5);
+    return '<g class="e '+c+'"><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y1+'"/><polygon points="'+hx+','+hy+' '+(x1-uy*6)+','+(y1+ux*6)+' '+(x1+uy*6)+','+(y1-ux*6)+'"/></g>'};
+  const elab=(k,a,b,c)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;
+    if(nx*(m[0]-300)+ny*(m[1]-220)<0){nx=-nx;ny=-ny}
+    return '<div class="gl el '+c+'" style="'+pos([m[0]+nx*off,m[1]+ny*off])+'">'+(L[k]||"")+'</div>'};
+  const circ=(k,c)=>'<circle class="nd '+c+'" cx="'+GP[k][0]+'" cy="'+GP[k][1]+'" r="'+GR+'"/>';
+  const lab=(c,p,h)=>'<div class="gl '+c+'" style="'+pos(p)+'">'+(h||"")+'</div>';
+  host.innerHTML='<svg viewBox="0 0 600 440" aria-hidden="true">'+
+    edge(GP.t,GP.x,"ex")+edge(GP.t,GP.y,"ey")+edge(GP.x,GP.z,"ex")+edge(GP.y,GP.z,"ey")+
+    '<circle class="pl px" r="8"/><circle class="pl py" r="8"/>'+
+    circ("t","")+circ("x","nx")+circ("y","ny")+circ("z","")+'</svg>'+
+    elab("tx",GP.t,GP.x,"ex")+elab("ty",GP.t,GP.y,"ey")+elab("xz",GP.x,GP.z,"ex")+elab("yz",GP.y,GP.z,"ey")+
+    lab("nl",GP.t,"\\(t\\)")+lab("nl",GP.x,"\\(x\\)")+lab("nl",GP.y,"\\(y\\)")+lab("nl",GP.z,"\\(z\\)");
+  const pa=host.querySelector(".px"),pb=host.querySelector(".py");let raf=0;
+  const at=(a,m,b,f)=>f<.5?[a[0]+(m[0]-a[0])*f*2,a[1]+(m[1]-a[1])*f*2]:[m[0]+(b[0]-m[0])*(f-.5)*2,m[1]+(b[1]-m[1])*(f-.5)*2];
+  const api={
+    set(s){const c=["graph"];if(s.drawn!==false)c.push("drawn");for(const k of["lab","hx","hy"])if(s[k])c.push(k);host.className=c.join(" ")},
+    pulse(){if(reduced)return;cancelAnimationFrame(raf);const t0=performance.now();
+      const fr=now=>{const f=Math.min(1,(now-t0)/1700),A=at(GP.t,GP.x,GP.z,f),B=at(GP.t,GP.y,GP.z,f),op=Math.sqrt(Math.sin(Math.PI*f));
+        pa.setAttribute("cx",A[0]);pa.setAttribute("cy",A[1]);pb.setAttribute("cx",B[0]);pb.setAttribute("cy",B[1]);
+        pa.style.opacity=pb.style.opacity=f<1?op:0;if(f<1)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr)}};
+  api.set(o.state||{});return api;
+}
+const recipeL={tx:"\\(\\frac{dx}{dt}\\)",ty:"\\(\\frac{dy}{dt}\\)",xz:"\\(\\frac{\\partial z}{\\partial x}\\)",yz:"\\(\\frac{\\partial z}{\\partial y}\\)"};
+const gRecipe=Graph($("#gRecipe"),{labels:recipeL,state:{lab:1,hx:1,hy:1}});
+$("#pulseBtn").addEventListener("click",()=>gRecipe.pulse());
+
+/* ---------- 2. gears ---------- */
+const Gears=(()=>{const svg=$("#gears"),G=[{x:105,r:80},{x:300,r:62},{x:470,r:48}],cls=["","cx","cy"];let ang=[0,0,0],run=!reduced,last=0,raf=0;
+  const parts=G.map((g,i)=>{const grp=S("g",{class:"gear "+cls[i]},svg);
+    S("circle",{class:"rim",cx:g.x,cy:125,r:g.r,stroke:i?"currentColor":"var(--ink)"},grp);
+    S("circle",{class:"disc",cx:g.x,cy:125,r:g.r-8,stroke:i?"currentColor":"var(--ink)","stroke-width":2},grp);
+    const rot=S("g",{},grp);for(let k=0;k<3;k++){const a=k*Math.PI/3;S("line",{x1:g.x-Math.cos(a)*(g.r-14),y1:125-Math.sin(a)*(g.r-14),x2:g.x+Math.cos(a)*(g.r-14),y2:125+Math.sin(a)*(g.r-14),stroke:i?"currentColor":"var(--ink)"},rot)}
+    S("circle",{cx:g.x,cy:125-(g.r-20),r:7,fill:"var(--g)"},rot);
+    const t=S("text",{x:g.x,y:240,"text-anchor":"middle"},svg);t.textContent=["первая","вторая","третья"][i];return rot});
+  function draw(){const k1=+$("#k1").value,k2=+$("#k2").value;
+    G.forEach((g,i)=>parts[i].setAttribute("transform","rotate("+(ang[i]*360).toFixed(2)+" "+g.x+" 125)"));
+    $("#k1v").textContent="×"+fmt(k1,1);$("#k2v").textContent="×"+fmt(k2,1);
+    $("#turns").textContent=ang.map(a=>fmt(a,1)).join(" · ");
+    $("#kk").textContent="×"+fmt(k1,1)+" · ×"+fmt(k2,1)+" = ×"+fmt(k1*k2,2)}
+  function tick(now){const dt=last?Math.min(.1,(now-last)/1000):0;last=now;const k1=+$("#k1").value,k2=+$("#k2").value;
+    if(run){ang[0]+=dt*.12;ang[1]=ang[0]*k1;ang[2]=ang[1]*k2}draw();raf=requestAnimationFrame(tick)}
+  for(const id of["#k1","#k2"])$(id).addEventListener("input",()=>{ang=[0,0,0];draw()});
+  $("#gearsPlay").textContent=run?"❚❚ Пауза":"▶ Крутить";
+  $("#gearsPlay").addEventListener("click",e=>{run=!run;e.currentTarget.textContent=run?"❚❚ Пауза":"▶ Крутить"});
+  draw();raf=requestAnimationFrame(tick);return{draw}})();
+
+/* ---------- 3. growing rectangle ---------- */
+const Rect=(()=>{const svg=$("#rect"),u=40,ox=70,oy=340;
+  const base=S("rect",{class:"soft","stroke-width":2},svg),sx=S("rect",{class:"fx","stroke-width":1.5},svg),
+    sy=S("rect",{class:"fy","stroke-width":1.5},svg),sc=S("rect",{class:"fc","stroke-width":1.5},svg),
+    la=S("text",{"text-anchor":"middle"},svg),lb=S("text",{"text-anchor":"middle"},svg);
+  function draw(){const t=+$("#rt").value,d=+$("#rd").value,a=2+t,b=3+2*t,da=d,db=2*d,
+      W=a*u,H=b*u,DW=da*u,DH=db*u,top=oy-H;
+    base.setAttribute("x",ox);base.setAttribute("y",top);base.setAttribute("width",W);base.setAttribute("height",H);
+    sx.setAttribute("x",ox+W);sx.setAttribute("y",top);sx.setAttribute("width",DW);sx.setAttribute("height",H);
+    sy.setAttribute("x",ox);sy.setAttribute("y",top-DH);sy.setAttribute("width",W);sy.setAttribute("height",DH);
+    sc.setAttribute("x",ox+W);sc.setAttribute("y",top-DH);sc.setAttribute("width",DW);sc.setAttribute("height",DH);
+    la.setAttribute("x",ox+W/2);la.setAttribute("y",oy+24);la.textContent="a = "+fmt(a,1);
+    lb.setAttribute("x",ox-36);lb.setAttribute("y",top+H/2+5);lb.textContent="b = "+fmt(b,1);
+    const S0=a*b,S1=(a+da)*(b+db);
+    $("#rtv").textContent=fmt(t,1);$("#rdv").textContent=fmt(d,2);
+    $("#rab").textContent=fmt(a,1)+" · "+fmt(b,1);
+    $("#rx").textContent=fmt(b,1)+" · 1 = "+fmt(b,1);$("#ry").textContent=fmt(a,1)+" · 2 = "+fmt(2*a,1);
+    $("#rc").textContent=fmt(2*d,2);$("#rh").textContent=fmt((S1-S0)/d,2);$("#rs").textContent=fmt(b+2*a,1)}
+  for(const id of["#rt","#rd"])$(id).addEventListener("input",draw);draw();return{draw}})();
+
+/* ---------- 4. walk on the temperature map ---------- */
+const Walk=(()=>{const cv=$("#walk"),W=560,H=340,X=[-4,4],Y=[-2.5,2.5];let heat=null;
+  const px=x=>(x-X[0])/(X[1]-X[0])*W,py=y=>H-(y-Y[0])/(Y[1]-Y[0])*H;
+  function mk(){const w=280,h=170,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d"),im=g.createImageData(w,h),
+      cold=rgb(cssv("--x")),warm=rgb(cssv("--y")),mid=rgb(cssv("--surface"));
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=X[0]+(i+.5)/w*(X[1]-X[0]),y=Y[1]-(j+.5)/h*(Y[1]-Y[0]),v=2*x-y,f=Math.max(-1,Math.min(1,v/10)),
+      iso=Math.abs(v-Math.round(v/2)*2)<.06,c2=f<0?mix(mid,cold,-f*.75):mix(mid,warm,f*.75),k=(j*w+i)*4,q=iso?.82:1;
+      im.data[k]=c2[0]*q;im.data[k+1]=c2[1]*q;im.data[k+2]=c2[2]*q;im.data[k+3]=255}
+    g.putImageData(im,0,0);heat=c}
+  function draw(){const vx=+$("#vx").value,vy=+$("#vy").value,a=2*vx,b=-vy,s=a+b,ink=cssv("--ink");
+    if(!heat)mk();const g=fit(cv,W,H);g.drawImage(heat,0,0,W,H);
+    g.font="13px "+cssv("--mono");g.fillStyle=ink;g.textAlign="right";g.fillText("восток →",W-10,H/2-8);g.textAlign="left";g.fillText("↑ север",10,18);
+    g.fillText("20 °C",px(0)+8,py(0)+20);
+    const x0=px(0),y0=py(0),k=34;
+    if(vx||vy)arrow(g,x0,y0,x0+vx*k,y0-vy*k,ink,3.5);
+    g.fillStyle=ink;g.beginPath();g.arc(x0,y0,6,0,7);g.fill();
+    $("#vxv").textContent=fmt(vx,1);$("#vyv").textContent=fmt(vy,1);
+    $("#wx").textContent="2 · "+fmt(vx,1)+" = "+sgn(a,1);$("#wy").textContent="−1 · "+fmt(vy,1)+" = "+sgn(b,1);$("#ws").textContent=sgn(s,1);
+    $("#wsay").textContent=s>0?"Теплеет: путь через x перевешивает.":s<0?"Холодает: путь через y перевешивает.":"Температура не меняется: вклады погасили друг друга, вы идёте вдоль линии одинаковой температуры."}
+  for(const id of["#vx","#vy"])$(id).addEventListener("input",draw);
+  return{draw,retheme(){heat=null;draw()}}})();
+
+/* ---------- 5. running around the circle ---------- */
+const Circ=(()=>{const svg=$("#circ"),cx=160,cy=165,R=125,bx=420,bw=95;let anim=0;
+  S("circle",{cx,cy,r:R,fill:"none",stroke:"var(--edge)","stroke-width":3},svg);S("circle",{cx,cy,r:4,fill:"var(--ink)"},svg);
+  const rad=S("line",{stroke:"var(--muted)","stroke-width":2,"stroke-dasharray":"6 5"},svg),
+    vel=S("line",{stroke:"var(--r)","stroke-width":4,"stroke-linecap":"round"},svg),pt=S("circle",{r:9,fill:"var(--ink)"},svg);
+  S("line",{x1:bx,y1:55,x2:bx,y2:300,stroke:"var(--line)","stroke-width":2},svg);
+  const rows=[["через x",95,"fx"],["через y",165,"fy"],["сумма",235,""]].map(([l,y,c])=>{const t=S("text",{x:bx-bw-12,y:y-26},svg);t.textContent=l;
+    const r=S("rect",{y:y-14,height:28,class:c||"",fill:c?"":"var(--r)"},svg);const v=S("text",{y:y+5},svg);return{r,v}});
+  const cap=S("text",{x:bx,y:320,"text-anchor":"middle"},svg);cap.textContent="0";
+  function bar(o,val){const w=Math.abs(val)*bw;o.r.setAttribute("x",val<0?bx-w:bx);o.r.setAttribute("width",Math.max(1,w));
+    o.v.setAttribute("x",val<0?bx-w-8:bx+w+8);o.v.setAttribute("text-anchor",val<0?"end":"start");o.v.textContent=sgn(val,2)}
+  function draw(){const t=+$("#ct").value,x=Math.cos(t),y=Math.sin(t),X=cx+R*x,Y=cy-R*y,a=2*x*(-Math.sin(t)),b=2*y*Math.cos(t);
+    rad.setAttribute("x1",cx);rad.setAttribute("y1",cy);rad.setAttribute("x2",X);rad.setAttribute("y2",Y);
+    vel.setAttribute("x1",X);vel.setAttribute("y1",Y);vel.setAttribute("x2",X-60*Math.sin(t));vel.setAttribute("y2",Y-60*Math.cos(t));
+    pt.setAttribute("cx",X);pt.setAttribute("cy",Y);bar(rows[0],a);bar(rows[1],b);bar(rows[2],a+b);$("#ctv").textContent=fmt(t,2)}
+  $("#ct").addEventListener("input",()=>{cancelAnimationFrame(anim);$("#ctPlay").textContent="▶ Бежать";draw()});
+  $("#ctPlay").addEventListener("click",e=>{if(anim){cancelAnimationFrame(anim);anim=0;e.currentTarget.textContent="▶ Бежать";return}
+    e.currentTarget.textContent="❚❚ Стоп";let last=performance.now();
+    const fr=n=>{const s=$("#ct");s.value=((+s.value+(n-last)/1000*.9)%6.28).toFixed(2);last=n;draw();anim=requestAnimationFrame(fr)};anim=requestAnimationFrame(fr)});
+  draw();return{draw}})();
+
+/* ---------- 6. a neuron learns ---------- */
+const NN=(()=>{const cv=$("#nn"),W=560,H=300,l=44,b=30,W0=-.5,W1=4,L1=16;let ws=[1],say="";
+  const Lf=w=>(2*w+1-5)**2,qx=w=>l+(w-W0)/(W1-W0)*(W-l-12),qy=v=>H-b-Math.min(v,L1)/L1*(H-b-12);
+  function draw(){const g=fit(cv,W,H),ink=cssv("--ink"),mu=cssv("--muted");
+    g.strokeStyle=cssv("--line");g.lineWidth=1;g.beginPath();g.moveTo(l,10);g.lineTo(l,H-b);g.lineTo(W-10,H-b);g.stroke();
+    g.font="12px "+cssv("--mono");g.fillStyle=mu;g.textAlign="center";for(const v of[0,1,2,3,4])g.fillText(v,qx(v),H-10);g.fillText("w",W-14,H-10);
+    g.textAlign="right";for(const v of[0,4,8,12,16])g.fillText(v,l-8,qy(v)+4);g.textAlign="right";g.fillText("ошибка L(w)",W-14,20);
+    g.save();g.beginPath();g.rect(l,8,W-l,H-b-6);g.clip();
+    g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();for(let w=W0;w<=W1+1e-9;w+=.02){w>W0?g.lineTo(qx(w),qy(Lf(w))):g.moveTo(qx(w),qy(Lf(w)))}g.stroke();
+    g.strokeStyle=cssv("--g");g.lineWidth=1.5;g.beginPath();ws.forEach((w,i)=>{const X=qx(w),Y=qy(Lf(w));i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+    ws.forEach((w,i)=>{const last=i===ws.length-1;g.fillStyle=last?cssv("--r"):cssv("--g");g.beginPath();g.arc(qx(w),qy(Lf(w)),last?7:3.5,0,7);g.fill()});
+    const w=ws[ws.length-1],p=2*w+1,d1=2*(p-5),gr=d1*2;
+    arrow(g,qx(w),qy(Lf(w))-14,qx(w)-Math.sign(gr)*Math.min(70,Math.abs(gr)*8),qy(Lf(w))-14,cssv("--g"),2);
+    g.restore();
+    $("#nw").textContent=(ws.length-1)+" · "+fmt(w,3);$("#np").textContent=fmt(p,3)+" · "+fmt(Lf(w),4);
+    $("#nd1").textContent=fmt(d1,3);$("#ng").textContent=fmt(d1,3)+" · 2 = "+fmt(gr,3);
+    $("#etav").textContent=fmt(+$("#eta").value,2);$("#nsay").textContent=say;$("#nStep").disabled=ws.length>60}
+  $("#nStep").addEventListener("click",()=>{const eta=+$("#eta").value,w=ws[ws.length-1],gr=4*(2*w+1-5),nw=w-eta*gr,L0=Lf(w),L2=Lf(nw);
+    say=Math.abs(gr)<1e-3?"Градиент почти ноль: вес w = 2 даёт ровно 5, учиться больше нечему.":
+      (nw-2)*(w-2)<0&&L2<L0?"Перескочили минимум, но ошибка всё равно упала: шаг великоват.":
+      L2>=L0?"Ошибка выросла: шаг слишком большой, вес раскачивается. Уменьшите η.":"Ошибка упала с "+fmt(L0,3)+" до "+fmt(L2,3)+".";
+    ws.push(nw);draw()});
+  $("#nReset").addEventListener("click",()=>{ws=[1];say="";draw()});$("#eta").addEventListener("input",draw);return{draw}})();
+
+/* ---------- 8. quiz ---------- */
+const QZ=[
+ {q:"z = 5y, y = 4t. Чему равна dz/dt?",o:["9","20","1,25"],a:1,ok:"Верно: путь один, поэтому 5 · 4 = 20.",no:"Путь один: вдоль пути числа на стрелках перемножаются."},
+ {q:"Прямоугольник: a = 3, b = 5. Ширина растёт на 2 в секунду, высота на 1. Как быстро растёт площадь?",o:["11","13","8"],a:1,
+  ok:"Верно: через ширину b · 2 = 10, через высоту a · 1 = 3, вместе 13.",no:"Два пути: через ширину (высота × прирост ширины) и через высоту (ширина × прирост высоты)."},
+ {q:"T = 20 + 2x − y. Вы идёте только на север, 2 м/с (x не меняется). Как меняется температура?",o:["+2 °C/с","−2 °C/с","0"],a:1,
+  ok:"Верно: путь через x даёт 0, путь через y даёт (−1) · 2 = −2.",no:"Путь через x даёт 0, потому что x не меняется. Остаётся путь через y со знаком минус."},
+ {q:"p = 2w + 1, L = (p − 5)². Чему равна dL/dw при w = 2?",o:["0","4","−8"],a:0,
+  ok:"Верно: при w = 2 предсказание p = 5 точное, dL/dp = 0, значит и dL/dw = 0.",no:"Посчитайте p при w = 2. Если предсказание точное, первый множитель цепочки равен нулю."}];
+$("#quiz").innerHTML=QZ.map((q,i)=>'<div class="q"><p>'+(i+1)+". "+q.q+'</p><div class="opts">'+q.o.map((o,j)=>'<button data-q="'+i+'" data-j="'+j+'">'+o+"</button>").join("")+'</div><p class="fb" id="fb'+i+'"></p></div>').join("");
+$("#quiz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=QZ[+b.dataset.q],ok=+b.dataset.j===q.a;
+  $$('[data-q="'+b.dataset.q+'"]').forEach(x=>x.classList.remove("ok","no"));b.classList.add(ok?"ok":"no");$("#fb"+b.dataset.q).textContent=ok?q.ok:q.no});
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3],[4,5,6],[7,8],[9,10],[11,12,13],[14],[15]];
+const CH=["Вступление","Рецепт","Шестерёнки","Прямоугольник","Прогулка","Бег по кругу","Нейрон","Частые ошибки","Итог"];
+const SEG=[
+{d:11.651,t:"В прошлом уроке мы вывели цепное правило. Теперь закрепим его на простых примерах — почти без формул, с картинками из жизни. К концу вы сможете применять правило сами, за три шага.",c:[["Теперь закрепим",1],["К концу",2]]},
+{d:18.442,t:"Вот рецепт. Шаг первый: нарисуйте, кто от кого зависит. Стрелки идут от тэ к промежуточным переменным, а от них — к результату. Шаг второй: на каждой стрелке напишите её производную — насколько быстро меняется конец стрелки, когда чуть-чуть меняется её начало.",c:[["Шаг первый",1],["Стрелки идут",2],["Шаг второй",3]]},
+{d:8.281,t:"Шаг третий: вдоль каждого пути перемножьте числа на стрелках, а результаты разных путей сложите. Вот и всё правило.",c:[["Шаг третий",4],["а результаты",5],["Вот и всё",6]]},
+{d:21.081,t:"Начнём с одного пути. Представьте три шестерёнки. Когда первая делает оборот, вторая делает два. А третья крутится в три раза быстрее второй. Во сколько раз третья быстрее первой? Конечно, в шесть: два умножить на три. Вдоль пути скорости перемножаются — это и есть цепное правило для одного пути.",c:[["Представьте",1],["Когда первая",2],["А третья",3],["Во сколько",4],["Конечно",5],["Вдоль пути",6]]},
+{d:16.771,t:"Теперь два пути. Возьмём прямоугольник: ширина а, высота бэ, площадь эс равна а умножить на бэ. Он растёт: ширина прибавляет 1 сантиметр в секунду, а высота — 2 сантиметра в секунду. Как быстро растёт площадь?",c:[["Возьмём",1],["Он растёт",2],["Как быстро",3]]},
+{d:18.286,t:"Посмотрите на картинку. Когда ширина подрастает, справа добавляется узкая полоска. Её площадь — высота, умноженная на прирост ширины. Когда подрастает высота, сверху добавляется вторая полоска: ширина, умноженная на прирост высоты. Это и есть два пути.",c:[["Посмотрите",4],["справа добавляется",5],["сверху добавляется",6],["Это и есть",7]]},
+{d:20.506,t:"В начальный момент ширина равна 2, а высота — 3. Через ширину: 3 умножить на 1 — три. Через высоту: 2 умножить на 2 — четыре. Вместе — семь квадратных сантиметров в секунду. А крошечный уголок, где полоски пересекаются, настолько мал, что в производную не попадает.",c:[["В начальный",8],["Через ширину",9],["Через высоту",10],["Вместе",11],["А крошечный",12]]},
+{d:16.771,t:"Пример третий: вклады бывают отрицательными. Вы гуляете по городу, и температура вокруг равна двадцать плюс два икс минус игрек: на восток теплеет, на север холодает. Каждую секунду вы проходите 1 метр на восток и 3 метра на север.",c:[["Вы гуляете",1],["на восток теплеет",2],["Каждую секунду",3]]},
+{d:17.241,t:"Путь через икс: 2 умножить на 1 — плюс два градуса в секунду. Путь через игрек: минус 1 умножить на 3 — минус три. Складываем и получаем минус один. Хотя на восток теплеет, в целом вы идёте в холод: северный вклад перевесил.",c:[["Путь через икс",4],["Путь через игрек",5],["Складываем",6],["Хотя",7]]},
+{d:16.118,t:"Пример четвёртый: вклады могут полностью погасить друг друга. Пусть зет равно икс в квадрате плюс игрек в квадрате — это квадрат расстояния до центра. А точка бежит по кругу: икс равен косинусу тэ, игрек — синусу тэ.",c:[["Пусть зет",1],["это квадрат",2],["А точка",3]]},
+{d:17.868,t:"Через икс получаем два икс, умноженное на минус синус. Через игрек — два игрек, умноженное на косинус. Подставим: минус два косинус синус плюс два синус косинус — ровно ноль. Это видно и без формул: на круге расстояние до центра не меняется.",c:[["Через икс",4],["Через игрек",5],["Подставим",6],["Это видно",7]]},
+{d:18.834,t:"И последний пример — как учится нейрон. Модель предсказывает пэ, равное два вэ плюс один, где вэ — это вес. Правильный ответ — пять. Ошибка эль равна квадрату разности пэ минус пять. Возьмём вес, равный единице: предсказание три, ошибка — четыре.",c:[["Модель предсказывает",1],["Правильный ответ",2],["Ошибка эль",3],["Возьмём вес",4]]},
+{d:16.431,t:"Цепочка такая: вес влияет на предсказание, а предсказание — на ошибку. Производная ошибки по предсказанию: два, умноженное на три минус пять, — минус четыре. Производная предсказания по весу равна двум. Перемножаем: минус восемь.",c:[["Цепочка такая",5],["Производная ошибки",6],["Производная предсказания",7],["Перемножаем",8]]},
+{d:19.226,t:"Минус означает: если увеличить вес, ошибка уменьшится. Делаем шаг: новый вес — один плюс одна десятая, умноженная на восемь, то есть одна целая восемь десятых. Теперь предсказание — четыре и шесть десятых, а ошибка упала с четырёх до шестнадцати сотых.",c:[["Минус означает",9],["Делаем шаг",10],["Теперь предсказание",11]]},
+{d:16.927,t:"Три частые ошибки. Первая: забыть один из путей — тогда ответ получится неполным. Вторая: складывать числа вдоль пути вместо того, чтобы перемножать. Третья: брать производные в разных точках. Все значения подставляйте в одну и ту же точку.",c:[["Первая",1],["Вторая",2],["Третья",3],["Все значения",4]]},
+{d:13.244,t:"Итак, рецепт в три шага: нарисовать граф зависимостей, подписать стрелки производными, перемножить вдоль путей и сложить пути. А теперь попробуйте сами — на интерактивных примерах ниже на странице.",c:[["нарисовать",1],["подписать",2],["перемножить",3],["А теперь",4]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const SG={},slides=$$("#deck .slide");
+for(const el of $$("#deck [data-g]"))SG[el.dataset.g]=Graph(el,{labels:recipeL});
+const GS={1:s=>({drawn:s>=1,lab:s>=3,hx:s>=4,hy:s>=5})};
+const FX={1:{4:1,5:1}};
+
+const stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(live){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}
+    const g=SG[s.sc];if(g){g.set(GS[s.sc](st));if(live&&st>lastStep&&FX[s.sc]&&FX[s.sc][st])g.pulse()}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render(false)}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render(true);loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+/* ---------- start ---------- */
+function redraw(){Walk.retheme();NN.draw()}
+redraw();
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false},
+  startup:{ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{lastStep=-1})}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
