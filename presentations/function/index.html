@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2 Функция</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 1.2 extras */
+.pic .oval{fill:var(--bg);stroke:var(--edge);stroke-width:2}
+.pic .arr{stroke:var(--r);stroke-width:2.5;fill:none;marker-end:url(#ah)}
+.pic .arrbad{stroke:var(--g);stroke-width:2.5;fill:none;marker-end:url(#ahb)}
+.pic .vl{stroke:var(--y);stroke-width:2.5;stroke-dasharray:6 5}
+.pic .hit{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.pic .diag{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:5 5}
+.pic .fx{fill:none;stroke:var(--x);stroke-width:3}
+.pic .fy{fill:none;stroke:var(--y);stroke-width:3}
+.pic .pty{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.pic .grid{stroke:var(--line);stroke-width:1}
+.seg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.seg-btns .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.status{font-weight:600}.status.ok{color:var(--r)}.status.no{color:var(--g)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.2</p>
+  <h1>Функция</h1>
+  <p class="lede">Главное понятие курса: правило, которое каждому входу ставит ровно один выход. Разбираем строго и по шагам: что такое функция и как это проверить, область определения и множество значений, график, чётность и нули, композиция и обратная функция — фундамент для пределов, производных и нейросетей. В каждой части — разбор, таблица или интерактивный график и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../numbers/index.html"><span>1.1 · Числа и множества</span></a>
+    <span class="here">1.2 · Функция</span>
+    <a href="../limit/index.html"><span>2.1 · Предел</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Определение</a><a href="#p2"><b>2</b>Область определения</a><a href="#p3"><b>3</b>График</a>
+    <a href="#p4"><b>4</b>Свойства</a><a href="#p5"><b>5</b>Композиция и обратная</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Что такое функция</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <p><b>Функция</b> \(f\colon X\to Y\) — правило, которое <b>каждому</b> \(x\in X\) ставит в соответствие <b>ровно один</b> \(y=f(x)\in Y\). \(x\) — аргумент (вход), \(y\) — значение (выход).</p>
+    </div>
+    <p style="margin-top:14px">Два слова в определении важны одинаково. «Каждому» — у любого входа из \(X\) есть выход. «Ровно один» — выход не может раздваиваться. Разным \(x\) разрешено давать одинаковый \(y\): \(f(x)=x^2\) даёт \(f(-2)=f(2)=4\), и это функция.</p>
+    <div class="box"><p class="lbl">Тест вертикальной прямой</p>
+      <p>Кривая на плоскости — график функции \(y(x)\) тогда и только тогда, когда <b>любая вертикальная прямая</b> пересекает её не больше одного раза. Два пересечения — значит, одному \(x\) соответствуют два \(y\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Тест вертикальной прямой</h3>
+    <p class="hint">Выберите кривую и двигайте вертикальную прямую \(x=x_0\).</p>
+    <div class="two">
+      <svg class="pic" id="vt" viewBox="0 0 380 300" aria-label="Кривая и вертикальная прямая"></svg>
+      <div>
+        <div class="seg-btns" role="group" aria-label="Кривая">
+          <button class="btn sm" type="button" data-curve="par" aria-pressed="true">y = x² − 1</button>
+          <button class="btn sm" type="button" data-curve="circ" aria-pressed="false">x² + y² = 4</button>
+          <button class="btn sm" type="button" data-curve="side" aria-pressed="false">x = y²</button>
+        </div>
+        <div class="ctrl" style="margin-top:0"><label for="vx">x₀ <input type="range" id="vx" min="-3" max="3" step="0.1" value="1"><span class="num" id="vxv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>пересечений при этом x₀</b><span class="num" id="v1"></span></div>
+          <div class="row"><b>значения y</b><span class="num" id="v2"></span></div>
+          <div class="row tot"><b>итог для кривой</b><span class="status" id="v3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: функции ли \(y=\sqrt x\) и \(y^2=x\)?</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Проверяем «ровно один \(y\) для каждого \(x\)».</p>
+      <ol class="sol">
+        <li><div><p class="why">\(\sqrt x\) — арифметический корень, он один и неотрицателен:</p>\[y=\sqrt4=2\ \ (\text{только }2)\]</div></li>
+        <li><div><p class="why">У \(y^2=x\) при \(x=4\) два решения:</p>\[y=2\ \text{и}\ y=-2\]</div></li>
+        <li><div><p class="why">Вертикальная прямая \(x=4\) пересекает кривую \(y^2=x\) дважды:</p>\[y^2=x\ \G{\text{— не функция } y(x)}\]</div></li>
+        <li><div><p class="why">Но если поменять роли:</p>\[x=y^2\ \R{\text{— функция } x(y)}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Функция — не обязательно формула</h3>
+      <p>Таблица «ученик → оценка» — функция: у каждого ученика одна оценка. Таблица «оценка → ученик» — нет: оценку «5» могли получить несколько учеников.</p>
+      <p style="margin-top:8px">В машинном обучении модель — тоже функция: каждому входу (картинке, тексту) — ровно один выход (класс, число).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: соотношение \(x^2+y^2=25\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Сколько значений \(y\) при \(x=3\)?</p><p class="exp">\(y^2=16\Rightarrow y=\pm4\): два.</p></li>
+      <li data-ans="1"><p class="q">При \(x=5\)?</p><p class="exp">\(y^2=0\Rightarrow y=0\): одно.</p></li>
+      <li data-ans="0"><p class="q">При \(x=6\)?</p><p class="exp">\(y^2=-11\): ни одного.</p></li>
+      <li data-ans="4"><p class="q">А для верхней половины \(y=\sqrt{25-x^2}\) — чему равно \(y(3)\)?</p><p class="exp">\(4\). Верхняя полуокружность уже функция: одно значение на каждый \(x\in[-5;5]\).</p></li>
+    </ol>
+    <p class="fin">Готово: окружность — не функция, а её половинки — функции.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Область определения и множество значений</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определения</p>
+      <p><b>Область определения</b> \(D(f)\) — все \(x\), для которых \(f(x)\) имеет смысл. <b>Множество значений</b> \(E(f)\) — все \(y\), которые функция принимает.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Выражение</th><th>Условие</th><th>Почему</th></tr></thead>
+      <tbody>
+        <tr><td>\(\dfrac{A}{B}\)</td><td>\(B\ne0\)</td><td>на ноль делить нельзя</td></tr>
+        <tr><td>\(\sqrt{A}\) (и корни чётной степени)</td><td>\(A\ge0\)</td><td>нет действительного корня из отрицательного</td></tr>
+        <tr><td>\(\log_a A\)</td><td>\(A>0\)</td><td>степень положительного основания всегда положительна</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Примеры множеств значений: \(E(x^2)=[0;\,+\infty)\), \(E(\sin x)=[-1;\,1]\), \(E(e^x)=(0;\,+\infty)\), \(E\big(\sigma(x)\big)=(0;\,1)\) — у сигмоиды из нейросетей.</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(D(f)\) для \(f(x)=\dfrac{\sqrt{x-2}}{x-5}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Собираем все условия и пересекаем.</p>
+      <ol class="sol">
+        <li><div><p class="why">Под корнем — не меньше нуля:</p>\[x-2\ge0\ \Rightarrow\ x\ge2\]</div></li>
+        <li><div><p class="why">Знаменатель не ноль:</p>\[x-5\ne0\ \Rightarrow\ x\ne5\]</div></li>
+        <li><div><p class="why">Оба условия одновременно:</p>\[D(f)=\R{[2;\,5)\cup(5;\,+\infty)}\]</div></li>
+        <li><div><p class="why">Проверка: \(f(2)=0\) — можно; \(f(5)\) — деление на ноль; \(f(1)\) — корень из \(-1\):</p>\[2\in D,\quad5\notin D,\quad1\notin D\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="near5" style="margin-top:0">
+      <h3>Что творится около \(x=5\)</h3>
+      <p class="hint">Приближаемся к \(5\) справа и слева: значения уходят в \(\pm\infty\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=\dfrac1{x^2-4}+\sqrt{6-2x}\)</h3>
+    <p class="hint">Два условия: знаменатель и корень.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Сколько точек выбрасывает условие \(x^2-4\ne0\)?</p><p class="exp">\(x=\pm2\) — две.</p></li>
+      <li data-ans="3"><p class="q">\(6-2x\ge0\iff x\le\,?\)</p><p class="exp">\(x\le3\).</p></li>
+      <li data-ans="5"><p class="q">Сколько целых чисел из отрезка \([-3;\,3]\) входят в \(D(f)\)?</p><p class="exp">\(-3,-1,0,1,3\): все, кроме \(\pm2\).</p></li>
+    </ol>
+    <p class="fin">Готово: \(D(f)=(-\infty;-2)\cup(-2;\,2)\cup(2;\,3]\).</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>График</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <p><b>График</b> функции \(f\) — множество точек плоскости \(\{(x;\,f(x)):\ x\in D(f)\}\). Точка \((a;\,b)\) лежит на графике тогда и только тогда, когда \(b=f(a)\).</p>
+    </div>
+    <p style="margin-top:14px">Строим по шагам: выбираем несколько \(x\), считаем \(f(x)\), отмечаем точки и соединяем плавной линией. Но таблица показывает только отдельные точки: между ними функция может вести себя как угодно. Поэтому строгие выводы о форме графика делают по свойствам функции (часть 4) и по производной (уроки 2.2–2.4).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^2-2x\) — таблица и проверка точек</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Считаем значения и проверяем принадлежность точек.</p>
+      <ol class="sol">
+        <li><div><p class="why">Значения в целых точках:</p>\[f(-1)=3,\ f(0)=0,\ f(1)=-1,\ f(2)=0,\ f(3)=3\]</div></li>
+        <li><div><p class="why">Таблица симметрична около \(x=1\) — там вершина параболы:</p>\[f(x)=(x-1)^2-1\]</div></li>
+        <li><div><p class="why">Лежит ли \((4;\,8)\) на графике?</p>\[f(4)=16-8=8\ \R{\checkmark}\]</div></li>
+        <li><div><p class="why">А \((1;\,0)\)?</p>\[f(1)=-1\ne0\ \G{\text{— не лежит}}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="vals" style="margin-top:0">
+      <h3>Таблица значений \(x^2-2x\)</h3>
+      <p class="hint">Добавляйте точки по одной.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2-4x+3\)</h3>
+    <p class="hint">Подставляйте и считайте.</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">\(f(0)\)?</p><p class="exp">\(3\) — точка пересечения с осью \(y\).</p></li>
+      <li data-ans="0"><p class="q">\(f(1)\)?</p><p class="exp">\(1-4+3=0\) — нуль функции.</p></li>
+      <li data-ans="-1"><p class="q">\(f(2)\)?</p><p class="exp">\(4-8+3=-1\) — вершина: \(f(x)=(x-2)^2-1\).</p></li>
+      <li data-ans="3"><p class="q">Чтобы проверить точку \((4;\,3)\), найдите \(f(4)\).</p><p class="exp">\(16-16+3=3\) — точка лежит на графике.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Свойства: чётность, нули, монотонность</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Свойство</th><th>Условие (для всех \(x\in D\))</th><th>На графике</th></tr></thead>
+      <tbody>
+        <tr><td>чётная</td><td>\(f(-x)=f(x)\)</td><td>симметрия относительно оси \(y\): \(x^2,\ \cos x,\ |x|\)</td></tr>
+        <tr><td>нечётная</td><td>\(f(-x)=-f(x)\)</td><td>симметрия относительно начала: \(x^3,\ \sin x,\ \frac1x\)</td></tr>
+        <tr><td>нули</td><td>\(f(x)=0\)</td><td>пересечения с осью \(x\)</td></tr>
+        <tr><td>возрастает на \(I\)</td><td>\(x_1<x_2\Rightarrow f(x_1)<f(x_2)\)</td><td>график идёт вверх слева направо</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Чтобы говорить о чётности, область определения должна быть симметричной: если \(x\in D\), то и \(-x\in D\). Большинство функций ни чётные, ни нечётные: например, \(x^2+x\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^3-x\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Чётность, нули, симметрия.</p>
+      <ol class="sol">
+        <li><div><p class="why">Подставляем \(-x\):</p>\[f(-x)=(-x)^3-(-x)=-x^3+x\]</div></li>
+        <li><div><p class="why">Сравниваем с \(f(x)\):</p>\[f(-x)=-(x^3-x)=-f(x)\ \Rightarrow\ \R{\text{нечётная}}\]</div></li>
+        <li><div><p class="why">Нули: раскладываем на множители:</p>\[x(x-1)(x+1)=0\ \Rightarrow\ x\in\{-1;\,0;\,1\}\]</div></li>
+        <li><div><p class="why">Монотонность: \(f(0)=0\), \(f(0{,}5)=-0{,}375\), а \(f(2)=6\) — функция не монотонна на всей прямой:</p>\[\text{где убывает, а где растёт — найдём производной}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="par" style="margin-top:0">
+      <h3>\(f(x)\) и \(f(-x)\) для \(x^3-x\)</h3>
+      <p class="hint">В каждой строке \(f(-x)=-f(x)\), сумма — ноль.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^4-x^2\)</h3>
+    <p class="hint">Считайте значения в \(\pm2\), потом найдите нули.</p>
+    <ol class="ask">
+      <li data-ans="12"><p class="q">\(f(-2)\)?</p><p class="exp">\(16-4=12\).</p></li>
+      <li data-ans="12"><p class="q">\(f(2)\)?</p><p class="exp">\(12\) — совпало: функция чётная.</p></li>
+      <li data-ans="0"><p class="q">\(f(-x)-f(x)\) для любого \(x\)?</p><p class="exp">\(0\): \((-x)^4=x^4\), \((-x)^2=x^2\).</p></li>
+      <li data-ans="3"><p class="q">Сколько нулей? (\(x^2(x^2-1)=0\))</p><p class="exp">\(-1,\ 0,\ 1\) — три.</p></li>
+    </ol>
+    <p class="fin">Готово: только чётные степени — функция чётная.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Композиция и обратная функция</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Композиция</p>
+      <div class="f">\[(f\circ g)(x)=f\big(g(x)\big)\]</div>
+      <p class="say">Сначала \(g\), потом \(f\). Порядок важен: обычно \(f(g(x))\ne g(f(x))\). Производную композиции даёт <a href="../chain-rule/index.html">цепное правило</a>, а нейросеть — длинная композиция простых функций.</p>
+    </div>
+    <div class="box thm"><p class="lbl">Обратная функция</p>
+      <p>Если разные \(x\) всегда дают разные \(y\) (функция <b>взаимно однозначна</b>), то есть обратная \(f^{-1}\): \(f^{-1}\big(f(x)\big)=x\). Чтобы найти её, выражаем \(x\) через \(y\). График \(f^{-1}\) — отражение графика \(f\) относительно прямой \(y=x\). У \(x^2\) на всей прямой обратной нет (\(f(-2)=f(2)\)), а на \([0;+\infty)\) есть: \(\sqrt x\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>\(f(x)=2x+3\) и обратная: отражение в прямой \(y=x\)</h3>
+    <p class="hint">Точка \((a;\,f(a))\) на графике \(f\) переходит в \((f(a);\,a)\) на графике \(f^{-1}\).</p>
+    <div class="two">
+      <svg class="pic" id="inv" viewBox="0 0 340 340" aria-label="Функция, обратная и прямая y равно x"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="ia">a <input type="range" id="ia" min="-3" max="2.5" step="0.1" value="1"><span class="num" id="iav"></span></label></div>
+        <div class="read">
+          <div class="row cx"><b>точка на f: (a; 2a + 3)</b><span class="num" id="i1"></span></div>
+          <div class="row cy"><b>точка на f⁻¹: (2a + 3; a)</b><span class="num" id="i2"></span></div>
+          <div class="row tot"><b>f⁻¹(f(a))</b><span class="num cr" id="i3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=2x+3\), \(g(x)=x^2\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Композиции в обоих порядках и обратная к \(f\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Сначала \(g\), потом \(f\):</p>\[f\big(g(x)\big)=2x^2+3\]</div></li>
+        <li><div><p class="why">Сначала \(f\), потом \(g\):</p>\[g\big(f(x)\big)=(2x+3)^2\ \ne\ 2x^2+3\]</div></li>
+        <li><div><p class="why">Обратная: из \(y=2x+3\) выражаем \(x\):</p>\[x=\frac{y-3}{2}\ \Rightarrow\ f^{-1}(x)=\R{\frac{x-3}2}\]</div></li>
+        <li><div><p class="why">Проверка:</p>\[f^{-1}\big(f(x)\big)=\frac{2x+3-3}{2}=x\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="comp" style="margin-top:0">
+      <h3>\(f(g(x))\) и \(g(f(x))\)</h3>
+      <p class="hint">Равенство \(2x^2+3=(2x+3)^2\) выполняется лишь при \(x=-3\pm\sqrt6\) — ни в одной целой точке.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x+1\), \(g(x)=3x\)</h3>
+    <p class="hint">Считайте изнутри наружу.</p>
+    <ol class="ask">
+      <li data-ans="7"><p class="q">\(f\big(g(2)\big)\)?</p><p class="exp">\(g(2)=6\), \(f(6)=7\).</p></li>
+      <li data-ans="9"><p class="q">\(g\big(f(2)\big)\)?</p><p class="exp">\(f(2)=3\), \(g(3)=9\) — не то же самое.</p></li>
+      <li data-ans="2"><p class="q">\(g^{-1}(6)\)? (\(g^{-1}(x)=x/3\))</p><p class="exp">\(2\): ведь \(g(2)=6\).</p></li>
+      <li data-ans="9"><p class="q">\(f^{-1}(10)\)?</p><p class="exp">\(f^{-1}(x)=x-1\), значит \(9\).</p></li>
+    </ol>
+    <p class="fin">Готово: обратная функция «отматывает» действие назад.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>каждому \(x\) — ровно один \(y\)<span>тест вертикальной прямой</span></div>
+    <div>\(D(f)\): \(B\ne0\), \(\sqrt A\Rightarrow A\ge0\), \(\log A\Rightarrow A>0\)<span>область определения</span></div>
+    <div>\((a;b)\) на графике \(\iff b=f(a)\)<span>график — множество точек</span></div>
+    <div>\(f(-x)=\pm f(x)\)<span>чётная / нечётная</span></div>
+    <div>\(f\big(g(x)\big)\)<span>сначала \(g\), потом \(f\)</span></div>
+    <div>\(f^{-1}\big(f(x)\big)=x\)<span>отражение в \(y=x\)</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">«Разные \(x\) с одинаковым \(y\) — не функция»</td><td>Можно: \(f(-2)=f(2)\) у \(x^2\). Нельзя — один \(x\) с разными \(y\)</td></tr>
+      <tr><td class="bad">\(f(g(x))=g(f(x))\)</td><td>Порядок важен: \(2x^2+3\ne(2x+3)^2\)</td></tr>
+      <tr><td class="bad">\(f^{-1}(x)=\frac1{f(x)}\)</td><td>\(f^{-1}\) — обратная функция, а не обратное число</td></tr>
+      <tr><td class="bad">Забыть \(B\ne0\) или \(A\ge0\) в \(D(f)\)</td><td>Выписать все условия и пересечь</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · область определения: \(f(x)=\dfrac{\sqrt{x+3}}{x-1}\)</h3>
+    <p class="hint">Корень и знаменатель.</p>
+    <ol class="ask">
+      <li data-ans="-3"><p class="q">\(x+3\ge0\iff x\ge\,?\)</p><p class="exp">\(-3\).</p></li>
+      <li data-ans="1"><p class="q">Какое \(x\) выбрасывает знаменатель?</p><p class="exp">\(1\). \(D(f)=[-3;1)\cup(1;+\infty)\).</p></li>
+      <li data-ans="6"><p class="q">Сколько целых чисел из \([-3;\,3]\) лежат в \(D(f)\)?</p><p class="exp">\(-3,-2,-1,0,2,3\) — шесть.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · линейная функция \(f(x)=kx+b\) через точки \((1;\,3)\) и \((3;\,7)\)</h3>
+    <p class="hint">Наклон — изменение \(y\), делённое на изменение \(x\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">\(k=\frac{7-3}{3-1}\)?</p><p class="exp">\(2\).</p></li>
+      <li data-ans="1"><p class="q">\(b\) из \(3=2\cdot1+b\)?</p><p class="exp">\(1\): \(f(x)=2x+1\).</p></li>
+      <li data-ans="21"><p class="q">\(f(10)\)?</p><p class="exp">\(21\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: нейрон \(y=\mathrm{ReLU}(2x-1)\)</h3>
+    <p class="hint">Нейрон — композиция: линейная часть \(z=2x-1\), затем активация \(\mathrm{ReLU}(z)=\max(0,z)\).</p>
+    <ol class="ask">
+      <li data-ans="5"><p class="q">\(z\) при \(x=3\)?</p><p class="exp">\(6-1=5\).</p></li>
+      <li data-ans="5"><p class="q">\(y\) при \(x=3\)?</p><p class="exp">\(\max(0,5)=5\).</p></li>
+      <li data-ans="0"><p class="q">\(y\) при \(x=0\)?</p><p class="exp">\(z=-1\), \(\max(0,-1)=0\).</p></li>
+      <li data-ans="3"><p class="q">Сколько из \(x\in\{-2,-1,0,1,2\}\) дают \(y=0\)?</p><p class="exp">\(z=-5,-3,-1\) обнуляются — три. \(E=[0;+\infty)\).</p></li>
+    </ol>
+    <p class="fin">Готово: нейросеть — это композиция таких функций.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>Функция — каждому \(x\) ровно один \(y\); проверка — вертикальная прямая.</span></li>
+      <li style="--c:var(--y)"><span>\(D(f)\) — где формула имеет смысл; \(E(f)\) — какие значения принимает.</span></li>
+      <li style="--c:var(--accent)"><span>График — множество точек \((x;f(x))\); чётность и нули описывают его форму.</span></li>
+      <li style="--c:var(--r)"><span>Композиция \(f(g(x))\) и обратная \(f^{-1}\) строят новые функции из старых.</span></li>
+    </ul>
+    <div class="next"><a href="../numbers/index.html">← 1.1 Числа и множества</a><a href="../limit/index.html">2.1 Предел →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.2</p>
+      <h2 class="hero">Функция</h2>
+      <p class="sub">каждому входу — ровно один выход</p>
+      <div class="f big rv-1" style="margin-top:36px">\[f\colon X\to Y,\qquad x\mapsto f(x)\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Определение</p><h2 class="ttl">Ровно один выход</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 260" aria-hidden="true" style="max-height:320px">
+            <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--r)"/></marker>
+              <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--g)"/></marker></defs>
+            <g class="rv-1"><ellipse class="oval" cx="90" cy="130" rx="65" ry="110"/><ellipse class="oval" cx="290" cy="130" rx="65" ry="110"/>
+              <text x="82" y="16">X</text><text x="282" y="16">Y</text>
+              <text x="80" y="66">1</text><text x="80" y="116">2</text><text x="76" y="166">−2</text><text x="80" y="216">3</text>
+              <text x="282" y="76">1</text><text x="282" y="136">4</text><text x="282" y="196">9</text></g>
+            <g class="rv-2"><path class="arr" d="M98,62 L272,72"/><path class="arr" d="M98,112 L272,132"/><path class="arr" d="M98,162 L272,134"/><path class="arr" d="M98,212 L272,194"/></g>
+            <g class="rv-3"><path class="arrbad" d="M98,216 L272,80"/><text x="150" y="250" style="fill:var(--g)">два выхода — не функция</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1">Каждому \(x\) — <b>ровно один</b> \(y\).</p>
+          <div class="f md rv-4">\[y=x^2\ \ \R{\checkmark}\]</div>
+          <div class="f md rv-5">\[x^2+y^2=4:\ y=\pm\sqrt{4-x^2}\ \ \G{\times}\]</div>
+          <p class="note rv-6"><b>Тест:</b> вертикальная прямая пересекает график не больше одного раза.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Область определения</p><h2 class="ttl">Где формула имеет смысл</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1">\(D(f)\) — все \(x\), где \(f(x)\) определена.</p>
+          <div class="f md rv-2">\[\frac AB:\ B\ne0\qquad\sqrt A:\ A\ge0\qquad\log A:\ A>0\]</div>
+          <div class="f md rv-7">\[E(x^2)=[0;\,+\infty)\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-3">\[f(x)=\frac{\sqrt{x-2}}{x-5}\]</div>
+          <div class="f md rv-4">\[x-2\ge0\ \Rightarrow\ x\ge2\]</div>
+          <div class="f md rv-5">\[x\ne5\]</div>
+          <div class="f big rv-6">\[D=\R{[2;5)\cup(5;+\infty)}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · График</p><h2 class="ttl">Точки (x; f(x))</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-1"><line class="ax" x1="20" y1="210" x2="370" y2="210"/><line class="ax" x1="110" y1="290" x2="110" y2="20"/><text x="360" y="230">x</text><text x="118" y="30">y</text></g>
+            <g class="rv-2"><circle class="pt" cx="50" cy="30" r="7"/><circle class="pt" cx="110" cy="210" r="7"/><circle class="pt" cx="170" cy="270" r="7"/><circle class="pt" cx="230" cy="210" r="7"/><circle class="pt" cx="290" cy="30" r="7"/></g>
+            <g class="rv-3"><path class="crv" d="M44.0,5.4 L49.2,27.0 L54.5,47.7 L59.7,67.4 L65.0,86.2 L70.2,104.2 L75.5,121.2 L80.8,137.2 L86.0,152.4 L91.2,166.6 L96.5,180.0 L101.8,192.4 L107.0,203.8 L112.2,214.4 L117.5,224.1 L122.8,232.8 L128.0,240.6 L133.2,247.5 L138.5,253.5 L143.8,258.5 L149.0,262.6 L154.2,265.9 L159.5,268.2 L164.8,269.5 L170.0,270.0 L175.2,269.5 L180.5,268.2 L185.8,265.9 L191.0,262.6 L196.2,258.5 L201.5,253.5 L206.8,247.5 L212.0,240.6 L217.2,232.8 L222.5,224.1 L227.8,214.4 L233.0,203.8 L238.2,192.4 L243.5,180.0 L248.8,166.6 L254.0,152.4 L259.2,137.2 L264.5,121.2 L269.8,104.2 L275.0,86.2 L280.2,67.4 L285.5,47.7 L290.8,27.0 L296.0,5.4"/></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f(x)=x^2-2x\]</div>
+          <div class="f sm rv-5">\[\begin{array}{c|ccccc}x&-1&0&1&2&3\\\hline f&3&0&-1&0&3\end{array}\]</div>
+          <div class="f md rv-6">\[(2;5)\ \text{на}\ y=x^2+1:\ 4+1=5\ \R{\checkmark}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Свойства</p><h2 class="ttl">Чётность и нули</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\text{чётная: }f(-x)=f(x)\quad x^2\]</div>
+          <div class="f md rv-2">\[\text{нечётная: }f(-x)=-f(x)\quad x^3\]</div>
+          <p class="note rv-3"><b>Возрастает:</b> больше \(x\) — больше \(f(x)\).</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f(x)=x^3-x\]</div>
+          <div class="f md rv-5">\[f(-x)=-x^3+x=-f(x)\ \Rightarrow\ \R{\text{нечётная}}\]</div>
+          <div class="f md rv-6">\[x(x-1)(x+1)=0:\ \R{-1,\ 0,\ 1}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Композиция и обратная</p><h2 class="ttl">Функции из функций</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[(f\circ g)(x)=f\big(g(x)\big)\]</div>
+          <div class="f md rv-2">\[f=2x+3,\ g=x^2:\ f(g)=2x^2+3\]</div>
+          <div class="f md rv-3">\[g(f)=(2x+3)^2\ \G{\ne}\ f(g)\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-4"><b>Обратная</b> отменяет действие: \(f^{-1}(f(x))=x\).</p>
+          <div class="f md rv-5">\[y=2x+3\ \Rightarrow\ x=\frac{y-3}2\]</div>
+          <p class="note rv-6">График \(f^{-1}\) — отражение в прямой \(y=x\).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Область</p>
+          <div class="f sm rv-1">\[\frac{\sqrt{x+3}}{x-1}\]</div>
+          <div class="f sm rv-2">\[x\ge-3,\ x\ne1\]</div>
+          <div class="f sm rv-3">\[\R{[-3;1)\cup(1;+\infty)}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Прямая</p>
+          <div class="f sm rv-4">\[(1;3),\ (3;7)\]</div>
+          <div class="f sm rv-5">\[k=\tfrac{7-3}{3-1}=2\]</div>
+          <div class="f md rv-6">\[f=2x+1,\ f(10)=\R{21}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Нейрон</p>
+          <div class="f sm rv-8">\[z=2x-1\to\mathrm{ReLU}(z)\]</div>
+          <div class="f sm rv-9">\[x=3:\ \R5\qquad x=0:\ \R0\]</div>
+          <div class="f sm rv-10">\[E=[0;\,+\infty)\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Что такое функция</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Каждому x — ровно один y; тест вертикальной прямой</li>
+            <li class="rv-2"><span class="k">2</span>D(f) — где формула имеет смысл</li>
+            <li class="rv-3"><span class="k">3</span>График — точки (x; f(x))</li>
+            <li class="rv-4"><span class="k">4</span>Чётность, нули, композиция, обратная</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: one row per step ---------- */
+const FD=x=>Math.sqrt(x-2)/(x-5);
+const DQ={
+  near5:{head:["h","f(5 + h)","f(5 − h)"],first:n=>num(10**-n),row:n=>{const h=10**-n;return[FD(5+h),FD(5-h)]},lim:"Справа → +∞, слева → −∞: точка 5 не входит в D(f)",more:"Уменьшить h в 10 раз"},
+  vals:{head:["x","f(x) = x² − 2x","точка"],first:n=>num(n-1),row:n=>{const x=n-1,y=x*x-2*x;return[y,"("+num(x)+"; "+num(y)+")"]},lim:"Значения симметричны около x = 1 — вершина параболы",more:"Ещё точка"},
+  par:{head:["x","f(x)","f(−x)","f(x) + f(−x)"],first:n=>num(0.5*(n+1)),row:n=>{const x=0.5*(n+1),f=t=>t**3-t;return[f(x),f(-x),f(x)+f(-x)]},lim:"f(−x) = −f(x) в каждой строке: функция нечётная",more:"Ещё x"},
+  comp:{head:["x","f(g(x)) = 2x² + 3","g(f(x)) = (2x + 3)²"],first:n=>num(n-2),row:n=>{const x=n-2;return[2*x*x+3,(2*x+3)**2]},lim:"Порядок важен: столбцы почти никогда не совпадают",more:"Ещё x"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,6)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+/* ---------- part 1: vertical line test ---------- */
+(()=>{const svg=$("#vt"),K=45,X=x=>190+K*x,Y=y=>150-K*y;let curve="par";
+  for(let v=-3;v<=3;v++){S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(3.2),y2:Y(-3.2)},svg);S("line",{class:"grid",x1:X(-4),x2:X(4),y1:Y(v),y2:Y(v)},svg)}
+  S("line",{class:"ax",x1:X(-4),x2:X(4),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(3.2),y2:Y(-3.2)},svg);
+  const path=S("path",{class:"crv"},svg),vl=S("line",{class:"vl"},svg),hits=[S("circle",{class:"hit",r:7},svg),S("circle",{class:"hit",r:7},svg)];
+  const P={par:()=>{let d="";for(let i=0;i<=60;i++){const x=-2.05+i*4.1/60;d+=(i?"L":"M")+X(x).toFixed(1)+","+Y(x*x-1).toFixed(1)}return d},
+    circ:()=>{let d="";for(let i=0;i<=72;i++){const t=i/72*2*Math.PI;d+=(i?"L":"M")+X(2*Math.cos(t)).toFixed(1)+","+Y(2*Math.sin(t)).toFixed(1)}return d},
+    side:()=>{let d="";for(let i=0;i<=60;i++){const y=-1.73+i*3.46/60;d+=(i?"L":"M")+X(y*y).toFixed(1)+","+Y(y).toFixed(1)}return d}};
+  const ys={par:x=>[x*x-1],circ:x=>{const r=4-x*x;return r<-1e-9?[]:r<1e-9?[0]:[Math.sqrt(r),-Math.sqrt(r)]},side:x=>x<-1e-9?[]:x<1e-9?[0]:[Math.sqrt(x),-Math.sqrt(x)]};
+  const verdict={par:[true,"✓ функция: всегда одно пересечение"],circ:[false,"✗ не функция: при |x₀| < 2 два пересечения"],side:[false,"✗ не функция y(x): при x₀ > 0 два пересечения"]};
+  function draw(){const x0=Math.round(+$("#vx").value*10)/10,v=ys[curve](x0); /* count all roots; draw only those inside the picture */
+    setA(path,{d:P[curve]()});setA(vl,{x1:X(x0),x2:X(x0),y1:Y(3.2),y2:Y(-3.2)});
+    hits.forEach((h,i)=>{if(v[i]!==undefined&&Math.abs(v[i])<=3.2){h.style.display="";setA(h,{cx:X(x0),cy:Y(v[i])})}else h.style.display="none"});
+    $("#vxv").textContent=num(x0,1);$("#v1").textContent=String(v.length);$("#v2").textContent=v.length?v.map(y=>num(y,3)).join("; "):"нет";
+    const [ok,txt]=verdict[curve],st=$("#v3");st.className="status "+(ok?"ok":"no");st.textContent=txt}
+  for(const b of $$("[data-curve]"))b.addEventListener("click",()=>{curve=b.dataset.curve;$$("[data-curve]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  $("#vx").addEventListener("input",draw);draw()})();
+
+/* ---------- part 5: inverse as reflection in y = x ---------- */
+(()=>{const svg=$("#inv"),X=x=>20+25*(x+4),Y=y=>320-25*(y+4);
+  for(let v=-4;v<=8;v+=2){S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(-4),y2:Y(8)},svg);S("line",{class:"grid",x1:X(-4),x2:X(8),y1:Y(v),y2:Y(v)},svg)}
+  S("line",{class:"ax",x1:X(-4),x2:X(8),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(-4),y2:Y(8)},svg);
+  S("line",{class:"diag",x1:X(-4),y1:Y(-4),x2:X(8),y2:Y(8)},svg);
+  S("line",{class:"fx",x1:X(-3.5),y1:Y(-4),x2:X(2.5),y2:Y(8)},svg);S("line",{class:"fy",x1:X(-4),y1:Y(-3.5),x2:X(8),y2:Y(2.5)},svg);
+  const t1=S("text",{x:X(1.2),y:Y(7.2),style:"fill:var(--x)"},svg);t1.textContent="f";const t2=S("text",{x:X(6.6),y:Y(0.8),style:"fill:var(--y)"},svg);t2.textContent="f⁻¹";
+  const t3=S("text",{x:X(6.2),y:Y(7),style:"fill:var(--muted)"},svg);t3.textContent="y = x";
+  const sg=S("line",{class:"dash"},svg),p=S("circle",{class:"ptq",r:7},svg),q=S("circle",{class:"pty",r:7},svg);
+  function draw(){const a=+$("#ia").value,b=2*a+3;setA(sg,{x1:X(a),y1:Y(b),x2:X(b),y2:Y(a)});setA(p,{cx:X(a),cy:Y(b)});setA(q,{cx:X(b),cy:Y(a)});
+    $("#iav").textContent=num(a,1);$("#i1").textContent="("+num(a,1)+"; "+num(b,1)+")";$("#i2").textContent="("+num(b,1)+"; "+num(a,1)+")";$("#i3").textContent=num((b-3)/2,1)}
+  $("#ia").addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Определение","Область определения","График","Свойства","Композиция и обратная","Итого: три примера","Итог"];
+const SEG=[
+{d:20.77,t:"Это урок о функции — главном понятии всего курса. Мы разберём, что такое функция и чем она отличается от произвольного правила, найдём область определения, построим график, изучим чётность и нули, а потом научимся составлять функции друг из друга и обращать их. Каждый шаг закрепим примером, который решим сами.",c:[["Мы разберём",1],["Каждый шаг",2]]},
+{d:16.2,t:"Функция — это правило, которое каждому входу икс ставит в соответствие ровно один выход игрек. Нарисуем два множества и стрелки: от каждого икс выходит одна стрелка. Если из какого-то икс выходят две стрелки, это уже не функция.",c:[["Функция — это",1],["Нарисуем",2],["Если из какого-то",3]]},
+{d:21.79,t:"Пример: игрек равно икс в квадрате — функция, у каждого икс один квадрат. А окружность икс в квадрате плюс игрек в квадрате равно четырём — нет: при икс, равном нулю, игрек равен и двум, и минус двум. Простая проверка — вертикальная прямая: если она где-то пересекает кривую дважды, это не график функции.",c:[["Пример",4],["А окружность",5],["Простая проверка",6]]},
+{d:13.95,t:"Область определения — все икс, при которых формула имеет смысл. Три главных запрета: на ноль делить нельзя, под корнем чётной степени не может стоять отрицательное число, а под логарифмом — только положительное.",c:[["Область определения",1],["Три главных",2]]},
+{d:24.19,t:"Пример: корень из икс минус два, делённый на икс минус пять. Под корнем — не меньше нуля, значит, икс не меньше двух. Знаменатель не ноль, значит, икс не равен пяти. Область определения — от двух до пяти и от пяти до бесконечности. А множество значений — это все игрек, которые функция принимает: у икс в квадрате это все неотрицательные числа.",c:[["Пример",3],["Под корнем",4],["Знаменатель",5],["Область определения —",6],["А множество",7]]},
+{d:13.24,t:"График функции — это все точки с координатами икс и эф от икс. Строим его по таблице: берём несколько икс, считаем значения и отмечаем точки, а потом соединяем их плавной линией.",c:[["График функции",1],["Строим",2],["а потом",3]]},
+{d:21.63,t:"Возьмём икс в квадрате минус два икс. При минус единице — три, при нуле — ноль, при единице — минус один, при двух — снова ноль, при трёх — три. Точка лежит на графике, если её координаты удовлетворяют формуле: точка два, пять лежит на графике икс в квадрате плюс один, ведь четыре плюс один — пять.",c:[["Возьмём",4],["При минус",5],["Точка лежит",6]]},
+{d:22.13,t:"Свойства функции. Чётная функция не меняется при замене икс на минус икс, как икс в квадрате: её график симметричен относительно оси игрек. Нечётная меняет знак, как икс в кубе: её график симметричен относительно начала координат. Функция возрастает, если большему икс соответствует больший игрек.",c:[["Чётная",1],["Нечётная",2],["Функция возрастает",3]]},
+{d:18.13,t:"Пример: икс в кубе минус икс. Подставляем минус икс: минус икс в кубе плюс икс — это минус исходная функция, значит, она нечётная. Нули — там, где икс на икс минус один на икс плюс один равно нулю: минус один, ноль и один.",c:[["Пример",4],["Подставляем",5],["Нули",6]]},
+{d:21.39,t:"Функции можно составлять друг из друга. Композиция — это эф от жэ от икс: сначала применяем жэ, потом эф. Пусть эф равно два икс плюс три, а жэ — икс в квадрате. Тогда эф от жэ — два икс в квадрате плюс три, а жэ от эф — два икс плюс три, в квадрате. Порядок важен.",c:[["Композиция",1],["Тогда эф от жэ",2],["а жэ от эф",3]]},
+{d:21.55,t:"Обратная функция отменяет действие исходной. Чтобы её найти, выражаем икс через игрек: из игрек равно два икс плюс три получаем икс равно игрек минус три, делённое на два. Обратная существует, только если разные икс дают разные игрек. А график обратной — отражение относительно прямой игрек равно икс.",c:[["Обратная функция",4],["Чтобы её найти",5],["А график",6]]},
+{d:14.76,t:"Итого — три примера. Первый: корень из икс плюс три, делённый на икс минус один. Икс не меньше минус трёх и не равен единице. Область определения — от минус трёх до единицы и от единицы до бесконечности.",c:[["Первый",1],["Икс не меньше",2],["Область",3]]},
+{d:15.23,t:"Второй: линейная функция проходит через точки один, три и три, семь. Наклон — изменение игрек на изменение икс, то есть два. Свободный член — единица, и эф от десяти равно двадцати одному.",c:[["Второй",4],["Наклон",5],["Свободный",6]]},
+{d:19.8,t:"Третий — из машинного обучения: нейрон — это композиция. Сначала линейная часть, два икс минус один, потом функция активации ReLU, которая обнуляет отрицательные значения. При икс, равном трём, получаем пять, а при нуле — ноль. Множество значений такого нейрона — все неотрицательные числа.",p:"Третий — из машинного обучения: нейрон — это композиция. Сначала линейная часть, два икс минус один, потом функция активации рэлу, которая обнуляет отрицательные значения. При икс, равном трём, получаем пять, а при нуле — ноль. Множество значений такого нейрона — все неотрицательные числа.",c:[["Третий",7],["Сначала",8],["При икс",9],["Множество значений",10]]},
+{d:22.83,t:"Подведём итог. Функция ставит каждому икс ровно один игрек; проверка — вертикальная прямая. Область определения — где формула имеет смысл. График — множество точек икс, эф от икс. Чётность, нули, композиция и обратная функция описывают и строят функции. Решайте примеры на странице сами, шаг за шагом.",c:[["Функция ставит",1],["Область определения",2],["График",3],["Чётность",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
