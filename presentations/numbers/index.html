@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1 Числа и множества</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 1.1 extras: sets, number lines */
+.pic .set{fill:none;stroke-width:2.5}
+.pic .s1{stroke:var(--x);fill:var(--x);fill-opacity:.07}.pic .s2{stroke:var(--y);fill:var(--y);fill-opacity:.06}
+.pic .s3{stroke:var(--r);fill:var(--r);fill-opacity:.05}.pic .s4{stroke:var(--g);fill:var(--g);fill-opacity:.04}
+.pic .t1{fill:var(--x)}.pic .t2{fill:var(--y)}.pic .t3{fill:var(--r)}.pic .t4{fill:var(--g)}
+.pic .big{font-size:20px;font-weight:600}
+.pic .iv{stroke:var(--accent);stroke-width:5;fill:none}
+.pic .dot{fill:var(--accent);stroke:var(--accent);stroke-width:2.5}
+.pic .odot{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.pic .tick{stroke:var(--edge);stroke-width:1.5}
+.pic .tick.major{stroke:var(--muted);stroke-width:2}
+.pic .mk{fill:var(--g);stroke:var(--surface);stroke-width:2}
+.pic .okp{fill:var(--r);stroke:var(--surface);stroke-width:2}.pic .nop{fill:var(--g);stroke:var(--surface);stroke-width:2}
+.pic .nbhd{stroke:var(--x);stroke-width:6;fill:none;stroke-opacity:.8}
+.pic .ctr{fill:var(--surface);stroke:var(--x);stroke-width:2.5}
+.status{font-weight:600}.status.ok{color:var(--r)}.status.no{color:var(--g)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.1</p>
+  <h1>Числа и множества</h1>
+  <p class="lede">С чего начинается вся математика курса: какие бывают числа, зачем понадобилось каждое новое множество, почему \(\sqrt2\) нельзя записать дробью и как на языке промежутков и окрестностей говорить «рядом с точкой». Строго и по шагам: в каждой части — разбор, таблица или интерактивная числовая прямая и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <span class="here">1.1 · Числа и множества</span>
+    <a href="../limit/index.html"><span>2.1 · Предел — окрестности в деле</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>От ℕ к ℝ</a><a href="#p2"><b>2</b>Рациональные</a><a href="#p3"><b>3</b>Иррациональные</a>
+    <a href="#p4"><b>4</b>Промежутки</a><a href="#p5"><b>5</b>Окрестности</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>От \(\mathbb N\) к \(\mathbb R\)</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p><b>Множество</b> — набор объектов, его элементов. Запись \(a\in A\) читается «\(a\) принадлежит \(A\)», \(A\subset B\) — «каждый элемент \(A\) лежит в \(B\)». Числовые множества вложены друг в друга, и каждое следующее появилось, чтобы решить уравнение, которое в предыдущем не решалось:</p>
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Множество</th><th>Что добавили</th><th>Что стало решаться</th></tr></thead>
+      <tbody>
+        <tr><td class="cx">\(\mathbb N=\{1,2,3,\ldots\}\)</td><td>числа для счёта</td><td>\(x+2=5\Rightarrow x=3\)</td></tr>
+        <tr><td class="cy">\(\mathbb Z=\{\ldots,-2,-1,0,1,2,\ldots\}\)</td><td>ноль и отрицательные</td><td>\(x+5=3\Rightarrow x=-2\)</td></tr>
+        <tr><td class="cr">\(\mathbb Q=\left\{\frac pq:\ p\in\mathbb Z,\ q\in\mathbb N\right\}\)</td><td>дроби</td><td>\(3x=2\Rightarrow x=\frac23\)</td></tr>
+        <tr><td class="cg">\(\mathbb R\)</td><td>иррациональные: \(\sqrt2,\ \pi,\ e\)</td><td>\(x^2=2\Rightarrow x=\sqrt2\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:14px"><p class="lbl">Замкнутость — главная идея</p>
+      <p>Множество <b>замкнуто</b> относительно операции, если её результат не выходит за его пределы. \(\mathbb N\) замкнуто относительно \(+\) и \(\times\), но не \(-\) (\(3-5\notin\mathbb N\)). \(\mathbb Z\) замкнуто и относительно \(-\), но не \(\div\) (\(2:3\notin\mathbb Z\)). \(\mathbb Q\) замкнуто относительно всех четырёх действий (кроме деления на \(0\)), но не извлечения корня.</p>
+    </div>
+    <p class="say">Ноль в российской традиции не натуральное число; в информатике и многих англоязычных книгах \(\mathbb N\) начинают с \(0\). Всегда смотрите, как определено в конкретном тексте.</p>
+  </div>
+
+  <h3 class="sub">Разбор: в каком наименьшем множестве решается каждое уравнение</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Решаем и смотрим, куда попал ответ.</p>
+      <ol class="sol">
+        <li><div><p class="why">\(x+7=10\):</p>\[x=3\in\X{\mathbb N}\]</div></li>
+        <li><div><p class="why">\(x+10=7\): ответ отрицательный, в \(\mathbb N\) его нет:</p>\[x=-3\in\Y{\mathbb Z}\]</div></li>
+        <li><div><p class="why">\(4x=6\): \(6\) не делится на \(4\) нацело:</p>\[x=\tfrac32\in\R{\mathbb Q}\]</div></li>
+        <li><div><p class="why">\(x^2=5\): \(5\) — не квадрат рационального числа:</p>\[x=\pm\sqrt5\in\G{\mathbb R}\setminus\mathbb Q\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>\(\mathbb N\subset\mathbb Z\subset\mathbb Q\subset\mathbb R\)</h3>
+      <svg class="pic" viewBox="0 0 380 260" aria-label="Вложенные множества">
+        <rect class="set s4" x="8" y="8" width="364" height="244" rx="26"/>
+        <rect class="set s3" x="30" y="40" width="250" height="196" rx="22"/>
+        <rect class="set s2" x="52" y="78" width="170" height="142" rx="20"/>
+        <rect class="set s1" x="74" y="118" width="96" height="86" rx="18"/>
+        <text class="t4 big" x="340" y="34">ℝ</text><text class="t3 big" x="248" y="66">ℚ</text><text class="t2 big" x="192" y="104">ℤ</text><text class="t1 big" x="140" y="144">ℕ</text>
+        <text x="92" y="176">1  2  3</text><text x="182" y="150">0</text><text x="180" y="196">−5</text>
+        <text x="230" y="120">1/2</text><text x="236" y="176">−0,3</text><text x="300" y="120">√2</text><text x="306" y="176">π</text><text x="300" y="226">e</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: числа \(3,\ -2,\ 0,\ \frac12,\ \sqrt4,\ -\sqrt9,\ 0{,}(3),\ \sqrt2\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа. Сначала упростите корни.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Сколько из них натуральных?</p><p class="exp">\(3\) и \(\sqrt4=2\). Ноль не считаем натуральным.</p></li>
+      <li data-ans="5"><p class="q">Сколько целых?</p><p class="exp">\(3,\ -2,\ 0,\ \sqrt4=2,\ -\sqrt9=-3\).</p></li>
+      <li data-ans="7"><p class="q">Сколько рациональных?</p><p class="exp">Все, кроме \(\sqrt2\): \(0{,}(3)=\frac13\) тоже дробь.</p></li>
+      <li data-ans="8"><p class="q">Сколько действительных?</p><p class="exp">Все восемь.</p></li>
+    </ol>
+    <p class="fin">Готово: каждое следующее множество содержит предыдущее.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Рациональные числа и десятичные дроби</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Теорема</p>
+      <p>Число рационально тогда и только тогда, когда его десятичная запись <b>конечна</b> или <b>периодична</b>: \(\frac14=0{,}25\), \(\frac13=0{,}333\ldots=0{,}(3)\), \(\frac{3}{11}=0{,}(27)\).</p>
+    </div>
+    <details class="box" style="margin-top:12px"><summary><b>Почему дробь даёт период</b> (нажмите)</summary>
+      <p style="margin-top:8px">При делении \(p\) на \(q\) в столбик остатки могут быть только \(0,1,\ldots,q-1\) — не больше \(q\) вариантов. Если остаток стал \(0\), запись конечна. Иначе через не более чем \(q\) шагов какой-то остаток повторится, и с этого места цифры пойдут по кругу. Для \(\frac17=0{,}(142857)\) период длины \(6=7-1\).</p>
+    </details>
+    <div class="box" style="margin-top:12px"><p class="lbl">Обратно: периодическая дробь → обыкновенная</p>
+      <p>Умножаем на \(10^k\), где \(k\) — длина периода, и вычитаем: «хвосты» сокращаются. Забавное следствие: \(x=0{,}(9)\Rightarrow10x-x=9\Rightarrow x=1\). То есть \(0{,}999\ldots\) и \(1\) — <b>одно и то же число</b>.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: записать \(0{,}(27)=0{,}272727\ldots\) обыкновенной дробью</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Период из двух цифр — умножаем на \(100\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Обозначим:</p>\[x=0{,}272727\ldots\]</div></li>
+        <li><div><p class="why">Сдвигаем на длину периода:</p>\[100x=27{,}272727\ldots\]</div></li>
+        <li><div><p class="why">Вычитаем — хвосты сокращаются:</p>\[99x=27\]</div></li>
+        <li><div><p class="why">Делим и сокращаем на \(9\):</p>\[x=\frac{27}{99}=\R{\frac3{11}}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sum27" style="margin-top:0">
+      <h3>Частичные суммы \(0{,}27+0{,}0027+\ldots\)</h3>
+      <p class="hint">Берём \(n\) пар цифр периода. Разница с \(\frac3{11}\) уменьшается в \(100\) раз за шаг.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(0{,}(6)\) и \(0{,}1(6)\) — в обыкновенные дроби</h3>
+    <p class="hint">Ответы-дроби вводите через косую черту, например <span class="num">2/3</span>.</p>
+    <ol class="ask">
+      <li data-ans="6"><p class="q">\(x=0{,}(6)\). Чему равно \(10x-x\)?</p><p class="exp">\(6{,}666\ldots-0{,}666\ldots=6\).</p></li>
+      <li data-ans="0.6666666667"><p class="q">\(x\)?</p><p class="exp">\(9x=6\Rightarrow x=\frac69=\frac23\).</p></li>
+      <li data-ans="15"><p class="q">\(y=0{,}1666\ldots\) Период начинается со второго знака: \(100y=16{,}666\ldots\), \(10y=1{,}666\ldots\) Чему равно \(100y-10y\)?</p><p class="exp">\(15\).</p></li>
+      <li data-ans="0.1666666667"><p class="q">\(y\)?</p><p class="exp">\(90y=15\Rightarrow y=\frac{15}{90}=\frac16\).</p></li>
+    </ol>
+    <p class="fin">Готово: если период начинается не сразу, умножаем на две степени десятки.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Иррациональные и действительные числа</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Теорема</p>
+      <p>\(\sqrt2\) — иррациональное число: его нельзя записать дробью \(\frac pq\).</p>
+    </div>
+    <p style="margin-top:14px"><b>Действительные числа</b> \(\mathbb R\) — все бесконечные десятичные дроби: периодические (рациональные) и непериодические (иррациональные: \(\sqrt2=1{,}41421\ldots\), \(\pi=3{,}14159\ldots\)). Рациональные числа лежат на прямой густо — между любыми двумя есть третье, — но оставляют «дыры» вроде \(\sqrt2\). Действительные заполняют прямую целиком: это свойство называют <b>полнотой</b>, на нём держатся пределы.</p>
+  </div>
+
+  <h3 class="sub">Разбор: доказательство от противного</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Предположим, что \(\sqrt2=\frac pq\) — несократимая дробь.</p>
+      <ol class="sol">
+        <li><div><p class="why">Возводим в квадрат:</p>\[p^2=2q^2\ \Rightarrow\ p^2\ \text{чётно}\ \Rightarrow\ p\ \text{чётно}\]</div></li>
+        <li><div><p class="why">Пусть \(p=2k\):</p>\[4k^2=2q^2\ \Rightarrow\ q^2=2k^2\]</div></li>
+        <li><div><p class="why">Значит, и \(q\) чётно:</p>\[p\ \text{и}\ q\ \text{делятся на}\ 2\]</div></li>
+        <li><div><p class="why">Но дробь была несократимой:</p>\[\R{\text{противоречие}}\ \Rightarrow\ \sqrt2\notin\mathbb Q\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sqrt2" style="margin-top:0">
+      <h3>Десятичные приближения \(\sqrt2\) снизу</h3>
+      <p class="hint">\(n\) — сколько знаков после запятой. Квадрат подходит к \(2\), но не достигает.</p>
+    </div>
+  </div>
+
+  <div class="fig">
+    <h3>Лупа над числовой прямой: где живёт \(\sqrt2\)</h3>
+    <p class="hint">Каждое увеличение в 10 раз открывает следующую цифру. Процесс не заканчивается и не зацикливается — это и значит «иррациональное».</p>
+    <div class="two">
+      <svg class="pic" id="zoom" viewBox="0 0 380 150" aria-label="Увеличение числовой прямой около корня из двух"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="zk">увеличение <input type="range" id="zk" min="0" max="5" step="1" value="0"><span class="num" id="zkv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>√2 лежит в отрезке</b><span class="num" id="z1"></span></div>
+          <div class="row"><b>длина отрезка</b><span class="num" id="z3"></span></div>
+          <div class="row tot"><b>следующая цифра</b><span class="num cg" id="z2"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: первые цифры \(\sqrt3\)</h3>
+    <p class="hint">Ищем, между какими числами лежит \(\sqrt3\), сравнивая квадраты с \(3\).</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">\(1^2=1<3<4=2^2\). Целая часть \(\sqrt3\)?</p><p class="exp">\(1\).</p></li>
+      <li data-ans="2.89"><p class="q">\(1{,}7^2\)?</p><p class="exp">\(2{,}89<3\).</p></li>
+      <li data-ans="3.24"><p class="q">\(1{,}8^2\)?</p><p class="exp">\(3{,}24>3\). Значит, \(1{,}7<\sqrt3<1{,}8\).</p></li>
+      <li data-ans="7"><p class="q">Первая цифра после запятой?</p><p class="exp">\(7\): \(\sqrt3=1{,}732\ldots\) Тем же рассуждением, что для \(\sqrt2\), \(\sqrt3\) иррационален.</p></li>
+    </ol>
+    <p class="fin">Готово: так, сравнивая квадраты, можно получить любую цифру корня.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Промежутки</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Запись</th><th>Неравенство</th><th>Название</th></tr></thead>
+      <tbody>
+        <tr><td>\([a;\,b]\)</td><td>\(a\le x\le b\)</td><td>отрезок: концы входят</td></tr>
+        <tr><td>\((a;\,b)\)</td><td>\(a<x<b\)</td><td>интервал: концы не входят</td></tr>
+        <tr><td>\([a;\,b)\), \((a;\,b]\)</td><td>\(a\le x<b\), \(a<x\le b\)</td><td>полуинтервалы</td></tr>
+        <tr><td>\([a;\,+\infty)\), \((-\infty;\,b)\)</td><td>\(x\ge a\), \(x<b\)</td><td>лучи; у \(\infty\) скобка всегда круглая</td></tr>
+        <tr><td>\((-\infty;\,+\infty)\)</td><td>любое \(x\)</td><td>вся прямая \(\mathbb R\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="fig" style="margin-top:12px">
+      <h3>Закрашенная точка — конец входит, выколотая — нет</h3>
+      <svg class="pic" viewBox="0 0 380 190" aria-label="Отрезок, интервал, полуинтервал и луч" style="max-width:520px">
+        <text x="6" y="36">[1; 4]</text><line class="ax" x1="90" y1="31" x2="370" y2="31"/><line class="iv" x1="130" y1="31" x2="280" y2="31"/><circle class="dot" cx="130" cy="31" r="6"/><circle class="dot" cx="280" cy="31" r="6"/>
+        <text x="6" y="80">(1; 4)</text><line class="ax" x1="90" y1="75" x2="370" y2="75"/><line class="iv" x1="130" y1="75" x2="280" y2="75"/><circle class="odot" cx="130" cy="75" r="6"/><circle class="odot" cx="280" cy="75" r="6"/>
+        <text x="6" y="124">[1; 4)</text><line class="ax" x1="90" y1="119" x2="370" y2="119"/><line class="iv" x1="130" y1="119" x2="280" y2="119"/><circle class="dot" cx="130" cy="119" r="6"/><circle class="odot" cx="280" cy="119" r="6"/>
+        <text x="6" y="168">[1; +∞)</text><line class="ax" x1="90" y1="163" x2="370" y2="163"/><line class="iv" x1="130" y1="163" x2="362" y2="163"/><path d="M356,156 L370,163 L356,170" class="iv"/><circle class="dot" cx="130" cy="163" r="6"/>
+        <text x="126" y="186">1</text><text x="276" y="186">4</text>
+      </svg>
+    </div>
+    <p style="margin-top:12px"><b>Модуль как расстояние.</b> \(|x-a|\) — расстояние от \(x\) до \(a\) на прямой. Поэтому \(|x-a|\le r\iff x\in[a-r;\,a+r]\) и \(|x-a|<r\iff x\in(a-r;\,a+r)\). <b>Пересечение</b> \(A\cap B\) — общие точки, <b>объединение</b> \(A\cup B\) — все точки обоих.</p>
+  </div>
+
+  <h3 class="sub">Разбор: решить \(|x-3|\le2\) и найти \([1;5]\cap(4;7)\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Модуль — расстояние до \(3\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Расстояние до \(3\) не больше \(2\):</p>\[-2\le x-3\le2\]</div></li>
+        <li><div><p class="why">Прибавляем \(3\):</p>\[1\le x\le5\ \Rightarrow\ x\in\R{[1;\,5]}\]</div></li>
+        <li><div><p class="why">Пересекаем с \((4;7)\): общие точки — от \(4\) до \(5\):</p>\[[1;5]\cap(4;7)=(4;\,5]\]</div></li>
+        <li><div><p class="why">Скобки: \(4\) не входит во второй, \(5\) входит в оба:</p>\[\R{(4;\,5]}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Объединение и пересечение</h3>
+      <p>\([1;5]\cup(4;7)=[1;\,7)\) — все точки хотя бы одного.</p>
+      <p style="margin-top:8px">\([1;5]\cap(4;7)=(4;\,5]\) — точки обоих сразу.</p>
+      <p style="margin-top:8px">\([1;2]\cap[3;4]=\varnothing\) — пустое множество: общих точек нет.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(|x+1|<3\)</h3>
+    <p class="hint">\(|x+1|=|x-(-1)|\) — расстояние до \(-1\).</p>
+    <ol class="ask">
+      <li data-ans="-4"><p class="q">Левый конец промежутка?</p><p class="exp">\(-1-3=-4\).</p></li>
+      <li data-ans="2"><p class="q">Правый конец?</p><p class="exp">\(-1+3=2\). Неравенство строгое — концы не входят: \((-4;\,2)\).</p></li>
+      <li data-ans="6"><p class="q">Длина промежутка?</p><p class="exp">\(2-(-4)=6\).</p></li>
+      <li data-ans="5"><p class="q">Сколько целых чисел в \((-4;\,2)\)?</p><p class="exp">\(-3,-2,-1,0,1\) — пять: концы \(-4\) и \(2\) не входят.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Окрестности</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <p>\(\varepsilon\)-окрестность точки \(a\) (\(\varepsilon>0\)):</p>
+      <div class="f">\[U_\varepsilon(a)=(a-\varepsilon;\,a+\varepsilon)=\{x:\ |x-a|<\varepsilon\}\]</div>
+      <p><b>Проколотая</b> окрестность — та же, но без самой точки: \(\mathring U_\varepsilon(a)=\{x:\ 0<|x-a|<\varepsilon\}\). Именно она стоит в определении предела (<a href="../limit/index.html#p2">урок 2.1</a>): поведение функции «рядом с \(a\)», а не в самой \(a\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Окрестность и пробная точка</h3>
+    <p class="hint">Меняйте центр \(a\), радиус \(\varepsilon\) и пробную точку \(x\): она внутри, если \(|x-a|<\varepsilon\). Концы интервала не входят.</p>
+    <div class="two">
+      <svg class="pic" id="nb" viewBox="0 0 380 110" aria-label="Окрестность точки на прямой"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="na">a <input type="range" id="na" min="-2" max="2" step="0.5" value="1"><span class="num" id="nav"></span></label></div>
+        <div class="ctrl"><label for="ne">ε <input type="range" id="ne" min="0.1" max="2" step="0.1" value="0.5"><span class="num" id="nev"></span></label></div>
+        <div class="ctrl"><label for="nx">x <input type="range" id="nx" min="-4" max="4" step="0.05" value="1.3"><span class="num" id="nxv"></span></label></div>
+        <div class="read">
+          <div class="row cx"><b>U_ε(a)</b><span class="num" id="n1"></span></div>
+          <div class="row"><b>|x − a|</b><span class="num" id="n2"></span></div>
+          <div class="row tot"><b>итог</b><span class="status" id="n3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: окрестность \(U_{0{,}1}(2)\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">\(a=2\), \(\varepsilon=0{,}1\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Интервал:</p>\[U_{0{,}1}(2)=(1{,}9;\ 2{,}1)\]</div></li>
+        <li><div><p class="why">\(x=2{,}05\):</p>\[|2{,}05-2|=0{,}05<0{,}1\ \Rightarrow\ \R{\text{внутри}}\]</div></li>
+        <li><div><p class="why">\(x=2{,}1\): расстояние ровно \(0{,}1\), а нужно строго меньше:</p>\[|2{,}1-2|=0{,}1\not<0{,}1\ \Rightarrow\ \G{\text{снаружи}}\]</div></li>
+        <li><div><p class="why">Проколотая окрестность — без центра:</p>\[\mathring U_{0{,}1}(2)=(1{,}9;\,2)\cup(2;\,2{,}1)\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="inv" style="margin-top:0">
+      <h3>Числа \(1,\ \frac12,\ \frac13,\ \ldots\) и окрестность нуля</h3>
+      <p class="hint">Сколько из них не попадает в \(U_\varepsilon(0)\)? Чем меньше \(\varepsilon\), тем больше, но <b>всегда конечное</b> число.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: окрестность \(U_{0{,}5}(5)\)</h3>
+    <p class="hint">\(a=5\), \(\varepsilon=0{,}5\).</p>
+    <ol class="ask">
+      <li data-ans="4.5"><p class="q">Левый конец?</p><p class="exp">\(5-0{,}5=4{,}5\).</p></li>
+      <li data-ans="5.5"><p class="q">Правый конец?</p><p class="exp">\(5{,}5\).</p></li>
+      <li data-ans="0.6"><p class="q">\(|5{,}6-5|\)?</p><p class="exp">\(0{,}6>0{,}5\): точка \(5{,}6\) снаружи.</p></li>
+      <li data-ans="1"><p class="q">При каком наименьшем <b>целом</b> \(\varepsilon\) точка \(5{,}6\) попадёт в \(U_\varepsilon(5)\)?</p><p class="exp">Нужно \(\varepsilon>0{,}6\); наименьшее целое — \(1\).</p></li>
+    </ol>
+    <p class="fin">Готово: «\(x\) близко к \(a\)» на точном языке — «\(x\) в маленькой окрестности \(a\)».</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(\mathbb N\subset\mathbb Z\subset\mathbb Q\subset\mathbb R\)<span>каждое решает новые уравнения</span></div>
+    <div>\(\mathbb Q\): конечные или периодические дроби<span>\(0{,}(27)=\frac{27}{99}=\frac3{11}\)</span></div>
+    <div>\(\sqrt2\notin\mathbb Q\)<span>доказательство от противного</span></div>
+    <div>\([a;b]\), \((a;b)\), \([a;+\infty)\)<span>у \(\infty\) скобка круглая</span></div>
+    <div>\(|x-a|<r\iff x\in(a-r;\,a+r)\)<span>модуль — расстояние</span></div>
+    <div>\(U_\varepsilon(a)=(a-\varepsilon;\,a+\varepsilon)\)<span>проколотая — без \(a\)</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">«\(\sqrt4\) иррационально — это же корень»</td><td>\(\sqrt4=2\); иррационален корень из числа, которое не является квадратом рационального</td></tr>
+      <tr><td class="bad">\(0{,}(9)<1\)</td><td>\(0{,}(9)=1\): \(10x-x=9\Rightarrow x=1\)</td></tr>
+      <tr><td class="bad">\([1;\,+\infty]\)</td><td>\([1;\,+\infty)\): бесконечность не число и не «входит»</td></tr>
+      <tr><td class="bad">\(|x-3|<2\Rightarrow x\in[1;5]\)</td><td>Неравенство строгое — концы не входят: \((1;5)\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · дробь: \(0{,}3(18)=0{,}31818\ldots\)</h3>
+    <p class="hint">Период «18» начинается со второго знака: сравните \(1000x\) и \(10x\).</p>
+    <ol class="ask">
+      <li data-ans="315"><p class="q">\(1000x=318{,}1818\ldots\), \(10x=3{,}1818\ldots\) Чему равно \(1000x-10x\)?</p><p class="exp">\(315\), поэтому \(990x=315\).</p></li>
+      <li data-ans="0.3181818182"><p class="q">\(x=\frac{315}{990}\) — сократите (введите дробью).</p><p class="exp">\(\frac{315}{990}=\frac{7}{22}\) (делим на \(45\)).</p></li>
+      <li data-ans="22"><p class="q">Знаменатель несократимой дроби?</p><p class="exp">\(22\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · промежуток: \(|2x-1|\le5\)</h3>
+    <p class="hint">Раскройте модуль двойным неравенством.</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">\(-5\le2x-1\le5\). Левый конец для \(x\)?</p><p class="exp">\(-4\le2x\Rightarrow x\ge-2\).</p></li>
+      <li data-ans="3"><p class="q">Правый конец?</p><p class="exp">\(2x\le6\Rightarrow x\le3\). Ответ: \([-2;\,3]\).</p></li>
+      <li data-ans="6"><p class="q">Сколько целых чисел в \([-2;\,3]\)?</p><p class="exp">\(-2,-1,0,1,2,3\) — шесть: концы входят.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: нормировка признака в отрезок \([0;1]\)</h3>
+    <p class="hint">Возраст клиентов от \(20\) до \(70\) лет. Нормировка \(x'=\dfrac{x-\min}{\max-\min}\) переводит все значения в отрезок \([0;1]\), и признаки разного масштаба становятся сравнимыми.</p>
+    <ol class="ask">
+      <li data-ans="50"><p class="q">Размах \(\max-\min\)?</p><p class="exp">\(70-20=50\).</p></li>
+      <li data-ans="0.5"><p class="q">\(x'\) для возраста \(45\)?</p><p class="exp">\(\frac{25}{50}=0{,}5\).</p></li>
+      <li data-ans="0"><p class="q">\(x'\) для самого молодого (\(20\))?</p><p class="exp">\(0\) — левый конец отрезка.</p></li>
+      <li data-ans="1"><p class="q">\(x'\) для самого старшего (\(70\))?</p><p class="exp">\(1\) — правый конец. Все значения лежат в \([0;1]\), концы входят.</p></li>
+    </ol>
+    <p class="fin">Готово: промежутки — рабочий инструмент подготовки данных.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>\(\mathbb N\subset\mathbb Z\subset\mathbb Q\subset\mathbb R\): каждое расширение решает уравнения, которые не решались раньше.</span></li>
+      <li style="--c:var(--r)"><span>Рациональные — конечные или периодические десятичные дроби; \(\sqrt2\) — нет.</span></li>
+      <li style="--c:var(--accent)"><span>Промежутки записывают скобками: квадратная — конец входит, круглая — нет.</span></li>
+      <li style="--c:var(--g)"><span>\(U_\varepsilon(a)=\{x:|x-a|<\varepsilon\}\) — точный смысл слов «рядом с \(a\)».</span></li>
+    </ul>
+    <div class="next"><a href="../limit/index.html">2.1 Предел →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.1</p>
+      <h2 class="hero">Числа и множества</h2>
+      <p class="sub">от натуральных до окрестностей — строго и по шагам</p>
+      <div class="f big rv-1" style="margin-top:36px">\[\mathbb N\subset\mathbb Z\subset\mathbb Q\subset\mathbb R\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · От ℕ к ℝ</p><h2 class="ttl">Каждое множество — ответ</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 260" aria-hidden="true" style="max-height:340px">
+            <g class="rv-7"><rect class="set s4" x="8" y="8" width="364" height="244" rx="26"/><text class="t4 big" x="340" y="34">ℝ</text><text x="300" y="120">√2</text><text x="306" y="176">π</text></g>
+            <g class="rv-5"><rect class="set s3" x="30" y="40" width="250" height="196" rx="22"/><text class="t3 big" x="248" y="66">ℚ</text><text x="230" y="120">2/3</text></g>
+            <g class="rv-3"><rect class="set s2" x="52" y="78" width="170" height="142" rx="20"/><text class="t2 big" x="192" y="104">ℤ</text><text x="182" y="196">−2</text><text x="182" y="150">0</text></g>
+            <g class="rv-1"><rect class="set s1" x="74" y="118" width="96" height="86" rx="18"/><text class="t1 big" x="140" y="144">ℕ</text><text x="92" y="176">1  2  3</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-2">\[x+5=3\ \Rightarrow\ x=\Y{-2}\in\mathbb Z\]</div>
+          <div class="f md rv-4">\[3x=2\ \Rightarrow\ x=\R{\tfrac23}\in\mathbb Q\]</div>
+          <div class="f md rv-6">\[x^2=2\ \Rightarrow\ x=\G{\sqrt2}\in\mathbb R\]</div>
+          <p class="note rv-7">Каждое множество <b>вложено</b> в следующее.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Рациональные</p><h2 class="ttl">Конечная или периодическая</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\mathbb Q=\left\{\frac pq:\ p\in\mathbb Z,\ q\in\mathbb N\right\}\]</div>
+          <div class="f md rv-2">\[\tfrac14=0{,}25\qquad\tfrac13=0{,}(3)\]</div>
+          <p class="note rv-3">Остатков при делении на \(q\) не больше \(q\) — рано или поздно они <b>повторятся</b>.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[x=0{,}272727\ldots\]</div>
+          <div class="f md rv-5">\[100x=27{,}2727\ldots\]</div>
+          <div class="f md rv-6">\[99x=27\]</div>
+          <div class="f big rv-7">\[x=\tfrac{27}{99}=\R{\tfrac3{11}}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Иррациональные</p><h2 class="ttl">√2 — не дробь</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\sqrt2=\frac pq\ \ \text{(несократимая)}\]</div>
+          <div class="f md rv-2">\[p^2=2q^2\Rightarrow p=2k\]</div>
+          <div class="f md rv-3">\[q^2=2k^2\Rightarrow q\ \text{чётно}\ \Rightarrow\ \G{\text{противоречие}}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[1{,}4<\sqrt2<1{,}5\]</div>
+          <div class="f md rv-5">\[1{,}41<\sqrt2<1{,}42\ \ \ldots\]</div>
+          <p class="note rv-6">\(\mathbb R\) — все бесконечные десятичные дроби: <b>прямая без дыр</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Промежутки</p><h2 class="ttl">Скобки и концы</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 150" aria-hidden="true" style="max-height:230px">
+            <g class="rv-1"><text x="6" y="36">[a; b]</text><line class="ax" x1="90" y1="31" x2="370" y2="31"/><line class="iv" x1="130" y1="31" x2="280" y2="31"/><circle class="dot" cx="130" cy="31" r="6"/><circle class="dot" cx="280" cy="31" r="6"/></g>
+            <g class="rv-2"><text x="6" y="80">(a; b)</text><line class="ax" x1="90" y1="75" x2="370" y2="75"/><line class="iv" x1="130" y1="75" x2="280" y2="75"/><circle class="odot" cx="130" cy="75" r="6"/><circle class="odot" cx="280" cy="75" r="6"/></g>
+            <g class="rv-3"><text x="6" y="124">[a; +∞)</text><line class="ax" x1="90" y1="119" x2="370" y2="119"/><line class="iv" x1="130" y1="119" x2="362" y2="119"/><path d="M356,112 L370,119 L356,126" class="iv"/><circle class="dot" cx="130" cy="119" r="6"/></g>
+          </svg>
+          <p class="note rv-3">У \(\infty\) скобка <b>всегда круглая</b>.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[|x-3|\le2\]</div>
+          <div class="f md rv-5">\[-2\le x-3\le2\]</div>
+          <div class="f md rv-6">\[x\in\R{[1;\,5]}\]</div>
+          <div class="f md rv-7">\[[1;5]\cap(4;7)=\R{(4;\,5]}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Окрестности</p><h2 class="ttl">Что значит «рядом»</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[U_\varepsilon(a)=(a-\varepsilon;\,a+\varepsilon)\]</div>
+          <div class="f md rv-2">\[=\{x:\ |x-a|<\varepsilon\}\]</div>
+          <div class="f md rv-3">\[\mathring U_\varepsilon(a)=\{x:\ 0<|x-a|<\varepsilon\}\]</div>
+          <p class="note rv-3">Проколотая — для <b>пределов</b>.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[1,\ \tfrac12,\ \tfrac13,\ \tfrac14,\ \ldots\]</div>
+          <div class="f md rv-5">\[U_{0{,}1}(0):\ \text{снаружи только первые }10\]</div>
+          <p class="note rv-6">Снаружи всегда <b>конечное</b> число, внутри — бесконечно много: \(\frac1n\to0\).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Дробь</p>
+          <div class="f sm rv-1">\[x=0{,}3(18)\]</div>
+          <div class="f sm rv-2">\[1000x-10x=315\]</div>
+          <div class="f md rv-3">\[x=\tfrac{315}{990}=\R{\tfrac7{22}}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Промежуток</p>
+          <div class="f sm rv-4">\[|2x-1|\le5\]</div>
+          <div class="f sm rv-5">\[-5\le2x-1\le5\]</div>
+          <div class="f md rv-6">\[x\in\R{[-2;\,3]}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Нормировка</p>
+          <div class="f sm rv-8">\[x'=\frac{x-\min}{\max-\min}\]</div>
+          <div class="f sm rv-9">\[\frac{45-20}{70-20}=\R{0{,}5}\]</div>
+          <div class="f sm rv-10">\[x'\in[0;\,1]\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Язык всего курса</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ — каждое решает новые уравнения</li>
+            <li class="rv-2"><span class="k">2</span>ℚ — конечные или периодические дроби; √2 — нет</li>
+            <li class="rv-3"><span class="k">3</span>[ ] — конец входит, ( ) — нет; у ∞ всегда ( )</li>
+            <li class="rv-4"><span class="k">4</span>Окрестность: |x − a| &lt; ε — язык пределов</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: one row per step; first column from cfg.first(n) ---------- */
+const S2=Math.SQRT2;
+const DQ={
+  sum27:{head:["пар цифр n","частичная сумма","3/11 − сумма"],first:n=>String(n+1),row:n=>{const s=27/99*(1-100**-(n+1));return[s,3/11-s]},lim:"Суммы подходят к 3/11: 0,(27) — это ровно 3/11",more:"Ещё пара цифр"},
+  sqrt2:{head:["знаков n","приближение","его квадрат","2 − квадрат"],first:n=>String(n),row:n=>{const a=Math.floor(S2*10**n)/10**n;return[a,a*a,2-a*a]},lim:"Квадраты подходят к 2, но конечная дробь никогда не даёт ровно 2",more:"Ещё знак"},
+  inv:{head:["ε","1/n вне U_ε(0)","внутри"],first:n=>num(10**-n),row:n=>[Math.round(10**n),"бесконечно много"],lim:"Снаружи всегда конечное число членов — значит, 1/n → 0",more:"Уменьшить ε в 10 раз"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,12)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+/* ---------- part 3: magnifier over √2 ---------- */
+(()=>{const svg=$("#zoom"),L=30,R=350,Y0=70;
+  S("line",{class:"ax",x1:L-10,y1:Y0,x2:R+10,y2:Y0},svg);
+  const ticks=[],labs=[];for(let i=0;i<=10;i++){ticks.push(S("line",{class:"tick"+(i%5?"":" major")},svg));labs.push(S("text",{"text-anchor":"middle"},svg))}
+  const seg=S("line",{class:"iv"},svg),mk=S("circle",{class:"mk",r:7},svg),ml=S("text",{"text-anchor":"middle",style:"fill:var(--g)"},svg);
+  function draw(){const k=+$("#zk").value,w=10**-k,lo=Math.floor(S2/w)*w,hi=lo+w,X=v=>L+(v-lo)/w*(R-L),d=Math.floor((S2-lo)/(w/10));
+    ticks.forEach((t,i)=>setA(t,{x1:X(lo+i*w/10),x2:X(lo+i*w/10),y1:Y0-(i%5?7:12),y2:Y0+(i%5?7:12)}));
+    labs.forEach((t,i)=>{t.textContent=(i===0||i===10||i===5)?num(lo+i*w/10,k+1):"";setA(t,{x:X(lo+i*w/10),y:Y0+32})});
+    setA(seg,{x1:X(lo+d*w/10),x2:X(lo+(d+1)*w/10),y1:Y0,y2:Y0});
+    setA(mk,{cx:X(S2),cy:Y0});setA(ml,{x:X(S2),y:Y0-20});ml.textContent="√2";
+    $("#zkv").textContent="×"+num(10**k);$("#z1").textContent="["+num(lo,k)+"; "+num(hi,k)+"]";$("#z3").textContent=num(w);$("#z2").textContent=String(d)}
+  $("#zk").addEventListener("input",draw);draw()})();
+
+/* ---------- part 5: neighbourhood and a test point ---------- */
+(()=>{const svg=$("#nb"),X=v=>30+(v+4)*40,Y0=55;
+  S("line",{class:"ax",x1:X(-4.3),y1:Y0,x2:X(4.3),y2:Y0},svg);
+  for(let v=-4;v<=4;v++){S("line",{class:"tick"+(v?"":" major"),x1:X(v),x2:X(v),y1:Y0-6,y2:Y0+6},svg);const t=S("text",{x:X(v),y:Y0+26,"text-anchor":"middle"},svg);t.textContent=v<0?"−"+(-v):String(v)}
+  const iv=S("line",{class:"nbhd"},svg),e1=S("circle",{class:"ctr",r:6},svg),e2=S("circle",{class:"ctr",r:6},svg),c=S("circle",{class:"dot",r:4},svg),
+    p=S("circle",{r:7},svg),pl=S("text",{"text-anchor":"middle"},svg);
+  function draw(){const a=+$("#na").value,e=+$("#ne").value,x=+$("#nx").value,d=Math.abs(x-a),inside=d<e-1e-9;
+    setA(iv,{x1:X(a-e),x2:X(a+e),y1:Y0,y2:Y0});setA(e1,{cx:X(a-e),cy:Y0});setA(e2,{cx:X(a+e),cy:Y0});setA(c,{cx:X(a),cy:Y0});
+    setA(p,{cx:X(x),cy:Y0-22,class:inside?"okp":"nop"});setA(pl,{x:X(x),y:Y0-34,style:"fill:var("+(inside?"--r":"--g")+")"});pl.textContent="x";
+    $("#nav").textContent=num(a,1);$("#nev").textContent=num(e,1);$("#nxv").textContent=num(x,2);
+    $("#n1").textContent="("+num(a-e,2)+"; "+num(a+e,2)+")";$("#n2").textContent=num(d,2);
+    const st=$("#n3");st.className="status "+(inside?"ok":"no");st.textContent=inside?"✓ x внутри: |x − a| < ε":"✗ x снаружи: |x − a| ≥ ε"}
+  for(const id of["#na","#ne","#nx"])$(id).addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","От ℕ к ℝ","Рациональные","Иррациональные","Промежутки","Окрестности","Итого: три примера","Итог"];
+const SEG=[
+{d:23.64,t:"Это урок о числах и множествах — с него начинается весь курс. Мы пройдём путь от натуральных чисел к действительным и увидим, что каждое новое множество появляется, чтобы решить уравнение, которое раньше не решалось. Потом научимся записывать промежутки и окрестности — язык, на котором говорят о пределах и производных. Каждый шаг закрепим примером, который решим сами.",c:[["Мы пройдём",1],["Каждый шаг",2]]},
+{d:18.76,t:"Натуральные числа — один, два, три и так далее — служат для счёта. Их можно складывать и умножать, не выходя за пределы множества. Но уже вычитание выводит наружу: три минус пять — не натуральное число. Так появляются целые числа: добавляем ноль и отрицательные.",c:[["Натуральные",1],["Но уже вычитание",2],["Так появляются",3]]},
+{d:23.48,t:"Деление снова выводит наружу: уравнение три икс равно двум не имеет целого решения. Добавляем дроби — получаем рациональные числа. А уравнение икс в квадрате равно двум не решается и в дробях: корень из двух — иррациональное число. Вместе рациональные и иррациональные образуют действительные числа. Каждое множество вложено в следующее.",c:[["Деление",4],["Добавляем дроби",5],["А уравнение",6],["Вместе",7]]},
+{d:23.07,t:"Рациональное число — это дробь пэ на ку, где пэ целое, а ку натуральное. В десятичной записи такая дробь либо конечна, как одна четвёртая — ноль целых двадцать пять сотых, либо периодична, как одна третья — ноль и три в периоде. Почему? При делении в столбик остатков конечное число, и рано или поздно они начинают повторяться.",c:[["Рациональное",1],["В десятичной",2],["Почему",3]]},
+{d:20.27,t:"Обратный путь: превратим ноль и двадцать семь в периоде в дробь. Обозначим число за икс и умножим на сто: период сдвинется на два знака. Вычитаем — хвосты сокращаются, остаётся девяносто девять икс равно двадцати семи. Значит, икс — двадцать семь девяносто девятых, то есть три одиннадцатых.",c:[["Обратный путь",4],["Обозначим",5],["Вычитаем",6],["Значит",7]]},
+{d:17.79,t:"Почему корень из двух не дробь? Пусть он равен несократимой дроби пэ на ку. Тогда пэ в квадрате равно двум ку в квадрате, значит, пэ чётное. Подставляем пэ, равное два ка, — и получаем, что ку тоже чётное. Но дробь была несократимой — противоречие.",c:[["Пусть он равен",1],["Тогда пэ",2],["Подставляем",3]]},
+{d:21.63,t:"Зато корень из двух можно приблизить сколь угодно точно: он больше одной целой четырёх десятых и меньше одной целой пяти десятых, потом — между одной целой сорока одной сотой и одной целой сорока двумя сотыми, и так далее. Действительные числа — это все бесконечные десятичные дроби. Они заполняют числовую прямую без дыр.",c:[["Зато корень",4],["потом",5],["Действительные числа",6]]},
+{d:14.68,t:"Теперь промежутки. Отрезок с квадратными скобками включает оба конца. Интервал с круглыми скобками концы не включает. Бывают и полуинтервалы, и лучи до бесконечности; у бесконечности скобка всегда круглая.",c:[["Отрезок",1],["Интервал",2],["Бывают",3]]},
+{d:20.04,t:"Пример: модуль икс минус три не больше двух. Модуль — это расстояние до тройки, значит, икс отстоит от трёх не дальше чем на два: от единицы до пяти, концы включены. А пересечение отрезка от одного до пяти с интервалом от четырёх до семи — полуинтервал: четыре не входит, пять входит.",c:[["Пример",4],["Модуль — это",5],["от единицы",6],["А пересечение",7]]},
+{d:17.79,t:"Окрестность точки а радиуса эпсилон — это интервал от а минус эпсилон до а плюс эпсилон, то есть все икс, у которых модуль икс минус а меньше эпсилон. Если саму точку а выбросить, получится проколотая окрестность — именно она нужна в определении предела.",c:[["Окрестность",1],["то есть все",2],["Если саму",3]]},
+{d:20.35,t:"Посмотрим на числа один, одна вторая, одна третья и так далее. В окрестность нуля радиуса одна десятая не попадают только первые десять из них — все остальные внутри. Какую бы маленькую окрестность мы ни взяли, снаружи останется конечное число членов. Это и значит, что один на эн стремится к нулю.",c:[["Посмотрим",4],["В окрестность нуля",5],["Какую бы",6]]},
+{d:14.76,t:"Итого — три примера. Первый: ноль целых три и восемнадцать в периоде. Умножаем на тысячу и на десять и вычитаем: девятьсот девяносто икс равно тремстам пятнадцати. Сокращаем — семь двадцать вторых.",c:[["Первый",1],["Умножаем",2],["Сокращаем",3]]},
+{d:13.09,t:"Второй: модуль два икс минус один не больше пяти. Раскрываем модуль двойным неравенством и получаем икс от минус двух до трёх, концы включены. В этом отрезке шесть целых чисел.",c:[["Второй",4],["Раскрываем",5],["В этом отрезке",6]]},
+{d:20.19,t:"Третий — из машинного обучения: нормировка признака в отрезок от нуля до единицы. Из каждого значения вычитаем минимум и делим на размах. Если возраст клиентов от двадцати до семидесяти лет, то сорок пять превращается в одну вторую. Все значения попадают в отрезок от нуля до единицы, и признаки становятся сравнимыми.",c:[["Третий",7],["Из каждого",8],["Если возраст",9],["Все значения",10]]},
+{d:27.72,t:"Подведём итог. Натуральные, целые, рациональные и действительные числа вложены друг в друга, и каждое следующее множество решает уравнения, которые не решались в предыдущем. Рациональные числа — это конечные или периодические дроби, а корень из двух — нет. Промежутки записывают скобками, а окрестность точки — это интервал вокруг неё, язык пределов. Решайте примеры на странице сами, шаг за шагом.",c:[["Натуральные",1],["Рациональные числа",2],["Промежутки",3],["а окрестность",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
