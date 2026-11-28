@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.2 Производная через Δx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 2.2 (Δx) extras */
+.pic .lx{fill:none;stroke:var(--x);stroke-width:4}
+.pic .ly{fill:none;stroke:var(--y);stroke-width:4}
+.pic .lr{fill:none;stroke:var(--r);stroke-width:5}
+.pic .lg{fill:none;stroke:var(--g);stroke-width:5}
+.pic .pty{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.note0{color:var(--g);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 2.2 · запись через Δx</p>
+  <h1>Производная через Δx</h1>
+  <p class="lede">Тот же путь, что в <a href="../derivative/index.html">первой презентации</a>, — от средней скорости к касательной, — но всё записано через <b>приращения</b> \(\Delta x\) и \(\Delta y\). Разбираемся, почему в одних книгах пишут \(h\), а в других \(\Delta x\), откуда берётся запись \(\frac{dy}{dx}\) и что такое дифференциал \(dy\). Все примеры новые. В каждой части — разбор по шагам, таблица, где \(\Delta x\) уменьшается в 10 раз, и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../limit/index.html"><span>2.1 · Предел</span></a>
+    <a href="../derivative/index.html"><span>2.2 · через h</span></a>
+    <span class="here">2.2 · через Δx</span>
+    <a href="../differentiation-rules/index.html"><span>2.3 · Правила</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Приращения</a><a href="#p2"><b>2</b>h, Δx и dy/dx</a><a href="#p3"><b>3</b>Производная как функция</a>
+    <a href="#p4"><b>4</b>Где производной нет</a><a href="#p5"><b>5</b>Дифференциал</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Приращения \(\Delta x\) и \(\Delta y\)</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p>\(\Delta\) — греческая «дэ», первая буква слова <i>difference</i>, разность. Сдвинем аргумент от \(x_0\) на \(\X{\Delta x}\ne0\) (сдвиг может быть и отрицательным). Функция \(y=f(x)\) получит приращение</p>
+    <div class="f">\[\Y{\Delta y}=f(x_0+\X{\Delta x})-f(x_0)\]</div>
+    <div class="box"><p class="lbl">Средняя скорость изменения</p>
+      <div class="f">\[\frac{\Y{\Delta y}}{\X{\Delta x}}\ =\ \text{наклон секущей через }\big(x_0,\,f(x_0)\big)\text{ и }\big(x_0+\Delta x,\,f(x_0+\Delta x)\big)\]</div>
+      <p class="say" style="margin-top:4px">На рисунке это катеты: <span class="cx">горизонтальный \(\Delta x\)</span> и <span class="cy">вертикальный \(\Delta y\)</span>. Их отношение — наклон гипотенузы.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Секущая к \(y=x^2\) в точке \(x_0=1\) — сдвиг в обе стороны</h3>
+    <p class="hint">Двигайте \(\Delta x\) вправо и влево. При \(\Delta x\to0\) с любой стороны наклон \(2+\Delta x\) стремится к \(2\). При \(\Delta x=0\) получилось бы \(\frac00\).</p>
+    <div class="two">
+      <svg class="pic" id="sec" viewBox="0 0 380 300" aria-label="Парабола, секущая, касательная и приращения"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="sh">Δx <input type="range" id="sh" min="-1.2" max="1.5" step="0.05" value="1"><span class="num" id="shv"></span></label></div>
+        <div class="read">
+          <div class="row cx"><b>Δx</b><span class="num" id="s0"></span></div>
+          <div class="row cy"><b>Δy = (1 + Δx)² − 1</b><span class="num" id="s2"></span></div>
+          <div class="row"><b>наклон секущей Δy / Δx</b><span class="num" id="s3"></span></div>
+          <div class="row tot"><b>наклон касательной</b><span class="num cr">2</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=3x^2\), средняя скорость на \([1;\,1+\Delta x]\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Считаем \(\Delta y\), потом \(\frac{\Delta y}{\Delta x}\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Значение после сдвига:</p>\[y(1+\Delta x)=3(1+2\Delta x+\Delta x^2)=3+6\Delta x+3\Delta x^2\]</div></li>
+        <li><div><p class="why">Вычитаем \(y(1)=3\):</p>\[\Delta y=6\Delta x+3\Delta x^2\]</div></li>
+        <li><div><p class="why">Делим на \(\Delta x\ne0\):</p>\[\frac{\Delta y}{\Delta x}=6+3\Delta x\]</div></li>
+        <li><div><p class="why">Важное наблюдение: при \(\Delta x\to0\) <b>само</b> \(\Delta y\to0\), а <b>отношение</b> — нет:</p>\[\Delta y\to0,\qquad\frac{\Delta y}{\Delta x}\to\R6\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="avg" style="margin-top:0">
+      <h3>\(\Delta y\) и \(\frac{\Delta y}{\Delta x}\) при \(\Delta x\to0\)</h3>
+      <p class="hint">Средний столбец тает до нуля, правый подходит к \(6\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=x^3\) на отрезке \([1;\,1{,}1]\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="1.331"><p class="q">\(y(1{,}1)=1{,}1^3\)?</p><p class="exp">\(1{,}331\).</p></li>
+      <li data-ans="0.331"><p class="q">\(\Delta y=y(1{,}1)-y(1)\)?</p><p class="exp">\(0{,}331\).</p></li>
+      <li data-ans="3.31"><p class="q">\(\frac{\Delta y}{\Delta x}\) при \(\Delta x=0{,}1\)?</p><p class="exp">\(3{,}31\). В общем виде \(\frac{\Delta y}{\Delta x}=3+3\Delta x+\Delta x^2\).</p></li>
+      <li data-ans="3"><p class="q">К чему стремится отношение при \(\Delta x\to0\)?</p><p class="exp">\(3\) — наклон касательной к \(x^3\) в точке \(1\).</p></li>
+    </ol>
+    <p class="fin">Готово: \(\Delta y\to0\), а \(\frac{\Delta y}{\Delta x}\) — к конечному числу.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Определение: \(h\), \(\Delta x\) и \(\frac{dy}{dx}\)</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение · производная в точке</p>
+      <div class="f">\[f'(x_0)=\lim_{\Delta x\to0}\frac{\Delta y}{\Delta x}=\lim_{\Delta x\to0}\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}\]</div>
+      <p class="say" style="margin-top:4px">Если предел существует и конечен, функция <b>дифференцируема</b> в \(x_0\). Обозначение Лейбница: \(\displaystyle\frac{dy}{dx}\Big|_{x_0}\). Касательная: \(y=f(x_0)+f'(x_0)\,(x-x_0)\).</p>
+    </div>
+    <h3 class="sub" style="margin-top:18px">Почему где-то \(h\), а где-то \(\Delta x\)</h3>
+    <p>Это <b>одна и та же величина</b> — сдвиг аргумента. Различаются только имена:</p>
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Запись</th><th>Что значит</th><th>Где удобна</th></tr></thead>
+      <tbody>
+        <tr><td>\(h\)</td><td>шаг аргумента, просто короткое имя</td><td>одна переменная, короткие выкладки: \(\frac{f(x+h)-f(x)}{h}\)</td></tr>
+        <tr><td>\(\Delta x\)</td><td>приращение именно \(x\)</td><td>когда переменных несколько (\(\Delta x,\Delta y,\Delta t\)) или одна зависит от другой</td></tr>
+        <tr><td>\(\Delta y\)</td><td>приращение функции: \(f(x_0+\Delta x)-f(x_0)\)</td><td>пара «\(\Delta x\) вызвал \(\Delta y\)», отношение \(\frac{\Delta y}{\Delta x}\)</td></tr>
+        <tr><td>\(dx,\ dy\)</td><td>дифференциалы: \(dx=\Delta x\), \(dy=f'(x_0)\,dx\)</td><td>запись \(\frac{dy}{dx}\), приближения, цепное правило</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">В пределе \(\Delta\) «превращается» в \(d\): \(\frac{\Delta y}{\Delta x}\to\frac{dy}{dx}\). Но \(\frac{dy}{dx}\) — не дробь из двух чисел, а обозначение предела. Подробно про \(h\) и \(\Delta x\) в цепном правиле — в уроке <a href="../chain-rule-delta/index.html">«Цепное правило через Δx»</a>.</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=x^2-2x\), найти \(\frac{dy}{dx}\) при \(x_0=3\) и касательную</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">По определению, через \(\Delta x\).</p>
+      <ol class="sol">
+        <li><div><p class="why">\(y(3)=9-6=3\). Значение после сдвига:</p>\[y(3+\Delta x)=9+6\Delta x+\Delta x^2-6-2\Delta x\]</div></li>
+        <li><div><p class="why">Приращение:</p>\[\Delta y=4\Delta x+\Delta x^2\]</div></li>
+        <li><div><p class="why">Отношение и предел:</p>\[\frac{\Delta y}{\Delta x}=4+\Delta x\ \to\ \R4\]</div></li>
+        <li><div><p class="why">Касательная \(y=3+4(x-3)\):</p>\[y=\R{4x-9}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="def" style="margin-top:0">
+      <h3>Проверка по определению</h3>
+      <p class="hint">\(\frac{\Delta y}{\Delta x}=4+\Delta x\to4\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=2x^2+x\), найдите \(\frac{dy}{dx}\) при \(x_0=1\) и касательную</h3>
+    <p class="hint">\(y(1+\Delta x)=3+5\Delta x+2\Delta x^2\) — проверьте раскрытием скобок.</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">\(y(1)\)?</p><p class="exp">\(2+1=3\).</p></li>
+      <li data-ans="5.2"><p class="q">\(\frac{\Delta y}{\Delta x}=5+2\Delta x\). Чему оно равно при \(\Delta x=0{,}1\)?</p><p class="exp">\(5{,}2\).</p></li>
+      <li data-ans="5"><p class="q">\(\frac{dy}{dx}\big|_{x=1}\)?</p><p class="exp">\(\lim(5+2\Delta x)=5\).</p></li>
+      <li data-ans="8"><p class="q">Касательная \(y=3+5(x-1)\). Чему равен \(y\) при \(x=2\)?</p><p class="exp">\(8\), а сама функция даёт \(y(2)=10\): касательная хороша только рядом с точкой.</p></li>
+    </ol>
+    <p class="fin">Готово: \(\frac{dy}{dx}\) — это \(\lim\frac{\Delta y}{\Delta x}\).</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Производная как функция</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p>Считаем \(\lim\frac{\Delta y}{\Delta x}\) в произвольной точке \(x\) — получаем новую функцию \(y'(x)\). Удобно сначала найти само приращение \(\Delta y\):</p>
+    <div class="box"><p class="lbl">Приращения базовых функций</p>
+      <div class="f">\[\Delta(x^2)=2x\,\Delta x+\Delta x^2\ \Rightarrow\ (x^2)'=\R{2x}\]</div>
+      <div class="f">\[\Delta(x^3)=3x^2\Delta x+3x\,\Delta x^2+\Delta x^3\ \Rightarrow\ (x^3)'=\R{3x^2}\]</div>
+      <div class="f">\[\Delta\!\left(\frac1x\right)=\frac1{x+\Delta x}-\frac1x=\frac{-\Delta x}{x(x+\Delta x)}\ \Rightarrow\ \left(\frac1x\right)'=\R{-\frac1{x^2}}\]</div>
+      <p class="say" style="margin-top:4px">Видно общее устройство: \(\Delta y=(\text{число})\cdot\Delta x\) плюс слагаемые с \(\Delta x^2\), \(\Delta x^3,\ldots\) Производная — это число перед первой степенью \(\Delta x\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=\sqrt x\), найти \(y'(x)\) и \(y'(9)\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Мешает корень — умножаем на сопряжённое.</p>
+      <ol class="sol">
+        <li><div><p class="why">Отношение:</p>\[\frac{\Delta y}{\Delta x}=\frac{\sqrt{x+\Delta x}-\sqrt x}{\Delta x}\]</div></li>
+        <li><div><p class="why">Умножаем на \(\sqrt{x+\Delta x}+\sqrt x\): в числителе \((x+\Delta x)-x=\Delta x\):</p>\[\frac{\Delta x}{\Delta x\,\big(\sqrt{x+\Delta x}+\sqrt x\big)}\]</div></li>
+        <li><div><p class="why">Сокращаем \(\Delta x\) и переходим к пределу:</p>\[\frac1{\sqrt{x+\Delta x}+\sqrt x}\ \to\ \R{\frac1{2\sqrt x}}\]</div></li>
+        <li><div><p class="why">В точке \(x=9\):</p>\[y'(9)=\frac1{2\cdot3}=\R{\tfrac16}\approx0{,}1667\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sqrt" style="margin-top:0">
+      <h3>Проверка по определению</h3>
+      <p class="hint">\(y(9)=3\); отношение стремится к \(\frac16\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=\dfrac1{x^2}\), найдите \(y'(1)\) по определению</h3>
+    <p class="hint">\(\Delta y=\frac1{(1+\Delta x)^2}-1=\frac{1-(1+\Delta x)^2}{(1+\Delta x)^2}=\frac{-(2\Delta x+\Delta x^2)}{(1+\Delta x)^2}\), значит \(\frac{\Delta y}{\Delta x}=-\frac{2+\Delta x}{(1+\Delta x)^2}\).</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">К чему стремится числитель \(-(2+\Delta x)\)?</p><p class="exp">\(-2\).</p></li>
+      <li data-ans="1"><p class="q">А знаменатель \((1+\Delta x)^2\)?</p><p class="exp">\(1\).</p></li>
+      <li data-ans="-2"><p class="q">\(y'(1)\)?</p><p class="exp">\(-2\).</p></li>
+      <li data-ans="-0.25"><p class="q">Сверим с формулой \((x^n)'=n\,x^{n-1}\) при \(n=-2\): чему равно \(-2\,x^{-3}\) при \(x=2\)?</p><p class="exp">\(-\frac2{8}=-0{,}25\). При \(x=1\) формула даёт \(-2\) — совпало с определением.</p></li>
+    </ol>
+    <p class="fin">Готово: формула степени работает и для отрицательных показателей.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Где производной нет</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <p>Предел \(\frac{\Delta y}{\Delta x}\) должен быть одним и тем же при \(\Delta x\to0^+\) (сдвиг вправо) и при \(\Delta x\to0^-\) (сдвиг влево). Если односторонние пределы разные — в точке излом, и производной нет.</p>
+    <div class="box warn"><p class="lbl">ReLU из нейросетей: \(\mathrm{ReLU}(x)=\max(0,\,x)\) в точке \(0\)</p>
+      <div class="f">\[\frac{\Delta y}{\Delta x}=\frac{\max(0,\Delta x)}{\Delta x}=\begin{cases}\ \X1, & \Delta x>0,\\ \ \Y0, & \Delta x<0.\end{cases}\]</div>
+      <p>Справа \(1\), слева \(0\): производной в нуле нет. На практике её <b>по договорённости</b> берут равной \(0\) (иногда \(1\)), и обучение работает, потому что ровно в ноль вход попадает редко.</p>
+    </div>
+    <div class="box thm"><p class="lbl">Теорема · дифференцируема ⇒ непрерывна</p>
+      <div class="f">\[\Delta y=\frac{\Delta y}{\Delta x}\cdot\Delta x\ \xrightarrow[\Delta x\to0]{}\ f'(x_0)\cdot0=0\]</div>
+      <p>То есть \(\Delta y\to0\) — это и есть непрерывность. Обратное неверно: ReLU и \(|x|\) непрерывны в нуле, а производной там нет.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: есть ли производная у ReLU в нуле</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Отдельно \(\Delta x>0\) и \(\Delta x<0\); \(\mathrm{ReLU}(0)=0\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Сдвиг вправо: \(\mathrm{ReLU}(\Delta x)=\Delta x\):</p>\[\frac{\Delta y}{\Delta x}=\X1\]</div></li>
+        <li><div><p class="why">Сдвиг влево: \(\mathrm{ReLU}(\Delta x)=0\):</p>\[\frac{\Delta y}{\Delta x}=\frac0{\Delta x}=\Y0\]</div></li>
+        <li><div><p class="why">Односторонние пределы:</p>\[\lim_{\Delta x\to0^+}=\X1\ \ne\ \lim_{\Delta x\to0^-}=\Y0\]</div></li>
+        <li><div><p class="why">Вывод:</p>\[\mathrm{ReLU}'(0)\ \ \R{\text{не существует}}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="relu" style="margin-top:0">
+      <h3>Сдвиг вправо и влево</h3>
+      <p class="hint">Сколько ни уменьшай \(\Delta x\), справа \(1\), слева \(0\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=|x^2-1|\)</h3>
+    <p class="hint">В точке \(1\): \(y(1+\Delta x)=|2\Delta x+\Delta x^2|\), \(y(1)=0\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Справа (\(\Delta x>0\)): \(\frac{\Delta y}{\Delta x}=2+\Delta x\). Предел?</p><p class="exp">\(2\).</p></li>
+      <li data-ans="-2"><p class="q">Слева (малое \(\Delta x<0\)): модуль меняет знак, \(\frac{\Delta y}{\Delta x}=-(2+\Delta x)\). Предел?</p><p class="exp">\(-2\). Пределы разные — в точке \(1\) производной нет.</p></li>
+      <li data-ans="0"><p class="q">А в точке \(0\)? Рядом с нулём \(y=1-x^2\). Чему равна \(y'(0)\)?</p><p class="exp">\(-2x=0\): вершина «перевёрнутой» параболы, излома нет.</p></li>
+      <li data-ans="4"><p class="q">\(y'(2)\)? Рядом с \(2\) \(y=x^2-1\).</p><p class="exp">\(2x=4\).</p></li>
+    </ol>
+    <p class="fin">Готово: излом бывает там, где выражение под модулем меняет знак.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Дифференциал \(dy\) и линейное приближение</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Дифференциал</p>
+      <div class="f">\[\R{dy}=f'(x_0)\,\Delta x\qquad(\text{и }dx=\Delta x)\]</div>
+      <p class="say" style="margin-top:4px">\(dy\) — приращение <b>по касательной</b>, \(\Delta y\) — приращение <b>по самой кривой</b>. Отсюда и запись \(f'(x_0)=\frac{dy}{dx}\) — теперь уже как частное двух дифференциалов.</p>
+    </div>
+    <div class="fig" style="margin-top:12px">
+      <h3>\(\Delta y\) и \(dy\) для \(y=x^2\) у точки \(1\), \(\Delta x=1\)</h3>
+      <svg class="pic" viewBox="0 0 420 300" aria-label="Приращение по кривой и по касательной" style="max-width:460px">
+        <line class="ax" x1="30" y1="270" x2="410" y2="270"/><line class="ax" x1="40" y1="285" x2="40" y2="20"/>
+        <path class="crv" d="M40.0,270.0 L47.6,269.9 L55.1,269.6 L62.7,269.1 L70.2,268.4 L77.8,267.5 L85.4,266.3 L92.9,265.0 L100.5,263.5 L108.1,261.8 L115.6,259.8 L123.2,257.7 L130.8,255.4 L138.3,252.8 L145.9,250.1 L153.4,247.1 L161.0,244.0 L168.6,240.6 L176.1,237.1 L183.7,233.3 L191.2,229.3 L198.8,225.2 L206.4,220.8 L213.9,216.2 L221.5,211.4 L229.1,206.5 L236.6,201.3 L244.2,195.9 L251.7,190.3 L259.3,184.5 L266.9,178.5 L274.4,172.3 L282.0,165.9 L289.6,159.3 L297.1,152.5 L304.7,145.4 L312.2,138.2 L319.8,130.8 L327.4,123.2 L334.9,115.4 L342.5,107.3 L350.1,99.1 L357.6,90.6 L365.2,82.0 L372.8,73.2 L380.3,64.1 L387.9,54.9 L395.4,45.4 L403.0,35.7"/><line class="tan" x1="122.5" y1="266" x2="400" y2="118"/>
+        <line class="lx" x1="190" y1="230" x2="340" y2="230"/><line class="lr" x1="340" y1="230" x2="340" y2="150"/><line class="lg" x1="340" y1="150" x2="340" y2="110"/>
+        <circle class="pt" cx="190" cy="230" r="7"/><circle class="ptq" cx="340" cy="110" r="6"/>
+        <text x="255" y="252" style="fill:var(--x)">Δx = 1</text><text x="350" y="196" style="fill:var(--r)">dy = 2</text><text x="350" y="134" style="fill:var(--g)">Δy − dy</text>
+      </svg>
+      <p class="hint">\(\Delta y=(1+1)^2-1=3\) — по кривой; \(dy=2\cdot1=2\) — по касательной; остаток \(\Delta y-dy=\Delta x^2=1\).</p>
+    </div>
+    <p style="margin-top:14px"><b>Строго.</b> Разница \(\Delta y-dy\) мала даже по сравнению с \(\Delta x\):</p>
+    <div class="f">\[\frac{\Delta y-dy}{\Delta x}=\frac{\Delta y}{\Delta x}-f'(x_0)\ \to\ 0\]</div>
+    <p>Поэтому \(dy\) — <b>главная линейная часть</b> приращения, и \(f(x_0+\Delta x)\approx f(x_0)+dy\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: приближённо найти \(1{,}02^3\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">\(y=x^3\), \(x_0=1\), \(\Delta x=0{,}02\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Производная в точке:</p>\[y'(1)=3\cdot1^2=3\]</div></li>
+        <li><div><p class="why">Дифференциал:</p>\[dy=3\cdot0{,}02=0{,}06\]</div></li>
+        <li><div><p class="why">Приближение:</p>\[1{,}02^3\approx1+0{,}06=\R{1{,}06}\]</div></li>
+        <li><div><p class="why">Точно:</p>\[1{,}02^3=1{,}061208,\qquad\Delta y-dy=0{,}001208\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="diff" style="margin-top:0">
+      <h3>\(\Delta y\), \(dy\) и их разница</h3>
+      <p class="hint">\(y=x^3\) у точки \(1\). Последний столбец стремится к нулю.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: дифференциал на двух примерах</h3>
+    <p class="hint">а) \(\sqrt{4{,}04}\): \(y=\sqrt x\), \(x_0=4\), \(\Delta x=0{,}04\), \(y'(4)=\frac14\). б) квадрат со стороной \(10\), сторона выросла на \(0{,}1\).</p>
+    <ol class="ask">
+      <li data-ans="0.01"><p class="q">а) \(dy=\frac14\cdot0{,}04\)?</p><p class="exp">\(0{,}01\).</p></li>
+      <li data-ans="2.01"><p class="q">а) \(\sqrt{4{,}04}\approx2+dy\)?</p><p class="exp">\(2{,}01\); точно \(2{,}00998\ldots\)</p></li>
+      <li data-ans="2.01"><p class="q">б) Точное приращение площади \(\Delta S=10{,}1^2-10^2\)?</p><p class="exp">\(102{,}01-100=2{,}01\).</p></li>
+      <li data-ans="2"><p class="q">б) Дифференциал \(dS=2x\,\Delta x\) при \(x=10\)?</p><p class="exp">\(2\cdot10\cdot0{,}1=2\) — две полоски по краям квадрата.</p></li>
+      <li data-ans="0.01"><p class="q">б) \(\Delta S-dS\)?</p><p class="exp">\(0{,}01=\Delta x^2\) — маленький уголок.</p></li>
+    </ol>
+    <p class="fin">Готово: \(dy\) — главная часть \(\Delta y\), остаток порядка \(\Delta x^2\).</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(\Delta y=f(x_0+\Delta x)-f(x_0)\)<span>приращение функции</span></div>
+    <div>\(\dfrac{dy}{dx}=\lim\limits_{\Delta x\to0}\dfrac{\Delta y}{\Delta x}\)<span>производная; \(h\) — то же, что \(\Delta x\)</span></div>
+    <div>\(dy=f'(x_0)\,dx\)<span>дифференциал: приращение по касательной</span></div>
+    <div>\(\Delta y=dy+(\text{мало})\cdot\Delta x\)<span>\(dy\) — главная линейная часть</span></div>
+    <div>\(\lim\limits_{\Delta x\to0^+}\ne\lim\limits_{\Delta x\to0^-}\)<span>излом: производной нет (ReLU, \(|x|\))</span></div>
+    <div>\(\Delta y=\frac{\Delta y}{\Delta x}\,\Delta x\to0\)<span>дифференцируема ⇒ непрерывна</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">«\(\Delta y\to0\), значит, производная \(0\)»</td><td>Производная — предел <b>отношения</b> \(\frac{\Delta y}{\Delta x}\), а не \(\Delta y\)</td></tr>
+      <tr><td class="bad">\(h\) и \(\Delta x\) — разные вещи</td><td>Одно приращение аргумента, разные имена</td></tr>
+      <tr><td class="bad">\(dy=\Delta y\)</td><td>\(dy\) — по касательной; \(\Delta y\) — по кривой; совпадают только для прямых</td></tr>
+      <tr><td class="bad">\(\frac{dy}{dx}\) «сокращают» как обычную дробь</td><td>Это обозначение предела; правила вроде цепного нужно доказывать</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · по определению: \(y=x^2+3x\), найдите \(\frac{dy}{dx}\) при \(x_0=-1\)</h3>
+    <p class="hint">\(\Delta y=\Delta x+\Delta x^2\) — проверьте.</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">\(y(-1)\)?</p><p class="exp">\(1-3=-2\).</p></li>
+      <li data-ans="1.1"><p class="q">\(\frac{\Delta y}{\Delta x}=1+\Delta x\) при \(\Delta x=0{,}1\)?</p><p class="exp">\(1{,}1\). Проверка: \(y(-0{,}9)=0{,}81-2{,}7=-1{,}89\), \(\Delta y=0{,}11\).</p></li>
+      <li data-ans="1"><p class="q">\(\frac{dy}{dx}\big|_{x=-1}\)?</p><p class="exp">\(1\). По таблице: \(2x+3=1\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · свободное падение: \(s(t)=4{,}9\,t^2\) (м). Скорость при \(t=1\) с</h3>
+    <p class="hint">Мгновенная скорость \(v=\frac{ds}{dt}=\lim\frac{\Delta s}{\Delta t}\).</p>
+    <ol class="ask">
+      <li data-ans="4.9"><p class="q">\(s(1)\)?</p><p class="exp">\(4{,}9\) м.</p></li>
+      <li data-ans="1.029"><p class="q">\(\Delta s\) за \(\Delta t=0{,}1\), если \(s(1{,}1)=4{,}9\cdot1{,}21\)?</p><p class="exp">\(5{,}929-4{,}9=1{,}029\) м.</p></li>
+      <li data-ans="10.29"><p class="q">Средняя скорость \(\frac{\Delta s}{\Delta t}\)?</p><p class="exp">\(10{,}29\) м/с.</p></li>
+      <li data-ans="9.8"><p class="q">\(\frac{\Delta s}{\Delta t}=9{,}8+4{,}9\Delta t\). Мгновенная скорость?</p><p class="exp">\(9{,}8\) м/с: за первую секунду падения тело разгоняется до \(g\cdot1\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: проверка градиента для \(L(w)=w^2\), \(w=3\)</h3>
+    <p class="hint">Программисты сверяют формулу производной с разностным отношением. Центральная разность \(\frac{L(w+\Delta w)-L(w-\Delta w)}{2\,\Delta w}\) точнее обычной.</p>
+    <ol class="ask">
+      <li data-ans="6"><p class="q">По формуле \(L'(w)=2w\): \(L'(3)\)?</p><p class="exp">\(6\).</p></li>
+      <li data-ans="6.01"><p class="q">Обычная разность при \(\Delta w=0{,}01\): \(\frac{9{,}0601-9}{0{,}01}\)?</p><p class="exp">\(6{,}01\) — ошибка \(0{,}01=\Delta w\).</p></li>
+      <li data-ans="6"><p class="q">Центральная: \(\frac{9{,}0601-8{,}9401}{0{,}02}\)?</p><p class="exp">\(\frac{0{,}12}{0{,}02}=6\) — для параболы точно.</p></li>
+    </ol>
+    <p class="fin">Готово: формула градиента подтверждена — так отлаживают обучение моделей.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>\(h\) и \(\Delta x\) — одно приращение аргумента; \(\Delta\) называет переменную и даёт пару \(\Delta x\to\Delta y\).</span></li>
+      <li style="--c:var(--accent)"><span>\(\frac{dy}{dx}=\lim\frac{\Delta y}{\Delta x}\): производная — предел отношения, а не самого \(\Delta y\).</span></li>
+      <li style="--c:var(--r)"><span>\(dy=f'(x_0)\,dx\) — приращение по касательной, главная линейная часть \(\Delta y\).</span></li>
+      <li style="--c:var(--y)"><span>Если пределы справа и слева разные (ReLU в нуле), производной нет.</span></li>
+    </ul>
+    <div class="next"><a href="../limit/index.html">← 2.1 Предел</a><a href="../derivative/index.html">2.2 через h</a><a href="../differentiation-rules/index.html">2.3 Правила дифференцирования →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 2.2 · запись через Δx</p>
+      <h2 class="hero">Производная через Δx</h2>
+      <p class="sub">приращения, запись Лейбница и дифференциал</p>
+      <div class="f big rv-1" style="margin-top:36px">\[\frac{dy}{dx}=\lim_{\Delta x\to0}\frac{\Delta y}{\Delta x}\]</div>
+      <p class="key rv-2">Все примеры новые — решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Приращения</p><h2 class="ttl">Δx вызывает Δy</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-1"><line class="ax" x1="30" y1="270" x2="410" y2="270"/><line class="ax" x1="40" y1="285" x2="40" y2="20"/><path class="crv" d="M40.0,270.0 L47.6,269.9 L55.1,269.6 L62.7,269.1 L70.2,268.4 L77.8,267.5 L85.4,266.3 L92.9,265.0 L100.5,263.5 L108.1,261.8 L115.6,259.8 L123.2,257.7 L130.8,255.4 L138.3,252.8 L145.9,250.1 L153.4,247.1 L161.0,244.0 L168.6,240.6 L176.1,237.1 L183.7,233.3 L191.2,229.3 L198.8,225.2 L206.4,220.8 L213.9,216.2 L221.5,211.4 L229.1,206.5 L236.6,201.3 L244.2,195.9 L251.7,190.3 L259.3,184.5 L266.9,178.5 L274.4,172.3 L282.0,165.9 L289.6,159.3 L297.1,152.5 L304.7,145.4 L312.2,138.2 L319.8,130.8 L327.4,123.2 L334.9,115.4 L342.5,107.3 L350.1,99.1 L357.6,90.6 L365.2,82.0 L372.8,73.2 L380.3,64.1 L387.9,54.9 L395.4,45.4 L403.0,35.7"/><circle class="pt" cx="190" cy="230" r="7"/><text x="160" y="222">x₀</text></g>
+            <g class="rv-2"><line class="lx" x1="190" y1="230" x2="340" y2="230"/><line class="ly" x1="340" y1="230" x2="340" y2="110"/><circle class="ptq" cx="340" cy="110" r="7"/><text x="248" y="254" style="fill:var(--x)">Δx</text><text x="350" y="178" style="fill:var(--y)">Δy</text></g>
+            <g class="rv-3"><line class="sec" x1="130" y1="278" x2="392.5" y2="68"/></g>
+            <g class="rv-4"><line class="tan" x1="130" y1="262" x2="400" y2="118"/></g>
+          </svg>
+          <p class="note rv-3">\(\dfrac{\Delta y}{\Delta x}\) — наклон секущей</p>
+          <p class="note rv-4"><span class="cr">Пунктир</span> — касательная.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[y=3x^2,\quad x_0=1\]</div>
+          <div class="f md rv-6">\[\Delta y=6\Delta x+3\Delta x^2\]</div>
+          <div class="f md rv-7">\[\frac{\Delta y}{\Delta x}=6+3\Delta x\]</div>
+          <div class="f big rv-8">\[\Delta y\to0,\quad\frac{\Delta y}{\Delta x}\to\R6\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Определение</p><h2 class="ttl">h, Δx и dy/dx</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[f'(x_0)=\lim_{\Delta x\to0}\frac{\Delta y}{\Delta x}=\frac{dy}{dx}\]</div>
+          <p class="note rv-2">\(h\) и \(\Delta x\) — <b>одно и то же</b> приращение; \(h\) — короткое имя шага.</p>
+          <p class="note rv-3">\(\Delta x\) называет переменную и даёт пару \(\Delta x\to\Delta y\).</p>
+          <div class="f md rv-4">\[\frac{\Delta y}{\Delta x}\ \xrightarrow{\ \Delta\to d\ }\ \frac{dy}{dx}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[y=x^2-2x,\quad x_0=3\]</div>
+          <div class="f md rv-6">\[\Delta y=4\Delta x+\Delta x^2\]</div>
+          <div class="f md rv-7">\[\frac{\Delta y}{\Delta x}=4+\Delta x\to\R4\]</div>
+          <div class="f big rv-8">\[y=\R{4x-9}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Производная как функция</p><h2 class="ttl">Число перед Δx</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\Delta(x^2)=\R{2x}\,\Delta x+\Delta x^2\]</div>
+          <div class="f md rv-2">\[\Delta(x^3)=\R{3x^2}\,\Delta x+\ldots\]</div>
+          <div class="f md rv-3">\[\Delta\!\left(\tfrac1x\right)=\frac{-\Delta x}{x(x+\Delta x)}\to\R{-\tfrac1{x^2}}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[\frac{\sqrt{x+\Delta x}-\sqrt x}{\Delta x}\]</div>
+          <div class="f md rv-5">\[=\frac1{\sqrt{x+\Delta x}+\sqrt x}\to\R{\frac1{2\sqrt x}}\]</div>
+          <div class="f big rv-6">\[x=9:\quad\R{\tfrac16}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Где производной нет</p><h2 class="ttl">ReLU в нуле</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 260" aria-hidden="true" style="max-height:300px">
+            <g class="rv-1"><line class="ax" x1="20" y1="200" x2="405" y2="200"/><line class="ax" x1="210" y1="245" x2="210" y2="15"/><path class="crv thin" d="M35,200 L210,200 L385,25"/><text x="218" y="222">0</text><text x="40" y="40" style="fill:var(--ink)">y = max(0, x)</text></g>
+            <g class="rv-2"><path class="bx" d="M210,200 L385,25"/><text x="300" y="150" style="fill:var(--x)">наклон 1</text></g>
+            <g class="rv-3"><path class="by" d="M35,200 L210,200"/><text x="70" y="185" style="fill:var(--y)">наклон 0</text></g>
+            <circle class="pt rv-1" cx="210" cy="200" r="7"/>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-2">\[\Delta x>0:\quad\frac{\Delta y}{\Delta x}=\X1\]</div>
+          <div class="f md rv-3">\[\Delta x<0:\quad\frac{\Delta y}{\Delta x}=\Y0\]</div>
+          <div class="f md rv-4">\[\mathrm{ReLU}'(0)\ \ \R{\text{нет}}\]</div>
+          <div class="f md rv-5">\[\Delta y=\frac{\Delta y}{\Delta x}\cdot\Delta x\to f'\cdot0=0\]</div>
+          <p class="note rv-5">Есть производная ⇒ <b>непрерывна</b>.</p>
+          <p class="note rv-6">В нейросетях берут \(\mathrm{ReLU}'(0)=0\) по договорённости.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Дифференциал</p><h2 class="ttl">dy — по касательной</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-1"><line class="ax" x1="30" y1="270" x2="410" y2="270"/><line class="ax" x1="40" y1="285" x2="40" y2="20"/><path class="crv" d="M40.0,270.0 L47.6,269.9 L55.1,269.6 L62.7,269.1 L70.2,268.4 L77.8,267.5 L85.4,266.3 L92.9,265.0 L100.5,263.5 L108.1,261.8 L115.6,259.8 L123.2,257.7 L130.8,255.4 L138.3,252.8 L145.9,250.1 L153.4,247.1 L161.0,244.0 L168.6,240.6 L176.1,237.1 L183.7,233.3 L191.2,229.3 L198.8,225.2 L206.4,220.8 L213.9,216.2 L221.5,211.4 L229.1,206.5 L236.6,201.3 L244.2,195.9 L251.7,190.3 L259.3,184.5 L266.9,178.5 L274.4,172.3 L282.0,165.9 L289.6,159.3 L297.1,152.5 L304.7,145.4 L312.2,138.2 L319.8,130.8 L327.4,123.2 L334.9,115.4 L342.5,107.3 L350.1,99.1 L357.6,90.6 L365.2,82.0 L372.8,73.2 L380.3,64.1 L387.9,54.9 L395.4,45.4 L403.0,35.7"/><line class="tan" x1="122.5" y1="266" x2="400" y2="118"/><circle class="pt" cx="190" cy="230" r="7"/></g>
+            <g class="rv-2"><line class="lx" x1="190" y1="230" x2="340" y2="230"/><text x="248" y="254" style="fill:var(--x)">Δx</text></g>
+            <g class="rv-3"><line class="lr" x1="340" y1="230" x2="340" y2="150"/><text x="350" y="196" style="fill:var(--r)">dy</text></g>
+            <g class="rv-4"><line class="lg" x1="340" y1="150" x2="340" y2="110"/><circle class="ptq" cx="340" cy="110" r="6"/><text x="350" y="134" style="fill:var(--g)">Δy − dy</text></g>
+          </svg>
+          <div class="f md rv-2">\[dy=f'(x_0)\,\Delta x\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[\frac{\Delta y-dy}{\Delta x}\to0\]</div>
+          <div class="f md rv-6">\[1{,}02^3=\,?\quad x_0=1,\ \Delta x=0{,}02\]</div>
+          <div class="f md rv-7">\[dy=3\cdot0{,}02=0{,}06\ \Rightarrow\ \approx\R{1{,}06}\]</div>
+          <div class="f md rv-8">\[\text{точно: }1{,}061208\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · По определению</p>
+          <div class="f sm rv-1">\[y=x^2+3x,\ x_0=-1\]</div>
+          <div class="f sm rv-2">\[\Delta y=\Delta x+\Delta x^2\]</div>
+          <div class="f md rv-3">\[\frac{dy}{dx}=\R1\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Падение</p>
+          <div class="f sm rv-4">\[s=4{,}9t^2,\ t=1\]</div>
+          <div class="f sm rv-5">\[\frac{\Delta s}{\Delta t}\Big|_{0{,}1}=10{,}29\]</div>
+          <div class="f md rv-6">\[v=\R{9{,}8}\ \text{м/с}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Проверка градиента</p>
+          <div class="f sm rv-8">\[L=w^2,\ w=3:\ L'=6\]</div>
+          <div class="f sm rv-9">\[\frac{L(3{,}01)-L(3)}{0{,}01}=6{,}01\]</div>
+          <div class="f sm rv-10">\[\frac{L(3{,}01)-L(2{,}99)}{0{,}02}=\R6\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Запись через приращения</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>h и Δx — одно приращение; Δ называет переменную</li>
+            <li class="rv-2"><span class="k">2</span>dy/dx = lim Δy/Δx — предел отношения</li>
+            <li class="rv-3"><span class="k">3</span>dy = f′(x₀)·dx — главная часть Δy</li>
+            <li class="rv-4"><span class="k">4</span>Справа ≠ слева (ReLU в нуле) — производной нет</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- Δx → 0 tables ---------- */
+const DQ={
+  avg:{head:["Δx","Δy = y(1+Δx) − 3","Δy / Δx"],row:h=>[3*(1+h)**2-3,(3*(1+h)**2-3)/h],lim:"Δy → 0, а Δy / Δx → 6"},
+  def:{head:["Δx","Δy","Δy / Δx"],row:h=>{const d=(3+h)**2-2*(3+h)-3;return[d,d/h]},lim:"Δy / Δx → 4 = dy/dx при x = 3"},
+  sqrt:{head:["Δx","√(9+Δx)","(√(9+Δx) − 3) / Δx"],row:h=>[Math.sqrt(9+h),(Math.sqrt(9+h)-3)/h],lim:"Отношение → 1/6 ≈ 0,1667"},
+  relu:{head:["Δx","справа: ReLU(Δx) / Δx","слева: ReLU(−Δx) / (−Δx)"],row:h=>[Math.max(0,h)/h,Math.max(0,-h)/(-h)],lim:"Справа 1, слева 0: производной в нуле нет"},
+  diff:{head:["Δx","Δy","dy = 3Δx","(Δy − dy) / Δx"],row:h=>{const d=(1+h)**3-1;return[d,3*h,(d-3*h)/h]},lim:"(Δy − dy) / Δx → 0: dy — главная часть Δy"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},"Уменьшить Δx в 10 раз"),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{const h=10**-n;tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,num(h)),...cfg.row(h).map(v=>H("td",null,num(v,8)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- secant with Δx of either sign ---------- */
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+(()=>{const svg=$("#sec"),X=x=>60+95*x,Y=y=>275-30*y,f=x=>x*x;
+  S("line",{class:"ax",x1:X(-.6),y1:Y(0),x2:X(3.3),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),y1:Y(-.4),x2:X(0),y2:Y(8.9)},svg);
+  let d="";for(let i=0;i<=64;i++){const x=-.55+i*3.5/64;if(f(x)>8.9)break;d+=(d?"L":"M")+X(x).toFixed(1)+","+Y(f(x)).toFixed(1)}
+  S("path",{class:"crv",d},svg);
+  S("line",{class:"tan",x1:X(.3),y1:Y(-.4),x2:X(3.1),y2:Y(5.2)},svg);
+  const sec=S("line",{class:"sec"},svg),lx=S("line",{class:"lx"},svg),ly=S("line",{class:"ly"},svg);
+  S("circle",{class:"pt",cx:X(1),cy:Y(1),r:6},svg);const q=S("circle",{class:"ptq",r:6},svg);
+  const tdx=S("text",{"text-anchor":"middle",style:"fill:var(--x)"},svg),tdy=S("text",{style:"fill:var(--y)"},svg),msg=S("text",{x:70,y:30},svg);
+  function draw(){let h=Math.round(+$("#sh").value*100)/100;const zero=Math.abs(h)<1e-9;
+    $("#shv").textContent=num(h,2);$("#s0").textContent=num(h,2);
+    for(const e of[sec,lx,ly,q,tdx,tdy])e.style.display=zero?"none":"";
+    if(zero){msg.textContent="Δx = 0: отношение 0/0 не определено";msg.setAttribute("class","note0");$("#s2").textContent="0";$("#s3").textContent="0/0";return}
+    /* slope m = 2 + Δx ≥ 0,8 for Δx ≥ −1,2: clip the secant to the visible box */
+    const m=2+h,x1=1+h,y1=f(x1),lo=Math.max(-.55,1-1.4/m),hi=Math.min(3.2,1+7.8/m);
+    setA(sec,{x1:X(lo),y1:Y(1+m*(lo-1)),x2:X(hi),y2:Y(1+m*(hi-1))});
+    setA(lx,{x1:X(1),y1:Y(1),x2:X(x1),y2:Y(1)});setA(ly,{x1:X(x1),y1:Y(1),x2:X(x1),y2:Y(y1)});setA(q,{cx:X(x1),cy:Y(y1)});
+    setA(tdx,{x:X(1+h/2),y:Y(1)+(h>0?18:-8)});tdx.textContent="Δx";
+    setA(tdy,{x:X(x1)+(h>0?8:-30),y:(Y(1)+Y(y1))/2+5});tdy.textContent="Δy";
+    msg.textContent="наклон секущей "+num(m,2);msg.setAttribute("style","fill:var(--x)");msg.removeAttribute("class");
+    $("#s2").textContent=num(y1-1,4);$("#s3").textContent=num(m,4)}
+  $("#sh").addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4,5],[6,7],[8,9],[10,11],[12,13,14],[15]];
+const CH=["Вступление","Приращения","h, Δx и dy/dx","Производная как функция","Где производной нет","Дифференциал","Итого: три примера","Итог"];
+const SEG=[
+{d:24.61,t:"Это вторая презентация о производной. Путь тот же — от средней скорости к касательной, — но теперь всё записано через приращения: дельта икс и дельта игрек. Разберёмся, почему в одних книгах пишут аш, а в других дельта икс, откуда берётся запись дэ игрек по дэ икс и что такое дифференциал. Все примеры новые, и каждый шаг закрепим задачей, которую решим сами.",c:[["Путь тот же",1],["Все примеры",2]]},
+{d:19.8,t:"Дельта — греческая буква, она означает разность. Сдвинем аргумент от икс ноль на дельта икс. Функция изменится на дельта игрек — разность её значений. Отношение дельта игрек к дельта икс — наклон секущей. А когда дельта икс уменьшается, секущая поворачивается к касательной.",c:[["Сдвинем аргумент",1],["Функция изменится",2],["Отношение дельта",3],["А когда дельта",4]]},
+{d:18.29,t:"Пример: игрек равно три икс в квадрате, точка один. Приращение функции — шесть дельта икс плюс три дельта икс в квадрате. Делим на дельта икс: шесть плюс три дельта икс. Само приращение дельта игрек стремится к нулю, а отношение — к шести.",c:[["Пример",5],["Приращение функции",6],["Делим",7],["Само приращение",8]]},
+{d:21.32,t:"Определение: производная — предел отношения дельта игрек к дельта икс, когда дельта икс стремится к нулю. Его записывают как дэ игрек по дэ икс. Почему же в некоторых книгах вместо дельта икс пишут аш? Это одно и то же приращение. Аш — короткое имя шага, удобное, когда переменная одна.",c:[["Определение",1],["Почему же",2]]},
+{d:19.57,t:"Дельта икс сразу говорит, приращение какой переменной мы берём, и даёт пару: дельта икс — дельта игрек. Когда переменных несколько или одна зависит от другой, без этой записи легко запутаться. А в пределе буква дельта превращается в дэ — отсюда запись Лейбница дэ игрек по дэ икс.",c:[["Дельта икс сразу",3],["А в пределе",4]]},
+{d:18.44,t:"Пример: игрек равно икс в квадрате минус два икс, точка три. Приращение — четыре дельта икс плюс дельта икс в квадрате. Отношение — четыре плюс дельта икс, предел — четыре. Касательная: игрек равно четыре икс минус девять.",c:[["Пример",5],["Приращение",6],["Отношение",7],["Касательная",8]]},
+{d:20.27,t:"Если считать предел в каждой точке, получаем новую функцию — производную. Для икс в квадрате приращение равно два икс дельта икс плюс дельта икс в квадрате, и производная — два икс. Для икс в кубе — три икс в квадрате, для единицы на икс — минус единица на икс в квадрате.",c:[["Для икс в квадрате",1],["Для икс в кубе",2],["для единицы",3]]},
+{d:16.27,t:"Теперь корень. Умножаем на сопряжённое выражение: в числителе остаётся просто дельта икс. Отношение равно единице, делённой на сумму двух корней, а в пределе — единице на два корня из икс. В точке девять это одна шестая.",c:[["Теперь корень",4],["Отношение равно",5],["В точке девять",6]]},
+{d:16.04,t:"Где производной нет? Возьмём функцию ReLU из нейросетей: максимум из нуля и икс. В нуле при положительном дельта икс отношение равно единице, при отрицательном — нулю. Односторонние пределы разные, значит, производной в нуле нет.",p:"Где производной нет? Возьмём функцию рэлу из нейросетей: максимум из нуля и икс. В нуле при положительном дельта икс отношение равно единице, при отрицательном — нулю. Односторонние пределы разные, значит, производной в нуле нет.",c:[["Возьмём функцию",1],["при положительном",2],["при отрицательном",3],["Односторонние",4]]},
+{d:18.29,t:"Обратное же верно всегда: если производная есть, функция непрерывна. Дельта игрек — это отношение дельта игрек к дельта икс, умноженное на дельта икс, то есть производная, умноженная на ноль, — ноль. А в нейросетях производную ReLU в нуле просто договариваются считать нулём.",p:"Обратное же верно всегда: если производная есть, функция непрерывна. Дельта игрек — это отношение дельта игрек к дельта икс, умноженное на дельта икс, то есть производная, умноженная на ноль, — ноль. А в нейросетях производную рэлу в нуле просто договариваются считать нулём.",c:[["Обратное же",5],["А в нейросетях",6]]},
+{d:18.99,t:"Теперь главное новое понятие — дифференциал. Произведение производной на дельта икс называют дифференциалом и обозначают дэ игрек. На графике это приращение по касательной, а дельта игрек — приращение по самой кривой. Разница между ними мала даже по сравнению с дельта икс.",c:[["Теперь главное",1],["Произведение производной",2],["На графике",3],["а дельта игрек",4],["Разница",5]]},
+{d:19.33,t:"Пример: одна целая две сотых в кубе. Берём икс ноль, равное единице, и дельта икс — две сотых. Дифференциал — три на две сотых, то есть шесть сотых, и приближение — одна целая шесть сотых. Точное значение — одна целая шестьдесят одна тысячная с хвостиком.",c:[["Пример",6],["Дифференциал",7],["Точное значение",8]]},
+{d:14.37,t:"Итого — три примера. Первый, по определению: игрек равно икс в квадрате плюс три икс, в точке минус один. Приращение — дельта икс плюс дельта икс в квадрате, а производная равна единице.",c:[["Первый",1],["Приращение",2],["а производная равна",3]]},
+{d:18.6,t:"Второй — свободное падение: путь равен четыре и девять десятых тэ в квадрате. Средняя скорость на отрезке от одной секунды до одной и одной десятой — десять и двадцать девять сотых метра в секунду. Мгновенная скорость в момент один — девять и восемь десятых метра в секунду.",c:[["Второй",4],["Средняя скорость",5],["Мгновенная",6]]},
+{d:24.61,t:"Третий — из машинного обучения: проверка градиента. Ошибка эль равна вэ в квадрате, вес равен трём, производная — шести. Разностное отношение с шагом одна сотая даёт шесть и одну сотую. А центральная разность — от три минус шаг до три плюс шаг, делённая на два шага, — даёт ровно шесть. Так программисты проверяют, правильно ли посчитан градиент.",c:[["Третий",7],["Ошибка эль",8],["Разностное",9],["А центральная",10]]},
+{d:25.08,t:"Подведём итог. Дельта икс и аш — одно и то же приращение, но дельта называет переменную. Производная — предел отношения дельта игрек к дельта икс, в записи Лейбница дэ игрек по дэ икс. Дифференциал дэ игрек — главная линейная часть приращения. Если пределы справа и слева разные, производной нет. Решайте примеры на странице сами, шаг за шагом.",c:[["Дельта икс и аш",1],["Производная — предел",2],["Дифференциал",3],["Если пределы",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
