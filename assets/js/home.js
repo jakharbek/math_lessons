@@ -160,7 +160,7 @@
       if (f === 'ready' && l.status !== 'ready') return false;
       if (f === 'done' && !MC.progress.isDone(l.id)) return false;
       if (!query) return true;
-      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' ')].join(' ')).includes(query);
+      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' '), (l.extras || []).map((x) => x.title + ' ' + x.summary).join(' ')].join(' ')).includes(query);
     };
 
     const row = (l, query) => {
@@ -173,7 +173,11 @@
       // урок ещё «скоро», но есть отдельная презентация (пока только на русском) — строка ведёт на неё
       if (!ready && l.presentation && MC.lang === 'ru') {
         inner[2] = H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'));
-        return H('li', null, H('a', { class: 'lrow ready', href: MC.page.rootPath() + l.presentation }, inner));
+        // дополнительные страницы к теме (например, «ещё примеры») — отдельными строками под основной
+        const extras = (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
+          H('span', { class: 'ln' }, '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+          H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'))));
+        return H('li', null, H('a', { class: 'lrow ready', href: MC.page.rootPath() + l.presentation }, inner), ...extras);
       }
       return H('li', null, ready ? H('a', { class: 'lrow ready', href: MC.course.href(l.id, MC.page.rootPath()) }, inner) : H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner));
     };
