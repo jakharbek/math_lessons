@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2.2 Таблица и график: как увидеть функцию</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+
+/* lesson 1.2.2 extras */
+.pic .grid{stroke:var(--line);stroke-width:1}
+.pic .gd{stroke:var(--edge);stroke-width:1.8;stroke-dasharray:5 5}
+.pic .hl{stroke:var(--y);stroke-width:2.5;stroke-dasharray:7 5}
+.pic .poly{fill:none;stroke:var(--x);stroke-width:3}
+.pic .crv.faint{stroke:var(--edge);stroke-width:2;stroke-dasharray:3 4}
+.pic .pt.sm{stroke-width:1.5}
+.pic .hit{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.pic .ptr{fill:var(--r);stroke:var(--surface);stroke-width:2}
+.pic text.lab{fill:var(--ink);font-weight:600}
+.pic text.big,.slide .pic text.big{font-size:40px;font-weight:600}
+.slide .pic text.lab{font-size:19px}
+.seg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg-btns .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.subst{font-family:var(--mono);font-size:17px;line-height:1.8;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow-x:auto}
+.subst .in{color:var(--x);font-weight:600}
+.subst .out{color:var(--r);font-weight:600}
+.subst .lbl{color:var(--muted);font-family:var(--body);font-size:14px;margin-right:8px}
+table.vt td,table.vt th{text-align:center;font-family:var(--mono)}
+table.vt td.on,table.vt th.on{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--ink);font-weight:600}
+.status{font-weight:600}.status.ok{color:var(--r)}.status.no{color:var(--g)}
+.wnote{font-size:15px;color:var(--muted);margin-top:10px;min-height:1.5em}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.2.2 · продолжение «Как читать функции»</p>
+  <h1>Таблица и график: как увидеть функцию</h1>
+  <p class="lede">Одну и ту же функцию можно задать формулой, таблицей, графиком или словами — и каждый вид отвечает на свои вопросы. Разбираем два главных способа увидеть функцию: <b>метод таблицы</b> и <b>метод графика</b>. Как их строить, сколько точек нужно, как читать значение, нули, максимумы и решения уравнения \(f(x)=b\), как по таблице угадать формулу и где всё это встречается в машинном обучении. В каждой части — разбор, таблица или интерактивный график и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../function-notation/index.html"><span>1.2.1 · Как читать функции и формулы</span></a>
+    <span class="here">1.2.2 · Таблица и график</span>
+    <a href="../transforms/index.html"><span>1.3 · Преобразования графиков</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Четыре способа</a><a href="#p2"><b>2</b>Метод таблицы</a><a href="#p3"><b>3</b>Метод графика</a>
+    <a href="#p4"><b>4</b>Как читать график</a><a href="#p5"><b>5</b>От вида к виду</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Четыре способа задать функцию</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p>Функция — это правило «вход → ровно один выход» (урок <a href="../function/index.html">1.2</a>). Само правило можно записать по-разному. Возьмём одну функцию — <i>площадь квадрата со стороной \(x\)</i> — и посмотрим на неё четырьмя способами.</p>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Способ</th><th>Как выглядит</th><th>Сильная сторона</th><th>Слабая сторона</th></tr></thead>
+      <tbody>
+        <tr><td><b>Формула</b></td><td>\(S(x)=x^2\)</td><td>точно, для любого \(x\); можно считать и преобразовывать</td><td>форму не видно сразу</td></tr>
+        <tr><td><b>Таблица</b></td><td>\(x\): 1, 2, 3 → \(S\): 1, 4, 9</td><td>конкретные числа; так выглядят данные измерений</td><td>только в отдельных точках</td></tr>
+        <tr><td><b>График</b></td><td>ветвь параболы при \(x>0\)</td><td>видна форма: рост, нули, максимумы</td><td>значения приблизительные</td></tr>
+        <tr><td><b>Словами</b></td><td>«сторону возвести в квадрат»</td><td>смысл и ограничения: сторона \(x>0\)</td><td>неудобно считать</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm"><p class="lbl">Это одна и та же функция</p>
+      <p>Формула, таблица, график и описание — четыре <b>вида</b> одного правила, а не четыре разные функции. Главный навык — переходить от одного вида к другому и выбирать тот, который лучше отвечает на вопрос.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Одна функция — три вида сразу</h3>
+    <p class="hint">Выберите функцию и двигайте \(x\): подстановка в формулу, столбец таблицы и точка на графике меняются вместе.</p>
+    <div class="seg-btns" role="group" aria-label="Функция">
+      <button class="btn sm" type="button" data-fn="sq" aria-pressed="true">f(x) = x² − 2x</button>
+      <button class="btn sm" type="button" data-fn="lin" aria-pressed="false">f(x) = 2x − 1</button>
+      <button class="btn sm" type="button" data-fn="exp" aria-pressed="false">f(x) = 2ˣ</button>
+    </div>
+    <div class="two">
+      <svg class="pic" id="sy" viewBox="0 0 380 300" aria-label="График выбранной функции с точкой (x; f(x))"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="sx">x <input type="range" id="sx" min="-2" max="3" step="0.5" value="1"><span class="num" id="sxv"></span></label></div>
+        <div class="subst" id="sf" aria-live="polite" style="margin-top:10px"></div>
+        <div class="tw" style="margin-top:10px"><table class="vt" id="st"></table></div>
+        <p class="wnote" id="sw"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: «площадь квадрата со стороной \(x\)» — четыре вида</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Переводим описание словами в формулу, таблицу и график.</p>
+      <ol class="sol">
+        <li><div><p class="why">Словами: площадь квадрата — сторона, умноженная сама на себя.</p>\[\text{«сторону возвести в квадрат»}\]</div></li>
+        <li><div><p class="why">Формула:</p>\[S(x)=x^2\]</div></li>
+        <li><div><p class="why">Таблица для сторон 1, 2, 3:</p>\[\begin{array}{c|ccc}x&1&2&3\\\hline S(x)&1&4&9\end{array}\]</div></li>
+        <li><div><p class="why">График — точки \((1;1),(2;4),(3;9)\) на ветви параболы. Из смысла: сторона положительна, поэтому</p>\[D(S)=(0;+\infty)\ \text{— левой ветви нет}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Какой вид выбрать</h3>
+      <div class="tw"><table class="cheat">
+        <thead><tr><th>Вопрос</th><th>Лучше всего видно</th></tr></thead>
+        <tbody>
+          <tr><td>точное значение при \(x=2{,}37\)</td><td>формула</td></tr>
+          <tr><td>что намерили в эксперименте</td><td>таблица</td></tr>
+          <tr><td>где максимум, где растёт</td><td>график</td></tr>
+          <tr><td>какие \(x\) имеют смысл</td><td>словесное описание</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: функция задана словами — «утроить и вычесть 2»</h3>
+    <p class="hint">Сначала запишите формулу: \(f(x)=3x-2\).</p>
+    <ol class="ask">
+      <li data-ans="10"><p class="q">\(f(4)\)?</p><p class="exp">\(12-2=10\).</p></li>
+      <li data-ans="-2"><p class="q">В какой точке график пересекает ось \(y\)? Введите \(f(0)\).</p><p class="exp">\(f(0)=-2\): точка \((0;-2)\).</p></li>
+      <li data-ans="3"><p class="q">При каком \(x\) выход равен \(7\)?</p><p class="exp">\(3x-2=7\Rightarrow x=3\).</p></li>
+      <li data-ans="3"><p class="q">На сколько растёт \(f\), когда \(x\) увеличивается на \(1\)?</p><p class="exp">На \(3\): в таблице с шагом 1 соседние значения отличаются на 3, а график — прямая с наклоном 3.</p></li>
+    </ol>
+    <p class="fin">Готово: одно правило — в словах, формуле, таблице и на графике.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Метод таблицы</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Как составить таблицу</p>
+      <p>1) Выбрать значения \(x\) — обычно с постоянным шагом: \(-1,0,1,2,3\). 2) Для каждого посчитать \(f(x)\). 3) Записать пары в две строки (или два столбца). 4) Полезно дописать строку разностей \(\Delta f=f(x)-f(x-\text{шаг})\): на сколько меняется значение при шаге вправо.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Что читаем по таблице</th><th>Как</th></tr></thead>
+      <tbody>
+        <tr><td>значение \(f(a)\)</td><td>найти столбец \(x=a\) и взять число под ним</td></tr>
+        <tr><td>обратный вопрос: при каких \(x\) значение \(f(x)=b\)?</td><td>найти \(b\) в строке значений и прочитать \(x\) над ним (их может быть несколько)</td></tr>
+        <tr><td>нули</td><td>столбцы, где \(f(x)=0\); если знак сменился между соседними столбцами — ноль где-то между ними</td></tr>
+        <tr><td>рост и убывание</td><td>знак разностей: \(\Delta f>0\) — растёт, \(\Delta f<0\) — убывает</td></tr>
+        <tr><td>наибольшее и наименьшее</td><td>только среди записанных значений</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Между точками таблица молчит</p>
+      <p>Таблица ничего не знает о значениях между столбцами. Значение посередине можно лишь <b>оценить</b> — например, линейной интерполяцией, будто между соседними точками функция идёт по прямой:</p>
+      <div class="f">\[f(x)\approx f(a)+\frac{f(b)-f(a)}{b-a}\,(x-a),\qquad a\lt x\lt b\]</div>
+      <p class="say">Это предположение, а не факт: точное значение даст только формула или новое измерение.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: таблица для \(f(x)=x^2-2x\) и что по ней видно</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Шаг 1, от \(x=-1\) до \(x=3\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Выбираем входы с шагом 1:</p>\[x=-1,\ 0,\ 1,\ 2,\ 3\]</div></li>
+        <li><div><p class="why">Считаем: \(f(-1)=1+2=3\), \(f(0)=0\), \(f(1)=-1\), …</p>\[\begin{array}{c|ccccc}x&-1&0&1&2&3\\\hline f(x)&3&0&-1&0&3\end{array}\]</div></li>
+        <li><div><p class="why">Нули — где в строке значений стоит 0; наименьшее среди записанных:</p>\[f(0)=f(2)=0,\qquad \min=\R{-1}\ \text{при}\ x=1\]</div></li>
+        <li><div><p class="why">Обратный вопрос \(f(x)=3\) и симметрия вокруг \(x=1\):</p>\[x=-1\ \text{и}\ x=3\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="tab" style="margin-top:0">
+      <h3>Таблица со строкой разностей</h3>
+      <p class="hint">\(\Delta f\) — изменение при шаге вправо на 1.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: температура за утро</h3>
+    <p class="hint">Измерения каждый час: \(\begin{array}{c|ccccc}t,\ \text{ч}&0&1&2&3&4\\\hline T,\ ^\circ\mathrm C&2&5&9&8&4\end{array}\)</p>
+    <ol class="ask">
+      <li data-ans="8"><p class="q">\(T(3)\)?</p><p class="exp">Столбец \(t=3\): \(8\).</p></li>
+      <li data-ans="2"><p class="q">В котором часу температура была наибольшей среди измерений?</p><p class="exp">При \(t=2\): \(9\). Настоящий максимум мог быть и между измерениями — таблица этого не скажет.</p></li>
+      <li data-ans="3"><p class="q">На сколько выросла температура с \(t=0\) до \(t=1\)?</p><p class="exp">\(5-2=3\).</p></li>
+      <li data-ans="7"><p class="q">Оцените \(T(1{,}5)\) линейной интерполяцией.</p><p class="exp">Середина между \(5\) и \(9\): \(5+\frac{9-5}{1}\cdot0{,}5=7\). Это оценка, а не измерение.</p></li>
+    </ol>
+    <p class="fin">Готово: таблица — точные числа в точках и только оценки между ними.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Метод графика: строим по точкам</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p><b>График</b> функции \(f\) — множество всех точек \((x;\,f(x))\). Каждая пара «вход — выход» из таблицы — это одна точка на плоскости: \(x\) по горизонтали, \(f(x)\) по вертикали.</p>
+    <div class="box thm"><p class="lbl">Построение по точкам</p>
+      <p>1) Составить таблицу. 2) Отметить точки \((x;\,f(x))\). 3) Там, где точки резко меняют направление, добавить <b>промежуточные</b> точки. 4) Только потом соединить плавной линией — если функция не имеет разрывов (для многочленов это так).</p>
+    </div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Мало точек — неверная картина</p>
+      <p>Для \(f(x)=x^3-3x\) при \(x=-2,0,2\) получаем \(-2,0,2\): три точки лежат на прямой \(y=x\). Но \(f(1)=-2\), а не \(1\) — настоящий график волнистый. Изгибы «проваливаются» между редкими точками. Двигайте ползунок ниже и смотрите, сколько точек нужно.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Сколько точек нужно: \(f(x)=x^3-3x\) на \([-2;\,2]\)</h3>
+    <p class="hint">Синим — ломаная через выбранные точки, пунктиром — настоящий график.</p>
+    <div class="two">
+      <svg class="pic" id="pp" viewBox="0 0 380 260" aria-label="Ломаная через точки и настоящий график"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="pn">точек <input type="range" id="pn" min="2" max="13" step="1" value="3"><span class="num" id="pnv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>шаг по x</b><span class="num" id="pk1"></span></div>
+          <div class="row"><b>наибольшее расхождение ломаной и графика</b><span class="num" id="pk2"></span></div>
+          <div class="row tot"><b>вывод</b><span class="status" id="pk3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: строим график \(g(x)=x^3-3x+2\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">По этому графику дальше будем учиться читать.</p>
+      <ol class="sol">
+        <li><div><p class="why">Таблица при \(x=-2,\dots,2\):</p>\[\begin{array}{c|ccccc}x&-2&-1&0&1&2\\\hline g(x)&0&4&2&0&4\end{array}\]</div></li>
+        <li><div><p class="why">Отмечаем точки:</p>\[(-2;0),\ (-1;4),\ (0;2),\ (1;0),\ (2;4)\]</div></li>
+        <li><div><p class="why">Между \(-1\) и \(1\) кривая поворачивает — добавим точки:</p>\[g(-0{,}5)=3{,}375,\qquad g(0{,}5)=0{,}625\]</div></li>
+        <li><div><p class="why">\(g\) — многочлен, разрывов нет: соединяем плавно. Получаем «горку» при \(x=-1\) и «яму» при \(x=1\).</p>\[\text{подъём}\to4\to\text{спуск}\to0\to\text{подъём}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="g" style="margin-top:0">
+      <h3>Точки графика \(g(x)=x^3-3x+2\)</h3>
+      <p class="hint">Каждая строка таблицы — одна точка.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: проверяем ловушку с тремя точками</h3>
+    <p class="hint">\(f(x)=x^3-3x\).</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">\(f(-2)\)?</p><p class="exp">\(-8+6=-2\).</p></li>
+      <li data-ans="0"><p class="q">\(f(0)\)?</p><p class="exp">\(0\).</p></li>
+      <li data-ans="2"><p class="q">\(f(2)\)?</p><p class="exp">\(8-6=2\). Три точки \((-2;-2),(0;0),(2;2)\) лежат на прямой \(y=x\).</p></li>
+      <li data-ans="-2"><p class="q">А \(f(1)\)?</p><p class="exp">\(1-3=-2\), хотя на прямой \(y=x\) было бы \(1\). Точек было мало.</p></li>
+    </ol>
+    <p class="fin">Готово: точки ставим гуще там, где кривая изгибается.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Как читать график</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Вопрос</th><th>Как читать по графику</th><th>Для \(g(x)=x^3-3x+2\)</th></tr></thead>
+      <tbody>
+        <tr><td>значение \(g(a)\)</td><td>от \(a\) на оси \(x\) — вертикально до графика, затем горизонтально к оси \(y\)</td><td>\(g(-1)=4\)</td></tr>
+        <tr><td>решения \(g(x)=b\)</td><td>горизонталь \(y=b\); абсциссы всех точек пересечения</td><td>\(g(x)=4\): \(x=-1,\ x=2\)</td></tr>
+        <tr><td>нули</td><td>точки на оси \(x\)</td><td>\(x=-2,\ x=1\)</td></tr>
+        <tr><td>пересечение с осью \(y\)</td><td>точка \((0;\,g(0))\)</td><td>\((0;\,2)\)</td></tr>
+        <tr><td>рост и убывание</td><td>идём слева направо: линия вверх — растёт, вниз — убывает</td><td>растёт на \((-\infty;-1]\) и \([1;+\infty)\), убывает на \([-1;1]\)</td></tr>
+        <tr><td>экстремумы</td><td>вершины «горок» и дно «ям»</td><td>max \(4\) при \(x=-1\), min \(0\) при \(x=1\)</td></tr>
+        <tr><td>знак</td><td>над осью \(x\) — \(g>0\), под ней — \(g<0\)</td><td>\(g>0\) при \(x>-2,\ x\ne1\)</td></tr>
+        <tr><td>множество значений</td><td>«тень» графика на оси \(y\)</td><td>все числа: ветви уходят вверх и вниз</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Две частые ловушки</p>
+      <p><b>1.</b> По графику значения <b>приблизительные</b>: \(g(0{,}5)\) «где-то 0,6»; точно — \(0{,}625\) по формуле. <b>2.</b> Максимум \(4\) при \(x=-1\) — <b>локальный</b>: он больше соседних значений, но не наибольший вообще — правая ветвь поднимается выше, \(g(3)=20\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Читаем график \(g(x)=x^3-3x+2\)</h3>
+    <p class="hint">Режим «значение»: двигайте \(a\) и читайте \(g(a)\). Режим «уравнение»: двигайте горизонталь \(y=b\) и считайте решения \(g(x)=b\).</p>
+    <div class="seg-btns" role="group" aria-label="Режим">
+      <button class="btn sm" type="button" data-rm="val" aria-pressed="true">значение g(a)</button>
+      <button class="btn sm" type="button" data-rm="eq" aria-pressed="false">уравнение g(x) = b</button>
+    </div>
+    <div class="two">
+      <svg class="pic" id="rg" viewBox="0 0 380 300" aria-label="График g и линии чтения"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="rs"><span id="rsl">a</span> <input type="range" id="rs" min="-2.1" max="2.2" step="0.1" value="0"><span class="num" id="rsv"></span></label></div>
+        <div class="read">
+          <div class="row"><b id="r1l"></b><span class="num" id="r1"></span></div>
+          <div class="row"><b id="r2l"></b><span class="num" id="r2"></span></div>
+          <div class="row tot"><b id="r3l"></b><span class="status" id="r3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: читаем всё, что видно на графике \(g\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Отвечаем на вопросы по картинке и проверяем формулой.</p>
+      <ol class="sol">
+        <li><div><p class="why">Пересечение с осью \(y\):</p>\[g(0)=\R2\]</div></li>
+        <li><div><p class="why">Нули — график на оси \(x\); в \(x=1\) он касается оси:</p>\[x=-2,\qquad x=1\]</div></li>
+        <li><div><p class="why">Вершина «горки» и дно «ямы»:</p>\[\max=4\ \text{при}\ x=-1,\qquad \min=0\ \text{при}\ x=1\]</div></li>
+        <li><div><p class="why">Горизонталь \(y=4\) касается при \(-1\) и пересекает при \(2\); проверка: \(g(2)=8-6+2=4\).</p>\[g(x)=4\iff x=-1\ \text{или}\ x=\R2\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Сколько решений у \(g(x)=b\)</h3>
+      <div class="tw"><table class="cheat">
+        <thead><tr><th>\(b\)</th><th>горизонталь \(y=b\)</th><th>решений</th></tr></thead>
+        <tbody>
+          <tr><td>\(b<0\) или \(b>4\)</td><td>пересекает одну ветвь</td><td>1</td></tr>
+          <tr><td>\(b=0\) или \(b=4\)</td><td>касается в вершине + пересекает</td><td>2</td></tr>
+          <tr><td>\(0\lt b\lt 4\)</td><td>проходит между «ямой» и «горкой»</td><td>3</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: по графику \(g(x)=x^3-3x+2\)</h3>
+    <p class="hint">Пользуйтесь интерактивом выше, проверяйте формулой.</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">\(g(-1)\)?</p><p class="exp">\(-1+3+2=4\) — вершина «горки».</p></li>
+      <li data-ans="2"><p class="q">Сколько нулей у \(g\)?</p><p class="exp">Два: \(x=-2\) и \(x=1\).</p></li>
+      <li data-ans="2"><p class="q">Больший корень уравнения \(g(x)=4\)?</p><p class="exp">\(x=2\).</p></li>
+      <li data-ans="0"><p class="q">Наименьшее значение \(g\) на отрезке \([0;\,2]\)?</p><p class="exp">\(0\) при \(x=1\) — дно «ямы».</p></li>
+    </ol>
+    <p class="fin">Готово: значение — вертикалью, уравнение — горизонталью.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>От одного вида к другому</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Переход</th><th>Как</th><th>Точно?</th></tr></thead>
+      <tbody>
+        <tr><td>формула → таблица</td><td>подставить выбранные \(x\)</td><td>да</td></tr>
+        <tr><td>таблица → график</td><td>отметить точки, соединить плавно</td><td>между точками — догадка</td></tr>
+        <tr><td>график → таблица</td><td>«снять» значения по сетке</td><td>приблизительно</td></tr>
+        <tr><td>таблица → формула</td><td>искать закономерность: разности, вторые разности, отношения</td><td>гипотеза, проверяем на новых точках</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm"><p class="lbl">Как узнать закон по таблице с постоянным шагом</p>
+      <p><b>Разности постоянны</b> — функция линейная \(y=kx+b\), где \(k=\Delta y/\text{шаг}\), \(b=y(0)\).<br><b>Вторые разности постоянны</b> — квадратичная \(y=ax^2+bx+c\).<br><b>Отношения соседних значений постоянны</b> — показательная \(y=a\cdot q^x\) (урок <a href="../explog/index.html">1.4</a>).</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Другие способы увидеть функцию</th><th>Что показывает</th><th>Где встречается</th></tr></thead>
+      <tbody>
+        <tr><td>стрелочная диаграмма</td><td>вход → выход для небольших множеств</td><td>определение функции, урок 1.2</td></tr>
+        <tr><td>график \(y=f(x)\)</td><td>функция одного числа</td><td>этот урок</td></tr>
+        <tr><td>тепловая карта, линии уровня</td><td>\(f(x,y)\): цвет или линии одинаковой высоты</td><td>«рельеф» ошибки \(L(w_1,w_2)\) в ML</td></tr>
+        <tr><td>кривая обучения</td><td>таблица ошибки по эпохам, нарисованная графиком</td><td>контроль обучения модели</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3 class="sub">Разбор: по таблице \(1,3,5,7\) при \(x=0,1,2,3\) найти формулу</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Ищем закономерность.</p>
+      <ol class="sol">
+        <li><div><p class="why">Разности соседних значений:</p>\[3-1=5-3=7-5=2\]</div></li>
+        <li><div><p class="why">Постоянны — значит, функция линейная, наклон \(k=2/1\):</p>\[y=2x+b\]</div></li>
+        <li><div><p class="why">\(b\) — значение при \(x=0\):</p>\[b=y(0)=1\ \Rightarrow\ y=\R{2x+1}\]</div></li>
+        <li><div><p class="why">Проверка на последней точке:</p>\[2\cdot3+1=7\ \R{\checkmark}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="law" style="margin-top:0">
+      <h3>Разность против отношения</h3>
+      <p class="hint">У линейной постоянна разность, у показательной — отношение.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: таблица \(3,5,9,15,23\) при \(x=0,1,2,3,4\)</h3>
+    <p class="hint">Посчитайте разности, затем разности разностей.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Разность при переходе от \(x=0\) к \(x=1\)?</p><p class="exp">\(5-3=2\). Дальше: \(4,6,8\) — не постоянны.</p></li>
+      <li data-ans="2"><p class="q">Вторая разность (разность разностей)?</p><p class="exp">\(4-2=6-4=8-6=2\) — постоянна: функция квадратичная.</p></li>
+      <li data-ans="10"><p class="q">Какой будет следующая разность, от \(x=4\) к \(x=5\)?</p><p class="exp">\(8+2=10\).</p></li>
+      <li data-ans="33"><p class="q">\(y(5)\)?</p><p class="exp">\(23+10=33\). Формула \(y=x^2+x+3\) даёт то же: \(25+5+3=33\).</p></li>
+    </ol>
+    <p class="fin">Готово: таблица подсказала закон, формула его подтвердила.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>Формула · таблица · график · слова<span>четыре вида одной функции</span></div>
+    <div>Таблица<span>точные значения в точках, между ними — оценка</span></div>
+    <div>График = точки \((x;\,f(x))\)<span>точки гуще там, где кривая изгибается</span></div>
+    <div>Значение \(f(a)\)<span>вертикаль от \(a\) до графика</span></div>
+    <div>Уравнение \(f(x)=b\)<span>горизонталь \(y=b\): все пересечения</span></div>
+    <div>Таблица → формула<span>\(\Delta\) const — линейная; \(\Delta^2\) const — квадратичная; отношение const — показательная</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">Взять 3 точки и соединить</td><td>Добавить точки там, где кривая изгибается: иначе \(x^3-3x\) «становится» прямой</td></tr>
+      <tr><td class="bad">«Между \(x=1\) и \(x=2\) функция росла» — по таблице</td><td>Таблица знает только значения в столбцах; между ними — предположение</td></tr>
+      <tr><td class="bad">\(g(x)=4\) — нашли одно решение и остановились</td><td>Провести горизонталь через весь график: решений может быть несколько</td></tr>
+      <tr><td class="bad">Локальный максимум — наибольшее значение</td><td>Он больше только соседних значений; ветвь может уйти выше</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · по графику \(g(x)=x^3-3x+2\): сколько решений?</h3>
+    <p class="hint">Проведите горизонталь (интерактив в части 4) и сравните с «горкой» \(4\) и «ямой» \(0\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">Сколько решений у \(g(x)=3\)?</p><p class="exp">Три: \(0<3<4\), прямая проходит между «ямой» и «горкой».</p></li>
+      <li data-ans="1"><p class="q">А у \(g(x)=5\)?</p><p class="exp">Одно: \(5\) выше «горки», пересекается только правая ветвь.</p></li>
+      <li data-ans="1"><p class="q">А у \(g(x)=-1\)?</p><p class="exp">Одно: левая ветвь при \(x<-2\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · по таблице \(5,8,11,14\) при \(x=0,1,2,3\)</h3>
+    <p class="hint">Найдите закон и предскажите.</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">Разность соседних значений?</p><p class="exp">\(3\), постоянна — функция линейная.</p></li>
+      <li data-ans="5"><p class="q">\(y(0)\) — свободный член формулы \(y=3x+b\)?</p><p class="exp">\(b=5\): \(y=3x+5\).</p></li>
+      <li data-ans="35"><p class="q">\(y(10)\)?</p><p class="exp">\(30+5=35\).</p></li>
+      <li data-ans="15"><p class="q">При каком \(x\) получится \(y=50\)?</p><p class="exp">\(3x+5=50\Rightarrow x=15\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: кривая обучения</h3>
+    <p class="hint">Ошибка модели после каждой эпохи: \(\begin{array}{c|ccccc}\text{эпоха}&1&2&3&4&5\\\hline L&2{,}0&1{,}2&0{,}8&0{,}6&0{,}5\end{array}\)</p>
+    <ol class="ask">
+      <li data-ans="0.8"><p class="q">На сколько упала ошибка с 1-й эпохи на 2-ю?</p><p class="exp">\(2{,}0-1{,}2=0{,}8\).</p></li>
+      <li data-ans="0.1"><p class="q">А с 4-й на 5-ю?</p><p class="exp">\(0{,}6-0{,}5=0{,}1\) — в 8 раз меньше.</p></li>
+      <li data-ans="0.375"><p class="q">Среднее падение за эпоху с 1-й по 5-ю?</p><p class="exp">\((2{,}0-0{,}5)/4=0{,}375\).</p></li>
+      <li data-ans="4"><p class="q">После какой эпохи ошибка впервые стала меньше \(0{,}7\)?</p><p class="exp">После 4-й: \(0{,}6\). На графике видно: кривая выходит на плато — дальше обучение почти ничего не даёт.</p></li>
+    </ol>
+    <p class="fin">Готово: таблица чисел, нарисованная графиком, сразу показывает плато.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>Функцию задают формулой, таблицей, графиком или словами — это виды одного правила.</span></li>
+      <li style="--c:var(--r)"><span>Таблица: точные значения в точках; между ними — только оценка.</span></li>
+      <li style="--c:var(--y)"><span>График строим по точкам, гуще там, где он изгибается; читаем нули, экстремумы, рост.</span></li>
+      <li style="--c:var(--accent)"><span>Значение — вертикалью, уравнение \(f(x)=b\) — горизонталью; закон по таблице — через разности и отношения.</span></li>
+    </ul>
+    <div class="next"><a href="../function-notation/index.html">← 1.2.1 Как читать функции и формулы</a><a href="../transforms/index.html">1.3 Преобразования графиков →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.2.2</p>
+      <h2 class="hero">Таблица и график</h2>
+      <p class="sub">как увидеть функцию</p>
+      <div class="f big rv-1" style="margin-top:36px">\[\text{формула}\ \cdot\ \text{таблица}\ \cdot\ \text{график}\ \cdot\ \text{слова}\]</div>
+      <p class="key rv-2">Каждый шаг — с задачей, которую решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Четыре способа</p><h2 class="ttl">Одна функция — четыре вида</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1"><b>Формула</b> — точно, для любого \(x\).</p>
+          <p class="note rv-2"><b>Таблица</b> — значения в отдельных точках.</p>
+          <p class="note rv-3"><b>График</b> — форма: рост, нули, максимумы.</p>
+          <p class="note rv-4"><b>Словами</b> — смысл.</p>
+        </div>
+        <div class="stack">
+          <p class="note rv-5">«Площадь квадрата со стороной \(x\)»</p>
+          <div class="f md rv-6">\[S(x)=x^2\]</div>
+          <div class="f md rv-7">\[\begin{array}{c|ccc}x&1&2&3\\\hline S&1&4&9\end{array}\]</div>
+          <p class="note rv-8">Из смысла: \(x>0\) — <b>левой ветви нет</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Метод таблицы</p><h2 class="ttl">Точные числа в точках</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1">Выбрать \(x\) с шагом, посчитать \(f(x)\).</p>
+          <div class="f md rv-2">\[f(x)=x^2-2x\]</div>
+          <div class="f big rv-2">\[\begin{array}{c|ccccc}x&-1&0&1&2&3\\\hline f&3&0&-1&0&3\end{array}\]</div>
+          <div class="f md rv-3">\[\Delta f:\quad -3,\ -1,\ 1,\ 3\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-4"><b>Значение:</b> \(f(2)=0\).</p>
+          <p class="note rv-5"><b>Нули:</b> \(x=0\) и \(x=2\).</p>
+          <p class="note rv-6"><b>\(f(x)=3\):</b> \(x=-1\) и \(x=3\).</p>
+          <p class="note rv-7"><b>Между точками</b> таблица молчит.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Метод графика</p><h2 class="ttl">Строим по точкам</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 300" aria-hidden="true" style="max-height:340px"><g class="rv-1"><line class="grid" x1="31" x2="31" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="103" x2="103" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="175" x2="175" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="247" x2="247" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="319" x2="319" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="286" y2="286"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="252" y2="252"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="218" y2="218"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="184" y2="184"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="150" y2="150"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="116" y2="116"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="82" y2="82"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="48" y2="48"/><line class="ax" x1="9.400000000000006" x2="351.4" y1="252" y2="252"/><line class="ax" x1="175" x2="175" y1="37.80000000000001" y2="292.8"/><text x="24" y="273">−2</text><text x="96" y="273">−1</text><text x="240" y="273">1</text><text x="312" y="273">2</text><text x="182" y="190">2</text><text x="182" y="122">4</text><text x="340.6" y="244">x</text><text x="183" y="44.60000000000002">y</text></g><g class="rv-2"><circle class="pt" cx="31.0" cy="252.0" r="7"/><circle class="pt" cx="103.0" cy="116.0" r="7"/><circle class="pt" cx="175.0" cy="184.0" r="7"/><circle class="pt" cx="247.0" cy="252.0" r="7"/><circle class="pt" cx="319.0" cy="116.0" r="7"/></g><g class="rv-3"><circle class="ptq" cx="67.0" cy="145.8" r="6"/><circle class="ptq" cx="139.0" cy="137.2" r="6"/><circle class="ptq" cx="211.0" cy="230.8" r="6"/><circle class="ptq" cx="283.0" cy="222.2" r="6"/></g><g class="rv-4"><path class="crv" d="M22.4,291.7L24.3,282.2L26.2,273.1L28.2,264.2L30.1,255.7L32.1,247.5L34.0,239.5L36.0,231.8L37.9,224.5L39.9,217.4L41.8,210.6L43.7,204.0L45.7,197.8L47.6,191.8L49.6,186.0L51.5,180.6L53.5,175.4L55.4,170.4L57.4,165.7L59.3,161.2L61.2,156.9L63.2,152.9L65.1,149.2L67.1,145.6L69.0,142.3L71.0,139.2L72.9,136.3L74.8,133.6L76.8,131.2L78.7,128.9L80.7,126.8L82.6,124.9L84.6,123.3L86.5,121.8L88.5,120.4L90.4,119.3L92.3,118.3L94.3,117.6L96.2,116.9L98.2,116.5L100.1,116.2L102.1,116.0L104.0,116.0L106.0,116.2L107.9,116.5L109.8,116.9L111.8,117.5L113.7,118.2L115.7,119.0L117.6,119.9L119.6,121.0L121.5,122.2L123.4,123.4L125.4,124.8L127.3,126.3L129.3,127.9L131.2,129.6L133.2,131.4L135.1,133.3L137.1,135.2L139.0,137.2L140.9,139.4L142.9,141.5L144.8,143.8L146.8,146.1L148.7,148.4L150.7,150.8L152.6,153.3L154.6,155.8L156.5,158.4L158.4,161.0L160.4,163.6L162.3,166.2L164.3,168.9L166.2,171.6L168.2,174.3L170.1,177.1L172.0,179.8L174.0,182.6L175.9,185.3L177.9,188.1L179.8,190.8L181.8,193.6L183.7,196.3L185.7,199.0L187.6,201.7L189.5,204.3L191.5,206.9L193.4,209.5L195.4,212.1L197.3,214.6L199.3,217.1L201.2,219.5L203.2,221.8L205.1,224.2L207.0,226.4L209.0,228.6L210.9,230.7L212.9,232.7L214.8,234.7L216.8,236.5L218.7,238.3L220.6,240.0L222.6,241.6L224.5,243.1L226.5,244.5L228.4,245.8L230.4,247.0L232.3,248.0L234.3,249.0L236.2,249.8L238.1,250.5L240.1,251.1L242.0,251.5L244.0,251.8L245.9,252.0L247.9,252.0L249.8,251.8L251.8,251.5L253.7,251.1L255.6,250.5L257.6,249.7L259.5,248.7L261.5,247.6L263.4,246.3L265.4,244.8L267.3,243.1L269.2,241.3L271.2,239.2L273.1,236.9L275.1,234.5L277.0,231.8L279.0,228.9L280.9,225.8L282.9,222.5L284.8,219.0L286.7,215.2L288.7,211.2L290.6,207.0L292.6,202.5L294.5,197.8L296.5,192.8L298.4,187.6L300.4,182.2L302.3,176.4L304.2,170.4L306.2,164.2L308.1,157.7L310.1,150.9L312.0,143.8L314.0,136.4L315.9,128.8L317.8,120.8L319.8,112.6L321.7,104.1L323.7,95.2L325.6,86.1L327.6,76.6L329.5,66.9L331.5,56.8L333.4,46.4"/></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1"><b>1.</b> Пара \((x;\,g(x))\) — точка.</p>
+          <p class="note rv-2"><b>2.</b> \(g(x)=x^3-3x+2\): пять точек.</p>
+          <p class="note rv-3"><b>3.</b> Где изгиб — ещё точки.</p>
+          <p class="note rv-4"><b>4.</b> Соединяем плавно.</p>
+          <div class="f sm rv-5">\[x^3-3x:\ (-2;-2),(0;0),(2;2)\ \text{— на}\ y=x?\]</div>
+          <div class="f sm rv-6">\[f(1)=\G{-2}\ne1\ \text{— мало точек}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Как читать график</p><h2 class="ttl">Вертикаль и горизонталь</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 300" aria-hidden="true" style="max-height:340px"><line class="grid" x1="31" x2="31" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="103" x2="103" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="175" x2="175" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="247" x2="247" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="319" x2="319" y1="37.80000000000001" y2="292.8"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="286" y2="286"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="252" y2="252"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="218" y2="218"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="184" y2="184"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="150" y2="150"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="116" y2="116"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="82" y2="82"/><line class="grid" x1="9.400000000000006" x2="351.4" y1="48" y2="48"/><line class="ax" x1="9.400000000000006" x2="351.4" y1="252" y2="252"/><line class="ax" x1="175" x2="175" y1="37.80000000000001" y2="292.8"/><text x="24" y="273">−2</text><text x="96" y="273">−1</text><text x="240" y="273">1</text><text x="312" y="273">2</text><text x="182" y="190">2</text><text x="182" y="122">4</text><text x="340.6" y="244">x</text><text x="183" y="44.60000000000002">y</text><path class="crv" d="M22.4,291.7L24.3,282.2L26.2,273.1L28.2,264.2L30.1,255.7L32.1,247.5L34.0,239.5L36.0,231.8L37.9,224.5L39.9,217.4L41.8,210.6L43.7,204.0L45.7,197.8L47.6,191.8L49.6,186.0L51.5,180.6L53.5,175.4L55.4,170.4L57.4,165.7L59.3,161.2L61.2,156.9L63.2,152.9L65.1,149.2L67.1,145.6L69.0,142.3L71.0,139.2L72.9,136.3L74.8,133.6L76.8,131.2L78.7,128.9L80.7,126.8L82.6,124.9L84.6,123.3L86.5,121.8L88.5,120.4L90.4,119.3L92.3,118.3L94.3,117.6L96.2,116.9L98.2,116.5L100.1,116.2L102.1,116.0L104.0,116.0L106.0,116.2L107.9,116.5L109.8,116.9L111.8,117.5L113.7,118.2L115.7,119.0L117.6,119.9L119.6,121.0L121.5,122.2L123.4,123.4L125.4,124.8L127.3,126.3L129.3,127.9L131.2,129.6L133.2,131.4L135.1,133.3L137.1,135.2L139.0,137.2L140.9,139.4L142.9,141.5L144.8,143.8L146.8,146.1L148.7,148.4L150.7,150.8L152.6,153.3L154.6,155.8L156.5,158.4L158.4,161.0L160.4,163.6L162.3,166.2L164.3,168.9L166.2,171.6L168.2,174.3L170.1,177.1L172.0,179.8L174.0,182.6L175.9,185.3L177.9,188.1L179.8,190.8L181.8,193.6L183.7,196.3L185.7,199.0L187.6,201.7L189.5,204.3L191.5,206.9L193.4,209.5L195.4,212.1L197.3,214.6L199.3,217.1L201.2,219.5L203.2,221.8L205.1,224.2L207.0,226.4L209.0,228.6L210.9,230.7L212.9,232.7L214.8,234.7L216.8,236.5L218.7,238.3L220.6,240.0L222.6,241.6L224.5,243.1L226.5,244.5L228.4,245.8L230.4,247.0L232.3,248.0L234.3,249.0L236.2,249.8L238.1,250.5L240.1,251.1L242.0,251.5L244.0,251.8L245.9,252.0L247.9,252.0L249.8,251.8L251.8,251.5L253.7,251.1L255.6,250.5L257.6,249.7L259.5,248.7L261.5,247.6L263.4,246.3L265.4,244.8L267.3,243.1L269.2,241.3L271.2,239.2L273.1,236.9L275.1,234.5L277.0,231.8L279.0,228.9L280.9,225.8L282.9,222.5L284.8,219.0L286.7,215.2L288.7,211.2L290.6,207.0L292.6,202.5L294.5,197.8L296.5,192.8L298.4,187.6L300.4,182.2L302.3,176.4L304.2,170.4L306.2,164.2L308.1,157.7L310.1,150.9L312.0,143.8L314.0,136.4L315.9,128.8L317.8,120.8L319.8,112.6L321.7,104.1L323.7,95.2L325.6,86.1L327.6,76.6L329.5,66.9L331.5,56.8L333.4,46.4"/><g class="rv-1"><circle class="ptq" cx="175" cy="184" r="7"/><text class="lab" x="185" y="174">(0; 2)</text></g><g class="rv-2"><circle class="ptr" cx="31" cy="252" r="7"/><circle class="ptr" cx="247" cy="252" r="7"/></g><g class="rv-3"><text class="lab" x="81" y="102">max 4</text><text class="lab" x="223" y="294">min 0</text></g><g class="rv-4"><line class="hl" x1="9.400000000000006" x2="351.4" y1="116" y2="116"/><circle class="hit" cx="103" cy="116" r="7"/><circle class="hit" cx="319" cy="116" r="7"/><text class="lab" x="13.0" y="140">y = 4</text></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1">\(g(0)=2\): пересечение с осью \(y\).</p>
+          <p class="note rv-2"><b>Нули:</b> \(x=-2\), \(x=1\).</p>
+          <p class="note rv-3"><b>max</b> 4 при \(x=-1\), <b>min</b> 0 при \(x=1\).</p>
+          <p class="note rv-4">\(g(x)=4\): горизонталь → \(x=-1\), \(x=2\).</p>
+          <p class="note rv-5">Растёт → убывает → растёт.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · От вида к виду</p><h2 class="ttl">Закон по таблице</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1">формула → таблица → график</p>
+          <p class="note rv-2">график → таблица: <b>снять значения</b></p>
+          <div class="f md rv-3">\[1,3,5,7:\ \Delta=2\ \Rightarrow\ y=\R{2x+1}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[1,2,4,8:\ \times2\ \Rightarrow\ y=\R{2^x}\]</div>
+          <div class="f md rv-5">\[\Delta^2=\text{const}\ \Rightarrow\ \text{квадратичная}\]</div>
+          <p class="note rv-6"><b>ML:</b> ошибка по эпохам — таблица, нарисованная графиком: <b>кривая обучения</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · По графику</p>
+          <div class="f md rv-1">\[g(x)=3\ ?\]</div>
+          <div class="f md rv-2">\[y=3:\ \R{3}\ \text{решения}\]</div>
+          <div class="f md rv-3">\[y=5:\ \text{одно}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · По таблице</p>
+          <div class="f md rv-4">\[5,\ 8,\ 11,\ 14\]</div>
+          <div class="f md rv-5">\[\Delta=3:\ y=3x+5\]</div>
+          <div class="f big rv-6">\[y(10)=\R{35}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Кривая обучения</p>
+          <div class="f md rv-7">\[L:\ 2;\ 1{,}2;\ 0{,}8;\ 0{,}6;\ 0{,}5\]</div>
+          <div class="f md rv-8">\[\text{падение}\ 0{,}8\to0{,}1\]</div>
+          <div class="f md rv-9">\[\text{в среднем}\ 0{,}375\]</div>
+          <div class="f md rv-10">\[\text{плато}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Как увидеть функцию</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Формула, таблица, график, слова — одно правило</li>
+            <li class="rv-2"><span class="k">2</span>Таблица: точно в точках, между ними — оценка</li>
+            <li class="rv-3"><span class="k">3</span>График: нули, экстремумы, рост</li>
+            <li class="rv-4"><span class="k">4</span>Значение — вертикалью, уравнение — горизонталью</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте задачи на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+
+/* ---------- tables: one row per step ---------- */
+const pt=(x,y)=>"("+num(x,4)+"; "+num(y,4)+")";
+const DQ={
+  tab:{head:["x","f(x) = x² − 2x","Δf = f(x) − f(x − 1)"],first:n=>num(n-1),row:n=>{const f=x=>x*x-2*x,x=n-1;return[f(x),n?f(x)-f(x-1):"—"]},lim:"Разности −3, −1, 1, 3 растут на 2: вторые разности постоянны — признак квадратичной функции",more:"Ещё x"},
+  g:{head:["x","g(x) = x³ − 3x + 2","точка графика"],first:n=>num(n-2),row:n=>{const x=n-2,y=x**3-3*x+2;return[y,pt(x,y)]},lim:"Подъём до 4, спуск до 0, снова подъём — такой и будет форма графика",more:"Ещё точка"},
+  law:{head:["x","y = 2x + 1","Δy","y = 2ˣ","y(x) : y(x − 1)"],first:n=>String(n),row:n=>[2*n+1,n?2:"—",2**n,n?2:"—"],lim:"Слева постоянна разность (линейная), справа — отношение (показательная)",more:"Ещё x"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,4)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+const txt=(e,t)=>{e.textContent=t;return e};
+const par=v=>v<0?"("+num(v)+")":num(v);
+/* point label: to the left of the point on the right half, below it near the top edge */
+const placeLab=(lab,px,py,mid)=>{const right=px>mid;setA(lab,{x:right?px-14:px+14,y:py<44?py+26:py-14,"text-anchor":right?"end":"start"})};
+const pathOf=(f,a,b,X,Y,lo,hi,n=120)=>{let d="",pen=false;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);
+  if(y<lo||y>hi){pen=false;continue}d+=(pen?"L":"M")+X(x).toFixed(1)+","+Y(y).toFixed(1);pen=true}return d};
+
+/* ---------- part 1: one function, three views ---------- */
+(()=>{const F={
+    sq:{f:x=>x*x-2*x,sub:a=>par(a)+"² − 2·"+par(a),w:"Словами: «возвести число в квадрат и вычесть его удвоенное значение»."},
+    lin:{f:x=>2*x-1,sub:a=>"2·"+par(a)+" − 1",w:"Словами: «удвоить число и вычесть 1»."},
+    exp:{f:x=>2**x,sub:a=>"2^("+num(a)+")",w:"Словами: «2 возвести в степень, равную числу»."}};
+  const svg=$("#sy"),X=x=>40+64*(x+2),Y=y=>20+21*(8-y);let key="sq";
+  for(let v=-2;v<=3;v++)S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(8),y2:Y(-5)},svg);
+  for(let v=-4;v<=8;v+=2)S("line",{class:"grid",x1:X(-2),x2:X(3),y1:Y(v),y2:Y(v)},svg);
+  S("line",{class:"ax",x1:X(-2),x2:X(3),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(8),y2:Y(-5)},svg);
+  for(let v=-2;v<=3;v++)if(v)txt(S("text",{x:X(v)-5,y:Y(0)+17},svg),num(v));
+  for(let v=-4;v<=8;v+=4)if(v)txt(S("text",{x:X(0)+6,y:Y(v)+5},svg),num(v));
+  const path=S("path",{class:"crv"},svg),dots=[];for(let v=-2;v<=3;v++)dots.push(S("circle",{class:"pt sm",r:4.5},svg));
+  const gv=S("line",{class:"gd"},svg),gh=S("line",{class:"gd"},svg),p=S("circle",{class:"ptq",r:8},svg),lab=S("text",{class:"lab"},svg);
+  const tbl=$("#st");
+  function draw(){const f=F[key].f,a=+$("#sx").value,v=f(a);
+    setA(path,{d:pathOf(f,-2,3,X,Y,-5.2,8.2)});
+    dots.forEach((d,i)=>{const x=i-2,y=f(x);setA(d,{cx:X(x),cy:Y(y)})});
+    setA(gv,{x1:X(a),y1:Y(0),x2:X(a),y2:Y(v)});setA(gh,{x1:X(a),y1:Y(v),x2:X(0),y2:Y(v)});setA(p,{cx:X(a),cy:Y(v)});
+    placeLab(lab,X(a),Y(v),220);lab.textContent=pt(a,Math.round(v*100)/100);
+    $("#sxv").textContent=num(a,1);
+    const out=$("#sf");out.innerHTML="";
+    out.append(H("div",null,H("span",{class:"lbl"},"формула"),"f(",H("span",{class:"in"},num(a)),") = "+F[key].sub(a)+" = ",H("span",{class:"out"},num(v,4))));
+    tbl.innerHTML="";const r1=H("tr",null,H("th",null,"x")),r2=H("tr",null,H("th",null,"f(x)"));
+    for(let x=-2;x<=3;x++){const on=Math.abs(x-a)<1e-9;r1.append(H("th",on?{class:"on"}:null,num(x)));r2.append(H("td",on?{class:"on"}:null,num(f(x),4)))}
+    tbl.append(H("tbody",null,r1,r2));
+    const ai=Number.isInteger(a);
+    $("#sw").textContent=F[key].w+" "+(ai?"Столбец x = "+num(a)+" выделен в таблице — это точка "+pt(a,v)+" на графике.":"Значения x = "+num(a)+" нет в таблице: оно между столбцами — формула и график его знают, таблица нет.")}
+  for(const b of $$("[data-fn]"))b.addEventListener("click",()=>{key=b.dataset.fn;$$("[data-fn]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()});
+  $("#sx").addEventListener("input",draw);draw()})();
+
+/* ---------- part 3: how many points are enough ---------- */
+(()=>{const f=x=>x**3-3*x,svg=$("#pp"),X=x=>190+80*x,Y=y=>130-50*y;
+  for(let v=-2;v<=2;v++){S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(2.3),y2:Y(-2.3)},svg);S("line",{class:"grid",x1:X(-2.2),x2:X(2.2),y1:Y(v),y2:Y(v)},svg)}
+  S("line",{class:"ax",x1:X(-2.2),x2:X(2.2),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(2.3),y2:Y(-2.3)},svg);
+  for(const v of[-2,-1,1,2]){txt(S("text",{x:X(v)-5,y:Y(0)+17},svg),num(v));txt(S("text",{x:X(0)+6,y:Y(v)+5},svg),num(v))}
+  S("path",{class:"crv faint",d:pathOf(f,-2,2,X,Y,-3,3,160)},svg);
+  const poly=S("path",{class:"poly"},svg),g=S("g",null,svg);
+  function draw(){const n=+$("#pn").value,h=4/(n-1),xs=[...Array(n)].map((_,i)=>-2+i*h);
+    setA(poly,{d:xs.map((x,i)=>(i?"L":"M")+X(x).toFixed(1)+","+Y(f(x)).toFixed(1)).join("")});
+    g.innerHTML="";xs.forEach(x=>S("circle",{class:"pt",r:6,cx:X(x),cy:Y(f(x))},g));
+    let err=0;for(let i=0;i<=800;i++){const x=-2+4*i/800,k=Math.min(n-2,Math.floor((x+2)/h)),x0=xs[k],x1=xs[k+1],
+      l=f(x0)+(f(x1)-f(x0))*(x-x0)/(x1-x0);err=Math.max(err,Math.abs(l-f(x)))}
+    $("#pnv").textContent=String(n);$("#pk1").textContent=num(h,3);$("#pk2").textContent=num(err,2);
+    const st=$("#pk3");const good=err<0.4;st.className="status "+(good?"ok":"no");
+    st.textContent=n===2||n===3?"✗ точки легли на прямую y = x — изгибы потеряны":good?"✓ ломаная почти совпадает с графиком":"≈ форма угадывается, но неточно"}
+  $("#pn").addEventListener("input",draw);draw()})();
+
+/* ---------- part 4: reading the graph of g ---------- */
+(()=>{const g=x=>x**3-3*x+2,svg=$("#rg"),X=x=>175+70*x,Y=y=>250-34*y,XL=-2.12,XR=2.2;let mode="val";
+  for(let v=-2;v<=2;v++)S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(6.2),y2:Y(-1.2)},svg);
+  for(let v=-1;v<=6;v++)S("line",{class:"grid",x1:X(-2.3),x2:X(2.4),y1:Y(v),y2:Y(v)},svg);
+  S("line",{class:"ax",x1:X(-2.3),x2:X(2.4),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(6.2),y2:Y(-1.2)},svg);
+  for(const v of[-2,-1,1,2])txt(S("text",{x:X(v)-5,y:Y(0)+17},svg),num(v));
+  for(const v of[2,4,6])txt(S("text",{x:X(0)+6,y:Y(v)+5},svg),num(v));
+  S("path",{class:"crv",d:pathOf(g,XL,XR,X,Y,-1.3,6.2,160)},svg);
+  const L=S("g",null,svg);
+  const roots=b=>{const q=2-b;if(Math.abs(Math.abs(q)-2)<1e-9)return q>0?[-2,1]:[-1,2];
+    if(Math.abs(q)<2){const t=Math.acos(-q/2);return[0,1,2].map(k=>2*Math.cos((t-2*Math.PI*k)/3)).sort((a,b)=>a-b)}
+    return[-Math.sign(q)*2*Math.cosh(Math.acosh(Math.abs(q)/2)/3)]};
+  function draw(){const s=$("#rs"),v=Math.round(+s.value*10)/10;L.innerHTML="";$("#rsv").textContent=num(v,1);
+    if(mode==="val"){const y=g(v),d=3*v*v-3;
+      S("line",{class:"gd",x1:X(v),y1:Y(0),x2:X(v),y2:Y(y)},L);S("line",{class:"gd",x1:X(v),y1:Y(y),x2:X(0),y2:Y(y)},L);
+      S("circle",{class:"ptq",r:8,cx:X(v),cy:Y(y)},L);const lb=txt(S("text",{class:"lab"},L),pt(v,Math.round(y*100)/100));placeLab(lb,X(v),Y(y),210);
+      $("#r1l").textContent="g(a) = a³ − 3a + 2";$("#r1").textContent=num(y,3);
+      $("#r2l").textContent="точка графика";$("#r2").textContent=pt(v,Math.round(y*1000)/1000);
+      $("#r3l").textContent="поведение рядом с a";const st=$("#r3");
+      st.className="status ok";st.textContent=Math.abs(d)<1e-9?(v<0?"вершина «горки»: max":"дно «ямы»: min"):d>0?"растёт ↗":"убывает ↘"}
+    else{const rs=roots(v),touch=Math.abs(v)<1e-9||Math.abs(v-4)<1e-9;
+      S("line",{class:"hl",x1:X(-2.3),x2:X(2.4),y1:Y(v),y2:Y(v)},L);txt(S("text",{class:"lab",x:X(-2.28),y:v>5.4?Y(v)+20:Y(v)-8},L),"y = "+num(v,1));
+      rs.forEach(x=>{if(x>=XL-1e-6&&x<=XR+1e-6){S("line",{class:"gd",x1:X(x),y1:Y(v),x2:X(x),y2:Y(0)},L);S("circle",{class:"hit",r:7,cx:X(x),cy:Y(v)},L)}});
+      $("#r1l").textContent="решения g(x) = b";$("#r1").textContent=rs.map(x=>"x ≈ "+num(x,2)).join(";  ");
+      $("#r2l").textContent="сколько решений";$("#r2").textContent=String(rs.length);
+      $("#r3l").textContent="почему";const st=$("#r3");st.className="status ok";
+      st.textContent=touch?"горизонталь касается "+(v<2?"«ямы»":"«горки»")+" и пересекает ветвь":v>0&&v<4?"между «ямой» 0 и «горкой» 4 — три пересечения":"выше «горки» или ниже «ямы» — одна ветвь"}}
+  for(const b of $$("[data-rm]"))b.addEventListener("click",()=>{mode=b.dataset.rm;$$("[data-rm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    const s=$("#rs");if(mode==="val"){s.min=-2.1;s.max=2.2;s.value=0;$("#rsl").textContent="a"}else{s.min=-1;s.max=6;s.value=3;$("#rsl").textContent="b"}draw()});
+  $("#rs").addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Четыре способа","Метод таблицы","Метод графика","Как читать график","От вида к виду","Итого: три примера","Итог"];
+const SEG=[
+{d:21.5,t:"Это продолжение урока о том, как читать функции. Одну и ту же функцию можно задать по-разному: формулой, таблицей, графиком или словами. Сегодня разберём два главных способа увидеть функцию — таблицу и график: как их строить, как читать и как переходить от одного вида к другому. Каждый шаг закрепим задачей.",c:[["Одну и ту же",1],["Каждый шаг",2]]},
+{d:19.6,t:"Итак, четыре способа. Формула даёт точное правило для любого икс. Таблица — значения в отдельных точках: так обычно выглядят данные измерений. График показывает форму функции целиком: где она растёт, где убывает, где максимум. А словесное описание объясняет смысл.",c:[["Формула даёт",1],["Таблица —",2],["График показывает",3],["А словесное",4]]},
+{d:21.2,t:"Пример: площадь квадрата со стороной икс. Словами — сторону возвести в квадрат. Формулой — эс от икс равно икс в квадрате. Таблицей — один, четыре, девять для сторон один, два и три. А из смысла видна важная деталь: сторона положительна, поэтому левой ветви параболы на графике нет.",c:[["Пример",5],["Формулой",6],["Таблицей",7],["А из смысла",8]]},
+{d:22.7,t:"Метод таблицы. Выбираем удобные значения икс — обычно с постоянным шагом — и для каждого считаем значение функции. Для эф от икс, равного икс в квадрате минус два икс, при икс от минус одного до трёх получаем: три, ноль, минус один, ноль, три. Полезно дописать строку разностей: на сколько меняется значение при шаге вправо.",c:[["Метод таблицы",1],["Для эф",2],["Полезно",3]]},
+{d:22.6,t:"Теперь читаем таблицу. Значение берём прямо из столбца: эф от двух — ноль. Нули — там, где в строке значений стоит ноль: при икс, равном нулю и двум. Обратный вопрос — при каком икс значение равно трём — ищем в нижней строке: при минус одном и при трёх. Но помните: что происходит между точками, таблица не знает.",c:[["Значение берём",4],["Нули",5],["Обратный",6],["Но помните",7]]},
+{d:20.9,t:"Метод графика. Каждая пара из таблицы — икс и значение функции — это точка на плоскости. Для жэ от икс, равного икс в кубе минус три икс плюс два, отмечаем пять точек при икс от минус двух до двух. Там, где кривая изгибается, добавляем промежуточные точки, и только потом соединяем всё плавной линией.",c:[["Каждая пара",1],["отмечаем пять",2],["Там, где",3],["и только потом",4]]},
+{d:21.7,t:"Важно, чтобы точек хватало. Если для функции икс в кубе минус три икс взять только минус два, ноль и два, получим минус два, ноль и два — точки лягут на прямую игрек равно икс. Но эф от единицы равно минус двум, а вовсе не единице: настоящий график волнистый. Мало точек — неверная картина.",c:[["Важно",5],["Но эф от единицы",6]]},
+{d:24.9,t:"Теперь читаем график. Значение в точке: от икс поднимаемся вертикально до кривой и смотрим высоту. Жэ от нуля — два: здесь график пересекает ось игрек. Нули функции — точки на оси икс: минус два и единица. Видны и экстремумы: максимум четыре при икс, равном минус одному, и минимум ноль при икс, равном единице.",c:[["Жэ от нуля",1],["Нули функции",2],["Видны и",3]]},
+{d:22.2,t:"Обратный вопрос решаем горизонтальной прямой. Чтобы найти, где жэ от икс равно четырём, проводим прямую игрек равно четыре: она касается графика при минус одном и пересекает его при двух — два решения. А по наклону видно, где функция растёт и где убывает: растёт до минус одного, убывает до единицы и снова растёт.",c:[["Обратный вопрос",4],["А по наклону",5]]},
+{d:20.1,t:"Виды легко переводить друг в друга. Из формулы получаем таблицу, а из таблицы — график. С графика, наоборот, можно снять таблицу значений. А по таблице иногда можно угадать формулу: если разности соседних значений постоянны, как у ряда один, три, пять, семь, — функция линейная: два икс плюс один.",c:[["Из формулы",1],["С графика",2],["А по таблице",3]]},
+{d:19.9,t:"Если постоянно отношение соседних значений — один, два, четыре, восемь, — функция показательная: два в степени икс. Если постоянны вторые разности — квадратичная. В машинном обучении тот же приём: ошибку модели записывают таблицей по эпохам и рисуют графиком — это кривая обучения.",c:[["Если постоянно",4],["Если постоянны",5],["В машинном",6]]},
+{d:17.3,t:"Итого — три примера. Первый — по графику жэ. Сколько решений у уравнения жэ от икс равно трём? Проводим прямую игрек равно три: она пересекает график три раза. А прямая игрек равно пять — выше максимума — пересекает его только один раз.",c:[["Первый",1],["Проводим",2],["А прямая",3]]},
+{d:16.8,t:"Второй — по таблице: пять, восемь, одиннадцать, четырнадцать при икс от нуля до трёх. Разности постоянны и равны трём, значит, функция линейная: три икс плюс пять. Теперь можно предсказать значение при икс, равном десяти: тридцать пять.",c:[["Второй",4],["Разности",5],["Теперь можно",6]]},
+{d:27.0,t:"Третий — из машинного обучения. Ошибка модели по эпохам: два; одна целая две десятых; ноль целых восемь десятых; ноль целых шесть десятых; ноль целых пять десятых. Сначала ошибка падает быстро — на ноль целых восемь десятых за эпоху, потом лишь на одну десятую. В среднем — на ноль целых триста семьдесят пять тысячных за эпоху. На графике это видно сразу: кривая выходит на плато.",c:[["Третий",7],["Сначала",8],["В среднем",9],["На графике",10]]},
+{d:24.3,t:"Подведём итог. Функцию задают формулой, таблицей, графиком или словами — это виды одного правила. Таблица даёт точные значения в отдельных точках, но молчит между ними. График показывает форму: нули, максимумы, рост и убывание. Значение читаем вертикальной линией, а уравнение — горизонтальной. Решайте задачи на странице сами, шаг за шагом.",c:[["Функцию задают",1],["Таблица даёт",2],["График показывает",3],["Значение читаем",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+

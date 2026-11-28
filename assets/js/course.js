@@ -17,7 +17,8 @@
       lessons: [
         { id: '1.1', title: 'Числа и множества', summary: 'Натуральные, целые, рациональные и действительные числа; интервалы и окрестности.', minutes: 25, level: 1, presentation: 'presentations/numbers/index.html' },
         { id: '1.2', title: 'Функция', summary: 'Правило, которое каждому входу ставит ровно один выход. Область определения, график.', minutes: 30, level: 1, presentation: 'presentations/function/index.html',
-          extras: [{ id: '1.2.1', href: 'presentations/function-notation/index.html', title: 'Как читать функции и формулы', summary: 'Что значат f, x и f(x); почему буква f и какие бывают другие; как читать f(g(x)), f′, f⁻¹ и понимать формулы как предложения.' }] },
+          extras: [{ id: '1.2.1', href: 'presentations/function-notation/index.html', title: 'Как читать функции и формулы', summary: 'Что значат f, x и f(x); почему буква f и какие бывают другие; как читать f(g(x)), f′, f⁻¹ и понимать формулы как предложения.' },
+            { id: '1.2.2', href: 'presentations/function-views/index.html', title: 'Таблица и график: как увидеть функцию', summary: 'Четыре способа задать функцию; метод таблицы и метод графика; как читать значение, нули, экстремумы и решения f(x) = b; закон по таблице.' }] },
         { id: '1.3', title: 'Преобразования графиков', summary: 'Сдвиги, растяжения и отражения: как формула меняет картинку.', minutes: 30, level: 1, presentation: 'presentations/transforms/index.html' },
         { id: '1.4', title: 'Показательная функция и логарифм', summary: 'Рост с постоянной скоростью в процентах, число e и обратная к нему операция.', minutes: 35, level: 1, presentation: 'presentations/explog/index.html' },
       ],
