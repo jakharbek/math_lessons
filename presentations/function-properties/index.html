@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2.3 Свойства функции</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+
+/* lesson 1.2.3 extras */
+.pic .grid{stroke:var(--line);stroke-width:1}
+.pic .gd{stroke:var(--edge);stroke-width:1.8;stroke-dasharray:5 5}
+.pic .hl{stroke:var(--y);stroke-width:2.5;stroke-dasharray:7 5}
+.pic .hl2{stroke:var(--g);stroke-width:2.5;stroke-dasharray:7 5}
+.pic .as{stroke:var(--accent);stroke-width:2.2;stroke-dasharray:8 6;fill:none}
+.pic .poly{fill:none;stroke:var(--x);stroke-width:3}
+.pic .thick{fill:none;stroke:var(--x);stroke-width:4.5}
+.pic .crv.faint{stroke:var(--edge);stroke-width:2}
+.pic .tg{stroke:var(--r);stroke-width:2.5}
+.pic .hit{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.pic .ptr{fill:var(--r);stroke:var(--surface);stroke-width:2}
+.pic .ptg{fill:var(--g);stroke:var(--surface);stroke-width:2}
+.pic .open{fill:var(--surface);stroke:var(--x);stroke-width:2.5}
+.pic .shut{fill:var(--x);stroke:var(--x);stroke-width:2.5}
+.pic text.lab{fill:var(--ink);font-weight:600}
+.slide .pic text.lab{font-size:19px}
+.seg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg-btns .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.status{font-weight:600}.status.ok{color:var(--r)}.status.no{color:var(--g)}
+.ctrl input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--surface)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.2.3 · продолжение «Функции»</p>
+  <h1>Свойства функции</h1>
+  <p class="lede">Что можно сказать о функции, кроме формулы? Где она определена и какие значения принимает; что такое максимум и минимум и чем от них отличаются супремум и инфимум; какие у графика бывают особые точки — нули, критические, экстремумы, перегибы, изломы; что такое асимптоты, аппроксимация и при чём здесь дисперсия; и как выглядят фракталы — функции, у которых привычные свойства ломаются. Строгие определения, разборы, интерактивные графики и задачи, где вы вводите каждый промежуточный ответ.</p>
+  <div class="chips" aria-label="Темы урока"><span>D(f) и ОДЗ</span><span>E(f)</span><span>max, min</span><span>sup, inf</span><span>критические точки</span><span>экстремумы</span><span>перегиб</span><span>асимптоты</span><span>аппроксимация</span><span>дисперсия</span><span>фракталы</span></div>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">9 сцен · около 6 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../function-views/index.html"><span>1.2.2 · Таблица и график</span></a>
+    <span class="here">1.2.3 · Свойства функции</span>
+    <a href="../transforms/index.html"><span>1.3 · Преобразования графиков</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>D, ОДЗ, E</a><a href="#p2"><b>2</b>max, min, sup, inf</a><a href="#p3"><b>3</b>Особые точки</a><a href="#p4"><b>4</b>Асимптоты</a>
+    <a href="#p5"><b>5</b>Аппроксимация и дисперсия</a><a href="#p6"><b>6</b>Фракталы</a><a href="#p7"><b>7</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Где живёт функция: \(D(f)\), ОДЗ, \(E(f)\)</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определения</p>
+      <p><b>Область определения</b> \(D(f)\) — множество всех \(x\), для которых \(f(x)\) определено. Если функция задана формулой без оговорок, \(D(f)\) — все \(x\), при которых формула имеет смысл («естественная» область).<br>
+      <b>Область значений</b> \(E(f)=\{f(x)\colon x\in D(f)\}\) — все значения, которые функция принимает.<br>
+      <b>ОДЗ</b> (область допустимых значений) — множество значений переменной, при которых определены <b>все</b> части уравнения или неравенства. Корень, не попавший в ОДЗ, — посторонний.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Что в формуле</th><th>Условие</th><th>Пример</th></tr></thead>
+      <tbody>
+        <tr><td>дробь \(\dfrac AB\)</td><td>\(B\ne0\)</td><td>\(\dfrac1{x-3}\): \(x\ne3\)</td></tr>
+        <tr><td>корень чётной степени \(\sqrt A\)</td><td>\(A\ge0\)</td><td>\(\sqrt{x-1}\): \(x\ge1\)</td></tr>
+        <tr><td>логарифм \(\log_a A\)</td><td>\(A>0\)</td><td>\(\lg(x-3)\): \(x>3\)</td></tr>
+        <tr><td>многочлен, \(2^x\), \(\sin x\)</td><td>ограничений нет</td><td>\(D=\mathbb R\)</td></tr>
+        <tr><td>смысл задачи</td><td>то, что разумно</td><td>сторона квадрата \(x>0\) (урок <a href="../function-views/index.html">1.2.2</a>)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:12px"><p class="lbl">Как найти \(E(f)\)</p>
+      <p>Ищем, при каких \(y\) уравнение \(f(x)=y\) имеет решение в \(D(f)\). Например, \(x^2+1=y\) решается при \(y\ge1\): \(E=[1;+\infty)\). Для \(2^x=y\) нужно \(y>0\): \(E=(0;+\infty)\). Часто помогают оценки: \(x^2\ge0\), \(-1\le\sin x\le1\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(D\) и \(E\) для \(f(x)=\sqrt{4-x^2}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Сначала где определена, потом какие значения принимает.</p>
+      <ol class="sol">
+        <li><div><p class="why">Под корнем — неотрицательное число:</p>\[4-x^2\ge0\iff x^2\le4\]</div></li>
+        <li><div><p class="why">Значит,</p>\[D(f)=[-2;\,2]\]</div></li>
+        <li><div><p class="why">\(4-x^2\) на этом отрезке меняется от \(0\) (на концах) до \(4\) (при \(x=0\)), корень — от \(0\) до \(2\):</p>\[0\le\sqrt{4-x^2}\le2\]</div></li>
+        <li><div><p class="why">Каждое значение между ними достигается (функция непрерывна):</p>\[E(f)=\R{[0;\,2]}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="odz" style="margin-top:0">
+      <h3>Где \(\sqrt{4-x^2}\) определена</h3>
+      <p class="hint">При \(|x|>2\) под корнем отрицательное число.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=\dfrac{\sqrt{x-1}}{x-3}\) и уравнение \(\lg x+\lg(x-3)=1\)</h3>
+    <p class="hint">\(D(f)=[1;3)\cup(3;+\infty)\). Уравнение: \(\lg\big(x(x-3)\big)=1\Rightarrow x^2-3x-10=0\).</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">Наименьшее \(x\) из \(D(f)\)?</p><p class="exp">\(x-1\ge0\Rightarrow x\ge1\); при \(x=1\) знаменатель \(-2\ne0\).</p></li>
+      <li data-ans="3"><p class="q">Какое \(x\ge1\) исключено из \(D(f)\)?</p><p class="exp">\(x=3\): знаменатель обращается в ноль.</p></li>
+      <li data-ans="1"><p class="q">\(f(5)\)?</p><p class="exp">\(\sqrt4/2=1\).</p></li>
+      <li data-ans="5"><p class="q">Корни \(x^2-3x-10=0\) — это \(5\) и \(-2\). Какой остаётся после проверки ОДЗ (\(x>3\))?</p><p class="exp">\(5\). При \(x=-2\) логарифмы не определены — посторонний корень.</p></li>
+    </ol>
+    <p class="fin">Готово: сначала ОДЗ, потом корни.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Границы: максимум, минимум, супремум, инфимум</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определения (на множестве \(X\subseteq D(f)\))</p>
+      <p><b>Ограничена сверху</b>, если есть число \(M\): \(f(x)\le M\) для всех \(x\in X\); <b>снизу</b> — если \(f(x)\ge m\). Ограничена — если и то и другое.<br>
+      <b>Максимум</b> \(\max f=f(x_0)\), если \(f(x)\le f(x_0)\) для всех \(x\in X\) — наибольшее значение, которое <b>достигается</b>.<br>
+      <b>Супремум</b> \(\sup f=M\) — <b>точная верхняя граница</b>: 1) \(f(x)\le M\) для всех \(x\); 2) для любого \(\varepsilon>0\) найдётся \(x\) с \(f(x)>M-\varepsilon\). Наименьшая из верхних границ.<br>
+      <b>Минимум</b> и <b>инфимум</b> \(\inf f\) — то же снизу.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Функция и множество</th><th>\(\inf\)</th><th>\(\min\)</th><th>\(\sup\)</th><th>\(\max\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(x^2\) на \(\mathbb R\)</td><td>0</td><td>0</td><td>\(+\infty\)</td><td>нет</td></tr>
+        <tr><td>\(\dfrac1{1+x^2}\) на \(\mathbb R\)</td><td>0</td><td><b>нет</b></td><td>1</td><td>1</td></tr>
+        <tr><td>\(2^x\) на \(\mathbb R\)</td><td>0</td><td><b>нет</b></td><td>\(+\infty\)</td><td>нет</td></tr>
+        <tr><td>\(\sin x\) на \(\mathbb R\)</td><td>\(-1\)</td><td>\(-1\)</td><td>1</td><td>1</td></tr>
+        <tr><td>\(x^2\) на \((-1;\,2)\)</td><td>0</td><td>0</td><td>4</td><td><b>нет</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:12px"><p class="lbl">Теорема Вейерштрасса</p>
+      <p>Функция, <b>непрерывная на отрезке</b> \([a;b]\), ограничена и достигает на нём своего наибольшего и наименьшего значений. Оба условия важны: на интервале \((-1;2)\) у \(x^2\) максимума нет, а у разрывной функции его может не быть и на отрезке.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Супремум и инфимум на промежутке</h3>
+    <p class="hint">Выберите функцию, концы промежутка и включены ли они. Закрашенный кружок — конец входит, пустой — нет.</p>
+    <div class="seg-btns" role="group" aria-label="Функция">
+      <button class="btn sm" type="button" data-sf="sq" aria-pressed="true">x²</button>
+      <button class="btn sm" type="button" data-sf="bell" aria-pressed="false">1/(1 + x²)</button>
+      <button class="btn sm" type="button" data-sf="exp" aria-pressed="false">2ˣ</button>
+    </div>
+    <div class="two">
+      <svg class="pic" id="bd" viewBox="0 0 380 300" aria-label="График функции на промежутке, супремум и инфимум"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="ba">a <input type="range" id="ba" min="-3" max="3" step="0.5" value="-1"><span class="num" id="bav"></span></label>
+          <label><input type="checkbox" id="bai"> левый конец входит</label></div>
+        <div class="ctrl"><label for="bb">b <input type="range" id="bb" min="-3" max="3" step="0.5" value="2"><span class="num" id="bbv"></span></label>
+          <label><input type="checkbox" id="bbi"> правый конец входит</label></div>
+        <div class="read">
+          <div class="row"><b>промежуток</b><span class="num" id="b0"></span></div>
+          <div class="row"><b>inf</b><span class="num" id="b1"></span></div>
+          <div class="row"><b>минимум</b><span class="status" id="b2"></span></div>
+          <div class="row"><b>sup</b><span class="num" id="b3"></span></div>
+          <div class="row tot"><b>максимум</b><span class="status" id="b4"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: границы \(f(x)=\dfrac1{1+x^2}\) на \(\mathbb R\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Найти \(\sup\), \(\inf\) и проверить, достигаются ли они.</p>
+      <ol class="sol">
+        <li><div><p class="why">\(1+x^2\ge1\), равенство только при \(x=0\):</p>\[f(x)\le1,\qquad f(0)=1\ \Rightarrow\ \max f=\sup f=\R1\]</div></li>
+        <li><div><p class="why">Знаменатель положителен, поэтому</p>\[f(x)>0\ \ \text{для всех}\ x\]</div></li>
+        <li><div><p class="why">Для любого \(\varepsilon>0\) при больших \(x\) будет \(f(x)<\varepsilon\): \(0\) — точная нижняя граница:</p>\[\inf f=\R0\]</div></li>
+        <li><div><p class="why">Но \(f(x)=0\) не бывает никогда:</p>\[\min f\ \text{не существует}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="inf" style="margin-top:0">
+      <h3>Всё ближе к нулю, но не ноль</h3>
+      <p class="hint">\(f(x)=\frac1{1+x^2}\) при растущих \(x\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2\) на интервале \((-1;\,2)\)</h3>
+    <p class="hint">Концы не входят. Проверьте ответы в интерактиве выше.</p>
+    <ol class="ask">
+      <li data-ans="0"><p class="q">\(\inf f\)?</p><p class="exp">\(0\): \(x^2\ge0\).</p></li>
+      <li data-ans="0"><p class="q">В какой точке достигается минимум?</p><p class="exp">\(x=0\) — внутри интервала, так что \(\min=0\) существует.</p></li>
+      <li data-ans="4"><p class="q">\(\sup f\)?</p><p class="exp">\(4\): значения подходят к \(4\) при \(x\to2\).</p></li>
+      <li data-ans="0"><p class="q">Достигается ли супремум? Введите \(1\) — да, \(0\) — нет.</p><p class="exp">Нет: \(x=2\) не входит в интервал, максимума нет. На отрезке \([-1;2]\) было бы \(\max=4\) — теорема Вейерштрасса.</p></li>
+    </ol>
+    <p class="fin">Готово: супремум есть всегда (у ограниченной функции), максимум — не всегда.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Особые точки: нули, критические, экстремумы, перегибы</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p>Забегая вперёд: \(f'(x_0)\) — <b>наклон касательной</b> к графику в точке \(x_0\), а \(f''\) показывает, как меняется наклон (подробно — урок <a href="../derivative/index.html">2.2</a>). Для \(g(x)=x^3-3x+2\) из урока 1.2.2: \(g'(x)=3x^2-3\), \(g''(x)=6x\).</p>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Точка</th><th>Определение</th><th>Для \(g\)</th></tr></thead>
+      <tbody>
+        <tr><td><b>нуль</b></td><td>\(f(x_0)=0\): график на оси \(x\)</td><td>\(x=-2,\ x=1\)</td></tr>
+        <tr><td><b>локальный максимум</b></td><td>есть \(\delta>0\): \(f(x)\le f(x_0)\) при \(|x-x_0|<\delta\)</td><td>\(x=-1\), \(g=4\)</td></tr>
+        <tr><td><b>локальный минимум</b></td><td>то же с \(\ge\)</td><td>\(x=1\), \(g=0\)</td></tr>
+        <tr><td><b>глобальный</b> max/min</td><td>наибольшее/наименьшее на всём множестве</td><td>на \(\mathbb R\) нет; на \([-2;2]\): max 4, min 0</td></tr>
+        <tr><td><b>стационарная</b></td><td>\(f'(x_0)=0\): касательная горизонтальна</td><td>\(x=\pm1\)</td></tr>
+        <tr><td><b>критическая</b></td><td>внутренняя точка \(D\), где \(f'=0\) <b>или</b> \(f'\) не существует</td><td>\(x=\pm1\)</td></tr>
+        <tr><td><b>точка перегиба</b></td><td>выпуклость меняется: «шапочка» \(\cap\) ↔ «чашка» \(\cup\); \(f''\) меняет знак</td><td>\(x=0\), \(g=2\)</td></tr>
+        <tr><td><b>излом</b> (угловая)</td><td>непрерывна, но касательной нет: \(|x|\) в нуле</td><td>нет</td></tr>
+        <tr><td><b>разрыв</b></td><td>функция не непрерывна: \(\frac1x\) в нуле, «ступенька»</td><td>нет</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm" style="margin-top:12px"><p class="lbl">Теорема Ферма и её пределы</p>
+      <p>Если \(x_0\) — точка локального экстремума и \(f'(x_0)\) существует, то \(f'(x_0)=0\). Поэтому экстремумы ищем <b>только среди критических точек</b> (и концов отрезка). Обратное неверно: у \(x^3\) в нуле \(f'(0)=0\), но это не экстремум, а точка перегиба. Экстремум — где наклон <b>меняет знак</b>: с \(+\) на \(-\) — максимум, с \(-\) на \(+\) — минимум.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Касательная бежит по графику \(g(x)=x^3-3x+2\)</h3>
+    <p class="hint">Двигайте \(x_0\). Красная прямая — касательная; справа — её наклон, выпуклость и тип точки.</p>
+    <div class="two">
+      <svg class="pic" id="tg" viewBox="0 0 380 300" aria-label="График g и касательная"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="tx">x₀ <input type="range" id="tx" min="-2.1" max="2.2" step="0.1" value="-1.5"><span class="num" id="txv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>g(x₀)</b><span class="num" id="t1"></span></div>
+          <div class="row"><b>наклон g′(x₀) = 3x₀² − 3</b><span class="num" id="t2"></span></div>
+          <div class="row"><b>g″(x₀) = 6x₀</b><span class="num" id="t3"></span></div>
+          <div class="row tot"><b>что за точка</b><span class="status" id="t4"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: все особые точки \(g(x)=x^3-3x+2\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Критические точки, тип экстремума, перегиб.</p>
+      <ol class="sol">
+        <li><div><p class="why">Наклон равен нулю:</p>\[g'(x)=3x^2-3=0\iff x=\pm1\]</div></li>
+        <li><div><p class="why">Знак \(g'\): \(+\) до \(-1\), \(-\) между \(-1\) и \(1\), \(+\) после \(1\):</p>\[x=-1\ \text{— max},\ g=4;\qquad x=1\ \text{— min},\ g=0\]</div></li>
+        <li><div><p class="why">Выпуклость: \(g''=6x\) меняет знак в нуле:</p>\[x=0\ \text{— перегиб},\ g(0)=2\]</div></li>
+        <li><div><p class="why">Экстремумы локальные: на \(\mathbb R\) ветви уходят в \(\pm\infty\):</p>\[\sup g=+\infty,\qquad \inf g=-\infty\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="crit" style="margin-top:0">
+      <h3>Значение, наклон, выпуклость</h3>
+      <p class="hint">Смотрите, где наклон равен нулю и где \(g''\) меняет знак.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^3-12x\)</h3>
+    <p class="hint">\(f'(x)=3x^2-12\), \(f''(x)=6x\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Положительная критическая точка?</p><p class="exp">\(3x^2=12\Rightarrow x=\pm2\); положительная — \(2\).</p></li>
+      <li data-ans="16"><p class="q">Значение локального максимума (в \(x=-2\))?</p><p class="exp">\(-8+24=16\).</p></li>
+      <li data-ans="-16"><p class="q">Значение локального минимума (в \(x=2\))?</p><p class="exp">\(8-24=-16\).</p></li>
+      <li data-ans="0"><p class="q">\(x\) точки перегиба?</p><p class="exp">\(6x=0\Rightarrow x=0\): выпуклость меняется.</p></li>
+    </ol>
+    <p class="fin">Готово: экстремумы — среди критических точек, перегиб — где меняется выпуклость.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Асимптоты</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определения (через пределы, урок <a href="../limit/index.html">2.1</a>)</p>
+      <p><b>Асимптота</b> — прямая, к которой график неограниченно приближается при удалении точки графика в бесконечность.<br>
+      <b>Вертикальная</b> \(x=a\): \(f(x)\to\pm\infty\) при \(x\to a\) хотя бы с одной стороны. Обычно там, где знаменатель равен нулю, а числитель — нет.<br>
+      <b>Горизонтальная</b> \(y=b\): \(\lim\limits_{x\to+\infty}f(x)=b\) или \(\lim\limits_{x\to-\infty}f(x)=b\).<br>
+      <b>Наклонная</b> \(y=kx+b\): \(f(x)-(kx+b)\to0\) при \(x\to\pm\infty\); \(k=\lim\frac{f(x)}x\), \(b=\lim\big(f(x)-kx\big)\).</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Функция</th><th>Вертикальные</th><th>Горизонтальные / наклонные</th></tr></thead>
+      <tbody>
+        <tr><td>\(\frac1x\)</td><td>\(x=0\)</td><td>\(y=0\)</td></tr>
+        <tr><td>\(\frac{2x+1}{x-1}=2+\frac3{x-1}\)</td><td>\(x=1\)</td><td>\(y=2\)</td></tr>
+        <tr><td>\(\frac{x^2}{x-1}=x+1+\frac1{x-1}\)</td><td>\(x=1\)</td><td>наклонная \(y=x+1\)</td></tr>
+        <tr><td>\(2^x\)</td><td>нет</td><td>\(y=0\) только при \(x\to-\infty\)</td></tr>
+        <tr><td>сигмоида \(\sigma(z)=\frac1{1+e^{-z}}\)</td><td>нет</td><td>\(y=0\) и \(y=1\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Асимптоту можно пересекать</p>
+      <p>Миф: «график никогда не касается асимптоты». Горизонтальную асимптоту график может пересекать сколько угодно раз: \(\frac{\sin x}x\) пересекает \(y=0\) бесконечно много раз, приближаясь к ней. Важно только поведение <b>на бесконечности</b>.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Расстояние до асимптоты</h3>
+    <p class="hint">Пунктир — асимптоты. Двигайте \(x\): чем дальше, тем ближе график к прямой.</p>
+    <div class="seg-btns" role="group" aria-label="Функция">
+      <button class="btn sm" type="button" data-af="A" aria-pressed="true">(2x + 1)/(x − 1)</button>
+      <button class="btn sm" type="button" data-af="B" aria-pressed="false">x²/(x − 1)</button>
+      <button class="btn sm" type="button" data-af="C" aria-pressed="false">σ(z) = 1/(1 + e⁻ᶻ)</button>
+    </div>
+    <div class="two">
+      <svg class="pic" id="as" viewBox="0 0 380 300" aria-label="График и асимптоты"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="ax"><span id="axl">x</span> <input type="range" id="ax" min="-5" max="9" step="0.1" value="4"><span class="num" id="axv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>асимптоты</b><span class="num" id="a0"></span></div>
+          <div class="row"><b>значение функции</b><span class="num" id="a1"></span></div>
+          <div class="row"><b>точка на асимптоте</b><span class="num" id="a2"></span></div>
+          <div class="row tot"><b>расстояние по вертикали</b><span class="status" id="a3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: асимптоты \(f(x)=\dfrac{x^2}{x-1}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Вертикальная и наклонная.</p>
+      <ol class="sol">
+        <li><div><p class="why">Знаменатель равен нулю при \(x=1\), числитель там \(1\ne0\):</p>\[x=1\ \text{— вертикальная}\]</div></li>
+        <li><div><p class="why">Делим с остатком: \(x^2=(x-1)(x+1)+1\):</p>\[\frac{x^2}{x-1}=x+1+\frac1{x-1}\]</div></li>
+        <li><div><p class="why">Остаток \(\frac1{x-1}\to0\) при \(x\to\pm\infty\):</p>\[y=\R{x+1}\ \text{— наклонная}\]</div></li>
+        <li><div><p class="why">Проверка формулами: \(k=\lim\frac{f(x)}x=1\), \(b=\lim(f(x)-x)=\lim\frac{x}{x-1}=1\).</p>\[k=1,\ b=1\ \R{\checkmark}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="asy" style="margin-top:0">
+      <h3>\(f(x)\) и прямая \(x+1\)</h3>
+      <p class="hint">Разность равна \(\frac1{x-1}\) и тает.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=\dfrac{3x-1}{x+2}\)</h3>
+    <p class="hint">Подсказка: \(\frac{3x-1}{x+2}=3-\frac7{x+2}\).</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">Вертикальная асимптота \(x=\,?\)</p><p class="exp">Знаменатель \(x+2=0\Rightarrow x=-2\); числитель там \(-7\ne0\).</p></li>
+      <li data-ans="3"><p class="q">Горизонтальная асимптота \(y=\,?\)</p><p class="exp">\(\frac7{x+2}\to0\), остаётся \(3\).</p></li>
+      <li data-ans="2.93"><p class="q">\(f(98)\)?</p><p class="exp">\(293/100=2{,}93\).</p></li>
+      <li data-ans="0.07"><p class="q">Расстояние от графика до асимптоты при \(x=98\)?</p><p class="exp">\(3-2{,}93=0{,}07=\frac7{100}\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Аппроксимация и дисперсия</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <p><b>Аппроксимация</b> — замена сложной функции (или набора данных) более простой функцией с <b>контролируемой ошибкой</b>. Асимптота — уже пример: при больших \(x\) график \(\frac{x^2}{x-1}\) почти совпадает с прямой \(x+1\).</p>
+    <div class="box thm"><p class="lbl">Линейная аппроксимация (касательная)</p>
+      <div class="f">\[f(x)\approx f(a)+f'(a)\,(x-a)\qquad\text{при }x\text{ близких к }a\]</div>
+      <p class="say">\(\sqrt x\) около \(4\): \(\sqrt{4{,}1}\approx2+\frac{0{,}1}{4}=2{,}025\) (точно \(2{,}02485\ldots\)). Ещё: \(\sin x\approx x\), \(e^x\approx1+x\), \((1+x)^n\approx1+nx\) при малых \(x\).</p>
+    </div>
+    <div class="box" style="margin-top:12px"><p class="lbl">Многочлены Тейлора</p>
+      <p>Добавляя слагаемые, получаем всё лучшее приближение: \(\sin x\approx x-\frac{x^3}{6}+\frac{x^5}{120}-\frac{x^7}{5040}\). Чем выше степень, тем шире область, где ошибка мала. Так калькулятор и считает синус.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Приближаем \(\sin x\) многочленами</h3>
+    <p class="hint">Синим — многочлен, пунктиром — \(\sin x\). Выберите степень и двигайте \(x\).</p>
+    <div class="seg-btns" role="group" aria-label="Степень">
+      <button class="btn sm" type="button" data-td="1" aria-pressed="true">x</button>
+      <button class="btn sm" type="button" data-td="3" aria-pressed="false">x − x³/6</button>
+      <button class="btn sm" type="button" data-td="5" aria-pressed="false">+ x⁵/120</button>
+      <button class="btn sm" type="button" data-td="7" aria-pressed="false">− x⁷/5040</button>
+    </div>
+    <div class="two">
+      <svg class="pic" id="ty" viewBox="0 0 380 260" aria-label="Синус и его многочлен Тейлора"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="yx">x <input type="range" id="yx" min="-4" max="4" step="0.1" value="1"><span class="num" id="yxv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>sin x</b><span class="num" id="y1"></span></div>
+          <div class="row"><b>многочлен P(x)</b><span class="num" id="y2"></span></div>
+          <div class="row"><b>ошибка |sin x − P(x)|</b><span class="num" id="y3"></span></div>
+          <div class="row tot"><b>ошибка &lt; 0,01 при</b><span class="status" id="y4"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="box thm" style="margin-top:22px"><p class="lbl">Аппроксимация данных и дисперсия</p>
+      <p>Заменим набор чисел \(y_1,\dots,y_n\) <b>одним числом</b> \(a\). Средняя квадратичная ошибка — функция от \(a\):</p>
+      <div class="f">\[E(a)=\frac1n\sum_{i=1}^n(y_i-a)^2=D+(a-\bar y)^2,\qquad \bar y=\frac1n\sum y_i\]</div>
+      <p>Это парабола с минимумом при \(a=\bar y\) (среднее), а наименьшее значение ошибки — <b>дисперсия</b> \(D=\frac1n\sum(y_i-\bar y)^2\), мера разброса данных; \(\sigma=\sqrt D\) — стандартное отклонение. Обучение модели в ML — то же самое, только вместо числа \(a\) подбирается функция \(f(x;w)\), а минимизируется ошибка \(L(w)\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: данные \(2,\ 4,\ 6\) — каким одним числом их заменить?</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Строим ошибку \(E(a)\) и ищем её минимум.</p>
+      <ol class="sol">
+        <li><div><p class="why">Ошибка как функция \(a\):</p>\[E(a)=\tfrac13\big[(2-a)^2+(4-a)^2+(6-a)^2\big]\]</div></li>
+        <li><div><p class="why">Например, при \(a=3\):</p>\[E(3)=\tfrac{1+1+9}{3}=\tfrac{11}3\]</div></li>
+        <li><div><p class="why">Минимум — в среднем \(\bar y=4\):</p>\[E(4)=\tfrac{4+0+4}{3}=\tfrac83\approx2{,}67\]</div></li>
+        <li><div><p class="why">Это и есть дисперсия; \(E(3)=D+(3-4)^2\) — проверка:</p>\[D=\R{\tfrac83},\qquad \tfrac83+1=\tfrac{11}3\ \R{\checkmark}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="var" style="margin-top:0">
+      <h3>Данные \(2,4,4,4,5,5,7,9\): ошибка \(E(a)\)</h3>
+      <p class="hint">Среднее \(5\). Минимум ошибки — дисперсия.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: линейная аппроксимация и дисперсия</h3>
+    <p class="hint">\(\sqrt x\approx\sqrt a+\frac{x-a}{2\sqrt a}\). Данные: \(1,3,5,7\).</p>
+    <ol class="ask">
+      <li data-ans="3.1"><p class="q">\(\sqrt{9{,}6}\) приближённо (около \(a=9\))?</p><p class="exp">\(3+\frac{0{,}6}{6}=3{,}1\). Точно \(3{,}0984\ldots\) — ошибка меньше \(0{,}002\).</p></li>
+      <li data-ans="4"><p class="q">Среднее данных \(1,3,5,7\)?</p><p class="exp">\(16/4=4\).</p></li>
+      <li data-ans="5"><p class="q">Дисперсия \(D\)?</p><p class="exp">\(\frac{9+1+1+9}{4}=5\).</p></li>
+      <li data-ans="6"><p class="q">Ошибка \(E(5)\), если заменить данные числом \(5\)?</p><p class="exp">\(D+(5-4)^2=6\) — больше, чем в среднем.</p></li>
+    </ol>
+    <p class="fin">Готово: дисперсия — это минимум ошибки аппроксимации одним числом.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Фракталы: где привычные свойства ломаются</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="col">
+    <p><b>Фрактал</b> — множество, обладающее <b>самоподобием</b>: при увеличении его части похожи на целое, и мелкие детали не исчезают ни на каком масштабе. Часто у фракталов дробная размерность.</p>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Пример</th><th>Как устроен</th><th>Что ломается</th></tr></thead>
+      <tbody>
+        <tr><td><b>кривая Коха</b></td><td>каждый отрезок делим на 3 части и над средней строим «уголок»; повторяем бесконечно</td><td>длина \(\to\infty\), хотя кривая в ограниченной области</td></tr>
+        <tr><td><b>функция Такаги</b> (бланманже)</td><td>\(T(x)=\sum_{k\ge0}\frac{s(2^kx)}{2^k}\), \(s(x)\) — расстояние от \(x\) до ближайшего целого</td><td>непрерывна везде, но <b>нигде нет касательной</b></td></tr>
+        <tr><td>функция Вейерштрасса</td><td>сумма косинусов всё большей частоты</td><td>то же: «сплошной излом»</td></tr>
+        <tr><td>в природе</td><td>береговая линия, папоротник, сосуды, молния</td><td>длина зависит от масштаба измерения</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Почему это важно</p>
+      <p>Критические точки, перегибы, линейная аппроксимация — всё опирается на существование касательной. У фрактальной функции её нет нигде: графику «не за что зацепиться». Это граница применимости методов из частей 3 и 5. В машинном обучении похожая картина встречается в поведении обучения: граница между настройками шага, при которых нейросеть обучается и при которых расходится, может оказаться фрактальной.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Функция Такаги: добавляем слагаемые</h3>
+    <p class="hint">\(T_n(x)=\sum_{k=0}^{n}\frac{s(2^kx)}{2^k}\) на \([0;1]\). С каждым слагаемым появляются новые изломы, а наклон у края растёт.</p>
+    <div class="two">
+      <svg class="pic" id="tk" viewBox="0 0 380 260" aria-label="Частичные суммы функции Такаги"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="tn">n <input type="range" id="tn" min="0" max="9" step="1" value="2"><span class="num" id="tnv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>слагаемых</b><span class="num" id="k1"></span></div>
+          <div class="row"><b>изломов на (0; 1)</b><span class="num" id="k2"></span></div>
+          <div class="row"><b>наклон у x = 0</b><span class="num" id="k3"></span></div>
+          <div class="row"><b>длина графика</b><span class="num" id="k4"></span></div>
+          <div class="row tot"><b>наибольшее значение</b><span class="num" id="k5"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: длина кривой Коха</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Начинаем с отрезка длины \(1\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Шаг: отрезок заменяем 4 отрезками длины \(\frac13\):</p>\[L_1=4\cdot\tfrac13=\tfrac43\]</div></li>
+        <li><div><p class="why">Каждый шаг умножает длину на \(\frac43\):</p>\[L_n=\left(\tfrac43\right)^n\]</div></li>
+        <li><div><p class="why">\(\frac43>1\), поэтому</p>\[L_n\to\R{+\infty}\]</div></li>
+        <li><div><p class="why">А кривая всё время помещается в прямоугольнике \(1\times0{,}3\): бесконечная длина в конечной области.</p>\[\text{размерность}=\log_34\approx1{,}26\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="koch" style="margin-top:0">
+      <h3>Шаги построения кривой Коха</h3>
+      <p class="hint">Отрезков — в 4 раза больше, каждый — в 3 раза короче.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: Кох и Такаги</h3>
+    <p class="hint">Дроби можно вводить как \(a/b\). \(s(x)\) — расстояние до ближайшего целого: \(s(\tfrac14)=\tfrac14\), \(s(\tfrac12)=\tfrac12\), \(s(1)=0\).</p>
+    <ol class="ask">
+      <li data-ans="64"><p class="q">Сколько отрезков после 3 шагов (из одного)?</p><p class="exp">\(4^3=64\).</p></li>
+      <li data-ans="2.370370370370370"><p class="q">Длина после 3 шагов (исходная — 1)?</p><p class="exp">\(\left(\frac43\right)^3=\frac{64}{27}\approx2{,}37\).</p></li>
+      <li data-ans="0.5"><p class="q">\(T\!\left(\frac14\right)=s(\tfrac14)+\frac{s(\frac12)}2+\frac{s(1)}4+\ldots\)?</p><p class="exp">\(\frac14+\frac14+0=\frac12\).</p></li>
+      <li data-ans="4"><p class="q">Наклон \(T_3\) у \(x=0\) (справа)?</p><p class="exp">Каждое из 4 слагаемых растёт с наклоном \(1\): всего \(4\). У \(T_n\) — \(n+1\), а в пределе наклон бесконечен.</p></li>
+    </ol>
+    <p class="fin">Готово: у фрактала детали есть на любом масштабе.</p>
+  </div>
+</section>
+
+<!-- =============================== 7 =============================== -->
+<section class="part" id="p7">
+  <div class="ph"><span class="n">07</span><h2>Итого: паспорт функции и три примера</h2><button class="btn sm" data-scene="7">▶ Слушать</button></div>
+  <div class="col">
+    <p>Все свойства вместе — это <b>исследование функции</b>. Вот «паспорт» \(g(x)=x^3-3x+2\):</p>
+    <div class="tw" style="margin-top:8px"><table class="cheat">
+      <thead><tr><th>Свойство</th><th>Для \(g(x)=x^3-3x+2\)</th></tr></thead>
+      <tbody>
+        <tr><td>область определения</td><td>\(\mathbb R\)</td></tr>
+        <tr><td>область значений</td><td>\(\mathbb R\); не ограничена: \(\sup=+\infty\), \(\inf=-\infty\)</td></tr>
+        <tr><td>чётность</td><td>ни чётная, ни нечётная: \(g(-x)=-x^3+3x+2\)</td></tr>
+        <tr><td>периодичность</td><td>нет</td></tr>
+        <tr><td>нули</td><td>\(x=-2\), \(x=1\) (касание)</td></tr>
+        <tr><td>знак</td><td>\(g>0\) при \(x>-2,\ x\ne1\); \(g<0\) при \(x<-2\)</td></tr>
+        <tr><td>монотонность</td><td>растёт на \((-\infty;-1]\) и \([1;+\infty)\), убывает на \([-1;1]\)</td></tr>
+        <tr><td>экстремумы</td><td>локальный max \(4\) при \(x=-1\), локальный min \(0\) при \(x=1\)</td></tr>
+        <tr><td>выпуклость и перегиб</td><td>\(\cap\) при \(x<0\), \(\cup\) при \(x>0\); перегиб \((0;2)\)</td></tr>
+        <tr><td>асимптоты</td><td>нет (многочлен степени 3)</td></tr>
+        <tr><td>непрерывность, гладкость</td><td>непрерывна и гладкая везде: изломов и разрывов нет</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="rules">
+    <div>\(D(f)\), ОДЗ, \(E(f)\)<span>где определена и какие значения принимает</span></div>
+    <div>max, min<span>достигаются; sup, inf — точные границы, могут не достигаться</span></div>
+    <div>Ферма: \(f'(x_0)=0\)<span>экстремумы — среди критических точек</span></div>
+    <div>Перегиб<span>смена выпуклости, \(f''\) меняет знак</span></div>
+    <div>Асимптоты<span>вертикальные, горизонтальные, наклонные</span></div>
+    <div>Дисперсия<span>минимум ошибки \(E(a)\), достигается при \(a=\bar y\)</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">«\(\inf\) — это минимум»</td><td>Минимум должен достигаться; у \(\frac1{1+x^2}\) \(\inf=0\), минимума нет</td></tr>
+      <tr><td class="bad">«\(f'(x_0)=0\) — значит экстремум»</td><td>Нужна смена знака \(f'\); у \(x^3\) в нуле — перегиб</td></tr>
+      <tr><td class="bad">«Локальный максимум — наибольшее значение»</td><td>Только среди соседних точек; глобальный ищут среди всех критических точек и концов</td></tr>
+      <tr><td class="bad">«График не пересекает асимптоту»</td><td>Горизонтальную — может; асимптота говорит о поведении на бесконечности</td></tr>
+      <tr><td class="bad">Решить уравнение и забыть ОДЗ</td><td>Проверять корни: \(x=-2\) в \(\lg x+\lg(x-3)=1\) — посторонний</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · \(f(x)=\dfrac{x}{x^2+1}\)</h3>
+    <p class="hint">\(f'(x)=\frac{1-x^2}{(x^2+1)^2}\): критические точки \(x=\pm1\).</p>
+    <ol class="ask">
+      <li data-ans="0.5"><p class="q">Наибольшее значение \(f\)?</p><p class="exp">\(f(1)=\frac12\); проверка: \(\frac{x}{x^2+1}\le\frac12\iff(x-1)^2\ge0\).</p></li>
+      <li data-ans="1"><p class="q">При каком \(x\) оно достигается?</p><p class="exp">\(x=1\). Минимум \(-\frac12\) — при \(x=-1\) (функция нечётная).</p></li>
+      <li data-ans="0"><p class="q">Горизонтальная асимптота \(y=\,?\)</p><p class="exp">\(\frac{x}{x^2+1}\to0\) при \(x\to\pm\infty\). \(E(f)=[-\frac12;\frac12]\).</p></li>
+      <li data-ans="0.3"><p class="q">\(f(3)\)?</p><p class="exp">\(\frac3{10}=0{,}3\) — уже близко к асимптоте.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · \(f(x)=\sqrt{9-x^2}\)</h3>
+    <p class="hint">Верхняя половина окружности радиуса 3.</p>
+    <ol class="ask">
+      <li data-ans="6"><p class="q">Длина отрезка \(D(f)\)?</p><p class="exp">\(D=[-3;3]\), длина \(6\).</p></li>
+      <li data-ans="3"><p class="q">\(\max f\)?</p><p class="exp">\(f(0)=3\). \(E(f)=[0;3]\).</p></li>
+      <li data-ans="2"><p class="q">В скольких точках достигается минимум?</p><p class="exp">В двух: \(x=\pm3\), \(f=0\). Минимум может достигаться в нескольких точках.</p></li>
+    </ol>
+    <p class="fin">Готово: непрерывная на отрезке — max и min есть (Вейерштрасс).</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: сигмоида \(\sigma(z)=\dfrac1{1+e^{-z}}\)</h3>
+    <p class="hint">\(\sigma(2)\approx0{,}8808\). Полезное свойство: \(\sigma(-z)=1-\sigma(z)\).</p>
+    <ol class="ask">
+      <li data-ans="0.5"><p class="q">\(\sigma(0)\)?</p><p class="exp">\(\frac1{1+1}=\frac12\) — это точка перегиба.</p></li>
+      <li data-ans="0.1192"><p class="q">\(\sigma(-2)\)?</p><p class="exp">\(1-0{,}8808=0{,}1192\).</p></li>
+      <li data-ans="1"><p class="q">\(\sup\sigma\)?</p><p class="exp">\(1\): \(e^{-z}\to0\) при \(z\to+\infty\), \(y=1\) — асимптота.</p></li>
+      <li data-ans="0"><p class="q">Достигается ли супремум? \(1\) — да, \(0\) — нет.</p><p class="exp">Нет: \(e^{-z}>0\), поэтому \(\sigma(z)<1\) всегда. \(E(\sigma)=(0;1)\) — поэтому выход сигмоиды читают как вероятность.</p></li>
+    </ol>
+    <p class="fin">Готово: в одной функции — асимптоты, sup и inf, перегиб.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>\(D(f)\) и \(E(f)\) — где функция живёт; ОДЗ отсекает посторонние корни.</span></li>
+      <li style="--c:var(--r)"><span>max и min достигаются; sup и inf — точные границы, могут не достигаться.</span></li>
+      <li style="--c:var(--y)"><span>Экстремумы — среди критических точек; перегиб — смена выпуклости.</span></li>
+      <li style="--c:var(--accent)"><span>Асимптоты и аппроксимация заменяют сложное простым; дисперсия — минимум ошибки; у фракталов касательных нет.</span></li>
+    </ul>
+    <div class="next"><a href="../function-views/index.html">← 1.2.2 Таблица и график</a><a href="../transforms/index.html">1.3 Преобразования графиков →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.2.3</p>
+      <h2 class="hero">Свойства функции</h2>
+      <p class="sub">что можно сказать о функции, кроме формулы</p>
+      <div class="f md rv-1" style="margin-top:36px">\[D,\ E\ \cdot\ \max,\ \min\ \cdot\ \sup,\ \inf\ \cdot\ \text{экстремумы}\ \cdot\ \text{асимптоты}\ \cdot\ \text{фракталы}\]</div>
+      <p class="key rv-2">Каждое понятие — с задачей, которую решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Где живёт функция</p><h2 class="ttl">D(f), E(f), ОДЗ</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1"><b>D(f)</b> — все \(x\), где формула имеет смысл.</p>
+          <div class="f md rv-2">\[B\ne0,\qquad \sqrt A:\ A\ge0,\qquad \log A:\ A>0\]</div>
+          <div class="f md rv-3">\[\sqrt{4-x^2}:\ D=[-2;\,2]\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-4"><b>E(f)</b> — все значения функции.</p>
+          <div class="f md rv-5">\[E=[0;\,2]\]</div>
+          <div class="f md rv-6">\[\lg x+\lg(x-3)=1:\ \text{ОДЗ}\ x>3\]</div>
+          <div class="f md rv-7">\[x=5;\ \ x=-2\ \G{\text{— посторонний}}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Границы</p><h2 class="ttl">max, min, sup, inf</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 300" aria-hidden="true" style="max-height:340px"><line class="grid" x1="24.0" x2="24.0" y1="278.5" y2="22.0"/><line class="grid" x1="112.0" x2="112.0" y1="278.5" y2="22.0"/><line class="grid" x1="288.0" x2="288.0" y1="278.5" y2="22.0"/><line class="grid" x1="376.0" x2="376.0" y1="278.5" y2="22.0"/><line class="grid" x1="10.8" x2="389.2" y1="155.0" y2="155.0"/><line class="grid" x1="10.8" x2="389.2" y1="60.0" y2="60.0"/><line class="ax" x1="10.8" x2="389.2" y1="250.0" y2="250.0"/><line class="ax" x1="200.0" x2="200.0" y1="278.5" y2="22.0"/><text x="17.0" y="271.0">−4</text><text x="105.0" y="271.0">−2</text><text x="281.0" y="271.0">2</text><text x="369.0" y="271.0">4</text><text x="207.0" y="66.0">1</text><path class="crv" d="M10.8,240.3L12.4,240.1L14.0,239.9L15.5,239.8L17.1,239.6L18.7,239.4L20.3,239.3L21.8,239.1L23.4,238.9L25.0,238.7L26.6,238.5L28.1,238.3L29.7,238.1L31.3,237.9L32.9,237.7L34.5,237.5L36.0,237.2L37.6,237.0L39.2,236.8L40.8,236.5L42.3,236.3L43.9,236.0L45.5,235.7L47.1,235.5L48.6,235.2L50.2,234.9L51.8,234.6L53.4,234.3L54.9,234.0L56.5,233.7L58.1,233.3L59.7,233.0L61.3,232.6L62.8,232.3L64.4,231.9L66.0,231.5L67.6,231.1L69.1,230.7L70.7,230.3L72.3,229.8L73.9,229.4L75.4,228.9L77.0,228.4L78.6,227.9L80.2,227.4L81.8,226.9L83.3,226.3L84.9,225.8L86.5,225.2L88.1,224.6L89.6,223.9L91.2,223.3L92.8,222.6L94.4,221.9L95.9,221.2L97.5,220.4L99.1,219.6L100.7,218.8L102.2,218.0L103.8,217.1L105.4,216.2L107.0,215.3L108.6,214.3L110.1,213.3L111.7,212.2L113.3,211.1L114.9,210.0L116.4,208.8L118.0,207.5L119.6,206.2L121.2,204.9L122.7,203.5L124.3,202.0L125.9,200.5L127.5,198.9L129.1,197.2L130.6,195.5L132.2,193.7L133.8,191.8L135.4,189.8L136.9,187.8L138.5,185.7L140.1,183.4L141.7,181.1L143.2,178.7L144.8,176.2L146.4,173.5L148.0,170.8L149.5,167.9L151.1,164.9L152.7,161.9L154.3,158.6L155.9,155.3L157.4,151.9L159.0,148.3L160.6,144.6L162.2,140.8L163.7,136.9L165.3,132.8L166.9,128.7L168.5,124.5L170.0,120.2L171.6,115.8L173.2,111.4L174.8,107.0L176.4,102.6L177.9,98.2L179.5,93.9L181.1,89.6L182.7,85.6L184.2,81.6L185.8,77.9L187.4,74.4L189.0,71.2L190.5,68.4L192.1,65.9L193.7,63.8L195.3,62.2L196.8,61.0L198.4,60.2L200.0,60.0L201.6,60.2L203.2,61.0L204.7,62.2L206.3,63.8L207.9,65.9L209.5,68.4L211.0,71.2L212.6,74.4L214.2,77.9L215.8,81.6L217.3,85.6L218.9,89.6L220.5,93.9L222.1,98.2L223.7,102.6L225.2,107.0L226.8,111.4L228.4,115.8L230.0,120.2L231.5,124.5L233.1,128.7L234.7,132.8L236.3,136.9L237.8,140.8L239.4,144.6L241.0,148.3L242.6,151.9L244.1,155.3L245.7,158.6L247.3,161.9L248.9,164.9L250.5,167.9L252.0,170.8L253.6,173.5L255.2,176.2L256.8,178.7L258.3,181.1L259.9,183.4L261.5,185.7L263.1,187.8L264.6,189.8L266.2,191.8L267.8,193.7L269.4,195.5L270.9,197.2L272.5,198.9L274.1,200.5L275.7,202.0L277.3,203.5L278.8,204.9L280.4,206.2L282.0,207.5L283.6,208.8L285.1,210.0L286.7,211.1L288.3,212.2L289.9,213.3L291.4,214.3L293.0,215.3L294.6,216.2L296.2,217.1L297.8,218.0L299.3,218.8L300.9,219.6L302.5,220.4L304.1,221.2L305.6,221.9L307.2,222.6L308.8,223.3L310.4,223.9L311.9,224.6L313.5,225.2L315.1,225.8L316.7,226.3L318.2,226.9L319.8,227.4L321.4,227.9L323.0,228.4L324.6,228.9L326.1,229.4L327.7,229.8L329.3,230.3L330.9,230.7L332.4,231.1L334.0,231.5L335.6,231.9L337.2,232.3L338.7,232.6L340.3,233.0L341.9,233.3L343.5,233.7L345.1,234.0L346.6,234.3L348.2,234.6L349.8,234.9L351.4,235.2L352.9,235.5L354.5,235.7L356.1,236.0L357.7,236.3L359.2,236.5L360.8,236.8L362.4,237.0L364.0,237.2L365.6,237.5L367.1,237.7L368.7,237.9L370.3,238.1L371.9,238.3L373.4,238.5L375.0,238.7L376.6,238.9L378.2,239.1L379.7,239.3L381.3,239.4L382.9,239.6L384.5,239.8L386.0,239.9L387.6,240.1L389.2,240.3"/><g class="rv-2"><line class="hl" x1="10.8" x2="389.2" y1="60.0" y2="60.0"/><circle class="hit" cx="200" cy="60" r="7"/><text class="lab" x="215.4" y="48.0">max = sup = 1</text></g><g class="rv-4"><line class="hl2" x1="10.8" x2="389.2" y1="250.0" y2="250.0"/><text class="lab" x="15.2" y="292.0">inf = 0 — не достигается</text></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1"><b>Ограничена:</b> \(m\le f(x)\le M\).</p>
+          <p class="note rv-2"><b>max</b> — наибольшее, <b>достигается</b>.</p>
+          <p class="note rv-3"><b>sup</b> — точная верхняя граница.</p>
+          <div class="f md rv-4">\[\tfrac1{1+x^2}:\ \inf=0,\ \min\ \G{\text{нет}}\]</div>
+          <p class="note rv-5"><b>Вейерштрасс:</b> непрерывна на \([a;b]\) → max и min есть.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Особые точки</p><h2 class="ttl">Нули, экстремумы, перегиб</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 300" aria-hidden="true" style="max-height:340px"><line class="grid" x1="31.0" x2="31.0" y1="292.8" y2="37.8"/><line class="grid" x1="103.0" x2="103.0" y1="292.8" y2="37.8"/><line class="grid" x1="247.0" x2="247.0" y1="292.8" y2="37.8"/><line class="grid" x1="319.0" x2="319.0" y1="292.8" y2="37.8"/><line class="grid" x1="9.4" x2="351.4" y1="286.0" y2="286.0"/><line class="grid" x1="9.4" x2="351.4" y1="252.0" y2="252.0"/><line class="grid" x1="9.4" x2="351.4" y1="218.0" y2="218.0"/><line class="grid" x1="9.4" x2="351.4" y1="184.0" y2="184.0"/><line class="grid" x1="9.4" x2="351.4" y1="150.0" y2="150.0"/><line class="grid" x1="9.4" x2="351.4" y1="116.0" y2="116.0"/><line class="grid" x1="9.4" x2="351.4" y1="82.0" y2="82.0"/><line class="grid" x1="9.4" x2="351.4" y1="48.0" y2="48.0"/><line class="ax" x1="9.4" x2="351.4" y1="252.0" y2="252.0"/><line class="ax" x1="175.0" x2="175.0" y1="292.8" y2="37.8"/><text x="24.0" y="273.0">−2</text><text x="96.0" y="273.0">−1</text><text x="240.0" y="273.0">1</text><text x="312.0" y="273.0">2</text><text x="182.0" y="190.0">2</text><text x="182.0" y="122.0">4</text><path class="crv" d="M22.4,291.7L23.7,285.4L25.0,279.2L26.2,273.1L27.5,267.2L28.8,261.4L30.1,255.7L31.4,250.2L32.7,244.8L34.0,239.5L35.3,234.4L36.6,229.4L37.9,224.5L39.2,219.7L40.5,215.1L41.8,210.6L43.1,206.2L44.4,201.9L45.7,197.8L47.0,193.7L48.3,189.8L49.6,186.0L50.9,182.4L52.2,178.8L53.5,175.4L54.8,172.0L56.1,168.8L57.4,165.7L58.6,162.7L59.9,159.7L61.2,156.9L62.5,154.3L63.8,151.7L65.1,149.2L66.4,146.8L67.7,144.5L69.0,142.3L70.3,140.2L71.6,138.2L72.9,136.3L74.2,134.5L75.5,132.8L76.8,131.2L78.1,129.6L79.4,128.2L80.7,126.8L82.0,125.5L83.3,124.4L84.6,123.3L85.9,122.2L87.2,121.3L88.5,120.4L89.8,119.7L91.0,119.0L92.3,118.3L93.6,117.8L94.9,117.3L96.2,116.9L97.5,116.6L98.8,116.3L100.1,116.2L101.4,116.0L102.7,116.0L104.0,116.0L105.3,116.1L106.6,116.3L107.9,116.5L109.2,116.7L110.5,117.1L111.8,117.5L113.1,117.9L114.4,118.4L115.7,119.0L117.0,119.6L118.3,120.3L119.6,121.0L120.9,121.8L122.2,122.6L123.4,123.4L124.7,124.4L126.0,125.3L127.3,126.3L128.6,127.4L129.9,128.5L131.2,129.6L132.5,130.8L133.8,132.0L135.1,133.3L136.4,134.6L137.7,135.9L139.0,137.2L140.3,138.6L141.6,140.1L142.9,141.5L144.2,143.0L145.5,144.5L146.8,146.1L148.1,147.6L149.4,149.2L150.7,150.8L152.0,152.5L153.3,154.1L154.6,155.8L155.8,157.5L157.1,159.2L158.4,161.0L159.7,162.7L161.0,164.5L162.3,166.2L163.6,168.0L164.9,169.8L166.2,171.6L167.5,173.4L168.8,175.2L170.1,177.1L171.4,178.9L172.7,180.7L174.0,182.6L175.3,184.4L176.6,186.2L177.9,188.1L179.2,189.9L180.5,191.7L181.8,193.6L183.1,195.4L184.4,197.2L185.7,199.0L187.0,200.8L188.2,202.6L189.5,204.3L190.8,206.1L192.1,207.8L193.4,209.5L194.7,211.2L196.0,212.9L197.3,214.6L198.6,216.3L199.9,217.9L201.2,219.5L202.5,221.1L203.8,222.6L205.1,224.2L206.4,225.7L207.7,227.1L209.0,228.6L210.3,230.0L211.6,231.4L212.9,232.7L214.2,234.0L215.5,235.3L216.8,236.5L218.1,237.7L219.4,238.9L220.6,240.0L221.9,241.1L223.2,242.1L224.5,243.1L225.8,244.0L227.1,244.9L228.4,245.8L229.7,246.6L231.0,247.3L232.3,248.0L233.6,248.7L234.9,249.3L236.2,249.8L237.5,250.3L238.8,250.7L240.1,251.1L241.4,251.4L242.7,251.6L244.0,251.8L245.3,251.9L246.6,252.0L247.9,252.0L249.2,251.9L250.5,251.8L251.8,251.5L253.0,251.3L254.3,250.9L255.6,250.5L256.9,250.0L258.2,249.4L259.5,248.7L260.8,248.0L262.1,247.2L263.4,246.3L264.7,245.3L266.0,244.3L267.3,243.1L268.6,241.9L269.9,240.6L271.2,239.2L272.5,237.7L273.8,236.1L275.1,234.5L276.4,232.7L277.7,230.9L279.0,228.9L280.3,226.9L281.6,224.7L282.9,222.5L284.2,220.2L285.4,217.7L286.7,215.2L288.0,212.6L289.3,209.8L290.6,207.0L291.9,204.0L293.2,201.0L294.5,197.8L295.8,194.5L297.1,191.1L298.4,187.6L299.7,184.0L301.0,180.3L302.3,176.4L303.6,172.5L304.9,168.4L306.2,164.2L307.5,159.9L308.8,155.4L310.1,150.9L311.4,146.2L312.7,141.4L314.0,136.4L315.3,131.4L316.6,126.2L317.8,120.8L319.1,115.4L320.4,109.8L321.7,104.1L323.0,98.2L324.3,92.2L325.6,86.1L326.9,79.8L328.2,73.4L329.5,66.9L330.8,60.2L332.1,53.3L333.4,46.4"/><g class="rv-1"><circle class="ptr" cx="31" cy="252" r="7"/><circle class="ptr" cx="247" cy="252" r="7"/></g><g class="rv-2"><line class="tg" x1="59.8" x2="146.2" y1="116" y2="116"/><line class="tg" x1="203.8" x2="290.2" y1="252" y2="252"/><text class="lab" x="81.0" y="102.0">max</text><text class="lab" x="227.0" y="294.0">min</text></g><g class="rv-4"><circle class="ptq" cx="175" cy="184" r="7"/><text class="lab" x="187.0" y="208.0">перегиб</text></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1"><b>Нули:</b> \(g(x)=0\).</p>
+          <p class="note rv-2"><b>Критические:</b> \(g'=0\) или \(g'\) нет.</p>
+          <p class="note rv-3"><b>Ферма:</b> в экстремуме \(f'=0\). Но у \(x^3\): \(f'(0)=0\), а экстремума нет.</p>
+          <p class="note rv-4"><b>Перегиб:</b> \(\cap\) ↔ \(\cup\), \(g''\) меняет знак.</p>
+          <p class="note rv-5"><b>Локальный ≠ глобальный.</b></p>
+          <p class="note rv-6"><b>Излом:</b> \(|x|\) в нуле — касательной нет.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Асимптоты</p><h2 class="ttl">Прямые на бесконечности</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 300" aria-hidden="true" style="max-height:340px"><line class="grid" x1="20.0" x2="20.0" y1="290.0" y2="10.0"/><line class="grid" x1="92.0" x2="92.0" y1="290.0" y2="10.0"/><line class="grid" x1="236.0" x2="236.0" y1="290.0" y2="10.0"/><line class="grid" x1="308.0" x2="308.0" y1="290.0" y2="10.0"/><line class="grid" x1="380.0" x2="380.0" y1="290.0" y2="10.0"/><line class="grid" x1="20.0" x2="380.0" y1="255.0" y2="255.0"/><line class="grid" x1="20.0" x2="380.0" y1="115.0" y2="115.0"/><line class="grid" x1="20.0" x2="380.0" y1="45.0" y2="45.0"/><line class="ax" x1="20.0" x2="380.0" y1="185.0" y2="185.0"/><line class="ax" x1="164.0" x2="164.0" y1="290.0" y2="10.0"/><text x="85.0" y="206.0">−2</text><text x="229.0" y="206.0">2</text><text x="301.0" y="206.0">4</text><text x="171.0" y="121.0">4</text><text x="171.0" y="51.0">8</text><path class="crv" d="M20.0,241.0L20.6,240.7L21.2,240.4L21.8,240.2L22.4,239.9L23.0,239.6L23.6,239.3L24.2,239.1L24.8,238.8L25.4,238.5L26.0,238.2L26.6,237.9L27.2,237.7L27.8,237.4L28.3,237.1L28.9,236.8L29.5,236.6L30.1,236.3L30.7,236.0L31.3,235.7L31.9,235.5L32.5,235.2L33.1,234.9L33.7,234.6L34.3,234.3L34.9,234.1L35.5,233.8L36.1,233.5L36.7,233.2L37.3,233.0L37.9,232.7L38.5,232.4L39.1,232.1L39.7,231.9L40.3,231.6L40.9,231.3L41.5,231.0L42.1,230.8L42.7,230.5L43.3,230.2L43.9,229.9L44.5,229.7L45.0,229.4L45.6,229.1L46.2,228.8L46.8,228.6L47.4,228.3L48.0,228.0L48.6,227.7L49.2,227.5L49.8,227.2L50.4,226.9L51.0,226.7L51.6,226.4L52.2,226.1L52.8,225.8L53.4,225.6L54.0,225.3L54.6,225.0L55.2,224.7L55.8,224.5L56.4,224.2L57.0,223.9L57.6,223.7L58.2,223.4L58.8,223.1L59.4,222.8L60.0,222.6L60.6,222.3L61.2,222.0L61.7,221.8L62.3,221.5L62.9,221.2L63.5,221.0L64.1,220.7L64.7,220.4L65.3,220.1L65.9,219.9L66.5,219.6L67.1,219.3L67.7,219.1L68.3,218.8L68.9,218.5L69.5,218.3L70.1,218.0L70.7,217.7L71.3,217.5L71.9,217.2L72.5,216.9L73.1,216.7L73.7,216.4L74.3,216.1L74.9,215.9L75.5,215.6L76.1,215.3L76.7,215.1L77.3,214.8L77.9,214.5L78.4,214.3L79.0,214.0L79.6,213.7L80.2,213.5L80.8,213.2L81.4,213.0L82.0,212.7L82.6,212.4L83.2,212.2L83.8,211.9L84.4,211.6L85.0,211.4L85.6,211.1L86.2,210.9L86.8,210.6L87.4,210.3L88.0,210.1L88.6,209.8L89.2,209.6L89.8,209.3L90.4,209.0L91.0,208.8L91.6,208.5L92.2,208.3L92.8,208.0L93.4,207.7L94.0,207.5L94.5,207.2L95.1,207.0L95.7,206.7L96.3,206.5L96.9,206.2L97.5,206.0L98.1,205.7L98.7,205.5L99.3,205.2L99.9,204.9L100.5,204.7L101.1,204.4L101.7,204.2L102.3,203.9L102.9,203.7L103.5,203.4L104.1,203.2L104.7,202.9L105.3,202.7L105.9,202.4L106.5,202.2L107.1,202.0L107.7,201.7L108.3,201.5L108.9,201.2L109.5,201.0L110.1,200.7L110.7,200.5L111.2,200.2L111.8,200.0L112.4,199.8L113.0,199.5L113.6,199.3L114.2,199.0L114.8,198.8L115.4,198.6L116.0,198.3L116.6,198.1L117.2,197.9L117.8,197.6L118.4,197.4L119.0,197.2L119.6,196.9L120.2,196.7L120.8,196.5L121.4,196.2L122.0,196.0L122.6,195.8L123.2,195.5L123.8,195.3L124.4,195.1L125.0,194.9L125.6,194.6L126.2,194.4L126.8,194.2L127.4,194.0L127.9,193.8L128.5,193.6L129.1,193.3L129.7,193.1L130.3,192.9L130.9,192.7L131.5,192.5L132.1,192.3L132.7,192.1L133.3,191.9L133.9,191.7L134.5,191.5L135.1,191.3L135.7,191.1L136.3,190.9L136.9,190.7L137.5,190.5L138.1,190.3L138.7,190.1L139.3,189.9L139.9,189.7L140.5,189.5L141.1,189.3L141.7,189.2L142.3,189.0L142.9,188.8L143.5,188.6L144.1,188.5L144.6,188.3L145.2,188.1L145.8,188.0L146.4,187.8L147.0,187.6L147.6,187.5L148.2,187.3L148.8,187.2L149.4,187.0L150.0,186.9L150.6,186.8L151.2,186.6L151.8,186.5L152.4,186.4L153.0,186.3L153.6,186.1L154.2,186.0L154.8,185.9L155.4,185.8L156.0,185.7L156.6,185.6L157.2,185.5L157.8,185.4L158.4,185.4L159.0,185.3L159.6,185.2L160.2,185.2L160.8,185.1L161.3,185.1L161.9,185.1L162.5,185.0L163.1,185.0L163.7,185.0L164.3,185.0L164.9,185.0L165.5,185.0L166.1,185.1L166.7,185.1L167.3,185.2L167.9,185.2L168.5,185.3L169.1,185.4L169.7,185.5L170.3,185.6L170.9,185.8L171.5,186.0L172.1,186.1L172.7,186.3L173.3,186.6L173.9,186.8L174.5,187.1L175.1,187.4L175.7,187.7L176.3,188.1L176.9,188.5L177.4,188.9L178.0,189.4L178.6,189.9L179.2,190.4L179.8,191.0L180.4,191.7L181.0,192.4L181.6,193.2L182.2,194.1L182.8,195.0L183.4,196.0L184.0,197.2L184.6,198.4L185.2,199.8L185.8,201.3L186.4,202.9L187.0,204.8L187.6,206.8L188.2,209.1L188.8,211.6L189.4,214.5L190.0,217.7L190.6,221.4L191.2,225.6L191.8,230.5L192.4,236.2L193.0,242.9L193.6,250.8L194.1,260.5L194.7,272.4L195.3,287.5"/><path class="crv" d="M204.7,12.5L205.3,27.6L205.9,39.5L206.4,49.2L207.0,57.1L207.6,63.8L208.2,69.5L208.8,74.4L209.4,78.6L210.0,82.3L210.6,85.5L211.2,88.4L211.8,90.9L212.4,93.2L213.0,95.2L213.6,97.1L214.2,98.7L214.8,100.2L215.4,101.6L216.0,102.8L216.6,104.0L217.2,105.0L217.8,105.9L218.4,106.8L219.0,107.6L219.6,108.3L220.2,109.0L220.8,109.6L221.4,110.1L222.0,110.6L222.6,111.1L223.1,111.5L223.7,111.9L224.3,112.3L224.9,112.6L225.5,112.9L226.1,113.2L226.7,113.4L227.3,113.7L227.9,113.9L228.5,114.0L229.1,114.2L229.7,114.4L230.3,114.5L230.9,114.6L231.5,114.7L232.1,114.8L232.7,114.8L233.3,114.9L233.9,114.9L234.5,115.0L235.1,115.0L235.7,115.0L236.3,115.0L236.9,115.0L237.5,115.0L238.1,114.9L238.7,114.9L239.2,114.9L239.8,114.8L240.4,114.8L241.0,114.7L241.6,114.6L242.2,114.6L242.8,114.5L243.4,114.4L244.0,114.3L244.6,114.2L245.2,114.1L245.8,114.0L246.4,113.9L247.0,113.7L247.6,113.6L248.2,113.5L248.8,113.4L249.4,113.2L250.0,113.1L250.6,113.0L251.2,112.8L251.8,112.7L252.4,112.5L253.0,112.4L253.6,112.2L254.2,112.0L254.8,111.9L255.4,111.7L255.9,111.5L256.5,111.4L257.1,111.2L257.7,111.0L258.3,110.8L258.9,110.7L259.5,110.5L260.1,110.3L260.7,110.1L261.3,109.9L261.9,109.7L262.5,109.5L263.1,109.3L263.7,109.1L264.3,108.9L264.9,108.7L265.5,108.5L266.1,108.3L266.7,108.1L267.3,107.9L267.9,107.7L268.5,107.5L269.1,107.3L269.7,107.1L270.3,106.9L270.9,106.7L271.5,106.4L272.1,106.2L272.6,106.0L273.2,105.8L273.8,105.6L274.4,105.4L275.0,105.1L275.6,104.9L276.2,104.7L276.8,104.5L277.4,104.2L278.0,104.0L278.6,103.8L279.2,103.5L279.8,103.3L280.4,103.1L281.0,102.8L281.6,102.6L282.2,102.4L282.8,102.1L283.4,101.9L284.0,101.7L284.6,101.4L285.2,101.2L285.8,101.0L286.4,100.7L287.0,100.5L287.6,100.2L288.2,100.0L288.8,99.8L289.3,99.5L289.9,99.3L290.5,99.0L291.1,98.8L291.7,98.5L292.3,98.3L292.9,98.0L293.5,97.8L294.1,97.6L294.7,97.3L295.3,97.1L295.9,96.8L296.5,96.6L297.1,96.3L297.7,96.1L298.3,95.8L298.9,95.6L299.5,95.3L300.1,95.1L300.7,94.8L301.3,94.5L301.9,94.3L302.5,94.0L303.1,93.8L303.7,93.5L304.3,93.3L304.9,93.0L305.4,92.8L306.0,92.5L306.6,92.3L307.2,92.0L307.8,91.7L308.4,91.5L309.0,91.2L309.6,91.0L310.2,90.7L310.8,90.4L311.4,90.2L312.0,89.9L312.6,89.7L313.2,89.4L313.8,89.1L314.4,88.9L315.0,88.6L315.6,88.4L316.2,88.1L316.8,87.8L317.4,87.6L318.0,87.3L318.6,87.0L319.2,86.8L319.8,86.5L320.4,86.3L321.0,86.0L321.6,85.7L322.1,85.5L322.7,85.2L323.3,84.9L323.9,84.7L324.5,84.4L325.1,84.1L325.7,83.9L326.3,83.6L326.9,83.3L327.5,83.1L328.1,82.8L328.7,82.5L329.3,82.3L329.9,82.0L330.5,81.7L331.1,81.5L331.7,81.2L332.3,80.9L332.9,80.7L333.5,80.4L334.1,80.1L334.7,79.9L335.3,79.6L335.9,79.3L336.5,79.0L337.1,78.8L337.7,78.5L338.3,78.2L338.8,78.0L339.4,77.7L340.0,77.4L340.6,77.2L341.2,76.9L341.8,76.6L342.4,76.3L343.0,76.1L343.6,75.8L344.2,75.5L344.8,75.3L345.4,75.0L346.0,74.7L346.6,74.4L347.2,74.2L347.8,73.9L348.4,73.6L349.0,73.3L349.6,73.1L350.2,72.8L350.8,72.5L351.4,72.3L352.0,72.0L352.6,71.7L353.2,71.4L353.8,71.2L354.4,70.9L355.0,70.6L355.5,70.3L356.1,70.1L356.7,69.8L357.3,69.5L357.9,69.2L358.5,69.0L359.1,68.7L359.7,68.4L360.3,68.1L360.9,67.9L361.5,67.6L362.1,67.3L362.7,67.0L363.3,66.8L363.9,66.5L364.5,66.2L365.1,65.9L365.7,65.7L366.3,65.4L366.9,65.1L367.5,64.8L368.1,64.5L368.7,64.3L369.3,64.0L369.9,63.7L370.5,63.4L371.1,63.2L371.7,62.9L372.2,62.6L372.8,62.3L373.4,62.1L374.0,61.8L374.6,61.5L375.2,61.2L375.8,60.9L376.4,60.7L377.0,60.4L377.6,60.1L378.2,59.8L378.8,59.6L379.4,59.3L380.0,59.0"/><g class="rv-1"><line class="as" x1="200" x2="200" y1="290.0" y2="10.0"/><text class="lab" x="208" y="24.0">x = 1</text></g><g class="rv-3"><line class="as" x1="20" y1="237.5" x2="380" y2="62.5"/><text class="lab" x="27.2" y="115.0">y = x + 1</text></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1"><b>Вертикальная</b> \(x=a\): \(f\to\pm\infty\).</p>
+          <p class="note rv-2"><b>Горизонтальная</b> \(y=b\): \(f\to b\) при \(x\to\pm\infty\).</p>
+          <p class="note rv-3"><b>Наклонная:</b> \(f(x)-(kx+b)\to0\).</p>
+          <div class="f md rv-4">\[\frac{x^2}{x-1}=x+1+\frac1{x-1}\]</div>
+          <div class="f md rv-5">\[\sigma(z):\ y=0\ \text{и}\ y=1\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Аппроксимация и дисперсия</p><h2 class="ttl">Простое вместо сложного</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[f(x)\approx f(a)+f'(a)(x-a)\]</div>
+          <div class="f md rv-2">\[\sqrt{4{,}1}\approx2{,}025\]</div>
+          <div class="f md rv-3">\[\sin x\approx x-\frac{x^3}6+\frac{x^5}{120}\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-4">Данные \(y_1,\dots,y_n\) ≈ <b>одно число</b> \(a\).</p>
+          <div class="f md rv-5">\[E(a)=\frac1n\sum(y_i-a)^2\]</div>
+          <div class="f md rv-6">\[\min_a E=E(\bar y)=\R{D}\ \text{— дисперсия}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Фракталы</p><h2 class="ttl">Часть похожа на целое</h2>
+      <div class="body">
+        <div class="stack">
+<svg class="pic" viewBox="0 0 400 330" aria-hidden="true" style="max-height:340px"><g class="rv-1"><path class="crv" d="M60.0,95.0L156.7,95.0L205.0,11.3L253.3,95.0L350.0,95.0"/><text x="4" y="92">n = 1</text><text x="4" y="112">L = 4/3</text></g><g class="rv-2"><path class="crv" d="M60.0,200.0L92.2,200.0L108.3,172.1L124.4,200.0L156.7,200.0L172.8,172.1L156.7,144.2L188.9,144.2L205.0,116.3L221.1,144.2L253.3,144.2L237.2,172.1L253.3,200.0L285.6,200.0L301.7,172.1L317.8,200.0L350.0,200.0"/><text x="4" y="197">n = 2</text><text x="4" y="217">L ≈ 1,78</text></g><g class="rv-3"><path class="crv" d="M60.0,305.0L61.2,305.0L61.8,304.0L62.4,305.0L63.6,305.0L64.2,304.0L63.6,302.9L64.8,302.9L65.4,301.9L66.0,302.9L67.2,302.9L66.6,304.0L67.2,305.0L68.4,305.0L69.0,304.0L69.5,305.0L70.7,305.0L71.3,304.0L70.7,302.9L71.9,302.9L72.5,301.9L71.9,300.9L70.7,300.9L71.3,299.8L70.7,298.8L71.9,298.8L72.5,297.8L73.1,298.8L74.3,298.8L74.9,297.8L74.3,296.7L75.5,296.7L76.1,295.7L76.7,296.7L77.9,296.7L77.3,297.8L77.9,298.8L79.1,298.8L79.7,297.8L80.3,298.8L81.5,298.8L80.9,299.8L81.5,300.9L80.3,300.9L79.7,301.9L80.3,302.9L81.5,302.9L80.9,304.0L81.5,305.0L82.7,305.0L83.3,304.0L83.9,305.0L85.1,305.0L85.7,304.0L85.1,302.9L86.3,302.9L86.9,301.9L87.4,302.9L88.6,302.9L88.0,304.0L88.6,305.0L89.8,305.0L90.4,304.0L91.0,305.0L92.2,305.0L92.8,304.0L92.2,302.9L93.4,302.9L94.0,301.9L93.4,300.9L92.2,300.9L92.8,299.8L92.2,298.8L93.4,298.8L94.0,297.8L94.6,298.8L95.8,298.8L96.4,297.8L95.8,296.7L97.0,296.7L97.6,295.7L97.0,294.7L95.8,294.7L96.4,293.6L95.8,292.6L94.6,292.6L94.0,293.6L93.4,292.6L92.2,292.6L92.8,291.6L92.2,290.5L93.4,290.5L94.0,289.5L93.4,288.5L92.2,288.5L92.8,287.4L92.2,286.4L93.4,286.4L94.0,285.4L94.6,286.4L95.8,286.4L96.4,285.4L95.8,284.3L97.0,284.3L97.6,283.3L98.2,284.3L99.4,284.3L98.8,285.4L99.4,286.4L100.6,286.4L101.2,285.4L101.8,286.4L103.0,286.4L103.6,285.4L103.0,284.3L104.2,284.3L104.8,283.3L104.2,282.3L103.0,282.3L103.6,281.2L103.0,280.2L104.2,280.2L104.8,279.2L105.3,280.2L106.5,280.2L107.1,279.2L106.5,278.1L107.7,278.1L108.3,277.1L108.9,278.1L110.1,278.1L109.5,279.2L110.1,280.2L111.3,280.2L111.9,279.2L112.5,280.2L113.7,280.2L113.1,281.2L113.7,282.3L112.5,282.3L111.9,283.3L112.5,284.3L113.7,284.3L113.1,285.4L113.7,286.4L114.9,286.4L115.5,285.4L116.1,286.4L117.3,286.4L117.9,285.4L117.3,284.3L118.5,284.3L119.1,283.3L119.7,284.3L120.9,284.3L120.3,285.4L120.9,286.4L122.1,286.4L122.7,285.4L123.3,286.4L124.4,286.4L123.8,287.4L124.4,288.5L123.3,288.5L122.7,289.5L123.3,290.5L124.4,290.5L123.8,291.6L124.4,292.6L123.3,292.6L122.7,293.6L122.1,292.6L120.9,292.6L120.3,293.6L120.9,294.7L119.7,294.7L119.1,295.7L119.7,296.7L120.9,296.7L120.3,297.8L120.9,298.8L122.1,298.8L122.7,297.8L123.3,298.8L124.4,298.8L123.8,299.8L124.4,300.9L123.3,300.9L122.7,301.9L123.3,302.9L124.4,302.9L123.8,304.0L124.4,305.0L125.6,305.0L126.2,304.0L126.8,305.0L128.0,305.0L128.6,304.0L128.0,302.9L129.2,302.9L129.8,301.9L130.4,302.9L131.6,302.9L131.0,304.0L131.6,305.0L132.8,305.0L133.4,304.0L134.0,305.0L135.2,305.0L135.8,304.0L135.2,302.9L136.4,302.9L137.0,301.9L136.4,300.9L135.2,300.9L135.8,299.8L135.2,298.8L136.4,298.8L137.0,297.8L137.6,298.8L138.8,298.8L139.4,297.8L138.8,296.7L140.0,296.7L140.6,295.7L141.2,296.7L142.3,296.7L141.7,297.8L142.3,298.8L143.5,298.8L144.1,297.8L144.7,298.8L145.9,298.8L145.3,299.8L145.9,300.9L144.7,300.9L144.1,301.9L144.7,302.9L145.9,302.9L145.3,304.0L145.9,305.0L147.1,305.0L147.7,304.0L148.3,305.0L149.5,305.0L150.1,304.0L149.5,302.9L150.7,302.9L151.3,301.9L151.9,302.9L153.1,302.9L152.5,304.0L153.1,305.0L154.3,305.0L154.9,304.0L155.5,305.0L156.7,305.0L157.3,304.0L156.7,302.9L157.9,302.9L158.5,301.9L157.9,300.9L156.7,300.9L157.3,299.8L156.7,298.8L157.9,298.8L158.5,297.8L159.1,298.8L160.2,298.8L160.8,297.8L160.2,296.7L161.4,296.7L162.0,295.7L161.4,294.7L160.2,294.7L160.8,293.6L160.2,292.6L159.1,292.6L158.5,293.6L157.9,292.6L156.7,292.6L157.3,291.6L156.7,290.5L157.9,290.5L158.5,289.5L157.9,288.5L156.7,288.5L157.3,287.4L156.7,286.4L157.9,286.4L158.5,285.4L159.1,286.4L160.2,286.4L160.8,285.4L160.2,284.3L161.4,284.3L162.0,283.3L162.6,284.3L163.8,284.3L163.2,285.4L163.8,286.4L165.0,286.4L165.6,285.4L166.2,286.4L167.4,286.4L168.0,285.4L167.4,284.3L168.6,284.3L169.2,283.3L168.6,282.3L167.4,282.3L168.0,281.2L167.4,280.2L168.6,280.2L169.2,279.2L169.8,280.2L171.0,280.2L171.6,279.2L171.0,278.1L172.2,278.1L172.8,277.1L172.2,276.1L171.0,276.1L171.6,275.0L171.0,274.0L169.8,274.0L169.2,275.0L168.6,274.0L167.4,274.0L168.0,273.0L167.4,271.9L168.6,271.9L169.2,270.9L168.6,269.9L167.4,269.9L168.0,268.8L167.4,267.8L166.2,267.8L165.6,268.8L165.0,267.8L163.8,267.8L163.2,268.8L163.8,269.9L162.6,269.9L162.0,270.9L161.4,269.9L160.2,269.9L160.8,268.8L160.2,267.8L159.1,267.8L158.5,268.8L157.9,267.8L156.7,267.8L157.3,266.8L156.7,265.7L157.9,265.7L158.5,264.7L157.9,263.7L156.7,263.7L157.3,262.6L156.7,261.6L157.9,261.6L158.5,260.6L159.1,261.6L160.2,261.6L160.8,260.6L160.2,259.5L161.4,259.5L162.0,258.5L161.4,257.5L160.2,257.5L160.8,256.4L160.2,255.4L159.1,255.4L158.5,256.4L157.9,255.4L156.7,255.4L157.3,254.4L156.7,253.3L157.9,253.3L158.5,252.3L157.9,251.3L156.7,251.3L157.3,250.2L156.7,249.2L157.9,249.2L158.5,248.2L159.1,249.2L160.2,249.2L160.8,248.2L160.2,247.1L161.4,247.1L162.0,246.1L162.6,247.1L163.8,247.1L163.2,248.2L163.8,249.2L165.0,249.2L165.6,248.2L166.2,249.2L167.4,249.2L168.0,248.2L167.4,247.1L168.6,247.1L169.2,246.1L168.6,245.1L167.4,245.1L168.0,244.0L167.4,243.0L168.6,243.0L169.2,242.0L169.8,243.0L171.0,243.0L171.6,242.0L171.0,240.9L172.2,240.9L172.8,239.9L173.4,240.9L174.6,240.9L174.0,242.0L174.6,243.0L175.8,243.0L176.4,242.0L177.0,243.0L178.1,243.0L177.6,244.0L178.1,245.1L177.0,245.1L176.4,246.1L177.0,247.1L178.1,247.1L177.6,248.2L178.1,249.2L179.3,249.2L179.9,248.2L180.5,249.2L181.7,249.2L182.3,248.2L181.7,247.1L182.9,247.1L183.5,246.1L184.1,247.1L185.3,247.1L184.7,248.2L185.3,249.2L186.5,249.2L187.1,248.2L187.7,249.2L188.9,249.2L189.5,248.2L188.9,247.1L190.1,247.1L190.7,246.1L190.1,245.1L188.9,245.1L189.5,244.0L188.9,243.0L190.1,243.0L190.7,242.0L191.3,243.0L192.5,243.0L193.1,242.0L192.5,240.9L193.7,240.9L194.3,239.9L193.7,238.9L192.5,238.9L193.1,237.8L192.5,236.8L191.3,236.8L190.7,237.8L190.1,236.8L188.9,236.8L189.5,235.8L188.9,234.7L190.1,234.7L190.7,233.7L190.1,232.7L188.9,232.7L189.5,231.6L188.9,230.6L190.1,230.6L190.7,229.6L191.3,230.6L192.5,230.6L193.1,229.6L192.5,228.5L193.7,228.5L194.3,227.5L194.9,228.5L196.0,228.5L195.5,229.6L196.0,230.6L197.2,230.6L197.8,229.6L198.4,230.6L199.6,230.6L200.2,229.6L199.6,228.5L200.8,228.5L201.4,227.5L200.8,226.5L199.6,226.5L200.2,225.4L199.6,224.4L200.8,224.4L201.4,223.4L202.0,224.4L203.2,224.4L203.8,223.4L203.2,222.3L204.4,222.3L205.0,221.3L205.6,222.3L206.8,222.3L206.2,223.4L206.8,224.4L208.0,224.4L208.6,223.4L209.2,224.4L210.4,224.4L209.8,225.4L210.4,226.5L209.2,226.5L208.6,227.5L209.2,228.5L210.4,228.5L209.8,229.6L210.4,230.6L211.6,230.6L212.2,229.6L212.8,230.6L214.0,230.6L214.5,229.6L214.0,228.5L215.1,228.5L215.7,227.5L216.3,228.5L217.5,228.5L216.9,229.6L217.5,230.6L218.7,230.6L219.3,229.6L219.9,230.6L221.1,230.6L220.5,231.6L221.1,232.7L219.9,232.7L219.3,233.7L219.9,234.7L221.1,234.7L220.5,235.8L221.1,236.8L219.9,236.8L219.3,237.8L218.7,236.8L217.5,236.8L216.9,237.8L217.5,238.9L216.3,238.9L215.7,239.9L216.3,240.9L217.5,240.9L216.9,242.0L217.5,243.0L218.7,243.0L219.3,242.0L219.9,243.0L221.1,243.0L220.5,244.0L221.1,245.1L219.9,245.1L219.3,246.1L219.9,247.1L221.1,247.1L220.5,248.2L221.1,249.2L222.3,249.2L222.9,248.2L223.5,249.2L224.7,249.2L225.3,248.2L224.7,247.1L225.9,247.1L226.5,246.1L227.1,247.1L228.3,247.1L227.7,248.2L228.3,249.2L229.5,249.2L230.1,248.2L230.7,249.2L231.9,249.2L232.4,248.2L231.9,247.1L233.0,247.1L233.6,246.1L233.0,245.1L231.9,245.1L232.4,244.0L231.9,243.0L233.0,243.0L233.6,242.0L234.2,243.0L235.4,243.0L236.0,242.0L235.4,240.9L236.6,240.9L237.2,239.9L237.8,240.9L239.0,240.9L238.4,242.0L239.0,243.0L240.2,243.0L240.8,242.0L241.4,243.0L242.6,243.0L242.0,244.0L242.6,245.1L241.4,245.1L240.8,246.1L241.4,247.1L242.6,247.1L242.0,248.2L242.6,249.2L243.8,249.2L244.4,248.2L245.0,249.2L246.2,249.2L246.8,248.2L246.2,247.1L247.4,247.1L248.0,246.1L248.6,247.1L249.8,247.1L249.2,248.2L249.8,249.2L250.9,249.2L251.5,248.2L252.1,249.2L253.3,249.2L252.7,250.2L253.3,251.3L252.1,251.3L251.5,252.3L252.1,253.3L253.3,253.3L252.7,254.4L253.3,255.4L252.1,255.4L251.5,256.4L250.9,255.4L249.8,255.4L249.2,256.4L249.8,257.5L248.6,257.5L248.0,258.5L248.6,259.5L249.8,259.5L249.2,260.6L249.8,261.6L250.9,261.6L251.5,260.6L252.1,261.6L253.3,261.6L252.7,262.6L253.3,263.7L252.1,263.7L251.5,264.7L252.1,265.7L253.3,265.7L252.7,266.8L253.3,267.8L252.1,267.8L251.5,268.8L250.9,267.8L249.8,267.8L249.2,268.8L249.8,269.9L248.6,269.9L248.0,270.9L247.4,269.9L246.2,269.9L246.8,268.8L246.2,267.8L245.0,267.8L244.4,268.8L243.8,267.8L242.6,267.8L242.0,268.8L242.6,269.9L241.4,269.9L240.8,270.9L241.4,271.9L242.6,271.9L242.0,273.0L242.6,274.0L241.4,274.0L240.8,275.0L240.2,274.0L239.0,274.0L238.4,275.0L239.0,276.1L237.8,276.1L237.2,277.1L237.8,278.1L239.0,278.1L238.4,279.2L239.0,280.2L240.2,280.2L240.8,279.2L241.4,280.2L242.6,280.2L242.0,281.2L242.6,282.3L241.4,282.3L240.8,283.3L241.4,284.3L242.6,284.3L242.0,285.4L242.6,286.4L243.8,286.4L244.4,285.4L245.0,286.4L246.2,286.4L246.8,285.4L246.2,284.3L247.4,284.3L248.0,283.3L248.6,284.3L249.8,284.3L249.2,285.4L249.8,286.4L250.9,286.4L251.5,285.4L252.1,286.4L253.3,286.4L252.7,287.4L253.3,288.5L252.1,288.5L251.5,289.5L252.1,290.5L253.3,290.5L252.7,291.6L253.3,292.6L252.1,292.6L251.5,293.6L250.9,292.6L249.8,292.6L249.2,293.6L249.8,294.7L248.6,294.7L248.0,295.7L248.6,296.7L249.8,296.7L249.2,297.8L249.8,298.8L250.9,298.8L251.5,297.8L252.1,298.8L253.3,298.8L252.7,299.8L253.3,300.9L252.1,300.9L251.5,301.9L252.1,302.9L253.3,302.9L252.7,304.0L253.3,305.0L254.5,305.0L255.1,304.0L255.7,305.0L256.9,305.0L257.5,304.0L256.9,302.9L258.1,302.9L258.7,301.9L259.3,302.9L260.5,302.9L259.9,304.0L260.5,305.0L261.7,305.0L262.3,304.0L262.9,305.0L264.1,305.0L264.7,304.0L264.1,302.9L265.3,302.9L265.9,301.9L265.3,300.9L264.1,300.9L264.7,299.8L264.1,298.8L265.3,298.8L265.9,297.8L266.5,298.8L267.7,298.8L268.3,297.8L267.7,296.7L268.8,296.7L269.4,295.7L270.0,296.7L271.2,296.7L270.6,297.8L271.2,298.8L272.4,298.8L273.0,297.8L273.6,298.8L274.8,298.8L274.2,299.8L274.8,300.9L273.6,300.9L273.0,301.9L273.6,302.9L274.8,302.9L274.2,304.0L274.8,305.0L276.0,305.0L276.6,304.0L277.2,305.0L278.4,305.0L279.0,304.0L278.4,302.9L279.6,302.9L280.2,301.9L280.8,302.9L282.0,302.9L281.4,304.0L282.0,305.0L283.2,305.0L283.8,304.0L284.4,305.0L285.6,305.0L286.2,304.0L285.6,302.9L286.7,302.9L287.3,301.9L286.7,300.9L285.6,300.9L286.2,299.8L285.6,298.8L286.7,298.8L287.3,297.8L287.9,298.8L289.1,298.8L289.7,297.8L289.1,296.7L290.3,296.7L290.9,295.7L290.3,294.7L289.1,294.7L289.7,293.6L289.1,292.6L287.9,292.6L287.3,293.6L286.7,292.6L285.6,292.6L286.2,291.6L285.6,290.5L286.7,290.5L287.3,289.5L286.7,288.5L285.6,288.5L286.2,287.4L285.6,286.4L286.7,286.4L287.3,285.4L287.9,286.4L289.1,286.4L289.7,285.4L289.1,284.3L290.3,284.3L290.9,283.3L291.5,284.3L292.7,284.3L292.1,285.4L292.7,286.4L293.9,286.4L294.5,285.4L295.1,286.4L296.3,286.4L296.9,285.4L296.3,284.3L297.5,284.3L298.1,283.3L297.5,282.3L296.3,282.3L296.9,281.2L296.3,280.2L297.5,280.2L298.1,279.2L298.7,280.2L299.9,280.2L300.5,279.2L299.9,278.1L301.1,278.1L301.7,277.1L302.3,278.1L303.5,278.1L302.9,279.2L303.5,280.2L304.7,280.2L305.2,279.2L305.8,280.2L307.0,280.2L306.4,281.2L307.0,282.3L305.8,282.3L305.2,283.3L305.8,284.3L307.0,284.3L306.4,285.4L307.0,286.4L308.2,286.4L308.8,285.4L309.4,286.4L310.6,286.4L311.2,285.4L310.6,284.3L311.8,284.3L312.4,283.3L313.0,284.3L314.2,284.3L313.6,285.4L314.2,286.4L315.4,286.4L316.0,285.4L316.6,286.4L317.8,286.4L317.2,287.4L317.8,288.5L316.6,288.5L316.0,289.5L316.6,290.5L317.8,290.5L317.2,291.6L317.8,292.6L316.6,292.6L316.0,293.6L315.4,292.6L314.2,292.6L313.6,293.6L314.2,294.7L313.0,294.7L312.4,295.7L313.0,296.7L314.2,296.7L313.6,297.8L314.2,298.8L315.4,298.8L316.0,297.8L316.6,298.8L317.8,298.8L317.2,299.8L317.8,300.9L316.6,300.9L316.0,301.9L316.6,302.9L317.8,302.9L317.2,304.0L317.8,305.0L319.0,305.0L319.6,304.0L320.2,305.0L321.4,305.0L322.0,304.0L321.4,302.9L322.6,302.9L323.1,301.9L323.7,302.9L324.9,302.9L324.3,304.0L324.9,305.0L326.1,305.0L326.7,304.0L327.3,305.0L328.5,305.0L329.1,304.0L328.5,302.9L329.7,302.9L330.3,301.9L329.7,300.9L328.5,300.9L329.1,299.8L328.5,298.8L329.7,298.8L330.3,297.8L330.9,298.8L332.1,298.8L332.7,297.8L332.1,296.7L333.3,296.7L333.9,295.7L334.5,296.7L335.7,296.7L335.1,297.8L335.7,298.8L336.9,298.8L337.5,297.8L338.1,298.8L339.3,298.8L338.7,299.8L339.3,300.9L338.1,300.9L337.5,301.9L338.1,302.9L339.3,302.9L338.7,304.0L339.3,305.0L340.5,305.0L341.0,304.0L341.6,305.0L342.8,305.0L343.4,304.0L342.8,302.9L344.0,302.9L344.6,301.9L345.2,302.9L346.4,302.9L345.8,304.0L346.4,305.0L347.6,305.0L348.2,304.0L348.8,305.0L350.0,305.0"/><text x="4" y="302">n = 5</text><text x="4" y="322">L ≈ 4,21</text></g></svg>
+        </div>
+        <div class="stack">
+          <p class="note rv-1"><b>Фрактал:</b> самоподобие на любом масштабе.</p>
+          <div class="f md rv-2">\[\text{Кох: } L_n=\left(\tfrac43\right)^n\]</div>
+          <div class="f md rv-3">\[L_n\to\infty\]</div>
+          <p class="note rv-4"><b>Такаги:</b> непрерывна, касательной нет <b>нигде</b>.</p>
+          <p class="note rv-5">Критических точек и перегибов в обычном смысле нет.</p>
+          <p class="note rv-6"><b>ML:</b> граница «обучается / расходится» бывает фрактальной.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · \(\frac{x}{x^2+1}\)</p>
+          <div class="f md rv-2">\[\max=\tfrac12\ (x=1)\]</div>
+          <div class="f md rv-2">\[\min=-\tfrac12\]</div>
+          <div class="f md rv-3">\[y=0\ \text{— асимптота}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · \(\sqrt{9-x^2}\)</p>
+          <div class="f md rv-5">\[D=[-3;3]\]</div>
+          <div class="f md rv-5">\[E=[0;3]\]</div>
+          <div class="f md rv-6">\[\min=0\ \text{в двух точках}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Сигмоида</p>
+          <div class="f md rv-8">\[E=(0;1)\]</div>
+          <div class="f md rv-9">\[\sup=1\ \G{\text{не достигается}}\]</div>
+          <div class="f md rv-10">\[\sigma(0)=\tfrac12\ \text{— перегиб}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">08 · Итог</p><h2 class="ttl">Свойства функции</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>D, ОДЗ, E — где живёт функция</li>
+            <li class="rv-2"><span class="k">2</span>max, min достигаются; sup, inf — точные границы</li>
+            <li class="rv-3"><span class="k">3</span>Критические точки, экстремумы, перегибы</li>
+            <li class="rv-4"><span class="k">4</span>Асимптоты, аппроксимация; дисперсия — минимум ошибки</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте задачи на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+
+/* ---------- tables: one row per step ---------- */
+const DQ={
+  odz:{head:["x","4 − x²","f(x) = √(4 − x²)"],first:n=>num(n-3),row:n=>{const x=n-3,u=4-x*x;return[u,u<0?"не определена":Math.sqrt(u)]},lim:"При |x| > 2 под корнем отрицательное число — такие x не входят в D(f) = [−2; 2]",more:"Ещё x"},
+  inf:{head:["x","1 + x²","f(x) = 1/(1 + x²)"],first:n=>String([0,1,2,5,10][n]),row:n=>{const x=[0,1,2,5,10][n];return[1+x*x,1/(1+x*x)]},lim:"Значения сколь угодно близки к 0, но 0 не достигается: inf f = 0, минимума нет",more:"Больше x"},
+  crit:{head:["x","g(x)","g′(x) = 3x² − 3","g″(x) = 6x","что за точка"],first:n=>num(n-2),row:n=>{const x=n-2;return[x**3-3*x+2,3*x*x-3,6*x,["нуль","локальный max","перегиб","локальный min и нуль","—"][n]]},lim:"Наклон 0 при x = ±1 — критические точки; g″ меняет знак в x = 0 — перегиб",more:"Ещё x"},
+  asy:{head:["x","f(x) = x²/(x − 1)","x + 1","разность 1/(x − 1)"],first:n=>String([2,5,10,100,1000][n]),row:n=>{const x=[2,5,10,100,1000][n];return[x*x/(x-1),x+1,1/(x-1)]},lim:"Разность стремится к нулю: y = x + 1 — наклонная асимптота",more:"Больше x"},
+  var:{head:["a","E(a) = среднее (yᵢ − a)²","E(a) − E(5)"],first:n=>String(n+3),row:n=>{const y=[2,4,4,4,5,5,7,9],a=n+3,E=y.reduce((s,v)=>s+(v-a)**2,0)/y.length;return[E,E-4]},lim:"Минимум при a = 5 — среднем; наименьшая ошибка E(5) = 4 — это дисперсия, σ = 2",more:"Ещё a"},
+  koch:{head:["шаг n","отрезков 4ⁿ","длина отрезка (1/3)ⁿ","длина кривой (4/3)ⁿ"],first:n=>String(n),row:n=>[4**n,(1/3)**n,(4/3)**n],lim:"Длина растёт без границы, а кривая остаётся в той же полосе",more:"Ещё шаг"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,4)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+const txt=(e,t)=>{e.textContent=t;return e};
+const pathOf=(f,a,b,X,Y,lo,hi,n=200)=>{let d="",pen=false;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);
+  if(!isFinite(y)||y<lo||y>hi){pen=false;continue}d+=(pen?"L":"M")+X(x).toFixed(1)+","+Y(y).toFixed(1);pen=true}return d};
+const pressed=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+function frame(svg,X,Y,x0,x1,y0,y1,xs,ys){
+  for(const v of xs)S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(y0),y2:Y(y1)},svg);
+  for(const v of ys)S("line",{class:"grid",x1:X(x0),x2:X(x1),y1:Y(v),y2:Y(v)},svg);
+  if(y0<=0&&y1>=0)S("line",{class:"ax",x1:X(x0),x2:X(x1),y1:Y(0),y2:Y(0)},svg);
+  if(x0<=0&&x1>=0)S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(y0),y2:Y(y1)},svg)}
+
+/* ---------- part 2: sup and inf on an interval ---------- */
+(()=>{const F={sq:{f:x=>x*x,crit:[0],w:[-1,9.6]},bell:{f:x=>1/(1+x*x),crit:[0],w:[-0.15,1.2]},exp:{f:x=>2**x,crit:[],w:[-0.6,8.6]}};
+  const svg=$("#bd");let key="sq";const G=S("g",null,svg);
+  function draw(){const c=F[key],f=c.f,[lo,hi]=c.w,X=x=>30+55*(x+3),Y=y=>270-250*(y-lo)/(hi-lo);
+    let a=+$("#ba").value,b=+$("#bb").value;if(a>=b){if(document.activeElement===$("#bb")){a=b-0.5;$("#ba").value=a}else{b=a+0.5;$("#bb").value=b}}
+    if(b>3){b=3;a=2.5;$("#ba").value=a;$("#bb").value=b}if(a<-3){a=-3;b=-2.5;$("#ba").value=a;$("#bb").value=b}
+    const ai=$("#bai").checked,bi=$("#bbi").checked;G.innerHTML="";
+    const ys=key==="bell"?[0,0.5,1]:[0,2,4,6,8];frame(G,X,Y,-3,3,lo,hi,[-3,-2,-1,1,2,3],ys);
+    for(const v of[-1,1,2])txt(S("text",{x:X(v)-5,y:Math.min(Y(0)+17,292)},G),num(v));
+    for(const v of ys)if(v)txt(S("text",{x:X(0)+6,y:Y(v)+5},G),num(v));
+    S("path",{class:"crv faint",d:pathOf(f,-3,3,X,Y,lo,hi)},G);S("path",{class:"thick",d:pathOf(f,a,b,X,Y,lo-1,hi+1,120)},G);
+    const cand=[[a,ai],[b,bi],...c.crit.filter(x=>x>a&&x<b).map(x=>[x,true])].map(([x,inS])=>({x,y:f(x),inS}));
+    const sup=Math.max(...cand.map(p=>p.y)),inf=Math.min(...cand.map(p=>p.y)),eq=(u,v)=>Math.abs(u-v)<1e-12;
+    const mx=cand.filter(p=>eq(p.y,sup)&&p.inS),mn=cand.filter(p=>eq(p.y,inf)&&p.inS);
+    S("line",{class:"hl",x1:X(-3),x2:X(3),y1:Y(sup),y2:Y(sup)},G);S("line",{class:"hl2",x1:X(-3),x2:X(3),y1:Y(inf),y2:Y(inf)},G);
+    txt(S("text",{class:"lab",x:X(-2.95),y:Y(sup)-7},G),"sup = "+num(sup,3));txt(S("text",{class:"lab",x:X(-2.95),y:Y(inf)+(Y(inf)>255?-7:18)},G),"inf = "+num(inf,3));
+    S("circle",{class:ai?"shut":"open",r:6,cx:X(a),cy:Y(f(a))},G);S("circle",{class:bi?"shut":"open",r:6,cx:X(b),cy:Y(f(b))},G);
+    mx.forEach(p=>S("circle",{class:"hit",r:7,cx:X(p.x),cy:Y(p.y)},G));mn.forEach(p=>S("circle",{class:"ptr",r:7,cx:X(p.x),cy:Y(p.y)},G));
+    $("#bav").textContent=num(a,1);$("#bbv").textContent=num(b,1);
+    $("#b0").textContent=(ai?"[":"(")+num(a,1)+"; "+num(b,1)+(bi?"]":")");
+    $("#b1").textContent=num(inf,4);$("#b3").textContent=num(sup,4);
+    const s2=$("#b2"),s4=$("#b4");
+    s2.className="status "+(mn.length?"ok":"no");s2.textContent=mn.length?"есть: min = "+num(inf,4)+" при x = "+mn.map(p=>num(p.x,2)).join(" и "):"нет — inf не достигается";
+    s4.className="status "+(mx.length?"ok":"no");s4.textContent=mx.length?"есть: max = "+num(sup,4)+" при x = "+mx.map(p=>num(p.x,2)).join(" и "):"нет — sup не достигается"}
+  for(const b of $$("[data-sf]"))b.addEventListener("click",()=>{key=b.dataset.sf;pressed("[data-sf]",b);draw()});
+  for(const id of["#ba","#bb","#bai","#bbi"])$(id).addEventListener("input",draw);draw()})();
+
+/* ---------- part 3: tangent running along g ---------- */
+(()=>{const g=x=>x**3-3*x+2,d1=x=>3*x*x-3,svg=$("#tg"),X=x=>175+70*x,Y=y=>250-34*y;
+  frame(svg,X,Y,-2.3,2.4,-1.2,6.2,[-2,-1,1,2],[-1,1,2,3,4,5,6]);
+  for(const v of[-2,-1,1,2])txt(S("text",{x:X(v)-5,y:Y(0)+17},svg),num(v));for(const v of[2,4,6])txt(S("text",{x:X(0)+6,y:Y(v)+5},svg),num(v));
+  S("path",{class:"crv",d:pathOf(g,-2.12,2.2,X,Y,-1.3,6.2)},svg);
+  S("circle",{class:"hit",r:6,cx:X(-1),cy:Y(4)},svg);S("circle",{class:"hit",r:6,cx:X(1),cy:Y(0)},svg);S("circle",{class:"ptq",r:6,cx:X(0),cy:Y(2)},svg);S("circle",{class:"ptr",r:6,cx:X(-2),cy:Y(0)},svg);
+  txt(S("text",{class:"lab",x:X(-1)-20,y:Y(4)-12},svg),"max");txt(S("text",{class:"lab",x:X(1)-16,y:Y(0)+30},svg),"min");txt(S("text",{class:"lab",x:X(0)+10,y:Y(2)+20},svg),"перегиб");
+  const tl=S("line",{class:"tg"},svg),p=S("circle",{class:"pt",r:7},svg);
+  function draw(){const x0=Math.round(+$("#tx").value*10)/10,y0=g(x0),k=d1(x0),h=0.9;
+    setA(tl,{x1:X(x0-h),y1:Y(y0-k*h),x2:X(x0+h),y2:Y(y0+k*h)});setA(p,{cx:X(x0),cy:Y(y0)});
+    $("#txv").textContent=num(x0,1);$("#t1").textContent=num(y0,3);$("#t2").textContent=num(k,2);$("#t3").textContent=num(6*x0,1);
+    const z=v=>Math.abs(v)<1e-9,st=$("#t4");let t;
+    if(z(k))t=6*x0<0?"критическая: локальный максимум":"критическая: локальный минимум"+(z(y0)?" и нуль":"");
+    else if(z(x0))t="точка перегиба: ∩ сменяется ∪";
+    else if(z(y0))t="нуль функции; "+(k>0?"растёт":"убывает");
+    else t=(k>0?"растёт ↗":"убывает ↘")+", "+(x0<0?"выпукла вверх ∩":"выпукла вниз ∪");
+    st.className="status "+(z(k)||z(x0)||z(y0)?"ok":"no");st.textContent=t}
+  $("#tx").addEventListener("input",draw);draw()})();
+
+/* ---------- part 4: distance to an asymptote ---------- */
+(()=>{const F={
+    A:{f:x=>(2*x+1)/(x-1),w:[-5,9,-6,12],va:1,ln:[[x=>2,"y = 2"]],asy:x=>2,an:"x = 1,  y = 2",v:"x"},
+    B:{f:x=>x*x/(x-1),w:[-5,9,-6,12],va:1,ln:[[x=>x+1,"y = x + 1"]],asy:x=>x+1,an:"x = 1,  y = x + 1",v:"x"},
+    C:{f:x=>1/(1+Math.exp(-x)),w:[-8,8,-0.3,1.3],va:null,ln:[[x=>0,"y = 0"],[x=>1,"y = 1"]],asy:x=>x>=0?1:0,an:"y = 0 (z → −∞),  y = 1 (z → +∞)",v:"z"}};
+  const svg=$("#as"),G=S("g",null,svg),M=S("g",null,svg);let key="A";
+  const map=c=>{const[x0,x1,y0,y1]=c.w;return[x=>20+340*(x-x0)/(x1-x0),y=>285-270*(y-y0)/(y1-y0)]};
+  function base(){const c=F[key],[x0,x1,y0,y1]=c.w,[X,Y]=map(c);G.innerHTML="";
+    const xs=[],ys=[];const sx=key==="C"?2:1,sy=key==="C"?0.5:2;for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx)xs.push(v);for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy)ys.push(v);
+    frame(G,X,Y,x0,x1,y0,y1,xs,ys);
+    for(const v of xs.filter((v,i)=>v&&i%2===0))txt(S("text",{x:X(v)-5,y:Y(0)+17},G),num(v));
+    for(const v of ys.filter(v=>v))txt(S("text",{x:X(0)+5,y:Y(v)+5},G),num(v));
+    if(c.va!=null){S("line",{class:"as",x1:X(c.va),x2:X(c.va),y1:Y(y0),y2:Y(y1)},G);txt(S("text",{class:"lab",x:X(c.va)+6,y:Y(y1)+40},G),"x = "+c.va)}
+    /* label spots chosen away from the curve: B — under the line on the right, C — y = 1 on the left, y = 0 on the right */
+    const spot={A:[[x0+0.3,-8,"start"]],B:[[x1-0.2,62,"end"]],C:[[x1-0.2,-8,"end"],[x0+0.3,-8,"start"]]}[key];
+    c.ln.forEach(([h,l],i)=>{S("line",{class:"as",x1:X(x0),y1:Y(h(x0)),x2:X(x1),y2:Y(h(x1))},G);
+      const[lx,dy,an]=spot[i];txt(S("text",{class:"lab",x:X(lx),y:Y(h(lx))+dy,"text-anchor":an},G),l)});
+    S("path",{class:"crv",d:pathOf(c.f,x0,x1,X,Y,y0,y1,600)},G);
+    const s=$("#ax");s.min=x0;s.max=x1;$("#axl").textContent=c.v;$("#a0").textContent=c.an}
+  function draw(){const c=F[key],[X,Y]=map(c),x=Math.round(+$("#ax").value*10)/10;M.innerHTML="";$("#axv").textContent=num(x,1);
+    if(c.va!=null&&Math.abs(x-c.va)<1e-9){$("#a1").textContent="не определена";$("#a2").textContent="—";const st=$("#a3");st.className="status no";st.textContent="вертикальная асимптота: f → ±∞ рядом";return}
+    const y=c.f(x),ya=c.asy(x),d=Math.abs(y-ya),[,,y0,y1]=c.w,cl=v=>Math.max(y0,Math.min(y1,v));
+    S("line",{class:"hl",x1:X(x),x2:X(x),y1:Y(cl(y)),y2:Y(cl(ya))},M);
+    if(y>=y0&&y<=y1)S("circle",{class:"pt",r:7,cx:X(x),cy:Y(y)},M);S("circle",{class:"ptq",r:6,cx:X(x),cy:Y(cl(ya))},M);
+    $("#a1").textContent=num(y,4);$("#a2").textContent="("+num(x,1)+"; "+num(ya,4)+")";
+    const st=$("#a3");st.className="status "+(d<0.1?"ok":"no");st.textContent=num(d,4)+(d<0.1?" — график почти на асимптоте":"")}
+  for(const b of $$("[data-af]"))b.addEventListener("click",()=>{key=b.dataset.af;pressed("[data-af]",b);base();$("#ax").value=key==="C"?3:4;draw()});
+  $("#ax").addEventListener("input",draw);base();draw()})();
+
+/* ---------- part 5: Taylor polynomials of sin ---------- */
+(()=>{const svg=$("#ty"),X=x=>190+40*x,Y=y=>130-45*y;let deg=1;
+  frame(svg,X,Y,-4,4,-2.5,2.5,[-4,-3,-2,-1,1,2,3,4],[-2,-1,1,2]);
+  for(const v of[-3,-2,-1,1,2,3])txt(S("text",{x:X(v)-5,y:Y(0)+17},svg),num(v));for(const v of[-2,-1,1,2])txt(S("text",{x:X(0)+5,y:Y(v)+5},svg),num(v));
+  S("path",{class:"crv faint",d:pathOf(Math.sin,-4,4,X,Y,-3,3),"stroke-dasharray":"5 4"},svg);
+  const pp=S("path",{class:"poly"},svg),G=S("g",null,svg);
+  const P=(x,n)=>{let s=0,t=x;for(let k=1;k<=n;k+=2){s+=t;t*=-x*x/((k+1)*(k+2))}return s};
+  function draw(){const x=Math.round(+$("#yx").value*10)/10,p=P(x,deg),e=Math.abs(Math.sin(x)-p);
+    setA(pp,{d:pathOf(t=>P(t,deg),-4,4,X,Y,-2.6,2.6,240)});G.innerHTML="";
+    S("line",{class:"hl",x1:X(x),x2:X(x),y1:Y(Math.max(-2.5,Math.min(2.5,p))),y2:Y(Math.sin(x))},G);S("circle",{class:"pt",r:6,cx:X(x),cy:Y(Math.sin(x))},G);
+    if(Math.abs(p)<=2.5)S("circle",{class:"ptq",r:6,cx:X(x),cy:Y(p)},G);
+    let r=0;for(let t=0;t<=4.0001;t+=0.001){if(Math.abs(Math.sin(t)-P(t,deg))>=0.01)break;r=t}
+    $("#yxv").textContent=num(x,1);$("#y1").textContent=num(Math.sin(x),4);$("#y2").textContent=num(p,4);$("#y3").textContent=num(e,4);
+    const st=$("#y4");st.className="status ok";st.textContent=r>=4?"|x| ≤ 4 и дальше":"|x| < "+num(r,2)}
+  for(const b of $$("[data-td]"))b.addEventListener("click",()=>{deg=+b.dataset.td;pressed("[data-td]",b);draw()});
+  $("#yx").addEventListener("input",draw);draw()})();
+
+/* ---------- part 6: Takagi partial sums ---------- */
+(()=>{const svg=$("#tk"),X=x=>30+320*x,Y=y=>230-290*y,s=x=>Math.abs(x-Math.round(x));
+  frame(svg,X,Y,0,1,0,0.72,[0,0.25,0.5,0.75,1],[0.2,0.4,0.6]);
+  for(const v of[0.25,0.5,0.75,1])txt(S("text",{x:X(v)-12,y:Y(0)+17},svg),num(v));for(const v of[0.2,0.4,0.6])txt(S("text",{x:X(0)+5,y:Y(v)+5},svg),num(v));
+  S("line",{class:"gd",x1:X(0),x2:X(1),y1:Y(2/3),y2:Y(2/3)},svg);txt(S("text",{class:"lab",x:X(0.8),y:Y(2/3)-6},svg),"2/3");
+  const pp=S("path",{class:"poly"},svg);
+  function draw(){const n=+$("#tn").value,N=2**(n+1),T=x=>{let v=0;for(let k=0;k<=n;k++)v+=s(2**k*x)/2**k;return v};
+    const ys=[...Array(N+1)].map((_,j)=>T(j/N));setA(pp,{d:ys.map((y,j)=>(j?"L":"M")+X(j/N).toFixed(2)+","+Y(y).toFixed(2)).join("")});
+    let kinks=0,len=0;const sl=[];for(let j=0;j<N;j++){sl.push((ys[j+1]-ys[j])*N);len+=Math.hypot(1/N,ys[j+1]-ys[j])}
+    for(let j=1;j<N;j++)if(Math.abs(sl[j]-sl[j-1])>1e-9)kinks++;
+    $("#tnv").textContent=String(n);$("#k1").textContent=String(n+1);$("#k2").textContent=String(kinks);$("#k3").textContent=num(sl[0],3);
+    $("#k4").textContent=num(len,3);$("#k5").textContent=num(Math.max(...ys),4)}
+  $("#tn").addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14,15],[16]];
+const CH=["Вступление","Где живёт функция","max, min, sup, inf","Особые точки","Асимптоты","Аппроксимация и дисперсия","Фракталы","Итого: три примера","Итог"];
+const SEG=[
+{d:21.1,t:"Это третий урок о функциях — о её свойствах. Мы разберём, где функция определена и какие значения принимает, что такое максимум, минимум, супремум и инфимум, какие у графика бывают особые точки, что такое асимптоты, аппроксимация и дисперсия, и даже заглянем во фракталы. Каждое понятие закрепим задачей.",c:[["Мы разберём",1],["Каждое понятие",2]]},
+{d:24.2,t:"Начнём с того, где функция живёт. Область определения, дэ от эф, — это все икс, при которых формула имеет смысл. Ограничения всегда одни и те же: на ноль делить нельзя, под корнем чётной степени — неотрицательное число, под логарифмом — положительное. Например, у корня из четырёх минус икс квадрат область определения — отрезок от минус двух до двух.",c:[["Область определения",1],["Ограничения",2],["Например",3]]},
+{d:27.2,t:"Область значений, е от эф, — все значения, которые функция принимает. У того же корня это отрезок от нуля до двух. А область допустимых значений, ОДЗ, — то же самое для уравнения: где определены все его части. В уравнении логарифм икс плюс логарифм икс минус три равно единице получаются корни пять и минус два, но в ОДЗ, где икс больше трёх, остаётся только пять.",c:[["Область значений",4],["У того же",5],["А область допустимых",6],["но в ОДЗ",7]]},
+{d:20.0,t:"Функция ограничена, если все её значения лежат между двумя числами. Максимум — наибольшее значение, которое функция действительно принимает. Но наибольшего значения может и не быть. Тогда говорят о супремуме — точной верхней границе: наименьшем числе, которое не меньше ни одного значения функции.",c:[["Функция ограничена",1],["Максимум",2],["Но наибольшего",3]]},
+{d:19.7,t:"Пример: единица, делённая на один плюс икс квадрат. Значения положительны и сколь угодно близки к нулю, но нуля не достигают. Инфимум равен нулю, а минимума нет. Зато на отрезке непрерывная функция всегда достигает и максимума, и минимума — это теорема Вейерштрасса.",c:[["Пример",4],["Зато на отрезке",5]]},
+{d:22.3,t:"Теперь особые точки графика. Нули — где функция равна нулю. Критические точки — где наклон касательной равен нулю или касательной нет. В точке локального максимума или минимума гладкой функции касательная горизонтальна — это теорема Ферма. Но обратное неверно: у икс в кубе в нуле наклон нулевой, а экстремума нет.",c:[["Нули",1],["Критические",2],["В точке локального",3]]},
+{d:19.1,t:"Там у икс в кубе точка перегиба: график меняет выпуклость, из шапочки превращается в чашку. Важно отличать локальный экстремум от глобального: горка при икс, равном минус одному, выше соседей, но не выше всего графика. А у модуля икс в нуле излом: касательной нет, но это минимум.",c:[["Там у икс",4],["Важно",5],["А у модуля",6]]},
+{d:20.3,t:"Асимптота — прямая, к которой график неограниченно приближается, уходя в бесконечность. Вертикальная асимптота икс равно а появляется там, где функция уходит в бесконечность, обычно где знаменатель обращается в ноль. Горизонтальная игрек равно бэ — если при больших икс значения стремятся к бэ.",c:[["Вертикальная",1],["Горизонтальная",2]]},
+{d:21.7,t:"Бывает и наклонная асимптота. Икс квадрат, делённое на икс минус один, равно икс плюс один плюс маленький остаток — единица, делённая на икс минус один. Остаток стремится к нулю, поэтому график прижимается к прямой игрек равно икс плюс один. А у сигмоиды в нейросетях две горизонтальные асимптоты: ноль и один.",c:[["Бывает",3],["Икс квадрат",4],["А у сигмоиды",5]]},
+{d:20.0,t:"Аппроксимация — замена сложной функции простой с понятной ошибкой. Рядом с точкой гладкую функцию заменяют касательной: корень из четырёх и одной десятой — примерно два и двадцать пять тысячных, ошибка меньше одной тысячной. Добавляя слагаемые, получают многочлены, которые приближают синус всё точнее.",c:[["Аппроксимация",1],["корень из четырёх",2],["Добавляя",3]]},
+{d:22.8,t:"Аппроксимируют и данные. Заменим набор чисел одним числом а и посчитаем среднюю квадратичную ошибку — это функция от а, парабола. Её минимум — при а, равном среднему, а само наименьшее значение ошибки и есть дисперсия: мера разброса данных. В машинном обучении так же: обучение — это поиск минимума функции ошибки.",c:[["Аппроксимируют",4],["и посчитаем",5],["Её минимум",6]]},
+{d:19.4,t:"Наконец, фракталы. Фрактал — фигура, в которой часть похожа на целое. Кривая Коха строится так: каждый отрезок делим на три части и над средней строим уголок. На каждом шаге длина умножается на четыре третьих и уходит в бесконечность, хотя кривая помещается в маленьком прямоугольнике.",c:[["Фрактал —",1],["Кривая Коха",2],["На каждом шаге",3]]},
+{d:24.9,t:"Бывают и фрактальные функции. Функция Такаги непрерывна, но у неё нет касательной ни в одной точке: при увеличении везде видны новые изломы. Значит, привычные инструменты — критические точки, перегибы — здесь не работают. Похожие картины находят и в машинном обучении: граница между настройками, при которых сеть обучается и при которых расходится, бывает фрактальной.",c:[["Бывают",4],["Значит",5],["Похожие",6]]},
+{d:17.6,t:"Три примера. Первый: икс, делённое на икс квадрат плюс один. Наибольшее значение — одна вторая при икс, равном единице, наименьшее — минус одна вторая. При больших икс значения стремятся к нулю: игрек равно нулю — горизонтальная асимптота.",c:[["Первый",1],["Наибольшее",2],["При больших",3]]},
+{d:15.3,t:"Второй: корень из девяти минус икс квадрат. Область определения — от минус трёх до трёх, область значений — от нуля до трёх. Максимум три в центре, а минимум ноль достигается сразу в двух точках, на концах отрезка.",c:[["Второй",4],["Область определения",5],["Максимум",6]]},
+{d:15.8,t:"Третий — сигмоида из машинного обучения. Она определена при всех зет и принимает значения строго между нулём и единицей. Супремум равен единице, но не достигается. В нуле — точка перегиба, и значение там ровно одна вторая.",c:[["Третий",7],["Она определена",8],["Супремум",9],["В нуле",10]]},
+{d:28.3,t:"Подведём итог. Область определения и область значений показывают, где функция живёт. Максимум и минимум функция достигает, а супремум и инфимум — точные границы, которые достигаться не обязаны. Критические точки, экстремумы и перегибы описывают форму графика. Асимптоты и аппроксимация заменяют сложное простым, а дисперсия — это минимум ошибки. Решайте задачи на странице сами, шаг за шагом.",c:[["Область определения",1],["Максимум и минимум",2],["Критические",3],["Асимптоты",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
