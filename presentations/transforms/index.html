@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.3 Преобразования графиков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 1.3 extras */
+.pic .grid{stroke:var(--line);stroke-width:1}
+.pic .base{fill:none;stroke:var(--muted);stroke-width:2.5;stroke-dasharray:6 5}
+.pic .gr{fill:none;stroke:var(--x);stroke-width:3}
+.pic .gr2{fill:none;stroke:var(--y);stroke-width:3}
+.pic .anchor0{fill:var(--muted);stroke:var(--surface);stroke-width:2}
+.pic .anchor1{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .mv{stroke:var(--r);stroke-width:2.5;fill:none;marker-end:url(#mv)}
+.seg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.seg-btns .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.fml{font-family:var(--mono);font-size:15px;color:var(--x);margin-top:6px;overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.3</p>
+  <h1>Преобразования графиков</h1>
+  <p class="lede">Зная график одной функции, получаем графики целого семейства: сдвигаем, растягиваем, отражаем. Разбираем строго, почему изменения <b>внутри</b> скобки действуют «наоборот», в каком порядке применять преобразования и где это нужно — от вершины параболы до стандартизации данных и сигмоиды в нейросетях. В каждой части — разбор, таблица или интерактивный график и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 3,5 минуты · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../function/index.html"><span>1.2 · Функция</span></a>
+    <span class="here">1.3 · Преобразования графиков</span>
+    <a href="../limit/index.html"><span>2.1 · Предел</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Сдвиги</a><a href="#p2"><b>2</b>Растяжения</a><a href="#p3"><b>3</b>Отражения</a>
+    <a href="#p4"><b>4</b>Всё вместе</a><a href="#p5"><b>5</b>Применения</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Сдвиги</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Формула</th><th>Что происходит с графиком \(y=f(x)\)</th><th>Точка \((x_0;\,y_0)\) переходит в</th></tr></thead>
+      <tbody>
+        <tr><td>\(f(x)+c\)</td><td>сдвиг вверх на \(c\) (при \(c<0\) — вниз)</td><td>\((x_0;\ y_0+c)\)</td></tr>
+        <tr><td>\(f(x-a)\)</td><td>сдвиг <b>вправо</b> на \(a\) (при \(a<0\) — влево)</td><td>\((x_0+a;\ y_0)\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm" style="margin-top:12px"><p class="lbl">Почему внутри «наоборот»</p>
+      <p>Пусть \(g(x)=f(x-a)\). Тогда \(g(x_0+a)=f(x_0)=y_0\): новая функция принимает старое значение \(y_0\) на \(a\) <b>позже</b>. Значит, каждая точка графика уехала вправо на \(a\), хотя в формуле стоит минус. Внутри скобки мы меняем не график, а <b>вход</b> — и график реагирует обратным движением.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Сдвиги: \(y=f(x-a)+c\)</h3>
+    <p class="hint">Выберите функцию и двигайте \(a\) и \(c\). <span class="cm">Пунктир</span> — исходный график, опорная точка \((0;0)\) переходит в \((a;\,c)\).</p>
+    <div class="two">
+      <svg class="pic" id="t1-svg" viewBox="0 0 380 300" aria-label="Сдвиг графика"></svg>
+      <div>
+        <div class="seg-btns" role="group" aria-label="Исходная функция" id="t1-base"></div>
+        <div class="ctrl" style="margin-top:0"><label for="t1-a">a <input type="range" id="t1-a" min="-4" max="4" step="0.5" value="2"><span class="num" id="t1-av"></span></label></div>
+        <div class="ctrl"><label for="t1-c">c <input type="range" id="t1-c" min="-3" max="3" step="0.5" value="1"><span class="num" id="t1-cv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>формула</b><span class="num" id="t1-f"></span></div>
+          <div class="row tot"><b>(0; 0) переходит в</b><span class="num cr" id="t1-p"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=(x-2)^2+1\) из \(y=x^2\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Сдвиг вправо на \(2\) и вверх на \(1\). Проверим по точкам.</p>
+      <ol class="sol">
+        <li><div><p class="why">Вершина \((0;0)\) параболы \(x^2\) переходит в:</p>\[(0+2;\ 0+1)=\R{(2;\,1)}\]</div></li>
+        <li><div><p class="why">Точка \((1;1)\) переходит в:</p>\[(3;\,2)\]</div></li>
+        <li><div><p class="why">Проверка подстановкой:</p>\[y(3)=(3-2)^2+1=2\ \checkmark\]</div></li>
+        <li><div><p class="why">Общее правило: \(g(x+2)=f(x)+1\) для всех \(x\):</p>\[\big((x+2)-2\big)^2+1=x^2+1\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="shift" style="margin-top:0">
+      <h3>\(g(x)=(x-2)^2+1\) против \(f(x)=x^2\)</h3>
+      <p class="hint">Последний столбец всегда на \(1\) больше второго.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=(x+3)^2-2\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="-3"><p class="q">\(x\)-координата вершины?</p><p class="exp">\(x+3=x-(-3)\): сдвиг на \(3\) <b>влево</b>, вершина при \(x=-3\).</p></li>
+      <li data-ans="-2"><p class="q">\(y\)-координата вершины?</p><p class="exp">\(-2\): сдвиг вниз.</p></li>
+      <li data-ans="2"><p class="q">\(y(-1)\)?</p><p class="exp">\(2^2-2=2\).</p></li>
+      <li data-ans="2"><p class="q">Точка \((-1;\,2)\) пришла из точки \((x;\,x^2)\) параболы \(x^2\). Чему равно это \(x\)?</p><p class="exp">\(-1-(-3)=2\): из точки \((2;\,4)\), сдвинутой на \(3\) влево и \(2\) вниз.</p></li>
+    </ol>
+    <p class="fin">Готово: «плюс внутри» — сдвиг влево.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Растяжения и сжатия</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Формула (\(A,k>0\))</th><th>Что происходит</th><th>\((x_0;\,y_0)\) переходит в</th></tr></thead>
+      <tbody>
+        <tr><td>\(A\cdot f(x)\)</td><td>растяжение по вертикали в \(A\) раз (при \(A<1\) — сжатие)</td><td>\((x_0;\ A\,y_0)\)</td></tr>
+        <tr><td>\(f(kx)\)</td><td><b>сжатие</b> по горизонтали в \(k\) раз (при \(k<1\) — растяжение)</td><td>\(\left(\frac{x_0}{k};\ y_0\right)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Причина та же: \(g(x)=f(kx)\) принимает значение \(f(x_0)\) уже в точке \(\frac{x_0}k\) — в \(k\) раз раньше. Поэтому у \(\sin(kx)\) период \(\frac{2\pi}{k}\), а у \(A\sin x\) размах от \(-A\) до \(A\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(\sin2x\) и \(2\sin x\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Период и размах.</p>
+      <ol class="sol">
+        <li><div><p class="why">\(\sin\) повторяется через \(2\pi\). Для \(\sin2x\):</p>\[\sin\big(2(x+\pi)\big)=\sin(2x+2\pi)=\sin2x\]</div></li>
+        <li><div><p class="why">Значит, период сжался вдвое:</p>\[T=\R{\pi}\]</div></li>
+        <li><div><p class="why">\(2\sin x\): значения \(\sin x\) из \([-1;1]\) умножаются на \(2\):</p>\[E(2\sin x)=\R{[-2;\,2]}\]</div></li>
+        <li><div><p class="why">Общее правило:</p>\[A\sin(kx):\ \ T=\frac{2\pi}k,\ \ E=[-A;\,A]\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sin" style="margin-top:0">
+      <h3>\(\sin x\) и \(\sin2x\) на \([0;\pi]\)</h3>
+      <p class="hint">За то же время \(\sin2x\) проходит полный круг.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: растяжения и сжатия</h3>
+    <p class="hint">\(f(x)=x^2\). Период вводите в единицах \(\pi\), дробью.</p>
+    <ol class="ask">
+      <li data-ans="6"><p class="q">\(y=3|x|\) при \(x=-2\)?</p><p class="exp">\(3\cdot2=6\): растяжение по вертикали.</p></li>
+      <li data-ans="9"><p class="q">\(g(x)=f(3x)\). Чему равно \(g(1)\)?</p><p class="exp">\((3\cdot1)^2=9\) — значение, которое \(f\) даёт лишь при \(x=3\).</p></li>
+      <li data-ans="4"><p class="q">\(h(x)=f\!\left(\frac x2\right)\). Чему равно \(h(4)\)?</p><p class="exp">\(2^2=4\) — растяжение по горизонтали в 2 раза.</p></li>
+      <li data-ans="0.6666666667"><p class="q">Период \(\sin3x\) — это \(\frac{2\pi}3\). Сколько это в единицах \(\pi\)?</p><p class="exp">\(\frac23\).</p></li>
+    </ol>
+    <p class="fin">Готово: множитель снаружи — по вертикали, внутри — по горизонтали и наоборот.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Отражения и модуль</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Формула</th><th>Что происходит</th></tr></thead>
+      <tbody>
+        <tr><td>\(-f(x)\)</td><td>отражение относительно оси \(x\): \((x_0;y_0)\to(x_0;-y_0)\)</td></tr>
+        <tr><td>\(f(-x)\)</td><td>отражение относительно оси \(y\): \((x_0;y_0)\to(-x_0;y_0)\)</td></tr>
+        <tr><td>\(|f(x)|\)</td><td>часть графика ниже оси \(x\) отражается вверх</td></tr>
+        <tr><td>\(f(|x|)\)</td><td>правая половина остаётся и отражается налево</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Связь с уроком 1.2: чётная функция не меняется при \(f(-x)\), нечётная — при одновременном \(-f(-x)\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=|x^2-4|\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Строим \(x^2-4\) и поднимаем отрицательную часть.</p>
+      <ol class="sol">
+        <li><div><p class="why">Нули \(x^2-4\):</p>\[x=\pm2\]</div></li>
+        <li><div><p class="why">Между нулями функция отрицательна:</p>\[x\in(-2;2):\ x^2-4<0\]</div></li>
+        <li><div><p class="why">Там модуль меняет знак:</p>\[|x^2-4|=4-x^2\ \ \text{на}\ (-2;2)\]</div></li>
+        <li><div><p class="why">В нуле — «горб»:</p>\[y(0)=\R4\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="abs" style="margin-top:0">
+      <h3>\(f(x)=x^2-4\) и \(|f(x)|\)</h3>
+      <p class="hint">Отрицательные значения становятся положительными.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2-2x\)</h3>
+    <p class="hint">Аккуратно с порядком: где минус — снаружи или внутри.</p>
+    <ol class="ask">
+      <li data-ans="-3"><p class="q">\(-f(3)\)?</p><p class="exp">\(f(3)=3\), значит \(-3\).</p></li>
+      <li data-ans="15"><p class="q">\(f(-3)\)?</p><p class="exp">\(9+6=15\) — совсем другое число: \(f\) не чётная.</p></li>
+      <li data-ans="1"><p class="q">\(|f(1)|\)?</p><p class="exp">\(f(1)=-1\), модуль \(1\).</p></li>
+      <li data-ans="-1"><p class="q">\(f(|-1|)\)?</p><p class="exp">\(f(1)=-1\): модуль внутри не делает значение положительным.</p></li>
+    </ol>
+    <p class="fin">Готово: \(|f(x)|\) и \(f(|x|)\) — разные функции.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Всё вместе и порядок</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Общий вид</p>
+      <div class="f">\[y=A\cdot f\big(k\,(x-a)\big)+c\]</div>
+      <p class="say">\(k\) — сжатие по горизонтали (при \(k<0\) ещё и отражение), \(a\) — сдвиг вправо, \(A\) — растяжение по вертикали (при \(A<0\) — отражение), \(c\) — сдвиг вверх. Опорная точка \((0;\,f(0))\) переходит в \((a;\ A f(0)+c)\).</p>
+    </div>
+    <div class="box warn"><p class="lbl">Главная ловушка</p>
+      <p>\(f(2x-4)\) — сдвиг на \(2\), а не на \(4\). Сначала выносим множитель: \(f(2x-4)=f\big(2(x-2)\big)\). Порядок для внутренних преобразований: сначала сжатие в \(2\) раза, потом сдвиг на \(2\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Все четыре параметра</h3>
+    <p class="hint">\(y=A\cdot f(k(x-a))+c\). Попробуйте \(k=-1\) или \(A=-1\) — увидите отражения.</p>
+    <div class="two">
+      <svg class="pic" id="t2-svg" viewBox="0 0 380 300" aria-label="Общее преобразование графика"></svg>
+      <div>
+        <div class="seg-btns" role="group" aria-label="Исходная функция" id="t2-base"></div>
+        <div class="ctrl" style="margin-top:0"><label for="t2-a">a <input type="range" id="t2-a" min="-4" max="4" step="0.5" value="1"><span class="num" id="t2-av"></span></label></div>
+        <div class="ctrl"><label for="t2-c">c <input type="range" id="t2-c" min="-3" max="3" step="0.5" value="-2"><span class="num" id="t2-cv"></span></label></div>
+        <div class="ctrl"><label for="t2-A">A <input type="range" id="t2-A" min="-3" max="3" step="0.5" value="2"><span class="num" id="t2-Av"></span></label></div>
+        <div class="ctrl"><label for="t2-k">k <input type="range" id="t2-k" min="0" max="6" step="1" value="4"><span class="num" id="t2-kv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>формула</b><span class="num" id="t2-f"></span></div>
+          <div class="row tot"><b>(0; f(0)) переходит в</b><span class="num cr" id="t2-p"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=2(x-1)^2-3\) из \(y=x^2\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">\(A=2\), \(k=1\), \(a=1\), \(c=-3\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Сдвиг вправо на \(1\):</p>\[(x-1)^2\]</div></li>
+        <li><div><p class="why">Растяжение по вертикали в \(2\) раза — парабола уже:</p>\[2(x-1)^2\]</div></li>
+        <li><div><p class="why">Сдвиг вниз на \(3\); вершина:</p>\[\R{(1;\,-3)}\]</div></li>
+        <li><div><p class="why">Точка \((1;1)\) параболы \(x^2\) переходит в \((1+1;\ 2\cdot1-3)\):</p>\[(2;\,-1),\quad y(2)=2-3=-1\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Порядок снаружи и внутри</h3>
+      <p><b>Снаружи</b> (\(A\), \(c\)) действуют на значения как написано: сначала умножить на \(A\), потом прибавить \(c\).</p>
+      <p style="margin-top:8px"><b>Внутри</b> (\(k\), \(a\)) действуют на вход в обратном порядке: формула говорит «вычесть \(a\), умножить на \(k\)», а график сначала сжимается в \(k\) раз, потом сдвигается на \(a\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=f(3x+6)\) для \(f(x)=x^2\)</h3>
+    <p class="hint">Вынесите множитель: \(3x+6=3(x-a)\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">\(k\)?</p><p class="exp">\(3\).</p></li>
+      <li data-ans="-2"><p class="q">\(a\)?</p><p class="exp">\(3x+6=3(x+2)=3(x-(-2))\): сдвиг на \(2\) влево, а не на \(6\).</p></li>
+      <li data-ans="0"><p class="q">\(y(-2)\)?</p><p class="exp">\(f(0)=0\) — вершина переехала в \(-2\).</p></li>
+      <li data-ans="9"><p class="q">\(y(-1)\)?</p><p class="exp">\(f(3)=9\).</p></li>
+    </ol>
+    <p class="fin">Готово: сначала вынести множитель, потом читать сдвиг.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Применения</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box"><p class="lbl">Выделение полного квадрата</p>
+      <p>Любая квадратичная функция — сдвинутая и растянутая парабола \(x^2\): \(ax^2+bx+c=a\left(x+\frac b{2a}\right)^2+c-\frac{b^2}{4a}\). Вершина — \(\left(-\frac b{2a};\ c-\frac{b^2}{4a}\right)\).</p>
+    </div>
+    <div class="box"><p class="lbl">Машинное обучение</p>
+      <p><b>Стандартизация</b> признака \(z=\frac{x-\mu}{\sigma}\) — сдвиг на среднее \(\mu\) и сжатие в \(\sigma\) раз: данные становятся с центром в \(0\) и разбросом \(1\). <b>Нейрон</b> \(\sigma(wx+b)=\sigma\big(w(x+\frac bw)\big)\) — сигмоида, сжатая в \(w\) раз и сдвинутая в точку \(-\frac bw\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(y=x^2-6x+5\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Выделяем полный квадрат.</p>
+      <ol class="sol">
+        <li><div><p class="why">\(x^2-6x\) — начало квадрата \((x-3)^2=x^2-6x+9\):</p>\[x^2-6x=(x-3)^2-9\]</div></li>
+        <li><div><p class="why">Подставляем:</p>\[y=(x-3)^2-4\]</div></li>
+        <li><div><p class="why">Это \(x^2\), сдвинутая на \(3\) вправо и \(4\) вниз:</p>\[\text{вершина}\ \R{(3;\,-4)}\]</div></li>
+        <li><div><p class="why">Нули: \((x-3)^2=4\):</p>\[x=1,\ \ x=5\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sq" style="margin-top:0">
+      <h3>Значения \(x^2-6x+5\)</h3>
+      <p class="hint">Симметрия около \(x=3\) — оси параболы.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(y=x^2+4x+1\)</h3>
+    <p class="hint">\(x^2+4x=(x+2)^2-4\).</p>
+    <ol class="ask">
+      <li data-ans="-2"><p class="q">\(x\)-координата вершины?</p><p class="exp">\(y=(x+2)^2-3\): вершина при \(x=-2\).</p></li>
+      <li data-ans="-3"><p class="q">\(y\)-координата вершины?</p><p class="exp">\(-3\).</p></li>
+      <li data-ans="-3"><p class="q">Наименьшее значение функции?</p><p class="exp">\(-3\): ветви вверх, минимум в вершине.</p></li>
+      <li data-ans="2"><p class="q">Сколько нулей?</p><p class="exp">Вершина ниже оси, ветви вверх — два: \(x=-2\pm\sqrt3\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(f(x)+c\)<span>вверх на \(c\)</span></div>
+    <div>\(f(x-a)\)<span>вправо на \(a\) — внутри наоборот</span></div>
+    <div>\(A\,f(x)\)<span>растяжение по вертикали в \(A\) раз</span></div>
+    <div>\(f(kx)\)<span>сжатие по горизонтали в \(k\) раз</span></div>
+    <div>\(-f(x)\), \(f(-x)\)<span>отражения от осей \(x\) и \(y\)</span></div>
+    <div>\(f(2x-4)=f(2(x-2))\)<span>сначала вынести множитель</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">\(f(x-3)\) — сдвиг влево</td><td>Вправо на \(3\): \(g(3)=f(0)\)</td></tr>
+      <tr><td class="bad">\(f(2x)\) — растяжение в 2 раза</td><td>Сжатие по горизонтали: период \(\sin2x\) — \(\pi\)</td></tr>
+      <tr><td class="bad">\(f(2x-4)\) — сдвиг на \(4\)</td><td>На \(2\): \(f(2(x-2))\)</td></tr>
+      <tr><td class="bad">\(|f(x)|=f(|x|)\)</td><td>Разные: первое поднимает низ, второе зеркалит правую половину</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · \(y=-2(x+3)^2+5\)</h3>
+    <p class="hint">\(A=-2\): растяжение и отражение — ветви вниз.</p>
+    <ol class="ask">
+      <li data-ans="-3"><p class="q">\(x\)-координата вершины?</p><p class="exp">\(-3\).</p></li>
+      <li data-ans="5"><p class="q">\(y\)-координата вершины?</p><p class="exp">\(5\).</p></li>
+      <li data-ans="3"><p class="q">\(y(-2)\)?</p><p class="exp">\(-2\cdot1+5=3\).</p></li>
+      <li data-ans="5"><p class="q">Наибольшее значение функции?</p><p class="exp">\(5\): ветви вниз, максимум в вершине.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · \(y=\sqrt{x-4}+1\)</h3>
+    <p class="hint">График \(\sqrt x\) начинается в \((0;0)\).</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">С какого \(x\) начинается график?</p><p class="exp">\(x-4\ge0\Rightarrow x\ge4\): сдвиг вправо на \(4\).</p></li>
+      <li data-ans="3"><p class="q">\(y(8)\)?</p><p class="exp">\(\sqrt4+1=3\).</p></li>
+      <li data-ans="4"><p class="q">\(y(13)\)?</p><p class="exp">\(\sqrt9+1=4\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: нейрон \(\sigma(2x-6)\)</h3>
+    <p class="hint">\(\sigma(z)=\frac1{1+e^{-z}}\), центр сигмоиды — там, где \(z=0\), и \(\sigma(0)=0{,}5\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">\(2x-6=2(x-a)\). Где центр, \(a\)?</p><p class="exp">\(3\).</p></li>
+      <li data-ans="0.5"><p class="q">Значение нейрона в центре?</p><p class="exp">\(\sigma(0)=0{,}5\).</p></li>
+      <li data-ans="2"><p class="q">Во сколько раз сжат переход по горизонтали?</p><p class="exp">\(k=2\): переход вдвое круче.</p></li>
+      <li data-ans="4"><p class="q">При каком \(x\) нейрон выдаёт то же, что \(\sigma\) в точке \(2\)?</p><p class="exp">\(2x-6=2\Rightarrow x=4\).</p></li>
+    </ol>
+    <p class="fin">Готово: веса нейрона сдвигают и сжимают его функцию активации.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>Снаружи (\(+c\), \(\cdot A\)) — действует на значения как написано.</span></li>
+      <li style="--c:var(--y)"><span>Внутри (\(x-a\), \(kx\)) — действует на вход и двигает график «наоборот».</span></li>
+      <li style="--c:var(--g)"><span>Минус снаружи и внутри — отражения; модуль снаружи поднимает низ.</span></li>
+      <li style="--c:var(--r)"><span>\(y=A\,f(k(x-a))+c\): сначала вынести \(k\), потом читать сдвиг.</span></li>
+    </ul>
+    <div class="next"><a href="../function/index.html">← 1.2 Функция</a><a href="../limit/index.html">2.1 Предел →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.3</p>
+      <h2 class="hero">Преобразования графиков</h2>
+      <p class="sub">сдвиги, растяжения, отражения</p>
+      <div class="f big rv-1" style="margin-top:36px">\[y=A\cdot f\big(k(x-a)\big)+c\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Сдвиги</p><h2 class="ttl">Внутри — наоборот</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 300" aria-hidden="true" style="max-height:330px">
+            <defs><marker id="mv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--r)"/></marker></defs>
+            <g class="rv-1"><line class="ax" x1="10" y1="230" x2="370" y2="230"/><line class="ax" x1="120" y1="290" x2="120" y2="10"/><path class="base" d="M28.0,18.4 L31.1,32.3 L34.1,45.7 L37.2,58.6 L40.3,71.1 L43.3,83.1 L46.4,94.6 L49.5,105.6 L52.5,116.2 L55.6,126.3 L58.7,136.0 L61.7,145.1 L64.8,153.8 L67.9,162.1 L70.9,169.8 L74.0,177.1 L77.1,183.9 L80.1,190.3 L83.2,196.1 L86.3,201.6 L89.3,206.5 L92.4,211.0 L95.5,215.0 L98.5,218.5 L101.6,221.5 L104.7,224.1 L107.7,226.2 L110.8,227.9 L113.9,229.1 L116.9,229.8 L120.0,230.0 L123.1,229.8 L126.1,229.1 L129.2,227.9 L132.3,226.2 L135.3,224.1 L138.4,221.5 L141.5,218.5 L144.5,215.0 L147.6,211.0 L150.7,206.5 L153.7,201.6 L156.8,196.1 L159.9,190.3 L162.9,183.9 L166.0,177.1 L169.1,169.8 L172.1,162.1 L175.2,153.8 L178.3,145.1 L181.3,136.0 L184.4,126.3 L187.5,116.2 L190.5,105.6 L193.6,94.6 L196.7,83.1 L199.7,71.1 L202.8,58.6 L205.9,45.7 L208.9,32.3 L212.0,18.4"/><circle class="anchor0" cx="120" cy="230" r="7"/></g>
+            <g class="rv-4"><path class="gr" d="M116.0,13.6 L118.8,25.2 L121.6,36.3 L124.4,47.1 L127.2,57.5 L130.0,67.5 L132.8,77.1 L135.6,86.3 L138.4,95.1 L141.2,103.6 L144.0,111.6 L146.8,119.2 L149.6,126.5 L152.4,133.4 L155.2,139.8 L158.0,145.9 L160.8,151.6 L163.6,156.9 L166.4,161.8 L169.2,166.3 L172.0,170.4 L174.8,174.1 L177.6,177.5 L180.4,180.4 L183.2,182.9 L186.0,185.1 L188.8,186.9 L191.6,188.2 L194.4,189.2 L197.2,189.8 L200.0,190.0 L202.8,189.8 L205.6,189.2 L208.4,188.2 L211.2,186.9 L214.0,185.1 L216.8,182.9 L219.6,180.4 L222.4,177.5 L225.2,174.1 L228.0,170.4 L230.8,166.3 L233.6,161.8 L236.4,156.9 L239.2,151.6 L242.0,145.9 L244.8,139.8 L247.6,133.4 L250.4,126.5 L253.2,119.2 L256.0,111.6 L258.8,103.6 L261.6,95.1 L264.4,86.3 L267.2,77.1 L270.0,67.5 L272.8,57.5 L275.6,47.1 L278.4,36.3 L281.2,25.2 L284.0,13.6"/><circle class="anchor1" cx="200" cy="190" r="7"/><path class="mv" d="M128,226 L190,194"/><text x="210" y="200" style="fill:var(--x)">(2; 1)</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-1">\[f(x)+c:\ \text{вверх на } c\]</div>
+          <div class="f md rv-2">\[f(x-a):\ \text{вправо на } a\]</div>
+          <div class="f md rv-3">\[g(x_0+a)=f(x_0)\]</div>
+          <div class="f md rv-5">\[(x-2)^2+1\]</div>
+          <div class="f big rv-6">\[\text{вершина }\R{(2;\,1)}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Растяжения</p><h2 class="ttl">Множитель снаружи и внутри</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[A\,f(x):\ \text{по вертикали в } A \text{ раз}\]</div>
+          <div class="f md rv-2">\[f(kx):\ \text{сжатие по горизонтали в } k \text{ раз}\]</div>
+          <svg class="pic" viewBox="0 0 380 220" aria-hidden="true" style="max-height:250px">
+            <g class="rv-1"><line class="ax" x1="10" y1="110" x2="360" y2="110"/><line class="ax" x1="20" y1="210" x2="20" y2="10"/><path class="base" d="M20.0,110.0 L22.6,107.9 L25.2,105.8 L27.9,103.7 L30.5,101.7 L33.1,99.6 L35.7,97.6 L38.3,95.7 L40.9,93.7 L43.6,91.8 L46.2,90.0 L48.8,88.2 L51.4,86.5 L54.0,84.8 L56.7,83.2 L59.3,81.7 L61.9,80.3 L64.5,78.9 L67.1,77.6 L69.7,76.5 L72.4,75.4 L75.0,74.4 L77.6,73.5 L80.2,72.7 L82.8,72.0 L85.4,71.4 L88.1,70.9 L90.7,70.5 L93.3,70.2 L95.9,70.1 L98.5,70.0 L101.2,70.1 L103.8,70.2 L106.4,70.5 L109.0,70.9 L111.6,71.4 L114.2,72.0 L116.9,72.7 L119.5,73.5 L122.1,74.4 L124.7,75.4 L127.3,76.5 L130.0,77.6 L132.6,78.9 L135.2,80.3 L137.8,81.7 L140.4,83.2 L143.0,84.8 L145.7,86.5 L148.3,88.2 L150.9,90.0 L153.5,91.8 L156.1,93.7 L158.8,95.7 L161.4,97.6 L164.0,99.6 L166.6,101.7 L169.2,103.7 L171.8,105.8 L174.5,107.9 L177.1,110.0 L179.7,112.1 L182.3,114.2 L184.9,116.3 L187.6,118.3 L190.2,120.4 L192.8,122.4 L195.4,124.3 L198.0,126.3 L200.6,128.2 L203.3,130.0 L205.9,131.8 L208.5,133.5 L211.1,135.2 L213.7,136.8 L216.3,138.3 L219.0,139.7 L221.6,141.1 L224.2,142.4 L226.8,143.5 L229.4,144.6 L232.1,145.6 L234.7,146.5 L237.3,147.3 L239.9,148.0 L242.5,148.6 L245.1,149.1 L247.8,149.5 L250.4,149.8 L253.0,149.9 L255.6,150.0 L258.2,149.9 L260.9,149.8 L263.5,149.5 L266.1,149.1 L268.7,148.6 L271.3,148.0 L273.9,147.3 L276.6,146.5 L279.2,145.6 L281.8,144.6 L284.4,143.5 L287.0,142.4 L289.7,141.1 L292.3,139.7 L294.9,138.3 L297.5,136.8 L300.1,135.2 L302.7,133.5 L305.4,131.8 L308.0,130.0 L310.6,128.2 L313.2,126.3 L315.8,124.3 L318.5,122.4 L321.1,120.4 L323.7,118.3 L326.3,116.3 L328.9,114.2 L331.5,112.1 L334.2,110.0"/><text x="320" y="132">2π</text><text x="171" y="132">π</text></g>
+            <g class="rv-3"><path class="gr" d="M20.0,110.0 L22.6,105.8 L25.2,101.7 L27.9,97.6 L30.5,93.7 L33.1,90.0 L35.7,86.5 L38.3,83.2 L40.9,80.3 L43.6,77.6 L46.2,75.4 L48.8,73.5 L51.4,72.0 L54.0,70.9 L56.7,70.2 L59.3,70.0 L61.9,70.2 L64.5,70.9 L67.1,72.0 L69.7,73.5 L72.4,75.4 L75.0,77.6 L77.6,80.3 L80.2,83.2 L82.8,86.5 L85.4,90.0 L88.1,93.7 L90.7,97.6 L93.3,101.7 L95.9,105.8 L98.5,110.0 L101.2,114.2 L103.8,118.3 L106.4,122.4 L109.0,126.3 L111.6,130.0 L114.2,133.5 L116.9,136.8 L119.5,139.7 L122.1,142.4 L124.7,144.6 L127.3,146.5 L130.0,148.0 L132.6,149.1 L135.2,149.8 L137.8,150.0 L140.4,149.8 L143.0,149.1 L145.7,148.0 L148.3,146.5 L150.9,144.6 L153.5,142.4 L156.1,139.7 L158.8,136.8 L161.4,133.5 L164.0,130.0 L166.6,126.3 L169.2,122.4 L171.8,118.3 L174.5,114.2 L177.1,110.0 L179.7,105.8 L182.3,101.7 L184.9,97.6 L187.6,93.7 L190.2,90.0 L192.8,86.5 L195.4,83.2 L198.0,80.3 L200.6,77.6 L203.3,75.4 L205.9,73.5 L208.5,72.0 L211.1,70.9 L213.7,70.2 L216.3,70.0 L219.0,70.2 L221.6,70.9 L224.2,72.0 L226.8,73.5 L229.4,75.4 L232.1,77.6 L234.7,80.3 L237.3,83.2 L239.9,86.5 L242.5,90.0 L245.1,93.7 L247.8,97.6 L250.4,101.7 L253.0,105.8 L255.6,110.0 L258.2,114.2 L260.9,118.3 L263.5,122.4 L266.1,126.3 L268.7,130.0 L271.3,133.5 L273.9,136.8 L276.6,139.7 L279.2,142.4 L281.8,144.6 L284.4,146.5 L287.0,148.0 L289.7,149.1 L292.3,149.8 L294.9,150.0 L297.5,149.8 L300.1,149.1 L302.7,148.0 L305.4,146.5 L308.0,144.6 L310.6,142.4 L313.2,139.7 L315.8,136.8 L318.5,133.5 L321.1,130.0 L323.7,126.3 L326.3,122.4 L328.9,118.3 L331.5,114.2 L334.2,110.0"/><text x="40" y="24" style="fill:var(--x)">sin 2x</text></g>
+            <g class="rv-4"><path class="gr2" d="M20.0,110.0 L22.6,105.8 L25.2,101.6 L27.9,97.5 L30.5,93.4 L33.1,89.3 L35.7,85.3 L38.3,81.3 L40.9,77.5 L43.6,73.7 L46.2,70.0 L48.8,66.4 L51.4,63.0 L54.0,59.7 L56.7,56.5 L59.3,53.4 L61.9,50.5 L64.5,47.8 L67.1,45.3 L69.7,42.9 L72.4,40.7 L75.0,38.7 L77.6,36.9 L80.2,35.3 L82.8,33.9 L85.4,32.7 L88.1,31.7 L90.7,31.0 L93.3,30.4 L95.9,30.1 L98.5,30.0 L101.2,30.1 L103.8,30.4 L106.4,31.0 L109.0,31.7 L111.6,32.7 L114.2,33.9 L116.9,35.3 L119.5,36.9 L122.1,38.7 L124.7,40.7 L127.3,42.9 L130.0,45.3 L132.6,47.8 L135.2,50.5 L137.8,53.4 L140.4,56.5 L143.0,59.7 L145.7,63.0 L148.3,66.4 L150.9,70.0 L153.5,73.7 L156.1,77.5 L158.8,81.3 L161.4,85.3 L164.0,89.3 L166.6,93.4 L169.2,97.5 L171.8,101.6 L174.5,105.8 L177.1,110.0 L179.7,114.2 L182.3,118.4 L184.9,122.5 L187.6,126.6 L190.2,130.7 L192.8,134.7 L195.4,138.7 L198.0,142.5 L200.6,146.3 L203.3,150.0 L205.9,153.6 L208.5,157.0 L211.1,160.3 L213.7,163.5 L216.3,166.6 L219.0,169.5 L221.6,172.2 L224.2,174.7 L226.8,177.1 L229.4,179.3 L232.1,181.3 L234.7,183.1 L237.3,184.7 L239.9,186.1 L242.5,187.3 L245.1,188.3 L247.8,189.0 L250.4,189.6 L253.0,189.9 L255.6,190.0 L258.2,189.9 L260.9,189.6 L263.5,189.0 L266.1,188.3 L268.7,187.3 L271.3,186.1 L273.9,184.7 L276.6,183.1 L279.2,181.3 L281.8,179.3 L284.4,177.1 L287.0,174.7 L289.7,172.2 L292.3,169.5 L294.9,166.6 L297.5,163.5 L300.1,160.3 L302.7,157.0 L305.4,153.6 L308.0,150.0 L310.6,146.3 L313.2,142.5 L315.8,138.7 L318.5,134.7 L321.1,130.7 L323.7,126.6 L326.3,122.5 L328.9,118.4 L331.5,114.2 L334.2,110.0"/><text x="120" y="24" style="fill:var(--y)">2 sin x</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-3">\[\sin2x:\ \ T=\frac{2\pi}2=\R{\pi}\]</div>
+          <div class="f md rv-4">\[2\sin x:\ \ E=\R{[-2;\,2]}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Отражения</p><h2 class="ttl">Минус и модуль</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[-f(x):\ \text{от оси } x\]</div>
+          <div class="f md rv-2">\[f(-x):\ \text{от оси } y\]</div>
+          <div class="f md rv-3">\[|f(x)|:\ \text{низ — вверх}\]</div>
+        </div>
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 260" aria-hidden="true" style="max-height:300px">
+            <g class="rv-4"><line class="ax" x1="10" y1="170" x2="370" y2="170"/><line class="ax" x1="190" y1="255" x2="190" y2="5"/><path class="base" d="M58.0,32.2 L62.4,46.5 L66.8,60.3 L71.2,73.6 L75.6,86.4 L80.0,98.8 L84.4,110.6 L88.8,122.0 L93.2,132.9 L97.6,143.3 L102.0,153.2 L106.4,162.6 L110.8,171.6 L115.2,180.1 L119.6,188.0 L124.0,195.6 L128.4,202.6 L132.8,209.1 L137.2,215.2 L141.6,220.7 L146.0,225.8 L150.4,230.4 L154.8,234.5 L159.2,238.1 L163.6,241.3 L168.0,243.9 L172.4,246.1 L176.8,247.8 L181.2,249.0 L185.6,249.8 L190.0,250.0 L194.4,249.8 L198.8,249.0 L203.2,247.8 L207.6,246.1 L212.0,243.9 L216.4,241.3 L220.8,238.1 L225.2,234.5 L229.6,230.4 L234.0,225.8 L238.4,220.7 L242.8,215.2 L247.2,209.1 L251.6,202.6 L256.0,195.5 L260.4,188.0 L264.8,180.1 L269.2,171.6 L273.6,162.6 L278.0,153.2 L282.4,143.3 L286.8,132.9 L291.2,122.0 L295.6,110.6 L300.0,98.8 L304.4,86.4 L308.8,73.6 L313.2,60.3 L317.6,46.5 L322.0,32.2"/><text x="300" y="30" style="fill:var(--muted)">x² − 4</text></g>
+            <g class="rv-5"><path class="gr" d="M58.0,32.2 L60.0,38.8 L62.0,45.2 L64.0,51.6 L66.0,57.8 L68.0,64.0 L70.0,70.0 L72.0,76.0 L74.0,81.8 L76.0,87.6 L78.0,93.2 L80.0,98.8 L82.0,104.2 L84.0,109.5 L86.0,114.8 L88.0,120.0 L90.0,125.0 L92.0,129.9 L94.0,134.8 L96.0,139.6 L98.0,144.2 L100.0,148.8 L102.0,153.2 L104.0,157.6 L106.0,161.8 L108.0,166.0 L110.0,170.0 L112.0,166.0 L114.0,162.2 L116.0,158.5 L118.0,154.8 L120.0,151.2 L122.0,147.8 L124.0,144.4 L126.0,141.2 L128.0,138.0 L130.0,135.0 L132.0,132.1 L134.0,129.2 L136.0,126.5 L138.0,123.8 L140.0,121.2 L142.0,118.8 L144.0,116.4 L146.0,114.2 L148.0,112.0 L150.0,110.0 L152.0,108.0 L154.0,106.2 L156.0,104.5 L158.0,102.8 L160.0,101.2 L162.0,99.8 L164.0,98.5 L166.0,97.2 L168.0,96.0 L170.0,95.0 L172.0,94.0 L174.0,93.2 L176.0,92.5 L178.0,91.8 L180.0,91.2 L182.0,90.8 L184.0,90.5 L186.0,90.2 L188.0,90.0 L190.0,90.0 L192.0,90.0 L194.0,90.2 L196.0,90.5 L198.0,90.8 L200.0,91.2 L202.0,91.8 L204.0,92.4 L206.0,93.2 L208.0,94.0 L210.0,95.0 L212.0,96.1 L214.0,97.2 L216.0,98.5 L218.0,99.8 L220.0,101.2 L222.0,102.8 L224.0,104.4 L226.0,106.2 L228.0,108.1 L230.0,110.0 L232.0,112.0 L234.0,114.2 L236.0,116.5 L238.0,118.8 L240.0,121.2 L242.0,123.8 L244.0,126.4 L246.0,129.2 L248.0,132.1 L250.0,135.0 L252.0,138.0 L254.0,141.2 L256.0,144.5 L258.0,147.8 L260.0,151.2 L262.0,154.8 L264.0,158.4 L266.0,162.2 L268.0,166.1 L270.0,170.0 L272.0,166.0 L274.0,161.8 L276.0,157.5 L278.0,153.2 L280.0,148.8 L282.0,144.2 L284.0,139.6 L286.0,134.8 L288.0,129.9 L290.0,125.0 L292.0,120.0 L294.0,114.8 L296.0,109.5 L298.0,104.2 L300.0,98.8 L302.0,93.2 L304.0,87.6 L306.0,81.8 L308.0,75.9 L310.0,70.0 L312.0,64.0 L314.0,57.8 L316.0,51.5 L318.0,45.2 L320.0,38.8 L322.0,32.2"/><text x="200" y="40" style="fill:var(--x)">|x² − 4|</text></g>
+          </svg>
+          <div class="f md rv-5">\[|x^2-4|,\ \ y(0)=\R4\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Всё вместе</p><h2 class="ttl">Сначала вынести множитель</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[y=A\cdot f\big(k(x-a)\big)+c\]</div>
+          <div class="f md rv-2">\[f(2x-4)=f\big(2(x-\G{2})\big)\]</div>
+          <p class="note rv-2">Сдвиг на \(2\), а не на \(4\).</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-3">\[2(x-1)^2-3\]</div>
+          <div class="f md rv-4">\[\to1,\quad\times2,\quad\downarrow3\]</div>
+          <div class="f big rv-5">\[\text{вершина }\R{(1;\,-3)}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Применения</p><h2 class="ttl">Квадрат и нейрон</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1">Квадратичная функция — сдвинутая парабола.</p>
+          <div class="f md rv-2">\[x^2-6x+5=(x-3)^2-4\]</div>
+          <div class="f md rv-3">\[\text{вершина }\R{(3;\,-4)}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[z=\frac{x-\mu}{\sigma}\]</div>
+          <div class="f md rv-5">\[\sigma(wx+b)=\sigma\big(w(x+\tfrac bw)\big)\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Парабола</p>
+          <div class="f sm rv-1">\[-2(x+3)^2+5\]</div>
+          <div class="f sm rv-2">\[\text{вершина }(-3;\,5)\]</div>
+          <div class="f md rv-3">\[y(-2)=\R3\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Корень</p>
+          <div class="f sm rv-4">\[\sqrt{x-4}+1\]</div>
+          <div class="f sm rv-5">\[\to4,\ \uparrow1\]</div>
+          <div class="f md rv-6">\[\text{старт }\R{(4;\,1)}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Нейрон</p>
+          <div class="f sm rv-7">\[\sigma(2x-6)\]</div>
+          <div class="f sm rv-8">\[=\sigma\big(2(x-3)\big)\]</div>
+          <div class="f sm rv-9">\[\text{центр }\R{x=3}\]</div>
+          <div class="f sm rv-10">\[\text{вдвое круче}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Снаружи и внутри</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>+c снаружи — вверх; x − a внутри — вправо</li>
+            <li class="rv-2"><span class="k">2</span>A снаружи — по вертикали; kx внутри — сжатие по горизонтали</li>
+            <li class="rv-3"><span class="k">3</span>Минус — отражения; модуль поднимает низ</li>
+            <li class="rv-4"><span class="k">4</span>Внутри скобки всё действует наоборот</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: one row per step ---------- */
+const PI=Math.PI,PIL=["0","π/4","π/2","3π/4","π"];
+const DQ={
+  shift:{head:["x","f(x) = x²","g(x + 2) = (x + 2 − 2)² + 1"],first:n=>num(n-2),row:n=>{const x=n-2;return[x*x,x*x+1]},lim:"g(x + 2) = f(x) + 1: точка (x; y) переехала в (x + 2; y + 1)",more:"Ещё x"},
+  sin:{head:["x","sin x","sin 2x"],first:n=>PIL[n],row:n=>{const x=n*PI/4;return[Math.sin(x),Math.sin(2*x)]},lim:"К x = π: sin x прошёл полкруга, sin 2x — полный круг",more:"Ещё точка"},
+  abs:{head:["x","f(x) = x² − 4","|f(x)|"],first:n=>num(n-3),row:n=>{const x=n-3,f=x*x-4;return[f,Math.abs(f)]},lim:"|f| оставляет неотрицательные значения и переворачивает отрицательные",more:"Ещё x"},
+  sq:{head:["x","x² − 6x + 5","(x − 3)² − 4"],first:n=>num(n+1),row:n=>{const x=n+1;return[x*x-6*x+5,(x-3)**2-4]},lim:"Столбцы совпадают; минимум −4 в x = 3, нули 1 и 5",more:"Ещё x"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,4)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- transformation widget: y = A·f(k(x − a)) + c ---------- */
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+const BASES={sq:["x²",x=>x*x],abs:["|x|",x=>Math.abs(x)],sqrt:["√x",x=>x<0?NaN:Math.sqrt(x)],sin:["sin x",x=>Math.sin(x)]};
+const KS=[-2,-1,-0.5,0.5,1,2,3];
+function sgn(v,d){return v<0?" − "+num(-v,d):" + "+num(v,d)}
+function makeTr(p,full){const svg=$("#"+p+"-svg"),X=x=>190+28*x,Y=y=>170-28*y;let base="sq";
+  for(let v=-6;v<=6;v++)S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(6),y2:Y(-4.6)},svg);
+  for(let v=-4;v<=6;v++)S("line",{class:"grid",x1:X(-6.5),x2:X(6.5),y1:Y(v),y2:Y(v)},svg);
+  S("line",{class:"ax",x1:X(-6.5),x2:X(6.5),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(6),y2:Y(-4.6)},svg);
+  const b0=S("path",{class:"base"},svg),g=S("path",{class:"gr"},svg),p0=S("circle",{class:"anchor0",r:6},svg),p1=S("circle",{class:"anchor1",r:7},svg);
+  const wrap=$("#"+p+"-base");for(const k in BASES){const b=H("button",{class:"btn sm",type:"button","aria-pressed":String(k===base)},"f = "+BASES[k][0]);
+    b.addEventListener("click",()=>{base=k;[...wrap.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()});wrap.append(b)}
+  const path=fn=>{let d="",pen=false;for(let i=0;i<=480;i++){const x=-6.5+i*13/480,y=fn(x);if(!isFinite(y)||y>6.2||y<-4.8){pen=false;continue}
+    d+=(pen?"L":"M")+X(x).toFixed(1)+","+Y(y).toFixed(1);pen=true}return d};
+  function draw(){const f=BASES[base][1],a=+$("#"+p+"-a").value,c=+$("#"+p+"-c").value,A=full?+$("#"+p+"-A").value:1,k=full?KS[+$("#"+p+"-k").value]:1;
+    setA(b0,{d:path(f)});setA(g,{d:path(x=>A*f(k*(x-a))+c)});
+    const y0=f(0),ax=a,ay=A*y0+c;setA(p0,{cx:X(0),cy:Y(y0)});setA(p1,{cx:X(ax),cy:Y(ay)});
+    $("#"+p+"-av").textContent=num(a,1);$("#"+p+"-cv").textContent=num(c,1);
+    if(full){$("#"+p+"-Av").textContent=num(A,1);$("#"+p+"-kv").textContent=num(k,1)}
+    const ks=k===1?"":k===-1?"−":num(k,1)+"·",xs="x"+(a?sgn(-a,1):""),inner=k===1||!a?ks+xs:ks+"("+xs+")";
+    $("#"+p+"-f").textContent="y = "+(A===1?"":A===-1?"−":num(A,1)+"·")+"f("+inner+")"+(c?sgn(c,1):"");
+    $("#"+p+"-p").textContent="("+num(ax,1)+"; "+num(ay,1)+")"}
+  for(const id of["a","c"].concat(full?["A","k"]:[]))$("#"+p+"-"+id).addEventListener("input",draw);draw()}
+makeTr("t1",false);makeTr("t2",true);
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Сдвиги","Растяжения","Отражения","Всё вместе","Применения","Итого: три примера","Итог"];
+const SEG=[
+{d:15.88,t:"Это урок о преобразованиях графиков. Зная график одной функции, мы получим графики целого семейства: сдвинем, растянем, отразим. Главное — понять, почему изменения внутри скобки действуют наоборот. Каждый шаг закрепим примером.",c:[["Зная график",1],["Каждый шаг",2]]},
+{d:17.55,t:"Прибавим к функции число цэ — каждая точка графика поднимется на цэ. А если заменить икс на икс минус а, график сдвинется вправо на а. Почему вправо, хотя стоит минус? Новая функция в точке икс плюс а делает то же, что старая в точке икс.",c:[["Прибавим",1],["А если заменить",2],["Почему вправо",3]]},
+{d:11.81,t:"Пример: икс минус два, в квадрате, плюс один. Это парабола икс в квадрате, сдвинутая на два вправо и на один вверх. Её вершина — точка два, один.",c:[["Пример",4],["Это парабола",5],["Её вершина",6]]},
+{d:13.24,t:"Растяжения. Умножим функцию на а — график растянется по вертикали в а раз. А если умножить икс на ка, график сожмётся по горизонтали в ка раз: снова внутри скобки всё наоборот.",c:[["Растяжения",1],["А если умножить",2]]},
+{d:11.47,t:"Пример: синус двух икс. Его период — пи, а не два пи: функция проходит полный круг вдвое быстрее. А два синуса икс колеблется от минус двух до двух.",c:[["Пример",3],["А два синуса",4]]},
+{d:14.11,t:"Отражения. Минус эф от икс отражает график относительно оси икс, а эф от минус икс — относительно оси игрек. Модуль эф от икс оставляет верхнюю часть графика и отражает нижнюю вверх.",c:[["Отражения",1],["а эф от минус",2],["Модуль",3]]},
+{d:12.04,t:"Пример: модуль икс в квадрате минус четыре. Парабола между минус двумя и двумя уходит под ось — эту часть отражаем вверх, и в нуле получается горб высотой четыре.",c:[["Пример",4],["эту часть",5]]},
+{d:12.67,t:"Все четыре преобразования вместе дают общий вид, который на экране. Опасная ловушка: эф от два икс минус четыре — это сдвиг на два, а не на четыре: двойку сначала выносим за скобку.",c:[["Все четыре",1],["Опасная ловушка",2]]},
+{d:13.24,t:"Пример: два на икс минус один, в квадрате, минус три. Сдвиг на один вправо, растяжение в два раза — парабола стала уже, — и сдвиг на три вниз. Вершина — один, минус три.",c:[["Пример",3],["Сдвиг",4],["Вершина",5]]},
+{d:14.84,t:"Зачем это нужно? Любую квадратичную функцию можно записать как сдвинутую параболу. Икс в квадрате минус шесть икс плюс пять — это икс минус три, в квадрате, минус четыре, а вершина — три, минус четыре.",c:[["Зачем",1],["Икс в квадрате минус шесть",2],["а вершина",3]]},
+{d:13.32,t:"В машинном обучении стандартизация данных — икс минус среднее, делённое на разброс, — это сдвиг и сжатие. А нейрон сигма от вэ икс плюс бэ — та же сигмоида, сжатая в вэ раз и сдвинутая.",c:[["В машинном",4],["А нейрон",5]]},
+{d:11.73,t:"Итого — три примера. Первый: минус два на икс плюс три, в квадрате, плюс пять. Вершина — минус три, пять, а при икс минус два значение равно трём.",c:[["Первый",1],["Вершина",2],["а при икс",3]]},
+{d:10.45,t:"Второй: корень из икс минус четыре, плюс один. График корня сдвинут на четыре вправо и на один вверх: он начинается в точке четыре, один.",c:[["Второй",4],["График корня",5],["он начинается",6]]},
+{d:12.12,t:"Третий — из машинного обучения: сигма от двух икс минус шести. Выносим двойку: два на икс минус три. Центр сигмоиды переехал в тройку, а переход стал вдвое круче.",c:[["Третий",7],["Выносим",8],["Центр",9],["а переход",10]]},
+{d:20.69,t:"Подведём итог. Плюс цэ снаружи — сдвиг вверх, минус а внутри — сдвиг вправо. Множитель снаружи растягивает по вертикали, внутри — сжимает по горизонтали. Минус отражает, модуль поднимает нижнюю часть. Внутри скобки всё действует наоборот. Решайте примеры на странице сами.",c:[["Плюс цэ",1],["Множитель",2],["Минус отражает",3],["Внутри скобки",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
