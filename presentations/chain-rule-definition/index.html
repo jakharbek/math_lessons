@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цепное правило: от определения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Third chain-rule page: the rigorous route. Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px;counter-reset:a}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · строго, от определения</p>
+  <h1>Цепное правило: от определения</h1>
+  <p class="lede">Ничего не берём на веру. Начинаем с определения производной и шаг за шагом выводим цепное правило для одной и для нескольких переменных. Каждый шаг закрепляем простыми примерами: один разобран по шагам, второй вы решаете сами, а страница проверяет каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 6 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Уроки о цепном правиле">
+    <a href="../chain-rule/index.html"><span>1 · Основной урок</span></a>
+    <a href="../chain-rule-examples/index.html"><span>2 · Ещё примеры</span></a>
+    <span class="here">3 · От определения</span>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Производная</a><a href="#p2"><b>2</b>Частные производные</a><a href="#p3"><b>3</b>Цепное правило</a>
+    <a href="#p4"><b>4</b>Для частных</a><a href="#p5"><b>5</b>Когда складывать</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Производная по определению</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p>Сдвинем аргумент на маленький шаг \(h\) и посмотрим, насколько изменилась функция. Отношение изменения функции к изменению аргумента — средняя скорость на отрезке. Если устремить \(h\) к нулю, получится скорость в одной точке.</p>
+    <div class="box"><p class="lbl">Определение</p>
+      <div class="f">\[f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}\]</div>
+      <div class="legend"><span>\(h\)</span><span>шаг аргумента, \(h\ne0\);</span><span>\(f(x+h)-f(x)\)</span><span>изменение функции \(\Delta f\);</span><span>\(\frac{\Delta f}{h}\)</span><span>наклон секущей; в пределе — наклон касательной.</span></div>
+    </div>
+    <p style="margin-top:14px">Если предел существует и конечен, функция называется <b>дифференцируемой</b> в точке \(x\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^2\) в точке \(x=3\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Найдите \(f'(3)\) по определению.</p>
+      <ol class="sol">
+        <li><div><p class="why">Подставляем сдвинутую точку и раскрываем квадрат:</p>\[f(3+h)=(3+h)^2=9+6h+h^2\]</div></li>
+        <li><div><p class="why">Вычитаем значение в самой точке, \(f(3)=9\):</p>\[f(3+h)-f(3)=6h+h^2\]</div></li>
+        <li><div><p class="why">Делим на \(h\). Это можно, потому что \(h\ne0\):</p>\[\frac{6h+h^2}{h}=6+h\]</div></li>
+        <li><div><p class="why">Устремляем \(h\to0\): слагаемое \(h\) исчезает.</p>\[f'(3)=\lim_{h\to0}(6+h)=\R{6}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sq" style="margin-top:0">
+      <h3>То же на числах</h3>
+      <p class="hint">Уменьшайте шаг и смотрите, к чему идёт отношение.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Таблица производных — каждая формула выведена из определения</h3>
+  <p class="col">Нажмите на строку, чтобы увидеть вывод. Три последние формулы используют «замечательные пределы» — их тоже можно проверить в таблице чисел.</p>
+  <div class="ftab">
+    <details><summary>\((c)'=0\)</summary><div class="d">\[\frac{c-c}{h}=0\ \Rightarrow\ (c)'=0\]<p>Константа не меняется — скорость изменения ноль.</p></div></details>
+    <details><summary>\((x)'=1\)</summary><div class="d">\[\frac{(x+h)-x}{h}=\frac hh=1\]</div></details>
+    <details><summary>\((x^2)'=2x\)</summary><div class="d">\[\frac{(x+h)^2-x^2}{h}=\frac{2xh+h^2}{h}=2x+h\ \xrightarrow[h\to0]{}\ 2x\]</div></details>
+    <details><summary>\((x^3)'=3x^2\)</summary><div class="d">\[\frac{(x+h)^3-x^3}{h}=\frac{3x^2h+3xh^2+h^3}{h}=3x^2+3xh+h^2\ \to\ 3x^2\]</div></details>
+    <details><summary>\((x^n)'=n\,x^{n-1}\)</summary><div class="d">\[(x+h)^n=x^n+n\,x^{n-1}h+\underbrace{\tbinom n2x^{n-2}h^2+\dots+h^n}_{\text{всё делится на }h^2}\]\[\frac{(x+h)^n-x^n}{h}=n\,x^{n-1}+h\cdot(\dots)\ \to\ n\,x^{n-1}\]<p>Здесь \(n\) — натуральное. Формула верна и для любых действительных \(n\) (при \(x>0\)), но это доказывается через логарифм.</p></div></details>
+    <details><summary>\(\left(\dfrac1x\right)'=-\dfrac1{x^2}\)</summary><div class="d">\[\frac{\frac1{x+h}-\frac1x}{h}=\frac{x-(x+h)}{x(x+h)\,h}=-\frac{1}{x(x+h)}\ \to\ -\frac1{x^2}\qquad(x\ne0)\]</div></details>
+    <details><summary>\((\sqrt x)'=\dfrac1{2\sqrt x}\)</summary><div class="d">\[\frac{\sqrt{x+h}-\sqrt x}{h}=\frac{(x+h)-x}{h\,(\sqrt{x+h}+\sqrt x)}=\frac1{\sqrt{x+h}+\sqrt x}\ \to\ \frac1{2\sqrt x}\qquad(x>0)\]<p>Приём: умножили и разделили на сопряжённое \(\sqrt{x+h}+\sqrt x\).</p></div></details>
+    <details><summary>\((e^x)'=e^x\)</summary><div class="d">\[\frac{e^{x+h}-e^x}{h}=e^x\cdot\frac{e^h-1}{h}\ \to\ e^x\cdot1\]<p>Используем замечательный предел \(\lim_{h\to0}\frac{e^h-1}h=1\): при \(h=0{,}001\) отношение равно \(1{,}0005\).</p></div></details>
+    <details><summary>\((\sin x)'=\cos x\)</summary><div class="d">\[\frac{\sin(x+h)-\sin x}{h}=\sin x\cdot\frac{\cos h-1}{h}+\cos x\cdot\frac{\sin h}{h}\ \to\ \sin x\cdot0+\cos x\cdot1\]<p>Формула синуса суммы и два предела: \(\frac{\sin h}h\to1\), \(\frac{\cos h-1}h\to0\). Аналогично \((\cos x)'=-\sin x\).</p></div></details>
+    <details><summary>\((\ln x)'=\dfrac1x\)</summary><div class="d">\[\frac{\ln(x+h)-\ln x}{h}=\frac1x\cdot\frac{\ln(1+u)}{u},\quad u=\frac hx\ \to\ \frac1x\cdot1\qquad(x>0)\]<p>Предел \(\frac{\ln(1+u)}u\to1\) — тот же, что для экспоненты, только «наоборот».</p></div></details>
+    <details><summary>\((u+v)'=u'+v',\quad (c\,u)'=c\,u'\)</summary><div class="d">\[\frac{(u+v)(x+h)-(u+v)(x)}{h}=\frac{u(x+h)-u(x)}{h}+\frac{v(x+h)-v(x)}{h}\ \to\ u'+v'\]</div></details>
+    <details><summary>\((u\,v)'=u'v+u\,v'\)</summary><div class="d">\[\frac{u(x+h)v(x+h)-u(x)v(x)}{h}=u(x+h)\cdot\frac{v(x+h)-v(x)}{h}+v(x)\cdot\frac{u(x+h)-u(x)}{h}\ \to\ u\,v'+v\,u'\]<p>Трюк: прибавили и вычли \(u(x+h)v(x)\). В разделе 5 мы увидим, что это правило — цепное правило с двумя путями.</p></div></details>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2+3x\), найдите \(f'(1)\) по определению</h3>
+    <p class="hint">Вводите числа, десятичная дробь — через запятую или точку. Следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">Чему равно \(f(1)\)?</p><p class="exp">\(f(1)=1+3=4\).</p></li>
+      <li data-ans="5"><p class="q">\(f(1+h)=(1+h)^2+3(1+h)=4+\square\cdot h+h^2\). Какое число стоит в квадратике?</p><p class="exp">\(1+2h+h^2+3+3h=4+5h+h^2\).</p></li>
+      <li data-ans="5.1"><p class="q">Значит, \(\frac{f(1+h)-f(1)}h=5+h\). Чему равно это отношение при \(h=0{,}1\)?</p><p class="exp">\(5+0{,}1=5{,}1\): секущая чуть круче касательной.</p></li>
+      <li data-ans="5"><p class="q">Чему равно \(f'(1)=\lim_{h\to0}(5+h)\)?</p><p class="exp">\(f'(1)=5\). Проверка по таблице: \((x^2+3x)'=2x+3=5\).</p></li>
+    </ol>
+    <p class="fin">Готово: вы нашли производную по определению.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Частные производные по определению</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <p>У функции двух переменных \(f(x,y)\) два «направления» изменения. Частная производная по \(x\) — это обычная производная, если <b>заморозить</b> \(y\): двигаем только \(x\) на шаг \(h\). По \(y\) — наоборот.</p>
+    <div class="box"><p class="lbl">Определение</p>
+      <div class="f">\[\X{\frac{\partial f}{\partial x}(x,y)=\lim_{h\to0}\frac{f(x+h,\ y)-f(x,y)}{h}}\qquad \Y{\frac{\partial f}{\partial y}(x,y)=\lim_{h\to0}\frac{f(x,\ y+h)-f(x,y)}{h}}\]</div>
+    </div>
+    <p style="margin-top:14px">Следствие: замороженная переменная ведёт себя как <b>константа</b>, поэтому работают все формулы из таблицы. Например, \(\frac{\partial}{\partial x}(x^2y)=y\cdot2x\): множитель \(y\) выносится как число.</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x,y)=x^2y\) в точке \((1;\,2)\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Найдите обе частные производные по определению. \(f(1,2)=1\cdot2=2\).</p>
+      <ol class="sol">
+        <li><div><p class="why"><span class="cx">По \(x\)</span>: двигаем \(x\), \(y=2\) заморожен.</p>\[\X{f(1+h,2)=(1+h)^2\cdot2=2+4h+2h^2}\]</div></li>
+        <li><div><p class="why">Вычитаем \(f(1,2)=2\) и делим на \(h\):</p>\[\X{\frac{4h+2h^2}{h}=4+2h\ \to\ \frac{\partial f}{\partial x}(1,2)=4}\]</div></li>
+        <li><div><p class="why"><span class="cy">По \(y\)</span>: двигаем \(y\), \(x=1\) заморожен.</p>\[\Y{f(1,2+h)=1^2\cdot(2+h)=2+h}\]</div></li>
+        <li><div><p class="why">Вычитаем и делим:</p>\[\Y{\frac{(2+h)-2}{h}=1\ \Rightarrow\ \frac{\partial f}{\partial y}(1,2)=1}\]</div></li>
+        <li><div><p class="why">Проверка «константой»: \(\X{\partial_x(x^2y)=2xy=4}\), \(\Y{\partial_y(x^2y)=x^2=1}\).</p>\[\R{\nabla f(1,2)=(4;\ 1)}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="part" style="margin-top:0">
+      <h3>Оба отношения на числах</h3>
+      <p class="hint">Первое идёт к 4, второе равно 1 при любом \(h\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x,y)=x\,y+y^2\) в точке \((3;\,1)\)</h3>
+    <p class="hint">Следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">Чему равно \(f(3,1)\)?</p><p class="exp">\(3\cdot1+1^2=4\).</p></li>
+      <li data-ans="1"><p class="q">Заморозьте \(y=1\): \(f(3+h,1)=(3+h)+1\). Чему равно \(\frac{f(3+h,1)-f(3,1)}{h}\)?</p><p class="exp">\(\frac{4+h-4}{h}=1\), значит \(\frac{\partial f}{\partial x}(3,1)=1\). Проверка: \(\partial_x(xy+y^2)=y=1\).</p></li>
+      <li data-ans="5.1"><p class="q">Заморозьте \(x=3\): \(f(3,1+h)=3(1+h)+(1+h)^2=4+5h+h^2\). Чему равно отношение при \(h=0{,}1\)?</p><p class="exp">\(\frac{5h+h^2}h=5+h=5{,}1\).</p></li>
+      <li data-ans="5"><p class="q">Чему равна \(\frac{\partial f}{\partial y}(3,1)\)?</p><p class="exp">Предел \(5+h\to5\). Проверка: \(\partial_y(xy+y^2)=x+2y=3+2=5\).</p></li>
+    </ol>
+    <p class="fin">Готово: \(\nabla f(3,1)=(1;\ 5)\).</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Цепное правило — прямо из определения</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p>Пусть \(z=f(x)\), а \(x=g(t)\). Сдвинем \(t\) на \(h\). Тогда \(x\) изменится на \(\Delta x=g(t+h)-g(t)\), а \(z\) — на \(\Delta z=f(x+\Delta x)-f(x)\). Умножим и разделим на \(\Delta x\):</p>
+    <div class="f">\[\frac{\Delta z}{h}=\X{\frac{\Delta z}{\Delta x}}\cdot\Y{\frac{\Delta x}{h}}\qquad(\Delta x\ne0)\]</div>
+    <p>При \(h\to0\) приращение \(\Delta x\to0\): дифференцируемая функция \(g\) непрерывна. Поэтому первая дробь стремится к \(\X{f'(x)}\), вторая — к \(\Y{g'(t)}\).</p>
+    <div class="box thm"><p class="lbl">Теорема · цепное правило</p>
+      <div class="f">\[\frac{dz}{dt}=\X{f'\big(g(t)\big)}\cdot\Y{g'(t)}\qquad\text{или}\qquad\frac{dz}{dt}=\X{\frac{dz}{dx}}\cdot\Y{\frac{dx}{dt}}\]</div>
+      <p class="say" style="margin-top:4px">Условия: \(g\) дифференцируема в точке \(t\), \(f\) дифференцируема в точке \(x=g(t)\). Внешняя производная берётся <b>в точке \(g(t)\)</b>.</p>
+    </div>
+    <details class="box warn" style="margin-top:12px"><summary><b>Строго: а если \(\Delta x=0\)?</b> (нажмите)</summary>
+      <p style="margin-top:8px">Тогда делить на \(\Delta x\) нельзя, а у некоторых функций \(\Delta x=0\) бывает при сколь угодно малых \(h\). Обход: введём вспомогательную функцию</p>
+      <div class="f">\[\varphi(k)=\begin{cases}\dfrac{f(x+k)-f(x)}{k}, & k\ne0,\\[6pt] f'(x), & k=0.\end{cases}\]</div>
+      <p>Она непрерывна в нуле, и при любом \(k\) верно \(f(x+k)-f(x)=\varphi(k)\cdot k\). Значит, \(\frac{\Delta z}{h}=\varphi(\Delta x)\cdot\frac{\Delta x}{h}\to f'(x)\cdot g'(t)\) — деления на \(\Delta x\) больше нет.</p>
+    </details>
+  </div>
+
+  <h3 class="sub">Разбор: \(z=x^2\), \(x=3t\), в точке \(t=1\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Найдите \(\frac{dz}{dt}(1)\) по цепному правилу и проверьте по определению.</p>
+      <ol class="sol">
+        <li><div><p class="why">Находим точку, в которой берём внешнюю производную:</p>\[x=g(1)=3\cdot1=3\]</div></li>
+        <li><div><p class="why">Внешняя производная в этой точке:</p>\[\X{\frac{dz}{dx}=2x=6}\]</div></li>
+        <li><div><p class="why">Внутренняя производная:</p>\[\Y{\frac{dx}{dt}=3}\]</div></li>
+        <li><div><p class="why">Перемножаем звенья:</p>\[\frac{dz}{dt}=\X{6}\cdot\Y{3}=\R{18}\]</div></li>
+        <li><div><p class="why">Проверка по определению: \(z(t)=(3t)^2=9t^2\).</p>\[\frac{9(1+h)^2-9}{h}=18+9h\ \to\ \R{18}\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="chain" style="margin-top:0">
+      <h3>Как дробь распадается на две</h3>
+      <p class="hint">\(\frac{\Delta z}{\Delta x}\to6\), \(\frac{\Delta x}{h}=3\) всегда, произведение \(\to18\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(z=(2t+1)^2\), найдите \(\frac{dz}{dt}\) при \(t=1\)</h3>
+    <p class="hint">Представьте как цепочку: \(z=x^2\), \(x=2t+1\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">Чему равно \(x\) при \(t=1\)?</p><p class="exp">\(x=2\cdot1+1=3\).</p></li>
+      <li data-ans="6"><p class="q">Внешняя производная \(\frac{dz}{dx}=2x\) в этой точке?</p><p class="exp">\(2\cdot3=6\).</p></li>
+      <li data-ans="2"><p class="q">Внутренняя производная \(\frac{dx}{dt}\)?</p><p class="exp">\((2t+1)'=2\).</p></li>
+      <li data-ans="12"><p class="q">Чему равно \(\frac{dz}{dt}\)?</p><p class="exp">\(6\cdot2=12\). Проверка раскрытием: \(z=4t^2+4t+1\), \(z'=8t+4=12\).</p></li>
+    </ol>
+    <p class="fin">Готово: производная сложной функции — произведение звеньев.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Цепное правило для частных производных</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <p>Теперь \(z=f(x,y)\), и обе переменные зависят от \(t\): \(x=x(t)\), \(y=y(t)\). При сдвиге \(t\) на \(h\) меняются сразу обе. Главный приём — менять их <b>по очереди</b>: сначала \(x\) при старом \(y\), потом \(y\) при новом \(x\).</p>
+    <div class="f">\[\Delta z=\X{\underbrace{f(x+\Delta x,\ y)-f(x,y)}_{\text{шаг A: сдвинули }x}}+\Y{\underbrace{f(x+\Delta x,\ y+\Delta y)-f(x+\Delta x,\ y)}_{\text{шаг B: сдвинули }y}}\]</div>
+    <p>Средние слагаемые взаимно уничтожаются, так что равенство точное. Делим каждый шаг на \(h\), домножая и деля на своё приращение:</p>
+    <div class="f">\[\frac{\Delta z}{h}=\X{\frac{\text{A}}{\Delta x}\cdot\frac{\Delta x}{h}}+\Y{\frac{\text{B}}{\Delta y}\cdot\frac{\Delta y}{h}}\ \xrightarrow[h\to0]{}\ \X{\frac{\partial f}{\partial x}\cdot\frac{dx}{dt}}+\Y{\frac{\partial f}{\partial y}\cdot\frac{dy}{dt}}\]</div>
+    <div class="box thm"><p class="lbl">Теорема · цепное правило для двух переменных</p>
+      <div class="f">\[\frac{dz}{dt}=\X{\frac{\partial f}{\partial x}\,\frac{dx}{dt}}+\Y{\frac{\partial f}{\partial y}\,\frac{dy}{dt}}\]</div>
+      <p class="say" style="margin-top:4px">Условия: \(x(t)\), \(y(t)\) дифференцируемы, частные производные \(f\) непрерывны рядом с точкой. Непрерывность нужна для шага B: там \(\partial f/\partial y\) берётся в сдвинутой точке \(x+\Delta x\), и она должна стремиться к значению в \((x,y)\).</p>
+    </div>
+    <p style="margin-top:14px"><b>Вот откуда сумма:</b> полное изменение складывается из двух шагов, и каждый шаг даёт своё слагаемое.</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(z=xy\), \(x=1+t\), \(y=2+3t\), в точке \(t=0\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Посчитаем шаги A и B на числах при \(h=0{,}1\), затем перейдём к пределу.</p>
+      <ol class="sol">
+        <li><div><p class="why">Точка и приращения: \(x=1\), \(y=2\); при \(h=0{,}1\):</p>\[\Delta x=0{,}1,\qquad\Delta y=0{,}3\]</div></li>
+        <li><div><p class="why"><span class="cx">Шаг A</span>: сдвигаем \(x\), \(y=2\) старый.</p>\[\X{f(1{,}1;\,2)-f(1;\,2)=2{,}2-2=0{,}2}\]</div></li>
+        <li><div><p class="why"><span class="cy">Шаг B</span>: сдвигаем \(y\), \(x=1{,}1\) уже новый.</p>\[\Y{f(1{,}1;\,2{,}3)-f(1{,}1;\,2)=2{,}53-2{,}2=0{,}33}\]</div></li>
+        <li><div><p class="why">Складываем и делим на \(h\):</p>\[\frac{\X{0{,}2}+\Y{0{,}33}}{0{,}1}=5{,}3\]</div></li>
+        <li><div><p class="why">В пределе: \(\partial_x(xy)=y=2\), \(\partial_y(xy)=x=1\), \(x'=1\), \(y'=3\).</p>\[\frac{dz}{dt}=\X{2\cdot1}+\Y{1\cdot3}=\R{5}\]</div></li>
+        <li><div><p class="why">Проверка: \(z(t)=(1+t)(2+3t)=2+5t+3t^2\), \(z'(0)=5\).</p>\[\R{5}\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="tele" style="margin-top:0">
+      <h3>Шаги A и B при уменьшении h</h3>
+      <p class="hint">\(A/h\to2\) — путь через \(x\); \(B/h\to3\) — путь через \(y\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(z=x+y^2\), \(x=2t\), \(y=t+1\), найдите \(\frac{dz}{dt}\) при \(t=0\)</h3>
+    <p class="hint">Следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">\(x(0)=0\). Чему равно \(y(0)\)?</p><p class="exp">\(y=0+1=1\).</p></li>
+      <li data-ans="1"><p class="q">\(\frac{\partial z}{\partial x}\) (заморозьте \(y\))?</p><p class="exp">\(\partial_x(x+y^2)=1\).</p></li>
+      <li data-ans="2"><p class="q">\(\frac{\partial z}{\partial y}=2y\) в точке?</p><p class="exp">\(2\cdot1=2\).</p></li>
+      <li data-ans="4"><p class="q">\(\frac{dx}{dt}=2\), \(\frac{dy}{dt}=1\). Чему равно \(\frac{dz}{dt}\)?</p><p class="exp">\(1\cdot2+2\cdot1=4\). Проверка: \(z=2t+(t+1)^2\), \(z'=2+2(t+1)=4\).</p></li>
+    </ol>
+    <p class="fin">Готово: два пути — два слагаемых.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Когда складывать?</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Правило</p>
+      <p>Нарисуйте граф зависимостей. <b>Каждый путь</b> от входа \(t\) к выходу \(z\) даёт <b>одно слагаемое</b>: произведение производных на рёбрах пути.</p>
+      <div class="f">\[\frac{dz}{dt}=\sum_{\text{пути}}\ \prod_{\text{рёбра пути}}\big(\text{производная ребра}\big)\]</div>
+    </div>
+    <ul class="sum" style="margin-top:14px">
+      <li style="--c:var(--accent)"><span>Путь один — суммы нет, только произведение.</span></li>
+      <li style="--c:var(--y)"><span>Переменная не зависит от \(t\) — ребра нет, слагаемого нет (оно было бы нулём).</span></li>
+      <li style="--c:var(--g)"><span>Прямая зависимость \(z\) от \(t\) — тоже путь, из одного ребра.</span></li>
+    </ul>
+  </div>
+  <div class="cases" id="cases"></div>
+
+  <h3 class="sub">Разбор: правило произведения — это цепное правило с двумя путями</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">\(z=x\cdot y\), где \(x=t\) и \(y=t\). Найдите \(\frac{dz}{dt}\) по путям.</p>
+      <ol class="sol">
+        <li><div><p class="why">Путей два: \(t\to x\to z\) и \(t\to y\to z\). Значит, слагаемых два.</p>\[\frac{dz}{dt}=\X{\frac{\partial z}{\partial x}\frac{dx}{dt}}+\Y{\frac{\partial z}{\partial y}\frac{dy}{dt}}\]</div></li>
+        <li><div><p class="why">Производные рёбер: \(\partial_x(xy)=y\), \(\partial_y(xy)=x\), \(x'=y'=1\).</p>\[\frac{dz}{dt}=\X{y\cdot1}+\Y{x\cdot1}=t+t=\R{2t}\]</div></li>
+        <li><div><p class="why">Проверка: \(z=t\cdot t=t^2\), и \((t^2)'=2t\).</p>\[\R{2t}\ \checkmark\]</div></li>
+        <li><div><p class="why">В общем виде: \(z=u(t)\,v(t)\) — два пути, через \(u\) и через \(v\).</p>\[(uv)'=\X{v\cdot u'}+\Y{u\cdot v'}\]</div></li>
+      </ol>
+    </div>
+    <div class="box" style="margin-top:0"><p class="lbl">Почему это важно</p>
+      <p>Если переменная входит в формулу <b>в нескольких местах</b>, каждое вхождение — отдельный путь. Можно мысленно дать каждому вхождению своё имя (\(x\) и \(y\) выше), продифференцировать по каждому и сложить. Так работают все правила дифференцирования — и так считает градиент любая библиотека машинного обучения.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(z=x\cdot y\), \(x=u^2\), \(u=t\), \(y=3t\), найдите \(\frac{dz}{dt}\) при \(t=1\)</h3>
+    <p class="hint">В точке \(t=1\): \(u=1\), \(x=1\), \(y=3\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Сколько путей ведёт от \(t\) к \(z\)?</p><p class="exp">Два: \(t\to u\to x\to z\) и \(t\to y\to z\).</p></li>
+      <li data-ans="6"><p class="q">Длинный путь: \(\frac{\partial z}{\partial x}\cdot\frac{dx}{du}\cdot\frac{du}{dt}=y\cdot2u\cdot1\). Чему он равен?</p><p class="exp">\(3\cdot2\cdot1=6\). Три ребра — три множителя.</p></li>
+      <li data-ans="3"><p class="q">Короткий путь: \(\frac{\partial z}{\partial y}\cdot\frac{dy}{dt}=x\cdot3\)?</p><p class="exp">\(1\cdot3=3\).</p></li>
+      <li data-ans="9"><p class="q">Чему равно \(\frac{dz}{dt}\)?</p><p class="exp">\(6+3=9\). Проверка: \(z=t^2\cdot3t=3t^3\), \(z'=9t^2=9\).</p></li>
+    </ol>
+    <p class="fin">Готово: путей два — слагаемых два, а длина пути — это число множителей.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: что ещё нужно знать</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Что</th><th>Формула</th><th>Комментарий</th></tr></thead>
+    <tbody>
+      <tr><td>Прямой путь — тоже путь</td><td>\(z=f(t,x(t)):\ \dfrac{dz}{dt}=\dfrac{\partial f}{\partial t}+\dfrac{\partial f}{\partial x}\dfrac{dx}{dt}\)</td><td>\(\frac{dz}{dt}\) — полная производная, \(\frac{\partial f}{\partial t}\) — частная. Это разные числа!</td></tr>
+      <tr><td>Длинная цепочка</td><td>\(\dfrac{dz}{dt}=\dfrac{dz}{dy}\cdot\dfrac{dy}{dx}\cdot\dfrac{dx}{dt}\)</td><td>Сколько рёбер — столько множителей.</td></tr>
+      <tr><td>Развилка (backprop)</td><td>\(\bar w=\sum_{\text{потомки }v}\bar v\cdot\dfrac{\partial v}{\partial w}\)</td><td>Считаем от выхода к входу; в развилке градиенты складываются.</td></tr>
+      <tr><td>Одна точка</td><td>\(f'\big(g(t)\big)\), а не \(f'(t)\)</td><td>Все производные берутся в одной и той же точке.</td></tr>
+      <tr><td>\(d\) или \(\partial\)</td><td>\(\dfrac{dz}{dt}\) vs \(\dfrac{\partial f}{\partial x}\)</td><td>\(\partial\) — остальные аргументы заморожены; \(d\) — всё меняется вместе с \(t\).</td></tr>
+      <tr><td>Условия</td><td>дифференцируемость</td><td>Для нескольких переменных достаточно непрерывности частных производных.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · прямой путь: \(z=t+x^2\), \(x=2t\), при \(t=1\)</h3>
+    <p class="hint">\(z\) зависит от \(t\) напрямую и через \(x\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">Чему равно \(x\) при \(t=1\)?</p><p class="exp">\(x=2\).</p></li>
+      <li data-ans="1"><p class="q">Прямой путь: \(\frac{\partial z}{\partial t}\) (\(x\) заморожен)?</p><p class="exp">\(\partial_t(t+x^2)=1\).</p></li>
+      <li data-ans="8"><p class="q">Путь через \(x\): \(\frac{\partial z}{\partial x}\cdot\frac{dx}{dt}=2x\cdot2\)?</p><p class="exp">\(4\cdot2=8\).</p></li>
+      <li data-ans="9"><p class="q">Полная производная \(\frac{dz}{dt}\)?</p><p class="exp">\(1+8=9\). Проверка: \(z=t+4t^2\), \(z'=1+8t=9\). Без прямого пути вышло бы 8 — ошибка.</p></li>
+    </ol>
+    <p class="fin">Готово: прямой путь нельзя забывать.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · длинная цепочка: \(z=3y\), \(y=x^2\), \(x=2t+1\), при \(t=0\)</h3>
+    <p class="hint">Один путь из трёх рёбер.</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">Чему равно \(x\) при \(t=0\)?</p><p class="exp">\(x=1\).</p></li>
+      <li data-ans="2"><p class="q">\(\frac{dy}{dx}=2x\) в этой точке?</p><p class="exp">\(2\).</p></li>
+      <li data-ans="12"><p class="q">\(\frac{dz}{dt}=\frac{dz}{dy}\cdot\frac{dy}{dx}\cdot\frac{dx}{dt}=3\cdot\square\cdot2\)?</p><p class="exp">\(3\cdot2\cdot2=12\). Проверка: \(z=3(2t+1)^2\), \(z'=12(2t+1)=12\).</p></li>
+    </ol>
+    <p class="fin">Готово: длинная цепочка — просто больше множителей.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · обратное распространение: \(L=(a+b)^2\), \(a=2w\), \(b=3w\), при \(w=1\)</h3>
+    <p class="hint">Введите \(s=a+b\). От \(s\) к \(w\) два пути — через \(a\) и через \(b\).</p>
+    <ol class="ask">
+      <li data-ans="5"><p class="q">Прямой проход: чему равно \(s=a+b\)?</p><p class="exp">\(a=2\), \(b=3\), \(s=5\).</p></li>
+      <li data-ans="10"><p class="q">Начинаем с выхода: \(\frac{dL}{ds}=2s\)?</p><p class="exp">\(10\).</p></li>
+      <li data-ans="20"><p class="q">Путь через \(a\): \(\frac{dL}{ds}\cdot\frac{\partial s}{\partial a}\cdot\frac{da}{dw}=10\cdot1\cdot2\)?</p><p class="exp">\(20\).</p></li>
+      <li data-ans="30"><p class="q">Путь через \(b\): \(10\cdot1\cdot3\)?</p><p class="exp">\(30\).</p></li>
+      <li data-ans="50"><p class="q">Градиент \(\frac{dL}{dw}\)?</p><p class="exp">\(20+30=50\). Проверка: \(L=(5w)^2=25w^2\), \(L'=50w=50\).</p></li>
+    </ol>
+    <p class="fin">Готово: так нейросеть считает градиент — в развилке вклады складываются.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--accent)">Производная — предел отношения приращений \(\frac{f(x+h)-f(x)}h\).</li>
+      <li style="--c:var(--x)">Частная производная — то же самое, когда остальные переменные заморожены.</li>
+      <li style="--c:var(--y)">Цепное правило: умножили и разделили на промежуточное приращение.</li>
+      <li style="--c:var(--g)">Сумма появляется, когда путей несколько: одно слагаемое на путь.</li>
+    </ul>
+    <div class="next"><a href="../chain-rule/index.html">Основной урок</a><a href="../chain-rule-examples/index.html">Ещё примеры</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок · строго</p>
+      <h2 class="hero">Цепное правило</h2>
+      <p class="sub">от определения — шаг за шагом</p>
+      <div class="f big rv-1" style="margin-top:36px">\[f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Производная по определению</p><h2 class="ttl">Предел отношения приращений</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f rv-1">\[f'(x)=\lim_{h\to0}\frac{\X{f(x+h)-f(x)}}{\Y{h}}\]</div>
+          <p class="note rv-2"><span style="color:var(--x)">сверху — изменение функции</span>, <span style="color:var(--y)">снизу — изменение аргумента</span></p>
+          <p class="note rv-3"><b>Скорость изменения в одной точке.</b></p>
+          <div class="f md rv-4">\[f(x)=x^2,\quad x=3\]</div>
+          <div class="f md rv-5">\[(3+h)^2=9+6h+h^2\]</div>
+          <div class="f md rv-6">\[\frac{6h+h^2}{h}=6+h\]</div>
+          <div class="f rv-7">\[f'(3)=\R{6}\]</div>
+        </div>
+        <div class="stack">
+          <table class="rv-8"><thead><tr><th>h</th><th>(f(3+h) − 9)/h</th></tr></thead>
+            <tbody><tr><td>1</td><td>7</td></tr><tr><td>0,1</td><td>6,1</td></tr><tr><td>0,01</td><td>6,01</td></tr><tr><td>0,001</td><td>6,001</td></tr></tbody></table>
+          <div class="f sm rv-9">\[(c)'=0,\quad (x)'=1,\quad (x^2)'=2x\]</div>
+          <div class="f sm rv-10">\[(x^n)'=n\,x^{n-1}\]</div>
+          <div class="f sm rv-11">\[(e^x)'=e^x,\quad (\sin x)'=\cos x,\quad (\ln x)'=\tfrac1x\]</div>
+          <p class="note rv-12">Все выводы — на странице.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Частные производные</p><h2 class="ttl">Остальные переменные заморожены</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\X{\frac{\partial f}{\partial x}=\lim_{h\to0}\frac{f(x+h,\,y)-f(x,y)}{h}}\]</div>
+          <p class="note rv-2">\(y\) <b>заморожен</b> — двигаем только \(x\)</p>
+          <div class="f md rv-3">\[\Y{\frac{\partial f}{\partial y}=\lim_{h\to0}\frac{f(x,\,y+h)-f(x,y)}{h}}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f=x^2y,\quad(1;\,2),\quad f(1,2)=2\]</div>
+          <div class="f md rv-5">\[\X{\frac{(1+h)^2\cdot2-2}{h}}\]</div>
+          <div class="f md rv-6">\[\X{=4+2h\ \to\ 4}\]</div>
+          <div class="f md rv-7">\[\Y{\frac{1\cdot(2+h)-2}{h}}\]</div>
+          <div class="f md rv-8">\[\Y{=1}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Цепное правило из определения</p><h2 class="ttl">Умножим и разделим на Δx</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[z=f(x),\qquad x=g(t)\]</div>
+          <div class="f md rv-2">\[\Delta x=g(t+h)-g(t),\quad \Delta z=f(x+\Delta x)-f(x)\]</div>
+          <div class="f rv-3">\[\frac{\Delta z}{h}=\X{\frac{\Delta z}{\Delta x}}\cdot\Y{\frac{\Delta x}{h}}\]</div>
+          <p class="note rv-4">\(h\to0\ \Rightarrow\ \Delta x\to0\)</p>
+          <div class="f rv-5">\[\frac{dz}{dt}=\X{f'(x)}\cdot\Y{g'(t)}\]</div>
+          <p class="note rv-6"><b>Производные звеньев перемножаются.</b></p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-7">\[z=x^2,\quad x=3t,\quad t=1\]</div>
+          <div class="f md rv-8">\[x=3\]</div>
+          <div class="f md rv-9">\[\X{\frac{dz}{dx}=2x=6}\]</div>
+          <div class="f md rv-10">\[\Y{\frac{dx}{dt}=3}\]</div>
+          <div class="f rv-11">\[\frac{dz}{dt}=\X6\cdot\Y3=\R{18}\]</div>
+          <div class="f sm rv-12">\[z=9t^2:\ \frac{9(1+h)^2-9}{h}=18+9h\to\R{18}\ \checkmark\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Цепное правило для частных</p><h2 class="ttl">Меняем переменные по очереди</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f rv-1">\[\Delta z=\X{\text A}+\Y{\text B}\]</div>
+          <div class="f sm rv-2">\[\X{\text A=f(x{+}\Delta x,\,y)-f(x,y)}\]</div>
+          <p class="note rv-2" style="margin-top:-8px"><span style="color:var(--x)">сдвинули \(x\), \(y\) старый</span></p>
+          <div class="f sm rv-3">\[\Y{\text B=f(x{+}\Delta x,\,y{+}\Delta y)-f(x{+}\Delta x,\,y)}\]</div>
+          <p class="note rv-3" style="margin-top:-8px"><span style="color:var(--y)">сдвинули \(y\), \(x\) новый</span></p>
+          <p class="note rv-4"><b>Полное изменение = сумма шагов.</b></p>
+          <div class="f sm rv-5">\[\frac{\Delta z}{h}=\X{\frac{\text A}{\Delta x}\frac{\Delta x}{h}}+\Y{\frac{\text B}{\Delta y}\frac{\Delta y}{h}}\]</div>
+          <div class="f md">\[\rv{6}{\X{\frac{\partial f}{\partial x}\frac{dx}{dt}}}\ \rv{7}{+\ \Y{\frac{\partial f}{\partial y}\frac{dy}{dt}}}\]</div>
+          <p class="note rv-8"><b>Вот откуда сумма.</b></p>
+        </div>
+        <div class="stack">
+          <div class="f sm rv-9">\[z=xy,\quad x=1+t,\quad y=2+3t,\quad t=0\]</div>
+          <div class="f sm rv-10">\[h=0{,}1:\quad \Delta x=0{,}1,\quad \Delta y=0{,}3\]</div>
+          <div class="f md rv-11">\[\X{\text A=2{,}2-2=0{,}2}\]</div>
+          <div class="f md rv-12">\[\Y{\text B=2{,}53-2{,}2=0{,}33}\]</div>
+          <div class="f md rv-13">\[\frac{0{,}53}{0{,}1}=5{,}3\]</div>
+          <div class="f rv-14">\[\frac{dz}{dt}=\X{2\cdot1}+\Y{1\cdot3}=\R5\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Когда складывать</p><h2 class="ttl">Одно слагаемое на каждый путь</h2>
+      <div class="body">
+        <div class="stack" style="gap:20px">
+          <div class="f rv-1">\[\frac{dz}{dt}=\sum_{\text{пути}}\ \prod_{\text{рёбра}}(\dots)\]</div>
+          <p class="note rv-2"><b>Путь один</b> — только произведение.</p>
+          <p class="note rv-3"><b>Путей несколько</b> — складываем вклады.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[z=x\cdot y,\qquad x=t,\quad y=t\]</div>
+          <div class="f rv-5">\[\frac{dz}{dt}=\X{y\cdot1}+\Y{x\cdot1}=2t\]</div>
+          <div class="f md rv-6">\[z=t^2\ \Rightarrow\ z'=2t\ \R{\checkmark}\]</div>
+          <div class="f md rv-7">\[(uv)'=\X{v\,u'}+\Y{u\,v'}\]</div>
+          <p class="note rv-7">правило произведения = два пути</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три вещи, которые нужно знать</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Прямой путь — тоже путь</p>
+          <div class="f sm rv-2">\[z=t+x^2,\ x=2t,\ t=1\]</div>
+          <div class="f sm rv-3">\[\frac{dz}{dt}=\G{1}+4\cdot2\]</div>
+          <div class="f md rv-4">\[=\R9\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-5">2 · Длинная цепочка</p>
+          <div class="f sm rv-6">\[z=3y,\ y=x^2,\ x=2t+1\]</div>
+          <div class="f sm rv-7">\[\frac{dz}{dt}=3\cdot2\cdot2\]</div>
+          <div class="f md rv-8">\[=\R{12}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-9">3 · Обратное распространение</p>
+          <div class="f sm rv-10">\[L=(a+b)^2,\ a=2w,\ b=3w\]</div>
+          <div class="f sm rv-11">\[s=5,\quad \frac{dL}{ds}=10\]</div>
+          <div class="f sm rv-12">\[\X{10\cdot2=20},\quad \Y{10\cdot3=30}\]</div>
+          <div class="f md rv-13">\[\frac{dL}{dw}=\R{50}\]</div>
+          <p class="note rv-14">в развилке градиенты складываются</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Цепное правило от определения</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Производная — предел отношения приращений</li>
+            <li class="rv-2"><span class="k">2</span>Частная — остальные переменные заморожены</li>
+            <li class="rv-3"><span class="k">3</span>Цепное правило — умножить и разделить на Δx</li>
+            <li class="rv-4"><span class="k">+</span>Сумма — когда путей несколько</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+
+/* ---------- h → 0 tables ---------- */
+const f2=(x,y)=>x*y;
+const DQ={
+  sq:{head:["h","f(3+h)","f(3+h) − f(3)","отношение"],row:h=>[(3+h)**2,(3+h)**2-9,((3+h)**2-9)/h],lim:"Отношение → 6 = f′(3)"},
+  part:{head:["h","по x: (f(1+h,2) − 2)/h","по y: (f(1,2+h) − 2)/h"],row:h=>[((1+h)**2*2-2)/h,((2+h)-2)/h],lim:"∂f/∂x → 4,  ∂f/∂y = 1"},
+  chain:{head:["h","Δx","Δz","Δz/Δx","Δx/h","Δz/h"],row:h=>{const dx=3*h,dz=(3+dx)**2-9;return[dx,dz,dz/dx,dx/h,dz/h]},lim:"Δz/Δx → 6,  Δx/h = 3,  Δz/h → 18"},
+  tele:{head:["h","A / h","B / h","Δz / h"],row:h=>{const x=1,y=2,X=1+h,Y=2+3*h,A=f2(X,y)-f2(x,y),B=f2(X,Y)-f2(X,y);return[A/h,B/h,(A+B)/h]},lim:"A/h = 2,  B/h → 3,  Δz/h → 5"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},"Уменьшить h в 10 раз"),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{const h=10**-n;tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,num(h)),...cfg.row(h).map(v=>H("td",null,num(v,8)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- §5: path diagrams ---------- */
+const CASES=[
+ {t:"Один путь",n:{t:[40,80],x:[160,80],z:[280,80]},e:[["t","x"],["x","z"]],p:[[0,1]],terms:["\\(\\dfrac{dz}{dx}\\dfrac{dx}{dt}\\)"]},
+ {t:"Два пути",n:{t:[40,80],x:[160,30],y:[160,130],z:[280,80]},e:[["t","x"],["x","z"],["t","y"],["y","z"]],p:[[0,1],[2,3]],terms:["\\(\\dfrac{\\partial z}{\\partial x}\\dfrac{dx}{dt}\\)","\\(\\dfrac{\\partial z}{\\partial y}\\dfrac{dy}{dt}\\)"]},
+ {t:"y не зависит от t",n:{t:[40,40],x:[160,40],y:[160,125],z:[280,80]},e:[["t","x"],["x","z"],["y","z"]],p:[[0,1]],terms:["\\(\\dfrac{\\partial z}{\\partial x}\\dfrac{dx}{dt}\\)"],note:"ребра t → y нет"},
+ {t:"Прямой путь",n:{t:[40,110],x:[160,35],z:[280,110]},e:[["t","x"],["x","z"],["t","z"]],p:[[0,1],[2]],terms:["\\(\\dfrac{\\partial f}{\\partial x}\\dfrac{dx}{dt}\\)","\\(\\dfrac{\\partial f}{\\partial t}\\)"]},
+ {t:"Пути разной длины",n:{t:[30,80],u:[115,30],x:[200,30],y:[150,130],z:[285,80]},e:[["t","u"],["u","x"],["x","z"],["t","y"],["y","z"]],p:[[0,1,2],[3,4]],terms:["\\(\\dfrac{\\partial z}{\\partial x}\\dfrac{dx}{du}\\dfrac{du}{dt}\\)","\\(\\dfrac{\\partial z}{\\partial y}\\dfrac{dy}{dt}\\)"]}];
+const host=$("#cases");
+for(const c of CASES){const svg=S("svg",{class:"dag",viewBox:"0 0 320 160","aria-hidden":"true"}),R=17,gs=[];
+  for(const [a,b] of c.e){const A=c.n[a],B=c.n[b],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,
+      x0=A[0]+ux*(R+3),y0=A[1]+uy*(R+3),x1=B[0]-ux*(R+12),y1=B[1]-uy*(R+12),hx=B[0]-ux*(R+3),hy=B[1]-uy*(R+3),g=S("g",{},svg);
+    S("line",{x1:x0,y1:y0,x2:x1,y2:y1},g);S("polygon",{points:hx+","+hy+" "+(x1-uy*5)+","+(y1+ux*5)+" "+(x1+uy*5)+","+(y1-ux*5)},g);gs.push(g)}
+  for(const k in c.n){S("circle",{cx:c.n[k][0],cy:c.n[k][1],r:R},svg);S("text",{x:c.n[k][0],y:c.n[k][1]},svg).textContent=k}
+  const terms=H("div",{class:"terms"},"\\(\\dfrac{dz}{dt}=\\)\u2009");c.terms.forEach((t,i)=>{if(i)terms.append(" + ");const s=H("span",{class:"term"});s.innerHTML=t;terms.append(s)});
+  const cnt=H("span",{class:"cnt"}),btn=H("button",{class:"btn sm",type:"button"},"Показать путь");let k=-1;
+  const set=()=>{gs.forEach(g=>g.classList.remove("on"));$$(".term",terms).forEach((s,i)=>s.classList.toggle("on",i===k));
+    if(k>=0)for(const i of c.p[k])gs[i].classList.add("on");cnt.textContent=k<0?"путей: "+c.p.length:"путь "+(k+1)+" из "+c.p.length};
+  btn.addEventListener("click",()=>{k=k+1>=c.p.length?-1:k+1;set()});
+  host.append(H("div",{class:"case"},H("h4",null,c.t),svg,terms,H("div",{class:"bar"},btn,cnt),c.note?H("p",{class:"meta"},c.note):null));set()}
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2,3],[4,5],[6,7,8],[9,10,11],[12,13],[14,15,16],[17]];
+const CH=["Вступление","Производная по определению","Частные производные","Цепное правило из определения","Цепное правило для частных","Когда складывать","Итого: три примера","Итог"];
+const SEG=[
+{d:15.386,t:"Это третий урок о цепном правиле — самый строгий. Мы ничего не будем брать на веру: начнём с определения производной и шаг за шагом дойдём до цепного правила для нескольких переменных. Каждый шаг закрепим простым примером, который решим сами.",c:[["Мы ничего",1],["Каждый шаг",2]]},
+{d:20.193,t:"Начнём с определения. Производная функции эф в точке икс — это предел отношения: эф от икс плюс аш минус эф от икс, делённое на аш, когда аш стремится к нулю. Сверху — изменение функции, снизу — изменение аргумента. Производная — это скорость изменения в одной точке.",c:[["Производная функции",1],["Сверху",2],["Производная — это скорость",3]]},
+{d:22.439,t:"Пример: эф от икс равно икс в квадрате, точка — три. Считаем: три плюс аш в квадрате — это девять плюс шесть аш плюс аш в квадрате. Вычитаем девять, делим на аш — остаётся шесть плюс аш. Когда аш стремится к нулю, получаем шесть. Таблица справа показывает то же самое на числах.",c:[["Пример",4],["Считаем",5],["Вычитаем девять",6],["Когда аш",7],["Таблица",8]]},
+{d:19.958,t:"Точно так же по определению выводятся все базовые формулы: производная константы — ноль, икса — единица, икс в квадрате — два икс, икс в степени эн — эн икс в степени эн минус один. Для экспоненты, синуса и логарифма нужны ещё замечательные пределы. Все выводы есть на странице.",c:[["производная константы",9],["икс в степени эн",10],["Для экспоненты",11],["Все выводы",12]]},
+{d:13.636,t:"Теперь функция двух переменных. Частная производная по икс — это то же определение, но игрек мы замораживаем: двигаем только икс на аш. Частная производная по игрек — наоборот: замораживаем икс.",c:[["Частная производная по икс",1],["игрек мы замораживаем",2],["Частная производная по игрек",3]]},
+{d:21.891,t:"Пример: эф равно икс в квадрате на игрек, точка один и два. По икс: один плюс аш в квадрате, умножить на два, минус два, и делим на аш. Получаем четыре плюс два аш — в пределе четыре. По игрек: один, умноженный на два плюс аш, минус два, делённое на аш, — ровно один.",c:[["Пример",4],["По икс",5],["Получаем",6],["По игрек",7],["ровно один",8]]},
+{d:21.238,t:"Теперь цепное правило — прямо из определения. Пусть зет зависит от икс, а икс — от тэ. Сдвинем тэ на аш: икс изменится на дельта икс, а зет — на дельта зет. Умножим и разделим на дельта икс: дельта зет на аш равно дельта зет на дельта икс, умноженное на дельта икс на аш.",c:[["Пусть зет",1],["Сдвинем тэ",2],["Умножим и разделим",3]]},
+{d:14.211,t:"Когда аш стремится к нулю, дельта икс тоже стремится к нулю. Первая дробь превращается в производную эф по икс, вторая — в производную икс по тэ. Это и есть цепное правило: производные звеньев перемножаются.",c:[["Когда аш",4],["Первая дробь",5],["Это и есть",6]]},
+{d:23.066,t:"Пример: зет равно икс в квадрате, икс равно три тэ, точка тэ равно единице. Тогда икс равен трём. Производная внешней функции — два икс, то есть шесть. Производная внутренней — три. Перемножаем: восемнадцать. Проверка по определению: зет равно девять тэ в квадрате, и предел даёт те же восемнадцать.",c:[["Пример",7],["Тогда икс",8],["Производная внешней",9],["Производная внутренней",10],["Перемножаем",11],["Проверка",12]]},
+{d:16.509,t:"Теперь зет зависит от двух переменных, и обе зависят от тэ. Главный приём — менять переменные по очереди. Сначала сдвигаем икс при старом игреке, потом сдвигаем игрек при новом иксе. Полное изменение зет — это сумма двух шагов.",c:[["Главный приём",1],["Сначала сдвигаем",2],["потом сдвигаем",3],["Полное изменение",4]]},
+{d:14.524,t:"Разделим каждый шаг на аш. Первый шаг даёт частную производную по икс, умноженную на скорость икс. Второй — частную производную по игрек, умноженную на скорость игрек. Вот откуда в цепном правиле берётся сумма.",c:[["Разделим",5],["Первый шаг",6],["Второй",7],["Вот откуда",8]]},
+{d:27.324,t:"Пример: зет равно икс на игрек, икс равно один плюс тэ, игрек — два плюс три тэ, в точке тэ равно нулю. Возьмём аш, равное одной десятой. Первый шаг даёт две десятых, второй — тридцать три сотых. Вместе — ноль пятьдесят три сотых, делим на аш — пять и три десятых. При аш, стремящемся к нулю, получаем ровно пять: два умножить на один плюс один умножить на три.",c:[["Пример",9],["Возьмём аш",10],["Первый шаг даёт",11],["второй",12],["Вместе",13],["При аш",14]]},
+{d:15.151,t:"Так когда же складывать? Правило простое: одно слагаемое на каждый путь от входа к выходу. Если путь один — только произведение, никакой суммы. Если переменная влияет на результат по нескольким путям — складываем вклады всех путей.",c:[["Правило простое",1],["Если путь один",2],["Если переменная",3]]},
+{d:20.846,t:"Красивый пример: зет равно икс на игрек, где и икс, и игрек равны тэ. Путей два, поэтому слагаемых два: игрек на один плюс икс на один — два тэ. А ведь зет — это тэ в квадрате, и его производная действительно два тэ. Правило производной произведения — это цепное правило с двумя путями.",c:[["Красивый пример",4],["Путей два",5],["А ведь",6],["Правило производной",7]]},
+{d:21.786,t:"Итого — три вещи, которые нужно знать. Первая: если зет зависит от тэ напрямую и ещё через икс, прямой путь — тоже путь. Пример: зет равно тэ плюс икс в квадрате, икс равно два тэ, в точке тэ равно единице. Прямой путь даёт единицу, путь через икс — восемь. Всего девять.",c:[["Первая",1],["Пример",2],["Прямой путь даёт",3],["Всего девять",4]]},
+{d:15.882,t:"Вторая: длинная цепочка — это просто больше множителей. Зет равно три игрек, игрек — икс в квадрате, икс — два тэ плюс один, в точке ноль. Множители: три, два и два. Произведение — двенадцать.",c:[["Вторая",5],["Зет равно",6],["Множители",7],["Произведение",8]]},
+{d:24.189,t:"Третья: так работает обратное распространение. Ошибка эль равна квадрату суммы а плюс бэ, где а равно два вэ, бэ — три вэ, вес равен единице. Сумма равна пяти, производная ошибки по сумме — десять. От суммы два пути к весу: через а даёт двадцать, через бэ — тридцать. Вместе — пятьдесят. В развилке градиенты складываются.",c:[["Третья",9],["Ошибка эль",10],["Сумма равна",11],["От суммы",12],["Вместе",13],["В развилке",14]]},
+{d:19.801,t:"Подведём итог. Производная — предел отношения приращений. Частная — то же самое, когда остальные переменные заморожены. Цепное правило получается делением и умножением на промежуточное приращение, а сумма появляется, когда путей несколько. Решайте примеры на странице сами — шаг за шагом.",c:[["Производная — предел",1],["Частная",2],["Цепное правило получается",3],["а сумма",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
