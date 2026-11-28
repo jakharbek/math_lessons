@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.2 Производная: от секущей к касательной</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 2.2 · презентация</p>
+  <h1>Производная: от секущей к касательной</h1>
+  <p class="lede">Производная — это мгновенная скорость изменения. Строим её с нуля и строго: средняя скорость и наклон секущей, предел при \(h\to0\), касательная, производная как новая функция, точка, где производной нет, и линейное приближение. В каждой части — разбор по шагам, таблица чисел, где \(h\) уменьшается в 10 раз, и задача, где вы вводите каждый промежуточный ответ. Текстовая версия темы — <a href="../../lessons/lesson_2_2/index.html">урок 2.2</a>.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../../lessons/lesson_2_2/index.html"><span>2.2 · Урок-текст</span></a>
+    <span class="here">2.2 · Презентация</span>
+    <a href="../differentiation-rules/index.html"><span>2.3 · Правила дифференцирования</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Средняя скорость</a><a href="#p2"><b>2</b>Определение</a><a href="#p3"><b>3</b>Производная как функция</a>
+    <a href="#p4"><b>4</b>Где производной нет</a><a href="#p5"><b>5</b>Линейное приближение</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Средняя скорость и секущая</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <p>Пусть величина \(f\) зависит от \(x\). Сдвинем аргумент от \(x_0\) на шаг \(h\ne0\). Функция изменится на \(\Delta f=f(x_0+h)-f(x_0)\).</p>
+    <div class="box"><p class="lbl">Средняя скорость изменения на \([x_0;\,x_0+h]\)</p>
+      <div class="f">\[\frac{\Delta f}{h}=\frac{f(x_0+h)-f(x_0)}{h}\]</div>
+      <p class="say" style="margin-top:4px">На графике это <span class="cx">наклон секущей</span> — прямой через точки \(\big(x_0,\,f(x_0)\big)\) и \(\big(x_0+h,\,f(x_0+h)\big)\). Если \(f\) — путь, а \(x\) — время, это средняя скорость за время \(h\).</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Секущая к параболе \(y=x^2\) в точке \(x_0=1\)</h3>
+    <p class="hint">Уменьшайте шаг \(h\): <span class="cx">секущая</span> поворачивается вокруг точки \((1;\,1)\) и прижимается к <span class="cr">касательной</span>. Её наклон \(2+h\) стремится к \(2\).</p>
+    <div class="two">
+      <svg class="pic" id="sec" viewBox="0 0 380 300" aria-label="Парабола, секущая и касательная"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="sh">h <input type="range" id="sh" min="0.05" max="1.5" step="0.05" value="1"><span class="num" id="shv"></span></label></div>
+        <div class="read">
+          <div class="row"><b>f(1) = 1, f(1 + h)</b><span class="num" id="s1"></span></div>
+          <div class="row"><b>Δf = f(1 + h) − f(1)</b><span class="num" id="s2"></span></div>
+          <div class="row cx"><b>наклон секущей Δf / h</b><span class="num" id="s3"></span></div>
+          <div class="row tot"><b>наклон касательной</b><span class="num cr">2</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: путь \(s(t)=t^2\) (метры, секунды). Средняя скорость на \([1;\,1+h]\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Считаем отношение \(\frac{s(1+h)-s(1)}{h}\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Путь в моменты \(1\) и \(1+h\):</p>\[s(1)=1,\qquad s(1+h)=1+2h+h^2\]</div></li>
+        <li><div><p class="why">Приращение пути:</p>\[\Delta s=2h+h^2\]</div></li>
+        <li><div><p class="why">Делим на время \(h\) (можно, ведь \(h\ne0\)):</p>\[\frac{\Delta s}{h}=2+h\]</div></li>
+        <li><div><p class="why">Чем меньше шаг, тем ближе к \(2\):</p>\[h=1:\ 3,\qquad h=0{,}1:\ 2{,}1,\qquad h\to0:\ \R2\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="avg" style="margin-top:0">
+      <h3>Средняя скорость при \(h\to0\)</h3>
+      <p class="hint">Отношение \(=2+h\): каждый раз оно ближе к \(2\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2\) на отрезке \([2;\,2{,}5]\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="6.25"><p class="q">\(f(2{,}5)\)?</p><p class="exp">\(2{,}5^2=6{,}25\).</p></li>
+      <li data-ans="2.25"><p class="q">\(\Delta f=f(2{,}5)-f(2)\)?</p><p class="exp">\(6{,}25-4=2{,}25\).</p></li>
+      <li data-ans="4.5"><p class="q">Наклон секущей \(\Delta f/h\) при \(h=0{,}5\)?</p><p class="exp">\(2{,}25/0{,}5=4{,}5\). В общем виде \(\frac{(2+h)^2-4}{h}=4+h\), при \(h=0{,}5\) это \(4{,}5\).</p></li>
+      <li data-ans="4"><p class="q">К чему стремится \(4+h\) при \(h\to0\)?</p><p class="exp">\(4\) — это наклон касательной в точке \(2\).</p></li>
+    </ol>
+    <p class="fin">Готово: средняя скорость — наклон секущей; при \(h\to0\) она становится мгновенной.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Определение и касательная</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение · производная в точке</p>
+      <div class="f">\[f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}\]</div>
+      <p class="say" style="margin-top:4px">Если этот предел существует и конечен, функцию называют <b>дифференцируемой</b> в точке \(x_0\). Другие обозначения: \(\frac{df}{dx}(x_0)\), \(y'(x_0)\).</p>
+    </div>
+    <div class="box"><p class="lbl">Касательная — предельное положение секущих</p>
+      <div class="f">\[y=f(x_0)+\R{f'(x_0)}\,(x-x_0)\]</div>
+      <p class="say" style="margin-top:4px">Прямая через точку графика \(\big(x_0,\,f(x_0)\big)\) с наклоном \(f'(x_0)\).</p>
+    </div>
+    <details class="box" style="margin-top:12px"><summary><b>Почему предел, а не просто \(h=0\)</b> (нажмите)</summary>
+      <p style="margin-top:8px">При \(h=0\) отношение превращается в \(\frac00\) — это не число. Поэтому \(h=0\) не подставляют. Порядок всегда один: пока \(h\ne0\), упрощаем дробь и сокращаем \(h\); потом смотрим, к чему стремится результат.</p>
+      <div class="f">\[\frac{(3+h)^2-9}{h}\ \overset{h\ne0}{=}\ 6+h\ \xrightarrow[h\to0]{}\ 6\]</div>
+    </details>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^2\), найти \(f'(3)\) и касательную</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">По определению, шаг за шагом.</p>
+      <ol class="sol">
+        <li><div><p class="why">Раскрываем квадрат:</p>\[f(3+h)=9+6h+h^2\]</div></li>
+        <li><div><p class="why">Вычитаем \(f(3)=9\) и делим на \(h\):</p>\[\frac{6h+h^2}{h}=6+h\]</div></li>
+        <li><div><p class="why">Переходим к пределу:</p>\[f'(3)=\lim_{h\to0}(6+h)=\R6\]</div></li>
+        <li><div><p class="why">Касательная \(y=f(3)+f'(3)(x-3)\):</p>\[y=9+6(x-3)=\R{6x-9}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sq" style="margin-top:0">
+      <h3>Проверка по определению</h3>
+      <p class="hint">\(f(3)=9\); отношение \(=6+h\to6\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2+x\), найдите \(f'(2)\) и касательную</h3>
+    <p class="hint">\(f(2+h)=6+5h+h^2\) — проверьте раскрытием скобок.</p>
+    <ol class="ask">
+      <li data-ans="6"><p class="q">\(f(2)\)?</p><p class="exp">\(4+2=6\).</p></li>
+      <li data-ans="5.1"><p class="q">Отношение \(\frac{f(2+h)-f(2)}{h}=5+h\). Чему оно равно при \(h=0{,}1\)?</p><p class="exp">\(5{,}1\).</p></li>
+      <li data-ans="5"><p class="q">\(f'(2)\)?</p><p class="exp">\(\lim_{h\to0}(5+h)=5\).</p></li>
+      <li data-ans="11"><p class="q">Касательная \(y=6+5(x-2)\). Чему равен \(y\) при \(x=3\)?</p><p class="exp">\(6+5=11\). А сама функция даёт \(f(3)=12\): касательная близка к графику только рядом с точкой касания.</p></li>
+    </ol>
+    <p class="fin">Готово: сначала сокращаем \(h\), потом переходим к пределу.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Производная как функция</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <p>Посчитаем предел не в одной точке, а при любом \(x\). Тогда каждому \(x\) соответствует число \(f'(x)\), то есть получается <b>новая функция</b> — производная.</p>
+    <div class="box"><p class="lbl">Из определения</p>
+      <div class="f">\[\frac{(x+h)^2-x^2}{h}=\frac{2xh+h^2}{h}=2x+h\ \to\ \R{2x}\]</div>
+      <div class="f">\[\frac{(x+h)^3-x^3}{h}=\frac{3x^2h+3xh^2+h^3}{h}=3x^2+3xh+h^2\ \to\ \R{3x^2}\]</div>
+      <p class="say" style="margin-top:4px">Функция \(f'(x)=2x\) сразу говорит наклон параболы в каждой точке: при \(x=-1\) он \(-2\), при \(x=0\) — \(0\) (вершина), при \(x=2\) — \(4\).</p>
+    </div>
+    <p style="margin-top:14px">Так же из определения выводится вся таблица (выводы остальных строк — в уроке <a href="../chain-rule-definition/index.html#p1">«Цепное правило: от определения»</a>):</p>
+    <div class="basic">
+      <span>\((c)'=0\)</span><span>\((x)'=1\)</span><span>\((x^n)'=n\,x^{n-1}\)</span><span>\(\left(\frac1x\right)'=-\frac1{x^2}\)</span>
+      <span>\((\sqrt x)'=\frac1{2\sqrt x}\)</span><span>\((e^x)'=e^x\)</span><span>\((\sin x)'=\cos x\)</span><span>\((\ln x)'=\frac1x\)</span>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=\dfrac1x\), найти \(f'(x)\) и \(f'(2)\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Здесь нужен общий знаменатель.</p>
+      <ol class="sol">
+        <li><div><p class="why">Отношение по определению:</p>\[\frac1h\left(\frac1{x+h}-\frac1x\right)\]</div></li>
+        <li><div><p class="why">Общий знаменатель \(x(x+h)\):</p>\[\frac1{x+h}-\frac1x=\frac{x-(x+h)}{x(x+h)}=\frac{-h}{x(x+h)}\]</div></li>
+        <li><div><p class="why">Делим на \(h\) и сокращаем (\(h\ne0\)):</p>\[-\frac1{x(x+h)}\ \to\ \R{-\frac1{x^2}}\]</div></li>
+        <li><div><p class="why">В точке \(x=2\):</p>\[f'(2)=-\frac14=\R{-0{,}25}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="recip" style="margin-top:0">
+      <h3>Проверка по определению</h3>
+      <p class="hint">\(f(2)=0{,}5\); отношение \(=-\frac1{2(2+h)}\to-0{,}25\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=\sqrt x\), найдите \(f'(4)\) по определению</h3>
+    <p class="hint">Отношение \(\frac{\sqrt{4+h}-2}{h}\). Приём: умножить числитель и знаменатель на \(\sqrt{4+h}+2\).</p>
+    <ol class="ask">
+      <li data-ans="5"><p class="q">Проверим, во что превращается числитель: чему равно \(\big(\sqrt{4+h}-2\big)\big(\sqrt{4+h}+2\big)\) при \(h=5\)?</p><p class="exp">\((3-2)(3+2)=5=h\). В общем случае \(\big(\sqrt{4+h}\big)^2-2^2=h\).</p></li>
+      <li data-ans="4"><p class="q">После сокращения на \(h\) отношение равно \(\frac1{\sqrt{4+h}+2}\). К чему стремится знаменатель при \(h\to0\)?</p><p class="exp">\(\sqrt4+2=4\).</p></li>
+      <li data-ans="0.25"><p class="q">\(f'(4)\)?</p><p class="exp">\(\frac14=0{,}25\).</p></li>
+      <li data-ans="0.1"><p class="q">Тот же приём при любом \(x\) даёт \((\sqrt x)'=\frac1{2\sqrt x}\). Чему это равно при \(x=25\)?</p><p class="exp">\(\frac1{2\cdot5}=0{,}1\).</p></li>
+    </ol>
+    <p class="fin">Готово: строка таблицы \((\sqrt x)'=\frac1{2\sqrt x}\) выведена из определения.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Где производной нет</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box warn"><p class="lbl">Излом: \(f(x)=|x|\) в точке \(0\)</p>
+      <div class="f">\[\frac{|0+h|-|0|}{h}=\frac{|h|}{h}=\begin{cases}\ \ \X1, & h>0,\\ \Y{-1}, & h<0.\end{cases}\]</div>
+      <p>Предел справа равен \(1\), слева \(-1\). Они разные, поэтому \(\lim_{h\to0}\) не существует: <b>\(f'(0)\) нет</b>. На графике — острый угол, единственной касательной нет.</p>
+    </div>
+    <div class="box thm"><p class="lbl">Теорема · дифференцируемость ⇒ непрерывность</p>
+      <p>Если \(f\) дифференцируема в точке \(x_0\), то она непрерывна в \(x_0\). Обратное <b>неверно</b>: \(|x|\) непрерывна в нуле, но производной там нет.</p>
+    </div>
+    <details class="box" style="margin-top:12px"><summary><b>Доказательство</b> (нажмите)</summary>
+      <div class="f">\[f(x_0+h)-f(x_0)=\frac{f(x_0+h)-f(x_0)}{h}\cdot h\ \xrightarrow[h\to0]{}\ f'(x_0)\cdot0=0\]</div>
+      <p>Значит, \(f(x_0+h)\to f(x_0)\) — это и есть непрерывность. ∎</p>
+    </details>
+    <p style="margin-top:14px">Ещё два случая. У \(\sqrt[3]x\) в нуле касательная вертикальна: отношение \(\frac{\sqrt[3]h}{h}=h^{-2/3}\to+\infty\), конечного предела нет. В нейросетях функция активации \(\mathrm{ReLU}(x)=\max(0,x)\) имеет излом в нуле; там производную по договорённости считают равной \(0\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: есть ли \(f'(0)\) у \(f(x)=|x|\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Смотрим отдельно на \(h>0\) и \(h<0\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Справа, \(h>0\): \(|h|=h\):</p>\[\frac{|h|}{h}=\X1\]</div></li>
+        <li><div><p class="why">Слева, \(h<0\): \(|h|=-h\):</p>\[\frac{|h|}{h}=\Y{-1}\]</div></li>
+        <li><div><p class="why">Односторонние пределы:</p>\[\lim_{h\to0^+}\frac{|h|}{h}=\X1,\qquad\lim_{h\to0^-}\frac{|h|}{h}=\Y{-1}\]</div></li>
+        <li><div><p class="why">Они разные — общего предела нет:</p>\[f'(0)\ \ \R{\text{не существует}}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="abs" style="margin-top:0">
+      <h3>Справа и слева</h3>
+      <p class="hint">Сколько ни уменьшай \(h\), справа отношение \(1\), слева \(-1\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=|x|\)</h3>
+    <p class="hint">Вне нуля модуль совпадает с \(x\) или с \(-x\), и производная там есть.</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">\(\frac{f(0+h)-f(0)}{h}\) при \(h=0{,}01\)?</p><p class="exp">\(\frac{0{,}01}{0{,}01}=1\).</p></li>
+      <li data-ans="-1"><p class="q">То же при \(h=-0{,}01\)?</p><p class="exp">\(\frac{0{,}01}{-0{,}01}=-1\).</p></li>
+      <li data-ans="1"><p class="q">\(f'(3)\)? Рядом с \(3\) функция равна \(x\).</p><p class="exp">\((x)'=1\).</p></li>
+      <li data-ans="-1"><p class="q">\(f'(-2)\)? Рядом с \(-2\) функция равна \(-x\).</p><p class="exp">\((-x)'=-1\).</p></li>
+    </ol>
+    <p class="fin">Готово: производная \(|x|\) есть везде, кроме нуля, хотя функция непрерывна всюду.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Линейное приближение</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Рядом с точкой функцию можно заменить касательной</p>
+      <div class="f">\[f(x_0+h)\approx f(x_0)+\R{f'(x_0)}\,h\]</div>
+    </div>
+    <p style="margin-top:14px"><b>Строго.</b> Обозначим ошибку замены \(r(h)=f(x_0+h)-f(x_0)-f'(x_0)\,h\). Она мала даже по сравнению с самим шагом:</p>
+    <div class="f">\[\frac{r(h)}{h}=\frac{f(x_0+h)-f(x_0)}{h}-f'(x_0)\ \xrightarrow[h\to0]{}\ 0\]</div>
+    <p>Это просто переписанное определение. Ни у какой другой прямой через точку графика такого свойства нет: при наклоне \(k\ne f'(x_0)\) то же отношение стремится к \(f'(x_0)-k\ne0\). Поэтому касательная — лучшее линейное приближение.</p>
+  </div>
+
+  <h3 class="sub">Разбор: приближённо найти \(\sqrt{4{,}1}\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">\(f(x)=\sqrt x\), \(x_0=4\), \(h=0{,}1\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Значение в удобной точке:</p>\[f(4)=2\]</div></li>
+        <li><div><p class="why">Производная \(\frac1{2\sqrt x}\) там же:</p>\[f'(4)=\frac14\]</div></li>
+        <li><div><p class="why">Приближение:</p>\[\sqrt{4{,}1}\approx2+\tfrac14\cdot0{,}1=\R{2{,}025}\]</div></li>
+        <li><div><p class="why">Сравним с точным значением:</p>\[\sqrt{4{,}1}=2{,}02485\ldots,\qquad r\approx0{,}00015\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="lin" style="margin-top:0">
+      <h3>Ошибка меньше шага</h3>
+      <p class="hint">Последний столбец — ошибка, делённая на \(h\). Она стремится к нулю.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: приближённо найдите \(3{,}1^2\)</h3>
+    <p class="hint">\(f(x)=x^2\), \(x_0=3\), \(h=0{,}1\).</p>
+    <ol class="ask">
+      <li data-ans="9"><p class="q">\(f(3)\)?</p><p class="exp">\(9\).</p></li>
+      <li data-ans="6"><p class="q">\(f'(3)\), если \(f'(x)=2x\)?</p><p class="exp">\(6\).</p></li>
+      <li data-ans="9.6"><p class="q">Приближение \(f(3)+f'(3)\cdot0{,}1\)?</p><p class="exp">\(9+0{,}6=9{,}6\).</p></li>
+      <li data-ans="9.61"><p class="q">Точное значение \(3{,}1^2\)?</p><p class="exp">\(9{,}61\).</p></li>
+      <li data-ans="0.01"><p class="q">Ошибка \(r\)?</p><p class="exp">\(0{,}01=h^2\): для параболы ошибка ровно \(h^2\), и \(r/h=h\to0\).</p></li>
+    </ol>
+    <p class="fin">Готово: касательная ошибается на величину порядка \(h^2\), а не \(h\).</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(\dfrac{f(x_0+h)-f(x_0)}{h}\)<span>средняя скорость = наклон секущей</span></div>
+    <div>\(f'(x_0)=\lim\limits_{h\to0}\dfrac{f(x_0+h)-f(x_0)}{h}\)<span>определение</span></div>
+    <div>\(y=f(x_0)+f'(x_0)(x-x_0)\)<span>касательная</span></div>
+    <div>\((x^n)'=n\,x^{n-1}\)<span>и вся таблица — из определения</span></div>
+    <div>\(f(x_0+h)\approx f(x_0)+f'(x_0)\,h\)<span>ошибка / \(h\to0\)</span></div>
+    <div>дифференцируема ⇒ непрерывна<span>обратное неверно: \(|x|\) в нуле</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">Сразу подставить \(h=0\) и получить \(\frac00\)</td><td>Сначала упростить и сократить \(h\), потом перейти к пределу</td></tr>
+      <tr><td class="bad">\((x+h)^2=x^2+h^2\)</td><td>\((x+h)^2=x^2+2xh+h^2\)</td></tr>
+      <tr><td class="bad">Путать \(f'(x_0)\) и \(f(x_0)\)</td><td>Производная — наклон, а не высота: \(f(3)=9\), но \(f'(3)=6\)</td></tr>
+      <tr><td class="bad">«Непрерывна — значит, есть производная»</td><td>\(|x|\) непрерывна в нуле, а производной там нет</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · по определению: \(f(x)=2x^2-3x\), найдите \(f'(1)\)</h3>
+    <p class="hint">Отношение \(\frac{f(1+h)-f(1)}{h}\).</p>
+    <ol class="ask">
+      <li data-ans="-1"><p class="q">\(f(1)\)?</p><p class="exp">\(2-3=-1\).</p></li>
+      <li data-ans="-0.88"><p class="q">\(f(1{,}1)=2\cdot1{,}21-3\cdot1{,}1\)?</p><p class="exp">\(2{,}42-3{,}3=-0{,}88\).</p></li>
+      <li data-ans="1.2"><p class="q">Отношение при \(h=0{,}1\): \(\frac{-0{,}88-(-1)}{0{,}1}\)?</p><p class="exp">\(1{,}2\). В общем виде \(f(1+h)=-1+h+2h^2\), отношение \(=1+2h\).</p></li>
+      <li data-ans="1"><p class="q">\(f'(1)=\lim_{h\to0}(1+2h)\)?</p><p class="exp">\(1\). Проверка по таблице: \(f'=4x-3=1\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · скорость: тело падает, путь \(s(t)=5t^2\) (м). Найдите скорость при \(t=2\) с</h3>
+    <p class="hint">Мгновенная скорость — производная пути по времени.</p>
+    <ol class="ask">
+      <li data-ans="20"><p class="q">\(s(2)\)?</p><p class="exp">\(5\cdot4=20\) м.</p></li>
+      <li data-ans="20.5"><p class="q">Средняя скорость на \([2;\,2{,}1]\), если \(s(2{,}1)=22{,}05\)?</p><p class="exp">\(\frac{22{,}05-20}{0{,}1}=20{,}5\) м/с.</p></li>
+      <li data-ans="20"><p class="q">Отношение \(=20+5h\). Мгновенная скорость \(s'(2)\)?</p><p class="exp">\(20\) м/с.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: ошибка \(L(w)=(w-3)^2\), вес \(w=1\)</h3>
+    <p class="hint">Градиентный спуск двигает вес против производной: \(w_{\text{новый}}=w-\eta\,L'(w)\), шаг обучения \(\eta=0{,}1\).</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">\(L(1)\)?</p><p class="exp">\((1-3)^2=4\).</p></li>
+      <li data-ans="-4"><p class="q">\(L(1+h)-L(1)=(h-2)^2-4=h^2-4h\). Значит, отношение \(=h-4\). Чему равна \(L'(1)\)?</p><p class="exp">\(-4\): если вес чуть увеличить, ошибка уменьшится.</p></li>
+      <li data-ans="1.4"><p class="q">Новый вес \(1-0{,}1\cdot(-4)\)?</p><p class="exp">\(1+0{,}4=1{,}4\).</p></li>
+      <li data-ans="2.56"><p class="q">\(L(1{,}4)\)?</p><p class="exp">\((1{,}4-3)^2=2{,}56\) — ошибка уменьшилась с \(4\).</p></li>
+    </ol>
+    <p class="fin">Готово: так обучаются модели — по производной ошибки.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>Средняя скорость — наклон секущей: \(\frac{f(x_0+h)-f(x_0)}{h}\).</span></li>
+      <li style="--c:var(--accent)"><span>Производная — предел этого отношения при \(h\to0\), наклон касательной.</span></li>
+      <li style="--c:var(--y)"><span>В изломе, как у \(|x|\) в нуле, производной нет, хотя функция непрерывна.</span></li>
+      <li style="--c:var(--r)"><span>Рядом с точкой \(f(x_0+h)\approx f(x_0)+f'(x_0)\,h\), и ошибка мала даже по сравнению с \(h\).</span></li>
+    </ul>
+    <div class="next"><a href="../../lessons/lesson_2_2/index.html">← 2.2 Урок-текст</a><a href="../differentiation-rules/index.html">2.3 Правила дифференцирования →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 2.2</p>
+      <h2 class="hero">Производная</h2>
+      <p class="sub">от секущей к касательной — строго и по шагам</p>
+      <div class="f big rv-1" style="margin-top:36px">\[f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Средняя скорость</p><h2 class="ttl">Наклон секущей</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-1"><line class="ax" x1="30" y1="270" x2="410" y2="270"/><line class="ax" x1="40" y1="285" x2="40" y2="20"/><path class="crv" d="M40.0,270.0 L47.6,269.9 L55.1,269.6 L62.7,269.1 L70.2,268.4 L77.8,267.5 L85.4,266.3 L92.9,265.0 L100.5,263.5 L108.1,261.8 L115.6,259.8 L123.2,257.7 L130.8,255.4 L138.3,252.8 L145.9,250.1 L153.4,247.1 L161.0,244.0 L168.6,240.6 L176.1,237.1 L183.7,233.3 L191.2,229.3 L198.8,225.2 L206.4,220.8 L213.9,216.2 L221.5,211.4 L229.1,206.5 L236.6,201.3 L244.2,195.9 L251.7,190.3 L259.3,184.5 L266.9,178.5 L274.4,172.3 L282.0,165.9 L289.6,159.3 L297.1,152.5 L304.7,145.4 L312.2,138.2 L319.8,130.8 L327.4,123.2 L334.9,115.4 L342.5,107.3 L350.1,99.1 L357.6,90.6 L365.2,82.0 L372.8,73.2 L380.3,64.1 L387.9,54.9 L395.4,45.4 L403.0,35.7"/><text x="395" y="290">x</text></g>
+            <g class="rv-2"><line class="sec" x1="130" y1="278" x2="385" y2="74"/><circle class="ptq" cx="340" cy="110" r="7"/><text x="285" y="78" style="fill:var(--x)">h = 1</text></g>
+            <g class="rv-3"><line class="sec2" x1="130" y1="270" x2="400" y2="90"/><circle class="ptq" cx="265" cy="180" r="7" style="fill:var(--y)"/><text x="282" y="216" style="fill:var(--y)">h = 0,5</text></g>
+            <g class="rv-4"><line class="tan" x1="130" y1="262" x2="400" y2="118"/><text x="300" y="250" style="fill:var(--r)">касательная</text></g>
+            <g class="rv-1"><circle class="pt" cx="190" cy="230" r="7"/><text x="160" y="222">x₀</text></g>
+          </svg>
+          <p class="note rv-2">\(\dfrac{f(x_0+h)-f(x_0)}{h}\) — наклон секущей</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[s=t^2:\quad\frac{(1+h)^2-1}{h}\]</div>
+          <div class="f md rv-6">\[=\frac{2h+h^2}{h}=2+h\]</div>
+          <div class="f md rv-7">\[h=1:\ 3,\qquad h=0{,}1:\ 2{,}1\]</div>
+          <div class="f big rv-8">\[h\to0:\quad\R2\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Определение</p><h2 class="ttl">Предел наклонов</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f rv-1">\[f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}\]</div>
+          <p class="note rv-2">Предел есть — функция <b>дифференцируема</b> в \(x_0\).</p>
+          <p class="note rv-3"><b>Касательная:</b></p>
+          <div class="f md rv-3">\[y=f(x_0)+f'(x_0)\,(x-x_0)\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f=x^2,\quad x_0=3\]</div>
+          <div class="f md rv-5">\[(3+h)^2=9+6h+h^2\]</div>
+          <div class="f md rv-6">\[\frac{6h+h^2}{h}=6+h\ \to\ \R6\]</div>
+          <div class="f big rv-7">\[y=\R{6x-9}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Производная как функция</p><h2 class="ttl">Наклон в каждой точке</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\frac{(x+h)^2-x^2}{h}=2x+h\ \to\ \R{2x}\]</div>
+          <div class="f md rv-2">\[(x^3)'=\R{3x^2}\]</div>
+          <div class="f sm rv-3">\[f'(x)=2x:\quad f'(-1)=-2,\ \ f'(0)=0,\ \ f'(2)=4\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[\frac1h\left(\frac1{x+h}-\frac1x\right)=\frac{-h}{x(x+h)\,h}\]</div>
+          <div class="f md rv-5">\[=-\frac1{x(x+h)}\ \to\ \R{-\frac1{x^2}}\]</div>
+          <div class="f big rv-6">\[x=2:\quad\R{-\tfrac14}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Где производной нет</p><h2 class="ttl">Излом</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 420 260" aria-hidden="true" style="max-height:300px">
+            <g class="rv-1"><line class="ax" x1="20" y1="225" x2="400" y2="225"/><line class="ax" x1="210" y1="245" x2="210" y2="20"/><path class="crv thin" d="M35,50 L210,225 L385,50"/><text x="222" y="250">0</text><text x="60" y="40" style="fill:var(--ink)">y = |x|</text></g>
+            <g class="rv-2"><path class="bx" d="M210,225 L385,50"/><text x="300" y="185" style="fill:var(--x)">наклон +1</text></g>
+            <g class="rv-3"><path class="by" d="M35,50 L210,225"/><text x="40" y="185" style="fill:var(--y)">наклон −1</text></g>
+            <circle class="pt rv-1" cx="210" cy="225" r="7"/>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-2">\[h>0:\quad\frac{|h|}{h}=\X1\]</div>
+          <div class="f md rv-3">\[h<0:\quad\frac{|h|}{h}=\Y{-1}\]</div>
+          <div class="f md rv-4">\[f'(0)\ \ \R{\text{нет}}\]</div>
+          <p class="note rv-5"><b>Непрерывна</b>, но не дифференцируема. Обратное верно: есть производная ⇒ непрерывна.</p>
+          <p class="note rv-6">Так же устроена ReLU \(=\max(0,x)\) в нуле.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Линейное приближение</p><h2 class="ttl">Касательная вместо функции</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[f(x_0+h)\approx f(x_0)+f'(x_0)\,h\]</div>
+          <p class="note rv-2"><b>Строго:</b> ошибка мала даже по сравнению с шагом:</p>
+          <div class="f md rv-2">\[\frac{r(h)}{h}\ \to\ 0\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-3">\[\sqrt{4{,}1}=\,?\]</div>
+          <div class="f md rv-4">\[f(4)=2,\qquad f'(4)=\tfrac14\]</div>
+          <div class="f big rv-5">\[\approx2+\tfrac14\cdot0{,}1=\R{2{,}025}\]</div>
+          <div class="f md rv-6">\[\text{точно: }2{,}02485\ldots\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · По определению</p>
+          <div class="f sm rv-1">\[f=2x^2-3x,\ x_0=1\]</div>
+          <div class="f sm rv-2">\[\frac{f(1+h)-f(1)}{h}=1+2h\]</div>
+          <div class="f md rv-3">\[f'(1)=\R1\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Скорость</p>
+          <div class="f sm rv-4">\[s=5t^2,\ t=2\]</div>
+          <div class="f sm rv-5">\[[2;\,2{,}1]:\ 20{,}5\ \text{м/с}\]</div>
+          <div class="f md rv-6">\[20+5h\ \to\ \R{20}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Градиентный спуск</p>
+          <div class="f sm rv-7">\[L=(w-3)^2,\ w=1\]</div>
+          <div class="f sm rv-8">\[L'(1)=-4\]</div>
+          <div class="f sm rv-9">\[w=1-0{,}1\cdot(-4)=1{,}4\]</div>
+          <div class="f md rv-10">\[L:\ 4\ \to\ \R{2{,}56}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Что такое производная</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>Предел наклонов секущих — наклон касательной</li>
+            <li class="rv-2"><span class="k">2</span>В каждой точке — новая функция f′(x)</li>
+            <li class="rv-3"><span class="k">3</span>В изломе производной нет, хотя функция непрерывна</li>
+            <li class="rv-4"><span class="k">4</span>Рядом с точкой: f(x₀ + h) ≈ f(x₀) + f′(x₀)·h</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- h → 0 tables ---------- */
+const DQ={
+  avg:{head:["h","s(1+h)","(s(1+h) − 1)/h"],row:h=>[(1+h)**2,((1+h)**2-1)/h],lim:"Отношение → 2 — мгновенная скорость при t = 1"},
+  sq:{head:["h","f(3+h)","(f(3+h) − 9)/h"],row:h=>[(3+h)**2,((3+h)**2-9)/h],lim:"Отношение → 6 = f′(3)"},
+  recip:{head:["h","f(2+h)","(f(2+h) − 0,5)/h"],row:h=>[1/(2+h),(1/(2+h)-.5)/h],lim:"Отношение → −0,25 = −1/x² при x = 2"},
+  abs:{head:["h","справа: |h| / h","слева: |−h| / (−h)"],row:h=>[Math.abs(h)/h,Math.abs(-h)/(-h)],lim:"Справа всегда 1, слева −1: общего предела нет"},
+  lin:{head:["h","√(4+h)","2 + h/4","ошибка / h"],row:h=>[Math.sqrt(4+h),2+h/4,(Math.sqrt(4+h)-2-h/4)/h],lim:"Ошибка / h → 0: касательная — лучшее линейное приближение"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},"Уменьшить h в 10 раз"),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{const h=10**-n;tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,num(h)),...cfg.row(h).map(v=>H("td",null,num(v,8)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- secant to y = x² at x0 = 1 ---------- */
+(()=>{const svg=$("#sec"),X=x=>40+100*x,Y=y=>275-30*y,f=x=>x*x;
+  S("line",{class:"ax",x1:X(-.35),y1:Y(0),x2:X(3.3),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),y1:Y(-.5),x2:X(0),y2:Y(8.9)},svg);
+  let d="";for(let i=0;i<=64;i++){const x=-.3+i*3.25/64;d+=(i?"L":"M")+X(x).toFixed(1)+","+Y(f(x)).toFixed(1)}
+  S("path",{class:"crv",d},svg);
+  S("line",{class:"tan",x1:X(.4),y1:Y(-.2),x2:X(3.2),y2:Y(5.4)},svg);
+  const sec=S("line",{class:"sec"},svg),gv=S("line",{class:"dash"},svg),gh=S("line",{class:"dash"},svg);
+  S("circle",{class:"pt",cx:X(1),cy:Y(1),r:6},svg);const q=S("circle",{class:"ptq",r:6},svg);
+  const lq=S("text",{},svg),lh=S("text",{"text-anchor":"middle"},svg),ldf=S("text",{},svg);
+  function draw(){const h=+$("#sh").value,m=2+h,x1=1+h,y1=f(x1),xs=Math.max(.3,1-1.6/m),xe=Math.min(3.25,1+7.9/m);
+    for(const[k,v]of Object.entries({x1:X(xs),y1:Y(1+m*(xs-1)),x2:X(xe),y2:Y(1+m*(xe-1))}))sec.setAttribute(k,v);
+    for(const[k,v]of Object.entries({x1:X(1),y1:Y(1),x2:X(x1),y2:Y(1)}))gh.setAttribute(k,v);
+    for(const[k,v]of Object.entries({x1:X(x1),y1:Y(1),x2:X(x1),y2:Y(y1)}))gv.setAttribute(k,v);
+    q.setAttribute("cx",X(x1));q.setAttribute("cy",Y(y1));
+    lh.setAttribute("x",X(1+h/2));lh.setAttribute("y",Y(1)+18);lh.textContent="h";
+    ldf.setAttribute("x",X(x1)+8);ldf.setAttribute("y",(Y(1)+Y(y1))/2+5);ldf.textContent="Δf";
+    lq.setAttribute("x",60);lq.setAttribute("y",30);lq.textContent="наклон секущей "+num(m,2);lq.setAttribute("style","fill:var(--x)");
+    $("#shv").textContent=num(h,2);$("#s1").textContent=num(y1,4);$("#s2").textContent=num(y1-1,4);$("#s3").textContent=num(m,4)}
+  $("#sh").addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Средняя скорость","Определение","Производная как функция","Где производной нет","Линейное приближение","Итого: три примера","Итог"];
+const SEG=[
+{d:20.61,t:"Это урок о производной — с самого начала и строго. Мы начнём со средней скорости и наклона секущей, перейдём к пределу и получим определение производной. Потом посчитаем производные по определению, найдём точку, где производной нет, и научимся заменять функцию касательной. Каждый шаг закрепим примером, который решим сами.",c:[["перейдём к пределу",1],["Каждый шаг",2]]},
+{d:18.05,t:"Начнём со средней скорости. Пусть функция эф зависит от икс, и мы сдвигаем аргумент от икс ноль на шаг аш. Отношение приращения функции к шагу — это наклон секущей, прямой через две точки графика. Чем меньше шаг, тем ближе секущая прижимается к касательной.",c:[["Пусть функция",1],["Отношение приращения",2],["Чем меньше шаг",3],["прижимается к касательной",4]]},
+{d:23.17,t:"Пример: путь эс равен тэ в квадрате. Средняя скорость на отрезке от единицы до один плюс аш — это один плюс аш, в квадрате, минус один, делённое на аш. Получается два плюс аш. При шаге один — три, при шаге одна десятая — два и одна десятая. А когда аш стремится к нулю, остаётся ровно два.",c:[["Пример",5],["Получается два плюс аш",6],["При шаге один",7],["А когда аш",8]]},
+{d:28.6,t:"Теперь определение. Производная эф в точке икс ноль — это предел отношения эф от икс ноль плюс аш минус эф от икс ноль к шагу аш, когда аш стремится к нулю. Если этот предел существует, функцию называют дифференцируемой в точке. Геометрически производная — наклон касательной, а уравнение касательной: игрек равно эф от икс ноль плюс эф штрих, умноженное на икс минус икс ноль.",c:[["Производная эф",1],["Если этот предел",2],["Геометрически",3]]},
+{d:19.96,t:"Пример: эф равно икс в квадрате, точка три. Три плюс аш, в квадрате, — это девять плюс шесть аш плюс аш в квадрате. Вычитаем девять и делим на аш: шесть плюс аш. Предел — шесть. Касательная в этой точке: игрек равно шесть икс минус девять.",c:[["Пример",4],["Три плюс аш",5],["Вычитаем девять",6],["Касательная",7]]},
+{d:23.64,t:"Если считать предел не в одной точке, а в любой, производная становится новой функцией. Для икс в квадрате отношение равно два икс плюс аш, и производная — два икс. Так же для икс в кубе получается три икс в квадрате. Функция два икс сразу говорит наклон в каждой точке: в минус единице — минус два, в нуле — ноль, в двойке — четыре.",c:[["Для икс в квадрате",1],["Так же для",2],["Функция два икс",3]]},
+{d:19.49,t:"Теперь единица, делённая на икс. Приводим к общему знаменателю: в числителе остаётся минус аш. Делим на аш и получаем минус единицу, делённую на икс, умноженное на икс плюс аш. В пределе — минус один на икс в квадрате. В точке два это минус одна четвёртая.",c:[["Теперь единица",4],["Делим на аш",5],["В точке два",6]]},
+{d:17.32,t:"Бывает ли так, что производной нет? Возьмём модуль икс в нуле. Справа, при положительном аш, отношение равно единице. Слева, при отрицательном аш, — минус единице. Односторонние пределы разные, значит, общего предела нет, и производной в нуле нет.",c:[["Возьмём модуль",1],["Справа",2],["Слева",3],["Односторонние",4]]},
+{d:19.49,t:"При этом модуль непрерывен: график не рвётся, у него только излом. Значит, из непрерывности дифференцируемость не следует. Обратное верно: если производная есть, функция непрерывна. Такой же излом у функции активации ReLU в нейросетях; в нуле её производную по договорённости считают нулём.",p:"При этом модуль непрерывен: график не рвётся, у него только излом. Значит, из непрерывности дифференцируемость не следует. Обратное верно: если производная есть, функция непрерывна. Такой же излом у функции активации рэлу в нейросетях; в нуле её производную по договорённости считают нулём.",c:[["При этом модуль",5],["Такой же излом",6]]},
+{d:22.83,t:"Зачем производная на практике? Рядом с точкой функцию можно заменить касательной: эф от икс ноль плюс аш примерно равно эф от икс ноль плюс эф штрих, умноженное на аш. Строго говоря, ошибка такой замены стремится к нулю быстрее самого шага: ошибка, делённая на аш, тоже стремится к нулю. В этом и состоит смысл дифференцируемости.",c:[["Рядом с точкой",1],["Строго говоря",2]]},
+{d:23.48,t:"Пример: корень из четырёх и одной десятой. Берём икс ноль, равное четырём: корень равен двум, производная — одной четвёртой. Получаем два плюс одна четвёртая, умноженная на одну десятую, то есть два целых двадцать пять тысячных. Точное значение — два целых двадцать четыре тысячных с хвостиком: ошибка меньше двух десятитысячных.",c:[["Пример",3],["Берём",4],["Получаем",5],["Точное значение",6]]},
+{d:13.48,t:"Итого — три примера. Первый, по определению: эф равно два икс в квадрате минус три икс, в точке один. Отношение равно один плюс два аш, значит, производная равна единице.",c:[["Первый",1],["Отношение равно",2],["значит, производная",3]]},
+{d:17.95,t:"Второй — скорость. Тело падает, путь эс равен пять тэ в квадрате. Средняя скорость на отрезке от двух до двух и одной десятой секунды — двадцать с половиной метров в секунду. Отношение равно двадцать плюс пять аш, и мгновенная скорость в момент два — ровно двадцать.",c:[["Второй",4],["Средняя скорость",5],["Отношение равно",6]]},
+{d:25.55,t:"Третий — из машинного обучения. Ошибка эль от вэ равна вэ минус три, в квадрате, а вес равен единице. Производная равна минус четырём: она показывает, что ошибка убывает, если вес увеличивать. Шаг градиентного спуска со скоростью обучения одна десятая даёт новый вес один и четыре десятых, и ошибка падает с четырёх до двух целых пятидесяти шести сотых.",c:[["Третий",7],["Производная равна минус",8],["Шаг градиентного",9],["и ошибка падает",10]]},
+{d:20.27,t:"Подведём итог. Производная — предел наклонов секущих, то есть наклон касательной. Считая её в каждой точке, получаем новую функцию. Там, где у графика излом, производной нет, хотя функция непрерывна. А рядом с точкой функцию можно заменить касательной. Решайте примеры на странице сами, шаг за шагом.",c:[["Производная —",1],["Считая её",2],["Там, где",3],["А рядом",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+

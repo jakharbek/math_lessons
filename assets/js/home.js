@@ -170,16 +170,17 @@
         ? H('span', { class: 'lm' }, done ? H('span', { class: 'tag done' }, MC.ui.icon('check'), T.passed) : null, T.minutes(l.minutes), MC.ui.icon('arrow', 'go'))
         : H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.soon));
       const inner = [H('span', { class: 'ln' }, l.id), H('span', { class: 'lt' }, H('b', null, highlight(l.title, query)), H('span', null, highlight(l.summary, query))), meta];
-      // урок ещё «скоро», но есть отдельная презентация (пока только на русском) — строка ведёт на неё
+      // дополнительные страницы-презентации к теме (пока только на русском) — отдельными строками под основной
+      const extras = MC.lang === 'ru' ? (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
+        H('span', { class: 'ln' }, '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+        H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
+      // урок ещё «скоро», но есть отдельная презентация — строка ведёт на неё
       if (!ready && l.presentation && MC.lang === 'ru') {
         inner[2] = H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'));
-        // дополнительные страницы к теме (например, «ещё примеры») — отдельными строками под основной
-        const extras = (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
-          H('span', { class: 'ln' }, '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
-          H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'))));
         return H('li', null, H('a', { class: 'lrow ready', href: MC.page.rootPath() + l.presentation }, inner), ...extras);
       }
-      return H('li', null, ready ? H('a', { class: 'lrow ready', href: MC.course.href(l.id, MC.page.rootPath()) }, inner) : H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner));
+      if (ready) return H('li', null, H('a', { class: 'lrow ready', href: MC.course.href(l.id, MC.page.rootPath()) }, inner), ...extras);
+      return H('li', null, H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner));
     };
 
     // часть-разбор учебника (p.book): без поиска и фильтра — оглавление книги, как у автора; иначе — список уроков
