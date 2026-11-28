@@ -170,9 +170,10 @@
         ? H('span', { class: 'lm' }, done ? H('span', { class: 'tag done' }, MC.ui.icon('check'), T.passed) : null, T.minutes(l.minutes), MC.ui.icon('arrow', 'go'))
         : H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.soon));
       const inner = [H('span', { class: 'ln' }, l.id), H('span', { class: 'lt' }, H('b', null, highlight(l.title, query)), H('span', null, highlight(l.summary, query))), meta];
-      // дополнительные страницы-презентации к теме (пока только на русском) — отдельными строками под основной
+      // дополнительные страницы-презентации к теме (пока только на русском) — отдельными строками под основной;
+      // у подраздела (например, 1.2.1) вместо «+» показываем его номер
       const extras = MC.lang === 'ru' ? (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
-        H('span', { class: 'ln' }, '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+        H('span', { class: 'ln' }, x.id || '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
         H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
       // урок ещё «скоро», но есть отдельная презентация — строка ведёт на неё
       if (!ready && l.presentation && MC.lang === 'ru') {

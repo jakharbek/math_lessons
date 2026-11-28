@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2.1 Как читать функции и формулы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 1.2.1 extras */
+.pic .mach{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.pic .arw{stroke:var(--ink);stroke-width:2.5;fill:none;marker-end:url(#ar)}
+.pic text.big,.slide .pic text.big{font-size:40px;font-weight:600}
+.seg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg-btns .btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.subst{font-family:var(--mono);font-size:18px;line-height:1.9;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow-x:auto}
+.subst .in{color:var(--x);font-weight:600}
+.subst .out{color:var(--r);font-weight:600}
+.subst .lbl{color:var(--muted);font-family:var(--body);font-size:14px;margin-right:8px}
+.read-tbl td:nth-child(2){font-style:italic}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.2.1 · дополнение к «Функции»</p>
+  <h1>Как читать функции и формулы</h1>
+  <p class="lede">Что на самом деле значит запись \(f(x)\): что здесь \(f\), что \(x\) и почему скобки — не умножение. Почему чаще всего буква \(f\), откуда берутся \(g\), \(s(t)\), \(L(w)\), \(\sigma(z)\) и почему имя аргумента ничего не меняет. Как читать сложные записи — \(f(g(x))\), \(f'(x)\), \(f^{-1}\), \(\sin^2x\) — и как понимать, что формула говорит о мире. В каждой части — разбор, таблица или интерактив и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../function/index.html"><span>1.2 · Функция</span></a>
+    <span class="here">1.2.1 · Как читать функции и формулы</span>
+    <a href="../transforms/index.html"><span>1.3 · Преобразования графиков</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Что такое f(x)</a><a href="#p2"><b>2</b>Почему f</a><a href="#p3"><b>3</b>Сложные записи</a>
+    <a href="#p4"><b>4</b>f и f(x)</a><a href="#p5"><b>5</b>Формула как предложение</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Что значит \(f(x)\)</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Часть записи</th><th>Как читать</th><th>Что это</th></tr></thead>
+      <tbody>
+        <tr><td>\(f\)</td><td>«эф»</td><td><b>имя функции</b> — само правило, «машина»</td></tr>
+        <tr><td>\(x\)</td><td>«икс»</td><td><b>аргумент</b> — вход, то, что подаём машине</td></tr>
+        <tr><td>\(f(x)\)</td><td>«эф от икс»</td><td><b>значение</b> — выход машины на входе \(x\), это число</td></tr>
+        <tr><td>\(f(x)=x^2+1\)</td><td>«эф от икс равно икс квадрат плюс один»</td><td><b>правило</b>: что машина делает со входом</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Скобки — не умножение</p>
+      <p>\(f(x)\) — это <b>не</b> \(f\cdot x\). Буква \(f\) не число, а имя правила, и скобки показывают, к чему правило применяют. Поэтому нельзя «сократить» \(f\) или вынести его за скобку: \(f(a+b)\) в общем случае не равно \(f(a)+f(b)\).</p>
+    </div>
+    <div class="box thm"><p class="lbl">Главное правило подстановки</p>
+      <p>Вместо \(x\) в правило подставляем <b>всё, что стоит в скобках, целиком</b> — число, букву или выражение — и при необходимости берём его в скобки.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>Машина \(f(x)=x^2+1\): что подаём — что получаем</h3>
+    <p class="hint">Выберите вход. Синим — то, что подставили вместо \(x\), зелёным — ответ.</p>
+    <div class="seg-btns" role="group" aria-label="Вход" id="sb"></div>
+    <div class="subst" id="sv" aria-live="polite"></div>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^2+1\). Найти \(f(3)\), \(f(a)\), \(f(x+1)\) и сравнить с \(f(x)+1\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Подставляем вход целиком.</p>
+      <ol class="sol">
+        <li><div><p class="why">Вход \(3\):</p>\[f(\X3)=\X3^2+1=\R{10}\]</div></li>
+        <li><div><p class="why">Вход — буква \(a\): ответ тоже выражение:</p>\[f(\X a)=\X a^2+1\]</div></li>
+        <li><div><p class="why">Вход \(x+1\) — подставляем целиком, в скобках:</p>\[f(\X{x+1})=(\X{x+1})^2+1=\R{x^2+2x+2}\]</div></li>
+        <li><div><p class="why">А \(f(x)+1\) — единицу прибавляем к <b>ответу</b>:</p>\[f(x)+1=x^2+2\ \ \ne\ \ f(x+1)\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sub" style="margin-top:0">
+      <h3>\(f(x+1)\) против \(f(x)+1\)</h3>
+      <p class="hint">Совпадают только при \(x=0\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x^2+1\)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="10"><p class="q">\(f(3)\)?</p><p class="exp">\(9+1=10\).</p></li>
+      <li data-ans="5"><p class="q">\(f(-2)\)?</p><p class="exp">\((-2)^2+1=5\): отрицательное число подставляем в скобках.</p></li>
+      <li data-ans="5"><p class="q">\(f(x+1)\) при \(x=1\)?</p><p class="exp">Это \(f(2)=4+1=5\).</p></li>
+      <li data-ans="3"><p class="q">А \(f(x)+1\) при \(x=1\)?</p><p class="exp">\(f(1)+1=2+1=3\) — не \(5\): разные записи.</p></li>
+    </ol>
+    <p class="fin">Готово: «эф от чего» — всегда то, что в скобках, целиком.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Почему \(f\) — и какие ещё бывают буквы</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <p><b>Почему \(f\).</b> Это первая буква латинского <i>functio</i> — «исполнение, действие». Запись \(f(x)\) ввёл Леонард Эйлер в 1734 году, и она прижилась. Когда функций несколько, берут следующие буквы алфавита: \(g\), \(h\), или индексы: \(f_1,f_2\).</p>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Запись</th><th>Как читать</th><th>Почему такие буквы</th></tr></thead>
+      <tbody>
+        <tr><td>\(s(t)\)</td><td>путь в момент \(t\)</td><td><i>s</i> — space, путь; <i>t</i> — time, время</td></tr>
+        <tr><td>\(v(t)\)</td><td>скорость в момент \(t\)</td><td><i>v</i> — velocity</td></tr>
+        <tr><td>\(V(r)\)</td><td>объём шара радиуса \(r\)</td><td><i>V</i> — volume, <i>r</i> — radius</td></tr>
+        <tr><td>\(L(w)\)</td><td>функция потерь от весов</td><td><i>L</i> — loss, <i>w</i> — weights</td></tr>
+        <tr><td>\(\sigma(z)\)</td><td>сигмоида от \(z\)</td><td>греческая «сигма» — традиционное имя</td></tr>
+        <tr><td>\(y=y(x)\)</td><td>«игрек зависит от икс»</td><td>одна буква и для значения, и для правила</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm" style="margin-top:12px"><p class="lbl">Имя аргумента ничего не меняет</p>
+      <p>\(f(x)=x^2\), \(f(t)=t^2\) и \(f(u)=u^2\) — <b>одна и та же</b> функция: правило «возвести в квадрат». Буква аргумента — «немая», как имя переменной в программе: \(\texttt{def f(x): return x*x}\) и \(\texttt{def f(t): return t*t}\) делают одно и то же.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: читаем \(V(r)=\frac43\pi r^3\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Что каждая буква значит и что получится при \(r=3\).</p>
+      <ol class="sol">
+        <li><div><p class="why">\(V\) — имя функции, объём (volume):</p>\[V\ \text{— правило «радиус} \to \text{объём»}\]</div></li>
+        <li><div><p class="why">\(r\) — аргумент, радиус; \(\pi\) и \(\frac43\) — постоянные:</p>\[r\ \text{меняется},\ \ \pi\approx3{,}14\ \text{нет}\]</div></li>
+        <li><div><p class="why">Подставляем \(r=3\):</p>\[V(3)=\tfrac43\pi\cdot27=\R{36\pi}\approx113{,}1\]</div></li>
+        <li><div><p class="why">Читаем вслух:</p>\[\text{«объём шара радиуса 3 равен }36\pi\text{»}\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="sv" style="margin-top:0">
+      <h3>Две функции одного аргумента: \(s(t)=5t^2\), \(v(t)=10t\)</h3>
+      <p class="hint">Буквы подсказывают смысл: путь и скорость падения.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: буквы и аргументы</h3>
+    <p class="hint">\(s(t)=5t^2\), \(v(t)=10t\), \(f(x)=x^2\), \(h(u)=u^2\).</p>
+    <ol class="ask">
+      <li data-ans="20"><p class="q">\(s(2)\)?</p><p class="exp">\(5\cdot4=20\) м — путь за 2 с.</p></li>
+      <li data-ans="20"><p class="q">\(v(2)\)?</p><p class="exp">\(20\) м/с — скорость в момент 2 с. Числа совпали, но смысл разный.</p></li>
+      <li data-ans="49"><p class="q">\(h(7)\)?</p><p class="exp">\(49\).</p></li>
+      <li data-ans="49"><p class="q">\(f(7)\)?</p><p class="exp">\(49\): \(f\) и \(h\) — одно правило, разные только имена.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Как читать сложные записи</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat read-tbl">
+      <thead><tr><th>Запись</th><th>Как читать вслух</th><th>Что значит</th></tr></thead>
+      <tbody>
+        <tr><td>\(f(g(x))\)</td><td>эф от жэ от икс</td><td>композиция: сначала \(g\), потом \(f\) — <b>изнутри наружу</b></td></tr>
+        <tr><td>\(f(x,y)\)</td><td>эф от икс, игрек</td><td>функция двух аргументов</td></tr>
+        <tr><td>\(f'(x)\)</td><td>эф штрих от икс</td><td>производная: скорость изменения \(f\) в точке \(x\)</td></tr>
+        <tr><td>\(f^{-1}(x)\)</td><td>эф в минус первой от икс</td><td><b>обратная функция</b>, а не \(\frac1{f(x)}\)</td></tr>
+        <tr><td>\(\sin^2x\)</td><td>синус квадрат икс</td><td>\((\sin x)^2\), а не \(\sin(x^2)\)</td></tr>
+        <tr><td>\(f(x;\,\theta)\), \(f_\theta(x)\)</td><td>эф от икс с параметрами тэта</td><td>\(x\) — вход, \(\theta\) — настройки (веса модели)</td></tr>
+        <tr><td>\(f\big|_{x=2}\), \(f(x)\big|_{x=2}\)</td><td>эф при икс, равном двум</td><td>то же, что \(f(2)\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn" style="margin-top:12px"><p class="lbl">Самая коварная пара</p>
+      <p>\(f^2(x)\) обычно значит \((f(x))^2\), а \(f^{-1}(x)\) — обратную функцию. Исключение из «степенных» обозначений: показатель \(-1\) у функции — не степень. Если сомневаетесь, как понимать запись в книге, ищите, как её определил автор.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(f(x)=x^2\), \(g(x)=x+1\). Прочитать и посчитать \(f(g(2))\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Изнутри наружу.</p>
+      <ol class="sol">
+        <li><div><p class="why">Внутренняя функция:</p>\[g(\X2)=2+1=3\]</div></li>
+        <li><div><p class="why">Внешняя применяется к результату:</p>\[f(3)=3^2=\R9\]</div></li>
+        <li><div><p class="why">Читаем: «эф от жэ от двух»:</p>\[f(g(2))=9\]</div></li>
+        <li><div><p class="why">Порядок важен:</p>\[g(f(2))=g(4)=5\ne9\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="three" style="margin-top:0">
+      <h3>Три похожие записи для \(f(x)=x+1\)</h3>
+      <p class="hint">\((f(x))^2\), \(f(f(x))\) и \(f(x^2)\) — разные вещи.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(f(x)=x+1\), \(g(x)=2x\)</h3>
+    <p class="hint">Изнутри наружу; \(f^2(x)=(f(x))^2\); \(f^{-1}\) — обратная.</p>
+    <ol class="ask">
+      <li data-ans="7"><p class="q">\(f(g(3))\)?</p><p class="exp">\(g(3)=6\), \(f(6)=7\).</p></li>
+      <li data-ans="8"><p class="q">\(g(f(3))\)?</p><p class="exp">\(f(3)=4\), \(g(4)=8\).</p></li>
+      <li data-ans="16"><p class="q">\(f^2(3)=(f(3))^2\)?</p><p class="exp">\(4^2=16\).</p></li>
+      <li data-ans="4"><p class="q">\(f^{-1}(5)\)? Какое \(x\) даёт \(f(x)=5\)?</p><p class="exp">\(4\) — а не \(\frac1{f(5)}=\frac16\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>\(f\) и \(f(x)\): правило и число</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Строгая запись</p>
+      <div class="f">\[f\colon\ \mathbb R\to\mathbb R,\qquad x\mapsto 2x+1\]</div>
+      <p class="say">Читается: «эф действует из \(\mathbb R\) в \(\mathbb R\) и переводит икс в два икс плюс один». Стрелка \(\to\) — между <b>множествами</b>, стрелка \(\mapsto\) — между <b>элементами</b>.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th></th><th>\(f\)</th><th>\(f(x)\)</th></tr></thead>
+      <tbody>
+        <tr><td>что это</td><td>правило целиком, «машина»</td><td>одно число — выход при данном \(x\)</td></tr>
+        <tr><td>аналогия в коде</td><td>функция \(\texttt{f}\)</td><td>результат вызова \(\texttt{f(x)}\)</td></tr>
+        <tr><td>пример</td><td>\(f\) — «удвоить и прибавить 1»</td><td>\(f(4)=9\)</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Фраза «функция \(f(x)=2x+1\)» — удобное сокращение: строго говоря, функция — это \(f\), а \(f(x)\) — её значение. Запись \(y=f(x)\) читается «игрек зависит от икс по правилу эф», и её график — множество точек \((x;\,f(x))\) (урок <a href="../function/index.html#p3">1.2</a>).</p>
+  </div>
+
+  <h3 class="sub">Разбор: \(f\colon\mathbb R\to\mathbb R,\ x\mapsto2x+1\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Читаем запись по частям.</p>
+      <ol class="sol">
+        <li><div><p class="why">Откуда и куда:</p>\[\text{входы — все действительные, выходы — тоже}\]</div></li>
+        <li><div><p class="why">Правило:</p>\[x\mapsto2x+1\iff f(x)=2x+1\]</div></li>
+        <li><div><p class="why">Значение — число:</p>\[f(4)=\R9\]</div></li>
+        <li><div><p class="why">Обратный вопрос «при каком \(x\) выход 9?»:</p>\[2x+1=9\Rightarrow x=4,\ \ f^{-1}(9)=4\]</div></li>
+      </ol>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Аналогия с программой</h3>
+      <div class="subst"><span class="lbl">правило</span>def f(x): return 2*x + 1<br><span class="lbl">значение</span>f(4)  →  <span class="out">9</span><br><span class="lbl">другое имя аргумента</span>def f(t): return 2*t + 1  ≡ то же</div>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(g\colon\mathbb R\to\mathbb R,\ x\mapsto3x-2\)</h3>
+    <p class="hint">Переведите в запись \(g(x)=\ldots\) и считайте.</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">\(g(2)\)?</p><p class="exp">\(6-2=4\).</p></li>
+      <li data-ans="-2"><p class="q">В какой точке график \(y=g(x)\) пересекает ось \(y\)? Введите \(g(0)\).</p><p class="exp">\(-2\).</p></li>
+      <li data-ans="4"><p class="q">При каком \(x\) выход равен \(10\)?</p><p class="exp">\(3x-2=10\Rightarrow x=4\).</p></li>
+      <li data-ans="1"><p class="q">Сколько выходов у функции при одном входе?</p><p class="exp">Ровно один — так устроена любая функция.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Формула как предложение</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <p>Чтобы понять формулу, переведите её на русский язык: <b>кто от чего зависит, в каких единицах и что значит каждое число</b>.</p>
+    <div class="tw" style="margin-top:8px"><table class="cheat">
+      <thead><tr><th>Формула</th><th>Как понимать</th></tr></thead>
+      <tbody>
+        <tr><td>\(T(h)=15-6{,}5h\)</td><td>температура воздуха (°C) на высоте \(h\) км: у земли \(15\), каждый километр — на \(6{,}5\) холоднее</td></tr>
+        <tr><td>\(S(n)=1000\cdot1{,}1^n\)</td><td>сумма на вкладе через \(n\) лет под \(10\%\) (урок <a href="../explog/index.html">1.4</a>)</td></tr>
+        <tr><td>\(\hat y=f(x;\,w)\)</td><td>предсказание модели для входа \(x\) при весах \(w\); «крышка» — оценка, не истина</td></tr>
+        <tr><td>\(L(w)=\big(f(x;w)-y\big)^2\)</td><td>ошибка модели как функция весов; обучение — поиск \(w\), где \(L\) минимальна</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box"><p class="lbl">Что спрашивать у любой формулы</p>
+      <p>1) Что здесь функция, а что аргумент? 2) Какие буквы — постоянные (параметры)? 3) Что значит значение при «удобных» входах — \(0\), \(1\)? 4) Как меняется выход, если вход увеличить на \(1\)?</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(T(h)=15-6{,}5h\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Отвечаем на четыре вопроса.</p>
+      <ol class="sol">
+        <li><div><p class="why">Функция \(T\) — температура, аргумент \(h\) — высота в км; \(15\) и \(6{,}5\) — постоянные:</p>\[T\colon h\mapsto15-6{,}5h\]</div></li>
+        <li><div><p class="why">Удобный вход \(h=0\) — у земли:</p>\[T(0)=15\ ^\circ\mathrm C\]</div></li>
+        <li><div><p class="why">На высоте 2 км:</p>\[T(2)=15-13=\R{2}\ ^\circ\mathrm C\]</div></li>
+        <li><div><p class="why">Вход \(+1\) км — выход:</p>\[T(h+1)-T(h)=\R{-6{,}5}\ ^\circ\mathrm C\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="T" style="margin-top:0">
+      <h3>\(T(h)\) по километрам</h3>
+      <p class="hint">Каждая строка — на \(6{,}5\) меньше предыдущей.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(T(h)=15-6{,}5h\)</h3>
+    <p class="hint">Переводите вопрос на язык подстановки.</p>
+    <ol class="ask">
+      <li data-ans="15"><p class="q">Температура у земли, \(T(0)\)?</p><p class="exp">\(15\).</p></li>
+      <li data-ans="-11"><p class="q">На высоте 4 км, \(T(4)\)?</p><p class="exp">\(15-26=-11\).</p></li>
+      <li data-ans="-6.5"><p class="q">\(T(h+1)-T(h)\)?</p><p class="exp">\(-6{,}5\): с каждым километром холоднее на \(6{,}5\) °C.</p></li>
+      <li data-ans="2"><p class="q">На какой высоте \(T=2\)?</p><p class="exp">\(15-6{,}5h=2\Rightarrow h=2\) км.</p></li>
+    </ol>
+    <p class="fin">Готово: формула — это короткое предложение о зависимости.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(f\) — правило, \(x\) — вход, \(f(x)\) — выход<span>скобки — не умножение</span></div>
+    <div>\(f(\square)\): подставить \(\square\) целиком<span>\(f(x+1)\ne f(x)+1\)</span></div>
+    <div>\(f(x)=x^2\equiv f(t)=t^2\)<span>имя аргумента не важно</span></div>
+    <div>\(s(t)\), \(V(r)\), \(L(w)\), \(\sigma(z)\)<span>буквы по смыслу</span></div>
+    <div>\(f(g(x))\)<span>изнутри наружу</span></div>
+    <div>\(f^{-1}\ne\frac1f\), \(\sin^2x=(\sin x)^2\)<span>коварные обозначения</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">\(f(x)=f\cdot x\), «сократим \(f\)»</td><td>\(f\) — имя правила, не число</td></tr>
+      <tr><td class="bad">\(f(x+1)=f(x)+1\), \(f(2x)=2f(x)\)</td><td>Подставлять вход целиком: для \(x^2+1\) это \(x^2+2x+2\) и \(4x^2+1\)</td></tr>
+      <tr><td class="bad">\(f^{-1}(x)=\dfrac1{f(x)}\)</td><td>\(f^{-1}\) — обратная функция: \(f^{-1}(f(x))=x\)</td></tr>
+      <tr><td class="bad">\(f(g(x))\) — сначала \(f\)</td><td>Сначала внутренняя \(g\), потом \(f\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · \(f(x)=2x-3\). Найдите \(f(f(2))\)</h3>
+    <p class="hint">Изнутри наружу.</p>
+    <ol class="ask">
+      <li data-ans="1"><p class="q">\(f(2)\)?</p><p class="exp">\(4-3=1\).</p></li>
+      <li data-ans="-1"><p class="q">\(f(f(2))=f(1)\)?</p><p class="exp">\(2-3=-1\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · \(g(t)=t^2\). Найдите \(g(x+1)-g(x)\) при \(x=3\)</h3>
+    <p class="hint">В общем виде \(g(x+1)-g(x)=(x+1)^2-x^2=2x+1\).</p>
+    <ol class="ask">
+      <li data-ans="16"><p class="q">\(g(4)\)?</p><p class="exp">\(16\).</p></li>
+      <li data-ans="9"><p class="q">\(g(3)\)?</p><p class="exp">\(9\).</p></li>
+      <li data-ans="7"><p class="q">\(g(4)-g(3)\)?</p><p class="exp">\(7=2\cdot3+1\) — совпало с общей формулой.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: модель \(f(x;\,w,b)=wx+b\)</h3>
+    <p class="hint">\(x\) — вход, \(w,b\) — параметры. Правильный ответ для \(x=3\) — \(y=8\); ошибка \(L=(f(x;w,b)-y)^2\).</p>
+    <ol class="ask">
+      <li data-ans="7"><p class="q">Предсказание при \(w=2\), \(b=1\), \(x=3\)?</p><p class="exp">\(6+1=7\).</p></li>
+      <li data-ans="1"><p class="q">Ошибка \(L\)?</p><p class="exp">\((7-8)^2=1\).</p></li>
+      <li data-ans="8.5"><p class="q">Теперь \(w=2{,}5\): предсказание?</p><p class="exp">\(7{,}5+1=8{,}5\).</p></li>
+      <li data-ans="0.25"><p class="q">Ошибка при \(w=2{,}5\)?</p><p class="exp">\(0{,}5^2=0{,}25\): \(L\) — функция от \(w\), и мы её уменьшили.</p></li>
+    </ol>
+    <p class="fin">Готово: при одних и тех же данных ошибка — функция параметров.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>\(f\) — имя правила, \(x\) — вход, \(f(x)\) — выход; скобки не умножение.</span></li>
+      <li style="--c:var(--r)"><span>Подставляем вход целиком: \(f(x+1)\) и \(f(x)+1\) — разные вещи.</span></li>
+      <li style="--c:var(--y)"><span>Буквы выбирают по смыслу (\(s(t)\), \(L(w)\)), имя аргумента ничего не меняет.</span></li>
+      <li style="--c:var(--accent)"><span>Сложные записи читаем изнутри наружу; \(f^{-1}\) — обратная функция, не \(\frac1f\).</span></li>
+    </ul>
+    <div class="next"><a href="../function/index.html">← 1.2 Функция</a><a href="../transforms/index.html">1.3 Преобразования графиков →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.2.1</p>
+      <h2 class="hero">Как читать функции и формулы</h2>
+      <p class="sub">что значит f(x) и как понимать формулы</p>
+      <div class="f big rv-1" style="margin-top:36px">\[f(x)\ \ \text{— «эф от икс»}\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Что значит f(x)</p><h2 class="ttl">Имя, вход, выход</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 400 200" aria-hidden="true" style="max-height:230px">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+            <g class="rv-1"><rect class="mach" x="150" y="55" width="100" height="90" rx="14"/><text class="big" x="190" y="113" style="fill:var(--accent)">f</text><text x="160" y="170">правило</text></g>
+            <g class="rv-2"><path class="arw" d="M60,100 L145,100"/><text class="big" x="20" y="112" style="fill:var(--x)">x</text><text x="40" y="70">вход</text>
+              <path class="arw" d="M255,100 L320,100"/><text x="328" y="110" style="fill:var(--r);font-size:22px">f(x)</text><text x="322" y="70">выход</text></g>
+          </svg>
+          <p class="note rv-3"><b>Скобки — не умножение:</b> \(f(x)\ne f\cdot x\).</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f(x)=x^2+1\]</div>
+          <div class="f md rv-5">\[f(\X3)=\X3^2+1=\R{10}\]</div>
+          <div class="f md rv-6">\[f(\X{x+1})=(\X{x+1})^2+1\]</div>
+          <div class="f md rv-7">\[f(x+1)\ \G{\ne}\ f(x)+1\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Почему f</p><h2 class="ttl">Буквы по смыслу</h2>
+      <div class="body">
+        <div class="stack">
+          <p class="note rv-1"><b>f</b> — <i>functio</i>; запись \(f(x)\) — Эйлер, 1734.</p>
+          <p class="note rv-2">Несколько функций: \(g,\ h,\ f_1,\ f_2\).</p>
+          <div class="f md rv-3">\[s(t),\quad v(t),\quad V(r)\]</div>
+          <div class="f md rv-4">\[L(w),\quad\sigma(z)\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-5"><b>Имя аргумента</b> ничего не меняет:</p>
+          <div class="f big rv-6">\[f(x)=x^2\ \equiv\ f(t)=t^2\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Сложные записи</p><h2 class="ttl">Изнутри наружу</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[f(g(x)):\ \text{сначала }g\text{, потом }f\]</div>
+          <div class="f md rv-2">\[f(x,y):\ \text{два аргумента}\]</div>
+          <div class="f md rv-3">\[f'(x):\ \text{производная}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[f^{-1}\ \G{\ne}\ \frac1f\]</div>
+          <div class="f md rv-5">\[\sin^2x=(\sin x)^2\]</div>
+          <div class="f md rv-6">\[f=x^2,\ g=x+1:\ f(g(2))=f(3)=\R9\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · f и f(x)</p><h2 class="ttl">Правило и число</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[f\colon\mathbb R\to\mathbb R\]</div>
+          <div class="f md rv-2">\[x\mapsto2x+1\]</div>
+          <p class="note rv-3"><b>f</b> — правило целиком, <b>f(x)</b> — одно число.</p>
+        </div>
+        <div class="stack">
+          <p class="note rv-4">\(y=f(x)\): «игрек зависит от икс по правилу эф».</p>
+          <div class="f big rv-5">\[f(4)=\R9\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Формула как предложение</p><h2 class="ttl">Переводим на русский</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[T(h)=15-6{,}5h\]</div>
+          <p class="note rv-2">\(T(0)=15\): температура <b>у земли</b>.</p>
+          <p class="note rv-3">\(-6{,}5\): каждый км — <b>на 6,5 °C холоднее</b>.</p>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[\hat y=f(x;\,w)\]</div>
+          <div class="f md rv-5">\[L(w)=\big(f(x;w)-y\big)^2\to\min\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Изнутри наружу</p>
+          <div class="f sm rv-1">\[f(x)=2x-3\]</div>
+          <div class="f sm rv-2">\[f(2)=1\]</div>
+          <div class="f md rv-3">\[f(f(2))=\R{-1}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Целиком</p>
+          <div class="f sm rv-4">\[g(t)=t^2\]</div>
+          <div class="f sm rv-5">\[g(x+1)-g(x)=2x+1\]</div>
+          <div class="f md rv-6">\[x=3:\ \R7\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Модель</p>
+          <div class="f sm rv-7">\[f(x;w,b)=wx+b\]</div>
+          <div class="f sm rv-8">\[f(3;2,1)=7\]</div>
+          <div class="f sm rv-9">\[L=(7-8)^2=\R1\]</div>
+          <div class="f sm rv-10">\[L\ \text{зависит от}\ w\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Как читать</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>f — правило, x — вход, f(x) — выход</li>
+            <li class="rv-2"><span class="k">2</span>Подставляем вход целиком</li>
+            <li class="rv-3"><span class="k">3</span>Буквы по смыслу; имя аргумента не важно</li>
+            <li class="rv-4"><span class="k">4</span>Сложные записи — изнутри наружу</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: one row per step ---------- */
+const DQ={
+  sub:{head:["x","f(x) = x² + 1","f(x + 1)","f(x) + 1"],first:n=>String(n),row:n=>{const f=t=>t*t+1;return[f(n),f(n+1),f(n)+1]},lim:"f(x + 1) ≠ f(x) + 1 (кроме x = 0): подставляем x + 1 целиком",more:"Ещё x"},
+  sv:{head:["t, с","s(t) = 5t², м","v(t) = 10t, м/с"],first:n=>String(n),row:n=>[5*n*n,10*n],lim:"Один аргумент t, две разные функции: буквы s и v подсказывают смысл",more:"Ещё секунда"},
+  three:{head:["x","(f(x))² = (x + 1)²","f(f(x)) = x + 2","f(x²) = x² + 1"],first:n=>String(n),row:n=>[(n+1)**2,n+2,n*n+1],lim:"Три похожие записи — три разные функции",more:"Ещё x"},
+  T:{head:["h, км","T(h), °C","T(h) − T(h − 1)"],first:n=>String(n),row:n=>{const T=h=>15-6.5*h;return[T(n),n?T(n)-T(n-1):"—"]},lim:"Каждый километр — минус 6,5 °C: это и есть коэффициент при h",more:"Ещё километр"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,4)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- part 1: substitution machine for f(x) = x² + 1 ---------- */
+(()=>{const C=[
+  ["3","3²","10"],["−2","(−2)²","5"],["a","a²","a² + 1"],["x + 1","(x + 1)²","x² + 2x + 2"],["2x","(2x)²","4x² + 1"],["x²","(x²)²","x⁴ + 1"]];
+  const wrap=$("#sb"),out=$("#sv");let k=0;
+  const sp=(c,t)=>{const s=H("span",{class:c});s.textContent=t;return s};
+  function show(){const [i,sq,res]=C[k];out.innerHTML="";
+    const l1=H("div",null,sp("lbl","правило"),"f(x) = x² + 1"),
+      l2=H("div",null,sp("lbl","подставляем"),"f(",sp("in",i),") = ",sp("in",sq)," + 1"),
+      l3=H("div",null,sp("lbl","ответ"),"f(",sp("in",i),") = ",sp("out",res));
+    out.append(l1,l2,l3);[...wrap.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===k)))}
+  C.forEach((c,j)=>{const b=H("button",{class:"btn sm",type:"button","aria-pressed":"false"},"f("+c[0]+")");b.addEventListener("click",()=>{k=j;show()});wrap.append(b)});show()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Что значит f(x)","Почему f","Сложные записи","f и f(x)","Формула как предложение","Итого: три примера","Итог"];
+const SEG=[
+{d:23.2,t:"Это дополнительный урок к теме «Функция»: как читать формулы, в которых есть функции. Что значит запись эф от икс, почему почти всегда буква эф и какие бывают другие буквы, как читать сложные записи вроде эф от жэ от икс или эф штрих и как понимать, что формула говорит о мире. Каждый шаг закрепим примером, который решим сами.",c:[["Что значит",1],["Каждый шаг",2]]},
+{d:24.9,t:"Запись эф от икс читается так: эф — это имя функции, то есть правила, икс — вход, или аргумент, а эф от икс — выход, значение функции на этом входе. Представьте машину с именем эф: на вход подаём число икс, на выходе получаем эф от икс. Скобки здесь — не умножение: эф от икс не означает эф, умноженное на икс.",c:[["Запись эф",1],["Представьте",2],["Скобки",3]]},
+{d:22.1,t:"Пусть эф от икс равно икс в квадрате плюс один. Тогда эф от трёх — подставляем тройку вместо икс: девять плюс один, десять. А эф от выражения икс плюс один — подставляем это выражение целиком: икс плюс один, в квадрате, плюс один. Это совсем не то же самое, что прибавить единицу к ответу: эф от икс, плюс один.",c:[["Пусть эф",4],["Тогда эф от трёх",5],["А эф от выражения",6],["Это совсем",7]]},
+{d:23.0,t:"Почему именно эф? Это первая буква латинского слова функция, а запись эф от икс ввёл Леонард Эйлер в восемнадцатом веке. Когда функций несколько, берут следующие буквы — жэ и аш. А в прикладных формулах букву выбирают по смыслу: эс от тэ — путь в момент времени тэ, вэ от эр — объём шара радиуса эр.",c:[["Почему именно",1],["Когда функций",2],["А в прикладных",3]]},
+{d:23.0,t:"В машинном обучении вы встретите эль от вэ — функцию потерь от весов, и сигму от зет — сигмоиду. И ещё важная деталь: буква аргумента ничего не меняет. Эф от икс, равное икс в квадрате, и эф от тэ, равное тэ в квадрате, — одна и та же функция: правило «возвести в квадрат» не зависит от того, как назвать вход.",c:[["В машинном",4],["И ещё важная",5],["одна и та же",6]]},
+{d:17.6,t:"Теперь сложные записи. Эф от жэ от икс читаем изнутри наружу: сначала считаем жэ от икс, потом применяем к результату эф. Эф от икс, игрек — функция двух аргументов. Эф штрих от икс — производная, скорость изменения эф.",c:[["Эф от жэ",1],["Эф от икс, игрек",2],["Эф штрих",3]]},
+{d:21.3,t:"Осторожно с показателями. Эф в минус первой — это обратная функция, а не единица, делённая на эф. А синус квадрат икс — это синус икс, возведённый в квадрат. Пример: если эф возводит в квадрат, а жэ прибавляет единицу, то эф от жэ от двух — это три в квадрате, девять.",c:[["Осторожно",4],["А синус квадрат",5],["Пример",6]]},
+{d:20.2,t:"Строго функцию записывают так: эф действует из множества действительных чисел в множество действительных чисел, и икс переходит в два икс плюс один. Здесь видна разница между эф и эф от икс: эф — это само правило целиком, а эф от икс — одно число, значение при конкретном икс.",c:[["Строго",1],["и икс переходит",2],["Здесь видна",3]]},
+{d:18.4,t:"Когда говорят «функция эф от икс равно два икс плюс один», это удобное сокращение. А запись игрек равно эф от икс говорит: величина игрек зависит от икс по правилу эф. Например, эф от четырёх равно девяти: точка четыре, девять лежит на графике.",c:[["А запись игрек",4],["Например",5]]},
+{d:21.5,t:"Главное — читать формулу как предложение. Тэ от аш равно пятнадцать минус шесть и пять десятых аш — это температура воздуха на высоте аш километров. Тэ от нуля, пятнадцать, — температура у земли, а коэффициент минус шесть и пять десятых говорит: с каждым километром становится холоднее на шесть с половиной градусов.",c:[["Тэ от аш",1],["Тэ от нуля",2],["а коэффициент",3]]},
+{d:17.3,t:"В машинном обучении игрек с крышкой равно эф от икс с параметрами вэ — это предсказание модели для входа икс при весах вэ. А эль от вэ — ошибка модели как функция весов: обучение — это поиск таких весов, при которых эта функция минимальна.",c:[["В машинном",4],["А эль от вэ",5]]},
+{d:13.9,t:"Итого — три примера. Первый: эф от икс равно два икс минус три. Эф от двух — единица, а эф от эф от двух — это эф от единицы, минус один. Считаем изнутри наружу.",c:[["Первый",1],["Эф от двух",2],["Считаем",3]]},
+{d:13.9,t:"Второй: жэ от тэ равно тэ в квадрате. Для разности жэ от икс плюс один минус жэ от икс подставляем выражения целиком и получаем два икс плюс один. При икс, равном трём, это семь.",c:[["Второй",4],["подставляем",5],["При икс",6]]},
+{d:22.5,t:"Третий — из машинного обучения. Модель эф от икс с параметрами вэ и бэ — это вэ икс плюс бэ. При вэ, равном двум, и бэ, равном одному, на входе три предсказание — семь. Если правильный ответ восемь, ошибка — семь минус восемь, в квадрате, единица. Изменим вес — изменится и ошибка: эль зависит от вэ.",c:[["Третий",7],["При вэ",8],["Если правильный",9],["Изменим вес",10]]},
+{d:26.2,t:"Подведём итог. Эф — имя правила, икс — вход, эф от икс — выход, и скобки здесь не умножение. Подставляем всегда целиком: эф от выражения икс плюс один — это не эф от икс, к которому прибавили единицу. Буквы выбирают по смыслу, а имя аргумента ничего не меняет. Сложные записи читаем изнутри наружу. Решайте примеры на странице сами, шаг за шагом.",c:[["Эф — имя",1],["Подставляем",2],["Буквы",3],["Сложные",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
