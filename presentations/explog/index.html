@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.4 Показательная функция и логарифм</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* Rigorous narrated lessons (2.2–2.4). Same notebook layout and colour code as the other two:
+   blue = first variable / first step, orange = second, pink = gradient, green = result. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#152033; --muted:#5A6679; --line:#D7DDE7; --accent:#3442C7;
+  --x:#1668C7; --y:#C26400; --g:#B8236F; --r:#15794A; --edge:#A7B1C2; --node:#FFFFFF; --ok-bg:#E5F4EC; --no-bg:#FBE8F0;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+    --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D131F; --surface:#151D2D; --ink:#E7ECF4; --muted:#93A0B5; --line:#27334B; --accent:#93A5FF;
+  --x:#62B8F5; --y:#F2B05E; --g:#F47FB7; --r:#72DBA2; --edge:#4A5672; --node:#111929; --ok-bg:#12291F; --no-bg:#2D1622; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cx{fill:var(--x);stroke:var(--x);color:var(--x)}
+.cy{fill:var(--y);stroke:var(--y);color:var(--y)}
+.cg{fill:var(--g);stroke:var(--g);color:var(--g)}
+.cr{fill:var(--r);stroke:var(--r);color:var(--r)}
+.cm{fill:var(--muted);stroke:var(--muted);color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;position:relative}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.col{max-width:760px}
+.top{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.eyebrow a:hover{border-color:currentColor}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin-top:10px;max-width:17em}
+.lede{font-size:19px;color:var(--muted);margin-top:14px;max-width:40em}
+a{color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:24px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;padding:12px 20px}
+.btn.sm{padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--muted)}
+.audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--r)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:400;color:var(--muted);margin-right:5px}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:14px}
+.route span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.route span.here{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.ph .n{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:.08em}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;flex:1 1 12em}
+h3.sub{font-family:var(--body);font-size:18px;font-weight:600;margin:30px 0 8px}
+.part p+p,.part p+.f,.part .f+p,.part .f+.f{margin-top:12px}
+.f{margin:6px 0}
+.box{margin-top:16px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.box .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.thm{border-left-color:var(--r)}.box.thm .lbl{color:var(--r)}
+.box.warn{border-left-color:var(--g)}.box.warn .lbl{color:var(--g)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--muted);margin-top:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:22px}
+.fig h3{font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.fig .hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.say{font-size:15px;color:var(--muted);margin-top:10px}
+
+/* worked example: steps appear one by one */
+.solver .task{font-weight:500}
+.sol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.sol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;border-radius:8px;background:var(--bg);animation:in .35s ease}
+.sol li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px}
+.sol li>div{min-width:0}
+.sol li .why{font-size:15px;color:var(--muted)}
+.sol li.hid{display:none}
+.sol li.ans{background:var(--ok-bg)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px}
+
+/* self-check: the learner types every intermediate answer */
+.try .task{font-weight:500}
+.ask{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:a}
+.ask li{min-width:0}.ask li .q,.ask li .exp{overflow-x:auto;overflow-y:hidden;position:relative}
+.ask li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;animation:in .35s ease}
+.ask li.hid{display:none}
+.ask li.done{border-color:var(--r);background:var(--ok-bg)}
+.ask li .q::before{counter-increment:a;content:"Шаг " counter(a) ". ";font-weight:600;color:var(--accent)}
+.ask li .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ask li input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--mono)}
+.ask li input.no{border-color:var(--g);background:var(--no-bg)}
+.ask li .fbk{font-size:14px;color:var(--muted)}
+.ask li .fbk.ok{color:var(--r);font-weight:600}
+.ask li .fbk.no{color:var(--g)}
+.ask li .exp{display:none;margin-top:8px;font-size:15px}
+.ask li.done .exp{display:block}
+.try .fin{display:none;margin-top:12px;font-weight:600;color:var(--r)}
+.try.solved .fin{display:block}
+
+/* h → 0 tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.new td{animation:in .35s ease}
+.tw{overflow-x:auto;position:relative}
+.dq .lim{margin-top:8px;font-size:15px}
+
+/* derivative table with derivations */
+.ftab{display:grid;gap:8px;margin-top:14px}
+.ftab details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ftab summary{cursor:pointer;padding:8px 14px;display:flex;align-items:center;gap:12px;list-style:none}
+.ftab summary::-webkit-details-marker{display:none}
+.ftab summary::after{content:"вывод ▾";margin-left:auto;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.ftab details[open] summary::after{content:"свернуть ▴"}
+.ftab .d{padding:2px 14px 12px;border-top:1px dashed var(--line)}
+.ftab .d p{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* path diagrams */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.case{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+.case h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.case svg.dag{display:block;width:100%;height:auto}
+.case svg.dag line{stroke:var(--edge);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.case svg.dag polygon{fill:var(--edge);transition:fill .25s}
+.case svg.dag g.on line{stroke:var(--accent);stroke-width:4}.case svg.dag g.on polygon{fill:var(--accent)}
+.case svg.dag circle{fill:var(--node);stroke:var(--ink);stroke-width:2}
+.case svg.dag text{font-family:var(--mono);font-size:15px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.case .terms{margin-top:6px;font-size:16px;line-height:2.4}
+.case .term{padding:1px 4px;border-radius:4px;transition:background .25s}
+.case .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.case .cnt{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.cheat{width:100%;margin-top:14px}
+.cheat td,.cheat th{white-space:normal;text-align:left;font-family:var(--body);vertical-align:top}
+.sum{display:grid;gap:10px;margin-top:6px;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:baseline}
+.sum li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:translateY(-1px)}
+.next{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:15px}
+footer{padding:28px 0 60px;font-size:14px;color:var(--muted)}
+
+/* presentation stage */
+.stage{--bg:#0B111C;--surface:#141C2C;--ink:#EEF2F8;--muted:#8E9BB0;--line:#243049;--accent:#93A5FF;
+  --x:#62B8F5;--y:#F2B05E;--g:#F47FB7;--r:#72DBA2;--edge:#46526C;--node:#111929;
+  position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);color-scheme:dark;
+  display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.open{visibility:visible;opacity:1;pointer-events:auto}
+.deckwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(59,91,219,.20),transparent 70%),radial-gradient(800px 480px at 95% 100%,rgba(14,116,144,.16),transparent 70%)}
+.slide{position:absolute;inset:0;padding:48px 64px 36px;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.act{opacity:1}
+.slide .tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.slide .ttl{font-family:var(--display);font-size:38px;font-weight:700;margin-top:8px}
+.slide .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+.slide .body.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;margin-top:30px}
+.slide .body.one{grid-template-columns:minmax(0,1fr)}
+.slide .stack{display:grid;gap:12px;align-content:center}
+.slide .f{font-size:28px;margin:0}
+.slide .f.big{font-size:38px}.slide .f.md{font-size:24px}.slide .f.sm{font-size:20px}
+.slide mjx-container[display="true"]{margin:0!important;text-align:left!important}
+.slide.center mjx-container[display="true"]{text-align:center!important}
+.slide .note{font-size:21px;color:var(--muted);line-height:1.4}
+.slide .note b{color:var(--ink);font-weight:600}
+.slide .h{font-size:24px;font-weight:600;color:var(--accent)}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide .hero{font-family:var(--display);font-size:92px;font-weight:700;margin-top:18px;line-height:1.05}
+.slide .sub{font-size:28px;color:var(--muted);margin-top:12px}
+.slide .key{font-size:28px;font-weight:600;margin-top:30px}
+.slide .bul{display:grid;gap:20px;font-size:28px;font-weight:600;list-style:none;padding:0;margin:0}
+.slide .bul li{display:flex;gap:18px;align-items:center}
+.slide .bul li .k{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:20px}
+.slide table{font-size:20px}
+.slide td,.slide th{padding:5px 12px}
+.stage [class*="rv-"]{opacity:0;transition:opacity .5s}
+.stage [class*="rv-"].on{opacity:1}
+.cc{margin:0 auto;padding:8px 20px 4px;max-width:980px;text-align:center;font-size:clamp(14px,1.9vw,19px);line-height:1.4;min-height:3.2em;color:var(--ink)}
+.cc.off{display:none}
+.sbar{padding:6px 16px 12px}
+.prog{display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.prog span{position:relative;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:3px}
+.prog span.sc{margin-left:7px}
+.prog span i{position:absolute;inset:0;width:0;background:var(--accent)}
+.sctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px}
+.sctl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:6px 11px;cursor:pointer;min-width:38px}
+.sctl button:hover{border-color:var(--accent)}
+.sctl #bPlay{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;min-width:92px}
+.sctl .grow{flex:1 1 60px}
+.sctl .chap{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;max-width:36ch}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation:none!important}}
+/* lesson 2.3 extras: rectangle picture for the product rule, rule grid */
+svg.pic{display:block;width:100%;height:auto;border-radius:6px}
+.pic text{font-family:var(--mono);font-size:14px;fill:var(--muted);stroke:none}
+.pic .soft{fill:var(--bg);stroke:var(--edge)}
+.pic .fx{fill:var(--x);fill-opacity:.35;stroke:var(--x)}
+.pic .fy{fill:var(--y);fill-opacity:.35;stroke:var(--y)}
+.pic .fc{fill:var(--muted);fill-opacity:.35;stroke:var(--muted)}
+.slide .pic text{font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;font-size:15px}
+.ctrl label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.read{display:grid;gap:6px;font-size:15px;margin-top:12px}
+.read .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read .row b{font-weight:500}
+.read .tot{border-bottom:0;font-weight:600;font-size:17px;padding-top:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px}
+.rules div span{display:block;font-size:13px;color:var(--muted)}
+.basic{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px}
+.bad{color:var(--g)}
+/* lesson 2.2 extras: secant picture */
+.pic .ax{stroke:var(--edge);stroke-width:1.5}
+.pic .crv{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pic .sec{fill:none;stroke:var(--x);stroke-width:2.5}
+.pic .sec2{fill:none;stroke:var(--y);stroke-width:2.5}
+.pic .tan{fill:none;stroke:var(--r);stroke-width:2.5;stroke-dasharray:7 6}
+.pic .dash{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:4 4}
+.pic .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pic .ptq{fill:var(--x);stroke:var(--surface);stroke-width:2}
+.pic .bx{fill:none;stroke:var(--x);stroke-width:5}
+.pic .by{fill:none;stroke:var(--y);stroke-width:5}
+.pic .crv.thin{stroke:var(--edge)}
+/* lesson 1.4 extras */
+.pic .grid{stroke:var(--line);stroke-width:1}
+.pic .gr{fill:none;stroke:var(--x);stroke-width:3}
+.pic .gr2{fill:none;stroke:var(--y);stroke-width:3}
+.pic .diag{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:5 5}
+.pic .pty{fill:var(--y);stroke:var(--surface);stroke-width:2}
+.pic .one{fill:var(--r);stroke:var(--surface);stroke-width:2}
+.note0{fill:var(--g);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow"><a href="../../index.html#program">← Математика по косточкам</a> · урок 1.4</p>
+  <h1>Показательная функция и логарифм</h1>
+  <p class="lede">Как растёт величина, которая каждый шаг умножается на одно и то же число; откуда берётся число \(e\) и почему оно главное основание анализа; как логарифм отвечает на обратный вопрос — в какую степень возвести основание — и превращает умножение в сложение. Строго и по шагам: в каждой части — разбор, таблица или интерактивный график и задача, где вы вводите каждый промежуточный ответ.</p>
+  <div class="cta">
+    <button class="btn primary" id="openStage">▶ Режим презентации с озвучкой</button>
+    <span class="meta">8 сцен · около 5 минут · голос ElevenLabs</span>
+  </div>
+  <div class="audio">
+    <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <span id="aHelp"></span>
+  </div>
+  <div class="route" aria-label="Соседние уроки">
+    <a href="../transforms/index.html"><span>1.3 · Преобразования графиков</span></a>
+    <span class="here">1.4 · Показательная функция и логарифм</span>
+    <a href="../limit/index.html"><span>2.1 · Предел</span></a>
+  </div>
+  <nav class="toc" aria-label="Содержание">
+    <a href="#p1"><b>1</b>Показательная функция</a><a href="#p2"><b>2</b>Число e</a><a href="#p3"><b>3</b>Логарифм</a>
+    <a href="#p4"><b>4</b>Свойства</a><a href="#p5"><b>5</b>Применения</a><a href="#p6"><b>6</b>Итого</a>
+  </nav>
+</header>
+
+<main>
+<!-- =============================== 1 =============================== -->
+<section class="part" id="p1">
+  <div class="ph"><span class="n">01</span><h2>Показательная функция</h2><button class="btn sm" data-scene="1">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <p>\(f(x)=a^x\), где \(a>0\), \(a\ne1\). \(D=\mathbb R\), \(E=(0;\,+\infty)\), график проходит через \((0;\,1)\). При \(a>1\) функция возрастает, при \(0<a<1\) — убывает.</p>
+    </div>
+    <div class="tw" style="margin-top:12px"><table class="cheat">
+      <thead><tr><th>Свойство</th><th>Смысл</th></tr></thead>
+      <tbody>
+        <tr><td>\(a^{x+y}=a^x\cdot a^y\)</td><td>сложение в показателе — умножение значений</td></tr>
+        <tr><td>\(a^{x-y}=\dfrac{a^x}{a^y}\), \(a^{-x}=\dfrac1{a^x}\)</td><td>отрицательная степень — обратное число</td></tr>
+        <tr><td>\((a^x)^y=a^{xy}\)</td><td>степень степени</td></tr>
+        <tr><td>\(a^0=1\), \(a^{1/n}=\sqrt[n]a\)</td><td>отсюда точка \((0;1)\) на любом графике</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px"><b>Чем это отличается от линейного роста.</b> Линейная функция за каждый шаг <b>прибавляет</b> одно и то же число, показательная — <b>умножает</b> на одно и то же число. Поэтому \(2^x\) рано или поздно обгоняет любую степень \(x^{100}\).</p>
+  </div>
+
+  <h3 class="sub">Разбор: вклад \(1000\) под \(10\%\) годовых</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Каждый год сумма умножается на \(1{,}1\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Через год:</p>\[1000\cdot1{,}1=1100\]</div></li>
+        <li><div><p class="why">Через два — проценты начисляются и на проценты:</p>\[1100\cdot1{,}1=1210\]</div></li>
+        <li><div><p class="why">Через \(n\) лет:</p>\[S(n)=1000\cdot1{,}1^{\,n},\qquad S(3)=\R{1331}\]</div></li>
+        <li><div><p class="why">Для сравнения — простые проценты (линейный рост):</p>\[1000+3\cdot100=1300<1331\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="grow" style="margin-top:0">
+      <h3>\(1000\cdot1{,}1^{\,n}\) по годам</h3>
+      <p class="hint">Прирост за год растёт сам: \(10\%\) от уже накопленного.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: колония бактерий \(N(t)=100\cdot2^t\) (\(t\) — часы)</h3>
+    <p class="hint">Вводите числа (можно с запятой или дробью); следующий шаг откроется после верного ответа.</p>
+    <ol class="ask">
+      <li data-ans="800"><p class="q">\(N(3)\)?</p><p class="exp">\(100\cdot8=800\).</p></li>
+      <li data-ans="100"><p class="q">\(N(0)\)?</p><p class="exp">\(2^0=1\): начальное количество.</p></li>
+      <li data-ans="50"><p class="q">\(N(-1)\) — сколько было час назад?</p><p class="exp">\(100\cdot2^{-1}=50\).</p></li>
+      <li data-ans="5"><p class="q">Через сколько часов будет \(3200\)?</p><p class="exp">\(2^t=32=2^5\Rightarrow t=5\).</p></li>
+    </ol>
+    <p class="fin">Готово: в показательном росте важно, во сколько раз, а не на сколько.</p>
+  </div>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section class="part" id="p2">
+  <div class="ph"><span class="n">02</span><h2>Число \(e\)</h2><button class="btn sm" data-scene="2">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <div class="f">\[e=\lim_{n\to\infty}\left(1+\frac1n\right)^{n}=2{,}718281828\ldots\]</div>
+      <p class="say">Смысл: \(100\%\) годовых начисляют \(n\) раз маленькими долями \(\frac1n\). Чем чаще начисление, тем больше итог, но он не растёт бесконечно — он упирается в \(e\).</p>
+    </div>
+    <div class="box"><p class="lbl">Почему \(e\) — главное основание</p>
+      <p>У каждой \(a^x\) наклон в нуле равен \(\lim_{h\to0}\frac{a^h-1}{h}\). Только при \(a=e\) он ровно \(1\), и тогда \((e^x)'=e^x\): функция равна своей производной (урок <a href="../derivative/index.html">2.2</a>). Непрерывный рост со ставкой \(r\) записывают как \(e^{rt}\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: \(1000\) под \(10\%\), начисляемых непрерывно, на 3 года</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Сравним с ежегодным начислением (1331).</p>
+      <ol class="sol">
+        <li><div><p class="why">При \(n\) начислениях в год за 3 года:</p>\[1000\left(1+\frac{0{,}1}{n}\right)^{3n}\]</div></li>
+        <li><div><p class="why">При \(n\to\infty\) скобка в степени \(n\) стремится к \(e^{0{,}1}\):</p>\[1000\cdot e^{0{,}1\cdot3}=1000\,e^{0{,}3}\]</div></li>
+        <li><div><p class="why">Считаем:</p>\[e^{0{,}3}\approx1{,}34986\]</div></li>
+        <li><div><p class="why">Итог:</p>\[\approx\R{1349{,}86}\ >\ 1331\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="e" style="margin-top:0">
+      <h3>\(\left(1+\frac1n\right)^n\) при росте \(n\)</h3>
+      <p class="hint">Увеличиваем \(n\) в 10 раз.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: число \(e\) и \(\ln\)</h3>
+    <p class="hint">\(\ln x\) — логарифм по основанию \(e\) (часть 3): \(e^{\ln x}=x\).</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">\(\left(1+\frac11\right)^1\)?</p><p class="exp">\(2\).</p></li>
+      <li data-ans="2.25"><p class="q">\(\left(1+\frac12\right)^2\)?</p><p class="exp">\(1{,}5^2=2{,}25\) — больше, частое начисление выгоднее.</p></li>
+      <li data-ans="1"><p class="q">\(e^0\)?</p><p class="exp">\(1\).</p></li>
+      <li data-ans="5"><p class="q">\(e^{\ln5}\)?</p><p class="exp">\(5\): экспонента и логарифм отменяют друг друга.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section class="part" id="p3">
+  <div class="ph"><span class="n">03</span><h2>Логарифм</h2><button class="btn sm" data-scene="3">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box thm"><p class="lbl">Определение</p>
+      <div class="f">\[\log_a b=c\iff a^c=b\qquad(a>0,\ a\ne1,\ b>0)\]</div>
+      <p class="say">Логарифм — показатель степени, в которую нужно возвести \(a\), чтобы получить \(b\). Особые основания: \(\ln b=\log_e b\) (натуральный), \(\lg b=\log_{10}b\) (десятичный).</p>
+    </div>
+    <p style="margin-top:12px">\(\log_a x\) — функция, <b>обратная</b> к \(a^x\) (урок <a href="../function/index.html#p5">1.2</a>): \(a^{\log_a x}=x\) и \(\log_a(a^x)=x\). Поэтому её график — отражение графика \(a^x\) в прямой \(y=x\), а \(D(\log_a)=(0;+\infty)\): степень никогда не бывает нулём или отрицательной.</p>
+  </div>
+  <div class="fig">
+    <h3>\(a^x\) и \(\log_a x\) — зеркальные графики</h3>
+    <p class="hint">Меняйте основание \(a\) и точку \(x_0\): точка \((x_0;\,a^{x_0})\) отражается в \((a^{x_0};\,x_0)\).</p>
+    <div class="two">
+      <svg class="pic" id="lg" viewBox="0 0 340 340" aria-label="Показательная функция и логарифм"></svg>
+      <div>
+        <div class="ctrl" style="margin-top:0"><label for="la">a <input type="range" id="la" min="0.2" max="4" step="0.1" value="2"><span class="num" id="lav"></span></label></div>
+        <div class="ctrl"><label for="lx">x₀ <input type="range" id="lx" min="-2" max="2" step="0.1" value="1.5"><span class="num" id="lxv"></span></label></div>
+        <div class="read">
+          <div class="row cx"><b>aˣ⁰</b><span class="num" id="l1"></span></div>
+          <div class="row cy"><b>logₐ(aˣ⁰)</b><span class="num" id="l2"></span></div>
+          <div class="row tot"><b>характер</b><span class="num" id="l3"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: вычисляем логарифмы по определению</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Ищем показатель степени.</p>
+      <ol class="sol">
+        <li><div><p class="why">\(2^3=8\):</p>\[\log_2 8=\R3\]</div></li>
+        <li><div><p class="why">\(10^{-3}=0{,}001\):</p>\[\lg0{,}001=\R{-3}\]</div></li>
+        <li><div><p class="why">\(\ln\) и \(e\) отменяют друг друга:</p>\[\ln e^5=\R5\]</div></li>
+        <li><div><p class="why">\(a^0=1\) при любом основании:</p>\[\log_a1=\R0\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="log2" style="margin-top:0">
+      <h3>\(\log_2 b\) и проверка \(2^{\log_2 b}\)</h3>
+      <p class="hint">Умножение \(b\) на \(2\) прибавляет к логарифму \(1\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: логарифмы</h3>
+    <p class="hint">Спрашивайте себя: «в какую степень?».</p>
+    <ol class="ask">
+      <li data-ans="4"><p class="q">\(\log_3 81\)?</p><p class="exp">\(3^4=81\).</p></li>
+      <li data-ans="-2"><p class="q">\(\log_2\frac14\)?</p><p class="exp">\(2^{-2}=\frac14\).</p></li>
+      <li data-ans="0"><p class="q">\(\log_5 1\)?</p><p class="exp">\(5^0=1\).</p></li>
+      <li data-ans="7"><p class="q">\(10^{\lg7}\)?</p><p class="exp">\(7\): определение логарифма.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section class="part" id="p4">
+  <div class="ph"><span class="n">04</span><h2>Свойства логарифма</h2><button class="btn sm" data-scene="4">▶ Слушать</button></div>
+  <div class="col">
+    <div class="tw"><table class="cheat">
+      <thead><tr><th>Свойство (\(x,y>0\))</th><th>Откуда</th></tr></thead>
+      <tbody>
+        <tr><td>\(\log_a(xy)=\log_a x+\log_a y\)</td><td>\(a^{u}a^{v}=a^{u+v}\)</td></tr>
+        <tr><td>\(\log_a\dfrac xy=\log_a x-\log_a y\)</td><td>\(\dfrac{a^u}{a^v}=a^{u-v}\)</td></tr>
+        <tr><td>\(\log_a x^k=k\log_a x\)</td><td>\((a^u)^k=a^{ku}\)</td></tr>
+        <tr><td>\(\log_a b=\dfrac{\ln b}{\ln a}\)</td><td>переход к другому основанию</td></tr>
+      </tbody>
+    </table></div>
+    <details class="box" style="margin-top:12px"><summary><b>Доказательство первого свойства</b> (нажмите)</summary>
+      <p style="margin-top:8px">Пусть \(u=\log_a x\), \(v=\log_a y\), то есть \(x=a^u\), \(y=a^v\). Тогда \(xy=a^ua^v=a^{u+v}\), и по определению \(\log_a(xy)=u+v\). ∎ Остальные доказываются так же. Для перехода к основанию \(e\): из \(a^{\log_a b}=b\) берём \(\ln\): \(\log_a b\cdot\ln a=\ln b\).</p>
+    </details>
+  </div>
+
+  <h3 class="sub">Разбор: решить \(2^x=10\)</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Неизвестное в показателе — логарифмируем.</p>
+      <ol class="sol">
+        <li><div><p class="why">По определению:</p>\[x=\log_2 10\]</div></li>
+        <li><div><p class="why">Переходим к натуральному:</p>\[x=\frac{\ln10}{\ln2}\]</div></li>
+        <li><div><p class="why">Считаем:</p>\[\frac{2{,}302585}{0{,}693147}\approx\R{3{,}3219}\]</div></li>
+        <li><div><p class="why">Проверка оценкой:</p>\[2^3=8<10<16=2^4\ \checkmark\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="chg" style="margin-top:0">
+      <h3>\(\log_2 b=\dfrac{\ln b}{\ln2}\)</h3>
+      <p class="hint">Любой логарифм — через \(\ln\).</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: свойства</h3>
+    <p class="hint">Соберите в один логарифм, потом посчитайте.</p>
+    <ol class="ask">
+      <li data-ans="2"><p class="q">\(\lg2+\lg50\)?</p><p class="exp">\(\lg100=2\).</p></li>
+      <li data-ans="4"><p class="q">\(\log_2 48-\log_2 3\)?</p><p class="exp">\(\log_2 16=4\).</p></li>
+      <li data-ans="10"><p class="q">\(\log_3 9^5\)?</p><p class="exp">\(5\log_3 9=5\cdot2=10\).</p></li>
+      <li data-ans="1"><p class="q">\(3^x=7\). Между какими целыми лежит \(x\)? Введите меньшее.</p><p class="exp">\(3^1=3<7<9=3^2\): \(x=\log_3 7\approx1{,}77\).</p></li>
+    </ol>
+    <p class="fin">Готово: логарифм произведения — сумма логарифмов.</p>
+  </div>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section class="part" id="p5">
+  <div class="ph"><span class="n">05</span><h2>Применения: удвоение, распад, функция потерь</h2><button class="btn sm" data-scene="5">▶ Слушать</button></div>
+  <div class="col">
+    <div class="box"><p class="lbl">Время удвоения и полураспада</p>
+      <p>Рост в \((1+r)\) раз за период удваивает величину за \(T=\dfrac{\ln2}{\ln(1+r)}\approx\dfrac{70}{r\,[\%]}\) периодов («правило 70»). Распад: \(m(t)=m_0\left(\frac12\right)^{t/T}\), где \(T\) — период полураспада.</p>
+    </div>
+    <div class="box"><p class="lbl">Машинное обучение</p>
+      <p>Вероятность набора независимых ответов — произведение маленьких чисел: \(p_1p_2\cdots p_n\). Логарифм превращает его в сумму \(\ln p_1+\ldots+\ln p_n\), с которой удобно работать и считать производные. Функция потерь <b>кросс-энтропия</b> — \(-\ln p\), где \(p\) — вероятность правильного ответа: \(p\to1\Rightarrow\) потеря \(\to0\), \(p\to0\Rightarrow\) потеря \(\to+\infty\).</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Разбор: за сколько лет удвоится вклад под \(7\%\)?</h3>
+  <div class="two">
+    <div class="solver">
+      <p class="task">Ищем \(t\): \(1{,}07^t=2\).</p>
+      <ol class="sol">
+        <li><div><p class="why">Логарифмируем:</p>\[t\ln1{,}07=\ln2\]</div></li>
+        <li><div><p class="why">Выражаем:</p>\[t=\frac{\ln2}{\ln1{,}07}=\frac{0{,}6931}{0{,}06766}\]</div></li>
+        <li><div><p class="why">Считаем:</p>\[t\approx\R{10{,}24}\ \text{года}\]</div></li>
+        <li><div><p class="why">Правило 70 даёт почти то же:</p>\[70:7=10\]</div></li>
+      </ol>
+    </div>
+    <div class="fig dq" data-dq="half" style="margin-top:0">
+      <h3>Распад: \(80\cdot\left(\frac12\right)^{t/5}\)</h3>
+      <p class="hint">Каждые 5 лет масса вдвое меньше.</p>
+    </div>
+  </div>
+
+  <div class="fig try" data-try>
+    <h3>Решите сами: \(m(t)=80\cdot\left(\frac12\right)^{t/5}\) г и функция потерь</h3>
+    <p class="hint">Период полураспада — 5 лет.</p>
+    <ol class="ask">
+      <li data-ans="20"><p class="q">\(m(10)\)?</p><p class="exp">Два периода: \(80\to40\to20\).</p></li>
+      <li data-ans="40"><p class="q">\(m(5)\)?</p><p class="exp">\(40\).</p></li>
+      <li data-ans="20"><p class="q">Через сколько лет останется \(5\) г?</p><p class="exp">\(80\to40\to20\to10\to5\): четыре периода, \(20\) лет.</p></li>
+      <li data-ans="2"><p class="q">Кросс-энтропия \(-\ln p\) при \(p=e^{-2}\)?</p><p class="exp">\(-\ln e^{-2}=2\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section class="part" id="p6">
+  <div class="ph"><span class="n">06</span><h2>Итого: шпаргалка и три примера</h2><button class="btn sm" data-scene="6">▶ Слушать</button></div>
+  <div class="rules">
+    <div>\(a^{x+y}=a^xa^y\)<span>умножение в одно и то же число раз</span></div>
+    <div>\(e=\lim\left(1+\frac1n\right)^n\)<span>\((e^x)'=e^x\)</span></div>
+    <div>\(\log_a b=c\iff a^c=b\)<span>обратная к \(a^x\)</span></div>
+    <div>\(\log(xy)=\log x+\log y\)<span>умножение → сложение</span></div>
+    <div>\(\log_a b=\frac{\ln b}{\ln a}\)<span>любой логарифм через \(\ln\)</span></div>
+    <div>\(D(\log_a)=(0;+\infty)\)<span>аргумент логарифма положителен</span></div>
+  </div>
+  <div class="tw"><table class="cheat">
+    <thead><tr><th>Частая ошибка</th><th>Как правильно</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">\(\log(x+y)=\log x+\log y\)</td><td>Сумма в сумму не переходит; \(\log(xy)=\log x+\log y\)</td></tr>
+      <tr><td class="bad">\(2^{-3}=-8\)</td><td>\(2^{-3}=\frac18\): отрицательная степень — обратное число</td></tr>
+      <tr><td class="bad">\(\log_2 0=0\)</td><td>\(\log_a 0\) не существует; \(\log_a1=0\)</td></tr>
+      <tr><td class="bad">Забыть проверить \(x>0\) под логарифмом</td><td>После решения подставить и проверить область</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">Три примера — решите сами</h3>
+  <div class="fig try" data-try>
+    <h3>Пример 1 · уравнение: \(5^{2x-1}=125\)</h3>
+    <p class="hint">Приведите обе части к основанию \(5\).</p>
+    <ol class="ask">
+      <li data-ans="3"><p class="q">\(125=5^{\,?}\)</p><p class="exp">\(5^3\).</p></li>
+      <li data-ans="2"><p class="q">\(2x-1=3\Rightarrow x=\,?\)</p><p class="exp">\(2\).</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 2 · уравнение: \(\log_2(x+3)=4\)</h3>
+    <p class="hint">По определению \(x+3=2^4\).</p>
+    <ol class="ask">
+      <li data-ans="16"><p class="q">\(2^4\)?</p><p class="exp">\(16\).</p></li>
+      <li data-ans="13"><p class="q">\(x\)?</p><p class="exp">\(16-3=13\).</p></li>
+      <li data-ans="16"><p class="q">Проверка: аргумент \(x+3\) при найденном \(x\)?</p><p class="exp">\(16>0\) — в области определения.</p></li>
+    </ol>
+    <p class="fin">Готово.</p>
+  </div>
+  <div class="fig try" data-try>
+    <h3>Пример 3 · машинное обучение: логарифм правдоподобия</h3>
+    <p class="hint">Модель дала правильным ответам вероятности \(\frac12,\ \frac14,\ \frac18\). Считаем \(\log_2\) каждой и логарифм произведения.</p>
+    <ol class="ask">
+      <li data-ans="-1"><p class="q">\(\log_2\frac12\)?</p><p class="exp">\(-1\).</p></li>
+      <li data-ans="-2"><p class="q">\(\log_2\frac14\)?</p><p class="exp">\(-2\).</p></li>
+      <li data-ans="-3"><p class="q">\(\log_2\frac18\)?</p><p class="exp">\(-3\).</p></li>
+      <li data-ans="-6"><p class="q">\(\log_2\left(\frac12\cdot\frac14\cdot\frac18\right)\)?</p><p class="exp">\(\log_2\frac1{64}=-6=-1-2-3\): логарифм произведения — сумма логарифмов.</p></li>
+    </ol>
+    <p class="fin">Готово: вместо умножения крошечных вероятностей складываем их логарифмы.</p>
+  </div>
+
+  <div class="col" style="margin-top:30px">
+    <ul class="sum">
+      <li style="--c:var(--x)"><span>\(a^x\) умножает значение на \(a\) за каждый единичный шаг; график через \((0;1)\), \(E=(0;+\infty)\).</span></li>
+      <li style="--c:var(--r)"><span>\(e=\lim\left(1+\frac1n\right)^n\) — основание непрерывного роста, \((e^x)'=e^x\).</span></li>
+      <li style="--c:var(--y)"><span>\(\log_a b\) — в какую степень возвести \(a\), чтобы получить \(b\); график — отражение \(a^x\) в \(y=x\).</span></li>
+      <li style="--c:var(--accent)"><span>Логарифм превращает умножение в сложение — отсюда удвоение, распад и кросс-энтропия.</span></li>
+    </ul>
+    <div class="next"><a href="../transforms/index.html">← 1.3 Преобразования графиков</a><a href="../limit/index.html">2.1 Предел →</a><a href="../../index.html#program">Программа курса</a></div>
+  </div>
+</section>
+</main>
+<footer>Озвучка сгенерирована в ElevenLabs. Формулы отрисованы MathJax.</footer>
+</div>
+
+<!-- ===================== presentation stage ===================== -->
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Режим презентации" inert>
+  <div class="deckwrap" id="deckwrap"><div class="deck" id="deck">
+
+    <section class="slide center">
+      <p class="tag">Видеоурок 1.4</p>
+      <h2 class="hero">Показательная функция и логарифм</h2>
+      <p class="sub">рост в одно и то же число раз и обратная операция</p>
+      <div class="f big rv-1" style="margin-top:36px">\[a^c=b\iff c=\log_a b\]</div>
+      <p class="key rv-2">Каждый шаг — с примером, который решаем сами</p>
+    </section>
+
+    <section class="slide">
+      <p class="tag">01 · Показательная функция</p><h2 class="ttl">Умножение на каждом шаге</h2>
+      <div class="body">
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 280" aria-hidden="true" style="max-height:320px">
+            <g class="rv-1"><line class="ax" x1="10" y1="250" x2="370" y2="250"/><line class="ax" x1="190" y1="270" x2="190" y2="10"/><path class="gr" d="M10.0,248.2 L13.5,248.1 L17.0,248.0 L20.5,247.9 L24.0,247.7 L27.5,247.6 L31.0,247.5 L34.5,247.3 L38.0,247.1 L41.5,246.9 L45.0,246.8 L48.5,246.6 L52.0,246.3 L55.5,246.1 L59.0,245.9 L62.5,245.6 L66.0,245.3 L69.5,245.0 L73.0,244.7 L76.5,244.4 L80.0,244.1 L83.5,243.7 L87.0,243.3 L90.5,242.9 L94.0,242.4 L97.5,241.9 L101.0,241.4 L104.5,240.9 L108.0,240.3 L111.5,239.7 L115.0,239.1 L118.5,238.4 L122.0,237.7 L125.5,236.9 L129.0,236.1 L132.5,235.2 L136.0,234.3 L139.5,233.3 L143.0,232.3 L146.5,231.2 L150.0,230.0 L153.5,228.7 L157.0,227.4 L160.5,226.0 L164.0,224.5 L167.5,222.9 L171.0,221.2 L174.5,219.4 L178.0,217.5 L181.5,215.5 L185.0,213.3 L188.5,211.0 L192.0,208.6 L195.5,206.0 L199.0,203.2 L202.5,200.3 L206.0,197.2 L209.5,193.9 L213.0,190.4 L216.5,186.7 L220.0,182.7 L223.5,178.5 L227.0,174.1 L230.5,169.3 L234.0,164.3 L237.5,158.9 L241.0,153.2 L244.5,147.1 L248.0,140.7 L251.5,133.9 L255.0,126.6 L258.5,118.9 L262.0,110.7 L265.5,102.0 L269.0,92.7 L272.5,82.9 L276.0,72.5 L279.5,61.4 L283.0,49.6 L286.5,37.0 L290.0,23.7"/><text x="300" y="40" style="fill:var(--x)">2ˣ</text></g>
+            <g class="rv-2"><path class="gr2" d="M90.0,23.7 L93.5,37.0 L97.0,49.6 L100.5,61.4 L104.0,72.5 L107.5,82.9 L111.0,92.7 L114.5,102.0 L118.0,110.7 L121.5,118.9 L125.0,126.6 L128.5,133.9 L132.0,140.7 L135.5,147.1 L139.0,153.2 L142.5,158.9 L146.0,164.3 L149.5,169.3 L153.0,174.1 L156.5,178.5 L160.0,182.7 L163.5,186.7 L167.0,190.4 L170.5,193.9 L174.0,197.2 L177.5,200.3 L181.0,203.2 L184.5,206.0 L188.0,208.6 L191.5,211.0 L195.0,213.3 L198.5,215.5 L202.0,217.5 L205.5,219.4 L209.0,221.2 L212.5,222.9 L216.0,224.5 L219.5,226.0 L223.0,227.4 L226.5,228.7 L230.0,230.0 L233.5,231.2 L237.0,232.3 L240.5,233.3 L244.0,234.3 L247.5,235.2 L251.0,236.1 L254.5,236.9 L258.0,237.7 L261.5,238.4 L265.0,239.1 L268.5,239.7 L272.0,240.3 L275.5,240.9 L279.0,241.4 L282.5,241.9 L286.0,242.4 L289.5,242.9 L293.0,243.3 L296.5,243.7 L300.0,244.1 L303.5,244.4 L307.0,244.7 L310.5,245.0 L314.0,245.3 L317.5,245.6 L321.0,245.9 L324.5,246.1 L328.0,246.3 L331.5,246.6 L335.0,246.8 L338.5,246.9 L342.0,247.1 L345.5,247.3 L349.0,247.5 L352.5,247.6 L356.0,247.7 L359.5,247.9 L363.0,248.0 L366.5,248.1 L370.0,248.2"/><text x="40" y="40" style="fill:var(--y)">0,5ˣ</text></g>
+            <g class="rv-3"><circle class="one" cx="190" cy="210" r="8"/><text x="200" y="232">(0; 1)</text></g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="f md rv-1">\[a^x,\ \ a>0,\ a\ne1\]</div>
+          <div class="f md rv-4">\[a^{x+y}=a^x\cdot a^y\]</div>
+          <div class="f md rv-5">\[S(n)=1000\cdot1{,}1^{\,n}\]</div>
+          <div class="f big rv-6">\[S(3)=\R{1331}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">02 · Число e</p><h2 class="ttl">Предел частых начислений</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\left(1+\frac1n\right)^{n}\]</div>
+          <div class="f md rv-2">\[n=1:\ 2,\quad n=10:\ 2{,}594\]</div>
+          <div class="f big rv-3">\[\to e=\R{2{,}71828\ldots}\]</div>
+        </div>
+        <div class="stack">
+          <p class="note rv-4">Только у \(e^x\) наклон в нуле равен \(1\): \((e^x)'=e^x\).</p>
+          <div class="f md rv-5">\[1000\,e^{0{,}1\cdot3}\approx\R{1349{,}86}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">03 · Логарифм</p><h2 class="ttl">В какую степень?</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\log_a b=c\iff a^c=b\]</div>
+          <div class="f md rv-2">\[\log_2 8=3,\quad\lg0{,}001=-3\]</div>
+          <div class="f md rv-3">\[\ln b=\log_e b\]</div>
+          <div class="f md rv-6">\[D=(0;\,+\infty)\]</div>
+        </div>
+        <div class="stack">
+          <svg class="pic" viewBox="0 0 380 300" aria-hidden="true" style="max-height:330px">
+            <g class="rv-4"><line class="ax" x1="10" y1="230" x2="370" y2="230"/><line class="ax" x1="150" y1="295" x2="150" y2="10"/><line class="diag" x1="82.0" y1="298.0" x2="350.0" y2="30.0"/><path class="gr" d="M10.0,228.8 L12.6,228.7 L15.2,228.6 L17.9,228.5 L20.5,228.4 L23.1,228.3 L25.8,228.2 L28.4,228.1 L31.0,228.0 L33.6,227.8 L36.2,227.7 L38.9,227.5 L41.5,227.3 L44.1,227.2 L46.8,227.0 L49.4,226.8 L52.0,226.5 L54.6,226.3 L57.2,226.1 L59.9,225.8 L62.5,225.5 L65.1,225.2 L67.8,224.9 L70.4,224.5 L73.0,224.2 L75.6,223.8 L78.2,223.3 L80.9,222.9 L83.5,222.4 L86.1,221.9 L88.8,221.3 L91.4,220.8 L94.0,220.1 L96.6,219.5 L99.2,218.8 L101.9,218.0 L104.5,217.2 L107.1,216.3 L109.8,215.4 L112.4,214.4 L115.0,213.3 L117.6,212.2 L120.2,211.0 L122.9,209.7 L125.5,208.3 L128.1,206.8 L130.8,205.3 L133.4,203.6 L136.0,201.8 L138.6,199.9 L141.2,197.9 L143.9,195.7 L146.5,193.4 L149.1,190.9 L151.8,188.2 L154.4,185.4 L157.0,182.4 L159.6,179.1 L162.2,175.7 L164.9,172.0 L167.5,168.0 L170.1,163.8 L172.8,159.4 L175.4,154.6 L178.0,149.4 L180.6,144.0 L183.2,138.2 L185.9,131.9 L188.5,125.3 L191.1,118.2 L193.8,110.6 L196.4,102.5 L199.0,93.8 L201.6,84.6 L204.2,74.7 L206.9,64.2 L209.5,53.0 L212.1,41.0 L214.8,28.1 L217.4,14.4 L220.0,-0.2"/><text x="200" y="40" style="fill:var(--x)">eˣ</text></g>
+            <g class="rv-5"><path class="gr2" d="M157.2,298.6 L159.9,286.0 L162.5,276.5 L165.2,268.8 L167.8,262.3 L170.5,256.7 L173.2,251.9 L175.8,247.5 L178.5,243.6 L181.1,240.0 L183.8,236.7 L186.5,233.7 L189.1,230.9 L191.8,228.3 L194.4,225.8 L197.1,223.5 L199.8,221.3 L202.4,219.2 L205.1,217.2 L207.7,215.3 L210.4,213.5 L213.1,211.8 L215.7,210.1 L218.4,208.6 L221.0,207.0 L223.7,205.6 L226.4,204.1 L229.0,202.8 L231.7,201.4 L234.3,200.2 L237.0,198.9 L239.7,197.7 L242.3,196.5 L245.0,195.4 L247.6,194.3 L250.3,193.2 L253.0,192.2 L255.6,191.2 L258.3,190.2 L260.9,189.2 L263.6,188.2 L266.3,187.3 L268.9,186.4 L271.6,185.5 L274.2,184.7 L276.9,183.8 L279.6,183.0 L282.2,182.2 L284.9,181.4 L287.5,180.6 L290.2,179.8 L292.9,179.1 L295.5,178.3 L298.2,177.6 L300.8,176.9 L303.5,176.2 L306.2,175.5 L308.8,174.8 L311.5,174.2 L314.1,173.5 L316.8,172.9 L319.5,172.3 L322.1,171.6 L324.8,171.0 L327.4,170.4 L330.1,169.8 L332.8,169.2 L335.4,168.7 L338.1,168.1 L340.7,167.5 L343.4,167.0 L346.1,166.4 L348.7,165.9 L351.4,165.3 L354.0,164.8 L356.7,164.3 L359.4,163.8 L362.0,163.3 L364.7,162.8 L367.3,162.3 L370.0,161.8"/><text x="320" y="150" style="fill:var(--y)">ln x</text><text x="320" y="60" style="fill:var(--muted)">y = x</text></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">04 · Свойства</p><h2 class="ttl">Умножение → сложение</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[\log(xy)=\log x+\log y\]</div>
+          <div class="f md rv-2">\[\log x^k=k\log x\]</div>
+          <div class="f md rv-3">\[\log_a b=\frac{\ln b}{\ln a}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-4">\[2^x=10\]</div>
+          <div class="f md rv-5">\[x=\frac{\ln10}{\ln2}\]</div>
+          <div class="f big rv-6">\[\approx\R{3{,}32}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">05 · Применения</p><h2 class="ttl">Удвоение, распад, потери</h2>
+      <div class="body">
+        <div class="stack">
+          <div class="f md rv-1">\[1{,}07^t=2\]</div>
+          <div class="f md rv-2">\[t=\frac{\ln2}{\ln1{,}07}\approx\R{10{,}2}\]</div>
+          <p class="note rv-3"><b>Правило 70:</b> \(70:7=10\) лет.</p>
+          <div class="f md rv-4">\[m=m_0\left(\tfrac12\right)^{t/T}\]</div>
+        </div>
+        <div class="stack">
+          <div class="f md rv-5">\[\ln(p_1p_2\cdots)=\ln p_1+\ln p_2+\ldots\]</div>
+          <div class="f md rv-6">\[\text{потеря}=-\ln p\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">06 · Итого</p><h2 class="ttl">Три примера</h2>
+      <div class="body three">
+        <div class="stack">
+          <p class="h rv-1">1 · Степени</p>
+          <div class="f sm rv-1">\[5^{2x-1}=125\]</div>
+          <div class="f sm rv-2">\[2x-1=3\]</div>
+          <div class="f md rv-3">\[x=\R2\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-4">2 · Логарифм</p>
+          <div class="f sm rv-4">\[\log_2(x+3)=4\]</div>
+          <div class="f sm rv-5">\[x+3=16\]</div>
+          <div class="f md rv-6">\[x=\R{13}\]</div>
+        </div>
+        <div class="stack">
+          <p class="h rv-7">3 · Правдоподобие</p>
+          <div class="f sm rv-7">\[\tfrac12,\ \tfrac14,\ \tfrac18\]</div>
+          <div class="f sm rv-8">\[\log_2:\ -1,\ -2,\ -3\]</div>
+          <div class="f sm rv-9">\[\text{сумма }\R{-6}\]</div>
+          <div class="f sm rv-10">\[=\log_2\tfrac1{64}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <p class="tag">07 · Итог</p><h2 class="ttl">Степень и логарифм</h2>
+      <div class="body one">
+        <div class="stack" style="gap:30px">
+          <ul class="bul">
+            <li class="rv-1"><span class="k">1</span>aˣ умножает на a за каждый шаг; график через (0; 1)</li>
+            <li class="rv-2"><span class="k">2</span>e = lim (1 + 1/n)ⁿ — основание непрерывного роста</li>
+            <li class="rv-3"><span class="k">3</span>logₐ b — в какую степень возвести a, чтобы получить b</li>
+            <li class="rv-4"><span class="k">4</span>Логарифм превращает умножение в сложение</li>
+          </ul>
+          <p class="key rv-5" style="margin-top:4px">Решайте примеры на странице — шаг за шагом ↓</p>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+  <p class="cc" id="cc" aria-live="off"></p>
+  <div class="sbar">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="sctl">
+      <button id="bPrev" aria-label="Предыдущий фрагмент">◀◀</button>
+      <button id="bPlay">▶ Пуск</button>
+      <button id="bNext" aria-label="Следующий фрагмент">▶▶</button>
+      <span class="mono" id="clock">0:00 / 0:00</span>
+      <span class="chap" id="chap"></span>
+      <span class="grow"></span>
+      <span class="chap" id="sAudio"></span>
+      <button id="bRate" aria-label="Скорость">1×</button>
+      <button id="bCC" aria-pressed="true">Субтитры</button>
+      <button id="bFs">Во весь экран</button>
+      <button id="bClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of kids)if(c!=null)e.append(c);return e}
+/* numbers: Russian decimal comma, trailing zeros trimmed, real minus sign */
+function num(v,d=6){if(Math.abs(v)<1e-12)v=0;let s=v.toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",").replace("-","−")}
+
+/* ---------- worked examples: reveal steps one by one ---------- */
+for(const box of $$(".solver")){const steps=$$(".sol li",box);let k=0;
+  const cnt=H("span",{class:"meta"}),next=H("button",{class:"btn sm",type:"button"},"Следующий шаг"),
+    all=H("button",{class:"btn sm",type:"button"},"Показать всё"),reset=H("button",{class:"btn sm",type:"button"},"Сначала");
+  const show=()=>{steps.forEach((li,i)=>{li.classList.toggle("hid",i>=k);li.classList.toggle("ans",i===steps.length-1&&k===steps.length)});
+    cnt.textContent=k?"шаг "+k+" из "+steps.length:steps.length+" шагов";next.disabled=all.disabled=k===steps.length;reset.disabled=!k};
+  next.addEventListener("click",()=>{k=Math.min(steps.length,k+1);show()});all.addEventListener("click",()=>{k=steps.length;show()});
+  reset.addEventListener("click",()=>{k=0;show()});box.append(H("div",{class:"bar"},next,all,reset,cnt));show()}
+
+/* ---------- self-check: every intermediate answer is typed and checked ---------- */
+function parseNum(s){s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  const m=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);if(m)return +m[1]/+m[2];return s===""?NaN:+s}
+for(const box of $$("[data-try]")){const items=$$(".ask li",box);
+  const open=i=>{if(items[i]){items[i].classList.remove("hid");const inp=items[i].querySelector("input");if(inp&&i)inp.focus({preventScroll:true})}else box.classList.add("solved")};
+  items.forEach((li,i)=>{const ans=+li.dataset.ans,inp=H("input",{type:"text",inputmode:"decimal","aria-label":"Ваш ответ",autocomplete:"off"}),
+      chk=H("button",{class:"btn sm",type:"button"},"Проверить"),give=H("button",{class:"btn sm",type:"button"},"Показать ответ"),fb=H("span",{class:"fbk"});
+    const done=(how)=>{li.classList.add("done");inp.disabled=chk.disabled=give.disabled=true;inp.classList.remove("no");fb.className="fbk ok";fb.textContent=how;open(i+1)};
+    const check=()=>{const v=parseNum(inp.value);if(isNaN(v)){fb.className="fbk no";fb.textContent="Введите число.";return}
+      if(Math.abs(v-ans)<=1e-6*Math.max(1,Math.abs(ans)))done("Верно!");else{inp.classList.add("no");fb.className="fbk no";fb.textContent="Пока нет. Проверьте вычисление."}};
+    chk.addEventListener("click",check);inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    give.addEventListener("click",()=>{inp.value=num(ans);done("Ответ: "+num(ans))});
+    li.querySelector(".q").after(H("div",{class:"row"},inp,chk,give,fb));if(i)li.classList.add("hid")});
+  const reset=H("button",{class:"btn sm",type:"button",style:"margin-top:12px"},"Решить заново");
+  reset.addEventListener("click",()=>{box.classList.remove("solved");items.forEach((li,i)=>{li.classList.remove("done");li.classList.toggle("hid",i>0);
+    const inp=li.querySelector("input");inp.value="";inp.disabled=false;inp.classList.remove("no");li.querySelectorAll("button").forEach(b=>b.disabled=false);li.querySelector(".fbk").textContent=""})});
+  box.append(reset)}
+/* ---------- tables: one row per step ---------- */
+const DQ={
+  grow:{head:["год n","1000 · 1,1ⁿ","прирост за год"],first:n=>String(n),row:n=>{const s=1000*1.1**n;return[s,n?s-1000*1.1**(n-1):0]},lim:"Прирост растёт: каждый год +10% от уже накопленного",more:"Ещё год"},
+  e:{head:["n","(1 + 1/n)ⁿ","e − (1 + 1/n)ⁿ"],first:n=>num(10**n),row:n=>{const k=10**n,v=(1+1/k)**k;return[v,Math.E-v]},lim:"(1 + 1/n)ⁿ → e = 2,718281828…",more:"Увеличить n в 10 раз"},
+  log2:{head:["b","log₂ b","2^(log₂ b)"],first:n=>["1/4","1/2","1","2","4"][n],row:n=>{const b=2**(n-2),c=Math.log2(b);return[c,2**c]},lim:"Умножение b на 2 прибавляет к логарифму ровно 1",more:"Следующее b"},
+  chg:{head:["b","ln b","log₂ b = ln b / ln 2"],first:n=>String([1,2,4,8,10][n]),row:n=>{const b=[1,2,4,8,10][n];return[Math.log(b),Math.log(b)/Math.LN2]},lim:"log₂ 10 ≈ 3,3219 — между 3 и 4, как и 10 между 8 и 16",more:"Следующее b"},
+  half:{head:["t, лет","m(t), г","доля от начальной"],first:n=>String(5*n),row:n=>{const m=80*0.5**n;return[m,m/80]},lim:"Каждые 5 лет масса вдвое меньше: 80 → 40 → 20 → 10 → 5",more:"Ещё 5 лет"}};
+for(const box of $$("[data-dq]")){const cfg=DQ[box.dataset.dq];let n=0;
+  const tb=H("tbody"),tbl=H("table",null,H("thead",null,H("tr",null,...cfg.head.map(t=>H("th",null,t)))),tb);
+  const more=H("button",{class:"btn sm",type:"button"},cfg.more),again=H("button",{class:"btn sm",type:"button"},"Сначала"),
+    lim=H("p",{class:"lim cr"});
+  const add=()=>{tb.querySelectorAll("tr").forEach(r=>r.classList.remove("new"));
+    tb.append(H("tr",{class:"new"},H("td",null,cfg.first(n)),...cfg.row(n).map(v=>H("td",null,typeof v==="string"?v:num(v,6)))));n++;more.disabled=n>=5;lim.textContent=n>=4?cfg.lim:""};
+  more.addEventListener("click",add);again.addEventListener("click",()=>{tb.innerHTML="";n=0;add()});
+  box.append(H("div",{class:"tw"},tbl),H("div",{class:"bar"},more,again),lim);add()}
+
+/* ---------- part 3: a^x and log_a x mirrored in y = x ---------- */
+const setA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+(()=>{const svg=$("#lg"),X=x=>20+35*(x+3),Y=y=>320-35*(y+3),LO=-3,HI=6;
+  for(let v=LO;v<=HI;v++){S("line",{class:"grid",x1:X(v),x2:X(v),y1:Y(LO),y2:Y(HI)},svg);S("line",{class:"grid",x1:X(LO),x2:X(HI),y1:Y(v),y2:Y(v)},svg)}
+  S("line",{class:"ax",x1:X(LO),x2:X(HI),y1:Y(0),y2:Y(0)},svg);S("line",{class:"ax",x1:X(0),x2:X(0),y1:Y(LO),y2:Y(HI)},svg);
+  S("line",{class:"diag",x1:X(LO),y1:Y(LO),x2:X(HI),y2:Y(HI)},svg);
+  const pe=S("path",{class:"gr"},svg),pl=S("path",{class:"gr2"},svg),sg=S("line",{class:"dash"},svg),p=S("circle",{class:"ptq",r:6},svg),q=S("circle",{class:"pty",r:6},svg),
+    msg=S("text",{x:30,y:30,class:"note0"},svg);
+  const path=fn=>{let d="",pen=false;for(let i=0;i<=360;i++){const x=LO+0.001+i*(HI-LO)/360,y=fn(x);if(!isFinite(y)||y>HI+0.2||y<LO-0.2){pen=false;continue}
+    d+=(pen?"L":"M")+X(x).toFixed(1)+","+Y(y).toFixed(1);pen=true}return d};
+  function draw(){const a=Math.round(+$("#la").value*10)/10,x0=+$("#lx").value,one=Math.abs(a-1)<1e-9;
+    $("#lav").textContent=num(a,1);$("#lxv").textContent=num(x0,1);
+    for(const e of[pe,pl,sg,p,q])e.style.display=one?"none":"";
+    if(one){msg.textContent="a = 1: 1ˣ ≡ 1, логарифм не определён";$("#l1").textContent="1";$("#l2").textContent="—";$("#l3").textContent="основание 1 запрещено";return}
+    msg.textContent="";const L=Math.log(a);
+    setA(pe,{d:path(x=>a**x)});setA(pl,{d:path(x=>x>0?Math.log(x)/L:NaN)});
+    const y0=a**x0,vis=y0<=HI;setA(p,{cx:X(x0),cy:Y(Math.min(y0,HI))});setA(q,{cx:X(Math.min(y0,HI)),cy:Y(x0)});
+    setA(sg,{x1:X(x0),y1:Y(Math.min(y0,HI)),x2:X(Math.min(y0,HI)),y2:Y(x0)});p.style.display=q.style.display=sg.style.display=vis?"":"none";
+    $("#l1").textContent=num(y0,4);$("#l2").textContent=num(Math.log(y0)/L,4);$("#l3").textContent=a>1?"aˣ растёт, logₐ растёт":"aˣ убывает, logₐ убывает"}
+  for(const id of["#la","#lx"])$(id).addEventListener("input",draw);draw()})();
+
+/* ---------- presentation ---------- */
+const SC=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12,13],[14]];
+const CH=["Вступление","Показательная функция","Число e","Логарифм","Свойства","Применения","Итого: три примера","Итог"];
+const SEG=[
+{d:25.31,t:"Это урок о показательной функции и логарифме. Мы увидим, как растёт величина, которая каждый шаг увеличивается в одно и то же число раз, откуда берётся число е и как логарифм отвечает на обратный вопрос: в какую степень нужно возвести основание. В конце применим всё это к удвоению, распаду и функции потерь в машинном обучении. Каждый шаг закрепим примером, который решим сами.",c:[["Мы увидим",1],["Каждый шаг",2]]},
+{d:26.28,t:"Показательная функция — это а в степени икс, где основание а положительно и не равно единице. Если а больше единицы, функция растёт, и растёт всё быстрее: каждый шаг умножает значение на а. Если а меньше единицы, функция убывает. При любом основании график проходит через точку ноль, один и лежит выше оси икс: степень положительного числа всегда положительна.",c:[["Показательная",1],["Если а меньше",2],["При любом",3]]},
+{d:22.6,t:"Главное свойство: а в степени икс плюс игрек равно произведению а в степени икс на а в степени игрек — сложение в показателе превращается в умножение. Пример: вклад тысяча под десять процентов годовых. Каждый год сумма умножается на одну целую одну десятую, и через три года получается тысяча триста тридцать один.",c:[["Главное свойство",4],["Пример",5],["и через три",6]]},
+{d:24.92,t:"Откуда берётся число е? Пусть сто процентов годовых начисляют не раз в год, а эн раз маленькими долями. Тогда за год сумма умножится на один плюс один на эн, в степени эн. При эн, равном одному, это два, при десяти — две целых пятьдесят девять сотых, а когда эн растёт, выражение подходит к числу е — двум целым семистам восемнадцати тысячным.",c:[["Откуда",1],["При эн",2],["а когда эн",3]]},
+{d:24.35,t:"Особое место е в анализе: из всех показательных функций только у е в степени икс наклон в нуле равен ровно единице, а производная равна самой функции. Поэтому непрерывный рост записывают через е: тысяча под десять процентов, начисляемых непрерывно, за три года превращается почти в тысячу триста пятьдесят — больше, чем при ежегодном начислении.",c:[["Особое место",4],["Поэтому",5]]},
+{d:19.41,t:"Логарифм отвечает на обратный вопрос. Логарифм бэ по основанию а — это показатель, в который нужно возвести а, чтобы получить бэ. Логарифм восьми по основанию два равен трём, потому что два в кубе — восемь. Логарифм по основанию е называют натуральным и пишут эль эн.",c:[["Логарифм отвечает",1],["Логарифм восьми",2],["Логарифм по основанию е",3]]},
+{d:18.83,t:"Логарифм — это функция, обратная к показательной, поэтому его график — отражение графика а в степени икс относительно прямой игрек равно икс. Отсюда и область определения: логарифм существует только для положительных чисел, ведь степень никогда не бывает нулём или отрицательной.",c:[["Логарифм — это функция",4],["поэтому его график",5],["Отсюда",6]]},
+{d:21.89,t:"Свойства логарифма — это свойства степеней, прочитанные наоборот. Логарифм произведения равен сумме логарифмов, логарифм частного — разности. Логарифм степени: показатель выносится множителем. А любой логарифм можно посчитать через натуральный: логарифм бэ по основанию а равен эль эн бэ, делённому на эль эн а.",c:[["Свойства",1],["Логарифм степени",2],["А любой",3]]},
+{d:21.32,t:"Пример: решим уравнение два в степени икс равно десяти. Берём логарифм: икс равно логарифму десяти по основанию два, то есть эль эн десяти, делённому на эль эн двух, — примерно три целых тридцать две сотых. Проверка: два в кубе — восемь, два в четвёртой — шестнадцать, и десять действительно между ними.",c:[["Пример",4],["Берём",5],["Проверка",6]]},
+{d:27.48,t:"Применения. Время удвоения: при росте на семь процентов в год сумма удваивается, когда одна целая ноль семь сотых в степени тэ равно двум, то есть через эль эн двух, делённое на эль эн одной целой семи сотых, — около десяти лет. Отсюда правило семидесяти: семьдесят делить на процент. Распад устроен так же, только основание меньше единицы: за каждый период полураспада масса уменьшается вдвое.",c:[["Применения",1],["то есть через",2],["Отсюда правило",3],["Распад",4]]},
+{d:18.76,t:"В машинном обучении логарифм превращает произведение вероятностей в сумму, с которой удобно работать. Функция потерь кросс-энтропия — это минус логарифм вероятности правильного ответа: если модель уверена и права, потеря близка к нулю, а если вероятность мала, потеря резко растёт.",c:[["В машинном",5],["Функция потерь",6]]},
+{d:14.03,t:"Итого — три примера. Первый: пять в степени два икс минус один равно ста двадцати пяти. Сто двадцать пять — это пять в кубе, значит, два икс минус один равно трём, и икс равен двум.",c:[["Первый",1],["Сто двадцать пять",2],["и икс",3]]},
+{d:14.76,t:"Второй: логарифм икс плюс три по основанию два равен четырём. По определению икс плюс три — это два в четвёртой, шестнадцать, значит, икс равен тринадцати. Проверяем область: тринадцать плюс три положительно.",c:[["Второй",4],["По определению",5],["Проверяем",6]]},
+{d:20.19,t:"Третий — из машинного обучения. Модель дала правильным ответам вероятности одна вторая, одна четвёртая и одна восьмая. Логарифмы по основанию два — минус один, минус два и минус три. Их сумма, минус шесть, — это логарифм произведения вероятностей: вместо умножения маленьких чисел мы складываем.",c:[["Третий",7],["Логарифмы по",8],["Их сумма",9],["вместо",10]]},
+{d:26.36,t:"Подведём итог. Показательная функция умножает значение на одно и то же число за каждый шаг; её график проходит через ноль, один. Число е — предел один плюс один на эн в степени эн, основание непрерывного роста. Логарифм — обратная операция: он отвечает, в какую степень возвести основание, и превращает умножение в сложение. Решайте примеры на странице сами, шаг за шагом.",c:[["Показательная",1],["Число е",2],["Логарифм",3],["и превращает",4],["Решайте",5]]}];
+const N=SEG.length,LAST=N-1;
+SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
+  s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
+  let o=0;s.sent=(s.t.match(/[^.!?]+[.!?]+\s*/g)||[s.t]).map(x=>{const r={x:x.trim(),a:o/s.t.length};o+=x.length;return r})});
+const cueT=(s,c)=>Math.max(0,.15+c.fr*(s.dur-.45)-.3);
+
+const slides=$$("#deck .slide"),stage=$("#stage"),deck=$("#deck"),audio=new Audio();audio.preload="auto";
+let cur=0,tS=0,playing=false,ended=false,rate=1,shown=-1,lastStep=-1,lastNow=0,loop=0,ccOn=true,opener=null;
+const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,s)=>a+s.dur,0);
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
+const fills=$$("#prog i");
+function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
+function render(){const s=SEG[cur],st=stepAt();
+  if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
+  if(st!==lastStep){for(const el of $$('[class*="rv-"]',slides[s.sc])){const m=/(?:^|\s)rv-(\d+)/.exec(el.getAttribute("class"));if(m)el.classList.toggle("on",+m[1]<=st)}lastStep=st}
+  const f=Math.min(1,tS/s.dur);let line=s.sent[0].x;for(const q of s.sent)if(q.a<=f+.001)line=q.x;$("#cc").textContent=line;
+  fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
+  $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
+  $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
+  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
+  if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
+  playing=!!auto;render()}
+audio.addEventListener("loadedmetadata",()=>{if(SEG[cur].src&&isFinite(audio.duration))SEG[cur].dur=audio.duration});
+audio.addEventListener("ended",()=>{ended=true;tS=SEG[cur].dur});
+audio.addEventListener("error",()=>{if(SEG[cur].src){SEG[cur].src=null;audioState()}});
+function tick(now){const dt=Math.min(.25,(now-lastNow)/1000);lastNow=now;const s=SEG[cur];
+  if(playing){if(s.src&&!ended)tS=audio.currentTime;else tS+=dt*rate;
+    if(tS>=s.dur+.5){if(cur<LAST)go(cur+1,true);else{playing=false;tS=s.dur}}}
+  render();loop=requestAnimationFrame(tick)}
+function toggle(){const s=SEG[cur];if(!playing&&cur===LAST&&tS>=s.dur){go(0,true);return}
+  playing=!playing;if(s.src&&!ended){if(playing)audio.play().catch(()=>{playing=false});else audio.pause()}render()}
+function fitDeck(){const w=$("#deckwrap"),k=Math.min(w.clientWidth/1280,w.clientHeight/720);
+  deck.style.transform="translate("+((w.clientWidth-1280*k)/2)+"px,"+((w.clientHeight-720*k)/2)+"px) scale("+k+")"}
+function openStage(sc){opener=document.activeElement;stage.classList.add("open");stage.removeAttribute("inert");document.body.style.overflow="hidden";
+  fitDeck();shown=-1;go(SC[sc][0],true);lastNow=performance.now();cancelAnimationFrame(loop);loop=requestAnimationFrame(tick);$("#bPlay").focus()}
+function closeStage(){audio.pause();playing=false;cancelAnimationFrame(loop);stage.classList.remove("open");stage.setAttribute("inert","");document.body.style.overflow="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(opener)opener.focus()}
+$("#openStage").addEventListener("click",()=>openStage(0));
+for(const b of $$("[data-scene]"))b.addEventListener("click",()=>openStage(+b.dataset.scene));
+$("#bPlay").addEventListener("click",toggle);$("#bPrev").addEventListener("click",()=>go(tS>2?cur:cur-1,playing));
+$("#bNext").addEventListener("click",()=>go(cur+1,playing));$("#bClose").addEventListener("click",closeStage);
+$("#prog").addEventListener("click",e=>{const s=e.target.closest("span");if(s)go(+s.dataset.i,true)});
+$("#bRate").addEventListener("click",e=>{rate=rate===1?1.25:rate===1.25?1.5:1;audio.playbackRate=rate;e.currentTarget.textContent=rate+"×"});
+$("#bCC").addEventListener("click",e=>{ccOn=!ccOn;$("#cc").classList.toggle("off",!ccOn);e.currentTarget.setAttribute("aria-pressed",ccOn);fitDeck()});
+$("#bFs").addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>{})}catch(e){}});
+addEventListener("resize",()=>{if(stage.classList.contains("open"))fitDeck()});
+document.addEventListener("fullscreenchange",()=>setTimeout(fitDeck,60));
+addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
+  if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
+
+/* ---------- audio ---------- */
+function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
+  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
+const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
+probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState()});
+
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
+    macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
+  svg:{fontCache:"global"},options:{enableMenu:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" defer></script>
+</body>
+</html>
+
+
+
