@@ -15,7 +15,8 @@
       id: 'I', title: 'Числа и функции',
       summary: 'Язык, на котором написано всё остальное: числа, множества, функции и их графики.',
       lessons: [
-        { id: '1.1', title: 'Числа и множества', summary: 'Натуральные, целые, рациональные и действительные числа; интервалы и окрестности.', minutes: 25, level: 1, presentation: 'presentations/numbers/index.html' },
+        { id: '1.1', title: 'Числа и множества', summary: 'Натуральные, целые, рациональные и действительные числа; интервалы и окрестности.', minutes: 25, level: 1, presentation: 'presentations/numbers/index.html',
+          extras: [{ id: '1.1.1', href: 'presentations/absolute-value/index.html', title: 'Модуль числа', summary: 'Определение и смысл расстояния; √(a²) = |a|; уравнения и неравенства с модулем, окрестности; график y = |x|; MAE, медиана и ReLU в ML.' }] },
         { id: '1.2', title: 'Функция', summary: 'Правило, которое каждому входу ставит ровно один выход. Область определения, график.', minutes: 30, level: 1, presentation: 'presentations/function/index.html',
           extras: [{ id: '1.2.1', href: 'presentations/function-notation/index.html', title: 'Как читать функции и формулы', summary: 'Что значат f, x и f(x); почему буква f и какие бывают другие; как читать f(g(x)), f′, f⁻¹ и понимать формулы как предложения.' },
             { id: '1.2.2', href: 'presentations/function-views/index.html', title: 'Таблица и график: как увидеть функцию', summary: 'Четыре способа задать функцию; метод таблицы и метод графика; как читать значение, нули, экстремумы и решения f(x) = b; закон по таблице.' },
