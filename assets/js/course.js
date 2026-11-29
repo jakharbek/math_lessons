@@ -692,6 +692,18 @@
           ],
           keywords: ['куликов', 'собственный вектор', 'собственное значение', 'характеристическое уравнение', 'характеристический многочлен', 'спектр', 'простой спектр', 'подобные матрицы', 'диагонализация', 'линейный оператор'],
         },
+        {
+          id: '7.45', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 9, paragraph: 1 }, title: 'Системы линейных неравенств', short: 'Системы неравенств',
+          summary: 'Куликов, § 1 главы девятой «Системы линейных неравенств».',
+        },
+        {
+          id: '7.46', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 9, paragraph: 2 }, title: 'Стандартные и канонические задачи линейного программирования. Теоремы двойственности', short: 'Двойственность',
+          summary: 'Куликов, § 2 главы девятой «Системы линейных неравенств».',
+        },
+        {
+          id: '7.47', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 9, paragraph: 3 }, title: 'Симплекс-метод', short: 'Симплекс-метод',
+          summary: 'Куликов, § 3 главы девятой «Системы линейных неравенств».',
+        },
       ],
     },
   ];
@@ -826,6 +838,9 @@
         '7.42': { title: 'Linear algebras', summary: 'Linear algebras — Kulikov, ch. 8, § 3.' },
         '7.43': { title: 'Invertible operators', summary: 'Invertible operators — Kulikov, ch. 8, § 4.' },
         '7.44': { title: 'Eigenvectors and eigenvalues. Characteristic equations', summary: 'Eigenvectors and eigenvalues. Characteristic equations — Kulikov, ch. 8, § 5.' },
+        '7.45': { title: 'Systems of linear inequalities', summary: 'Systems of linear inequalities — Kulikov, ch. 9, § 1.' },
+        '7.46': { title: 'Standard and canonical linear programming problems. Duality theorems', summary: 'Standard and canonical linear programming problems. Duality theorems — Kulikov, ch. 9, § 2.' },
+        '7.47': { title: 'The simplex method', summary: 'The simplex method — Kulikov, ch. 9, § 3.' },
       },
     },
     uz: {
@@ -952,6 +967,9 @@
         '7.42': { title: 'Chiziqli algebralar', summary: 'Chiziqli algebralar — Kulikov, 8-bob, 3-§.' },
         '7.43': { title: 'Teskarilanuvchi operatorlar', summary: 'Teskarilanuvchi operatorlar — Kulikov, 8-bob, 4-§.' },
         '7.44': { title: 'Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar', summary: 'Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar — Kulikov, 8-bob, 5-§.' },
+        '7.45': { title: 'Chiziqli tengsizliklar sistemalari', summary: 'Chiziqli tengsizliklar sistemalari — Kulikov, 9-bob, 1-§.' },
+        '7.46': { title: 'Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari', summary: 'Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari — Kulikov, 9-bob, 2-§.' },
+        '7.47': { title: 'Simpleks usul', summary: 'Simpleks usul — Kulikov, 9-bob, 3-§.' },
       },
     },
   };
