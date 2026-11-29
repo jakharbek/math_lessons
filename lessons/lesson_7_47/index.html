@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ru" data-lesson="7.47">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.47 Симплекс-метод — Математика по косточкам</title>
+  <meta name="description" content="§ 3 «Симплекс-метод» главы девятой учебника Л. Я. Куликова «Алгебра и теория чисел» предложение за предложением: таблица пары двойственных канонических задач, осевое преобразование с ведущим элементом, исключение свободных переменных, правило выбора ведущего элемента, признаки оптимальности и недопустимости, разобранный числовой пример и решения всех семи упражнений.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">В <a data-lesson="7.46" data-case="prep"></a> доказано, что у пары взаимно двойственных задач линейного программирования оптимальные значения совпадают, а оптимальные векторы узнаются по условиям равновесия $x_1y_1 = 0, \ldots, x_ny_n = 0$. Но как эти векторы <em>найти</em>? Ответ — <span class="term">симплекс-метод</span> (simplex method): обе задачи записывают одной <span class="term">таблицей</span> (tableau), а затем шаг за шагом меняют её <span class="term">осевыми преобразованиями</span> (pivoting) — это исключение Гаусса, при котором одна переменная «уходит в заголовок», а другая занимает её место. Каждый шаг выбирается так, чтобы таблица оставалась допустимой, а значение минимизируемой формы не росло. Когда в последней строке не останется отрицательных чисел, ответ обеих задач читается прямо из таблицы.</p>
+  <p>Опираемся на прошлые уроки: системы линейных уравнений и метод последовательного исключения — <a data-lesson="7.26"></a>, <a data-lesson="7.27"></a>; ранг матрицы — <a data-lesson="7.26"></a>; матрицы и обратная матрица — <a data-lesson="7.28"></a>, <a data-lesson="7.29"></a>; системы линейных неравенств — <a data-lesson="7.45"></a>; стандартные и канонические задачи, допустимые и оптимальные векторы, теорема двойственности 2.8 и теорема равновесия 2.9 — <a data-lesson="7.46"></a>.</p>
+  <p>Где это встречается в программировании и машинном обучении:</p>
+  <ul>
+    <li><strong>решатели линейного программирования</strong>: функция <code>linprog</code> из SciPy (метод <code>"highs"</code>), GLPK, CPLEX, Gurobi — внутри у них двойственный и прямой симплекс-методы; каждый шаг — то самое осевое преобразование;</li>
+    <li><strong>задачи планирования и логистики</strong>: раскрой материала, транспортная задача, расписания — всё это задачи ЛП, а целочисленные задачи решаются ветвлением, где на каждом узле работает симплекс;</li>
+    <li><strong>машинное обучение</strong>: метод опорных векторов с $\ell_1$-регуляризацией, регрессия с потерей $|y - \hat y|$ (медианная регрессия) и задача оптимального транспорта между распределениями сводятся к ЛП; двойственные переменные из последней строки таблицы — «теневые цены» ограничений;</li>
+    <li><strong>алгоритмика</strong>: осевое преобразование — частный случай шага исключения Гаусса, а «правило выбора ведущего элемента» — пример жадной стратегии с доказуемым улучшением на каждом шаге.</li>
+  </ul>
+  <p>Урок идёт по § 3 «Симплекс-метод» главы девятой «Системы линейных неравенств» учебника Л.&nbsp;Я.&nbsp;Куликова «Алгебра и теория чисел» (М.: Высшая школа, 1979), с. 335–345. Каждое предложение параграфа приведено дословно (метка «Цитата» и страница), с указанием источника — в учебных целях, для построчного разбора. Нажмите на предложение — откроется его разбор: смысл каждого слова и символа, проверка каждого шага выкладок, каждая таблица пересчитана в точных дробях. Симплекс-таблицы книги набраны так же, как в книге: те же строки, столбцы, линии и подписи; на узком экране таблица прокручивается внутри своего блока. Опечатки книги оставлены как напечатаны и отмечены в разборе. Два интерактивных рисунка показывают симплекс-метод по шагам на плоскости и само осевое преобразование. В конце — решения всех семи упражнений.</p>
+  <div class="env note" data-label="Обозначения Куликова">
+    <p><strong>Задача К</strong> (каноническая, на минимум): найти $y_1, \ldots, y_n \geqslant 0$ с $\sum_j \alpha_{ij}y_j + \beta_i = 0$ ($i = 1, \ldots, m$), минимизирующие форму $v = \gamma_1y_1 + \ldots + \gamma_ny_n$; в матричной записи <a data-lesson="7.46" data-case="gen"></a> — $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$, минимум ${}^t\boldsymbol{c}\boldsymbol{y}$. <strong>Задача К*</strong> (двойственная, на максимум): найти $z_1, \ldots, z_m$ (без ограничений на знак) с $x_k = \alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \geqslant 0$, максимизирующие $u = \beta_1z_1 + \ldots + \beta_mz_m$; матрично — ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, максимум ${}^t\boldsymbol{b}\boldsymbol{z}$. Буквы «К», «К*» — названия задач (прямые), $\mathrm{T}$, $\mathrm{T}_1$, $\mathrm{T}'_1$ — названия таблиц. Номера (1), (2), (I), (II), (III), (*), (α), (β) книга использует локально, иногда повторно. «Допустимый вектор» — удовлетворяющий всем ограничениям задачи, «оптимальный» — допустимый, на котором форма достигает минимума (максимума); «задача допустима» — у неё есть допустимый вектор. $\square$ — конец доказательства.</p>
+  </div>
+</section>
+
+<section id="simplex">
+  <h2>Симплекс-метод</h2>
+  <div class="reader">
+    <p class="reader-h">§ 3. СИМПЛЕКС-МЕТОД</p>
+    <p class="reader-h">Симплекс-метод.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">Симплекс-метод для задач линейного программирования был разработан Данцигом.</summary>
+      <div class="sent-body">
+        <p>Историческая справка. Джордж Данциг (G. B. Dantzig) предложил симплекс-метод в 1947 году, работая над задачами планирования для ВВС США; само слово «линейное программирование» означало тогда «составление планов», а не программирование компьютеров. Название «симплекс» связано с геометрией: допустимое множество — многогранник, а метод переходит от вершины к соседней вершине вдоль рёбер.</p>
+        <div class="env history" data-label="Из истории">
+          <p>Ещё в 1939 году Л.&nbsp;В.&nbsp;Канторович описал задачи «рационального раскроя» и метод «разрешающих множителей» — по сути, двойственные переменные. Канторович и Купманс получили Нобелевскую премию по экономике 1975 года «за вклад в теорию оптимального распределения ресурсов».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">В изложенном ниже простом методе одновременного решения двух взаимно двойственных канонических задач мы следуем Холлу [27].</summary>
+      <div class="sent-body">
+        <p>[27] — номер в списке литературы учебника (работа Холла). Изложение идёт в духе «таблиц Таккера» (A. W. Tucker): одна таблица по строкам читается как прямая задача, а по столбцам — как двойственная. Ключевые слова предложения: <em>одновременного</em> (на каждом шаге меняются сразу обе задачи) и <em>канонических</em> (прямая задача — с ограничениями-равенствами и неотрицательными переменными, как в <a data-lesson="7.46" data-case="prep"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">Рассмотрим взаимно двойственные канонические задачи.</summary>
+      <div class="sent-body">
+        <p>Связка: дальше выписаны задачи К и К* из § 2, но не в матричной, а в развёрнутой координатной записи — так их удобнее переносить в таблицу.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">К. <em>Найти решение системы</em> $$(\mathrm{I})\quad\begin{array}{l}\alpha_{11}y_1 + \ldots + \alpha_{1n}y_n + \beta_1 = 0,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}y_1 + \ldots + \alpha_{mn}y_n + \beta_m = 0,\end{array}\ \ y_1 \geqslant 0,\ \ldots,\ y_n \geqslant 0,$$ <em>которое минимизирует линейную форму</em> $v$: $$\gamma_1y_1 + \ldots + \gamma_ny_n = v.$$</summary>
+      <div class="sent-body">
+        <p><strong>По косточкам.</strong></p>
+        <ul>
+          <li>«К.» — имя задачи (каноническая); формулировка совпадает с задачей К из § 2: $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$, минимум ${}^t\boldsymbol{c}\boldsymbol{y}$, где $A = [\alpha_{ij}]$ — матрица $m \times n$, $\boldsymbol{b} = (\beta_1, \ldots, \beta_m)$, $\boldsymbol{c} = (\gamma_1, \ldots, \gamma_n)$;</li>
+          <li>(I) — $m$ уравнений с $n$ неизвестными; свободные члены $\beta_i$ стоят <em>слева</em>, справа нули (не «$= b_i$», как часто пишут сейчас: $\sum_j \alpha_{ij}y_j = -\beta_i$);</li>
+          <li>«$y_1 \geqslant 0, \ldots, y_n \geqslant 0$» — все неизвестные неотрицательны;</li>
+          <li>«решение системы, которое минимизирует форму $v$» — среди допустимых векторов (решений (I) с $y_j \geqslant 0$) ищется тот, на котором $v$ наименьшая; такой вектор — <em>оптимальный</em>, его $v$ — <em>значение задачи</em>.</li>
+        </ul>
+        <div class="env example" data-name="задача К">
+          <p><b>(а) На числах.</b> $m = 1$, $n = 2$: $y_1 + y_2 - 1 = 0$, $y_1, y_2 \geqslant 0$, минимизировать $v = 2y_1 + 3y_2$. Допустимые векторы — отрезок от $(1, 0)$ до $(0, 1)$; $v$ на нём от $2$ до $3$; оптимальный вектор $(1, 0)$, $v_{\min} = 2$.</p>
+          <p><b>(б) Из жизни.</b> Задача о смеси: $y_j$ — количество $j$-го продукта, равенства — точное содержание питательных веществ в рационе, $\gamma_j$ — цена единицы; ищется самый дешёвый рацион.</p>
+          <p><b>(в) В программировании.</b> <code>linprog(c, A_eq=A, b_eq=-b, bounds=(0, None))</code> — ровно задача К (знак у $\boldsymbol{b}$ из-за того, что $\beta_i$ у Куликова стоят слева).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">К*. <em>Найти решение системы</em> $$(\mathrm{II})\quad\begin{array}{l}\alpha_{11}z_1 + \ldots + \alpha_{m1}z_m + \gamma_1 \geqslant 0,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{1n}z_1 + \ldots + \alpha_{mn}z_m + \gamma_n \geqslant 0,\end{array}$$ <em>которое максимизирует линейную форму</em> $u$: $$\beta_1z_1 + \ldots + \beta_mz_m = u.$$</summary>
+      <div class="sent-body">
+        <p><strong>По косточкам.</strong> Двойственная задача: $m$ неизвестных $z_1, \ldots, z_m$ — по одной на каждое уравнение задачи К, и знак их <em>не ограничен</em> (уравнению соответствует свободная переменная). Неравенств $n$ — по одному на каждую неизвестную $y_k$; в $k$-м неравенстве стоят коэффициенты $k$-го <em>столбца</em> матрицы $A$ (поэтому индексы $\alpha_{1k}, \ldots, \alpha_{mk}$ — транспонирование) и свободный член $\gamma_k$ — коэффициент $y_k$ в форме $v$. Коэффициенты максимизируемой формы $u$ — свободные члены $\beta_i$ задачи К. Матрично: ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, максимум ${}^t\boldsymbol{b}\boldsymbol{z}$ — задача К* из § 2.</p>
+        <div class="env example" data-name="двойственная задача">
+          <p><b>(а) На числах.</b> Для задачи из примера (а) выше ($\alpha_{11} = \alpha_{12} = 1$, $\beta_1 = -1$, $\gamma = (2, 3)$): $z_1 + 2 \geqslant 0$, $z_1 + 3 \geqslant 0$, максимизировать $u = -z_1$. Наибольшее $u$ при наименьшем $z_1 = -2$: $u_{\max} = 2 = v_{\min}$ — как и обещает теорема 2.8.</p>
+          <p><b>(б) Из жизни.</b> Если К — «купить рацион подешевле», то К* — «назначить цены питательным веществам», чтобы ни один продукт не оказался дешевле своих веществ ($x_k \geqslant 0$), и получить за рацион как можно больше. Это «теневые цены».</p>
+          <p><b>(в) В машинном обучении.</b> Двойственная задача метода опорных векторов: веса $\lambda_i$ при ограничениях-неравенствах; отличны от нуля только у опорных объектов — проявление условий равновесия $x_ky_k = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">Симплекс-метод есть метод одновременного решения обеих взаимно двойственных канонических задач К и К*.</summary>
+      <div class="sent-body">
+        <p>Главная мысль параграфа. Обычно симплекс-метод описывают как метод решения одной задачи; у Куликова (вслед за Холлом) он сразу даёт оба оптимальных вектора — $\boldsymbol{y}$ для К и $\boldsymbol{z}$ для К*, — и равенство $u = v$ проверяет ответ (теорема 2.8, <a data-lesson="7.46"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Пусть $$A = \begin{bmatrix}\alpha_{11}\ \ldots\ \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}\ \ldots\ \alpha_{mn}\end{bmatrix}$$ — матрица системы уравнений (I).</summary>
+      <div class="sent-body">
+        <p>Обозначение: $A$ — матрица коэффициентов при неизвестных системы (I), размер $m \times n$; столбец свободных членов $(\beta_1, \ldots, \beta_m)$ в неё не входит (<a data-lesson="7.26"></a>). Строки $A$ — уравнения задачи К, столбцы $A$ — неравенства задачи К*.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Ниже мы будем предполагать, что ранг матрицы $A$ равен $m$; это предположение несколько упрощает схему изложения симплекс-метода.</summary>
+      <div class="sent-body">
+        <p>Ранг $m$ (<a data-lesson="7.26"></a>) — строки $A$ линейно независимы, т. е. среди уравнений (I) нет лишних. Тогда (это понадобится на первом этапе) все $m$ неизвестных $z_1, \ldots, z_m$ удастся «вывести из таблицы»: в каждой строке с нулём справа найдётся ненулевой элемент в столбце с $y$ наверху. Попутно $m \leqslant n$.</p>
+        <p>Пример: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ имеет ранг $1 &lt; m = 2$ — второе уравнение кратно первому (или противоречит ему, если свободные члены не пропорциональны).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Общий случай легко может быть сведен к этому случаю.</summary>
+      <div class="sent-body">
+        <p>Почему. Если ранг $A$ равен $r &lt; m$, то либо система (I) несовместна — и задача К недопустима (это видно по методу Гаусса, <a data-lesson="7.27"></a>), либо $m - r$ уравнений являются линейными комбинациями остальных и их можно отбросить: множество решений не изменится. После отбрасывания ранг равен числу уравнений. В двойственной задаче отброшенным уравнениям соответствуют переменные $z_i$, которые можно положить равными нулю. В самом симплекс-методе это проявится так: при исключении $z$ встретится строка с нулём справа, все элементы которой в столбцах с $y$ равны нулю.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Рассмотрим таблицу $$\begin{array}{rcl} &amp; \begin{array}{ccccc}\hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\eta}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\eta^*}\hspace{0.6em} &amp; \hspace{1.4em}\end{array} &amp; \\ \begin{array}{r}\vphantom{\vdots}\\ x^*\\ \vphantom{\vdots}\\ x\\ \vphantom{\vdots}\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccccc|}\hline \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em}\\ \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\alpha}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\beta}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em}\\ \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em}\\ \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\gamma}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\delta}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em}\\ \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}\vphantom{\vdots}\\ =-y^*\\ \vphantom{\vdots}\\ =-y\\ \vphantom{\vdots}\end{array}\\  &amp; \begin{array}{ccccc}\hspace{1.4em} &amp; \hspace{0.6em}\mathclap{=z^*}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{=z}\hspace{0.6em} &amp; \hspace{1.4em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Как читать таблицу.</strong> Это фрагмент большой таблицы: показаны две строки и два столбца. Подписи стоят с четырёх сторон: <em>сверху</em> — переменные строк-уравнений ($\eta^*$, $\eta$), <em>справа</em> — то, чему равна строка ($-y^*$, $-y$), <em>слева</em> — переменные столбцов-уравнений ($x^*$, $x$), <em>снизу</em> — чему равен столбец ($z^*$, $z$). Многоточия — остальные строки и столбцы.</p>
+        <div class="env note" data-label="Опечатка в книге">
+          <p>Над столбцами напечатано «$\eta$ … $\eta^*$», а следующее предложение (система (1)) читает строку $x^*$ как $\alpha\eta^* + \beta\eta = -y^*$: значит, над столбцом $\alpha$ должно стоять $\eta^*$, а над столбцом $\beta$ — $\eta$. Это подтверждает и таблица после осевого преобразования (с. 337): над столбцом бывшего $\alpha$ там $y^*$ — то, что встало на место $\eta^*$. Правильно: над столбцом $\alpha$ — $\eta^*$, над столбцом $\beta$ — $\eta$. В цитате подписи оставлены как напечатаны.</p>
+        </div>
+        <div class="env note" data-label="Особенность набора">
+          <p>В книге рамка охватывает только клетки таблицы, а подписи стоят снаружи; так набраны и все таблицы урока. Вертикальные столбцы из трёх точек и многоточия «…» — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Эта таблица удобна для одновременного представления двух систем линейных уравнений.</summary>
+      <div class="sent-body">
+        <p>Идея Таккера: одна матрица коэффициентов $[\alpha_{ij}]$ задаёт две системы — с её строками и с её столбцами. Запоминать вторую систему не нужно: она «записана» в той же таблице, только читается вертикально. Так задача К и двойственная К* хранятся вместе, и любое преобразование таблицы автоматически действует на обе.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Она представляет линейную систему по строкам: $$(1)\quad\begin{array}{l}\hphantom{\ldots+{}}\vdots\\ \ldots+\alpha\eta^*+\ldots+\beta\eta+\ldots=-y^*,\\ \hphantom{\ldots+{}}\vdots\\ \ldots+\gamma\eta^*+\ldots+\delta\eta+\ldots=-y\\ \hphantom{\ldots+{}}\vdots\end{array}$$ и по столбцам: $$(2)\quad\begin{array}{l}\hphantom{\ldots+{}}\vdots\\ \ldots+\alpha x^*+\ldots+\gamma x+\ldots=z^*,\\ \hphantom{\ldots+{}}\vdots\\ \ldots+\beta x^*+\ldots+\delta x+\ldots=z.\\ \hphantom{\ldots+{}}\vdots\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Правило чтения.</strong> <em>По строке</em>: каждый элемент умножить на подпись <em>над</em> его столбцом, сложить и приравнять подписи <em>справа</em>. <em>По столбцу</em>: каждый элемент умножить на подпись <em>слева</em> от его строки, сложить и приравнять подписи <em>снизу</em>.</p>
+        <p>Строка $x^*$ даёт $\ldots + \alpha\eta^* + \ldots + \beta\eta + \ldots = -y^*$; столбец $\alpha$ — $\ldots + \alpha x^* + \ldots + \gamma x + \ldots = z^*$. Число $\alpha$ участвует в обеих системах: в (1) как коэффициент при $\eta^*$, в (2) как коэффициент при $x^*$.</p>
+        <div class="env example" data-name="чтение таблицы">
+          <p>Таблица $2 \times 2$ с подписями: сверху $p, q$, справа $=-a, =-b$, слева $s, t$, снизу $=c, =d$ и клетками $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ задаёт по строкам $p + 2q = -a$, $3p + 4q = -b$, а по столбцам $s + 3t = c$, $2s + 4t = d$. Первая система — с матрицей $M$, вторая — с ${}^tM$.</p>
+        </div>
+        <p>Почему справа стоит «$-y$», а не «$y$»: так обе системы получаются «согласованными» — при осевом преобразовании формулы для строк и для столбцов выходят одинаковыми (следующие предложения). Это условность Таккера.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336" data-role="Определение (осевое преобразование таблицы, ведущий элемент)"><em>Осевое преобразование таблицы с ведущим элементом $\alpha$</em> ($\alpha \ne 0$) — это такое преобразование, которое заменяет исходную таблицу таблицей, соответствующей решению системы (1) относительно $-\eta^*$ и решению системы (2) относительно $x^*$.</summary>
+      <div class="sent-body">
+        <p><strong>По косточкам.</strong></p>
+        <ul>
+          <li>«ведущий элемент $\alpha$» (pivot) — выбранная клетка таблицы; её строка и её столбец — ведущие;</li>
+          <li>«$\alpha \ne 0$» — иначе на $\alpha$ нельзя делить, и выразить $\eta^*$ из уравнения строки не удастся;</li>
+          <li>«решение системы (1) относительно $-\eta^*$» — из уравнения ведущей строки выражаем $-\eta^*$ через остальные переменные ($y^*$ и прочие $\eta$) и подставляем в остальные уравнения; переменные $\eta^*$ и $y^*$ меняются ролями: $y^*$ уходит наверх, $\eta^*$ — вправо;</li>
+          <li>«решение системы (2) относительно $x^*$» — то же для столбцов: $x^*$ и $z^*$ меняются местами (слева и снизу).</li>
+        </ul>
+        <p>Это один шаг метода Гаусса — Жордана (<a data-lesson="7.27"></a>): одна неизвестная «переходит» из правой части в левую, другая — наоборот.</p>
+        <div class="env example" data-name="осевое преобразование">
+          <p><b>(а) На числах.</b> Строки $2\eta^* + \eta = -y^*$, $\eta^* + 3\eta = -y$, ведущий элемент $2$. Из первой: $-\eta^* = \frac12y^* + \frac12\eta$; подстановка во вторую: $-\frac12y^* + \frac52\eta = -y$. Новая таблица: $\begin{bmatrix}1/2 &amp; 1/2\\ -1/2 &amp; 5/2\end{bmatrix}$ — по формулам $\alpha^{-1}$, $\alpha^{-1}\beta$, $-\alpha^{-1}\gamma$, $\delta - \alpha^{-1}\beta\gamma = 3 - \frac12$.</p>
+          <p><b>(б) Из жизни.</b> Курс валют: «1 евро = 1,1 доллара» можно переписать «1 доллар = $1/1{,}1$ евро» — «ведущая» величина и базовая меняются местами, а все остальные курсы пересчитываются через новую базу.</p>
+          <p><b>(в) В программировании.</b> В NumPy шаг выглядит так: <code>T[r] /= p</code>, затем <code>T[i] -= T[i, s] * T[r]</code> для всех строк $i \ne r$ — с поправкой Таккера на знаки в ведущем столбце (ниже).</p>
+        </div>
+        <div class="env warn" data-label="Контрпример">
+          <p>Клетка с $\alpha = 0$ не может быть ведущей: из $0 \cdot \eta^* + \beta\eta + \ldots = -y^*$ выразить $\eta^*$ нельзя. Перестановка строк или сложение строк — тоже не осевые преобразования: они не меняют местами пару переменных.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Решив уравнение системы (1), содержащее ведущий элемент $\alpha$, относительно $-\eta^*$, имеем $$\ldots+\alpha^{-1}y^*+\ldots+\alpha^{-1}\beta\eta+\ldots=-\eta^*.$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка шага.</strong> Ведущее уравнение: $\alpha\eta^* + \beta\eta + R = -y^*$, где $R$ — остальные слагаемые. Переносим: $\alpha\eta^* = -y^* - \beta\eta - R$; делим на $\alpha \ne 0$ и меняем знак: $-\eta^* = \alpha^{-1}y^* + \alpha^{-1}\beta\eta + \alpha^{-1}R$. Значит, в новой ведущей строке: на месте $\alpha$ стоит $\alpha^{-1}$ (коэффициент при $y^*$), каждый другой элемент $\beta$ строки заменяется на $\alpha^{-1}\beta$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Подставив это выражение для $-\eta^*$ в другие уравнения системы (1), получим: $$(1)\quad\begin{array}{l}\ldots+\alpha^{-1}y^*+\ldots+\alpha^{-1}\beta\eta+\ldots=-\eta^*,\\ \ldots-\alpha^{-1}\gamma y^*+\ldots+(\delta-\alpha^{-1}\beta\gamma)\,\eta+\ldots=-y.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка шага.</strong> Другое уравнение: $\gamma\eta^* + \delta\eta + S = -y$. Подставляем $\eta^* = -(\alpha^{-1}y^* + \alpha^{-1}\beta\eta + \alpha^{-1}R)$: $\gamma\eta^* = -\alpha^{-1}\gamma y^* - \alpha^{-1}\beta\gamma\,\eta - \alpha^{-1}\gamma R$, откуда $-\alpha^{-1}\gamma y^* + (\delta - \alpha^{-1}\beta\gamma)\eta + \ldots = -y$. Итог для строки, не содержащей ведущий элемент: в ведущем столбце $\gamma \mapsto -\alpha^{-1}\gamma$, в остальных столбцах $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$ («правило прямоугольника»: из элемента вычитается произведение двух элементов, стоящих с ним в одном прямоугольнике с ведущим, делённое на ведущий).</p>
+        <p>Число $\alpha^{-1}\beta\gamma$ — это $\beta\gamma/\alpha$; $\beta$ стоит в строке ведущего, $\gamma$ — в столбце ведущего, $\delta$ — в противоположном углу прямоугольника.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Аналогично, решая систему (2) относительно $x^*$, получим $$(2)\quad\begin{array}{l}\hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\\ \ldots+\alpha^{-1}z^*+\ldots+(-\alpha^{-1}\gamma)x+\ldots=x^*,\\ \hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\\ \ldots+\alpha^{-1}\beta z^*+\ldots+(\delta-\alpha^{-1}\beta\gamma)\,x+\ldots=z.\\ \hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка шага.</strong> Ведущий столбец: $\alpha x^* + \gamma x + C = z^*$, отсюда $x^* = \alpha^{-1}z^* - \alpha^{-1}\gamma x - \alpha^{-1}C$ — коэффициенты $\alpha^{-1}$ и $-\alpha^{-1}\gamma$. Другой столбец: $\beta x^* + \delta x + D = z$; подставляем $x^*$: $\alpha^{-1}\beta z^* + (\delta - \alpha^{-1}\beta\gamma)x + \ldots = z$.</p>
+        <p><strong>Главное наблюдение.</strong> Новые коэффициенты по столбцам — <em>те же самые числа</em>, что по строкам: $\alpha^{-1}$, $\alpha^{-1}\beta$, $-\alpha^{-1}\gamma$, $\delta - \alpha^{-1}\beta\gamma$. И стоят они на тех же местах: ведущий элемент $\to \alpha^{-1}$, остальные элементы ведущей строки $\to \alpha^{-1}\beta$, ведущего столбца $\to -\alpha^{-1}\gamma$, прочие $\to \delta - \alpha^{-1}\beta\gamma$. Решение по строкам и решение по столбцам дают одну и ту же новую таблицу. Именно ради этого совпадения справа и записано «$-y$»: одно преобразование таблицы решает сразу обе системы.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Таким образом, осевое преобразование таблицы с ведущим элементом $\alpha$ заменяет исходную таблицу следующей таблицей: $$\begin{array}{rcl}\vdots\hspace{-0.45em} &amp; \begin{array}{ccccc}\hspace{1.6em} &amp; \hspace{1.1em}\mathclap{y^*}\hspace{1.1em} &amp; \hspace{1em} &amp; \hspace{1.8em}\mathclap{\eta}\hspace{1.8em} &amp; \hspace{1em}\end{array} &amp; \\ \begin{array}{r}z^*\\ \vdots\\ x\\ \vdots\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccccc|}\hline \hspace{1.6em}\mathllap{\ldots} &amp; \hspace{1.1em}\mathclap{\overset{\cdot}{\alpha}{}^{-1}}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{\alpha^{-1}\beta}\hspace{1.8em} &amp; \mathrlap{\ldots}\hspace{1em}\\ \hspace{1.6em} &amp; \hspace{1.1em}\mathclap{\vdots}\hspace{1.1em} &amp; \hspace{1em} &amp; \hspace{3.6em} &amp; \hspace{1em}\\ \hspace{1.6em}\mathllap{\ldots-} &amp; \hspace{1.1em}\mathclap{\underset{\cdot}{\alpha}{}^{-1}\gamma}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{\delta-\alpha^{-1}\beta\gamma}\hspace{1.8em} &amp; \mathrlap{\ldots}\hspace{1em}\\ \mathrlap{\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot}\hspace{1.6em} &amp; \hspace{2.2em} &amp; \hspace{1em} &amp; \hspace{3.6em} &amp; \hspace{1em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-\eta^*\\ \vphantom{\vdots}\\ =-y\\ \,\end{array}\\  &amp; \begin{array}{ccccc}\hspace{0.8em}\mathclap{\ldots=}\hspace{0.8em} &amp; \hspace{1.1em}\mathclap{\overset{:}{x}{}^*}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{=z}\hspace{1.8em} &amp; \hspace{1em}\end{array} &amp; \end{array}$$ соответствующей решению системы (1) по строкам относительно $-\eta^*$ и системы (2) по столбцам относительно $x^*$.</summary>
+      <div class="sent-body">
+        <p><strong>Итоговые правила осевого преобразования</strong> (их и применяют на практике):</p>
+        <ol>
+          <li>ведущий элемент $\alpha$ заменяется на $\alpha^{-1}$;</li>
+          <li>остальные элементы ведущей строки делятся на $\alpha$: $\beta \mapsto \alpha^{-1}\beta$;</li>
+          <li>остальные элементы ведущего столбца делятся на $\alpha$ и меняют знак: $\gamma \mapsto -\alpha^{-1}\gamma$;</li>
+          <li>все прочие элементы: $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$;</li>
+          <li>подписи: над ведущим столбцом $\eta^*$ заменяется на $y^*$ (справа у строки — $-\eta^*$); слева у ведущей строки $x^*$ заменяется на $z^*$ (под столбцом — $x^*$).</li>
+        </ol>
+        <p>Подписи в цитате совпадают с правилами: сверху $y^*$ и $\eta$, справа $-\eta^*$ и $-y$, слева $z^*$ и $x$, снизу $x^*$ и $z$. Точки слева, точки над и под $\alpha^{-1}$ и ряд точек в рамке обозначают остальные строки и столбцы, как в исходной таблице.</p>
+        <div class="env example" data-name="таблица 2 × 2">
+          <p>$\begin{bmatrix}2 &amp; 1\\ 1 &amp; 3\end{bmatrix}$ с ведущим $2$ (левый верхний) переходит в $\begin{bmatrix}1/2 &amp; 1/2\\ -1/2 &amp; 5/2\end{bmatrix}$: $2 \mapsto \frac12$; $1 \mapsto \frac12$ (строка); $1 \mapsto -\frac12$ (столбец); $3 \mapsto 3 - \frac{1 \cdot 1}{2} = \frac52$. Повторное преобразование с ведущим $\frac12$ возвращает исходную таблицу: осевое преобразование обратимо.</p>
+        </div>
+        <div class="env note" data-label="Особенность набора">
+          <p>Над $\alpha^{-1}$ и под $\alpha$ в $\alpha^{-1}\gamma$ книга ставит по одной точке столбца, под рамкой над $x^*$ — две точки (набрано $\overset{:}{x}$); ряд из 13 точек в рамке и три точки слева над, между и под подписями — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Обе взаимно двойственные канонические задачи К и К* представляет таблица $$\mathrm{T}_1\qquad\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.8em}\mathclap{y_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{y_n}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}z_1\\ \cdot\ \cdot\\ z_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{0.8em}\mathclap{\alpha_{11}}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\alpha_{1n}}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{\beta_1}\hspace{0.6em}\\ \mathrlap{\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot}\hspace{1.6em} &amp; \hspace{1.4em} &amp; \hspace{1.6em} &amp; \hspace{1.2em}\\ \hspace{0.8em}\mathclap{\alpha_{m1}}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\alpha_{mn}}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{\beta_m}\hspace{0.6em}\\ \hspace{0.8em}\mathclap{\gamma_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\gamma_m}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{0}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ \cdot\ \cdot\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.8em}\mathclap{=x_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{=x_n}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{=u}\hspace{0.6em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка чтения.</strong> По строке $z_i$: $\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i \cdot 1 = 0$ — это $i$-е уравнение (I) (над последним столбцом стоит «$1$», поэтому $\beta_i$ — свободный член). По строке $1$: $\gamma_1y_1 + \ldots + \gamma_ny_n + 0 = v$ — форма задачи К. По столбцу $k$: $\alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \cdot 1 = x_k$ — левая часть $k$-го неравенства (II); требуется $x_k \geqslant 0$. По последнему столбцу: $\beta_1z_1 + \ldots + \beta_mz_m + 0 = u$ — форма задачи К*.</p>
+        <p>Итак, справа у строк $z_i$ стоит «$=0$» (а не «$= -y_i$»): эти строки — уравнения; переменные $z_i$ слева ничем не ограничены. В $\mathrm{T}_1$ ещё нет «готового базиса»; первый этап метода его создаёт.</p>
+        <div class="env note" data-label="Опечатка в книге">
+          <p>В последней строке напечатано «$\gamma_1\ \ldots\ \gamma_m$»; столбцов с $y$ всего $n$, поэтому должно быть $\gamma_1\ \ldots\ \gamma_n$ (как в форме $v = \gamma_1y_1 + \ldots + \gamma_ny_n$). В цитате оставлено как напечатано.</p>
+        </div>
+        <div class="env note" data-label="Особенность набора">
+          <p>Ряд из 10 точек в рамке и по две точки слева и справа — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Будем искать одновременно решение обеих задач.</summary>
+      <div class="sent-body">
+        <p>План: сначала (первый этап) убрать из таблицы неограниченные переменные $z_i$, затем (второй этап) добиться допустимости и оптимальности. Каждый шаг — осевое преобразование, действующее на обе задачи сразу.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Вначале исключим переменные $z_1, \ldots, z_m$, на которые не наложены ограничения.</summary>
+      <div class="sent-body">
+        <p>Почему именно $z$: у $y_j$ и $x_k$ есть ограничения $\geqslant 0$, и все рассуждения второго этапа следят за знаками; у $z_i$ знак любой, поэтому их удобно «убрать вниз», в подписи столбцов, и затем выразить через $x$ формулами (III).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Это первый этап решения.</summary>
+      <div class="sent-body">
+        <p>Связка. В современных терминах первый этап — переход к <em>базису</em>: $m$ переменных $y$ становятся «базисными» (выражаются через остальные), а уравнения превращаются в формулы для них.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Он осуществляется при помощи цепочки осевых преобразований, исходя из таблицы $\mathrm{T}_1$.</summary>
+      <div class="sent-body">
+        <p>Каждое осевое преобразование с ведущим элементом в строке $z_i$ меняет подпись слева $z_i$ на подпись снизу $x_k$, а подпись справа «$=0$» — на «$=-y_k$»; над столбцом вместо $y_k$ появляется $0$. После $m$ таких шагов слева не останется ни одного $z$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337–338">Этот процесс продолжается до тех пор, пока в таблице можно найти ненулевой элемент с $y$ наверху и с нулем справа в строке.</summary>
+      <div class="sent-body">
+        <p><strong>Условие выбора ведущего элемента на первом этапе:</strong> строка — с «$=0$» справа (ещё не исключённая строка $z_i$), столбец — с $y_j$ наверху (не столбец «$0$» уже исключённой $z$ и не столбец «$1$»), сам элемент $\ne 0$. Знаки здесь не важны.</p>
+        <p>Почему процесс доходит до конца: строки $z$ в текущей таблице — линейные комбинации исходных уравнений, и если бы в некоторой строке $z$ все элементы под $y$ были нулями, то эта строка была бы линейной комбинацией остальных — противоречие с рангом $m$ (а при свободном члене $\ne 0$ система (I) была бы несовместна).</p>
+        <p>Пример книги (с. 342–343): ведущие элементы $\mathbf{1}$ (строка $z_2$, столбец $y_5$), затем $4$ (строка $z_1$, столбец $y_1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">В результате приходим к таблице вида $$\begin{array}{r}\mathrm{T}'_1\quad\begin{array}{rcl} &amp; \begin{array}{ccccccc}\hspace{1em}\mathclap{y'_{m+1}}\hspace{1em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.8em}\mathclap{y'_n}\hspace{0.8em} &amp; \hspace{0.5em}\mathclap{0}\hspace{0.5em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.5em}\mathclap{0}\hspace{0.5em} &amp; \hspace{0.5em}\mathclap{1}\hspace{0.5em}\end{array} &amp; \\ \begin{array}{r}x'_1\\ \vdots\\ x'_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|c|}\hline \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hline \hspace{1em}\mathclap{\gamma'_{m+1}}\hspace{1em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.8em}\mathclap{\gamma'_n}\hspace{0.8em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y'_1\\ \vdots\\ =-y'_m\\ =v\end{array}\\  &amp; \begin{array}{ccccccc}\hspace{1em}\mathclap{=x'_{m+1}}\hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{0.8em}\mathclap{=x'_n}\hspace{0.8em} &amp; \hspace{0.5em}\mathclap{=z'_1}\hspace{0.5em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.5em}\mathclap{=z'_m}\hspace{0.5em} &amp; \hspace{0.5em}\mathclap{=u}\hspace{0.5em}\end{array} &amp; \end{array}\\ (x'_i \geqslant 0,\ \ y'_j \geqslant 0)\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Устройство $\mathrm{T}'_1$.</strong> Столбцы и строки переставлены так, что: сверху сначала оставшиеся $y'_{m+1}, \ldots, y'_n$, затем $m$ столбцов с нулём наверху (бывшие ведущие столбцы, внизу у них $z'_1, \ldots, z'_m$), затем столбец «$1$»; слева — $x'_1, \ldots, x'_m$ (переменные, пришедшие на место $z$), справа — $-y'_1, \ldots, -y'_m$. Внизу строка формы $v$: под $y'$ стоят $\gamma'_{m+1}, \ldots, \gamma'_n$. Вертикальная линия отделяет столбец свободных членов, горизонтальная — строку формы.</p>
+        <p>Штрихи — знак того, что это те же переменные, но с новыми номерами (после перестановки). Ограничения $x'_i \geqslant 0$, $y'_j \geqslant 0$ (подпись под таблицей) остаются в силе.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>В нижней строке подписей книга не ставит многоточия между $=x'_{m+1}$ и $=x'_n$ (над ними оно есть); в цитате — как в книге. Пустые клетки рамки — тоже как в книге: таблица показывает только расположение.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">В этой таблице переменные со штрихами — это размещенные иначе переменные, входящие в исходную таблицу $\mathrm{T}_1$, а строки и столбцы переставлены в соответствии с положением нулей.</summary>
+      <div class="sent-body">
+        <p>Перестановка строк и столбцов вместе с подписями ничего не меняет: уравнения те же, только записаны в другом порядке. «В соответствии с положением нулей» — столбцы с $0$ наверху собраны вместе справа (перед «$1$»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Последние $m$ столбцов представляют уравнения, выражающие переменные $z'_1, \ldots, z'_m$ через переменные $x'_1, \ldots, x'_m$.</summary>
+      <div class="sent-body">
+        <p>Столбцы с $0$ наверху: по строкам они ни на что не влияют (элемент умножается на $0$), а по столбцам дают $z'_k = (\ldots)x'_1 + \ldots + (\ldots)x'_m + (\text{элемент строки «1»})$. «Последние $m$» — без столбца «$1$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Эти уравнения надо выписать: $$(\mathrm{III})\quad\begin{array}{l}z'_1 = d_{11}x'_1 + \ldots + d_{1m}x'_m,\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ z'_m = d_{m1}x'_1 + \ldots + d_{mm}x'_m.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Зачем выписывать: после исключения столбцы с нулём наверху больше не нужны для задачи К, и их вычёркивают (следующее предложение); но по ним в конце вычисляют двойственные переменные $z$ — когда станут известны $x'$.</p>
+        <div class="env note" data-label="Неточность книги">
+          <p>В общем случае у $z'_k$ есть ещё свободный член — элемент нижней строки (строки «$1$») того же столбца: $z'_k = d_{k1}x'_1 + \ldots + d_{km}x'_m + d_k$. В примере книги он есть: в (III) на с. 343 стоят «$+1$» и «$-6$».</p>
+        </div>
+        <div class="env note" data-label="Особенность набора">
+          <p>Ряд из 13 точек — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Далее необходимо рассмотреть только те равенства, которые связывают переменные $x'_i$ и $y'_j$ и выражаются той частью таблицы $\mathrm{T}'_1$, которая содержит первые $n - m$ столбцов.</summary>
+      <div class="sent-body">
+        <p>Столбцов с $y'$ наверху $n - m$ (было $n$, ушли $m$). Строки таблицы с этими столбцами и столбцом «$1$» — это система, равносильная (I): $y'_1, \ldots, y'_m$ выражены через $y'_{m+1}, \ldots, y'_n$. Столбцы с $0$ отбрасываются: для задачи К они пусты, а для К* уже сохранены в (III).</p>
+        <p>Уточнение: вместе с первыми $n - m$ столбцами сохраняется и последний столбец «$1$» (свободные члены) — таблица $\mathrm{T}$ ниже это показывает.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Таким образом, в результате исключения переменных $z_1, \ldots, z_m$ приходим к таблице $$\mathrm{T}\ \ \begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{y_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}x_1\\ \vdots\\ x_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccc|c|}\hline \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\beta_1}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\beta_m}\hspace{0.6em}\\ \hline \hspace{0.9em}\mathclap{c_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{c_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{d}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ \vphantom{\vdots}\\ =-y_m\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{x_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{u}\hspace{0.6em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Таблица $\mathrm{T}$</strong> — рабочая таблица второго этапа (штрихи сняты, переменные перенумерованы). Блоки: слева сверху — матрица коэффициентов $m \times (n - m)$, справа — свободные члены $\beta_1, \ldots, \beta_m$, внизу — коэффициенты формы $c_{m+1}, \ldots, c_n$ и число $d$.</p>
+        <p>Чтение: строка $i$: $\sum_j \alpha_{ij}y_j + \beta_i = -y_i$, т. е. $y_i = -\beta_i - \sum_j \alpha_{ij}y_j$ ($j = m+1, \ldots, n$); строка «$1$»: $v = c_{m+1}y_{m+1} + \ldots + c_ny_n + d$. Столбец $j$: $x_j = \sum_i \alpha_{ij}x_i + c_j$; столбец «$1$»: $u = \beta_1x_1 + \ldots + \beta_mx_m + d$.</p>
+        <p>Если положить свободные переменные $y_{m+1} = \ldots = y_n = 0$, то $y_i = -\beta_i$ и $v = d$; если $x_1 = \ldots = x_m = 0$, то $x_j = c_j$ и $u = d$. Значит, число $d$ в правом нижнем углу — <em>текущее значение обеих форм</em>.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>В нижней строке подписей книга не ставит знаков «$=$» («$x_{m+1}\ \ldots\ x_n\ \ u$»); смысл тот же: $= x_{m+1}, \ldots, = u$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338" data-role="Определение (таблица, допустимая по строкам)">Таблицу $\mathrm{T}$ называют <em>допустимой по строкам</em>, если выполнены условия $$(1)\quad \beta_1 \leqslant 0,\ \ldots,\ \beta_m \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>По косточкам.</strong> Условие касается только столбца свободных членов (над ним «$1$»), кроме нижнего элемента $d$. Все $\beta_i \leqslant 0$ — значит, при нулевых свободных переменных $y_i = -\beta_i \geqslant 0$: «базисное» решение задачи К допустимо. Аналогично <em>допустимой по столбцам</em> естественно назвать таблицу, где все $c_j \geqslant 0$ — тогда $x_j = c_j \geqslant 0$ допустимо для К*.</p>
+        <div class="env example" data-name="допустимая по строкам таблица">
+          <p><b>(а) На числах.</b> Таблица примера книги на с. 343 со свободными членами $-3, -5$ допустима по строкам ($y_1 = 3$, $y_5 = 5$); таблица с $\beta = (-2, 3)$ — нет: $y_2 = -3 &lt; 0$.</p>
+          <p><b>(б) Из жизни.</b> «План, который можно выполнить»: все запасы неотрицательны, хотя он ещё не самый выгодный.</p>
+          <p><b>(в) В программировании.</b> <code>all(T[i][-1] &lt;= 0 for i in range(m))</code> — проверка перед вторым этапом; если ложно, нужен «первый этап поиска допустимого решения» (с. 341).</p>
+        </div>
+        <div class="env warn" data-label="Контрпример">
+          <p>Допустимость по строкам не означает оптимальности: в таблице с $\beta = (-3, -5)$ и нижней строкой $(8, -24, 5 \mid 28)$ (с. 343) есть отрицательный $c_j = -24$, и значение $v = 28$ можно уменьшить.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Эти условия означают, что вектор $(-\beta_1, \ldots, -\beta_m, 0, \ldots, 0)$ является допустимым вектором задачи К, т. е. удовлетворяет системе (I).</summary>
+      <div class="sent-body">
+        <p><strong>Почему.</strong> Подставим $y_1 = -\beta_1, \ldots, y_m = -\beta_m$, $y_{m+1} = \ldots = y_n = 0$ в строки $\mathrm{T}$: $0 + \beta_i = -y_i$ — верно. Строки $\mathrm{T}$ равносильны (I) (осевые преобразования — равносильные преобразования систем), значит, и (I) выполнена; неотрицательность — из условий (1). Такой вектор называют <em>базисным</em> допустимым решением: у него не более $m$ ненулевых координат.</p>
+        <div class="env note" data-label="Дефект печати">
+          <p>В слове «Эти» буква «т» пропечаталась без верхней перекладины (видна только ножка). В цитате — правильная буква.</p>
+        </div>
+        <div class="env note" data-label="Особенность набора">
+          <p>Вектор разорван переносом строки после «$0, \ldots$», и многоточие повторено в начале следующей строки («$\ldots, 0$»); в цитате оно дано один раз.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Предположим, что таблица $\mathrm{T}$ допустима по строкам, т. е. выполнены условия (1).</summary>
+      <div class="sent-body">
+        <p>Рабочее предположение второго этапа. Что делать, если оно неверно, книга расскажет на с. 341 («Таблица Т может оказаться недопустимой…»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338–339">Цель следующего этапа решения задачи состоит в том, чтобы по таблице, полученной из $\mathrm{T}$ в результате цепочки осевых преобразований, найти допустимые векторы обеих задач (К и К*), которые удовлетворяют условиям $$(*)\quad x_1y_1 = 0,\ \ldots,\ x_ny_n = 0\qquad (x_i \geqslant 0,\ y_j \geqslant 0).$$</summary>
+      <div class="sent-body">
+        <p>Условия (*) — условия теоремы равновесия 2.9 (<a data-lesson="7.46"></a>): в каждой паре $(x_k, y_k)$ хотя бы одна переменная равна нулю. В любой таблице они выполняются автоматически для «базисных» значений: каждая пара $x_k, y_k$ стоит на одном «месте» таблицы — либо $y_k$ сверху (тогда $y_k = 0$), либо $x_k$ слева (тогда $x_k = 0$). Значит, остаётся добиться <em>допустимости обеих</em> задач.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">По теореме равновесия, такие векторы будут оптимальными векторами соответствующих задач.</summary>
+      <div class="sent-body">
+        <p>Теорема 2.9: если $\boldsymbol{y}$ — допустимый вектор К, $\boldsymbol{z}$ — допустимый вектор К* и выполнены (*), то оба оптимальны. Доказательство там короткое: по следствию 2.4 ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = x_1y_1 + \ldots + x_ny_n = 0$, а значения форм на допустимых векторах всегда разделены: $u \leqslant v$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Введем обозначения: $\oplus$ — неотрицательное число, $\ominus$ — неположительное число.</summary>
+      <div class="sent-body">
+        <p>Обозначения для «знаковых схем»: $\oplus$ означает $\geqslant 0$ (ноль разрешён), $\ominus$ — $\leqslant 0$. Ниже встретятся и «строгие» знаки: $+$ — положительное число, $-$ — отрицательное. Например, $0$ одновременно $\oplus$ и $\ominus$, но не $+$ и не $-$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Допустим, что мы, исходя из таблицы $\mathrm{T}$, сможем перейти к таблице вида $$\begin{array}{|c|c|}\hline \hspace{5.5em} &amp; \ominus\\ &amp; \vdots\\ &amp; \ominus\\ \hline \oplus\ \ldots\ \oplus &amp; \\ \hline\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Как читать схему.</strong> Подписи опущены; левая верхняя часть — любые числа. Столбец свободных членов (справа сверху) — все $\ominus$: таблица допустима по строкам. Нижняя строка (под столбцами с $y$) — все $\oplus$: таблица допустима по столбцам. Правый нижний угол ($d$) — любой. Это и есть <em>оптимальная таблица</em>, к которой стремится метод.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>Столбец из трёх точек между $\ominus$ и многоточие между $\oplus$ — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Тогда, придавая свободным переменным $x_1, \ldots, x_m$ и $y_{m+1}, \ldots, y_n$ значения, равные нулю, получим допустимые векторы для обеих задач (К и К*), которые являются оптимальными векторами этих задач.</summary>
+      <div class="sent-body">
+        <p><strong>Проверка.</strong> При $y_{m+1} = \ldots = y_n = 0$: $y_i = -\beta_i \geqslant 0$ (все $\beta_i$ — $\ominus$), так что $\boldsymbol{y}$ допустим для К. При $x_1 = \ldots = x_m = 0$: $x_j = c_j \geqslant 0$ (нижняя строка — $\oplus$), а $z$ находятся из (III) — получаем допустимый вектор К*. Пары $(x_k, y_k)$: для $k \leqslant m$ $x_k = 0$, для $k &gt; m$ $y_k = 0$ — условия (*) выполнены. По теореме равновесия оба вектора оптимальны, и $v = u = d$.</p>
+        <p>«Свободные» переменные — те, что стоят сверху ($y$) и слева ($x$); их значения можно задать произвольно, остальные выражаются через них.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Рассмотрим влияние осевого преобразования с ведущим элементом $\alpha_{rs}$ на столбец свободных членов и на значение линейной формы $v$, подлежащей минимизации: $$\begin{array}{c}\alpha_{rs}\ \ldots\ \beta_r\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \alpha_{is}\ \ldots\ \beta_i\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \gamma_s\ \ldots\ \delta\end{array}\qquad\qquad\begin{array}{c}\ldots\ \alpha_{rs}^{-1}\ \ldots\ \alpha_{rs}^{-1}\beta_r,\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \ldots-\alpha_{rs}^{-1}\alpha_{is}\ \ldots\ \beta_i-\alpha_{rs}^{-1}\beta_r\alpha_{is},\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \ldots-\alpha_{rs}^{-1}\gamma_s\ \ldots\ \delta-\alpha_{rs}^{-1}\beta_r\gamma_s.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Как читать.</strong> Слева — фрагмент таблицы до преобразования: ведущий элемент $\alpha_{rs}$ (строка $r$, столбец $s$), в его строке свободный член $\beta_r$; другая строка $i$ с элементами $\alpha_{is}$ и $\beta_i$; нижняя строка с $\gamma_s$ (коэффициент формы в столбце $s$) и $\delta$ (текущее значение формы). Справа — те же места после преобразования, по правилам предложения о таблице на с. 337:</p>
+        <ul>
+          <li>$\alpha_{rs} \mapsto \alpha_{rs}^{-1}$, $\beta_r \mapsto \alpha_{rs}^{-1}\beta_r$ (ведущая строка);</li>
+          <li>$\alpha_{is} \mapsto -\alpha_{rs}^{-1}\alpha_{is}$, $\gamma_s \mapsto -\alpha_{rs}^{-1}\gamma_s$ (ведущий столбец);</li>
+          <li>$\beta_i \mapsto \beta_i - \alpha_{rs}^{-1}\beta_r\alpha_{is}$, $\delta \mapsto \delta - \alpha_{rs}^{-1}\beta_r\gamma_s$ (правило прямоугольника).</li>
+        </ul>
+        <div class="env note" data-label="Особенность набора">
+          <p>Ряды точек: по 5 слева и по 14 справа, как в книге; последняя точка правых рядов напечатана чуть крупнее, но стоит с тем же шагом, что и остальные, — это точка ряда, а не знак препинания.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Мы предполагаем, что в таблице (слева) элементы $\beta_i$ столбца свободных членов неположительны, т. е. $$(1)\quad \beta_i \leqslant 0\quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Это допустимость по строкам исходной таблицы (номер (1) повторяет условие со с. 338). Цель следующих предложений — понять, при каком выборе $\alpha_{rs}$ новая таблица (справа) тоже будет допустимой по строкам и форма $v$ не вырастет.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Мы хотим, чтобы новое значение линейной формы $v$ не было больше предыдущего, т. е. $\delta - \alpha_{rs}^{-1}\beta_r\gamma_s \leqslant \delta$.</summary>
+      <div class="sent-body">
+        <p>Значение $v$ в таблице — правый нижний элемент (см. разбор таблицы $\mathrm{T}$), до шага $\delta$, после шага $\delta - \alpha_{rs}^{-1}\beta_r\gamma_s$. Неравенство равносильно $\alpha_{rs}^{-1}\beta_r\gamma_s \geqslant 0$, т. е. $\dfrac{\beta_r\gamma_s}{\alpha_{rs}} \geqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Это неравенство выполняется, если выполняются условия $$(\alpha)\quad \alpha_{rs} &gt; 0,\ \gamma_s &lt; 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка.</strong> $\beta_r \leqslant 0$ по (1), $\gamma_s &lt; 0$, поэтому $\beta_r\gamma_s \geqslant 0$; при $\alpha_{rs} &gt; 0$ и $\beta_r\gamma_s/\alpha_{rs} \geqslant 0$. Условия (α) достаточные, а не необходимые (например, при $\beta_r = 0$ годится любой знак), но именно они нужны ещё и для допустимости новой таблицы.</p>
+        <p>Смысл $\gamma_s &lt; 0$: в форме $v = \ldots + \gamma_sy_s + \ldots + \delta$ увеличение свободной переменной $y_s$ от нуля <em>уменьшает</em> $v$ — выгодно ввести $y_s$ в базис. Число $-\beta_r/\alpha_{rs} \geqslant 0$ — на сколько $y_s$ можно увеличить, пока $y_r$ не станет нулём.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">При выполнении этих условий новое значение линейной формы $v$ не больше предыдущего, причем новое значение формы $v$ при $\beta_r &lt; 0$ строго меньше предыдущего.</summary>
+      <div class="sent-body">
+        <p>При $\beta_r &lt; 0$, $\gamma_s &lt; 0$, $\alpha_{rs} &gt; 0$: $\alpha_{rs}^{-1}\beta_r\gamma_s &gt; 0$, и $v$ строго уменьшается. При $\beta_r = 0$ (<em>вырожденный</em> шаг) $v$ не меняется: таблица меняется, а вершина многогранника та же.</p>
+        <div class="env note" data-label="Конечность метода">
+          <p>Если все шаги невырожденные, метод конечен: значение $v$ строго убывает, поэтому таблицы не повторяются, а различных таблиц (выборов $m$ «базисных» переменных из $n$) не больше $\binom{n}{m}$. При вырожденных шагах возможно <em>зацикливание</em>; книга этот случай не обсуждает. Его устраняет, например, правило Бланда: из подходящих столбцов и строк брать с наименьшим номером переменной.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Кроме того, мы хотим, чтобы новые элементы столбца свободных членов были неположительны, т. е. $$\beta_i - \alpha_{rs}^{-1}\beta_r\alpha_{is} \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Требование сохранить допустимость по строкам. Для ведущей строки оно выполнено само: новый свободный член $\alpha_{rs}^{-1}\beta_r \leqslant 0$ при $\alpha_{rs} &gt; 0$, $\beta_r \leqslant 0$. Остаются строки $i \ne r$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">При выполнении условий (α) и при $\alpha_{is} \leqslant 0$ это неравенство выполняется.</summary>
+      <div class="sent-body">
+        <p><strong>Проверка.</strong> $\alpha_{rs}^{-1} &gt; 0$, $\beta_r \leqslant 0$, $\alpha_{is} \leqslant 0$ — произведение $\alpha_{rs}^{-1}\beta_r\alpha_{is} \geqslant 0$; вычитая его из $\beta_i \leqslant 0$, получаем число $\leqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Если же $\alpha_{is} &gt; 0$, то неравенство можно записать в виде $$(\beta)\quad \frac{\beta_r}{\alpha_{rs}} \geqslant \frac{\beta_i}{\alpha_{is}}\ \text{при всех}\ \alpha_{is} &gt; 0\quad (i \ne r).$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка.</strong> $\beta_i - \dfrac{\beta_r\alpha_{is}}{\alpha_{rs}} \leqslant 0$; делим на $\alpha_{is} &gt; 0$ (знак сохраняется): $\dfrac{\beta_i}{\alpha_{is}} - \dfrac{\beta_r}{\alpha_{rs}} \leqslant 0$, т. е. (β).</p>
+        <p>Все отношения $\beta_i/\alpha_{is}$ неположительны; (β) требует взять строку с <em>наибольшим</em> (ближайшим к нулю) отношением, т. е. с наименьшим $|\beta_i|/\alpha_{is}$. Это знакомый «тест отношений» (ratio test): $y_s$ растёт, пока первая из базисных переменных $y_i = -\beta_i - \alpha_{is}y_s$ не обратится в нуль.</p>
+        <div class="env example" data-name="тест отношений">
+          <p>Столбец $(2, 3)$, свободные члены $(-3, -5)$ (пример книги, с. 343): отношения $-\frac32$ и $-\frac53$; наибольшее $-\frac32$ — ведущий элемент $2$. Выбор $3$ дал бы в первой строке $-3 - \frac{(-5)\cdot 2}{3} = \frac13 &gt; 0$ — недопустимо.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Таким образом, мы приходим к следующему <em>правилу выбора ведущего элемента</em> осевого преобразования таблицы, которая допустима по строкам.</summary>
+      <div class="sent-body">
+        <p>Связка: условия (α) и (β), выведенные выше, сводятся в правило. Термин набран курсивом, сама формулировка — в следующих двух предложениях.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340" data-role="Определение (правило выбора ведущего элемента)">Пусть таблица допустима по строкам.</summary>
+      <div class="sent-body">
+        <p>Посылка правила: следующее предложение без неё не читается (условия (β) используют $\beta_r, \beta_i \leqslant 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340" data-role="Определение (правило выбора ведущего элемента)"><em>В качестве ведущего элемента</em> (<em>при осевом преобразовании</em>) <em>следует выбирать элемент $\alpha_{rs}$, если выполнены условия:</em> $$\begin{array}{l}(\alpha)\ \gamma_s &lt; 0,\ \alpha_{rs} &gt; 0;\\[4pt] (\beta)\ \dfrac{\beta_r}{\alpha_{rs}} \geqslant \dfrac{\beta_i}{\alpha_{is}}\ \text{при}\ \alpha_{is} &gt; 0\quad (i \ne r).\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>По косточкам.</strong></p>
+        <ul>
+          <li>(α) $\gamma_s &lt; 0$ — <em>столбец</em> выбирается по нижней строке: любой с отрицательным коэффициентом формы (книга не уточняет, какой из них; часто берут наименьший $\gamma_s$);</li>
+          <li>(α) $\alpha_{rs} &gt; 0$ — в этом столбце ведущим может быть только положительный элемент;</li>
+          <li>(β) — <em>строка</em> выбирается среди строк с $\alpha_{is} &gt; 0$ по наибольшему отношению $\beta_i/\alpha_{is}$ (при равенстве — любая из них).</li>
+        </ul>
+        <div class="env example" data-name="правило выбора">
+          <p><b>(а) На числах.</b> Таблица книги на с. 343 (строки $(-3/4, 2, -1/4 \mid -3)$, $(-1/4, 3, -3/4 \mid -5)$, нижняя $(8, -24, 5 \mid 28)$): отрицателен только $\gamma = -24$ (столбец $y_3$); положительны $2$ и $3$; отношения $-3/2 &gt; -5/3$ — ведущий $2$.</p>
+          <p><b>(б) Из жизни.</b> Предприятие: столбец — продукт, который выгодно начать выпускать ($\gamma_s &lt; 0$ — каждая единица снижает затраты); строка — ресурс, который кончится первым при увеличении выпуска.</p>
+          <p><b>(в) В программировании.</b> <code>s = next(j for j in range(n) if g[j] &lt; 0)</code>; <code>r = max((i for i in range(m) if a[i][s] &gt; 0), key=lambda i: b[i] / a[i][s])</code>.</p>
+        </div>
+        <div class="env warn" data-label="Контрпример">
+          <p>В том же примере ведущий $3$ (строка $x_5$) нарушает (β): первая строка получила бы $+1/3$ в столбце свободных членов — таблица перестала бы быть допустимой. Ведущий $-1/4$ (столбец $y_4$) нарушает (α) дважды: $\gamma = 5 &gt; 0$ и элемент отрицателен — значение $v$ выросло бы.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="pivot-rule" data-config='{"fig": 1}'>
+      <p class="figcaption">Рисунок 1. Таблица книги со с. 343 (после исключения $z_1$, $z_2$). Нажмите на любую клетку с числом — она станет ведущей: рядом (на узком экране — ниже) появится таблица после осевого преобразования, а под ней — проверка условий (α), (β), допустимость новой таблицы по строкам и новое значение $v$. Ведущий элемент выделен синим, ведущие строка и столбец — серым фоном; клетки, нарушающие допустимость, — оранжевым. Кнопка «Заново» возвращает исходную таблицу, «Применить» делает выбранное преобразование и позволяет продолжить, как в книге: $2$, затем $7/8$.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Выбор ведущего элемента в соответствии с этим правилом обеспечивает допустимость новой таблицы по строкам и при $\beta_r &lt; 0$ дает новое значение линейной формы $v$ (подлежащей минимизации), строго меньшее, чем предыдущее.</summary>
+      <div class="sent-body">
+        <p>Итог предыдущих проверок: (α) даёт $\delta' \leqslant \delta$ и неположительность новой ведущей строки, (α) вместе с $\alpha_{is} \leqslant 0$ или (β) — неположительность остальных свободных членов. Строгое убывание — при $\beta_r &lt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Исходя из таблицы допустимой по строкам, осуществляют цепочку осевых преобразований, руководствуясь правилом выбора ведущего элемента.</summary>
+      <div class="sent-body">
+        <p>Это и есть второй этап симплекс-метода: повторять шаг «выбрать столбец с $\gamma_s &lt; 0$ — выбрать строку по (β) — осевое преобразование». Каждый шаг сохраняет допустимость по строкам и не увеличивает $v$. Остановка — в двух случаях из следующих предложений.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Процесс заканчивается, если в последней строке таблицы нет отрицательных элементов; это будет означать, что таблица допустима и по строкам и по столбцам, т. е. найдены решения обеих задач К и К* (найдены оптимальные векторы).</summary>
+      <div class="sent-body">
+        <p>Случай 1 — <strong>оптимум</strong>. Нижняя строка (кроме $d$) — все $\oplus$: таблица имеет вид схемы $\oplus/\ominus$ со с. 339, и по предложению «Тогда, придавая свободным переменным…» векторы оптимальны. Ответ: $y$ справа равны $-\beta_i$, $y$ сверху — нули; $x$ снизу равны элементам нижней строки, $x$ слева — нули; $z$ — по формулам (III); $v_{\min} = u_{\max} = d$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Процесс заканчивается также в том случае, когда в таблице встретится отрицательный (не последний) столбец вида $$\begin{array}{|c|}\hline \ominus\\ \vdots\\ \ominus\\ \hline -\\ \hline\end{array}$$ и, значит, правило выбора ведущего элемента неприменимо.</summary>
+      <div class="sent-body">
+        <p>Случай 2 — <strong>неограниченность</strong>. Столбец $s$ (не столбец свободных членов — «не последний»): все элементы над чертой $\ominus$, внизу $\gamma_s$ — отрицательное число. По (α) нужен положительный элемент в столбце — его нет, правило неприменимо. «Отрицательный столбец» — коротко о таком столбце.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>Три точки между $\ominus$ — как в книге.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Это будет означать, что задача К* недопустима, так как нельзя удовлетворить условию $x_s \geqslant 0$.</summary>
+      <div class="sent-body">
+        <p><strong>Доказательство.</strong> Столбец $s$ по столбцам: $x_s = \alpha_{1s}x_1 + \ldots + \alpha_{ms}x_m + \gamma_s$. Для допустимого вектора К* все $x_i \geqslant 0$, а $\alpha_{is} \leqslant 0$, поэтому $x_s \leqslant \gamma_s &lt; 0$ — противоречие с $x_s \geqslant 0$.</p>
+        <p>Что это значит для задачи К: она допустима (таблица допустима по строкам), но форма $v$ не ограничена снизу. Действительно, увеличивая $y_s = t \to +\infty$ при прочих свободных нулях, получаем $y_i = -\beta_i - \alpha_{is}t \geqslant 0$ и $v = d + \gamma_st \to -\infty$. Это согласуется с теоремой 2.8: если одна задача недопустима, ни одна не имеет решений.</p>
+      </div>
+    </details>
+
+    <div data-widget="simplex-steps" data-config='{"fig": 2}'>
+      <p class="figcaption">Рисунок 2. Симплекс-метод по шагам на плоскости: задача К с двумя «своими» переменными $y_1, y_2$ и дополнительными (по одной на каждое ограничение). Вверху — таблица Куликова, под ней — многоугольник допустимых векторов $(y_1, y_2)$, линия уровня формы $v$ через текущую вершину и путь метода. Кнопка «Шаг» делает одно осевое преобразование по правилу выбора ведущего элемента (столбец — первый слева с $\gamma_s &lt; 0$); первый шаг показывает исходные данные, «Заново» начинает сначала. Переключатель выбирает задачу, в том числе с неограниченной формой.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Таблица $\mathrm{T}$ может оказаться недопустимой и по строкам, и по столбцам.</summary>
+      <div class="sent-body">
+        <p>Теперь не выполнено исходное предположение второго этапа: среди свободных членов есть положительные (базисное решение $y_i = -\beta_i$ отрицательно). Нужен способ найти допустимую таблицу или доказать, что её нет.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">В этом случае, стремясь найти допустимое решение задачи К или установить недопустимость задачи К*, поступаем следующим образом.</summary>
+      <div class="sent-body">
+        <p>Цель вспомогательного этапа — довести таблицу до допустимой по строкам (тогда работает второй этап) или обнаружить «плюсовую строку».</p>
+        <div class="env note" data-label="Опечатка в книге">
+          <p>Напечатано «недопустимость задачи К*» — звёздочка лишняя: должно быть «недопустимость задачи К». Процедура ниже устанавливает недопустимость именно задачи <em>К</em> (так и сказано в её итоге: «то это будет означать, что задача К недопустима»), а не К*. По теореме 2.8 при недопустимой К задача К* либо недопустима, либо не имеет решения (форма $u$ не ограничена) — так что «недопустимость К*» отсюда не следует. В цитате — как напечатано.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Строки таблицы $\mathrm{T}$ переставим так, чтобы все допустимые строки были расположены вверху таблицы: $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{y_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}x_1\\ \vdots\\ x_k\\ x_{k+1}\\ \vdots\\ x_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccc|c|}\hline \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em}\\ \hline \hspace{0.9em}\mathclap{\gamma_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{\gamma_n}\hspace{0.6em} &amp; \hspace{1.2em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ \vdots\\ =-y_k\\ =-y_{k+1}\\ \vdots\\ =-y_m\\ \,\end{array}\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Допустимые строки — с $\ominus$ в столбце свободных членов ($k$ штук), недопустимые — с $+$ (положительным числом). Перестановка строк (вместе с подписями) не меняет систем. Нижняя строка — форма $v$; её знаки сейчас не важны. Точки — как в книге (по три).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Первые $k+1$ строк этой таблицы будем рассматривать как таблицу, допустимую по строкам, и постараемся минимизировать $(-y_{k+1})$.</summary>
+      <div class="sent-body">
+        <p><strong>Идея.</strong> Строку $x_{k+1}$ временно считаем «строкой формы»: она задаёт $-y_{k+1} = \sum_j \alpha_{k+1,j}y_j + \beta_{k+1}$, и её свободный член $\beta_{k+1} &gt; 0$ играет роль $d$. Первые $k$ строк допустимы, — значит, это задача того же вида, что на втором этапе, и к ней применимо правило выбора ведущего элемента. Уменьшая $-y_{k+1}$, мы стремимся сделать его $\leqslant 0$, т. е. $y_{k+1} \geqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Если на каком-либо шаге мы достигнем неположительного значения для $(-y_{k+1})$, то получим $k+1$ допустимых строк или больше.</summary>
+      <div class="sent-body">
+        <p>Свободный член строки $k+1$ стал $\leqslant 0$ — строка допустима; первые $k$ строк допустимыми остались (правило это гарантирует). Остальные строки при преобразованиях тоже меняются и могут случайно стать допустимыми — отсюда «или больше».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Продолжаем процесс аналогичным образом, стремясь представить в допустимой форме как можно больше строк.</summary>
+      <div class="sent-body">
+        <p>Число допустимых строк не убывает, поэтому через конечное число «подэтапов» либо все строки станут допустимыми (переходим ко второму этапу), либо встретится плюсовая строка (следующее предложение).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Если при этом в таблице появится плюсовая строка, т. е. (недопустимая) строка вида $$\begin{array}{|c|c|}\hline \oplus\ \ \ldots\ \ \oplus &amp; +\\ \hline\end{array}$$ то это будет означать, что задача К недопустима, так как невозможно удовлетворить условию $-y_j \leqslant 0$.</summary>
+      <div class="sent-body">
+        <p><strong>Доказательство.</strong> Строка: $\alpha_{j,m+1}y_{m+1} + \ldots + \alpha_{jn}y_n + \beta_j = -y_j$, все $\alpha \geqslant 0$, $\beta_j &gt; 0$. При $y \geqslant 0$ левая часть $\geqslant \beta_j &gt; 0$, значит, $-y_j &gt; 0$, $y_j &lt; 0$ — противоречие. Ни одного допустимого вектора нет.</p>
+        <p>Пример: $y_1 + 2y_2 + 3 = -y_3$ — при неотрицательных $y$ невозможно.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Если же окажется, что минимальное значение $(-y_{k+1})$ положительно, то появляется таблица вида $$\begin{array}{rcl} &amp; \rule{0pt}{0.2em} &amp; \\[-1em] \begin{array}{r}\vphantom{\ominus}\\ \vphantom{\vdots}\\ \vphantom{\ominus}\\ \searrow\end{array}\hspace{-0.45em} &amp; \begin{array}{|c|c|c|}\hline \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hline \hspace{0.6em}\mathclap{-}\hspace{0.6em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}\vphantom{\ominus}\\ \vphantom{\vdots}\\ \vphantom{\ominus}\\ =-y_{k+1}\end{array}\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Почему появляется такая таблица.</strong> «Минимум $(-y_{k+1})$» на вспомогательной задаче не достигается обычным правилом в двух случаях: (1) в строке $k+1$ нет отрицательных элементов — тогда она плюсовая (предыдущее предложение); (2) есть столбец с отрицательным элементом в строке $k+1$, но над ним в допустимых строках только $\ominus$ — правило неприменимо. Схема показывает случай (2): левый столбец — $\ominus$ сверху (здесь пустые клетки), $-$ в строке $k+1$; справа $\ominus$ над $+$.</p>
+        <p>Слова «минимальное значение положительно» здесь неточны по существу: во втором случае $-y_{k+1}$ можно сделать сколь угодно малым (вспомогательная форма не ограничена снизу); книга имеет в виду, что правило выбора больше не уменьшает $(-y_{k+1})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">В этом случае в качестве ведущего выбираем элемент, отмеченный стрелкой.</summary>
+      <div class="sent-body">
+        <p>Стрелка указывает на отрицательный элемент $\alpha_{k+1,s} &lt; 0$ в самой строке $k+1$ — ведущим берётся элемент «строки формы», чего на втором этапе не бывает.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Легко проверить, что такой выбор дает $k+1$ допустимых строк или еще больше.</summary>
+      <div class="sent-body">
+        <p><strong>Проверка.</strong> Пусть $\alpha = \alpha_{k+1,s} &lt; 0$, $\beta_{k+1} &gt; 0$. Новый свободный член ведущей строки: $\alpha^{-1}\beta_{k+1} &lt; 0$ — строка стала допустимой. Строки $i \leqslant k$: $\beta_i - \alpha^{-1}\beta_{k+1}\alpha_{is}$, где $\alpha^{-1}\beta_{k+1} &lt; 0$, $\alpha_{is} \leqslant 0$, так что вычитаемое $\geqslant 0$ и новый член $\leqslant \beta_i \leqslant 0$. Итак, $k+1$ допустимых строк.</p>
+        <p>Пример — упражнение 7 ниже: там такой шаг сразу даёт допустимое решение.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341–342">Таким образом, описан способ нахождения допустимого решения задачи К во всех возможных случаях.</summary>
+      <div class="sent-body">
+        <p>Итог алгоритма целиком:</p>
+        <ol>
+          <li>Первый этап: исключить $z_1, \ldots, z_m$ (ведущие — ненулевые элементы в строках с «$=0$»), выписать (III), вычеркнуть столбцы с $0$ наверху.</li>
+          <li>Вспомогательный этап (если есть положительные $\beta_i$): по одной делать строки допустимыми; плюсовая строка — К недопустима.</li>
+          <li>Второй этап: правило выбора ведущего элемента до оптимума (нижняя строка $\oplus$) или до отрицательного столбца (К* недопустима, $v$ не ограничена).</li>
+        </ol>
+        <p>Конечность каждого этапа при невырожденных шагах следует из строгого убывания соответствующей формы; при вырождении нужна защита от зацикливания (см. замечание выше).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример"><span class="sp">Задача</span>. Найти решение системы $$(\mathrm{I})\quad\begin{array}{l}5y_1 - 4y_2 + 13y_3 - 2y_4 + y_5 - 20 = 0,\\ y_1 - y_2 + 5y_3 - y_4 + y_5 - 8 = 0,\\ y_1 \geqslant 0,\ y_2 \geqslant 0,\ y_3 \geqslant 0,\ y_4 \geqslant 0,\ y_5 \geqslant 0,\end{array}$$ которое минимизирует линейную форму $v$, $$y_1 + 6y_2 - 7y_3 + y_4 + 5y_5 = v.$$</summary>
+      <div class="sent-body">
+        <p>Числовой пример всего алгоритма. Здесь $m = 2$, $n = 5$; $A = \begin{bmatrix}5 &amp; -4 &amp; 13 &amp; -2 &amp; 1\\ 1 &amp; -1 &amp; 5 &amp; -1 &amp; 1\end{bmatrix}$ (ранг $2$: столбцы $y_1$ и $y_5$ дают минор $5 - 1 = 4 \ne 0$), $\boldsymbol{b} = (-20, -8)$, $\boldsymbol{c} = (1, 6, -7, 1, 5)$. Все числа ниже проверены пересчётом в точных дробях (скрипт на Python с <code>fractions.Fraction</code>) и решателем <code>scipy.optimize.linprog</code>.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>Метки (I) и (II) в книге стоят слева у средней строки системы; в цитате — так же. Слово «Задача» набрано вразрядку, как «Пример» в других параграфах: это числовой пример автора, поэтому у всех его предложений — от «Задача.» до итогового «При этом $u = v = -\,60/7$…» — роль «Пример».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример">Задача, двойственная данной, формулируется так: найти решение системы $$(\mathrm{II})\quad\begin{array}{l}x_1 = 5z_1 + z_2 + 1 \geqslant 0,\\ x_2 = -\,4z_1 - z_2 + 6 \geqslant 0,\\ x_3 = 13z_1 + 5z_2 - 7 \geqslant 0,\\ x_4 = -\,2z_1 - z_2 + 1 \geqslant 0,\\ x_5 = z_1 + z_2 + 5 \geqslant 0,\end{array}$$ которое максимизирует линейную форму $u$, $$-\,20z_1 - 8z_2 = u.$$</summary>
+      <div class="sent-body">
+        <p><strong>Проверка по правилу построения К*.</strong> Неравенство $k$: коэффициенты $k$-го столбца $A$ плюс $\gamma_k$. Столбец $y_1$: $(5, 1)$, $\gamma_1 = 1$ — $x_1 = 5z_1 + z_2 + 1$ ✓; $y_2$: $(-4, -1)$, $6$ ✓; $y_3$: $(13, 5)$, $-7$ ✓; $y_4$: $(-2, -1)$, $1$ ✓; $y_5$: $(1, 1)$, $5$ ✓. Форма: $\beta_1z_1 + \beta_2z_2 = -20z_1 - 8z_2$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример">Обе эти задачи представляет следующая таблица: $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{y_1}\hspace{1em} &amp; \hspace{1em}\mathclap{y_2}\hspace{1em} &amp; \hspace{1em}\mathclap{y_3}\hspace{1em} &amp; \hspace{1em}\mathclap{y_4}\hspace{1em} &amp; \hspace{1em}\mathclap{y_5}\hspace{1em} &amp; \hspace{1em}\mathclap{1}\hspace{1em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-4} &amp; \hspace{2em}\mathllap{13} &amp; \hspace{2em}\mathllap{-2} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-20}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{\mathbf{1}} &amp; \hspace{2em}\mathllap{-8}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{6} &amp; \hspace{2em}\mathllap{-7} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{x_1}\hspace{1em} &amp; \hspace{1em}\mathclap{x_2}\hspace{1em} &amp; \hspace{1em}\mathclap{x_3}\hspace{1em} &amp; \hspace{1em}\mathclap{x_4}\hspace{1em} &amp; \hspace{1em}\mathclap{x_5}\hspace{1em} &amp; \hspace{1em}\mathclap{=u}\hspace{1em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Это таблица $\mathrm{T}_1$ для данного примера. Строка $z_1$: $5y_1 - 4y_2 + 13y_3 - 2y_4 + y_5 - 20 = 0$; строка «$1$»: $v$; столбец $y_1$: $5z_1 + z_2 + 1 = x_1$; последний столбец: $-20z_1 - 8z_2 + 0 = u$.</p>
+        <div class="env note" data-label="Особенность набора">
+          <p>Под столбцами подписи $x_1, \ldots, x_5$ набраны без «$=$», под последним — «$=u$»; справа — «$=0$», «$=0$», «$=v$». Элемент $1$ в строке $z_2$, столбце $y_5$ набран полужирным — это ведущий элемент следующего шага (следующее предложение); сравнение массы краски с единицей строкой выше подтверждает полужирность. Числа в столбцах выровнены по правому краю, как в книге приблизительно.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример">Будем искать одновременно решения обеих задач.</summary>
+      <div class="sent-body">
+        <p>Связка: дальше — первый этап, затем второй.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример">Вначале исключим неизвестные $z_1$ и $z_2$.</summary>
+      <div class="sent-body">
+        <p>Обе строки имеют справа «$=0$»; ведущие элементы ищем в них, в столбцах с $y$ наверху, любые ненулевые. Удобны элементы, равные $1$ (меньше дробей).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Пример">Исключая $z_2$ при помощи осевого преобразования с ведущим элементом $1$, отмеченным жирным шрифтом, получим $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{y_1}\hspace{1em} &amp; \hspace{1em}\mathclap{y_2}\hspace{1em} &amp; \hspace{1em}\mathclap{y_3}\hspace{1em} &amp; \hspace{1em}\mathclap{y_4}\hspace{1em} &amp; \hspace{1em}\mathclap{0}\hspace{1em} &amp; \hspace{1em}\mathclap{1}\hspace{1em}\end{array} &amp; \\ \begin{array}{r}z_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2em}\mathllap{4} &amp; \hspace{2em}\mathllap{-3} &amp; \hspace{2em}\mathllap{8} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{-12}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-8}\\ \hspace{2em}\mathllap{-4} &amp; \hspace{2em}\mathllap{11} &amp; \hspace{2em}\mathllap{-32} &amp; \hspace{2em}\mathllap{6} &amp; \hspace{2em}\mathllap{-5} &amp; \hspace{2em}\mathllap{40} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{x_1}\hspace{1em} &amp; \hspace{1em}\mathclap{x_2}\hspace{1em} &amp; \hspace{1em}\mathclap{x_3}\hspace{1em} &amp; \hspace{1em}\mathclap{x_4}\hspace{1em} &amp; \hspace{1em}\mathclap{z_2}\hspace{1em} &amp; \hspace{1em}\mathclap{=u}\hspace{1em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Пересчёт</strong> (ведущий $\alpha = 1$: строка $z_2$, столбец $y_5$).</p>
+        <ul>
+          <li>Ведущая строка (делим на $1$): $1, -1, 5, -1, \underline{1}, -8$ — без изменений; подписи: слева $z_2 \to x_5$, справа $0 \to -y_5$.</li>
+          <li>Ведущий столбец: $1 \mapsto -1$ (строка $z_1$), $5 \mapsto -5$ (строка $1$); наверху $y_5 \to 0$, внизу $x_5 \to z_2$.</li>
+          <li>Строка $z_1$: $5 - 1\cdot1 = 4$, $-4 - 1\cdot(-1) = -3$, $13 - 5 = 8$, $-2 + 1 = -1$, $-20 + 8 = -12$.</li>
+          <li>Строка $1$: $1 - 5 = -4$, $6 + 5 = 11$, $-7 - 25 = -32$, $1 + 5 = 6$, $0 + 40 = 40$.</li>
+        </ul>
+        <p>Всё совпадает с книгой. Над пятым столбцом теперь $0$ — столбец больше не участвует в строках.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Пример">Теперь исключим $z_2$ осевым преобразованием с ведущим элементом $4$ в первом столбце: $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2.4em}\mathllap{1/4} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-3}\\ \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{3} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{5/4} &amp; \hspace{2.4em}\mathllap{-5}\\ \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{8} &amp; \hspace{2.4em}\mathllap{-24} &amp; \hspace{2.4em}\mathllap{5} &amp; \hspace{2.4em}\mathllap{-6} &amp; \hspace{2.4em}\mathllap{28} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1.2em}\mathclap{z_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Пересчёт</strong> (ведущий $4$: строка $z_1$, столбец $y_1$).</p>
+        <ul>
+          <li>Ведущая строка: $\frac14$; $-\frac34$, $\frac84 = 2$, $-\frac14$, $-\frac14$, $-\frac{12}{4} = -3$; подписи $z_1 \to x_1$ (слева), $0 \to -y_1$ (справа).</li>
+          <li>Ведущий столбец: строка $x_5$: $-\frac14$; строка $1$: $-\frac{-4}{4} = 1$; наверху $y_1 \to 0$, внизу $x_1 \to z_1$.</li>
+          <li>Строка $x_5$: $-1 - \frac{1\cdot(-3)}{4} = -\frac14$; $5 - \frac{1\cdot8}{4} = 3$; $-1 - \frac{-1}{4} = -\frac34$; $1 - \frac{-1}{4} = \frac54$; $-8 - \frac{-12}{4} = -5$.</li>
+          <li>Строка $1$: $11 - \frac{(-4)(-3)}{4} = 8$; $-32 - \frac{(-4)\cdot8}{4} = -24$; $6 - \frac{(-4)(-1)}{4} = 5$; $-5 - \frac{(-4)(-1)}{4} = -6$; $40 - \frac{(-4)(-12)}{4} = 28$.</li>
+        </ul>
+        <div class="env note" data-label="Опечатка в книге">
+          <p>Напечатано «исключим $z_2$», но $z_2$ уже исключена на предыдущем шаге; ведущий элемент $4$ стоит в строке $z_1$, и после шага $z_1$ уходит вниз под первый столбец. Должно быть: «исключим $z_1$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Пример">Из первого и пятого столбцов видно, что $z_1$ и $z_2$ выражаются через $x_1$ и $x_5$ следующим образом: $$(\mathrm{III})\quad\begin{array}{l}z_1 = \dfrac{1}{4}\,x_1 - \dfrac{1}{4}\,x_5 + 1;\\[4pt] z_2 = -\,\dfrac{1}{4}\,x_1 + \dfrac{5}{4}\,x_5 - 6.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Чтение по столбцам.</strong> Первый столбец (снизу $z_1$): $\frac14x_1 - \frac14x_5 + 1\cdot1 = z_1$; пятый (снизу $z_2$): $-\frac14x_1 + \frac54x_5 - 6 = z_2$. Это формулы (III) общей схемы — здесь со свободными членами $1$ и $-6$ (элементы нижней строки).</p>
+        <p>Проверка подстановкой в (II): $x_1 = 5z_1 + z_2 + 1 = \frac54x_1 - \frac54x_5 + 5 - \frac14x_1 + \frac54x_5 - 6 + 1 = x_1$ ✓; $x_5 = z_1 + z_2 + 5 = x_5$ ✓ (свободные члены $1 - 6 + 5 = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Пример">Исключая первый и пятый столбцы в предыдущей таблице, получим $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-3}\\ \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{3} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{-5}\\ \hspace{2.4em}\mathllap{8} &amp; \hspace{2.4em}\mathllap{-24} &amp; \hspace{2.4em}\mathllap{5} &amp; \hspace{2.4em}\mathllap{28} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_{\mathrm{I}}\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Столбцы с $0$ наверху вычеркнуты — это таблица $\mathrm{T}$ примера ($m = 2$ строки, $n - m = 3$ столбца с $y$). Базисное решение: $y_2 = y_3 = y_4 = 0$, $y_1 = 3$, $y_5 = 5$, $v = 28$. Проверка в (I): $15 + 5 - 20 = 0$, $3 + 5 - 8 = 0$ ✓; $v = 3 + 25 = 28$ ✓.</p>
+        <div class="env note" data-label="Опечатка в книге">
+          <p>Справа в первой строке напечатано «$-y_{\mathrm{I}}$»: индекс набран прямой прописной «I» — у неё засечки сверху с обеих сторон, как у «I» в метке «(III)» на той же странице, а у всех индексов «$1$» страницы (например, в «$-y_1$» таблицей выше) сверху только флажок влево. Должно быть $-y_1$: строка $x_1$ предыдущей таблицы даёт $-y_1$. В цитате — как напечатано.</p>
+        </div>
+        <div class="env note" data-label="Дефект печати">
+          <p>Индекс $4$ у $x_4$ под третьим столбцом пропечатался не полностью (видна только нижняя часть, похожая на «J»). В цитате — правильная цифра: $x_4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Пример">Эта таблица допустима по строкам.</summary>
+      <div class="sent-body">
+        <p>Свободные члены $-3 \leqslant 0$, $-5 \leqslant 0$. Начинается второй этап. По столбцам таблица недопустима: в нижней строке $-24 &lt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Пример">В соответствии с правилом выбора ведущего элемента выбираем элемент $2$ во втором столбце и, произведя осевое преобразование, приходим к таблице $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{-3/8} &amp; \hspace{2.4em}\mathllap{1/2} &amp; \hspace{2.4em}\mathllap{-1/8} &amp; \hspace{2.4em}\mathllap{-3/2}\\ \hspace{2.4em}\mathllap{7/8} &amp; \hspace{2.4em}\mathllap{-3/2} &amp; \hspace{2.4em}\mathllap{-3/8} &amp; \hspace{2.4em}\mathllap{-1/2}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{12} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-8} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Выбор.</strong> (α): отрицателен только $\gamma = -24$ — второй столбец ($y_3$); положительные элементы $2$ и $3$. (β): $\frac{-3}{2} = -1{,}5 &gt; \frac{-5}{3} \approx -1{,}67$ — строка $x_1$, ведущий $2$.</p>
+        <p><strong>Пересчёт.</strong> Ведущая строка: $\frac12$; $-\frac38$, $-\frac18$, $-\frac32$. Ведущий столбец: $-\frac32$ (строка $x_5$), $-\frac{-24}{2} = 12$. Строка $x_5$: $-\frac14 - \frac{3\cdot(-3/4)}{2} = \frac78$; $-\frac34 - \frac{3\cdot(-1/4)}{2} = -\frac38$; $-5 - \frac{3\cdot(-3)}{2} = -\frac12$. Строка $1$: $8 - \frac{(-24)(-3/4)}{2} = -1$; $5 - \frac{(-24)(-1/4)}{2} = 2$; $28 - \frac{(-24)(-3)}{2} = -8$. Подписи: $y_3 \leftrightarrow y_1$, $x_1 \leftrightarrow x_3$. Совпадает с книгой.</p>
+        <p>Значение $v$: $28 \to -8$ (строго меньше, так как $\beta_r = -3 &lt; 0$). Новое базисное решение: $y_3 = \frac32$, $y_5 = \frac12$, $v = -\frac{21}{2} + \frac52 = -8$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343–344" data-role="Пример">В полученной таблице выбираем элемент $7/8$ в первом столбце в качестве ведущего элемента и, произведя осевое преобразование, приходим к таблице $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{y_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{1}\hspace{1.3em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.6em}\mathllap{3/7} &amp; \hspace{2.6em}\mathllap{-1/7} &amp; \hspace{2.6em}\mathllap{-2/7} &amp; \hspace{2.6em}\mathllap{-12/7}\\ \hspace{2.6em}\mathllap{8/7} &amp; \hspace{2.6em}\mathllap{-12/7} &amp; \hspace{2.6em}\mathllap{-3/7} &amp; \hspace{2.6em}\mathllap{-4/7}\\ \hspace{2.6em}\mathllap{8/7} &amp; \hspace{2.6em}\mathllap{72/7} &amp; \hspace{2.6em}\mathllap{11/7} &amp; \hspace{2.6em}\mathllap{-60/7} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{x_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{=u}\hspace{1.3em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Выбор.</strong> Нижняя строка $(-1, 12, 2)$: отрицателен только $-1$ — первый столбец ($y_2$); положителен в нём только $\frac78$ ($-\frac38 &lt; 0$), так что (β) проверять не с чем.</p>
+        <p><strong>Пересчёт</strong> ($\alpha^{-1} = \frac87$). Ведущая строка: $\frac87$; $-\frac32\cdot\frac87 = -\frac{12}{7}$; $-\frac38\cdot\frac87 = -\frac37$; $-\frac12\cdot\frac87 = -\frac47$. Ведущий столбец: $\frac38\cdot\frac87 = \frac37$; $1\cdot\frac87 = \frac87$. Строка $x_3$: $\frac12 - \frac{(-3/8)(-3/2)}{7/8} = \frac12 - \frac9{14} = -\frac17$; $-\frac18 - \frac{(-3/8)(-3/8)}{7/8} = -\frac18 - \frac{9}{56} = -\frac27$; $-\frac32 - \frac{(-3/8)(-1/2)}{7/8} = -\frac32 - \frac3{14} = -\frac{12}{7}$. Строка $1$: $12 - \frac{(-1)(-3/2)}{7/8} = 12 - \frac{12}{7} = \frac{72}{7}$; $2 - \frac{(-1)(-3/8)}{7/8} = 2 - \frac37 = \frac{11}{7}$; $-8 - \frac{(-1)(-1/2)}{7/8} = -8 - \frac47 = -\frac{60}{7}$. Совпадает с книгой.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Пример">Эта таблица допустима как по строкам, так и по столбцам.</summary>
+      <div class="sent-body">
+        <p>Свободные члены $-\frac{12}{7}, -\frac47 \leqslant 0$; нижняя строка $\frac87, \frac{72}{7}, \frac{11}{7} \geqslant 0$. Это схема $\oplus/\ominus$ — процесс закончен (оптимум).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Пример">Полагая «свободные» переменные $x_2$, $x_3$, $y_1$, $y_4$, $y_5$ равными нулю, получим: $$\begin{array}{l}x_1 = 72/7,\ x_2 = 0,\ x_3 = 0,\ x_4 = 11/7,\ x_5 = 8/7,\\ y_1 = 0,\ y_2 = 4/7,\ y_3 = 12/7,\ y_4 = 0,\ y_5 = 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Свободные — подписи сверху ($y_5, y_1, y_4$) и слева ($x_3, x_2$). Остальные: снизу $x_5 = \frac87$, $x_1 = \frac{72}{7}$, $x_4 = \frac{11}{7}$ (нижняя строка); справа $y_3 = \frac{12}{7}$, $y_2 = \frac47$ (минус свободные члены).</p>
+        <p>Проверка (I): $-4\cdot\frac47 + 13\cdot\frac{12}{7} - 20 = \frac{-16 + 156 - 140}{7} = 0$; $-\frac47 + 5\cdot\frac{12}{7} - 8 = \frac{-4 + 60 - 56}{7} = 0$ ✓. Пары (*): $x_1y_1 = \frac{72}{7}\cdot0$, $x_2y_2 = 0\cdot\frac47$, $x_3y_3 = 0$, $x_4y_4 = 0$, $x_5y_5 = 0$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Пример">Подставляя найденные значения $x_1$ и $x_5$ в формулы (III), получим $z_1 = 23/7$, $z_2 = -\,50/7$.</summary>
+      <div class="sent-body">
+        <p>$z_1 = \frac14\cdot\frac{72}{7} - \frac14\cdot\frac87 + 1 = \frac{18 - 2}{7} + 1 = \frac{23}{7}$; $z_2 = -\frac14\cdot\frac{72}{7} + \frac54\cdot\frac87 - 6 = \frac{-18 + 10}{7} - 6 = -\frac{50}{7}$ ✓.</p>
+        <p>Проверка (II): $x_2 = -4\cdot\frac{23}{7} + \frac{50}{7} + 6 = \frac{-92 + 50 + 42}{7} = 0$ ✓; $x_3 = 13\cdot\frac{23}{7} - 5\cdot\frac{50}{7} - 7 = \frac{299 - 250 - 49}{7} = 0$ ✓; $x_4 = -\frac{46}{7} + \frac{50}{7} + 1 = \frac{11}{7}$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Пример">Следовательно, вектор $(0, 4/7, 12/7, 0, 0)$ есть решение первой задачи, а вектор $(23/7, -\,50/7)$ — решение двойственной задачи.</summary>
+      <div class="sent-body">
+        <p>«Решение задачи» у Куликова — оптимальный вектор. Оба вектора допустимы, условия (*) выполнены — по теореме равновесия они оптимальны. Независимая проверка: <code>linprog([1, 6, -7, 1, 5], A_eq=[[5, -4, 13, -2, 1], [1, -1, 5, -1, 1]], b_eq=[20, 8])</code> даёт тот же вектор и значение $-8{,}5714\ldots = -60/7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Пример">При этом $u = v = -\,60/7$, т. е. минимальное значение линейной формы $v$ и максимальное значение линейной формы $u$ равно $(-\,60/7)$.</summary>
+      <div class="sent-body">
+        <p>$v = 6\cdot\frac47 - 7\cdot\frac{12}{7} = \frac{24 - 84}{7} = -\frac{60}{7}$; $u = -20\cdot\frac{23}{7} - 8\cdot\left(-\frac{50}{7}\right) = \frac{-460 + 400}{7} = -\frac{60}{7}$ — то же число, что в правом нижнем углу последней таблицы, как и обещает теорема двойственности 2.8.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Упражнения</h2>
+  <div class="reader">
+    <p class="reader-h">Упражнения</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Упражнение 1"><strong>1.</strong> Максимизируйте линейную форму $2x_1 + 3x_2$ при условиях $4x_1 + 2x_2 + x_3 = 4$, $x_1 + 3x_2 = 5$.</summary>
+      <div class="sent-body">
+        <p><strong>Решение.</strong> Как всюду в главе, переменные неотрицательны: $x_1, x_2, x_3 \geqslant 0$ (без этого форма не ограничена: из уравнений $x_1 = 5 - 3x_2$, и $2x_1 + 3x_2 = 10 - 3x_2 \to +\infty$ при $x_2 \to -\infty$). Максимум $2x_1 + 3x_2$ — это минимум $v = -2x_1 - 3x_2$. Чтобы не путать с обозначениями таблицы, переименуем неизвестные задачи в $y_1, y_2, y_3$; задача К: $4y_1 + 2y_2 + y_3 - 4 = 0$, $y_1 + 3y_2 - 5 = 0$, минимум $v = -2y_1 - 3y_2$. Таблица $\mathrm{T}_1$ (ведущий элемент выделен):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{\mathbf{1}} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Первый этап. Ведущий $1$ (строка $z_1$, столбец $y_3$) — строка $z_1$ не меняется, остальные строки не меняются (в столбце $y_3$ у них нули):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{0}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_3\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{\mathbf{3}} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{z_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Ведущий $3$ (строка $z_2$, столбец $y_2$):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{10/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{-2/3}\\ \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-5/3}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>Формулы (III): столбец $z_2$ даёт $z_2 = -\frac23x_3 + \frac13x_2 + 1$, столбец $z_1$ даёт $z_1 = x_3$. Вычёркиваем столбцы с $0$ наверху. Таблица допустима по строкам ($-\frac23, -\frac53 \leqslant 0$), но в нижней строке $-1 &lt; 0$. Столбец $y_1$; положительны $\frac{10}{3}$ и $\frac13$; отношения $\frac{-2/3}{10/3} = -\frac15 &gt; \frac{-5/3}{1/3} = -5$ — ведущий $\frac{10}{3}$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cc|}\hline \hspace{2.4em}\mathllap{\mathbf{10/3}} &amp; \hspace{2.4em}\mathllap{-2/3}\\ \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{-5/3}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{-5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>После преобразования:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cc|}\hline \hspace{2.4em}\mathllap{3/10} &amp; \hspace{2.4em}\mathllap{-1/5}\\ \hspace{2.4em}\mathllap{-1/10} &amp; \hspace{2.4em}\mathllap{-8/5}\\ \hspace{2.4em}\mathllap{3/10} &amp; \hspace{2.4em}\mathllap{-26/5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>Таблица допустима и по строкам ($-\frac15, -\frac85$), и по столбцам ($\frac{3}{10} \geqslant 0$). Ответ: $y_1 = \frac15$, $y_2 = \frac85$, $y_3 = 0$, $v_{\min} = -\frac{26}{5}$.</p>
+        <p><strong>Ответ:</strong> максимум $2x_1 + 3x_2$ равен $\frac{26}{5} = 5{,}2$ при $x_1 = \frac15$, $x_2 = \frac85$, $x_3 = 0$. Проверка: $\frac45 + \frac{16}{5} = 4$, $\frac15 + \frac{24}{5} = 5$; $\frac25 + \frac{24}{5} = \frac{26}{5}$.</p>
+        <p>Двойственная задача: $x_1 = x_2 = 0$, $x_3 = \frac{3}{10}$, отсюда $z_1 = \frac{3}{10}$, $z_2 = -\frac15 + 1 = \frac45$; $u = -4z_1 - 5z_2 = -\frac65 - 4 = -\frac{26}{5} = v_{\min}$ ✓. Без таблиц: $x_1 = 5 - 3x_2 \geqslant 0$ и $x_3 = 10x_2 - 16 \geqslant 0$ дают $\frac85 \leqslant x_2 \leqslant \frac53$, а форма $10 - 3x_2$ убывает по $x_2$ — максимум при $x_2 = \frac85$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Упражнение 2"><strong>2.</strong> Максимизируйте линейную форму $x_1 + 3x_2 + x_3$ при условиях $5x_1 + 3x_2 \leqslant 3$, $x_1 + 2x_2 + 4x_3 \leqslant 4$.</summary>
+      <div class="sent-body">
+        <p><strong>Решение</strong> (при $x_1, x_2, x_3 \geqslant 0$). Сведение к канонической задаче: дополнительные переменные $x_4 = 3 - 5x_1 - 3x_2 \geqslant 0$, $x_5 = 4 - x_1 - 2x_2 - 4x_3 \geqslant 0$. Переименуем в $y$; задача К: $5y_1 + 3y_2 + y_4 - 3 = 0$, $y_1 + 2y_2 + 4y_3 + y_5 - 4 = 0$, минимум $v = -y_1 - 3y_2 - y_3$. Первый этап в два шага (ведущие — единицы в столбцах $y_4$ и $y_5$) ничего не пересчитывает: столбцы $y_4$, $y_5$ — единичные, и после вычёркивания получаем допустимую по строкам таблицу; формулы (III): $z_1 = x_4$, $z_2 = x_5$.</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_4\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{\mathbf{3}} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-3}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_4\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Отрицательны все три $\gamma$; берём столбец $y_2$ (наибольший выигрыш). Отношения: $\frac{-3}{3} = -1 &gt; \frac{-4}{2} = -2$ — ведущий $3$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{5/3} &amp; \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-1}\\ \hspace{2.4em}\mathllap{-7/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{\mathbf{4}} &amp; \hspace{2.4em}\mathllap{-2}\\ \hspace{2.4em}\mathllap{4} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{-3} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>$v = -3$. Теперь отрицателен только $-1$ в столбце $y_3$; положителен в нём только $4$ — ведущий:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{y_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{1}\hspace{1.3em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_3\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.6em}\mathllap{5/3} &amp; \hspace{2.6em}\mathllap{1/3} &amp; \hspace{2.6em}\mathllap{0} &amp; \hspace{2.6em}\mathllap{-1}\\ \hspace{2.6em}\mathllap{-7/12} &amp; \hspace{2.6em}\mathllap{-1/6} &amp; \hspace{2.6em}\mathllap{1/4} &amp; \hspace{2.6em}\mathllap{-1/2}\\ \hspace{2.6em}\mathllap{41/12} &amp; \hspace{2.6em}\mathllap{5/6} &amp; \hspace{2.6em}\mathllap{1/4} &amp; \hspace{2.6em}\mathllap{-7/2} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_3\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{x_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{=u}\hspace{1.3em}\end{array} &amp; \end{array}$$</div>
+        <p>Нижняя строка $\frac{41}{12}, \frac56, \frac14 \geqslant 0$, свободные члены $-1, -\frac12 \leqslant 0$ — оптимум.</p>
+        <p><strong>Ответ:</strong> максимум равен $\frac72$ при $x_1 = 0$, $x_2 = 1$, $x_3 = \frac12$. Проверка: $3 \leqslant 3$, $2 + 2 = 4 \leqslant 4$; $3 + \frac12 = \frac72$. Двойственная: $z_1 = x_4 = \frac56$, $z_2 = x_5 = \frac14$; в обычной записи — минимум $3w_1 + 4w_2$ при $5w_1 + w_2 \geqslant 1$, $3w_1 + 2w_2 \geqslant 3$, $4w_2 \geqslant 1$, $w \geqslant 0$; $3\cdot\frac56 + 4\cdot\frac14 = \frac72$ ✓. (Если начать со столбца $y_1$, понадобится три шага: $5$, затем $\frac35$, затем $4$, — с тем же ответом.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Упражнение 3"><strong>3.</strong> Разрешите вопрос о совместности системы линейных неравенств $$\begin{array}{l}5x_1 + 4x_2 - 7x_3 \leqslant 1,\\ -x_1 + 2x_2 - x_3 \leqslant -4,\\ -\,3x_1 - 2x_2 + 4x_3 \leqslant 3,\\ 3x_1 - 2x_2 - 2x_3 \leqslant -7.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Ответ: система совместна.</strong> Например, $x = (7, 6, 9)$: $35 + 24 - 63 = -4 \leqslant 1$; $-7 + 12 - 9 = -4 \leqslant -4$; $-21 - 12 + 36 = 3 \leqslant 3$; $21 - 12 - 18 = -9 \leqslant -7$ ✓. (Это решение даже неотрицательно; второе целое решение в кубе $|x_i| \leqslant 10$ — $(8, 7, 10)$.)</p>
+        <p><strong>Как найти его симплекс-методом.</strong> Добавляем $s_i \geqslant 0$: $\sum_j a_{ij}x_j + s_i = b_i$, а переменные без знака записываем как $x_j = x'_j - x''_j$. Получается задача К с формой $v = 0$; вспомогательный этап (с. 341) ищет допустимую таблицу. Решатель <code>linprog</code> с нулевой формой находит, например, $(6;\ 29/6;\ 23/3)$ — тоже решение: $30 + \frac{58}{3} - \frac{161}{3} = -\frac{13}{3}$, $-6 + \frac{29}{3} - \frac{23}{3} = -4$, $-18 - \frac{29}{3} + \frac{92}{3} = 3$, $18 - \frac{29}{3} - \frac{46}{3} = -7$.</p>
+        <p><strong>Почему решение трудно угадать.</strong> В кубе $|x_i| \leqslant 10$ целых решений всего два, и у обоих второе неравенство обращается в равенство, а у $(7, 6, 9)$ — ещё и третье; у решения linprog равенствами стали второе, третье и четвёртое. Решения «прижаты» к границам, и наугад их не найти.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Упражнение 4"><strong>4.</strong> Выясните, совместна ли следующая система линейных неравенств: $$\begin{array}{l}4x_1 - 5x_2 \geqslant 3,\\ -\,2x_1 - 7x_2 \geqslant 1,\\ -\,2x_1 + x_2 \geqslant -\,2?\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Ответ: совместна</strong>, например $x = (0, -1)$: $0 + 5 = 5 \geqslant 3$, $0 + 7 = 7 \geqslant 1$, $0 - 1 = -1 \geqslant -2$ ✓.</p>
+        <p>Если же требовать $x_1, x_2 \geqslant 0$, система несовместна: $-2x_1 - 7x_2 \leqslant 0 &lt; 1$. Именно знак переменных решает дело — в упражнениях 5–7 он оговорён явно, здесь нет.</p>
+        <p>Описание всех решений (исключение $x_1$): из первого $x_1 \geqslant \frac{3 + 5x_2}{4}$, из второго и третьего $x_1 \leqslant \frac{-1 - 7x_2}{2}$, $x_1 \leqslant \frac{2 + x_2}{2}$. Совместно, если $\frac{3 + 5x_2}{4} \leqslant \frac{-1 - 7x_2}{2}$, т. е. $x_2 \leqslant -\frac{5}{19}$, и $\frac{3 + 5x_2}{4} \leqslant \frac{2 + x_2}{2}$, т. е. $x_2 \leqslant \frac13$. Итак, решения есть при любом $x_2 \leqslant -\frac5{19}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Упражнение 5"><strong>5.</strong> Имеет ли система линейных уравнений $$\begin{array}{l}3x_1 - 5x_2 + 2x_3 = 0,\\ 2x_1 - 4x_2 + x_3 = 0\end{array}$$ неотрицательные ненулевые решения?</summary>
+      <div class="sent-body">
+        <p><strong>Ответ: нет.</strong> Из второго уравнения $x_3 = 4x_2 - 2x_1$; подставляем в первое: $3x_1 - 5x_2 + 8x_2 - 4x_1 = -x_1 + 3x_2 = 0$, т. е. $x_1 = 3x_2$, и тогда $x_3 = -2x_2$. Все решения: $t(3, 1, -2)$. Неотрицательность требует $t \geqslant 0$ (из $x_2$) и $-2t \geqslant 0$ (из $x_3$), т. е. $t = 0$ — только нулевое решение.</p>
+        <p>Короткий сертификат в духе главы: $4\cdot$(первое) $- 5\cdot$(второе) $= 2x_1 + 3x_3 = 0$. При $x \geqslant 0$ отсюда $x_1 = x_3 = 0$, а тогда первое уравнение даёт $-5x_2 = 0$, $x_2 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="345" data-role="Упражнение 6"><strong>6.</strong> Докажите, что система линейных неравенств $$\begin{array}{l}5x_1 - 4x_2 \leqslant 7,\\ -\,3x_1 + 3x_2 \leqslant -\,5\end{array}$$ не имеет неотрицательных решений.</summary>
+      <div class="sent-body">
+        <p><strong>Доказательство.</strong> Сложим первое неравенство, умноженное на $3$, со вторым, умноженным на $5$ (множители неотрицательны — знак сохраняется): $15x_1 - 12x_2 - 15x_1 + 15x_2 \leqslant 21 - 25$, т. е. $3x_2 \leqslant -4$, $x_2 \leqslant -\frac43 &lt; 0$. Это противоречит $x_2 \geqslant 0$. $\square$</p>
+        <p>Это пример леммы Фаркаша (<a data-lesson="7.45"></a>): множители $(3, 5) \geqslant 0$ дают комбинацию с неотрицательными коэффициентами при $x$ слева ($0$ и $3$) и отрицательной правой частью. Без условия неотрицательности решения есть, например $(\frac13, -\frac43)$: $\frac53 + \frac{16}{3} = 7$, $-1 - 4 = -5$.</p>
+        <p>Симплекс-методом: каноническая форма $5y_1 - 4y_2 + y_3 - 7 = 0$, $-3y_1 + 3y_2 + y_4 + 5 = 0$; после исключения $z$ (ведущие — единицы при $y_3$, $y_4$) строки $(5, -4 \mid -7) = -y_3$ и $(-3, 3 \mid 5) = -y_4$; вторая недопустима. Вспомогательный этап: столбец $y_1$ ($-3$ в строке $y_4$), ведущий $5$; строка $y_4$ становится $\bigl(\frac35, \frac35 \mid \frac45\bigr)$: $-\frac{-3}{5} = \frac35$, $3 - \frac{(-3)(-4)}{5} = \frac35$, $5 - \frac{(-3)(-7)}{5} = \frac45$ — плюсовая строка, задача К недопустима.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="345" data-role="Упражнение 7"><strong>7.</strong> Найдите неотрицательное решение системы линейных уравнений: $$\begin{array}{l}5x_1 + x_2 + 6x_3 - 5x_5 = 2;\\ -\,7x_1 - x_2 - 2x_3 + x_4 + 2x_5 = -\,5.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Решение по книге.</strong> Задача К с формой $v = 0$ (строку формы не пишем). Переменные назовём $y_1, \ldots, y_5$; уравнения: $5y_1 + y_2 + 6y_3 - 5y_5 - 2 = 0$, $-7y_1 - y_2 - 2y_3 + y_4 + 2y_5 + 5 = 0$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_4}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_5}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{6} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5} &amp; \hspace{1.8em}\mathllap{-2}\\ \hspace{1.8em}\mathllap{-7} &amp; \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\end{array}\\  &amp; \begin{array}{cccccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_4}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_5}\hspace{0.9em} &amp; \hspace{1.8em}\end{array} &amp; \end{array}$$</div>
+        <p>Первый этап: ведущий $1$ (строка $z_2$, столбец $y_4$), затем $1$ (строка $z_1$, столбец $y_2$). После вычёркивания столбцов с нулём наверху:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_5}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_4\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{6} &amp; \hspace{1.8em}\mathllap{-5} &amp; \hspace{1.8em}\mathllap{-2}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{\mathbf{-3}} &amp; \hspace{1.8em}\mathllap{3} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_4\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_5}\hspace{0.9em} &amp; \hspace{1.8em}\end{array} &amp; \end{array}$$</div>
+        <p>Строка $x_2$ допустима ($-2$), строка $x_4$ — нет ($3 &gt; 0$, т. е. $y_4 = -3$). Вспомогательный этап, $k = 1$: строку $x_4$ считаем строкой формы. В столбце $y_5$ над ней $-5$ ($\ominus$), в ней самой $-3$ ($-$) — это таблица «со стрелкой» (с. 341), ведущий $-3$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_5\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{25/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{-5/3} &amp; \hspace{2.4em}\mathllap{-7}\\ \hspace{2.4em}\mathllap{2/3} &amp; \hspace{2.4em}\mathllap{-4/3} &amp; \hspace{2.4em}\mathllap{-1/3} &amp; \hspace{2.4em}\mathllap{-1} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_5\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{2.4em}\end{array} &amp; \end{array}$$</div>
+        <p>Обе строки допустимы. <strong>Ответ:</strong> $x = (0, 7, 0, 0, 1)$. Проверка: $7 - 5 = 2$; $-7 + 2 = -5$ ✓.</p>
+        <p>Перебором всех пар базисных переменных находится ещё одно базисное неотрицательное решение $x = (\frac{21}{25}, 0, 0, 0, \frac{11}{25})$: $\frac{105 - 55}{25} = 2$, $\frac{-147 + 22}{25} = -5$ ✓; любая их выпуклая комбинация — тоже неотрицательное решение.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Забыли поменять знак в ведущем столбце">
+    <p>По Таккеру: элементы ведущей строки делятся на $\alpha$, а элементы ведущего столбца делятся на $\alpha$ <em>и меняют знак</em>: $\gamma \mapsto -\alpha^{-1}\gamma$. Без смены знака таблица перестаёт описывать систему.</p>
+  </div>
+  <div class="env warn" data-label="Ведущий элемент выбрали по максимуму элемента">
+    <p>Строку выбирают по <em>отношению</em> $\beta_i/\alpha_{is}$ (наибольшему среди положительных $\alpha_{is}$), а не по величине $\alpha_{is}$. В примере книги больший элемент $3$ дал бы недопустимую таблицу ($+1/3$ в столбце свободных членов).</p>
+  </div>
+  <div class="env warn" data-label="Ведущий элемент отрицательный или в столбце с $\gamma_s \geqslant 0$">
+    <p>На втором этапе это нарушает (α): значение $v$ может вырасти, а допустимость — пропасть. Отрицательный ведущий элемент допустим только на вспомогательном этапе — в таблице «со стрелкой».</p>
+  </div>
+  <div class="env warn" data-label="Ответ читают не с той стороны">
+    <p>$y$, стоящие <em>сверху</em>, равны нулю; $y$, стоящие <em>справа</em> в виде «$=-y_i$», равны $-\beta_i$. Аналогично: $x$ слева — нули, $x$ снизу — элементы нижней строки. А $z$ — только по формулам (III).</p>
+  </div>
+  <div class="env warn" data-label="Отрицательный столбец — значит, задача К недопустима">
+    <p>Наоборот: таблица допустима по строкам, значит, К допустима; недопустима К*, а форма $v$ задачи К не ограничена снизу. Недопустимость К обнаруживает плюсовая строка.</p>
+  </div>
+  <div class="env warn" data-label="Опечатки и неточности книги в этом параграфе">
+    <p>Подписи $\eta$ и $\eta^*$ над столбцами общей таблицы переставлены (с. 336); $\gamma_m$ вместо $\gamma_n$ в нижней строке $\mathrm{T}_1$ (с. 337); в общих формулах (III) нет свободных членов (с. 338); «недопустимость задачи К*» вместо К (с. 341); «исключим $z_2$» вместо $z_1$ (с. 343); «$-y_{\mathrm{I}}$» вместо $-y_1$ (с. 343). Дефекты печати: «Эти» (с. 338), индекс у $x_4$ (с. 343).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Таблица Таккера</strong> хранит обе задачи: по строкам (подпись сверху × элемент = подпись справа) — задачу К, по столбцам (подпись слева × элемент = подпись снизу) — двойственную К*.</li>
+      <li><strong>Осевое преобразование</strong> с ведущим $\alpha \ne 0$: $\alpha \mapsto \alpha^{-1}$, строка $\beta \mapsto \alpha^{-1}\beta$, столбец $\gamma \mapsto -\alpha^{-1}\gamma$, прочие $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$; подписи ведущих строки и столбца меняются местами. Оно одновременно решает систему строк относительно $-\eta^*$ и систему столбцов относительно $x^*$.</li>
+      <li><strong>Первый этап</strong>: исключить неограниченные $z_i$ (ведущие — ненулевые элементы в строках с «$=0$»), выписать (III) для $z$ и вычеркнуть их столбцы — получится таблица $\mathrm{T}$.</li>
+      <li><strong>Допустимость по строкам</strong>: все $\beta_i \leqslant 0$ (тогда $y_i = -\beta_i$ — допустимый вектор К). Правило выбора ведущего: столбец с $\gamma_s &lt; 0$, в нём $\alpha_{rs} &gt; 0$ с наибольшим $\beta_r/\alpha_{rs}$. Шаг сохраняет допустимость и не увеличивает $v = d$.</li>
+      <li><strong>Остановка</strong>: нижняя строка $\geqslant 0$ — оба вектора оптимальны (условия равновесия выполнены автоматически), $v_{\min} = u_{\max} = d$; отрицательный столбец — К* недопустима, $v$ не ограничена; плюсовая строка — К недопустима.</li>
+      <li><strong>Пример книги</strong>: $\boldsymbol{y} = (0, \frac47, \frac{12}{7}, 0, 0)$, $\boldsymbol{z} = (\frac{23}{7}, -\frac{50}{7})$, $u = v = -\frac{60}{7}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Осевое преобразование с ведущим элементом $2$ переводит таблицу $\\begin{bmatrix}2 & 4\\\\ 6 & 1\\end{bmatrix}$ в…", "options": ["$\\begin{bmatrix}1/2 & 2\\\\ -3 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1/2 & 2\\\\ 3 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 0 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1/2 & -2\\\\ -3 & 13\\end{bmatrix}$"], "answer": 0, "explain": "$2 \\mapsto \\frac12$; строка: $4/2 = 2$; столбец: $-6/2 = -3$; прочее: $1 - \\frac{4 \\cdot 6}{2} = -11$."},
+      {"q": "Как читается строка $x_i$ таблицы $\\mathrm{T}$ с элементами $\\alpha_{ij}$ и свободным членом $\\beta_i$?", "options": ["$\\sum_j \\alpha_{ij}y_j + \\beta_i = -y_i$", "$\\sum_j \\alpha_{ij}x_j + \\beta_i = y_i$", "$\\sum_j \\alpha_{ij}y_j = \\beta_i$", "$\\sum_j \\alpha_{ij}z_j + \\beta_i = x_i$"], "answer": 0, "explain": "По строке: элементы умножаются на подписи сверху ($y_j$ и $1$), результат равен подписи справа ($-y_i$)."},
+      {"q": "Таблица допустима по строкам, если…", "options": ["все свободные члены $\\beta_i \\leqslant 0$", "все $\\beta_i \\geqslant 0$", "нижняя строка неотрицательна", "все элементы неотрицательны"], "answer": 0, "explain": "Тогда $y_i = -\\beta_i \\geqslant 0$ — допустимый вектор задачи К. Неотрицательная нижняя строка — допустимость по столбцам."},
+      {"q": "В допустимой по строкам таблице нижняя строка $(3, -2, 5)$, а столбец $y$ с $-2$ равен $(1, 4)$ при свободных членах $(-2, -6)$. Ведущий элемент:", "options": ["$1$", "$4$", "$-2$", "$5$"], "answer": 1, "explain": "Столбец с $-2$; отношения $-2/1 = -2$ и $-6/4 = -1{,}5$; правило (β) берёт наибольшее, $-1{,}5$, — элемент $4$. С ведущим $1$ вторая строка получила бы $-6 - \\frac{(-2) \\cdot 4}{1} = 2 &gt; 0$."},
+      {"q": "Что означает столбец (не последний) с элементами $\\ominus$ над чертой и отрицательным числом внизу?", "options": ["задача К* недопустима, форма $v$ не ограничена снизу", "задача К недопустима", "найден оптимум", "нужно поменять строки местами"], "answer": 0, "explain": "Из столбца $x_s = \\sum \\alpha_{is}x_i + \\gamma_s \\leqslant \\gamma_s &lt; 0$ — условие $x_s \\geqslant 0$ невыполнимо."},
+      {"q": "Плюсовая строка ($\\oplus \\ldots \\oplus \\mid +$) означает, что…", "options": ["задача К недопустима", "задача К* недопустима", "найден оптимум", "форма $u$ не ограничена"], "answer": 0, "explain": "$\\sum \\alpha_{ij}y_j + \\beta = -y_i$ при $\\alpha \\geqslant 0$, $\\beta &gt; 0$ даёт $y_i &lt; 0$."},
+      {"q": "Значение формы $v$ при базисном решении таблицы $\\mathrm{T}$ — это…", "options": ["правый нижний элемент $d$", "сумма нижней строки", "наименьший свободный член", "элемент $\\gamma_s$ ведущего столбца"], "answer": 0, "explain": "При нулевых свободных $y$ строка «1» даёт $v = d$; при нулевых $x$ столбец «1» даёт $u = d$."},
+      {"q": "При шаге по правилу с $\\beta_r = 0$ значение $v$…", "options": ["не меняется (вырожденный шаг)", "строго уменьшается", "растёт", "становится равным нулю"], "answer": 0, "explain": "$\\delta' = \\delta - \\alpha_{rs}^{-1}\\beta_r\\gamma_s = \\delta$. Возможное зацикливание книга не обсуждает."},
+      {"q": "Ответ примера книги: минимум $v$ и максимум $u$ равны…", "options": ["$-60/7$", "$28$", "$-8$", "$72/7$"], "answer": 0, "explain": "$v = 6 \\cdot \\frac47 - 7 \\cdot \\frac{12}{7} = -\\frac{60}{7}$, $u = -20 \\cdot \\frac{23}{7} + 8 \\cdot \\frac{50}{7} = -\\frac{60}{7}$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
