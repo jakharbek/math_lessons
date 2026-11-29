@@ -783,6 +783,26 @@
           ],
           keywords: ['куликов', 'нормальный делитель', 'нормальная подгруппа', 'сопряжённый элемент', 'смежные классы', 'фактор-группа', 'произведение смежных классов', 'ядро гомоморфизма', 'теорема о гомоморфизмах', 'изоморфизм', 'знак подстановки', 'определитель', 'Q/Z'],
         },
+        {
+          id: '7.52', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 11, paragraph: 1 }, title: 'Разложение целых чисел на простые множители', short: 'Простые множители',
+          summary: 'Куликов, § 1 главы одиннадцатой «Теория делимости в кольце целых чисел».',
+        },
+        {
+          id: '7.53', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 11, paragraph: 2 }, title: 'Наибольший общий делитель и наименьшее общее кратное', short: 'НОД и НОК',
+          summary: 'Куликов, § 2 главы одиннадцатой «Теория делимости в кольце целых чисел».',
+        },
+        {
+          id: '7.54', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 11, paragraph: 3 }, title: 'Алгоритм Евклида и конечные цепные дроби', short: 'Алгоритм Евклида',
+          summary: 'Куликов, § 3 главы одиннадцатой «Теория делимости в кольце целых чисел».',
+        },
+        {
+          id: '7.55', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 11, paragraph: 4 }, title: 'Целые систематические числа', short: 'Системы счисления',
+          summary: 'Куликов, § 4 главы одиннадцатой «Теория делимости в кольце целых чисел».',
+        },
+        {
+          id: '7.56', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 11, paragraph: 5 }, title: 'Распределение простых чисел', short: 'Распределение простых',
+          summary: 'Куликов, § 5 главы одиннадцатой «Теория делимости в кольце целых чисел».',
+        },
       ],
     },
   ];
@@ -924,6 +944,11 @@
         '7.49': { title: 'Subgroups and cosets', summary: 'Subgroups and cosets — Kulikov, ch. 10, § 2.' },
         '7.50': { title: 'Cyclic groups', summary: 'Cyclic groups — Kulikov, ch. 10, § 3.' },
         '7.51': { title: 'Normal subgroups and quotient groups', summary: 'Normal subgroups and quotient groups — Kulikov, ch. 10, § 4.' },
+        '7.52': { title: 'Factorization of integers into primes', summary: 'Factorization of integers into primes — Kulikov, ch. 11, § 1.' },
+        '7.53': { title: 'Greatest common divisor and least common multiple', summary: 'Greatest common divisor and least common multiple — Kulikov, ch. 11, § 2.' },
+        '7.54': { title: 'The Euclidean algorithm and finite continued fractions', summary: 'The Euclidean algorithm and finite continued fractions — Kulikov, ch. 11, § 3.' },
+        '7.55': { title: 'Integers in positional notation', summary: 'Integers in positional notation — Kulikov, ch. 11, § 4.' },
+        '7.56': { title: 'Distribution of prime numbers', summary: 'Distribution of prime numbers — Kulikov, ch. 11, § 5.' },
       },
     },
     uz: {
@@ -1057,6 +1082,11 @@
         '7.49': { title: 'Qism guruhlar va qo‘shni sinflar', summary: 'Qism guruhlar va qo‘shni sinflar — Kulikov, 10-bob, 2-§.' },
         '7.50': { title: 'Siklik guruhlar', summary: 'Siklik guruhlar — Kulikov, 10-bob, 3-§.' },
         '7.51': { title: 'Normal bo‘luvchilar va faktor-guruhlar', summary: 'Normal bo‘luvchilar va faktor-guruhlar — Kulikov, 10-bob, 4-§.' },
+        '7.52': { title: 'Butun sonlarni tub ko‘paytuvchilarga ajratish', summary: 'Butun sonlarni tub ko‘paytuvchilarga ajratish — Kulikov, 11-bob, 1-§.' },
+        '7.53': { title: 'Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali', summary: 'Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali — Kulikov, 11-bob, 2-§.' },
+        '7.54': { title: 'Yevklid algoritmi va chekli zanjir kasrlar', summary: 'Yevklid algoritmi va chekli zanjir kasrlar — Kulikov, 11-bob, 3-§.' },
+        '7.55': { title: 'Pozitsion sanoq sistemasidagi butun sonlar', summary: 'Pozitsion sanoq sistemasidagi butun sonlar — Kulikov, 11-bob, 4-§.' },
+        '7.56': { title: 'Tub sonlarning taqsimlanishi', summary: 'Tub sonlarning taqsimlanishi — Kulikov, 11-bob, 5-§.' },
       },
     },
   };
