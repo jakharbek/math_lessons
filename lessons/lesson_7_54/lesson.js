@@ -290,7 +290,8 @@
       // таблица-схема Куликова
       const H = MC.h;
       const row = (lab, first, vals) => H('tr', null, H('th', null, F.rich(lab)), H('td', null, first), ...vals.slice(0, n + 1).map((v) => H('td', null, v)));
-      const tbl = H('table', { class: 'data' },
+      // min-width 0: таблица короткой дроби помещается в 390 px; длинная (π, e) прокручивается внутри .table-wrap
+      const tbl = H('table', { class: 'data', style: { minWidth: '0' } },
         row(T.rowA, '', list.map((c) => String(c.a))),
         row(T.rowP, '1', list.map((c) => big(c.p))),
         row(T.rowQ, '0', list.map((c) => big(c.q))));
