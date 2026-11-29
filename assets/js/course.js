@@ -731,6 +731,22 @@
           ],
           keywords: ['куликов', 'симплекс-метод', 'симплекс-таблица', 'осевое преобразование', 'ведущий элемент', 'линейное программирование', 'двойственная задача', 'Данциг', 'Холл', 'допустимая таблица', 'pivot'],
         },
+        {
+          id: '7.48', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 10, paragraph: 1 }, title: 'Полугруппы и моноиды', short: 'Полугруппы и моноиды',
+          summary: 'Куликов, § 1 главы десятой «Группы».',
+        },
+        {
+          id: '7.49', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 10, paragraph: 2 }, title: 'Подгруппы и смежные классы', short: 'Подгруппы и смежные классы',
+          summary: 'Куликов, § 2 главы десятой «Группы».',
+        },
+        {
+          id: '7.50', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 10, paragraph: 3 }, title: 'Циклические группы', short: 'Циклические группы',
+          summary: 'Куликов, § 3 главы десятой «Группы».',
+        },
+        {
+          id: '7.51', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 10, paragraph: 4 }, title: 'Нормальные делители и фактор-группы', short: 'Нормальные делители',
+          summary: 'Куликов, § 4 главы десятой «Группы».',
+        },
       ],
     },
   ];
@@ -868,6 +884,10 @@
         '7.45': { title: 'Systems of linear inequalities', summary: 'Systems of linear inequalities — Kulikov, ch. 9, § 1.' },
         '7.46': { title: 'Standard and canonical linear programming problems. Duality theorems', summary: 'Standard and canonical linear programming problems. Duality theorems — Kulikov, ch. 9, § 2.' },
         '7.47': { title: 'The simplex method', summary: 'The simplex method — Kulikov, ch. 9, § 3.' },
+        '7.48': { title: 'Semigroups and monoids', summary: 'Semigroups and monoids — Kulikov, ch. 10, § 1.' },
+        '7.49': { title: 'Subgroups and cosets', summary: 'Subgroups and cosets — Kulikov, ch. 10, § 2.' },
+        '7.50': { title: 'Cyclic groups', summary: 'Cyclic groups — Kulikov, ch. 10, § 3.' },
+        '7.51': { title: 'Normal subgroups and quotient groups', summary: 'Normal subgroups and quotient groups — Kulikov, ch. 10, § 4.' },
       },
     },
     uz: {
@@ -997,6 +1017,10 @@
         '7.45': { title: 'Chiziqli tengsizliklar sistemalari', summary: 'Chiziqli tengsizliklar sistemalari — Kulikov, 9-bob, 1-§.' },
         '7.46': { title: 'Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari', summary: 'Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari — Kulikov, 9-bob, 2-§.' },
         '7.47': { title: 'Simpleks usul', summary: 'Simpleks usul — Kulikov, 9-bob, 3-§.' },
+        '7.48': { title: 'Yarimguruhlar va monoidlar', summary: 'Yarimguruhlar va monoidlar — Kulikov, 10-bob, 1-§.' },
+        '7.49': { title: 'Qism guruhlar va qo‘shni sinflar', summary: 'Qism guruhlar va qo‘shni sinflar — Kulikov, 10-bob, 2-§.' },
+        '7.50': { title: 'Siklik guruhlar', summary: 'Siklik guruhlar — Kulikov, 10-bob, 3-§.' },
+        '7.51': { title: 'Normal bo‘luvchilar va faktor-guruhlar', summary: 'Normal bo‘luvchilar va faktor-guruhlar — Kulikov, 10-bob, 4-§.' },
       },
     },
   };
