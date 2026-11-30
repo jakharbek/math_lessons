@@ -73,6 +73,14 @@
   });
 
   const setNote = (el, str) => el.replaceChildren(F.rich(str));
+  // длинная строка табло (запись дроби, последовательность остатков) — во всю ширину и с переносом, без многоточия
+  function wideCell(readoutEl, i) {
+    const cell = readoutEl.children[i];
+    if (!cell) return;
+    cell.style.gridColumn = '1 / -1';
+    const b = cell.querySelector('b');
+    if (b) Object.assign(b.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' });
+  }
   const BASES = [2, 3, 10, 12, 16];
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const dig = (d) => (d < 10 ? String(d) : String.fromCharCode(87 + d)); // 10 → a, 11 → b, …
@@ -141,6 +149,7 @@
       { key: 'len', label: T.lens },
       { key: 'ord', label: T.ord },
     ]);
+    wideCell(fig.readout, 0);
     const svgHost = H('div');
     const wrap = H('div', { class: 'table-wrap', style: { maxHeight: '380px', overflowY: 'auto' } });
     fig.plot.append(svgHost, wrap);
@@ -245,6 +254,7 @@
       { key: 'len', label: T.tail + ' / ' + T.cyc },
       { key: 'ord', label: T.ord },
     ]);
+    wideCell(fig.readout, 0);
 
     let plot = null;
     let key = '';
@@ -310,7 +320,7 @@
         const [x1, y1, x2, y2] = shrink(pos(a), pos(b));
         p.arrow(x1, y1, x2, y2, j < start ? 'warm' : 'accent', 'main', 8);
       }
-      const seqStr = orbit.slice(0, 24).join(', ') + (orbit.length > 24 ? ', …' : '') + ' → ' + x;
+      const seqStr = orbit.join(', ') + ' → ' + x; // n ≤ 40: вся последовательность, строка переносится
       ro.set('seq', seqStr);
       ro.set('len', tail.length + ' / ' + cyc.length);
       const g = gcd(r, n);
