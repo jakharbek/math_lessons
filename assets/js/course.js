@@ -848,6 +848,30 @@
           ],
           keywords: ['куликов', 'распределение простых чисел', 'функция π(x)', 'функция Мангольдта', 'Λ(n)', 'логарифм факториала', 'биномиальный коэффициент', 'неравенства Чебышева', 'Лежандр', 'асимптотический закон', 'теорема о простых числах', 'Адамар', 'Валле-Пуссен', 'простые в прогрессиях', 'теорема Дирихле', '4n+3', '4n+1', 'малая теорема Ферма', 'многочлен Эйлера x²+x+41'],
         },
+        {
+          id: '7.57', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 1 }, title: 'Сравнения и их свойства', short: 'Сравнения',
+          summary: 'Куликов, § 1 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
+        {
+          id: '7.58', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 2 }, title: 'Полная система вычетов', short: 'Полная система вычетов',
+          summary: 'Куликов, § 2 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
+        {
+          id: '7.59', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 3 }, title: 'Приведенная система вычетов', short: 'Приведенная система',
+          summary: 'Куликов, § 3 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
+        {
+          id: '7.60', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 4 }, title: 'Сравнения первой степени. Сравнения высших степеней по простому модулю', short: 'Сравнения первой степени',
+          summary: 'Куликов, § 4 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
+        {
+          id: '7.61', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 5 }, title: 'Первообразные корни и индексы', short: 'Первообразные корни',
+          summary: 'Куликов, § 5 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
+        {
+          id: '7.62', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 12, paragraph: 6 }, title: 'Обращение обыкновенной дроби в систематическую и определение длины периода систематической дроби', short: 'Период дроби',
+          summary: 'Куликов, § 6 главы двенадцатой «Теория сравнений с арифметическими приложениями».',
+        },
       ],
     },
   ];
@@ -994,6 +1018,12 @@
         '7.54': { title: 'The Euclidean algorithm and finite continued fractions', summary: 'The Euclidean algorithm and finite continued fractions — Kulikov, ch. 11, § 3.' },
         '7.55': { title: 'Integers in positional notation', summary: 'Integers in positional notation — Kulikov, ch. 11, § 4.' },
         '7.56': { title: 'Distribution of prime numbers', summary: 'Distribution of prime numbers — Kulikov, ch. 11, § 5.' },
+        '7.57': { title: 'Congruences and their properties', summary: 'Congruences and their properties — Kulikov, ch. 12, § 1.' },
+        '7.58': { title: 'Complete residue system', summary: 'Complete residue system — Kulikov, ch. 12, § 2.' },
+        '7.59': { title: 'Reduced residue system', summary: 'Reduced residue system — Kulikov, ch. 12, § 3.' },
+        '7.60': { title: 'Congruences of the first degree. Higher-degree congruences modulo a prime', summary: 'Congruences of the first degree. Higher-degree congruences modulo a prime — Kulikov, ch. 12, § 4.' },
+        '7.61': { title: 'Primitive roots and indices', summary: 'Primitive roots and indices — Kulikov, ch. 12, § 5.' },
+        '7.62': { title: 'Converting a common fraction to a positional fraction and the period length', summary: 'Converting a common fraction to a positional fraction and the period length — Kulikov, ch. 12, § 6.' },
       },
     },
     uz: {
@@ -1132,6 +1162,12 @@
         '7.54': { title: 'Yevklid algoritmi va chekli zanjir kasrlar', summary: 'Yevklid algoritmi va chekli zanjir kasrlar — Kulikov, 11-bob, 3-§.' },
         '7.55': { title: 'Pozitsion sanoq sistemasidagi butun sonlar', summary: 'Pozitsion sanoq sistemasidagi butun sonlar — Kulikov, 11-bob, 4-§.' },
         '7.56': { title: 'Tub sonlarning taqsimlanishi', summary: 'Tub sonlarning taqsimlanishi — Kulikov, 11-bob, 5-§.' },
+        '7.57': { title: 'Taqqoslamalar va ularning xossalari', summary: 'Taqqoslamalar va ularning xossalari — Kulikov, 12-bob, 1-§.' },
+        '7.58': { title: 'Chegirmalarning to‘la sistemasi', summary: 'Chegirmalarning to‘la sistemasi — Kulikov, 12-bob, 2-§.' },
+        '7.59': { title: 'Chegirmalarning keltirilgan sistemasi', summary: 'Chegirmalarning keltirilgan sistemasi — Kulikov, 12-bob, 3-§.' },
+        '7.60': { title: 'Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar', summary: 'Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar — Kulikov, 12-bob, 4-§.' },
+        '7.61': { title: 'Boshlang‘ich ildizlar va indekslar', summary: 'Boshlang‘ich ildizlar va indekslar — Kulikov, 12-bob, 5-§.' },
+        '7.62': { title: 'Oddiy kasrni pozitsion kasrga aylantirish va davr uzunligini aniqlash', summary: 'Oddiy kasrni pozitsion kasrga aylantirish va davr uzunligini aniqlash — Kulikov, 12-bob, 6-§.' },
       },
     },
   };
