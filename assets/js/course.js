@@ -978,6 +978,22 @@
           ],
           keywords: ['куликов', 'наибольший общий делитель', 'наименьшее общее кратное', 'НОД', 'НОК', 'общий делитель', 'общее кратное', 'взаимно простые элементы', 'ассоциированные элементы', 'кольцо главных идеалов', 'факториальное кольцо', 'линейное представление НОД', 'соотношение Безу', 'пересечение идеалов', 'гауссовы числа', 'алгоритм Евклида'],
         },
+        {
+          id: '7.67', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 14, paragraph: 1 }, title: 'Кольцо полиномов', short: 'Кольцо полиномов',
+          summary: 'Куликов, § 1 главы четырнадцатой «Полиномы от одной переменной».',
+        },
+        {
+          id: '7.68', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 14, paragraph: 2 }, title: 'Полиномы над полем', short: 'Полиномы над полем',
+          summary: 'Куликов, § 2 главы четырнадцатой «Полиномы от одной переменной».',
+        },
+        {
+          id: '7.69', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 14, paragraph: 3 }, title: 'Факториальность кольца полиномов над факториальным кольцом', short: 'Факториальность кольца полиномов',
+          summary: 'Куликов, § 3 главы четырнадцатой «Полиномы от одной переменной».',
+        },
+        {
+          id: '7.70', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 14, paragraph: 4 }, title: 'Формальная производная полинома. Неприводимые кратные множители', short: 'Производная и кратные множители',
+          summary: 'Куликов, § 4 главы четырнадцатой «Полиномы от одной переменной».',
+        },
       ],
     },
   ];
@@ -1134,6 +1150,10 @@
         '7.64': { title: 'The field of fractions of an integral domain', summary: 'The field of fractions of an integral domain — Kulikov, ch. 13, § 2.' },
         '7.65': { title: 'Principal ideal rings', summary: 'Principal ideal rings — Kulikov, ch. 13, § 3.' },
         '7.66': { title: 'Greatest common divisor. Least common multiple', summary: 'Greatest common divisor. Least common multiple — Kulikov, ch. 13, § 4.' },
+        '7.67': { title: 'The polynomial ring', summary: 'The polynomial ring — Kulikov, ch. 14, § 1.' },
+        '7.68': { title: 'Polynomials over a field', summary: 'Polynomials over a field — Kulikov, ch. 14, § 2.' },
+        '7.69': { title: 'Factoriality of the polynomial ring over a factorial ring', summary: 'Factoriality of the polynomial ring over a factorial ring — Kulikov, ch. 14, § 3.' },
+        '7.70': { title: 'The formal derivative of a polynomial. Irreducible multiple factors', summary: 'The formal derivative of a polynomial. Irreducible multiple factors — Kulikov, ch. 14, § 4.' },
       },
     },
     uz: {
@@ -1282,6 +1302,10 @@
         '7.64': { title: 'Butunlik sohasining nisbatlar maydoni', summary: 'Butunlik sohasining nisbatlar maydoni — Kulikov, 13-bob, 2-§.' },
         '7.65': { title: 'Bosh ideallar halqalari', summary: 'Bosh ideallar halqalari — Kulikov, 13-bob, 3-§.' },
         '7.66': { title: 'Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali', summary: 'Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali — Kulikov, 13-bob, 4-§.' },
+        '7.67': { title: 'Polinomlar halqasi', summary: 'Polinomlar halqasi — Kulikov, 14-bob, 1-§.' },
+        '7.68': { title: 'Maydon ustidagi polinomlar', summary: 'Maydon ustidagi polinomlar — Kulikov, 14-bob, 2-§.' },
+        '7.69': { title: 'Faktorial halqa ustidagi polinomlar halqasining faktorialligi', summary: 'Faktorial halqa ustidagi polinomlar halqasining faktorialligi — Kulikov, 14-bob, 3-§.' },
+        '7.70': { title: 'Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar', summary: 'Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar — Kulikov, 14-bob, 4-§.' },
       },
     },
   };
