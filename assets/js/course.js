@@ -926,6 +926,22 @@
           ],
           keywords: ['куликов', 'периодическая дробь', 'период', 'предпериод', 'систематическая дробь', 'm-ичная дробь', 'нормированное разложение', 'm-представление', 'длина периода', 'порядок по модулю', 'чисто периодическая дробь', 'теорема Миди', 'десятичная дробь', 'сравнения'],
         },
+        {
+          id: '7.63', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 13, paragraph: 1 }, title: 'Идеалы кольца. Фактор-кольцо', short: 'Идеалы и фактор-кольцо',
+          summary: 'Куликов, § 1 главы тринадцатой «Кольца».',
+        },
+        {
+          id: '7.64', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 13, paragraph: 2 }, title: 'Поле частных области целостности', short: 'Поле частных',
+          summary: 'Куликов, § 2 главы тринадцатой «Кольца».',
+        },
+        {
+          id: '7.65', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 13, paragraph: 3 }, title: 'Кольца главных идеалов', short: 'Кольца главных идеалов',
+          summary: 'Куликов, § 3 главы тринадцатой «Кольца».',
+        },
+        {
+          id: '7.66', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 13, paragraph: 4 }, title: 'Наибольший общий делитель. Наименьшее общее кратное', short: 'НОД и НОК в кольцах',
+          summary: 'Куликов, § 4 главы тринадцатой «Кольца».',
+        },
       ],
     },
   ];
@@ -1078,6 +1094,10 @@
         '7.60': { title: 'Congruences of the first degree. Higher-degree congruences modulo a prime', summary: 'Congruences of the first degree. Higher-degree congruences modulo a prime — Kulikov, ch. 12, § 4.' },
         '7.61': { title: 'Primitive roots and indices', summary: 'Primitive roots and indices — Kulikov, ch. 12, § 5.' },
         '7.62': { title: 'Converting a common fraction to a positional fraction and the period length', summary: 'Converting a common fraction to a positional fraction and the period length — Kulikov, ch. 12, § 6.' },
+        '7.63': { title: 'Ideals of a ring. The quotient ring', summary: 'Ideals of a ring. The quotient ring — Kulikov, ch. 13, § 1.' },
+        '7.64': { title: 'The field of fractions of an integral domain', summary: 'The field of fractions of an integral domain — Kulikov, ch. 13, § 2.' },
+        '7.65': { title: 'Principal ideal rings', summary: 'Principal ideal rings — Kulikov, ch. 13, § 3.' },
+        '7.66': { title: 'Greatest common divisor. Least common multiple', summary: 'Greatest common divisor. Least common multiple — Kulikov, ch. 13, § 4.' },
       },
     },
     uz: {
@@ -1222,6 +1242,10 @@
         '7.60': { title: 'Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar', summary: 'Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar — Kulikov, 12-bob, 4-§.' },
         '7.61': { title: 'Boshlang‘ich ildizlar va indekslar', summary: 'Boshlang‘ich ildizlar va indekslar — Kulikov, 12-bob, 5-§.' },
         '7.62': { title: 'Oddiy kasrni pozitsion kasrga aylantirish va davr uzunligini aniqlash', summary: 'Oddiy kasrni pozitsion kasrga aylantirish va davr uzunligini aniqlash — Kulikov, 12-bob, 6-§.' },
+        '7.63': { title: 'Halqa ideallari. Faktor-halqa', summary: 'Halqa ideallari. Faktor-halqa — Kulikov, 13-bob, 1-§.' },
+        '7.64': { title: 'Butunlik sohasining nisbatlar maydoni', summary: 'Butunlik sohasining nisbatlar maydoni — Kulikov, 13-bob, 2-§.' },
+        '7.65': { title: 'Bosh ideallar halqalari', summary: 'Bosh ideallar halqalari — Kulikov, 13-bob, 3-§.' },
+        '7.66': { title: 'Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali', summary: 'Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali — Kulikov, 13-bob, 4-§.' },
       },
     },
   };
