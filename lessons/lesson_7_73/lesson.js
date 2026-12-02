@@ -26,6 +26,7 @@
       eHit: (xs) => 'Есть общий корень $x = ' + xs + '$ — точка пересечения кривых на этой прямой (решение системы).',
       eBoth: 'Старшие коэффициенты $a_0(\\beta)$ и $b_0(\\beta)$ оба равны нулю — $R(\\beta) = 0$, хотя общей точки нет (следствие 3.3).',
       eMiss: 'Общего корня нет: прямая не проходит через точку пересечения. Двигайте $\\beta$ к корню $R(y)$ (риски на оси).',
+      eMiss0: 'Общего корня нет: прямая не проходит через точку пересечения.',
       eNoRoots: ' У $R(y)$ нет действительных корней — кривые не пересекаются.',
     },
     en: {
@@ -43,6 +44,7 @@
       eHit: (xs) => 'There is a common root $x = ' + xs + '$ — an intersection point of the curves on this line (a solution of the system).',
       eBoth: 'Both leading coefficients $a_0(\\beta)$ and $b_0(\\beta)$ vanish — $R(\\beta) = 0$ although there is no common point (Corollary 3.3).',
       eMiss: 'No common root: the line misses the intersection points. Move $\\beta$ to a root of $R(y)$ (ticks on the axis).',
+      eMiss0: 'No common root: the line misses the intersection points.',
       eNoRoots: ' $R(y)$ has no real roots — the curves do not meet.',
     },
     uz: {
@@ -60,6 +62,7 @@
       eHit: (xs) => 'Umumiy ildiz bor: $x = ' + xs + '$ — egri chiziqlarning shu to‘g‘ri chiziqdagi kesishish nuqtasi (sistema yechimi).',
       eBoth: '$a_0(\\beta)$ va $b_0(\\beta)$ bosh koeffitsiyentlar ikkalasi ham nol — umumiy nuqta yo‘q bo‘lsa ham $R(\\beta) = 0$ (3.3-natija).',
       eMiss: 'Umumiy ildiz yo‘q: to‘g‘ri chiziq kesishish nuqtasidan o‘tmaydi. $\\beta$ ni $R(y)$ ildiziga (o‘qdagi belgilar) suring.',
+      eMiss0: 'Umumiy ildiz yo‘q: to‘g‘ri chiziq kesishish nuqtasidan o‘tmaydi.',
       eNoRoots: ' $R(y)$ ning haqiqiy ildizlari yo‘q — egri chiziqlar kesishmaydi.',
     },
   });
@@ -413,7 +416,7 @@
         c = T.eBoth;
       } else {
         ro.set('c', T.none);
-        c = T.eMiss;
+        c = S.roots.length ? T.eMiss : T.eMiss0;
       }
       const bTex = U.fmt(Math.round(beta * 1000) / 1000, 3).replace('−', '-').replace(/,/g, '{,}');
       setNote(fig.note, T.eNote(bTex, isRoot ? '= 0' : '\\approx ' + num(Rb).replace('−', '-').replace(/,/g, '{,}'), c) + (S.roots.length ? '' : T.eNoRoots));
