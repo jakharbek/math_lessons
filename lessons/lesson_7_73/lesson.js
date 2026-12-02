@@ -239,7 +239,7 @@
       a: (y) => [y * y + y, 1, y],
       b: (y) => [y * y + 2 * y, 1],
       roots: [-1 - Math.SQRT2, -1, 0, -1 + Math.SQRT2],
-      x: [-3, 3], y: [-3.2, 1.6], b0: 0.4,
+      x: [-3, 3], y: [-3.2, 1.6], b0: 0.8,
     },
     {
       label: '3',
@@ -407,7 +407,7 @@
       let c;
       if (common.length) {
         ro.set('c', common.map(fmtX).join('; '));
-        c = T.eHit(common.map((v) => fmtX(v)).join(';\\ '));
+        c = T.eHit(common.map((v) => fmtX(v).replace('−', '-').replace(/,/g, '{,}')).join(';\\ '));
       } else if (isRoot && Math.abs(a0) < 1e-12 && Math.abs(b0) < 1e-12) {
         ro.set('c', T.none);
         c = T.eBoth;
@@ -415,8 +415,8 @@
         ro.set('c', T.none);
         c = T.eMiss;
       }
-      const bTex = U.fmt(Math.round(beta * 1000) / 1000, 3).replace('−', '-');
-      setNote(fig.note, T.eNote(bTex, isRoot ? '= 0' : '\\approx ' + num(Rb).replace('−', '-'), c) + (S.roots.length ? '' : T.eNoRoots));
+      const bTex = U.fmt(Math.round(beta * 1000) / 1000, 3).replace('−', '-').replace(/,/g, '{,}');
+      setNote(fig.note, T.eNote(bTex, isRoot ? '= 0' : '\\approx ' + num(Rb).replace('−', '-').replace(/,/g, '{,}'), c) + (S.roots.length ? '' : T.eNoRoots));
     }
     draw();
     onResize(() => {
