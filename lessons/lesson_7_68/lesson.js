@@ -227,6 +227,8 @@
       { key: 'g', label: T.g },
       { key: 'd', label: T.deg },
     ]);
+    // длинные полиномы в табло переносятся, а не обрезаются многоточием
+    fig.readout.querySelectorAll('b').forEach((b) => Object.assign(b.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' }));
     const svgHost = H('div');
     const tblHost = H('div', { class: 'table-wrap' });
     fig.plot.append(svgHost, tblHost);
@@ -351,6 +353,8 @@
       { key: 'g', label: T.gcd },
       { key: 'd', label: T.degE },
     ]);
+    // длинные полиномы в табло переносятся, а не обрезаются многоточием
+    fig.readout.querySelectorAll('b').forEach((b) => Object.assign(b.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' }));
     const svgHost = H('div');
     const tblHost = H('div', { class: 'table-wrap' });
     fig.plot.append(svgHost, tblHost);
