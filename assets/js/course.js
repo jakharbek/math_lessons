@@ -1030,6 +1030,18 @@
           ],
           keywords: ['куликов', 'формальная производная', 'производная полинома', 'правило Лейбница', 'схема Горнера', 'разложение по степеням x − c', 'формула Тейлора', 'кратный множитель', 'кратный корень', 'кратность корня', 'простой корень', 'НОД(f, f′)', 'свободный от квадратов', 'характеристика поля', 'теорема Безу'],
         },
+        {
+          id: '7.71', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 15, paragraph: 1 }, title: 'Кольцо полиномов от нескольких переменных', short: 'Полиномы от нескольких переменных',
+          summary: 'Куликов, § 1 главы пятнадцатой «Полиномы от нескольких переменных».',
+        },
+        {
+          id: '7.72', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 15, paragraph: 2 }, title: 'Симметрические полиномы', short: 'Симметрические полиномы',
+          summary: 'Куликов, § 2 главы пятнадцатой «Полиномы от нескольких переменных».',
+        },
+        {
+          id: '7.73', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 15, paragraph: 3 }, title: 'Результант полиномов и исключение переменных', short: 'Результант',
+          summary: 'Куликов, § 3 главы пятнадцатой «Полиномы от нескольких переменных».',
+        },
       ],
     },
   ];
@@ -1190,6 +1202,9 @@
         '7.68': { title: 'Polynomials over a field', summary: 'Polynomials over a field — Kulikov, ch. 14, § 2.' },
         '7.69': { title: 'Factoriality of the polynomial ring over a factorial ring', summary: 'Factoriality of the polynomial ring over a factorial ring — Kulikov, ch. 14, § 3.' },
         '7.70': { title: 'The formal derivative of a polynomial. Irreducible multiple factors', summary: 'The formal derivative of a polynomial. Irreducible multiple factors — Kulikov, ch. 14, § 4.' },
+        '7.71': { title: 'The ring of polynomials in several variables', summary: 'The ring of polynomials in several variables — Kulikov, ch. 15, § 1.' },
+        '7.72': { title: 'Symmetric polynomials', summary: 'Symmetric polynomials — Kulikov, ch. 15, § 2.' },
+        '7.73': { title: 'The resultant of polynomials and elimination of variables', summary: 'The resultant of polynomials and elimination of variables — Kulikov, ch. 15, § 3.' },
       },
     },
     uz: {
@@ -1342,6 +1357,9 @@
         '7.68': { title: 'Maydon ustidagi polinomlar', summary: 'Maydon ustidagi polinomlar — Kulikov, 14-bob, 2-§.' },
         '7.69': { title: 'Faktorial halqa ustidagi polinomlar halqasining faktorialligi', summary: 'Faktorial halqa ustidagi polinomlar halqasining faktorialligi — Kulikov, 14-bob, 3-§.' },
         '7.70': { title: 'Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar', summary: 'Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar — Kulikov, 14-bob, 4-§.' },
+        '7.71': { title: 'Bir nechta o‘zgaruvchili polinomlar halqasi', summary: 'Bir nechta o‘zgaruvchili polinomlar halqasi — Kulikov, 15-bob, 1-§.' },
+        '7.72': { title: 'Simmetrik polinomlar', summary: 'Simmetrik polinomlar — Kulikov, 15-bob, 2-§.' },
+        '7.73': { title: 'Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish', summary: 'Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish — Kulikov, 15-bob, 3-§.' },
       },
     },
   };
