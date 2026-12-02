@@ -1069,6 +1069,22 @@
           ],
           keywords: ['куликов', 'результант', 'определитель Сильвестра', 'матрица Сильвестра', 'общий делитель', 'общий корень', 'исключение переменных', 'результант исключения', 'система полиномиальных уравнений', 'однородная линейная система', 'теорема 3.2', 'дискриминант'],
         },
+        {
+          id: '7.74', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 16, paragraph: 1 }, title: 'Алгебраическая замкнутость поля комплексных чисел', short: 'Основная теорема алгебры',
+          summary: 'Куликов, § 1 главы шестнадцатой «Полиномы над полем комплексных чисел и над полем действительных чисел».',
+        },
+        {
+          id: '7.75', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 16, paragraph: 2 }, title: 'Полиномы над полем действительных чисел', short: 'Полиномы над R',
+          summary: 'Куликов, § 2 главы шестнадцатой «Полиномы над полем комплексных чисел и над полем действительных чисел».',
+        },
+        {
+          id: '7.76', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 16, paragraph: 3 }, title: 'Уравнения третьей и четвертой степени', short: 'Уравнения 3-й и 4-й степени',
+          summary: 'Куликов, § 3 главы шестнадцатой «Полиномы над полем комплексных чисел и над полем действительных чисел».',
+        },
+        {
+          id: '7.77', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 16, paragraph: 4 }, title: 'Отделение действительных корней полинома', short: 'Отделение корней, теорема Штурма',
+          summary: 'Куликов, § 4 главы шестнадцатой «Полиномы над полем комплексных чисел и над полем действительных чисел».',
+        },
       ],
     },
   ];
@@ -1232,6 +1248,10 @@
         '7.71': { title: 'The ring of polynomials in several variables', summary: 'The ring of polynomials in several variables — Kulikov, ch. 15, § 1.' },
         '7.72': { title: 'Symmetric polynomials', summary: 'Symmetric polynomials — Kulikov, ch. 15, § 2.' },
         '7.73': { title: 'The resultant of polynomials and elimination of variables', summary: 'The resultant of polynomials and elimination of variables — Kulikov, ch. 15, § 3.' },
+        '7.74': { title: 'Algebraic closedness of the field of complex numbers', summary: 'Algebraic closedness of the field of complex numbers — Kulikov, ch. 16, § 1.' },
+        '7.75': { title: 'Polynomials over the field of real numbers', summary: 'Polynomials over the field of real numbers — Kulikov, ch. 16, § 2.' },
+        '7.76': { title: 'Equations of the third and fourth degree', summary: 'Equations of the third and fourth degree — Kulikov, ch. 16, § 3.' },
+        '7.77': { title: 'Separation of the real roots of a polynomial', summary: 'Separation of the real roots of a polynomial — Kulikov, ch. 16, § 4.' },
       },
     },
     uz: {
@@ -1387,6 +1407,10 @@
         '7.71': { title: 'Bir nechta o‘zgaruvchili polinomlar halqasi', summary: 'Bir nechta o‘zgaruvchili polinomlar halqasi — Kulikov, 15-bob, 1-§.' },
         '7.72': { title: 'Simmetrik polinomlar', summary: 'Simmetrik polinomlar — Kulikov, 15-bob, 2-§.' },
         '7.73': { title: 'Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish', summary: 'Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish — Kulikov, 15-bob, 3-§.' },
+        '7.74': { title: 'Kompleks sonlar maydonining algebraik yopiqligi', summary: 'Kompleks sonlar maydonining algebraik yopiqligi — Kulikov, 16-bob, 1-§.' },
+        '7.75': { title: 'Haqiqiy sonlar maydoni ustidagi polinomlar', summary: 'Haqiqiy sonlar maydoni ustidagi polinomlar — Kulikov, 16-bob, 2-§.' },
+        '7.76': { title: 'Uchinchi va to‘rtinchi darajali tenglamalar', summary: 'Uchinchi va to‘rtinchi darajali tenglamalar — Kulikov, 16-bob, 3-§.' },
+        '7.77': { title: 'Polinomning haqiqiy ildizlarini ajratish', summary: 'Polinomning haqiqiy ildizlarini ajratish — Kulikov, 16-bob, 4-§.' },
       },
     },
   };
