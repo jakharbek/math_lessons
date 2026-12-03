@@ -811,6 +811,8 @@
     });
     if (root.location.hash) {
       const target = doc.getElementById(decodeURIComponent(root.location.hash.slice(1)));
+      // ссылка из другого урока на предложение книги (…#s52) — раскрыть его разбор
+      if (target && target.matches('details.sent')) { showSent(target); target.open = true; }
       if (target) setTimeout(() => target.scrollIntoView(), 50);
     }
     MC.bus.emit('pageready', { lesson, main });
