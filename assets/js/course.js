@@ -1186,6 +1186,19 @@
           ],
           keywords: ['куликов', 'предисловие', 'алгебра и теория чисел', 'структура книги', 'оглавление', 'нумерация теорем', 'ссылки на теоремы', 'линейная алгебра', 'линейное программирование', 'теория полей', 'педагогический институт', 'Бредихин', 'Глухов'],
         },
+        {
+          id: '7.83', status: 'ready', ruOnly: true, book: { id: 'kulikov', back: 'Литература' }, title: 'Литература', short: 'Литература: что читать дальше',
+          subtitle: 'Куликов, список литературы: 28 книг по логике, линейной алгебре, алгебре и теории чисел — кто авторы, о чём книги и к каким главам их читать',
+          summary: 'Список литературы учебника Куликова построчно: 28 работ 1939–1977 годов, их авторы и темы, переводные книги и задачники, что читать к каждой главе книги и уроку курса; особенности набора и опечатки списка, в том числе ссылка «Холлу [27]» в главе 9.',
+          minutes: 25, level: 1,
+          objectives: [
+            'читать библиографическую запись: номер, автор, название, место и год издания; отличать книгу от работы в «Трудах» (том, год)',
+            'подбирать к любой главе учебника Куликова книги из его списка: по логике и множествам, линейной алгебре и линейному программированию, алгебре, теории чисел',
+            'называть переводные книги и задачники списка и объяснять, чем дополняет учебник каждая группа',
+            'находить в списке особенности набора и опечатки, в том числе неверный номер ссылки «Холлу [27]» в главе 9',
+          ],
+          keywords: ['куликов', 'литература', 'список литературы', 'библиография', 'что читать', 'задачник', 'Курош', 'Мальцев', 'Виноградов', 'Бухштаб', 'Гельфанд', 'Халмош', 'Проскуряков', 'Фаддеев', 'Соминский', 'Мендельсон', 'Постников', 'ван дер Варден', 'Гейл', 'Холл'],
+        },
       ],
     },
   ];
@@ -1358,6 +1371,7 @@
         '7.80': { title: 'Composite algebraic extension of a field', summary: 'Composite algebraic extension of a field — Kulikov, ch. 17, § 3.' },
         '7.81': { title: 'Conditions for solvability of a cubic equation in square radicals', summary: 'Conditions for solvability of a cubic equation in square radicals — Kulikov, ch. 17, § 4.' },
         '7.82': { title: 'Preface', summary: 'Preface of Kulikov’s textbook: the three parts of the book, the order of chapters and the numbering of references such as “theorem 4.2.6”.' },
+        '7.83': { title: 'References', summary: 'The reference list of Kulikov’s textbook: 28 books on logic, linear algebra, algebra and number theory — who wrote them, what they are about and which chapters to read them with.' },
       },
     },
     uz: {
@@ -1522,6 +1536,7 @@
         '7.80': { title: 'Maydonning murakkab algebraik kengaytmasi', summary: 'Maydonning murakkab algebraik kengaytmasi — Kulikov, 17-bob, 3-§.' },
         '7.81': { title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', summary: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Kulikov, 17-bob, 4-§.' },
         '7.82': { title: 'So‘zboshi', summary: 'Kulikov darsligining so‘zboshisi: kitobning uch qismi, boblar tartibi va «4.2.6-teorema» kabi havolalarning raqamlanishi.' },
+        '7.83': { title: 'Adabiyotlar', summary: 'Kulikov darsligining adabiyotlar ro‘yxati: mantiq, chiziqli algebra, algebra va sonlar nazariyasi bo‘yicha 28 ta kitob — mualliflari, mazmuni va qaysi boblarga o‘qish kerakligi.' },
       },
     },
   };
