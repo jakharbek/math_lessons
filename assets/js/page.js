@@ -419,7 +419,7 @@
       if (cur && l && l.id === cur.id) return anchor ? '#' + anchor : '#';
       return MC.course.href(l.id, opts.root || '') + (anchor ? '#' + anchor : '');
     };
-    // предисловие, литература, указатель; у раздела может быть свой урок (book.front в course.js)
+    // предисловие, литература, указатель; у раздела может быть свой урок (book.front / book.back в course.js)
     const plain = (items) => items.map((x) => {
       const l = ready(x.lesson) ? x.lesson : null;
       const isCur = !!(cur && x.lesson && x.lesson === cur);
@@ -536,8 +536,9 @@
   /** Библиографическая ссылка на место книги. */
   function citeText(page, role) {
     const R = T.reader;
-    // раздел вне глав (book.front: «Предисловие») — вместо главы и параграфа его название
-    const parts = book.front ? [book.front] : [R.chFull(book.chapter), '§ ' + book.paragraph];
+    // раздел вне глав (book.front: «Предисловие», book.back: «Литература») — вместо главы и параграфа его название
+    const outside = book.front || book.back;
+    const parts = outside ? [outside] : [R.chFull(book.chapter), '§ ' + book.paragraph];
     if (role) parts.push(lowerFirst(role));
     if (page) parts.push(R.pageFull(page));
     return book.cite + '. — ' + parts.join(', ') + '.';
@@ -614,9 +615,11 @@
       let tag;
       if (book && kind === 'quote') {
         let sub = subOf(d);
-        // раздел вне глав (book.front): адрес «Предисловие › Текст · с. 3»; заголовок раздела урока с тем же названием не повторяется
-        if (book.front && sub.toLowerCase() === book.front.toLowerCase()) sub = '';
-        const place = book.front ? [[book.front, '']] : [[R.ch(book.chapter), 'c-wide'], [R.par(book.paragraph), '']];
+        // раздел вне глав (book.front / book.back): адрес «Предисловие › Текст · с. 3»; заголовок раздела урока с тем же
+        // названием не повторяется
+        const outside = book.front || book.back;
+        if (outside && sub.toLowerCase() === outside.toLowerCase()) sub = '';
+        const place = outside ? [[outside, '']] : [[R.ch(book.chapter), 'c-wide'], [R.par(book.paragraph), '']];
         const crumb = [...place, [sub, 'c-wide'], [role || R.text, role ? 'c-role' : 'c-text']].filter(([t]) => t);
         const parts = [];
         crumb.forEach(([t, c], i) => {

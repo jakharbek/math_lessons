@@ -1702,14 +1702,15 @@
       const b = books[bookId];
       if (!b || !b.toc) return null;
       const at = (ch, par) => lessons.filter((l) => l.book && l.book.id === bookId && l.book.chapter === ch && l.book.paragraph === par);
-      // предисловие, литература, указатель: урок по такому разделу — book: {id, front: '<название раздела>'}
-      const plain = (items) => (items || []).map((x) => Object.assign({}, x, {
-        lesson: lessons.find((l) => l.book && l.book.id === bookId && l.book.front === x.title) || null,
+      // предисловие, литература, указатель: урок по такому разделу — book: {id, front: '<раздел до глав>'}
+      // или book: {id, back: '<раздел после глав>'}
+      const plain = (items, side) => (items || []).map((x) => Object.assign({}, x, {
+        lesson: lessons.find((l) => l.book && l.book.id === bookId && l.book[side] === x.title) || null,
       }));
       return {
         book: b,
-        front: plain(b.toc.front),
-        back: plain(b.toc.back),
+        front: plain(b.toc.front, 'front'),
+        back: plain(b.toc.back, 'back'),
         chapters: b.toc.chapters.map((c) => Object.assign({}, c, {
           paragraphs: c.paragraphs.map((p) => {
             const ls = at(c.n, p.n);
@@ -1726,13 +1727,15 @@
     /** Соседние готовые уроки: {prev, next}. */
     neighbours(id) {
       // уроки по учебнику идут в порядке книги (глава › параграф › подпараграф), а не в порядке номеров
-      // урок по разделу вне глав (book.front): предисловие — перед главой 1, литература и указатель — после последней
+      // урок по разделу вне глав: book.front (предисловие) — перед главой 1, book.back (литература, указатель) — после
+      // последней главы, в порядке toc.back
       const key = (l) => {
         if (!l.book) return null;
-        if (l.book.front) {
+        if (l.book.front) return [0, 0, 0];
+        if (l.book.back) {
           const b = books[l.book.id];
-          const back = b && b.toc && (b.toc.back || []).some((x) => x.title === l.book.front);
-          return back ? [1e6, 0, 0] : [0, 0, 0];
+          const i = b && b.toc ? (b.toc.back || []).findIndex((x) => x.title === l.book.back) : -1;
+          return [1e6, Math.max(i, 0), 0];
         }
         return [l.book.chapter, l.book.paragraph, l.book.sub ? 1 : 0];
       };
