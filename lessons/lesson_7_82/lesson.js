@@ -45,7 +45,7 @@
       parOne: (a, c) => 'Один номер после «§» — параграф ' + a + ' той же главы ' + c + '.',
       parTwo: (c, a) => 'Два номера после «§» — параграф другой главы: глава ' + c + ', § ' + a + '.',
       where: (name, title, pn, ptitle, page) => ' ' + name + ' «' + title + '», § ' + pn + ' «' + ptitle + '» (с. ' + page + ').',
-      forms: (w, c, a, b) => ' Внутри главы ' + c + ' её пишут «' + w + ' ' + a + '.' + b + '», в остальных главах — «' + w + ' ' + c + '.' + a + '.' + b + '».',
+      forms: (w, c, a, b) => ' Внутри главы ' + c + ' ' + (/^(теорема|лемма)$/.test(w) ? 'её' : 'его') + ' пишут «' + w + ' ' + a + '.' + b + '», в остальных главах — «' + w + ' ' + c + '.' + a + '.' + b + '».',
       known: (role) => ' В книге это ' + role + ' — номер общий для теорем, предложений, следствий и лемм параграфа.',
       lessonIs: 'Урок курса: ',
       sentIs: (n) => ', предложение № ' + n,
@@ -441,7 +441,8 @@
       text += T.where(ch.name, ch.title, par.n, par.title, par.page);
       if (r.kind === 'thm') text += T.forms(r.word, ch.n, par.n, r.no);
       const key = ch.n + '.' + par.n + '.' + r.no;
-      const known = r.kind === 'thm' ? KNOWN[key] : null;
+      // свойства нумеруются отдельно от теорем (в § 5.1: теорема 1.1, свойства 1.1–1.5) — проверенные места их не касаются
+      const known = r.kind === 'thm' && r.word !== 'свойство' ? KNOWN[key] : null;
       if (known && known.role.split(' ')[0] !== r.word) text += T.known(known.role);
       note.append(text + ' ');
       const l = par.lesson && par.lesson.status === 'ready' ? par.lesson : null;
