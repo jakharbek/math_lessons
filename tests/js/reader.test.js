@@ -60,7 +60,9 @@ for (const p of pages) {
       const text = sm[3].replace(/<[^>]+>/g, '').trim();
       assert.ok(text.length > 0, `№ ${n}: пустая цитата`);
       assert.ok(!/…|\.\.\./.test(sm[3].replace(/\\ldots|\\dots|\\cdots/g, '')) || /\$/.test(sm[3]), `№ ${n}: многоточие в цитате (сокращение?)`);
-      assert.ok(!/^(Автор|Далее автор|Здесь автор|Куликов)/.test(text), `№ ${n}: пересказ вместо цитаты: «${text.slice(0, 40)}»`);
+      // исключение — текст самой книги: «Автор благодарит рецензентов…» и подпись «Автор» в конце предисловия (урок 7.82)
+      const bookAuthor = /^Автор( благодарит рецензентов,|$)/.test(text);
+      assert.ok(bookAuthor || !/^(Автор|Далее автор|Здесь автор|Куликов)/.test(text), `№ ${n}: пересказ вместо цитаты: «${text.slice(0, 40)}»`);
       assert.ok(!/<(div|a|details)\b/.test(sm[3]), `№ ${n}: в summary разметка блока или ссылка`);
       const body = s.slice(s.indexOf('</summary>'));
       assert.match(body, /<div class="sent-body">\s*\S/, `№ ${n}: нет разбора (.sent-body пустой)`);
@@ -109,6 +111,14 @@ test('оглавление учебника: страницы не убываю�
     }
     const toc = course.bookToc(id);
     for (const l of course.lessons.filter((x) => x.book && x.book.id === id)) {
+      if (l.book.front) {
+        // урок по разделу вне глав (предисловие, литература, указатель): раздел есть в toc.front/back, урок к нему привязан
+        const item = [...toc.front, ...toc.back].find((x) => x.title === l.book.front);
+        assert.ok(item, `урок ${l.id}: нет раздела «${l.book.front}» в front/back оглавления`);
+        assert.equal(item.lesson, l, `урок ${l.id}: bookToc не привязал урок к разделу «${l.book.front}»`);
+        assert.ok(l.book.chapter === undefined && l.book.paragraph === undefined, `урок ${l.id}: front вместе с chapter/paragraph`);
+        continue;
+      }
       const ch = toc.chapters.find((c) => c.n === l.book.chapter);
       const par = ch && ch.paragraphs.find((p) => p.n === l.book.paragraph);
       assert.ok(par, `урок ${l.id}: нет гл. ${l.book.chapter} § ${l.book.paragraph} в оглавлении`);

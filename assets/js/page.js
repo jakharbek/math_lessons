@@ -419,8 +419,16 @@
       if (cur && l && l.id === cur.id) return anchor ? '#' + anchor : '#';
       return MC.course.href(l.id, opts.root || '') + (anchor ? '#' + anchor : '');
     };
-    const plain = (items) => items.map((x) => H('li', { class: 'bt-par bt-plain' },
-      H('div', { class: 'bt-row' }, H('span', { class: 'bt-ptitle' }, x.title), H('span', { class: 'bt-dots', 'aria-hidden': 'true' }), H('span', { class: 'bt-page' }, String(x.page)))));
+    // предисловие, литература, указатель; у раздела может быть свой урок (book.front в course.js)
+    const plain = (items) => items.map((x) => {
+      const l = ready(x.lesson) ? x.lesson : null;
+      const isCur = !!(cur && x.lesson && x.lesson === cur);
+      const tag = l ? H('span', { class: 'bt-tag on' }, isCur ? B.here : B.lesson(l.id)) : x.lesson ? H('span', { class: 'bt-tag' }, B.lesson(x.lesson.id) + ' · ' + B.soon) : null;
+      return H('li', { class: 'bt-par bt-plain' + (isCur ? ' current' : '') },
+        H('div', { class: 'bt-row' },
+          l ? H('a', { class: 'bt-ptitle', href: href(l) }, x.title) : H('span', { class: 'bt-ptitle' }, x.title),
+          H('span', { class: 'bt-dots', 'aria-hidden': 'true' }), H('span', { class: 'bt-page' }, String(x.page)), tag));
+    });
     const chapters = toc.chapters.map((c) => {
       const n = c.paragraphs.length;
       const done = c.paragraphs.filter((p) => ready(p.lesson)).length;
@@ -528,7 +536,8 @@
   /** Библиографическая ссылка на место книги. */
   function citeText(page, role) {
     const R = T.reader;
-    const parts = [R.chFull(book.chapter), '§ ' + book.paragraph];
+    // раздел вне глав (book.front: «Предисловие») — вместо главы и параграфа его название
+    const parts = book.front ? [book.front] : [R.chFull(book.chapter), '§ ' + book.paragraph];
     if (role) parts.push(lowerFirst(role));
     if (page) parts.push(R.pageFull(page));
     return book.cite + '. — ' + parts.join(', ') + '.';
@@ -604,8 +613,11 @@
       d.dataset.type = type;
       let tag;
       if (book && kind === 'quote') {
-        const sub = subOf(d);
-        const crumb = [[R.ch(book.chapter), 'c-wide'], [R.par(book.paragraph), ''], [sub, 'c-wide'], [role || R.text, role ? 'c-role' : 'c-text']].filter(([t]) => t);
+        let sub = subOf(d);
+        // раздел вне глав (book.front): адрес «Предисловие › Текст · с. 3»; заголовок раздела урока с тем же названием не повторяется
+        if (book.front && sub.toLowerCase() === book.front.toLowerCase()) sub = '';
+        const place = book.front ? [[book.front, '']] : [[R.ch(book.chapter), 'c-wide'], [R.par(book.paragraph), '']];
+        const crumb = [...place, [sub, 'c-wide'], [role || R.text, role ? 'c-role' : 'c-text']].filter(([t]) => t);
         const parts = [];
         crumb.forEach(([t, c], i) => {
           if (i) parts.push(H('span', { class: 'c-sep' + (crumb[i - 1][1] === 'c-wide' ? ' c-wide' : ''), 'aria-hidden': 'true' }, ' › '));
@@ -613,7 +625,7 @@
         });
         if (s.dataset.page) parts.push(H('span', { class: 'c-page' }, ' · ' + R.page(s.dataset.page)));
         tag = H('span', { class: 'sent-tag' }, H('span', { class: 'n' }, String(sentNo)), H('span', { class: 'crumb' }, ...parts));
-        d.dataset.address = [R.ch(book.chapter), R.par(book.paragraph), sub, role].filter(Boolean).join(' › ') + (s.dataset.page ? ' · ' + R.page(s.dataset.page) : '');
+        d.dataset.address = [...place.map(([t]) => t), sub, role].filter(Boolean).join(' › ') + (s.dataset.page ? ' · ' + R.page(s.dataset.page) : '');
         const body = d.querySelector(':scope > .sent-body');
         if (body) {
           const ref = citeText(s.dataset.page, role);
@@ -799,6 +811,8 @@
     });
     if (root.location.hash) {
       const target = doc.getElementById(decodeURIComponent(root.location.hash.slice(1)));
+      // ссылка из другого урока на предложение книги (…#s52) — раскрыть его разбор
+      if (target && target.matches('details.sent')) { showSent(target); target.open = true; }
       if (target) setTimeout(() => target.scrollIntoView(), 50);
     }
     MC.bus.emit('pageready', { lesson, main });
