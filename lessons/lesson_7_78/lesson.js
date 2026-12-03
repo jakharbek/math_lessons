@@ -238,7 +238,7 @@
       const allRoots = C.filter((c) => horner(co, c).slice(-1)[0].n === 0).map(tex);
       ro.set('c', String(C.length));
       ro.set('k', String(k));
-      ro.set('r', k === C.length ? (allRoots.length ? allRoots.join('; ').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2') : '—') : '…');
+      ro.set('r', k === C.length ? (allRoots.length ? allRoots.join('; ').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/-/g, '−') : '—') : '…');
       bStep.disabled = k >= C.length;
       if (k === 0) setNote(fig.note, T.s0(C.length));
       else if (k < C.length) {
