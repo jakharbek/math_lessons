@@ -22,7 +22,7 @@
       poly: 'полином',
       k2: 'при $x^2$', k1: 'при $x$', k0: 'свободный член',
       n: 'степень $n$', r: 'действительных $r$', m: 'мнимых', par: 'чётность',
-      odd: 'n и r нечётны', even: 'n и r чётны',
+      odd: '$n$ и $r$ нечётны', even: '$n$ и $r$ чётны',
       real: (tex) => 'Все коэффициенты действительны: $f = ' + tex + '$.',
       pairNote: (a, b) => 'Корни $\\alpha = ' + a + '$ и $\\overline{\\alpha} = ' + b + '$ зеркальны относительно действительной оси; их произведение $(x - \\alpha)(x - \\overline{\\alpha})$ — действительный трёхчлен.',
       onAxis: 'Корень $\\alpha$ лежит на оси — он действительный, и $\\overline{\\alpha} = \\alpha$ (двукратный корень).',
@@ -44,7 +44,7 @@
       poly: 'polynomial',
       k2: 'coefficient of $x^2$', k1: 'of $x$', k0: 'constant term',
       n: 'degree $n$', r: 'real $r$', m: 'imaginary', par: 'parity',
-      odd: 'n, r odd', even: 'n, r even',
+      odd: '$n$, $r$ odd', even: '$n$, $r$ even',
       real: (tex) => 'All coefficients are real: $f = ' + tex + '$.',
       pairNote: (a, b) => 'The roots $\\alpha = ' + a + '$ and $\\overline{\\alpha} = ' + b + '$ are mirror images in the real axis; their product $(x - \\alpha)(x - \\overline{\\alpha})$ is a real quadratic.',
       onAxis: 'The root $\\alpha$ lies on the axis — it is real, and $\\overline{\\alpha} = \\alpha$ (a double root).',
@@ -66,7 +66,7 @@
       poly: 'polinom',
       k2: '$x^2$ oldida', k1: '$x$ oldida', k0: 'ozod had',
       n: '$n$ daraja', r: 'haqiqiy $r$', m: 'mavhum', par: 'juft-toqlik',
-      odd: 'n, r toq', even: 'n, r juft',
+      odd: '$n$, $r$ toq', even: '$n$, $r$ juft',
       real: (tex) => 'Barcha koeffitsiyentlar haqiqiy: $f = ' + tex + '$.',
       pairNote: (a, b) => '$\\alpha = ' + a + '$ va $\\overline{\\alpha} = ' + b + '$ ildizlar haqiqiy o‘qqa nisbatan simmetrik; ularning ko‘paytmasi $(x - \\alpha)(x - \\overline{\\alpha})$ — haqiqiy kvadrat uchhad.',
       onAxis: '$\\alpha$ ildiz o‘qda yotadi — u haqiqiy, $\\overline{\\alpha} = \\alpha$ (ikki karrali ildiz).',
@@ -277,6 +277,7 @@
       { key: 'm', label: T.m },
       { key: 'p', label: T.par },
     ]);
+    const parCell = fig.readout.querySelectorAll('b')[3];
 
     function draw() {
       const P = POLYS[pi];
@@ -318,7 +319,7 @@
       ro.set('n', String(n));
       ro.set('r', String(r));
       ro.set('m', String(m));
-      ro.set('p', n % 2 ? T.odd : T.even);
+      parCell.replaceChildren(F.rich(n % 2 ? T.odd : T.even));
       let s = T.fNote(P.tex, n, r, m);
       if (P.mult) s += T.mult;
       if (P.approx) s += T.approx;
