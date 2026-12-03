@@ -1173,6 +1173,19 @@
           ],
           keywords: ['куликов', 'квадратичное расширение', 'квадратные радикалы', 'разрешимость в радикалах', 'башня полей', 'кубическое уравнение', 'рациональный корень', 'циркуль и линейка', 'удвоение куба', 'трисекция угла', 'правильный семиугольник', 'правильный многоугольник', 'теорема Гаусса — Ванцеля', 'простые Ферма', 'функция Эйлера', 'круговой полином'],
         },
+        {
+          id: '7.82', status: 'ready', ruOnly: true, book: { id: 'kulikov', front: 'Предисловие' }, title: 'Предисловие', short: 'Предисловие: как устроена книга',
+          subtitle: 'Куликов, предисловие: цель курса, три части книги, порядок глав и система ссылок «теорема 4.2» и «теорема 4.2.6» — каждое предложение с разбором',
+          summary: 'Предисловие учебника Куликова построчно: зачем единый курс алгебры и теории чисел, три части книги (логика, множества, алгебры и числовые системы; линейная алгебра; группы, теория чисел, кольца и полиномы) и уроки курса по каждой главе, почему системы уравнений идут раньше определителей, как расшифровать ссылки «теорема 4.2» и «теорема 4.2.6».',
+          minutes: 30, level: 1,
+          objectives: [
+            'описывать устройство учебника Куликова: три части, семнадцать глав и уроки курса 7.1–7.81 по каждой из них',
+            'расшифровывать ссылки книги: «теорема 4.2» внутри главы и «теорема 4.2.6» — глава, параграф, номер — и находить нужный урок',
+            'объяснять, почему в книге системы линейных уравнений изучаются раньше определителей и где читать про линейное программирование',
+            'выбирать порядок чтения глав по их связям: что нужно прочитать раньше, чтобы понять главы о группах, кольцах и полиномах',
+          ],
+          keywords: ['куликов', 'предисловие', 'алгебра и теория чисел', 'структура книги', 'оглавление', 'нумерация теорем', 'ссылки на теоремы', 'линейная алгебра', 'линейное программирование', 'теория полей', 'педагогический институт', 'Бредихин', 'Глухов'],
+        },
       ],
     },
   ];
@@ -1344,6 +1357,7 @@
         '7.79': { title: 'Simple algebraic extension of a field', summary: 'Simple algebraic extension of a field — Kulikov, ch. 17, § 2.' },
         '7.80': { title: 'Composite algebraic extension of a field', summary: 'Composite algebraic extension of a field — Kulikov, ch. 17, § 3.' },
         '7.81': { title: 'Conditions for solvability of a cubic equation in square radicals', summary: 'Conditions for solvability of a cubic equation in square radicals — Kulikov, ch. 17, § 4.' },
+        '7.82': { title: 'Preface', summary: 'Preface of Kulikov’s textbook: the three parts of the book, the order of chapters and the numbering of references such as “theorem 4.2.6”.' },
       },
     },
     uz: {
@@ -1507,6 +1521,7 @@
         '7.79': { title: 'Maydonning sodda algebraik kengaytmasi', summary: 'Maydonning sodda algebraik kengaytmasi — Kulikov, 17-bob, 2-§.' },
         '7.80': { title: 'Maydonning murakkab algebraik kengaytmasi', summary: 'Maydonning murakkab algebraik kengaytmasi — Kulikov, 17-bob, 3-§.' },
         '7.81': { title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', summary: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Kulikov, 17-bob, 4-§.' },
+        '7.82': { title: 'So‘zboshi', summary: 'Kulikov darsligining so‘zboshisi: kitobning uch qismi, boblar tartibi va «4.2.6-teorema» kabi havolalarning raqamlanishi.' },
       },
     },
   };
@@ -1687,10 +1702,14 @@
       const b = books[bookId];
       if (!b || !b.toc) return null;
       const at = (ch, par) => lessons.filter((l) => l.book && l.book.id === bookId && l.book.chapter === ch && l.book.paragraph === par);
+      // предисловие, литература, указатель: урок по такому разделу — book: {id, front: '<название раздела>'}
+      const plain = (items) => (items || []).map((x) => Object.assign({}, x, {
+        lesson: lessons.find((l) => l.book && l.book.id === bookId && l.book.front === x.title) || null,
+      }));
       return {
         book: b,
-        front: b.toc.front || [],
-        back: b.toc.back || [],
+        front: plain(b.toc.front),
+        back: plain(b.toc.back),
         chapters: b.toc.chapters.map((c) => Object.assign({}, c, {
           paragraphs: c.paragraphs.map((p) => {
             const ls = at(c.n, p.n);
@@ -1707,7 +1726,16 @@
     /** Соседние готовые уроки: {prev, next}. */
     neighbours(id) {
       // уроки по учебнику идут в порядке книги (глава › параграф › подпараграф), а не в порядке номеров
-      const key = (l) => (l.book ? [l.book.chapter, l.book.paragraph, l.book.sub ? 1 : 0] : null);
+      // урок по разделу вне глав (book.front): предисловие — перед главой 1, литература и указатель — после последней
+      const key = (l) => {
+        if (!l.book) return null;
+        if (l.book.front) {
+          const b = books[l.book.id];
+          const back = b && b.toc && (b.toc.back || []).some((x) => x.title === l.book.front);
+          return back ? [1e6, 0, 0] : [0, 0, 0];
+        }
+        return [l.book.chapter, l.book.paragraph, l.book.sub ? 1 : 0];
+      };
       const list = ready().map((l, i) => ({ l, i })).sort((x, y) => {
         if (x.l.part !== y.l.part) return x.i - y.i;
         const a = key(x.l), b = key(y.l);
