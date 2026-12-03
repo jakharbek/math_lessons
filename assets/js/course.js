@@ -1121,6 +1121,22 @@
           ],
           keywords: ['куликов', 'теорема Штурма', 'система Штурма', 'ряд Штурма', 'перемены знаков', 'отделение корней', 'число действительных корней', 'алгоритм Евклида', 'производная', 'кратные корни', 'теорема о промежуточном значении', 'свойство 4.1', 'свойство 4.2', 'граница корней', 'count_roots'],
         },
+        {
+          id: '7.78', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 17, paragraph: 1 }, title: 'Целые и рациональные корни полинома. Критерий неприводимости', short: 'Рациональные корни, Эйзенштейн',
+          summary: 'Куликов, § 1 главы семнадцатой «Полиномы над полем рациональных чисел и алгебраические числа».',
+        },
+        {
+          id: '7.79', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 17, paragraph: 2 }, title: 'Простое алгебраическое расширение поля', short: 'Простое алгебраическое расширение',
+          summary: 'Куликов, § 2 главы семнадцатой «Полиномы над полем рациональных чисел и алгебраические числа».',
+        },
+        {
+          id: '7.80', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 17, paragraph: 3 }, title: 'Составное алгебраическое расширение поля', short: 'Составное расширение, алгебраические числа',
+          summary: 'Куликов, § 3 главы семнадцатой «Полиномы над полем рациональных чисел и алгебраические числа».',
+        },
+        {
+          id: '7.81', status: 'soon', ruOnly: true, book: { id: 'kulikov', chapter: 17, paragraph: 4 }, title: 'Условия разрешимости уравнения третьей степени в квадратных радикалах', short: 'Квадратные радикалы и построения',
+          summary: 'Куликов, § 4 главы семнадцатой «Полиномы над полем рациональных чисел и алгебраические числа».',
+        },
       ],
     },
   ];
@@ -1288,6 +1304,10 @@
         '7.75': { title: 'Polynomials over the field of real numbers', summary: 'Polynomials over the field of real numbers — Kulikov, ch. 16, § 2.' },
         '7.76': { title: 'Equations of the third and fourth degree', summary: 'Equations of the third and fourth degree — Kulikov, ch. 16, § 3.' },
         '7.77': { title: 'Separation of the real roots of a polynomial', summary: 'Separation of the real roots of a polynomial — Kulikov, ch. 16, § 4.' },
+        '7.78': { title: 'Integer and rational roots of a polynomial. An irreducibility criterion', summary: 'Integer and rational roots of a polynomial. An irreducibility criterion — Kulikov, ch. 17, § 1.' },
+        '7.79': { title: 'Simple algebraic extension of a field', summary: 'Simple algebraic extension of a field — Kulikov, ch. 17, § 2.' },
+        '7.80': { title: 'Composite algebraic extension of a field', summary: 'Composite algebraic extension of a field — Kulikov, ch. 17, § 3.' },
+        '7.81': { title: 'Conditions for solvability of a cubic equation in square radicals', summary: 'Conditions for solvability of a cubic equation in square radicals — Kulikov, ch. 17, § 4.' },
       },
     },
     uz: {
@@ -1447,6 +1467,10 @@
         '7.75': { title: 'Haqiqiy sonlar maydoni ustidagi polinomlar', summary: 'Haqiqiy sonlar maydoni ustidagi polinomlar — Kulikov, 16-bob, 2-§.' },
         '7.76': { title: 'Uchinchi va to‘rtinchi darajali tenglamalar', summary: 'Uchinchi va to‘rtinchi darajali tenglamalar — Kulikov, 16-bob, 3-§.' },
         '7.77': { title: 'Polinomning haqiqiy ildizlarini ajratish', summary: 'Polinomning haqiqiy ildizlarini ajratish — Kulikov, 16-bob, 4-§.' },
+        '7.78': { title: 'Polinomning butun va ratsional ildizlari. Keltirilmaslik mezoni', summary: 'Polinomning butun va ratsional ildizlari. Keltirilmaslik mezoni — Kulikov, 17-bob, 1-§.' },
+        '7.79': { title: 'Maydonning sodda algebraik kengaytmasi', summary: 'Maydonning sodda algebraik kengaytmasi — Kulikov, 17-bob, 2-§.' },
+        '7.80': { title: 'Maydonning murakkab algebraik kengaytmasi', summary: 'Maydonning murakkab algebraik kengaytmasi — Kulikov, 17-bob, 3-§.' },
+        '7.81': { title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', summary: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Kulikov, 17-bob, 4-§.' },
       },
     },
   };
