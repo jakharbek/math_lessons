@@ -111,12 +111,15 @@ test('оглавление учебника: страницы не убываю�
     }
     const toc = course.bookToc(id);
     for (const l of course.lessons.filter((x) => x.book && x.book.id === id)) {
-      if (l.book.front) {
-        // урок по разделу вне глав (предисловие, литература, указатель): раздел есть в toc.front/back, урок к нему привязан
-        const item = [...toc.front, ...toc.back].find((x) => x.title === l.book.front);
-        assert.ok(item, `урок ${l.id}: нет раздела «${l.book.front}» в front/back оглавления`);
-        assert.equal(item.lesson, l, `урок ${l.id}: bookToc не привязал урок к разделу «${l.book.front}»`);
-        assert.ok(l.book.chapter === undefined && l.book.paragraph === undefined, `урок ${l.id}: front вместе с chapter/paragraph`);
+      if (l.book.front || l.book.back) {
+        // урок по разделу вне глав: предисловие — book.front и toc.front, литература и указатель — book.back и toc.back
+        const side = l.book.front ? 'front' : 'back';
+        const name = l.book[side];
+        assert.ok(!(l.book.front && l.book.back), `урок ${l.id}: front и back одновременно`);
+        const item = toc[side].find((x) => x.title === name);
+        assert.ok(item, `урок ${l.id}: нет раздела «${name}» в toc.${side}`);
+        assert.equal(item.lesson, l, `урок ${l.id}: bookToc не привязал урок к разделу «${name}»`);
+        assert.ok(l.book.chapter === undefined && l.book.paragraph === undefined, `урок ${l.id}: ${side} вместе с chapter/paragraph`);
         continue;
       }
       const ch = toc.chapters.find((c) => c.n === l.book.chapter);
@@ -130,6 +133,33 @@ test('оглавление учебника: страницы не убываю�
         assert.ok(s.anchor, `урок ${l.id}: у подпараграфа «${s.title}» нет anchor`);
         assert.ok(ids.has(s.anchor), `урок ${l.id}: нет раздела #${s.anchor} для «${s.title}»`);
       }
+    }
+  }
+});
+
+// Уроки по разделам вне глав идут в переходах «назад/вперёд» по порядку книги: предисловие — перед главой 1,
+// литература и указатель — после последней главы.
+test('оглавление учебника: урок по предисловию — первый, по литературе — после последней главы', () => {
+  for (const f of ['core.js', 'course.js']) require(path.join(ROOT, 'assets', 'js', f));
+  const { course } = globalThis.MC;
+  for (const id of Object.keys(course.books)) {
+    const own = course.ready().filter((l) => l.book && l.book.id === id);
+    const inCh = own.filter((l) => l.book.chapter !== undefined && !l.book.sub);
+    if (!inCh.length) continue;
+    const maxCh = Math.max(...inCh.map((l) => l.book.chapter));
+    const lastCh = inCh.filter((l) => l.book.chapter === maxCh).sort((a, b) => b.book.paragraph - a.book.paragraph)[0];
+    for (const l of own.filter((x) => x.book.front)) {
+      assert.ok(!course.neighbours(l.id).prev || !course.neighbours(l.id).prev.book, `урок ${l.id}: перед предисловием есть урок книги`);
+    }
+    const back = own.filter((x) => x.book.back);
+    if (back.length) {
+      const order = (course.bookToc(id).back || []).map((x) => x.title);
+      const first = back.sort((a, b) => order.indexOf(a.book.back) - order.indexOf(b.book.back))[0];
+      const prev = course.neighbours(first.id).prev;
+      assert.ok(prev && prev.book && (prev.book.chapter === maxCh), `урок ${first.id}: предыдущий — ${prev && prev.id}, ожидался урок гл. ${maxCh} (${lastCh.id})`);
+      let n = course.neighbours(lastCh.id).next;
+      while (n && n.book && n.book.chapter === maxCh) n = course.neighbours(n.id).next;
+      assert.equal(n && n.id, first.id, `после последней главы (${lastCh.id}) ожидался урок ${first.id}`);
     }
   }
 });
