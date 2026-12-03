@@ -204,7 +204,7 @@
       if (k > m) {
         const pts = [-Infinity, -3, -2, -1, 0, 1, 2, 3, Infinity];
         const lab = (x) => (x === -Infinity ? '−∞' : x === Infinity ? '+∞' : U.fmt(x, 0));
-        const head = H('tr', null, H('th', null, 'c'), ...pts.map((x) => H('th', null, lab(x))));
+        const head = H('tr', null, H('th', null, F.rich('$c$')), ...pts.map((x) => H('th', null, lab(x))));
         const rows = S.map((co, i) => {
           const th = H('th');
           th.appendChild(F.rich('$f_{' + i + '}$'));
@@ -215,7 +215,7 @@
             return td;
           }));
         });
-        const wRow = H('tr', null, H('th', null, 'w(c)'), ...pts.map((x) => {
+        const wRow = H('tr', null, H('th', null, F.rich('$w(c)$')), ...pts.map((x) => {
           const td = H('td', null, String(w(S, x)));
           td.style.fontWeight = '600';
           td.style.color = 'var(--accent)';
