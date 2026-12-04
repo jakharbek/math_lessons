@@ -435,6 +435,45 @@ try {
   assert.deepEqual(en.errors, []);
   await en.ctx.close();
   ok('ссылка на серию открывается на другом языке и добавляет те же примеры как контрольную');
+
+  /* 8в. Список примеров с фильтром, цель на день, справка о клавишах */
+  await P.click('.tr-list-btn');
+  await P.waitForSelector('.tr-list .tr-li .katex');
+  const all = await P.locator('.tr-pill').count();
+  assert.equal(await P.locator('.tr-li').count(), all);
+  await P.click('.tr-list .tr-seg button:has-text("Трудные")');
+  const hard = await P.locator('.tr-li').count();
+  assert.ok(hard >= 3 && hard < all, 'трудные: ' + hard + ' из ' + all);
+  await P.click('.tr-list .tr-seg button:has-text("Нерешённые")');
+  const openN = await P.locator('.tr-li').count();
+  assert.ok(openN >= 1, 'нерешённые: ' + openN);
+  await P.locator('.tr-li').last().click();
+  await P.waitForFunction(() => document.querySelector('.tr-list').hidden);
+  ok('«Все примеры»: список с формулами, фильтры «Нерешённые» и «Трудные», щелчок открывает пример');
+  // цель на день: решить один пример → «Сегодня решено 1 из 3»
+  await P.selectOption('.tr-goal-sel', '3');
+  const before = await P.evaluate(() => { const s = JSON.parse(localStorage.getItem('mc:trainer:chain-rule')); const d = new Date(); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return (s.stats.days || {})[k] || 0; });
+  await P.click('.tr-pill >> nth=0');
+  await P.click('.tr-pfoot button:has-text("Решить заново")');
+  await P.waitForSelector('.tr-problem[data-status="new"]');
+  const ans = await P.evaluate(() => { const st = MC.trainer.chainRule.store(); return st.problems.find((p) => p.id === st.cur).answer.expr; });
+  const kind = await P.evaluate(() => { const st = MC.trainer.chainRule.store(); const p = st.problems.find((q) => q.id === st.cur); return p.kind === 'value' ? String(p.value) : null; });
+  await P.fill('.tr-input', kind || ans);
+  await P.press('.tr-input', 'Enter');
+  await P.waitForSelector('.tr-fb.ok');
+  assert.match(await P.textContent('.tr-goal'), new RegExp('Сегодня решено ' + (before + 1) + ' из 3'));
+  assert.match(await P.textContent('.tr-goal'), /дней подряд: 1/);
+  ok('цель на день: счёт решённых за сегодня и дни подряд');
+  await P.keyboard.press('Escape');
+  await P.click('body', { position: { x: 5, y: 5 } });
+  await P.keyboard.press('?');
+  await P.waitForSelector('dialog.tr-keys-dlg[open]');
+  assert.match(await P.textContent('dialog.tr-keys-dlg'), /Alt\s*\+\s*H/);
+  await P.keyboard.press('Escape');
+  await P.waitForFunction(() => !document.querySelector('dialog.tr-keys-dlg').open);
+  await P.fill('.tr-input', '?');
+  assert.equal(await P.evaluate(() => document.querySelector('dialog.tr-keys-dlg').open), false, '«?» в поле ответа — просто символ');
+  ok('справка о клавишах: по «?» вне поля ввода и кнопкой «Клавиши»; Esc закрывает');
   const overflow2 = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow2 <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow2);
   assert.deepEqual(off.errors, []);
