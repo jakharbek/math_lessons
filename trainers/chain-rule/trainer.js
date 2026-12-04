@@ -154,6 +154,22 @@
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
         keysFor: 'Вставить в поле с курсором',
       },
+      flow: {
+        orderSummary: (n) => MC.util.plural(n, 'пример', 'примера', 'примеров'), topicsShort: (t) => 'темы: ' + t, customShort: 'свой текст запроса',
+        orderMore: 'Заказать ещё', orderBank: 'Из набора', orderEdit: 'Настроить', orderFold: 'Свернуть настройки',
+        similar: 'Похожий пример', similarTitle: 'Пример того же устройства, но с другими числами и функциями',
+        reqSimilar: (list) => 'Сделайте каждый пример похожим на один из этих — то же устройство цепочки (столько же звеньев, те же виды внешних функций, тот же формат), но с другими числами и функциями внутри: ' + list + '.',
+        reqFocus: (label) => 'Подберите примеры, в которых легко допустить ошибку «' + label + '», — я хочу её потренировать.',
+        cats: { inner: 'забыта внутренняя производная', stop: 'цепочка оборвана', sign: 'ошибка в знаке', power: 'степень не понижена', expPower: 'степенное правило для экспоненты', product: 'пропущено правило произведения', argument: 'внешняя производная не от внутреннего звена', wrongVar: 'не та переменная', const: 'неверный множитель', self: 'функция вместо производной' },
+        weakTitle: 'Частые ошибки', weakHint: 'щелчок добавит пожелание потренировать эту ошибку', wishFocus: (label) => 'потренировать ошибку «' + label + '»',
+        sumTitle: 'Серия пройдена',
+        sumLine: (solved, total, stars, max) => 'Решено ' + solved + ' из ' + total + ' · звёзд ' + stars + ' из ' + max + '.',
+        sumExtra: (hints, shown) => (hints ? 'Подсказок: ' + hints + '. ' : '') + (shown ? 'Разобрано по решению: ' + shown + '.' : ''),
+        sumWeak: 'Ошибки в этой серии:',
+        suggest: { harder: 'Всё решено уверенно — пора на уровень сложнее.', same: 'Хороший темп — закрепите ещё одной серией.', repeat: 'Были ошибки — решите похожие примеры, пока свежо в памяти.' },
+        nextSame: (lv) => 'Ещё серию: ' + lv, nextHarder: (lv) => 'Посложнее: ' + lv, nextRepeat: (n) => 'Похожие на примеры с ошибками (' + n + ')', nextFocus: (label) => 'Потренировать: ' + label,
+        keys: 'Alt+, и Alt+. — предыдущий и следующий пример, Alt+H — подсказка',
+      },
       resOk: 'верно', resBad: 'неверно', label: (n, f) => 'пример ' + n + ': ' + f,
     },
     en: {
@@ -282,6 +298,22 @@
         ctxLines: 'Steps (each line must equal the derivative):', ctxFirstBad: 'the mistake appeared here',
         history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
         keysFor: 'Insert into the box with the cursor',
+      },
+      flow: {
+        orderSummary: (n) => n + (n === 1 ? ' problem' : ' problems'), topicsShort: (t) => 'topics: ' + t, customShort: 'custom request',
+        orderMore: 'Order more', orderBank: 'From the set', orderEdit: 'Settings', orderFold: 'Hide the settings',
+        similar: 'Similar problem', similarTitle: 'A problem with the same structure but other numbers and functions',
+        reqSimilar: (list) => 'Make each problem similar to one of these: the same structure of the chain (as many links, the same kinds of outer functions, the same format), but other numbers and inner functions: ' + list + '.',
+        reqFocus: (label) => 'Choose problems where it is easy to make the mistake “' + label + '”: I want to practise it.',
+        cats: { inner: 'inner derivative forgotten', stop: 'chain stopped early', sign: 'sign mistake', power: 'power not reduced', expPower: 'power rule on an exponential', product: 'product rule missed', argument: 'outer derivative not at the inner link', wrongVar: 'wrong variable', const: 'wrong factor', self: 'function instead of derivative' },
+        weakTitle: 'Frequent mistakes', weakHint: 'a click adds a wish to practise this mistake', wishFocus: (label) => 'practise the mistake “' + label + '”',
+        sumTitle: 'Set complete',
+        sumLine: (solved, total, stars, max) => 'Solved ' + solved + ' of ' + total + ' · stars ' + stars + ' of ' + max + '.',
+        sumExtra: (hints, shown) => (hints ? 'Hints: ' + hints + '. ' : '') + (shown ? 'Studied from the solution: ' + shown + '.' : ''),
+        sumWeak: 'Mistakes in this set:',
+        suggest: { harder: 'Everything solved confidently: time for a harder level.', same: 'Good pace: consolidate with one more set.', repeat: 'There were mistakes: solve similar problems while it is fresh.' },
+        nextSame: (lv) => 'Another set: ' + lv, nextHarder: (lv) => 'Harder: ' + lv, nextRepeat: (n) => 'Similar to the problems with mistakes (' + n + ')', nextFocus: (label) => 'Practise: ' + label,
+        keys: 'Alt+, and Alt+. for the previous and next problem, Alt+H for a hint',
       },
       resOk: 'correct', resBad: 'wrong', label: (n, f) => 'problem ' + n + ': ' + f,
     },
@@ -412,6 +444,22 @@
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
         keysFor: 'Kursor turgan maydonga qo‘yish',
       },
+      flow: {
+        orderSummary: (n) => n + ' ta misol', topicsShort: (t) => 'mavzular: ' + t, customShort: 'o‘z so‘rov matni',
+        orderMore: 'Yana buyurtma', orderBank: 'To‘plamdan', orderEdit: 'Sozlash', orderFold: 'Sozlamalarni yig‘ish',
+        similar: 'O‘xshash misol', similarTitle: 'Tuzilishi xuddi shunday, lekin boshqa sonlar va funksiyalar bilan misol',
+        reqSimilar: (list) => 'Har bir misolni quyidagilardan biriga o‘xshash qiling — zanjir tuzilishi bir xil (bo‘g‘inlar soni, tashqi funksiyalar turi, format bir xil), lekin ichida boshqa sonlar va funksiyalar: ' + list + '.',
+        reqFocus: (label) => '«' + label + '» xatosiga yo‘l qo‘yish oson bo‘lgan misollarni tanlang — men uni mashq qilmoqchiman.',
+        cats: { inner: 'ichki hosila unutilgan', stop: 'zanjir uzilgan', sign: 'ishorada xato', power: 'daraja kamaytirilmagan', expPower: 'eksponentaga daraja qoidasi', product: 'ko‘paytma qoidasi tushib qolgan', argument: 'tashqi hosila ichki bo‘g‘indan olinmagan', wrongVar: 'boshqa o‘zgaruvchi', const: 'noto‘g‘ri ko‘paytuvchi', self: 'hosila o‘rniga funksiya' },
+        weakTitle: 'Ko‘p uchraydigan xatolar', weakHint: 'bosilsa, shu xatoni mashq qilish istagi qo‘shiladi', wishFocus: (label) => '«' + label + '» xatosini mashq qilish',
+        sumTitle: 'Seriya tugadi',
+        sumLine: (solved, total, stars, max) => total + ' tadan ' + solved + ' tasi yechildi · yulduzlar: ' + max + ' tadan ' + stars + '.',
+        sumExtra: (hints, shown) => (hints ? 'Maslahatlar: ' + hints + '. ' : '') + (shown ? 'Yechim bo‘yicha ko‘rib chiqildi: ' + shown + '.' : ''),
+        sumWeak: 'Bu seriyadagi xatolar:',
+        suggest: { harder: 'Hammasi ishonchli yechildi — murakkabroq darajaga o‘tish vaqti.', same: 'Yaxshi sur’at — yana bir seriya bilan mustahkamlang.', repeat: 'Xatolar bo‘ldi — esingizda turganda o‘xshash misollarni yeching.' },
+        nextSame: (lv) => 'Yana seriya: ' + lv, nextHarder: (lv) => 'Murakkabroq: ' + lv, nextRepeat: (n) => 'Xatoli misollarga o‘xshash (' + n + ')', nextFocus: (label) => 'Mashq qilish: ' + label,
+        keys: 'Alt+, va Alt+. — oldingi va keyingi misol, Alt+H — maslahat',
+      },
       resOk: 'to‘g‘ri', resBad: 'noto‘g‘ri', label: (n, f) => n + '-misol: ' + f,
     },
   };
@@ -453,6 +501,7 @@
   /* =================================================================================
    * Запрос к модели: правила (system) и JSON-схема ответа
    * ================================================================================= */
+  const MISTAKE_CODES = ['inner', 'stop', 'sign', 'power', 'expPower', 'product', 'argument', 'wrongVar', 'other'];
   const SYSTEM = {
     ru: [
       'Вы составляете упражнения для тренажёра «Цепное правило» курса «Математика по косточкам» (математика для машинного обучения). Ответ — строго JSON по схеме, без текста вокруг.',
@@ -468,7 +517,7 @@
       '- layers — звенья цепочки снаружи внутрь: tex — звено («y = u^5», «u = 3x+1»), dtex — его производная («\\dfrac{dy}{du} = 5u^4»). При правиле произведения или частного — звенья множителя-композиции.',
       '- hints — 2–3 подсказки по нарастающей, каждая — один шаг, без готового ответа; Markdown, формулы в $…$.',
       '- solution — полное решение по шагам; Markdown, формулы в $…$ и $$…$$; в конце — ответ (для value — и значение).',
-      '- mistakes — 1–3 типичные ошибки: expr — НЕВЕРНЫЙ ответ, к которому ведёт ошибка (в синтаксисе тренажёра), text — одно предложение, в чём ошибка, на «вы».',
+      '- mistakes — 1–3 типичные ошибки: expr — НЕВЕРНЫЙ ответ, к которому ведёт ошибка (в синтаксисе тренажёра), code — вид ошибки (inner, stop, sign, power, expPower, product, argument, wrongVar, other), text — одно предложение, в чём ошибка, на «вы».',
       '- note — пустая строка или короткое пояснение к условию (например, что $\\sigma(z) = \\dfrac{1}{1+e^{-z}}$).',
       '',
       'Синтаксис тренажёра (expr): числа, переменные, + - * / ^ и круглые скобки; умножение — явно *; аргумент функции — всегда в скобках; функции sin cos tan cot arcsin arccos arctan sinh cosh tanh exp ln sqrt abs sigma (логистическая) softplus; константы pi и e; степень функции — (sin(x))^2. Пример: 6*x*cos(3*x^2).',
@@ -489,7 +538,7 @@
       '- layers: the links of the chain from outside in: tex is the link (“y = u^5”, “u = 3x+1”), dtex is its derivative (“\\dfrac{dy}{du} = 5u^4”). With the product or quotient rule, give the links of the composite factor.',
       '- hints: 2–3 progressive hints, one step each, without the final answer; Markdown, formulas in $…$.',
       '- solution: a full step-by-step solution; Markdown, formulas in $…$ and $$…$$; end with the answer (and the value for value problems).',
-      '- mistakes: 1–3 typical mistakes: expr is the WRONG answer the mistake leads to (in the practice syntax), text is one sentence explaining the mistake, addressed to the student.',
+      '- mistakes: 1–3 typical mistakes: expr is the WRONG answer the mistake leads to (in the practice syntax), code is the kind of mistake (inner, stop, sign, power, expPower, product, argument, wrongVar, other), text is one sentence explaining the mistake, addressed to the student.',
       '- note: an empty string or a short remark on the problem (for example, that $\\sigma(z) = \\dfrac{1}{1+e^{-z}}$).',
       '',
       'Practice syntax (expr): numbers, variables, + - * / ^ and parentheses; multiplication is written explicitly with *; a function argument is always in parentheses; functions sin cos tan cot arcsin arccos arctan sinh cosh tanh exp ln sqrt abs sigma (logistic) softplus; constants pi and e; a power of a function is (sin(x))^2. Example: 6*x*cos(3*x^2).',
@@ -510,7 +559,7 @@
       '- layers — zanjir bo‘g‘inlari tashqaridan ichkariga: tex — bo‘g‘in («y = u^5», «u = 3x+1»), dtex — uning hosilasi («\\dfrac{dy}{du} = 5u^4»). Ko‘paytma yoki bo‘linma qoidasida — kompozitsiya-ko‘paytuvchining bo‘g‘inlari.',
       '- hints — 2–3 ta ortib boruvchi maslahat, har biri bitta qadam, tayyor javobsiz; Markdown, formulalar $…$ ichida.',
       '- solution — qadamma-qadam to‘liq yechim; Markdown, formulalar $…$ va $$…$$ ichida; oxirida — javob (value uchun — qiymat ham).',
-      '- mistakes — 1–3 ta odatiy xato: expr — xato olib keladigan NOTO‘G‘RI javob (mashq sintaksisida), text — xato nimada ekanini tushuntiruvchi bitta gap, «siz» deb.',
+      '- mistakes — 1–3 ta odatiy xato: expr — xato olib keladigan NOTO‘G‘RI javob (mashq sintaksisida), code — xato turi (inner, stop, sign, power, expPower, product, argument, wrongVar, other), text — xato nimada ekanini tushuntiruvchi bitta gap, «siz» deb.',
       '- note — bo‘sh satr yoki shartga qisqa izoh (masalan, $\\sigma(z) = \\dfrac{1}{1+e^{-z}}$ ekani).',
       '',
       'Mashq sintaksisi (expr): sonlar, o‘zgaruvchilar, + - * / ^ va qavslar; ko‘paytirish — aniq * bilan; funksiya argumenti — har doim qavs ichida; funksiyalar sin cos tan cot arcsin arccos arctan sinh cosh tanh exp ln sqrt abs sigma (logistik) softplus; konstantalar pi va e; funksiya darajasi — (sin(x))^2. Misol: 6*x*cos(3*x^2).',
@@ -538,7 +587,7 @@
         layers: { type: 'array', items: obj({ tex: str, dtex: str }) },
         hints: { type: 'array', items: str },
         solution: str,
-        mistakes: { type: 'array', items: obj({ expr: str, text: str }) },
+        mistakes: { type: 'array', items: obj({ expr: str, code: { type: 'string', enum: MISTAKE_CODES }, text: str }) },
       }),
     },
   });
@@ -698,7 +747,7 @@
       layers: (Array.isArray(p.layers) ? p.layers : []).filter((l) => l && l.tex).slice(0, 6).map((l) => ({ tex: cleanTex(l.tex), dtex: cleanTex(l.dtex) })),
       hints: (Array.isArray(p.hints) ? p.hints : []).map((h) => clean(pickL(h, lang), 1200)).filter(Boolean).slice(0, 4),
       solution: clean(pickL(p.solution, lang), 6000),
-      mistakes: mistakes.map((m) => ({ expr: m.expr, text: m.text || (m.code && (MISTAKES[lang] || MISTAKES.ru)[m.code]) || '' })),
+      mistakes: mistakes.map((m) => ({ expr: m.expr, code: MISTAKE_CODES.includes(m.code) && m.code !== 'other' ? m.code : undefined, text: m.text || (m.code && (MISTAKES[lang] || MISTAKES.ru)[m.code]) || '' })),
       at: opts.at || Date.now(),
     };
     return { ok: true, problem, errors: [] };
@@ -720,7 +769,8 @@
       topics: topics.map((t) => L.topicsPrompt[t]).join(', '),
       recent: recent.slice(0, 12).join('; '),
       wishes: clean(o.wishes, 1500),
-    });
+    }) + (o.similar && o.similar.length ? '\n' + L.flow.reqSimilar(o.similar.slice(0, 5).join('; ')) : '')
+      + (o.focus && L.flow.cats[o.focus] ? '\n' + L.flow.reqFocus(L.flow.cats[o.focus]) : '');
   }
 
   /** Сообщения для модели: правила + текст запроса (+ при исправлении — прошлый ответ и список ошибок). */
@@ -1103,13 +1153,41 @@
     return out.length ? W.ctxHead + '\n' + out.join('\n') : '';
   }
 
+  /* =================================================================================
+   * Работа над ошибками: вид ошибки, итог серии и совет, что делать дальше
+   * ================================================================================= */
+  /** Вид ошибки по результату checkAnswer: код типичной ошибки примера или эвристика (знак, множитель, сама функция). */
+  function mistakeCat(res) {
+    if (!res || res.status !== 'wrong') return null;
+    if (res.mistake && res.mistake.code) return res.mistake.code;
+    return ['sign', 'const', 'self'].includes(res.hint) ? res.hint : null;
+  }
+
+  /** Итог серии: решено, звёзды, подсказки, разборы, ошибки по видам и совет (harder | same | repeat). */
+  function seriesSummary(list) {
+    const sum = { total: list.length, solved: 0, shown: 0, stars: 0, hints: 0, cats: {}, withMistakes: [] };
+    for (const p of list) {
+      const st = p.st || {};
+      if (st.status === 'solved') sum.solved++;
+      if (st.status === 'shown' || st.solution) sum.shown += st.status === 'solved' ? 0 : 1;
+      sum.stars += starsFor(st);
+      sum.hints += (st.hints || 0) + (st.layers ? 1 : 0);
+      for (const [c, n] of Object.entries(st.cats || {})) sum.cats[c] = (sum.cats[c] || 0) + n;
+      if ((st.wrong || 0) > 0 || st.status === 'shown') sum.withMistakes.push(p);
+    }
+    sum.max = 3 * sum.total;
+    sum.top = Object.entries(sum.cats).sort((a, b) => b[1] - a[1]);
+    sum.suggestion = sum.withMistakes.length ? 'repeat' : sum.stars >= 2.5 * sum.total ? 'harder' : 'same';
+    return sum;
+  }
+
   /** Встроенный набор на языке страницы: проверенные примеры. */
   function bankProblems(lang = 'ru') {
     const raw = (MC.trainerBank && MC.trainerBank[ID]) || [];
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1122,11 +1200,13 @@
   const icon = (n, c) => MC.ui.icon(n, c);
   const lang = LANG();
   const T = S(lang);
+  const F = T.flow;
   const STORE = 'trainer:' + ID + (lang === 'ru' ? '' : ':' + lang);
   const MAX_PROBLEMS = 40;
 
   const store = Object.assign({ problems: [], cur: null, order: Object.assign({}, DEFAULT_ORDER), stats: { solved: { 1: 0, 2: 0, 3: 0 }, shown: 0, streak: 0, best: 0 } }, MC.storage.get(STORE, {}) || {});
-  store.prefs = Object.assign({ work: true, tab: 'chain' }, store.prefs || {});
+  store.prefs = Object.assign({ work: true, tab: 'chain', orderOpen: !store.problems.length }, store.prefs || {});
+  store.stats.mistakes = store.stats.mistakes || {};
   store.order = Object.assign({}, DEFAULT_ORDER, store.order || {});
   store.problems = (store.problems || []).filter((p) => p && p.fn && p.answer && p.id);
   const save = () => MC.storage.set(STORE, store);
@@ -1273,19 +1353,75 @@
     settings.addEventListener('click', () => MC.assistant.openSettings());
     ui.model = H('span', { class: 'tr-model' });
 
-    host.append(
-      H('div', { class: 'tr-card' },
+    // частые ошибки ученика — щелчок добавляет пожелание потренировать ошибку
+    ui.weak = H('div', { class: 'tr-row tr-weak' });
+    renderWeak();
+
+    // свёрнутый вид: строка с настройками заказа и кнопками — когда примеры уже есть
+    ui.orderMini = H('div', { class: 'tr-order-mini' });
+    ui.miniOrder = MC.ui.button(F.orderMore, { kind: 'primary', icon: 'spark', small: true });
+    ui.miniOrder.addEventListener('click', () => orderAI());
+    ui.miniBank = MC.ui.button(F.orderBank, { small: true });
+    ui.miniBank.addEventListener('click', () => fromBank());
+    const edit = H('button', { type: 'button', class: 'tr-link' }, icon('settings'), F.orderEdit);
+    edit.addEventListener('click', () => setOrderOpen(true, true));
+    ui.orderSummary = H('span', { class: 'tr-order-sum' });
+    ui.orderMini.append(ui.orderSummary, H('span', { class: 'tr-order-mini-btns' }, ui.miniOrder, ui.miniBank, edit));
+    const fold = H('button', { type: 'button', class: 'tr-link tr-fold' }, icon('close'), F.orderFold);
+    fold.addEventListener('click', () => setOrderOpen(false));
+    ui.fold = fold;
+
+    ui.orderCard = H('div', { class: 'tr-card' },
+        ui.orderMini,
         row(T.lLevel, levels),
         row(T.lKinds, H('div', { class: 'tr-chips' }, kinds)),
         row(T.lTopics, H('div', { class: 'tr-chips' }, topics), H('small', { class: 'tr-note-small' }, T.topicsAny)),
         row(T.lCount, counts),
         row(T.lWishes, ui.wishes, wishChips),
+        ui.weak,
         promptBox,
-        H('div', { class: 'tr-actions' }, ui.orderBtn, ui.bankBtn),
+        H('div', { class: 'tr-actions' }, ui.orderBtn, ui.bankBtn, fold),
         H('div', { class: 'tr-meta' }, ui.server, ui.model, settings)
-      )
-    );
+      );
+    host.append(ui.orderCard);
     syncPrompt();
+    setOrderOpen(store.prefs.orderOpen || !store.problems.length);
+  }
+
+  function setOrderOpen(open, focus) {
+    store.prefs.orderOpen = !!open;
+    ui.orderCard.classList.toggle('compact', !open);
+    ui.fold.hidden = !store.problems.length;
+    renderOrderSummary();
+    save();
+    if (open && focus) {
+      const first = ui.orderCard.querySelector('.tr-level[aria-checked="true"]');
+      if (first) first.focus();
+    }
+  }
+
+  function renderOrderSummary() {
+    const o = store.order;
+    const parts = [T.levels[o.level - 1].name, o.kinds.map((k) => T.kinds[k].toLowerCase()).join(', '), F.orderSummary(o.count)];
+    if (o.topics.length) parts.push(F.topicsShort(o.topics.map((t) => T.topics[t].toLowerCase()).join(', ')));
+    if (o.custom != null) parts.push(F.customShort);
+    ui.orderSummary.textContent = parts.join(' · ');
+  }
+
+  function renderWeak() {
+    const top = Object.entries(store.stats.mistakes || {}).filter(([c, n]) => n > 0 && F.cats[c]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    ui.weak.hidden = !top.length;
+    if (!top.length) return ui.weak.replaceChildren();
+    ui.weak.replaceChildren(H('span', { class: 'tr-label' }, F.weakTitle), H('div', { class: 'tr-ctl' },
+      H('div', { class: 'tr-chips' }, top.map(([c, n]) => chip(F.cats[c] + ' · ' + n, false, () => {
+        const w = F.wishFocus(F.cats[c]);
+        const v = ui.wishes.value.trim();
+        if (v.includes(w)) return;
+        ui.wishes.value = v ? v.replace(/[.;,]?$/, '; ') + w : w;
+        store.order.wishes = ui.wishes.value;
+        onOrderChange();
+      }, { class: 'tr-chip ghosty', title: F.weakHint }))),
+    ));
   }
 
   /** Список уже бывших функций — чтобы ИИ не повторялся. */
@@ -1302,6 +1438,7 @@
 
   function onOrderChange() {
     syncPrompt();
+    renderOrderSummary();
     save();
   }
 
@@ -1332,6 +1469,9 @@
     state.busy = on;
     ui.orderBtn.disabled = on;
     ui.bankBtn.disabled = on;
+    ui.miniOrder.disabled = on;
+    ui.miniBank.disabled = on;
+    if (ui.summaryBtns) ui.summaryBtns.forEach((b) => (b.disabled = on));
     if (ui.moreBtn) ui.moreBtn.disabled = on;
   }
 
@@ -1419,6 +1559,7 @@
     const have = new Set(store.problems.map((p) => p.key).filter(Boolean));
     const all = bankProblems(lang).filter((p) => p.level === o.level);
     let pool = all.filter((p) => !have.has(p.key) && o.kinds.includes(p.kind));
+    if (o.similar && o.similar.length) pool = pool.slice(0, Math.max(1, Math.min(pool.length, o.count)));
     if (pool.length < o.count) pool = pool.concat(all.filter((p) => !have.has(p.key) && !pool.includes(p)));
     if (!pool.length) return showMessage('muted', H('span', null, T.bankEmpty));
     // перемешать (порядок встроенных примеров — не важен)
@@ -1432,6 +1573,8 @@
   }
 
   function addProblems(list) {
+    const batch = Date.now().toString(36);
+    list.forEach((p) => (p.batch = batch));
     store.problems = store.problems.concat(list);
     while (store.problems.length > MAX_PROBLEMS) {
       const old = store.problems.shift();
@@ -1439,6 +1582,8 @@
     }
     store.cur = list[0].id;
     save();
+    if (store.prefs.orderOpen) setOrderOpen(false);
+    else ui.fold.hidden = false;
     renderSolve(true);
   }
 
@@ -1904,6 +2049,13 @@
       } else {
         st.wrong = (st.wrong || 0) + 1;
         if (st.status === 'new') st.status = 'tried';
+        const cat = mistakeCat(res);
+        if (cat) {
+          st.cats = st.cats || {};
+          st.cats[cat] = (st.cats[cat] || 0) + 1;
+          store.stats.mistakes[cat] = (store.stats.mistakes[cat] || 0) + 1;
+          renderWeak();
+        }
       }
       save();
       renderStats();
@@ -2007,28 +2159,65 @@
     prev.addEventListener('click', () => i > 0 && select(store.problems[i - 1].id));
     const next = H('button', { type: 'button', class: 'icon-btn', title: T.next, 'aria-label': T.next, disabled: i >= store.problems.length - 1 ? true : null }, icon('arrow'));
     next.addEventListener('click', () => i < store.problems.length - 1 && select(store.problems[i + 1].id));
-    // после решения — сразу к следующему нерешённому (по кругу), иначе — заказать ещё такой же
+    // после решения — сразу к следующему нерешённому (по кругу)
     const list = store.problems;
     const open = done ? list.slice(i + 1).concat(list.slice(0, i)).find((q) => !['solved', 'shown'].includes(stOf(q).status)) : null;
-    const goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow' }) : null;
+    const goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' }) : null;
     if (goNext) goNext.addEventListener('click', () => select(open.id));
-    ui.moreBtn = done ? MC.ui.button(T.more, { small: true, kind: open ? null : 'primary', icon: 'plus' }) : null;
-    if (ui.moreBtn) {
-      ui.moreBtn.disabled = state.busy;
-      ui.moreBtn.addEventListener('click', async () => {
-        const o = { level: p.level, kinds: [p.kind], count: 1, custom: null };
-        if (state.online === false) return fromBank(o);
-        orderAI(o);
-      });
-    }
+    // похожий пример: то же устройство, другие числа — особенно после ошибки или разбора
+    ui.moreBtn = MC.ui.button(F.similar, { small: true, icon: 'plus', title: F.similarTitle });
+    ui.moreBtn.disabled = state.busy;
+    ui.moreBtn.addEventListener('click', () => orderSimilar([p]));
+    const summary = done ? seriesBlock(p) : null;
     const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, goNext, ui.moreBtn, tutor), H('div', { class: 'tr-pfoot-r' }, prev, next));
+    prev.title = T.prev + ' (Alt+,)';
+    next.title = T.next + ' (Alt+.)';
 
     return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
       H('div', { class: 'tr-mini-wrap' }, mini),
       head, title, statementEl,
       work,
       answerRow, keys, preview, feedback, history,
-      ladder, reveal, foot);
+      ladder, reveal, summary, foot);
+  }
+
+  /** Заказать примеры, похожие на данные (у ИИ; без сервера — того же уровня и формата из набора). */
+  function orderSimilar(list) {
+    const o = { level: list[0].level, kinds: Array.from(new Set(list.map((q) => q.kind))), topics: [], count: list.length, similar: list.map((q) => q.fn.expr) };
+    if (state.online === false) return fromBank(o);
+    orderAI(o);
+  }
+
+  /** Итог серии (примеры одного заказа), когда в ней не осталось нерешённых: что получилось и что дальше. */
+  function seriesBlock(p) {
+    const batch = store.problems.filter((q) => (p.batch ? q.batch === p.batch : !q.batch));
+    if (!batch.length || batch.some((q) => !['solved', 'shown'].includes(stOf(q).status))) return null;
+    const sum = seriesSummary(batch);
+    const lvName = (l) => T.levels[l - 1].name.toLowerCase();
+    const order = (o) => (state.online === false ? fromBank(o) : orderAI(o));
+    const base = { kinds: store.order.kinds, topics: store.order.topics, count: store.order.count };
+    const acts = [];
+    const add = (key, label, fn) => {
+      const b = MC.ui.button(label, { small: true, kind: key === sum.suggestion ? 'primary' : null });
+      b.addEventListener('click', fn);
+      acts.push({ key, b });
+    };
+    if (sum.withMistakes.length) add('repeat', F.nextRepeat(Math.min(5, sum.withMistakes.length)), () => orderSimilar(sum.withMistakes.slice(0, 5)));
+    if (sum.top.length) add('focus', F.nextFocus(F.cats[sum.top[0][0]] || sum.top[0][0]), () => order(Object.assign({}, base, { level: p.level, focus: sum.top[0][0] })));
+    if (p.level < 3) add('harder', F.nextHarder(lvName(p.level + 1)), () => order(Object.assign({}, base, { level: p.level + 1 })));
+    add('same', F.nextSame(lvName(p.level)), () => order(Object.assign({}, base, { level: p.level })));
+    // рекомендованное — первым
+    acts.sort((a, b) => (b.key === sum.suggestion) - (a.key === sum.suggestion));
+    ui.summaryBtns = acts.map((a) => a.b);
+    ui.summaryBtns.forEach((b) => (b.disabled = state.busy));
+    const weak = sum.top.length ? H('p', { class: 'tr-sum-weak' }, H('span', { class: 'muted' }, F.sumWeak + ' '), sum.top.map(([c, n]) => (F.cats[c] || c) + (n > 1 ? ' ×' + n : '')).join(', ')) : null;
+    const extra = F.sumExtra(sum.hints, sum.shown);
+    return H('section', { class: 'tr-summary', 'aria-label': F.sumTitle },
+      H('span', { class: 'tr-reveal-h' }, F.sumTitle),
+      H('p', { class: 'tr-sum-line' }, F.sumLine(sum.solved, sum.total, sum.stars, sum.max) + (extra ? ' ' + extra : '')),
+      weak,
+      H('p', { class: 'tr-note-small' }, F.suggest[sum.suggestion]),
+      H('div', { class: 'tr-actions' }, ui.summaryBtns));
   }
 
   /** Фрагмент для панели наставника: условие примера. */
@@ -2073,6 +2262,19 @@
     });
     MC.assistant.setTopic(store.cur || '');
     checkServer();
+    // горячие клавиши: Alt+, / Alt+. — соседние примеры, Alt+H — следующая подсказка (по коду клавиши — любая раскладка)
+    doc.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || !cur()) return;
+      const i = curIndex();
+      const go = (j) => store.problems[j] && select(store.problems[j].id);
+      if (e.code === 'Comma') go(i - 1);
+      else if (e.code === 'Period') go(i + 1);
+      else if (e.code === 'KeyH') {
+        const b = ui.problem.querySelector('.tr-ladder .tr-step:not(.quiet)');
+        if (b) b.click();
+      } else return;
+      e.preventDefault();
+    });
     if (root.location.hash) {
       const t = doc.getElementById(decodeURIComponent(root.location.hash.slice(1)));
       if (t) setTimeout(() => t.scrollIntoView(), 60);

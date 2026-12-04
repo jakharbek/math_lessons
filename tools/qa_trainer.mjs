@@ -287,10 +287,49 @@ try {
   assert.equal(await page.isVisible('#tr-panel-chain'), false);
   await page.click('.tr-work-toggle');
   ok('после перезагрузки всё на месте; ход решения сворачивается');
+  /* 7. Свёрнутый заказ, слабые места, итог серии, похожий пример, горячие клавиши */
+  assert.ok(await page.locator('.tr-card.compact').count(), 'после заказа настройки свёрнуты');
+  assert.match(await page.textContent('.tr-order-sum'), /Средний · найти производную · 3 примера/);
+  await page.click('.tr-order-mini button:has-text("Настроить")');
+  assert.equal(await page.locator('.tr-card.compact').count(), 0);
+  await page.click('.tr-fold');
+  assert.ok(await page.locator('.tr-card.compact').count());
+  ok('заказ свёрнут в строку: «Заказать ещё», «Настроить», «Свернуть настройки»');
+  await page.click('.tr-pill >> nth=1');
+  await page.fill('.tr-input', '-2x/(x^2+1)');
+  await page.press('.tr-input', 'Enter');
+  await page.waitForSelector('.tr-fb.bad');
+  assert.match(await page.textContent('.tr-weak'), /ошибка в знаке · 1/);
+  ok('вид ошибки учтён: «ошибка в знаке» среди частых ошибок');
+  await page.fill('.tr-input', '2x/(x^2+1)');
+  await page.click('.tr-input-wrap .b1');
+  await page.waitForSelector('.tr-summary');
+  const sumText = await page.textContent('.tr-summary');
+  assert.match(sumText, /Серия пройдена/);
+  assert.match(sumText, /Решено 2 из 2/);
+  assert.match(sumText, /ошибка в знаке/);
+  assert.match(await page.textContent('.tr-summary .b1'), /Похожие на примеры с ошибками/);
+  ok('итог серии: решено, звёзды, ошибки и совет — повторить похожие');
+  await shot(page, 'trainer-summary');
+  const n0 = requests.length;
+  await page.click('.tr-summary .b1');
+  await page.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 3);
+  const simReq = requests[n0].messages[1].content;
+  assert.match(simReq, /похожим на один из этих/);
+  assert.match(simReq, /ln\(x\^2\+1\)/);
+  assert.equal(await page.getAttribute('.tr-pill >> nth=2', 'aria-current'), 'true');
+  ok('«Похожие на примеры с ошибками» заказывает у ИИ примеры того же устройства');
+  await page.keyboard.press('Alt+Comma');
+  assert.equal(await page.getAttribute('.tr-pill >> nth=1', 'aria-current'), 'true');
+  await page.keyboard.press('Alt+Period');
+  assert.equal(await page.getAttribute('.tr-pill >> nth=2', 'aria-current'), 'true');
+  await page.keyboard.press('Alt+KeyH');
+  await page.waitForSelector('.tr-reveal');
+  ok('горячие клавиши: Alt+, / Alt+. — соседние примеры, Alt+H — подсказка');
   assert.deepEqual(errors, []);
   await ctx.close();
 
-  /* 7. Без сервера: карточка и встроенный набор; узкий экран */
+  /* 8. Без сервера: карточка и встроенный набор; узкий экран */
   const off = await newPage('trainers/chain-rule/index.html', 'http://127.0.0.1:9', 390);
   await off.page.waitForSelector('.tr-server[data-status="offline"]');
   await off.page.click('button:has-text("Заказать примеры")');
@@ -308,7 +347,7 @@ try {
   assert.deepEqual(off.errors, []);
   await off.ctx.close();
 
-  /* 8. Переводы */
+  /* 9. Переводы */
   for (const L of ['en', 'uz']) {
     const t = await newPage(L + '/trainers/chain-rule/index.html', 'http://127.0.0.1:9');
     await t.page.click('.tr-actions .b2');
