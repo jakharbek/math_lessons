@@ -140,3 +140,27 @@ test('запись TeX (скопированная из ответа наста�
   same('ln|x| + 1', 'ln(abs(x)) + 1');
   assert.equal(E.fromTeX('2x+1'), '2x+1', 'без TeX — без изменений');
 });
+
+test('diff: символьная производная совпадает с численной и записана коротко', () => {
+  const cases = [
+    ['sin(u)', 'u', 'cos(u)'], ['u^5', 'u', '5u^4'], ['3x+1', 'x', '3'], ['-x^2', 'x', '-2x'], ['e^u', 'u', 'e^u'],
+    ['5/u', 'u', '-5/u^2'], ['1/u^2', 'u', '-2/u^3'], ['ln(u)', 'u', '1/u'], ['sqrt(u)', 'u', '1/(2sqrt(u))'],
+    ['sin(4x)', 'x', '4cos(4x)'], ['ln(cos(x))', 'x', '-sin(x)/cos(x)'], ['-3cos(u)', 'u', '3sin(u)'], ['arctan(u)', 'u', '1/(1 + u^2)'],
+  ];
+  for (const [src, v, want] of cases) {
+    const c = E.compile(src, [v]);
+    const d = E.diff(c.ast, v);
+    assert.equal(E.toText(d), want, src);
+  }
+  // все функции таблицы и правила — численно, в том числе с другой переменной как постоянной
+  const all = ['tan(u)', 'cot(u)', 'sec(u)', 'csc(u)', 'arcsin(u/3)', 'arccos(u/3)', 'arccot(u)', 'sinh(u)', 'cosh(u)', 'tanh(u)', 'exp(2u)', 'lg(u)', 'log2(u)', 'cbrt(u)', 'abs(u)', 'sigma(u)', 'softplus(u)', '2^u', 'u^u', 'u y', 'sin(u y) / (1 + u^2)', '(u^2+1)^(1/2)'];
+  for (const src of all) {
+    const c = E.compile(src, ['u', 'y']);
+    const d = E.diff(c.ast, 'u');
+    assert.ok(d, src);
+    const g = E.compile(E.toText(d), ['u', 'y']);
+    assert.ok(g.ok, src + ' → ' + E.toText(d));
+    assert.ok(E.checkDerivative(c.eval, g.eval, 'u', { u: [0.3, 1.2], y: [0.5, 1.5] }).ok, src + ' → ' + E.toText(d));
+  }
+  assert.equal(E.toText(E.simplify(E.compile('0·x + 1·(x) - (-2)', ['x']).ast)), 'x + 2');
+});

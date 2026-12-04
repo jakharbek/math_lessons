@@ -117,7 +117,40 @@
       ctxLayers: 'Звенья и их производные:', ctxSolution: 'Решение:', ctxMistakes: 'Типичные ошибки (неверные ответы):',
       ctxStudent: 'Ученик:', ctxStatus: (st, a, h) => 'статус — ' + st + '; ' + 'попыток: ' + a + '; открыто подсказок: ' + h,
       ctxLast: (inp, res) => 'последний ответ: ' + inp + ' — ' + res, ctxDraft: 'Черновик ученика:', ctxShownSol: 'Ученик уже открыл решение.',
+      help: {
+        fnNames: { sin: 'синус', cos: 'косинус', tan: 'тангенс', cot: 'котангенс', sec: 'секанс', csc: 'косеканс', arcsin: 'арксинус', arccos: 'арккосинус', arctan: 'арктангенс', arccot: 'арккотангенс', sinh: 'гиперболический синус', cosh: 'гиперболический косинус', tanh: 'гиперболический тангенс', exp: 'экспонента', ln: 'натуральный логарифм', lg: 'десятичный логарифм', log2: 'логарифм по основанию 2', sqrt: 'квадратный корень', cbrt: 'кубический корень', abs: 'модуль', sigma: 'сигмоида', softplus: 'softplus' },
+        outerFn: (o, f, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это ' + f + '. Всё, что стоит под ним, обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
+        outerPow: (o, n, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это возведение в степень $' + n + '$. Основание степени обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
+        outerExp: (o, a, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это показательная функция — $' + a + '$ в степени. Показатель обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
+        outerDivPow: (o, k, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это деление на степень с показателем $' + k + '$. Основание степени обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
+        ruleDivPow: (v, k) => "Деление на степень: $\\left(\\dfrac{c}{" + v + "^k}\\right)' = -\\dfrac{k\\,c}{" + v + '^{k+1}}$, здесь $k = ' + k + '$.',
+        outerDiv: (o, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это деление на выражение. Знаменатель обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
+        innerToo: 'Внутри звена ещё есть вложенное действие — по цепному правилу умножьте и на его производную.',
+        wrapKeep: 'Знак, постоянный множитель и слагаемое-число оставьте в этом звене.',
+        last: (o, v) => 'Это последнее звено: запишите через $' + v + '$ то, что в звене выше вы обозначили $' + o + '$.',
+        lastDeeper: (b) => 'Внутри есть ещё одно вложенное действие: его можно разобрать отдельным звеном («' + b + '»), а можно оставить внутри.',
+        ruleTable: (t) => 'Производная из таблицы: $' + t + '$.',
+        rulePow: (v, n) => 'Производная степени: $\\left(' + v + "^n\\right)' = n\\," + v + '^{n-1}$, здесь $n = ' + n + '$.',
+        ruleExpE: (v) => "Экспонента равна своей производной: $\\left(e^{" + v + "}\\right)' = e^{" + v + '}$.',
+        ruleExpA: (v, a) => "Производная показательной функции: $\\left(a^{" + v + "}\\right)' = a^{" + v + '}\\ln a$, здесь $a = ' + a + '$.',
+        ruleDiv: (v) => "Деление на выражение: $\\left(\\dfrac{c}{" + v + "}\\right)' = -\\dfrac{c}{" + v + '^2}$; если в знаменателе степень, удобнее записать $\\dfrac{c}{' + v + '^k} = c\\,' + v + '^{-k}$.',
+        ruleLinear: (v) => 'Производная линейной функции $k' + v + ' + b$ равна $k$.',
+        ruleMixed: 'Здесь сумма или произведение частей с переменной: берите производную по правилам суммы и произведения.',
+        wrapRule: "Постоянный множитель переходит в производную: $(c\\,g)' = c\\,g'$, а слагаемое-число даёт $0$.",
+        constVars: (l) => 'Остальные переменные (' + l + ') — постоянные.',
+      },
       work: {
+        helpHint: 'Подсказка', helpMore: 'Ещё подсказка', helpAnswer: 'Ответ', helpHideAnswer: 'Скрыть ответ',
+        helpHintTitle: 'Подсказка по шагам: что это за звено, затем как взять его производную. Снимает звезду, как «Звенья цепочки».',
+        helpAnswerTitle: 'Верное звено и его производная рядом с вашим вариантом. Снимает звезду.',
+        helpMine: 'Ваш вариант', helpRight: 'Ответ', helpEmpty: 'пока пусто', helpSame: 'совпадает', helpDiff: 'иначе, чем в ответе', helpParse: 'не разобрать',
+        helpInsert: 'Подставить', helpInsertTitle: 'Записать ответ в поля этого звена', helpInsertAll: 'Подставить всю цепочку',
+        helpAbove: 'Ответ дан для разложения из полного ответа, а звенья выше у вас записаны иначе. Подставьте всю цепочку или сверьтесь с ней.',
+        helpTooMany: (d) => 'В полном ответе звеньев ' + d + ' — ваша цепочка длиннее. Уберите нижнее звено или подставьте всю цепочку.',
+        helpInserted: 'Ответ подставлен в звено.', helpInsertedAll: 'Вся цепочка подставлена.',
+        helpNone: 'Подсказок по звеньям для этого примера нет: функция — сумма или произведение частей с переменной, а не одна цепочка.',
+        helpLink: (k) => 'Звено ' + k,
+        ctxHelpHints: (l) => 'Ученик открыл подсказки к звеньям: ' + l + '.', ctxHelpAnswers: (l) => 'Ученик открыл ответы звеньев: ' + l + '.',
         title: 'Ход решения', toggle: 'Свернуть или развернуть ход решения',
         tabs: { chain: 'Цепочка', lines: 'Выкладки', notes: 'Заметки' },
         chainIntro: (first, last) => 'Разложите функцию на звенья: верхнее запишите через $' + first + '$, каждое следующее — через свою переменную, последнее — через $' + last + '$. Производную звена берите по его собственной переменной. Всё проверяется сразу, по мере ввода.',
@@ -189,6 +222,12 @@
         shareBad: 'Ссылку на серию не удалось прочитать: возможно, она обрезана при копировании.', srcShared: 'по ссылке',
         print: 'Распечатать серию', printTitle: 'Лист с примерами серии и ответами на отдельной странице — для решения на бумаге',
         printHead: (n) => 'Цепное правило · ' + MC.util.plural(n, 'пример', 'примера', 'примеров'), printName: 'Имя', printDate: 'Дата', printKey: 'Ответы',
+        backupNote: 'Прогресс хранится только в этом браузере.', backupSave: 'Сохранить в файл', backupLoad: 'Загрузить из файла',
+        backupSaveTitle: 'Файл со всеми примерами, ходом решения и счётом — чтобы продолжить на другом устройстве или в другом браузере',
+        backupLoadTitle: 'Заменить тренировку в этом браузере сохранённой в файле; 15 секунд можно отменить',
+        backupBad: 'Это не файл тренажёра цепного правила — ничего не изменилось.',
+        restored: (n, k) => 'Тренировка загружена из файла: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + (k ? '; отброшено неверных: ' + k : '') + '.',
+        restoredLang: ' Файл сохранён на другом языке: примеры от ИИ остались на нём.',
         examsTitle: 'Последние контрольные', sExams: 'контрольных',
         examsLine: (lv, r, n, t) => lv + ' · верно ' + r + ' из ' + n + ' · ' + t,
         undo: 'Отменить', cleared: (n) => 'Список очищен: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '.', reviewed: (n) => 'На повторение: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + ' — решения и попытки скрыты.', retried: 'Решение и попытки скрыты — решите пример ещё раз.',
@@ -296,7 +335,40 @@
       ctxLayers: 'Links and their derivatives:', ctxSolution: 'Solution:', ctxMistakes: 'Typical mistakes (wrong answers):',
       ctxStudent: 'Student:', ctxStatus: (st, a, h) => 'status: ' + st + '; attempts: ' + a + '; hints opened: ' + h,
       ctxLast: (inp, res) => 'last answer: ' + inp + ', ' + res, ctxDraft: 'Student’s scratch work:', ctxShownSol: 'The student has already opened the solution.',
+      help: {
+        fnNames: { sin: 'sine', cos: 'cosine', tan: 'tangent', cot: 'cotangent', sec: 'secant', csc: 'cosecant', arcsin: 'arcsine', arccos: 'arccosine', arctan: 'arctangent', arccot: 'arccotangent', sinh: 'hyperbolic sine', cosh: 'hyperbolic cosine', tanh: 'hyperbolic tangent', exp: 'exponential', ln: 'natural logarithm', lg: 'common logarithm', log2: 'base-2 logarithm', sqrt: 'square root', cbrt: 'cube root', abs: 'absolute value', sigma: 'sigmoid', softplus: 'softplus' },
+        outerFn: (o, f, v) => 'Which operation is done last when you compute $' + o + '$? Here it is the ' + f + '. Call everything under it $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
+        outerPow: (o, n, v) => 'Which operation is done last when you compute $' + o + '$? Here it is raising to the power $' + n + '$. Call the base $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
+        outerExp: (o, a, v) => 'Which operation is done last when you compute $' + o + '$? Here it is an exponential function: $' + a + '$ raised to a power. Call the exponent $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
+        outerDivPow: (o, k, v) => 'Which operation is done last when you compute $' + o + '$? Here it is division by a power with exponent $' + k + '$. Call the base $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
+        ruleDivPow: (v, k) => "Division by a power: $\\left(\\dfrac{c}{" + v + "^k}\\right)' = -\\dfrac{k\\,c}{" + v + '^{k+1}}$, here $k = ' + k + '$.',
+        outerDiv: (o, v) => 'Which operation is done last when you compute $' + o + '$? Here it is division by an expression. Call the denominator $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
+        innerToo: 'There is a nested operation inside the link: by the chain rule, multiply by its derivative as well.',
+        wrapKeep: 'Keep the sign, a constant factor and a constant term in this link.',
+        last: (o, v) => 'This is the last link: write in terms of $' + v + '$ what you called $' + o + '$ in the link above.',
+        lastDeeper: (b) => 'There is one more nested operation inside: you can take it apart as a separate link (“' + b + '”) or leave it inside.',
+        ruleTable: (t) => 'The derivative from the table: $' + t + '$.',
+        rulePow: (v, n) => 'The power rule: $\\left(' + v + "^n\\right)' = n\\," + v + '^{n-1}$, here $n = ' + n + '$.',
+        ruleExpE: (v) => "The exponential is its own derivative: $\\left(e^{" + v + "}\\right)' = e^{" + v + '}$.',
+        ruleExpA: (v, a) => "The derivative of an exponential function: $\\left(a^{" + v + "}\\right)' = a^{" + v + '}\\ln a$, here $a = ' + a + '$.',
+        ruleDiv: (v) => "Division by an expression: $\\left(\\dfrac{c}{" + v + "}\\right)' = -\\dfrac{c}{" + v + '^2}$; if the denominator is a power, it is easier to write $\\dfrac{c}{' + v + '^k} = c\\,' + v + '^{-k}$.',
+        ruleLinear: (v) => 'The derivative of a linear function $k' + v + ' + b$ is $k$.',
+        ruleMixed: 'Here a sum or a product of parts with the variable: use the sum and product rules.',
+        wrapRule: "A constant factor carries over to the derivative: $(c\\,g)' = c\\,g'$, and a constant term gives $0$.",
+        constVars: (l) => 'The other variables (' + l + ') are constants.',
+      },
       work: {
+        helpHint: 'Hint', helpMore: 'One more hint', helpAnswer: 'Answer', helpHideAnswer: 'Hide the answer',
+        helpHintTitle: 'A step-by-step hint: what this link is, then how to differentiate it. Costs a star, like “Chain links”.',
+        helpAnswerTitle: 'The correct link and its derivative next to your version. Costs a star.',
+        helpMine: 'Your version', helpRight: 'Answer', helpEmpty: 'empty so far', helpSame: 'matches', helpDiff: 'differs from the answer', helpParse: 'cannot be read',
+        helpInsert: 'Insert', helpInsertTitle: 'Put the answer into the fields of this link', helpInsertAll: 'Insert the whole chain',
+        helpAbove: 'The answer follows the decomposition of the full answer, and your links above are written differently. Insert the whole chain or compare with it.',
+        helpTooMany: (d) => 'The full answer has ' + d + ' links; your chain is longer. Remove the bottom link or insert the whole chain.',
+        helpInserted: 'The answer is in the link.', helpInsertedAll: 'The whole chain is inserted.',
+        helpNone: 'No link hints for this problem: the function is a sum or a product of parts with the variable, not a single chain.',
+        helpLink: (k) => 'Link ' + k,
+        ctxHelpHints: (l) => 'The student opened hints for links: ' + l + '.', ctxHelpAnswers: (l) => 'The student opened answers for links: ' + l + '.',
         title: 'Working', toggle: 'Collapse or expand the working',
         tabs: { chain: 'Chain', lines: 'Steps', notes: 'Notes' },
         chainIntro: (first, last) => 'Split the function into links: write the top one in terms of $' + first + '$, each next one in terms of its own variable, and the last one in terms of $' + last + '$. Differentiate each link with respect to its own variable. Everything is checked as you type.',
@@ -368,6 +440,12 @@
         shareBad: 'The link to the set could not be read: it may have been cut when copied.', srcShared: 'via link',
         print: 'Print the set', printTitle: 'A sheet with the problems of the set and the answers on a separate page, for solving on paper',
         printHead: (n) => 'Chain rule · ' + n + (n === 1 ? ' problem' : ' problems'), printName: 'Name', printDate: 'Date', printKey: 'Answers',
+        backupNote: 'Progress is stored only in this browser.', backupSave: 'Save to a file', backupLoad: 'Load from a file',
+        backupSaveTitle: 'A file with all problems, your work and your score — to continue on another device or in another browser',
+        backupLoadTitle: 'Replace the practice in this browser with the one saved in the file; you can undo it for 15 seconds',
+        backupBad: 'This is not a chain-rule trainer file; nothing has changed.',
+        restored: (n, k) => 'Practice loaded from the file: ' + n + (n === 1 ? ' problem' : ' problems') + (k ? '; invalid ones dropped: ' + k : '') + '.',
+        restoredLang: ' The file was saved in another language: problems by AI stay in it.',
         examsTitle: 'Recent tests', sExams: 'tests',
         examsLine: (lv, r, n, t) => lv + ' · ' + r + ' of ' + n + ' correct · ' + t,
         undo: 'Undo', cleared: (n) => 'List cleared: ' + n + (n === 1 ? ' problem.' : ' problems.'), reviewed: (n) => 'To review: ' + n + (n === 1 ? ' problem' : ' problems') + '; solutions and attempts are hidden.', retried: 'Solution and attempts are hidden: solve the problem once more.',
@@ -475,7 +553,40 @@
       ctxLayers: 'Bo‘g‘inlar va ularning hosilalari:', ctxSolution: 'Yechim:', ctxMistakes: 'Odatiy xatolar (noto‘g‘ri javoblar):',
       ctxStudent: 'O‘quvchi:', ctxStatus: (st, a, h) => 'holat — ' + st + '; urinishlar: ' + a + '; ochilgan maslahatlar: ' + h,
       ctxLast: (inp, res) => 'oxirgi javob: ' + inp + ' — ' + res, ctxDraft: 'O‘quvchining qoralamasi:', ctxShownSol: 'O‘quvchi yechimni allaqachon ochgan.',
+      help: {
+        fnNames: { sin: 'sinus', cos: 'kosinus', tan: 'tangens', cot: 'kotangens', sec: 'sekans', csc: 'kosekans', arcsin: 'arksinus', arccos: 'arkkosinus', arctan: 'arktangens', arccot: 'arkkotangens', sinh: 'giperbolik sinus', cosh: 'giperbolik kosinus', tanh: 'giperbolik tangens', exp: 'eksponenta', ln: 'natural logarifm', lg: 'o‘nli logarifm', log2: '2 asosli logarifm', sqrt: 'kvadrat ildiz', cbrt: 'kub ildiz', abs: 'modul', sigma: 'sigmoida', softplus: 'softplus' },
+        outerFn: (o, f, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — ' + f + '. Uning ostidagi hamma narsani $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
+        outerPow: (o, n, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — $' + n + '$-darajaga ko‘tarish. Daraja asosini $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
+        outerExp: (o, a, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — ko‘rsatkichli funksiya: $' + a + '$ ning darajasi. Daraja ko‘rsatkichini $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
+        outerDivPow: (o, k, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — ko‘rsatkichi $' + k + '$ bo‘lgan darajaga bo‘lish. Daraja asosini $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
+        ruleDivPow: (v, k) => "Darajaga bo‘lish: $\\left(\\dfrac{c}{" + v + "^k}\\right)' = -\\dfrac{k\\,c}{" + v + '^{k+1}}$, bu yerda $k = ' + k + '$.',
+        outerDiv: (o, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — ifodaga bo‘lish. Maxrajni $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
+        innerToo: 'Bo‘g‘in ichida yana ichma-ich amal bor — zanjir qoidasi bo‘yicha uning hosilasiga ham ko‘paytiring.',
+        wrapKeep: 'Ishora, o‘zgarmas ko‘paytuvchi va son-qo‘shiluvchini shu bo‘g‘inda qoldiring.',
+        last: (o, v) => 'Bu oxirgi bo‘g‘in: yuqoridagi bo‘g‘inda $' + o + '$ deb belgilaganingizni $' + v + '$ orqali yozing.',
+        lastDeeper: (b) => 'Ichida yana bitta ichma-ich amal bor: uni alohida bo‘g‘in bilan ajratish («' + b + '») yoki ichida qoldirish mumkin.',
+        ruleTable: (t) => 'Jadvaldan hosila: $' + t + '$.',
+        rulePow: (v, n) => 'Daraja hosilasi: $\\left(' + v + "^n\\right)' = n\\," + v + '^{n-1}$, bu yerda $n = ' + n + '$.',
+        ruleExpE: (v) => "Eksponenta o‘z hosilasiga teng: $\\left(e^{" + v + "}\\right)' = e^{" + v + '}$.',
+        ruleExpA: (v, a) => "Ko‘rsatkichli funksiya hosilasi: $\\left(a^{" + v + "}\\right)' = a^{" + v + '}\\ln a$, bu yerda $a = ' + a + '$.',
+        ruleDiv: (v) => "Ifodaga bo‘lish: $\\left(\\dfrac{c}{" + v + "}\\right)' = -\\dfrac{c}{" + v + '^2}$; maxraj daraja bo‘lsa, $\\dfrac{c}{' + v + '^k} = c\\,' + v + '^{-k}$ deb yozish qulayroq.',
+        ruleLinear: (v) => '$k' + v + ' + b$ chiziqli funksiyaning hosilasi $k$ ga teng.',
+        ruleMixed: 'Bu yerda o‘zgaruvchili qismlarning yig‘indisi yoki ko‘paytmasi: hosilani yig‘indi va ko‘paytma qoidalari bo‘yicha oling.',
+        wrapRule: "O‘zgarmas ko‘paytuvchi hosilaga o‘tadi: $(c\\,g)' = c\\,g'$, son-qo‘shiluvchi esa $0$ beradi.",
+        constVars: (l) => 'Qolgan o‘zgaruvchilar (' + l + ') — o‘zgarmas.',
+      },
       work: {
+        helpHint: 'Maslahat', helpMore: 'Yana maslahat', helpAnswer: 'Javob', helpHideAnswer: 'Javobni yashirish',
+        helpHintTitle: 'Bosqichma-bosqich maslahat: bu qanday bo‘g‘in, keyin uning hosilasini qanday olish. «Zanjir bo‘g‘inlari» kabi bitta yulduzni oladi.',
+        helpAnswerTitle: 'To‘g‘ri bo‘g‘in va uning hosilasi sizning variantingiz yonida. Bitta yulduzni oladi.',
+        helpMine: 'Sizning variantingiz', helpRight: 'Javob', helpEmpty: 'hali bo‘sh', helpSame: 'mos keladi', helpDiff: 'javobdagidan boshqacha', helpParse: 'o‘qib bo‘lmadi',
+        helpInsert: 'Qo‘yish', helpInsertTitle: 'Javobni shu bo‘g‘in maydonlariga yozish', helpInsertAll: 'Butun zanjirni qo‘yish',
+        helpAbove: 'Javob to‘liq javobdagi yoyilma bo‘yicha berilgan, yuqoridagi bo‘g‘inlaringiz esa boshqacha yozilgan. Butun zanjirni qo‘ying yoki u bilan solishtiring.',
+        helpTooMany: (d) => 'To‘liq javobda ' + d + ' ta bo‘g‘in — zanjiringiz uzunroq. Pastki bo‘g‘inni olib tashlang yoki butun zanjirni qo‘ying.',
+        helpInserted: 'Javob bo‘g‘inga qo‘yildi.', helpInsertedAll: 'Butun zanjir qo‘yildi.',
+        helpNone: 'Bu misol uchun bo‘g‘inlar bo‘yicha maslahat yo‘q: funksiya bitta zanjir emas, o‘zgaruvchili qismlarning yig‘indisi yoki ko‘paytmasi.',
+        helpLink: (k) => k + '-bo‘g‘in',
+        ctxHelpHints: (l) => 'O‘quvchi bo‘g‘inlar maslahatlarini ochdi: ' + l + '.', ctxHelpAnswers: (l) => 'O‘quvchi bo‘g‘inlar javoblarini ochdi: ' + l + '.',
         title: 'Yechish jarayoni', toggle: 'Yechish jarayonini yig‘ish yoki ochish',
         tabs: { chain: 'Zanjir', lines: 'Hisoblashlar', notes: 'Qaydlar' },
         chainIntro: (first, last) => 'Funksiyani bo‘g‘inlarga ajrating: yuqorisini $' + first + '$ orqali, har bir keyingisini o‘z o‘zgaruvchisi orqali, oxirgisini $' + last + '$ orqali yozing. Har bir bo‘g‘in hosilasini uning o‘z o‘zgaruvchisi bo‘yicha oling. Hammasi yozish davomida darhol tekshiriladi.',
@@ -547,6 +658,12 @@
         shareBad: 'Seriya havolasini o‘qib bo‘lmadi: ehtimol, nusxalashda kesilib qolgan.', srcShared: 'havola orqali',
         print: 'Seriyani chop etish', printTitle: 'Seriya misollari va alohida sahifada javoblar — qog‘ozda yechish uchun',
         printHead: (n) => 'Zanjir qoidasi · ' + n + ' ta misol', printName: 'Ism', printDate: 'Sana', printKey: 'Javoblar',
+        backupNote: 'Natijalar faqat shu brauzerda saqlanadi.', backupSave: 'Faylga saqlash', backupLoad: 'Fayldan yuklash',
+        backupSaveTitle: 'Barcha misollar, yechish jarayoni va hisob bilan fayl — boshqa qurilma yoki brauzerda davom ettirish uchun',
+        backupLoadTitle: 'Shu brauzerdagi mashg‘ulotni fayldagisi bilan almashtirish; 15 soniya ichida bekor qilish mumkin',
+        backupBad: 'Bu zanjir qoidasi trenajyori fayli emas — hech narsa o‘zgarmadi.',
+        restored: (n, k) => 'Mashg‘ulot fayldan yuklandi: ' + n + ' ta misol' + (k ? '; noto‘g‘rilari tashlab yuborildi: ' + k : '') + '.',
+        restoredLang: ' Fayl boshqa tilda saqlangan: AI dan olingan misollar o‘sha tilda qoldi.',
         examsTitle: 'Oxirgi nazorat ishlari', sExams: 'nazorat ishi',
         examsLine: (lv, r, n, t) => lv + ' · ' + n + ' tadan ' + r + ' tasi to‘g‘ri · ' + t,
         undo: 'Bekor qilish', cleared: (n) => 'Ro‘yxat tozalandi: ' + n + ' ta misol.', reviewed: (n) => 'Takrorlash uchun: ' + n + ' ta misol — yechimlar va urinishlar yashirildi.', retried: 'Yechim va urinishlar yashirildi — misolni yana bir bor yeching.',
@@ -964,7 +1081,11 @@
   /** Оценка за пример: 3 — с первой попытки без подсказок; решение показано — 0. */
   function starsFor(st) {
     if (!st || st.status !== 'solved') return 0;
-    return Math.max(1, 3 - (st.hints || 0) - (st.layers ? 1 : 0) - (st.wrong > 0 ? 1 : 0));
+    // подсказка к звену цепочки — та же помощь, что «Звенья цепочки»; открытый ответ звена — ещё звезда
+    const help = st.help || {};
+    const hinted = st.layers || Object.keys(help.h || {}).length > 0;
+    const shown = Object.keys(help.a || {}).length > 0;
+    return Math.max(1, 3 - (st.hints || 0) - (hinted ? 1 : 0) - (shown ? 1 : 0) - (st.wrong > 0 ? 1 : 0));
   }
 
   /** TeX левой части ответа: f'(x) =, ∂L/∂w =, f'(2) =. */
@@ -1253,6 +1374,10 @@
         const l = links[i] || {};
         out.push('- ' + r.out + ' = `' + ((l.e || '').trim() || '…') + '` (' + W.ctxS[r.link.status] + '); d' + r.out + '/d' + r.in + ' = `' + ((l.d || '').trim() || '…') + '` (' + W.ctxS[r.der.status] + ')');
       });
+      const help = st.help || {};
+      const used = (o) => Object.keys(o || {}).map((k) => Number(k) + 1).sort((a, b) => a - b).join(', ');
+      if (Object.keys(help.h || {}).length) out.push(W.ctxHelpHints(used(help.h)));
+      if (Object.keys(help.a || {}).length) out.push(W.ctxHelpAnswers(used(help.a)));
     }
     const lines = (st.lines || []).filter((l) => String(l || '').trim());
     if (lines.length) {
@@ -1261,6 +1386,219 @@
       lines.forEach((l, i) => out.push((i + 1) + ') `' + l.trim() + '` — ' + W.ctxS[res[i].status] + (res[i].first ? ' (' + W.ctxFirstBad + ')' : '')));
     }
     return out.length ? W.ctxHead + '\n' + out.join('\n') : '';
+  }
+
+  /* =================================================================================
+   * Помощь по звеньям цепочки: подсказка и ответ для каждого звена
+   * ================================================================================= */
+  const PH = (i) => '#' + i; // временное имя переменной звена при разложении
+  const unparen = (x) => (x.t === 'paren' ? unparen(x.a) : x);
+
+  /**
+   * Каноническое разложение функции на звенья. С функции снимается внешнее нелинейное действие — функция из
+   * таблицы, степень, показательная функция, деление на выражение, — пока под ним не останется сама переменная.
+   * Линейная «обёртка» (знак, постоянный множитель и слагаемое) остаётся в своём звене: −3sin²(2x) → −3u², u = sin v,
+   * v = 2x. Ответ — AST звеньев сверху вниз (в звене i вместо внутреннего — переменная PH(i), в последнем — p.wrt)
+   * или null, если функция не цепочка: произведение или сумма двух частей, зависящих от переменной.
+   */
+  function chainPlan(p) {
+    const c = E().compile(p.fn.expr, p.fn.args);
+    if (!c.ok) return null;
+    const wrt = p.wrt;
+    const dep = (x) => E().varsOf(x).has(wrt);
+    function peel(x, ph) {
+      const into = (k) => {
+        const r = peel(x[k], ph);
+        return r && { outer: Object.assign({}, x, { [k]: r.outer }), inner: r.inner };
+      };
+      const at = (k) => {
+        const A = unparen(x[k]);
+        if (A.t === 'var' && A.n === wrt) return null; // под действием — сама переменная: звено последнее
+        return { outer: Object.assign({}, x, { [k]: { t: 'var', n: ph } }), inner: A };
+      };
+      switch (x.t) {
+        case 'paren': case 'neg': return into('a');
+        case 'add': case 'sub': case 'mul':
+          if (dep(x.a) && dep(x.b)) return null;
+          return into(dep(x.a) ? 'a' : 'b');
+        case 'div': {
+          if (!dep(x.b)) return into('a');
+          if (dep(x.a)) return null;
+          // c/(…)ᵏ — одно действие «деление на степень»: звено c/uᵏ, а не c/u и u = vᵏ
+          const B = unparen(x.b);
+          if (B.t === 'pow' && !dep(B.b)) {
+            const A = unparen(B.a);
+            if (A.t === 'var' && A.n === wrt) return null;
+            return { outer: Object.assign({}, x, { b: Object.assign({}, B, { a: { t: 'var', n: ph } }) }), inner: A };
+          }
+          return at('b');
+        }
+        case 'pow':
+          if (dep(x.a) && dep(x.b)) return null;
+          return at(dep(x.a) ? 'a' : 'b');
+        case 'fn': return at('a');
+        default: return null;
+      }
+    }
+    const plan = [];
+    let cur = c.ast;
+    for (let i = 0; i <= MAX_LINKS; i++) {
+      const r = peel(cur, PH(i));
+      if (!r) {
+        plan.push(cur);
+        break;
+      }
+      plan.push(r.outer);
+      cur = r.inner;
+    }
+    return plan.length >= MIN_LINKS && plan.length <= MAX_LINKS ? plan : null;
+  }
+
+  /**
+   * Внешнее действие звена (для подсказки): {kind: fn|pow|exp|div|linear|mixed, f?, node?, wrapped}. wrapped — есть
+   * линейная обёртка (знак, множитель, слагаемое) вокруг действия.
+   */
+  function coreOf(ast, v) {
+    const dep = (x) => E().varsOf(x).has(v);
+    let wrapped = false;
+    let x = ast;
+    for (;;) {
+      switch (x.t) {
+        case 'paren': x = x.a; continue;
+        case 'neg': wrapped = true; x = x.a; continue;
+        case 'add': case 'sub': case 'mul':
+          if (dep(x.a) && dep(x.b)) return { kind: 'mixed', wrapped };
+          wrapped = true;
+          x = dep(x.a) ? x.a : x.b;
+          continue;
+        case 'div':
+          if (dep(x.b)) {
+            if (dep(x.a)) return { kind: 'mixed', wrapped };
+            const B = unparen(x.b);
+            return B.t === 'pow' && !dep(B.b) ? { kind: 'divpow', node: B, wrapped } : { kind: 'div', node: x, wrapped };
+          }
+          wrapped = true;
+          x = x.a;
+          continue;
+        case 'pow':
+          if (dep(x.a) && dep(x.b)) return { kind: 'mixed', wrapped };
+          return { kind: dep(x.a) ? 'pow' : 'exp', node: x, wrapped };
+        case 'fn': return { kind: 'fn', f: x.f, node: x, wrapped };
+        default: return { kind: 'linear', wrapped };
+      }
+    }
+  }
+
+  /** Две подсказки к звену: что это за звено и как взять его производную (TeX — в $…$). */
+  function linkHints(ast, row, i, n, depth, lang) {
+    const H = S(lang).help;
+    const decimal = lang === 'en' ? '.' : ',';
+    const v = row.in;
+    const core = coreOf(ast, v);
+    const name = (f) => H.fnNames[f] || f;
+    const tex = (a) => E().toTeX(a, decimal);
+    const V = { t: 'var', n: v };
+    // 1. что за звено
+    let first;
+    if (i < n - 1) {
+      if (core.kind === 'fn') first = H.outerFn(row.out, name(core.f), v);
+      else if (core.kind === 'pow') first = H.outerPow(row.out, tex(unparen(core.node.b)), v);
+      else if (core.kind === 'exp') first = H.outerExp(row.out, tex(unparen(core.node.a)), v);
+      else if (core.kind === 'divpow') first = H.outerDivPow(row.out, tex(unparen(core.node.b)), v);
+      else first = H.outerDiv(row.out, v);
+      if (core.wrapped) first += ' ' + H.wrapKeep;
+    } else {
+      first = H.last(row.out, v);
+      if (depth > n) first += ' ' + H.lastDeeper(S(lang).work.addLink);
+    }
+    // 2. как взять производную
+    let second;
+    if (core.kind === 'fn') {
+      const f = { t: 'fn', f: core.f, a: V };
+      const d = E().diff(f, v);
+      const bare = (t) => t.replace(/\\left\(([a-zA-Z])\\right\)/g, '{$1}');
+      second = d ? H.ruleTable(bare('\\left(' + tex(f) + "\\right)' = " + tex(d))) : H.ruleMixed;
+    } else if (core.kind === 'pow') second = H.rulePow(v, tex(unparen(core.node.b)));
+    else if (core.kind === 'exp') {
+      const base = unparen(core.node.a);
+      second = base.t === 'const' && base.n === 'e' ? H.ruleExpE(v) : H.ruleExpA(v, tex(base));
+    } else if (core.kind === 'div') second = H.ruleDiv(v);
+    else if (core.kind === 'divpow') second = H.ruleDivPow(v, tex(unparen(core.node.b)));
+    else if (core.kind === 'linear') second = H.ruleLinear(v);
+    else second = H.ruleMixed;
+    if (core.wrapped && core.kind !== 'linear') second += ' ' + H.wrapRule;
+    if (i === n - 1 && depth > n) second += ' ' + H.innerToo;
+    if (row.vars.length > 1) second += ' ' + H.constVars('$' + row.vars.filter((x) => x !== v).join(',\\ ') + '$');
+    return [first, second];
+  }
+
+  /**
+   * Ответ по звеньям для цепочки из n звеньев: {depth, k, chain, links: [{e, d, etex, dtex, hints}], full: [{e, d}]}.
+   * chain — проверенная цепочка из k = min(n, depth) звеньев;
+   * depth — сколько звеньев в разложении; при n > depth ответ есть только для звеньев выше depth − 1, а full —
+   * вся цепочка из depth звеньев. Каждый ответ проверен той же проверкой, что и цепочка ученика (checkChain): звенья
+   * собираются в функцию, производные сходятся с численными. null — пример не раскладывается или проверка не прошла.
+   */
+  function chainAnswer(p, n, lang = 'ru') {
+    const plan = chainPlan(p);
+    if (!plan) return null;
+    const D = plan.length;
+    const make = (k) => {
+      const rows = chainRows(p, k);
+      let tail = plan[D - 1];
+      for (let j = D - 2; j >= k - 1; j--) tail = E().substitute(plan[j], { [PH(j)]: tail });
+      const asts = rows.map((r, i) => (i === k - 1 ? tail : E().substitute(plan[i], { [PH(i)]: { t: 'var', n: r.in } })));
+      const links = asts.map((a, i) => {
+        const d = E().diff(a, rows[i].in);
+        return { e: E().toText(a), d: d ? E().toText(d) : '' };
+      });
+      const chk = checkChain(p, links, lang);
+      if (chk.compose.status !== 'ok' || chk.rows.some((r) => r.der.status !== 'ok' || r.link.status !== 'ok')) return null;
+      return links.map((l, i) => Object.assign({}, l, { etex: chk.rows[i].link.tex, dtex: chk.rows[i].der.tex, hints: linkHints(asts[i], rows[i], i, k, D, lang) }));
+    };
+    const full = make(D);
+    if (!full) return null;
+    const k = Math.min(n, D);
+    const mine = k === D ? full : make(k);
+    if (!mine) return null;
+    // при n > D последнее звено разложения у ученика ещё не последнее — ответа для него и ниже нет
+    const links = n > D ? mine.slice(0, D - 1) : mine;
+    return { depth: D, k, chain: mine, links, full: full.map((l) => ({ e: l.e, d: l.d })) };
+  }
+
+  /**
+   * Сравнить вариант ученика в звене k с ответом: {e, d} — same | diff | empty | parse. Значения сверяются в точках,
+   * через которые проходит цепочка ответа (ниже звена k — звенья ответа).
+   */
+  function compareLink(p, ans, k, mine) {
+    if (k >= ans.links.length) return { e: 'empty', d: 'empty' };
+    const rows = chainRows(p, ans.k);
+    const r = rows[k];
+    const compiled = ans.chain.map((l, i) => E().compile(l.e, rows[i].vars));
+    const pts = E().samplePoints(rangesOf(p), 30, 23);
+    const scope = (pt) => {
+      const s = Object.assign({}, pt);
+      for (let i = ans.k - 1; i > k; i--) s[rows[i].out] = compiled[i].eval(s);
+      return s;
+    };
+    const cmp = (src, ref) => {
+      const t = String(src || '').trim();
+      if (!t) return 'empty';
+      const c = E().compile(t, r.vars);
+      if (!c.ok) return 'parse';
+      const g = E().compile(ref, r.vars);
+      let tested = 0;
+      for (const pt of pts) {
+        const sc = scope(pt);
+        const x = c.eval(sc);
+        const y = g.eval(sc);
+        if (!E().finite(x) || !E().finite(y)) continue;
+        if (!E().close(x, y, 1e-7)) return 'diff';
+        if (++tested >= 8) break;
+      }
+      return tested ? 'same' : 'diff';
+    };
+    return { e: cmp(mine && mine.e, ans.links[k].e), d: cmp(mine && mine.d, ans.links[k].d) };
   }
 
   /* =================================================================================
@@ -1480,13 +1818,146 @@
     return { mode: data.mode === 'exam' ? 'exam' : 'train', problems: out, skipped };
   }
 
+  /* ------------------ резервная копия: прогресс в файле JSON (перенос на другое устройство) ------------------ */
+  const BACKUP_FORMAT = 'mc-trainer-backup';
+  const BACKUP_MAX = 40;
+  const BACKUP_BYTES = 3e6;
+  const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
+  const PREF_DEFAULTS = { work: true, tab: 'chain', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all' };
+
+  /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
+  function backupData(st, lang = 'ru', now = Date.now()) {
+    const list = (st.problems || []).slice(-BACKUP_MAX);
+    const meta = (p) => {
+      const m = {};
+      for (const k of ['batch', 'exam', 'examStart', 'examDone', 'shared', 'at']) if (p[k] != null) m[k] = p[k];
+      if (p.st) m.st = p.st;
+      return m;
+    };
+    return {
+      format: BACKUP_FORMAT, trainer: ID, v: 1, lang, at: now,
+      cur: Math.max(-1, list.findIndex((p) => p.id === st.cur)),
+      problems: list.map((p) => Object.assign(shareRaw(p), meta(p))),
+      order: st.order, stats: st.stats, prefs: st.prefs,
+    };
+  }
+
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const count = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.min(1e6, Math.floor(Number(v))) : 0);
+  const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const tried = (v) => (isObj(v) && typeof v.input === 'string' ? { input: v.input.slice(0, 400), ok: !!v.ok } : undefined);
+  const counts = (v, keys) => {
+    const out = {};
+    if (isObj(v)) for (const [k, n] of Object.entries(v)) if ((!keys || keys.includes(k)) && count(n)) out[k] = count(n);
+    return out;
+  };
+
+  /** Ход решения из файла: только известные поля нужного вида — страница не упадёт на чужом или испорченном файле. */
+  function cleanSt(s) {
+    if (!isObj(s)) return undefined;
+    const out = { status: STATUSES.includes(s.status) ? s.status : 'new' };
+    for (const k of ['attempts', 'wrong', 'hints']) out[k] = count(s[k]);
+    if (count(s.retry)) out.retry = count(s.retry);
+    for (const k of ['layers', 'solution']) out[k] = !!s[k];
+    for (const k of ['draft', 'input']) out[k] = clip(s[k], 4000);
+    if (typeof s.examInput === 'string') out.examInput = clip(s.examInput, 4000);
+    for (const k of ['last', 'exam']) if (tried(s[k])) out[k] = tried(s[k]);
+    if (Array.isArray(s.history)) out.history = s.history.map(tried).filter(Boolean).slice(-12);
+    if (Array.isArray(s.lines)) out.lines = s.lines.slice(0, 40).map((l) => clip(l, 400));
+    if (isObj(s.chain) && Array.isArray(s.chain.links)) out.chain = { links: s.chain.links.slice(0, MAX_LINKS).map((l) => ({ e: clip(l && l.e, 400), d: clip(l && l.d, 400) })) };
+    if (isObj(s.cats)) out.cats = counts(s.cats, MISTAKE_CODES);
+    if (isObj(s.help)) {
+      const idx = ['0', '1', '2', '3', '4'];
+      const h = counts(s.help.h, idx);
+      const a = counts(s.help.a, idx);
+      if (Object.keys(h).length || Object.keys(a).length) out.help = { h, a };
+    }
+    return out;
+  }
+
+  function cleanStats(s) {
+    s = isObj(s) ? s : {};
+    const solved = isObj(s.solved) ? s.solved : {};
+    return {
+      solved: { 1: count(solved[1]), 2: count(solved[2]), 3: count(solved[3]) },
+      shown: count(s.shown), streak: count(s.streak), best: count(s.best),
+      mistakes: counts(s.mistakes, MISTAKE_CODES),
+      days: Object.fromEntries(Object.entries(counts(s.days)).filter(([k]) => /^\d{4}-\d\d-\d\d$/.test(k)).slice(-400)),
+      exams: (Array.isArray(s.exams) ? s.exams : []).filter(isObj).slice(-50)
+        .map((e) => ({ at: count(e.at), level: [1, 2, 3].includes(e.level) ? e.level : 1, right: count(e.right), total: count(e.total), ms: count(e.ms) })),
+    };
+  }
+
+  /** Поля объекта, совпадающие по виду с образцом (настройки заказа и вида). */
+  const sameShape = (v, base) => Object.assign({}, base, Object.fromEntries(Object.entries(isObj(v) ? v : {})
+    .filter(([k, x]) => k in base && (Array.isArray(base[k]) ? Array.isArray(x) && x.every((y) => typeof y === 'string') : typeof x === typeof base[k]))));
+
+  function cleanOrder(v) {
+    const o = sameShape(v, DEFAULT_ORDER);
+    if (![1, 2, 3].includes(o.level)) o.level = DEFAULT_ORDER.level;
+    if (!COUNTS.includes(o.count)) o.count = DEFAULT_ORDER.count;
+    if (o.mode !== 'exam') o.mode = 'train';
+    o.kinds = o.kinds.filter((k) => KINDS.includes(k));
+    if (!o.kinds.length) o.kinds = DEFAULT_ORDER.kinds.slice();
+    o.topics = o.topics.filter((t) => TOPICS.includes(t));
+    o.custom = isObj(v) && typeof v.custom === 'string' ? v.custom.slice(0, 8000) : null;
+    return o;
+  }
+
+  /**
+   * Текст файла → {store, skipped, lang} или null, если это не копия тренажёра. Файл — недоверенные данные:
+   * каждый пример от ИИ заново проходит численную проверку, примеры из набора берутся из набора по ключу.
+   */
+  function restoreData(text, lang = 'ru') {
+    if (typeof text !== 'string' || text.length > BACKUP_BYTES) return null;
+    let d;
+    try {
+      d = JSON.parse(text);
+    } catch (e) {
+      return null;
+    }
+    if (!isObj(d) || d.format !== BACKUP_FORMAT || d.trainer !== ID || !Array.isArray(d.problems)) return null;
+    const bank = bankProblems(lang);
+    const problems = [];
+    let skipped = Math.max(0, d.problems.length - BACKUP_MAX);
+    let cur = null;
+    d.problems.slice(0, BACKUP_MAX).forEach((raw, k) => {
+      const id = 'r' + Date.now().toString(36) + k + Math.floor(Math.random() * 1e6).toString(36);
+      let p = null;
+      if (isObj(raw) && typeof raw.bank === 'string') {
+        const b = bank.find((q) => q.key === raw.bank);
+        if (b) p = Object.assign({}, b, { id });
+      } else if (isObj(raw)) {
+        const r = validate(raw, lang, { source: 'ai', id });
+        if (r.ok) p = r.problem;
+      }
+      if (!p) return void skipped++;
+      if (Number.isFinite(raw.batch)) p.batch = raw.batch;
+      if (count(raw.at)) p.at = count(raw.at);
+      if (count(raw.examStart)) p.examStart = count(raw.examStart);
+      for (const f of ['exam', 'examDone', 'shared']) if (raw[f] === true) p[f] = true;
+      const st = cleanSt(raw.st);
+      if (st) p.st = st;
+      if (k === d.cur) cur = id;
+      problems.push(p);
+    });
+    return {
+      lang: typeof d.lang === 'string' ? d.lang : null,
+      skipped,
+      store: {
+        problems, cur: cur || (problems.length ? problems[problems.length - 1].id : null),
+        order: cleanOrder(d.order), stats: cleanStats(d.stats), prefs: sameShape(d.prefs, PREF_DEFAULTS),
+      },
+    };
+  }
+
   /** Встроенный набор на языке страницы: проверенные примеры. */
   function bankProblems(lang = 'ru') {
     const raw = (MC.trainerBank && MC.trainerBank[ID]) || [];
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainAnswer, compareLink };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1504,7 +1975,7 @@
   const MAX_PROBLEMS = 40;
 
   const store = Object.assign({ problems: [], cur: null, order: Object.assign({}, DEFAULT_ORDER), stats: { solved: { 1: 0, 2: 0, 3: 0 }, shown: 0, streak: 0, best: 0 } }, MC.storage.get(STORE, {}) || {});
-  store.prefs = Object.assign({ work: true, tab: 'chain', orderOpen: !store.problems.length, goal: 5, listOpen: false, listFilter: 'all' }, store.prefs || {});
+  store.prefs = Object.assign({}, PREF_DEFAULTS, { orderOpen: !store.problems.length }, store.prefs || {});
   store.stats.mistakes = store.stats.mistakes || {};
   store.stats.days = store.stats.days || {};
   store.order = Object.assign({}, DEFAULT_ORDER, store.order || {});
@@ -1540,8 +2011,54 @@
     ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
     ui.exams = H('details', { class: 'tr-exams rise' });
     ui.goal = H('div', { class: 'tr-goal rise' });
-    hero.append(ui.stats, ui.goal, ui.exams);
+    hero.append(ui.stats, ui.goal, ui.exams, backupRow());
     renderStats();
+  }
+
+  /** Строка «Прогресс хранится только в этом браузере · Сохранить в файл · Загрузить из файла». */
+  function backupRow() {
+    const status = H('span', { class: 'tr-backup-st', role: 'status' });
+    const saveBtn = H('button', { type: 'button', class: 'tr-link', title: F.backupSaveTitle }, icon('download'), F.backupSave);
+    const file = H('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    const loadBtn = H('button', { type: 'button', class: 'tr-link', title: F.backupLoadTitle }, icon('upload'), F.backupLoad);
+    saveBtn.addEventListener('click', () => {
+      status.textContent = '';
+      const blob = new Blob([JSON.stringify(backupData(store, lang))], { type: 'application/json' });
+      const a = H('a', { href: URL.createObjectURL(blob), download: 'chain-rule-' + dayKey() + '.json' });
+      doc.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    loadBtn.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      const r = restoreData(f.size > 3e6 ? '' : await f.text(), lang);
+      status.textContent = r ? '' : F.backupBad;
+      if (r) restoreStore(r);
+    });
+    return H('div', { class: 'tr-backup rise' }, H('span', null, F.backupNote), saveBtn, loadBtn, file, status);
+  }
+
+  /** Подменить тренировку загруженной из файла; прежняя возвращается кнопкой «Отменить». */
+  function restoreStore(r) {
+    const keys = ['problems', 'cur', 'order', 'stats', 'prefs'];
+    const snap = JSON.parse(JSON.stringify(Object.fromEntries(keys.map((k) => [k, store[k]]))));
+    const apply = (data) => {
+      Object.assign(store, data);
+      save();
+      renderStats();
+      ui.orderCard.remove();
+      orderBlock();
+      MC.math.render(ui.orderCard);
+      checkServer();
+      renderSolve();
+    };
+    apply(r.store);
+    offerUndo(F.restored(r.store.problems.length, r.skipped) + (r.lang && r.lang !== lang ? F.restoredLang : ''), () => apply(snap));
+    ui.msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   function renderStats() {
@@ -1568,9 +2085,10 @@
     const bar = g ? H('span', { class: 'tr-goal-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(g), 'aria-valuenow': String(Math.min(today, g)), 'aria-label': F.today(today, g) },
       H('i', { style: 'width:' + Math.min(100, Math.round((100 * today) / g)) + '%' })) : null;
     ui.goal.dataset.done = String(!!g && today >= g);
-    ui.goal.replaceChildren(H('span', { class: 'tr-goal-t' }, F.today(today, g)), bar,
+    // replaceChildren превращает null в текст «null» — пустые места отбрасываем
+    ui.goal.replaceChildren(...[H('span', { class: 'tr-goal-t' }, F.today(today, g)), bar,
       streakDays ? H('span', { class: 'tr-goal-days' }, F.days(streakDays)) : null,
-      H('label', { class: 'tr-goal-l' }, H('span', null, F.goal + ':'), sel));
+      H('label', { class: 'tr-goal-l' }, H('span', null, F.goal + ':'), sel)].filter(Boolean));
     // последние контрольные: уровень, верно из скольких, время, дата
     const ex = (s.exams || []).slice(-5).reverse();
     ui.exams.hidden = !ex.length;
@@ -2285,9 +2803,28 @@
         save();
         build();
       });
+      // помощь по звеньям: ответ считается один раз на длину цепочки (он не зависит от того, что ввёл ученик)
+      let ans = null;
+      const view = { h: Object.assign({}, (st.help || {}).h), a: new Set(Object.keys((st.help || {}).a || {}).map(Number)) };
+      // после решения подсказки уже не снимают звёзд: смотреть можно, в счёт не идёт
+      const record = (kind, k, val) => {
+        if (['solved', 'shown'].includes(st.status)) return;
+        st.help = st.help || { h: {}, a: {} };
+        st.help[kind][k] = val;
+        save();
+      };
+      const local = (t) => (lang === 'en' ? t : t.replace(/(\d)\.(\d)/g, '$1,$2'));
+      function insertAll() {
+        links.splice(0, links.length, ...ans.full.map((l) => ({ e: local(l.e), d: local(l.d) })));
+        save();
+        build();
+        MC.ui.toast(W.helpInsertedAll);
+      }
       function build() {
         const rows = chainRows(p, links.length);
+        ans = chainAnswer(p, links.length, lang);
         intro.replaceChildren(mathText('span', null, W.chainIntro(rows[0].in, p.wrt)));
+        if (!ans && !chainPlan(p)) intro.append(' ', mathText('span', { class: 'tr-chelp-none' }, W.helpNone));
         grid.replaceChildren(H('div', { class: 'tr-chain-hd', 'aria-hidden': 'true' }, H('span', null, W.linkCol), H('span', null, W.derCol)));
         cells = rows.map((r, k) => {
           const le = H('span', { class: 'tr-clabel' });
@@ -2320,17 +2857,115 @@
               else refresh();
             }
           });
-          grid.appendChild(H('div', { class: 'tr-crow tr-krow' },
+          const krow = H('div', { class: 'tr-crow tr-krow' },
             H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, le, li, c.lm), c.ls),
-            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di, c.dm), c.ds)));
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di, c.dm), c.ds));
+          grid.append(...helpFor(k, r, c), krow);
           return c;
         });
         add.disabled = links.length >= MAX_LINKS;
         rem.disabled = links.length <= MIN_LINKS;
         refresh();
       }
+      /** Строка над звеном: «Подсказка» и «Ответ»; под ней — подсказки и карточка «Ваш вариант | Ответ». */
+      function helpFor(k, r, c) {
+        if (!ans) return [];
+        const label = H('span', { class: 'tr-chelp-l' }, W.helpLink(k + 1));
+        if (k >= ans.links.length) {
+          // цепочка ученика длиннее разложения: ответа для этого звена нет
+          const all = H('button', { type: 'button', class: 'tr-link' }, icon('arrow'), W.helpInsertAll);
+          all.addEventListener('click', insertAll);
+          return [H('div', { class: 'tr-chelp' }, label, H('span', { class: 'tr-chelp-note' }, W.helpTooMany(ans.depth)), all)];
+        }
+        const a = ans.links[k];
+        const body = H('div', { class: 'tr-chelp-body', id: 'tr-chelp-' + k, 'aria-live': 'polite' });
+        const hb = H('button', { type: 'button', class: 'tr-link tr-chelp-hint', title: W.helpHintTitle, 'aria-controls': body.id }, icon('spark'), H('span'));
+        const ab = H('button', { type: 'button', class: 'tr-link tr-chelp-ans', title: W.helpAnswerTitle, 'aria-controls': body.id }, icon('book'), H('span'));
+        // карточка ответа: слева вариант ученика (обновляет refresh), справа ответ
+        const row = (lhs, tex) => {
+          const el = H('div', { class: 'tr-cans-f' });
+          MC.math.set(el, lhs + ' = ' + tex);
+          return el;
+        };
+        c.mine = H('div', { class: 'tr-cans-col mine' });
+        c.above = H('p', { class: 'tr-cans-above', hidden: true }, W.helpAbove);
+        const put = MC.ui.button(W.helpInsert, { small: true, icon: 'arrow' });
+        put.title = W.helpInsertTitle;
+        put.addEventListener('click', () => {
+          links[k] = { e: local(a.e), d: local(a.d) };
+          c.li.value = links[k].e;
+          c.di.value = links[k].d;
+          save();
+          refresh();
+          MC.ui.toast(W.helpInserted);
+        });
+        const all = H('button', { type: 'button', class: 'tr-link', hidden: true }, icon('arrow'), W.helpInsertAll);
+        all.addEventListener('click', insertAll);
+        c.all = all;
+        const card = H('div', { class: 'tr-cans' },
+          c.mine,
+          H('div', { class: 'tr-cans-col right' }, H('span', { class: 'tr-cans-h' }, W.helpRight), row(r.out, a.etex), row(r.dtex, a.dtex)),
+          H('div', { class: 'tr-cans-foot' }, put, all, c.above));
+        function render() {
+          const level = Math.min(2, view.h[k] || 0);
+          hb.lastChild.textContent = level ? W.helpMore : W.helpHint;
+          hb.hidden = level >= 2;
+          hb.setAttribute('aria-expanded', String(level > 0));
+          const open = view.a.has(k);
+          ab.lastChild.textContent = open ? W.helpHideAnswer : W.helpAnswer;
+          ab.setAttribute('aria-expanded', String(open));
+          const parts = a.hints.slice(0, level).map((t) => mathText('p', { class: 'tr-chelp-text' }, t));
+          if (open) parts.push(card);
+          body.replaceChildren(...parts);
+          body.hidden = !parts.length;
+          c.open = open;
+        }
+        hb.addEventListener('click', () => {
+          view.h[k] = Math.min(2, (view.h[k] || 0) + 1);
+          record('h', k, view.h[k]);
+          render();
+        });
+        ab.addEventListener('click', () => {
+          if (view.a.has(k)) view.a.delete(k);
+          else {
+            view.a.add(k);
+            record('a', k, 1);
+          }
+          render();
+          if (view.a.has(k)) refresh();
+        });
+        render();
+        return [H('div', { class: 'tr-chelp' }, label, hb, ab), body];
+      }
+
+      /** «Ваш вариант» в открытых карточках ответа: формулы ученика и отметка, совпадают ли они с ответом. */
+      function refreshMine(r) {
+        if (!ans) return;
+        const cmp = ans.links.map((_, k) => compareLink(p, ans, k, links[k]));
+        cells.forEach((c, k) => {
+          if (!c.open || !c.mine) return;
+          const row = r.rows[k];
+          const item = (lhs, res, raw, s) => {
+            const el = H('div', { class: 'tr-cans-f' });
+            const v = String(raw || '').trim();
+            if (!v) el.append(H('span', { class: 'tr-cans-empty' }, W.helpEmpty));
+            else if (res.status === 'parse' || !res.tex) el.append(H('code', null, v));
+            else MC.math.set(el, lhs + ' = ' + res.tex);
+            const tag = s === 'same' ? W.helpSame : s === 'diff' ? W.helpDiff : s === 'parse' ? W.helpParse : '';
+            return tag ? H('div', { class: 'tr-cans-row' }, el, H('span', { class: 'tr-cans-tag', 'data-s': s }, s === 'same' ? icon('check') : null, tag)) : el;
+          };
+          c.mine.replaceChildren(H('span', { class: 'tr-cans-h' }, W.helpMine),
+            item(row.out, row.link, links[k].e, cmp[k].e), item(row.dtex, row.der, links[k].d, cmp[k].d));
+          // звенья выше записаны иначе — ответ этого звена дан для другого разложения
+          const differs = cmp.slice(0, k).some((x) => x.e === 'diff' || x.e === 'parse');
+          c.above.hidden = !differs;
+          c.all.hidden = !differs && links.length === ans.depth;
+        });
+      }
+
       function refresh() {
         const r = checkChain(p, links, lang);
+        refreshMine(r);
         const okChain = r.compose.status === 'ok';
         r.rows.forEach((row, k) => {
           setMark(cells[k].lm, cells[k].ls, row.link, row.link.status === 'ok' && !okChain ? 'neutral' : null);

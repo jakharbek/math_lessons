@@ -12,6 +12,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -474,6 +475,69 @@ try {
   await P.fill('.tr-input', '?');
   assert.equal(await P.evaluate(() => document.querySelector('dialog.tr-keys-dlg').open), false, '«?» в поле ответа — просто символ');
   ok('справка о клавишах: по «?» вне поля ввода и кнопкой «Клавиши»; Esc закрывает');
+
+  /* 8г. Резервная копия: сохранить в файл → очистить → загрузить → отменить */
+  assert.ok(!/null|undefined/.test(await P.textContent('.trainer-hero')), 'в шапке нет «null»');
+  const pills = await P.locator('.tr-pill').count();
+  const solvedBefore = await P.textContent('.tr-stats');
+  const [dl] = await Promise.all([P.waitForEvent('download'), P.click('.tr-backup button:has-text("Сохранить в файл")')]);
+  assert.match(dl.suggestedFilename(), /^chain-rule-\d{4}-\d\d-\d\d\.json$/);
+  const file = path.join(os.tmpdir(), 'qa-trainer-backup.json');
+  await dl.saveAs(file);
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(saved.problems.length, pills);
+  await P.setInputFiles('.tr-backup input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"чужой"}') });
+  await P.waitForSelector('.tr-backup-st:has-text("не файл тренажёра")');
+  assert.equal(await P.locator('.tr-pill').count(), pills, 'чужой файл ничего не меняет');
+  await P.click('.tr-strip button:has-text("Очистить список")');
+  await P.waitForFunction(() => !document.querySelector('.tr-pill'));
+  await P.evaluate(() => {
+    const st = MC.trainer.chainRule.store();
+    st.stats.solved = { 1: 0, 2: 0, 3: 0 };
+  });
+  await P.setInputFiles('.tr-backup input[type=file]', file);
+  await P.waitForSelector('.tr-msg:has-text("загружена из файла")');
+  assert.equal(await P.locator('.tr-pill').count(), pills, 'примеры вернулись');
+  assert.equal(await P.textContent('.tr-stats'), solvedBefore, 'счёт вернулся');
+  assert.equal(await P.locator('.tr-backup-st').textContent(), '', 'сообщение об ошибке убрано');
+  assert.equal(await P.locator('#tr-order > .tr-card').count(), 1, 'карточка заказа одна');
+  await P.click('.tr-msg .tr-undo');
+  await P.waitForFunction(() => !document.querySelector('.tr-pill'));
+  ok('резервная копия: файл с примерами и счётом, чужой файл отклонён, загрузка и «Отменить»');
+  await P.setInputFiles('.tr-backup input[type=file]', file);
+  await P.waitForSelector('.tr-pill');
+
+  /* 8д. Помощь по звеньям: «Подсказка» и «Ответ» над каждым звеном, «Подставить» */
+  const ci = await P.evaluate(() => {
+    const T = MC.trainer.chainRule._pure;
+    return MC.trainer.chainRule.store().problems.findIndex((q) => !q.exam && T.chainPlan(q));
+  });
+  assert.ok(ci >= 0, 'в серии есть пример-цепочка');
+  await P.click('.tr-pill >> nth=' + ci);
+  if (await P.locator('.tr-pfoot button:has-text("Решить заново")').count()) await P.click('.tr-pfoot button:has-text("Решить заново")');
+  await P.waitForSelector('#tr-tab-chain');
+  if ((await P.getAttribute('#tr-tab-chain', 'aria-selected')) !== 'true') await P.click('#tr-tab-chain');
+  await P.waitForSelector('#tr-panel-chain .tr-chelp');
+  const nLinks = await P.locator('#tr-panel-chain .tr-krow').count();
+  assert.equal(await P.locator('#tr-panel-chain .tr-chelp').count(), nLinks, 'над каждым звеном — строка помощи');
+  await P.locator('.tr-chelp-hint').first().click();
+  await P.waitForSelector('#tr-chelp-0 .tr-chelp-text .katex');
+  assert.match(await P.textContent('.tr-chelp-hint >> nth=0'), /Ещё подсказка/);
+  await P.locator('.tr-chelp-hint').first().click();
+  assert.equal(await P.locator('#tr-chelp-0 .tr-chelp-text').count(), 2, 'вторая подсказка — как взять производную');
+  assert.equal(await P.locator('.tr-chelp-hint >> nth=0').isHidden(), true, 'подсказки кончились — кнопка скрыта');
+  for (let k = 0; k < nLinks; k++) {
+    await P.locator('.tr-chelp-ans').nth(k).click();
+    await P.waitForSelector('#tr-chelp-' + k + ' .tr-cans');
+    assert.match(await P.textContent('#tr-chelp-' + k + ' .tr-cans-col.mine'), /Ваш вариант/);
+    await P.click('#tr-chelp-' + k + ' .tr-cans-foot button:has-text("Подставить")');
+  }
+  await P.waitForSelector('#tr-panel-chain .tr-compose[data-s="ok"]');
+  assert.equal(await P.locator('#tr-panel-chain .tr-cans-tag[data-s="same"]').count(), 2 * nLinks, 'ваш вариант совпадает с ответом');
+  const help = await P.evaluate(() => { const s = MC.trainer.chainRule.store(); return s.problems.find((q) => q.id === s.cur).st.help; });
+  assert.deepEqual(Object.keys(help.a).length, nLinks);
+  assert.equal(help.h[0], 2);
+  ok('помощь по звеньям: две подсказки, ответ рядом с вариантом ученика, «Подставить» — цепочка верна');
   const overflow2 = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow2 <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow2);
   assert.deepEqual(off.errors, []);

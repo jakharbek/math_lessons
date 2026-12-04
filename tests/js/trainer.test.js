@@ -444,3 +444,128 @@ test('список по фильтру; дни подряд и ключ дня �
   assert.equal(T.dayStreak({}, t), 0);
   for (const L of ['ru', 'en', 'uz']) assert.equal(T.STR[L].flow.keysList.length, T.STR.ru.flow.keysList.length, L);
 });
+
+test('резервная копия: файл → та же тренировка; набор — по ключу на языке страницы, ИИ — с проверкой', () => {
+  const bank = T.bankProblems('ru').slice(0, 2);
+  const ai = T.validate(sample(), 'ru', { source: 'ai', id: 'a1' }).problem;
+  bank[0].st = { status: 'solved', attempts: 2, wrong: 1, hints: 0, layers: false, solution: false, draft: 'u = 4x', input: '4cos(4x)',
+    history: [{ input: 'cos(4x)', ok: false }, { input: '4cos(4x)', ok: true }], chain: { links: [{ e: 'sin(u)', d: 'cos(u)' }] }, lines: ['4cos 4x'], cats: { inner: 1 } };
+  bank[1].batch = 2;
+  ai.batch = 2;
+  ai.exam = true;
+  const store = {
+    problems: [bank[0], bank[1], ai], cur: ai.id, order: Object.assign({}, T.DEFAULT_ORDER, { level: 3, topics: ['trig'] }),
+    stats: { solved: { 1: 4, 2: 1, 3: 0 }, shown: 1, streak: 2, best: 3, mistakes: { inner: 2 }, days: { '2026-12-03': 2 }, exams: [{ at: 1, level: 2, right: 2, total: 3, ms: 60000 }] },
+    prefs: Object.assign({}, T.PREF_DEFAULTS, { goal: 10, tab: 'lines' }),
+  };
+  const text = JSON.stringify(T.backupData(store, 'ru', 123));
+  const r = T.restoreData(text, 'ru');
+  assert.ok(r);
+  assert.equal(r.skipped, 0);
+  assert.equal(r.lang, 'ru');
+  const s = r.store;
+  assert.deepEqual(s.problems.map((p) => p.key || p.fn.expr), [bank[0].key, bank[1].key, 'sin(x^2)']);
+  assert.equal(s.cur, s.problems[2].id, 'текущий пример тот же');
+  assert.deepEqual(s.problems[0].st, Object.assign({}, bank[0].st, { layers: false, solution: false }));
+  assert.equal(s.problems[1].batch, 2);
+  assert.equal(s.problems[2].exam, true);
+  assert.deepEqual(s.stats, store.stats);
+  assert.equal(s.order.level, 3);
+  assert.deepEqual(s.order.topics, ['trig']);
+  assert.equal(s.prefs.goal, 10);
+  assert.equal(s.prefs.tab, 'lines');
+  // пример из набора на другом языке — из набора этого языка
+  const en = T.restoreData(text, 'en');
+  assert.equal(en.lang, 'ru');
+  assert.equal(en.store.problems[0].title, T.bankProblems('en').find((p) => p.key === bank[0].key).title);
+});
+
+test('резервная копия: чужой или испорченный файл не ломает тренажёр', () => {
+  assert.equal(T.restoreData('не JSON', 'ru'), null);
+  assert.equal(T.restoreData('{"format":"other","problems":[]}', 'ru'), null);
+  assert.equal(T.restoreData(JSON.stringify({ format: 'mc-trainer-backup', trainer: 'other', problems: [] }), 'ru'), null);
+  const bad = sample();
+  bad.answer.expr = 'cos(x^2)'; // неверная производная
+  const raw = {
+    format: 'mc-trainer-backup', trainer: 'chain-rule', v: 1, cur: 'x',
+    problems: [Object.assign(sample(), { st: { status: 'hacked', attempts: -5, history: [1, { input: 7 }, { input: 'x', ok: 1 }], chain: 'нет', lines: [1, 'a'], cats: { inner: 2, evil: 9 }, last: 'x' } }), bad, { bank: 'нет-такого' }, null],
+    order: { level: 9, count: 100, mode: 'x', kinds: ['nope'], topics: ['trig', 5], custom: 42, wishes: 'да' },
+    stats: { solved: { 1: 'много', 2: 3 }, streak: -1, mistakes: { inner: 1, evil: 5 }, days: { '2026-12-01': 1, bad: 3 }, exams: [{ level: 7, right: 'x' }, 5] },
+    prefs: { goal: '7', work: false, evil: true },
+  };
+  const r = T.restoreData(JSON.stringify(raw), 'ru');
+  assert.equal(r.skipped, 3, 'неверный пример, неизвестный ключ и пустое место отброшены');
+  const p = r.store.problems[0];
+  assert.equal(r.store.cur, p.id);
+  assert.deepEqual(p.st, { status: 'new', attempts: 0, wrong: 0, hints: 0, draft: '', input: '', layers: false, solution: false, history: [{ input: 'x', ok: true }], lines: ['', 'a'], cats: { inner: 2 } });
+  const o = r.store.order;
+  assert.deepEqual([o.level, o.count, o.mode, o.kinds, o.topics, o.custom, o.wishes], [1, 3, 'train', ['derivative'], [], null, 'да']);
+  const st = r.store.stats;
+  assert.deepEqual(st.solved, { 1: 0, 2: 3, 3: 0 });
+  assert.equal(st.streak, 0);
+  assert.deepEqual(st.mistakes, { inner: 1 });
+  assert.deepEqual(st.days, { '2026-12-01': 1 });
+  assert.deepEqual(st.exams, [{ at: 0, level: 1, right: 0, total: 0, ms: 0 }]);
+  assert.equal(r.store.prefs.goal, 5, 'строка вместо числа — по умолчанию');
+  assert.equal(r.store.prefs.work, false);
+  assert.ok(!('evil' in r.store.prefs));
+});
+
+test('звенья цепочки: разложение, ответ и подсказки проверены для всего набора на трёх языках', () => {
+  let chains = 0;
+  for (const L of LANGS) {
+    for (const p of T.bankProblems(L)) {
+      const plan = T.chainPlan(p);
+      if (!plan) {
+        assert.ok(['l2-product-gauss', 'l3-product-sin-cube', 'l3-quotient-exp'].includes(p.key), p.key + ': не цепочка — только произведение или частное');
+        continue;
+      }
+      chains++;
+      for (let n = T.MIN_LINKS; n <= T.MAX_LINKS; n++) {
+        const a = T.chainAnswer(p, n, L);
+        assert.ok(a, p.key + ' n=' + n);
+        assert.equal(a.full.length, a.depth);
+        assert.equal(a.links.length, n > a.depth ? a.depth - 1 : n);
+        // полный ответ — верная цепочка по той же проверке, что у ученика
+        const chk = T.checkChain(p, a.full, L);
+        assert.equal(chk.compose.status, 'ok', p.key);
+        assert.ok(chk.rows.every((r) => r.der.status === 'ok'), p.key);
+        for (const l of a.links) {
+          assert.equal(l.hints.length, 2);
+          if (L !== 'ru') assert.ok(!/[а-яё]/i.test(l.hints.join(' ')), p.key + ' ' + L + ': ' + l.hints.join(' '));
+        }
+      }
+    }
+  }
+  assert.ok(chains >= 3 * 24, 'цепочек: ' + chains);
+  const p = T.bankProblems('ru').find((q) => q.key === 'l1-reciprocal-square');
+  assert.deepEqual(T.chainAnswer(p, 2, 'ru').full.map((l) => l.e + ' | ' + l.d), ['1/u^2 | -2/u^3', '4x + 1 | 4'], 'деление на степень — одно звено');
+});
+
+test('звенья цепочки: сравнение варианта ученика с ответом и звёзды за помощь', () => {
+  const p = T.bankProblems('ru').find((q) => q.key === 'l2-exp-sin'); // e^(sin(2x)): e^u, u = sin v, v = 2x
+  const a = T.chainAnswer(p, 3, 'ru');
+  assert.deepEqual(a.full.map((l) => l.e), ['e^u', 'sin(v)', '2x']);
+  assert.deepEqual(T.compareLink(p, a, 1, { e: 'sin(v)', d: 'cos(v)' }), { e: 'same', d: 'same' });
+  assert.deepEqual(T.compareLink(p, a, 1, { e: 'sin(2v)', d: 'cos(' }), { e: 'diff', d: 'parse' });
+  assert.deepEqual(T.compareLink(p, a, 2, { e: 'x+x', d: '' }), { e: 'same', d: 'empty' });
+  // короче разложения: последнее звено — всё, что внутри
+  const two = T.chainAnswer(p, 2, 'ru');
+  assert.deepEqual(two.links.map((l) => l.e), ['e^u', 'sin(2x)']);
+  assert.equal(two.links[1].d, '2cos(2x)');
+  // длиннее разложения: ответа для лишних звеньев нет, есть вся цепочка
+  const four = T.chainAnswer(p, 4, 'ru');
+  assert.equal(four.links.length, 2);
+  assert.equal(four.full.length, 3);
+  // звёзды: подсказка к звену — как «Звенья цепочки», ответ звена — ещё звезда
+  const st = { status: 'solved', wrong: 0, hints: 0 };
+  assert.equal(T.starsFor(st), 3);
+  assert.equal(T.starsFor(Object.assign({}, st, { help: { h: { 0: 1 }, a: {} } })), 2);
+  assert.equal(T.starsFor(Object.assign({}, st, { layers: true, help: { h: { 0: 2 }, a: {} } })), 2);
+  assert.equal(T.starsFor(Object.assign({}, st, { help: { h: {}, a: { 1: 1 } } })), 2);
+  assert.equal(T.starsFor(Object.assign({}, st, { help: { h: { 0: 1 }, a: { 1: 1 } } })), 1);
+  // наставник видит, какие подсказки открыты
+  const q = Object.assign({}, p, { st: { chain: { links: [{ e: 'e^u', d: '' }, { e: '', d: '' }] }, help: { h: { 0: 1 }, a: { 1: 1 } } } });
+  assert.match(T.workText(q, 'ru'), /подсказки к звеньям: 1\./);
+  assert.match(T.workText(q, 'ru'), /ответы звеньев: 2\./);
+});
