@@ -367,6 +367,38 @@ try {
   assert.equal(await off.page.getAttribute('.tr-pill[aria-current="true"]', 'data-status'), 'shown');
   ok('без сервера: подсказка, встроенный набор, решение по шаблону; 390 px без прокрутки');
   await shot(off.page, 'trainer-offline-390', true);
+
+  /* 8а. Контрольная: ответы записываются без проверки, проверка — все сразу; «Отменить» после очистки */
+  const P = off.page;
+  await P.click('.tr-order-mini button:has-text("Настроить")');
+  await P.click('.tr-seg button:has-text("Контрольная")');
+  assert.match(await P.textContent('.tr-order-sum'), /контрольная/);
+  await P.click('.tr-actions button:has-text("встроенного набора")');
+  await P.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 6);
+  assert.ok(await P.locator('.tr-phead .tr-tag.exam').count(), 'метка «Контрольная»');
+  assert.ok(await P.locator('.tr-timer').count(), 'время идёт');
+  for (const sel of ['.tr-work', '.tr-step', '.tr-pfoot button:has-text("Спросить наставника")', '.tr-pfoot button:has-text("Похожий пример")']) assert.equal(await P.locator(sel).count(), 0, sel);
+  await P.fill('.tr-input', '1');
+  await P.press('.tr-input', 'Enter');
+  await P.waitForSelector('.tr-fb.info');
+  assert.equal(await P.getAttribute('.tr-pill[aria-current="true"]', 'data-status'), 'answered');
+  assert.equal(await P.locator('.tr-fb.bad, .tr-fb.ok').count(), 0, 'верно ли — не сказано');
+  await shot(P, 'trainer-exam-390', true);
+  await P.click('.tr-pfoot button:has-text("Завершить контрольную")');
+  await P.waitForSelector('.tr-summary');
+  assert.match(await P.textContent('.tr-summary'), /Контрольная: верно 0 из 3 · время \d+:\d\d/);
+  assert.match(await P.textContent('.tr-feedback'), /Ваш ответ на контрольной/);
+  assert.equal(await P.getAttribute('.tr-pill >> nth=3', 'data-status'), 'shown');
+  assert.ok(await P.locator('.tr-step, .tr-reveal.sol').count(), 'после контрольной открыты решение и помощь');
+  ok('контрольная: без подсказок и наставника, ответ записан без оценки, проверка всех сразу со временем');
+  await P.click('.tr-strip button:has-text("Очистить список")');
+  await P.waitForSelector('.tr-undo');
+  assert.equal(await P.locator('.tr-pill').count(), 0);
+  await P.click('.tr-undo');
+  await P.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 6);
+  ok('«Очистить список» без вопроса, с «Отменить»: примеры вернулись');
+  const overflow2 = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow2 <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow2);
   assert.deepEqual(off.errors, []);
   await off.ctx.close();
 

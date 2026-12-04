@@ -117,3 +117,26 @@ test('substitute: подстановка выражения вместо пер�
   const c = E.compile(E.toText(s), ['x']);
   near(c.eval({ x: 1 }), 5 * 256);
 });
+
+test('запись TeX (скопированная из ответа наставника) понимается как обычная формула', () => {
+  const same = (tex, plain, vars = ['x']) => {
+    const a = E.compile(tex, vars);
+    const b = E.compile(plain, vars);
+    assert.ok(a.ok, tex + ': ' + (a.error && a.error.code));
+    assert.ok(E.equivalent(a.eval, b.eval, { x: [0.2, 3] }).ok, tex + ' = ' + plain);
+  };
+  same('\\frac{2x}{x^2+1}', '2x/(x^2+1)');
+  same('\\dfrac{1}{x}', '1/x');
+  same('\\frac{\\frac{1}{x}}{2}', '1/(2x)');
+  same('\\sqrt{x+1}', 'sqrt(x+1)');
+  same('\\sqrt[3]{x}', 'x^(1/3)');
+  same('3e^{\\sin 3x}\\cos 3x', '3 e^(sin(3x)) cos(3x)');
+  same('\\left(x+1\\right)^{2}', '(x+1)^2');
+  same('2x\\cdot\\cos x^2', '2x cos(x^2)');
+  same('\\sin^2 x', 'sin(x)^2');
+  same('\\operatorname{tg} x', 'tan(x)');
+  same('\\pi x', 'pi*x');
+  same('\\ln|x|', 'ln(abs(x))');
+  same('ln|x| + 1', 'ln(abs(x)) + 1');
+  assert.equal(E.fromTeX('2x+1'), '2x+1', 'без TeX — без изменений');
+});

@@ -369,3 +369,34 @@ test('решить заново и повторение: всё, что выда
   assert.equal(T.needsReview({ st: { status: 'tried', wrong: 1 } }), false);
   assert.equal(T.needsReview({}), false);
 });
+
+test('контрольная: ответы проверяются все сразу; наставник не получает эталон, пока она идёт', () => {
+  const mk = (id, input) => {
+    const p = T.validate(sample(), 'ru', { id }).problem;
+    p.mistakes[0].code = 'inner';
+    p.exam = true;
+    p.examStart = 1000;
+    p.st = { status: input ? 'answered' : 'new', attempts: 0, wrong: 0, hints: 0, examInput: input };
+    return p;
+  };
+  const list = [mk('e1', '2x cos(x^2)'), mk('e2', 'cos(x^2)'), mk('e3', '')];
+  const ctx = T.contextText(list, 'e1', 'ru');
+  assert.ok(!ctx.includes('2x\\cos x^2'), 'эталон скрыт');
+  assert.ok(ctx.includes('Идёт контрольная') && ctx.includes('\\sin x^2'));
+  for (const L of ['en', 'uz']) assert.ok(!/[а-яё]/i.test(T.contextText(list, 'e2', L).replace(/«[^»]*»/g, '')), L);
+  const r = T.gradeExam(list, 'ru', 1000 + 125000);
+  assert.deepEqual([r.right, r.total, r.ms], [1, 3, 125000]);
+  assert.deepEqual(r.cats, { inner: 1 });
+  assert.equal(list[0].st.status, 'solved');
+  assert.equal(T.starsFor(list[0].st), 3);
+  assert.equal(list[1].st.status, 'shown');
+  assert.equal(list[1].st.solution, true);
+  assert.deepEqual(list[1].st.exam, { input: 'cos(x^2)', ok: false });
+  assert.equal(list[2].st.exam.ok, false);
+  assert.equal(list[2].st.wrong, 0);
+  assert.ok(list.every((p) => p.examDone === 126000));
+  assert.ok(T.contextText(list, 'e1', 'ru').includes('2x\\cos x^2'), 'после контрольной эталон снова у наставника');
+  assert.equal(T.fmtDur(125000), '2:05');
+  assert.equal(T.fmtDur(3725000), '1:02:05');
+  assert.equal(T.fmtDur(0), '0:00');
+});
