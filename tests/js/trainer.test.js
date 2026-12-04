@@ -400,3 +400,32 @@ test('контрольная: ответы проверяются все сра�
   assert.equal(T.fmtDur(3725000), '1:02:05');
   assert.equal(T.fmtDur(0), '0:00');
 });
+
+test('ссылка на серию: те же примеры у получателя, набор — на его языке, содержимое ссылки проверяется заново', () => {
+  const bank = T.bankProblems('ru');
+  // пример «от ИИ»: в ссылке условие и эталон, без хода решения ученика
+  const ai = bank.slice(0, 8).map((b) => Object.assign({}, b, { source: 'ai', st: { status: 'solved', draft: 'СЕКРЕТ', history: [{ input: 'x' }] } }));
+  const code = T.encodeShare(ai, 'exam');
+  assert.match(code, /^[A-Za-z0-9_-]+$/, 'только символы адреса');
+  const d = T.decodeShare(code, 'ru');
+  assert.equal(d.mode, 'exam');
+  assert.equal(d.skipped, 0);
+  assert.equal(d.problems.length, 8);
+  d.problems.forEach((p, k) => {
+    for (const f of ['fn', 'answer', 'point', 'value', 'kind', 'level', 'wrt']) assert.deepEqual(p[f], ai[k][f], k + ': ' + f);
+    assert.equal(p.st, undefined, 'ход решения не передаётся');
+    assert.equal(p.shared, true);
+  });
+  assert.ok(!Buffer.from(code, 'base64').toString('utf8').includes('СЕКРЕТ'));
+  // из набора — только ключ; у получателя на английском
+  const b = T.decodeShare(T.encodeShare(bank.slice(0, 3)), 'en');
+  assert.equal(b.mode, 'train');
+  assert.deepEqual(b.problems.map((p) => p.key), bank.slice(0, 3).map((p) => p.key));
+  assert.ok(b.problems.every((p) => !/[а-яё]/i.test(p.title)));
+  // подменённый пример (неверный эталон) отбрасывается, мусор не читается
+  const bad = Object.assign({}, ai[0], { answer: { tex: '0', expr: '0' } });
+  const r = T.decodeShare(T.encodeShare([bad, ai[1]]), 'ru');
+  assert.equal(r.problems.length, 1);
+  assert.equal(r.skipped, 1);
+  for (const junk of ['', '!!!', 'aGVsbG8', 'x'.repeat(70000)]) assert.equal(T.decodeShare(junk, 'ru'), null, JSON.stringify(junk.slice(0, 10)));
+});
