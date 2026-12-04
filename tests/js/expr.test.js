@@ -96,3 +96,24 @@ test('ГПСЧ и точки детерминированы', () => {
   assert.equal(E.seedOf('abc'), E.seedOf('abc'));
   assert.notEqual(E.seedOf('abc'), E.seedOf('abd'));
 });
+
+test('toText: выражение обратно в строку, которую понимает compile', () => {
+  const cases = ['5(3x+1)^4*3', '-(x+1)', 'e^(-2x)', '(sin(3x))^2', '1/(4x+1)^2', 'x/(2x)', '2^3^2', '(2^3)^2', 'x - -x', 'e^x/(1+e^(2x))', '|x-1|', 'sqrt(sin(x))', '-3x', 'x^(1/2)'];
+  for (const src of cases) {
+    const a = E.compile(src, ['x']);
+    const text = E.toText(a.ast);
+    const b = E.compile(text, ['x']);
+    assert.ok(b.ok, src + ' → ' + text);
+    assert.ok(E.equivalent(a.eval, b.eval, { x: [0.3, 2] }).ok, src + ' → ' + text);
+  }
+  assert.equal(E.toText(E.compile('5(3x+1)^4*3', ['x']).ast), '5(3x + 1)^4 · 3');
+});
+
+test('substitute: подстановка выражения вместо переменной — в скобках, где нужно', () => {
+  const outer = E.compile('5u^4', ['u']).ast;
+  const inner = E.compile('3x+1', ['x']).ast;
+  const s = E.substitute(outer, { u: inner });
+  assert.equal(E.toText(s), '5(3x + 1)^4');
+  const c = E.compile(E.toText(s), ['x']);
+  near(c.eval({ x: 1 }), 5 * 256);
+});

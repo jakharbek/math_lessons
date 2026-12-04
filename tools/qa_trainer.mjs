@@ -164,7 +164,61 @@ try {
   assert.equal(await page.locator('.tr-pill').count(), 2);
   ok('ИИ прислал 2 примера; ошибочный ушёл на исправление и вернулся верным');
 
-  /* 2. Решение */
+  /* 2. Ход решения: цепочка звеньев */
+  const chain = '#tr-panel-chain';
+  assert.ok(await page.isVisible(chain), 'вкладка «Цепочка» открыта по умолчанию');
+  const linkIn = (k) => page.locator(chain + ' .tr-crow').nth(k).locator('.tr-field').nth(0);
+  const derIn = (k) => page.locator(chain + ' .tr-crow').nth(k).locator('.tr-field').nth(1);
+  const markOf = (k, d) => page.locator(chain + ' .tr-crow').nth(k).locator('.tr-mark').nth(d);
+  await linkIn(0).fill('e^x');
+  await page.waitForFunction(() => /через u/.test(document.querySelector('#tr-panel-chain .tr-crow .tr-csub').textContent));
+  ok('цепочка: во внешнем звене x не принимается — подсказка «запишите через u»');
+  await linkIn(0).fill('e^u');
+  await derIn(0).fill('e^u');
+  await linkIn(1).fill('sin(3x)');
+  await derIn(1).fill('cos(3x)');
+  await page.waitForFunction(() => document.querySelector('#tr-panel-chain .tr-compose').dataset.s === 'ok');
+  assert.equal(await markOf(0, 1).getAttribute('data-s'), 'ok');
+  assert.equal(await markOf(1, 1).getAttribute('data-s'), 'bad');
+  assert.match(await page.locator(chain + ' .tr-crow').nth(1).locator('.tr-csub').nth(1).textContent(), /производная звена равна/);
+  assert.equal(await page.isVisible(chain + ' .tr-asm'), false);
+  ok('цепочка: звенья собираются в функцию; неверная производная звена отмечена с примером точки');
+  // клавиатура вставляет в поле с курсором
+  await derIn(1).fill('');
+  await derIn(1).focus();
+  await page.click('.tr-key:has-text("cos")');
+  await page.keyboard.type('3x');
+  await page.click('.tr-key:has-text(")")');
+  await page.keyboard.type('*3');
+  assert.equal(await derIn(1).inputValue(), 'cos(3x)*3');
+  ok('клавиатура формул вставляет в поле, где стоит курсор');
+  await page.waitForSelector(chain + ' .tr-asm:not([hidden]) .katex');
+  await page.click(chain + ' .tr-asm button');
+  const moved = await page.inputValue('.tr-input');
+  assert.match(moved, /e\^\(sin\(3x\)\)/);
+  ok('цепочка верна: собранное произведение переносится в ответ (' + moved + ')');
+  await page.click(chain + ' button:has-text("Добавить звено")');
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 3);
+  assert.match(await page.textContent(chain + ' .tr-crow >> nth=1'), /v/);
+  await page.click(chain + ' button:has-text("Убрать нижнее звено")');
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
+  ok('звенья добавляются и убираются');
+
+  /* 3. Выкладки: строка, где появилась ошибка */
+  await page.click('#tr-tab-lines');
+  const line = (k) => page.locator('#tr-panel-lines .tr-lrow').nth(k);
+  await line(0).locator('.tr-field').fill('e^(sin(3x)) cos(3x) * 3');
+  await line(0).locator('.tr-field').press('Enter');
+  assert.equal(await page.locator('#tr-panel-lines .tr-lrow').count(), 2);
+  assert.equal(await line(1).locator('.tr-field').inputValue(), 'e^(sin(3x)) cos(3x) * 3');
+  await line(1).locator('.tr-field').fill('e^(sin(3x)) cos(3x)');
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-lines .tr-mark')[1].dataset.s === 'bad');
+  assert.equal(await line(0).locator('.tr-mark').getAttribute('data-s'), 'ok');
+  assert.match(await line(1).locator('.tr-csub').textContent(), /Ошибка появилась в этой строке/);
+  ok('выкладки: Enter копирует строку, отмечена строка, где появилась ошибка');
+  await shot(page, 'trainer-work');
+
+  /* 4. Ответ */
   await page.fill('.tr-input', 'cos(3x) e^(sin(3x))');
   await page.waitForSelector('.tr-preview .katex');
   ok('ввод показывается формулой');
@@ -172,25 +226,30 @@ try {
   await page.waitForSelector('.tr-fb.bad');
   assert.match(await page.textContent('.tr-fb.bad'), /Забыт множитель/);
   ok('неверный ответ: узнана типичная ошибка');
+  assert.equal(await page.locator('.tr-hist').count(), 1);
+  await page.fill('.tr-input', '');
+  await page.press('.tr-input', 'ArrowUp');
+  assert.equal(await page.inputValue('.tr-input'), 'cos(3x) e^(sin(3x))');
+  ok('история попыток: ↑ возвращает прошлый ответ');
   await page.click('.tr-step:has-text("Подсказка 1")');
   await page.waitForSelector('.tr-reveal');
   await page.click('.tr-step:has-text("Звенья цепочки")');
   await page.waitForSelector('table.tr-layers .katex');
   ok('подсказка и звенья цепочки открываются');
   await page.fill('.tr-input', '3 e^{sin 3x} cos 3x');
-  await page.click('button:has-text("Проверить")');
+  await page.click('.tr-input-wrap .b1');
   await page.waitForSelector('.tr-fb.ok');
   assert.equal(await page.getAttribute('.tr-pill >> nth=0', 'data-status'), 'solved');
   assert.ok(await page.locator('.tr-reveal.sol').count(), 'после решения видно эталонное решение');
+  assert.ok(await page.locator('.tr-pfoot button:has-text("Следующий пример")').count(), 'кнопка «Следующий пример»');
   ok('верный ответ в другой записи засчитан, пример решён');
   await shot(page, 'trainer-solved');
 
-  /* 3. Наставник видит пример; у каждого примера свой диалог */
-  if (!(await page.locator('.tr-draft[open]').count())) await page.click('.tr-draft > summary');
-  await page.fill('.tr-draft textarea', 'u = 3x, v = sin u');
-  await page.click('button:has-text("Спросить наставника")');
+  /* 5. Наставник видит пример и ход решения; у каждого примера свой диалог */
+  await page.click('#tr-tab-notes');
+  await page.fill('#tr-panel-notes textarea', 'u = 3x, v = sin u');
+  await page.click('button:has-text("Проверить ход с наставником")');
   await page.waitForSelector('.assistant:not([hidden])');
-  await page.click('.assistant-chip >> nth=0');
   await page.waitForFunction(() => document.querySelector('.assistant-msg.bot .assistant-answer strong'));
   const chat = requests[requests.length - 1];
   assert.equal(chat.stream, true);
@@ -200,27 +259,38 @@ try {
   assert.match(sys, /e\^\{\\sin 3x\}/);
   assert.match(sys, /u = 3x, v = sin u/);
   assert.match(sys, /статус — решён/);
-  ok('наставник получил пример, эталон, черновик и статус');
+  assert.match(sys, /Ход решения ученика/);
+  assert.match(sys, /звенья собираются в исходную функцию/);
+  assert.match(sys, /здесь появилась ошибка/);
+  ok('наставник получил пример, эталон, цепочку, выкладки, заметки и статус');
   await shot(page, 'trainer-tutor');
-  await page.click('.tr-pill >> nth=1');
+  await page.click('.tr-pfoot button:has-text("Следующий пример")');
   await page.waitForTimeout(200);
+  assert.equal(await page.getAttribute('.tr-pill[aria-current="true"]', 'data-status'), 'new');
   assert.equal(await page.locator('.assistant-msg').count(), 0, 'у второго примера — свой (пустой) диалог');
+  assert.equal(await page.inputValue('#tr-panel-notes textarea'), '', 'у второго примера свои заметки');
   await page.click('.tr-pill >> nth=0');
   await page.waitForTimeout(200);
   assert.ok((await page.locator('.assistant-msg').count()) >= 2, 'диалог первого примера сохранился');
-  ok('у каждого примера свой диалог');
+  ok('«Следующий пример» ведёт к нерешённому; у каждого примера свой диалог и ход решения');
   await page.keyboard.press('Escape');
 
-  /* 4. Перезагрузка: примеры и статус сохранились */
+  /* 6. Перезагрузка: примеры, статус и ход решения сохранились */
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tr-pill');
   assert.equal(await page.locator('.tr-pill').count(), 2);
   assert.equal(await page.getAttribute('.tr-pill >> nth=0', 'data-status'), 'solved');
-  ok('после перезагрузки всё на месте');
+  assert.equal(await page.inputValue('#tr-panel-notes textarea'), 'u = 3x, v = sin u');
+  await page.click('#tr-tab-chain');
+  assert.equal(await page.locator('#tr-panel-chain .tr-field').nth(3).inputValue(), 'cos(3x)*3');
+  await page.click('.tr-work-toggle');
+  assert.equal(await page.isVisible('#tr-panel-chain'), false);
+  await page.click('.tr-work-toggle');
+  ok('после перезагрузки всё на месте; ход решения сворачивается');
   assert.deepEqual(errors, []);
   await ctx.close();
 
-  /* 5. Без сервера: карточка и встроенный набор; узкий экран */
+  /* 7. Без сервера: карточка и встроенный набор; узкий экран */
   const off = await newPage('trainers/chain-rule/index.html', 'http://127.0.0.1:9', 390);
   await off.page.waitForSelector('.tr-server[data-status="offline"]');
   await off.page.click('button:has-text("Заказать примеры")');
@@ -238,7 +308,7 @@ try {
   assert.deepEqual(off.errors, []);
   await off.ctx.close();
 
-  /* 6. Переводы */
+  /* 8. Переводы */
   for (const L of ['en', 'uz']) {
     const t = await newPage(L + '/trainers/chain-rule/index.html', 'http://127.0.0.1:9');
     await t.page.click('.tr-actions .b2');

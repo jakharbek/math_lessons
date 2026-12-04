@@ -118,6 +118,42 @@
       ctxLayers: 'Звенья и их производные:', ctxSolution: 'Решение:', ctxMistakes: 'Типичные ошибки (неверные ответы):',
       ctxStudent: 'Ученик:', ctxStatus: (st, a, h) => 'статус — ' + st + '; ' + 'попыток: ' + a + '; открыто подсказок: ' + h,
       ctxLast: (inp, res) => 'последний ответ: ' + inp + ' — ' + res, ctxDraft: 'Черновик ученика:', ctxShownSol: 'Ученик уже открыл решение.',
+      work: {
+        title: 'Ход решения', toggle: 'Свернуть или развернуть ход решения',
+        tabs: { chain: 'Цепочка', lines: 'Выкладки', notes: 'Заметки' },
+        chainIntro: (first, last) => 'Разложите функцию на звенья: верхнее запишите через $' + first + '$, каждое следующее — через свою переменную, последнее — через $' + last + '$. Производную звена берите по его собственной переменной. Всё проверяется сразу, по мере ввода.',
+        linkPh: (v) => 'выражение через ' + v, derPh: (v) => 'производная по ' + v,
+        linkCol: 'Звено', derCol: 'Его производная',
+        addLink: 'Добавить звено', removeLink: 'Убрать нижнее звено',
+        composeOk: 'Звенья собираются обратно в исходную функцию — разложение верное.',
+        composeBad: (pt, a, b) => 'Звенья не собираются в исходную функцию: при ' + pt + ' цепочка даёт ' + a + ', а функция — ' + b + '.',
+        composeDomain: 'Не удаётся сравнить цепочку с функцией: в точках примера она не определена.',
+        composeWait: 'Заполните все звенья — тренажёр проверит, что они собираются обратно в исходную функцию.',
+        noVar: (v) => 'В звене нет ' + v + ' — цепочка рвётся.',
+        wrongVar: (x, v) => 'Здесь не должно быть ' + x + ': запишите звено через ' + v + '.',
+        derVar: (v) => 'Запишите производную звена через ' + v + ': звенья подставим при сборке.',
+        derWait: 'Сначала запишите само звено.', derWaitInner: 'Сначала запишите все звенья ниже.',
+        derBad: (v, val, num, given) => 'При ' + v + ' = ' + val + ' производная звена равна ' + num + ', а ваша формула даёт ' + given + '.',
+        derDomain: 'Не удаётся проверить: в точках цепочки формула не определена.',
+        assembled: 'Перемножаем производные звеньев и подставляем звенья обратно:',
+        toAnswer: 'Перенести в ответ', transferred: 'Перенесено в поле ответа: упростите, если хотите, и нажмите «Проверить».',
+        assembledValue: (pt) => 'Осталось подставить ' + pt + ' и посчитать число.',
+        linesIntro: 'Пишите производную строками: каждая следующая — преобразование предыдущей. Enter копирует строку ниже, Backspace в пустой строке удаляет её, Ctrl+Enter отправляет последнюю строку как ответ. Каждая строка проверяется — видно, где появилась ошибка.',
+        linePh: 'например, 5(3x+1)^4 · 3', lineNextPh: 'преобразуйте предыдущую строку',
+        lineOk: 'верно', lineOkValue: 'верное значение', lineApprox: 'верно с точностью до округления', lineBad: 'неверно',
+        lineBroke: 'Ошибка появилась в этой строке: предыдущая верна.',
+        lineFirstBad: 'Уже первая строка неверна — проверьте звенья и их производные во вкладке «Цепочка».',
+        addLine: 'Строка', lastToAnswer: 'Последнюю строку — в ответ', noLines: 'Выкладки пусты: напишите хотя бы одну строку.',
+        notesIntro: 'Свободные заметки — словами и формулами в $…$. Наставник видит их, когда вы его спрашиваете.',
+        askWork: 'Проверить ход с наставником',
+        askWorkText: 'Посмотрите мой ход решения: цепочку, выкладки и заметки. Всё ли верно? Если есть ошибка — укажите первое неверное место и почему, но готовый ответ не давайте.',
+        ctxHead: 'Ход решения ученика (отметки — проверка тренажёра):', ctxChain: 'Цепочка звеньев —',
+        ctxCompose: { ok: 'звенья собираются в исходную функцию', bad: 'звенья НЕ собираются в исходную функцию', wait: 'записаны не все звенья' },
+        ctxS: { ok: 'верно', approx: 'верно с округлением', bad: 'неверно', parse: 'не разобрано', wait: 'не проверено', empty: 'пусто' },
+        ctxLines: 'Выкладки (каждая строка должна равняться производной):', ctxFirstBad: 'здесь появилась ошибка',
+        history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
+        keysFor: 'Вставить в поле с курсором',
+      },
       resOk: 'верно', resBad: 'неверно', label: (n, f) => 'пример ' + n + ': ' + f,
     },
     en: {
@@ -211,6 +247,42 @@
       ctxLayers: 'Links and their derivatives:', ctxSolution: 'Solution:', ctxMistakes: 'Typical mistakes (wrong answers):',
       ctxStudent: 'Student:', ctxStatus: (st, a, h) => 'status: ' + st + '; attempts: ' + a + '; hints opened: ' + h,
       ctxLast: (inp, res) => 'last answer: ' + inp + ', ' + res, ctxDraft: 'Student’s scratch work:', ctxShownSol: 'The student has already opened the solution.',
+      work: {
+        title: 'Working', toggle: 'Collapse or expand the working',
+        tabs: { chain: 'Chain', lines: 'Steps', notes: 'Notes' },
+        chainIntro: (first, last) => 'Split the function into links: write the top one in terms of $' + first + '$, each next one in terms of its own variable, and the last one in terms of $' + last + '$. Differentiate each link with respect to its own variable. Everything is checked as you type.',
+        linkPh: (v) => 'expression in ' + v, derPh: (v) => 'derivative with respect to ' + v,
+        linkCol: 'Link', derCol: 'Its derivative',
+        addLink: 'Add a link', removeLink: 'Remove the bottom link',
+        composeOk: 'The links compose back into the original function: the decomposition is right.',
+        composeBad: (pt, a, b) => 'The links do not compose into the original function: at ' + pt + ' the chain gives ' + a + ' and the function gives ' + b + '.',
+        composeDomain: 'Cannot compare the chain with the function: it is undefined at the points of the problem.',
+        composeWait: 'Fill in all the links, and the page will check that they compose back into the original function.',
+        noVar: (v) => 'The link has no ' + v + ', so the chain is broken.',
+        wrongVar: (x, v) => 'There should be no ' + x + ' here: write the link in terms of ' + v + '.',
+        derVar: (v) => 'Write the derivative of the link in terms of ' + v + ': the links are substituted when the chain is assembled.',
+        derWait: 'Write the link itself first.', derWaitInner: 'Write all the links below first.',
+        derBad: (v, val, num, given) => 'At ' + v + ' = ' + val + ' the derivative of the link is ' + num + ', but your formula gives ' + given + '.',
+        derDomain: 'Cannot check: the formula is undefined at the points of the chain.',
+        assembled: 'Multiply the derivatives of the links and substitute the links back:',
+        toAnswer: 'Move to the answer', transferred: 'Moved to the answer box: simplify it if you like and press “Check”.',
+        assembledValue: (pt) => 'Now substitute ' + pt + ' and compute the number.',
+        linesIntro: 'Write the derivative line by line: each line transforms the previous one. Enter copies the line below, Backspace in an empty line deletes it, Ctrl+Enter sends the last line as your answer. Every line is checked, so you see where the mistake appeared.',
+        linePh: 'for example, 5(3x+1)^4 · 3', lineNextPh: 'transform the previous line',
+        lineOk: 'correct', lineOkValue: 'correct value', lineApprox: 'correct up to rounding', lineBad: 'wrong',
+        lineBroke: 'The mistake appeared in this line: the previous one is correct.',
+        lineFirstBad: 'The first line is already wrong: check the links and their derivatives on the “Chain” tab.',
+        addLine: 'Line', lastToAnswer: 'Last line to the answer', noLines: 'No steps yet: write at least one line.',
+        notesIntro: 'Free notes, in words and with formulas in $…$. The tutor sees them when you ask.',
+        askWork: 'Check my working with the tutor',
+        askWorkText: 'Please look at my working: the chain, the steps and the notes. Is everything right? If there is a mistake, point to the first wrong place and explain why, but do not give me the final answer.',
+        ctxHead: 'The student’s working (marks are the page’s checks):', ctxChain: 'Chain of links:',
+        ctxCompose: { ok: 'the links compose into the original function', bad: 'the links do NOT compose into the original function', wait: 'not all links are written' },
+        ctxS: { ok: 'correct', approx: 'correct up to rounding', bad: 'wrong', parse: 'not parsed', wait: 'not checked', empty: 'empty' },
+        ctxLines: 'Steps (each line must equal the derivative):', ctxFirstBad: 'the mistake appeared here',
+        history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
+        keysFor: 'Insert into the box with the cursor',
+      },
       resOk: 'correct', resBad: 'wrong', label: (n, f) => 'problem ' + n + ': ' + f,
     },
     uz: {
@@ -304,6 +376,42 @@
       ctxLayers: 'Bo‘g‘inlar va ularning hosilalari:', ctxSolution: 'Yechim:', ctxMistakes: 'Odatiy xatolar (noto‘g‘ri javoblar):',
       ctxStudent: 'O‘quvchi:', ctxStatus: (st, a, h) => 'holat — ' + st + '; urinishlar: ' + a + '; ochilgan maslahatlar: ' + h,
       ctxLast: (inp, res) => 'oxirgi javob: ' + inp + ' — ' + res, ctxDraft: 'O‘quvchining qoralamasi:', ctxShownSol: 'O‘quvchi yechimni allaqachon ochgan.',
+      work: {
+        title: 'Yechish jarayoni', toggle: 'Yechish jarayonini yig‘ish yoki ochish',
+        tabs: { chain: 'Zanjir', lines: 'Hisoblashlar', notes: 'Qaydlar' },
+        chainIntro: (first, last) => 'Funksiyani bo‘g‘inlarga ajrating: yuqorisini $' + first + '$ orqali, har bir keyingisini o‘z o‘zgaruvchisi orqali, oxirgisini $' + last + '$ orqali yozing. Har bir bo‘g‘in hosilasini uning o‘z o‘zgaruvchisi bo‘yicha oling. Hammasi yozish davomida darhol tekshiriladi.',
+        linkPh: (v) => v + ' orqali ifoda', derPh: (v) => v + ' bo‘yicha hosila',
+        linkCol: 'Bo‘g‘in', derCol: 'Uning hosilasi',
+        addLink: 'Bo‘g‘in qo‘shish', removeLink: 'Pastki bo‘g‘inni olib tashlash',
+        composeOk: 'Bo‘g‘inlar qaytadan dastlabki funksiyaga yig‘iladi — ajratish to‘g‘ri.',
+        composeBad: (pt, a, b) => 'Bo‘g‘inlar dastlabki funksiyaga yig‘ilmaydi: ' + pt + ' bo‘lganda zanjir ' + a + ' beradi, funksiya esa — ' + b + '.',
+        composeDomain: 'Zanjirni funksiya bilan solishtirib bo‘lmaydi: misol nuqtalarida u aniqlanmagan.',
+        composeWait: 'Barcha bo‘g‘inlarni to‘ldiring — mashq ular qaytadan dastlabki funksiyaga yig‘ilishini tekshiradi.',
+        noVar: (v) => 'Bo‘g‘inda ' + v + ' yo‘q — zanjir uziladi.',
+        wrongVar: (x, v) => 'Bu yerda ' + x + ' bo‘lmasligi kerak: bo‘g‘inni ' + v + ' orqali yozing.',
+        derVar: (v) => 'Bo‘g‘in hosilasini ' + v + ' orqali yozing: bo‘g‘inlar yig‘ishda qo‘yiladi.',
+        derWait: 'Avval bo‘g‘inning o‘zini yozing.', derWaitInner: 'Avval pastdagi barcha bo‘g‘inlarni yozing.',
+        derBad: (v, val, num, given) => v + ' = ' + val + ' bo‘lganda bo‘g‘in hosilasi ' + num + ' ga teng, formulangiz esa ' + given + ' beradi.',
+        derDomain: 'Tekshirib bo‘lmaydi: zanjir nuqtalarida formula aniqlanmagan.',
+        assembled: 'Bo‘g‘inlar hosilalarini ko‘paytiramiz va bo‘g‘inlarni qaytadan qo‘yamiz:',
+        toAnswer: 'Javobga o‘tkazish', transferred: 'Javob maydoniga o‘tkazildi: xohlasangiz soddalashtiring va «Tekshirish»ni bosing.',
+        assembledValue: (pt) => 'Endi ' + pt + ' ni qo‘yib, sonni hisoblash qoldi.',
+        linesIntro: 'Hosilani qatorma-qator yozing: har bir keyingi qator oldingisini o‘zgartiradi. Enter qatordan pastga nusxa oladi, bo‘sh qatordagi Backspace uni o‘chiradi, Ctrl+Enter oxirgi qatorni javob sifatida yuboradi. Har bir qator tekshiriladi — xato qayerda paydo bo‘lgani ko‘rinadi.',
+        linePh: 'masalan, 5(3x+1)^4 · 3', lineNextPh: 'oldingi qatorni o‘zgartiring',
+        lineOk: 'to‘g‘ri', lineOkValue: 'qiymat to‘g‘ri', lineApprox: 'yaxlitlash aniqligida to‘g‘ri', lineBad: 'noto‘g‘ri',
+        lineBroke: 'Xato shu qatorda paydo bo‘ldi: oldingisi to‘g‘ri.',
+        lineFirstBad: 'Birinchi qatorning o‘zi noto‘g‘ri — «Zanjir» varag‘ida bo‘g‘inlar va ularning hosilalarini tekshiring.',
+        addLine: 'Qator', lastToAnswer: 'Oxirgi qatorni javobga', noLines: 'Hisoblashlar bo‘sh: kamida bitta qator yozing.',
+        notesIntro: 'Erkin qaydlar — so‘zlar va $…$ ichidagi formulalar bilan. Ustoz ularni siz so‘raganingizda ko‘radi.',
+        askWork: 'Yechish jarayonini ustoz bilan tekshirish',
+        askWorkText: 'Yechish jarayonimni ko‘rib chiqing: zanjir, hisoblashlar va qaydlar. Hammasi to‘g‘rimi? Xato bo‘lsa, birinchi noto‘g‘ri joyni va nima uchunligini ko‘rsating, lekin tayyor javobni bermang.',
+        ctxHead: 'O‘quvchining yechish jarayoni (belgilar — mashq tekshiruvi):', ctxChain: 'Bo‘g‘inlar zanjiri —',
+        ctxCompose: { ok: 'bo‘g‘inlar dastlabki funksiyaga yig‘iladi', bad: 'bo‘g‘inlar dastlabki funksiyaga YIG‘ILMAYDI', wait: 'hamma bo‘g‘inlar yozilmagan' },
+        ctxS: { ok: 'to‘g‘ri', approx: 'yaxlitlash bilan to‘g‘ri', bad: 'noto‘g‘ri', parse: 'tushunilmadi', wait: 'tekshirilmagan', empty: 'bo‘sh' },
+        ctxLines: 'Hisoblashlar (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
+        history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
+        keysFor: 'Kursor turgan maydonga qo‘yish',
+      },
       resOk: 'to‘g‘ri', resBad: 'noto‘g‘ri', label: (n, f) => n + '-misol: ' + f,
     },
   };
@@ -772,8 +880,227 @@
     lines.push('', L.ctxStudent + ' ' + L.ctxStatus(L.status[st.status || 'new'], st.attempts || 0, (st.hints || 0) + (st.layers ? 1 : 0)));
     if (st.last) lines.push(L.ctxLast('`' + st.last.input + '`', st.last.ok ? L.resOk : L.resBad));
     if (st.solution) lines.push(L.ctxShownSol);
+    const work = workText(p, lang);
+    if (work) lines.push(work);
     if (st.draft && st.draft.trim()) lines.push(L.ctxDraft + '\n"""\n' + st.draft.trim().slice(0, 1500) + '\n"""');
     return lines.join('\n');
+  }
+
+  /* =================================================================================
+   * Ход решения: цепочка звеньев и выкладки — проверка по мере ввода (чистая логика)
+   * ================================================================================= */
+  const LINK_NAMES = ['u', 'v', 'z', 't', 's', 'q', 'r', 'k'];
+  const MIN_LINKS = 2;
+  const MAX_LINKS = 5;
+
+  /** Имена промежуточных переменных цепочки из n звеньев: u, v, … (не совпадают с переменными примера). */
+  function chainNames(p, n) {
+    const used = new Set(p.fn.args.concat(['e', p.fn.name]));
+    return LINK_NAMES.filter((v) => !used.has(v)).slice(0, Math.max(0, n - 1));
+  }
+
+  /** Устройство цепочки: для каждого звена — что оно задаёт (out), через что (in) и какие переменные в нём допустимы. */
+  function chainRows(p, n) {
+    const V = chainNames(p, n);
+    const others = p.fn.args.filter((a) => a !== p.wrt);
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const inner = i < n - 1;
+      const vars = inner ? [V[i]].concat(others) : p.fn.args.slice();
+      const out = i === 0 ? p.fn.name : V[i - 1];
+      const inn = inner ? V[i] : p.wrt;
+      const partial = vars.length > 1;
+      const d = partial ? '\\partial ' : 'd';
+      rows.push({ out, in: inn, vars, partial, dtex: '\\dfrac{' + d + out + '}{' + d + inn + '}' });
+    }
+    return rows;
+  }
+
+  const rangesOf = (p) => {
+    const r = {};
+    p.vars.forEach((v) => (r[v.name] = [v.min, v.max]));
+    return r;
+  };
+
+  /**
+   * Проверка цепочки ученика: links — [{e: звено, d: его производная}], сверху вниз (внешнее звено первое).
+   * Ответ: {rows: [{…row, link: {status, msg, tex}, der: {status, msg, tex}}], compose: {status, msg}, assembled}.
+   * status: empty | parse | ok | bad | wait. Звено само по себе не «верно» и не «неверно» — верна ли вся цепочка,
+   * решает compose (звенья собираются обратно в функцию); производная звена сверяется с численной производной
+   * его же формулы в точках, через которые проходит цепочка ученика.
+   */
+  function checkChain(p, links, lang = 'ru') {
+    const W = S(lang).work;
+    const n = links.length;
+    const rows = chainRows(p, n);
+    const decimal = lang === 'en' ? '.' : ',';
+    const fnc = E().compile(p.fn.expr, p.fn.args);
+    const res = rows.map((row, i) => {
+      const lk = links[i] || {};
+      const out = Object.assign({}, row, { link: { status: 'empty' }, der: { status: 'empty' } });
+      const e = String(lk.e || '').trim();
+      if (e) {
+        const c = E().compile(e, row.vars);
+        if (!c.ok) {
+          const x = c.error.extra;
+          const msg = c.error.code === 'unknown' && i < n - 1 && p.fn.args.includes(x) ? W.wrongVar(x, row.in) : parseMessage(c.error, lang, row.vars);
+          out.link = { status: 'parse', msg };
+        } else if (!c.vars.includes(row.in)) out.link = { status: 'bad', msg: W.noVar(row.in), tex: c.tex(decimal), c };
+        else out.link = { status: 'ok', tex: c.tex(decimal), c };
+      }
+      const d = String(lk.d || '').trim();
+      if (d) {
+        const c = E().compile(d, row.vars);
+        if (!c.ok) {
+          const x = c.error.extra;
+          const msg = c.error.code === 'unknown' && x !== row.in && (p.fn.args.includes(x) || chainNames(p, MAX_LINKS).includes(x)) ? W.derVar(row.in) : parseMessage(c.error, lang, row.vars);
+          out.der = { status: 'parse', msg };
+        } else out.der = { status: 'wait', tex: c.tex(decimal), c };
+      }
+      return out;
+    });
+
+    // точки, через которые проходит цепочка: значения всех промежуточных переменных снизу вверх
+    const ranges = rangesOf(p);
+    const pts = E().samplePoints(ranges, 40, 17);
+    const scopeAt = (pt, upto) => {
+      // заполнить переменные звеньев от нижнего до звена upto (не включая его самого)
+      const s = Object.assign({}, pt);
+      for (let i = n - 1; i > upto; i--) {
+        const c = res[i].link.c;
+        if (!c) return null;
+        s[rows[i].out] = c.eval(s);
+      }
+      return s;
+    };
+
+    // производные звеньев
+    res.forEach((r, i) => {
+      if (r.der.status !== 'wait') return;
+      if (!r.link.c) {
+        r.der.msg = W.derWait;
+        return;
+      }
+      let tested = 0;
+      let blocked = false;
+      for (const pt of pts) {
+        const s = scopeAt(pt, i);
+        if (!s) {
+          blocked = true;
+          break;
+        }
+        const num = E().derivative(r.link.c.eval, s, r.in);
+        const g = r.der.c.eval(s);
+        if (!E().finite(num) || !E().finite(g)) continue;
+        tested++;
+        if (!E().close(num, g, 2e-5)) {
+          r.der.status = 'bad';
+          r.der.msg = W.derBad(r.in, fmtNum(s[r.in], lang, 3), fmtNum(num, lang, 4), fmtNum(g, lang, 4));
+          return;
+        }
+        if (tested >= 10) break;
+      }
+      if (blocked) r.der.msg = W.derWaitInner;
+      else if (tested < 4) {
+        r.der.status = 'bad';
+        r.der.msg = W.derDomain;
+      } else r.der.status = 'ok';
+    });
+
+    // собирается ли цепочка в функцию
+    let compose = { status: 'wait', msg: W.composeWait };
+    const parsed = res.every((r) => r.link.c);
+    if (parsed && fnc.ok) {
+      const eq = E().equivalent((pt) => {
+        const s = scopeAt(pt, 0);
+        return s ? res[0].link.c.eval(s) : NaN;
+      }, fnc.eval, ranges, { n: 10, seed: 13 });
+      if (eq.ok) compose = { status: 'ok', msg: W.composeOk };
+      else if (eq.undefinedDomain) compose = { status: 'bad', msg: W.composeDomain };
+      else compose = { status: 'bad', msg: W.composeBad(pointText(eq.at.point, p.fn.args, lang), fmtNum(eq.at.a, lang, 4), fmtNum(eq.at.b, lang, 4)) };
+      // отдельное звено с ошибкой — тоже «неверно», чтобы было видно, что чинить
+      if (compose.status === 'ok') res.forEach((r) => r.link.status === 'bad' || (r.link.status = 'ok'));
+    }
+
+    // сборка по цепному правилу
+    let assembled = null;
+    if (compose.status === 'ok' && res.every((r) => r.der.status === 'ok')) {
+      const map = {};
+      for (let i = n - 1; i >= 1; i--) map[rows[i].out] = E().substitute(res[i].link.c.ast, map);
+      const factors = res.map((r) => E().substitute(r.der.c.ast, map));
+      const prod = factors.reduce((a, b) => ({ t: 'mul', a, b }));
+      const text = E().toText(prod);
+      const check = E().compile(text, p.fn.args);
+      assembled = {
+        text,
+        tex: E().toTeX(prod, decimal),
+        chainTex: rows.map((r) => r.dtex).join('\\cdot '),
+        ok: check.ok,
+      };
+    }
+    return { rows: res.map((r) => ({ out: r.out, in: r.in, vars: r.vars, partial: r.partial, dtex: r.dtex, link: strip(r.link), der: strip(r.der) })), compose, assembled };
+  }
+  const strip = (x) => ({ status: x.status, msg: x.msg, tex: x.tex });
+
+  /**
+   * Проверка выкладок: каждая строка — выражение, равное искомой производной (или число — её значению в точке).
+   * Ответ: [{status: empty|parse|ok|approx|bad, msg, tex, first?}] — first у первой неверной строки.
+   */
+  function checkLines(p, lines, lang = 'ru') {
+    const W = S(lang).work;
+    const decimal = lang === 'en' ? '.' : ',';
+    const answer = E().compile(p.answer.expr, p.fn.args);
+    const ranges = rangesOf(p);
+    let prevOk = null;
+    let firstBad = false;
+    return lines.map((raw) => {
+      const src = String(raw || '').trim();
+      if (!src) return { status: 'empty' };
+      const c = E().compile(src, p.fn.args);
+      if (!c.ok) return { status: 'parse', msg: parseMessage(c.error, lang, p.fn.args) };
+      const tex = c.tex(decimal);
+      let status;
+      if (!c.vars.length && p.kind === 'value') {
+        const v = c.eval({});
+        if (E().close(v, p.value, 1e-6)) status = 'ok';
+        else if (/^-?\d*[.,]\d+$/.test(src.replace(/\s/g, '').replace('−', '-')) && Math.abs(v - p.value) <= 0.006 * Math.max(1, Math.abs(p.value))) status = 'approx';
+        else status = 'bad';
+      } else {
+        const eq = E().equivalent(c.eval, answer.eval, ranges, { n: 10, seed: 101 });
+        status = eq.ok ? 'ok' : 'bad';
+      }
+      const out = { status, tex, msg: status === 'ok' ? (p.kind === 'value' && !c.vars.length ? W.lineOkValue : W.lineOk) : status === 'approx' ? W.lineApprox : W.lineBad };
+      if (status === 'bad' && !firstBad) {
+        firstBad = true;
+        out.first = true;
+        out.msg = prevOk ? W.lineBroke : W.lineFirstBad;
+      }
+      prevOk = status !== 'bad';
+      return out;
+    });
+  }
+
+  /** Ход решения ученика для наставника: цепочка, производные звеньев, выкладки — с отметками проверки. */
+  function workText(p, lang = 'ru') {
+    const W = S(lang).work;
+    const st = p.st || {};
+    const out = [];
+    const links = (st.chain && st.chain.links) || [];
+    if (links.some((l) => (l.e || '').trim() || (l.d || '').trim())) {
+      const ch = checkChain(p, links, lang);
+      out.push(W.ctxChain + ' ' + W.ctxCompose[ch.compose.status === 'ok' ? 'ok' : ch.compose.status === 'bad' ? 'bad' : 'wait']);
+      ch.rows.forEach((r, i) => {
+        const l = links[i] || {};
+        out.push('- ' + r.out + ' = `' + ((l.e || '').trim() || '…') + '` (' + W.ctxS[r.link.status] + '); d' + r.out + '/d' + r.in + ' = `' + ((l.d || '').trim() || '…') + '` (' + W.ctxS[r.der.status] + ')');
+      });
+    }
+    const lines = (st.lines || []).filter((l) => String(l || '').trim());
+    if (lines.length) {
+      const res = checkLines(p, lines, lang);
+      out.push(W.ctxLines);
+      lines.forEach((l, i) => out.push((i + 1) + ') `' + l.trim() + '` — ' + W.ctxS[res[i].status] + (res[i].first ? ' (' + W.ctxFirstBad + ')' : '')));
+    }
+    return out.length ? W.ctxHead + '\n' + out.join('\n') : '';
   }
 
   /** Встроенный набор на языке страницы: проверенные примеры. */
@@ -782,7 +1109,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -799,6 +1126,7 @@
   const MAX_PROBLEMS = 40;
 
   const store = Object.assign({ problems: [], cur: null, order: Object.assign({}, DEFAULT_ORDER), stats: { solved: { 1: 0, 2: 0, 3: 0 }, shown: 0, streak: 0, best: 0 } }, MC.storage.get(STORE, {}) || {});
+  store.prefs = Object.assign({ work: true, tab: 'chain' }, store.prefs || {});
   store.order = Object.assign({}, DEFAULT_ORDER, store.order || {});
   store.problems = (store.problems || []).filter((p) => p && p.fn && p.answer && p.id);
   const save = () => MC.storage.set(STORE, store);
@@ -1173,7 +1501,7 @@
     }
     ui.problem.replaceChildren(problemCard(p));
     if (focus) {
-      const input = ui.problem.querySelector('.tr-input');
+      const input = ui.problem.querySelector('.tr-panel:not([hidden]) .tr-field') || ui.problem.querySelector('.tr-input');
       ui.problem.scrollIntoView({ block: 'start', behavior: 'smooth' });
       if (input && !(stOf(p).status === 'solved' || stOf(p).solution)) setTimeout(() => input.focus({ preventScroll: true }), 350);
     }
@@ -1184,6 +1512,10 @@
     const i = curIndex();
     const s = statement(p, lang);
     const done = st.status === 'solved' || st.solution;
+    const W = T.work;
+    const decimal = lang === 'en' ? '.' : ',';
+    const lhsDeriv = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
+    const saveSoon = MC.util.debounce(() => save(), 400);
 
     // заголовок
     const stars = st.status === 'solved' ? H('span', { class: 'tr-stars', title: T.starsTitle(starsFor(st)), 'aria-label': T.starsTitle(starsFor(st)) }, [1, 2, 3].map((k) => H('i', { class: k <= starsFor(st) ? 'on' : null }, '★'))) : null;
@@ -1195,19 +1527,307 @@
       stars,
       H('span', { class: 'tr-status', 'data-status': st.status }, T.status[st.status]));
     const title = p.title ? H('p', { class: 'tr-ptitle' }, p.title) : null;
+    const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
 
-    const formula = texNode(s.formula, true);
-    const task = mathText('p', { class: 'tr-task' }, s.task);
-    const note = p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null;
+    // условие остаётся перед глазами: строка под шапкой сайта, когда само условие ушло вверх
+    const mini = H('div', { class: 'tr-mini', 'aria-hidden': 'true' }, H('span', { class: 'tr-mini-n' }, String(i + 1)), H('span', { class: 'tr-mini-f' }, texNode(s.formula)), mathText('span', { class: 'tr-mini-task' }, s.task));
+    if (ui.io) ui.io.disconnect();
+    if (root.IntersectionObserver) {
+      const hh = parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--header-h')) || 60;
+      ui.io = new root.IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < hh), { rootMargin: '-' + hh + 'px 0px 0px 0px' });
+      ui.io.observe(statementEl);
+    }
 
-    // ответ
+    /* ---- поля формул и клавиатура: вставляет в поле, где курсор, и встаёт под его строкой ---- */
+    let active = null;
+    function field(o) {
+      const inp = H('input', { class: 'tr-field' + (o.cls ? ' ' + o.cls : ''), type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: o.ph || '', 'aria-label': o.label, maxlength: '400' });
+      inp.value = o.value || '';
+      inp.addEventListener('focus', () => {
+        active = inp;
+        const row = inp.closest('.tr-krow');
+        if (row && keys.previousElementSibling !== row) row.after(keys);
+      });
+      return inp;
+    }
+    const keys = H('div', { class: 'tr-keys', role: 'group', 'aria-label': W.keysFor },
+      [['(', '('], [')', ')'], ['^', '^'], ['/', '/'], ['·', '*'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['eˣ', 'e^('], ['ln', 'ln(']]
+        .concat(/sigma/.test(p.fn.expr + p.answer.expr) ? [['σ', 'sigma(']] : [], /tanh/.test(p.fn.expr) ? [['tanh', 'tanh(']] : [], /arctan/.test(p.fn.expr) ? [['arctg', 'arctan(']] : [], /tan\(/.test(p.fn.expr) ? [['tg', 'tan(']] : [], [['π', 'pi']])
+        .map(([label, ins]) => {
+          const b = H('button', { type: 'button', class: 'tr-key', tabindex: '-1' }, label);
+          b.addEventListener('mousedown', (e) => e.preventDefault());
+          b.addEventListener('click', () => {
+            const f = active || input;
+            const a = f.selectionStart != null ? f.selectionStart : f.value.length;
+            const z = f.selectionEnd != null ? f.selectionEnd : a;
+            f.value = f.value.slice(0, a) + ins + f.value.slice(z);
+            f.setSelectionRange(a + ins.length, a + ins.length);
+            f.focus();
+            f.dispatchEvent(new root.Event('input', { bubbles: true }));
+          });
+          return b;
+        }),
+      H('a', { class: 'tr-link small', href: '#syntax' }, T.syntaxLink));
+
+    /** Отметка проверки у поля и строка под ним: формула, как её понял тренажёр, и сообщение. */
+    function mark() {
+      return H('span', { class: 'tr-mark', 'data-s': 'empty' });
+    }
+    function setMark(m, sub, r, visual) {
+      const v = visual || r.status;
+      m.dataset.s = v;
+      m.replaceChildren(v === 'ok' || v === 'approx' ? icon('check') : v === 'bad' ? icon('close') : v === 'parse' ? '?' : '');
+      m.title = W.ctxS[r.status] || '';
+      const parts = [];
+      if (r.tex && r.status !== 'parse') parts.push(texNode(r.tex));
+      if (r.msg) parts.push(H('span', { class: 'tr-csub-msg' }, r.msg));
+      sub.replaceChildren(...parts);
+      sub.dataset.s = v;
+    }
+
+    /* ---------------------------------- ход решения ---------------------------------- */
+    const prefs = store.prefs;
+    const work = H('section', { class: 'tr-work' + (prefs.work ? '' : ' closed'), 'aria-label': W.title });
+    const tablist = H('div', { class: 'tr-tabs', role: 'tablist', 'aria-label': W.title });
+    const panels = { chain: chainPanel(), lines: linesPanel(), notes: notesPanel() };
+    const tabBtn = {};
+    const TABS = Object.keys(panels);
+    TABS.forEach((k, n) => {
+      const b = H('button', { type: 'button', role: 'tab', class: 'tr-tab', id: 'tr-tab-' + k, 'aria-controls': 'tr-panel-' + k }, W.tabs[k]);
+      b.addEventListener('click', () => setTab(k));
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const to = TABS[(n + d + TABS.length) % TABS.length];
+        setTab(to);
+        tabBtn[to].focus();
+      });
+      tabBtn[k] = b;
+      tablist.appendChild(b);
+    });
+    const toggle = H('button', { type: 'button', class: 'icon-btn tr-work-toggle', title: W.toggle, 'aria-label': W.toggle }, icon('arrow'));
+    toggle.addEventListener('click', () => {
+      prefs.work = !prefs.work;
+      applyTab();
+      save();
+    });
+    function setTab(k) {
+      prefs.tab = k;
+      prefs.work = true;
+      applyTab();
+      save();
+    }
+    function applyTab() {
+      if (!panels[prefs.tab]) prefs.tab = 'chain';
+      work.classList.toggle('closed', !prefs.work);
+      toggle.setAttribute('aria-expanded', String(!!prefs.work));
+      TABS.forEach((k) => {
+        const on = prefs.work && k === prefs.tab;
+        tabBtn[k].setAttribute('aria-selected', String(k === prefs.tab && !!prefs.work));
+        tabBtn[k].tabIndex = k === prefs.tab ? 0 : -1;
+        panels[k].hidden = !on;
+      });
+    }
+    const askWork = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), W.askWork);
+    askWork.addEventListener('click', () => askTutor(W.askWorkText));
+    work.append(H('div', { class: 'tr-work-head' }, H('strong', { class: 'tr-work-title' }, W.title), tablist, toggle),
+      panels.chain, panels.lines, panels.notes, H('div', { class: 'tr-work-foot' }, askWork));
+    applyTab();
+
+    function chainPanel() {
+      if (!st.chain || !Array.isArray(st.chain.links)) st.chain = { links: [{ e: '', d: '' }, { e: '', d: '' }] };
+      const links = st.chain.links;
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-chain', 'aria-labelledby': 'tr-tab-chain' });
+      const intro = H('div', { class: 'tr-note-small' });
+      const grid = H('div', { class: 'tr-chain' });
+      const compose = H('div', { class: 'tr-compose', 'aria-live': 'polite' });
+      const asm = H('div', { class: 'tr-asm', 'aria-live': 'polite' });
+      const add = H('button', { type: 'button', class: 'tr-link' }, icon('plus'), W.addLink);
+      const rem = H('button', { type: 'button', class: 'tr-link' }, icon('close'), W.removeLink);
+      let cells = [];
+      const refreshSoon = MC.util.debounce(refresh, 120);
+      add.addEventListener('click', () => {
+        if (links.length >= MAX_LINKS) return;
+        links.push({ e: '', d: '' });
+        save();
+        build();
+        cells[cells.length - 1].li.focus();
+      });
+      rem.addEventListener('click', () => {
+        if (links.length <= MIN_LINKS) return;
+        links.pop();
+        save();
+        build();
+      });
+      function build() {
+        const rows = chainRows(p, links.length);
+        intro.replaceChildren(mathText('span', null, W.chainIntro(rows[0].in, p.wrt)));
+        grid.replaceChildren(H('div', { class: 'tr-chain-hd', 'aria-hidden': 'true' }, H('span', null, W.linkCol), H('span', null, W.derCol)));
+        cells = rows.map((r, k) => {
+          const le = H('span', { class: 'tr-clabel' });
+          MC.math.set(le, r.out + ' =');
+          const de = H('span', { class: 'tr-clabel' });
+          MC.math.set(de, r.dtex + ' =');
+          const li = field({ value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
+          const di = field({ value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
+          const c = { li, di, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
+          li.addEventListener('input', () => {
+            links[k].e = li.value;
+            saveSoon();
+            refreshSoon();
+          });
+          di.addEventListener('input', () => {
+            links[k].d = di.value;
+            saveSoon();
+            refreshSoon();
+          });
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              di.focus();
+            }
+          });
+          di.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (cells[k + 1]) cells[k + 1].li.focus();
+              else refresh();
+            }
+          });
+          grid.appendChild(H('div', { class: 'tr-crow tr-krow' },
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, le, li, c.lm), c.ls),
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di, c.dm), c.ds)));
+          return c;
+        });
+        add.disabled = links.length >= MAX_LINKS;
+        rem.disabled = links.length <= MIN_LINKS;
+        refresh();
+      }
+      function refresh() {
+        const r = checkChain(p, links, lang);
+        const okChain = r.compose.status === 'ok';
+        r.rows.forEach((row, k) => {
+          setMark(cells[k].lm, cells[k].ls, row.link, row.link.status === 'ok' && !okChain ? 'neutral' : null);
+          setMark(cells[k].dm, cells[k].ds, row.der);
+        });
+        const any = links.some((l) => (l.e || '').trim());
+        compose.hidden = !any;
+        compose.dataset.s = r.compose.status;
+        compose.replaceChildren(r.compose.status === 'ok' ? icon('check') : r.compose.status === 'bad' ? icon('alert') : '', H('span', null, r.compose.msg));
+        asm.replaceChildren();
+        asm.hidden = !r.assembled;
+        if (r.assembled) {
+          const a = r.assembled;
+          asm.append(H('span', { class: 'tr-reveal-h' }, W.assembled), H('div', { class: 'tr-display' }, texNode(lhsDeriv + ' ' + a.chainTex + ' = ' + a.tex, true)));
+          if (p.kind === 'value') asm.append(mathText('p', { class: 'tr-note-small' }, W.assembledValue('$' + p.point.map((q) => q.name + ' = ' + q.tex).join(',\\ ') + '$')));
+          else if (a.ok) {
+            const b = MC.ui.button(W.toAnswer, { small: true, icon: 'arrow' });
+            b.addEventListener('click', () => {
+              setAnswer(a.text);
+              MC.ui.toast(W.transferred);
+            });
+            asm.append(H('div', null, b));
+          }
+        }
+      }
+      el.append(intro, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm);
+      build();
+      return el;
+    }
+
+    function linesPanel() {
+      if (!Array.isArray(st.lines) || !st.lines.length) st.lines = [''];
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-lines', 'aria-labelledby': 'tr-tab-lines' });
+      const list = H('ol', { class: 'tr-lines' });
+      let rows = [];
+      const refreshSoon = MC.util.debounce(refresh, 120);
+      function build(focusAt) {
+        list.replaceChildren();
+        rows = st.lines.map((v, k) => {
+          const lhs = H('span', { class: 'tr-clabel' });
+          MC.math.set(lhs, k === 0 ? lhsDeriv : '=');
+          const inp = field({ value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
+          const r = { inp, m: mark(), sub: H('div', { class: 'tr-csub' }) };
+          inp.addEventListener('input', () => {
+            st.lines[k] = inp.value;
+            saveSoon();
+            refreshSoon();
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              lastToAnswer();
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              st.lines.splice(k + 1, 0, inp.value);
+              save();
+              build(k + 1);
+            } else if (e.key === 'Backspace' && !inp.value && st.lines.length > 1) {
+              e.preventDefault();
+              st.lines.splice(k, 1);
+              save();
+              build(Math.max(0, k - 1));
+            } else if (e.key === 'ArrowUp' && k > 0) {
+              e.preventDefault();
+              rows[k - 1].inp.focus();
+            } else if (e.key === 'ArrowDown' && k < rows.length - 1) {
+              e.preventDefault();
+              rows[k + 1].inp.focus();
+            }
+          });
+          list.appendChild(H('li', { class: 'tr-lrow tr-krow' }, H('div', { class: 'tr-cline' }, lhs, inp, r.m), r.sub));
+          return r;
+        });
+        refresh();
+        if (focusAt != null && rows[focusAt]) {
+          const f = rows[focusAt].inp;
+          f.focus();
+          f.setSelectionRange(f.value.length, f.value.length);
+        }
+      }
+      function refresh() {
+        checkLines(p, st.lines, lang).forEach((r, k) => setMark(rows[k].m, rows[k].sub, r));
+      }
+      function lastToAnswer() {
+        const last = st.lines.map((l) => String(l || '').trim()).filter(Boolean).pop();
+        if (!last) return MC.ui.toast(W.noLines);
+        setAnswer(last, true);
+      }
+      const add = H('button', { type: 'button', class: 'tr-link' }, icon('plus'), W.addLine);
+      add.addEventListener('click', () => {
+        st.lines.push(st.lines[st.lines.length - 1] || '');
+        save();
+        build(st.lines.length - 1);
+      });
+      const send = H('button', { type: 'button', class: 'tr-link' }, icon('arrow'), W.lastToAnswer);
+      send.addEventListener('click', lastToAnswer);
+      el.append(mathText('p', { class: 'tr-note-small' }, W.linesIntro), list, H('div', { class: 'tr-chain-tools' }, add, send));
+      build();
+      return el;
+    }
+
+    function notesPanel() {
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-notes', 'aria-labelledby': 'tr-tab-notes' });
+      const draft = H('textarea', { class: 'tr-text', rows: '4', placeholder: T.draftPh, 'aria-label': W.tabs.notes, maxlength: '3000' });
+      draft.value = st.draft || '';
+      draft.addEventListener('input', () => {
+        st.draft = draft.value;
+        saveSoon();
+      });
+      el.append(mathText('p', { class: 'tr-note-small' }, W.notesIntro), draft);
+      return el;
+    }
+
+    /* -------------------------------------- ответ ------------------------------------- */
     const lhs = H('span', { class: 'tr-lhs' });
     MC.math.set(lhs, answerLhs(p, lang));
-    const input = H('input', { class: 'tr-input', type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: p.kind === 'value' ? T.inputPhValue : T.inputPh, 'aria-label': T.inputLabel, maxlength: '400' });
-    input.value = st.input || '';
+    const input = field({ cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
+    active = null;
     const checkBtn = MC.ui.button(T.check, { kind: 'primary', icon: 'check' });
     const preview = H('div', { class: 'tr-preview', 'aria-live': 'polite' });
     const feedback = H('div', { class: 'tr-feedback', 'aria-live': 'polite' });
+    const history = H('div', { class: 'tr-history' });
     const updatePreview = () => {
       const v = input.value.trim();
       st.input = input.value;
@@ -1215,7 +1835,7 @@
       const c = MC.expr.compile(v, p.fn.args);
       if (c.ok) {
         const t = H('span');
-        MC.math.set(t, c.tex(lang === 'en' ? '.' : ','));
+        MC.math.set(t, c.tex(decimal));
         preview.replaceChildren(H('span', { class: 'muted' }, T.preview + ' '), t);
         preview.classList.remove('bad');
       } else {
@@ -1223,35 +1843,45 @@
         preview.classList.add('bad');
       }
     };
-    const savePreview = MC.util.debounce(() => save(), 400);
-    input.addEventListener('input', () => {
+    function setAnswer(text, check) {
+      input.value = text;
       updatePreview();
-      savePreview();
+      save();
+      input.focus({ preventScroll: false });
+      input.setSelectionRange(text.length, text.length);
+      if (check) doCheck();
+    }
+    let histAt = -1;
+    input.addEventListener('input', () => {
+      histAt = -1;
+      updatePreview();
+      saveSoon();
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         doCheck();
+      } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && st.history && st.history.length) {
+        // как в терминале: ↑ — предыдущие попытки
+        e.preventDefault();
+        const h = st.history;
+        histAt = e.key === 'ArrowUp' ? Math.min(h.length - 1, histAt + 1) : histAt - 1;
+        input.value = histAt < 0 ? '' : h[h.length - 1 - histAt].input;
+        updatePreview();
       }
     });
     checkBtn.addEventListener('click', doCheck);
-    const keys = H('div', { class: 'tr-keys', role: 'group', 'aria-label': T.keysLabel },
-      [['(', '('], [')', ')'], ['^', '^'], ['/', '/'], ['·', '*'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['eˣ', 'e^('], ['ln', 'ln(']]
-        .concat(p.fn.expr.includes('sigma') ? [['σ', 'sigma(']] : [], p.fn.expr.includes('tanh') ? [['tanh', 'tanh(']] : [], [['π', 'pi']])
-        .map(([label, ins]) => {
-          const b = H('button', { type: 'button', class: 'tr-key', tabindex: '-1' }, label);
-          b.addEventListener('mousedown', (e) => e.preventDefault());
-          b.addEventListener('click', () => {
-            const a = input.selectionStart != null ? input.selectionStart : input.value.length;
-            const z = input.selectionEnd != null ? input.selectionEnd : a;
-            input.value = input.value.slice(0, a) + ins + input.value.slice(z);
-            input.setSelectionRange(a + ins.length, a + ins.length);
-            input.focus();
-            updatePreview();
-          });
-          return b;
-        }),
-      H('a', { class: 'tr-link small', href: '#syntax' }, T.syntaxLink));
+
+    function renderHistory() {
+      const h = (st.history || []).slice(-8);
+      history.hidden = !h.length;
+      history.replaceChildren(H('span', { class: 'tr-history-l' }, W.history), ...h.map((a) => {
+        const c = MC.expr.compile(a.input, p.fn.args);
+        const b = H('button', { type: 'button', class: 'tr-hist', 'data-ok': String(!!a.ok), title: W.historyTitle + ': ' + a.input }, a.ok ? icon('check') : icon('close'), c.ok ? texNode(c.tex(decimal)) : a.input);
+        b.addEventListener('click', () => setAnswer(a.input));
+        return b;
+      }));
+    }
 
     function doCheck() {
       const res = checkAnswer(p, input.value, lang);
@@ -1261,10 +1891,11 @@
       }
       st.attempts = (st.attempts || 0) + 1;
       const ok = res.status === 'correct' || res.status === 'approx';
-      st.last = { input: input.value.trim(), ok };
+      const text = input.value.trim();
+      st.last = { input: text, ok };
+      st.history = (st.history || []).filter((a) => a.input !== text).concat([{ input: text, ok }]).slice(-12);
       if (ok) {
-        const first = st.status !== 'solved' && !st.solution;
-        if (first) {
+        if (st.status !== 'solved' && !st.solution) {
           st.status = 'solved';
           store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
           store.stats.streak = (store.stats.streak || 0) + 1;
@@ -1278,12 +1909,16 @@
       renderStats();
       renderStrip();
       if (ok) {
-        // карточку перерисовываем: появятся звёзды, решение и «Ещё пример»
+        // карточку перерисовываем: появятся звёзды, решение и «Следующий пример»
         ui.problem.replaceChildren(problemCard(p));
         const fb = ui.problem.querySelector('.tr-feedback');
         fb.replaceChildren(feedbackNode(res));
         fb.querySelector('.tr-fb').focus({ preventScroll: true });
-      } else feedback.replaceChildren(feedbackNode(res));
+        fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else {
+        feedback.replaceChildren(feedbackNode(res));
+        renderHistory();
+      }
     }
 
     function feedbackNode(res) {
@@ -1305,8 +1940,9 @@
       return H('div', { class: 'tr-fb bad' }, icon('alert'), H('div', null, ...parts, H('div', { class: 'tr-fb-actions' }, H('span', { class: 'muted' }, T.attempts(st.attempts || 0)), why)));
     }
 
-    const answerRow = H('div', { class: 'tr-answer' }, lhs, H('div', { class: 'tr-input-wrap' }, input, checkBtn));
+    const answerRow = H('div', { class: 'tr-answer tr-krow' }, lhs, H('div', { class: 'tr-input-wrap' }, input, checkBtn));
     updatePreview();
+    renderHistory();
 
     // лестница подсказок
     const hints = hintsOf(p, lang);
@@ -1322,8 +1958,7 @@
         reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.layersTitle), H('div', { class: 'table-wrap' }, H('table', { class: 'data tr-layers' }, H('tbody', null, rows)))));
       }
       if (st.solution || st.status === 'solved') {
-        const sol = H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), MC.md.toElement(p.solution || templateSolution(p, lang)));
-        reveal.appendChild(sol);
+        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), MC.md.toElement(p.solution || templateSolution(p, lang))));
       }
       ladder.replaceChildren();
       if (!done && (st.hints || 0) < hints.length) {
@@ -1365,26 +2000,6 @@
     }
     renderLadder();
 
-    // черновик
-    const draft = H('textarea', { class: 'tr-text', rows: '4', placeholder: T.draftPh, 'aria-label': T.draft, maxlength: '3000' });
-    draft.value = st.draft || '';
-    const saveDraft = MC.util.debounce(() => save(), 400);
-    draft.addEventListener('input', () => {
-      st.draft = draft.value;
-      saveDraft();
-    });
-    const checkDraft = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), T.checkDraft);
-    checkDraft.addEventListener('click', () => {
-      if (!draft.value.trim()) {
-        MC.ui.toast(T.draftEmpty);
-        draft.focus();
-        return;
-      }
-      askTutor(T.checkDraftText);
-    });
-    const draftBox = H('details', { class: 'tr-draft', open: st.draft ? true : null },
-      H('summary', null, T.draft), H('div', { class: 'tr-draft-body' }, H('p', { class: 'tr-note-small' }, T.draftHint), draft, H('div', null, checkDraft)));
-
     // наставник и навигация
     const tutor = MC.ui.button(T.askTutor, { icon: 'spark', small: true, title: T.askTutorTitle });
     tutor.addEventListener('click', () => MC.assistant.open(quoteFor(p)));
@@ -1392,7 +2007,12 @@
     prev.addEventListener('click', () => i > 0 && select(store.problems[i - 1].id));
     const next = H('button', { type: 'button', class: 'icon-btn', title: T.next, 'aria-label': T.next, disabled: i >= store.problems.length - 1 ? true : null }, icon('arrow'));
     next.addEventListener('click', () => i < store.problems.length - 1 && select(store.problems[i + 1].id));
-    ui.moreBtn = done ? MC.ui.button(T.more, { small: true, kind: 'primary', icon: 'plus' }) : null;
+    // после решения — сразу к следующему нерешённому (по кругу), иначе — заказать ещё такой же
+    const list = store.problems;
+    const open = done ? list.slice(i + 1).concat(list.slice(0, i)).find((q) => !['solved', 'shown'].includes(stOf(q).status)) : null;
+    const goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow' }) : null;
+    if (goNext) goNext.addEventListener('click', () => select(open.id));
+    ui.moreBtn = done ? MC.ui.button(T.more, { small: true, kind: open ? null : 'primary', icon: 'plus' }) : null;
     if (ui.moreBtn) {
       ui.moreBtn.disabled = state.busy;
       ui.moreBtn.addEventListener('click', async () => {
@@ -1401,13 +2021,14 @@
         orderAI(o);
       });
     }
-    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, tutor, ui.moreBtn), H('div', { class: 'tr-pfoot-r' }, prev, next));
+    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, goNext, ui.moreBtn, tutor), H('div', { class: 'tr-pfoot-r' }, prev, next));
 
     return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
-      head, title,
-      H('div', { class: 'tr-statement' }, formula, task, note),
-      answerRow, keys, preview, feedback,
-      ladder, reveal, draftBox, foot);
+      H('div', { class: 'tr-mini-wrap' }, mini),
+      head, title, statementEl,
+      work,
+      answerRow, keys, preview, feedback, history,
+      ladder, reveal, foot);
   }
 
   /** Фрагмент для панели наставника: условие примера. */
