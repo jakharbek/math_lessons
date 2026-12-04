@@ -50,8 +50,54 @@
 
   /* --------------------------------- лексер -------------------------------------- */
   /** Привести «рукописный» ввод к ASCII: −, ·, ×, ², ³, √, ** и т. п. Позиции символов сохраняются по возможности. */
+  /** Группа в фигурных скобках с позиции i (s[i] === '{'): [содержимое, позиция после '}'] или null. */
+  function braceGroup(s, i) {
+    if (s[i] !== '{') return null;
+    let depth = 0;
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === '{') depth++;
+      else if (s[j] === '}' && --depth === 0) return [s.slice(i + 1, j), j + 1];
+    }
+    return null;
+  }
+
+  /**
+   * Запись TeX → обычная запись формулы (то, что ученик скопировал из ответа наставника или решения):
+   * \frac{a}{b} → ((a)/(b)), \sqrt{a} → sqrt(a), \sqrt[n]{a} → (a)^(1/(n)), \cdot → *, \sin → sin, \left( → (, {…} → (…).
+   */
+  function fromTeX(src) {
+    let s = String(src);
+    if (!/[\\{}]/.test(s)) return s;
+    s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)\s*([()[\]|.])/g, (m, c) => (c === '.' ? '' : c === '[' ? '(' : c === ']' ? ')' : c))
+      .replace(/\\operatorname\s*\{\s*([a-zA-Z]+)\s*\}/g, '$1')
+      .replace(/\\(?:mathrm|text)\s*\{\s*([^{}]*)\}/g, '$1')
+      .replace(/\\(?:cdot|times|ast)/g, '*')
+      .replace(/\\div/g, '/')
+      .replace(/\\(?:,|;|:|!|quad|qquad)/g, ' ')
+      .replace(/\\(?:displaystyle|textstyle)/g, '');
+    // \frac и \sqrt — по скобкам, изнутри наружу
+    for (let guard = 0; guard < 50; guard++) {
+      const m = /\\(d|t)?frac\s*\{|\\sqrt\s*(\[[^\]]*\])?\s*\{/.exec(s);
+      if (!m) break;
+      const open = m.index + m[0].length - 1;
+      const a = braceGroup(s, open);
+      if (!a) break;
+      if (m[0].includes('frac')) {
+        let k = a[1];
+        while (s[k] === ' ') k++;
+        const b = braceGroup(s, k);
+        if (!b) break;
+        s = s.slice(0, m.index) + '((' + a[0] + ')/(' + b[0] + '))' + s.slice(b[1]);
+      } else {
+        const n = m[2] ? m[2].slice(1, -1).trim() : '';
+        s = s.slice(0, m.index) + (n ? '((' + a[0] + ')^(1/(' + n + ')))' : 'sqrt(' + a[0] + ')') + s.slice(a[1]);
+      }
+    }
+    return s.replace(/\\([a-zA-Z]+)/g, ' $1 ').replace(/\{/g, '(').replace(/\}/g, ')');
+  }
+
   function normalize(src) {
-    return String(src || '')
+    return fromTeX(String(src || ''))
       .replace(/[−–—]/g, '-')
       .replace(/[·×∙⋅]/g, '*')
       .replace(/÷/g, '/')
@@ -230,7 +276,10 @@
       for (;;) {
         const t = peek();
         if (!t) break;
-        if (t.k === 'num' || (t.k === 'id' && t.type !== 'fn') || t.k === '(') {
+        if (t.k === '|' && absDepth === 0 && !factors.length) {
+          // ln|x| — модуль сразу за функцией
+          factors.push(atom());
+        } else if (t.k === 'num' || (t.k === 'id' && t.type !== 'fn') || t.k === '(') {
           let f = simpleAtom();
           if (peek() && peek().k === 'op' && peek().v === '^') {
             next();
@@ -352,7 +401,8 @@
       case 'num': return decimal === ',' ? texNum(n).replace('.', '{,}') : texNum(n);
       case 'var': return n.n.length > 1 ? n.n.replace(/^([a-z])(\d+)$/i, '$1_{$2}') : n.n;
       case 'const': return n.n === 'pi' ? '\\pi' : 'e';
-      case 'paren': return '\\left(' + T(n.a) + '\\right)';
+      // дробь видна и без скобок: ((4)/(1)) из записи \\frac{4}{1} — просто \\dfrac{4}{1}
+      case 'paren': return n.a.t === 'div' ? T(n.a) : '\\left(' + T(n.a) + '\\right)';
       case 'neg': return '-' + wrap(n.a, PREC[n.a.t] <= 2 && n.a.t !== 'paren');
       case 'add': return T(n.a) + ' + ' + T(n.b);
       case 'sub': return T(n.a) + ' - ' + wrap(n.b, PREC[n.b.t] <= 1 || n.b.t === 'neg');
@@ -367,7 +417,7 @@
         const b = n.b.t === 'paren' ? n.b.a : n.b;
         if (n.a.t === 'const' && n.a.n === 'e') return 'e^{' + T(b) + '}';
         if (n.a.t === 'fn' && TEX_FN[n.a.f] && !['log2'].includes(n.a.f)) return TEX_FN[n.a.f] + '^{' + T(b) + '}\\left(' + T(n.a.a) + '\\right)';
-        const base = n.a.t === 'paren' ? T(n.a) : wrap(n.a, PREC[n.a.t] <= 5 || n.a.t === 'fn');
+        const base = n.a.t === 'paren' ? '\\left(' + T(n.a.a) + '\\right)' : wrap(n.a, PREC[n.a.t] <= 5 || n.a.t === 'fn');
         return base + '^{' + T(b) + '}';
       }
       case 'fn': {
@@ -557,5 +607,5 @@
     return { ok: true, tested };
   }
 
-  MC.expr = { compile, normalize, evaluate, toTeX, toText, substitute, varsOf, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
+  MC.expr = { compile, normalize, fromTeX, evaluate, toTeX, toText, substitute, varsOf, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
 })(typeof window !== 'undefined' ? window : globalThis);

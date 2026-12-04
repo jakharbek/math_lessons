@@ -92,7 +92,6 @@
       draftEmpty: 'Черновик пуст: запишите в нём свои шаги.',
       draft: 'Черновик', draftHint: 'Пишите шаги как удобно, формулы — в $…$. Наставник видит черновик, когда вы его спрашиваете.', draftPh: 'u = 3x + 1, y = u^5, …',
       prev: 'Предыдущий', next: 'Следующий', more: 'Ещё пример этого уровня', clear: 'Очистить список',
-      clearConfirm: 'Удалить все примеры и диалоги с наставником по ним? Статистика останется.',
       sSolved: 'решено', sStreak: 'серия', sBest: 'лучшая серия', sShown: 'разобрано', starsTitle: (s) => 'Оценка: ' + s + ' из 3',
       // запрос к модели
       req: (o) => [
@@ -175,6 +174,17 @@
         cmpFixed: (t) => 'Срез при ' + t + '.', cmpSame: 'На этом отрезке линии совпадают — ошибка в другой области определения.',
         cmpLabel: 'График: ваш ответ и верная производная',
         retry: 'Решить заново', retryTitle: 'Скрыть решение и ход решения и решить этот пример ещё раз', retryTag: (n) => 'повтор' + (n > 1 ? ' ' + n : ''),
+        undo: 'Отменить', cleared: (n) => 'Список очищен: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '.', reviewed: (n) => 'На повторение: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + ' — решения и попытки скрыты.', retried: 'Решение и попытки скрыты — решите пример ещё раз.',
+        mode: 'Режим', modeTrain: 'Тренировка', modeExam: 'Контрольная',
+        modeNote: 'Контрольная — без подсказок, графика, хода решения и наставника; ответы проверяются все сразу, когда вы её завершите.',
+        examShort: 'контрольная', answered: 'ответ записан', examSave: 'Записать ответ',
+        examSaved: 'Ответ записан. До конца контрольной его можно изменить.',
+        examHelp: 'Подсказки, график, ход решения и наставник откроются после завершения контрольной.',
+        examNext: 'К примеру без ответа', examFinish: 'Завершить контрольную',
+        examConfirm: (n) => 'Без ответа ещё ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '. Завершить контрольную?',
+        examTime: 'Время', examYour: 'Ваш ответ на контрольной:', examNone: 'ответа не было', examRight: 'верно', examWrong: 'неверно',
+        examResult: (r, n, t) => 'Контрольная: верно ' + r + ' из ' + n + ' · время ' + t + '.',
+        ctxExam: 'Идёт контрольная. Эталон не передан: не решай пример, не проверяй ответ и не давай подсказок — предложи вернуться к вопросу после завершения контрольной (кнопка «Завершить контрольную»). Объяснить запись ответа или общее правило без этого примера можно.',
         review: (n) => 'Повторить трудные (' + n + ')', reviewTitle: 'Решить заново примеры, решённые не на три звезды или разобранные по решению',
       },
       resOk: 'верно', resBad: 'неверно', label: (n, f) => 'пример ' + n + ': ' + f,
@@ -246,7 +256,6 @@
       draftEmpty: 'The scratch pad is empty: write your steps there.',
       draft: 'Scratch pad', draftHint: 'Write your steps any way you like, formulas in $…$. The tutor sees them when you ask.', draftPh: 'u = 3x + 1, y = u^5, …',
       prev: 'Previous', next: 'Next', more: 'One more at this level', clear: 'Clear the list',
-      clearConfirm: 'Delete all problems and the tutor chats about them? Your statistics stay.',
       sSolved: 'solved', sStreak: 'streak', sBest: 'best streak', sShown: 'viewed', starsTitle: (s) => 'Score: ' + s + ' of 3',
       req: (o) => [
         'Write ' + o.count + (o.count === 1 ? ' problem' : ' problems') + ' on the chain rule (the derivative of a composite function).',
@@ -327,6 +336,17 @@
         cmpFixed: (t) => 'Section at ' + t + '.', cmpSame: 'On this interval the lines coincide: the mistake is elsewhere in the domain.',
         cmpLabel: 'Graph: your answer and the correct derivative',
         retry: 'Solve again', retryTitle: 'Hide the solution and your working and solve this problem once more', retryTag: (n) => 'retry' + (n > 1 ? ' ' + n : ''),
+        undo: 'Undo', cleared: (n) => 'List cleared: ' + n + (n === 1 ? ' problem.' : ' problems.'), reviewed: (n) => 'To review: ' + n + (n === 1 ? ' problem' : ' problems') + '; solutions and attempts are hidden.', retried: 'Solution and attempts are hidden: solve the problem once more.',
+        mode: 'Mode', modeTrain: 'Practice', modeExam: 'Test',
+        modeNote: 'A test has no hints, graph, working or tutor; all answers are checked at once when you finish it.',
+        examShort: 'test', answered: 'answer saved', examSave: 'Save answer',
+        examSaved: 'Answer saved. You can change it until the test is finished.',
+        examHelp: 'Hints, the graph, your working and the tutor open after the test is finished.',
+        examNext: 'Next unanswered problem', examFinish: 'Finish the test',
+        examConfirm: (n) => n + (n === 1 ? ' problem has' : ' problems have') + ' no answer yet. Finish the test?',
+        examTime: 'Time', examYour: 'Your answer in the test:', examNone: 'no answer', examRight: 'correct', examWrong: 'wrong',
+        examResult: (r, n, t) => 'Test: ' + r + ' of ' + n + ' correct · time ' + t + '.',
+        ctxExam: 'A test is in progress. The reference is withheld: do not solve the problem, do not check the answer and give no hints; suggest coming back to the question after the test is finished (the “Finish the test” button). You may explain how to type an answer or a general rule without this problem.',
         review: (n) => 'Review hard ones (' + n + ')', reviewTitle: 'Solve again the problems solved with fewer than three stars or opened via the solution',
       },
       resOk: 'correct', resBad: 'wrong', label: (n, f) => 'problem ' + n + ': ' + f,
@@ -398,7 +418,6 @@
       draftEmpty: 'Qoralama bo‘sh: qadamlaringizni unga yozing.',
       draft: 'Qoralama', draftHint: 'Qadamlarni o‘zingizga qulay yozing, formulalar — $…$ ichida. Ustoz qoralamani siz so‘raganingizda ko‘radi.', draftPh: 'u = 3x + 1, y = u^5, …',
       prev: 'Oldingi', next: 'Keyingi', more: 'Shu darajadan yana bitta', clear: 'Ro‘yxatni tozalash',
-      clearConfirm: 'Barcha misollar va ular bo‘yicha ustoz bilan suhbatlar o‘chirilsinmi? Statistika saqlanadi.',
       sSolved: 'yechildi', sStreak: 'ketma-ket', sBest: 'eng yaxshi seriya', sShown: 'ko‘rib chiqildi', starsTitle: (s) => 'Baho: 3 dan ' + s,
       req: (o) => [
         'Zanjir qoidasiga (murakkab funksiya hosilasiga) ' + o.count + ' ta misol tuzing.',
@@ -479,6 +498,17 @@
         cmpFixed: (t) => 'Kesim: ' + t + '.', cmpSame: 'Bu oraliqda chiziqlar ustma-ust tushadi — xato aniqlanish sohasining boshqa qismida.',
         cmpLabel: 'Grafik: javobingiz va to‘g‘ri hosila',
         retry: 'Qaytadan yechish', retryTitle: 'Yechim va yechish jarayonini yashirib, bu misolni yana bir bor yechish', retryTag: (n) => 'takror' + (n > 1 ? ' ' + n : ''),
+        undo: 'Bekor qilish', cleared: (n) => 'Ro‘yxat tozalandi: ' + n + ' ta misol.', reviewed: (n) => 'Takrorlash uchun: ' + n + ' ta misol — yechimlar va urinishlar yashirildi.', retried: 'Yechim va urinishlar yashirildi — misolni yana bir bor yeching.',
+        mode: 'Rejim', modeTrain: 'Mashq', modeExam: 'Nazorat ishi',
+        modeNote: 'Nazorat ishida maslahat, grafik, yechish jarayoni va ustoz yo‘q; barcha javoblar uni tugatganingizda birdaniga tekshiriladi.',
+        examShort: 'nazorat ishi', answered: 'javob yozildi', examSave: 'Javobni yozish',
+        examSaved: 'Javob yozildi. Nazorat ishi tugaguncha uni o‘zgartirish mumkin.',
+        examHelp: 'Maslahatlar, grafik, yechish jarayoni va ustoz nazorat ishi tugagach ochiladi.',
+        examNext: 'Javobsiz misolga', examFinish: 'Nazorat ishini tugatish',
+        examConfirm: (n) => 'Yana ' + n + ' ta misolda javob yo‘q. Nazorat ishini tugatasizmi?',
+        examTime: 'Vaqt', examYour: 'Nazorat ishidagi javobingiz:', examNone: 'javob yo‘q edi', examRight: 'to‘g‘ri', examWrong: 'noto‘g‘ri',
+        examResult: (r, n, t) => 'Nazorat ishi: ' + n + ' tadan ' + r + ' tasi to‘g‘ri · vaqt ' + t + '.',
+        ctxExam: 'Nazorat ishi ketmoqda. Namuna berilmagan: misolni yechma, javobni tekshirma va maslahat berma — savolga nazorat ishi tugagach («Nazorat ishini tugatish» tugmasi) qaytishni taklif qil. Javobni qanday yozishni yoki bu misolsiz umumiy qoidani tushuntirish mumkin.',
         review: (n) => 'Qiyinlarini takrorlash (' + n + ')', reviewTitle: 'Uch yulduzdan kam bilan yechilgan yoki yechim orqali ochilgan misollarni qaytadan yechish',
       },
       resOk: 'to‘g‘ri', resBad: 'noto‘g‘ri', label: (n, f) => n + '-misol: ' + f,
@@ -620,7 +650,7 @@
   const KINDS = ['derivative', 'value', 'partial'];
   const TOPICS = ['power', 'trig', 'explog', 'inverse', 'ml'];
   const COUNTS = [1, 3, 5];
-  const DEFAULT_ORDER = { level: 1, kinds: ['derivative'], topics: [], count: 3, wishes: '', custom: null };
+  const DEFAULT_ORDER = { level: 1, kinds: ['derivative'], topics: [], count: 3, mode: 'train', wishes: '', custom: null };
   const S = (lang) => STR[lang] || STR.ru;
 
   const fmtNum = (x, lang, digits = 4) => {
@@ -938,6 +968,14 @@
     const p = list[i];
     const st = p.st || {};
     const s = statement(p, lang);
+    if (p.exam && !p.examDone) {
+      return [
+        L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[p.kind], p.source === 'bank' ? L.srcBank : L.srcAi),
+        L.ctxStatement + ' $' + s.formula + '$. ' + s.task,
+        '',
+        L.flow.ctxExam,
+      ].join('\n');
+    }
     const lines = [
       L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[p.kind], p.source === 'bank' ? L.srcBank : L.srcAi) + (p.title ? ' «' + p.title + '»' : ''),
       L.ctxStatement + ' $' + s.formula + '$. ' + s.task + (p.note ? ' ' + p.note : ''),
@@ -1264,13 +1302,59 @@
   /** Примеры на повторение: решённые не на три звезды и разобранные по решению. */
   const needsReview = (p) => !!p.st && (p.st.status === 'shown' || (p.st.status === 'solved' && starsFor(p.st) < 3));
 
+  /** Длительность «м:сс» (или «ч:мм:сс»). */
+  function fmtDur(ms) {
+    const t = Math.max(0, Math.round((ms || 0) / 1000));
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const sec = String(t % 60).padStart(2, '0');
+    return h ? h + ':' + String(m).padStart(2, '0') + ':' + sec : m + ':' + sec;
+  }
+
+  /**
+   * Проверка контрольной: каждый записанный ответ сверяется с эталоном; верный — «решён», неверный или пустой —
+   * «разобран» (открыто решение). Меняет p.st и p.examDone; возвращает {right, total, ms, cats}.
+   */
+  function gradeExam(list, lang = 'ru', now = Date.now()) {
+    let right = 0;
+    const cats = {};
+    for (const p of list) {
+      const st = p.st || (p.st = { status: 'new', attempts: 0, wrong: 0, hints: 0 });
+      const input = String(st.examInput || '').trim();
+      const res = input ? checkAnswer(p, input, lang) : null;
+      const ok = !!res && (res.status === 'correct' || res.status === 'approx');
+      st.exam = { input, ok };
+      st.attempts = input ? 1 : 0;
+      if (input) {
+        st.last = { input, ok };
+        st.history = [{ input, ok }];
+      }
+      if (ok) {
+        st.status = 'solved';
+        right++;
+      } else {
+        st.status = 'shown';
+        st.solution = true;
+        st.wrong = input ? 1 : 0;
+        const c = mistakeCat(res);
+        if (c) {
+          st.cats = { [c]: 1 };
+          cats[c] = (cats[c] || 0) + 1;
+        }
+      }
+      p.examDone = now;
+    }
+    const start = Math.min(...list.map((p) => p.examStart || now));
+    return { right, total: list.length, ms: now - start, cats };
+  }
+
   /** Встроенный набор на языке страницы: проверенные примеры. */
   function bankProblems(lang = 'ru') {
     const raw = (MC.trainerBank && MC.trainerBank[ID]) || [];
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1394,6 +1478,16 @@
       return b;
     }));
 
+    const modeSeg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': F.mode }, ['train', 'exam'].map((m) => {
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String((o.mode || 'train') === m) }, m === 'exam' ? F.modeExam : F.modeTrain);
+      b.addEventListener('click', () => {
+        o.mode = m;
+        modeSeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        onOrderChange();
+      });
+      return b;
+    }));
+
     ui.wishes = H('textarea', { class: 'tr-text', rows: '2', placeholder: T.wishesPh, 'aria-label': T.lWishes, maxlength: '1500' });
     ui.wishes.value = o.wishes || '';
     ui.wishes.addEventListener('input', () => {
@@ -1460,6 +1554,7 @@
         row(T.lKinds, H('div', { class: 'tr-chips' }, kinds)),
         row(T.lTopics, H('div', { class: 'tr-chips' }, topics), H('small', { class: 'tr-note-small' }, T.topicsAny)),
         row(T.lCount, counts),
+        row(F.mode, modeSeg, H('small', { class: 'tr-note-small' }, F.modeNote)),
         row(T.lWishes, ui.wishes, wishChips),
         ui.weak,
         promptBox,
@@ -1487,6 +1582,7 @@
     const o = store.order;
     const parts = [T.levels[o.level - 1].name, o.kinds.map((k) => T.kinds[k].toLowerCase()).join(', '), F.orderSummary(o.count)];
     if (o.topics.length) parts.push(F.topicsShort(o.topics.map((t) => T.topics[t].toLowerCase()).join(', ')));
+    if (o.mode === 'exam') parts.push(F.examShort);
     if (o.custom != null) parts.push(F.customShort);
     ui.orderSummary.textContent = parts.join(' · ');
   }
@@ -1575,6 +1671,37 @@
     ui.msg.hidden = false;
   }
 
+  /**
+   * Сообщение с кнопкой «Отменить» (15 секунд). restore — вернуть как было; commit — довести дело до конца
+   * (например, удалить диалоги), когда отменить уже нельзя: по таймеру, при следующей отмене или уходе со страницы.
+   */
+  function offerUndo(text, restore, commit) {
+    if (state.undo) state.undo();
+    let over = false;
+    const end = (undo) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      root.removeEventListener('pagehide', fin);
+      if (state.undo === fin) state.undo = null;
+      if (undo) restore();
+      else if (commit) commit();
+    };
+    const fin = () => end(false);
+    const btn = H('button', { type: 'button', class: 'tr-link tr-undo' }, icon('reset'), F.undo);
+    btn.addEventListener('click', () => {
+      end(true);
+      ui.msg.hidden = true;
+    });
+    const timer = setTimeout(() => {
+      fin();
+      if (ui.msg.contains(btn)) ui.msg.hidden = true;
+    }, 15000);
+    root.addEventListener('pagehide', fin);
+    state.undo = fin;
+    showMessage('muted', icon('check'), H('span', null, text), btn);
+  }
+
   async function orderAI(override) {
     if (state.busy) return;
     const o = Object.assign({}, store.order, override || {});
@@ -1613,7 +1740,7 @@
       const good = results.filter((r) => r.ok).map((r) => r.problem);
       busy.stop();
       if (!good.length) return showMessage('bad', icon('alert'), H('span', null, T.noneValid));
-      addProblems(good);
+      addProblems(good, o);
       showMessage('ok', icon('check'), H('span', null, T.done(good.length) + (dropped ? T.dropped(dropped) : '')));
     } catch (e) {
       busy.stop();
@@ -1651,13 +1778,22 @@
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     const picked = pool.slice(0, o.count).map((p) => Object.assign({}, p, { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), at: Date.now() }));
-    addProblems(picked);
+    addProblems(picked, o);
     showMessage('ok', icon('check'), H('span', null, T.bankAdded(picked.length)));
   }
 
-  function addProblems(list) {
+  function addProblems(list, o) {
     const batch = Date.now().toString(36);
-    list.forEach((p) => (p.batch = batch));
+    // контрольная — только для обычного заказа (не «похожих» после ошибки)
+    const exam = !!o && o.mode === 'exam' && !(o.similar && o.similar.length);
+    const now = Date.now();
+    list.forEach((p) => {
+      p.batch = batch;
+      if (exam) {
+        p.exam = true;
+        p.examStart = now;
+      }
+    });
     store.problems = store.problems.concat(list);
     while (store.problems.length > MAX_PROBLEMS) {
       const old = store.problems.shift();
@@ -1688,7 +1824,7 @@
         const st = stOf(p);
         const b = H('button', {
           type: 'button', class: 'tr-pill' + (i > 0 && p.batch !== list[i - 1].batch ? ' gap' : ''), 'data-status': st.status, 'data-level': String(p.level), 'aria-current': p.id === store.cur ? 'true' : null,
-          title: T.problem(i + 1) + ' · ' + T.levels[p.level - 1].name + ' · ' + T.status[st.status],
+          title: T.problem(i + 1) + ' · ' + T.levels[p.level - 1].name + ' · ' + (T.status[st.status] || F.answered),
         }, String(i + 1));
         b.addEventListener('click', () => select(p.id));
         return b;
@@ -1699,23 +1835,36 @@
         if (!due.length) return null;
         const r = H('button', { type: 'button', class: 'tr-link tr-review', title: F.reviewTitle }, icon('reset'), F.review(due.length));
         r.addEventListener('click', () => {
+          const snap = { sts: due.map((p) => [p, p.st]), cur: store.cur };
           due.forEach((p) => (p.st = retryState(p.st)));
           store.cur = due[0].id;
           save();
           renderStats();
           renderSolve(true);
+          offerUndo(F.reviewed(due.length), () => {
+            snap.sts.forEach(([p, st]) => (p.st = st));
+            store.cur = snap.cur;
+            save();
+            renderSolve();
+          });
         });
         return r;
       })(),
       (() => {
         const c = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.clear);
         c.addEventListener('click', () => {
-          if (!root.confirm(T.clearConfirm)) return;
-          store.problems.forEach((p) => MC.assistant.forgetTopic(p.id));
+          // без вопроса «вы уверены?»: 15 секунд можно отменить, диалоги с наставником удаляются потом
+          const snap = { problems: store.problems, cur: store.cur };
           store.problems = [];
           store.cur = null;
           save();
           renderSolve();
+          offerUndo(F.cleared(snap.problems.length), () => {
+            store.problems = snap.problems.concat(store.problems);
+            store.cur = snap.cur;
+            save();
+            renderSolve(true);
+          }, () => snap.problems.forEach((p) => MC.assistant.forgetTopic(p.id)));
         });
         return c;
       })())
@@ -1754,6 +1903,9 @@
     const i = curIndex();
     const s = statement(p, lang);
     const done = st.status === 'solved' || st.solution;
+    // контрольная идёт: без подсказок, графика, хода решения и наставника; ответ только записывается
+    const exam = !!p.exam && !p.examDone;
+    if (ui.timer) clearInterval(ui.timer);
     const W = T.work;
     const decimal = lang === 'en' ? '.' : ',';
     const lhsDeriv = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
@@ -1767,8 +1919,10 @@
       H('span', { class: 'tr-tag' }, T.kinds[p.kind]),
       H('span', { class: 'tr-tag soft' }, p.source === 'bank' ? T.srcBank : T.srcAi),
       st.retry ? H('span', { class: 'tr-tag soft' }, F.retryTag(st.retry)) : null,
+      p.exam ? H('span', { class: 'tr-tag exam' }, F.modeExam) : null,
+      exam ? examTimer(p) : null,
       stars,
-      H('span', { class: 'tr-status', 'data-status': st.status }, T.status[st.status]));
+      H('span', { class: 'tr-status', 'data-status': st.status }, T.status[st.status] || F.answered));
     const title = p.title ? H('p', { class: 'tr-ptitle' }, p.title) : null;
     const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
 
@@ -2067,7 +2221,7 @@
     MC.math.set(lhs, answerLhs(p, lang));
     const input = field({ cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
     active = null;
-    const checkBtn = MC.ui.button(T.check, { kind: 'primary', icon: 'check' });
+    const checkBtn = MC.ui.button(exam ? F.examSave : T.check, { kind: 'primary', icon: 'check' });
     const preview = H('div', { class: 'tr-preview', 'aria-live': 'polite' });
     const feedback = H('div', { class: 'tr-feedback', 'aria-live': 'polite' });
     const history = H('div', { class: 'tr-history' });
@@ -2117,7 +2271,7 @@
 
     function renderHistory() {
       const h = (st.history || []).slice(-8);
-      history.hidden = !h.length;
+      history.hidden = exam || !h.length;
       history.replaceChildren(H('span', { class: 'tr-history-l' }, W.history), ...h.map((a) => {
         const c = MC.expr.compile(a.input, p.fn.args);
         const b = H('button', { type: 'button', class: 'tr-hist', 'data-ok': String(!!a.ok), title: W.historyTitle + ': ' + a.input }, a.ok ? icon('check') : icon('close'), c.ok ? texNode(c.tex(decimal)) : a.input);
@@ -2130,6 +2284,18 @@
       const res = checkAnswer(p, input.value, lang);
       if (res.status === 'parse' || res.status === 'needNumber') {
         feedback.replaceChildren(H('div', { class: 'tr-fb warn' }, icon('alert'), H('span', null, res.message)));
+        return;
+      }
+      if (exam) {
+        // контрольная: верно ли — не говорим до конца
+        st.examInput = input.value.trim();
+        if (st.status === 'new') st.status = 'answered';
+        save();
+        renderStrip();
+        ui.problem.replaceChildren(problemCard(p));
+        const fb = ui.problem.querySelector('.tr-feedback');
+        fb.replaceChildren(H('div', { class: 'tr-fb info', tabindex: '-1' }, icon('check'), H('span', null, F.examSaved)));
+        fb.querySelector('.tr-fb').focus({ preventScroll: true });
         return;
       }
       st.attempts = (st.attempts || 0) + 1;
@@ -2232,6 +2398,14 @@
       }
     }
 
+    // итог контрольной по этому примеру: что было записано и верно ли
+    if (st.exam && !exam) {
+      const c = st.exam.input ? MC.expr.compile(st.exam.input, p.fn.args) : null;
+      feedback.append(H('div', { class: 'tr-fb ' + (st.exam.ok ? 'ok' : 'bad') }, icon(st.exam.ok ? 'check' : 'alert'),
+        H('div', null, H('span', null, F.examYour + ' '), c && c.ok ? texNode(c.tex(decimal)) : H('span', { class: 'muted' }, st.exam.input || F.examNone),
+          H('strong', null, ' — ' + (st.exam.ok ? F.examRight : F.examWrong)))));
+    }
+
     const answerRow = H('div', { class: 'tr-answer tr-krow' }, lhs, H('div', { class: 'tr-input-wrap' }, input, checkBtn));
     updatePreview();
     renderHistory();
@@ -2242,6 +2416,10 @@
     const ladder = H('div', { class: 'tr-ladder' });
     function renderLadder() {
       reveal.replaceChildren();
+      if (exam) {
+        ladder.hidden = true;
+        return;
+      }
       for (let k = 0; k < Math.min(st.hints || 0, hints.length); k++) {
         reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.hintTitle(k + 1)), MC.md.toElement(hints[k])));
       }
@@ -2316,19 +2494,74 @@
         save();
         renderStats();
         renderSolve(true);
+        offerUndo(F.retried, () => {
+          p.st = st;
+          save();
+          renderSolve();
+        });
       });
     }
     const summary = done ? seriesBlock(p) : null;
-    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, goNext, ui.moreBtn, retryBtn, tutor), H('div', { class: 'tr-pfoot-r' }, prev, next));
+    let footL = [goNext, ui.moreBtn, retryBtn, tutor];
+    if (exam) {
+      const mates = list.filter((q) => q.batch === p.batch);
+      const left = mates.filter((q) => !stOf(q).examInput);
+      const k = mates.indexOf(p);
+      const nextOpen = mates.slice(k + 1).concat(mates.slice(0, k)).find((q) => !stOf(q).examInput);
+      const toOpen = nextOpen ? MC.ui.button(F.examNext, { small: true, icon: 'arrow', kind: left.length && st.examInput ? 'primary' : null }) : null;
+      if (toOpen) toOpen.addEventListener('click', () => select(nextOpen.id));
+      const finish = MC.ui.button(F.examFinish, { small: true, icon: 'check', kind: left.length ? null : 'primary' });
+      finish.addEventListener('click', () => finishExam(p, left.length));
+      footL = [toOpen, finish];
+    }
+    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, ...footL), H('div', { class: 'tr-pfoot-r' }, prev, next));
     prev.title = T.prev + ' (Alt+,)';
     next.title = T.next + ' (Alt+.)';
 
     return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
       H('div', { class: 'tr-mini-wrap' }, mini),
       head, title, statementEl,
-      work,
+      exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : work,
       answerRow, keys, preview, feedback, history,
       ladder, reveal, summary, foot);
+  }
+
+  /** Время контрольной в шапке примера — идёт, пока карточка на экране. */
+  function examTimer(p) {
+    const el = H('span', { class: 'tr-timer', title: F.examTime }, icon('clock'), H('span', null, fmtDur(Date.now() - (p.examStart || Date.now()))));
+    ui.timer = setInterval(() => {
+      if (!el.isConnected) return clearInterval(ui.timer);
+      el.lastChild.textContent = fmtDur(Date.now() - (p.examStart || Date.now()));
+    }, 1000);
+    return el;
+  }
+
+  /** Завершить контрольную: проверить все записанные ответы серии сразу. */
+  function finishExam(p, left) {
+    if (left && !root.confirm(F.examConfirm(left))) return;
+    const batch = store.problems.filter((q) => q.batch === p.batch && q.exam && !q.examDone);
+    const r = gradeExam(batch, lang);
+    const s = store.stats;
+    for (const q of batch) {
+      if (q.st.status === 'solved') {
+        if (!q.st.retry) s.solved[q.level] = (s.solved[q.level] || 0) + 1;
+        s.streak = (s.streak || 0) + 1;
+        s.best = Math.max(s.best || 0, s.streak);
+      } else {
+        s.shown = (s.shown || 0) + 1;
+        s.streak = 0;
+      }
+    }
+    s.mistakes = s.mistakes || {};
+    for (const [c, n] of Object.entries(r.cats)) s.mistakes[c] = (s.mistakes[c] || 0) + n;
+    s.exams = (s.exams || []).concat([{ at: Date.now(), level: p.level, right: r.right, total: r.total, ms: r.ms }]).slice(-20);
+    if (ui.timer) clearInterval(ui.timer);
+    save();
+    renderStats();
+    renderWeak();
+    renderSolve();
+    const sum = ui.problem.querySelector('.tr-summary');
+    if (sum) sum.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /** Заказать примеры, похожие на данные (у ИИ; без сервера — того же уровня и формата из набора). */
@@ -2362,8 +2595,11 @@
     ui.summaryBtns.forEach((b) => (b.disabled = state.busy));
     const weak = sum.top.length ? H('p', { class: 'tr-sum-weak' }, H('span', { class: 'muted' }, F.sumWeak + ' '), sum.top.map(([c, n]) => (F.cats[c] || c) + (n > 1 ? ' ×' + n : '')).join(', ')) : null;
     const extra = F.sumExtra(sum.hints, sum.shown);
+    const ex = batch[0].exam && batch[0].examDone ? H('p', { class: 'tr-sum-line' }, H('strong', null,
+      F.examResult(batch.filter((q) => q.st && q.st.exam && q.st.exam.ok).length, batch.length, fmtDur(batch[0].examDone - (batch[0].examStart || batch[0].examDone))))) : null;
     return H('section', { class: 'tr-summary', 'aria-label': F.sumTitle },
       H('span', { class: 'tr-reveal-h' }, F.sumTitle),
+      ex,
       H('p', { class: 'tr-sum-line' }, F.sumLine(sum.solved, sum.total, sum.stars, sum.max) + (extra ? ' ' + extra : '')),
       weak,
       H('p', { class: 'tr-note-small' }, F.suggest[sum.suggestion]),
