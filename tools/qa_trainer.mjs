@@ -193,6 +193,27 @@ try {
   await page.keyboard.type('*3');
   assert.equal(await derIn(1).inputValue(), 'cos(3x)*3');
   ok('клавиатура формул вставляет в поле, где стоит курсор');
+  // клавиши переменных — те, что допустимы в поле с курсором; выделенное оборачивается функцией
+  const varKeys = () => page.$$eval('.tr-keys .tr-key.var', (bs) => bs.map((b) => b.textContent));
+  assert.deepEqual(await varKeys(), ['x'], 'в нижнем звене — переменная примера');
+  await page.locator(chain + ' .tr-crow').nth(0).locator('.tr-field').nth(1).focus();
+  assert.deepEqual(await varKeys(), ['u'], 'во внешнем звене — переменная звена');
+  await derIn(1).focus();
+  await derIn(1).evaluate((el) => el.setSelectionRange(0, 7));
+  await page.click('.tr-key:has-text("ln")');
+  assert.equal(await derIn(1).inputValue(), 'ln(cos(3x))*3');
+  await derIn(1).fill('cos(3x)*3');
+  await page.focus('.tr-input');
+  await page.click('.tr-key.var:has-text("x")');
+  await page.fill('.tr-input', '3cos(3');
+  await page.click('.tr-key.var:has-text("x")');
+  await page.waitForSelector('.tr-preview .tr-fixparens');
+  assert.match(await page.textContent('.tr-preview .tr-fixparens'), /«\)»/);
+  await page.click('.tr-preview .tr-fixparens');
+  assert.equal(await page.inputValue('.tr-input'), '3cos(3x)');
+  assert.equal(await page.locator('.tr-preview.bad').count(), 0);
+  await page.fill('.tr-input', '');
+  ok('клавиши переменных поля, обёртка выделенного функцией, «Дописать «)»»');
   await page.waitForSelector(chain + ' .tr-asm:not([hidden]) .katex');
   await page.click(chain + ' .tr-asm button');
   const moved = await page.inputValue('.tr-input');

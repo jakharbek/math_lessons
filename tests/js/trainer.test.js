@@ -595,3 +595,28 @@ test('звенья цепочки: узкая область определен�
   assert.equal(T.chainWhyNot(mk('sin(x e^x)')), null, 'произведение внутри звена — цепочка');
   for (const L of LANGS) for (const k of ['helpNone', 'helpSingle']) assert.ok(T.STR[L].work[k], L + ' ' + k);
 });
+
+test('клавиатура формул: обёртка выделенного и дописывание недостающих скобок', () => {
+  // без выделения — вставка на место курсора
+  assert.deepEqual(T.keyInsert('2x', 1, 1, 'sin('), { value: '2sin(x', caret: 5 });
+  assert.deepEqual(T.keyInsert('', 0, 0, 'x'), { value: 'x', caret: 1 });
+  // выделение и функция — обёртка; курсор после закрывающей скобки
+  assert.deepEqual(T.keyInsert('cos 4x', 4, 6, 'sin('), { value: 'cos sin(4x)', caret: 11 });
+  assert.deepEqual(T.keyInsert('3x+1', 0, 4, '('), { value: '(3x+1)', caret: 6 });
+  assert.deepEqual(T.keyInsert('3x+1', 4, 0, 'sqrt('), { value: 'sqrt(3x+1)', caret: 10 });
+  // выделение и не функция — замена
+  assert.deepEqual(T.keyInsert('x+1', 0, 1, 'pi'), { value: 'pi+1', caret: 2 });
+  assert.deepEqual(T.keyInsert('ab', 1, 9, '^'), { value: 'a^', caret: 2 });
+  // скобки
+  assert.equal(T.closeParens('cos(4x', ['x']), 'cos(4x)');
+  assert.equal(T.closeParens('4cos(4(x^2+1 ', ['x']), '4cos(4(x^2+1))');
+  assert.equal(T.closeParens('sin([x', ['x']), 'sin([x))');
+  assert.ok(MC.expr.compile(T.closeParens('sin([x', ['x']), ['x']).ok);
+  assert.equal(T.closeParens('cos(4x)', ['x']), null, 'скобки и так закрыты');
+  assert.equal(T.closeParens('cos(4x))', ['x']), null, 'лишняя скобка не лечится дописыванием');
+  assert.equal(T.closeParens(')(x', ['x']), null);
+  assert.equal(T.closeParens('cos(4x+', ['x']), null, 'ошибка не только в скобках');
+  assert.equal(T.closeParens('cos(y', ['x']), null, 'неизвестная переменная');
+  // сообщение разбора действительно 'paren', когда дописывание помогает
+  assert.equal(MC.expr.compile('cos(4x', ['x']).error.code, 'paren');
+});

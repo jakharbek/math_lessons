@@ -62,7 +62,7 @@
       taskValue1: (f, v, pt) => 'Найдите значение производной $' + f + "'(" + v + ')$ в точке $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Найдите значение $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ в точке $' + pt + '$.',
       inputPh: 'например, 15(3x+1)^4', inputPhValue: 'число: 3/4, 2sqrt(2), 0,75', check: 'Проверить', preview: 'Вы ввели:', inputLabel: 'Ваш ответ',
-      keysLabel: 'Вставить в ответ', syntaxLink: 'Как вводить',
+      keysLabel: 'Вставить в ответ', syntaxLink: 'Как вводить', fixParens: (t) => 'Дописать «' + t + '»', fixParensTitle: 'Закрыть скобки в конце ответа',
       perr: {
         empty: 'Введите ответ.', char: (c) => 'Непонятный символ «' + c + '».', number: 'Ошибка в записи числа.',
         unknown: (w, vars) => 'Неизвестное имя «' + w + '». Переменные здесь: ' + vars + '; функции — sin, cos, tan, ln, exp, sqrt и другие (см. «Как вводить»).',
@@ -284,7 +284,7 @@
       taskValue1: (f, v, pt) => 'Find the value of the derivative $' + f + "'(" + v + ')$ at $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Find the value of $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ at the point $' + pt + '$.',
       inputPh: 'e.g. 15(3x+1)^4', inputPhValue: 'a number: 3/4, 2sqrt(2), 0.75', check: 'Check', preview: 'You entered:', inputLabel: 'Your answer',
-      keysLabel: 'Insert into the answer', syntaxLink: 'How to type',
+      keysLabel: 'Insert into the answer', syntaxLink: 'How to type', fixParens: (t) => 'Add “' + t + '”', fixParensTitle: 'Close the brackets at the end of the answer',
       perr: {
         empty: 'Enter an answer.', char: (c) => 'Unknown character “' + c + '”.', number: 'A number is written incorrectly.',
         unknown: (w, vars) => 'Unknown name “' + w + '”. Variables here: ' + vars + '; functions: sin, cos, tan, ln, exp, sqrt and others (see “How to type”).',
@@ -504,7 +504,7 @@
       taskValue1: (f, v, pt) => '$' + pt + '$ nuqtada $' + f + "'(" + v + ')$ hosila qiymatini toping.',
       taskValueN: (f, v, pt) => '$' + pt + '$ nuqtada $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ qiymatini toping.',
       inputPh: 'masalan, 15(3x+1)^4', inputPhValue: 'son: 3/4, 2sqrt(2), 0,75', check: 'Tekshirish', preview: 'Siz kiritdingiz:', inputLabel: 'Javobingiz',
-      keysLabel: 'Javobga qo‘yish', syntaxLink: 'Qanday kiritish',
+      keysLabel: 'Javobga qo‘yish', syntaxLink: 'Qanday kiritish', fixParens: (t) => '«' + t + '» qo‘shish', fixParensTitle: 'Javob oxiridagi qavslarni yopish',
       perr: {
         empty: 'Javobni kiriting.', char: (c) => 'Tushunarsiz belgi «' + c + '».', number: 'Son yozuvida xato.',
         unknown: (w, vars) => 'Noma’lum nom «' + w + '». Bu yerdagi o‘zgaruvchilar: ' + vars + '; funksiyalar — sin, cos, tan, ln, exp, sqrt va boshqalar («Qanday kiritish»ga qarang).',
@@ -864,6 +864,31 @@
   const VAR_RE = /^[a-zA-Z][0-9]?$/;
 
   /** Сообщение об ошибке разбора выражения — для модели (repair) и для ученика. */
+  /**
+   * Вставка с клавиатуры формул в поле: value — текст, [a, z) — выделение, ins — вставка.
+   * Функция или «(» при выделенном фрагменте оборачивает его: выделил 4x, нажал sin — sin(4x).
+   * Ответ: {value, caret}.
+   */
+  function keyInsert(value, a, z, ins) {
+    const lo = Math.max(0, Math.min(a, z, value.length)), hi = Math.min(value.length, Math.max(a, z));
+    const sel = value.slice(lo, hi);
+    const text = sel && /\($/.test(ins) ? ins + sel + ')' : ins;
+    return { value: value.slice(0, lo) + text + value.slice(hi), caret: lo + text.length };
+  }
+
+  /** Если формуле не хватает только закрывающих скобок в конце — она же с ними, иначе null. */
+  function closeParens(src, vars) {
+    let open = 0;
+    for (const ch of String(src)) {
+      if ('([{'.includes(ch)) open++;
+      else if (')]}'.includes(ch)) open--;
+      if (open < 0) return null;
+    }
+    if (open < 1 || open > 9) return null;
+    const fixed = String(src).replace(/\s+$/, '') + ')'.repeat(open);
+    return MC.expr.compile(fixed, vars).ok ? fixed : null;
+  }
+
   function parseMessage(err, lang, vars) {
     const P = S(lang).perr;
     const f = P[err.code];
@@ -1979,7 +2004,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -2704,30 +2729,43 @@
     function field(o) {
       const inp = H('input', { class: 'tr-field' + (o.cls ? ' ' + o.cls : ''), type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: o.ph || '', 'aria-label': o.label, maxlength: '400' });
       inp.value = o.value || '';
+      inp._vars = o.vars || [];
       inp.addEventListener('focus', () => {
         active = inp;
         const row = inp.closest('.tr-krow');
         if (row && keys.previousElementSibling !== row) row.after(keys);
+        varKeys(inp._vars);
       });
       return inp;
     }
-    const keys = H('div', { class: 'tr-keys', role: 'group', 'aria-label': W.keysFor },
+    function press(ins) {
+      const f = active || input;
+      const a = f.selectionStart != null ? f.selectionStart : f.value.length;
+      const z = f.selectionEnd != null ? f.selectionEnd : a;
+      const r = keyInsert(f.value, a, z, ins);
+      f.value = r.value;
+      f.setSelectionRange(r.caret, r.caret);
+      f.focus();
+      f.dispatchEvent(new root.Event('input', { bubbles: true }));
+    }
+    function keyBtn(label, ins, cls) {
+      const b = H('button', { type: 'button', class: 'tr-key' + (cls ? ' ' + cls : ''), tabindex: '-1' }, label);
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', () => press(ins));
+      return b;
+    }
+    // клавиши переменных: те, что допустимы в поле с курсором (x; в цепочке — u, v…), — на телефоне без смены раскладки
+    const varSlot = H('span', { class: 'tr-keys-vars' });
+    function varKeys(vars) {
+      const now = (vars || []).join(',');
+      if (varSlot.dataset.v === now) return;
+      varSlot.dataset.v = now;
+      varSlot.replaceChildren(...(vars || []).map((v) => keyBtn(v, v, 'var')));
+    }
+    const keys = H('div', { class: 'tr-keys', role: 'group', 'aria-label': W.keysFor }, varSlot,
       [['(', '('], [')', ')'], ['^', '^'], ['/', '/'], ['·', '*'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['eˣ', 'e^('], ['ln', 'ln(']]
         .concat(/sigma/.test(p.fn.expr + p.answer.expr) ? [['σ', 'sigma(']] : [], /tanh/.test(p.fn.expr) ? [['tanh', 'tanh(']] : [], /arctan/.test(p.fn.expr) ? [['arctg', 'arctan(']] : [], /tan\(/.test(p.fn.expr) ? [['tg', 'tan(']] : [], [['π', 'pi']])
-        .map(([label, ins]) => {
-          const b = H('button', { type: 'button', class: 'tr-key', tabindex: '-1' }, label);
-          b.addEventListener('mousedown', (e) => e.preventDefault());
-          b.addEventListener('click', () => {
-            const f = active || input;
-            const a = f.selectionStart != null ? f.selectionStart : f.value.length;
-            const z = f.selectionEnd != null ? f.selectionEnd : a;
-            f.value = f.value.slice(0, a) + ins + f.value.slice(z);
-            f.setSelectionRange(a + ins.length, a + ins.length);
-            f.focus();
-            f.dispatchEvent(new root.Event('input', { bubbles: true }));
-          });
-          return b;
-        }),
+        .map(([label, ins]) => keyBtn(label, ins)),
       H('span', { class: 'tr-keys-links' }, (() => {
         const b = H('button', { type: 'button', class: 'tr-link small tr-keys-help' }, F.keysHelp);
         b.addEventListener('click', () => showKeys());
@@ -2854,8 +2892,8 @@
           MC.math.set(le, r.out + ' =');
           const de = H('span', { class: 'tr-clabel' });
           MC.math.set(de, r.dtex + ' =');
-          const li = field({ value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
-          const di = field({ value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
+          const li = field({ vars: r.vars, value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
+          const di = field({ vars: r.vars, value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
           const c = { li, di, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
           li.addEventListener('input', () => {
             links[k].e = li.value;
@@ -3032,7 +3070,7 @@
         rows = st.lines.map((v, k) => {
           const lhs = H('span', { class: 'tr-clabel' });
           MC.math.set(lhs, k === 0 ? lhsDeriv : '=');
-          const inp = field({ value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
+          const inp = field({ vars: p.kind === 'value' ? [] : p.fn.args, value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
           const r = { inp, m: mark(), sub: H('div', { class: 'tr-csub' }) };
           inp.addEventListener('input', () => {
             st.lines[k] = inp.value;
@@ -3107,8 +3145,9 @@
     /* -------------------------------------- ответ ------------------------------------- */
     const lhs = H('span', { class: 'tr-lhs' });
     MC.math.set(lhs, answerLhs(p, lang));
-    const input = field({ cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
+    const input = field({ vars: p.kind === 'value' ? [] : p.fn.args, cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
     active = null;
+    varKeys(input._vars);
     const checkBtn = MC.ui.button(exam ? F.examSave : T.check, { kind: 'primary', icon: 'check' });
     const preview = H('div', { class: 'tr-preview', 'aria-live': 'polite' });
     const feedback = H('div', { class: 'tr-feedback', 'aria-live': 'polite' });
@@ -3124,7 +3163,16 @@
         preview.replaceChildren(H('span', { class: 'muted' }, T.preview + ' '), t);
         preview.classList.remove('bad');
       } else {
-        preview.replaceChildren(H('span', null, parseMessage(c.error, lang, p.fn.args)));
+        // не хватает только скобок в конце — одна кнопка дописывает их
+        const fixed = c.error.code === 'paren' ? closeParens(v, p.fn.args) : null;
+        let fix = null;
+        if (fixed) {
+          const tail = fixed.slice(v.length);
+          fix = H('button', { type: 'button', class: 'tr-link small tr-fixparens', title: T.fixParensTitle }, T.fixParens(tail));
+          fix.addEventListener('mousedown', (e) => e.preventDefault());
+          fix.addEventListener('click', () => setAnswer(fixed));
+        }
+        preview.replaceChildren(...[H('span', null, parseMessage(c.error, lang, p.fn.args)), fix && ' ', fix].filter(Boolean));
         preview.classList.add('bad');
       }
     };
