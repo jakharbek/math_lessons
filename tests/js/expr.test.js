@@ -1,0 +1,98 @@
+// Тесты MC.expr: разбор формул ученика, TeX, численная производная и сравнение выражений.
+// node --test "tests/js/*.test.js"
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+require(path.resolve(__dirname, '..', '..', 'assets', 'js', 'expr.js'));
+const E = globalThis.MC.expr;
+const val = (src, scope = {}, vars = Object.keys(scope)) => {
+  const c = E.compile(src, vars);
+  assert.ok(c.ok, src + ': ' + JSON.stringify(c.error));
+  return c.eval(scope);
+};
+const near = (a, b, tol = 1e-12) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), a + ' ≠ ' + b);
+
+test('разбор: неявное умножение, степени, приоритеты, унарный минус', () => {
+  near(val('2x', { x: 3 }), 6);
+  near(val('3(x+1)', { x: 2 }), 9);
+  near(val('x sin x', { x: 1 }), Math.sin(1));
+  near(val('-x^2', { x: 3 }), -9);
+  near(val('2^3^2'), 512);
+  near(val('e^(-2x)', { x: 1 }), Math.exp(-2));
+  near(val('1/2x', { x: 4 }), 2); // как на калькуляторе: (1/2)·x
+  near(val('(3x+1)^4', { x: 1 }), 256);
+});
+
+test('разбор: функции, их степени, синонимы, модуль, константы', () => {
+  near(val('sin^2(x)', { x: 0.7 }), Math.sin(0.7) ** 2);
+  near(val('sin 2x', { x: 0.3 }), Math.sin(0.6));
+  near(val('tg(x)', { x: 0.4 }), Math.tan(0.4));
+  near(val('ctg(x)', { x: 0.4 }), 1 / Math.tan(0.4));
+  near(val('arctg(x)', { x: 2 }), Math.atan(2));
+  near(val('log(x)', { x: 5 }), Math.log(5));
+  near(val('lg(x)', { x: 100 }), 2);
+  near(val('sigma(0)'), 0.5);
+  near(val('σ(x)', { x: 1 }), 1 / (1 + Math.exp(-1)));
+  near(val('softplus(x)', { x: 0 }), Math.log(2));
+  near(val('|x-3|', { x: 1 }), 2);
+  near(val('pi/4'), Math.PI / 4);
+  near(val('√x', { x: 9 }), 3);
+});
+
+test('разбор: десятичная запятая, типографские знаки ·, −, ², ³', () => {
+  near(val('0,5x', { x: 4 }), 2);
+  near(val('3·x²', { x: 2 }), 12);
+  near(val('x³ − 1', { x: 2 }), 7);
+});
+
+test('ошибки разбора — с кодом и позицией', () => {
+  const codes = {
+    '': 'empty', '2x +': 'end', '(x+1': 'paren', 'x+1)': 'extraParen', 'foo(x)': 'unknown',
+    'y+1': 'unknown', '2 # 3': 'char', '|x': 'abs', 'x**+': 'operator',
+  };
+  for (const [src, code] of Object.entries(codes)) {
+    const c = E.compile(src, ['x']);
+    assert.equal(c.ok, false, src);
+    assert.ok(c.error && typeof c.error.code === 'string', src);
+    if (code !== 'operator') assert.equal(c.error.code, code, src + ' → ' + c.error.code);
+  }
+});
+
+test('TeX: десятичный разделитель языка и функции', () => {
+  const c = E.compile('0.5sin(3x)', ['x']);
+  assert.ok(c.ok);
+  assert.match(c.tex(','), /0\{,\}5/);
+  assert.match(c.tex('.'), /0\.5/);
+  assert.match(c.tex(','), /\\sin/);
+  assert.match(E.compile('sqrt(x^2+1)', ['x']).tex(','), /\\sqrt\{/);
+});
+
+test('численная производная и проверка производной', () => {
+  const f = E.compile('sin(x^2)', ['x']);
+  const g = E.compile('2x cos(x^2)', ['x']);
+  near(E.derivative(f.eval, { x: 1.3 }, 'x'), 2 * 1.3 * Math.cos(1.69), 1e-8);
+  assert.equal(E.checkDerivative(f.eval, g.eval, 'x', { x: [-2, 2] }).ok, true);
+  const bad = E.compile('cos(x^2)', ['x']);
+  const r = E.checkDerivative(f.eval, bad.eval, 'x', { x: [-2, 2] });
+  assert.equal(r.ok, false);
+  assert.ok(r.at && r.at.point);
+});
+
+test('равносильность: разные записи одного выражения; область определения', () => {
+  const a = E.compile('15(3x+1)^4', ['x']);
+  const b = E.compile('5*3*(1+3x)^4', ['x']);
+  const c = E.compile('15(3x+1)^5', ['x']);
+  assert.equal(E.equivalent(a.eval, b.eval, { x: [-2, 2] }).ok, true);
+  assert.equal(E.equivalent(a.eval, c.eval, { x: [-2, 2] }).ok, false);
+  const l1 = E.compile('2/x', ['x']);
+  const l2 = E.compile('(ln(x^2))*0+2/x', ['x']);
+  assert.equal(E.equivalent(l1.eval, l2.eval, { x: [0.5, 3] }).ok, true);
+});
+
+test('ГПСЧ и точки детерминированы', () => {
+  assert.deepEqual(E.samplePoints({ x: [0, 1] }, 5, 7), E.samplePoints({ x: [0, 1] }, 5, 7));
+  assert.equal(E.seedOf('abc'), E.seedOf('abc'));
+  assert.notEqual(E.seedOf('abc'), E.seedOf('abd'));
+});

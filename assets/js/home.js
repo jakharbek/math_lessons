@@ -147,6 +147,8 @@
     return out;
   }
 
+  const trainersOf = (l) => (MC.course.trainers || []).filter((t) => t.lesson === l.id);
+
   function program() {
     const list = doc.getElementById('parts');
     const q = doc.getElementById('q');
@@ -160,7 +162,7 @@
       if (f === 'ready' && l.status !== 'ready') return false;
       if (f === 'done' && !MC.progress.isDone(l.id)) return false;
       if (!query) return true;
-      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' '), (l.extras || []).map((x) => x.title + ' ' + x.summary).join(' ')].join(' ')).includes(query);
+      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' '), (l.extras || []).map((x) => x.title + ' ' + x.summary).join(' '), trainersOf(l).map((x) => x.title + ' ' + x.summary).join(' ')].join(' ')).includes(query);
     };
 
     const row = (l, query) => {
@@ -175,13 +177,17 @@
       const extras = MC.lang === 'ru' ? (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
         H('span', { class: 'ln' }, x.id || '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
         H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
+      // тренажёры к теме — на всех трёх языках
+      extras.push(...trainersOf(l).map((x) => H('a', { class: 'lrow ready extra trainer', href: MC.course.trainerHref(x.id, MC.page.rootPath()) },
+        H('span', { class: 'ln' }, '∂'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+        H('span', { class: 'lm' }, H('span', { class: 'tag accent' }, T.trainer), MC.ui.icon('arrow', 'go')))));
       // урок ещё «скоро», но есть отдельная презентация — строка ведёт на неё
       if (!ready && l.presentation && MC.lang === 'ru') {
         inner[2] = H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go'));
         return H('li', null, H('a', { class: 'lrow ready', href: MC.page.rootPath() + l.presentation }, inner), ...extras);
       }
       if (ready) return H('li', null, H('a', { class: 'lrow ready', href: MC.course.href(l.id, MC.page.rootPath()) }, inner), ...extras);
-      return H('li', null, H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner));
+      return H('li', null, H('div', { class: 'lrow soon', 'aria-disabled': 'true' }, inner), ...extras);
     };
 
     // часть-разбор учебника (p.book): без поиска и фильтра — оглавление книги, как у автора; иначе — список уроков

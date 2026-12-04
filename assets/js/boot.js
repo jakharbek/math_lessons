@@ -4,7 +4,8 @@
  *   <script src="../../assets/js/boot.js" data-root="../../" data-scripts="lesson.js"></script>
  *
  * data-root    — путь к корню курса от страницы;
- * data-page    — 'lesson' (по умолчанию) или 'home';
+ * data-page    — 'lesson' (по умолчанию), 'home' или 'app' (страница-приложение, например тренажёр:
+ *                каркас курса без урока; страница сама строит содержимое в MC.app.init());
  * data-scripts — скрипты страницы через запятую (подключаются после модулей курса).
  *
  * Порядок: тема до первой отрисовки → KaTeX и highlight.js с CDN (не блокируют курс) →
@@ -75,7 +76,9 @@
   var base = root + 'assets/js/';
   var modules = page === 'home'
     ? ['core.js', 'course.js', 'page.js', 'markdown.js', 'assistant.js', 'home.js']
-    : ['core.js', 'course.js', 'plot.js', 'page.js', 'markdown.js', 'assistant.js'];
+    : page === 'app'
+      ? ['core.js', 'course.js', 'page.js', 'markdown.js', 'assistant.js', 'expr.js']
+      : ['core.js', 'course.js', 'plot.js', 'page.js', 'markdown.js', 'assistant.js'];
   var list = modules.map(function (m) {
     return base + m;
   });
@@ -100,7 +103,10 @@
         return;
       }
       if (page === 'home') window.MC.home.init();
-      else window.MC.page.init();
+      else if (page === 'app') {
+        if (!window.MC.app) return console.error('[MC] страница-приложение не задала MC.app — проверьте data-scripts у boot.js');
+        window.MC.app.init();
+      } else window.MC.page.init();
       mcReady = true;
       maybeFlushMath();
     };

@@ -34,7 +34,7 @@
 
   /* claude-server передаёт запрос в командную строку `claude -p …`; в Windows её длина
    * ограничена ~32 тыс. символов. Поэтому контекст дозируется: весь запрос ≤ total. */
-  const LIMITS = { selection: 2500, section: 7000, lesson: 2500, history: 6000, question: 4000, total: 22000, storedTurns: 40 };
+  const LIMITS = { selection: 2500, section: 7000, lesson: 2500, trainer: 6000, history: 6000, question: 4000, total: 22000, storedTurns: 40 };
 
   /* ---------------------------------------------------------------------------------
    * Языки. Наставник говорит на языке страницы (<html lang>): ru, en или uz (латиница).
@@ -59,6 +59,16 @@
         '10. Отвечай сразу текстом: файлы, команды и другие инструменты не нужны — весь контекст уже в сообщении.',
         '11. Если к вопросу приложен скриншот — это снимок страницы урока (график, рисунок, формула). Сначала коротко скажи, что на нём видно, затем отвечай по нему.',
       ].join('\n'),
+      trainerRules: [
+        'Сейчас ученик на странице-тренажёре: решает пример, а ты — наставник рядом. В контексте — условие, эталон (только для тебя), черновик и попытки ученика.',
+        'Правила тренажёра:',
+        '— Не выдавай ответ и эталонное решение, пока ученик прямо не попросит «покажите решение». Помогай одним следующим шагом: наводящий вопрос, подсказка, на что посмотреть.',
+        '— Если ученик прислал шаг или ответ — сверь с эталоном и укажи первую ошибку (где именно и почему), не исправляя всё за него. Равносильная запись ответа — тоже верный ответ.',
+        '— Цепное правило объясняй через звенья: внешняя функция, внутренняя, производная каждого звена, произведение производных звеньев; называй звенья так же, как в подсказках тренажёра.',
+        '— Если эталон в контексте кажется тебе ошибочным — скажи об этом прямо и покажи проверку.',
+        '— Отвечай коротко: 40–150 слов, если ученик не просит подробнее.',
+      ].join('\n'),
+      trainer: (t) => 'Тренажёр «' + t + '»', trainerState: 'Что сейчас на экране тренажёра:',
       q: ['«', '»'],
       ctxHead: 'Контекст — что читает ученик:',
       lesson: (n, t, part) => 'Урок ' + n + ' «' + t + '»' + (part ? ' (часть курса: ' + part + ')' : ''),
@@ -85,6 +95,16 @@
         '10. Answer with text right away: no files, commands or other tools are needed; all context is in the message.',
         '11. If a screenshot is attached, it is a snapshot of a lesson page (a plot, a figure, a formula). First say briefly what it shows, then answer about it.',
       ].join('\n'),
+      trainerRules: [
+        'The student is on a practice page: they are solving a problem and you are the tutor beside them. The context holds the problem, the reference answer (for you only), the student’s scratch work and attempts.',
+        'Practice rules:',
+        '— Do not reveal the answer or the reference solution until the student explicitly asks to see the solution. Help with one next step: a guiding question, a hint, what to look at.',
+        '— If the student sends a step or an answer, compare it with the reference and point out the first mistake (where exactly and why) without fixing everything for them. An equivalent form of the answer is a correct answer.',
+        '— Explain the chain rule through links: the outer function, the inner one, the derivative of each link, the product of the links’ derivatives; name the links the same way the practice hints do.',
+        '— If the reference in the context looks wrong to you, say so plainly and show the check.',
+        '— Answer briefly: 40–150 words unless the student asks for more detail.',
+      ].join('\n'),
+      trainer: (t) => 'Practice page “' + t + '”', trainerState: 'What is on the practice page now:',
       q: ['“', '”'],
       ctxHead: 'Context, what the student is reading:',
       lesson: (n, t, part) => 'Lesson ' + n + ' “' + t + '”' + (part ? ' (course part: ' + part + ')' : ''),
@@ -111,6 +131,16 @@
         '10. Darhol matn bilan javob ber: fayllar, buyruqlar va boshqa vositalar kerak emas — butun kontekst xabarda.',
         '11. Skrinshot biriktirilgan bo‘lsa — bu dars sahifasining surati (grafik, rasm, formula). Avval unda nima ko‘rinayotganini qisqa ayt, keyin u bo‘yicha javob ber.',
       ].join('\n'),
+      trainerRules: [
+        'O‘quvchi hozir mashq sahifasida: misol yechyapti, sen esa yonidagi ustozsan. Kontekstda — shart, namunaviy javob (faqat sen uchun), o‘quvchining qoralamasi va urinishlari.',
+        'Mashq qoidalari:',
+        '— O‘quvchi to‘g‘ridan-to‘g‘ri «yechimni ko‘rsating» demaguncha javobni va namunaviy yechimni berma. Bitta keyingi qadam bilan yordam ber: yo‘naltiruvchi savol, maslahat, nimaga qarash kerakligi.',
+        '— O‘quvchi qadam yoki javob yuborsa — namuna bilan solishtir va birinchi xatoni ko‘rsat (aynan qayerda va nega), hammasini uning o‘rniga tuzatma. Javobning teng kuchli yozuvi ham to‘g‘ri javob.',
+        '— Zanjir qoidasini bo‘g‘inlar orqali tushuntir: tashqi funksiya, ichki funksiya, har bir bo‘g‘inning hosilasi, bo‘g‘inlar hosilalarining ko‘paytmasi; bo‘g‘inlarni mashq maslahatlaridagidek nomla.',
+        '— Kontekstdagi namuna senga xato bo‘lib ko‘rinsa — buni ochiq ayt va tekshiruvni ko‘rsat.',
+        '— Qisqa javob ber: 40–150 so‘z, agar o‘quvchi batafsilroq so‘ramasa.',
+      ].join('\n'),
+      trainer: (t) => '«' + t + '» mashqi', trainerState: 'Mashq sahifasida hozir nima bor:',
       q: ['«', '»'],
       ctxHead: 'Kontekst — o‘quvchi nimani o‘qiyapti:',
       lesson: (n, t, part) => n + '-dars «' + t + '»' + (part ? ' (kurs qismi: ' + part + ')' : ''),
@@ -154,6 +184,12 @@
     if (!lesson) return '';
     const P = PROMPT[langOf(lang)];
     const lines = [];
+    if (lesson.trainer) {
+      lines.push(P.trainer(lesson.title || ''));
+      if (lesson.summary) lines.push(P.summary + lesson.summary);
+      if (lesson.live) lines.push(P.trainerState + '\n' + clip(lesson.live, LIMITS.trainer));
+      return lines.join('\n');
+    }
     if (lesson.home) {
       lines.push(P.home(lesson.title || ''));
       if (lesson.summary) lines.push(P.summary + lesson.summary);
@@ -188,7 +224,7 @@
    */
   function buildMessages(lesson, turns, lang) {
     const P = PROMPT[langOf(lang)];
-    const system = P.system + '\n\n' + P.ctxHead + '\n' + lessonBlock(lesson, lang);
+    const system = P.system + (lesson && lesson.trainer ? '\n\n' + P.trainerRules : '') + '\n\n' + P.ctxHead + '\n' + lessonBlock(lesson, lang);
     const last = turns[turns.length - 1];
     const sizeOf = (list) => list.reduce((s, m) => s + m.content.length + 12, 0);
     let latest = userContent(last, true, lang);
@@ -306,6 +342,9 @@
       chipsExercise: ['Дайте подсказку, не решение', 'С чего начать?', 'Проверьте моё решение'],
       chipsEmpty: ['Перескажите главную мысль раздела', 'Проверьте меня: задайте 3 вопроса', 'Какие здесь частые ошибки?'],
       chipsHome: ['С какого урока начать?', 'Зачем машинному обучению математика?', 'Что я узнаю в этом курсе?'],
+      chipsTrainer: ['С чего начать?', 'Какие здесь звенья цепочки?', 'Дайте подсказку, не решение', 'Проверьте мой черновик'],
+      emptyTrainerTitle: 'Наставник видит ваш пример', emptyTrainerText: 'Спросите про текущий пример: наставник знает условие, ваш черновик и попытки. Он подскажет следующий шаг и найдёт ошибку, а готовый ответ покажет, только если вы попросите.',
+      emptyTrainerNow: (t) => 'Сейчас: ' + t,
       checkMine: 'Проверьте моё решение', checkMinePrefix: 'Вот моё решение: ',
       removeQuote: 'Убрать фрагмент', stop: 'Остановить', send: 'Отправить (Enter)', thinking: 'Думаю…', sec: ' с', tokens: (n) => ' · ≈ ' + n + ' токенов рассуждений',
       noAnswer: 'Не удалось получить ответ.', noLink: 'Нет связи с claude-server. Запустите его и нажмите «Ответить заново».',
@@ -349,6 +388,9 @@
       chipsExercise: ['Give me a hint, not the solution', 'Where do I start?', 'Check my solution'],
       chipsEmpty: ['Summarize the main idea of this section', 'Quiz me: ask 3 questions', 'What are the common mistakes here?'],
       chipsHome: ['Which lesson should I start with?', 'Why does machine learning need mathematics?', 'What will I learn in this course?'],
+      chipsTrainer: ['Where do I start?', 'What are the links of the chain here?', 'Give me a hint, not the solution', 'Check my scratch work'],
+      emptyTrainerTitle: 'The tutor sees your problem', emptyTrainerText: 'Ask about the current problem: the tutor knows the statement, your scratch work and attempts. It will suggest the next step and find the mistake, and it shows the final answer only if you ask.',
+      emptyTrainerNow: (t) => 'Now: ' + t,
       checkMine: 'Check my solution', checkMinePrefix: 'Here is my solution: ',
       removeQuote: 'Remove the fragment', stop: 'Stop', send: 'Send (Enter)', thinking: 'Thinking…', sec: ' s', tokens: (n) => ' · ≈ ' + n + ' reasoning tokens',
       noAnswer: 'Could not get an answer.', noLink: 'No connection to claude-server. Start it and press “Answer again”.',
@@ -392,6 +434,9 @@
       chipsExercise: ['Yechim emas, maslahat bering', 'Nimadan boshlay?', 'Yechimimni tekshiring'],
       chipsEmpty: ['Bo‘limning asosiy fikrini qisqacha ayting', 'Meni tekshiring: 3 ta savol bering', 'Bu yerda qanday xatolar ko‘p uchraydi?'],
       chipsHome: ['Qaysi darsdan boshlay?', 'Mashinaviy o‘qitishga matematika nima uchun kerak?', 'Bu kursda nimalarni o‘rganaman?'],
+      chipsTrainer: ['Nimadan boshlay?', 'Bu yerda zanjirning bo‘g‘inlari qaysilar?', 'Yechim emas, maslahat bering', 'Qoralamamni tekshiring'],
+      emptyTrainerTitle: 'Ustoz misolingizni ko‘rib turibdi', emptyTrainerText: 'Joriy misol haqida so‘rang: ustoz shartni, qoralamangizni va urinishlaringizni biladi. U keyingi qadamni aytadi va xatoni topadi, tayyor javobni esa faqat siz so‘rasangiz ko‘rsatadi.',
+      emptyTrainerNow: (t) => 'Hozir: ' + t,
       checkMine: 'Yechimimni tekshiring', checkMinePrefix: 'Mana mening yechimim: ',
       removeQuote: 'Parchani olib tashlash', stop: 'To‘xtatish', send: 'Yuborish (Enter)', thinking: 'O‘ylayapman…', sec: ' s', tokens: (n) => ' · ≈ ' + n + ' ta mulohaza tokeni',
       noAnswer: 'Javob olib bo‘lmadi.', noLink: 'claude-server bilan aloqa yo‘q. Uni ishga tushiring va «Qaytadan javob berish»ni bosing.',
@@ -427,6 +472,8 @@
     main: null,
     hero: null,
     lesson: null, // запись MC.course
+    page: null, // страница-приложение (тренажёр): {id, title, summary, context(), topic(), label()}
+    topic: '', // тема диалога на такой странице (например, id примера): у каждой темы — свой диалог
     turns: [],
     quote: null, // {text, section, context, kind} — фрагмент, приложенный к следующему вопросу
     image: null, // data-URL скриншота, приложенного к следующему вопросу
@@ -439,13 +486,15 @@
   const el = {}; // узлы интерфейса
 
   const settings = () => Object.assign({}, MC.config.assistant, MC.storage.get('assistant-settings', {}) || {});
-  const storeKey = () => 'assistant:' + (MC.lang === 'ru' ? '' : MC.lang + ':') + (state.lesson ? state.lesson.id : 'course');
+  const storeKey = () => 'assistant:' + (MC.lang === 'ru' ? '' : MC.lang + ':') + (state.page ? state.page.id + (state.topic ? ':' + state.topic : '') : state.lesson ? state.lesson.id : 'course');
   const saveTurns = () =>
     MC.storage.set(
       storeKey(),
       // сами скриншоты не сохраняем (они большие) — только отметку, что он был
       state.turns.slice(-LIMITS.storedTurns).map((t) => ({ role: t.role, text: t.text, quote: t.quote, section: t.section, kind: t.kind, error: t.error, stopped: t.stopped, hadImage: !!(t.image || t.hadImage) || undefined }))
     );
+
+  const loadTurns = () => (MC.storage.get(storeKey(), []) || []).filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.text === 'string');
 
   /* --------------------------------- текст урока ---------------------------------- */
   const SKIP = 'script, style, noscript, button, .katex-html, .eq-num, .h-num, .assistant-ask, .assistant-hint-btn, .fig-controls, .readout, .fig-note, .visually-hidden';
@@ -527,6 +576,16 @@
   function lessonInfo() {
     const l = state.lesson;
     const P = PROMPT[langOf()];
+    if (state.page) {
+      const pg = state.page;
+      let live = '';
+      try {
+        live = pg.context ? String(pg.context() || '') : '';
+      } catch (e) {
+        console.warn('[MC] контекст страницы', e);
+      }
+      return { trainer: true, title: pg.title, summary: pg.summary, live };
+    }
     if (!l) {
       // главная: курс целиком — части и уроки, готовые отмечены *
       const program = MC.course.parts.map((p) => p.id + ' ' + P.q[0] + p.title + P.q[1] + ': ' + p.lessons.map((x) => x.id + ' ' + x.title + (x.status === 'ready' ? '*' : '')).join(', '));
@@ -694,6 +753,44 @@
     el.offline.hidden = online !== false;
   }
 
+  /** Ошибка из ответа сервера: текст из тела JSON, если он есть. */
+  async function httpError(res) {
+    let msg = T.srvErr(res.status);
+    try {
+      const j = await res.json();
+      if (j && j.error && j.error.message) msg = j.error.message;
+    } catch (e) {
+      /* тело не JSON */
+    }
+    if (res.status === 401) msg = T.needToken;
+    return Object.assign(new Error(msg), { kind: 'server', status: res.status });
+  }
+
+  /**
+   * Один запрос без потока — для страниц, которым нужен результат целиком (тренажёр заказывает примеры).
+   * opts: {jsonSchema — структурированный ответ (claude-server: --json-schema), signal, model, effort}.
+   * Возвращает текст ответа (с jsonSchema — строку JSON). Те же адрес, модель и токен, что у панели.
+   */
+  async function complete(messages, opts = {}) {
+    const s = settings();
+    const url = normalizeUrl(s.url);
+    if (!url) throw Object.assign(new Error(T.badUrl), { kind: 'config' });
+    const body = { model: opts.model || s.model, effort: opts.effort || s.effort, stream: false, messages };
+    if (opts.jsonSchema) body.json_schema = opts.jsonSchema;
+    let res;
+    try {
+      res = await fetch(url + '/v1/chat/completions', { method: 'POST', headers: headers(), body: JSON.stringify(body), signal: opts.signal });
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      throw Object.assign(new Error(T.noServer), { kind: 'offline' });
+    }
+    if (!res.ok) throw await httpError(res);
+    const j = await res.json().catch(() => null);
+    const text = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+    if (!String(text).trim()) throw Object.assign(new Error(T.empty), { kind: 'server' });
+    return String(text);
+  }
+
   /** Потоковый запрос. cb: {onText(полный текст), onThinking(число токенов)}. */
   async function streamChat(messages, signal, cb) {
     const s = settings();
@@ -711,17 +808,7 @@
       if (e.name === 'AbortError') throw e;
       throw Object.assign(new Error(T.noServer), { kind: 'offline' });
     }
-    if (!res.ok) {
-      let msg = T.srvErr(res.status);
-      try {
-        const j = await res.json();
-        if (j && j.error && j.error.message) msg = j.error.message;
-      } catch (e) {
-        /* тело не JSON */
-      }
-      if (res.status === 401) msg = T.needToken;
-      throw Object.assign(new Error(msg), { kind: 'server' });
-    }
+    if (!res.ok) throw await httpError(res);
     let text = '';
     let failed = null;
     const parser = sseParser((ev) => {
@@ -957,6 +1044,7 @@
     el.log.textContent = '';
     state.turns.forEach((t, i) => el.log.appendChild(t.role === 'user' ? renderUser(t) : renderBot(t, i === state.turns.length - 1 && !state.busy)));
     el.empty.hidden = state.turns.length > 0;
+    if (state.page && el.emptyNow) el.emptyNow.textContent = state.page.label ? T.emptyTrainerNow(state.page.label()) : '';
     renderChips();
     toBottom();
   }
@@ -966,7 +1054,7 @@
   const CHIPS_EMPTY = T.chipsEmpty;
   function renderChips() {
     el.chips.textContent = '';
-    const list = state.quote ? (state.quote.kind === 'exercise' ? CHIPS_EXERCISE : CHIPS_QUOTE) : state.turns.length ? [] : state.lesson ? CHIPS_EMPTY : T.chipsHome;
+    const list = state.quote ? (state.quote.kind === 'exercise' ? CHIPS_EXERCISE : CHIPS_QUOTE) : state.turns.length ? [] : state.page ? T.chipsTrainer : state.lesson ? CHIPS_EMPTY : T.chipsHome;
     for (const c of list) {
       const b = H('button', { type: 'button', class: 'assistant-chip' }, c);
       b.addEventListener('click', () => {
@@ -1146,7 +1234,8 @@
   /** Страница открыта из интернета (не с диска и не с локального сервера) — нужны разрешения браузера. */
   const isRemotePage = () => /^https?:$/.test(root.location.protocol) && !isLocalHost();
   // claude-server по умолчанию разрешает сайт курса (SITE_ORIGINS в claude-server/server.js); другим адресам нужна переменная
-  const needsOriginEnv = () => isRemotePage() && root.location.origin !== 'https://jakharbek.github.io';
+  const SITE_ORIGINS = ['https://jakharbek.github.io', 'https://math.javharbek.uz'];
+  const needsOriginEnv = () => isRemotePage() && !SITE_ORIGINS.includes(root.location.origin);
   const isWindows = () => /Win/i.test((root.navigator.userAgentData && root.navigator.userAgentData.platform) || root.navigator.platform || root.navigator.userAgent || '');
 
   /** Команда запуска скачанного сервера; для чужого адреса страницы — с разрешением этого адреса. */
@@ -1231,13 +1320,14 @@
 
     el.offline = buildOffline();
 
+    el.emptyNow = H('p', { class: 'muted' }, l ? T.emptyLesson(l.id, l.title) : '');
     el.empty = H(
       'div',
       { class: 'assistant-empty' },
       H('span', { class: 'glyph', 'aria-hidden': 'true' }, '?'),
-      H('strong', null, l ? T.emptyTitle : T.emptyHomeTitle),
-      H('p', null, l ? T.emptyText : T.emptyHomeText),
-      H('p', { class: 'muted' }, l ? T.emptyLesson(l.id, l.title) : '')
+      H('strong', null, state.page ? T.emptyTrainerTitle : l ? T.emptyTitle : T.emptyHomeTitle),
+      H('p', null, state.page ? T.emptyTrainerText : l ? T.emptyText : T.emptyHomeText),
+      el.emptyNow
     );
     el.log = H('div', { class: 'assistant-log', role: 'log', 'aria-live': 'polite', 'aria-label': T.log });
     el.body = H('div', { class: 'assistant-body' }, el.empty, el.log);
@@ -1359,7 +1449,9 @@
     state.main = main;
     state.hero = lesson ? doc.querySelector('.lesson-hero') : null;
     state.lesson = lesson;
-    state.turns = (MC.storage.get(storeKey(), []) || []).filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.text === 'string');
+    state.page = (info && info.page) || null;
+    state.topic = state.page && state.page.topic ? String(state.page.topic() || '') : '';
+    state.turns = loadTurns();
 
     // кнопка у выделенного текста
     el.ask = H('button', { type: 'button', class: 'assistant-ask', hidden: true, title: T.askTitle }, icon('spark'), H('span', null, T.ask));
@@ -1390,6 +1482,54 @@
     });
   }
 
-  Object.assign(MC.assistant, { init, open, close, textOf, captureScreenshot });
+  /** Сменить тему диалога (страница-приложение: свой диалог у каждого примера). */
+  function setTopic(topic) {
+    topic = String(topic || '');
+    if (!state.page || topic === state.topic) return;
+    if (state.abort) state.abort.abort();
+    state.topic = topic;
+    state.turns = loadTurns();
+    state.quote = null;
+    if (el.panel) {
+      renderQuote();
+      renderAll();
+    }
+  }
+
+  /** Открыть панель и сразу задать вопрос (quote — фрагмент к нему, как у open). Если наставник занят — вопрос ждёт в поле. */
+  function ask(text, quote) {
+    open(quote || null);
+    if (state.busy) {
+      el.input.value = text;
+      autosize();
+      return;
+    }
+    send(text);
+  }
+
+  /** Проверить сервер: {online, forbidden, url, model}. */
+  async function ping() {
+    const online = await checkServer();
+    const s = settings();
+    return { online, forbidden: !!state.serverForbidden, url: normalizeUrl(s.url), model: s.model };
+  }
+
+  /** Открыть панель с настройками (адрес сервера, модель, глубина ответа). */
+  function openSettings() {
+    open(null);
+    toggleSettings(true);
+  }
+
+  /** Удалить сохранённый диалог темы (пример убран из тренажёра). */
+  function forgetTopic(topic) {
+    if (!state.page) return;
+    try {
+      root.localStorage.removeItem('mc:assistant:' + (MC.lang === 'ru' ? '' : MC.lang + ':') + state.page.id + ':' + topic);
+    } catch (e) {
+      /* нет хранилища */
+    }
+  }
+
+  Object.assign(MC.assistant, { init, open, close, textOf, captureScreenshot, complete, ping, ask, openSettings, setTopic, forgetTopic, newChat: () => (el.panel ? newChat() : null), isOpen: () => state.open, settings });
   if (MC.bus) MC.bus.on('pageready', init);
 })(typeof window !== 'undefined' ? window : globalThis);
