@@ -1,129 +1,290 @@
-/* Урок 7.28 «Операции над матрицами и их свойства» (Куликов, гл. 6, § 1):
- * рисунок 1 «Произведение матриц: строка на столбец» — схема Фалька, выбор клетки (i, k) произведения
- * подсвечивает строку A_i и столбец B^k и показывает сумму α_i1β_1k + … + α_inβ_nk; AB и BA, PQ и QP;
- * рисунок 2 «Транспонирование произведения» — A и ᵗA, ᵗ(AB) = ᵗB·ᵗA (теорема 1.3) и «неправильный» ᵗA·ᵗB. */
+/* Урок 7.28 «Ступенчатые матрицы и системы линейных уравнений» (Куликов, гл. 5, § 3):
+ * рисунок 1 «Приведение к ступенчатому виду по шагам» — алгоритм из доказательств теорем 3.2 и 3.4
+ * в точных дробях; рисунок 2 «Система двух уравнений на плоскости» — одна точка, прямая решений или
+ * пустое множество; общее решение δ + tC и решения однородной системы (следствие 3.13). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
 
+  /* ---------------------------- точные дроби ---------------------------- */
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a || 1;
+  };
+  const fr = (n, d = 1) => {
+    if (d < 0) [n, d] = [-n, -d];
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  };
+  const add = (a, b) => fr(a.n * b.d + b.n * a.d, a.d * b.d);
+  const mul = (a, b) => fr(a.n * b.n, a.d * b.d);
+  const neg = (a) => fr(-a.n, a.d);
+  const inv = (a) => fr(a.d, a.n);
+  const isZero = (a) => a.n === 0;
+  const isOne = (a) => a.n === 1 && a.d === 1;
+  const minus = (s) => s.replace('-', '−');
+  const show = (a) => minus(a.d === 1 ? String(a.n) : a.n + '/' + a.d);
+  /** Множитель в записи операции: «3», «−1/2», «(−1/2)». */
+  const coef = (a) => (a.n < 0 || a.d !== 1 ? '(' + show(a) + ')' : show(a));
+
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Произведение матриц: строка на столбец',
-      t2: 'Транспонирование произведения',
-      aria1: 'Схема Фалька: левый множитель, правый множитель над произведением; выбранные строка, столбец и клетка подсвечены',
-      aria2: 'Матрицы и их транспонированные; клетки с переставленными индексами подсвечены',
-      order: 'Порядок множителей',
-      next: 'Следующий элемент',
-      cell: 'клетка', value: 'значение', size: 'размер', sizeP: 'размер произведения',
-      pick: 'Нажмите клетку произведения.',
-      sum: (name, i, k, terms, v) => '(' + name + ')' + sub(i, k) + ' = ' + terms + ' = ' + v + ' — строка ' + i + ' левого множителя на столбец ' + k + ' правого.',
-      mode: 'Режим',
-      mT: '${}^tA$', mProd: '${}^t(AB) = {}^tB \\cdot {}^tA$', mWrong: '${}^tA \\cdot {}^tB$',
-      noteT: (i, k, v) => 'Элемент A на месте (' + i + ', ' + k + ') равен ' + v + ' и в ᵗA стоит на месте (' + k + ', ' + i + '): строки стали столбцами.',
-      noteProd: (i, k, terms, v) => 'c′' + sub(i, k) + ' = (строка ' + i + ' матрицы ᵗB) · (столбец ' + k + ' матрицы ᵗA) = ' + terms + ' = ' + v + '. Это элемент AB на месте (' + k + ', ' + i + '): строка ' + k + ' матрицы A на столбец ' + i + ' матрицы B.',
-      noteWrong: 'ᵗA · ᵗB — это (3 × 2)(2 × 3) = 3 × 3, а ᵗ(AB) — 2 × 2: «естественный» порядок даёт другую матрицу. Верно ᵗ(AB) = ᵗB · ᵗA.',
+      t1: 'Приведение матрицы к ступенчатому и приведённому виду по шагам',
+      t2: 'Система двух уравнений с двумя неизвестными на плоскости',
+      aria1: 'Матрица на текущем шаге: ведущие элементы обведены, основные столбцы подсвечены',
+      aria2: 'Прямые, задаваемые уравнениями системы, и множество её решений',
+      preset: 'Матрица',
+      ex: (k) => 'пример ' + k,
+      back: 'Назад', step: 'Шаг', reset: 'Сначала',
+      stepNo: 'шаг', nz: 'ненулевых строк', kind: 'вид',
+      kinds: { any: 'не ступенчатая', echelon: 'ступенчатая', reduced: 'приведённая' },
+      start: 'Исходная матрица. Нажмите «Шаг».',
+      swap: (i, j) => 'Перестановка строк ' + i + ' и ' + j + ' (цепочка элементарных преобразований, см. доказательство теоремы 3.2): ненулевой элемент — наверх.',
+      scale: (i, c) => '(α): строка ' + i + ' умножается на ' + c + ' — ведущий элемент становится равен 1.',
+      elim: (i, c, j) => '(β): к строке ' + i + ' прибавляется строка ' + j + ', умноженная на ' + c + ' — под (над) ведущей единицей появляется нуль.',
+      drop: (k) => '(γ): вычёркиваются нулевые строки (' + k + ' шт.) — у приведённой матрицы по Куликову их нет.',
+      doneEchelon: (r) => 'Матрица ступенчатая: ' + r + ' ненулевых строк — по теореме 3.3 это строчечный ранг. Дальше — обратный ход (теорема 3.4).',
+      done: (r) => 'Готово: приведённая ступенчатая матрица, её основные столбцы образуют единичную матрицу. Ранг исходной матрицы — ' + r + '.',
+      cases: 'Система',
+      caseA: 'одна точка', caseB: 'прямая решений', caseC: 'нет решений',
+      tS: 'свободная переменная $t$',
+      homog: 'однородная система',
+      rA: '$r(A)$', rB: '$r(B)$', sol: 'решение',
+      none: 'нет',
+      noteA: 'r(A) = r(B) = n = 2: прямые пересекаются в одной точке (2; 1) — единственное решение.',
+      noteB: (pt) => 'r(A) = r(B) = 1 < n = 2: уравнения пропорциональны, прямые совпадают. Главная переменная x = 4 − 2y, свободная y = t; общее решение δ + tC = (4; 0) + t(−2; 1). Сейчас t даёт точку ' + pt + '.',
+      noteBh: 'Пунктир — решения однородной системы x + 2y = 0 (C₁ = (−2; 1) — её ФСР): та же прямая, сдвинутая в начало координат.',
+      noteC: 'r(A) = 1 < r(B) = 2: прямые параллельны и не пересекаются. После вычитания уравнений получается 0 = −3 — система несовместна.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Matrix product: row times column',
-      t2: 'Transpose of a product',
-      aria1: 'Falk’s scheme: the left factor, the right factor above the product; the chosen row, column and cell are highlighted',
-      aria2: 'Matrices and their transposes; cells with swapped indices are highlighted',
-      order: 'Order of factors',
-      next: 'Next entry',
-      cell: 'cell', value: 'value', size: 'size', sizeP: 'size of the product',
-      pick: 'Click a cell of the product.',
-      sum: (name, i, k, terms, v) => '(' + name + ')' + sub(i, k) + ' = ' + terms + ' = ' + v + ' — row ' + i + ' of the left factor times column ' + k + ' of the right one.',
-      mode: 'Mode',
-      mT: '${}^tA$', mProd: '${}^t(AB) = {}^tB \\cdot {}^tA$', mWrong: '${}^tA \\cdot {}^tB$',
-      noteT: (i, k, v) => 'The entry of A at (' + i + ', ' + k + ') is ' + v + '; in ᵗA it stands at (' + k + ', ' + i + '): rows became columns.',
-      noteProd: (i, k, terms, v) => 'c′' + sub(i, k) + ' = (row ' + i + ' of ᵗB) · (column ' + k + ' of ᵗA) = ' + terms + ' = ' + v + '. This is the entry of AB at (' + k + ', ' + i + '): row ' + k + ' of A times column ' + i + ' of B.',
-      noteWrong: 'ᵗA · ᵗB is (3 × 2)(2 × 3) = 3 × 3, while ᵗ(AB) is 2 × 2: the “natural” order gives a different matrix. The correct rule is ᵗ(AB) = ᵗB · ᵗA.',
+      t1: 'Reducing a matrix to echelon and reduced echelon form step by step',
+      t2: 'A system of two equations in two unknowns on the plane',
+      aria1: 'The matrix at the current step: leading entries circled, pivot columns highlighted',
+      aria2: 'The lines given by the equations of the system and its solution set',
+      preset: 'Matrix',
+      ex: (k) => 'example ' + k,
+      back: 'Back', step: 'Step', reset: 'Restart',
+      stepNo: 'step', nz: 'non-zero rows', kind: 'form',
+      kinds: { any: 'not echelon', echelon: 'echelon', reduced: 'reduced' },
+      start: 'The original matrix. Press “Step”.',
+      swap: (i, j) => 'Swap rows ' + i + ' and ' + j + ' (a chain of elementary operations, see the proof of theorem 3.2): a non-zero entry goes to the top.',
+      scale: (i, c) => '(α): row ' + i + ' is multiplied by ' + c + ' — the leading entry becomes 1.',
+      elim: (i, c, j) => '(β): row ' + j + ' times ' + c + ' is added to row ' + i + ' — a zero appears below (above) the leading one.',
+      drop: (k) => '(γ): the zero rows (' + k + ') are deleted — Kulikov’s reduced matrix has none.',
+      doneEchelon: (r) => 'The matrix is in echelon form: ' + r + ' non-zero rows, which is the row rank by theorem 3.3. Next comes back substitution (theorem 3.4).',
+      done: (r) => 'Done: a reduced echelon matrix; its pivot columns form the identity matrix. The rank of the original matrix is ' + r + '.',
+      cases: 'System',
+      caseA: 'one point', caseB: 'a line of solutions', caseC: 'no solutions',
+      tS: 'free variable $t$',
+      homog: 'homogeneous system',
+      rA: '$r(A)$', rB: '$r(B)$', sol: 'solution',
+      none: 'none',
+      noteA: 'r(A) = r(B) = n = 2: the lines meet at the single point (2, 1) — the unique solution.',
+      noteB: (pt) => 'r(A) = r(B) = 1 < n = 2: the equations are proportional and the lines coincide. Basic variable x = 4 − 2y, free variable y = t; general solution δ + tC = (4, 0) + t(−2, 1). Now t gives the point ' + pt + '.',
+      noteBh: 'Dashed: the solutions of the homogeneous system x + 2y = 0 (C₁ = (−2, 1) is its fundamental system): the same line moved to the origin.',
+      noteC: 'r(A) = 1 < r(B) = 2: the lines are parallel and do not meet. Subtracting the equations gives 0 = −3 — the system is inconsistent.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Matritsalar ko‘paytmasi: satrni ustunga',
-      t2: 'Ko‘paytmani transponirlash',
-      aria1: 'Falk sxemasi: chap ko‘paytuvchi, ko‘paytma ustida o‘ng ko‘paytuvchi; tanlangan satr, ustun va katak ajratilgan',
-      aria2: 'Matritsalar va ularning transponirlanganlari; indekslari almashgan kataklar ajratilgan',
-      order: 'Ko‘paytuvchilar tartibi',
-      next: 'Keyingi element',
-      cell: 'katak', value: 'qiymat', size: 'o‘lcham', sizeP: 'ko‘paytma o‘lchami',
-      pick: 'Ko‘paytmaning katagini bosing.',
-      sum: (name, i, k, terms, v) => '(' + name + ')' + sub(i, k) + ' = ' + terms + ' = ' + v + ' — chap ko‘paytuvchining ' + i + '-satri o‘ng ko‘paytuvchining ' + k + '-ustuniga.',
-      mode: 'Rejim',
-      mT: '${}^tA$', mProd: '${}^t(AB) = {}^tB \\cdot {}^tA$', mWrong: '${}^tA \\cdot {}^tB$',
-      noteT: (i, k, v) => 'A ning (' + i + '; ' + k + ') o‘rindagi elementi ' + v + ', ᵗA da u (' + k + '; ' + i + ') o‘rinda: satrlar ustunlarga aylandi.',
-      noteProd: (i, k, terms, v) => 'c′' + sub(i, k) + ' = (ᵗB ning ' + i + '-satri) · (ᵗA ning ' + k + '-ustuni) = ' + terms + ' = ' + v + '. Bu AB ning (' + k + '; ' + i + ') o‘rindagi elementi: A ning ' + k + '-satri B ning ' + i + '-ustuniga.',
-      noteWrong: 'ᵗA · ᵗB — bu (3 × 2)(2 × 3) = 3 × 3, ᵗ(AB) esa 2 × 2: «tabiiy» tartib boshqa matritsa beradi. To‘g‘risi: ᵗ(AB) = ᵗB · ᵗA.',
+      t1: 'Matritsani pog‘onali va keltirilgan pog‘onali ko‘rinishga qadam-baqadam keltirish',
+      t2: 'Ikki noma’lumli ikki tenglama sistemasi tekislikda',
+      aria1: 'Joriy qadamdagi matritsa: yetakchi elementlar aylantirilgan, asosiy ustunlar ajratilgan',
+      aria2: 'Sistema tenglamalari bergan to‘g‘ri chiziqlar va yechimlar to‘plami',
+      preset: 'Matritsa',
+      ex: (k) => k + '-misol',
+      back: 'Orqaga', step: 'Qadam', reset: 'Boshidan',
+      stepNo: 'qadam', nz: 'nolmas satrlar', kind: 'ko‘rinish',
+      kinds: { any: 'pog‘onali emas', echelon: 'pog‘onali', reduced: 'keltirilgan' },
+      start: 'Boshlang‘ich matritsa. «Qadam» tugmasini bosing.',
+      swap: (i, j) => i + '- va ' + j + '-satrlar o‘rni almashtiriladi (elementar almashtirishlar zanjiri, 3.2-teorema isbotiga qarang): nolmas element yuqoriga.',
+      scale: (i, c) => '(α): ' + i + '-satr ' + c + ' ga ko‘paytiriladi — yetakchi element 1 ga teng bo‘ladi.',
+      elim: (i, c, j) => '(β): ' + i + '-satrga ' + c + ' ga ko‘paytirilgan ' + j + '-satr qo‘shiladi — yetakchi birning ostida (ustida) nol hosil bo‘ladi.',
+      drop: (k) => '(γ): nol satrlar (' + k + ' ta) o‘chiriladi — Kulikov bo‘yicha keltirilgan matritsada ular yo‘q.',
+      doneEchelon: (r) => 'Matritsa pog‘onali: ' + r + ' ta nolmas satr — 3.3-teoremaga ko‘ra bu satr rangi. Endi teskari yo‘l (3.4-teorema).',
+      done: (r) => 'Tayyor: keltirilgan pog‘onali matritsa, asosiy ustunlari birlik matritsani tashkil qiladi. Boshlang‘ich matritsa rangi — ' + r + '.',
+      cases: 'Sistema',
+      caseA: 'bitta nuqta', caseB: 'yechimlar to‘g‘ri chizig‘i', caseC: 'yechim yo‘q',
+      tS: 'erkin o‘zgaruvchi $t$',
+      homog: 'bir jinsli sistema',
+      rA: '$r(A)$', rB: '$r(B)$', sol: 'yechim',
+      none: 'yo‘q',
+      noteA: 'r(A) = r(B) = n = 2: to‘g‘ri chiziqlar bitta (2; 1) nuqtada kesishadi — yagona yechim.',
+      noteB: (pt) => 'r(A) = r(B) = 1 < n = 2: tenglamalar proporsional, to‘g‘ri chiziqlar ustma-ust tushadi. Bosh o‘zgaruvchi x = 4 − 2y, erkin y = t; umumiy yechim δ + tC = (4; 0) + t(−2; 1). Hozir t ' + pt + ' nuqtani beradi.',
+      noteBh: 'Punktir — x + 2y = 0 bir jinsli sistema yechimlari (C₁ = (−2; 1) — uning fundamental sistemasi): o‘sha to‘g‘ri chiziq koordinata boshiga surilgan.',
+      noteC: 'r(A) = 1 < r(B) = 2: to‘g‘ri chiziqlar parallel va kesishmaydi. Tenglamalarni ayirsak, 0 = −3 hosil bo‘ladi — sistema birgalikda emas.',
     },
   });
 
-  const SUBS = '₀₁₂₃₄₅₆₇₈₉';
-  function sub(i, k) {
-    return String(i).replace(/\d/g, (d) => SUBS[d]) + String(k).replace(/\d/g, (d) => SUBS[d]);
-  }
-  const num = (v) => (v < 0 ? '−' + Math.abs(v) : String(v));
-  const par = (v) => (v < 0 ? '(' + num(v) + ')' : num(v));
-  const mul = (A, B) => A.map((r) => B[0].map((_, k) => r.reduce((s, a, j) => s + a * B[j][k], 0)));
-  const tr = (A) => A[0].map((_, k) => A.map((r) => r[k]));
-  const terms = (row, col) => row.map((a, j) => par(a) + '·' + par(col[j])).join(' + ');
-  const colOf = (M, k) => M.map((r) => r[k]);
-
-  const MA = [[1, 2, 0], [-1, 3, 1]];
-  const MB = [[2, 1], [0, -1], [4, 2]];
-  const MP = [[1, 2], [3, 4]];
-  const MQ = [[0, 1], [1, 0]];
-  const PAIRS = {
-    ab: { L: MA, R: MB, l: 'A', r: 'B' },
-    ba: { L: MB, R: MA, l: 'B', r: 'A' },
-    pq: { L: MP, R: MQ, l: 'P', r: 'Q' },
-    qp: { L: MQ, R: MP, l: 'Q', r: 'P' },
+  /* ---------------------- Рисунок 1: шаги приведения ---------------------- */
+  const PRESETS = {
+    a: [[0, 2, 4, 2], [1, 1, 1, 0], [2, 4, 6, 2]],
+    b: [[2, 1, 1], [4, 3, 3], [8, 7, 9]],
+    c: [[0, 1, 2], [0, 2, 5], [0, 3, 7]],
   };
 
-  /** Рисует матрицу M в svg с левым верхним углом (x, y) и стороной клетки C.
-   *  o.on(i, k) → 'sel' | 'hl' | '' ; o.click(i, k) — клетки становятся кнопками. */
-  function drawMatrix(svg, M, x, y, C, o = {}) {
+  const lead = (row) => row.findIndex((x) => !isZero(x));
+  const copy = (M) => M.map((r) => r.slice());
+  function kindOf(M) {
+    let last = -1;
+    let zeroSeen = false;
+    for (const row of M) {
+      const k = lead(row);
+      if (k < 0) {
+        zeroSeen = true;
+        continue;
+      }
+      if (zeroSeen || k <= last) return 'any';
+      last = k;
+    }
+    if (zeroSeen || M.length === 0) return 'echelon';
+    // приведённая: ведущие единицы, в их столбцах остальные элементы нулевые
+    for (let i = 0; i < M.length; i++) {
+      const k = lead(M[i]);
+      if (!isOne(M[i][k])) return 'echelon';
+      for (let j = 0; j < M.length; j++) if (j !== i && !isZero(M[j][k])) return 'echelon';
+    }
+    return 'reduced';
+  }
+  const nonZero = (M) => M.filter((r) => lead(r) >= 0).length;
+
+  /** Шаги: [{M, msg: () => string, hl: номер изменённой строки}] — точно по доказательствам 3.2 и 3.4. */
+  function steps(src) {
+    let M = src.map((r) => r.map((x) => fr(x)));
+    const out = [{ M: copy(M), msg: () => T.start, hl: -1 }];
     const m = M.length;
     const n = M[0].length;
-    const br = (bx, dir) => svg.appendChild(S('path', { d: 'M' + (bx + dir * 6) + ' ' + y + ' H' + bx + ' V' + (y + C * m) + ' H' + (bx + dir * 6), class: 'leg' }));
-    br(x - 3, 1);
-    br(x + C * n + 3, -1);
-    for (let i = 0; i < m; i++) {
-      for (let k = 0; k < n; k++) {
-        const st = o.on ? o.on(i, k) : '';
-        const g = S('g', o.click ? { class: 'cell-g', tabindex: 0, role: 'button', 'aria-label': '(' + (i + 1) + ', ' + (k + 1) + ')' } : {});
-        const r = S('rect', { class: 'cell' + (st === 'sel' ? ' on' : ''), x: x + C * k + 2, y: y + C * i + 2, width: C - 4, height: C - 4, rx: 4 });
-        if (st) r.style.fill = 'var(--accent-soft)';
-        g.appendChild(r);
-        const t = S('text', { class: 'cv', x: x + C * k + C / 2, y: y + C * i + C / 2 }, num(M[i][k]));
-        t.style.fontSize = Math.round(C * 0.36) + 'px';
-        if (st === 'sel') t.style.fill = 'var(--accent)';
-        g.appendChild(t);
-        if (o.click) {
-          g.addEventListener('click', () => o.click(i, k));
-          g.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              o.click(i, k);
-            }
-          });
-        }
-        svg.appendChild(g);
+    const piv = [];
+    let row = 0;
+    for (let col = 0; col < n && row < m; col++) {
+      const i = M.findIndex((r, k) => k >= row && !isZero(r[col]));
+      if (i < 0) continue;
+      if (i !== row) {
+        [M[i], M[row]] = [M[row], M[i]];
+        const a = row + 1, b = i + 1;
+        out.push({ M: copy(M), msg: () => T.swap(a, b), hl: row });
+      }
+      if (!isOne(M[row][col])) {
+        const c = inv(M[row][col]);
+        M[row] = M[row].map((x) => mul(x, c));
+        const r1 = row + 1;
+        out.push({ M: copy(M), msg: () => T.scale(r1, coef(c)), hl: row });
+      }
+      for (let k = row + 1; k < m; k++) {
+        if (isZero(M[k][col])) continue;
+        const c = neg(M[k][col]);
+        M[k] = M[k].map((x, j) => add(x, mul(c, M[row][j])));
+        const k1 = k + 1, r1 = row + 1;
+        out.push({ M: copy(M), msg: () => T.elim(k1, coef(c), r1), hl: k });
+      }
+      piv.push([row, col]);
+      row++;
+    }
+    const r = piv.length;
+    out[out.length - 1].after = () => T.doneEchelon(r);
+    for (let p = piv.length - 1; p >= 0; p--) {
+      const [pr, pc] = piv[p];
+      for (let k = 0; k < pr; k++) {
+        if (isZero(M[k][pc])) continue;
+        const c = neg(M[k][pc]);
+        M[k] = M[k].map((x, j) => add(x, mul(c, M[pr][j])));
+        const k1 = k + 1, r1 = pr + 1;
+        out.push({ M: copy(M), msg: () => T.elim(k1, coef(c), r1), hl: k });
       }
     }
+    const zero = M.length - nonZero(M);
+    if (zero > 0) {
+      M = M.filter((rr) => lead(rr) >= 0);
+      out.push({ M: copy(M), msg: () => T.drop(zero), hl: -1 });
+    }
+    out[out.length - 1].after = () => T.done(r);
+    return out;
   }
-  const label = (svg, x, y, txt, anchor = 'middle') => {
-    const t = S('text', { x, y, 'text-anchor': anchor, 'dominant-baseline': 'central' }, txt);
-    t.style.fontFamily = 'var(--math)';
-    t.style.fontSize = '17px';
-    t.style.fill = 'var(--fg)';
-    svg.appendChild(t);
-  };
-  const onResize = (fig, draw) => {
+
+  MC.widget('echelon-steps', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { p: PRESETS[cfg.preset] ? cfg.preset : 'a', k: 0, list: [] };
+    const pSeg = F.seg(Object.keys(PRESETS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
+      st.p = v;
+      load();
+    }, T.preset);
+    const bBack = F.button('back', T.back, () => go(-1));
+    const bStep = F.button('step', T.step, () => go(1));
+    const bReset = F.button('reset', T.reset, () => {
+      st.k = 0;
+      draw();
+    });
+    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bStep, bReset);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    fig.controls.append(pSeg.el, btns);
+    const ro = F.readout(fig.readout, [
+      { key: 'k', label: T.stepNo },
+      { key: 'nz', label: T.nz },
+      { key: 'kind', label: T.kind },
+    ]);
+    let svg = null;
+
+    function load() {
+      st.list = steps(PRESETS[st.p]);
+      st.k = 0;
+      draw();
+    }
+    function go(d) {
+      st.k = U.clamp(st.k + d, 0, st.list.length - 1);
+      draw();
+    }
+    function draw() {
+      const s = st.list[st.k];
+      const M = s.M;
+      const m = M.length;
+      const n = M[0].length;
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
+      const C = Math.min(64, Math.floor((W - 40) / n));
+      const H = C * m;
+      const w = C * n + 28;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + (H + 8), role: 'img', 'aria-label': T.aria1 });
+      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
+      const x0 = 14;
+      const y0 = 4;
+      const kind = kindOf(M);
+      const leads = M.map(lead);
+      // основные столбцы — только когда матрица уже ступенчатая
+      if (kind !== 'any') {
+        const cols = new Set(leads.filter((k) => k >= 0));
+        cols.forEach((c) => svg.appendChild(S('rect', { x: x0 + C * c + 2, y: y0, width: C - 4, height: H, rx: 4, style: 'fill: var(--accent-soft)' })));
+      }
+      if (s.hl >= 0 && s.hl < m) svg.appendChild(S('rect', { x: x0, y: y0 + C * s.hl + 2, width: C * n, height: C - 4, rx: 4, style: 'fill: none; stroke: var(--warm); stroke-width: 1.5' }));
+      const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
+      br(x0 - 2, 1);
+      br(x0 + C * n + 2, -1);
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+          const cx = x0 + C * j + C / 2;
+          const cy = y0 + C * i + C / 2;
+          if (leads[i] === j) svg.appendChild(S('circle', { cx, cy, r: C * 0.36, style: 'fill: none; stroke: var(--accent); stroke-width: 2' }));
+          const txt = show(M[i][j]);
+          const t = S('text', { class: 'cv', x: cx, y: cy }, txt);
+          t.style.fontSize = (txt.length > 3 ? Math.round(C * 0.26) : Math.round(C * 0.34)) + 'px';
+          if (leads[i] === j) t.style.fill = 'var(--accent)';
+          svg.appendChild(t);
+        }
+      }
+      fig.plot.appendChild(svg);
+      ro.set('k', st.k + ' / ' + (st.list.length - 1));
+      ro.set('nz', String(nonZero(M)));
+      ro.set('kind', T.kinds[kind], kind === 'any' ? '' : 'accent');
+      fig.note.className = 'fig-note' + (st.k === st.list.length - 1 ? ' ok' : '');
+      fig.note.textContent = s.msg() + (s.after ? ' ' + s.after() : '');
+      bBack.disabled = st.k === 0;
+      bStep.disabled = st.k === st.list.length - 1;
+    }
+    load();
     let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
       if (fig.plot.clientWidth !== lastW) {
@@ -131,168 +292,120 @@
         draw();
       }
     });
-  };
-
-  /* ---------------------- Рисунок 1: строка на столбец ---------------------- */
-  MC.widget('matmul', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { p: PAIRS[cfg.preset] ? cfg.preset : 'ab', i: 0, k: 0 };
-    const seg = F.seg(Object.keys(PAIRS).map((key) => ({ value: key, label: '$' + PAIRS[key].l + PAIRS[key].r + '$' })), st.p, (v) => {
-      st.p = v;
-      st.i = 0;
-      st.k = 0;
-      draw();
-    }, T.order);
-    const bNext = F.button('step', T.next, () => {
-      const { L, R } = PAIRS[st.p];
-      const p = R[0].length;
-      st.k += 1;
-      if (st.k >= p) {
-        st.k = 0;
-        st.i = (st.i + 1) % L.length;
-      }
-      draw();
-    });
-    fig.controls.append(seg.el, bNext);
-    const ro = F.readout(fig.readout, [
-      { key: 'size', label: T.sizeP },
-      { key: 'cell', label: T.cell },
-      { key: 'v', label: T.value },
-    ]);
-    let svg = null;
-
-    function draw() {
-      const { L, R, l, r } = PAIRS[st.p];
-      const P = mul(L, R);
-      const m = L.length;
-      const n = L[0].length;
-      const p = R[0].length;
-      const gap = 0.7;
-      const units = n + gap + p;
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = Math.min(58, Math.floor((W - 24) / units));
-      const w = Math.round(C * units + 24);
-      const h = Math.round(C * (n + gap + m) + 30);
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria1 });
-      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      const x0 = 12;
-      const xR = x0 + C * (n + gap);
-      const yL = 4 + C * (n + gap);
-      drawMatrix(svg, L, x0, yL, C, { on: (i) => (i === st.i ? 'hl' : '') });
-      drawMatrix(svg, R, xR, 4, C, { on: (j, k) => (k === st.k ? 'hl' : '') });
-      drawMatrix(svg, P, xR, yL, C, {
-        on: (i, k) => (i === st.i && k === st.k ? 'sel' : ''),
-        click: (i, k) => {
-          st.i = i;
-          st.k = k;
-          draw();
-        },
-      });
-      label(svg, x0 + (C * n) / 2, yL - C * 0.45, l);
-      label(svg, xR - C * 0.35, 4 + (C * n) / 2, r, 'end');
-      label(svg, xR + (C * p) / 2, yL + C * m + 16, l + r);
-      fig.plot.appendChild(svg);
-      const v = P[st.i][st.k];
-      ro.set('size', m + ' × ' + p);
-      ro.set('cell', '(' + (st.i + 1) + ', ' + (st.k + 1) + ')');
-      ro.set('v', num(v), 'accent');
-      fig.note.textContent = T.sum(l + r, st.i + 1, st.k + 1, terms(L[st.i], colOf(R, st.k)), num(v));
-    }
-    draw();
-    onResize(fig, draw);
   });
 
-  /* ---------------------- Рисунок 2: транспонирование ---------------------- */
-  MC.widget('transpose-product', (el, cfg) => {
+  /* ---------------------- Рисунок 2: две прямые на плоскости ---------------------- */
+  // уравнение a·x + b·y = c
+  const SYSTEMS = {
+    a: [[1, 2, 4], [1, -1, 1]],
+    b: [[1, 2, 4], [2, 4, 8]],
+    c: [[1, 2, 4], [1, 2, 1]],
+  };
+  const fmtEq = ([a, b, c]) => {
+    const term = (k, v, first) => {
+      if (k === 0) return '';
+      const s = Math.abs(k) === 1 ? v : Math.abs(k) + v;
+      if (first) return (k < 0 ? '−' : '') + s;
+      return (k < 0 ? ' − ' : ' + ') + s;
+    };
+    return term(a, 'x', true) + term(b, 'y', a === 0) + ' = ' + U.fmt(c);
+  };
+
+  MC.widget('lines-2d', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const modes = ['t', 'prod', 'wrong'];
-    const st = { mode: modes.includes(cfg.mode) ? cfg.mode : 'prod', i: 0, k: 1 };
-    const seg = F.seg([
-      { value: 't', label: T.mT },
-      { value: 'prod', label: T.mProd },
-      { value: 'wrong', label: T.mWrong },
-    ], st.mode, (v) => {
-      st.mode = v;
-      st.i = 0;
-      st.k = 1;
+    const st = { k: SYSTEMS[cfg.preset] ? cfg.preset : 'b', t: 1, h: true };
+    const cSeg = F.seg([
+      { value: 'a', label: T.caseA },
+      { value: 'b', label: T.caseB },
+      { value: 'c', label: T.caseC },
+    ], st.k, (v) => {
+      st.k = v;
+      sync();
       draw();
-    }, T.mode);
-    fig.controls.append(seg.el);
+    }, T.cases);
+    const tS = F.slider({ label: T.tS, min: -2, max: 3, step: 0.25, value: st.t, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.t = v;
+      draw();
+    } });
+    const hC = F.check(T.homog, st.h, (v) => {
+      st.h = v;
+      draw();
+    });
+    fig.controls.append(cSeg.el, tS.el, hC.el);
     const ro = F.readout(fig.readout, [
-      { key: 'cell', label: T.cell },
-      { key: 'v', label: T.value },
+      { key: 'e1', label: '(1)' },
+      { key: 'e2', label: '(2)' },
+      { key: 'ra', label: T.rA },
+      { key: 'rb', label: T.rB },
+      { key: 'sol', label: T.sol },
     ]);
-    let svg = null;
-    const AB = mul(MA, MB);
-    const tBtA = mul(tr(MB), tr(MA));
-    const tAtB = mul(tr(MA), tr(MB));
+    let p = null;
+    let lastW = 0;
 
-    function blocksFor() {
-      const pick = (i, k) => {
-        st.i = i;
-        st.k = k;
-        draw();
-      };
-      if (st.mode === 't') {
-        return [
-          { M: MA, name: 'A', on: (i, k) => (i === st.i && k === st.k ? 'sel' : ''), click: pick },
-          { M: tr(MA), name: 'ᵗA', on: (i, k) => (i === st.k && k === st.i ? 'sel' : ''), click: (i, k) => pick(k, i) },
-        ];
-      }
-      if (st.mode === 'prod') {
-        return [
-          { M: AB, name: 'AB', on: (i, k) => (i === st.k && k === st.i ? 'sel' : ''), click: (i, k) => pick(k, i) },
-          { M: tBtA, name: 'ᵗB · ᵗA', on: (i, k) => (i === st.i && k === st.k ? 'sel' : ''), click: pick },
-        ];
-      }
-      return [
-        { M: tAtB, name: 'ᵗA · ᵗB', on: () => 'hl' },
-        { M: tr(AB), name: 'ᵗ(AB)', on: () => '' },
-      ];
+    function build() {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+      if (W === lastW && p) return;
+      lastW = W;
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-4, 6], y: [-3, 4], equal: true, label: T.aria2 });
+      p.axes({ xLabel: 'x', yLabel: 'y' });
     }
-
+    function sync() {
+      const free = st.k === 'b';
+      tS.el.style.display = free ? '' : 'none';
+      hC.el.style.display = free ? '' : 'none';
+    }
+    const line = ([a, b, c], cls) => {
+      // точки прямой a x + b y = c на краях большого окна
+      const pts = b !== 0 ? [[-20, (c + 20 * a) / b], [20, (c - 20 * a) / b]] : [[c / a, -20], [c / a, 20]];
+      p.path(pts, cls);
+    };
     function draw() {
-      const bl = blocksFor();
-      const gap = 1.1;
-      const cols = bl.reduce((s, b) => s + b.M[0].length, 0) + gap * (bl.length - 1);
-      const rows = Math.max(...bl.map((b) => b.M.length));
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = Math.min(58, Math.floor((W - 24) / cols));
-      const w = Math.round(C * cols + 24);
-      const h = Math.round(C * rows + 34);
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria2 });
-      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      let x = 12;
-      bl.forEach((b, j) => {
-        drawMatrix(svg, b.M, x, 4, C, { on: b.on, click: b.click });
-        label(svg, x + (C * b.M[0].length) / 2, 4 + C * b.M.length + 16, b.name);
-        x += C * (b.M[0].length + gap);
-        if (j < bl.length - 1 && st.mode !== 'wrong') label(svg, x - (C * gap) / 2, 4 + (C * rows) / 2, st.mode === 't' ? '→' : '=');
-        if (j < bl.length - 1 && st.mode === 'wrong') label(svg, x - (C * gap) / 2, 4 + (C * rows) / 2, '≠');
-      });
-      fig.plot.appendChild(svg);
-      if (st.mode === 't') {
-        const v = MA[st.i][st.k];
-        ro.set('cell', '(' + (st.i + 1) + ', ' + (st.k + 1) + ') → (' + (st.k + 1) + ', ' + (st.i + 1) + ')');
-        ro.set('v', num(v), 'accent');
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.noteT(st.i + 1, st.k + 1, num(v));
-      } else if (st.mode === 'prod') {
-        const v = tBtA[st.i][st.k];
-        ro.set('cell', '(' + (st.i + 1) + ', ' + (st.k + 1) + ') ↔ (' + (st.k + 1) + ', ' + (st.i + 1) + ')');
-        ro.set('v', num(v), 'accent');
-        fig.note.className = 'fig-note ok';
-        fig.note.textContent = T.noteProd(st.i + 1, st.k + 1, terms(tr(MB)[st.i], colOf(tr(MA), st.k)), num(v));
+      build();
+      p.clear();
+      const [e1, e2] = SYSTEMS[st.k];
+      ro.set('e1', fmtEq(e1));
+      ro.set('e2', fmtEq(e2));
+      fig.note.className = 'fig-note';
+      if (st.k === 'a') {
+        line(e1, 'curve accent');
+        line(e2, 'curve warm');
+        p.dot(2, 1, 'accent');
+        p.text(2, 1, U.pt(2, 1), 'lbl ink', { dx: 10, dy: -10 });
+        ro.set('ra', '2');
+        ro.set('rb', '2');
+        ro.set('sol', U.pt(2, 1), 'accent');
+        fig.note.textContent = T.noteA;
+      } else if (st.k === 'b') {
+        if (st.h) {
+          line([1, 2, 0], 'curve faint dash');
+          p.arrow(0, 0, -2, 1, 'warm');
+          p.text(-2, 1, 'C₁', 'lbl warm', { dx: -8, dy: -8, anchor: 'end' });
+        }
+        line(e1, 'curve accent');
+        const x = 4 - 2 * st.t;
+        const y = st.t;
+        p.dot(4, 0, 'hollow');
+        p.text(4, 0, 'δ', 'lbl ink', { dx: 8, dy: 18 });
+        p.dot(x, y, 'accent');
+        p.text(x, y, U.pt(x, y), 'lbl accent', { dx: 10, dy: -10 });
+        ro.set('ra', '1');
+        ro.set('rb', '1');
+        ro.set('sol', U.pt(x, y), 'accent');
+        fig.note.textContent = T.noteB(U.pt(x, y)) + (st.h ? ' ' + T.noteBh : '');
       } else {
-        ro.set('cell', '3 × 3 ≠ 2 × 2');
-        ro.set('v', '—');
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.noteWrong;
+        line(e1, 'curve accent');
+        line(e2, 'curve warm');
+        ro.set('ra', '1');
+        ro.set('rb', '2');
+        ro.set('sol', T.none, 'warm');
+        fig.note.textContent = T.noteC;
       }
     }
+    sync();
     draw();
-    onResize(fig, draw);
+    window.addEventListener('resize', () => {
+      if (Math.round(fig.plot.clientWidth) !== lastW) draw();
+    });
   });
 })();

@@ -1,8 +1,8 @@
-/* Урок 7.40 «Линейные отображения» (Куликов, гл. 8, § 1):
- * рисунок 1 «Линейный оператор плоскости задаётся образами базиса» — перетаскиваемые φ(e₁), φ(e₂) и вектор x;
- * образ координатной сетки и единичного квадрата, φ(x) = x₁φ(e₁) + x₂φ(e₂) (формула (1), теорема 1.1);
- * рисунок 2 «Ядро и образ» — оператор ранга 2, 1 или 0, его ядро и образ, прообраз φ⁻¹(φ(x)) = x + Ker φ
- * (теорема 1.4, упражнение 3). */
+/* Урок 7.40 «Евклидовы векторные пространства» (Куликов, гл. 7, § 6):
+ * рисунок 1 «Норма и неравенства Коши — Буняковского и треугольника» — два перетаскиваемых вектора,
+ * |ab| ≤ ‖a‖·‖b‖ и ‖a + b‖ ≤ ‖a‖ + ‖b‖ (теорема 6.2), вектор a + λb наименьшей нормы (упражнение 5);
+ * рисунок 2 «Ортонормированный базис и координаты-проекции» — ортогональный базис b₁, b₂, его нормировка
+ * e_i = ‖b_i‖⁻¹b_i (теорема 6.3), координаты αᵢ = aeᵢ и ‖a‖² = α₁² + α₂² (свойства 6.3, 6.4). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -11,100 +11,85 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Линейный оператор плоскости задаётся образами базиса',
-      t2: 'Ядро и образ линейного оператора',
-      aria1: 'Координатная сетка и её образ при линейном операторе; образы базисных векторов и вектора x',
-      aria2: 'Ядро и образ линейного оператора плоскости, вектор x, его образ и прообраз этого образа',
-      preset: 'оператор',
-      own: 'свой',
-      proj: 'проектирование',
-      rot: 'поворот',
-      shear: 'сдвиг',
-      degen: 'вырожденный',
-      e1: '$\\varphi(\\boldsymbol{e}_1)$', e2: '$\\varphi(\\boldsymbol{e}_2)$', x: '$\\boldsymbol{x}$', fx: '$\\varphi(\\boldsymbol{x})$',
-      sum: (x1, x2, r) => 'φ(x) = ' + x1 + '·φ(e₁) + ' + x2 + '·φ(e₂) = ' + r + ' — формула (1): образ любого вектора определяется образами базиса (теорема 1.1).',
-      r2: ' Векторы φ(e₁), φ(e₂) линейно независимы: сетка переходит в сетку, ранг φ равен 2, ядро нулевое.',
-      r1: ' Векторы φ(e₁), φ(e₂) коллинеарны: вся плоскость сжимается в прямую, ранг φ равен 1, дефект — 1.',
-      r0: ' φ(e₁) = φ(e₂) = 0: это нулевой оператор, ранг 0, дефект 2.',
-      rank: 'ранг',
-      kerDir: 'направление ядра',
-      imDir: 'направление образа',
-      dimK: '$\\dim\\mathscr{K}er\\,\\varphi$', dimI: '$\\dim\\mathscr{I}m\\,\\varphi$', dsum: 'сумма',
-      fib: 'прообраз $\\varphi^{-1}(\\varphi(\\boldsymbol{x}))$',
-      n2: 'Ранг 2: ядро — только нулевой вектор, образ — вся плоскость; 0 + 2 = 2 = dim V (теорема 1.4). Оператор инъективен: разные x дают разные φ(x).',
-      n1: (s) => 'Ранг 1: ядро — прямая, образ — прямая; 1 + 1 = 2 = dim V (теорема 1.4).' + s,
-      n0: 'Ранг 0: нулевой оператор, ядро — вся плоскость, образ — {0}; 2 + 0 = 2 = dim V.',
-      inKer: ' Вектор x лежит в ядре: φ(x) = 0.',
-      fibNote: ' Все векторы пунктирной прямой x + Ker φ переходят в тот же φ(x) (упражнение 3).',
+      t1: 'Норма, неравенства Коши — Буняковского и треугольника',
+      t2: 'Ортонормированный базис и координаты-проекции',
+      aria1: 'Векторы a и b, их сумма a + b и параллелограмм на них; прямая a + λb и её ближайший к началу вектор',
+      aria2: 'Ортогональный или ортонормированный базис, вектор a и его проекции на базисные направления',
+      minNorm: 'наименьшая норма $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
+      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
+      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
+      cs: (ab, p) => 'Коши — Буняковский: |a·b| = ' + ab + ' ≤ ' + p + '.',
+      tri: (s, t) => ' Треугольник: ' + s + ' ≤ ' + t + '.',
+      eq: ' Векторы на одной прямой — в (3) равенство (упражнение 10).',
+      cos: (c) => ' Косинус угла: ' + c + '.',
+      zero: 'Один из векторов нулевой: обе части (3) равны нулю.',
+      minNote: (l, ca, cb) => ' Наименьшая норма при λ = ' + l + ': c·b = ' + cb + ', а c·a = ' + ca + ' — вектор c ортогонален к b, а не к a.',
+      rot: 'поворот', len1: 'длина $\\boldsymbol{b}_1$', len2: 'длина $\\boldsymbol{b}_2$',
+      basis: 'базис', og: 'ортогональный', on: 'ортонормированный',
+      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
+      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
+      noteOn: 'Базис ортонормированный: координаты совпадают с проекциями αᵢ = aeᵢ (свойство 6.4), и α₁² + α₂² = ‖a‖² (свойство 6.3).',
+      noteOg: (r1, r2) => 'Базис ортогональный, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': координаты αᵢ = abᵢ / ‖bᵢ‖², и α₁² + α₂² ≠ ‖a‖², пока длины не равны 1. Переключите на «ортонормированный».',
+      noteOg1: 'Длины векторов равны 1 — этот ортогональный базис уже ортонормированный.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'A linear operator of the plane is determined by the images of a basis',
-      t2: 'The kernel and the image of a linear operator',
-      aria1: 'The coordinate grid and its image under a linear operator; images of the basis vectors and of the vector x',
-      aria2: 'The kernel and the image of a linear operator of the plane, a vector x, its image and the preimage of that image',
-      preset: 'operator',
-      own: 'custom',
-      proj: 'projection',
-      rot: 'rotation',
-      shear: 'shear',
-      degen: 'degenerate',
-      e1: '$\\varphi(\\boldsymbol{e}_1)$', e2: '$\\varphi(\\boldsymbol{e}_2)$', x: '$\\boldsymbol{x}$', fx: '$\\varphi(\\boldsymbol{x})$',
-      sum: (x1, x2, r) => 'φ(x) = ' + x1 + '·φ(e₁) + ' + x2 + '·φ(e₂) = ' + r + ' — formula (1): the image of every vector is determined by the images of the basis (theorem 1.1).',
-      r2: ' φ(e₁), φ(e₂) are linearly independent: the grid goes to a grid, rank φ = 2, the kernel is zero.',
-      r1: ' φ(e₁), φ(e₂) are collinear: the whole plane collapses onto a line, rank φ = 1, nullity 1.',
-      r0: ' φ(e₁) = φ(e₂) = 0: this is the zero operator, rank 0, nullity 2.',
-      rank: 'rank',
-      kerDir: 'kernel direction',
-      imDir: 'image direction',
-      dimK: '$\\dim\\mathscr{K}er\\,\\varphi$', dimI: '$\\dim\\mathscr{I}m\\,\\varphi$', dsum: 'sum',
-      fib: 'preimage $\\varphi^{-1}(\\varphi(\\boldsymbol{x}))$',
-      n2: 'Rank 2: the kernel is only the zero vector, the image is the whole plane; 0 + 2 = 2 = dim V (theorem 1.4). The operator is injective: different x give different φ(x).',
-      n1: (s) => 'Rank 1: the kernel is a line, the image is a line; 1 + 1 = 2 = dim V (theorem 1.4).' + s,
-      n0: 'Rank 0: the zero operator, the kernel is the whole plane, the image is {0}; 2 + 0 = 2 = dim V.',
-      inKer: ' The vector x lies in the kernel: φ(x) = 0.',
-      fibNote: ' All vectors of the dashed line x + Ker φ go to the same φ(x) (exercise 3).',
+      t1: 'Norm, the Cauchy–Bunyakovsky and triangle inequalities',
+      t2: 'An orthonormal basis and coordinates as projections',
+      aria1: 'Vectors a and b, their sum a + b and the parallelogram on them; the line a + λb and its vector closest to the origin',
+      aria2: 'An orthogonal or orthonormal basis, a vector a and its projections on the basis directions',
+      minNorm: 'least norm $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
+      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
+      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
+      cs: (ab, p) => 'Cauchy–Bunyakovsky: |a·b| = ' + ab + ' ≤ ' + p + '.',
+      tri: (s, t) => ' Triangle: ' + s + ' ≤ ' + t + '.',
+      eq: ' The vectors are collinear — equality in (3) (exercise 10).',
+      cos: (c) => ' Cosine of the angle: ' + c + '.',
+      zero: 'One of the vectors is zero: both sides of (3) are zero.',
+      minNote: (l, ca, cb) => ' Least norm at λ = ' + l + ': c·b = ' + cb + ', while c·a = ' + ca + ' — c is orthogonal to b, not to a.',
+      rot: 'rotation', len1: 'length of $\\boldsymbol{b}_1$', len2: 'length of $\\boldsymbol{b}_2$',
+      basis: 'basis', og: 'orthogonal', on: 'orthonormal',
+      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
+      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
+      noteOn: 'The basis is orthonormal: the coordinates equal the projections αᵢ = aeᵢ (property 6.4), and α₁² + α₂² = ‖a‖² (property 6.3).',
+      noteOg: (r1, r2) => 'The basis is orthogonal, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': the coordinates are αᵢ = abᵢ / ‖bᵢ‖², and α₁² + α₂² ≠ ‖a‖² unless the lengths are 1. Switch to “orthonormal”.',
+      noteOg1: 'Both lengths are 1 — this orthogonal basis is already orthonormal.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Tekislikning chiziqli operatori bazis obrazlari bilan aniqlanadi',
-      t2: 'Chiziqli operatorning yadrosi va obrazi',
-      aria1: 'Koordinata to‘ri va uning chiziqli operatordagi obrazi; bazis vektorlari va x vektorining obrazlari',
-      aria2: 'Tekislik chiziqli operatorining yadrosi va obrazi, x vektor, uning obrazi va shu obrazning proobrazi',
-      preset: 'operator',
-      own: 'o‘zingizniki',
-      proj: 'proyeksiyalash',
-      rot: 'burish',
-      shear: 'siljitish',
-      degen: 'xos',
-      e1: '$\\varphi(\\boldsymbol{e}_1)$', e2: '$\\varphi(\\boldsymbol{e}_2)$', x: '$\\boldsymbol{x}$', fx: '$\\varphi(\\boldsymbol{x})$',
-      sum: (x1, x2, r) => 'φ(x) = ' + x1 + '·φ(e₁) + ' + x2 + '·φ(e₂) = ' + r + ' — (1) formula: har qanday vektor obrazi bazis obrazlari bilan aniqlanadi (1.1-teorema).',
-      r2: ' φ(e₁), φ(e₂) chiziqli erkli: to‘r to‘rga o‘tadi, φ ning rangi 2, yadro nol.',
-      r1: ' φ(e₁), φ(e₂) kollinear: butun tekislik to‘g‘ri chiziqqa siqiladi, rang 1, defekt 1.',
-      r0: ' φ(e₁) = φ(e₂) = 0: bu nol operator, rang 0, defekt 2.',
-      rank: 'rang',
-      kerDir: 'yadro yo‘nalishi',
-      imDir: 'obraz yo‘nalishi',
-      dimK: '$\\dim\\mathscr{K}er\\,\\varphi$', dimI: '$\\dim\\mathscr{I}m\\,\\varphi$', dsum: 'yig‘indi',
-      fib: 'proobraz $\\varphi^{-1}(\\varphi(\\boldsymbol{x}))$',
-      n2: 'Rang 2: yadro faqat nol vektor, obraz butun tekislik; 0 + 2 = 2 = dim V (1.4-teorema). Operator inyektiv: turli x lar turli φ(x) beradi.',
-      n1: (s) => 'Rang 1: yadro to‘g‘ri chiziq, obraz to‘g‘ri chiziq; 1 + 1 = 2 = dim V (1.4-teorema).' + s,
-      n0: 'Rang 0: nol operator, yadro butun tekislik, obraz {0}; 2 + 0 = 2 = dim V.',
-      inKer: ' x vektor yadroda yotadi: φ(x) = 0.',
-      fibNote: ' Punktir to‘g‘ri chiziq x + Ker φ dagi barcha vektorlar o‘sha φ(x) ga o‘tadi (3-mashq).',
+      t1: 'Norma, Koshi — Bunyakovskiy va uchburchak tengsizliklari',
+      t2: 'Ortonormal bazis va koordinatalar — proyeksiyalar',
+      aria1: 'a va b vektorlar, ularning yig‘indisi a + b va parallelogramm; a + λb to‘g‘ri chiziq va uning boshga eng yaqin vektori',
+      aria2: 'Ortogonal yoki ortonormal bazis, a vektor va uning bazis yo‘nalishlariga proyeksiyalari',
+      minNorm: 'eng kichik norma $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
+      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
+      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
+      cs: (ab, p) => 'Koshi — Bunyakovskiy: |a·b| = ' + ab + ' ≤ ' + p + '.',
+      tri: (s, t) => ' Uchburchak: ' + s + ' ≤ ' + t + '.',
+      eq: ' Vektorlar bir to‘g‘ri chiziqda — (3) da tenglik (10-mashq).',
+      cos: (c) => ' Burchak kosinusi: ' + c + '.',
+      zero: 'Vektorlardan biri nol: (3) ning ikkala tomoni nolga teng.',
+      minNote: (l, ca, cb) => ' Eng kichik norma λ = ' + l + ' da: c·b = ' + cb + ', c·a = ' + ca + ' — c vektor a ga emas, b ga ortogonal.',
+      rot: 'burish', len1: '$\\boldsymbol{b}_1$ uzunligi', len2: '$\\boldsymbol{b}_2$ uzunligi',
+      basis: 'bazis', og: 'ortogonal', on: 'ortonormal',
+      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
+      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
+      noteOn: 'Bazis ortonormal: koordinatalar proyeksiyalarga teng αᵢ = aeᵢ (6.4-xossa), va α₁² + α₂² = ‖a‖² (6.3-xossa).',
+      noteOg: (r1, r2) => 'Bazis ortogonal, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': koordinatalar αᵢ = abᵢ / ‖bᵢ‖², uzunliklar 1 bo‘lmaguncha α₁² + α₂² ≠ ‖a‖². «ortonormal» ga o‘tkazing.',
+      noteOg1: 'Ikkala uzunlik 1 ga teng — bu ortogonal bazis allaqachon ortonormal.',
     },
   });
 
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1];
   const nrm = (u) => Math.hypot(u[0], u[1]);
   const snap = (x) => Math.round(x * 4) / 4;
-  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x); // убрать шум округления (−2,2e−16 → 0)
 
-  /** SVG-график с одинаковым масштабом осей; пересоздаётся при смене ширины контейнера. */
+  /** Общий каркас: SVG-график с одинаковым масштабом осей, пересоздаётся при смене ширины. */
   function makePlot(fig, label, box) {
     const st = { p: null, w: 0 };
-    st.width = () => U.clamp(Math.round(fig.plot.clientWidth || 720), 320, 720);
     st.build = () => {
-      const W = st.width();
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
       if (W === st.w && st.p) return false;
       st.w = W;
       fig.plot.replaceChildren();
@@ -117,241 +102,201 @@
 
   /** Подпись у конца стрелки с отступом наружу. */
   function tag(p, P, s, cls) {
+    if (nrm(P) < 0.15) return;
     const r = nrm(P);
-    if (r < 0.15) return;
-    // отступ больше ореола ручки (r = 12), чтобы подпись не касалась перетаскиваемой точки
-    let dx = (P[0] / r) * 20 + (P[0] >= 0 ? 7 : -7);
-    let anchor = P[0] >= 0 ? 'start' : 'end';
-    // подпись не должна выходить за край графика (узкий экран): переносим её на другую сторону конца стрелки
-    const room = 9 * s.length + 6;
-    const X = p.sx(P[0]);
-    if (anchor === 'start' && X + dx + room > p.W) { anchor = 'end'; dx = -Math.abs(dx); }
-    else if (anchor === 'end' && X + dx - room < 0) { anchor = 'start'; dx = Math.abs(dx); }
-    p.text(P[0], P[1], s, 'lbl ' + cls, { dx, dy: -(P[1] / r) * 20 + 5, anchor, layer: 'main' });
+    p.text(P[0], P[1], s, 'lbl ' + cls, { dx: (P[0] / r) * 12 + (P[0] >= 0 ? 2 : -2), dy: -(P[1] / r) * 12 + 5, anchor: P[0] >= 0 ? 'start' : 'end', layer: 'main' });
   }
 
-  /* ---------------- Рисунок 1: оператор задаётся образами базиса ---------------- */
-  const PRESETS = {
-    eps: [[1, 0], [0, 1]],
-    hom: [[1.5, 0], [0, 1.5]],
-    proj: [[1, 0], [-1, 0]],
-    rot: [[0, 1], [-1, 0]],
-    shear: [[1, 0], [1, 1]],
-    degen: [[1, 0.5], [2, 1]],
-  };
-
-  MC.widget('linmap', (el, cfg) => {
+  /* ------------------- Рисунок 1: норма, Коши — Буняковский, треугольник ------------------- */
+  MC.widget('norm-cs', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { c1: [1.5, 0.5], c2: [0.5, 1.25], x: [1.5, 1], preset: 'own' };
-    const seg = F.seg(
-      [
-        { value: 'own', label: T.own },
-        { value: 'eps', label: '$\\varepsilon$' },
-        { value: 'hom', label: '$1{,}5\\,\\varepsilon$' },
-        { value: 'proj', label: T.proj },
-        { value: 'rot', label: T.rot },
-        { value: 'shear', label: T.shear },
-        { value: 'degen', label: T.degen },
-      ],
-      st.preset,
-      (v) => {
-        st.preset = v;
-        if (PRESETS[v]) {
-          st.c1 = PRESETS[v][0].slice();
-          st.c2 = PRESETS[v][1].slice();
-        }
-        draw();
-      },
-      T.preset,
-    );
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.preset), seg.el));
+    const st = { a: [2, 1], b: [0.5, 2], min: false };
+    const ck = F.check(T.minNorm, false, (v) => {
+      st.min = v;
+      draw();
+    });
+    fig.controls.append(ck.el);
     const ro = F.readout(fig.readout, [
-      { key: 'e1', label: T.e1 },
-      { key: 'e2', label: T.e2 },
-      { key: 'x', label: T.x },
-      { key: 'fx', label: T.fx },
+      { key: 'na', label: T.na },
+      { key: 'nb', label: T.nb },
+      { key: 'ab', label: T.ab },
+      { key: 'nanb', label: T.nanb },
+      { key: 'nsum', label: T.nsum },
+      { key: 'sumn', label: T.sumn },
     ]);
-    const P = makePlot(fig, T.aria1, { x: [-3.6, 3.6], y: [-2.8, 3.2] });
-    let h1 = null;
-    let h2 = null;
-    let hx = null;
-    const lim = (pt) => [snap(U.clamp(pt.x, -3.25, 3.25)), snap(U.clamp(pt.y, -2.5, 3))];
-    const own = () => {
-      if (st.preset !== 'own') {
-        st.preset = 'own';
-        seg.set('own');
-      }
-    };
+    const P = makePlot(fig, T.aria1, { x: [-4, 4], y: [-3, 3.6] });
+    let hA = null;
+    let hB = null;
+    const lim = (pt) => [snap(U.clamp(pt.x, -3.75, 3.75)), snap(U.clamp(pt.y, -2.75, 3.25))];
 
     function draw() {
-      if (P.build() || !h1) {
-        h1 = P.p.handle(st.c1[0], st.c1[1], (pt) => {
-          st.c1 = lim(pt);
-          own();
+      if (P.build() || !hA) {
+        hA = P.p.handle(st.a[0], st.a[1], (pt) => {
+          st.a = lim(pt);
           draw();
         }, 'accent');
-        h2 = P.p.handle(st.c2[0], st.c2[1], (pt) => {
-          st.c2 = lim(pt);
-          own();
+        hB = P.p.handle(st.b[0], st.b[1], (pt) => {
+          st.b = lim(pt);
           draw();
         }, 'warm');
-        hx = P.p.handle(st.x[0], st.x[1], (pt) => {
-          st.x = lim(pt);
-          draw();
-        }, '');
       }
       const p = P.p;
       p.clear('main');
-      const { c1, c2, x } = st;
-      const A = (v) => [v[0] * c1[0] + v[1] * c2[0], v[0] * c1[1] + v[1] * c2[1]];
-      // образ координатной сетки: прямые x₁ = k и x₂ = k переходят в прямые (или в точки/одну прямую)
-      for (let k = -6; k <= 6; k++) {
-        const a1 = A([k, -8]);
-        const b1 = A([k, 8]);
-        const a2 = A([-8, k]);
-        const b2 = A([8, k]);
-        p.seg(a1[0], a1[1], b1[0], b1[1], 'curve faint thin', 'main');
-        p.seg(a2[0], a2[1], b2[0], b2[1], 'curve faint thin', 'main');
+      const a = st.a;
+      const b = st.b;
+      const s = [a[0] + b[0], a[1] + b[1]];
+      p.polygon([[0, 0], a, s, b], 'poly faint', 'main');
+      if (st.min && nrm(b) > 1e-9) {
+        const l0 = -dot(a, b) / dot(b, b);
+        const c = [a[0] + l0 * b[0], a[1] + l0 * b[1]];
+        const T1 = 12;
+        p.seg(a[0] - T1 * b[0], a[1] - T1 * b[1], a[0] + T1 * b[0], a[1] + T1 * b[1], 'guide', 'main');
+        if (nrm(c) > 1e-9) {
+          // прямой угол между c и b в начале координат
+          const u = [c[0] / nrm(c), c[1] / nrm(c)];
+          const v = [b[0] / nrm(b), b[1] / nrm(b)];
+          const k = 0.22;
+          p.path([[u[0] * k, u[1] * k], [u[0] * k + v[0] * k, u[1] * k + v[1] * k], [v[0] * k, v[1] * k]], 'curve faint', 'main');
+        }
+        p.arrow(0, 0, c[0], c[1], 'teal', 'main');
+        tag(p, c, 'c', 'ink');
       }
-      // образ единичного квадрата
-      p.polygon([[0, 0], c1, [c1[0] + c2[0], c1[1] + c2[1]], c2], 'poly', 'main');
-      // исходный базис
-      p.arrow(0, 0, 1, 0, 'ink ghost-arrow', 'main');
-      p.arrow(0, 0, 0, 1, 'ink ghost-arrow', 'main');
-      const fx = A(x);
-      // разложение φ(x) = x₁φ(e₁) + x₂φ(e₂)
-      const k1 = [x[0] * c1[0], x[0] * c1[1]];
-      p.path([[0, 0], k1, fx], 'curve teal dash thin', 'main');
-      p.arrow(0, 0, c1[0], c1[1], 'accent', 'main');
-      p.arrow(0, 0, c2[0], c2[1], 'warm', 'main');
-      p.arrow(0, 0, x[0], x[1], 'ink', 'main');
-      p.arrow(0, 0, fx[0], fx[1], 'teal', 'main');
-      tag(p, c1, 'φ(e₁)', 'accent');
-      tag(p, c2, 'φ(e₂)', 'warm');
-      tag(p, x, 'x', 'ink');
-      tag(p, fx, 'φ(x)', 'ink');
-      h1.place(c1[0], c1[1]);
-      h2.place(c2[0], c2[1]);
-      hx.place(x[0], x[1]);
+      p.arrow(0, 0, s[0], s[1], 'ink', 'main');
+      p.arrow(0, 0, a[0], a[1], 'accent', 'main');
+      p.arrow(0, 0, b[0], b[1], 'warm', 'main');
+      tag(p, a, 'a', 'accent');
+      tag(p, b, 'b', 'warm');
+      tag(p, s, 'a + b', 'ink');
+      hA.place(a[0], a[1]);
+      hB.place(b[0], b[1]);
 
-      ro.set('e1', U.pt(c1[0], c1[1]), 'accent');
-      ro.set('e2', U.pt(c2[0], c2[1]), 'warm');
-      ro.set('x', U.pt(x[0], x[1]));
-      ro.set('fx', U.pt(cl(fx[0]), cl(fx[1])));
-      const det = c1[0] * c2[1] - c1[1] * c2[0];
-      const zero = nrm(c1) < 1e-9 && nrm(c2) < 1e-9;
-      const rk = zero ? T.r0 : Math.abs(det) < 1e-9 ? T.r1 : T.r2;
+      const na = nrm(a);
+      const nb = nrm(b);
+      const ab = dot(a, b);
+      const ns = nrm(s);
+      ro.set('na', U.fmt(na, 3));
+      ro.set('nb', U.fmt(nb, 3));
+      ro.set('ab', U.fmt(ab, 3), 'accent');
+      ro.set('nanb', U.fmt(na * nb, 3), 'accent');
+      ro.set('nsum', U.fmt(ns, 3));
+      ro.set('sumn', U.fmt(na + nb, 3));
+      let msg;
+      if (na < 1e-9 || nb < 1e-9) msg = T.zero;
+      else {
+        msg = T.cs(U.fmt(Math.abs(ab), 3), U.fmt(na * nb, 3)) + T.tri(U.fmt(ns, 3), U.fmt(na + nb, 3)) + T.cos(U.fmt(ab / (na * nb), 3));
+        if (Math.abs(a[0] * b[1] - a[1] * b[0]) < 1e-9) msg += T.eq;
+        if (st.min) {
+          const l0 = -ab / dot(b, b);
+          const c = [a[0] + l0 * b[0], a[1] + l0 * b[1]];
+          msg += T.minNote(U.fmt(l0, 3), U.fmt(cl(dot(c, a)), 3), U.fmt(cl(dot(c, b)), 3));
+        }
+      }
       fig.note.className = 'fig-note ok';
-      fig.note.textContent = T.sum(U.fmt(x[0], 2), U.fmt(x[1], 2), U.pt(cl(fx[0]), cl(fx[1]))) + rk;
+      fig.note.textContent = msg;
     }
     draw();
     window.addEventListener('resize', () => {
-      if (P.width() !== P.w) {
-        h1 = null;
+      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) {
+        hA = null;
         draw();
       }
     });
   });
 
-  /* ---------------- Рисунок 2: ядро и образ, теорема 1.4 ---------------- */
-  MC.widget('kerim', (el, cfg) => {
+  /* ------------------- Рисунок 2: ортонормированный базис и проекции ------------------- */
+  MC.widget('orthonormal', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { rank: 1, ka: 135, ia: 30, x: [1.5, 1.25] };
-    const seg = F.seg([{ value: 2, label: '2' }, { value: 1, label: '1' }, { value: 0, label: '0' }], st.rank, (v) => {
-      st.rank = v;
-      draw();
-    }, T.rank);
-    const sK = F.slider({ label: T.kerDir, min: 0, max: 175, step: 5, value: st.ka, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
-      st.ka = v;
+    const st = { th: 30, r1: 1.5, r2: 0.75, mode: 'og', a: [1.5, 2] };
+    const sRot = F.slider({ label: T.rot, min: 0, max: 180, step: 5, value: st.th, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
+      st.th = v;
       draw();
     } });
-    const sI = F.slider({ label: T.imDir, min: 0, max: 175, step: 5, value: st.ia, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
-      st.ia = v;
+    const sL1 = F.slider({ label: T.len1, min: 0.5, max: 2, step: 0.25, value: st.r1, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.r1 = v;
       draw();
     } });
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.rank), seg.el), sK.el, sI.el);
+    const sL2 = F.slider({ label: T.len2, min: 0.5, max: 2, step: 0.25, value: st.r2, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.r2 = v;
+      draw();
+    } });
+    const mSeg = F.seg([{ value: 'og', label: T.og }, { value: 'on', label: T.on }], st.mode, (v) => {
+      st.mode = v;
+      draw();
+    }, T.basis);
+    const mLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, T.basis), mSeg.el);
+    fig.controls.append(sRot.el, sL1.el, sL2.el, mLab);
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.dimK },
-      { key: 'i', label: T.dimI },
-      { key: 's', label: T.dsum },
-      { key: 'fx', label: T.fx },
+      { key: 'c1', label: T.coord(1) },
+      { key: 'c2', label: T.coord(2) },
+      { key: 'p1', label: T.projB(1) },
+      { key: 'p2', label: T.projB(2) },
+      { key: 'sq', label: T.sq },
+      { key: 'na', label: T.na2 },
     ]);
-    const P = makePlot(fig, T.aria2, { x: [-3.6, 3.6], y: [-2.8, 3.2] });
-    let hx = null;
-
-    /** Оператор: ранг 2 — φ(e₁) = (1; 0,5), φ(e₂) = (−0,5; 1); ранг 1 — φ(x) = ⟨n, x⟩·m, n ⟂ ядру; ранг 0 — нулевой. */
-    function op() {
-      if (st.rank === 2) return (v) => [v[0] - 0.5 * v[1], 0.5 * v[0] + v[1]];
-      if (st.rank === 0) return () => [0, 0];
-      const a = (st.ka * Math.PI) / 180;
-      const b = (st.ia * Math.PI) / 180;
-      const n = [-Math.sin(a), Math.cos(a)];
-      const m = [Math.cos(b), Math.sin(b)];
-      return (v) => {
-        const t = n[0] * v[0] + n[1] * v[1];
-        return [t * m[0], t * m[1]];
-      };
-    }
+    // подписи проекций: abᵢ для ортогонального базиса, aeᵢ — для ортонормированного
+    const projLab = [2, 3].map((i) => fig.readout.children[i].firstChild);
+    let labMode = 'og';
+    const P = makePlot(fig, T.aria2, { x: [-3.5, 3.5], y: [-2.6, 3.2] });
+    let hA = null;
 
     function draw() {
-      if (P.build() || !hx) {
-        hx = P.p.handle(st.x[0], st.x[1], (pt) => {
-          st.x = [snap(U.clamp(pt.x, -3.25, 3.25)), snap(U.clamp(pt.y, -2.5, 3))];
+      if (P.build() || !hA) {
+        hA = P.p.handle(st.a[0], st.a[1], (pt) => {
+          st.a = [snap(U.clamp(pt.x, -3.25, 3.25)), snap(U.clamp(pt.y, -2.25, 3))];
           draw();
-        }, '');
+        }, 'accent');
       }
-      sK.input.disabled = st.rank !== 1;
-      sI.input.disabled = st.rank !== 1;
       const p = P.p;
       p.clear('main');
-      const A = op();
-      const x = st.x;
-      const fx = A(x);
-      const L = 12;
-      const a = (st.ka * Math.PI) / 180;
-      const b = (st.ia * Math.PI) / 180;
-      const kd = [Math.cos(a), Math.sin(a)];
-      const id = [Math.cos(b), Math.sin(b)];
-      // образы точек решётки: в ранге 1 все они ложатся на прямую образа
-      for (let i = -3; i <= 3; i++) {
-        for (let j = -2; j <= 3; j++) {
-          const q = A([i, j]);
-          p.dot(q[0], q[1], 'accent small', 3.5, 'main');
-        }
-      }
-      if (st.rank === 1) {
-        p.seg(-L * kd[0], -L * kd[1], L * kd[0], L * kd[1], 'curve warm', 'main');
-        p.seg(-L * id[0], -L * id[1], L * id[0], L * id[1], 'curve accent', 'main');
-        // прообраз φ⁻¹(φ(x)) = x + Ker φ
-        p.seg(x[0] - L * kd[0], x[1] - L * kd[1], x[0] + L * kd[0], x[1] + L * kd[1], 'curve dash thin', 'main');
-        const kt = [2.6 * kd[0], 2.6 * kd[1]];
-        const it = [2.6 * id[0], 2.6 * id[1]];
-        p.text(kt[0], kt[1], 'Ker φ', 'lbl warm', { dx: 6, dy: -6, layer: 'main' });
-        p.text(it[0], it[1], 'Im φ', 'lbl accent', { dx: 6, dy: 14, layer: 'main' });
-      } else if (st.rank === 0) {
-        p.dot(0, 0, 'accent', 5, 'main');
-      }
-      p.dot(0, 0, 'warm', st.rank === 2 ? 5 : 3.5, 'main');
-      p.arrow(0, 0, x[0], x[1], 'ink', 'main');
-      if (nrm(fx) > 1e-9) p.arrow(0, 0, fx[0], fx[1], 'teal', 'main');
-      tag(p, x, 'x', 'ink');
-      tag(p, fx, 'φ(x)', 'ink');
-      hx.place(x[0], x[1]);
+      const t = (st.th * Math.PI) / 180;
+      const d1 = [Math.cos(t), Math.sin(t)];
+      const d2 = [-Math.sin(t), Math.cos(t)];
+      const on = st.mode === 'on';
+      const r1 = on ? 1 : st.r1;
+      const r2 = on ? 1 : st.r2;
+      const u1 = [d1[0] * r1, d1[1] * r1];
+      const u2 = [d2[0] * r2, d2[1] * r2];
+      const a = st.a;
+      const al1 = dot(a, u1) / (r1 * r1);
+      const al2 = dot(a, u2) / (r2 * r2);
+      // оси базиса
+      const L = 9;
+      p.seg(-L * d1[0], -L * d1[1], L * d1[0], L * d1[1], 'guide', 'main');
+      p.seg(-L * d2[0], -L * d2[1], L * d2[0], L * d2[1], 'guide', 'main');
+      // разложение a = α₁u₁ + α₂u₂: компоненты и проекции (перпендикуляры на оси)
+      const c1 = [al1 * u1[0], al1 * u1[1]];
+      const c2 = [al2 * u2[0], al2 * u2[1]];
+      p.seg(a[0], a[1], c1[0], c1[1], 'curve faint dash', 'main');
+      p.seg(a[0], a[1], c2[0], c2[1], 'curve faint dash', 'main');
+      p.seg(0, 0, c1[0], c1[1], 'curve accent thin', 'main');
+      p.seg(0, 0, c2[0], c2[1], 'curve warm thin', 'main');
+      p.arrow(0, 0, u1[0], u1[1], 'accent', 'main');
+      p.arrow(0, 0, u2[0], u2[1], 'warm', 'main');
+      p.arrow(0, 0, a[0], a[1], 'ink', 'main');
+      tag(p, u1, on ? 'e₁' : 'b₁', 'accent');
+      tag(p, u2, on ? 'e₂' : 'b₂', 'warm');
+      tag(p, a, 'a', 'ink');
+      hA.place(a[0], a[1]);
 
-      const k = 2 - st.rank;
-      ro.set('k', String(k), 'warm');
-      ro.set('i', String(st.rank), 'accent');
-      ro.set('s', k + ' + ' + st.rank + ' = 2');
-      ro.set('fx', U.pt(cl(fx[0]), cl(fx[1])));
-      fig.note.className = 'fig-note ok';
-      if (st.rank === 2) fig.note.textContent = T.n2;
-      else if (st.rank === 0) fig.note.textContent = T.n0;
-      else fig.note.textContent = T.n1(nrm(fx) < 1e-9 ? T.inKer : T.fibNote);
+      if (st.mode !== labMode) {
+        labMode = st.mode;
+        projLab.forEach((sp, i) => sp.replaceChildren(F.rich(on ? T.projE(i + 1) : T.projB(i + 1))));
+      }
+      const pr1 = dot(a, u1);
+      const pr2 = dot(a, u2);
+      ro.set('c1', U.fmt(al1, 3), 'accent');
+      ro.set('c2', U.fmt(al2, 3), 'warm');
+      ro.set('p1', U.fmt(pr1, 3), Math.abs(pr1 - al1) < 5e-4 ? 'accent' : '');
+      ro.set('p2', U.fmt(pr2, 3), Math.abs(pr2 - al2) < 5e-4 ? 'warm' : '');
+      ro.set('sq', U.fmt(al1 * al1 + al2 * al2, 3));
+      ro.set('na', U.fmt(dot(a, a), 3));
+      fig.note.className = 'fig-note' + (on ? ' ok' : '');
+      fig.note.textContent = on ? T.noteOn : st.r1 === 1 && st.r2 === 1 ? T.noteOg1 : T.noteOg(U.fmt(st.r1, 2), U.fmt(st.r2, 2));
     }
     draw();
     window.addEventListener('resize', () => {
-      if (P.width() !== P.w) {
-        hx = null;
+      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) {
+        hA = null;
         draw();
       }
     });

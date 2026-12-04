@@ -1,193 +1,104 @@
-/* Урок 7.31 «Определители» (Куликов, гл. 6, § 4):
- * рисунок 1 «Определитель 3 × 3 по подстановкам» — шесть слагаемых суммы по S_3, клетки a_{kτ(k)}, знак и
- * накопленная сумма; рисунок 2 «Определитель 2 × 2 как площадь со знаком» — параллелограмм на столбцах,
- * перестановка столбцов (свойство 4.2), умножение столбца (4.4), прибавление кратного другого столбца (4.6). */
+/* Урок 7.31 «Подстановки» (Куликов, гл. 6, § 3):
+ * рисунок 1 «Произведение подстановок» — два слоя стрелок i → ψ(i) → φ(ψ(i)), порядок φψ / ψφ, знаки (лемма 3.3);
+ * рисунок 2 «Инверсии как пересечения» — линии i → φ(i), пересечения = инверсии, обмен образов = умножение
+ * на транспозицию, четность меняется (теорема 3.4 (4)). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
 
-  const minus = (s) => String(s).replace(/-/g, '−');
-  const num = (v) => minus(String(v));
-
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Определитель $3 \\times 3$ как сумма по подстановкам $S_3$',
-      t2: 'Определитель $2 \\times 2$ как площадь со знаком',
-      aria1: 'Матрица 3 на 3: выделены клетки, которые выбирает текущая подстановка',
-      aria2: 'Векторы-столбцы матрицы и натянутый на них параллелограмм',
-      preset: 'Матрица',
-      ex: (k) => 'пример ' + k,
-      back: 'Назад', next: 'Дальше', reset: 'Сначала',
-      stepNo: 'шаг', perm: 'подстановка $\\tau$', sign: 'знак', term: 'слагаемое', sum: 'сумма',
-      even: 'чётная', odd: 'нечётная',
-      start: 'Нажмите «Дальше»: по очереди переберём все 6 подстановок $S_3$. Сначала три чётные (знак +), потом три нечётные (знак −).',
-      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', знак ' + sg + '. Слагаемое: ' + sg + prod + ' = ' + val + '. Сумма пока: ' + sum + '.',
-      done: (d) => 'Все 6 слагаемых сложены: определитель равен ' + d + '.',
-      doneZero: 'Все 6 слагаемых сложены: определитель равен 0. Строки 1 и 3 одинаковы, поэтому слагаемые сокращаются парами (свойство 4.3).',
-      swap: 'Поменять столбцы',
-      dbl: 'Умножить $A^1$ на 2',
-      lam: 'к $A^1$ прибавить $\\lambda A^2$',
-      det: '$\\det$', area: 'площадь', orient: 'ориентация',
-      pos: 'против часовой', neg: 'по часовой', zero: 'векторы коллинеарны',
-      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'Столбцы переставлены — знак сменился (свойство 4.2). ' : '') + (db ? 'Первый столбец умножен на 2 — определитель удвоился (свойство 4.4). ' : '') + (l !== 0 ? 'Прибавление λA² к первому столбцу сдвигает параллелограмм вдоль A², но не меняет определитель (свойство 4.6). ' : ''),
-      noteZero: 'Столбцы коллинеарны (линейно зависимы), параллелограмм вырожден: определитель равен 0 (свойство 4.7).',
+      t1: 'Произведение подстановок как два слоя стрелок',
+      t2: 'Инверсии как пересечения линий',
+      aria1: 'Три ряда чисел: стрелки от i к ψ(i) и от ψ(i) к φ(ψ(i))',
+      aria2: 'Два ряда чисел, линии от i к φ(i); пересечения линий отмечены',
+      order: 'Порядок',
+      newPhi: 'Новая φ', newPsi: 'Новая ψ', inv: 'φ = ψ⁻¹',
+      shuffle: 'Перемешать', reset: 'Сначала', deg: 'Степень $n$',
+      prod: 'произведение', sPhi: '$\\operatorname{sgn}\\varphi$', sPsi: '$\\operatorname{sgn}\\psi$', sProd: '$\\operatorname{sgn}$ произведения',
+      phi: 'φ', psi: 'ψ',
+      note1: (o, p, eq, comm) => 'Сначала действует ' + (o === 'pp' ? 'ψ (верхний слой), потом φ' : 'φ (верхний слой), потом ψ') + '. Итог: нижняя строка ' + p + '.' + (eq ? ' Это ε — подстановки взаимно обратны.' : '') + (comm ? ' Здесь φψ = ψφ — такое бывает, но не всегда.' : ' Здесь φψ ≠ ψφ.') + ' Знак произведения равен произведению знаков.',
+      invs: 'инверсий', parity: 'четность', sgn: '$\\operatorname{sgn}\\varphi$', row: 'нижняя строка',
+      even: 'четная', odd: 'нечетная',
+      list: (l) => (l.length ? 'Инверсии: ' + l.join(', ') + '.' : 'Инверсий нет — это ε.'),
+      pick: (i) => 'Выбрано ' + i + '. Нажмите второе число верхнего ряда.',
+      swapped: (i, k) => 'Образы ' + i + ' и ' + k + ' поменялись: это умножение на транспозицию (' + i + ', ' + k + ') справа, четность изменилась.',
+      hint: 'Нажмите на два числа верхнего ряда, чтобы поменять их образы.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'A $3 \\times 3$ determinant as a sum over the permutations $S_3$',
-      t2: 'A $2 \\times 2$ determinant as a signed area',
-      aria1: 'A 3 by 3 matrix: the cells chosen by the current permutation are highlighted',
-      aria2: 'The column vectors of the matrix and the parallelogram they span',
-      preset: 'Matrix',
-      ex: (k) => 'example ' + k,
-      back: 'Back', next: 'Next', reset: 'Restart',
-      stepNo: 'step', perm: 'permutation $\\tau$', sign: 'sign', term: 'term', sum: 'sum',
+      t1: 'Product of permutations as two layers of arrows',
+      t2: 'Inversions as crossings of lines',
+      aria1: 'Three rows of numbers: arrows from i to ψ(i) and from ψ(i) to φ(ψ(i))',
+      aria2: 'Two rows of numbers, lines from i to φ(i); crossings are marked',
+      order: 'Order',
+      newPhi: 'New φ', newPsi: 'New ψ', inv: 'φ = ψ⁻¹',
+      shuffle: 'Shuffle', reset: 'Restart', deg: 'Degree $n$',
+      prod: 'product', sPhi: '$\\operatorname{sgn}\\varphi$', sPsi: '$\\operatorname{sgn}\\psi$', sProd: '$\\operatorname{sgn}$ of the product',
+      phi: 'φ', psi: 'ψ',
+      note1: (o, p, eq, comm) => (o === 'pp' ? 'ψ acts first (top layer), then φ' : 'φ acts first (top layer), then ψ') + '. Result: bottom row ' + p + '.' + (eq ? ' This is ε — the permutations are mutually inverse.' : '') + (comm ? ' Here φψ = ψφ — this happens, but not always.' : ' Here φψ ≠ ψφ.') + ' The sign of the product is the product of the signs.',
+      invs: 'inversions', parity: 'parity', sgn: '$\\operatorname{sgn}\\varphi$', row: 'bottom row',
       even: 'even', odd: 'odd',
-      start: 'Press “Next”: we go through all 6 permutations of $S_3$. First the three even ones (sign +), then the three odd ones (sign −).',
-      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', sign ' + sg + '. Term: ' + sg + prod + ' = ' + val + '. Sum so far: ' + sum + '.',
-      done: (d) => 'All 6 terms are added: the determinant equals ' + d + '.',
-      doneZero: 'All 6 terms are added: the determinant equals 0. Rows 1 and 3 are equal, so the terms cancel in pairs (property 4.3).',
-      swap: 'Swap columns',
-      dbl: 'Multiply $A^1$ by 2',
-      lam: 'add $\\lambda A^2$ to $A^1$',
-      det: '$\\det$', area: 'area', orient: 'orientation',
-      pos: 'counterclockwise', neg: 'clockwise', zero: 'collinear vectors',
-      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'The columns are swapped — the sign changed (property 4.2). ' : '') + (db ? 'The first column is doubled — the determinant doubled (property 4.4). ' : '') + (l !== 0 ? 'Adding λA² to the first column shears the parallelogram along A² but does not change the determinant (property 4.6). ' : ''),
-      noteZero: 'The columns are collinear (linearly dependent) and the parallelogram is degenerate: the determinant is 0 (property 4.7).',
+      list: (l) => (l.length ? 'Inversions: ' + l.join(', ') + '.' : 'No inversions — this is ε.'),
+      pick: (i) => i + ' selected. Click a second number in the top row.',
+      swapped: (i, k) => 'The images of ' + i + ' and ' + k + ' were swapped: multiplication by the transposition (' + i + ', ' + k + ') on the right; the parity changed.',
+      hint: 'Click two numbers in the top row to swap their images.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: '$3 \\times 3$ determinant $S_3$ o‘rniga qo‘yishlar bo‘yicha yig‘indi sifatida',
-      t2: '$2 \\times 2$ determinant ishorali yuz sifatida',
-      aria1: '3 ga 3 matritsa: joriy o‘rniga qo‘yish tanlagan kataklar ajratilgan',
-      aria2: 'Matritsa ustun-vektorlari va ularga tortilgan parallelogramm',
-      preset: 'Matritsa',
-      ex: (k) => k + '-misol',
-      back: 'Orqaga', next: 'Keyingi', reset: 'Boshidan',
-      stepNo: 'qadam', perm: 'o‘rniga qo‘yish $\\tau$', sign: 'ishora', term: 'qo‘shiluvchi', sum: 'yig‘indi',
+      t1: 'O‘rniga qo‘yishlar ko‘paytmasi — ikki qatlam strelkalar',
+      t2: 'Inversiyalar — chiziqlarning kesishishlari',
+      aria1: 'Uch qator son: i dan ψ(i) ga va ψ(i) dan φ(ψ(i)) ga strelkalar',
+      aria2: 'Ikki qator son, i dan φ(i) ga chiziqlar; kesishishlar belgilangan',
+      order: 'Tartib',
+      newPhi: 'Yangi φ', newPsi: 'Yangi ψ', inv: 'φ = ψ⁻¹',
+      shuffle: 'Aralashtirish', reset: 'Boshidan', deg: 'Daraja $n$',
+      prod: 'ko‘paytma', sPhi: '$\\operatorname{sgn}\\varphi$', sPsi: '$\\operatorname{sgn}\\psi$', sProd: '$\\operatorname{sgn}$ (ko‘paytma)',
+      phi: 'φ', psi: 'ψ',
+      note1: (o, p, eq, comm) => (o === 'pp' ? 'Avval ψ (yuqori qatlam), keyin φ' : 'Avval φ (yuqori qatlam), keyin ψ') + ' ta’sir qiladi. Natija: pastki qator ' + p + '.' + (eq ? ' Bu ε — o‘rniga qo‘yishlar o‘zaro teskari.' : '') + (comm ? ' Bu yerda φψ = ψφ — bunday bo‘ladi, lekin har doim emas.' : ' Bu yerda φψ ≠ ψφ.') + ' Ko‘paytmaning ishorasi ishoralar ko‘paytmasiga teng.',
+      invs: 'inversiyalar', parity: 'juftlik', sgn: '$\\operatorname{sgn}\\varphi$', row: 'pastki qator',
       even: 'juft', odd: 'toq',
-      start: '«Keyingi» tugmasini bosing: $S_3$ ning barcha 6 ta o‘rniga qo‘yishini ko‘rib chiqamiz. Avval uchta juft (ishora +), keyin uchta toq (ishora −).',
-      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', ishora ' + sg + '. Qo‘shiluvchi: ' + sg + prod + ' = ' + val + '. Hozirgi yig‘indi: ' + sum + '.',
-      done: (d) => 'Barcha 6 qo‘shiluvchi qo‘shildi: determinant ' + d + ' ga teng.',
-      doneZero: 'Barcha 6 qo‘shiluvchi qo‘shildi: determinant 0 ga teng. 1- va 3-satrlar bir xil, shuning uchun qo‘shiluvchilar juft-juft qisqaradi (4.3-xossa).',
-      swap: 'Ustunlarni almashtirish',
-      dbl: '$A^1$ ni 2 ga ko‘paytirish',
-      lam: '$A^1$ ga $\\lambda A^2$ qo‘shish',
-      det: '$\\det$', area: 'yuz', orient: 'yo‘nalish',
-      pos: 'soat miliga teskari', neg: 'soat mili bo‘yicha', zero: 'vektorlar kollinear',
-      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'Ustunlar almashtirildi — ishora o‘zgardi (4.2-xossa). ' : '') + (db ? 'Birinchi ustun 2 ga ko‘paytirildi — determinant ikki barobar oshdi (4.4-xossa). ' : '') + (l !== 0 ? 'Birinchi ustunga λA² qo‘shish parallelogrammni A² bo‘ylab siljitadi, lekin determinantni o‘zgartirmaydi (4.6-xossa). ' : ''),
-      noteZero: 'Ustunlar kollinear (chiziqli bog‘liq), parallelogramm aynigan: determinant 0 ga teng (4.7-xossa).',
+      list: (l) => (l.length ? 'Inversiyalar: ' + l.join(', ') + '.' : 'Inversiya yo‘q — bu ε.'),
+      pick: (i) => i + ' tanlandi. Yuqori qatordagi ikkinchi sonni bosing.',
+      swapped: (i, k) => i + ' va ' + k + ' ning obrazlari almashdi: bu o‘ngdan (' + i + ', ' + k + ') transpozitsiyaga ko‘paytirish; juftlik o‘zgardi.',
+      hint: 'Obrazlarini almashtirish uchun yuqori qatordagi ikkita sonni bosing.',
     },
   });
 
-  /* ---------------------- Рисунок 1: шесть слагаемых ---------------------- */
-  const PRESETS = {
-    a: [[2, 1, 3], [0, 4, 1], [5, 2, 0]],
-    b: [[1, 2, 3], [4, 5, 6], [7, 8, 10]],
-    c: [[1, 2, 3], [4, 5, 6], [1, 2, 3]],
+  /* ---------------------------- подстановки ---------------------------- */
+  // подстановка — массив p длины n, p[i-1] = φ(i) (значения 1..n)
+  const id = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  const mul = (f, g) => g.map((x) => f[x - 1]); // (fg)(i) = f(g(i))
+  const inverse = (f) => {
+    const r = new Array(f.length);
+    f.forEach((v, i) => (r[v - 1] = i + 1));
+    return r;
   };
-  // порядок слагаемых — как в формуле книги для n = 3 (с. 227): τ(1), τ(2), τ(3) (номера столбцов, с нуля)
-  const PERMS = [
-    { p: [0, 1, 2], s: 1 },
-    { p: [2, 0, 1], s: 1 },
-    { p: [1, 2, 0], s: 1 },
-    { p: [2, 1, 0], s: -1 },
-    { p: [0, 2, 1], s: -1 },
-    { p: [1, 0, 2], s: -1 },
-  ];
-  const permText = (p) => '(1 2 3 → ' + p.map((c) => c + 1).join(' ') + ')';
-
-  MC.widget('det-terms', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { p: PRESETS[cfg.preset] ? cfg.preset : 'a', k: 0 };
-    const pSeg = F.seg(Object.keys(PRESETS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
-      st.p = v;
-      st.k = 0;
-      draw();
-    }, T.preset);
-    const bBack = F.button('back', T.back, () => go(-1));
-    const bNext = F.button('step', T.next, () => go(1));
-    const bReset = F.button('reset', T.reset, () => {
-      st.k = 0;
-      draw();
-    });
-    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext, bReset);
-    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    fig.controls.append(pSeg.el, btns);
-    const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.stepNo },
-      { key: 'perm', label: T.perm },
-      { key: 'sign', label: T.sign },
-      { key: 'term', label: T.term },
-      { key: 'sum', label: T.sum },
-    ]);
-    let svg = null;
-
-    function go(d) {
-      st.k = U.clamp(st.k + d, 0, PERMS.length);
-      draw();
+  const inversions = (p) => {
+    const out = [];
+    for (let a = 0; a < p.length; a++) for (let b = a + 1; b < p.length; b++) if (p[a] > p[b]) out.push([a + 1, b + 1]);
+    return out;
+  };
+  const sgn = (p) => (inversions(p).length % 2 ? -1 : 1);
+  const same = (a, b) => a.every((x, i) => x === b[i]);
+  const shuffled = (n) => {
+    const a = id(n);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    const termOf = (M, t) => t.s * t.p.reduce((acc, c, r) => acc * M[r][c], 1);
+    return a;
+  };
+  const row = (p) => p.join(' ');
+  const sgnTxt = (s) => (s > 0 ? '+1' : '−1');
 
-    function draw() {
-      const M = PRESETS[st.p];
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = Math.min(70, Math.floor((W - 40) / 3));
-      const H = C * 3;
-      const w = C * 3 + 28;
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + (H + 8), role: 'img', 'aria-label': T.aria1 });
-      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      const x0 = 14;
-      const y0 = 4;
-      const cur = st.k > 0 ? PERMS[st.k - 1] : null;
-      const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
-      br(x0 - 2, 1);
-      br(x0 + C * 3 + 2, -1);
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-          const cx = x0 + C * j + C / 2;
-          const cy = y0 + C * i + C / 2;
-          const on = cur && cur.p[i] === j;
-          if (on) {
-            svg.appendChild(S('rect', { x: x0 + C * j + 3, y: y0 + C * i + 3, width: C - 6, height: C - 6, rx: 4, style: 'fill: ' + (cur.s > 0 ? 'var(--accent-soft)' : 'var(--warm-soft)') + '; stroke: ' + (cur.s > 0 ? 'var(--accent)' : 'var(--warm)') + '; stroke-width: 1.5' }));
-          }
-          const t = S('text', { class: 'cv', x: cx, y: cy }, num(M[i][j]));
-          t.style.fontSize = Math.round(C * 0.34) + 'px';
-          if (on) t.style.fill = cur.s > 0 ? 'var(--accent)' : 'var(--warm)';
-          svg.appendChild(t);
-        }
-      }
-      fig.plot.appendChild(svg);
-      let sum = 0;
-      for (let q = 0; q < st.k; q++) sum += termOf(M, PERMS[q]);
-      ro.set('k', st.k + ' / 6');
-      if (cur) {
-        const val = termOf(M, cur);
-        const prod = cur.p.map((c, r) => (M[r][c] < 0 ? '(' + num(M[r][c]) + ')' : num(M[r][c]))).join('·');
-        const sg = cur.s > 0 ? '+' : '−';
-        ro.set('perm', permText(cur.p));
-        ro.set('sign', sg + '1', cur.s > 0 ? 'accent' : 'warm');
-        ro.set('term', num(val));
-        fig.note.className = 'fig-note' + (st.k === PERMS.length ? ' ok' : '');
-        let msg = T.stepMsg(permText(cur.p), cur.s > 0 ? T.even : T.odd, sg, prod, num(val), num(sum));
-        if (st.k === PERMS.length) msg += ' ' + (sum === 0 && st.p === 'c' ? T.doneZero : T.done(num(sum)));
-        fig.note.replaceChildren(F.rich(msg));
-      } else {
-        ro.set('perm', '—');
-        ro.set('sign', '—');
-        ro.set('term', '—');
-        fig.note.className = 'fig-note';
-        fig.note.replaceChildren(F.rich(T.start));
-      }
-      ro.set('sum', num(sum), st.k === PERMS.length ? 'accent' : '');
-      bBack.disabled = st.k === 0;
-      bNext.disabled = st.k === PERMS.length;
-    }
-    draw();
+  function width(fig) {
+    return U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
+  }
+  function onResize(fig, draw) {
     let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
       if (fig.plot.clientWidth !== lastW) {
@@ -195,85 +106,196 @@
         draw();
       }
     });
-  });
+  }
 
-  /* ---------------------- Рисунок 2: площадь со знаком ---------------------- */
-  MC.widget('det-area', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { a11: 3, a21: 1, a12: 1, a22: 2, lam: 0, swap: false, dbl: false };
-    const mk = (key, label) => F.slider({ label, min: -2, max: 3, step: 0.5, value: st[key], fmt: (v) => U.fmt(v, 1), oninput: (v) => {
-      st[key] = v;
+  /* ---------------------- Рисунок 1: произведение ---------------------- */
+  MC.widget('perm-product', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const n = 4;
+    const st = { phi: [2, 1, 3, 4], psi: [3, 1, 4, 2], o: 'pp' };
+    const oSeg = F.seg([
+      { value: 'pp', label: 'φψ' },
+      { value: 'qp', label: 'ψφ' },
+    ], st.o, (v) => {
+      st.o = v;
       draw();
-    } });
-    const s11 = mk('a11', '$\\alpha_{11}$');
-    const s21 = mk('a21', '$\\alpha_{21}$');
-    const s12 = mk('a12', '$\\alpha_{12}$');
-    const s22 = mk('a22', '$\\alpha_{22}$');
-    const sl = F.slider({ label: T.lam, min: -1, max: 1, step: 0.25, value: 0, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.lam = v;
-      draw();
-    } });
-    const cSwap = F.check(T.swap, false, (v) => {
-      st.swap = v;
+    }, T.order);
+    const b1 = F.button(null, T.newPhi, () => {
+      st.phi = shuffled(n);
       draw();
     });
-    const cDbl = F.check(T.dbl, false, (v) => {
-      st.dbl = v;
+    const b2 = F.button(null, T.newPsi, () => {
+      st.psi = shuffled(n);
       draw();
     });
-    fig.controls.append(s11.el, s21.el, s12.el, s22.el, sl.el, cSwap.el, cDbl.el);
+    const b3 = F.button(null, T.inv, () => {
+      st.phi = inverse(st.psi);
+      draw();
+    });
+    const btns = MC.h('div', { class: 'fig-buttons' }, b1, b2, b3);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    fig.controls.append(oSeg.el, btns);
     const ro = F.readout(fig.readout, [
-      { key: 'm', label: 'A' },
-      { key: 'det', label: T.det },
-      { key: 'area', label: T.area },
-      { key: 'or', label: T.orient },
+      { key: 'phi', label: 'φ' },
+      { key: 'psi', label: 'ψ' },
+      { key: 'p', label: T.prod },
+      { key: 'sf', label: T.sPhi },
+      { key: 'sg', label: T.sPsi },
+      { key: 'sp', label: T.sProd },
     ]);
-    let p = null;
-    let lastKey = '';
+    let svg = null;
 
-    function cols() {
-      let u = [st.a11, st.a21];
-      let v = [st.a12, st.a22];
-      if (st.swap) [u, v] = [v, u];
-      // порядок как в подписи: сначала прибавление λA², потом умножение A¹ на 2
-      u = [u[0] + st.lam * v[0], u[1] + st.lam * v[1]];
-      if (st.dbl) u = [2 * u[0], 2 * u[1]];
-      return [u, v];
-    }
-    function build(R) {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
-      const key = W + ':' + R;
-      if (key === lastKey && p) return;
-      lastKey = key;
-      fig.plot.replaceChildren();
-      const h = Math.round(W * (W < 500 ? 0.9 : 0.62));
-      const ry = (R * h) / W;
-      p = new MC.Plot(fig.plot, { width: W, height: h, x: [-R, R], y: [-ry, ry], equal: true, label: T.aria2 });
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-    }
-    const r2 = (x) => Math.round(x * 100) / 100;
     function draw() {
-      const [u, v] = cols();
-      const ext = Math.max(Math.abs(u[0]), Math.abs(u[1]), Math.abs(v[0]), Math.abs(v[1]), Math.abs(u[0] + v[0]), Math.abs(u[1] + v[1]));
-      const R = Math.max(5, Math.ceil(ext * 1.1) + 1);
-      build(R);
-      p.clear();
-      const d = r2(u[0] * v[1] - u[1] * v[0]);
-      const quad = [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v];
-      p.polygon(quad, d < 0 ? 'area warm' : 'area');
-      p.path([...quad, [0, 0]], 'curve faint');
-      p.arrow(0, 0, u[0], u[1], 'accent');
-      p.arrow(0, 0, v[0], v[1], 'warm');
-      p.text(u[0], u[1], 'A¹', 'lbl accent', { dx: 8, dy: -8 });
-      p.text(v[0], v[1], 'A²', 'lbl warm', { dx: 8, dy: -8 });
-      ro.set('m', '[' + U.fmt(r2(u[0]), 2) + '  ' + U.fmt(r2(v[0]), 2) + ' ; ' + U.fmt(r2(u[1]), 2) + '  ' + U.fmt(r2(v[1]), 2) + ']');
-      ro.set('det', U.fmt(d, 2), d < 0 ? 'warm' : d > 0 ? 'accent' : '');
-      ro.set('area', U.fmt(Math.abs(d), 2));
-      ro.set('or', d > 0 ? T.pos : d < 0 ? T.neg : T.zero);
-      fig.note.className = 'fig-note' + (d === 0 ? ' ok' : '');
-      fig.note.textContent = d === 0 ? T.noteZero : T.note(U.fmt(d, 2), st.swap, st.dbl, st.lam);
+      const first = st.o === 'pp' ? st.psi : st.phi;
+      const second = st.o === 'pp' ? st.phi : st.psi;
+      const prod = mul(second, first);
+      const W = width(fig);
+      const pad = 34;
+      const gap = (W - 2 * pad) / (n - 1);
+      const ys = [22, 112, 202];
+      const H = 226;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': T.aria1 });
+      svg.style.cssText = 'display:block;width:100%;max-width:' + W + 'px;margin:0 auto';
+      const X = (v) => pad + gap * (v - 1);
+      const layer = (map, y0, y1, color, label) => {
+        for (let i = 1; i <= n; i++) {
+          const x0 = X(i);
+          const x1 = X(map[i - 1]);
+          svg.appendChild(S('line', { x1: x0, y1: y0 + 13, x2: x1, y2: y1 - 15, style: 'stroke:' + color + ';stroke-width:2' }));
+          svg.appendChild(S('circle', { cx: x1, cy: y1 - 15, r: 3, style: 'fill:' + color }));
+        }
+        const t = S('text', { x: 6, y: (y0 + y1) / 2 + 4 }, label);
+        t.style.cssText = 'fill:' + color + ';font-size:15px;font-style:italic';
+        svg.appendChild(t);
+      };
+      layer(first, ys[0], ys[1], 'var(--accent)', st.o === 'pp' ? 'ψ' : 'φ');
+      layer(second, ys[1], ys[2], 'var(--warm)', st.o === 'pp' ? 'φ' : 'ψ');
+      ys.forEach((y) => {
+        for (let v = 1; v <= n; v++) svg.appendChild(S('text', { class: 'cv', x: X(v), y }, String(v)));
+      });
+      fig.plot.appendChild(svg);
+      const sf = sgn(st.phi);
+      const sg = sgn(st.psi);
+      ro.set('phi', row(st.phi));
+      ro.set('psi', row(st.psi));
+      ro.set('p', row(prod), 'accent');
+      ro.set('sf', sgnTxt(sf));
+      ro.set('sg', sgnTxt(sg));
+      ro.set('sp', sgnTxt(sgn(prod)), 'accent');
+      const comm = same(mul(st.phi, st.psi), mul(st.psi, st.phi));
+      fig.note.textContent = T.note1(st.o, row(prod), same(prod, id(n)), comm);
     }
     draw();
-    window.addEventListener('resize', draw);
+    onResize(fig, draw);
+  });
+
+  /* ---------------------- Рисунок 2: инверсии ---------------------- */
+  MC.widget('perm-inversions', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { n: 4, p: [3, 1, 4, 2], sel: 0, msg: '' };
+    const nSeg = F.seg([3, 4, 5, 6].map((v) => ({ value: v, label: String(v) })), st.n, (v) => {
+      st.n = v;
+      st.p = id(v);
+      st.sel = 0;
+      st.msg = '';
+      draw();
+    }, T.deg);
+    const nLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.deg)), nSeg.el);
+    const bS = F.button(null, T.shuffle, () => {
+      st.p = shuffled(st.n);
+      st.sel = 0;
+      st.msg = '';
+      draw();
+    });
+    const bR = F.button('reset', T.reset, () => {
+      st.p = id(st.n);
+      st.sel = 0;
+      st.msg = '';
+      draw();
+    });
+    const btns = MC.h('div', { class: 'fig-buttons' }, bS, bR);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    fig.controls.append(nLab, btns);
+    const ro = F.readout(fig.readout, [
+      { key: 'row', label: T.row },
+      { key: 'k', label: T.invs },
+      { key: 'par', label: T.parity },
+      { key: 's', label: T.sgn },
+    ]);
+    let svg = null;
+
+    function tap(i) {
+      if (!st.sel) {
+        st.sel = i;
+        st.msg = T.pick(i);
+      } else if (st.sel === i) {
+        st.sel = 0;
+        st.msg = '';
+      } else {
+        const a = Math.min(st.sel, i);
+        const b = Math.max(st.sel, i);
+        [st.p[a - 1], st.p[b - 1]] = [st.p[b - 1], st.p[a - 1]];
+        st.sel = 0;
+        st.msg = T.swapped(a, b);
+      }
+      draw();
+    }
+
+    function draw() {
+      const n = st.n;
+      const p = st.p;
+      const W = width(fig);
+      const pad = 30;
+      const gap = (W - 2 * pad) / (n - 1);
+      const y0 = 26;
+      const y1 = 196;
+      const H = 222;
+      const X = (v) => pad + gap * (v - 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': T.aria2 });
+      svg.style.cssText = 'display:block;width:100%;max-width:' + W + 'px;margin:0 auto';
+      const inv = inversions(p);
+      const bad = new Set();
+      inv.forEach(([a, b]) => {
+        bad.add(a);
+        bad.add(b);
+      });
+      const ya = y0 + 16;
+      const yb = y1 - 16;
+      for (let i = 1; i <= n; i++) {
+        const color = bad.has(i) ? 'var(--warm)' : 'var(--fg3)';
+        svg.appendChild(S('line', { x1: X(i), y1: ya, x2: X(p[i - 1]), y2: yb, style: 'stroke:' + color + ';stroke-width:2' }));
+      }
+      // точки пересечения: линии i→p(i) и k→p(k) пересекаются ⇔ {i, k} — инверсия
+      inv.forEach(([a, b]) => {
+        const xa0 = X(a), xa1 = X(p[a - 1]), xb0 = X(b), xb1 = X(p[b - 1]);
+        const t = (xb0 - xa0) / ((xa1 - xa0) - (xb1 - xb0));
+        svg.appendChild(S('circle', { cx: xa0 + t * (xa1 - xa0), cy: ya + t * (yb - ya), r: 4.5, style: 'fill:var(--warm);stroke:var(--bg);stroke-width:1.5' }));
+      });
+      for (let i = 1; i <= n; i++) {
+        const g = S('g', { role: 'button', tabindex: 0, 'aria-label': String(i), style: 'cursor:pointer' });
+        g.appendChild(S('circle', { cx: X(i), cy: y0, r: 15, style: 'fill:' + (st.sel === i ? 'var(--accent-soft)' : 'transparent') + ';stroke:' + (st.sel === i ? 'var(--accent)' : 'var(--fg4)') + ';stroke-width:1.5' }));
+        g.appendChild(S('text', { class: 'cv', x: X(i), y: y0 }, String(i)));
+        g.addEventListener('click', () => tap(i));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            tap(i);
+          }
+        });
+        svg.appendChild(g);
+        svg.appendChild(S('text', { class: 'cv', x: X(i), y: y1 }, String(i)));
+      }
+      fig.plot.appendChild(svg);
+      const k = inv.length;
+      ro.set('row', row(p));
+      ro.set('k', String(k), 'accent');
+      ro.set('par', k % 2 ? T.odd : T.even);
+      ro.set('s', sgnTxt(k % 2 ? -1 : 1), 'accent');
+      fig.note.textContent = (st.msg ? st.msg + ' ' : '') + T.list(inv.map(([a, b]) => '{' + a + ', ' + b + '}')) + (st.msg ? '' : ' ' + T.hint);
+    }
+    draw();
+    onResize(fig, draw);
   });
 })();

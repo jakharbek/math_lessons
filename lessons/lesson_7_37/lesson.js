@@ -1,293 +1,385 @@
-/* Урок 7.37 «Изоморфизмы векторных пространств» (Куликов, гл. 7, § 4):
- * рисунок 1 «Координаты вектора относительно базиса» — базис на плоскости, его сетка, перетаскиваемый
- * вектор a и его координатная строка (теорема 4.1, изоморфизм f из теоремы 4.3); рисунок 2
- * «Зависимость многочленов по координатным строкам» — строки трёх многочленов в двух базисах, ранг
- * матрицы строк и вывод о зависимости (следствия 4.4 и 4.5). */
+/* Урок 7.37 «Базис и размерность векторного пространства» (Куликов, гл. 7, § 3):
+ * рисунок 1 «Базис плоскости и координаты вектора» — сетка базиса b₁, b₂, разложение x = ξ₁b₁ + ξ₂b₂,
+ * определитель αδ − βγ (упражнение 1); рисунок 2 «Дополнение до базиса» — процесс из доказательства
+ * теоремы 3.6 в Q⁴: к независимой системе приписан стандартный базис, лишние векторы вычеркиваются. */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
+  const H = MC.h;
 
-  const T = MC.i18n.pick({
-    ru: {
-      fig: (n) => 'Рисунок ' + n,
-      t1: 'Координаты вектора относительно базиса',
-      t2: 'Зависимость многочленов по координатным строкам',
-      aria1: 'Плоскость: базисные векторы b1, b2, сетка базиса и вектор a с разложением по базису',
-      basis: 'Базис', bE: 'стандартный', bK: 'косой', bZ: 'не базис',
-      vec: 'вектор $\\boldsymbol{a}$', row: 'строка $f(\\boldsymbol{a})$', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
-      ok: (a, r) => 'a = ' + a + ' — единственное разложение по базису; координатная строка f(a) = ' + r + '.',
-      none: 'b₁ и b₂ коллинеарны — это не базис: вектор вне их прямой не раскладывается вовсе.',
-      many: 'b₁ и b₂ коллинеарны — это не базис: вектор на их прямой раскладывается бесконечным числом способов, координаты не определены.',
-      sys: 'Система', basis2: 'Базис', s: (k) => 'система ' + k,
-      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
-      poly: 'многочлен', rowH: 'координатная строка',
-      rank: 'ранг', verdict: 'вывод',
-      dep: 'зависима', indep: 'независима',
-      note: (r, k) => 'Ранг матрицы строк = ' + r + (r < k ? ' < ' + k + ': система многочленов линейно зависима (следствие 4.4), её ранг ' + r + ' (следствие 4.5).' : ' = ' + k + ': система многочленов линейно независима (следствие 4.4).') + ' Смените базис — строки изменятся, ранг нет.',
-    },
-    en: {
-      fig: (n) => 'Figure ' + n,
-      t1: 'Coordinates of a vector with respect to a basis',
-      t2: 'Dependence of polynomials via coordinate rows',
-      aria1: 'The plane: basis vectors b1, b2, the basis grid and the vector a with its expansion in the basis',
-      basis: 'Basis', bE: 'standard', bK: 'skew', bZ: 'not a basis',
-      vec: 'vector $\\boldsymbol{a}$', row: 'row $f(\\boldsymbol{a})$', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
-      ok: (a, r) => 'a = ' + a + ' is the unique expansion in the basis; the coordinate row is f(a) = ' + r + '.',
-      none: 'b₁ and b₂ are collinear, so this is not a basis: a vector off their line has no expansion at all.',
-      many: 'b₁ and b₂ are collinear, so this is not a basis: a vector on their line has infinitely many expansions, the coordinates are undefined.',
-      sys: 'System', basis2: 'Basis', s: (k) => 'system ' + k,
-      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
-      poly: 'polynomial', rowH: 'coordinate row',
-      rank: 'rank', verdict: 'verdict',
-      dep: 'dependent', indep: 'independent',
-      note: (r, k) => 'Rank of the matrix of rows = ' + r + (r < k ? ' < ' + k + ': the polynomials are linearly dependent (corollary 4.4), their rank is ' + r + ' (corollary 4.5).' : ' = ' + k + ': the polynomials are linearly independent (corollary 4.4).') + ' Change the basis: the rows change, the rank does not.',
-    },
-    uz: {
-      fig: (n) => n + '-rasm',
-      t1: 'Vektorning bazisga nisbatan koordinatalari',
-      t2: 'Ko‘phadlarning bog‘liqligi koordinata satrlari orqali',
-      aria1: 'Tekislik: b1, b2 bazis vektorlari, bazis to‘ri va bazis bo‘yicha yoyilgan a vektor',
-      basis: 'Bazis', bE: 'standart', bK: 'qiya', bZ: 'bazis emas',
-      vec: '$\\boldsymbol{a}$ vektor', row: '$f(\\boldsymbol{a})$ satr', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
-      ok: (a, r) => 'a = ' + a + ' — bazis bo‘yicha yagona yoyilma; koordinata satri f(a) = ' + r + '.',
-      none: 'b₁ va b₂ kollinear — bu bazis emas: ularning to‘g‘ri chizig‘idan tashqaridagi vektor umuman yoyilmaydi.',
-      many: 'b₁ va b₂ kollinear — bu bazis emas: ularning to‘g‘ri chizig‘idagi vektor cheksiz ko‘p usulda yoyiladi, koordinatalar aniqlanmagan.',
-      sys: 'Sistema', basis2: 'Bazis', s: (k) => k + '-sistema',
-      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
-      poly: 'ko‘phad', rowH: 'koordinata satri',
-      rank: 'rang', verdict: 'xulosa',
-      dep: 'bog‘liq', indep: 'erkli',
-      note: (r, k) => 'Satrlar matritsasining rangi = ' + r + (r < k ? ' < ' + k + ': ko‘phadlar sistemasi chiziqli bog‘liq (4.4-natija), uning rangi ' + r + ' (4.5-natija).' : ' = ' + k + ': ko‘phadlar sistemasi chiziqli erkli (4.4-natija).') + ' Bazisni almashtiring — satrlar o‘zgaradi, rang o‘zgarmaydi.',
-    },
-  });
-
-  const minus = (s) => String(s).replace(/-/g, '−');
-
-  /* ---------------------- точные дроби (целые числитель и знаменатель) ---------------------- */
+  /* ---------- точная арифметика дробей (для рисунка 2) ---------- */
   const gcd = (a, b) => {
     a = Math.abs(a);
     b = Math.abs(b);
     while (b) [a, b] = [b, a % b];
     return a || 1;
   };
-  function frac(p, q) {
-    if (q < 0) {
-      p = -p;
-      q = -q;
+  const fr = (n, d = 1) => {
+    if (d < 0) {
+      n = -n;
+      d = -d;
     }
-    const g = gcd(p, q);
-    p /= g;
-    q /= g;
-    return minus(q === 1 ? String(p) : p + '/' + q);
-  }
-  const row = (xs) => '(' + xs.join(', ') + ')';
-
-  /* ---------------------- Рисунок 1: координаты на плоскости ---------------------- */
-  const BASES = {
-    e: [[1, 0], [0, 1]],
-    k: [[2, 1], [-1, 1]],
-    z: [[1, 1], [2, 2]],
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  };
+  const fsub = (a, b) => fr(a.n * b.d - b.n * a.d, a.d * b.d);
+  const fmul = (a, b) => fr(a.n * b.n, a.d * b.d);
+  const fdiv = (a, b) => fr(a.n * b.d, a.d * b.n);
+  const fzero = (a) => a.n === 0;
+  const fstr = (a) => {
+    const s = (a.n < 0 ? '−' : '') + Math.abs(a.n);
+    return a.d === 1 ? s : s + '/' + a.d;
   };
 
-  MC.widget('coord-plane', (el, cfg) => {
+  /** Решает Σ cⱼ·colsⱼ = v над Q; коэффициенты или null, если v ∉ L(cols). */
+  function solve(cols, v) {
+    const n = v.length;
+    const k = cols.length;
+    if (!k) return v.every((x) => x === 0) ? [] : null;
+    const M = [];
+    for (let i = 0; i < n; i++) {
+      const row = cols.map((c) => fr(c[i]));
+      row.push(fr(v[i]));
+      M.push(row);
+    }
+    const piv = [];
+    let r = 0;
+    for (let c = 0; c < k && r < n; c++) {
+      let p = r;
+      while (p < n && fzero(M[p][c])) p++;
+      if (p === n) continue;
+      [M[r], M[p]] = [M[p], M[r]];
+      const inv = M[r][c];
+      M[r] = M[r].map((x) => fdiv(x, inv));
+      for (let i = 0; i < n; i++) {
+        if (i === r || fzero(M[i][c])) continue;
+        const f = M[i][c];
+        M[i] = M[i].map((x, j) => fsub(x, fmul(f, M[r][j])));
+      }
+      piv.push(c);
+      r++;
+    }
+    for (let i = r; i < n; i++) if (!fzero(M[i][k])) return null;
+    const out = cols.map(() => fr(0));
+    piv.forEach((c, i) => (out[c] = M[i][k]));
+    return out;
+  }
+
+  const T = MC.i18n.pick({
+    ru: {
+      fig: (n) => 'Рисунок ' + n,
+      t1: 'Базис плоскости и координаты вектора',
+      t2: 'Дополнение независимой системы до базиса (теорема 3.6)',
+      aria1: 'Векторы b₁, b₂, сетка их линейных комбинаций и вектор x, разложенный по ним',
+      preset: 'Пример',
+      pStd: 'стандартный', pSkew: 'косой', pDep: 'зависимые',
+      det: '$\\alpha\\delta - \\beta\\gamma$', xi1: '$\\xi_1$', xi2: '$\\xi_2$', xv: '$\\boldsymbol{x}$',
+      b1: '$\\boldsymbol{b}_1$', b2: '$\\boldsymbol{b}_2$',
+      ok: (d, a, b) => 'αδ − βγ = ' + d + ' ≠ 0: b₁, b₂ — базис плоскости (упражнение 1). Каждый вектор раскладывается по нему единственным образом: x = ' + a + '·b₁ + ' + b + '·b₂. Сетка — линии с целыми координатами в этом базисе.',
+      bad: 'αδ − βγ = 0: векторы пропорциональны, их оболочка — прямая (пунктир), а не плоскость. Это не базис: векторы вне прямой через b₁, b₂ не выражаются.',
+      zero: 'Среди векторов есть нулевой: система зависима, это не базис.',
+      sys: 'Система',
+      sA: 'система A', sB: 'система B', sC: 'система C',
+      step: 'Шаг', reset: 'Заново',
+      colN: 'вектор', colV: 'координаты', colS: 'что с ним',
+      keepA: 'исходный — не вычеркивается', crossed: (e) => 'вычеркнут: = ' + e, wait: '…', kept: 'в базисе',
+      stepL: 'шаг', countL: 'векторов', basisL: 'базис',
+      start: (m) => 'Система (S): ' + m + ' исходных векторов aᵢ и стандартный базис e₁, …, e₄ — всего ' + (m + 4) + ' векторов в Q⁴, больше 4, значит, она зависима (следствие 3.3). Нажмите «Шаг».',
+      cross: (v, e) => v + ' = ' + e + ' — линейная комбинация предшествующих векторов: вычеркиваем; оставшаяся система по-прежнему порождает Q⁴.',
+      done: 'Осталось 4 вектора, порождающих Q⁴, — по следствию 3.4 это базис, и он содержит исходную систему.',
+      tableAria: 'Система (S) и результат вычеркиваний',
+    },
+    en: {
+      fig: (n) => 'Figure ' + n,
+      t1: 'A basis of the plane and the coordinates of a vector',
+      t2: 'Extending an independent system to a basis (theorem 3.6)',
+      aria1: 'Vectors b₁, b₂, the grid of their linear combinations and the vector x expanded in them',
+      preset: 'Example',
+      pStd: 'standard', pSkew: 'skew', pDep: 'dependent',
+      det: '$\\alpha\\delta - \\beta\\gamma$', xi1: '$\\xi_1$', xi2: '$\\xi_2$', xv: '$\\boldsymbol{x}$',
+      b1: '$\\boldsymbol{b}_1$', b2: '$\\boldsymbol{b}_2$',
+      ok: (d, a, b) => 'αδ − βγ = ' + d + ' ≠ 0: b₁, b₂ is a basis of the plane (exercise 1). Every vector expands in it uniquely: x = ' + a + '·b₁ + ' + b + '·b₂. The grid shows the lines with integer coordinates in this basis.',
+      bad: 'αδ − βγ = 0: the vectors are proportional and span a line (dashed), not the plane. This is not a basis: vectors off the line are not combinations of b₁, b₂.',
+      zero: 'One of the vectors is zero: the system is dependent, not a basis.',
+      sys: 'System',
+      sA: 'system A', sB: 'system B', sC: 'system C',
+      step: 'Step', reset: 'Restart',
+      colN: 'vector', colV: 'coordinates', colS: 'status',
+      keepA: 'original — never crossed out', crossed: (e) => 'crossed out: = ' + e, wait: '…', kept: 'in the basis',
+      stepL: 'step', countL: 'vectors', basisL: 'basis',
+      start: (m) => 'System (S): ' + m + ' original vectors aᵢ and the standard basis e₁, …, e₄ — ' + (m + 4) + ' vectors of Q⁴, more than 4, so it is dependent (corollary 3.3). Press “Step”.',
+      cross: (v, e) => v + ' = ' + e + ' is a combination of the preceding vectors: cross it out; the remaining system still spans Q⁴.',
+      done: 'Four vectors spanning Q⁴ remain — by corollary 3.4 they form a basis, and it contains the original system.',
+      tableAria: 'System (S) and the result of crossing out',
+    },
+    uz: {
+      fig: (n) => n + '-rasm',
+      t1: 'Tekislik bazisi va vektor koordinatalari',
+      t2: 'Erkli sistemani bazisgacha to‘ldirish (3.6-teorema)',
+      aria1: 'b₁, b₂ vektorlar, ularning chiziqli kombinatsiyalari to‘ri va ular bo‘yicha yoyilgan x vektor',
+      preset: 'Misol',
+      pStd: 'standart', pSkew: 'qiya', pDep: 'bog‘liq',
+      det: '$\\alpha\\delta - \\beta\\gamma$', xi1: '$\\xi_1$', xi2: '$\\xi_2$', xv: '$\\boldsymbol{x}$',
+      b1: '$\\boldsymbol{b}_1$', b2: '$\\boldsymbol{b}_2$',
+      ok: (d, a, b) => 'αδ − βγ = ' + d + ' ≠ 0: b₁, b₂ — tekislik bazisi (1-mashq). Har bir vektor u bo‘yicha yagona tarzda yoyiladi: x = ' + a + '·b₁ + ' + b + '·b₂. To‘r — shu bazisda butun koordinatali chiziqlar.',
+      bad: 'αδ − βγ = 0: vektorlar proporsional, ularning qobig‘i — to‘g‘ri chiziq (punktir), tekislik emas. Bu bazis emas: chiziqdan tashqaridagi vektorlar b₁, b₂ orqali ifodalanmaydi.',
+      zero: 'Vektorlardan biri nol: sistema bog‘liq, bazis emas.',
+      sys: 'Sistema',
+      sA: 'A sistema', sB: 'B sistema', sC: 'C sistema',
+      step: 'Qadam', reset: 'Qaytadan',
+      colN: 'vektor', colV: 'koordinatalar', colS: 'holati',
+      keepA: 'dastlabki — o‘chirilmaydi', crossed: (e) => 'o‘chirildi: = ' + e, wait: '…', kept: 'bazisda',
+      stepL: 'qadam', countL: 'vektorlar', basisL: 'bazis',
+      start: (m) => '(S) sistema: ' + m + ' ta dastlabki aᵢ vektor va e₁, …, e₄ standart bazis — Q⁴ da jami ' + (m + 4) + ' ta vektor, 4 dan ko‘p, demak, bog‘liq (3.3-natija). «Qadam» ni bosing.',
+      cross: (v, e) => v + ' = ' + e + ' — oldingi vektorlarning chiziqli kombinatsiyasi: o‘chiramiz; qolgan sistema hamon Q⁴ ni hosil qiladi.',
+      done: 'Q⁴ ni hosil qiluvchi 4 ta vektor qoldi — 3.4-natijaga ko‘ra bu bazis, u dastlabki sistemani o‘z ichiga oladi.',
+      tableAria: '(S) sistema va o‘chirish natijasi',
+    },
+  });
+
+  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
+  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
+  const vec = (v) => '(' + U.fmt(v[0], 2) + U.sep() + U.fmt(v[1], 2) + ')';
+
+  /* ---------------------- Рисунок 1: базис плоскости и координаты ---------------------- */
+  MC.widget('basis-coords', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { b: BASES[cfg.preset] ? cfg.preset : 'k', a: [3, 1] };
-    const seg = F.seg([{ value: 'e', label: T.bE }, { value: 'k', label: T.bK }, { value: 'z', label: T.bZ }], st.b, (v) => {
-      st.b = v;
+    const PRESETS = {
+      std: [[1, 0], [0, 1], [2.5, 1.5]],
+      skew: [[2, 0.5], [0.5, 1.5], [3, 2.5]],
+      dep: [[2, 1], [-1, -0.5], [1, 2]],
+    };
+    const st = { p: 'skew', b1: null, b2: null, x: null };
+    const load = (k) => {
+      st.p = k;
+      st.b1 = PRESETS[k][0].slice();
+      st.b2 = PRESETS[k][1].slice();
+      st.x = PRESETS[k][2].slice();
+    };
+    load(PRESETS[cfg.preset] ? cfg.preset : 'skew');
+    const seg = F.seg([
+      { value: 'std', label: T.pStd },
+      { value: 'skew', label: T.pSkew },
+      { value: 'dep', label: T.pDep },
+    ], st.p, (v) => {
+      load(v);
       draw();
-    }, T.basis);
-    const lab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.basis)), seg.el);
-    fig.controls.append(lab);
+    }, T.preset);
+    fig.controls.append(seg.el);
     const ro = F.readout(fig.readout, [
-      { key: 'v', label: T.vec },
-      { key: 'a1', label: T.a1 },
-      { key: 'a2', label: T.a2 },
-      { key: 'r', label: T.row },
+      { key: 'b1', label: T.b1 },
+      { key: 'b2', label: T.b2 },
+      { key: 'd', label: T.det },
+      { key: 'x', label: T.xv },
+      { key: 'k1', label: T.xi1 },
+      { key: 'k2', label: T.xi2 },
     ]);
+
     let p = null;
-    let lastW = 0;
-    let handle = null;
-    const R = 4;
+    let W = 0;
     function build() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 300, 720);
-      if (W === lastW && p) return;
-      lastW = W;
+      W = plotWidth(fig.plot);
       fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.62)), x: [-R - 0.5, R + 0.5], y: [-R + 0.5, R - 0.5], equal: true, label: T.aria1 });
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      handle = null;
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-5, 5], y: [-4, 4], equal: true, label: T.aria1 });
     }
-    function move(q) {
-      const x = U.clamp(Math.round(q.x), -R, R);
-      const y = U.clamp(Math.round(q.y), -R + 1, R - 1);
-      if (x === st.a[0] && y === st.a[1]) return;
-      st.a = [x, y];
-      draw();
-    }
+
     function draw() {
-      build();
-      p.clear('main');
-      const [b1, b2] = BASES[st.b];
-      const d = b1[0] * b2[1] - b1[1] * b2[0];
-      const [ax, ay] = st.a;
-      // сетка базиса: прямые t·b1 + j·b2 и j·b1 + t·b2
-      if (d !== 0) {
-        const L = 12;
-        const grid = (x1, y1, x2, y2) => p.seg(x1, y1, x2, y2, 'guide').setAttribute('style', 'stroke-dasharray: none; stroke: var(--accent); opacity: .22');
-        for (let j = -8; j <= 8; j++) {
-          grid(j * b2[0] - L * b1[0], j * b2[1] - L * b1[1], j * b2[0] + L * b1[0], j * b2[1] + L * b1[1]);
-          grid(j * b1[0] - L * b2[0], j * b1[1] - L * b2[1], j * b1[0] + L * b2[0], j * b1[1] + L * b2[1]);
+      if (!p || plotWidth(fig.plot) !== W) build();
+      p.clear();
+      p.axes({ xLabel: 'x', yLabel: 'y' });
+      const [a, b] = st.b1;
+      const [c, d] = st.b2;
+      const D = a * d - b * c;
+      const zero = (a === 0 && b === 0) || (c === 0 && d === 0);
+      const basis = Math.abs(D) > 1e-12;
+      if (basis) {
+        // сетка: линии с целыми координатами в базисе b₁, b₂
+        for (let k = -12; k <= 12; k++) {
+          p.seg(k * c - 40 * a, k * d - 40 * b, k * c + 40 * a, k * d + 40 * b, 'guide');
+          p.seg(k * a - 40 * c, k * b - 40 * d, k * a + 40 * c, k * b + 40 * d, 'guide');
         }
-      } else {
-        p.seg(-12 * b1[0], -12 * b1[1], 12 * b1[0], 12 * b1[1], 'guide');
+      } else if (!(a === 0 && b === 0 && c === 0 && d === 0)) {
+        const [dx, dy] = a === 0 && b === 0 ? [c, d] : [a, b];
+        const t = 20 / Math.hypot(dx, dy);
+        p.seg(-dx * t, -dy * t, dx * t, dy * t, 'curve accent dash');
       }
-      p.arrow(0, 0, b1[0], b1[1], 'accent', 'main');
-      p.arrow(0, 0, b2[0], b2[1], 'accent', 'main');
-      p.text(b1[0], b1[1], 'b₁', 'lbl accent', { dx: -20, dy: -10, layer: 'main' });
-      p.text(b2[0], b2[1], 'b₂', 'lbl accent', { dx: -22, dy: -6, layer: 'main' });
-      p.arrow(0, 0, ax, ay, 'warm', 'main');
-      p.text(ax, ay, 'a', 'lbl warm', { dx: 10, dy: -10, layer: 'main' });
-      ro.set('v', minus(row([ax, ay])), 'warm');
-      if (d !== 0) {
-        const n1 = ax * b2[1] - ay * b2[0];
-        const n2 = b1[0] * ay - b1[1] * ax;
-        const a1 = n1 / d;
-        const px = a1 * b1[0];
-        const py = a1 * b1[1];
-        const dash = 'stroke: var(--warm); stroke-width: 2; stroke-dasharray: 6 5';
-        p.seg(0, 0, px, py, 'guide').setAttribute('style', dash);
-        p.seg(px, py, ax, ay, 'guide').setAttribute('style', dash);
-        const r = row([frac(n1, d), frac(n2, d)]);
-        ro.set('a1', frac(n1, d), 'accent');
-        ro.set('a2', frac(n2, d), 'accent');
-        ro.set('r', r, 'accent');
-        const exp = frac(n1, d) + '·b₁ + ' + frac(n2, d) + '·b₂';
-        fig.note.className = 'fig-note ok';
-        fig.note.textContent = T.ok(exp.replace('+ −', '− '), r);
-      } else {
-        const onLine = ax * b1[1] - ay * b1[0] === 0;
-        ro.set('a1', '—');
-        ro.set('a2', '—');
-        ro.set('r', '—');
-        fig.note.className = 'fig-note';
-        fig.note.textContent = onLine ? T.many : T.none;
+      const [x1, x2] = st.x;
+      let k1 = null;
+      let k2 = null;
+      if (basis) {
+        k1 = (x1 * d - x2 * c) / D;
+        k2 = (a * x2 - b * x1) / D;
+        const m = [k1 * a, k1 * b];
+        p.seg(0, 0, m[0], m[1], 'curve accent dash');
+        p.seg(m[0], m[1], x1, x2, 'curve warm dash');
       }
-      if (!handle) handle = p.handle(ax, ay, move, 'warm');
-      handle.place(ax, ay);
+      const lbl = (x, y, s, cls) => p.text(x, y, s, 'lbl ' + cls, { dx: x >= 0 ? 15 : -15, dy: y >= 0 ? -12 : 24, anchor: x >= 0 ? 'start' : 'end' });
+      if (Math.hypot(x1, x2) > 1e-9) p.arrow(0, 0, x1, x2, 'ink');
+      if (!(a === 0 && b === 0)) p.arrow(0, 0, a, b, 'accent');
+      if (!(c === 0 && d === 0)) p.arrow(0, 0, c, d, 'warm');
+      lbl(a, b, 'b₁', 'accent');
+      lbl(c, d, 'b₂', 'warm');
+      lbl(x1, x2, 'x', '');
+      p.handle(a, b, (pt) => {
+        st.b1 = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
+        draw();
+      });
+      p.handle(c, d, (pt) => {
+        st.b2 = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
+        draw();
+      }, 'warm');
+      p.handle(x1, x2, (pt) => {
+        st.x = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
+        draw();
+      }, '');
+      ro.set('b1', vec(st.b1), 'accent');
+      ro.set('b2', vec(st.b2), 'warm');
+      ro.set('d', U.fmt(D, 2), basis ? 'accent' : 'warm');
+      ro.set('x', vec(st.x));
+      ro.set('k1', basis ? U.fmt(k1, 2) : '—');
+      ro.set('k2', basis ? U.fmt(k2, 2) : '—');
+      fig.note.className = 'fig-note' + (basis ? ' ok' : '');
+      fig.note.textContent = basis ? T.ok(U.fmt(D, 2), U.fmt(k1, 2), U.fmt(k2, 2)) : zero ? T.zero : T.bad;
     }
     draw();
+    let tm = null;
     window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth), 300, 720) !== lastW) draw();
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        if (plotWidth(fig.plot) !== W) draw();
+      }, 150);
     });
   });
 
-  /* ---------------- Рисунок 2: многочлены и их координатные строки ---------------- */
-  // многочлены степени не выше 2: [c0, c1, c2] = c0 + c1·x + c2·x²
+  /* ---------------------- Рисунок 2: дополнение до базиса ---------------------- */
   const SYSTEMS = {
-    a: [[1, 1, 0], [0, 1, 1], [1, 2, 1]],
-    b: [[1, 0, 0], [1, 1, 0], [1, 1, 1]],
-    c: [[1, -1, 0], [0, 1, -1], [-1, 0, 1]],
+    A: [[1, 1, 0, 0], [0, 1, 1, 0]],
+    B: [[1, 2, 3, 4]],
+    C: [[0, 0, 1, 1], [1, 0, 0, 1], [0, 1, 0, 1]],
   };
-  // координаты в базисе 1, x − 1, (x − 1)²: p(1), p'(1), c2
-  const shifted = ([c0, c1, c2]) => [c0 + c1 + c2, c1 + 2 * c2, c2];
+  const E4 = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+  const sub = (i) => String(i).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+  const vstr = (v) => '(' + v.map((x) => U.fmt(x, 0)).join(U.sep()) + ')';
 
-  function polyText(c) {
-    const parts = [];
-    const mon = ['', 'x', 'x²'];
-    c.forEach((k, i) => {
-      if (k === 0) return;
-      const abs = Math.abs(k);
-      const body = i === 0 ? String(abs) : (abs === 1 ? '' : abs) + mon[i];
-      parts.push({ neg: k < 0, body });
+  /** Имена векторов системы (S): a₁, …, a_m, e₁, …, e₄. */
+  const names = (m) => Array.from({ length: m + 4 }, (_, i) => (i < m ? 'a' + sub(i + 1) : 'e' + sub(i - m + 1)));
+
+  function combo(coef, idx, nm) {
+    let s = '';
+    coef.forEach((c, j) => {
+      if (fzero(c)) return;
+      const neg = c.n < 0;
+      const abs = { n: Math.abs(c.n), d: c.d };
+      const num = abs.n === 1 && abs.d === 1 ? '' : fstr(abs);
+      const term = num + nm[idx[j]];
+      s += s ? (neg ? ' − ' : ' + ') + term : (neg ? '−' : '') + term;
     });
-    if (!parts.length) return '0';
-    return parts.map((t, i) => (i === 0 ? (t.neg ? '−' : '') : t.neg ? ' − ' : ' + ') + t.body).join('');
-  }
-  /** Ранг целочисленной матрицы (исключение без деления). */
-  function rank(M) {
-    const A = M.map((r) => r.slice());
-    const m = A.length;
-    const n = A[0].length;
-    let r = 0;
-    for (let c = 0; c < n && r < m; c++) {
-      let piv = -1;
-      for (let i = r; i < m; i++) if (A[i][c] !== 0) { piv = i; break; }
-      if (piv < 0) continue;
-      [A[r], A[piv]] = [A[piv], A[r]];
-      for (let i = r + 1; i < m; i++) {
-        const f = A[i][c];
-        const g = A[r][c];
-        for (let k = 0; k < n; k++) A[i][k] = A[i][k] * g - A[r][k] * f;
-      }
-      r++;
-    }
-    return r;
+    return s || '0';
   }
 
-  MC.widget('coord-poly', (el, cfg) => {
+  /** Шаги процесса теоремы 3.6: каждый раз вычеркиваем первый вектор, выражающийся через предшествующие. */
+  function plan(a) {
+    const m = a.length;
+    const S = a.concat(E4);
+    const nm = names(m);
+    const alive = S.map(() => true);
+    const steps = [];
+    while (alive.filter(Boolean).length > 4) {
+      let found = null;
+      for (let j = m; j < S.length && !found; j++) {
+        if (!alive[j]) continue;
+        const prev = [];
+        for (let i = 0; i < j; i++) if (alive[i]) prev.push(i);
+        const c = solve(prev.map((i) => S[i]), S[j]);
+        if (c) found = { j, e: combo(c, prev, nm) };
+      }
+      if (!found) break; // не случится: система из > 4 векторов Q⁴ зависима
+      alive[found.j] = false;
+      steps.push(found);
+    }
+    return { S, nm, steps };
+  }
+
+  MC.widget('basis-extend', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { s: SYSTEMS[cfg.preset] ? cfg.preset : 'a', shift: false };
-    const sSeg = F.seg(Object.keys(SYSTEMS).map((k, i) => ({ value: k, label: T.s(i + 1) })), st.s, (v) => {
-      st.s = v;
+    const st = { sys: SYSTEMS[cfg.sys] ? cfg.sys : 'A', at: 0 };
+    let P = plan(SYSTEMS[st.sys]);
+    const seg = F.seg([
+      { value: 'A', label: T.sA },
+      { value: 'B', label: T.sB },
+      { value: 'C', label: T.sC },
+    ], st.sys, (v) => {
+      st.sys = v;
+      st.at = 0;
+      P = plan(SYSTEMS[v]);
       draw();
     }, T.sys);
-    const bSeg = F.seg([{ value: 'std', label: T.bStd }, { value: 'sh', label: T.bSh }], 'std', (v) => {
-      st.shift = v === 'sh';
+    const bStep = F.button(null, T.step, () => {
+      if (st.at < P.steps.length) st.at++;
       draw();
-    }, T.basis2);
-    fig.controls.append(
-      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sys)), sSeg.el),
-      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.basis2)), bSeg.el),
-    );
+    });
+    const bReset = F.button(null, T.reset, () => {
+      st.at = 0;
+      draw();
+    });
+    const btns = H('div', { class: 'fig-buttons' }, bStep, bReset);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    fig.controls.append(seg.el, btns);
     const ro = F.readout(fig.readout, [
-      { key: 'r', label: T.rank },
-      { key: 'v', label: T.verdict },
+      { key: 's', label: T.stepL },
+      { key: 'k', label: T.countL },
+      { key: 'b', label: T.basisL },
     ]);
-    let svg = null;
+
     function draw() {
-      const P = SYSTEMS[st.s];
-      const rows = P.map((c) => (st.shift ? shifted(c) : c));
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = W < 420 ? 40 : 52; // ширина клетки матрицы
-      const RH = 40;
-      const left = W < 420 ? 130 : 190; // место под многочлены
-      const w = left + 40 + C * 3 + 20;
-      const h = RH * P.length + 30;
-      if (svg) svg.remove();
-      svg = MC.svg('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.t2 });
-      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      const S = MC.svg;
-      const y0 = 24;
-      const mx = left + 40;
-      svg.appendChild(S('text', { x: left - 6, y: 14, class: 'lbl', 'text-anchor': 'end', style: 'font-style: normal; font-family: var(--sans); font-size: 12px' }, T.poly));
-      svg.appendChild(S('text', { x: mx + (C * 3) / 2, y: 14, class: 'lbl', 'text-anchor': 'middle', style: 'font-style: normal; font-family: var(--sans); font-size: 12px' }, T.rowH));
-      const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + RH * P.length) + ' H' + (x + dir * 7), class: 'leg' }));
-      br(mx - 4, 1);
-      br(mx + C * 3 + 4, -1);
-      P.forEach((c, i) => {
-        const cy = y0 + RH * i + RH / 2;
-        const t = S('text', { x: left - 6, y: cy, class: 'cv', style: 'text-anchor: end; font-size: ' + (W < 420 ? 15 : 18) + 'px' }, polyText(c));
-        svg.appendChild(t);
-        svg.appendChild(S('text', { x: left + 18, y: cy, class: 'cv ch', style: 'font-size: 16px' }, '↦'));
-        rows[i].forEach((v, k) => {
-          svg.appendChild(S('text', { x: mx + C * k + C / 2, y: cy, class: 'cv', style: 'fill: var(--accent)' }, minus(v)));
-        });
+      const m = SYSTEMS[st.sys].length;
+      const { S, nm, steps } = P;
+      const done = steps.slice(0, st.at);
+      const crossed = new Map(done.map((s) => [s.j, s.e]));
+      const finished = st.at >= steps.length;
+      const left = S.length - done.length;
+      const rows = S.map((v, i) => {
+        const x = crossed.has(i);
+        const status = i < m ? T.keepA : x ? T.crossed(crossed.get(i)) : finished ? T.kept : T.wait;
+        const keep = !x && (i < m || finished);
+        return H('tr', keep ? { class: 'hl' } : null,
+          H('td', null, nm[i]),
+          H('td', { style: 'text-decoration:' + (x ? 'line-through' : 'none') + ';white-space:nowrap' }, vstr(v)),
+          H('td', { style: keep ? 'color:var(--accent)' : x ? 'color:var(--warm)' : '' }, status));
       });
-      fig.plot.appendChild(svg);
-      const r = rank(rows);
-      ro.set('r', String(r), 'accent');
-      ro.set('v', r < P.length ? T.dep : T.indep, r < P.length ? 'warm' : 'accent');
-      fig.note.className = 'fig-note ok';
-      fig.note.textContent = T.note(r, P.length);
+      const table = H('table', { class: 'data', style: 'min-width:0', 'aria-label': T.tableAria },
+        H('thead', null, H('tr', null, H('th', null, T.colN), H('th', null, T.colV), H('th', null, T.colS))),
+        H('tbody', null, ...rows));
+      // полоска-схема системы (S): a — синие, e — светлые кружки, вычеркнутые — крестик
+      const strip = H('div');
+      fig.plot.replaceChildren(strip, H('div', { class: 'table-wrap' }, table));
+      const W = plotWidth(fig.plot);
+      const n = S.length;
+      const p = new MC.Plot(strip, { width: W, height: 74, x: [0, n], y: [0, 1], label: T.tableAria, margin: { l: 8, r: 8, t: 6, b: 6 } });
+      S.forEach((_, i) => {
+        const x = i + 0.5;
+        if (i < m || (finished && !crossed.has(i))) p.dot(x, 0.62, 'accent', 11);
+        else p.dot(x, 0.62, 'hollow', 11);
+        if (crossed.has(i)) {
+          p.seg(x - 0.18, 0.4, x + 0.18, 0.84, 'curve warm');
+          p.seg(x - 0.18, 0.84, x + 0.18, 0.4, 'curve warm');
+        }
+        p.text(x, 0.12, nm[i], 'lbl', { anchor: 'middle' });
+      });
+      let note = T.start(m);
+      if (done.length) {
+        const s = done[done.length - 1];
+        note = T.cross(nm[s.j], s.e);
+      }
+      if (finished) note = (done.length ? note + ' ' : '') + T.done;
+      ro.set('s', st.at + ' / ' + steps.length);
+      ro.set('k', String(left));
+      ro.set('b', finished ? S.map((_, i) => i).filter((i) => !crossed.has(i)).map((i) => nm[i]).join(', ') : '—', 'accent');
+      bStep.disabled = finished;
+      fig.note.className = 'fig-note' + (finished ? ' ok' : '');
+      fig.note.textContent = note;
     }
     draw();
-    let lastW = fig.plot.clientWidth;
-    window.addEventListener('resize', () => {
-      if (fig.plot.clientWidth !== lastW) {
-        lastW = fig.plot.clientWidth;
-        draw();
-      }
-    });
   });
 })();

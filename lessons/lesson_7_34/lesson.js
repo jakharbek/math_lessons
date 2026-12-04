@@ -1,333 +1,378 @@
-/* Урок 7.34 «Векторные пространства» (Куликов, гл. 7, § 1):
- * рисунок 1 «Проверка аксиом векторного пространства» — плоскость R² с обычным сложением и одним из
- * четырёх правил умножения на скаляр; для выбранных α, β и векторов a, b считаются обе части аксиом (1)–(5);
- * рисунок 2 «Линейная комбинация двух векторов» — λ₁a₁ + λ₂a₂ на плоскости, определитель αδ − βγ
- * (упражнение 11) и кнопка, подбирающая нетривиальную комбинацию, равную нулю. */
+/* Урок 7.34 «Теоремы о матрицах. Правило Крамера» (Куликов, гл. 6, § 6):
+ * рисунок 1 «Присоединенная матрица по клеткам» — вычёркивание строки и столбца, минор, дополнение,
+ * затем AA* = |A|E и A⁻¹ = |A|⁻¹A* (теорема 6.2); рисунок 2 «Правило Крамера по шагам» — |A|, матрицы A(k)
+ * с заменённым столбцом, x_k = |A(k)|/|A| (теорема 6.4). Вся арифметика — точные дроби. */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
+  const S = MC.svg;
+
+  /* ---------------------------- точные дроби ---------------------------- */
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a || 1;
+  };
+  const fr = (n, d = 1) => {
+    if (d < 0) [n, d] = [-n, -d];
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  };
+  const add = (a, b) => fr(a.n * b.d + b.n * a.d, a.d * b.d);
+  const mul = (a, b) => fr(a.n * b.n, a.d * b.d);
+  const div = (a, b) => fr(a.n * b.d, a.d * b.n);
+  const isZero = (a) => a.n === 0;
+  const show = (a) => (a.d === 1 ? String(a.n) : a.n + '/' + a.d).replace('-', '−');
+  const toFr = (M) => M.map((r) => r.map((x) => fr(x)));
+  const copy = (M) => M.map((r) => r.slice());
+
+  /** Определитель разложением по первой строке (матрицы до 4 × 4). */
+  function det(M) {
+    const n = M.length;
+    if (n === 0) return fr(1);
+    if (n === 1) return M[0][0];
+    let s = fr(0);
+    for (let j = 0; j < n; j++) {
+      if (isZero(M[0][j])) continue;
+      const t = mul(M[0][j], det(minorOf(M, 0, j)));
+      s = add(s, j % 2 ? fr(-t.n, t.d) : t);
+    }
+    return s;
+  }
+  /** Матрица без строки r и столбца c. */
+  const minorOf = (M, r, c) => M.filter((_, i) => i !== r).map((row) => row.filter((_, j) => j !== c));
+  function mmul(A, B) {
+    return A.map((row) => B[0].map((_, k) => row.reduce((s, x, j) => add(s, mul(x, B[j][k])), fr(0))));
+  }
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Проверка аксиом векторного пространства',
-      t2: 'Линейная комбинация двух векторов',
-      aria1: 'Плоскость: вектор a, векторы α⊙a, β⊙a, (α+β)⊙a и сумма α⊙a + β⊙a',
-      aria2: 'Плоскость: векторы a₁, a₂, их кратные λ₁a₁, λ₂a₂ и сумма λ₁a₁ + λ₂a₂',
-      rule: 'Умножение на скаляр',
-      mStd: 'обычное', mX0: '$(\\lambda x, 0)$', mSq: '$(\\lambda^2 x, \\lambda^2 y)$', mXY: '$(\\lambda x, y)$',
-      vecs: 'Векторы', set: (k) => 'набор ' + k,
-      ax: 'аксиома', lhs: 'левая часть', rhs: 'правая часть',
-      ok: 'выполнена', bad: 'нарушена',
-      all: 'Для этих α, β, a, b все пять аксиом выполнены. При обычном умножении так будет при любых значениях — это пространство $\\mathscr{R}^2$.',
-      fail: (list) => 'Нарушены аксиомы ' + list + ' — с таким умножением плоскость не является векторным пространством (достаточно одного контрпримера).',
-      luck: (list) => 'Для этих α, β, a, b все равенства случайно выполнены, но при других значениях нарушаются аксиомы ' + list + ': аксиома должна выполняться для любых скаляров и векторов.',
-      a1: 'Вектор $\\boldsymbol{a}_1 = (\\alpha, \\beta)$', a2: 'Вектор $\\boldsymbol{a}_2 = (\\gamma, \\delta)$',
-      find: 'Нетривиальная комбинация', dep: 'Сделать зависимыми',
-      det: '$\\alpha\\delta - \\beta\\gamma$', comb: '$\\lambda_1\\boldsymbol{a}_1 + \\lambda_2\\boldsymbol{a}_2$',
-      indep: 'αδ − βγ ≠ 0: векторы линейно независимы — λ₁a₁ + λ₂a₂ = 0 только при λ₁ = λ₂ = 0, а комбинациями получается любой вектор плоскости.',
-      depN: 'αδ − βγ = 0: векторы линейно зависимы (упражнение 11) — лежат на одной прямой; нажмите «Нетривиальная комбинация».',
-      depZ: (l1, l2) => 'Линейно зависимы: λ₁ = ' + l1 + ', λ₂ = ' + l2 + ' не оба нули, а λ₁a₁ + λ₂a₂ = 0.',
-      noFind: 'Векторы независимы — нетривиальной комбинации, равной нулю, нет. Нажмите «Сделать зависимыми».',
+      t1: 'Присоединенная матрица по клеткам',
+      t2: 'Правило Крамера по шагам',
+      aria1: 'Матрица A с вычеркнутыми строкой и столбцом и заполняемая присоединенная матрица',
+      aria2: 'Матрица системы с подсвеченным заменённым столбцом',
+      preset: 'Матрица', system: 'Система',
+      ex: (k) => 'пример ' + k,
+      back: 'Назад', step: 'Шаг', reset: 'Сначала',
+      stepNo: 'шаг', detA: '|A|', cell: 'клетка', value: 'значение',
+      start: 'Исходная матрица A. Нажмите «Шаг»: клетки A* заполняются по строкам.',
+      cellMsg: (i, k, sgn, m, v) => 'Клетка (' + i + ', ' + k + ') матрицы A*: это A' + k + i + ' — вычёркиваем строку ' + k + ' и столбец ' + i + ' матрицы A. Минор M' + k + i + ' = ' + m + ', знак (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
+      doneInv: (d, inv) => 'A* заполнена. Произведение AA* = ' + d + '·E (теоремы 5.3 и 5.4). Так как |A| = ' + d + ' ≠ 0, A⁻¹ = |A|⁻¹A* = ' + inv + ' (теорема 6.2).',
+      doneSing: 'A* заполнена. |A| = 0, поэтому AA* — нулевая матрица; обратной нет. Столбцы A* — решения однородной системы AX = 0.',
+      lA: 'A', lAs: 'A*', lP: 'AA*',
+      s0: 'Система записана как A | b. Нажмите «Шаг»: сначала определитель системы.',
+      sDet: (d) => 'Определитель системы |A| = ' + d + ' ≠ 0 — правило Крамера применимо.',
+      sSing: 'Определитель системы |A| = 0: правило Крамера неприменимо. Система либо несовместна, либо имеет бесконечно много решений — исследуйте её методом Гаусса.',
+      sK: (k, d) => 'A(' + k + '): столбец ' + k + ' заменён столбцом свободных членов. |A(' + k + ')| = ' + d + '.',
+      sDone: (xs, ok) => 'Решение: ' + xs + '. Проверка подстановкой: ' + (ok ? 'все уравнения выполнены.' : 'ошибка!'),
+      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Checking the vector space axioms',
-      t2: 'A linear combination of two vectors',
-      aria1: 'The plane: the vector a, the vectors α⊙a, β⊙a, (α+β)⊙a and the sum α⊙a + β⊙a',
-      aria2: 'The plane: the vectors a₁, a₂, their multiples λ₁a₁, λ₂a₂ and the sum λ₁a₁ + λ₂a₂',
-      rule: 'Scalar multiplication',
-      mStd: 'usual', mX0: '$(\\lambda x, 0)$', mSq: '$(\\lambda^2 x, \\lambda^2 y)$', mXY: '$(\\lambda x, y)$',
-      vecs: 'Vectors', set: (k) => 'set ' + k,
-      ax: 'axiom', lhs: 'left side', rhs: 'right side',
-      ok: 'holds', bad: 'fails',
-      all: 'For these α, β, a, b all five axioms hold. With the usual multiplication this is so for all values — this is the space $\\mathscr{R}^2$.',
-      fail: (list) => 'Axioms ' + list + ' fail — with this multiplication the plane is not a vector space (one counterexample is enough).',
-      luck: (list) => 'For these α, β, a, b all equalities happen to hold, but for other values axioms ' + list + ' fail: an axiom must hold for all scalars and vectors.',
-      a1: 'Vector $\\boldsymbol{a}_1 = (\\alpha, \\beta)$', a2: 'Vector $\\boldsymbol{a}_2 = (\\gamma, \\delta)$',
-      find: 'Non-trivial combination', dep: 'Make dependent',
-      det: '$\\alpha\\delta - \\beta\\gamma$', comb: '$\\lambda_1\\boldsymbol{a}_1 + \\lambda_2\\boldsymbol{a}_2$',
-      indep: 'αδ − βγ ≠ 0: the vectors are linearly independent — λ₁a₁ + λ₂a₂ = 0 only for λ₁ = λ₂ = 0, and the combinations give every vector of the plane.',
-      depN: 'αδ − βγ = 0: the vectors are linearly dependent (exercise 11) — they lie on one line; press “Non-trivial combination”.',
-      depZ: (l1, l2) => 'Linearly dependent: λ₁ = ' + l1 + ', λ₂ = ' + l2 + ' are not both zero, and λ₁a₁ + λ₂a₂ = 0.',
-      noFind: 'The vectors are independent — there is no non-trivial combination equal to zero. Press “Make dependent”.',
+      t1: 'The adjugate matrix cell by cell',
+      t2: 'Cramer’s rule step by step',
+      aria1: 'Matrix A with a row and a column struck out, and the adjugate being filled in',
+      aria2: 'The system matrix with the replaced column highlighted',
+      preset: 'Matrix', system: 'System',
+      ex: (k) => 'example ' + k,
+      back: 'Back', step: 'Step', reset: 'Restart',
+      stepNo: 'step', detA: '|A|', cell: 'cell', value: 'value',
+      start: 'The original matrix A. Press “Step”: the cells of A* are filled row by row.',
+      cellMsg: (i, k, sgn, m, v) => 'Cell (' + i + ', ' + k + ') of A*: this is A' + k + i + ' — strike out row ' + k + ' and column ' + i + ' of A. Minor M' + k + i + ' = ' + m + ', sign (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
+      doneInv: (d, inv) => 'A* is complete. The product AA* = ' + d + '·E (theorems 5.3 and 5.4). Since |A| = ' + d + ' ≠ 0, A⁻¹ = |A|⁻¹A* = ' + inv + ' (theorem 6.2).',
+      doneSing: 'A* is complete. |A| = 0, so AA* is the zero matrix; there is no inverse. The columns of A* solve the homogeneous system AX = 0.',
+      lA: 'A', lAs: 'A*', lP: 'AA*',
+      s0: 'The system is written as A | b. Press “Step”: first the determinant of the system.',
+      sDet: (d) => 'The determinant of the system |A| = ' + d + ' ≠ 0 — Cramer’s rule applies.',
+      sSing: 'The determinant of the system |A| = 0: Cramer’s rule does not apply. The system is either inconsistent or has infinitely many solutions — use Gaussian elimination.',
+      sK: (k, d) => 'A(' + k + '): column ' + k + ' is replaced by the column of constants. |A(' + k + ')| = ' + d + '.',
+      sDone: (xs, ok) => 'Solution: ' + xs + '. Check by substitution: ' + (ok ? 'all equations hold.' : 'error!'),
+      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Vektor fazo aksiomalarini tekshirish',
-      t2: 'Ikki vektorning chiziqli kombinatsiyasi',
-      aria1: 'Tekislik: a vektor, α⊙a, β⊙a, (α+β)⊙a vektorlar va α⊙a + β⊙a yig‘indi',
-      aria2: 'Tekislik: a₁, a₂ vektorlar, ularning λ₁a₁, λ₂a₂ karralilari va λ₁a₁ + λ₂a₂ yig‘indi',
-      rule: 'Skalyarga ko‘paytirish',
-      mStd: 'odatiy', mX0: '$(\\lambda x, 0)$', mSq: '$(\\lambda^2 x, \\lambda^2 y)$', mXY: '$(\\lambda x, y)$',
-      vecs: 'Vektorlar', set: (k) => k + '-to‘plam',
-      ax: 'aksioma', lhs: 'chap tomon', rhs: 'o‘ng tomon',
-      ok: 'bajariladi', bad: 'buziladi',
-      all: 'Bu α, β, a, b uchun beshala aksioma bajariladi. Odatiy ko‘paytirishda bu har qanday qiymatlarda shunday — bu $\\mathscr{R}^2$ fazo.',
-      fail: (list) => list + ' aksiomalar buziladi — bunday ko‘paytirishda tekislik vektor fazo emas (bitta kontrmisol yetarli).',
-      luck: (list) => 'Bu α, β, a, b uchun barcha tengliklar tasodifan bajarildi, lekin boshqa qiymatlarda ' + list + ' aksiomalar buziladi: aksioma har qanday skalyar va vektorlar uchun bajarilishi kerak.',
-      a1: '$\\boldsymbol{a}_1 = (\\alpha, \\beta)$ vektor', a2: '$\\boldsymbol{a}_2 = (\\gamma, \\delta)$ vektor',
-      find: 'Notrivial kombinatsiya', dep: 'Bog‘liq qilish',
-      det: '$\\alpha\\delta - \\beta\\gamma$', comb: '$\\lambda_1\\boldsymbol{a}_1 + \\lambda_2\\boldsymbol{a}_2$',
-      indep: 'αδ − βγ ≠ 0: vektorlar chiziqli erkli — λ₁a₁ + λ₂a₂ = 0 faqat λ₁ = λ₂ = 0 da, kombinatsiyalar esa tekislikning har qanday vektorini beradi.',
-      depN: 'αδ − βγ = 0: vektorlar chiziqli bog‘liq (11-mashq) — bitta to‘g‘ri chiziqda yotadi; «Notrivial kombinatsiya» tugmasini bosing.',
-      depZ: (l1, l2) => 'Chiziqli bog‘liq: λ₁ = ' + l1 + ', λ₂ = ' + l2 + ' ikkalasi ham nol emas, λ₁a₁ + λ₂a₂ = 0.',
-      noFind: 'Vektorlar erkli — nolga teng notrivial kombinatsiya yo‘q. «Bog‘liq qilish» tugmasini bosing.',
+      t1: 'Biriktirilgan matritsa katakma-katak',
+      t2: 'Kramer qoidasi qadam-baqadam',
+      aria1: 'Satri va ustuni o‘chirilgan A matritsa va to‘ldirilayotgan biriktirilgan matritsa',
+      aria2: 'Almashtirilgan ustuni ajratilgan sistema matritsasi',
+      preset: 'Matritsa', system: 'Sistema',
+      ex: (k) => k + '-misol',
+      back: 'Orqaga', step: 'Qadam', reset: 'Boshidan',
+      stepNo: 'qadam', detA: '|A|', cell: 'katak', value: 'qiymat',
+      start: 'Boshlang‘ich A matritsa. «Qadam» tugmasini bosing: A* kataklari satrma-satr to‘ldiriladi.',
+      cellMsg: (i, k, sgn, m, v) => 'A* ning (' + i + ', ' + k + ') katagi: bu A' + k + i + ' — A ning ' + k + '-satri va ' + i + '-ustuni o‘chiriladi. Minor M' + k + i + ' = ' + m + ', ishora (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
+      doneInv: (d, inv) => 'A* to‘ldirildi. AA* = ' + d + '·E (5.3 va 5.4-teoremalar). |A| = ' + d + ' ≠ 0 bo‘lgani uchun A⁻¹ = |A|⁻¹A* = ' + inv + ' (6.2-teorema).',
+      doneSing: 'A* to‘ldirildi. |A| = 0, shuning uchun AA* — nol matritsa; teskari matritsa yo‘q. A* ustunlari AX = 0 bir jinsli sistemaning yechimlari.',
+      lA: 'A', lAs: 'A*', lP: 'AA*',
+      s0: 'Sistema A | b ko‘rinishida yozilgan. «Qadam» tugmasini bosing: avval sistema determinanti.',
+      sDet: (d) => 'Sistema determinanti |A| = ' + d + ' ≠ 0 — Kramer qoidasini qo‘llash mumkin.',
+      sSing: 'Sistema determinanti |A| = 0: Kramer qoidasi qo‘llanmaydi. Sistema yo birgalikda emas, yo cheksiz ko‘p yechimga ega — uni Gauss usuli bilan tekshiring.',
+      sK: (k, d) => 'A(' + k + '): ' + k + '-ustun ozod hadlar ustuni bilan almashtirilgan. |A(' + k + ')| = ' + d + '.',
+      sDone: (xs, ok) => 'Yechim: ' + xs + '. O‘rniga qo‘yib tekshirish: ' + (ok ? 'barcha tenglamalar bajariladi.' : 'xato!'),
+      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
     },
   });
 
-  const EPS = 1e-9;
-  const near = (u, v) => Math.abs(u[0] - v[0]) < EPS && Math.abs(u[1] - v[1]) < EPS;
-  const add = (u, v) => [u[0] + v[0], u[1] + v[1]];
-  const P = (v) => U.pt(v[0], v[1], 2);
-  /** Стрелка MC.Plot: у класса arrow в course.css нет вариантов faint и dash — задаём их здесь. */
-  function arrow(p, x1, y1, x2, y2, cls) {
-    const e = p.arrow(x1, y1, x2, y2, cls);
-    if (/\bfaint\b/.test(cls)) e.style.stroke = 'var(--curve)';
-    if (/\bdash\b/.test(cls)) e.style.strokeDasharray = '6 5';
-    return e;
-  }
-
-  /* -------------- Рисунок 1: аксиомы для четырёх правил умножения на скаляр -------------- */
-  const RULES = {
-    std: (l, v) => [l * v[0], l * v[1]],
-    x0: (l, v) => [l * v[0], 0],
-    sq: (l, v) => [l * l * v[0], l * l * v[1]],
-    xy: (l, v) => [l * v[0], v[1]],
-  };
-  const SETS = {
-    1: [[2, 1], [-1, 1.5]],
-    2: [[1, -1], [2, 0.5]],
-    3: [[1.5, 0], [0, 1]],
-  };
-  /** Аксиомы (1)–(5) при сложении по координатам и умножении mul. Возвращает [{n, lhs, rhs}]. */
-  function axioms(mul, al, be, a, b) {
-    const Z = [0, 0];
-    return [
-      { n: 1, lhs: 'a + (−1)⊙a = ' + P(add(a, mul(-1, a))), rhs: P(Z), ok: near(add(a, mul(-1, a)), Z) },
-      { n: 2, lhs: '(αβ)⊙a = ' + P(mul(al * be, a)), rhs: 'α⊙(β⊙a) = ' + P(mul(al, mul(be, a))), ok: near(mul(al * be, a), mul(al, mul(be, a))) },
-      { n: 3, lhs: 'α⊙(a + b) = ' + P(mul(al, add(a, b))), rhs: 'α⊙a + α⊙b = ' + P(add(mul(al, a), mul(al, b))), ok: near(mul(al, add(a, b)), add(mul(al, a), mul(al, b))) },
-      { n: 4, lhs: '(α + β)⊙a = ' + P(mul(al + be, a)), rhs: 'α⊙a + β⊙a = ' + P(add(mul(al, a), mul(be, a))), ok: near(mul(al + be, a), add(mul(al, a), mul(be, a))) },
-      { n: 5, lhs: '1⊙a = ' + P(mul(1, a)), rhs: 'a = ' + P(a), ok: near(mul(1, a), a) },
-    ];
-  }
-  /** Какие аксиомы нарушаются хоть где-то (перебор по сетке скаляров и наборов векторов). */
-  function failing(mul) {
-    const bad = new Set();
-    const ls = [-2, -1, -0.5, 0, 0.5, 1, 1.5, 2];
-    for (const k of Object.keys(SETS)) {
-      const [a, b] = SETS[k];
-      for (const al of ls) for (const be of ls) for (const r of axioms(mul, al, be, a, b)) if (!r.ok) bad.add(r.n);
+  /* ------------------------- рисование матрицы в SVG ------------------------- */
+  /**
+   * Рисует матрицу M (дроби или null — пустая клетка) в группе svg начиная с (x0, y0), клетка C.
+   * o: { label, struckRow, struckCol, hlCol, hlCell: [i, k], bar: номер столбца, перед которым черта, det: true — черты вместо скобок }
+   */
+  function drawMatrix(svg, M, x0, y0, C, o = {}) {
+    const m = M.length;
+    const n = M[0].length;
+    const H = C * m;
+    const W = C * n;
+    if (o.label) {
+      const t = S('text', { class: 'cv', x: x0 + W / 2, y: y0 - 14 }, o.label);
+      t.style.fontSize = Math.round(C * 0.3) + 'px';
+      t.style.fill = 'var(--fg2)';
+      svg.appendChild(t);
     }
-    return [...bad].sort();
-  }
-
-  MC.widget('vs-axioms', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { rule: cfg.rule && RULES[cfg.rule] ? cfg.rule : 'std', set: '1', al: 1.5, be: -0.5 };
-    const rSeg = F.seg([
-      { value: 'std', label: T.mStd },
-      { value: 'x0', label: T.mX0 },
-      { value: 'sq', label: T.mSq },
-      { value: 'xy', label: T.mXY },
-    ], st.rule, (v) => {
-      st.rule = v;
-      draw();
-    }, T.rule);
-    const rLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, T.rule), rSeg.el);
-    const vSeg = F.seg(['1', '2', '3'].map((k) => ({ value: k, label: T.set(k) })), st.set, (v) => {
-      st.set = v;
-      draw();
-    }, T.vecs);
-    const vLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, T.vecs), vSeg.el);
-    const sA = F.slider({ label: '$\\alpha$', min: -2, max: 2, step: 0.5, value: st.al, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.al = v;
-      draw();
-    } });
-    const sB = F.slider({ label: '$\\beta$', min: -2, max: 2, step: 0.5, value: st.be, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.be = v;
-      draw();
-    } });
-    fig.controls.append(rLab, vLab, sA.el, sB.el);
-    const box = MC.h('div', { class: 'ax-list' });
-    box.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums';
-    let p = null;
-    let lastW = 0;
-    function build() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 640), 300, 720);
-      if (W === lastW && p) return;
-      lastW = W;
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.85 : 0.55)), x: [-5, 5], y: [-4, 4], equal: true, label: T.aria1 });
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      fig.plot.appendChild(box);
-    }
-    function draw() {
-      build();
-      p.clear();
-      const mul = RULES[st.rule];
-      const [a, b] = SETS[st.set];
-      const al = st.al;
-      const be = st.be;
-      const aa = mul(al, a);
-      const ba = mul(be, a);
-      const s = mul(al + be, a);
-      const t = add(aa, ba);
-      p.seg(aa[0], aa[1], t[0], t[1], 'guide');
-      p.seg(ba[0], ba[1], t[0], t[1], 'guide');
-      arrow(p, 0, 0, a[0], a[1], 'ink');
-      arrow(p, 0, 0, b[0], b[1], 'faint');
-      arrow(p, 0, 0, aa[0], aa[1], 'accent');
-      arrow(p, 0, 0, ba[0], ba[1], 'teal');
-      arrow(p, 0, 0, t[0], t[1], 'accent dash');
-      arrow(p, 0, 0, s[0], s[1], 'warm');
-      p.text(a[0], a[1], 'a', 'lbl', { dx: 6, dy: -6 });
-      p.text(b[0], b[1], 'b', 'lbl', { dx: 6, dy: -6 });
-      p.text(aa[0], aa[1], 'α⊙a', 'lbl accent', { dx: 6, dy: 14 });
-      p.text(s[0], s[1], '(α+β)⊙a', 'lbl warm', { dx: -6, dy: -8, anchor: 'end' });
-      const rows = axioms(mul, al, be, a, b);
-      box.replaceChildren(...rows.map((r) => {
-        const line = MC.h('div');
-        line.style.cssText = 'padding:4px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere';
-        const mark = MC.h('b', null, r.ok ? '✓ ' + T.ok : '✗ ' + T.bad);
-        mark.style.color = r.ok ? 'var(--ok)' : 'var(--err)';
-        line.append(MC.h('span', null, '(' + r.n + ') ' + r.lhs + ' ; ' + r.rhs + ' — '), mark);
-        return line;
-      }));
-      const now = rows.filter((r) => !r.ok).map((r) => '(' + r.n + ')');
-      const ever = failing(mul).map((n) => '(' + n + ')');
-      if (now.length) {
-        fig.note.className = 'fig-note bad';
-        fig.note.textContent = T.fail(now.join(', '));
-      } else if (ever.length) {
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.luck(ever.join(', '));
-      } else {
-        fig.note.className = 'fig-note ok';
-        fig.note.replaceChildren(F.rich(T.all));
+    if (o.hlCol != null) svg.appendChild(S('rect', { x: x0 + C * o.hlCol + 2, y: y0, width: C - 4, height: H, rx: 4, style: 'fill: var(--accent-soft)' }));
+    if (o.hlCell) svg.appendChild(S('rect', { x: x0 + C * o.hlCell[1] + 2, y: y0 + C * o.hlCell[0] + 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: none; stroke: var(--warm); stroke-width: 2' }));
+    if (o.struckRow != null) svg.appendChild(S('rect', { x: x0, y: y0 + C * o.struckRow + 2, width: W, height: C - 4, rx: 4, style: 'fill: var(--warm-soft)' }));
+    if (o.struckCol != null) svg.appendChild(S('rect', { x: x0 + C * o.struckCol + 2, y: y0, width: C - 4, height: H, rx: 4, style: 'fill: var(--warm-soft)' }));
+    const br = (x, dir) => svg.appendChild(S('path', { d: o.det ? 'M' + x + ' ' + y0 + ' V' + (y0 + H) : 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
+    br(x0 - 3, 1);
+    br(x0 + W + 3, -1);
+    if (o.bar != null) svg.appendChild(S('path', { d: 'M' + (x0 + C * o.bar) + ' ' + (y0 + 4) + ' V' + (y0 + H - 4), class: 'leg', style: 'stroke-dasharray: 3 3' }));
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        const v = M[i][j];
+        if (!v) continue;
+        const txt = show(v);
+        const struck = i === o.struckRow || j === o.struckCol;
+        const t = S('text', { class: 'cv', x: x0 + C * j + C / 2, y: y0 + C * i + C / 2 }, txt);
+        t.style.fontSize = (txt.length > 4 ? Math.round(C * 0.24) : txt.length > 2 ? Math.round(C * 0.29) : Math.round(C * 0.36)) + 'px';
+        if (struck) t.style.fill = 'var(--fg4)';
+        if (o.hlCell && o.hlCell[0] === i && o.hlCell[1] === j) t.style.fill = 'var(--warm)';
+        if (o.hlCol === j) t.style.fill = 'var(--accent)';
+        svg.appendChild(t);
       }
     }
-    draw();
+    return { w: W, h: H };
+  }
+
+  function stepButtons(go, reset) {
+    const bBack = F.button('back', T.back, () => go(-1));
+    const bStep = F.button('step', T.step, () => go(1));
+    const bReset = F.button('reset', T.reset, reset);
+    const el = MC.h('div', { class: 'fig-buttons' }, bBack, bStep, bReset);
+    el.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    return { el, bBack, bStep };
+  }
+
+  /* ---------------------- Рисунок 1: присоединенная матрица ---------------------- */
+  const MATS = {
+    a: [[1, 2, 0], [0, 1, 1], [1, 0, 1]],
+    b: [[2, 1], [5, 3]],
+    c: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+  };
+
+  /** Шаги: 0 — исходная; затем по клетке A* (по строкам); последний — итог. Каждый шаг хранит копию A*. */
+  function adjSteps(src) {
+    const A = toFr(src);
+    const n = A.length;
+    const d = det(A);
+    const adj = A.map((r) => r.map(() => null));
+    const out = [{ adj: copy(adj), cell: null }];
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < n; k++) {
+        const m = det(minorOf(A, k, i));
+        const sgn = (k + i) % 2 ? -1 : 1;
+        const v = sgn < 0 ? fr(-m.n, m.d) : m;
+        adj[i][k] = v;
+        out.push({ adj: copy(adj), cell: [i, k], m, sgn, v });
+      }
+    }
+    out.push({ adj: copy(adj), cell: null, final: true });
+    return { A, d, n, list: out };
+  }
+
+  MC.widget('adjugate', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { p: MATS[cfg.preset] ? cfg.preset : 'a', k: 0, data: null };
+    const pSeg = F.seg(Object.keys(MATS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
+      st.p = v;
+      load();
+    }, T.preset);
+    const btn = stepButtons((dd) => {
+      st.k = U.clamp(st.k + dd, 0, st.data.list.length - 1);
+      draw();
+    }, () => {
+      st.k = 0;
+      draw();
+    });
+    fig.controls.append(pSeg.el, btn.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'k', label: T.stepNo },
+      { key: 'd', label: T.detA },
+      { key: 'c', label: T.cell },
+      { key: 'v', label: T.value },
+    ]);
+    let svg = null;
+
+    function load() {
+      st.data = adjSteps(MATS[st.p]);
+      st.k = 0;
+      draw();
+    }
+    function draw() {
+      const { A, d, n, list } = st.data;
+      const s = list[st.k];
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
+      const blocks = s.final ? 3 : 2;
+      const stack = W < 560;
+      const C = stack ? Math.min(58, Math.floor((W - 40) / n)) : Math.min(58, Math.floor((W - 40 - 40 * (blocks - 1)) / (n * blocks)));
+      const bw = C * n + 12;
+      const top = 28;
+      const gap = 40;
+      const w = stack ? bw + 16 : blocks * bw + (blocks - 1) * gap + 16;
+      const h = stack ? blocks * (C * n + top) + 8 : C * n + top + 8;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria1 });
+      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
+      const pos = (b) => (stack ? [14, top + b * (C * n + top)] : [14 + b * (bw + gap), top]);
+      const c = s.cell;
+      // в A вычёркиваются строка k и столбец i для клетки (i, k) матрицы A*
+      const [x1, y1] = pos(0);
+      drawMatrix(svg, A, x1, y1, C, { label: T.lA, struckRow: c ? c[1] : null, struckCol: c ? c[0] : null });
+      const [x2, y2] = pos(1);
+      drawMatrix(svg, s.adj, x2, y2, C, { label: T.lAs, hlCell: c });
+      if (s.final) {
+        const [x3, y3] = pos(2);
+        drawMatrix(svg, mmul(A, s.adj), x3, y3, C, { label: T.lP });
+      }
+      fig.plot.appendChild(svg);
+      ro.set('k', st.k + ' / ' + (list.length - 1));
+      ro.set('d', show(d), isZero(d) ? 'warm' : 'accent');
+      ro.set('c', c ? '(' + (c[0] + 1) + ', ' + (c[1] + 1) + ') → A' + (c[1] + 1) + (c[0] + 1) : '—');
+      ro.set('v', c ? show(s.v) : '—');
+      fig.note.className = 'fig-note' + (s.final ? (isZero(d) ? ' bad' : ' ok') : '');
+      if (st.k === 0) fig.note.textContent = T.start;
+      else if (c) fig.note.textContent = T.cellMsg(c[0] + 1, c[1] + 1, s.sgn < 0 ? '−1' : '1', show(s.m), show(s.v));
+      else if (isZero(d)) fig.note.textContent = T.doneSing;
+      else {
+        const inv = '[' + s.adj.map((r) => r.map((x) => show(div(x, d))).join(' ')).join('; ') + ']';
+        fig.note.textContent = T.doneInv(show(d), inv);
+      }
+      btn.bBack.disabled = st.k === 0;
+      btn.bStep.disabled = st.k === list.length - 1;
+    }
+    load();
+    let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 640), 300, 720) !== lastW) draw();
+      if (fig.plot.clientWidth !== lastW) {
+        lastW = fig.plot.clientWidth;
+        draw();
+      }
     });
   });
 
-  /* -------------- Рисунок 2: линейная комбинация λ₁a₁ + λ₂a₂ -------------- */
-  MC.widget('lin-comb', (el, cfg) => {
+  /* ---------------------- Рисунок 2: правило Крамера ---------------------- */
+  const SYS = {
+    a: { A: [[2, 1], [1, -1]], b: [5, 1] },
+    b: { A: [[1, 1, 1], [0, 2, 5], [2, 5, -1]], b: [6, -4, 27] },
+    c: { A: [[1, 1], [2, 2]], b: [2, 4] },
+  };
+
+  function cramerSteps(sys) {
+    const A = toFr(sys.A);
+    const b = sys.b.map((x) => fr(x));
+    const n = A.length;
+    const d = det(A);
+    const out = [{ kind: 'start', M: A.map((r, i) => r.concat([b[i]])), bar: n }];
+    out.push({ kind: 'det', M: copy(A), d });
+    if (isZero(d)) return { n, d, list: out };
+    const dk = [];
+    for (let k = 0; k < n; k++) {
+      const Ak = A.map((r, i) => r.map((x, j) => (j === k ? b[i] : x)));
+      dk.push(det(Ak));
+      out.push({ kind: 'k', M: Ak, k, dk: dk[k] });
+    }
+    const xs = dk.map((v) => div(v, d));
+    const ok = A.every((r, i) => {
+      const s = r.reduce((acc, x, j) => add(acc, mul(x, xs[j])), fr(0));
+      return s.n === b[i].n && s.d === b[i].d;
+    });
+    out.push({ kind: 'done', M: A.map((r, i) => r.concat([b[i]])), bar: n, xs, ok });
+    return { n, d, list: out };
+  }
+
+  MC.widget('cramer', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { v: [2, 1, 0.5, 2], l1: 1, l2: 1 };
-    const mk = (i, label) => F.slider({ label, min: -3, max: 3, step: 0.5, value: st.v[i], fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.v[i] = v;
+    const st = { p: SYS[cfg.preset] ? cfg.preset : 'b', k: 0, data: null };
+    const pSeg = F.seg(Object.keys(SYS).map((key) => ({ value: key, label: T.sys[key] })), st.p, (v) => {
+      st.p = v;
+      load();
+    }, T.system);
+    const btn = stepButtons((dd) => {
+      st.k = U.clamp(st.k + dd, 0, st.data.list.length - 1);
       draw();
-    } });
-    const sl = [mk(0, '$\\alpha$'), mk(1, '$\\beta$'), mk(2, '$\\gamma$'), mk(3, '$\\delta$')];
-    const mkL = (key, label) => F.slider({ label, min: -3, max: 3, step: 0.25, value: st[key], fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st[key] = v;
-      draw();
-    } });
-    const s1 = mkL('l1', '$\\lambda_1$');
-    const s2 = mkL('l2', '$\\lambda_2$');
-    const bFind = F.button('check', T.find, () => {
-      const [al, be, ga, de] = st.v;
-      if (Math.abs(al * de - be * ga) > EPS) {
-        draw();
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.noFind;
-        return;
-      }
-      let c = [de, -be];
-      if (Math.abs(c[0]) < EPS && Math.abs(c[1]) < EPS) c = [ga, -al];
-      if (Math.abs(c[0]) < EPS && Math.abs(c[1]) < EPS) c = [1, 0];
-      const m = Math.max(Math.abs(c[0]), Math.abs(c[1]));
-      if (m > 3) c = [c[0] * 3 / m, c[1] * 3 / m];
-      st.l1 = c[0];
-      st.l2 = c[1];
-      s1.set(c[0]);
-      s2.set(c[1]);
+    }, () => {
+      st.k = 0;
       draw();
     });
-    const bDep = F.button('reset', T.dep, () => {
-      // a₂ ≈ −½·a₁ на сетке ползунков (шаг 0,5); если округление нарушило пропорциональность — a₂ = −a₁
-      st.v[2] = Math.round(-st.v[0]) / 2;
-      st.v[3] = Math.round(-st.v[1]) / 2;
-      if (Math.abs(st.v[0] * st.v[3] - st.v[1] * st.v[2]) > EPS) {
-        st.v[2] = -st.v[0];
-        st.v[3] = -st.v[1];
-      }
-      sl[2].set(st.v[2]);
-      sl[3].set(st.v[3]);
-      draw();
-    });
-    const btns = MC.h('div', null, bFind, bDep);
-    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    // заголовки «Вектор a₁», «Вектор a₂» — на всю ширину панели, чтобы ползунки каждого вектора стояли под своим заголовком
-    const head = (txt) => {
-      const e = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(txt)));
-      e.style.flexBasis = '100%';
-      return e;
-    };
-    fig.controls.append(head(T.a1), sl[0].el, sl[1].el, head(T.a2), sl[2].el, sl[3].el, s1.el, s2.el, btns);
+    fig.controls.append(pSeg.el, btn.el);
     const ro = F.readout(fig.readout, [
-      { key: 'det', label: T.det },
-      { key: 'comb', label: T.comb },
+      { key: 'k', label: T.stepNo },
+      { key: 'd', label: T.detA },
+      { key: 'x', label: 'x' },
     ]);
-    let p = null;
-    let lastW = 0;
-    function build() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 640), 300, 720);
-      if (W === lastW && p) return;
-      lastW = W;
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-7, 7], y: [-6, 6], equal: true, label: T.aria2 });
-      p.axes({ xLabel: 'x', yLabel: 'y' });
+    let svg = null;
+
+    function load() {
+      st.data = cramerSteps(SYS[st.p]);
+      st.k = 0;
+      draw();
     }
     function draw() {
-      build();
-      p.clear();
-      const [al, be, ga, de] = st.v;
-      const a1 = [al, be];
-      const a2 = [ga, de];
-      const u = [st.l1 * al, st.l1 * be];
-      const v = [st.l2 * ga, st.l2 * de];
-      const s = add(u, v);
-      const d = al * de - be * ga;
-      if (Math.abs(d) < EPS) {
-        const dir = Math.hypot(al, be) > EPS ? a1 : a2;
-        if (Math.hypot(dir[0], dir[1]) > EPS) {
-          const k = 20 / Math.hypot(dir[0], dir[1]);
-          p.seg(-dir[0] * k, -dir[1] * k, dir[0] * k, dir[1] * k, 'guide');
-        }
-      }
-      p.polygon([[0, 0], u, s, v], 'poly faint');
-      arrow(p, 0, 0, u[0], u[1], 'accent dash');
-      arrow(p, 0, 0, v[0], v[1], 'teal dash');
-      arrow(p, 0, 0, a1[0], a1[1], 'accent');
-      arrow(p, 0, 0, a2[0], a2[1], 'teal');
-      arrow(p, 0, 0, s[0], s[1], 'warm');
-      p.dot(s[0], s[1], 'warm', 4);
-      p.text(a1[0], a1[1], 'a₁', 'lbl accent', { dx: 6, dy: -6 });
-      p.text(a2[0], a2[1], 'a₂', 'lbl teal', { dx: 6, dy: -6 });
-      p.text(s[0], s[1], 'λ₁a₁+λ₂a₂', 'lbl warm', { dx: 6, dy: 16 });
-      const zero = Math.abs(s[0]) < EPS && Math.abs(s[1]) < EPS;
-      const triv = Math.abs(st.l1) < EPS && Math.abs(st.l2) < EPS;
-      ro.set('det', U.fmt(d, 3), Math.abs(d) < EPS ? 'warm' : 'accent');
-      ro.set('comb', P(s), zero ? 'warm' : '');
-      if (Math.abs(d) > EPS) {
-        fig.note.className = 'fig-note ok';
-        fig.note.textContent = T.indep;
-      } else if (zero && !triv) {
-        fig.note.className = 'fig-note bad';
-        fig.note.textContent = T.depZ(U.fmt(st.l1, 2), U.fmt(st.l2, 2));
+      const { n, d, list } = st.data;
+      const s = list[st.k];
+      const cols = s.M[0].length;
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
+      const C = Math.min(62, Math.floor((W - 40) / cols));
+      const w = C * cols + 30;
+      const h = C * n + 36;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria2 });
+      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
+      const label = s.kind === 'k' ? 'A(' + (s.k + 1) + ')' : s.kind === 'det' ? '|A|' : 'A | b';
+      drawMatrix(svg, s.M, 15, 28, C, { label, hlCol: s.kind === 'k' ? s.k : null, bar: s.bar, det: s.kind === 'det' });
+      fig.plot.appendChild(svg);
+      ro.set('k', st.k + ' / ' + (list.length - 1));
+      ro.set('d', st.k >= 1 ? show(d) : '—', st.k >= 1 ? (isZero(d) ? 'warm' : 'accent') : '');
+      fig.note.className = 'fig-note';
+      if (s.kind === 'start') {
+        fig.note.textContent = T.s0;
+        ro.set('x', '—');
+      } else if (s.kind === 'det') {
+        fig.note.textContent = isZero(d) ? T.sSing : T.sDet(show(d));
+        if (isZero(d)) fig.note.className = 'fig-note bad';
+        ro.set('x', '—');
+      } else if (s.kind === 'k') {
+        fig.note.textContent = T.sK(s.k + 1, show(s.dk));
+        ro.set('x', 'x' + (s.k + 1) + ' = ' + show(s.dk) + ' / ' + show(d) + ' = ' + show(div(s.dk, d)), 'accent');
       } else {
-        fig.note.className = 'fig-note bad';
-        fig.note.textContent = T.depN;
+        const xs = s.xs.map((x, i) => 'x' + (i + 1) + ' = ' + show(x)).join(', ');
+        fig.note.textContent = T.sDone(xs, s.ok);
+        fig.note.className = 'fig-note ' + (s.ok ? 'ok' : 'bad');
+        ro.set('x', '(' + s.xs.map(show).join(U.sep()) + ')', 'accent');
       }
+      btn.bBack.disabled = st.k === 0;
+      btn.bStep.disabled = st.k === list.length - 1;
     }
-    draw();
+    load();
+    let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 640), 300, 720) !== lastW) draw();
+      if (fig.plot.clientWidth !== lastW) {
+        lastW = fig.plot.clientWidth;
+        draw();
+      }
     });
   });
 })();

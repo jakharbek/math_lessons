@@ -1,430 +1,279 @@
-/* Урок 7.12 «Логика высказываний»: рисунок «Истинностная таблица» — разбор формулы по соглашениям
- * Куликова (гл. 1, § 1: старшинство ↔, →, ∨, ∧, ⌉; восстановление скобок слева направо), столбцы
- * подформул, вывод «тавтология / противоречие / ни то ни другое». */
+/* Урок 7.12 «Бинарные операции»: рисунок «Таблица Кэли» — операция на маленьком множестве
+ * и проверка её свойств по определениям Куликова (гл. 3, § 1). */
 (function () {
   'use strict';
-  const H = typeof MC !== 'undefined' ? MC.h : null;
+  const U = MC.util;
+  const F = MC.fig;
+  const S = MC.svg;
 
-  const T = typeof MC === 'undefined' ? null : MC.i18n.pick({
+  /* Строки интерфейса (пока только ru; en и uz добавятся вместе с переводом урока). */
+  const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      title: 'Истинностная таблица формулы',
-      input: 'Формула',
-      ops: 'Операция',
-      group: 'Группа законов',
-      law: 'Закон',
-      groups: { imp: 'Импликации', eqv: 'Эквиваленции', via: 'Через другие' },
-      tv: ['Л', 'И'],
-      atoms: 'атомов',
-      rows: 'строк',
-      kind: 'вид',
-      taut: 'тавтология',
-      contr: 'противоречие',
-      neither: 'нейтральная',
-      full: 'Со всеми скобками: ',
-      noteTaut: (n) => ' — во всех ' + n + ' строках последнего столбца И: тавтология.',
-      noteContr: (n) => ' — во всех ' + n + ' строках последнего столбца Л: противоречие.',
-      noteNeither: (t, f, row) => ' — строк с И: ' + t + ', с Л: ' + f + '; например, ложна при ' + row + '.',
-      err: 'Не формула: ',
-      errs: { end: 'неожиданный конец', paren: 'не хватает закрывающей скобки', tok: (c) => 'лишний символ «' + c + '»', empty: 'пустая строка', many: 'больше 6 атомов — таблица слишком длинная' },
-      tableAria: 'Истинностная таблица',
-      treeAria: 'Дерево построения формулы',
-      rowHint: ' Нажмите на строку таблицы — дерево построения покажет, как вычисляется значение.',
-      rowNo: (k) => 'Строка ' + k + ': ',
-      laws: {
-        mp: 'закон заключения', ce1: 'удаление конъюнкции (1)', ce2: 'удаление конъюнкции (2)', di1: 'введение дизъюнкции (1)', di2: 'введение дизъюнкции (2)', de: 'удаление дизъюнкции', dni: 'введение двойного отрицания', dne: 'удаление двойного отрицания', ei: 'введение эквиваленции', ee1: 'удаление эквиваленции (1)', ee2: 'удаление эквиваленции (2)', cp: 'контрапозиция', abs: 'доказательство от противного', syl: 'силлогизм', add: 'сложение посылок', mul: 'умножение заключений', tre: 'транзитивность эквиваленции',
-        id: 'тождество', ica: 'идемпотентность ∧', ido: 'идемпотентность ∨', cca: 'коммутативность ∧', cdo: 'коммутативность ∨', aca: 'ассоциативность ∧', ado: 'ассоциативность ∨', dca: 'дистрибутивность ∧ относительно ∨', ddo: 'дистрибутивность ∨ относительно ∧', dn: 'двойное отрицание', ceq: 'коммутативность ↔', cpe: 'контрапозиция', ndo: 'отрицание дизъюнкции', nca: 'отрицание конъюнкции', opp: 'противоположность', perm: 'перестановка посылок',
-        v1: '→ через ⌉, ∨', v2: '→ через ⌉, ∧', v3: '∨ через ⌉, →', v4: '∨ через ⌉, ∧', v5: '∧ через ⌉, →', v6: '∧ через ⌉, ∨', v7: '↔ через →, ∧',
-      },
-    },
-    en: {
-      fig: (n) => 'Figure ' + n,
-      title: 'Truth table of a formula',
-      input: 'Formula',
-      ops: 'Operation',
-      group: 'Group of laws',
-      law: 'Law',
-      groups: { imp: 'Implications', eqv: 'Equivalences', via: 'Via others' },
-      tv: ['F', 'T'],
-      atoms: 'atoms',
-      rows: 'rows',
-      kind: 'kind',
-      taut: 'tautology',
-      contr: 'contradiction',
-      neither: 'contingent',
-      full: 'Fully bracketed: ',
-      noteTaut: (n) => ' — T in all ' + n + ' rows of the last column: a tautology.',
-      noteContr: (n) => ' — F in all ' + n + ' rows of the last column: a contradiction.',
-      noteNeither: (t, f, row) => ' — rows with T: ' + t + ', with F: ' + f + '; for example, false at ' + row + '.',
-      err: 'Not a formula: ',
-      errs: { end: 'unexpected end', paren: 'a closing bracket is missing', tok: (c) => 'unexpected symbol “' + c + '”', empty: 'empty input', many: 'more than 6 atoms — the table is too long' },
-      tableAria: 'Truth table',
-      treeAria: 'Construction tree of the formula',
-      rowHint: ' Click a table row — the construction tree shows how the value is computed.',
-      rowNo: (k) => 'Row ' + k + ': ',
-      laws: {
-        mp: 'modus ponens', ce1: 'conjunction elimination (1)', ce2: 'conjunction elimination (2)', di1: 'disjunction introduction (1)', di2: 'disjunction introduction (2)', de: 'disjunction elimination', dni: 'double negation introduction', dne: 'double negation elimination', ei: 'equivalence introduction', ee1: 'equivalence elimination (1)', ee2: 'equivalence elimination (2)', cp: 'contraposition', abs: 'proof by contradiction', syl: 'syllogism', add: 'adding premises', mul: 'multiplying conclusions', tre: 'transitivity of equivalence',
-        id: 'identity', ica: 'idempotence of ∧', ido: 'idempotence of ∨', cca: 'commutativity of ∧', cdo: 'commutativity of ∨', aca: 'associativity of ∧', ado: 'associativity of ∨', dca: '∧ distributes over ∨', ddo: '∨ distributes over ∧', dn: 'double negation', ceq: 'commutativity of ↔', cpe: 'contraposition', ndo: 'negation of disjunction', nca: 'negation of conjunction', opp: 'opposition', perm: 'exchange of premises',
-        v1: '→ via ⌉, ∨', v2: '→ via ⌉, ∧', v3: '∨ via ⌉, →', v4: '∨ via ⌉, ∧', v5: '∧ via ⌉, →', v6: '∧ via ⌉, ∨', v7: '↔ via →, ∧',
-      },
-    },
-    uz: {
-      fig: (n) => (n + '-rasm'),
-      title: 'Formulaning rostlik jadvali',
-      input: 'Formula',
-      ops: 'Amal',
-      group: 'Qonunlar guruhi',
-      law: 'Qonun',
-      groups: { imp: 'Implikatsiyalar', eqv: 'Ekvivalensiyalar', via: 'Boshqalar orqali' },
-      tv: ['Yo', 'R'],
-      atoms: 'atomlar',
-      rows: 'satrlar',
-      kind: 'turi',
-      taut: 'tavtologiya',
-      contr: 'ziddiyat',
-      neither: 'neytral',
-      full: 'Barcha qavslar bilan: ',
-      noteTaut: (n) => ' — oxirgi ustunning barcha ' + n + ' satrida R: tavtologiya.',
-      noteContr: (n) => ' — oxirgi ustunning barcha ' + n + ' satrida Yo: ziddiyat.',
-      noteNeither: (t, f, row) => ' — R satrlar: ' + t + ', Yo satrlar: ' + f + '; masalan, ' + row + ' bo‘lganda yolg‘on.',
-      err: 'Formula emas: ',
-      errs: { end: 'kutilmagan oxir', paren: 'yopuvchi qavs yetishmaydi', tok: (c) => 'ortiqcha belgi «' + c + '»', empty: 'bo‘sh satr', many: '6 tadan ortiq atom — jadval juda uzun' },
-      tableAria: 'Rostlik jadvali',
-      treeAria: 'Formulaning qurilish daraxti',
-      rowHint: ' Jadval satrini bosing — qurilish daraxti qiymat qanday hisoblanishini ko‘rsatadi.',
-      rowNo: (k) => k + '-satr: ',
-      laws: {
-        mp: 'xulosa qonuni', ce1: 'kon’yunksiyani olib tashlash (1)', ce2: 'kon’yunksiyani olib tashlash (2)', di1: 'diz’yunksiyani kiritish (1)', di2: 'diz’yunksiyani kiritish (2)', de: 'diz’yunksiyani olib tashlash', dni: 'ikki karra inkorni kiritish', dne: 'ikki karra inkorni olib tashlash', ei: 'ekvivalensiyani kiritish', ee1: 'ekvivalensiyani olib tashlash (1)', ee2: 'ekvivalensiyani olib tashlash (2)', cp: 'kontrapozitsiya', abs: 'teskarisidan isbotlash', syl: 'sillogizm', add: 'asoslarni qo‘shish', mul: 'xulosalarni ko‘paytirish', tre: 'ekvivalensiya tranzitivligi',
-        id: 'ayniyat', ica: '∧ idempotentligi', ido: '∨ idempotentligi', cca: '∧ kommutativligi', cdo: '∨ kommutativligi', aca: '∧ assotsiativligi', ado: '∨ assotsiativligi', dca: '∧ ning ∨ ga nisbatan distributivligi', ddo: '∨ ning ∧ ga nisbatan distributivligi', dn: 'ikki karra inkor', ceq: '↔ kommutativligi', cpe: 'kontrapozitsiya', ndo: 'diz’yunksiya inkori', nca: 'kon’yunksiya inkori', opp: 'qarama-qarshilik', perm: 'asoslar o‘rnini almashtirish',
-        v1: '→ ⌉, ∨ orqali', v2: '→ ⌉, ∧ orqali', v3: '∨ ⌉, → orqali', v4: '∨ ⌉, ∧ orqali', v5: '∧ ⌉, → orqali', v6: '∧ ⌉, ∨ orqali', v7: '↔ →, ∧ orqali',
-      },
+      title: 'Таблица Кэли: свойства операции видны по клеткам',
+      preset: 'Операция',
+      modn: 'элементов $n$',
+      tableAria: 'Таблица Кэли операции',
+      cellAria: (a, b) => 'Клетка ' + a + ', ' + b,
+      comm: 'коммутативна',
+      assoc: 'ассоциативна',
+      neutral: 'нейтральный',
+      regular: 'регулярные',
+      symm: 'симметризуемые',
+      yes: 'да',
+      no: 'нет',
+      none: 'нет',
+      all: 'все',
+      dash: '—',
+      of: (k, n) => k + ' из ' + n,
+      setWord: (items) => '{' + items.join(', ') + '}',
+      commYes: 'Коммутативна: таблица симметрична относительно диагонали. ',
+      commNo: (a, b, ab, ba) => 'Не коммутативна: ' + a + ' ⊤ ' + b + ' = ' + ab + ', а ' + b + ' ⊤ ' + a + ' = ' + ba + '. ',
+      assocYes: (n) => 'Ассоциативна: проверены все ' + n + ' троек. ',
+      assocNo: (a, b, c, l, r) => 'Не ассоциативна: ' + a + ' ⊤ (' + b + ' ⊤ ' + c + ') = ' + l + ', а (' + a + ' ⊤ ' + b + ') ⊤ ' + c + ' = ' + r + '. ',
+      eYes: (e) => 'Нейтральный элемент — ' + e + '. ',
+      eNone: 'Нейтральных элементов нет, даже односторонних. ',
+      eLeft: (l) => 'Нейтрального нет; левые нейтральные: ' + l + ', правых нет. ',
+      eRight: (r) => 'Нейтрального нет; правые нейтральные: ' + r + ', левых нет. ',
+      intro: (name, size) => 'Операция: ' + name + ', элементов: ' + size + '. ',
+      hint: 'Нажмите на клетку — разберу её строку и столбец.',
+      cellNote: (a, b, ab, ba) => a + ' ⊤ ' + b + ' = ' + ab + ', а ' + b + ' ⊤ ' + a + ' = ' + ba + (ab === ba ? ' — совпадает. ' : ' — не совпадает: пара (' + a + '; ' + b + ') нарушает коммутативность. '),
+      regBoth: (a) => 'Элемент ' + a + ' регулярен: в его строке и в его столбце нет повторов, на него можно сокращать с обеих сторон. ',
+      regR: (a) => 'Элемент ' + a + ' регулярен только справа: в строке ' + a + ' повторов нет (из a ⊤ b = a ⊤ c следует b = c), а в столбце есть. ',
+      regL: (a) => 'Элемент ' + a + ' регулярен только слева: в столбце ' + a + ' повторов нет, а в строке есть. ',
+      regNo: (a, b, c, r) => 'Элемент ' + a + ' не регулярен ни справа, ни слева (повторы и в строке, и в столбце): например, ' + a + ' ⊤ ' + b + ' = ' + a + ' ⊤ ' + c + ' = ' + r + ', хотя ' + b + ' ≠ ' + c + '. ',
+      symOk: (a, s) => 'Симметричный к ' + a + ': ' + s + ' (в обе стороны получается нейтральный элемент).',
+      symHalf: (a, l, r) => 'Двустороннего симметричного к ' + a + ' нет; левые симметричные: ' + l + '; правые: ' + r + '.',
+      symNone: (a) => 'Симметричных к ' + a + ' нет.',
+      symNoE: 'О симметричных элементах говорить нельзя: нейтрального элемента нет.',
+      ex: { add: 'сложение по модулю n', mul: 'умножение по модулю n', sub: 'вычитание по модулю n', pow: 'степень по модулю n', max: 'max', proj: 'левая проекция a ⊤ b = a', cup: '∪ на P({a, b})', cap: '∩ на P({a, b})', sym: 'Δ на P({a, b})', comp2: 'композиция отображений {1, 2} → {1, 2}', comp3: 'композиция отображений {1, 2, 3} → {1, 2}' },
     },
   });
 
-  /* Перечень теоремы 1.3 (с. 11–13) в записи с клавиатуры: ~ ⌉, & ∧, | ∨, -> →, <-> ↔. */
-  const LAWS = {
-    imp: [
-      ['mp', 'p & (p -> q) -> q'], ['ce1', 'p & q -> p'], ['ce2', 'p & q -> q'], ['di1', 'p -> p | q'], ['di2', 'q -> p | q'],
-      ['de', '(p | q) & ~q -> p'], ['dni', 'p -> ~~p'], ['dne', '~~p -> p'], ['ei', '(p -> q) & (q -> p) -> (p <-> q)'],
-      ['ee1', '(p <-> q) -> (p -> q)'], ['ee2', '(p <-> q) -> (q -> p)'], ['cp', '(p -> q) -> (~q -> ~p)'],
-      ['abs', '(~p -> q) & (~p -> ~q) -> p'], ['syl', '(p -> q) & (q -> r) -> (p -> r)'], ['add', '(p -> r) & (q -> r) -> (p | q -> r)'],
-      ['mul', '(p -> q) & (p -> r) -> (p -> q & r)'], ['tre', '(p <-> q) & (q <-> r) -> (p <-> r)'],
-    ],
-    eqv: [
-      ['id', 'p <-> p'], ['ica', 'p & p <-> p'], ['ido', 'p | p <-> p'], ['cca', 'p & q <-> q & p'], ['cdo', 'p | q <-> q | p'],
-      ['aca', 'p & (q & r) <-> (p & q) & r'], ['ado', 'p | (q | r) <-> (p | q) | r'], ['dca', 'p & (q | r) <-> (p & q) | (p & r)'],
-      ['ddo', 'p | (q & r) <-> (p | q) & (p | r)'], ['dn', '~~p <-> p'], ['ceq', '(p <-> q) <-> (q <-> p)'], ['cpe', '(p -> q) <-> (~q -> ~p)'],
-      ['ndo', '~(p | q) <-> (~p & ~q)'], ['nca', '~(p & q) <-> (~p | ~q)'], ['opp', '(p <-> q) <-> (~p <-> ~q)'], ['perm', 'p -> (q -> r) <-> q -> (p -> r)'],
-    ],
-    via: [
-      ['v1', 'p -> q <-> ~p | q'], ['v2', 'p -> q <-> ~(p & ~q)'], ['v3', 'p | q <-> ~p -> q'], ['v4', 'p | q <-> ~(~p & ~q)'],
-      ['v5', 'p & q <-> ~(p -> ~q)'], ['v6', 'p & q <-> ~(~p | ~q)'], ['v7', '(p <-> q) <-> (p -> q) & (q -> p)'],
-    ],
-  };
-  const OPS = [['${\\rceil} A$', '~A'], ['$A \\wedge B$', 'A & B'], ['$A \\vee B$', 'A | B'], ['$A \\rightarrow B$', 'A -> B'], ['$A \\leftrightarrow B$', 'A <-> B']];
-
-  /* ---------- Разбор. Старшинство (область действия): ↔ 1, → 2, ∨ 3, ∧ 4; ⌉ сильнее всех. ---------- */
-  const PREC = { eq: 1, imp: 2, or: 3, and: 4 };
-  const TEX = { eq: '\\leftrightarrow', imp: '\\rightarrow', or: '\\vee', and: '\\wedge' };
-
-  function lex(s) {
+  /* ---------- Наборы операций. Элементы — индексы 0…N−1, name(i) — подпись. ---------- */
+  const mod = (a, n) => ((a % n) + n) % n;
+  const SETS = ['∅', '{a}', '{b}', '{a,b}']; // биты: a — 1, b — 2
+  // отображения {1,2}→{1,2}: код i, образы f(1) = 1 + (i>>1 & 1), f(2) = 1 + (i & 1)
+  const maps = (dom) => {
     const out = [];
-    let i = 0;
-    while (i < s.length) {
-      const c = s[i];
-      if (/\s/.test(c)) { i++; continue; }
-      const two = s.slice(i, i + 2);
-      const three = s.slice(i, i + 3);
-      if (three === '<->') { out.push('eq'); i += 3; continue; }
-      if (two === '->' || two === '=>') { out.push('imp'); i += 2; continue; }
-      if (c === '↔' || c === '⇔' || c === '=') { out.push('eq'); i++; continue; }
-      if (c === '→' || c === '⇒' || c === '>') { out.push('imp'); i++; continue; }
-      if (c === '∨' || c === '|') { out.push('or'); i++; continue; }
-      if (c === '∧' || c === '&') { out.push('and'); i++; continue; }
-      if (c === '⌉' || c === '¬' || c === '~' || c === '!') { out.push('not'); i++; continue; }
-      if (c === '(' || c === ')') { out.push(c); i++; continue; }
-      const m = /^[A-Za-z][0-9]*/.exec(s.slice(i));
-      if (m) { out.push({ atom: m[0] }); i += m[0].length; continue; }
-      throw { code: 'tok', ch: c };
+    const N = 1 << dom;
+    for (let i = 0; i < N; i++) {
+      const img = [];
+      for (let k = dom - 1; k >= 0; k--) img.push(1 + ((i >> k) & 1));
+      out.push(img);
     }
     return out;
+  };
+  const M2 = maps(2); // область {1,2}, значения в {1,2}
+  const M3 = maps(3); // область {1,2,3}, значения в {1,2} ⊂ {1,2,3}
+  const compose = (list) => (i, j) => {
+    // Куликов: (f·g)(x) = f(g(x)) — сначала g, потом f
+    const f = list[i];
+    const g = list[j];
+    const h = g.map((y) => f[y - 1]);
+    return list.findIndex((m) => m.every((v, k) => v === h[k]));
+  };
+
+  const PRESETS = {
+    add: { label: '$+$', num: true, f: (a, b, n) => mod(a + b, n) },
+    mul: { label: '$\\cdot$', num: true, f: (a, b, n) => mod(a * b, n) },
+    sub: { label: '$-$', num: true, f: (a, b, n) => mod(a - b, n) },
+    pow: { label: '$a^b$', num: true, f: (a, b, n) => { let r = 1 % n; for (let k = 0; k < b; k++) r = mod(r * a, n); return r; } },
+    max: { label: '$\\max$', num: true, f: (a, b) => Math.max(a, b) },
+    proj: { label: '$\\pi_1$', num: true, f: (a) => a },
+    cup: { label: '$\\cup$', size: 4, name: (i) => SETS[i], f: (a, b) => a | b },
+    cap: { label: '$\\cap$', size: 4, name: (i) => SETS[i], f: (a, b) => a & b },
+    sym: { label: '$\\Delta$', size: 4, name: (i) => SETS[i], f: (a, b) => a ^ b },
+    comp2: { label: '$\\circ_2$', size: 4, name: (i) => M2[i].join(''), f: compose(M2) },
+    comp3: { label: '$\\circ_3$', size: 8, name: (i) => M3[i].join(''), f: compose(M3) },
+  };
+
+  /** Все свойства операции по определениям Куликова. */
+  function analyse(N, op) {
+    const t = [];
+    for (let i = 0; i < N; i++) {
+      t.push([]);
+      for (let j = 0; j < N; j++) t[i].push(op(i, j));
+    }
+    let commFail = null;
+    for (let i = 0; i < N && !commFail; i++) for (let j = i + 1; j < N && !commFail; j++) if (t[i][j] !== t[j][i]) commFail = [i, j];
+    let assocFail = null;
+    for (let a = 0; a < N && !assocFail; a++)
+      for (let b = 0; b < N && !assocFail; b++)
+        for (let c = 0; c < N && !assocFail; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) assocFail = [a, b, c];
+    const range = [...Array(N).keys()];
+    const leftN = range.filter((e) => range.every((a) => t[e][a] === a)); // e ⊤ a = a
+    const rightN = range.filter((e) => range.every((a) => t[a][e] === a)); // a ⊤ e = a
+    const e = leftN.find((x) => rightN.includes(x));
+    const has = e !== undefined;
+    // регулярен справа (по Куликову): из a ⊤ b = a ⊤ c следует b = c — строка a без повторов
+    const rowDup = range.map((a) => {
+      for (let b = 0; b < N; b++) for (let c = b + 1; c < N; c++) if (t[a][b] === t[a][c]) return [b, c];
+      return null;
+    });
+    const colDup = range.map((a) => {
+      for (let b = 0; b < N; b++) for (let c = b + 1; c < N; c++) if (t[b][a] === t[c][a]) return [b, c];
+      return null;
+    });
+    const sym = range.map((a) => {
+      if (!has) return { l: [], r: [], two: [] };
+      const l = range.filter((u) => t[u][a] === e);
+      const r = range.filter((v) => t[a][v] === e);
+      return { l, r, two: l.filter((u) => r.includes(u)) };
+    });
+    return { t, commFail, assocFail, leftN, rightN, e: has ? e : null, rowDup, colDup, sym };
   }
 
-  /** Строка → дерево {t:'atom',n} | {t:'not',a} | {t:op,a,b}; бинарные знаки группируются влево (с. 9). */
-  function parse(s) {
-    const tk = lex(s);
-    if (!tk.length) throw { code: 'empty' };
-    let pos = 0;
-    const peek = () => tk[pos];
-    function prim() {
-      const x = tk[pos++];
-      if (x === undefined) throw { code: 'end' };
-      if (x === 'not') return { t: 'not', a: prim() };
-      if (x === '(') {
-        const e = expr(1);
-        if (tk[pos++] !== ')') throw { code: 'paren' };
-        return e;
+  MC.widget('cayley-ops', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title });
+    const st = { op: cfg.preset || 'sub', n: cfg.n || 4, sel: cfg.sel || null };
+    const keys = cfg.presets || Object.keys(PRESETS);
+    const opSeg = F.seg(keys.map((k) => ({ value: k, label: PRESETS[k].label })), st.op, (v) => {
+      st.op = v;
+      st.sel = null;
+      nS.el.style.display = PRESETS[v].num ? '' : 'none';
+      build();
+    }, T.preset);
+    const nS = F.slider({ label: T.modn, min: 2, max: 7, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.sel = null;
+      build();
+    } });
+    nS.el.style.display = PRESETS[st.op].num ? '' : 'none';
+    fig.controls.append(opSeg.el, nS.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'comm', label: T.comm },
+      { key: 'assoc', label: T.assoc },
+      { key: 'neutral', label: T.neutral },
+      { key: 'reg', label: T.regular },
+      { key: 'sym', label: T.symm },
+    ]);
+
+    let svg = null;
+    let res = null;
+    let P = null;
+    let N = 0;
+    const name = (i) => (P.name ? P.name(i) : String(i));
+    const set = (arr) => T.setWord(arr.map(name));
+
+    function build() {
+      P = PRESETS[st.op];
+      N = P.num ? st.n : P.size;
+      res = analyse(N, (a, b) => P.f(a, b, N));
+      const { t, leftN, rightN, e } = res;
+      const C = N > 6 ? 54 : 60;
+      const size = C * (N + 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
+      svg.style.maxWidth = Math.max(size, 300) + 'px';
+      const long = !P.num;
+      const txt = (x, y, s, cls, accent) => {
+        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
+        if (long) node.style.fontSize = (s.length > 3 ? 14 : 17) + 'px';
+        if (accent) node.style.fill = 'var(--accent)';
+        svg.appendChild(node);
+      };
+      const corner = S('text', { class: 'cv corner', x: C / 2, y: C / 2 }, '⊤');
+      svg.appendChild(corner);
+      for (let i = 0; i < N; i++) {
+        // заголовок строки: левые нейтральные; столбца — правые нейтральные
+        if (rightN.includes(i)) svg.appendChild(S('rect', { x: C * (i + 1) + 2, y: 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: var(--accent-soft)' }));
+        if (leftN.includes(i)) svg.appendChild(S('rect', { x: 2, y: C * (i + 1) + 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: var(--accent-soft)' }));
+        txt(C * (i + 1), 0, name(i), 'cv ch', rightN.includes(i));
+        txt(0, C * (i + 1), name(i), 'cv ch', leftN.includes(i));
       }
-      if (typeof x === 'object') return { t: 'atom', n: x.atom };
-      throw { code: 'tok', ch: x === ')' ? ')' : '?' };
-    }
-    function expr(min) {
-      let l = prim();
-      while (typeof peek() === 'string' && PREC[peek()] >= min) {
-        const op = tk[pos++];
-        const r = expr(PREC[op] + 1);
-        l = { t: op, a: l, b: r };
-      }
-      return l;
-    }
-    const e = expr(1);
-    if (pos < tk.length) throw { code: 'tok', ch: tk[pos] === ')' ? ')' : '?' };
-    return e;
-  }
-
-  const atomTex = (n) => n.replace(/^([A-Za-z])([0-9]+)$/, '$1_{$2}');
-  /** TeX с минимумом скобок по соглашениям Куликова. */
-  function tex(e) {
-    if (e.t === 'atom') return atomTex(e.n);
-    if (e.t === 'not') return '{\\rceil} ' + (e.a.t === 'atom' || e.a.t === 'not' ? tex(e.a) : '(' + tex(e.a) + ')');
-    const p = PREC[e.t];
-    const L = e.a.t in PREC && PREC[e.a.t] < p ? '(' + tex(e.a) + ')' : tex(e.a);
-    const R = e.b.t in PREC && PREC[e.b.t] <= p ? '(' + tex(e.b) + ')' : tex(e.b);
-    return L + ' ' + TEX[e.t] + ' ' + R;
-  }
-  /** TeX точно по определению формулы: каждая сложная формула в своих скобках. */
-  function full(e) {
-    if (e.t === 'atom') return atomTex(e.n);
-    if (e.t === 'not') return '({\\rceil} ' + full(e.a) + ')';
-    return '(' + full(e.a) + ' ' + TEX[e.t] + ' ' + full(e.b) + ')';
-  }
-  function atomsOf(e, out = []) {
-    if (e.t === 'atom') { if (!out.includes(e.n)) out.push(e.n); } else { atomsOf(e.a, out); if (e.b) atomsOf(e.b, out); }
-    return out;
-  }
-  /** Сложные подформулы снизу вверх, без повторов. */
-  function subs(e, out = [], seen = new Set()) {
-    if (e.t === 'atom') return out;
-    subs(e.a, out, seen);
-    if (e.b) subs(e.b, out, seen);
-    const k = full(e);
-    if (!seen.has(k)) { seen.add(k); out.push(e); }
-    return out;
-  }
-  function value(e, v) {
-    switch (e.t) {
-      case 'atom': return v[e.n];
-      case 'not': return !value(e.a, v);
-      case 'and': return value(e.a, v) && value(e.b, v);
-      case 'or': return value(e.a, v) || value(e.b, v);
-      case 'imp': return !value(e.a, v) || value(e.b, v);
-      default: return value(e.a, v) === value(e.b, v);
-    }
-  }
-  /** Полный анализ: атомы, столбцы, строки (первая — все И), вид формулы. */
-  function analyse(src) {
-    const e = parse(src);
-    const at = atomsOf(e);
-    if (at.length > 6) throw { code: 'many' };
-    const cols = subs(e);
-    const rows = [];
-    const n = at.length;
-    for (let i = 0; i < 1 << n; i++) {
-      const v = {};
-      at.forEach((a, k) => (v[a] = !((i >> (n - 1 - k)) & 1)));
-      rows.push({ v, c: cols.map((c) => value(c, v)), f: value(e, v) });
-    }
-    const t = rows.filter((r) => r.f).length;
-    return { e, at, cols, rows, t, kind: t === rows.length ? 'taut' : t === 0 ? 'contr' : 'neither' };
-  }
-
-  const GLYPH = { not: '⌉', and: '∧', or: '∨', imp: '→', eq: '↔' };
-  /** Дерево построения: листья — атомы, узлы — знаки; у каждого узла — его значение в строке v. */
-  function drawTree(e, v, tv) {
-    const S = MC.svg;
-    const nodes = [];
-    let leaf = 0;
-    let depth = 0;
-    (function place(n, d) {
-      depth = Math.max(depth, d);
-      const kids = n.t === 'atom' ? [] : n.b ? [n.a, n.b] : [n.a];
-      const ks = kids.map((k) => place(k, d + 1));
-      const x = ks.length ? ks.reduce((s, k) => s + k.x, 0) / ks.length : leaf++;
-      const me = { n, x, d, ks };
-      nodes.push(me);
-      return me;
-    })(e, 0);
-    const DX = 52;
-    const DY = 58;
-    const W = Math.max(leaf, 1) * DX;
-    const Hh = (depth + 1) * DY;
-    const svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': T.treeAria });
-    svg.style.cssText = 'display:block;margin:0 auto 12px;width:100%;max-width:' + Math.max(W, 160) + 'px;height:auto;';
-    const X = (x) => DX / 2 + x * DX;
-    const Y = (d) => DY / 2 + d * DY;
-    for (const m of nodes) for (const k of m.ks) svg.appendChild(S('line', { x1: X(m.x), y1: Y(m.d), x2: X(k.x), y2: Y(k.d), style: 'stroke: var(--line2); stroke-width: 1.5' }));
-    for (const m of nodes) {
-      const val = value(m.n, v);
-      const isRoot = m.d === 0;
-      svg.appendChild(S('circle', { cx: X(m.x), cy: Y(m.d), r: 15, style: 'fill: ' + (val ? 'var(--accent-soft)' : 'var(--warm-soft)') + '; stroke: ' + (val ? 'var(--accent)' : 'var(--warm)') + '; stroke-width: ' + (isRoot ? 2 : 1) }));
-      const lab = m.n.t === 'atom' ? m.n.n : GLYPH[m.n.t];
-      const t1 = S('text', { x: X(m.x), y: Y(m.d) + 5, 'text-anchor': 'middle', class: m.n.t === 'atom' ? 'lbl ink' : '' }, lab);
-      if (m.n.t !== 'atom') t1.style.cssText = 'font-size:16px;fill:var(--fg)';
-      svg.appendChild(t1);
-      const t2 = S('text', { x: X(m.x) + 19, y: Y(m.d) - 9, 'text-anchor': 'start' }, tv(val));
-      t2.style.cssText = 'font-size:11px;font-weight:600;fill:' + (val ? 'var(--accent)' : 'var(--warm)');
-      svg.appendChild(t2);
-    }
-    return svg;
-  }
-
-  if (typeof MC !== 'undefined') {
-    MC.widget('truth-table', (el, cfg) => {
-      const fig = MC.fig.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title });
-      const inp = H('input', { type: 'text', value: cfg.formula || 'A -> B', spellcheck: 'false', autocomplete: 'off', 'aria-label': T.input });
-      inp.style.cssText = 'width:100%;box-sizing:border-box;font:16px var(--mono);padding:8px 10px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);color:var(--fg);';
-      const keys = H('div', { class: 'seg', role: 'group', 'aria-label': T.input });
-      [['⌉', '~'], ['∧', ' & '], ['∨', ' | '], ['→', ' -> '], ['↔', ' <-> '], ['(', '('], [')', ')']].forEach(([lab, ins]) => {
-        const b = H('button', { type: 'button' }, lab);
-        b.addEventListener('click', () => {
-          const s = inp.selectionStart ?? inp.value.length;
-          const e2 = inp.selectionEnd ?? s;
-          inp.value = inp.value.slice(0, s) + ins + inp.value.slice(e2);
-          inp.focus();
-          inp.setSelectionRange(s + ins.length, s + ins.length);
-          build();
-        });
-        keys.appendChild(b);
-      });
-
-      if (cfg.set === 'laws') {
-        let group = 'imp';
-        const sel = H('select', { 'aria-label': T.law });
-        sel.style.cssText = 'max-width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);color:var(--fg);';
-        const fill = () => {
-          sel.replaceChildren(...LAWS[group].map(([k, f]) => H('option', { value: f }, T.laws[k])));
-        };
-        const gs = MC.fig.seg(Object.keys(LAWS).map((g) => ({ value: g, label: T.groups[g] })), group, (g) => {
-          group = g;
-          fill();
-          inp.value = sel.value;
-          build();
-        }, T.group);
-        fill();
-        const syl = LAWS.imp.find((x) => x[0] === 'syl');
-        if (syl && inp.value === syl[1]) sel.value = syl[1];
-        sel.addEventListener('change', () => {
-          inp.value = sel.value;
-          build();
-        });
-        fig.controls.append(gs.el, sel);
-      } else {
-        const os = MC.fig.seg(OPS.map(([l, f]) => ({ value: f, label: l })), OPS.some((o) => o[1] === inp.value) ? inp.value : null, (f) => {
-          inp.value = f;
-          build();
-        }, T.ops);
-        fig.controls.append(os.el);
-      }
-      fig.controls.append(keys, inp);
-      inp.addEventListener('input', build);
-
-      const ro = MC.fig.readout(fig.readout, [
-        { key: 'atoms', label: T.atoms },
-        { key: 'rows', label: T.rows },
-        { key: 'kind', label: T.kind },
-      ]);
-      const treeBox = H('div');
-      const wrap = H('div', { class: 'table-wrap' });
-      fig.plot.append(treeBox, wrap);
-      let sel = null;
-      let lastSrc = null;
-
-      function build() {
-        let r;
-        try {
-          r = analyse(inp.value);
-        } catch (err) {
-          const c = err && err.code;
-          const msg = c === 'tok' ? T.errs.tok(err.ch) : (T.errs[c] || String(err));
-          fig.note.className = 'fig-note bad';
-          fig.note.textContent = T.err + msg;
-          ro.set('atoms', '—');
-          ro.set('rows', '—');
-          ro.set('kind', '—');
-          treeBox.replaceChildren();
-          wrap.replaceChildren();
-          return;
-        }
-        if (inp.value !== lastSrc) {
-          lastSrc = inp.value;
-          const firstBad = r.rows.findIndex((x) => !x.f);
-          sel = firstBad >= 0 ? firstBad : 0;
-        }
-        if (sel >= r.rows.length) sel = 0;
-        const tv = (b) => T.tv[b ? 1 : 0];
-        const table = H('table', { class: 'data', 'aria-label': T.tableAria });
-        table.style.minWidth = '0';
-        const th = (src, last) => {
-          const c = H('th');
-          c.style.cssText = 'text-align:center;padding:8px 10px;white-space:nowrap;' + (last ? 'color:var(--fg);' : '');
-          MC.math.set(c, src);
-          return c;
-        };
-        const cols = r.cols.length ? r.cols : [];
-        const lastIsAtom = r.e.t === 'atom';
-        const head = H('tr', null, ...r.at.map((a) => th(atomTex(a))), ...cols.map((c, i) => th(tex(c), i === cols.length - 1)));
-        if (lastIsAtom) head.lastChild.style.color = 'var(--fg)';
-        const body = r.rows.map((row, ri) => {
-          const cells = [...r.at.map((a) => row.v[a]), ...row.c];
-          const tr = H('tr', null, ...cells.map((b, i) => {
-            const td = H('td', null, tv(b));
-            td.style.cssText = 'text-align:center;padding:6px 10px;' + (i === cells.length - 1 ? 'font-weight:600;color:' + (b ? 'var(--fg)' : 'var(--warm)') + ';' : '');
-            if (i === r.at.length && cols.length) td.style.borderLeft = '1px solid var(--line2)';
-            return td;
-          }));
-          if (!row.f) tr.style.background = 'var(--warm-soft)';
-          tr.style.cursor = 'pointer';
-          tr.tabIndex = 0;
-          if (ri === sel) tr.style.outline = '2px solid var(--accent)';
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const inLine = st.sel && (st.sel[0] === i || st.sel[1] === j) && !on;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(name(i), name(j)) });
+          const r = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 });
+          if (inLine) r.style.fill = 'var(--bg3)';
+          g.appendChild(r);
+          const isE = e !== null && t[i][j] === e;
+          const node = S('text', { class: 'cv', x: x + C / 2, y: y + C / 2 }, name(t[i][j]));
+          if (long) node.style.fontSize = (name(t[i][j]).length > 3 ? 14 : 17) + 'px';
+          if (isE) node.style.fill = 'var(--accent)';
+          g.appendChild(node);
           const pick = () => {
-            sel = ri;
+            st.sel = [i, j];
             build();
           };
-          tr.addEventListener('click', pick);
-          tr.addEventListener('keydown', (ev) => {
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
               pick();
             }
           });
-          return tr;
-        });
-        if (cols.length) head.children[r.at.length].style.borderLeft = '1px solid var(--line2)';
-        table.append(H('thead', null, head), H('tbody', null, ...body));
-        wrap.replaceChildren(table);
-        treeBox.replaceChildren(drawTree(r.e, r.rows[sel].v, tv));
-
-        const n = r.rows.length;
-        ro.set('atoms', String(r.at.length));
-        ro.set('rows', String(n));
-        ro.set('kind', T[r.kind], r.kind === 'taut' ? 'accent' : r.kind === 'contr' ? 'warm' : '');
-        fig.note.className = 'fig-note';
-        const fullEl = H('span');
-        MC.math.set(fullEl, full(r.e));
-        let tail;
-        if (r.kind === 'taut') tail = T.noteTaut(n);
-        else if (r.kind === 'contr') tail = T.noteContr(n);
-        else {
-          const bad = r.rows.find((x) => !x.f);
-          tail = T.noteNeither(r.t, n - r.t, r.at.map((a) => a + ' = ' + tv(bad.v[a])).join(', '));
+          svg.appendChild(g);
         }
-        const rowTxt = T.rowNo(sel + 1) + r.at.map((a) => a + ' = ' + tv(r.rows[sel].v[a])).join(', ') + ' → ' + tv(r.rows[sel].f) + '.';
-        fig.note.replaceChildren(T.full, fullEl, tail, ' ' + rowTxt, T.rowHint);
       }
-      build();
-    });
-  }
+      fig.plot.appendChild(svg);
+      readouts();
+      explain();
+    }
 
-  /* Для проверок в node: тот же разбор без DOM. */
-  if (typeof module !== 'undefined') module.exports = { parse, analyse, tex, full, LAWS };
+    /** Список элементов в табло: целиком, если короткий, иначе «k из N». */
+    function brief(arr) {
+      if (arr.length === N) return T.all;
+      if (!arr.length) return T.none;
+      const txt = set(arr);
+      return txt.length <= 12 ? txt : T.of(arr.length, N);
+    }
+
+    function readouts() {
+      const { commFail, assocFail, e, rowDup, colDup, sym } = res;
+      ro.set('comm', commFail ? T.no : T.yes, commFail ? 'warm' : 'accent');
+      ro.set('assoc', assocFail ? T.no : T.yes, assocFail ? 'warm' : 'accent');
+      ro.set('neutral', e !== null ? name(e) : T.none, e !== null ? 'accent' : 'warm');
+      ro.set('reg', brief([...Array(N).keys()].filter((a) => !rowDup[a] && !colDup[a])));
+      ro.set('sym', e === null ? T.dash : brief([...Array(N).keys()].filter((a) => sym[a].two.length)));
+    }
+
+    function summary() {
+      const { t, commFail, assocFail, leftN, rightN, e } = res;
+      let s = T.intro(T.ex[st.op], N);
+      if (commFail) {
+        const [a, b] = commFail;
+        s += T.commNo(name(a), name(b), name(t[a][b]), name(t[b][a]));
+      } else s += T.commYes;
+      if (assocFail) {
+        const [a, b, c] = assocFail;
+        s += T.assocNo(name(a), name(b), name(c), name(t[a][t[b][c]]), name(t[t[a][b]][c]));
+      } else s += T.assocYes(N * N * N);
+      if (e !== null) s += T.eYes(name(e));
+      else if (leftN.length) s += T.eLeft(set(leftN));
+      else if (rightN.length) s += T.eRight(set(rightN));
+      else s += T.eNone;
+      return s;
+    }
+
+    function explain() {
+      fig.note.className = 'fig-note';
+      if (!st.sel) {
+        fig.note.textContent = summary() + T.hint;
+        return;
+      }
+      const { t, rowDup, colDup, sym, e } = res;
+      const [a, b] = st.sel;
+      let s = T.cellNote(name(a), name(b), name(t[a][b]), name(t[b][a]));
+      if (!rowDup[a] && !colDup[a]) s += T.regBoth(name(a));
+      else if (!rowDup[a]) s += T.regR(name(a));
+      else if (!colDup[a]) s += T.regL(name(a));
+      else s += T.regNo(name(a), name(rowDup[a][0]), name(rowDup[a][1]), name(t[a][rowDup[a][0]]));
+      if (e === null) s += T.symNoE;
+      else if (sym[a].two.length) s += T.symOk(name(a), set(sym[a].two));
+      else if (sym[a].l.length || sym[a].r.length) s += T.symHalf(name(a), sym[a].l.length ? set(sym[a].l) : T.none, sym[a].r.length ? set(sym[a].r) : T.none);
+      else s += T.symNone(name(a));
+      fig.note.textContent = summary() + s;
+    }
+
+    build();
+  });
+
+  /* Для проверок в node: тот же анализ без DOM. */
+  if (typeof module !== 'undefined') module.exports = { analyse, PRESETS };
 })();

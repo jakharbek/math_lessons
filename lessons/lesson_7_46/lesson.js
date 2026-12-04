@@ -1,10 +1,8 @@
-/* Урок 7.46 «Стандартные и канонические задачи линейного программирования. Теоремы двойственности»
- * (Куликов, гл. 9, § 2):
- * рисунок 1 «Задача линейного программирования на плоскости» — допустимая область стандартной задачи на минимум
- * с двумя неизвестными, линия уровня целевой формы и оптимальная вершина (рацион, упражнение 3, неограниченная и
- * недопустимая задачи);
- * рисунок 2 «Пара двойственных задач» — задача о рационе и двойственная к ней рядом; при любых ценах γ₁, γ₂ значения
- * равны (теорема 2.7), а произведения x_k·y_k равны нулю (теорема равновесия). */
+/* Урок 7.46 «Системы линейных неравенств» (Куликов, гл. 9, § 1):
+ * рисунок 1 «Система неравенств на плоскости» — три полуплоскости aᵢx ≤ γᵢ, заданные перетаскиваемыми прямыми,
+ * их пересечение (множество решений), пробная точка ξ и сертификат несовместности λ ≥ 0 из теоремы 1.8;
+ * рисунок 2 «Теорема Минковского» — конус L⁺(a₁, a₂, a₃), конус решений M системы aᵢx ≤ 0 и вектор b:
+ * либо b = Σλᵢaᵢ с λᵢ ≥ 0, либо есть ξ ∈ M с bξ > 0 (теорема 1.7, лемма Фаркаша). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -13,330 +11,427 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Задача линейного программирования на плоскости: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
-      t2: 'Пара двойственных задач: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      aria1: 'Допустимая область стандартной задачи на минимум, линия уровня целевой формы и оптимальная вершина',
-      aria2p: 'Допустимая область задачи о рационе и оптимальный вектор y',
-      aria2d: 'Допустимая область двойственной задачи и оптимальный вектор z',
-      task: 'задача', level: 'уровень $t$', g1: 'цена $\\gamma_1$', g2: 'цена $\\gamma_2$',
-      pDiet: 'рацион', pEx3: 'упражнение 3', pUnb: 'нет минимума', pInf: 'недопустимая',
-      form: 'целевая форма', t: '$t$', opt: 'значение задачи', vert: 'оптимальный $\\boldsymbol{y}$',
-      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1; x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
-      prim: 'задача С (рацион)', dual: 'задача С*',
-      none: 'нет', segm: 'отрезок',
-      inside: (t) => 'Прямая уровня t = ' + t + ' пересекает допустимую область: есть допустимые векторы с таким значением формы. Уменьшайте t.',
-      outside: (t) => 'Прямая уровня t = ' + t + ' не пересекает допустимую область: значение ' + t + ' недостижимо.',
-      atOpt: (t) => 'Прямая касается области в оптимальной вершине: t = ' + t + ' — значение задачи.',
-      atSeg: (t) => 'Прямая уровня t = ' + t + ' идёт вдоль стороны области: все точки отрезка оптимальны (упражнение 3).',
-      unb: 'Форма неограничена снизу: прямая уровня при любом t пересекает область. Задача допустима, но решения нет; двойственная задача недопустима (теорема 2.7).',
-      inf: 'Полуплоскости не пересекаются: задача недопустима. Двойственная к ней тоже недопустима (упражнение 2).',
-      eq: (v) => 'Значения равны: min = max = ' + v + ' (теорема 2.7). Произведения xₖ·yₖ равны нулю (теорема равновесия).',
+      t1: 'Система неравенств $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ на плоскости',
+      t2: 'Теорема Минковского: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ или отделяющий $\\xi$',
+      aria1: 'Плоскость: три прямые с разрешёнными полуплоскостями, их пересечение и пробная точка',
+      aria2: 'Плоскость: векторы a₁, a₂, a₃, b, конус их неотрицательных комбинаций и конус решений системы',
+      sys: 'Система', tri: 'треугольник', unb: 'неограниченная', inc: 'несовместная',
+      flip: (i) => 'перевернуть ' + i,
+      ineq: (i) => 'неравенство ' + i,
+      xi: 'точка $\\xi$', verdict: 'система', lam: 'сертификат $\\lambda$',
+      cons: 'совместна', incons: 'несовместна',
+      xiOk: 'ξ — решение системы: все три неравенства выполнены.',
+      xiBad: (list) => 'ξ не решение: нарушено неравенство ' + list + '.',
+      incNote: (l, g) => 'Решений нет. Множители λ = ' + l + ' ≥ 0 дают Σλᵢaᵢ = 0 и Σλᵢγᵢ = ' + g + ' < 0 — неравенство 0·x ≤ ' + g + ' (теорема 1.8).',
+      third: 'третий вектор $\\boldsymbol{a}_3$',
+      inK: '$\\boldsymbol{b} \\in L^+$?', rep: 'коэффициенты $\\lambda_i$', sep: 'вектор $\\xi$', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
+      yes: 'да', no: 'нет',
+      kIn: 'b — неотрицательная комбинация aᵢ, поэтому bx ≤ 0 — следствие системы aᵢx ≤ 0 (предложение 1.1).',
+      kOut: 'b вне конуса L⁺: вектор ξ — решение системы (все aᵢξ ≤ 0), но bξ > 0, так что bx ≤ 0 не следствие (теорема 1.7).',
+      kAll: ' Векторы aᵢ порождают всю плоскость: конус решений M = {0}, и следствием является любое bx ≤ 0.',
+      zero: 'Нулевой вектор порождает только {0}; передвиньте ручку.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'A linear programming problem in the plane: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
-      t2: 'A pair of dual problems: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      aria1: 'The feasible region of a standard minimum problem, a level line of the objective form and the optimal vertex',
-      aria2p: 'The feasible region of the diet problem and the optimal vector y',
-      aria2d: 'The feasible region of the dual problem and the optimal vector z',
-      task: 'problem', level: 'level $t$', g1: 'price $\\gamma_1$', g2: 'price $\\gamma_2$',
-      pDiet: 'diet', pEx3: 'exercise 3', pUnb: 'no minimum', pInf: 'infeasible',
-      form: 'objective form', t: '$t$', opt: 'value of the problem', vert: 'optimal $\\boldsymbol{y}$',
-      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1, x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
-      prim: 'problem C (diet)', dual: 'problem C*',
-      none: 'none', segm: 'segment',
-      inside: (t) => 'The level line t = ' + t + ' meets the feasible region: some feasible vectors give this value. Decrease t.',
-      outside: (t) => 'The level line t = ' + t + ' misses the feasible region: the value ' + t + ' cannot be reached.',
-      atOpt: (t) => 'The line touches the region at the optimal vertex: t = ' + t + ' is the value of the problem.',
-      atSeg: (t) => 'The level line t = ' + t + ' runs along a side of the region: every point of the segment is optimal (exercise 3).',
-      unb: 'The form is unbounded below: the level line meets the region for every t. The problem is feasible but has no solution; the dual problem is infeasible (theorem 2.7).',
-      inf: 'The half-planes do not intersect: the problem is infeasible. Its dual is infeasible as well (exercise 2).',
-      eq: (v) => 'The values are equal: min = max = ' + v + ' (theorem 2.7). The products xₖ·yₖ are zero (equilibrium theorem).',
+      t1: 'A system of inequalities $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ in the plane',
+      t2: 'Minkowski’s theorem: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ or a separating $\\xi$',
+      aria1: 'Plane: three lines with their allowed half-planes, their intersection and a test point',
+      aria2: 'Plane: vectors a₁, a₂, a₃, b, the cone of their nonnegative combinations and the solution cone of the system',
+      sys: 'System', tri: 'triangle', unb: 'unbounded', inc: 'inconsistent',
+      flip: (i) => 'flip ' + i,
+      ineq: (i) => 'inequality ' + i,
+      xi: 'point $\\xi$', verdict: 'system', lam: 'certificate $\\lambda$',
+      cons: 'consistent', incons: 'inconsistent',
+      xiOk: 'ξ is a solution: all three inequalities hold.',
+      xiBad: (list) => 'ξ is not a solution: inequality ' + list + ' is violated.',
+      incNote: (l, g) => 'No solutions. The multipliers λ = ' + l + ' ≥ 0 give Σλᵢaᵢ = 0 and Σλᵢγᵢ = ' + g + ' < 0 — the inequality 0·x ≤ ' + g + ' (Theorem 1.8).',
+      third: 'third vector $\\boldsymbol{a}_3$',
+      inK: '$\\boldsymbol{b} \\in L^+$?', rep: 'coefficients $\\lambda_i$', sep: 'vector $\\xi$', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
+      yes: 'yes', no: 'no',
+      kIn: 'b is a nonnegative combination of the aᵢ, so bx ≤ 0 follows from the system aᵢx ≤ 0 (Proposition 1.1).',
+      kOut: 'b is outside the cone L⁺: the vector ξ solves the system (all aᵢξ ≤ 0) but bξ > 0, so bx ≤ 0 does not follow (Theorem 1.7).',
+      kAll: ' The vectors aᵢ span the whole plane positively: the solution cone M = {0}, and every bx ≤ 0 follows.',
+      zero: 'A zero vector generates only {0}; move the handle.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Tekislikdagi chiziqli dasturlash masalasi: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
-      t2: 'Ikkilangan masalalar jufti: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      aria1: 'Minimumga standart masalaning joiz sohasi, maqsad formasining sath chizig‘i va optimal uch',
-      aria2p: 'Ratsion masalasining joiz sohasi va optimal y vektor',
-      aria2d: 'Ikkilangan masalaning joiz sohasi va optimal z vektor',
-      task: 'masala', level: '$t$ sath', g1: '$\\gamma_1$ narx', g2: '$\\gamma_2$ narx',
-      pDiet: 'ratsion', pEx3: '3-mashq', pUnb: 'minimum yo‘q', pInf: 'joiz emas',
-      form: 'maqsad formasi', t: '$t$', opt: 'masala qiymati', vert: 'optimal $\\boldsymbol{y}$',
-      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
-      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1; x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
-      prim: 'C masala (ratsion)', dual: 'C* masala',
-      none: 'yo‘q', segm: 'kesma',
-      inside: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i joiz sohani kesadi: formaning shunday qiymatli joiz vektorlari bor. t ni kamaytiring.',
-      outside: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i joiz sohani kesmaydi: ' + t + ' qiymatiga erishib bo‘lmaydi.',
-      atOpt: (t) => 'To‘g‘ri chiziq sohaga optimal uchda tegadi: t = ' + t + ' — masala qiymati.',
-      atSeg: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i soha tomoni bo‘ylab o‘tadi: kesmaning barcha nuqtalari optimal (3-mashq).',
-      unb: 'Forma quyidan chegaralanmagan: sath chizig‘i har qanday t da sohani kesadi. Masala joiz, lekin yechimi yo‘q; ikkilangan masala joiz emas (2.7-teorema).',
-      inf: 'Yarim tekisliklar kesishmaydi: masala joiz emas. Unga ikkilangan masala ham joiz emas (2-mashq).',
-      eq: (v) => 'Qiymatlar teng: min = max = ' + v + ' (2.7-teorema). xₖ·yₖ ko‘paytmalar nolga teng (muvozanat teoremasi).',
+      t1: 'Tekislikda $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ tengsizliklar sistemasi',
+      t2: 'Minkovskiy teoremasi: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ yoki ajratuvchi $\\xi$',
+      aria1: 'Tekislik: ruxsat etilgan yarim tekisliklari bilan uchta to‘g‘ri chiziq, ularning kesishmasi va sinov nuqtasi',
+      aria2: 'Tekislik: a₁, a₂, a₃, b vektorlar, ularning manfiymas kombinatsiyalari konusi va sistema yechimlari konusi',
+      sys: 'Sistema', tri: 'uchburchak', unb: 'chegaralanmagan', inc: 'birgalikda emas',
+      flip: (i) => i + ' ni aylantirish',
+      ineq: (i) => i + '-tengsizlik',
+      xi: '$\\xi$ nuqta', verdict: 'sistema', lam: '$\\lambda$ sertifikat',
+      cons: 'birgalikda', incons: 'birgalikda emas',
+      xiOk: 'ξ — sistema yechimi: uchala tengsizlik bajariladi.',
+      xiBad: (list) => 'ξ yechim emas: ' + list + '-tengsizlik buzilgan.',
+      incNote: (l, g) => 'Yechim yo‘q. λ = ' + l + ' ≥ 0 ko‘paytuvchilar Σλᵢaᵢ = 0 va Σλᵢγᵢ = ' + g + ' < 0 beradi — 0·x ≤ ' + g + ' tengsizlik (1.8-teorema).',
+      third: 'uchinchi $\\boldsymbol{a}_3$ vektor',
+      inK: '$\\boldsymbol{b} \\in L^+$?', rep: '$\\lambda_i$ koeffitsiyentlar', sep: '$\\xi$ vektor', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
+      yes: 'ha', no: 'yo‘q',
+      kIn: 'b — aᵢ larning manfiymas kombinatsiyasi, shuning uchun bx ≤ 0 aᵢx ≤ 0 sistemaning natijasi (1.1-taklif).',
+      kOut: 'b L⁺ konusdan tashqarida: ξ vektor sistema yechimi (hamma aᵢξ ≤ 0), lekin bξ > 0, demak, bx ≤ 0 natija emas (1.7-teorema).',
+      kAll: ' aᵢ vektorlar butun tekislikni hosil qiladi: yechimlar konusi M = {0}, va har qanday bx ≤ 0 natija bo‘ladi.',
+      zero: 'Nol vektor faqat {0} ni hosil qiladi; tutqichni suring.',
     },
   });
 
-  const EPS = 1e-9;
-  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
-  const f2 = (x) => U.fmt(cl(x), 2);
+  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
+  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
+  const num = (v) => U.fmt(Math.abs(v) < 1e-9 ? 0 : v, 2);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  const near0 = (x) => Math.abs(x) < 1e-9;
+  const SUB = ['₁', '₂', '₃'];
 
-  /** Отсечение многоугольника полуплоскостью a1·x + a2·y + b ≤ 0 (Сазерленд — Ходжмен). */
-  function clip(poly, c) {
+  function onResize(fig, getW, draw) {
+    let tm = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        if (plotWidth(fig.plot) !== getW()) draw();
+      }, 150);
+    });
+  }
+
+  /** Отсечение выпуклого многоугольника полуплоскостью a·x ≤ g (Сазерленд — Ходжмен). */
+  function clip(poly, a, g) {
     const out = [];
-    const val = (p) => c[0] * p[0] + c[1] * p[1] + c[2];
     for (let i = 0; i < poly.length; i++) {
       const P = poly[i];
       const Q = poly[(i + 1) % poly.length];
-      const vp = val(P);
-      const vq = val(Q);
-      if (vp <= EPS) out.push(P);
-      if ((vp < -EPS && vq > EPS) || (vp > EPS && vq < -EPS)) {
-        const t = vp / (vp - vq);
+      const fp = dot(a, P) - g;
+      const fq = dot(a, Q) - g;
+      if (fp <= 1e-12) out.push(P);
+      if ((fp < -1e-12 && fq > 1e-12) || (fp > 1e-12 && fq < -1e-12)) {
+        const t = fp / (fp - fq);
         out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
       }
     }
     return out;
   }
 
-  /** Ограничения задачи С (Ay + b ≤ 0, y ≥ 0) в виде [a1, a2, β]: a1·y1 + a2·y2 + β ≤ 0. */
-  function cons(A, b) {
-    return A.map((r, i) => [r[0], r[1], b[i]]).concat([[-1, 0, 0], [0, -1, 0]]);
-  }
-  const ok = (C, p) => C.every((c) => c[0] * p[0] + c[1] * p[1] + c[2] <= 1e-7);
+  /* ------------------- Рисунок 1: система неравенств на плоскости ------------------- */
+  // Прямая i задана точками P, Q; разрешено слева от направления P → Q: aᵢ = (d₂, −d₁), γᵢ = aᵢ·P.
+  const SYS = {
+    tri: [[[0, 2.5], [0, 1]], [[1, 0], [2.5, 0]], [[2, 1], [1, 2]]],
+    unb: [[[0, 2.5], [0, 1]], [[1, 0], [2, 1]], [[-2.5, -1], [-1.5, -1]]],
+    inc: [[[1, 3], [1, 2]], [[2, 1], [3, 1]], [[2, -1], [0, 1]]],
+  };
+  const XI0 = { tri: [1, 0.5], unb: [1, 2], inc: [2, 2] };
 
-  /** Минимум формы w·p при ограничениях C (перебор вершин); {status: 'opt'|'unb'|'inf', val, pts}. */
-  function solve(C, w) {
-    const V = [];
-    for (let i = 0; i < C.length; i++) {
-      for (let j = i + 1; j < C.length; j++) {
-        const d = C[i][0] * C[j][1] - C[i][1] * C[j][0];
-        if (Math.abs(d) < 1e-12) continue;
-        const x = (-C[i][2] * C[j][1] + C[j][2] * C[i][1]) / d;
-        const y = (-C[i][0] * C[j][2] + C[j][0] * C[i][2]) / d;
-        if (ok(C, [x, y])) V.push([x, y]);
+  function ineqOf(L) {
+    const d = [L[1][0] - L[0][0], L[1][1] - L[0][1]];
+    const a0 = [d[1], -d[0]];
+    const sc = Math.max(Math.abs(a0[0]), Math.abs(a0[1])); // масштаб: наибольший |коэффициент| = 1
+    const a = [a0[0] / sc, a0[1] / sc];
+    return { a, g: dot(a, L[0]) };
+  }
+
+  /** Сертификат несовместности трёх неравенств на плоскости (теорема 1.8): λ ≥ 0, Σλa = 0, Σλγ < 0. */
+  function certificate(q) {
+    const n = q.length;
+    // пары противоположно направленных нормалей
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const ai = q[i].a;
+        const aj = q[j].a;
+        if (Math.abs(cross(ai, aj)) < 1e-9 && dot(ai, aj) < 0) {
+          const t = Math.hypot(aj[0], aj[1]) / Math.hypot(ai[0], ai[1]); // aⱼ = −t·aᵢ
+          const lam = [0, 0, 0];
+          lam[i] = t;
+          lam[j] = 1;
+          const s = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
+          if (s < -1e-9) return lam;
+        }
       }
     }
-    if (!V.length) return { status: 'inf' };
-    // неограниченность: крайние лучи конуса рецессии лежат на граничных прямых
-    const dirs = [[1, 0], [0, 1]];
-    C.forEach((c) => dirs.push([-c[1], c[0]], [c[1], -c[0]]));
-    for (const d of dirs) {
-      if (C.every((c) => c[0] * d[0] + c[1] * d[1] <= 1e-12) && w[0] * d[0] + w[1] * d[1] < -1e-12) return { status: 'unb' };
+    if (n === 3) {
+      let lam = [cross(q[1].a, q[2].a), cross(q[2].a, q[0].a), cross(q[0].a, q[1].a)];
+      if (lam.every((l) => l <= 1e-12)) lam = lam.map((l) => -l);
+      if (lam.every((l) => l >= -1e-12) && lam.some((l) => l > 1e-9)) {
+        const s = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
+        if (s < -1e-9) return lam.map((l) => Math.max(l, 0));
+      }
     }
-    let best = Infinity;
-    V.forEach((p) => (best = Math.min(best, w[0] * p[0] + w[1] * p[1])));
-    const pts = [];
-    V.forEach((p) => {
-      if (Math.abs(w[0] * p[0] + w[1] * p[1] - best) < 1e-7 && !pts.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-7)) pts.push(p);
-    });
-    return { status: 'opt', val: best, pts };
+    return null;
   }
 
-  function makePlot(host, label, box) {
-    const st = { p: null, w: 0 };
-    st.build = () => {
-      const W = U.clamp(Math.round(host.clientWidth || 720), 280, 720);
-      if (W === st.w && st.p) return false;
-      st.w = W;
-      host.replaceChildren();
-      st.p = new MC.Plot(host, { width: W, height: Math.round(W * (W < 500 ? 0.82 : box.k || 0.6)), x: box.x, y: box.y, label });
-      st.p.axes({ xLabel: box.xl, yLabel: box.yl });
-      return true;
-    };
-    return st;
-  }
-
-  /** Прямая a1·x + a2·y + β = 0 в пределах области графика. */
-  function line(p, c, cls, layer) {
-    const [x0, x1] = p.xd;
-    const [y0, y1] = p.yd;
-    if (Math.abs(c[1]) > 1e-12) p.seg(x0, -(c[0] * x0 + c[2]) / c[1], x1, -(c[0] * x1 + c[2]) / c[1], cls, layer);
-    else if (Math.abs(c[0]) > 1e-12) p.seg(-c[2] / c[0], y0, -c[2] / c[0], y1, cls, layer);
-  }
-
-  function region(p, C) {
-    const [x0, x1] = p.xd;
-    const [y0, y1] = p.yd;
-    let poly = [[x0 - 1, y0 - 1], [x1 + 1, y0 - 1], [x1 + 1, y1 + 1], [x0 - 1, y1 + 1]];
-    C.forEach((c) => {
-      if (poly.length) poly = clip(poly, c);
-    });
-    if (poly.length > 2) p.polygon(poly, 'poly', 'main');
-    return poly;
-  }
-
-  /* ------------------- Рисунок 1: задача на плоскости ------------------- */
-  const PRE = {
-    diet: { A: [[-1, -1], [-1, -3]], b: [4, 6], c: [2, 3], x: [-0.4, 8], y: [-0.4, 6], t: 9 },
-    ex3: { A: [[-1, -1]], b: [1], c: [1, 1], x: [-0.2, 3], y: [-0.2, 2.4], t: 1.6 },
-    unb: { A: [[1, -1]], b: [-1], c: [-1, 0], x: [-0.4, 7], y: [-0.4, 5.4], t: -2 },
-    inf: { A: [[1, -1], [-1, 1]], b: [1, 1], c: [-1, -1], x: [-0.4, 6], y: [-0.4, 4.6], t: -3 },
-  };
-
-  MC.widget('lp-plane', (el, cfg) => {
+  MC.widget('ineq-plane', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { key: 'diet', t: PRE.diet.t };
-    let sLev = null;
-    const range = () => {
-      const P = PRE[st.key];
-      const vals = [];
-      [P.x[0], P.x[1]].forEach((x) => [P.y[0], P.y[1]].forEach((y) => vals.push(P.c[0] * x + P.c[1] * y)));
-      return [Math.floor(Math.min(...vals)), Math.ceil(Math.max(...vals))];
-    };
-    const sSeg = F.seg([
-      { value: 'diet', label: T.pDiet }, { value: 'ex3', label: T.pEx3 }, { value: 'unb', label: T.pUnb }, { value: 'inf', label: T.pInf },
-    ], st.key, (v) => {
+    const st = { key: 'tri', L: SYS.tri.map((l) => l.map((p) => p.slice())), xi: XI0.tri.slice() };
+    const sSeg = F.seg([{ value: 'tri', label: T.tri }, { value: 'unb', label: T.unb }, { value: 'inc', label: T.inc }], st.key, (v) => {
       st.key = v;
-      const r = range();
-      sLev.input.min = r[0];
-      sLev.input.max = r[1];
-      st.t = PRE[v].t;
-      sLev.set(st.t);
-      P.w = 0;
+      st.L = SYS[v].map((l) => l.map((p) => p.slice()));
+      st.xi = XI0[v].slice();
       draw();
-    }, T.task);
-    const r0 = range();
-    sLev = F.slider({ label: T.level, min: r0[0], max: r0[1], step: 0.1, value: st.t, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
-      st.t = v;
+    }, T.sys);
+    const flips = [0, 1, 2].map((i) => F.button(null, T.flip(i + 1), () => {
+      st.L[i] = [st.L[i][1], st.L[i][0]];
       draw();
-    } });
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.task), sSeg.el), sLev.el);
+    }));
+    const fb = MC.h('div', { class: 'fig-buttons' }, ...flips);
+    fb.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sys)), sSeg.el), fb);
     const ro = F.readout(fig.readout, [
-      { key: 'form', label: T.form },
-      { key: 't', label: T.t },
-      { key: 'opt', label: T.opt },
-      { key: 'vert', label: T.vert },
+      { key: 'i1', label: T.ineq(1) },
+      { key: 'i2', label: T.ineq(2) },
+      { key: 'i3', label: T.ineq(3) },
+      { key: 'xi', label: T.xi },
+      { key: 'v', label: T.verdict },
+      { key: 'lam', label: T.lam },
     ]);
-    const P = makePlot(fig.plot, T.aria1, { x: PRE.diet.x, y: PRE.diet.y, xl: 'y₁', yl: 'y₂' });
+
+    let p = null;
+    let W = 0;
+    function build() {
+      W = plotWidth(fig.plot);
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 1.05 : 0.66)), x: [-3, 4], y: [-2.5, 3.5], equal: true, label: T.aria1 });
+    }
+
+    const term = (c, v, first) => {
+      if (near0(c)) return '';
+      const sgn = c < 0 ? '−' : first ? '' : '+';
+      const ac = Math.abs(c);
+      const coef = Math.abs(ac - 1) < 1e-9 ? '' : num(ac);
+      return (first ? sgn : ' ' + sgn + ' ') + coef + v;
+    };
+    function ineqText(q) {
+      let s = term(q.a[0], 'x₁', true);
+      s += term(q.a[1], 'x₂', s === '');
+      return s + ' ≤ ' + num(q.g);
+    }
 
     function draw() {
-      const Q = PRE[st.key];
-      P.build();
-      const p = P.p;
-      p.setDomain(Q.x, Q.y);
-      p.axes({ xLabel: 'y₁', yLabel: 'y₂' });
-      p.clear('main');
-      const C = cons(Q.A, Q.b);
-      region(p, C);
-      Q.A.forEach((r, i) => line(p, [r[0], r[1], Q.b[i]], 'curve faint thin', 'main'));
-      const res = solve(C, Q.c);
-      line(p, [Q.c[0], Q.c[1], -st.t], 'curve accent', 'main');
-      // стрелка убывания формы — против вектора c
-      const nc = Math.hypot(Q.c[0], Q.c[1]);
-      const mid = [(Q.x[0] + Q.x[1]) * 0.62, (Q.y[0] + Q.y[1]) * 0.62];
-      const sc = (Q.x[1] - Q.x[0]) * 0.09;
-      p.arrow(mid[0], mid[1], mid[0] - (Q.c[0] / nc) * sc, mid[1] - (Q.c[1] / nc) * sc, 'accent', 'main');
-      const fs = (Q.c[0] ? U.fmt(Q.c[0], 0) + 'y₁' : '') + (Q.c[1] ? (Q.c[1] > 0 ? (Q.c[0] ? ' + ' : '') : ' − ') + (Math.abs(Q.c[1]) === 1 ? '' : U.fmt(Math.abs(Q.c[1]), 0)) + 'y₂' : '');
-      ro.set('form', fs.replace(/^1y/, 'y').replace(/^−1y/, '−y'));
-      ro.set('t', U.fmt(st.t, 1), 'accent');
+      if (!p || plotWidth(fig.plot) !== W) build();
+      p.clear();
+      p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
+      const q = st.L.map(ineqOf);
+      const R = 60;
+      let poly = [[-R, -R], [R, -R], [R, R], [-R, R]];
+      q.forEach((h) => {
+        poly = clip(poly, h.a, h.g);
+      });
+      const cert = certificate(q);
+      if (!cert && poly.length >= 3) p.polygon(poly, 'area', 'main');
+      st.L.forEach((Lk, i) => {
+        const d = [Lk[1][0] - Lk[0][0], Lk[1][1] - Lk[0][1]];
+        const len = Math.hypot(d[0], d[1]);
+        const u = [d[0] / len, d[1] / len];
+        p.seg(Lk[0][0] - 40 * u[0], Lk[0][1] - 40 * u[1], Lk[0][0] + 40 * u[0], Lk[0][1] + 40 * u[1], 'curve', 'main');
+        const M = [(Lk[0][0] + Lk[1][0]) / 2, (Lk[0][1] + Lk[1][1]) / 2];
+        const nrm = [u[1], -u[0]]; // направление aᵢ (запрещённая сторона)
+        p.arrow(M[0], M[1], M[0] + 0.55 * nrm[0], M[1] + 0.55 * nrm[1], 'warm', 'main', 7);
+        p.text(M[0] + 0.75 * nrm[0], M[1] + 0.75 * nrm[1], 'a' + SUB[i], 'lbl warm', { dx: -6, dy: 5, layer: 'main' });
+      });
+      st.L.forEach((Lk, i) => {
+        [0, 1].forEach((k) => {
+          p.handle(Lk[k][0], Lk[k][1], (pt) => {
+            const np = [snap(pt.x, -2.5, 3.5), snap(pt.y, -2, 3)];
+            const other = st.L[i][1 - k];
+            if (np[0] === other[0] && np[1] === other[1]) return;
+            st.L[i][k] = np;
+            draw();
+          });
+        });
+      });
+      p.handle(st.xi[0], st.xi[1], (pt) => {
+        st.xi = [snap(pt.x, -2.5, 3.5), snap(pt.y, -2, 3)];
+        draw();
+      }, 'warm');
+      p.text(st.xi[0], st.xi[1], 'ξ', 'lbl warm', { dx: 12, dy: -10 });
+
+      const bad = [];
+      q.forEach((h, i) => {
+        const ok = dot(h.a, st.xi) <= h.g + 1e-9;
+        if (!ok) bad.push(i + 1);
+        ro.set('i' + (i + 1), ineqText(h), ok ? '' : 'warm');
+      });
+      ro.set('xi', U.pt(st.xi[0], st.xi[1], 1));
+      ro.set('v', cert ? T.incons : T.cons, cert ? 'warm' : 'accent');
       let msg;
-      let good = false;
-      if (res.status === 'inf') {
-        ro.set('opt', T.none);
-        ro.set('vert', '—');
-        msg = T.inf;
-      } else if (res.status === 'unb') {
-        ro.set('opt', '−∞');
-        ro.set('vert', T.none);
-        msg = T.unb;
+      if (cert) {
+        const mx = Math.max(...cert);
+        const lam = cert.map((l) => l / mx);
+        const g = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
+        const ls = '(' + lam.map((l) => num(l)).join(U.sep()) + ')';
+        ro.set('lam', ls, 'warm');
+        msg = T.incNote(ls, num(g));
       } else {
-        if (res.pts.length > 1) p.seg(res.pts[0][0], res.pts[0][1], res.pts[1][0], res.pts[1][1], 'curve warm', 'main');
-        res.pts.forEach((q) => p.dot(q[0], q[1], 'warm'));
-        ro.set('opt', f2(res.val), 'warm');
-        ro.set('vert', res.pts.length > 1 ? T.segm + ' ' + U.pt(cl(res.pts[0][0]), cl(res.pts[0][1]), 2) + '–' + U.pt(cl(res.pts[1][0]), cl(res.pts[1][1]), 2) : U.pt(cl(res.pts[0][0]), cl(res.pts[0][1]), 2), 'warm');
-        const tt = U.fmt(st.t, 1);
-        if (Math.abs(st.t - res.val) < 0.05) {
-          msg = res.pts.length > 1 ? T.atSeg(tt) : T.atOpt(tt);
-          good = true;
-        } else msg = st.t > res.val ? T.inside(tt) : T.outside(tt);
+        ro.set('lam', '—');
+        msg = bad.length ? T.xiBad(bad.join(', ')) : T.xiOk;
       }
-      fig.note.className = 'fig-note' + (good ? ' ok' : '');
+      fig.note.className = 'fig-note' + (!cert && !bad.length ? ' ok' : '');
       fig.note.textContent = msg;
     }
     draw();
-    window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720) !== P.w) draw();
-    });
+    onResize(fig, () => W, draw);
   });
 
-  /* ------------------- Рисунок 2: пара двойственных задач ------------------- */
-  const DA = [[-1, -1], [-1, -3]];
-  const DB = [4, 6];
+  /* ------------------- Рисунок 2: теорема Минковского ------------------- */
 
-  MC.widget('lp-dual', (el, cfg) => {
+  /** Представление b = Σλᵢaᵢ с λᵢ ≥ 0 (на плоскости достаточно одного или двух векторов) или null. */
+  function represent(A, b) {
+    const n = A.length;
+    if (near0(b[0]) && near0(b[1])) return new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const a = A[i];
+      if (near0(a[0]) && near0(a[1])) continue;
+      if (Math.abs(cross(a, b)) < 1e-9 && dot(a, b) > 0) {
+        const lam = new Array(n).fill(0);
+        lam[i] = dot(a, b) / dot(a, a);
+        return lam;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const D = cross(A[i], A[j]);
+        if (Math.abs(D) < 1e-9) continue;
+        const li = cross(b, A[j]) / D;
+        const lj = cross(A[i], b) / D;
+        if (li >= -1e-9 && lj >= -1e-9) {
+          const lam = new Array(n).fill(0);
+          lam[i] = Math.max(li, 0);
+          lam[j] = Math.max(lj, 0);
+          return lam;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Решение ξ системы aᵢξ ≤ 0 с bξ > 0 (существует, если b ∉ L⁺; лемма Фаркаша). */
+  function separator(A, b) {
+    const cands = [];
+    A.forEach((a) => {
+      cands.push([-a[1], a[0]], [a[1], -a[0]], [-a[0], -a[1]]);
+    });
+    cands.push(b.slice());
+    let best = null;
+    cands.forEach((c) => {
+      const r = Math.hypot(c[0], c[1]);
+      if (r < 1e-9) return;
+      const u = [c[0] / r, c[1] / r];
+      if (A.every((a) => dot(a, u) <= 1e-9) && dot(b, u) > 1e-9) {
+        if (!best || dot(b, u) > dot(b, best)) best = u;
+      }
+    });
+    return best;
+  }
+
+  MC.widget('cone-farkas', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { g: [2, 3] };
-    const s1 = F.slider({ label: T.g1, min: 0.5, max: 6, step: 0.5, value: 2, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
-      st.g[0] = v;
+    const st = { a: [[2, 1], [-0.5, 2], [1.5, -1]], b: [2, -1], three: false };
+    const ck = F.check(T.third, st.three, (v) => {
+      st.three = v;
       draw();
-    } });
-    const s2 = F.slider({ label: T.g2, min: 0.5, max: 6, step: 0.5, value: 3, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
-      st.g[1] = v;
-      draw();
-    } });
-    fig.controls.append(s1.el, s2.el);
+    });
+    fig.controls.append(ck.el);
     const ro = F.readout(fig.readout, [
-      { key: 'pv', label: T.pv },
-      { key: 'dv', label: T.dv },
-      { key: 'y', label: T.y },
-      { key: 'z', label: T.z },
-      { key: 'x', label: T.x },
-      { key: 'xy', label: T.xy },
+      { key: 'in', label: T.inK },
+      { key: 'rep', label: T.rep },
+      { key: 'xi', label: T.sep },
+      { key: 'vals', label: T.vals },
+      { key: 'bxi', label: T.bxi },
     ]);
-    const grid = MC.h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px' });
-    const hostP = MC.h('div', { style: 'min-width:0' });
-    const hostD = MC.h('div', { style: 'min-width:0' });
-    grid.append(
-      MC.h('div', { style: 'min-width:0' }, MC.h('p', { class: 'fig-note', style: 'margin:0 0 4px' }, T.prim), hostP),
-      MC.h('div', { style: 'min-width:0' }, MC.h('p', { class: 'fig-note', style: 'margin:0 0 4px' }, T.dual), hostD),
-    );
-    fig.plot.appendChild(grid);
-    const PP = makePlot(hostP, T.aria2p, { x: [-0.3, 7], y: [-0.3, 5.5], xl: 'y₁', yl: 'y₂', k: 0.8 });
-    const PD = makePlot(hostD, T.aria2d, { x: [-0.2, 6.5], y: [-0.15, 3], xl: 'z₁', yl: 'z₂', k: 0.8 });
+
+    let p = null;
+    let W = 0;
+    function build() {
+      W = plotWidth(fig.plot);
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.66)), x: [-3.2, 3.2], y: [-2.6, 2.8], equal: true, label: T.aria2 });
+    }
 
     function draw() {
-      PP.build();
-      PD.build();
-      const g = st.g;
-      // прямая задача С: Ay + b ≤ 0, y ≥ 0, min g·y
-      const p = PP.p;
-      p.clear('main');
-      const CP = cons(DA, DB);
-      region(p, CP);
-      DA.forEach((r, i) => line(p, [r[0], r[1], DB[i]], 'curve faint thin', 'main'));
-      const rp = solve(CP, g);
-      // двойственная С*: tA z + c ≥ 0, z ≥ 0, max b·z  ⇔  min (−b)·z при −tA z − c ≤ 0
-      const q = PD.p;
-      q.clear('main');
-      const CD = [[-DA[0][0], -DA[1][0], -g[0]], [-DA[0][1], -DA[1][1], -g[1]], [-1, 0, 0], [0, -1, 0]];
-      region(q, CD);
-      CD.slice(0, 2).forEach((c) => line(q, c, 'curve faint thin', 'main'));
-      const rd = solve(CD, [-DB[0], -DB[1]]);
-      const y = rp.pts[0];
-      const z = rd.pts[0];
-      const pv = rp.val;
-      const dv = -rd.val;
-      line(p, [g[0], g[1], -pv], 'curve accent', 'main');
-      line(q, [DB[0], DB[1], -dv], 'curve accent', 'main');
-      p.dot(y[0], y[1], 'warm');
-      q.dot(z[0], z[1], 'warm');
-      const x = [DA[0][0] * z[0] + DA[1][0] * z[1] + g[0], DA[0][1] * z[0] + DA[1][1] * z[1] + g[1]];
-      ro.set('pv', f2(pv), 'accent');
-      ro.set('dv', f2(dv), 'accent');
-      ro.set('y', U.pt(cl(y[0]), cl(y[1]), 2), 'warm');
-      ro.set('z', U.pt(cl(z[0]), cl(z[1]), 2), 'warm');
-      ro.set('x', U.pt(cl(x[0]), cl(x[1]), 2));
-      ro.set('xy', f2(x[0] * y[0]) + U.sep() + ' ' + f2(x[1] * y[1]));
-      fig.note.className = 'fig-note ok';
-      fig.note.textContent = T.eq(f2(pv));
+      if (!p || plotWidth(fig.plot) !== W) build();
+      p.clear();
+      p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
+      const A = st.three ? st.a : st.a.slice(0, 2);
+      const nz = A.filter((a) => !(near0(a[0]) && near0(a[1])));
+      const R = 40;
+      // конус решений M = {x : aᵢx ≤ 0}
+      let M = [[-R, -R], [R, -R], [R, R], [-R, R]];
+      A.forEach((a) => {
+        if (!(near0(a[0]) && near0(a[1]))) M = clip(M, a, 0);
+      });
+      if (M.length >= 3) p.polygon(M, 'area warm', 'main');
+      // конус L⁺: на плоскости — сектор (дополнение наибольшего углового промежутка) или вся плоскость
+      if (nz.length) {
+        const ang = nz.map((a) => Math.atan2(a[1], a[0])).sort((x, y) => x - y);
+        let gap = -1;
+        let at = 0;
+        for (let i = 0; i < ang.length; i++) {
+          const nx = i + 1 < ang.length ? ang[i + 1] : ang[0] + 2 * Math.PI;
+          if (nx - ang[i] > gap) {
+            gap = nx - ang[i];
+            at = i;
+          }
+        }
+        if (gap < Math.PI - 1e-9) {
+          p.polygon([[-R, -R], [R, -R], [R, R], [-R, R]], 'area', 'main');
+        } else if (gap > 2 * Math.PI - 1e-9) {
+          const a = nz[0];
+          const r = Math.hypot(a[0], a[1]);
+          p.seg(0, 0, (R * a[0]) / r, (R * a[1]) / r, 'curve accent', 'main');
+        } else {
+          const from = at + 1 < ang.length ? ang[at + 1] : ang[0] + 2 * Math.PI;
+          const to = ang[at] + 2 * Math.PI;
+          const pts = [[0, 0]];
+          for (let k = 0; k <= 48; k++) {
+            const t = from + ((to - from) * k) / 48;
+            pts.push([R * Math.cos(t), R * Math.sin(t)]);
+          }
+          p.polygon(pts, 'area', 'main');
+        }
+      }
+      const lam = represent(A, st.b);
+      const xi = lam ? null : separator(A, st.b);
+      if (xi) {
+        p.seg(-R * xi[1], R * xi[0], R * xi[1], -R * xi[0], 'curve faint dash', 'main');
+        p.arrow(0, 0, 1.6 * xi[0], 1.6 * xi[1], 'teal', 'main');
+        p.text(1.6 * xi[0], 1.6 * xi[1], 'ξ', 'lbl', { dx: 8, dy: -8, layer: 'main' });
+      }
+      A.forEach((a, i) => {
+        p.arrow(0, 0, a[0], a[1], 'accent', 'main');
+        p.text(a[0], a[1], 'a' + SUB[i], 'lbl accent', { dx: a[0] >= 0 ? 12 : -12, dy: a[1] >= 0 ? -10 : 20, anchor: a[0] >= 0 ? 'start' : 'end', layer: 'main' });
+      });
+      p.arrow(0, 0, st.b[0], st.b[1], 'warm', 'main');
+      p.text(st.b[0], st.b[1], 'b', 'lbl warm', { dx: st.b[0] >= 0 ? 12 : -12, dy: st.b[1] >= 0 ? -10 : 20, anchor: st.b[0] >= 0 ? 'start' : 'end', layer: 'main' });
+      A.forEach((a, i) => {
+        p.handle(a[0], a[1], (pt) => {
+          st.a[i] = [snap(pt.x, -3, 3), snap(pt.y, -2.5, 2.5)];
+          draw();
+        });
+      });
+      p.handle(st.b[0], st.b[1], (pt) => {
+        st.b = [snap(pt.x, -3, 3), snap(pt.y, -2.5, 2.5)];
+        draw();
+      }, 'warm');
+
+      let msg;
+      if (nz.length < A.length) msg = T.zero;
+      if (lam) {
+        ro.set('in', T.yes, 'accent');
+        ro.set('rep', lam.map((l) => num(l)).join(U.sep()), 'accent');
+        ro.set('xi', '—');
+        ro.set('vals', '—');
+        ro.set('bxi', '—');
+        msg = (msg ? msg + ' ' : '') + T.kIn + (M.length < 3 ? T.kAll : '');
+      } else {
+        ro.set('in', T.no, 'warm');
+        ro.set('rep', '—');
+        ro.set('xi', xi ? U.pt(xi[0], xi[1], 2) : '—');
+        ro.set('vals', xi ? A.map((a) => num(dot(a, xi))).join(U.sep()) : '—');
+        ro.set('bxi', xi ? num(dot(st.b, xi)) : '—', 'warm');
+        msg = (msg ? msg + ' ' : '') + T.kOut;
+      }
+      fig.note.className = 'fig-note' + (lam ? ' ok' : '');
+      fig.note.textContent = msg;
     }
     draw();
-    window.addEventListener('resize', () => {
-      const w1 = U.clamp(Math.round(hostP.clientWidth || 720), 280, 720);
-      if (w1 !== PP.w) draw();
-    });
+    onResize(fig, () => W, draw);
   });
 })();

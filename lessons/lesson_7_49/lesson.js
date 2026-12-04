@@ -1,463 +1,357 @@
-/* Урок 7.49 «Подгруппы и смежные классы» (Куликов, гл. 10, § 2):
- * рисунок 1 — левые трансляции t_a(x) = ax и их композиция (теорема Кэли);
- * рисунок 2 — разбиение группы на правые (левые) смежные классы и |G| = |H|·k (теорема Лагранжа). */
+/* Урок 7.49 «Полугруппы и моноиды» (Куликов, гл. 10, § 1):
+ * рисунок 1 «Таблица Кэли» — операция на маленьком множестве; проверка ассоциативности, коммутативности,
+ * нейтрального элемента и вывод: моноид, полугруппа без нейтрального или не полугруппа;
+ * рисунок 2 «Расстановки скобок» — все C_{n−1} расстановок скобок в a₁ * … * aₙ и их значения
+ * (обобщённый закон ассоциативности, теорема 1.1). */
 (function () {
   'use strict';
+  const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
+  const H = MC.h;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      title1: 'Левые трансляции $t_a(x) = ax$',
-      title2: 'Смежные классы и теорема Лагранжа',
-      group: 'Группа',
-      elA: 'элемент $a$',
-      elB: 'элемент $b$',
-      showComp: 'Показать $t_a \\circ t_b$',
-      ta: '$t_a(e)$',
-      fixed: 'неподвижных точек',
-      ab: '$ab$',
-      agree: '$t_a \\circ t_b = t_{ab}$',
-      yes: 'да',
-      no: 'нет',
-      dash: '—',
-      aria1: 'Схема левой трансляции группы',
-      note1: (a, cnt) => 'Стрелки ведут каждый элемент $x$ в $' + a + '\\cdot x$. Каждый элемент нижнего ряда получен ровно один раз — $t_{' + a + '}$ есть подстановка. ' + (cnt ? 'Неподвижных точек нет: $ax = x$ только при $a = e$.' : 'Это тождественная подстановка $t_e = i_G$.'),
-      note1c: (a, b, ab) => 'Сначала $t_{' + b + '}$ (верхние стрелки), потом $t_{' + a + '}$ (нижние): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. Итог совпадает с $t_{' + ab + '}$, так как $' + a + '\\cdot ' + b + ' = ' + ab + '$ — формула (1) предложения 2.2.',
-      sub: 'Подгруппа $H$',
-      side: 'Классы',
-      right: 'правые $Hg$',
-      left: 'левые $gH$',
-      ordG: '$|G|$',
-      ordH: '$|H|$',
-      k: 'классов $k$',
-      prod: '$|H| \\cdot k$',
-      same: 'левые = правые',
-      aria2: 'Разбиение группы на смежные классы',
-      note2: (list, n, m, k, same) => 'Классы: ' + list + '. Каждый класс состоит из ' + m + ' элементов, классы не пересекаются и покрывают группу: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Левые и правые классы по этой подгруппе совпадают.' : 'Левые классы по этой подгруппе отличаются от правых — переключите сторону и сравните.'),
-      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
+      t1: 'Таблица Кэли: полугруппа, моноид или ни то, ни другое?',
+      t2: 'Расстановки скобок в $a_1 * a_2 * \\ldots * a_n$',
+      op: 'Операция', size: 'элементов $n$', len: 'длина $n$',
+      tableAria: 'Таблица Кэли операции', cellAria: (a, b) => 'Клетка ' + a + ', ' + b,
+      assoc: 'ассоциативна', comm: 'коммутативна', neutral: 'нейтральный', verdict: 'вывод',
+      yes: 'да', no: 'нет', none: 'нет',
+      monoid: 'моноид', semi: 'полугруппа', notSemi: 'не полугруппа',
+      avg: 'среднее',
+      assocYes: (n) => 'Ассоциативна: проверены все тройки (a, b, c), их ' + n + '. ',
+      assocNo: (a, b, c, l, r) => 'Не ассоциативна: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', а (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
+      commYes: 'Коммутативна: таблица симметрична относительно диагонали. ',
+      commNo: (a, b, ab, ba) => 'Не коммутативна: ' + a + ' * ' + b + ' = ' + ab + ', а ' + b + ' * ' + a + ' = ' + ba + '. ',
+      eYes: (e) => 'Нейтральный элемент ' + e + ': его строка и столбец повторяют заголовки. ',
+      eNo: 'Нейтрального элемента нет. ',
+      vMon: (e) => 'Вывод: моноид с нейтральным элементом ' + e + '. ',
+      vSemi: 'Вывод: полугруппа без нейтрального элемента — не моноид. ',
+      vNot: 'Вывод: не полугруппа (и тем более не моноид). ',
+      hint: 'Нажмите на клетку.',
+      cell: (a, b, v, bad, tot) => 'Клетка: ' + a + ' * ' + b + ' = ' + v + '. Тройки (' + a + ', ' + b + ', c): ' + (bad ? 'ассоциативность нарушена, число таких c — ' + bad + ' (всего ' + tot + ').' : 'для всех c (их ' + tot + ') выполнено ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
+      pConcat: 'склейка строк', pMul: 'умножение', pSub: 'вычитание', pAvg: 'среднее',
+      count: 'расстановок', distinct: 'различных значений', left: 'левая свёртка',
+      listAria: 'Список расстановок скобок',
+      noteAssoc: (c) => 'Операция ассоциативна: все расстановки скобок (их ' + c + ') дают одно значение — это теорема 1.1.',
+      noteNot: (c, d) => 'Операция неассоциативна: расстановок скобок — ' + c + ', различных значений среди них — ' + d + '; результат зависит от скобок.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      title1: 'Left translations $t_a(x) = ax$',
-      title2: 'Cosets and Lagrange’s theorem',
-      group: 'Group',
-      elA: 'element $a$',
-      elB: 'element $b$',
-      showComp: 'Show $t_a \\circ t_b$',
-      ta: '$t_a(e)$',
-      fixed: 'fixed points',
-      ab: '$ab$',
-      agree: '$t_a \\circ t_b = t_{ab}$',
-      yes: 'yes',
-      no: 'no',
-      dash: '—',
-      aria1: 'Diagram of a left translation of a group',
-      note1: (a, cnt) => 'The arrows send every element $x$ to $' + a + '\\cdot x$. Every element of the lower row is hit exactly once — $t_{' + a + '}$ is a permutation. ' + (cnt ? 'There are no fixed points: $ax = x$ only for $a = e$.' : 'This is the identity permutation $t_e = i_G$.'),
-      note1c: (a, b, ab) => 'First $t_{' + b + '}$ (upper arrows), then $t_{' + a + '}$ (lower arrows): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. The result equals $t_{' + ab + '}$ because $' + a + '\\cdot ' + b + ' = ' + ab + '$ — formula (1) of proposition 2.2.',
-      sub: 'Subgroup $H$',
-      side: 'Cosets',
-      right: 'right $Hg$',
-      left: 'left $gH$',
-      ordG: '$|G|$',
-      ordH: '$|H|$',
-      k: 'cosets $k$',
-      prod: '$|H| \\cdot k$',
-      same: 'left = right',
-      aria2: 'Partition of a group into cosets',
-      note2: (list, n, m, k, same) => 'Cosets: ' + list + '. Each coset has ' + m + ' elements; the cosets are disjoint and cover the group: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Left and right cosets of this subgroup coincide.' : 'Left cosets of this subgroup differ from the right ones — switch the side and compare.'),
-      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
+      t1: 'Cayley table: a semigroup, a monoid or neither?',
+      t2: 'Bracketings of $a_1 * a_2 * \\ldots * a_n$',
+      op: 'Operation', size: 'elements $n$', len: 'length $n$',
+      tableAria: 'Cayley table of the operation', cellAria: (a, b) => 'Cell ' + a + ', ' + b,
+      assoc: 'associative', comm: 'commutative', neutral: 'identity', verdict: 'verdict',
+      yes: 'yes', no: 'no', none: 'none',
+      monoid: 'monoid', semi: 'semigroup', notSemi: 'not a semigroup',
+      avg: 'mean',
+      assocYes: (n) => 'Associative: all ' + n + ' triples (a, b, c) checked. ',
+      assocNo: (a, b, c, l, r) => 'Not associative: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', but (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
+      commYes: 'Commutative: the table is symmetric about the diagonal. ',
+      commNo: (a, b, ab, ba) => 'Not commutative: ' + a + ' * ' + b + ' = ' + ab + ', but ' + b + ' * ' + a + ' = ' + ba + '. ',
+      eYes: (e) => 'Identity element ' + e + ': its row and column repeat the headers. ',
+      eNo: 'No identity element. ',
+      vMon: (e) => 'Verdict: a monoid with identity ' + e + '. ',
+      vSemi: 'Verdict: a semigroup without identity — not a monoid. ',
+      vNot: 'Verdict: not a semigroup (and not a monoid). ',
+      hint: 'Click a cell.',
+      cell: (a, b, v, bad, tot) => 'Cell: ' + a + ' * ' + b + ' = ' + v + '. Triples (' + a + ', ' + b + ', c): ' + (bad ? 'associativity fails for ' + bad + ' of ' + tot + '.' : 'for all ' + tot + ' values of c, ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
+      pConcat: 'string concatenation', pMul: 'multiplication', pSub: 'subtraction', pAvg: 'mean',
+      count: 'bracketings', distinct: 'distinct values', left: 'left fold',
+      listAria: 'List of bracketings',
+      noteAssoc: (c) => 'The operation is associative: all ' + c + ' bracketings give one value — this is Theorem 1.1.',
+      noteNot: (c, d) => 'The operation is not associative: ' + c + ' bracketings give ' + d + ' distinct values; the result depends on brackets.',
     },
     uz: {
-      fig: (n) => n + '-rasm',
-      title1: 'Chap siljitishlar $t_a(x) = ax$',
-      title2: 'Qo‘shni sinflar va Lagranj teoremasi',
-      group: 'Guruh',
-      elA: '$a$ element',
-      elB: '$b$ element',
-      showComp: '$t_a \\circ t_b$ ni ko‘rsatish',
-      ta: '$t_a(e)$',
-      fixed: 'qo‘zg‘almas nuqtalar',
-      ab: '$ab$',
-      agree: '$t_a \\circ t_b = t_{ab}$',
-      yes: 'ha',
-      no: 'yo‘q',
-      dash: '—',
-      aria1: 'Guruhning chap siljitishi sxemasi',
-      note1: (a, cnt) => 'Strelkalar har bir $x$ elementni $' + a + '\\cdot x$ ga olib boradi. Pastki qatordagi har bir element aynan bir marta hosil bo‘ladi — $t_{' + a + '}$ o‘rniga qo‘yishdir. ' + (cnt ? 'Qo‘zg‘almas nuqtalar yo‘q: $ax = x$ faqat $a = e$ da.' : 'Bu ayniy o‘rniga qo‘yish $t_e = i_G$.'),
-      note1c: (a, b, ab) => 'Avval $t_{' + b + '}$ (yuqori strelkalar), so‘ng $t_{' + a + '}$ (pastki strelkalar): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. Natija $t_{' + ab + '}$ bilan bir xil, chunki $' + a + '\\cdot ' + b + ' = ' + ab + '$ — 2.2-taklifning (1) formulasi.',
-      sub: '$H$ qism guruh',
-      side: 'Sinflar',
-      right: 'o‘ng $Hg$',
-      left: 'chap $gH$',
-      ordG: '$|G|$',
-      ordH: '$|H|$',
-      k: 'sinflar $k$',
-      prod: '$|H| \\cdot k$',
-      same: 'chap = o‘ng',
-      aria2: 'Guruhning qo‘shni sinflarga bo‘linishi',
-      note2: (list, n, m, k, same) => 'Sinflar: ' + list + '. Har bir sinf ' + m + ' ta elementdan iborat; sinflar kesishmaydi va guruhni qoplaydi: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Bu qism guruh bo‘yicha chap va o‘ng sinflar bir xil.' : 'Bu qism guruh bo‘yicha chap sinflar o‘ngdagilardan farq qiladi — tomonni almashtirib solishtiring.'),
-      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
+      fig: (n) => 'Rasm ' + n,
+      t1: 'Keli jadvali: yarimgruppa, monoid yoki hech biri?',
+      t2: '$a_1 * a_2 * \\ldots * a_n$ ifodada qavslarning joylashuvi',
+      op: 'Amal', size: 'elementlar $n$', len: 'uzunlik $n$',
+      tableAria: 'Amalning Keli jadvali', cellAria: (a, b) => 'Katak ' + a + ', ' + b,
+      assoc: 'assotsiativ', comm: 'kommutativ', neutral: 'neytral', verdict: 'xulosa',
+      yes: 'ha', no: 'yo‘q', none: 'yo‘q',
+      monoid: 'monoid', semi: 'yarimgruppa', notSemi: 'yarimgruppa emas',
+      avg: 'o‘rta',
+      assocYes: (n) => 'Assotsiativ: barcha ' + n + ' ta uchlik (a, b, c) tekshirildi. ',
+      assocNo: (a, b, c, l, r) => 'Assotsiativ emas: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', lekin (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
+      commYes: 'Kommutativ: jadval diagonalga nisbatan simmetrik. ',
+      commNo: (a, b, ab, ba) => 'Kommutativ emas: ' + a + ' * ' + b + ' = ' + ab + ', lekin ' + b + ' * ' + a + ' = ' + ba + '. ',
+      eYes: (e) => 'Neytral element ' + e + ': uning satri va ustuni sarlavhalarni takrorlaydi. ',
+      eNo: 'Neytral element yo‘q. ',
+      vMon: (e) => 'Xulosa: neytral elementi ' + e + ' bo‘lgan monoid. ',
+      vSemi: 'Xulosa: neytral elementsiz yarimgruppa — monoid emas. ',
+      vNot: 'Xulosa: yarimgruppa emas (monoid ham emas). ',
+      hint: 'Katakni bosing.',
+      cell: (a, b, v, bad, tot) => 'Katak: ' + a + ' * ' + b + ' = ' + v + '. Uchliklar (' + a + ', ' + b + ', c): ' + (bad ? 'assotsiativlik ' + tot + ' tadan ' + bad + ' tasida buziladi.' : 'barcha ' + tot + ' ta c uchun ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
+      pConcat: 'satrlarni ulash', pMul: 'ko‘paytirish', pSub: 'ayirish', pAvg: 'o‘rta',
+      count: 'joylashuvlar', distinct: 'turli qiymatlar', left: 'chap yig‘ish',
+      listAria: 'Qavs joylashuvlari ro‘yxati',
+      noteAssoc: (c) => 'Amal assotsiativ: barcha ' + c + ' ta joylashuv bitta qiymat beradi — bu 1.1-teorema.',
+      noteNot: (c, d) => 'Amal assotsiativ emas: ' + c + ' ta joylashuv ' + d + ' ta turli qiymat beradi; natija qavslarga bog‘liq.',
     },
   });
 
-  /* ---------- Группы: элементы — индексы 0…N−1, op(i, j) — индекс произведения i·j ---------- */
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-  /** Композиция по Куликову: (f∘g)(x) = f(g(x)) — сначала g. */
-  const comp = (f, g) => g.map((x) => f[x]);
-  /** Запись подстановки независимыми циклами (элементы 1…n); тождественная — e. */
-  function cycles(p) {
-    const seen = new Set();
-    let out = '';
-    for (let i = 0; i < p.length; i++) {
-      if (seen.has(i) || p[i] === i) continue;
-      let c = '';
-      let j = i;
-      while (!seen.has(j)) {
-        seen.add(j);
-        c += String(j + 1);
-        j = p[j];
-      }
-      out += '(' + c + ')';
-    }
-    return out || 'e';
-  }
-  function fromPerms(perms, names) {
-    const key = (p) => p.join(',');
-    const pos = new Map(perms.map((p, i) => [key(p), i]));
-    return { N: perms.length, name: (i) => (names ? names[i] : cycles(perms[i])), op: (i, j) => pos.get(key(comp(perms[i], perms[j]))) };
-  }
-  function allPerms(n) {
-    if (n === 1) return [[0]];
-    const out = [];
-    for (const p of allPerms(n - 1)) for (let k = 0; k <= p.length; k++) out.push([...p.slice(0, k), n - 1, ...p.slice(k)]);
-    return out;
-  }
-  const sign = (p) => {
-    let s = 1;
-    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[i] > p[j]) s = -s;
-    return s;
+  /* ---------- Рисунок 1: таблица Кэли ---------- */
+  const mod = (a, n) => ((a % n) + n) % n;
+  // T₂: отображения {1, 2} → {1, 2}, запись (f(1), f(2)); (f ∘ g)(x) = f(g(x))
+  const T2 = [[1, 2], [2, 1], [1, 1], [2, 2]];
+  const t2c = (i, j) => {
+    const f = T2[i];
+    const g = T2[j];
+    const h = [f[g[0] - 1], f[g[1] - 1]];
+    return T2.findIndex((m) => m[0] === h[0] && m[1] === h[1]);
   };
-  const rot = (n, k) => [...Array(n).keys()].map((i) => (i + k) % n);
-  const byCycles = (list) => list.slice().sort((a, b) => cycles(a).length - cycles(b).length || (cycles(a) < cycles(b) ? -1 : 1));
-
-  const GROUPS = {
-    z5: () => ({ N: 5, name: String, op: (i, j) => (i + j) % 5 }),
-    z12: () => ({ N: 12, name: String, op: (i, j) => (i + j) % 12 }),
-    u15: () => {
-      const els = [...Array(15).keys()].filter((k) => k > 0 && gcd(k, 15) === 1);
-      return { N: els.length, name: (i) => String(els[i]), op: (i, j) => els.indexOf((els[i] * els[j]) % 15) };
-    },
-    s3: () => fromPerms(byCycles(allPerms(3))),
-    d4: () => fromPerms([rot(4, 0), rot(4, 1), rot(4, 2), rot(4, 3), [0, 3, 2, 1], [2, 1, 0, 3], [3, 2, 1, 0], [1, 0, 3, 2]], ['r₀', 'r₁', 'r₂', 'r₃', 'd₁', 'd₂', 'h', 'v']),
-    a4: () => fromPerms(byCycles(allPerms(4).filter((p) => sign(p) === 1))),
+  const PRESETS = {
+    add: { label: '$+_n$', num: true, f: (a, b, n) => mod(a + b, n) },
+    mul: { label: '$\\cdot_n$', num: true, f: (a, b, n) => mod(a * b, n) },
+    sub: { label: '$-_n$', num: true, f: (a, b, n) => mod(a - b, n) },
+    max: { label: '$\\max$', num: true, f: (a, b) => Math.max(a, b) },
+    proj: { label: '$a * b = a$', num: true, f: (a) => a },
+    avg: { label: () => T.avg, size: 4, f: (a, b) => Math.floor((a + b) / 2) },
+    t2: { label: '$T_2$', size: 4, name: (i) => '(' + T2[i].join(', ') + ')', f: t2c },
   };
 
-  function table(G) {
+  function analyse(N, op) {
     const t = [];
-    for (let i = 0; i < G.N; i++) {
+    for (let i = 0; i < N; i++) {
       t.push([]);
-      for (let j = 0; j < G.N; j++) t[i].push(G.op(i, j));
+      for (let j = 0; j < N; j++) t[i].push(op(i, j));
     }
-    const range = [...Array(G.N).keys()];
-    const e = range.find((x) => range.every((a) => t[a][x] === a));
-    return { t, e };
-  }
-
-  /** Все подгруппы перебором подмножеств (группы рисунка — не больше 12 элементов). */
-  function subgroups(G, t, e) {
-    const N = G.N;
-    const out = [];
-    for (let mask = 1; mask < 1 << N; mask++) {
-      if (!(mask & (1 << e))) continue;
+    let assocFail = null;
+    for (let a = 0; a < N && !assocFail; a++)
+      for (let b = 0; b < N && !assocFail; b++)
+        for (let c = 0; c < N && !assocFail; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) assocFail = [a, b, c];
+    let commFail = null;
+    for (let i = 0; i < N && !commFail; i++) for (let j = i + 1; j < N && !commFail; j++) if (t[i][j] !== t[j][i]) commFail = [i, j];
+    let e = null;
+    for (let x = 0; x < N && e === null; x++) {
       let ok = true;
-      for (let i = 0; i < N && ok; i++) {
-        if (!(mask & (1 << i))) continue;
-        for (let j = 0; j < N && ok; j++) if (mask & (1 << j) && !(mask & (1 << t[i][j]))) ok = false;
-      }
-      if (ok) out.push([...Array(N).keys()].filter((i) => mask & (1 << i)));
+      for (let a = 0; a < N; a++) if (t[x][a] !== a || t[a][x] !== a) ok = false;
+      if (ok) e = x;
     }
-    out.sort((a, b) => a.length - b.length);
-    return out;
+    return { t, assocFail, commFail, e };
   }
 
-  /** Подпись подгруппы: {e}, G или ⟨образующие⟩ (одного или двух элементов). */
-  function subLabel(G, t, e, H) {
-    if (H.length === 1) return '{' + G.name(e) + '}';
-    if (H.length === G.N) return 'G';
-    const gen = (gs) => {
-      const s = new Set([e, ...gs]);
-      let grow = true;
-      while (grow) {
-        grow = false;
-        for (const x of [...s]) for (const y of [...s]) if (!s.has(t[x][y])) { s.add(t[x][y]); grow = true; }
-      }
-      return s.size;
-    };
-    for (const a of H) if (gen([a]) === H.length) return '⟨' + G.name(a) + '⟩';
-    for (const a of H) for (const b of H) if (a < b && gen([a, b]) === H.length) return '⟨' + G.name(a) + ', ' + G.name(b) + '⟩';
-    return '{' + H.map(G.name).join(', ') + '}';
-  }
-
-  /** Смежные классы: правые Hg = {hg} или левые gH = {gh}; в порядке первого представителя. */
-  function cosets(G, t, H, side) {
-    const seen = new Set();
-    const out = [];
-    for (let g = 0; g < G.N; g++) {
-      if (seen.has(g)) continue;
-      const c = H.map((h) => (side === 'right' ? t[h][g] : t[g][h]));
-      c.forEach((x) => seen.add(x));
-      out.push({ rep: g, els: c });
-    }
-    return out;
-  }
-
-  const width = (el) => Math.max(300, Math.min(720, el.clientWidth || 640));
-  function onResize(el, fn) {
-    let last = width(el);
-    let timer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const w = width(el);
-        if (Math.abs(w - last) > 4) {
-          last = w;
-          fn();
-        }
-      }, 120);
-    });
-  }
-
-  /* ---------- Рисунок 1: левые трансляции ---------- */
-  MC.widget('cayley-translations', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
-    const keys = cfg.groups || ['z5', 's3', 'd4'];
-    const st = { g: cfg.group || 's3', a: 1, b: 2, comp: false };
-    let G = null;
-    let tb = null;
-    let svg = null;
-    const box = MC.h('div');
-    box.style.display = 'flex';
-    box.style.flexDirection = 'column';
-    box.style.gap = '10px';
-    box.style.flex = '1 1 100%';
-    const gSeg = F.seg(keys.map((k) => ({ value: k, label: T.names[k] })), st.g, (v) => {
-      st.g = v;
-      st.a = 1;
-      st.b = 2;
-      setup();
-    }, T.group);
-    const aWrap = MC.h('div');
-    const bWrap = MC.h('div');
-    const cmp = F.check(T.showComp, st.comp, (v) => {
-      st.comp = v;
-      bWrap.style.display = v ? '' : 'none';
-      draw();
-    });
-    box.append(gSeg.el, aWrap, cmp.el, bWrap);
-    fig.controls.append(box);
+  MC.widget('semigroup-table', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { op: cfg.preset || 'sub', n: cfg.n || 4, sel: null };
+    const keys = Object.keys(PRESETS);
+    const opSeg = F.seg(keys.map((k) => ({ value: k, label: typeof PRESETS[k].label === 'function' ? PRESETS[k].label() : PRESETS[k].label })), st.op, (v) => {
+      st.op = v;
+      st.sel = null;
+      nS.el.style.display = PRESETS[v].num ? '' : 'none';
+      build();
+    }, T.op);
+    const nS = F.slider({ label: T.size, min: 2, max: 6, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.sel = null;
+      build();
+    } });
+    nS.el.style.display = PRESETS[st.op].num ? '' : 'none';
+    fig.controls.append(opSeg.el, nS.el);
     const ro = F.readout(fig.readout, [
-      { key: 'ta', label: T.ta },
-      { key: 'fixed', label: T.fixed },
-      { key: 'ab', label: T.ab },
-      { key: 'agree', label: T.agree },
+      { key: 'assoc', label: T.assoc },
+      { key: 'comm', label: T.comm },
+      { key: 'e', label: T.neutral },
+      { key: 'v', label: T.verdict },
     ]);
 
-    function elSeg(label, value, on) {
-      const s = F.seg([...Array(G.N).keys()].map((i) => ({ value: i, label: G.name(i) })), value, on, label);
-      const wrap = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(label)), s.el);
-      wrap.style.flexWrap = 'wrap';
-      wrap.style.alignItems = 'center';
-      return wrap;
-    }
+    let svg = null;
+    let P = null;
+    let N = 0;
+    let res = null;
+    const name = (i) => (P.name ? P.name(i) : String(i));
 
-    function setup() {
-      G = GROUPS[st.g]();
-      tb = table(G);
-      st.a = Math.min(st.a, G.N - 1);
-      st.b = Math.min(st.b, G.N - 1);
-      aWrap.replaceChildren(elSeg(T.elA, st.a, (v) => { st.a = v; draw(); }));
-      bWrap.replaceChildren(elSeg(T.elB, st.b, (v) => { st.b = v; draw(); }));
-      bWrap.style.display = st.comp ? '' : 'none';
-      draw();
-    }
-
-    function arrow(x1, y1, x2, y2, cls) {
-      svg.appendChild(S('line', { class: 'arrow ' + cls, x1, y1, x2, y2 }));
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const L = 8;
-      const p = (s) => [x2 - L * Math.cos(ang + s), y2 - L * Math.sin(ang + s)];
-      const [l, r] = [p(0.45), p(-0.45)];
-      svg.appendChild(S('path', { class: 'arrow ' + cls, d: 'M' + l.join(',') + ' L' + x2 + ',' + y2 + ' L' + r.join(',') }));
-    }
-
-    /** Имя элемента для формулы: индексы ₀…₃ становятся _{0}…_{3}, остальное как есть. */
-    const tex = (i) => G.name(i).replace(/[₀-₉]/g, (d) => '_{' + (d.charCodeAt(0) - 8320) + '}');
-
-    function draw() {
-      const { t, e } = tb;
-      const N = G.N;
-      const W = width(fig.plot);
-      const step = W / N;
-      const rows = st.comp ? 3 : 2;
-      const gap = 92;
-      const top = 22;
-      const H = top * 2 + gap * (rows - 1);
+    function build() {
+      P = PRESETS[st.op];
+      N = P.num ? st.n : P.size;
+      res = analyse(N, (a, b) => P.f(a, b, N));
+      const { t, e } = res;
+      const long = !!P.name;
+      const C = long ? 70 : 56;
+      const size = C * (N + 1);
       if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': T.aria1 });
-      svg.style.maxWidth = '100%';
-      svg.style.height = 'auto';
-      const X = (i) => step * (i + 0.5);
-      const Y = (r) => top + gap * r;
-      const fs = (s) => (s.length > 4 || step < 44 ? 12 : s.length > 2 ? 14 : 16) + 'px';
-      const label = (i, r, cls) => {
-        const s = G.name(i);
-        const node = S('text', { class: 'lbl ' + cls, x: X(i), y: Y(r), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, s);
-        node.style.fontStyle = 'normal';
-        node.style.fontSize = fs(s);
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
+      svg.style.maxWidth = Math.max(size, 280) + 'px';
+      svg.style.width = '100%';
+      const fs = long ? '14px' : null;
+      const txt = (x, y, s, cls, accent) => {
+        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
+        if (fs) node.style.fontSize = fs;
+        if (accent) node.style.fill = 'var(--accent)';
         svg.appendChild(node);
       };
-      const maps = st.comp ? [(x) => t[st.b][x], (x) => t[st.a][x]] : [(x) => t[st.a][x]];
-      const classes = st.comp ? ['warm', 'accent'] : ['accent'];
-      // в каждом ряду элементы стоят в одном и том же порядке: стрелка ряда r ведёт x в f(x)
-      maps.forEach((f, r) => {
-        for (let x = 0; x < N; x++) arrow(X(x), Y(r) + 12, X(f(x)), Y(r + 1) - 13, classes[r]);
-      });
-      for (let r = 0; r < rows; r++) for (let i = 0; i < N; i++) label(i, r, i === e && r === 0 ? 'accent' : 'ink');
+      svg.appendChild(S('text', { class: 'cv corner', x: C / 2, y: C / 2 }, '*'));
+      for (let i = 0; i < N; i++) {
+        txt(C * (i + 1), 0, name(i), 'cv ch', e === i);
+        txt(0, C * (i + 1), name(i), 'cv ch', e === i);
+      }
+      const af = res.assocFail;
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const inLine = st.sel && (st.sel[0] === i || st.sel[1] === j) && !on;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(name(i), name(j)) });
+          const r = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 });
+          if (inLine) r.style.fill = 'var(--accent-soft)';
+          // клетки первой нарушающей тройки: (a*b) и (b*c)
+          if (!st.sel && af && ((i === af[0] && j === af[1]) || (i === af[1] && j === af[2]))) r.style.fill = 'var(--warm-soft)';
+          g.appendChild(r);
+          const node = S('text', { class: 'cv', x: x + C / 2, y: y + C / 2 }, name(t[i][j]));
+          if (fs) node.style.fontSize = fs;
+          g.appendChild(node);
+          const pick = () => {
+            st.sel = [i, j];
+            build();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              pick();
+            }
+          });
+          svg.appendChild(g);
+        }
+      }
       fig.plot.appendChild(svg);
-      const a = st.a;
-      const fixedCnt = [...Array(N).keys()].filter((x) => t[a][x] === x).length;
-      ro.set('ta', G.name(t[a][e]), 'accent');
-      ro.set('fixed', String(fixedCnt));
-      if (st.comp) {
-        const ab = t[st.a][st.b];
-        const ok = [...Array(N).keys()].every((x) => t[st.a][t[st.b][x]] === t[ab][x]);
-        ro.set('ab', G.name(ab));
-        ro.set('agree', ok ? T.yes : T.no, ok ? 'accent' : 'warm');
-        fig.note.replaceChildren(F.rich(T.note1c(tex(st.a), tex(st.b), tex(ab))));
-      } else {
-        ro.set('ab', T.dash);
-        ro.set('agree', T.dash);
-        fig.note.replaceChildren(F.rich(T.note1(tex(a), fixedCnt === 0)));
+      report();
+    }
+
+    function report() {
+      const { t, assocFail, commFail, e } = res;
+      ro.set('assoc', assocFail ? T.no : T.yes, assocFail ? 'warm' : 'accent');
+      ro.set('comm', commFail ? T.no : T.yes, commFail ? 'warm' : 'accent');
+      ro.set('e', e !== null ? name(e) : T.none, e !== null ? 'accent' : 'warm');
+      ro.set('v', assocFail ? T.notSemi : e !== null ? T.monoid : T.semi, assocFail ? 'warm' : 'accent');
+      let s = '';
+      if (assocFail) {
+        const [a, b, c] = assocFail;
+        s += T.assocNo(name(a), name(b), name(c), name(t[a][t[b][c]]), name(t[t[a][b]][c]));
+      } else s += T.assocYes(N * N * N);
+      if (commFail) {
+        const [a, b] = commFail;
+        s += T.commNo(name(a), name(b), name(t[a][b]), name(t[b][a]));
+      } else s += T.commYes;
+      s += e !== null ? T.eYes(name(e)) : T.eNo;
+      s += assocFail ? T.vNot : e !== null ? T.vMon(name(e)) : T.vSemi;
+      if (st.sel) {
+        const [a, b] = st.sel;
+        let bad = 0;
+        for (let c = 0; c < N; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) bad++;
+        s += T.cell(name(a), name(b), name(t[a][b]), bad, N);
+      } else s += T.hint;
+      fig.note.textContent = s;
+    }
+
+    build();
+  });
+
+  /* ---------- Рисунок 2: расстановки скобок ---------- */
+  const SUB = ['₁', '₂', '₃', '₄', '₅', '₆', '₇'];
+  // значения: строки — буквы, числа — как в разборах урока
+  const BR = {
+    concat: { label: () => T.pConcat, val: (i) => 'abcdefg'[i], op: (x, y) => x + y, show: (v) => v, eq: (x, y) => x === y },
+    mul: { label: () => T.pMul, val: (i) => [2, -1, 3, 5, 2, -2, 1][i], op: (x, y) => x * y, show: (v) => U.fmt(v), eq: (x, y) => x === y },
+    sub: { label: () => T.pSub, val: (i, n) => 2 ** (n - 1 - i), op: (x, y) => x - y, show: (v) => U.fmt(v), eq: (x, y) => x === y },
+    avg: { label: () => T.pAvg, val: (i) => i + 1, op: (x, y) => (x + y) / 2, show: (v) => U.fmt(v, 5), eq: (x, y) => Math.abs(x - y) < 1e-12 },
+  };
+
+  /** Все расстановки скобок для элементов с номерами lo…hi: [{s, v}]; первая — левая свёртка. */
+  function bracketings(lo, hi, P, n) {
+    if (lo === hi) return [{ s: 'a' + SUB[lo], v: P.val(lo, n) }];
+    const out = [];
+    for (let k = hi - 1; k >= lo; k--) {
+      const L = bracketings(lo, k, P, n);
+      const R = bracketings(k + 1, hi, P, n);
+      for (const l of L) for (const r of R) {
+        const ls = l.s.length > 2 ? '(' + l.s + ')' : l.s;
+        const rs = r.s.length > 2 ? '(' + r.s + ')' : r.s;
+        out.push({ s: ls + ' * ' + rs, v: P.op(l.v, r.v) });
       }
     }
+    return out;
+  }
 
-    setup();
-    onResize(fig.plot, draw);
-  });
-
-  /* ---------- Рисунок 2: смежные классы ---------- */
-  MC.widget('coset-split', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
-    const keys = cfg.groups || ['z12', 'u15', 's3', 'd4', 'a4'];
-    const st = { g: cfg.group || 's3', h: 1, side: 'right' };
-    let G = null;
-    let tb = null;
-    let subs = [];
-    let svg = null;
-    const box = MC.h('div');
-    box.style.display = 'flex';
-    box.style.flexDirection = 'column';
-    box.style.gap = '10px';
-    box.style.flex = '1 1 100%';
-    const gSeg = F.seg(keys.map((k) => ({ value: k, label: T.names[k] })), st.g, (v) => {
-      st.g = v;
-      st.h = 1;
-      setup();
-    }, T.group);
-    const hWrap = MC.h('div');
-    const sideSeg = F.seg([{ value: 'right', label: T.right }, { value: 'left', label: T.left }], st.side, (v) => {
-      st.side = v;
+  MC.widget('brackets', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { op: cfg.preset || 'sub', n: cfg.n || 4 };
+    const seg = F.seg(Object.keys(BR).map((k) => ({ value: k, label: BR[k].label() })), st.op, (v) => {
+      st.op = v;
       draw();
-    }, T.side);
-    box.append(gSeg.el, hWrap, sideSeg.el);
-    fig.controls.append(box);
+    }, T.op);
+    const nS = F.slider({ label: T.len, min: 2, max: 6, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      draw();
+    } });
+    fig.controls.append(seg.el, nS.el);
     const ro = F.readout(fig.readout, [
-      { key: 'n', label: T.ordG },
-      { key: 'm', label: T.ordH },
-      { key: 'k', label: T.k },
-      { key: 'prod', label: T.prod },
-      { key: 'same', label: T.same },
+      { key: 'c', label: T.count },
+      { key: 'd', label: T.distinct },
+      { key: 'l', label: T.left },
     ]);
-
-    function setup() {
-      G = GROUPS[st.g]();
-      tb = table(G);
-      subs = subgroups(G, tb.t, tb.e);
-      if (st.h >= subs.length) st.h = 1;
-      const s = F.seg(subs.map((H, i) => ({ value: i, label: subLabel(G, tb.t, tb.e, H) })), st.h, (v) => {
-        st.h = v;
-        draw();
-      }, T.sub);
-      const wrap = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sub)), s.el);
-      wrap.style.flexWrap = 'wrap';
-      wrap.style.alignItems = 'center';
-      hWrap.replaceChildren(wrap);
-      draw();
-    }
+    const lineBox = H('div');
+    fig.plot.appendChild(lineBox);
+    const box = H('div', { role: 'list', 'aria-label': T.listAria, style: { maxHeight: '340px', overflowY: 'auto', fontFamily: 'var(--math)', fontSize: '16px', lineHeight: '1.5', padding: '4px 0' } });
+    fig.plot.appendChild(box);
 
     function draw() {
-      const { t } = tb;
-      const H = subs[st.h];
-      const cs = cosets(G, t, H, st.side);
-      const other = cosets(G, t, H, st.side === 'right' ? 'left' : 'right');
-      const norm = (list) => list.map((c) => c.els.slice().sort((a, b) => a - b).join(',')).sort().join('|');
-      const same = norm(cs) === norm(other);
-      const W = width(fig.plot);
-      const m = H.length;
-      const k = cs.length;
-      const labW = Math.min(110, W * 0.26);
-      const longest = Math.max(...[...Array(G.N).keys()].map((i) => G.name(i).length));
-      const minCell = Math.max(30, longest * 8 + 10);
-      const perRow = Math.max(1, Math.min(m, Math.floor((W - labW - 8) / minCell)));
-      const lines = Math.ceil(m / perRow);
-      const cell = Math.min(64, (W - labW - 8) / perRow);
-      const lineH = 34;
-      const rowH = lineH * lines + 8;
-      const Ht = rowH * k + 4;
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Ht, width: W, height: Ht, role: 'img', 'aria-label': T.aria2 });
-      svg.style.maxWidth = '100%';
-      svg.style.height = 'auto';
-      cs.forEach((c, r) => {
-        const y = 4 + r * rowH;
-        const isH = c.els.includes(tb.e);
-        const repName = G.name(c.rep);
-        const lab = isH ? 'H' : st.side === 'right' ? 'H·' + repName : repName + '·H';
-        const lt = S('text', { class: 'lbl ' + (isH ? 'accent' : 'ink'), x: labW - 8, y: y + rowH / 2 - 4, 'text-anchor': 'end', 'dominant-baseline': 'central' }, lab);
-        lt.style.fontStyle = 'normal';
-        lt.style.fontSize = (lab.length > 8 ? 12 : 14) + 'px';
-        svg.appendChild(lt);
-        c.els.forEach((x, idx) => {
-          const j = idx % perRow;
-          const ln = Math.floor(idx / perRow);
-          const cx = labW + j * cell;
-          const cy = y + ln * lineH;
-          const rect = S('rect', { class: 'cell', x: cx + 2, y: cy + 2, width: cell - 4, height: lineH - 6, rx: 4 });
-          if (isH) rect.style.fill = 'var(--accent-soft)';
-          else if (r % 2) rect.style.fill = 'var(--warm-soft)';
-          svg.appendChild(rect);
-          const s = G.name(x);
-          const tx = S('text', { class: 'cv', x: cx + cell / 2, y: cy + lineH / 2 - 1 }, s);
-          tx.style.fontSize = (s.length > 4 || cell < 40 ? 12 : s.length > 2 ? 14 : 16) + 'px';
-          if (isH) tx.style.fill = 'var(--accent)';
-          svg.appendChild(tx);
-        });
-      });
-      fig.plot.appendChild(svg);
-      ro.set('n', String(G.N));
-      ro.set('m', String(m));
-      ro.set('k', String(k));
-      ro.set('prod', String(m * k), m * k === G.N ? 'accent' : 'warm');
-      ro.set('same', same ? T.yes : T.no, same ? 'accent' : 'warm');
-      const list = cs.map((c) => '{' + c.els.map(G.name).join(', ') + '}').join(', ');
-      fig.note.textContent = T.note2(list, G.N, m, k, same);
+      const P = BR[st.op];
+      const n = st.n;
+      const list = bracketings(0, n - 1, P, n);
+      const vals = [];
+      for (const it of list) if (!vals.some((v) => P.eq(v, it.v))) vals.push(it.v);
+      const left = list[0].v;
+      box.replaceChildren(...list.map((it, i) => {
+        const same = P.eq(it.v, left);
+        const row = H('div', { role: 'listitem', style: { display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '2px 8px', borderRadius: '4px', background: i === 0 ? 'var(--accent-soft)' : same ? '' : 'var(--warm-soft)' } },
+          H('span', { style: { overflowWrap: 'anywhere' } }, it.s),
+          H('b', { style: { whiteSpace: 'nowrap', color: i === 0 ? 'var(--accent)' : same ? 'var(--fg)' : 'var(--warm)' } }, '= ' + P.show(it.v)));
+        return row;
+      }));
+      line(P, list, vals, left);
+      ro.set('c', String(list.length));
+      ro.set('d', String(vals.length), vals.length === 1 ? 'accent' : 'warm');
+      ro.set('l', P.show(left), 'accent');
+      fig.note.textContent = vals.length === 1 ? T.noteAssoc(list.length) : T.noteNot(list.length, vals.length);
     }
 
-    setup();
-    onResize(fig.plot, draw);
+    /** Числовая ось: точка на каждое различное значение; синяя — левая свёртка, оранжевые — остальные. */
+    function line(P, list, vals, left) {
+      const W = Math.max(320, Math.min(720, fig.plot.clientWidth || 640));
+      const Hh = 64;
+      const pad = 40;
+      const svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': T.distinct + ': ' + vals.length });
+      svg.style.width = '100%';
+      svg.style.maxWidth = W + 'px';
+      const y = 26;
+      svg.appendChild(S('line', { class: 'axis', x1: pad / 2, y1: y, x2: W - pad / 2, y2: y }));
+      const num = typeof left === 'number';
+      const lo = num ? Math.min(...vals) : 0;
+      const hi = num ? Math.max(...vals) : 0;
+      const X = (v) => (!num || hi === lo ? W / 2 : pad + ((v - lo) / (hi - lo)) * (W - 2 * pad));
+      const ends = num && hi !== lo ? [lo, hi] : [left];
+      for (const v of ends) {
+        const t = S('text', { x: X(v), y: y + 26, 'text-anchor': 'middle', class: 'tick-label' }, P.show(v));
+        svg.appendChild(t);
+      }
+      for (const v of vals) {
+        const isLeft = P.eq(v, left);
+        const c = S('circle', { cx: X(v), cy: y, r: isLeft ? 7 : 5, class: 'dot' });
+        c.style.fill = isLeft ? 'var(--accent)' : 'var(--warm)';
+        svg.appendChild(c);
+      }
+      lineBox.replaceChildren(svg);
+    }
+
+    window.addEventListener('resize', U.rafThrottle(draw));
+    draw();
   });
 
-  if (typeof module !== 'undefined') module.exports = { GROUPS, table, subgroups, cosets, cycles };
+  if (typeof module !== 'undefined') module.exports = { analyse, PRESETS, bracketings, BR };
 })();

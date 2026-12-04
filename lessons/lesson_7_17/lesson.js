@@ -1,330 +1,499 @@
-/* Урок 7.17 «Система натуральных чисел» (Куликов, гл. 4, § 1).
- * Рисунок 1 «Слова из палочек»: сумма m ⊕ n — сочленение, произведение m ⊙ n — слово m, повторённое n раз;
- * вычисление по шагам по правилам m ⊕ n| = (m ⊕ n)| и m ⊙ n| = (m ⊙ n) ⊕ m (аксиомы IV и VI в модели N*).
- * Рисунок 2 «Аксиома индукции»: множество A на отрезке 0…15, условия (a) 0 ∈ A и (b) n ∈ A ⇒ n + 1 ∈ A,
- * «домино» от нуля. */
+/* Урок 7.17 «Алгебраические системы» (Куликов, гл. 3, § 5).
+ * Рисунок 1 «system-maps»: отображение h между двумя системами ⟨A, R⟩ и ⟨B, S⟩ с одним бинарным отношением —
+ *   гомоморфизм, мономорфизм или изоморфизм по определениям Куликова.
+ * Рисунок 2 «subsystems»: подмножества системы ⟨Z_n, +, ≤⟩, замкнутость и подсистемы. */
 (function () {
   'use strict';
   const F = MC.fig;
   const S = MC.svg;
+  const H = MC.h;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      title1: 'Слова из палочек: сложение и умножение',
-      title2: 'Аксиома индукции: падают ли все костяшки',
-      m: 'слово $m$',
-      n: 'слово $n$',
-      op: 'Операция',
-      sticks: (k) => (k === 0 ? '0* (пусто)' : MC.i18n.count(k, { ru: ['палочка', 'палочки', 'палочек'] }, 'ru')),
-      inM: 'палочек в $m$',
-      inN: 'палочек в $n$',
-      inR: 'в результате',
-      aria1: 'Слова m, n и результат операции, записанные палочками',
-      addHead: (m, n, r) => 'Сумма: слово n приписано справа к слову m, палочек ' + m + ' + ' + n + ' = ' + r + '. По шагам (число палочек): ',
-      mulHead: (m, n, r) => 'Произведение: слово m повторено ' + n + ' раз, палочек ' + m + ' · ' + n + ' = ' + r + '. По шагам (число палочек): ',
-      addBase: (m) => 'm ⊕ 0* = m (' + m + ')',
-      addStep: (k, prev, r) => 'm ⊕ ' + k + ' = (m ⊕ ' + (k - 1) + ')| = ' + prev + ' + 1 = ' + r,
-      mulBase: 'm ⊙ 0* = 0* (0)',
-      mulStep: (k, prev, m, r) => 'm ⊙ ' + k + ' = (m ⊙ ' + (k - 1) + ') ⊕ m = ' + prev + ' + ' + m + ' = ' + r,
-      a: '(a) $0 \\in A$',
-      b: '(b) $n \\in A \\Rightarrow n + 1 \\in A$',
-      full: '$A$ — весь отрезок',
+      title1: 'Гомоморфизм, мономорфизм или изоморфизм?',
+      title2: 'Подсистемы $\\langle \\mathbb{Z}_n, +, \\leqslant\\rangle$',
+      preset: 'Пример',
+      presets: { ex2: 'Упражнение 2', order: 'Порядок', bins: 'Корзины', cycle: 'Цикл' },
+      inj: 'инъективно',
+      onto: '«на»',
+      fwd: 'вперёд $\\rightarrow$',
+      back: 'назад $\\leftarrow$',
+      kind: 'итог',
       yes: 'да',
       no: 'нет',
-      run: 'Пуск',
-      stop: 'Стоп',
-      pre: { all: 'Все', noBase: 'Без базы', gap: 'Разрыв', even: 'Чётные' },
-      aria2: 'Числа от 0 до 15; синие клетки — элементы множества A',
-      cell: (k, on) => k + (on ? ' — в A' : ' — не в A'),
-      okAll: 'Выполнены (a) и (b) — по аксиоме VII множество A содержит все числа. «Пуск» уронит все костяшки.',
-      noA: 'Нарушено (a): 0 не входит в A. Шаг может быть верен (например, для A = {n | n ≥ 3}), но цепочке не с чего начаться.',
-      noB: (k) => 'Нарушено (b): ' + k + ' ∈ A, но ' + (k + 1) + ' ∉ A. Волна от нуля остановится на числе ' + (k + 1) + '.',
-      wave: (k) => 'Волна от нуля дошла до числа ' + k + '. ',
-      waveAll: 'Волна от нуля прошла весь отрезок. ',
-      hint2: 'Нажмите на клетку, чтобы включить число в A или исключить его.',
+      iso: 'изоморфизм',
+      mono: 'мономорфизм',
+      hom: 'гомоморфизм',
+      none: 'не гомоморфизм',
+      sysA: 'система ⟨A, R⟩',
+      sysB: 'система ⟨B, S⟩',
+      nodeAria: (side, x) => (side === 'A' ? 'Элемент A: ' : 'Элемент B: ') + x,
+      pickHint: 'Нажмите на элемент слева, затем на его образ справа.',
+      picked: (x) => 'Выбран ' + x + ' — теперь нажмите на образ справа.',
+      fwdBad: (x, y, hx, hy) => 'Вперёд нарушено: ' + x + ' → ' + y + ' в R, а ' + hx + ' → ' + hy + ' не в S. ',
+      backBad: (x, y, hx, hy) => 'Назад нарушено: ' + hx + ' → ' + hy + ' в S, а ' + x + ' → ' + y + ' не в R. ',
+      notInj: (x, y, v) => 'Не инъективно: h(' + x + ') = h(' + y + ') = ' + v + '. ',
+      notOnto: (v) => 'Не «на»: ' + v + ' ничей не образ. ',
+      verdict: {
+        iso: 'Итог: изоморфизм — биекция, отношение сохраняется в обе стороны.',
+        mono: 'Итог: мономорфизм (вложение), но не изоморфизм.',
+        homBij: 'Итог: взаимно однозначный гомоморфизм, но не изоморфизм — как в упражнении 2.',
+        hom: 'Итог: гомоморфизм — стрелки переходят в стрелки, но обратное не выполнено.',
+        none: 'Итог: не гомоморфизм — есть стрелка, образ которой не стрелка.',
+      },
+      n: 'элементов $n$',
+      close: 'Замкнуть',
+      clear: 'Очистить',
+      all: 'Все подсистемы',
+      size: '$|C|$',
+      closed: 'замкнуто',
+      pairs: 'пар в $\\leqslant | C$',
+      subs: 'подсистем',
+      tableAria: 'Таблица сложения, ограниченного множеством C',
+      clockAria: 'Элементы Z_n: нажмите, чтобы добавить в C или убрать',
+      elAria: (a, on) => 'Элемент ' + a + (on ? ', в C' : ', не в C'),
+      empty: 'C пусто — носитель системы должен быть непустым. Нажмите на элементы круга.',
+      closedYes: (c) => 'C = ' + c + ' замкнуто относительно +: ограничение + | C — операция на C, и ⟨C, +, ≤⟩ — подсистема. ',
+      closedNo: (a, b, s, c) => 'C = ' + c + ' не замкнуто: ' + a + ' + ' + b + ' = ' + s + ' ∉ C (красные клетки таблицы). Подсистемы на C нет. ',
+      zero: 'Заметьте: каждое непустое замкнутое C содержит 0.',
+      list: (n, arr) => 'Все непустые замкнутые подмножества Z_' + n + ' (их ' + arr.length + '): ' + arr.join(', ') + '.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      title1: 'Words made of strokes: addition and multiplication',
-      title2: 'The induction axiom: do all dominoes fall',
-      m: 'word $m$',
-      n: 'word $n$',
-      op: 'Operation',
-      sticks: (k) => (k === 0 ? '0* (empty)' : MC.i18n.count(k, { en: ['stroke', 'strokes'] }, 'en')),
-      inM: 'strokes in $m$',
-      inN: 'strokes in $n$',
-      inR: 'in the result',
-      aria1: 'Words m, n and the result of the operation written with strokes',
-      addHead: (m, n, r) => 'Sum: the word n is appended to the right of m, strokes ' + m + ' + ' + n + ' = ' + r + '. Step by step (number of strokes): ',
-      mulHead: (m, n, r) => 'Product: the word m repeated ' + n + ' times, strokes ' + m + ' · ' + n + ' = ' + r + '. Step by step (number of strokes): ',
-      addBase: (m) => 'm ⊕ 0* = m (' + m + ')',
-      addStep: (k, prev, r) => 'm ⊕ ' + k + ' = (m ⊕ ' + (k - 1) + ')| = ' + prev + ' + 1 = ' + r,
-      mulBase: 'm ⊙ 0* = 0* (0)',
-      mulStep: (k, prev, m, r) => 'm ⊙ ' + k + ' = (m ⊙ ' + (k - 1) + ') ⊕ m = ' + prev + ' + ' + m + ' = ' + r,
-      a: '(a) $0 \\in A$',
-      b: '(b) $n \\in A \\Rightarrow n + 1 \\in A$',
-      full: '$A$ is the whole range',
+      title1: 'Homomorphism, monomorphism or isomorphism?',
+      title2: 'Subsystems of $\\langle \\mathbb{Z}_n, +, \\leqslant\\rangle$',
+      preset: 'Example',
+      presets: { ex2: 'Exercise 2', order: 'Order', bins: 'Bins', cycle: 'Cycle' },
+      inj: 'injective',
+      onto: 'onto',
+      fwd: 'forward $\\rightarrow$',
+      back: 'backward $\\leftarrow$',
+      kind: 'verdict',
       yes: 'yes',
       no: 'no',
-      run: 'Run',
-      stop: 'Stop',
-      pre: { all: 'All', noBase: 'No base', gap: 'Gap', even: 'Even' },
-      aria2: 'Numbers 0 to 15; blue cells are elements of the set A',
-      cell: (k, on) => k + (on ? ' — in A' : ' — not in A'),
-      okAll: 'Both (a) and (b) hold — by axiom VII the set A contains every number. “Run” knocks down all dominoes.',
-      noA: 'Condition (a) fails: 0 is not in A. The step may hold (e.g. for A = {n | n ≥ 3}), but the chain has nowhere to start.',
-      noB: (k) => 'Condition (b) fails: ' + k + ' ∈ A, but ' + (k + 1) + ' ∉ A. The wave from zero stops at ' + (k + 1) + '.',
-      wave: (k) => 'The wave from zero reached ' + k + '. ',
-      waveAll: 'The wave from zero went through the whole range. ',
-      hint2: 'Click a cell to put the number into A or take it out.',
+      iso: 'isomorphism',
+      mono: 'monomorphism',
+      hom: 'homomorphism',
+      none: 'not a homomorphism',
+      sysA: 'system ⟨A, R⟩',
+      sysB: 'system ⟨B, S⟩',
+      nodeAria: (side, x) => (side === 'A' ? 'Element of A: ' : 'Element of B: ') + x,
+      pickHint: 'Click an element on the left, then its image on the right.',
+      picked: (x) => x + ' selected — now click its image on the right.',
+      fwdBad: (x, y, hx, hy) => 'Forward fails: ' + x + ' → ' + y + ' is in R, but ' + hx + ' → ' + hy + ' is not in S. ',
+      backBad: (x, y, hx, hy) => 'Backward fails: ' + hx + ' → ' + hy + ' is in S, but ' + x + ' → ' + y + ' is not in R. ',
+      notInj: (x, y, v) => 'Not injective: h(' + x + ') = h(' + y + ') = ' + v + '. ',
+      notOnto: (v) => 'Not onto: ' + v + ' is nobody’s image. ',
+      verdict: {
+        iso: 'Verdict: isomorphism — a bijection preserving the relation both ways.',
+        mono: 'Verdict: monomorphism (embedding), not an isomorphism.',
+        homBij: 'Verdict: a one-to-one homomorphism that is not an isomorphism — as in Exercise 2.',
+        hom: 'Verdict: homomorphism — arrows go to arrows, but not conversely.',
+        none: 'Verdict: not a homomorphism — some arrow is mapped to a non-arrow.',
+      },
+      n: 'elements $n$',
+      close: 'Close',
+      clear: 'Clear',
+      all: 'All subsystems',
+      size: '$|C|$',
+      closed: 'closed',
+      pairs: 'pairs in $\\leqslant | C$',
+      subs: 'subsystems',
+      tableAria: 'Addition table restricted to C',
+      clockAria: 'Elements of Z_n: click to add to C or remove',
+      elAria: (a, on) => 'Element ' + a + (on ? ', in C' : ', not in C'),
+      empty: 'C is empty — a system needs a nonempty carrier. Click elements on the circle.',
+      closedYes: (c) => 'C = ' + c + ' is closed under +: the restriction + | C is an operation on C, and ⟨C, +, ≤⟩ is a subsystem. ',
+      closedNo: (a, b, s, c) => 'C = ' + c + ' is not closed: ' + a + ' + ' + b + ' = ' + s + ' ∉ C (red cells). No subsystem on C. ',
+      zero: 'Note: every nonempty closed C contains 0.',
+      list: (n, arr) => 'All nonempty closed subsets of Z_' + n + ' (' + arr.length + '): ' + arr.join(', ') + '.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      title1: 'Tayoqchalardan so‘zlar: qo‘shish va ko‘paytirish',
-      title2: 'Induksiya aksiomasi: barcha domino toshlari yiqiladimi',
-      m: '$m$ so‘z',
-      n: '$n$ so‘z',
-      op: 'Amal',
-      sticks: (k) => (k === 0 ? '0* (bo‘sh)' : k + ' ta tayoqcha'),
-      inM: '$m$ dagi tayoqchalar',
-      inN: '$n$ dagi tayoqchalar',
-      inR: 'natijada',
-      aria1: 'm, n so‘zlar va amal natijasi tayoqchalar bilan yozilgan',
-      addHead: (m, n, r) => 'Yig‘indi: n so‘z m so‘zning o‘ng tomoniga yozilgan, tayoqchalar ' + m + ' + ' + n + ' = ' + r + '. Qadamma-qadam (tayoqchalar soni): ',
-      mulHead: (m, n, r) => 'Ko‘paytma: m so‘z ' + n + ' marta takrorlangan, tayoqchalar ' + m + ' · ' + n + ' = ' + r + '. Qadamma-qadam (tayoqchalar soni): ',
-      addBase: (m) => 'm ⊕ 0* = m (' + m + ')',
-      addStep: (k, prev, r) => 'm ⊕ ' + k + ' = (m ⊕ ' + (k - 1) + ')| = ' + prev + ' + 1 = ' + r,
-      mulBase: 'm ⊙ 0* = 0* (0)',
-      mulStep: (k, prev, m, r) => 'm ⊙ ' + k + ' = (m ⊙ ' + (k - 1) + ') ⊕ m = ' + prev + ' + ' + m + ' = ' + r,
-      a: '(a) $0 \\in A$',
-      b: '(b) $n \\in A \\Rightarrow n + 1 \\in A$',
-      full: '$A$ — butun kesma',
+      title1: 'Gomomorfizm, monomorfizm yoki izomorfizm?',
+      title2: '$\\langle \\mathbb{Z}_n, +, \\leqslant\\rangle$ qism sistemalari',
+      preset: 'Misol',
+      presets: { ex2: '2-mashq', order: 'Tartib', bins: 'Savatlar', cycle: 'Sikl' },
+      inj: 'inyektiv',
+      onto: '«ustiga»',
+      fwd: 'oldinga $\\rightarrow$',
+      back: 'orqaga $\\leftarrow$',
+      kind: 'xulosa',
       yes: 'ha',
       no: 'yo‘q',
-      run: 'Boshlash',
-      stop: 'To‘xtatish',
-      pre: { all: 'Hammasi', noBase: 'Bazasiz', gap: 'Uzilish', even: 'Juftlar' },
-      aria2: '0 dan 15 gacha sonlar; ko‘k kataklar — A to‘plam elementlari',
-      cell: (k, on) => k + (on ? ' — A da' : ' — A da emas'),
-      okAll: '(a) va (b) bajarilgan — VII aksiomaga ko‘ra A barcha sonlarni o‘z ichiga oladi. «Boshlash» barcha toshlarni yiqitadi.',
-      noA: '(a) buzilgan: 0 A ga kirmaydi. Qadam to‘g‘ri bo‘lishi mumkin (masalan, A = {n | n ≥ 3} uchun), lekin zanjir boshlanmaydi.',
-      noB: (k) => '(b) buzilgan: ' + k + ' ∈ A, lekin ' + (k + 1) + ' ∉ A. Noldan boshlangan to‘lqin ' + (k + 1) + ' sonida to‘xtaydi.',
-      wave: (k) => 'Noldan boshlangan to‘lqin ' + k + ' soniga yetdi. ',
-      waveAll: 'Noldan boshlangan to‘lqin butun kesmadan o‘tdi. ',
-      hint2: 'Sonni A ga qo‘shish yoki chiqarish uchun katakni bosing.',
+      iso: 'izomorfizm',
+      mono: 'monomorfizm',
+      hom: 'gomomorfizm',
+      none: 'gomomorfizm emas',
+      sysA: '⟨A, R⟩ sistema',
+      sysB: '⟨B, S⟩ sistema',
+      nodeAria: (side, x) => (side === 'A' ? 'A elementi: ' : 'B elementi: ') + x,
+      pickHint: 'Chapdagi elementni, so‘ng o‘ngdagi uning obrazini bosing.',
+      picked: (x) => x + ' tanlandi — endi o‘ngdagi obrazini bosing.',
+      fwdBad: (x, y, hx, hy) => 'Oldinga buzilgan: ' + x + ' → ' + y + ' R da, lekin ' + hx + ' → ' + hy + ' S da emas. ',
+      backBad: (x, y, hx, hy) => 'Orqaga buzilgan: ' + hx + ' → ' + hy + ' S da, lekin ' + x + ' → ' + y + ' R da emas. ',
+      notInj: (x, y, v) => 'Inyektiv emas: h(' + x + ') = h(' + y + ') = ' + v + '. ',
+      notOnto: (v) => '«Ustiga» emas: ' + v + ' hech kimning obrazi emas. ',
+      verdict: {
+        iso: 'Xulosa: izomorfizm — munosabatni ikki tomonga saqlaydigan biyeksiya.',
+        mono: 'Xulosa: monomorfizm (joylashtirish), lekin izomorfizm emas.',
+        homBij: 'Xulosa: o‘zaro bir qiymatli gomomorfizm, lekin izomorfizm emas — 2-mashqdagidek.',
+        hom: 'Xulosa: gomomorfizm — strelkalar strelkalarga o‘tadi, teskarisi esa bajarilmaydi.',
+        none: 'Xulosa: gomomorfizm emas — obrazi strelka bo‘lmagan strelka bor.',
+      },
+      n: 'elementlar $n$',
+      close: 'Yopish',
+      clear: 'Tozalash',
+      all: 'Barcha qism sistemalar',
+      size: '$|C|$',
+      closed: 'yopiq',
+      pairs: '$\\leqslant | C$ dagi juftlar',
+      subs: 'qism sistemalar',
+      tableAria: 'C to‘plamga cheklangan qo‘shish jadvali',
+      clockAria: 'Z_n elementlari: C ga qo‘shish yoki olib tashlash uchun bosing',
+      elAria: (a, on) => a + ' element' + (on ? ', C da' : ', C da emas'),
+      empty: 'C bo‘sh — sistemaning asosiy to‘plami bo‘sh bo‘lmasligi kerak. Doiradagi elementlarni bosing.',
+      closedYes: (c) => 'C = ' + c + ' + ga nisbatan yopiq: + | C cheklanishi C dagi amal, ⟨C, +, ≤⟩ — qism sistema. ',
+      closedNo: (a, b, s, c) => 'C = ' + c + ' yopiq emas: ' + a + ' + ' + b + ' = ' + s + ' ∉ C (qizil kataklar). C da qism sistema yo‘q. ',
+      zero: 'E’tibor bering: har bir bo‘sh bo‘lmagan yopiq C 0 ni o‘z ichiga oladi.',
+      list: (n, arr) => 'Z_' + n + ' ning barcha bo‘sh bo‘lmagan yopiq qism to‘plamlari (' + arr.length + ' ta): ' + arr.join(', ') + '.',
     },
   });
 
-  /* ---------- Рисунок 1: слова из палочек ---------- */
-
-  /** Шаги вычисления по рекурсии (аксиомы III–IV и V–VI в модели N*): массив строк. */
-  function steps(op, m, n) {
-    const out = [];
-    if (op === 'add') {
-      out.push(T.addBase(m));
-      for (let k = 1; k <= n; k++) out.push(T.addStep(k, m + k - 1, m + k));
-    } else {
-      out.push(T.mulBase);
-      for (let k = 1; k <= n; k++) out.push(T.mulStep(k, m * (k - 1), m, m * k));
-    }
-    return out;
-  }
-
-  MC.widget('stick-words', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
-    const st = { m: cfg.m != null ? cfg.m : 2, n: cfg.n != null ? cfg.n : 3, op: cfg.op || 'add' };
-    const opSeg = F.seg([{ value: 'add', label: '$m \\oplus n$' }, { value: 'mul', label: '$m \\odot n$' }], st.op, (v) => {
-      st.op = v;
-      draw();
-    }, T.op);
-    const mS = F.slider({ label: T.m, min: 0, max: 6, step: 1, value: st.m, fmt: (v) => T.sticks(Math.round(v)), oninput: (v) => {
-      st.m = Math.round(v);
-      draw();
-    } });
-    const nS = F.slider({ label: T.n, min: 0, max: 6, step: 1, value: st.n, fmt: (v) => T.sticks(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
-      draw();
-    } });
-    fig.controls.append(opSeg.el, mS.el, nS.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'm', label: T.inM },
-      { key: 'n', label: T.inN },
-      { key: 'r', label: T.inR },
-    ]);
-
-    let svg = null;
-    function draw() {
-      const { m, n, op } = st;
-      const X0 = 92;
-      const dx = 13;
-      const gap = 10;
-      const rowH = 64;
-      // результат: список палочек [x-смещение, цвет]
-      const res = [];
-      let x = 0;
-      if (op === 'add') {
-        for (let i = 0; i < m; i++, x += dx) res.push([x, 'var(--accent)']);
-        if (m && n) x += 4;
-        for (let i = 0; i < n; i++, x += dx) res.push([x, 'var(--warm)']);
-      } else {
-        for (let c = 0; c < n; c++) {
-          for (let i = 0; i < m; i++, x += dx) res.push([x, 'var(--accent)']);
-          if (m) x += gap;
-        }
-      }
-      const W = Math.max(X0 + Math.max(x, 6 * dx) + 24, 320);
-      const H = rowH * 3 + 12;
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': T.aria1 });
-      svg.style.maxWidth = W + 'px';
-      svg.style.width = '100%';
-      const label = (y, txt) => svg.appendChild(S('text', { class: 'cv corner', x: X0 / 2, y }, txt));
-      const stick = (sx, y, color, under) => {
-        const ln = S('line', { x1: sx, y1: y - 18, x2: sx, y2: y + 18 });
-        ln.style.stroke = color;
-        ln.style.strokeWidth = '3';
-        ln.style.strokeLinecap = 'round';
-        svg.appendChild(ln);
-        if (under) {
-          const u = S('line', { x1: sx - 5, y1: y + 25, x2: sx + 5, y2: y + 25 });
-          u.style.stroke = 'var(--fg4)';
-          u.style.strokeWidth = '1.5';
-          svg.appendChild(u);
-        }
-      };
-      const empty = (y) => svg.appendChild(S('text', { class: 'cv ch', x: X0 + 18, y }, '0*'));
-      const y1 = rowH / 2 + 4;
-      const y2 = y1 + rowH;
-      const y3 = y2 + rowH;
-      label(y1, 'm');
-      label(y2, 'n');
-      label(y3, op === 'add' ? 'm ⊕ n' : 'm ⊙ n');
-      if (m) for (let i = 0; i < m; i++) stick(X0 + 6 + i * dx, y1, 'var(--accent)');
-      else empty(y1);
-      if (n) for (let i = 0; i < n; i++) stick(X0 + 6 + i * dx, y2, 'var(--warm)');
-      else empty(y2);
-      const sep = S('line', { x1: X0 - 10, y1: y2 + rowH / 2 - 2, x2: W - 10, y2: y2 + rowH / 2 - 2 });
-      sep.style.stroke = 'var(--line)';
-      svg.appendChild(sep);
-      if (res.length) res.forEach(([sx, col]) => stick(X0 + 6 + sx, y3, col));
-      else empty(y3);
-      fig.plot.appendChild(svg);
-      const r = op === 'add' ? m + n : m * n;
-      ro.set('m', String(m));
-      ro.set('n', String(n));
-      ro.set('r', String(r), 'accent');
-      fig.note.textContent = (op === 'add' ? T.addHead(m, n, r) : T.mulHead(m, n, r)) + steps(op, m, n).join('; ') + '.';
-    }
-    draw();
-  });
-
-  /* ---------- Рисунок 2: аксиома индукции на отрезке 0…15 ---------- */
-  const N = 16;
-  const PRE = {
-    all: () => true,
-    noBase: (k) => k >= 3,
-    gap: (k) => k !== 6,
-    even: (k) => k % 2 === 0,
+  /* ---------- Рисунок 1: отображение между системами с одним бинарным отношением ---------- */
+  const le = (xs) => {
+    const r = [];
+    xs.forEach((a, i) => xs.forEach((b, j) => { if (i <= j) r.push([i, j]); }));
+    return r;
+  };
+  const SYS = {
+    ex2: { A: ['1', '2', '3'], R: [], B: ['1', '2', '3'], S: [[1, 0], [2, 0], [2, 1]], h: [0, 1, 2] },
+    order: { A: ['1', '2', '3'], R: le(['1', '2', '3']), B: ['0', '1', '2', '3'], S: le(['0', '1', '2', '3']), h: [1, 2, 3] },
+    bins: { A: ['1', '2', '3', '4'], R: le(['1', '2', '3', '4']), B: ['0', '1'], S: le(['0', '1']), h: [0, 0, 1, 1] },
+    cycle: { A: ['0', '1', '2'], R: [[0, 1], [1, 2], [2, 0]], B: ['a', 'b', 'c'], S: [[0, 1], [1, 2], [2, 0]], h: [0, 1, 2] },
   };
 
-  /** Условия аксиомы VII на отрезке: base — 0 ∈ A; brk — первое n ≤ 14 с n ∈ A, n + 1 ∉ A (или −1); reach — докуда дошла волна. */
-  function analyse(A) {
-    const base = !!A[0];
-    let brk = -1;
-    for (let k = 0; k < N - 1; k++) if (A[k] && !A[k + 1]) { brk = k; break; }
-    let reach = -1;
-    while (reach + 1 < N && A[reach + 1]) reach++;
-    return { base, brk, reach, full: A.every(Boolean) };
+  /** Свойства отображения h по определениям Куликова (§ 5). */
+  function analyseMap(sys, h) {
+    const nA = sys.A.length;
+    const nB = sys.B.length;
+    const inR = (x, y) => sys.R.some(([a, b]) => a === x && b === y);
+    const inS = (u, v) => sys.S.some(([a, b]) => a === u && b === v);
+    let fwd = null;
+    let back = null;
+    for (let x = 0; x < nA; x++)
+      for (let y = 0; y < nA; y++) {
+        const r = inR(x, y);
+        const s = inS(h[x], h[y]);
+        if (r && !s && !fwd) fwd = [x, y];
+        if (s && !r && !back) back = [x, y];
+      }
+    let inj = null;
+    for (let x = 0; x < nA && !inj; x++) for (let y = x + 1; y < nA && !inj; y++) if (h[x] === h[y]) inj = [x, y];
+    const hit = new Set(h);
+    let onto = null;
+    for (let v = 0; v < nB; v++) if (!hit.has(v)) { onto = v; break; }
+    let kind;
+    if (fwd) kind = 'none';
+    else if (inj || back) kind = 'hom';
+    else if (onto !== null) kind = 'mono';
+    else kind = 'iso';
+    return { fwd, back, inj, onto, kind, inR, inS };
   }
 
-  MC.widget('induction-run', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
-    const st = { A: [], wave: -1 };
-    const fill = (f) => {
-      st.A = [];
-      for (let k = 0; k < N; k++) st.A.push(f(k) ? 1 : 0);
-      st.wave = -1;
-    };
-    fill(PRE[cfg.preset || 'all']);
-    const pl = F.player(() => {
-      if (st.wave + 1 < N && st.A[st.wave + 1]) {
-        st.wave++;
-        draw();
-        return true;
-      }
-      draw();
-      return false;
-    }, { interval: 220, onchange: (on) => { runBtn.textContent = on ? T.stop : T.run; } });
-    const runBtn = F.button(null, T.run, () => {
-      if (!pl.playing()) {
-        st.wave = -1;
-        draw();
-      }
-      pl.toggle();
-    });
-    const row = MC.h('div', { class: 'row' }, runBtn, ...Object.keys(PRE).map((k) => F.button(null, T.pre[k], () => {
-      pl.pause();
-      fill(PRE[k]);
-      draw();
-    })));
-    fig.controls.append(row);
+  MC.widget('system-maps', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+    const st = { key: cfg.preset || 'ex2', h: null, sel: null };
+    const keys = Object.keys(SYS);
+    const segP = F.seg(keys.map((k) => ({ value: k, label: T.presets[k] })), st.key, (v) => { st.key = v; reset(); }, T.preset);
+    fig.controls.append(segP.el);
     const ro = F.readout(fig.readout, [
-      { key: 'a', label: T.a },
-      { key: 'b', label: T.b },
-      { key: 'f', label: T.full },
+      { key: 'inj', label: T.inj },
+      { key: 'onto', label: T.onto },
+      { key: 'fwd', label: T.fwd },
+      { key: 'back', label: T.back },
+      { key: 'kind', label: T.kind },
     ]);
-
+    const W = 440;
+    const Hh = 300;
+    const R0 = 20;
     let svg = null;
+
+    function reset() {
+      st.h = SYS[st.key].h.slice();
+      st.sel = null;
+      draw();
+    }
+
+    function pos(n, cx) {
+      const gap = 62;
+      const y0 = 165 - ((n - 1) * gap) / 2;
+      return [...Array(n).keys()].map((i) => [cx, y0 + i * gap]);
+    }
+
+    /** Стрелка между вершинами столбца: дуга наружу (side = −1 — влево, +1 — вправо). */
+    function arrow(g, p, q, cls, side) {
+      const st2 = 'stroke-width: 1.75';
+      if (p === q) {
+        const [x, y] = p;
+        const ox = x + side * R0;
+        const d = 'M' + ox + ' ' + (y - 8) + ' C' + (ox + side * 34) + ' ' + (y - 30) + ' ' + (ox + side * 34) + ' ' + (y + 30) + ' ' + (ox + side * 2) + ' ' + (y + 8);
+        g.appendChild(S('path', { class: 'arrow ' + cls, d, style: st2 }));
+        g.appendChild(S('path', { class: 'arrow ' + cls, d: head(ox + side * 2, y + 8, -side * 1, 0.35), style: st2 }));
+        return;
+      }
+      const [x, y1] = p;
+      const y2 = q[1];
+      const span = Math.abs(y2 - y1);
+      const off = (y2 > y1 ? 34 : 58) + span * 0.32;
+      const mx = x + side * off * 2;
+      const my = (y1 + y2) / 2;
+      const a = Math.atan2(my - y1, mx - x);
+      const b = Math.atan2(my - y2, mx - x);
+      const sx = x + R0 * Math.cos(a);
+      const sy = y1 + R0 * Math.sin(a);
+      const ex = x + (R0 + 2) * Math.cos(b);
+      const ey = y2 + (R0 + 2) * Math.sin(b);
+      g.appendChild(S('path', { class: 'arrow ' + cls, d: 'M' + sx + ' ' + sy + ' Q' + mx + ' ' + my + ' ' + ex + ' ' + ey, style: st2 }));
+      g.appendChild(S('path', { class: 'arrow ' + cls, d: head(ex, ey, ex - mx, ey - my), style: st2 }));
+    }
+
+    function head(x, y, dx, dy) {
+      const l = Math.hypot(dx, dy);
+      const ux = dx / l;
+      const uy = dy / l;
+      const s = 8;
+      const p1 = [x - s * ux - s * 0.55 * uy, y - s * uy + s * 0.55 * ux];
+      const p2 = [x - s * ux + s * 0.55 * uy, y - s * uy - s * 0.55 * ux];
+      return 'M' + p1[0] + ' ' + p1[1] + ' L' + x + ' ' + y + ' L' + p2[0] + ' ' + p2[1];
+    }
+
+    function node(g, p, label, side, i, cls) {
+      const n = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.nodeAria(side, label) });
+      const c = S('circle', { cx: p[0], cy: p[1], r: R0, class: 'dot hollow' });
+      if (cls === 'sel') c.setAttribute('style', 'stroke: var(--accent); stroke-width: 3; fill: var(--accent-soft)');
+      else if (cls === 'miss') c.setAttribute('style', 'stroke: var(--warm); stroke-dasharray: 4 3');
+      n.appendChild(c);
+      n.appendChild(S('text', { class: 'cv', x: p[0], y: p[1] }, label));
+      const act = () => click(side, i);
+      n.addEventListener('click', act);
+      n.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          act();
+        }
+      });
+      g.appendChild(n);
+    }
+
+    function click(side, i) {
+      if (side === 'A') st.sel = st.sel === i ? null : i;
+      else if (st.sel !== null) {
+        st.h[st.sel] = i;
+        st.sel = null;
+      }
+      draw();
+    }
+
     function draw() {
-      const C = 52;
-      const cols = 8;
-      const W = C * cols;
-      const H = C * 2;
+      const sys = SYS[st.key];
+      const res = analyseMap(sys, st.h);
+      const PA = pos(sys.A.length, 160);
+      const PB = pos(sys.B.length, 300);
       if (svg) svg.remove();
-      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': T.aria2 });
-      svg.style.maxWidth = W + 'px';
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': T.title1 });
       svg.style.width = '100%';
-      for (let k = 0; k < N; k++) {
-        const cx = C * (k % cols);
-        const cy = C * Math.floor(k / cols);
-        const on = !!st.A[k];
-        const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cell(k, on) });
-        const r = S('rect', { class: 'cell' + (k <= st.wave ? ' on' : ''), x: cx + 3, y: cy + 3, width: C - 6, height: C - 6, rx: 4 });
-        if (on) r.style.fill = k <= st.wave ? 'var(--accent)' : 'var(--accent-soft)';
-        g.appendChild(r);
-        const t = S('text', { class: 'cv', x: cx + C / 2, y: cy + C / 2 }, String(k));
-        if (on) t.style.fill = k <= st.wave ? 'var(--bg)' : 'var(--accent)';
+      svg.style.maxWidth = '600px';
+      svg.style.display = 'block';
+      svg.style.margin = '0 auto';
+      svg.appendChild(S('text', { class: 'lbl ink', x: 160, y: 30, 'text-anchor': 'middle' }, T.sysA));
+      svg.appendChild(S('text', { class: 'lbl ink', x: 300, y: 30, 'text-anchor': 'middle' }, T.sysB));
+      const gm = S('g');
+      const ga = S('g');
+      const gn = S('g');
+      svg.append(gm, ga, gn);
+      // отображение h — пунктир
+      sys.A.forEach((_, x) => {
+        const p = PA[x];
+        const q = PB[st.h[x]];
+        gm.appendChild(S('line', { x1: p[0] + R0, y1: p[1], x2: q[0] - R0, y2: q[1], class: 'guide' }));
+      });
+      // стрелки R: синие, если образ — стрелка S; оранжевые — нарушение «вперёд»
+      sys.R.forEach(([x, y]) => arrow(ga, PA[x], PA[y], res.inS(st.h[x], st.h[y]) ? 'accent' : 'warm', -1));
+      // стрелки S: синие — образ стрелки R; оранжевые — между образами несвязанных; серые — вне образа
+      sys.S.forEach(([u, v]) => {
+        let img = false;
+        let bad = false;
+        sys.A.forEach((_, x) => sys.A.forEach((__, y) => {
+          if (st.h[x] === u && st.h[y] === v) {
+            if (res.inR(x, y)) img = true;
+            else bad = true;
+          }
+        }));
+        arrow(ga, PB[u], PB[v], bad ? 'warm' : img ? 'accent' : 'ink', 1);
+      });
+      const hit = new Set(st.h);
+      sys.A.forEach((a, i) => node(gn, PA[i], a, 'A', i, st.sel === i ? 'sel' : ''));
+      sys.B.forEach((b, i) => node(gn, PB[i], b, 'B', i, hit.has(i) ? '' : 'miss'));
+      fig.plot.appendChild(svg);
+
+      ro.set('inj', res.inj ? T.no : T.yes, res.inj ? 'warm' : 'accent');
+      ro.set('onto', res.onto !== null ? T.no : T.yes, res.onto !== null ? 'warm' : 'accent');
+      ro.set('fwd', res.fwd ? T.no : T.yes, res.fwd ? 'warm' : 'accent');
+      ro.set('back', res.back ? T.no : T.yes, res.back ? 'warm' : 'accent');
+      ro.set('kind', T[res.kind], res.kind === 'none' ? 'warm' : 'accent');
+
+      const A = sys.A;
+      const B = sys.B;
+      let s = '';
+      if (st.sel !== null) s += T.picked(A[st.sel]) + ' ';
+      if (res.fwd) s += T.fwdBad(A[res.fwd[0]], A[res.fwd[1]], B[st.h[res.fwd[0]]], B[st.h[res.fwd[1]]]);
+      if (res.back) s += T.backBad(A[res.back[0]], A[res.back[1]], B[st.h[res.back[0]]], B[st.h[res.back[1]]]);
+      if (res.inj) s += T.notInj(A[res.inj[0]], A[res.inj[1]], B[st.h[res.inj[0]]]);
+      if (res.onto !== null) s += T.notOnto(B[res.onto]);
+      const bij = !res.inj && res.onto === null;
+      s += res.kind === 'hom' && bij ? T.verdict.homBij : T.verdict[res.kind];
+      if (st.sel === null) s += ' ' + T.pickHint;
+      fig.note.textContent = s;
+    }
+
+    reset();
+  });
+
+  /* ---------- Рисунок 2: подсистемы ⟨Z_n, +, ≤⟩ ---------- */
+  const closure = (C, n) => {
+    const out = new Set(C);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const a of [...out]) for (const b of [...out]) {
+        const s = (a + b) % n;
+        if (!out.has(s)) {
+          out.add(s);
+          grew = true;
+        }
+      }
+    }
+    return out;
+  };
+  function closedSubsets(n) {
+    const res = [];
+    for (let m = 1; m < 1 << n; m++) {
+      const C = [];
+      for (let i = 0; i < n; i++) if (m & (1 << i)) C.push(i);
+      const set = new Set(C);
+      if (C.every((a) => C.every((b) => set.has((a + b) % n)))) res.push(C);
+    }
+    return res;
+  }
+
+  MC.widget('subsystems', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+    const st = { n: cfg.n || 6, C: new Set(cfg.C || [2, 4]), list: false };
+    const nS = F.slider({ label: T.n, min: 2, max: 12, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.C = new Set([...st.C].filter((a) => a < st.n));
+      st.list = false;
+      draw();
+    } });
+    const bClose = F.button(null, T.close, () => { st.C = closure(st.C, st.n); draw(); });
+    const bClear = F.button(null, T.clear, () => { st.C = new Set(); st.list = false; draw(); });
+    const bAll = F.button(null, T.all, () => { st.list = !st.list; draw(); });
+    fig.controls.append(nS.el, H('div', { class: 'seg-row', style: 'display: flex; flex-wrap: wrap; gap: 8px' }, bClose, bClear, bAll));
+    const ro = F.readout(fig.readout, [
+      { key: 'size', label: T.size },
+      { key: 'closed', label: T.closed },
+      { key: 'pairs', label: T.pairs },
+      { key: 'subs', label: T.subs },
+    ]);
+    const box = H('div', { style: 'display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center' });
+    fig.plot.appendChild(box);
+    const setTxt = (arr) => '{' + arr.join(', ') + '}';
+
+    function draw() {
+      const n = st.n;
+      const C = [...st.C].sort((a, b) => a - b);
+      box.replaceChildren();
+      // круг-циферблат Z_n
+      const D = 250;
+      const clock = S('svg', { class: 'pl', viewBox: '0 0 ' + D + ' ' + D, role: 'group', 'aria-label': T.clockAria });
+      clock.style.width = '100%';
+      clock.style.maxWidth = D + 'px';
+      clock.appendChild(S('circle', { cx: D / 2, cy: D / 2, r: 92, class: 'guide' }));
+      for (let a = 0; a < n; a++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * a) / n;
+        const x = D / 2 + 92 * Math.cos(ang);
+        const y = D / 2 + 92 * Math.sin(ang);
+        const on = st.C.has(a);
+        const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-pressed': String(on), 'aria-label': T.elAria(a, on) });
+        const c = S('circle', { cx: x, cy: y, r: 18, class: 'dot hollow' });
+        if (on) c.setAttribute('style', 'fill: var(--accent); stroke: var(--accent)');
+        g.appendChild(c);
+        const t = S('text', { class: 'cv', x, y }, String(a));
+        if (on) t.style.fill = 'var(--card)';
         g.appendChild(t);
-        const flip = () => {
-          pl.pause();
-          st.A[k] = on ? 0 : 1;
-          st.wave = -1;
+        const act = () => {
+          if (st.C.has(a)) st.C.delete(a);
+          else st.C.add(a);
           draw();
         };
-        g.addEventListener('click', flip);
+        g.addEventListener('click', act);
         g.addEventListener('keydown', (ev) => {
           if (ev.key === 'Enter' || ev.key === ' ') {
             ev.preventDefault();
-            flip();
+            act();
           }
         });
-        svg.appendChild(g);
+        clock.appendChild(g);
       }
-      fig.plot.appendChild(svg);
-      const a = analyse(st.A);
-      ro.set('a', a.base ? T.yes : T.no, a.base ? 'accent' : 'warm');
-      ro.set('b', a.brk < 0 ? T.yes : T.no, a.brk < 0 ? 'accent' : 'warm');
-      ro.set('f', a.full ? T.yes : T.no, a.full ? 'accent' : 'warm');
-      let s = '';
-      if (st.wave >= 0) s += st.wave === N - 1 ? T.waveAll : T.wave(st.wave);
-      if (!a.base) s += T.noA + ' ';
-      else if (a.brk >= 0) s += T.noB(a.brk) + ' ';
-      else if (a.full) s += T.okAll + ' ';
-      fig.note.textContent = s + T.hint2;
+      box.appendChild(clock);
+
+      // таблица + | C
+      let bad = null;
+      const k = C.length;
+      if (k) {
+        const cell = k > 8 ? 30 : 36;
+        const size = cell * (k + 1);
+        const tab = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
+        tab.style.width = '100%';
+        tab.style.maxWidth = size + 'px';
+        const txt = (x, y, s, cls) => {
+          const t = S('text', { class: cls, x: x + cell / 2, y: y + cell / 2 }, s);
+          if (cell < 36) t.style.fontSize = '15px';
+          tab.appendChild(t);
+        };
+        txt(0, 0, '+', 'cv corner');
+        C.forEach((a, i) => {
+          txt(cell * (i + 1), 0, String(a), 'cv ch');
+          txt(0, cell * (i + 1), String(a), 'cv ch');
+        });
+        C.forEach((a, i) => C.forEach((b, j) => {
+          const s = (a + b) % n;
+          const out = !st.C.has(s);
+          if (out && !bad) bad = [a, b, s];
+          tab.appendChild(S('rect', { class: 'cell' + (out ? ' bad' : ''), x: cell * (j + 1) + 2, y: cell * (i + 1) + 2, width: cell - 4, height: cell - 4, rx: 4 }));
+          txt(cell * (j + 1), cell * (i + 1), String(s), out ? 'cv bad' : 'cv');
+        }));
+        box.appendChild(tab);
+      }
+
+      const all = closedSubsets(n);
+      ro.set('size', String(k));
+      ro.set('closed', !k ? '—' : bad ? T.no : T.yes, !k ? '' : bad ? 'warm' : 'accent');
+      ro.set('pairs', String((k * (k + 1)) / 2));
+      ro.set('subs', String(all.length));
+      let s;
+      if (!k) s = T.empty;
+      else if (bad) s = T.closedNo(bad[0], bad[1], bad[2], setTxt(C));
+      else s = T.closedYes(setTxt(C)) + T.zero;
+      if (st.list) s += ' ' + T.list(n, all.map(setTxt));
+      fig.note.textContent = s;
     }
+
     draw();
   });
 
-  if (typeof module !== 'undefined') module.exports = { steps, analyse, PRE };
+  /* Для проверок в node: та же логика без DOM. */
+  if (typeof module !== 'undefined') module.exports = { analyseMap, SYS, closedSubsets, closure };
 })();

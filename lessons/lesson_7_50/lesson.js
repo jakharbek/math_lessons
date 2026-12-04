@@ -1,285 +1,463 @@
-/* Урок 7.50 «Циклические группы» (Куликов, гл. 10, § 3):
- * рисунок 1 «Кратные элемента на окружности» — элементы Z_n по кругу, кратные k̄ до первого возвращения в 0̄,
- *   порядок O(k̄) = n/gcd(n, k) и признак образующего (теорема 3.1, следствие 3.4, пример 3);
- * рисунок 2 «Подгруппы циклической группы» — схема делителей n (подгруппа порядка d = ⟨(n/d)‾⟩) и элементы
- *   выбранной подгруппы на окружности (теорема 3.7, упражнения 2 и 3). */
+/* Урок 7.50 «Подгруппы и смежные классы» (Куликов, гл. 10, § 2):
+ * рисунок 1 — левые трансляции t_a(x) = ax и их композиция (теорема Кэли);
+ * рисунок 2 — разбиение группы на правые (левые) смежные классы и |G| = |H|·k (теорема Лагранжа). */
 (function () {
   'use strict';
-  const U = MC.util;
   const F = MC.fig;
+  const S = MC.svg;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Кратные элемента $\\bar{k}$ в группе $\\mathfrak{Z}_n$ и его порядок',
-      t2: 'Подгруппы циклической группы $\\mathfrak{Z}_n$: по одной на каждый делитель $n$',
-      aria1: 'Элементы группы Z_n на окружности и кратные выбранного элемента до возвращения в нуль',
-      aria2: 'Схема делителей n и элементы выбранной подгруппы на окружности',
-      n: 'порядок группы $n$', k: 'элемент $\\bar{k}$', nSeg: '$n$', dSeg: 'порядок $d$',
-      step: 'Шаг', all: 'Все кратные',
-      ord: '$\\mathscr{O}(\\bar{k})$', gcd: '$\\gcd(n, k)$', mult: 'кратные', gen: 'образующий?',
-      yes: 'да', no: 'нет',
-      sd: 'порядок $d$', sg: 'образующие', se: 'элементы', sc: 'подгрупп в $\\mathfrak{Z}_n$',
-      noteOrbit: (k, n, g, m) => 'Кратные $\\bar{' + k + '}$ возвращаются в $\\bar{0}$ впервые на шаге ' + m + ': $\\mathscr{O}(\\bar{' + k + '}) = ' + n + '/\\gcd(' + n + ', ' + k + ') = ' + n + '/' + g + ' = ' + m + '$. ' + (m === n ? 'Пройдены все точки — $\\bar{' + k + '}$ образующий элемент $\\mathfrak{Z}_{' + n + '}$.' : 'Пройдены точки: ' + m + ' из ' + n + ', поэтому $\\bar{' + k + '}$ не образующий; его кратные — подгруппа порядка ' + m + '.'),
-      noteZero: 'Элемент $\\bar{0}$ — нейтральный: $1 \\cdot \\bar{0} = \\bar{0}$, его порядок $1$.',
-      notePart: (j, m) => 'Показано кратных: ' + j + ' из ' + m + '. Нажимайте «Шаг».',
-      noteSub: (d, n, s, divs) => 'Подгруппа порядка ' + d + ' — это $\\langle \\overline{' + s + '} \\rangle$, кратные $\\overline{' + s + '}$ ($' + s + ' = ' + n + '/' + d + '$). Её подгруппы — подгруппы порядков ' + divs + ' (делители ' + d + '), они выделены на схеме.',
-      more: (c) => ' и ещё ' + c,
+      title1: 'Левые трансляции $t_a(x) = ax$',
+      title2: 'Смежные классы и теорема Лагранжа',
+      group: 'Группа',
+      elA: 'элемент $a$',
+      elB: 'элемент $b$',
+      showComp: 'Показать $t_a \\circ t_b$',
+      ta: '$t_a(e)$',
+      fixed: 'неподвижных точек',
+      ab: '$ab$',
+      agree: '$t_a \\circ t_b = t_{ab}$',
+      yes: 'да',
+      no: 'нет',
+      dash: '—',
+      aria1: 'Схема левой трансляции группы',
+      note1: (a, cnt) => 'Стрелки ведут каждый элемент $x$ в $' + a + '\\cdot x$. Каждый элемент нижнего ряда получен ровно один раз — $t_{' + a + '}$ есть подстановка. ' + (cnt ? 'Неподвижных точек нет: $ax = x$ только при $a = e$.' : 'Это тождественная подстановка $t_e = i_G$.'),
+      note1c: (a, b, ab) => 'Сначала $t_{' + b + '}$ (верхние стрелки), потом $t_{' + a + '}$ (нижние): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. Итог совпадает с $t_{' + ab + '}$, так как $' + a + '\\cdot ' + b + ' = ' + ab + '$ — формула (1) предложения 2.2.',
+      sub: 'Подгруппа $H$',
+      side: 'Классы',
+      right: 'правые $Hg$',
+      left: 'левые $gH$',
+      ordG: '$|G|$',
+      ordH: '$|H|$',
+      k: 'классов $k$',
+      prod: '$|H| \\cdot k$',
+      same: 'левые = правые',
+      aria2: 'Разбиение группы на смежные классы',
+      note2: (list, n, m, k, same) => 'Классы: ' + list + '. Каждый класс состоит из ' + m + ' элементов, классы не пересекаются и покрывают группу: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Левые и правые классы по этой подгруппе совпадают.' : 'Левые классы по этой подгруппе отличаются от правых — переключите сторону и сравните.'),
+      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Multiples of an element $\\bar{k}$ of the group $\\mathfrak{Z}_n$ and its order',
-      t2: 'Subgroups of the cyclic group $\\mathfrak{Z}_n$: one for each divisor of $n$',
-      aria1: 'Elements of the group Z_n on a circle and the multiples of the chosen element until the return to zero',
-      aria2: 'Divisor diagram of n and the elements of the chosen subgroup on a circle',
-      n: 'group order $n$', k: 'element $\\bar{k}$', nSeg: '$n$', dSeg: 'order $d$',
-      step: 'Step', all: 'All multiples',
-      ord: '$\\mathscr{O}(\\bar{k})$', gcd: '$\\gcd(n, k)$', mult: 'multiples', gen: 'generator?',
-      yes: 'yes', no: 'no',
-      sd: 'order $d$', sg: 'generators', se: 'elements', sc: 'subgroups of $\\mathfrak{Z}_n$',
-      noteOrbit: (k, n, g, m) => 'The multiples of $\\bar{' + k + '}$ first return to $\\bar{0}$ at step ' + m + ': $\\mathscr{O}(\\bar{' + k + '}) = ' + n + '/\\gcd(' + n + ', ' + k + ') = ' + n + '/' + g + ' = ' + m + '$. ' + (m === n ? 'All points are visited — $\\bar{' + k + '}$ generates $\\mathfrak{Z}_{' + n + '}$.' : 'Visited points: ' + m + ' of ' + n + ', so $\\bar{' + k + '}$ is not a generator; its multiples form a subgroup of order ' + m + '.'),
-      noteZero: 'The element $\\bar{0}$ is neutral: $1 \\cdot \\bar{0} = \\bar{0}$, its order is $1$.',
-      notePart: (j, m) => 'Multiples shown: ' + j + ' of ' + m + '. Press “Step”.',
-      noteSub: (d, n, s, divs) => 'The subgroup of order ' + d + ' is $\\langle \\overline{' + s + '} \\rangle$, the multiples of $\\overline{' + s + '}$ ($' + s + ' = ' + n + '/' + d + '$). Its subgroups have orders ' + divs + ' (the divisors of ' + d + '); they are highlighted in the diagram.',
-      more: (c) => ' and ' + c + ' more',
+      title1: 'Left translations $t_a(x) = ax$',
+      title2: 'Cosets and Lagrange’s theorem',
+      group: 'Group',
+      elA: 'element $a$',
+      elB: 'element $b$',
+      showComp: 'Show $t_a \\circ t_b$',
+      ta: '$t_a(e)$',
+      fixed: 'fixed points',
+      ab: '$ab$',
+      agree: '$t_a \\circ t_b = t_{ab}$',
+      yes: 'yes',
+      no: 'no',
+      dash: '—',
+      aria1: 'Diagram of a left translation of a group',
+      note1: (a, cnt) => 'The arrows send every element $x$ to $' + a + '\\cdot x$. Every element of the lower row is hit exactly once — $t_{' + a + '}$ is a permutation. ' + (cnt ? 'There are no fixed points: $ax = x$ only for $a = e$.' : 'This is the identity permutation $t_e = i_G$.'),
+      note1c: (a, b, ab) => 'First $t_{' + b + '}$ (upper arrows), then $t_{' + a + '}$ (lower arrows): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. The result equals $t_{' + ab + '}$ because $' + a + '\\cdot ' + b + ' = ' + ab + '$ — formula (1) of proposition 2.2.',
+      sub: 'Subgroup $H$',
+      side: 'Cosets',
+      right: 'right $Hg$',
+      left: 'left $gH$',
+      ordG: '$|G|$',
+      ordH: '$|H|$',
+      k: 'cosets $k$',
+      prod: '$|H| \\cdot k$',
+      same: 'left = right',
+      aria2: 'Partition of a group into cosets',
+      note2: (list, n, m, k, same) => 'Cosets: ' + list + '. Each coset has ' + m + ' elements; the cosets are disjoint and cover the group: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Left and right cosets of this subgroup coincide.' : 'Left cosets of this subgroup differ from the right ones — switch the side and compare.'),
+      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: '$\\mathfrak{Z}_n$ gruppadagi $\\bar{k}$ elementning karralilari va tartibi',
-      t2: '$\\mathfrak{Z}_n$ siklik gruppaning qism gruppalari: $n$ ning har bir bo‘luvchisiga bittadan',
-      aria1: 'Z_n gruppa elementlari aylanada va tanlangan elementning nolga qaytguncha karralilari',
-      aria2: 'n bo‘luvchilari sxemasi va tanlangan qism gruppa elementlari aylanada',
-      n: 'gruppa tartibi $n$', k: '$\\bar{k}$ element', nSeg: '$n$', dSeg: '$d$ tartib',
-      step: 'Qadam', all: 'Barcha karralilar',
-      ord: '$\\mathscr{O}(\\bar{k})$', gcd: '$\\gcd(n, k)$', mult: 'karralilar', gen: 'yasovchimi?',
-      yes: 'ha', no: 'yo‘q',
-      sd: '$d$ tartib', sg: 'yasovchilar', se: 'elementlar', sc: '$\\mathfrak{Z}_n$ dagi qism gruppalar',
-      noteOrbit: (k, n, g, m) => '$\\bar{' + k + '}$ ning karralilari $\\bar{0}$ ga birinchi marta ' + m + '-qadamda qaytadi: $\\mathscr{O}(\\bar{' + k + '}) = ' + n + '/\\gcd(' + n + ', ' + k + ') = ' + n + '/' + g + ' = ' + m + '$. ' + (m === n ? 'Barcha nuqtalar o‘tildi — $\\bar{' + k + '}$ element $\\mathfrak{Z}_{' + n + '}$ ni yasaydi.' : 'O‘tilgan nuqtalar: ' + n + ' tadan ' + m + ' ta, shuning uchun $\\bar{' + k + '}$ yasovchi emas; uning karralilari ' + m + '-tartibli qism gruppa.'),
-      noteZero: '$\\bar{0}$ element neytral: $1 \\cdot \\bar{0} = \\bar{0}$, uning tartibi $1$.',
-      notePart: (j, m) => 'Ko‘rsatilgan karralilar: ' + m + ' tadan ' + j + ' ta. «Qadam» tugmasini bosing.',
-      noteSub: (d, n, s, divs) => d + '-tartibli qism gruppa — $\\langle \\overline{' + s + '} \\rangle$, $\\overline{' + s + '}$ ning karralilari ($' + s + ' = ' + n + '/' + d + '$). Uning qism gruppalari tartiblari ' + divs + ' (' + d + ' ning bo‘luvchilari), ular sxemada ajratilgan.',
-      more: (c) => ' va yana ' + c + ' ta',
+      title1: 'Chap siljitishlar $t_a(x) = ax$',
+      title2: 'Qo‘shni sinflar va Lagranj teoremasi',
+      group: 'Guruh',
+      elA: '$a$ element',
+      elB: '$b$ element',
+      showComp: '$t_a \\circ t_b$ ni ko‘rsatish',
+      ta: '$t_a(e)$',
+      fixed: 'qo‘zg‘almas nuqtalar',
+      ab: '$ab$',
+      agree: '$t_a \\circ t_b = t_{ab}$',
+      yes: 'ha',
+      no: 'yo‘q',
+      dash: '—',
+      aria1: 'Guruhning chap siljitishi sxemasi',
+      note1: (a, cnt) => 'Strelkalar har bir $x$ elementni $' + a + '\\cdot x$ ga olib boradi. Pastki qatordagi har bir element aynan bir marta hosil bo‘ladi — $t_{' + a + '}$ o‘rniga qo‘yishdir. ' + (cnt ? 'Qo‘zg‘almas nuqtalar yo‘q: $ax = x$ faqat $a = e$ da.' : 'Bu ayniy o‘rniga qo‘yish $t_e = i_G$.'),
+      note1c: (a, b, ab) => 'Avval $t_{' + b + '}$ (yuqori strelkalar), so‘ng $t_{' + a + '}$ (pastki strelkalar): $x \\mapsto ' + b + '\\cdot x \\mapsto ' + a + '\\cdot(' + b + '\\cdot x)$. Natija $t_{' + ab + '}$ bilan bir xil, chunki $' + a + '\\cdot ' + b + ' = ' + ab + '$ — 2.2-taklifning (1) formulasi.',
+      sub: '$H$ qism guruh',
+      side: 'Sinflar',
+      right: 'o‘ng $Hg$',
+      left: 'chap $gH$',
+      ordG: '$|G|$',
+      ordH: '$|H|$',
+      k: 'sinflar $k$',
+      prod: '$|H| \\cdot k$',
+      same: 'chap = o‘ng',
+      aria2: 'Guruhning qo‘shni sinflarga bo‘linishi',
+      note2: (list, n, m, k, same) => 'Sinflar: ' + list + '. Har bir sinf ' + m + ' ta elementdan iborat; sinflar kesishmaydi va guruhni qoplaydi: ' + n + ' = ' + m + ' · ' + k + '. ' + (same ? 'Bu qism guruh bo‘yicha chap va o‘ng sinflar bir xil.' : 'Bu qism guruh bo‘yicha chap sinflar o‘ngdagilardan farq qiladi — tomonni almashtirib solishtiring.'),
+      names: { z5: '$\\mathbf{Z}_5$', z12: '$\\mathbf{Z}_{12}$', u15: '$\\mathbf{Z}_{15}^*$', s3: '$\\mathscr{S}_3$', d4: '$D_4$', a4: '$A_4$' },
     },
   });
 
-  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
-  const divisors = (n) => {
+  /* ---------- Группы: элементы — индексы 0…N−1, op(i, j) — индекс произведения i·j ---------- */
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  /** Композиция по Куликову: (f∘g)(x) = f(g(x)) — сначала g. */
+  const comp = (f, g) => g.map((x) => f[x]);
+  /** Запись подстановки независимыми циклами (элементы 1…n); тождественная — e. */
+  function cycles(p) {
+    const seen = new Set();
+    let out = '';
+    for (let i = 0; i < p.length; i++) {
+      if (seen.has(i) || p[i] === i) continue;
+      let c = '';
+      let j = i;
+      while (!seen.has(j)) {
+        seen.add(j);
+        c += String(j + 1);
+        j = p[j];
+      }
+      out += '(' + c + ')';
+    }
+    return out || 'e';
+  }
+  function fromPerms(perms, names) {
+    const key = (p) => p.join(',');
+    const pos = new Map(perms.map((p, i) => [key(p), i]));
+    return { N: perms.length, name: (i) => (names ? names[i] : cycles(perms[i])), op: (i, j) => pos.get(key(comp(perms[i], perms[j]))) };
+  }
+  function allPerms(n) {
+    if (n === 1) return [[0]];
     const out = [];
-    for (let d = 1; d <= n; d++) if (n % d === 0) out.push(d);
+    for (const p of allPerms(n - 1)) for (let k = 0; k <= p.length; k++) out.push([...p.slice(0, k), n - 1, ...p.slice(k)]);
     return out;
+  }
+  const sign = (p) => {
+    let s = 1;
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[i] > p[j]) s = -s;
+    return s;
   };
-  const omega = (n) => {
-    let c = 0;
-    for (let p = 2; n > 1; p++) while (n % p === 0) { n /= p; c++; }
-    return c;
-  };
-  const ang = (j, n) => Math.PI / 2 - (2 * Math.PI * j) / n; // 0̄ сверху, по часовой стрелке
-  const setNote = (el, str) => el.replaceChildren(F.rich(str));
-  const listStr = (arr, lim) => {
-    return arr.slice(0, lim).join(', ') + (arr.length > lim ? T.more(arr.length - lim) : '');
+  const rot = (n, k) => [...Array(n).keys()].map((i) => (i + k) % n);
+  const byCycles = (list) => list.slice().sort((a, b) => cycles(a).length - cycles(b).length || (cycles(a) < cycles(b) ? -1 : 1));
+
+  const GROUPS = {
+    z5: () => ({ N: 5, name: String, op: (i, j) => (i + j) % 5 }),
+    z12: () => ({ N: 12, name: String, op: (i, j) => (i + j) % 12 }),
+    u15: () => {
+      const els = [...Array(15).keys()].filter((k) => k > 0 && gcd(k, 15) === 1);
+      return { N: els.length, name: (i) => String(els[i]), op: (i, j) => els.indexOf((els[i] * els[j]) % 15) };
+    },
+    s3: () => fromPerms(byCycles(allPerms(3))),
+    d4: () => fromPerms([rot(4, 0), rot(4, 1), rot(4, 2), rot(4, 3), [0, 3, 2, 1], [2, 1, 0, 3], [3, 2, 1, 0], [1, 0, 3, 2]], ['r₀', 'r₁', 'r₂', 'r₃', 'd₁', 'd₂', 'h', 'v']),
+    a4: () => fromPerms(byCycles(allPerms(4).filter((p) => sign(p) === 1))),
   };
 
-  /** Окружность с n точками; centre (cx, cy), радиус r; on — множество выделенных индексов. */
-  function ring(p, n, cx, cy, r, on, opt = {}) {
-    const pts = [];
-    for (let i = 0; i <= 160; i++) {
-      const t = (2 * Math.PI * i) / 160;
-      pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+  function table(G) {
+    const t = [];
+    for (let i = 0; i < G.N; i++) {
+      t.push([]);
+      for (let j = 0; j < G.N; j++) t[i].push(G.op(i, j));
     }
-    p.path(pts, 'curve faint thin', 'main');
-    const lr = r + (opt.lab || 0.16);
-    const small = n > 16;
-    for (let j = 0; j < n; j++) {
-      const a = ang(j, n);
-      const x = cx + r * Math.cos(a);
-      const y = cy + r * Math.sin(a);
-      p.dot(x, y, on.has(j) ? 'accent' : 'hollow', small ? 3.5 : 5);
-      if (!small || j % 2 === 0 || on.has(j)) p.text(cx + lr * Math.cos(a), cy + lr * Math.sin(a), String(j), on.has(j) ? 'lbl accent' : 'lbl', { anchor: 'middle', dy: 5 });
-    }
+    const range = [...Array(G.N).keys()];
+    const e = range.find((x) => range.every((a) => t[a][x] === a));
+    return { t, e };
   }
 
-  function makePlot(host, label) {
-    const st = { p: null, w: 0 };
-    st.build = (box) => {
-      const W = U.clamp(Math.round(host.clientWidth || 720), 280, 720);
-      const key = W + ':' + box.key;
-      if (key === st.w && st.p) return false;
-      st.w = key;
-      host.replaceChildren();
-      st.p = new MC.Plot(host, { width: W, height: Math.round(W * box.k(W)), x: box.x(W), y: box.y(W), equal: true, label, margin: { l: 8, r: 8, t: 8, b: 8 } });
-      return true;
+  /** Все подгруппы перебором подмножеств (группы рисунка — не больше 12 элементов). */
+  function subgroups(G, t, e) {
+    const N = G.N;
+    const out = [];
+    for (let mask = 1; mask < 1 << N; mask++) {
+      if (!(mask & (1 << e))) continue;
+      let ok = true;
+      for (let i = 0; i < N && ok; i++) {
+        if (!(mask & (1 << i))) continue;
+        for (let j = 0; j < N && ok; j++) if (mask & (1 << j) && !(mask & (1 << t[i][j]))) ok = false;
+      }
+      if (ok) out.push([...Array(N).keys()].filter((i) => mask & (1 << i)));
+    }
+    out.sort((a, b) => a.length - b.length);
+    return out;
+  }
+
+  /** Подпись подгруппы: {e}, G или ⟨образующие⟩ (одного или двух элементов). */
+  function subLabel(G, t, e, H) {
+    if (H.length === 1) return '{' + G.name(e) + '}';
+    if (H.length === G.N) return 'G';
+    const gen = (gs) => {
+      const s = new Set([e, ...gs]);
+      let grow = true;
+      while (grow) {
+        grow = false;
+        for (const x of [...s]) for (const y of [...s]) if (!s.has(t[x][y])) { s.add(t[x][y]); grow = true; }
+      }
+      return s.size;
     };
-    return st;
+    for (const a of H) if (gen([a]) === H.length) return '⟨' + G.name(a) + '⟩';
+    for (const a of H) for (const b of H) if (a < b && gen([a, b]) === H.length) return '⟨' + G.name(a) + ', ' + G.name(b) + '⟩';
+    return '{' + H.map(G.name).join(', ') + '}';
   }
 
-  /* ------------------- Рисунок 1: кратные элемента ------------------- */
-  MC.widget('cyclic-orbit', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { n: cfg.n || 12, k: cfg.k === undefined ? 4 : cfg.k, shown: null };
-    const sK = F.slider({ label: T.k, min: 0, max: st.n - 1, step: 1, value: st.k, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.k = Math.round(v);
-      st.shown = null;
-      draw();
-    } });
-    const sN = F.slider({ label: T.n, min: 1, max: 24, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
-      sK.input.max = st.n - 1;
-      if (st.k > st.n - 1) st.k = st.n - 1;
-      sK.set(st.k);
-      st.shown = null;
-      draw();
-    } });
-    const bStep = F.button(null, T.step, () => {
-      const m = st.n / gcd(st.n, st.k);
-      st.shown = st.shown === null || st.shown >= m ? 1 : st.shown + 1;
+  /** Смежные классы: правые Hg = {hg} или левые gH = {gh}; в порядке первого представителя. */
+  function cosets(G, t, H, side) {
+    const seen = new Set();
+    const out = [];
+    for (let g = 0; g < G.N; g++) {
+      if (seen.has(g)) continue;
+      const c = H.map((h) => (side === 'right' ? t[h][g] : t[g][h]));
+      c.forEach((x) => seen.add(x));
+      out.push({ rep: g, els: c });
+    }
+    return out;
+  }
+
+  const width = (el) => Math.max(300, Math.min(720, el.clientWidth || 640));
+  function onResize(el, fn) {
+    let last = width(el);
+    let timer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const w = width(el);
+        if (Math.abs(w - last) > 4) {
+          last = w;
+          fn();
+        }
+      }, 120);
+    });
+  }
+
+  /* ---------- Рисунок 1: левые трансляции ---------- */
+  MC.widget('cayley-translations', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+    const keys = cfg.groups || ['z5', 's3', 'd4'];
+    const st = { g: cfg.group || 's3', a: 1, b: 2, comp: false };
+    let G = null;
+    let tb = null;
+    let svg = null;
+    const box = MC.h('div');
+    box.style.display = 'flex';
+    box.style.flexDirection = 'column';
+    box.style.gap = '10px';
+    box.style.flex = '1 1 100%';
+    const gSeg = F.seg(keys.map((k) => ({ value: k, label: T.names[k] })), st.g, (v) => {
+      st.g = v;
+      st.a = 1;
+      st.b = 2;
+      setup();
+    }, T.group);
+    const aWrap = MC.h('div');
+    const bWrap = MC.h('div');
+    const cmp = F.check(T.showComp, st.comp, (v) => {
+      st.comp = v;
+      bWrap.style.display = v ? '' : 'none';
       draw();
     });
-    const bAll = F.button(null, T.all, () => {
-      st.shown = null;
-      draw();
-    });
-    fig.controls.append(sN.el, sK.el, MC.h('div', { class: 'ctl' }, bStep, bAll));
+    box.append(gSeg.el, aWrap, cmp.el, bWrap);
+    fig.controls.append(box);
     const ro = F.readout(fig.readout, [
-      { key: 'g', label: T.gcd },
-      { key: 'o', label: T.ord },
-      { key: 'm', label: T.mult },
-      { key: 'gen', label: T.gen },
+      { key: 'ta', label: T.ta },
+      { key: 'fixed', label: T.fixed },
+      { key: 'ab', label: T.ab },
+      { key: 'agree', label: T.agree },
     ]);
-    const P = makePlot(fig.plot, T.aria1);
-    const box = { key: 'o', k: (W) => (W < 500 ? 0.92 : 0.6), x: () => [-1.4, 1.4], y: () => [-1.4, 1.4] };
+
+    function elSeg(label, value, on) {
+      const s = F.seg([...Array(G.N).keys()].map((i) => ({ value: i, label: G.name(i) })), value, on, label);
+      const wrap = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(label)), s.el);
+      wrap.style.flexWrap = 'wrap';
+      wrap.style.alignItems = 'center';
+      return wrap;
+    }
+
+    function setup() {
+      G = GROUPS[st.g]();
+      tb = table(G);
+      st.a = Math.min(st.a, G.N - 1);
+      st.b = Math.min(st.b, G.N - 1);
+      aWrap.replaceChildren(elSeg(T.elA, st.a, (v) => { st.a = v; draw(); }));
+      bWrap.replaceChildren(elSeg(T.elB, st.b, (v) => { st.b = v; draw(); }));
+      bWrap.style.display = st.comp ? '' : 'none';
+      draw();
+    }
+
+    function arrow(x1, y1, x2, y2, cls) {
+      svg.appendChild(S('line', { class: 'arrow ' + cls, x1, y1, x2, y2 }));
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const L = 8;
+      const p = (s) => [x2 - L * Math.cos(ang + s), y2 - L * Math.sin(ang + s)];
+      const [l, r] = [p(0.45), p(-0.45)];
+      svg.appendChild(S('path', { class: 'arrow ' + cls, d: 'M' + l.join(',') + ' L' + x2 + ',' + y2 + ' L' + r.join(',') }));
+    }
+
+    /** Имя элемента для формулы: индексы ₀…₃ становятся _{0}…_{3}, остальное как есть. */
+    const tex = (i) => G.name(i).replace(/[₀-₉]/g, (d) => '_{' + (d.charCodeAt(0) - 8320) + '}');
 
     function draw() {
-      P.build(box);
-      const p = P.p;
-      p.clear();
-      const { n, k } = st;
-      const g = gcd(n, k);
-      const m = n / g; // порядок k̄
-      const shown = st.shown === null ? m : st.shown;
-      const mult = [];
-      for (let j = 1; j <= m; j++) mult.push((j * k) % n);
-      const on = new Set([0]);
-      mult.slice(0, shown).forEach((x) => on.add(x));
-      // ломаная 0 → k → 2k → …
-      const path = [[Math.cos(ang(0, n)), Math.sin(ang(0, n))]];
-      mult.slice(0, shown).forEach((x) => path.push([Math.cos(ang(x, n)), Math.sin(ang(x, n))]));
-      ring(p, n, 0, 0, 1, on);
-      if (k !== 0 && n > 1) {
-        p.path(path, 'curve accent', 'main');
-        const a = path[path.length - 2];
-        const b = path[path.length - 1];
-        p.arrow(a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.55, a[0] + (b[0] - a[0]) * 0.62, a[1] + (b[1] - a[1]) * 0.62, 'accent', 'front', 10);
+      const { t, e } = tb;
+      const N = G.N;
+      const W = width(fig.plot);
+      const step = W / N;
+      const rows = st.comp ? 3 : 2;
+      const gap = 92;
+      const top = 22;
+      const H = top * 2 + gap * (rows - 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': T.aria1 });
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      const X = (i) => step * (i + 0.5);
+      const Y = (r) => top + gap * r;
+      const fs = (s) => (s.length > 4 || step < 44 ? 12 : s.length > 2 ? 14 : 16) + 'px';
+      const label = (i, r, cls) => {
+        const s = G.name(i);
+        const node = S('text', { class: 'lbl ' + cls, x: X(i), y: Y(r), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, s);
+        node.style.fontStyle = 'normal';
+        node.style.fontSize = fs(s);
+        svg.appendChild(node);
+      };
+      const maps = st.comp ? [(x) => t[st.b][x], (x) => t[st.a][x]] : [(x) => t[st.a][x]];
+      const classes = st.comp ? ['warm', 'accent'] : ['accent'];
+      // в каждом ряду элементы стоят в одном и том же порядке: стрелка ряда r ведёт x в f(x)
+      maps.forEach((f, r) => {
+        for (let x = 0; x < N; x++) arrow(X(x), Y(r) + 12, X(f(x)), Y(r + 1) - 13, classes[r]);
+      });
+      for (let r = 0; r < rows; r++) for (let i = 0; i < N; i++) label(i, r, i === e && r === 0 ? 'accent' : 'ink');
+      fig.plot.appendChild(svg);
+      const a = st.a;
+      const fixedCnt = [...Array(N).keys()].filter((x) => t[a][x] === x).length;
+      ro.set('ta', G.name(t[a][e]), 'accent');
+      ro.set('fixed', String(fixedCnt));
+      if (st.comp) {
+        const ab = t[st.a][st.b];
+        const ok = [...Array(N).keys()].every((x) => t[st.a][t[st.b][x]] === t[ab][x]);
+        ro.set('ab', G.name(ab));
+        ro.set('agree', ok ? T.yes : T.no, ok ? 'accent' : 'warm');
+        fig.note.replaceChildren(F.rich(T.note1c(tex(st.a), tex(st.b), tex(ab))));
+      } else {
+        ro.set('ab', T.dash);
+        ro.set('agree', T.dash);
+        fig.note.replaceChildren(F.rich(T.note1(tex(a), fixedCnt === 0)));
       }
-      const last = shown >= 1 ? mult[shown - 1] : 0;
-      p.dot(Math.cos(ang(last, n)), Math.sin(ang(last, n)), 'accent', 7.5);
-      ro.set('g', String(g));
-      ro.set('o', String(m));
-      ro.set('m', listStr(mult.slice(0, shown), 12));
-      ro.set('gen', m === n ? T.yes : T.no);
-      if (k === 0) setNote(fig.note, T.noteZero);
-      else if (shown < m) setNote(fig.note, T.notePart(shown, m));
-      else setNote(fig.note, T.noteOrbit(k, n, g, m));
     }
-    draw();
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(draw, 120);
-    });
+
+    setup();
+    onResize(fig.plot, draw);
   });
 
-  /* ------------------- Рисунок 2: подгруппы Z_n ------------------- */
-  MC.widget('cyclic-subgroups', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const NS = [6, 12, 15, 24, 30, 36];
-    const st = { n: cfg.n || 12, d: cfg.d || 4 };
-    const dBox = MC.h('div', { class: 'ctl' });
-    let sD = null;
-    const buildD = () => {
-      sD = F.seg(divisors(st.n).map((d) => ({ value: d, label: String(d) })), st.d, (v) => {
-        st.d = v;
-        draw();
-      }, T.dSeg);
-      dBox.replaceChildren(MC.h('span', null, F.rich(T.dSeg)), sD.el);
-    };
-    const sN = F.seg(NS.map((n) => ({ value: n, label: String(n) })), st.n, (v) => {
-      st.n = v;
-      st.d = Math.round(v / (v % 2 === 0 ? 2 : 3));
-      buildD();
+  /* ---------- Рисунок 2: смежные классы ---------- */
+  MC.widget('coset-split', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+    const keys = cfg.groups || ['z12', 'u15', 's3', 'd4', 'a4'];
+    const st = { g: cfg.group || 's3', h: 1, side: 'right' };
+    let G = null;
+    let tb = null;
+    let subs = [];
+    let svg = null;
+    const box = MC.h('div');
+    box.style.display = 'flex';
+    box.style.flexDirection = 'column';
+    box.style.gap = '10px';
+    box.style.flex = '1 1 100%';
+    const gSeg = F.seg(keys.map((k) => ({ value: k, label: T.names[k] })), st.g, (v) => {
+      st.g = v;
+      st.h = 1;
+      setup();
+    }, T.group);
+    const hWrap = MC.h('div');
+    const sideSeg = F.seg([{ value: 'right', label: T.right }, { value: 'left', label: T.left }], st.side, (v) => {
+      st.side = v;
       draw();
-    }, T.nSeg);
-    buildD();
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.nSeg)), sN.el), dBox);
+    }, T.side);
+    box.append(gSeg.el, hWrap, sideSeg.el);
+    fig.controls.append(box);
     const ro = F.readout(fig.readout, [
-      { key: 'd', label: T.sd },
-      { key: 'g', label: T.sg },
-      { key: 'e', label: T.se },
-      { key: 'c', label: T.sc },
+      { key: 'n', label: T.ordG },
+      { key: 'm', label: T.ordH },
+      { key: 'k', label: T.k },
+      { key: 'prod', label: T.prod },
+      { key: 'same', label: T.same },
     ]);
-    const P = makePlot(fig.plot, T.aria2);
-    const narrow = (W) => W < 500;
-    const box = {
-      key: 's',
-      k: (W) => (narrow(W) ? 1.75 : 0.56),
-      x: (W) => (narrow(W) ? [-0.1, 1.1] : [-0.08, 2.12]),
-      y: (W) => (narrow(W) ? [-0.1, 2.0] : [-0.1, 1.1]),
-    };
+
+    function setup() {
+      G = GROUPS[st.g]();
+      tb = table(G);
+      subs = subgroups(G, tb.t, tb.e);
+      if (st.h >= subs.length) st.h = 1;
+      const s = F.seg(subs.map((H, i) => ({ value: i, label: subLabel(G, tb.t, tb.e, H) })), st.h, (v) => {
+        st.h = v;
+        draw();
+      }, T.sub);
+      const wrap = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sub)), s.el);
+      wrap.style.flexWrap = 'wrap';
+      wrap.style.alignItems = 'center';
+      hWrap.replaceChildren(wrap);
+      draw();
+    }
 
     function draw() {
-      P.build(box);
-      const p = P.p;
-      p.clear();
-      const { n, d } = st;
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const nar = narrow(W);
-      // схема делителей
-      const D = divisors(n);
-      const L = Math.max(1, omega(n));
-      const levels = {};
-      D.forEach((x) => (levels[omega(x)] = levels[omega(x)] || []).push(x));
-      const pos = {};
-      const y0 = nar ? 1.0 : 0.02;
-      const h = nar ? 0.86 : 0.98;
-      Object.keys(levels).forEach((l) => {
-        const row = levels[l];
-        row.forEach((x, i) => {
-          pos[x] = [0.08 + (0.84 * (i + 0.5)) / row.length, y0 + (h * l) / L];
+      const { t } = tb;
+      const H = subs[st.h];
+      const cs = cosets(G, t, H, st.side);
+      const other = cosets(G, t, H, st.side === 'right' ? 'left' : 'right');
+      const norm = (list) => list.map((c) => c.els.slice().sort((a, b) => a - b).join(',')).sort().join('|');
+      const same = norm(cs) === norm(other);
+      const W = width(fig.plot);
+      const m = H.length;
+      const k = cs.length;
+      const labW = Math.min(110, W * 0.26);
+      const longest = Math.max(...[...Array(G.N).keys()].map((i) => G.name(i).length));
+      const minCell = Math.max(30, longest * 8 + 10);
+      const perRow = Math.max(1, Math.min(m, Math.floor((W - labW - 8) / minCell)));
+      const lines = Math.ceil(m / perRow);
+      const cell = Math.min(64, (W - labW - 8) / perRow);
+      const lineH = 34;
+      const rowH = lineH * lines + 8;
+      const Ht = rowH * k + 4;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Ht, width: W, height: Ht, role: 'img', 'aria-label': T.aria2 });
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      cs.forEach((c, r) => {
+        const y = 4 + r * rowH;
+        const isH = c.els.includes(tb.e);
+        const repName = G.name(c.rep);
+        const lab = isH ? 'H' : st.side === 'right' ? 'H·' + repName : repName + '·H';
+        const lt = S('text', { class: 'lbl ' + (isH ? 'accent' : 'ink'), x: labW - 8, y: y + rowH / 2 - 4, 'text-anchor': 'end', 'dominant-baseline': 'central' }, lab);
+        lt.style.fontStyle = 'normal';
+        lt.style.fontSize = (lab.length > 8 ? 12 : 14) + 'px';
+        svg.appendChild(lt);
+        c.els.forEach((x, idx) => {
+          const j = idx % perRow;
+          const ln = Math.floor(idx / perRow);
+          const cx = labW + j * cell;
+          const cy = y + ln * lineH;
+          const rect = S('rect', { class: 'cell', x: cx + 2, y: cy + 2, width: cell - 4, height: lineH - 6, rx: 4 });
+          if (isH) rect.style.fill = 'var(--accent-soft)';
+          else if (r % 2) rect.style.fill = 'var(--warm-soft)';
+          svg.appendChild(rect);
+          const s = G.name(x);
+          const tx = S('text', { class: 'cv', x: cx + cell / 2, y: cy + lineH / 2 - 1 }, s);
+          tx.style.fontSize = (s.length > 4 || cell < 40 ? 12 : s.length > 2 ? 14 : 16) + 'px';
+          if (isH) tx.style.fill = 'var(--accent)';
+          svg.appendChild(tx);
         });
       });
-      const sub = new Set(divisors(d));
-      D.forEach((a) => D.forEach((b) => {
-        if (b > a && b % a === 0 && omega(b) === omega(a) + 1) {
-          const inside = sub.has(a) && sub.has(b);
-          p.seg(pos[a][0], pos[a][1], pos[b][0], pos[b][1], inside ? 'curve accent thin' : 'curve faint thin', 'main');
-        }
-      }));
-      D.forEach((x) => {
-        p.dot(pos[x][0], pos[x][1], x === d ? 'accent' : sub.has(x) ? 'accent small' : 'hollow', x === d ? 8 : 5.5);
-        p.text(pos[x][0], pos[x][1], String(x), sub.has(x) ? 'lbl accent' : 'lbl', { anchor: 'end', dx: -11, dy: 5 });
-      });
-      // окружность с элементами подгруппы
-      const s = n / d;
-      const el = [];
-      for (let j = 0; j < d; j++) el.push(j * s);
-      const on = new Set(el);
-      const c = nar ? [0.5, 0.42] : [1.62, 0.5];
-      const r = nar ? 0.36 : 0.37;
-      ring(p, n, c[0], c[1], r, on, { lab: 0.075 });
-      if (d >= 3) p.polygon(el.map((x) => [c[0] + r * Math.cos(ang(x, n)), c[1] + r * Math.sin(ang(x, n))]), 'poly', 'main');
-      else if (d === 2) p.seg(c[0] + r * Math.cos(ang(0, n)), c[1] + r * Math.sin(ang(0, n)), c[0] + r * Math.cos(ang(s, n)), c[1] + r * Math.sin(ang(s, n)), 'curve accent', 'main');
-      const gens = [];
-      for (let j = 0; j < d; j++) if (gcd(j, d) === 1) gens.push(j * s);
-      ro.set('d', String(d));
-      ro.set('g', listStr(gens, 6));
-      ro.set('e', listStr(el, 8));
-      ro.set('c', String(D.length));
-      setNote(fig.note, T.noteSub(d, n, s, divisors(d).join(', ')));
+      fig.plot.appendChild(svg);
+      ro.set('n', String(G.N));
+      ro.set('m', String(m));
+      ro.set('k', String(k));
+      ro.set('prod', String(m * k), m * k === G.N ? 'accent' : 'warm');
+      ro.set('same', same ? T.yes : T.no, same ? 'accent' : 'warm');
+      const list = cs.map((c) => '{' + c.els.map(G.name).join(', ') + '}').join(', ');
+      fig.note.textContent = T.note2(list, G.N, m, k, same);
     }
-    draw();
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(draw, 120);
-    });
+
+    setup();
+    onResize(fig.plot, draw);
   });
+
+  if (typeof module !== 'undefined') module.exports = { GROUPS, table, subgroups, cosets, cycles };
 })();

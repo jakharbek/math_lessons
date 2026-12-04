@@ -1,9 +1,11 @@
-/* Урок 7.81 «Условия разрешимости уравнения третьей степени в квадратных радикалах» (Куликов, гл. 17, § 4):
- * рисунок 1 «Рациональный корень по шагам» — кандидаты ±m/q для кубических уравнений параграфа,
- *   кнопки «Шаг» и «Заново»; вывод по теореме 4.1: есть рациональный корень ⇔ разрешимо в квадратных радикалах;
- * рисунок 2 «Правильные n-угольники» — n от 3 до 30, построимость по теореме Гаусса — Ванцеля
- *   (n = 2^k · различные простые Ферма ⇔ φ(n) — степень двойки).
- * Значения f(m/q), корни и список строимых n проверены sympy. */
+/* Урок 7.81 «Составное алгебраическое расширение поля» (Куликов, гл. 17, § 3):
+ * рисунок 1 «Башня полей» — для четырёх примеров 𝒬 ⊂ 𝒬(α) ⊂ 𝒬(α, β) (и одной башни из трёх этажей):
+ *   минимальный полином каждого присоединённого элемента над предыдущим полем, базис этажа, степень этажа,
+ *   таблица базиса B = {α_i β_k} из доказательства теоремы 3.3 и (флажок) примитивный элемент γ с его
+ *   минимальным полиномом над 𝒬 (все полиномы проверены sympy.minimal_polynomial);
+ * рисунок 2 «Примитивный элемент γ = α + cβ» — точки α_i + cβ_k на комплексной плоскости для трёх примеров,
+ *   ползунок c; если γ совпадает с какой-нибудь точкой α_i + cβ_k при k ≥ 2 (то есть c ∈ M), условие (2)
+ *   доказательства теоремы 3.7 нарушено. */
 (function () {
   'use strict';
   const U = MC.util;
@@ -13,81 +15,59 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Рациональный корень по шагам',
-      t2: 'Правильные $n$-угольники',
-      eq: 'уравнение', step: 'Шаг', reset: 'Заново',
-      checked: 'проверено кандидатов', verdict: 'по теореме 4.1',
-      yes: 'разрешимо', no: 'неразрешимо', wait: '—',
-      cand: 'кандидат', val: 'значение',
-      aria1: 'График кубического полинома, его корни и кандидаты в рациональные корни',
-      aria2: 'Правильный многоугольник, вписанный в единичную окружность',
-      s0: (list) => 'Кандидаты в рациональные корни: $' + list + '$. Нажмите «Шаг».',
-      sNo: (c, v) => 'Значение в $' + c + '$ равно $' + v + ' \\neq 0$ — не корень.',
-      sYes: (c) => 'Значение в $' + c + '$ равно $0$ — рациональный корень найден. По теореме 4.1 уравнение разрешимо в квадратных радикалах.',
-      sEnd: 'Кандидаты кончились, рационального корня нет. По теореме 4.1 уравнение неразрешимо в квадратных радикалах: его корни не строятся циркулем и линейкой.',
-      n: '$n$', fac: 'разложение', phi: '$\\varphi(n)$', res: 'вывод',
-      can: 'строится', cannot: 'не строится',
-      why: (n, fac, ok, bad) => '$n = ' + n + (fac !== String(n) ? ' = ' + fac : '') + '$. ' + (ok
-        ? 'Нечётные простые множители — различные простые Ферма (или их нет), поэтому правильный $' + n + '$⁠‑угольник строится циркулем и линейкой.'
-        : 'Мешает ' + bad + ', поэтому правильный $' + n + '$⁠‑угольник не строится циркулем и линейкой.'),
-      badRep: (p) => 'повторённый множитель $' + p + '$',
-      badNF: (p) => 'простой множитель $' + p + '$, не являющийся простым Ферма',
+      aria0: 'Башня полей: этажи и их степени',
+      t1: 'Башня полей и базис $B = \\{\\alpha_i\\beta_k\\}$',
+      t2: 'Примитивный элемент $\\gamma = \\alpha + c\\beta$',
+      ex: 'пример',
+      cols: ['поле', 'присоединяем', 'минимальный полином над предыдущим полем', 'базис над предыдущим полем', 'степень этажа'],
+      grid: 'Базис $B$ поля $\\mathscr{F}$ над $\\mathscr{Q}$ (теорема 3.3): строки — базис $\\alpha_i$ нижнего поля, столбцы — базис $\\beta_k$ верхнего этажа, в клетке — произведение $\\alpha_i\\beta_k$.',
+      prim: 'показать примитивный элемент',
+      deg: 'степень $[\\mathscr{F} : \\mathscr{Q}]$', nb: 'элементов в $B$',
+      primLine: (g, mp, n) => 'Примитивный элемент: $\\gamma = ' + g + '$, его минимальный полином над $\\mathscr{Q}$: $' + mp + '$ — степени $' + n + ' = [\\mathscr{F} : \\mathscr{Q}]$. Поэтому $\\mathscr{Q}(\\gamma) = \\mathscr{F}$ (теорема 3.7).',
+      noPrim: 'Отметьте «показать примитивный элемент», чтобы увидеть, каким одним числом $\\gamma$ порождается всё поле.',
+      c: '$c$', gam: '$\\gamma \\approx$', st: 'условие (2)',
+      ok: 'выполнено', bad: 'нарушено',
+      aria: 'Комплексная плоскость: точки α_i + cβ_k и точка γ = α + cβ',
+      noteOk: (M) => 'Множество «плохих» значений: $' + M + '$. Сейчас $c \\notin M$: синяя точка $\\gamma$ не совпадает ни с одной оранжевой точкой $\\alpha_i + c\\beta_k$ ($k \\geqslant 2$), и по теореме 3.7 $\\mathscr{Q}(\\gamma) = \\mathscr{Q}(\\alpha, \\beta)$.',
+      noteBad: (M, w) => 'Множество «плохих» значений: $' + M + '$. Сейчас $c \\in M$: $\\gamma$ совпала с $' + w + '$, условие (2) нарушено, и доказательство теоремы 3.7 для этого $c$ не проходит.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Rational root step by step',
-      t2: 'Regular $n$-gons',
-      eq: 'equation', step: 'Step', reset: 'Reset',
-      checked: 'candidates checked', verdict: 'by Theorem 4.1',
-      yes: 'solvable', no: 'not solvable', wait: '—',
-      cand: 'candidate', val: 'value',
-      aria1: 'Graph of the cubic polynomial, its roots and the rational root candidates',
-      aria2: 'Regular polygon inscribed in the unit circle',
-      s0: (list) => 'Rational root candidates: $' + list + '$. Press “Step”.',
-      sNo: (c, v) => 'The value at $' + c + '$ is $' + v + ' \\neq 0$ — not a root.',
-      sYes: (c) => 'The value at $' + c + '$ is $0$ — a rational root is found. By Theorem 4.1 the equation is solvable by square roots.',
-      sEnd: 'No candidates left, there is no rational root. By Theorem 4.1 the equation is not solvable by square roots: its roots cannot be constructed with compass and straightedge.',
-      n: '$n$', fac: 'factorization', phi: '$\\varphi(n)$', res: 'verdict',
-      can: 'constructible', cannot: 'not constructible',
-      why: (n, fac, ok, bad) => '$n = ' + n + (fac !== String(n) ? ' = ' + fac : '') + '$. ' + (ok
-        ? 'The odd prime factors are distinct Fermat primes (or there are none), so the regular $' + n + '$⁠‑gon is constructible with compass and straightedge.'
-        : 'The obstacle is ' + bad + ', so the regular $' + n + '$⁠‑gon is not constructible with compass and straightedge.'),
-      badRep: (p) => 'the repeated factor $' + p + '$',
-      badNF: (p) => 'the prime factor $' + p + '$, which is not a Fermat prime',
+      aria0: 'A tower of fields: the steps and their degrees',
+      t1: 'A tower of fields and the basis $B = \\{\\alpha_i\\beta_k\\}$',
+      t2: 'A primitive element $\\gamma = \\alpha + c\\beta$',
+      ex: 'example',
+      cols: ['field', 'adjoin', 'minimal polynomial over the previous field', 'basis over the previous field', 'degree of the step'],
+      grid: 'The basis $B$ of $\\mathscr{F}$ over $\\mathscr{Q}$ (Theorem 3.3): rows are the basis $\\alpha_i$ of the lower field, columns are the basis $\\beta_k$ of the upper step, each cell is the product $\\alpha_i\\beta_k$.',
+      prim: 'show a primitive element',
+      deg: 'degree $[\\mathscr{F} : \\mathscr{Q}]$', nb: 'elements in $B$',
+      primLine: (g, mp, n) => 'A primitive element: $\\gamma = ' + g + '$, its minimal polynomial over $\\mathscr{Q}$ is $' + mp + '$ of degree $' + n + ' = [\\mathscr{F} : \\mathscr{Q}]$. Hence $\\mathscr{Q}(\\gamma) = \\mathscr{F}$ (Theorem 3.7).',
+      noPrim: 'Tick “show a primitive element” to see the single number $\\gamma$ that generates the whole field.',
+      c: '$c$', gam: '$\\gamma \\approx$', st: 'condition (2)',
+      ok: 'holds', bad: 'fails',
+      aria: 'The complex plane: the points α_i + cβ_k and the point γ = α + cβ',
+      noteOk: (M) => 'The set of “bad” values: $' + M + '$. Now $c \\notin M$: the blue point $\\gamma$ coincides with none of the orange points $\\alpha_i + c\\beta_k$ ($k \\geqslant 2$), and by Theorem 3.7 $\\mathscr{Q}(\\gamma) = \\mathscr{Q}(\\alpha, \\beta)$.',
+      noteBad: (M, w) => 'The set of “bad” values: $' + M + '$. Now $c \\in M$: $\\gamma$ coincides with $' + w + '$, condition (2) fails, and the proof of Theorem 3.7 does not work for this $c$.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Ratsional ildiz qadamma-qadam',
-      t2: 'Muntazam $n$-burchaklar',
-      eq: 'tenglama', step: 'Qadam', reset: 'Qaytadan',
-      checked: 'tekshirilgan nomzodlar', verdict: '4.1-teorema bo‘yicha',
-      yes: 'yechiladi', no: 'yechilmaydi', wait: '—',
-      cand: 'nomzod', val: 'qiymat',
-      aria1: 'Kubik ko‘phad grafigi, uning ildizlari va ratsional ildizga nomzodlar',
-      aria2: 'Birlik aylanaga ichki chizilgan muntazam ko‘pburchak',
-      s0: (list) => 'Ratsional ildizga nomzodlar: $' + list + '$. «Qadam» tugmasini bosing.',
-      sNo: (c, v) => '$' + c + '$ dagi qiymat $' + v + ' \\neq 0$ — ildiz emas.',
-      sYes: (c) => '$' + c + '$ dagi qiymat $0$ — ratsional ildiz topildi. 4.1-teoremaga ko‘ra tenglama kvadrat radikallarda yechiladi.',
-      sEnd: 'Nomzodlar tugadi, ratsional ildiz yo‘q. 4.1-teoremaga ko‘ra tenglama kvadrat radikallarda yechilmaydi: uning ildizlarini sirkul va chizg‘ich bilan yasab bo‘lmaydi.',
-      n: '$n$', fac: 'yoyilma', phi: '$\\varphi(n)$', res: 'xulosa',
-      can: 'yasaladi', cannot: 'yasalmaydi',
-      why: (n, fac, ok, bad) => '$n = ' + n + (fac !== String(n) ? ' = ' + fac : '') + '$. ' + (ok
-        ? 'Toq tub ko‘paytuvchilar — har xil Ferma tub sonlari (yoki ular yo‘q), shuning uchun muntazam $' + n + '$⁠‑burchak sirkul va chizg‘ich bilan yasaladi.'
-        : 'Bunga ' + bad + ' xalaqit beradi, shuning uchun muntazam $' + n + '$⁠‑burchak sirkul va chizg‘ich bilan yasalmaydi.'),
-      badRep: (p) => 'takrorlangan $' + p + '$ ko‘paytuvchi',
-      badNF: (p) => 'Ferma tub soni bo‘lmagan $' + p + '$ tub ko‘paytuvchi',
+      aria0: 'Maydonlar minorasi: qavatlar va ularning darajalari',
+      t1: 'Maydonlar minorasi va $B = \\{\\alpha_i\\beta_k\\}$ bazis',
+      t2: 'Primitiv element $\\gamma = \\alpha + c\\beta$',
+      ex: 'misol',
+      cols: ['maydon', 'qo‘shamiz', 'oldingi maydon ustida minimal polinom', 'oldingi maydon ustida bazis', 'qavat darajasi'],
+      grid: '$\\mathscr{F}$ maydonning $\\mathscr{Q}$ ustidagi $B$ bazisi (3.3-teorema): satrlar — quyi maydonning $\\alpha_i$ bazisi, ustunlar — yuqori qavatning $\\beta_k$ bazisi, katakda — $\\alpha_i\\beta_k$ ko‘paytma.',
+      prim: 'primitiv elementni ko‘rsatish',
+      deg: '$[\\mathscr{F} : \\mathscr{Q}]$ daraja', nb: '$B$ dagi elementlar',
+      primLine: (g, mp, n) => 'Primitiv element: $\\gamma = ' + g + '$, uning $\\mathscr{Q}$ ustidagi minimal polinomi $' + mp + '$, darajasi $' + n + ' = [\\mathscr{F} : \\mathscr{Q}]$. Shuning uchun $\\mathscr{Q}(\\gamma) = \\mathscr{F}$ (3.7-teorema).',
+      noPrim: 'Butun maydonni qaysi bitta $\\gamma$ son hosil qilishini ko‘rish uchun «primitiv elementni ko‘rsatish» belgisini qo‘ying.',
+      c: '$c$', gam: '$\\gamma \\approx$', st: '(2) shart',
+      ok: 'bajariladi', bad: 'buziladi',
+      aria: 'Kompleks tekislik: α_i + cβ_k nuqtalar va γ = α + cβ nuqta',
+      noteOk: (M) => '«Yomon» qiymatlar to‘plami: $' + M + '$. Hozir $c \\notin M$: ko‘k $\\gamma$ nuqta to‘q sariq $\\alpha_i + c\\beta_k$ ($k \\geqslant 2$) nuqtalarning hech biri bilan ustma-ust tushmaydi va 3.7-teoremaga ko‘ra $\\mathscr{Q}(\\gamma) = \\mathscr{Q}(\\alpha, \\beta)$.',
+      noteBad: (M, w) => '«Yomon» qiymatlar to‘plami: $' + M + '$. Hozir $c \\in M$: $\\gamma$ son $' + w + '$ bilan ustma-ust tushdi, (2) shart buziladi va bu $c$ uchun 3.7-teorema isboti o‘tmaydi.',
     },
   });
-
-  /* Кубические уравнения параграфа: целые коэффициенты по убывающим степеням, буква переменной, окно графика. */
-  const POLYS = [
-    { c: [1, 0, 0, -2], v: 'x', x: [-2.6, 2.6], y: [-12, 10] },
-    { c: [8, 0, -6, -1], v: 'x', x: [-1.35, 1.35], y: [-5, 5] },
-    { c: [1, 1, -2, -1], v: 't', x: [-2.4, 2.4], y: [-5, 5] },
-    { c: [4, 0, -3, 0], v: 'x', x: [-1.35, 1.35], y: [-2.5, 2.5] },
-    { c: [8, 0, -6, 1], v: 'x', x: [-1.35, 1.35], y: [-5, 5] },
-    { c: [1, 0, -7, 6], v: 'x', x: [-6.6, 6.6], y: [-40, 40] },
-  ];
 
   const setNote = (el, str) => el.replaceChildren(F.rich(str));
   const width = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
@@ -98,299 +78,231 @@
       rt = setTimeout(fn, 120);
     });
   }
-  const gcd = (a, b) => {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a;
-  };
-  const divisors = (n) => {
-    n = Math.abs(n);
-    const out = [];
-    for (let d = 1; d <= n; d++) if (n % d === 0) out.push(d);
-    return out;
-  };
-  const ev = (co, x) => co.reduce((s, a) => s * x + a, 0);
-  /** Полином в TeX по убывающим степеням. */
-  function polyTex(co, v) {
-    const n = co.length - 1;
-    let out = '';
-    co.forEach((a, i) => {
-      if (a === 0) return;
-      const e = n - i;
-      const abs = Math.abs(a);
-      const coef = abs === 1 && e > 0 ? '' : String(abs);
-      const pw = e === 0 ? '' : e === 1 ? v : v + '^{' + e + '}';
-      out += (a < 0 ? (out ? ' - ' : '-') : out ? ' + ' : '') + coef + pw;
+  function wrapReadout(fig) {
+    fig.readout.querySelectorAll('b').forEach((b) => {
+      b.style.whiteSpace = 'normal';
+      b.style.overflow = 'visible';
     });
-    return out;
   }
-  /** Дробь m/q в TeX (знак — впереди). */
-  const fracTex = (m, q) => {
-    const g = gcd(m, q) || 1;
-    m /= g;
-    q /= g;
-    if (q < 0) {
-      m = -m;
-      q = -q;
-    }
-    return q === 1 ? String(m) : (m < 0 ? '-' : '') + '\\frac{' + Math.abs(m) + '}{' + q + '}';
-  };
-  /** Кандидаты ±m/q (несократимые), по возрастанию модуля; если свободный член 0 — сначала 0. */
-  function candidates(co) {
-    const a0 = co[co.length - 1];
-    if (a0 === 0) return [[0, 1]];
-    const seen = new Set();
-    const out = [];
-    for (const m of divisors(a0)) {
-      for (const q of divisors(co[0])) {
-        if (gcd(m, q) !== 1) continue;
-        for (const s of [1, -1]) {
-          const key = s * m + '/' + q;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          out.push([s * m, q]);
-        }
-      }
-    }
-    out.sort((A, B) => Math.abs(A[0] / A[1]) - Math.abs(B[0] / B[1]) || B[0] - A[0]);
-    return out;
-  }
-  /** Точное значение f(m/q) = N/q^deg. */
-  function valueTex(co, m, q) {
-    const n = co.length - 1;
-    let N = 0;
-    co.forEach((a, i) => {
-      N += a * Math.pow(m, n - i) * Math.pow(q, i);
+  const tex = (s) => F.rich('$' + s + '$');
+
+  /* -------------------- Рисунок 1: башня полей -------------------- */
+  // Все минимальные полиномы проверены sympy.minimal_polynomial (в том числе над 𝒬(√2): x³ − 5 и x² − 3).
+  const TOWERS = [
+    {
+      label: '$\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})$',
+      levels: [
+        { field: '\\mathscr{Q}(\\sqrt{2})', add: '\\sqrt{2}', mp: 'x^2 - 2', basis: '1,\\ \\sqrt{2}', d: 2 },
+        { field: '\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})', add: '\\sqrt{3}', mp: 'x^2 - 3', basis: '1,\\ \\sqrt{3}', d: 2 },
+      ],
+      rows: ['1', '\\sqrt{2}'], cols: ['1', '\\sqrt{3}'],
+      cells: [['1', '\\sqrt{3}'], ['\\sqrt{2}', '\\sqrt{6}']],
+      g: '\\sqrt{2} + \\sqrt{3}', mp: 'x^4 - 10x^2 + 1',
+      svg: ['Q', 'Q(√2)', 'Q(√2, √3)'],
+    },
+    {
+      label: '$\\mathscr{Q}(\\sqrt{2}, \\sqrt[3]{5})$',
+      levels: [
+        { field: '\\mathscr{Q}(\\sqrt{2})', add: '\\sqrt{2}', mp: 'x^2 - 2', basis: '1,\\ \\sqrt{2}', d: 2 },
+        { field: '\\mathscr{Q}(\\sqrt{2}, \\sqrt[3]{5})', add: '\\sqrt[3]{5}', mp: 'x^3 - 5', basis: '1,\\ \\sqrt[3]{5},\\ \\sqrt[3]{25}', d: 3 },
+      ],
+      rows: ['1', '\\sqrt{2}'], cols: ['1', '\\sqrt[3]{5}', '\\sqrt[3]{25}'],
+      cells: [['1', '\\sqrt[3]{5}', '\\sqrt[3]{25}'], ['\\sqrt{2}', '\\sqrt{2}\\sqrt[3]{5}', '\\sqrt{2}\\sqrt[3]{25}']],
+      g: '\\sqrt{2} + \\sqrt[3]{5}', mp: 'x^6 - 6x^4 - 10x^3 + 12x^2 - 60x + 17',
+      svg: ['Q', 'Q(√2)', 'Q(√2, ∛5)'],
+    },
+    {
+      label: '$\\mathscr{Q}(\\sqrt[3]{2}, i)$',
+      levels: [
+        { field: '\\mathscr{Q}(\\sqrt[3]{2})', add: '\\sqrt[3]{2}', mp: 'x^3 - 2', basis: '1,\\ \\sqrt[3]{2},\\ \\sqrt[3]{4}', d: 3 },
+        { field: '\\mathscr{Q}(\\sqrt[3]{2}, i)', add: 'i', mp: 'x^2 + 1', basis: '1,\\ i', d: 2 },
+      ],
+      rows: ['1', '\\sqrt[3]{2}', '\\sqrt[3]{4}'], cols: ['1', 'i'],
+      cells: [['1', 'i'], ['\\sqrt[3]{2}', 'i\\sqrt[3]{2}'], ['\\sqrt[3]{4}', 'i\\sqrt[3]{4}']],
+      g: 'i + \\sqrt[3]{2}', mp: 'x^6 + 3x^4 - 4x^3 + 3x^2 + 12x + 5',
+      svg: ['Q', 'Q(∛2)', 'Q(∛2, i)'],
+    },
+    {
+      label: '$\\mathscr{Q}(\\sqrt{2}, \\sqrt{3}, \\sqrt{5})$',
+      levels: [
+        { field: '\\mathscr{Q}(\\sqrt{2})', add: '\\sqrt{2}', mp: 'x^2 - 2', basis: '1,\\ \\sqrt{2}', d: 2 },
+        { field: '\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})', add: '\\sqrt{3}', mp: 'x^2 - 3', basis: '1,\\ \\sqrt{3}', d: 2 },
+        { field: '\\mathscr{Q}(\\sqrt{2}, \\sqrt{3}, \\sqrt{5})', add: '\\sqrt{5}', mp: 'x^2 - 5', basis: '1,\\ \\sqrt{5}', d: 2 },
+      ],
+      rows: ['1', '\\sqrt{2}', '\\sqrt{3}', '\\sqrt{6}'], cols: ['1', '\\sqrt{5}'],
+      cells: [['1', '\\sqrt{5}'], ['\\sqrt{2}', '\\sqrt{10}'], ['\\sqrt{3}', '\\sqrt{15}'], ['\\sqrt{6}', '\\sqrt{30}']],
+      g: '\\sqrt{2} + \\sqrt{3} + \\sqrt{5}', mp: 'x^8 - 40x^6 + 352x^4 - 960x^2 + 576',
+      svg: ['Q', 'Q(√2)', 'Q(√2, √3)', 'Q(√2, √3, √5)'],
+    },
+  ];
+
+  MC.widget('tower', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    let ei = cfg.ex || 0;
+    let showPrim = !!cfg.prim;
+    const seg = F.seg(TOWERS.map((t, i) => ({ value: i, label: t.label })), ei, (v) => {
+      ei = v;
+      draw();
+    }, T.ex);
+    const chk = F.check(T.prim, showPrim, (v) => {
+      showPrim = v;
+      draw();
     });
-    return { zero: N === 0, tex: fracTex(N, Math.pow(q, n)) };
-  }
-  /** Действительные корни на окне: смена знака + деление пополам. */
-  function roots(co, lo, hi) {
-    const out = [];
-    const N = 2000;
-    let xp = lo;
-    let fp = ev(co, lo);
-    for (let i = 1; i <= N; i++) {
-      const x = lo + ((hi - lo) * i) / N;
-      const fx = ev(co, x);
-      if (fx === 0) out.push(x);
-      else if (fp * fx < 0) {
-        let a = xp;
-        let b = x;
-        for (let j = 0; j < 60; j++) {
-          const m = (a + b) / 2;
-          if (ev(co, a) * ev(co, m) <= 0) b = m;
-          else a = m;
-        }
-        out.push((a + b) / 2);
+    fig.controls.append(seg.el, chk.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'd', label: T.deg },
+      { key: 'n', label: T.nb },
+    ]);
+    wrapReadout(fig);
+
+    function draw() {
+      const X = TOWERS[ei];
+      // таблица этажей
+      const head = H('tr', null, ...T.cols.map((c) => H('th', null, c)));
+      const rows = [H('tr', null, H('td', null, tex('\\mathscr{Q}')), H('td', null, '—'), H('td', null, '—'), H('td', null, '—'), H('td', null, '—'))];
+      for (const L of X.levels) {
+        rows.push(H('tr', null, H('td', null, tex(L.field)), H('td', null, tex(L.add)), H('td', null, tex(L.mp)), H('td', null, tex(L.basis)), H('td', null, tex(String(L.d)))));
       }
-      xp = x;
-      fp = fx;
+      const t1 = H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, head), H('tbody', null, ...rows)));
+      // таблица базиса
+      const gh = H('tr', null, H('th', null, tex('\\alpha_i \\backslash \\beta_k')), ...X.cols.map((c) => H('th', null, tex(c))));
+      const gr = X.rows.map((r, i) => H('tr', null, H('th', null, tex(r)), ...X.cells[i].map((c) => H('td', null, tex(c)))));
+      const t2 = H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, gh), H('tbody', null, ...gr)));
+      t2.style.marginTop = '10px';
+      const cap = H('p', { class: 'fig-note' }, F.rich(T.grid));
+      cap.style.margin = '10px 0 0';
+      // схема башни
+      const W = width(fig);
+      const nL = X.levels.length;
+      const box = H('div');
+      const Hh = 64 * nL + 44;
+      const pl = new MC.Plot(box, { width: W, height: Hh, x: [0, 10], y: [-0.45, nL + 0.45], margin: { l: 8, r: 8, t: 8, b: 8 }, label: T.aria0 });
+      const x0 = W < 460 ? 1.4 : 1.2;
+      for (let i = 1; i <= nL; i++) {
+        pl.seg(x0, i - 1, x0, i, 'curve accent');
+        pl.text(x0, i - 0.5, String(X.levels[i - 1].d), 'lbl', { dx: -8, dy: 5, anchor: 'end' });
+      }
+      for (let i = 0; i <= nL; i++) {
+        pl.dot(x0, i, i === nL ? 'accent' : '', 5);
+        pl.text(x0, i, X.svg[i], 'lbl', { dx: 12, dy: 5 });
+      }
+      const xb = W < 460 ? 8.6 : 7.2;
+      pl.seg(xb, 0, xb, nL, 'curve warm');
+      pl.seg(xb - 0.15, 0, xb, 0, 'curve warm');
+      pl.seg(xb - 0.15, nL, xb, nL, 'curve warm');
+      pl.text(xb, nL / 2, String(X.levels.reduce((a, L) => a * L.d, 1)), 'lbl', { dx: 8, dy: 5 });
+      fig.plot.replaceChildren(box, t1, cap, t2);
+      const n = X.levels.reduce((a, L) => a * L.d, 1);
+      ro.set('d', X.levels.map((L) => L.d).join(' · ') + ' = ' + n);
+      ro.set('n', String(X.rows.length * X.cols.length));
+      setNote(fig.note, showPrim ? T.primLine(X.g, X.mp, n) : T.noPrim);
     }
-    return out;
+    draw();
+    onResize(draw);
+  });
+
+  /* -------------------- Рисунок 2: примитивный элемент -------------------- */
+  const C = (re, im = 0) => ({ re, im });
+  const S2 = Math.SQRT2;
+  const S3 = Math.sqrt(3);
+  const R3 = Math.cbrt(2);
+  const PRIMS = [
+    {
+      label: '$\\alpha = \\sqrt{2},\\ \\beta = \\sqrt{3}$',
+      al: [C(S2), C(-S2)], be: [C(S3), C(-S3)],
+      M: 'M = \\left\\{0,\\ -\\frac{\\sqrt{6}}{3}\\right\\}',
+      w: ['\\alpha_1 + c\\beta_2 = \\sqrt{2}', '\\alpha_2 + c\\beta_2'],
+    },
+    {
+      label: '$\\alpha = 1 + \\sqrt{2},\\ \\beta = \\sqrt{2}$',
+      al: [C(1 + S2), C(1 - S2)], be: [C(S2), C(-S2)],
+      M: 'M = \\{0,\\ -1\\}',
+      w: ['\\alpha_1 + c\\beta_2 = 1 + \\sqrt{2}', '\\alpha_2 + c\\beta_2 = 1'],
+    },
+    {
+      label: '$\\alpha = \\sqrt{2},\\ \\beta = \\sqrt[3]{2}$',
+      al: [C(S2), C(-S2)], be: [C(R3), C(-R3 / 2, (R3 * S3) / 2), C(-R3 / 2, (-R3 * S3) / 2)],
+      M: 'M = \\left\\{0,\\ \\frac{-2\\sqrt{2}}{\\sqrt[3]{2}\\,(1 - \\varepsilon)},\\ \\frac{-2\\sqrt{2}}{\\sqrt[3]{2}\\,(1 - \\varepsilon^2)}\\right\\},\\ \\varepsilon^2 + \\varepsilon + 1 = 0',
+      w: ['\\alpha_1 + c\\beta_k = \\sqrt{2}', '\\alpha_2 + c\\beta_k'],
+    },
+  ];
+  function cfmt(z, d = 3) {
+    const k = Math.pow(10, d);
+    const re = Math.round(z.re * k) / k;
+    const im = Math.round(z.im * k) / k;
+    if (im === 0) return U.fmt(re, d);
+    const imS = (Math.abs(im) === 1 ? '' : U.fmt(Math.abs(im), d)) + 'i';
+    if (re === 0) return (im < 0 ? '−' : '') + imS;
+    return U.fmt(re, d) + (im < 0 ? ' − ' : ' + ') + imS;
   }
 
-  /* ------------------- Рисунок 1: рациональный корень по шагам ------------------- */
-  MC.widget('ratroots', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    let pi = cfg.poly || 0;
-    let k = 0; // проверено кандидатов
-    const seg = F.seg(POLYS.map((P, i) => ({ value: i, label: '$' + polyTex(P.c, P.v) + '$' })), pi, (v) => {
-      pi = v;
-      k = 0;
-      key = '';
+  MC.widget('primitive', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    let ei = cfg.ex || 0;
+    let c = cfg.c !== undefined ? cfg.c : 1;
+    const seg = F.seg(PRIMS.map((p, i) => ({ value: i, label: p.label })), ei, (v) => {
+      ei = v;
       draw();
-    }, T.eq);
-    const bStep = F.button('step', T.step, () => {
-      k++;
+    }, T.ex);
+    const sc = F.slider({ label: T.c, min: -3, max: 3, step: 0.25, value: c, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      c = v;
       draw();
-    });
-    const bReset = F.button('reset', T.reset, () => {
-      k = 0;
-      draw();
-    });
-    fig.controls.append(seg.el, H('div', { class: 'ctl' }, bStep, bReset));
+    } });
+    fig.controls.append(seg.el, sc.el);
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.checked },
-      { key: 'v', label: T.verdict },
+      { key: 'c', label: T.c },
+      { key: 'g', label: T.gam },
+      { key: 's', label: T.st },
     ]);
-    const box = H('div');
-    const tab = H('div', { class: 'table-wrap' });
-    fig.plot.append(box, tab);
-    let p = null;
+    wrapReadout(fig);
+
+    let plot = null;
     let key = '';
     function build() {
       const W = width(fig);
-      const kk = W + ':' + pi;
-      if (kk === key && p) return;
-      key = kk;
-      const P = POLYS[pi];
-      box.replaceChildren();
-      p = new MC.Plot(box, { width: W, height: Math.round(Math.min(W * 0.62, 330)), x: P.x, y: P.y, label: T.aria1 });
-      p.axes({ xLabel: P.v, yLabel: 'f' });
+      if (String(W) === key && plot) return;
+      key = String(W);
+      fig.plot.replaceChildren();
+      const box = H('div');
+      fig.plot.append(box);
+      const Hh = Math.round(Math.min(W * 0.62, 400));
+      const xr = 7.5;
+      const yr = (xr * Hh) / W;
+      plot = new MC.Plot(box, { width: W, height: Hh, x: [-xr, xr], y: [-yr, yr], label: T.aria });
+      plot.axes({ xLabel: 'Re', yLabel: 'Im' });
     }
+
     function draw() {
       build();
-      const P = POLYS[pi];
-      const C = candidates(P.c);
-      const res = C.map(([m, q]) => valueTex(P.c, m, q));
-      const hit = res.findIndex((r) => r.zero);
-      const last = hit >= 0 ? hit + 1 : C.length;
-      if (k > last) k = last;
-      const small = width(fig) < 460;
-      p.clear();
-      p.fn((x) => ev(P.c, x), 'curve', { n: 600 });
-      for (const r of roots(P.c, P.x[0], P.x[1])) p.dot(r, 0, 'accent', small ? 3.5 : 4.5);
-      C.forEach(([m, q], i) => {
-        const x = m / q;
-        if (x < P.x[0] || x > P.x[1]) return;
-        const cls = i < k ? (res[i].zero ? 'curve accent' : 'curve warm') : 'curve faint';
-        const hgt = (P.y[1] - P.y[0]) * 0.035;
-        p.seg(x, -hgt, x, hgt, cls);
-        if (i < k && res[i].zero) {
-          const d = (P.x[1] - P.x[0]) * 0.018;
-          const e = (P.y[1] - P.y[0]) * 0.03;
-          p.polygon([[x - d, -e], [x + d, -e], [x + d, e], [x - d, e]], 'poly');
-        } else if (i < k) p.dot(x, 0, 'warm small', small ? 3 : 3.5);
-      });
-      const rows = [];
-      for (let i = 0; i < k; i++) {
-        const c1 = H('td');
-        c1.appendChild(F.rich('$' + fracTex(C[i][0], C[i][1]) + '$'));
-        const c2 = H('td');
-        c2.appendChild(F.rich('$' + res[i].tex + '$'));
-        if (res[i].zero) c2.style.color = 'var(--accent)';
-        rows.push(H('tr', null, c1, c2));
+      const P = PRIMS[ei];
+      const W = width(fig);
+      const r = W < 460 ? 3.5 : 4.5;
+      plot.clear();
+      const pt = (i, k) => C(P.al[i].re + c * P.be[k].re, P.al[i].im + c * P.be[k].im);
+      const g = pt(0, 0);
+      let hit = -1;
+      for (let i = 0; i < P.al.length; i++) {
+        for (let k = 0; k < P.be.length; k++) {
+          const z = pt(i, k);
+          if (k === 0) {
+            if (i > 0) plot.dot(z.re, z.im, '', r - 1);
+            continue;
+          }
+          plot.dot(z.re, z.im, 'warm', r);
+          if (Math.hypot(z.re - g.re, z.im - g.im) < 1e-9 && hit < 0) hit = i;
+        }
       }
-      tab.replaceChildren();
-      if (k) {
-        const h1 = H('th');
-        h1.appendChild(F.rich(T.cand + ' $' + P.v + '$'));
-        const h2 = H('th');
-        h2.appendChild(F.rich(T.val + ' $f(' + P.v + ')$'));
-        const table = H('table', { class: 'data' }, H('thead', null, H('tr', null, h1, h2)), H('tbody', null, ...rows));
-        tab.appendChild(table);
-      }
-      ro.set('k', k + ' / ' + C.length);
-      if (k < last) ro.set('v', T.wait);
-      else ro.set('v', hit >= 0 ? T.yes : T.no, hit >= 0 ? 'accent' : 'warm');
-      bStep.disabled = k >= last;
-      const list = C.map(([m, q]) => fracTex(m, q)).join(',\\ ');
-      if (k === 0) setNote(fig.note, '$f = ' + polyTex(P.c, P.v) + '$. ' + T.s0(list));
-      else if (hit === k - 1) setNote(fig.note, T.sYes(fracTex(C[k - 1][0], C[k - 1][1])));
-      else if (k === C.length) setNote(fig.note, T.sNo(fracTex(C[k - 1][0], C[k - 1][1]), res[k - 1].tex) + ' ' + T.sEnd);
-      else setNote(fig.note, T.sNo(fracTex(C[k - 1][0], C[k - 1][1]), res[k - 1].tex));
+      plot.dot(g.re, g.im, 'accent', r + 1.5);
+      plot.text(g.re, g.im + 0.45, 'γ', 'lbl');
+      ro.set('c', U.fmt(c, 2));
+      ro.set('g', cfmt(g));
+      ro.set('s', hit < 0 ? T.ok : T.bad);
+      setNote(fig.note, hit < 0 ? T.noteOk(P.M) : T.noteBad(P.M, P.w[hit]));
     }
     draw();
     onResize(() => {
       key = '';
       draw();
     });
-  });
-
-  /* ------------------- Рисунок 2: правильные n-угольники ------------------- */
-  const FERMAT = [3, 5, 17, 257, 65537];
-  function factor(n) {
-    const f = [];
-    for (let d = 2; d * d <= n; d++) {
-      let e = 0;
-      while (n % d === 0) {
-        n /= d;
-        e++;
-      }
-      if (e) f.push([d, e]);
-    }
-    if (n > 1) f.push([n, 1]);
-    return f;
-  }
-  const phi = (n) => factor(n).reduce((s, [p, e]) => s * (p - 1) * Math.pow(p, e - 1), 1);
-  /** Гаусс — Ванцель: {ok, bad} — bad: [тип, p] первой помехи. */
-  function gw(n) {
-    for (const [p, e] of factor(n)) {
-      if (p === 2) continue;
-      if (!FERMAT.includes(p)) return { ok: false, bad: ['nf', p] };
-      if (e > 1) return { ok: false, bad: ['rep', p] };
-    }
-    return { ok: true };
-  }
-  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-  const facText = (n) => factor(n).map(([p, e]) => p + (e > 1 ? String(e).replace(/\d/g, (d) => SUP[d]) : '')).join(' · ');
-  const facTex = (n) => factor(n).map(([p, e]) => p + (e > 1 ? '^{' + e + '}' : '')).join(' \\cdot ');
-
-  MC.widget('ngon', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let n = cfg.n || 7;
-    const sl = F.slider({ label: T.n, min: 3, max: 30, step: 1, value: n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      n = Math.round(v);
-      draw();
-    } });
-    fig.controls.append(sl.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'f', label: T.fac },
-      { key: 'p', label: T.phi },
-      { key: 'r', label: T.res },
-    ]);
-    const box = H('div');
-    const strip = H('div', { class: 'ngon-strip' });
-    strip.style.display = 'grid';
-    strip.style.gridTemplateColumns = 'repeat(auto-fill, minmax(2.1em, 1fr))';
-    strip.style.gap = '3px';
-    strip.style.marginTop = '0.6em';
-    const cells = [];
-    for (let m = 3; m <= 30; m++) {
-      const ok = gw(m).ok;
-      const c = H('button', { type: 'button', 'aria-label': m + ' — ' + (ok ? T.can : T.cannot) }, String(m));
-      Object.assign(c.style, {
-        font: 'inherit', fontSize: '0.85em', padding: '0.25em 0', borderRadius: '4px', cursor: 'pointer',
-        border: '2px solid transparent', color: 'var(--fg)',
-        background: ok ? 'var(--accent-soft)' : 'var(--warm-soft)',
-      });
-      c.addEventListener('click', () => {
-        n = m;
-        sl.set(m);
-        draw();
-      });
-      cells.push(c);
-      strip.appendChild(c);
-    }
-    fig.plot.append(box, strip);
-    let p = null;
-    let key = '';
-    function build() {
-      const W = width(fig);
-      if (String(W) === key && p) return;
-      key = String(W);
-      box.replaceChildren();
-      const Hh = Math.round(Math.min(W, 340));
-      p = new MC.Plot(box, { width: W, height: Hh, x: [-1.3, 1.3], y: [-1.3, 1.3], equal: true, label: T.aria2, margin: { l: 10, r: 10, t: 10, b: 10 } });
-      p.axes({ grid: false, labels: false });
-    }
-    function draw() {
-      build();
-      const g = gw(n);
-      p.clear();
-      const circ = [];
-      for (let i = 0; i <= 200; i++) circ.push([Math.cos((2 * Math.PI * i) / 200), Math.sin((2 * Math.PI * i) / 200)]);
-      p.path(circ, 'curve faint');
-      const V = [];
-      for (let j = 0; j < n; j++) V.push([Math.cos((2 * Math.PI * j) / n), Math.sin((2 * Math.PI * j) / n)]);
-      if (g.ok) p.polygon(V, 'poly');
-      else p.path(V.concat([V[0]]), 'curve warm dash');
-      const r = width(fig) < 460 ? 3 : 4;
-      V.forEach(([x, y]) => p.dot(x, y, g.ok ? 'accent' : 'warm', r));
-      p.text(1, 0, '1', 'lbl', { dx: 6, dy: -6 });
-      cells.forEach((c, i) => {
-        c.style.borderColor = i + 3 === n ? 'var(--fg)' : 'transparent';
-        c.setAttribute('aria-pressed', String(i + 3 === n));
-      });
-      ro.set('f', facText(n));
-      ro.set('p', String(phi(n)));
-      ro.set('r', g.ok ? T.can : T.cannot, g.ok ? 'accent' : 'warm');
-      const bad = g.ok ? '' : g.bad[0] === 'rep' ? T.badRep(g.bad[1]) : T.badNF(g.bad[1]);
-      setNote(fig.note, T.why(n, facTex(n), g.ok, bad));
-    }
-    draw();
-    onResize(draw);
   });
 })();

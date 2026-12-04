@@ -1,305 +1,346 @@
-/* Урок 7.22 «Система действительных чисел» (Куликов, гл. 4, § 6): рисунок 1 «Фундаментальная
- * последовательность: хвост в окне ширины ε» и рисунок 2 «Деление с остатком на числовой прямой» (теорема 6.3). */
+/* Урок 7.22 «Поля. Поле рациональных чисел» (Куликов, гл. 4, § 5).
+ * Рисунок 1 «zn-field»: таблица умножения кольца Z_n — обратимые элементы, делители нуля, когда Z_n — поле.
+ * Рисунок 2 «fraction-lines»: пары целых ⟨p, q⟩ (q > 0) как точки решётки; равные дроби лежат на одной прямой
+ *   через начало координат (ps = qr), порядок p/q < r/s ⇔ ps < qr — сравнение наклонов. */
 (function () {
   'use strict';
-  const U = MC.util;
   const F = MC.fig;
+  const S = MC.svg;
+
+  const zn = (n) => 'Z' + String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const num = (v) => (v < 0 ? '−' + -v : String(v));
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a;
+  };
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Фундаментальная последовательность: весь хвост помещается в окно высоты $\\varepsilon$',
-      t1Aria: 'Члены последовательности и окно высоты ε',
-      seq: 'Последовательность',
-      eps: 'Точность $\\varepsilon$',
-      roN0: 'наименьшее $n_0$',
-      roTail: 'размах хвоста $k > n_0$',
-      roLim: 'предел',
-      none: 'нет',
-      beyond: (n) => n + ' (за краем рисунка)',
-      ok: (e, n) => 'При ε = ' + e + ' подходит n₀ = ' + n + ': любые два члена с номерами больше n₀ отличаются меньше чем на ε. Уменьшайте ε — n₀ растёт, но всегда находится: последовательность фундаментальна.',
-      bigEps: (e) => 'При ε = ' + e + ' подходит даже n₀ = 0: все члены лежат в окне высоты ε. Но фундаментальность требует этого для КАЖДОГО ε > 0 — уменьшите ε до 2 и меньше.',
-      fail: (e) => 'При ε = ' + e + ' такого n₀ нет: соседние члены aₖ и aₖ₊₁ всегда отличаются на 2 ≥ ε. Последовательность не фундаментальна (и не сходится).',
-      lim: 'предел',
-      noLim: 'предела нет',
-      tailLbl: 'n₀',
-      dec: 'десятичные приближения $\\sqrt 2$',
-      newton: 'Ньютон для $\\sqrt 2$',
-      euler: '$(1 + \\frac{1}{k+1})^{k+1}$',
-      alt: '$(-1)^k$',
-      t2: 'Теорема 6.3: $a = mb + r$, $0 \\leqslant r < b$',
-      t2Aria: 'Числовая прямая: кратные числа b, число a и остаток r',
-      a: 'Число $a$',
-      b: 'Делитель $b > 0$',
-      roM: 'целое $m$',
-      roR: 'остаток $r$',
-      roCheck: 'кратное $mb$',
-      note2: (a, b, m, mb, r, m1) => 'm = ' + m + ' — наибольшее целое, для которого mb ≤ a: ' + mb + ' ≤ ' + a + ' < ' + m1 + '. Остаток r = a − mb = ' + r + ' лежит в [0; ' + b + ').',
-      note2zero: (a, m) => 'a = ' + a + ' делится на b нацело: m = ' + m + ', r = 0.',
+      title1: 'Когда кольцо $\\mathbf{Z}_n$ — поле',
+      title2: 'Дроби как точки: $\\frac{p}{q} = \\frac{r}{s} \\Leftrightarrow ps = qr$',
+      nLabel: '$n$',
+      field: 'поле',
+      units: 'обратимых',
+      zd: 'делителей нуля',
+      yes: 'да',
+      no: 'нет',
+      tableAria: 'Таблица умножения кольца Zₙ',
+      cellAria: (a, b) => 'Клетка ' + a + ' · ' + b,
+      summary: (n, u, list, isField) =>
+        zn(n) + ': обратимы ' + u + ' из ' + (n - 1) + ' ненулевых элементов (' + list + '). ' +
+        (isField
+          ? 'Каждый ненулевой элемент обратим, 0 ≠ 1, умножение коммутативно — ' + zn(n) + ' поле (n простое). '
+          : 'Есть необратимые ненулевые элементы — ' + zn(n) + ' не поле' + (n > 1 ? ' (n составное: красные клетки — произведения ненулевых, равные 0).' : '.') + ' '),
+      hint: 'Нажмите на клетку: строка — a, столбец — b.',
+      cellNote: (a, b, p, n) => a + ' · ' + b + ' = ' + p + ' в ' + zn(n) + ' (обычное произведение ' + a * b + ', остаток от деления на ' + n + '). ',
+      inv: (a, x) => 'Обратный к ' + a + ': ' + x + ', так как ' + a + ' · ' + x + ' = 1. ',
+      noInv: (a, b) => a + ' необратим: в его строке нет 1' + (b ? ', а ' + a + ' · ' + b + ' = 0 — это делители нуля (по теореме 5.1 (3) в поле их нет).' : '.'),
+      zeroRow: 'В строке 0 одни нули: 0 не обратим ни в каком поле (теорема 5.1 (1)).',
+      who: 'Выбираю',
+      A: 'дробь A',
+      B: 'дробь B',
+      a: 'A = p/q',
+      b: 'B = r/s',
+      cmp: 'ps и qr',
+      rel: 'итог',
+      plotAria: 'Решётка пар целых чисел: знаменатель по горизонтали, числитель по вертикали',
+      xLab: 'q',
+      yLab: 'p',
+      note: (A, B) => {
+        const [p, q] = A;
+        const [r, s] = B;
+        const ps = p * s;
+        const qr = q * r;
+        const d1 = gcd(p, q);
+        const d2 = gcd(r, s);
+        let t = 'A = ' + num(p) + '/' + q + ' = ' + num(p / d1) + '/' + q / d1 + ' (несократимая запись), B = ' + num(r) + '/' + s + ' = ' + num(r / d2) + '/' + s / d2 + '. ';
+        t += 'ps = ' + num(p) + ' · ' + s + ' = ' + num(ps) + ', qr = ' + q + ' · ' + num(r) + ' = ' + num(qr) + '. ';
+        if (ps === qr) t += 'ps = qr — дроби равны (теорема 5.1 (5)): обе точки на одной прямой через начало координат. ';
+        else if (ps < qr) t += 'ps < qr — по определению Куликова A < B: прямая через A идёт ниже (наклон меньше). ';
+        else t += 'ps > qr — значит, B < A: прямая через B идёт ниже. ';
+        t += 'Подсвечены все точки решётки, задающие те же числа.';
+        return t;
+      },
+      eq: 'A = B',
+      lt: 'A < B',
+      gt: 'B < A',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'A fundamental sequence: the whole tail fits into a window of height $\\varepsilon$',
-      t1Aria: 'Terms of the sequence and a window of height ε',
-      seq: 'Sequence',
-      eps: 'Accuracy $\\varepsilon$',
-      roN0: 'least $n_0$',
-      roTail: 'spread of the tail $k > n_0$',
-      roLim: 'limit',
-      none: 'none',
-      beyond: (n) => n + ' (off the picture)',
-      ok: (e, n) => 'For ε = ' + e + ' the index n₀ = ' + n + ' works: any two terms with indices greater than n₀ differ by less than ε. Decrease ε: n₀ grows but always exists — the sequence is fundamental.',
-      bigEps: (e) => 'For ε = ' + e + ' even n₀ = 0 works: all terms lie in a window of height ε. But fundamentality demands this for EVERY ε > 0 — decrease ε to 2 or less.',
-      fail: (e) => 'For ε = ' + e + ' there is no such n₀: neighbouring terms aₖ and aₖ₊₁ always differ by 2 ≥ ε. The sequence is not fundamental (and does not converge).',
-      lim: 'limit',
-      noLim: 'no limit',
-      tailLbl: 'n₀',
-      dec: 'decimal approximations of $\\sqrt 2$',
-      newton: 'Newton for $\\sqrt 2$',
-      euler: '$(1 + \\frac{1}{k+1})^{k+1}$',
-      alt: '$(-1)^k$',
-      t2: 'Theorem 6.3: $a = mb + r$, $0 \\leqslant r < b$',
-      t2Aria: 'Number line: multiples of b, the number a and the remainder r',
-      a: 'Number $a$',
-      b: 'Divisor $b > 0$',
-      roM: 'integer $m$',
-      roR: 'remainder $r$',
-      roCheck: 'multiple $mb$',
-      note2: (a, b, m, mb, r, m1) => 'm = ' + m + ' is the largest integer with mb ≤ a: ' + mb + ' ≤ ' + a + ' < ' + m1 + '. The remainder r = a − mb = ' + r + ' lies in [0, ' + b + ').',
-      note2zero: (a, m) => 'a = ' + a + ' is divisible by b: m = ' + m + ', r = 0.',
+      title1: 'When the ring $\\mathbf{Z}_n$ is a field',
+      title2: 'Fractions as points: $\\frac{p}{q} = \\frac{r}{s} \\Leftrightarrow ps = qr$',
+      nLabel: '$n$',
+      field: 'field',
+      units: 'invertible',
+      zd: 'zero divisors',
+      yes: 'yes',
+      no: 'no',
+      tableAria: 'Multiplication table of the ring Zₙ',
+      cellAria: (a, b) => 'Cell ' + a + ' · ' + b,
+      summary: (n, u, list, isField) =>
+        zn(n) + ': ' + u + ' of ' + (n - 1) + ' nonzero elements are invertible (' + list + '). ' +
+        (isField
+          ? 'Every nonzero element is invertible, 0 ≠ 1, multiplication is commutative — ' + zn(n) + ' is a field (n is prime). '
+          : 'Some nonzero elements are not invertible — ' + zn(n) + ' is not a field' + (n > 1 ? ' (n is composite: red cells are products of nonzero elements equal to 0).' : '.') + ' '),
+      hint: 'Click a cell: the row is a, the column is b.',
+      cellNote: (a, b, p, n) => a + ' · ' + b + ' = ' + p + ' in ' + zn(n) + ' (ordinary product ' + a * b + ', remainder mod ' + n + '). ',
+      inv: (a, x) => 'The inverse of ' + a + ' is ' + x + ', since ' + a + ' · ' + x + ' = 1. ',
+      noInv: (a, b) => a + ' is not invertible: there is no 1 in its row' + (b ? ', and ' + a + ' · ' + b + ' = 0 — zero divisors (by Theorem 5.1 (3) a field has none).' : '.'),
+      zeroRow: 'Row 0 is all zeros: 0 is never invertible in a field (Theorem 5.1 (1)).',
+      who: 'Selecting',
+      A: 'fraction A',
+      B: 'fraction B',
+      a: 'A = p/q',
+      b: 'B = r/s',
+      cmp: 'ps and qr',
+      rel: 'verdict',
+      plotAria: 'Lattice of integer pairs: denominator horizontally, numerator vertically',
+      xLab: 'q',
+      yLab: 'p',
+      note: (A, B) => {
+        const [p, q] = A;
+        const [r, s] = B;
+        const ps = p * s;
+        const qr = q * r;
+        const d1 = gcd(p, q);
+        const d2 = gcd(r, s);
+        let t = 'A = ' + num(p) + '/' + q + ' = ' + num(p / d1) + '/' + q / d1 + ' (lowest terms), B = ' + num(r) + '/' + s + ' = ' + num(r / d2) + '/' + s / d2 + '. ';
+        t += 'ps = ' + num(p) + ' · ' + s + ' = ' + num(ps) + ', qr = ' + q + ' · ' + num(r) + ' = ' + num(qr) + '. ';
+        if (ps === qr) t += 'ps = qr — the fractions are equal (Theorem 5.1 (5)): both points lie on one line through the origin. ';
+        else if (ps < qr) t += 'ps < qr — by Kulikov’s definition A < B: the line through A is lower (smaller slope). ';
+        else t += 'ps > qr — so B < A: the line through B is lower. ';
+        t += 'All lattice points giving the same numbers are highlighted.';
+        return t;
+      },
+      eq: 'A = B',
+      lt: 'A < B',
+      gt: 'B < A',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Fundamental ketma-ketlik: butun «dum» balandligi $\\varepsilon$ bo‘lgan oynaga sig‘adi',
-      t1Aria: 'Ketma-ketlik hadlari va balandligi ε bo‘lgan oyna',
-      seq: 'Ketma-ketlik',
-      eps: 'Aniqlik $\\varepsilon$',
-      roN0: 'eng kichik $n_0$',
-      roTail: '$k > n_0$ dumning kengligi',
-      roLim: 'limit',
-      none: 'yo‘q',
-      beyond: (n) => n + ' (rasm chegarasidan tashqarida)',
-      ok: (e, n) => 'ε = ' + e + ' uchun n₀ = ' + n + ' mos keladi: nomeri n₀ dan katta istalgan ikki had bir-biridan ε dan kam farq qiladi. ε ni kamaytiring — n₀ o‘sadi, lekin doim topiladi: ketma-ketlik fundamental.',
-      bigEps: (e) => 'ε = ' + e + ' uchun hatto n₀ = 0 ham mos: barcha hadlar balandligi ε bo‘lgan oynada. Ammo fundamentallik buni HAR BIR ε > 0 uchun talab qiladi — ε ni 2 va undan kichik qiling.',
-      fail: (e) => 'ε = ' + e + ' uchun bunday n₀ yo‘q: qo‘shni aₖ va aₖ₊₁ hadlar doim 2 ≥ ε ga farq qiladi. Ketma-ketlik fundamental emas (va yaqinlashmaydi).',
-      lim: 'limit',
-      noLim: 'limit yo‘q',
-      tailLbl: 'n₀',
-      dec: '$\\sqrt 2$ ning o‘nli yaqinlashishlari',
-      newton: '$\\sqrt 2$ uchun Nyuton usuli',
-      euler: '$(1 + \\frac{1}{k+1})^{k+1}$',
-      alt: '$(-1)^k$',
-      t2: '6.3-teorema: $a = mb + r$, $0 \\leqslant r < b$',
-      t2Aria: 'Son o‘qi: b ning karralilari, a son va r qoldiq',
-      a: '$a$ son',
-      b: '$b > 0$ bo‘luvchi',
-      roM: 'butun $m$',
-      roR: '$r$ qoldiq',
-      roCheck: '$mb$ karrali',
-      note2: (a, b, m, mb, r, m1) => 'm = ' + m + ' — mb ≤ a bo‘ladigan eng katta butun son: ' + mb + ' ≤ ' + a + ' < ' + m1 + '. Qoldiq r = a − mb = ' + r + ' [0; ' + b + ') oraliqda yotadi.',
-      note2zero: (a, m) => 'a = ' + a + ' b ga qoldiqsiz bo‘linadi: m = ' + m + ', r = 0.',
-    },
-  });
-
-  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
-  const SQRT2 = Math.SQRT2;
-
-  /* Последовательности рисунка 1. kind: 'inc' — неубывающая к L, 'dec' — (с k ≥ 1) невозрастающая к L,
-   * 'alt' — (−1)^k. Для монотонного хвоста размах {a_k : k > n} = |L − a_{n+1}|, и он не достигается,
-   * поэтому |a_k − a_m| < ε для всех k, m > n  ⇔  |L − a_{n+1}| ≤ ε. */
-  const newtonCache = [1];
-  const SEQS = {
-    dec: { kind: 'inc', L: SQRT2, y: [1.35, 1.43], a: (k) => Math.floor(SQRT2 * Math.pow(10, k)) / Math.pow(10, k) },
-    newton: {
-      kind: 'dec', L: SQRT2, y: [1.39, 1.51],
-      a: (k) => {
-        while (newtonCache.length <= k) {
-          const x = newtonCache[newtonCache.length - 1];
-          newtonCache.push(x / 2 + 1 / x);
-        }
-        return newtonCache[k];
+      title1: '$\\mathbf{Z}_n$ halqa qachon maydon bo‘ladi',
+      title2: 'Kasrlar nuqta sifatida: $\\frac{p}{q} = \\frac{r}{s} \\Leftrightarrow ps = qr$',
+      nLabel: '$n$',
+      field: 'maydon',
+      units: 'teskarilanuvchi',
+      zd: 'nol bo‘luvchilari',
+      yes: 'ha',
+      no: 'yo‘q',
+      tableAria: 'Zₙ halqaning ko‘paytirish jadvali',
+      cellAria: (a, b) => 'Katak ' + a + ' · ' + b,
+      summary: (n, u, list, isField) =>
+        zn(n) + ': ' + (n - 1) + ' ta noldan farqli elementdan ' + u + ' tasi teskarilanuvchi (' + list + '). ' +
+        (isField
+          ? 'Har bir noldan farqli element teskarilanuvchi, 0 ≠ 1, ko‘paytirish kommutativ — ' + zn(n) + ' maydon (n tub). '
+          : 'Teskarilanmaydigan noldan farqli elementlar bor — ' + zn(n) + ' maydon emas' + (n > 1 ? ' (n murakkab: qizil kataklar — noldan farqli elementlarning 0 ga teng ko‘paytmalari).' : '.') + ' '),
+      hint: 'Katakni bosing: satr — a, ustun — b.',
+      cellNote: (a, b, p, n) => a + ' · ' + b + ' = ' + p + ' (' + zn(n) + ' da; oddiy ko‘paytma ' + a * b + ', ' + n + ' ga bo‘lgandagi qoldiq). ',
+      inv: (a, x) => a + ' ga teskari: ' + x + ', chunki ' + a + ' · ' + x + ' = 1. ',
+      noInv: (a, b) => a + ' teskarilanmaydi: uning satrida 1 yo‘q' + (b ? ', ' + a + ' · ' + b + ' = 0 esa — nol bo‘luvchilari (5.1-teorema (3) ga ko‘ra maydonda ular yo‘q).' : '.'),
+      zeroRow: '0 satrida faqat nollar: 0 hech bir maydonda teskarilanmaydi (5.1-teorema (1)).',
+      who: 'Tanlayman',
+      A: 'A kasr',
+      B: 'B kasr',
+      a: 'A = p/q',
+      b: 'B = r/s',
+      cmp: 'ps va qr',
+      rel: 'natija',
+      plotAria: 'Butun sonlar juftlari panjarasi: maxraj gorizontal, surat vertikal',
+      xLab: 'q',
+      yLab: 'p',
+      note: (A, B) => {
+        const [p, q] = A;
+        const [r, s] = B;
+        const ps = p * s;
+        const qr = q * r;
+        const d1 = gcd(p, q);
+        const d2 = gcd(r, s);
+        let t = 'A = ' + num(p) + '/' + q + ' = ' + num(p / d1) + '/' + q / d1 + ' (qisqarmas yozuv), B = ' + num(r) + '/' + s + ' = ' + num(r / d2) + '/' + s / d2 + '. ';
+        t += 'ps = ' + num(p) + ' · ' + s + ' = ' + num(ps) + ', qr = ' + q + ' · ' + num(r) + ' = ' + num(qr) + '. ';
+        if (ps === qr) t += 'ps = qr — kasrlar teng (5.1-teorema (5)): ikkala nuqta koordinatalar boshidan o‘tuvchi bitta to‘g‘ri chiziqda. ';
+        else if (ps < qr) t += 'ps < qr — Kulikov ta’rifiga ko‘ra A < B: A orqali o‘tgan chiziq pastroq (qiyaligi kichik). ';
+        else t += 'ps > qr — demak, B < A: B orqali o‘tgan chiziq pastroq. ';
+        t += 'Xuddi shu sonlarni beruvchi barcha panjara nuqtalari ajratib ko‘rsatilgan.';
+        return t;
       },
+      eq: 'A = B',
+      lt: 'A < B',
+      gt: 'B < A',
     },
-    euler: { kind: 'inc', L: Math.E, y: [1.9, 2.8], a: (k) => Math.exp((k + 1) * Math.log1p(1 / (k + 1))) },
-    alt: { kind: 'alt', L: null, y: [-1.6, 1.6], a: (k) => (k % 2 === 0 ? 1 : -1) },
-  };
+  });
 
-  /** Наименьшее n₀ ≥ 0 с |L − a_{n0+1}| ≤ ε (монотонный хвост); двоичный поиск, хвост монотонен с k = 1. */
-  function leastN0(s, eps) {
-    if (s.kind === 'alt') return eps > 2 ? 0 : null;
-    const gap = (n) => Math.abs(s.L - s.a(n + 1));
-    if (gap(0) <= eps) return 0;
-    let lo = 0;
-    let hi = 1;
-    while (gap(hi) > eps) {
-      lo = hi;
-      hi *= 2;
-      if (hi > 1e12) return null;
-    }
-    while (hi - lo > 1) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (gap(mid) <= eps) hi = mid;
-      else lo = mid;
-    }
-    return hi;
-  }
-
-  /* ------------------------- рисунок 1: фундаментальная последовательность ------------------------- */
-  MC.widget('cauchy-window', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const W = plotWidth(fig.plot);
-    const KMAX = 24;
-    const st = { key: cfg.seq || 'dec', e: cfg.eps ? Math.log10(cfg.eps) : -2 };
-    // сверху — поле под подпись оси aₖ, снизу — второй ряд под подписью делений для «n₀ = …»
-    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.5) + 40, x: [-0.8, KMAX + 0.8], y: SEQS[st.key].y, label: T.t1Aria, margin: { l: 46, t: 26, b: 50 } });
-    // подпись оси — над областью точек (в верхнем поле), чтобы не спорить с подписью n₀ и точками
-    const axes = () => {
-      // деления по k — не правее KMAX − 2, чтобы последняя подпись не сливалась с подписью оси k
-      const step = W < 520 ? 5 : 2;
-      const xTicks = [];
-      for (let k = step; k <= KMAX - 2; k += step) xTicks.push(k);
-      p.axes({ xTicks });
-      p.text(0, p.yd[1], 'aₖ', 'lbl', { dx: 6, dy: -10, layer: 'back' });
-      // подпись k — в ряду подписей делений у правого края, а не над осью (там подпись «предел»)
-      p.text(KMAX + 0.8, p.yd[0], 'k', 'lbl', { dx: -2, dy: 20, anchor: 'end', layer: 'back' });
-    };
-    const opts = ['dec', 'newton', 'euler', 'alt'].map((k) => ({ value: k, label: T[k] }));
-    const choose = F.seg(opts, st.key, (k) => {
-      st.key = k;
-      p.setDomain(null, SEQS[k].y);
-      axes();
-      draw();
-    }, T.seq);
-    const es = F.slider({ label: T.eps, min: -6, max: 0.6, step: 0.01, value: st.e, map: (v) => Math.pow(10, v), fmt: (v) => U.fmt(v, v < 0.01 ? 6 : 3), oninput: () => {
-      st.e = Number(es.input.value);
-      draw();
+  /* ---------- Рисунок 1: таблица умножения Z_n ---------- */
+  MC.widget('zn-field', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+    const st = { n: cfg.n || 6, sel: null };
+    const nS = F.slider({ label: T.nLabel, min: 2, max: 12, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.sel = null;
+      build();
     } });
-    fig.controls.append(choose.el, es.el);
+    fig.controls.append(nS.el);
     const ro = F.readout(fig.readout, [
-      { key: 'n0', label: T.roN0 },
-      { key: 'tail', label: T.roTail },
-      { key: 'lim', label: T.roLim },
+      { key: 'field', label: T.field },
+      { key: 'units', label: T.units },
+      { key: 'zd', label: T.zd },
     ]);
-    axes();
+    let svg = null;
 
-    function draw() {
-      p.clear();
-      const s = SEQS[st.key];
-      const eps = Math.pow(10, st.e);
-      const n0 = leastN0(s, eps);
-      const es3 = U.fmt(eps, eps < 0.01 ? 6 : 3);
-      if (s.L !== null) {
-        p.seg(-0.8, s.L, KMAX + 0.8, s.L, 'guide');
-        p.text(KMAX + 0.6, s.L, T.lim, 'lbl', { dy: -6, anchor: 'end' });
+    function build() {
+      const n = st.n;
+      const C = n > 9 ? 36 : n > 7 ? 42 : 52;
+      const size = C * (n + 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
+      svg.style.maxWidth = Math.max(size, 300) + 'px';
+      const fs = (C > 44 ? 17 : C > 38 ? 15 : 13) + 'px';
+      const txt = (x, y, s, cls) => {
+        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
+        node.style.fontSize = fs;
+        svg.appendChild(node);
+        return node;
+      };
+      txt(0, 0, '·', 'cv corner');
+      for (let i = 0; i < n; i++) {
+        txt(C * (i + 1), 0, String(i), 'cv ch');
+        txt(0, C * (i + 1), String(i), 'cv ch');
       }
-      if (n0 !== null) {
-        // окно высоты ε, в котором лежит весь хвост k > n₀
-        let lo;
-        if (s.kind === 'inc') lo = s.a(n0 + 1);
-        else if (s.kind === 'dec') lo = s.L;
-        else lo = -1;
-        const x0 = Math.min(n0 + 0.5, KMAX + 0.8);
-        if (x0 < KMAX + 0.8) p.polygon([[x0, lo], [KMAX + 0.8, lo], [KMAX + 0.8, lo + eps], [x0, lo + eps]], 'area');
-        if (n0 <= KMAX) {
-          p.seg(n0 + 0.5, s.y[0], n0 + 0.5, s.y[1], 'guide');
-          // подпись n₀ — под осью, под подписями делений, у основания пунктира; у краёв прижимаем внутрь
-          const X = p.sx(n0 + 0.5);
-          const anchor = X < 60 ? 'start' : X > W - 60 ? 'end' : 'middle';
-          p.text(n0 + 0.5, s.y[0], T.tailLbl + ' = ' + n0, 'lbl accent', { dx: anchor === 'start' ? -4 : anchor === 'end' ? 4 : 0, dy: 40, anchor });
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const p = (i * j) % n;
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const bad = p === 0 && i !== 0 && j !== 0;
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(i, j) });
+          g.appendChild(S('rect', { class: 'cell' + (bad ? ' bad' : '') + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 }));
+          const node = S('text', { class: 'cv' + (bad ? ' bad' : ''), x: x + C / 2, y: y + C / 2 }, String(p));
+          node.style.fontSize = fs;
+          if (p === 1 % n && !bad) node.style.fill = 'var(--accent)';
+          g.appendChild(node);
+          const pick = () => {
+            st.sel = [i, j];
+            build();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              pick();
+            }
+          });
+          svg.appendChild(g);
         }
       }
-      for (let k = 0; k <= KMAX; k++) {
-        const v = s.a(k);
-        const inTail = n0 !== null && k > n0;
-        if (v >= s.y[0] && v <= s.y[1]) p.dot(k, v, inTail ? 'accent' : s.kind === 'alt' && n0 === null ? 'warm' : '', 4);
-      }
-      if (n0 === null) {
-        ro.set('n0', T.none, 'warn');
-        ro.set('tail', '2');
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.fail(es3);
-      } else {
-        ro.set('n0', n0 > KMAX ? T.beyond(n0) : String(n0), 'accent');
-        const spread = s.kind === 'alt' ? 2 : Math.abs(s.L - s.a(n0 + 1));
-        ro.set('tail', U.fmt(spread, spread < 0.01 ? 7 : 4));
-        fig.note.className = 'fig-note ok';
-        fig.note.textContent = s.kind === 'alt' ? T.bigEps(es3) : T.ok(es3, n0);
-      }
-      ro.set('lim', s.L === null ? T.noLim : (st.key === 'euler' ? 'e ≈ ' : '√2 ≈ ') + U.fmt(s.L, 6));
+      fig.plot.appendChild(svg);
+      explain();
     }
-    draw();
+
+    function explain() {
+      const n = st.n;
+      const inv = (a) => {
+        for (let x = 1; x < n; x++) if ((a * x) % n === 1) return x;
+        return null;
+      };
+      const zdOf = (a) => {
+        for (let x = 1; x < n; x++) if ((a * x) % n === 0) return x;
+        return null;
+      };
+      const units = [];
+      const zds = [];
+      for (let a = 1; a < n; a++) {
+        if (inv(a) !== null) units.push(a);
+        if (zdOf(a) !== null) zds.push(a);
+      }
+      const isField = units.length === n - 1;
+      ro.set('field', isField ? T.yes : T.no, isField ? 'accent' : 'warm');
+      ro.set('units', units.length + ' / ' + (n - 1));
+      ro.set('zd', String(zds.length), zds.length ? 'warm' : '');
+      let s = T.summary(n, units.length, units.join(', '), isField);
+      if (!st.sel) {
+        fig.note.textContent = s + T.hint;
+        return;
+      }
+      const [a, b] = st.sel;
+      s += T.cellNote(a, b, (a * b) % n, n);
+      if (a === 0) s += T.zeroRow;
+      else if (inv(a) !== null) s += T.inv(a, inv(a));
+      else s += T.noInv(a, zdOf(a));
+      fig.note.textContent = s;
+    }
+
+    build();
   });
 
-  /* ------------------------- рисунок 2: деление с остатком (теорема 6.3) ------------------------- */
-  MC.widget('real-division', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const W = plotWidth(fig.plot);
-    // a и b храним в десятых долях — целыми, чтобы m и r считались точно
-    const st = { A: Math.round((cfg.a !== undefined ? cfg.a : -3.7) * 10), B: Math.round((cfg.b || 1.5) * 10) };
-    // ось y — в пикселях: прямая на y = 0, ряды подписей на фиксированной высоте над ней
-    // (метки mb | a — по разные стороны точек, стрелка r — на 40 px выше, (m+1)b — справа от шага или ещё рядом выше)
-    const XM = 9.5;
-    const p = new MC.Plot(fig.plot, { width: W, height: 126, x: [-XM, XM], y: [-30, 84], label: T.t2Aria, margin: { l: 12, r: 12, t: 6, b: 6 } });
-    const as = F.slider({ label: T.a, min: -75, max: 75, step: 1, value: st.A, map: (v) => v / 10, fmt: (v) => U.fmt(v, 1), oninput: () => {
-      st.A = Number(as.input.value);
-      draw();
-    } });
-    const bs = F.slider({ label: T.b, min: 3, max: 40, step: 1, value: st.B, map: (v) => v / 10, fmt: (v) => U.fmt(v, 1), oninput: () => {
-      st.B = Number(bs.input.value);
-      draw();
-    } });
-    fig.controls.append(as.el, bs.el);
+  /* ---------- Рисунок 2: дроби как точки решётки ---------- */
+  MC.widget('fraction-lines', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+    const QMAX = 8;
+    const PMAX = 6;
+    const st = { A: cfg.A || [2, 4], B: cfg.B || [2, 3], who: 'A' };
+    const whoSeg = F.seg([{ value: 'A', label: T.A }, { value: 'B', label: T.B }], st.who, (v) => {
+      st.who = v;
+    }, T.who);
+    fig.controls.append(whoSeg.el);
     const ro = F.readout(fig.readout, [
-      { key: 'm', label: T.roM },
-      { key: 'r', label: T.roR },
-      { key: 'c', label: T.roCheck },
+      { key: 'a', label: T.a },
+      { key: 'b', label: T.b },
+      { key: 'c', label: T.cmp },
+      { key: 'r', label: T.rel },
     ]);
-    p.axes({ yTicks: [], xTicks: [], labels: false, grid: false });
+    const w = Math.max(320, Math.min(720, fig.plot.clientWidth || 640));
+    const p = new MC.Plot(fig.plot, { width: w, height: Math.round(w * 0.62), x: [0, QMAX + 0.6], y: [-PMAX - 0.6, PMAX + 0.6], label: T.plotAria, margin: { l: 34, r: 14, t: 14, b: 28 } });
+    p.axes({ xLabel: T.xLab, yLabel: T.yLab, xTicks: [1, 2, 3, 4, 5, 6, 7, 8], yTicks: [-6, -4, -2, 2, 4, 6] });
+
+    function pick(e) {
+      const d = p.toData(e);
+      const q = Math.round(d.x);
+      const pp = Math.round(d.y);
+      if (q < 1 || q > QMAX || Math.abs(pp) > PMAX) return;
+      st[st.who] = [pp, q];
+      if (st.who === 'A') {
+        st.who = 'B';
+        whoSeg.set('B');
+      } else {
+        st.who = 'A';
+        whoSeg.set('A');
+      }
+      draw();
+    }
+    p.svg.addEventListener('click', pick);
+    p.svg.style.cursor = 'pointer';
 
     function draw() {
       p.clear();
-      const A = st.A;
-      const B = st.B;
-      const m = Math.floor(A / B);
-      const R = A - m * B; // 0 ≤ R < B, точно в целых
-      const a = A / 10;
-      const b = B / 10;
-      const r = R / 10;
-      // кратные mb на прямой
-      // подписываем каждое every-е кратное: шаг между подписями ≥ 40 px (подпись вида «−21b» — до ~34 px)
-      const stepPx = p.sx(B / 10) - p.sx(0);
-      const every = [1, 2, 3, 4, 5, 10, 20].find((k) => k * stepPx >= 40) || 30;
-      for (let j = Math.ceil(-XM * 10 / B); j * B <= XM * 10; j++) {
-        const x = (j * B) / 10;
-        p.seg(x, -6, x, 6, 'leg');
-        if (j % every === 0) p.text(x, -6, j === 0 ? '0' : (j === 1 ? '' : j === -1 ? '−' : String(j).replace('-', '−')) + 'b', 'lbl', { dy: 17, anchor: 'middle' });
+      const [pa, qa] = st.A;
+      const [pb, qb] = st.B;
+      const X = QMAX + 0.6;
+      p.seg(0, 0, X, (pb / qb) * X, 'curve warm');
+      p.seg(0, 0, X, (pa / qa) * X, 'curve accent');
+      for (let q = 1; q <= QMAX; q++) {
+        for (let pp = -PMAX; pp <= PMAX; pp++) {
+          const inA = pp * qa === q * pa;
+          const inB = pp * qb === q * pb;
+          if (inA) p.dot(q, pp, 'accent', 5);
+          else if (inB) p.dot(q, pp, 'warm', 5);
+          else p.dot(q, pp, 'hollow small', 2.5);
+        }
       }
-      const mb = (m * B) / 10;
-      const end = mb + b;
-      const H = 40; // высота стрелки-остатка над прямой
-      // отрезок-остаток r от mb до a и следующий шаг до (m+1)b
-      p.seg(mb, H, end, H, 'curve faint');
-      p.seg(mb, 0, mb, H, 'guide');
-      p.seg(a, 0, a, H, 'guide');
-      if (R > 0) p.arrow(mb, H, a, H, 'warm', 'front', 7);
-      p.text((mb + a) / 2, H, 'r', 'lbl warm', { dy: -8, anchor: 'middle' });
-      // (m+1)b: справа от конца шага, если помещается; иначе — над концом шага, рядом выше подписи r
-      if (p.sx(end) + 4 + 50 <= W - 2) p.text(end, H, '(m+1)b', 'lbl', { dx: 4, dy: 5 });
-      else p.text(end, H, '(m+1)b', 'lbl', { dy: -26, anchor: 'end' });
-      p.dot(mb, 0, 'warm', 5);
-      p.dot(a, 0, 'accent', 6);
-      // mb ≤ a всегда: mb подписываем слева от точки, a — справа, так метки не сходятся
-      p.text(a, 0, 'a', 'lbl accent', { dx: 8, dy: -8 });
-      p.text(mb, 0, 'mb', 'lbl warm', { dx: -8, dy: -8, anchor: 'end' });
-      const f1 = (v) => U.fmt(v, 1);
-      ro.set('m', String(m).replace('-', '−'), 'accent');
-      ro.set('r', f1(r), 'warm');
-      ro.set('c', f1(mb), 'warm');
-      fig.note.className = 'fig-note';
-      fig.note.textContent = R === 0 ? T.note2zero(f1(a), String(m).replace('-', '−')) : T.note2(f1(a), f1(b), String(m).replace('-', '−'), f1(mb), f1(r), f1(((m + 1) * B) / 10));
+      p.dot(qa, pa, 'accent', 8);
+      p.dot(qb, pb, 'warm', 8);
+      p.text(qa + 0.15, pa + 0.45, 'A', 'lbl accent');
+      p.text(qb + 0.15, pb + 0.45, 'B', 'lbl warm');
+      const ps = pa * qb;
+      const qr = qa * pb;
+      ro.set('a', num(pa) + '/' + qa, 'accent');
+      ro.set('b', num(pb) + '/' + qb, 'warm');
+      ro.set('c', num(ps) + (ps === qr ? ' = ' : ps < qr ? ' < ' : ' > ') + num(qr));
+      ro.set('r', ps === qr ? T.eq : ps < qr ? T.lt : T.gt);
+      fig.note.textContent = T.note(st.A, st.B);
     }
     draw();
   });
-
-  if (typeof module !== 'undefined') module.exports = { SEQS, leastN0 };
 })();

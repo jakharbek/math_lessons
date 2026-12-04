@@ -1,343 +1,459 @@
-/* Урок 7.1 «Множества»: рисунки «Операции на диаграмме Эйлера — Венна» и «Проверка тождеств по областям». */
+/* Урок 7.1 «Предисловие» (Куликов, «Алгебра и теория чисел», с. 3–4):
+ * рисунок 1 «Карта книги» — три части книги по предисловию (главы 1–4, 5–9, 10–17), каждая глава — плитка
+ *   шириной в число её страниц; щелчок по плитке — глава, страницы, параграфы и уроки курса по ним;
+ *   данные — из оглавления MC.course.bookToc('kulikov') и программы MC.course во время выполнения;
+ * рисунок 2 «Расшифровщик ссылок» — ссылка вида «теорема 4.2.6», «теорема 4.2», «§ 5.1» плюс текущая глава →
+ *   глава, параграф, номер и урок курса (по правилам с. 4 предисловия).
+ * Якоря предложений в таблице KNOWN проверены по страницам уроков (порядковый номер details.sent). */
 (function () {
   'use strict';
-  const U = MC.util;
   const F = MC.fig;
   const H = MC.h;
   const S = MC.svg;
 
-  /* Строки интерфейса (пока только русский; переводы добавятся словарями en и uz). */
   const T = MC.i18n.pick({
     ru: {
-      fig1: 'Рисунок 1',
-      title1: 'Операции над множествами на диаграмме Эйлера — Венна',
-      plot1: 'Диаграмма Эйлера — Венна: прямоугольник U и круги A, B, C с элементами',
-      op: 'Операция',
-      showC: 'Показать $C$',
-      expr: 'выражение',
-      count: 'элементов',
-      regions: 'закрашено областей',
-      of: (a, b) => a + ' из ' + b,
-      note1: (cond, list) => 'Закрашены точки x, для которых ' + cond + '. Элементы: ' + list + '.',
-      fig2: 'Рисунок 2',
-      title2: 'Проверка равенства по областям диаграммы',
-      plot2: (side) => 'Диаграмма Эйлера — Венна: закрашена ' + side,
-      law: 'Равенство',
-      left: 'левая часть',
-      right: 'правая часть',
-      leftShort: 'левая',
-      rightShort: 'правая',
-      region: 'область',
-      elems: 'элементы',
-      match: 'совпало областей',
-      verdict: 'вывод',
-      yes: 'тождество',
-      no: 'не тождество',
-      tableAria: 'Таблица принадлежности по областям диаграммы',
-      okNote: (n, src) => 'Левая и правая части закрашивают одни и те же области во всех ' + n + ' строках таблицы. Значит, равенство верно для любых множеств (' + src + ').',
-      badNote: (k, reg, side, x) => 'Не совпало строк: ' + k + '. Например, область ' + reg + ' закрашена ' + side + '. Контрпример уже на этих множествах: элемент ' + x + ' лежит в одной части равенства и не лежит в другой.',
-      onlyLeft: 'слева, но не справа',
-      onlyRight: 'справа, но не слева',
+      aria2: 'Схема ссылки: глава, параграф, номер; оранжевым — номер, взятый из текущей главы',
+      boxCh: 'глава', boxPar: 'параграф', boxNo: 'номер', fromCur: 'из текущей главы', fromRef: 'из ссылки',
+      fig: (n) => 'Рисунок ' + n,
+      t1: 'Карта книги: три части, семнадцать глав',
+      t2: 'Расшифровщик ссылок',
+      aria1: 'Карта книги: главы как плитки, ширина плитки — число страниц главы',
+      all: 'вся книга', part: (r) => 'часть ' + r,
+      partHead: (r, a, b, p0, p1) => 'Часть ' + r + ' · главы ' + a + '–' + b + ' · с. ' + p0 + '–' + p1,
+      front: 'Предисловие', frontShort: 'Предисл.',
+      rParts: 'частей', rCh: 'глав', rPar: 'параграфов', rPages: 'страниц', rLessons: 'уроков курса',
+      tileAria: (n, t) => 'Глава ' + n + ': ' + t,
+      hint: 'Щёлкните по плитке главы — здесь появятся её страницы, параграфы и уроки курса.',
+      chInfo: (name, title, p0, p1, np) => name + ' «' + title + '», с. ' + p0 + '–' + p1 + ', ' + MC.i18n.count(np, { ru: ['параграф', 'параграфа', 'параграфов'] }) + '.',
+      inPart: (r) => ' Часть ' + r + ' книги.',
+      frontInfo: 'Предисловие, с. 3–4: цель курса, три части книги и система ссылок. Его разбирает этот урок — ',
+      partInfo: (r, what) => 'Часть ' + r + ': ' + what,
+      what: ['элементы логики, множества и отношения, алгебры и алгебраические системы, основные числовые системы.', 'линейная алгебра: от арифметических векторных пространств до линейного программирования.', 'группы, теория чисел, кольца и кольца полиномов, элементы теории полей.'],
+      bookInfo: (c, p) => 'Вся книга: предисловие, ' + MC.i18n.count(c, { ru: ['глава', 'главы', 'глав'] }) + ' и ' + MC.i18n.count(p, { ru: ['параграф', 'параграфа', 'параграфов'] }) + ', литература и предметный указатель. Выберите часть или щёлкните по главе.',
+      here: 'вы здесь',
+      t2input: 'ссылка', cur: 'текущая глава', ex: 'примеры',
+      rCh2: 'глава', rPar2: 'параграф', rNo: 'номер', rLesson: 'урок',
+      bad: 'Не понял ссылку. Пишите как в книге: «теорема 4.2.6», «следствие 2.3», «§ 5.1».',
+      one: 'Одного номера мало: у теоремы, предложения или следствия нужны хотя бы номер параграфа и номер в параграфе («теорема 4.2»).',
+      many: 'Слишком много номеров: в книге их не больше трёх (глава, параграф, номер).',
+      noCh: (c) => 'В книге 17 глав, главы ' + c + ' нет.',
+      noPar: (c, n, p) => 'В главе ' + c + ' всего ' + MC.i18n.count(n, { ru: ['параграф', 'параграфа', 'параграфов'] }) + ', § ' + p + ' нет.',
+      kinds: { thm: 'теорема', par: 'параграф' },
+      two: (w, a, b, c) => 'Два номера — ссылка внутри главы: § ' + a + ', ' + w + ' ' + b + ' текущей главы ' + c + '.',
+      three: (w, c, a, b) => 'Три номера — ссылка в другую главу: глава ' + c + ', § ' + a + ', ' + w + ' ' + b + '.',
+      parOne: (a, c) => 'Один номер после «§» — параграф ' + a + ' той же главы ' + c + '.',
+      parTwo: (c, a) => 'Два номера после «§» — параграф другой главы: глава ' + c + ', § ' + a + '.',
+      where: (name, title, pn, ptitle, page) => ' ' + name + ' «' + title + '», § ' + pn + ' «' + ptitle + '» (с. ' + page + ').',
+      forms: (w, c, a, b) => ' Внутри главы ' + c + ' ' + (/^(теорема|лемма)$/.test(w) ? 'её' : 'его') + ' пишут «' + w + ' ' + a + '.' + b + '», в остальных главах — «' + w + ' ' + c + '.' + a + '.' + b + '».',
+      known: (role) => ' В книге это ' + role + ' — номер общий для теорем, предложений, следствий и лемм параграфа.',
+      lessonIs: 'Урок курса: ',
+      sentIs: (n) => ', предложение № ' + n,
+      noNo: '—',
+    },
+    en: {
+      aria2: 'Scheme of the reference: chapter, section, number; orange — taken from the current chapter',
+      boxCh: 'chapter', boxPar: 'section', boxNo: 'number', fromCur: 'from the current chapter', fromRef: 'from the reference',
+      fig: (n) => 'Figure ' + n,
+      t1: 'Map of the book: three parts, seventeen chapters',
+      t2: 'Reference decoder',
+      aria1: 'Map of the book: chapters as tiles, tile width is the number of pages',
+      all: 'whole book', part: (r) => 'part ' + r,
+      partHead: (r, a, b, p0, p1) => 'Part ' + r + ' · chapters ' + a + '–' + b + ' · pp. ' + p0 + '–' + p1,
+      front: 'Preface', frontShort: 'Pref.',
+      rParts: 'parts', rCh: 'chapters', rPar: 'sections', rPages: 'pages', rLessons: 'course lessons',
+      tileAria: (n, t) => 'Chapter ' + n + ': ' + t,
+      hint: 'Click a chapter tile to see its pages, sections and course lessons.',
+      chInfo: (name, title, p0, p1, np) => name + ' “' + title + '”, pp. ' + p0 + '–' + p1 + ', ' + MC.i18n.count(np, { en: ['section', 'sections'] }) + '.',
+      inPart: (r) => ' Part ' + r + ' of the book.',
+      frontInfo: 'Preface, pp. 3–4: the aim of the course, the three parts of the book and the system of references. It is covered in this lesson — ',
+      partInfo: (r, what) => 'Part ' + r + ': ' + what,
+      what: ['logic, sets and relations, algebras and algebraic systems, the basic number systems.', 'linear algebra: from arithmetic vector spaces to linear programming.', 'groups, number theory, rings and polynomial rings, elements of field theory.'],
+      bookInfo: (c, p) => 'The whole book: preface, ' + c + ' chapters and ' + p + ' sections, references and index. Choose a part or click a chapter.',
+      here: 'you are here',
+      t2input: 'reference', cur: 'current chapter', ex: 'examples',
+      rCh2: 'chapter', rPar2: 'section', rNo: 'number', rLesson: 'lesson',
+      bad: 'Could not parse the reference. Write it as in the book: “теорема 4.2.6”, “следствие 2.3”, “§ 5.1”.',
+      one: 'One number is not enough: a theorem needs at least the section number and its number in the section (“теорема 4.2”).',
+      many: 'Too many numbers: the book uses at most three (chapter, section, number).',
+      noCh: (c) => 'The book has 17 chapters; there is no chapter ' + c + '.',
+      noPar: (c, n, p) => 'Chapter ' + c + ' has ' + MC.i18n.count(n, { en: ['section', 'sections'] }) + '; there is no § ' + p + '.',
+      kinds: { thm: 'theorem', par: 'section' },
+      two: (w, a, b, c) => 'Two numbers — a reference within the chapter: § ' + a + ', ' + w + ' ' + b + ' of the current chapter ' + c + '.',
+      three: (w, c, a, b) => 'Three numbers — a reference to another chapter: chapter ' + c + ', § ' + a + ', ' + w + ' ' + b + '.',
+      parOne: (a, c) => 'One number after “§” — section ' + a + ' of the same chapter ' + c + '.',
+      parTwo: (c, a) => 'Two numbers after “§” — a section of another chapter: chapter ' + c + ', § ' + a + '.',
+      where: (name, title, pn, ptitle, page) => ' ' + name + ' “' + title + '”, § ' + pn + ' “' + ptitle + '” (p. ' + page + ').',
+      forms: (w, c, a, b) => ' Within chapter ' + c + ' it is written “' + w + ' ' + a + '.' + b + '”, elsewhere “' + w + ' ' + c + '.' + a + '.' + b + '”.',
+      known: (role) => ' In the book this is ' + role + ' — theorems, propositions, corollaries and lemmas share one counter.',
+      lessonIs: 'Course lesson: ',
+      sentIs: (n) => ', sentence No. ' + n,
+      noNo: '—',
+    },
+    uz: {
+      aria2: 'Havola sxemasi: bob, paragraf, raqam; to‘q sariq — joriy bobdan olingan',
+      boxCh: 'bob', boxPar: 'paragraf', boxNo: 'raqam', fromCur: 'joriy bobdan', fromRef: 'havoladan',
+      fig: (n) => n + '-rasm',
+      t1: 'Kitob xaritasi: uch qism, o‘n yetti bob',
+      t2: 'Havolalarni ochuvchi',
+      aria1: 'Kitob xaritasi: boblar plitkalar ko‘rinishida, plitka eni — bob sahifalari soni',
+      all: 'butun kitob', part: (r) => r + '-qism',
+      partHead: (r, a, b, p0, p1) => r + '-qism · ' + a + '–' + b + '-boblar · ' + p0 + '–' + p1 + '-betlar',
+      front: 'So‘zboshi', frontShort: 'So‘zb.',
+      rParts: 'qismlar', rCh: 'boblar', rPar: 'paragraflar', rPages: 'betlar', rLessons: 'kurs darslari',
+      tileAria: (n, t) => n + '-bob: ' + t,
+      hint: 'Bob plitkasini bosing — uning betlari, paragraflari va kurs darslari shu yerda chiqadi.',
+      chInfo: (name, title, p0, p1, np) => name + ' «' + title + '», ' + p0 + '–' + p1 + '-betlar, ' + np + ' ta paragraf.',
+      inPart: (r) => ' Kitobning ' + r + '-qismi.',
+      frontInfo: 'So‘zboshi, 3–4-betlar: kurs maqsadi, kitobning uch qismi va havolalar tizimi. Uni shu dars tahlil qiladi — ',
+      partInfo: (r, what) => r + '-qism: ' + what,
+      what: ['mantiq elementlari, to‘plamlar va munosabatlar, algebralar va algebraik sistemalar, asosiy son sistemalari.', 'chiziqli algebra: arifmetik vektor fazolardan chiziqli dasturlashgacha.', 'gruppalar, sonlar nazariyasi, halqalar va polinomlar halqalari, maydonlar nazariyasi elementlari.'],
+      bookInfo: (c, p) => 'Butun kitob: so‘zboshi, ' + c + ' bob va ' + p + ' paragraf, adabiyot va predmet ko‘rsatkichi. Qismni tanlang yoki bobni bosing.',
+      here: 'siz shu yerdasiz',
+      t2input: 'havola', cur: 'joriy bob', ex: 'misollar',
+      rCh2: 'bob', rPar2: 'paragraf', rNo: 'raqam', rLesson: 'dars',
+      bad: 'Havola tushunilmadi. Kitobdagidek yozing: «теорема 4.2.6», «следствие 2.3», «§ 5.1».',
+      one: 'Bitta raqam yetmaydi: teorema uchun kamida paragraf raqami va paragrafdagi raqami kerak («теорема 4.2»).',
+      many: 'Raqamlar juda ko‘p: kitobda ular uchtadan oshmaydi (bob, paragraf, raqam).',
+      noCh: (c) => 'Kitobda 17 bob bor, ' + c + '-bob yo‘q.',
+      noPar: (c, n, p) => c + '-bobda ' + n + ' ta paragraf bor, ' + p + '-§ yo‘q.',
+      kinds: { thm: 'teorema', par: 'paragraf' },
+      two: (w, a, b, c) => 'Ikki raqam — bob ichidagi havola: joriy ' + c + '-bobning ' + a + '-§, ' + b + '-' + w + '.',
+      three: (w, c, a, b) => 'Uch raqam — boshqa bobga havola: ' + c + '-bob, ' + a + '-§, ' + b + '-' + w + '.',
+      parOne: (a, c) => '«§» dan keyin bitta raqam — shu ' + c + '-bobning ' + a + '-paragrafi.',
+      parTwo: (c, a) => '«§» dan keyin ikki raqam — boshqa bob paragrafi: ' + c + '-bob, ' + a + '-§.',
+      where: (name, title, pn, ptitle, page) => ' ' + name + ' «' + title + '», ' + pn + '-§ «' + ptitle + '» (' + page + '-bet).',
+      forms: (w, c, a, b) => ' ' + c + '-bob ichida «' + a + '.' + b + '», boshqa boblarda «' + c + '.' + a + '.' + b + '» deb yoziladi.',
+      known: (role) => ' Kitobda bu — ' + role + '; teoremalar, tasdiqlar, natijalar va lemmalar raqami umumiy.',
+      lessonIs: 'Kurs darsi: ',
+      sentIs: (n) => ', ' + n + '-jumla',
+      noNo: '—',
     },
   });
 
-  /* ---------------------------------------------------------------------------------
-   * Данные: U = {1, …, 12}, A — чётные, B — кратные 3, C = {1, …, 6}.
-   * Все восемь областей трёх кругов непусты, все четыре области двух кругов — тоже.
-   * --------------------------------------------------------------------------------- */
-  const UNI = [];
-  for (let i = 1; i <= 12; i++) UNI.push(i);
-  const mem = (x) => [x % 2 === 0, x % 3 === 0, x <= 6];
-  const setText = (xs) => (xs.length ? '{' + xs.join(', ') + '}' : '∅');
-
-  /* Геометрия в условных единицах: прямоугольник U и круги. */
-  const BOX = [0.25, 0.25, 9.75, 6.75];
-  const LAYOUTS = {
-    two: { circles: [[3.9, 3.5, 2.4], [6.1, 3.5, 2.4]] },
-    three: { circles: [[3.8, 4.3, 2.0], [6.2, 4.3, 2.0], [5.0, 2.45, 2.0]] },
+  /* Части книги — по предисловию (с. 3–4): главы 1–4, 5–9, 10–17. */
+  const PARTS = [{ r: 'I', a: 1, b: 4 }, { r: 'II', a: 5, b: 9 }, { r: 'III', a: 10, b: 17 }];
+  /* Проверенные места: «глава.параграф.номер» → урок, номер предложения на его странице, роль в книге. */
+  const KNOWN = {
+    '4.2.6': { id: '7.19', s: 52, role: 'теорема 2.6' },
+    '4.2.9': { id: '7.19', s: 66, role: 'теорема 2.9' },
+    '4.4.2': { id: '7.21', s: 60, role: 'теорема 4.2' },
+    '9.2.7': { id: '7.47', s: 40, role: 'теорема 2.7 (теорема двойственности)' },
+    '11.3.5': { id: '7.55', s: 60, role: 'следствие 3.5' },
+    '13.1.6': { id: '7.64', s: 95, role: 'теорема 1.6' },
+    '13.3.11': { id: '7.66', s: 76, role: 'предложение 3.11' },
+    '14.3.5': { id: '7.70', s: 42, role: 'лемма 3.5' },
+    '17.2.5': { id: '7.80', s: 57, role: 'теорема 2.5' },
+    '17.4.2': { id: '7.82', s: 27, role: 'следствие 4.2' },
+    '7.5.1': { id: '7.39', s: 6, role: 'предложение 5.1' },
   };
-  const NAMES = ['A', 'B', 'C'];
 
-  /** Позиции подписей кругов и универсального множества. */
-  function labelSpots(L) {
-    const c = L.circles;
-    const out = [
-      [c[0][0] - c[0][2] * 0.86, c[0][1] + c[0][2] * 0.78],
-      [c[1][0] + c[1][2] * 0.86, c[1][1] + c[1][2] * 0.78],
-    ];
-    if (c[2]) out.push([c[2][0] + c[2][2] * 1.02, c[2][1] - c[2][2] * 0.78]);
-    out.push([0.6, 6.3]); // U
-    return out;
-  }
-
-  /** Сигнатура точки: в каких кругах она лежит (битовая маска). */
-  function sigAt(L, x, y) {
-    let s = 0;
-    L.circles.forEach((c, i) => {
-      if (Math.hypot(x - c[0], y - c[1]) < c[2]) s |= 1 << i;
-    });
-    return s;
-  }
-  function sigOf(x, k) {
-    const m = mem(x);
-    let s = 0;
-    for (let i = 0; i < k; i++) if (m[i]) s |= 1 << i;
-    return s;
-  }
-
-  /* Жадная раскладка элементов: каждый — в точку своей области, дальше всего от границ и соседей. */
-  function placeElements(L) {
-    const k = L.circles.length;
-    const grid = [];
-    for (let x = BOX[0] + 0.3; x <= BOX[2] - 0.3; x += 0.08) {
-      for (let y = BOX[1] + 0.3; y <= BOX[3] - 0.3; y += 0.08) {
-        let d = Math.min(x - BOX[0], BOX[2] - x, y - BOX[1], BOX[3] - y);
-        for (const c of L.circles) d = Math.min(d, Math.abs(Math.hypot(x - c[0], y - c[1]) - c[2]));
-        grid.push({ x, y, s: sigAt(L, x, y), d });
-      }
-    }
-    const placed = labelSpots(L).slice();
-    const pos = {};
-    for (const e of UNI) {
-      const s = sigOf(e, k);
-      let best = null;
-      let bestScore = -1;
-      for (const g of grid) {
-        if (g.s !== s) continue;
-        let dp = Infinity;
-        for (const p of placed) dp = Math.min(dp, Math.hypot(g.x - p[0], (g.y - p[1]) * 1.4));
-        const score = Math.min(g.d, dp * 0.5);
-        if (score > bestScore) {
-          bestScore = score;
-          best = g;
+  const width = (fig) => MC.util.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+  function onResize(fn) {
+    let rt = 0;
+    let last = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        const w = window.innerWidth;
+        if (w !== last) {
+          last = w;
+          fn();
         }
-      }
-      pos[e] = [best.x, best.y];
-      placed.push(pos[e]);
-    }
-    return pos;
-  }
-  LAYOUTS.two.pos = placeElements(LAYOUTS.two);
-  LAYOUTS.three.pos = placeElements(LAYOUTS.three);
-
-  /** Новый график под диаграмму. */
-  function vennPlot(parent, W, label) {
-    return new MC.Plot(parent, {
-      width: W,
-      height: Math.round(W * 0.7),
-      x: [0, 10],
-      y: [0, 7],
-      equal: true,
-      margin: { l: 4, r: 4, t: 4, b: 4 },
-      label,
+      }, 120);
     });
   }
+  const root = () => (MC.page && MC.page.rootPath ? MC.page.rootPath() : '../../');
+  const lessonLink = (l, hash) => H('a', { href: MC.course.href(l.id, root()) + (hash || '') }, l.id + ' «' + l.title + '»');
 
-  /**
-   * Рисует диаграмму: закрашивает области, где pred(a, b, c) истинно, и подписывает элементы.
-   * Каждая область — прямоугольник U под вложенными масками «внутри / снаружи круга».
-   */
-  function drawVenn(p, three, pred) {
-    const L = three ? LAYOUTS.three : LAYOUTS.two;
-    const k = L.circles.length;
-    const key = three ? 'three' : 'two';
-    p._vm = p._vm || {};
-    if (!p._vm[key]) {
-      const defs = p.svg.querySelector('defs');
-      p._vm[key] = L.circles.map((c) =>
-        [true, false].map((inside) => {
-          const id = U.uid('venn-mask');
-          defs.appendChild(S('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: p.W, height: p.H },
-            S('rect', { x: 0, y: 0, width: p.W, height: p.H, fill: inside ? 'black' : 'white' }),
-            S('circle', { cx: p.sx(c[0]), cy: p.sy(c[1]), r: c[2] * (p.sx(1) - p.sx(0)), fill: inside ? 'white' : 'black' })));
-          return id;
-        })
-      );
-    }
-    const masks = p._vm[key];
-    const rect = (cls, style) => S('rect', {
-      class: cls,
-      x: p.sx(BOX[0]),
-      y: p.sy(BOX[3]),
-      width: p.sx(BOX[2]) - p.sx(BOX[0]),
-      height: p.sy(BOX[1]) - p.sy(BOX[3]),
-      style,
+  /** Главы книги с границами страниц, параграфами и уроками курса — из оглавления. */
+  function chapters() {
+    const toc = MC.course.bookToc('kulikov');
+    if (!toc) return null;
+    const end = toc.back.length ? toc.back[0].page - 1 : null;
+    const ch = toc.chapters.map((c, i, arr) => {
+      const p0 = c.paragraphs[0].page;
+      const p1 = i < arr.length - 1 ? arr[i + 1].paragraphs[0].page - 1 : end;
+      const ls = [];
+      for (const p of c.paragraphs) {
+        if (p.lesson && p.lesson.status === 'ready') ls.push(p.lesson);
+        for (const e of p.extras) if (e.status === 'ready') ls.push(e);
+      }
+      return { n: c.n, name: c.name, title: c.title, p0, p1, pages: p1 - p0 + 1, pars: c.paragraphs, lessons: ls };
     });
-    p.clear();
-    let shaded = 0;
-    for (let s = 0; s < 1 << k; s++) {
-      const m = [!!(s & 1), !!(s & 2), !!(s & 4)];
-      if (!pred(m[0], m[1], m[2])) continue;
-      shaded += 1;
-      let node = rect('venn-fill', { fill: 'var(--accent-soft)', stroke: 'none' });
-      for (let i = k - 1; i >= 0; i--) node = S('g', { mask: 'url(#' + masks[i][m[i] ? 0 : 1] + ')' }, node);
-      p.main.appendChild(node);
-    }
-    p.main.appendChild(rect('curve thin', null));
-    const sc = p.sx(1) - p.sx(0);
-    L.circles.forEach((c) => p.main.appendChild(S('circle', { class: 'curve', cx: p.sx(c[0]), cy: p.sy(c[1]), r: c[2] * sc })));
-    const spots = labelSpots(L);
-    for (let i = 0; i < k; i++) p.text(spots[i][0], spots[i][1], NAMES[i], 'lbl ink', { anchor: 'middle', dy: 6 }).style.fontSize = '19px';
-    p.text(spots[k][0], spots[k][1], 'U', 'lbl ink', { anchor: 'middle', dy: 6 }).style.fontSize = '19px';
-    const result = [];
-    for (const e of UNI) {
-      const m = mem(e);
-      const on = pred(m[0], m[1], three ? m[2] : false);
-      if (on) result.push(e);
-      const t = p.text(L.pos[e][0], L.pos[e][1], String(e), on ? 'lbl accent' : 'lbl', { anchor: 'middle', dy: 5 });
-      t.style.fontStyle = 'normal';
-      if (on) t.style.fontWeight = '600';
-    }
-    return { result, shaded, total: 1 << k };
+    const front = toc.front[0] || null;
+    return { ch, front };
   }
 
-  const plotWidth = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-
-  /* =================================================================================
-   * Рисунок 1. Операции: выбираем выражение — закрашивается область, перечисляются элементы.
-   * ================================================================================= */
-  const OPS = [
-    { id: 'union', label: '$A \\cup B$', text: 'A ∪ B', c: false, f: (a, b) => a || b, cond: 'x ∈ A или x ∈ B' },
-    { id: 'inter', label: '$A \\cap B$', text: 'A ∩ B', c: false, f: (a, b) => a && b, cond: 'x ∈ A и x ∈ B' },
-    { id: 'diff', label: '$A \\setminus B$', text: 'A \\ B', c: false, f: (a, b) => a && !b, cond: 'x ∈ A и x ∉ B' },
-    { id: 'rdiff', label: '$B \\setminus A$', text: 'B \\ A', c: false, f: (a, b) => b && !a, cond: 'x ∈ B и x ∉ A' },
-    { id: 'comp', label: "$A'$", text: 'A′', c: false, f: (a) => !a, cond: 'x ∉ A (x ∈ U)' },
-    { id: 'dm', label: "$(A \\cup B)'$", text: '(A ∪ B)′', c: false, f: (a, b) => !(a || b), cond: 'x ∉ A и x ∉ B' },
-    { id: 'abc', label: '$A \\cap B \\cap C$', text: 'A ∩ B ∩ C', c: true, f: (a, b, c) => a && b && c, cond: 'x лежит во всех трёх множествах' },
-    { id: 'd7', label: '$A \\cup (B \\cap C)$', text: 'A ∪ (B ∩ C)', c: true, f: (a, b, c) => a || (b && c), cond: 'x ∈ A или (x ∈ B и x ∈ C)' },
-    { id: 'd8', label: '$A \\cap (B \\cup C)$', text: 'A ∩ (B ∪ C)', c: true, f: (a, b, c) => a && (b || c), cond: 'x ∈ A и (x ∈ B или x ∈ C)' },
-    { id: 'e1e', label: '$A \\setminus (B \\cup C)$', text: 'A \\ (B ∪ C)', c: true, f: (a, b, c) => a && !(b || c), cond: 'x ∈ A, но x ∉ B и x ∉ C' },
-  ];
-
-  MC.widget('venn', (el) => {
-    const fig = F.shell(el, { kicker: T.fig1, title: T.title1 });
-    const p = vennPlot(fig.plot, plotWidth(fig), T.plot1);
-    const st = { op: 'union', three: false };
-    const opSeg = F.seg(OPS.map((o) => ({ value: o.id, label: o.label })), st.op, (v) => {
-      st.op = v;
-      if (OPS.find((o) => o.id === v).c && !st.three) {
-        st.three = true;
-        chk.input.checked = true;
-      }
-      draw();
-    }, T.op);
-    const chk = F.check(T.showC, st.three, (on) => {
-      st.three = on;
-      if (!on && OPS.find((o) => o.id === st.op).c) {
-        st.op = 'union';
-        opSeg.set('union');
-      }
+  /* ------------------- Рисунок 1: карта книги ------------------- */
+  MC.widget('bookmap', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const data = chapters();
+    if (!data) return;
+    let part = -1; // −1 — вся книга
+    let sel = null; // номер главы или 'front'
+    const seg = F.seg([{ value: -1, label: T.all }, ...PARTS.map((p, i) => ({ value: i, label: T.part(p.r) }))], part, (v) => {
+      part = v;
+      sel = null;
       draw();
     });
-    fig.controls.append(opSeg.el, chk.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'expr', label: T.expr },
-      { key: 'count', label: T.count },
-      { key: 'reg', label: T.regions },
-    ]);
-    function draw() {
-      const op = OPS.find((o) => o.id === st.op);
-      const r = drawVenn(p, st.three, op.f);
-      ro.set('expr', op.text, 'accent');
-      ro.set('count', String(r.result.length));
-      ro.set('reg', T.of(r.shaded, r.total));
-      fig.note.className = 'fig-note';
-      fig.note.textContent = T.note1(op.cond, setText(r.result));
-    }
-    draw();
-  });
-
-  /* =================================================================================
-   * Рисунок 2. Тождества: левая и правая части на двух диаграммах + таблица по областям.
-   * ================================================================================= */
-  const LAWS = [
-    { id: 'd7', label: '(7)', three: true, src: 'теорема 1.3, (7)', L: 'A \\cup (B \\cap C)', R: '(A \\cup B) \\cap (A \\cup C)', l: (a, b, c) => a || (b && c), r: (a, b, c) => (a || b) && (a || c) },
-    { id: 'd8', label: '(8)', three: true, src: 'теорема 1.3, (8)', L: 'A \\cap (B \\cup C)', R: '(A \\cap B) \\cup (A \\cap C)', l: (a, b, c) => a && (b || c), r: (a, b, c) => (a && b) || (a && c) },
-    { id: 'dm4', label: 'де Морган (4)', three: false, src: 'теорема 1.6, (4)', L: "(A \\cup B)'", R: "A' \\cap B'", l: (a, b) => !(a || b), r: (a, b) => !a && !b },
-    { id: 'dm5', label: 'де Морган (5)', three: false, src: 'теорема 1.6, (5)', L: "(A \\cap B)'", R: "A' \\cup B'", l: (a, b) => !(a && b), r: (a, b) => !a || !b },
-    { id: 'e1a', label: 'упр. 1 (a)', three: false, src: 'упражнение 1 (a)', L: 'A \\setminus B', R: "A \\cap B'", l: (a, b) => a && !b, r: (a, b) => a && !b },
-    { id: 'e1b', label: 'упр. 1 (b)', three: false, src: 'упражнение 1 (b)', L: 'A \\setminus (A \\setminus B)', R: 'A \\cap B', l: (a, b) => a && !(a && !b), r: (a, b) => a && b },
-    { id: 'e1c', label: 'упр. 1 (c)', three: false, src: 'упражнение 1 (c)', L: 'B \\cup (A \\setminus B)', R: 'A \\cup B', l: (a, b) => b || (a && !b), r: (a, b) => a || b },
-    { id: 'e1d', label: 'упр. 1 (d)', three: false, src: 'упражнение 1 (d)', L: 'B \\cap (A \\setminus B)', R: '\\varnothing', l: (a, b) => b && a && !b, r: () => false },
-    { id: 'e1e', label: 'упр. 1 (e)', three: true, src: 'упражнение 1 (e)', L: 'A \\setminus (B \\cup C)', R: '(A \\setminus B) \\cap (A \\setminus C)', l: (a, b, c) => a && !(b || c), r: (a, b, c) => a && !b && a && !c },
-    { id: 'e1f', label: 'упр. 1 (f)', three: true, src: 'упражнение 1 (f)', L: 'A \\setminus (B \\cap C)', R: '(A \\setminus B) \\cup (A \\setminus C)', l: (a, b, c) => a && !(b && c), r: (a, b, c) => (a && !b) || (a && !c) },
-    { id: 'e2a', label: 'упр. 2 (a)', three: false, src: 'упражнение 2 (a)', L: '(A \\cup B) \\setminus B', R: 'A', l: (a, b) => (a || b) && !b, r: (a) => a },
-    { id: 'e2b', label: 'упр. 2 (b)', three: false, src: 'упражнение 2 (b)', L: '(A \\setminus B) \\cup B', R: 'A', l: (a, b) => (a && !b) || b, r: (a) => a },
-    { id: 'bad', label: 'ошибка де Моргана', three: false, src: '', L: "(A \\cup B)'", R: "A' \\cup B'", l: (a, b) => !(a || b), r: (a, b) => !a || !b },
-  ];
-
-  /** Название области: A ∩ B′ ∩ C. */
-  const regionName = (m, k) => m.slice(0, k).map((v, i) => NAMES[i] + (v ? '' : '′')).join(' ∩ ');
-
-  MC.widget('laws', (el) => {
-    const fig = F.shell(el, { kicker: T.fig2, title: T.title2 });
-    const st = { law: 'd7' };
-    const seg = F.seg(LAWS.map((o) => ({ value: o.id, label: o.label })), st.law, (v) => {
-      st.law = v;
-      build();
-    }, T.law);
     fig.controls.append(seg.el);
     const ro = F.readout(fig.readout, [
-      { key: 'match', label: T.match },
-      { key: 'verdict', label: T.verdict },
+      { key: 'ch', label: T.rCh },
+      { key: 'par', label: T.rPar },
+      { key: 'pg', label: T.rPages },
+      { key: 'ls', label: T.rLessons },
     ]);
+    const info = H('div', { class: 'fig-note' });
+    fig.note.replaceWith(info);
 
-    function build() {
-      const law = LAWS.find((o) => o.id === st.law);
-      const k = law.three ? 3 : 2;
-      fig.plot.replaceChildren();
-      const cw = plotWidth(fig);
-      const twoCols = cw >= 600;
-      const W = twoCols ? Math.floor((cw - 16) / 2) : cw;
+    const partOf = (n) => PARTS.findIndex((p) => n >= p.a && n <= p.b);
+    const maxPages = Math.max(...PARTS.map((p) => data.ch.filter((c) => c.n >= p.a && c.n <= p.b).reduce((s, c) => s + c.pages, 0)));
 
-      const rows = [];
-      for (let s = 0; s < 1 << k; s++) {
-        const m = [!!(s & 1), !!(s & 2), !!(s & 4)];
-        const lv = law.l(m[0], m[1], m[2]);
-        const rv = law.r(m[0], m[1], m[2]);
-        const els = UNI.filter((x) => sigOf(x, k) === s);
-        rows.push({ m, lv, rv, els });
+    function tile(svg, x, y, w, h, label, on, aria, pick, key) {
+      const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-pressed': String(on), 'aria-label': aria, 'data-key': key });
+      g.appendChild(S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 1.5, y: y + 1.5, width: Math.max(4, w - 3), height: h - 3, rx: 4 }));
+      const t = S('text', { class: 'cv', x: x + w / 2, y: y + h / 2 }, label);
+      t.style.fontSize = (w < 34 || label.length > 3 ? 14 : 17) + 'px';
+      if (on) t.style.fill = 'var(--accent)';
+      g.appendChild(t);
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          pick();
+        }
+      });
+      svg.appendChild(g);
+    }
+
+    function draw() {
+      const focusKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-key');
+      const W = width(fig);
+      const pad = 2;
+      const rowH = 40;
+      const headH = 22;
+      const k = (W - 2 * pad) / maxPages;
+      const H0 = headH + rowH + 10 + PARTS.length * (headH + rowH + 10);
+      const svg = S('svg', { viewBox: '0 0 ' + W + ' ' + H0, class: 'pl', role: 'group', 'aria-label': T.aria1 });
+      let y = 0;
+      // предисловие — до первой части
+      if (data.front) {
+        const t = S('text', { x: pad, y: y + 15 }, T.front + ' · с. 3–4');
+        svg.appendChild(t);
+        y += headH;
+        const fw = Math.max(110, 2 * k);
+        tile(svg, pad, y, fw, rowH, T.frontShort, sel === 'front', T.front, () => {
+          sel = 'front';
+          draw();
+        }, 'front');
+        y += rowH + 10;
       }
-      rows.sort((x, y) => Number(y.m[0]) - Number(x.m[0]) || Number(y.m[1]) - Number(x.m[1]) || Number(y.m[2]) - Number(x.m[2]));
-      const bad = rows.filter((r) => r.lv !== r.rv);
-
-      const formula = H('p', { style: { margin: '0 0 12px', textAlign: 'center', fontSize: '18px' } },
-        F.rich('$' + law.L + (bad.length ? ' \\overset{?}{=} ' : ' = ') + law.R + '$'));
-      const wrap = H('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '16px' } });
-      [[T.left, law.L, law.l], [T.right, law.R, law.r]].forEach(([side, tex, f]) => {
-        const box = H('div', { style: { flex: '1 1 ' + W + 'px', minWidth: '0' } });
-        box.appendChild(H('div', { style: { textAlign: 'center', fontSize: '14px', color: 'var(--fg3)', marginBottom: '4px' } }, F.rich(side + ': $' + tex + '$')));
-        wrap.appendChild(box);
-        const p = vennPlot(box, W, T.plot2(side));
-        drawVenn(p, law.three, f);
+      PARTS.forEach((p, i) => {
+        const cs = data.ch.filter((c) => c.n >= p.a && c.n <= p.b);
+        const head = S('text', { x: pad, y: y + 15 }, T.partHead(p.r, p.a, p.b, cs[0].p0, cs[cs.length - 1].p1));
+        if (part === i) {
+          head.style.fill = 'var(--accent)';
+          head.style.fontWeight = '600';
+        }
+        svg.appendChild(head);
+        y += headH;
+        if (part === i) {
+          const total = cs.reduce((s, c) => s + c.pages, 0);
+          const band = S('rect', { class: 'area', x: 0, y: y - 2, width: total * k + 2 * pad, height: rowH + 4, rx: 4 });
+          band.style.pointerEvents = 'none';
+          svg.appendChild(band);
+        }
+        let x = pad;
+        for (const c of cs) {
+          const w = c.pages * k;
+          tile(svg, x, y, w, rowH, String(c.n), sel === c.n, T.tileAria(c.n, c.title), () => {
+            sel = c.n;
+            part = partOf(c.n);
+            seg.set(part);
+            draw();
+          }, 'ch' + c.n);
+          x += w;
+        }
+        y += rowH + 10;
       });
+      fig.plot.replaceChildren(svg);
+      if (focusKey) {
+        const g = svg.querySelector('[data-key="' + focusKey + '"]');
+        if (g) g.focus({ preventScroll: true });
+      }
 
-      const th = (t) => H('th', null, t);
-      const cell = (v, warn) => H('td', { style: warn ? { color: 'var(--warm)', fontWeight: '600' } : null }, v ? '1' : '0');
-      const head = H('tr', null, th(T.region), NAMES.slice(0, k).map(th), th(T.leftShort), th(T.rightShort), th(T.elems));
-      const body = rows.map((r) => {
-        const w = r.lv !== r.rv;
-        return H('tr', null,
-          H('td', null, regionName(r.m, k)),
-          r.m.slice(0, k).map((v) => H('td', null, v ? '1' : '0')),
-          cell(r.lv, w), cell(r.rv, w),
-          H('td', null, r.els.join(', ')));
-      });
-      const table = H('div', { class: 'table-wrap', style: { marginTop: '12px' } },
-        H('table', { class: 'data', 'aria-label': T.tableAria }, H('thead', null, head), H('tbody', null, body)));
-      fig.plot.append(formula, wrap, table);
-
-      ro.set('match', T.of(rows.length - bad.length, rows.length), bad.length ? 'warm' : '');
-      ro.set('verdict', bad.length ? T.no : T.yes, bad.length ? 'warm' : 'accent');
-      if (!bad.length) {
-        fig.note.className = 'fig-note ok';
-        fig.note.textContent = T.okNote(rows.length, law.src);
+      // табло и пояснение
+      const scope = sel && sel !== 'front' ? data.ch.filter((c) => c.n === sel) : part >= 0 ? data.ch.filter((c) => c.n >= PARTS[part].a && c.n <= PARTS[part].b) : data.ch;
+      ro.set('ch', String(scope.length));
+      ro.set('par', String(scope.reduce((s, c) => s + c.pars.length, 0)));
+      ro.set('pg', String(scope.reduce((s, c) => s + c.pages, 0)));
+      ro.set('ls', String(scope.reduce((s, c) => s + c.lessons.length, 0)), 'accent');
+      info.replaceChildren();
+      if (sel === 'front') {
+        const l = data.front.lesson;
+        info.append(T.frontInfo);
+        if (l) info.append(lessonLink(l), ' · ' + T.here);
+        ro.set('ch', '0');
+        ro.set('par', '0');
+        ro.set('pg', '2');
+        ro.set('ls', l ? '1' : '0', 'accent');
+      } else if (sel) {
+        const c = data.ch.find((x) => x.n === sel);
+        info.append(T.chInfo(c.name, c.title, c.p0, c.p1, c.pars.length) + T.inPart(PARTS[partOf(c.n)].r));
+        const ul = H('ul', { class: 'bm-list' });
+        for (const p of c.pars) {
+          const li = H('li', null, '§ ' + p.n + '. ' + p.title + ' (с. ' + p.page + ')');
+          const ls = [p.lesson, ...p.extras].filter((l) => l && l.status === 'ready');
+          ls.forEach((l, j) => li.append(j ? ', ' : ' — ', lessonLink(l)));
+          ul.append(li);
+        }
+        info.append(ul);
+      } else if (part >= 0) {
+        info.append(T.partInfo(PARTS[part].r, T.what[part]) + ' ' + T.hint);
       } else {
-        const b = bad[0];
-        fig.note.className = 'fig-note bad';
-        fig.note.textContent = T.badNote(bad.length, regionName(b.m, k), b.lv ? T.onlyLeft : T.onlyRight, b.els[0]);
+        info.append(T.bookInfo(data.ch.length, data.ch.reduce((s, c) => s + c.pars.length, 0)));
       }
     }
-    build();
+    draw();
+    onResize(draw);
+  });
+
+  /* ------------------- Рисунок 2: расшифровщик ссылок ------------------- */
+  const WORD = /^(§|теорем\S*|следстви\S*|предложени\S*|лемм\S*|свойств\S*)?\s*(\d+(?:\s*\.\s*\d+)*)\.?$/;
+  const base = (w) => {
+    if (!w) return 'теорема';
+    if (/^теорем/.test(w)) return 'теорема';
+    if (/^следстви/.test(w)) return 'следствие';
+    if (/^предложени/.test(w)) return 'предложение';
+    if (/^лемм/.test(w)) return 'лемма';
+    if (/^свойств/.test(w)) return 'свойство';
+    return w;
+  };
+
+  /** Разбор ссылки: {err} или {kind: 'par'|'thm', word, ch, par, no, nums}. */
+  function parse(str, cur) {
+    const s = String(str || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"“”]/g, '').replace(/\s+/g, ' ').trim();
+    const m = WORD.exec(s);
+    if (!m) return { err: T.bad };
+    const nums = m[2].split('.').map((x) => parseInt(x.trim(), 10));
+    if (m[1] === '§') {
+      if (nums.length === 1) return { kind: 'par', ch: cur, par: nums[0], nums };
+      if (nums.length === 2) return { kind: 'par', ch: nums[0], par: nums[1], nums };
+      return { err: T.many };
+    }
+    const word = base(m[1]);
+    if (nums.length === 1) return { err: T.one };
+    if (nums.length === 2) return { kind: 'thm', word, ch: cur, par: nums[0], no: nums[1], nums };
+    if (nums.length === 3) return { kind: 'thm', word, ch: nums[0], par: nums[1], no: nums[2], nums };
+    return { err: T.many };
+  }
+
+  MC.widget('refdecoder', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const data = chapters();
+    if (!data) return;
+    const input = H('input', { type: 'text', class: 'rd-input', value: cfg.ref || 'теорема 4.2.6', 'aria-label': T.t2input, spellcheck: 'false', autocomplete: 'off' });
+    input.style.cssText = 'width: 100%; max-width: 260px; height: 32px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 4px; background: var(--card); color: var(--fg); font: inherit; font-size: 15px;';
+    const lab = H('label', { class: 'ctl' }, H('span', null, T.t2input), input);
+    const cur = F.slider({ label: T.cur, min: 1, max: 17, step: 1, value: cfg.ch || 17, fmt: (v) => String(Math.round(v)), oninput: draw });
+    const EX = [
+      { ref: 'теорема 4.2.6', ch: 17 },
+      { ref: 'теорема 4.2', ch: 4 },
+      { ref: 'следствие 11.3.5', ch: 12 },
+      { ref: 'лемма 14.3.5', ch: 17 },
+      { ref: '§ 5.1', ch: 7 },
+      { ref: '§ 1', ch: 11 },
+      { ref: 'теорема 2.5', ch: 17 },
+    ];
+    const ex = F.seg(EX.map((e, i) => ({ value: i, label: e.ref })), -1, (i) => {
+      input.value = EX[i].ref;
+      cur.set(EX[i].ch);
+      draw();
+    }, T.ex);
+    ex.el.style.flexWrap = 'wrap';
+    ex.el.style.height = 'auto';
+    fig.controls.append(lab, cur.el, ex.el);
+    input.addEventListener('input', () => {
+      ex.set(-1);
+      draw();
+    });
+    const ro = F.readout(fig.readout, [
+      { key: 'c', label: T.rCh2 },
+      { key: 'p', label: T.rPar2 },
+      { key: 'n', label: T.rNo },
+      { key: 'l', label: T.rLesson },
+    ]);
+
+    /** Схема: три ячейки «глава › параграф › номер»; синие — номера из ссылки, оранжевые — из текущей главы. */
+    function scheme(r, ok) {
+      const W = width(fig);
+      const Hh = 96;
+      const svg = S('svg', { viewBox: '0 0 ' + W + ' ' + Hh, class: 'pl', role: 'img', 'aria-label': T.aria2 });
+      const cells = [
+        { lab: T.boxCh, v: r && !r.err ? r.ch : null, cur: r && !r.err && (r.kind === 'par' ? r.nums.length === 1 : r.nums.length === 2) },
+        { lab: T.boxPar, v: r && !r.err ? r.par : null, cur: false },
+        { lab: T.boxNo, v: r && !r.err && r.kind === 'thm' ? r.no : null, cur: false, skip: r && !r.err && r.kind === 'par' },
+      ];
+      const gap = 26;
+      const cw = (W - 2 * gap - 4) / 3;
+      cells.forEach((c, i) => {
+        const x = 2 + i * (cw + gap);
+        const rect = S('rect', { class: 'cell' + (ok && c.v != null ? ' on' : ''), x, y: 18, width: cw, height: 44, rx: 4 });
+        if (ok && c.cur) rect.style.stroke = 'var(--warm)';
+        svg.appendChild(rect);
+        svg.appendChild(S('text', { x: x + cw / 2, y: 12, 'text-anchor': 'middle' }, c.lab));
+        const t = S('text', { class: 'cv', x: x + cw / 2, y: 40 }, ok && c.v != null ? String(c.v) : '—');
+        if (ok && c.v != null) t.style.fill = c.cur ? 'var(--warm)' : 'var(--accent)';
+        svg.appendChild(t);
+        if (ok && c.v != null) svg.appendChild(S('text', { x: x + cw / 2, y: 80, 'text-anchor': 'middle' }, c.cur ? T.fromCur : T.fromRef));
+        if (i < 2) svg.appendChild(S('text', { class: 'cv ch', x: x + cw + gap / 2, y: 40 }, '›'));
+      });
+      fig.plot.replaceChildren(svg);
+    }
+
+    function draw() {
+      const c0 = Math.round(cur.get());
+      const r = parse(input.value, c0);
+      scheme(r, false);
+      const note = fig.note;
+      note.replaceChildren();
+      note.className = 'fig-note';
+      const fail = (msg) => {
+        ['c', 'p', 'n', 'l'].forEach((k) => ro.set(k, T.noNo));
+        note.append(msg);
+        note.classList.add('warn');
+        note.style.color = 'var(--warm)';
+      };
+      note.style.color = '';
+      if (r.err) return fail(r.err);
+      const ch = data.ch.find((x) => x.n === r.ch);
+      if (!ch) return fail(T.noCh(r.ch));
+      const par = ch.pars.find((p) => p.n === r.par);
+      if (!par) return fail(T.noPar(ch.n, ch.pars.length, r.par));
+      scheme(r, true);
+      ro.set('c', String(ch.n), 'accent');
+      ro.set('p', '§ ' + par.n, 'accent');
+      ro.set('n', r.kind === 'thm' ? String(r.no) : T.noNo, r.kind === 'thm' ? 'accent' : '');
+      let text;
+      if (r.kind === 'par') text = r.nums.length === 1 ? T.parOne(par.n, ch.n) : T.parTwo(ch.n, par.n);
+      else text = r.nums.length === 2 ? T.two(r.word, par.n, r.no, ch.n) : T.three(r.word, ch.n, par.n, r.no);
+      text += T.where(ch.name, ch.title, par.n, par.title, par.page);
+      if (r.kind === 'thm') text += T.forms(r.word, ch.n, par.n, r.no);
+      const key = ch.n + '.' + par.n + '.' + r.no;
+      // свойства нумеруются отдельно от теорем (в § 5.1: теорема 1.1, свойства 1.1–1.5) — проверенные места их не касаются
+      const known = r.kind === 'thm' && r.word !== 'свойство' ? KNOWN[key] : null;
+      if (known && known.role.split(' ')[0] !== r.word) text += T.known(known.role);
+      note.append(text + ' ');
+      const l = par.lesson && par.lesson.status === 'ready' ? par.lesson : null;
+      ro.set('l', l ? l.id : T.noNo, l ? 'accent' : '');
+      if (l) {
+        note.append(T.lessonIs, lessonLink(l, known && known.id === l.id ? '#s' + known.s : ''));
+        if (known && known.id === l.id) note.append(T.sentIs(known.s));
+        note.append('.');
+      }
+    }
+    draw();
+    onResize(draw);
   });
 })();

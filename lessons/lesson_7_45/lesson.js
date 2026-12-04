@@ -1,8 +1,8 @@
-/* Урок 7.45 «Системы линейных неравенств» (Куликов, гл. 9, § 1):
- * рисунок 1 «Система неравенств на плоскости» — три полуплоскости aᵢx ≤ γᵢ, заданные перетаскиваемыми прямыми,
- * их пересечение (множество решений), пробная точка ξ и сертификат несовместности λ ≥ 0 из теоремы 1.8;
- * рисунок 2 «Теорема Минковского» — конус L⁺(a₁, a₂, a₃), конус решений M системы aᵢx ≤ 0 и вектор b:
- * либо b = Σλᵢaᵢ с λᵢ ≥ 0, либо есть ξ ∈ M с bξ > 0 (теорема 1.7, лемма Фаркаша). */
+/* Урок 7.45 «Собственные векторы и собственные значения. Характеристические уравнения» (Куликов, гл. 8, § 5):
+ * рисунок 1 «Собственные направления» — единичный вектор x поворачивается, рядом его образ Ax; когда Ax
+ * лежит на прямой x, вектор собственный (Ax = λx); характеристический многочлен λ² − (tr A)λ + |A| и его корни;
+ * рисунок 2 «Диагонализация: T⁻¹AT» — сетка в стандартном базисе и в базисе из собственных векторов при
+ * плавном переходе от E к A; в собственном базисе клетки только растягиваются (теоремы 5.9, 5.10). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -11,427 +11,313 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Система неравенств $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ на плоскости',
-      t2: 'Теорема Минковского: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ или отделяющий $\\xi$',
-      aria1: 'Плоскость: три прямые с разрешёнными полуплоскостями, их пересечение и пробная точка',
-      aria2: 'Плоскость: векторы a₁, a₂, a₃, b, конус их неотрицательных комбинаций и конус решений системы',
-      sys: 'Система', tri: 'треугольник', unb: 'неограниченная', inc: 'несовместная',
-      flip: (i) => 'перевернуть ' + i,
-      ineq: (i) => 'неравенство ' + i,
-      xi: 'точка $\\xi$', verdict: 'система', lam: 'сертификат $\\lambda$',
-      cons: 'совместна', incons: 'несовместна',
-      xiOk: 'ξ — решение системы: все три неравенства выполнены.',
-      xiBad: (list) => 'ξ не решение: нарушено неравенство ' + list + '.',
-      incNote: (l, g) => 'Решений нет. Множители λ = ' + l + ' ≥ 0 дают Σλᵢaᵢ = 0 и Σλᵢγᵢ = ' + g + ' < 0 — неравенство 0·x ≤ ' + g + ' (теорема 1.8).',
-      third: 'третий вектор $\\boldsymbol{a}_3$',
-      inK: '$\\boldsymbol{b} \\in L^+$?', rep: 'коэффициенты $\\lambda_i$', sep: 'вектор $\\xi$', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
-      yes: 'да', no: 'нет',
-      kIn: 'b — неотрицательная комбинация aᵢ, поэтому bx ≤ 0 — следствие системы aᵢx ≤ 0 (предложение 1.1).',
-      kOut: 'b вне конуса L⁺: вектор ξ — решение системы (все aᵢξ ≤ 0), но bξ > 0, так что bx ≤ 0 не следствие (теорема 1.7).',
-      kAll: ' Векторы aᵢ порождают всю плоскость: конус решений M = {0}, и следствием является любое bx ≤ 0.',
-      zero: 'Нулевой вектор порождает только {0}; передвиньте ручку.',
+      t1: 'Собственные направления: где $A\\boldsymbol{x}$ лежит на прямой $\\boldsymbol{x}$',
+      t2: 'Диагонализация: $T^{-1}AT$ в базисе из собственных векторов',
+      aria1: 'Единичный вектор x, его образ Ax и прямые собственных векторов матрицы A',
+      aria2: 'Сетка плоскости и её образ при плавном переходе от единичной матрицы к матрице A',
+      mat: 'матрица', angle: 'угол $\\boldsymbol{x}$', step: 'шаг $t$', grid: 'сетка',
+      std: 'стандартная', eig: 'собственная', show: 'показать собственные прямые',
+      pSym: 'симметрическая', pEx: 'пример книги', pRot: 'поворот', pShear: 'сдвиг', pHom: 'гомотетия',
+      char: 'характ. многочлен', roots: 'корни', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: 'угол между $\\boldsymbol{x}$ и $A\\boldsymbol{x}$',
+      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
+      none: 'нет действительных',
+      hit: (l) => 'Вектор x собственный: Ax = ' + l + '·x — образ лежит на той же прямой.',
+      miss: 'Ax не лежит на прямой x — вектор не собственный. Поворачивайте x, пока стрелки не окажутся на одной прямой.',
+      rotNote: 'Поворот на 90°: ни один ненулевой вектор не остаётся на своей прямой — действительных собственных значений нет (пример 3 книги).',
+      homNote: 'Гомотетия: каждый ненулевой вектор собственный, λ = 1,5 (пример 1 книги).',
+      shearNote: 'Сдвиг: λ = 1 двукратный, собственные векторы — только на оси x₁; базиса из собственных векторов нет (упражнение 21).',
+      dStd: (t) => 'Стандартная сетка: клетки перекашиваются. При t = ' + t + ' матрица равна (1 − t)E + tA.',
+      dEig: 'Собственная сетка: её линии остаются на месте, клетки только растягиваются по осям X₁ и X₂ — в этом базисе матрица оператора диагональна.',
+      dNo: 'У этой матрицы нет двух независимых собственных векторов: собственную сетку построить нельзя (упражнение 21).',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'A system of inequalities $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ in the plane',
-      t2: 'Minkowski’s theorem: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ or a separating $\\xi$',
-      aria1: 'Plane: three lines with their allowed half-planes, their intersection and a test point',
-      aria2: 'Plane: vectors a₁, a₂, a₃, b, the cone of their nonnegative combinations and the solution cone of the system',
-      sys: 'System', tri: 'triangle', unb: 'unbounded', inc: 'inconsistent',
-      flip: (i) => 'flip ' + i,
-      ineq: (i) => 'inequality ' + i,
-      xi: 'point $\\xi$', verdict: 'system', lam: 'certificate $\\lambda$',
-      cons: 'consistent', incons: 'inconsistent',
-      xiOk: 'ξ is a solution: all three inequalities hold.',
-      xiBad: (list) => 'ξ is not a solution: inequality ' + list + ' is violated.',
-      incNote: (l, g) => 'No solutions. The multipliers λ = ' + l + ' ≥ 0 give Σλᵢaᵢ = 0 and Σλᵢγᵢ = ' + g + ' < 0 — the inequality 0·x ≤ ' + g + ' (Theorem 1.8).',
-      third: 'third vector $\\boldsymbol{a}_3$',
-      inK: '$\\boldsymbol{b} \\in L^+$?', rep: 'coefficients $\\lambda_i$', sep: 'vector $\\xi$', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
-      yes: 'yes', no: 'no',
-      kIn: 'b is a nonnegative combination of the aᵢ, so bx ≤ 0 follows from the system aᵢx ≤ 0 (Proposition 1.1).',
-      kOut: 'b is outside the cone L⁺: the vector ξ solves the system (all aᵢξ ≤ 0) but bξ > 0, so bx ≤ 0 does not follow (Theorem 1.7).',
-      kAll: ' The vectors aᵢ span the whole plane positively: the solution cone M = {0}, and every bx ≤ 0 follows.',
-      zero: 'A zero vector generates only {0}; move the handle.',
+      t1: 'Eigendirections: where $A\\boldsymbol{x}$ lies on the line of $\\boldsymbol{x}$',
+      t2: 'Diagonalization: $T^{-1}AT$ in a basis of eigenvectors',
+      aria1: 'A unit vector x, its image Ax and the lines of eigenvectors of the matrix A',
+      aria2: 'A grid of the plane and its image as the matrix moves smoothly from the identity to A',
+      mat: 'matrix', angle: 'angle of $\\boldsymbol{x}$', step: 'step $t$', grid: 'grid',
+      std: 'standard', eig: 'eigen', show: 'show eigenlines',
+      pSym: 'symmetric', pEx: 'book example', pRot: 'rotation', pShear: 'shear', pHom: 'homothety',
+      char: 'char. polynomial', roots: 'roots', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: 'angle between $\\boldsymbol{x}$ and $A\\boldsymbol{x}$',
+      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
+      none: 'no real ones',
+      hit: (l) => 'x is an eigenvector: Ax = ' + l + '·x — the image lies on the same line.',
+      miss: 'Ax is off the line of x — not an eigenvector. Turn x until the two arrows are on one line.',
+      rotNote: 'Rotation by 90°: no nonzero vector stays on its line — there are no real eigenvalues (the book’s example 3).',
+      homNote: 'Homothety: every nonzero vector is an eigenvector, λ = 1.5 (the book’s example 1).',
+      shearNote: 'Shear: λ = 1 is double, eigenvectors lie only on the x₁-axis; there is no basis of eigenvectors (exercise 21).',
+      dStd: (t) => 'Standard grid: the cells get skewed. At t = ' + t + ' the matrix is (1 − t)E + tA.',
+      dEig: 'Eigen grid: its lines stay in place, the cells are only stretched along X₁ and X₂ — in this basis the operator’s matrix is diagonal.',
+      dNo: 'This matrix has no two independent eigenvectors: an eigen grid cannot be built (exercise 21).',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Tekislikda $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant \\gamma_i$ tengsizliklar sistemasi',
-      t2: 'Minkovskiy teoremasi: $\\boldsymbol{b} \\in L^+(\\boldsymbol{a}_1, \\boldsymbol{a}_2, \\boldsymbol{a}_3)$ yoki ajratuvchi $\\xi$',
-      aria1: 'Tekislik: ruxsat etilgan yarim tekisliklari bilan uchta to‘g‘ri chiziq, ularning kesishmasi va sinov nuqtasi',
-      aria2: 'Tekislik: a₁, a₂, a₃, b vektorlar, ularning manfiymas kombinatsiyalari konusi va sistema yechimlari konusi',
-      sys: 'Sistema', tri: 'uchburchak', unb: 'chegaralanmagan', inc: 'birgalikda emas',
-      flip: (i) => i + ' ni aylantirish',
-      ineq: (i) => i + '-tengsizlik',
-      xi: '$\\xi$ nuqta', verdict: 'sistema', lam: '$\\lambda$ sertifikat',
-      cons: 'birgalikda', incons: 'birgalikda emas',
-      xiOk: 'ξ — sistema yechimi: uchala tengsizlik bajariladi.',
-      xiBad: (list) => 'ξ yechim emas: ' + list + '-tengsizlik buzilgan.',
-      incNote: (l, g) => 'Yechim yo‘q. λ = ' + l + ' ≥ 0 ko‘paytuvchilar Σλᵢaᵢ = 0 va Σλᵢγᵢ = ' + g + ' < 0 beradi — 0·x ≤ ' + g + ' tengsizlik (1.8-teorema).',
-      third: 'uchinchi $\\boldsymbol{a}_3$ vektor',
-      inK: '$\\boldsymbol{b} \\in L^+$?', rep: '$\\lambda_i$ koeffitsiyentlar', sep: '$\\xi$ vektor', vals: '$\\boldsymbol{a}_i\\xi$', bxi: '$\\boldsymbol{b}\\xi$',
-      yes: 'ha', no: 'yo‘q',
-      kIn: 'b — aᵢ larning manfiymas kombinatsiyasi, shuning uchun bx ≤ 0 aᵢx ≤ 0 sistemaning natijasi (1.1-taklif).',
-      kOut: 'b L⁺ konusdan tashqarida: ξ vektor sistema yechimi (hamma aᵢξ ≤ 0), lekin bξ > 0, demak, bx ≤ 0 natija emas (1.7-teorema).',
-      kAll: ' aᵢ vektorlar butun tekislikni hosil qiladi: yechimlar konusi M = {0}, va har qanday bx ≤ 0 natija bo‘ladi.',
-      zero: 'Nol vektor faqat {0} ni hosil qiladi; tutqichni suring.',
+      t1: 'Xos yo‘nalishlar: $A\\boldsymbol{x}$ qayerda $\\boldsymbol{x}$ to‘g‘ri chizig‘ida yotadi',
+      t2: 'Diagonallashtirish: xos vektorlar bazisida $T^{-1}AT$',
+      aria1: 'Birlik x vektor, uning Ax tasviri va A matritsaning xos vektorlari to‘g‘ri chiziqlari',
+      aria2: 'Tekislik to‘ri va birlik matritsadan A ga ravon o‘tishdagi tasviri',
+      mat: 'matritsa', angle: '$\\boldsymbol{x}$ burchagi', step: '$t$ qadam', grid: 'to‘r',
+      std: 'standart', eig: 'xos', show: 'xos to‘g‘ri chiziqlarni ko‘rsatish',
+      pSym: 'simmetrik', pEx: 'kitob misoli', pRot: 'burish', pShear: 'siljitish', pHom: 'gomotetiya',
+      char: 'xarakt. ko‘phad', roots: 'ildizlar', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: '$\\boldsymbol{x}$ va $A\\boldsymbol{x}$ orasidagi burchak',
+      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
+      none: 'haqiqiylari yo‘q',
+      hit: (l) => 'x — xos vektor: Ax = ' + l + '·x — tasvir o‘sha to‘g‘ri chiziqda yotadi.',
+      miss: 'Ax x ning to‘g‘ri chizig‘ida emas — vektor xos emas. Ikki strelka bir to‘g‘ri chiziqqa tushguncha x ni buring.',
+      rotNote: '90° ga burish: hech bir nolmas vektor o‘z to‘g‘ri chizig‘ida qolmaydi — haqiqiy xos qiymatlar yo‘q (kitobning 3-misoli).',
+      homNote: 'Gomotetiya: har bir nolmas vektor xos, λ = 1,5 (kitobning 1-misoli).',
+      shearNote: 'Siljitish: λ = 1 ikki karrali, xos vektorlar faqat x₁ o‘qida; xos vektorlardan bazis yo‘q (21-mashq).',
+      dStd: (t) => 'Standart to‘r: kataklar qiyshayadi. t = ' + t + ' da matritsa (1 − t)E + tA ga teng.',
+      dEig: 'Xos to‘r: chiziqlari joyida qoladi, kataklar faqat X₁ va X₂ o‘qlari bo‘yicha cho‘ziladi — bu bazisda operator matritsasi diagonal.',
+      dNo: 'Bu matritsada ikkita chiziqli erkli xos vektor yo‘q: xos to‘rni qurib bo‘lmaydi (21-mashq).',
     },
   });
 
-  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
-  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
-  const num = (v) => U.fmt(Math.abs(v) < 1e-9 ? 0 : v, 2);
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
-  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
-  const near0 = (x) => Math.abs(x) < 1e-9;
-  const SUB = ['₁', '₂', '₃'];
+  const nrm = (u) => Math.hypot(u[0], u[1]);
+  const mul = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
+  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
 
-  function onResize(fig, getW, draw) {
-    let tm = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(tm);
-      tm = setTimeout(() => {
-        if (plotWidth(fig.plot) !== getW()) draw();
-      }, 150);
+  /** Собственные значения и векторы действительной 2×2-матрицы. */
+  function eig(A) {
+    const tr = A[0][0] + A[1][1];
+    const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    const D = tr * tr - 4 * det;
+    if (D < -1e-12) return { tr, det, real: false };
+    const s = Math.sqrt(Math.max(D, 0));
+    const ls = [(tr + s) / 2, (tr - s) / 2];
+    const vecs = [];
+    ls.forEach((l) => {
+      const a = A[0][0] - l;
+      const b = A[0][1];
+      const c = A[1][0];
+      const d = A[1][1] - l;
+      let v;
+      if (Math.abs(a) + Math.abs(b) > 1e-9) v = [-b, a];
+      else if (Math.abs(c) + Math.abs(d) > 1e-9) v = [-d, c];
+      else v = null; // A = lE
+      if (v) {
+        const r = nrm(v);
+        const sg = Math.abs(v[0]) > 1e-9 ? Math.sign(v[0]) : Math.sign(v[1]);
+        vecs.push([cl((sg * v[0]) / r), cl((sg * v[1]) / r)]);
+      } else vecs.push(null);
     });
+    return { tr, det, real: true, ls, vecs, D };
   }
 
-  /** Отсечение выпуклого многоугольника полуплоскостью a·x ≤ g (Сазерленд — Ходжмен). */
-  function clip(poly, a, g) {
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const P = poly[i];
-      const Q = poly[(i + 1) % poly.length];
-      const fp = dot(a, P) - g;
-      const fq = dot(a, Q) - g;
-      if (fp <= 1e-12) out.push(P);
-      if ((fp < -1e-12 && fq > 1e-12) || (fp > 1e-12 && fq < -1e-12)) {
-        const t = fp / (fp - fq);
-        out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
-      }
-    }
-    return out;
-  }
-
-  /* ------------------- Рисунок 1: система неравенств на плоскости ------------------- */
-  // Прямая i задана точками P, Q; разрешено слева от направления P → Q: aᵢ = (d₂, −d₁), γᵢ = aᵢ·P.
-  const SYS = {
-    tri: [[[0, 2.5], [0, 1]], [[1, 0], [2.5, 0]], [[2, 1], [1, 2]]],
-    unb: [[[0, 2.5], [0, 1]], [[1, 0], [2, 1]], [[-2.5, -1], [-1.5, -1]]],
-    inc: [[[1, 3], [1, 2]], [[2, 1], [3, 1]], [[2, -1], [0, 1]]],
+  const PRESETS = {
+    sym: [[2, 1], [1, 2]],
+    ex: [[1, 1], [2, 1]],
+    rot: [[0, -1], [1, 0]],
+    shear: [[1, 1], [0, 1]],
+    hom: [[1.5, 0], [0, 1.5]],
   };
-  const XI0 = { tri: [1, 0.5], unb: [1, 2], inc: [2, 2] };
 
-  function ineqOf(L) {
-    const d = [L[1][0] - L[0][0], L[1][1] - L[0][1]];
-    const a0 = [d[1], -d[0]];
-    const sc = Math.max(Math.abs(a0[0]), Math.abs(a0[1])); // масштаб: наибольший |коэффициент| = 1
-    const a = [a0[0] / sc, a0[1] / sc];
-    return { a, g: dot(a, L[0]) };
-  }
-
-  /** Сертификат несовместности трёх неравенств на плоскости (теорема 1.8): λ ≥ 0, Σλa = 0, Σλγ < 0. */
-  function certificate(q) {
-    const n = q.length;
-    // пары противоположно направленных нормалей
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        const ai = q[i].a;
-        const aj = q[j].a;
-        if (Math.abs(cross(ai, aj)) < 1e-9 && dot(ai, aj) < 0) {
-          const t = Math.hypot(aj[0], aj[1]) / Math.hypot(ai[0], ai[1]); // aⱼ = −t·aᵢ
-          const lam = [0, 0, 0];
-          lam[i] = t;
-          lam[j] = 1;
-          const s = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
-          if (s < -1e-9) return lam;
-        }
-      }
-    }
-    if (n === 3) {
-      let lam = [cross(q[1].a, q[2].a), cross(q[2].a, q[0].a), cross(q[0].a, q[1].a)];
-      if (lam.every((l) => l <= 1e-12)) lam = lam.map((l) => -l);
-      if (lam.every((l) => l >= -1e-12) && lam.some((l) => l > 1e-9)) {
-        const s = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
-        if (s < -1e-9) return lam.map((l) => Math.max(l, 0));
-      }
-    }
-    return null;
-  }
-
-  MC.widget('ineq-plane', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { key: 'tri', L: SYS.tri.map((l) => l.map((p) => p.slice())), xi: XI0.tri.slice() };
-    const sSeg = F.seg([{ value: 'tri', label: T.tri }, { value: 'unb', label: T.unb }, { value: 'inc', label: T.inc }], st.key, (v) => {
-      st.key = v;
-      st.L = SYS[v].map((l) => l.map((p) => p.slice()));
-      st.xi = XI0[v].slice();
-      draw();
-    }, T.sys);
-    const flips = [0, 1, 2].map((i) => F.button(null, T.flip(i + 1), () => {
-      st.L[i] = [st.L[i][1], st.L[i][0]];
-      draw();
-    }));
-    const fb = MC.h('div', { class: 'fig-buttons' }, ...flips);
-    fb.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sys)), sSeg.el), fb);
-    const ro = F.readout(fig.readout, [
-      { key: 'i1', label: T.ineq(1) },
-      { key: 'i2', label: T.ineq(2) },
-      { key: 'i3', label: T.ineq(3) },
-      { key: 'xi', label: T.xi },
-      { key: 'v', label: T.verdict },
-      { key: 'lam', label: T.lam },
-    ]);
-
-    let p = null;
-    let W = 0;
-    function build() {
-      W = plotWidth(fig.plot);
+  function makePlot(fig, label, box) {
+    const st = { p: null, w: 0 };
+    st.build = () => {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+      if (W === st.w && st.p) return false;
+      st.w = W;
       fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 1.05 : 0.66)), x: [-3, 4], y: [-2.5, 3.5], equal: true, label: T.aria1 });
-    }
-
-    const term = (c, v, first) => {
-      if (near0(c)) return '';
-      const sgn = c < 0 ? '−' : first ? '' : '+';
-      const ac = Math.abs(c);
-      const coef = Math.abs(ac - 1) < 1e-9 ? '' : num(ac);
-      return (first ? sgn : ' ' + sgn + ' ') + coef + v;
+      st.p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: box.x, y: box.y, equal: true, label });
+      st.p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
+      return true;
     };
-    function ineqText(q) {
-      let s = term(q.a[0], 'x₁', true);
-      s += term(q.a[1], 'x₂', s === '');
-      return s + ' ≤ ' + num(q.g);
-    }
+    return st;
+  }
+
+  function tag(p, P, s, cls) {
+    const r = nrm(P);
+    if (r < 0.15) return;
+    p.text(P[0], P[1], s, 'lbl ' + cls, { dx: (P[0] / r) * 12 + (P[0] >= 0 ? 2 : -2), dy: -(P[1] / r) * 12 + 5, anchor: P[0] >= 0 ? 'start' : 'end', layer: 'main' });
+  }
+
+  const polyStr = (e) => 'λ² ' + (e.tr >= 0 ? '− ' : '+ ') + U.fmt(Math.abs(e.tr), 2) + 'λ ' + (e.det >= 0 ? '+ ' : '− ') + U.fmt(Math.abs(e.det), 2);
+
+  /* ------------------- Рисунок 1: собственные направления ------------------- */
+  MC.widget('eigen-dirs', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { key: 'sym', th: 20, lines: true };
+    const sSeg = F.seg([
+      { value: 'sym', label: T.pSym }, { value: 'ex', label: T.pEx }, { value: 'rot', label: T.pRot },
+      { value: 'shear', label: T.pShear }, { value: 'hom', label: T.pHom },
+    ], st.key, (v) => {
+      st.key = v;
+      draw();
+    }, T.mat);
+    const sAng = F.slider({ label: T.angle, min: 0, max: 180, step: 1, value: st.th, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
+      st.th = v;
+      draw();
+    } });
+    const ck = F.check(T.show, true, (v) => {
+      st.lines = v;
+      draw();
+    });
+    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.mat), sSeg.el), sAng.el, ck.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'char', label: T.char },
+      { key: 'roots', label: T.roots },
+      { key: 'ratio', label: T.ratio },
+      { key: 'ang', label: T.ang },
+    ]);
+    const P = makePlot(fig, T.aria1, { x: [-3.6, 3.6], y: [-3, 3.4] });
 
     function draw() {
-      if (!p || plotWidth(fig.plot) !== W) build();
-      p.clear();
-      p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
-      const q = st.L.map(ineqOf);
-      const R = 60;
-      let poly = [[-R, -R], [R, -R], [R, R], [-R, R]];
-      q.forEach((h) => {
-        poly = clip(poly, h.a, h.g);
-      });
-      const cert = certificate(q);
-      if (!cert && poly.length >= 3) p.polygon(poly, 'area', 'main');
-      st.L.forEach((Lk, i) => {
-        const d = [Lk[1][0] - Lk[0][0], Lk[1][1] - Lk[0][1]];
-        const len = Math.hypot(d[0], d[1]);
-        const u = [d[0] / len, d[1] / len];
-        p.seg(Lk[0][0] - 40 * u[0], Lk[0][1] - 40 * u[1], Lk[0][0] + 40 * u[0], Lk[0][1] + 40 * u[1], 'curve', 'main');
-        const M = [(Lk[0][0] + Lk[1][0]) / 2, (Lk[0][1] + Lk[1][1]) / 2];
-        const nrm = [u[1], -u[0]]; // направление aᵢ (запрещённая сторона)
-        p.arrow(M[0], M[1], M[0] + 0.55 * nrm[0], M[1] + 0.55 * nrm[1], 'warm', 'main', 7);
-        p.text(M[0] + 0.75 * nrm[0], M[1] + 0.75 * nrm[1], 'a' + SUB[i], 'lbl warm', { dx: -6, dy: 5, layer: 'main' });
-      });
-      st.L.forEach((Lk, i) => {
-        [0, 1].forEach((k) => {
-          p.handle(Lk[k][0], Lk[k][1], (pt) => {
-            const np = [snap(pt.x, -2.5, 3.5), snap(pt.y, -2, 3)];
-            const other = st.L[i][1 - k];
-            if (np[0] === other[0] && np[1] === other[1]) return;
-            st.L[i][k] = np;
-            draw();
-          });
-        });
-      });
-      p.handle(st.xi[0], st.xi[1], (pt) => {
-        st.xi = [snap(pt.x, -2.5, 3.5), snap(pt.y, -2, 3)];
-        draw();
-      }, 'warm');
-      p.text(st.xi[0], st.xi[1], 'ξ', 'lbl warm', { dx: 12, dy: -10 });
-
-      const bad = [];
-      q.forEach((h, i) => {
-        const ok = dot(h.a, st.xi) <= h.g + 1e-9;
-        if (!ok) bad.push(i + 1);
-        ro.set('i' + (i + 1), ineqText(h), ok ? '' : 'warm');
-      });
-      ro.set('xi', U.pt(st.xi[0], st.xi[1], 1));
-      ro.set('v', cert ? T.incons : T.cons, cert ? 'warm' : 'accent');
-      let msg;
-      if (cert) {
-        const mx = Math.max(...cert);
-        const lam = cert.map((l) => l / mx);
-        const g = lam.reduce((acc, l, k) => acc + l * q[k].g, 0);
-        const ls = '(' + lam.map((l) => num(l)).join(U.sep()) + ')';
-        ro.set('lam', ls, 'warm');
-        msg = T.incNote(ls, num(g));
-      } else {
-        ro.set('lam', '—');
-        msg = bad.length ? T.xiBad(bad.join(', ')) : T.xiOk;
+      P.build();
+      const p = P.p;
+      p.clear('main');
+      const A = PRESETS[st.key];
+      const e = eig(A);
+      // единичная окружность и её образ (эллипс)
+      const circ = [];
+      const img = [];
+      for (let k = 0; k <= 96; k++) {
+        const t = (2 * Math.PI * k) / 96;
+        const v = [Math.cos(t), Math.sin(t)];
+        circ.push(v);
+        img.push(mul(A, v));
       }
-      fig.note.className = 'fig-note' + (!cert && !bad.length ? ' ok' : '');
+      p.path(circ, 'curve faint', 'main');
+      p.path(img, 'curve faint dash', 'main');
+      if (st.lines && e.real) {
+        e.vecs.forEach((v) => {
+          if (v) p.seg(-9 * v[0], -9 * v[1], 9 * v[0], 9 * v[1], 'guide', 'main');
+        });
+      }
+      const t = (st.th * Math.PI) / 180;
+      const x = [Math.cos(t), Math.sin(t)];
+      const Ax = mul(A, x);
+      p.seg(-9 * x[0], -9 * x[1], 9 * x[0], 9 * x[1], 'curve faint thin', 'main');
+      p.arrow(0, 0, Ax[0], Ax[1], 'warm', 'main');
+      p.arrow(0, 0, x[0], x[1], 'accent', 'main');
+      tag(p, x, 'x', 'accent');
+      tag(p, Ax, 'Ax', 'warm');
+
+      ro.set('char', polyStr(e));
+      ro.set('roots', e.real ? (Math.abs(e.ls[0] - e.ls[1]) < 1e-9 ? U.fmt(e.ls[0], 3) + ' (×2)' : U.fmt(e.ls[0], 3) + '; ' + U.fmt(e.ls[1], 3)) : T.none);
+      const r = nrm(Ax);
+      ro.set('ratio', U.fmt(r, 3));
+      const cross = x[0] * Ax[1] - x[1] * Ax[0];
+      const dt = x[0] * Ax[0] + x[1] * Ax[1];
+      const ang = (Math.atan2(Math.abs(cross), dt) * 180) / Math.PI;
+      ro.set('ang', U.fmt(ang, 1) + '°', Math.abs(cross) < 0.02 ? 'accent' : '');
+      let msg;
+      let ok = false;
+      if (st.key === 'rot') msg = T.rotNote;
+      else if (st.key === 'hom') {
+        msg = T.homNote;
+        ok = true;
+      } else if (Math.abs(cross) < 0.02) {
+        msg = T.hit(U.fmt(cl(dt), 2));
+        ok = true;
+      } else msg = T.miss;
+      if (st.key === 'shear' && !ok) msg += ' ' + T.shearNote;
+      fig.note.className = 'fig-note' + (ok ? ' ok' : '');
       fig.note.textContent = msg;
     }
     draw();
-    onResize(fig, () => W, draw);
+    window.addEventListener('resize', () => {
+      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) draw();
+    });
   });
 
-  /* ------------------- Рисунок 2: теорема Минковского ------------------- */
+  /* ------------------- Рисунок 2: диагонализация ------------------- */
+  const DPRE = {
+    a: [[2, 3], [1, 4]],
+    b: [[3, 2], [2, 3]],
+    c: [[1, 1], [0, -1]],
+    d: [[1, 1], [0, 1]],
+  };
+  const DLAB = { a: '16 (b)', b: '17 (c)', c: '17 (a)', d: '21' };
 
-  /** Представление b = Σλᵢaᵢ с λᵢ ≥ 0 (на плоскости достаточно одного или двух векторов) или null. */
-  function represent(A, b) {
-    const n = A.length;
-    if (near0(b[0]) && near0(b[1])) return new Array(n).fill(0);
-    for (let i = 0; i < n; i++) {
-      const a = A[i];
-      if (near0(a[0]) && near0(a[1])) continue;
-      if (Math.abs(cross(a, b)) < 1e-9 && dot(a, b) > 0) {
-        const lam = new Array(n).fill(0);
-        lam[i] = dot(a, b) / dot(a, a);
-        return lam;
-      }
-    }
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        const D = cross(A[i], A[j]);
-        if (Math.abs(D) < 1e-9) continue;
-        const li = cross(b, A[j]) / D;
-        const lj = cross(A[i], b) / D;
-        if (li >= -1e-9 && lj >= -1e-9) {
-          const lam = new Array(n).fill(0);
-          lam[i] = Math.max(li, 0);
-          lam[j] = Math.max(lj, 0);
-          return lam;
-        }
-      }
-    }
-    return null;
-  }
-
-  /** Решение ξ системы aᵢξ ≤ 0 с bξ > 0 (существует, если b ∉ L⁺; лемма Фаркаша). */
-  function separator(A, b) {
-    const cands = [];
-    A.forEach((a) => {
-      cands.push([-a[1], a[0]], [a[1], -a[0]], [-a[0], -a[1]]);
-    });
-    cands.push(b.slice());
-    let best = null;
-    cands.forEach((c) => {
-      const r = Math.hypot(c[0], c[1]);
-      if (r < 1e-9) return;
-      const u = [c[0] / r, c[1] / r];
-      if (A.every((a) => dot(a, u) <= 1e-9) && dot(b, u) > 1e-9) {
-        if (!best || dot(b, u) > dot(b, best)) best = u;
-      }
-    });
-    return best;
-  }
-
-  MC.widget('cone-farkas', (el, cfg) => {
+  MC.widget('diagonalize', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { a: [[2, 1], [-0.5, 2], [1.5, -1]], b: [2, -1], three: false };
-    const ck = F.check(T.third, st.three, (v) => {
-      st.three = v;
+    const st = { key: 'a', t: 1, mode: 'std' };
+    const mSeg = F.seg(Object.keys(DPRE).map((k) => ({ value: k, label: DLAB[k] })), st.key, (v) => {
+      st.key = v;
       draw();
-    });
-    fig.controls.append(ck.el);
+    }, T.mat);
+    const gSeg = F.seg([{ value: 'std', label: T.std }, { value: 'eig', label: T.eig }], st.mode, (v) => {
+      st.mode = v;
+      draw();
+    }, T.grid);
+    const sT = F.slider({ label: T.step, min: 0, max: 1, step: 0.05, value: st.t, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.t = v;
+      draw();
+    } });
+    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.mat), mSeg.el), MC.h('div', { class: 'ctl' }, MC.h('span', null, T.grid), gSeg.el), sT.el);
     const ro = F.readout(fig.readout, [
-      { key: 'in', label: T.inK },
-      { key: 'rep', label: T.rep },
-      { key: 'xi', label: T.sep },
-      { key: 'vals', label: T.vals },
-      { key: 'bxi', label: T.bxi },
+      { key: 'l1', label: T.l1 },
+      { key: 'l2', label: T.l2 },
+      { key: 'x1', label: T.x1 },
+      { key: 'x2', label: T.x2 },
+      { key: 'dm', label: T.dm },
     ]);
-
-    let p = null;
-    let W = 0;
-    function build() {
-      W = plotWidth(fig.plot);
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.66)), x: [-3.2, 3.2], y: [-2.6, 2.8], equal: true, label: T.aria2 });
-    }
+    const P = makePlot(fig, T.aria2, { x: [-6, 6], y: [-5, 5.6] });
 
     function draw() {
-      if (!p || plotWidth(fig.plot) !== W) build();
-      p.clear();
-      p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
-      const A = st.three ? st.a : st.a.slice(0, 2);
-      const nz = A.filter((a) => !(near0(a[0]) && near0(a[1])));
-      const R = 40;
-      // конус решений M = {x : aᵢx ≤ 0}
-      let M = [[-R, -R], [R, -R], [R, R], [-R, R]];
-      A.forEach((a) => {
-        if (!(near0(a[0]) && near0(a[1]))) M = clip(M, a, 0);
-      });
-      if (M.length >= 3) p.polygon(M, 'area warm', 'main');
-      // конус L⁺: на плоскости — сектор (дополнение наибольшего углового промежутка) или вся плоскость
-      if (nz.length) {
-        const ang = nz.map((a) => Math.atan2(a[1], a[0])).sort((x, y) => x - y);
-        let gap = -1;
-        let at = 0;
-        for (let i = 0; i < ang.length; i++) {
-          const nx = i + 1 < ang.length ? ang[i + 1] : ang[0] + 2 * Math.PI;
-          if (nx - ang[i] > gap) {
-            gap = nx - ang[i];
-            at = i;
-          }
-        }
-        if (gap < Math.PI - 1e-9) {
-          p.polygon([[-R, -R], [R, -R], [R, R], [-R, R]], 'area', 'main');
-        } else if (gap > 2 * Math.PI - 1e-9) {
-          const a = nz[0];
-          const r = Math.hypot(a[0], a[1]);
-          p.seg(0, 0, (R * a[0]) / r, (R * a[1]) / r, 'curve accent', 'main');
-        } else {
-          const from = at + 1 < ang.length ? ang[at + 1] : ang[0] + 2 * Math.PI;
-          const to = ang[at] + 2 * Math.PI;
-          const pts = [[0, 0]];
-          for (let k = 0; k <= 48; k++) {
-            const t = from + ((to - from) * k) / 48;
-            pts.push([R * Math.cos(t), R * Math.sin(t)]);
-          }
-          p.polygon(pts, 'area', 'main');
-        }
+      P.build();
+      const p = P.p;
+      p.clear('main');
+      const A = DPRE[st.key];
+      const t = st.t;
+      const M = [[1 - t + t * A[0][0], t * A[0][1]], [t * A[1][0], 1 - t + t * A[1][1]]];
+      const e = eig(A);
+      const diag = e.real && e.vecs[0] && e.vecs[1] && Math.abs(e.vecs[0][0] * e.vecs[1][1] - e.vecs[0][1] * e.vecs[1][0]) > 1e-6;
+      let b1 = [1, 0];
+      let b2 = [0, 1];
+      const eigMode = st.mode === 'eig' && diag;
+      if (eigMode) {
+        b1 = e.vecs[0];
+        b2 = e.vecs[1];
       }
-      const lam = represent(A, st.b);
-      const xi = lam ? null : separator(A, st.b);
-      if (xi) {
-        p.seg(-R * xi[1], R * xi[0], R * xi[1], -R * xi[0], 'curve faint dash', 'main');
-        p.arrow(0, 0, 1.6 * xi[0], 1.6 * xi[1], 'teal', 'main');
-        p.text(1.6 * xi[0], 1.6 * xi[1], 'ξ', 'lbl', { dx: 8, dy: -8, layer: 'main' });
+      const N = 3;
+      for (let i = -N; i <= N; i++) {
+        const a0 = [i * b1[0] - N * b2[0], i * b1[1] - N * b2[1]];
+        const a1 = [i * b1[0] + N * b2[0], i * b1[1] + N * b2[1]];
+        const c0 = [i * b2[0] - N * b1[0], i * b2[1] - N * b1[1]];
+        const c1 = [i * b2[0] + N * b1[0], i * b2[1] + N * b1[1]];
+        p.seg(a0[0], a0[1], a1[0], a1[1], 'guide', 'main');
+        p.seg(c0[0], c0[1], c1[0], c1[1], 'guide', 'main');
+        const A0 = mul(M, a0);
+        const A1 = mul(M, a1);
+        const C0 = mul(M, c0);
+        const C1 = mul(M, c1);
+        p.seg(A0[0], A0[1], A1[0], A1[1], 'curve faint thin', 'main');
+        p.seg(C0[0], C0[1], C1[0], C1[1], 'curve faint thin', 'main');
       }
-      A.forEach((a, i) => {
-        p.arrow(0, 0, a[0], a[1], 'accent', 'main');
-        p.text(a[0], a[1], 'a' + SUB[i], 'lbl accent', { dx: a[0] >= 0 ? 12 : -12, dy: a[1] >= 0 ? -10 : 20, anchor: a[0] >= 0 ? 'start' : 'end', layer: 'main' });
-      });
-      p.arrow(0, 0, st.b[0], st.b[1], 'warm', 'main');
-      p.text(st.b[0], st.b[1], 'b', 'lbl warm', { dx: st.b[0] >= 0 ? 12 : -12, dy: st.b[1] >= 0 ? -10 : 20, anchor: st.b[0] >= 0 ? 'start' : 'end', layer: 'main' });
-      A.forEach((a, i) => {
-        p.handle(a[0], a[1], (pt) => {
-          st.a[i] = [snap(pt.x, -3, 3), snap(pt.y, -2.5, 2.5)];
-          draw();
-        });
-      });
-      p.handle(st.b[0], st.b[1], (pt) => {
-        st.b = [snap(pt.x, -3, 3), snap(pt.y, -2.5, 2.5)];
-        draw();
-      }, 'warm');
+      const s = [b1[0] + b2[0], b1[1] + b2[1]];
+      p.polygon([[0, 0], mul(M, b1), mul(M, s), mul(M, b2)], 'poly', 'main');
+      const Mb1 = mul(M, b1);
+      const Mb2 = mul(M, b2);
+      p.arrow(0, 0, Mb1[0], Mb1[1], 'accent', 'main');
+      p.arrow(0, 0, Mb2[0], Mb2[1], 'warm', 'main');
+      tag(p, Mb1, eigMode ? 'X₁' : 'e₁', 'accent');
+      tag(p, Mb2, eigMode ? 'X₂' : 'e₂', 'warm');
 
-      let msg;
-      if (nz.length < A.length) msg = T.zero;
-      if (lam) {
-        ro.set('in', T.yes, 'accent');
-        ro.set('rep', lam.map((l) => num(l)).join(U.sep()), 'accent');
-        ro.set('xi', '—');
-        ro.set('vals', '—');
-        ro.set('bxi', '—');
-        msg = (msg ? msg + ' ' : '') + T.kIn + (M.length < 3 ? T.kAll : '');
+      if (diag) {
+        ro.set('l1', U.fmt(e.ls[0], 3), 'accent');
+        ro.set('l2', U.fmt(e.ls[1], 3), 'warm');
+        ro.set('x1', U.pt(e.vecs[0][0], e.vecs[0][1], 2), 'accent');
+        ro.set('x2', U.pt(e.vecs[1][0], e.vecs[1][1], 2), 'warm');
+        ro.set('dm', 'diag(' + U.fmt(e.ls[0], 3) + ', ' + U.fmt(e.ls[1], 3) + ')');
       } else {
-        ro.set('in', T.no, 'warm');
-        ro.set('rep', '—');
-        ro.set('xi', xi ? U.pt(xi[0], xi[1], 2) : '—');
-        ro.set('vals', xi ? A.map((a) => num(dot(a, xi))).join(U.sep()) : '—');
-        ro.set('bxi', xi ? num(dot(st.b, xi)) : '—', 'warm');
-        msg = (msg ? msg + ' ' : '') + T.kOut;
+        ro.set('l1', e.real ? U.fmt(e.ls[0], 3) : '—');
+        ro.set('l2', e.real ? U.fmt(e.ls[1], 3) : '—');
+        ro.set('x1', '—');
+        ro.set('x2', '—');
+        ro.set('dm', '—');
       }
-      fig.note.className = 'fig-note' + (lam ? ' ok' : '');
+      let msg;
+      if (!diag) msg = T.dNo;
+      else msg = st.mode === 'eig' ? T.dEig : T.dStd(U.fmt(t, 2));
+      fig.note.className = 'fig-note' + (diag && st.mode === 'eig' ? ' ok' : '');
       fig.note.textContent = msg;
     }
     draw();
-    onResize(fig, () => W, draw);
+    window.addEventListener('resize', () => {
+      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) draw();
+    });
   });
 })();

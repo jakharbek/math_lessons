@@ -1,9 +1,9 @@
-/* Урок 7.72 «Симметрические полиномы» (Куликов, гл. 15, § 2):
- * рисунок 1 «Алгоритм основной теоремы» — симметрический полином от x₁, x₂, x₃ по шагам выражается через
- *   σ₁, σ₂, σ₃: высший член (лексикографически) → вычитаем a·σ₁^(k₁−k₂)σ₂^(k₂−k₃)σ₃^k₃ (лемма 2.5) → … → 0
- *   (кнопки «Шаг», «Заново»);
- * рисунок 2 «Формулы Виета» — три перетаскиваемых корня на оси, график (z − c₁)(z − c₂)(z − c₃), значения
- *   σ₁, σ₂, σ₃ и коэффициенты a₁ = −σ₁, a₂ = σ₂, a₃ = −σ₃; сумма квадратов корней = σ₁² − 2σ₂. */
+/* Урок 7.72 «Кольцо полиномов от нескольких переменных» (Куликов, гл. 15, § 1):
+ * рисунок 1 «Члены полинома на решётке показателей» — член a·xⁱyʲ как точка (i, j); диагональ i + j = k —
+ *   множество S_k, нормальное представление группирует члены по диагоналям, степень — номер самой дальней
+ *   диагонали с ненулевым членом (теорема 1.6, определения степени и однородного полинома);
+ * рисунок 2 «Степень произведения» — f, g и fg над Z, Z₄, Z₆: deg(fg) = deg f + deg g над областью
+ *   целостности и может быть меньше (или fg = 0), когда в кольце коэффициентов есть делители нуля (теорема 1.7). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -13,57 +13,60 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Алгоритм основной теоремы: выражение через $\\sigma_1, \\sigma_2, \\sigma_3$',
-      t2: 'Формулы Виета: корни и коэффициенты',
-      aria1: 'Решётка показателей: члены текущего полинома как точки (k₁, k₂), высший член выделен',
-      aria2: 'График полинома третьей степени с тремя перетаскиваемыми корнями на оси абсцисс',
-      poly: 'полином', step: 'Шаг', reset: 'Заново',
-      k: 'шаг', lt: 'высший член', vec: 'вектор показателей',
-      cur: (j) => 'Текущий полином $f_{' + j + '}$:',
-      hj: 'шаг', hlt: 'высший член', hsub: 'вычитаем',
-      acc: 'Найдено:',
-      hStart: 'Исходный полином $f_0 = f$. Нажмите «Шаг»: будет найден высший член и вычтено произведение степеней $\\sigma_j$ с тем же высшим членом.',
-      hStep: (lt, sub) => 'Высший член $' + lt + '$; вычитаем $' + sub + '$ — его высший член тот же (лемма 2.5), поэтому новый полином ниже прежнего.',
-      hDone: (g) => 'Остался нуль: $f = ' + g + '$.',
-      roots: 'корни $c_1, c_2, c_3$',
-      s1: '$\\sigma_1$ и $a_1 = -\\sigma_1$', s2: '$\\sigma_2$ и $a_2 = \\sigma_2$', s3: '$\\sigma_3$ и $a_3 = -\\sigma_3$',
-      vNote: (c, d, f) => 'Сумма квадратов корней: прямо $' + c + ' = ' + d + '$; по коэффициентам $\\sigma_1^2 - 2\\sigma_2 = ' + f + '$.',
+      t1: 'Члены полинома на решётке показателей',
+      t2: 'Степень произведения: $\\deg(fg)$ и $\\deg f + \\deg g$',
+      aria1: 'Решётка показателей: член a·x в степени i·y в степени j — точка (i, j); диагонали i + j = k',
+      aria2: 'Решётка показателей полиномов f, g и их произведения fg',
+      poly: 'полином', k: 'диагональ $S_k$, $k$', ring: 'кольцо коэффициентов', pair: 'пара $f$, $g$',
+      reset: 'Заново',
+      deg: '$\\deg f$', terms: 'членов', homog: 'однородный',
+      yes: 'да', no: 'нет', zero: 'нулевой полином',
+      sk: (k) => 'члены из $S_{' + k + '}$',
+      degf: '$\\deg f$', degg: '$\\deg g$', degfg: '$\\deg(fg)$',
+      none: 'нет',
+      hint1: (k, list, nf, d) => 'Диагональ $S_{' + k + '}$: $i + j = ' + k + '$. ' + (list ? 'Её члены: $' + list + '$. ' : 'Членов на ней нет. ') + (nf ? 'Нормальное представление (по диагоналям): $f = ' + nf + '$; степень $' + d + '$ — номер самой дальней диагонали с ненулевым членом.' : 'Все коэффициенты нулевые — степень не определена.') + ' Щёлкните по узлу решётки, чтобы изменить коэффициент: $0 \\to 1 \\to -1 \\to 2 \\to 0$.',
+      hint2: (eq, lost) => '$' + eq + '$. ' + lost,
+      lostNone: 'Старшие члены не пропали: $\\deg(fg) = \\deg f + \\deg g$ (теорема 1.7 (3) — кольцо коэффициентов не имеет делителей нуля, либо старшие коэффициенты дают ненулевое произведение).',
+      lostSome: (n) => 'Пустые кружки — члены, коэффициент которых стал $0$ по модулю $' + n + '$: $\\deg(fg) < \\deg f + \\deg g$. Это возможно, потому что $\\mathbf{Z}_{' + n + '}$ не область целостности (теорема 1.7 (2) даёт только неравенство).',
+      lostAll: (n) => 'Все члены произведения обратились в нуль по модулю $' + n + '$: $fg = 0$, степень произведения не определена — условие «$f \\cdot g$ — ненулевой полином» в теореме 1.7 (2) существенно.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'The algorithm of the fundamental theorem: expressing via $\\sigma_1, \\sigma_2, \\sigma_3$',
-      t2: 'Vieta’s formulas: roots and coefficients',
-      aria1: 'Exponent lattice: the terms of the current polynomial as points (k₁, k₂), the leading term highlighted',
-      aria2: 'Graph of a cubic polynomial with three draggable roots on the x-axis',
-      poly: 'polynomial', step: 'Step', reset: 'Reset',
-      k: 'step', lt: 'leading term', vec: 'exponent vector',
-      cur: (j) => 'Current polynomial $f_{' + j + '}$:',
-      hj: 'step', hlt: 'leading term', hsub: 'subtract',
-      acc: 'Found so far:',
-      hStart: 'The initial polynomial $f_0 = f$. Press “Step”: the leading term is found and a product of powers of $\\sigma_j$ with the same leading term is subtracted.',
-      hStep: (lt, sub) => 'Leading term $' + lt + '$; subtract $' + sub + '$ — it has the same leading term (Lemma 2.5), so the new polynomial is lower than the previous one.',
-      hDone: (g) => 'Zero is left: $f = ' + g + '$.',
-      roots: 'roots $c_1, c_2, c_3$',
-      s1: '$\\sigma_1$ and $a_1 = -\\sigma_1$', s2: '$\\sigma_2$ and $a_2 = \\sigma_2$', s3: '$\\sigma_3$ and $a_3 = -\\sigma_3$',
-      vNote: (c, d, f) => 'Sum of squares of the roots: directly $' + c + ' = ' + d + '$; from the coefficients $\\sigma_1^2 - 2\\sigma_2 = ' + f + '$.',
+      t1: 'Terms of a polynomial on the lattice of exponents',
+      t2: 'Degree of a product: $\\deg(fg)$ and $\\deg f + \\deg g$',
+      aria1: 'Lattice of exponents: the term a·x to the i·y to the j is the point (i, j); diagonals i + j = k',
+      aria2: 'Lattice of exponents of the polynomials f, g and their product fg',
+      poly: 'polynomial', k: 'diagonal $S_k$, $k$', ring: 'ring of coefficients', pair: 'pair $f$, $g$',
+      reset: 'Reset',
+      deg: '$\\deg f$', terms: 'terms', homog: 'homogeneous',
+      yes: 'yes', no: 'no', zero: 'zero polynomial',
+      sk: (k) => 'terms in $S_{' + k + '}$',
+      degf: '$\\deg f$', degg: '$\\deg g$', degfg: '$\\deg(fg)$',
+      none: 'none',
+      hint1: (k, list, nf, d) => 'Diagonal $S_{' + k + '}$: $i + j = ' + k + '$. ' + (list ? 'Its terms: $' + list + '$. ' : 'It has no terms. ') + (nf ? 'Normal representation (by diagonals): $f = ' + nf + '$; the degree $' + d + '$ is the number of the farthest diagonal with a nonzero term.' : 'All coefficients are zero, the degree is not defined.') + ' Click a node of the lattice to change its coefficient: $0 \\to 1 \\to -1 \\to 2 \\to 0$.',
+      hint2: (eq, lost) => '$' + eq + '$. ' + lost,
+      lostNone: 'No leading terms are lost: $\\deg(fg) = \\deg f + \\deg g$ (Theorem 1.7 (3): the ring of coefficients has no zero divisors, or the leading coefficients have a nonzero product).',
+      lostSome: (n) => 'Hollow circles are terms whose coefficient became $0$ modulo $' + n + '$: $\\deg(fg) < \\deg f + \\deg g$. This is possible because $\\mathbf{Z}_{' + n + '}$ is not an integral domain (Theorem 1.7 (2) gives only an inequality).',
+      lostAll: (n) => 'All terms of the product vanished modulo $' + n + '$: $fg = 0$ and its degree is not defined; the condition “$f \\cdot g$ is a nonzero polynomial” in Theorem 1.7 (2) matters.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Asosiy teorema algoritmi: $\\sigma_1, \\sigma_2, \\sigma_3$ orqali ifodalash',
-      t2: 'Viyet formulalari: ildizlar va koeffitsiyentlar',
-      aria1: 'Darajalar panjarasi: joriy polinom hadlari (k₁, k₂) nuqtalar sifatida, yuqori had ajratilgan',
-      aria2: 'Abssissa o‘qida uchta suriladigan ildizli uchinchi darajali polinom grafigi',
-      poly: 'polinom', step: 'Qadam', reset: 'Qaytadan',
-      k: 'qadam', lt: 'yuqori had', vec: 'darajalar vektori',
-      cur: (j) => 'Joriy polinom $f_{' + j + '}$:',
-      hj: 'qadam', hlt: 'yuqori had', hsub: 'ayiramiz',
-      acc: 'Topilgani:',
-      hStart: 'Boshlang‘ich polinom $f_0 = f$. «Qadam» tugmasini bosing: yuqori had topiladi va xuddi shunday yuqori hadli $\\sigma_j$ darajalari ko‘paytmasi ayiriladi.',
-      hStep: (lt, sub) => 'Yuqori had $' + lt + '$; $' + sub + '$ ni ayiramiz — uning yuqori hadi ham shu (2.5-lemma), shuning uchun yangi polinom avvalgisidan pastroq.',
-      hDone: (g) => 'Nol qoldi: $f = ' + g + '$.',
-      roots: '$c_1, c_2, c_3$ ildizlar',
-      s1: '$\\sigma_1$ va $a_1 = -\\sigma_1$', s2: '$\\sigma_2$ va $a_2 = \\sigma_2$', s3: '$\\sigma_3$ va $a_3 = -\\sigma_3$',
-      vNote: (c, d, f) => 'Ildizlar kvadratlari yig‘indisi: bevosita $' + c + ' = ' + d + '$; koeffitsiyentlar bo‘yicha $\\sigma_1^2 - 2\\sigma_2 = ' + f + '$.',
+      t1: 'Polinom hadlari ko‘rsatkichlar panjarasida',
+      t2: 'Ko‘paytmaning darajasi: $\\deg(fg)$ va $\\deg f + \\deg g$',
+      aria1: 'Ko‘rsatkichlar panjarasi: a·x ning i-darajasi·y ning j-darajasi hadi — (i, j) nuqta; i + j = k diagonallar',
+      aria2: 'f, g polinomlar va ularning fg ko‘paytmasi ko‘rsatkichlar panjarasida',
+      poly: 'polinom', k: '$S_k$ diagonal, $k$', ring: 'koeffitsiyentlar halqasi', pair: '$f$, $g$ juftligi',
+      reset: 'Qaytadan',
+      deg: '$\\deg f$', terms: 'hadlar', homog: 'bir jinsli',
+      yes: 'ha', no: 'yo‘q', zero: 'nol polinom',
+      sk: (k) => '$S_{' + k + '}$ dagi hadlar',
+      degf: '$\\deg f$', degg: '$\\deg g$', degfg: '$\\deg(fg)$',
+      none: 'yo‘q',
+      hint1: (k, list, nf, d) => '$S_{' + k + '}$ diagonal: $i + j = ' + k + '$. ' + (list ? 'Uning hadlari: $' + list + '$. ' : 'Unda hadlar yo‘q. ') + (nf ? 'Normal ko‘rinish (diagonallar bo‘yicha): $f = ' + nf + '$; daraja $' + d + '$ — nolmas hadi bor eng uzoq diagonal raqami.' : 'Barcha koeffitsiyentlar nol — daraja aniqlanmagan.') + ' Koeffitsiyentni o‘zgartirish uchun panjara tuguniga bosing: $0 \\to 1 \\to -1 \\to 2 \\to 0$.',
+      hint2: (eq, lost) => '$' + eq + '$. ' + lost,
+      lostNone: 'Bosh hadlar yo‘qolmadi: $\\deg(fg) = \\deg f + \\deg g$ (1.7-teorema (3): koeffitsiyentlar halqasida nol bo‘luvchilar yo‘q yoki bosh koeffitsiyentlar ko‘paytmasi nolmas).',
+      lostSome: (n) => 'Bo‘sh doirachalar — koeffitsiyenti $' + n + '$ moduli bo‘yicha $0$ bo‘lib qolgan hadlar: $\\deg(fg) < \\deg f + \\deg g$. Bu mumkin, chunki $\\mathbf{Z}_{' + n + '}$ butunlik sohasi emas (1.7-teorema (2) faqat tengsizlik beradi).',
+      lostAll: (n) => 'Ko‘paytmaning barcha hadlari $' + n + '$ moduli bo‘yicha nolga aylandi: $fg = 0$, ko‘paytma darajasi aniqlanmagan — 1.7-teorema (2) dagi «$f \\cdot g$ — nolmas polinom» sharti muhim.',
     },
   });
 
@@ -77,245 +80,237 @@
     });
   }
 
-  /* ---------- полиномы от x₁, x₂, x₃: Map «a,b,c» → целый коэффициент ---------- */
-  const key = (e) => e.join(',');
-  const unkey = (k) => k.split(',').map(Number);
-  function clean(p) {
-    for (const [k, v] of p) if (v === 0) p.delete(k);
-    return p;
+  /* Полином от x, y — объект {'i,j': коэффициент}. */
+  const keyOf = (i, j) => i + ',' + j;
+  const parse = (k) => k.split(',').map(Number);
+  function terms(P) {
+    return Object.keys(P).filter((k) => P[k] !== 0).map((k) => {
+      const [i, j] = parse(k);
+      return { i, j, c: P[k] };
+    }).sort((a, b) => (b.i + b.j) - (a.i + a.j) || b.i - a.i);
   }
-  function add(p, q, s = 1) {
-    const r = new Map(p);
-    for (const [k, v] of q) r.set(k, (r.get(k) || 0) + s * v);
-    return clean(r);
+  function monoTex(i, j) {
+    const p = (v, e) => (e === 0 ? '' : e === 1 ? v : v + '^{' + e + '}');
+    return p('x', i) + p('y', j);
   }
-  function mul(p, q) {
-    const r = new Map();
-    for (const [k1, v1] of p) {
-      const e1 = unkey(k1);
-      for (const [k2, v2] of q) {
-        const e2 = unkey(k2);
-        const k = key(e1.map((x, i) => x + e2[i]));
-        r.set(k, (r.get(k) || 0) + v1 * v2);
-      }
+  /** Сумма членов в TeX (члены уже упорядочены). */
+  function sumTex(list) {
+    let out = '';
+    for (const t of list) {
+      const m = monoTex(t.i, t.j);
+      const abs = Math.abs(t.c);
+      const coef = abs === 1 && m ? '' : String(abs);
+      out += (t.c < 0 ? (out ? ' - ' : '-') : out ? ' + ' : '') + coef + m;
     }
-    return clean(r);
+    return out || '0';
   }
-  const ONE = () => new Map([['0,0,0', 1]]);
-  function pow(p, n) {
-    let r = ONE();
-    for (let i = 0; i < n; i++) r = mul(r, p);
-    return r;
+  const degOf = (P) => terms(P).reduce((d, t) => Math.max(d, t.i + t.j), -1);
+  /** Нормальное представление: скобки по диагоналям от k = 0 до deg. */
+  function normalTex(P) {
+    const d = degOf(P);
+    if (d < 0) return '';
+    const parts = [];
+    for (let k = 0; k <= d; k++) {
+      const list = terms(P).filter((t) => t.i + t.j === k);
+      if (list.length) parts.push(list.length > 1 ? '(' + sumTex(list) + ')' : sumTex(list));
+    }
+    return parts.join(' + ').replace(/\+ -/g, '- ');
   }
-  const mono = (c, e) => new Map([[key(e), c]]);
-  const lexCmp = (a, b) => {
-    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
-    return 0;
-  };
-  /** Члены по убыванию в лексикографическом порядке: [[коэффициент, вектор], …]. */
-  const terms = (p) => [...p].map(([k, v]) => [v, unkey(k)]).sort((u, v) => lexCmp(v[1], u[1]));
-  /** Одночлен в TeX; vars — имена переменных. */
-  function monoTex(c, e, vars, first) {
-    const body = e.map((d, i) => (d === 0 ? '' : d === 1 ? vars[i] : vars[i] + '^{' + d + '}')).join('');
-    const abs = Math.abs(c);
-    const coef = abs === 1 && body ? '' : String(abs);
-    const sign = c < 0 ? (first ? '-' : ' - ') : first ? '' : ' + ';
-    return sign + coef + body;
-  }
-  const X = ['x_1', 'x_2', 'x_3'];
-  const S = ['\\sigma_1', '\\sigma_2', '\\sigma_3'];
-  function polyTex(p, vars) {
-    const t = terms(p);
-    if (!t.length) return '0';
-    return t.map(([c, e], i) => monoTex(c, e, vars, i === 0)).join('');
-  }
-  /** Сумма по всем различным перестановкам вектора показателей (моном-симметрический полином). */
-  function sym(e) {
-    const r = new Map();
-    const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
-    for (const pm of perms) r.set(key(pm.map((i) => e[i])), 1);
-    return r;
-  }
-  const sig = [
-    new Map([['1,0,0', 1], ['0,1,0', 1], ['0,0,1', 1]]),
-    new Map([['1,1,0', 1], ['1,0,1', 1], ['0,1,1', 1]]),
-    new Map([['1,1,1', 1]]),
-  ];
-  const lin = (i, j) => new Map([[key([0, 1, 2].map((t) => (t === i ? 1 : 0))), 1], [key([0, 1, 2].map((t) => (t === j ? 1 : 0))), -1]]);
-  const disc = pow(mul(mul(lin(0, 1), lin(0, 2)), lin(1, 2)), 2);
 
-  const PRESETS = [
-    { label: '$\\sum x_1^2$', p: sym([2, 0, 0]) },
-    { label: '$\\sum x_1^3$', p: sym([3, 0, 0]) },
-    { label: '$\\sum x_1^2x_2$', p: sym([2, 1, 0]) },
-    { label: '$\\sum x_1^2x_2^2$', p: sym([2, 2, 0]) },
-    { label: '$\\Delta^2$', p: disc },
+  /* ------------------- Рисунок 1: решётка показателей ------------------- */
+  const P1 = [
+    { '2,1': 3, '1,1': -1, '1,0': 5, '0,1': 2, '0,0': -7 },
+    { '2,0': 1, '1,1': 2, '0,2': 1 },
+    { '3,0': 1, '1,1': -3, '0,3': 1, '0,0': 1 },
+    { '1,0': 1, '0,1': 1 },
   ];
+  const N1 = 5;
+  const CYCLE = { 0: 1, 1: -1, '-1': 2, 2: 0 };
 
-  /* ------------------- Рисунок 1: алгоритм основной теоремы ------------------- */
-  MC.widget('sym-reduce', (el, cfg) => {
+  MC.widget('exp-lattice', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
     let pi = cfg.preset || 0;
-    let shown = 0;
-    const seg = F.seg(PRESETS.map((P, i) => ({ value: i, label: P.label })), pi, (v) => {
+    let P = Object.assign({}, P1[pi]);
+    let k = degOf(P);
+    const seg = F.seg(P1.map((Q, i) => ({ value: i, label: '$' + sumTex(terms(Q)) + '$' })), pi, (v) => {
       pi = v;
-      shown = 0;
+      P = Object.assign({}, P1[pi]);
+      k = Math.max(0, degOf(P));
+      sl.set(k);
       draw();
     }, T.poly);
-    const bStep = F.button(null, T.step, () => {
-      shown++;
+    const sl = F.slider({ label: T.k, min: 0, max: 2 * N1, step: 1, value: k, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      k = Math.round(v);
       draw();
-    });
+    } });
     const bReset = F.button(null, T.reset, () => {
-      shown = 0;
+      P = Object.assign({}, P1[pi]);
+      k = Math.max(0, degOf(P));
+      sl.set(k);
       draw();
     });
-    fig.controls.append(seg.el, H('div', { class: 'ctl' }, bStep, bReset));
+    fig.controls.append(seg.el, sl.el, H('div', { class: 'ctl' }, bReset));
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.k },
-      { key: 'lt', label: T.lt },
-      { key: 'v', label: T.vec },
+      { key: 'd', label: T.deg },
+      { key: 'n', label: T.terms },
+      { key: 'h', label: T.homog },
     ]);
-    fig.readout.querySelectorAll('b').forEach((b) => {
-      b.style.whiteSpace = 'normal';
-      b.style.overflow = 'visible';
-    });
 
-    /** Все шаги алгоритма для полинома p. */
-    function run(p) {
-      const steps = [];
-      let f = p;
-      let g = new Map();
-      for (let guard = 0; f.size && guard < 40; guard++) {
-        const [c, k] = terms(f)[0];
-        const ex = [k[0] - k[1], k[1] - k[2], k[2]];
-        const prod = mul(mono(c, [0, 0, 0]), mul(mul(pow(sig[0], ex[0]), pow(sig[1], ex[1])), pow(sig[2], ex[2])));
-        const next = add(f, prod, -1);
-        g = add(g, mono(c, ex));
-        steps.push({ f, c, k, ex, next, g });
-        f = next;
-      }
-      return steps;
+    let plot = null;
+    let wkey = 0;
+    function build() {
+      const W = width(fig);
+      if (plot && W === wkey) return plot;
+      wkey = W;
+      fig.plot.replaceChildren();
+      const Hh = Math.round(Math.min(W * 0.8, 430));
+      plot = new MC.Plot(fig.plot, { width: W, height: Hh, x: [-0.6, N1 + 0.8], y: [-0.6, N1 + 0.6], equal: true, label: T.aria1 });
+      plot.svg.style.cursor = 'pointer';
+      plot.svg.addEventListener('click', (e) => {
+        const p = plot.toData(e);
+        const i = Math.round(p.x);
+        const j = Math.round(p.y);
+        if (i < 0 || j < 0 || i > N1 || j > N1 || Math.hypot(p.x - i, p.y - j) > 0.4) return;
+        const kk = keyOf(i, j);
+        P[kk] = CYCLE[String(P[kk] || 0)];
+        draw();
+      });
+      return plot;
     }
 
-    const uniSup = (n) => String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
-    const uniMono = (c, e, vars) => {
-      const body = e.map((d, i) => (d === 0 ? '' : vars[i] + (d === 1 ? '' : uniSup(d)))).join('');
-      const abs = Math.abs(c);
-      return (c < 0 ? '−' : '') + (abs === 1 && body ? '' : String(abs)) + body;
-    };
-
     function draw() {
-      const P = PRESETS[pi];
-      const steps = run(P.p);
-      if (shown > steps.length) shown = steps.length;
-      const cur = shown === 0 ? P.p : steps[shown - 1].next;
-      const blocks = [];
-      const curLine = H('p', { class: 'sym-cur' });
-      curLine.append(F.rich(T.cur(shown) + ' $' + polyTex(cur, X) + '$'));
-      blocks.push(curLine);
-      if (shown > 0) {
-        const head = H('tr', null, H('th', null, T.hj), H('th', null, T.hlt), H('th', null, T.hsub));
-        const rows = steps.slice(0, shown).map((s, j) => H('tr', null,
-          H('td', null, String(j + 1)),
-          H('td', null, F.rich('$' + monoTex(s.c, s.k, X, true) + '$')),
-          H('td', null, F.rich('$' + monoTex(s.c, s.ex, S, true) + '$'))));
-        blocks.push(H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, head), H('tbody', null, ...rows))));
-        const accLine = H('p', null);
-        accLine.append(F.rich(T.acc + ' $' + polyTex(steps[shown - 1].g, S) + '$'));
-        blocks.push(accLine);
+      const p = build();
+      p.axes({ xLabel: 'i', yLabel: 'j', xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 1, 2, 3, 4, 5], zero: true });
+      p.clear();
+      const d = degOf(P);
+      // диагонали i + j = s
+      for (let s = 1; s <= 2 * N1; s++) {
+        const a = Math.max(0, s - N1);
+        const b = Math.min(s, N1);
+        const cls = s === k ? 'curve accent' : s === d ? 'curve warm dash thin' : 'guide';
+        p.seg(a - 0.25, s - a + 0.25, b + 0.25, s - b - 0.25, cls);
       }
-      // решётка показателей: все пресеты однородны, поэтому член задаётся парой (k₁, k₂), а k₃ = d − k₁ − k₂
-      const all = terms(P.p);
-      const deg = all[0][1].reduce((a, b) => a + b, 0);
-      const W = width(fig);
-      const gbox = H('div');
-      const pl = new MC.Plot(gbox, { width: W, height: Math.round(Math.min(W * 0.5, 260)), x: [-0.6, deg + 0.6], y: [-0.6, deg + 0.6], label: T.aria1 });
-      const it = Array.from({ length: deg + 1 }, (_, i) => i);
-      pl.axes({ xLabel: 'k₁', yLabel: 'k₂', xTicks: it, yTicks: it.filter((v) => v > 0) });
-      for (let a = 0; a <= deg; a++) for (let b = 0; a + b <= deg; b++) pl.dot(a, b, 'small', 2);
-      const ct = terms(cur);
-      ct.forEach(([c, e], i) => pl.dot(e[0], e[1], i === 0 ? 'accent' : 'warm', i === 0 ? 6 : 4));
-      blocks.splice(1, 0, gbox);
-      fig.plot.replaceChildren(...blocks);
-      fig.plot.querySelectorAll('.sym-cur .katex').forEach((k) => {
-        k.style.whiteSpace = 'normal';
-      });
-
-      ro.set('k', shown + ' / ' + steps.length);
-      if (cur.size) {
-        const [c, k] = terms(cur)[0];
-        ro.set('lt', uniMono(c, k, ['x₁', 'x₂', 'x₃']), 'accent');
-        ro.set('v', '(' + k.join(U.sep() + ' ') + ')');
-      } else {
-        ro.set('lt', '—');
-        ro.set('v', '—');
+      if (k === 0) p.dot(0, 0, 'hollow', 10);
+      const small = width(fig) < 460;
+      for (let i = 0; i <= N1; i++) for (let j = 0; j <= N1; j++) {
+        const c = P[keyOf(i, j)] || 0;
+        if (c === 0) {
+          p.dot(i, j, 'hollow small', 2.5);
+          continue;
+        }
+        p.dot(i, j, i + j === k ? 'accent' : '', small ? 5 : 6);
+        p.text(i, j, (c < 0 ? '−' : '') + Math.abs(c), 'lbl ink', { dx: 7, dy: -7 });
       }
-      if (shown === 0) setNote(fig.note, T.hStart);
-      else {
-        const s = steps[shown - 1];
-        let txt = T.hStep(monoTex(s.c, s.k, X, true), monoTex(s.c, s.ex, S, true));
-        if (!s.next.size) txt += ' ' + T.hDone(polyTex(s.g, S));
-        setNote(fig.note, txt);
-      }
-      bStep.disabled = shown >= steps.length;
+      const all = terms(P);
+      const onK = all.filter((t) => t.i + t.j === k);
+      ro.set('d', d < 0 ? T.zero : String(d));
+      ro.set('n', String(all.length));
+      const hom = d >= 0 && all.every((t) => t.i + t.j === d);
+      ro.set('h', d < 0 ? '—' : hom ? T.yes : T.no);
+      setNote(fig.note, T.hint1(k, onK.length ? sumTex(onK) : '', normalTex(P), d));
     }
     draw();
     onResize(draw);
   });
 
-  /* ------------------- Рисунок 2: формулы Виета ------------------- */
-  MC.widget('vieta', (el, cfg) => {
+  /* ------------------- Рисунок 2: степень произведения ------------------- */
+  const PAIRS = [
+    { f: { '1,1': 2, '0,0': 1 }, g: { '1,0': 3, '0,0': 1 } },
+    { f: { '2,0': 1, '0,1': 1 }, g: { '1,0': 1, '0,1': -1 } },
+    { f: { '1,0': 2, '0,0': 1 }, g: { '0,1': 2, '0,0': 1 } },
+    { f: { '2,0': 2 }, g: { '0,1': 2 } },
+  ];
+  const RINGS = [0, 4, 6];
+  const ringTex = (n) => (n ? '\\mathbf{Z}_{' + n + '}' : '\\mathbf{Z}');
+  function mul(A, B) {
+    const C = {};
+    for (const a of terms(A)) for (const b of terms(B)) {
+      const kk = keyOf(a.i + b.i, a.j + b.j);
+      C[kk] = (C[kk] || 0) + a.c * b.c;
+    }
+    return C;
+  }
+  function reduce(A, n) {
+    if (!n) return Object.assign({}, A);
+    const C = {};
+    for (const kk of Object.keys(A)) C[kk] = ((A[kk] % n) + n) % n;
+    return C;
+  }
+
+  MC.widget('product-degree', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const c = [-1.5, 0.5, 2];
+    let pi = cfg.pair || 0;
+    let ri = cfg.ring !== undefined ? cfg.ring : 2;
+    const segP = F.seg(PAIRS.map((Q, i) => ({ value: i, label: '$(' + sumTex(terms(Q.f)) + ')(' + sumTex(terms(Q.g)) + ')$' })), pi, (v) => {
+      pi = v;
+      draw();
+    }, T.pair);
+    const segR = F.seg(RINGS.map((n, i) => ({ value: i, label: '$' + ringTex(n) + '$' })), ri, (v) => {
+      ri = v;
+      draw();
+    }, T.ring);
+    fig.controls.append(segP.el, segR.el);
     const ro = F.readout(fig.readout, [
-      { key: 'r', label: T.roots },
-      { key: 's1', label: T.s1 },
-      { key: 's2', label: T.s2 },
-      { key: 's3', label: T.s3 },
+      { key: 'f', label: T.degf },
+      { key: 'g', label: T.degg },
+      { key: 'fg', label: T.degfg },
     ]);
     fig.readout.querySelectorAll('b').forEach((b) => {
       b.style.whiteSpace = 'normal';
       b.style.overflow = 'visible';
     });
-    const f = (z) => (z - c[0]) * (z - c[1]) * (z - c[2]);
+
     let plot = null;
-    let handles = [];
-    let built = 0;
+    let wkey = 0;
     function build() {
       const W = width(fig);
-      if (W === built && plot) return;
-      built = W;
+      if (plot && W === wkey) return plot;
+      wkey = W;
       fig.plot.replaceChildren();
-      plot = new MC.Plot(fig.plot, { width: W, height: Math.round(Math.min(W * 0.62, 380)), x: [-3.2, 3.2], y: [-9, 9], label: T.aria2 });
-      plot.axes({ xLabel: 'z', yLabel: 'y' });
-      handles = c.map((v, i) => plot.handle(v, 0, (pt) => {
-        c[i] = Math.round(U.clamp(pt.x, -3, 3) * 4) / 4;
-        draw();
-      }));
+      const Hh = Math.round(Math.min(W * 0.62, 340));
+      plot = new MC.Plot(fig.plot, { width: W, height: Hh, x: [-0.6, 4.6], y: [-0.6, 3.6], equal: true, label: T.aria2 });
+      return plot;
     }
-    const n = (v) => U.fmt(Math.abs(v) < 1e-12 ? 0 : v, 4);
+
     function draw() {
-      build();
-      plot.clear('main');
-      plot.fn(f, 'curve accent');
-      handles.forEach((h, i) => h.place(c[i], 0));
-      c.forEach((v, i) => plot.text(v, 0, 'c' + '₁₂₃'[i], 'lbl', { dx: -6, dy: i % 2 ? 26 : -14, layer: 'main' }));
-      const s1 = c[0] + c[1] + c[2];
-      const s2 = c[0] * c[1] + c[0] * c[2] + c[1] * c[2];
-      const s3 = c[0] * c[1] * c[2];
-      ro.set('r', c.map(n).join(U.sep() + ' '));
-      ro.set('s1', n(s1) + ';  a₁ = ' + n(-s1).replace('-', '−'));
-      ro.set('s2', n(s2) + ';  a₂ = ' + n(s2).replace('-', '−'));
-      ro.set('s3', n(s3) + ';  a₃ = ' + n(-s3).replace('-', '−'));
-      const sq = c.map((v) => v * v);
-      const direct = sq.reduce((a, b) => a + b, 0);
-      const t = (v) => n(v).replace('−', '-').replace(',', '{,}');
-      setNote(fig.note, T.vNote(sq.map(t).join(' + '), t(direct), t(s1 * s1 - 2 * s2)));
+      const n = RINGS[ri];
+      const Q = PAIRS[pi];
+      const f = reduce(Q.f, n);
+      const g = reduce(Q.g, n);
+      const raw = mul(f, g);
+      const fg = reduce(raw, n);
+      const p = build();
+      p.axes({ xLabel: 'i', yLabel: 'j', xTicks: [0, 1, 2, 3, 4], yTicks: [0, 1, 2, 3], zero: true });
+      p.clear();
+      const df = degOf(f);
+      const dg = degOf(g);
+      const dfg = degOf(fg);
+      const s = df + dg;
+      p.seg(Math.max(0, s - 3.4), Math.min(s, 3.4), Math.min(s, 4.4), Math.max(0, s - 4.4), 'curve warm dash thin');
+      const small = width(fig) < 460;
+      const r = small ? 4.5 : 5.5;
+      for (const t of terms(f)) p.dot(t.i - 0.12, t.j + 0.12, 'accent', r);
+      for (const t of terms(g)) p.dot(t.i + 0.12, t.j + 0.12, 'warm', r);
+      for (const kk of Object.keys(raw)) {
+        if (raw[kk] === 0) continue;
+        const [i, j] = parse(kk);
+        const c = fg[kk];
+        if (c === 0) p.dot(i, j - 0.14, 'hollow', r);
+        else {
+          p.dot(i, j - 0.14, '', r);
+          p.text(i, j - 0.14, String(c < 0 ? '−' + -c : c), 'lbl ink', { dx: 7, dy: 12 });
+        }
+      }
+      ro.set('f', String(df));
+      ro.set('g', String(dg));
+      ro.set('fg', dfg < 0 ? T.none + ' (fg = 0)' : String(dfg) + (dfg < s ? ' < ' + s : ' = ' + s));
+      const eq = (n ? '\\text{в } ' : '') + '(' + sumTex(terms(f)) + ')(' + sumTex(terms(g)) + ') = ' + sumTex(terms(fg)) + (n ? '\\ (' + ringTex(n) + ')' : '');
+      const lost = dfg < 0 ? T.lostAll(n) : dfg < s ? T.lostSome(n) : T.lostNone;
+      setNote(fig.note, T.hint2(eq.replace('\\text{в } ', ''), lost));
     }
     draw();
     onResize(() => {
-      built = 0;
+      wkey = 0;
       draw();
     });
   });

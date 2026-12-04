@@ -1,424 +1,403 @@
-/* Урок 7.13 «Логическое следствие»: рисунок «Следствие и равносильность по таблице истинности»
- * (Куликов, гл. 1, § 2). Режим conseq — проверка A1, …, Am ⊨ B; режим equiv — проверка A ≡ B
- * по теореме 2.1 (столбец A ↔ B). Формулы вводятся текстом и разбираются здесь же. */
+/* Урок 7.13 «Конгруэнция»: рисунки «Циферблат» и «Таблица ассоциированной операции». */
 (function () {
   'use strict';
+  const U = MC.util;
+  const F = MC.fig;
+  const H = MC.h;
+  const S = MC.svg;
 
-  /* ---------- Разбор формул: ~ ! ¬ ⌉ — не, & ∧ — и, | ∨ — или, -> → — импликация, <-> ↔ — эквиваленция ---------- */
-  function tokenize(src) {
-    const out = [];
-    let i = 0;
-    while (i < src.length) {
-      const c = src[i];
-      if (/\s/.test(c)) { i++; continue; }
-      if (src.startsWith('<->', i)) { out.push('<->'); i += 3; continue; }
-      if (src.startsWith('->', i)) { out.push('->'); i += 2; continue; }
-      if (c === '↔') { out.push('<->'); i++; continue; }
-      if (c === '→') { out.push('->'); i++; continue; }
-      if ('~!¬⌉'.includes(c)) { out.push('~'); i++; continue; }
-      if ('&∧'.includes(c)) { out.push('&'); i++; continue; }
-      if ('|∨'.includes(c)) { out.push('|'); i++; continue; }
-      if ('()'.includes(c)) { out.push(c); i++; continue; }
-      const m = /^[A-Za-z][0-9]*/.exec(src.slice(i));
-      if (m) { out.push({ atom: m[0] }); i += m[0].length; continue; }
-      throw new Error(c);
-    }
-    return out;
-  }
-
-  /** Приоритеты как у Куликова: ⌉ сильнее ∧, затем ∨, →, ↔; → группируется вправо. */
-  function parse(src) {
-    const t = tokenize(src);
-    let k = 0;
-    const peek = () => t[k];
-    const eat = (s) => { if (t[k] === s) { k++; return true; } return false; };
-    function equiv() {
-      let a = impl();
-      while (eat('<->')) a = { op: 'eq', a, b: impl() };
-      return a;
-    }
-    function impl() {
-      const a = disj();
-      return eat('->') ? { op: 'imp', a, b: impl() } : a;
-    }
-    function disj() {
-      let a = conj();
-      while (eat('|')) a = { op: 'or', a, b: conj() };
-      return a;
-    }
-    function conj() {
-      let a = un();
-      while (eat('&')) a = { op: 'and', a, b: un() };
-      return a;
-    }
-    function un() {
-      if (eat('~')) return { op: 'not', a: un() };
-      if (eat('(')) {
-        const e = equiv();
-        if (!eat(')')) throw new Error(')');
-        return e;
-      }
-      const x = peek();
-      if (x && x.atom) { k++; return { op: 'atom', name: x.atom }; }
-      throw new Error(String(x || 'end'));
-    }
-    const e = equiv();
-    if (k !== t.length) throw new Error(String(t[k]));
-    return e;
-  }
-
-  /** Посылки через запятую верхнего уровня (запятые внутри скобок не делят). */
-  function splitList(src) {
-    const parts = [];
-    let depth = 0;
-    let cur = '';
-    for (const c of src) {
-      if (c === '(') depth++;
-      if (c === ')') depth--;
-      if (c === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += c;
-    }
-    parts.push(cur);
-    return parts.map((s) => s.trim()).filter(Boolean);
-  }
-
-  function atoms(e, set = new Set()) {
-    if (e.op === 'atom') set.add(e.name);
-    else { atoms(e.a, set); if (e.b) atoms(e.b, set); }
-    return set;
-  }
-
-  function evaluate(e, v) {
-    switch (e.op) {
-      case 'atom': return v[e.name];
-      case 'not': return !evaluate(e.a, v);
-      case 'and': return evaluate(e.a, v) && evaluate(e.b, v);
-      case 'or': return evaluate(e.a, v) || evaluate(e.b, v);
-      case 'imp': return !evaluate(e.a, v) || evaluate(e.b, v);
-      default: return evaluate(e.a, v) === evaluate(e.b, v);
-    }
-  }
-
-  const PREC = { eq: 1, imp: 2, or: 3, and: 4, not: 5, atom: 6 };
-  const SYM = { eq: '\\leftrightarrow', imp: '\\to', or: '\\vee', and: '\\wedge' };
-  function tex(e) {
-    if (e.op === 'atom') {
-      const m = /^([A-Za-z])([0-9]+)$/.exec(e.name);
-      return m ? m[1] + '_{' + m[2] + '}' : e.name;
-    }
-    if (e.op === 'not') {
-      const s = tex(e.a);
-      return '{\\rceil}' + (PREC[e.a.op] < PREC.not ? '(' + s + ')' : s);
-    }
-    const p = PREC[e.op];
-    const left = PREC[e.a.op] < p || (e.op === 'imp' && e.a.op === 'imp') ? '(' + tex(e.a) + ')' : tex(e.a);
-    const right = PREC[e.b.op] < p || e.b.op === e.op ? '(' + tex(e.b) + ')' : tex(e.b);
-    return left + ' ' + SYM[e.op] + ' ' + right;
-  }
-
-  /** Таблица и вердикт. premises — деревья, concl — дерево. */
-  function entails(premises, concl) {
-    const names = [...[...premises, concl].reduce((s, f) => atoms(f, s), new Set())].sort();
-    const rows = [];
-    const n = names.length;
-    for (let i = 0; i < 1 << n; i++) {
-      const v = {};
-      names.forEach((x, j) => (v[x] = !((i >> (n - 1 - j)) & 1))); // первая строка — все И, как в книге
-      const pv = premises.map((f) => evaluate(f, v));
-      const all = pv.every(Boolean);
-      const c = evaluate(concl, v);
-      rows.push({ v, pv, c, all, bad: all && !c });
-    }
-    return { names, rows, ok: rows.every((r) => !r.bad) };
-  }
-
-  const MAX_ATOMS = 6;
-
+  /* Строки интерфейса на трёх языках (ru — без изменений, en, uz). */
   const T = MC.i18n.pick({
     ru: {
-      fig: (n) => 'Рисунок ' + n,
-      title1: 'Логическое следствие по таблице истинности',
-      title2: 'Равносильность: столбец $A \\leftrightarrow B$',
-      presets: 'Готовые схемы',
-      prem: 'Посылки (через запятую)',
-      concl: 'Заключение',
-      fa: 'Формула $A$',
-      fb: 'Формула $B$',
-      run: 'Проверить',
-      only: 'Только строки, где посылки истинны',
-      T: 'И',
-      F: 'Л',
-      rows: 'строк',
-      good: 'посылки истинны',
-      bad: 'контрпримеров',
+      opWord: { add: '«+»', sub: '«−»', mul: '«·»', max: 'max', min: 'min' },
+      fig1: 'Рисунок 1',
+      title1: 'Циферблат: класс результата не зависит от представителей',
+      plot1: 'Классы вычетов по модулю n на окружности и классы результатов',
+      op: 'Операция',
+      modn: 'модуль $n$',
+      kc: '$k$ в $c = a + kn$',
+      md: '$m$ в $d = b + mn$',
+      resCls: 'классы результатов',
+      two: (r1, r2) => '[' + r1 + '] и [' + r2 + ']',
+      reps: (c, ca, d, cb) => 'c = ' + c + ' — представитель класса [' + ca + '], d = ' + d + ' — класса [' + cb + ']. ',
+      okNote: (r1, n, w) => 'Результат снова в классе [' + r1 + ']: сравнение по модулю ' + n + ' — конгруэнция относительно ' + w + '.',
+      luckyNote: 'Классы совпали, но это удача: подвигайте a, b, k или m — для max сравнение по модулю не конгруэнция.',
+      badNote: (r1, r2, n) => 'Но результаты попали в разные классы [' + r1 + '] и [' + r2 + ']: сравнение по модулю ' + n + ' не конгруэнция относительно max, операция на классах не определена.',
+      relMod: 'остаток mod $n$',
+      relSign: 'знак',
+      relDec: 'десяток $\\lfloor a/10 \\rfloor$',
+      fig2: 'Рисунок 2',
+      title2: 'Таблица ассоциированной операции: в каждой клетке один класс?',
+      rel: 'Отношение эквивалентности',
+      pairs: 'проверено пар $(a; b)$',
+      cells: 'клеток с одним классом',
       verdict: 'вывод',
-      eqRows: 'совпадений',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      yes: 'да',
-      no: 'нет',
-      err: (s) => 'Не удалось разобрать формулу около «' + s + '». Знаки: ~ или ! — «не», & — «и», | — «или», -> — импликация, <-> — эквиваленция, скобки.',
-      tooMany: (n) => 'Атомов ' + n + ' — таблица слишком велика; на рисунке не больше ' + MAX_ATOMS + ' атомов.',
-      empty: 'Впишите заключение.',
-      okC: (k, n) => 'Следствие есть: во всех ' + k + ' строках из ' + n + ', где посылки истинны, заключение истинно.',
-      okVac: (n) => 'Следствие есть «пусто»: ни в одной из ' + n + ' строк посылки не истинны одновременно — совокупность посылок противоречива, и из неё следует что угодно.',
-      badC: (k, row) => 'Следствия нет: контрпримеров ' + k + '. Например, строка ' + row + ': все посылки истинны, а заключение ложно.',
-      okE: (n) => 'Равносильны: столбец $A \\leftrightarrow B$ — И во всех ' + n + ' строках (теорема 2.1).',
-      badE: (k, row) => 'Не равносильны: значения различаются в ' + k + ' строк(ах), например в строке ' + row + '.',
-      pc: { example: 'Пример', mp: 'Заключение', syl: 'Силлогизм', contra: 'От противного', fallacy: 'Ошибка', ex3d: 'Упр. 3 (d)' },
-      pe: { demorgan: 'Де Морган', contrap: 'Контрапозиция', impl: 'Импликация', perm: 'Перестановка посылок', conv: 'Обращение' },
-      tableAria: 'Таблица истинности',
-      stripAria: 'Карта строк: синяя рамка — посылки истинны, заливка — заключение истинно, красный — контрпример',
+      tableAria: 'Таблица ассоциированной операции',
+      cellAria: (r, c) => 'Клетка ' + r + ', ' + c,
+      of: (g, t) => g + ' из ' + t,
+      noContra: 'противоречий нет',
+      notCong: 'не конгруэнция',
+      q: (s) => '«' + s + '»',
+      allGood: 'Во всех клетках по одному классу: на отрезке [−12; 12] разные представители всегда дают один и тот же класс. Перед вами таблица ассоциированной операции. Нажмите на клетку — покажу пример.',
+      someBad: (cnt, w, r, c) => 'Красных клеток: ' + cnt + '. Отношение не конгруэнция относительно ' + w + ' — нажмите на красную клетку, и рисунок покажет контрпример' + (r !== null ? ' (например, строка ' + r + ', столбец ' + c + ').' : '.'),
+      oneCls: (ci, cj, cr, e, v) => 'Любые a из класса ' + ci + ' и b из класса ' + cj + ' дают класс ' + cr + '. Например, ' + e + ' = ' + v + '.',
+      counter: (a, c, ci, b, d, cj, e1, v1, k1, e2, v2, k2) =>
+        'Контрпример: a = ' + a + ' и c = ' + c + ' из класса ' + ci + ', b = ' + b + ' и d = ' + d + ' из класса ' + cj +
+        ', но ' + e1 + ' = ' + v1 + ' лежит в классе ' + k1 + ', а ' + e2 + ' = ' + v2 + ' — в классе ' + k2 + '.',
     },
     en: {
-      fig: (n) => 'Figure ' + n,
-      title1: 'Logical consequence by a truth table',
-      title2: 'Equivalence: the column $A \\leftrightarrow B$',
-      presets: 'Ready-made schemes',
-      prem: 'Premises (comma-separated)',
-      concl: 'Conclusion',
-      fa: 'Formula $A$',
-      fb: 'Formula $B$',
-      run: 'Check',
-      only: 'Only rows where the premises are true',
-      T: 'T',
-      F: 'F',
-      rows: 'rows',
-      good: 'premises true',
-      bad: 'counterexamples',
-      verdict: 'result',
-      eqRows: 'matches',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      yes: 'yes',
-      no: 'no',
-      err: (s) => 'Could not parse the formula near “' + s + '”. Signs: ~ or ! — not, & — and, | — or, -> — implication, <-> — equivalence, brackets.',
-      tooMany: (n) => n + ' atoms — the table is too large; the figure allows at most ' + MAX_ATOMS + ' atoms.',
-      empty: 'Enter a conclusion.',
-      okC: (k, n) => 'It follows: in all ' + k + ' of ' + n + ' rows where the premises are true, the conclusion is true.',
-      okVac: (n) => 'It follows vacuously: in none of the ' + n + ' rows are all premises true — the premises are inconsistent, and anything follows from them.',
-      badC: (k, row) => 'It does not follow: ' + k + ' counterexample(s). For example, row ' + row + ': all premises are true, the conclusion is false.',
-      okE: (n) => 'Equivalent: the column $A \\leftrightarrow B$ is T in all ' + n + ' rows (Theorem 2.1).',
-      badE: (k, row) => 'Not equivalent: the values differ in ' + k + ' row(s), e.g. row ' + row + '.',
-      pc: { example: 'Example', mp: 'Modus ponens', syl: 'Syllogism', contra: 'By contradiction', fallacy: 'Fallacy', ex3d: 'Ex. 3 (d)' },
-      pe: { demorgan: 'De Morgan', contrap: 'Contraposition', impl: 'Implication', perm: 'Exchange of premises', conv: 'Converse' },
-      tableAria: 'Truth table',
-      stripAria: 'Row map: blue frame — premises true, fill — conclusion true, red — counterexample',
+      opWord: { add: '“+”', sub: '“−”', mul: '“·”', max: 'max', min: 'min' },
+      fig1: 'Figure 1',
+      title1: 'Clock face: the class of the result does not depend on the representatives',
+      plot1: 'Residue classes modulo n on a circle and the classes of the results',
+      op: 'Operation',
+      modn: 'modulus $n$',
+      kc: '$k$ in $c = a + kn$',
+      md: '$m$ in $d = b + mn$',
+      resCls: 'classes of the results',
+      two: (r1, r2) => '[' + r1 + '] and [' + r2 + ']',
+      reps: (c, ca, d, cb) => 'c = ' + c + ' is a representative of the class [' + ca + '], d = ' + d + ' of the class [' + cb + ']. ',
+      okNote: (r1, n, w) => 'The result is again in the class [' + r1 + ']: congruence modulo ' + n + ' is a congruence with respect to ' + w + '.',
+      luckyNote: 'The classes coincide, but that is luck: move a, b, k or m — for max, congruence modulo n is not a congruence.',
+      badNote: (r1, r2, n) => 'But the results landed in different classes [' + r1 + '] and [' + r2 + ']: congruence modulo ' + n + ' is not a congruence with respect to max, so the operation on classes is not defined.',
+      relMod: 'residue mod $n$',
+      relSign: 'sign',
+      relDec: 'decade $\\lfloor a/10 \\rfloor$',
+      fig2: 'Figure 2',
+      title2: 'Table of the associated operation: one class in every cell?',
+      rel: 'Equivalence relation',
+      pairs: 'pairs $(a, b)$ checked',
+      cells: 'cells with one class',
+      verdict: 'verdict',
+      tableAria: 'Table of the associated operation',
+      cellAria: (r, c) => 'Cell ' + r + ', ' + c,
+      of: (g, t) => g + ' of ' + t,
+      noContra: 'no contradictions',
+      notCong: 'not a congruence',
+      q: (s) => '“' + s + '”',
+      allGood: 'Every cell holds a single class: on the interval [−12, 12] different representatives always give the same class. This is the table of the associated operation. Click a cell and the figure will show an example.',
+      someBad: (cnt, w, r, c) => 'Red cells: ' + cnt + '. The relation is not a congruence with respect to ' + w + ' — click a red cell and the figure will show a counterexample' + (r !== null ? ' (for example, row ' + r + ', column ' + c + ').' : '.'),
+      oneCls: (ci, cj, cr, e, v) => 'Any a from the class ' + ci + ' and any b from the class ' + cj + ' give the class ' + cr + '. For example, ' + e + ' = ' + v + '.',
+      counter: (a, c, ci, b, d, cj, e1, v1, k1, e2, v2, k2) =>
+        'Counterexample: a = ' + a + ' and c = ' + c + ' are in the class ' + ci + ', b = ' + b + ' and d = ' + d + ' are in the class ' + cj +
+        ', but ' + e1 + ' = ' + v1 + ' lies in the class ' + k1 + ', while ' + e2 + ' = ' + v2 + ' lies in the class ' + k2 + '.',
     },
     uz: {
-      fig: (n) => n + '-rasm',
-      title1: 'Mantiqiy natija rostlik jadvali bo‘yicha',
-      title2: 'Teng kuchlilik: $A \\leftrightarrow B$ ustuni',
-      presets: 'Tayyor sxemalar',
-      prem: 'Asoslar (vergul bilan)',
-      concl: 'Xulosa',
-      fa: '$A$ formula',
-      fb: '$B$ formula',
-      run: 'Tekshirish',
-      only: 'Faqat asoslar rost bo‘lgan satrlar',
-      T: 'R',
-      F: 'Y',
-      rows: 'satrlar',
-      good: 'asoslar rost',
-      bad: 'qarshi misollar',
-      verdict: 'natija',
-      eqRows: 'mos keladi',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      yes: 'ha',
-      no: 'yo‘q',
-      err: (s) => '«' + s + '» atrofida formulani o‘qib bo‘lmadi. Belgilar: ~ yoki ! — inkor, & — va, | — yoki, -> — implikatsiya, <-> — ekvivalensiya, qavslar.',
-      tooMany: (n) => 'Atomlar ' + n + ' ta — jadval juda katta; rasmda ' + MAX_ATOMS + ' tadan ko‘p atom bo‘lmaydi.',
-      empty: 'Xulosani kiriting.',
-      okC: (k, n) => 'Natija bor: jami ' + n + ' satrdan asoslar rost bo‘lgan ' + k + ' tasining barchasida xulosa rost.',
-      okVac: (n) => 'Natija «bo‘sh» ma’noda bor: ' + n + ' satrning birortasida ham asoslar birga rost emas — asoslar ziddiyatli, ulardan istalgan narsa kelib chiqadi.',
-      badC: (k, row) => 'Natija yo‘q: qarshi misollar ' + k + ' ta. Masalan, ' + row + ' satr: barcha asoslar rost, xulosa yolg‘on.',
-      okE: (n) => 'Teng kuchli: $A \\leftrightarrow B$ ustuni barcha ' + n + ' satrda R (2.1-teorema).',
-      badE: (k, row) => 'Teng kuchli emas: qiymatlar ' + k + ' satrda farq qiladi, masalan ' + row + ' satrda.',
-      pc: { example: 'Misol', mp: 'Xulosa qoidasi', syl: 'Sillogizm', contra: 'Teskarisidan', fallacy: 'Xato', ex3d: '3 (d) mashq' },
-      pe: { demorgan: 'De Morgan', contrap: 'Kontrapozitsiya', impl: 'Implikatsiya', perm: 'Asoslar o‘rin almashinuvi', conv: 'Teskari' },
-      tableAria: 'Rostlik jadvali',
-      stripAria: 'Satrlar xaritasi: ko‘k ramka — asoslar rost, bo‘yalgan — xulosa rost, qizil — qarshi misol',
+      opWord: { add: '«+»', sub: '«−»', mul: '«·»', max: 'max', min: 'min' },
+      fig1: '1-rasm',
+      title1: 'Siferblat: natija sinfi vakillarning tanloviga bog‘liq emas',
+      plot1: 'n modul bo‘yicha chegirmalar sinflari aylanada va natijalar sinflari',
+      op: 'Amal',
+      modn: '$n$ modul',
+      kc: '$c = a + kn$ dagi $k$',
+      md: '$d = b + mn$ dagi $m$',
+      resCls: 'natijalar sinflari',
+      two: (r1, r2) => '[' + r1 + '] va [' + r2 + ']',
+      reps: (c, ca, d, cb) => 'c = ' + c + ' — [' + ca + '] sinfning vakili, d = ' + d + ' — [' + cb + '] sinfning vakili. ',
+      okNote: (r1, n, w) => 'Natija yana [' + r1 + '] sinfida: ' + n + ' modul bo‘yicha taqqoslama ' + w + ' amaliga nisbatan kongruensiya.',
+      luckyNote: 'Sinflar mos tushdi, lekin bu tasodif: a, b, k yoki m ni o‘zgartirib ko‘ring — max uchun modul bo‘yicha taqqoslama kongruensiya emas.',
+      badNote: (r1, r2, n) => 'Lekin natijalar turli sinflarga tushdi: [' + r1 + '] va [' + r2 + ']. ' + n + ' modul bo‘yicha taqqoslama max amaliga nisbatan kongruensiya emas, sinflarda amal aniqlanmagan.',
+      relMod: 'qoldiq mod $n$',
+      relSign: 'ishora',
+      relDec: 'o‘nlik $\\lfloor a/10 \\rfloor$',
+      fig2: '2-rasm',
+      title2: 'Assotsiyalangan amal jadvali: har bir katakda bitta sinfmi?',
+      rel: 'Ekvivalentlik munosabati',
+      pairs: 'tekshirilgan $(a; b)$ juftlar',
+      cells: 'bitta sinfli kataklar',
+      verdict: 'xulosa',
+      tableAria: 'Assotsiyalangan amal jadvali',
+      cellAria: (r, c) => 'Katak ' + r + ', ' + c,
+      of: (g, t) => t + ' tadan ' + g,
+      noContra: 'ziddiyat yo‘q',
+      notCong: 'kongruensiya emas',
+      q: (s) => '«' + s + '»',
+      allGood: 'Barcha kataklarda bittadan sinf: [−12; 12] kesmada turli vakillar doim bir xil sinfni beradi. Bu — assotsiyalangan amal jadvali. Katakni bosing — rasm misol ko‘rsatadi.',
+      someBad: (cnt, w, r, c) => 'Qizil kataklar: ' + cnt + '. Munosabat ' + w + ' amaliga nisbatan kongruensiya emas — qizil katakni bosing, rasm qarshi misolni ko‘rsatadi' + (r !== null ? ' (masalan, ' + r + ' satr, ' + c + ' ustun).' : '.'),
+      oneCls: (ci, cj, cr, e, v) => ci + ' sinfidagi istalgan a va ' + cj + ' sinfidagi istalgan b ' + cr + ' sinfini beradi. Masalan, ' + e + ' = ' + v + '.',
+      counter: (a, c, ci, b, d, cj, e1, v1, k1, e2, v2, k2) =>
+        'Qarshi misol: a = ' + a + ' va c = ' + c + ' — ' + ci + ' sinfidan, b = ' + b + ' va d = ' + d + ' — ' + cj + ' sinfidan, lekin ' +
+        e1 + ' = ' + v1 + ' ' + k1 + ' sinfida, ' + e2 + ' = ' + v2 + ' esa ' + k2 + ' sinfida yotadi.',
     },
   });
 
-  const PRESETS_C = {
-    example: { prem: 'A -> B, A -> ~B', concl: '~A' },
-    mp: { prem: 'A, A -> B', concl: 'B' },
-    syl: { prem: 'A -> B, B -> C', concl: 'A -> C' },
-    contra: { prem: '~B -> C, ~B -> ~C', concl: 'B' },
-    fallacy: { prem: 'B, A -> B', concl: 'A' },
-    ex3d: { prem: 'A | B -> C | D, D | E -> F', concl: 'A -> F', only: true },
+  /** Остаток в диапазоне 0…n−1 и для отрицательных чисел. */
+  const mod = (a, n) => ((a % n) + n) % n;
+  /** Целое для интерфейса: настоящий минус; отрицательное второе слагаемое — в скобках. */
+  const int = (x) => U.fmt(x, 0);
+  const arg = (x) => (x < 0 ? '(' + int(x) + ')' : int(x));
+
+  const OPS = {
+    add: { label: '$+$', f: (a, b) => a + b, show: (a, b) => int(a) + ' + ' + arg(b) },
+    sub: { label: '$-$', f: (a, b) => a - b, show: (a, b) => int(a) + ' − ' + arg(b) },
+    mul: { label: '$\\cdot$', f: (a, b) => a * b, show: (a, b) => int(a) + ' · ' + arg(b) },
+    max: { label: '$\\max$', f: (a, b) => Math.max(a, b), show: (a, b) => 'max(' + int(a) + U.sep() + int(b) + ')' },
+    min: { label: '$\\min$', f: (a, b) => Math.min(a, b), show: (a, b) => 'min(' + int(a) + U.sep() + int(b) + ')' },
   };
-  const PRESETS_E = {
-    demorgan: { a: '~(p & q)', b: '~p | ~q' },
-    contrap: { a: 'p -> q', b: '~q -> ~p' },
-    impl: { a: 'p -> q', b: '~p | q' },
-    perm: { a: 'p -> (q -> r)', b: 'q -> (p -> r)' },
-    conv: { a: 'p -> q', b: 'q -> p' },
-  };
+  const OP_WORD = T.opWord;
 
-  const H = MC.h;
-  const F = MC.fig;
+  /* =================================================================================
+   * Рисунок 1. Циферблат: классы вычетов по модулю n на окружности. Заменяем a и b
+   * другими представителями c = a + kn, d = b + mn и смотрим, совпадут ли классы
+   * результатов a ⊤ b и c ⊤ d.
+   * ================================================================================= */
+  MC.widget('clock', (el) => {
+    const fig = F.shell(el, { kicker: T.fig1, title: T.title1 });
+    const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 320, 720);
+    const narrow = W < 520;
+    const p = new MC.Plot(fig.plot, {
+      width: W,
+      height: Math.round(W * (narrow ? 0.9 : 0.5)),
+      x: [-1.4, 1.4],
+      y: [-1.32, 1.32],
+      equal: true,
+      margin: { l: 8, r: 8, t: 8, b: 8 },
+      label: T.plot1,
+    });
+    const st = { op: 'add', n: 12, a: 9, b: 5, k: 1, m: 1 };
 
-  function textInput(label, value) {
-    const input = H('input', { type: 'text', value, spellcheck: 'false', autocomplete: 'off' });
-    input.style.cssText = 'width: 100%; box-sizing: border-box; font: inherit; font-family: var(--mono, monospace); font-size: 15px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 4px; background: var(--bg); color: var(--fg);';
-    const el = H('label', { class: 'ctl' }, H('span', null, F.rich(label)), input);
-    el.style.cssText = 'display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0;';
-    return { el, input };
-  }
+    const opSeg = F.seg(['add', 'sub', 'mul', 'max'].map((k) => ({ value: k, label: OPS[k].label })), st.op, (v) => {
+      st.op = v;
+      draw();
+    }, T.op);
+    const sl = (key, label, min, max) =>
+      F.slider({ label, min, max, step: 1, value: st[key], fmt: int, oninput: (v) => {
+        st[key] = Math.round(v);
+        draw();
+      } });
+    const nS = sl('n', T.modn, 2, 12);
+    const aS = sl('a', '$a$', -20, 20);
+    const bS = sl('b', '$b$', -20, 20);
+    const kS = sl('k', T.kc, -3, 3);
+    const mS = sl('m', T.md, -3, 3);
+    fig.controls.append(opSeg.el, nS.el, aS.el, bS.el, kS.el, mS.el);
 
-  MC.widget('entail', (el, cfg) => {
-    const equivMode = cfg.mode === 'equiv';
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: equivMode ? T.title2 : T.title1 });
-    const presets = equivMode ? PRESETS_E : PRESETS_C;
-    const names = equivMode ? T.pe : T.pc;
-    const start = presets[cfg.preset] ? cfg.preset : Object.keys(presets)[0];
-    const in1 = textInput(equivMode ? T.fa : T.prem, equivMode ? presets[start].a : presets[start].prem);
-    const in2 = textInput(equivMode ? T.fb : T.concl, equivMode ? presets[start].b : presets[start].concl);
-    let only = !!presets[start].only;
-    const seg = F.seg(Object.keys(presets).map((k) => ({ value: k, label: names[k] })), start, (k) => {
-      const p = presets[k];
-      in1.input.value = equivMode ? p.a : p.prem;
-      in2.input.value = equivMode ? p.b : p.concl;
-      only = !!p.only;
-      if (onlyBox) onlyBox.input.checked = only;
-      run();
-    }, T.presets);
-    const runBtn = F.button(null, T.run, () => { seg.set(null); run(); });
-    const fields = H('div');
-    fields.style.cssText = 'display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; width: 100%;';
-    fields.append(in1.el, in2.el, runBtn);
-    let onlyBox = null;
-    fig.controls.append(seg.el, fields);
-    if (!equivMode) {
-      onlyBox = F.check(T.only, only, (v) => { only = v; run(); });
-      fig.controls.append(onlyBox.el);
-    }
-    [in1.input, in2.input].forEach((i) => i.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); seg.set(null); run(); } }));
-    const ro = F.readout(fig.readout, equivMode
-      ? [{ key: 'rows', label: T.rows }, { key: 'eq', label: T.eqRows }, { key: 'ab', label: T.ab }, { key: 'ba', label: T.ba }]
-      : [{ key: 'rows', label: T.rows }, { key: 'good', label: T.good }, { key: 'bad', label: T.bad }, { key: 'verdict', label: T.verdict }]);
-    const strip = H('div');
-    strip.style.cssText = 'margin: 0 0 10px; overflow-x: auto;';
-    const wrap = H('div', { class: 'table-wrap' });
-    wrap.style.position = 'relative';
-    fig.plot.append(strip, wrap);
+    const ro = F.readout(fig.readout, [
+      { key: 'ab', label: '$a \\top b$' },
+      { key: 'cd', label: '$c \\top d$' },
+      { key: 'cls', label: T.resCls },
+    ]);
 
-    /** Карта строк: квадрат на строку таблицы. Заливка — заключение (или A ↔ B) истинно;
-     * синяя рамка — все посылки истинны; красный — контрпример (или несовпадение A и B). */
-    function drawStrip(res, isGood, isBad, isTrue) {
-      const n = res.rows.length;
-      const C = n > 16 ? 18 : 24;
-      const per = Math.min(n, 16);
-      const lines = Math.ceil(n / per);
-      const w = per * C + 4;
-      const h = lines * C + 4;
-      const svg = MC.svg('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': T.stripAria });
-      res.rows.forEach((r, i) => {
-        const x = 2 + (i % per) * C;
-        const y = 2 + Math.floor(i / per) * C;
-        const rect = MC.svg('rect', { x: x + 1.5, y: y + 1.5, width: C - 3, height: C - 3, rx: 3 });
-        const bad = isBad(r);
-        rect.style.fill = bad ? 'var(--err)' : isTrue(r) ? 'var(--accent-soft)' : 'var(--bg2)';
-        rect.style.stroke = bad ? 'var(--err)' : isGood(r) ? 'var(--accent)' : 'var(--line2)';
-        rect.style.strokeWidth = isGood(r) || bad ? '2' : '1';
-        svg.appendChild(rect);
-      });
-      svg.style.width = w + 'px';
-      svg.style.maxWidth = '100%';
-      svg.style.height = 'auto';
-      strip.replaceChildren(svg);
-    }
+    const ring = [];
+    for (let i = 0; i <= 160; i++) ring.push([Math.cos((2 * Math.PI * i) / 160), Math.sin((2 * Math.PI * i) / 160)]);
 
-    const val = (b) => (b ? T.T : T.F);
-    function fail(msg) {
-      wrap.replaceChildren();
-      strip.replaceChildren();
-      fig.note.className = 'fig-note';
-      fig.note.textContent = msg;
-      for (const k of equivMode ? ['rows', 'eq', 'ab', 'ba'] : ['rows', 'good', 'bad', 'verdict']) ro.set(k, '—');
-    }
-    function cell(tag, content, style) {
-      const c = H(tag);
-      if (typeof content === 'string') c.textContent = content;
-      else c.appendChild(content);
-      c.style.cssText = 'white-space: nowrap;' + (style || '');
-      return c;
-    }
-    function run() {
-      let prem;
-      let concl;
-      try {
-        if (equivMode) {
-          if (!in1.input.value.trim() || !in2.input.value.trim()) return fail(T.empty);
-          prem = [parse(in1.input.value)];
-          concl = parse(in2.input.value);
-        } else {
-          if (!in2.input.value.trim()) return fail(T.empty);
-          prem = splitList(in1.input.value).map(parse);
-          concl = parse(in2.input.value);
-        }
-      } catch (e) {
-        return fail(T.err(e.message));
+    function draw() {
+      const { n, a, b, k, m } = st;
+      const op = OPS[st.op];
+      const c = a + k * n;
+      const d = b + m * n;
+      const r1 = mod(op.f(a, b), n);
+      const r2 = mod(op.f(c, d), n);
+      const at = (r, rad = 1) => {
+        const t = Math.PI / 2 - (2 * Math.PI * r) / n; // 0 — наверху, по часовой стрелке, как на часах
+        return [rad * Math.cos(t), rad * Math.sin(t)];
+      };
+      p.clear();
+      p.path(ring, 'curve faint');
+      for (let r = 0; r < n; r++) {
+        const [x, y] = at(r);
+        p.dot(x, y, 'hollow small', 3.5, 'main');
+        const [lx, ly] = at(r, 1.17);
+        p.text(lx, ly, String(r), 'lbl ink', { anchor: 'middle', dy: 5 });
       }
-      const res = equivMode ? entails([], { op: 'eq', a: prem[0], b: concl }) : entails(prem, concl);
-      if (res.names.length > MAX_ATOMS) return fail(T.tooMany(res.names.length));
-      // в режиме equiv строим свои столбцы: A, B, A ↔ B
-      const cols = equivMode
-        ? [{ t: 'A', f: prem[0] }, { t: 'B', f: concl }, { t: 'A \\leftrightarrow B', f: { op: 'eq', a: prem[0], b: concl } }]
-        : [...prem.map((f) => ({ t: tex(f), f })), { t: tex(concl), f: concl, concl: true }];
-      const table = H('table', { class: 'data', 'aria-label': T.tableAria });
-      table.style.cssText = 'text-align: center; margin: 0 auto;';
-      const head = H('tr');
-      res.names.forEach((x) => head.appendChild(cell('th', F.rich('$' + tex({ op: 'atom', name: x }) + '$'))));
-      cols.forEach((c, i) => head.appendChild(cell('th', F.rich('$' + c.t + '$'), (i === 0 ? 'border-left: 2px solid var(--line2);' : '') + (c.concl ? 'border-left: 2px solid var(--line2);' : ''))));
-      const tbody = H('tbody');
-      const rowLabel = (r) => res.names.map((x) => val(r.v[x])).join('');
-      res.rows.forEach((r) => {
-        if (!equivMode && only && !r.all) return;
-        const tr = H('tr');
-        const vals = cols.map((c) => evaluate(c.f, r.v));
-        const bad = equivMode ? vals[0] !== vals[1] : r.bad;
-        if (bad) tr.style.background = 'color-mix(in srgb, var(--err) 14%, transparent)';
-        else if (!equivMode && r.all) tr.style.background = 'var(--accent-soft)';
-        res.names.forEach((x) => tr.appendChild(cell('td', val(r.v[x]), 'color: var(--fg3);')));
-        vals.forEach((b, i) => {
-          const c = cols[i];
-          let st = i === 0 || c.concl ? 'border-left: 2px solid var(--line2);' : '';
-          if (((c.concl && r.bad) || (equivMode && i === 2)) && !b) st += 'color: var(--err); font-weight: 600;';
-          tr.appendChild(cell('td', val(b), st));
-        });
-        tbody.appendChild(tr);
-      });
-      table.append(H('thead', null, head), tbody);
-      wrap.replaceChildren(table);
-      if (equivMode) drawStrip(res, () => false, (r) => evaluate(prem[0], r.v) !== evaluate(concl, r.v), (r) => evaluate(prem[0], r.v) === evaluate(concl, r.v));
-      else drawStrip(res, (r) => r.all, (r) => r.bad, (r) => r.c);
-      const n = res.rows.length;
-      fig.note.className = 'fig-note';
-      if (equivMode) {
-        const diff = res.rows.filter((r) => evaluate(prem[0], r.v) !== evaluate(concl, r.v));
-        const ab = entails(prem, concl).ok;
-        const ba = entails([concl], prem[0]).ok;
-        ro.set('rows', String(n));
-        ro.set('eq', (n - diff.length) + ' / ' + n, diff.length ? 'warm' : 'accent');
-        ro.set('ab', ab ? T.yes : T.no, ab ? 'accent' : 'warm');
-        ro.set('ba', ba ? T.yes : T.no, ba ? 'accent' : 'warm');
-        fig.note.replaceChildren(F.rich(diff.length ? T.badE(diff.length, rowLabel(diff[0])) : T.okE(n)));
+      const A = at(mod(a, n), 0.8);
+      const B = at(mod(b, n), 0.62);
+      p.arrow(0, 0, A[0], A[1], 'accent');
+      p.arrow(0, 0, B[0], B[1], 'warm');
+      const P2 = at(r2);
+      const P1 = at(r1);
+      p._add(S('circle', { class: 'res-ring', cx: p.sx(P2[0]).toFixed(1), cy: p.sy(P2[1]).toFixed(1), r: 12 }), 'front');
+      p.dot(P1[0], P1[1], '', 6.5);
+      p.dot(0, 0, '', 3);
+
+      const same = r1 === r2;
+      ro.set('ab', op.show(a, b) + ' = ' + int(op.f(a, b)));
+      ro.set('cd', op.show(c, d) + ' = ' + int(op.f(c, d)));
+      ro.set('cls', T.two(r1, r2), same ? '' : 'warm');
+
+      const congruent = st.op !== 'max'; // для n ≥ 2 сравнение по модулю — конгруэнция для +, −, ·, но не для max
+      const reps = T.reps(int(c), mod(a, n), int(d), mod(b, n));
+      if (same && congruent) {
+        fig.note.className = 'fig-note';
+        fig.note.textContent = reps + T.okNote(r1, n, OP_WORD[st.op]);
+      } else if (same) {
+        fig.note.className = 'fig-note';
+        fig.note.textContent = reps + T.luckyNote;
       } else {
-        const good = res.rows.filter((r) => r.all);
-        const bad = res.rows.filter((r) => r.bad);
-        ro.set('rows', String(n));
-        ro.set('good', String(good.length));
-        ro.set('bad', String(bad.length), bad.length ? 'warm' : 'accent');
-        ro.set('verdict', res.ok ? '⊨' : '⊭', res.ok ? 'accent' : 'warm');
-        fig.note.textContent = !res.ok ? T.badC(bad.length, rowLabel(bad[0])) : good.length ? T.okC(good.length, n) : T.okVac(n);
+        fig.note.className = 'fig-note bad';
+        fig.note.textContent = reps + T.badNote(r1, r2, n);
       }
     }
-    run();
+    draw();
   });
 
-  /* Для проверок в node: тот же разбор и перебор без DOM. */
-  if (typeof module !== 'undefined') module.exports = { parse, splitList, entails, tex, evaluate };
+  /* =================================================================================
+   * Рисунок 2. Таблица ассоциированной операции. Перебираем пары a, b из [−12; 12],
+   * для каждой пары классов собираем классы результатов. Один класс в клетке — значение
+   * ⊤*, несколько — противоречие (контрпример к конгруэнции).
+   * ================================================================================= */
+  const DOMAIN = [];
+  for (let i = -12; i <= 12; i++) DOMAIN.push(i);
+  const RELS = {
+    mod: {
+      label: T.relMod,
+      key: (a, n) => mod(a, n),
+      name: (c) => String(c),
+      head: (c) => '[' + c + ']',
+    },
+    sign: {
+      label: T.relSign,
+      key: (a) => Math.sign(a),
+      name: (c) => (c < 0 ? '−' : c > 0 ? '+' : '0'),
+      head: (c) => (c < 0 ? '−' : c > 0 ? '+' : '0'),
+    },
+    dec: {
+      label: T.relDec,
+      key: (a) => Math.floor(a / 10),
+      name: (c) => int(c),
+      head: (c) => int(c),
+    },
+  };
+
+  MC.widget('cayley', (el) => {
+    const fig = F.shell(el, { kicker: T.fig2, title: T.title2 });
+    const st = { rel: 'sign', op: 'mul', n: 3, sel: null };
+
+    const relSeg = F.seg(Object.keys(RELS).map((k) => ({ value: k, label: RELS[k].label })), st.rel, (v) => {
+      st.rel = v;
+      st.sel = null;
+      nS.el.style.display = v === 'mod' ? '' : 'none';
+      build();
+    }, T.rel);
+    const opSeg = F.seg(Object.keys(OPS).map((k) => ({ value: k, label: OPS[k].label })), st.op, (v) => {
+      st.op = v;
+      st.sel = null;
+      build();
+    }, T.op);
+    const nS = F.slider({ label: T.modn, min: 2, max: 7, step: 1, value: st.n, fmt: int, oninput: (v) => {
+      st.n = Math.round(v);
+      st.sel = null;
+      build();
+    } });
+    nS.el.style.display = 'none';
+    fig.controls.append(relSeg.el, opSeg.el, nS.el);
+
+    const ro = F.readout(fig.readout, [
+      { key: 'pairs', label: T.pairs },
+      { key: 'cells', label: T.cells },
+      { key: 'verdict', label: T.verdict },
+    ]);
+
+    let svg = null;
+    let table = null;
+
+    /** Для каждой пары классов: Map(класс результата → пример (a; b) с наименьшими |a| + |b|). */
+    function compute() {
+      const rel = RELS[st.rel];
+      const key = (a) => rel.key(a, st.n);
+      const classes = Array.from(new Set(DOMAIN.map(key))).sort((x, y) => x - y);
+      const members = new Map(classes.map((c) => [c, DOMAIN.filter((a) => key(a) === c).sort((x, y) => Math.abs(x) - Math.abs(y) || y - x)]));
+      const op = OPS[st.op].f;
+      const cells = classes.map((ci) =>
+        classes.map((cj) => {
+          const out = new Map();
+          for (const a of members.get(ci)) {
+            for (const b of members.get(cj)) {
+              const r = key(op(a, b));
+              const prev = out.get(r);
+              if (!prev || Math.abs(a) + Math.abs(b) < Math.abs(prev[0]) + Math.abs(prev[1])) out.set(r, [a, b]);
+            }
+          }
+          return out;
+        })
+      );
+      return { rel, classes, cells };
+    }
+
+    function build() {
+      table = compute();
+      const { rel, classes, cells } = table;
+      const N = classes.length;
+      const C = 58;
+      const size = C * (N + 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
+      svg.style.maxWidth = Math.max(size, 300) + 'px';
+      const cellText = (x, y, txt, cls) => svg.appendChild(S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, txt));
+      svg.appendChild(S('rect', { class: 'cell head', x: 2, y: 2, width: C - 4, height: C - 4 }));
+      cellText(0, 0, { add: '+*', sub: '−*', mul: '∙*', max: 'max*', min: 'min*' }[st.op], 'cv corner');
+      classes.forEach((c, i) => {
+        cellText(C * (i + 1), 0, rel.head(c), 'cv ch');
+        cellText(0, C * (i + 1), rel.head(c), 'cv ch');
+      });
+      let good = 0;
+      let firstBad = null;
+      cells.forEach((row, i) =>
+        row.forEach((out, j) => {
+          const vals = Array.from(out.keys()).sort((x, y) => x - y);
+          const bad = vals.length > 1;
+          if (bad && !firstBad) firstBad = [i, j];
+          if (!bad) good += 1;
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(rel.head(classes[i]), rel.head(classes[j])) });
+          g.appendChild(S('rect', { class: 'cell' + (bad ? ' bad' : '') + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 }));
+          const txt = bad ? vals.slice(0, 2).map(rel.name).join(', ') + (vals.length > 2 ? ',…' : '') : rel.name(vals[0]);
+          g.appendChild(S('text', { class: 'cv' + (bad ? ' bad' : ''), x: x + C / 2, y: y + C / 2 }, txt));
+          const pick = () => {
+            st.sel = [i, j];
+            build();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              pick();
+            }
+          });
+          svg.appendChild(g);
+        })
+      );
+      fig.plot.appendChild(svg);
+
+      const total = N * N;
+      ro.set('pairs', String(DOMAIN.length * DOMAIN.length));
+      ro.set('cells', T.of(good, total), good === total ? '' : 'warm');
+      ro.set('verdict', good === total ? T.noContra : T.notCong, good === total ? 'accent' : 'warm');
+      explain(st.sel || null, good === total, firstBad);
+    }
+
+    function explain(sel, allGood, firstBad) {
+      const { rel, classes, cells } = table;
+      const opName = OP_WORD[st.op];
+      const show = OPS[st.op].show;
+      const f = OPS[st.op].f;
+      const cls = (c) => T.q(rel.head(c));
+      if (!sel) {
+        fig.note.className = 'fig-note';
+        fig.note.textContent = allGood
+          ? T.allGood
+          : T.someBad(cells.flat().filter((o) => o.size > 1).length, opName,
+            firstBad ? cls(classes[firstBad[0]]) : null, firstBad ? cls(classes[firstBad[1]]) : null);
+        return;
+      }
+      const [i, j] = sel;
+      const out = cells[i][j];
+      const vals = Array.from(out.keys()).sort((x, y) => x - y);
+      if (vals.length === 1) {
+        const [a, b] = out.get(vals[0]);
+        fig.note.className = 'fig-note ok';
+        fig.note.textContent = T.oneCls(cls(classes[i]), cls(classes[j]), cls(vals[0]), show(a, b), int(f(a, b)));
+        return;
+      }
+      const [a, b] = out.get(vals[0]);
+      const [c, d] = out.get(vals[1]);
+      fig.note.className = 'fig-note bad';
+      fig.note.textContent = T.counter(int(a), int(c), cls(classes[i]), int(b), int(d), cls(classes[j]),
+        show(a, b), int(f(a, b)), cls(vals[0]), show(c, d), int(f(c, d)), cls(vals[1]));
+    }
+
+    build();
+  });
 })();

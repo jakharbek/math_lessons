@@ -1,8 +1,7 @@
-/* Урок 7.39 «Евклидовы векторные пространства» (Куликов, гл. 7, § 6):
- * рисунок 1 «Норма и неравенства Коши — Буняковского и треугольника» — два перетаскиваемых вектора,
- * |ab| ≤ ‖a‖·‖b‖ и ‖a + b‖ ≤ ‖a‖ + ‖b‖ (теорема 6.2), вектор a + λb наименьшей нормы (упражнение 5);
- * рисунок 2 «Ортонормированный базис и координаты-проекции» — ортогональный базис b₁, b₂, его нормировка
- * e_i = ‖b_i‖⁻¹b_i (теорема 6.3), координаты αᵢ = aeᵢ и ‖a‖² = α₁² + α₂² (свойства 6.3, 6.4). */
+/* Урок 7.39 «Векторные пространства со скалярным умножением» (Куликов, гл. 7, § 5):
+ * рисунок 1 «Процесс ортогонализации» — шаги b₁ = c₁, проекция λ₁b₁, b₂ = c₂ − λ₁b₁ для трёх скалярных
+ * умножений на плоскости (стандартное, взвешенное 2α₁β₁ + α₂β₂, вырожденное α₁β₁ − α₂β₂; теорема 5.4);
+ * рисунок 2 «Разложение a = λb + x» — проекция на прямую L(b) и составляющая из L⊥ (теорема 5.6). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -11,294 +10,325 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Норма, неравенства Коши — Буняковского и треугольника',
-      t2: 'Ортонормированный базис и координаты-проекции',
-      aria1: 'Векторы a и b, их сумма a + b и параллелограмм на них; прямая a + λb и её ближайший к началу вектор',
-      aria2: 'Ортогональный или ортонормированный базис, вектор a и его проекции на базисные направления',
-      minNorm: 'наименьшая норма $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
-      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
-      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
-      cs: (ab, p) => 'Коши — Буняковский: |a·b| = ' + ab + ' ≤ ' + p + '.',
-      tri: (s, t) => ' Треугольник: ' + s + ' ≤ ' + t + '.',
-      eq: ' Векторы на одной прямой — в (3) равенство (упражнение 10).',
-      cos: (c) => ' Косинус угла: ' + c + '.',
-      zero: 'Один из векторов нулевой: обе части (3) равны нулю.',
-      minNote: (l, ca, cb) => ' Наименьшая норма при λ = ' + l + ': c·b = ' + cb + ', а c·a = ' + ca + ' — вектор c ортогонален к b, а не к a.',
-      rot: 'поворот', len1: 'длина $\\boldsymbol{b}_1$', len2: 'длина $\\boldsymbol{b}_2$',
-      basis: 'базис', og: 'ортогональный', on: 'ортонормированный',
-      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
-      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
-      noteOn: 'Базис ортонормированный: координаты совпадают с проекциями αᵢ = aeᵢ (свойство 6.4), и α₁² + α₂² = ‖a‖² (свойство 6.3).',
-      noteOg: (r1, r2) => 'Базис ортогональный, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': координаты αᵢ = abᵢ / ‖bᵢ‖², и α₁² + α₂² ≠ ‖a‖², пока длины не равны 1. Переключите на «ортонормированный».',
-      noteOg1: 'Длины векторов равны 1 — этот ортогональный базис уже ортонормированный.',
+      t1: 'Процесс ортогонализации',
+      t2: 'Разложение $\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$',
+      aria1: 'Плоскость: векторы c₁, c₂ и строящиеся по ним ортогональные векторы b₁, b₂',
+      aria2: 'Плоскость: прямая L(b), её ортогональное дополнение, вектор a, проекция λb и составляющая x',
+      prod: 'Умножение', std: 'стандартное', w: 'взвешенное', ind: 'вырожденное',
+      back: 'Назад', next: 'Дальше',
+      stepL: (k) => 'Шаг ' + k + ' из 3',
+      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
+      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
+      s0: 'Шаг 0: исходная система c₁, c₂. Перетаскивайте концы векторов.',
+      s1: 'Шаг 1: b₁ = c₁ — система из одного ненулевого вектора ортогональна.',
+      s2: (l) => 'Шаг 2: проекция λ₁b₁ вектора c₂ на прямую L(b₁), λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
+      s3: 'Шаг 3: b₂ = c₂ − λ₁b₁, и b₁·b₂ = 0 — ортогональный базис плоскости (следствие 5.3).',
+      skew: ' Для этого умножения ортогональные векторы на чертеже не перпендикулярны.',
+      zero1: 'c₁ = 0: процесс начинают с ненулевого вектора.',
+      degen: 'b₁·b₁ = 0: делить нельзя — умножение вырожденное (в смысле Куликова), процесс ломается.',
+      dep: 'b₂ = 0: c₂ пропорционален c₁ — система зависима, процесс дал нулевой вектор.',
+      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
+      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — разложение V = L ⊕ L⊥ (теорема 5.6).',
+      inL: ' Вектор a лежит на L: x = 0.',
+      inLp: ' Вектор a ортогонален b: λ = 0, a ∈ L⊥.',
+      bzero: 'b = 0: прямая L(b) не задана — выберите ненулевой b.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Norm, the Cauchy–Bunyakovsky and triangle inequalities',
-      t2: 'An orthonormal basis and coordinates as projections',
-      aria1: 'Vectors a and b, their sum a + b and the parallelogram on them; the line a + λb and its vector closest to the origin',
-      aria2: 'An orthogonal or orthonormal basis, a vector a and its projections on the basis directions',
-      minNorm: 'least norm $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
-      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
-      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
-      cs: (ab, p) => 'Cauchy–Bunyakovsky: |a·b| = ' + ab + ' ≤ ' + p + '.',
-      tri: (s, t) => ' Triangle: ' + s + ' ≤ ' + t + '.',
-      eq: ' The vectors are collinear — equality in (3) (exercise 10).',
-      cos: (c) => ' Cosine of the angle: ' + c + '.',
-      zero: 'One of the vectors is zero: both sides of (3) are zero.',
-      minNote: (l, ca, cb) => ' Least norm at λ = ' + l + ': c·b = ' + cb + ', while c·a = ' + ca + ' — c is orthogonal to b, not to a.',
-      rot: 'rotation', len1: 'length of $\\boldsymbol{b}_1$', len2: 'length of $\\boldsymbol{b}_2$',
-      basis: 'basis', og: 'orthogonal', on: 'orthonormal',
-      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
-      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
-      noteOn: 'The basis is orthonormal: the coordinates equal the projections αᵢ = aeᵢ (property 6.4), and α₁² + α₂² = ‖a‖² (property 6.3).',
-      noteOg: (r1, r2) => 'The basis is orthogonal, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': the coordinates are αᵢ = abᵢ / ‖bᵢ‖², and α₁² + α₂² ≠ ‖a‖² unless the lengths are 1. Switch to “orthonormal”.',
-      noteOg1: 'Both lengths are 1 — this orthogonal basis is already orthonormal.',
+      t1: 'The orthogonalization process',
+      t2: 'The decomposition $\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$',
+      aria1: 'The plane: vectors c₁, c₂ and the orthogonal vectors b₁, b₂ built from them',
+      aria2: 'The plane: the line L(b), its orthogonal complement, the vector a, the projection λb and the component x',
+      prod: 'Product', std: 'standard', w: 'weighted', ind: 'degenerate',
+      back: 'Back', next: 'Next',
+      stepL: (k) => 'Step ' + k + ' of 3',
+      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
+      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
+      s0: 'Step 0: the original system c₁, c₂. Drag the tips of the vectors.',
+      s1: 'Step 1: b₁ = c₁ — a system of one non-zero vector is orthogonal.',
+      s2: (l) => 'Step 2: the projection λ₁b₁ of c₂ onto the line L(b₁), λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
+      s3: 'Step 3: b₂ = c₂ − λ₁b₁ and b₁·b₂ = 0 — an orthogonal basis of the plane (corollary 5.3).',
+      skew: ' For this product orthogonal vectors do not look perpendicular in the picture.',
+      zero1: 'c₁ = 0: the process starts with a non-zero vector.',
+      degen: 'b₁·b₁ = 0: division is impossible — the product is degenerate (in Kulikov’s sense) and the process breaks down.',
+      dep: 'b₂ = 0: c₂ is proportional to c₁ — the system is dependent and the process produced the zero vector.',
+      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
+      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — the decomposition V = L ⊕ L⊥ (theorem 5.6).',
+      inL: ' The vector a lies on L: x = 0.',
+      inLp: ' The vector a is orthogonal to b: λ = 0, a ∈ L⊥.',
+      bzero: 'b = 0: the line L(b) is not defined — choose a non-zero b.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Norma, Koshi — Bunyakovskiy va uchburchak tengsizliklari',
-      t2: 'Ortonormal bazis va koordinatalar — proyeksiyalar',
-      aria1: 'a va b vektorlar, ularning yig‘indisi a + b va parallelogramm; a + λb to‘g‘ri chiziq va uning boshga eng yaqin vektori',
-      aria2: 'Ortogonal yoki ortonormal bazis, a vektor va uning bazis yo‘nalishlariga proyeksiyalari',
-      minNorm: 'eng kichik norma $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$',
-      na: '$\\|\\boldsymbol{a}\\|$', nb: '$\\|\\boldsymbol{b}\\|$', ab: '$\\boldsymbol{ab}$', nanb: '$\\|\\boldsymbol{a}\\|\\cdot\\|\\boldsymbol{b}\\|$',
-      nsum: '$\\|\\boldsymbol{a} + \\boldsymbol{b}\\|$', sumn: '$\\|\\boldsymbol{a}\\| + \\|\\boldsymbol{b}\\|$',
-      cs: (ab, p) => 'Koshi — Bunyakovskiy: |a·b| = ' + ab + ' ≤ ' + p + '.',
-      tri: (s, t) => ' Uchburchak: ' + s + ' ≤ ' + t + '.',
-      eq: ' Vektorlar bir to‘g‘ri chiziqda — (3) da tenglik (10-mashq).',
-      cos: (c) => ' Burchak kosinusi: ' + c + '.',
-      zero: 'Vektorlardan biri nol: (3) ning ikkala tomoni nolga teng.',
-      minNote: (l, ca, cb) => ' Eng kichik norma λ = ' + l + ' da: c·b = ' + cb + ', c·a = ' + ca + ' — c vektor a ga emas, b ga ortogonal.',
-      rot: 'burish', len1: '$\\boldsymbol{b}_1$ uzunligi', len2: '$\\boldsymbol{b}_2$ uzunligi',
-      basis: 'bazis', og: 'ortogonal', on: 'ortonormal',
-      coord: (i) => '$\\alpha_' + i + '$', projB: (i) => '$\\boldsymbol{ab}_' + i + '$', projE: (i) => '$\\boldsymbol{ae}_' + i + '$',
-      sq: '$\\alpha_1^2 + \\alpha_2^2$', na2: '$\\|\\boldsymbol{a}\\|^2$',
-      noteOn: 'Bazis ortonormal: koordinatalar proyeksiyalarga teng αᵢ = aeᵢ (6.4-xossa), va α₁² + α₂² = ‖a‖² (6.3-xossa).',
-      noteOg: (r1, r2) => 'Bazis ortogonal, ‖b₁‖ = ' + r1 + ', ‖b₂‖ = ' + r2 + ': koordinatalar αᵢ = abᵢ / ‖bᵢ‖², uzunliklar 1 bo‘lmaguncha α₁² + α₂² ≠ ‖a‖². «ortonormal» ga o‘tkazing.',
-      noteOg1: 'Ikkala uzunlik 1 ga teng — bu ortogonal bazis allaqachon ortonormal.',
+      t1: 'Ortogonallashtirish jarayoni',
+      t2: '$\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$ yoyilma',
+      aria1: 'Tekislik: c₁, c₂ vektorlar va ular bo‘yicha quriladigan ortogonal b₁, b₂ vektorlar',
+      aria2: 'Tekislik: L(b) to‘g‘ri chiziq, uning ortogonal to‘ldiruvchisi, a vektor, λb proyeksiya va x tashkil etuvchi',
+      prod: 'Ko‘paytma', std: 'standart', w: 'vaznli', ind: 'aynigan',
+      back: 'Orqaga', next: 'Keyingi',
+      stepL: (k) => k + '-qadam (3 tadan)',
+      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
+      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
+      s0: '0-qadam: dastlabki c₁, c₂ sistema. Vektorlar uchini suring.',
+      s1: '1-qadam: b₁ = c₁ — bitta nolmas vektordan iborat sistema ortogonal.',
+      s2: (l) => '2-qadam: c₂ ning L(b₁) to‘g‘ri chiziqqa λ₁b₁ proyeksiyasi, λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
+      s3: '3-qadam: b₂ = c₂ − λ₁b₁ va b₁·b₂ = 0 — tekislikning ortogonal bazisi (5.3-natija).',
+      skew: ' Bu ko‘paytmada ortogonal vektorlar chizmada perpendikulyar ko‘rinmaydi.',
+      zero1: 'c₁ = 0: jarayon nolmas vektordan boshlanadi.',
+      degen: 'b₁·b₁ = 0: bo‘lib bo‘lmaydi — ko‘paytma aynigan (Kulikov ma’nosida), jarayon buziladi.',
+      dep: 'b₂ = 0: c₂ vektor c₁ ga proporsional — sistema bog‘liq, jarayon nol vektor berdi.',
+      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
+      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — V = L ⊕ L⊥ yoyilma (5.6-teorema).',
+      inL: ' a vektor L da yotadi: x = 0.',
+      inLp: ' a vektor b ga ortogonal: λ = 0, a ∈ L⊥.',
+      bzero: 'b = 0: L(b) to‘g‘ri chiziq aniqlanmagan — nolmas b tanlang.',
     },
   });
 
-  const dot = (u, v) => u[0] * v[0] + u[1] * v[1];
-  const nrm = (u) => Math.hypot(u[0], u[1]);
-  const snap = (x) => Math.round(x * 4) / 4;
-  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x); // убрать шум округления (−2,2e−16 → 0)
+  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
+  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
+  const num = (v) => U.fmt(Math.abs(v) < 1e-12 ? 0 : v, 2);
+  const vec = (v) => '(' + num(v[0]) + U.sep() + num(v[1]) + ')';
+  const near0 = (x) => Math.abs(x) < 1e-9;
 
-  /** Общий каркас: SVG-график с одинаковым масштабом осей, пересоздаётся при смене ширины. */
-  function makePlot(fig, label, box) {
-    const st = { p: null, w: 0 };
-    st.build = () => {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
-      if (W === st.w && st.p) return false;
-      st.w = W;
-      fig.plot.replaceChildren();
-      st.p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: box.x, y: box.y, equal: true, label });
-      st.p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
-      return true;
-    };
-    return st;
+  const DOTS = {
+    std: (a, b) => a[0] * b[0] + a[1] * b[1],
+    w: (a, b) => 2 * a[0] * b[0] + a[1] * b[1],
+    ind: (a, b) => a[0] * b[0] - a[1] * b[1],
+  };
+
+  /** Подпись у конца вектора — за ореолом ручки, чтобы её не закрывали ручка и стрелка. */
+  function label(p, v, s, cls) {
+    const right = v[0] >= 0;
+    p.text(v[0], v[1], s, 'lbl ' + (cls || ''), { dx: right ? 14 : -14, dy: v[1] >= 0 ? -12 : 22, anchor: right ? 'start' : 'end' });
   }
 
-  /** Подпись у конца стрелки с отступом наружу. */
-  function tag(p, P, s, cls) {
-    if (nrm(P) < 0.15) return;
-    const r = nrm(P);
-    p.text(P[0], P[1], s, 'lbl ' + cls, { dx: (P[0] / r) * 12 + (P[0] >= 0 ? 2 : -2), dy: -(P[1] / r) * 12 + 5, anchor: P[0] >= 0 ? 'start' : 'end', layer: 'main' });
-  }
-
-  /* ------------------- Рисунок 1: норма, Коши — Буняковский, треугольник ------------------- */
-  MC.widget('norm-cs', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { a: [2, 1], b: [0.5, 2], min: false };
-    const ck = F.check(T.minNorm, false, (v) => {
-      st.min = v;
-      draw();
+  function onResize(fig, getW, draw) {
+    let tm = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        if (plotWidth(fig.plot) !== getW()) draw();
+      }, 150);
     });
-    fig.controls.append(ck.el);
+  }
+
+  /* ---------------------- Рисунок 1: процесс ортогонализации ---------------------- */
+  MC.widget('gram-schmidt', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { c1: [2, 1], c2: [1, 2], dot: 'std', step: 0 };
+    const pSeg = F.seg([{ value: 'std', label: T.std }, { value: 'w', label: T.w }, { value: 'ind', label: T.ind }], st.dot, (v) => {
+      st.dot = v;
+      draw();
+    }, T.prod);
+    const pLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.prod)), pSeg.el);
+    const stepTxt = MC.h('span', { class: 'fig-step' });
+    const bBack = F.button('back', T.back, () => go(-1));
+    const bNext = F.button('step', T.next, () => go(1));
+    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext, stepTxt);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    fig.controls.append(pLab, btns);
     const ro = F.readout(fig.readout, [
-      { key: 'na', label: T.na },
-      { key: 'nb', label: T.nb },
-      { key: 'ab', label: T.ab },
-      { key: 'nanb', label: T.nanb },
-      { key: 'nsum', label: T.nsum },
-      { key: 'sumn', label: T.sumn },
+      { key: 'bb', label: T.bb },
+      { key: 'cb', label: T.cb },
+      { key: 'lam', label: T.lam },
+      { key: 'b2', label: T.b2 },
+      { key: 'b12', label: T.b12 },
     ]);
-    const P = makePlot(fig, T.aria1, { x: [-4, 4], y: [-3, 3.6] });
-    let hA = null;
-    let hB = null;
-    const lim = (pt) => [snap(U.clamp(pt.x, -3.75, 3.75)), snap(U.clamp(pt.y, -2.75, 3.25))];
+    function go(d) {
+      st.step = U.clamp(st.step + d, 0, 3);
+      draw();
+    }
+
+    let p = null;
+    let W = 0;
+    function build() {
+      W = plotWidth(fig.plot);
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: [-4, 4], y: [-3, 3], equal: true, label: T.aria1 });
+    }
 
     function draw() {
-      if (P.build() || !hA) {
-        hA = P.p.handle(st.a[0], st.a[1], (pt) => {
-          st.a = lim(pt);
-          draw();
-        }, 'accent');
-        hB = P.p.handle(st.b[0], st.b[1], (pt) => {
-          st.b = lim(pt);
-          draw();
-        }, 'warm');
-      }
-      const p = P.p;
-      p.clear('main');
-      const a = st.a;
-      const b = st.b;
-      const s = [a[0] + b[0], a[1] + b[1]];
-      p.polygon([[0, 0], a, s, b], 'poly faint', 'main');
-      if (st.min && nrm(b) > 1e-9) {
-        const l0 = -dot(a, b) / dot(b, b);
-        const c = [a[0] + l0 * b[0], a[1] + l0 * b[1]];
-        const T1 = 12;
-        p.seg(a[0] - T1 * b[0], a[1] - T1 * b[1], a[0] + T1 * b[0], a[1] + T1 * b[1], 'guide', 'main');
-        if (nrm(c) > 1e-9) {
-          // прямой угол между c и b в начале координат
-          const u = [c[0] / nrm(c), c[1] / nrm(c)];
-          const v = [b[0] / nrm(b), b[1] / nrm(b)];
-          const k = 0.22;
-          p.path([[u[0] * k, u[1] * k], [u[0] * k + v[0] * k, u[1] * k + v[1] * k], [v[0] * k, v[1] * k]], 'curve faint', 'main');
-        }
-        p.arrow(0, 0, c[0], c[1], 'teal', 'main');
-        tag(p, c, 'c', 'ink');
-      }
-      p.arrow(0, 0, s[0], s[1], 'ink', 'main');
-      p.arrow(0, 0, a[0], a[1], 'accent', 'main');
-      p.arrow(0, 0, b[0], b[1], 'warm', 'main');
-      tag(p, a, 'a', 'accent');
-      tag(p, b, 'b', 'warm');
-      tag(p, s, 'a + b', 'ink');
-      hA.place(a[0], a[1]);
-      hB.place(b[0], b[1]);
+      if (!p || plotWidth(fig.plot) !== W) build();
+      p.clear();
+      p.axes({ xLabel: 'x', yLabel: 'y' });
+      const dot = DOTS[st.dot];
+      const c1 = st.c1.slice(); // шаг 0 — копия исходных данных
+      const c2 = st.c2.slice();
+      const b1 = c1;
+      const bb = dot(b1, b1);
+      const cb = dot(c2, b1);
+      const c1zero = near0(c1[0]) && near0(c1[1]);
+      const ok = !c1zero && !near0(bb);
+      const lam = ok ? cb / bb : NaN;
+      const pr = ok ? [lam * b1[0], lam * b1[1]] : null;
+      const b2 = ok ? [c2[0] - pr[0], c2[1] - pr[1]] : null;
+      const b2zero = ok && near0(b2[0]) && near0(b2[1]);
+      const s = st.step;
 
-      const na = nrm(a);
-      const nb = nrm(b);
-      const ab = dot(a, b);
-      const ns = nrm(s);
-      ro.set('na', U.fmt(na, 3));
-      ro.set('nb', U.fmt(nb, 3));
-      ro.set('ab', U.fmt(ab, 3), 'accent');
-      ro.set('nanb', U.fmt(na * nb, 3), 'accent');
-      ro.set('nsum', U.fmt(ns, 3));
-      ro.set('sumn', U.fmt(na + nb, 3));
-      let msg;
-      if (na < 1e-9 || nb < 1e-9) msg = T.zero;
-      else {
-        msg = T.cs(U.fmt(Math.abs(ab), 3), U.fmt(na * nb, 3)) + T.tri(U.fmt(ns, 3), U.fmt(na + nb, 3)) + T.cos(U.fmt(ab / (na * nb), 3));
-        if (Math.abs(a[0] * b[1] - a[1] * b[0]) < 1e-9) msg += T.eq;
-        if (st.min) {
-          const l0 = -ab / dot(b, b);
-          const c = [a[0] + l0 * b[0], a[1] + l0 * b[1]];
-          msg += T.minNote(U.fmt(l0, 3), U.fmt(cl(dot(c, a)), 3), U.fmt(cl(dot(c, b)), 3));
+      // прямая L(b₁) — с шага 1
+      if (s >= 1 && !c1zero) {
+        const t = 30 / Math.hypot(b1[0], b1[1]);
+        p.seg(-b1[0] * t, -b1[1] * t, b1[0] * t, b1[1] * t, 'curve accent dash');
+      }
+      if (s === 0) {
+        if (!c1zero) p.arrow(0, 0, c1[0], c1[1], 'accent');
+        p.arrow(0, 0, c2[0], c2[1], 'warm');
+        label(p, c1, 'c₁', 'accent');
+        label(p, c2, 'c₂', 'warm');
+      } else {
+        if (!c1zero) p.arrow(0, 0, b1[0], b1[1], 'accent');
+        label(p, b1, 'b₁', 'accent');
+        p.arrow(0, 0, c2[0], c2[1], s >= 2 ? 'faint' : 'warm');
+        label(p, c2, 'c₂', s >= 2 ? '' : 'warm');
+        if (s >= 2 && ok) {
+          p.seg(pr[0], pr[1], c2[0], c2[1], 'guide');
+          if (!near0(lam)) p.arrow(0, 0, pr[0], pr[1], 'teal');
+          p.dot(pr[0], pr[1], 'teal', 4);
+          p.text(pr[0], pr[1], 'λ₁b₁', 'lbl teal', { dx: 8, dy: 20 });
+        }
+        if (s >= 3 && ok && !b2zero) {
+          p.seg(b2[0], b2[1], c2[0], c2[1], 'guide');
+          p.arrow(0, 0, b2[0], b2[1], 'warm');
+          label(p, b2, 'b₂', 'warm');
         }
       }
+      p.handle(c1[0], c1[1], (pt) => {
+        st.c1 = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
+        draw();
+      });
+      p.handle(c2[0], c2[1], (pt) => {
+        st.c2 = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
+        draw();
+      }, 'warm');
+
+      stepTxt.textContent = T.stepL(s);
+      bBack.disabled = s === 0;
+      bNext.disabled = s === 3;
+      ro.set('bb', c1zero ? '—' : num(bb), ok ? '' : 'warm');
+      ro.set('cb', num(cb));
+      ro.set('lam', ok ? num(lam) : '—', 'accent');
+      ro.set('b2', ok ? vec(b2) : '—', 'warm');
+      ro.set('b12', ok ? num(dot(b1, b2)) : '—', ok ? 'accent' : '');
+
+      let msg;
+      let good = true;
+      if (c1zero) {
+        msg = T.zero1;
+        good = false;
+      } else if (s >= 2 && !ok) {
+        msg = T.degen;
+        good = false;
+      } else if (s >= 3 && b2zero) {
+        msg = T.dep;
+        good = false;
+      } else {
+        msg = [T.s0, T.s1, T.s2(ok ? num(lam) : '—'), T.s3][s];
+        if (s >= 3 && st.dot !== 'std') msg += T.skew;
+        if (s < 2 && !ok) {
+          msg += ' ' + T.degen;
+          good = false;
+        }
+      }
+      fig.note.className = 'fig-note' + (good && s === 3 ? ' ok' : '');
+      fig.note.textContent = msg;
+    }
+    draw();
+    onResize(fig, () => W, draw);
+  });
+
+  /* ---------------------- Рисунок 2: a = λb + x, x ∈ L⊥ ---------------------- */
+  MC.widget('orth-decomp', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { a: [1, 2.5], b: [3, 1] };
+    const ro = F.readout(fig.readout, [
+      { key: 'lam', label: T.lamL },
+      { key: 'p', label: T.proj },
+      { key: 'x', label: T.xL },
+      { key: 'xb', label: T.xb },
+    ]);
+    fig.controls.remove();
+
+    let p = null;
+    let W = 0;
+    function build() {
+      W = plotWidth(fig.plot);
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: [-4, 4], y: [-3, 3], equal: true, label: T.aria2 });
+    }
+
+    function draw() {
+      if (!p || plotWidth(fig.plot) !== W) build();
+      p.clear();
+      p.axes({ xLabel: 'x', yLabel: 'y' });
+      const a = st.a.slice();
+      const b = st.b.slice();
+      const dot = DOTS.std;
+      const bb = dot(b, b);
+      const bz = near0(bb);
+      if (!bz) {
+        const t = 30 / Math.sqrt(bb);
+        p.seg(-b[0] * t, -b[1] * t, b[0] * t, b[1] * t, 'curve accent dash');
+        p.seg(b[1] * t, -b[0] * t, -b[1] * t, b[0] * t, 'guide');
+      }
+      let lam = NaN;
+      let pr = null;
+      let x = null;
+      if (!bz) {
+        lam = dot(a, b) / bb;
+        pr = [lam * b[0], lam * b[1]];
+        x = [a[0] - pr[0], a[1] - pr[1]];
+        if (!(near0(x[0]) && near0(x[1]))) {
+          p.seg(pr[0], pr[1], a[0], a[1], 'curve warm dash');
+          p.seg(0, 0, x[0], x[1], 'curve dash');
+          p.text(x[0], x[1], 'x', 'lbl', { dx: 8, dy: x[1] >= 0 ? -8 : 18 });
+        }
+      }
+      if (!bz) {
+        // подписи прямых — на концах, противоположных векторам b и x, чтобы не налезать на их подписи
+        const r = Math.sqrt(bb);
+        const u = [b[0] / r, b[1] / r];
+        const n = [-u[1], u[0]];
+        const sx = x && dot(x, n) < 0 ? 1 : -1;
+        p.text(-u[0] * 3.2, -u[1] * 3.2, 'L', 'lbl accent', { dx: 6, dy: 18 });
+        p.text(sx * n[0] * 2.3, sx * n[1] * 2.3, 'L⊥', 'lbl', { dx: 8, dy: 4 });
+      }
+      if (!bz) p.arrow(0, 0, b[0], b[1], 'accent');
+      if (!bz) {
+        // проекция λb рисуется поверх b: при 0 < λ < 1 она лежит на отрезке b и иначе была бы закрыта
+        if (!near0(lam)) p.arrow(0, 0, pr[0], pr[1], 'warm');
+        p.dot(pr[0], pr[1], 'warm', 4);
+        p.text(pr[0], pr[1], 'λb', 'lbl warm', { dx: 8, dy: 20 });
+      }
+      p.arrow(0, 0, a[0], a[1], 'ink');
+      label(p, b, 'b', 'accent');
+      label(p, a, 'a', '');
+      p.handle(b[0], b[1], (pt) => {
+        st.b = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
+        draw();
+      });
+      p.handle(a[0], a[1], (pt) => {
+        st.a = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
+        draw();
+      }, 'ink');
+
+      if (bz) {
+        ['lam', 'p', 'x', 'xb'].forEach((k) => ro.set(k, '—'));
+        fig.note.className = 'fig-note';
+        fig.note.textContent = T.bzero;
+        return;
+      }
+      ro.set('lam', num(lam), 'warm');
+      ro.set('p', vec(pr), 'warm');
+      ro.set('x', vec(x));
+      ro.set('xb', num(dot(x, b)), 'accent');
+      let msg = T.dec(vec(a), vec(pr), vec(x));
+      if (near0(x[0]) && near0(x[1])) msg += T.inL;
+      else if (near0(lam)) msg += T.inLp;
       fig.note.className = 'fig-note ok';
       fig.note.textContent = msg;
     }
     draw();
-    window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) {
-        hA = null;
-        draw();
-      }
-    });
-  });
-
-  /* ------------------- Рисунок 2: ортонормированный базис и проекции ------------------- */
-  MC.widget('orthonormal', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { th: 30, r1: 1.5, r2: 0.75, mode: 'og', a: [1.5, 2] };
-    const sRot = F.slider({ label: T.rot, min: 0, max: 180, step: 5, value: st.th, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
-      st.th = v;
-      draw();
-    } });
-    const sL1 = F.slider({ label: T.len1, min: 0.5, max: 2, step: 0.25, value: st.r1, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.r1 = v;
-      draw();
-    } });
-    const sL2 = F.slider({ label: T.len2, min: 0.5, max: 2, step: 0.25, value: st.r2, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.r2 = v;
-      draw();
-    } });
-    const mSeg = F.seg([{ value: 'og', label: T.og }, { value: 'on', label: T.on }], st.mode, (v) => {
-      st.mode = v;
-      draw();
-    }, T.basis);
-    const mLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, T.basis), mSeg.el);
-    fig.controls.append(sRot.el, sL1.el, sL2.el, mLab);
-    const ro = F.readout(fig.readout, [
-      { key: 'c1', label: T.coord(1) },
-      { key: 'c2', label: T.coord(2) },
-      { key: 'p1', label: T.projB(1) },
-      { key: 'p2', label: T.projB(2) },
-      { key: 'sq', label: T.sq },
-      { key: 'na', label: T.na2 },
-    ]);
-    // подписи проекций: abᵢ для ортогонального базиса, aeᵢ — для ортонормированного
-    const projLab = [2, 3].map((i) => fig.readout.children[i].firstChild);
-    let labMode = 'og';
-    const P = makePlot(fig, T.aria2, { x: [-3.5, 3.5], y: [-2.6, 3.2] });
-    let hA = null;
-
-    function draw() {
-      if (P.build() || !hA) {
-        hA = P.p.handle(st.a[0], st.a[1], (pt) => {
-          st.a = [snap(U.clamp(pt.x, -3.25, 3.25)), snap(U.clamp(pt.y, -2.25, 3))];
-          draw();
-        }, 'accent');
-      }
-      const p = P.p;
-      p.clear('main');
-      const t = (st.th * Math.PI) / 180;
-      const d1 = [Math.cos(t), Math.sin(t)];
-      const d2 = [-Math.sin(t), Math.cos(t)];
-      const on = st.mode === 'on';
-      const r1 = on ? 1 : st.r1;
-      const r2 = on ? 1 : st.r2;
-      const u1 = [d1[0] * r1, d1[1] * r1];
-      const u2 = [d2[0] * r2, d2[1] * r2];
-      const a = st.a;
-      const al1 = dot(a, u1) / (r1 * r1);
-      const al2 = dot(a, u2) / (r2 * r2);
-      // оси базиса
-      const L = 9;
-      p.seg(-L * d1[0], -L * d1[1], L * d1[0], L * d1[1], 'guide', 'main');
-      p.seg(-L * d2[0], -L * d2[1], L * d2[0], L * d2[1], 'guide', 'main');
-      // разложение a = α₁u₁ + α₂u₂: компоненты и проекции (перпендикуляры на оси)
-      const c1 = [al1 * u1[0], al1 * u1[1]];
-      const c2 = [al2 * u2[0], al2 * u2[1]];
-      p.seg(a[0], a[1], c1[0], c1[1], 'curve faint dash', 'main');
-      p.seg(a[0], a[1], c2[0], c2[1], 'curve faint dash', 'main');
-      p.seg(0, 0, c1[0], c1[1], 'curve accent thin', 'main');
-      p.seg(0, 0, c2[0], c2[1], 'curve warm thin', 'main');
-      p.arrow(0, 0, u1[0], u1[1], 'accent', 'main');
-      p.arrow(0, 0, u2[0], u2[1], 'warm', 'main');
-      p.arrow(0, 0, a[0], a[1], 'ink', 'main');
-      tag(p, u1, on ? 'e₁' : 'b₁', 'accent');
-      tag(p, u2, on ? 'e₂' : 'b₂', 'warm');
-      tag(p, a, 'a', 'ink');
-      hA.place(a[0], a[1]);
-
-      if (st.mode !== labMode) {
-        labMode = st.mode;
-        projLab.forEach((sp, i) => sp.replaceChildren(F.rich(on ? T.projE(i + 1) : T.projB(i + 1))));
-      }
-      const pr1 = dot(a, u1);
-      const pr2 = dot(a, u2);
-      ro.set('c1', U.fmt(al1, 3), 'accent');
-      ro.set('c2', U.fmt(al2, 3), 'warm');
-      ro.set('p1', U.fmt(pr1, 3), Math.abs(pr1 - al1) < 5e-4 ? 'accent' : '');
-      ro.set('p2', U.fmt(pr2, 3), Math.abs(pr2 - al2) < 5e-4 ? 'warm' : '');
-      ro.set('sq', U.fmt(al1 * al1 + al2 * al2, 3));
-      ro.set('na', U.fmt(dot(a, a), 3));
-      fig.note.className = 'fig-note' + (on ? ' ok' : '');
-      fig.note.textContent = on ? T.noteOn : st.r1 === 1 && st.r2 === 1 ? T.noteOg1 : T.noteOg(U.fmt(st.r1, 2), U.fmt(st.r2, 2));
-    }
-    draw();
-    window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) {
-        hA = null;
-        draw();
-      }
-    });
+    onResize(fig, () => W, draw);
   });
 })();

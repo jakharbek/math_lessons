@@ -1,239 +1,192 @@
-/* Урок 7.32 «Миноры и алгебраические дополнения. Теоремы об определителях» (Куликов, гл. 6, § 5):
- * рисунок 1 «Разложение определителя по строке или столбцу» — миноры, знаки (−1)^(i+k), слагаемые
- * α·A и их сумма (теорема 5.3), «чужие» дополнения дают 0 (теорема 5.4); рисунок 2 «Определитель
- * произведения как площадь» — параллелограммы столбцов B и AB, |AB| = |A||B| (теорема 5.8). */
+/* Урок 7.32 «Определители» (Куликов, гл. 6, § 4):
+ * рисунок 1 «Определитель 3 × 3 по подстановкам» — шесть слагаемых суммы по S_3, клетки a_{kτ(k)}, знак и
+ * накопленная сумма; рисунок 2 «Определитель 2 × 2 как площадь со знаком» — параллелограмм на столбцах,
+ * перестановка столбцов (свойство 4.2), умножение столбца (4.4), прибавление кратного другого столбца (4.6). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
 
+  const minus = (s) => String(s).replace(/-/g, '−');
+  const num = (v) => minus(String(v));
+
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Разложение определителя по строке или столбцу',
-      t2: 'Определитель произведения как площадь',
-      aria1: 'Матрица: выбранный ряд подсвечен, строка и столбец текущего элемента вычеркнуты, остаётся минор',
-      aria2: 'Единичный квадрат, параллелограмм столбцов матрицы B и параллелограмм столбцов матрицы AB',
-      preset: 'Матрица', ex: (k) => 'пример ' + k,
-      mode: 'Ряд', row: 'строка', col: 'столбец', num: 'Номер',
-      back: 'Назад', next: 'Дальше', alien: 'чужие дополнения',
-      el: 'элемент', minor: 'минор', sign: 'знак', cof: 'дополнение', term: 'слагаемое',
-      lineName: (row, k) => (row ? k + '-я строка' : k + '-й столбец'),
-      sum: (line, s, d) => 'Разложение по ряду «' + line + '»: ' + s + ' = ' + d + ' = |A| (теорема 5.3).',
-      sumAlien: (line, other, s) => 'Элементы ряда «' + line + '», дополнения ряда «' + other + '»: ' + s + ' = 0 — теорема 5.4.',
-      zero: 'Нулевые элементы можно не считать: их слагаемые равны нулю, поэтому выгодно разлагать по ряду с нулями.',
-      single: 'В этом ряду одна ненулевая клетка — по лемме 5.2 определитель равен одному слагаемому.',
-      pB: 'Матрица $B$',
-      bE: 'E', bS: 'сдвиг', bD: 'растяжение',
-      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
-      noteAr: (a, b, ab) => 'Площадь оранжевого параллелограмма (столбцы AB) = |' + ab + '|, синего (столбцы B) = |' + b + '|: отношение равно |det A| = |' + a + '|.',
-      orient: 'Знак |AB| отрицательный: отображение A меняет ориентацию (обход вершин — по часовой стрелке).',
-      degen: 'det A = 0: строки A пропорциональны, параллелограмм AB схлопнулся в отрезок или точку — теорема 5.9.',
+      t1: 'Определитель $3 \\times 3$ как сумма по подстановкам $S_3$',
+      t2: 'Определитель $2 \\times 2$ как площадь со знаком',
+      aria1: 'Матрица 3 на 3: выделены клетки, которые выбирает текущая подстановка',
+      aria2: 'Векторы-столбцы матрицы и натянутый на них параллелограмм',
+      preset: 'Матрица',
+      ex: (k) => 'пример ' + k,
+      back: 'Назад', next: 'Дальше', reset: 'Сначала',
+      stepNo: 'шаг', perm: 'подстановка $\\tau$', sign: 'знак', term: 'слагаемое', sum: 'сумма',
+      even: 'чётная', odd: 'нечётная',
+      start: 'Нажмите «Дальше»: по очереди переберём все 6 подстановок $S_3$. Сначала три чётные (знак +), потом три нечётные (знак −).',
+      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', знак ' + sg + '. Слагаемое: ' + sg + prod + ' = ' + val + '. Сумма пока: ' + sum + '.',
+      done: (d) => 'Все 6 слагаемых сложены: определитель равен ' + d + '.',
+      doneZero: 'Все 6 слагаемых сложены: определитель равен 0. Строки 1 и 3 одинаковы, поэтому слагаемые сокращаются парами (свойство 4.3).',
+      swap: 'Поменять столбцы',
+      dbl: 'Умножить $A^1$ на 2',
+      lam: 'к $A^1$ прибавить $\\lambda A^2$',
+      det: '$\\det$', area: 'площадь', orient: 'ориентация',
+      pos: 'против часовой', neg: 'по часовой', zero: 'векторы коллинеарны',
+      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'Столбцы переставлены — знак сменился (свойство 4.2). ' : '') + (db ? 'Первый столбец умножен на 2 — определитель удвоился (свойство 4.4). ' : '') + (l !== 0 ? 'Прибавление λA² к первому столбцу сдвигает параллелограмм вдоль A², но не меняет определитель (свойство 4.6). ' : ''),
+      noteZero: 'Столбцы коллинеарны (линейно зависимы), параллелограмм вырожден: определитель равен 0 (свойство 4.7).',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Expanding a determinant along a row or a column',
-      t2: 'The determinant of a product as an area',
-      aria1: 'The matrix: the chosen line is highlighted, the row and column of the current entry are crossed out, the minor remains',
-      aria2: 'The unit square, the parallelogram of the columns of B and the parallelogram of the columns of AB',
-      preset: 'Matrix', ex: (k) => 'example ' + k,
-      mode: 'Line', row: 'row', col: 'column', num: 'Number',
-      back: 'Back', next: 'Next', alien: 'alien cofactors',
-      el: 'entry', minor: 'minor', sign: 'sign', cof: 'cofactor', term: 'term',
-      lineName: (row, k) => (row ? 'row ' + k : 'column ' + k),
-      sum: (line, s, d) => 'Expansion along ' + line + ': ' + s + ' = ' + d + ' = |A| (theorem 5.3).',
-      sumAlien: (line, other, s) => 'Entries of ' + line + ', cofactors of ' + other + ': ' + s + ' = 0 — theorem 5.4.',
-      zero: 'Zero entries need not be computed: their terms vanish, so expand along a line with zeros.',
-      single: 'This line has a single non-zero entry — by lemma 5.2 the determinant is a single term.',
-      pB: 'Matrix $B$',
-      bE: 'E', bS: 'shear', bD: 'stretch',
-      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
-      noteAr: (a, b, ab) => 'Area of the orange parallelogram (columns of AB) = |' + ab + '|, of the blue one (columns of B) = |' + b + '|: the ratio is |det A| = |' + a + '|.',
-      orient: '|AB| is negative: the map A reverses orientation (the vertices go clockwise).',
-      degen: 'det A = 0: the rows of A are proportional and the parallelogram AB collapses to a segment or a point — theorem 5.9.',
+      t1: 'A $3 \\times 3$ determinant as a sum over the permutations $S_3$',
+      t2: 'A $2 \\times 2$ determinant as a signed area',
+      aria1: 'A 3 by 3 matrix: the cells chosen by the current permutation are highlighted',
+      aria2: 'The column vectors of the matrix and the parallelogram they span',
+      preset: 'Matrix',
+      ex: (k) => 'example ' + k,
+      back: 'Back', next: 'Next', reset: 'Restart',
+      stepNo: 'step', perm: 'permutation $\\tau$', sign: 'sign', term: 'term', sum: 'sum',
+      even: 'even', odd: 'odd',
+      start: 'Press “Next”: we go through all 6 permutations of $S_3$. First the three even ones (sign +), then the three odd ones (sign −).',
+      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', sign ' + sg + '. Term: ' + sg + prod + ' = ' + val + '. Sum so far: ' + sum + '.',
+      done: (d) => 'All 6 terms are added: the determinant equals ' + d + '.',
+      doneZero: 'All 6 terms are added: the determinant equals 0. Rows 1 and 3 are equal, so the terms cancel in pairs (property 4.3).',
+      swap: 'Swap columns',
+      dbl: 'Multiply $A^1$ by 2',
+      lam: 'add $\\lambda A^2$ to $A^1$',
+      det: '$\\det$', area: 'area', orient: 'orientation',
+      pos: 'counterclockwise', neg: 'clockwise', zero: 'collinear vectors',
+      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'The columns are swapped — the sign changed (property 4.2). ' : '') + (db ? 'The first column is doubled — the determinant doubled (property 4.4). ' : '') + (l !== 0 ? 'Adding λA² to the first column shears the parallelogram along A² but does not change the determinant (property 4.6). ' : ''),
+      noteZero: 'The columns are collinear (linearly dependent) and the parallelogram is degenerate: the determinant is 0 (property 4.7).',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Determinantni satr yoki ustun bo‘yicha yoyish',
-      t2: 'Ko‘paytma determinanti yuza sifatida',
-      aria1: 'Matritsa: tanlangan qator ajratilgan, joriy elementning satri va ustuni o‘chirilgan, minor qoladi',
-      aria2: 'Birlik kvadrat, B ustunlari parallelogrammi va AB ustunlari parallelogrammi',
-      preset: 'Matritsa', ex: (k) => k + '-misol',
-      mode: 'Qator', row: 'satr', col: 'ustun', num: 'Raqam',
-      back: 'Orqaga', next: 'Keyingi', alien: 'begona to‘ldiruvchilar',
-      el: 'element', minor: 'minor', sign: 'ishora', cof: 'to‘ldiruvchi', term: 'qo‘shiluvchi',
-      lineName: (row, k) => k + (row ? '-satr' : '-ustun'),
-      sum: (line, s, d) => '«' + line + '» bo‘yicha yoyish: ' + s + ' = ' + d + ' = |A| (5.3-teorema).',
-      sumAlien: (line, other, s) => '«' + line + '» elementlari, «' + other + '» to‘ldiruvchilari: ' + s + ' = 0 — 5.4-teorema.',
-      zero: 'Nol elementlarni hisoblash shart emas: ularning qo‘shiluvchilari nolga teng, shuning uchun nollari ko‘p qator bo‘yicha yoyish qulay.',
-      single: 'Bu qatorda bitta nolmas katak — 5.2-lemmaga ko‘ra determinant bitta qo‘shiluvchiga teng.',
-      pB: '$B$ matritsa',
-      bE: 'E', bS: 'siljish', bD: 'cho‘zish',
-      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
-      noteAr: (a, b, ab) => 'To‘q sariq parallelogramm (AB ustunlari) yuzi = |' + ab + '|, ko‘k (B ustunlari) yuzi = |' + b + '|: nisbat |det A| = |' + a + '| ga teng.',
-      orient: '|AB| manfiy: A akslantirish orientatsiyani o‘zgartiradi (uchlar soat mili bo‘yicha aylanadi).',
-      degen: 'det A = 0: A satrlari proporsional, AB parallelogrammi kesma yoki nuqtaga aylandi — 5.9-teorema.',
+      t1: '$3 \\times 3$ determinant $S_3$ o‘rniga qo‘yishlar bo‘yicha yig‘indi sifatida',
+      t2: '$2 \\times 2$ determinant ishorali yuz sifatida',
+      aria1: '3 ga 3 matritsa: joriy o‘rniga qo‘yish tanlagan kataklar ajratilgan',
+      aria2: 'Matritsa ustun-vektorlari va ularga tortilgan parallelogramm',
+      preset: 'Matritsa',
+      ex: (k) => k + '-misol',
+      back: 'Orqaga', next: 'Keyingi', reset: 'Boshidan',
+      stepNo: 'qadam', perm: 'o‘rniga qo‘yish $\\tau$', sign: 'ishora', term: 'qo‘shiluvchi', sum: 'yig‘indi',
+      even: 'juft', odd: 'toq',
+      start: '«Keyingi» tugmasini bosing: $S_3$ ning barcha 6 ta o‘rniga qo‘yishini ko‘rib chiqamiz. Avval uchta juft (ishora +), keyin uchta toq (ishora −).',
+      stepMsg: (perm, par, sg, prod, val, sum) => 'τ = ' + perm + ' — ' + par + ', ishora ' + sg + '. Qo‘shiluvchi: ' + sg + prod + ' = ' + val + '. Hozirgi yig‘indi: ' + sum + '.',
+      done: (d) => 'Barcha 6 qo‘shiluvchi qo‘shildi: determinant ' + d + ' ga teng.',
+      doneZero: 'Barcha 6 qo‘shiluvchi qo‘shildi: determinant 0 ga teng. 1- va 3-satrlar bir xil, shuning uchun qo‘shiluvchilar juft-juft qisqaradi (4.3-xossa).',
+      swap: 'Ustunlarni almashtirish',
+      dbl: '$A^1$ ni 2 ga ko‘paytirish',
+      lam: '$A^1$ ga $\\lambda A^2$ qo‘shish',
+      det: '$\\det$', area: 'yuz', orient: 'yo‘nalish',
+      pos: 'soat miliga teskari', neg: 'soat mili bo‘yicha', zero: 'vektorlar kollinear',
+      note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'Ustunlar almashtirildi — ishora o‘zgardi (4.2-xossa). ' : '') + (db ? 'Birinchi ustun 2 ga ko‘paytirildi — determinant ikki barobar oshdi (4.4-xossa). ' : '') + (l !== 0 ? 'Birinchi ustunga λA² qo‘shish parallelogrammni A² bo‘ylab siljitadi, lekin determinantni o‘zgartirmaydi (4.6-xossa). ' : ''),
+      noteZero: 'Ustunlar kollinear (chiziqli bog‘liq), parallelogramm aynigan: determinant 0 ga teng (4.7-xossa).',
     },
   });
 
-  const minus = (x) => String(x).replace('-', '−');
-  const par = (x) => (x < 0 ? '(' + minus(x) + ')' : minus(x));
-
-  /* --------------------- точный определитель (целые числа) --------------------- */
-  const minorOf = (M, i, k) => M.filter((_, r) => r !== i).map((row) => row.filter((_, c) => c !== k));
-  function det(M) {
-    const n = M.length;
-    if (n === 0) return 1;
-    if (n === 1) return M[0][0];
-    let s = 0;
-    for (let k = 0; k < n; k++) if (M[0][k] !== 0) s += (k % 2 ? -1 : 1) * M[0][k] * det(minorOf(M, 0, k));
-    return s;
-  }
-  const cof = (M, i, k) => ((i + k) % 2 ? -1 : 1) * det(minorOf(M, i, k));
-
-  /* ---------------------- Рисунок 1: разложение по ряду ---------------------- */
+  /* ---------------------- Рисунок 1: шесть слагаемых ---------------------- */
   const PRESETS = {
-    a: [[2, 1, 3], [0, -1, 4], [1, 2, 5]],
-    b: [[1, 2, 0, 3], [0, 4, 1, 0], [2, 0, 0, 1], [1, 1, 0, 2]],
-    c: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+    a: [[2, 1, 3], [0, 4, 1], [5, 2, 0]],
+    b: [[1, 2, 3], [4, 5, 6], [7, 8, 10]],
+    c: [[1, 2, 3], [4, 5, 6], [1, 2, 3]],
   };
+  // порядок слагаемых — как в формуле книги для n = 3 (с. 227): τ(1), τ(2), τ(3) (номера столбцов, с нуля)
+  const PERMS = [
+    { p: [0, 1, 2], s: 1 },
+    { p: [2, 0, 1], s: 1 },
+    { p: [1, 2, 0], s: 1 },
+    { p: [2, 1, 0], s: -1 },
+    { p: [0, 2, 1], s: -1 },
+    { p: [1, 0, 2], s: -1 },
+  ];
+  const permText = (p) => '(1 2 3 → ' + p.map((c) => c + 1).join(' ') + ')';
 
-  MC.widget('cofactor-expand', (el, cfg) => {
+  MC.widget('det-terms', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { p: PRESETS[cfg.preset] ? cfg.preset : 'a', row: true, line: 0, j: 0, alien: false };
-    const M = () => PRESETS[st.p];
+    const st = { p: PRESETS[cfg.preset] ? cfg.preset : 'a', k: 0 };
     const pSeg = F.seg(Object.keys(PRESETS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
       st.p = v;
-      st.line = 0;
-      st.j = 0;
-      buildNum();
+      st.k = 0;
       draw();
     }, T.preset);
-    const mSeg = F.seg([{ value: 'r', label: T.row }, { value: 'c', label: T.col }], 'r', (v) => {
-      st.row = v === 'r';
-      st.j = 0;
-      draw();
-    }, T.mode);
-    const numBox = MC.h('div');
-    let nSeg = null;
-    function buildNum() {
-      const n = M().length;
-      nSeg = F.seg(Array.from({ length: n }, (_, k) => ({ value: k, label: String(k + 1) })), st.line, (v) => {
-        st.line = v;
-        st.j = 0;
-        draw();
-      }, T.num);
-      numBox.replaceChildren(nSeg.el);
-    }
-    const bBack = F.button('back', T.back, () => step(-1));
-    const bNext = F.button('step', T.next, () => step(1));
-    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext);
-    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    const aC = F.check(T.alien, false, (v) => {
-      st.alien = v;
+    const bBack = F.button('back', T.back, () => go(-1));
+    const bNext = F.button('step', T.next, () => go(1));
+    const bReset = F.button('reset', T.reset, () => {
+      st.k = 0;
       draw();
     });
-    fig.controls.append(pSeg.el, mSeg.el, numBox, btns, aC.el);
+    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext, bReset);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    fig.controls.append(pSeg.el, btns);
     const ro = F.readout(fig.readout, [
-      { key: 'el', label: T.el },
-      { key: 'minor', label: T.minor },
+      { key: 'k', label: T.stepNo },
+      { key: 'perm', label: T.perm },
       { key: 'sign', label: T.sign },
-      { key: 'cof', label: T.cof },
       { key: 'term', label: T.term },
+      { key: 'sum', label: T.sum },
     ]);
     let svg = null;
 
-    function step(d) {
-      const n = M().length;
-      st.j = (st.j + d + n) % n;
+    function go(d) {
+      st.k = U.clamp(st.k + d, 0, PERMS.length);
       draw();
     }
-    // позиция (строка, столбец) j-го элемента ряда line
-    const pos = (line, j) => (st.row ? [line, j] : [j, line]);
+    const termOf = (M, t) => t.s * t.p.reduce((acc, c, r) => acc * M[r][c], 1);
 
     function draw() {
-      const A = M();
-      const n = A.length;
-      const other = (st.line + 1) % n; // ряд «чужих» дополнений
-      const cofLine = st.alien ? other : st.line;
-      const [ei, ek] = pos(st.line, st.j); // элемент
-      const [ci, ck] = pos(cofLine, st.j); // чьё дополнение
+      const M = PRESETS[st.p];
       const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = Math.min(70, Math.floor((W - 40) / n));
-      const H = C * n;
-      const w = C * n + 28;
+      const C = Math.min(70, Math.floor((W - 40) / 3));
+      const H = C * 3;
+      const w = C * 3 + 28;
       if (svg) svg.remove();
       svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + (H + 8), role: 'img', 'aria-label': T.aria1 });
       svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
       const x0 = 14;
       const y0 = 4;
-      // выбранный ряд элементов
-      const lr = st.row ? { x: x0, y: y0 + C * st.line, width: C * n, height: C } : { x: x0 + C * st.line, y: y0, width: C, height: H };
-      svg.appendChild(S('rect', Object.assign({ rx: 4, style: 'fill: var(--accent-soft)' }, lr)));
-      if (st.alien) {
-        const orr = st.row ? { x: x0, y: y0 + C * other, width: C * n, height: C } : { x: x0 + C * other, y: y0, width: C, height: H };
-        svg.appendChild(S('rect', Object.assign({ rx: 4, style: 'fill: none; stroke: var(--warm); stroke-width: 1.5; stroke-dasharray: 5 4' }, orr)));
-      }
+      const cur = st.k > 0 ? PERMS[st.k - 1] : null;
       const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
       br(x0 - 2, 1);
-      br(x0 + C * n + 2, -1);
-      for (let i = 0; i < n; i++) {
-        for (let k = 0; k < n; k++) {
-          const cx = x0 + C * k + C / 2;
+      br(x0 + C * 3 + 2, -1);
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          const cx = x0 + C * j + C / 2;
           const cy = y0 + C * i + C / 2;
-          const crossed = i === ci || k === ck;
-          if (i === ei && k === ek) svg.appendChild(S('circle', { cx, cy, r: C * 0.36, style: 'fill: none; stroke: var(--accent); stroke-width: 2' }));
-          const t = S('text', { class: 'cv' + (crossed && !(i === ei && k === ek) ? ' ch' : ''), x: cx, y: cy }, minus(A[i][k]));
-          t.style.fontSize = Math.round(C * 0.34) + 'px';
-          if (i === ei && k === ek) t.style.fill = 'var(--accent)';
-          svg.appendChild(t);
-          // знак (−1)^(i+k) в углу клеток, чьи дополнения берутся
-          const inCofLine = st.row ? i === cofLine : k === cofLine;
-          if (inCofLine) {
-            const sg = S('text', { x: x0 + C * k + C - 6, y: y0 + C * i + 12, style: 'font-size: 12px; fill: var(--warm); text-anchor: end' }, (i + k) % 2 ? '−' : '+');
-            svg.appendChild(sg);
+          const on = cur && cur.p[i] === j;
+          if (on) {
+            svg.appendChild(S('rect', { x: x0 + C * j + 3, y: y0 + C * i + 3, width: C - 6, height: C - 6, rx: 4, style: 'fill: ' + (cur.s > 0 ? 'var(--accent-soft)' : 'var(--warm-soft)') + '; stroke: ' + (cur.s > 0 ? 'var(--accent)' : 'var(--warm)') + '; stroke-width: 1.5' }));
           }
+          const t = S('text', { class: 'cv', x: cx, y: cy }, num(M[i][j]));
+          t.style.fontSize = Math.round(C * 0.34) + 'px';
+          if (on) t.style.fill = cur.s > 0 ? 'var(--accent)' : 'var(--warm)';
+          svg.appendChild(t);
         }
       }
-      // линии вычеркивания
-      svg.appendChild(S('path', { d: 'M' + (x0 + 4) + ' ' + (y0 + C * ci + C / 2) + ' H' + (x0 + C * n - 4), style: 'stroke: var(--warm); stroke-width: 1.5; opacity: .7' }));
-      svg.appendChild(S('path', { d: 'M' + (x0 + C * ck + C / 2) + ' ' + (y0 + 4) + ' V' + (y0 + H - 4), style: 'stroke: var(--warm); stroke-width: 1.5; opacity: .7' }));
       fig.plot.appendChild(svg);
-
-      const a = A[ei][ek];
-      const m = det(minorOf(A, ci, ck));
-      const c = cof(A, ci, ck);
-      ro.set('el', 'α' + sub(ei + 1, ek + 1) + ' = ' + minus(a), 'accent');
-      ro.set('minor', 'M' + sub(ci + 1, ck + 1) + ' = ' + minus(m));
-      ro.set('sign', (ci + ck) % 2 ? '−1' : '+1', 'warm');
-      ro.set('cof', 'A' + sub(ci + 1, ck + 1) + ' = ' + minus(c));
-      ro.set('term', par(a) + '·' + par(c) + ' = ' + minus(a * c));
-      // сумма по ряду
-      const parts = [];
-      let total = 0;
-      let nz = 0;
-      for (let j = 0; j < n; j++) {
-        const [i1, k1] = pos(st.line, j);
-        const [i2, k2] = pos(cofLine, j);
-        const x = A[i1][k1];
-        const y = cof(A, i2, k2);
-        if (x !== 0) nz++;
-        total += x * y;
-        parts.push(par(x) + '·' + par(y));
+      let sum = 0;
+      for (let q = 0; q < st.k; q++) sum += termOf(M, PERMS[q]);
+      ro.set('k', st.k + ' / 6');
+      if (cur) {
+        const val = termOf(M, cur);
+        const prod = cur.p.map((c, r) => (M[r][c] < 0 ? '(' + num(M[r][c]) + ')' : num(M[r][c]))).join('·');
+        const sg = cur.s > 0 ? '+' : '−';
+        ro.set('perm', permText(cur.p));
+        ro.set('sign', sg + '1', cur.s > 0 ? 'accent' : 'warm');
+        ro.set('term', num(val));
+        fig.note.className = 'fig-note' + (st.k === PERMS.length ? ' ok' : '');
+        let msg = T.stepMsg(permText(cur.p), cur.s > 0 ? T.even : T.odd, sg, prod, num(val), num(sum));
+        if (st.k === PERMS.length) msg += ' ' + (sum === 0 && st.p === 'c' ? T.doneZero : T.done(num(sum)));
+        fig.note.replaceChildren(F.rich(msg));
+      } else {
+        ro.set('perm', '—');
+        ro.set('sign', '—');
+        ro.set('term', '—');
+        fig.note.className = 'fig-note';
+        fig.note.replaceChildren(F.rich(T.start));
       }
-      const line = T.lineName(st.row, st.line + 1);
-      let msg = st.alien ? T.sumAlien(line, T.lineName(st.row, other + 1), parts.join(' + ')) : T.sum(line, parts.join(' + '), minus(total));
-      if (!st.alien && nz === 1) msg += ' ' + T.single;
-      else if (!st.alien && nz < n) msg += ' ' + T.zero;
-      fig.note.className = 'fig-note ok';
-      fig.note.textContent = msg;
+      ro.set('sum', num(sum), st.k === PERMS.length ? 'accent' : '');
+      bBack.disabled = st.k === 0;
+      bNext.disabled = st.k === PERMS.length;
     }
-    const SUB = '₀₁₂₃₄₅₆₇₈₉';
-    function sub(i, k) {
-      return String(i).replace(/\d/g, (d) => SUB[d]) + String(k).replace(/\d/g, (d) => SUB[d]);
-    }
-    buildNum();
     draw();
     let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
@@ -244,104 +197,83 @@
     });
   });
 
-  /* ---------------------- Рисунок 2: |AB| = |A||B| как площадь ---------------------- */
-  const BS = {
-    e: [[1, 0], [0, 1]],
-    s: [[1, 1], [0, 1]],
-    d: [[2, 0], [1, 1]],
-  };
-  const mul2 = (A, B) => [
-    [A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
-    [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]],
-  ];
-  const det2 = (M) => M[0][0] * M[1][1] - M[0][1] * M[1][0];
-  const cols = (M) => [[M[0][0], M[1][0]], [M[0][1], M[1][1]]];
-
+  /* ---------------------- Рисунок 2: площадь со знаком ---------------------- */
   MC.widget('det-area', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { A: [[2, 0.5], [0.5, 1.5]], b: 's' };
-    const mk = (i, k, label) => F.slider({ label, min: -2, max: 2, step: 0.5, value: st.A[i][k], fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.A[i][k] = v;
+    const st = { a11: 3, a21: 1, a12: 1, a22: 2, lam: 0, swap: false, dbl: false };
+    const mk = (key, label) => F.slider({ label, min: -2, max: 3, step: 0.5, value: st[key], fmt: (v) => U.fmt(v, 1), oninput: (v) => {
+      st[key] = v;
       draw();
     } });
-    const s11 = mk(0, 0, '$\\alpha_{11}$');
-    const s12 = mk(0, 1, '$\\alpha_{12}$');
-    const s21 = mk(1, 0, '$\\alpha_{21}$');
-    const s22 = mk(1, 1, '$\\alpha_{22}$');
-    const bSeg = F.seg([{ value: 'e', label: T.bE }, { value: 's', label: T.bS }, { value: 'd', label: T.bD }], st.b, (v) => {
-      st.b = v;
+    const s11 = mk('a11', '$\\alpha_{11}$');
+    const s21 = mk('a21', '$\\alpha_{21}$');
+    const s12 = mk('a12', '$\\alpha_{12}$');
+    const s22 = mk('a22', '$\\alpha_{22}$');
+    const sl = F.slider({ label: T.lam, min: -1, max: 1, step: 0.25, value: 0, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.lam = v;
       draw();
-    }, T.pB);
-    const bLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.pB)), bSeg.el);
-    fig.controls.append(s11.el, s12.el, s21.el, s22.el, bLab);
+    } });
+    const cSwap = F.check(T.swap, false, (v) => {
+      st.swap = v;
+      draw();
+    });
+    const cDbl = F.check(T.dbl, false, (v) => {
+      st.dbl = v;
+      draw();
+    });
+    fig.controls.append(s11.el, s21.el, s12.el, s22.el, sl.el, cSwap.el, cDbl.el);
     const ro = F.readout(fig.readout, [
-      { key: 'a', label: T.detA },
-      { key: 'b', label: T.detB },
-      { key: 'ab', label: T.detAB },
-      { key: 'p', label: T.prod },
+      { key: 'm', label: 'A' },
+      { key: 'det', label: T.det },
+      { key: 'area', label: T.area },
+      { key: 'or', label: T.orient },
     ]);
     let p = null;
-    let lastW = 0;
-    function build() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
-      if (W === lastW && p) return;
-      lastW = W;
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-3, 3], y: [-3, 3], equal: true, label: T.aria2 });
-      ext = '';
+    let lastKey = '';
+
+    function cols() {
+      let u = [st.a11, st.a21];
+      let v = [st.a12, st.a22];
+      if (st.swap) [u, v] = [v, u];
+      // порядок как в подписи: сначала прибавление λA², потом умножение A¹ на 2
+      u = [u[0] + st.lam * v[0], u[1] + st.lam * v[1]];
+      if (st.dbl) u = [2 * u[0], 2 * u[1]];
+      return [u, v];
     }
-    let ext = '';
-    /** Окно графика подстраивается под фигуры (с запасом и с началом координат), шаг — целые числа. */
-    function fit(pts) {
-      const xs = [0, 1].concat(pts.map((q) => q[0]));
-      const ys = [0, 1].concat(pts.map((q) => q[1]));
-      const x = [Math.floor(Math.min(...xs) - 0.6), Math.ceil(Math.max(...xs) + 0.6)];
-      const y = [Math.floor(Math.min(...ys) - 0.6), Math.ceil(Math.max(...ys) + 0.6)];
-      const key = x.concat(y).join(',');
-      if (key === ext) return;
-      ext = key;
-      p.setDomain(x, y);
+    function build(R) {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+      const key = W + ':' + R;
+      if (key === lastKey && p) return;
+      lastKey = key;
+      fig.plot.replaceChildren();
+      const h = Math.round(W * (W < 500 ? 0.9 : 0.62));
+      const ry = (R * h) / W;
+      p = new MC.Plot(fig.plot, { width: W, height: h, x: [-R, R], y: [-ry, ry], equal: true, label: T.aria2 });
       p.axes({ xLabel: 'x', yLabel: 'y' });
     }
-    const para = ([u, v], cls, style) => {
-      const g = p.polygon([[0, 0], u, [u[0] + v[0], u[1] + v[1]], v], cls);
-      if (style && g) g.setAttribute('style', style);
-      return g;
-    };
+    const r2 = (x) => Math.round(x * 100) / 100;
     function draw() {
-      build();
+      const [u, v] = cols();
+      const ext = Math.max(Math.abs(u[0]), Math.abs(u[1]), Math.abs(v[0]), Math.abs(v[1]), Math.abs(u[0] + v[0]), Math.abs(u[1] + v[1]));
+      const R = Math.max(5, Math.ceil(ext * 1.1) + 1);
+      build(R);
       p.clear();
-      const A = st.A;
-      const B = BS[st.b];
-      const AB = mul2(A, B);
-      const dA = det2(A);
-      const dB = det2(B);
-      const dAB = det2(AB);
-      const [u, v] = cols(AB);
-      const [bu, bv] = cols(B);
-      fit([u, v, [u[0] + v[0], u[1] + v[1]], bu, bv, [bu[0] + bv[0], bu[1] + bv[1]]]);
-      para(cols([[1, 0], [0, 1]]), 'poly faint');
-      para(cols(B), 'poly');
-      para(cols(AB), 'poly', 'fill: var(--warm-soft); stroke: var(--warm); stroke-width: 2');
-      p.arrow(0, 0, u[0], u[1], 'warm');
+      const d = r2(u[0] * v[1] - u[1] * v[0]);
+      const quad = [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v];
+      p.polygon(quad, d < 0 ? 'area warm' : 'area');
+      p.path([...quad, [0, 0]], 'curve faint');
+      p.arrow(0, 0, u[0], u[1], 'accent');
       p.arrow(0, 0, v[0], v[1], 'warm');
-      p.arrow(0, 0, bu[0], bu[1], 'accent');
-      p.arrow(0, 0, bv[0], bv[1], 'accent');
-      p.text(u[0], u[1], 'AB¹', 'lbl warm', { dx: 6, dy: -6 });
-      p.text(v[0], v[1], 'AB²', 'lbl warm', { dx: 6, dy: -6 });
-      ro.set('a', U.fmt(dA, 3), dA === 0 ? 'warm' : '');
-      ro.set('b', U.fmt(dB, 3));
-      ro.set('ab', U.fmt(dAB, 3), 'accent');
-      ro.set('p', U.fmt(dA * dB, 3), 'accent');
-      let msg = T.noteAr(U.fmt(dA, 3), U.fmt(dB, 3), U.fmt(dAB, 3));
-      if (Math.abs(dA) < 1e-12) msg = T.degen;
-      else if (dAB < 0) msg += ' ' + T.orient;
-      fig.note.className = 'fig-note' + (Math.abs(dA) < 1e-12 ? '' : ' ok');
-      fig.note.textContent = msg;
+      p.text(u[0], u[1], 'A¹', 'lbl accent', { dx: 8, dy: -8 });
+      p.text(v[0], v[1], 'A²', 'lbl warm', { dx: 8, dy: -8 });
+      ro.set('m', '[' + U.fmt(r2(u[0]), 2) + '  ' + U.fmt(r2(v[0]), 2) + ' ; ' + U.fmt(r2(u[1]), 2) + '  ' + U.fmt(r2(v[1]), 2) + ']');
+      ro.set('det', U.fmt(d, 2), d < 0 ? 'warm' : d > 0 ? 'accent' : '');
+      ro.set('area', U.fmt(Math.abs(d), 2));
+      ro.set('or', d > 0 ? T.pos : d < 0 ? T.neg : T.zero);
+      fig.note.className = 'fig-note' + (d === 0 ? ' ok' : '');
+      fig.note.textContent = d === 0 ? T.noteZero : T.note(U.fmt(d, 2), st.swap, st.dbl, st.lam);
     }
     draw();
-    window.addEventListener('resize', () => {
-      if (Math.round(U.clamp(fig.plot.clientWidth, 300, 720)) !== lastW) draw();
-    });
+    window.addEventListener('resize', draw);
   });
 })();

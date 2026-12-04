@@ -1,475 +1,342 @@
-/* Урок 7.47 «Симплекс-метод» (Куликов, гл. 9, § 3):
- * рисунок 1 «Осевое преобразование» — таблица книги со с. 343; щелчок по клетке делает её ведущей, рядом —
- * таблица после преобразования и проверка правила выбора ведущего элемента (α), (β);
- * рисунок 2 «Симплекс-метод по шагам» — таблица Куликова и многоугольник допустимых векторов (y₁, y₂):
- * кнопка «Шаг» делает одно осевое преобразование по правилу, текущая вершина и путь метода отмечены.
- * Все вычисления — в точных дробях. */
+/* Урок 7.47 «Стандартные и канонические задачи линейного программирования. Теоремы двойственности»
+ * (Куликов, гл. 9, § 2):
+ * рисунок 1 «Задача линейного программирования на плоскости» — допустимая область стандартной задачи на минимум
+ * с двумя неизвестными, линия уровня целевой формы и оптимальная вершина (рацион, упражнение 3, неограниченная и
+ * недопустимая задачи);
+ * рисунок 2 «Пара двойственных задач» — задача о рационе и двойственная к ней рядом; при любых ценах γ₁, γ₂ значения
+ * равны (теорема 2.7), а произведения x_k·y_k равны нулю (теорема равновесия). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
-  const S = MC.svg;
-  const H = MC.h;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Осевое преобразование и правило выбора ведущего элемента',
-      t2: 'Симплекс-метод по шагам: таблица и вершина многоугольника',
-      aria1: 'Симплекс-таблица: щелчок по клетке выбирает ведущий элемент',
-      aria2: 'Многоугольник допустимых векторов, линия уровня формы v и путь симплекс-метода',
-      before: 'до', after: 'после',
-      apply: 'Применить', reset: 'Заново', step: 'Шаг',
-      problem: 'задача',
-      pA: 'пример 1', pB: 'пример 2', pC: 'неограниченная',
-      v: 'значение $v$', alpha: 'условие (α)', beta: 'условие (β)', feas: 'допустимость по строкам',
-      stepN: 'шаг', vertex: 'вершина $(y_1, y_2)$',
-      yes: 'да', no: 'нет', dash: '—',
-      pick: 'Нажмите на клетку таблицы (не в строке «1» и не в столбце «1»): она станет ведущим элементом.',
-      zero: 'Ведущий элемент не может быть нулём: на него нельзя делить.',
-      good: (v) => 'Выбор по правилу: новая таблица допустима по строкам, v = ' + v + '.',
-      badA: 'Нарушено (α): нужен столбец с γₛ < 0 и положительный ведущий элемент — иначе v может вырасти, а допустимость пропасть.',
-      badB: 'Нарушено (β): в этом столбце есть строка с бо́льшим отношением βᵢ/αᵢₛ — оранжевые свободные члены стали положительными.',
-      opt: 'Нижняя строка неотрицательна: таблица допустима и по строкам, и по столбцам — оптимум найден.',
-      start: 'Исходная таблица: свободные переменные y₁ = y₂ = 0, вершина (0; 0). Нажмите «Шаг».',
-      did: (p, v) => 'Ведущий элемент ' + p + '; новое значение v = ' + v + '.',
-      optS: (v) => 'Оптимум: нижняя строка неотрицательна, минимум v = ' + v + ' (максимум u тот же).',
-      unb: 'Отрицательный столбец: над чертой нет положительных чисел — задача К* недопустима, форма v не ограничена снизу.',
+      t1: 'Задача линейного программирования на плоскости: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
+      t2: 'Пара двойственных задач: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      aria1: 'Допустимая область стандартной задачи на минимум, линия уровня целевой формы и оптимальная вершина',
+      aria2p: 'Допустимая область задачи о рационе и оптимальный вектор y',
+      aria2d: 'Допустимая область двойственной задачи и оптимальный вектор z',
+      task: 'задача', level: 'уровень $t$', g1: 'цена $\\gamma_1$', g2: 'цена $\\gamma_2$',
+      pDiet: 'рацион', pEx3: 'упражнение 3', pUnb: 'нет минимума', pInf: 'недопустимая',
+      form: 'целевая форма', t: '$t$', opt: 'значение задачи', vert: 'оптимальный $\\boldsymbol{y}$',
+      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1; x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
+      prim: 'задача С (рацион)', dual: 'задача С*',
+      none: 'нет', segm: 'отрезок',
+      inside: (t) => 'Прямая уровня t = ' + t + ' пересекает допустимую область: есть допустимые векторы с таким значением формы. Уменьшайте t.',
+      outside: (t) => 'Прямая уровня t = ' + t + ' не пересекает допустимую область: значение ' + t + ' недостижимо.',
+      atOpt: (t) => 'Прямая касается области в оптимальной вершине: t = ' + t + ' — значение задачи.',
+      atSeg: (t) => 'Прямая уровня t = ' + t + ' идёт вдоль стороны области: все точки отрезка оптимальны (упражнение 3).',
+      unb: 'Форма неограничена снизу: прямая уровня при любом t пересекает область. Задача допустима, но решения нет; двойственная задача недопустима (теорема 2.7).',
+      inf: 'Полуплоскости не пересекаются: задача недопустима. Двойственная к ней тоже недопустима (упражнение 2).',
+      eq: (v) => 'Значения равны: min = max = ' + v + ' (теорема 2.7). Произведения xₖ·yₖ равны нулю (теорема равновесия).',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Pivoting and the rule for choosing the pivot',
-      t2: 'The simplex method step by step: the tableau and a vertex of the polygon',
-      aria1: 'A simplex tableau: clicking a cell makes it the pivot',
-      aria2: 'The polygon of feasible vectors, a level line of the form v and the path of the simplex method',
-      before: 'before', after: 'after',
-      apply: 'Apply', reset: 'Reset', step: 'Step',
-      problem: 'problem',
-      pA: 'example 1', pB: 'example 2', pC: 'unbounded',
-      v: 'value of $v$', alpha: 'condition (α)', beta: 'condition (β)', feas: 'row feasibility',
-      stepN: 'step', vertex: 'vertex $(y_1, y_2)$',
-      yes: 'yes', no: 'no', dash: '—',
-      pick: 'Click a cell of the tableau (not in row “1” and not in column “1”): it becomes the pivot.',
-      zero: 'The pivot cannot be zero: we cannot divide by it.',
-      good: (v) => 'A choice by the rule: the new tableau is row feasible, v = ' + v + '.',
-      badA: 'Condition (α) fails: we need a column with γₛ < 0 and a positive pivot — otherwise v may grow and feasibility may be lost.',
-      badB: 'Condition (β) fails: this column has a row with a larger ratio βᵢ/αᵢₛ — the orange free terms became positive.',
-      opt: 'The bottom row is nonnegative: the tableau is feasible by rows and by columns — the optimum is found.',
-      start: 'The initial tableau: free variables y₁ = y₂ = 0, vertex (0, 0). Press “Step”.',
-      did: (p, v) => 'Pivot ' + p + '; the new value v = ' + v + '.',
-      optS: (v) => 'Optimum: the bottom row is nonnegative, min v = ' + v + ' (max u is the same).',
-      unb: 'A negative column: no positive numbers above the line — problem K* is infeasible, the form v is unbounded below.',
+      t1: 'A linear programming problem in the plane: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
+      t2: 'A pair of dual problems: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      aria1: 'The feasible region of a standard minimum problem, a level line of the objective form and the optimal vertex',
+      aria2p: 'The feasible region of the diet problem and the optimal vector y',
+      aria2d: 'The feasible region of the dual problem and the optimal vector z',
+      task: 'problem', level: 'level $t$', g1: 'price $\\gamma_1$', g2: 'price $\\gamma_2$',
+      pDiet: 'diet', pEx3: 'exercise 3', pUnb: 'no minimum', pInf: 'infeasible',
+      form: 'objective form', t: '$t$', opt: 'value of the problem', vert: 'optimal $\\boldsymbol{y}$',
+      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1, x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
+      prim: 'problem C (diet)', dual: 'problem C*',
+      none: 'none', segm: 'segment',
+      inside: (t) => 'The level line t = ' + t + ' meets the feasible region: some feasible vectors give this value. Decrease t.',
+      outside: (t) => 'The level line t = ' + t + ' misses the feasible region: the value ' + t + ' cannot be reached.',
+      atOpt: (t) => 'The line touches the region at the optimal vertex: t = ' + t + ' is the value of the problem.',
+      atSeg: (t) => 'The level line t = ' + t + ' runs along a side of the region: every point of the segment is optimal (exercise 3).',
+      unb: 'The form is unbounded below: the level line meets the region for every t. The problem is feasible but has no solution; the dual problem is infeasible (theorem 2.7).',
+      inf: 'The half-planes do not intersect: the problem is infeasible. Its dual is infeasible as well (exercise 2).',
+      eq: (v) => 'The values are equal: min = max = ' + v + ' (theorem 2.7). The products xₖ·yₖ are zero (equilibrium theorem).',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'O‘q almashtirish va yetakchi elementni tanlash qoidasi',
-      t2: 'Simpleks usul qadamma-qadam: jadval va ko‘pburchak uchi',
-      aria1: 'Simpleks jadval: katakni bosish uni yetakchi element qiladi',
-      aria2: 'Joiz vektorlar ko‘pburchagi, v forma sath chizig‘i va simpleks usul yo‘li',
-      before: 'oldin', after: 'keyin',
-      apply: 'Qo‘llash', reset: 'Qaytadan', step: 'Qadam',
-      problem: 'masala',
-      pA: '1-misol', pB: '2-misol', pC: 'chegaralanmagan',
-      v: '$v$ qiymati', alpha: '(α) shart', beta: '(β) shart', feas: 'satrlar bo‘yicha joizlik',
-      stepN: 'qadam', vertex: '$(y_1, y_2)$ uch',
-      yes: 'ha', no: 'yo‘q', dash: '—',
-      pick: 'Jadval katagini bosing («1» satri va «1» ustunidan tashqari): u yetakchi element bo‘ladi.',
-      zero: 'Yetakchi element nol bo‘lishi mumkin emas: unga bo‘lib bo‘lmaydi.',
-      good: (v) => 'Qoida bo‘yicha tanlov: yangi jadval satrlar bo‘yicha joiz, v = ' + v + '.',
-      badA: '(α) buzilgan: γₛ < 0 bo‘lgan ustun va musbat yetakchi element kerak — aks holda v oshishi, joizlik yo‘qolishi mumkin.',
-      badB: '(β) buzilgan: bu ustunda βᵢ/αᵢₛ nisbati kattaroq satr bor — to‘q sariq ozod hadlar musbat bo‘lib qoldi.',
-      opt: 'Pastki satr manfiymas: jadval satrlar va ustunlar bo‘yicha joiz — optimum topildi.',
-      start: 'Boshlang‘ich jadval: erkin o‘zgaruvchilar y₁ = y₂ = 0, uch (0; 0). «Qadam»ni bosing.',
-      did: (p, v) => 'Yetakchi element ' + p + '; v ning yangi qiymati ' + v + '.',
-      optS: (v) => 'Optimum: pastki satr manfiymas, min v = ' + v + ' (max u ham shunday).',
-      unb: 'Manfiy ustun: chiziq ustida musbat son yo‘q — K* masala joiz emas, v forma quyidan chegaralanmagan.',
+      t1: 'Tekislikdagi chiziqli dasturlash masalasi: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$',
+      t2: 'Ikkilangan masalalar jufti: $\\min {}^t\\boldsymbol{c}\\boldsymbol{y} = \\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      aria1: 'Minimumga standart masalaning joiz sohasi, maqsad formasining sath chizig‘i va optimal uch',
+      aria2p: 'Ratsion masalasining joiz sohasi va optimal y vektor',
+      aria2d: 'Ikkilangan masalaning joiz sohasi va optimal z vektor',
+      task: 'masala', level: '$t$ sath', g1: '$\\gamma_1$ narx', g2: '$\\gamma_2$ narx',
+      pDiet: 'ratsion', pEx3: '3-mashq', pUnb: 'minimum yo‘q', pInf: 'joiz emas',
+      form: 'maqsad formasi', t: '$t$', opt: 'masala qiymati', vert: 'optimal $\\boldsymbol{y}$',
+      pv: '$\\min {}^t\\boldsymbol{c}\\boldsymbol{y}$', dv: '$\\max {}^t\\boldsymbol{b}\\boldsymbol{z}$',
+      y: '$\\boldsymbol{y}$', z: '$\\boldsymbol{z}$', x: '$(x_1; x_2)$', xy: '$x_1y_1,\\ x_2y_2$',
+      prim: 'C masala (ratsion)', dual: 'C* masala',
+      none: 'yo‘q', segm: 'kesma',
+      inside: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i joiz sohani kesadi: formaning shunday qiymatli joiz vektorlari bor. t ni kamaytiring.',
+      outside: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i joiz sohani kesmaydi: ' + t + ' qiymatiga erishib bo‘lmaydi.',
+      atOpt: (t) => 'To‘g‘ri chiziq sohaga optimal uchda tegadi: t = ' + t + ' — masala qiymati.',
+      atSeg: (t) => 't = ' + t + ' sath to‘g‘ri chizig‘i soha tomoni bo‘ylab o‘tadi: kesmaning barcha nuqtalari optimal (3-mashq).',
+      unb: 'Forma quyidan chegaralanmagan: sath chizig‘i har qanday t da sohani kesadi. Masala joiz, lekin yechimi yo‘q; ikkilangan masala joiz emas (2.7-teorema).',
+      inf: 'Yarim tekisliklar kesishmaydi: masala joiz emas. Unga ikkilangan masala ham joiz emas (2-mashq).',
+      eq: (v) => 'Qiymatlar teng: min = max = ' + v + ' (2.7-teorema). xₖ·yₖ ko‘paytmalar nolga teng (muvozanat teoremasi).',
     },
   });
 
-  /* ---------- точные дроби ---------- */
-  const gcd = (a, b) => {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a || 1;
-  };
-  function fr(n, d = 1) {
-    if (d < 0) {
-      n = -n;
-      d = -d;
-    }
-    const g = gcd(n, d);
-    return { n: n / g, d: d / g };
-  }
-  const add = (a, b) => fr(a.n * b.d + b.n * a.d, a.d * b.d);
-  const sub = (a, b) => fr(a.n * b.d - b.n * a.d, a.d * b.d);
-  const mul = (a, b) => fr(a.n * b.n, a.d * b.d);
-  const div = (a, b) => fr(a.n * b.d, a.d * b.n);
-  const neg = (a) => fr(-a.n, a.d);
-  const sgn = (a) => Math.sign(a.n);
-  const cmp = (a, b) => sgn(sub(a, b));
-  const val = (a) => a.n / a.d;
-  const str = (a) => (a.n < 0 ? '−' : '') + Math.abs(a.n) + (a.d === 1 ? '' : '/' + a.d);
+  const EPS = 1e-9;
+  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+  const f2 = (x) => U.fmt(cl(x), 2);
 
-  /** Таблица Куликова: a — (m+1)×(n+1) дробей; подписи сверху, слева, справа, снизу. */
-  function tab(top, left, right, bottom, rows) {
-    return { top: top.slice(), left: left.slice(), right: right.slice(), bottom: bottom.slice(), a: rows.map((r) => r.map((x) => (typeof x === 'number' ? fr(x) : fr(x[0], x[1])))) };
-  }
-  const clone = (t) => ({ top: t.top.slice(), left: t.left.slice(), right: t.right.slice(), bottom: t.bottom.slice(), a: t.a.map((r) => r.slice()) });
-
-  /** Осевое преобразование с ведущим элементом (r, s). */
-  function pivot(t0, r, s) {
-    const t = clone(t0);
-    const a = t0.a;
-    const p = a[r][s];
-    t.a = a.map((row, i) => row.map((x, j) => {
-      if (i === r && j === s) return div(fr(1), p);
-      if (i === r) return div(x, p);
-      if (j === s) return neg(div(a[i][s], p));
-      return sub(x, div(mul(a[i][s], a[r][j]), p));
-    }));
-    const tp = t.top[s];
-    t.top[s] = t.right[r].replace(/^=\s*−\s*/, '');
-    t.right[r] = '= −' + tp;
-    const lf = t.left[r];
-    t.left[r] = t.bottom[s];
-    t.bottom[s] = lf;
-    return t;
-  }
-
-  /** Правило выбора ведущего элемента; {r, s} | {unbounded: s} | null (оптимум). */
-  function rule(t) {
-    const m = t.a.length - 1;
-    const n = t.a[0].length - 1;
-    for (let s = 0; s < n; s++) {
-      if (sgn(t.a[m][s]) >= 0) continue;
-      let best = -1;
-      for (let i = 0; i < m; i++) {
-        if (sgn(t.a[i][s]) <= 0) continue;
-        if (best < 0 || cmp(div(t.a[i][n], t.a[i][s]), div(t.a[best][n], t.a[best][s])) > 0) best = i;
+  /** Отсечение многоугольника полуплоскостью a1·x + a2·y + b ≤ 0 (Сазерленд — Ходжмен). */
+  function clip(poly, c) {
+    const out = [];
+    const val = (p) => c[0] * p[0] + c[1] * p[1] + c[2];
+    for (let i = 0; i < poly.length; i++) {
+      const P = poly[i];
+      const Q = poly[(i + 1) % poly.length];
+      const vp = val(P);
+      const vq = val(Q);
+      if (vp <= EPS) out.push(P);
+      if ((vp < -EPS && vq > EPS) || (vp > EPS && vq < -EPS)) {
+        const t = vp / (vp - vq);
+        out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
       }
-      return best < 0 ? { unbounded: s } : { r: best, s };
     }
-    return null;
+    return out;
   }
 
-  /** Рисует таблицу в SVG: рамка только вокруг клеток, как в книге. */
-  function drawTab(t, o = {}) {
-    const m1 = t.a.length;
-    const n1 = t.a[0].length;
-    const CW = o.cw || 58;
-    const CH = 34;
-    const LW = 34;
-    const RW = 52;
-    const W = LW + CW * n1 + RW;
-    const Hh = CH * (m1 + 2);
-    const svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': o.aria || '' });
-    svg.style.maxWidth = W + 'px';
-    svg.style.width = '100%';
-    const txt = (x, y, s, cls, color) => {
-      const e = S('text', { class: 'cv' + (cls ? ' ' + cls : ''), x, y }, s);
-      e.style.fontSize = '15px';
-      if (color) e.style.fill = color;
-      svg.appendChild(e);
+  /** Ограничения задачи С (Ay + b ≤ 0, y ≥ 0) в виде [a1, a2, β]: a1·y1 + a2·y2 + β ≤ 0. */
+  function cons(A, b) {
+    return A.map((r, i) => [r[0], r[1], b[i]]).concat([[-1, 0, 0], [0, -1, 0]]);
+  }
+  const ok = (C, p) => C.every((c) => c[0] * p[0] + c[1] * p[1] + c[2] <= 1e-7);
+
+  /** Минимум формы w·p при ограничениях C (перебор вершин); {status: 'opt'|'unb'|'inf', val, pts}. */
+  function solve(C, w) {
+    const V = [];
+    for (let i = 0; i < C.length; i++) {
+      for (let j = i + 1; j < C.length; j++) {
+        const d = C[i][0] * C[j][1] - C[i][1] * C[j][0];
+        if (Math.abs(d) < 1e-12) continue;
+        const x = (-C[i][2] * C[j][1] + C[j][2] * C[i][1]) / d;
+        const y = (-C[i][0] * C[j][2] + C[j][0] * C[i][2]) / d;
+        if (ok(C, [x, y])) V.push([x, y]);
+      }
+    }
+    if (!V.length) return { status: 'inf' };
+    // неограниченность: крайние лучи конуса рецессии лежат на граничных прямых
+    const dirs = [[1, 0], [0, 1]];
+    C.forEach((c) => dirs.push([-c[1], c[0]], [c[1], -c[0]]));
+    for (const d of dirs) {
+      if (C.every((c) => c[0] * d[0] + c[1] * d[1] <= 1e-12) && w[0] * d[0] + w[1] * d[1] < -1e-12) return { status: 'unb' };
+    }
+    let best = Infinity;
+    V.forEach((p) => (best = Math.min(best, w[0] * p[0] + w[1] * p[1])));
+    const pts = [];
+    V.forEach((p) => {
+      if (Math.abs(w[0] * p[0] + w[1] * p[1] - best) < 1e-7 && !pts.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-7)) pts.push(p);
+    });
+    return { status: 'opt', val: best, pts };
+  }
+
+  function makePlot(host, label, box) {
+    const st = { p: null, w: 0 };
+    st.build = () => {
+      const W = U.clamp(Math.round(host.clientWidth || 720), 280, 720);
+      if (W === st.w && st.p) return false;
+      st.w = W;
+      host.replaceChildren();
+      st.p = new MC.Plot(host, { width: W, height: Math.round(W * (W < 500 ? 0.82 : box.k || 0.6)), x: box.x, y: box.y, label });
+      st.p.axes({ xLabel: box.xl, yLabel: box.yl });
+      return true;
     };
-    const x0 = LW;
-    const y0 = CH;
-    t.top.forEach((s, j) => txt(x0 + CW * j + CW / 2, CH / 2, s, 'ch'));
-    t.bottom.forEach((s, j) => txt(x0 + CW * j + CW / 2, y0 + CH * m1 + CH / 2, s, 'ch'));
-    t.left.forEach((s, i) => txt(LW / 2, y0 + CH * i + CH / 2, s, 'ch'));
-    t.right.forEach((s, i) => {
-      const e = S('text', { class: 'cv ch', x: x0 + CW * n1 + 6, y: y0 + CH * i + CH / 2 }, s);
-      e.style.fontSize = '15px';
-      e.style.textAnchor = 'start';
-      svg.appendChild(e);
-    });
-    for (let i = 0; i < m1; i++) {
-      for (let j = 0; j < n1; j++) {
-        const x = x0 + CW * j;
-        const y = y0 + CH * i;
-        const on = o.sel && o.sel[0] === i && o.sel[1] === j;
-        const line = o.sel && (o.sel[0] === i || o.sel[1] === j) && !on;
-        const clickable = o.onpick && i < m1 - 1 && j < n1 - 1;
-        const g = S('g', clickable ? { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': str(t.a[i][j]) } : {});
-        const rc = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: CW - 4, height: CH - 4, rx: 3 });
-        if (line) rc.style.fill = 'var(--bg3)';
-        else if (!clickable) rc.style.fill = 'transparent';
-        if (o.warn && o.warn(i, j)) rc.style.fill = 'var(--warm-soft)';
-        g.appendChild(rc);
-        const e = S('text', { class: 'cv', x: x + CW / 2, y: y + CH / 2 }, str(t.a[i][j]));
-        e.style.fontSize = '15px';
-        if (on) e.style.fill = 'var(--accent)';
-        g.appendChild(e);
-        if (clickable) {
-          const go = () => o.onpick(i, j);
-          g.addEventListener('click', go);
-          g.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter' || ev.key === ' ') {
-              ev.preventDefault();
-              go();
-            }
-          });
-        }
-        svg.appendChild(g);
-      }
-    }
-    const L = (xa, ya, xb, yb) => svg.appendChild(S('line', { x1: xa, y1: ya, x2: xb, y2: yb, style: 'stroke: var(--fg); stroke-width: 1.25' }));
-    const xR = x0 + CW * n1;
-    const yB = y0 + CH * m1;
-    L(x0, y0, xR, y0);
-    L(x0, yB, xR, yB);
-    L(x0, y0, x0, yB);
-    L(xR, y0, xR, yB);
-    L(xR - CW, y0, xR - CW, yB);
-    L(x0, yB - CH, xR, yB - CH);
-    return svg;
+    return st;
   }
 
-  /* ------------------- Рисунок 1: осевое преобразование ------------------- */
-  const BOOK = () => tab(['y₂', 'y₃', 'y₄', '1'], ['x₁', 'x₅', '1'], ['= −y₁', '= −y₅', '= v'], ['x₂', 'x₃', 'x₄', '= u'],
-    [[[-3, 4], 2, [-1, 4], -3], [[-1, 4], 3, [-3, 4], -5], [8, -24, 5, 28]]);
+  /** Прямая a1·x + a2·y + β = 0 в пределах области графика. */
+  function line(p, c, cls, layer) {
+    const [x0, x1] = p.xd;
+    const [y0, y1] = p.yd;
+    if (Math.abs(c[1]) > 1e-12) p.seg(x0, -(c[0] * x0 + c[2]) / c[1], x1, -(c[0] * x1 + c[2]) / c[1], cls, layer);
+    else if (Math.abs(c[0]) > 1e-12) p.seg(-c[2] / c[0], y0, -c[2] / c[0], y1, cls, layer);
+  }
 
-  MC.widget('pivot-rule', (el, cfg) => {
+  function region(p, C) {
+    const [x0, x1] = p.xd;
+    const [y0, y1] = p.yd;
+    let poly = [[x0 - 1, y0 - 1], [x1 + 1, y0 - 1], [x1 + 1, y1 + 1], [x0 - 1, y1 + 1]];
+    C.forEach((c) => {
+      if (poly.length) poly = clip(poly, c);
+    });
+    if (poly.length > 2) p.polygon(poly, 'poly', 'main');
+    return poly;
+  }
+
+  /* ------------------- Рисунок 1: задача на плоскости ------------------- */
+  const PRE = {
+    diet: { A: [[-1, -1], [-1, -3]], b: [4, 6], c: [2, 3], x: [-0.4, 8], y: [-0.4, 6], t: 9 },
+    ex3: { A: [[-1, -1]], b: [1], c: [1, 1], x: [-0.2, 3], y: [-0.2, 2.4], t: 1.6 },
+    unb: { A: [[1, -1]], b: [-1], c: [-1, 0], x: [-0.4, 7], y: [-0.4, 5.4], t: -2 },
+    inf: { A: [[1, -1], [-1, 1]], b: [1, 1], c: [-1, -1], x: [-0.4, 6], y: [-0.4, 4.6], t: -3 },
+  };
+
+  MC.widget('lp-plane', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { t: BOOK(), sel: null };
-    const wrap = H('div', { class: 'tab-pair' });
-    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;align-items:flex-start';
-    fig.plot.appendChild(wrap);
-    const bApply = F.button('check', T.apply, () => {
-      if (!st.sel || sgn(st.t.a[st.sel[0]][st.sel[1]]) === 0) return;
-      st.t = pivot(st.t, st.sel[0], st.sel[1]);
-      st.sel = null;
+    const st = { key: 'diet', t: PRE.diet.t };
+    let sLev = null;
+    const range = () => {
+      const P = PRE[st.key];
+      const vals = [];
+      [P.x[0], P.x[1]].forEach((x) => [P.y[0], P.y[1]].forEach((y) => vals.push(P.c[0] * x + P.c[1] * y)));
+      return [Math.floor(Math.min(...vals)), Math.ceil(Math.max(...vals))];
+    };
+    const sSeg = F.seg([
+      { value: 'diet', label: T.pDiet }, { value: 'ex3', label: T.pEx3 }, { value: 'unb', label: T.pUnb }, { value: 'inf', label: T.pInf },
+    ], st.key, (v) => {
+      st.key = v;
+      const r = range();
+      sLev.input.min = r[0];
+      sLev.input.max = r[1];
+      st.t = PRE[v].t;
+      sLev.set(st.t);
+      P.w = 0;
       draw();
-    });
-    const bReset = F.button('reset', T.reset, () => {
-      st.t = BOOK();
-      st.sel = null;
+    }, T.task);
+    const r0 = range();
+    sLev = F.slider({ label: T.level, min: r0[0], max: r0[1], step: 0.1, value: st.t, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
+      st.t = v;
       draw();
-    });
-    fig.controls.append(bApply, bReset);
+    } });
+    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.task), sSeg.el), sLev.el);
     const ro = F.readout(fig.readout, [
-      { key: 'v', label: T.v },
-      { key: 'a', label: T.alpha },
-      { key: 'b', label: T.beta },
-      { key: 'f', label: T.feas },
+      { key: 'form', label: T.form },
+      { key: 't', label: T.t },
+      { key: 'opt', label: T.opt },
+      { key: 'vert', label: T.vert },
     ]);
+    const P = makePlot(fig.plot, T.aria1, { x: PRE.diet.x, y: PRE.diet.y, xl: 'y₁', yl: 'y₂' });
 
     function draw() {
-      const t = st.t;
-      const m = t.a.length - 1;
-      const n = t.a[0].length - 1;
-      wrap.replaceChildren();
-      const cap = (s) => {
-        const p = H('div', null);
-        p.style.cssText = 'font-size:13px;color:var(--fg3);text-align:center;margin-bottom:2px';
-        p.textContent = s;
-        return p;
-      };
-      const left = H('div', null, cap(T.before));
-      left.style.cssText = 'flex:1 1 300px;max-width:340px';
-      left.appendChild(drawTab(t, { sel: st.sel, aria: T.aria1, onpick: (i, j) => {
-        st.sel = [i, j];
-        draw();
-      } }));
-      wrap.appendChild(left);
-      ro.set('v', str(t.a[m][n]));
-      if (!st.sel) {
-        ro.set('a', T.dash);
-        ro.set('b', T.dash);
-        ro.set('f', T.dash);
-        const opt = t.a[m].slice(0, n).every((x) => sgn(x) >= 0) && t.a.slice(0, m).every((r) => sgn(r[n]) <= 0);
-        fig.note.className = 'fig-note' + (opt ? ' ok' : '');
-        fig.note.textContent = opt ? T.opt : T.pick;
-        return;
-      }
-      const [r, s] = st.sel;
-      if (sgn(t.a[r][s]) === 0) {
-        ro.set('a', T.no, 'warm');
-        ro.set('b', T.dash);
-        ro.set('f', T.dash);
-        fig.note.className = 'fig-note bad';
-        fig.note.textContent = T.zero;
-        return;
-      }
-      const nt = pivot(t, r, s);
-      const okA = sgn(t.a[m][s]) < 0 && sgn(t.a[r][s]) > 0;
-      let okB = true;
-      for (let i = 0; i < m; i++) {
-        if (i !== r && sgn(t.a[i][s]) > 0 && cmp(div(t.a[i][n], t.a[i][s]), div(t.a[r][n], t.a[r][s])) > 0) okB = false;
-      }
-      const feas = nt.a.slice(0, m).every((row) => sgn(row[n]) <= 0);
-      const right = H('div', null, cap(T.after));
-      right.style.cssText = 'flex:1 1 300px;max-width:340px';
-      right.appendChild(drawTab(nt, { aria: T.aria1, warn: (i, j) => j === n && i < m && sgn(nt.a[i][n]) > 0 }));
-      wrap.appendChild(right);
-      ro.set('v', str(t.a[m][n]) + ' → ' + str(nt.a[m][n]), cmp(nt.a[m][n], t.a[m][n]) > 0 ? 'warm' : 'accent');
-      ro.set('a', okA ? T.yes : T.no, okA ? 'accent' : 'warm');
-      ro.set('b', sgn(t.a[r][s]) > 0 ? (okB ? T.yes : T.no) : T.dash, okB ? 'accent' : 'warm');
-      ro.set('f', feas ? T.yes : T.no, feas ? 'accent' : 'warm');
+      const Q = PRE[st.key];
+      P.build();
+      const p = P.p;
+      p.setDomain(Q.x, Q.y);
+      p.axes({ xLabel: 'y₁', yLabel: 'y₂' });
+      p.clear('main');
+      const C = cons(Q.A, Q.b);
+      region(p, C);
+      Q.A.forEach((r, i) => line(p, [r[0], r[1], Q.b[i]], 'curve faint thin', 'main'));
+      const res = solve(C, Q.c);
+      line(p, [Q.c[0], Q.c[1], -st.t], 'curve accent', 'main');
+      // стрелка убывания формы — против вектора c
+      const nc = Math.hypot(Q.c[0], Q.c[1]);
+      const mid = [(Q.x[0] + Q.x[1]) * 0.62, (Q.y[0] + Q.y[1]) * 0.62];
+      const sc = (Q.x[1] - Q.x[0]) * 0.09;
+      p.arrow(mid[0], mid[1], mid[0] - (Q.c[0] / nc) * sc, mid[1] - (Q.c[1] / nc) * sc, 'accent', 'main');
+      const fs = (Q.c[0] ? U.fmt(Q.c[0], 0) + 'y₁' : '') + (Q.c[1] ? (Q.c[1] > 0 ? (Q.c[0] ? ' + ' : '') : ' − ') + (Math.abs(Q.c[1]) === 1 ? '' : U.fmt(Math.abs(Q.c[1]), 0)) + 'y₂' : '');
+      ro.set('form', fs.replace(/^1y/, 'y').replace(/^−1y/, '−y'));
+      ro.set('t', U.fmt(st.t, 1), 'accent');
       let msg;
-      let cls = '';
-      if (okA && okB && feas) {
-        msg = T.good(str(nt.a[m][n]));
-        cls = ' ok';
-      } else if (!okA) msg = T.badA;
-      else msg = T.badB;
-      fig.note.className = 'fig-note' + cls;
+      let good = false;
+      if (res.status === 'inf') {
+        ro.set('opt', T.none);
+        ro.set('vert', '—');
+        msg = T.inf;
+      } else if (res.status === 'unb') {
+        ro.set('opt', '−∞');
+        ro.set('vert', T.none);
+        msg = T.unb;
+      } else {
+        if (res.pts.length > 1) p.seg(res.pts[0][0], res.pts[0][1], res.pts[1][0], res.pts[1][1], 'curve warm', 'main');
+        res.pts.forEach((q) => p.dot(q[0], q[1], 'warm'));
+        ro.set('opt', f2(res.val), 'warm');
+        ro.set('vert', res.pts.length > 1 ? T.segm + ' ' + U.pt(cl(res.pts[0][0]), cl(res.pts[0][1]), 2) + '–' + U.pt(cl(res.pts[1][0]), cl(res.pts[1][1]), 2) : U.pt(cl(res.pts[0][0]), cl(res.pts[0][1]), 2), 'warm');
+        const tt = U.fmt(st.t, 1);
+        if (Math.abs(st.t - res.val) < 0.05) {
+          msg = res.pts.length > 1 ? T.atSeg(tt) : T.atOpt(tt);
+          good = true;
+        } else msg = st.t > res.val ? T.inside(tt) : T.outside(tt);
+      }
+      fig.note.className = 'fig-note' + (good ? ' ok' : '');
       fig.note.textContent = msg;
     }
     draw();
+    window.addEventListener('resize', () => {
+      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720) !== P.w) draw();
+    });
   });
 
-  /* ------------------- Рисунок 2: симплекс-метод по шагам ------------------- */
-  // задача: минимум v = c·y при A y ≤ b, y ≥ 0 (b ≥ 0); дополнительные y₃, y₄, … по одному на ограничение
-  const PROBS = {
-    A: { c: [-1, -2], A: [[1, 1], [1, 3], [1, 0]], b: [4, 6, 3], box: [-0.6, 5.2, -0.6, 3.4] },
-    B: { c: [-3, -2], A: [[2, 1], [1, 2], [0, 1]], b: [8, 7, 3], box: [-0.6, 5.2, -0.6, 4.6] },
-    C: { c: [-1, -1], A: [[-1, 1], [1, -2]], b: [2, 2], box: [-0.6, 7.5, -0.6, 5.6] },
-  };
-  const SUB = '₀₁₂₃₄₅₆₇₈₉';
-  const sub1 = (k) => String(k).split('').map((d) => SUB[+d]).join('');
+  /* ------------------- Рисунок 2: пара двойственных задач ------------------- */
+  const DA = [[-1, -1], [-1, -3]];
+  const DB = [4, 6];
 
-  function initTab(P) {
-    const m = P.A.length;
-    const rows = P.A.map((r, i) => [r[0], r[1], -P.b[i]]);
-    rows.push([P.c[0], P.c[1], 0]);
-    const left = [];
-    const right = [];
-    for (let i = 0; i < m; i++) {
-      left.push('x' + sub1(i + 3));
-      right.push('= −y' + sub1(i + 3));
-    }
-    left.push('1');
-    right.push('= v');
-    return tab(['y₁', 'y₂', '1'], left, right, ['x₁', 'x₂', '= u'], rows);
-  }
-  /** Значения y₁, y₂ в базисном решении таблицы. */
-  function point(t) {
-    const n = t.a[0].length - 1;
-    const res = [0, 0];
-    t.right.forEach((s, i) => {
-      if (s === '= −y₁') res[0] = -val(t.a[i][n]);
-      if (s === '= −y₂') res[1] = -val(t.a[i][n]);
-    });
-    return res;
-  }
-  function polygon(P) {
-    const lines = P.A.map((r, i) => [r[0], r[1], P.b[i]]).concat([[-1, 0, 0], [0, -1, 0]]);
-    const pts = [];
-    for (let i = 0; i < lines.length; i++) {
-      for (let j = i + 1; j < lines.length; j++) {
-        const [a1, b1, c1] = lines[i];
-        const [a2, b2, c2] = lines[j];
-        const d = a1 * b2 - a2 * b1;
-        if (Math.abs(d) < 1e-12) continue;
-        const x = (c1 * b2 - c2 * b1) / d;
-        const y = (a1 * c2 - a2 * c1) / d;
-        if (lines.every(([a, b, c]) => a * x + b * y <= c + 1e-9)) pts.push([x, y]);
-      }
-    }
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-    pts.sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx));
-    return pts;
-  }
-
-  MC.widget('simplex-steps', (el, cfg) => {
+  MC.widget('lp-dual', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { key: 'A', hist: [], done: false, msg: '' };
-    const tabBox = H('div', null);
-    tabBox.style.cssText = 'max-width:300px;margin:0 auto 8px';
-    const plotBox = H('div', null);
-    fig.plot.append(tabBox, plotBox);
-    const seg = F.seg([{ value: 'A', label: T.pA }, { value: 'B', label: T.pB }, { value: 'C', label: T.pC }], st.key, (v) => {
-      st.key = v;
-      restart();
-    }, T.problem);
-    const bStep = F.button('step', T.step, () => doStep());
-    const bReset = F.button('reset', T.reset, () => restart());
-    fig.controls.append(H('div', { class: 'ctl' }, H('span', null, T.problem), seg.el), bStep, bReset);
+    const st = { g: [2, 3] };
+    const s1 = F.slider({ label: T.g1, min: 0.5, max: 6, step: 0.5, value: 2, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
+      st.g[0] = v;
+      draw();
+    } });
+    const s2 = F.slider({ label: T.g2, min: 0.5, max: 6, step: 0.5, value: 3, fmt: (v) => U.fmt(v, 1), oninput: (v) => {
+      st.g[1] = v;
+      draw();
+    } });
+    fig.controls.append(s1.el, s2.el);
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.stepN },
-      { key: 'p', label: T.vertex },
-      { key: 'v', label: T.v },
+      { key: 'pv', label: T.pv },
+      { key: 'dv', label: T.dv },
+      { key: 'y', label: T.y },
+      { key: 'z', label: T.z },
+      { key: 'x', label: T.x },
+      { key: 'xy', label: T.xy },
     ]);
-    let plt = null;
-    let pw = 0;
-    let pk = '';
+    const grid = MC.h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px' });
+    const hostP = MC.h('div', { style: 'min-width:0' });
+    const hostD = MC.h('div', { style: 'min-width:0' });
+    grid.append(
+      MC.h('div', { style: 'min-width:0' }, MC.h('p', { class: 'fig-note', style: 'margin:0 0 4px' }, T.prim), hostP),
+      MC.h('div', { style: 'min-width:0' }, MC.h('p', { class: 'fig-note', style: 'margin:0 0 4px' }, T.dual), hostD),
+    );
+    fig.plot.appendChild(grid);
+    const PP = makePlot(hostP, T.aria2p, { x: [-0.3, 7], y: [-0.3, 5.5], xl: 'y₁', yl: 'y₂', k: 0.8 });
+    const PD = makePlot(hostD, T.aria2d, { x: [-0.2, 6.5], y: [-0.15, 3], xl: 'z₁', yl: 'z₂', k: 0.8 });
 
-    function restart() {
-      st.hist = [initTab(PROBS[st.key])];
-      st.done = false;
-      st.msg = T.start;
-      st.cls = '';
-      draw();
-    }
-    function doStep() {
-      if (st.done) return;
-      const t = st.hist[st.hist.length - 1];
-      const c = rule(t);
-      if (!c) {
-        st.done = true;
-        st.msg = T.optS(str(t.a[t.a.length - 1][t.a[0].length - 1]));
-        st.cls = ' ok';
-      } else if (c.unbounded !== undefined) {
-        st.done = true;
-        st.msg = T.unb;
-        st.cls = ' bad';
-        st.unb = c.unbounded;
-      } else {
-        const nt = pivot(t, c.r, c.s);
-        st.lastSel = [c.r, c.s];
-        st.hist.push(nt);
-        st.msg = T.did(str(t.a[c.r][c.s]), str(nt.a[nt.a.length - 1][nt.a[0].length - 1]));
-        st.cls = '';
-        if (!rule(nt)) {
-          st.done = true;
-          st.msg += ' ' + T.optS(str(nt.a[nt.a.length - 1][nt.a[0].length - 1]));
-          st.cls = ' ok';
-        }
-      }
-      draw();
-    }
     function draw() {
-      const P = PROBS[st.key];
-      const t = st.hist[st.hist.length - 1];
-      tabBox.replaceChildren(drawTab(t, { aria: T.aria1, cw: 54 }));
-      const W = U.clamp(Math.round(plotBox.clientWidth || fig.plot.clientWidth || 640), 300, 640);
-      if (!plt || W !== pw || st.key !== pk) {
-        pw = W;
-        pk = st.key;
-        plotBox.replaceChildren();
-        const [x0, x1, y0, y1] = P.box;
-        plt = new MC.Plot(plotBox, { width: W, height: Math.round(W * 0.62), x: [x0, x1], y: [y0, y1], equal: true, label: T.aria2 });
-      }
-      const [x0, x1, y0, y1] = P.box;
-      plt.clear();
-      plt.axes({ xLabel: 'y₁', yLabel: 'y₂' });
-      const poly = polygon(P);
-      if (st.key === 'C') {
-        // неограниченная область: обрезаем большим квадратом
-        const big = { c: P.c, A: P.A.concat([[1, 0], [0, 1]]), b: P.b.concat([x1 + 5, y1 + 5]) };
-        plt.polygon(polygon(big), 'poly', 'main');
-      } else plt.polygon(poly, 'poly', 'main');
-      const pts = st.hist.map(point);
-      const cur = pts[pts.length - 1];
-      const v = P.c[0] * cur[0] + P.c[1] * cur[1];
-      // линия уровня c·y = v
-      const [c1, c2] = P.c;
-      if (Math.abs(c2) > 1e-12) plt.seg(x0 - 5, (v - c1 * (x0 - 5)) / c2, x1 + 5, (v - c1 * (x1 + 5)) / c2, 'curve warm dash', 'main');
-      if (pts.length > 1) plt.path(pts, 'path-line', 'main');
-      pts.slice(0, -1).forEach((p) => plt.dot(p[0], p[1], 'hollow small', 4));
-      plt.dot(cur[0], cur[1], 'accent', 6);
-      ro.set('k', String(st.hist.length - 1));
-      ro.set('p', U.pt(cur[0], cur[1], 2), 'accent');
-      ro.set('v', U.fmt(v, 3), 'warm');
-      fig.note.className = 'fig-note' + (st.cls || '');
-      fig.note.textContent = st.msg;
+      PP.build();
+      PD.build();
+      const g = st.g;
+      // прямая задача С: Ay + b ≤ 0, y ≥ 0, min g·y
+      const p = PP.p;
+      p.clear('main');
+      const CP = cons(DA, DB);
+      region(p, CP);
+      DA.forEach((r, i) => line(p, [r[0], r[1], DB[i]], 'curve faint thin', 'main'));
+      const rp = solve(CP, g);
+      // двойственная С*: tA z + c ≥ 0, z ≥ 0, max b·z  ⇔  min (−b)·z при −tA z − c ≤ 0
+      const q = PD.p;
+      q.clear('main');
+      const CD = [[-DA[0][0], -DA[1][0], -g[0]], [-DA[0][1], -DA[1][1], -g[1]], [-1, 0, 0], [0, -1, 0]];
+      region(q, CD);
+      CD.slice(0, 2).forEach((c) => line(q, c, 'curve faint thin', 'main'));
+      const rd = solve(CD, [-DB[0], -DB[1]]);
+      const y = rp.pts[0];
+      const z = rd.pts[0];
+      const pv = rp.val;
+      const dv = -rd.val;
+      line(p, [g[0], g[1], -pv], 'curve accent', 'main');
+      line(q, [DB[0], DB[1], -dv], 'curve accent', 'main');
+      p.dot(y[0], y[1], 'warm');
+      q.dot(z[0], z[1], 'warm');
+      const x = [DA[0][0] * z[0] + DA[1][0] * z[1] + g[0], DA[0][1] * z[0] + DA[1][1] * z[1] + g[1]];
+      ro.set('pv', f2(pv), 'accent');
+      ro.set('dv', f2(dv), 'accent');
+      ro.set('y', U.pt(cl(y[0]), cl(y[1]), 2), 'warm');
+      ro.set('z', U.pt(cl(z[0]), cl(z[1]), 2), 'warm');
+      ro.set('x', U.pt(cl(x[0]), cl(x[1]), 2));
+      ro.set('xy', f2(x[0] * y[0]) + U.sep() + ' ' + f2(x[1] * y[1]));
+      fig.note.className = 'fig-note ok';
+      fig.note.textContent = T.eq(f2(pv));
     }
-    restart();
+    draw();
     window.addEventListener('resize', () => {
-      const W = U.clamp(Math.round(plotBox.clientWidth || 640), 300, 640);
-      if (W !== pw) draw();
+      const w1 = U.clamp(Math.round(hostP.clientWidth || 720), 280, 720);
+      if (w1 !== PP.w) draw();
     });
   });
 })();

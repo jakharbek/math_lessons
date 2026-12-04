@@ -1,74 +1,76 @@
-/* Урок 7.67 «Кольцо полиномов» (Куликов, гл. 14, § 1):
- * рисунок 1 «Умножение полиномов — свёртка» — таблица произведений a_i·b_j; коэффициент c_k произведения —
- *   сумма антидиагонали i + j = k (ползунок «номер k»); кольцо коэффициентов Z, Z_4 или Z_6: в кольце с
- *   делителями нуля старший коэффициент a_m·b_n может обратиться в нуль (предложения 1.6, 1.7);
- * рисунок 2 «Деление на x − c по схеме Горнера» — нижняя строка b_k = a_k + c·b_{k+1} заполняется по шагу
- *   (кнопки «Шаг», «Заново»), последнее число — остаток f(c) (теорема Безу 1.10); график f и точка (c, f(c)). */
+/* Урок 7.67 «Наибольший общий делитель. Наименьшее общее кратное» (Куликов, гл. 13, § 4):
+ * рисунок 1 «Делители, НОД и НОК» — решётка делителей числа N (диаграмма Хассе); для выбранных a и b
+ *   синим выделены общие делители (это ровно делители НОД, предложение 4.1), оранжевым — общие кратные
+ *   среди делителей N (это кратные НОК, предложение 4.8);
+ * рисунок 2 «Алгоритм Евклида в кольце целых гауссовых чисел» — деление с остатком x = yq + r на решётке Z[i]
+ *   (кнопки «Шаг», «Заново»): q — ближайшая к x/y точка решётки, |r| < |y|; последний ненулевой остаток — НОД,
+ *   и он линейно выражается через a и b (теорема 4.4). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
-  const H = MC.h;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Умножение полиномов — свёртка последовательностей коэффициентов',
-      t2: 'Деление на $x - c$ по схеме Горнера: остаток равен $f(c)$',
-      aria1: 'Коэффициенты произведения c_k: высота столбика — значение c_k',
-      aria2: 'График полинома f и точка с абсциссой c',
-      ring: 'кольцо коэффициентов', pair: 'пара $a$, $b$', k: 'номер $k$', poly: 'полином', c: '$c$',
+      t1: 'Общие делители — делители НОД, общие кратные — кратные НОК',
+      t2: 'Алгоритм Евклида в кольце целых гауссовых чисел $\\mathbf{Z}[i]$',
+      aria1: 'Диаграмма делителей числа N: точки — делители, отрезки — умножение на простое число',
+      aria2: 'Решётка целых гауссовых чисел, делимое, делитель, его кратные и остаток',
+      N: 'число $N$', a: 'элемент $a$', b: 'элемент $b$', pair: 'пара $a$, $b$',
       step: 'Шаг', reset: 'Заново',
-      dega: '$\\deg a$', degb: '$\\deg b$', degab: '$\\deg(ab)$', ck: '$c_k$',
-      fc: '$f(c)$', q: 'частное $q$', stepN: 'шаг',
-      top: 'коэффициенты $f$', bottom: 'схема Горнера', first: 'старший коэффициент сносится вниз:',
-      convNote: (k, terms, ck, prod, mod, dab, sum) => '$c_{' + k + '} = ' + terms + ' = ' + ck + '$' + (mod ? ' (по модулю ' + mod + ')' : '') + '. Произведение: $ab = ' + prod + '$. '
-        + (dab === sum ? '$\\deg(ab) = ' + dab + ' = \\deg a + \\deg b$.' : 'Старший коэффициент $a_mb_n$ равен нулю в $\\mathfrak{Z}_{' + mod + '}$: $\\deg(ab) = ' + dab + ' &lt; ' + sum + ' = \\deg a + \\deg b$ — в кольце есть делители нуля (предложение 1.6), а предложение 1.7 требует области целостности.'),
-      hStart: (f, c) => 'Делим $f = ' + f + '$ на $' + xc(c) + '$. Верхняя строка — коэффициенты $f$ от старшего к младшему. Нажмите «Шаг».',
-      hStep: (k, a, c, prev, b) => 'Новая клетка: ' + (prev === null ? T.first + ' $' + a + '$.' : '$' + a + ' + (' + c + ') \\cdot (' + prev + ') = ' + b + '$.'),
-      hDone: (f, c, q, r) => 'Готово: $' + f + ' = (' + xc(c) + ')(' + q + ') + (' + r + ')$, и остаток $' + r + ' = f(' + c + ')$ (теорема Безу). ' + (r === '0' ? 'Остаток нулевой: $' + c + '$ — корень $f$, и $' + xc(c) + '$ делит $f$ (теорема 1.11).' : 'Остаток ненулевой: $' + c + '$ — не корень $f$.'),
+      gcd: 'НОД', lcm: 'НОК', cd: 'общих делителей', prod: 'НОД · НОК = ab',
+      k: 'шаг', q: 'частное $q$', r: 'остаток $r$', norms: '$N(r)$ / $N(y)$',
+      latNote: (a, b, g, l, cds, cms, N) => 'Общие делители $' + a + '$ и $' + b + '$: ' + cds + ' — ровно делители $\\text{НОД} = ' + g + '$ (предложение 4.1). '
+        + (l <= N ? 'Общие кратные среди делителей $' + N + '$: ' + cms + ' — кратные $\\text{НОК} = ' + l + '$ (предложение 4.8). ' : '$\\text{НОК} = ' + l + '$ не делит $' + N + '$, поэтому общих кратных на диаграмме нет. ')
+        + 'Проверка предложения 4.14: $' + g + ' \\cdot ' + l + ' = ' + a + ' \\cdot ' + b + '$.',
+      gStart: (a, b) => 'Начало: $a = ' + a + '$ (синяя точка), $b = ' + b + '$ (оранжевая). Нажмите «Шаг»: разделим $a$ на $b$ с остатком.',
+      gStep: (x, y, q, r, nr, ny) => '$' + x + ' = (' + y + ')(' + q + ') + (' + r + ')$. Частное $q$ — точка решётки, ближайшая к $x/y$; оранжевые линии — кратные $y$, синяя стрелка — остаток $r$ от $yq$ до $x$: $N(r) = ' + nr + ' &lt; N(y) = ' + ny + '$.',
+      gDone: (g, assoc, la, lb, a, b) => 'Остаток стал $0$: последний ненулевой остаток $' + g + '$ — наибольший общий делитель, вместе с ассоциированными ' + assoc + '. Теорема 4.4: $(' + la + ')(' + a + ') + (' + lb + ')(' + b + ') = ' + g + '$.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Multiplying polynomials is convolving their coefficient sequences',
-      t2: 'Dividing by $x - c$ with Horner’s scheme: the remainder is $f(c)$',
-      aria1: 'Coefficients c_k of the product: the bar height is c_k',
-      aria2: 'Graph of the polynomial f and the point with abscissa c',
-      ring: 'coefficient ring', pair: 'pair $a$, $b$', k: 'index $k$', poly: 'polynomial', c: '$c$',
+      t1: 'Common divisors are the divisors of the GCD, common multiples are the multiples of the LCM',
+      t2: 'The Euclidean algorithm in the ring of Gaussian integers $\\mathbf{Z}[i]$',
+      aria1: 'Divisor diagram of N: points are divisors, segments are multiplication by a prime',
+      aria2: 'The lattice of Gaussian integers with the dividend, the divisor, its multiples and the remainder',
+      N: 'number $N$', a: 'element $a$', b: 'element $b$', pair: 'pair $a$, $b$',
       step: 'Step', reset: 'Reset',
-      dega: '$\\deg a$', degb: '$\\deg b$', degab: '$\\deg(ab)$', ck: '$c_k$',
-      fc: '$f(c)$', q: 'quotient $q$', stepN: 'step',
-      top: 'coefficients of $f$', bottom: 'Horner’s scheme', first: 'the leading coefficient is carried down:',
-      convNote: (k, terms, ck, prod, mod, dab, sum) => '$c_{' + k + '} = ' + terms + ' = ' + ck + '$' + (mod ? ' (mod ' + mod + ')' : '') + '. The product: $ab = ' + prod + '$. '
-        + (dab === sum ? '$\\deg(ab) = ' + dab + ' = \\deg a + \\deg b$.' : 'The leading coefficient $a_mb_n$ is zero in $\\mathfrak{Z}_{' + mod + '}$: $\\deg(ab) = ' + dab + ' &lt; ' + sum + ' = \\deg a + \\deg b$ — the ring has zero divisors (Proposition 1.6), and Proposition 1.7 needs an integral domain.'),
-      hStart: (f, c) => 'We divide $f = ' + f + '$ by $' + xc(c) + '$. The top row holds the coefficients of $f$ from the highest to the lowest. Press “Step”.',
-      hStep: (k, a, c, prev, b) => 'New cell: ' + (prev === null ? T.first + ' $' + a + '$.' : '$' + a + ' + (' + c + ') \\cdot (' + prev + ') = ' + b + '$.'),
-      hDone: (f, c, q, r) => 'Done: $' + f + ' = (' + xc(c) + ')(' + q + ') + (' + r + ')$, and the remainder $' + r + ' = f(' + c + ')$ (Bézout’s theorem). ' + (r === '0' ? 'The remainder is zero: $' + c + '$ is a root of $f$, and $' + xc(c) + '$ divides $f$ (Theorem 1.11).' : 'The remainder is nonzero: $' + c + '$ is not a root of $f$.'),
+      gcd: 'GCD', lcm: 'LCM', cd: 'common divisors', prod: 'GCD · LCM = ab',
+      k: 'step', q: 'quotient $q$', r: 'remainder $r$', norms: '$N(r)$ / $N(y)$',
+      latNote: (a, b, g, l, cds, cms, N) => 'Common divisors of $' + a + '$ and $' + b + '$: ' + cds + ', exactly the divisors of $\\gcd = ' + g + '$ (Proposition 4.1). '
+        + (l <= N ? 'Common multiples among the divisors of $' + N + '$: ' + cms + ', the multiples of $\\operatorname{lcm} = ' + l + '$ (Proposition 4.8). ' : '$\\operatorname{lcm} = ' + l + '$ does not divide $' + N + '$, so the diagram has no common multiples. ')
+        + 'Check of Proposition 4.14: $' + g + ' \\cdot ' + l + ' = ' + a + ' \\cdot ' + b + '$.',
+      gStart: (a, b) => 'Start: $a = ' + a + '$ (blue point), $b = ' + b + '$ (orange). Press “Step” to divide $a$ by $b$ with remainder.',
+      gStep: (x, y, q, r, nr, ny) => '$' + x + ' = (' + y + ')(' + q + ') + (' + r + ')$. The quotient $q$ is the lattice point nearest to $x/y$; the orange lines are the multiples of $y$, the blue arrow is the remainder $r$ from $yq$ to $x$: $N(r) = ' + nr + ' &lt; N(y) = ' + ny + '$.',
+      gDone: (g, assoc, la, lb, a, b) => 'The remainder is $0$: the last nonzero remainder $' + g + '$ is a greatest common divisor, together with its associates ' + assoc + '. Theorem 4.4: $(' + la + ')(' + a + ') + (' + lb + ')(' + b + ') = ' + g + '$.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Polinomlarni ko‘paytirish — koeffitsiyentlar ketma-ketliklarining o‘rami',
-      t2: '$x - c$ ga Gorner sxemasi bo‘yicha bo‘lish: qoldiq $f(c)$ ga teng',
-      aria1: 'Ko‘paytma koeffitsiyentlari c_k: ustun balandligi — c_k qiymati',
-      aria2: 'f polinom grafigi va abssissasi c bo‘lgan nuqta',
-      ring: 'koeffitsiyentlar halqasi', pair: '$a$, $b$ juftlik', k: '$k$ raqam', poly: 'polinom', c: '$c$',
+      t1: 'Umumiy bo‘luvchilar — EKUB bo‘luvchilari, umumiy karralilar — EKUK karralilari',
+      t2: 'Butun gauss sonlari halqasi $\\mathbf{Z}[i]$ da Yevklid algoritmi',
+      aria1: 'N sonining bo‘luvchilari diagrammasi: nuqtalar — bo‘luvchilar, kesmalar — tub songa ko‘paytirish',
+      aria2: 'Butun gauss sonlari panjarasi, bo‘linuvchi, bo‘luvchi, uning karralilari va qoldiq',
+      N: '$N$ son', a: '$a$ element', b: '$b$ element', pair: '$a$, $b$ juftlik',
       step: 'Qadam', reset: 'Qaytadan',
-      dega: '$\\deg a$', degb: '$\\deg b$', degab: '$\\deg(ab)$', ck: '$c_k$',
-      fc: '$f(c)$', q: '$q$ bo‘linma', stepN: 'qadam',
-      top: '$f$ koeffitsiyentlari', bottom: 'Gorner sxemasi', first: 'bosh koeffitsiyent pastga tushiriladi:',
-      convNote: (k, terms, ck, prod, mod, dab, sum) => '$c_{' + k + '} = ' + terms + ' = ' + ck + '$' + (mod ? ' (' + mod + ' modul bo‘yicha)' : '') + '. Ko‘paytma: $ab = ' + prod + '$. '
-        + (dab === sum ? '$\\deg(ab) = ' + dab + ' = \\deg a + \\deg b$.' : '$\\mathfrak{Z}_{' + mod + '}$ da bosh koeffitsiyent $a_mb_n$ nolga teng: $\\deg(ab) = ' + dab + ' &lt; ' + sum + ' = \\deg a + \\deg b$ — halqada nolning bo‘luvchilari bor (1.6-taklif), 1.7-taklif esa butunlik sohasini talab qiladi.'),
-      hStart: (f, c) => '$f = ' + f + '$ ni $' + xc(c) + '$ ga bo‘lamiz. Yuqori qator — $f$ koeffitsiyentlari kattasidan kichigiga. «Qadam» tugmasini bosing.',
-      hStep: (k, a, c, prev, b) => 'Yangi katak: ' + (prev === null ? T.first + ' $' + a + '$.' : '$' + a + ' + (' + c + ') \\cdot (' + prev + ') = ' + b + '$.'),
-      hDone: (f, c, q, r) => 'Tayyor: $' + f + ' = (' + xc(c) + ')(' + q + ') + (' + r + ')$, qoldiq $' + r + ' = f(' + c + ')$ (Bezu teoremasi). ' + (r === '0' ? 'Qoldiq nol: $' + c + '$ — $f$ ning ildizi, $' + xc(c) + '$ esa $f$ ni bo‘ladi (1.11-teorema).' : 'Qoldiq noldan farqli: $' + c + '$ — $f$ ning ildizi emas.'),
+      gcd: 'EKUB', lcm: 'EKUK', cd: 'umumiy bo‘luvchilar', prod: 'EKUB · EKUK = ab',
+      k: 'qadam', q: '$q$ bo‘linma', r: '$r$ qoldiq', norms: '$N(r)$ / $N(y)$',
+      latNote: (a, b, g, l, cds, cms, N) => '$' + a + '$ va $' + b + '$ ning umumiy bo‘luvchilari: ' + cds + ' — aynan $\\text{EKUB} = ' + g + '$ ning bo‘luvchilari (4.1-taklif). '
+        + (l <= N ? '$' + N + '$ bo‘luvchilari orasidagi umumiy karralilar: ' + cms + ' — $\\text{EKUK} = ' + l + '$ ning karralilari (4.8-taklif). ' : '$\\text{EKUK} = ' + l + '$ soni $' + N + '$ ni bo‘lmaydi, shuning uchun diagrammada umumiy karralilar yo‘q. ')
+        + '4.14-taklifni tekshirish: $' + g + ' \\cdot ' + l + ' = ' + a + ' \\cdot ' + b + '$.',
+      gStart: (a, b) => 'Boshlanishi: $a = ' + a + '$ (ko‘k nuqta), $b = ' + b + '$ (to‘q sariq). «Qadam» tugmasini bosing: $a$ ni $b$ ga qoldiqli bo‘lamiz.',
+      gStep: (x, y, q, r, nr, ny) => '$' + x + ' = (' + y + ')(' + q + ') + (' + r + ')$. $q$ bo‘linma — $x/y$ ga eng yaqin panjara nuqtasi; to‘q sariq chiziqlar — $y$ ning karralilari, ko‘k strelka — $yq$ dan $x$ gacha $r$ qoldiq: $N(r) = ' + nr + ' &lt; N(y) = ' + ny + '$.',
+      gDone: (g, assoc, la, lb, a, b) => 'Qoldiq $0$ bo‘ldi: oxirgi noldan farqli qoldiq $' + g + '$ — eng katta umumiy bo‘luvchi, unga assotsiirlanganlar bilan birga: ' + assoc + '. 4.4-teorema: $(' + la + ')(' + a + ') + (' + lb + ')(' + b + ') = ' + g + '$.',
     },
   });
 
   const setNote = (el, str) => el.replaceChildren(F.rich(str.replace(/&lt;/g, '<')));
-  const mod = (v, n) => (n ? ((v % n) + n) % n : v);
-  const width = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
-  const num = (v) => String(v).replace('-', '−');
-  const xc = (c) => (c === 0 ? 'x' : c > 0 ? 'x - ' + c : 'x + ' + -c);
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a;
+  };
   function onResize(fn) {
     let rt = 0;
     window.addEventListener('resize', () => {
@@ -76,134 +78,114 @@
       rt = setTimeout(fn, 120);
     });
   }
-  /** Запись полинома по коэффициентам c[0], c[1], … (младшие первыми) в TeX. */
-  function tex(c) {
-    let s = '';
-    for (let i = c.length - 1; i >= 0; i--) {
-      const v = c[i];
-      if (!v) continue;
-      const mon = i === 0 ? '' : i === 1 ? 'x' : 'x^{' + i + '}';
-      const abs = Math.abs(v);
-      const body = (abs === 1 && i > 0 ? '' : String(abs)) + mon;
-      if (!s) s = (v < 0 ? '-' : '') + body;
-      else s += (v < 0 ? ' - ' : ' + ') + body;
-    }
-    return s || '0';
+  const width = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+
+  /* ------------------- Рисунок 1: решётка делителей ------------------- */
+  const PR = [2, 3, 5];
+  function expo(n) {
+    return PR.map((p) => {
+      let e = 0;
+      while (n % p === 0) {
+        n /= p;
+        e++;
+      }
+      return e;
+    });
   }
-  const deg = (c) => {
-    for (let i = c.length - 1; i >= 0; i--) if (c[i]) return i;
-    return -1;
-  };
+  function divisors(N) {
+    const out = [];
+    for (let d = 1; d <= N; d++) if (N % d === 0) out.push(d);
+    return out;
+  }
 
-  /* ------------------- Рисунок 1: свёртка ------------------- */
-  const PAIRS = [
-    { a: [1, 2, 3], b: [4, 5] },
-    { a: [1, 2], b: [1, 3] },
-    { a: [1, 2], b: [1, 2] },
-  ];
-
-  MC.widget('poly-product', (el, cfg) => {
+  MC.widget('divisor-lattice', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    let pi = cfg.pair || 0;
-    let n = 0; // 0 — кольцо Z
-    let k = 1;
-    const segR = F.seg([{ value: 0, label: '$\\mathfrak{Z}$' }, { value: 4, label: '$\\mathfrak{Z}_4$' }, { value: 6, label: '$\\mathfrak{Z}_6$' }], n, (v) => {
-      n = v;
-      draw();
-    }, T.ring);
-    const segP = F.seg(PAIRS.map((P, i) => ({ value: i, label: '$(' + tex(P.a) + ')(' + tex(P.b) + ')$' })), pi, (v) => {
-      pi = v;
-      draw();
-    }, T.pair);
-    const sK = F.slider({ label: T.k, min: 0, max: 3, step: 1, value: k, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      k = Math.round(v);
+    let N = cfg.N || 72;
+    let divs = divisors(N);
+    let a = cfg.a || 12;
+    let b = cfg.b || 18;
+    const fmtD = (v) => String(divs[Math.round(v)]);
+    const sA = F.slider({ label: T.a, min: 0, max: divs.length - 1, step: 1, value: divs.indexOf(a), fmt: fmtD, oninput: (v) => {
+      a = divs[Math.round(v)];
       draw();
     } });
-    fig.controls.append(segR.el, segP.el, sK.el);
+    const sB = F.slider({ label: T.b, min: 0, max: divs.length - 1, step: 1, value: divs.indexOf(b), fmt: fmtD, oninput: (v) => {
+      b = divs[Math.round(v)];
+      draw();
+    } });
+    const segN = F.seg([{ value: 72, label: '$72 = 2^3 \\cdot 3^2$' }, { value: 360, label: '$360 = 2^3 \\cdot 3^2 \\cdot 5$' }], N, (v) => {
+      N = v;
+      divs = divisors(N);
+      if (N % a) a = 12;
+      if (N % b) b = 18;
+      [sA, sB].forEach((s) => (s.input.max = String(divs.length - 1)));
+      sA.set(divs.indexOf(a));
+      sB.set(divs.indexOf(b));
+      draw();
+    }, T.N);
+    fig.controls.append(segN.el, sA.el, sB.el);
     const ro = F.readout(fig.readout, [
-      { key: 'da', label: T.dega },
-      { key: 'db', label: T.degb },
-      { key: 'dab', label: T.degab },
-      { key: 'ck', label: T.ck },
+      { key: 'g', label: T.gcd },
+      { key: 'l', label: T.lcm },
+      { key: 'c', label: T.cd },
+      { key: 'p', label: T.prod },
     ]);
-    const box = H('div', { class: 'table-wrap' });
-    const gbox = H('div');
-    fig.plot.append(box, gbox);
+
     let plot = null;
     let key = '';
-    function build(L, top) {
+    const pos = (d) => {
+      const [e2, e3, e5] = expo(d);
+      return [e2 + 0.55 * e5, e3 + 0.72 * e5];
+    };
+    function build() {
       const W = width(fig);
-      const k2 = W + ':' + L + ':' + top;
-      if (k2 === key && plot) return plot;
-      key = k2;
-      gbox.replaceChildren();
-      plot = new MC.Plot(gbox, { width: W, height: Math.round(Math.min(W * 0.4, 220)), x: [-0.6, L - 0.4], y: [0, top], label: T.aria1 });
+      const has5 = N % 5 === 0;
+      const H = Math.round(Math.min(W * (has5 ? 0.78 : 0.7), 400));
+      const k = W + ':' + N;
+      if (k === key && plot) return plot;
+      key = k;
+      fig.plot.replaceChildren();
+      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [-0.45, (has5 ? 3.55 : 3) + 0.55], y: [-0.4, (has5 ? 2.72 : 2) + 0.4], label: T.aria1, margin: { l: 6, r: 6, t: 6, b: 6 } });
       return plot;
     }
 
     function draw() {
-      const P = PAIRS[pi];
-      const a = P.a.map((v) => mod(v, n));
-      const b = P.b.map((v) => mod(v, n));
-      const L = a.length + b.length - 1;
-      sK.input.max = String(L - 1);
-      if (k > L - 1) {
-        k = L - 1;
-        sK.set(k);
-      }
-      const c = [];
-      for (let s = 0; s < L; s++) {
-        let t = 0;
-        for (let i = 0; i < a.length; i++) {
-          const j = s - i;
-          if (j >= 0 && j < b.length) t += a[i] * b[j];
-        }
-        c.push(mod(t, n));
-      }
-      const blue = { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: '600' };
-      const orange = { background: 'var(--warm-soft)', color: 'var(--warm)', fontWeight: '600' };
-      const base = { width: 'auto', minWidth: '44px', padding: '0 6px' };
-      const rows = [];
-      const head = [H('th', { style: base }, F.rich('$a_i \\backslash b_j$'))];
-      b.forEach((v, j) => head.push(H('th', { style: base }, F.rich('$b_{' + j + '} = ' + v + '$'))));
-      rows.push(H('tr', null, head));
-      const lastA = a.length - 1;
-      const lastB = b.length - 1;
-      a.forEach((v, i) => {
-        const cells = [H('th', { style: base }, F.rich('$a_{' + i + '} = ' + v + '$'))];
-        b.forEach((w, j) => {
-          const p = mod(v * w, n);
-          let st = {};
-          if (i + j === k) st = blue;
-          else if (i === lastA && j === lastB && n && p === 0) st = orange;
-          cells.push(H('td', { style: Object.assign({}, base, st) }, String(p)));
-        });
-        rows.push(H('tr', null, cells));
-      });
-      const cRow = [H('th', { style: base }, F.rich('$c_k$'))];
-      c.forEach((v, s) => cRow.push(H('td', { style: Object.assign({}, base, s === k ? blue : {}) }, F.rich('$c_{' + s + '} = ' + v + '$'))));
-      box.replaceChildren(H('table', { class: 'optable', 'aria-label': T.t1.replace(/\$/g, '') }, rows), H('table', { class: 'optable', style: { marginTop: '10px' } }, [H('tr', null, cRow)]));
-      const top = Math.max(4, Math.ceil(Math.max(...c) * 1.2));
-      const p = build(L, top);
+      const p = build();
       p.clear();
-      p.axes({ xTicks: c.map((_, s) => s), yCount: 4, xLabel: 'k', zero: true });
-      c.forEach((v, s) => {
-        p.seg(s, 0, s, v, s === k ? 'curve accent' : 'curve');
-        p.dot(s, v, s === k ? 'accent' : 'hollow', 5);
-      });
-      const terms = [];
-      for (let i = 0; i < a.length; i++) {
-        const j = k - i;
-        if (j >= 0 && j < b.length) terms.push(a[i] + ' \\cdot ' + b[j]);
+      const g = gcd(a, b);
+      const l = (a / g) * b;
+      const isCD = (d) => a % d === 0 && b % d === 0;
+      const isCM = (d) => d % a === 0 && d % b === 0;
+      // рёбра: d — d·p
+      for (const d of divs) {
+        for (const q of PR) {
+          const e = d * q;
+          if (N % e) continue;
+          const [x1, y1] = pos(d);
+          const [x2, y2] = pos(e);
+          let cls = 'curve faint thin';
+          if (isCD(d) && isCD(e)) cls = 'curve accent';
+          else if (isCM(d) && isCM(e)) cls = 'curve warm';
+          p.seg(x1, y1, x2, y2, cls);
+        }
       }
-      const da = deg(a);
-      const db = deg(b);
-      const dab = deg(c);
-      ro.set('da', String(da));
-      ro.set('db', String(db));
-      ro.set('dab', dab < 0 ? '—' : String(dab), dab < da + db ? 'warm' : '');
-      ro.set('ck', String(c[k]), 'accent');
-      setNote(fig.note, T.convNote(k, terms.join(' + '), c[k], tex(c), n, dab, da + db));
+      const W = width(fig);
+      const small = W < 460;
+      for (const d of divs) {
+        const [x, y] = pos(d);
+        if (d === a || d === b) p.dot(x, y, 'hollow', small ? 9 : 11);
+        const cls = isCD(d) ? 'accent' : isCM(d) ? 'warm' : 'hollow';
+        p.dot(x, y, cls, small ? 4.5 : 5.5);
+        const ink = d === a || d === b || d === g || d === l;
+        p.text(x, y, String(d), 'lbl' + (isCD(d) ? ' accent' : isCM(d) ? ' warm' : '') + (ink && !isCD(d) && !isCM(d) ? ' ink' : ''), { dx: small ? 7 : 9, dy: small ? -6 : -8 });
+      }
+      const cds = divs.filter(isCD);
+      const cms = divs.filter(isCM);
+      ro.set('g', String(g));
+      ro.set('l', String(l));
+      ro.set('c', String(cds.length));
+      ro.set('p', g * l + ' = ' + a * b);
+      setNote(fig.note, T.latNote(a, b, g, l, cds.join(', '), cms.join(', '), N));
     }
     draw();
     onResize(() => {
@@ -212,27 +194,61 @@
     });
   });
 
-  /* ------------------- Рисунок 2: схема Горнера ------------------- */
-  // коэффициенты от старшего к младшему
-  const POLYS = [[1, 0, -2, 5], [1, -6, 11, -6], [2, -3, 0, 4]];
-  const evalP = (A, x) => A.reduce((s, v) => s * x + v, 0);
+  /* ------------------- Рисунок 2: алгоритм Евклида в Z[i] ------------------- */
+  const gm = (x, y) => [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]];
+  const gs = (x, y) => [x[0] - y[0], x[1] - y[1]];
+  const gn = (x) => x[0] * x[0] + x[1] * x[1];
+  const nearest = (num, n) => Math.floor((2 * num + n) / (2 * n)); // ближайшее целое к num/n, n > 0
+  function gdiv(x, y) {
+    const n = gn(y);
+    const t = gm(x, [y[0], -y[1]]);
+    const q = [nearest(t[0], n), nearest(t[1], n)];
+    return { q, r: gs(x, gm(y, q)) };
+  }
+  /** Запись гауссова числа: tex — для формул ($…$), txt — для табло (минус «−»). */
+  function gstr(z, txt) {
+    const [x, y] = z;
+    const minus = txt ? '−' : '-';
+    if (y === 0) return (x < 0 ? minus : '') + Math.abs(x);
+    const im = (Math.abs(y) === 1 ? '' : String(Math.abs(y))) + 'i';
+    if (x === 0) return (y < 0 ? minus : '') + im;
+    return (x < 0 ? minus : '') + Math.abs(x) + (y < 0 ? ' ' + minus + ' ' : ' + ') + im;
+  }
+  function euclid(a, b) {
+    const steps = [];
+    let x = a;
+    let y = b;
+    let s0 = [1, 0];
+    let s1 = [0, 0];
+    let t0 = [0, 0];
+    let t1 = [1, 0];
+    while (y[0] !== 0 || y[1] !== 0) {
+      const { q, r } = gdiv(x, y);
+      steps.push({ x, y, q, r });
+      [s0, s1] = [s1, gs(s0, gm(q, s1))];
+      [t0, t1] = [t1, gs(t0, gm(q, t1))];
+      x = y;
+      y = r;
+    }
+    return { steps, g: x, la: s0, lb: t0 };
+  }
+  const PAIRS = [
+    { a: [11, 3], b: [1, 8] },
+    { a: [5, 0], b: [3, 1] },
+    { a: [13, 0], b: [5, 1] },
+  ];
 
-  MC.widget('horner', (el, cfg) => {
+  MC.widget('gauss-euclid', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let pi = cfg.poly || 0;
-    let c = cfg.c !== undefined ? cfg.c : 2;
+    let pi = cfg.pair || 0;
     let shown = 0;
-    const low = (A) => A.slice().reverse();
-    const segP = F.seg(POLYS.map((A, i) => ({ value: i, label: '$' + tex(low(A)) + '$' })), pi, (v) => {
+    let run = euclid(PAIRS[pi].a, PAIRS[pi].b);
+    const segP = F.seg(PAIRS.map((P, i) => ({ value: i, label: '$' + gstr(P.a) + ',\\ ' + gstr(P.b) + '$' })), pi, (v) => {
       pi = v;
+      run = euclid(PAIRS[pi].a, PAIRS[pi].b);
       shown = 0;
       draw();
-    }, T.poly);
-    const sC = F.slider({ label: T.c, min: -3, max: 4, step: 1, value: c, fmt: (v) => num(Math.round(v)), oninput: (v) => {
-      c = Math.round(v);
-      shown = 0;
-      draw();
-    } });
+    }, T.pair);
     const bStep = F.button(null, T.step, () => {
       shown++;
       draw();
@@ -241,76 +257,86 @@
       shown = 0;
       draw();
     });
-    fig.controls.append(segP.el, sC.el, H('div', { class: 'ctl' }, bStep, bReset));
+    fig.controls.append(segP.el, MC.h('div', { class: 'ctl' }, bStep, bReset));
     const ro = F.readout(fig.readout, [
-      { key: 's', label: T.stepN },
+      { key: 'k', label: T.k },
       { key: 'q', label: T.q },
-      { key: 'r', label: T.fc },
+      { key: 'r', label: T.r },
+      { key: 'n', label: T.norms },
     ]);
-    const tbox = H('div', { class: 'table-wrap' });
-    const gbox = H('div');
-    fig.plot.append(tbox, gbox);
+
     let plot = null;
     let key = '';
-    function build() {
+    function build(R) {
       const W = width(fig);
-      const Hh = Math.round(Math.min(W * 0.6, 340));
-      if (String(W) === key && plot) return plot;
-      key = String(W);
-      gbox.replaceChildren();
-      plot = new MC.Plot(gbox, { width: W, height: Hh, x: [-3.6, 4.6], y: [-24, 24], label: T.aria2 });
+      const H = Math.round(Math.min(W * 0.8, 440));
+      const k = W + ':' + R;
+      if (k === key && plot) return plot;
+      key = k;
+      fig.plot.replaceChildren();
+      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [-R, R], y: [-R, R], equal: true, label: T.aria2, margin: { l: 6, r: 6, t: 6, b: 6 } });
       return plot;
     }
 
     function draw() {
-      const A = POLYS[pi];
-      const N = A.length;
-      if (shown > N) shown = N;
-      const B = [];
-      for (let i = 0; i < N; i++) B.push(i === 0 ? A[0] : A[i] + c * B[i - 1]);
-      const base = { width: 'auto', minWidth: '44px', padding: '0 6px' };
-      const blue = { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: '600' };
-      const orange = { background: 'var(--warm-soft)', color: 'var(--warm)', fontWeight: '600' };
-      const topRow = [H('th', { style: base }, F.rich(T.top))];
-      A.forEach((v) => topRow.push(H('td', { style: base }, num(v))));
-      const botRow = [H('th', { style: base }, F.rich('$c = ' + c + '$'))];
-      for (let i = 0; i < N; i++) {
-        const vis = i < shown;
-        const st = !vis ? {} : i === N - 1 ? orange : i === shown - 1 ? blue : {};
-        botRow.push(H('td', { style: Object.assign({}, base, st) }, vis ? num(B[i]) : ''));
-      }
-      tbox.replaceChildren(H('table', { class: 'optable', 'aria-label': T.bottom.replace(/\$/g, '') }, [H('tr', null, topRow), H('tr', null, botRow)]));
-
-      const p = build();
+      const st = run.steps;
+      if (shown > st.length) shown = st.length;
+      const cur = shown === 0 ? { x: PAIRS[pi].a, y: PAIRS[pi].b } : st[shown - 1];
+      const x = cur.x;
+      const y = cur.y;
+      const R = Math.max(4, Math.ceil(Math.max(Math.sqrt(gn(x)), Math.sqrt(gn(y))) * 1.25 + 1));
+      const p = build(R);
       p.clear();
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      p.fn((x) => evalP(A, x), 'curve');
-      const fc = evalP(A, c);
-      if (shown >= N) {
-        p.seg(c, 0, c, U.clamp(fc, -24, 24), 'guide');
-        if (Math.abs(fc) <= 24) p.dot(c, fc, 'accent', 6);
-        p.text(c, U.clamp(fc, -22, 22), '(' + num(c) + '; ' + num(fc) + ')', 'lbl accent', { dx: 8, dy: -8 });
-      } else {
-        p.dot(c, 0, 'hollow', 5);
+      const [x0, x1] = p.xd;
+      const [y0, y1] = p.yd;
+      // решётка Z[i]
+      for (let v = Math.ceil(x0); v <= x1; v++) p.seg(v, y0, v, y1, v === 0 ? 'tgrid axisline' : 'tgrid');
+      for (let v = Math.ceil(y0); v <= y1; v++) p.seg(x0, v, x1, v, v === 0 ? 'tgrid axisline' : 'tgrid');
+      p.text(x1, 0, 'Re', 'lbl', { dx: -22, dy: -6 });
+      p.text(0, y1, 'Im', 'lbl', { dx: 6, dy: 16 });
+      // кратные y: прямые y·(t + n i) и y·(n + t i)
+      if (shown > 0) {
+        const ny = Math.sqrt(gn(y));
+        const M = Math.ceil((R * 1.5) / ny) + 1;
+        for (let n = -M; n <= M; n++) {
+          const A = gm(y, [-M, n]);
+          const B = gm(y, [M, n]);
+          p.seg(A[0], A[1], B[0], B[1], 'curve warm thin');
+          const C = gm(y, [n, -M]);
+          const D = gm(y, [n, M]);
+          p.seg(C[0], C[1], D[0], D[1], 'curve warm thin');
+        }
+        const yq = gm(y, cur.q);
+        p.dot(yq[0], yq[1], 'warm', 6);
+        if (cur.r[0] !== 0 || cur.r[1] !== 0) p.arrow(yq[0], yq[1], x[0], x[1], 'accent');
+        if (cur.r[0] !== 0 || cur.r[1] !== 0) p.text(yq[0], yq[1], 'yq', 'lbl warm', { dx: 8, dy: 16 });
       }
-      ro.set('s', shown + ' / ' + N);
-      const fT = tex(low(A));
+      p.dot(y[0], y[1], 'warm', 6);
+      p.text(y[0], y[1], (shown ? 'y = ' : 'b = ') + gstr(y, true), 'lbl warm', { dx: 8, dy: -8 });
+      p.dot(x[0], x[1], 'accent', 6);
+      p.text(x[0], x[1], (shown ? 'x = ' : 'a = ') + gstr(x, true), 'lbl accent', { dx: 8, dy: -8 });
+      p.dot(0, 0, 'hollow', 3.5);
+
+      ro.set('k', shown + ' / ' + st.length);
       if (shown === 0) {
         ro.set('q', '—');
         ro.set('r', '—');
-        setNote(fig.note, T.hStart(fT, c));
-      } else if (shown < N) {
-        ro.set('q', '—');
-        ro.set('r', '—');
-        const i = shown - 1;
-        setNote(fig.note, T.hStep(i, A[i], c, i === 0 ? null : B[i - 1], B[i]));
+        ro.set('n', '—');
+        setNote(fig.note, T.gStart(gstr(PAIRS[pi].a), gstr(PAIRS[pi].b)));
       } else {
-        const qT = tex(low(B.slice(0, N - 1)));
-        ro.set('q', qT.replace(/\^\{(\d)\}/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/-/g, '−'));
-        ro.set('r', num(B[N - 1]), B[N - 1] === 0 ? 'accent' : 'warm');
-        setNote(fig.note, T.hStep(N - 1, A[N - 1], c, B[N - 2], B[N - 1]) + ' ' + T.hDone(fT, c, qT, String(B[N - 1])));
+        ro.set('q', gstr(cur.q, true));
+        ro.set('r', gstr(cur.r, true));
+        ro.set('n', gn(cur.r) + ' / ' + gn(y));
+        const isLast = shown === st.length;
+        if (isLast) {
+          const g = run.g;
+          const assoc = [gm(g, [-1, 0]), gm(g, [0, 1]), gm(g, [0, -1])].map((z) => '$' + gstr(z) + '$').join(', ');
+          setNote(fig.note, T.gStep(gstr(x), gstr(y), gstr(cur.q), gstr(cur.r), gn(cur.r), gn(y)) + ' ' + T.gDone(gstr(g), assoc, gstr(run.la), gstr(run.lb), gstr(PAIRS[pi].a), gstr(PAIRS[pi].b)));
+        } else {
+          setNote(fig.note, T.gStep(gstr(x), gstr(y), gstr(cur.q), gstr(cur.r), gn(cur.r), gn(y)));
+        }
       }
-      bStep.disabled = shown >= N;
+      bStep.disabled = shown >= st.length;
     }
     draw();
     onResize(() => {

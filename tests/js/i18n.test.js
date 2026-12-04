@@ -60,7 +60,7 @@ test('числа: запятая в ru и uz, точка в en; координа
     MC.lang = was;
   }
   assert.equal(MC.util.fmt(2.5), '2,5');
-  assert.equal(course.href('7.7', '../', 'uz'), '../uz/lessons/lesson_7_7/index.html');
+  assert.equal(course.href('7.13', '../', 'uz'), '../uz/lessons/lesson_7_13/index.html');
   assert.equal(course.home('', 'en'), 'en/index.html');
 });
 
@@ -70,8 +70,8 @@ test('наставник: запрос на языке страницы — си
   const en = A.buildMessages({ number: '2.2', title: 'The derivative', part: 'II “Calculus: change”' }, turn, 'en');
   assert.ok(en[0].content.includes('“Math, bone by bone”') && en[0].content.includes('Lesson 2.2 “The derivative” (course part: II “Calculus: change”)'));
   assert.ok(en[1].content.startsWith('Selected fragment of the lesson (section “Secant”):\n“slope”') && en[1].content.endsWith('Student’s question: Why?'));
-  const uz = A.buildMessages({ home: true, title: 'Matematika: mayda detallarigacha', program: ['VII «Kulikov bo‘yicha algebra»: 7.7 Kongruensiya*'] }, [{ role: 'user', text: 'Qaysi darsdan boshlay?' }], 'uz');
-  assert.ok(uz[0].content.includes('kursining bosh sahifasi') && uz[0].content.includes('7.7 Kongruensiya*'));
+  const uz = A.buildMessages({ home: true, title: 'Matematika: mayda detallarigacha', program: ['VII «Kulikov bo‘yicha algebra»: 7.13 Kongruensiya*'] }, [{ role: 'user', text: 'Qaysi darsdan boshlay?' }], 'uz');
+  assert.ok(uz[0].content.includes('kursining bosh sahifasi') && uz[0].content.includes('7.13 Kongruensiya*'));
   assert.ok(uz[1].content.endsWith('O‘quvchining savoli: Qaysi darsdan boshlay?'));
 });
 
