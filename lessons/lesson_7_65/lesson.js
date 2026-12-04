@@ -1,335 +1,264 @@
-/* Урок 7.65 «Кольца главных идеалов» (Куликов, гл. 13, § 3):
- * рисунок 1 «Деление с остатком в кольце гауссовых чисел» — решётка кратных bq, точка a, ближайшее кратное bq,
- *   остаток r = a − bq (стрелка), окружность радиуса |b| вокруг a; кнопки «Шаг Евклида», «Заново»;
- * рисунок 2 «Цепочка главных идеалов в кольце целых чисел» — идеалы (d) ⊇ (n), d | n, по ярусам Ω(d);
- *   выделена одна возрастающая цепочка (n) ⊊ … ⊊ (1); кнопка «Другая цепочка». */
+/* Урок 7.65 «Поле частных области целостности» (Куликов, гл. 13, § 2):
+ * рисунок 1 «Пары ⟨a, b⟩ на решётке» — пара ⟨a, b⟩ кольца Z — точка (b, a); сравнимые пары (ad = bc) лежат
+ *   на одной прямой через начало координат, класс [a, b] — все точки этой прямой (ось b = 0 исключена);
+ * рисунок 2 «Операции не зависят от представителей» — для классов [a, b], [c, d] берутся представители
+ *   ⟨ka, kb⟩, ⟨mc, md⟩; все результаты ⊕ (или ⊙) лежат на одной прямой — одном классе (конгруэнция). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
+  const H = MC.h;
 
+  const fp = (x) => (x < 0 ? '(' + U.fmt(x) + ')' : U.fmt(x));
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Деление с остатком в кольце $\\mathfrak{Z}[i]$ целых гауссовых чисел',
-      t2: 'Возрастающая цепочка главных идеалов в кольце $\\mathfrak{Z}$',
-      aria1: 'Решётка кратных числа b на комплексной плоскости, точка a, ближайшее кратное bq и остаток r',
-      aria2: 'Главные идеалы (d), содержащие идеал (n), расположенные ярусами, и выделенная цепочка от (n) до (1)',
-      ar: 'Re $a$', ai: 'Im $a$', br: 'Re $b$', bi: 'Im $b$', n: 'число $n$',
-      step: 'Шаг Евклида', reset: 'Заново', other: 'Другая цепочка',
-      q: '$q$', r: '$r = a - bq$', hr: '$h(r)$', hb: '$h(b)$', ab: '$a/b = \\sigma + \\tau i$',
-      omega: 'шагов $\\Omega(n)$', tau: 'идеалов $(d) \\supseteq (n)$', fact: 'разложение',
-      zero: 'Выберите $b \\neq 0$: на нуль не делят (условие $(\\alpha)$ требует $b \\neq 0$).',
-      div: (a, b, q, r, hr, hb) => '$' + a + ' = (' + b + ')(' + q + ') + (' + r + ')$, $h(r) = ' + hr + ' &lt; h(b) = ' + hb + '$. Синие точки — кратные $bq$, оранжевая стрелка — остаток от ближайшего кратного до $a$; пунктирная окружность радиуса $|b|$ с центром $a$ содержит это кратное.',
-      done: (g, k) => 'Остаток $0$ на шаге ' + k + '. Последний ненулевой остаток $' + g + '$ — общий делитель исходных чисел, который делится на любой их общий делитель (наибольший общий делитель, § 4).',
-      hist: 'Шаги: ',
-      chain: (list, n, f) => '$' + list + '$. Каждое звено получено делением на простой множитель; цепочка обрывается на $(1)$ (предложение 3.12), а множители по пути дают разложение $' + n + ' = ' + f + '$ (теорема 3.13).',
-      prime: (n) => '$' + n + '$ — простое: между $(' + n + ')$ и $(1)$ нет других идеалов, цепочка из двух звеньев.',
-      one: 'При $n = 1$ идеал $(1)$ — всё кольцо, цепочка из одного идеала.',
+      t1: 'Пары $\\langle a, b\\rangle$ на решётке: класс $[a, b]$ — прямая через начало координат',
+      t2: 'Сумма и произведение классов не зависят от выбора представителей',
+      aria1: 'Точки решётки (b, a) с b ≠ 0; прямая через начало координат и точку первой пары; точка второй пары',
+      aria2: 'Результаты операции для всех выбранных представителей: точки (знаменатель, числитель) на одной прямой',
+      p1a: 'числитель $a$', p1b: 'знаменатель $b$', p2c: 'числитель $c$', p2d: 'знаменатель $d$',
+      reduce: 'Сократить', twice: 'Умножить на −2',
+      ad: '$ad$', bc: '$bc$', same: 'сравнимы?', cls: 'класс $[a, b]$', yes: 'да', no: 'нет',
+      bad: (a) => 'Пара $\\langle ' + a + ', 0\\rangle$ не лежит в $K \\times K^*$: знаменатель должен быть ненулевым.',
+      bad2: 'Вторая пара не лежит в $K \\times K^*$: $d = 0$.',
+      eqv: (a, b, c, d, n) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' = ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$. Обе точки на синей прямой. Пар на ней в окне: ' + n + ', и все они представляют один класс.',
+      neq: (a, b, c, d) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\not\\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' \\neq ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$, оранжевая точка не на синей прямой.',
+      op: 'операция', add: '$\\oplus$', mul: '$\\odot$',
+      fa: 'числитель $a$', fb: 'знаменатель $b$', fc: 'числитель $c$', fd: 'знаменатель $d$',
+      k: 'множитель $k$', m: 'множитель $m$',
+      reps: 'представители', res: 'результат', rcls: 'класс',
+      ops: (rep1, rep2, sym, r, cl, n) => '$' + rep1 + ' ' + sym + ' ' + rep2 + ' = ' + r + '$. Все ' + n + ' вариантов представителей ($k, m = \\pm 1, \\pm 2, \\pm 3$) дают точки одной прямой — класс $' + cl + '$.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Division with remainder in the ring $\\mathfrak{Z}[i]$ of Gaussian integers',
-      t2: 'An ascending chain of principal ideals in the ring $\\mathfrak{Z}$',
-      aria1: 'Lattice of multiples of b in the complex plane, the point a, the nearest multiple bq and the remainder r',
-      aria2: 'Principal ideals (d) containing the ideal (n), arranged in levels, with a chain from (n) to (1) highlighted',
-      ar: 'Re $a$', ai: 'Im $a$', br: 'Re $b$', bi: 'Im $b$', n: 'number $n$',
-      step: 'Euclid step', reset: 'Reset', other: 'Another chain',
-      q: '$q$', r: '$r = a - bq$', hr: '$h(r)$', hb: '$h(b)$', ab: '$a/b = \\sigma + \\tau i$',
-      omega: 'steps $\\Omega(n)$', tau: 'ideals $(d) \\supseteq (n)$', fact: 'factorization',
-      zero: 'Choose $b \\neq 0$: one does not divide by zero (condition $(\\alpha)$ requires $b \\neq 0$).',
-      div: (a, b, q, r, hr, hb) => '$' + a + ' = (' + b + ')(' + q + ') + (' + r + ')$, $h(r) = ' + hr + ' &lt; h(b) = ' + hb + '$. Blue points are the multiples $bq$, the orange arrow is the remainder from the nearest multiple to $a$; the dashed circle of radius $|b|$ centred at $a$ contains this multiple.',
-      done: (g, k) => 'Remainder $0$ at step ' + k + '. The last nonzero remainder $' + g + '$ is a common divisor of the original numbers divisible by every common divisor (a greatest common divisor, § 4).',
-      hist: 'Steps: ',
-      chain: (list, n, f) => '$' + list + '$. Each link comes from dividing by a prime factor; the chain stops at $(1)$ (Proposition 3.12), and the factors along the way give the factorization $' + n + ' = ' + f + '$ (Theorem 3.13).',
-      prime: (n) => '$' + n + '$ is prime: there are no other ideals between $(' + n + ')$ and $(1)$, the chain has two links.',
-      one: 'For $n = 1$ the ideal $(1)$ is the whole ring, a chain of one ideal.',
+      t1: 'Pairs $\\langle a, b\\rangle$ on the lattice: the class $[a, b]$ is a line through the origin',
+      t2: 'Sums and products of classes do not depend on the choice of representatives',
+      aria1: 'Lattice points (b, a) with b ≠ 0; the line through the origin and the first pair; the point of the second pair',
+      aria2: 'Results of the operation for all chosen representatives: points (denominator, numerator) on one line',
+      p1a: 'numerator $a$', p1b: 'denominator $b$', p2c: 'numerator $c$', p2d: 'denominator $d$',
+      reduce: 'Reduce', twice: 'Multiply by −2',
+      ad: '$ad$', bc: '$bc$', same: 'equivalent?', cls: 'class $[a, b]$', yes: 'yes', no: 'no',
+      bad: (a) => 'The pair $\\langle ' + a + ', 0\\rangle$ is not in $K \\times K^*$: the denominator must be nonzero.',
+      bad2: 'The second pair is not in $K \\times K^*$: $d = 0$.',
+      eqv: (a, b, c, d, n) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' = ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$. Both points lie on the blue line; it holds ' + n + ' pairs in the window, all representing one class.',
+      neq: (a, b, c, d) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\not\\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' \\neq ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$, the orange point is off the blue line.',
+      op: 'operation', add: '$\\oplus$', mul: '$\\odot$',
+      fa: 'numerator $a$', fb: 'denominator $b$', fc: 'numerator $c$', fd: 'denominator $d$',
+      k: 'multiplier $k$', m: 'multiplier $m$',
+      reps: 'representatives', res: 'result', rcls: 'class',
+      ops: (rep1, rep2, sym, r, cl, n) => '$' + rep1 + ' ' + sym + ' ' + rep2 + ' = ' + r + '$. All ' + n + ' choices of representatives ($k, m = \\pm 1, \\pm 2, \\pm 3$) give points of one line, the class $' + cl + '$.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: '$\\mathfrak{Z}[i]$ butun gauss sonlari halqasida qoldiqli bo‘lish',
-      t2: '$\\mathfrak{Z}$ halqada bosh ideallarning o‘suvchi zanjiri',
-      aria1: 'Kompleks tekislikda b ning karralilari panjarasi, a nuqta, eng yaqin bq karrali va r qoldiq',
-      aria2: '(n) idealni o‘z ichiga olgan (d) bosh ideallar qavatlarda, (n) dan (1) gacha zanjir ajratilgan',
-      ar: 'Re $a$', ai: 'Im $a$', br: 'Re $b$', bi: 'Im $b$', n: '$n$ son',
-      step: 'Yevklid qadami', reset: 'Qaytadan', other: 'Boshqa zanjir',
-      q: '$q$', r: '$r = a - bq$', hr: '$h(r)$', hb: '$h(b)$', ab: '$a/b = \\sigma + \\tau i$',
-      omega: '$\\Omega(n)$ qadam', tau: '$(d) \\supseteq (n)$ ideallar', fact: 'yoyilma',
-      zero: '$b \\neq 0$ ni tanlang: nolga bo‘linmaydi ($(\\alpha)$ shart $b \\neq 0$ ni talab qiladi).',
-      div: (a, b, q, r, hr, hb) => '$' + a + ' = (' + b + ')(' + q + ') + (' + r + ')$, $h(r) = ' + hr + ' &lt; h(b) = ' + hb + '$. Ko‘k nuqtalar — $bq$ karralilar, to‘q sariq strelka — eng yaqin karralidan $a$ gacha qoldiq; markazi $a$, radiusi $|b|$ bo‘lgan punktir aylana shu karralini o‘z ichiga oladi.',
-      done: (g, k) => k + '-qadamda qoldiq $0$. Oxirgi nolmas qoldiq $' + g + '$ — dastlabki sonlarning har qanday umumiy bo‘luvchisiga bo‘linadigan umumiy bo‘luvchisi (eng katta umumiy bo‘luvchi, § 4).',
-      hist: 'Qadamlar: ',
-      chain: (list, n, f) => '$' + list + '$. Har bir bo‘g‘in tub ko‘paytuvchiga bo‘lishdan hosil bo‘ladi; zanjir $(1)$ da tugaydi (3.12-taklif), yo‘ldagi ko‘paytuvchilar esa $' + n + ' = ' + f + '$ yoyilmani beradi (3.13-teorema).',
-      prime: (n) => '$' + n + '$ — tub: $(' + n + ')$ va $(1)$ orasida boshqa ideal yo‘q, zanjir ikki bo‘g‘indan iborat.',
-      one: '$n = 1$ da $(1)$ ideal — butun halqa, bitta idealdan iborat zanjir.',
+      t1: 'Panjaradagi $\\langle a, b\\rangle$ juftlar: $[a, b]$ sinf — koordinatalar boshidan o‘tuvchi to‘g‘ri chiziq',
+      t2: 'Sinflarning yig‘indisi va ko‘paytmasi vakillarni tanlashga bog‘liq emas',
+      aria1: 'b ≠ 0 bo‘lgan (b, a) panjara nuqtalari; koordinatalar boshi va birinchi juft orqali o‘tuvchi to‘g‘ri chiziq; ikkinchi juft nuqtasi',
+      aria2: 'Tanlangan barcha vakillar uchun amal natijalari: bitta to‘g‘ri chiziqdagi (maxraj, surat) nuqtalar',
+      p1a: '$a$ surat', p1b: '$b$ maxraj', p2c: '$c$ surat', p2d: '$d$ maxraj',
+      reduce: 'Qisqartirish', twice: '−2 ga ko‘paytirish',
+      ad: '$ad$', bc: '$bc$', same: 'taqqoslanadimi?', cls: '$[a, b]$ sinf', yes: 'ha', no: 'yo‘q',
+      bad: (a) => '$\\langle ' + a + ', 0\\rangle$ jufti $K \\times K^*$ ga tegishli emas: maxraj noldan farqli bo‘lishi kerak.',
+      bad2: 'Ikkinchi juft $K \\times K^*$ ga tegishli emas: $d = 0$.',
+      eqv: (a, b, c, d, n) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' = ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$. Ikkala nuqta ko‘k to‘g‘ri chiziqda; oynada unda ' + n + ' ta juft bor — barchasi bitta sinfni ifodalaydi.',
+      neq: (a, b, c, d) => '$\\langle ' + U.fmt(a) + ', ' + U.fmt(b) + '\\rangle \\not\\equiv \\langle ' + U.fmt(c) + ', ' + U.fmt(d) + '\\rangle$: $' + U.fmt(a) + ' \\cdot ' + fp(d) + ' \\neq ' + U.fmt(b) + ' \\cdot ' + fp(c) + '$, to‘q sariq nuqta ko‘k chiziqda emas.',
+      op: 'amal', add: '$\\oplus$', mul: '$\\odot$',
+      fa: '$a$ surat', fb: '$b$ maxraj', fc: '$c$ surat', fd: '$d$ maxraj',
+      k: '$k$ ko‘paytuvchi', m: '$m$ ko‘paytuvchi',
+      reps: 'vakillar', res: 'natija', rcls: 'sinf',
+      ops: (rep1, rep2, sym, r, cl, n) => '$' + rep1 + ' ' + sym + ' ' + rep2 + ' = ' + r + '$. Vakillarning barcha ' + n + ' varianti ($k, m = \\pm 1, \\pm 2, \\pm 3$) bitta to‘g‘ri chiziq nuqtalarini — $' + cl + '$ sinfni beradi.',
     },
   });
 
-  const setNote = (el, str) => el.replaceChildren(F.rich(str.replace(/&lt;/g, '<')));
-  const M = (v) => (v < 0 ? '-' + Math.abs(v) : String(v));
-  /** Гауссово число x + yi как TeX: «3 - 2i», «-i», «4». */
-  function cx(x, y) {
-    if (y === 0) return M(x);
-    const yi = (Math.abs(y) === 1 ? '' : String(Math.abs(y))) + 'i';
-    if (x === 0) return (y < 0 ? '-' : '') + yi;
-    return M(x) + (y < 0 ? ' - ' : ' + ') + yi;
-  }
-  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-  const nrm = (a) => a[0] * a[0] + a[1] * a[1];
-  /** Целочисленное округление p/d (d > 0) к ближайшему, половина — вверх: ⌊(2p + d) / 2d⌋. */
-  const rnd = (p, d) => Math.floor((2 * p + d) / (2 * d));
-  /** Деление с остатком в Z[i]: q — ближайшее к a/b гауссово число, r = a − bq. */
-  function gdiv(a, b) {
-    const d = nrm(b);
-    const p = a[0] * b[0] + a[1] * b[1];
-    const s = a[1] * b[0] - a[0] * b[1];
-    const q = [rnd(p, d), rnd(s, d)];
-    const bq = mul(b, q);
-    return { sigma: p / d, tau: s / d, q, bq, r: [a[0] - bq[0], a[1] - bq[1]] };
-  }
-  function onResize(fn) {
+  const setNote = (el, str) => el.replaceChildren(F.rich(str));
+  const gcd = (x, y) => {
+    x = Math.abs(x);
+    y = Math.abs(y);
+    while (y) [x, y] = [y, x % y];
+    return x;
+  };
+  /** Несократимый представитель с положительным знаменателем. */
+  const reduce = (a, b) => {
+    const g = gcd(a, b) || 1;
+    const s = b < 0 ? -1 : 1;
+    return [(s * a) / g, (s * b) / g];
+  };
+  const n = (v) => U.fmt(v); // минус — «−»
+  const pair = (a, b) => '\\langle ' + n(a) + ', ' + n(b) + '\\rangle';
+  const cls = (a, b) => '[' + n(a) + ', ' + n(b) + ']';
+  const intSlider = (label, min, max, value, oninput) =>
+    F.slider({ label, min, max, step: 1, value, fmt: (v) => n(Math.round(v)), oninput: (v) => oninput(Math.round(v)) });
+
+  function onResize(draw) {
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = setTimeout(fn, 120);
+      rt = setTimeout(draw, 120);
     });
   }
-  const width = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
 
-  /* ------------------- Рисунок 1: деление с остатком в Z[i] ------------------- */
-  MC.widget('gauss-division', (el, cfg) => {
+  /* ------------------- Рисунок 1: пары на решётке ------------------- */
+  MC.widget('pair-lattice', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const a0 = (cfg.a || [11, 3]).slice();
-    const b0 = (cfg.b || [1, 8]).slice();
-    let A = a0.slice();
-    let B = b0.slice();
-    let hist = [];
-    const int = (v) => String(Math.round(v));
-    const mk = (label, min, max, get, put) => F.slider({ label, min, max, step: 1, value: get(), fmt: int, oninput: (v) => {
-      put(Math.round(v));
-      hist = [];
-      draw();
-    } });
-    const sAr = mk(T.ar, -30, 30, () => A[0], (v) => (A[0] = v));
-    const sAi = mk(T.ai, -30, 30, () => A[1], (v) => (A[1] = v));
-    const sBr = mk(T.br, -12, 12, () => B[0], (v) => (B[0] = v));
-    const sBi = mk(T.bi, -12, 12, () => B[1], (v) => (B[1] = v));
-    const syncSliders = () => {
-      sAr.set(U.clamp(A[0], -30, 30));
-      sAi.set(U.clamp(A[1], -30, 30));
-      sBr.set(U.clamp(B[0], -12, 12));
-      sBi.set(U.clamp(B[1], -12, 12));
-    };
-    const bStep = F.button(null, T.step, () => {
-      if (nrm(B) === 0) return;
-      const { q, r } = gdiv(A, B);
-      hist.push('$' + cx(A[0], A[1]) + ' = (' + cx(B[0], B[1]) + ')(' + cx(q[0], q[1]) + ') + (' + cx(r[0], r[1]) + ')$');
-      A = B;
-      B = r;
-      syncSliders();
+    const R = 6;
+    let a = cfg.a !== undefined ? cfg.a : 1;
+    let b = cfg.b !== undefined ? cfg.b : 2;
+    let c = cfg.c !== undefined ? cfg.c : -2;
+    let d = cfg.d !== undefined ? cfg.d : -4;
+    const sa = intSlider(T.p1a, -R, R, a, (v) => ((a = v), draw()));
+    const sb = intSlider(T.p1b, -R, R, b, (v) => ((b = v), draw()));
+    const sc = intSlider(T.p2c, -R, R, c, (v) => ((c = v), draw()));
+    const sd = intSlider(T.p2d, -R, R, d, (v) => ((d = v), draw()));
+    const bRed = F.button(null, T.reduce, () => {
+      if (b === 0) return;
+      [c, d] = reduce(a, b);
+      sc.set(c);
+      sd.set(d);
       draw();
     });
-    const bReset = F.button(null, T.reset, () => {
-      A = a0.slice();
-      B = b0.slice();
-      hist = [];
-      syncSliders();
+    const bTw = F.button(null, T.twice, () => {
+      if (b === 0 || Math.abs(2 * a) > R || Math.abs(2 * b) > R) return;
+      c = -2 * a;
+      d = -2 * b;
+      sc.set(c);
+      sd.set(d);
       draw();
     });
-    fig.controls.append(sAr.el, sAi.el, sBr.el, sBi.el, MC.h('div', { class: 'ctl' }, bStep, bReset));
+    fig.controls.append(sa.el, sb.el, sc.el, sd.el, H('div', { class: 'ctl' }, bRed, bTw));
     const ro = F.readout(fig.readout, [
-      { key: 'ab', label: T.ab },
-      { key: 'q', label: T.q },
-      { key: 'r', label: T.r },
-      { key: 'hr', label: T.hr },
-      { key: 'hb', label: T.hb },
+      { key: 'ad', label: T.ad },
+      { key: 'bc', label: T.bc },
+      { key: 'same', label: T.same },
+      { key: 'cls', label: T.cls },
     ]);
 
     let plot = null;
     let key = '';
+    function build() {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 520), 300, 560);
+      if (String(W) === key && plot) return plot;
+      key = String(W);
+      fig.plot.replaceChildren();
+      plot = new MC.Plot(fig.plot, { width: W, height: W, x: [-R - 0.7, R + 0.7], y: [-R - 0.7, R + 0.7], equal: true, label: T.aria1, margin: { l: 30, r: 10, t: 10, b: 26 } });
+      return plot;
+    }
+
     function draw() {
-      const W = width(fig);
-      const H = Math.round(Math.min(W * 0.75, 460));
-      const zero = nrm(B) === 0;
-      const lb = zero ? 1 : Math.sqrt(nrm(B));
-      const half = Math.max(2.4 * lb, 4);
-      const k = [W, H, A[0], A[1], half].join(':');
-      if (k !== key || !plot) {
-        key = k;
-        fig.plot.replaceChildren();
-        plot = new MC.Plot(fig.plot, { width: W, height: H, x: [A[0] - half, A[0] + half], y: [A[1] - half, A[1] + half], equal: true, label: T.aria1, margin: { l: 34, r: 10, t: 10, b: 26 } });
+      const P = build();
+      P.clear();
+      P.axes({ xTicks: [-6, -4, -2, 2, 4, 6], yTicks: [-6, -4, -2, 2, 4, 6], xLabel: 'b', yLabel: 'a' });
+      const small = P.W < 380;
+      P.seg(0, -R - 0.7, 0, R + 0.7, 'dash', 'main');
+      const ok1 = b !== 0;
+      let cnt = 0;
+      if (ok1) {
+        // прямая через (0, 0) и (b, a)
+        const t = (R + 0.7) / Math.max(Math.abs(a), Math.abs(b));
+        P.seg(-b * t, -a * t, b * t, a * t, 'curve accent', 'main');
       }
-      const p = plot;
-      p.clear();
-      p.axes({ xCount: W < 480 ? 4 : 7, yCount: 5 });
-      const [x0, x1] = p.xd;
-      const [y0, y1] = p.yd;
-      const inView = (z) => z[0] >= x0 && z[0] <= x1 && z[1] >= y0 && z[1] <= y1;
-      // точки решётки Z[i], если их не слишком много
-      const unit = Math.abs(p.sx(1) - p.sx(0));
-      if (unit >= 6) {
-        for (let x = Math.ceil(x0); x <= x1; x++) for (let y = Math.ceil(y0); y <= y1; y++) p.dot(x, y, 'small', 1.2, 'main');
-      }
-      p.dot(0, 0, 'hollow', 4);
-      if (zero) {
-        ro.set('ab', '—');
-        ro.set('q', '—');
-        ro.set('r', '—');
-        ro.set('hr', '—');
-        ro.set('hb', '0');
-        p.dot(A[0], A[1], 'warm', 6);
-        p.text(A[0], A[1], 'a', 'lbl', { dx: 8, dy: -8 });
-        setNote(fig.note, hist.length ? T.done(cx(A[0], A[1]), hist.length) + ' ' + T.hist + hist.join('; ') + '.' : T.zero);
-        bStep.disabled = true;
-        return;
-      }
-      bStep.disabled = false;
-      const g = gdiv(A, B);
-      // клетка решётки кратных, содержащая a: вершины b(s + ti), s ∈ {⌊σ⌋, ⌊σ⌋+1}, t ∈ {⌊τ⌋, ⌊τ⌋+1}
-      const s0 = Math.floor(g.sigma);
-      const t0 = Math.floor(g.tau);
-      const cell = [[s0, t0], [s0 + 1, t0], [s0 + 1, t0 + 1], [s0, t0 + 1]].map((q) => mul(B, q));
-      p.polygon(cell, 'poly', 'main');
-      // кратные bq в окне
-      const R = Math.ceil((half * 1.6) / lb) + 2;
-      const cs = Math.round(g.sigma);
-      const ct = Math.round(g.tau);
-      for (let s = cs - R; s <= cs + R; s++) {
-        for (let t = ct - R; t <= ct + R; t++) {
-          const z = mul(B, [s, t]);
-          if (inView(z)) p.dot(z[0], z[1], 'accent', 3.2);
+      for (let x = -R; x <= R; x++) {
+        if (x === 0) continue;
+        for (let y = -R; y <= R; y++) {
+          const on = ok1 && a * x === b * y;
+          if (on) cnt++;
+          P.dot(x, y, on ? 'accent' : 'hollow', on ? (small ? 3.5 : 4.5) : (small ? 1.8 : 2.4));
         }
       }
-      // окружность радиуса |b| вокруг a
-      const ring = [];
-      for (let j = 0; j <= 96; j++) ring.push([A[0] + lb * Math.cos((2 * Math.PI * j) / 96), A[1] + lb * Math.sin((2 * Math.PI * j) / 96)]);
-      p.path(ring, 'curve dash');
-      p.dot(g.bq[0], g.bq[1], 'accent', 6);
-      p.arrow(g.bq[0], g.bq[1], A[0], A[1], 'warm');
-      p.dot(A[0], A[1], 'warm', 5);
-      // подписи — по разные стороны от стрелки r
-      const dx = A[0] - g.bq[0];
-      const dy = A[1] - g.bq[1];
-      const L = Math.hypot(dx, dy);
-      const ux = L ? dx / L : 0.7;
-      const uy = L ? -dy / L : -0.7; // экранная ось y направлена вниз
-      p.text(A[0], A[1], 'a', 'lbl ink', { anchor: 'middle', dx: ux * 14, dy: uy * 14 + 5 });
-      p.text(g.bq[0], g.bq[1], 'bq', 'lbl ink', { anchor: 'middle', dx: L ? -ux * 18 : 18, dy: L ? -uy * 18 + 5 : 22 });
-      ro.set('ab', U.fmt(g.sigma, 3) + (g.tau < 0 ? ' − ' : ' + ') + U.fmt(Math.abs(g.tau), 3) + 'i');
-      ro.set('q', cx(g.q[0], g.q[1]).replace(/-/g, '−'));
-      ro.set('r', cx(g.r[0], g.r[1]).replace(/-/g, '−'));
-      ro.set('hr', String(nrm(g.r)));
-      ro.set('hb', String(nrm(B)));
-      let txt = T.div(cx(A[0], A[1]), cx(B[0], B[1]), cx(g.q[0], g.q[1]), cx(g.r[0], g.r[1]), nrm(g.r), nrm(B));
-      if (hist.length) txt += ' ' + T.hist + hist.join('; ') + '.';
-      setNote(fig.note, txt);
+      P.dot(0, 0, 'hollow', small ? 3 : 4);
+      if (ok1) P.dot(b, a, 'accent', small ? 6 : 7);
+      if (d !== 0) P.dot(d, c, 'warm', small ? 5 : 6);
+      if (!ok1) {
+        ro.set('ad', '—');
+        ro.set('bc', '—');
+        ro.set('same', '—');
+        ro.set('cls', '—');
+        setNote(fig.note, T.bad(n(a)));
+        return;
+      }
+      ro.set('ad', n(a * d));
+      ro.set('bc', n(b * c));
+      const [ra, rb] = reduce(a, b);
+      ro.set('cls', '[' + n(ra) + ', ' + n(rb) + ']', 'accent');
+      if (d === 0) {
+        ro.set('same', '—');
+        setNote(fig.note, T.bad2);
+        return;
+      }
+      const eq = a * d === b * c;
+      ro.set('same', eq ? T.yes : T.no, eq ? 'accent' : 'warm');
+      setNote(fig.note, eq ? T.eqv(a, b, c, d, cnt) : T.neq(a, b, c, d));
     }
     draw();
     onResize(draw);
   });
 
-  /* ------------------- Рисунок 2: цепочка главных идеалов в Z ------------------- */
-  MC.widget('ideal-chain', (el, cfg) => {
+  /* ------------------- Рисунок 2: операции и представители ------------------- */
+  const MULTS = [-3, -2, -1, 1, 2, 3];
+
+  MC.widget('pair-ops', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let n = cfg.n || 360;
-    let variant = 0;
-    const sN = F.slider({ label: T.n, min: 1, max: 360, step: 1, value: n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      n = Math.round(v);
-      variant = 0;
-      draw();
-    } });
-    const bOther = F.button(null, T.other, () => {
-      variant++;
-      draw();
-    });
-    fig.controls.append(sN.el, MC.h('div', { class: 'ctl' }, bOther));
+    let a = cfg.a || 1;
+    let b = cfg.b || 2;
+    let c = cfg.c || 1;
+    let d = cfg.d || 3;
+    let k = 2;
+    let m = -1;
+    let op = 'add';
+    const segOp = F.seg([{ value: 'add', label: T.add }, { value: 'mul', label: T.mul }], op, (v) => ((op = v), draw()), T.op.replace(/\$/g, ''));
+    const s = [
+      intSlider(T.fa, -4, 4, a, (v) => ((a = v), draw())),
+      intSlider(T.fb, 1, 4, b, (v) => ((b = v), draw())),
+      intSlider(T.fc, -4, 4, c, (v) => ((c = v), draw())),
+      intSlider(T.fd, 1, 4, d, (v) => ((d = v), draw())),
+    ];
+    const mk = (label, val, set) =>
+      F.slider({ label, min: 0, max: 5, step: 1, value: MULTS.indexOf(val), fmt: (v) => n(MULTS[Math.round(v)]), oninput: (v) => (set(MULTS[Math.round(v)]), draw()) });
+    const sk = mk(T.k, k, (v) => (k = v));
+    const sm = mk(T.m, m, (v) => (m = v));
+    fig.controls.append(H('div', { class: 'ctl' }, F.rich(T.op), segOp.el), ...s.map((x) => x.el), sk.el, sm.el);
     const ro = F.readout(fig.readout, [
-      { key: 'f', label: T.fact },
-      { key: 'o', label: T.omega },
-      { key: 't', label: T.tau },
+      { key: 'reps', label: T.reps },
+      { key: 'res', label: T.res },
+      { key: 'cls', label: T.rcls },
     ]);
-    /** Простые множители с повторениями, по возрастанию. */
-    const factor = (m) => {
-      const out = [];
-      for (let p = 2; p * p <= m; p++) while (m % p === 0) {
-        out.push(p);
-        m /= p;
-      }
-      if (m > 1) out.push(m);
-      return out;
-    };
-    /** Различные перестановки мультимножества (в лексикографическом порядке). */
-    function perms(arr) {
-      const res = [];
-      const a = arr.slice().sort((x, y) => x - y);
-      for (;;) {
-        res.push(a.slice());
-        let i = a.length - 2;
-        while (i >= 0 && a[i] >= a[i + 1]) i--;
-        if (i < 0) return res;
-        let j = a.length - 1;
-        while (a[j] <= a[i]) j--;
-        [a[i], a[j]] = [a[j], a[i]];
-        for (let l = i + 1, r = a.length - 1; l < r; l++, r--) [a[l], a[r]] = [a[r], a[l]];
-        if (res.length > 720) return res;
-      }
-    }
+
     let plot = null;
     let key = '';
+    const apply = (p, q, r, t) => (op === 'add' ? [p * t + q * r, q * t] : [p * r, q * t]);
+
     function draw() {
-      const W = width(fig);
-      const fs = factor(n);
-      const levels = fs.length + 1;
-      const H = Math.max(160, Math.min(70 * levels + 20, 520));
-      const k = W + ':' + H;
-      if (k !== key || !plot) {
-        key = k;
+      const all = [];
+      for (const kk of MULTS) for (const mm of MULTS) all.push(apply(kk * a, kk * b, mm * c, mm * d));
+      let M = 1;
+      for (const [x, y] of all) M = Math.max(M, Math.abs(x), Math.abs(y));
+      M = Math.ceil(M * 1.08);
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 520), 300, 560);
+      const kk = W + ':' + M;
+      if (kk !== key || !plot) {
+        key = kk;
         fig.plot.replaceChildren();
-        plot = new MC.Plot(fig.plot, { width: W, height: H, x: [0, 1], y: [0, 1], label: T.aria2, margin: { l: 8, r: 8, t: 8, b: 8 } });
+        plot = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.8), x: [-M, M], y: [-M, M], label: T.aria2, margin: { l: 40, r: 10, t: 10, b: 26 } });
       }
-      const p = plot;
-      p.clear();
-      const divs = [];
-      for (let d = 1; d <= n; d++) if (n % d === 0) divs.push(d);
-      const om = (d) => factor(d).length;
-      const byLev = [];
-      for (let i = 0; i < levels; i++) byLev.push([]);
-      for (const d of divs) byLev[om(d)].push(d);
-      const pos = new Map();
-      byLev.forEach((row, i) => {
-        const y = levels === 1 ? 0.5 : 0.92 - (0.84 * i) / (levels - 1);
-        row.forEach((d, j) => pos.set(d, [(j + 1) / (row.length + 1), y]));
-      });
-      const ps = perms(fs);
-      const pick = ps[variant % ps.length] || [];
-      const chain = [n];
-      for (const q of pick) chain.push(chain[chain.length - 1] / q);
-      const onChain = new Set(chain);
-      const isEdge = (d, e) => chain.some((c, i) => i + 1 < chain.length && ((c === d && chain[i + 1] === e) || (c === e && chain[i + 1] === d)));
-      // рёбра: d — d·p
-      for (const d of divs) {
-        for (const q of new Set(fs)) {
-          const e = d * q;
-          if (n % e === 0) {
-            const [xa, ya] = pos.get(d);
-            const [xb, yb] = pos.get(e);
-            p.seg(xa, ya, xb, yb, isEdge(d, e) ? 'curve accent' : 'guide');
-          }
-        }
+      const P = plot;
+      P.clear();
+      P.axes({ xCount: W < 380 ? 4 : 6, yCount: 5 });
+      const [p0, q0] = all[0];
+      if (p0 === 0) P.seg(-M, 0, M, 0, 'curve accent', 'main');
+      else {
+        const t = M / Math.max(Math.abs(p0), Math.abs(q0));
+        P.seg(-q0 * t, -p0 * t, q0 * t, p0 * t, 'curve accent', 'main');
       }
-      const small = W < 480 && divs.length > 12;
-      for (const d of divs) {
-        const [x, y] = pos.get(d);
-        p.dot(x, y, onChain.has(d) ? 'accent' : 'hollow', small ? 4 : 5);
-        p.text(x, y, '(' + d + ')', 'lbl' + (onChain.has(d) ? ' ink' : ''), { anchor: 'middle', dy: -9 });
-      }
-      ro.set('f', fs.length ? fs.join('·') : '1');
-      ro.set('o', String(fs.length));
-      ro.set('t', String(divs.length));
-      bOther.disabled = ps.length < 2;
-      if (n === 1) setNote(fig.note, T.one);
-      else if (fs.length === 1) setNote(fig.note, T.prime(n));
-      else setNote(fig.note, T.chain(chain.map((c) => '(' + c + ')').join(' \\subsetneq '), n, fs.slice().sort((x, y) => x - y).join(' \\cdot ')));
+      const small = W < 380;
+      for (const [x, y] of all) P.dot(y, x, 'accent', small ? 3 : 3.5);
+      const r1 = [k * a, k * b];
+      const r2 = [m * c, m * d];
+      const [rx, ry] = apply(r1[0], r1[1], r2[0], r2[1]);
+      P.dot(ry, rx, 'warm', small ? 6 : 7);
+      const [ca, cb] = reduce(rx, ry);
+      ro.set('reps', '⟨' + n(r1[0]) + ', ' + n(r1[1]) + '⟩, ⟨' + n(r2[0]) + ', ' + n(r2[1]) + '⟩');
+      ro.set('res', '⟨' + n(rx) + ', ' + n(ry) + '⟩', 'warm');
+      ro.set('cls', cls(ca, cb), 'accent');
+      setNote(fig.note, T.ops(pair(r1[0], r1[1]), pair(r2[0], r2[1]), op === 'add' ? '\\oplus' : '\\odot', pair(rx, ry), cls(ca, cb), all.length));
     }
     draw();
     onResize(draw);

@@ -1,8 +1,8 @@
-/* Урок 7.44 «Собственные векторы и собственные значения. Характеристические уравнения» (Куликов, гл. 8, § 5):
- * рисунок 1 «Собственные направления» — единичный вектор x поворачивается, рядом его образ Ax; когда Ax
- * лежит на прямой x, вектор собственный (Ax = λx); характеристический многочлен λ² − (tr A)λ + |A| и его корни;
- * рисунок 2 «Диагонализация: T⁻¹AT» — сетка в стандартном базисе и в базисе из собственных векторов при
- * плавном переходе от E к A; в собственном базисе клетки только растягиваются (теоремы 5.9, 5.10). */
+/* Урок 7.44 «Обратимые операторы» (Куликов, гл. 8, § 4):
+ * рисунок 1 «Обратимый и вырожденный оператор плоскости» — матрица M(φ) (столбцы — координаты φ(e₁), φ(e₂)),
+ * образ единичного квадрата и сетки, определитель, ранг, дефект, ядро и M(φ⁻¹) (теорема 4.1);
+ * рисунок 2 «Произведение операторов и его обратный» — квадрат → ψ → φ → φ⁻¹ → ψ⁻¹,
+ * (φψ)⁻¹ = ψ⁻¹φ⁻¹ (упражнение 1), M(φψ) = M(φ)M(ψ) против M(ψφ) (теорема 3.3, некоммутативность). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -11,313 +11,290 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Собственные направления: где $A\\boldsymbol{x}$ лежит на прямой $\\boldsymbol{x}$',
-      t2: 'Диагонализация: $T^{-1}AT$ в базисе из собственных векторов',
-      aria1: 'Единичный вектор x, его образ Ax и прямые собственных векторов матрицы A',
-      aria2: 'Сетка плоскости и её образ при плавном переходе от единичной матрицы к матрице A',
-      mat: 'матрица', angle: 'угол $\\boldsymbol{x}$', step: 'шаг $t$', grid: 'сетка',
-      std: 'стандартная', eig: 'собственная', show: 'показать собственные прямые',
-      pSym: 'симметрическая', pEx: 'пример книги', pRot: 'поворот', pShear: 'сдвиг', pHom: 'гомотетия',
-      char: 'характ. многочлен', roots: 'корни', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: 'угол между $\\boldsymbol{x}$ и $A\\boldsymbol{x}$',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
-      none: 'нет действительных',
-      hit: (l) => 'Вектор x собственный: Ax = ' + l + '·x — образ лежит на той же прямой.',
-      miss: 'Ax не лежит на прямой x — вектор не собственный. Поворачивайте x, пока стрелки не окажутся на одной прямой.',
-      rotNote: 'Поворот на 90°: ни один ненулевой вектор не остаётся на своей прямой — действительных собственных значений нет (пример 3 книги).',
-      homNote: 'Гомотетия: каждый ненулевой вектор собственный, λ = 1,5 (пример 1 книги).',
-      shearNote: 'Сдвиг: λ = 1 двукратный, собственные векторы — только на оси x₁; базиса из собственных векторов нет (упражнение 21).',
-      dStd: (t) => 'Стандартная сетка: клетки перекашиваются. При t = ' + t + ' матрица равна (1 − t)E + tA.',
-      dEig: 'Собственная сетка: её линии остаются на месте, клетки только растягиваются по осям X₁ и X₂ — в этом базисе матрица оператора диагональна.',
-      dNo: 'У этой матрицы нет двух независимых собственных векторов: собственную сетку построить нельзя (упражнение 21).',
+      t1: 'Обратимый и вырожденный оператор плоскости',
+      t2: 'Произведение операторов и его обратный',
+      aria1: 'Единичный квадрат и его образ при линейном операторе, образы базисных векторов, образ сетки и ядро вырожденного оператора',
+      aria2: 'Единичный квадрат проходит через операторы ψ, φ, затем через φ⁻¹ и ψ⁻¹ и возвращается на место',
+      rot: 'поворот', shear: 'сдвиг', stretch: 'растяжение', degen: 'вырожденный', refl: 'отражение',
+      preset: 'готовые матрицы', applyInv: 'применить $\\varphi^{-1}$',
+      det: '$\\det M(\\varphi)$', rank: 'ранг $\\varphi$', defect: 'дефект $\\varphi$', minv: '$M(\\varphi^{-1})$, строки',
+      noInv: 'нет',
+      okNote: (d) => 'Определитель ' + d + ' ≠ 0: ядро {0}, дефект 0, ранг 2 — по теореме 4.1 оператор обратим. Образ квадрата — невырожденный параллелограмм площади |det|.',
+      okInv: ' Применён φ⁻¹: (φ⁻¹φ)(квадрат) — снова единичный квадрат, φ⁻¹φ = ε.',
+      degNote: 'Определитель 0: плоскость сплющена в прямую, ядро (бирюзовая прямая) ненулевое, дефект 1, ранг 1. Все условия (a)–(f) теоремы 4.1 нарушены, φ⁻¹ не существует.',
+      zeroNote: 'Нулевой оператор: вся плоскость переходит в точку 0, ядро — вся плоскость, дефект 2, ранг 0.',
+      phi: '$\\varphi$', psi: '$\\psi$',
+      step: 'шаг', reset: 'сначала', cmp: 'сравнить с $\\psi\\varphi$',
+      stepLbl: 'шаг', mpp: '$M(\\varphi\\psi)$, строки', mqp: '$M(\\psi\\varphi)$, строки',
+      st: [
+        'Шаг 0: единичный квадрат и базис e₁, e₂.',
+        'Шаг 1: применён ψ — получен ψ(квадрат).',
+        'Шаг 2: применён φ — получен φ(ψ(квадрат)) = (φψ)(квадрат).',
+        'Шаг 3: применён φ⁻¹ — вернулись к ψ(квадрат).',
+        'Шаг 4: применён ψ⁻¹ — квадрат на месте: (φψ)⁻¹ = ψ⁻¹φ⁻¹, отмена идёт в обратном порядке.',
+      ],
+      same: ' Здесь M(φψ) = M(ψφ): эти операторы перестановочны.',
+      diff: ' M(φψ) ≠ M(ψφ): порядок сомножителей важен.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Eigendirections: where $A\\boldsymbol{x}$ lies on the line of $\\boldsymbol{x}$',
-      t2: 'Diagonalization: $T^{-1}AT$ in a basis of eigenvectors',
-      aria1: 'A unit vector x, its image Ax and the lines of eigenvectors of the matrix A',
-      aria2: 'A grid of the plane and its image as the matrix moves smoothly from the identity to A',
-      mat: 'matrix', angle: 'angle of $\\boldsymbol{x}$', step: 'step $t$', grid: 'grid',
-      std: 'standard', eig: 'eigen', show: 'show eigenlines',
-      pSym: 'symmetric', pEx: 'book example', pRot: 'rotation', pShear: 'shear', pHom: 'homothety',
-      char: 'char. polynomial', roots: 'roots', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: 'angle between $\\boldsymbol{x}$ and $A\\boldsymbol{x}$',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
-      none: 'no real ones',
-      hit: (l) => 'x is an eigenvector: Ax = ' + l + '·x — the image lies on the same line.',
-      miss: 'Ax is off the line of x — not an eigenvector. Turn x until the two arrows are on one line.',
-      rotNote: 'Rotation by 90°: no nonzero vector stays on its line — there are no real eigenvalues (the book’s example 3).',
-      homNote: 'Homothety: every nonzero vector is an eigenvector, λ = 1.5 (the book’s example 1).',
-      shearNote: 'Shear: λ = 1 is double, eigenvectors lie only on the x₁-axis; there is no basis of eigenvectors (exercise 21).',
-      dStd: (t) => 'Standard grid: the cells get skewed. At t = ' + t + ' the matrix is (1 − t)E + tA.',
-      dEig: 'Eigen grid: its lines stay in place, the cells are only stretched along X₁ and X₂ — in this basis the operator’s matrix is diagonal.',
-      dNo: 'This matrix has no two independent eigenvectors: an eigen grid cannot be built (exercise 21).',
+      t1: 'An invertible and a degenerate operator of the plane',
+      t2: 'A product of operators and its inverse',
+      aria1: 'The unit square and its image under a linear operator, images of the basis vectors, the image of the grid and the kernel of a degenerate operator',
+      aria2: 'The unit square passes through the operators ψ, φ, then through φ⁻¹ and ψ⁻¹ and returns to its place',
+      rot: 'rotation', shear: 'shear', stretch: 'stretch', degen: 'degenerate', refl: 'reflection',
+      preset: 'ready matrices', applyInv: 'apply $\\varphi^{-1}$',
+      det: '$\\det M(\\varphi)$', rank: 'rank $\\varphi$', defect: 'defect $\\varphi$', minv: '$M(\\varphi^{-1})$, rows',
+      noInv: 'none',
+      okNote: (d) => 'The determinant is ' + d + ' ≠ 0: kernel {0}, defect 0, rank 2 — by Theorem 4.1 the operator is invertible. The image of the square is a non-degenerate parallelogram of area |det|.',
+      okInv: ' φ⁻¹ applied: (φ⁻¹φ)(square) is the unit square again, φ⁻¹φ = ε.',
+      degNote: 'The determinant is 0: the plane is squashed onto a line, the kernel (teal line) is non-zero, defect 1, rank 1. All conditions (a)–(f) of Theorem 4.1 fail; φ⁻¹ does not exist.',
+      zeroNote: 'The zero operator: the whole plane goes to the point 0, the kernel is the whole plane, defect 2, rank 0.',
+      phi: '$\\varphi$', psi: '$\\psi$',
+      step: 'step', reset: 'restart', cmp: 'compare with $\\psi\\varphi$',
+      stepLbl: 'step', mpp: '$M(\\varphi\\psi)$, rows', mqp: '$M(\\psi\\varphi)$, rows',
+      st: [
+        'Step 0: the unit square and the basis e₁, e₂.',
+        'Step 1: ψ applied — we get ψ(square).',
+        'Step 2: φ applied — we get φ(ψ(square)) = (φψ)(square).',
+        'Step 3: φ⁻¹ applied — back to ψ(square).',
+        'Step 4: ψ⁻¹ applied — the square is back: (φψ)⁻¹ = ψ⁻¹φ⁻¹, undoing goes in reverse order.',
+      ],
+      same: ' Here M(φψ) = M(ψφ): these operators commute.',
+      diff: ' M(φψ) ≠ M(ψφ): the order of factors matters.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Xos yo‘nalishlar: $A\\boldsymbol{x}$ qayerda $\\boldsymbol{x}$ to‘g‘ri chizig‘ida yotadi',
-      t2: 'Diagonallashtirish: xos vektorlar bazisida $T^{-1}AT$',
-      aria1: 'Birlik x vektor, uning Ax tasviri va A matritsaning xos vektorlari to‘g‘ri chiziqlari',
-      aria2: 'Tekislik to‘ri va birlik matritsadan A ga ravon o‘tishdagi tasviri',
-      mat: 'matritsa', angle: '$\\boldsymbol{x}$ burchagi', step: '$t$ qadam', grid: 'to‘r',
-      std: 'standart', eig: 'xos', show: 'xos to‘g‘ri chiziqlarni ko‘rsatish',
-      pSym: 'simmetrik', pEx: 'kitob misoli', pRot: 'burish', pShear: 'siljitish', pHom: 'gomotetiya',
-      char: 'xarakt. ko‘phad', roots: 'ildizlar', ratio: '$|A\\boldsymbol{x}| / |\\boldsymbol{x}|$', ang: '$\\boldsymbol{x}$ va $A\\boldsymbol{x}$ orasidagi burchak',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
-      none: 'haqiqiylari yo‘q',
-      hit: (l) => 'x — xos vektor: Ax = ' + l + '·x — tasvir o‘sha to‘g‘ri chiziqda yotadi.',
-      miss: 'Ax x ning to‘g‘ri chizig‘ida emas — vektor xos emas. Ikki strelka bir to‘g‘ri chiziqqa tushguncha x ni buring.',
-      rotNote: '90° ga burish: hech bir nolmas vektor o‘z to‘g‘ri chizig‘ida qolmaydi — haqiqiy xos qiymatlar yo‘q (kitobning 3-misoli).',
-      homNote: 'Gomotetiya: har bir nolmas vektor xos, λ = 1,5 (kitobning 1-misoli).',
-      shearNote: 'Siljitish: λ = 1 ikki karrali, xos vektorlar faqat x₁ o‘qida; xos vektorlardan bazis yo‘q (21-mashq).',
-      dStd: (t) => 'Standart to‘r: kataklar qiyshayadi. t = ' + t + ' da matritsa (1 − t)E + tA ga teng.',
-      dEig: 'Xos to‘r: chiziqlari joyida qoladi, kataklar faqat X₁ va X₂ o‘qlari bo‘yicha cho‘ziladi — bu bazisda operator matritsasi diagonal.',
-      dNo: 'Bu matritsada ikkita chiziqli erkli xos vektor yo‘q: xos to‘rni qurib bo‘lmaydi (21-mashq).',
+      t1: 'Tekislikning teskarilanuvchi va xos operatori',
+      t2: 'Operatorlar ko‘paytmasi va unga teskari operator',
+      aria1: 'Birlik kvadrat va uning chiziqli operatordagi obrazi, bazis vektorlar obrazlari, to‘r obrazi va xos operator yadrosi',
+      aria2: 'Birlik kvadrat ψ, φ operatorlardan, so‘ng φ⁻¹ va ψ⁻¹ dan o‘tib, joyiga qaytadi',
+      rot: 'burish', shear: 'siljitish', stretch: 'cho‘zish', degen: 'xos', refl: 'akslantirish',
+      preset: 'tayyor matritsalar', applyInv: '$\\varphi^{-1}$ ni qo‘llash',
+      det: '$\\det M(\\varphi)$', rank: '$\\varphi$ rangi', defect: '$\\varphi$ defekti', minv: '$M(\\varphi^{-1})$, satrlar',
+      noInv: 'yo‘q',
+      okNote: (d) => 'Determinant ' + d + ' ≠ 0: yadro {0}, defekt 0, rang 2 — 4.1-teoremaga ko‘ra operator teskarilanuvchi. Kvadrat obrazi — yuzi |det| ga teng xos bo‘lmagan parallelogramm.',
+      okInv: ' φ⁻¹ qo‘llandi: (φ⁻¹φ)(kvadrat) — yana birlik kvadrat, φ⁻¹φ = ε.',
+      degNote: 'Determinant 0: tekislik to‘g‘ri chiziqqa siqildi, yadro (feruza to‘g‘ri chiziq) noldan farqli, defekt 1, rang 1. 4.1-teoremaning (a)–(f) shartlari bajarilmaydi, φ⁻¹ mavjud emas.',
+      zeroNote: 'Nol operator: butun tekislik 0 nuqtaga o‘tadi, yadro — butun tekislik, defekt 2, rang 0.',
+      phi: '$\\varphi$', psi: '$\\psi$',
+      step: 'qadam', reset: 'boshidan', cmp: '$\\psi\\varphi$ bilan solishtirish',
+      stepLbl: 'qadam', mpp: '$M(\\varphi\\psi)$, satrlar', mqp: '$M(\\psi\\varphi)$, satrlar',
+      st: [
+        '0-qadam: birlik kvadrat va e₁, e₂ bazis.',
+        '1-qadam: ψ qo‘llandi — ψ(kvadrat) hosil bo‘ldi.',
+        '2-qadam: φ qo‘llandi — φ(ψ(kvadrat)) = (φψ)(kvadrat) hosil bo‘ldi.',
+        '3-qadam: φ⁻¹ qo‘llandi — ψ(kvadrat) ga qaytdik.',
+        '4-qadam: ψ⁻¹ qo‘llandi — kvadrat joyida: (φψ)⁻¹ = ψ⁻¹φ⁻¹, bekor qilish teskari tartibda boradi.',
+      ],
+      same: ' Bu yerda M(φψ) = M(ψφ): bu operatorlar o‘rin almashinuvchi.',
+      diff: ' M(φψ) ≠ M(ψφ): ko‘paytuvchilar tartibi muhim.',
     },
   });
 
-  const nrm = (u) => Math.hypot(u[0], u[1]);
-  const mul = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
-  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
-
-  /** Собственные значения и векторы действительной 2×2-матрицы. */
-  function eig(A) {
-    const tr = A[0][0] + A[1][1];
-    const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
-    const D = tr * tr - 4 * det;
-    if (D < -1e-12) return { tr, det, real: false };
-    const s = Math.sqrt(Math.max(D, 0));
-    const ls = [(tr + s) / 2, (tr - s) / 2];
-    const vecs = [];
-    ls.forEach((l) => {
-      const a = A[0][0] - l;
-      const b = A[0][1];
-      const c = A[1][0];
-      const d = A[1][1] - l;
-      let v;
-      if (Math.abs(a) + Math.abs(b) > 1e-9) v = [-b, a];
-      else if (Math.abs(c) + Math.abs(d) > 1e-9) v = [-d, c];
-      else v = null; // A = lE
-      if (v) {
-        const r = nrm(v);
-        const sg = Math.abs(v[0]) > 1e-9 ? Math.sign(v[0]) : Math.sign(v[1]);
-        vecs.push([cl((sg * v[0]) / r), cl((sg * v[1]) / r)]);
-      } else vecs.push(null);
-    });
-    return { tr, det, real: true, ls, vecs, D };
-  }
-
-  const PRESETS = {
-    sym: [[2, 1], [1, 2]],
-    ex: [[1, 1], [2, 1]],
-    rot: [[0, -1], [1, 0]],
-    shear: [[1, 1], [0, 1]],
-    hom: [[1.5, 0], [0, 1.5]],
+  // Матрица 2×2 хранится по строкам: [a11, a12, a21, a22]; по Куликову её столбцы — координаты φ(e₁), φ(e₂).
+  const app = (m, p) => [m[0] * p[0] + m[1] * p[1], m[2] * p[0] + m[3] * p[1]];
+  const mul = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
+  const det = (m) => m[0] * m[3] - m[1] * m[2];
+  const inv = (m) => {
+    const d = det(m);
+    return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d];
   };
+  const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+  // матрица по строкам: «(a₁₁; a₁₂) (a₂₁; a₂₂)» — разделитель координат по языку
+  const mstr = (m) => U.pt(cl(m[0]), cl(m[1])) + ' ' + U.pt(cl(m[2]), cl(m[3]));
+  const SQ = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const plotW = (fig) => U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
 
+  /** Общий каркас: SVG-график с одинаковым масштабом осей, пересоздаётся при смене ширины. */
   function makePlot(fig, label, box) {
     const st = { p: null, w: 0 };
     st.build = () => {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+      const W = plotW(fig);
       if (W === st.w && st.p) return false;
       st.w = W;
       fig.plot.replaceChildren();
-      st.p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: box.x, y: box.y, equal: true, label });
+      st.p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.85 : 0.6)), x: box.x, y: box.y, equal: true, label });
       st.p.axes({ xLabel: 'x₁', yLabel: 'x₂' });
       return true;
     };
     return st;
   }
 
+  /** Образ сетки x = k, y = k (k = −R…R) при матрице m. */
+  function grid(p, m, R) {
+    for (let k = -R; k <= R; k++) {
+      const a = app(m, [k, -R]);
+      const b = app(m, [k, R]);
+      const c = app(m, [-R, k]);
+      const d = app(m, [R, k]);
+      p.seg(a[0], a[1], b[0], b[1], 'tgrid' + (k === 0 ? ' axisline' : ''), 'main');
+      p.seg(c[0], c[1], d[0], d[1], 'tgrid' + (k === 0 ? ' axisline' : ''), 'main');
+    }
+  }
+
+  /** Подпись у конца стрелки с отступом наружу. */
   function tag(p, P, s, cls) {
-    const r = nrm(P);
+    const r = Math.hypot(P[0], P[1]);
     if (r < 0.15) return;
     p.text(P[0], P[1], s, 'lbl ' + cls, { dx: (P[0] / r) * 12 + (P[0] >= 0 ? 2 : -2), dy: -(P[1] / r) * 12 + 5, anchor: P[0] >= 0 ? 'start' : 'end', layer: 'main' });
   }
 
-  const polyStr = (e) => 'λ² ' + (e.tr >= 0 ? '− ' : '+ ') + U.fmt(Math.abs(e.tr), 2) + 'λ ' + (e.det >= 0 ? '+ ' : '− ') + U.fmt(Math.abs(e.det), 2);
-
-  /* ------------------- Рисунок 1: собственные направления ------------------- */
-  MC.widget('eigen-dirs', (el, cfg) => {
+  /* ------------------- Рисунок 1: обратимый и вырожденный оператор ------------------- */
+  MC.widget('inv-op', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { key: 'sym', th: 20, lines: true };
-    const sSeg = F.seg([
-      { value: 'sym', label: T.pSym }, { value: 'ex', label: T.pEx }, { value: 'rot', label: T.pRot },
-      { value: 'shear', label: T.pShear }, { value: 'hom', label: T.pHom },
-    ], st.key, (v) => {
-      st.key = v;
+    const PRE = { rot: [0, -1, 1, 0], shear: [1, 1, 0, 1], stretch: [2, 0, 0, 0.5], degen: [1, 2, 0.5, 1] };
+    const st = { m: [2, 1, 1, 1], inv: false };
+    const names = ['a_{11}', 'a_{12}', 'a_{21}', 'a_{22}'];
+    const sl = names.map((nm, i) => F.slider({ label: '$' + nm + '$', min: -2, max: 2, step: 0.25, value: st.m[i], fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.m[i] = v;
+      pre.set(null);
       draw();
-    }, T.mat);
-    const sAng = F.slider({ label: T.angle, min: 0, max: 180, step: 1, value: st.th, fmt: (v) => U.fmt(v, 0) + '°', oninput: (v) => {
-      st.th = v;
+    } }));
+    const pre = F.seg(['rot', 'shear', 'stretch', 'degen'].map((k) => ({ value: k, label: T[k] })), null, (k) => {
+      st.m = PRE[k].slice();
+      sl.forEach((s, i) => s.set(st.m[i]));
       draw();
-    } });
-    const ck = F.check(T.show, true, (v) => {
-      st.lines = v;
+    }, T.preset);
+    const ck = F.check(T.applyInv, false, (v) => {
+      st.inv = v;
       draw();
     });
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.mat), sSeg.el), sAng.el, ck.el);
+    fig.controls.append(...sl.map((s) => s.el), MC.h('div', { class: 'ctl' }, MC.h('span', null, T.preset), pre.el), ck.el);
     const ro = F.readout(fig.readout, [
-      { key: 'char', label: T.char },
-      { key: 'roots', label: T.roots },
-      { key: 'ratio', label: T.ratio },
-      { key: 'ang', label: T.ang },
+      { key: 'det', label: T.det },
+      { key: 'rank', label: T.rank },
+      { key: 'def', label: T.defect },
+      { key: 'inv', label: T.minv },
     ]);
-    const P = makePlot(fig, T.aria1, { x: [-3.6, 3.6], y: [-3, 3.4] });
+    const P = makePlot(fig, T.aria1, { x: [-3.5, 3.5], y: [-2.8, 2.8] });
 
     function draw() {
       P.build();
       const p = P.p;
       p.clear('main');
-      const A = PRESETS[st.key];
-      const e = eig(A);
-      // единичная окружность и её образ (эллипс)
-      const circ = [];
-      const img = [];
-      for (let k = 0; k <= 96; k++) {
-        const t = (2 * Math.PI * k) / 96;
-        const v = [Math.cos(t), Math.sin(t)];
-        circ.push(v);
-        img.push(mul(A, v));
+      const m = st.m;
+      const d = cl(det(m));
+      const zero = m.every((v) => v === 0);
+      const ok = d !== 0;
+      const show = ok && st.inv ? mul(inv(m), m) : m;
+      grid(p, show, 4);
+      p.polygon(SQ, 'poly faint', 'main');
+      const img = SQ.map((q) => app(show, q));
+      p.polygon(img, ok ? 'poly' : 'curve accent', 'main');
+      if (!ok && !zero) {
+        // ядро: прямая, перпендикулярная ненулевой строке матрицы
+        const k = m[0] !== 0 || m[1] !== 0 ? [-m[1], m[0]] : [-m[3], m[2]];
+        const r = Math.hypot(k[0], k[1]);
+        const u = [k[0] / r, k[1] / r];
+        p.seg(-9 * u[0], -9 * u[1], 9 * u[0], 9 * u[1], 'curve teal', 'main');
+        const lp = [2.2 * u[0], 2.2 * u[1]];
+        p.text(lp[0], lp[1], 'Ker φ', 'lbl ink', { dx: 6, dy: -6, layer: 'main' });
       }
-      p.path(circ, 'curve faint', 'main');
-      p.path(img, 'curve faint dash', 'main');
-      if (st.lines && e.real) {
-        e.vecs.forEach((v) => {
-          if (v) p.seg(-9 * v[0], -9 * v[1], 9 * v[0], 9 * v[1], 'guide', 'main');
-        });
-      }
-      const t = (st.th * Math.PI) / 180;
-      const x = [Math.cos(t), Math.sin(t)];
-      const Ax = mul(A, x);
-      p.seg(-9 * x[0], -9 * x[1], 9 * x[0], 9 * x[1], 'curve faint thin', 'main');
-      p.arrow(0, 0, Ax[0], Ax[1], 'warm', 'main');
-      p.arrow(0, 0, x[0], x[1], 'accent', 'main');
-      tag(p, x, 'x', 'accent');
-      tag(p, Ax, 'Ax', 'warm');
+      const f1 = app(show, [1, 0]);
+      const f2 = app(show, [0, 1]);
+      p.arrow(0, 0, f1[0], f1[1], 'accent', 'main');
+      p.arrow(0, 0, f2[0], f2[1], 'warm', 'main');
+      const sfx = ok && st.inv ? '' : 'φ';
+      tag(p, f1, sfx ? 'φ(e₁)' : 'e₁', 'accent');
+      tag(p, f2, sfx ? 'φ(e₂)' : 'e₂', 'warm');
 
-      ro.set('char', polyStr(e));
-      ro.set('roots', e.real ? (Math.abs(e.ls[0] - e.ls[1]) < 1e-9 ? U.fmt(e.ls[0], 3) + ' (×2)' : U.fmt(e.ls[0], 3) + '; ' + U.fmt(e.ls[1], 3)) : T.none);
-      const r = nrm(Ax);
-      ro.set('ratio', U.fmt(r, 3));
-      const cross = x[0] * Ax[1] - x[1] * Ax[0];
-      const dt = x[0] * Ax[0] + x[1] * Ax[1];
-      const ang = (Math.atan2(Math.abs(cross), dt) * 180) / Math.PI;
-      ro.set('ang', U.fmt(ang, 1) + '°', Math.abs(cross) < 0.02 ? 'accent' : '');
-      let msg;
-      let ok = false;
-      if (st.key === 'rot') msg = T.rotNote;
-      else if (st.key === 'hom') {
-        msg = T.homNote;
-        ok = true;
-      } else if (Math.abs(cross) < 0.02) {
-        msg = T.hit(U.fmt(cl(dt), 2));
-        ok = true;
-      } else msg = T.miss;
-      if (st.key === 'shear' && !ok) msg += ' ' + T.shearNote;
+      const rank = zero ? 0 : ok ? 2 : 1;
+      ro.set('det', U.fmt(d, 3), ok ? 'accent' : 'warm');
+      ro.set('rank', String(rank));
+      ro.set('def', String(2 - rank), ok ? '' : 'warm');
+      ro.set('inv', ok ? mstr(inv(m)) : T.noInv);
       fig.note.className = 'fig-note' + (ok ? ' ok' : '');
-      fig.note.textContent = msg;
+      fig.note.textContent = zero ? T.zeroNote : ok ? T.okNote(U.fmt(d, 3)) + (st.inv ? T.okInv : '') : T.degNote;
     }
     draw();
     window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) draw();
+      if (plotW(fig) !== P.w) draw();
     });
   });
 
-  /* ------------------- Рисунок 2: диагонализация ------------------- */
-  const DPRE = {
-    a: [[2, 3], [1, 4]],
-    b: [[3, 2], [2, 3]],
-    c: [[1, 1], [0, -1]],
-    d: [[1, 1], [0, 1]],
-  };
-  const DLAB = { a: '16 (b)', b: '17 (c)', c: '17 (a)', d: '21' };
-
-  MC.widget('diagonalize', (el, cfg) => {
+  /* ------------------- Рисунок 2: (φψ)⁻¹ = ψ⁻¹φ⁻¹ ------------------- */
+  MC.widget('compose-inv', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { key: 'a', t: 1, mode: 'std' };
-    const mSeg = F.seg(Object.keys(DPRE).map((k) => ({ value: k, label: DLAB[k] })), st.key, (v) => {
-      st.key = v;
+    const OPS = { rot: [0, -1, 1, 0], shear: [1, 1, 0, 1], stretch: [2, 0, 0, 1], refl: [1, 0, 0, -1] };
+    const keys = ['rot', 'shear', 'stretch', 'refl'];
+    const st = { phi: 'rot', psi: 'shear', step: 0, cmp: false };
+    const opts = keys.map((k) => ({ value: k, label: T[k] }));
+    const sPhi = F.seg(opts, st.phi, (v) => {
+      st.phi = v;
+      st.step = 0;
       draw();
-    }, T.mat);
-    const gSeg = F.seg([{ value: 'std', label: T.std }, { value: 'eig', label: T.eig }], st.mode, (v) => {
-      st.mode = v;
+    }, T.phi);
+    const sPsi = F.seg(opts, st.psi, (v) => {
+      st.psi = v;
+      st.step = 0;
       draw();
-    }, T.grid);
-    const sT = F.slider({ label: T.step, min: 0, max: 1, step: 0.05, value: st.t, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.t = v;
+    }, T.psi);
+    const bStep = F.button(null, T.step, () => {
+      st.step = (st.step + 1) % 5;
       draw();
-    } });
-    fig.controls.append(MC.h('div', { class: 'ctl' }, MC.h('span', null, T.mat), mSeg.el), MC.h('div', { class: 'ctl' }, MC.h('span', null, T.grid), gSeg.el), sT.el);
+    });
+    const bReset = F.button(null, T.reset, () => {
+      st.step = 0;
+      draw();
+    });
+    const ck = F.check(T.cmp, false, (v) => {
+      st.cmp = v;
+      draw();
+    });
+    fig.controls.append(
+      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.phi)), sPhi.el),
+      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.psi)), sPsi.el),
+      MC.h('div', { class: 'ctl' }, bStep, bReset),
+      ck.el,
+    );
     const ro = F.readout(fig.readout, [
-      { key: 'l1', label: T.l1 },
-      { key: 'l2', label: T.l2 },
-      { key: 'x1', label: T.x1 },
-      { key: 'x2', label: T.x2 },
-      { key: 'dm', label: T.dm },
+      { key: 'step', label: T.stepLbl },
+      { key: 'pp', label: T.mpp },
+      { key: 'qp', label: T.mqp },
     ]);
-    const P = makePlot(fig, T.aria2, { x: [-6, 6], y: [-5, 5.6] });
+    const P = makePlot(fig, T.aria2, { x: [-4.5, 4.5], y: [-2.6, 2.6] });
 
     function draw() {
       P.build();
       const p = P.p;
       p.clear('main');
-      const A = DPRE[st.key];
-      const t = st.t;
-      const M = [[1 - t + t * A[0][0], t * A[0][1]], [t * A[1][0], 1 - t + t * A[1][1]]];
-      const e = eig(A);
-      const diag = e.real && e.vecs[0] && e.vecs[1] && Math.abs(e.vecs[0][0] * e.vecs[1][1] - e.vecs[0][1] * e.vecs[1][0]) > 1e-6;
-      let b1 = [1, 0];
-      let b2 = [0, 1];
-      const eigMode = st.mode === 'eig' && diag;
-      if (eigMode) {
-        b1 = e.vecs[0];
-        b2 = e.vecs[1];
+      const A = OPS[st.phi];
+      const B = OPS[st.psi];
+      const AB = mul(A, B);
+      const BA = mul(B, A);
+      const I = [1, 0, 0, 1];
+      // накопленная матрица после каждого шага: E, ψ, φψ, φ⁻¹φψ = ψ, ψ⁻¹ψ = E
+      const chain = [I, B, AB, mul(inv(A), AB), mul(inv(B), mul(inv(A), AB))];
+      const cur = chain[st.step];
+      p.polygon(SQ, 'poly faint', 'main');
+      if (st.cmp) {
+        const q = SQ.map((v) => app(BA, v));
+        p.path(q.concat([q[0]]), 'curve warm dash', 'main');
       }
-      const N = 3;
-      for (let i = -N; i <= N; i++) {
-        const a0 = [i * b1[0] - N * b2[0], i * b1[1] - N * b2[1]];
-        const a1 = [i * b1[0] + N * b2[0], i * b1[1] + N * b2[1]];
-        const c0 = [i * b2[0] - N * b1[0], i * b2[1] - N * b1[1]];
-        const c1 = [i * b2[0] + N * b1[0], i * b2[1] + N * b1[1]];
-        p.seg(a0[0], a0[1], a1[0], a1[1], 'guide', 'main');
-        p.seg(c0[0], c0[1], c1[0], c1[1], 'guide', 'main');
-        const A0 = mul(M, a0);
-        const A1 = mul(M, a1);
-        const C0 = mul(M, c0);
-        const C1 = mul(M, c1);
-        p.seg(A0[0], A0[1], A1[0], A1[1], 'curve faint thin', 'main');
-        p.seg(C0[0], C0[1], C1[0], C1[1], 'curve faint thin', 'main');
+      if (st.step > 0) {
+        const prev = SQ.map((v) => app(chain[st.step - 1], v));
+        p.path(prev.concat([prev[0]]), 'curve faint', 'main');
       }
-      const s = [b1[0] + b2[0], b1[1] + b2[1]];
-      p.polygon([[0, 0], mul(M, b1), mul(M, s), mul(M, b2)], 'poly', 'main');
-      const Mb1 = mul(M, b1);
-      const Mb2 = mul(M, b2);
-      p.arrow(0, 0, Mb1[0], Mb1[1], 'accent', 'main');
-      p.arrow(0, 0, Mb2[0], Mb2[1], 'warm', 'main');
-      tag(p, Mb1, eigMode ? 'X₁' : 'e₁', 'accent');
-      tag(p, Mb2, eigMode ? 'X₂' : 'e₂', 'warm');
-
-      if (diag) {
-        ro.set('l1', U.fmt(e.ls[0], 3), 'accent');
-        ro.set('l2', U.fmt(e.ls[1], 3), 'warm');
-        ro.set('x1', U.pt(e.vecs[0][0], e.vecs[0][1], 2), 'accent');
-        ro.set('x2', U.pt(e.vecs[1][0], e.vecs[1][1], 2), 'warm');
-        ro.set('dm', 'diag(' + U.fmt(e.ls[0], 3) + ', ' + U.fmt(e.ls[1], 3) + ')');
-      } else {
-        ro.set('l1', e.real ? U.fmt(e.ls[0], 3) : '—');
-        ro.set('l2', e.real ? U.fmt(e.ls[1], 3) : '—');
-        ro.set('x1', '—');
-        ro.set('x2', '—');
-        ro.set('dm', '—');
+      p.polygon(SQ.map((v) => app(cur, v)), 'poly', 'main');
+      const f1 = app(cur, [1, 0]);
+      const f2 = app(cur, [0, 1]);
+      p.arrow(0, 0, f1[0], f1[1], 'accent', 'main');
+      p.arrow(0, 0, f2[0], f2[1], 'warm', 'main');
+      if (st.step === 0 || st.step === 4) {
+        tag(p, f1, 'e₁', 'accent');
+        tag(p, f2, 'e₂', 'warm');
       }
-      let msg;
-      if (!diag) msg = T.dNo;
-      else msg = st.mode === 'eig' ? T.dEig : T.dStd(U.fmt(t, 2));
-      fig.note.className = 'fig-note' + (diag && st.mode === 'eig' ? ' ok' : '');
-      fig.note.textContent = msg;
+      ro.set('step', st.step + ' / 4');
+      ro.set('pp', mstr(AB), 'accent');
+      const same = AB.every((v, i) => Math.abs(v - BA[i]) < 1e-9);
+      ro.set('qp', mstr(BA), same ? 'accent' : 'warm');
+      fig.note.className = 'fig-note' + (st.step === 4 ? ' ok' : '');
+      fig.note.textContent = T.st[st.step] + (same ? T.same : T.diff);
     }
     draw();
     window.addEventListener('resize', () => {
-      if (U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720) !== P.w) draw();
+      if (plotW(fig) !== P.w) draw();
     });
   });
 })();

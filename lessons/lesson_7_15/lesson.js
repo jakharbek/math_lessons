@@ -1,364 +1,406 @@
-/* Урок 7.15 «Кванторы» (Куликов, гл. 1, § 4). Два рисунка:
- * 1) «quant-grid» — двухместный предикат на конечной области и шесть кванторных приставок: перебором видно,
- *    почему ∀x∃y и ∃y∀x — разные высказывания;
- * 2) «quant-types» — четыре основных типа высказываний на числах 1…N (с ловушкой ∃x(A(x) → B(x))). */
+/* Урок 7.15 «Группы» (Куликов, гл. 3, § 3): рисунок 1 — таблица Кэли группы с проверкой аксиом,
+ * обратными элементами и циклической подгруппой; рисунок 2 — симметрии правильного n-угольника. */
 (function () {
   'use strict';
-  const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
-  const H = MC.h;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      gridTitle: 'Кванторы перебором: предикат $A(x, y)$ на области $\\{-3, \\dots, 3\\}$',
-      typesTitle: 'Четыре типа высказываний на числах $1, \\dots, N$',
-      pred: 'Предикат',
-      prefix: 'Кванторы',
-      value: 'значение',
-      T: 'И',
-      F: 'Л',
-      tableAria: 'Таблица значений предиката A(x, y): строки — x, столбцы — y',
-      corner: 'x \\ y',
-      // пояснения к рисунку 1
-      allT: 'Все 49 клеток истинны — предикат тождественно истинен на области, поэтому ∀x∀y A(x, y) истинно. ',
-      allF: (x, y) => 'Найдена ложная клетка: x = ' + x + ', y = ' + y + '. Одной такой клетки достаточно, чтобы ∀x∀y A(x, y) было ложно. ',
-      anyT: (x, y) => 'Найдена истинная клетка: x = ' + x + ', y = ' + y + ' — предикат выполним, ∃x∃y A(x, y) истинно. ',
-      anyF: 'Истинных клеток нет — предикат невыполним, ∃x∃y A(x, y) ложно. ',
-      aeT: 'В каждой строке x есть хотя бы одна истинная клетка (отмечена синим) — свидетель y свой для каждого x. Поэтому ∀x∃y A(x, y) истинно. ',
-      aeF: (x) => 'В строке x = ' + x + ' нет ни одной истинной клетки: для этого x подходящего y нет. Поэтому ∀x∃y A(x, y) ложно. ',
-      eaT: (y) => 'Столбец y = ' + y + ' истинен целиком — одно y годится сразу для всех x. Поэтому ∃y∀x A(x, y) истинно. ',
-      eaF: 'Ни один столбец не истинен целиком: для каждого y есть x, на котором A(x, y) ложно (отмечено оранжевым). Поэтому ∃y∀x A(x, y) ложно. ',
-      exT: (x) => 'Строка x = ' + x + ' истинна целиком — одно x годится сразу для всех y. Поэтому ∃x∀y A(x, y) истинно. ',
-      exF: 'Ни одна строка не истинна целиком: для каждого x есть y, на котором A(x, y) ложно. Поэтому ∃x∀y A(x, y) ложно. ',
-      yeT: 'В каждом столбце y есть истинная клетка — для каждого y найдётся свой x. Поэтому ∀y∃x A(x, y) истинно. ',
-      yeF: (y) => 'В столбце y = ' + y + ' нет ни одной истинной клетки. Поэтому ∀y∃x A(x, y) ложно. ',
-      zNote: 'На всех целых числах (как в книге, с. 30) ∀x∃y(x + y > 0) истинно: для x = −3 подошло бы y = 4. Но в нашей области чисел больше 3 нет — значение высказывания с кванторами зависит от области допустимых значений.',
-      swap: 'Сравните приставки ∀x∃y и ∃y∀x на одном предикате: первая может быть истинна, когда вторая ложна, но не наоборот.',
-      // рисунок 2
-      a: 'Предикат $A(x)$',
-      b: 'Предикат $B(x)$',
-      form: 'Запись',
-      nLabel: 'Числа до $N$',
-      preds: { odd: 'нечетное', even: 'четное', prime: 'простое', div3: 'делится на 3', sq: 'точный квадрат' },
-      numsAria: 'Числа от 1 до N',
-      legendA: 'кольцо — A(x) истинно',
-      legendB: 'заливка — B(x) истинно',
-      t1T: (a, b) => 'Контрпримеров нет: каждое число, которое ' + a + ', также ' + b + '. Высказывание истинно. ',
-      t1F: (x, a, b) => 'Контрпример: ' + x + ' — ' + a + ', но не ' + b + '. Одного контрпримера достаточно — высказывание ложно. ',
-      t2T: (a, b) => 'Ни одно число, которое ' + a + ', не является ' + b + '. Высказывание истинно. ',
-      t2F: (x, a, b) => 'Контрпример: ' + x + ' — ' + a + ' и при этом ' + b + '. Высказывание ложно. ',
-      t3T: (x, a, b) => 'Свидетель: ' + x + ' — ' + a + ' и ' + b + '. Высказывание истинно. ',
-      t3F: (a, b) => 'Нет числа, которое одновременно ' + a + ' и ' + b + '. Высказывание ложно. ',
-      t4T: (x, a, b) => 'Свидетель: ' + x + ' — ' + a + ', но не ' + b + '. Высказывание истинно. ',
-      t4F: (a, b) => 'Каждое число, которое ' + a + ', также ' + b + ' — свидетеля нет. Высказывание ложно. ',
-      trapT: (x, a) => 'Ловушка: ∃x(A(x) → B(x)) истинно уже потому, что ' + x + ' — не ' + a + ': при ложной посылке импликация истинна. Эта запись почти ничего не утверждает (с. 31). ',
-      trapT2: (x) => 'Свидетель: ' + x + ' — импликация A(' + x + ') → B(' + x + ') истинна. ',
-      trapF: 'Все числа таковы, что A(x) истинно, а B(x) ложно — только тогда ∃x(A(x) → B(x)) ложно. ',
-      within: (n) => 'Проверка — на числах 1…' + n + '; на всех целых числах значение может быть другим.',
+      title1: 'Таблица Кэли группы: аксиомы, обратные, подгруппы',
+      title2: 'Симметрии правильного многоугольника',
+      group: 'Группа',
+      nLabel: '$n$',
+      order: 'порядок',
+      abel: 'абелева',
+      unit: 'единица',
+      inv: 'обратный',
+      sub: 'подгруппа $\\langle a\\rangle$',
+      yes: 'да',
+      no: 'нет',
+      dash: '—',
+      tableAria: 'Таблица Кэли группы',
+      cellAria: (a, b) => 'Клетка ' + a + ' · ' + b,
+      names: { zn: 'сложение по модулю n', un: 'умножение по модулю n (обратимые классы)', cn: 'вращения правильного n-угольника', d3: 'симметрии правильного треугольника', d4: 'симметрии квадрата', v4: 'симметрии ромба', s3: 'подстановки третьей степени' },
+      axioms: (n) => 'Проверены все ' + n + ' троек: операция ассоциативна; есть правая единица; у каждого элемента есть правый обратный — это группа. ',
+      latin: 'В каждой строке и в каждом столбце каждый элемент встречается ровно один раз (свойство 3.5). ',
+      hint: 'Нажмите на клетку: строка — элемент a, столбец — b.',
+      cell: (a, b, ab, ba) => a + ' · ' + b + ' = ' + ab + ', ' + b + ' · ' + a + ' = ' + ba + (ab === ba ? ' — совпадают. ' : ' — не совпадают: группа не абелева. '),
+      invNote: (a, x) => 'Обратный к ' + a + ': ' + x + ' (стоит единица и в строке ' + a + ', и в столбце ' + a + ' — свойство 3.1). ',
+      subNote: (a, list, k, n) => 'Степени ' + a + ' дают подгруппу ⟨' + a + '⟩ = {' + list + '} из ' + k + ' элементов' + (k === n ? ' — это вся группа: она циклическая, ' + a + ' — образующий.' : '; её строки и столбцы выделены — внутри них таблица замкнута.'),
+      rotate: 'Повернуть',
+      reflect: 'Отразить',
+      reset: 'Сброс',
+      onlyRot: 'только вращения ($H_n$)',
+      sides: 'вершин $n$',
+      now: 'симметрия',
+      perm: 'места вершин 1…n',
+      size: 'элементов',
+      rotName: (k, n) => (k === 0 ? 'тождественное' : 'поворот на ' + Math.round((360 * k) / n) + '°'),
+      refShort: 'отражение',
+      refName: (k, n) => 'отражение (ось повёрнута на ' + MC.util.fmt((180 * k) / n, 1) + '° от оси через место 1)',
+      polyAria: 'Правильный многоугольник и его симметрия',
+      polyNote: (name, cnt, only) => 'Сейчас: ' + name + '. ' + (only ? 'Вращения правильного n-угольника образуют группу H_n из ' + cnt + ' элементов: композиция поворотов — поворот, сумма углов берётся по модулю 360°.' : 'Все симметрии — ' + cnt + ' элементов: n поворотов и n отражений. Отражение, затем поворот — снова отражение; порядок важен: группа не абелева при n ≥ 3.'),
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      gridTitle: 'Quantifiers by brute force: a predicate $A(x, y)$ on $\\{-3, \\dots, 3\\}$',
-      typesTitle: 'Four kinds of statements on the numbers $1, \\dots, N$',
-      pred: 'Predicate',
-      prefix: 'Quantifiers',
-      value: 'value',
-      T: 'T',
-      F: 'F',
-      tableAria: 'Table of values of A(x, y): rows are x, columns are y',
-      corner: 'x \\ y',
-      allT: 'All 49 cells are true: the predicate is identically true on the domain, so ∀x∀y A(x, y) is true. ',
-      allF: (x, y) => 'A false cell: x = ' + x + ', y = ' + y + '. One such cell makes ∀x∀y A(x, y) false. ',
-      anyT: (x, y) => 'A true cell: x = ' + x + ', y = ' + y + '. The predicate is satisfiable, ∃x∃y A(x, y) is true. ',
-      anyF: 'No true cells: the predicate is not satisfiable, ∃x∃y A(x, y) is false. ',
-      aeT: 'Every row x has a true cell (blue): each x has its own witness y. So ∀x∃y A(x, y) is true. ',
-      aeF: (x) => 'Row x = ' + x + ' has no true cell: no y works for this x. So ∀x∃y A(x, y) is false. ',
-      eaT: (y) => 'Column y = ' + y + ' is entirely true: one y works for every x. So ∃y∀x A(x, y) is true. ',
-      eaF: 'No column is entirely true: for each y some x makes A(x, y) false (orange). So ∃y∀x A(x, y) is false. ',
-      exT: (x) => 'Row x = ' + x + ' is entirely true: one x works for every y. So ∃x∀y A(x, y) is true. ',
-      exF: 'No row is entirely true: for each x some y makes A(x, y) false. So ∃x∀y A(x, y) is false. ',
-      yeT: 'Every column y has a true cell: each y has its own x. So ∀y∃x A(x, y) is true. ',
-      yeF: (y) => 'Column y = ' + y + ' has no true cell. So ∀y∃x A(x, y) is false. ',
-      zNote: 'On all integers (as in the book, p. 30) ∀x∃y(x + y > 0) is true: for x = −3 take y = 4. Our domain has no numbers above 3, so the value of a quantified statement depends on the domain.',
-      swap: 'Compare ∀x∃y with ∃y∀x on the same predicate: the first can be true while the second is false, never the other way round.',
-      a: 'Predicate $A(x)$',
-      b: 'Predicate $B(x)$',
-      form: 'Formula',
-      nLabel: 'Numbers up to $N$',
-      preds: { odd: 'odd', even: 'even', prime: 'prime', div3: 'divisible by 3', sq: 'a perfect square' },
-      numsAria: 'Numbers from 1 to N',
-      legendA: 'ring: A(x) is true',
-      legendB: 'fill: B(x) is true',
-      t1T: (a, b) => 'No counterexamples: every number that is ' + a + ' is also ' + b + '. The statement is true. ',
-      t1F: (x, a, b) => 'Counterexample: ' + x + ' is ' + a + ' but not ' + b + '. One counterexample makes the statement false. ',
-      t2T: (a, b) => 'No number that is ' + a + ' is ' + b + '. The statement is true. ',
-      t2F: (x, a, b) => 'Counterexample: ' + x + ' is ' + a + ' and also ' + b + '. The statement is false. ',
-      t3T: (x, a, b) => 'Witness: ' + x + ' is ' + a + ' and ' + b + '. The statement is true. ',
-      t3F: (a, b) => 'No number is both ' + a + ' and ' + b + '. The statement is false. ',
-      t4T: (x, a, b) => 'Witness: ' + x + ' is ' + a + ' but not ' + b + '. The statement is true. ',
-      t4F: (a, b) => 'Every number that is ' + a + ' is also ' + b + ': no witness. The statement is false. ',
-      trapT: (x, a) => 'Trap: ∃x(A(x) → B(x)) is true simply because ' + x + ' is not ' + a + ': an implication with a false premise is true. This formula says almost nothing (p. 31). ',
-      trapT2: (x) => 'Witness: ' + x + ', the implication A(' + x + ') → B(' + x + ') is true. ',
-      trapF: 'Every number has A(x) true and B(x) false; only then is ∃x(A(x) → B(x)) false. ',
-      within: (n) => 'Checked on 1…' + n + '; on all integers the value may differ.',
+      title1: 'Cayley table of a group: axioms, inverses, subgroups',
+      title2: 'Symmetries of a regular polygon',
+      group: 'Group',
+      nLabel: '$n$',
+      order: 'order',
+      abel: 'abelian',
+      unit: 'identity',
+      inv: 'inverse',
+      sub: 'subgroup $\\langle a\\rangle$',
+      yes: 'yes',
+      no: 'no',
+      dash: '—',
+      tableAria: 'Cayley table of a group',
+      cellAria: (a, b) => 'Cell ' + a + ' · ' + b,
+      names: { zn: 'addition modulo n', un: 'multiplication modulo n (invertible classes)', cn: 'rotations of a regular n-gon', d3: 'symmetries of a regular triangle', d4: 'symmetries of a square', v4: 'symmetries of a rhombus', s3: 'permutations of degree three' },
+      axioms: (n) => 'All ' + n + ' triples checked: the operation is associative; there is a right identity; every element has a right inverse — this is a group. ',
+      latin: 'Every element occurs exactly once in each row and each column (property 3.5). ',
+      hint: 'Click a cell: the row is a, the column is b.',
+      cell: (a, b, ab, ba) => a + ' · ' + b + ' = ' + ab + ', ' + b + ' · ' + a + ' = ' + ba + (ab === ba ? ' — equal. ' : ' — different: the group is not abelian. '),
+      invNote: (a, x) => 'Inverse of ' + a + ': ' + x + ' (the identity appears in row ' + a + ' and in column ' + a + ' — property 3.1). ',
+      subNote: (a, list, k, n) => 'Powers of ' + a + ' form the subgroup ⟨' + a + '⟩ = {' + list + '} of ' + k + ' elements' + (k === n ? ' — the whole group: it is cyclic, ' + a + ' is a generator.' : '; its rows and columns are highlighted — the table is closed inside them.'),
+      rotate: 'Rotate',
+      reflect: 'Reflect',
+      reset: 'Reset',
+      onlyRot: 'rotations only ($H_n$)',
+      sides: 'vertices $n$',
+      now: 'symmetry',
+      perm: 'places of vertices 1…n',
+      size: 'elements',
+      rotName: (k, n) => (k === 0 ? 'identity' : 'rotation by ' + Math.round((360 * k) / n) + '°'),
+      refShort: 'reflection',
+      refName: (k, n) => 'reflection (axis turned by ' + MC.util.fmt((180 * k) / n, 1) + '° from the axis through place 1)',
+      polyAria: 'Regular polygon and its symmetry',
+      polyNote: (name, cnt, only) => 'Now: ' + name + '. ' + (only ? 'Rotations of a regular n-gon form the group H_n of ' + cnt + ' elements: a composition of rotations is a rotation, angles add modulo 360°.' : 'All symmetries — ' + cnt + ' elements: n rotations and n reflections. A reflection followed by a rotation is again a reflection; order matters: the group is not abelian for n ≥ 3.'),
     },
     uz: {
       fig: (n) => n + '-rasm',
-      gridTitle: 'Kvantorlar saralash orqali: $\\{-3, \\dots, 3\\}$ sohada $A(x, y)$ predikat',
-      typesTitle: '$1, \\dots, N$ sonlarda mulohazalarning to‘rt turi',
-      pred: 'Predikat',
-      prefix: 'Kvantorlar',
-      value: 'qiymat',
-      T: 'R',
-      F: 'Y',
-      tableAria: 'A(x, y) predikat qiymatlari jadvali: satrlar — x, ustunlar — y',
-      corner: 'x \\ y',
-      allT: 'Barcha 49 katak rost: predikat sohada aynan rost, shuning uchun ∀x∀y A(x, y) rost. ',
-      allF: (x, y) => 'Yolg‘on katak topildi: x = ' + x + ', y = ' + y + '. Bitta shunday katak ∀x∀y A(x, y) ni yolg‘on qiladi. ',
-      anyT: (x, y) => 'Rost katak topildi: x = ' + x + ', y = ' + y + '. Predikat bajariluvchi, ∃x∃y A(x, y) rost. ',
-      anyF: 'Rost katak yo‘q: predikat bajarilmaydi, ∃x∃y A(x, y) yolg‘on. ',
-      aeT: 'Har bir x satrida rost katak bor (ko‘k): har bir x uchun o‘z y si topiladi. Shuning uchun ∀x∃y A(x, y) rost. ',
-      aeF: (x) => 'x = ' + x + ' satrida rost katak yo‘q: bu x uchun mos y yo‘q. Shuning uchun ∀x∃y A(x, y) yolg‘on. ',
-      eaT: (y) => 'y = ' + y + ' ustuni butunlay rost: bitta y barcha x lar uchun yaraydi. Shuning uchun ∃y∀x A(x, y) rost. ',
-      eaF: 'Hech bir ustun butunlay rost emas: har bir y uchun A(x, y) yolg‘on bo‘ladigan x bor (to‘q sariq). Shuning uchun ∃y∀x A(x, y) yolg‘on. ',
-      exT: (x) => 'x = ' + x + ' satri butunlay rost: bitta x barcha y lar uchun yaraydi. Shuning uchun ∃x∀y A(x, y) rost. ',
-      exF: 'Hech bir satr butunlay rost emas. Shuning uchun ∃x∀y A(x, y) yolg‘on. ',
-      yeT: 'Har bir y ustunida rost katak bor. Shuning uchun ∀y∃x A(x, y) rost. ',
-      yeF: (y) => 'y = ' + y + ' ustunida rost katak yo‘q. Shuning uchun ∀y∃x A(x, y) yolg‘on. ',
-      zNote: 'Barcha butun sonlarda (kitobdagidek, 30-bet) ∀x∃y(x + y > 0) rost: x = −3 uchun y = 4 yaraydi. Bizning sohada 3 dan katta son yo‘q — kvantorli mulohaza qiymati sohaga bog‘liq.',
-      swap: 'Bir predikatda ∀x∃y va ∃y∀x ni solishtiring: birinchisi rost, ikkinchisi yolg‘on bo‘lishi mumkin, aksincha emas.',
-      a: '$A(x)$ predikat',
-      b: '$B(x)$ predikat',
-      form: 'Yozuv',
-      nLabel: '$N$ gacha sonlar',
-      preds: { odd: 'toq', even: 'juft', prime: 'tub', div3: '3 ga bo‘linadi', sq: 'to‘liq kvadrat' },
-      numsAria: '1 dan N gacha sonlar',
-      legendA: 'halqa — A(x) rost',
-      legendB: 'bo‘yoq — B(x) rost',
-      t1T: (a, b) => 'Qarshi misol yo‘q: ' + a + ' bo‘lgan har bir son ' + b + ' ham. Mulohaza rost. ',
-      t1F: (x, a, b) => 'Qarshi misol: ' + x + ' — ' + a + ', lekin ' + b + ' emas. Mulohaza yolg‘on. ',
-      t2T: (a, b) => a + ' bo‘lgan hech bir son ' + b + ' emas. Mulohaza rost. ',
-      t2F: (x, a, b) => 'Qarshi misol: ' + x + ' — ' + a + ' va ' + b + '. Mulohaza yolg‘on. ',
-      t3T: (x, a, b) => 'Guvoh: ' + x + ' — ' + a + ' va ' + b + '. Mulohaza rost. ',
-      t3F: (a, b) => 'Bir vaqtda ' + a + ' va ' + b + ' bo‘lgan son yo‘q. Mulohaza yolg‘on. ',
-      t4T: (x, a, b) => 'Guvoh: ' + x + ' — ' + a + ', lekin ' + b + ' emas. Mulohaza rost. ',
-      t4F: (a, b) => a + ' bo‘lgan har bir son ' + b + ' ham — guvoh yo‘q. Mulohaza yolg‘on. ',
-      trapT: (x, a) => 'Tuzoq: ∃x(A(x) → B(x)) rost, chunki ' + x + ' — ' + a + ' emas: asos yolg‘on bo‘lsa, implikatsiya rost. ',
-      trapT2: (x) => 'Guvoh: ' + x + ', A(' + x + ') → B(' + x + ') implikatsiya rost. ',
-      trapF: 'Barcha sonlarda A(x) rost, B(x) yolg‘on — faqat shunda ∃x(A(x) → B(x)) yolg‘on. ',
-      within: (n) => 'Tekshiruv 1…' + n + ' sonlarda; barcha butun sonlarda qiymat boshqacha bo‘lishi mumkin.',
+      title1: 'Gruppaning Keli jadvali: aksiomalar, teskarilar, qism gruppalar',
+      title2: 'Muntazam ko‘pburchakning simmetriyalari',
+      group: 'Gruppa',
+      nLabel: '$n$',
+      order: 'tartib',
+      abel: 'abel',
+      unit: 'birlik',
+      inv: 'teskari',
+      sub: 'qism gruppa $\\langle a\\rangle$',
+      yes: 'ha',
+      no: 'yo‘q',
+      dash: '—',
+      tableAria: 'Gruppaning Keli jadvali',
+      cellAria: (a, b) => 'Katak ' + a + ' · ' + b,
+      names: { zn: 'n modul bo‘yicha qo‘shish', un: 'n modul bo‘yicha ko‘paytirish (teskarilanuvchi sinflar)', cn: 'muntazam n-burchakning burilishlari', d3: 'muntazam uchburchakning simmetriyalari', d4: 'kvadratning simmetriyalari', v4: 'rombning simmetriyalari', s3: 'uchinchi darajali o‘rniga qo‘yishlar' },
+      axioms: (n) => 'Barcha ' + n + ' ta uchlik tekshirildi: amal assotsiativ; o‘ng birlik bor; har bir elementning o‘ng teskarisi bor — bu gruppa. ',
+      latin: 'Har bir satr va har bir ustunda har bir element roppa-rosa bir marta uchraydi (3.5-xossa). ',
+      hint: 'Katakni bosing: satr — a element, ustun — b.',
+      cell: (a, b, ab, ba) => a + ' · ' + b + ' = ' + ab + ', ' + b + ' · ' + a + ' = ' + ba + (ab === ba ? ' — teng. ' : ' — teng emas: gruppa abel emas. '),
+      invNote: (a, x) => a + ' ga teskari: ' + x + ' (birlik ' + a + ' satrida ham, ' + a + ' ustunida ham turibdi — 3.1-xossa). ',
+      subNote: (a, list, k, n) => a + ' darajalari ⟨' + a + '⟩ = {' + list + '} qism gruppani beradi, elementlari ' + k + ' ta' + (k === n ? ' — bu butun gruppa: u siklik, ' + a + ' — yasovchi.' : '; uning satr va ustunlari ajratilgan — ular ichida jadval yopiq.'),
+      rotate: 'Burish',
+      reflect: 'Akslantirish',
+      reset: 'Boshlash',
+      onlyRot: 'faqat burilishlar ($H_n$)',
+      sides: 'uchlar $n$',
+      now: 'simmetriya',
+      perm: '1…n uchlar o‘rni',
+      size: 'elementlar',
+      rotName: (k, n) => (k === 0 ? 'ayniy' : Math.round((360 * k) / n) + '° ga burish'),
+      refShort: 'akslantirish',
+      refName: (k, n) => 'akslantirish (o‘q 1-o‘rin orqali o‘tgan o‘qdan ' + MC.util.fmt((180 * k) / n, 1) + '° ga burilgan)',
+      polyAria: 'Muntazam ko‘pburchak va uning simmetriyasi',
+      polyNote: (name, cnt, only) => 'Hozir: ' + name + '. ' + (only ? 'Muntazam n-burchakning burilishlari ' + cnt + ' elementli H_n gruppani tashkil qiladi: burilishlar kompozitsiyasi — burilish, burchaklar 360° modul bo‘yicha qo‘shiladi.' : 'Barcha simmetriyalar — ' + cnt + ' ta: n ta burilish va n ta akslantirish. Akslantirish, keyin burish — yana akslantirish; tartib muhim: n ≥ 3 da gruppa abel emas.'),
     },
   });
 
-  /* ---------------------------- Рисунок 1: A(x, y) на {−3, …, 3} ---------------------------- */
-  const DOM = [-3, -2, -1, 0, 1, 2, 3];
-  const PREDS2 = {
-    sum: { label: '$x + y > 0$', f: (x, y) => x + y > 0 },
-    neg: { label: '$x + y = 0$', f: (x, y) => x + y === 0 },
-    lt: { label: '$x < y$', f: (x, y) => x < y },
-    le: { label: '$x \\le y$', f: (x, y) => x <= y },
-    eq: { label: '$x = y$', f: (x, y) => x === y },
-    zero: { label: '$xy = 0$', f: (x, y) => x * y === 0 },
-  };
-  const PREFIX = {
-    AA: '$\\forall x\\forall y$',
-    EE: '$\\exists x\\exists y$',
-    AE: '$\\forall x\\exists y$',
-    EyAx: '$\\exists y\\forall x$',
-    EA: '$\\exists x\\forall y$',
-    AyEx: '$\\forall y\\exists x$',
+  /* ---------- Группы: элементы — индексы 0…N−1, op(i, j) — индекс произведения i·j ---------- */
+  const SUB = '₀₁₂₃₄₅₆₇₈₉';
+  const sub = (k) => String(k).split('').map((d) => SUB[+d]).join('');
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+  /** Подстановки списком образов; композиция по Куликову: (f·g)(x) = f(g(x)) — сначала g. */
+  const comp = (f, g) => g.map((x) => f[x]);
+  const fromPerms = (perms, names) => ({
+    N: perms.length,
+    name: (i) => names[i],
+    op: (i, j) => {
+      const h = comp(perms[i], perms[j]);
+      return perms.findIndex((p) => p.every((v, k) => v === h[k]));
+    },
+  });
+  const rot = (n, k) => [...Array(n).keys()].map((i) => (i + k) % n);
+  const refl = (n, k) => [...Array(n).keys()].map((i) => (((k - i) % n) + n) % n);
+
+  const GROUPS = {
+    zn: { label: '$\\mathbf{Z}_n$', num: true, make: (n) => ({ N: n, name: String, op: (i, j) => (i + j) % n }) },
+    un: {
+      label: '$\\mathbf{Z}_n^*$', num: true, make: (n) => {
+        const els = [...Array(n).keys()].filter((k) => k > 0 && gcd(k, n) === 1);
+        if (n === 1) els.push(0);
+        return { N: els.length, name: (i) => String(els[i]), op: (i, j) => els.indexOf((els[i] * els[j]) % n) };
+      },
+    },
+    cn: { label: '$H_n$', num: true, make: (n) => ({ N: n, name: (i) => 'r' + sub(i), op: (i, j) => (i + j) % n }) },
+    d3: { label: '$D_3$', make: () => fromPerms([rot(3, 0), rot(3, 1), rot(3, 2), refl(3, 0), refl(3, 2), refl(3, 1)], ['r₀', 'r₁', 'r₂', 's₁', 's₂', 's₃']) },
+    s3: { label: '$S_3$', make: () => fromPerms([[0, 1, 2], [1, 0, 2], [2, 1, 0], [0, 2, 1], [1, 2, 0], [2, 0, 1]], ['e', '(12)', '(13)', '(23)', '(123)', '(132)']) },
+    v4: { label: '$V_4$', make: () => fromPerms([[0, 1, 2, 3], [2, 3, 0, 1], [0, 3, 2, 1], [2, 1, 0, 3]], ['e', 'r', 'd₁', 'd₂']) },
+    d4: { label: '$D_4$', make: () => fromPerms([rot(4, 0), rot(4, 1), rot(4, 2), rot(4, 3), [0, 3, 2, 1], [2, 1, 0, 3], [3, 2, 1, 0], [1, 0, 3, 2]], ['r₀', 'r₁', 'r₂', 'r₃', 'd₁', 'd₂', 'h', 'v']) },
   };
 
-  /** Значение приставки и что подсветить: cells — клетки-свидетели (accent), bad — клетки-контрпримеры (warm). */
-  function evaluate(f, pre) {
-    const val = (x, y) => f(x, y);
-    const res = { value: false, cells: [], bad: [], note: '' };
-    const s = (v) => U.fmt(v, 0);
-    if (pre === 'AA') {
-      for (const x of DOM) for (const y of DOM) if (!val(x, y) && !res.bad.length) res.bad.push([x, y]);
-      res.value = !res.bad.length;
-      res.note = res.value ? T.allT : T.allF(s(res.bad[0][0]), s(res.bad[0][1]));
-    } else if (pre === 'EE') {
-      for (const x of DOM) for (const y of DOM) if (val(x, y) && !res.cells.length) res.cells.push([x, y]);
-      res.value = !!res.cells.length;
-      res.note = res.value ? T.anyT(s(res.cells[0][0]), s(res.cells[0][1])) : T.anyF;
-    } else if (pre === 'AE') {
-      let fail = null;
-      for (const x of DOM) {
-        const y = DOM.find((v) => val(x, v));
-        if (y === undefined) { if (fail === null) fail = x; DOM.forEach((v) => res.bad.push([x, v])); } else res.cells.push([x, y]);
-      }
-      res.value = fail === null;
-      res.note = res.value ? T.aeT : T.aeF(s(fail));
-    } else if (pre === 'AyEx') {
-      let fail = null;
-      for (const y of DOM) {
-        const x = DOM.find((v) => val(v, y));
-        if (x === undefined) { if (fail === null) fail = y; DOM.forEach((v) => res.bad.push([v, y])); } else res.cells.push([x, y]);
-      }
-      res.value = fail === null;
-      res.note = res.value ? T.yeT : T.yeF(s(fail));
-    } else if (pre === 'EyAx') {
-      const y = DOM.find((v) => DOM.every((x) => val(x, v)));
-      res.value = y !== undefined;
-      if (res.value) { DOM.forEach((x) => res.cells.push([x, y])); res.note = T.eaT(s(y)); } else {
-        DOM.forEach((v) => res.bad.push([DOM.find((x) => !val(x, v)), v]));
-        res.note = T.eaF;
-      }
-    } else if (pre === 'EA') {
-      const x = DOM.find((v) => DOM.every((y) => val(v, y)));
-      res.value = x !== undefined;
-      if (res.value) { DOM.forEach((y) => res.cells.push([x, y])); res.note = T.exT(s(x)); } else {
-        DOM.forEach((v) => res.bad.push([v, DOM.find((y) => !val(v, y))]));
-        res.note = T.exF;
-      }
+  /** Проверка аксиом Куликова (ассоциативность, правая единица, правые обратные) и всё, что показывает рисунок. */
+  function analyse(G) {
+    const { N, op } = G;
+    const t = [];
+    for (let i = 0; i < N; i++) {
+      t.push([]);
+      for (let j = 0; j < N; j++) t[i].push(op(i, j));
     }
-    return res;
+    let assoc = true;
+    for (let a = 0; a < N && assoc; a++) for (let b = 0; b < N && assoc; b++) for (let c = 0; c < N && assoc; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) assoc = false;
+    const range = [...Array(N).keys()];
+    const e = range.find((x) => range.every((a) => t[a][x] === a));
+    const invs = range.map((a) => (e === undefined ? -1 : range.find((x) => t[a][x] === e)));
+    const group = assoc && e !== undefined && invs.every((x) => x !== undefined && x >= 0);
+    let abel = true;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (t[i][j] !== t[j][i]) abel = false;
+    const latin = range.every((i) => new Set(t[i]).size === N) && range.every((j) => new Set(range.map((i) => t[i][j])).size === N);
+    /** ⟨a⟩ — степени a: e, a, a², … до возврата к e. */
+    const powers = (a) => {
+      const out = [e];
+      let x = a;
+      while (x !== e && out.length <= N) {
+        out.push(x);
+        x = t[x][a];
+      }
+      return out;
+    };
+    return { t, assoc, e, invs, group, abel, latin, powers };
   }
 
-  MC.widget('quant-grid', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.gridTitle });
-    const st = { p: cfg.pred || 'sum', q: cfg.prefix || 'AE' };
-    const pSeg = F.seg(Object.keys(PREDS2).map((k) => ({ value: k, label: PREDS2[k].label })), st.p, (v) => { st.p = v; draw(); }, T.pred);
-    const qSeg = F.seg(Object.keys(PREFIX).map((k) => ({ value: k, label: PREFIX[k] })), st.q, (v) => { st.q = v; draw(); }, T.prefix);
-    fig.controls.append(pSeg.el, qSeg.el);
-    const ro = F.readout(fig.readout, [{ key: 'v', label: T.value }]);
-    const C = 46;
-    const N = DOM.length;
-    const size = C * (N + 1);
+  MC.widget('group-table', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+    const st = { g: cfg.group || 'd3', n: cfg.n || 6, sel: null };
+    const keys = cfg.groups || Object.keys(GROUPS);
+    const gSeg = F.seg(keys.map((k) => ({ value: k, label: GROUPS[k].label })), st.g, (v) => {
+      st.g = v;
+      st.sel = null;
+      nS.el.style.display = GROUPS[v].num ? '' : 'none';
+      build();
+    }, T.group);
+    const nS = F.slider({ label: T.nLabel, min: 2, max: 10, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.sel = null;
+      build();
+    } });
+    nS.el.style.display = GROUPS[st.g].num ? '' : 'none';
+    fig.controls.append(gSeg.el, nS.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'order', label: T.order },
+      { key: 'abel', label: T.abel },
+      { key: 'e', label: T.unit },
+      { key: 'inv', label: T.inv },
+      { key: 'sub', label: T.sub },
+    ]);
     let svg = null;
+    let G = null;
+    let res = null;
 
-    function draw() {
-      const f = PREDS2[st.p].f;
-      const r = evaluate(f, st.q);
-      const key = (x, y) => x + ':' + y;
-      const good = new Set(r.cells.map((c) => key(c[0], c[1])));
-      const bad = new Set(r.bad.map((c) => key(c[0], c[1])));
+    function build() {
+      G = GROUPS[st.g].make(st.n);
+      res = analyse(G);
+      const { N, name } = G;
+      const { t, e } = res;
+      const C = N > 8 ? 44 : N > 6 ? 50 : 58;
+      const size = C * (N + 1);
       if (svg) svg.remove();
       svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
-      svg.style.maxWidth = size + 'px';
-      svg.appendChild(S('text', { class: 'cv corner', x: C / 2, y: C / 2, style: 'font-size: 14px' }, T.corner));
-      DOM.forEach((v, i) => {
-        svg.appendChild(S('text', { class: 'cv ch', x: C * (i + 1) + C / 2, y: C / 2 }, U.fmt(v, 0)));
-        svg.appendChild(S('text', { class: 'cv ch', x: C / 2, y: C * (i + 1) + C / 2 }, U.fmt(v, 0)));
-      });
-      DOM.forEach((x, i) => {
-        DOM.forEach((y, j) => {
-          const v = f(x, y);
-          const k = key(x, y);
-          const rect = S('rect', { class: 'cell', x: C * (j + 1) + 2, y: C * (i + 1) + 2, width: C - 4, height: C - 4, rx: 4 });
-          if (good.has(k)) rect.style.fill = 'var(--accent-soft)';
-          else if (bad.has(k)) rect.style.fill = 'var(--warm-soft)';
-          if (good.has(k)) { rect.style.stroke = 'var(--accent)'; rect.style.strokeWidth = '2'; }
-          svg.appendChild(rect);
-          const t = S('text', { class: 'cv', x: C * (j + 1) + C / 2, y: C * (i + 1) + C / 2 }, v ? T.T : T.F);
-          t.style.fontSize = '17px';
-          if (!v) t.style.fill = 'var(--fg3)';
-          svg.appendChild(t);
-        });
-      });
+      svg.style.maxWidth = Math.max(size, 300) + 'px';
+      const a = st.sel ? st.sel[0] : null;
+      const inSub = a === null ? [] : res.powers(a);
+      const fs = (s) => (s.length > 3 ? 13 : s.length > 2 ? 15 : 18) + 'px';
+      const txt = (x, y, s, cls, color) => {
+        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
+        node.style.fontSize = fs(s);
+        if (color) node.style.fill = color;
+        svg.appendChild(node);
+      };
+      txt(0, 0, '·', 'cv corner');
+      for (let i = 0; i < N; i++) {
+        if (inSub.includes(i)) {
+          svg.appendChild(S('rect', { x: C * (i + 1) + 2, y: 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: var(--accent-soft)' }));
+          svg.appendChild(S('rect', { x: 2, y: C * (i + 1) + 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: var(--accent-soft)' }));
+        }
+        txt(C * (i + 1), 0, name(i), 'cv ch');
+        txt(0, C * (i + 1), name(i), 'cv ch');
+      }
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(name(i), name(j)) });
+          const r = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 });
+          if (inSub.includes(i) && inSub.includes(j)) r.style.fill = 'var(--accent-soft)';
+          g.appendChild(r);
+          const s = name(t[i][j]);
+          const node = S('text', { class: 'cv', x: x + C / 2, y: y + C / 2 }, s);
+          node.style.fontSize = fs(s);
+          if (t[i][j] === e) node.style.fill = 'var(--accent)';
+          g.appendChild(node);
+          const pick = () => {
+            st.sel = [i, j];
+            build();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              pick();
+            }
+          });
+          svg.appendChild(g);
+        }
+      }
       fig.plot.appendChild(svg);
-      ro.set('v', r.value ? T.T : T.F, r.value ? 'accent' : 'warm');
-      let note = r.note;
-      if (st.p === 'sum' && st.q === 'AE') note += T.zNote;
-      else if (st.q === 'AE' || st.q === 'EyAx') note += T.swap;
-      fig.note.textContent = note;
+      readouts(inSub);
+      explain(inSub);
     }
-    draw();
+
+    function readouts(inSub) {
+      const { N, name } = G;
+      ro.set('order', String(N));
+      ro.set('abel', res.abel ? T.yes : T.no, res.abel ? 'accent' : 'warm');
+      ro.set('e', name(res.e), 'accent');
+      if (!st.sel) {
+        ro.set('inv', T.dash);
+        ro.set('sub', T.dash);
+        return;
+      }
+      const a = st.sel[0];
+      ro.set('inv', name(a) + ' → ' + name(res.invs[a]));
+      ro.set('sub', String(inSub.length) + (inSub.length === N ? ' = ' + N : ''));
+    }
+
+    function explain(inSub) {
+      const { N, name } = G;
+      let s = T.names[st.g] + (GROUPS[st.g].num ? ', n = ' + st.n : '') + '. ' + T.axioms(N * N * N) + (res.latin ? T.latin : '');
+      if (!st.sel) {
+        fig.note.textContent = s + T.hint;
+        return;
+      }
+      const [a, b] = st.sel;
+      const { t } = res;
+      s += T.cell(name(a), name(b), name(t[a][b]), name(t[b][a]));
+      s += T.invNote(name(a), name(res.invs[a]));
+      s += T.subNote(name(a), inSub.map(name).join(', '), inSub.length, N);
+      fig.note.textContent = s;
+    }
+
+    build();
   });
 
-  /* ------------------------- Рисунок 2: четыре типа высказываний ------------------------- */
-  const isPrime = (n) => {
-    if (n < 2) return false;
-    for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
-    return true;
-  };
-  const PREDS1 = {
-    odd: (n) => n % 2 === 1,
-    even: (n) => n % 2 === 0,
-    prime: isPrime,
-    div3: (n) => n % 3 === 0,
-    sq: (n) => Number.isInteger(Math.sqrt(n)),
-  };
-  const FORMS = {
-    t1: '$\\forall x(A(x) \\to B(x))$',
-    t2: '$\\forall x(A(x) \\to \\rceil B(x))$',
-    t3: '$\\exists x(A(x) \\wedge B(x))$',
-    t4: '$\\exists x(A(x) \\wedge \\rceil B(x))$',
-    trap: '$\\exists x(A(x) \\to B(x))$',
-  };
-
-  MC.widget('quant-types', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.typesTitle });
-    const st = { a: cfg.a || 'odd', b: cfg.b || 'prime', form: cfg.form || 't1', n: cfg.n || 20 };
-    const predOpts = Object.keys(PREDS1).map((k) => ({ value: k, label: T.preds[k] }));
-    const aSeg = F.seg(predOpts, st.a, (v) => { st.a = v; draw(); }, T.a.replace(/\$/g, ''));
-    const bSeg = F.seg(predOpts, st.b, (v) => { st.b = v; draw(); }, T.b.replace(/\$/g, ''));
-    const fSeg = F.seg(Object.keys(FORMS).map((k) => ({ value: k, label: FORMS[k] })), st.form, (v) => { st.form = v; draw(); }, T.form);
-    const nS = F.slider({ label: T.nLabel, min: 5, max: 40, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => { st.n = Math.round(v); draw(); } });
-    const lab = (t, c) => H('div', { class: 'ctl' }, H('span', null, F.rich(t)), c);
-    fig.controls.append(lab(T.a, aSeg.el), lab(T.b, bSeg.el), fSeg.el, nS.el);
-    const ro = F.readout(fig.readout, [{ key: 'v', label: T.value }]);
-    const legend = H('p', { class: 'figcaption', style: { textAlign: 'center', margin: '0' } });
-    fig.plot.append(legend);
+  /* ---------- Рисунок 2: симметрия x ↦ r^k s^f правильного n-угольника ---------- */
+  MC.widget('polygon-sym', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+    const st = { n: cfg.n || 3, k: 0, f: 0, only: !!cfg.only };
+    const nS = F.slider({ label: T.sides, min: 3, max: 6, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.k = 0;
+      st.f = 0;
+      draw();
+    } });
+    const bRot = F.button(null, T.rotate, () => {
+      // поворот после текущей симметрии: r · (r^k s^f) = r^(k+1) s^f
+      st.k = (st.k + 1) % st.n;
+      draw();
+    });
+    const bRef = F.button(null, T.reflect, () => {
+      // отражение s после текущей: s · r^k s^f = r^(−k) s^(1−f)
+      st.k = (st.n - st.k) % st.n;
+      st.f = 1 - st.f;
+      draw();
+    });
+    const bReset = F.button(null, T.reset, () => {
+      st.k = 0;
+      st.f = 0;
+      draw();
+    });
+    const only = F.check(T.onlyRot, st.only, (v) => {
+      st.only = v;
+      st.k = 0;
+      st.f = 0;
+      draw();
+    });
+    const btns = MC.h('div', { class: 'fig-buttons' }, bRot, bRef, bReset);
+    btns.style.display = 'flex';
+    btns.style.flexWrap = 'wrap';
+    btns.style.gap = '8px';
+    fig.controls.append(nS.el, btns, only.el);
+    const ro = F.readout(fig.readout, [
+      { key: 'now', label: T.now },
+      { key: 'perm', label: T.perm },
+      { key: 'size', label: T.size },
+    ]);
     let svg = null;
 
+    /** Образ вершины i (0…n−1) при r^k s^f: s — отражение i ↦ −i, r — поворот i ↦ i + 1. */
+    const img = (i) => {
+      const x = st.f ? (st.n - i) % st.n : i;
+      return (x + st.k) % st.n;
+    };
+
     function draw() {
-      const A = PREDS1[st.a];
-      const B = PREDS1[st.b];
-      const nums = Array.from({ length: st.n }, (_, i) => i + 1);
-      const an = T.preds[st.a];
-      const bn = T.preds[st.b];
-      let value;
-      let mark = null;
-      let note;
-      if (st.form === 't1') {
-        mark = nums.find((x) => A(x) && !B(x));
-        value = mark === undefined;
-        note = value ? T.t1T(an, bn) : T.t1F(mark, an, bn);
-      } else if (st.form === 't2') {
-        mark = nums.find((x) => A(x) && B(x));
-        value = mark === undefined;
-        note = value ? T.t2T(an, bn) : T.t2F(mark, an, bn);
-      } else if (st.form === 't3') {
-        mark = nums.find((x) => A(x) && B(x));
-        value = mark !== undefined;
-        note = value ? T.t3T(mark, an, bn) : T.t3F(an, bn);
-      } else if (st.form === 't4') {
-        mark = nums.find((x) => A(x) && !B(x));
-        value = mark !== undefined;
-        note = value ? T.t4T(mark, an, bn) : T.t4F(an, bn);
-      } else {
-        const vac = nums.find((x) => !A(x));
-        mark = vac !== undefined ? vac : nums.find((x) => B(x));
-        value = mark !== undefined;
-        note = !value ? T.trapF : vac !== undefined ? T.trapT(vac, an) : T.trapT2(mark);
-      }
-      const witness = st.form === 't3' || st.form === 't4' || st.form === 'trap';
-      const per = fig.plot.clientWidth && fig.plot.clientWidth < 480 ? 5 : 10;
-      const C = 42;
-      const rows = Math.ceil(nums.length / per);
+      const n = st.n;
+      bRef.style.display = st.only ? 'none' : '';
+      const W = 320;
+      const c = W / 2;
+      const R = 110;
+      const ang = (i) => Math.PI / 2 + (2 * Math.PI * i) / n;
+      const P = (i, rr = R) => [c + rr * Math.cos(ang(i)), c - rr * Math.sin(ang(i))];
       if (svg) svg.remove();
-      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + per * C + ' ' + rows * C, role: 'img', 'aria-label': T.numsAria });
-      svg.style.maxWidth = per * C + 'px';
-      nums.forEach((x, i) => {
-        const cx = (i % per) * C + C / 2;
-        const cy = Math.floor(i / per) * C + C / 2;
-        const on = mark === x;
-        if (on) svg.appendChild(S('circle', { cx, cy, r: C / 2 - 1, style: 'fill: none; stroke-width: 3; stroke: ' + (witness ? 'var(--accent)' : 'var(--warm)') }));
-        svg.appendChild(S('circle', { cx, cy, r: C / 2 - 6, style: 'fill: ' + (B(x) ? 'var(--bg3)' : 'none') + '; stroke-width: 2; stroke: ' + (A(x) ? 'var(--fg2)' : 'var(--line)') }));
-        const t = S('text', { class: 'cv', x: cx, y: cy }, String(x));
-        t.style.fontSize = '16px';
-        if (!A(x) && !B(x)) t.style.fill = 'var(--fg3)';
-        svg.appendChild(t);
-      });
-      fig.plot.insertBefore(svg, legend);
-      legend.textContent = T.legendA + ' · ' + T.legendB;
-      ro.set('v', value ? T.T : T.F, value ? 'accent' : 'warm');
-      fig.note.textContent = note + T.within(st.n);
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + W, role: 'img', 'aria-label': T.polyAria });
+      svg.style.maxWidth = W + 'px';
+      svg.style.display = 'block';
+      svg.style.margin = '0 auto';
+      // неподвижные места вершин
+      const pts = [...Array(n).keys()].map((i) => P(i).map((v) => v.toFixed(1)).join(','));
+      svg.appendChild(S('polygon', { class: 'poly faint', points: pts.join(' ') }));
+      // ось отражения s: через вершину 0 и центр (для показа)
+      if (!st.only) {
+        const a0 = P(0, R + 26);
+        const a1 = [2 * c - a0[0], 2 * c - a0[1]];
+        svg.appendChild(S('line', { class: 'guide', x1: a0[0], y1: a0[1], x2: a1[0], y2: a1[1] }));
+      }
+      // многоугольник после симметрии: вершина с меткой i стоит на месте img(i)
+      const moved = [...Array(n).keys()].map((i) => P(img(i)));
+      svg.appendChild(S('polygon', { class: 'poly', points: moved.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ') }));
+      // метка-флажок у вершины 1, чтобы видеть ориентацию
+      const f0 = P(img(0), R - 22);
+      svg.appendChild(S('circle', { class: 'dot warm', cx: f0[0], cy: f0[1], r: 5 }));
+      for (let i = 0; i < n; i++) {
+        const q = P(img(i), R + 16);
+        svg.appendChild(S('circle', { class: 'dot accent', cx: P(img(i))[0], cy: P(img(i))[1], r: 4 }));
+        const tx = S('text', { class: 'lbl ink', x: q[0], y: q[1], 'text-anchor': 'middle', 'dominant-baseline': 'central' }, String(i + 1));
+        svg.appendChild(tx);
+      }
+      svg.appendChild(S('circle', { class: 'dot', cx: c, cy: c, r: 3 }));
+      fig.plot.appendChild(svg);
+      const name = st.f ? T.refName(st.k, n) : T.rotName(st.k, n);
+      ro.set('now', st.f ? T.refShort : T.rotName(st.k, n), st.f ? 'warm' : 'accent');
+      ro.set('perm', '(' + [...Array(n).keys()].map((i) => img(i) + 1).join(' ') + ')');
+      const cnt = st.only ? n : 2 * n;
+      ro.set('size', String(cnt));
+      fig.note.textContent = T.polyNote(name, cnt, st.only);
     }
+
     draw();
   });
+
+  if (typeof module !== 'undefined') module.exports = { analyse, GROUPS };
 })();

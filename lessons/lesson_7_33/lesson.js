@@ -1,269 +1,240 @@
-/* Урок 7.33 «Теоремы о матрицах. Правило Крамера» (Куликов, гл. 6, § 6):
- * рисунок 1 «Присоединенная матрица по клеткам» — вычёркивание строки и столбца, минор, дополнение,
- * затем AA* = |A|E и A⁻¹ = |A|⁻¹A* (теорема 6.2); рисунок 2 «Правило Крамера по шагам» — |A|, матрицы A(k)
- * с заменённым столбцом, x_k = |A(k)|/|A| (теорема 6.4). Вся арифметика — точные дроби. */
+/* Урок 7.33 «Миноры и алгебраические дополнения. Теоремы об определителях» (Куликов, гл. 6, § 5):
+ * рисунок 1 «Разложение определителя по строке или столбцу» — миноры, знаки (−1)^(i+k), слагаемые
+ * α·A и их сумма (теорема 5.3), «чужие» дополнения дают 0 (теорема 5.4); рисунок 2 «Определитель
+ * произведения как площадь» — параллелограммы столбцов B и AB, |AB| = |A||B| (теорема 5.8). */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
   const S = MC.svg;
 
-  /* ---------------------------- точные дроби ---------------------------- */
-  const gcd = (a, b) => {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a || 1;
-  };
-  const fr = (n, d = 1) => {
-    if (d < 0) [n, d] = [-n, -d];
-    const g = gcd(n, d);
-    return { n: n / g, d: d / g };
-  };
-  const add = (a, b) => fr(a.n * b.d + b.n * a.d, a.d * b.d);
-  const mul = (a, b) => fr(a.n * b.n, a.d * b.d);
-  const div = (a, b) => fr(a.n * b.d, a.d * b.n);
-  const isZero = (a) => a.n === 0;
-  const show = (a) => (a.d === 1 ? String(a.n) : a.n + '/' + a.d).replace('-', '−');
-  const toFr = (M) => M.map((r) => r.map((x) => fr(x)));
-  const copy = (M) => M.map((r) => r.slice());
-
-  /** Определитель разложением по первой строке (матрицы до 4 × 4). */
-  function det(M) {
-    const n = M.length;
-    if (n === 0) return fr(1);
-    if (n === 1) return M[0][0];
-    let s = fr(0);
-    for (let j = 0; j < n; j++) {
-      if (isZero(M[0][j])) continue;
-      const t = mul(M[0][j], det(minorOf(M, 0, j)));
-      s = add(s, j % 2 ? fr(-t.n, t.d) : t);
-    }
-    return s;
-  }
-  /** Матрица без строки r и столбца c. */
-  const minorOf = (M, r, c) => M.filter((_, i) => i !== r).map((row) => row.filter((_, j) => j !== c));
-  function mmul(A, B) {
-    return A.map((row) => B[0].map((_, k) => row.reduce((s, x, j) => add(s, mul(x, B[j][k])), fr(0))));
-  }
-
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Присоединенная матрица по клеткам',
-      t2: 'Правило Крамера по шагам',
-      aria1: 'Матрица A с вычеркнутыми строкой и столбцом и заполняемая присоединенная матрица',
-      aria2: 'Матрица системы с подсвеченным заменённым столбцом',
-      preset: 'Матрица', system: 'Система',
-      ex: (k) => 'пример ' + k,
-      back: 'Назад', step: 'Шаг', reset: 'Сначала',
-      stepNo: 'шаг', detA: '|A|', cell: 'клетка', value: 'значение',
-      start: 'Исходная матрица A. Нажмите «Шаг»: клетки A* заполняются по строкам.',
-      cellMsg: (i, k, sgn, m, v) => 'Клетка (' + i + ', ' + k + ') матрицы A*: это A' + k + i + ' — вычёркиваем строку ' + k + ' и столбец ' + i + ' матрицы A. Минор M' + k + i + ' = ' + m + ', знак (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
-      doneInv: (d, inv) => 'A* заполнена. Произведение AA* = ' + d + '·E (теоремы 5.3 и 5.4). Так как |A| = ' + d + ' ≠ 0, A⁻¹ = |A|⁻¹A* = ' + inv + ' (теорема 6.2).',
-      doneSing: 'A* заполнена. |A| = 0, поэтому AA* — нулевая матрица; обратной нет. Столбцы A* — решения однородной системы AX = 0.',
-      lA: 'A', lAs: 'A*', lP: 'AA*',
-      s0: 'Система записана как A | b. Нажмите «Шаг»: сначала определитель системы.',
-      sDet: (d) => 'Определитель системы |A| = ' + d + ' ≠ 0 — правило Крамера применимо.',
-      sSing: 'Определитель системы |A| = 0: правило Крамера неприменимо. Система либо несовместна, либо имеет бесконечно много решений — исследуйте её методом Гаусса.',
-      sK: (k, d) => 'A(' + k + '): столбец ' + k + ' заменён столбцом свободных членов. |A(' + k + ')| = ' + d + '.',
-      sDone: (xs, ok) => 'Решение: ' + xs + '. Проверка подстановкой: ' + (ok ? 'все уравнения выполнены.' : 'ошибка!'),
-      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
+      t1: 'Разложение определителя по строке или столбцу',
+      t2: 'Определитель произведения как площадь',
+      aria1: 'Матрица: выбранный ряд подсвечен, строка и столбец текущего элемента вычеркнуты, остаётся минор',
+      aria2: 'Единичный квадрат, параллелограмм столбцов матрицы B и параллелограмм столбцов матрицы AB',
+      preset: 'Матрица', ex: (k) => 'пример ' + k,
+      mode: 'Ряд', row: 'строка', col: 'столбец', num: 'Номер',
+      back: 'Назад', next: 'Дальше', alien: 'чужие дополнения',
+      el: 'элемент', minor: 'минор', sign: 'знак', cof: 'дополнение', term: 'слагаемое',
+      lineName: (row, k) => (row ? k + '-я строка' : k + '-й столбец'),
+      sum: (line, s, d) => 'Разложение по ряду «' + line + '»: ' + s + ' = ' + d + ' = |A| (теорема 5.3).',
+      sumAlien: (line, other, s) => 'Элементы ряда «' + line + '», дополнения ряда «' + other + '»: ' + s + ' = 0 — теорема 5.4.',
+      zero: 'Нулевые элементы можно не считать: их слагаемые равны нулю, поэтому выгодно разлагать по ряду с нулями.',
+      single: 'В этом ряду одна ненулевая клетка — по лемме 5.2 определитель равен одному слагаемому.',
+      pB: 'Матрица $B$',
+      bE: 'E', bS: 'сдвиг', bD: 'растяжение',
+      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
+      noteAr: (a, b, ab) => 'Площадь оранжевого параллелограмма (столбцы AB) = |' + ab + '|, синего (столбцы B) = |' + b + '|: отношение равно |det A| = |' + a + '|.',
+      orient: 'Знак |AB| отрицательный: отображение A меняет ориентацию (обход вершин — по часовой стрелке).',
+      degen: 'det A = 0: строки A пропорциональны, параллелограмм AB схлопнулся в отрезок или точку — теорема 5.9.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'The adjugate matrix cell by cell',
-      t2: 'Cramer’s rule step by step',
-      aria1: 'Matrix A with a row and a column struck out, and the adjugate being filled in',
-      aria2: 'The system matrix with the replaced column highlighted',
-      preset: 'Matrix', system: 'System',
-      ex: (k) => 'example ' + k,
-      back: 'Back', step: 'Step', reset: 'Restart',
-      stepNo: 'step', detA: '|A|', cell: 'cell', value: 'value',
-      start: 'The original matrix A. Press “Step”: the cells of A* are filled row by row.',
-      cellMsg: (i, k, sgn, m, v) => 'Cell (' + i + ', ' + k + ') of A*: this is A' + k + i + ' — strike out row ' + k + ' and column ' + i + ' of A. Minor M' + k + i + ' = ' + m + ', sign (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
-      doneInv: (d, inv) => 'A* is complete. The product AA* = ' + d + '·E (theorems 5.3 and 5.4). Since |A| = ' + d + ' ≠ 0, A⁻¹ = |A|⁻¹A* = ' + inv + ' (theorem 6.2).',
-      doneSing: 'A* is complete. |A| = 0, so AA* is the zero matrix; there is no inverse. The columns of A* solve the homogeneous system AX = 0.',
-      lA: 'A', lAs: 'A*', lP: 'AA*',
-      s0: 'The system is written as A | b. Press “Step”: first the determinant of the system.',
-      sDet: (d) => 'The determinant of the system |A| = ' + d + ' ≠ 0 — Cramer’s rule applies.',
-      sSing: 'The determinant of the system |A| = 0: Cramer’s rule does not apply. The system is either inconsistent or has infinitely many solutions — use Gaussian elimination.',
-      sK: (k, d) => 'A(' + k + '): column ' + k + ' is replaced by the column of constants. |A(' + k + ')| = ' + d + '.',
-      sDone: (xs, ok) => 'Solution: ' + xs + '. Check by substitution: ' + (ok ? 'all equations hold.' : 'error!'),
-      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
+      t1: 'Expanding a determinant along a row or a column',
+      t2: 'The determinant of a product as an area',
+      aria1: 'The matrix: the chosen line is highlighted, the row and column of the current entry are crossed out, the minor remains',
+      aria2: 'The unit square, the parallelogram of the columns of B and the parallelogram of the columns of AB',
+      preset: 'Matrix', ex: (k) => 'example ' + k,
+      mode: 'Line', row: 'row', col: 'column', num: 'Number',
+      back: 'Back', next: 'Next', alien: 'alien cofactors',
+      el: 'entry', minor: 'minor', sign: 'sign', cof: 'cofactor', term: 'term',
+      lineName: (row, k) => (row ? 'row ' + k : 'column ' + k),
+      sum: (line, s, d) => 'Expansion along ' + line + ': ' + s + ' = ' + d + ' = |A| (theorem 5.3).',
+      sumAlien: (line, other, s) => 'Entries of ' + line + ', cofactors of ' + other + ': ' + s + ' = 0 — theorem 5.4.',
+      zero: 'Zero entries need not be computed: their terms vanish, so expand along a line with zeros.',
+      single: 'This line has a single non-zero entry — by lemma 5.2 the determinant is a single term.',
+      pB: 'Matrix $B$',
+      bE: 'E', bS: 'shear', bD: 'stretch',
+      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
+      noteAr: (a, b, ab) => 'Area of the orange parallelogram (columns of AB) = |' + ab + '|, of the blue one (columns of B) = |' + b + '|: the ratio is |det A| = |' + a + '|.',
+      orient: '|AB| is negative: the map A reverses orientation (the vertices go clockwise).',
+      degen: 'det A = 0: the rows of A are proportional and the parallelogram AB collapses to a segment or a point — theorem 5.9.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Biriktirilgan matritsa katakma-katak',
-      t2: 'Kramer qoidasi qadam-baqadam',
-      aria1: 'Satri va ustuni o‘chirilgan A matritsa va to‘ldirilayotgan biriktirilgan matritsa',
-      aria2: 'Almashtirilgan ustuni ajratilgan sistema matritsasi',
-      preset: 'Matritsa', system: 'Sistema',
-      ex: (k) => k + '-misol',
-      back: 'Orqaga', step: 'Qadam', reset: 'Boshidan',
-      stepNo: 'qadam', detA: '|A|', cell: 'katak', value: 'qiymat',
-      start: 'Boshlang‘ich A matritsa. «Qadam» tugmasini bosing: A* kataklari satrma-satr to‘ldiriladi.',
-      cellMsg: (i, k, sgn, m, v) => 'A* ning (' + i + ', ' + k + ') katagi: bu A' + k + i + ' — A ning ' + k + '-satri va ' + i + '-ustuni o‘chiriladi. Minor M' + k + i + ' = ' + m + ', ishora (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
-      doneInv: (d, inv) => 'A* to‘ldirildi. AA* = ' + d + '·E (5.3 va 5.4-teoremalar). |A| = ' + d + ' ≠ 0 bo‘lgani uchun A⁻¹ = |A|⁻¹A* = ' + inv + ' (6.2-teorema).',
-      doneSing: 'A* to‘ldirildi. |A| = 0, shuning uchun AA* — nol matritsa; teskari matritsa yo‘q. A* ustunlari AX = 0 bir jinsli sistemaning yechimlari.',
-      lA: 'A', lAs: 'A*', lP: 'AA*',
-      s0: 'Sistema A | b ko‘rinishida yozilgan. «Qadam» tugmasini bosing: avval sistema determinanti.',
-      sDet: (d) => 'Sistema determinanti |A| = ' + d + ' ≠ 0 — Kramer qoidasini qo‘llash mumkin.',
-      sSing: 'Sistema determinanti |A| = 0: Kramer qoidasi qo‘llanmaydi. Sistema yo birgalikda emas, yo cheksiz ko‘p yechimga ega — uni Gauss usuli bilan tekshiring.',
-      sK: (k, d) => 'A(' + k + '): ' + k + '-ustun ozod hadlar ustuni bilan almashtirilgan. |A(' + k + ')| = ' + d + '.',
-      sDone: (xs, ok) => 'Yechim: ' + xs + '. O‘rniga qo‘yib tekshirish: ' + (ok ? 'barcha tenglamalar bajariladi.' : 'xato!'),
-      sys: { a: '2 × 2', b: '3 × 3', c: '|A| = 0' },
+      t1: 'Determinantni satr yoki ustun bo‘yicha yoyish',
+      t2: 'Ko‘paytma determinanti yuza sifatida',
+      aria1: 'Matritsa: tanlangan qator ajratilgan, joriy elementning satri va ustuni o‘chirilgan, minor qoladi',
+      aria2: 'Birlik kvadrat, B ustunlari parallelogrammi va AB ustunlari parallelogrammi',
+      preset: 'Matritsa', ex: (k) => k + '-misol',
+      mode: 'Qator', row: 'satr', col: 'ustun', num: 'Raqam',
+      back: 'Orqaga', next: 'Keyingi', alien: 'begona to‘ldiruvchilar',
+      el: 'element', minor: 'minor', sign: 'ishora', cof: 'to‘ldiruvchi', term: 'qo‘shiluvchi',
+      lineName: (row, k) => k + (row ? '-satr' : '-ustun'),
+      sum: (line, s, d) => '«' + line + '» bo‘yicha yoyish: ' + s + ' = ' + d + ' = |A| (5.3-teorema).',
+      sumAlien: (line, other, s) => '«' + line + '» elementlari, «' + other + '» to‘ldiruvchilari: ' + s + ' = 0 — 5.4-teorema.',
+      zero: 'Nol elementlarni hisoblash shart emas: ularning qo‘shiluvchilari nolga teng, shuning uchun nollari ko‘p qator bo‘yicha yoyish qulay.',
+      single: 'Bu qatorda bitta nolmas katak — 5.2-lemmaga ko‘ra determinant bitta qo‘shiluvchiga teng.',
+      pB: '$B$ matritsa',
+      bE: 'E', bS: 'siljish', bD: 'cho‘zish',
+      detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
+      noteAr: (a, b, ab) => 'To‘q sariq parallelogramm (AB ustunlari) yuzi = |' + ab + '|, ko‘k (B ustunlari) yuzi = |' + b + '|: nisbat |det A| = |' + a + '| ga teng.',
+      orient: '|AB| manfiy: A akslantirish orientatsiyani o‘zgartiradi (uchlar soat mili bo‘yicha aylanadi).',
+      degen: 'det A = 0: A satrlari proporsional, AB parallelogrammi kesma yoki nuqtaga aylandi — 5.9-teorema.',
     },
   });
 
-  /* ------------------------- рисование матрицы в SVG ------------------------- */
-  /**
-   * Рисует матрицу M (дроби или null — пустая клетка) в группе svg начиная с (x0, y0), клетка C.
-   * o: { label, struckRow, struckCol, hlCol, hlCell: [i, k], bar: номер столбца, перед которым черта, det: true — черты вместо скобок }
-   */
-  function drawMatrix(svg, M, x0, y0, C, o = {}) {
-    const m = M.length;
-    const n = M[0].length;
-    const H = C * m;
-    const W = C * n;
-    if (o.label) {
-      const t = S('text', { class: 'cv', x: x0 + W / 2, y: y0 - 14 }, o.label);
-      t.style.fontSize = Math.round(C * 0.3) + 'px';
-      t.style.fill = 'var(--fg2)';
-      svg.appendChild(t);
-    }
-    if (o.hlCol != null) svg.appendChild(S('rect', { x: x0 + C * o.hlCol + 2, y: y0, width: C - 4, height: H, rx: 4, style: 'fill: var(--accent-soft)' }));
-    if (o.hlCell) svg.appendChild(S('rect', { x: x0 + C * o.hlCell[1] + 2, y: y0 + C * o.hlCell[0] + 2, width: C - 4, height: C - 4, rx: 4, style: 'fill: none; stroke: var(--warm); stroke-width: 2' }));
-    if (o.struckRow != null) svg.appendChild(S('rect', { x: x0, y: y0 + C * o.struckRow + 2, width: W, height: C - 4, rx: 4, style: 'fill: var(--warm-soft)' }));
-    if (o.struckCol != null) svg.appendChild(S('rect', { x: x0 + C * o.struckCol + 2, y: y0, width: C - 4, height: H, rx: 4, style: 'fill: var(--warm-soft)' }));
-    const br = (x, dir) => svg.appendChild(S('path', { d: o.det ? 'M' + x + ' ' + y0 + ' V' + (y0 + H) : 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
-    br(x0 - 3, 1);
-    br(x0 + W + 3, -1);
-    if (o.bar != null) svg.appendChild(S('path', { d: 'M' + (x0 + C * o.bar) + ' ' + (y0 + 4) + ' V' + (y0 + H - 4), class: 'leg', style: 'stroke-dasharray: 3 3' }));
-    for (let i = 0; i < m; i++) {
-      for (let j = 0; j < n; j++) {
-        const v = M[i][j];
-        if (!v) continue;
-        const txt = show(v);
-        const struck = i === o.struckRow || j === o.struckCol;
-        const t = S('text', { class: 'cv', x: x0 + C * j + C / 2, y: y0 + C * i + C / 2 }, txt);
-        t.style.fontSize = (txt.length > 4 ? Math.round(C * 0.24) : txt.length > 2 ? Math.round(C * 0.29) : Math.round(C * 0.36)) + 'px';
-        if (struck) t.style.fill = 'var(--fg4)';
-        if (o.hlCell && o.hlCell[0] === i && o.hlCell[1] === j) t.style.fill = 'var(--warm)';
-        if (o.hlCol === j) t.style.fill = 'var(--accent)';
-        svg.appendChild(t);
-      }
-    }
-    return { w: W, h: H };
-  }
+  const minus = (x) => String(x).replace('-', '−');
+  const par = (x) => (x < 0 ? '(' + minus(x) + ')' : minus(x));
 
-  function stepButtons(go, reset) {
-    const bBack = F.button('back', T.back, () => go(-1));
-    const bStep = F.button('step', T.step, () => go(1));
-    const bReset = F.button('reset', T.reset, reset);
-    const el = MC.h('div', { class: 'fig-buttons' }, bBack, bStep, bReset);
-    el.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    return { el, bBack, bStep };
+  /* --------------------- точный определитель (целые числа) --------------------- */
+  const minorOf = (M, i, k) => M.filter((_, r) => r !== i).map((row) => row.filter((_, c) => c !== k));
+  function det(M) {
+    const n = M.length;
+    if (n === 0) return 1;
+    if (n === 1) return M[0][0];
+    let s = 0;
+    for (let k = 0; k < n; k++) if (M[0][k] !== 0) s += (k % 2 ? -1 : 1) * M[0][k] * det(minorOf(M, 0, k));
+    return s;
   }
+  const cof = (M, i, k) => ((i + k) % 2 ? -1 : 1) * det(minorOf(M, i, k));
 
-  /* ---------------------- Рисунок 1: присоединенная матрица ---------------------- */
-  const MATS = {
-    a: [[1, 2, 0], [0, 1, 1], [1, 0, 1]],
-    b: [[2, 1], [5, 3]],
+  /* ---------------------- Рисунок 1: разложение по ряду ---------------------- */
+  const PRESETS = {
+    a: [[2, 1, 3], [0, -1, 4], [1, 2, 5]],
+    b: [[1, 2, 0, 3], [0, 4, 1, 0], [2, 0, 0, 1], [1, 1, 0, 2]],
     c: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
   };
 
-  /** Шаги: 0 — исходная; затем по клетке A* (по строкам); последний — итог. Каждый шаг хранит копию A*. */
-  function adjSteps(src) {
-    const A = toFr(src);
-    const n = A.length;
-    const d = det(A);
-    const adj = A.map((r) => r.map(() => null));
-    const out = [{ adj: copy(adj), cell: null }];
-    for (let i = 0; i < n; i++) {
-      for (let k = 0; k < n; k++) {
-        const m = det(minorOf(A, k, i));
-        const sgn = (k + i) % 2 ? -1 : 1;
-        const v = sgn < 0 ? fr(-m.n, m.d) : m;
-        adj[i][k] = v;
-        out.push({ adj: copy(adj), cell: [i, k], m, sgn, v });
-      }
-    }
-    out.push({ adj: copy(adj), cell: null, final: true });
-    return { A, d, n, list: out };
-  }
-
-  MC.widget('adjugate', (el, cfg) => {
+  MC.widget('cofactor-expand', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { p: MATS[cfg.preset] ? cfg.preset : 'a', k: 0, data: null };
-    const pSeg = F.seg(Object.keys(MATS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
+    const st = { p: PRESETS[cfg.preset] ? cfg.preset : 'a', row: true, line: 0, j: 0, alien: false };
+    const M = () => PRESETS[st.p];
+    const pSeg = F.seg(Object.keys(PRESETS).map((key, i) => ({ value: key, label: T.ex(i + 1) })), st.p, (v) => {
       st.p = v;
-      load();
-    }, T.preset);
-    const btn = stepButtons((dd) => {
-      st.k = U.clamp(st.k + dd, 0, st.data.list.length - 1);
+      st.line = 0;
+      st.j = 0;
+      buildNum();
       draw();
-    }, () => {
-      st.k = 0;
+    }, T.preset);
+    const mSeg = F.seg([{ value: 'r', label: T.row }, { value: 'c', label: T.col }], 'r', (v) => {
+      st.row = v === 'r';
+      st.j = 0;
+      draw();
+    }, T.mode);
+    const numBox = MC.h('div');
+    let nSeg = null;
+    function buildNum() {
+      const n = M().length;
+      nSeg = F.seg(Array.from({ length: n }, (_, k) => ({ value: k, label: String(k + 1) })), st.line, (v) => {
+        st.line = v;
+        st.j = 0;
+        draw();
+      }, T.num);
+      numBox.replaceChildren(nSeg.el);
+    }
+    const bBack = F.button('back', T.back, () => step(-1));
+    const bNext = F.button('step', T.next, () => step(1));
+    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext);
+    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    const aC = F.check(T.alien, false, (v) => {
+      st.alien = v;
       draw();
     });
-    fig.controls.append(pSeg.el, btn.el);
+    fig.controls.append(pSeg.el, mSeg.el, numBox, btns, aC.el);
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.stepNo },
-      { key: 'd', label: T.detA },
-      { key: 'c', label: T.cell },
-      { key: 'v', label: T.value },
+      { key: 'el', label: T.el },
+      { key: 'minor', label: T.minor },
+      { key: 'sign', label: T.sign },
+      { key: 'cof', label: T.cof },
+      { key: 'term', label: T.term },
     ]);
     let svg = null;
 
-    function load() {
-      st.data = adjSteps(MATS[st.p]);
-      st.k = 0;
+    function step(d) {
+      const n = M().length;
+      st.j = (st.j + d + n) % n;
       draw();
     }
+    // позиция (строка, столбец) j-го элемента ряда line
+    const pos = (line, j) => (st.row ? [line, j] : [j, line]);
+
     function draw() {
-      const { A, d, n, list } = st.data;
-      const s = list[st.k];
+      const A = M();
+      const n = A.length;
+      const other = (st.line + 1) % n; // ряд «чужих» дополнений
+      const cofLine = st.alien ? other : st.line;
+      const [ei, ek] = pos(st.line, st.j); // элемент
+      const [ci, ck] = pos(cofLine, st.j); // чьё дополнение
       const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const blocks = s.final ? 3 : 2;
-      const stack = W < 560;
-      const C = stack ? Math.min(58, Math.floor((W - 40) / n)) : Math.min(58, Math.floor((W - 40 - 40 * (blocks - 1)) / (n * blocks)));
-      const bw = C * n + 12;
-      const top = 28;
-      const gap = 40;
-      const w = stack ? bw + 16 : blocks * bw + (blocks - 1) * gap + 16;
-      const h = stack ? blocks * (C * n + top) + 8 : C * n + top + 8;
+      const C = Math.min(70, Math.floor((W - 40) / n));
+      const H = C * n;
+      const w = C * n + 28;
       if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria1 });
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + (H + 8), role: 'img', 'aria-label': T.aria1 });
       svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      const pos = (b) => (stack ? [14, top + b * (C * n + top)] : [14 + b * (bw + gap), top]);
-      const c = s.cell;
-      // в A вычёркиваются строка k и столбец i для клетки (i, k) матрицы A*
-      const [x1, y1] = pos(0);
-      drawMatrix(svg, A, x1, y1, C, { label: T.lA, struckRow: c ? c[1] : null, struckCol: c ? c[0] : null });
-      const [x2, y2] = pos(1);
-      drawMatrix(svg, s.adj, x2, y2, C, { label: T.lAs, hlCell: c });
-      if (s.final) {
-        const [x3, y3] = pos(2);
-        drawMatrix(svg, mmul(A, s.adj), x3, y3, C, { label: T.lP });
+      const x0 = 14;
+      const y0 = 4;
+      // выбранный ряд элементов
+      const lr = st.row ? { x: x0, y: y0 + C * st.line, width: C * n, height: C } : { x: x0 + C * st.line, y: y0, width: C, height: H };
+      svg.appendChild(S('rect', Object.assign({ rx: 4, style: 'fill: var(--accent-soft)' }, lr)));
+      if (st.alien) {
+        const orr = st.row ? { x: x0, y: y0 + C * other, width: C * n, height: C } : { x: x0 + C * other, y: y0, width: C, height: H };
+        svg.appendChild(S('rect', Object.assign({ rx: 4, style: 'fill: none; stroke: var(--warm); stroke-width: 1.5; stroke-dasharray: 5 4' }, orr)));
       }
+      const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + H) + ' H' + (x + dir * 7), class: 'leg' }));
+      br(x0 - 2, 1);
+      br(x0 + C * n + 2, -1);
+      for (let i = 0; i < n; i++) {
+        for (let k = 0; k < n; k++) {
+          const cx = x0 + C * k + C / 2;
+          const cy = y0 + C * i + C / 2;
+          const crossed = i === ci || k === ck;
+          if (i === ei && k === ek) svg.appendChild(S('circle', { cx, cy, r: C * 0.36, style: 'fill: none; stroke: var(--accent); stroke-width: 2' }));
+          const t = S('text', { class: 'cv' + (crossed && !(i === ei && k === ek) ? ' ch' : ''), x: cx, y: cy }, minus(A[i][k]));
+          t.style.fontSize = Math.round(C * 0.34) + 'px';
+          if (i === ei && k === ek) t.style.fill = 'var(--accent)';
+          svg.appendChild(t);
+          // знак (−1)^(i+k) в углу клеток, чьи дополнения берутся
+          const inCofLine = st.row ? i === cofLine : k === cofLine;
+          if (inCofLine) {
+            const sg = S('text', { x: x0 + C * k + C - 6, y: y0 + C * i + 12, style: 'font-size: 12px; fill: var(--warm); text-anchor: end' }, (i + k) % 2 ? '−' : '+');
+            svg.appendChild(sg);
+          }
+        }
+      }
+      // линии вычеркивания
+      svg.appendChild(S('path', { d: 'M' + (x0 + 4) + ' ' + (y0 + C * ci + C / 2) + ' H' + (x0 + C * n - 4), style: 'stroke: var(--warm); stroke-width: 1.5; opacity: .7' }));
+      svg.appendChild(S('path', { d: 'M' + (x0 + C * ck + C / 2) + ' ' + (y0 + 4) + ' V' + (y0 + H - 4), style: 'stroke: var(--warm); stroke-width: 1.5; opacity: .7' }));
       fig.plot.appendChild(svg);
-      ro.set('k', st.k + ' / ' + (list.length - 1));
-      ro.set('d', show(d), isZero(d) ? 'warm' : 'accent');
-      ro.set('c', c ? '(' + (c[0] + 1) + ', ' + (c[1] + 1) + ') → A' + (c[1] + 1) + (c[0] + 1) : '—');
-      ro.set('v', c ? show(s.v) : '—');
-      fig.note.className = 'fig-note' + (s.final ? (isZero(d) ? ' bad' : ' ok') : '');
-      if (st.k === 0) fig.note.textContent = T.start;
-      else if (c) fig.note.textContent = T.cellMsg(c[0] + 1, c[1] + 1, s.sgn < 0 ? '−1' : '1', show(s.m), show(s.v));
-      else if (isZero(d)) fig.note.textContent = T.doneSing;
-      else {
-        const inv = '[' + s.adj.map((r) => r.map((x) => show(div(x, d))).join(' ')).join('; ') + ']';
-        fig.note.textContent = T.doneInv(show(d), inv);
+
+      const a = A[ei][ek];
+      const m = det(minorOf(A, ci, ck));
+      const c = cof(A, ci, ck);
+      ro.set('el', 'α' + sub(ei + 1, ek + 1) + ' = ' + minus(a), 'accent');
+      ro.set('minor', 'M' + sub(ci + 1, ck + 1) + ' = ' + minus(m));
+      ro.set('sign', (ci + ck) % 2 ? '−1' : '+1', 'warm');
+      ro.set('cof', 'A' + sub(ci + 1, ck + 1) + ' = ' + minus(c));
+      ro.set('term', par(a) + '·' + par(c) + ' = ' + minus(a * c));
+      // сумма по ряду
+      const parts = [];
+      let total = 0;
+      let nz = 0;
+      for (let j = 0; j < n; j++) {
+        const [i1, k1] = pos(st.line, j);
+        const [i2, k2] = pos(cofLine, j);
+        const x = A[i1][k1];
+        const y = cof(A, i2, k2);
+        if (x !== 0) nz++;
+        total += x * y;
+        parts.push(par(x) + '·' + par(y));
       }
-      btn.bBack.disabled = st.k === 0;
-      btn.bStep.disabled = st.k === list.length - 1;
+      const line = T.lineName(st.row, st.line + 1);
+      let msg = st.alien ? T.sumAlien(line, T.lineName(st.row, other + 1), parts.join(' + ')) : T.sum(line, parts.join(' + '), minus(total));
+      if (!st.alien && nz === 1) msg += ' ' + T.single;
+      else if (!st.alien && nz < n) msg += ' ' + T.zero;
+      fig.note.className = 'fig-note ok';
+      fig.note.textContent = msg;
     }
-    load();
+    const SUB = '₀₁₂₃₄₅₆₇₈₉';
+    function sub(i, k) {
+      return String(i).replace(/\d/g, (d) => SUB[d]) + String(k).replace(/\d/g, (d) => SUB[d]);
+    }
+    buildNum();
+    draw();
     let lastW = fig.plot.clientWidth;
     window.addEventListener('resize', () => {
       if (fig.plot.clientWidth !== lastW) {
@@ -273,106 +244,104 @@
     });
   });
 
-  /* ---------------------- Рисунок 2: правило Крамера ---------------------- */
-  const SYS = {
-    a: { A: [[2, 1], [1, -1]], b: [5, 1] },
-    b: { A: [[1, 1, 1], [0, 2, 5], [2, 5, -1]], b: [6, -4, 27] },
-    c: { A: [[1, 1], [2, 2]], b: [2, 4] },
+  /* ---------------------- Рисунок 2: |AB| = |A||B| как площадь ---------------------- */
+  const BS = {
+    e: [[1, 0], [0, 1]],
+    s: [[1, 1], [0, 1]],
+    d: [[2, 0], [1, 1]],
   };
+  const mul2 = (A, B) => [
+    [A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
+    [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]],
+  ];
+  const det2 = (M) => M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  const cols = (M) => [[M[0][0], M[1][0]], [M[0][1], M[1][1]]];
 
-  function cramerSteps(sys) {
-    const A = toFr(sys.A);
-    const b = sys.b.map((x) => fr(x));
-    const n = A.length;
-    const d = det(A);
-    const out = [{ kind: 'start', M: A.map((r, i) => r.concat([b[i]])), bar: n }];
-    out.push({ kind: 'det', M: copy(A), d });
-    if (isZero(d)) return { n, d, list: out };
-    const dk = [];
-    for (let k = 0; k < n; k++) {
-      const Ak = A.map((r, i) => r.map((x, j) => (j === k ? b[i] : x)));
-      dk.push(det(Ak));
-      out.push({ kind: 'k', M: Ak, k, dk: dk[k] });
-    }
-    const xs = dk.map((v) => div(v, d));
-    const ok = A.every((r, i) => {
-      const s = r.reduce((acc, x, j) => add(acc, mul(x, xs[j])), fr(0));
-      return s.n === b[i].n && s.d === b[i].d;
-    });
-    out.push({ kind: 'done', M: A.map((r, i) => r.concat([b[i]])), bar: n, xs, ok });
-    return { n, d, list: out };
-  }
-
-  MC.widget('cramer', (el, cfg) => {
+  MC.widget('det-area', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { p: SYS[cfg.preset] ? cfg.preset : 'b', k: 0, data: null };
-    const pSeg = F.seg(Object.keys(SYS).map((key) => ({ value: key, label: T.sys[key] })), st.p, (v) => {
-      st.p = v;
-      load();
-    }, T.system);
-    const btn = stepButtons((dd) => {
-      st.k = U.clamp(st.k + dd, 0, st.data.list.length - 1);
+    const st = { A: [[2, 0.5], [0.5, 1.5]], b: 's' };
+    const mk = (i, k, label) => F.slider({ label, min: -2, max: 2, step: 0.5, value: st.A[i][k], fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.A[i][k] = v;
       draw();
-    }, () => {
-      st.k = 0;
+    } });
+    const s11 = mk(0, 0, '$\\alpha_{11}$');
+    const s12 = mk(0, 1, '$\\alpha_{12}$');
+    const s21 = mk(1, 0, '$\\alpha_{21}$');
+    const s22 = mk(1, 1, '$\\alpha_{22}$');
+    const bSeg = F.seg([{ value: 'e', label: T.bE }, { value: 's', label: T.bS }, { value: 'd', label: T.bD }], st.b, (v) => {
+      st.b = v;
       draw();
-    });
-    fig.controls.append(pSeg.el, btn.el);
+    }, T.pB);
+    const bLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.pB)), bSeg.el);
+    fig.controls.append(s11.el, s12.el, s21.el, s22.el, bLab);
     const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.stepNo },
-      { key: 'd', label: T.detA },
-      { key: 'x', label: 'x' },
+      { key: 'a', label: T.detA },
+      { key: 'b', label: T.detB },
+      { key: 'ab', label: T.detAB },
+      { key: 'p', label: T.prod },
     ]);
-    let svg = null;
-
-    function load() {
-      st.data = cramerSteps(SYS[st.p]);
-      st.k = 0;
-      draw();
+    let p = null;
+    let lastW = 0;
+    function build() {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 300, 720);
+      if (W === lastW && p) return;
+      lastW = W;
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-3, 3], y: [-3, 3], equal: true, label: T.aria2 });
+      ext = '';
     }
+    let ext = '';
+    /** Окно графика подстраивается под фигуры (с запасом и с началом координат), шаг — целые числа. */
+    function fit(pts) {
+      const xs = [0, 1].concat(pts.map((q) => q[0]));
+      const ys = [0, 1].concat(pts.map((q) => q[1]));
+      const x = [Math.floor(Math.min(...xs) - 0.6), Math.ceil(Math.max(...xs) + 0.6)];
+      const y = [Math.floor(Math.min(...ys) - 0.6), Math.ceil(Math.max(...ys) + 0.6)];
+      const key = x.concat(y).join(',');
+      if (key === ext) return;
+      ext = key;
+      p.setDomain(x, y);
+      p.axes({ xLabel: 'x', yLabel: 'y' });
+    }
+    const para = ([u, v], cls, style) => {
+      const g = p.polygon([[0, 0], u, [u[0] + v[0], u[1] + v[1]], v], cls);
+      if (style && g) g.setAttribute('style', style);
+      return g;
+    };
     function draw() {
-      const { n, d, list } = st.data;
-      const s = list[st.k];
-      const cols = s.M[0].length;
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
-      const C = Math.min(62, Math.floor((W - 40) / cols));
-      const w = C * cols + 30;
-      const h = C * n + 36;
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.aria2 });
-      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
-      const label = s.kind === 'k' ? 'A(' + (s.k + 1) + ')' : s.kind === 'det' ? '|A|' : 'A | b';
-      drawMatrix(svg, s.M, 15, 28, C, { label, hlCol: s.kind === 'k' ? s.k : null, bar: s.bar, det: s.kind === 'det' });
-      fig.plot.appendChild(svg);
-      ro.set('k', st.k + ' / ' + (list.length - 1));
-      ro.set('d', st.k >= 1 ? show(d) : '—', st.k >= 1 ? (isZero(d) ? 'warm' : 'accent') : '');
-      fig.note.className = 'fig-note';
-      if (s.kind === 'start') {
-        fig.note.textContent = T.s0;
-        ro.set('x', '—');
-      } else if (s.kind === 'det') {
-        fig.note.textContent = isZero(d) ? T.sSing : T.sDet(show(d));
-        if (isZero(d)) fig.note.className = 'fig-note bad';
-        ro.set('x', '—');
-      } else if (s.kind === 'k') {
-        fig.note.textContent = T.sK(s.k + 1, show(s.dk));
-        ro.set('x', 'x' + (s.k + 1) + ' = ' + show(s.dk) + ' / ' + show(d) + ' = ' + show(div(s.dk, d)), 'accent');
-      } else {
-        const xs = s.xs.map((x, i) => 'x' + (i + 1) + ' = ' + show(x)).join(', ');
-        fig.note.textContent = T.sDone(xs, s.ok);
-        fig.note.className = 'fig-note ' + (s.ok ? 'ok' : 'bad');
-        ro.set('x', '(' + s.xs.map(show).join(U.sep()) + ')', 'accent');
-      }
-      btn.bBack.disabled = st.k === 0;
-      btn.bStep.disabled = st.k === list.length - 1;
+      build();
+      p.clear();
+      const A = st.A;
+      const B = BS[st.b];
+      const AB = mul2(A, B);
+      const dA = det2(A);
+      const dB = det2(B);
+      const dAB = det2(AB);
+      const [u, v] = cols(AB);
+      const [bu, bv] = cols(B);
+      fit([u, v, [u[0] + v[0], u[1] + v[1]], bu, bv, [bu[0] + bv[0], bu[1] + bv[1]]]);
+      para(cols([[1, 0], [0, 1]]), 'poly faint');
+      para(cols(B), 'poly');
+      para(cols(AB), 'poly', 'fill: var(--warm-soft); stroke: var(--warm); stroke-width: 2');
+      p.arrow(0, 0, u[0], u[1], 'warm');
+      p.arrow(0, 0, v[0], v[1], 'warm');
+      p.arrow(0, 0, bu[0], bu[1], 'accent');
+      p.arrow(0, 0, bv[0], bv[1], 'accent');
+      p.text(u[0], u[1], 'AB¹', 'lbl warm', { dx: 6, dy: -6 });
+      p.text(v[0], v[1], 'AB²', 'lbl warm', { dx: 6, dy: -6 });
+      ro.set('a', U.fmt(dA, 3), dA === 0 ? 'warm' : '');
+      ro.set('b', U.fmt(dB, 3));
+      ro.set('ab', U.fmt(dAB, 3), 'accent');
+      ro.set('p', U.fmt(dA * dB, 3), 'accent');
+      let msg = T.noteAr(U.fmt(dA, 3), U.fmt(dB, 3), U.fmt(dAB, 3));
+      if (Math.abs(dA) < 1e-12) msg = T.degen;
+      else if (dAB < 0) msg += ' ' + T.orient;
+      fig.note.className = 'fig-note' + (Math.abs(dA) < 1e-12 ? '' : ' ok');
+      fig.note.textContent = msg;
     }
-    load();
-    let lastW = fig.plot.clientWidth;
+    draw();
     window.addEventListener('resize', () => {
-      if (fig.plot.clientWidth !== lastW) {
-        lastW = fig.plot.clientWidth;
-        draw();
-      }
+      if (Math.round(U.clamp(fig.plot.clientWidth, 300, 720)) !== lastW) draw();
     });
   });
 })();

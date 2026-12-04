@@ -1,464 +1,424 @@
-/* Урок 7.3 «Функции»: рисунки «Стрелочная схема» и «Композиция». */
+/* Урок 7.3 «Логическое следствие»: рисунок «Следствие и равносильность по таблице истинности»
+ * (Куликов, гл. 1, § 2). Режим conseq — проверка A1, …, Am ⊨ B; режим equiv — проверка A ≡ B
+ * по теореме 2.1 (столбец A ↔ B). Формулы вводятся текстом и разбираются здесь же. */
 (function () {
   'use strict';
-  const U = MC.util;
-  const F = MC.fig;
-  const S = MC.svg;
 
-  /* Строки интерфейса (переводы en и uz добавятся позже). */
+  /* ---------- Разбор формул: ~ ! ¬ ⌉ — не, & ∧ — и, | ∨ — или, -> → — импликация, <-> ↔ — эквиваленция ---------- */
+  function tokenize(src) {
+    const out = [];
+    let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (src.startsWith('<->', i)) { out.push('<->'); i += 3; continue; }
+      if (src.startsWith('->', i)) { out.push('->'); i += 2; continue; }
+      if (c === '↔') { out.push('<->'); i++; continue; }
+      if (c === '→') { out.push('->'); i++; continue; }
+      if ('~!¬⌉'.includes(c)) { out.push('~'); i++; continue; }
+      if ('&∧'.includes(c)) { out.push('&'); i++; continue; }
+      if ('|∨'.includes(c)) { out.push('|'); i++; continue; }
+      if ('()'.includes(c)) { out.push(c); i++; continue; }
+      const m = /^[A-Za-z][0-9]*/.exec(src.slice(i));
+      if (m) { out.push({ atom: m[0] }); i += m[0].length; continue; }
+      throw new Error(c);
+    }
+    return out;
+  }
+
+  /** Приоритеты как у Куликова: ⌉ сильнее ∧, затем ∨, →, ↔; → группируется вправо. */
+  function parse(src) {
+    const t = tokenize(src);
+    let k = 0;
+    const peek = () => t[k];
+    const eat = (s) => { if (t[k] === s) { k++; return true; } return false; };
+    function equiv() {
+      let a = impl();
+      while (eat('<->')) a = { op: 'eq', a, b: impl() };
+      return a;
+    }
+    function impl() {
+      const a = disj();
+      return eat('->') ? { op: 'imp', a, b: impl() } : a;
+    }
+    function disj() {
+      let a = conj();
+      while (eat('|')) a = { op: 'or', a, b: conj() };
+      return a;
+    }
+    function conj() {
+      let a = un();
+      while (eat('&')) a = { op: 'and', a, b: un() };
+      return a;
+    }
+    function un() {
+      if (eat('~')) return { op: 'not', a: un() };
+      if (eat('(')) {
+        const e = equiv();
+        if (!eat(')')) throw new Error(')');
+        return e;
+      }
+      const x = peek();
+      if (x && x.atom) { k++; return { op: 'atom', name: x.atom }; }
+      throw new Error(String(x || 'end'));
+    }
+    const e = equiv();
+    if (k !== t.length) throw new Error(String(t[k]));
+    return e;
+  }
+
+  /** Посылки через запятую верхнего уровня (запятые внутри скобок не делят). */
+  function splitList(src) {
+    const parts = [];
+    let depth = 0;
+    let cur = '';
+    for (const c of src) {
+      if (c === '(') depth++;
+      if (c === ')') depth--;
+      if (c === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += c;
+    }
+    parts.push(cur);
+    return parts.map((s) => s.trim()).filter(Boolean);
+  }
+
+  function atoms(e, set = new Set()) {
+    if (e.op === 'atom') set.add(e.name);
+    else { atoms(e.a, set); if (e.b) atoms(e.b, set); }
+    return set;
+  }
+
+  function evaluate(e, v) {
+    switch (e.op) {
+      case 'atom': return v[e.name];
+      case 'not': return !evaluate(e.a, v);
+      case 'and': return evaluate(e.a, v) && evaluate(e.b, v);
+      case 'or': return evaluate(e.a, v) || evaluate(e.b, v);
+      case 'imp': return !evaluate(e.a, v) || evaluate(e.b, v);
+      default: return evaluate(e.a, v) === evaluate(e.b, v);
+    }
+  }
+
+  const PREC = { eq: 1, imp: 2, or: 3, and: 4, not: 5, atom: 6 };
+  const SYM = { eq: '\\leftrightarrow', imp: '\\to', or: '\\vee', and: '\\wedge' };
+  function tex(e) {
+    if (e.op === 'atom') {
+      const m = /^([A-Za-z])([0-9]+)$/.exec(e.name);
+      return m ? m[1] + '_{' + m[2] + '}' : e.name;
+    }
+    if (e.op === 'not') {
+      const s = tex(e.a);
+      return '{\\rceil}' + (PREC[e.a.op] < PREC.not ? '(' + s + ')' : s);
+    }
+    const p = PREC[e.op];
+    const left = PREC[e.a.op] < p || (e.op === 'imp' && e.a.op === 'imp') ? '(' + tex(e.a) + ')' : tex(e.a);
+    const right = PREC[e.b.op] < p || e.b.op === e.op ? '(' + tex(e.b) + ')' : tex(e.b);
+    return left + ' ' + SYM[e.op] + ' ' + right;
+  }
+
+  /** Таблица и вердикт. premises — деревья, concl — дерево. */
+  function entails(premises, concl) {
+    const names = [...[...premises, concl].reduce((s, f) => atoms(f, s), new Set())].sort();
+    const rows = [];
+    const n = names.length;
+    for (let i = 0; i < 1 << n; i++) {
+      const v = {};
+      names.forEach((x, j) => (v[x] = !((i >> (n - 1 - j)) & 1))); // первая строка — все И, как в книге
+      const pv = premises.map((f) => evaluate(f, v));
+      const all = pv.every(Boolean);
+      const c = evaluate(concl, v);
+      rows.push({ v, pv, c, all, bad: all && !c });
+    }
+    return { names, rows, ok: rows.every((r) => !r.bad) };
+  }
+
+  const MAX_ATOMS = 6;
+
   const T = MC.i18n.pick({
     ru: {
-      fig1: 'Рисунок 1',
-      title1: 'Стрелочная схема: функция, «в», «на», инъекция, инверсия',
-      plot1: 'Стрелочная схема отношения между множествами A и B',
-      sizeA: 'элементов в $A$',
-      sizeB: 'элементов в $B$',
-      presets: 'Примеры',
-      pFunc: 'функция',
-      pNot: 'не функция',
-      pInj: 'инъекция',
-      pOnto: 'на $B$',
-      pBij: 'биекция',
-      pEmpty: 'пусто',
-      showInv: 'показать инверсию $f^{\\smile}$',
-      rFunc: 'функция?',
-      rMap: 'отображение $A$ в $B$?',
-      rInj: 'инъективна?',
-      rOnto: 'отображение $A$ на $B$?',
-      rInv: '$f^{\\smile}$ — функция?',
+      fig: (n) => 'Рисунок ' + n,
+      title1: 'Логическое следствие по таблице истинности',
+      title2: 'Равносильность: столбец $A \\leftrightarrow B$',
+      presets: 'Готовые схемы',
+      prem: 'Посылки (через запятую)',
+      concl: 'Заключение',
+      fa: 'Формула $A$',
+      fb: 'Формула $B$',
+      run: 'Проверить',
+      only: 'Только строки, где посылки истинны',
+      T: 'И',
+      F: 'Л',
+      rows: 'строк',
+      good: 'посылки истинны',
+      bad: 'контрпримеров',
+      verdict: 'вывод',
+      eqRows: 'совпадений',
+      ab: '$A \\models B$',
+      ba: '$B \\models A$',
       yes: 'да',
       no: 'нет',
-      dash: '—',
-      elA: (x) => 'Элемент ' + x + ' множества A',
-      elB: (x) => 'Элемент ' + x + ' множества B',
-      picked: (x) => 'Выбран элемент «' + x + '» из A. Теперь нажмите на элемент B — стрелка из «' + x + '» в него появится или исчезнет.',
-      empty: 'Стрелок нет: пустое отношение — функция (пустая), но не отображение множества A: Dom f = ∅ ≠ A. Нажмите на элемент A, затем на элемент B.',
-      fork: (x, ys) => 'Из «' + x + '» выходят стрелки в ' + ys + ' — развилка: ⟨' + x + ', y⟩ ∈ f и ⟨' + x + ', z⟩ ∈ f при y ≠ z. Это не функция. ',
-      merge: (y, xs) => 'в «' + y + '» входят стрелки из ' + xs,
-      missing: (xs) => 'f — функция, но из ' + xs + ' не выходит стрелок: Dom f ≠ A. Это отображение из A в B, но не отображение множества A в B.',
-      bij: 'f — инъективное отображение A на B (биекция). Инверсия f — функция и обратная к f (следствие 3.17).',
-      injOnly: (ys) => 'f — инъективное отображение A в B, но не на B: в ' + ys + ' не входит ни одной стрелки. Инверсия — функция, но определена только на Im f.',
-      ontoOnly: (m) => 'f — отображение A на B, но не инъективное: ' + m + '. В инверсии это развилка, она не функция (теорема 3.13), хотя композиция f с инверсией (сначала инверсия, потом f) — тождественное отображение i_B (теорема 3.6).',
-      neither: (m, ys) => 'f — отображение A в B, не инъективное (' + m + ') и не на B (в ' + ys + ' стрелок нет).',
-      invTail: ' Сейчас стрелки перевёрнуты: показана инверсия.',
-      notFuncInv: (ok) => (ok ? 'Инверсия при этом функция — в каждую точку B входит не больше одной стрелки.' : 'Инверсия тоже не функция.'),
-      fig2: 'Рисунок 2',
-      title2: 'Композиция $f \\cdot g$: сначала $g$, потом $f$',
-      plot2: 'Стрелки g из A в B, стрелки f из B в C и дуги композиции из A в C',
-      cBoth: 'обе инъективны',
-      cG: '$g$ склеивает',
-      cF: '$f$ склеивает',
-      cHole: 'дыра в $\\mathrm{Dom}\\,f$',
-      showComp: 'показать $f \\cdot g$',
-      rDom: '$\\mathrm{Dom}\\,(f \\cdot g)$',
-      rgInj: '$g$ инъективна',
-      rfInj: '$f$ инъективна',
-      rfgInj: '$f \\cdot g$ инъективна',
-      rfgOnto: '$f \\cdot g$ — на $C$',
-      elC: (x) => 'Элемент ' + x + ' множества C',
-      pickA: (x) => 'Выбран «' + x + '» в A: нажмите на элемент B, чтобы задать g(' + x + ') (повторное нажатие снимает стрелку).',
-      pickB: (x) => 'Выбран «' + x + '» в B: нажмите на элемент C, чтобы задать f(' + x + '), или на элемент A, чтобы задать g.',
-      gUndef: (x) => '«' + x + '» выпадает из Dom(f · g): g(' + x + ') не определено.',
-      fUndef: (x, y) => '«' + x + '» выпадает из Dom(f · g): g(' + x + ') = ' + y + ', а f в ' + y + ' не определена (теорема 3.1: Dom(f · g) = {x | g(x) ∈ Dom f}).',
-      both: 'g и f инъективны — значит, и f · g инъективна (теорема 3.9).',
-      fGlueHidden: (y1, y2) => 'f склеивает ' + y1 + ' и ' + y2 + ', но одно из них не значение g — склейка не видна, f · g инъективна. Из инъективности f · g следует инъективность g (упражнение 15(a)), но не f.',
-      gGlue: (x1, x2) => 'g склеивает «' + x1 + '» и «' + x2 + '» — и f · g их склеит, какой бы ни была f: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
-      fGlue: (x1, x2) => 'g различает «' + x1 + '» и «' + x2 + '», но f склеивает их образы: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
+      err: (s) => 'Не удалось разобрать формулу около «' + s + '». Знаки: ~ или ! — «не», & — «и», | — «или», -> — импликация, <-> — эквиваленция, скобки.',
+      tooMany: (n) => 'Атомов ' + n + ' — таблица слишком велика; на рисунке не больше ' + MAX_ATOMS + ' атомов.',
+      empty: 'Впишите заключение.',
+      okC: (k, n) => 'Следствие есть: во всех ' + k + ' строках из ' + n + ', где посылки истинны, заключение истинно.',
+      okVac: (n) => 'Следствие есть «пусто»: ни в одной из ' + n + ' строк посылки не истинны одновременно — совокупность посылок противоречива, и из неё следует что угодно.',
+      badC: (k, row) => 'Следствия нет: контрпримеров ' + k + '. Например, строка ' + row + ': все посылки истинны, а заключение ложно.',
+      okE: (n) => 'Равносильны: столбец $A \\leftrightarrow B$ — И во всех ' + n + ' строках (теорема 2.1).',
+      badE: (k, row) => 'Не равносильны: значения различаются в ' + k + ' строк(ах), например в строке ' + row + '.',
+      pc: { example: 'Пример', mp: 'Заключение', syl: 'Силлогизм', contra: 'От противного', fallacy: 'Ошибка', ex3d: 'Упр. 3 (d)' },
+      pe: { demorgan: 'Де Морган', contrap: 'Контрапозиция', impl: 'Импликация', perm: 'Перестановка посылок', conv: 'Обращение' },
+      tableAria: 'Таблица истинности',
+      stripAria: 'Карта строк: синяя рамка — посылки истинны, заливка — заключение истинно, красный — контрпример',
+    },
+    en: {
+      fig: (n) => 'Figure ' + n,
+      title1: 'Logical consequence by a truth table',
+      title2: 'Equivalence: the column $A \\leftrightarrow B$',
+      presets: 'Ready-made schemes',
+      prem: 'Premises (comma-separated)',
+      concl: 'Conclusion',
+      fa: 'Formula $A$',
+      fb: 'Formula $B$',
+      run: 'Check',
+      only: 'Only rows where the premises are true',
+      T: 'T',
+      F: 'F',
+      rows: 'rows',
+      good: 'premises true',
+      bad: 'counterexamples',
+      verdict: 'result',
+      eqRows: 'matches',
+      ab: '$A \\models B$',
+      ba: '$B \\models A$',
+      yes: 'yes',
+      no: 'no',
+      err: (s) => 'Could not parse the formula near “' + s + '”. Signs: ~ or ! — not, & — and, | — or, -> — implication, <-> — equivalence, brackets.',
+      tooMany: (n) => n + ' atoms — the table is too large; the figure allows at most ' + MAX_ATOMS + ' atoms.',
+      empty: 'Enter a conclusion.',
+      okC: (k, n) => 'It follows: in all ' + k + ' of ' + n + ' rows where the premises are true, the conclusion is true.',
+      okVac: (n) => 'It follows vacuously: in none of the ' + n + ' rows are all premises true — the premises are inconsistent, and anything follows from them.',
+      badC: (k, row) => 'It does not follow: ' + k + ' counterexample(s). For example, row ' + row + ': all premises are true, the conclusion is false.',
+      okE: (n) => 'Equivalent: the column $A \\leftrightarrow B$ is T in all ' + n + ' rows (Theorem 2.1).',
+      badE: (k, row) => 'Not equivalent: the values differ in ' + k + ' row(s), e.g. row ' + row + '.',
+      pc: { example: 'Example', mp: 'Modus ponens', syl: 'Syllogism', contra: 'By contradiction', fallacy: 'Fallacy', ex3d: 'Ex. 3 (d)' },
+      pe: { demorgan: 'De Morgan', contrap: 'Contraposition', impl: 'Implication', perm: 'Exchange of premises', conv: 'Converse' },
+      tableAria: 'Truth table',
+      stripAria: 'Row map: blue frame — premises true, fill — conclusion true, red — counterexample',
+    },
+    uz: {
+      fig: (n) => n + '-rasm',
+      title1: 'Mantiqiy natija rostlik jadvali bo‘yicha',
+      title2: 'Teng kuchlilik: $A \\leftrightarrow B$ ustuni',
+      presets: 'Tayyor sxemalar',
+      prem: 'Asoslar (vergul bilan)',
+      concl: 'Xulosa',
+      fa: '$A$ formula',
+      fb: '$B$ formula',
+      run: 'Tekshirish',
+      only: 'Faqat asoslar rost bo‘lgan satrlar',
+      T: 'R',
+      F: 'Y',
+      rows: 'satrlar',
+      good: 'asoslar rost',
+      bad: 'qarshi misollar',
+      verdict: 'natija',
+      eqRows: 'mos keladi',
+      ab: '$A \\models B$',
+      ba: '$B \\models A$',
+      yes: 'ha',
+      no: 'yo‘q',
+      err: (s) => '«' + s + '» atrofida formulani o‘qib bo‘lmadi. Belgilar: ~ yoki ! — inkor, & — va, | — yoki, -> — implikatsiya, <-> — ekvivalensiya, qavslar.',
+      tooMany: (n) => 'Atomlar ' + n + ' ta — jadval juda katta; rasmda ' + MAX_ATOMS + ' tadan ko‘p atom bo‘lmaydi.',
+      empty: 'Xulosani kiriting.',
+      okC: (k, n) => 'Natija bor: jami ' + n + ' satrdan asoslar rost bo‘lgan ' + k + ' tasining barchasida xulosa rost.',
+      okVac: (n) => 'Natija «bo‘sh» ma’noda bor: ' + n + ' satrning birortasida ham asoslar birga rost emas — asoslar ziddiyatli, ulardan istalgan narsa kelib chiqadi.',
+      badC: (k, row) => 'Natija yo‘q: qarshi misollar ' + k + ' ta. Masalan, ' + row + ' satr: barcha asoslar rost, xulosa yolg‘on.',
+      okE: (n) => 'Teng kuchli: $A \\leftrightarrow B$ ustuni barcha ' + n + ' satrda R (2.1-teorema).',
+      badE: (k, row) => 'Teng kuchli emas: qiymatlar ' + k + ' satrda farq qiladi, masalan ' + row + ' satrda.',
+      pc: { example: 'Misol', mp: 'Xulosa qoidasi', syl: 'Sillogizm', contra: 'Teskarisidan', fallacy: 'Xato', ex3d: '3 (d) mashq' },
+      pe: { demorgan: 'De Morgan', contrap: 'Kontrapozitsiya', impl: 'Implikatsiya', perm: 'Asoslar o‘rin almashinuvi', conv: 'Teskari' },
+      tableAria: 'Rostlik jadvali',
+      stripAria: 'Satrlar xaritasi: ko‘k ramka — asoslar rost, bo‘yalgan — xulosa rost, qizil — qarshi misol',
     },
   });
 
-  const int = (x) => U.fmt(x, 0);
-  const LA = ['a', 'b', 'c', 'd', 'e'];
-  const LB = ['1', '2', '3', '4', '5'];
-
-  /** Равномерно расставленные по вертикали ординаты для count точек вокруг центра mid. */
-  function column(count, mid, span) {
-    if (count === 1) return [mid];
-    const step = Math.min(span / (count - 1), 0.17);
-    const top = mid + (step * (count - 1)) / 2;
-    return Array.from({ length: count }, (_, i) => top - i * step);
-  }
-
-  /** Овал-«множество» вокруг столбца точек. */
-  function oval(p, cx, cy, rx, ry) {
-    const pts = [];
-    for (let i = 0; i <= 96; i++) {
-      const t = (2 * Math.PI * i) / 96;
-      pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]);
-    }
-    p.path(pts, 'curve faint');
-  }
-
-  /** Невидимая «кнопка» поверх точки: щелчок и Enter/пробел. */
-  function hit(p, x, y, label, onPick) {
-    const c = S('circle', { class: 'hit', cx: p.sx(x).toFixed(1), cy: p.sy(y).toFixed(1), r: 17, tabindex: '0', role: 'button', 'aria-label': label });
-    c.style.cursor = 'pointer';
-    c.addEventListener('click', onPick);
-    c.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onPick();
-      }
-    });
-    p._add(c, 'front');
-  }
-
-  /** Стрелка от точки к точке, укороченная на концах, чтобы не заходить на кружки. */
-  function link(p, x1, y1, x2, y2, cls, cut = 0.08) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    p.arrow(x1 + dx * cut, y1 + dy * cut, x2 - dx * cut, y2 - dy * cut, cls, 'main');
-  }
-
-  const listWords = (xs) => xs.map((x) => '«' + x + '»').join(', ').replace(/, ([^,]*)$/, ' и $1');
-
-  /* =================================================================================
-   * Рисунок 1. Стрелочная схема отношения f ⊂ A × B. Читатель рисует стрелки, рисунок
-   * проверяет: функция ли это, отображение ли множества A в B, на B, инъективно ли,
-   * функция ли инверсия.
-   * ================================================================================= */
-  const PRESETS1 = {
-    func: { m: 4, n: 4, e: [[0, 0], [1, 0], [2, 2], [3, 1]] },
-    not: { m: 3, n: 3, e: [[0, 0], [0, 1], [1, 1], [2, 2]] },
-    inj: { m: 3, n: 4, e: [[0, 1], [1, 3], [2, 0]] },
-    onto: { m: 4, n: 3, e: [[0, 0], [1, 1], [2, 2], [3, 2]] },
-    bij: { m: 4, n: 4, e: [[0, 1], [1, 3], [2, 0], [3, 2]] },
+  const PRESETS_C = {
+    example: { prem: 'A -> B, A -> ~B', concl: '~A' },
+    mp: { prem: 'A, A -> B', concl: 'B' },
+    syl: { prem: 'A -> B, B -> C', concl: 'A -> C' },
+    contra: { prem: '~B -> C, ~B -> ~C', concl: 'B' },
+    fallacy: { prem: 'B, A -> B', concl: 'A' },
+    ex3d: { prem: 'A | B -> C | D, D | E -> F', concl: 'A -> F', only: true },
+  };
+  const PRESETS_E = {
+    demorgan: { a: '~(p & q)', b: '~p | ~q' },
+    contrap: { a: 'p -> q', b: '~q -> ~p' },
+    impl: { a: 'p -> q', b: '~p | q' },
+    perm: { a: 'p -> (q -> r)', b: 'q -> (p -> r)' },
+    conv: { a: 'p -> q', b: 'q -> p' },
   };
 
-  MC.widget('arrows', (el) => {
-    const fig = F.shell(el, { kicker: T.fig1, title: T.title1 });
-    const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 320, 720);
-    const narrow = W < 520;
-    const p = new MC.Plot(fig.plot, {
-      width: W,
-      height: narrow ? 330 : 320,
-      x: [0, 1],
-      y: [0, 1],
-      margin: { l: 6, r: 6, t: 6, b: 6 },
-      label: T.plot1,
-    });
-    const st = { m: 4, n: 4, edges: new Set(), sel: null, inv: false };
-    const key = (i, j) => i + ',' + j;
+  const H = MC.h;
+  const F = MC.fig;
 
-    function load(name) {
-      st.sel = null;
-      if (name === 'empty') {
-        st.edges = new Set();
-      } else {
-        const pr = PRESETS1[name];
-        st.m = pr.m;
-        st.n = pr.n;
-        mS.set(pr.m);
-        nS.set(pr.n);
-        st.edges = new Set(pr.e.map(([i, j]) => key(i, j)));
-      }
-      draw();
+  function textInput(label, value) {
+    const input = H('input', { type: 'text', value, spellcheck: 'false', autocomplete: 'off' });
+    input.style.cssText = 'width: 100%; box-sizing: border-box; font: inherit; font-family: var(--mono, monospace); font-size: 15px; padding: 6px 8px; border: 1px solid var(--line2); border-radius: 4px; background: var(--bg); color: var(--fg);';
+    const el = H('label', { class: 'ctl' }, H('span', null, F.rich(label)), input);
+    el.style.cssText = 'display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0;';
+    return { el, input };
+  }
+
+  MC.widget('entail', (el, cfg) => {
+    const equivMode = cfg.mode === 'equiv';
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: equivMode ? T.title2 : T.title1 });
+    const presets = equivMode ? PRESETS_E : PRESETS_C;
+    const names = equivMode ? T.pe : T.pc;
+    const start = presets[cfg.preset] ? cfg.preset : Object.keys(presets)[0];
+    const in1 = textInput(equivMode ? T.fa : T.prem, equivMode ? presets[start].a : presets[start].prem);
+    const in2 = textInput(equivMode ? T.fb : T.concl, equivMode ? presets[start].b : presets[start].concl);
+    let only = !!presets[start].only;
+    const seg = F.seg(Object.keys(presets).map((k) => ({ value: k, label: names[k] })), start, (k) => {
+      const p = presets[k];
+      in1.input.value = equivMode ? p.a : p.prem;
+      in2.input.value = equivMode ? p.b : p.concl;
+      only = !!p.only;
+      if (onlyBox) onlyBox.input.checked = only;
+      run();
+    }, T.presets);
+    const runBtn = F.button(null, T.run, () => { seg.set(null); run(); });
+    const fields = H('div');
+    fields.style.cssText = 'display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; width: 100%;';
+    fields.append(in1.el, in2.el, runBtn);
+    let onlyBox = null;
+    fig.controls.append(seg.el, fields);
+    if (!equivMode) {
+      onlyBox = F.check(T.only, only, (v) => { only = v; run(); });
+      fig.controls.append(onlyBox.el);
     }
+    [in1.input, in2.input].forEach((i) => i.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); seg.set(null); run(); } }));
+    const ro = F.readout(fig.readout, equivMode
+      ? [{ key: 'rows', label: T.rows }, { key: 'eq', label: T.eqRows }, { key: 'ab', label: T.ab }, { key: 'ba', label: T.ba }]
+      : [{ key: 'rows', label: T.rows }, { key: 'good', label: T.good }, { key: 'bad', label: T.bad }, { key: 'verdict', label: T.verdict }]);
+    const strip = H('div');
+    strip.style.cssText = 'margin: 0 0 10px; overflow-x: auto;';
+    const wrap = H('div', { class: 'table-wrap' });
+    wrap.style.position = 'relative';
+    fig.plot.append(strip, wrap);
 
-    const preset = F.seg([
-      { value: 'func', label: T.pFunc },
-      { value: 'not', label: T.pNot },
-      { value: 'inj', label: T.pInj },
-      { value: 'onto', label: T.pOnto },
-      { value: 'bij', label: T.pBij },
-      { value: 'empty', label: T.pEmpty },
-    ], 'bij', load, T.presets);
-    const resize = () => {
-      for (const k of Array.from(st.edges)) {
-        const [i, j] = k.split(',').map(Number);
-        if (i >= st.m || j >= st.n) st.edges.delete(k);
-      }
-      if (st.sel !== null && st.sel >= st.m) st.sel = null;
-      draw();
-    };
-    const mS = F.slider({ label: T.sizeA, min: 1, max: 5, step: 1, value: st.m, fmt: int, oninput: (v) => {
-      st.m = Math.round(v);
-      resize();
-    } });
-    const nS = F.slider({ label: T.sizeB, min: 1, max: 5, step: 1, value: st.n, fmt: int, oninput: (v) => {
-      st.n = Math.round(v);
-      resize();
-    } });
-    const inv = F.check(T.showInv, false, (v) => {
-      st.inv = v;
-      draw();
-    });
-    fig.controls.append(preset.el, mS.el, nS.el, inv.el);
-
-    const ro = F.readout(fig.readout, [
-      { key: 'func', label: T.rFunc },
-      { key: 'map', label: T.rMap },
-      { key: 'inj', label: T.rInj },
-      { key: 'onto', label: T.rOnto },
-      { key: 'inv', label: T.rInv },
-    ]);
-
-    function analyse() {
-      const out = Array.from({ length: st.m }, () => []);
-      const inc = Array.from({ length: st.n }, () => []);
-      for (const k of st.edges) {
-        const [i, j] = k.split(',').map(Number);
-        out[i].push(j);
-        inc[j].push(i);
-      }
-      out.forEach((a) => a.sort((x, y) => x - y));
-      inc.forEach((a) => a.sort((x, y) => x - y));
-      const forks = out.map((a, i) => (a.length > 1 ? i : -1)).filter((i) => i >= 0);
-      const missing = out.map((a, i) => (a.length === 0 ? i : -1)).filter((i) => i >= 0);
-      const merges = inc.map((a, j) => (a.length > 1 ? j : -1)).filter((j) => j >= 0);
-      const emptyB = inc.map((a, j) => (a.length === 0 ? j : -1)).filter((j) => j >= 0);
-      return { out, inc, forks, missing, merges, emptyB };
-    }
-
-    function draw() {
-      const { m, n } = st;
-      const xA = 0.24;
-      const xB = 0.76;
-      const yA = column(m, 0.45, 0.64);
-      const yB = column(n, 0.45, 0.64);
-      const a = analyse();
-      p.clear();
-      oval(p, xA, 0.45, narrow ? 0.15 : 0.1, 0.42);
-      oval(p, xB, 0.45, narrow ? 0.15 : 0.1, 0.42);
-      p.text(xA, 0.95, 'A', 'lbl ink', { anchor: 'middle', dy: 4 });
-      p.text(xB, 0.95, 'B', 'lbl ink', { anchor: 'middle', dy: 4 });
-
-      for (const k of st.edges) {
-        const [i, j] = k.split(',').map(Number);
-        const bad = st.inv ? a.merges.includes(j) : a.forks.includes(i);
-        const cls = bad ? 'warm' : st.inv ? 'teal' : 'accent';
-        if (st.inv) link(p, xB, yB[j], xA, yA[i], cls);
-        else link(p, xA, yA[i], xB, yB[j], cls);
-      }
-      for (let i = 0; i < m; i++) {
-        p.dot(xA, yA[i], st.sel === i ? 'accent' : 'hollow', st.sel === i ? 7.5 : 5.5);
-        p.text(xA, yA[i], LA[i], 'lbl ink', { anchor: 'end', dx: -14, dy: 5 });
-        hit(p, xA, yA[i], T.elA(LA[i]), () => {
-          st.sel = st.sel === i ? null : i;
-          draw();
-        });
-      }
-      for (let j = 0; j < n; j++) {
-        p.dot(xB, yB[j], 'hollow', 5.5);
-        p.text(xB, yB[j], LB[j], 'lbl ink', { anchor: 'start', dx: 14, dy: 5 });
-        hit(p, xB, yB[j], T.elB(LB[j]), () => {
-          if (st.sel === null) return;
-          const k2 = key(st.sel, j);
-          if (st.edges.has(k2)) st.edges.delete(k2);
-          else st.edges.add(k2);
-          st.sel = null;
-          draw();
-        });
-      }
-
-      const isFunc = a.forks.length === 0;
-      const isMap = isFunc && a.missing.length === 0;
-      const isInj = a.merges.length === 0;
-      const isOnto = isMap && a.emptyB.length === 0;
-      const yn = (v) => (v ? T.yes : T.no);
-      ro.set('func', yn(isFunc), isFunc ? 'accent' : 'warm');
-      ro.set('map', yn(isMap), isMap ? 'accent' : 'warm');
-      ro.set('inj', isFunc ? yn(isInj) : T.dash, isFunc ? (isInj ? 'accent' : 'warm') : '');
-      ro.set('onto', yn(isOnto), isOnto ? 'accent' : 'warm');
-      ro.set('inv', yn(isInj), isInj ? 'accent' : 'warm');
-
-      const mergeText = () => {
-        const j = a.merges[0];
-        return T.merge(LB[j], listWords(a.inc[j].map((i) => LA[i])));
-      };
-      let text;
-      let cls = 'fig-note';
-      if (st.sel !== null) {
-        text = T.picked(LA[st.sel]);
-      } else if (st.edges.size === 0) {
-        text = T.empty;
-      } else if (!isFunc) {
-        const i = a.forks[0];
-        text = T.fork(LA[i], listWords(a.out[i].map((j) => LB[j]))) + T.notFuncInv(isInj);
-        cls = 'fig-note bad';
-      } else if (!isMap) {
-        text = T.missing(listWords(a.missing.map((i) => LA[i])));
-      } else if (isInj && isOnto) {
-        text = T.bij;
-        cls = 'fig-note ok';
-      } else if (isInj) {
-        text = T.injOnly(listWords(a.emptyB.map((j) => LB[j])));
-      } else if (a.emptyB.length === 0) {
-        text = T.ontoOnly(mergeText());
-      } else {
-        text = T.neither(mergeText(), listWords(a.emptyB.map((j) => LB[j])));
-      }
-      if (st.inv && st.sel === null) text += T.invTail;
-      fig.note.className = cls;
-      fig.note.textContent = text;
-    }
-
-    load('bij');
-  });
-
-  /* =================================================================================
-   * Рисунок 2. Композиция f · g (по Куликову: сначала g, потом f). Читатель задаёт
-   * g: A → B и f: B → C щелчками, рисунок рисует дуги композиции и проверяет
-   * инъективность и «на».
-   * ================================================================================= */
-  const CA = ['a', 'b', 'c'];
-  const CB = ['1', '2', '3', '4'];
-  const CC = ['x', 'y', 'z'];
-  const PRESETS2 = {
-    both: { g: [0, 1, 2], f: [0, 1, 2, null] },
-    gglue: { g: [0, 0, 1], f: [0, 1, 2, 0] },
-    fglue: { g: [0, 1, 2], f: [0, 1, 2, 0] },
-    hole: { g: [0, 1, 3], f: [0, 1, 2, null] },
-  };
-
-  MC.widget('compose', (el) => {
-    const fig = F.shell(el, { kicker: T.fig2, title: T.title2 });
-    const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 320, 720);
-    const p = new MC.Plot(fig.plot, {
-      width: W,
-      height: W < 520 ? 320 : 330,
-      x: [0, 1],
-      y: [0, 1.05],
-      margin: { l: 6, r: 6, t: 6, b: 6 },
-      label: T.plot2,
-    });
-    const st = { g: [], f: [], sel: null, comp: true };
-
-    function load(name) {
-      const pr = PRESETS2[name];
-      st.g = pr.g.slice();
-      st.f = pr.f.slice();
-      st.sel = null;
-      draw();
-    }
-    const preset = F.seg([
-      { value: 'both', label: T.cBoth },
-      { value: 'gglue', label: T.cG },
-      { value: 'fglue', label: T.cF },
-      { value: 'hole', label: T.cHole },
-    ], 'both', load, T.presets);
-    const comp = F.check(T.showComp, true, (v) => {
-      st.comp = v;
-      draw();
-    });
-    fig.controls.append(preset.el, comp.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'dom', label: T.rDom },
-      { key: 'g', label: T.rgInj },
-      { key: 'f', label: T.rfInj },
-      { key: 'fg', label: T.rfgInj },
-      { key: 'onto', label: T.rfgOnto },
-    ]);
-
-    /** Пары, которые функция h (массив значений, null — не определена) склеивает; первая найденная. */
-    function glue(h, dom) {
-      for (let i = 0; i < h.length; i++) {
-        for (let k = i + 1; k < h.length; k++) {
-          if (dom(i) && dom(k) && h[i] !== null && h[i] === h[k]) return [i, k];
-        }
-      }
-      return null;
-    }
-
-    function draw() {
-      const xs = [0.12, 0.5, 0.88];
-      const ya = column(3, 0.45, 0.6);
-      const yb = column(4, 0.45, 0.6);
-      const yc = column(3, 0.45, 0.6);
-      p.clear();
-      const rx = W < 520 ? 0.1 : 0.07;
-      oval(p, xs[0], 0.45, rx, 0.36);
-      oval(p, xs[1], 0.45, rx, 0.36);
-      oval(p, xs[2], 0.45, rx, 0.36);
-      ['A', 'B', 'C'].forEach((s, i) => p.text(xs[i], 0.03, s, 'lbl ink', { anchor: 'middle', dy: 2 }));
-
-      const fg = st.g.map((j) => (j !== null && st.f[j] !== null && st.f[j] !== undefined ? st.f[j] : null));
-      st.g.forEach((j, i) => {
-        if (j !== null) link(p, xs[0], ya[i], xs[1], yb[j], 'accent', 0.1);
+    /** Карта строк: квадрат на строку таблицы. Заливка — заключение (или A ↔ B) истинно;
+     * синяя рамка — все посылки истинны; красный — контрпример (или несовпадение A и B). */
+    function drawStrip(res, isGood, isBad, isTrue) {
+      const n = res.rows.length;
+      const C = n > 16 ? 18 : 24;
+      const per = Math.min(n, 16);
+      const lines = Math.ceil(n / per);
+      const w = per * C + 4;
+      const h = lines * C + 4;
+      const svg = MC.svg('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': T.stripAria });
+      res.rows.forEach((r, i) => {
+        const x = 2 + (i % per) * C;
+        const y = 2 + Math.floor(i / per) * C;
+        const rect = MC.svg('rect', { x: x + 1.5, y: y + 1.5, width: C - 3, height: C - 3, rx: 3 });
+        const bad = isBad(r);
+        rect.style.fill = bad ? 'var(--err)' : isTrue(r) ? 'var(--accent-soft)' : 'var(--bg2)';
+        rect.style.stroke = bad ? 'var(--err)' : isGood(r) ? 'var(--accent)' : 'var(--line2)';
+        rect.style.strokeWidth = isGood(r) || bad ? '2' : '1';
+        svg.appendChild(rect);
       });
-      st.f.forEach((k, j) => {
-        if (k !== null) link(p, xs[1], yb[j], xs[2], yc[k], 'warm', 0.1);
-      });
-      if (st.comp) {
-        fg.forEach((k, i) => {
-          if (k === null) return;
-          const P0 = [xs[0] + 0.02, ya[i] + 0.03];
-          const P1 = [xs[2] - 0.02, yc[k] + 0.03];
-          const Pc = [0.5, 1.2];
-          const pts = [];
-          for (let t = 0; t <= 1.0001; t += 0.04) {
-            const u = 1 - t;
-            pts.push([u * u * P0[0] + 2 * t * u * Pc[0] + t * t * P1[0], u * u * P0[1] + 2 * t * u * Pc[1] + t * t * P1[1]]);
-          }
-          p.path(pts, 'curve teal');
-          const q = pts[pts.length - 3];
-          p.arrow(q[0], q[1], P1[0], P1[1], 'teal', 'main', 8);
-        });
-      }
-      const col = (labels, ys, x, colIdx, name, anchor) => {
-        labels.forEach((s, i) => {
-          const on = st.sel && st.sel[0] === colIdx && st.sel[1] === i;
-          p.dot(x, ys[i], on ? 'accent' : 'hollow', on ? 7.5 : 5.5);
-          p.text(x, ys[i], s, 'lbl ink', { anchor, dx: anchor === 'end' ? -13 : 13, dy: 5 });
-          hit(p, x, ys[i], name(s), () => pick(colIdx, i));
-        });
-      };
-      col(CA, ya, xs[0], 0, T.elA, 'end');
-      col(CB, yb, xs[1], 1, T.elB, 'start');
-      col(CC, yc, xs[2], 2, T.elC, 'start');
+      svg.style.width = w + 'px';
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      strip.replaceChildren(svg);
+    }
 
-      const dom = CA.map((_, i) => fg[i] !== null);
-      const gGlue = glue(st.g, () => true);
-      const fGlue = glue(st.f, () => true);
-      const fgGlue = glue(fg, () => true);
-      const gInj = !gGlue;
-      const fInj = !fGlue;
-      const fgInj = !fgGlue;
-      const allDom = dom.every(Boolean);
-      const onto = allDom && CC.every((_, k) => fg.includes(k));
-      const yn = (v) => (v ? T.yes : T.no);
-      const domList = CA.filter((_, i) => dom[i]);
-      ro.set('dom', '{' + domList.join(', ') + '}', allDom ? '' : 'warm');
-      ro.set('g', yn(gInj), gInj ? 'accent' : 'warm');
-      ro.set('f', yn(fInj), fInj ? 'accent' : 'warm');
-      ro.set('fg', yn(fgInj), fgInj ? 'accent' : 'warm');
-      ro.set('onto', yn(onto), onto ? 'accent' : 'warm');
-
-      let text;
-      if (st.sel) {
-        text = st.sel[0] === 0 ? T.pickA(CA[st.sel[1]]) : T.pickB(CB[st.sel[1]]);
-      } else if (!allDom) {
-        const i = dom.indexOf(false);
-        text = st.g[i] === null ? T.gUndef(CA[i]) : T.fUndef(CA[i], CB[st.g[i]]);
-      } else if (gInj && fInj) {
-        text = T.both;
-      } else if (gGlue) {
-        text = T.gGlue(CA[gGlue[0]], CA[gGlue[1]]);
-      } else if (fgInj) {
-        text = T.fGlueHidden(CB[fGlue[0]], CB[fGlue[1]]);
-      } else {
-        text = T.fGlue(CA[fgGlue[0]], CA[fgGlue[1]]);
-      }
+    const val = (b) => (b ? T.T : T.F);
+    function fail(msg) {
+      wrap.replaceChildren();
+      strip.replaceChildren();
       fig.note.className = 'fig-note';
-      fig.note.textContent = text;
+      fig.note.textContent = msg;
+      for (const k of equivMode ? ['rows', 'eq', 'ab', 'ba'] : ['rows', 'good', 'bad', 'verdict']) ro.set(k, '—');
     }
-
-    function pick(colIdx, i) {
-      const s = st.sel;
-      if (colIdx === 1 && s && s[0] === 0) {
-        st.g[s[1]] = st.g[s[1]] === i ? null : i;
-        st.sel = null;
-      } else if (colIdx === 2 && s && s[0] === 1) {
-        st.f[s[1]] = st.f[s[1]] === i ? null : i;
-        st.sel = null;
-      } else if (colIdx === 2) {
-        st.sel = null;
-      } else {
-        st.sel = s && s[0] === colIdx && s[1] === i ? null : [colIdx, i];
+    function cell(tag, content, style) {
+      const c = H(tag);
+      if (typeof content === 'string') c.textContent = content;
+      else c.appendChild(content);
+      c.style.cssText = 'white-space: nowrap;' + (style || '');
+      return c;
+    }
+    function run() {
+      let prem;
+      let concl;
+      try {
+        if (equivMode) {
+          if (!in1.input.value.trim() || !in2.input.value.trim()) return fail(T.empty);
+          prem = [parse(in1.input.value)];
+          concl = parse(in2.input.value);
+        } else {
+          if (!in2.input.value.trim()) return fail(T.empty);
+          prem = splitList(in1.input.value).map(parse);
+          concl = parse(in2.input.value);
+        }
+      } catch (e) {
+        return fail(T.err(e.message));
       }
-      draw();
+      const res = equivMode ? entails([], { op: 'eq', a: prem[0], b: concl }) : entails(prem, concl);
+      if (res.names.length > MAX_ATOMS) return fail(T.tooMany(res.names.length));
+      // в режиме equiv строим свои столбцы: A, B, A ↔ B
+      const cols = equivMode
+        ? [{ t: 'A', f: prem[0] }, { t: 'B', f: concl }, { t: 'A \\leftrightarrow B', f: { op: 'eq', a: prem[0], b: concl } }]
+        : [...prem.map((f) => ({ t: tex(f), f })), { t: tex(concl), f: concl, concl: true }];
+      const table = H('table', { class: 'data', 'aria-label': T.tableAria });
+      table.style.cssText = 'text-align: center; margin: 0 auto;';
+      const head = H('tr');
+      res.names.forEach((x) => head.appendChild(cell('th', F.rich('$' + tex({ op: 'atom', name: x }) + '$'))));
+      cols.forEach((c, i) => head.appendChild(cell('th', F.rich('$' + c.t + '$'), (i === 0 ? 'border-left: 2px solid var(--line2);' : '') + (c.concl ? 'border-left: 2px solid var(--line2);' : ''))));
+      const tbody = H('tbody');
+      const rowLabel = (r) => res.names.map((x) => val(r.v[x])).join('');
+      res.rows.forEach((r) => {
+        if (!equivMode && only && !r.all) return;
+        const tr = H('tr');
+        const vals = cols.map((c) => evaluate(c.f, r.v));
+        const bad = equivMode ? vals[0] !== vals[1] : r.bad;
+        if (bad) tr.style.background = 'color-mix(in srgb, var(--err) 14%, transparent)';
+        else if (!equivMode && r.all) tr.style.background = 'var(--accent-soft)';
+        res.names.forEach((x) => tr.appendChild(cell('td', val(r.v[x]), 'color: var(--fg3);')));
+        vals.forEach((b, i) => {
+          const c = cols[i];
+          let st = i === 0 || c.concl ? 'border-left: 2px solid var(--line2);' : '';
+          if (((c.concl && r.bad) || (equivMode && i === 2)) && !b) st += 'color: var(--err); font-weight: 600;';
+          tr.appendChild(cell('td', val(b), st));
+        });
+        tbody.appendChild(tr);
+      });
+      table.append(H('thead', null, head), tbody);
+      wrap.replaceChildren(table);
+      if (equivMode) drawStrip(res, () => false, (r) => evaluate(prem[0], r.v) !== evaluate(concl, r.v), (r) => evaluate(prem[0], r.v) === evaluate(concl, r.v));
+      else drawStrip(res, (r) => r.all, (r) => r.bad, (r) => r.c);
+      const n = res.rows.length;
+      fig.note.className = 'fig-note';
+      if (equivMode) {
+        const diff = res.rows.filter((r) => evaluate(prem[0], r.v) !== evaluate(concl, r.v));
+        const ab = entails(prem, concl).ok;
+        const ba = entails([concl], prem[0]).ok;
+        ro.set('rows', String(n));
+        ro.set('eq', (n - diff.length) + ' / ' + n, diff.length ? 'warm' : 'accent');
+        ro.set('ab', ab ? T.yes : T.no, ab ? 'accent' : 'warm');
+        ro.set('ba', ba ? T.yes : T.no, ba ? 'accent' : 'warm');
+        fig.note.replaceChildren(F.rich(diff.length ? T.badE(diff.length, rowLabel(diff[0])) : T.okE(n)));
+      } else {
+        const good = res.rows.filter((r) => r.all);
+        const bad = res.rows.filter((r) => r.bad);
+        ro.set('rows', String(n));
+        ro.set('good', String(good.length));
+        ro.set('bad', String(bad.length), bad.length ? 'warm' : 'accent');
+        ro.set('verdict', res.ok ? '⊨' : '⊭', res.ok ? 'accent' : 'warm');
+        fig.note.textContent = !res.ok ? T.badC(bad.length, rowLabel(bad[0])) : good.length ? T.okC(good.length, n) : T.okVac(n);
+      }
     }
-
-    load('both');
+    run();
   });
+
+  /* Для проверок в node: тот же разбор и перебор без DOM. */
+  if (typeof module !== 'undefined') module.exports = { parse, splitList, entails, tex, evaluate };
 })();

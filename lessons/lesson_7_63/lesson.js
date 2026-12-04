@@ -1,8 +1,8 @@
-/* Урок 7.63 «Идеалы кольца. Фактор-кольцо» (Куликов, гл. 13, § 1):
- * рисунок 1 «Идеал nZ и классы вычетов» — числовая прямая с точками идеала nZ (синие) и класса a + nZ (оранжевые),
- *   таблицы сложения и умножения фактор-кольца Z/(n); делители нуля отмечены оранжевым;
- * рисунок 2 «Характеристика и наименьшее подкольцо» — путь e, 2e, 3e, … в выбранном кольце до нуля;
- *   число шагов — характеристика, пройденные элементы — наименьшее подкольцо (теорема 1.9). */
+/* Урок 7.63 «Обращение обыкновенной дроби в систематическую и определение длины периода» (Куликов, гл. 12, § 6):
+ * рисунок 1 «Деление уголком» — дробь r/n в системе с основанием m по шагам: остаток ρ → mρ = цифра·n + новый остаток;
+ *   когда остаток повторяется, найдены предпериод (оранжевый) и период (синий); длина периода = 𝒪(m mod n′);
+ * рисунок 2 «Остатки на круге» — вычеты 0…n−1 на окружности и путь x_{j+1} = m·x_j mod n из точки r:
+ *   при (m, n) = 1 это цикл длины 𝒪(m mod n), иначе — «хвост» (предпериод) и цикл. */
 (function () {
   'use strict';
   const U = MC.util;
@@ -12,360 +12,329 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Идеал $n\\mathbf{Z}$, классы вычетов $a + n\\mathbf{Z}$ и фактор-кольцо $\\mathfrak{Z}/(n)$',
-      t2: 'Характеристика: путь $e, 2e, 3e, \\ldots$ до нуля и наименьшее подкольцо',
-      aria1: 'Числовая прямая: точки идеала nZ и точки выбранного класса вычетов a + nZ',
-      aria2: 'Элементы кольца по кругу; стрелки ведут от каждого кратного единицы к следующему',
-      n: 'модуль $n$', a: 'класс $a$', zd: 'Делители нуля',
-      add: 'Сложение', mul: 'Умножение',
-      cls: 'класс $\\bar{a}$', inv: 'обратим?', zdq: 'делитель нуля?', field: '$\\mathfrak{Z}/(n)$ — поле?',
-      yes: 'да', no: 'нет',
-      step: 'Шаг', reset: 'Заново', all: 'Весь путь',
-      ch: '$\\mathrm{ch}$', sizeE: '$|E|$', sizeK: '$|K|$', dom: 'делители нуля',
-      ring: 'кольцо',
-      note1: (n, a, inv, z, f) => 'Идеал $' + n + '\\mathbf{Z}$ — синие точки, класс $\\bar{' + a + '} = ' + a + ' + ' + n + '\\mathbf{Z}$ — оранжевые. ' +
-        (a === 0 ? 'Класс $\\bar{0}$ — сам идеал: нуль фактор-кольца. ' : inv ? 'Класс $\\bar{' + a + '}$ обратим: $\\bar{' + a + '} \\cdot \\bar{' + inv + '} = \\bar{1}$. ' : z ? 'Класс $\\bar{' + a + '}$ — делитель нуля: $\\bar{' + a + '} \\cdot \\bar{' + z + '} = \\bar{0}$. ' : '') +
-        (f ? 'Модуль $' + n + '$ простой — $\\mathfrak{Z}/(' + n + ')$ является полем (теорема 1.8).' : 'Модуль $' + n + '$ составной — в $\\mathfrak{Z}/(' + n + ')$ есть делители нуля, это не поле.'),
-      start: (name) => 'Кольцо $' + name + '$. Начало пути: $1 \\cdot e = e$. Нажмите «Шаг» — к элементу прибавится единица.',
-      went: (k, lab) => '$' + k + 'e = ' + lab + '$. Нуль ещё не достигнут.',
-      back: (m, name, dom, prime) => 'Путь вернулся к нулю: $' + m + 'e = 0$, характеристика $' + m + '$. Пройденные элементы — наименьшее подкольцо $\\mathscr{E} \\cong \\mathfrak{Z}/(' + m + ')$. ' +
-        (dom ? 'Кольцо $' + name + '$ — область целостности, и характеристика простая (теорема 1.7), а $\\mathscr{E}$ — поле (следствие 1.10).' : 'В кольце $' + name + '$ есть делители нуля' + (prime ? '.' : ', поэтому составная характеристика не противоречит теореме 1.7.')),
-      inf: (k) => 'В $\\mathfrak{Z}$ кратные $ne = n$ никогда не равны нулю: после ' + k + ' шагов путь всё ещё уходит вправо. Характеристика $0$, $\\mathscr{E} = \\mathfrak{Z}$.',
+      t1: 'Деление «уголком»: дробь $r/n$ в системе с основанием $m$',
+      t2: 'Остатки $x_{j+1} = m\\,x_j \\bmod n$ на круге вычетов',
+      aria1: 'Остатки деления уголком по шагам',
+      aria2: 'Вычеты по модулю n на окружности и стрелки от остатка к следующему остатку',
+      num: 'числитель $r$', den: 'знаменатель $n$', base: 'основание $m$',
+      step: 'Шаг', reset: 'Заново',
+      colStep: 'шаг', colRho: 'остаток $\\rho$', colMrho: '$m\\rho$', colDig: 'цифра', colNew: 'новый остаток',
+      rec: 'запись', lens: 'предпериод / период', ord: "$\\mathscr{O}(m \\bmod n')$",
+      seq: 'остатки', tail: 'хвост', cyc: 'цикл',
+      start: (r, n, m, ip) => 'Исходные данные: $\\frac{' + r + '}{' + n + '}$, основание $' + m + '$. Целая часть $' + ip + '$, первый остаток $' + (r % n) + '$. Нажмите «Шаг».',
+      did: (rho, m, mrho, d, nr) => 'Остаток $' + rho + '$: $' + m + ' \\cdot ' + rho + ' = ' + mrho + '$, цифра $' + d + '$, новый остаток $' + nr + '$.',
+      fin: 'Остаток $0$: дробь конечна (период $\\overline{0}$; знаменатель несократимой дроби делится только на простые делители основания).',
+      rep: (nr, j, k, ord) => 'Остаток $' + nr + '$ уже был на шаге ' + j + ': дальше цифры повторяются. Длина периода $' + k + '$, и $\\mathscr{O}(m \\bmod n\') = ' + ord + '$ — как в теореме 6.6.',
+      none: '—',
+      coprime: (m, n, k) => '$(' + m + ', ' + n + ') = 1$: путь сразу замкнут в цикл длины $' + k + ' = \\mathscr{O}(' + m + ' \\bmod ' + n + ')$ — это длина периода дроби (теорема 6.6).',
+      zero: (m, n) => 'Путь приходит в $0$: дробь конечна в системе с основанием $' + m + '$ (все простые делители знаменателя делят $' + m + '$).',
+      tailed: (t, k, np, ord) => 'Знаменатель не взаимно прост с основанием: сначала хвост из ' + t + ' шаг(ов) — предпериод, затем цикл длины $' + k + '$; $n\' = ' + np + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'The ideal $n\\mathbf{Z}$, residue classes $a + n\\mathbf{Z}$ and the quotient ring $\\mathfrak{Z}/(n)$',
-      t2: 'Characteristic: the path $e, 2e, 3e, \\ldots$ to zero and the smallest subring',
-      aria1: 'Number line: the points of the ideal nZ and of the chosen residue class a + nZ',
-      aria2: 'Ring elements on a circle; arrows lead from each multiple of the identity to the next one',
-      n: 'modulus $n$', a: 'class $a$', zd: 'Zero divisors',
-      add: 'Addition', mul: 'Multiplication',
-      cls: 'class $\\bar{a}$', inv: 'invertible?', zdq: 'zero divisor?', field: 'is $\\mathfrak{Z}/(n)$ a field?',
-      yes: 'yes', no: 'no',
-      step: 'Step', reset: 'Reset', all: 'Whole path',
-      ch: '$\\mathrm{ch}$', sizeE: '$|E|$', sizeK: '$|K|$', dom: 'zero divisors',
-      ring: 'ring',
-      note1: (n, a, inv, z, f) => 'The ideal $' + n + '\\mathbf{Z}$ is shown in blue, the class $\\bar{' + a + '} = ' + a + ' + ' + n + '\\mathbf{Z}$ in orange. ' +
-        (a === 0 ? 'The class $\\bar{0}$ is the ideal itself, the zero of the quotient ring. ' : inv ? 'The class $\\bar{' + a + '}$ is invertible: $\\bar{' + a + '} \\cdot \\bar{' + inv + '} = \\bar{1}$. ' : z ? 'The class $\\bar{' + a + '}$ is a zero divisor: $\\bar{' + a + '} \\cdot \\bar{' + z + '} = \\bar{0}$. ' : '') +
-        (f ? 'The modulus $' + n + '$ is prime, so $\\mathfrak{Z}/(' + n + ')$ is a field (Theorem 1.8).' : 'The modulus $' + n + '$ is composite, so $\\mathfrak{Z}/(' + n + ')$ has zero divisors and is not a field.'),
-      start: (name) => 'The ring $' + name + '$. The path starts at $1 \\cdot e = e$. Press “Step” to add the identity once more.',
-      went: (k, lab) => '$' + k + 'e = ' + lab + '$. Zero is not reached yet.',
-      back: (m, name, dom, prime) => 'The path is back at zero: $' + m + 'e = 0$, the characteristic is $' + m + '$. The visited elements form the smallest subring $\\mathscr{E} \\cong \\mathfrak{Z}/(' + m + ')$. ' +
-        (dom ? 'The ring $' + name + '$ is an integral domain, so the characteristic is prime (Theorem 1.7) and $\\mathscr{E}$ is a field (Corollary 1.10).' : 'The ring $' + name + '$ has zero divisors' + (prime ? '.' : ', so a composite characteristic does not contradict Theorem 1.7.')),
-      inf: (k) => 'In $\\mathfrak{Z}$ the multiples $ne = n$ are never zero: after ' + k + ' steps the path still goes to the right. The characteristic is $0$ and $\\mathscr{E} = \\mathfrak{Z}$.',
+      t1: 'Long division: the fraction $r/n$ in base $m$',
+      t2: 'Remainders $x_{j+1} = m\\,x_j \\bmod n$ on the residue circle',
+      aria1: 'Remainders of long division step by step',
+      aria2: 'Residues modulo n on a circle and arrows from each remainder to the next one',
+      num: 'numerator $r$', den: 'denominator $n$', base: 'base $m$',
+      step: 'Step', reset: 'Reset',
+      colStep: 'step', colRho: 'remainder $\\rho$', colMrho: '$m\\rho$', colDig: 'digit', colNew: 'new remainder',
+      rec: 'expansion', lens: 'pre-period / period', ord: "$\\mathscr{O}(m \\bmod n')$",
+      seq: 'remainders', tail: 'tail', cyc: 'cycle',
+      start: (r, n, m, ip) => 'Initial data: $\\frac{' + r + '}{' + n + '}$, base $' + m + '$. Integer part $' + ip + '$, first remainder $' + (r % n) + '$. Press “Step”.',
+      did: (rho, m, mrho, d, nr) => 'Remainder $' + rho + '$: $' + m + ' \\cdot ' + rho + ' = ' + mrho + '$, digit $' + d + '$, new remainder $' + nr + '$.',
+      fin: 'Remainder $0$: the expansion terminates (period $\\overline{0}$; the reduced denominator has only prime factors of the base).',
+      rep: (nr, j, k, ord) => 'Remainder $' + nr + '$ already occurred at step ' + j + ', so the digits repeat from there. Period length $' + k + '$, and $\\mathscr{O}(m \\bmod n\') = ' + ord + '$, as in Theorem 6.6.',
+      none: '—',
+      coprime: (m, n, k) => '$\\gcd(' + m + ', ' + n + ') = 1$: the path is a closed cycle of length $' + k + ' = \\mathscr{O}(' + m + ' \\bmod ' + n + ')$, the period length of the fraction (Theorem 6.6).',
+      zero: (m, n) => 'The path reaches $0$: the fraction terminates in base $' + m + '$ (every prime factor of the denominator divides $' + m + '$).',
+      tailed: (t, k, np, ord) => 'The denominator is not coprime to the base: first a tail of ' + t + ' step(s), the pre-period, then a cycle of length $' + k + '$; $n\' = ' + np + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: '$n\\mathbf{Z}$ ideal, $a + n\\mathbf{Z}$ chegirmalar sinflari va $\\mathfrak{Z}/(n)$ faktor-halqa',
-      t2: 'Xarakteristika: $e, 2e, 3e, \\ldots$ yo‘li nolgacha va eng kichik qism halqa',
-      aria1: 'Sonlar o‘qi: nZ ideal nuqtalari va tanlangan a + nZ chegirmalar sinfi nuqtalari',
-      aria2: 'Halqa elementlari doira bo‘ylab; strelkalar birning har bir karralisidan keyingisiga olib boradi',
-      n: '$n$ modul', a: '$a$ sinf', zd: 'Nolning bo‘luvchilari',
-      add: 'Qo‘shish', mul: 'Ko‘paytirish',
-      cls: '$\\bar{a}$ sinf', inv: 'teskarilanuvchimi?', zdq: 'nolning bo‘luvchisimi?', field: '$\\mathfrak{Z}/(n)$ maydonmi?',
-      yes: 'ha', no: 'yo‘q',
-      step: 'Qadam', reset: 'Qaytadan', all: 'Butun yo‘l',
-      ch: '$\\mathrm{ch}$', sizeE: '$|E|$', sizeK: '$|K|$', dom: 'nolning bo‘luvchilari',
-      ring: 'halqa',
-      note1: (n, a, inv, z, f) => '$' + n + '\\mathbf{Z}$ ideal — ko‘k nuqtalar, $\\bar{' + a + '} = ' + a + ' + ' + n + '\\mathbf{Z}$ sinf — to‘q sariq. ' +
-        (a === 0 ? '$\\bar{0}$ sinf — idealning o‘zi, faktor-halqaning noli. ' : inv ? '$\\bar{' + a + '}$ sinf teskarilanuvchi: $\\bar{' + a + '} \\cdot \\bar{' + inv + '} = \\bar{1}$. ' : z ? '$\\bar{' + a + '}$ sinf — nolning bo‘luvchisi: $\\bar{' + a + '} \\cdot \\bar{' + z + '} = \\bar{0}$. ' : '') +
-        (f ? '$' + n + '$ modul tub — $\\mathfrak{Z}/(' + n + ')$ maydon (1.8-teorema).' : '$' + n + '$ modul murakkab — $\\mathfrak{Z}/(' + n + ')$ da nolning bo‘luvchilari bor, u maydon emas.'),
-      start: (name) => '$' + name + '$ halqa. Yo‘l boshi: $1 \\cdot e = e$. «Qadam» tugmasini bosing — elementga bir qo‘shiladi.',
-      went: (k, lab) => '$' + k + 'e = ' + lab + '$. Nolga hali yetilmadi.',
-      back: (m, name, dom, prime) => 'Yo‘l nolga qaytdi: $' + m + 'e = 0$, xarakteristika $' + m + '$. O‘tilgan elementlar — eng kichik qism halqa $\\mathscr{E} \\cong \\mathfrak{Z}/(' + m + ')$. ' +
-        (dom ? '$' + name + '$ halqa — butunlik sohasi, xarakteristika tub (1.7-teorema), $\\mathscr{E}$ esa maydon (1.10-natija).' : '$' + name + '$ halqada nolning bo‘luvchilari bor' + (prime ? '.' : ', shuning uchun murakkab xarakteristika 1.7-teoremaga zid emas.')),
-      inf: (k) => '$\\mathfrak{Z}$ da $ne = n$ karralilar hech qachon nolga teng emas: ' + k + ' qadamdan keyin ham yo‘l o‘ngga ketmoqda. Xarakteristika $0$, $\\mathscr{E} = \\mathfrak{Z}$.',
+      t1: '«Burchak» usulida bo‘lish: $m$ asosli sanoq sistemasida $r/n$ kasr',
+      t2: 'Chegirmalar doirasida $x_{j+1} = m\\,x_j \\bmod n$ qoldiqlar',
+      aria1: 'Burchak usulida bo‘lish qoldiqlari qadamlar bo‘yicha',
+      aria2: 'Aylanadagi n modul bo‘yicha chegirmalar va har bir qoldiqdan keyingisiga strelkalar',
+      num: '$r$ surat', den: '$n$ maxraj', base: '$m$ asos',
+      step: 'Qadam', reset: 'Qaytadan',
+      colStep: 'qadam', colRho: '$\\rho$ qoldiq', colMrho: '$m\\rho$', colDig: 'raqam', colNew: 'yangi qoldiq',
+      rec: 'yozuv', lens: 'davr oldi / davr', ord: "$\\mathscr{O}(m \\bmod n')$",
+      seq: 'qoldiqlar', tail: 'dum', cyc: 'sikl',
+      start: (r, n, m, ip) => 'Boshlang‘ich ma’lumotlar: $\\frac{' + r + '}{' + n + '}$, asos $' + m + '$. Butun qismi $' + ip + '$, birinchi qoldiq $' + (r % n) + '$. «Qadam» tugmasini bosing.',
+      did: (rho, m, mrho, d, nr) => 'Qoldiq $' + rho + '$: $' + m + ' \\cdot ' + rho + ' = ' + mrho + '$, raqam $' + d + '$, yangi qoldiq $' + nr + '$.',
+      fin: 'Qoldiq $0$: kasr chekli (davr $\\overline{0}$; qisqarmas kasr maxraji faqat asosning tub bo‘luvchilariga bo‘linadi).',
+      rep: (nr, j, k, ord) => '$' + nr + '$ qoldiq ' + j + '-qadamda bo‘lgan edi: raqamlar takrorlanadi. Davr uzunligi $' + k + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$ — 6.6-teoremadagidek.',
+      none: '—',
+      coprime: (m, n, k) => '$(' + m + ', ' + n + ') = 1$: yo‘l darhol uzunligi $' + k + ' = \\mathscr{O}(' + m + ' \\bmod ' + n + ')$ bo‘lgan siklga yopiladi — bu kasr davrining uzunligi (6.6-teorema).',
+      zero: (m, n) => 'Yo‘l $0$ ga keladi: kasr $' + m + '$ asosda chekli (maxrajning barcha tub bo‘luvchilari $' + m + '$ ni bo‘ladi).',
+      tailed: (t, k, np, ord) => 'Maxraj asos bilan o‘zaro tub emas: avval ' + t + ' qadamli dum — davr oldi, keyin uzunligi $' + k + '$ bo‘lgan sikl; $n\' = ' + np + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$.',
     },
   });
 
   const setNote = (el, str) => el.replaceChildren(F.rich(str));
-  const mod = (x, n) => ((x % n) + n) % n;
-  const isPrime = (n) => {
-    if (n < 2) return false;
-    for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
-    return true;
-  };
-  const onResize = (fn) => {
+  // длинная строка табло (запись дроби, последовательность остатков) — во всю ширину и с переносом, без многоточия
+  function wideCell(readoutEl, i) {
+    const cell = readoutEl.children[i];
+    if (!cell) return;
+    cell.style.gridColumn = '1 / -1';
+    const b = cell.querySelector('b');
+    if (b) Object.assign(b.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' });
+  }
+  const BASES = [2, 3, 10, 12, 16];
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const dig = (d) => (d < 10 ? String(d) : String.fromCharCode(87 + d)); // 10 → a, 11 → b, …
+  const comma = () => (MC.lang === 'en' ? '.' : ',');
+  function toBase(x, m) {
+    if (x === 0) return '0';
+    let s = '';
+    while (x > 0) {
+      s = dig(x % m) + s;
+      x = Math.floor(x / m);
+    }
+    return s;
+  }
+  /** Наибольший делитель n, взаимно простой с m. */
+  function coprimePart(n, m) {
+    let g = gcd(n, m);
+    while (g > 1) {
+      n /= g;
+      g = gcd(n, m);
+    }
+    return n;
+  }
+  /** Порядок m по модулю n (при (m, n) = 1). */
+  function order(m, n) {
+    if (n === 1) return 1;
+    let k = 1;
+    let x = m % n;
+    while (x !== 1) {
+      x = (x * m) % n;
+      k++;
+    }
+    return k;
+  }
+  /** Деление «уголком»: шаги {rho, mrho, d, nr}; start — номер шага, с которого начинается период (или −1, если остаток 0). */
+  function longDivision(r, n, m) {
+    const steps = [];
+    const seen = new Map();
+    let rho = r % n;
+    while (true) {
+      if (rho === 0) return { steps, start: -1, rep: 0 };
+      if (seen.has(rho)) return { steps, start: seen.get(rho), rep: rho };
+      seen.set(rho, steps.length);
+      const mrho = m * rho;
+      const d = Math.floor(mrho / n);
+      const nr = mrho % n;
+      steps.push({ rho, mrho, d, nr });
+      rho = nr;
+    }
+  }
+
+  /* ------------------- Рисунок 1: деление «уголком» ------------------- */
+  MC.widget('long-division', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    let r = cfg.r || 7;
+    let n = cfg.n || 12;
+    let m = cfg.m || 10;
+    let shown = 0;
+    const sR = F.slider({ label: T.num, min: 1, max: 99, step: 1, value: r, fmt: (v) => String(Math.round(v)), oninput: (v) => { r = Math.round(v); shown = 0; draw(); } });
+    const sN = F.slider({ label: T.den, min: 2, max: 60, step: 1, value: n, fmt: (v) => String(Math.round(v)), oninput: (v) => { n = Math.round(v); shown = 0; draw(); } });
+    const seg = F.seg(BASES.map((b) => ({ value: b, label: '$' + b + '$' })), m, (v) => { m = v; shown = 0; draw(); }, T.base.replace(/\$/g, ''));
+    const bStep = F.button(null, T.step, () => { shown++; draw(); });
+    const bReset = F.button(null, T.reset, () => { shown = 0; draw(); });
+    fig.controls.append(sR.el, sN.el, H('div', { class: 'ctl' }, F.rich(T.base), seg.el), H('div', { class: 'ctl' }, bStep, bReset));
+    const ro = F.readout(fig.readout, [
+      { key: 'rec', label: T.rec },
+      { key: 'len', label: T.lens },
+      { key: 'ord', label: T.ord },
+    ]);
+    wideCell(fig.readout, 0);
+    const svgHost = H('div');
+    const wrap = H('div', { class: 'table-wrap', style: { maxHeight: '380px', overflowY: 'auto' } });
+    fig.plot.append(svgHost, wrap);
+    let plot = null;
+    let key = '';
+    function build(nSteps) {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
+      const xs = Math.max(nSteps, 6);
+      const k = W + ':' + xs + ':' + n;
+      if (k === key && plot) return plot;
+      key = k;
+      svgHost.replaceChildren();
+      plot = new MC.Plot(svgHost, { width: W, height: W < 500 ? 200 : 230, x: [0.4, xs + 0.6], y: [-0.5, n - 0.5], label: T.aria1, margin: { l: 36, r: 10, t: 10, b: 28 } });
+      return plot;
+    }
+
+    function draw() {
+      const ip = Math.floor(r / n);
+      const res = longDivision(r, n, m);
+      const total = res.steps.length;
+      if (shown > total) shown = total;
+      const done = shown === total;
+      const g = gcd(r, n);
+      const np = coprimePart(n / g, m);
+      const ord = order(m, np);
+      const head = H('tr', null, ...[T.colStep, T.colRho, T.colMrho, T.colDig, T.colNew].map((c) => H('th', null, F.rich(c))));
+      const rows = res.steps.slice(0, shown).map((s, i) => {
+        let color = null;
+        if (done && res.start >= 0) color = i >= res.start ? 'var(--accent)' : 'var(--warm)';
+        const st = color ? { color } : null;
+        return H('tr', null,
+          H('td', { style: st }, String(i + 1)),
+          H('td', { style: st }, String(s.rho)),
+          H('td', { style: st }, String(s.mrho)),
+          H('td', { style: st }, dig(s.d)),
+          H('td', { style: st }, String(s.nr)));
+      });
+      // график остатков ρ по шагам
+      const p = build(total);
+      p.clear();
+      const xs = Math.max(total, 6);
+      const xt = xs <= 12 ? Array.from({ length: xs }, (_, i) => i + 1) : F.ticks(1, xs, 6).filter((v) => v >= 1 && Number.isInteger(v));
+      p.axes({ xTicks: xt, yTicks: F.ticks(0, n - 1, 4).filter((v) => Number.isInteger(v)), xLabel: T.colStep, yLabel: 'ρ' });
+      if (done && res.start >= 0) p.seg(0.4, res.rep, xs + 0.6, res.rep, 'guide');
+      const pts = res.steps.slice(0, shown).map((s, i) => [i + 1, s.rho]);
+      if (pts.length > 1) p.path(pts, 'curve faint thin');
+      pts.forEach(([x, y], i) => {
+        let cls = 'hollow small';
+        if (done && res.start >= 0) cls = i >= res.start ? 'accent' : 'warm';
+        p.dot(x, y, cls, 5);
+      });
+      const tbl = H('table', { class: 'data', style: { minWidth: '0' } }, head, ...rows);
+      wrap.replaceChildren(tbl);
+      const digits = res.steps.slice(0, shown).map((s) => dig(s.d)).join('');
+      const ipStr = toBase(ip, m);
+      if (done) {
+        let rec;
+        if (res.start < 0) rec = ipStr + (digits ? comma() + digits : '') + ' (0)';
+        else rec = ipStr + comma() + digits.slice(0, res.start) + '(' + digits.slice(res.start) + ')';
+        ro.set('rec', rec);
+        ro.set('len', res.start < 0 ? total + ' / 1' : res.start + ' / ' + (total - res.start));
+      } else {
+        ro.set('rec', ipStr + comma() + digits + '…');
+        ro.set('len', T.none);
+      }
+      ro.set('ord', np === 1 ? '1' : String(ord));
+      if (shown === 0) setNote(fig.note, T.start(r, n, m, ip));
+      else if (done && res.start < 0) setNote(fig.note, T.fin);
+      else if (done) setNote(fig.note, T.rep(res.rep, res.start + 1, total - res.start, np === 1 ? 1 : ord));
+      else {
+        const s = res.steps[shown - 1];
+        setNote(fig.note, T.did(s.rho, m, s.mrho, s.d, s.nr));
+      }
+      bStep.disabled = done;
+    }
+    draw();
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = setTimeout(fn, 120);
+      rt = setTimeout(draw, 120);
     });
-  };
+  });
 
-  /* ------------------- Рисунок 1: идеал nZ и фактор-кольцо Z/(n) ------------------- */
-  MC.widget('ideal-classes', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    let n = U.clamp(cfg.n || 6, 2, 12);
-    let a = 1;
-    let showZd = true;
-
-    const sBox = H('div', { class: 'ctl-wrap' });
-    const sN = F.slider({ label: T.n, min: 2, max: 12, step: 1, value: n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      n = Math.round(v);
-      a = Math.min(a, n - 1);
-      rebuildA();
-      draw();
-    } });
-    let sA = null;
-    const aBox = H('div', { class: 'ctl-wrap' });
-    function rebuildA() {
-      sA = F.slider({ label: T.a, min: 0, max: n - 1, step: 1, value: a, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-        a = Math.round(v);
-        draw();
-      } });
-      aBox.replaceChildren(sA.el);
+  /* ------------------- Рисунок 2: остатки на круге ------------------- */
+  MC.widget('residue-circle', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    let n = cfg.n || 7;
+    let m = cfg.m || 10;
+    let r = cfg.r || 1;
+    const rBox = H('div', { class: 'ctl-wrap' });
+    function rebuildR() {
+      if (r > n - 1) r = n - 1;
+      const sR = F.slider({ label: T.num, min: 1, max: n - 1, step: 1, value: r, fmt: (v) => String(Math.round(v)), oninput: (v) => { r = Math.round(v); draw(); } });
+      rBox.replaceChildren(sR.el);
     }
-    rebuildA();
-    sBox.append(sN.el);
-    const bZd = F.button(null, T.zd, () => {
-      showZd = !showZd;
-      bZd.setAttribute('aria-pressed', String(showZd));
-      draw();
-    });
-    bZd.setAttribute('aria-pressed', 'true');
-    fig.controls.append(sBox, aBox, H('div', { class: 'ctl' }, bZd));
+    const sN = F.slider({ label: T.den, min: 3, max: 40, step: 1, value: n, fmt: (v) => String(Math.round(v)), oninput: (v) => { n = Math.round(v); rebuildR(); draw(); } });
+    const seg = F.seg(BASES.map((b) => ({ value: b, label: '$' + b + '$' })), m, (v) => { m = v; draw(); }, T.base.replace(/\$/g, ''));
+    rebuildR();
+    fig.controls.append(sN.el, rBox, H('div', { class: 'ctl' }, F.rich(T.base), seg.el));
     const ro = F.readout(fig.readout, [
-      { key: 'cls', label: T.cls },
-      { key: 'inv', label: T.inv },
-      { key: 'zd', label: T.zdq },
-      { key: 'f', label: T.field },
+      { key: 'seq', label: T.seq },
+      { key: 'len', label: T.tail + ' / ' + T.cyc },
+      { key: 'ord', label: T.ord },
     ]);
+    wideCell(fig.readout, 0);
 
-    const lineBox = H('div');
-    const tables = H('div', { class: 'optables', style: { marginTop: '14px' } });
-    fig.plot.append(lineBox, tables);
     let plot = null;
     let key = '';
     function build() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 640), 300, 720);
-      if (String(W) === key && plot) return plot;
-      key = String(W);
-      lineBox.replaceChildren();
-      plot = new MC.Plot(lineBox, { width: W, height: 96, x: [0, 1], y: [-1, 1], label: T.aria1, margin: { l: 8, r: 8, t: 6, b: 6 } });
-      return plot;
-    }
-
-    function table(op, title) {
-      const blue = { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: '600' };
-      const orange = { background: 'var(--warm-soft)', color: 'var(--warm)', fontWeight: '600' };
-      const base = { width: 'auto', minWidth: '28px', padding: '0 4px', fontSize: '15px', height: '30px' };
-      const rows = [];
-      const head = [H('th', { style: base }, op === 'add' ? '+' : '·')];
-      for (let j = 0; j < n; j++) head.push(H('th', { style: Object.assign({}, base, j === a ? blue : {}) }, String(j)));
-      rows.push(H('tr', null, head));
-      for (let i = 0; i < n; i++) {
-        const cells = [H('th', { style: Object.assign({}, base, i === a ? blue : {}) }, String(i))];
-        for (let j = 0; j < n; j++) {
-          const v = op === 'add' ? (i + j) % n : (i * j) % n;
-          let st = null;
-          if (op === 'mul' && showZd && i !== 0 && j !== 0 && v === 0) st = orange;
-          else if (i === a || j === a) st = { background: 'var(--accent-soft)' };
-          cells.push(H('td', { style: Object.assign({}, base, st || {}) }, String(v)));
-        }
-        rows.push(H('tr', null, cells));
-      }
-      return H('div', null, H('p', { class: 'fig-note', style: { margin: '0 0 6px' } }, title), H('div', { class: 'table-wrap' }, H('table', { class: 'optable' }, rows)));
-    }
-
-    function draw() {
-      const P = build();
-      P.clear();
-      const W = P.W;
-      const count = U.clamp(Math.floor(W / 24), 13, 31);
-      const lo = -Math.floor(count / 3);
-      const hi = lo + count - 1;
-      P.setDomain([lo - 0.7, hi + 0.7], [-1, 1]);
-      P.seg(lo - 0.6, 0.15, hi + 0.6, 0.15, 'curve faint');
-      const step = W / count;
-      for (let x = lo; x <= hi; x++) {
-        const inI = mod(x, n) === 0;
-        const inA = a !== 0 && mod(x, n) === a;
-        const r = step < 20 ? 4 : 5;
-        if (inA) P.dot(x, 0.15, 'warm', r + 1);
-        else P.dot(x, 0.15, inI ? 'accent' : 'hollow', inI ? r + 1 : r - 1);
-        if (inI || inA || step >= 22) P.text(x, -0.55, String(x).replace('-', '−'), 'lbl' + (inI ? ' accent' : inA ? ' warm' : ''), { anchor: 'middle', dy: 4 });
-      }
-      P.text(lo - 0.5, 0.75, '…', 'lbl', { anchor: 'start' });
-      P.text(hi + 0.5, 0.75, '…', 'lbl', { anchor: 'end' });
-      tables.replaceChildren(table('add', T.add), table('mul', T.mul));
-      let inv = 0;
-      let z = 0;
-      for (let j = 1; j < n; j++) {
-        if (!inv && (a * j) % n === 1) inv = j;
-        if (!z && a !== 0 && (a * j) % n === 0) z = j;
-      }
-      const elems = [];
-      for (let k = -1; k <= 1; k++) elems.push(String(a + k * n).replace('-', '−'));
-      ro.set('cls', '{…, ' + elems.join(', ') + ', …}', a === 0 ? 'accent' : 'warm');
-      ro.set('inv', inv ? T.yes : T.no, inv ? 'accent' : '');
-      ro.set('zd', z ? T.yes : T.no, z ? 'warm' : '');
-      ro.set('f', isPrime(n) ? T.yes : T.no, isPrime(n) ? 'accent' : 'warm');
-      setNote(fig.note, T.note1(n, a, inv, z, isPrime(n)));
-    }
-    draw();
-    onResize(draw);
-  });
-
-  /* ------------------- Рисунок 2: характеристика и наименьшее подкольцо ------------------- */
-  // Конечные кольца: элементы — целые коды 0 … size−1, add/mul — по кодам, lab — подпись.
-  function zn(n) {
-    return { name: '\\mathfrak{Z}_{' + n + '}', size: n, one: 1, add: (x, y) => (x + y) % n, mul: (x, y) => (x * y) % n, lab: (x) => String(x) };
-  }
-  function prod(p, q) {
-    const enc = (x, y) => x * q + y;
-    return {
-      name: '\\mathfrak{Z}_{' + p + '} \\times \\mathfrak{Z}_{' + q + '}', size: p * q, one: enc(1, 1),
-      add: (u, v) => enc((Math.floor(u / q) + Math.floor(v / q)) % p, ((u % q) + (v % q)) % q),
-      mul: (u, v) => enc((Math.floor(u / q) * Math.floor(v / q)) % p, ((u % q) * (v % q)) % q),
-      lab: (u) => '(' + Math.floor(u / q) + ',' + (u % q) + ')',
-    };
-  }
-  const GF4MUL = [[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]]; // 2 = α, 3 = α + 1, α² = α + 1
-  const gf4 = { name: '\\mathbf{GF}(4)', size: 4, one: 1, add: (x, y) => x ^ y, mul: (x, y) => GF4MUL[x][y], lab: (x) => ['0', '1', 'α', 'α+1'][x] };
-  const RINGS = [zn(6), zn(7), prod(2, 4), prod(2, 3), gf4, null];
-  const hasZd = (R) => {
-    for (let x = 1; x < R.size; x++) for (let y = 1; y < R.size; y++) if (R.mul(x, y) === 0) return true;
-    return false;
-  };
-
-  MC.widget('char-path', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let ri = U.clamp(cfg.ring || 0, 0, RINGS.length - 1);
-    let shown = 1;
-    const INF = 10;
-    const ringName = (i) => (RINGS[i] ? RINGS[i].name : '\\mathfrak{Z}');
-    const seg = F.seg(RINGS.map((R, i) => ({ value: i, label: '$' + ringName(i) + '$' })), ri, (v) => {
-      ri = v;
-      shown = 1;
-      draw();
-    }, T.ring);
-    const path = () => {
-      const R = RINGS[ri];
-      const seq = [];
-      let x = R.one;
-      seq.push(x);
-      while (x !== 0) {
-        x = R.add(x, R.one);
-        seq.push(x);
-      }
-      return seq; // seq[k−1] = k·e, последний — 0
-    };
-    const total = () => (RINGS[ri] ? path().length : INF);
-    const bStep = F.button(null, T.step, () => {
-      if (shown < total()) shown++;
-      draw();
-    });
-    const bReset = F.button(null, T.reset, () => {
-      shown = 1;
-      draw();
-    });
-    const bAll = F.button(null, T.all, () => {
-      shown = total();
-      draw();
-    });
-    fig.controls.append(H('div', { class: 'ctl' }, seg.el), H('div', { class: 'ctl' }, bStep, bReset, bAll));
-    const ro = F.readout(fig.readout, [
-      { key: 'ch', label: T.ch },
-      { key: 'e', label: T.sizeE },
-      { key: 'k', label: T.sizeK },
-      { key: 'zd', label: T.dom },
-    ]);
-
-    let plot = null;
-    let key = '';
-    function build(round) {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 480), 280, round ? 480 : 720);
-      const k = W + (round ? 'r' : 'l');
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
+      const k = String(W);
       if (k === key && plot) return plot;
       key = k;
       fig.plot.replaceChildren();
-      plot = round
-        ? new MC.Plot(fig.plot, { width: W, height: W, x: [-1.4, 1.4], y: [-1.4, 1.4], equal: true, label: T.aria2, margin: { l: 6, r: 6, t: 6, b: 6 } })
-        : new MC.Plot(fig.plot, { width: W, height: 120, x: [-0.8, INF + 0.8], y: [-1, 1], label: T.aria2, margin: { l: 8, r: 8, t: 6, b: 6 } });
+      const Hh = Math.round(U.clamp(W * 0.72, 280, 460));
+      plot = new MC.Plot(fig.plot, { width: W, height: Hh, x: [-1.3, 1.3], y: [-1.3, 1.3], equal: true, label: T.aria2, margin: { l: 8, r: 8, t: 8, b: 8 } });
       return plot;
     }
-
-    function drawFinite(R) {
-      const P = build(true);
-      P.clear();
-      const W = P.W;
-      const seq = path();
-      const m = seq.length;
-      const vis = seq.slice(0, shown);
-      const visited = new Set(vis);
-      // элементы по кругу: сначала кратные единицы по порядку (0, e, 2e, …), затем остальные
-      const order = [0].concat(seq.slice(0, m - 1));
-      for (let x = 0; x < R.size; x++) if (!order.includes(x)) order.push(x);
-      const pos = {};
-      order.forEach((x, i) => {
-        const t = Math.PI / 2 - (2 * Math.PI * i) / R.size;
-        pos[x] = [Math.cos(t), Math.sin(t)];
-      });
-      const circ = [];
-      for (let i = 0; i <= 120; i++) circ.push([Math.cos((2 * Math.PI * i) / 120), Math.sin((2 * Math.PI * i) / 120)]);
-      P.path(circ, 'curve faint');
-      const shrink = 0.13;
-      const chain = [0].concat(vis);
-      for (let i = 0; i + 1 < chain.length; i++) {
-        const [x1, y1] = pos[chain[i]];
-        const [x2, y2] = pos[chain[i + 1]];
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        if (len < 1e-9) continue;
-        const ux = (x2 - x1) / len;
-        const uy = (y2 - y1) / len;
-        P.arrow(x1 + ux * shrink, y1 + uy * shrink, x2 - ux * shrink, y2 - uy * shrink, 'accent', 'main', W < 360 ? 7 : 9);
-      }
-      const rDot = W < 360 ? 5 : 6;
-      const cur = vis[vis.length - 1];
-      for (const x of order) {
-        const [px, py] = pos[x];
-        if (x === cur) P.dot(px, py, 'warm', rDot + 5);
-        P.dot(px, py, visited.has(x) || x === 0 ? 'accent' : 'hollow', rDot);
-        P.text(1.22 * px, 1.22 * py, R.lab(x), 'lbl' + (visited.has(x) ? ' accent' : ''), { anchor: 'middle', dy: 5 });
-      }
-      const done = shown === m;
-      const dom = !hasZd(R);
-      ro.set('ch', done ? String(m) : '?', done ? (isPrime(m) ? 'accent' : 'warm') : '');
-      ro.set('e', done ? String(m) : '?');
-      ro.set('k', String(R.size));
-      ro.set('zd', dom ? T.no : T.yes, dom ? 'accent' : 'warm');
-      if (shown === 1) setNote(fig.note, T.start(R.name));
-      else if (done) setNote(fig.note, T.back(m, R.name, dom, isPrime(m)));
-      else setNote(fig.note, T.went(shown, R.lab(cur)));
-      bStep.disabled = done;
-      bAll.disabled = done;
-    }
-
-    function drawZ() {
-      const P = build(false);
-      P.clear();
-      P.seg(-0.6, 0.1, INF + 0.6, 0.1, 'curve faint');
-      for (let k = 0; k < shown; k++) P.arrow(k + 0.15, 0.45, k + 0.85, 0.45, 'accent', 'main', 7);
-      for (let x = 0; x <= INF; x++) {
-        const cur = x === shown;
-        if (cur) P.dot(x, 0.1, 'warm', 10);
-        P.dot(x, 0.1, x <= shown ? 'accent' : 'hollow', 5);
-        P.text(x, -0.6, String(x), 'lbl' + (x <= shown ? ' accent' : ''), { anchor: 'middle', dy: 4 });
-      }
-      P.text(INF + 0.6, 0.75, '…', 'lbl', { anchor: 'end' });
-      const done = shown === INF;
-      ro.set('ch', done ? '0' : '?', done ? 'accent' : '');
-      ro.set('e', '∞');
-      ro.set('k', '∞');
-      ro.set('zd', T.no, 'accent');
-      if (shown === 1) setNote(fig.note, T.start('\\mathfrak{Z}'));
-      else if (done) setNote(fig.note, T.inf(shown));
-      else setNote(fig.note, T.went(shown, String(shown)));
-      bStep.disabled = done;
-      bAll.disabled = done;
-    }
+    const pos = (i) => {
+      const a = Math.PI / 2 - (2 * Math.PI * i) / n;
+      return [Math.cos(a), Math.sin(a)];
+    };
 
     function draw() {
-      if (RINGS[ri]) drawFinite(RINGS[ri]);
-      else drawZ();
+      const p = build();
+      p.clear();
+      // орбита остатков
+      const seen = new Map();
+      const orbit = [];
+      let x = r % n;
+      while (!seen.has(x)) {
+        seen.set(x, orbit.length);
+        orbit.push(x);
+        x = (x * m) % n;
+      }
+      const start = seen.get(x);
+      const tail = orbit.slice(0, start);
+      const cyc = orbit.slice(start);
+      const inCyc = new Set(cyc);
+      const inTail = new Set(tail);
+      // окружность
+      const circ = [];
+      for (let t = 0; t <= 96; t++) circ.push([Math.cos((2 * Math.PI * t) / 96), Math.sin((2 * Math.PI * t) / 96)]);
+      p.path(circ, 'curve faint thin');
+      const W = p.W;
+      const showAll = n <= (W < 480 ? 20 : 40);
+      for (let i = 0; i < n; i++) {
+        const [cx, cy] = pos(i);
+        const cls = inCyc.has(i) ? 'accent' : inTail.has(i) ? 'warm' : 'hollow small';
+        p.dot(cx, cy, cls, inCyc.has(i) || inTail.has(i) ? 6 : 3.5);
+        if (showAll || inCyc.has(i) || inTail.has(i) || i === 0) {
+          const lc = inCyc.has(i) ? 'lbl accent' : inTail.has(i) ? 'lbl warm' : 'lbl';
+          p.text(cx * 1.17, cy * 1.17, String(i), lc, { anchor: 'middle', dy: 5 });
+        }
+      }
+      // стрелки
+      const shrink = (a, b) => {
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const L = Math.hypot(dx, dy);
+        const e = Math.min(0.07, L * 0.3);
+        return [a[0] + (dx * e) / L, a[1] + (dy * e) / L, b[0] - (dx * e) / L, b[1] - (dy * e) / L];
+      };
+      for (let j = 0; j < orbit.length; j++) {
+        const a = orbit[j];
+        const b = j + 1 < orbit.length ? orbit[j + 1] : x;
+        if (a === b) continue;
+        const [x1, y1, x2, y2] = shrink(pos(a), pos(b));
+        p.arrow(x1, y1, x2, y2, j < start ? 'warm' : 'accent', 'main', 8);
+      }
+      const seqStr = orbit.join(', ') + ' → ' + x; // n ≤ 40: вся последовательность, строка переносится
+      ro.set('seq', seqStr);
+      ro.set('len', tail.length + ' / ' + cyc.length);
+      const g = gcd(r, n);
+      const np = coprimePart(n / g, m);
+      ro.set('ord', String(order(m, np)));
+      if (cyc.length === 1 && cyc[0] === 0) setNote(fig.note, T.zero(m, n));
+      else if (gcd(m, n) === 1) setNote(fig.note, T.coprime(m, n / g, cyc.length));
+      else setNote(fig.note, T.tailed(tail.length, cyc.length, np, order(m, np)));
     }
     draw();
-    onResize(draw);
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(draw, 120);
+    });
   });
 })();

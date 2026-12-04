@@ -1,8 +1,9 @@
-/* Урок 7.48 «Полугруппы и моноиды» (Куликов, гл. 10, § 1):
- * рисунок 1 «Таблица Кэли» — операция на маленьком множестве; проверка ассоциативности, коммутативности,
- * нейтрального элемента и вывод: моноид, полугруппа без нейтрального или не полугруппа;
- * рисунок 2 «Расстановки скобок» — все C_{n−1} расстановок скобок в a₁ * … * aₙ и их значения
- * (обобщённый закон ассоциативности, теорема 1.1). */
+/* Урок 7.48 «Симплекс-метод» (Куликов, гл. 9, § 3):
+ * рисунок 1 «Осевое преобразование» — таблица книги со с. 343; щелчок по клетке делает её ведущей, рядом —
+ * таблица после преобразования и проверка правила выбора ведущего элемента (α), (β);
+ * рисунок 2 «Симплекс-метод по шагам» — таблица Куликова и многоугольник допустимых векторов (y₁, y₂):
+ * кнопка «Шаг» делает одно осевое преобразование по правилу, текущая вершина и путь метода отмечены.
+ * Все вычисления — в точных дробях. */
 (function () {
   'use strict';
   const U = MC.util;
@@ -13,345 +14,462 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Таблица Кэли: полугруппа, моноид или ни то, ни другое?',
-      t2: 'Расстановки скобок в $a_1 * a_2 * \\ldots * a_n$',
-      op: 'Операция', size: 'элементов $n$', len: 'длина $n$',
-      tableAria: 'Таблица Кэли операции', cellAria: (a, b) => 'Клетка ' + a + ', ' + b,
-      assoc: 'ассоциативна', comm: 'коммутативна', neutral: 'нейтральный', verdict: 'вывод',
-      yes: 'да', no: 'нет', none: 'нет',
-      monoid: 'моноид', semi: 'полугруппа', notSemi: 'не полугруппа',
-      avg: 'среднее',
-      assocYes: (n) => 'Ассоциативна: проверены все тройки (a, b, c), их ' + n + '. ',
-      assocNo: (a, b, c, l, r) => 'Не ассоциативна: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', а (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
-      commYes: 'Коммутативна: таблица симметрична относительно диагонали. ',
-      commNo: (a, b, ab, ba) => 'Не коммутативна: ' + a + ' * ' + b + ' = ' + ab + ', а ' + b + ' * ' + a + ' = ' + ba + '. ',
-      eYes: (e) => 'Нейтральный элемент ' + e + ': его строка и столбец повторяют заголовки. ',
-      eNo: 'Нейтрального элемента нет. ',
-      vMon: (e) => 'Вывод: моноид с нейтральным элементом ' + e + '. ',
-      vSemi: 'Вывод: полугруппа без нейтрального элемента — не моноид. ',
-      vNot: 'Вывод: не полугруппа (и тем более не моноид). ',
-      hint: 'Нажмите на клетку.',
-      cell: (a, b, v, bad, tot) => 'Клетка: ' + a + ' * ' + b + ' = ' + v + '. Тройки (' + a + ', ' + b + ', c): ' + (bad ? 'ассоциативность нарушена, число таких c — ' + bad + ' (всего ' + tot + ').' : 'для всех c (их ' + tot + ') выполнено ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
-      pConcat: 'склейка строк', pMul: 'умножение', pSub: 'вычитание', pAvg: 'среднее',
-      count: 'расстановок', distinct: 'различных значений', left: 'левая свёртка',
-      listAria: 'Список расстановок скобок',
-      noteAssoc: (c) => 'Операция ассоциативна: все расстановки скобок (их ' + c + ') дают одно значение — это теорема 1.1.',
-      noteNot: (c, d) => 'Операция неассоциативна: расстановок скобок — ' + c + ', различных значений среди них — ' + d + '; результат зависит от скобок.',
+      t1: 'Осевое преобразование и правило выбора ведущего элемента',
+      t2: 'Симплекс-метод по шагам: таблица и вершина многоугольника',
+      aria1: 'Симплекс-таблица: щелчок по клетке выбирает ведущий элемент',
+      aria2: 'Многоугольник допустимых векторов, линия уровня формы v и путь симплекс-метода',
+      before: 'до', after: 'после',
+      apply: 'Применить', reset: 'Заново', step: 'Шаг',
+      problem: 'задача',
+      pA: 'пример 1', pB: 'пример 2', pC: 'неограниченная',
+      v: 'значение $v$', alpha: 'условие (α)', beta: 'условие (β)', feas: 'допустимость по строкам',
+      stepN: 'шаг', vertex: 'вершина $(y_1, y_2)$',
+      yes: 'да', no: 'нет', dash: '—',
+      pick: 'Нажмите на клетку таблицы (не в строке «1» и не в столбце «1»): она станет ведущим элементом.',
+      zero: 'Ведущий элемент не может быть нулём: на него нельзя делить.',
+      good: (v) => 'Выбор по правилу: новая таблица допустима по строкам, v = ' + v + '.',
+      badA: 'Нарушено (α): нужен столбец с γₛ < 0 и положительный ведущий элемент — иначе v может вырасти, а допустимость пропасть.',
+      badB: 'Нарушено (β): в этом столбце есть строка с бо́льшим отношением βᵢ/αᵢₛ — оранжевые свободные члены стали положительными.',
+      opt: 'Нижняя строка неотрицательна: таблица допустима и по строкам, и по столбцам — оптимум найден.',
+      start: 'Исходная таблица: свободные переменные y₁ = y₂ = 0, вершина (0; 0). Нажмите «Шаг».',
+      did: (p, v) => 'Ведущий элемент ' + p + '; новое значение v = ' + v + '.',
+      optS: (v) => 'Оптимум: нижняя строка неотрицательна, минимум v = ' + v + ' (максимум u тот же).',
+      unb: 'Отрицательный столбец: над чертой нет положительных чисел — задача К* недопустима, форма v не ограничена снизу.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Cayley table: a semigroup, a monoid or neither?',
-      t2: 'Bracketings of $a_1 * a_2 * \\ldots * a_n$',
-      op: 'Operation', size: 'elements $n$', len: 'length $n$',
-      tableAria: 'Cayley table of the operation', cellAria: (a, b) => 'Cell ' + a + ', ' + b,
-      assoc: 'associative', comm: 'commutative', neutral: 'identity', verdict: 'verdict',
-      yes: 'yes', no: 'no', none: 'none',
-      monoid: 'monoid', semi: 'semigroup', notSemi: 'not a semigroup',
-      avg: 'mean',
-      assocYes: (n) => 'Associative: all ' + n + ' triples (a, b, c) checked. ',
-      assocNo: (a, b, c, l, r) => 'Not associative: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', but (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
-      commYes: 'Commutative: the table is symmetric about the diagonal. ',
-      commNo: (a, b, ab, ba) => 'Not commutative: ' + a + ' * ' + b + ' = ' + ab + ', but ' + b + ' * ' + a + ' = ' + ba + '. ',
-      eYes: (e) => 'Identity element ' + e + ': its row and column repeat the headers. ',
-      eNo: 'No identity element. ',
-      vMon: (e) => 'Verdict: a monoid with identity ' + e + '. ',
-      vSemi: 'Verdict: a semigroup without identity — not a monoid. ',
-      vNot: 'Verdict: not a semigroup (and not a monoid). ',
-      hint: 'Click a cell.',
-      cell: (a, b, v, bad, tot) => 'Cell: ' + a + ' * ' + b + ' = ' + v + '. Triples (' + a + ', ' + b + ', c): ' + (bad ? 'associativity fails for ' + bad + ' of ' + tot + '.' : 'for all ' + tot + ' values of c, ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
-      pConcat: 'string concatenation', pMul: 'multiplication', pSub: 'subtraction', pAvg: 'mean',
-      count: 'bracketings', distinct: 'distinct values', left: 'left fold',
-      listAria: 'List of bracketings',
-      noteAssoc: (c) => 'The operation is associative: all ' + c + ' bracketings give one value — this is Theorem 1.1.',
-      noteNot: (c, d) => 'The operation is not associative: ' + c + ' bracketings give ' + d + ' distinct values; the result depends on brackets.',
+      t1: 'Pivoting and the rule for choosing the pivot',
+      t2: 'The simplex method step by step: the tableau and a vertex of the polygon',
+      aria1: 'A simplex tableau: clicking a cell makes it the pivot',
+      aria2: 'The polygon of feasible vectors, a level line of the form v and the path of the simplex method',
+      before: 'before', after: 'after',
+      apply: 'Apply', reset: 'Reset', step: 'Step',
+      problem: 'problem',
+      pA: 'example 1', pB: 'example 2', pC: 'unbounded',
+      v: 'value of $v$', alpha: 'condition (α)', beta: 'condition (β)', feas: 'row feasibility',
+      stepN: 'step', vertex: 'vertex $(y_1, y_2)$',
+      yes: 'yes', no: 'no', dash: '—',
+      pick: 'Click a cell of the tableau (not in row “1” and not in column “1”): it becomes the pivot.',
+      zero: 'The pivot cannot be zero: we cannot divide by it.',
+      good: (v) => 'A choice by the rule: the new tableau is row feasible, v = ' + v + '.',
+      badA: 'Condition (α) fails: we need a column with γₛ < 0 and a positive pivot — otherwise v may grow and feasibility may be lost.',
+      badB: 'Condition (β) fails: this column has a row with a larger ratio βᵢ/αᵢₛ — the orange free terms became positive.',
+      opt: 'The bottom row is nonnegative: the tableau is feasible by rows and by columns — the optimum is found.',
+      start: 'The initial tableau: free variables y₁ = y₂ = 0, vertex (0, 0). Press “Step”.',
+      did: (p, v) => 'Pivot ' + p + '; the new value v = ' + v + '.',
+      optS: (v) => 'Optimum: the bottom row is nonnegative, min v = ' + v + ' (max u is the same).',
+      unb: 'A negative column: no positive numbers above the line — problem K* is infeasible, the form v is unbounded below.',
     },
     uz: {
-      fig: (n) => 'Rasm ' + n,
-      t1: 'Keli jadvali: yarimgruppa, monoid yoki hech biri?',
-      t2: '$a_1 * a_2 * \\ldots * a_n$ ifodada qavslarning joylashuvi',
-      op: 'Amal', size: 'elementlar $n$', len: 'uzunlik $n$',
-      tableAria: 'Amalning Keli jadvali', cellAria: (a, b) => 'Katak ' + a + ', ' + b,
-      assoc: 'assotsiativ', comm: 'kommutativ', neutral: 'neytral', verdict: 'xulosa',
-      yes: 'ha', no: 'yo‘q', none: 'yo‘q',
-      monoid: 'monoid', semi: 'yarimgruppa', notSemi: 'yarimgruppa emas',
-      avg: 'o‘rta',
-      assocYes: (n) => 'Assotsiativ: barcha ' + n + ' ta uchlik (a, b, c) tekshirildi. ',
-      assocNo: (a, b, c, l, r) => 'Assotsiativ emas: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', lekin (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',
-      commYes: 'Kommutativ: jadval diagonalga nisbatan simmetrik. ',
-      commNo: (a, b, ab, ba) => 'Kommutativ emas: ' + a + ' * ' + b + ' = ' + ab + ', lekin ' + b + ' * ' + a + ' = ' + ba + '. ',
-      eYes: (e) => 'Neytral element ' + e + ': uning satri va ustuni sarlavhalarni takrorlaydi. ',
-      eNo: 'Neytral element yo‘q. ',
-      vMon: (e) => 'Xulosa: neytral elementi ' + e + ' bo‘lgan monoid. ',
-      vSemi: 'Xulosa: neytral elementsiz yarimgruppa — monoid emas. ',
-      vNot: 'Xulosa: yarimgruppa emas (monoid ham emas). ',
-      hint: 'Katakni bosing.',
-      cell: (a, b, v, bad, tot) => 'Katak: ' + a + ' * ' + b + ' = ' + v + '. Uchliklar (' + a + ', ' + b + ', c): ' + (bad ? 'assotsiativlik ' + tot + ' tadan ' + bad + ' tasida buziladi.' : 'barcha ' + tot + ' ta c uchun ' + a + ' * (' + b + ' * c) = (' + a + ' * ' + b + ') * c.'),
-      pConcat: 'satrlarni ulash', pMul: 'ko‘paytirish', pSub: 'ayirish', pAvg: 'o‘rta',
-      count: 'joylashuvlar', distinct: 'turli qiymatlar', left: 'chap yig‘ish',
-      listAria: 'Qavs joylashuvlari ro‘yxati',
-      noteAssoc: (c) => 'Amal assotsiativ: barcha ' + c + ' ta joylashuv bitta qiymat beradi — bu 1.1-teorema.',
-      noteNot: (c, d) => 'Amal assotsiativ emas: ' + c + ' ta joylashuv ' + d + ' ta turli qiymat beradi; natija qavslarga bog‘liq.',
+      fig: (n) => n + '-rasm',
+      t1: 'O‘q almashtirish va yetakchi elementni tanlash qoidasi',
+      t2: 'Simpleks usul qadamma-qadam: jadval va ko‘pburchak uchi',
+      aria1: 'Simpleks jadval: katakni bosish uni yetakchi element qiladi',
+      aria2: 'Joiz vektorlar ko‘pburchagi, v forma sath chizig‘i va simpleks usul yo‘li',
+      before: 'oldin', after: 'keyin',
+      apply: 'Qo‘llash', reset: 'Qaytadan', step: 'Qadam',
+      problem: 'masala',
+      pA: '1-misol', pB: '2-misol', pC: 'chegaralanmagan',
+      v: '$v$ qiymati', alpha: '(α) shart', beta: '(β) shart', feas: 'satrlar bo‘yicha joizlik',
+      stepN: 'qadam', vertex: '$(y_1, y_2)$ uch',
+      yes: 'ha', no: 'yo‘q', dash: '—',
+      pick: 'Jadval katagini bosing («1» satri va «1» ustunidan tashqari): u yetakchi element bo‘ladi.',
+      zero: 'Yetakchi element nol bo‘lishi mumkin emas: unga bo‘lib bo‘lmaydi.',
+      good: (v) => 'Qoida bo‘yicha tanlov: yangi jadval satrlar bo‘yicha joiz, v = ' + v + '.',
+      badA: '(α) buzilgan: γₛ < 0 bo‘lgan ustun va musbat yetakchi element kerak — aks holda v oshishi, joizlik yo‘qolishi mumkin.',
+      badB: '(β) buzilgan: bu ustunda βᵢ/αᵢₛ nisbati kattaroq satr bor — to‘q sariq ozod hadlar musbat bo‘lib qoldi.',
+      opt: 'Pastki satr manfiymas: jadval satrlar va ustunlar bo‘yicha joiz — optimum topildi.',
+      start: 'Boshlang‘ich jadval: erkin o‘zgaruvchilar y₁ = y₂ = 0, uch (0; 0). «Qadam»ni bosing.',
+      did: (p, v) => 'Yetakchi element ' + p + '; v ning yangi qiymati ' + v + '.',
+      optS: (v) => 'Optimum: pastki satr manfiymas, min v = ' + v + ' (max u ham shunday).',
+      unb: 'Manfiy ustun: chiziq ustida musbat son yo‘q — K* masala joiz emas, v forma quyidan chegaralanmagan.',
     },
   });
 
-  /* ---------- Рисунок 1: таблица Кэли ---------- */
-  const mod = (a, n) => ((a % n) + n) % n;
-  // T₂: отображения {1, 2} → {1, 2}, запись (f(1), f(2)); (f ∘ g)(x) = f(g(x))
-  const T2 = [[1, 2], [2, 1], [1, 1], [2, 2]];
-  const t2c = (i, j) => {
-    const f = T2[i];
-    const g = T2[j];
-    const h = [f[g[0] - 1], f[g[1] - 1]];
-    return T2.findIndex((m) => m[0] === h[0] && m[1] === h[1]);
+  /* ---------- точные дроби ---------- */
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a || 1;
   };
-  const PRESETS = {
-    add: { label: '$+_n$', num: true, f: (a, b, n) => mod(a + b, n) },
-    mul: { label: '$\\cdot_n$', num: true, f: (a, b, n) => mod(a * b, n) },
-    sub: { label: '$-_n$', num: true, f: (a, b, n) => mod(a - b, n) },
-    max: { label: '$\\max$', num: true, f: (a, b) => Math.max(a, b) },
-    proj: { label: '$a * b = a$', num: true, f: (a) => a },
-    avg: { label: () => T.avg, size: 4, f: (a, b) => Math.floor((a + b) / 2) },
-    t2: { label: '$T_2$', size: 4, name: (i) => '(' + T2[i].join(', ') + ')', f: t2c },
-  };
+  function fr(n, d = 1) {
+    if (d < 0) {
+      n = -n;
+      d = -d;
+    }
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+  const add = (a, b) => fr(a.n * b.d + b.n * a.d, a.d * b.d);
+  const sub = (a, b) => fr(a.n * b.d - b.n * a.d, a.d * b.d);
+  const mul = (a, b) => fr(a.n * b.n, a.d * b.d);
+  const div = (a, b) => fr(a.n * b.d, a.d * b.n);
+  const neg = (a) => fr(-a.n, a.d);
+  const sgn = (a) => Math.sign(a.n);
+  const cmp = (a, b) => sgn(sub(a, b));
+  const val = (a) => a.n / a.d;
+  const str = (a) => (a.n < 0 ? '−' : '') + Math.abs(a.n) + (a.d === 1 ? '' : '/' + a.d);
 
-  function analyse(N, op) {
-    const t = [];
-    for (let i = 0; i < N; i++) {
-      t.push([]);
-      for (let j = 0; j < N; j++) t[i].push(op(i, j));
-    }
-    let assocFail = null;
-    for (let a = 0; a < N && !assocFail; a++)
-      for (let b = 0; b < N && !assocFail; b++)
-        for (let c = 0; c < N && !assocFail; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) assocFail = [a, b, c];
-    let commFail = null;
-    for (let i = 0; i < N && !commFail; i++) for (let j = i + 1; j < N && !commFail; j++) if (t[i][j] !== t[j][i]) commFail = [i, j];
-    let e = null;
-    for (let x = 0; x < N && e === null; x++) {
-      let ok = true;
-      for (let a = 0; a < N; a++) if (t[x][a] !== a || t[a][x] !== a) ok = false;
-      if (ok) e = x;
-    }
-    return { t, assocFail, commFail, e };
+  /** Таблица Куликова: a — (m+1)×(n+1) дробей; подписи сверху, слева, справа, снизу. */
+  function tab(top, left, right, bottom, rows) {
+    return { top: top.slice(), left: left.slice(), right: right.slice(), bottom: bottom.slice(), a: rows.map((r) => r.map((x) => (typeof x === 'number' ? fr(x) : fr(x[0], x[1])))) };
+  }
+  const clone = (t) => ({ top: t.top.slice(), left: t.left.slice(), right: t.right.slice(), bottom: t.bottom.slice(), a: t.a.map((r) => r.slice()) });
+
+  /** Осевое преобразование с ведущим элементом (r, s). */
+  function pivot(t0, r, s) {
+    const t = clone(t0);
+    const a = t0.a;
+    const p = a[r][s];
+    t.a = a.map((row, i) => row.map((x, j) => {
+      if (i === r && j === s) return div(fr(1), p);
+      if (i === r) return div(x, p);
+      if (j === s) return neg(div(a[i][s], p));
+      return sub(x, div(mul(a[i][s], a[r][j]), p));
+    }));
+    const tp = t.top[s];
+    t.top[s] = t.right[r].replace(/^=\s*−\s*/, '');
+    t.right[r] = '= −' + tp;
+    const lf = t.left[r];
+    t.left[r] = t.bottom[s];
+    t.bottom[s] = lf;
+    return t;
   }
 
-  MC.widget('semigroup-table', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { op: cfg.preset || 'sub', n: cfg.n || 4, sel: null };
-    const keys = Object.keys(PRESETS);
-    const opSeg = F.seg(keys.map((k) => ({ value: k, label: typeof PRESETS[k].label === 'function' ? PRESETS[k].label() : PRESETS[k].label })), st.op, (v) => {
-      st.op = v;
-      st.sel = null;
-      nS.el.style.display = PRESETS[v].num ? '' : 'none';
-      build();
-    }, T.op);
-    const nS = F.slider({ label: T.size, min: 2, max: 6, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
-      st.sel = null;
-      build();
-    } });
-    nS.el.style.display = PRESETS[st.op].num ? '' : 'none';
-    fig.controls.append(opSeg.el, nS.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'assoc', label: T.assoc },
-      { key: 'comm', label: T.comm },
-      { key: 'e', label: T.neutral },
-      { key: 'v', label: T.verdict },
-    ]);
-
-    let svg = null;
-    let P = null;
-    let N = 0;
-    let res = null;
-    const name = (i) => (P.name ? P.name(i) : String(i));
-
-    function build() {
-      P = PRESETS[st.op];
-      N = P.num ? st.n : P.size;
-      res = analyse(N, (a, b) => P.f(a, b, N));
-      const { t, e } = res;
-      const long = !!P.name;
-      const C = long ? 70 : 56;
-      const size = C * (N + 1);
-      if (svg) svg.remove();
-      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.tableAria });
-      svg.style.maxWidth = Math.max(size, 280) + 'px';
-      svg.style.width = '100%';
-      const fs = long ? '14px' : null;
-      const txt = (x, y, s, cls, accent) => {
-        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
-        if (fs) node.style.fontSize = fs;
-        if (accent) node.style.fill = 'var(--accent)';
-        svg.appendChild(node);
-      };
-      svg.appendChild(S('text', { class: 'cv corner', x: C / 2, y: C / 2 }, '*'));
-      for (let i = 0; i < N; i++) {
-        txt(C * (i + 1), 0, name(i), 'cv ch', e === i);
-        txt(0, C * (i + 1), name(i), 'cv ch', e === i);
+  /** Правило выбора ведущего элемента; {r, s} | {unbounded: s} | null (оптимум). */
+  function rule(t) {
+    const m = t.a.length - 1;
+    const n = t.a[0].length - 1;
+    for (let s = 0; s < n; s++) {
+      if (sgn(t.a[m][s]) >= 0) continue;
+      let best = -1;
+      for (let i = 0; i < m; i++) {
+        if (sgn(t.a[i][s]) <= 0) continue;
+        if (best < 0 || cmp(div(t.a[i][n], t.a[i][s]), div(t.a[best][n], t.a[best][s])) > 0) best = i;
       }
-      const af = res.assocFail;
-      for (let i = 0; i < N; i++) {
-        for (let j = 0; j < N; j++) {
-          const x = C * (j + 1);
-          const y = C * (i + 1);
-          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
-          const inLine = st.sel && (st.sel[0] === i || st.sel[1] === j) && !on;
-          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(name(i), name(j)) });
-          const r = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 });
-          if (inLine) r.style.fill = 'var(--accent-soft)';
-          // клетки первой нарушающей тройки: (a*b) и (b*c)
-          if (!st.sel && af && ((i === af[0] && j === af[1]) || (i === af[1] && j === af[2]))) r.style.fill = 'var(--warm-soft)';
-          g.appendChild(r);
-          const node = S('text', { class: 'cv', x: x + C / 2, y: y + C / 2 }, name(t[i][j]));
-          if (fs) node.style.fontSize = fs;
-          g.appendChild(node);
-          const pick = () => {
-            st.sel = [i, j];
-            build();
-          };
-          g.addEventListener('click', pick);
+      return best < 0 ? { unbounded: s } : { r: best, s };
+    }
+    return null;
+  }
+
+  /** Рисует таблицу в SVG: рамка только вокруг клеток, как в книге. */
+  function drawTab(t, o = {}) {
+    const m1 = t.a.length;
+    const n1 = t.a[0].length;
+    const CW = o.cw || 58;
+    const CH = 34;
+    const LW = 34;
+    const RW = 52;
+    const W = LW + CW * n1 + RW;
+    const Hh = CH * (m1 + 2);
+    const svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': o.aria || '' });
+    svg.style.maxWidth = W + 'px';
+    svg.style.width = '100%';
+    const txt = (x, y, s, cls, color) => {
+      const e = S('text', { class: 'cv' + (cls ? ' ' + cls : ''), x, y }, s);
+      e.style.fontSize = '15px';
+      if (color) e.style.fill = color;
+      svg.appendChild(e);
+    };
+    const x0 = LW;
+    const y0 = CH;
+    t.top.forEach((s, j) => txt(x0 + CW * j + CW / 2, CH / 2, s, 'ch'));
+    t.bottom.forEach((s, j) => txt(x0 + CW * j + CW / 2, y0 + CH * m1 + CH / 2, s, 'ch'));
+    t.left.forEach((s, i) => txt(LW / 2, y0 + CH * i + CH / 2, s, 'ch'));
+    t.right.forEach((s, i) => {
+      const e = S('text', { class: 'cv ch', x: x0 + CW * n1 + 6, y: y0 + CH * i + CH / 2 }, s);
+      e.style.fontSize = '15px';
+      e.style.textAnchor = 'start';
+      svg.appendChild(e);
+    });
+    for (let i = 0; i < m1; i++) {
+      for (let j = 0; j < n1; j++) {
+        const x = x0 + CW * j;
+        const y = y0 + CH * i;
+        const on = o.sel && o.sel[0] === i && o.sel[1] === j;
+        const line = o.sel && (o.sel[0] === i || o.sel[1] === j) && !on;
+        const clickable = o.onpick && i < m1 - 1 && j < n1 - 1;
+        const g = S('g', clickable ? { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': str(t.a[i][j]) } : {});
+        const rc = S('rect', { class: 'cell' + (on ? ' on' : ''), x: x + 2, y: y + 2, width: CW - 4, height: CH - 4, rx: 3 });
+        if (line) rc.style.fill = 'var(--bg3)';
+        else if (!clickable) rc.style.fill = 'transparent';
+        if (o.warn && o.warn(i, j)) rc.style.fill = 'var(--warm-soft)';
+        g.appendChild(rc);
+        const e = S('text', { class: 'cv', x: x + CW / 2, y: y + CH / 2 }, str(t.a[i][j]));
+        e.style.fontSize = '15px';
+        if (on) e.style.fill = 'var(--accent)';
+        g.appendChild(e);
+        if (clickable) {
+          const go = () => o.onpick(i, j);
+          g.addEventListener('click', go);
           g.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
-              pick();
+              go();
             }
           });
-          svg.appendChild(g);
         }
-      }
-      fig.plot.appendChild(svg);
-      report();
-    }
-
-    function report() {
-      const { t, assocFail, commFail, e } = res;
-      ro.set('assoc', assocFail ? T.no : T.yes, assocFail ? 'warm' : 'accent');
-      ro.set('comm', commFail ? T.no : T.yes, commFail ? 'warm' : 'accent');
-      ro.set('e', e !== null ? name(e) : T.none, e !== null ? 'accent' : 'warm');
-      ro.set('v', assocFail ? T.notSemi : e !== null ? T.monoid : T.semi, assocFail ? 'warm' : 'accent');
-      let s = '';
-      if (assocFail) {
-        const [a, b, c] = assocFail;
-        s += T.assocNo(name(a), name(b), name(c), name(t[a][t[b][c]]), name(t[t[a][b]][c]));
-      } else s += T.assocYes(N * N * N);
-      if (commFail) {
-        const [a, b] = commFail;
-        s += T.commNo(name(a), name(b), name(t[a][b]), name(t[b][a]));
-      } else s += T.commYes;
-      s += e !== null ? T.eYes(name(e)) : T.eNo;
-      s += assocFail ? T.vNot : e !== null ? T.vMon(name(e)) : T.vSemi;
-      if (st.sel) {
-        const [a, b] = st.sel;
-        let bad = 0;
-        for (let c = 0; c < N; c++) if (t[a][t[b][c]] !== t[t[a][b]][c]) bad++;
-        s += T.cell(name(a), name(b), name(t[a][b]), bad, N);
-      } else s += T.hint;
-      fig.note.textContent = s;
-    }
-
-    build();
-  });
-
-  /* ---------- Рисунок 2: расстановки скобок ---------- */
-  const SUB = ['₁', '₂', '₃', '₄', '₅', '₆', '₇'];
-  // значения: строки — буквы, числа — как в разборах урока
-  const BR = {
-    concat: { label: () => T.pConcat, val: (i) => 'abcdefg'[i], op: (x, y) => x + y, show: (v) => v, eq: (x, y) => x === y },
-    mul: { label: () => T.pMul, val: (i) => [2, -1, 3, 5, 2, -2, 1][i], op: (x, y) => x * y, show: (v) => U.fmt(v), eq: (x, y) => x === y },
-    sub: { label: () => T.pSub, val: (i, n) => 2 ** (n - 1 - i), op: (x, y) => x - y, show: (v) => U.fmt(v), eq: (x, y) => x === y },
-    avg: { label: () => T.pAvg, val: (i) => i + 1, op: (x, y) => (x + y) / 2, show: (v) => U.fmt(v, 5), eq: (x, y) => Math.abs(x - y) < 1e-12 },
-  };
-
-  /** Все расстановки скобок для элементов с номерами lo…hi: [{s, v}]; первая — левая свёртка. */
-  function bracketings(lo, hi, P, n) {
-    if (lo === hi) return [{ s: 'a' + SUB[lo], v: P.val(lo, n) }];
-    const out = [];
-    for (let k = hi - 1; k >= lo; k--) {
-      const L = bracketings(lo, k, P, n);
-      const R = bracketings(k + 1, hi, P, n);
-      for (const l of L) for (const r of R) {
-        const ls = l.s.length > 2 ? '(' + l.s + ')' : l.s;
-        const rs = r.s.length > 2 ? '(' + r.s + ')' : r.s;
-        out.push({ s: ls + ' * ' + rs, v: P.op(l.v, r.v) });
+        svg.appendChild(g);
       }
     }
-    return out;
+    const L = (xa, ya, xb, yb) => svg.appendChild(S('line', { x1: xa, y1: ya, x2: xb, y2: yb, style: 'stroke: var(--fg); stroke-width: 1.25' }));
+    const xR = x0 + CW * n1;
+    const yB = y0 + CH * m1;
+    L(x0, y0, xR, y0);
+    L(x0, yB, xR, yB);
+    L(x0, y0, x0, yB);
+    L(xR, y0, xR, yB);
+    L(xR - CW, y0, xR - CW, yB);
+    L(x0, yB - CH, xR, yB - CH);
+    return svg;
   }
 
-  MC.widget('brackets', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { op: cfg.preset || 'sub', n: cfg.n || 4 };
-    const seg = F.seg(Object.keys(BR).map((k) => ({ value: k, label: BR[k].label() })), st.op, (v) => {
-      st.op = v;
+  /* ------------------- Рисунок 1: осевое преобразование ------------------- */
+  const BOOK = () => tab(['y₂', 'y₃', 'y₄', '1'], ['x₁', 'x₅', '1'], ['= −y₁', '= −y₅', '= v'], ['x₂', 'x₃', 'x₄', '= u'],
+    [[[-3, 4], 2, [-1, 4], -3], [[-1, 4], 3, [-3, 4], -5], [8, -24, 5, 28]]);
+
+  MC.widget('pivot-rule', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { t: BOOK(), sel: null };
+    const wrap = H('div', { class: 'tab-pair' });
+    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;align-items:flex-start';
+    fig.plot.appendChild(wrap);
+    const bApply = F.button('check', T.apply, () => {
+      if (!st.sel || sgn(st.t.a[st.sel[0]][st.sel[1]]) === 0) return;
+      st.t = pivot(st.t, st.sel[0], st.sel[1]);
+      st.sel = null;
       draw();
-    }, T.op);
-    const nS = F.slider({ label: T.len, min: 2, max: 6, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
+    });
+    const bReset = F.button('reset', T.reset, () => {
+      st.t = BOOK();
+      st.sel = null;
       draw();
-    } });
-    fig.controls.append(seg.el, nS.el);
+    });
+    fig.controls.append(bApply, bReset);
     const ro = F.readout(fig.readout, [
-      { key: 'c', label: T.count },
-      { key: 'd', label: T.distinct },
-      { key: 'l', label: T.left },
+      { key: 'v', label: T.v },
+      { key: 'a', label: T.alpha },
+      { key: 'b', label: T.beta },
+      { key: 'f', label: T.feas },
     ]);
-    const lineBox = H('div');
-    fig.plot.appendChild(lineBox);
-    const box = H('div', { role: 'list', 'aria-label': T.listAria, style: { maxHeight: '340px', overflowY: 'auto', fontFamily: 'var(--math)', fontSize: '16px', lineHeight: '1.5', padding: '4px 0' } });
-    fig.plot.appendChild(box);
 
     function draw() {
-      const P = BR[st.op];
-      const n = st.n;
-      const list = bracketings(0, n - 1, P, n);
-      const vals = [];
-      for (const it of list) if (!vals.some((v) => P.eq(v, it.v))) vals.push(it.v);
-      const left = list[0].v;
-      box.replaceChildren(...list.map((it, i) => {
-        const same = P.eq(it.v, left);
-        const row = H('div', { role: 'listitem', style: { display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '2px 8px', borderRadius: '4px', background: i === 0 ? 'var(--accent-soft)' : same ? '' : 'var(--warm-soft)' } },
-          H('span', { style: { overflowWrap: 'anywhere' } }, it.s),
-          H('b', { style: { whiteSpace: 'nowrap', color: i === 0 ? 'var(--accent)' : same ? 'var(--fg)' : 'var(--warm)' } }, '= ' + P.show(it.v)));
-        return row;
-      }));
-      line(P, list, vals, left);
-      ro.set('c', String(list.length));
-      ro.set('d', String(vals.length), vals.length === 1 ? 'accent' : 'warm');
-      ro.set('l', P.show(left), 'accent');
-      fig.note.textContent = vals.length === 1 ? T.noteAssoc(list.length) : T.noteNot(list.length, vals.length);
-    }
-
-    /** Числовая ось: точка на каждое различное значение; синяя — левая свёртка, оранжевые — остальные. */
-    function line(P, list, vals, left) {
-      const W = Math.max(320, Math.min(720, fig.plot.clientWidth || 640));
-      const Hh = 64;
-      const pad = 40;
-      const svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': T.distinct + ': ' + vals.length });
-      svg.style.width = '100%';
-      svg.style.maxWidth = W + 'px';
-      const y = 26;
-      svg.appendChild(S('line', { class: 'axis', x1: pad / 2, y1: y, x2: W - pad / 2, y2: y }));
-      const num = typeof left === 'number';
-      const lo = num ? Math.min(...vals) : 0;
-      const hi = num ? Math.max(...vals) : 0;
-      const X = (v) => (!num || hi === lo ? W / 2 : pad + ((v - lo) / (hi - lo)) * (W - 2 * pad));
-      const ends = num && hi !== lo ? [lo, hi] : [left];
-      for (const v of ends) {
-        const t = S('text', { x: X(v), y: y + 26, 'text-anchor': 'middle', class: 'tick-label' }, P.show(v));
-        svg.appendChild(t);
+      const t = st.t;
+      const m = t.a.length - 1;
+      const n = t.a[0].length - 1;
+      wrap.replaceChildren();
+      const cap = (s) => {
+        const p = H('div', null);
+        p.style.cssText = 'font-size:13px;color:var(--fg3);text-align:center;margin-bottom:2px';
+        p.textContent = s;
+        return p;
+      };
+      const left = H('div', null, cap(T.before));
+      left.style.cssText = 'flex:1 1 300px;max-width:340px';
+      left.appendChild(drawTab(t, { sel: st.sel, aria: T.aria1, onpick: (i, j) => {
+        st.sel = [i, j];
+        draw();
+      } }));
+      wrap.appendChild(left);
+      ro.set('v', str(t.a[m][n]));
+      if (!st.sel) {
+        ro.set('a', T.dash);
+        ro.set('b', T.dash);
+        ro.set('f', T.dash);
+        const opt = t.a[m].slice(0, n).every((x) => sgn(x) >= 0) && t.a.slice(0, m).every((r) => sgn(r[n]) <= 0);
+        fig.note.className = 'fig-note' + (opt ? ' ok' : '');
+        fig.note.textContent = opt ? T.opt : T.pick;
+        return;
       }
-      for (const v of vals) {
-        const isLeft = P.eq(v, left);
-        const c = S('circle', { cx: X(v), cy: y, r: isLeft ? 7 : 5, class: 'dot' });
-        c.style.fill = isLeft ? 'var(--accent)' : 'var(--warm)';
-        svg.appendChild(c);
+      const [r, s] = st.sel;
+      if (sgn(t.a[r][s]) === 0) {
+        ro.set('a', T.no, 'warm');
+        ro.set('b', T.dash);
+        ro.set('f', T.dash);
+        fig.note.className = 'fig-note bad';
+        fig.note.textContent = T.zero;
+        return;
       }
-      lineBox.replaceChildren(svg);
+      const nt = pivot(t, r, s);
+      const okA = sgn(t.a[m][s]) < 0 && sgn(t.a[r][s]) > 0;
+      let okB = true;
+      for (let i = 0; i < m; i++) {
+        if (i !== r && sgn(t.a[i][s]) > 0 && cmp(div(t.a[i][n], t.a[i][s]), div(t.a[r][n], t.a[r][s])) > 0) okB = false;
+      }
+      const feas = nt.a.slice(0, m).every((row) => sgn(row[n]) <= 0);
+      const right = H('div', null, cap(T.after));
+      right.style.cssText = 'flex:1 1 300px;max-width:340px';
+      right.appendChild(drawTab(nt, { aria: T.aria1, warn: (i, j) => j === n && i < m && sgn(nt.a[i][n]) > 0 }));
+      wrap.appendChild(right);
+      ro.set('v', str(t.a[m][n]) + ' → ' + str(nt.a[m][n]), cmp(nt.a[m][n], t.a[m][n]) > 0 ? 'warm' : 'accent');
+      ro.set('a', okA ? T.yes : T.no, okA ? 'accent' : 'warm');
+      ro.set('b', sgn(t.a[r][s]) > 0 ? (okB ? T.yes : T.no) : T.dash, okB ? 'accent' : 'warm');
+      ro.set('f', feas ? T.yes : T.no, feas ? 'accent' : 'warm');
+      let msg;
+      let cls = '';
+      if (okA && okB && feas) {
+        msg = T.good(str(nt.a[m][n]));
+        cls = ' ok';
+      } else if (!okA) msg = T.badA;
+      else msg = T.badB;
+      fig.note.className = 'fig-note' + cls;
+      fig.note.textContent = msg;
     }
-
-    window.addEventListener('resize', U.rafThrottle(draw));
     draw();
   });
 
-  if (typeof module !== 'undefined') module.exports = { analyse, PRESETS, bracketings, BR };
+  /* ------------------- Рисунок 2: симплекс-метод по шагам ------------------- */
+  // задача: минимум v = c·y при A y ≤ b, y ≥ 0 (b ≥ 0); дополнительные y₃, y₄, … по одному на ограничение
+  const PROBS = {
+    A: { c: [-1, -2], A: [[1, 1], [1, 3], [1, 0]], b: [4, 6, 3], box: [-0.6, 5.2, -0.6, 3.4] },
+    B: { c: [-3, -2], A: [[2, 1], [1, 2], [0, 1]], b: [8, 7, 3], box: [-0.6, 5.2, -0.6, 4.6] },
+    C: { c: [-1, -1], A: [[-1, 1], [1, -2]], b: [2, 2], box: [-0.6, 7.5, -0.6, 5.6] },
+  };
+  const SUB = '₀₁₂₃₄₅₆₇₈₉';
+  const sub1 = (k) => String(k).split('').map((d) => SUB[+d]).join('');
+
+  function initTab(P) {
+    const m = P.A.length;
+    const rows = P.A.map((r, i) => [r[0], r[1], -P.b[i]]);
+    rows.push([P.c[0], P.c[1], 0]);
+    const left = [];
+    const right = [];
+    for (let i = 0; i < m; i++) {
+      left.push('x' + sub1(i + 3));
+      right.push('= −y' + sub1(i + 3));
+    }
+    left.push('1');
+    right.push('= v');
+    return tab(['y₁', 'y₂', '1'], left, right, ['x₁', 'x₂', '= u'], rows);
+  }
+  /** Значения y₁, y₂ в базисном решении таблицы. */
+  function point(t) {
+    const n = t.a[0].length - 1;
+    const res = [0, 0];
+    t.right.forEach((s, i) => {
+      if (s === '= −y₁') res[0] = -val(t.a[i][n]);
+      if (s === '= −y₂') res[1] = -val(t.a[i][n]);
+    });
+    return res;
+  }
+  function polygon(P) {
+    const lines = P.A.map((r, i) => [r[0], r[1], P.b[i]]).concat([[-1, 0, 0], [0, -1, 0]]);
+    const pts = [];
+    for (let i = 0; i < lines.length; i++) {
+      for (let j = i + 1; j < lines.length; j++) {
+        const [a1, b1, c1] = lines[i];
+        const [a2, b2, c2] = lines[j];
+        const d = a1 * b2 - a2 * b1;
+        if (Math.abs(d) < 1e-12) continue;
+        const x = (c1 * b2 - c2 * b1) / d;
+        const y = (a1 * c2 - a2 * c1) / d;
+        if (lines.every(([a, b, c]) => a * x + b * y <= c + 1e-9)) pts.push([x, y]);
+      }
+    }
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    pts.sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx));
+    return pts;
+  }
+
+  MC.widget('simplex-steps', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { key: 'A', hist: [], done: false, msg: '' };
+    const tabBox = H('div', null);
+    tabBox.style.cssText = 'max-width:300px;margin:0 auto 8px';
+    const plotBox = H('div', null);
+    fig.plot.append(tabBox, plotBox);
+    const seg = F.seg([{ value: 'A', label: T.pA }, { value: 'B', label: T.pB }, { value: 'C', label: T.pC }], st.key, (v) => {
+      st.key = v;
+      restart();
+    }, T.problem);
+    const bStep = F.button('step', T.step, () => doStep());
+    const bReset = F.button('reset', T.reset, () => restart());
+    fig.controls.append(H('div', { class: 'ctl' }, H('span', null, T.problem), seg.el), bStep, bReset);
+    const ro = F.readout(fig.readout, [
+      { key: 'k', label: T.stepN },
+      { key: 'p', label: T.vertex },
+      { key: 'v', label: T.v },
+    ]);
+    let plt = null;
+    let pw = 0;
+    let pk = '';
+
+    function restart() {
+      st.hist = [initTab(PROBS[st.key])];
+      st.done = false;
+      st.msg = T.start;
+      st.cls = '';
+      draw();
+    }
+    function doStep() {
+      if (st.done) return;
+      const t = st.hist[st.hist.length - 1];
+      const c = rule(t);
+      if (!c) {
+        st.done = true;
+        st.msg = T.optS(str(t.a[t.a.length - 1][t.a[0].length - 1]));
+        st.cls = ' ok';
+      } else if (c.unbounded !== undefined) {
+        st.done = true;
+        st.msg = T.unb;
+        st.cls = ' bad';
+        st.unb = c.unbounded;
+      } else {
+        const nt = pivot(t, c.r, c.s);
+        st.lastSel = [c.r, c.s];
+        st.hist.push(nt);
+        st.msg = T.did(str(t.a[c.r][c.s]), str(nt.a[nt.a.length - 1][nt.a[0].length - 1]));
+        st.cls = '';
+        if (!rule(nt)) {
+          st.done = true;
+          st.msg += ' ' + T.optS(str(nt.a[nt.a.length - 1][nt.a[0].length - 1]));
+          st.cls = ' ok';
+        }
+      }
+      draw();
+    }
+    function draw() {
+      const P = PROBS[st.key];
+      const t = st.hist[st.hist.length - 1];
+      tabBox.replaceChildren(drawTab(t, { aria: T.aria1, cw: 54 }));
+      const W = U.clamp(Math.round(plotBox.clientWidth || fig.plot.clientWidth || 640), 300, 640);
+      if (!plt || W !== pw || st.key !== pk) {
+        pw = W;
+        pk = st.key;
+        plotBox.replaceChildren();
+        const [x0, x1, y0, y1] = P.box;
+        plt = new MC.Plot(plotBox, { width: W, height: Math.round(W * 0.62), x: [x0, x1], y: [y0, y1], equal: true, label: T.aria2 });
+      }
+      const [x0, x1, y0, y1] = P.box;
+      plt.clear();
+      plt.axes({ xLabel: 'y₁', yLabel: 'y₂' });
+      const poly = polygon(P);
+      if (st.key === 'C') {
+        // неограниченная область: обрезаем большим квадратом
+        const big = { c: P.c, A: P.A.concat([[1, 0], [0, 1]]), b: P.b.concat([x1 + 5, y1 + 5]) };
+        plt.polygon(polygon(big), 'poly', 'main');
+      } else plt.polygon(poly, 'poly', 'main');
+      const pts = st.hist.map(point);
+      const cur = pts[pts.length - 1];
+      const v = P.c[0] * cur[0] + P.c[1] * cur[1];
+      // линия уровня c·y = v
+      const [c1, c2] = P.c;
+      if (Math.abs(c2) > 1e-12) plt.seg(x0 - 5, (v - c1 * (x0 - 5)) / c2, x1 + 5, (v - c1 * (x1 + 5)) / c2, 'curve warm dash', 'main');
+      if (pts.length > 1) plt.path(pts, 'path-line', 'main');
+      pts.slice(0, -1).forEach((p) => plt.dot(p[0], p[1], 'hollow small', 4));
+      plt.dot(cur[0], cur[1], 'accent', 6);
+      ro.set('k', String(st.hist.length - 1));
+      ro.set('p', U.pt(cur[0], cur[1], 2), 'accent');
+      ro.set('v', U.fmt(v, 3), 'warm');
+      fig.note.className = 'fig-note' + (st.cls || '');
+      fig.note.textContent = st.msg;
+    }
+    restart();
+    window.addEventListener('resize', () => {
+      const W = U.clamp(Math.round(plotBox.clientWidth || 640), 300, 640);
+      if (W !== pw) draw();
+    });
+  });
 })();

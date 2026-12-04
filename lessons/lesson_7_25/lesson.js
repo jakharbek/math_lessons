@@ -1,395 +1,253 @@
-/* Урок 7.25 «Арифметические векторные пространства» (Куликов, гл. 5, § 1):
- * рисунок 1 «Два вектора плоскости» — линейная комбинация, (не)зависимость, определитель (упражнение 1), ранг;
- * рисунок 2 «Поиск базиса вычёркиванием» — алгоритм из доказательства теоремы 1.9 на системах из Q³. */
+/* Урок 7.25 «Тригонометрическая форма комплексного числа. Извлечение корней из комплексных чисел»
+ * (Куликов, гл. 4, § 8). Рисунок 1 — тригонометрическая форма и формула Муавра:
+ * перетаскиваемая точка z, её модуль r и аргумент φ ∈ [0; 2π), степени z, z², …, zⁿ.
+ * Рисунок 2 — корни n-й степени из числа c (теорема 8.7) и из единицы (теорема 8.5):
+ * вершины правильного n-угольника, первообразные корни. */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
-  const H = MC.h;
-
-  /* ---------- точная арифметика дробей (для рисунка 2) ---------- */
-  const gcd = (a, b) => {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a || 1;
-  };
-  const fr = (n, d = 1) => {
-    if (d < 0) {
-      n = -n;
-      d = -d;
-    }
-    const g = gcd(n, d);
-    return { n: n / g, d: d / g };
-  };
-  const fsub = (a, b) => fr(a.n * b.d - b.n * a.d, a.d * b.d);
-  const fmul = (a, b) => fr(a.n * b.n, a.d * b.d);
-  const fdiv = (a, b) => fr(a.n * b.d, a.d * b.n);
-  const fzero = (a) => a.n === 0;
-  const fstr = (a) => {
-    const s = (a.n < 0 ? '−' : '') + Math.abs(a.n);
-    return a.d === 1 ? s : s + '/' + a.d;
-  };
-
-  /** Решает B·c = v (столбцы B — векторы базиса) над Q. Возвращает коэффициенты или null, если v ∉ L(B). */
-  function solve(cols, v) {
-    const n = v.length;
-    const k = cols.length;
-    const M = [];
-    for (let i = 0; i < n; i++) {
-      const row = cols.map((c) => fr(c[i]));
-      row.push(fr(v[i]));
-      M.push(row);
-    }
-    const piv = [];
-    let r = 0;
-    for (let c = 0; c < k && r < n; c++) {
-      let p = r;
-      while (p < n && fzero(M[p][c])) p++;
-      if (p === n) continue;
-      [M[r], M[p]] = [M[p], M[r]];
-      const inv = M[r][c];
-      M[r] = M[r].map((x) => fdiv(x, inv));
-      for (let i = 0; i < n; i++) {
-        if (i === r || fzero(M[i][c])) continue;
-        const f = M[i][c];
-        M[i] = M[i].map((x, j) => fsub(x, fmul(f, M[r][j])));
-      }
-      piv.push(c);
-      r++;
-    }
-    for (let i = r; i < n; i++) if (!fzero(M[i][k])) return null;
-    const out = cols.map(() => fr(0));
-    piv.forEach((c, i) => (out[c] = M[i][k]));
-    return out;
-  }
+  const TAU = 2 * Math.PI;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Два вектора плоскости: линейная комбинация и линейная зависимость',
-      t2: 'Поиск базиса вычёркиванием (теорема 1.9)',
-      aria1: 'Векторы a и b на плоскости и их линейная комбинация',
-      preset: 'Пример',
-      pInd: 'независимые', pProp: 'пропорциональные', pZero: 'с нулевым вектором',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$',
-      a: '$\\boldsymbol{a}$', b: '$\\boldsymbol{b}$', comb: '$\\lambda_1\\boldsymbol{a} + \\lambda_2\\boldsymbol{b}$',
-      det: '$\\alpha\\delta - \\beta\\gamma$', rank: 'ранг',
-      ind: (d) => 'Определитель ' + d + ' ≠ 0: векторы линейно независимы (упражнение 1). Их оболочка — вся плоскость: перебирая λ₁ и λ₂, комбинацией можно попасть в любую точку.',
-      dep: (d) => 'Определитель равен 0: векторы линейно зависимы — пропорциональны (упражнение 2). Их оболочка — прямая через начало координат (пунктир); комбинация с любыми λ₁, λ₂ остаётся на ней.',
-      zero: 'Оба вектора нулевые: ранг 0, оболочка — одна точка 0.',
-      zeroOne: 'Один из векторов нулевой: система зависима по свойству 1.1 (1 · 0 = 0 — нетривиальная нулевая комбинация). Оболочка — прямая (пунктир).',
-      sys: 'Система',
-      sA: 'система A', sB: 'система B', sC: 'независимая',
-      step: 'Шаг', reset: 'Заново',
-      colN: '№', colV: 'вектор', colS: 'что с ним',
-      kept: 'оставлен', crossed: (e) => 'вычеркнут: ' + e, zeroed: 'нулевой — исключён (γ)', wait: '…',
-      stepL: 'шаг', basisL: 'базис', rankL: 'ранг',
-      start: 'Нажмите «Шаг»: сначала исключаются нулевые векторы, затем векторы просматриваются слева направо.',
-      noZero: 'Нулевых векторов нет — исключать нечего.',
-      didZero: (k) => 'Исключены нулевые векторы (преобразование (γ)): ' + k + '. Система эквивалентна исходной.',
-      first: (i) => 'u' + i + ' — первый ненулевой вектор: он остаётся (u₁ ≠ 0 — условие свойства 1.3).',
-      keep: (i) => 'u' + i + ' не выражается через оставленные предшествующие векторы — остаётся.',
-      cross: (i, e) => 'u' + i + ' = ' + e + ' — линейная комбинация предшествующих (свойство 1.3), вычёркиваем. Система остаётся эквивалентной исходной.',
-      done: (r) => 'Готово: оставшиеся векторы линейно независимы и эквивалентны всей системе — это базис. Ранг системы равен ' + r + '.',
-      tableAria: 'Векторы системы и результат вычёркивания',
+      title1: 'Тригонометрическая форма $z = r(\\cos\\varphi + i\\sin\\varphi)$ и формула Муавра',
+      title2: 'Корни $n$-й степени: вершины правильного $n$-угольника',
+      aria1: 'Комплексная плоскость: точка z, её модуль и аргумент, степени z',
+      aria2: 'Комплексная плоскость: число c и его корни n-й степени',
+      power: 'степень $n$',
+      degree: 'степень корня $n$',
+      mode: 'Из какого числа',
+      modeC: 'из $c$',
+      modeOne: 'из $1$',
+      powers: 'показать $z, z^2, \\ldots, z^n$',
+      alg: '$z = a + bi$',
+      mod: '$r = |z|$',
+      arg: '$\\varphi$',
+      pow: '$z^n$',
+      cAlg: '$c$',
+      root: '$|c|^{1/n}$',
+      step: 'шаг $2\\pi/n$',
+      prim: 'первообразных',
+      zero: 'При $z = 0$ тригонометрическая форма есть ($r = 0$, $\\varphi$ любое), но аргумент не определён однозначно — теорема 8.2 требует $z \\ne 0$.',
+      note1: (n, rn, pn) => 'По формуле Муавра модуль ' + (n === 1 ? 'z' : 'zⁿ') + ' равен rⁿ = ' + rn + ', аргумент — nφ, приведённый к [0; 2π): ' + pn + '. ' + (n > 1 ? 'При умножении на z точка поворачивается на φ и растягивается в r раз.' : 'Увеличьте n, чтобы увидеть степени.'),
+      note2c: (n, r) => 'Все ' + n + ' корней лежат на окружности радиуса $|c|^{1/n} = ' + r + '$ и делят её на равные дуги $2\\pi/n$; $u_0$ имеет аргумент $\\varphi/n$, каждый следующий получается из предыдущего умножением на $w_1$ (поворот на $2\\pi/n$).',
+      note2one: (n, list) => 'Корни из 1 — вершины правильного ' + n + '-угольника с вершиной в точке (1; 0). Закрашены первообразные: wₖ с НОД(k, ' + n + ') = 1' + (list ? ' — k = ' + list : '') + '.',
+      deg: (d) => d + '°',
+      pi: (q) => q + 'π',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'Two vectors of the plane: linear combination and linear dependence',
-      t2: 'Finding a basis by crossing out (theorem 1.9)',
-      aria1: 'Vectors a and b in the plane and their linear combination',
-      preset: 'Example',
-      pInd: 'independent', pProp: 'proportional', pZero: 'with the zero vector',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$',
-      a: '$\\boldsymbol{a}$', b: '$\\boldsymbol{b}$', comb: '$\\lambda_1\\boldsymbol{a} + \\lambda_2\\boldsymbol{b}$',
-      det: '$\\alpha\\delta - \\beta\\gamma$', rank: 'rank',
-      ind: (d) => 'The determinant ' + d + ' ≠ 0: the vectors are linearly independent (exercise 1). Their span is the whole plane: varying λ₁ and λ₂, the combination reaches any point.',
-      dep: (d) => 'The determinant is 0: the vectors are linearly dependent, i.e. proportional (exercise 2). Their span is a line through the origin (dashed); every combination stays on it.',
-      zero: 'Both vectors are zero: rank 0, the span is the single point 0.',
-      zeroOne: 'One vector is zero: the system is dependent by property 1.1 (1 · 0 = 0 is a nontrivial zero combination). The span is a line (dashed).',
-      sys: 'System',
-      sA: 'system A', sB: 'system B', sC: 'independent',
-      step: 'Step', reset: 'Restart',
-      colN: 'No.', colV: 'vector', colS: 'status',
-      kept: 'kept', crossed: (e) => 'crossed out: ' + e, zeroed: 'zero — removed (γ)', wait: '…',
-      stepL: 'step', basisL: 'basis', rankL: 'rank',
-      start: 'Press “Step”: first the zero vectors are removed, then the vectors are scanned from left to right.',
-      noZero: 'There are no zero vectors to remove.',
-      didZero: (k) => 'Zero vectors removed (transformation (γ)): ' + k + '. The system is equivalent to the original one.',
-      first: (i) => 'u' + i + ' is the first nonzero vector: it stays (u₁ ≠ 0 is the hypothesis of property 1.3).',
-      keep: (i) => 'u' + i + ' is not a combination of the kept preceding vectors — it stays.',
-      cross: (i, e) => 'u' + i + ' = ' + e + ' is a combination of the preceding vectors (property 1.3): cross it out. The system stays equivalent to the original.',
-      done: (r) => 'Done: the remaining vectors are linearly independent and equivalent to the whole system — a basis. The rank is ' + r + '.',
-      tableAria: 'Vectors of the system and the crossing-out result',
+      title1: 'Trigonometric form $z = r(\\cos\\varphi + i\\sin\\varphi)$ and De Moivre’s formula',
+      title2: 'Roots of degree $n$: vertices of a regular $n$-gon',
+      aria1: 'Complex plane: point z, its modulus and argument, powers of z',
+      aria2: 'Complex plane: number c and its n-th roots',
+      power: 'power $n$',
+      degree: 'root degree $n$',
+      mode: 'Roots of',
+      modeC: 'of $c$',
+      modeOne: 'of $1$',
+      powers: 'show $z, z^2, \\ldots, z^n$',
+      alg: '$z = a + bi$',
+      mod: '$r = |z|$',
+      arg: '$\\varphi$',
+      pow: '$z^n$',
+      cAlg: '$c$',
+      root: '$|c|^{1/n}$',
+      step: 'step $2\\pi/n$',
+      prim: 'primitive',
+      zero: 'For $z = 0$ a trigonometric form exists ($r = 0$, any $\\varphi$), but the argument is not unique — Theorem 8.2 requires $z \\ne 0$.',
+      note1: (n, rn, pn) => 'By De Moivre’s formula the modulus of ' + (n === 1 ? 'z' : 'zⁿ') + ' is rⁿ = ' + rn + ', the argument is nφ reduced to [0, 2π): ' + pn + '. ' + (n > 1 ? 'Multiplying by z rotates by φ and stretches by r.' : 'Increase n to see the powers.'),
+      note2c: (n, r) => 'All ' + n + ' roots lie on the circle of radius $|c|^{1/n} = ' + r + '$ and cut it into equal arcs $2\\pi/n$; $u_0$ has argument $\\varphi/n$, each next root is the previous one times $w_1$ (a turn by $2\\pi/n$).',
+      note2one: (n, list) => 'The roots of 1 are the vertices of a regular ' + n + '-gon with a vertex at (1, 0). Filled: primitive roots wₖ with gcd(k, ' + n + ') = 1' + (list ? ' — k = ' + list : '') + '.',
+      deg: (d) => d + '°',
+      pi: (q) => q + 'π',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Tekislikdagi ikki vektor: chiziqli kombinatsiya va chiziqli bog‘liqlik',
-      t2: 'O‘chirish orqali bazis topish (1.9-teorema)',
-      aria1: 'Tekislikdagi a va b vektorlar va ularning chiziqli kombinatsiyasi',
-      preset: 'Misol',
-      pInd: 'erkli', pProp: 'proporsional', pZero: 'nol vektorli',
-      l1: '$\\lambda_1$', l2: '$\\lambda_2$',
-      a: '$\\boldsymbol{a}$', b: '$\\boldsymbol{b}$', comb: '$\\lambda_1\\boldsymbol{a} + \\lambda_2\\boldsymbol{b}$',
-      det: '$\\alpha\\delta - \\beta\\gamma$', rank: 'rang',
-      ind: (d) => 'Determinant ' + d + ' ≠ 0: vektorlar chiziqli erkli (1-mashq). Ularning qobig‘i — butun tekislik: λ₁ va λ₂ ni o‘zgartirib, istalgan nuqtaga yetish mumkin.',
-      dep: (d) => 'Determinant 0 ga teng: vektorlar chiziqli bog‘liq — proporsional (2-mashq). Qobiq — koordinata boshidan o‘tuvchi to‘g‘ri chiziq (punktir).',
-      zero: 'Ikkala vektor ham nol: rang 0, qobiq — bitta 0 nuqta.',
-      zeroOne: 'Vektorlardan biri nol: sistema 1.1-xossaga ko‘ra bog‘liq (1 · 0 = 0 — notrivial nol kombinatsiya). Qobiq — to‘g‘ri chiziq (punktir).',
-      sys: 'Sistema',
-      sA: 'A sistema', sB: 'B sistema', sC: 'erkli',
-      step: 'Qadam', reset: 'Qaytadan',
-      colN: '№', colV: 'vektor', colS: 'holati',
-      kept: 'qoldirildi', crossed: (e) => 'o‘chirildi: ' + e, zeroed: 'nol — chiqarildi (γ)', wait: '…',
-      stepL: 'qadam', basisL: 'bazis', rankL: 'rang',
-      start: '«Qadam» ni bosing: avval nol vektorlar chiqariladi, so‘ng vektorlar chapdan o‘ngga ko‘rib chiqiladi.',
-      noZero: 'Nol vektorlar yo‘q — chiqaradigan narsa yo‘q.',
-      didZero: (k) => 'Nol vektorlar chiqarildi ((γ) almashtirish): ' + k + '. Sistema dastlabkisiga ekvivalent.',
-      first: (i) => 'u' + i + ' — birinchi nolmas vektor: u qoladi (u₁ ≠ 0 — 1.3-xossa sharti).',
-      keep: (i) => 'u' + i + ' qoldirilgan oldingi vektorlar orqali ifodalanmaydi — qoladi.',
-      cross: (i, e) => 'u' + i + ' = ' + e + ' — oldingi vektorlarning chiziqli kombinatsiyasi (1.3-xossa), o‘chiramiz. Sistema dastlabkisiga ekvivalent bo‘lib qoladi.',
-      done: (r) => 'Tayyor: qolgan vektorlar chiziqli erkli va butun sistemaga ekvivalent — bu bazis. Sistema rangi ' + r + '.',
-      tableAria: 'Sistema vektorlari va o‘chirish natijasi',
+      title1: 'Trigonometrik shakl $z = r(\\cos\\varphi + i\\sin\\varphi)$ va Muavr formulasi',
+      title2: '$n$-darajali ildizlar: muntazam $n$-burchak uchlari',
+      aria1: 'Kompleks tekislik: z nuqta, uning moduli va argumenti, z ning darajalari',
+      aria2: 'Kompleks tekislik: c son va uning n-darajali ildizlari',
+      power: 'daraja $n$',
+      degree: 'ildiz darajasi $n$',
+      mode: 'Qaysi sondan',
+      modeC: '$c$ dan',
+      modeOne: '$1$ dan',
+      powers: '$z, z^2, \\ldots, z^n$ ni ko‘rsatish',
+      alg: '$z = a + bi$',
+      mod: '$r = |z|$',
+      arg: '$\\varphi$',
+      pow: '$z^n$',
+      cAlg: '$c$',
+      root: '$|c|^{1/n}$',
+      step: 'qadam $2\\pi/n$',
+      prim: 'boshlang‘ich',
+      zero: '$z = 0$ da trigonometrik shakl bor ($r = 0$, $\\varphi$ ixtiyoriy), lekin argument yagona emas — 8.2-teorema $z \\ne 0$ ni talab qiladi.',
+      note1: (n, rn, pn) => 'Muavr formulasiga ko‘ra ' + (n === 1 ? 'z' : 'zⁿ') + ' ning moduli rⁿ = ' + rn + ', argumenti — [0; 2π) ga keltirilgan nφ: ' + pn + '. ' + (n > 1 ? 'z ga ko‘paytirish φ ga burish va r marta cho‘zishdir.' : 'Darajalarni ko‘rish uchun n ni oshiring.'),
+      note2c: (n, r) => 'Barcha ' + n + ' ta ildiz radiusi $|c|^{1/n} = ' + r + '$ bo‘lgan aylanada yotadi va uni teng $2\\pi/n$ yoylarga bo‘ladi; $u_0$ ning argumenti $\\varphi/n$, har bir keyingisi oldingisini $w_1$ ga ko‘paytirishdan ($2\\pi/n$ ga burish) hosil bo‘ladi.',
+      note2one: (n, list) => '1 ning ildizlari — uchi (1; 0) nuqtada bo‘lgan muntazam ' + n + '-burchak uchlari. Bo‘yalganlari — boshlang‘ich ildizlar: EKUB(k, ' + n + ') = 1 bo‘lgan wₖ' + (list ? ' — k = ' + list : '') + '.',
+      deg: (d) => d + '°',
+      pi: (q) => q + 'π',
     },
   });
 
   const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
-  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
-  const vec = (x, y) => '(' + U.fmt(x, 2) + U.sep() + U.fmt(y, 2) + ')';
+  const norm = (t) => ((t % TAU) + TAU) % TAU;
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  /** Угол в долях π и в градусах: «0,333π (60°)». */
+  const angle = (t) => T.pi(U.fmt(t / Math.PI, 3)) + ' (' + T.deg(U.fmt((t * 180) / Math.PI, 1)) + ')';
+  /** a + bi с десятичной запятой и настоящим минусом. */
+  const cx = (a, b) => {
+    const re = U.fixed(a, 2);
+    const im = U.fixed(Math.abs(b), 2);
+    return re + (b < 0 && U.fixed(b, 2) !== U.fixed(0, 2) ? ' − ' : ' + ') + im + 'i';
+  };
+  const circle = (p, r, cls) => {
+    const pts = [];
+    for (let i = 0; i <= 160; i++) pts.push([r * Math.cos((TAU * i) / 160), r * Math.sin((TAU * i) / 160)]);
+    return p.path(pts, cls);
+  };
+  const arc = (p, r, t, cls) => {
+    const pts = [];
+    const n = Math.max(2, Math.round((48 * t) / TAU) + 2);
+    for (let i = 0; i <= n; i++) pts.push([r * Math.cos((t * i) / n), r * Math.sin((t * i) / n)]);
+    return p.path(pts, cls);
+  };
 
-  /* ---------------------- Рисунок 1: два вектора плоскости ---------------------- */
-  MC.widget('span-2d', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const PRESETS = { ind: [[2, 1], [0.5, 2]], prop: [[2, 1], [-1, -0.5]], zero: [[1.5, 1.5], [0, 0]] };
-    const st = { a: PRESETS.ind[0].slice(), b: PRESETS.ind[1].slice(), l1: 1, l2: 1, preset: 'ind' };
-    const seg = F.seg([
-      { value: 'ind', label: T.pInd },
-      { value: 'prop', label: T.pProp },
-      { value: 'zero', label: T.pZero },
-    ], st.preset, (v) => {
-      st.preset = v;
-      st.a = PRESETS[v][0].slice();
-      st.b = PRESETS[v][1].slice();
-      draw();
-    }, T.preset);
-    const s1 = F.slider({ label: T.l1, min: -2, max: 2, step: 0.25, value: st.l1, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.l1 = v;
+  /* ------------------------- рисунок 1: тригонометрическая форма ------------------------- */
+  MC.widget('trig-form', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+    const W = plotWidth(fig.plot);
+    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.72), x: [-2.4, 2.4], y: [-1.9, 1.9], equal: true, label: T.aria1 });
+    const st = { a: cfg.a !== undefined ? cfg.a : 0.9, b: cfg.b !== undefined ? cfg.b : 0.6, n: cfg.n || 3, path: true };
+    const ns = F.slider({ label: T.power, min: 1, max: 8, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
       draw();
     } });
-    const s2 = F.slider({ label: T.l2, min: -2, max: 2, step: 0.25, value: st.l2, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
-      st.l2 = v;
+    const pc = F.check(T.powers, st.path, (v) => {
+      st.path = v;
       draw();
-    } });
-    fig.controls.append(seg.el, s1.el, s2.el);
+    });
+    fig.controls.append(ns.el, pc.el);
     const ro = F.readout(fig.readout, [
-      { key: 'a', label: T.a },
-      { key: 'b', label: T.b },
-      { key: 'c', label: T.comb },
-      { key: 'd', label: T.det },
-      { key: 'r', label: T.rank },
+      { key: 'alg', label: T.alg },
+      { key: 'mod', label: T.mod },
+      { key: 'arg', label: T.arg },
+      { key: 'pow', label: T.pow },
     ]);
-
-    let p = null;
-    let W = 0;
-    function build() {
-      W = plotWidth(fig.plot);
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.6)), x: [-5, 5], y: [-4, 4], equal: true, label: T.aria1 });
-    }
-
+    p.axes({ xLabel: 'Re', yLabel: 'Im' });
     function draw() {
-      if (!p || plotWidth(fig.plot) !== W) build();
       p.clear();
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      const [a1, a2] = st.a;
-      const [b1, b2] = st.b;
-      const D = a1 * b2 - a2 * b1;
-      const aZ = a1 === 0 && a2 === 0;
-      const bZ = b1 === 0 && b2 === 0;
-      const rank = Math.abs(D) > 1e-12 ? 2 : aZ && bZ ? 0 : 1;
-      if (rank === 2) {
-        p.polygon([[-60, -60], [60, -60], [60, 60], [-60, 60]], 'area');
-      } else if (rank === 1) {
-        const [dx, dy] = aZ ? [b1, b2] : [a1, a2];
-        const t = 20 / Math.hypot(dx, dy);
-        p.seg(-dx * t, -dy * t, dx * t, dy * t, 'curve accent dash');
+      const { a, b, n } = st;
+      const r = Math.hypot(a, b);
+      circle(p, 1, 'curve faint thin');
+      if (r > 1e-9) circle(p, r, 'curve dash thin');
+      const phi = r > 1e-9 ? norm(Math.atan2(b, a)) : 0;
+      if (st.path && r > 1e-9 && n > 1) {
+        const pts = [];
+        for (let k = 1; k <= n; k++) pts.push([Math.pow(r, k) * Math.cos(k * phi), Math.pow(r, k) * Math.sin(k * phi)]);
+        p.path(pts, 'curve faint');
+        for (let k = 2; k < n; k++) p.dot(pts[k - 1][0], pts[k - 1][1], 'hollow small');
       }
-      const c = [st.l1 * a1 + st.l2 * b1, st.l1 * a2 + st.l2 * b2];
-      const pa = [st.l1 * a1, st.l1 * a2];
-      if (Math.abs(st.l1) > 1e-9 && Math.abs(st.l2) > 1e-9) {
-        p.seg(pa[0], pa[1], c[0], c[1], 'guide');
-        p.seg(st.l2 * b1, st.l2 * b2, c[0], c[1], 'guide');
+      if (r > 1e-9) arc(p, Math.min(0.35, r * 0.6) + 0.12, phi, 'curve warm thin');
+      p.seg(0, 0, a, b, 'curve accent');
+      p.seg(a, 0, a, b, 'leg');
+      p.seg(0, b, a, b, 'leg');
+      const rn = Math.pow(r, n);
+      const zn = [rn * Math.cos(n * phi), rn * Math.sin(n * phi)];
+      if (n > 1 && r > 1e-9) {
+        p.dot(zn[0], zn[1], 'warm');
+        p.text(zn[0], zn[1], 'zⁿ', 'lbl warm', { dx: 9, dy: -8 });
       }
-      // Метки векторов — за ореолом ручки (радиус 12 px), чтобы их не закрывали ручка и точка комбинации.
-      const lbl = (x, y, s, cls) => p.text(x, y, s, 'lbl ' + cls, { dx: x >= 0 ? 15 : -15, dy: y >= 0 ? -12 : 24, anchor: x >= 0 ? 'start' : 'end' });
-      if (Math.hypot(c[0], c[1]) > 1e-9) p.arrow(0, 0, c[0], c[1], 'ink');
-      p.dot(c[0], c[1], '', 5);
-      p.text(c[0], c[1], 'λ₁a + λ₂b', 'lbl', { dx: c[0] >= 0 ? 8 : -8, dy: c[1] >= 0 ? 18 : -8, anchor: c[0] >= 0 ? 'start' : 'end' });
-      if (!aZ) p.arrow(0, 0, a1, a2, 'accent');
-      if (!bZ) p.arrow(0, 0, b1, b2, 'warm');
-      lbl(a1, a2, 'a', 'accent');
-      lbl(b1, b2, 'b', 'warm');
-      p.handle(a1, a2, (pt) => {
-        st.a = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
+      p.text(a, b, 'z', 'lbl accent', { dx: 10, dy: -10 });
+      if (r > 1e-9) p.text(Math.cos(phi / 2) * 0.62, Math.sin(phi / 2) * 0.62, 'φ', 'lbl warm', { dx: -4, dy: 5 });
+      p.handle(a, b, (pt) => {
+        st.a = U.clamp(pt.x, -2.2, 2.2);
+        st.b = U.clamp(pt.y, -1.75, 1.75);
+        if (Math.hypot(st.a, st.b) < 0.04) st.a = st.b = 0;
         draw();
       });
-      p.handle(b1, b2, (pt) => {
-        st.b = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
-        draw();
-      }, 'warm');
-      ro.set('a', vec(a1, a2), 'accent');
-      ro.set('b', vec(b1, b2), 'warm');
-      ro.set('c', vec(c[0], c[1]));
-      ro.set('d', U.fmt(D, 2), rank === 2 ? 'accent' : 'warm');
-      ro.set('r', String(rank));
-      fig.note.className = 'fig-note' + (rank === 2 ? ' ok' : '');
-      fig.note.textContent = rank === 2 ? T.ind(U.fmt(D, 2)) : rank === 0 ? T.zero : aZ || bZ ? T.zeroOne : T.dep(U.fmt(D, 2));
+      ro.set('alg', cx(a, b), 'accent');
+      ro.set('mod', U.fmt(r, 3));
+      ro.set('arg', r > 1e-9 ? angle(phi) : '—');
+      ro.set('pow', r > 1e-9 ? cx(zn[0], zn[1]) : '0', 'warm');
+      fig.note.replaceChildren(r > 1e-9 ? T.note1(n, U.fmt(rn, 3), angle(norm(n * phi))) : F.rich(T.zero));
     }
     draw();
-    let tm = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(tm);
-      tm = setTimeout(() => {
-        if (plotWidth(fig.plot) !== W) draw();
-      }, 150);
-    });
   });
 
-  /* ---------------------- Рисунок 2: поиск базиса вычёркиванием ---------------------- */
-  const SYSTEMS = {
-    A: [[1, 2, 0], [2, 4, 0], [0, 1, 1], [1, 3, 1], [1, 0, 2], [2, 3, 3]],
-    B: [[0, 0, 0], [1, -1, 2], [-2, 2, -4], [1, 1, 0], [3, 1, 2]],
-    C: [[1, 0, 0], [1, 1, 0], [1, 1, 1]],
-  };
-  const sub = (i) => String(i).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
-  const vstr = (v) => '(' + v.map((x) => U.fmt(x, 0)).join(U.sep()) + ')';
-
-  /** Разложение u через оставленные векторы: «2u₁ − u₃». */
-  function combo(coef, idx) {
-    let s = '';
-    coef.forEach((c, j) => {
-      if (fzero(c)) return;
-      const neg = c.n < 0;
-      const abs = { n: Math.abs(c.n), d: c.d };
-      const num = abs.n === 1 && abs.d === 1 ? '' : fstr(abs);
-      const term = num + 'u' + sub(idx[j] + 1);
-      s += s ? (neg ? ' − ' : ' + ') + term : (neg ? '−' : '') + term;
-    });
-    return s || '0';
-  }
-
-  /** Все шаги алгоритма для системы. */
-  function plan(sys) {
-    const steps = [];
-    const zeros = [];
-    sys.forEach((v, i) => {
-      if (v.every((x) => x === 0)) zeros.push(i);
-    });
-    steps.push({ kind: 'zero', zeros });
-    const kept = [];
-    sys.forEach((v, i) => {
-      if (zeros.includes(i)) return;
-      if (!kept.length) {
-        kept.push(i);
-        steps.push({ kind: 'first', i });
-        return;
-      }
-      const c = solve(kept.map((k) => sys[k]), v);
-      if (c) steps.push({ kind: 'cross', i, e: combo(c, kept) });
-      else {
-        kept.push(i);
-        steps.push({ kind: 'keep', i });
-      }
-    });
-    return steps;
-  }
-
-  MC.widget('basis-sift', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { sys: cfg.sys || 'A', at: 0 };
-    let steps = plan(SYSTEMS[st.sys]);
-    const seg = F.seg([
-      { value: 'A', label: T.sA },
-      { value: 'B', label: T.sB },
-      { value: 'C', label: T.sC },
-    ], st.sys, (v) => {
-      st.sys = v;
-      st.at = 0;
-      steps = plan(SYSTEMS[v]);
+  /* ------------------------- рисунок 2: корни n-й степени ------------------------- */
+  MC.widget('roots-n', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+    const W = plotWidth(fig.plot);
+    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.72), x: [-2.4, 2.4], y: [-1.9, 1.9], equal: true, label: T.aria2 });
+    const st = { mode: cfg.mode || 'c', n: cfg.n || 5, a: cfg.a !== undefined ? cfg.a : -0.8, b: cfg.b !== undefined ? cfg.b : 1.2 };
+    const ms = F.seg([{ value: 'c', label: T.modeC }, { value: 'one', label: T.modeOne }], st.mode, (v) => {
+      st.mode = v;
       draw();
-    }, T.sys);
-    const bStep = F.button(null, T.step, () => {
-      if (st.at < steps.length) st.at++;
+    }, T.mode);
+    const ns = F.slider({ label: T.degree, min: 1, max: 12, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
       draw();
-    });
-    const bReset = F.button(null, T.reset, () => {
-      st.at = 0;
-      draw();
-    });
-    fig.controls.append(seg.el, bStep, bReset);
+    } });
+    fig.controls.append(ms.el, ns.el);
     const ro = F.readout(fig.readout, [
-      { key: 's', label: T.stepL },
-      { key: 'b', label: T.basisL },
-      { key: 'r', label: T.rankL },
+      { key: 'c', label: T.cAlg },
+      { key: 'root', label: T.root },
+      { key: 'step', label: T.step },
+      { key: 'prim', label: T.prim },
     ]);
-
+    p.axes({ xLabel: 'Re', yLabel: 'Im' });
     function draw() {
-      const sys = SYSTEMS[st.sys];
-      const status = sys.map(() => ({ t: T.wait, cls: '' }));
-      const done = steps.slice(0, st.at);
-      let note = T.start;
-      done.forEach((s) => {
-        if (s.kind === 'zero') {
-          s.zeros.forEach((i) => (status[i] = { t: T.zeroed, cls: 'x' }));
-          note = s.zeros.length ? T.didZero(s.zeros.map((i) => 'u' + sub(i + 1)).join(', ')) : T.noZero;
-        } else if (s.kind === 'first') {
-          status[s.i] = { t: T.kept, cls: 'k' };
-          note = T.first(sub(s.i + 1));
-        } else if (s.kind === 'keep') {
-          status[s.i] = { t: T.kept, cls: 'k' };
-          note = T.keep(sub(s.i + 1));
-        } else {
-          status[s.i] = { t: T.crossed(s.e), cls: 'x' };
-          note = T.cross(sub(s.i + 1), s.e);
+      p.clear();
+      const n = st.n;
+      const one = st.mode === 'one';
+      const a = one ? 1 : st.a;
+      const b = one ? 0 : st.b;
+      const R = Math.hypot(a, b);
+      const phi = norm(Math.atan2(b, a));
+      const rr = Math.pow(R, 1 / n);
+      circle(p, 1, 'curve faint thin');
+      if (Math.abs(rr - 1) > 1e-6) circle(p, rr, 'curve dash thin');
+      const roots = [];
+      for (let k = 0; k < n; k++) {
+        const t = (phi + TAU * k) / n;
+        roots.push([rr * Math.cos(t), rr * Math.sin(t)]);
+      }
+      if (n >= 3) p.polygon(roots, 'poly');
+      else if (n === 2) p.seg(roots[0][0], roots[0][1], roots[1][0], roots[1][1], 'curve teal');
+      p.seg(0, 0, roots[0][0], roots[0][1], 'curve teal');
+      const prim = [];
+      roots.forEach((q, k) => {
+        const isPrim = gcd(k, n) === 1;
+        if (one && isPrim) prim.push(k);
+        p.dot(q[0], q[1], one ? (isPrim ? 'accent' : 'hollow') : k === 0 ? 'accent' : 'hollow');
+        if (n <= 12) {
+          const lab = (one ? 'w' : 'u') + String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[d]).join('');
+          const ang = Math.atan2(q[1], q[0]);
+          p.text(q[0], q[1], lab, 'lbl', { dx: 12 * Math.cos(ang) - 6, dy: -12 * Math.sin(ang) + 4 });
         }
       });
-      const finished = st.at >= steps.length;
-      const keptIdx = status.map((s, i) => (s.cls === 'k' ? i : -1)).filter((i) => i >= 0);
-      if (finished) note = T.done(keptIdx.length);
-      const rows = sys.map((v, i) => {
-        const s = status[i];
-        const strike = s.cls === 'x' ? 'line-through' : 'none';
-        return H('tr', s.cls === 'k' ? { class: 'hl' } : null,
-          H('td', null, 'u' + sub(i + 1)),
-          H('td', { style: 'text-decoration:' + strike + ';white-space:nowrap' }, vstr(v)),
-          H('td', { style: s.cls === 'k' ? 'color:var(--accent)' : '' }, s.t));
-      });
-      const table = H('table', { class: 'data', style: 'min-width:0', 'aria-label': T.tableAria },
-        H('thead', null, H('tr', null, H('th', null, T.colN), H('th', null, T.colV), H('th', null, T.colS))),
-        H('tbody', null, ...rows));
-      const strip = H('div');
-      fig.plot.replaceChildren(strip, H('div', { class: 'table-wrap' }, table));
-      const W = plotWidth(fig.plot);
-      const m = sys.length;
-      const p = new MC.Plot(strip, { width: W, height: 74, x: [0, m], y: [0, 1], label: T.tableAria, margin: { l: 8, r: 8, t: 6, b: 6 } });
-      sys.forEach((v, i) => {
-        const x = i + 0.5;
-        const s = status[i];
-        if (s.cls === 'k') p.dot(x, 0.62, 'accent', 11);
-        else if (s.cls === 'x') {
-          p.dot(x, 0.62, 'hollow', 11);
-          p.seg(x - 0.18, 0.4, x + 0.18, 0.84, 'curve warm');
-          p.seg(x - 0.18, 0.84, x + 0.18, 0.4, 'curve warm');
-        } else p.dot(x, 0.62, 'hollow', 11);
-        p.text(x, 0.12, 'u' + sub(i + 1), 'lbl', { anchor: 'middle' });
-      });
-      ro.set('s', st.at + ' / ' + steps.length);
-      ro.set('b', keptIdx.length ? keptIdx.map((i) => 'u' + sub(i + 1)).join(', ') : '—', 'accent');
-      ro.set('r', finished ? String(keptIdx.length) : '—');
-      bStep.disabled = finished;
-      fig.note.className = 'fig-note' + (finished ? ' ok' : '');
-      fig.note.textContent = note;
+      if (!one) {
+        p.seg(0, 0, a, b, 'curve warm');
+        p.text(a, b, 'c', 'lbl warm', { dx: 10, dy: -10 });
+        p.handle(a, b, (pt) => {
+          st.a = U.clamp(pt.x, -2.2, 2.2);
+          st.b = U.clamp(pt.y, -1.75, 1.75);
+          if (Math.hypot(st.a, st.b) < 0.08) {
+            st.a = 0.08;
+            st.b = 0;
+          }
+          draw();
+        }, 'warm');
+      }
+      ro.set('c', cx(a, b), 'warm');
+      ro.set('root', U.fmt(rr, 3));
+      ro.set('step', T.deg(U.fmt(360 / n, 2)));
+      ro.set('prim', one ? String(prim.length) : '—');
+      fig.note.replaceChildren(one ? T.note2one(n, prim.length < n || n === 1 ? prim.join(', ') : '') : F.rich(T.note2c(n, U.fmt(rr, 3).replace(',', '{,}'))));
     }
     draw();
   });

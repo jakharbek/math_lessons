@@ -1,314 +1,282 @@
-/* Урок 7.54 «Алгоритм Евклида и конечные цепные дроби» (Куликов, гл. 11, § 3):
- * рисунок 1 «Алгоритм Евклида как нарезка прямоугольника» — прямоугольник a × b режется на квадраты,
- *   каждый шаг — одна строка цепочки (2): r_{k−2} = r_{k−1}·a_{k−1} + r_k; последний квадрат — нод(a, b);
- * рисунок 2 «Подходящие дроби» — схема Куликова (a_k, P_k, Q_k) и отклонения A_k − x, умноженные на Q_kQ_{k+1}
- *   (по следствию 3.5 они по модулю меньше 1 и чередуют знак). */
+/* Урок 7.54 «Наибольший общий делитель и наименьшее общее кратное» (Куликов, гл. 11, § 2):
+ * рисунок 1 «Разложения, НОД и НОК» — столбики показателей простых множителей a и b:
+ *   min(α_p, β_p) даёт нод (предложение 2.3), max(α_p, β_p) — [a, b] (предложение 2.15), нод · [a, b] = ab (2.20);
+ * рисунок 2 «Идеал (a, b) на числовой оси» — точки идеала (a, b) = (d), текущая комбинация ka + lb
+ *   и кнопка, подставляющая коэффициенты расширенного алгоритма Евклида (теоремы 2.4, 2.5). */
 (function () {
   'use strict';
-  const U = MC.util;
   const F = MC.fig;
+  const S = MC.svg;
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Алгоритм Евклида: прямоугольник $a \\times b$ режется на квадраты',
-      t2: 'Подходящие дроби $A_k = P_k/Q_k$ подходят к числу $x$ то снизу, то сверху',
-      aria1: 'Прямоугольник, от которого по шагам отрезаются квадраты со стороной, равной меньшей стороне',
-      aria2: 'Отклонения подходящих дробей от числа, умноженные на произведение соседних знаменателей',
-      pair: 'пара $(a, b)$', number: 'число $x$', upto: 'показать до $k$',
-      step: 'Шаг', reset: 'Заново',
-      eq: 'равенство', quot: 'частные $a_0, a_1, \\ldots$', gcd: '$\\text{нод}(a, b)$',
-      frac: '$P_k/Q_k$', dev: '$A_k - x$', bound: '$1/(Q_kQ_{k+1})$',
-      start: (a, b) => 'Исходный прямоугольник $' + a + ' \\times ' + b + '$. Нажмите «Шаг»: от него отрежутся квадраты со стороной $' + b + '$.',
-      did: (r0, r1, q, r2) => 'Отрезано квадратов $' + r1 + ' \\times ' + r1 + '$: ' + q + '. Равенство $' + r0 + ' = ' + r1 + ' \\cdot ' + q + ' + ' + r2 + '$; остался прямоугольник $' + r1 + ' \\times ' + r2 + '$, и $\\text{нод}$ у него тот же (предложение 3.1).',
-      done: (a, b, g) => 'Остаток $0$: последний квадрат $' + g + ' \\times ' + g + '$ укладывается без остатка, поэтому $\\text{нод}(' + a + ', ' + b + ') = ' + g + '$ — последний ненулевой остаток.',
-      rowA: '$a_k$', rowP: '$P_k$', rowQ: '$Q_k$',
-      cfNote: (cf, irr, k, p, q, last) => 'Цепная дробь: $x = |' + cf + '|$' + irr + '. Показаны $A_0, \\ldots, A_{' + k + '}$; последняя $A_{' + k + '} = ' + p + '/' + q + '$' + (last ? ' — это само число $x$, отклонение $0$.' : '. Синие точки (чётные $k$) ниже нуля, оранжевые (нечётные) выше, все — не дальше пунктиров $\\pm 1$.'),
-      irr: ' (цепная дробь бесконечна, показано начало)',
+      t1: 'Разложения, НОД и НОК',
+      t2: 'Идеал $(a, b)$ на числовой оси',
+      aria1: 'Столбики показателей простых множителей чисел a и b; общая часть даёт НОД, верхняя граница — НОК',
+      aria2: 'Числовая ось: точки идеала (a, b), числа a и b и текущая линейная комбинация ka + lb',
+      gcd: 'нод$(a, b)$',
+      lcm: '$[a, b]$',
+      ab: '$ab$',
+      prod: 'нод $\\cdot\\, [a, b]$',
+      one: 'У $a = 1$ и $b = 1$ нет простых делителей: нод$(1, 1) = [1, 1] = 1$.',
+      note1: (g, l) => 'Синие клетки — общая часть показателей: нод = ' + g + '. Синие вместе с оранжевыми — наибольший показатель каждого простого: [a, b] = ' + l + '.',
+      coprime: ' Общих простых делителей нет — числа взаимно простые, нод = 1 и [a, b] = ab (предложение 2.19).',
+      comb: '$ka + lb$',
+      dval: 'нод$(a, b)$',
+      inI: 'кратно нод',
       yes: 'да',
+      bez: 'Найти $k$, $l$',
+      note2: (v, d) => 'Значение ka + lb = ' + v + ' делится на ' + d + ': все линейные комбинации лежат в идеале (' + d + '), точки которого отмечены на оси.',
+      hit: (d) => ' Получен сам нод: ' + d + ' = ka + lb — его линейное представление (теорема 2.5).',
+      out: ' Точка вышла за пределы оси — уменьшите |k| или |l|.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'The Euclidean algorithm: an $a \\times b$ rectangle is cut into squares',
-      t2: 'Convergents $A_k = P_k/Q_k$ approach $x$ alternately from below and above',
-      aria1: 'A rectangle from which squares with side equal to the shorter side are cut off step by step',
-      aria2: 'Deviations of the convergents from the number, multiplied by the product of adjacent denominators',
-      pair: 'pair $(a, b)$', number: 'number $x$', upto: 'show up to $k$',
-      step: 'Step', reset: 'Reset',
-      eq: 'equality', quot: 'quotients $a_0, a_1, \\ldots$', gcd: '$\\gcd(a, b)$',
-      frac: '$P_k/Q_k$', dev: '$A_k - x$', bound: '$1/(Q_kQ_{k+1})$',
-      start: (a, b) => 'The initial rectangle $' + a + ' \\times ' + b + '$. Press “Step”: squares of side $' + b + '$ will be cut off.',
-      did: (r0, r1, q, r2) => 'Squares $' + r1 + ' \\times ' + r1 + '$ cut off: ' + q + '. Equality $' + r0 + ' = ' + r1 + ' \\cdot ' + q + ' + ' + r2 + '$; a $' + r1 + ' \\times ' + r2 + '$ rectangle remains, with the same gcd (Proposition 3.1).',
-      done: (a, b, g) => 'Remainder $0$: the last $' + g + ' \\times ' + g + '$ square fits exactly, so $\\gcd(' + a + ', ' + b + ') = ' + g + '$, the last nonzero remainder.',
-      rowA: '$a_k$', rowP: '$P_k$', rowQ: '$Q_k$',
-      cfNote: (cf, irr, k, p, q, last) => 'Continued fraction: $x = |' + cf + '|$' + irr + '. Shown are $A_0, \\ldots, A_{' + k + '}$; the last one is $A_{' + k + '} = ' + p + '/' + q + '$' + (last ? ', the number $x$ itself, deviation $0$.' : '. Blue dots (even $k$) lie below zero, orange ones (odd $k$) above, none beyond the dashed lines $\\pm 1$.'),
-      irr: ' (the continued fraction is infinite; its beginning is shown)',
+      t1: 'Factorizations, gcd and lcm',
+      t2: 'The ideal $(a, b)$ on the number line',
+      aria1: 'Columns of prime exponents of a and b; the common part gives the gcd, the upper boundary gives the lcm',
+      aria2: 'Number line: points of the ideal (a, b), the numbers a and b and the current linear combination ka + lb',
+      gcd: '$\\gcd(a, b)$',
+      lcm: '$[a, b]$',
+      ab: '$ab$',
+      prod: '$\\gcd \\cdot\\, [a, b]$',
+      one: 'For $a = 1$ and $b = 1$ there are no prime divisors: $\\gcd(1, 1) = [1, 1] = 1$.',
+      note1: (g, l) => 'Blue cells are the common part of the exponents: gcd = ' + g + '. Blue together with orange is the largest exponent of every prime: [a, b] = ' + l + '.',
+      coprime: ' There are no common prime divisors — the numbers are coprime, gcd = 1 and [a, b] = ab (Proposition 2.19).',
+      comb: '$ka + lb$',
+      dval: '$\\gcd(a, b)$',
+      inI: 'multiple of gcd',
       yes: 'yes',
+      bez: 'Find $k$, $l$',
+      note2: (v, d) => 'The value ka + lb = ' + v + ' is divisible by ' + d + ': all linear combinations lie in the ideal (' + d + '), whose points are marked on the line.',
+      hit: (d) => ' The gcd itself is reached: ' + d + ' = ka + lb — its linear representation (Theorem 2.5).',
+      out: ' The point left the visible line — decrease |k| or |l|.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Yevklid algoritmi: $a \\times b$ to‘g‘ri to‘rtburchak kvadratlarga kesiladi',
-      t2: '$A_k = P_k/Q_k$ munosib kasrlar $x$ songa navbat bilan pastdan va yuqoridan yaqinlashadi',
-      aria1: 'Qisqa tomoniga teng tomonli kvadratlar qadam-baqadam kesib olinadigan to‘g‘ri to‘rtburchak',
-      aria2: 'Munosib kasrlarning sondan chetlanishlari, qo‘shni maxrajlar ko‘paytmasiga ko‘paytirilgan',
-      pair: '$(a, b)$ juftlik', number: '$x$ son', upto: '$k$ gacha ko‘rsatish',
-      step: 'Qadam', reset: 'Qaytadan',
-      eq: 'tenglik', quot: '$a_0, a_1, \\ldots$ bo‘linmalar', gcd: '$\\text{EKUB}(a, b)$',
-      frac: '$P_k/Q_k$', dev: '$A_k - x$', bound: '$1/(Q_kQ_{k+1})$',
-      start: (a, b) => 'Boshlang‘ich to‘g‘ri to‘rtburchak $' + a + ' \\times ' + b + '$. «Qadam» tugmasini bosing: undan tomoni $' + b + '$ bo‘lgan kvadratlar kesib olinadi.',
-      did: (r0, r1, q, r2) => '$' + r1 + ' \\times ' + r1 + '$ kvadratlar kesildi: ' + q + ' ta. Tenglik $' + r0 + ' = ' + r1 + ' \\cdot ' + q + ' + ' + r2 + '$; $' + r1 + ' \\times ' + r2 + '$ to‘g‘ri to‘rtburchak qoldi, EKUB o‘sha (3.1-taklif).',
-      done: (a, b, g) => 'Qoldiq $0$: oxirgi $' + g + ' \\times ' + g + '$ kvadrat qoldiqsiz joylashadi, shuning uchun $\\text{EKUB}(' + a + ', ' + b + ') = ' + g + '$ — oxirgi noldan farqli qoldiq.',
-      rowA: '$a_k$', rowP: '$P_k$', rowQ: '$Q_k$',
-      cfNote: (cf, irr, k, p, q, last) => 'Zanjir kasr: $x = |' + cf + '|$' + irr + '. $A_0, \\ldots, A_{' + k + '}$ ko‘rsatilgan; oxirgisi $A_{' + k + '} = ' + p + '/' + q + '$' + (last ? ' — bu $x$ sonning o‘zi, chetlanish $0$.' : '. Ko‘k nuqtalar (juft $k$) noldan pastda, to‘q sariqlari (toq $k$) yuqorida, hammasi $\\pm 1$ shtrix chiziqlardan nariga chiqmaydi.'),
-      irr: ' (zanjir kasr cheksiz, boshlanishi ko‘rsatilgan)',
+      t1: 'Yoyilmalar, EKUB va EKUK',
+      t2: '$(a, b)$ ideal son o‘qida',
+      aria1: 'a va b sonlarining tub ko‘paytuvchilari ko‘rsatkichlari ustunlari; umumiy qism EKUB ni, yuqori chegara EKUK ni beradi',
+      aria2: 'Son o‘qi: (a, b) ideal nuqtalari, a va b sonlari hamda joriy ka + lb chiziqli kombinatsiya',
+      gcd: 'EKUB$(a, b)$',
+      lcm: '$[a, b]$',
+      ab: '$ab$',
+      prod: 'EKUB $\\cdot\\, [a, b]$',
+      one: '$a = 1$ va $b = 1$ da tub bo‘luvchilar yo‘q: EKUB$(1, 1) = [1, 1] = 1$.',
+      note1: (g, l) => 'Ko‘k kataklar — ko‘rsatkichlarning umumiy qismi: EKUB = ' + g + '. Ko‘k va to‘q sariq birgalikda — har bir tub sonning eng katta ko‘rsatkichi: [a, b] = ' + l + '.',
+      coprime: ' Umumiy tub bo‘luvchilar yo‘q — sonlar o‘zaro tub, EKUB = 1 va [a, b] = ab (2.19-taklif).',
+      comb: '$ka + lb$',
+      dval: 'EKUB$(a, b)$',
+      inI: 'EKUB ga karrali',
       yes: 'ha',
+      bez: '$k$, $l$ ni topish',
+      note2: (v, d) => 'ka + lb = ' + v + ' qiymati ' + d + ' ga bo‘linadi: barcha chiziqli kombinatsiyalar (' + d + ') idealda yotadi, uning nuqtalari o‘qda belgilangan.',
+      hit: (d) => ' EKUB ning o‘zi hosil bo‘ldi: ' + d + ' = ka + lb — uning chiziqli ifodasi (2.5-teorema).',
+      out: ' Nuqta o‘qdan chiqib ketdi — |k| yoki |l| ni kamaytiring.',
     },
   });
 
-  const setNote = (el, str) => el.replaceChildren(F.rich(str));
-  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-  /** Малые числа — «−2,67·10⁻⁷», остальные — через MC.util.fmt. */
-  function sci(v) {
-    if (v === 0) return '0';
-    if (Math.abs(v) >= 1e-3) return U.fmt(v, 5);
-    const [m, e] = v.toExponential(2).split('e');
-    return U.fmt(Number(m), 2) + '·10' + String(Number(e)).split('').map((c) => SUP[c]).join('');
+  /* ---------- Арифметика ---------- */
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  /** Расширенный алгоритм Евклида: [d, x, y], d = ax + by. */
+  function egcd(a, b) {
+    if (b === 0) return [a, 1, 0];
+    const [d, x, y] = egcd(b, a % b);
+    return [d, y, x - Math.floor(a / b) * y];
   }
-  const big = (n) => (Math.abs(n) >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : String(n));
-
-  /** Шаги алгоритма Евклида для a ≥ b ≥ 1: [{r0, r1, q, r2}]. */
-  function euclid(a, b) {
-    const out = [];
-    while (b) {
-      const q = Math.floor(a / b);
-      out.push({ r0: a, r1: b, q, r2: a - b * q });
-      [a, b] = [b, a - b * q];
+  /** Каноническое разложение: Map p → показатель. */
+  function factor(n) {
+    const f = new Map();
+    let p = 2;
+    while (p * p <= n) {
+      while (n % p === 0) {
+        f.set(p, (f.get(p) || 0) + 1);
+        n /= p;
+      }
+      p++;
     }
-    return out;
+    if (n > 1) f.set(n, (f.get(n) || 0) + 1);
+    return f;
+  }
+  const num = (x) => (x < 0 ? '−' + -x : String(x));
+  const sup = (k) => String(k).replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+  /** Запись произведения степеней: 2³·3·5 (пустое произведение — 1). */
+  function powers(list) {
+    const parts = list.filter(([, e]) => e > 0).map(([p, e]) => p + (e > 1 ? sup(e) : ''));
+    return parts.length ? parts.join('·') : '1';
   }
 
-  /* ------------------- Рисунок 1: нарезка прямоугольника ------------------- */
-  const PAIRS = [[1071, 462], [549, 387], [126, 37], [89, 55], [1920, 1080]];
+  const width = (el) => Math.max(300, Math.min(720, el.clientWidth || 640));
+  function onResize(el, fn) {
+    let last = width(el);
+    let timer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const w = width(el);
+        if (Math.abs(w - last) > 4) {
+          last = w;
+          fn();
+        }
+      }, 120);
+    });
+  }
+  function txt(svg, x, y, s, cls, o = {}) {
+    const t = S('text', { class: cls || '', x, y, 'text-anchor': o.anchor || 'middle', 'dominant-baseline': 'central' }, s);
+    if (o.size) t.style.fontSize = o.size + 'px';
+    if (o.fill) t.style.fill = o.fill;
+    if (o.normal) t.style.fontStyle = 'normal';
+    svg.appendChild(t);
+    return t;
+  }
 
-  MC.widget('euclid-squares', (el, cfg) => {
+  /* ---------- Рисунок 1: столбики показателей ---------- */
+  MC.widget('gcd-lcm-bars', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    let idx = Math.max(0, PAIRS.findIndex((p) => p[0] === cfg.a && p[1] === cfg.b));
-    let shown = 0;
-    const seg = F.seg(PAIRS.map((p, i) => ({ value: i, label: '$' + p[0] + ' \\times ' + p[1] + '$' })), idx, (v) => {
-      idx = v;
-      shown = 0;
-      draw();
-    }, T.pair.replace(/\$/g, ''));
-    const bStep = F.button(null, T.step, () => {
-      const n = euclid(...PAIRS[idx]).length;
-      if (shown < n) shown++;
-      draw();
-    });
-    const bReset = F.button(null, T.reset, () => {
-      shown = 0;
-      draw();
-    });
-    fig.controls.append(MC.h('div', { class: 'ctl' }, F.rich(T.pair), seg.el), MC.h('div', { class: 'ctl' }, bStep, bReset));
+    const st = { a: cfg.a || 360, b: cfg.b || 84 };
+    let svg = null;
+    const sa = F.slider({ label: '$a$', min: 1, max: 400, step: 1, value: st.a, fmt: (v) => String(Math.round(v)), oninput: (v) => { st.a = Math.round(v); draw(); } });
+    const sb = F.slider({ label: '$b$', min: 1, max: 400, step: 1, value: st.b, fmt: (v) => String(Math.round(v)), oninput: (v) => { st.b = Math.round(v); draw(); } });
+    fig.controls.append(sa.el, sb.el);
     const ro = F.readout(fig.readout, [
-      { key: 'eq', label: T.eq },
-      { key: 'q', label: T.quot },
       { key: 'g', label: T.gcd },
+      { key: 'l', label: T.lcm },
+      { key: 'ab', label: T.ab },
+      { key: 'p', label: T.prod },
     ]);
 
-    let plot = null;
-    let key = '';
-    function build(a, b) {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const k = W + ':' + a + ':' + b;
-      if (k === key && plot) return plot;
-      key = k;
-      fig.plot.replaceChildren();
-      const H = Math.round(U.clamp((W - 16) * (b / a), 120, 460) + 16);
-      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [0, a], y: [0, b], equal: true, label: T.aria1, margin: { l: 8, r: 8, t: 8, b: 8 } });
-      return plot;
-    }
-
     function draw() {
-      const [a, b] = PAIRS[idx];
-      const steps = euclid(a, b);
-      const p = build(a, b);
-      p.clear();
-      const pxPerUnit = (p.px[1] - p.px[0]) / (p.xd[1] - p.xd[0]);
-      // оставшийся прямоугольник: левый нижний угол (x, y), ширина w, высота h
-      let x = 0;
-      let y = 0;
-      let w = a;
-      let h = b;
-      for (let i = 0; i < shown; i++) {
-        const s = Math.min(w, h);
-        const cls = i % 2 === 0 ? 'accent' : 'warm';
-        const q = steps[i].q;
-        for (let j = 0; j < q; j++) {
-          const sx = w >= h ? x + j * s : x;
-          const sy = w >= h ? y : y + h - (j + 1) * s;
-          const sq = [[sx, sy], [sx + s, sy], [sx + s, sy + s], [sx, sy + s]];
-          if (cls === 'accent') p.polygon(sq, 'poly');
-          else {
-            p.polygon(sq, 'area warm');
-            p.path(sq.concat([sq[0]]), 'curve warm thin');
+      const { a, b } = st;
+      const fa = factor(a);
+      const fb = factor(b);
+      const primes = [...new Set([...fa.keys(), ...fb.keys()])].sort((x, y) => x - y);
+      const W = width(fig.plot);
+      const maxE = Math.max(1, ...primes.map((p) => Math.max(fa.get(p) || 0, fb.get(p) || 0)));
+      const cell = Math.min(30, Math.max(14, 150 / maxE));
+      const top = 30;
+      const Hh = top + maxE * cell + 46;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, width: W, height: Hh, role: 'img', 'aria-label': T.aria1 });
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      const n = Math.max(1, primes.length);
+      const colW = Math.min(150, W / n);
+      const x0 = (W - colW * n) / 2;
+      const barW = Math.min(40, colW * 0.32);
+      const base = top + maxE * cell;
+      primes.forEach((p, i) => {
+        const al = fa.get(p) || 0;
+        const be = fb.get(p) || 0;
+        const lo = Math.min(al, be);
+        const cx = x0 + colW * (i + 0.5);
+        [[al, cx - barW - 3, 'a'], [be, cx + 3, 'b']].forEach(([e, x, who]) => {
+          for (let k = 0; k < e; k++) {
+            const r = S('rect', { class: 'cell', x, y: base - (k + 1) * cell + 1.5, width: barW, height: cell - 3, rx: 3 });
+            const common = k < lo;
+            r.style.fill = common ? 'var(--accent-soft)' : 'var(--warm-soft)';
+            r.style.stroke = common ? 'var(--accent)' : 'var(--warm)';
+            r.style.strokeWidth = '1.25';
+            svg.appendChild(r);
           }
-          if (j === 0 && s * pxPerUnit > 34) p.text(sx + s / 2, sy + s / 2, String(s), 'lbl ' + (cls === 'accent' ? 'accent' : 'warm'), { anchor: 'middle', dy: 5 });
-        }
-        if (w >= h) {
-          x += q * s;
-          w -= q * s;
-        } else {
-          h -= q * s;
-        }
-      }
-      p.path([[0, 0], [a, 0], [a, b], [0, b], [0, 0]], 'curve thin');
-      if (w > 0 && h > 0) p.path([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 'curve dash thin');
-      const qs = steps.slice(0, shown).map((s) => s.q);
-      ro.set('q', qs.length ? qs.join(', ') : '—');
-      const g = steps[steps.length - 1].r1;
-      if (shown === 0) {
-        ro.set('eq', '—');
-        ro.set('g', '?');
-        setNote(fig.note, T.start(a, b));
-      } else {
-        const st = steps[shown - 1];
-        ro.set('eq', st.r0 + ' = ' + st.r1 + '·' + st.q + ' + ' + st.r2);
-        if (shown === steps.length) {
-          ro.set('g', String(g));
-          setNote(fig.note, T.done(a, b, g));
-        } else {
-          ro.set('g', '?');
-          setNote(fig.note, T.did(st.r0, st.r1, st.q, st.r2));
-        }
-      }
-      bStep.disabled = shown >= steps.length;
+          txt(svg, x + barW / 2, base + 13, who, 'lbl ink', { size: 14 });
+          txt(svg, x + barW / 2, base - e * cell - 11, String(e), '', { size: 12, normal: true });
+        });
+        txt(svg, cx, base + 34, 'p = ' + p, 'lbl ink', { size: 14 });
+      });
+      svg.appendChild(S('line', { class: 'axis', x1: 8, y1: base + 0.5, x2: W - 8, y2: base + 0.5 }));
+      if (!primes.length) txt(svg, W / 2, top + 20, '1', 'lbl ink', { size: 16 });
+      fig.plot.appendChild(svg);
+      const g = gcd(a, b);
+      const l = (a / g) * b;
+      const gList = primes.map((p) => [p, Math.min(fa.get(p) || 0, fb.get(p) || 0)]);
+      const lList = primes.map((p) => [p, Math.max(fa.get(p) || 0, fb.get(p) || 0)]);
+      ro.set('g', String(g), 'accent');
+      ro.set('l', String(l), 'warm');
+      ro.set('ab', String(a * b));
+      ro.set('p', String(g * l), g * l === a * b ? 'accent' : 'warm');
+      if (!primes.length) fig.note.replaceChildren(F.rich(T.one));
+      else fig.note.textContent = T.note1(powers(gList) + ' = ' + g, powers(lList) + ' = ' + l) + (g === 1 ? T.coprime : '');
     }
+
     draw();
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(draw, 120);
-    });
+    onResize(fig.plot, draw);
   });
 
-  /* ------------------- Рисунок 2: подходящие дроби ------------------- */
-  // Рациональные числа — точно (алгоритм Евклида); π и e — начало их бесконечных цепных дробей.
-  const NUMS = [
-    { key: '126/37', label: '$\\frac{126}{37}$', p: 126, q: 37 },
-    { key: '248/113', label: '$\\frac{248}{113}$', p: 248, q: 113 },
-    { key: '43/30', label: '$\\frac{43}{30}$', p: 43, q: 30 },
-    { key: '7857/9153', label: '$\\frac{7857}{9153}$', p: 7857, q: 9153 },
-    { key: 'pi', label: '$\\pi$', x: Math.PI, cf: [3, 7, 15, 1, 292, 1, 1], tex: '\\pi' },
-    { key: 'e', label: '$\\mathrm{e}$', x: Math.E, cf: [2, 1, 2, 1, 1, 4, 1, 1, 6], tex: '\\mathrm{e}' },
-  ];
-  function cfOf(item) {
-    if (item.cf) return { cf: item.cf, x: item.x, exact: false };
-    const cf = euclid(item.p, item.q).map((s) => s.q);
-    return { cf, x: item.p / item.q, exact: true };
-  }
-  function convergents(cf) {
-    const P = [1];
-    const Q = [0];
-    let p1 = 1, p0 = 0, q1 = 0, q0 = 1; // P_{k−1}, P_{k−2}, Q_{k−1}, Q_{k−2}
-    const out = [];
-    for (const a of cf) {
-      const p = a * p1 + p0;
-      const q = a * q1 + q0;
-      out.push({ a, p, q });
-      [p0, p1, q0, q1] = [p1, p, q1, q];
-    }
-    return { P, Q, list: out };
-  }
-
-  MC.widget('convergents', (el, cfg) => {
+  /* ---------- Рисунок 2: идеал (a, b) на числовой оси ---------- */
+  MC.widget('ideal-line', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let idx = Math.max(0, NUMS.findIndex((n) => n.key === cfg.x));
-    let upto = null;
-    const seg = F.seg(NUMS.map((n, i) => ({ value: i, label: n.label })), idx, (v) => {
-      idx = v;
-      upto = null;
-      rebuildSlider();
+    const st = { a: cfg.a || 12, b: cfg.b || 18, k: 1, l: 0 };
+    let svg = null;
+    const mk = (label, min, max, key) => F.slider({ label, min, max, step: 1, value: st[key], fmt: (v) => num(Math.round(v)), oninput: (v) => { st[key] = Math.round(v); draw(); } });
+    const sa = mk('$a$', 1, 40, 'a');
+    const sb = mk('$b$', 1, 40, 'b');
+    const sk = mk('$k$', -20, 20, 'k');
+    const sl = mk('$l$', -20, 20, 'l');
+    const btn = F.button(null, '', () => {
+      const [, x, y] = egcd(st.a, st.b);
+      st.k = Math.max(-20, Math.min(20, x));
+      st.l = Math.max(-20, Math.min(20, y));
+      sk.set(st.k);
+      sl.set(st.l);
       draw();
-    }, T.number.replace(/\$/g, ''));
-    const sBox = MC.h('div', { class: 'ctl-wrap' });
-    let sK = null;
-    function rebuildSlider() {
-      const c = cfOf(NUMS[idx]);
-      const n = c.cf.length - (c.exact ? 1 : 2);
-      sK = F.slider({ label: T.upto, min: 0, max: n, step: 1, value: upto === null ? n : upto, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-        upto = Math.round(v);
-        draw();
-      } });
-      sBox.replaceChildren(sK.el);
-    }
-    rebuildSlider();
-    fig.controls.append(MC.h('div', { class: 'ctl' }, F.rich(T.number), seg.el), sBox);
+    });
+    btn.replaceChildren(F.rich(T.bez));
+    fig.controls.append(sa.el, sb.el, sk.el, sl.el, btn);
     const ro = F.readout(fig.readout, [
-      { key: 'f', label: T.frac },
-      { key: 'd', label: T.dev },
-      { key: 'b', label: T.bound },
+      { key: 'v', label: T.comb },
+      { key: 'd', label: T.dval },
+      { key: 'in', label: T.inI },
     ]);
-    const svgHost = MC.h('div');
-    const tblHost = MC.h('div', { class: 'table-wrap' });
-    fig.plot.append(svgHost, tblHost);
-
-    let plot = null;
-    let key = '';
-    function build(n) {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const k = W + ':' + n;
-      if (k === key && plot) return plot;
-      key = k;
-      svgHost.replaceChildren();
-      plot = new MC.Plot(svgHost, { width: W, height: Math.round(W < 500 ? 240 : 280), x: [-0.6, n + 0.6], y: [-1.25, 1.25], label: T.aria2, margin: { l: 40, r: 12, t: 12, b: 28 } });
-      return plot;
-    }
 
     function draw() {
-      const item = NUMS[idx];
-      const { cf, x, exact } = cfOf(item);
-      const n = cf.length - (exact ? 1 : 2); // у π и e последний элемент нужен только для Q_{k+1}
-      const k = upto === null ? n : Math.min(upto, n);
-      const { list } = convergents(cf);
-      const p = build(n);
-      p.clear();
-      p.axes({ xTicks: Array.from({ length: n + 1 }, (_, i) => i), yTicks: [-1, 0, 1], zero: true });
-      p.seg(-0.6, 1, n + 0.6, 1, 'guide');
-      p.seg(-0.6, -1, n + 0.6, -1, 'guide');
-      const pts = [];
-      for (let i = 0; i <= k; i++) {
-        const A = list[i].p / list[i].q;
-        let y = 0;
-        if (!(exact && i === n)) y = (A - x) * list[i].q * list[i + 1].q;
-        pts.push([i, y]);
+      const { a, b, k, l } = st;
+      const d = gcd(a, b);
+      const v = k * a + l * b;
+      const W = width(fig.plot);
+      const L = 2 * Math.max(a, b);
+      const pad = 22;
+      const X = (x) => pad + ((x + L) / (2 * L)) * (W - 2 * pad);
+      const y = 70;
+      const Hh = 130;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + Hh, width: W, height: Hh, role: 'img', 'aria-label': T.aria2 });
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      svg.appendChild(S('line', { class: 'axis', x1: pad - 8, y1: y, x2: W - pad + 8, y2: y }));
+      const step = (W - 2 * pad) / (2 * L);
+      for (let x = -Math.floor(L / d) * d; x <= L; x += d) {
+        if (step * d < 5) svg.appendChild(S('line', { class: 'leg', x1: X(x), y1: y - 6, x2: X(x), y2: y + 6 }));
+        else svg.appendChild(S('circle', { class: 'dot small', cx: X(x), cy: y, r: 3.2 }));
       }
-      p.path(pts, 'curve faint thin');
-      pts.forEach(([i, y]) => {
-        p.seg(i, 0, i, y, 'leg');
-        p.dot(i, y, i % 2 === 0 ? 'accent' : 'warm', 6);
-      });
-      // таблица-схема Куликова
-      const H = MC.h;
-      const row = (lab, first, vals) => H('tr', null, H('th', null, F.rich(lab)), H('td', null, first), ...vals.slice(0, n + 1).map((v) => H('td', null, v)));
-      // min-width 0: таблица короткой дроби помещается в 390 px; длинная (π, e) прокручивается внутри .table-wrap
-      const tbl = H('table', { class: 'data', style: { minWidth: '0' } },
-        row(T.rowA, '', list.map((c) => String(c.a))),
-        row(T.rowP, '1', list.map((c) => big(c.p))),
-        row(T.rowQ, '0', list.map((c) => big(c.q))));
-      tblHost.replaceChildren(tbl);
-      const last = list[k];
-      const A = last.p / last.q;
-      ro.set('f', big(last.p) + '/' + big(last.q));
-      ro.set('d', exact && k === n ? '0' : sci(A - x));
-      ro.set('b', list[k + 1] ? sci(1 / (last.q * list[k + 1].q)) : '—');
-      const cfStr = cf[0] + ';\\ ' + cf.slice(1, n + 1).join(', ') + (exact ? '' : ', \\ldots');
-      setNote(fig.note, T.cfNote(cfStr, exact ? '' : T.irr, k, last.p, last.q, exact && k === n));
+      txt(svg, X(0), y + 20, '0', '', { size: 12, normal: true });
+      // a и b — над осью, d — под осью
+      const mark = (x, label, cls, dy) => {
+        svg.appendChild(S('line', { class: 'guide', x1: X(x), y1: y, x2: X(x), y2: y + dy * 0.6 }));
+        txt(svg, X(x), y + dy, label, 'lbl ' + cls, { size: 14 });
+      };
+      mark(a, 'a', 'ink', -40);
+      if (b !== a) mark(b, 'b', 'ink', -40);
+      if (d !== a && d !== b) mark(d, 'd', 'accent', 40);
+      else txt(svg, X(d), y + 40, 'd', 'lbl accent', { size: 14 });
+      const inside = Math.abs(v) <= L;
+      if (inside) {
+        svg.appendChild(S('circle', { class: 'dot accent', cx: X(v), cy: y, r: 7 }));
+      } else {
+        const sx = v > 0 ? W - pad + 6 : pad - 6;
+        const dir = v > 0 ? 1 : -1;
+        svg.appendChild(S('path', { class: 'arrow accent', d: 'M' + (sx - 12 * dir) + ',' + (y - 8) + ' L' + sx + ',' + y + ' L' + (sx - 12 * dir) + ',' + (y + 8) }));
+      }
+      fig.plot.appendChild(svg);
+      ro.set('v', num(v), v === d ? 'accent' : '');
+      ro.set('d', String(d), 'accent');
+      ro.set('in', T.yes);
+      fig.note.textContent = T.note2(num(v), d) + (v === d ? T.hit(d) : '') + (inside ? '' : T.out);
     }
+
     draw();
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(draw, 120);
-    });
+    onResize(fig.plot, draw);
   });
+
+  if (typeof module !== 'undefined') module.exports = { gcd, egcd, factor };
 })();

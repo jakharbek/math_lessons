@@ -1,406 +1,247 @@
-/* Урок 7.14 «Предикаты» (Куликов, гл. 1, § 3): два рисунка.
- * Рисунок 1 — операции над предикатами: P(x) ∘ Q(y) (двухместный, таблица наборов) и P(x) ∘ Q(x) (одноместный).
- * Рисунок 2 — логическое следствие и равносильность одноместных предикатов перебором по конечной области. */
+/* Урок 7.14 «Алгебры» (Куликов, гл. 3, § 2): два рисунка.
+ * Рисунок 1 «hom-mod» — отображение h(x) = k·x mod m алгебры ⟨Z_n, +, 0⟩ в ⟨Z_m, +, 0⟩: гомоморфизм ли оно,
+ *   какого вида (моно-, эпи-, изоморфизм), какую конгруэнцию порождает (теорема 2.12) и почему образ
+ *   изоморфен фактор-алгебре (упражнение 10).
+ * Рисунок 2 «subalg-gen» — подалгебра, порожденная множеством M, в ⟨Z_n, +⟩, ⟨Z_n, +, 0⟩, ⟨Z_n, ·⟩, ⟨Z_n, ·, 1⟩. */
 (function () {
   'use strict';
   const F = MC.fig;
   const S = MC.svg;
-  const H = MC.h;
 
+  const fmt = (v) => MC.util.fmt(v, 0);
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      title1: 'Операции над предикатами: $P(x) \\circ Q(y)$ и $P(x) \\circ Q(x)$',
-      title2: 'Логическое следствие и равносильность: перебор по области',
-      opLabel: 'операция',
-      modeLabel: 'переменные',
-      mode2: 'разные: $x$ и $y$',
-      mode1: 'одна: $x$',
-      T: 'И',
-      F: 'Л',
-      sets: 'наборов',
-      trueSets: 'значение И',
-      kind: 'вид предиката',
-      kTrue: 'тождественно истинный',
-      kSat: 'выполнимый',
-      kFalse: 'тождественно ложный',
-      yes: 'да',
-      no: 'нет',
-      aria1: 'Таблица истинностных значений предиката',
-      cellAria: (s) => 'Набор ' + s,
-      p: {
-        prime: '$x$ — простое',
-        even: '$x$ — четное',
-        lt5: '$x < 5$',
-        div3: '$x$ кратно 3',
-      },
-      plain: { prime: 'простое', even: 'четное', lt5: 'меньше 5', div3: 'кратно 3' },
-      intro1two: (n) => 'Двухместный предикат от $x$ и $y$: в $x$ и $y$ подставляют значения независимо, наборов $(a; b)$ — ' + n + '. ',
-      intro1one: (n) => 'Одноместный предикат от $x$: в оба предиката подставляют одно и то же число, наборов — ' + n + '. ',
-      count: (k, n) => 'Значение И — на ' + k + ' из ' + n + '. ',
-      hint1: 'Нажмите на клетку — разберу набор.',
-      cell2: (a, b, pa, qb, op, r) => 'Набор $(' + a + '; ' + b + ')$: $P(' + a + ')$ — ' + pa + ', $Q(' + b + ')$ — ' + qb + ', значит, ' + op + ' — ' + r + '. ',
-      cell1: (a, pa, qa, op, r) => 'Значение $x = ' + a + '$: $P(' + a + ')$ — ' + pa + ', $Q(' + a + ')$ — ' + qa + ', значит, ' + op + ' — ' + r + '. ',
-      domain1: 'Область допустимых значений: натуральные числа от 0 до 9.',
-      aLabel: '$A(x)$',
-      bLabel: '$B(x)$',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      eqv: '$A \\equiv B$',
-      kindA: 'вид $A$',
-      kindB: 'вид $B$',
-      q: {
-        even: '$2 \\mid x$',
-        m4: '$4 \\mid x$',
-        m3: '$3 \\mid x$',
-        m6: '$6 \\mid x$',
-        pos: '$x > 0$',
-        sq: '$x^2 > 0$',
-        quad: '$x^2 - 5x + 6 = 0$',
-        never: '$x + 1 = x$',
-        always: '$x^2 \\geqslant 0$',
-      },
-      entOk: (a, b) => b + ' — логическое следствие ' + a + ': каждое $x$, где ' + a + ' истинно, удовлетворяет и ' + b + '. ',
-      entNo: (a, b, x) => b + ' не следует из ' + a + ': при $x = ' + x + '$ предикат ' + a + ' истинен, а ' + b + ' ложен. ',
-      eqOk: 'Предикаты равносильны: значения совпадают на всех наборах. ',
-      eqNo: 'Предикаты не равносильны. ',
-      domain2: 'Область — целые числа от −12 до 12. Для этих предикатов ответы те же, что и на всём $\\mathbf{Z}$: контрпримеры, если они есть на $\\mathbf{Z}$, есть и здесь.',
-      rowX: 'x',
+      t1: 'Гомоморфизм $h(x) = kx \\bmod m$ из $\\langle \\mathbf{Z}_n, +, 0\\rangle$ в $\\langle \\mathbf{Z}_m, +, 0\\rangle$',
+      t2: 'Подалгебра, порожденная множеством $M$',
+      n: 'область: $n$', m: 'образы: $m$', k: 'множитель $k$',
+      hom: 'гомоморфизм', kind: 'вид', classes: 'классов ядра', image: '$|\\mathrm{Im}|$',
+      yes: 'да', no: 'нет', none: '—',
+      mono: 'мономорфизм', epi: 'эпиморфизм', iso: 'изоморфизм', auto: 'автоморфизм', endo: 'эндоморфизм', plain: 'гомоморфизм',
+      aria1: 'Стрелки отображения h из Z_n в Z_m',
+      bad: (x, y, l, r, n, m) => 'Не гомоморфизм: h((' + x + ' + ' + y + ') mod ' + n + ') = ' + l + ', а (h(' + x + ') + h(' + y + ')) mod ' + m + ' = ' + r + '. Сложение сохраняется, только если m делит k·n. ',
+      good: (pairs) => 'Гомоморфизм: для всех ' + pairs + ' пар h(x + y) = h(x) + h(y), и h(0) = 0 — выделенный элемент переходит в выделенный. ',
+      kern: (cls) => 'Ядро (x R y ⇔ h(x) = h(y)) разбивает Zₙ на классы ' + cls + ' — это конгруэнция (теорема 2.12). ',
+      iso10: (c, i) => 'Классов ' + c + ', образ из ' + i + ' элементов: фактор-алгебра изоморфна образу (упражнение 10).',
+      opLabel: 'Алгебра',
+      tapHint: 'Нажимайте на элементы, чтобы добавить их в M или убрать. ',
+      aria2: 'Элементы Z_n по кругу; выбранные — множество M',
+      gen: (M, B, steps) => 'M = ' + M + '. Порожденная подалгебра: ' + B + ' (замыкание за ' + MC.i18n.count(steps, { ru: ['шаг', 'шага', 'шагов'] }, 'ru') + '). ',
+      empty: 'M пусто и в алгебре нет нульместных операций: замыкание пусто, подалгебры нет — подалгебра по определению непуста. ',
+      emptyC: (c) => 'M пусто, но нульместная операция выделяет ' + c + ': порожденная подалгебра состоит из того, что получается из ' + c + '. ',
+      whole: 'Порождено всё Zₙ: M — система образующих всей алгебры.',
+      part: (k, n) => 'Собственная подалгебра: ' + k + ' элементов из ' + n + '. Добавьте в M элемент вне нее — подалгебра вырастет.',
+      size: 'размер', closed: 'шагов',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      title1: 'Operations on predicates: $P(x) \\circ Q(y)$ and $P(x) \\circ Q(x)$',
-      title2: 'Logical consequence and equivalence: checking every value',
-      opLabel: 'operation',
-      modeLabel: 'variables',
-      mode2: 'different: $x$ and $y$',
-      mode1: 'one: $x$',
-      T: 'T',
-      F: 'F',
-      sets: 'tuples',
-      trueSets: 'value T',
-      kind: 'kind of predicate',
-      kTrue: 'identically true',
-      kSat: 'satisfiable',
-      kFalse: 'identically false',
-      yes: 'yes',
-      no: 'no',
-      aria1: 'Truth table of the predicate',
-      cellAria: (s) => 'Tuple ' + s,
-      p: { prime: '$x$ is prime', even: '$x$ is even', lt5: '$x < 5$', div3: '$x$ is a multiple of 3' },
-      plain: { prime: 'prime', even: 'even', lt5: 'less than 5', div3: 'multiple of 3' },
-      intro1two: (n) => 'A two-place predicate in $x$ and $y$: values are substituted for $x$ and $y$ independently; there are ' + n + ' tuples $(a, b)$. ',
-      intro1one: (n) => 'A one-place predicate in $x$: the same number is substituted into both predicates; there are ' + n + ' values. ',
-      count: (k, n) => 'Value T on ' + k + ' of ' + n + '. ',
-      hint1: 'Click a cell to see that tuple explained.',
-      cell2: (a, b, pa, qb, op, r) => 'Tuple $(' + a + ', ' + b + ')$: $P(' + a + ')$ is ' + pa + ', $Q(' + b + ')$ is ' + qb + ', so ' + op + ' is ' + r + '. ',
-      cell1: (a, pa, qa, op, r) => 'Value $x = ' + a + '$: $P(' + a + ')$ is ' + pa + ', $Q(' + a + ')$ is ' + qa + ', so ' + op + ' is ' + r + '. ',
-      domain1: 'Domain: natural numbers from 0 to 9.',
-      aLabel: '$A(x)$',
-      bLabel: '$B(x)$',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      eqv: '$A \\equiv B$',
-      kindA: 'kind of $A$',
-      kindB: 'kind of $B$',
-      q: {
-        even: '$2 \\mid x$', m4: '$4 \\mid x$', m3: '$3 \\mid x$', m6: '$6 \\mid x$', pos: '$x > 0$', sq: '$x^2 > 0$',
-        quad: '$x^2 - 5x + 6 = 0$', never: '$x + 1 = x$', always: '$x^2 \\geqslant 0$',
-      },
-      entOk: (a, b) => b + ' is a logical consequence of ' + a + ': every $x$ satisfying ' + a + ' also satisfies ' + b + '. ',
-      entNo: (a, b, x) => b + ' does not follow from ' + a + ': at $x = ' + x + '$ the predicate ' + a + ' is true and ' + b + ' is false. ',
-      eqOk: 'The predicates are equivalent: their values agree on every tuple. ',
-      eqNo: 'The predicates are not equivalent. ',
-      domain2: 'Domain: integers from −12 to 12. For these predicates the answers are the same as on all of $\\mathbf{Z}$: every counterexample on $\\mathbf{Z}$ has a twin here.',
-      rowX: 'x',
+      t1: 'Homomorphism $h(x) = kx \\bmod m$ from $\\langle \\mathbf{Z}_n, +, 0\\rangle$ into $\\langle \\mathbf{Z}_m, +, 0\\rangle$',
+      t2: 'Subalgebra generated by a set $M$',
+      n: 'domain: $n$', m: 'images: $m$', k: 'multiplier $k$',
+      hom: 'homomorphism', kind: 'kind', classes: 'kernel classes', image: '$|\\mathrm{Im}|$',
+      yes: 'yes', no: 'no', none: '—',
+      mono: 'monomorphism', epi: 'epimorphism', iso: 'isomorphism', auto: 'automorphism', endo: 'endomorphism', plain: 'homomorphism',
+      aria1: 'Arrows of the map h from Z_n to Z_m',
+      bad: (x, y, l, r, n, m) => 'Not a homomorphism: h((' + x + ' + ' + y + ') mod ' + n + ') = ' + l + ', but (h(' + x + ') + h(' + y + ')) mod ' + m + ' = ' + r + '. Addition is preserved only if m divides k·n. ',
+      good: (pairs) => 'Homomorphism: for all ' + pairs + ' pairs h(x + y) = h(x) + h(y), and h(0) = 0 — the distinguished element goes to the distinguished element. ',
+      kern: (cls) => 'The kernel (x R y ⇔ h(x) = h(y)) splits Zₙ into the classes ' + cls + ' — this is a congruence (Theorem 2.12). ',
+      iso10: (c, i) => MC.i18n.count(c, { en: ['class', 'classes'] }, 'en') + ', an image of ' + MC.i18n.count(i, { en: ['element', 'elements'] }, 'en') + ': the quotient algebra is isomorphic to the image (Exercise 10).',
+      opLabel: 'Algebra',
+      tapHint: 'Tap the elements to add them to M or remove them. ',
+      aria2: 'Elements of Z_n on a circle; the selected ones form the set M',
+      gen: (M, B, steps) => 'M = ' + M + '. Generated subalgebra: ' + B + ' (closure in ' + MC.i18n.count(steps, { en: ['step', 'steps'] }, 'en') + '). ',
+      empty: 'M is empty and the algebra has no nullary operations: the closure is empty, so there is no subalgebra — a subalgebra is non-empty by definition. ',
+      emptyC: (c) => 'M is empty, but the nullary operation distinguishes ' + c + ': the generated subalgebra consists of what can be obtained from ' + c + '. ',
+      whole: 'All of Zₙ is generated: M is a system of generators of the whole algebra.',
+      part: (k, n) => 'A proper subalgebra: ' + k + ' of ' + n + ' elements. Add an element outside it to M and the subalgebra will grow.',
+      size: 'size', closed: 'steps',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      title1: 'Predikatlar ustida amallar: $P(x) \\circ Q(y)$ va $P(x) \\circ Q(x)$',
-      title2: 'Mantiqiy natija va teng kuchlilik: sohani to‘liq tekshirish',
-      opLabel: 'amal',
-      modeLabel: 'o‘zgaruvchilar',
-      mode2: 'har xil: $x$ va $y$',
-      mode1: 'bitta: $x$',
-      T: 'R',
-      F: 'Y',
-      sets: 'to‘plamlar',
-      trueSets: 'qiymati R',
-      kind: 'predikat turi',
-      kTrue: 'aynan rost',
-      kSat: 'bajariladigan',
-      kFalse: 'aynan yolg‘on',
-      yes: 'ha',
-      no: 'yo‘q',
-      aria1: 'Predikatning rostlik jadvali',
-      cellAria: (s) => 'To‘plam ' + s,
-      p: { prime: '$x$ — tub', even: '$x$ — juft', lt5: '$x < 5$', div3: '$x$ 3 ga karrali' },
-      plain: { prime: 'tub', even: 'juft', lt5: '5 dan kichik', div3: '3 ga karrali' },
-      intro1two: (n) => '$x$ va $y$ dan ikki o‘rinli predikat: $x$ va $y$ o‘rniga qiymatlar mustaqil qo‘yiladi, $(a; b)$ to‘plamlar soni — ' + n + '. ',
-      intro1one: (n) => '$x$ dan bir o‘rinli predikat: ikkala predikatga bir xil son qo‘yiladi, qiymatlar soni — ' + n + '. ',
-      count: (k, n) => 'Qiymati R — ' + n + ' tadan ' + k + ' tasida. ',
-      hint1: 'Katakni bosing — to‘plamni tahlil qilaman.',
-      cell2: (a, b, pa, qb, op, r) => '$(' + a + '; ' + b + ')$ to‘plam: $P(' + a + ')$ — ' + pa + ', $Q(' + b + ')$ — ' + qb + ', demak, ' + op + ' — ' + r + '. ',
-      cell1: (a, pa, qa, op, r) => '$x = ' + a + '$: $P(' + a + ')$ — ' + pa + ', $Q(' + a + ')$ — ' + qa + ', demak, ' + op + ' — ' + r + '. ',
-      domain1: 'Joiz qiymatlar sohasi: 0 dan 9 gacha natural sonlar.',
-      aLabel: '$A(x)$',
-      bLabel: '$B(x)$',
-      ab: '$A \\models B$',
-      ba: '$B \\models A$',
-      eqv: '$A \\equiv B$',
-      kindA: '$A$ turi',
-      kindB: '$B$ turi',
-      q: {
-        even: '$2 \\mid x$', m4: '$4 \\mid x$', m3: '$3 \\mid x$', m6: '$6 \\mid x$', pos: '$x > 0$', sq: '$x^2 > 0$',
-        quad: '$x^2 - 5x + 6 = 0$', never: '$x + 1 = x$', always: '$x^2 \\geqslant 0$',
-      },
-      entOk: (a, b) => b + ' — ' + a + ' ning mantiqiy natijasi: ' + a + ' rost bo‘lgan har bir $x$ ' + b + ' ni ham qanoatlantiradi. ',
-      entNo: (a, b, x) => b + ' predikat ' + a + ' dan kelib chiqmaydi: $x = ' + x + '$ da ' + a + ' rost, ' + b + ' esa yolg‘on. ',
-      eqOk: 'Predikatlar teng kuchli: qiymatlari barcha to‘plamlarda bir xil. ',
-      eqNo: 'Predikatlar teng kuchli emas. ',
-      domain2: 'Soha — −12 dan 12 gacha butun sonlar. Bu predikatlar uchun javoblar butun $\\mathbf{Z}$ dagidek: $\\mathbf{Z}$ dagi har bir kontrmisolning bu yerda ham o‘xshashi bor.',
-      rowX: 'x',
+      t1: '$\\langle \\mathbf{Z}_n, +, 0\\rangle$ dan $\\langle \\mathbf{Z}_m, +, 0\\rangle$ ga $h(x) = kx \\bmod m$ gomomorfizm',
+      t2: '$M$ to‘plam hosil qilgan qism algebra',
+      n: 'soha: $n$', m: 'obrazlar: $m$', k: 'ko‘paytuvchi $k$',
+      hom: 'gomomorfizm', kind: 'turi', classes: 'yadro sinflari', image: '$|\\mathrm{Im}|$',
+      yes: 'ha', no: 'yo‘q', none: '—',
+      mono: 'monomorfizm', epi: 'epimorfizm', iso: 'izomorfizm', auto: 'avtomorfizm', endo: 'endomorfizm', plain: 'gomomorfizm',
+      aria1: 'Z_n dan Z_m ga h akslantirish strelkalari',
+      bad: (x, y, l, r, n, m) => 'Gomomorfizm emas: h((' + x + ' + ' + y + ') mod ' + n + ') = ' + l + ', lekin (h(' + x + ') + h(' + y + ')) mod ' + m + ' = ' + r + '. Qo‘shish faqat m soni k·n ni bo‘lsa saqlanadi. ',
+      good: (pairs) => 'Gomomorfizm: barcha ' + pairs + ' juftlik uchun h(x + y) = h(x) + h(y), va h(0) = 0 — ajratilgan element ajratilgan elementga o‘tadi. ',
+      kern: (cls) => 'Yadro (x R y ⇔ h(x) = h(y)) Zₙ ni ' + cls + ' sinflarga ajratadi — bu kongruensiya (2.12-teorema). ',
+      iso10: (c, i) => 'Sinflar ' + c + ' ta, obraz ' + i + ' ta elementdan iborat: faktor-algebra obrazga izomorf (10-mashq).',
+      opLabel: 'Algebra',
+      tapHint: 'Elementlarni M ga qo‘shish yoki olib tashlash uchun ularni bosing. ',
+      aria2: 'Z_n elementlari aylana bo‘ylab; tanlanganlari — M to‘plam',
+      gen: (M, B, steps) => 'M = ' + M + '. Hosil qilingan qism algebra: ' + B + ' (yopilma ' + steps + ' qadamda). ',
+      empty: 'M bo‘sh va algebrada nol o‘rinli amallar yo‘q: yopilma bo‘sh, qism algebra yo‘q — ta’rifga ko‘ra qism algebra bo‘sh emas. ',
+      emptyC: (c) => 'M bo‘sh, lekin nol o‘rinli amal ' + c + ' ni ajratadi: hosil qilingan qism algebra ' + c + ' dan olinadigan elementlardan iborat. ',
+      whole: 'Butun Zₙ hosil qilindi: M — butun algebraning yasovchilar sistemasi.',
+      part: (k, n) => 'Xos qism algebra: ' + n + ' ta elementdan ' + k + ' tasi. M ga undan tashqaridagi elementni qo‘shing — qism algebra kattalashadi.',
+      size: 'o‘lchami', closed: 'qadamlar',
     },
   });
 
-  /* ---------- предикаты и операции (без DOM: проверяются в node) ---------- */
-  const isPrime = (n) => {
-    if (n < 2) return false;
-    for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
-    return true;
-  };
   const mod = (a, n) => ((a % n) + n) % n;
-  const P1 = {
-    prime: isPrime,
-    even: (x) => mod(x, 2) === 0,
-    lt5: (x) => x < 5,
-    div3: (x) => mod(x, 3) === 0,
-  };
-  const OPS = {
-    and: { label: '$\\wedge$', f: (p, q) => p && q, tex: (a, b) => a + ' \\wedge ' + b },
-    or: { label: '$\\vee$', f: (p, q) => p || q, tex: (a, b) => a + ' \\vee ' + b },
-    imp: { label: '$\\to$', f: (p, q) => !p || q, tex: (a, b) => a + ' \\to ' + b },
-    eqv: { label: '$\\leftrightarrow$', f: (p, q) => p === q, tex: (a, b) => a + ' \\leftrightarrow ' + b },
-    not: { label: '$\\rceil P$', f: (p) => !p, tex: (a) => '\\rceil ' + a },
-  };
-  const Q2 = {
-    even: (x) => mod(x, 2) === 0,
-    m4: (x) => mod(x, 4) === 0,
-    m3: (x) => mod(x, 3) === 0,
-    m6: (x) => mod(x, 6) === 0,
-    pos: (x) => x > 0,
-    sq: (x) => x * x > 0,
-    quad: (x) => x * x - 5 * x + 6 === 0,
-    never: (x) => x + 1 === x,
-    always: (x) => x * x >= 0,
-  };
-  const D1 = [...Array(10).keys()];
-  const D2 = [];
-  for (let x = -12; x <= 12; x++) D2.push(x);
+  const setText = (arr) => '{' + arr.join(', ') + '}';
 
-  /** Вид предиката по списку его значений: 'true' | 'sat' | 'false'. */
-  const kindOf = (vals) => (vals.every(Boolean) ? 'true' : vals.some(Boolean) ? 'sat' : 'false');
-  /** Первый x, где A истинно, а B ложно (контрпример к A ⊨ B), или null. */
-  const counter = (A, B, dom) => {
-    const x = dom.find((v) => A(v) && !B(v));
-    return x === undefined ? null : x;
-  };
-
-  const num = (x) => (x < 0 ? '−' + -x : String(x));
-  const TF = (b) => (b ? T.T : T.F);
-
-  /** Рисует строки-таблицы: rows [{label, vals[], cls?}] над значениями dom; блоки по k столбцов, чтобы читалось на телефоне. */
-  function rowTable(dom, rows, width, opts = {}) {
-    const LW = opts.labelW || 92;
-    const minC = 26;
-    const maxC = 40;
-    const fit = Math.max(5, Math.min(dom.length, Math.floor((width - LW) / minC)));
-    const blocks = Math.ceil(dom.length / fit);
-    const per = Math.ceil(dom.length / blocks); // поровну по блокам, без «хвоста» из одного столбца
-    const C = Math.min(maxC, Math.floor((width - LW) / Math.min(per, dom.length)));
-    const RH = 30;
-    const gap = 14;
-    const blockH = RH * (rows.length + 1);
-    const W = LW + C * Math.min(per, dom.length);
-    const Hh = blocks * blockH + (blocks - 1) * gap;
-    const svg = S('svg', { class: 'pl pred-rows', viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': opts.aria || '' });
-    svg.style.maxWidth = W + 'px';
-    for (let b = 0; b < blocks; b++) {
-      const y0 = b * (blockH + gap);
-      const part = dom.slice(b * per, (b + 1) * per);
-      svg.appendChild(S('text', { class: 'cv ch', x: 6, y: y0 + RH / 2, style: 'text-anchor: start; font-size: 14px; font-style: italic' }, T.rowX));
-      part.forEach((v, j) => svg.appendChild(S('text', { class: 'cv ch', x: LW + C * j + C / 2, y: y0 + RH / 2, style: 'font-size: 13px' }, num(v))));
-      rows.forEach((r, i) => {
-        const y = y0 + RH * (i + 1);
-        svg.appendChild(S('text', { class: 'cv', x: 6, y: y + RH / 2, style: 'text-anchor: start; font-size: 14px' }, r.label));
-        part.forEach((v, j) => {
-          const k = b * per + j;
-          const on = r.vals[k];
-          const rect = S('rect', { class: 'cell', x: LW + C * j + 1.5, y: y + 1.5, width: C - 3, height: RH - 3, rx: 3 });
-          if (on) rect.style.fill = r.warm ? 'var(--warm-soft)' : 'var(--accent-soft)';
-          if (r.bad && r.bad[k]) rect.classList.add('bad');
-          svg.appendChild(rect);
-          const t = S('text', { class: 'cv', x: LW + C * j + C / 2, y: y + RH / 2, style: 'font-size: 14px' }, TF(on));
-          if (on) t.style.fill = r.warm ? 'var(--warm)' : 'var(--accent)';
-          else t.style.fill = 'var(--fg4)';
-          svg.appendChild(t);
-        });
-      });
-    }
-    return svg;
+  /** Анализ h(x) = kx mod m как отображения Z_n → Z_m. */
+  function analyseHom(n, m, k) {
+    const h = (x) => mod(k * x, m);
+    let bad = null;
+    for (let x = 0; x < n && !bad; x++) for (let y = 0; y < n && !bad; y++) if (h(mod(x + y, n)) !== mod(h(x) + h(y), m)) bad = [x, y];
+    const img = [...new Set([...Array(n).keys()].map(h))].sort((a, b) => a - b);
+    const classes = img.map((v) => [...Array(n).keys()].filter((x) => h(x) === v));
+    return { h, bad, img, classes, inj: img.length === n, surj: img.length === m };
   }
 
-  function labeled(label, el) {
-    return H('div', { class: 'row' }, H('span', null, F.rich(label)), el);
-  }
-
-  /* ---------- Рисунок 1: операции над предикатами ---------- */
-  MC.widget('pred-ops', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
-    const st = { p: cfg.p || 'prime', q: cfg.q || 'even', op: cfg.op || 'and', mode: cfg.mode || 'two', sel: null };
-    const keys = Object.keys(P1);
-    const pSeg = F.seg(keys.map((k) => ({ value: k, label: T.p[k] })), st.p, (v) => { st.p = v; st.sel = null; draw(); }, 'P(x)');
-    const opSeg = F.seg(Object.keys(OPS).map((k) => ({ value: k, label: OPS[k].label })), st.op, (v) => { st.op = v; st.sel = null; draw(); }, T.opLabel);
-    const mSeg = F.seg([{ value: 'two', label: T.mode2 }, { value: 'one', label: T.mode1 }], st.mode, (v) => { st.mode = v; st.sel = null; rebuildQ(); draw(); }, T.modeLabel);
-    const qWrap = H('div', { class: 'row' });
-    function rebuildQ() {
-      const v = st.mode === 'two' ? 'y' : 'x';
-      const s = F.seg(keys.map((k) => ({ value: k, label: T.p[k].replace(/\$x/g, '$' + v) })), st.q, (val) => { st.q = val; st.sel = null; draw(); }, 'Q');
-      qWrap.replaceChildren(H('span', null, F.rich('$Q(' + v + ')$:')), s.el);
-    }
-    rebuildQ();
-    fig.controls.append(labeled('$P(x)$:', pSeg.el), qWrap, labeled(T.opLabel + ':', opSeg.el), labeled(T.modeLabel + ':', mSeg.el));
-    const ro = F.readout(fig.readout, [
-      { key: 'n', label: T.sets },
-      { key: 'k', label: T.trueSets },
-      { key: 'kind', label: T.kind },
-    ]);
+  MC.widget('hom-mod', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t1 });
+    const st = { n: cfg.n || 6, m: cfg.m || 3, k: cfg.k || 1 };
+    const sl = (key, label, min, max) => F.slider({ label, min, max, step: 1, value: st[key], fmt: (v) => fmt(Math.round(v)), oninput: (v) => { st[key] = Math.round(v); draw(); } });
+    fig.controls.append(sl('n', T.n, 2, 12).el, sl('m', T.m, 2, 12).el, sl('k', T.k, 0, 11).el);
+    const ro = F.readout(fig.readout, [{ key: 'hom', label: T.hom }, { key: 'kind', label: T.kind }, { key: 'cls', label: T.classes }, { key: 'img', label: T.image }]);
     let svg = null;
-
-    const opTex = (a, b) => OPS[st.op].tex('P(' + a + ')', 'Q(' + b + ')');
-
     function draw() {
-      const P = P1[st.p];
-      const Q = P1[st.q];
-      const f = OPS[st.op].f;
+      const { n, m, k } = st;
+      const r = analyseHom(n, m, k);
+      const W = 360;
+      const rows = Math.max(n, m);
+      const step = 30;
+      const H = rows * step + 40;
       if (svg) svg.remove();
-      const width = Math.max(300, Math.min(720, fig.plot.clientWidth || 600));
-      let vals;
-      if (st.mode === 'two') {
-        const N = D1.length;
-        const C = 40;
-        const size = C * (N + 1);
-        svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.aria1 });
-        svg.style.maxWidth = size + 'px';
-        svg.appendChild(S('text', { class: 'cv corner', x: C / 2, y: C / 2, style: 'font-size: 13px' }, 'x\\y'));
-        vals = [];
-        D1.forEach((a, i) => {
-          const hy = S('text', { class: 'cv ch', x: C * (i + 1) + C / 2, y: C / 2 }, String(a));
-          if (Q(a)) hy.style.fill = 'var(--warm)';
-          svg.appendChild(hy);
-          const hx = S('text', { class: 'cv ch', x: C / 2, y: C * (i + 1) + C / 2 }, String(a));
-          if (P(a)) hx.style.fill = 'var(--warm)';
-          svg.appendChild(hx);
+      svg = S('svg', { class: 'pl', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': T.aria1 });
+      svg.style.maxWidth = W + 'px';
+      svg.style.display = 'block';
+      svg.style.margin = '0 auto';
+      const xL = 70;
+      const xR = W - 70;
+      const yL = (i) => 30 + i * step + (rows - n) * step / 2;
+      const yR = (i) => 30 + i * step + (rows - m) * step / 2;
+      svg.appendChild(S('text', { class: 'lbl ink', x: xL, y: 14, 'text-anchor': 'middle' }, 'Zₙ, n = ' + fmt(n)));
+      svg.appendChild(S('text', { class: 'lbl ink', x: xR, y: 14, 'text-anchor': 'middle' }, 'Zₘ, m = ' + fmt(m)));
+      const palette = ['var(--accent)', 'var(--warm)', 'var(--teal)', 'var(--fg3)'];
+      const colorOf = (v) => palette[r.img.indexOf(v) % palette.length];
+      for (let x = 0; x < n; x++) {
+        const v = r.h(x);
+        svg.appendChild(S('line', { x1: xL + 16, y1: yL(x), x2: xR - 16, y2: yR(v), style: 'stroke:' + (r.bad ? 'var(--fg4)' : colorOf(v)) + ';stroke-width:1.6' }));
+      }
+      if (r.bad) {
+        const [x, y] = r.bad;
+        [x, y, mod(x + y, n)].forEach((z) => svg.appendChild(S('circle', { cx: xL, cy: yL(z), r: 14, style: 'fill:none;stroke:var(--warm);stroke-width:2' })));
+      }
+      for (let x = 0; x < n; x++) svg.appendChild(S('text', { class: 'cv', x: xL, y: yL(x), style: r.bad ? '' : 'fill:' + colorOf(r.h(x)) }, String(x)));
+      for (let y = 0; y < m; y++) svg.appendChild(S('text', { class: 'cv' + (r.img.includes(y) ? '' : ' ch'), x: xR, y: yR(y) }, String(y)));
+      fig.plot.appendChild(svg);
+
+      if (r.bad) {
+        const [x, y] = r.bad;
+        ro.set('hom', T.no, 'warm');
+        ro.set('kind', T.none);
+        ro.set('cls', T.none);
+        ro.set('img', fmt(r.img.length));
+        fig.note.textContent = T.bad(x, y, r.h(mod(x + y, n)), mod(r.h(x) + r.h(y), m), n, m);
+        return;
+      }
+      let kind = T.plain;
+      if (r.inj && r.surj) kind = n === m ? T.auto : T.iso;
+      else if (r.inj) kind = T.mono;
+      else if (r.surj) kind = T.epi;
+      else if (n === m) kind = T.endo;
+      ro.set('hom', T.yes, 'accent');
+      ro.set('kind', kind, 'accent');
+      ro.set('cls', fmt(r.classes.length));
+      ro.set('img', fmt(r.img.length));
+      const cls = r.classes.map(setText).join(', ');
+      fig.note.textContent = T.good(fmt(n * n)) + T.kern(cls) + T.iso10(r.classes.length, r.img.length);
+    }
+    draw();
+  });
+
+  /* ---------- Рисунок 2: порожденная подалгебра ---------- */
+  const ALG = {
+    add: { label: '$\\langle \\mathbf{Z}_n, +\\rangle$', f: (a, b, n) => mod(a + b, n), c: null },
+    add0: { label: '$\\langle \\mathbf{Z}_n, +, 0\\rangle$', f: (a, b, n) => mod(a + b, n), c: 0 },
+    mul: { label: '$\\langle \\mathbf{Z}_n, \\cdot\\rangle$', f: (a, b, n) => mod(a * b, n), c: null },
+    mul1: { label: '$\\langle \\mathbf{Z}_n, \\cdot, 1\\rangle$', f: (a, b, n) => mod(a * b, n), c: 1 },
+  };
+
+  /** Замыкание множества M относительно бинарной операции f и константы c: наименьшее замкнутое множество ⊇ M. */
+  function closure(M, n, alg) {
+    const B = new Set(M);
+    if (alg.c !== null) B.add(alg.c % n);
+    let steps = 0;
+    for (;;) {
+      const add = [];
+      for (const a of B) for (const b of B) {
+        const v = alg.f(a, b, n);
+        if (!B.has(v) && !add.includes(v)) add.push(v);
+      }
+      if (!add.length) break;
+      add.forEach((v) => B.add(v));
+      steps++;
+    }
+    return { B: [...B].sort((a, b) => a - b), steps };
+  }
+
+  MC.widget('subalg-gen', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t2 });
+    const st = { op: cfg.op || 'add', n: cfg.n || 12, M: new Set(cfg.M || [8]) };
+    const opSeg = F.seg(Object.keys(ALG).map((k) => ({ value: k, label: ALG[k].label })), st.op, (v) => { st.op = v; draw(); }, T.opLabel);
+    const nS = F.slider({ label: '$n$', min: 2, max: 12, step: 1, value: st.n, fmt: (v) => fmt(Math.round(v)), oninput: (v) => {
+      st.n = Math.round(v);
+      st.M = new Set([...st.M].filter((x) => x < st.n));
+      draw();
+    } });
+    fig.controls.append(opSeg.el, nS.el);
+    const ro = F.readout(fig.readout, [{ key: 'size', label: T.size }, { key: 'steps', label: T.closed }]);
+    let svg = null;
+    function draw() {
+      const n = st.n;
+      const alg = ALG[st.op];
+      const M = [...st.M].sort((a, b) => a - b);
+      const { B, steps } = closure(M, n, alg);
+      const W = 320;
+      const R = 120;
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + W + ' ' + W, role: 'img', 'aria-label': T.aria2 });
+      svg.style.maxWidth = W + 'px';
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        const x = W / 2 + R * Math.cos(ang);
+        const y = W / 2 + R * Math.sin(ang);
+        const inB = B.includes(i);
+        const inM = st.M.has(i);
+        const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-pressed': String(inM), 'aria-label': String(i) });
+        g.appendChild(S('circle', { cx: x, cy: y, r: 19, style: 'fill:' + (inB ? 'var(--accent-soft)' : 'var(--bg2)') + ';stroke:' + (inM ? 'var(--accent)' : inB ? 'var(--accent-line)' : 'var(--line)') + ';stroke-width:' + (inM ? 3 : 1.5) }));
+        g.appendChild(S('text', { class: 'cv', x, y, style: inB ? 'fill:var(--accent)' : '' }, String(i)));
+        const toggle = () => {
+          if (st.M.has(i)) st.M.delete(i);
+          else st.M.add(i);
+          draw();
+        };
+        g.addEventListener('click', toggle);
+        g.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggle();
+          }
         });
-        D1.forEach((a, i) => D1.forEach((b, j) => {
-          const r = st.op === 'not' ? f(P(a)) : f(P(a), Q(b));
-          vals.push(r);
-          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria('(' + a + '; ' + b + ')') });
-          const on = st.sel && st.sel[0] === a && st.sel[1] === b;
-          const rect = S('rect', { class: 'cell' + (on ? ' on' : ''), x: C * (j + 1) + 2, y: C * (i + 1) + 2, width: C - 4, height: C - 4, rx: 4 });
-          if (r) rect.style.fill = 'var(--accent-soft)';
-          g.appendChild(rect);
-          const t = S('text', { class: 'cv', x: C * (j + 1) + C / 2, y: C * (i + 1) + C / 2, style: 'font-size: 15px' }, TF(r));
-          t.style.fill = r ? 'var(--accent)' : 'var(--fg4)';
-          g.appendChild(t);
-          const pick = () => { st.sel = [a, b]; draw(); };
-          g.addEventListener('click', pick);
-          g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
-          svg.appendChild(g);
-        }));
-      } else {
-        vals = D1.map((a) => (st.op === 'not' ? f(P(a)) : f(P(a), Q(a))));
-        const rows = [
-          { label: 'P(x)', vals: D1.map(P), warm: true },
-          { label: 'Q(x)', vals: D1.map(Q), warm: true },
-          { label: st.op === 'not' ? '⌉P(x)' : 'P ' + { and: '∧', or: '∨', imp: '→', eqv: '↔' }[st.op] + ' Q', vals },
-        ];
-        svg = rowTable(D1, rows, width, { aria: T.aria1, labelW: 70 });
+        svg.appendChild(g);
       }
       fig.plot.appendChild(svg);
-      const k = vals.filter(Boolean).length;
-      const kind = kindOf(vals);
-      ro.set('n', String(vals.length));
-      ro.set('k', String(k), k ? 'accent' : 'warm');
-      ro.set('kind', kind === 'true' ? T.kTrue : kind === 'sat' ? T.kSat : T.kFalse, kind === 'false' ? 'warm' : 'accent');
-      let s = (st.mode === 'two' ? T.intro1two(vals.length) : T.intro1one(vals.length)) + T.count(k, vals.length);
-      if (st.mode === 'two' && st.sel) {
-        const [a, b] = st.sel;
-        const r = st.op === 'not' ? f(P(a)) : f(P(a), Q(b));
-        s += T.cell2(a, b, TF(P(a)), TF(Q(b)), '$' + opTex(a, b) + '$', TF(r));
-      } else if (st.mode === 'two') s += T.hint1 + ' ';
-      s += T.domain1;
-      fig.note.replaceChildren(F.rich(s));
+      ro.set('size', B.length ? fmt(B.length) + ' / ' + fmt(n) : T.none, B.length ? 'accent' : 'warm');
+      ro.set('steps', fmt(steps));
+      let s = T.tapHint;
+      if (!B.length) s += T.empty;
+      else {
+        if (!M.length) s += T.emptyC(alg.c % n);
+        s += T.gen(setText(M), setText(B), steps);
+        s += B.length === n ? T.whole : T.part(fmt(B.length), fmt(n));
+      }
+      fig.note.textContent = s;
     }
-    let tm = null;
-    window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(draw, 150); });
     draw();
   });
 
-  /* ---------- Рисунок 2: следствие и равносильность ---------- */
-  MC.widget('pred-entail', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
-    const st = { a: cfg.a || 'm4', b: cfg.b || 'even' };
-    const keys = Object.keys(Q2);
-    const aSeg = F.seg(keys.map((k) => ({ value: k, label: T.q[k] })), st.a, (v) => { st.a = v; draw(); }, 'A(x)');
-    const bSeg = F.seg(keys.map((k) => ({ value: k, label: T.q[k] })), st.b, (v) => { st.b = v; draw(); }, 'B(x)');
-    fig.controls.append(labeled(T.aLabel + ':', aSeg.el), labeled(T.bLabel + ':', bSeg.el));
-    const ro = F.readout(fig.readout, [
-      { key: 'ab', label: T.ab },
-      { key: 'ba', label: T.ba },
-      { key: 'eq', label: T.eqv },
-      { key: 'ka', label: T.kindA },
-      { key: 'kb', label: T.kindB },
-    ]);
-    let svg = null;
-    const kindName = (k) => (k === 'true' ? T.kTrue : k === 'sat' ? T.kSat : T.kFalse);
-
-    function draw() {
-      const A = Q2[st.a];
-      const B = Q2[st.b];
-      const av = D2.map(A);
-      const bv = D2.map(B);
-      const imp1 = D2.map((x) => !A(x) || B(x));
-      const imp2 = D2.map((x) => !B(x) || A(x));
-      const eq = D2.map((x) => A(x) === B(x));
-      if (svg) svg.remove();
-      const width = Math.max(300, Math.min(720, fig.plot.clientWidth || 600));
-      svg = rowTable(D2, [
-        { label: 'A(x)', vals: av, warm: true },
-        { label: 'B(x)', vals: bv, warm: true },
-        { label: 'A → B', vals: imp1, bad: imp1.map((v) => !v) },
-        { label: 'B → A', vals: imp2, bad: imp2.map((v) => !v) },
-        { label: 'A ↔ B', vals: eq, bad: eq.map((v) => !v) },
-      ], width, { aria: T.aria1 });
-      fig.plot.appendChild(svg);
-      const c1 = counter(A, B, D2);
-      const c2 = counter(B, A, D2);
-      ro.set('ab', c1 === null ? T.yes : T.no, c1 === null ? 'accent' : 'warm');
-      ro.set('ba', c2 === null ? T.yes : T.no, c2 === null ? 'accent' : 'warm');
-      ro.set('eq', c1 === null && c2 === null ? T.yes : T.no, c1 === null && c2 === null ? 'accent' : 'warm');
-      ro.set('ka', kindName(kindOf(av)));
-      ro.set('kb', kindName(kindOf(bv)));
-      const an = '$A(x)$';
-      const bn = '$B(x)$';
-      let s = (c1 === null ? T.entOk(an, bn) : T.entNo(an, bn, num(c1))) + (c2 === null ? T.entOk(bn, an) : T.entNo(bn, an, num(c2)));
-      s += (c1 === null && c2 === null ? T.eqOk : T.eqNo) + T.domain2;
-      fig.note.replaceChildren(F.rich(s));
-    }
-    let tm = null;
-    window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(draw, 150); });
-    draw();
-  });
-
-  /* Для проверок в node. */
-  if (typeof module !== 'undefined') module.exports = { P1, Q2, OPS, D1, D2, kindOf, counter, isPrime };
+  if (typeof module !== 'undefined') module.exports = { analyseHom, closure, ALG };
 })();

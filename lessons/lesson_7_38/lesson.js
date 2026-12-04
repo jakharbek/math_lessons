@@ -1,7 +1,8 @@
-/* Урок 7.38 «Векторные пространства со скалярным умножением» (Куликов, гл. 7, § 5):
- * рисунок 1 «Процесс ортогонализации» — шаги b₁ = c₁, проекция λ₁b₁, b₂ = c₂ − λ₁b₁ для трёх скалярных
- * умножений на плоскости (стандартное, взвешенное 2α₁β₁ + α₂β₂, вырожденное α₁β₁ − α₂β₂; теорема 5.4);
- * рисунок 2 «Разложение a = λb + x» — проекция на прямую L(b) и составляющая из L⊥ (теорема 5.6). */
+/* Урок 7.38 «Изоморфизмы векторных пространств» (Куликов, гл. 7, § 4):
+ * рисунок 1 «Координаты вектора относительно базиса» — базис на плоскости, его сетка, перетаскиваемый
+ * вектор a и его координатная строка (теорема 4.1, изоморфизм f из теоремы 4.3); рисунок 2
+ * «Зависимость многочленов по координатным строкам» — строки трёх многочленов в двух базисах, ранг
+ * матрицы строк и вывод о зависимости (следствия 4.4 и 4.5). */
 (function () {
   'use strict';
   const U = MC.util;
@@ -10,325 +11,283 @@
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      t1: 'Процесс ортогонализации',
-      t2: 'Разложение $\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$',
-      aria1: 'Плоскость: векторы c₁, c₂ и строящиеся по ним ортогональные векторы b₁, b₂',
-      aria2: 'Плоскость: прямая L(b), её ортогональное дополнение, вектор a, проекция λb и составляющая x',
-      prod: 'Умножение', std: 'стандартное', w: 'взвешенное', ind: 'вырожденное',
-      back: 'Назад', next: 'Дальше',
-      stepL: (k) => 'Шаг ' + k + ' из 3',
-      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
-      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
-      s0: 'Шаг 0: исходная система c₁, c₂. Перетаскивайте концы векторов.',
-      s1: 'Шаг 1: b₁ = c₁ — система из одного ненулевого вектора ортогональна.',
-      s2: (l) => 'Шаг 2: проекция λ₁b₁ вектора c₂ на прямую L(b₁), λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
-      s3: 'Шаг 3: b₂ = c₂ − λ₁b₁, и b₁·b₂ = 0 — ортогональный базис плоскости (следствие 5.3).',
-      skew: ' Для этого умножения ортогональные векторы на чертеже не перпендикулярны.',
-      zero1: 'c₁ = 0: процесс начинают с ненулевого вектора.',
-      degen: 'b₁·b₁ = 0: делить нельзя — умножение вырожденное (в смысле Куликова), процесс ломается.',
-      dep: 'b₂ = 0: c₂ пропорционален c₁ — система зависима, процесс дал нулевой вектор.',
-      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
-      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — разложение V = L ⊕ L⊥ (теорема 5.6).',
-      inL: ' Вектор a лежит на L: x = 0.',
-      inLp: ' Вектор a ортогонален b: λ = 0, a ∈ L⊥.',
-      bzero: 'b = 0: прямая L(b) не задана — выберите ненулевой b.',
+      t1: 'Координаты вектора относительно базиса',
+      t2: 'Зависимость многочленов по координатным строкам',
+      aria1: 'Плоскость: базисные векторы b1, b2, сетка базиса и вектор a с разложением по базису',
+      basis: 'Базис', bE: 'стандартный', bK: 'косой', bZ: 'не базис',
+      vec: 'вектор $\\boldsymbol{a}$', row: 'строка $f(\\boldsymbol{a})$', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
+      ok: (a, r) => 'a = ' + a + ' — единственное разложение по базису; координатная строка f(a) = ' + r + '.',
+      none: 'b₁ и b₂ коллинеарны — это не базис: вектор вне их прямой не раскладывается вовсе.',
+      many: 'b₁ и b₂ коллинеарны — это не базис: вектор на их прямой раскладывается бесконечным числом способов, координаты не определены.',
+      sys: 'Система', basis2: 'Базис', s: (k) => 'система ' + k,
+      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
+      poly: 'многочлен', rowH: 'координатная строка',
+      rank: 'ранг', verdict: 'вывод',
+      dep: 'зависима', indep: 'независима',
+      note: (r, k) => 'Ранг матрицы строк = ' + r + (r < k ? ' < ' + k + ': система многочленов линейно зависима (следствие 4.4), её ранг ' + r + ' (следствие 4.5).' : ' = ' + k + ': система многочленов линейно независима (следствие 4.4).') + ' Смените базис — строки изменятся, ранг нет.',
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      t1: 'The orthogonalization process',
-      t2: 'The decomposition $\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$',
-      aria1: 'The plane: vectors c₁, c₂ and the orthogonal vectors b₁, b₂ built from them',
-      aria2: 'The plane: the line L(b), its orthogonal complement, the vector a, the projection λb and the component x',
-      prod: 'Product', std: 'standard', w: 'weighted', ind: 'degenerate',
-      back: 'Back', next: 'Next',
-      stepL: (k) => 'Step ' + k + ' of 3',
-      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
-      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
-      s0: 'Step 0: the original system c₁, c₂. Drag the tips of the vectors.',
-      s1: 'Step 1: b₁ = c₁ — a system of one non-zero vector is orthogonal.',
-      s2: (l) => 'Step 2: the projection λ₁b₁ of c₂ onto the line L(b₁), λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
-      s3: 'Step 3: b₂ = c₂ − λ₁b₁ and b₁·b₂ = 0 — an orthogonal basis of the plane (corollary 5.3).',
-      skew: ' For this product orthogonal vectors do not look perpendicular in the picture.',
-      zero1: 'c₁ = 0: the process starts with a non-zero vector.',
-      degen: 'b₁·b₁ = 0: division is impossible — the product is degenerate (in Kulikov’s sense) and the process breaks down.',
-      dep: 'b₂ = 0: c₂ is proportional to c₁ — the system is dependent and the process produced the zero vector.',
-      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
-      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — the decomposition V = L ⊕ L⊥ (theorem 5.6).',
-      inL: ' The vector a lies on L: x = 0.',
-      inLp: ' The vector a is orthogonal to b: λ = 0, a ∈ L⊥.',
-      bzero: 'b = 0: the line L(b) is not defined — choose a non-zero b.',
+      t1: 'Coordinates of a vector with respect to a basis',
+      t2: 'Dependence of polynomials via coordinate rows',
+      aria1: 'The plane: basis vectors b1, b2, the basis grid and the vector a with its expansion in the basis',
+      basis: 'Basis', bE: 'standard', bK: 'skew', bZ: 'not a basis',
+      vec: 'vector $\\boldsymbol{a}$', row: 'row $f(\\boldsymbol{a})$', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
+      ok: (a, r) => 'a = ' + a + ' is the unique expansion in the basis; the coordinate row is f(a) = ' + r + '.',
+      none: 'b₁ and b₂ are collinear, so this is not a basis: a vector off their line has no expansion at all.',
+      many: 'b₁ and b₂ are collinear, so this is not a basis: a vector on their line has infinitely many expansions, the coordinates are undefined.',
+      sys: 'System', basis2: 'Basis', s: (k) => 'system ' + k,
+      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
+      poly: 'polynomial', rowH: 'coordinate row',
+      rank: 'rank', verdict: 'verdict',
+      dep: 'dependent', indep: 'independent',
+      note: (r, k) => 'Rank of the matrix of rows = ' + r + (r < k ? ' < ' + k + ': the polynomials are linearly dependent (corollary 4.4), their rank is ' + r + ' (corollary 4.5).' : ' = ' + k + ': the polynomials are linearly independent (corollary 4.4).') + ' Change the basis: the rows change, the rank does not.',
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Ortogonallashtirish jarayoni',
-      t2: '$\\boldsymbol{a} = \\lambda\\boldsymbol{b} + \\boldsymbol{x}$ yoyilma',
-      aria1: 'Tekislik: c₁, c₂ vektorlar va ular bo‘yicha quriladigan ortogonal b₁, b₂ vektorlar',
-      aria2: 'Tekislik: L(b) to‘g‘ri chiziq, uning ortogonal to‘ldiruvchisi, a vektor, λb proyeksiya va x tashkil etuvchi',
-      prod: 'Ko‘paytma', std: 'standart', w: 'vaznli', ind: 'aynigan',
-      back: 'Orqaga', next: 'Keyingi',
-      stepL: (k) => k + '-qadam (3 tadan)',
-      bb: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1$', cb: '$\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1$', lam: '$\\lambda_1$',
-      b2: '$\\boldsymbol{b}_2$', b12: '$\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_2$',
-      s0: '0-qadam: dastlabki c₁, c₂ sistema. Vektorlar uchini suring.',
-      s1: '1-qadam: b₁ = c₁ — bitta nolmas vektordan iborat sistema ortogonal.',
-      s2: (l) => '2-qadam: c₂ ning L(b₁) to‘g‘ri chiziqqa λ₁b₁ proyeksiyasi, λ₁ = (c₂·b₁)/(b₁·b₁) = ' + l + '.',
-      s3: '3-qadam: b₂ = c₂ − λ₁b₁ va b₁·b₂ = 0 — tekislikning ortogonal bazisi (5.3-natija).',
-      skew: ' Bu ko‘paytmada ortogonal vektorlar chizmada perpendikulyar ko‘rinmaydi.',
-      zero1: 'c₁ = 0: jarayon nolmas vektordan boshlanadi.',
-      degen: 'b₁·b₁ = 0: bo‘lib bo‘lmaydi — ko‘paytma aynigan (Kulikov ma’nosida), jarayon buziladi.',
-      dep: 'b₂ = 0: c₂ vektor c₁ ga proporsional — sistema bog‘liq, jarayon nol vektor berdi.',
-      lamL: '$\\lambda$', proj: '$\\lambda\\boldsymbol{b}$', xL: '$\\boldsymbol{x}$', xb: '$\\boldsymbol{x} \\cdot \\boldsymbol{b}$',
-      dec: (a, p, x) => 'a = λb + x: ' + a + ' = ' + p + ' + ' + x + ', λb ∈ L, x ∈ L⊥ — V = L ⊕ L⊥ yoyilma (5.6-teorema).',
-      inL: ' a vektor L da yotadi: x = 0.',
-      inLp: ' a vektor b ga ortogonal: λ = 0, a ∈ L⊥.',
-      bzero: 'b = 0: L(b) to‘g‘ri chiziq aniqlanmagan — nolmas b tanlang.',
+      t1: 'Vektorning bazisga nisbatan koordinatalari',
+      t2: 'Ko‘phadlarning bog‘liqligi koordinata satrlari orqali',
+      aria1: 'Tekislik: b1, b2 bazis vektorlari, bazis to‘ri va bazis bo‘yicha yoyilgan a vektor',
+      basis: 'Bazis', bE: 'standart', bK: 'qiya', bZ: 'bazis emas',
+      vec: '$\\boldsymbol{a}$ vektor', row: '$f(\\boldsymbol{a})$ satr', a1: '$\\alpha_1$', a2: '$\\alpha_2$',
+      ok: (a, r) => 'a = ' + a + ' — bazis bo‘yicha yagona yoyilma; koordinata satri f(a) = ' + r + '.',
+      none: 'b₁ va b₂ kollinear — bu bazis emas: ularning to‘g‘ri chizig‘idan tashqaridagi vektor umuman yoyilmaydi.',
+      many: 'b₁ va b₂ kollinear — bu bazis emas: ularning to‘g‘ri chizig‘idagi vektor cheksiz ko‘p usulda yoyiladi, koordinatalar aniqlanmagan.',
+      sys: 'Sistema', basis2: 'Bazis', s: (k) => k + '-sistema',
+      bStd: '1, x, x²', bSh: '1, x − 1, (x − 1)²',
+      poly: 'ko‘phad', rowH: 'koordinata satri',
+      rank: 'rang', verdict: 'xulosa',
+      dep: 'bog‘liq', indep: 'erkli',
+      note: (r, k) => 'Satrlar matritsasining rangi = ' + r + (r < k ? ' < ' + k + ': ko‘phadlar sistemasi chiziqli bog‘liq (4.4-natija), uning rangi ' + r + ' (4.5-natija).' : ' = ' + k + ': ko‘phadlar sistemasi chiziqli erkli (4.4-natija).') + ' Bazisni almashtiring — satrlar o‘zgaradi, rang o‘zgarmaydi.',
     },
   });
 
-  const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
-  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 2) / 2;
-  const num = (v) => U.fmt(Math.abs(v) < 1e-12 ? 0 : v, 2);
-  const vec = (v) => '(' + num(v[0]) + U.sep() + num(v[1]) + ')';
-  const near0 = (x) => Math.abs(x) < 1e-9;
+  const minus = (s) => String(s).replace(/-/g, '−');
 
-  const DOTS = {
-    std: (a, b) => a[0] * b[0] + a[1] * b[1],
-    w: (a, b) => 2 * a[0] * b[0] + a[1] * b[1],
-    ind: (a, b) => a[0] * b[0] - a[1] * b[1],
+  /* ---------------------- точные дроби (целые числитель и знаменатель) ---------------------- */
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a || 1;
+  };
+  function frac(p, q) {
+    if (q < 0) {
+      p = -p;
+      q = -q;
+    }
+    const g = gcd(p, q);
+    p /= g;
+    q /= g;
+    return minus(q === 1 ? String(p) : p + '/' + q);
+  }
+  const row = (xs) => '(' + xs.join(', ') + ')';
+
+  /* ---------------------- Рисунок 1: координаты на плоскости ---------------------- */
+  const BASES = {
+    e: [[1, 0], [0, 1]],
+    k: [[2, 1], [-1, 1]],
+    z: [[1, 1], [2, 2]],
   };
 
-  /** Подпись у конца вектора — за ореолом ручки, чтобы её не закрывали ручка и стрелка. */
-  function label(p, v, s, cls) {
-    const right = v[0] >= 0;
-    p.text(v[0], v[1], s, 'lbl ' + (cls || ''), { dx: right ? 14 : -14, dy: v[1] >= 0 ? -12 : 22, anchor: right ? 'start' : 'end' });
-  }
-
-  function onResize(fig, getW, draw) {
-    let tm = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(tm);
-      tm = setTimeout(() => {
-        if (plotWidth(fig.plot) !== getW()) draw();
-      }, 150);
-    });
-  }
-
-  /* ---------------------- Рисунок 1: процесс ортогонализации ---------------------- */
-  MC.widget('gram-schmidt', (el, cfg) => {
+  MC.widget('coord-plane', (el, cfg) => {
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    const st = { c1: [2, 1], c2: [1, 2], dot: 'std', step: 0 };
-    const pSeg = F.seg([{ value: 'std', label: T.std }, { value: 'w', label: T.w }, { value: 'ind', label: T.ind }], st.dot, (v) => {
-      st.dot = v;
+    const st = { b: BASES[cfg.preset] ? cfg.preset : 'k', a: [3, 1] };
+    const seg = F.seg([{ value: 'e', label: T.bE }, { value: 'k', label: T.bK }, { value: 'z', label: T.bZ }], st.b, (v) => {
+      st.b = v;
       draw();
-    }, T.prod);
-    const pLab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.prod)), pSeg.el);
-    const stepTxt = MC.h('span', { class: 'fig-step' });
-    const bBack = F.button('back', T.back, () => go(-1));
-    const bNext = F.button('step', T.next, () => go(1));
-    const btns = MC.h('div', { class: 'fig-buttons' }, bBack, bNext, stepTxt);
-    btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-    fig.controls.append(pLab, btns);
+    }, T.basis);
+    const lab = MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.basis)), seg.el);
+    fig.controls.append(lab);
     const ro = F.readout(fig.readout, [
-      { key: 'bb', label: T.bb },
-      { key: 'cb', label: T.cb },
-      { key: 'lam', label: T.lam },
-      { key: 'b2', label: T.b2 },
-      { key: 'b12', label: T.b12 },
+      { key: 'v', label: T.vec },
+      { key: 'a1', label: T.a1 },
+      { key: 'a2', label: T.a2 },
+      { key: 'r', label: T.row },
     ]);
-    function go(d) {
-      st.step = U.clamp(st.step + d, 0, 3);
+    let p = null;
+    let lastW = 0;
+    let handle = null;
+    const R = 4;
+    function build() {
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 300, 720);
+      if (W === lastW && p) return;
+      lastW = W;
+      fig.plot.replaceChildren();
+      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.62)), x: [-R - 0.5, R + 0.5], y: [-R + 0.5, R - 0.5], equal: true, label: T.aria1 });
+      p.axes({ xLabel: 'x', yLabel: 'y' });
+      handle = null;
+    }
+    function move(q) {
+      const x = U.clamp(Math.round(q.x), -R, R);
+      const y = U.clamp(Math.round(q.y), -R + 1, R - 1);
+      if (x === st.a[0] && y === st.a[1]) return;
+      st.a = [x, y];
       draw();
     }
-
-    let p = null;
-    let W = 0;
-    function build() {
-      W = plotWidth(fig.plot);
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: [-4, 4], y: [-3, 3], equal: true, label: T.aria1 });
-    }
-
     function draw() {
-      if (!p || plotWidth(fig.plot) !== W) build();
-      p.clear();
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      const dot = DOTS[st.dot];
-      const c1 = st.c1.slice(); // шаг 0 — копия исходных данных
-      const c2 = st.c2.slice();
-      const b1 = c1;
-      const bb = dot(b1, b1);
-      const cb = dot(c2, b1);
-      const c1zero = near0(c1[0]) && near0(c1[1]);
-      const ok = !c1zero && !near0(bb);
-      const lam = ok ? cb / bb : NaN;
-      const pr = ok ? [lam * b1[0], lam * b1[1]] : null;
-      const b2 = ok ? [c2[0] - pr[0], c2[1] - pr[1]] : null;
-      const b2zero = ok && near0(b2[0]) && near0(b2[1]);
-      const s = st.step;
-
-      // прямая L(b₁) — с шага 1
-      if (s >= 1 && !c1zero) {
-        const t = 30 / Math.hypot(b1[0], b1[1]);
-        p.seg(-b1[0] * t, -b1[1] * t, b1[0] * t, b1[1] * t, 'curve accent dash');
-      }
-      if (s === 0) {
-        if (!c1zero) p.arrow(0, 0, c1[0], c1[1], 'accent');
-        p.arrow(0, 0, c2[0], c2[1], 'warm');
-        label(p, c1, 'c₁', 'accent');
-        label(p, c2, 'c₂', 'warm');
+      build();
+      p.clear('main');
+      const [b1, b2] = BASES[st.b];
+      const d = b1[0] * b2[1] - b1[1] * b2[0];
+      const [ax, ay] = st.a;
+      // сетка базиса: прямые t·b1 + j·b2 и j·b1 + t·b2
+      if (d !== 0) {
+        const L = 12;
+        const grid = (x1, y1, x2, y2) => p.seg(x1, y1, x2, y2, 'guide').setAttribute('style', 'stroke-dasharray: none; stroke: var(--accent); opacity: .22');
+        for (let j = -8; j <= 8; j++) {
+          grid(j * b2[0] - L * b1[0], j * b2[1] - L * b1[1], j * b2[0] + L * b1[0], j * b2[1] + L * b1[1]);
+          grid(j * b1[0] - L * b2[0], j * b1[1] - L * b2[1], j * b1[0] + L * b2[0], j * b1[1] + L * b2[1]);
+        }
       } else {
-        if (!c1zero) p.arrow(0, 0, b1[0], b1[1], 'accent');
-        label(p, b1, 'b₁', 'accent');
-        p.arrow(0, 0, c2[0], c2[1], s >= 2 ? 'faint' : 'warm');
-        label(p, c2, 'c₂', s >= 2 ? '' : 'warm');
-        if (s >= 2 && ok) {
-          p.seg(pr[0], pr[1], c2[0], c2[1], 'guide');
-          if (!near0(lam)) p.arrow(0, 0, pr[0], pr[1], 'teal');
-          p.dot(pr[0], pr[1], 'teal', 4);
-          p.text(pr[0], pr[1], 'λ₁b₁', 'lbl teal', { dx: 8, dy: 20 });
-        }
-        if (s >= 3 && ok && !b2zero) {
-          p.seg(b2[0], b2[1], c2[0], c2[1], 'guide');
-          p.arrow(0, 0, b2[0], b2[1], 'warm');
-          label(p, b2, 'b₂', 'warm');
-        }
+        p.seg(-12 * b1[0], -12 * b1[1], 12 * b1[0], 12 * b1[1], 'guide');
       }
-      p.handle(c1[0], c1[1], (pt) => {
-        st.c1 = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
-        draw();
-      });
-      p.handle(c2[0], c2[1], (pt) => {
-        st.c2 = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
-        draw();
-      }, 'warm');
-
-      stepTxt.textContent = T.stepL(s);
-      bBack.disabled = s === 0;
-      bNext.disabled = s === 3;
-      ro.set('bb', c1zero ? '—' : num(bb), ok ? '' : 'warm');
-      ro.set('cb', num(cb));
-      ro.set('lam', ok ? num(lam) : '—', 'accent');
-      ro.set('b2', ok ? vec(b2) : '—', 'warm');
-      ro.set('b12', ok ? num(dot(b1, b2)) : '—', ok ? 'accent' : '');
-
-      let msg;
-      let good = true;
-      if (c1zero) {
-        msg = T.zero1;
-        good = false;
-      } else if (s >= 2 && !ok) {
-        msg = T.degen;
-        good = false;
-      } else if (s >= 3 && b2zero) {
-        msg = T.dep;
-        good = false;
+      p.arrow(0, 0, b1[0], b1[1], 'accent', 'main');
+      p.arrow(0, 0, b2[0], b2[1], 'accent', 'main');
+      p.text(b1[0], b1[1], 'b₁', 'lbl accent', { dx: -20, dy: -10, layer: 'main' });
+      p.text(b2[0], b2[1], 'b₂', 'lbl accent', { dx: -22, dy: -6, layer: 'main' });
+      p.arrow(0, 0, ax, ay, 'warm', 'main');
+      p.text(ax, ay, 'a', 'lbl warm', { dx: 10, dy: -10, layer: 'main' });
+      ro.set('v', minus(row([ax, ay])), 'warm');
+      if (d !== 0) {
+        const n1 = ax * b2[1] - ay * b2[0];
+        const n2 = b1[0] * ay - b1[1] * ax;
+        const a1 = n1 / d;
+        const px = a1 * b1[0];
+        const py = a1 * b1[1];
+        const dash = 'stroke: var(--warm); stroke-width: 2; stroke-dasharray: 6 5';
+        p.seg(0, 0, px, py, 'guide').setAttribute('style', dash);
+        p.seg(px, py, ax, ay, 'guide').setAttribute('style', dash);
+        const r = row([frac(n1, d), frac(n2, d)]);
+        ro.set('a1', frac(n1, d), 'accent');
+        ro.set('a2', frac(n2, d), 'accent');
+        ro.set('r', r, 'accent');
+        const exp = frac(n1, d) + '·b₁ + ' + frac(n2, d) + '·b₂';
+        fig.note.className = 'fig-note ok';
+        fig.note.textContent = T.ok(exp.replace('+ −', '− '), r);
       } else {
-        msg = [T.s0, T.s1, T.s2(ok ? num(lam) : '—'), T.s3][s];
-        if (s >= 3 && st.dot !== 'std') msg += T.skew;
-        if (s < 2 && !ok) {
-          msg += ' ' + T.degen;
-          good = false;
-        }
+        const onLine = ax * b1[1] - ay * b1[0] === 0;
+        ro.set('a1', '—');
+        ro.set('a2', '—');
+        ro.set('r', '—');
+        fig.note.className = 'fig-note';
+        fig.note.textContent = onLine ? T.many : T.none;
       }
-      fig.note.className = 'fig-note' + (good && s === 3 ? ' ok' : '');
-      fig.note.textContent = msg;
+      if (!handle) handle = p.handle(ax, ay, move, 'warm');
+      handle.place(ax, ay);
     }
     draw();
-    onResize(fig, () => W, draw);
+    window.addEventListener('resize', () => {
+      if (U.clamp(Math.round(fig.plot.clientWidth), 300, 720) !== lastW) draw();
+    });
   });
 
-  /* ---------------------- Рисунок 2: a = λb + x, x ∈ L⊥ ---------------------- */
-  MC.widget('orth-decomp', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    const st = { a: [1, 2.5], b: [3, 1] };
-    const ro = F.readout(fig.readout, [
-      { key: 'lam', label: T.lamL },
-      { key: 'p', label: T.proj },
-      { key: 'x', label: T.xL },
-      { key: 'xb', label: T.xb },
-    ]);
-    fig.controls.remove();
+  /* ---------------- Рисунок 2: многочлены и их координатные строки ---------------- */
+  // многочлены степени не выше 2: [c0, c1, c2] = c0 + c1·x + c2·x²
+  const SYSTEMS = {
+    a: [[1, 1, 0], [0, 1, 1], [1, 2, 1]],
+    b: [[1, 0, 0], [1, 1, 0], [1, 1, 1]],
+    c: [[1, -1, 0], [0, 1, -1], [-1, 0, 1]],
+  };
+  // координаты в базисе 1, x − 1, (x − 1)²: p(1), p'(1), c2
+  const shifted = ([c0, c1, c2]) => [c0 + c1 + c2, c1 + 2 * c2, c2];
 
-    let p = null;
-    let W = 0;
-    function build() {
-      W = plotWidth(fig.plot);
-      fig.plot.replaceChildren();
-      p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.9 : 0.62)), x: [-4, 4], y: [-3, 3], equal: true, label: T.aria2 });
+  function polyText(c) {
+    const parts = [];
+    const mon = ['', 'x', 'x²'];
+    c.forEach((k, i) => {
+      if (k === 0) return;
+      const abs = Math.abs(k);
+      const body = i === 0 ? String(abs) : (abs === 1 ? '' : abs) + mon[i];
+      parts.push({ neg: k < 0, body });
+    });
+    if (!parts.length) return '0';
+    return parts.map((t, i) => (i === 0 ? (t.neg ? '−' : '') : t.neg ? ' − ' : ' + ') + t.body).join('');
+  }
+  /** Ранг целочисленной матрицы (исключение без деления). */
+  function rank(M) {
+    const A = M.map((r) => r.slice());
+    const m = A.length;
+    const n = A[0].length;
+    let r = 0;
+    for (let c = 0; c < n && r < m; c++) {
+      let piv = -1;
+      for (let i = r; i < m; i++) if (A[i][c] !== 0) { piv = i; break; }
+      if (piv < 0) continue;
+      [A[r], A[piv]] = [A[piv], A[r]];
+      for (let i = r + 1; i < m; i++) {
+        const f = A[i][c];
+        const g = A[r][c];
+        for (let k = 0; k < n; k++) A[i][k] = A[i][k] * g - A[r][k] * f;
+      }
+      r++;
     }
+    return r;
+  }
 
+  MC.widget('coord-poly', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { s: SYSTEMS[cfg.preset] ? cfg.preset : 'a', shift: false };
+    const sSeg = F.seg(Object.keys(SYSTEMS).map((k, i) => ({ value: k, label: T.s(i + 1) })), st.s, (v) => {
+      st.s = v;
+      draw();
+    }, T.sys);
+    const bSeg = F.seg([{ value: 'std', label: T.bStd }, { value: 'sh', label: T.bSh }], 'std', (v) => {
+      st.shift = v === 'sh';
+      draw();
+    }, T.basis2);
+    fig.controls.append(
+      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.sys)), sSeg.el),
+      MC.h('div', { class: 'ctl' }, MC.h('span', null, F.rich(T.basis2)), bSeg.el),
+    );
+    const ro = F.readout(fig.readout, [
+      { key: 'r', label: T.rank },
+      { key: 'v', label: T.verdict },
+    ]);
+    let svg = null;
     function draw() {
-      if (!p || plotWidth(fig.plot) !== W) build();
-      p.clear();
-      p.axes({ xLabel: 'x', yLabel: 'y' });
-      const a = st.a.slice();
-      const b = st.b.slice();
-      const dot = DOTS.std;
-      const bb = dot(b, b);
-      const bz = near0(bb);
-      if (!bz) {
-        const t = 30 / Math.sqrt(bb);
-        p.seg(-b[0] * t, -b[1] * t, b[0] * t, b[1] * t, 'curve accent dash');
-        p.seg(b[1] * t, -b[0] * t, -b[1] * t, b[0] * t, 'guide');
-      }
-      let lam = NaN;
-      let pr = null;
-      let x = null;
-      if (!bz) {
-        lam = dot(a, b) / bb;
-        pr = [lam * b[0], lam * b[1]];
-        x = [a[0] - pr[0], a[1] - pr[1]];
-        if (!(near0(x[0]) && near0(x[1]))) {
-          p.seg(pr[0], pr[1], a[0], a[1], 'curve warm dash');
-          p.seg(0, 0, x[0], x[1], 'curve dash');
-          p.text(x[0], x[1], 'x', 'lbl', { dx: 8, dy: x[1] >= 0 ? -8 : 18 });
-        }
-      }
-      if (!bz) {
-        // подписи прямых — на концах, противоположных векторам b и x, чтобы не налезать на их подписи
-        const r = Math.sqrt(bb);
-        const u = [b[0] / r, b[1] / r];
-        const n = [-u[1], u[0]];
-        const sx = x && dot(x, n) < 0 ? 1 : -1;
-        p.text(-u[0] * 3.2, -u[1] * 3.2, 'L', 'lbl accent', { dx: 6, dy: 18 });
-        p.text(sx * n[0] * 2.3, sx * n[1] * 2.3, 'L⊥', 'lbl', { dx: 8, dy: 4 });
-      }
-      if (!bz) p.arrow(0, 0, b[0], b[1], 'accent');
-      if (!bz) {
-        // проекция λb рисуется поверх b: при 0 < λ < 1 она лежит на отрезке b и иначе была бы закрыта
-        if (!near0(lam)) p.arrow(0, 0, pr[0], pr[1], 'warm');
-        p.dot(pr[0], pr[1], 'warm', 4);
-        p.text(pr[0], pr[1], 'λb', 'lbl warm', { dx: 8, dy: 20 });
-      }
-      p.arrow(0, 0, a[0], a[1], 'ink');
-      label(p, b, 'b', 'accent');
-      label(p, a, 'a', '');
-      p.handle(b[0], b[1], (pt) => {
-        st.b = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
-        draw();
+      const P = SYSTEMS[st.s];
+      const rows = P.map((c) => (st.shift ? shifted(c) : c));
+      const W = U.clamp(Math.round(fig.plot.clientWidth || 600), 280, 720);
+      const C = W < 420 ? 40 : 52; // ширина клетки матрицы
+      const RH = 40;
+      const left = W < 420 ? 130 : 190; // место под многочлены
+      const w = left + 40 + C * 3 + 20;
+      const h = RH * P.length + 30;
+      if (svg) svg.remove();
+      svg = MC.svg('svg', { class: 'pl', viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': T.t2 });
+      svg.style.cssText = 'display:block;margin:0 auto;max-width:' + w + 'px;width:100%';
+      const S = MC.svg;
+      const y0 = 24;
+      const mx = left + 40;
+      svg.appendChild(S('text', { x: left - 6, y: 14, class: 'lbl', 'text-anchor': 'end', style: 'font-style: normal; font-family: var(--sans); font-size: 12px' }, T.poly));
+      svg.appendChild(S('text', { x: mx + (C * 3) / 2, y: 14, class: 'lbl', 'text-anchor': 'middle', style: 'font-style: normal; font-family: var(--sans); font-size: 12px' }, T.rowH));
+      const br = (x, dir) => svg.appendChild(S('path', { d: 'M' + (x + dir * 7) + ' ' + y0 + ' H' + x + ' V' + (y0 + RH * P.length) + ' H' + (x + dir * 7), class: 'leg' }));
+      br(mx - 4, 1);
+      br(mx + C * 3 + 4, -1);
+      P.forEach((c, i) => {
+        const cy = y0 + RH * i + RH / 2;
+        const t = S('text', { x: left - 6, y: cy, class: 'cv', style: 'text-anchor: end; font-size: ' + (W < 420 ? 15 : 18) + 'px' }, polyText(c));
+        svg.appendChild(t);
+        svg.appendChild(S('text', { x: left + 18, y: cy, class: 'cv ch', style: 'font-size: 16px' }, '↦'));
+        rows[i].forEach((v, k) => {
+          svg.appendChild(S('text', { x: mx + C * k + C / 2, y: cy, class: 'cv', style: 'fill: var(--accent)' }, minus(v)));
+        });
       });
-      p.handle(a[0], a[1], (pt) => {
-        st.a = [snap(pt.x, -3.5, 3.5), snap(pt.y, -2.5, 2.5)];
-        draw();
-      }, 'ink');
-
-      if (bz) {
-        ['lam', 'p', 'x', 'xb'].forEach((k) => ro.set(k, '—'));
-        fig.note.className = 'fig-note';
-        fig.note.textContent = T.bzero;
-        return;
-      }
-      ro.set('lam', num(lam), 'warm');
-      ro.set('p', vec(pr), 'warm');
-      ro.set('x', vec(x));
-      ro.set('xb', num(dot(x, b)), 'accent');
-      let msg = T.dec(vec(a), vec(pr), vec(x));
-      if (near0(x[0]) && near0(x[1])) msg += T.inL;
-      else if (near0(lam)) msg += T.inLp;
+      fig.plot.appendChild(svg);
+      const r = rank(rows);
+      ro.set('r', String(r), 'accent');
+      ro.set('v', r < P.length ? T.dep : T.indep, r < P.length ? 'warm' : 'accent');
       fig.note.className = 'fig-note ok';
-      fig.note.textContent = msg;
+      fig.note.textContent = T.note(r, P.length);
     }
     draw();
-    onResize(fig, () => W, draw);
+    let lastW = fig.plot.clientWidth;
+    window.addEventListener('resize', () => {
+      if (fig.plot.clientWidth !== lastW) {
+        lastW = fig.plot.clientWidth;
+        draw();
+      }
+    });
   });
 })();

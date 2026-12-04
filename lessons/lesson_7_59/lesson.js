@@ -1,293 +1,305 @@
-/* Урок 7.59 «Приведенная система вычетов» (Куликов, гл. 12, § 3):
- * рисунок 1 «Приведенная система вычетов» — клетки 1…m, взаимно простые с m подсвечены (их φ(m));
- *   при (a, m) = 1 под каждым синим b подписано ab mod m — снова все синие числа (предложение 3.4);
- * рисунок 2 «Степени a по модулю m» — остатки 0…m−1 на окружности, стрелки a^k → a^{k+1} (кнопки «Шаг», «Заново»);
- *   при (a, m) = 1 путь возвращается в 1 через ord(a) шагов, ord(a) | φ(m) (теорема Эйлера). */
+/* Урок 7.59 «Полная система вычетов» (Куликов, гл. 12, § 2):
+ * рисунок 1 «affine-residues» — классы вычетов по модулю m на циферблате; x пробегает полную систему
+ *   (0, 1, …, m − 1 или абсолютно наименьшие вычеты), стрелка ведёт из класса x в класс ax + b;
+ *   при (a, m) = 1 задет каждый класс ровно один раз (предложение 2.2), при (a, m) = d > 1 — только m/d классов;
+ * рисунок 2 «zm-table» — таблицы сложения и умножения Z/mZ; клетка показывает, что результат не зависит от
+ *   выбора представителей (a + m, b − m дают тот же класс), строки-перестановки и делители нуля. */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
+  const S = MC.svg;
 
-  const T = MC.i18n.pick({
-    ru: {
-      fig: (n) => 'Рисунок ' + n,
-      t1: 'Приведенная система вычетов среди чисел $1, \\ldots, m$',
-      t2: 'Степени $a^k$ по модулю $m$ на окружности остатков',
-      aria1: 'Клетки с числами от 1 до m; числа, взаимно простые с m, выделены',
-      aria2: 'Остатки по модулю m на окружности и стрелки между последовательными степенями числа a',
-      mod: 'модуль $m$', mul: 'множитель $a$', base: 'основание $a$',
-      step: 'Шаг', reset: 'Заново',
-      phi: '$\\varphi(m)$', formula: '$m\\prod(1 - 1/p)$', sum: 'сумма / $\\frac{1}{2}m\\varphi(m)$',
-      k: 'шаг $k$', val: '$a^k \\bmod m$', ord: 'порядок $d$',
-      gridNote: (m, a, g, list) => (g === 1
-        ? 'Синие числа — приведенная система вычетов по модулю $' + m + '$. Оранжевые подписи $' + a + 'b \\bmod ' + m + '$: ' + list + ' — те же числа в другом порядке (предложение 3.4).'
-        : '$(' + a + ', ' + m + ') = ' + g + ' \\neq 1$: умножение на $' + a + '$ не переставляет приведенную систему, подписи не показаны. Выберите $a$, взаимно простое с $' + m + '$.'),
-      cycStart: (a, m) => 'Начало: $a^0 = 1$. Нажмите «Шаг», чтобы умножить на $a = ' + a + '$ по модулю $' + m + '$.',
-      cycGo: (a, m, k, v) => '$' + a + '^{' + k + '} \\equiv ' + v + '\\,(\\mathrm{mod}\\,' + m + ')$.',
-      cycDone: (a, m, d, f) => 'Вернулись в $1$: $' + a + '^{' + d + '} \\equiv 1\\,(\\mathrm{mod}\\,' + m + ')$. Порядок $d = ' + d + '$ делит $\\varphi(' + m + ') = ' + f + '$, поэтому и $' + a + '^{' + f + '} \\equiv 1$ — теорема Эйлера.',
-      cycLoop: (a, m, g, k) => '$(' + a + ', ' + m + ') = ' + g + ' &gt; 1$: степени зациклились (с шага $' + k + '$ значения повторяются), но в $1$ путь не вернётся — каждая степень $a^k$, $k \\geqslant 1$, делится на ' + g + '.',
-      none: '—',
-    },
-    en: {
-      fig: (n) => 'Figure ' + n,
-      t1: 'The reduced residue system among $1, \\ldots, m$',
-      t2: 'Powers $a^k$ modulo $m$ on the circle of residues',
-      aria1: 'Cells with the numbers 1 to m; the numbers coprime to m are highlighted',
-      aria2: 'Residues modulo m on a circle with arrows between consecutive powers of a',
-      mod: 'modulus $m$', mul: 'multiplier $a$', base: 'base $a$',
-      step: 'Step', reset: 'Reset',
-      phi: '$\\varphi(m)$', formula: '$m\\prod(1 - 1/p)$', sum: 'sum / $\\frac{1}{2}m\\varphi(m)$',
-      k: 'step $k$', val: '$a^k \\bmod m$', ord: 'order $d$',
-      gridNote: (m, a, g, list) => (g === 1
-        ? 'The blue numbers form the reduced residue system modulo $' + m + '$. Orange labels $' + a + 'b \\bmod ' + m + '$: ' + list + ', the same numbers in another order (Proposition 3.4).'
-        : '$(' + a + ', ' + m + ') = ' + g + ' \\neq 1$: multiplying by $' + a + '$ does not permute the reduced system, so no labels are shown. Choose $a$ coprime to $' + m + '$.'),
-      cycStart: (a, m) => 'Start: $a^0 = 1$. Press “Step” to multiply by $a = ' + a + '$ modulo $' + m + '$.',
-      cycGo: (a, m, k, v) => '$' + a + '^{' + k + '} \\equiv ' + v + '\\pmod{' + m + '}$.',
-      cycDone: (a, m, d, f) => 'Back at $1$: $' + a + '^{' + d + '} \\equiv 1\\pmod{' + m + '}$. The order $d = ' + d + '$ divides $\\varphi(' + m + ') = ' + f + '$, hence $' + a + '^{' + f + '} \\equiv 1$ too: Euler’s theorem.',
-      cycLoop: (a, m, g, k) => '$(' + a + ', ' + m + ') = ' + g + ' &gt; 1$: the powers have entered a cycle (values repeat from step $' + k + '$), but the path never returns to $1$: every power $a^k$, $k \\geq 1$, is divisible by ' + g + '.',
-      none: '—',
-    },
-    uz: {
-      fig: (n) => n + '-rasm',
-      t1: '$1, \\ldots, m$ sonlar orasida chegirmalarning keltirilgan sistemasi',
-      t2: '$m$ modul bo‘yicha $a^k$ darajalar qoldiqlar aylanasida',
-      aria1: '1 dan m gacha sonli kataklar; m bilan o‘zaro tub sonlar ajratilgan',
-      aria2: 'Aylanadagi m modul bo‘yicha qoldiqlar va a ning ketma-ket darajalari orasidagi strelkalar',
-      mod: '$m$ modul', mul: '$a$ ko‘paytuvchi', base: '$a$ asos',
-      step: 'Qadam', reset: 'Qaytadan',
-      phi: '$\\varphi(m)$', formula: '$m\\prod(1 - 1/p)$', sum: 'yig‘indi / $\\frac{1}{2}m\\varphi(m)$',
-      k: '$k$ qadam', val: '$a^k \\bmod m$', ord: '$d$ tartib',
-      gridNote: (m, a, g, list) => (g === 1
-        ? 'Ko‘k sonlar — $' + m + '$ modul bo‘yicha chegirmalarning keltirilgan sistemasi. To‘q sariq yozuvlar $' + a + 'b \\bmod ' + m + '$: ' + list + ' — o‘sha sonlar boshqa tartibda (3.4-taklif).'
-        : '$(' + a + ', ' + m + ') = ' + g + ' \\neq 1$: $' + a + '$ ga ko‘paytirish keltirilgan sistemani o‘rin almashtirmaydi, yozuvlar ko‘rsatilmaydi. $' + m + '$ bilan o‘zaro tub $a$ ni tanlang.'),
-      cycStart: (a, m) => 'Boshlanishi: $a^0 = 1$. $' + m + '$ modul bo‘yicha $a = ' + a + '$ ga ko‘paytirish uchun «Qadam» tugmasini bosing.',
-      cycGo: (a, m, k, v) => '$' + a + '^{' + k + '} \\equiv ' + v + '\\,(\\mathrm{mod}\\,' + m + ')$.',
-      cycDone: (a, m, d, f) => '$1$ ga qaytdik: $' + a + '^{' + d + '} \\equiv 1\\,(\\mathrm{mod}\\,' + m + ')$. $d = ' + d + '$ tartib $\\varphi(' + m + ') = ' + f + '$ ni bo‘ladi, shuning uchun $' + a + '^{' + f + '} \\equiv 1$ ham — Eyler teoremasi.',
-      cycLoop: (a, m, g, k) => '$(' + a + ', ' + m + ') = ' + g + ' &gt; 1$: darajalar siklga tushdi ($' + k + '$-qadamdan qiymatlar takrorlanadi), lekin yo‘l $1$ ga qaytmaydi — har bir $a^k$, $k \\geqslant 1$, daraja ' + g + ' ga bo‘linadi.',
-      none: '—',
-    },
-  });
-
-  const setNote = (el, str) => el.replaceChildren(F.rich(str.replace(/&gt;/g, '>')));
   const gcd = (a, b) => {
     a = Math.abs(a);
     b = Math.abs(b);
     while (b) [a, b] = [b, a % b];
     return a;
   };
-  const primes = (n) => {
-    const out = [];
-    for (let p = 2; p * p <= n; p++) {
-      if (n % p === 0) {
-        out.push(p);
-        while (n % p === 0) n /= p;
-      }
-    }
-    if (n > 1) out.push(n);
-    return out;
-  };
-  const phi = (n) => primes(n).reduce((r, p) => (r / p) * (p - 1), n);
-  function onResize(fn) {
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(fn, 120);
-    });
-  }
+  const md = (x, m) => ((x % m) + m) % m;
+  const num = (v) => (v < 0 ? '-' + -v : String(v));
 
-  /* ------------------- Рисунок 1: приведенная система вычетов ------------------- */
-  MC.widget('reduced-grid', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
-    let m = cfg.m || 12;
-    let a = cfg.a || 5;
-    const sA = F.slider({ label: T.mul, min: 1, max: m - 1, step: 1, value: a, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      a = Math.round(v);
-      draw();
-    } });
-    const sM = F.slider({ label: T.mod, min: 2, max: 40, step: 1, value: m, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      m = Math.round(v);
-      sA.input.max = String(m - 1);
-      if (a > m - 1) a = m - 1;
-      sA.set(a);
-      draw();
-    } });
-    fig.controls.append(sM.el, sA.el);
-    const ro = F.readout(fig.readout, [
-      { key: 'phi', label: T.phi },
-      { key: 'f', label: T.formula },
-      { key: 's', label: T.sum },
-    ]);
-
-    let plot = null;
-    let key = '';
-    function build(cols, rows) {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const k = W + ':' + cols + ':' + rows;
-      if (k === key && plot) return plot;
-      key = k;
-      fig.plot.replaceChildren();
-      const cell = (W - 16) / cols;
-      const H = Math.round(cell * rows + 16);
-      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [0, cols], y: [0, rows], label: T.aria1, margin: { l: 8, r: 8, t: 8, b: 8 } });
-      plot.cellPx = cell;
-      return plot;
-    }
-
-    function draw() {
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const cols = Math.min(m, W < 480 ? 6 : 10);
-      const rows = Math.ceil(m / cols);
-      const p = build(cols, rows);
-      p.clear();
-      const g = gcd(a, m);
-      const big = p.cellPx >= 52;
-      let sum = 0;
-      const images = [];
-      for (let b = 1; b <= m; b++) {
-        const i = b - 1;
-        const cx = i % cols;
-        const cy = rows - 1 - Math.floor(i / cols);
-        const pad = 0.06;
-        const sq = [[cx + pad, cy + pad], [cx + 1 - pad, cy + pad], [cx + 1 - pad, cy + 1 - pad], [cx + pad, cy + 1 - pad]];
-        const co = gcd(b, m) === 1;
-        p.polygon(sq, co ? 'poly' : 'poly faint');
-        const showImg = co && g === 1;
-        p.text(cx + 0.5, cy + (showImg ? 0.58 : 0.5), String(b), 'lbl ' + (co ? 'accent' : ''), { anchor: 'middle', dy: 5 });
-        if (co) {
-          sum += b;
-          if (g === 1) {
-            const img = (a * b) % m;
-            images.push(img);
-            p.text(cx + 0.5, cy + 0.22, (big ? '→ ' : '') + img, 'lbl warm', { anchor: 'middle', dy: 4 });
-          }
-        }
-      }
-      const f = phi(m);
-      ro.set('phi', String(f));
-      const ps = primes(m);
-      ro.set('f', 'p: ' + ps.join(', ') + ' → ' + f);
-      ro.set('s', sum + ' / ' + U.fmt((m * f) / 2, 1));
-      setNote(fig.note, T.gridNote(m, a, g, images.join(', ')));
-    }
-    draw();
-    onResize(draw);
+  const T = MC.i18n.pick({
+    ru: {
+      fig: (n) => 'Рисунок ' + n,
+      t1: 'Если $x$ пробегает полную систему вычетов, куда попадает $ax + b$?',
+      t2: 'Сложение и умножение классов вычетов: таблицы $\\mathbf{Z}/m\\mathbf{Z}$',
+      aria1: 'Циферблат с m классами вычетов и стрелками из класса x в класс ax + b',
+      aria2: 'Таблица операции на классах вычетов по модулю m',
+      sys: 'система $x$', least: '$0, 1, \\ldots, m - 1$', abs: 'абсолютно наименьшие',
+      op: 'операция', add: 'Сложение', mul: 'Умножение',
+      gcdL: '$(a,\\ m)$', hit: 'задето классов', full: 'полная система',
+      neutral: 'нейтральный класс', perm: 'строк без повторов',
+      yes: 'да', no: 'нет',
+      values: (xs, vs, rs) => '$x$: ' + xs + '. Значения $ax + b$: ' + vs + '. Их классы: ' + rs + '. ',
+      ok: (m) => 'Каждый из ' + m + ' классов задет ровно один раз: числа $ax + b$ образуют полную систему вычетов (предложение 2.2).',
+      bad: (d, k, m, b) => '$(a,\\ m) = ' + d + ' > 1$: задето только ' + k + ' из ' + m + ' классов (те, что сравнимы с $' + b + '$ по модулю $' + d + '$), каждый — ' + d + ' раза; оранжевые точки — классы, задетые больше одного раза, пустые кружки — не задетые. Полной системы нет.',
+      cellAria: (a, b) => 'Клетка ' + a + ', ' + b,
+      hint: 'Нажмите на клетку: строка — класс $a \\bmod m$, столбец — класс $b \\bmod m$.',
+      sumNote: (a, b, m, r, a2, b2, s2) => '$' + a + ' \\bmod ' + m + ' + ' + b + ' \\bmod ' + m + ' = ' + (a + b) + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Другие представители тех же классов: $' + num(a2) + '$ и $' + num(b2) + '$; их сумма $' + num(s2) + '$ тоже даёт остаток $' + r + '$ — класс суммы не зависит от выбора представителей.',
+      mulNote: (a, b, m, r, a2, b2, s2) => '$(' + a + ' \\bmod ' + m + ') \\cdot (' + b + ' \\bmod ' + m + ') = ' + a * b + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Другие представители: $' + num(a2) + '$ и $' + num(b2) + '$; их произведение $' + num(s2) + '$ тоже даёт остаток $' + r + '$.',
+      negNote: (a, m, r) => ' Противоположный к $' + a + ' \\bmod ' + m + '$ — класс $' + r + ' \\bmod ' + m + '$ (синие нули в строке).',
+      zdNote: ' Оба множителя — ненулевые классы, а произведение — нулевой класс: это делители нуля, $m$ составное.',
+      unitNote: (a, x, m) => ' Класс $' + a + ' \\bmod ' + m + '$ обратим: $' + a + ' \\cdot ' + x + ' \\equiv 1$.',
+      sumAll: (m) => 'Сложение: в каждой строке все ' + m + ' классов по одному разу — у каждого класса есть противоположный, $\\langle \\mathbf{Z}/m\\mathbf{Z}, +, -\\rangle$ — группа (теорема 2.3). ',
+      mulAll: (m, k, list) => 'Умножение: без повторов только ' + k + ' строк из ' + m + ' (классы ' + list + ' — те, что взаимно просты с $m$). Нули вне нулевой строки и столбца закрашены — делители нуля. ',
+    },
+    en: {
+      fig: (n) => 'Figure ' + n,
+      t1: 'If $x$ runs over a complete residue system, where does $ax + b$ land?',
+      t2: 'Adding and multiplying residue classes: tables of $\\mathbf{Z}/m\\mathbf{Z}$',
+      aria1: 'A clock face with m residue classes and arrows from class x to class ax + b',
+      aria2: 'Operation table of residue classes modulo m',
+      sys: 'system $x$', least: '$0, 1, \\ldots, m - 1$', abs: 'absolutely least',
+      op: 'operation', add: 'Addition', mul: 'Multiplication',
+      gcdL: '$\\gcd(a, m)$', hit: 'classes hit', full: 'complete system',
+      neutral: 'neutral class', perm: 'rows without repeats',
+      yes: 'yes', no: 'no',
+      values: (xs, vs, rs) => '$x$: ' + xs + '. Values $ax + b$: ' + vs + '. Their classes: ' + rs + '. ',
+      ok: (m) => 'Each of the ' + m + ' classes is hit exactly once: the numbers $ax + b$ form a complete residue system (Proposition 2.2).',
+      bad: (d, k, m, b) => '$\\gcd(a, m) = ' + d + ' > 1$: only ' + k + ' of ' + m + ' classes are hit (those congruent to $' + b + '$ modulo $' + d + '$), each ' + d + ' times; orange dots are classes hit more than once, hollow circles are missed. Not a complete system.',
+      cellAria: (a, b) => 'Cell ' + a + ', ' + b,
+      hint: 'Click a cell: the row is the class $a \\bmod m$, the column is the class $b \\bmod m$.',
+      sumNote: (a, b, m, r, a2, b2, s2) => '$' + a + ' \\bmod ' + m + ' + ' + b + ' \\bmod ' + m + ' = ' + (a + b) + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Other representatives of the same classes: $' + num(a2) + '$ and $' + num(b2) + '$; their sum $' + num(s2) + '$ also leaves remainder $' + r + '$, so the class of the sum does not depend on the representatives.',
+      mulNote: (a, b, m, r, a2, b2, s2) => '$(' + a + ' \\bmod ' + m + ') \\cdot (' + b + ' \\bmod ' + m + ') = ' + a * b + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Other representatives: $' + num(a2) + '$ and $' + num(b2) + '$; their product $' + num(s2) + '$ also leaves remainder $' + r + '$.',
+      negNote: (a, m, r) => ' The opposite of $' + a + ' \\bmod ' + m + '$ is the class $' + r + ' \\bmod ' + m + '$ (blue zeros in the row).',
+      zdNote: ' Both factors are nonzero classes and the product is the zero class: these are zero divisors, $m$ is composite.',
+      unitNote: (a, x, m) => ' The class $' + a + ' \\bmod ' + m + '$ is invertible: $' + a + ' \\cdot ' + x + ' \\equiv 1$.',
+      sumAll: (m) => 'Addition: every row contains all ' + m + ' classes once, every class has an opposite, $\\langle \\mathbf{Z}/m\\mathbf{Z}, +, -\\rangle$ is a group (Theorem 2.3). ',
+      mulAll: (m, k, list) => 'Multiplication: only ' + k + ' of ' + m + ' rows have no repeats (classes ' + list + ', those coprime to $m$). Zeros outside the zero row and column are shaded: zero divisors. ',
+    },
+    uz: {
+      fig: (n) => n + '-rasm',
+      t1: '$x$ to‘la chegirmalar sistemasini o‘tsa, $ax + b$ qayerga tushadi?',
+      t2: 'Chegirmalar sinflarini qo‘shish va ko‘paytirish: $\\mathbf{Z}/m\\mathbf{Z}$ jadvallari',
+      aria1: 'm ta chegirma sinfi va x sinfdan ax + b sinfga strelkalar tushirilgan siferblat',
+      aria2: 'm modul bo‘yicha chegirmalar sinflari amali jadvali',
+      sys: '$x$ sistemasi', least: '$0, 1, \\ldots, m - 1$', abs: 'absolyut eng kichik',
+      op: 'amal', add: 'Qo‘shish', mul: 'Ko‘paytirish',
+      gcdL: '$(a,\\ m)$', hit: 'tegilgan sinflar', full: 'to‘la sistema',
+      neutral: 'neytral sinf', perm: 'takrorsiz satrlar',
+      yes: 'ha', no: 'yo‘q',
+      values: (xs, vs, rs) => '$x$: ' + xs + '. $ax + b$ qiymatlari: ' + vs + '. Ularning sinflari: ' + rs + '. ',
+      ok: (m) => m + ' ta sinfning har biriga roppa-rosa bir marta tegildi: $ax + b$ sonlar to‘la chegirmalar sistemasini tashkil etadi (2.2-taklif).',
+      bad: (d, k, m, b) => '$(a,\\ m) = ' + d + ' > 1$: ' + m + ' ta sinfdan faqat ' + k + ' tasiga tegildi ($' + d + '$ modul bo‘yicha $' + b + '$ bilan taqqoslanadiganlari), har biriga ' + d + ' martadan; to‘q sariq nuqtalar — bir martadan ko‘p tegilgan sinflar, bo‘sh doirachalar — tegilmaganlari. To‘la sistema yo‘q.',
+      cellAria: (a, b) => 'Katak ' + a + ', ' + b,
+      hint: 'Katakni bosing: satr — $a \\bmod m$ sinf, ustun — $b \\bmod m$ sinf.',
+      sumNote: (a, b, m, r, a2, b2, s2) => '$' + a + ' \\bmod ' + m + ' + ' + b + ' \\bmod ' + m + ' = ' + (a + b) + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Shu sinflarning boshqa vakillari: $' + num(a2) + '$ va $' + num(b2) + '$; ularning yig‘indisi $' + num(s2) + '$ ham $' + r + '$ qoldiq beradi — yig‘indi sinfi vakillarni tanlashga bog‘liq emas.',
+      mulNote: (a, b, m, r, a2, b2, s2) => '$(' + a + ' \\bmod ' + m + ') \\cdot (' + b + ' \\bmod ' + m + ') = ' + a * b + ' \\bmod ' + m + ' = ' + r + ' \\bmod ' + m + '$. Boshqa vakillar: $' + num(a2) + '$ va $' + num(b2) + '$; ularning ko‘paytmasi $' + num(s2) + '$ ham $' + r + '$ qoldiq beradi.',
+      negNote: (a, m, r) => ' $' + a + ' \\bmod ' + m + '$ ga qarama-qarshi sinf — $' + r + ' \\bmod ' + m + '$ (satrdagi ko‘k nollar).',
+      zdNote: ' Ikkala ko‘paytuvchi noldan farqli sinf, ko‘paytma esa nol sinf: bu nolning bo‘luvchilari, $m$ murakkab.',
+      unitNote: (a, x, m) => ' $' + a + ' \\bmod ' + m + '$ sinf teskarilanuvchi: $' + a + ' \\cdot ' + x + ' \\equiv 1$.',
+      sumAll: (m) => 'Qo‘shish: har bir satrda ' + m + ' ta sinfning hammasi bir martadan — har bir sinfning qarama-qarshisi bor, $\\langle \\mathbf{Z}/m\\mathbf{Z}, +, -\\rangle$ — gruppa (2.3-teorema). ',
+      mulAll: (m, k, list) => 'Ko‘paytirish: ' + m + ' ta satrdan faqat ' + k + ' tasi takrorsiz (' + list + ' sinflar — $m$ bilan o‘zaro tublari). Nol satr va ustundan tashqaridagi nollar bo‘yalgan — nolning bo‘luvchilari. ',
+    },
   });
 
-  /* ------------------- Рисунок 2: степени a по модулю m ------------------- */
-  MC.widget('power-cycle', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
-    let m = cfg.m || 10;
-    let a = cfg.a || 3;
-    let shown = 0;
-    const sA = F.slider({ label: T.base, min: 1, max: m - 1, step: 1, value: a, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      a = Math.round(v);
-      shown = 0;
-      draw();
-    } });
-    const sM = F.slider({ label: T.mod, min: 2, max: 30, step: 1, value: m, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      m = Math.round(v);
-      sA.input.max = String(m - 1);
-      if (a > m - 1) a = m - 1;
-      sA.set(a);
-      shown = 0;
-      draw();
-    } });
-    const bStep = F.button(null, T.step, () => {
-      shown++;
-      draw();
-    });
-    const bReset = F.button(null, T.reset, () => {
-      shown = 0;
-      draw();
-    });
-    fig.controls.append(sM.el, sA.el, MC.h('div', { class: 'ctl' }, bStep, bReset));
-    const ro = F.readout(fig.readout, [
-      { key: 'k', label: T.k },
-      { key: 'v', label: T.val },
-      { key: 'phi', label: T.phi },
-      { key: 'd', label: T.ord },
-    ]);
+  const setNote = (el, str) => el.replaceChildren(F.rich(str));
 
-    /** Последовательность 1, a, a², … mod m до первого повтора: {seq, loopAt}. */
-    function powers() {
-      const seq = [1 % m];
-      const seen = new Map([[1 % m, 0]]);
-      for (;;) {
-        const v = (seq[seq.length - 1] * a) % m;
-        if (seen.has(v)) return { seq, back: seen.get(v), next: v };
-        seen.set(v, seq.length);
-        seq.push(v);
-      }
-    }
+  /* ------------------- Рисунок 1: ax + b на циферблате ------------------- */
+  MC.widget('affine-residues', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
+    const st = { m: cfg.m || 7, a: cfg.a === undefined ? 3 : cfg.a, b: cfg.b === undefined ? 2 : cfg.b, sys: 'least' };
+    const int = (v) => String(Math.round(v));
+    const mS = F.slider({ label: '$m$', min: 2, max: 12, step: 1, value: st.m, fmt: int, oninput: (v) => {
+      st.m = Math.round(v);
+      draw();
+    } });
+    const aS = F.slider({ label: '$a$', min: 0, max: 12, step: 1, value: st.a, fmt: int, oninput: (v) => {
+      st.a = Math.round(v);
+      draw();
+    } });
+    const bS = F.slider({ label: '$b$', min: 0, max: 11, step: 1, value: st.b, fmt: int, oninput: (v) => {
+      st.b = Math.round(v);
+      draw();
+    } });
+    const sys = F.seg([{ value: 'least', label: T.least }, { value: 'abs', label: T.abs }], st.sys, (v) => {
+      st.sys = v;
+      draw();
+    }, T.sys.replace(/\$/g, ''));
+    fig.controls.append(mS.el, aS.el, bS.el, MC.h('div', { class: 'ctl' }, F.rich(T.sys), sys.el));
+    const ro = F.readout(fig.readout, [
+      { key: 'g', label: T.gcdL },
+      { key: 'hit', label: T.hit },
+      { key: 'full', label: T.full },
+    ]);
 
     let plot = null;
     let key = '';
     function build() {
       const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const H = Math.min(W, 440);
+      const H = Math.min(W, 380);
       const k = W + ':' + H;
       if (k === key && plot) return plot;
       key = k;
       fig.plot.replaceChildren();
-      const r = 1.25 * (W / H);
-      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [-r, r], y: [-1.25, 1.25], label: T.aria2, margin: { l: 4, r: 4, t: 4, b: 4 } });
+      plot = new MC.Plot(fig.plot, { width: W, height: H, x: [-1.4, 1.4], y: [-1.4, 1.4], equal: true, label: T.aria1, margin: { l: 6, r: 6, t: 6, b: 6 } });
       return plot;
     }
-    const pos = (j, R) => {
-      const t = Math.PI / 2 - (2 * Math.PI * j) / m;
-      return [R * Math.cos(t), R * Math.sin(t)];
-    };
 
     function draw() {
+      const { m, a, b } = st;
       const p = build();
       p.clear();
-      const g = gcd(a, m);
-      const { seq, back, next } = powers();
-      const steps = seq.length; // после steps шагов значение повторяется: a^steps ≡ seq[back]
-      if (shown > steps) shown = steps;
-      // окружность
-      const ring = [];
-      for (let t = 0; t <= 96; t++) ring.push([Math.cos((2 * Math.PI * t) / 96), Math.sin((2 * Math.PI * t) / 96)]);
-      p.path(ring, 'curve faint thin');
-      // стрелки a^k → a^{k+1}
-      for (let k = 0; k < shown; k++) {
-        const from = seq[k];
-        const to = k + 1 < seq.length ? seq[k + 1] : next;
-        if (from === to) continue;
-        const [x1, y1] = pos(from, 1);
-        const [x2, y2] = pos(to, 1);
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const L = Math.hypot(dx, dy);
-        const s = Math.min(0.09, L / 4);
-        p.arrow(x1 + (dx / L) * s, y1 + (dy / L) * s, x2 - (dx / L) * s, y2 - (dy / L) * s, g === 1 ? 'accent' : 'warm');
+      const ang = (k) => Math.PI / 2 - (2 * Math.PI * k) / m;
+      const pos = (k, r = 1) => [r * Math.cos(ang(k)), r * Math.sin(ang(k))];
+      const circ = [];
+      for (let i = 0; i <= 120; i++) circ.push([Math.cos((2 * Math.PI * i) / 120), Math.sin((2 * Math.PI * i) / 120)]);
+      p.path(circ, 'curve faint', 'back');
+      const lo = st.sys === 'least' ? 0 : -Math.floor((m - 1) / 2);
+      const xs = [];
+      for (let i = 0; i < m; i++) xs.push(lo + i);
+      const cnt = new Array(m).fill(0);
+      const vals = [];
+      const res = [];
+      for (const x of xs) {
+        const v = a * x + b;
+        const r = md(v, m);
+        cnt[r]++;
+        vals.push(num(v));
+        res.push(String(r));
       }
-      // точки и подписи
-      const W = U.clamp(Math.round(fig.plot.clientWidth || 720), 280, 720);
-      const small = W < 480 && m > 20;
-      for (let j = 0; j < m; j++) {
-        const [x, y] = pos(j, 1);
-        const co = gcd(j, m) === 1;
-        p.dot(x, y, co ? 'accent' : 'hollow', small ? 4 : 5);
-        const [lx, ly] = pos(j, small ? 1.13 : 1.15);
-        p.text(lx, ly, String(j), 'lbl' + (j === seq[Math.min(shown, seq.length - 1)] && shown < steps ? ' ink' : ''), { anchor: 'middle', dy: 5 });
+      xs.forEach((x, i) => {
+        const from = md(x, m);
+        const r = Number(res[i]);
+        if (from === r) return;
+        const [x1, y1] = pos(from, 0.9);
+        const [x2, y2] = pos(r, 0.9);
+        p.arrow(x1, y1, x2, y2, cnt[r] > 1 ? 'warm' : 'accent', 'main', 8);
+      });
+      for (let k = 0; k < m; k++) {
+        const [x, y] = pos(k);
+        const c = cnt[k];
+        p.dot(x, y, c === 0 ? 'hollow' : c === 1 ? 'accent' : 'warm', 7);
+        const [tx, ty] = pos(k, 1.22);
+        p.text(tx, ty, String(k), 'lbl ink', { anchor: 'middle', dy: 5 });
+        if (c > 1) {
+          const [cx, cy] = pos(k, 0.74);
+          p.text(cx, cy, '×' + c, 'lbl warm', { anchor: 'middle', dy: 5 });
+        }
       }
-      const cur = shown < seq.length ? seq[shown] : next;
-      const [cx, cy] = pos(cur, 1);
-      p.dot(cx, cy, 'warm', small ? 6 : 8);
-      const f = phi(m);
-      ro.set('k', String(shown));
-      ro.set('v', String(cur));
-      ro.set('phi', String(f));
-      const returned = g === 1 && shown === steps;
-      ro.set('d', returned ? String(steps) : T.none);
-      if (shown === 0) setNote(fig.note, T.cycStart(a, m));
-      else if (returned) setNote(fig.note, T.cycDone(a, m, steps, f));
-      else if (g !== 1 && shown === steps) setNote(fig.note, T.cycLoop(a, m, g, back));
-      else setNote(fig.note, T.cycGo(a, m, shown, cur));
-      bStep.disabled = shown >= steps;
+      const d = gcd(a, m);
+      const hit = cnt.filter((c) => c > 0).length;
+      ro.set('g', String(d), d === 1 ? 'accent' : 'warm');
+      ro.set('hit', hit + ' / ' + m);
+      ro.set('full', hit === m ? T.yes : T.no, hit === m ? 'accent' : 'warm');
+      setNote(fig.note, T.values(xs.map(num).join(', '), vals.join(', '), res.join(', ')) + (hit === m ? T.ok(m) : T.bad(d, hit, m, md(b, d))));
     }
+
     draw();
-    onResize(draw);
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(draw, 120);
+    });
+  });
+
+  /* ------------------- Рисунок 2: таблицы Z/mZ ------------------- */
+  MC.widget('zm-table', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
+    const st = { m: cfg.m || 6, op: cfg.op || 'add', sel: null };
+    const mS = F.slider({ label: '$m$', min: 2, max: 12, step: 1, value: st.m, fmt: (v) => String(Math.round(v)), oninput: (v) => {
+      st.m = Math.round(v);
+      st.sel = null;
+      build();
+    } });
+    const opS = F.seg([{ value: 'add', label: T.add }, { value: 'mul', label: T.mul }], st.op, (v) => {
+      st.op = v;
+      st.sel = null;
+      build();
+    }, T.op);
+    fig.controls.append(mS.el, MC.h('div', { class: 'ctl' }, F.rich(T.op), opS.el));
+    const ro = F.readout(fig.readout, [
+      { key: 'n', label: T.neutral },
+      { key: 'perm', label: T.perm },
+    ]);
+    let svg = null;
+    const f = (i, j) => (st.op === 'add' ? (i + j) % st.m : (i * j) % st.m);
+
+    function build() {
+      const m = st.m;
+      const C = m > 9 ? 36 : m > 7 ? 42 : 50;
+      const size = C * (m + 1);
+      if (svg) svg.remove();
+      svg = S('svg', { class: 'pl cayley', viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': T.aria2 });
+      svg.style.maxWidth = Math.max(size, 300) + 'px';
+      const fs = (C > 44 ? 17 : C > 38 ? 15 : 13) + 'px';
+      const txt = (x, y, s, cls) => {
+        const node = S('text', { class: cls, x: x + C / 2, y: y + C / 2 }, s);
+        node.style.fontSize = fs;
+        svg.appendChild(node);
+        return node;
+      };
+      txt(0, 0, st.op === 'add' ? '+' : '·', 'cv corner');
+      for (let i = 0; i < m; i++) {
+        txt(C * (i + 1), 0, String(i), 'cv ch');
+        txt(0, C * (i + 1), String(i), 'cv ch');
+      }
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < m; j++) {
+          const r = f(i, j);
+          const x = C * (j + 1);
+          const y = C * (i + 1);
+          const bad = st.op === 'mul' && r === 0 && i !== 0 && j !== 0;
+          const on = st.sel && st.sel[0] === i && st.sel[1] === j;
+          const g = S('g', { class: 'cell-g', tabindex: '0', role: 'button', 'aria-label': T.cellAria(i, j) });
+          g.appendChild(S('rect', { class: 'cell' + (bad ? ' bad' : '') + (on ? ' on' : ''), x: x + 2, y: y + 2, width: C - 4, height: C - 4, rx: 4 }));
+          const node = S('text', { class: 'cv' + (bad ? ' bad' : ''), x: x + C / 2, y: y + C / 2 }, String(r));
+          node.style.fontSize = fs;
+          const unit = st.op === 'add' ? 0 : 1 % m;
+          if (r === unit && !bad) node.style.fill = 'var(--accent)';
+          g.appendChild(node);
+          const pick = () => {
+            st.sel = [i, j];
+            build();
+          };
+          g.addEventListener('click', pick);
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              pick();
+            }
+          });
+          svg.appendChild(g);
+        }
+      }
+      fig.plot.appendChild(svg);
+      explain();
+    }
+
+    function explain() {
+      const m = st.m;
+      const rows = [];
+      for (let i = 0; i < m; i++) {
+        const seen = new Set();
+        for (let j = 0; j < m; j++) seen.add(f(i, j));
+        if (seen.size === m) rows.push(i);
+      }
+      ro.set('n', (st.op === 'add' ? '0' : '1') + ' mod ' + m, 'accent');
+      ro.set('perm', rows.length + ' / ' + m, rows.length === m ? 'accent' : 'warm');
+      let s = st.op === 'add' ? T.sumAll(m) : T.mulAll(m, rows.length, rows.join(', '));
+      if (!st.sel) {
+        setNote(fig.note, s + T.hint);
+        return;
+      }
+      const [a, b] = st.sel;
+      const a2 = a + m;
+      const b2 = b - m;
+      const r = f(a, b);
+      if (st.op === 'add') {
+        s = T.sumNote(a, b, m, r, a2, b2, a2 + b2) + T.negNote(a, m, md(-a, m));
+      } else {
+        s = T.mulNote(a, b, m, r, a2, b2, a2 * b2);
+        if (r === 0 && a !== 0 && b !== 0) s += T.zdNote;
+        else if (gcd(a, m) === 1 && m > 1) {
+          let inv = 0;
+          for (let x = 0; x < m; x++) if ((a * x) % m === 1 % m) inv = x;
+          s += T.unitNote(a, inv, m);
+        }
+      }
+      setNote(fig.note, s);
+    }
+
+    build();
   });
 })();

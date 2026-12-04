@@ -1,253 +1,303 @@
-/* Урок 7.24 «Тригонометрическая форма комплексного числа. Извлечение корней из комплексных чисел»
- * (Куликов, гл. 4, § 8). Рисунок 1 — тригонометрическая форма и формула Муавра:
- * перетаскиваемая точка z, её модуль r и аргумент φ ∈ [0; 2π), степени z, z², …, zⁿ.
- * Рисунок 2 — корни n-й степени из числа c (теорема 8.7) и из единицы (теорема 8.5):
- * вершины правильного n-угольника, первообразные корни. */
+/* Урок 7.24 «Поле комплексных чисел» (Куликов, гл. 4, § 7): рисунок 1 «Комплексная плоскость» —
+ * сумма по правилу параллелограмма, произведение, сопряжённое и противоположное число;
+ * рисунок 2 «Множества точек» — условия упражнения 2 на модуль. */
 (function () {
   'use strict';
   const U = MC.util;
   const F = MC.fig;
-  const TAU = 2 * Math.PI;
+
+  /** Комплексное число a + bi для табло: «2 + i», «−0,5i», «3». */
+  const cnum = (a, b) => {
+    const B = Math.abs(b);
+    const im = (B === 1 ? '' : U.fmt(B, 2)) + 'i';
+    if (b === 0) return U.fmt(a, 2);
+    if (a === 0) return (b < 0 ? '−' : '') + im;
+    return U.fmt(a, 2) + (b < 0 ? ' − ' : ' + ') + im;
+  };
 
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
-      title1: 'Тригонометрическая форма $z = r(\\cos\\varphi + i\\sin\\varphi)$ и формула Муавра',
-      title2: 'Корни $n$-й степени: вершины правильного $n$-угольника',
-      aria1: 'Комплексная плоскость: точка z, её модуль и аргумент, степени z',
-      aria2: 'Комплексная плоскость: число c и его корни n-й степени',
-      power: 'степень $n$',
-      degree: 'степень корня $n$',
-      mode: 'Из какого числа',
-      modeC: 'из $c$',
-      modeOne: 'из $1$',
-      powers: 'показать $z, z^2, \\ldots, z^n$',
-      alg: '$z = a + bi$',
-      mod: '$r = |z|$',
-      arg: '$\\varphi$',
-      pow: '$z^n$',
-      cAlg: '$c$',
-      root: '$|c|^{1/n}$',
-      step: 'шаг $2\\pi/n$',
-      prim: 'первообразных',
-      zero: 'При $z = 0$ тригонометрическая форма есть ($r = 0$, $\\varphi$ любое), но аргумент не определён однозначно — теорема 8.2 требует $z \\ne 0$.',
-      note1: (n, rn, pn) => 'По формуле Муавра модуль ' + (n === 1 ? 'z' : 'zⁿ') + ' равен rⁿ = ' + rn + ', аргумент — nφ, приведённый к [0; 2π): ' + pn + '. ' + (n > 1 ? 'При умножении на z точка поворачивается на φ и растягивается в r раз.' : 'Увеличьте n, чтобы увидеть степени.'),
-      note2c: (n, r) => 'Все ' + n + ' корней лежат на окружности радиуса $|c|^{1/n} = ' + r + '$ и делят её на равные дуги $2\\pi/n$; $u_0$ имеет аргумент $\\varphi/n$, каждый следующий получается из предыдущего умножением на $w_1$ (поворот на $2\\pi/n$).',
-      note2one: (n, list) => 'Корни из 1 — вершины правильного ' + n + '-угольника с вершиной в точке (1; 0). Закрашены первообразные: wₖ с НОД(k, ' + n + ') = 1' + (list ? ' — k = ' + list : '') + '.',
-      deg: (d) => d + '°',
-      pi: (q) => q + 'π',
+      t1: 'Комплексная плоскость: число — точка, сумма — параллелограмм',
+      t2: 'Множества точек: условия на модуль (упражнение 2)',
+      aria1: 'Комплексная плоскость с точками z₁ и z₂',
+      aria2: 'Множество точек комплексной плоскости',
+      mode: 'Что показать',
+      sum: 'сумма',
+      prod: 'произведение',
+      conj: 'сопряжённое и противоположное',
+      z1: '$z_1$', z2: '$z_2$', res: 'результат',
+      m1: '$|z_1|$', m2: '$|z_2|$', mr: 'модуль результата',
+      num: (a, b) => cnum(a, b),
+      noteSum: (r1, r2, r) => 'z₃ = z₁ + z₂: коэффициенты складываются по отдельности, поэтому вектор OM₃ — диагональ параллелограмма на OM₁ и OM₂. Неравенство треугольника (теорема 7.8 (5)): |z₁ + z₂| = ' + r + ' ≤ |z₁| + |z₂| = ' + r1 + '.',
+      noteProd: (r1, r2, r) => 'z₁z₂ = (ac − bd) + (ad + bc)i. Модуль произведения равен произведению модулей (теорема 7.8 (3)): ' + r + ' = ' + r1 + ' · ' + r2 + '.',
+      noteConj: 'z̄₁ — отражение z₁ относительно действительной оси, −z₁ — относительно начала координат. Все три точки лежат на одной окружности радиуса |z₁|: модуль у них один.',
+      cond: 'Условие',
+      aS: 'радиус $a$',
+      inside: 'Точка z удовлетворяет условию',
+      outside: 'Точка z не удовлетворяет условию',
+      zLbl: 'точка $z$',
+      val: 'левая часть',
+      verdict: 'выполнено?',
+      yes: 'да', no: 'нет',
+      desc: {
+        a: (a) => '|z| = a: окружность радиуса ' + a + ' с центром в начале координат.',
+        b: (a, c) => '|z − c| = a: окружность радиуса ' + a + ' с центром c = ' + c + ' (перетащите c).',
+        c: (a) => '|z| < a: открытый круг радиуса ' + a + ' — без граничной окружности (пунктир).',
+        d: (a, c) => '|z − c| < a: открытый круг радиуса ' + a + ' с центром c = ' + c + '.',
+        e: '|z − 1| ≤ 1: замкнутый круг радиуса 1 с центром 1, граница входит.',
+        f: '|z − 1 − i| < √2: открытый круг радиуса √2 с центром 1 + i; он проходит через 0 и 2 + 2i, но они не входят.',
+        g: '|z − 1| + |z + 1| = 2: сумма расстояний до точек 1 и −1 равна расстоянию между ними — это отрезок [−1; 1] действительной оси (вырожденный эллипс).',
+      },
     },
     en: {
       fig: (n) => 'Figure ' + n,
-      title1: 'Trigonometric form $z = r(\\cos\\varphi + i\\sin\\varphi)$ and De Moivre’s formula',
-      title2: 'Roots of degree $n$: vertices of a regular $n$-gon',
-      aria1: 'Complex plane: point z, its modulus and argument, powers of z',
-      aria2: 'Complex plane: number c and its n-th roots',
-      power: 'power $n$',
-      degree: 'root degree $n$',
-      mode: 'Roots of',
-      modeC: 'of $c$',
-      modeOne: 'of $1$',
-      powers: 'show $z, z^2, \\ldots, z^n$',
-      alg: '$z = a + bi$',
-      mod: '$r = |z|$',
-      arg: '$\\varphi$',
-      pow: '$z^n$',
-      cAlg: '$c$',
-      root: '$|c|^{1/n}$',
-      step: 'step $2\\pi/n$',
-      prim: 'primitive',
-      zero: 'For $z = 0$ a trigonometric form exists ($r = 0$, any $\\varphi$), but the argument is not unique — Theorem 8.2 requires $z \\ne 0$.',
-      note1: (n, rn, pn) => 'By De Moivre’s formula the modulus of ' + (n === 1 ? 'z' : 'zⁿ') + ' is rⁿ = ' + rn + ', the argument is nφ reduced to [0, 2π): ' + pn + '. ' + (n > 1 ? 'Multiplying by z rotates by φ and stretches by r.' : 'Increase n to see the powers.'),
-      note2c: (n, r) => 'All ' + n + ' roots lie on the circle of radius $|c|^{1/n} = ' + r + '$ and cut it into equal arcs $2\\pi/n$; $u_0$ has argument $\\varphi/n$, each next root is the previous one times $w_1$ (a turn by $2\\pi/n$).',
-      note2one: (n, list) => 'The roots of 1 are the vertices of a regular ' + n + '-gon with a vertex at (1, 0). Filled: primitive roots wₖ with gcd(k, ' + n + ') = 1' + (list ? ' — k = ' + list : '') + '.',
-      deg: (d) => d + '°',
-      pi: (q) => q + 'π',
+      t1: 'The complex plane: a number is a point, a sum is a parallelogram',
+      t2: 'Point sets: conditions on the modulus (exercise 2)',
+      aria1: 'The complex plane with points z₁ and z₂',
+      aria2: 'A set of points of the complex plane',
+      mode: 'Show',
+      sum: 'sum',
+      prod: 'product',
+      conj: 'conjugate and opposite',
+      z1: '$z_1$', z2: '$z_2$', res: 'result',
+      m1: '$|z_1|$', m2: '$|z_2|$', mr: 'modulus of the result',
+      num: (a, b) => cnum(a, b),
+      noteSum: (r1, r2, r) => 'z₃ = z₁ + z₂: the coefficients add separately, so OM₃ is the diagonal of the parallelogram on OM₁ and OM₂. Triangle inequality (theorem 7.8 (5)): |z₁ + z₂| = ' + r + ' ≤ |z₁| + |z₂| = ' + r1 + '.',
+      noteProd: (r1, r2, r) => 'z₁z₂ = (ac − bd) + (ad + bc)i. The modulus of a product is the product of the moduli (theorem 7.8 (3)): ' + r + ' = ' + r1 + ' · ' + r2 + '.',
+      noteConj: 'z̄₁ is the mirror image of z₁ in the real axis, −z₁ in the origin. All three points lie on one circle of radius |z₁|.',
+      cond: 'Condition',
+      aS: 'radius $a$',
+      inside: 'The point z satisfies the condition',
+      outside: 'The point z does not satisfy the condition',
+      zLbl: 'point $z$',
+      val: 'left-hand side',
+      verdict: 'holds?',
+      yes: 'yes', no: 'no',
+      desc: {
+        a: (a) => '|z| = a: the circle of radius ' + a + ' centred at the origin.',
+        b: (a, c) => '|z − c| = a: the circle of radius ' + a + ' centred at c = ' + c + ' (drag c).',
+        c: (a) => '|z| < a: the open disc of radius ' + a + ', the boundary circle (dashed) excluded.',
+        d: (a, c) => '|z − c| < a: the open disc of radius ' + a + ' centred at c = ' + c + '.',
+        e: '|z − 1| ≤ 1: the closed disc of radius 1 centred at 1, boundary included.',
+        f: '|z − 1 − i| < √2: the open disc of radius √2 centred at 1 + i; it passes through 0 and 2 + 2i, which are excluded.',
+        g: '|z − 1| + |z + 1| = 2: the sum of the distances to 1 and −1 equals the distance between them — the segment [−1, 1] of the real axis (a degenerate ellipse).',
+      },
     },
     uz: {
       fig: (n) => n + '-rasm',
-      title1: 'Trigonometrik shakl $z = r(\\cos\\varphi + i\\sin\\varphi)$ va Muavr formulasi',
-      title2: '$n$-darajali ildizlar: muntazam $n$-burchak uchlari',
-      aria1: 'Kompleks tekislik: z nuqta, uning moduli va argumenti, z ning darajalari',
-      aria2: 'Kompleks tekislik: c son va uning n-darajali ildizlari',
-      power: 'daraja $n$',
-      degree: 'ildiz darajasi $n$',
-      mode: 'Qaysi sondan',
-      modeC: '$c$ dan',
-      modeOne: '$1$ dan',
-      powers: '$z, z^2, \\ldots, z^n$ ni ko‘rsatish',
-      alg: '$z = a + bi$',
-      mod: '$r = |z|$',
-      arg: '$\\varphi$',
-      pow: '$z^n$',
-      cAlg: '$c$',
-      root: '$|c|^{1/n}$',
-      step: 'qadam $2\\pi/n$',
-      prim: 'boshlang‘ich',
-      zero: '$z = 0$ da trigonometrik shakl bor ($r = 0$, $\\varphi$ ixtiyoriy), lekin argument yagona emas — 8.2-teorema $z \\ne 0$ ni talab qiladi.',
-      note1: (n, rn, pn) => 'Muavr formulasiga ko‘ra ' + (n === 1 ? 'z' : 'zⁿ') + ' ning moduli rⁿ = ' + rn + ', argumenti — [0; 2π) ga keltirilgan nφ: ' + pn + '. ' + (n > 1 ? 'z ga ko‘paytirish φ ga burish va r marta cho‘zishdir.' : 'Darajalarni ko‘rish uchun n ni oshiring.'),
-      note2c: (n, r) => 'Barcha ' + n + ' ta ildiz radiusi $|c|^{1/n} = ' + r + '$ bo‘lgan aylanada yotadi va uni teng $2\\pi/n$ yoylarga bo‘ladi; $u_0$ ning argumenti $\\varphi/n$, har bir keyingisi oldingisini $w_1$ ga ko‘paytirishdan ($2\\pi/n$ ga burish) hosil bo‘ladi.',
-      note2one: (n, list) => '1 ning ildizlari — uchi (1; 0) nuqtada bo‘lgan muntazam ' + n + '-burchak uchlari. Bo‘yalganlari — boshlang‘ich ildizlar: EKUB(k, ' + n + ') = 1 bo‘lgan wₖ' + (list ? ' — k = ' + list : '') + '.',
-      deg: (d) => d + '°',
-      pi: (q) => q + 'π',
+      t1: 'Kompleks tekislik: son — nuqta, yig‘indi — parallelogramm',
+      t2: 'Nuqtalar to‘plami: modul shartlari (2-mashq)',
+      aria1: 'z₁ va z₂ nuqtali kompleks tekislik',
+      aria2: 'Kompleks tekislik nuqtalari to‘plami',
+      mode: 'Ko‘rsatish',
+      sum: 'yig‘indi',
+      prod: 'ko‘paytma',
+      conj: 'qo‘shma va qarama-qarshi',
+      z1: '$z_1$', z2: '$z_2$', res: 'natija',
+      m1: '$|z_1|$', m2: '$|z_2|$', mr: 'natija moduli',
+      num: (a, b) => cnum(a, b),
+      noteSum: (r1, r2, r) => 'z₃ = z₁ + z₂: koeffitsiyentlar alohida qo‘shiladi, shuning uchun OM₃ — OM₁ va OM₂ ga qurilgan parallelogramm diagonali. Uchburchak tengsizligi (7.8-teorema (5)): |z₁ + z₂| = ' + r + ' ≤ |z₁| + |z₂| = ' + r1 + '.',
+      noteProd: (r1, r2, r) => 'z₁z₂ = (ac − bd) + (ad + bc)i. Ko‘paytma moduli modullar ko‘paytmasiga teng (7.8-teorema (3)): ' + r + ' = ' + r1 + ' · ' + r2 + '.',
+      noteConj: 'z̄₁ — z₁ ning haqiqiy o‘qqa nisbatan, −z₁ — koordinata boshiga nisbatan aksi. Uchala nuqta radiusi |z₁| bo‘lgan bitta aylanada yotadi.',
+      cond: 'Shart',
+      aS: '$a$ radius',
+      inside: 'z nuqta shartni qanoatlantiradi',
+      outside: 'z nuqta shartni qanoatlantirmaydi',
+      zLbl: '$z$ nuqta',
+      val: 'chap tomon',
+      verdict: 'bajariladimi?',
+      yes: 'ha', no: 'yo‘q',
+      desc: {
+        a: (a) => '|z| = a: markazi koordinata boshida, radiusi ' + a + ' bo‘lgan aylana.',
+        b: (a, c) => '|z − c| = a: markazi c = ' + c + ', radiusi ' + a + ' bo‘lgan aylana (c ni suring).',
+        c: (a) => '|z| < a: radiusi ' + a + ' bo‘lgan ochiq doira, chegara aylana (punktir) kirmaydi.',
+        d: (a, c) => '|z − c| < a: markazi c = ' + c + ', radiusi ' + a + ' bo‘lgan ochiq doira.',
+        e: '|z − 1| ≤ 1: markazi 1, radiusi 1 bo‘lgan yopiq doira, chegara kiradi.',
+        f: '|z − 1 − i| < √2: markazi 1 + i, radiusi √2 bo‘lgan ochiq doira; u 0 va 2 + 2i orqali o‘tadi, lekin ular kirmaydi.',
+        g: '|z − 1| + |z + 1| = 2: 1 va −1 gacha masofalar yig‘indisi ular orasidagi masofaga teng — haqiqiy o‘qning [−1; 1] kesmasi (aynigan ellips).',
+      },
     },
   });
 
   const plotWidth = (el) => U.clamp(Math.round(el.clientWidth || 720), 320, 720);
-  const norm = (t) => ((t % TAU) + TAU) % TAU;
-  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
-  /** Угол в долях π и в градусах: «0,333π (60°)». */
-  const angle = (t) => T.pi(U.fmt(t / Math.PI, 3)) + ' (' + T.deg(U.fmt((t * 180) / Math.PI, 1)) + ')';
-  /** a + bi с десятичной запятой и настоящим минусом. */
-  const cx = (a, b) => {
-    const re = U.fixed(a, 2);
-    const im = U.fixed(Math.abs(b), 2);
-    return re + (b < 0 && U.fixed(b, 2) !== U.fixed(0, 2) ? ' − ' : ' + ') + im + 'i';
-  };
-  const circle = (p, r, cls) => {
+  const snap = (v, lo, hi) => Math.round(U.clamp(v, lo, hi) * 4) / 4;
+  const mod = (a, b) => Math.hypot(a, b);
+  const circle = (cx, cy, r, n = 160) => {
     const pts = [];
-    for (let i = 0; i <= 160; i++) pts.push([r * Math.cos((TAU * i) / 160), r * Math.sin((TAU * i) / 160)]);
-    return p.path(pts, cls);
-  };
-  const arc = (p, r, t, cls) => {
-    const pts = [];
-    const n = Math.max(2, Math.round((48 * t) / TAU) + 2);
-    for (let i = 0; i <= n; i++) pts.push([r * Math.cos((t * i) / n), r * Math.sin((t * i) / n)]);
-    return p.path(pts, cls);
+    for (let k = 0; k <= n; k++) pts.push([cx + r * Math.cos((2 * Math.PI * k) / n), cy + r * Math.sin((2 * Math.PI * k) / n)]);
+    return pts;
   };
 
-  /* ------------------------- рисунок 1: тригонометрическая форма ------------------------- */
-  MC.widget('trig-form', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.title1 });
+  /* ---------------------- Рисунок 1: операции на комплексной плоскости ---------------------- */
+  MC.widget('complex-plane', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 1), title: T.t1 });
     const W = plotWidth(fig.plot);
-    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.72), x: [-2.4, 2.4], y: [-1.9, 1.9], equal: true, label: T.aria1 });
-    const st = { a: cfg.a !== undefined ? cfg.a : 0.9, b: cfg.b !== undefined ? cfg.b : 0.6, n: cfg.n || 3, path: true };
-    const ns = F.slider({ label: T.power, min: 1, max: 8, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
+    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.62)), x: [-5, 5], y: [-4, 4], equal: true, label: T.aria1 });
+    const st = { mode: cfg.mode || 'sum', z1: cfg.z1 || [2, 1], z2: cfg.z2 || [1, 2.5] };
+    const modeSeg = F.seg([
+      { value: 'sum', label: T.sum },
+      { value: 'prod', label: T.prod },
+      { value: 'conj', label: T.conj },
+    ], st.mode, (v) => {
+      st.mode = v;
       draw();
-    } });
-    const pc = F.check(T.powers, st.path, (v) => {
-      st.path = v;
-      draw();
-    });
-    fig.controls.append(ns.el, pc.el);
+    }, T.mode);
+    fig.controls.append(modeSeg.el);
     const ro = F.readout(fig.readout, [
-      { key: 'alg', label: T.alg },
-      { key: 'mod', label: T.mod },
-      { key: 'arg', label: T.arg },
-      { key: 'pow', label: T.pow },
+      { key: 'z1', label: T.z1 },
+      { key: 'z2', label: T.z2 },
+      { key: 'r', label: T.res },
+      { key: 'm1', label: T.m1 },
+      { key: 'm2', label: T.m2 },
+      { key: 'mr', label: T.mr },
     ]);
     p.axes({ xLabel: 'Re', yLabel: 'Im' });
+
     function draw() {
+      const [a, b] = st.z1;
+      const [c, d] = st.z2;
       p.clear();
-      const { a, b, n } = st;
-      const r = Math.hypot(a, b);
-      circle(p, 1, 'curve faint thin');
-      if (r > 1e-9) circle(p, r, 'curve dash thin');
-      const phi = r > 1e-9 ? norm(Math.atan2(b, a)) : 0;
-      if (st.path && r > 1e-9 && n > 1) {
-        const pts = [];
-        for (let k = 1; k <= n; k++) pts.push([Math.pow(r, k) * Math.cos(k * phi), Math.pow(r, k) * Math.sin(k * phi)]);
-        p.path(pts, 'curve faint');
-        for (let k = 2; k < n; k++) p.dot(pts[k - 1][0], pts[k - 1][1], 'hollow small');
+      const lbl = (x, y, s, cls) => p.text(x, y, s, 'lbl ' + cls, { dx: x >= 0 ? 8 : -8, dy: y >= 0 ? -8 : 18, anchor: x >= 0 ? 'start' : 'end' });
+      let res;
+      if (st.mode === 'sum') {
+        res = [a + c, b + d];
+        p.polygon([[0, 0], [a, b], res, [c, d]], 'area');
+        p.seg(a, b, res[0], res[1], 'guide');
+        p.seg(c, d, res[0], res[1], 'guide');
+        p.arrow(0, 0, res[0], res[1], 'ink');
+        lbl(res[0], res[1], 'z₁ + z₂', 'ink');
+      } else if (st.mode === 'prod') {
+        res = [a * c - b * d, a * d + b * c];
+        const r = mod(res[0], res[1]);
+        p.path(circle(0, 0, r), 'curve faint');
+        p.arrow(0, 0, res[0], res[1], 'ink');
+        lbl(res[0], res[1], 'z₁z₂', 'ink');
+      } else {
+        res = [a, -b];
+        p.path(circle(0, 0, mod(a, b)), 'curve faint');
+        p.seg(a, b, a, -b, 'guide');
+        p.seg(a, b, -a, -b, 'guide');
+        p.dot(a, -b, 'accent');
+        p.dot(-a, -b, 'warm');
+        lbl(a, -b, 'z̄₁', 'accent');
+        lbl(-a, -b, '−z₁', 'warm');
       }
-      if (r > 1e-9) arc(p, Math.min(0.35, r * 0.6) + 0.12, phi, 'curve warm thin');
-      p.seg(0, 0, a, b, 'curve accent');
-      p.seg(a, 0, a, b, 'leg');
-      p.seg(0, b, a, b, 'leg');
-      const rn = Math.pow(r, n);
-      const zn = [rn * Math.cos(n * phi), rn * Math.sin(n * phi)];
-      if (n > 1 && r > 1e-9) {
-        p.dot(zn[0], zn[1], 'warm');
-        p.text(zn[0], zn[1], 'zⁿ', 'lbl warm', { dx: 9, dy: -8 });
+      p.arrow(0, 0, a, b, 'accent');
+      lbl(a, b, 'z₁', 'accent');
+      if (st.mode !== 'conj') {
+        p.arrow(0, 0, c, d, 'warm');
+        lbl(c, d, 'z₂', 'warm');
+        p.handle(c, d, (pt) => {
+          st.z2 = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
+          draw();
+        }, 'warm');
       }
-      p.text(a, b, 'z', 'lbl accent', { dx: 10, dy: -10 });
-      if (r > 1e-9) p.text(Math.cos(phi / 2) * 0.62, Math.sin(phi / 2) * 0.62, 'φ', 'lbl warm', { dx: -4, dy: 5 });
       p.handle(a, b, (pt) => {
-        st.a = U.clamp(pt.x, -2.2, 2.2);
-        st.b = U.clamp(pt.y, -1.75, 1.75);
-        if (Math.hypot(st.a, st.b) < 0.04) st.a = st.b = 0;
+        st.z1 = [snap(pt.x, -4.5, 4.5), snap(pt.y, -3.5, 3.5)];
         draw();
       });
-      ro.set('alg', cx(a, b), 'accent');
-      ro.set('mod', U.fmt(r, 3));
-      ro.set('arg', r > 1e-9 ? angle(phi) : '—');
-      ro.set('pow', r > 1e-9 ? cx(zn[0], zn[1]) : '0', 'warm');
-      fig.note.replaceChildren(r > 1e-9 ? T.note1(n, U.fmt(rn, 3), angle(norm(n * phi))) : F.rich(T.zero));
+      const m1 = mod(a, b);
+      const m2 = mod(c, d);
+      const mr = mod(res[0], res[1]);
+      ro.set('z1', T.num(a, b), 'accent');
+      ro.set('z2', st.mode === 'conj' ? '—' : T.num(c, d), 'warm');
+      ro.set('r', st.mode === 'conj' ? T.num(a, -b) : T.num(res[0], res[1]));
+      ro.set('m1', U.fmt(m1, 3));
+      ro.set('m2', st.mode === 'conj' ? '—' : U.fmt(m2, 3));
+      ro.set('mr', U.fmt(mr, 3));
+      fig.note.className = 'fig-note';
+      fig.note.textContent =
+        st.mode === 'sum'
+          ? T.noteSum(U.fmt(m1 + m2, 3), U.fmt(m2, 3), U.fmt(mr, 3))
+          : st.mode === 'prod'
+            ? T.noteProd(U.fmt(m1, 3), U.fmt(m2, 3), U.fmt(mr, 3))
+            : T.noteConj;
     }
     draw();
   });
 
-  /* ------------------------- рисунок 2: корни n-й степени ------------------------- */
-  MC.widget('roots-n', (el, cfg) => {
-    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.title2 });
+  /* ---------------------- Рисунок 2: множества точек из упражнения 2 ---------------------- */
+  const CONDS = {
+    a: { plain: '|z| = a', tex: '$|z| = a$', lhs: (x, y) => mod(x, y), test: (v, a) => Math.abs(v - a) < 0.13, usesA: true },
+    b: { plain: '|z − c| = a', tex: '$|z - c| = a$', lhs: (x, y, c) => mod(x - c[0], y - c[1]), test: (v, a) => Math.abs(v - a) < 0.13, usesA: true, usesC: true },
+    c: { plain: '|z| < a', tex: '$|z| < a$', lhs: (x, y) => mod(x, y), test: (v, a) => v < a, usesA: true },
+    d: { plain: '|z − c| < a', tex: '$|z - c| < a$', lhs: (x, y, c) => mod(x - c[0], y - c[1]), test: (v, a) => v < a, usesA: true, usesC: true },
+    e: { plain: '|z − 1| ≤ 1', tex: '$|z - 1| \\le 1$', lhs: (x, y) => mod(x - 1, y), test: (v) => v <= 1 + 1e-9 },
+    f: { plain: '|z − 1 − i| < √2', tex: '$|z - 1 - i| < \\sqrt2$', lhs: (x, y) => mod(x - 1, y - 1), test: (v) => v < Math.SQRT2 - 1e-9 },
+    g: { plain: '|z − 1| + |z + 1| = 2', tex: '$|z - 1| + |z + 1| = 2$', lhs: (x, y) => mod(x - 1, y) + mod(x + 1, y), test: (v) => Math.abs(v - 2) < 0.05 },
+  };
+
+  MC.widget('complex-sets', (el, cfg) => {
+    const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
     const W = plotWidth(fig.plot);
-    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * 0.72), x: [-2.4, 2.4], y: [-1.9, 1.9], equal: true, label: T.aria2 });
-    const st = { mode: cfg.mode || 'c', n: cfg.n || 5, a: cfg.a !== undefined ? cfg.a : -0.8, b: cfg.b !== undefined ? cfg.b : 1.2 };
-    const ms = F.seg([{ value: 'c', label: T.modeC }, { value: 'one', label: T.modeOne }], st.mode, (v) => {
-      st.mode = v;
+    const p = new MC.Plot(fig.plot, { width: W, height: Math.round(W * (W < 500 ? 0.95 : 0.62)), x: [-4, 4], y: [-3, 3], equal: true, label: T.aria2 });
+    const st = { k: cfg.cond || 'f', a: 2, c: [1, 1], z: [0.5, 0.5] };
+    const cSeg = F.seg(Object.keys(CONDS).map((k) => ({ value: k, label: '$\\mathrm{(' + k + ')}$' })), st.k, (v) => {
+      st.k = v;
+      aS.el.style.display = CONDS[v].usesA ? '' : 'none';
       draw();
-    }, T.mode);
-    const ns = F.slider({ label: T.degree, min: 1, max: 12, step: 1, value: st.n, fmt: (v) => String(Math.round(v)), oninput: (v) => {
-      st.n = Math.round(v);
+    }, T.cond);
+    const aS = F.slider({ label: T.aS, min: 0.5, max: 3, step: 0.25, value: st.a, fmt: (v) => U.fmt(v, 2), oninput: (v) => {
+      st.a = v;
       draw();
     } });
-    fig.controls.append(ms.el, ns.el);
+    aS.el.style.display = CONDS[st.k].usesA ? '' : 'none';
+    fig.controls.append(cSeg.el, aS.el);
     const ro = F.readout(fig.readout, [
-      { key: 'c', label: T.cAlg },
-      { key: 'root', label: T.root },
-      { key: 'step', label: T.step },
-      { key: 'prim', label: T.prim },
+      { key: 'cond', label: T.cond },
+      { key: 'z', label: T.zLbl },
+      { key: 'v', label: T.val },
+      { key: 'ok', label: T.verdict },
     ]);
     p.axes({ xLabel: 'Re', yLabel: 'Im' });
+
     function draw() {
+      const C = CONDS[st.k];
+      const a = st.a;
       p.clear();
-      const n = st.n;
-      const one = st.mode === 'one';
-      const a = one ? 1 : st.a;
-      const b = one ? 0 : st.b;
-      const R = Math.hypot(a, b);
-      const phi = norm(Math.atan2(b, a));
-      const rr = Math.pow(R, 1 / n);
-      circle(p, 1, 'curve faint thin');
-      if (Math.abs(rr - 1) > 1e-6) circle(p, rr, 'curve dash thin');
-      const roots = [];
-      for (let k = 0; k < n; k++) {
-        const t = (phi + TAU * k) / n;
-        roots.push([rr * Math.cos(t), rr * Math.sin(t)]);
+      const disk = (cx, cy, r, open) => {
+        p.polygon(circle(cx, cy, r), 'area');
+        p.path(circle(cx, cy, r), 'curve accent' + (open ? ' dash' : ''));
+      };
+      const ring = (cx, cy, r) => p.path(circle(cx, cy, r), 'curve accent');
+      if (st.k === 'a') ring(0, 0, a);
+      else if (st.k === 'b') ring(st.c[0], st.c[1], a);
+      else if (st.k === 'c') disk(0, 0, a, true);
+      else if (st.k === 'd') disk(st.c[0], st.c[1], a, true);
+      else if (st.k === 'e') disk(1, 0, 1, false);
+      else if (st.k === 'f') {
+        disk(1, 1, Math.SQRT2, true);
+        p.dot(0, 0, 'hollow');
+        p.dot(2, 2, 'hollow');
+      } else {
+        p.seg(-1, 0, 1, 0, 'curve accent');
+        p.dot(-1, 0, 'accent');
+        p.dot(1, 0, 'accent');
       }
-      if (n >= 3) p.polygon(roots, 'poly');
-      else if (n === 2) p.seg(roots[0][0], roots[0][1], roots[1][0], roots[1][1], 'curve teal');
-      p.seg(0, 0, roots[0][0], roots[0][1], 'curve teal');
-      const prim = [];
-      roots.forEach((q, k) => {
-        const isPrim = gcd(k, n) === 1;
-        if (one && isPrim) prim.push(k);
-        p.dot(q[0], q[1], one ? (isPrim ? 'accent' : 'hollow') : k === 0 ? 'accent' : 'hollow');
-        if (n <= 12) {
-          const lab = (one ? 'w' : 'u') + String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[d]).join('');
-          const ang = Math.atan2(q[1], q[0]);
-          p.text(q[0], q[1], lab, 'lbl', { dx: 12 * Math.cos(ang) - 6, dy: -12 * Math.sin(ang) + 4 });
-        }
-      });
-      if (!one) {
-        p.seg(0, 0, a, b, 'curve warm');
-        p.text(a, b, 'c', 'lbl warm', { dx: 10, dy: -10 });
-        p.handle(a, b, (pt) => {
-          st.a = U.clamp(pt.x, -2.2, 2.2);
-          st.b = U.clamp(pt.y, -1.75, 1.75);
-          if (Math.hypot(st.a, st.b) < 0.08) {
-            st.a = 0.08;
-            st.b = 0;
-          }
+      if (C.usesC) {
+        p.text(st.c[0], st.c[1], 'c', 'lbl warm', { dx: 10, dy: -10 });
+        p.handle(st.c[0], st.c[1], (pt) => {
+          st.c = [snap(pt.x, -3, 3), snap(pt.y, -2.5, 2.5)];
           draw();
         }, 'warm');
       }
-      ro.set('c', cx(a, b), 'warm');
-      ro.set('root', U.fmt(rr, 3));
-      ro.set('step', T.deg(U.fmt(360 / n, 2)));
-      ro.set('prim', one ? String(prim.length) : '—');
-      fig.note.replaceChildren(one ? T.note2one(n, prim.length < n || n === 1 ? prim.join(', ') : '') : F.rich(T.note2c(n, U.fmt(rr, 3).replace(',', '{,}'))));
+      const [x, y] = st.z;
+      const v = C.lhs(x, y, st.c);
+      const ok = C.test(v, a);
+      p.text(x, y, 'z', 'lbl', { dx: 10, dy: -10 });
+      p.handle(x, y, (pt) => {
+        st.z = [Math.round(U.clamp(pt.x, -3.8, 3.8) * 20) / 20, Math.round(U.clamp(pt.y, -2.8, 2.8) * 20) / 20];
+        draw();
+      }, ok ? 'accent' : '');
+      ro.set('cond', C.plain);
+      ro.set('z', T.num(x, y));
+      ro.set('v', U.fmt(v, 3));
+      ro.set('ok', ok ? T.yes : T.no, ok ? 'accent' : 'warm');
+      const d = T.desc[st.k];
+      const cTxt = T.num(st.c[0], st.c[1]);
+      fig.note.className = 'fig-note' + (ok ? ' ok' : '');
+      fig.note.textContent = (typeof d === 'function' ? d(U.fmt(a, 2), cTxt) : d) + ' ' + (ok ? T.inside : T.outside) + '.';
     }
     draw();
   });
