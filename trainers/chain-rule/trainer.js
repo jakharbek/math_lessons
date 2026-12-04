@@ -174,6 +174,13 @@
         cmpFixed: (t) => 'Срез при ' + t + '.', cmpSame: 'На этом отрезке линии совпадают — ошибка в другой области определения.',
         cmpLabel: 'График: ваш ответ и верная производная',
         retry: 'Решить заново', retryTitle: 'Скрыть решение и ход решения и решить этот пример ещё раз', retryTag: (n) => 'повтор' + (n > 1 ? ' ' + n : ''),
+        list: (n) => 'Все примеры (' + n + ')', listTitle: 'Список всех примеров с формулами и статусом — найти и открыть нужный', listHide: 'Скрыть список',
+        fAll: 'Все', fOpen: 'Нерешённые', fReview: 'Трудные', listEmpty: 'Таких примеров нет.', listLabel: 'Фильтр списка',
+        goal: 'Цель на день', goalOff: 'без цели', goalN: (n) => MC.util.plural(n, 'пример', 'примера', 'примеров'),
+        today: (n, g) => (g ? 'Сегодня решено ' + n + ' из ' + g : 'Сегодня решено: ' + n), days: (n) => 'дней подряд: ' + n,
+        goalDone: (g) => 'Цель на сегодня выполнена: решено ' + MC.util.plural(g, 'пример', 'примера', 'примеров') + '. Так держать!',
+        keysHelp: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
+        keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
         share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
         shareCopied: (n) => 'Ссылка на серию скопирована (' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '). Кто её откроет, получит эти же примеры; ход решения и ответы в ссылку не входят.',
         shareManual: 'Скопируйте ссылку на серию:', shareLink: 'Ссылка на серию',
@@ -346,6 +353,13 @@
         cmpFixed: (t) => 'Section at ' + t + '.', cmpSame: 'On this interval the lines coincide: the mistake is elsewhere in the domain.',
         cmpLabel: 'Graph: your answer and the correct derivative',
         retry: 'Solve again', retryTitle: 'Hide the solution and your working and solve this problem once more', retryTag: (n) => 'retry' + (n > 1 ? ' ' + n : ''),
+        list: (n) => 'All problems (' + n + ')', listTitle: 'A list of all problems with formulas and status: find and open the one you need', listHide: 'Hide the list',
+        fAll: 'All', fOpen: 'Unsolved', fReview: 'Hard ones', listEmpty: 'No such problems.', listLabel: 'List filter',
+        goal: 'Daily goal', goalOff: 'no goal', goalN: (n) => n + (n === 1 ? ' problem' : ' problems'),
+        today: (n, g) => (g ? 'Solved today: ' + n + ' of ' + g : 'Solved today: ' + n), days: (n) => 'days in a row: ' + n,
+        goalDone: (g) => 'Today’s goal is reached: ' + g + (g === 1 ? ' problem' : ' problems') + ' solved. Keep it up!',
+        keysHelp: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
+        keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
         share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
         shareCopied: (n) => 'Link to the set copied (' + n + (n === 1 ? ' problem' : ' problems') + '). Whoever opens it gets these same problems; your working and answers are not in the link.',
         shareManual: 'Copy the link to the set:', shareLink: 'Link to the set',
@@ -518,6 +532,13 @@
         cmpFixed: (t) => 'Kesim: ' + t + '.', cmpSame: 'Bu oraliqda chiziqlar ustma-ust tushadi — xato aniqlanish sohasining boshqa qismida.',
         cmpLabel: 'Grafik: javobingiz va to‘g‘ri hosila',
         retry: 'Qaytadan yechish', retryTitle: 'Yechim va yechish jarayonini yashirib, bu misolni yana bir bor yechish', retryTag: (n) => 'takror' + (n > 1 ? ' ' + n : ''),
+        list: (n) => 'Barcha misollar (' + n + ')', listTitle: 'Formulalari va holati bilan barcha misollar ro‘yxati — keraklisini topib ochish', listHide: 'Ro‘yxatni yashirish',
+        fAll: 'Barchasi', fOpen: 'Yechilmaganlar', fReview: 'Qiyinlari', listEmpty: 'Bunday misollar yo‘q.', listLabel: 'Ro‘yxat filtri',
+        goal: 'Kunlik maqsad', goalOff: 'maqsadsiz', goalN: (n) => n + ' ta misol',
+        today: (n, g) => (g ? 'Bugun ' + g + ' tadan ' + n + ' tasi yechildi' : 'Bugun yechildi: ' + n), days: (n) => 'ketma-ket kunlar: ' + n,
+        goalDone: (g) => 'Bugungi maqsad bajarildi: ' + g + ' ta misol yechildi. Shunday davom eting!',
+        keysHelp: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
+        keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
         share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
         shareCopied: (n) => 'Seriya havolasi nusxalandi (' + n + ' ta misol). Uni ochgan kishi xuddi shu misollarni oladi; yechish jarayoni va javoblar havolaga kirmaydi.',
         shareManual: 'Seriya havolasini nusxalang:', shareLink: 'Seriya havolasi',
@@ -1378,6 +1399,29 @@
     return { right, total: list.length, ms: now - start, cats };
   }
 
+  /* ------------------------- список, дни, цель на день -------------------------------- */
+  /** Примеры списка по фильтру: all — все, open — ещё не решённые и не разобранные, review — трудные. */
+  function filterList(list, f) {
+    if (f === 'open') return list.filter((p) => !p.st || !['solved', 'shown'].includes(p.st.status));
+    if (f === 'review') return list.filter(needsReview);
+    return list.slice();
+  }
+
+  /** Ключ дня по местному времени: 2026-12-04. */
+  const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  /** Дней подряд, в которые решён хотя бы один пример; сегодня ещё не занимались — серия не прерывается до полуночи. */
+  function dayStreak(days, today = new Date()) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!((days || {})[dayKey(d)] > 0)) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while ((days || {})[dayKey(d)] > 0) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+
   /* ---------------------- поделиться серией: ссылка с примерами ---------------------- */
   const SHARE_MAX = 60000;
 
@@ -1442,7 +1486,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1460,8 +1504,9 @@
   const MAX_PROBLEMS = 40;
 
   const store = Object.assign({ problems: [], cur: null, order: Object.assign({}, DEFAULT_ORDER), stats: { solved: { 1: 0, 2: 0, 3: 0 }, shown: 0, streak: 0, best: 0 } }, MC.storage.get(STORE, {}) || {});
-  store.prefs = Object.assign({ work: true, tab: 'chain', orderOpen: !store.problems.length }, store.prefs || {});
+  store.prefs = Object.assign({ work: true, tab: 'chain', orderOpen: !store.problems.length, goal: 5, listOpen: false, listFilter: 'all' }, store.prefs || {});
   store.stats.mistakes = store.stats.mistakes || {};
+  store.stats.days = store.stats.days || {};
   store.order = Object.assign({}, DEFAULT_ORDER, store.order || {});
   store.problems = (store.problems || []).filter((p) => p && p.fn && p.answer && p.id);
   const save = () => MC.storage.set(STORE, store);
@@ -1494,7 +1539,8 @@
     hero.prepend(kicker);
     ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
     ui.exams = H('details', { class: 'tr-exams rise' });
-    hero.append(ui.stats, ui.exams);
+    ui.goal = H('div', { class: 'tr-goal rise' });
+    hero.append(ui.stats, ui.goal, ui.exams);
     renderStats();
   }
 
@@ -1509,6 +1555,22 @@
       cell(s.best || 0, T.sBest),
       (s.exams || []).length ? cell(s.exams.length, F.sExams) : null
     );
+    // цель на день и дни подряд
+    const g = store.prefs.goal || 0;
+    const today = s.days[dayKey()] || 0;
+    const streakDays = dayStreak(s.days);
+    const sel = H('select', { class: 'tr-goal-sel', 'aria-label': F.goal }, [0, 3, 5, 10, 20].map((n) => H('option', { value: String(n), selected: n === g ? true : null }, n ? F.goalN(n) : F.goalOff)));
+    sel.addEventListener('change', () => {
+      store.prefs.goal = Number(sel.value);
+      save();
+      renderStats();
+    });
+    const bar = g ? H('span', { class: 'tr-goal-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(g), 'aria-valuenow': String(Math.min(today, g)), 'aria-label': F.today(today, g) },
+      H('i', { style: 'width:' + Math.min(100, Math.round((100 * today) / g)) + '%' })) : null;
+    ui.goal.dataset.done = String(!!g && today >= g);
+    ui.goal.replaceChildren(H('span', { class: 'tr-goal-t' }, F.today(today, g)), bar,
+      streakDays ? H('span', { class: 'tr-goal-days' }, F.days(streakDays)) : null,
+      H('label', { class: 'tr-goal-l' }, H('span', null, F.goal + ':'), sel));
     // последние контрольные: уровень, верно из скольких, время, дата
     const ex = (s.exams || []).slice(-5).reverse();
     ui.exams.hidden = !ex.length;
@@ -1762,6 +1824,19 @@
     return { card, step: (t) => (label.textContent = t), stop: () => clearInterval(tick) };
   }
 
+  /** Решённые сегодня: счёт дня (последние 90 дней) и поздравление, когда цель на день достигнута. */
+  function countSolved(n = 1) {
+    if (n <= 0) return;
+    const days = store.stats.days;
+    const k = dayKey();
+    const before = days[k] || 0;
+    days[k] = before + n;
+    const keys = Object.keys(days).sort();
+    while (keys.length > 90) delete days[keys.shift()];
+    const g = store.prefs.goal;
+    if (g && before < g && days[k] >= g) showMessage('ok', icon('check'), H('span', null, F.goalDone(g)));
+  }
+
   function showMessage(kind, ...children) {
     ui.msg.replaceChildren(H('div', { class: 'tr-msg ' + kind, role: kind === 'bad' ? 'alert' : 'status' }, ...children));
     ui.msg.hidden = false;
@@ -1907,8 +1982,9 @@
     const host = doc.getElementById('tr-solve');
     ui.msg = H('div', { class: 'tr-msg-host', hidden: true });
     ui.strip = H('nav', { class: 'tr-strip', 'aria-label': T.listLabel });
+    ui.list = H('div', { class: 'tr-list', hidden: true });
     ui.problem = H('div', { class: 'tr-problem-host' });
-    host.append(ui.msg, ui.strip, ui.problem);
+    host.append(ui.msg, ui.strip, ui.list, ui.problem);
     renderSolve();
   }
 
@@ -1926,6 +2002,14 @@
         return b;
       })),
       H('div', { class: 'tr-strip-r' }, (() => {
+        const b = H('button', { type: 'button', class: 'tr-link tr-list-btn', title: F.listTitle, 'aria-expanded': String(!!store.prefs.listOpen) }, icon('level'), store.prefs.listOpen ? F.listHide : F.list(list.length));
+        b.addEventListener('click', () => {
+          store.prefs.listOpen = !store.prefs.listOpen;
+          save();
+          renderStrip();
+        });
+        return b;
+      })(), (() => {
         const b = H('button', { type: 'button', class: 'tr-link tr-share', title: F.shareTitle }, icon('copy'), F.share);
         b.addEventListener('click', () => shareSet());
         return b;
@@ -1975,6 +2059,42 @@
     );
     const on = ui.strip.querySelector('[aria-current="true"]');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    renderList();
+  }
+
+  /** Список всех примеров: формула, уровень, статус, звёзды; фильтр — все, нерешённые, трудные. */
+  function renderList() {
+    const open = !!store.prefs.listOpen && store.problems.length > 0;
+    ui.list.hidden = !open;
+    if (!open) return ui.list.replaceChildren();
+    const f = store.prefs.listFilter || 'all';
+    const seg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': F.listLabel }, [['all', F.fAll], ['open', F.fOpen], ['review', F.fReview]].map(([k, label]) => {
+      const n = filterList(store.problems, k).length;
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(f === k) }, label + ' · ' + n);
+      b.addEventListener('click', () => {
+        store.prefs.listFilter = k;
+        save();
+        renderList();
+      });
+      return b;
+    }));
+    const shown = filterList(store.problems, f);
+    const rows = shown.map((p) => {
+      const k = store.problems.indexOf(p);
+      const st = stOf(p);
+      const prev = store.problems[k - 1];
+      const r = H('button', { type: 'button', class: 'tr-li' + (k > 0 && prev && prev.batch !== p.batch ? ' gap' : ''), 'aria-current': p.id === store.cur ? 'true' : null, 'data-status': st.status },
+        H('span', { class: 'tr-lnum' }, String(k + 1)),
+        H('span', { class: 'tr-lf' }, texNode(statement(p, lang).formula)),
+        H('span', { class: 'tr-lmeta' }, H('span', { class: 'tr-tag lv' + p.level }, T.levels[p.level - 1].name), p.exam ? H('span', { class: 'tr-tag exam' }, F.modeExam) : null),
+        H('span', { class: 'tr-status', 'data-status': st.status }, st.status === 'solved' ? '★'.repeat(starsFor(st)) || T.status.solved : T.status[st.status] || F.answered));
+      r.addEventListener('click', () => {
+        store.prefs.listOpen = false;
+        select(p.id);
+      });
+      return r;
+    });
+    ui.list.replaceChildren(seg, rows.length ? H('div', { class: 'tr-lrows' }, rows) : H('p', { class: 'tr-note-small' }, F.listEmpty));
   }
 
   function select(id) {
@@ -2068,7 +2188,11 @@
           });
           return b;
         }),
-      H('a', { class: 'tr-link small', href: '#syntax' }, T.syntaxLink));
+      H('span', { class: 'tr-keys-links' }, (() => {
+        const b = H('button', { type: 'button', class: 'tr-link small tr-keys-help' }, F.keysHelp);
+        b.addEventListener('click', () => showKeys());
+        return b;
+      })(), H('a', { class: 'tr-link small', href: '#syntax' }, T.syntaxLink)));
 
     /** Отметка проверки у поля и строка под ним: формула, как её понял тренажёр, и сообщение. */
     function mark() {
@@ -2414,6 +2538,7 @@
           if (!st.retry) store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
           store.stats.streak = (store.stats.streak || 0) + 1;
           store.stats.best = Math.max(store.stats.best || 0, store.stats.streak);
+          countSolved(1);
         }
       } else {
         st.wrong = (st.wrong || 0) + 1;
@@ -2709,6 +2834,23 @@
     root.print();
   }
 
+  /** Справка о горячих клавишах (тоже по «?»). */
+  function showKeys() {
+    let dlg = doc.querySelector('dialog.tr-keys-dlg');
+    if (!dlg) {
+      const close = MC.ui.button(F.keysClose, { small: true });
+      dlg = H('dialog', { class: 'tr-keys-dlg', 'aria-label': F.keysTitle },
+        H('h3', null, F.keysTitle),
+        H('dl', null, F.keysList.map(([k, d]) => [H('dt', null, k.split(/\s+/).filter(Boolean).map((x) => (x === '+' ? ' + ' : H('kbd', null, x)))), H('dd', null, d)])),
+        H('div', { class: 'tr-actions' }, close));
+      close.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+      doc.body.appendChild(dlg);
+    }
+    if (dlg.showModal) dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+
   /** Время контрольной в шапке примера — идёт, пока карточка на экране. */
   function examTimer(p) {
     const el = H('span', { class: 'tr-timer', title: F.examTime }, icon('clock'), H('span', null, fmtDur(Date.now() - (p.examStart || Date.now()))));
@@ -2735,6 +2877,7 @@
         s.streak = 0;
       }
     }
+    countSolved(r.right);
     s.mistakes = s.mistakes || {};
     for (const [c, n] of Object.entries(r.cats)) s.mistakes[c] = (s.mistakes[c] || 0) + n;
     s.exams = (s.exams || []).concat([{ at: Date.now(), level: p.level, right: r.right, total: r.total, ms: r.ms }]).slice(-20);
@@ -2833,6 +2976,11 @@
     checkServer();
     // горячие клавиши: Alt+, / Alt+. — соседние примеры, Alt+H — следующая подсказка (по коду клавиши — любая раскладка)
     doc.addEventListener('keydown', (e) => {
+      const typing = e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable);
+      if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        return showKeys();
+      }
       if (!e.altKey || e.ctrlKey || e.metaKey || !cur()) return;
       const i = curIndex();
       const go = (j) => store.problems[j] && select(store.problems[j].id);

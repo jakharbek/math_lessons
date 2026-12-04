@@ -429,3 +429,18 @@ test('ссылка на серию: те же примеры у получате
   assert.equal(r.skipped, 1);
   for (const junk of ['', '!!!', 'aGVsbG8', 'x'.repeat(70000)]) assert.equal(T.decodeShare(junk, 'ru'), null, JSON.stringify(junk.slice(0, 10)));
 });
+
+test('список по фильтру; дни подряд и ключ дня по местному времени', () => {
+  const mk = (st) => ({ st });
+  const list = [mk({ status: 'solved' }), mk({ status: 'solved', hints: 1 }), mk({ status: 'shown' }), mk({ status: 'tried', wrong: 2 }), mk({ status: 'answered' }), {}];
+  assert.equal(T.filterList(list, 'all').length, 6);
+  assert.equal(T.filterList(list, 'open').length, 3, 'tried, answered, без состояния');
+  assert.equal(T.filterList(list, 'review').length, 2, 'не на три звезды и разобранные');
+  const t = new Date(2026, 0, 1, 23, 50);
+  assert.equal(T.dayKey(t), '2026-01-01');
+  assert.equal(T.dayStreak({ '2026-01-01': 2, '2025-12-31': 1, '2025-12-30': 3, '2025-12-28': 1 }, t), 3);
+  assert.equal(T.dayStreak({ '2025-12-31': 1, '2025-12-30': 3 }, t), 2, 'сегодня ещё не занимались — серия жива');
+  assert.equal(T.dayStreak({ '2025-12-30': 1 }, t), 0, 'пропущен день — серия прервалась');
+  assert.equal(T.dayStreak({}, t), 0);
+  for (const L of ['ru', 'en', 'uz']) assert.equal(T.STR[L].flow.keysList.length, T.STR.ru.flow.keysList.length, L);
+});
