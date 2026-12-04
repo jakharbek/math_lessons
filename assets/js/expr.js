@@ -760,15 +760,20 @@
       const b = Object.assign({}, p, { [v]: x - h });
       return (f(a) - f(b)) / (2 * h);
     };
-    const h = 1e-3 * Math.max(1, Math.abs(x));
-    const d1 = at(h);
-    const d2 = at(h / 2);
-    const d = (4 * d2 - d1) / 3;
-    // контроль: с шагом вдвое меньше оценка должна сойтись
-    const d3 = at(h / 4);
-    const dd = (4 * d3 - d2) / 3;
-    if (!finite(d) || !finite(dd)) return NaN;
-    return close(d, dd, 1e-5) ? dd : NaN;
+    const est = (h) => {
+      const d1 = at(h);
+      const d2 = at(h / 2);
+      const d = (4 * d2 - d1) / 3;
+      // контроль: с шагом вдвое меньше оценка должна сойтись
+      const d3 = at(h / 4);
+      const dd = (4 * d3 - d2) / 3;
+      if (!finite(d) || !finite(dd)) return NaN;
+      return close(d, dd, 1e-5) ? dd : NaN;
+    };
+    const r = est(1e-3 * Math.max(1, Math.abs(x)));
+    // переменная звена цепочки бывает очень малой (u ≈ 10⁻⁵): шаг 10⁻³ перескакивает особую точку — шаг по величине x
+    if (!finite(r) && x !== 0 && Math.abs(x) < 1) return est(1e-3 * Math.abs(x));
+    return r;
   }
 
   /**
@@ -779,7 +784,9 @@
     const n = opts.n || 12;
     const tol = opts.tol || 1e-6;
     const minValid = opts.minValid || 4;
-    const pts = samplePoints(ranges, n * 3, opts.seed || 7);
+    // точек — с запасом: на узкой области определения (√ln 2x при x ∈ [0,2; 0,6]) первых 3n не хватает;
+    // генератор последовательный, поэтому первые 3n точек — те же, что раньше
+    const pts = samplePoints(ranges, n * 30, opts.seed || 7);
     let tested = 0;
     for (const p of pts) {
       const a = fa(p);
@@ -796,7 +803,7 @@
   /** Проверка формулы производной: d(f)/d(v) = g в точках области. */
   function checkDerivative(f, g, v, ranges, opts = {}) {
     const n = opts.n || 10;
-    const pts = samplePoints(ranges, n * 3, opts.seed || 11);
+    const pts = samplePoints(ranges, n * 30, opts.seed || 11); // с запасом — см. equivalent
     let tested = 0;
     for (const p of pts) {
       const num = derivative(f, p, v);

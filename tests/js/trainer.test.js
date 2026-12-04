@@ -569,3 +569,29 @@ test('звенья цепочки: сравнение варианта учен�
   assert.match(T.workText(q, 'ru'), /подсказки к звеньям: 1\./);
   assert.match(T.workText(q, 'ru'), /ответы звеньев: 2\./);
 });
+
+test('звенья цепочки: узкая область определения и малые значения звеньев; почему помощи нет', () => {
+  const mk = (expr, lo = 0.2, hi = 0.6) => {
+    const c = MC.expr.compile(expr, ['x']);
+    const raw = { level: 2, kind: 'derivative', fn: { name: 'f', args: ['x'], tex: 'f', expr }, wrt: 'x', vars: [{ name: 'x', min: lo, max: hi }], answer: { tex: 'a', expr: MC.expr.toText(MC.expr.diff(c.ast, 'x')) } };
+    const r = T.validate(raw, 'ru', {});
+    assert.ok(r.ok, expr + ': ' + (r.errors || []).join('; '));
+    return r.problem;
+  };
+  // √ln 2x определена лишь на четверти отрезка: верная цепочка ученика должна приниматься
+  const narrow = mk('sqrt(ln(2x))');
+  const ch = T.checkChain(narrow, [{ e: 'sqrt(u)', d: '1/(2sqrt(u))' }, { e: 'ln(2x)', d: '1/x' }], 'ru');
+  assert.equal(ch.compose.status, 'ok', ch.compose.msg);
+  assert.ok(ch.rows.every((r) => r.der.status === 'ok'));
+  assert.ok(T.chainAnswer(narrow, 3, 'ru'));
+  // переменная верхнего звена порядка 10⁻⁵: численная производная берёт шаг по её величине
+  const tiny = mk('2/((ln(x/2 + 1)/3)^2)^2');
+  assert.ok(T.chainAnswer(tiny, 4, 'ru'), 'ответ для цепочки с малыми значениями');
+  assert.ok(MC.expr.close(MC.expr.derivative((s) => 1 / s.u, { u: 1e-5 }, 'u'), -1e10, 1e-6));
+  // почему нет помощи
+  assert.equal(T.chainWhyNot(mk('1/x^2')), 'single');
+  assert.equal(T.chainWhyNot(mk('x e^(-x^2)')), 'mixed');
+  assert.equal(T.chainWhyNot(mk('sin(cos(sin(cos(sin(cos(x))))))')), 'deep');
+  assert.equal(T.chainWhyNot(mk('sin(x e^x)')), null, 'произведение внутри звена — цепочка');
+  for (const L of LANGS) for (const k of ['helpNone', 'helpSingle']) assert.ok(T.STR[L].work[k], L + ' ' + k);
+});
