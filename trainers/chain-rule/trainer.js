@@ -169,6 +169,13 @@
         suggest: { harder: 'Всё решено уверенно — пора на уровень сложнее.', same: 'Хороший темп — закрепите ещё одной серией.', repeat: 'Были ошибки — решите похожие примеры, пока свежо в памяти.' },
         nextSame: (lv) => 'Ещё серию: ' + lv, nextHarder: (lv) => 'Посложнее: ' + lv, nextRepeat: (n) => 'Похожие на примеры с ошибками (' + n + ')', nextFocus: (label) => 'Потренировать: ' + label,
         keys: 'Alt+, и Alt+. — предыдущий и следующий пример, Alt+H — подсказка',
+        cmp: 'Сравнить на графике', cmpHide: 'Скрыть график', cmpTitle: 'Ваш ответ и верная производная на одном графике — видно, где они расходятся',
+        cmpTruth: 'верная производная', cmpYours: 'ваш ответ', cmpAt: 'первая точка расхождения',
+        cmpNote: 'Где линии расходятся, там ваша формула неверна. Саму верную формулу график не выдаёт, и звёзды за него не снимаются.',
+        cmpFixed: (t) => 'Срез при ' + t + '.', cmpSame: 'На этом отрезке линии совпадают — ошибка в другой области определения.',
+        cmpLabel: 'График: ваш ответ и верная производная',
+        retry: 'Решить заново', retryTitle: 'Скрыть решение и ход решения и решить этот пример ещё раз', retryTag: (n) => 'повтор' + (n > 1 ? ' ' + n : ''),
+        review: (n) => 'Повторить трудные (' + n + ')', reviewTitle: 'Решить заново примеры, решённые не на три звезды или разобранные по решению',
       },
       resOk: 'верно', resBad: 'неверно', label: (n, f) => 'пример ' + n + ': ' + f,
     },
@@ -314,6 +321,13 @@
         suggest: { harder: 'Everything solved confidently: time for a harder level.', same: 'Good pace: consolidate with one more set.', repeat: 'There were mistakes: solve similar problems while it is fresh.' },
         nextSame: (lv) => 'Another set: ' + lv, nextHarder: (lv) => 'Harder: ' + lv, nextRepeat: (n) => 'Similar to the problems with mistakes (' + n + ')', nextFocus: (label) => 'Practise: ' + label,
         keys: 'Alt+, and Alt+. for the previous and next problem, Alt+H for a hint',
+        cmp: 'Compare on a graph', cmpHide: 'Hide the graph', cmpTitle: 'Your answer and the correct derivative on one graph: see where they differ',
+        cmpTruth: 'correct derivative', cmpYours: 'your answer', cmpAt: 'first point where they differ',
+        cmpNote: 'Where the lines part, your formula is wrong. The graph does not give away the correct formula, and it costs no stars.',
+        cmpFixed: (t) => 'Section at ' + t + '.', cmpSame: 'On this interval the lines coincide: the mistake is elsewhere in the domain.',
+        cmpLabel: 'Graph: your answer and the correct derivative',
+        retry: 'Solve again', retryTitle: 'Hide the solution and your working and solve this problem once more', retryTag: (n) => 'retry' + (n > 1 ? ' ' + n : ''),
+        review: (n) => 'Review hard ones (' + n + ')', reviewTitle: 'Solve again the problems solved with fewer than three stars or opened via the solution',
       },
       resOk: 'correct', resBad: 'wrong', label: (n, f) => 'problem ' + n + ': ' + f,
     },
@@ -459,6 +473,13 @@
         suggest: { harder: 'Hammasi ishonchli yechildi — murakkabroq darajaga o‘tish vaqti.', same: 'Yaxshi sur’at — yana bir seriya bilan mustahkamlang.', repeat: 'Xatolar bo‘ldi — esingizda turganda o‘xshash misollarni yeching.' },
         nextSame: (lv) => 'Yana seriya: ' + lv, nextHarder: (lv) => 'Murakkabroq: ' + lv, nextRepeat: (n) => 'Xatoli misollarga o‘xshash (' + n + ')', nextFocus: (label) => 'Mashq qilish: ' + label,
         keys: 'Alt+, va Alt+. — oldingi va keyingi misol, Alt+H — maslahat',
+        cmp: 'Grafikda solishtirish', cmpHide: 'Grafikni yashirish', cmpTitle: 'Javobingiz va to‘g‘ri hosila bitta grafikda — qayerda farq qilishi ko‘rinadi',
+        cmpTruth: 'to‘g‘ri hosila', cmpYours: 'sizning javobingiz', cmpAt: 'farq qilgan birinchi nuqta',
+        cmpNote: 'Chiziqlar ajralgan joyda formulangiz noto‘g‘ri. Grafik to‘g‘ri formulani ochmaydi va u uchun yulduz olinmaydi.',
+        cmpFixed: (t) => 'Kesim: ' + t + '.', cmpSame: 'Bu oraliqda chiziqlar ustma-ust tushadi — xato aniqlanish sohasining boshqa qismida.',
+        cmpLabel: 'Grafik: javobingiz va to‘g‘ri hosila',
+        retry: 'Qaytadan yechish', retryTitle: 'Yechim va yechish jarayonini yashirib, bu misolni yana bir bor yechish', retryTag: (n) => 'takror' + (n > 1 ? ' ' + n : ''),
+        review: (n) => 'Qiyinlarini takrorlash (' + n + ')', reviewTitle: 'Uch yulduzdan kam bilan yechilgan yoki yechim orqali ochilgan misollarni qaytadan yechish',
       },
       resOk: 'to‘g‘ri', resBad: 'noto‘g‘ri', label: (n, f) => n + '-misol: ' + f,
     },
@@ -1181,13 +1202,75 @@
     return sum;
   }
 
+  /**
+   * Данные графика «ваш ответ и верная производная» по переменной дифференцирования (остальные переменные
+   * закреплены — в точке, где ответ разошёлся, иначе в середине отрезка). null — если график не построить
+   * (пример «значение в точке», формула не разбирается, ни одной вычислимой точки).
+   */
+  function compareData(problem, input, at, n = 240) {
+    if (!problem || problem.kind === 'value') return null;
+    const args = problem.fn.args;
+    const cy = E().compile(input || '', args);
+    const ca = E().compile(problem.answer.expr, args);
+    if (!cy.ok || !ca.ok) return null;
+    const v = problem.wrt;
+    const r = problem.vars.find((q) => q.name === v);
+    if (!r) return null;
+    const fixed = {};
+    for (const q of problem.vars) {
+      if (q.name === v) continue;
+      const t = at && at.point && Number.isFinite(at.point[q.name]) ? at.point[q.name] : (q.min + q.max) / 2;
+      fixed[q.name] = Math.round(t * 100) / 100;
+    }
+    const truth = [];
+    const yours = [];
+    const vals = [];
+    let differ = false;
+    for (let k = 0; k <= n; k++) {
+      const x = r.min + ((r.max - r.min) * k) / n;
+      const scope = Object.assign({}, fixed, { [v]: x });
+      const a = ca.eval(scope);
+      const b = cy.eval(scope);
+      truth.push(E().finite(a) ? [x, a] : null);
+      yours.push(E().finite(b) ? [x, b] : null);
+      if (E().finite(a)) vals.push(a);
+      if (E().finite(b)) vals.push(b);
+      if (E().finite(a) && E().finite(b) && !E().close(a, b, 1e-6)) differ = true;
+    }
+    if (!vals.length) return null;
+    vals.sort((p, q) => p - q);
+    let lo = vals[Math.floor(vals.length * 0.03)];
+    let hi = vals[Math.min(vals.length - 1, Math.ceil(vals.length * 0.97))];
+    if (!(hi - lo > 1e-9)) {
+      lo -= 1;
+      hi += 1;
+    }
+    const pad = (hi - lo) * 0.12;
+    lo -= pad;
+    hi += pad;
+    // точки далеко за краем — разрыв линии (асимптоты tg, 1/x)
+    const span = hi - lo;
+    const cut = (pts) => pts.map((p) => (p && p[1] > lo - 2 * span && p[1] < hi + 2 * span ? p : null));
+    let mark = null;
+    if (at && at.point && Number.isFinite(at.point[v]) && Number.isFinite(at.a) && Number.isFinite(at.b)) mark = { x: at.point[v], yours: at.a, truth: at.b };
+    return { v, fixed, x: [r.min, r.max], y: [lo, hi], truth: cut(truth), yours: cut(yours), mark, differ };
+  }
+
+  /** Состояние примера для повторного решения: всё, что выдаёт ответ (попытки, ход решения, подсказки), убрано. */
+  function retryState(st) {
+    return { status: 'new', attempts: 0, wrong: 0, hints: 0, layers: false, solution: false, draft: '', input: '', retry: ((st && st.retry) || 0) + 1 };
+  }
+
+  /** Примеры на повторение: решённые не на три звезды и разобранные по решению. */
+  const needsReview = (p) => !!p.st && (p.st.status === 'shown' || (p.st.status === 'solved' && starsFor(p.st) < 3));
+
   /** Встроенный набор на языке страницы: проверенные примеры. */
   function bankProblems(lang = 'ru') {
     const raw = (MC.trainerBank && MC.trainerBank[ID]) || [];
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1604,12 +1687,26 @@
       H('div', { class: 'tr-pills' }, list.map((p, i) => {
         const st = stOf(p);
         const b = H('button', {
-          type: 'button', class: 'tr-pill', 'data-status': st.status, 'data-level': String(p.level), 'aria-current': p.id === store.cur ? 'true' : null,
+          type: 'button', class: 'tr-pill' + (i > 0 && p.batch !== list[i - 1].batch ? ' gap' : ''), 'data-status': st.status, 'data-level': String(p.level), 'aria-current': p.id === store.cur ? 'true' : null,
           title: T.problem(i + 1) + ' · ' + T.levels[p.level - 1].name + ' · ' + T.status[st.status],
         }, String(i + 1));
         b.addEventListener('click', () => select(p.id));
         return b;
       })),
+      H('div', { class: 'tr-strip-r' }, (() => {
+        // повторение: решённые не на три звезды и разобранные — заново, начиная с первого
+        const due = list.filter(needsReview);
+        if (!due.length) return null;
+        const r = H('button', { type: 'button', class: 'tr-link tr-review', title: F.reviewTitle }, icon('reset'), F.review(due.length));
+        r.addEventListener('click', () => {
+          due.forEach((p) => (p.st = retryState(p.st)));
+          store.cur = due[0].id;
+          save();
+          renderStats();
+          renderSolve(true);
+        });
+        return r;
+      })(),
       (() => {
         const c = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.clear);
         c.addEventListener('click', () => {
@@ -1621,7 +1718,7 @@
           renderSolve();
         });
         return c;
-      })()
+      })())
     );
     const on = ui.strip.querySelector('[aria-current="true"]');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1669,6 +1766,7 @@
       H('span', { class: 'tr-tag lv' + p.level }, T.levels[p.level - 1].name),
       H('span', { class: 'tr-tag' }, T.kinds[p.kind]),
       H('span', { class: 'tr-tag soft' }, p.source === 'bank' ? T.srcBank : T.srcAi),
+      st.retry ? H('span', { class: 'tr-tag soft' }, F.retryTag(st.retry)) : null,
       stars,
       H('span', { class: 'tr-status', 'data-status': st.status }, T.status[st.status]));
     const title = p.title ? H('p', { class: 'tr-ptitle' }, p.title) : null;
@@ -2042,7 +2140,8 @@
       if (ok) {
         if (st.status !== 'solved' && !st.solution) {
           st.status = 'solved';
-          store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
+          // повторное решение не считается вторым решённым примером
+          if (!st.retry) store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
           store.stats.streak = (store.stats.streak || 0) + 1;
           store.stats.best = Math.max(store.stats.best || 0, store.stats.streak);
         }
@@ -2069,6 +2168,7 @@
         fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } else {
         feedback.replaceChildren(feedbackNode(res));
+        showCompare(text, res.at);
         renderHistory();
       }
     }
@@ -2089,7 +2189,47 @@
       else if (res.at) parts.push(H('span', null, T.wrongAt(pointText(res.at.point, p.fn.args, lang), fmtNum(res.at.a, lang, 4), fmtNum(res.at.b, lang, 4))));
       const why = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), T.askWhy);
       why.addEventListener('click', () => askTutor(T.askWhyText(st.last ? st.last.input : input.value.trim())));
-      return H('div', { class: 'tr-fb bad' }, icon('alert'), H('div', null, ...parts, H('div', { class: 'tr-fb-actions' }, H('span', { class: 'muted' }, T.attempts(st.attempts || 0)), why)));
+      // график: ваш ответ и верная производная (не для «значения в точке»)
+      const said = st.last ? st.last.input : input.value.trim();
+      let cmpBtn = null;
+      if (compareData(p, said, res.at, 8)) {
+        cmpBtn = H('button', { type: 'button', class: 'tr-link tr-cmp-btn', title: F.cmpTitle, 'aria-expanded': String(cmpOpen) }, icon('level'), cmpOpen ? F.cmpHide : F.cmp);
+        cmpBtn.addEventListener('click', () => {
+          cmpOpen = !cmpOpen;
+          cmpBtn.setAttribute('aria-expanded', String(cmpOpen));
+          cmpBtn.lastChild.textContent = cmpOpen ? F.cmpHide : F.cmp;
+          showCompare(said, res.at);
+        });
+      }
+      return H('div', { class: 'tr-fb bad' }, icon('alert'), H('div', null, ...parts, H('div', { class: 'tr-fb-actions' }, H('span', { class: 'muted' }, T.attempts(st.attempts || 0)), why, cmpBtn)));
+    }
+
+    let cmpOpen = false;
+    /** Рисунок сравнения под отзывом о неверном ответе. */
+    function showCompare(said, at) {
+      const old = feedback.querySelector('.tr-cmp');
+      if (old) old.remove();
+      if (!cmpOpen) return;
+      const d = compareData(p, said, at);
+      if (!d) return;
+      const plotHost = H('div', { class: 'tr-cmp-plot' });
+      const sw = (cls, text) => H('span', { class: 'tr-cmp-key' }, H('i', { class: 'tr-sw ' + cls, 'aria-hidden': 'true' }), text);
+      const fixedText = Object.entries(d.fixed).map(([k, v]) => k + ' = ' + fmtNum(v, lang, 2)).join(', ');
+      const fig = H('figure', { class: 'tr-cmp' }, plotHost,
+        H('figcaption', null,
+          H('span', { class: 'tr-cmp-keys' }, sw('accent', F.cmpTruth), sw('warm', F.cmpYours), d.mark ? sw('dot', F.cmpAt) : null),
+          H('span', null, (d.differ ? F.cmpNote : F.cmpSame) + (fixedText ? ' ' + F.cmpFixed(fixedText) : ''))));
+      feedback.appendChild(fig);
+      const w = Math.max(300, Math.min(720, plotHost.clientWidth || 600));
+      const pl = new MC.Plot(plotHost, { width: w, height: w < 480 ? 230 : 280, x: d.x, y: d.y, label: F.cmpLabel });
+      pl.axes({ xLabel: d.v });
+      pl.path(d.truth, 'curve accent');
+      pl.path(d.yours, 'curve warm dash');
+      if (d.mark && d.mark.x >= d.x[0] && d.mark.x <= d.x[1]) {
+        pl.seg(d.mark.x, d.mark.truth, d.mark.x, d.mark.yours, 'guide');
+        pl.dot(d.mark.x, d.mark.truth, 'accent');
+        pl.dot(d.mark.x, d.mark.yours, 'warm');
+      }
     }
 
     const answerRow = H('div', { class: 'tr-answer tr-krow' }, lhs, H('div', { class: 'tr-input-wrap' }, input, checkBtn));
@@ -2168,8 +2308,18 @@
     ui.moreBtn = MC.ui.button(F.similar, { small: true, icon: 'plus', title: F.similarTitle });
     ui.moreBtn.disabled = state.busy;
     ui.moreBtn.addEventListener('click', () => orderSimilar([p]));
+    let retryBtn = null;
+    if (done) {
+      retryBtn = MC.ui.button(F.retry, { small: true, icon: 'reset', title: F.retryTitle });
+      retryBtn.addEventListener('click', () => {
+        p.st = retryState(st);
+        save();
+        renderStats();
+        renderSolve(true);
+      });
+    }
     const summary = done ? seriesBlock(p) : null;
-    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, goNext, ui.moreBtn, tutor), H('div', { class: 'tr-pfoot-r' }, prev, next));
+    const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, goNext, ui.moreBtn, retryBtn, tutor), H('div', { class: 'tr-pfoot-r' }, prev, next));
     prev.title = T.prev + ' (Alt+,)';
     next.title = T.next + ' (Alt+.)';
 

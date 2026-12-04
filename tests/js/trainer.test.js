@@ -329,3 +329,43 @@ test('запрос похожих примеров и тренировки сл�
     }
   }
 });
+
+test('график сравнения: верная производная и ответ ученика, точка расхождения, срез по остальным переменным', () => {
+  const p = T.validate(sample(), 'ru', { id: 'g1' }).problem;
+  const res = T.checkAnswer(p, 'cos(x^2)', 'ru');
+  const d = T.compareData(p, 'cos(x^2)', res.at);
+  assert.ok(d && d.differ);
+  assert.equal(d.v, 'x');
+  assert.deepEqual(d.x, [-2, 2]);
+  assert.ok(d.y[0] < d.y[1]);
+  assert.equal(d.truth.length, 241);
+  const mid = d.truth[120];
+  assert.ok(Math.abs(mid[0]) < 1e-12 && Math.abs(mid[1]) < 1e-12, "f'(0) = 0");
+  assert.ok(Math.abs(d.yours[120][1] - 1) < 1e-12, 'cos 0 = 1');
+  assert.equal(d.mark.x, res.at.point.x);
+  assert.equal(T.compareData(p, '2x cos(x^2)', null).differ, false, 'верный ответ — линии совпадают');
+  assert.equal(T.compareData(p, '2x cos(', null), null, 'формула не разбирается');
+  assert.equal(T.compareData(Object.assign({}, p, { kind: 'value' }), '1', null), null, 'значение в точке — без графика');
+  // частная производная: срез по w при закреплённом x
+  const q = T.bankProblems('ru').find((b) => b.kind === 'partial');
+  assert.ok(q, 'в наборе есть частная производная');
+  const dq = T.compareData(q, '0', null);
+  assert.ok(dq);
+  assert.equal(dq.v, q.wrt);
+  assert.deepEqual(Object.keys(dq.fixed).sort(), q.fn.args.filter((a) => a !== q.wrt).sort());
+});
+
+test('решить заново и повторение: всё, что выдаёт ответ, убрано; на повторение — не на три звезды', () => {
+  const st = { status: 'solved', attempts: 3, wrong: 2, hints: 1, layers: true, solution: false, draft: 'u = x^2', chain: [['a']], lines: ['b'], history: [{ input: 'c', ok: true }], cats: { inner: 2 }, retry: 1 };
+  const r = T.retryState(st);
+  assert.equal(r.status, 'new');
+  assert.equal(r.retry, 2);
+  for (const k of ['chain', 'lines', 'history', 'cats', 'last']) assert.equal(r[k], undefined, k);
+  assert.equal(r.draft, '');
+  assert.equal(T.retryState(undefined).retry, 1);
+  assert.equal(T.needsReview({ st: { status: 'solved' } }), false);
+  assert.equal(T.needsReview({ st: { status: 'solved', hints: 1 } }), true);
+  assert.equal(T.needsReview({ st: { status: 'shown' } }), true);
+  assert.equal(T.needsReview({ st: { status: 'tried', wrong: 1 } }), false);
+  assert.equal(T.needsReview({}), false);
+});

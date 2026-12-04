@@ -301,6 +301,16 @@ try {
   await page.waitForSelector('.tr-fb.bad');
   assert.match(await page.textContent('.tr-weak'), /ошибка в знаке · 1/);
   ok('вид ошибки учтён: «ошибка в знаке» среди частых ошибок');
+  await page.click('.tr-cmp-btn');
+  await page.waitForSelector('.tr-cmp svg path.curve.warm');
+  assert.equal(await page.locator('.tr-cmp svg path.curve.accent').count(), 1);
+  assert.match(await page.textContent('.tr-cmp figcaption'), /верная производная.*ваш ответ/);
+  assert.equal(await page.getAttribute('.tr-cmp-btn', 'aria-expanded'), 'true');
+  await page.fill('.tr-input', 'x/(x^2+1)');
+  await page.press('.tr-input', 'Enter');
+  await page.waitForFunction(() => document.querySelector('.tr-fb.bad') && document.querySelector('.tr-cmp svg'));
+  ok('«Сравнить на графике»: верная производная и ответ на одном графике; открыт и для следующей попытки');
+  await shot(page, 'trainer-compare');
   await page.fill('.tr-input', '2x/(x^2+1)');
   await page.click('.tr-input-wrap .b1');
   await page.waitForSelector('.tr-summary');
@@ -326,6 +336,19 @@ try {
   await page.keyboard.press('Alt+KeyH');
   await page.waitForSelector('.tr-reveal');
   ok('горячие клавиши: Alt+, / Alt+. — соседние примеры, Alt+H — подсказка');
+  assert.match(await page.getAttribute('.tr-pill >> nth=2', 'class'), /\bgap\b/);
+  assert.match(await page.textContent('.tr-review'), /Повторить трудные \(2\)/);
+  await page.click('.tr-pill >> nth=1');
+  await page.click('.tr-pfoot button:has-text("Решить заново")');
+  await page.waitForSelector('.tr-problem[data-status="new"]');
+  assert.equal(await page.locator('.tr-reveal.sol').count(), 0, 'решение скрыто');
+  assert.equal(await page.locator('.tr-hist').count(), 0, 'прошлые попытки скрыты');
+  assert.match(await page.textContent('.tr-phead'), /повтор/);
+  assert.match(await page.textContent('.tr-review'), /\(1\)/);
+  await page.click('.tr-review');
+  await page.waitForFunction(() => document.querySelector('.tr-pill[aria-current="true"]').textContent === '1' && document.querySelector('.tr-pill').dataset.status === 'new');
+  assert.equal(await page.locator('.tr-review').count(), 0);
+  ok('«Решить заново» и «Повторить трудные»: решение и попытки скрыты, заказы в ленте разделены');
   assert.deepEqual(errors, []);
   await ctx.close();
 
