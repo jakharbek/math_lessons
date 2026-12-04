@@ -889,6 +889,25 @@
     return MC.expr.compile(fixed, vars).ok ? fixed : null;
   }
 
+  /**
+   * Значение формулы без переменных для строки «Вы ввели»: {sign: '=' | '≈', text} или null
+   * (не число, одно число как есть, не определено). Для 2sqrt(2) — «≈ 2,8284», для 3/4 — «= 0,75».
+   */
+  function previewValue(c, lang) {
+    if (!c || !c.ok || c.vars.length) return null;
+    const a = c.ast.t === 'neg' ? c.ast.a : c.ast;
+    if (a.t === 'num') return null;
+    let v;
+    try {
+      v = c.eval({});
+    } catch (e) {
+      return null;
+    }
+    if (!Number.isFinite(v) || Math.abs(v) > 1e9) return null;
+    const exact = Math.abs(v - Number(v.toFixed(4))) < 1e-9;
+    return { sign: exact ? '=' : '≈', text: fmtNum(v, lang, 4) };
+  }
+
   function parseMessage(err, lang, vars) {
     const P = S(lang).perr;
     const f = P[err.code];
@@ -2004,7 +2023,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -3160,7 +3179,9 @@
       if (c.ok) {
         const t = H('span');
         MC.math.set(t, c.tex(decimal));
-        preview.replaceChildren(H('span', { class: 'muted' }, T.preview + ' '), t);
+        // число, записанное выражением, — сразу и его значение: 2sqrt(2) ≈ 2,8284
+        const pv = previewValue(c, lang);
+        preview.replaceChildren(...[H('span', { class: 'muted' }, T.preview + ' '), t, pv && H('span', { class: 'tr-pval' }, ' ' + pv.sign + ' ' + pv.text)].filter(Boolean));
         preview.classList.remove('bad');
       } else {
         // не хватает только скобок в конце — одна кнопка дописывает их
@@ -3267,7 +3288,7 @@
         ui.problem.replaceChildren(problemCard(p));
         const fb = ui.problem.querySelector('.tr-feedback');
         fb.replaceChildren(feedbackNode(res));
-        fb.querySelector('.tr-fb').focus({ preventScroll: true });
+        (fb.querySelector('.tr-fb-next') || fb.querySelector('.tr-fb')).focus({ preventScroll: true });
         fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } else {
         feedback.replaceChildren(feedbackNode(res));
@@ -3276,11 +3297,27 @@
       }
     }
 
+    /** Следующий нерешённый пример после этого (по кругу) или null. */
+    function nextOpen() {
+      const list = store.problems;
+      const k = list.indexOf(p);
+      return list.slice(k + 1).concat(list.slice(0, Math.max(0, k))).find((q) => !['solved', 'shown'].includes(stOf(q).status)) || null;
+    }
+
     function feedbackNode(res) {
       if (res.status === 'correct' || res.status === 'approx') {
         const exactTex = res.status === 'approx' ? fmtNum(res.exact, lang, 6) : '';
+        // «Следующий пример» — прямо под «Верно!», а не под решением; Enter нажимает его
+        const nx = nextOpen();
+        let go = null;
+        if (nx) {
+          go = MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' });
+          go.classList.add('tr-fb-next');
+          go.addEventListener('click', () => select(nx.id));
+        }
         return H('div', { class: 'tr-fb ok', tabindex: '-1' }, icon('check'), H('div', null, H('strong', null, T.correct + ' '),
-          H('span', null, res.status === 'approx' ? T.approx(exactTex) : p.kind === 'value' ? T.correctValue : T.correctNote(res.tested))));
+          H('span', null, res.status === 'approx' ? T.approx(exactTex) : p.kind === 'value' ? T.correctValue : T.correctNote(res.tested)),
+          go ? H('div', { class: 'tr-fb-actions' }, go) : null));
       }
       const parts = [H('strong', null, T.wrong + ' ')];
       if (res.mistake && res.mistake.text) parts.push(mathText('span', null, res.mistake.text));
@@ -3416,7 +3453,7 @@
     next.addEventListener('click', () => i < store.problems.length - 1 && select(store.problems[i + 1].id));
     // после решения — сразу к следующему нерешённому (по кругу)
     const list = store.problems;
-    const open = done ? list.slice(i + 1).concat(list.slice(0, i)).find((q) => !['solved', 'shown'].includes(stOf(q).status)) : null;
+    const open = done ? nextOpen() : null;
     const goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' }) : null;
     if (goNext) goNext.addEventListener('click', () => select(open.id));
     // похожий пример: то же устройство, другие числа — особенно после ошибки или разбора
