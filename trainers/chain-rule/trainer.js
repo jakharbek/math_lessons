@@ -149,6 +149,8 @@
         helpTooMany: (d) => 'В полном ответе звеньев ' + d + ' — ваша цепочка длиннее. Уберите нижнее звено или подставьте всю цепочку.',
         helpInserted: 'Ответ подставлен в звено.', helpInsertedAll: 'Вся цепочка подставлена.',
         helpNone: 'Подсказок по звеньям для этого примера нет: функция — сумма или произведение частей с переменной, а не одна цепочка.',
+        helpSingle: 'Подсказок по звеньям для этого примера нет: функция элементарная, без вложенности, и цепное правило здесь не нужно.',
+        helpDeep: (n) => 'Подсказок по звеньям для этого примера нет: вложенных действий в нём больше, чем ' + n + '.',
         helpLink: (k) => 'Звено ' + k,
         ctxHelpHints: (l) => 'Ученик открыл подсказки к звеньям: ' + l + '.', ctxHelpAnswers: (l) => 'Ученик открыл ответы звеньев: ' + l + '.',
         title: 'Ход решения', toggle: 'Свернуть или развернуть ход решения',
@@ -367,6 +369,8 @@
         helpTooMany: (d) => 'The full answer has ' + d + ' links; your chain is longer. Remove the bottom link or insert the whole chain.',
         helpInserted: 'The answer is in the link.', helpInsertedAll: 'The whole chain is inserted.',
         helpNone: 'No link hints for this problem: the function is a sum or a product of parts with the variable, not a single chain.',
+        helpSingle: 'No link hints for this problem: the function is elementary, with nothing nested, so the chain rule is not needed.',
+        helpDeep: (n) => 'No link hints for this problem: it has more than ' + n + ' nested operations.',
         helpLink: (k) => 'Link ' + k,
         ctxHelpHints: (l) => 'The student opened hints for links: ' + l + '.', ctxHelpAnswers: (l) => 'The student opened answers for links: ' + l + '.',
         title: 'Working', toggle: 'Collapse or expand the working',
@@ -585,6 +589,8 @@
         helpTooMany: (d) => 'To‘liq javobda ' + d + ' ta bo‘g‘in — zanjiringiz uzunroq. Pastki bo‘g‘inni olib tashlang yoki butun zanjirni qo‘ying.',
         helpInserted: 'Javob bo‘g‘inga qo‘yildi.', helpInsertedAll: 'Butun zanjir qo‘yildi.',
         helpNone: 'Bu misol uchun bo‘g‘inlar bo‘yicha maslahat yo‘q: funksiya bitta zanjir emas, o‘zgaruvchili qismlarning yig‘indisi yoki ko‘paytmasi.',
+        helpSingle: 'Bu misol uchun bo‘g‘inlar bo‘yicha maslahat yo‘q: funksiya elementar, ichma-ich emas, zanjir qoidasi bu yerda kerak emas.',
+        helpDeep: (n) => 'Bu misol uchun bo‘g‘inlar bo‘yicha maslahat yo‘q: unda ' + n + ' tadan ortiq ichma-ich amal bor.',
         helpLink: (k) => k + '-bo‘g‘in',
         ctxHelpHints: (l) => 'O‘quvchi bo‘g‘inlar maslahatlarini ochdi: ' + l + '.', ctxHelpAnswers: (l) => 'O‘quvchi bo‘g‘inlar javoblarini ochdi: ' + l + '.',
         title: 'Yechish jarayoni', toggle: 'Yechish jarayonini yig‘ish yoki ochish',
@@ -1243,7 +1249,7 @@
 
     // точки, через которые проходит цепочка: значения всех промежуточных переменных снизу вверх
     const ranges = rangesOf(p);
-    const pts = E().samplePoints(ranges, 40, 17);
+    const pts = E().samplePoints(ranges, 300, 17); // с запасом для узкой области; цикл ниже останавливается на 10 точках
     const scopeAt = (pt, upto) => {
       // заполнить переменные звеньев от нижнего до звена upto (не включая его самого)
       const s = Object.assign({}, pt);
@@ -1402,6 +1408,12 @@
    * или null, если функция не цепочка: произведение или сумма двух частей, зависящих от переменной.
    */
   function chainPlan(p) {
+    const plan = peelAll(p);
+    return plan && plan.length >= MIN_LINKS && plan.length <= MAX_LINKS ? plan : null;
+  }
+
+  /** Разложение без ограничений на число звеньев (null — функцию не разобрать). */
+  function peelAll(p) {
     const c = E().compile(p.fn.expr, p.fn.args);
     if (!c.ok) return null;
     const wrt = p.wrt;
@@ -1451,7 +1463,17 @@
       plan.push(r.outer);
       cur = r.inner;
     }
-    return plan.length >= MIN_LINKS && plan.length <= MAX_LINKS ? plan : null;
+    return plan;
+  }
+
+  /** Почему у примера нет помощи по звеньям: mixed — сумма или произведение частей с переменной, single — вложенности
+   * нет, deep — вложенных действий больше MAX_LINKS; null — помощь есть. */
+  function chainWhyNot(p) {
+    const plan = peelAll(p);
+    if (!plan) return 'mixed';
+    if (plan.length > MAX_LINKS) return 'deep';
+    if (plan.length >= MIN_LINKS) return null;
+    return coreOf(plan[0], p.wrt).kind === 'mixed' ? 'mixed' : 'single';
   }
 
   /**
@@ -1575,7 +1597,7 @@
     const rows = chainRows(p, ans.k);
     const r = rows[k];
     const compiled = ans.chain.map((l, i) => E().compile(l.e, rows[i].vars));
-    const pts = E().samplePoints(rangesOf(p), 30, 23);
+    const pts = E().samplePoints(rangesOf(p), 300, 23);
     const scope = (pt) => {
       const s = Object.assign({}, pt);
       for (let i = ans.k - 1; i > k; i--) s[rows[i].out] = compiled[i].eval(s);
@@ -1957,7 +1979,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainAnswer, compareLink };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -2824,7 +2846,8 @@
         const rows = chainRows(p, links.length);
         ans = chainAnswer(p, links.length, lang);
         intro.replaceChildren(mathText('span', null, W.chainIntro(rows[0].in, p.wrt)));
-        if (!ans && !chainPlan(p)) intro.append(' ', mathText('span', { class: 'tr-chelp-none' }, W.helpNone));
+        const why = ans ? null : chainWhyNot(p);
+        if (why) intro.append(' ', mathText('span', { class: 'tr-chelp-none' }, why === 'mixed' ? W.helpNone : why === 'deep' ? W.helpDeep(MAX_LINKS) : W.helpSingle));
         grid.replaceChildren(H('div', { class: 'tr-chain-hd', 'aria-hidden': 'true' }, H('span', null, W.linkCol), H('span', null, W.derCol)));
         cells = rows.map((r, k) => {
           const le = H('span', { class: 'tr-clabel' });
@@ -2924,6 +2947,8 @@
           view.h[k] = Math.min(2, (view.h[k] || 0) + 1);
           record('h', k, view.h[k]);
           render();
+          // подсказки кончились — кнопка скрыта; фокус клавиатуры — на «Ответ», а не в никуда
+          if (hb.hidden) ab.focus();
         });
         ab.addEventListener('click', () => {
           if (view.a.has(k)) view.a.delete(k);
@@ -2940,7 +2965,7 @@
 
       /** «Ваш вариант» в открытых карточках ответа: формулы ученика и отметка, совпадают ли они с ответом. */
       function refreshMine(r) {
-        if (!ans) return;
+        if (!ans || !cells.some((c) => c.open)) return;
         const cmp = ans.links.map((_, k) => compareLink(p, ans, k, links[k]));
         cells.forEach((c, k) => {
           if (!c.open || !c.mine) return;
