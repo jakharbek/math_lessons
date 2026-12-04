@@ -215,7 +215,7 @@ MC.widget('secant', (el, cfg) => {
 
 ### Тренажёры (`trainers/`)
 
-Тренажёр — страница-приложение: `<html data-trainer="chain-rule">`, `boot.js` с `data-page="app"` (грузит core, course,
+Тренажёр — страница-приложение: `<html data-trainer="chain-rule">`, `boot.js` с `data-page="app"` (грузит core, course, plot,
 page, markdown, assistant, expr и `data-scripts`, затем вызывает `MC.app.init()`). Запись — `TRAINERS` в `course.js`
 (`id`, `folder`, `lesson` — урок, под которым тренажёр показан в программе, `title`/`summary` на трёх языках).
 
@@ -239,6 +239,10 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   кнопки итога серии (`seriesSummary`: решено, звёзды, совет `repeat | harder | same`) заказывают с `similar`/`focus`
   в `buildRequest`; без сервера — из набора. После первого заказа панель заказа свёрнута в строку. Клавиши: Alt+, / Alt+.
   — соседний пример, Alt+H — подсказка.
+* **После неверного ответа** — «Сравнить на графике» (`compareData`: верная производная и ответ ученика по переменной
+  дифференцирования, остальные переменные закреплены в точке расхождения; `MC.Plot`, поэтому `boot.js` грузит `plot.js`
+  и для страниц-приложений). «Решить заново» (`retryState` убирает всё, что выдаёт ответ; повтор не считается вторым
+  решённым) и «Повторить трудные» (`needsReview`: решённые не на три звезды и разобранные). Заказы в ленте разделены.
 * Хранение — `mc:trainer:<id>[:язык]` (не больше 40 примеров; у примера `st.chain`, `st.lines`, `st.draft`, `st.history`,
   `st.cats`, `batch` — номер заказа; `prefs` — открыт ли ход решения, вкладка, развёрнут ли заказ). Проверка: `trainer.test.js`, `node tools/qa_trainer.mjs`,
   `node tools/qa.mjs --only chain-rule`.
