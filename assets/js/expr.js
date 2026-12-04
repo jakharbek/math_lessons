@@ -445,7 +445,8 @@
       case 'var': return n.n;
       case 'const': return n.n;
       case 'paren': return ['num', 'var', 'const', 'fn', 'paren'].includes(n.a.t) ? toText(n.a) : '(' + toText(n.a) + ')';
-      case 'neg': return '-' + W(n.a, P(n.a) <= 3 && n.a.t !== 'paren');
+      // −a·b и −a/b читаются так же, как −(a·b) и −(a/b): скобки только для суммы и второго минуса
+      case 'neg': return '-' + W(n.a, P(n.a) <= 2 && n.a.t !== 'paren');
       case 'add': return toText(n.a) + ' + ' + toText(n.b);
       case 'sub': return toText(n.a) + ' - ' + W(n.b, (P(n.b) <= 2 && n.b.t !== 'paren'));
       case 'mul': {
@@ -478,6 +479,208 @@
     if (n.a) out.a = substitute(n.a, map);
     if (n.b) out.b = substitute(n.b, map);
     return out;
+  }
+
+  /* --------------------------- символьная производная ----------------------------- */
+  // Для подсказок тренажёра: ответ звена цепочки показывается и подставляется формулой, а не числом.
+  // Упрощение — только надёжные правила (числа, 0 и 1, знак, числовой множитель вперёд); результат всегда
+  // сверяется численно тем, кто его использует.
+  const num = (v) => {
+    v = Math.round(v * 1e9) / 1e9;
+    return v < 0 ? { t: 'neg', a: { t: 'num', v: -v } } : { t: 'num', v: v === 0 ? 0 : v };
+  };
+  const nice = (v) => Number.isFinite(v) && Math.abs(v) < 1e6 && Math.abs(v * 1e6 - Math.round(v * 1e6)) < 1e-6;
+  /** Число со знаком, если узел — число (с минусами и скобками), иначе null. */
+  function numOf(n) {
+    if (n.t === 'paren') return numOf(n.a);
+    if (n.t === 'num') return n.v;
+    if (n.t === 'neg') {
+      const v = numOf(n.a);
+      return v == null ? null : -v;
+    }
+    return null;
+  }
+  /** Числовой множитель и остальное: −3·u² → [−3, u²]; число → [c, null]. */
+  function split(n) {
+    if (n.t === 'paren') return split(n.a);
+    const v = numOf(n);
+    if (v != null) return [v, null];
+    if (n.t === 'neg') {
+      const [c, r] = split(n.a);
+      return [-c, r];
+    }
+    if (n.t === 'mul') {
+      const [ca, ra] = split(n.a);
+      const [cb, rb] = split(n.b);
+      if (nice(ca * cb)) return [ca * cb, ra && rb ? { t: 'mul', a: ra, b: rb } : ra || rb];
+    }
+    return [1, n];
+  }
+  function scale(c, r) {
+    if (!r || c === 0) return num(r ? 0 : c);
+    if (c === 1) return r;
+    if (c === -1) return { t: 'neg', a: r };
+    return { t: 'mul', a: num(c), b: r };
+  }
+
+  const same = (a, b) => toText(a) === toText(b);
+  /** Произведение без числовых множителей: u·u → u², u·u³ → u⁴, a·(1/b) → a/b. */
+  function joinMul(a, b) {
+    const base = (x) => (x.t === 'pow' && numOf(x.b) != null ? [x.a, numOf(x.b)] : [x, 1]);
+    const [ba, ka] = base(a);
+    const [bb, kb] = base(b);
+    if (same(ba, bb) && nice(ka + kb)) return simplify({ t: 'pow', a: ba, b: num(ka + kb) });
+    if (b.t === 'div' && numOf(b.a) === 1) return { t: 'div', a, b: b.b };
+    if (a.t === 'div' && numOf(a.a) === 1) return { t: 'div', a: b, b: a.b };
+    return { t: 'mul', a, b };
+  }
+
+  /** Упростить выражение (скобки уходят: toText и toTeX ставят их сами, где нужно). */
+  function simplify(n) {
+    const S = simplify;
+    switch (n.t) {
+      case 'num': case 'var': case 'const': return n;
+      case 'paren': return S(n.a);
+      case 'neg': {
+        const [c, r] = split(S(n.a));
+        return scale(-c, r);
+      }
+      case 'add': case 'sub': {
+        const a = S(n.a);
+        let b = S(n.b);
+        const va = numOf(a);
+        const vb = numOf(b);
+        if (va != null && vb != null && nice(n.t === 'add' ? va + vb : va - vb)) return num(n.t === 'add' ? va + vb : va - vb);
+        if (vb === 0) return a;
+        if (va === 0) return n.t === 'add' ? b : S({ t: 'neg', a: b });
+        let op = n.t;
+        const [cb, rb] = split(b);
+        if (cb < 0) {
+          op = op === 'add' ? 'sub' : 'add';
+          b = scale(-cb, rb);
+        }
+        return { t: op, a, b };
+      }
+      case 'mul': {
+        const a = S(n.a);
+        const b = S(n.b);
+        const [ca, ra] = split(a);
+        const [cb, rb] = split(b);
+        if (ca * cb === 0) return num(0);
+        if (!nice(ca * cb)) return { t: 'mul', a, b };
+        return scale(ca * cb, ra && rb ? joinMul(ra, rb) : ra || rb);
+      }
+      case 'div': {
+        const a = S(n.a);
+        const b = S(n.b);
+        const va = numOf(a);
+        const vb = numOf(b);
+        if (va === 0) return num(0);
+        if (vb === 1) return a;
+        const [ca, ra] = split(a);
+        if (vb != null && nice(ca / vb)) return scale(ca / vb, ra);
+        const [cb, rb] = split(b);
+        let sign = 1;
+        let A = a;
+        let B = b;
+        if (ca < 0) {
+          sign = -sign;
+          A = scale(-ca, ra);
+        }
+        if (cb < 0) {
+          sign = -sign;
+          B = scale(-cb, rb);
+        }
+        const q = { t: 'div', a: A, b: B };
+        return sign < 0 ? { t: 'neg', a: q } : q;
+      }
+      case 'pow': {
+        const a = S(n.a);
+        const b = S(n.b);
+        const vb = numOf(b);
+        if (vb === 0) return num(1);
+        if (vb === 1) return a;
+        const va = numOf(a);
+        if (va != null && vb != null && Number.isInteger(vb) && nice(Math.pow(va, vb))) return num(Math.pow(va, vb));
+        return { t: 'pow', a, b };
+      }
+      case 'fn': return { t: 'fn', f: n.f, a: S(n.a) };
+      default: return n;
+    }
+  }
+
+  const F1 = (f, a) => ({ t: 'fn', f, a });
+  const M = (a, b) => ({ t: 'mul', a, b });
+  const Dv = (a, b) => ({ t: 'div', a, b });
+  const P2 = (a) => ({ t: 'pow', a, b: num(2) });
+  const NEG = (a) => ({ t: 'neg', a });
+  const ONE = { t: 'num', v: 1 };
+  /** Производная внешней функции f в точке a (как в таблице производных); null — функции нет в таблице. */
+  const OUTER = {
+    sin: (a) => F1('cos', a),
+    cos: (a) => NEG(F1('sin', a)),
+    tan: (a) => Dv(ONE, P2(F1('cos', a))),
+    cot: (a) => NEG(Dv(ONE, P2(F1('sin', a)))),
+    sec: (a) => M(F1('sec', a), F1('tan', a)),
+    csc: (a) => NEG(M(F1('csc', a), F1('cot', a))),
+    arcsin: (a) => Dv(ONE, F1('sqrt', { t: 'sub', a: ONE, b: P2(a) })),
+    arccos: (a) => NEG(Dv(ONE, F1('sqrt', { t: 'sub', a: ONE, b: P2(a) }))),
+    arctan: (a) => Dv(ONE, { t: 'add', a: ONE, b: P2(a) }),
+    arccot: (a) => NEG(Dv(ONE, { t: 'add', a: ONE, b: P2(a) })),
+    sinh: (a) => F1('cosh', a),
+    cosh: (a) => F1('sinh', a),
+    tanh: (a) => Dv(ONE, P2(F1('cosh', a))),
+    exp: (a) => F1('exp', a),
+    ln: (a) => Dv(ONE, a),
+    lg: (a) => Dv(ONE, M(a, F1('ln', num(10)))),
+    log2: (a) => Dv(ONE, M(a, F1('ln', num(2)))),
+    sqrt: (a) => Dv(ONE, M(num(2), F1('sqrt', a))),
+    cbrt: (a) => Dv(ONE, M(num(3), P2(F1('cbrt', a)))),
+    abs: (a) => Dv(a, F1('abs', a)),
+    sigma: (a) => M(F1('sigma', a), { t: 'sub', a: ONE, b: F1('sigma', a) }),
+    softplus: (a) => F1('sigma', a),
+  };
+
+  /** Производная выражения по переменной v (остальные переменные — постоянные), упрощённая; null — не умеем. */
+  function diff(n, v) {
+    const dep = (x) => varsOf(x).has(v);
+    function d(x) {
+      if (!dep(x)) return num(0);
+      switch (x.t) {
+        case 'var': return num(1);
+        case 'paren': return d(x.a);
+        case 'neg': return NEG(d(x.a));
+        case 'add': case 'sub': return { t: x.t, a: d(x.a), b: d(x.b) };
+        case 'mul':
+          if (!dep(x.a)) return M(x.a, d(x.b));
+          if (!dep(x.b)) return M(d(x.a), x.b);
+          return { t: 'add', a: M(d(x.a), x.b), b: M(x.a, d(x.b)) };
+        case 'div':
+          if (!dep(x.b)) return Dv(d(x.a), x.b);
+          // c/Bᵏ: −k·c·B′/Bᵏ⁺¹ — короче, чем по правилу частного
+          if (!dep(x.a) && x.b.t === 'pow' && !dep(x.b.b)) return NEG(Dv(M(M(x.a, x.b.b), d(x.b.a)), { t: 'pow', a: x.b.a, b: { t: 'add', a: x.b.b, b: ONE } }));
+          if (!dep(x.a)) return NEG(Dv(M(x.a, d(x.b)), P2(x.b)));
+          return Dv({ t: 'sub', a: M(d(x.a), x.b), b: M(x.a, d(x.b)) }, P2(x.b));
+        case 'pow': {
+          const A = x.a;
+          const B = x.b;
+          if (!dep(B)) return M(d(A), M(B, { t: 'pow', a: A, b: { t: 'sub', a: B, b: ONE } }));
+          if (A.t === 'const' && A.n === 'e') return M(d(B), x);
+          if (!dep(A)) return M(d(B), M(x, F1('ln', A)));
+          return M(x, { t: 'add', a: M(d(B), F1('ln', A)), b: Dv(M(B, d(A)), A) });
+        }
+        case 'fn': {
+          if (!OUTER[x.f]) throw new Error('no-rule');
+          return M(d(x.a), OUTER[x.f](x.a));
+        }
+        default: return num(0);
+      }
+    }
+    try {
+      return simplify(d(n));
+    } catch (e) {
+      return null;
+    }
   }
 
   /* --------------------------------- компиляция ---------------------------------- */
@@ -607,5 +810,5 @@
     return { ok: true, tested };
   }
 
-  MC.expr = { compile, normalize, fromTeX, evaluate, toTeX, toText, substitute, varsOf, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
+  MC.expr = { compile, normalize, fromTeX, evaluate, toTeX, toText, substitute, varsOf, simplify, diff, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
 })(typeof window !== 'undefined' ? window : globalThis);
