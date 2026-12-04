@@ -1708,6 +1708,22 @@
     },
   };
 
+  /* Тренажёры — страницы-приложения с ИИ: trainers/<folder>/index.html (en/, uz/ — переводы; скрипт общий).
+   * lesson — урок, к теме которого тренажёр (на главной показан строкой под ним). */
+  const TRAINERS = [
+    {
+      id: 'chain-rule', folder: 'chain-rule', lesson: '2.4',
+      title: { ru: 'Тренажёр: цепное правило', en: 'Practice: the chain rule', uz: 'Mashq: zanjir qoidasi' },
+      summary: {
+        ru: 'Примеры на производную сложной функции от простых до сложных: заказываете у ИИ, решаете, ответ проверяется сразу, наставник подсказывает по ходу.',
+        en: 'Derivatives of composite functions from easy to hard: order problems from the AI, solve them, get your answer checked at once, and ask the tutor along the way.',
+        uz: 'Murakkab funksiya hosilasiga oddiydan murakkabgacha misollar: AI dan buyurtma qilasiz, yechasiz, javob darhol tekshiriladi, ustoz yo‘l-yo‘lakay maslahat beradi.',
+      },
+    },
+  ];
+  const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
+  const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));
+
   MC.course = {
     title: tr ? tr.course.title : 'Математика по косточкам',
     subtitle: tr ? tr.course.subtitle : 'Математика для машинного обучения — от числа до градиента',
@@ -1720,6 +1736,11 @@
     },
     parts,
     lessons,
+    trainers,
+    /** Тренажёр по id. */
+    trainer: (id) => trainers.find((t) => t.id === id) || null,
+    /** Ссылка на тренажёр относительно корня курса; lang — язык страницы (по умолчанию — текущий). */
+    trainerHref: (id, rootPath = '', lang) => rootPath + langPrefix(lang) + 'trainers/' + trainers.find((t) => t.id === id).folder + '/index.html',
     /** Переводы программы (для тестов полноты; на странице уже применены). */
     translations: TR,
     byId,

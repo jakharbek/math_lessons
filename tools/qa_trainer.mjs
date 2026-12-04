@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+/**
+ * Сквозная проверка тренажёра «Цепное правило» в браузере с подставным claude-server (к Claude не обращается):
+ * заказ примеров (JSON по схеме) → численная проверка → ошибочный пример уходит на исправление → решение:
+ * неверный ответ с узнаванием типичной ошибки, верный ответ, подсказки → наставник видит пример и эталон,
+ * у каждого примера свой диалог → без сервера: карточка «сервер не запущен» и встроенный набор → en и uz.
+ *
+ *   node tools/qa_trainer.mjs [--shots out/] [--katex-dir path/katex] [--theme dark]
+ *
+ * Нужен пакет playwright.
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const shots = opt('--shots');
+const katexDir = opt('--katex-dir');
+const theme = opt('--theme') || 'light';
+
+/* ------------------------------ ответы подставной модели ------------------------------ */
+const good = {
+  level: 2, kind: 'derivative', title: 'Экспонента от синуса', note: '',
+  fn: { name: 'f', args: ['x'], tex: 'e^{\\sin 3x}', expr: 'e^(sin(3*x))' }, wrt: 'x',
+  vars: [{ name: 'x', min: -2, max: 2 }], point: [],
+  answer: { tex: '3\\cos 3x\\, e^{\\sin 3x}', expr: '3*cos(3*x)*e^(sin(3*x))' },
+  layers: [{ tex: 'y = e^v', dtex: '\\dfrac{dy}{dv} = e^v' }, { tex: 'v = \\sin u', dtex: '\\dfrac{dv}{du} = \\cos u' }, { tex: 'u = 3x', dtex: '\\dfrac{du}{dx} = 3' }],
+  hints: ['Какая операция выполняется последней? Это экспонента.', 'Производная $e^v$ равна $e^v$; не забудьте про $v = \\sin 3x$.'],
+  solution: 'По цепному правилу: $$f\'(x) = e^{\\sin 3x}\\cdot\\cos 3x\\cdot 3.$$',
+  mistakes: [{ expr: 'cos(3*x)*e^(sin(3*x))', text: 'Забыт множитель $3$ — производная внутреннего звена $u = 3x$.' }],
+};
+// второй пример — с ошибкой в ответе (нет множителя 2): тренажёр должен вернуть его на исправление
+const broken = {
+  level: 2, kind: 'derivative', title: 'Логарифм квадрата', note: '',
+  fn: { name: 'g', args: ['x'], tex: '\\ln(x^2+1)', expr: 'ln(x^2+1)' }, wrt: 'x',
+  vars: [{ name: 'x', min: -2, max: 2 }], point: [],
+  answer: { tex: '\\dfrac{x}{x^2+1}', expr: 'x/(x^2+1)' },
+  layers: [{ tex: 'y = \\ln u', dtex: '\\dfrac{dy}{du} = \\dfrac1u' }, { tex: 'u = x^2+1', dtex: '\\dfrac{du}{dx} = 2x' }],
+  hints: ['Внешняя функция — логарифм.'], solution: '$$g\'(x) = \\dfrac{2x}{x^2+1}$$',
+  mistakes: [{ expr: '1/(x^2+1)', text: 'Забыта производная $x^2+1$.' }],
+};
+const fixed = Object.assign({}, broken, { answer: { tex: '\\dfrac{2x}{x^2+1}', expr: '2*x/(x^2+1)' } });
+const TUTOR = 'Посмотрите на **внутреннее звено** $u = 3x$: какова его производная?';
+
+const requests = [];
+let generations = 0;
+const mock = http.createServer((req, res) => {
+  const cors = { 'Access-Control-Allow-Origin': req.headers.origin || '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+  if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
+  if (req.url === '/health') return res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true, images: true }));
+  if (req.url === '/v1/chat/completions') {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', async () => {
+      const j = JSON.parse(body || '{}');
+      if (!j.messages) return res.writeHead(400, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'messages required' } }));
+      requests.push(j);
+      if (j.json_schema) {
+        generations++;
+        const problems = generations === 1 ? [good, broken] : [fixed];
+        await new Promise((r) => setTimeout(r, 300));
+        const out = { choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify({ problems }) }, finish_reason: 'stop' }] };
+        return res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify(out));
+      }
+      res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream' });
+      for (let i = 0; i < TUTOR.length; i += 8) {
+        res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: TUTOR.slice(i, i + 8) } }] }) + '\n\n');
+        await new Promise((r) => setTimeout(r, 3));
+      }
+      res.end('data: [DONE]\n\n');
+    });
+    return;
+  }
+  res.writeHead(404, cors).end();
+});
+await new Promise((r) => mock.listen(0, '127.0.0.1', r));
+const mockUrl = 'http://127.0.0.1:' + mock.address().port;
+
+/* ------------------------------ статический сервер курса ------------------------------ */
+const site = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) return res.writeHead(404).end();
+  const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(p)] || 'application/octet-stream';
+  res.writeHead(200, { 'Content-Type': type });
+  fs.createReadStream(p).pipe(res);
+});
+await new Promise((r) => site.listen(0, '127.0.0.1', r));
+const base = 'http://127.0.0.1:' + site.address().port + '/';
+
+const browser = await chromium.launch();
+async function newPage(url, settingsUrl, width = 1440) {
+  const ctx = await browser.newContext({ viewport: { width, height: 960 }, colorScheme: theme, deviceScaleFactor: 1 });
+  await ctx.addInitScript((u) => {
+    if (!localStorage.getItem('mc:qa-init')) {
+      localStorage.setItem('mc:assistant-settings', JSON.stringify({ url: u, model: 'sonnet', effort: 'low', token: '' }));
+      localStorage.setItem('mc:qa-init', '1');
+    }
+  }, settingsUrl);
+  // диалоги подтверждения («Показать решение?», «Очистить список?») — соглашаемся
+  const page = await ctx.newPage();
+  page.on('dialog', (d) => d.accept());
+  if (katexDir) {
+    await page.route(/cdn\.jsdelivr\.net\/npm\/katex@[^/]+\/dist\/(.*)$/, (route) => {
+      const file = path.join(katexDir, 'dist', route.request().url().replace(/^.*\/dist\//, ''));
+      if (fs.existsSync(file)) route.fulfill({ path: file });
+      else route.abort();
+    });
+  }
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/Failed to load resource|net::ERR|ERR_TUNNEL|fonts\.g|ERR_CONNECTION_REFUSED/.test(m.text())) errors.push(m.text());
+  });
+  await page.goto(base + url, { waitUntil: 'load' });
+  await page.waitForSelector('.tr-card');
+  await page.waitForTimeout(katexDir ? 900 : 300);
+  return { ctx, page, errors };
+}
+const shot = async (page, name, full = false) => {
+  if (!shots) return;
+  fs.mkdirSync(shots, { recursive: true });
+  await page.screenshot({ path: path.join(shots, name + '.png'), fullPage: full });
+};
+const steps = [];
+const ok = (s) => {
+  steps.push(s);
+  console.log('✓ ' + s);
+};
+
+try {
+  /* 1. Заказ у ИИ: исправление ошибочного примера */
+  const { ctx, page, errors } = await newPage('trainers/chain-rule/index.html', mockUrl);
+  await page.waitForSelector('.tr-server[data-status="online"]');
+  ok('страница открылась, сервер на связи');
+  await page.click('.tr-level >> nth=1');
+  await page.fill('#tr-order textarea[aria-label="Пожелания"]', 'побольше логарифмов');
+  await page.click('.tr-prompt > summary');
+  const prompt = await page.inputValue('.tr-prompt textarea');
+  assert.match(prompt, /Уровень: средний/);
+  assert.match(prompt, /Мои пожелания: побольше логарифмов/);
+  ok('запрос собран из настроек и пожеланий');
+  await page.fill('.tr-prompt textarea', prompt + '\nИ ещё: только целые коэффициенты.');
+  assert.match(await page.textContent('.tr-prompt .tr-note-small'), /изменён вручную/);
+  ok('запрос можно править вручную');
+  await shot(page, 'trainer-order', true);
+  await page.click('button:has-text("Заказать примеры")');
+  await page.waitForSelector('.tr-msg.ok', { timeout: 15000 });
+  assert.equal(generations, 2, 'ошибочный пример должен уйти на исправление');
+  const first = requests[0];
+  assert.ok(first.json_schema && first.json_schema.properties.problems, 'запрос со схемой');
+  assert.equal(first.stream, false);
+  assert.match(first.messages[1].content, /И ещё: только целые коэффициенты/);
+  assert.match(first.messages[0].content, /Синтаксис тренажёра/);
+  const repair = requests[1].messages[requests[1].messages.length - 1].content;
+  assert.match(repair, /Пример 2/);
+  assert.match(repair, /answer\.expr не равен производной/);
+  assert.equal(await page.locator('.tr-pill').count(), 2);
+  ok('ИИ прислал 2 примера; ошибочный ушёл на исправление и вернулся верным');
+
+  /* 2. Решение */
+  await page.fill('.tr-input', 'cos(3x) e^(sin(3x))');
+  await page.waitForSelector('.tr-preview .katex');
+  ok('ввод показывается формулой');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.tr-fb.bad');
+  assert.match(await page.textContent('.tr-fb.bad'), /Забыт множитель/);
+  ok('неверный ответ: узнана типичная ошибка');
+  await page.click('.tr-step:has-text("Подсказка 1")');
+  await page.waitForSelector('.tr-reveal');
+  await page.click('.tr-step:has-text("Звенья цепочки")');
+  await page.waitForSelector('table.tr-layers .katex');
+  ok('подсказка и звенья цепочки открываются');
+  await page.fill('.tr-input', '3 e^{sin 3x} cos 3x');
+  await page.click('button:has-text("Проверить")');
+  await page.waitForSelector('.tr-fb.ok');
+  assert.equal(await page.getAttribute('.tr-pill >> nth=0', 'data-status'), 'solved');
+  assert.ok(await page.locator('.tr-reveal.sol').count(), 'после решения видно эталонное решение');
+  ok('верный ответ в другой записи засчитан, пример решён');
+  await shot(page, 'trainer-solved');
+
+  /* 3. Наставник видит пример; у каждого примера свой диалог */
+  if (!(await page.locator('.tr-draft[open]').count())) await page.click('.tr-draft > summary');
+  await page.fill('.tr-draft textarea', 'u = 3x, v = sin u');
+  await page.click('button:has-text("Спросить наставника")');
+  await page.waitForSelector('.assistant:not([hidden])');
+  await page.click('.assistant-chip >> nth=0');
+  await page.waitForFunction(() => document.querySelector('.assistant-msg.bot .assistant-answer strong'));
+  const chat = requests[requests.length - 1];
+  assert.equal(chat.stream, true);
+  const sys = chat.messages[0].content;
+  assert.match(sys, /тренажёре/);
+  assert.match(sys, /Эталон — только для наставника/);
+  assert.match(sys, /e\^\{\\sin 3x\}/);
+  assert.match(sys, /u = 3x, v = sin u/);
+  assert.match(sys, /статус — решён/);
+  ok('наставник получил пример, эталон, черновик и статус');
+  await shot(page, 'trainer-tutor');
+  await page.click('.tr-pill >> nth=1');
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('.assistant-msg').count(), 0, 'у второго примера — свой (пустой) диалог');
+  await page.click('.tr-pill >> nth=0');
+  await page.waitForTimeout(200);
+  assert.ok((await page.locator('.assistant-msg').count()) >= 2, 'диалог первого примера сохранился');
+  ok('у каждого примера свой диалог');
+  await page.keyboard.press('Escape');
+
+  /* 4. Перезагрузка: примеры и статус сохранились */
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.tr-pill');
+  assert.equal(await page.locator('.tr-pill').count(), 2);
+  assert.equal(await page.getAttribute('.tr-pill >> nth=0', 'data-status'), 'solved');
+  ok('после перезагрузки всё на месте');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  /* 5. Без сервера: карточка и встроенный набор; узкий экран */
+  const off = await newPage('trainers/chain-rule/index.html', 'http://127.0.0.1:9', 390);
+  await off.page.waitForSelector('.tr-server[data-status="offline"]');
+  await off.page.click('button:has-text("Заказать примеры")');
+  await off.page.waitForSelector('.tr-off');
+  await off.page.click('.tr-off button:has-text("Встроенные примеры")');
+  await off.page.waitForSelector('.tr-problem');
+  assert.equal(await off.page.locator('.tr-pill').count(), 3);
+  const overflow = await off.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow);
+  await off.page.click('.tr-step.quiet');
+  await off.page.waitForSelector('.tr-reveal.sol .katex, .tr-reveal.sol .no-math');
+  assert.equal(await off.page.getAttribute('.tr-pill[aria-current="true"]', 'data-status'), 'shown');
+  ok('без сервера: подсказка, встроенный набор, решение по шаблону; 390 px без прокрутки');
+  await shot(off.page, 'trainer-offline-390', true);
+  assert.deepEqual(off.errors, []);
+  await off.ctx.close();
+
+  /* 6. Переводы */
+  for (const L of ['en', 'uz']) {
+    const t = await newPage(L + '/trainers/chain-rule/index.html', 'http://127.0.0.1:9');
+    await t.page.click('.tr-actions .b2');
+    await t.page.waitForSelector('.tr-problem');
+    const text = await t.page.textContent('main');
+    assert.ok(!/[а-яё]/i.test(text), L + ': кириллица на странице');
+    assert.equal(await t.page.getAttribute('.langs a[aria-current="true"]', 'hreflang'), L);
+    assert.match(await t.page.getAttribute('.langs a[hreflang="ru"]', 'href'), /trainers\/chain-rule\/index\.html$/);
+    assert.deepEqual(t.errors, []);
+    ok(L + ': страница, встроенный набор, переключатель языка');
+    await shot(t.page, 'trainer-' + L);
+    await t.ctx.close();
+  }
+  console.log('\nВсё в порядке: ' + steps.length + ' шагов.');
+} catch (e) {
+  console.error('\n✗ ' + (e.stack || e.message));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  mock.close();
+  site.close();
+}

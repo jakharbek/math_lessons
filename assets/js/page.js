@@ -52,12 +52,13 @@
    * Переключатель языка RU / EN / UZ: та же страница на другом языке (урок — тот же урок, главная — главная).
    * Выбор запоминается: корневая главная index.html по нему перенаправляет на en/ или uz/.
    */
-  function langSwitch(lesson) {
+  function langSwitch(lesson, langHref) {
     const r = rootPath();
     const nav = H('nav', { class: 'langs', 'aria-label': T.language });
     for (const L of MC.LANGS) {
       // урок только на русском (ruOnly): на другом языке его ещё нет — ведём на главную того языка
-      const href = lesson && (!lesson.ruOnly || L === 'ru') ? MC.course.href(lesson.id, r, L) : MC.course.home(r, L);
+      // страница-приложение (тренажёр) знает свои адреса на других языках сама
+      const href = langHref ? langHref(L, r) : lesson && (!lesson.ruOnly || L === 'ru') ? MC.course.href(lesson.id, r, L) : MC.course.home(r, L);
       const a = H('a', { href, lang: L, hreflang: L, title: MC.i18n.names[L], 'aria-current': L === MC.lang ? 'true' : null }, MC.i18n.short[L]);
       a.addEventListener('click', () => MC.storage.set('lang', L));
       nav.appendChild(a);
@@ -65,7 +66,8 @@
     return nav;
   }
 
-  function header(lesson) {
+  /** Шапка сайта. opts.langHref(L, root) — адрес этой же страницы на языке L (для страниц-приложений). */
+  function header(lesson, opts = {}) {
     const r = rootPath();
     const brand = H('a', { class: 'brand', href: MC.course.home(r), 'aria-label': MC.course.title + ' — ' + T.toHome }, brandMark(), H('span', null, T.brand[0], H('span', { class: 'lite' }, T.brand[1])));
     const mid = lesson
@@ -73,7 +75,7 @@
       : null;
     const nav = H('nav', { class: 'nav', 'aria-label': T.mainNav }, H('a', { href: MC.course.home(r) + '#program' }, T.program), H('a', { class: 'opt', href: MC.course.home(r) + '#howto' }, T.about));
     // ИИ-ассистент добавляет свою кнопку перед кнопкой темы
-    const tools = H('div', { class: 'tools' }, nav, langSwitch(lesson), themeButton());
+    const tools = H('div', { class: 'tools' }, nav, langSwitch(lesson, opts.langHref), themeButton());
     return H('header', { class: 'site-header' }, H('div', { class: 'wrap' }, brand, mid, tools));
   }
 
