@@ -289,3 +289,43 @@ test('тексты хода решения на трёх языках: те же
     assert.ok(!/[а-яё]/i.test(flat), L + ': без кириллицы');
   }
 });
+
+test('вид ошибки: код из примера, иначе знак / множитель / сама функция', () => {
+  const p = T.validate(Object.assign(sample(), { mistakes: [{ expr: 'cos(x^2)', code: 'inner', text: 'забыта внутренняя производная' }] }), 'ru', { id: 'm1' }).problem;
+  assert.equal(p.mistakes[0].code, 'inner');
+  assert.equal(T.mistakeCat(T.checkAnswer(p, 'cos(x^2)', 'ru')), 'inner');
+  assert.equal(T.mistakeCat(T.checkAnswer(p, '-2x cos(x^2)', 'ru')), 'sign');
+  assert.equal(T.mistakeCat(T.checkAnswer(p, '2x cos(x^2)', 'ru')), null);
+  assert.equal(T.mistakeCat(null), null);
+  const other = T.validate(Object.assign(sample(), { mistakes: [{ expr: 'cos(x^2)', code: 'other', text: '…' }] }), 'ru', { id: 'm2' }).problem;
+  assert.equal(other.mistakes[0].code, undefined, 'other — без вида');
+  const enumCodes = T.SCHEMA.properties.problems.items.properties.mistakes.items.properties.code.enum;
+  assert.deepEqual(enumCodes, T.MISTAKE_CODES);
+  for (const L of LANGS) for (const c of T.MISTAKE_CODES.filter((c) => c !== 'other').concat(['sign', 'const', 'self'])) assert.ok(T.STR[L].flow.cats[c], L + ': ' + c);
+});
+
+test('итог серии: решено, звёзды, ошибки по видам и совет', () => {
+  const mk = (st) => ({ st });
+  const good = T.seriesSummary([mk({ status: 'solved' }), mk({ status: 'solved' })]);
+  assert.equal(good.solved, 2); assert.equal(good.stars, 6); assert.equal(good.max, 6); assert.equal(good.suggestion, 'harder');
+  const mid = T.seriesSummary([mk({ status: 'solved', hints: 1 }), mk({ status: 'solved', hints: 1 })]);
+  assert.equal(mid.suggestion, 'same');
+  const bad = T.seriesSummary([mk({ status: 'solved', wrong: 2, cats: { inner: 2 } }), mk({ status: 'shown', cats: { sign: 1, inner: 1 } })]);
+  assert.equal(bad.solved, 1); assert.equal(bad.shown, 1); assert.equal(bad.withMistakes.length, 2);
+  assert.deepEqual(bad.top[0], ['inner', 3]);
+  assert.equal(bad.suggestion, 'repeat');
+});
+
+test('запрос похожих примеров и тренировки слабого места на трёх языках', () => {
+  for (const L of LANGS) {
+    const req = T.buildRequest({ level: 2, count: 3, kinds: ['derivative'], topics: [], similar: ['ln(x^2+1)'], focus: 'inner' }, L, []);
+    assert.ok(req.includes('ln(x^2+1)'), L);
+    assert.ok(req.includes(T.STR[L].flow.cats.inner), L + ': вид ошибки');
+    if (L !== 'ru') {
+      const flat = JSON.stringify(T.STR[L].flow, (k, v) => (typeof v === 'function' ? v('a', 'b', 'c', 'd') : v));
+      assert.ok(!/[а-яё]/i.test(flat), L + ': flow без кириллицы');
+      assert.deepEqual(Object.keys(T.STR[L].flow).sort(), Object.keys(T.STR.ru.flow).sort(), L + ': ключи flow');
+      assert.ok(!/[а-яё]/i.test(req.replace('ln(x^2+1)', '')), L + ': запрос без кириллицы');
+    }
+  }
+});
