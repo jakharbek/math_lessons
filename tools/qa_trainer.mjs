@@ -397,6 +397,44 @@ try {
   await P.click('.tr-undo');
   await P.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 6);
   ok('«Очистить список» без вопроса, с «Отменить»: примеры вернулись');
+
+  /* 8б. Последние контрольные, «Поделиться серией», печать */
+  assert.match(await P.textContent('.tr-exams'), /Последние контрольные/);
+  await P.click('.tr-exams summary');
+  assert.match(await P.textContent('.tr-exams li'), /Простой · верно 0 из 3 · \d+:\d\d/);
+  ok('история контрольных: уровень, верно из скольких, время');
+  await P.evaluate(() => {
+    window.__copied = null;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => (window.__copied = t) } });
+    window.print = () => (window.__printed = document.querySelector('.tr-print').innerText);
+  });
+  await P.click('.tr-share');
+  await P.waitForFunction(() => window.__copied);
+  const link = await P.evaluate(() => window.__copied);
+  assert.match(link, /\/trainers\/chain-rule\/index\.html#share=[A-Za-z0-9_-]+$/);
+  assert.match(await P.textContent('.tr-msg'), /Ссылка на серию скопирована \(3 примера\)/);
+  await P.click('.tr-print-btn');
+  const printed = await P.evaluate(() => window.__printed);
+  assert.match(printed, /Цепное правило · 3 примера/);
+  assert.match(printed, /Ответы/);
+  assert.equal(await P.locator('.tr-print').count(), 1, 'лист печати на странице до afterprint');
+  await P.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  assert.equal(await P.locator('.tr-print').count(), 0, 'лист печати убран после печати');
+  ok('«Поделиться серией» копирует ссылку; «Распечатать серию» — лист с примерами и ответами');
+  // ссылку открывают на английской странице: примеры из набора приходят на английском, предложено решать как контрольную
+  const en = await newPage(link.replace(base, '').replace('trainers/', 'en/trainers/'), 'http://127.0.0.1:9', 390);
+  await en.page.waitForSelector('.tr-share-in');
+  assert.match(await en.page.textContent('.tr-share-in'), /set of 3 problems\. It was sent as a test\./);
+  assert.equal(await en.page.evaluate(() => location.hash), '', 'адрес очищен');
+  await en.page.click('.tr-share-in button:has-text("Solve as a test")');
+  await en.page.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 3);
+  assert.ok(await en.page.locator('.tr-phead .tr-tag.exam').count());
+  assert.doesNotMatch(await en.page.textContent('.tr-ptitle'), /[а-яё]/i);
+  const ovEn = await en.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(ovEn <= 1, 'горизонтальная прокрутка на 390 px: +' + ovEn);
+  assert.deepEqual(en.errors, []);
+  await en.ctx.close();
+  ok('ссылка на серию открывается на другом языке и добавляет те же примеры как контрольную');
   const overflow2 = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow2 <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow2);
   assert.deepEqual(off.errors, []);

@@ -174,6 +174,16 @@
         cmpFixed: (t) => 'Срез при ' + t + '.', cmpSame: 'На этом отрезке линии совпадают — ошибка в другой области определения.',
         cmpLabel: 'График: ваш ответ и верная производная',
         retry: 'Решить заново', retryTitle: 'Скрыть решение и ход решения и решить этот пример ещё раз', retryTag: (n) => 'повтор' + (n > 1 ? ' ' + n : ''),
+        share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
+        shareCopied: (n) => 'Ссылка на серию скопирована (' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '). Кто её откроет, получит эти же примеры; ход решения и ответы в ссылку не входят.',
+        shareManual: 'Скопируйте ссылку на серию:', shareLink: 'Ссылка на серию',
+        shareIn: (n) => 'По ссылке — серия из ' + MC.util.plural(n, 'примера', 'примеров', 'примеров') + '.', shareInExam: ' Её прислали как контрольную.',
+        shareSkipped: (k) => ' Не прошли проверку и пропущены: ' + k + '.', shareAdd: 'Решать', shareAddExam: 'Решать как контрольную', shareNo: 'Не добавлять',
+        shareBad: 'Ссылку на серию не удалось прочитать: возможно, она обрезана при копировании.', srcShared: 'по ссылке',
+        print: 'Распечатать серию', printTitle: 'Лист с примерами серии и ответами на отдельной странице — для решения на бумаге',
+        printHead: (n) => 'Цепное правило · ' + MC.util.plural(n, 'пример', 'примера', 'примеров'), printName: 'Имя', printDate: 'Дата', printKey: 'Ответы',
+        examsTitle: 'Последние контрольные', sExams: 'контрольных',
+        examsLine: (lv, r, n, t) => lv + ' · верно ' + r + ' из ' + n + ' · ' + t,
         undo: 'Отменить', cleared: (n) => 'Список очищен: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '.', reviewed: (n) => 'На повторение: ' + MC.util.plural(n, 'пример', 'примера', 'примеров') + ' — решения и попытки скрыты.', retried: 'Решение и попытки скрыты — решите пример ещё раз.',
         mode: 'Режим', modeTrain: 'Тренировка', modeExam: 'Контрольная',
         modeNote: 'Контрольная — без подсказок, графика, хода решения и наставника; ответы проверяются все сразу, когда вы её завершите.',
@@ -336,6 +346,16 @@
         cmpFixed: (t) => 'Section at ' + t + '.', cmpSame: 'On this interval the lines coincide: the mistake is elsewhere in the domain.',
         cmpLabel: 'Graph: your answer and the correct derivative',
         retry: 'Solve again', retryTitle: 'Hide the solution and your working and solve this problem once more', retryTag: (n) => 'retry' + (n > 1 ? ' ' + n : ''),
+        share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
+        shareCopied: (n) => 'Link to the set copied (' + n + (n === 1 ? ' problem' : ' problems') + '). Whoever opens it gets these same problems; your working and answers are not in the link.',
+        shareManual: 'Copy the link to the set:', shareLink: 'Link to the set',
+        shareIn: (n) => 'This link holds a set of ' + n + (n === 1 ? ' problem.' : ' problems.'), shareInExam: ' It was sent as a test.',
+        shareSkipped: (k) => ' Skipped as they failed the check: ' + k + '.', shareAdd: 'Solve', shareAddExam: 'Solve as a test', shareNo: 'Do not add',
+        shareBad: 'The link to the set could not be read: it may have been cut when copied.', srcShared: 'via link',
+        print: 'Print the set', printTitle: 'A sheet with the problems of the set and the answers on a separate page, for solving on paper',
+        printHead: (n) => 'Chain rule · ' + n + (n === 1 ? ' problem' : ' problems'), printName: 'Name', printDate: 'Date', printKey: 'Answers',
+        examsTitle: 'Recent tests', sExams: 'tests',
+        examsLine: (lv, r, n, t) => lv + ' · ' + r + ' of ' + n + ' correct · ' + t,
         undo: 'Undo', cleared: (n) => 'List cleared: ' + n + (n === 1 ? ' problem.' : ' problems.'), reviewed: (n) => 'To review: ' + n + (n === 1 ? ' problem' : ' problems') + '; solutions and attempts are hidden.', retried: 'Solution and attempts are hidden: solve the problem once more.',
         mode: 'Mode', modeTrain: 'Practice', modeExam: 'Test',
         modeNote: 'A test has no hints, graph, working or tutor; all answers are checked at once when you finish it.',
@@ -498,6 +518,16 @@
         cmpFixed: (t) => 'Kesim: ' + t + '.', cmpSame: 'Bu oraliqda chiziqlar ustma-ust tushadi — xato aniqlanish sohasining boshqa qismida.',
         cmpLabel: 'Grafik: javobingiz va to‘g‘ri hosila',
         retry: 'Qaytadan yechish', retryTitle: 'Yechim va yechish jarayonini yashirib, bu misolni yana bir bor yechish', retryTag: (n) => 'takror' + (n > 1 ? ' ' + n : ''),
+        share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
+        shareCopied: (n) => 'Seriya havolasi nusxalandi (' + n + ' ta misol). Uni ochgan kishi xuddi shu misollarni oladi; yechish jarayoni va javoblar havolaga kirmaydi.',
+        shareManual: 'Seriya havolasini nusxalang:', shareLink: 'Seriya havolasi',
+        shareIn: (n) => 'Havolada ' + n + ' ta misoldan iborat seriya.', shareInExam: ' U nazorat ishi sifatida yuborilgan.',
+        shareSkipped: (k) => ' Tekshiruvdan o‘tmagani uchun tashlab ketildi: ' + k + '.', shareAdd: 'Yechish', shareAddExam: 'Nazorat ishi sifatida yechish', shareNo: 'Qo‘shmaslik',
+        shareBad: 'Seriya havolasini o‘qib bo‘lmadi: ehtimol, nusxalashda kesilib qolgan.', srcShared: 'havola orqali',
+        print: 'Seriyani chop etish', printTitle: 'Seriya misollari va alohida sahifada javoblar — qog‘ozda yechish uchun',
+        printHead: (n) => 'Zanjir qoidasi · ' + n + ' ta misol', printName: 'Ism', printDate: 'Sana', printKey: 'Javoblar',
+        examsTitle: 'Oxirgi nazorat ishlari', sExams: 'nazorat ishi',
+        examsLine: (lv, r, n, t) => lv + ' · ' + n + ' tadan ' + r + ' tasi to‘g‘ri · ' + t,
         undo: 'Bekor qilish', cleared: (n) => 'Ro‘yxat tozalandi: ' + n + ' ta misol.', reviewed: (n) => 'Takrorlash uchun: ' + n + ' ta misol — yechimlar va urinishlar yashirildi.', retried: 'Yechim va urinishlar yashirildi — misolni yana bir bor yeching.',
         mode: 'Rejim', modeTrain: 'Mashq', modeExam: 'Nazorat ishi',
         modeNote: 'Nazorat ishida maslahat, grafik, yechish jarayoni va ustoz yo‘q; barcha javoblar uni tugatganingizda birdaniga tekshiriladi.',
@@ -1348,13 +1378,71 @@
     return { right, total: list.length, ms: now - start, cats };
   }
 
+  /* ---------------------- поделиться серией: ссылка с примерами ---------------------- */
+  const SHARE_MAX = 60000;
+
+  /** Пример для ссылки: из набора — только ключ (у получателя — на его языке), от ИИ — условие и эталон без хода решения. */
+  function shareRaw(p) {
+    if (p.source === 'bank' && p.key) return { bank: p.key };
+    const raw = {};
+    for (const k of ['level', 'kind', 'title', 'note', 'fn', 'wrt', 'vars', 'point', 'answer', 'layers', 'hints', 'solution', 'mistakes']) if (p[k] != null && p[k] !== '') raw[k] = p[k];
+    return raw;
+  }
+  const toB64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64 = (b64) => {
+    const bin = atob(b64.replace(/-/g, '+').replace(/_/g, '/'));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  };
+
+  /** Серия → строка для адреса (#share=…); mode — 'exam', если делились контрольной. */
+  function encodeShare(list, mode) {
+    return toB64(JSON.stringify({ v: 1, mode: mode === 'exam' ? 'exam' : 'train', problems: list.map(shareRaw) }));
+  }
+
+  /**
+   * Строка из адреса → {mode, problems, skipped}. Содержимое ссылки — недоверенные данные: каждый пример заново
+   * проходит ту же численную проверку, что и ответ ИИ; неверные отбрасываются. null — если ссылку не прочитать.
+   */
+  function decodeShare(str, lang = 'ru') {
+    if (!str || str.length > SHARE_MAX) return null;
+    let data;
+    try {
+      data = JSON.parse(fromB64(str));
+    } catch (e) {
+      return null;
+    }
+    if (!data || !Array.isArray(data.problems)) return null;
+    const bank = bankProblems(lang);
+    const out = [];
+    let skipped = 0;
+    data.problems.slice(0, 10).forEach((raw, k) => {
+      const id = 's' + Date.now().toString(36) + k + Math.floor(Math.random() * 1e6).toString(36);
+      if (raw && typeof raw.bank === 'string') {
+        const b = bank.find((q) => q.key === raw.bank);
+        if (b) out.push(Object.assign({}, b, { id, at: Date.now() }));
+        else skipped++;
+        return;
+      }
+      const r = validate(raw, lang, { source: 'ai', id });
+      if (r.ok) out.push(Object.assign(r.problem, { shared: true }));
+      else skipped++;
+    });
+    skipped += Math.max(0, data.problems.length - 10);
+    return { mode: data.mode === 'exam' ? 'exam' : 'train', problems: out, skipped };
+  }
+
   /** Встроенный набор на языке страницы: проверенные примеры. */
   function bankProblems(lang = 'ru') {
     const raw = (MC.trainerBank && MC.trainerBank[ID]) || [];
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -1405,7 +1493,8 @@
     const kicker = H('span', { class: 'kicker rise' }, H('span', null, T.kicker), H('i', null, '·'), toLesson);
     hero.prepend(kicker);
     ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
-    hero.appendChild(ui.stats);
+    ui.exams = H('details', { class: 'tr-exams rise' });
+    hero.append(ui.stats, ui.exams);
     renderStats();
   }
 
@@ -1417,8 +1506,15 @@
       cell(total, T.sSolved),
       ...[1, 2, 3].map((l) => cell(s.solved[l] || 0, T.levels[l - 1].name.toLowerCase(), 'lv')),
       cell(s.streak || 0, T.sStreak),
-      cell(s.best || 0, T.sBest)
+      cell(s.best || 0, T.sBest),
+      (s.exams || []).length ? cell(s.exams.length, F.sExams) : null
     );
+    // последние контрольные: уровень, верно из скольких, время, дата
+    const ex = (s.exams || []).slice(-5).reverse();
+    ui.exams.hidden = !ex.length;
+    ui.exams.replaceChildren(...(ex.length ? [H('summary', null, F.examsTitle), H('ul', null, ex.map((e) => H('li', null,
+      H('span', { class: 'muted' }, new Date(e.at).toLocaleDateString(lang === 'uz' ? 'uz-Latn' : lang, { day: 'numeric', month: 'short' })),
+      H('span', null, F.examsLine(T.levels[(e.level || 1) - 1].name, e.right, e.total, fmtDur(e.ms))))))] : []));
   }
 
   /* --------------------------------- заказ примеров ------------------------------- */
@@ -1830,6 +1926,14 @@
         return b;
       })),
       H('div', { class: 'tr-strip-r' }, (() => {
+        const b = H('button', { type: 'button', class: 'tr-link tr-share', title: F.shareTitle }, icon('copy'), F.share);
+        b.addEventListener('click', () => shareSet());
+        return b;
+      })(), (() => {
+        const b = H('button', { type: 'button', class: 'tr-link tr-print-btn', title: F.printTitle }, icon('book'), F.print);
+        b.addEventListener('click', () => printSet());
+        return b;
+      })(), (() => {
         // повторение: решённые не на три звезды и разобранные — заново, начиная с первого
         const due = list.filter(needsReview);
         if (!due.length) return null;
@@ -1917,7 +2021,7 @@
       H('span', { class: 'tr-pnum' }, T.problem(i + 1)),
       H('span', { class: 'tr-tag lv' + p.level }, T.levels[p.level - 1].name),
       H('span', { class: 'tr-tag' }, T.kinds[p.kind]),
-      H('span', { class: 'tr-tag soft' }, p.source === 'bank' ? T.srcBank : T.srcAi),
+      H('span', { class: 'tr-tag soft' }, p.shared ? F.srcShared : p.source === 'bank' ? T.srcBank : T.srcAi),
       st.retry ? H('span', { class: 'tr-tag soft' }, F.retryTag(st.retry)) : null,
       p.exam ? H('span', { class: 'tr-tag exam' }, F.modeExam) : null,
       exam ? examTimer(p) : null,
@@ -2526,6 +2630,85 @@
       ladder, reveal, summary, foot);
   }
 
+  /** Серия текущего примера (тот же заказ). */
+  function curSet() {
+    const p = cur();
+    if (!p) return [];
+    return store.problems.filter((q) => (p.batch ? q.batch === p.batch : !q.batch));
+  }
+
+  /** Скопировать ссылку на серию. */
+  async function shareSet() {
+    const set = curSet();
+    if (!set.length) return;
+    const url = root.location.href.split('#')[0] + '#share=' + encodeShare(set, set[0].exam ? 'exam' : 'train');
+    try {
+      await root.navigator.clipboard.writeText(url);
+      showMessage('ok', icon('check'), H('span', null, F.shareCopied(set.length)));
+    } catch (e) {
+      const box = H('input', { class: 'tr-field tr-share-url', readonly: true, value: url, 'aria-label': F.shareLink });
+      showMessage('muted', H('div', { class: 'tr-share-manual' }, H('span', null, F.shareManual), box));
+      box.focus();
+      box.select();
+    }
+  }
+
+  /** Ссылка с серией (#share=…): показать, что в ней, и добавить по согласию ученика. */
+  function importShared() {
+    const m = /^#share=([A-Za-z0-9_-]+)$/.exec(root.location.hash || '');
+    if (!m) return false;
+    if (root.history && root.history.replaceState) root.history.replaceState(null, '', root.location.pathname + root.location.search);
+    const d = decodeShare(m[1], lang);
+    if (!d || !d.problems.length) {
+      showMessage('bad', icon('alert'), H('span', null, F.shareBad));
+      return true;
+    }
+    const add = (mode) => {
+      ui.msg.hidden = true;
+      addProblems(d.problems, { mode });
+    };
+    const b1 = MC.ui.button(F.shareAdd, { small: true, kind: d.mode === 'exam' ? null : 'primary', icon: 'arrow' });
+    b1.addEventListener('click', () => add('train'));
+    const b2 = MC.ui.button(F.shareAddExam, { small: true, kind: d.mode === 'exam' ? 'primary' : null, icon: 'clock' });
+    b2.addEventListener('click', () => add('exam'));
+    const no = H('button', { type: 'button', class: 'tr-link' }, icon('close'), F.shareNo);
+    no.addEventListener('click', () => (ui.msg.hidden = true));
+    showMessage('muted', icon('copy'), H('div', { class: 'tr-share-in' },
+      H('span', null, F.shareIn(d.problems.length) + (d.mode === 'exam' ? F.shareInExam : '') + (d.skipped ? F.shareSkipped(d.skipped) : '')),
+      H('div', { class: 'tr-actions' }, d.mode === 'exam' ? [b2, b1] : [b1, b2], no)));
+    setTimeout(() => ui.msg.scrollIntoView({ block: 'center' }), 80);
+    return true;
+  }
+
+  /** Лист для печати: условия серии с местом для ответа, ответы — на отдельной странице. */
+  function printSet() {
+    const set = curSet();
+    if (!set.length) return;
+    const old = doc.querySelector('.tr-print');
+    if (old) old.remove();
+    const item = (p, k) => {
+      const s = statement(p, lang);
+      return H('section', { class: 'tr-print-item' }, H('p', { class: 'tr-print-n' }, T.problem(k + 1)), H('div', { class: 'tr-print-f' }, texNode(s.formula, true)), mathText('p', null, s.task), H('div', { class: 'tr-print-space' }));
+    };
+    const key = (p, k) => {
+      const lhs = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
+      return H('li', null, texNode(lhs + ' ' + p.answer.tex + (p.kind === 'value' ? ';\\quad ' + answerLhs(p, lang) + ' ' + fmtNum(p.value, lang, 4) : '')));
+    };
+    const sheet = H('div', { class: 'tr-print', 'aria-hidden': 'true' },
+      H('header', { class: 'tr-print-head' }, H('strong', null, F.printHead(set.length)), H('span', null, F.printName + ': ____________________'), H('span', null, F.printDate + ': ____________')),
+      set.map(item),
+      H('section', { class: 'tr-print-key' }, H('h2', null, F.printKey), H('ol', null, set.map(key))));
+    doc.body.appendChild(sheet);
+    doc.documentElement.classList.add('tr-printing');
+    const done = () => {
+      doc.documentElement.classList.remove('tr-printing');
+      sheet.remove();
+      root.removeEventListener('afterprint', done);
+    };
+    root.addEventListener('afterprint', done);
+    root.print();
+  }
+
   /** Время контрольной в шапке примера — идёт, пока карточка на экране. */
   function examTimer(p) {
     const el = H('span', { class: 'tr-timer', title: F.examTime }, icon('clock'), H('span', null, fmtDur(Date.now() - (p.examStart || Date.now()))));
@@ -2661,7 +2844,9 @@
       } else return;
       e.preventDefault();
     });
-    if (root.location.hash) {
+    if (importShared()) {
+      /* ссылка с серией разобрана */
+    } else if (root.location.hash) {
       const t = doc.getElementById(decodeURIComponent(root.location.hash.slice(1)));
       if (t) setTimeout(() => t.scrollIntoView(), 60);
     }
