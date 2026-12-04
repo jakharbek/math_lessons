@@ -191,3 +191,101 @@ test('программа курса: тренажёр зарегистриров
   const n = String(BANK.length);
   for (const f of Object.values(files)) assert.ok(read(f).includes(' ' + n + ' '), f + ': число примеров набора — ' + n);
 });
+
+const bankBy = (key, L = 'ru') => T.bankProblems(L).find((p) => p.key === key);
+
+test('цепочка: имена звеньев не совпадают с переменными примера; ∂ — где переменных несколько', () => {
+  const neuron = bankBy('l3-neuron-loss');
+  const rows = T.chainRows(neuron, 3);
+  assert.deepEqual(rows.map((r) => r.out), ['L', 'u', 'v']);
+  assert.deepEqual(rows.map((r) => r.in), ['u', 'v', 'w']);
+  assert.deepEqual(rows[2].vars, ['w', 'b']);
+  assert.ok(rows[2].partial && rows[2].dtex.includes('\\partial'));
+  const p = sample();
+  p.fn.args = ['u'];
+  p.fn.expr = 'sin(u^2)';
+  p.wrt = 'u';
+  p.vars = [{ name: 'u', min: -2, max: 2 }];
+  assert.ok(!T.chainNames(T.validate(Object.assign(p, { answer: { tex: '.', expr: '2u cos(u^2)' } }), 'ru').problem, 3).includes('u'));
+});
+
+test('цепочка: верное разложение, ошибка в производной звена, лишняя переменная, сборка', () => {
+  const p = bankBy('l1-power-linear');
+  const good = T.checkChain(p, [{ e: 'u^5', d: '5u^4' }, { e: '3x+1', d: '3' }], 'ru');
+  assert.equal(good.compose.status, 'ok');
+  assert.deepEqual(good.rows.map((r) => [r.link.status, r.der.status]), [['ok', 'ok'], ['ok', 'ok']]);
+  assert.ok(good.assembled && good.assembled.ok);
+  assert.equal(T.checkAnswer(p, good.assembled.text, 'ru').status, 'correct', 'собранное произведение — верный ответ');
+
+  const badDer = T.checkChain(p, [{ e: 'u^5', d: '5u^4' }, { e: '3x+1', d: '1' }], 'ru');
+  assert.equal(badDer.rows[1].der.status, 'bad');
+  assert.match(badDer.rows[1].der.msg, /производная звена равна 3/);
+  assert.equal(badDer.assembled, null);
+
+  const wrongVar = T.checkChain(p, [{ e: 'x^5', d: '' }, { e: '3x+1', d: '' }], 'ru');
+  assert.equal(wrongVar.rows[0].link.status, 'parse');
+  assert.match(wrongVar.rows[0].link.msg, /через u/);
+  const derInX = T.checkChain(p, [{ e: 'u^5', d: '5(3x+1)^4' }, { e: '3x+1', d: '3' }], 'ru');
+  assert.match(derInX.rows[0].der.msg, /через u/);
+
+  const badCompose = T.checkChain(p, [{ e: 'u^5', d: '5u^4' }, { e: '3x+2', d: '3' }], 'ru');
+  assert.equal(badCompose.compose.status, 'bad');
+  assert.match(badCompose.compose.msg, /не собираются/);
+
+  const wait = T.checkChain(p, [{ e: 'u^5', d: '5u^4' }, { e: '', d: '' }], 'ru');
+  assert.equal(wait.compose.status, 'wait');
+  assert.equal(wait.rows[0].der.status, 'wait');
+});
+
+test('цепочка: три звена и частная производная (нейрон) собираются в верный ответ', () => {
+  const p = bankBy('l3-neuron-loss');
+  const r = T.checkChain(p, [{ e: '(u-1)^2', d: '2(u-1)' }, { e: 'sigma(v)', d: 'sigma(v)(1-sigma(v))' }, { e: '2w+b', d: '2' }], 'en');
+  assert.equal(r.compose.status, 'ok');
+  assert.ok(r.rows.every((x) => x.der.status === 'ok'));
+  assert.equal(T.checkAnswer(p, r.assembled.text, 'en').status, 'correct');
+});
+
+test('цепочка: каждый пример встроенного набора проходит через разложение из его звеньев', () => {
+  // звенья эталона (layers) — TeX; проверяем, что хотя бы примеры-композиции раскладываются в две строки
+  const p = bankBy('l2-sqrt-sin');
+  const r = T.checkChain(p, [{ e: 'sqrt(u)', d: '1/(2sqrt(u))' }, { e: 'sin(x)', d: 'cos(x)' }], 'uz');
+  assert.equal(r.compose.status, 'ok');
+  assert.ok(r.assembled);
+  assert.equal(T.checkAnswer(p, r.assembled.text, 'uz').status, 'correct');
+});
+
+test('выкладки: каждая строка сверяется с производной; отмечена строка, где появилась ошибка', () => {
+  const p = bankBy('l1-power-linear');
+  const r = T.checkLines(p, ['5(3x+1)^4 · 3', '', '15(3x+1)^4', '15(3x+1)^5', '5(3x+1)^4', '15(3x+1'], 'ru');
+  assert.deepEqual(r.map((x) => x.status), ['ok', 'empty', 'ok', 'bad', 'bad', 'parse']);
+  assert.ok(r[3].first && /предыдущая верна/.test(r[3].msg));
+  assert.ok(!r[4].first);
+  const first = T.checkLines(p, ['5(3x+1)^4'], 'ru');
+  assert.ok(first[0].first && /Цепочка/.test(first[0].msg));
+  // значение в точке: строки с x сверяются с производной, числа — со значением
+  const v = bankBy('l1-value-power');
+  const lines = T.checkLines(v, ['8(2x-3)^3', '8(4-3)^3', '8', '7,99', '7,5'], 'ru');
+  assert.deepEqual(lines.map((x) => x.status), ['ok', 'ok', 'ok', 'approx', 'bad']);
+});
+
+test('ход решения уходит наставнику с отметками проверки', () => {
+  const p = bankBy('l1-power-linear');
+  p.st = { chain: { links: [{ e: 'u^5', d: '5u^4' }, { e: '3x+1', d: '1' }] }, lines: ['15(3x+1)^4', '15(3x+1)^5'] };
+  for (const L of LANGS) {
+    const txt = T.workText(p, L);
+    assert.ok(txt.includes('`u^5`') && txt.includes('`3x+1`') && txt.includes('`15(3x+1)^5`'), L);
+    assert.ok(txt.includes(T.STR[L].work.ctxFirstBad), L + ': отмечена строка с ошибкой');
+    assert.ok(T.contextText([Object.assign(p, { id: 'w1' })], 'w1', L).includes(txt), L + ': ход решения — в контексте наставника');
+  }
+  assert.equal(T.workText(Object.assign({}, p, { st: {} }), 'ru'), '');
+});
+
+test('тексты хода решения на трёх языках: те же ключи', () => {
+  const keys = (o) => Object.keys(o).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(T.STR[L].work), keys(T.STR.ru.work), L);
+    for (const k of ['tabs', 'ctxCompose', 'ctxS']) assert.deepEqual(keys(T.STR[L].work[k]), keys(T.STR.ru.work[k]), L + ': ' + k);
+    const flat = JSON.stringify(T.STR[L].work, (k, v) => (typeof v === 'function' ? v('a', 'b', 'c', 'd') : v));
+    assert.ok(!/[а-яё]/i.test(flat), L + ': без кириллицы');
+  }
+});

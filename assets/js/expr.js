@@ -382,6 +382,54 @@
     }
   }
 
+  /* --------------------------------- текст и подстановка -------------------------- */
+  /**
+   * Выражение обратно в строку, которую понимает compile: 5(3x+1)^4 · 3, sin(x^2), e^(-2x).
+   * Скобки — только нужные; умножение — «·» (compile читает его как «*»), перед скобкой или буквой после числа — без знака.
+   */
+  function toText(n) {
+    const P = (x) => PREC[x.t] || 7;
+    const W = (x, need) => (need ? '(' + toText(x) + ')' : toText(x));
+    switch (n.t) {
+      case 'num': return n.raw || String(n.v);
+      case 'var': return n.n;
+      case 'const': return n.n;
+      case 'paren': return ['num', 'var', 'const', 'fn', 'paren'].includes(n.a.t) ? toText(n.a) : '(' + toText(n.a) + ')';
+      case 'neg': return '-' + W(n.a, P(n.a) <= 3 && n.a.t !== 'paren');
+      case 'add': return toText(n.a) + ' + ' + toText(n.b);
+      case 'sub': return toText(n.a) + ' - ' + W(n.b, (P(n.b) <= 2 && n.b.t !== 'paren'));
+      case 'mul': {
+        const a = W(n.a, P(n.a) < 2 && n.a.t !== 'paren');
+        const b = W(n.b, P(n.b) < 3 && n.b.t !== 'paren');
+        const num = n.a.t === 'num' || (n.a.t === 'neg' && n.a.a.t === 'num');
+        const tight = num && /^[a-zπ(]/i.test(b) && !/^e(\^|$)/.test(b);
+        return a + (tight ? '' : ' · ') + b;
+      }
+      case 'div': return W(n.a, P(n.a) < 3 && n.a.t !== 'paren') + '/' + W(n.b, P(n.b) < 5 && n.b.t !== 'paren');
+      case 'pow': {
+        const base = n.a.t === 'paren' ? n.a.a : n.a;
+        const a = ['num', 'var', 'const'].includes(base.t) && !(base.t === 'num' && base.v < 0) ? toText(base) : '(' + toText(base) + ')';
+        const b = n.b.t === 'paren' ? toText(n.b) : W(n.b, P(n.b) < 7 || (n.b.t === 'num' && n.b.v < 0));
+        return a + '^' + b;
+      }
+      case 'fn': return n.f + '(' + toText(n.a.t === 'paren' ? n.a.a : n.a) + ')';
+      default: return '';
+    }
+  }
+
+  /** Подставить вместо переменных выражения: map — {u: ast, …}; подставленное берётся в скобки, где нужно. */
+  function substitute(n, map) {
+    if (!n) return n;
+    if (n.t === 'var' && map[n.n]) {
+      const r = map[n.n];
+      return r.t === 'num' || r.t === 'var' || r.t === 'const' || r.t === 'fn' || r.t === 'paren' ? r : { t: 'paren', a: r };
+    }
+    const out = Object.assign({}, n);
+    if (n.a) out.a = substitute(n.a, map);
+    if (n.b) out.b = substitute(n.b, map);
+    return out;
+  }
+
   /* --------------------------------- компиляция ---------------------------------- */
   /**
    * Разобрать выражение. vars — допустимые переменные. Ответ:
@@ -509,5 +557,5 @@
     return { ok: true, tested };
   }
 
-  MC.expr = { compile, normalize, evaluate, toTeX, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
+  MC.expr = { compile, normalize, evaluate, toTeX, toText, substitute, varsOf, derivative, equivalent, checkDerivative, samplePoints, rng, seedOf, finite, close, FN: Object.keys(FN) };
 })(typeof window !== 'undefined' ? window : globalThis);
