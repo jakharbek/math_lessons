@@ -212,8 +212,12 @@ try {
   await page.click('.tr-preview .tr-fixparens');
   assert.equal(await page.inputValue('.tr-input'), '3cos(3x)');
   assert.equal(await page.locator('.tr-preview.bad').count(), 0);
+  await page.fill('.tr-input', '2sqrt(2)');
+  assert.equal((await page.textContent('.tr-preview .tr-pval')).trim(), '≈ 2,8284');
+  await page.fill('.tr-input', '3/4');
+  assert.equal((await page.textContent('.tr-preview .tr-pval')).trim(), '= 0,75');
   await page.fill('.tr-input', '');
-  ok('клавиши переменных поля, обёртка выделенного функцией, «Дописать «)»»');
+  ok('клавиши переменных поля, обёртка выделенного функцией, «Дописать «)»», значение числа в «Вы ввели»');
   await page.waitForSelector(chain + ' .tr-asm:not([hidden]) .katex');
   await page.click(chain + ' .tr-asm button');
   const moved = await page.inputValue('.tr-input');
@@ -264,7 +268,9 @@ try {
   assert.equal(await page.getAttribute('.tr-pill >> nth=0', 'data-status'), 'solved');
   assert.ok(await page.locator('.tr-reveal.sol').count(), 'после решения видно эталонное решение');
   assert.ok(await page.locator('.tr-pfoot button:has-text("Следующий пример")').count(), 'кнопка «Следующий пример»');
-  ok('верный ответ в другой записи засчитан, пример решён');
+  assert.equal(await page.evaluate(() => document.activeElement.classList.contains('tr-fb-next')), true, '«Следующий пример» под «Верно!» в фокусе');
+  assert.match(await page.textContent('.tr-fb.ok .tr-fb-next'), /Следующий пример/);
+  ok('верный ответ в другой записи засчитан, пример решён; «Следующий пример» — сразу под «Верно!», Enter нажимает его');
   await shot(page, 'trainer-solved');
 
   /* 5. Наставник видит пример и ход решения; у каждого примера свой диалог */

@@ -620,3 +620,18 @@ test('клавиатура формул: обёртка выделенного �
   // сообщение разбора действительно 'paren', когда дописывание помогает
   assert.equal(MC.expr.compile('cos(4x', ['x']).error.code, 'paren');
 });
+
+test('«Вы ввели»: значение числа, записанного выражением', () => {
+  const pv = (src, lang = 'ru') => T.previewValue(MC.expr.compile(src, ['x']), lang);
+  assert.deepEqual(pv('2sqrt(2)'), { sign: '≈', text: '2,8284' });
+  assert.deepEqual(pv('2sqrt(2)', 'en'), { sign: '≈', text: '2.8284' });
+  assert.deepEqual(pv('3/4'), { sign: '=', text: '0,75' });
+  assert.deepEqual(pv('8*(2*2-3)^3'), { sign: '=', text: '8' });
+  assert.deepEqual(pv('-pi/4'), { sign: '≈', text: '−0,7854' });
+  assert.equal(pv('0,75'), null, 'просто число — без повтора');
+  assert.equal(pv('-3'), null);
+  assert.equal(pv('2x'), null, 'с переменной — не число');
+  assert.equal(pv('ln(0)'), null, 'не определено');
+  assert.equal(pv('1/0'), null);
+  assert.equal(T.previewValue({ ok: false }), null);
+});
