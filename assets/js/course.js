@@ -1199,6 +1199,19 @@
           ],
           keywords: ['куликов', 'литература', 'список литературы', 'библиография', 'что читать', 'задачник', 'Курош', 'Мальцев', 'Виноградов', 'Бухштаб', 'Гельфанд', 'Халмош', 'Проскуряков', 'Фаддеев', 'Соминский', 'Мендельсон', 'Постников', 'ван дер Варден', 'Гейл', 'Холл'],
         },
+        {
+          id: '7.84', status: 'ready', ruOnly: true, book: { id: 'kulikov', back: 'Предметный указатель' }, title: 'Предметный указатель', short: 'Предметный указатель',
+          subtitle: 'Куликов, предметный указатель: 441 статья — где в книге каждое понятие, как читать тире и диапазоны и какие ссылки указателя ошибочны',
+          summary: 'Предметный указатель учебника Куликова построчно: 441 статья, для каждой страницы — глава, параграф, урок курса и предложение книги; поиск по указателю, плотность ссылок по главам и найденные ошибки указателя (перестановки цифр, подстатья не под той статьёй, расширение кольца вместо поля).',
+          minutes: 30, level: 1,
+          objectives: [
+            'читать статью указателя: раскрывать тире «—», «— —», «— — —» по предыдущей статье и диапазоны страниц вида «56—58»',
+            'находить по указателю определение или теорему и переходить от страницы книги к главе, параграфу и уроку курса',
+            'проверять ссылку указателя по тексту и узнавать типичные ошибки: перестановку цифр, подстатью не под той статьёй, расхождение перекрёстных статей',
+            'сравнивать главы книги по числу и плотности ссылок указателя',
+          ],
+          keywords: ['куликов', 'предметный указатель', 'указатель', 'алфавитный указатель', 'глоссарий', 'термины', 'где определено', 'инвертированный индекс', 'поиск', 'опечатки указателя', 'НОД', 'изоморфизм', 'идеал', 'полином', 'расширение поля'],
+        },
       ],
     },
   ];
@@ -1372,6 +1385,7 @@
         '7.81': { title: 'Conditions for solvability of a cubic equation in square radicals', summary: 'Conditions for solvability of a cubic equation in square radicals — Kulikov, ch. 17, § 4.' },
         '7.82': { title: 'Preface', summary: 'Preface of Kulikov’s textbook: the three parts of the book, the order of chapters and the numbering of references such as “theorem 4.2.6”.' },
         '7.83': { title: 'References', summary: 'The reference list of Kulikov’s textbook: 28 books on logic, linear algebra, algebra and number theory — who wrote them, what they are about and which chapters to read them with.' },
+        '7.84': { title: 'Subject index', summary: 'The subject index of Kulikov’s textbook: 441 entries — where each notion stands in the book, how to read the dashes and page ranges, and which references of the index are wrong.' },
       },
     },
     uz: {
@@ -1537,6 +1551,7 @@
         '7.81': { title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', summary: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Kulikov, 17-bob, 4-§.' },
         '7.82': { title: 'So‘zboshi', summary: 'Kulikov darsligining so‘zboshisi: kitobning uch qismi, boblar tartibi va «4.2.6-teorema» kabi havolalarning raqamlanishi.' },
         '7.83': { title: 'Adabiyotlar', summary: 'Kulikov darsligining adabiyotlar ro‘yxati: mantiq, chiziqli algebra, algebra va sonlar nazariyasi bo‘yicha 28 ta kitob — mualliflari, mazmuni va qaysi boblarga o‘qish kerakligi.' },
+        '7.84': { title: 'Predmet ko‘rsatkichi', summary: 'Kulikov darsligining predmet ko‘rsatkichi: 441 ta maqola — har bir tushuncha kitobning qayerida, tire va bet oraliqlarini qanday o‘qish kerak va ko‘rsatkichning qaysi havolalari xato.' },
       },
     },
   };
