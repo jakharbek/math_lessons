@@ -186,8 +186,10 @@ test('программа курса: тренажёр зарегистриров
     assert.equal(s.math, ru.math, L + ': формулы');
     assert.ok(!/[а-яё]/i.test(html), L + ': кириллица на странице');
     assert.match(html, /data-root="\.\.\/\.\.\/\.\.\/"/);
-    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
+    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
   }
+  // редактор формулы подключён на всех трёх страницах раньше тренажёра
+  assert.match(read(files.ru), /data-scripts="\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,trainer\.js"/);
   const n = String(BANK.length);
   for (const f of Object.values(files)) assert.ok(read(f).includes(' ' + n + ' '), f + ': число примеров набора — ' + n);
 });
