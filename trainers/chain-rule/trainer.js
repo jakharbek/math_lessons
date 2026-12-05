@@ -310,7 +310,7 @@
         dtInserted: (t) => 'Вставлено: ' + t,
         dtGroups: { pow: 'Степени и корни', exp: 'Показательные и логарифмы', trig: 'Тригонометрические', inv: 'Обратные тригонометрические', hyp: 'Гиперболические и сигмоида', rules: 'Правила дифференцирования' },
         dtArgNote: 'В таблице — производная по самой переменной. Для выражения внутри (например, 3x) домножьте на его производную — это цепное правило.',
-        dtDesc: 'Описания', dtDescTitle: 'Показать или скрыть описание каждой строки: что это, когда и как применять, примеры', dtWhen: 'Когда применять', dtHow: 'Как', dtEx: 'Примеры', dtAbout: (t) => 'Что это за строка: ' + t,
+        dtView: 'Вид таблицы', dtViewShort: 'Шпаргалка', dtViewFull: 'Подробно', dtViewShortTitle: 'Кратко: строка и одна фраза о ней; полное описание — по кнопке «Подробно» у строки', dtViewFullTitle: 'Целиком: у каждой строки — что это, когда и как применять, примеры', dtMore: 'Подробно', dtLess: 'Свернуть', dtMoreTitle: (t) => 'Подробно о строке: ' + t, dtWhen: 'Когда применять', dtHow: 'Как', dtEx: 'Примеры', dtAbout: (t) => 'Что это за строка: ' + t,
         keysHelp: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
         keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + E', 'редактор формулы для поля с курсором'], ['Alt + T', 'таблица производных'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
         share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
@@ -627,7 +627,7 @@
         dtInserted: (t) => 'Inserted: ' + t,
         dtGroups: { pow: 'Powers and roots', exp: 'Exponentials and logarithms', trig: 'Trigonometric', inv: 'Inverse trigonometric', hyp: 'Hyperbolic and sigmoid', rules: 'Differentiation rules' },
         dtArgNote: 'The table gives the derivative with respect to the variable itself. For an expression inside (say, 3x), multiply by its derivative: that is the chain rule.',
-        dtDesc: 'Descriptions', dtDescTitle: 'Show or hide the description of each row: what it is, when and how to use it, examples', dtWhen: 'When to use', dtHow: 'How', dtEx: 'Examples', dtAbout: (t) => 'About this row: ' + t,
+        dtView: 'Table view', dtViewShort: 'Cheat sheet', dtViewFull: 'Detailed', dtViewShortTitle: 'Brief: each row with one sentence about it; the full description opens with “More” on the row', dtViewFullTitle: 'Everything: for each row, what it is, when and how to use it, examples', dtMore: 'More', dtLess: 'Less', dtMoreTitle: (t) => 'More about this row: ' + t, dtWhen: 'When to use', dtHow: 'How', dtEx: 'Examples', dtAbout: (t) => 'About this row: ' + t,
         keysHelp: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
         keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + E', 'formula editor for the box with the cursor'], ['Alt + T', 'table of derivatives'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
         share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
@@ -944,7 +944,7 @@
         dtInserted: (t) => 'Qo‘yildi: ' + t,
         dtGroups: { pow: 'Darajalar va ildizlar', exp: 'Ko‘rsatkichli va logarifmik', trig: 'Trigonometrik', inv: 'Teskari trigonometrik', hyp: 'Giperbolik va sigmoida', rules: 'Differensiallash qoidalari' },
         dtArgNote: 'Jadvalda — o‘zgaruvchining o‘zi bo‘yicha hosila. Ichidagi ifoda uchun (masalan, 3x) uning hosilasiga ko‘paytiring — bu zanjir qoidasi.',
-        dtDesc: 'Tavsiflar', dtDescTitle: 'Har bir qator tavsifini ko‘rsatish yoki yashirish: bu nima, qachon va qanday qo‘llanadi, misollar', dtWhen: 'Qachon qo‘llanadi', dtHow: 'Qanday', dtEx: 'Misollar', dtAbout: (t) => 'Bu qator haqida: ' + t,
+        dtView: 'Jadval ko‘rinishi', dtViewShort: 'Shpargalka', dtViewFull: 'Batafsil', dtViewShortTitle: 'Qisqa: qator va u haqida bitta jumla; to‘liq tavsif — qatordagi «Batafsil» tugmasi orqali', dtViewFullTitle: 'To‘liq: har bir qator uchun — bu nima, qachon va qanday qo‘llanadi, misollar', dtMore: 'Batafsil', dtLess: 'Yig‘ish', dtMoreTitle: (t) => 'Qator haqida batafsil: ' + t, dtWhen: 'Qachon qo‘llanadi', dtHow: 'Qanday', dtEx: 'Misollar', dtAbout: (t) => 'Bu qator haqida: ' + t,
         keysHelp: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
         keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + E', 'kursor turgan maydon uchun formula muharriri'], ['Alt + T', 'hosilalar jadvali'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
         share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
@@ -3038,7 +3038,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtDesc: true, chainLayout: 'cols' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -4002,7 +4002,7 @@
     /* ---- таблица производных: под клавиатурой (вместе с ней встаёт под поле с курсором), вставка в это поле ---- */
     const dtBox = H('div', { class: 'tr-dt', hidden: true, role: 'region', 'aria-label': F.dtTitle });
     const kb = H('div', { class: 'tr-kb' }, keys, dtBox);
-    const dt = { v: null, q: '', field: null, params: {} };
+    const dt = { v: null, q: '', field: null, params: {}, open: new Set() };
     const dtField = () => {
       const f = active && active.isConnected ? active : input;
       return f && f.isConnected ? f : null;
@@ -4081,15 +4081,65 @@
       close.addEventListener('click', () => dtToggle(false));
       dtHeadEl = H('div', { class: 'tr-dt-meta', 'aria-live': 'polite' });
       const v = dtHead();
-      const desc = store.prefs.dtDesc !== false;
-      const body = H('div', { class: 'tr-dt-body' + (desc ? ' desc' : '') });
-      const descBtn = H('button', { type: 'button', class: 'tr-link tr-dt-desc' + (desc ? ' on' : ''), 'aria-pressed': String(desc), title: F.dtDescTitle }, icon('info'), F.dtDesc);
-      descBtn.addEventListener('mousedown', (e) => e.preventDefault());
-      descBtn.addEventListener('click', () => {
-        store.prefs.dtDesc = !desc;
-        save();
-        dtRender();
+      // вид: «Шпаргалка» (строка и одна фраза, полное описание — по «Подробно») или «Подробно» (всё описание сразу)
+      const full = store.prefs.dtView === 'full';
+      const body = H('div', { class: 'tr-dt-body ' + (full ? 'full' : 'short') });
+      const views = [['short', F.dtViewShort, F.dtViewShortTitle], ['full', F.dtViewFull, F.dtViewFullTitle]];
+      const viewSeg = H('div', { class: 'tr-seg tr-dt-view', role: 'radiogroup', 'aria-label': F.dtView }, views.map(([m, label, title]) => {
+        const on = (m === 'full') === full;
+        const b = H('button', { type: 'button', role: 'radio', 'data-view': m, title, 'aria-checked': String(on), tabindex: on ? '0' : '-1' }, label);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => {
+          if (on) return;
+          store.prefs.dtView = m;
+          save();
+          dtRender();
+        });
+        return b;
+      }));
+      viewSeg.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+        if (!d) return;
+        e.preventDefault();
+        const b = viewSeg.querySelector('[aria-checked="false"]');
+        b.click();
+        const nb = dtBox.querySelector('.tr-dt-view [aria-checked="true"]');
+        if (nb) nb.focus();
       });
+      /** Шпаргалка: под строкой — одна фраза о ней и «Подробно»; раскрытое описание — сразу под этой строкой. */
+      const brief = (r) => {
+        const a = r.about && (r.about[lang] || r.about.ru);
+        if (!a) return [];
+        const id = 'tr-dt-more-' + r.id;
+        const open = dt.open.has(r.id);
+        const label = (r.name && (r.name[lang] || r.name.ru)) || derivTex(r.ft || '', 'x', lang).replace(/\\[a-z]+\{?|[{}]/gi, '');
+        const more = H('button', { type: 'button', class: 'tr-link tr-dt-more' + (open ? ' on' : ''), 'aria-expanded': String(open), 'aria-controls': id, title: F.dtMoreTitle(label) }, icon('info'), open ? F.dtLess : F.dtMore);
+        const text = H('span', { class: 'tr-dt-brief-t' }, derivTex(a[0], 'x', lang));
+        MC.math.render(text);
+        const line = H('div', { class: 'tr-dt-brief', 'data-for': r.id }, text, more);
+        const box = open ? dtAbout(r, { brief: true }) : null;
+        if (box) box.id = id;
+        more.addEventListener('mousedown', (e) => e.preventDefault());
+        more.addEventListener('click', () => {
+          if (dt.open.has(r.id)) dt.open.delete(r.id);
+          else dt.open.add(r.id);
+          const now = dt.open.has(r.id);
+          more.classList.toggle('on', now);
+          more.setAttribute('aria-expanded', String(now));
+          more.lastChild.textContent = now ? F.dtLess : F.dtMore;
+          const cur = body.querySelector('#' + id);
+          if (cur) cur.remove();
+          if (now) {
+            const nb = dtAbout(r, { brief: true });
+            nb.id = id;
+            line.after(nb);
+          }
+        });
+        return [line, box];
+      };
+      const ruleEl = (r) => H('div', { class: 'tr-dt-rule', 'data-id': r.id }, H('span', { class: 'tr-dt-rn' }, (r.name && (r.name[lang] || r.name.ru)) || r.id), dtTex(H('span', { class: 'tr-dt-rt' }), derivTex(r.t, v === p.wrt ? 'x' : v, lang)));
+      // «Подробно» — описание перед строкой; «Шпаргалка» — строка, под ней фраза и кнопка
+      const entry = (r, el) => (full ? [dtAbout(r), el] : [el, ...brief(r)]);
       const fill = () => {
         const rows = derivFilter(dt.q);
         const parts = [];
@@ -4097,13 +4147,12 @@
           const list = rows.filter((r) => r.g === g);
           if (!list.length) return;
           parts.push(H('div', { class: 'tr-dt-g', role: 'presentation' }, F.dtGroups[g]));
-          list.forEach((r) => parts.push(desc ? dtAbout(r) : null, dtRow(r, v)));
+          list.forEach((r) => parts.push(...entry(r, dtRow(r, v))));
         });
         const rules = derivRuleFilter(dt.q);
         if (rules.length) {
           parts.push(H('div', { class: 'tr-dt-g' }, F.dtGroups.rules));
-          rules.forEach((r) => parts.push(desc ? dtAbout(r) : null,
-            H('div', { class: 'tr-dt-rule', 'data-id': r.id }, H('span', { class: 'tr-dt-rn' }, (r.name && (r.name[lang] || r.name.ru)) || r.id), dtTex(H('span', { class: 'tr-dt-rt' }), derivTex(r.t, v === p.wrt ? 'x' : v, lang)))));
+          rules.forEach((r) => parts.push(...entry(r, ruleEl(r))));
         }
         if (!parts.length) parts.push(H('p', { class: 'tr-dt-none' }, F.dtNone));
         body.replaceChildren(...[H('div', { class: 'tr-dt-cols', 'aria-hidden': 'true' }, H('span', null, F.dtColF), H('span', null, F.dtColD), H('span', null, F.dtColDom)), ...parts].filter(Boolean));
@@ -4127,13 +4176,13 @@
       });
       fill();
       dtBox.replaceChildren(
-        H('div', { class: 'tr-dt-head' }, H('span', { class: 'tr-dt-title' }, icon('book'), F.dtTitle), search, descBtn, close),
+        H('div', { class: 'tr-dt-head' }, H('span', { class: 'tr-dt-title' }, icon('book'), F.dtTitle), search, viewSeg, close),
         dtHeadEl,
         body,
         mathText('p', { class: 'tr-dt-foot' }, F.dtHint + ' ' + F.dtArgNote));
     }
-    /** Описание строки или правила перед ним: что это, когда применять, как, и 2–3 примера. */
-    function dtAbout(r) {
+    /** Описание строки или правила: что это, когда применять, как, и 2–3 примера; o.brief — без первой фразы (она уже над ним). */
+    function dtAbout(r, o = {}) {
       const a = r.about && (r.about[lang] || r.about.ru);
       if (!a) return null;
       const tx = (t) => derivTex(t, 'x', lang);
@@ -4143,8 +4192,8 @@
         return el;
       };
       const ex = (r.ex || []).map((e) => H('li', null, dtTex(H('span', { class: 'tr-dt-exm' }), derivExample(e, lang))));
-      return H('div', { class: 'tr-dt-about', 'data-for': r.id },
-        Object.assign(para(null, a[0]), { className: 'tr-dt-what' }),
+      return H('div', { class: 'tr-dt-about' + (o.brief ? ' more' : ''), 'data-for': r.id },
+        o.brief ? null : Object.assign(para(null, a[0]), { className: 'tr-dt-what' }),
         para(F.dtWhen, a[1]),
         para(F.dtHow, a[2]),
         ex.length ? H('div', { class: 'tr-dt-exs' }, H('span', { class: 'tr-dt-al' }, F.dtEx + ':'), H('ol', { class: 'tr-dt-ex' }, ...ex)) : null);

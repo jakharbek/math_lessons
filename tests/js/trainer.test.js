@@ -960,14 +960,14 @@ test('таблица производных: каждая строка верн�
   assert.equal(T.derivRuleFilter('').length, 14);
   assert.match(T.derivTex(row('csc').ft, 'x', 'ru'), /cosec/);
   assert.match(T.derivTex(row('csc').ft, 'x', 'en'), /\\csc/);
-  assert.equal(T.PREF_DEFAULTS.dtDesc, true);
+  assert.equal(T.PREF_DEFAULTS.dtView, 'short', 'по умолчанию — «Шпаргалка»');
   assert.equal(T.PREF_DEFAULTS.dtable, false);
   for (const L of LANGS) {
     const F = T.STR[L].flow;
-    for (const k of ['dtBtn', 'dtBtnTitle', 'dtTitle', 'dtSearch', 'dtInto', 'dtNoField', 'dtSel', 'dtHint', 'dtColF', 'dtColD', 'dtColDom', 'dtInsF', 'dtInsD', 'dtParamBad', 'dtNone', 'dtArgNote', 'dtDesc', 'dtDescTitle', 'dtWhen', 'dtHow', 'dtEx', 'dtAbout']) assert.ok(F[k], L + ': ' + k);
+    for (const k of ['dtBtn', 'dtBtnTitle', 'dtTitle', 'dtSearch', 'dtInto', 'dtNoField', 'dtSel', 'dtHint', 'dtColF', 'dtColD', 'dtColDom', 'dtInsF', 'dtInsD', 'dtParamBad', 'dtNone', 'dtArgNote', 'dtView', 'dtViewShort', 'dtViewFull', 'dtViewShortTitle', 'dtViewFullTitle', 'dtMore', 'dtLess', 'dtMoreTitle', 'dtWhen', 'dtHow', 'dtEx', 'dtAbout']) assert.ok(F[k], L + ': ' + k);
     for (const g of T.DERIV_GROUPS.concat('rules')) assert.ok(F.dtGroups[g], L + ': ' + g);
     assert.ok(F.keysList.some(([k]) => k === 'Alt + T'), L + ': Alt+T в справке');
-    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(JSON.stringify([F.dtGroups, F.dtHint, F.dtArgNote, F.dtSearch, F.dtNone, F.dtDesc, F.dtDescTitle, F.dtWhen, F.dtHow, F.dtEx]) + F.dtParamBad('a') + F.dtInto('x')), L + ': без кириллицы');
+    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(JSON.stringify([F.dtGroups, F.dtHint, F.dtArgNote, F.dtSearch, F.dtNone, F.dtView, F.dtViewShort, F.dtViewFull, F.dtViewShortTitle, F.dtViewFullTitle, F.dtMore, F.dtLess, F.dtMoreTitle('x'), F.dtWhen, F.dtHow, F.dtEx]) + F.dtParamBad('a') + F.dtInto('x')), L + ': без кириллицы');
   }
 });
 

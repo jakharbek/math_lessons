@@ -424,16 +424,30 @@ try {
   await page.waitForSelector(chain + ' .tr-dt:not([hidden]) .tr-dt-row .katex');
   assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 27, 'в таблице 27 производных');
   assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 14, 'и 14 правил');
-  // перед каждой строкой и правилом — описание с примерами (формулы отрисованы)
+  // «Шпаргалка» (по умолчанию): под каждой строкой и правилом — одна фраза и «Подробно», полных описаний нет
+  assert.equal(await page.getAttribute(chain + ' .tr-dt-view [data-view="short"]', 'aria-checked'), 'true', 'по умолчанию — «Шпаргалка»');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 0, 'в шпаргалке полных описаний нет');
+  assert.equal(await page.locator(chain + ' .tr-dt-brief').count(), 41, 'у каждой строки и правила — одна фраза');
+  assert.equal(await page.locator(chain + ' .tr-dt-more').count(), 41, 'и кнопка «Подробно»');
+  assert.equal(await page.locator(chain + ' .tr-dt-row[data-id="sin"] + .tr-dt-brief[data-for="sin"]').count(), 1, 'фраза — под своей строкой');
+  await page.click(chain + ' .tr-dt-brief[data-for="sin"] .tr-dt-more');
+  assert.equal(await page.getAttribute(chain + ' .tr-dt-brief[data-for="sin"] .tr-dt-more', 'aria-expanded'), 'true');
+  assert.equal(await page.locator(chain + ' .tr-dt-brief[data-for="sin"] + .tr-dt-about.more').count(), 1, '«Подробно» раскрывает описание под строкой');
+  assert.match(await page.textContent(chain + ' .tr-dt-about.more'), /Когда применять\..*Как\..*Примеры:/s);
+  assert.match(await page.textContent(chain + ' .tr-dt-brief[data-for="sin"] .tr-dt-more'), /Свернуть/);
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 1, 'раскрыта только эта строка');
+  await page.click(chain + ' .tr-dt-brief[data-for="sin"] .tr-dt-more');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 0, '«Свернуть» убирает описание');
+  // «Подробно»: перед каждой строкой и правилом — описание с примерами, кнопок «Подробно» нет
+  await page.click(chain + ' .tr-dt-view [data-view="full"]');
   assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 41, 'описание у каждой строки и правила');
+  assert.equal(await page.locator(chain + ' .tr-dt-more').count(), 0, 'в подробном виде кнопок «Подробно» нет');
   assert.equal(await page.locator(chain + ' .tr-dt-about[data-for="sin"] + .tr-dt-row[data-id="sin"]').count(), 1, 'описание стоит перед строкой');
   assert.equal(await page.locator(chain + ' .tr-dt-about[data-for="chain"] .tr-dt-ex li .katex').count(), 3, 'примеры цепного правила — формулами');
-  assert.match(await page.textContent(chain + ' .tr-dt-about[data-for="sin"]'), /Когда применять\..*Как\..*Примеры:/s);
-  await page.click(chain + ' .tr-dt-desc');
-  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 0, '«Описания» скрывает описания');
-  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 27, 'строки остаются');
-  await page.click(chain + ' .tr-dt-desc');
-  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 41, 'и показывает снова');
+  assert.equal(await page.evaluate(() => MC.trainer.chainRule.store().prefs.dtView), 'full', 'вид запомнен');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 27, 'строки те же');
+  await page.click(chain + ' .tr-dt-view [data-view="short"]');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 0);
   assert.match(await page.textContent(chain + ' .tr-dt-meta'), /Вставка в поле: Его производная: du\/dx/);
   await page.click(chain + ' .tr-dt-row[data-id="sin"] .tr-dt-cell[data-side="d"]');
   assert.equal(await du.inputValue(), 'cos(x)', 'производная встала в поле с курсором');
@@ -444,7 +458,7 @@ try {
   assert.equal(await du.inputValue(), 'sin(3x)', 'выделенное подставлено вместо переменной');
   await page.fill(chain + ' .tr-dt-search', 'корень');
   assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 2, 'поиск по-русски: квадратный и кубический корень');
-  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 2, 'с описаниями');
+  assert.equal(await page.locator(chain + ' .tr-dt-brief').count(), 2, 'с фразами шпаргалки');
   await page.fill(chain + ' .tr-dt-search', 'произведение');
   assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 2, 'поиск по правилам');
   await page.fill(chain + ' .tr-dt-search', 'степень');
