@@ -306,8 +306,8 @@
         dtNone: 'Ничего не нашлось. Попробуйте: sin, ln, корень, степень.',
         dtInserted: (t) => 'Вставлено: ' + t,
         dtGroups: { pow: 'Степени и корни', exp: 'Показательные и логарифмы', trig: 'Тригонометрические', inv: 'Обратные тригонометрические', hyp: 'Гиперболические и сигмоида', rules: 'Правила дифференцирования' },
-        dtRules: { const: 'Постоянный множитель', sum: 'Сумма и разность', prod: 'Произведение', quot: 'Частное', chain: 'Цепное правило' },
         dtArgNote: 'В таблице — производная по самой переменной. Для выражения внутри (например, 3x) домножьте на его производную — это цепное правило.',
+        dtDesc: 'Описания', dtDescTitle: 'Показать или скрыть описание каждой строки: что это, когда и как применять, примеры', dtWhen: 'Когда применять', dtHow: 'Как', dtEx: 'Примеры', dtAbout: (t) => 'Что это за строка: ' + t,
         keysHelp: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
         keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + E', 'редактор формулы для поля с курсором'], ['Alt + T', 'таблица производных'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
         share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
@@ -620,8 +620,8 @@
         dtNone: 'Nothing found. Try: sin, ln, root, power.',
         dtInserted: (t) => 'Inserted: ' + t,
         dtGroups: { pow: 'Powers and roots', exp: 'Exponentials and logarithms', trig: 'Trigonometric', inv: 'Inverse trigonometric', hyp: 'Hyperbolic and sigmoid', rules: 'Differentiation rules' },
-        dtRules: { const: 'Constant factor', sum: 'Sum and difference', prod: 'Product', quot: 'Quotient', chain: 'Chain rule' },
         dtArgNote: 'The table gives the derivative with respect to the variable itself. For an expression inside (say, 3x), multiply by its derivative: that is the chain rule.',
+        dtDesc: 'Descriptions', dtDescTitle: 'Show or hide the description of each row: what it is, when and how to use it, examples', dtWhen: 'When to use', dtHow: 'How', dtEx: 'Examples', dtAbout: (t) => 'About this row: ' + t,
         keysHelp: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
         keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + E', 'formula editor for the box with the cursor'], ['Alt + T', 'table of derivatives'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
         share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
@@ -934,8 +934,8 @@
         dtNone: 'Hech narsa topilmadi. Sinab ko‘ring: sin, ln, ildiz, daraja.',
         dtInserted: (t) => 'Qo‘yildi: ' + t,
         dtGroups: { pow: 'Darajalar va ildizlar', exp: 'Ko‘rsatkichli va logarifmik', trig: 'Trigonometrik', inv: 'Teskari trigonometrik', hyp: 'Giperbolik va sigmoida', rules: 'Differensiallash qoidalari' },
-        dtRules: { const: 'O‘zgarmas ko‘paytuvchi', sum: 'Yig‘indi va ayirma', prod: 'Ko‘paytma', quot: 'Bo‘linma', chain: 'Zanjir qoidasi' },
         dtArgNote: 'Jadvalda — o‘zgaruvchining o‘zi bo‘yicha hosila. Ichidagi ifoda uchun (masalan, 3x) uning hosilasiga ko‘paytiring — bu zanjir qoidasi.',
+        dtDesc: 'Tavsiflar', dtDescTitle: 'Har bir qator tavsifini ko‘rsatish yoki yashirish: bu nima, qachon va qanday qo‘llanadi, misollar', dtWhen: 'Qachon qo‘llanadi', dtHow: 'Qanday', dtEx: 'Misollar', dtAbout: (t) => 'Bu qator haqida: ' + t,
         keysHelp: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
         keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + E', 'kursor turgan maydon uchun formula muharriri'], ['Alt + T', 'hosilalar jadvali'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
         share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
@@ -1160,48 +1160,18 @@
 
   /* ---------- таблица производных: строки, их TeX на языке страницы и вставка в поле ---------- */
   /*
-   * f, d — функция и её производная в синтаксисе тренажёра: «#» — переменная (или выделенное в поле выражение;
-   * «(#)» — внутри скобок функции, иначе сложное выражение берётся в скобки), {n}, {n-1}, {n+1}, {a}, {c} — параметры.
-   * ft, dt — TeX для таблицы: «#» — переменная, \TG и т. п. — обозначение функции по языку (tg в ru и uz, tan в en).
-   * dom — область, где верна строка; k — слова для поиска (на трёх языках).
+   * Строки, правила и их описания (что это, когда применять, как, 2–3 примера на трёх языках) — в dtable.js
+   * (MC.trainerDTable; страница подключает его перед trainer.js). Формат строки и примера описан там.
    */
-  const DERIV_ROWS = [
-    { g: 'pow', id: 'const', f: '{c}', d: '0', ft: 'C', dt: '0', params: { c: 5 }, k: 'const константа постоянная constant o‘zgarmas' },
-    { g: 'pow', id: 'x', f: '#', d: '1', ft: '#', dt: '1', k: 'x переменная variable' },
-    { g: 'pow', id: 'pow', f: '#^{n}', d: '{n}#^{n-1}', ft: '#^{n}', dt: 'n\\,#^{n-1}', params: { n: 3 }, k: 'степень power daraja квадрат куб' },
-    { g: 'pow', id: 'sqrt', f: 'sqrt(#)', d: '1/(2sqrt(#))', ft: '\\sqrt{#}', dt: '\\dfrac{1}{2\\sqrt{#}}', dom: 'pos', k: 'sqrt корень root ildiz' },
-    { g: 'pow', id: 'inv', f: '1/#', d: '-1/#^2', ft: '\\dfrac{1}{#}', dt: '-\\dfrac{1}{#^{2}}', dom: 'nz', k: 'дробь обратная reciprocal kasr' },
-    { g: 'exp', id: 'exp', f: 'e^#', d: 'e^#', ft: 'e^{#}', dt: 'e^{#}', k: 'exp экспонента exponent eksponenta e' },
-    { g: 'exp', id: 'ax', f: '{a}^#', d: '{a}^#*ln({a})', ft: 'a^{#}', dt: 'a^{#}\\ln a', params: { a: 2 }, dom: 'a', k: 'показательная exponential ko‘rsatkichli' },
-    { g: 'exp', id: 'ln', f: 'ln(#)', d: '1/#', ft: '\\ln #', dt: '\\dfrac{1}{#}', dom: 'pos', k: 'ln логарифм logarithm logarifm' },
-    { g: 'exp', id: 'lnabs', f: 'ln(abs(#))', d: '1/#', ft: '\\ln|#|', dt: '\\dfrac{1}{#}', dom: 'nz', k: 'ln модуль abs логарифм logarithm logarifm' },
-    { g: 'exp', id: 'loga', f: 'ln(#)/ln({a})', d: '1/(#*ln({a}))', ft: '\\log_a #', dt: '\\dfrac{1}{#\\,\\ln a}', params: { a: 10 }, dom: 'posa', k: 'log логарифм основание base logarithm logarifm lg' },
-    { g: 'trig', id: 'sin', f: 'sin(#)', d: 'cos(#)', ft: '\\sin #', dt: '\\cos #', k: 'sin синус sine sinus' },
-    { g: 'trig', id: 'cos', f: 'cos(#)', d: '-sin(#)', ft: '\\cos #', dt: '-\\sin #', k: 'cos косинус cosine kosinus' },
-    { g: 'trig', id: 'tan', f: 'tan(#)', d: '1/cos(#)^2', ft: '\\TG #', dt: '\\dfrac{1}{\\cos^{2} #}', dom: 'cos', k: 'tg tan тангенс tangent tangens' },
-    { g: 'trig', id: 'cot', f: 'cot(#)', d: '-1/sin(#)^2', ft: '\\CTG #', dt: '-\\dfrac{1}{\\sin^{2} #}', dom: 'sin', k: 'ctg cot котангенс cotangent kotangens' },
-    { g: 'inv', id: 'asin', f: 'arcsin(#)', d: '1/sqrt(1-#^2)', ft: '\\arcsin #', dt: '\\dfrac{1}{\\sqrt{1-#^{2}}}', dom: 'unit', k: 'arcsin арксинус arcsine' },
-    { g: 'inv', id: 'acos', f: 'arccos(#)', d: '-1/sqrt(1-#^2)', ft: '\\arccos #', dt: '-\\dfrac{1}{\\sqrt{1-#^{2}}}', dom: 'unit', k: 'arccos арккосинус arccosine' },
-    { g: 'inv', id: 'atan', f: 'arctan(#)', d: '1/(1+#^2)', ft: '\\ATG #', dt: '\\dfrac{1}{1+#^{2}}', k: 'arctg arctan арктангенс arctangent' },
-    { g: 'inv', id: 'acot', f: 'arccot(#)', d: '-1/(1+#^2)', ft: '\\ACTG #', dt: '-\\dfrac{1}{1+#^{2}}', k: 'arcctg arccot арккотангенс arccotangent' },
-    { g: 'hyp', id: 'sinh', f: 'sinh(#)', d: 'cosh(#)', ft: '\\SH #', dt: '\\CH #', k: 'sh sinh гиперболический hyperbolic giperbolik' },
-    { g: 'hyp', id: 'cosh', f: 'cosh(#)', d: 'sinh(#)', ft: '\\CH #', dt: '\\SH #', k: 'ch cosh гиперболический hyperbolic giperbolik' },
-    { g: 'hyp', id: 'tanh', f: 'tanh(#)', d: '1/cosh(#)^2', ft: '\\TH #', dt: '\\dfrac{1}{\\CH^{2} #}', k: 'th tanh гиперболический hyperbolic giperbolik' },
-    { g: 'hyp', id: 'sigma', f: 'sigma(#)', d: 'sigma(#)*(1-sigma(#))', ft: '\\sigma(#)', dt: '\\sigma(#)\\bigl(1-\\sigma(#)\\bigr)', k: 'sigma сигмоида sigmoid sigmoida логистическая logistic' },
-  ];
-  const DERIV_GROUPS = ['pow', 'exp', 'trig', 'inv', 'hyp'];
+  const DTABLE = MC.trainerDTable || { rows: [], rules: [], groups: [] };
+  const DERIV_ROWS = DTABLE.rows;
+  const DERIV_GROUPS = DTABLE.groups;
   /** Правила — только для чтения (в поле не вставляются). */
-  const DERIV_RULES = [
-    { id: 'const', t: "(C\\,u)' = C\\,u'" },
-    { id: 'sum', t: "(u \\pm v)' = u' \\pm v'" },
-    { id: 'prod', t: "(u\\,v)' = u'\\,v + u\\,v'" },
-    { id: 'quot', t: "\\left(\\dfrac{u}{v}\\right)' = \\dfrac{u'\\,v - u\\,v'}{v^{2}}" },
-    { id: 'chain', t: "\\bigl(f(g(#))\\bigr)' = f'\\bigl(g(#)\\bigr)\\cdot g'(#)" },
-  ];
+  const DERIV_RULES = DTABLE.rules;
   const DERIV_DOM = { pos: '# > 0', nz: '# \\ne 0', unit: '|#| < 1', a: 'a > 0,\\ a \\ne 1', posa: '# > 0;\\ a > 0,\\ a \\ne 1', cos: '\\cos # \\ne 0', sin: '\\sin # \\ne 0' };
   const DERIV_FN = {
-    ru: { TG: '\\operatorname{tg}', CTG: '\\operatorname{ctg}', ATG: '\\operatorname{arctg}', ACTG: '\\operatorname{arcctg}', SH: '\\operatorname{sh}', CH: '\\operatorname{ch}', TH: '\\operatorname{th}' },
-    en: { TG: '\\tan', CTG: '\\cot', ATG: '\\arctan', ACTG: '\\operatorname{arccot}', SH: '\\sinh', CH: '\\cosh', TH: '\\tanh' },
+    ru: { TG: '\\operatorname{tg}', CTG: '\\operatorname{ctg}', ATG: '\\operatorname{arctg}', ACTG: '\\operatorname{arcctg}', SH: '\\operatorname{sh}', CH: '\\operatorname{ch}', TH: '\\operatorname{th}', CSC: '\\operatorname{cosec}' },
+    en: { TG: '\\tan', CTG: '\\cot', ATG: '\\arctan', ACTG: '\\operatorname{arccot}', SH: '\\sinh', CH: '\\cosh', TH: '\\tanh', CSC: '\\csc' },
   };
   DERIV_FN.uz = DERIV_FN.ru;
 
@@ -1210,7 +1180,7 @@
     const fn = DERIV_FN[lang] || DERIV_FN.ru;
     const vt = nameTex(String(v || 'x'));
     return String(tex)
-      .replace(/\\(TG|CTG|ATG|ACTG|SH|CH|TH)(?![A-Za-z])/g, (_, k) => fn[k] + ' ')
+      .replace(/\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)(?![A-Za-z])/g, (_, k) => fn[k] + ' ')
       .replace(/#/g, '{' + vt + '}')
       .replace(/ +/g, ' ');
   }
@@ -1252,6 +1222,33 @@
       const hay = (r.id + ' ' + r.f + ' ' + r.k).toLowerCase();
       return words.every((w) => hay.includes(w));
     });
+  }
+
+  /** Правила таблицы под поиск q: по названию на трёх языках и формуле. */
+  function derivRuleFilter(q) {
+    const t = String(q || '').trim().toLowerCase();
+    if (!t) return DERIV_RULES.slice();
+    const words = t.split(/\s+/);
+    return DERIV_RULES.filter((r) => {
+      const hay = (r.id + ' ' + Object.values(r.name || {}).join(' ') + ' правило rule qoida').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }
+
+  /**
+   * TeX примера из описания строки: «(f)′ = шаг = ответ»; частная производная — «∂/∂x (f) = …»; если в ft есть
+   * « = » (переписанная функция: 1/x² = x⁻²), сначала ft, затем производная последней записи (или e.dl).
+   */
+  function derivExample(e, lang = 'ru') {
+    const tx = (t) => derivTex(t, 'x', lang);
+    const tail = [e.st, e.dt].filter(Boolean).map(tx).join(' = ');
+    if (e.p) return '\\dfrac{\\partial}{\\partial x}\\bigl(' + tx(e.ft) + '\\bigr) = ' + tail;
+    const k = e.ft.lastIndexOf(' = ');
+    if (e.dl || k >= 0) {
+      const lhs = e.dl ? tx(e.dl) : '\\bigl(' + tx(e.ft.slice(k + 3)) + "\\bigr)'";
+      return tx(e.ft) + ' \\;\\Rightarrow\\; ' + lhs + ' = ' + tail;
+    }
+    return '\\bigl(' + tx(e.ft) + "\\bigr)' = " + tail;
   }
 
   /** Если формуле не хватает только закрывающих скобок в конце — она же с ними, иначе null. */
@@ -3032,7 +3029,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtDesc: true };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -3171,7 +3168,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -4075,21 +4072,32 @@
       close.addEventListener('click', () => dtToggle(false));
       dtHeadEl = H('div', { class: 'tr-dt-meta', 'aria-live': 'polite' });
       const v = dtHead();
-      const body = H('div', { class: 'tr-dt-body' });
+      const desc = store.prefs.dtDesc !== false;
+      const body = H('div', { class: 'tr-dt-body' + (desc ? ' desc' : '') });
+      const descBtn = H('button', { type: 'button', class: 'tr-link tr-dt-desc' + (desc ? ' on' : ''), 'aria-pressed': String(desc), title: F.dtDescTitle }, icon('info'), F.dtDesc);
+      descBtn.addEventListener('mousedown', (e) => e.preventDefault());
+      descBtn.addEventListener('click', () => {
+        store.prefs.dtDesc = !desc;
+        save();
+        dtRender();
+      });
       const fill = () => {
         const rows = derivFilter(dt.q);
         const parts = [];
         DERIV_GROUPS.forEach((g) => {
           const list = rows.filter((r) => r.g === g);
           if (!list.length) return;
-          parts.push(H('div', { class: 'tr-dt-g', role: 'presentation' }, F.dtGroups[g]), ...list.map((r) => dtRow(r, v)));
+          parts.push(H('div', { class: 'tr-dt-g', role: 'presentation' }, F.dtGroups[g]));
+          list.forEach((r) => parts.push(desc ? dtAbout(r) : null, dtRow(r, v)));
         });
-        if (!dt.q.trim() || /прав|rule|qoid|цеп|chain|zanjir|произв|product|частн|quot/i.test(dt.q)) {
-          parts.push(H('div', { class: 'tr-dt-g' }, F.dtGroups.rules), ...DERIV_RULES.map((r) =>
-            H('div', { class: 'tr-dt-rule' }, H('span', { class: 'tr-dt-rn' }, F.dtRules[r.id]), dtTex(H('span', { class: 'tr-dt-rt' }), derivTex(r.t, v === p.wrt ? 'x' : v, lang)))));
+        const rules = derivRuleFilter(dt.q);
+        if (rules.length) {
+          parts.push(H('div', { class: 'tr-dt-g' }, F.dtGroups.rules));
+          rules.forEach((r) => parts.push(desc ? dtAbout(r) : null,
+            H('div', { class: 'tr-dt-rule', 'data-id': r.id }, H('span', { class: 'tr-dt-rn' }, (r.name && (r.name[lang] || r.name.ru)) || r.id), dtTex(H('span', { class: 'tr-dt-rt' }), derivTex(r.t, v === p.wrt ? 'x' : v, lang)))));
         }
         if (!parts.length) parts.push(H('p', { class: 'tr-dt-none' }, F.dtNone));
-        body.replaceChildren(H('div', { class: 'tr-dt-cols', 'aria-hidden': 'true' }, H('span', null, F.dtColF), H('span', null, F.dtColD), H('span', null, F.dtColDom)), ...parts);
+        body.replaceChildren(...[H('div', { class: 'tr-dt-cols', 'aria-hidden': 'true' }, H('span', null, F.dtColF), H('span', null, F.dtColD), H('span', null, F.dtColDom)), ...parts].filter(Boolean));
       };
       search.addEventListener('input', () => {
         dt.q = search.value;
@@ -4110,10 +4118,27 @@
       });
       fill();
       dtBox.replaceChildren(
-        H('div', { class: 'tr-dt-head' }, H('span', { class: 'tr-dt-title' }, icon('book'), F.dtTitle), search, close),
+        H('div', { class: 'tr-dt-head' }, H('span', { class: 'tr-dt-title' }, icon('book'), F.dtTitle), search, descBtn, close),
         dtHeadEl,
         body,
         mathText('p', { class: 'tr-dt-foot' }, F.dtHint + ' ' + F.dtArgNote));
+    }
+    /** Описание строки или правила перед ним: что это, когда применять, как, и 2–3 примера. */
+    function dtAbout(r) {
+      const a = r.about && (r.about[lang] || r.about.ru);
+      if (!a) return null;
+      const tx = (t) => derivTex(t, 'x', lang);
+      const para = (label, text) => {
+        const el = H('p', null, label ? H('span', { class: 'tr-dt-al' }, label + '. ') : null, tx(text));
+        MC.math.render(el);
+        return el;
+      };
+      const ex = (r.ex || []).map((e) => H('li', null, dtTex(H('span', { class: 'tr-dt-exm' }), derivExample(e, lang))));
+      return H('div', { class: 'tr-dt-about', 'data-for': r.id },
+        Object.assign(para(null, a[0]), { className: 'tr-dt-what' }),
+        para(F.dtWhen, a[1]),
+        para(F.dtHow, a[2]),
+        ex.length ? H('div', { class: 'tr-dt-exs' }, H('span', { class: 'tr-dt-al' }, F.dtEx + ':'), H('ol', { class: 'tr-dt-ex' }, ...ex)) : null);
     }
     /** Строка таблицы: функция и производная — кнопки «вставить в поле»; параметры (n, a, C) — свои поля. */
     function dtRow(r, v) {
