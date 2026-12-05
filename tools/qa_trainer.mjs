@@ -357,12 +357,22 @@ try {
   const moved = await page.inputValue('.tr-input');
   assert.match(moved, /e\^\(sin\(3x\)\)/);
   ok('цепочка верна: собранное произведение переносится в ответ (' + moved + ')');
+  const rowVals = () => page.evaluate(() => [...document.querySelectorAll('#tr-panel-chain .tr-crow')].map((r) => [...r.querySelectorAll('.tr-field')].map((f) => f.value)));
+  const was2 = await rowVals();
   await page.click(chain + ' button:has-text("Добавить звено")');
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 3);
-  assert.match(await page.textContent(chain + ' .tr-crow >> nth=1'), /v/);
+  const now3 = await rowVals();
+  assert.deepEqual(now3[0], was2[0], 'верхнее звено на месте');
+  assert.deepEqual(now3[1], ['', ''], 'новое пустое звено — над нижним');
+  assert.deepEqual(now3[2], was2[1], 'нижнее звено (через x) осталось нижним');
+  assert.match(await page.textContent(chain + ' .tr-crow >> nth=2'), /v/);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tr-panel-chain .tr-crow')[2].querySelectorAll('.tr-mark')].map((m) => m.dataset.s).filter((s) => s === 'bad' || s === 'parse')), [], 'у нижнего звена нет ошибки');
   await page.click(chain + ' button:has-text("Убрать нижнее звено")');
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
-  ok('звенья добавляются и убираются');
+  assert.deepEqual(await rowVals(), was2, 'убрано пустое звено — цепочка как была');
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
+  ok('звенья добавляются (новое — над нижним, введённое не сдвигается в чужое поле) и убираются');
 
   /* 2а′. «Шаблон»: подсказка и «заполнить» у каждого поля — готовит ИИ, проверяет тренажёр */
   const gcell = (row, col) => page.locator(chain + ' .tr-crow').nth(row).locator('.tr-ccell').nth(col);

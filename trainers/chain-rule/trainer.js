@@ -1809,6 +1809,44 @@
     return rows;
   }
 
+  /** Переложить учёт помощи по номерам звеньев: map(k) — новый номер звена k или null (звена больше нет). */
+  function remapIdx(obj, map) {
+    const out = {};
+    Object.keys(obj || {}).forEach((k) => {
+      const j = map(Number(k));
+      if (j != null) out[j] = obj[k];
+    });
+    return out;
+  }
+
+  /**
+   * «Добавить звено» в «Шаблоне»: новое пустое звено встаёт над нижним. Нижнее звено записано через переменную
+   * дифференцирования и остаётся нижним — введённое не попадает в поле с другой переменной; звенья выше не сдвигаются.
+   * Учёт помощи (help.h, help.a — по номерам звеньев) сдвигается вместе со звеньями. Возвращает номер нового звена или −1.
+   */
+  function guidedAddLink(links, help) {
+    if (links.length >= MAX_LINKS) return -1;
+    const at = Math.max(1, links.length - 1);
+    links.splice(at, 0, { e: '', d: '' });
+    if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k >= at ? k + 1 : k));
+    return at;
+  }
+
+  /**
+   * «Убрать нижнее звено»: если звено над нижним пустое (только что добавлено), убирается оно — это отмена
+   * «Добавить звено», и нижнее звено, записанное через переменную дифференцирования, сохраняется. Иначе — нижнее звено.
+   * Возвращает номер убранного звена или −1.
+   */
+  function guidedRemoveLink(links, help) {
+    if (links.length <= MIN_LINKS) return -1;
+    const pen = links.length - 2;
+    const blankLink = (l) => !String(l.e || '').trim() && !String(l.d || '').trim();
+    const at = pen >= 1 && blankLink(links[pen]) ? pen : links.length - 1;
+    links.splice(at, 1);
+    if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k === at ? null : k > at ? k - 1 : k));
+    return at;
+  }
+
   const rangesOf = (p) => {
     const r = {};
     p.vars.forEach((v) => (r[v.name] = [v.min, v.max]));
@@ -3764,7 +3802,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5170,18 +5208,29 @@
       const rem = H('button', { type: 'button', class: 'tr-link' }, icon('close'), W.removeLink);
       let cells = [];
       const refreshSoon = MC.util.debounce(refresh, 120);
+      // учёт помощи на экране (view) и в сохранённом ходе (st.help) — по номерам звеньев: сдвигается вместе со звеньями
+      const shiftView = (fn) => {
+        const vh = { h: view.h, a: Object.fromEntries([...view.a].map((k) => [k, 1])) };
+        fn(vh);
+        view.h = vh.h;
+        view.a = new Set(Object.keys(vh.a).map(Number));
+      };
       add.addEventListener('click', () => {
         if (links.length >= MAX_LINKS) return;
         delete st.chain.kept;
-        links.push({ e: '', d: '' });
+        const before = links.slice();
+        const at = guidedAddLink(links, st.help);
+        shiftView((vh) => guidedAddLink(before, vh));
         save();
         build();
-        cells[cells.length - 1].li.focus();
+        cells[at].li.focus();
       });
       rem.addEventListener('click', () => {
         if (links.length <= MIN_LINKS) return;
         delete st.chain.kept;
-        links.pop();
+        const before = links.slice();
+        guidedRemoveLink(links, st.help);
+        shiftView((vh) => guidedRemoveLink(before, vh));
         save();
         build();
       });
