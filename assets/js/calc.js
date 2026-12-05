@@ -16,7 +16,7 @@
       ins: 'Вставить черновик:', insTitle: 'Вставить на место курсора (в скобках, если нужно)',
       willGo: 'В поле пойдёт:', cancel: 'Отмена', apply: 'Применить', applyTitle: 'Записать формулу в поле и закрыть окно (Enter)',
       insertAt: 'Вставить на место курсора', insertAtTitle: 'Добавить черновик в формулу поля там, где стоял курсор, и закрыть окно',
-      pads: 'Клавиатура', padNum: '123', padFn: 'f(x)', vars: 'Переменные',
+      pads: 'Клавиатура', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'Переменные', shift: 'Заглавные буквы', space: 'Пробел',
       k: { back: 'Стереть', clear: 'Очистить', left: 'Курсор влево', right: 'Курсор вправо', undo: 'Отменить', kbd: 'Клавиатура устройства', sq: 'квадрат', pow: 'степень', inv: 'единица, делённая на', abs: 'модуль', cbrt: 'кубический корень', sqrt: 'квадратный корень', exp: 'e в степени' },
     },
     en: {
@@ -28,7 +28,7 @@
       ins: 'Insert a draft:', insTitle: 'Insert at the cursor (in brackets if needed)',
       willGo: 'Goes into the box:', cancel: 'Cancel', apply: 'Apply', applyTitle: 'Write the formula into the box and close (Enter)',
       insertAt: 'Insert at the cursor', insertAtTitle: 'Add the draft to the box formula where the cursor was, and close',
-      pads: 'Keypad', padNum: '123', padFn: 'f(x)', vars: 'Variables',
+      pads: 'Keypad', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'Variables', shift: 'Capital letters', space: 'Space',
       k: { back: 'Delete', clear: 'Clear', left: 'Cursor left', right: 'Cursor right', undo: 'Undo', kbd: 'Device keyboard', sq: 'square', pow: 'power', inv: 'one over', abs: 'absolute value', cbrt: 'cube root', sqrt: 'square root', exp: 'e to the power' },
     },
     uz: {
@@ -40,7 +40,7 @@
       ins: 'Qoralamani qo‘yish:', insTitle: 'Kursor turgan joyga qo‘yish (kerak bo‘lsa, qavsda)',
       willGo: 'Maydonga tushadi:', cancel: 'Bekor qilish', apply: 'Qo‘llash', applyTitle: 'Formulani maydonga yozish va oynani yopish (Enter)',
       insertAt: 'Kursor joyiga qo‘yish', insertAtTitle: 'Qoralamani maydon formulasiga kursor turgan joyga qo‘shish va yopish',
-      pads: 'Klaviatura', padNum: '123', padFn: 'f(x)', vars: 'O‘zgaruvchilar',
+      pads: 'Klaviatura', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'O‘zgaruvchilar', shift: 'Bosh harflar', space: 'Bo‘sh joy',
       k: { back: 'O‘chirish', clear: 'Tozalash', left: 'Kursor chapga', right: 'Kursor o‘ngga', undo: 'Bekor qilish', kbd: 'Qurilma klaviaturasi', sq: 'kvadrat', pow: 'daraja', inv: 'birni bo‘lish', abs: 'modul', cbrt: 'kub ildiz', sqrt: 'kvadrat ildiz', exp: 'e ning darajasi' },
     },
   };
@@ -194,6 +194,9 @@
     ];
   }
 
+  /** Буквы латинского алфавита рядами, как на клавиатуре: [[q, w, …], [a, s, …], [z, x, …]] — все 26. */
+  const LETTER_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => r.split(''));
+
   let openDlg = null;
 
   /**
@@ -254,7 +257,10 @@
     const padSeg = H('div', { class: 'mc-calc-seg', role: 'tablist', 'aria-label': L.pads });
     const padNum = H('div', { class: 'mc-calc-pad num', role: 'group', 'aria-label': L.padNum });
     const padFn = H('div', { class: 'mc-calc-pad fn', role: 'group', 'aria-label': L.padFn });
-    const pads = H('div', { class: 'mc-calc-pads show-num' }, padFn, padNum);
+    const padAbc = H('div', { class: 'mc-calc-pad abc', role: 'group', 'aria-label': L.padAbc });
+    // на широком экране цифры видны всегда, слева — функции или буквы; на телефоне — одна из трёх страниц
+    const wide = !(root.matchMedia && root.matchMedia('(max-width: 720px)').matches);
+    const pads = H('div', { class: 'mc-calc-pads show-' + (wide ? 'fn' : 'num') }, padFn, padAbc, padNum);
     const keyArea = H('div', { class: 'mc-calc-keys' }, H('div', { class: 'mc-calc-keybar' }, varRow, padSeg), pads);
 
     const goEl = H('span', { class: 'mc-calc-go' });
@@ -276,8 +282,39 @@
     numKeys(dec, L.k).forEach(([l, a, c, t]) => padNum.append(key(l, a, c, t)));
     fnKeys(L.k, lang).forEach(([l, a, c, t]) => padFn.append(key(l, a, c || 'fn', t)));
     vars.forEach((v) => varRow.append(key(v, { ins: v }, 'var')));
-    [['num', L.padNum], ['fn', L.padFn]].forEach(([k, label]) => {
-      const b = H('button', { type: 'button', role: 'tab', 'aria-selected': String(k === 'num'), 'data-pad': k }, label);
+    // буквы: все 26 латинских, ⇧ — заглавные, пробел (x sin x), ⌫
+    let upper = false;
+    const letterBtns = [];
+    LETTER_ROWS.forEach((row, r) => {
+      const line = H('div', { class: 'mc-calc-row r' + r });
+      if (r === 2) {
+        const sh = H('button', { type: 'button', class: 'mc-key tool shift', tabindex: '-1', 'data-k': 'shift', title: L.shift, 'aria-label': L.shift, 'aria-pressed': 'false' }, '⇧');
+        sh.addEventListener('mousedown', (e) => e.preventDefault());
+        sh.addEventListener('click', () => {
+          upper = !upper;
+          sh.setAttribute('aria-pressed', String(upper));
+          letterBtns.forEach((b) => (b.textContent = upper ? b.dataset.l.toUpperCase() : b.dataset.l));
+        });
+        line.append(sh);
+      }
+      row.forEach((l) => {
+        const b = H('button', { type: 'button', class: 'mc-key let', tabindex: '-1', 'data-k': 'abc-' + l, 'data-l': l }, l);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => press({ ins: upper ? l.toUpperCase() : l }));
+        letterBtns.push(b);
+        line.append(b);
+      });
+      if (r === 2) {
+        const bk = key('⌫', 'back', 'tool back', L.k.back);
+        bk.dataset.k = 'abc-back';
+        line.append(bk);
+      }
+      padAbc.append(line);
+    });
+    const spaceRow = H('div', { class: 'mc-calc-row r3' }, key(L.space, { ins: ' ' }, 'tool space', L.space));
+    padAbc.append(spaceRow);
+    [['num', L.padNum], ['fn', L.padFn], ['abc', L.padAbc]].forEach(([k, label]) => {
+      const b = H('button', { type: 'button', role: 'tab', 'aria-selected': String(pads.classList.contains('show-' + k)), 'data-pad': k }, label);
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
         pads.className = 'mc-calc-pads show-' + k;
@@ -534,5 +571,5 @@
     };
   }
 
-  MC.calc = { open, isOpen: () => !!openDlg, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, fnKeys, numKeys, STR } };
+  MC.calc = { open, isOpen: () => !!openDlg, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, fnKeys, numKeys, LETTER_ROWS, STR } };
 })(typeof window !== 'undefined' ? window : globalThis);
