@@ -336,6 +336,49 @@ try {
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
   ok('звенья добавляются и убираются');
 
+  /* 2а. Свободная запись цепочки: пустая цепочка, свои буквы и обозначения производных */
+  await page.click(chain + ' .tr-chain-seg button[data-mode="free"]');
+  assert.ok(await page.isVisible(chain + ' .tr-free-empty'), 'свободная цепочка начинается пустой');
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 0);
+  const fcell = (k) => page.locator(chain + ' .tr-crow').nth(k);
+  await page.click(chain + ' .tr-free-add');
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'tr-fname', 'фокус — в поле буквы нового звена');
+  // нижнее звено записываем первым: порядок любой
+  await page.keyboard.type('w');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('sin(3x)');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('dw/dv');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('3cos(3x)');
+  await page.waitForFunction(() => /записано через x.*dw\/dx/.test(document.querySelectorAll('#tr-panel-chain .tr-crow .tr-csub')[1].textContent));
+  assert.equal(await fcell(0).locator('.tr-mark').nth(1).getAttribute('data-s'), 'bad');
+  await fcell(0).locator('.tr-flabel').fill('dw/dx');
+  await page.click(chain + ' .tr-free-add');
+  await page.keyboard.type('x');
+  await page.waitForFunction(() => /переменная примера/.test(document.querySelectorAll('#tr-panel-chain .tr-crow')[1].querySelector('.tr-csub').textContent));
+  await fcell(1).locator('.tr-fname').fill('f');
+  await fcell(1).locator('.tr-field').nth(0).fill('e^w');
+  await fcell(1).locator('.tr-field').nth(0).focus();
+  assert.deepEqual(await page.locator('.tr-keys-vars .tr-key').allTextContents(), ['w', 'x'], 'клавиши переменных — буквы других звеньев и x');
+  await fcell(1).locator('.tr-flabel').fill("f'(w)");
+  await fcell(1).locator('.tr-field').nth(1).fill('f');
+  await page.waitForSelector(chain + ' .tr-chain-free .tr-asm:not([hidden]) .katex');
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
+  assert.match(await page.textContent(chain + ' .tr-asm'), /w/);
+  ok('свободная запись: пустая цепочка, свои буквы (w, f), обозначения dw/dx и f\'(w), ошибки обозначения и буквы, сборка в любом порядке');
+  await page.locator(chain + ' .tr-free-del').nth(0).click();
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 1);
+  await page.click('.tr-undo');
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-chain .tr-crow').length === 2);
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
+  const savedFree = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return { mode: s.prefs.chainMode, free: s.problems.find((q) => q.id === s.cur).st.chain.free.map((l) => l.n).join('') }; });
+  assert.deepEqual(savedFree, { mode: 'free', free: 'wf' });
+  ok('звено убирается с «Отменить»; цепочка и режим хранятся у тренажёра');
+  await page.click(chain + ' .tr-chain-seg button[data-mode="guided"]');
+  assert.equal(await linkIn(0).inputValue(), 'e^u', 'в «Шаблоне» прежняя цепочка на месте');
+  ok('«Шаблон» и «Свободно» не мешают друг другу');
+
   /* 3. Выкладки: строка, где появилась ошибка */
   await page.click('#tr-tab-lines');
   const line = (k) => page.locator('#tr-panel-lines .tr-lrow').nth(k);

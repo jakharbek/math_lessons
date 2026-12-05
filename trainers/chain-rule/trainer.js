@@ -169,6 +169,31 @@
         derWait: 'Сначала запишите само звено.', derWaitInner: 'Сначала запишите все звенья ниже.',
         derBad: (v, val, num, given) => 'При ' + v + ' = ' + val + ' производная звена равна ' + num + ', а ваша формула даёт ' + given + '.',
         derDomain: 'Не удаётся проверить: в точках цепочки формула не определена.',
+        modeLabel: 'Как записывать цепочку', modeGuided: 'Шаблон', modeFree: 'Свободно',
+        modeGuidedTitle: 'Буквы звеньев и обозначения производных уже расставлены; есть подсказки и ответы по звеньям',
+        modeFreeTitle: 'Пустая цепочка: сами добавляете звенья, выбираете им буквы и пишете обозначения производных',
+        freeIntro: (f, x) => 'Свободная запись: цепочку вы строите сами. У каждого звена — своя буква и выражение, у его производной — обозначение: dh/du, ∂h/∂u или h\'(u). Верхнее звено — сама функция $' + f + '$, нижнее записано через $' + x + '$. Порядок звеньев любой — тренажёр соберёт цепочку по буквам. Подсказки и ответы по звеньям — в режиме «Шаблон».',
+        freeEmpty: 'Цепочка пуста. Нажмите «Добавить звено», впишите букву и выражение — например, h = √u.',
+        freeLink: (k) => 'Звено ' + k, freeRemove: 'Убрать', freeRemoveTitle: (k) => 'Убрать звено ' + k,
+        freeClear: 'Очистить цепочку', freeCleared: 'Цепочка очищена.',
+        namePh: 'буква', nameAria: (k) => 'Буква звена ' + k, exprPh: 'выражение звена', exprAria: (k) => 'Звено ' + k,
+        labelAria: (k) => 'Обозначение производной звена ' + k, derPhFree: 'производная звена', derAria: (k) => 'Производная звена ' + k,
+        nameBad: 'Буква звена — одна латинская или греческая буква, можно с цифрой: u, v, θ, u1.',
+        nameReserved: (n) => n + ' уже занята: ' + (n === 'e' ? 'это число e' : n === 'σ' ? 'это функция σ' : 'это число π') + '. Выберите другую букву.',
+        nameArg: (n) => n + ' — переменная примера. Звену нужна своя буква, например u.',
+        nameDup: (n) => 'Буква ' + n + ' уже есть у другого звена: у каждого звена своя буква.',
+        nameNeed: 'Впишите букву звена слева от знака «=».',
+        selfRef: (n) => 'Звено ' + n + ' не может быть записано через само себя.',
+        unknownName: (u, x) => 'Буквы ' + u + ' нет ни у одного звена: добавьте звено ' + u + ' = … или запишите через ' + x + '.',
+        noChainVar: (x) => 'В звене нет ни буквы другого звена, ни ' + x + ' — цепочка рвётся.',
+        twoVars: (a, b) => 'Звено зависит сразу от ' + a + ' и ' + b + ': в цепочке каждое звено — функция одной переменной.',
+        labelEmpty: (ex) => 'Впишите обозначение производной слева, например ' + ex + '.',
+        labelBad: (ex) => 'Обозначение не разобрано. Пишите так: ' + ex + '.',
+        labelTop: (n, ex) => 'Это производная звена ' + n + ': сверху должна стоять ' + n + ' — ' + ex + '.',
+        labelIn: (n, v, ex) => 'Звено ' + n + ' записано через ' + v + ', значит, производная — по ' + v + ': ' + ex + '.',
+        composeCycle: (x) => 'Звенья ссылаются друг на друга по кругу: цепочка должна идти сверху вниз и закончиться на ' + x + '.',
+        composeRoots: (l) => 'Сверху сразу несколько звеньев (' + l + '): от них ничего не зависит. Верхнее звено должно быть одно — сама функция, остальные входят в цепочку.',
+        ctxFree: 'Цепочка звеньев (свободная запись, буквы выбирал ученик) —',
         assembled: 'Перемножаем производные звеньев и подставляем звенья обратно:',
         toAnswer: 'Перенести в ответ', transferred: 'Перенесено в поле ответа: упростите, если хотите, и нажмите «Проверить».',
         assembledValue: (pt) => 'Осталось подставить ' + pt + ' и посчитать число.',
@@ -389,6 +414,31 @@
         derWait: 'Write the link itself first.', derWaitInner: 'Write all the links below first.',
         derBad: (v, val, num, given) => 'At ' + v + ' = ' + val + ' the derivative of the link is ' + num + ', but your formula gives ' + given + '.',
         derDomain: 'Cannot check: the formula is undefined at the points of the chain.',
+        modeLabel: 'How to write the chain', modeGuided: 'Template', modeFree: 'Free',
+        modeGuidedTitle: 'Link letters and derivative notation are filled in; hints and answers for each link are available',
+        modeFreeTitle: 'An empty chain: you add the links, pick their letters and write the derivative notation yourself',
+        freeIntro: (f, x) => 'Free writing: you build the chain yourself. Each link has its own letter and expression, and its derivative has a notation: dh/du, ∂h/∂u or h\'(u). The top link is the function $' + f + '$ itself, and the bottom one is written in terms of $' + x + '$. The links can go in any order: the page puts the chain together by the letters. Hints and answers for each link are in the “Template” mode.',
+        freeEmpty: 'The chain is empty. Click “Add a link” and type a letter and an expression, for example h = √u.',
+        freeLink: (k) => 'Link ' + k, freeRemove: 'Remove', freeRemoveTitle: (k) => 'Remove link ' + k,
+        freeClear: 'Clear the chain', freeCleared: 'The chain is cleared.',
+        namePh: 'letter', nameAria: (k) => 'Letter of link ' + k, exprPh: 'link expression', exprAria: (k) => 'Link ' + k,
+        labelAria: (k) => 'Derivative notation of link ' + k, derPhFree: 'derivative of the link', derAria: (k) => 'Derivative of link ' + k,
+        nameBad: 'A link letter is one Latin or Greek letter, optionally with a digit: u, v, θ, u1.',
+        nameReserved: (n) => n + ' is taken: ' + (n === 'e' ? 'it is the number e' : n === 'σ' ? 'it is the function σ' : 'it is the number π') + '. Pick another letter.',
+        nameArg: (n) => n + ' is a variable of the problem. The link needs its own letter, for example u.',
+        nameDup: (n) => 'Another link already has the letter ' + n + ': each link has its own letter.',
+        nameNeed: 'Type the link letter to the left of “=”.',
+        selfRef: (n) => 'The link ' + n + ' cannot be written in terms of itself.',
+        unknownName: (u, x) => 'No link has the letter ' + u + ': add a link ' + u + ' = … or write it in terms of ' + x + '.',
+        noChainVar: (x) => 'The link has neither the letter of another link nor ' + x + ', so the chain is broken.',
+        twoVars: (a, b) => 'The link depends on both ' + a + ' and ' + b + ': in a chain each link is a function of one variable.',
+        labelEmpty: (ex) => 'Type the derivative notation on the left, for example ' + ex + '.',
+        labelBad: (ex) => 'The notation was not understood. Write it like this: ' + ex + '.',
+        labelTop: (n, ex) => 'This is the derivative of the link ' + n + ': ' + n + ' goes on top, ' + ex + '.',
+        labelIn: (n, v, ex) => 'The link ' + n + ' is written in terms of ' + v + ', so the derivative is with respect to ' + v + ': ' + ex + '.',
+        composeCycle: (x) => 'The links refer to each other in a circle: the chain must go from top to bottom and end at ' + x + '.',
+        composeRoots: (l) => 'Several links are at the top (' + l + '): nothing depends on them. There must be one top link, the function itself, and the others belong to the chain.',
+        ctxFree: 'Chain of links (free writing, the student chose the letters):',
         assembled: 'Multiply the derivatives of the links and substitute the links back:',
         toAnswer: 'Move to the answer', transferred: 'Moved to the answer box: simplify it if you like and press “Check”.',
         assembledValue: (pt) => 'Now substitute ' + pt + ' and compute the number.',
@@ -609,6 +659,31 @@
         derWait: 'Avval bo‘g‘inning o‘zini yozing.', derWaitInner: 'Avval pastdagi barcha bo‘g‘inlarni yozing.',
         derBad: (v, val, num, given) => v + ' = ' + val + ' bo‘lganda bo‘g‘in hosilasi ' + num + ' ga teng, formulangiz esa ' + given + ' beradi.',
         derDomain: 'Tekshirib bo‘lmaydi: zanjir nuqtalarida formula aniqlanmagan.',
+        modeLabel: 'Zanjirni qanday yozish', modeGuided: 'Andoza', modeFree: 'Erkin',
+        modeGuidedTitle: 'Bo‘g‘in harflari va hosila belgilari qo‘yilgan; bo‘g‘inlar bo‘yicha maslahat va javoblar bor',
+        modeFreeTitle: 'Bo‘sh zanjir: bo‘g‘inlarni o‘zingiz qo‘shasiz, ularga harf tanlaysiz va hosila belgilarini yozasiz',
+        freeIntro: (f, x) => 'Erkin yozuv: zanjirni o‘zingiz tuzasiz. Har bir bo‘g‘inning o‘z harfi va ifodasi, uning hosilasining esa belgisi bor: dh/du, ∂h/∂u yoki h\'(u). Yuqori bo‘g‘in — $' + f + '$ funksiyaning o‘zi, pastkisi $' + x + '$ orqali yoziladi. Bo‘g‘inlar tartibi ixtiyoriy — mashq zanjirni harflar bo‘yicha yig‘adi. Bo‘g‘inlar bo‘yicha maslahat va javoblar — «Andoza» rejimida.',
+        freeEmpty: 'Zanjir bo‘sh. «Bo‘g‘in qo‘shish» tugmasini bosing, harf va ifodani yozing — masalan, h = √u.',
+        freeLink: (k) => k + '-bo‘g‘in', freeRemove: 'Olib tashlash', freeRemoveTitle: (k) => k + '-bo‘g‘inni olib tashlash',
+        freeClear: 'Zanjirni tozalash', freeCleared: 'Zanjir tozalandi.',
+        namePh: 'harf', nameAria: (k) => k + '-bo‘g‘in harfi', exprPh: 'bo‘g‘in ifodasi', exprAria: (k) => k + '-bo‘g‘in',
+        labelAria: (k) => k + '-bo‘g‘in hosilasining belgisi', derPhFree: 'bo‘g‘in hosilasi', derAria: (k) => k + '-bo‘g‘in hosilasi',
+        nameBad: 'Bo‘g‘in harfi — bitta lotin yoki yunon harfi, raqam bilan ham bo‘ladi: u, v, θ, u1.',
+        nameReserved: (n) => n + ' band: ' + (n === 'e' ? 'bu e soni' : n === 'σ' ? 'bu σ funksiyasi' : 'bu π soni') + '. Boshqa harf tanlang.',
+        nameArg: (n) => n + ' — misolning o‘zgaruvchisi. Bo‘g‘inga o‘z harfi kerak, masalan u.',
+        nameDup: (n) => n + ' harfi boshqa bo‘g‘inda bor: har bir bo‘g‘inning o‘z harfi bo‘ladi.',
+        nameNeed: 'Bo‘g‘in harfini «=» belgisidan chapga yozing.',
+        selfRef: (n) => n + ' bo‘g‘ini o‘zi orqali yozilishi mumkin emas.',
+        unknownName: (u, x) => u + ' harfi hech bir bo‘g‘inda yo‘q: ' + u + ' = … bo‘g‘inini qo‘shing yoki ' + x + ' orqali yozing.',
+        noChainVar: (x) => 'Bo‘g‘inda na boshqa bo‘g‘in harfi, na ' + x + ' bor — zanjir uziladi.',
+        twoVars: (a, b) => 'Bo‘g‘in bir vaqtda ' + a + ' va ' + b + ' ga bog‘liq: zanjirda har bir bo‘g‘in bitta o‘zgaruvchining funksiyasi.',
+        labelEmpty: (ex) => 'Chapga hosila belgisini yozing, masalan ' + ex + '.',
+        labelBad: (ex) => 'Belgi tushunilmadi. Bunday yozing: ' + ex + '.',
+        labelTop: (n, ex) => 'Bu ' + n + ' bo‘g‘inining hosilasi: tepada ' + n + ' turishi kerak — ' + ex + '.',
+        labelIn: (n, v, ex) => n + ' bo‘g‘ini ' + v + ' orqali yozilgan, demak hosila ' + v + ' bo‘yicha: ' + ex + '.',
+        composeCycle: (x) => 'Bo‘g‘inlar bir-biriga aylana bo‘ylab tayanadi: zanjir yuqoridan pastga borib, ' + x + ' da tugashi kerak.',
+        composeRoots: (l) => 'Tepada bir nechta bo‘g‘in bor (' + l + '): ulardan hech narsa bog‘liq emas. Yuqori bo‘g‘in bitta — funksiyaning o‘zi bo‘lishi, qolganlari zanjirga kirishi kerak.',
+        ctxFree: 'Bo‘g‘inlar zanjiri (erkin yozuv, harflarni o‘quvchi tanlagan) —',
         assembled: 'Bo‘g‘inlar hosilalarini ko‘paytiramiz va bo‘g‘inlarni qaytadan qo‘yamiz:',
         toAnswer: 'Javobga o‘tkazish', transferred: 'Javob maydoniga o‘tkazildi: xohlasangiz soddalashtiring va «Tekshirish»ni bosing.',
         assembledValue: (pt) => 'Endi ' + pt + ' ni qo‘yib, sonni hisoblash qoldi.',
@@ -1373,6 +1448,237 @@
   }
   const strip = (x) => ({ status: x.status, msg: x.msg, tex: x.tex });
 
+  /* ---------- свободная запись цепочки: ученик сам выбирает буквы звеньев и пишет обозначения производных ---------- */
+  const FREE_MAX = 6;
+  const NAME_RE = /^[a-zA-Zα-ωΑ-Ω][0-9]?$/;
+  const NAME_SRC = '([a-zA-Zα-ωΑ-Ω][0-9]?)';
+  const RESERVED = { e: 'e', 'π': 'pi', 'σ': 'sigma' };
+  const nameTex = (n) => {
+    const c = E().compile(n, [n]);
+    return c.ok ? c.tex('.') : n;
+  };
+
+  /**
+   * Обозначение производной, как его пишет ученик: dh/du, ∂h/∂u, d h / d u, h'(u), h'_u, h'.
+   * Ответ: {top, by, partial, prime} (by — null у «h'») или null — не разобрано.
+   */
+  function parseDerLabel(src) {
+    const s = String(src || '').replace(/\s+/g, '').replace(/[’′`]/g, "'").replace(/\\partial|δ/g, '∂');
+    if (!s) return null;
+    let m = new RegExp('^(d|∂)' + NAME_SRC + '/(d|∂)' + NAME_SRC + '$').exec(s);
+    if (m) return { top: m[2], by: m[4], partial: m[1] === '∂' || m[3] === '∂', prime: false };
+    m = new RegExp('^\\\\?d?frac\\{(d|∂)' + NAME_SRC + '\\}\\{(d|∂)' + NAME_SRC + '\\}$').exec(s.replace(/^\\dfrac|^\\frac/, 'frac'));
+    if (m) return { top: m[2], by: m[4], partial: m[1] === '∂' || m[3] === '∂', prime: false };
+    m = new RegExp('^' + NAME_SRC + "'(?:\\(" + NAME_SRC + '\\)|_\\{?' + NAME_SRC + '\\}?)?$').exec(s);
+    if (m) return { top: m[1], by: m[2] || m[3] || null, partial: false, prime: true };
+    return null;
+  }
+  function derLabelTex(lb, by) {
+    const v = lb.by || by;
+    if (lb.prime) return nameTex(lb.top) + "'" + (v ? '(' + nameTex(v) + ')' : '');
+    const d = lb.partial ? '\\partial ' : 'd';
+    return '\\dfrac{' + d + nameTex(lb.top) + '}{' + d + nameTex(v) + '}';
+  }
+  /** Как правильно записать обозначение производной звена name по in — в том виде, что выбрал ученик. */
+  function labelExample(name, inn, lb) {
+    if (lb && lb.prime) return name + "'(" + inn + ')';
+    const d = lb && lb.partial ? '∂' : 'd';
+    return d + name + '/' + d + inn;
+  }
+
+  /**
+   * Проверка свободной цепочки: links — [{n: буква, e: звено, l: обозначение производной, d: производная}] в любом
+   * порядке. Цепочка собирается по буквам: верхнее звено — то, от которого ничего не зависит, дальше — по букве,
+   * через которую оно записано, до переменной дифференцирования.
+   * Ответ: {rows: [{name, link, label, der: {status, msg, tex}, in}], order: [индексы сверху вниз], compose, assembled}.
+   */
+  function checkFree(p, links, lang = 'ru') {
+    const W = S(lang).work;
+    const decimal = lang === 'en' ? '.' : ',';
+    const args = p.fn.args;
+    const x = p.wrt;
+    const fnc = E().compile(p.fn.expr, args);
+    const res = links.map(() => ({ name: { status: 'empty' }, link: { status: 'empty' }, label: { status: 'empty' }, der: { status: 'empty' }, in: null }));
+    // буквы
+    const raw = links.map((l) => String((l && l.n) || '').trim());
+    const names = [];
+    raw.forEach((n, i) => {
+      const r = res[i].name;
+      if (!n) return;
+      if (!NAME_RE.test(n)) Object.assign(r, { status: 'parse', msg: W.nameBad });
+      else if (RESERVED[n] || n === 'pi') Object.assign(r, { status: 'bad', msg: W.nameReserved(n) });
+      else if (args.includes(n)) Object.assign(r, { status: 'bad', msg: W.nameArg(n) });
+      else if (raw.indexOf(n) !== i) Object.assign(r, { status: 'bad', msg: W.nameDup(n) });
+      else {
+        Object.assign(r, { status: 'ok', tex: nameTex(n) });
+        names.push(n);
+      }
+    });
+    const nameOf = (i) => (res[i].name.status === 'ok' ? raw[i] : null);
+    // звенья
+    links.forEach((l, i) => {
+      const src = String((l && l.e) || '').trim();
+      if (!src) return;
+      const self = nameOf(i);
+      const vars = names.filter((n) => n !== self).concat(args);
+      const c = E().compile(src, vars);
+      const out = res[i];
+      if (!c.ok) {
+        const u = c.error.extra;
+        let msg = parseMessage(c.error, lang, vars);
+        if (c.error.code === 'unknown' && u === self) msg = W.selfRef(self);
+        else if (c.error.code === 'unknown' && typeof u === 'string' && NAME_RE.test(u) && !RESERVED[u]) msg = W.unknownName(u, x);
+        out.link = { status: 'parse', msg };
+        return;
+      }
+      const tex = c.tex(decimal);
+      const cv = c.vars.filter((v) => v === x || names.includes(v));
+      if (!cv.length) out.link = { status: 'bad', msg: W.noChainVar(x), tex, c };
+      else if (cv.length > 1) out.link = { status: 'bad', msg: W.twoVars(cv[0], cv[1]), tex, c };
+      else {
+        out.link = { status: 'ok', tex, c };
+        out.in = cv[0];
+      }
+    });
+    // значения звеньев в точке: снизу вверх, пока что-то вычисляется
+    const usable = links.map((_, i) => !!(nameOf(i) && res[i].link.status === 'ok'));
+    const resolve = (pt) => {
+      const s = Object.assign({}, pt);
+      let moved = true;
+      while (moved) {
+        moved = false;
+        links.forEach((_, i) => {
+          const n = nameOf(i);
+          if (!usable[i] || n in s || !(res[i].in in s)) return;
+          s[n] = res[i].link.c.eval(s);
+          moved = true;
+        });
+      }
+      return s;
+    };
+
+    // порядок цепочки: верхнее звено — то, через которое не записано ни одно другое
+    let compose = { status: 'wait', msg: W.composeWait };
+    let order = null;
+    const filled = links.filter((l) => String(l.n || '').trim() || String(l.e || '').trim());
+    if (!filled.length) compose = { status: 'empty', msg: '' };
+    else if (links.every((_, i) => usable[i])) {
+      const used = new Set(links.map((_, i) => res[i].in));
+      const roots = links.map((_, i) => i).filter((i) => !used.has(nameOf(i)));
+      if (!roots.length) compose = { status: 'bad', msg: W.composeCycle(x) };
+      else if (roots.length > 1) compose = { status: 'bad', msg: W.composeRoots(roots.map(nameOf).join(', ')) };
+      else {
+        order = [];
+        const seen = new Set();
+        let i = roots[0];
+        while (i >= 0 && !seen.has(i)) {
+          seen.add(i);
+          order.push(i);
+          const v = res[i].in;
+          i = v === x ? -1 : links.findIndex((_, j) => nameOf(j) === v);
+        }
+        if (i >= 0 || order.length < links.length) {
+          compose = { status: 'bad', msg: W.composeCycle(x) };
+          order = null;
+        } else if (fnc.ok) {
+          const top = nameOf(order[0]);
+          const eq = E().equivalent((pt) => resolve(pt)[top], fnc.eval, rangesOf(p), { n: 10, seed: 13 });
+          if (eq.ok) compose = { status: 'ok', msg: W.composeOk };
+          else if (eq.undefinedDomain) compose = { status: 'bad', msg: W.composeDomain };
+          else compose = { status: 'bad', msg: W.composeBad(pointText(eq.at.point, args, lang), fmtNum(eq.at.a, lang, 4), fmtNum(eq.at.b, lang, 4)) };
+        }
+      }
+    }
+
+    // обозначения производных
+    links.forEach((l, i) => {
+      const src = String((l && l.l) || '').trim();
+      const out = res[i];
+      const n = nameOf(i);
+      if (!src) {
+        if (String((l && l.d) || '').trim()) out.label = { status: 'parse', msg: W.labelEmpty(labelExample(n || p.fn.name, out.in || x)) };
+        return;
+      }
+      const lb = parseDerLabel(src);
+      if (!lb) {
+        out.label = { status: 'parse', msg: W.labelBad(labelExample(n || p.fn.name, out.in || x)) };
+        return;
+      }
+      out.label = { status: 'wait', tex: derLabelTex(lb, out.in), lb };
+      if (n && lb.top !== n) out.label = { status: 'bad', msg: W.labelTop(n, labelExample(n, out.in || x, lb)), tex: out.label.tex, lb };
+      else if (out.in && lb.by && lb.by !== out.in) out.label = { status: 'bad', msg: W.labelIn(n, out.in, labelExample(n, out.in, lb)), tex: out.label.tex, lb };
+      else if (n && out.in) out.label.status = 'ok';
+    });
+
+    // производные звеньев: в точках, через которые проходит цепочка ученика
+    const pts = E().samplePoints(rangesOf(p), 300, 17);
+    const allVars = names.concat(args);
+    links.forEach((l, i) => {
+      const src = String((l && l.d) || '').trim();
+      if (!src) return;
+      const out = res[i];
+      const c = E().compile(src, allVars);
+      if (!c.ok) {
+        const u = c.error.extra;
+        let msg = parseMessage(c.error, lang, allVars);
+        if (c.error.code === 'unknown' && typeof u === 'string' && NAME_RE.test(u) && !RESERVED[u]) msg = W.unknownName(u, x);
+        out.der = { status: 'parse', msg };
+        return;
+      }
+      out.der = { status: 'wait', tex: c.tex(decimal), c };
+      if (!usable[i]) {
+        out.der.msg = W.derWait;
+        return;
+      }
+      let tested = 0;
+      let blocked = false;
+      for (const pt of pts) {
+        const s = resolve(pt);
+        if (!(out.in in s) || c.vars.some((v) => !(v in s))) {
+          blocked = true;
+          break;
+        }
+        const num = E().derivative(out.link.c.eval, s, out.in);
+        const g = c.eval(s);
+        if (!E().finite(num) || !E().finite(g)) continue;
+        tested++;
+        if (!E().close(num, g, 2e-5)) {
+          out.der.status = 'bad';
+          out.der.msg = W.derBad(out.in, fmtNum(s[out.in], lang, 3), fmtNum(num, lang, 4), fmtNum(g, lang, 4));
+          return;
+        }
+        if (tested >= 10) break;
+      }
+      if (blocked) out.der.msg = W.derWaitInner;
+      else if (tested < 4) {
+        out.der.status = 'bad';
+        out.der.msg = W.derDomain;
+      } else out.der.status = 'ok';
+    });
+
+    // сборка по цепному правилу — в порядке цепочки, как бы ни были записаны звенья
+    let assembled = null;
+    if (compose.status === 'ok' && order.every((i) => res[i].der.status === 'ok' && res[i].label.status === 'ok')) {
+      const map = {};
+      for (let k = order.length - 1; k >= 0; k--) map[nameOf(order[k])] = E().substitute(res[order[k]].link.c.ast, map);
+      const factors = order.map((i) => E().substitute(res[i].der.c.ast, map));
+      const prod = factors.reduce((a, b) => ({ t: 'mul', a, b }));
+      const text = E().toText(prod);
+      assembled = {
+        text,
+        tex: E().toTeX(prod, decimal),
+        chainTex: order.map((i) => res[i].label.tex).join('\\cdot '),
+        ok: E().compile(text, args).ok,
+      };
+    }
+    return {
+      rows: res.map((r) => ({ in: r.in, name: strip(r.name), link: strip(r.link), label: strip(r.label), der: strip(r.der) })),
+      order,
+      compose,
+      assembled,
+    };
+  }
+
   /**
    * Проверка выкладок: каждая строка — выражение, равное искомой производной (или число — её значению в точке).
    * Ответ: [{status: empty|parse|ok|approx|bad, msg, tex, first?}] — first у первой неверной строки.
@@ -1428,6 +1734,19 @@
       const used = (o) => Object.keys(o || {}).map((k) => Number(k) + 1).sort((a, b) => a - b).join(', ');
       if (Object.keys(help.h || {}).length) out.push(W.ctxHelpHints(used(help.h)));
       if (Object.keys(help.a || {}).length) out.push(W.ctxHelpAnswers(used(help.a)));
+    }
+    const free = (st.chain && st.chain.free) || [];
+    if (free.some((l) => ['n', 'e', 'l', 'd'].some((k) => String(l[k] || '').trim()))) {
+      const ch = checkFree(p, free, lang);
+      out.push(W.ctxFree + ' ' + W.ctxCompose[ch.compose.status === 'ok' ? 'ok' : ch.compose.status === 'bad' ? 'bad' : 'wait']);
+      const at = (v) => String(v || '').trim() || '…';
+      (ch.order || free.map((_, i) => i)).forEach((i) => {
+        const l = free[i];
+        const r = ch.rows[i];
+        const nameBad = r.name.status === 'bad' || r.name.status === 'parse';
+        out.push('- ' + at(l.n) + ' = `' + at(l.e) + '` (' + W.ctxS[nameBad ? r.name.status : r.link.status] + '); ' + at(l.l) + ' = `' + at(l.d) + '` (' + W.ctxS[r.label.status === 'bad' || r.label.status === 'parse' ? r.label.status : r.der.status] + ')');
+      });
+      if (ch.compose.status === 'bad') out.push(ch.compose.msg);
     }
     const lines = (st.lines || []).filter((l) => String(l || '').trim());
     if (lines.length) {
@@ -1889,7 +2208,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -1930,7 +2249,11 @@
     for (const k of ['last', 'exam']) if (tried(s[k])) out[k] = tried(s[k]);
     if (Array.isArray(s.history)) out.history = s.history.map(tried).filter(Boolean).slice(-12);
     if (Array.isArray(s.lines)) out.lines = s.lines.slice(0, 40).map((l) => clip(l, 400));
-    if (isObj(s.chain) && Array.isArray(s.chain.links)) out.chain = { links: s.chain.links.slice(0, MAX_LINKS).map((l) => ({ e: clip(l && l.e, 400), d: clip(l && l.d, 400) })) };
+    if (isObj(s.chain) && (Array.isArray(s.chain.links) || Array.isArray(s.chain.free))) {
+      out.chain = {};
+      if (Array.isArray(s.chain.links)) out.chain.links = s.chain.links.slice(0, MAX_LINKS).map((l) => ({ e: clip(l && l.e, 400), d: clip(l && l.d, 400) }));
+      if (Array.isArray(s.chain.free)) out.chain.free = s.chain.free.slice(0, FREE_MAX).map((l) => ({ n: clip(l && l.n, 3), e: clip(l && l.e, 400), l: clip(l && l.l, 24), d: clip(l && l.d, 400) }));
+    }
     if (isObj(s.cats)) out.cats = counts(s.cats, MISTAKE_CODES);
     if (isObj(s.help)) {
       const idx = ['0', '1', '2', '3', '4'];
@@ -2023,7 +2346,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -2903,10 +3226,72 @@
       panels.chain, panels.lines, panels.notes, H('div', { class: 'tr-work-foot' }, askWork));
     applyTab();
 
+    /** Итог цепочки под звеньями: собирается ли она в функцию и сборка по цепному правилу с кнопкой «Перенести в ответ». */
+    function showChainResult(compose, asm, r, any) {
+      compose.hidden = !any || r.compose.status === 'empty';
+      compose.dataset.s = r.compose.status;
+      compose.replaceChildren(r.compose.status === 'ok' ? icon('check') : r.compose.status === 'bad' ? icon('alert') : '', H('span', null, r.compose.msg));
+      asm.replaceChildren();
+      asm.hidden = !r.assembled;
+      if (!r.assembled) return;
+      const a = r.assembled;
+      asm.append(H('span', { class: 'tr-reveal-h' }, W.assembled), H('div', { class: 'tr-display' }, texNode(lhsDeriv + ' ' + a.chainTex + ' = ' + a.tex, true)));
+      if (p.kind === 'value') asm.append(mathText('p', { class: 'tr-note-small' }, W.assembledValue('$' + p.point.map((q) => q.name + ' = ' + q.tex).join(',\\ ') + '$')));
+      else if (a.ok) {
+        const b = MC.ui.button(W.toAnswer, { small: true, icon: 'arrow' });
+        b.addEventListener('click', () => {
+          setAnswer(a.text);
+          MC.ui.toast(W.transferred);
+        });
+        asm.append(H('div', null, b));
+      }
+    }
+
+    /** Вкладка «Цепочка»: два режима — «Шаблон» (буквы и обозначения расставлены) и «Свободно» (пустая цепочка). */
     function chainPanel() {
-      if (!st.chain || !Array.isArray(st.chain.links)) st.chain = { links: [{ e: '', d: '' }, { e: '', d: '' }] };
-      const links = st.chain.links;
+      if (!isObj(st.chain)) st.chain = {};
+      if (!Array.isArray(st.chain.links)) st.chain.links = [{ e: '', d: '' }, { e: '', d: '' }];
+      if (!Array.isArray(st.chain.free)) st.chain.free = [];
       const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-chain', 'aria-labelledby': 'tr-tab-chain' });
+      const body = H('div', { class: 'tr-chain-body' });
+      const modes = [['guided', W.modeGuided, W.modeGuidedTitle], ['free', W.modeFree, W.modeFreeTitle]];
+      const seg = H('div', { class: 'tr-seg tr-chain-seg', role: 'radiogroup', 'aria-label': W.modeLabel }, modes.map(([m, label, title]) => {
+        const b = H('button', { type: 'button', role: 'radio', 'data-mode': m, title, 'aria-checked': String(chainMode() === m) }, label);
+        b.addEventListener('click', () => {
+          if (chainMode() === m) return;
+          prefs.chainMode = m;
+          save();
+          show();
+        });
+        return b;
+      }));
+      seg.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const k = (modes.findIndex(([m]) => m === chainMode()) + d + modes.length) % modes.length;
+        seg.children[k].click();
+        seg.children[k].focus();
+      });
+      function chainMode() {
+        return prefs.chainMode === 'free' ? 'free' : 'guided';
+      }
+      function show() {
+        [...seg.children].forEach((b) => {
+          const on = b.dataset.mode === chainMode();
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+        });
+        body.replaceChildren(chainMode() === 'free' ? freeChain() : guidedChain());
+      }
+      el.append(H('div', { class: 'tr-chain-mode' }, H('span', { class: 'tr-chain-mode-l' }, W.modeLabel), seg), body);
+      show();
+      return el;
+    }
+
+    function guidedChain() {
+      const links = st.chain.links;
+      const el = H('div', { class: 'tr-chain-guided' });
       const intro = H('div', { class: 'tr-note-small' });
       const grid = H('div', { class: 'tr-chain' });
       const compose = H('div', { class: 'tr-compose', 'aria-live': 'polite' });
@@ -3099,27 +3484,150 @@
           setMark(cells[k].lm, cells[k].ls, row.link, row.link.status === 'ok' && !okChain ? 'neutral' : null);
           setMark(cells[k].dm, cells[k].ds, row.der);
         });
-        const any = links.some((l) => (l.e || '').trim());
-        compose.hidden = !any;
-        compose.dataset.s = r.compose.status;
-        compose.replaceChildren(r.compose.status === 'ok' ? icon('check') : r.compose.status === 'bad' ? icon('alert') : '', H('span', null, r.compose.msg));
-        asm.replaceChildren();
-        asm.hidden = !r.assembled;
-        if (r.assembled) {
-          const a = r.assembled;
-          asm.append(H('span', { class: 'tr-reveal-h' }, W.assembled), H('div', { class: 'tr-display' }, texNode(lhsDeriv + ' ' + a.chainTex + ' = ' + a.tex, true)));
-          if (p.kind === 'value') asm.append(mathText('p', { class: 'tr-note-small' }, W.assembledValue('$' + p.point.map((q) => q.name + ' = ' + q.tex).join(',\\ ') + '$')));
-          else if (a.ok) {
-            const b = MC.ui.button(W.toAnswer, { small: true, icon: 'arrow' });
-            b.addEventListener('click', () => {
-              setAnswer(a.text);
-              MC.ui.toast(W.transferred);
-            });
-            asm.append(H('div', null, b));
-          }
-        }
+        showChainResult(compose, asm, r, links.some((l) => (l.e || '').trim()));
       }
       el.append(intro, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm);
+      build();
+      return el;
+    }
+
+    /**
+     * Свободная запись: цепочка пуста, ученик сам добавляет звенья, выбирает им буквы и пишет обозначения производных
+     * (dh/du, ∂h/∂u, h'(u)). Порядок звеньев любой — checkFree собирает цепочку по буквам.
+     */
+    function freeChain() {
+      const links = st.chain.free;
+      const el = H('div', { class: 'tr-chain-free' });
+      const intro = H('div', { class: 'tr-note-small' }, mathText('span', null, W.freeIntro(p.fn.name, p.wrt)));
+      const empty = H('p', { class: 'tr-free-empty' }, W.freeEmpty);
+      const list = H('div', { class: 'tr-chain' });
+      const compose = H('div', { class: 'tr-compose', 'aria-live': 'polite' });
+      const asm = H('div', { class: 'tr-asm', 'aria-live': 'polite' });
+      const add = H('button', { type: 'button', class: 'tr-link tr-free-add' }, icon('plus'), W.addLink);
+      const clear = H('button', { type: 'button', class: 'tr-link tr-free-clear' }, icon('close'), W.freeClear);
+      const refreshSoon = MC.util.debounce(refresh, 120);
+      const blank = () => ({ n: '', e: '', l: '', d: '' });
+      const filled = (l) => ['n', 'e', 'l', 'd'].some((k) => String(l[k] || '').trim());
+      let cells = [];
+      add.addEventListener('click', () => {
+        if (links.length >= FREE_MAX) return;
+        links.push(blank());
+        save();
+        build();
+        cells[cells.length - 1].nm.focus();
+      });
+      clear.addEventListener('click', () => {
+        const old = links.splice(0, links.length);
+        save();
+        build();
+        if (old.some(filled)) {
+          offerUndo(W.freeCleared, () => {
+            links.splice(0, links.length, ...old);
+            save();
+            if (el.isConnected) build();
+          });
+        }
+      });
+      function remove(k) {
+        const old = links.splice(k, 1)[0];
+        save();
+        build();
+        if (cells.length) cells[Math.min(k, cells.length - 1)].nm.focus();
+        else add.focus();
+        if (filled(old)) {
+          offerUndo(W.freeRemoveTitle(k + 1), () => {
+            links.splice(k, 0, old);
+            save();
+            if (el.isConnected) build();
+          });
+        }
+      }
+      /** Буква-подсказка в пустом поле: верхнему звену — имя функции, остальным — свободные u, v, z… */
+      function suggest(k) {
+        if (k === 0) return p.fn.name;
+        const typed = new Set(links.map((l) => String(l.n || '').trim()));
+        const pool = chainNames(p, FREE_MAX + 1).filter((v) => !typed.has(v));
+        return pool[Math.min(k - 1, pool.length - 1)] || 'u';
+      }
+      const plain = (o) => H('input', Object.assign({ type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }, o));
+      function build() {
+        empty.hidden = links.length > 0;
+        list.hidden = !links.length;
+        list.replaceChildren(H('div', { class: 'tr-chain-hd', 'aria-hidden': 'true' }, H('span', null, W.linkCol), H('span', null, W.derCol)));
+        cells = links.map((l, k) => {
+          const nm = plain({ class: 'tr-fname', maxlength: '3', placeholder: W.namePh, 'aria-label': W.nameAria(k + 1) });
+          nm.value = l.n || '';
+          const li = field({ vars: p.fn.args, value: l.e, ph: W.exprPh, label: W.exprAria(k + 1) });
+          const lb = plain({ class: 'tr-flabel', maxlength: '24', 'aria-label': W.labelAria(k + 1) });
+          lb.value = l.l || '';
+          const di = field({ vars: p.fn.args, value: l.d, ph: W.derPhFree, label: W.derAria(k + 1) });
+          const c = { nm, li, lb, di, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
+          [[nm, 'n'], [li, 'e'], [lb, 'l'], [di, 'd']].forEach(([inp, key], j, all) => {
+            inp.addEventListener('input', () => {
+              l[key] = inp.value;
+              saveSoon();
+              refreshSoon();
+            });
+            // Enter — к следующему полю: буква → звено → обозначение → производная → следующее звено
+            inp.addEventListener('keydown', (e) => {
+              if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return;
+              e.preventDefault();
+              if (j < all.length - 1) all[j + 1][0].focus();
+              else if (cells[k + 1]) cells[k + 1].nm.focus();
+              else refresh();
+            });
+          });
+          const del = H('button', { type: 'button', class: 'tr-link tr-free-del', title: W.freeRemoveTitle(k + 1) }, icon('close'), W.freeRemove);
+          del.addEventListener('click', () => remove(k));
+          const eq = () => H('span', { class: 'tr-feq', 'aria-hidden': 'true' }, '=');
+          const krow = H('div', { class: 'tr-crow tr-krow' },
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, nm, eq(), li._wrap, c.lm), c.ls),
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, lb, eq(), di._wrap, c.dm), c.ds));
+          list.append(H('div', { class: 'tr-chelp' }, H('span', { class: 'tr-chelp-l' }, W.freeLink(k + 1)), del), krow);
+          return c;
+        });
+        add.disabled = links.length >= FREE_MAX;
+        clear.hidden = !links.length;
+        refresh();
+      }
+      function refresh() {
+        const r = checkFree(p, links, lang);
+        const names = links.map((l, i) => (r.rows[i].name.status === 'ok' ? String(l.n).trim() : null));
+        const ok = names.filter(Boolean);
+        const okChain = r.compose.status === 'ok';
+        cells.forEach((c, k) => {
+          const row = r.rows[k];
+          const own = names[k];
+          // переменные полей: буквы других звеньев и переменные примера — для клавиш, редактора и сообщений
+          c.li._vars = ok.filter((v) => v !== own).concat(p.fn.args);
+          c.di._vars = ok.concat(p.fn.args);
+          c.li._lhs = own ? row.name.tex + ' =' : null;
+          c.di._lhs = row.label.tex && row.label.status !== 'bad' ? row.label.tex + ' =' : null;
+          if (active === c.li || active === c.di) varKeys(active._vars);
+          const name = own || suggest(k);
+          const by = row.in || (k === links.length - 1 ? p.wrt : suggest(k + 1));
+          c.nm.placeholder = suggest(k);
+          c.lb.placeholder = 'd' + name + '/d' + by;
+          // звено: сначала — ошибка буквы, затем — само выражение
+          const hasE = String(links[k].e || '').trim();
+          if (row.name.status === 'parse' || row.name.status === 'bad') setMark(c.lm, c.ls, { status: row.name.status, msg: row.name.msg });
+          else if (hasE && !own) setMark(c.lm, c.ls, { status: 'parse', msg: W.nameNeed });
+          else {
+            const lk = Object.assign({}, row.link, { tex: own && row.link.tex ? row.name.tex + ' = ' + row.link.tex : row.link.tex });
+            setMark(c.lm, c.ls, lk, row.link.status === 'ok' && !okChain ? 'neutral' : null);
+          }
+          // производная: ошибка обозначения важнее; разобранное обозначение показываем формулой
+          const lbl = row.label;
+          if (lbl.status === 'parse' || lbl.status === 'bad') {
+            setMark(c.dm, c.ds, { status: lbl.status, msg: lbl.msg, tex: lbl.tex && row.der.tex ? lbl.tex + ' = ' + row.der.tex : lbl.tex });
+          } else {
+            const tex = lbl.tex ? lbl.tex + (row.der.tex ? ' = ' + row.der.tex : '') : row.der.tex;
+            setMark(c.dm, c.ds, Object.assign({}, row.der, { tex }));
+          }
+        });
+        showChainResult(compose, asm, r, links.some(filled));
+      }
+      el.append(intro, empty, list, H('div', { class: 'tr-chain-tools' }, add, clear), compose, asm);
       build();
       return el;
     }

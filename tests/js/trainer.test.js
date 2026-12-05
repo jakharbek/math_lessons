@@ -637,3 +637,92 @@ test('«Вы ввели»: значение числа, записанного �
   assert.equal(pv('1/0'), null);
   assert.equal(T.previewValue({ ok: false }), null);
 });
+
+test('свободная цепочка: свои буквы, любой порядок, обозначения dh/du, ∂h/∂u, h\'(u); сборка — верный ответ', () => {
+  const p = bankBy('l1-sqrt-square');
+  const good = [{ n: 'u', e: 'x^2+1', l: 'du/dx', d: '2x' }, { n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/(2sqrt(u))' }];
+  const r = T.checkFree(p, good, 'ru');
+  assert.equal(r.compose.status, 'ok');
+  assert.deepEqual(r.order, [1, 0], 'цепочка собрана по буквам, а не по порядку записи');
+  assert.ok(r.rows.every((x) => x.name.status === 'ok' && x.link.status === 'ok' && x.label.status === 'ok' && x.der.status === 'ok'));
+  assert.equal(r.assembled.chainTex, '\\dfrac{df}{du}\\cdot \\dfrac{du}{dx}');
+  assert.equal(T.checkAnswer(p, r.assembled.text, 'ru').status, 'correct');
+  // греческая буква, штрих, производная через само звено (f' = 1/(2f))
+  const greek = T.checkFree(p, [{ n: 'y', e: '√θ', l: "y'(θ)", d: '1/(2y)' }, { n: 'θ', e: 'x^2+1', l: '∂θ/∂x', d: '2x' }], 'ru');
+  assert.equal(greek.compose.status, 'ok');
+  assert.ok(greek.assembled && greek.assembled.chainTex.includes('\\partial \\theta'));
+  assert.equal(T.checkAnswer(p, greek.assembled.text, 'ru').status, 'correct');
+  // одно звено — тоже цепочка (без вложенности)
+  assert.equal(T.checkFree(p, [{ n: 'f', e: 'sqrt(x^2+1)', l: 'df/dx', d: 'x/sqrt(x^2+1)' }], 'ru').compose.status, 'ok');
+  assert.equal(T.checkFree(p, [], 'ru').compose.status, 'empty');
+});
+
+test('свободная цепочка: понятные ошибки букв, звеньев, обозначений и сборки', () => {
+  const p = bankBy('l1-sqrt-square');
+  const row = (links, k = 0) => T.checkFree(p, links, 'ru').rows[k];
+  assert.match(row([{ n: 'x', e: 'sqrt(u)' }]).name.msg, /переменная примера/);
+  assert.match(row([{ n: 'e', e: '1' }]).name.msg, /число e/);
+  assert.match(row([{ n: 'σ', e: '1' }]).name.msg, /функция σ/);
+  assert.equal(row([{ n: 'uv', e: '1' }]).name.status, 'parse');
+  assert.match(row([{ n: 'f', e: 'u' }, { n: 'f', e: 'x' }], 1).name.msg, /уже есть/);
+  assert.match(row([{ n: 'f', e: 'sqrt(w)' }]).link.msg, /Буквы w нет/);
+  assert.match(row([{ n: 'f', e: 'sqrt(f)' }]).link.msg, /через само себя/);
+  assert.match(row([{ n: 'f', e: 'sqrt(u)+x' }, { n: 'u', e: 'x^2+1' }]).link.msg, /сразу от u и x/);
+  assert.match(row([{ n: 'f', e: '5' }]).link.msg, /цепочка рвётся/);
+  const lab = (l, d = '') => row([{ n: 'f', e: 'sqrt(u)', l, d }, { n: 'u', e: 'x^2+1' }]).label;
+  assert.equal(lab('df/du').status, 'ok');
+  assert.match(lab('du/du').msg, /звена f.*df\/du/);
+  assert.match(lab('df/dx').msg, /записано через u.*df\/du/);
+  assert.match(lab("f'(x)").msg, /f'\(u\)/, 'пример — в той же записи, что выбрал ученик');
+  assert.equal(lab('d/f').status, 'parse');
+  assert.match(lab('', '1').msg, /обозначение производной/);
+  assert.match(row([{ n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/sqrt(u)' }, { n: 'u', e: 'x^2+1' }]).der.msg, /производная звена равна/);
+  const cmp = (links) => T.checkFree(p, links, 'ru').compose;
+  assert.match(cmp([{ n: 'f', e: 'sqrt(u)' }, { n: 'u', e: 'f^2' }]).msg, /по кругу/);
+  assert.match(cmp([{ n: 'f', e: 'sqrt(u)' }, { n: 'u', e: 'x^2+1' }, { n: 'v', e: 'u+1' }]).msg, /несколько звеньев \(f, v\)/);
+  assert.match(cmp([{ n: 'f', e: 'sqrt(u)' }, { n: 'u', e: 'x^2+2' }]).msg, /не собираются/);
+  for (const L of ['en', 'uz']) {
+    const t = T.checkFree(p, [{ n: 'x', e: 'sqrt(w)' }, { n: 'f', e: 'sqrt(x^2+1)', l: 'dq/dx' }, { n: 'g', e: 'f^2', l: '?' }], L);
+    const msgs = [t.rows[0].name.msg, t.rows[0].link.msg, t.rows[1].label.msg, t.rows[2].label.msg, T.checkFree(p, [{ n: 'f', e: 'sqrt(u)' }, { n: 'u', e: 'f^2' }], L).compose.msg];
+    for (const m of msgs) assert.ok(m && !/[а-яё]/i.test(m), L + ': ' + m);
+  }
+});
+
+test('свободная цепочка: разложение каждого примера набора своими буквами в перемешанном порядке собирается в ответ', () => {
+  const letters = ['θ', 'a', 'b', 'c', 'd'];
+  for (const b of BANK) {
+    const p = bankBy(b.key);
+    const ans = T.chainAnswer(p, T.MAX_LINKS, 'ru');
+    if (!ans) continue;
+    const rows = T.chainRows(p, ans.full.length);
+    const rename = {};
+    rows.slice(1).forEach((r, i) => (rename[r.out] = letters[i]));
+    const sub = (s) => s.replace(/[a-zA-Z]+/g, (w) => (rename[w] !== undefined && w.length === 1 ? rename[w] : w));
+    const free = ans.full.map((l, i) => {
+      const out = i === 0 ? p.fn.name : rename[rows[i].out];
+      const inn = rename[rows[i].in] || rows[i].in;
+      const d = rows[i].partial ? '∂' : 'd';
+      return { n: out, e: sub(l.e), l: d + out + '/' + d + inn, d: sub(l.d) };
+    }).reverse();
+    const r = T.checkFree(p, free, 'ru');
+    assert.equal(r.compose.status, 'ok', b.key + ': ' + r.compose.msg + ' ' + JSON.stringify(free));
+    assert.ok(r.assembled, b.key + ': ' + JSON.stringify(r.rows));
+    if (p.kind !== 'value') assert.equal(T.checkAnswer(p, r.assembled.text, 'ru').status, 'correct', b.key);
+  }
+});
+
+test('свободная цепочка: хранится у примера, переживает резервную копию; наставник видит её с буквами ученика', () => {
+  const p = bankBy('l1-sqrt-square');
+  const free = [{ n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/(2sqrt(u))' }, { n: 'u', e: 'x^2+1', l: 'du/dx', d: '2' }];
+  p.st = { status: 'new', chain: { links: [{ e: '', d: '' }, { e: '', d: '' }], free } };
+  const text = T.workText(p, 'ru');
+  assert.match(text, /свободная запись/);
+  assert.match(text, /f = `sqrt\(u\)` \(верно\); df\/du = `1\/\(2sqrt\(u\)\)` \(верно\)/);
+  assert.match(text, /du\/dx = `2` \(неверно\)/);
+  assert.equal(T.PREF_DEFAULTS.chainMode, 'guided', 'по умолчанию — прежний режим «Шаблон»');
+  const data = T.backupData({ problems: [p], cur: p.id, stats: {}, order: Object.assign({}, T.DEFAULT_ORDER), prefs: Object.assign({}, T.PREF_DEFAULTS, { chainMode: 'free' }) }, 'ru', 1);
+  const back = T.restoreData(JSON.stringify(data), 'ru');
+  assert.ok(back && back.store);
+  assert.deepEqual(back.store.problems[0].st.chain.free, free);
+  assert.equal(back.store.prefs.chainMode, 'free');
+});
