@@ -53,6 +53,7 @@ const TUTOR = 'Посмотрите на **внутреннее звено** $u 
 
 const requests = [];
 let generations = 0;
+let guidedFills = 0;
 const mock = http.createServer((req, res) => {
   const cors = { 'Access-Control-Allow-Origin': req.headers.origin || '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
@@ -65,6 +66,13 @@ const mock = http.createServer((req, res) => {
       if (!j.messages) return res.writeHead(400, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'messages required' } }));
       requests.push(j);
       // помощь в свободной цепочке: подсказка — текст, «заполнить» — нарочно неверное звено (тренажёр должен его отвергнуть)
+      // «Шаблон»: «заполнить» поле — сначала верное значение, потом нарочно неверное (тренажёр подставит свой ответ)
+      if (j.json_schema && j.json_schema.properties && j.json_schema.properties.value) {
+        guidedFills++;
+        await new Promise((r) => setTimeout(r, 150));
+        const content = guidedFills === 1 ? { value: 'e^u', hint: 'Последним берётся экспонента.' } : { value: '2u', hint: 'Неверно нарочно.' };
+        return res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify(content) }, finish_reason: 'stop' }] }));
+      }
       if (j.json_schema && j.json_schema.properties && j.json_schema.properties.hint) {
         await new Promise((r) => setTimeout(r, 150));
         const fill = !!j.json_schema.properties.n;
@@ -343,6 +351,35 @@ try {
   await page.click(chain + ' button:has-text("Убрать нижнее звено")');
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
   ok('звенья добавляются и убираются');
+
+  /* 2а′. «Шаблон»: подсказка и «заполнить» у каждого поля — готовит ИИ, проверяет тренажёр */
+  const gcell = (row, col) => page.locator(chain + ' .tr-crow').nth(row).locator('.tr-ccell').nth(col);
+  assert.equal(await page.locator(chain + ' .tr-chain-guided .tr-fh-b').count(), 8, 'у каждого из четырёх полей — подсказка и «заполнить»');
+  assert.match(await page.textContent(chain + ' .tr-chain-guided .tr-ai-note'), /тренажёр проверяет/);
+  const gBox = await gcell(0, 0).locator('.tr-fh-b').nth(0).boundingBox();
+  const gField = await gcell(0, 0).locator('.tr-field').boundingBox();
+  assert.ok(Math.abs(gBox.x - gField.x) < 3, 'кнопки поля стоят над самим полем: ' + gBox.x + ' / ' + gField.x);
+  const d0was = await gcell(0, 1).locator('.tr-field').inputValue();
+  await gcell(0, 0).locator('.tr-field').fill('');
+  await gcell(0, 0).locator('.tr-fh-b').nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-chain .tr-crow')[0].querySelector('.tr-field').value === 'e^u');
+  await page.waitForSelector(chain + ' .tr-fbody .tr-fitem[data-kind="fill"]');
+  assert.match(await page.textContent(chain + ' .tr-fbody .tr-fitem'), /ИИ.*выражение звена/);
+  await gcell(0, 1).locator('.tr-field').fill('');
+  await gcell(0, 1).locator('.tr-fh-b').nth(1).click();
+  await page.waitForFunction(() => /ИИ ошибся/.test(document.querySelector('#tr-panel-chain .tr-fbody').textContent));
+  assert.equal(await gcell(0, 1).locator('.tr-field').inputValue(), 'e^u', 'неверное от ИИ заменено ответом тренажёра');
+  await gcell(1, 1).locator('.tr-fh-b').nth(0).click();
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-chain .tr-fbody')[1].querySelector('.tr-fitem[data-kind="hint"]'));
+  const gReq = requests.filter((q) => q.json_schema && q.messages && /template mode/.test(q.messages[0].content));
+  assert.equal(gReq.length, 3, 'три запроса к ИИ из «Шаблона»');
+  assert.match(gReq[2].messages[1].content, /Task: give a hint for the derivative du\/dx of link 2/);
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok', 'цепочка снова верна');
+  const helped = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return JSON.stringify(s.problems.find((q) => q.id === s.cur).st.help); });
+  assert.match(helped, /"a":\{"0":1\}/, 'заполнение учтено как ответ звена: ' + helped);
+  if (shots) await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-guided-fields-' + theme + '.png') });
+  await gcell(0, 1).locator('.tr-field').fill(d0was);
+  ok('«Шаблон»: у каждого поля подсказка и «заполнить»; от ИИ — проверенное, неверное заменено ответом тренажёра; подсказка к производной');
 
   /* 2а. Свободная запись цепочки: пустая цепочка, свои буквы и обозначения производных */
   await page.click(chain + ' .tr-chain-seg button[data-mode="free"]');
