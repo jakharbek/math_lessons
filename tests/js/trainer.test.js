@@ -866,3 +866,42 @@ test('«Шаблон»: запрос к ИИ о поле — цепочка уч
     for (const k of ['gAiNote', 'gNoneE', 'gNoneD']) assert.ok(W[k] && (L === 'ru' || !/[а-яё]/i.test(W[k])), L + ' ' + k);
   }
 });
+
+test('«Проверить поле»: вердикт тренажёра с доказательством (контрпример), без готового ответа при «неверно»; запрос к ИИ', () => {
+  const p = bankBy('l1-sqrt-square');
+  const ok = [{ e: 'sqrt(u)', d: '1/(2sqrt(u))' }, { e: 'x^2 + 1', d: '2x' }];
+  for (const L of LANGS) {
+    const c = T.fieldCheck(p, ok, 0, 'd', 'guided', L);
+    assert.equal(c.verdict, 'ok', L);
+    assert.ok(c.facts.length >= 2, L + ': правило и численная проверка');
+  }
+  const wrong = [{ e: 'sqrt(u)', d: '1/sqrt(u)' }, { e: '', d: '' }];
+  const b = T.fieldCheck(p, wrong, 0, 'd', 'guided', 'ru');
+  assert.equal(b.verdict, 'bad', 'звена ниже нет — производная всё равно проверяется сама по себе');
+  assert.match(b.facts[0], /Контрпример/);
+  assert.ok(!b.facts.join(' ').includes('2 \\sqrt'), 'при «неверно» ученик не видит готовой производной');
+  assert.equal(b.ref, '1/(2sqrt(u))', 'эталон — только для ИИ');
+  assert.equal(T.fieldCheck(p, wrong, 1, 'e', 'guided', 'ru').verdict, 'empty');
+  assert.equal(T.fieldCheck(p, [{ e: 'u^2', d: '' }, { e: '', d: '' }], 0, 'e', 'guided', 'ru').verdict, 'unsure', 'другое разложение не объявляется ошибкой, пока звенья ниже пусты');
+  assert.equal(T.fieldCheck(p, [{ e: 'u^2', d: '' }, { e: 'x+1', d: '' }], 0, 'e', 'guided', 'ru').verdict, 'bad');
+  // свободная запись
+  const free = [{ n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/(2sqrt(u))' }, { n: 'u', e: 'x^2+1', l: 'du/dx', d: '2' }];
+  assert.equal(T.fieldCheck(p, free, 0, 'l', 'free', 'ru').verdict, 'ok');
+  assert.equal(T.fieldCheck(p, free, 1, 'd', 'free', 'ru').verdict, 'bad');
+  assert.equal(T.fieldCheck(p, [{ n: 'f', e: 'sqrt(u)', l: 'df/dx', d: '' }], 0, 'l', 'free', 'ru').verdict, 'bad', 'обозначение по другой переменной');
+  // запрос: вердикт тренажёра окончательный, эталон не раскрывать
+  const m = T.checkMessages(p, wrong, 0, 'd', 'guided', b, 'en');
+  assert.match(m[0].content, /verdict of the page is final/);
+  assert.match(m[0].content, /in English/);
+  assert.match(m[1].content, /Page’s verdict: WRONG/);
+  assert.match(m[1].content, /do NOT write it/);
+  assert.ok(!/Task: give a hint/.test(m[1].content));
+  assert.deepEqual(T.CHECK_SCHEMA.required, ['verdict', 'summary', 'steps', 'advice']);
+  assert.deepEqual(T.parseCheck({ verdict: 'wrong', summary: 'S', steps: ['a', ''], advice: '' }), { verdict: 'bad', summary: 'S', steps: ['a'], advice: '' });
+  assert.equal(T.parseCheck({ verdict: 'maybe', summary: 'S' }), null);
+  for (const L of LANGS) {
+    const W = T.STR[L].work;
+    for (const k of ['fCheckField', 'vOk', 'vBad', 'vUnsure', 'ckAbout', 'ckAiDisagree', 'ckOffline', 'ckEmpty', 'ckDerBad', 'ckDerOk', 'ckDerRule', 'ckLower', 'ckLinkDiffers']) assert.ok(W[k], L + ': ' + k);
+    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(Object.values(W).filter((v) => typeof v === 'string').join(' ')), L + ': без кириллицы');
+  }
+});
