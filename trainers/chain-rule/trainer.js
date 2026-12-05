@@ -197,6 +197,9 @@
         fAiNote: 'Подсказки и заполнение готовит ИИ-наставник, а всё, что он заполнил, тренажёр проверяет. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра. Над каждым полем — свои кнопки: подсказка и «заполнить».',
         fHint: 'Подсказка', fFill: 'Заполнить', fHintTitle: (k) => 'Подсказка к звену ' + k, fFillTitle: (k) => 'Заполнить звено ' + k + ' целиком',
         fieldNames: { n: 'буква', e: 'выражение звена', l: 'обозначение производной', d: 'производная звена' },
+        gAiNote: 'Над каждым полем — две кнопки: подсказка и «заполнить». Их готовит ИИ-наставник, а всё, что он вписал, тренажёр проверяет. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра.',
+        gNoneE: 'Встроенного ответа для этого поля нет: пример не раскладывается в одну цепочку. Запустите ИИ-наставника — он подскажет.',
+        gNoneD: 'Сначала запишите само звено через его переменную — тогда тренажёр возьмёт его производную.',
         fHintField: (f) => 'Подсказка к полю «' + f + '»', fFillField: (f) => 'Заполнить поле «' + f + '»',
         fNext: 'Следующее звено', fNextTitle: 'Добавить звено и заполнить его',
         fBusy: 'ИИ думает…', fCancel: 'Отменить', fSrcAi: 'ИИ', fSrcPage: 'Тренажёр',
@@ -475,6 +478,9 @@
         fAiNote: 'Hints and filling are prepared by the AI tutor, and the page checks everything it fills in. Without the AI tutor, the page’s built-in hints and answers work. Each field has its own buttons above it: a hint and “fill”.',
         fHint: 'Hint', fFill: 'Fill', fHintTitle: (k) => 'Hint for link ' + k, fFillTitle: (k) => 'Fill the whole link ' + k,
         fieldNames: { n: 'letter', e: 'link expression', l: 'derivative notation', d: 'derivative of the link' },
+        gAiNote: 'Above each field there are two buttons: a hint and “fill”. The AI tutor prepares them, and the page checks everything it writes. Without the AI tutor, the page’s built-in hints and answers work.',
+        gNoneE: 'There is no built-in answer for this field: the function does not split into one chain. Start the AI tutor and it will help.',
+        gNoneD: 'First write the link itself in terms of its variable, and the page will take its derivative.',
         fHintField: (f) => 'Hint for the field “' + f + '”', fFillField: (f) => 'Fill the field “' + f + '”',
         fNext: 'Next link', fNextTitle: 'Add a link and fill it',
         fBusy: 'The AI is thinking…', fCancel: 'Cancel', fSrcAi: 'AI', fSrcPage: 'Page',
@@ -753,6 +759,9 @@
         fAiNote: 'Maslahat va to‘ldirishni AI-ustoz tayyorlaydi, u to‘ldirgan hamma narsani mashq tekshiradi. AI-ustozsiz mashqning o‘rnatilgan maslahat va javoblari ishlaydi. Har bir maydon ustida o‘z tugmalari bor: maslahat va «to‘ldirish».',
         fHint: 'Maslahat', fFill: 'To‘ldirish', fHintTitle: (k) => k + '-bo‘g‘in uchun maslahat', fFillTitle: (k) => k + '-bo‘g‘inni to‘liq to‘ldirish',
         fieldNames: { n: 'harf', e: 'bo‘g‘in ifodasi', l: 'hosila belgisi', d: 'bo‘g‘in hosilasi' },
+        gAiNote: 'Har bir maydon ustida ikkita tugma bor: maslahat va «to‘ldirish». Ularni AI ustoz tayyorlaydi, u yozgan hamma narsani esa mashq tekshiradi. AI ustozsiz mashqning o‘z maslahatlari va javoblari ishlaydi.',
+        gNoneE: 'Bu maydon uchun mashqning o‘z javobi yo‘q: funksiya bitta zanjirga ajralmaydi. AI ustozni ishga tushiring — u yordam beradi.',
+        gNoneD: 'Avval bo‘g‘inning o‘zini uning o‘zgaruvchisi orqali yozing — shunda mashq uning hosilasini oladi.',
         fHintField: (f) => '«' + f + '» maydoni uchun maslahat', fFillField: (f) => '«' + f + '» maydonini to‘ldirish',
         fNext: 'Keyingi bo‘g‘in', fNextTitle: 'Bo‘g‘in qo‘shish va uni to‘ldirish',
         fBusy: 'AI o‘ylayapti…', fCancel: 'Bekor qilish', fSrcAi: 'AI', fSrcPage: 'Mashq',
@@ -2227,6 +2236,88 @@
     return r.name.status === 'ok' && linkOk() && labelOk() && derOk() && levelOk();
   }
 
+  /**
+   * Эталон поля «Шаблона»: field — 'e' (звено) или 'd' (его производная). Производная — от звена, которое ученик уже
+   * записал (если оно разбирается через свою переменную), иначе — из ответа по звеньям (chainAnswer); звено — из ответа.
+   * Ответ: {status: 'ok', value, hint} | {status: 'none'}.
+   */
+  function guidedFieldAnswer(p, links, k, field, lang = 'ru') {
+    const W = S(lang).work;
+    const r = chainRows(p, links.length)[k];
+    if (!r) return { status: 'none' };
+    const ans = chainAnswer(p, links.length, lang);
+    const a = ans && k < ans.links.length ? ans.links[k] : null;
+    if (field === 'd') {
+      const src = String((links[k] || {}).e || '').trim();
+      const c = src ? E().compile(src, r.vars) : null;
+      if (c && c.ok && c.vars.includes(r.in)) {
+        const d = E().diff(c.ast, r.in);
+        if (d) {
+          const same = a && compareLink(p, ans, k, { e: src }).e === 'same';
+          return { status: 'ok', value: E().toText(d), hint: same ? a.hints[1] : W.fhDer(r.in) };
+        }
+      }
+      return a ? { status: 'ok', value: a.d, hint: a.hints[1] } : { status: 'none' };
+    }
+    return a ? { status: 'ok', value: a.e, hint: a.hints[0] } : { status: 'none' };
+  }
+
+  /**
+   * Проверка того, что ИИ вписал в поле «Шаблона». Звено: разбирается через свою переменную и либо цепочка с ним
+   * собирается в функцию, либо оно совпадает со звеном ответа. Производная: сходится с численной производной звена —
+   * в точках цепочки, а если звенья ниже ещё не записаны, то сама по себе.
+   */
+  function guidedVerify(p, links, k, field, value, lang = 'ru') {
+    const v = String(value || '').trim();
+    if (!v) return false;
+    const merged = links.map((l, i) => (i === k ? Object.assign({}, l, { [field]: v }) : l));
+    const r = checkChain(p, merged, lang);
+    const row = r.rows[k];
+    if (field === 'e') {
+      if (row.link.status !== 'ok') return false;
+      if (r.compose.status === 'ok') return true;
+      const ans = chainAnswer(p, links.length, lang);
+      return !!ans && k < ans.links.length && compareLink(p, ans, k, { e: v }).e === 'same';
+    }
+    if (row.der.status === 'ok') return true;
+    if (row.der.status !== 'wait' || !String(merged[k].e || '').trim()) return false;
+    const rows = chainRows(p, links.length);
+    return derStandalone(p, merged[k].e, v, rows[k].in, [], null);
+  }
+
+  const GUIDED_SCHEMA_FILL = { type: 'object', properties: { value: { type: 'string' }, hint: { type: 'string' } }, required: ['value', 'hint'], additionalProperties: false };
+
+  /** Сообщения для ИИ в «Шаблоне»: field — 'e' | 'd', mode — 'hint' | 'fill', ref — эталон тренажёра (или null). */
+  function guidedMessages(p, links, k, field, mode, ref, prev, lang = 'ru') {
+    const rows = chainRows(p, links.length);
+    const r = checkChain(p, links, lang);
+    const st = (x) => (x.status === 'ok' ? 'correct' : x.status === 'empty' ? 'empty' : x.status === 'wait' ? 'not checked yet' : 'WRONG' + (x.msg ? ' (' + x.msg + ')' : ''));
+    const q = (v) => '`' + (String(v || '').trim() || '…') + '`';
+    const dl = (row) => (row.partial ? '∂' : 'd') + row.out + '/' + (row.partial ? '∂' : 'd') + row.in;
+    const list = rows.map((row, i) => (i + 1) + ') ' + row.out + ' = ' + q(links[i].e) + ' (written in terms of ' + row.vars.join(', ') + ') — ' + st(r.rows[i].link) +
+      '; ' + dl(row) + ' = ' + q(links[i].d) + ' — ' + st(r.rows[i].der) + (i === k ? '   ← THIS LINK' : ''));
+    const row = rows[k];
+    const what = field === 'e' ? 'the expression of link ' + (k + 1) + ' (' + row.out + ' in terms of ' + row.in + ')' : 'the derivative ' + dl(row) + ' of link ' + (k + 1);
+    const sys = [
+      'You are the tutor of the “Chain rule” practice page. In the template mode the letters are fixed: the top link is the function ' + rows[0].out + ' written in terms of ' + rows[0].in + ',',
+      'every next link defines the previous letter in terms of its own letter, the bottom link is written in terms of ' + p.wrt + '. Next to each link the student writes its derivative',
+      'with respect to the link’s own variable, in terms of that variable (the links are substituted back when the chain is assembled).',
+      'Formula syntax of the page: ^ power, * multiplication (may be omitted), sqrt(…), e^(…), ln(…), sin(…), cos(…), tan(…), arctan(…), sigma(…); decimal point.',
+      'Answer only with JSON following the schema. Write every text for the student in ' + FREE_LANG[lang] + ', addressing them politely; formulas in text go in $…$ (TeX).',
+    ].join(' ');
+    const user = [
+      'Function: $' + p.fn.name + '(' + p.fn.args.join(', ') + ') = ' + (p.fn.tex || p.fn.expr) + '$ (page syntax: `' + p.fn.expr + '`), differentiate with respect to ' + p.wrt + '.',
+      'The student’s chain (marks are the page’s checks):',
+      list.join('\n'),
+      ref ? 'Reference checked by the page (use it to be accurate' + (mode === 'hint' ? ', but do NOT reveal it' : '') + '): `' + ref + '`.' : 'The page has no reference here: work it out yourself carefully.',
+      mode === 'hint'
+        ? 'Task: give a hint for ' + what + ': one or two sentences that lead the student to the next step without giving the ready answer. If the student’s entry there is wrong, say what exactly is wrong.' +
+          (prev && prev.length ? ' Hints already shown: ' + prev.map((h) => '«' + h + '»').join(' ') + ' — give the next, more specific one (still without the ready answer).' : '')
+        : 'Task: fill ' + what + '. In value write only the right-hand side in page syntax, using only ' + row.vars.join(', ') + '. In hint write one sentence explaining what you filled and why.',
+    ].join('\n');
+    return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+  }
+
   /* ИИ-помощь в свободной цепочке: запрос и схема ответа */
   const FREE_LANG = { ru: 'Russian', en: 'English', uz: 'Uzbek (Latin script)' };
   const FREE_FIELDS = { n: 'letter of the link', e: 'expression of the link', l: 'derivative notation (like dh/du)', d: 'derivative of the link' };
@@ -2701,7 +2792,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -3645,6 +3736,48 @@
       return el;
     }
 
+    /* ---- помощь у полей цепочки (оба режима): кнопки, разбор ответа ИИ, журнал подсказок, «ИИ думает…» ---- */
+    // объявления функций (не const): панели цепочки строятся раньше, чем выполнение доходит до этого места
+    function helpBtn(cls, ic, label, title, onClick) {
+      const b = H('button', { type: 'button', class: cls, title, 'aria-label': title }, icon(ic), label ? H('span', null, label) : null);
+      b.addEventListener('mousedown', (e) => e.preventDefault()); // фокус остаётся в поле
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function parseAiObj(text) {
+      let s = String(text || '').trim();
+      const a = s.indexOf('{');
+      const b = s.lastIndexOf('}');
+      if (a >= 0 && b > a) s = s.slice(a, b + 1);
+      const j = JSON.parse(s);
+      if (!j || typeof j !== 'object') throw new SyntaxError('not an object');
+      return j;
+    }
+    /** Запись журнала помощи: источник (ИИ или тренажёр), к чему она, пояснение и текст; × убирает запись. */
+    function helpLogItem(it, onClose, extra) {
+      const head = H('div', { class: 'tr-fitem-h' },
+        it.src ? H('span', { class: 'tr-src', 'data-src': it.src }, it.src === 'ai' ? icon('chip') : null, it.src === 'ai' ? W.fSrcAi : W.fSrcPage) : null,
+        H('span', null, W.fAbout(it.about)));
+      const close = H('button', { type: 'button', class: 'icon-btn tr-fitem-x', title: W.freeRemove, 'aria-label': W.freeRemove }, icon('close'));
+      close.addEventListener('click', onClose);
+      const body = [];
+      if (it.note) body.push(H('p', { class: 'tr-fitem-note' }, it.note));
+      if (it.text) body.push(it.src === 'ai' ? H('div', { class: 'tr-fitem-t' }, MC.md.toElement(it.text)) : mathText('p', { class: 'tr-fitem-t' }, it.text));
+      if (extra) body.push(extra);
+      return H('div', { class: 'tr-fitem', 'data-kind': it.kind }, H('div', { class: 'tr-fitem-top' }, head, close), ...body);
+    }
+    function waitBox(ctrl) {
+      const stop = H('button', { type: 'button', class: 'tr-link small' }, W.fCancel);
+      stop.addEventListener('click', () => ctrl.abort());
+      return H('div', { class: 'tr-fwait' }, H('span', { class: 'tr-spin', 'aria-hidden': 'true' }), H('span', null, W.fBusy), stop);
+    }
+    /** Подсветить поле, которое только что заполнили. */
+    function flash(inp) {
+      inp.classList.remove('tr-filled');
+      void inp.offsetWidth;
+      inp.classList.add('tr-filled');
+    }
+
     function guidedChain() {
       const links = st.chain.links;
       const el = H('div', { class: 'tr-chain-guided' });
@@ -3679,7 +3812,105 @@
         st.help[kind][k] = val;
         save();
       };
-      const local = (t) => (lang === 'en' ? t : t.replace(/(\d)\.(\d)/g, '$1,$2'));
+      const local = (t) => (lang === 'en' ? t : String(t).replace(/(\d)\.(\d)/g, '$1,$2'));
+      const aiNote = H('p', { class: 'tr-ai-note' }, icon('chip'), H('span', null, W.gAiNote));
+
+      /* ---- помощь у полей: подсказка и «заполнить» для звена и для его производной; готовит ИИ, проверяет тренажёр ---- */
+      if (!ui.guidedLog) ui.guidedLog = new WeakMap();
+      const glog = (l) => ui.guidedLog.get(l) || (ui.guidedLog.set(l, []), ui.guidedLog.get(l));
+      let busy = null;
+      function setBusy(on) {
+        el.classList.toggle('tr-free-busy', !!on);
+        el.querySelectorAll('.tr-fh-b').forEach((b) => (b.disabled = !!on));
+      }
+      function renderLog(k) {
+        const c = cells[k];
+        if (!c) return;
+        const items = glog(links[k]);
+        c.fbody.replaceChildren(...items.map((it, n) => helpLogItem(it, () => {
+          items.splice(n, 1);
+          renderLog(k);
+        })));
+        c.fbody.hidden = !items.length;
+        if (MC.math && MC.math.render) MC.math.render(c.fbody);
+      }
+      function applyField(k, f, value) {
+        links[k][f] = local(String(value || '').trim()).slice(0, 400);
+        save();
+        const c = cells[k];
+        if (c) {
+          const inp = f === 'e' ? c.li : c.di;
+          inp.value = links[k][f];
+          flash(inp);
+        }
+        refresh();
+      }
+      /** Подсказка или заполнение поля: k — звено, f — 'e' (звено) или 'd' (производная), mode — 'hint' | 'fill'. */
+      async function fieldHelp(k, f, mode) {
+        if (busy || !links[k]) return;
+        const link = links[k];
+        const about = W.fieldNames[f];
+        const items = glog(link);
+        const push = (it) => {
+          // заполненное поле больше не нуждается в своих подсказках
+          if (it.kind === 'fill') for (let i = items.length - 1; i >= 0; i--) if (items[i].about === about) items.splice(i, 1);
+          items.push(Object.assign({ about }, it));
+          if (items.length > 5) items.splice(0, items.length - 5);
+          if (cells[k] && links[k] === link) renderLog(k);
+        };
+        const ref = guidedFieldAnswer(p, links, k, f, lang);
+        const refOk = ref.status === 'ok';
+        const prev = items.filter((it) => it.kind === 'hint' && it.about === about).map((it) => it.text);
+        const ctrl = new AbortController();
+        busy = { k, ctrl };
+        setBusy(true);
+        const wait = waitBox(ctrl);
+        if (cells[k]) {
+          cells[k].fbody.append(wait);
+          cells[k].fbody.hidden = false;
+        }
+        const hinted = () => record('h', k, Math.max(1, view.h[k] || 0));
+        try {
+          if (!MC.assistant || !MC.assistant.complete) throw Object.assign(new Error('offline'), { kind: 'offline' });
+          const text = await MC.assistant.complete(guidedMessages(p, links, k, f, mode, refOk ? ref.value : null, prev, lang),
+            { jsonSchema: mode === 'fill' ? GUIDED_SCHEMA_FILL : FREE_SCHEMA_HINT, signal: ctrl.signal });
+          const j = parseAiObj(text);
+          if (!el.isConnected || links[k] !== link) return;
+          if (mode === 'hint') {
+            if (!String(j.hint || '').trim()) throw new SyntaxError('empty hint');
+            push({ kind: 'hint', src: 'ai', text: String(j.hint).trim().slice(0, 1200) });
+            hinted();
+            return;
+          }
+          const v = String(j.value || '').trim();
+          if (guidedVerify(p, links, k, f, v, lang)) {
+            applyField(k, f, v);
+            push({ kind: 'fill', src: 'ai', text: String(j.hint || '').trim().slice(0, 600), note: W.fFieldFilled(about) });
+          } else if (refOk) {
+            applyField(k, f, ref.value);
+            push({ kind: 'fill', src: 'page', note: W.fAiWrong });
+          } else push({ kind: 'warn', text: W.fAiWrongNoRef });
+          record('a', k, 1);
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+          if (!el.isConnected || links[k] !== link) return;
+          // ИИ не ответил (не запущен, ошибка, не JSON) — работает тренажёр
+          if (!refOk) push({ kind: 'warn', text: f === 'd' ? W.gNoneD : W.gNoneE });
+          else if (mode === 'hint') {
+            push({ kind: 'hint', src: 'page', text: ref.hint, note: W.fOffline });
+            hinted();
+          } else {
+            applyField(k, f, ref.value);
+            push({ kind: 'fill', src: 'page', note: W.fOfflineFill });
+            record('a', k, 1);
+          }
+        } finally {
+          busy = null;
+          wait.remove();
+          setBusy(false);
+          if (cells[k] && links[k] === link) renderLog(k);
+        }
+      }
       function insertAll() {
         links.splice(0, links.length, ...ans.full.map((l) => ({ e: local(l.e), d: local(l.d) })));
         save();
@@ -3687,6 +3918,7 @@
         MC.ui.toast(W.helpInsertedAll);
       }
       function build() {
+        if (busy) busy.ctrl.abort();
         const rows = chainRows(p, links.length);
         ans = chainAnswer(p, links.length, lang);
         intro.replaceChildren(mathText('span', null, W.chainIntro(rows[0].in, p.wrt)));
@@ -3700,7 +3932,8 @@
           MC.math.set(de, r.dtex + ' =');
           const li = field({ vars: r.vars, lhs: r.out + ' =', value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
           const di = field({ vars: r.vars, lhs: r.dtex + ' =', value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
-          const c = { li, di, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
+          const fbody = H('div', { class: 'tr-fbody', 'aria-live': 'polite', hidden: true });
+          const c = { li, di, fbody, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
           li.addEventListener('input', () => {
             links[k].e = li.value;
             saveSoon();
@@ -3724,12 +3957,26 @@
               else refresh();
             }
           });
+          // над полем — подсказка и «заполнить» для него; невидимая копия подписи выравнивает кнопки по полю
+          const fh = (lab, f) => {
+            const ghost = lab.cloneNode(true);
+            ghost.classList.add('tr-fh-ghost');
+            ghost.setAttribute('aria-hidden', 'true');
+            const name = W.fieldNames[f];
+            return H('div', { class: 'tr-fh' }, ghost, H('span', { class: 'tr-fh-g wide' },
+              helpBtn('tr-fh-b', 'bulb', null, W.fHintField(name), () => fieldHelp(k, f, 'hint')),
+              helpBtn('tr-fh-b', 'pencil', null, W.fFillField(name), () => fieldHelp(k, f, 'fill'))), H('span', { class: 'tr-fh-sp', 'aria-hidden': 'true' }));
+          };
           const krow = H('div', { class: 'tr-crow tr-krow' },
-            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, le, li._wrap, c.lm), c.ls),
-            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di._wrap, c.dm), c.ds));
-          grid.append(...helpFor(k, r, c), krow);
+            H('div', { class: 'tr-ccell' }, fh(le, 'e'), H('div', { class: 'tr-cline' }, le, li._wrap, c.lm), c.ls),
+            H('div', { class: 'tr-ccell' }, fh(de, 'd'), H('div', { class: 'tr-cline' }, de, di._wrap, c.dm), c.ds));
+          const head = helpFor(k, r, c);
+          // без помощи по звеньям (пример — не одна цепочка) строку звена всё равно подписываем
+          if (!head.length) head.push(H('div', { class: 'tr-chelp' }, H('span', { class: 'tr-chelp-l' }, W.helpLink(k + 1))));
+          grid.append(...head, fbody, krow);
           return c;
         });
+        cells.forEach((_, k) => renderLog(k));
         add.disabled = links.length >= MAX_LINKS;
         rem.disabled = links.length <= MIN_LINKS;
         refresh();
@@ -3842,7 +4089,7 @@
         });
         showChainResult(compose, asm, r, links.some((l) => (l.e || '').trim()));
       }
-      el.append(intro, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm);
+      el.append(intro, aiNote, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm);
       build();
       return el;
     }
@@ -3940,24 +4187,9 @@
       };
 
       /* ---- помощь: подсказка и «заполнить» — к звену целиком или к одному полю; готовит ИИ, проверяет тренажёр ---- */
-      const helpBtn = (cls, ic, label, title, onClick) => {
-        const b = H('button', { type: 'button', class: cls, title, 'aria-label': title }, icon(ic), label ? H('span', null, label) : null);
-        b.addEventListener('mousedown', (e) => e.preventDefault()); // фокус остаётся в поле
-        b.addEventListener('click', onClick);
-        return b;
-      };
       function setBusy(on) {
         el.classList.toggle('tr-free-busy', !!on);
         el.querySelectorAll('.tr-fh-b, .tr-fhelp-b, .tr-free-next').forEach((b) => (b.disabled = !!on));
-      }
-      function parseObj(text) {
-        let s = String(text || '').trim();
-        const a = s.indexOf('{');
-        const b = s.lastIndexOf('}');
-        if (a >= 0 && b > a) s = s.slice(a, b + 1);
-        const j = JSON.parse(s);
-        if (!j || typeof j !== 'object') throw new SyntaxError('not an object');
-        return j;
       }
       function apply(k, values) {
         const l = links[k];
@@ -3968,9 +4200,7 @@
           Object.keys(values).forEach((f) => {
             const inp = c.inputs[f];
             inp.value = l[f];
-            inp.classList.remove('tr-filled');
-            void inp.offsetWidth;
-            inp.classList.add('tr-filled');
+            flash(inp);
           });
         }
         refresh();
@@ -4001,9 +4231,7 @@
         const ctrl = new AbortController();
         busy = { k, ctrl };
         setBusy(true);
-        const stop = H('button', { type: 'button', class: 'tr-link small' }, W.fCancel);
-        stop.addEventListener('click', () => ctrl.abort());
-        const wait = H('div', { class: 'tr-fwait' }, H('span', { class: 'tr-spin', 'aria-hidden': 'true' }), H('span', null, W.fBusy), stop);
+        const wait = waitBox(ctrl);
         if (cells[k]) cells[k].body.append(wait), (cells[k].body.hidden = false);
         const pageHint = () => {
           if (!refOk) return null;
@@ -4014,7 +4242,7 @@
         try {
           if (!MC.assistant || !MC.assistant.complete) throw Object.assign(new Error('offline'), { kind: 'offline' });
           const text = await MC.assistant.complete(freeMessages(p, links, k, field, mode, refLink, prev, lang), { jsonSchema: mode === 'fill' ? FREE_SCHEMA_FILL : FREE_SCHEMA_HINT, signal: ctrl.signal });
-          const j = parseObj(text);
+          const j = parseAiObj(text);
           if (!el.isConnected || links[k] !== link) return;
           if (mode === 'hint') {
             if (!String(j.hint || '').trim()) throw new SyntaxError('empty hint');
@@ -4056,23 +4284,15 @@
         const c = cells[k];
         const items = log(links[k]);
         c.body.replaceChildren(...items.map((it, n) => {
-          const head = H('div', { class: 'tr-fitem-h' },
-            it.src ? H('span', { class: 'tr-src', 'data-src': it.src }, it.src === 'ai' ? icon('chip') : null, it.src === 'ai' ? W.fSrcAi : W.fSrcPage) : null,
-            H('span', null, W.fAbout(it.about)));
-          const close = H('button', { type: 'button', class: 'icon-btn tr-fitem-x', title: W.freeRemove, 'aria-label': W.freeRemove }, icon('close'));
-          close.addEventListener('click', () => {
+          let extra = null;
+          if (it.remove) {
+            extra = H('button', { type: 'button', class: 'tr-link small' }, icon('close'), W.freeRemoveTitle(k + 1));
+            extra.addEventListener('click', () => remove(k));
+          }
+          return helpLogItem(it, () => {
             items.splice(n, 1);
             renderLog(k);
-          });
-          const body = [];
-          if (it.note) body.push(H('p', { class: 'tr-fitem-note' }, it.note));
-          if (it.text) body.push(it.src === 'ai' ? H('div', { class: 'tr-fitem-t' }, MC.md.toElement(it.text)) : mathText('p', { class: 'tr-fitem-t' }, it.text));
-          if (it.remove) {
-            const rb = H('button', { type: 'button', class: 'tr-link small' }, icon('close'), W.freeRemoveTitle(k + 1));
-            rb.addEventListener('click', () => remove(k));
-            body.push(rb);
-          }
-          return H('div', { class: 'tr-fitem', 'data-kind': it.kind }, H('div', { class: 'tr-fitem-top' }, head, close), ...body);
+          }, extra);
         }));
         c.body.hidden = !items.length;
         if (MC.math && MC.math.render) MC.math.render(c.body);

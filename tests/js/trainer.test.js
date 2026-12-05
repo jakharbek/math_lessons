@@ -816,3 +816,53 @@ test('свободная цепочка: помощь снимает звёзд�
   assert.deepEqual(back.store.problems[0].st.helpFree, { h: 2, a: 1 });
   assert.equal(T.retryState(p.st).helpFree, undefined, '«Решить заново» начинает с чистого счёта');
 });
+
+test('«Шаблон»: эталон поля — звено из ответа, производная — от звена ученика; проверка того, что вписал ИИ', () => {
+  const p = bankBy('l1-sqrt-square');
+  const empty = [{ e: '', d: '' }, { e: '', d: '' }];
+  const e0 = T.guidedFieldAnswer(p, empty, 0, 'e', 'ru');
+  assert.equal(e0.status, 'ok');
+  assert.equal(e0.value, 'sqrt(u)');
+  assert.match(e0.hint, /последним/);
+  assert.equal(T.guidedFieldAnswer(p, empty, 1, 'e', 'ru').value, 'x^2 + 1');
+  assert.equal(T.guidedFieldAnswer(p, empty, 0, 'd', 'ru').value, '1/(2sqrt(u))', 'звена нет — производная из ответа');
+  // ученик записал звено иначе — производная его звена, подсказка общая
+  const mine = [{ e: 'u^(1/2)', d: '' }, { e: '', d: '' }];
+  const d0 = T.guidedFieldAnswer(p, mine, 0, 'd', 'ru');
+  assert.ok(T.guidedVerify(p, mine, 0, 'd', d0.value, 'ru'), 'производная звена ученика проходит проверку: ' + d0.value);
+  // проверка вписанного: верное звено и производная — да, неверные — нет
+  assert.ok(T.guidedVerify(p, empty, 0, 'e', 'sqrt(u)', 'ru'));
+  assert.ok(T.guidedVerify(p, empty, 0, 'e', 'u^0.5', 'ru'), 'равносильная запись');
+  assert.ok(!T.guidedVerify(p, empty, 0, 'e', 'sqrt(x)', 'ru'), 'не через свою переменную');
+  assert.ok(!T.guidedVerify(p, empty, 0, 'e', 'u^2', 'ru'), 'не то звено');
+  assert.ok(T.guidedVerify(p, [{ e: 'sqrt(u)', d: '' }, { e: '', d: '' }], 0, 'd', '1/(2sqrt(u))', 'ru'), 'звенья ниже не записаны — производная сама по себе');
+  assert.ok(!T.guidedVerify(p, [{ e: 'sqrt(u)', d: '' }, { e: '', d: '' }], 0, 'd', '1/sqrt(u)', 'ru'));
+  assert.ok(T.guidedVerify(p, [{ e: 'sqrt(u)', d: '' }, { e: 'x^2+1', d: '' }], 1, 'd', '2x', 'ru'));
+  assert.ok(!T.guidedVerify(p, empty, 0, 'd', '', 'ru'));
+  // пример не цепочка: звено без эталона; производную тренажёр берёт от звена ученика
+  const mixed = T.bankProblems('ru').find((q) => !T.chainAnswer(q, 2, 'ru') && T.chainWhyNot(q) === 'mixed');
+  if (mixed) assert.equal(T.guidedFieldAnswer(mixed, empty, 0, 'e', 'ru').status, 'none');
+});
+
+test('«Шаблон»: запрос к ИИ о поле — цепочка ученика с отметками, эталон не раскрывается в подсказке', () => {
+  const p = bankBy('l1-sqrt-square');
+  const links = [{ e: 'sqrt(u)', d: '1/sqrt(u)' }, { e: 'x^2+1', d: '' }];
+  const hint = T.guidedMessages(p, links, 0, 'd', 'hint', '1/(2sqrt(u))', ['Подумайте о таблице.'], 'ru');
+  assert.equal(hint.length, 2);
+  assert.match(hint[0].content, /template mode/);
+  assert.match(hint[0].content, /Russian/);
+  assert.match(hint[1].content, /f = `sqrt\(u\)`/);
+  assert.match(hint[1].content, /df\/du = `1\/sqrt\(u\)` — WRONG/);
+  assert.match(hint[1].content, /THIS LINK/);
+  assert.match(hint[1].content, /do NOT reveal/);
+  assert.match(hint[1].content, /Hints already shown/);
+  const fill = T.guidedMessages(p, links, 1, 'e', 'fill', 'x^2 + 1', [], 'uz');
+  assert.match(fill[0].content, /Uzbek/);
+  assert.match(fill[1].content, /Task: fill the expression of link 2/);
+  assert.match(fill[1].content, /using only x/);
+  assert.deepEqual(T.GUIDED_SCHEMA_FILL.required, ['value', 'hint']);
+  for (const L of LANGS) {
+    const W = T.STR[L].work;
+    for (const k of ['gAiNote', 'gNoneE', 'gNoneD']) assert.ok(W[k] && (L === 'ru' || !/[а-яё]/i.test(W[k])), L + ' ' + k);
+  }
+});
