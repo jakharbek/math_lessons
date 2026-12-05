@@ -1427,7 +1427,7 @@
   /** Кнопка «Подсказка» у каждой задачи: в чат уходит условие (без решения). */
   function exerciseHints() {
     for (const ex of state.main.querySelectorAll('.exercise')) {
-      const btn = H('button', { type: 'button', class: 'assistant-hint-btn', title: T.hintTitle }, icon('spark'), T.hintBtn);
+      const btn = H('button', { type: 'button', class: 'assistant-hint-btn', title: T.hintTitle }, icon('bulb'), T.hintBtn);
       btn.addEventListener('click', () => {
         const statement = ex.cloneNode(true);
         statement.querySelectorAll('details, .env-head, .assistant-hint-btn').forEach((n) => n.remove());
@@ -1454,7 +1454,7 @@
     state.turns = loadTurns();
 
     // кнопка у выделенного текста
-    el.ask = H('button', { type: 'button', class: 'assistant-ask', hidden: true, title: T.askTitle }, icon('spark'), H('span', null, T.ask));
+    el.ask = H('button', { type: 'button', class: 'assistant-ask', hidden: true, title: T.askTitle }, icon('chat'), H('span', null, T.ask));
     el.ask.addEventListener('mousedown', (e) => e.preventDefault()); // не сбрасывать выделение
     el.ask.addEventListener('click', () => {
       const s = currentSelection();
@@ -1464,7 +1464,7 @@
     watchSelection();
 
     // кнопка в шапке — перед переключателем темы
-    el.toggle = H('button', { type: 'button', class: 'icon-btn assistant-toggle', 'aria-label': T.toggle, 'aria-pressed': 'false', title: T.toggleTitle }, icon('spark'), H('span', { class: 'lbl' }, T.ask));
+    el.toggle = H('button', { type: 'button', class: 'icon-btn assistant-toggle', 'aria-label': T.toggle, 'aria-pressed': 'false', title: T.toggleTitle }, icon('chat'), H('span', { class: 'lbl' }, T.ask));
     el.toggle.addEventListener('click', () => (state.open ? close() : open(null)));
     const theme = doc.querySelector('.site-header .theme-btn');
     if (theme) theme.before(el.toggle);
