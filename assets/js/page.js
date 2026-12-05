@@ -127,7 +127,7 @@
         { class: 'lesson-meta rise' },
         H('span', null, icon('clock'), T.minutes(lesson.minutes)),
         H('span', null, lvl, T.level(LEVELS[lesson.level])),
-        H('span', { class: 'kbd-hint' }, icon('spark'), T.kbdHint[0], H('kbd', null, 'Alt'), '+', H('kbd', null, 'I'), T.kbdHint[1])
+        H('span', { class: 'kbd-hint' }, icon('chat'), T.kbdHint[0], H('kbd', null, 'Alt'), '+', H('kbd', null, 'I'), T.kbdHint[1])
       ),
       goals
     );

@@ -2941,7 +2941,7 @@
       H('summary', null, icon('settings'), T.lPrompt),
       H('div', { class: 'tr-prompt-body' }, ui.promptNote, ui.prompt, H('div', { class: 'tr-prompt-foot' }, rebuild), sys));
 
-    ui.orderBtn = MC.ui.button(T.order, { kind: 'primary', icon: 'spark' });
+    ui.orderBtn = MC.ui.button(T.order, { kind: 'primary', icon: 'plus' });
     ui.orderBtn.addEventListener('click', () => orderAI());
     ui.bankBtn = MC.ui.button(T.fromBank, {});
     ui.bankBtn.addEventListener('click', () => fromBank());
@@ -2956,7 +2956,7 @@
 
     // свёрнутый вид: строка с настройками заказа и кнопками — когда примеры уже есть
     ui.orderMini = H('div', { class: 'tr-order-mini' });
-    ui.miniOrder = MC.ui.button(F.orderMore, { kind: 'primary', icon: 'spark', small: true });
+    ui.miniOrder = MC.ui.button(F.orderMore, { kind: 'primary', icon: 'plus', small: true });
     ui.miniOrder.addEventListener('click', () => orderAI());
     ui.miniBank = MC.ui.button(F.orderBank, { small: true });
     ui.miniBank.addEventListener('click', () => fromBank());
@@ -3189,7 +3189,7 @@
   }
 
   function offlineCard(o) {
-    const how = MC.ui.button(T.offHow, { small: true, icon: 'spark' });
+    const how = MC.ui.button(T.offHow, { small: true, icon: 'settings' });
     how.addEventListener('click', () => MC.assistant.open(null));
     const bank = MC.ui.button(T.offBank, { small: true, kind: 'primary' });
     bank.addEventListener('click', () => fromBank(o));
@@ -3576,7 +3576,7 @@
         if (on && panels[k]._onShow) panels[k]._onShow();
       });
     }
-    const askWork = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), W.askWork);
+    const askWork = H('button', { type: 'button', class: 'tr-link' }, icon('chat'), W.askWork);
     askWork.addEventListener('click', () => askTutor(W.askWorkText));
     work.append(H('div', { class: 'tr-work-head' }, H('strong', { class: 'tr-work-title' }, W.title), tablist, toggle),
       panels.chain, panels.lines, panels.notes, H('div', { class: 'tr-work-foot' }, askWork));
@@ -3746,7 +3746,7 @@
         }
         const a = ans.links[k];
         const body = H('div', { class: 'tr-chelp-body', id: 'tr-chelp-' + k, 'aria-live': 'polite' });
-        const hb = H('button', { type: 'button', class: 'tr-link tr-chelp-hint', title: W.helpHintTitle, 'aria-controls': body.id }, icon('spark'), H('span'));
+        const hb = H('button', { type: 'button', class: 'tr-link tr-chelp-hint', title: W.helpHintTitle, 'aria-controls': body.id }, icon('bulb'), H('span'));
         const ab = H('button', { type: 'button', class: 'tr-link tr-chelp-ans', title: W.helpAnswerTitle, 'aria-controls': body.id }, icon('book'), H('span'));
         // карточка ответа: слева вариант ученика (обновляет refresh), справа ответ
         const row = (lhs, tex) => {
@@ -3855,14 +3855,14 @@
       const links = st.chain.free;
       const el = H('div', { class: 'tr-chain-free' });
       const intro = H('div', { class: 'tr-note-small' }, mathText('span', null, W.freeIntro(p.fn.name, p.wrt)));
-      const aiNote = H('p', { class: 'tr-ai-note' }, icon('spark'), H('span', null, W.fAiNote));
+      const aiNote = H('p', { class: 'tr-ai-note' }, icon('chip'), H('span', null, W.fAiNote));
       const empty = H('p', { class: 'tr-free-empty' }, W.freeEmpty);
       const list = H('div', { class: 'tr-chain' });
       const compose = H('div', { class: 'tr-compose', 'aria-live': 'polite' });
       const asm = H('div', { class: 'tr-asm', 'aria-live': 'polite' });
       const alertBox = H('div', { class: 'tr-free-alert', role: 'status', hidden: true });
       const add = H('button', { type: 'button', class: 'tr-link tr-free-add' }, icon('plus'), W.addLink);
-      const next = H('button', { type: 'button', class: 'tr-link tr-free-next', title: W.fNextTitle }, icon('wand'), W.fNext);
+      const next = H('button', { type: 'button', class: 'tr-link tr-free-next', title: W.fNextTitle }, icon('plus'), W.fNext);
       const clear = H('button', { type: 'button', class: 'tr-link tr-free-clear' }, icon('close'), W.freeClear);
       const refreshSoon = MC.util.debounce(refresh, 120);
       const blank = () => ({ n: '', e: '', l: '', d: '' });
@@ -4057,7 +4057,7 @@
         const items = log(links[k]);
         c.body.replaceChildren(...items.map((it, n) => {
           const head = H('div', { class: 'tr-fitem-h' },
-            it.src ? H('span', { class: 'tr-src', 'data-src': it.src }, it.src === 'ai' ? icon('spark') : null, it.src === 'ai' ? W.fSrcAi : W.fSrcPage) : null,
+            it.src ? H('span', { class: 'tr-src', 'data-src': it.src }, it.src === 'ai' ? icon('chip') : null, it.src === 'ai' ? W.fSrcAi : W.fSrcPage) : null,
             H('span', null, W.fAbout(it.about)));
           const close = H('button', { type: 'button', class: 'icon-btn tr-fitem-x', title: W.freeRemove, 'aria-label': W.freeRemove }, icon('close'));
           close.addEventListener('click', () => {
@@ -4109,11 +4109,11 @@
           const del = H('button', { type: 'button', class: 'tr-link tr-free-del', title: W.freeRemoveTitle(k + 1) }, icon('close'), H('span', null, W.freeRemove));
           del.addEventListener('click', () => remove(k));
           const hintL = helpBtn('tr-link tr-fhelp-b', 'bulb', W.fHint, W.fHintTitle(k + 1), () => help(k, null, 'hint'));
-          const fillL = helpBtn('tr-link tr-fhelp-b', 'wand', W.fFill, W.fFillTitle(k + 1), () => help(k, null, 'fill'));
+          const fillL = helpBtn('tr-link tr-fhelp-b', 'pencil', W.fFill, W.fFillTitle(k + 1), () => help(k, null, 'fill'));
           // над каждым полем — подсказка и «заполнить» для него
           const grp = (f, cls) => H('span', { class: 'tr-fh-g ' + cls },
             helpBtn('tr-fh-b', 'bulb', null, W.fHintField(W.fieldNames[f]), () => help(k, f, 'hint')),
-            helpBtn('tr-fh-b', 'wand', null, W.fFillField(W.fieldNames[f]), () => help(k, f, 'fill')));
+            helpBtn('tr-fh-b', 'pencil', null, W.fFillField(W.fieldNames[f]), () => help(k, f, 'fill')));
           const gap = (cls) => H('span', { class: cls, 'aria-hidden': 'true' }, cls === 'tr-feq' ? '=' : '');
           const fh1 = H('div', { class: 'tr-fh' }, grp('n', 'n'), gap('tr-feq'), grp('e', 'wide'), gap('tr-fh-sp'));
           const fh2 = H('div', { class: 'tr-fh' }, grp('l', 'l'), gap('tr-feq'), grp('d', 'wide'), gap('tr-fh-sp'));
@@ -4511,7 +4511,7 @@
       else if (res.hint === 'undefined') parts.push(H('span', null, T.fbUndefined));
       else if (res.valueWrong) parts.push(H('span', null, T.wrongValue));
       else if (res.at) parts.push(H('span', null, T.wrongAt(pointText(res.at.point, p.fn.args, lang), fmtNum(res.at.a, lang, 4), fmtNum(res.at.b, lang, 4))));
-      const why = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), T.askWhy);
+      const why = H('button', { type: 'button', class: 'tr-link' }, icon('chat'), T.askWhy);
       why.addEventListener('click', () => askTutor(T.askWhyText(st.last ? st.last.input : input.value.trim())));
       // график: ваш ответ и верная производная (не для «значения в точке»)
       const said = st.last ? st.last.input : input.value.trim();
@@ -4590,7 +4590,7 @@
       }
       ladder.replaceChildren();
       if (!done && (st.hints || 0) < hints.length) {
-        const b = H('button', { type: 'button', class: 'tr-step' }, icon('spark'), T.hintBtn((st.hints || 0) + 1, hints.length));
+        const b = H('button', { type: 'button', class: 'tr-step' }, icon('bulb'), T.hintBtn((st.hints || 0) + 1, hints.length));
         b.addEventListener('click', () => {
           st.hints = (st.hints || 0) + 1;
           save();
@@ -4629,7 +4629,7 @@
     renderLadder();
 
     // наставник и навигация
-    const tutor = MC.ui.button(T.askTutor, { icon: 'spark', small: true, title: T.askTutorTitle });
+    const tutor = MC.ui.button(T.askTutor, { icon: 'chat', small: true, title: T.askTutorTitle });
     tutor.addEventListener('click', () => MC.assistant.open(quoteFor(p)));
     const prev = H('button', { type: 'button', class: 'icon-btn', title: T.prev, 'aria-label': T.prev, disabled: i <= 0 ? true : null }, icon('back'));
     prev.addEventListener('click', () => i > 0 && select(store.problems[i - 1].id));
