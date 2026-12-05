@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/dtable.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const T = MC.trainer.chainRule._pure;
 const BANK = MC.trainerBank['chain-rule'];
@@ -186,10 +186,10 @@ test('программа курса: тренажёр зарегистриров
     assert.equal(s.math, ru.math, L + ': формулы');
     assert.ok(!/[а-яё]/i.test(html), L + ': кириллица на странице');
     assert.match(html, /data-root="\.\.\/\.\.\/\.\.\/"/);
-    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
+    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/dtable\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
   }
   // редактор формулы подключён на всех трёх страницах раньше тренажёра
-  assert.match(read(files.ru), /data-scripts="\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,trainer\.js"/);
+  assert.match(read(files.ru), /data-scripts="\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,dtable\.js,trainer\.js"/);
   const n = String(BANK.length);
   for (const f of Object.values(files)) assert.ok(read(f).includes(' ' + n + ' '), f + ': число примеров набора — ' + n);
 });
@@ -908,7 +908,8 @@ test('«Проверить поле»: вердикт тренажёра с до
 
 test('таблица производных: каждая строка верна численно, вставка по переменной и вместо выражения, TeX на трёх языках', () => {
   const E = MC.expr;
-  assert.equal(T.DERIV_ROWS.length, 22);
+  assert.equal(T.DERIV_ROWS.length, 27);
+  assert.equal(T.DERIV_RULES.length, 14);
   const ids = new Set();
   for (const r of T.DERIV_ROWS) {
     assert.ok(!ids.has(r.id), 'повтор ' + r.id);
@@ -932,7 +933,7 @@ test('таблица производных: каждая строка верн�
       assert.ok(n >= 4, r.id + ': мало точек');
     }
     for (const L of LANGS) {
-      for (const t of [r.ft, r.dt]) assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH)\b/.test(T.derivTex(t, 'u', L)), r.id + ' ' + L);
+      for (const t of [r.ft, r.dt]) assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)\b/.test(T.derivTex(t, 'u', L)), r.id + ' ' + L);
     }
   }
   const row = (id) => T.DERIV_ROWS.find((r) => r.id === id);
@@ -948,16 +949,76 @@ test('таблица производных: каждая строка верн�
   assert.equal(T.derivInsert(row('loga'), 'd', 'u', { a: 2 }), '1/(u*ln(2))');
   assert.match(T.derivTex(row('tan').ft, 'u', 'ru'), /operatorname\{tg\}/);
   assert.match(T.derivTex(row('tan').ft, 'u', 'en'), /\\tan/);
-  assert.deepEqual(T.derivFilter('корень').map((r) => r.id), ['sqrt']);
+  assert.deepEqual(T.derivFilter('корень').map((r) => r.id), ['sqrt', 'cbrt']);
+  assert.deepEqual(T.derivFilter('кубический корень').map((r) => r.id), ['cbrt']);
   assert.deepEqual(T.derivFilter('sigmoid').map((r) => r.id), ['sigma']);
-  assert.equal(T.derivFilter('').length, 22);
+  assert.equal(T.derivFilter('').length, 27);
+  assert.deepEqual(T.derivFilter('cosec').map((r) => r.id), ['csc']);
+  assert.deepEqual(T.derivRuleFilter('произведение').map((r) => r.id), ['prod', 'prod3']);
+  assert.equal(T.derivRuleFilter('').length, 14);
+  assert.match(T.derivTex(row('csc').ft, 'x', 'ru'), /cosec/);
+  assert.match(T.derivTex(row('csc').ft, 'x', 'en'), /\\csc/);
+  assert.equal(T.PREF_DEFAULTS.dtDesc, true);
   assert.equal(T.PREF_DEFAULTS.dtable, false);
   for (const L of LANGS) {
     const F = T.STR[L].flow;
-    for (const k of ['dtBtn', 'dtBtnTitle', 'dtTitle', 'dtSearch', 'dtInto', 'dtNoField', 'dtSel', 'dtHint', 'dtColF', 'dtColD', 'dtColDom', 'dtInsF', 'dtInsD', 'dtParamBad', 'dtNone', 'dtArgNote']) assert.ok(F[k], L + ': ' + k);
+    for (const k of ['dtBtn', 'dtBtnTitle', 'dtTitle', 'dtSearch', 'dtInto', 'dtNoField', 'dtSel', 'dtHint', 'dtColF', 'dtColD', 'dtColDom', 'dtInsF', 'dtInsD', 'dtParamBad', 'dtNone', 'dtArgNote', 'dtDesc', 'dtDescTitle', 'dtWhen', 'dtHow', 'dtEx', 'dtAbout']) assert.ok(F[k], L + ': ' + k);
     for (const g of T.DERIV_GROUPS.concat('rules')) assert.ok(F.dtGroups[g], L + ': ' + g);
-    for (const r of T.DERIV_RULES) assert.ok(F.dtRules[r.id], L + ': ' + r.id);
     assert.ok(F.keysList.some(([k]) => k === 'Alt + T'), L + ': Alt+T в справке');
-    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(JSON.stringify([F.dtGroups, F.dtRules, F.dtHint, F.dtArgNote, F.dtSearch, F.dtNone]) + F.dtParamBad('a') + F.dtInto('x')), L + ': без кириллицы');
+    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(JSON.stringify([F.dtGroups, F.dtHint, F.dtArgNote, F.dtSearch, F.dtNone, F.dtDesc, F.dtDescTitle, F.dtWhen, F.dtHow, F.dtEx]) + F.dtParamBad('a') + F.dtInto('x')), L + ': без кириллицы');
   }
+});
+
+test('таблица производных: у каждой строки и правила описание на трёх языках и 2–3 верных примера', () => {
+  const E = MC.expr;
+  const D = MC.trainerDTable;
+  assert.equal(T.DERIV_ROWS, D.rows);
+  const ids = new Set();
+  for (const r of T.DERIV_RULES) {
+    assert.ok(!ids.has(r.id), 'повтор правила ' + r.id);
+    ids.add(r.id);
+    for (const L of LANGS) {
+      assert.ok(r.name && r.name[L], r.id + ': название ' + L);
+      assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)\b/.test(T.derivTex(r.t, 'x', L)), r.id + ' ' + L);
+    }
+  }
+  for (const r of T.DERIV_ROWS.concat(T.DERIV_RULES)) {
+    for (const L of LANGS) {
+      const a = r.about && r.about[L];
+      assert.ok(Array.isArray(a) && a.length === 3 && a.every((t) => typeof t === 'string' && t.length > 20), r.id + ': описание ' + L);
+      // формулы в тексте: $…$ парные, обозначения функций заменяются
+      for (const t of a) {
+        assert.equal((t.match(/\$/g) || []).length % 2, 0, r.id + ' ' + L + ': непарный $ в «' + t + '»');
+        assert.ok(!/\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)\b/.test(T.derivTex(t, 'x', L)), r.id + ' ' + L);
+      }
+      if (L !== 'ru') assert.ok(!/[а-яё]/i.test(a.join(' ') + (r.name ? r.name[L] : '')), r.id + ' ' + L + ': без кириллицы');
+    }
+    assert.ok(r.ex && r.ex.length >= 2 && r.ex.length <= 3, r.id + ': 2–3 примера');
+    for (const e of r.ex) {
+      const vars = e.vars || ['x'];
+      const wrt = e.wrt || 'x';
+      const cf = E.compile(e.f, vars);
+      const cd = E.compile(e.d, vars);
+      assert.ok(cf.ok && cd.ok, r.id + ': ' + e.f + ' / ' + e.d);
+      let n = 0;
+      for (const x of [0.11, 0.23, 0.37, 0.52, 0.66, 0.81, 1.3, 2.1, -0.4, -0.7]) {
+        const s = {};
+        vars.forEach((v, i) => (s[v] = v === wrt ? x : 0.7 + 0.45 * i));
+        const num = E.derivative(cf.eval, s, wrt);
+        const g = cd.eval(s);
+        if (!E.finite(num) || !E.finite(g)) continue;
+        n++;
+        assert.ok(E.close(num, g, 1e-5), r.id + ': (' + e.f + ")' при " + wrt + ' = ' + x + ': ' + num + ' ≠ ' + g);
+      }
+      assert.ok(n >= 4, r.id + ': ' + e.f + ' — мало точек');
+      for (const L of LANGS) {
+        const tex = T.derivExample(e, L);
+        assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)\b/.test(tex), r.id + ' ' + L + ': ' + tex);
+        assert.ok(tex.includes(T.derivTex(e.dt, 'x', L)), r.id + ': ответ в записи примера');
+      }
+    }
+  }
+  assert.equal(T.derivExample({ ft: 'x^{5}', dt: '5x^{4}' }, 'ru'), "\\bigl(x^{5}\\bigr)' = 5x^{4}");
+  assert.match(T.derivExample({ ft: 'x^{2}y', dt: '2xy', p: true }, 'en'), /^\\dfrac\{\\partial\}\{\\partial x\}/);
+  assert.match(T.derivExample({ ft: 'a = b', st: 'c', dt: 'd' }, 'ru'), /Rightarrow\\; \\bigl\(b\\bigr\)' = c = d$/);
 });

@@ -422,8 +422,18 @@ try {
   await du.focus();
   await page.keyboard.press('Alt+t');
   await page.waitForSelector(chain + ' .tr-dt:not([hidden]) .tr-dt-row .katex');
-  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 22, 'в таблице 22 производные');
-  assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 5, 'и 5 правил');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 27, 'в таблице 27 производных');
+  assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 14, 'и 14 правил');
+  // перед каждой строкой и правилом — описание с примерами (формулы отрисованы)
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 41, 'описание у каждой строки и правила');
+  assert.equal(await page.locator(chain + ' .tr-dt-about[data-for="sin"] + .tr-dt-row[data-id="sin"]').count(), 1, 'описание стоит перед строкой');
+  assert.equal(await page.locator(chain + ' .tr-dt-about[data-for="chain"] .tr-dt-ex li .katex').count(), 3, 'примеры цепного правила — формулами');
+  assert.match(await page.textContent(chain + ' .tr-dt-about[data-for="sin"]'), /Когда применять\..*Как\..*Примеры:/s);
+  await page.click(chain + ' .tr-dt-desc');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 0, '«Описания» скрывает описания');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 27, 'строки остаются');
+  await page.click(chain + ' .tr-dt-desc');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 41, 'и показывает снова');
   assert.match(await page.textContent(chain + ' .tr-dt-meta'), /Вставка в поле: Его производная: du\/dx/);
   await page.click(chain + ' .tr-dt-row[data-id="sin"] .tr-dt-cell[data-side="d"]');
   assert.equal(await du.inputValue(), 'cos(x)', 'производная встала в поле с курсором');
@@ -433,7 +443,10 @@ try {
   await page.click(chain + ' .tr-dt-row[data-id="sin"] .tr-dt-cell[data-side="f"]');
   assert.equal(await du.inputValue(), 'sin(3x)', 'выделенное подставлено вместо переменной');
   await page.fill(chain + ' .tr-dt-search', 'корень');
-  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 1, 'поиск по-русски');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 2, 'поиск по-русски: квадратный и кубический корень');
+  assert.equal(await page.locator(chain + ' .tr-dt-about').count(), 2, 'с описаниями');
+  await page.fill(chain + ' .tr-dt-search', 'произведение');
+  assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 2, 'поиск по правилам');
   await page.fill(chain + ' .tr-dt-search', 'степень');
   await page.locator(chain + ' .tr-dt-row[data-id="pow"] .tr-dt-p').fill('5');
   await du.fill('');
