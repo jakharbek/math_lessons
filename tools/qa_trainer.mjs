@@ -626,6 +626,25 @@ try {
   ok('по шагам: начало из «Цепочки», Enter копирует строку, шаг с ошибкой, «Что изменилось», итог, ×');
   await shot(page, 'trainer-work');
 
+  /* 3а. Анимация примера: график рисуется за точкой, затем таблица; анимация решения закрыта до решения */
+  await page.waitForSelector('.tr-anim .tr-anim-plot svg path.curve');
+  assert.equal(await page.locator('.tr-anim .tr-tab:has-text("Решение")').isDisabled(), true, '«Решение» закрыто до верного ответа');
+  assert.match(await page.textContent('.tr-anim'), /откроется после верного ответа/);
+  const seekAnim = (v) => page.evaluate((v) => { const s = document.querySelector('.tr-anim-scrub'); s.value = String(v); s.dispatchEvent(new Event('input')); }, v);
+  await seekAnim(300);
+  assert.match(await page.textContent('.tr-anim-cap'), /Точка бежит по оси/);
+  assert.equal(await page.locator('.tr-anim-table tbody tr:not(.pending)').count(), 0, 'на шаге «График» таблица ещё пуста');
+  await seekAnim(1000);
+  const exRows = await page.locator('.tr-anim-table tbody tr').count();
+  assert.ok(exRows >= 4, 'строк в таблице значений: ' + exRows);
+  assert.equal(await page.locator('.tr-anim-table tbody tr.pending').count(), 0, 'в конце видны все строки');
+  assert.match(await page.textContent('.tr-anim-cap'), /Таблица значений/);
+  await page.click('.tr-anim-chip:has-text("График")');
+  await page.waitForTimeout(400);
+  assert.ok(Number(await page.inputValue('.tr-anim-scrub')) > 0, 'шаг «График» запускает анимацию');
+  await page.click('.tr-anim-play');
+  ok('анимация примера: график за точкой, затем таблица значений; шаги, ползунок, пауза; «Решение» закрыто до решения');
+
   /* 4. Ответ */
   await page.fill('.tr-input', 'cos(3x) e^(sin(3x))');
   await page.waitForSelector('.tr-preview .katex');
@@ -654,6 +673,26 @@ try {
   assert.match(await page.textContent('.tr-fb.ok .tr-fb-next'), /Следующий пример/);
   ok('верный ответ в другой записи засчитан, пример решён; «Следующий пример» — сразу под «Верно!», Enter нажимает его');
   await shot(page, 'trainer-solved');
+  // анимация решения: звенья, касательная и график производной, таблица-проверка
+  await page.click('.tr-anim .tr-tab:has-text("Решение")');
+  await page.waitForSelector('.tr-anim-steps .katex');
+  assert.equal(await page.locator('.tr-anim-plot svg').count(), 2, 'функция с касательной и производная под ней');
+  await seekAnim(500);
+  assert.match(await page.textContent('.tr-anim-cap'), /наклон касательной/);
+  assert.match(await page.textContent('.tr-anim-read'), /наклон касательной/);
+  assert.ok(await page.locator('.tr-anim-plot svg .curve.warm').count(), 'касательная нарисована');
+  await seekAnim(1000);
+  assert.equal(await page.locator('.tr-anim-step').count(), 3, 'три звена: f = e^u, u = sin v, v = 3x');
+  const solRows = await page.locator('.tr-anim-table tbody tr').count();
+  assert.ok(solRows >= 4);
+  assert.equal(await page.locator('.tr-anim-ok').count(), solRows);
+  assert.equal(await page.locator('.tr-anim-ok.bad').count(), 0, 'в каждой строке произведение = разностной производной');
+  assert.match(await page.textContent('.tr-anim-table thead'), /Произведение.*Разностная/);
+  await shot(page, 'trainer-anim-solution');
+  await page.reload();
+  await page.waitForSelector('.tr-anim-steps .katex');
+  assert.equal(await page.getAttribute('.tr-anim .tr-tab:has-text("Решение")', 'aria-selected'), 'true', 'открытая вкладка анимации хранится');
+  ok('анимация решения: звенья и производные, касательная и график производной, таблица — произведение равно разностной производной');
 
   /* 5. Наставник видит пример и ход решения; у каждого примера свой диалог */
   await page.click('#tr-tab-notes');
@@ -787,7 +826,7 @@ try {
   await P.waitForFunction(() => document.querySelectorAll('.tr-pill').length === 6);
   assert.ok(await P.locator('.tr-phead .tr-tag.exam').count(), 'метка «Контрольная»');
   assert.ok(await P.locator('.tr-timer').count(), 'время идёт');
-  for (const sel of ['.tr-work', '.tr-step', '.tr-pfoot button:has-text("Спросить наставника")', '.tr-pfoot button:has-text("Похожий пример")']) assert.equal(await P.locator(sel).count(), 0, sel);
+  for (const sel of ['.tr-work', '.tr-anim', '.tr-step', '.tr-pfoot button:has-text("Спросить наставника")', '.tr-pfoot button:has-text("Похожий пример")']) assert.equal(await P.locator(sel).count(), 0, sel);
   await P.fill('.tr-input', '1');
   await P.press('.tr-input', 'Enter');
   await P.waitForSelector('.tr-fb.info');
@@ -825,12 +864,19 @@ try {
   assert.match(await P.textContent('.tr-msg'), /Ссылка на серию скопирована \(3 примера\)/);
   await P.click('.tr-print-btn');
   const printed = await P.evaluate(() => window.__printed);
-  assert.match(printed, /Цепное правило · 3 примера/);
-  assert.match(printed, /Ответы/);
+  assert.match(printed, /Цепное правило — разбор серии/);
+  assert.match(printed, /3 примера: с подробным разбором — 3, для самостоятельного решения — 0/);
+  assert.match(printed, /Памятка: цепное правило/);
+  for (const re of [/Шаг 1\. Раскладываем функцию на звенья/, /Шаг 2\. Производная каждого звена/, /Шаг 3\. Собираем ответ по цепному правилу/, /Почему именно так, а не иначе/, /Проверка ответа/, /Значения совпадают/])
+    assert.match(printed, re);
+  assert.equal(await P.locator('.tr-print .tr-pr-item.solved').count(), 3, 'все три разобраны — три урока-разбора');
+  assert.equal(await P.locator('.tr-print .tr-pr-answer').count(), 3, 'у каждого разбора рамка с ответом');
+  assert.doesNotMatch(printed, /undefined|NaN|\[object/);
+  assert.doesNotMatch(printed, /Ответы к задачам/, 'нерешённых нет — нет и страницы ответов');
   assert.equal(await P.locator('.tr-print').count(), 1, 'лист печати на странице до afterprint');
   await P.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   assert.equal(await P.locator('.tr-print').count(), 0, 'лист печати убран после печати');
-  ok('«Поделиться серией» копирует ссылку; «Распечатать серию» — лист с примерами и ответами');
+  ok('«Поделиться серией» копирует ссылку; «Распечатать серию» — разбор каждого решённого примера по шагам с проверкой');
   // ссылку открывают на английской странице: примеры из набора приходят на английском, предложено решать как контрольную
   const en = await newPage(link.replace(base, '').replace('trainers/', 'en/trainers/'), 'http://127.0.0.1:9', 390);
   await en.page.waitForSelector('.tr-share-in');
