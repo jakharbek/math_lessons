@@ -82,3 +82,22 @@ test('Plot3D: линии уровня лежат на уровне, шаги а�
   assert.equal(P3.ease(1), 1);
   assert.equal(P3.ease(0.5), 0.5);
 });
+
+test('граф вычислений: прямой проход даёт f, обратный — ∂f/∂x и ∂f/∂y', () => {
+  const pts = [[1, 0.6], [-0.8, -1.1], [1.3, -0.6], [0.5, -0.45], [-1.7, 1.2], [0, 0]];
+  for (const key of P.ORDER) {
+    const fn = P.SURF[key];
+    assert.ok(P.GRAPHS[key], 'граф для ' + key);
+    for (const [x, y] of pts) {
+      const G = P.graphRun(key, x, y);
+      const tol = 1e-9 * (1 + Math.abs(fn.f(x, y)));
+      assert.ok(Math.abs(G.by.f.val - fn.f(x, y)) < tol, key + ': f');
+      assert.ok(Math.abs(G.by.x.adj - fn.fx(x, y)) < 1e-9 * (1 + Math.abs(fn.fx(x, y))), key + ': ∂f/∂x');
+      assert.ok(Math.abs(G.by.y.adj - fn.fy(x, y)) < 1e-9 * (1 + Math.abs(fn.fy(x, y))), key + ': ∂f/∂y');
+      assert.equal(G.by.f.adj, 1);
+      for (const n of G.nodes) for (const id of n.in || []) assert.ok(G.by[id].col < n.col, 'рёбра идут слева направо');
+    }
+  }
+  // в «холме» x входит дважды: в x² и в множитель x · e — вклады путей складываются
+  assert.equal(P.graphRun('hill', 0.5, -0.45).by.x.out, 2);
+});
