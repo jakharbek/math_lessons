@@ -202,7 +202,11 @@ try {
   await derIn(0).fill('e^u');
   await linkIn(1).fill('sin(3x)');
   await derIn(1).fill('cos(3x)');
-  await page.waitForFunction(() => document.querySelector('#tr-panel-chain .tr-compose').dataset.s === 'ok');
+  // отметки обновляются с задержкой после ввода — ждём обе, а не только сборку цепочки
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('#tr-panel-chain .tr-crow');
+    return document.querySelector('#tr-panel-chain .tr-compose').dataset.s === 'ok' && rows[0].querySelectorAll('.tr-mark')[1].dataset.s === 'ok' && rows[1].querySelectorAll('.tr-mark')[1].dataset.s === 'bad';
+  });
   assert.equal(await markOf(0, 1).getAttribute('data-s'), 'ok');
   assert.equal(await markOf(1, 1).getAttribute('data-s'), 'bad');
   assert.match(await page.locator(chain + ' .tr-crow').nth(1).locator('.tr-csub').nth(1).textContent(), /производная звена равна/);
@@ -411,6 +415,43 @@ try {
   await gcell(1, 1).locator('.tr-field').fill(u1was);
   ok('«Проверить поле»: вердикт тренажёра с объяснением ИИ (шаги, формулы), расхождение ИИ с тренажёром — доказательство тренажёра с контрпримером, пустое поле — без ИИ');
   if (shots) await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-guided-fields-' + theme + '.png') });
+  // таблица производных: под клавиатурой у поля с курсором; вставка функции и производной, выделенное — вместо переменной
+  const du = gcell(1, 1).locator('.tr-field');
+  const duWas = await du.inputValue();
+  await du.fill('');
+  await du.focus();
+  await page.keyboard.press('Alt+t');
+  await page.waitForSelector(chain + ' .tr-dt:not([hidden]) .tr-dt-row .katex');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 22, 'в таблице 22 производные');
+  assert.equal(await page.locator(chain + ' .tr-dt-rule').count(), 5, 'и 5 правил');
+  assert.match(await page.textContent(chain + ' .tr-dt-meta'), /Вставка в поле: Его производная: du\/dx/);
+  await page.click(chain + ' .tr-dt-row[data-id="sin"] .tr-dt-cell[data-side="d"]');
+  assert.equal(await du.inputValue(), 'cos(x)', 'производная встала в поле с курсором');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Его производная: du/dx', 'курсор остался в поле');
+  await du.fill('3x');
+  await du.selectText();
+  await page.click(chain + ' .tr-dt-row[data-id="sin"] .tr-dt-cell[data-side="f"]');
+  assert.equal(await du.inputValue(), 'sin(3x)', 'выделенное подставлено вместо переменной');
+  await page.fill(chain + ' .tr-dt-search', 'корень');
+  assert.equal(await page.locator(chain + ' .tr-dt-row').count(), 1, 'поиск по-русски');
+  await page.fill(chain + ' .tr-dt-search', 'степень');
+  await page.locator(chain + ' .tr-dt-row[data-id="pow"] .tr-dt-p').fill('5');
+  await du.fill('');
+  await du.focus();
+  await page.click(chain + ' .tr-dt-row[data-id="pow"] .tr-dt-cell[data-side="d"]');
+  assert.equal(await du.inputValue(), '5x^4', 'параметр n подставлен');
+  await page.fill(chain + ' .tr-dt-search', '');
+  await page.locator(chain + ' .tr-dt-row[data-id="ax"] .tr-dt-p').fill('1');
+  await page.click(chain + ' .tr-dt-row[data-id="ax"] .tr-dt-cell[data-side="f"]');
+  assert.equal(await du.inputValue(), '5x^4', 'a = 1 не вставляется');
+  await page.waitForFunction(() => /Основание a/.test(document.body.textContent));
+  if (shots) await page.locator(chain + ' .tr-kb').screenshot({ path: path.join(shots, 'trainer-dtable-' + theme + '.png') });
+  assert.equal(await page.evaluate(() => MC.trainer.chainRule.store().prefs.dtable), true, 'открытая таблица запоминается');
+  await du.focus();
+  await page.keyboard.press('Alt+t');
+  assert.ok(await page.locator(chain + ' .tr-dt').isHidden(), 'Alt+T закрывает');
+  await du.fill(duWas);
+  ok('таблица производных: у поля с курсором (Alt+T), 22 производные и 5 правил, вставка функции и производной, выделенное вместо переменной, поиск, параметр n, неверное a не вставляется');
   await gcell(0, 1).locator('.tr-field').fill(d0was);
   ok('«Шаблон»: у каждого поля подсказка и «заполнить»; от ИИ — проверенное, неверное заменено ответом тренажёра; подсказка к производной');
 
