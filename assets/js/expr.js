@@ -38,6 +38,15 @@
   };
   const ALIAS = { tg: 'tan', ctg: 'cot', cotan: 'cot', cosec: 'csc', asin: 'arcsin', acos: 'arccos', atan: 'arctan', arctg: 'arctan', acot: 'arccot', arcctg: 'arccot', log: 'ln', sigmoid: 'sigma', 'σ': 'sigma', 'sh': 'sinh', 'ch': 'cosh', 'th': 'tanh' };
   const CONST = { pi: Math.PI, 'π': Math.PI, e: Math.E };
+  // греческие буквы-переменные в TeX: θ → \theta, Ω → \Omega (у заглавных, совпадающих с латинскими, — латинская буква)
+  const GREEK_TEX = (() => {
+    const lo = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi o pi rho sigma tau upsilon phi chi psi omega'.split(' ');
+    const up = 'A B \\Gamma \\Delta E Z H \\Theta I K \\Lambda M N \\Xi O \\Pi P \\Sigma T \\Upsilon \\Phi X \\Psi \\Omega'.split(' ');
+    const m = {};
+    'αβγδεζηθικλμνξοπρστυφχψω'.split('').forEach((c, i) => (m[c] = lo[i] === 'o' ? 'o' : '\\' + lo[i]));
+    'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'.split('').forEach((c, i) => (m[c] = up[i]));
+    return m;
+  })();
   // TeX функций: стандартные — командой, остальные — \operatorname
   const TEX_FN = {
     sin: '\\sin', cos: '\\cos', tan: '\\tan', cot: '\\cot', sec: '\\sec', csc: '\\csc',
@@ -138,8 +147,8 @@
         i += m[0].length;
         continue;
       }
-      if (/[a-zA-Zα-ωπσ_]/.test(c)) {
-        const m = /^[a-zA-Zα-ωπσ_][a-zA-Zα-ωπσ_0-9]*/.exec(s.slice(i));
+      if (/[a-zA-Zα-ωΑ-Ωπσ_]/.test(c)) {
+        const m = /^[a-zA-Zα-ωΑ-Ωπσ_][a-zA-Zα-ωΑ-Ωπσ_0-9]*/.exec(s.slice(i));
         const start = i;
         i += m[0].length;
         splitWord(m[0], start);
@@ -181,7 +190,8 @@
           p += lv.length;
           continue;
         }
-        const lower = w.toLowerCase();
+        // в нижний регистр — только латиницу: заглавная Σ — буква, а не σ (логистическая функция)
+        const lower = w.replace(/[A-Z]+/g, (c) => c.toLowerCase());
         const fn = NAMES.find((n) => lower.startsWith(n));
         if (fn) {
           out.push({ k: 'id', v: fnName(fn), pos: p, type: 'fn', raw: w.slice(0, fn.length) });
@@ -399,7 +409,7 @@
     const wrap = (x, need) => (need ? '\\left(' + T(x) + '\\right)' : T(x));
     switch (n.t) {
       case 'num': return decimal === ',' ? texNum(n).replace('.', '{,}') : texNum(n);
-      case 'var': return n.n.length > 1 ? n.n.replace(/^([a-z])(\d+)$/i, '$1_{$2}') : n.n;
+      case 'var': return n.n.length > 1 ? n.n.replace(/^([a-z])(\d+)$/i, '$1_{$2}') : GREEK_TEX[n.n] || n.n;
       case 'const': return n.n === 'pi' ? '\\pi' : 'e';
       // дробь видна и без скобок: ((4)/(1)) из записи \\frac{4}{1} — просто \\dfrac{4}{1}
       case 'paren': return n.a.t === 'div' ? T(n.a) : '\\left(' + T(n.a) + '\\right)';

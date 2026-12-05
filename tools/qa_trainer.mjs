@@ -238,12 +238,26 @@ try {
   assert.equal(await page.locator('.mc-calc-pad.fn').isVisible(), false);
   assert.equal(await page.locator('.mc-calc-pad.num').isVisible(), true, 'цифры остаются рядом');
   for (const k of ['abc-s', 'abc-i', 'abc-n', 'abc-u']) await ck(k);
-  await ck('shift');
+  await ck('abc-shift');
   assert.equal(await page.textContent('.mc-calc .mc-key[data-k="abc-q"]'), 'Q');
   await ck('abc-q');
-  await ck('shift');
+  await ck('abc-shift');
   await ck('Пробел');
   assert.equal(await page.inputValue('.mc-calc-input'), 'sinuQ ');
+  await ck('C');
+  // греческий алфавит: 24 буквы, названия в подсказке, ⇧ — заглавные; формула с θ отрисована через \theta
+  await page.click('.mc-calc-seg button[data-pad="greek"]');
+  assert.equal(await page.locator('.mc-calc-pad.gr .mc-key.let').count(), 24, 'все 24 греческие буквы');
+  assert.equal(await page.locator('.mc-calc-pad.abc').isVisible(), false);
+  assert.equal(await page.getAttribute('.mc-calc .mc-key[data-k="gr-θ"]', 'title'), 'тета');
+  for (const k of ['gr-α', 'gr-θ']) await ck(k);
+  await ck('gr-shift');
+  assert.equal(await page.textContent('.mc-calc .mc-key[data-k="gr-ω"]'), 'Ω');
+  assert.equal(await page.getAttribute('.mc-calc .mc-key[data-k="gr-ω"]', 'title'), 'омега (заглавная)');
+  await ck('gr-ω');
+  await ck('gr-shift');
+  assert.equal(await page.inputValue('.mc-calc-input'), 'αθΩ');
+  assert.match(await page.textContent('.mc-calc-msg'), /Неизвестное имя «α»/, 'не переменная поля — понятное сообщение');
   await ck('C');
   await page.click('.mc-calc-seg button[data-pad="fn"]');
   for (const k of ['sin', 'u', ')']) await ck(k);
@@ -253,6 +267,17 @@ try {
   assert.equal(await page.inputValue('.mc-calc-input'), '', 'новый черновик пуст');
   for (const k of ['3', '+', '1']) await ck(k);
   assert.equal((await page.textContent('.mc-calc-res')).trim(), '= 4');
+  // в черновике любые буквы — переменные: θ можно задать и посчитать
+  await ck('×');
+  await page.click('.mc-calc-seg button[data-pad="greek"]');
+  await ck('gr-θ');
+  await page.fill('.mc-calc-pt[data-var="θ"]', '2');
+  assert.equal((await page.textContent('.mc-calc-res')).trim(), '= 5', 'черновик: 3 + 1·θ при θ = 2');
+  await page.waitForSelector('.mc-calc-show .katex');
+  await page.click('.mc-calc-undo');
+  await page.click('.mc-calc-undo');
+  assert.equal(await page.inputValue('.mc-calc-input'), '3+1', 'отмена видна и на странице букв');
+  await page.click('.mc-calc-seg button[data-pad="fn"]');
   await page.click('.mc-tab[data-sheet="0"]');
   await ck('×');
   await page.click('.mc-chip[data-sheet="1"]');
@@ -298,7 +323,7 @@ try {
   await page.waitForSelector('dialog.mc-calc', { state: 'detached' });
   assert.equal(await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return 'calc' in s.problems.find((q) => q.id === s.cur).st; }), false);
   await li0.fill(was);
-  ok('редактор формулы: кнопка у поля, клавиатура, буквы, черновик, значение в точке, «Применить», Alt+E, Esc, «Вставить на место курсора»');
+  ok('редактор формулы: кнопка у поля, клавиатура, латинские и греческие буквы, черновик, значение в точке, «Применить», Alt+E, Esc, «Вставить на место курсора»');
   await page.waitForSelector(chain + ' .tr-asm:not([hidden]) .katex');
   await page.click(chain + ' .tr-asm button');
   const moved = await page.inputValue('.tr-input');
