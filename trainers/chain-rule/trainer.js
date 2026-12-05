@@ -169,6 +169,9 @@
         derWait: 'Сначала запишите само звено.', derWaitInner: 'Сначала запишите все звенья ниже.',
         derBad: (v, val, num, given) => 'При ' + v + ' = ' + val + ' производная звена равна ' + num + ', а ваша формула даёт ' + given + '.',
         derDomain: 'Не удаётся проверить: в точках цепочки формула не определена.',
+        layoutLabel: 'Вид', layoutCols: 'Колоночный', layoutRows: 'Строчный',
+        layoutColsTitle: 'Звено и его производная — в одной строке, рядом',
+        layoutRowsTitle: 'Звено и его производная — каждое на своей строке, одно под другим, как в тетради',
         modeLabel: 'Как записывать цепочку', modeGuided: 'Шаблон', modeFree: 'Свободно',
         modeGuidedTitle: 'Буквы звеньев и обозначения производных уже расставлены; есть подсказки и ответы по звеньям',
         modeFreeTitle: 'Пустая цепочка: сами добавляете звенья, выбираете им буквы и пишете обозначения производных',
@@ -483,6 +486,9 @@
         derWait: 'Write the link itself first.', derWaitInner: 'Write all the links below first.',
         derBad: (v, val, num, given) => 'At ' + v + ' = ' + val + ' the derivative of the link is ' + num + ', but your formula gives ' + given + '.',
         derDomain: 'Cannot check: the formula is undefined at the points of the chain.',
+        layoutLabel: 'Layout', layoutCols: 'Columns', layoutRows: 'Rows',
+        layoutColsTitle: 'Each link and its derivative side by side on one line',
+        layoutRowsTitle: 'Each link and its derivative on separate lines, one under the other, like in a notebook',
         modeLabel: 'How to write the chain', modeGuided: 'Template', modeFree: 'Free',
         modeGuidedTitle: 'Link letters and derivative notation are filled in; hints and answers for each link are available',
         modeFreeTitle: 'An empty chain: you add the links, pick their letters and write the derivative notation yourself',
@@ -797,6 +803,9 @@
         derWait: 'Avval bo‘g‘inning o‘zini yozing.', derWaitInner: 'Avval pastdagi barcha bo‘g‘inlarni yozing.',
         derBad: (v, val, num, given) => v + ' = ' + val + ' bo‘lganda bo‘g‘in hosilasi ' + num + ' ga teng, formulangiz esa ' + given + ' beradi.',
         derDomain: 'Tekshirib bo‘lmaydi: zanjir nuqtalarida formula aniqlanmagan.',
+        layoutLabel: 'Ko‘rinish', layoutCols: 'Ustunli', layoutRows: 'Qatorli',
+        layoutColsTitle: 'Bo‘g‘in va uning hosilasi — bitta qatorda, yonma-yon',
+        layoutRowsTitle: 'Bo‘g‘in va uning hosilasi — har biri alohida qatorda, biri ostida ikkinchisi, daftardagidek',
         modeLabel: 'Zanjirni qanday yozish', modeGuided: 'Andoza', modeFree: 'Erkin',
         modeGuidedTitle: 'Bo‘g‘in harflari va hosila belgilari qo‘yilgan; bo‘g‘inlar bo‘yicha maslahat va javoblar bor',
         modeFreeTitle: 'Bo‘sh zanjir: bo‘g‘inlarni o‘zingiz qo‘shasiz, ularga harf tanlaysiz va hosila belgilarini yozasiz',
@@ -3029,7 +3038,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtDesc: true };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtDesc: true, chainLayout: 'cols' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -4312,17 +4321,74 @@
       function chainMode() {
         return prefs.chainMode === 'free' ? 'free' : 'guided';
       }
-      function show() {
+      let show = function () {
         [...seg.children].forEach((b) => {
           const on = b.dataset.mode === chainMode();
           b.setAttribute('aria-checked', String(on));
           b.tabIndex = on ? 0 : -1;
         });
         body.replaceChildren(chainMode() === 'free' ? freeChain() : guidedChain());
-      }
-      el.append(H('div', { class: 'tr-chain-mode' }, H('span', { class: 'tr-chain-mode-l' }, W.modeLabel), seg), body);
+      };
+      // вид: «Колоночный» (звено и производная рядом) или «Строчный» (каждое на своей строке, как в тетради)
+      const layouts = [['cols', W.layoutCols, W.layoutColsTitle], ['rows', W.layoutRows, W.layoutRowsTitle]];
+      const lseg = H('div', { class: 'tr-seg tr-chain-seg tr-layout-seg', role: 'radiogroup', 'aria-label': W.layoutLabel }, layouts.map(([m, label, title]) => {
+        const b = H('button', { type: 'button', role: 'radio', 'data-layout': m, title, 'aria-checked': String(chainLayout() === m) }, layoutIcon(m), label);
+        b.addEventListener('click', () => {
+          if (chainLayout() === m) return;
+          prefs.chainLayout = m;
+          save();
+          show();
+        });
+        return b;
+      }));
+      lseg.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const k = (layouts.findIndex(([m]) => m === chainLayout()) + d + layouts.length) % layouts.length;
+        lseg.children[k].click();
+        lseg.children[k].focus();
+      });
+      const showMode = show;
+      show = () => {
+        [...lseg.children].forEach((b) => {
+          const on = b.dataset.layout === chainLayout();
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+        });
+        body.classList.toggle('rows', chainLayout() === 'rows');
+        showMode();
+      };
+      el.append(H('div', { class: 'tr-chain-mode' },
+        H('span', { class: 'tr-chain-opt' }, H('span', { class: 'tr-chain-mode-l' }, W.modeLabel), seg),
+        H('span', { class: 'tr-chain-opt' }, H('span', { class: 'tr-chain-mode-l' }, W.layoutLabel), lseg)), body);
       show();
       return el;
+    }
+
+    function chainLayout() {
+      return prefs.chainLayout === 'rows' ? 'rows' : 'cols';
+    }
+    /**
+     * Строки звена: «Колоночный» — одна строка, звено и производная рядом; «Строчный» — две строки, производная под
+     * звеном (у каждой своя строка .tr-krow, поэтому клавиатура формул встаёт прямо под полем с курсором).
+     */
+    function linkRows(linkCell, derCell) {
+      if (chainLayout() !== 'rows') return [H('div', { class: 'tr-crow tr-krow' }, linkCell, derCell)];
+      return [H('div', { class: 'tr-crow tr-krow one' }, linkCell), H('div', { class: 'tr-crow tr-krow one der' }, derCell)];
+    }
+    /** Значок вида: две колонки или две строки. */
+    function layoutIcon(m) {
+      const s = MC.svg('svg', { viewBox: '0 0 16 16', class: 'ic', 'aria-hidden': 'true' });
+      const r = (x, y, w, h) => s.appendChild(MC.svg('rect', { x, y, width: w, height: h, rx: 1, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4 }));
+      if (m === 'rows') {
+        r(2, 2.5, 12, 4.5);
+        r(2, 9, 12, 4.5);
+      } else {
+        r(2, 2.5, 5, 11);
+        r(9, 2.5, 5, 11);
+      }
+      return s;
     }
 
     /* ---- помощь у полей цепочки (оба режима): кнопки, разбор ответа ИИ, журнал подсказок, «ИИ думает…» ---- */
@@ -4621,13 +4687,13 @@
               helpBtn('tr-fh-b', 'pencil', null, W.fFillField(name), () => fieldHelp(k, f, 'fill')),
               helpBtn('tr-fh-b tr-fh-ck', 'check', null, W.fCheckField(name), () => fieldCheckRun(k, f))), H('span', { class: 'tr-fh-sp', 'aria-hidden': 'true' }));
           };
-          const krow = H('div', { class: 'tr-crow tr-krow' },
+          const krow = linkRows(
             H('div', { class: 'tr-ccell' }, fh(le, 'e'), H('div', { class: 'tr-cline' }, le, li._wrap, c.lm), c.ls),
             H('div', { class: 'tr-ccell' }, fh(de, 'd'), H('div', { class: 'tr-cline' }, de, di._wrap, c.dm), c.ds));
           const head = helpFor(k, r, c);
           // без помощи по звеньям (пример — не одна цепочка) строку звена всё равно подписываем
           if (!head.length) head.push(H('div', { class: 'tr-chelp' }, H('span', { class: 'tr-chelp-l' }, W.helpLink(k + 1))));
-          grid.append(...head, fbody, krow);
+          grid.append(...head, fbody, ...krow);
           return c;
         });
         cells.forEach((_, k) => renderLog(k));
@@ -5025,10 +5091,10 @@
           const fh1 = H('div', { class: 'tr-fh' }, grp('n', 'n'), gap('tr-feq'), grp('e', 'wide'), gap('tr-fh-sp'));
           const fh2 = H('div', { class: 'tr-fh' }, grp('l', 'l'), gap('tr-feq'), grp('d', 'wide'), gap('tr-fh-sp'));
           const eq = () => H('span', { class: 'tr-feq', 'aria-hidden': 'true' }, '=');
-          const krow = H('div', { class: 'tr-crow tr-krow' },
+          const krow = linkRows(
             H('div', { class: 'tr-ccell' }, fh1, H('div', { class: 'tr-cline' }, nm, eq(), li._wrap, c.lm), c.ls),
             H('div', { class: 'tr-ccell' }, fh2, H('div', { class: 'tr-cline' }, lb, eq(), di._wrap, c.dm), c.ds));
-          list.append(H('div', { class: 'tr-chelp' }, H('span', { class: 'tr-chelp-l' }, W.freeLink(k + 1)), hintL, fillL, del), body, krow);
+          list.append(H('div', { class: 'tr-chelp' }, H('span', { class: 'tr-chelp-l' }, W.freeLink(k + 1)), hintL, fillL, del), body, ...krow);
           return c;
         });
         cells.forEach((_, k) => renderLog(k));

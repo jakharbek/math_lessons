@@ -736,6 +736,8 @@ test('свободная цепочка: хранится у примера, п�
   assert.match(text, /f = `sqrt\(u\)` \(верно\); df\/du = `1\/\(2sqrt\(u\)\)` \(верно\)/);
   assert.match(text, /du\/dx = `2` \(неверно\)/);
   assert.equal(T.PREF_DEFAULTS.chainMode, 'guided', 'по умолчанию — прежний режим «Шаблон»');
+  assert.equal(T.PREF_DEFAULTS.chainLayout, 'cols', 'по умолчанию — прежний «Колоночный» вид');
+  for (const L of LANGS) for (const k of ['layoutLabel', 'layoutCols', 'layoutRows', 'layoutColsTitle', 'layoutRowsTitle']) assert.ok(T.STR[L].work[k], L + ': ' + k);
   const data = T.backupData({ problems: [p], cur: p.id, stats: {}, order: Object.assign({}, T.DEFAULT_ORDER), prefs: Object.assign({}, T.PREF_DEFAULTS, { chainMode: 'free' }) }, 'ru', 1);
   const back = T.restoreData(JSON.stringify(data), 'ru');
   assert.ok(back && back.store);
