@@ -3375,7 +3375,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -6035,9 +6035,16 @@
     prev.title = T.prev + ' (Alt+,)';
     next.title = T.next + ' (Alt+.)';
 
+    // анимация примера и его решения (решение — после верного ответа или разбора); в контрольной её нет
+    const anim = !exam && MC.trainerAnim ? MC.trainerAnim.mount(p, {
+      lang, done: !!done, open: store.prefs.anim, tab: store.prefs.animTab,
+      onTab: (k) => { store.prefs.animTab = k; save(); },
+      onToggle: (on) => { store.prefs.anim = on; save(); },
+    }) : null;
+
     return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
       H('div', { class: 'tr-mini-wrap' }, mini),
-      head, title, statementEl,
+      head, title, statementEl, anim,
       exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : work,
       answerRow, kb, preview, feedback, history,
       ladder, reveal, summary, foot);
