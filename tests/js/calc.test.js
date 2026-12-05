@@ -146,3 +146,48 @@ test('буквы: все 26 латинских, без повторов, ряд�
   assert.deepEqual(C.LETTER_ROWS.map((r) => r.length), [10, 9, 7]);
   for (const lang of ['ru', 'en', 'uz']) for (const k of ['padAbc', 'shift', 'space']) assert.ok(C.STR[lang][k], lang + ': ' + k);
 });
+
+test('греческий алфавит: 24 буквы по порядку, названия на трёх языках, TeX и разбор', () => {
+  assert.equal(C.GREEK.join(''), 'αβγδεζηθικλμνξοπρστυφχψω');
+  assert.deepEqual(C.GREEK_ROWS.map((r) => r.length), [8, 8, 8]);
+  assert.deepEqual(C.GREEK_ROWS.flat(), C.GREEK);
+  for (const lang of ['ru', 'en', 'uz']) {
+    const names = C.STR[lang].greek;
+    assert.equal(Object.keys(names).length, 24, lang);
+    for (const l of C.GREEK) assert.ok(names[l] && !/\s/.test(names[l]), lang + ': ' + l);
+  }
+  assert.equal(C.STR.ru.greek['θ'], 'тета');
+  assert.equal(C.STR.ru.greek['α'], 'альфа');
+  assert.equal(C.STR.en.greek['ψ'], 'psi');
+  assert.equal(C.STR.uz.greek['λ'], 'lyambda');
+  // греческая буква-переменная разбирается и выводится командой TeX (и заглавная)
+  const vars = C.GREEK.filter((l) => !['π', 'σ'].includes(l)).concat(C.GREEK.map((l) => l.toUpperCase()));
+  const c = MC.expr.compile('2θ + Ω^2 - λ*φ', vars);
+  assert.ok(c.ok);
+  assert.equal(c.tex('.'), '2 \\theta + \\Omega^{2} - \\lambda \\phi');
+  assert.equal(c.eval({ θ: 1, Ω: 3, λ: 2, φ: 0.5 }), 10);
+  for (const l of vars) assert.ok(MC.expr.compile(l, vars).ok, 'буква ' + l);
+  assert.equal(MC.expr.compile('Γ', vars).tex('.'), '\\Gamma');
+  assert.equal(MC.expr.compile('Α', vars).tex('.'), 'A', 'заглавная альфа выглядит как A');
+  // не объявлена — «неизвестное имя», а не «непонятный символ»
+  assert.equal(MC.expr.compile('θ', ['x']).error.code, 'unknown');
+  assert.equal(MC.expr.compile('Ω', ['x']).error.code, 'unknown');
+  // π и σ — как раньше: константа и логистическая функция
+  assert.ok(Math.abs(MC.expr.compile('2π', ['x']).eval({}) - 2 * Math.PI) < 1e-15);
+  assert.ok(MC.expr.compile('σ(x)', ['x']).ok);
+});
+
+test('черновик — черновая бумага: любые буквы — переменные, e и π — константы, σ — функция', () => {
+  const V = C.DRAFT_VARS(['u']);
+  assert.ok(V.includes('u') && V.includes('θ') && V.includes('Ω') && V.includes('A') && V.includes('x'));
+  assert.ok(!V.includes('e') && !V.includes('π') && !V.includes('σ'));
+  assert.equal(new Set(V).size, V.length, 'без повторов');
+  const r = C.evaluate('θ^2 + A', V, { θ: '2', A: 'pi' });
+  assert.equal(r.status, 'ok');
+  assert.ok(Math.abs(r.value - (4 + Math.PI)) < 1e-12);
+  assert.deepEqual(C.evaluate('θ^2 + A', V, {}).missing, ['A', 'θ'].filter((v) => V.indexOf(v) >= 0).sort((a, b) => V.indexOf(a) - V.indexOf(b)));
+  assert.equal(C.evaluate('e^0 + sin(0)', V, {}).value, 1, 'e — константа, sin — функция');
+  assert.ok(Math.abs(C.evaluate('2π', V, {}).value - 2 * Math.PI) < 1e-15);
+  assert.equal(C.evaluate('σ(0)', V, {}).value, 0.5);
+  assert.equal(MC.expr.compile('θ', ['u']).ok, false, 'в листе «Поле» — только переменные поля');
+});

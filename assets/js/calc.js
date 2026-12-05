@@ -16,7 +16,8 @@
       ins: 'Вставить черновик:', insTitle: 'Вставить на место курсора (в скобках, если нужно)',
       willGo: 'В поле пойдёт:', cancel: 'Отмена', apply: 'Применить', applyTitle: 'Записать формулу в поле и закрыть окно (Enter)',
       insertAt: 'Вставить на место курсора', insertAtTitle: 'Добавить черновик в формулу поля там, где стоял курсор, и закрыть окно',
-      pads: 'Клавиатура', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'Переменные', shift: 'Заглавные буквы', space: 'Пробел',
+      pads: 'Клавиатура', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Греческие буквы', capital: 'заглавная', vars: 'Переменные', shift: 'Заглавные буквы', space: 'Пробел',
+      greek: 'альфа бета гамма дельта эпсилон дзета эта тета йота каппа лямбда мю ню кси омикрон пи ро сигма тау ипсилон фи хи пси омега',
       k: { back: 'Стереть', clear: 'Очистить', left: 'Курсор влево', right: 'Курсор вправо', undo: 'Отменить', kbd: 'Клавиатура устройства', sq: 'квадрат', pow: 'степень', inv: 'единица, делённая на', abs: 'модуль', cbrt: 'кубический корень', sqrt: 'квадратный корень', exp: 'e в степени' },
     },
     en: {
@@ -28,7 +29,8 @@
       ins: 'Insert a draft:', insTitle: 'Insert at the cursor (in brackets if needed)',
       willGo: 'Goes into the box:', cancel: 'Cancel', apply: 'Apply', applyTitle: 'Write the formula into the box and close (Enter)',
       insertAt: 'Insert at the cursor', insertAtTitle: 'Add the draft to the box formula where the cursor was, and close',
-      pads: 'Keypad', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'Variables', shift: 'Capital letters', space: 'Space',
+      pads: 'Keypad', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Greek letters', capital: 'capital', vars: 'Variables', shift: 'Capital letters', space: 'Space',
+      greek: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega',
       k: { back: 'Delete', clear: 'Clear', left: 'Cursor left', right: 'Cursor right', undo: 'Undo', kbd: 'Device keyboard', sq: 'square', pow: 'power', inv: 'one over', abs: 'absolute value', cbrt: 'cube root', sqrt: 'square root', exp: 'e to the power' },
     },
     uz: {
@@ -40,11 +42,15 @@
       ins: 'Qoralamani qo‘yish:', insTitle: 'Kursor turgan joyga qo‘yish (kerak bo‘lsa, qavsda)',
       willGo: 'Maydonga tushadi:', cancel: 'Bekor qilish', apply: 'Qo‘llash', applyTitle: 'Formulani maydonga yozish va oynani yopish (Enter)',
       insertAt: 'Kursor joyiga qo‘yish', insertAtTitle: 'Qoralamani maydon formulasiga kursor turgan joyga qo‘shish va yopish',
-      pads: 'Klaviatura', padNum: '123', padFn: 'f(x)', padAbc: 'abc', vars: 'O‘zgaruvchilar', shift: 'Bosh harflar', space: 'Bo‘sh joy',
+      pads: 'Klaviatura', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Grek harflari', capital: 'bosh harf', vars: 'O‘zgaruvchilar', shift: 'Bosh harflar', space: 'Bo‘sh joy',
+      greek: 'alfa beta gamma delta epsilon dzeta eta teta yota kappa lyambda myu nyu ksi omikron pi ro sigma tau ipsilon fi xi psi omega',
       k: { back: 'O‘chirish', clear: 'Tozalash', left: 'Kursor chapga', right: 'Kursor o‘ngga', undo: 'Bekor qilish', kbd: 'Qurilma klaviaturasi', sq: 'kvadrat', pow: 'daraja', inv: 'birni bo‘lish', abs: 'modul', cbrt: 'kub ildiz', sqrt: 'kvadrat ildiz', exp: 'e ning darajasi' },
     },
   };
   const S = (lang) => STR[lang] || STR.ru;
+  const GREEK_LIST = 'αβγδεζηθικλμνξοπρστυφχψω'.split('');
+  // названия греческих букв: строка из 24 слов → {α: 'альфа', …}
+  Object.values(STR).forEach((t) => (t.greek = Object.fromEntries(GREEK_LIST.map((l, i) => [l, t.greek.split(' ')[i]]))));
 
   const MAX_DRAFTS = 6;
   const MAX_LEN = 400;
@@ -196,6 +202,19 @@
 
   /** Буквы латинского алфавита рядами, как на клавиатуре: [[q, w, …], [a, s, …], [z, x, …]] — все 26. */
   const LETTER_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => r.split(''));
+  /** Греческий алфавит по порядку: 24 строчные буквы рядами по 8 (заглавные — через ⇧). */
+  const GREEK = 'αβγδεζηθικλμνξοπρστυφχψω'.split('');
+  const GREEK_ROWS = [GREEK.slice(0, 8), GREEK.slice(8, 16), GREEK.slice(16)];
+
+  /**
+   * Переменные черновика: переменные поля и любые одиночные буквы — латинские (кроме e — это константа) и греческие
+   * (кроме π — константа — и σ — логистическая функция), строчные и заглавные. Черновик — черновая бумага.
+   */
+  const FREE_VARS = LETTER_ROWS.flat().filter((l) => l !== 'e').concat(LETTER_ROWS.flat().map((l) => l.toUpperCase()))
+    .concat(GREEK.filter((l) => l !== 'π' && l !== 'σ'), GREEK.map((l) => l.toUpperCase()));
+  function DRAFT_VARS(vars) {
+    return Array.from(new Set((vars || []).concat(FREE_VARS)));
+  }
 
   let openDlg = null;
 
@@ -213,6 +232,8 @@
     const lang = opts.lang || MC.lang || 'ru';
     const L = S(lang);
     const vars = (opts.vars || []).slice();
+    // в листе «Поле» — только переменные поля (формула пойдёт туда); в черновике — любые буквы
+    const varsOf = (sheet) => (sheet && sheet.field ? vars : DRAFT_VARS(vars));
     const dec = opts.decimal === '.' || lang === 'en' ? '.' : ',';
     const fmt = opts.fmt || ((v) => String(+v.toFixed(6)));
     const message = opts.message || ((e) => e.code);
@@ -248,7 +269,9 @@
     const input = H('input', { class: 'mc-calc-input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: String(MAX_LEN), 'aria-label': L.inputLabel, placeholder: L.empty });
     const kbd = coarse ? H('button', { type: 'button', class: 'icon-btn mc-calc-kbd', title: L.k.kbd, 'aria-label': L.k.kbd, 'aria-pressed': 'false' }, icon('keyboard')) : null;
     if (coarse) input.inputMode = 'none';
-    const screen = H('section', { class: 'mc-calc-screen' }, show, msg, H('div', { class: 'mc-calc-line' }, input, kbd));
+    // отмена — рядом со строкой ввода, видна на любой странице клавиатуры
+    const undoBtn = H('button', { type: 'button', class: 'icon-btn mc-calc-undo', title: L.k.undo + ' (Ctrl+Z)', 'aria-label': L.k.undo }, icon('undo'));
+    const screen = H('section', { class: 'mc-calc-screen' }, show, msg, H('div', { class: 'mc-calc-line' }, input, undoBtn, kbd));
 
     const atRow = H('div', { class: 'mc-calc-at', title: L.atTitle });
     const insRow = H('div', { class: 'mc-calc-ins' });
@@ -260,7 +283,8 @@
     const padAbc = H('div', { class: 'mc-calc-pad abc', role: 'group', 'aria-label': L.padAbc });
     // на широком экране цифры видны всегда, слева — функции или буквы; на телефоне — одна из трёх страниц
     const wide = !(root.matchMedia && root.matchMedia('(max-width: 720px)').matches);
-    const pads = H('div', { class: 'mc-calc-pads show-' + (wide ? 'fn' : 'num') }, padFn, padAbc, padNum);
+    const padGreek = H('div', { class: 'mc-calc-pad gr', role: 'group', 'aria-label': L.padGreekLabel });
+    const pads = H('div', { class: 'mc-calc-pads show-' + (wide ? 'fn' : 'num') }, padFn, padAbc, padGreek, padNum);
     const keyArea = H('div', { class: 'mc-calc-keys' }, H('div', { class: 'mc-calc-keybar' }, varRow, padSeg), pads);
 
     const goEl = H('span', { class: 'mc-calc-go' });
@@ -282,38 +306,53 @@
     numKeys(dec, L.k).forEach(([l, a, c, t]) => padNum.append(key(l, a, c, t)));
     fnKeys(L.k, lang).forEach(([l, a, c, t]) => padFn.append(key(l, a, c || 'fn', t)));
     vars.forEach((v) => varRow.append(key(v, { ins: v }, 'var')));
-    // буквы: все 26 латинских, ⇧ — заглавные, пробел (x sin x), ⌫
-    let upper = false;
-    const letterBtns = [];
-    LETTER_ROWS.forEach((row, r) => {
-      const line = H('div', { class: 'mc-calc-row r' + r });
-      if (r === 2) {
-        const sh = H('button', { type: 'button', class: 'mc-key tool shift', tabindex: '-1', 'data-k': 'shift', title: L.shift, 'aria-label': L.shift, 'aria-pressed': 'false' }, '⇧');
-        sh.addEventListener('mousedown', (e) => e.preventDefault());
-        sh.addEventListener('click', () => {
-          upper = !upper;
-          sh.setAttribute('aria-pressed', String(upper));
-          letterBtns.forEach((b) => (b.textContent = upper ? b.dataset.l.toUpperCase() : b.dataset.l));
+    /**
+     * Страница букв: ряды, ⇧ — заглавные (у каждой страницы своя), ⌫; у латиницы — пробел (x sin x).
+     * id — префикс data-k («abc», «gr»), names — подписи букв для подсказки и диктора.
+     */
+    function letterPad(pad, rows, id, names) {
+      let upper = false;
+      const btns = [];
+      const label = (l) => (upper ? l.toUpperCase() : l);
+      const title = (l) => (names ? names[l] + (upper ? ' (' + L.capital + ')' : '') : null);
+      rows.forEach((row, r) => {
+        const line = H('div', { class: 'mc-calc-row r' + r });
+        const last = r === rows.length - 1;
+        if (last) {
+          const sh = H('button', { type: 'button', class: 'mc-key tool shift', tabindex: '-1', 'data-k': id + '-shift', title: L.shift, 'aria-label': L.shift, 'aria-pressed': 'false' }, '⇧');
+          sh.addEventListener('mousedown', (e) => e.preventDefault());
+          sh.addEventListener('click', () => {
+            upper = !upper;
+            sh.setAttribute('aria-pressed', String(upper));
+            btns.forEach((b) => {
+              b.textContent = label(b.dataset.l);
+              if (names) {
+                b.title = title(b.dataset.l);
+                b.setAttribute('aria-label', b.title);
+              }
+            });
+          });
+          line.append(sh);
+        }
+        row.forEach((l) => {
+          const b = H('button', { type: 'button', class: 'mc-key let', tabindex: '-1', 'data-k': id + '-' + l, 'data-l': l, title: title(l), 'aria-label': title(l) }, l);
+          b.addEventListener('mousedown', (e) => e.preventDefault());
+          b.addEventListener('click', () => press({ ins: label(l) }));
+          btns.push(b);
+          line.append(b);
         });
-        line.append(sh);
-      }
-      row.forEach((l) => {
-        const b = H('button', { type: 'button', class: 'mc-key let', tabindex: '-1', 'data-k': 'abc-' + l, 'data-l': l }, l);
-        b.addEventListener('mousedown', (e) => e.preventDefault());
-        b.addEventListener('click', () => press({ ins: upper ? l.toUpperCase() : l }));
-        letterBtns.push(b);
-        line.append(b);
+        if (last) {
+          const bk = key('⌫', 'back', 'tool back', L.k.back);
+          bk.dataset.k = id + '-back';
+          line.append(bk);
+        }
+        pad.append(line);
       });
-      if (r === 2) {
-        const bk = key('⌫', 'back', 'tool back', L.k.back);
-        bk.dataset.k = 'abc-back';
-        line.append(bk);
-      }
-      padAbc.append(line);
-    });
-    const spaceRow = H('div', { class: 'mc-calc-row r3' }, key(L.space, { ins: ' ' }, 'tool space', L.space));
-    padAbc.append(spaceRow);
-    [['num', L.padNum], ['fn', L.padFn], ['abc', L.padAbc]].forEach(([k, label]) => {
+    }
+    letterPad(padAbc, LETTER_ROWS, 'abc', null);
+    padAbc.append(H('div', { class: 'mc-calc-row r3' }, key(L.space, { ins: ' ' }, 'tool space', L.space)));
+    letterPad(padGreek, GREEK_ROWS, 'gr', L.greek);
+    [['num', L.padNum], ['fn', L.padFn], ['abc', L.padAbc], ['greek', L.padGreek]].forEach(([k, label]) => {
       const b = H('button', { type: 'button', role: 'tab', 'aria-selected': String(pads.classList.contains('show-' + k)), 'data-pad': k }, label);
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
@@ -404,7 +443,7 @@
 
     /* ---- отрисовка ---- */
     const texOf = (src) => {
-      const c = MC.expr.compile(src, vars);
+      const c = MC.expr.compile(src, DRAFT_VARS(vars));
       return c.ok ? c.tex(dec) : null;
     };
     function setMath(el, tex, display) {
@@ -415,7 +454,7 @@
       const s = sheets[cur];
       const src = s.text.trim();
       const lhs = s.field && opts.lhs ? opts.lhs + ' ' : '';
-      const c = src ? MC.expr.compile(src, vars) : null;
+      const c = src ? MC.expr.compile(src, varsOf(sheets[cur])) : null;
       // экран: формула как в тетради
       if (!src) {
         show.replaceChildren(H('span', { class: 'mc-calc-ph' }, L.empty));
@@ -454,13 +493,14 @@
       else if (tex) setMath(goEl, (opts.lhs ? opts.lhs + ' ' : '') + tex);
       else goEl.replaceChildren(H('code', null, src));
       insertBtn.hidden = s.field || !orig.trim() || !src;
+      undoBtn.disabled = !s.undo.length;
     }
     function renderAt(c) {
       atRow.replaceChildren();
       atRow.hidden = true;
       if (!c || !c.ok) return;
       const src = sheets[cur].text;
-      const r = evaluate(src, vars, point);
+      const r = evaluate(src, varsOf(sheets[cur]), point);
       const res = H('span', { class: 'mc-calc-res', 'data-s': r.status });
       if (r.status === 'ok') res.textContent = (Math.abs(r.value - Number(r.value.toFixed(6))) < 1e-12 ? '= ' : '≈ ') + fmt(r.value);
       else if (r.status === 'undef') res.textContent = L.undef;
@@ -475,7 +515,7 @@
           const f = H('input', { class: 'mc-calc-pt', type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-label': v, value: point[v] || '', 'data-var': v, size: '6' });
           f.addEventListener('input', () => {
             point[v] = f.value;
-            const rr = evaluate(sheets[cur].text, vars, point);
+            const rr = evaluate(sheets[cur].text, varsOf(sheets[cur]), point);
             res.dataset.s = rr.status;
             res.textContent = rr.status === 'ok' ? (Math.abs(rr.value - Number(rr.value.toFixed(6))) < 1e-12 ? '= ' : '≈ ') + fmt(rr.value) : rr.status === 'undef' ? L.undef : rr.status === 'need' ? L.need(rr.missing.join(', ')) : '';
           });
@@ -504,7 +544,7 @@
         else f.textContent = s.text.trim();
         b.append(f);
         b.addEventListener('mousedown', (e) => e.preventDefault());
-        b.addEventListener('click', () => press({ ins: wrapForInsert(s.text, vars) }));
+        b.addEventListener('click', () => press({ ins: wrapForInsert(s.text, DRAFT_VARS(vars)) }));
         insRow.append(b);
       });
     }
@@ -517,9 +557,11 @@
     }
     applyBtn.addEventListener('click', () => finish(sheets[cur].text.trim()));
     insertBtn.addEventListener('click', () => {
-      const r = edit(orig, origSel[0], origSel[1], { ins: wrapForInsert(sheets[cur].text, vars) });
+      const r = edit(orig, origSel[0], origSel[1], { ins: wrapForInsert(sheets[cur].text, DRAFT_VARS(vars)) });
       finish(r.value, r.caret);
     });
+    undoBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    undoBtn.addEventListener('click', () => press('undo'));
     cancelBtn.addEventListener('click', () => dlg.close());
     closeBtn.addEventListener('click', () => dlg.close());
     if (kbd) {
@@ -571,5 +613,5 @@
     };
   }
 
-  MC.calc = { open, isOpen: () => !!openDlg, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, fnKeys, numKeys, LETTER_ROWS, STR } };
+  MC.calc = { open, isOpen: () => !!openDlg, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, fnKeys, numKeys, LETTER_ROWS, GREEK, GREEK_ROWS, DRAFT_VARS, STR } };
 })(typeof window !== 'undefined' ? window : globalThis);
