@@ -507,6 +507,27 @@ try {
   const savedFree = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return { mode: s.prefs.chainMode, free: s.problems.find((q) => q.id === s.cur).st.chain.free.map((l) => l.n).join('') }; });
   assert.deepEqual(savedFree, { mode: 'free', free: 'wf' });
   ok('звено убирается с «Отменить»; цепочка и режим хранятся у тренажёра');
+  // вид «Строчный»: звено и его производная — каждое на своей строке; значения и проверка сохраняются
+  const freeVals = await page.locator(chain + ' .tr-field').evaluateAll((els) => els.map((e) => e.value));
+  await page.click(chain + ' .tr-layout-seg [data-layout="rows"]');
+  assert.equal(await page.locator(chain + ' .tr-crow.one').count(), 4, 'по строке на звено и на производную');
+  assert.equal(await page.locator(chain + ' .tr-crow.der').count(), 2);
+  assert.ok(await page.locator(chain + ' .tr-chain-hd').isHidden(), 'заголовки колонок скрыты');
+  assert.deepEqual(await page.locator(chain + ' .tr-field').evaluateAll((els) => els.map((e) => e.value)), freeVals, 'записи на месте');
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
+  const dRow = await page.locator(chain + ' .tr-crow.der').nth(0).boundingBox();
+  const lRow = await page.locator(chain + ' .tr-crow.one:not(.der)').nth(0).boundingBox();
+  assert.ok(dRow.y > lRow.y + lRow.height - 8 && Math.abs(dRow.x - lRow.x) < 2, 'производная — под звеном');
+  await page.locator(chain + ' .tr-crow.der .tr-field').nth(0).click();
+  assert.ok(await page.evaluate(() => document.querySelector('.tr-kb').previousElementSibling.classList.contains('der')), 'клавиатура — под полем производной');
+  assert.equal(await page.evaluate(() => MC.trainer.chainRule.store().prefs.chainLayout), 'rows');
+  await page.click(chain + ' .tr-chain-seg [data-mode="guided"]');
+  assert.equal(await page.locator(chain + ' .tr-crow.one').count(), 4, '«Строчный» и в «Шаблоне»');
+  await page.click(chain + ' .tr-chain-seg [data-mode="free"]');
+  await page.click(chain + ' .tr-layout-seg [data-layout="cols"]');
+  assert.equal(await page.locator(chain + ' .tr-crow.one').count(), 0);
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 2, '«Колоночный» — звено и производная в одной строке');
+  ok('вид цепочки: «Колоночный» и «Строчный» (как в тетради) в обоих режимах, записи и клавиатура на месте, выбор хранится');
   // все звенья уже есть — «Следующее звено» предупреждает
   await page.click(chain + ' .tr-free-next');
   assert.ok(await page.isVisible(chain + ' .tr-free-alert'), 'предупреждение «все звенья уже есть»');
