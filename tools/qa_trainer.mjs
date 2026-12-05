@@ -373,6 +373,31 @@ try {
   assert.deepEqual(await rowVals(), was2, 'убрано пустое звено — цепочка как была');
   assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
   ok('звенья добавляются (новое — над нижним, введённое не сдвигается в чужое поле) и убираются');
+  // «Создать все звенья для заполнения»: собранная цепочка не меняется; неполная — дополняется пустыми звеньями над нижним
+  assert.match(await page.textContent(chain + ' .tr-scaffold'), /Создать все звенья для заполнения/);
+  const scBox = await page.locator(chain + ' .tr-scaffold').boundingBox();
+  const firstRow = await page.locator(chain + ' .tr-crow').first().boundingBox();
+  assert.ok(scBox.y < firstRow.y, 'кнопка стоит над звеньями');
+  await page.click(chain + ' .tr-scaffold');
+  assert.equal(await page.getAttribute(chain + ' .tr-scaffold-note', 'data-s'), 'complete');
+  assert.deepEqual(await rowVals(), was2, 'собранная цепочка не изменилась');
+  await linkIn(0).fill('');
+  await derIn(0).fill('');
+  assert.equal(await page.isHidden(chain + ' .tr-scaffold-note'), true, 'итог прячется, когда ученик правит цепочку');
+  await page.click(chain + ' .tr-scaffold');
+  assert.equal(await page.getAttribute(chain + ' .tr-scaffold-note', 'data-s'), 'done');
+  assert.match(await page.textContent(chain + ' .tr-scaffold-note'), /3 звена/);
+  assert.deepEqual(await rowVals(), [['', ''], ['', ''], was2[1]], 'три звена: новое пустое — над нижним, нижнее на месте');
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#tr-panel-chain .tr-crow .tr-field')), true, 'курсор — в первом пустом поле');
+  await page.click(chain + ' .tr-scaffold');
+  assert.equal(await page.getAttribute(chain + ' .tr-scaffold-note', 'data-s'), 'same');
+  await page.click(chain + ' button:has-text("Убрать нижнее звено")');
+  await linkIn(0).fill(was2[0][0]);
+  await derIn(0).fill(was2[0][1]);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await rowVals(), was2);
+  assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
+  ok('«Создать все звенья для заполнения»: над звеньями; полная цепочка не меняется, неполная — пустые звенья с буквами, введённое на месте');
 
   /* 2а′. «Шаблон»: подсказка и «заполнить» у каждого поля — готовит ИИ, проверяет тренажёр */
   const gcell = (row, col) => page.locator(chain + ' .tr-crow').nth(row).locator('.tr-ccell').nth(col);

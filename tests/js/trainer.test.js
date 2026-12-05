@@ -1160,3 +1160,85 @@ test('«Добавить звено» в «Шаблоне»: новое звен
   assert.equal(T.guidedAddLink(l4, null), -1);
   assert.equal(l4.length, T.MAX_LINKS);
 });
+
+test('«Создать все звенья для заполнения» в «Шаблоне»: столько звеньев, сколько в разложении; введённое на месте', () => {
+  // пример из трёх звеньев
+  const p = BANK.map((b) => T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem)
+    .find((q) => T.chainPlan(q) && T.chainPlan(q).length === 3);
+  assert.ok(p, 'в наборе есть пример из трёх звеньев');
+  const ans = T.chainAnswer(p, 3, 'ru');
+  // пустая цепочка из двух звеньев → три пустых
+  const empty = [{ e: '', d: '' }, { e: '', d: '' }];
+  const keepRef = empty[1];
+  let r = T.guidedScaffold(p, empty, null);
+  assert.deepEqual([r.status, r.n, r.added, r.total], ['done', 3, 1, 3]);
+  assert.ok(empty.every((l) => !l.e && !l.d), 'звенья пустые — тренажёр ничего не заполняет');
+  assert.equal(empty[2], keepRef, 'звенья — те же объекты (журналы помощи у них сохраняются)');
+  // повторное нажатие — ничего не меняет
+  r = T.guidedScaffold(p, empty, null);
+  assert.deepEqual([r.status, r.added, r.removed], ['same', 0, 0]);
+
+  // ученик записал верхнее и нижнее звено (нижнее — через переменную дифференцирования), всего два звена
+  const top = ans.links[0];
+  const bottom = ans.links[2];
+  const links = [{ e: top.e, d: top.d }, { e: bottom.e, d: bottom.d }];
+  const help = { h: { 1: 2 }, a: {} };
+  r = T.guidedScaffold(p, links, help);
+  assert.equal(r.status, 'done');
+  assert.deepEqual(links, [{ e: top.e, d: top.d }, { e: '', d: '' }, { e: bottom.e, d: bottom.d }], 'новое звено — над нижним');
+  assert.deepEqual(help.h, { 2: 2 }, 'учёт помощи сдвинулся со звеном');
+  const chk = T.checkChain(p, links, 'ru');
+  assert.deepEqual([chk.rows[0].link.status, chk.rows[2].link.status, chk.rows[2].der.status], ['ok', 'ok', 'ok'], 'введённые звенья остались верными');
+  // дописали среднее — цепочка собирается
+  links[1] = { e: ans.links[1].e, d: ans.links[1].d };
+  assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok');
+
+  // цепочка уже собирается (пусть и короче разложения) — не меняется
+  const ans2 = T.chainAnswer(p, 2, 'ru');
+  const short = ans2.links.map((l) => ({ e: l.e, d: l.d }));
+  assert.equal(T.guidedScaffold(p, short, null).status, 'complete');
+  assert.equal(short.length, 2);
+  // лишние пустые звенья над нижним убираются, заполненные — нет
+  const long = [{ e: top.e, d: '' }, { e: ans.links[1].e, d: '' }, { e: '', d: '' }, { e: '', d: '' }, { e: bottom.e, d: '' }];
+  r = T.guidedScaffold(p, long, null);
+  assert.deepEqual([r.status, r.removed, long.length], ['done', 2, 3]);
+  assert.equal(long[2].e, bottom.e);
+  const full = [{ e: 'a', d: '' }, { e: 'b', d: '' }, { e: 'c', d: '' }, { e: 'd', d: '' }];
+  r = T.guidedScaffold(p, full, null);
+  assert.deepEqual([r.status, r.n, r.total], ['extra', 3, 4]);
+  assert.deepEqual(full.map((l) => l.e), ['a', 'b', 'c', 'd'], 'заполненные звенья не тронуты');
+  // сумма или произведение частей — не цепочка: кнопки нет
+  const mixed = BANK.map((b) => T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key })).filter((r2) => r2.ok).map((r2) => r2.problem).find((q) => !T.chainPlan(q));
+  if (mixed) assert.equal(T.guidedScaffold(mixed, [{ e: '', d: '' }, { e: '', d: '' }], null).status, 'none');
+});
+
+test('«Создать все звенья для заполнения» в «Свободно»: пустые звенья с буквами, введённое не меняется', () => {
+  const p = BANK.map((b) => T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem)
+    .find((q) => T.chainPlan(q) && T.chainPlan(q).length === 3);
+  const links = [];
+  let r = T.freeScaffold(p, links);
+  assert.deepEqual([r.status, r.n, r.added], ['done', 3, 3]);
+  assert.equal(links[0].n, p.fn.name, 'верхнее звено — буква функции');
+  assert.deepEqual(links.slice(1).map((l) => l.n), T.chainNames(p, 3), 'дальше — u, v, … как в «Шаблоне»');
+  assert.ok(links.every((l) => !l.e && !l.l && !l.d));
+  assert.equal(new Set(links.map((l) => l.n)).size, 3);
+  // с готовым звеном: оно не меняется, буквы новых не повторяют его букву
+  const mine = { n: 'u', e: 'w^2', l: '', d: '' };
+  const l2 = [mine];
+  r = T.freeScaffold(p, l2);
+  assert.equal(l2.length, 3);
+  assert.deepEqual(l2[0], { n: 'u', e: 'w^2', l: '', d: '' });
+  assert.equal(new Set(l2.map((l) => l.n)).size, 3);
+  assert.ok(l2.slice(1).every((l) => l.n && !l.e));
+  r = T.freeScaffold(p, l2);
+  assert.equal(r.status, 'same');
+  // собранная свободная цепочка не меняется
+  const done = T.chainAnswer(p, 3, 'ru').links.map((l, i) => ({ n: [p.fn.name].concat(T.chainNames(p, 3))[i], e: l.e, l: '', d: l.d }));
+  assert.equal(T.freeScaffold(p, done).status, 'complete');
+  // лишние совсем пустые звенья убираются
+  const l3 = [{ n: '', e: '', l: '', d: '' }, mine, { n: '', e: '', l: '', d: '' }, { n: '', e: '', l: '', d: '' }, { n: '', e: '', l: '', d: '' }];
+  r = T.freeScaffold(p, l3);
+  assert.equal(l3.length, 3);
+  assert.ok(l3.includes(mine));
+  assert.ok(l3.every((l) => l.n));
+});

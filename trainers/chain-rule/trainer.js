@@ -210,6 +210,14 @@
         linkPh: (v) => 'выражение через ' + v, derPh: (v) => 'производная по ' + v,
         linkCol: 'Звено', derCol: 'Его производная',
         addLink: 'Добавить звено', removeLink: 'Убрать нижнее звено',
+        scaffold: 'Создать все звенья для заполнения',
+        scaffoldTitle: 'Тренажёр сделает столько звеньев, сколько нужно для этого примера, — пустых, с буквами слева. Что вы уже записали, останется на своём месте.',
+        scaffoldFreeTitle: 'Тренажёр добавит недостающие звенья — пустые, только с буквой. Что вы уже записали, не изменится.',
+        scaffoldDone: (n) => 'Готово: в цепочке ' + MC.i18n.count(n, { ru: ['звено', 'звена', 'звеньев'] }, 'ru') + ' — столько, сколько нужно для этого примера. Заполните пустые поля сверху вниз.',
+        scaffoldComplete: 'Цепочка уже полная: звенья собираются обратно в функцию. Новые звенья не нужны.',
+        scaffoldSame: (n) => 'В цепочке уже ' + MC.i18n.count(n, { ru: ['звено', 'звена', 'звеньев'] }, 'ru') + ' — столько, сколько нужно для этого примера. Осталось заполнить пустые поля.',
+        scaffoldExtra: (n, m) => 'Для этого примера хватит ' + MC.i18n.count(n, { ru: ['звена', 'звеньев', 'звеньев'] }, 'ru') + ', а в цепочке ' + m + '. Лишние звенья уже заполнены, поэтому тренажёр их не трогает — уберите их сами, если они не нужны.',
+        scaffoldFreeDone: (n) => 'Готово: в цепочке ' + MC.i18n.count(n, { ru: ['звено', 'звена', 'звеньев'] }, 'ru') + ' — столько, сколько нужно. У новых звеньев стоят только буквы: верхнее — сама функция, дальше — промежуточные переменные. Выражения, обозначения и производные запишите сами.',
         composeOk: 'Звенья собираются обратно в исходную функцию — разложение верное.',
         composeBad: (pt, a, b) => 'Звенья не собираются в исходную функцию: при ' + pt + ' цепочка даёт ' + a + ', а функция — ' + b + '.',
         composeDomain: 'Не удаётся сравнить цепочку с функцией: в точках примера она не определена.',
@@ -586,6 +594,14 @@
         linkPh: (v) => 'expression in ' + v, derPh: (v) => 'derivative with respect to ' + v,
         linkCol: 'Link', derCol: 'Its derivative',
         addLink: 'Add a link', removeLink: 'Remove the bottom link',
+        scaffold: 'Create all links to fill in',
+        scaffoldTitle: 'The page makes as many links as this problem needs: empty, with the letters on the left. Whatever you have already written stays where it is.',
+        scaffoldFreeTitle: 'The page adds the missing links: empty, with only a letter. Whatever you have already written does not change.',
+        scaffoldDone: (n) => 'Done: the chain has ' + MC.i18n.count(n, { en: ['link', 'links'] }, 'en') + ', as many as this problem needs. Fill in the empty fields from top to bottom.',
+        scaffoldComplete: 'The chain is already complete: the links put back together into the function. No new links are needed.',
+        scaffoldSame: (n) => 'The chain already has ' + MC.i18n.count(n, { en: ['link', 'links'] }, 'en') + ', as many as this problem needs. All that is left is to fill in the empty fields.',
+        scaffoldExtra: (n, m) => 'This problem needs ' + MC.i18n.count(n, { en: ['link', 'links'] }, 'en') + ', but the chain has ' + m + '. The extra links are already filled in, so the page leaves them alone: remove them yourself if you do not need them.',
+        scaffoldFreeDone: (n) => 'Done: the chain has ' + MC.i18n.count(n, { en: ['link', 'links'] }, 'en') + ', as many as needed. The new links have only letters: the top one is the function itself, the rest are intermediate variables. Write the expressions, notations and derivatives yourself.',
         composeOk: 'The links compose back into the original function: the decomposition is right.',
         composeBad: (pt, a, b) => 'The links do not compose into the original function: at ' + pt + ' the chain gives ' + a + ' and the function gives ' + b + '.',
         composeDomain: 'Cannot compare the chain with the function: it is undefined at the points of the problem.',
@@ -962,6 +978,14 @@
         linkPh: (v) => v + ' orqali ifoda', derPh: (v) => v + ' bo‘yicha hosila',
         linkCol: 'Bo‘g‘in', derCol: 'Uning hosilasi',
         addLink: 'Bo‘g‘in qo‘shish', removeLink: 'Pastki bo‘g‘inni olib tashlash',
+        scaffold: 'To‘ldirish uchun barcha bo‘g‘inlarni yaratish',
+        scaffoldTitle: 'Mashq shu misol uchun kerakli miqdorda bo‘g‘in yaratadi — bo‘sh, chap tomonida harflari bilan. Siz yozib qo‘ygan narsalar o‘z joyida qoladi.',
+        scaffoldFreeTitle: 'Mashq yetishmayotgan bo‘g‘inlarni qo‘shadi — bo‘sh, faqat harfi bilan. Siz yozib qo‘ygan narsalar o‘zgarmaydi.',
+        scaffoldDone: (n) => 'Tayyor: zanjirda ' + n + ' ta bo‘g‘in — shu misol uchun qancha kerak bo‘lsa, shuncha. Bo‘sh maydonlarni yuqoridan pastga to‘ldiring.',
+        scaffoldComplete: 'Zanjir allaqachon to‘liq: bo‘g‘inlar qaytadan funksiyaga yig‘iladi. Yangi bo‘g‘inlar kerak emas.',
+        scaffoldSame: (n) => 'Zanjirda allaqachon ' + n + ' ta bo‘g‘in bor — shu misol uchun kerakli miqdor. Bo‘sh maydonlarni to‘ldirish qoldi.',
+        scaffoldExtra: (n, m) => 'Bu misol uchun ' + n + ' ta bo‘g‘in yetarli, zanjirda esa ' + m + ' ta. Ortiqcha bo‘g‘inlar allaqachon to‘ldirilgan, shuning uchun mashq ularga tegmaydi — kerak bo‘lmasa, o‘zingiz olib tashlang.',
+        scaffoldFreeDone: (n) => 'Tayyor: zanjirda ' + n + ' ta bo‘g‘in — kerakli miqdor. Yangi bo‘g‘inlarda faqat harflar bor: yuqorigisi — funksiyaning o‘zi, qolganlari — oraliq o‘zgaruvchilar. Ifodalar, belgilashlar va hosilalarni o‘zingiz yozing.',
         composeOk: 'Bo‘g‘inlar qaytadan dastlabki funksiyaga yig‘iladi — ajratish to‘g‘ri.',
         composeBad: (pt, a, b) => 'Bo‘g‘inlar dastlabki funksiyaga yig‘ilmaydi: ' + pt + ' bo‘lganda zanjir ' + a + ' beradi, funksiya esa — ' + b + '.',
         composeDomain: 'Zanjirni funksiya bilan solishtirib bo‘lmaydi: misol nuqtalarida u aniqlanmagan.',
@@ -1845,6 +1869,79 @@
     links.splice(at, 1);
     if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k === at ? null : k > at ? k - 1 : k));
     return at;
+  }
+
+  const blankGuided = (l) => !String((l && l.e) || '').trim() && !String((l && l.d) || '').trim();
+
+  /**
+   * «Создать все звенья для заполнения» в «Шаблоне»: в цепочке становится столько звеньев, сколько в разложении
+   * примера (chainPlan). Недостающие пустые звенья встают над нижним (как «Добавить звено»), лишние убираются, только
+   * если они пустые и стоят над нижним, — введённое не сдвигается в поле с другой буквой или переменной. Звенья — те же
+   * объекты (журналы помощи у звеньев сохраняются), учёт помощи help сдвигается вместе с ними.
+   * Цепочка, которая уже собирается в функцию (пусть и короче разложения), не меняется — статус complete.
+   * Ответ: {status: 'done'|'same'|'complete'|'extra'|'none', n — сколько нужно, added, removed, total — сколько стало}.
+   */
+  function guidedScaffold(p, links, help, lang = 'ru') {
+    const plan = chainPlan(p);
+    if (!plan) return { status: 'none', n: 0, added: 0, removed: 0, total: links.length };
+    const n = plan.length;
+    if (links.length <= n && checkChain(p, links, lang).compose.status === 'ok') return { status: 'complete', n, added: 0, removed: 0, total: links.length };
+    let added = 0;
+    let removed = 0;
+    while (links.length < n && guidedAddLink(links, help) >= 0) added++;
+    while (links.length > n && links.length - 2 >= 1 && blankGuided(links[links.length - 2])) {
+      guidedRemoveLink(links, help);
+      removed++;
+    }
+    const status = links.length > n ? 'extra' : added || removed ? 'done' : 'same';
+    return { status, n, added, removed, total: links.length };
+  }
+
+  /**
+   * То же в «Свободно»: links — [{n, e, l, d}] в любом порядке. Недостающие звенья добавляются в конец пустыми, но с
+   * буквой: верхнее — буква функции, дальше — свободные буквы u, v, … (как в «Шаблоне»); пустым звеньям без буквы
+   * буква тоже ставится. Лишние совсем пустые звенья убираются, заполненные не трогаются.
+   * Собранная цепочка не меняется (complete). Ответ: {status, n, added, removed, named, total} (как у guidedScaffold).
+   */
+  function freeScaffold(p, links, lang = 'ru') {
+    const plan = chainPlan(p);
+    if (!plan) return { status: 'none', n: 0, added: 0, removed: 0, named: 0, total: links.length };
+    const n = Math.min(plan.length, FREE_MAX);
+    if (links.length && checkFree(p, links, lang).compose.status === 'ok') return { status: 'complete', n, added: 0, removed: 0, named: 0, total: links.length };
+    const str = (v) => String(v || '').trim();
+    const empty = (l) => !['n', 'e', 'l', 'd'].some((k) => str(l[k]));
+    let removed = 0;
+    for (let i = links.length - 1; i >= 0 && links.length > n; i--) {
+      if (empty(links[i])) {
+        links.splice(i, 1);
+        removed++;
+      }
+    }
+    const taken = new Set(links.map((l) => str(l.n)).filter(Boolean));
+    const pool = [p.fn.name].concat(chainNames(p, FREE_MAX + 4).filter((v) => v !== p.fn.name));
+    const nextName = () => {
+      const v = pool.find((x) => !taken.has(x)) || '';
+      if (v) taken.add(v);
+      return v;
+    };
+    let added = 0;
+    let named = 0;
+    // буквы пустым звеньям без буквы — по порядку записи, как будто они и есть недостающие
+    links.forEach((l) => {
+      if (empty(l)) {
+        const v = nextName();
+        if (v) {
+          l.n = v;
+          named++;
+        }
+      }
+    });
+    while (links.length < n) {
+      links.push({ n: nextName(), e: '', l: '', d: '' });
+      added++;
+    }
+    const status = links.length > n ? 'extra' : added || removed || named ? 'done' : 'same';
+    return { status, n, added, removed, named, total: links.length };
   }
 
   const rangesOf = (p) => {
@@ -3802,7 +3899,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5197,6 +5294,25 @@
       inp.classList.add('tr-filled');
     }
 
+    /**
+     * Полоса над звеньями: «Создать все звенья для заполнения» и строка с итогом. Только для примеров-цепочек
+     * (chainPlan): у суммы и произведения частей единой цепочки нет. run() меняет цепочку и возвращает текст итога.
+     */
+    function scaffoldBar(title, run) {
+      if (!chainPlan(p)) return null;
+      const b = MC.ui.button(W.scaffold, { small: true, icon: 'links', title });
+      b.classList.add('tr-scaffold');
+      const note = H('p', { class: 'tr-scaffold-note', role: 'status', hidden: true });
+      b.addEventListener('click', () => {
+        const r = run();
+        if (!r) return;
+        note.dataset.s = r.status;
+        note.replaceChildren(icon(r.status === 'extra' ? 'alert' : r.status === 'same' ? 'info' : 'check'), H('span', null, r.text));
+        note.hidden = false;
+      });
+      return { el: H('div', { class: 'tr-scaffold-bar' }, b, note), note, button: b };
+    }
+
     function guidedChain() {
       const links = st.chain.links;
       const el = H('div', { class: 'tr-chain-guided' });
@@ -5565,7 +5681,24 @@
         });
         showChainResult(compose, asm, r, links.some((l) => (l.e || '').trim()));
       }
-      el.append(intro, aiNote, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm);
+      // «Создать все звенья для заполнения»: столько звеньев, сколько в разложении; введённое остаётся на месте
+      const sc = scaffoldBar(W.scaffoldTitle, () => {
+        const before = links.slice();
+        const r = guidedScaffold(p, links, st.help, lang);
+        if (r.added || r.removed) {
+          delete st.chain.kept;
+          shiftView((vh) => guidedScaffold(p, before, vh, lang));
+          save();
+          build();
+        }
+        // курсор — в первое пустое поле сверху
+        const k = links.findIndex((l) => !String(l.e || '').trim() || !String(l.d || '').trim());
+        if (k >= 0 && cells[k]) (String(links[k].e || '').trim() ? cells[k].di : cells[k].li).focus();
+        const text = r.status === 'extra' ? W.scaffoldExtra(r.n, r.total) : r.status === 'complete' ? W.scaffoldComplete : r.status === 'same' ? W.scaffoldSame(r.n) : W.scaffoldDone(r.n);
+        return { status: r.status, text };
+      });
+      if (sc) grid.addEventListener('input', () => (sc.note.hidden = true));
+      el.append(...[intro, aiNote, sc && sc.el, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm].filter(Boolean));
       build();
       return el;
     }
@@ -5874,7 +6007,7 @@
           c.di._lhs = row.label.tex && row.label.status !== 'bad' ? row.label.tex + ' =' : null;
           if (active === c.li || active === c.di) varKeys(active._vars);
           const name = own || suggest(k);
-          const by = row.in || (k === links.length - 1 ? p.wrt : suggest(k + 1));
+          const by = row.in || (k === links.length - 1 ? p.wrt : names[k + 1] || suggest(k + 1));
           c.nm.placeholder = suggest(k);
           c.lb.placeholder = 'd' + name + '/d' + by;
           // звено: сначала — ошибка буквы, затем — само выражение
@@ -5896,7 +6029,21 @@
         });
         showChainResult(compose, asm, r, links.some(filled));
       }
-      el.append(intro, aiNote, empty, list, H('div', { class: 'tr-chain-tools' }, add, next, clear), alertBox, compose, asm);
+      // «Создать все звенья для заполнения»: недостающие звенья — пустые, с буквой; введённое не меняется
+      const sc = scaffoldBar(W.scaffoldFreeTitle, () => {
+        const r = freeScaffold(p, links, lang);
+        if (r.added || r.removed || r.named) {
+          alertBox.hidden = true;
+          save();
+          build();
+        }
+        const k = links.findIndex((l) => !String(l.e || '').trim());
+        if (k >= 0 && cells[k]) cells[k].li.focus();
+        const text = r.status === 'extra' ? W.scaffoldExtra(r.n, r.total) : r.status === 'complete' ? W.scaffoldComplete : r.status === 'same' ? W.scaffoldSame(r.n) : W.scaffoldFreeDone(r.n);
+        return { status: r.status, text };
+      });
+      if (sc) list.addEventListener('input', () => (sc.note.hidden = true));
+      el.append(...[intro, aiNote, sc && sc.el, empty, list, H('div', { class: 'tr-chain-tools' }, add, next, clear), alertBox, compose, asm].filter(Boolean));
       build();
       return el;
     }
