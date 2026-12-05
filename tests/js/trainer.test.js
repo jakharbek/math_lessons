@@ -1123,3 +1123,40 @@ test('печать серии: решённым — разбор, нерешён
   }
   function words(v) { return JSON.stringify(v); }
 });
+
+test('«Добавить звено» в «Шаблоне»: новое звено встаёт над нижним, введённое остаётся на месте', () => {
+  const p = bankBy('l1-power-linear');
+  // как на скриншоте: верхнее звено пустое, нижнее (через переменную дифференцирования) заполнено верно
+  const links = [{ e: '', d: '' }, { e: '3x+1', d: '3' }];
+  const help = { h: { 0: 1, 1: 2 }, a: { 1: 1 } };
+  const before = T.checkChain(p, links, 'ru');
+  assert.deepEqual([before.rows[1].link.status, before.rows[1].der.status], ['ok', 'ok']);
+
+  assert.equal(T.guidedAddLink(links, help), 1, 'новое звено — над нижним');
+  assert.deepEqual(links, [{ e: '', d: '' }, { e: '', d: '' }, { e: '3x+1', d: '3' }]);
+  assert.deepEqual(help, { h: { 0: 1, 2: 2 }, a: { 2: 1 } }, 'учёт помощи сдвинулся вместе со звеном');
+  const after = T.checkChain(p, links, 'ru');
+  assert.deepEqual([after.rows[2].link.status, after.rows[2].der.status], ['ok', 'ok'], 'нижнее звено по-прежнему верно');
+  assert.equal(after.rows[2].in, p.wrt);
+
+  // цепочку можно дописать до верной: u^5, u = v, v = 3x+1
+  links[0] = { e: 'u^5', d: '5u^4' };
+  links[1] = { e: 'v', d: '1' };
+  assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok');
+
+  // «Убрать нижнее звено» сразу после добавления — отмена: убирается пустое звено над нижним
+  const l2 = [{ e: 'u^5', d: '' }, { e: '', d: '' }, { e: '3x+1', d: '3' }];
+  const h2 = { h: { 2: 1 }, a: { 1: 1 } };
+  assert.equal(T.guidedRemoveLink(l2, h2), 1);
+  assert.deepEqual(l2, [{ e: 'u^5', d: '' }, { e: '3x+1', d: '3' }]);
+  assert.deepEqual(h2, { h: { 1: 1 }, a: {} });
+  assert.equal(T.guidedRemoveLink(l2, h2), -1, 'меньше двух звеньев не бывает');
+  // звено над нижним заполнено — убирается нижнее, как написано на кнопке
+  const l3 = [{ e: 'u^5', d: '' }, { e: 'v', d: '' }, { e: '3x+1', d: '' }];
+  assert.equal(T.guidedRemoveLink(l3, null), 2);
+  assert.equal(l3.length, 2);
+  // не больше MAX_LINKS
+  const l4 = Array.from({ length: T.MAX_LINKS }, () => ({ e: '', d: '' }));
+  assert.equal(T.guidedAddLink(l4, null), -1);
+  assert.equal(l4.length, T.MAX_LINKS);
+});
