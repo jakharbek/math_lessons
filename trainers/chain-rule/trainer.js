@@ -117,6 +117,57 @@
       ctxLayers: 'Звенья и их производные:', ctxSolution: 'Решение:', ctxMistakes: 'Типичные ошибки (неверные ответы):',
       ctxStudent: 'Ученик:', ctxStatus: (st, a, h) => 'статус — ' + st + '; ' + 'попыток: ' + a + '; открыто подсказок: ' + h,
       ctxLast: (inp, res) => 'последний ответ: ' + inp + ' — ' + res, ctxDraft: 'Черновик ученика:', ctxShownSol: 'Ученик уже открыл решение.',
+      print: {
+        docTitle: 'Цепное правило — разбор серии',
+        course: 'Математика по косточкам · math.javharbek.uz',
+        summary: (n, k) => MC.util.plural(n, 'пример', 'примера', 'примеров') + ': с подробным разбором — ' + k + ', для самостоятельного решения — ' + (n - k) + '.',
+        memoTitle: 'Памятка: цепное правило',
+        memoRule: 'Если $y = f(u)$ и $u = g(x)$, то $\\dfrac{dy}{dx} = \\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$, то есть $\\bigl(f(g(x))\\bigr)\' = f\'\\bigl(g(x)\\bigr)\\cdot g\'(x)$.',
+        memoSteps: ['Разложите функцию на звенья: каждое звено снимает одно внешнее действие.', 'Возьмите производную каждого звена по его собственной переменной — по таблице производных.', 'Перемножьте производные звеньев, подставьте звенья обратно и упростите.'],
+        tagSolved: 'Разбор', tagTask: 'Задача',
+        s1: 'Шаг 1. Раскладываем функцию на звенья',
+        s1Intro: (n, k) => 'Функция $' + n + '$ сложная: при её вычислении действия выполняются одно внутри другого. Идём снаружи внутрь и снимаем по одному действию — получается ' + MC.util.plural(k, 'звено', 'звена', 'звеньев') + '.',
+        whyFn: (o, f, v) => 'При вычислении $' + o + '$ последним выполняется ' + f + ' — это внешнее действие. Всё, что стоит под ним, обозначаем $' + v + '$.',
+        whyPow: (o, n, v) => 'При вычислении $' + o + '$ последним выполняется возведение в степень $' + n + '$. Основание степени обозначаем $' + v + '$.',
+        whyExp: (o, a, v) => 'При вычислении $' + o + '$ последней выполняется показательная функция с основанием $' + a + '$. Показатель обозначаем $' + v + '$.',
+        whyDivPow: (o, k, v) => 'При вычислении $' + o + '$ последним выполняется деление на степень с показателем $' + k + '$. Основание степени обозначаем $' + v + '$.',
+        whyDiv: (o, v) => 'При вычислении $' + o + '$ последним выполняется деление на выражение. Знаменатель обозначаем $' + v + '$.',
+        wrapKeep: 'Знак, постоянный множитель и слагаемое-число остаются в этом звене: правило дифференцирования они не меняют.',
+        lastLinear: (o, v) => 'Последнее звено — $' + o + '$, записанное через $' + v + '$. Это линейное выражение: раскладывать дальше нечего.',
+        lastInner: (o, v) => 'Последнее звено — $' + o + '$, записанное через $' + v + '$. Его производная берётся сразу, одним правилом.',
+        whyOne: 'Почему именно так, а не иначе. Каждое звено снимает ровно одно нелинейное действие — поэтому производная любого звена берётся одним правилом из таблицы. Более «крупное» звено снова было бы сложной функцией, а дробить линейную обёртку (знак, множитель, слагаемое) незачем: её производная — просто число.',
+        compose: (n, t) => 'Проверка разложения: подставив звенья снизу вверх, получаем $' + n + ' = ' + t + '$ — исходную функцию. Значит, звенья выбраны верно.',
+        s2: 'Шаг 2. Производная каждого звена',
+        s2Intro: 'Каждое звено дифференцируем по его собственной переменной — той, через которую оно записано. Остальные звенья в этот момент не трогаем.',
+        s3: 'Шаг 3. Собираем ответ по цепному правилу',
+        s3Intro: 'По цепному правилу производная сложной функции равна произведению производных звеньев:',
+        s3Back: (x) => 'Подставляем звенья обратно, чтобы ответ был записан через $' + x + '$:',
+        s3Simplify: 'Упрощаем — это и есть ответ:',
+        sValue: 'Шаг 4. Значение в точке',
+        valueIntro: (pt) => 'Подставляем $' + pt + '$ в найденную производную:',
+        sCheck: 'Проверка ответа',
+        check: (pt, x, a, b, f, fixed) => 'Сверим ответ с определением производной. При $' + pt + '$ формула даёт $' + a + '$, а разностное отношение $\\dfrac{' + f + '(' + x + '+h)-' + f + '(' + x + '-h)}{2h}$ при малом $h$' + (fixed ? ' (' + fixed + ' — закреплены)' : '') + ' — $' + b + '$. Значения совпадают, значит, производная найдена верно.',
+        checkNone: 'Проверить ответ числом не удалось: в точках примера функция не определена.',
+        mistakes: 'Где легко ошибиться',
+        noChain: 'Решение',
+        answer: 'Ответ',
+        mine: (st, stars) => 'Ваш результат: ' + st + (stars ? ', ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) : '') + '.',
+        mineLast: 'Ваш последний ответ:',
+        space: ['Звенья', 'Производные звеньев', 'Ответ'],
+        keyNote: 'Ответы к задачам для самостоятельного решения.',
+        keyNone: 'Все примеры серии разобраны выше — отдельные ответы не нужны.',
+        mixMul: (g, h) => 'Функция — произведение двух множителей, и каждый зависит от переменной: $' + g + '$ и $' + h + '$. Одного цепного правила здесь мало: сначала правило произведения, а производную каждого множителя берём отдельно — по цепному правилу, если множитель сам сложный.',
+        mixDiv: (g, h) => 'Функция — частное, и от переменной зависят и числитель $' + g + '$, и знаменатель $' + h + '$. Поэтому сначала правило частного, а производные числителя и знаменателя берём отдельно — по цепному правилу, если они сложные.',
+        mixAdd: (g, h) => 'Функция — сумма (разность) двух частей, зависящих от переменной: $' + g + '$ и $' + h + '$. Производная суммы равна сумме производных, поэтому каждую часть дифференцируем отдельно.',
+        ruleMul: "Правило произведения: $(g\\,h)' = g'\\,h + g\\,h'$.",
+        ruleDiv: "Правило частного: $\\left(\\dfrac{g}{h}\\right)' = \\dfrac{g'\\,h - g\\,h'}{h^{2}}$.",
+        ruleAdd: "Правило суммы: $(g \\pm h)' = g' \\pm h'$.",
+        partD: (g) => 'Производная части $' + g + '$',
+        partChain: (g, k) => 'Часть $' + g + '$ — сложная функция из ' + MC.util.plural(k, 'звена', 'звеньев', 'звеньев') + '; раскладываем её и перемножаем производные звеньев:',
+        partSimple: 'Здесь нет вложенности — одно правило:',
+        combine: 'Подставляем найденные производные в правило:',
+        sMix: 'Шаг 1. Какое правило главное',
+      },
       help: {
         fnNames: { sin: 'синус', cos: 'косинус', tan: 'тангенс', cot: 'котангенс', sec: 'секанс', csc: 'косеканс', arcsin: 'арксинус', arccos: 'арккосинус', arctan: 'арктангенс', arccot: 'арккотангенс', sinh: 'гиперболический синус', cosh: 'гиперболический косинус', tanh: 'гиперболический тангенс', exp: 'экспонента', ln: 'натуральный логарифм', lg: 'десятичный логарифм', log2: 'логарифм по основанию 2', sqrt: 'квадратный корень', cbrt: 'кубический корень', abs: 'модуль', sigma: 'сигмоида', softplus: 'softplus' },
         outerFn: (o, f, v) => 'Какое действие при вычислении $' + o + '$ выполняется последним? Здесь это ' + f + '. Всё, что стоит под ним, обозначьте через $' + v + '$ и запишите $' + o + '$ через $' + v + '$.',
@@ -434,6 +485,57 @@
       ctxLayers: 'Links and their derivatives:', ctxSolution: 'Solution:', ctxMistakes: 'Typical mistakes (wrong answers):',
       ctxStudent: 'Student:', ctxStatus: (st, a, h) => 'status: ' + st + '; attempts: ' + a + '; hints opened: ' + h,
       ctxLast: (inp, res) => 'last answer: ' + inp + ', ' + res, ctxDraft: 'Student’s scratch work:', ctxShownSol: 'The student has already opened the solution.',
+      print: {
+        docTitle: 'The chain rule: worked solutions for the set',
+        course: 'Math, bone by bone · math.javharbek.uz',
+        summary: (n, k) => n + (n === 1 ? ' problem' : ' problems') + ': ' + k + ' with a full worked solution, ' + (n - k) + ' to solve on your own.',
+        memoTitle: 'Reminder: the chain rule',
+        memoRule: 'If $y = f(u)$ and $u = g(x)$, then $\\dfrac{dy}{dx} = \\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$, that is, $\\bigl(f(g(x))\\bigr)\' = f\'\\bigl(g(x)\\bigr)\\cdot g\'(x)$.',
+        memoSteps: ['Split the function into links: each link removes one outer operation.', 'Differentiate each link with respect to its own variable, using the table of derivatives.', 'Multiply the derivatives of the links, substitute the links back and simplify.'],
+        tagSolved: 'Worked solution', tagTask: 'Problem',
+        s1: 'Step 1. Split the function into links',
+        s1Intro: (n, k) => 'The function $' + n + '$ is composite: to compute it, operations are done one inside another. We go from the outside in and remove one operation at a time, which gives ' + k + ' links.',
+        whyFn: (o, f, v) => 'When computing $' + o + '$, the last operation is the ' + f + ': this is the outer operation. Everything under it is called $' + v + '$.',
+        whyPow: (o, n, v) => 'When computing $' + o + '$, the last operation is raising to the power $' + n + '$. The base is called $' + v + '$.',
+        whyExp: (o, a, v) => 'When computing $' + o + '$, the last operation is the exponential function with base $' + a + '$. The exponent is called $' + v + '$.',
+        whyDivPow: (o, k, v) => 'When computing $' + o + '$, the last operation is division by a power with exponent $' + k + '$. The base of the power is called $' + v + '$.',
+        whyDiv: (o, v) => 'When computing $' + o + '$, the last operation is division by an expression. The denominator is called $' + v + '$.',
+        wrapKeep: 'The sign, a constant factor and a constant term stay in this link: they do not change the differentiation rule.',
+        lastLinear: (o, v) => 'The last link is $' + o + '$ written in terms of $' + v + '$. It is a linear expression, so there is nothing left to split.',
+        lastInner: (o, v) => 'The last link is $' + o + '$ written in terms of $' + v + '$. Its derivative is taken at once, with a single rule.',
+        whyOne: 'Why exactly this way. Each link removes exactly one nonlinear operation, so the derivative of every link takes a single rule from the table. A “bigger” link would again be a composite function, and there is no point in splitting off the linear wrapping (sign, factor, constant term): its derivative is just a number.',
+        compose: (n, t) => 'Checking the split: substituting the links from the bottom up gives $' + n + ' = ' + t + '$, the original function. So the links are chosen correctly.',
+        s2: 'Step 2. The derivative of each link',
+        s2Intro: 'Each link is differentiated with respect to its own variable, the one it is written in terms of. The other links are left alone at this point.',
+        s3: 'Step 3. Assemble the answer with the chain rule',
+        s3Intro: 'By the chain rule, the derivative of a composite function is the product of the derivatives of its links:',
+        s3Back: (x) => 'Substitute the links back so that the answer is written in terms of $' + x + '$:',
+        s3Simplify: 'Simplify, and this is the answer:',
+        sValue: 'Step 4. The value at the point',
+        valueIntro: (pt) => 'Substitute $' + pt + '$ into the derivative we found:',
+        sCheck: 'Checking the answer',
+        check: (pt, x, a, b, f, fixed) => 'Let us compare the answer with the definition of the derivative. At $' + pt + '$ the formula gives $' + a + '$, and the difference quotient $\\dfrac{' + f + '(' + x + '+h)-' + f + '(' + x + '-h)}{2h}$ for small $h$' + (fixed ? ' (with ' + fixed + ' held fixed)' : '') + ' gives $' + b + '$. The values agree, so the derivative is correct.',
+        checkNone: 'The answer could not be checked numerically: the function is not defined at the points of the problem.',
+        mistakes: 'Where it is easy to go wrong',
+        noChain: 'Solution',
+        answer: 'Answer',
+        mine: (st, stars) => 'Your result: ' + st + (stars ? ', ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) : '') + '.',
+        mineLast: 'Your last answer:',
+        space: ['Links', 'Derivatives of the links', 'Answer'],
+        keyNote: 'Answers to the problems to solve on your own.',
+        keyNone: 'Every problem of the set is worked out above, so no separate answers are needed.',
+        mixMul: (g, h) => 'The function is a product of two factors, and each depends on the variable: $' + g + '$ and $' + h + '$. The chain rule alone is not enough: first the product rule, and the derivative of each factor is taken separately, with the chain rule if the factor is itself composite.',
+        mixDiv: (g, h) => 'The function is a quotient, and both the numerator $' + g + '$ and the denominator $' + h + '$ depend on the variable. So first the quotient rule, and the derivatives of the numerator and the denominator are taken separately, with the chain rule if they are composite.',
+        mixAdd: (g, h) => 'The function is a sum (difference) of two parts that depend on the variable: $' + g + '$ and $' + h + '$. The derivative of a sum is the sum of the derivatives, so each part is differentiated separately.',
+        ruleMul: "Product rule: $(g\\,h)' = g'\\,h + g\\,h'$.",
+        ruleDiv: "Quotient rule: $\\left(\\dfrac{g}{h}\\right)' = \\dfrac{g'\\,h - g\\,h'}{h^{2}}$.",
+        ruleAdd: "Sum rule: $(g \\pm h)' = g' \\pm h'$.",
+        partD: (g) => 'The derivative of the part $' + g + '$',
+        partChain: (g, k) => 'The part $' + g + '$ is a composite function of ' + k + ' links; we split it and multiply the derivatives of the links:',
+        partSimple: 'There is no nesting here, so a single rule:',
+        combine: 'Substitute the derivatives we found into the rule:',
+        sMix: 'Step 1. Which rule comes first',
+      },
       help: {
         fnNames: { sin: 'sine', cos: 'cosine', tan: 'tangent', cot: 'cotangent', sec: 'secant', csc: 'cosecant', arcsin: 'arcsine', arccos: 'arccosine', arctan: 'arctangent', arccot: 'arccotangent', sinh: 'hyperbolic sine', cosh: 'hyperbolic cosine', tanh: 'hyperbolic tangent', exp: 'exponential', ln: 'natural logarithm', lg: 'common logarithm', log2: 'base-2 logarithm', sqrt: 'square root', cbrt: 'cube root', abs: 'absolute value', sigma: 'sigmoid', softplus: 'softplus' },
         outerFn: (o, f, v) => 'Which operation is done last when you compute $' + o + '$? Here it is the ' + f + '. Call everything under it $' + v + '$ and write $' + o + '$ in terms of $' + v + '$.',
@@ -751,6 +853,57 @@
       ctxLayers: 'Bo‘g‘inlar va ularning hosilalari:', ctxSolution: 'Yechim:', ctxMistakes: 'Odatiy xatolar (noto‘g‘ri javoblar):',
       ctxStudent: 'O‘quvchi:', ctxStatus: (st, a, h) => 'holat — ' + st + '; urinishlar: ' + a + '; ochilgan maslahatlar: ' + h,
       ctxLast: (inp, res) => 'oxirgi javob: ' + inp + ' — ' + res, ctxDraft: 'O‘quvchining qoralamasi:', ctxShownSol: 'O‘quvchi yechimni allaqachon ochgan.',
+      print: {
+        docTitle: 'Zanjir qoidasi — seriya yechimlari tahlili',
+        course: 'Matematika: mayda detallarigacha · math.javharbek.uz',
+        summary: (n, k) => n + ' ta misol: batafsil tahlil bilan — ' + k + ' ta, mustaqil yechish uchun — ' + (n - k) + ' ta.',
+        memoTitle: 'Eslatma: zanjir qoidasi',
+        memoRule: 'Agar $y = f(u)$ va $u = g(x)$ bo‘lsa, $\\dfrac{dy}{dx} = \\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$, ya’ni $\\bigl(f(g(x))\\bigr)\' = f\'\\bigl(g(x)\\bigr)\\cdot g\'(x)$.',
+        memoSteps: ['Funksiyani bo‘g‘inlarga ajrating: har bir bo‘g‘in bitta tashqi amalni olib tashlaydi.', 'Har bir bo‘g‘inning hosilasini uning o‘z o‘zgaruvchisi bo‘yicha oling — hosilalar jadvali bo‘yicha.', 'Bo‘g‘inlar hosilalarini ko‘paytiring, bo‘g‘inlarni qaytadan qo‘ying va soddalashtiring.'],
+        tagSolved: 'Tahlil', tagTask: 'Masala',
+        s1: '1-qadam. Funksiyani bo‘g‘inlarga ajratamiz',
+        s1Intro: (n, k) => '$' + n + '$ funksiya murakkab: uni hisoblashda amallar biri ichida boshqasi bajariladi. Tashqaridan ichkariga boramiz va har safar bitta amalni olib tashlaymiz — ' + k + ' ta bo‘g‘in hosil bo‘ladi.',
+        whyFn: (o, f, v) => '$' + o + '$ ni hisoblashda oxirgi bo‘lib ' + f + ' bajariladi — bu tashqi amal. Uning ostidagi hammasini $' + v + '$ deb belgilaymiz.',
+        whyPow: (o, n, v) => '$' + o + '$ ni hisoblashda oxirgi bo‘lib $' + n + '$ darajaga ko‘tarish bajariladi. Daraja asosini $' + v + '$ deb belgilaymiz.',
+        whyExp: (o, a, v) => '$' + o + '$ ni hisoblashda oxirgi bo‘lib asosi $' + a + '$ bo‘lgan ko‘rsatkichli funksiya bajariladi. Ko‘rsatkichni $' + v + '$ deb belgilaymiz.',
+        whyDivPow: (o, k, v) => '$' + o + '$ ni hisoblashda oxirgi bo‘lib ko‘rsatkichi $' + k + '$ bo‘lgan darajaga bo‘lish bajariladi. Daraja asosini $' + v + '$ deb belgilaymiz.',
+        whyDiv: (o, v) => '$' + o + '$ ni hisoblashda oxirgi bo‘lib ifodaga bo‘lish bajariladi. Maxrajni $' + v + '$ deb belgilaymiz.',
+        wrapKeep: 'Ishora, o‘zgarmas ko‘paytuvchi va son-qo‘shiluvchi shu bo‘g‘inda qoladi: ular differensiallash qoidasini o‘zgartirmaydi.',
+        lastLinear: (o, v) => 'Oxirgi bo‘g‘in — $' + v + '$ orqali yozilgan $' + o + '$. Bu chiziqli ifoda: boshqa ajratadigan narsa yo‘q.',
+        lastInner: (o, v) => 'Oxirgi bo‘g‘in — $' + v + '$ orqali yozilgan $' + o + '$. Uning hosilasi darhol, bitta qoida bilan olinadi.',
+        whyOne: 'Nega aynan shunday. Har bir bo‘g‘in aynan bitta nochiziqli amalni olib tashlaydi — shuning uchun istalgan bo‘g‘inning hosilasi jadvaldagi bitta qoida bilan olinadi. «Kattaroq» bo‘g‘in yana murakkab funksiya bo‘lar edi, chiziqli qobiqni (ishora, ko‘paytuvchi, qo‘shiluvchi) ajratishning esa hojati yo‘q: uning hosilasi shunchaki son.',
+        compose: (n, t) => 'Ajratishni tekshirish: bo‘g‘inlarni pastdan yuqoriga qo‘yib, $' + n + ' = ' + t + '$ ni — dastlabki funksiyani olamiz. Demak, bo‘g‘inlar to‘g‘ri tanlangan.',
+        s2: '2-qadam. Har bir bo‘g‘inning hosilasi',
+        s2Intro: 'Har bir bo‘g‘inni uning o‘z o‘zgaruvchisi — u qaysi o‘zgaruvchi orqali yozilgan bo‘lsa, shu bo‘yicha differensiallaymiz. Bu paytda qolgan bo‘g‘inlarga tegmaymiz.',
+        s3: '3-qadam. Javobni zanjir qoidasi bo‘yicha yig‘amiz',
+        s3Intro: 'Zanjir qoidasiga ko‘ra murakkab funksiyaning hosilasi bo‘g‘inlar hosilalarining ko‘paytmasiga teng:',
+        s3Back: (x) => 'Javob $' + x + '$ orqali yozilishi uchun bo‘g‘inlarni qaytadan qo‘yamiz:',
+        s3Simplify: 'Soddalashtiramiz — bu javob:',
+        sValue: '4-qadam. Nuqtadagi qiymat',
+        valueIntro: (pt) => 'Topilgan hosilaga $' + pt + '$ ni qo‘yamiz:',
+        sCheck: 'Javobni tekshirish',
+        check: (pt, x, a, b, f, fixed) => 'Javobni hosila ta’rifi bilan solishtiramiz. $' + pt + '$ da formula $' + a + '$ ni beradi, kichik $h$ da $\\dfrac{' + f + '(' + x + '+h)-' + f + '(' + x + '-h)}{2h}$ ayirmali nisbat esa' + (fixed ? ' (' + fixed + ' tayinlangan)' : '') + ' — $' + b + '$. Qiymatlar mos keladi, demak, hosila to‘g‘ri topilgan.',
+        checkNone: 'Javobni son bilan tekshirib bo‘lmadi: misol nuqtalarida funksiya aniqlanmagan.',
+        mistakes: 'Qayerda xato qilish oson',
+        noChain: 'Yechim',
+        answer: 'Javob',
+        mine: (st, stars) => 'Sizning natijangiz: ' + st + (stars ? ', ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) : '') + '.',
+        mineLast: 'Oxirgi javobingiz:',
+        space: ['Bo‘g‘inlar', 'Bo‘g‘inlar hosilalari', 'Javob'],
+        keyNote: 'Mustaqil yechish uchun masalalarning javoblari.',
+        keyNone: 'Seriyadagi barcha misollar yuqorida tahlil qilingan — alohida javoblar kerak emas.',
+        mixMul: (g, h) => 'Funksiya — ikki ko‘paytuvchining ko‘paytmasi va har biri o‘zgaruvchiga bog‘liq: $' + g + '$ va $' + h + '$. Bu yerda bitta zanjir qoidasi yetmaydi: avval ko‘paytma qoidasi, har bir ko‘paytuvchining hosilasi esa alohida olinadi — agar ko‘paytuvchi murakkab bo‘lsa, zanjir qoidasi bo‘yicha.',
+        mixDiv: (g, h) => 'Funksiya — bo‘linma, va o‘zgaruvchiga surat $' + g + '$ ham, maxraj $' + h + '$ ham bog‘liq. Shuning uchun avval bo‘linma qoidasi, surat va maxraj hosilalari esa alohida olinadi — agar ular murakkab bo‘lsa, zanjir qoidasi bo‘yicha.',
+        mixAdd: (g, h) => 'Funksiya — o‘zgaruvchiga bog‘liq ikki qismning yig‘indisi (ayirmasi): $' + g + '$ va $' + h + '$. Yig‘indining hosilasi hosilalar yig‘indisiga teng, shuning uchun har bir qism alohida differensiallanadi.',
+        ruleMul: "Ko‘paytma qoidasi: $(g\\,h)' = g'\\,h + g\\,h'$.",
+        ruleDiv: "Bo‘linma qoidasi: $\\left(\\dfrac{g}{h}\\right)' = \\dfrac{g'\\,h - g\\,h'}{h^{2}}$.",
+        ruleAdd: "Yig‘indi qoidasi: $(g \\pm h)' = g' \\pm h'$.",
+        partD: (g) => '$' + g + '$ qismning hosilasi',
+        partChain: (g, k) => '$' + g + '$ qism — ' + k + ' ta bo‘g‘indan iborat murakkab funksiya; uni ajratamiz va bo‘g‘inlar hosilalarini ko‘paytiramiz:',
+        partSimple: 'Bu yerda ichma-ich joylashuv yo‘q — bitta qoida:',
+        combine: 'Topilgan hosilalarni qoidaga qo‘yamiz:',
+        sMix: '1-qadam. Qaysi qoida asosiy',
+      },
       help: {
         fnNames: { sin: 'sinus', cos: 'kosinus', tan: 'tangens', cot: 'kotangens', sec: 'sekans', csc: 'kosekans', arcsin: 'arksinus', arccos: 'arkkosinus', arctan: 'arktangens', arccot: 'arkkotangens', sinh: 'giperbolik sinus', cosh: 'giperbolik kosinus', tanh: 'giperbolik tangens', exp: 'eksponenta', ln: 'natural logarifm', lg: 'o‘nli logarifm', log2: '2 asosli logarifm', sqrt: 'kvadrat ildiz', cbrt: 'kub ildiz', abs: 'modul', sigma: 'sigmoida', softplus: 'softplus' },
         outerFn: (o, f, v) => '$' + o + '$ ni hisoblashda qaysi amal oxirgi bajariladi? Bu yerda — ' + f + '. Uning ostidagi hamma narsani $' + v + '$ bilan belgilang va $' + o + '$ ni $' + v + '$ orqali yozing.',
@@ -2817,6 +2970,190 @@
   }
 
   /* =================================================================================
+   * Печать серии как урок: решённый пример — полный разбор по шагам с обоснованиями (чистая логика)
+   * ================================================================================= */
+  const texNum = (x, lang, d = 4) => fmtNum(x, lang, d).replace(/,/g, '{,}').replace(/−/g, '-');
+
+  /** Удобная точка для проверки: круглые значения внутри отрезков переменных, где всё определено. */
+  function checkPoint(p, fs) {
+    const nice = [0.5, 1, 0.25, 1.5, 2, -0.5, 0.2, 0.1, 0.75, -1, 3];
+    const pick = (v, k) => {
+      const c = nice.filter((x) => x > v.min && x < v.max);
+      const mid = Math.round(((v.min + v.max) / 2) * 100) / 100;
+      return c.length ? c[(k + c.length) % c.length] : mid;
+    };
+    for (let k = 0; k < 8; k++) {
+      const pt = {};
+      p.vars.forEach((v, i) => (pt[v.name] = pick(v, k + i)));
+      const vals = fs.map((f) => f(pt));
+      if (vals.every((x) => E().finite(x))) return pt;
+    }
+    const pts = E().samplePoints(rangesOf(p), 40, 31);
+    return pts.find((pt) => fs.every((f) => E().finite(f(pt)))) || null;
+  }
+
+  /** Множитель в TeX-произведении: в скобки — только если на верхнем уровне есть + или − (или он начинается с минуса). */
+  function texFactor(t) {
+    let d = 0;
+    let top = /^\s*-/.test(t);
+    for (let i = 0; i < t.length && !top; i++) {
+      const ch = t[i];
+      if (ch === '{' || ch === '(') d++;
+      else if (ch === '}' || ch === ')') d--;
+      else if ((ch === '+' || ch === '-') && d === 0) top = true;
+    }
+    return top ? '\\left(' + t + '\\right)' : t;
+  }
+  /** Произведение производных звеньев с подставленными звеньями (TeX): каждый множитель отдельно, со скобками где нужно. */
+  // substitute оборачивает подставленную сумму или произведение в скобки, а функция в TeX ставит свои: sin((2x)).
+  const bareFnArgs = (n) => {
+    if (!n || typeof n !== 'object') return n;
+    const out = Object.assign({}, n);
+    if (n.a) out.a = bareFnArgs(n.t === 'fn' ? unparen(n.a) : n.a);
+    if (n.b) out.b = bareFnArgs(n.b);
+    return out;
+  };
+  function assembleTex(q, ans, rows, decimal) {
+    const map = {};
+    for (let i = ans.k - 1; i >= 1; i--) map[rows[i].out] = unparen(E().substitute(E().compile(ans.chain[i].e, rows[i].vars).ast, map));
+    return ans.chain.map((l, i) => texFactor(E().toTeX(bareFnArgs(E().substitute(E().compile(l.d, rows[i].vars).ast, map)), decimal))).join('\\cdot ');
+  }
+
+  /**
+   * Разбор примера для печати: {statement, lhs, answerTex, chain?: {intro, links: [{out, in, etex, dlabel, dtex, why, rule}],
+   * whyOne, compose, chainTex, productTex, assembledTex}, solution? (Markdown — если пример не одна цепочка), value?,
+   * check: {text} | null, mistakes: [{tex, text}]}. Всё проверено: цепочка — той же проверкой, что у ученика (chainAnswer),
+   * ответ — сравнением с разностной производной в точке.
+   */
+  function lessonOf(p, lang = 'ru') {
+    const L = S(lang);
+    const P = L.print;
+    const decimal = lang === 'en' ? '.' : ',';
+    const out = {
+      statement: statement(p, lang),
+      lhs: answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang),
+      answerTex: p.answer.tex,
+      chain: null, mixed: null, solution: null, value: null, check: null, mistakes: [],
+    };
+    const plan = chainPlan(p);
+    const ans = plan ? chainAnswer(p, plan.length, lang) : null;
+    if (ans) {
+      const rows = chainRows(p, ans.k);
+      const H = L.help;
+      const tex = (a) => E().toTeX(a, decimal);
+      const links = ans.chain.map((l, i) => {
+        const r = rows[i];
+        const ast = E().compile(l.e, r.vars).ast;
+        const core = coreOf(ast, r.in);
+        let why;
+        if (i < ans.k - 1) {
+          const next = rows[i + 1].out;
+          if (core.kind === 'fn') why = P.whyFn(r.out, H.fnNames[core.f] || core.f, next);
+          else if (core.kind === 'pow') why = P.whyPow(r.out, tex(unparen(core.node.b)), next);
+          else if (core.kind === 'exp') why = P.whyExp(r.out, tex(unparen(core.node.a)), next);
+          else if (core.kind === 'divpow') why = P.whyDivPow(r.out, tex(unparen(core.node.b)), next);
+          else why = P.whyDiv(r.out, next);
+          if (core.wrapped) why += ' ' + P.wrapKeep;
+        } else why = core.kind === 'linear' ? P.lastLinear(r.out, r.in) : P.lastInner(r.out, r.in);
+        return { out: r.out, in: r.in, etex: l.etex, dlabel: r.dtex, dtex: l.dtex, why, rule: l.hints[1] };
+      });
+      const chk = checkChain(p, ans.chain.map((l) => ({ e: l.e, d: l.d })), lang);
+      out.chain = {
+        intro: P.s1Intro(p.fn.name, ans.k),
+        links,
+        whyOne: P.whyOne,
+        compose: P.compose(p.fn.name, p.fn.tex),
+        chainTex: chk.assembled ? chk.assembled.chainTex : rows.map((r) => r.dtex).join('\\cdot '),
+        productTex: links.map((l) => texFactor(l.dtex)).join('\\cdot '),
+        assembledTex: assembleTex(p, ans, rows, decimal),
+      };
+    } else {
+      const why = chainWhyNot(p);
+      const W = L.work;
+      out.mixed = why === 'mixed' ? mixedOf(p, lang) : null;
+      if (!out.mixed) out.solution = { note: why === 'deep' ? W.helpDeep(MAX_LINKS) : why === 'single' ? W.helpSingle : W.helpNone, md: p.solution || templateSolution(p, lang) };
+    }
+    if (p.kind === 'value') {
+      const sep = lang === 'en' ? ',\\ ' : ';\\ ';
+      out.value = { pt: p.point.map((q) => q.name + ' = ' + q.tex).join(sep), lhs: answerLhs(p, lang), tex: texNum(p.value, lang, 4) };
+    }
+    // проверка ответа числом: формула против разностной производной в удобной точке
+    const f = E().compile(p.fn.expr, p.fn.args);
+    const a = E().compile(p.answer.expr, p.fn.args);
+    if (f.ok && a.ok) {
+      const num = (pt) => E().derivative(f.eval, pt, p.wrt);
+      // в примере на значение проверяем в его же точке
+      let pt = null;
+      if (p.kind === 'value' && p.point.length) {
+        const q = {};
+        p.point.forEach((x) => (q[x.name] = x.value));
+        if ([f.eval, a.eval, num].every((g) => E().finite(g(q)))) pt = q;
+      }
+      if (!pt) pt = checkPoint(p, [f.eval, a.eval, num]);
+      if (pt) {
+        const sep = lang === 'en' ? ',\\ ' : ';\\ ';
+        const ptTex = p.fn.args.map((n) => n + ' = ' + texNum(pt[n], lang, 3)).join(sep);
+        const va = a.eval(pt);
+        const vb = num(pt);
+        out.check = { ok: E().close(va, vb, 1e-5), text: P.check(ptTex, p.wrt, texNum(va, lang, 6), texNum(vb, lang, 6), p.fn.name, p.fn.args.filter((v) => v !== p.wrt).map((v) => '$' + v + '$').join(', ')) };
+      } else out.check = { ok: false, text: P.checkNone };
+    }
+    out.mistakes = (p.mistakes || []).map((m) => {
+      const c = E().compile(m.expr, p.fn.args);
+      return { tex: c.ok ? c.tex(decimal) : m.expr, text: m.text || '' };
+    }).filter((m) => m.text);
+    return out;
+  }
+
+  /**
+   * Пример — не одна цепочка, а произведение, частное или сумма двух частей с переменной: {op, parts: [{name, tex, dtex,
+   * chain?: {k, links, assembledTex}, rule?}], ruleTex} — производная каждой части своим путём (цепочка или одно правило).
+   * null — другая структура (тогда печатается решение примера).
+   */
+  function mixedOf(p, lang) {
+    const c = E().compile(p.fn.expr, p.fn.args);
+    if (!c.ok) return null;
+    const decimal = lang === 'en' ? '.' : ',';
+    const x = unparen(c.ast);
+    const dep = (a) => E().varsOf(a).has(p.wrt);
+    const op = { mul: 'mul', div: 'div', add: 'add', sub: 'add' }[x.t];
+    if (!op || !dep(x.a) || !dep(x.b)) return null;
+    const names = ['g', 'h', 'p', 'q', 'a', 'b'].filter((n) => !p.fn.args.includes(n) && n !== p.fn.name).slice(0, 2);
+    const parts = [x.a, x.b].map((ast, i) => {
+      const a = unparen(ast);
+      const name = names[i];
+      const q = Object.assign({}, p, { fn: { name, args: p.fn.args, expr: E().toText(a), tex: E().toTeX(a, decimal) }, kind: 'derivative', point: [] });
+      const part = { name, tex: q.fn.tex };
+      const plan = chainPlan(q);
+      const ans = plan ? chainAnswer(q, plan.length, lang) : null;
+      if (ans) {
+        const rows = chainRows(q, ans.k);
+        const chk = checkChain(q, ans.chain.map((l) => ({ e: l.e, d: l.d })), lang);
+        if (!chk.assembled) return null;
+        part.chain = { k: ans.k, links: ans.chain.map((l, j) => ({ e: rows[j].out + ' = ' + l.etex, d: rows[j].dtex + ' = ' + l.dtex })), chainTex: chk.assembled.chainTex };
+        part.dtex = assembleTex(q, ans, rows, decimal);
+      } else {
+        const d = E().diff(a, p.wrt);
+        if (!d) return null;
+        part.dtex = E().toTeX(E().simplify(d), decimal);
+        part.rule = linkHints(a, { in: p.wrt, out: name, vars: p.fn.args }, 0, 1, 1, lang)[1];
+      }
+      return part;
+    });
+    if (parts.some((q) => !q)) return null;
+    const [g, h] = parts;
+    const P = texFactor;
+    const sign = x.t === 'sub' ? ' - ' : ' + ';
+    const ruleTex = op === 'mul' ? P(g.dtex) + '\\cdot ' + P(h.tex) + ' + ' + P(g.tex) + '\\cdot ' + P(h.dtex)
+      : op === 'div' ? '\\dfrac{' + P(g.dtex) + '\\cdot ' + P(h.tex) + ' - ' + P(g.tex) + '\\cdot ' + P(h.dtex) + '}{' + P(h.tex) + '^{2}}'
+      : P(g.dtex) + sign + P(h.dtex);
+    return { op, parts, ruleTex };
+  }
+
+  /** Решён ли пример для печати: решён или разобран (кроме идущей контрольной — там ответов не показываем). */
+  const printSolved = (p) => !!p.st && ['solved', 'shown'].includes(p.st.status) && !(p.exam && !p.examDone);
+
+  /* =================================================================================
    * Работа над ошибками: вид ошибки, итог серии и совет, что делать дальше
    * ================================================================================= */
   /** Вид ошибки по результату checkAnswer: код типичной ошибки примера или эвристика (знак, множитель, сама функция). */
@@ -3177,7 +3514,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5756,24 +6093,88 @@
     return true;
   }
 
-  /** Лист для печати: условия серии с местом для ответа, ответы — на отдельной странице. */
+  /**
+   * Печать серии как урок: шапка, памятка по цепному правилу; решённый пример — полный разбор (звенья и почему они такие,
+   * производная каждого звена и правило, сборка, значение в точке, проверка числом, типичные ошибки); нерешённый — задача
+   * с местом для решения; ответы к нерешённым — на отдельной странице.
+   */
   function printSet() {
     const set = curSet();
     if (!set.length) return;
     const old = doc.querySelector('.tr-print');
     if (old) old.remove();
-    const item = (p, k) => {
+    const P = T.print;
+    const tex = (t, display) => texNode(t, display);
+    const para = (text, cls) => mathText('p', cls ? { class: cls } : null, text);
+    const disp = (t) => H('div', { class: 'tr-pr-eq' }, tex(t, true));
+    const head = (p, k, solved) => H('div', { class: 'tr-pr-top' },
+      H('span', { class: 'tr-pr-num' }, T.problem(k + 1)),
+      H('span', { class: 'tr-pr-tag' + (solved ? ' solved' : '') }, solved ? P.tagSolved : P.tagTask),
+      H('span', { class: 'tr-pr-lvl' }, T.levels[p.level - 1].name + ' · ' + T.kinds[p.kind]),
+      p.title ? H('span', { class: 'tr-pr-title' }, typeof p.title === 'object' ? p.title[lang] || p.title.ru : p.title) : null);
+    const given = (s) => [disp(s.formula), para(s.task, 'tr-pr-task')];
+    const lesson = (p, k) => {
+      const ls = lessonOf(p, lang);
+      const st = p.st || {};
+      const parts = [head(p, k, true), ...given(ls.statement)];
+      if (ls.chain) {
+        const c = ls.chain;
+        parts.push(H('h3', null, P.s1), para(c.intro),
+          H('ol', { class: 'tr-pr-links' }, c.links.map((l) => H('li', null, H('div', { class: 'tr-pr-lf' }, tex(l.out + ' = ' + l.etex)), para(l.why, 'tr-pr-why')))),
+          para(c.compose, 'tr-pr-ok'), para(c.whyOne, 'tr-pr-note'),
+          H('h3', null, P.s2), para(P.s2Intro),
+          H('ol', { class: 'tr-pr-links' }, c.links.map((l) => H('li', null, H('div', { class: 'tr-pr-lf' }, tex(l.dlabel + ' = ' + l.dtex)), para(l.rule, 'tr-pr-why')))),
+          H('h3', null, P.s3), para(P.s3Intro), disp(ls.lhs + ' ' + c.chainTex + ' = ' + c.productTex));
+        if (c.assembledTex) parts.push(para(P.s3Back(p.wrt)), disp(ls.lhs + ' ' + c.assembledTex));
+        parts.push(para(P.s3Simplify));
+      } else if (ls.mixed) {
+        const m = ls.mixed;
+        const [g, h] = m.parts;
+        parts.push(H('h3', null, P.sMix), para(P[{ mul: 'mixMul', div: 'mixDiv', add: 'mixAdd' }[m.op]](g.name + ' = ' + g.tex, h.name + ' = ' + h.tex)),
+          para(P[{ mul: 'ruleMul', div: 'ruleDiv', add: 'ruleAdd' }[m.op]], 'tr-pr-ok'));
+        m.parts.forEach((q, i) => {
+          parts.push(H('h3', null, (lang === 'uz' ? (i + 2) + '-qadam. ' : (lang === 'en' ? 'Step ' : 'Шаг ') + (i + 2) + '. ') + P.partD(q.name).replace(/\$/g, '')));
+          if (q.chain) {
+            parts.push(para(P.partChain(q.name, q.chain.k)),
+              H('ol', { class: 'tr-pr-links' }, q.chain.links.map((l) => H('li', null, H('div', { class: 'tr-pr-lf' }, tex(l.e + ',\\qquad ' + l.d))))),
+              disp(q.name + "' = " + q.chain.chainTex + ' = ' + q.dtex));
+          } else parts.push(para(P.partSimple + ' ' + q.rule), disp(q.name + "' = " + q.dtex));
+        });
+        parts.push(H('h3', null, (lang === 'uz' ? '4-qadam. ' : lang === 'en' ? 'Step 4. ' : 'Шаг 4. ') + P.combine.replace(/:$/, '')), disp(ls.lhs + ' ' + m.ruleTex), para(P.s3Simplify));
+      } else {
+        parts.push(H('h3', null, P.noChain), para(ls.solution.note, 'tr-pr-note'), H('div', { class: 'tr-pr-md' }, MC.md.toElement(ls.solution.md)));
+      }
+      parts.push(H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(ls.lhs + ' ' + ls.answerTex, true)));
+      if (ls.value) parts.push(H('h3', null, P.sValue), para(P.valueIntro(ls.value.pt)), H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(ls.value.lhs + ' ' + ls.value.tex, true)));
+      if (ls.check) parts.push(H('h3', null, P.sCheck), para(ls.check.text, ls.check.ok ? 'tr-pr-ok' : 'tr-pr-note'));
+      if (ls.mistakes.length) {
+        parts.push(H('h3', null, P.mistakes), H('ul', { class: 'tr-pr-mis' }, ls.mistakes.map((m) => H('li', null, H('span', { class: 'tr-pr-mf' }, tex(ls.lhs.replace(/ =$/, '') + ' \\ne ' + m.tex)), para(m.text)))));
+      }
+      const mine = [P.mine(T.status[st.status] || '', st.status === 'solved' ? starsFor(st) : 0)];
+      if (st.last && st.last.input) mine.push(' ' + P.mineLast + ' ', H('code', null, st.last.input));
+      parts.push(H('p', { class: 'tr-pr-mine' }, ...mine));
+      return H('section', { class: 'tr-pr-item solved' }, ...parts);
+    };
+    const task = (p, k) => {
       const s = statement(p, lang);
-      return H('section', { class: 'tr-print-item' }, H('p', { class: 'tr-print-n' }, T.problem(k + 1)), H('div', { class: 'tr-print-f' }, texNode(s.formula, true)), mathText('p', null, s.task), H('div', { class: 'tr-print-space' }));
+      return H('section', { class: 'tr-pr-item task' }, head(p, k, false), ...given(s),
+        H('div', { class: 'tr-pr-space' }, P.space.map((t, i) => H('div', { class: 'tr-pr-sp' + (i === P.space.length - 1 ? ' last' : '') }, H('span', null, t + ':')))));
     };
     const key = (p, k) => {
       const lhs = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
-      return H('li', null, texNode(lhs + ' ' + p.answer.tex + (p.kind === 'value' ? ';\\quad ' + answerLhs(p, lang) + ' ' + fmtNum(p.value, lang, 4) : '')));
+      return H('li', { value: String(k + 1) }, tex(lhs + ' ' + p.answer.tex + (p.kind === 'value' ? ';\\quad ' + answerLhs(p, lang) + ' ' + texNum(p.value, lang, 4) : '')));
     };
+    const solvedN = set.filter(printSolved).length;
+    const open = set.map((p, k) => [p, k]).filter(([p]) => !printSolved(p));
+    const memo = H('section', { class: 'tr-pr-memo' }, H('h2', null, P.memoTitle), para(P.memoRule), H('ol', null, P.memoSteps.map((t) => mathText('li', null, t))));
     const sheet = H('div', { class: 'tr-print', 'aria-hidden': 'true' },
-      H('header', { class: 'tr-print-head' }, H('strong', null, F.printHead(set.length)), H('span', null, F.printName + ': ____________________'), H('span', null, F.printDate + ': ____________')),
-      set.map(item),
-      H('section', { class: 'tr-print-key' }, H('h2', null, F.printKey), H('ol', null, set.map(key))));
+      H('header', { class: 'tr-print-head' },
+        H('div', { class: 'tr-pr-doc' }, H('strong', null, P.docTitle), H('span', null, P.summary(set.length, solvedN))),
+        H('div', { class: 'tr-pr-who' }, H('span', null, F.printName + ': ____________________'), H('span', null, F.printDate + ': ____________'))),
+      memo,
+      set.map((p, k) => (printSolved(p) ? lesson(p, k) : task(p, k))),
+      open.length ? H('section', { class: 'tr-print-key' }, H('h2', null, F.printKey), H('p', { class: 'tr-pr-note' }, P.keyNote), H('ol', null, open.map(([p, k]) => key(p, k)))) : null,
+      H('footer', { class: 'tr-pr-foot' }, P.course));
     doc.body.appendChild(sheet);
     doc.documentElement.classList.add('tr-printing');
     const done = () => {
