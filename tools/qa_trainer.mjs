@@ -379,18 +379,35 @@ try {
   assert.equal(await linkIn(0).inputValue(), 'e^u', 'в «Шаблоне» прежняя цепочка на месте');
   ok('«Шаблон» и «Свободно» не мешают друг другу');
 
-  /* 3. Выкладки: строка, где появилась ошибка */
+  /* 3. По шагам: начало из «Цепочки», строка, где появилась ошибка, «Что изменилось», итог */
   await page.click('#tr-tab-lines');
+  assert.equal(await page.textContent('#tr-tab-lines'), 'По шагам');
+  assert.ok(await page.locator('#tr-panel-lines .tr-lines-help').evaluate((d) => d.open), '«Как это работает» открыт, пока шагов нет');
   const line = (k) => page.locator('#tr-panel-lines .tr-lrow').nth(k);
-  await line(0).locator('.tr-field').fill('e^(sin(3x)) cos(3x) * 3');
-  await line(0).locator('.tr-field').press('Enter');
-  assert.equal(await page.locator('#tr-panel-lines .tr-lrow').count(), 2);
-  assert.equal(await line(1).locator('.tr-field').inputValue(), 'e^(sin(3x)) cos(3x) * 3');
-  await line(1).locator('.tr-field').fill('e^(sin(3x)) cos(3x)');
-  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-lines .tr-mark')[1].dataset.s === 'bad');
-  assert.equal(await line(0).locator('.tr-mark').getAttribute('data-s'), 'ok');
-  assert.match(await line(1).locator('.tr-csub').textContent(), /Ошибка появилась в этой строке/);
-  ok('выкладки: Enter копирует строку, отмечена строка, где появилась ошибка');
+  const lmark = (k) => line(k).locator('.tr-cline > .tr-mark');
+  await page.click('#tr-panel-lines .tr-lines-from');
+  assert.equal(await page.locator('#tr-panel-lines .tr-lrow').count(), 2, 'произведение из «Цепочки» — первая строка и её копия для упрощения');
+  assert.match(await line(0).locator('.tr-field').inputValue(), /e\^\(sin\(3x\)\)/);
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelectorAll('#tr-panel-lines .tr-field')[1]), true, 'фокус — во второй строке');
+  assert.equal(await page.isVisible('#tr-panel-lines .tr-lines-start'), false);
+  assert.equal(await page.locator('#tr-panel-lines .tr-lines-help').evaluate((d) => d.open), false, 'после начала «Как это работает» свёрнут');
+  await line(1).locator('.tr-field').fill('3cos(3x) e^(sin(3x))');
+  await line(1).locator('.tr-field').press('Enter');
+  assert.equal(await page.locator('#tr-panel-lines .tr-lrow').count(), 3);
+  assert.equal(await line(2).locator('.tr-field').inputValue(), '3cos(3x) e^(sin(3x))', 'Enter копирует строку ниже');
+  await page.waitForFunction(() => /Все 3 шага верны/.test(document.querySelector('#tr-panel-lines .tr-lines-sum').textContent));
+  await line(2).locator('.tr-field').fill('cos(3x) e^(sin(3x))');
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-lines .tr-lrow .tr-cline > .tr-mark')[2].dataset.s === 'bad');
+  assert.equal(await lmark(1).getAttribute('data-s'), 'ok');
+  assert.match(await line(2).locator('.tr-csub').textContent(), /Ошибка в этом шаге: строка выше верна/);
+  assert.deepEqual(await line(2).locator('.tr-ldiff mark').allTextContents(), ['3', ' '], 'что изменилось: пропал множитель 3');
+  assert.match(await page.textContent('#tr-panel-lines .tr-lines-sum'), /Ошибка в шаге 3/);
+  await line(2).locator('.tr-field').press('Enter');
+  await line(3).locator('.tr-field').fill('cos(3x)');
+  await page.waitForFunction(() => /ошибка раньше, в шаге 3/.test(document.querySelectorAll('#tr-panel-lines .tr-lrow .tr-csub')[3].textContent));
+  await line(3).locator('.tr-ldel').click();
+  assert.equal(await page.locator('#tr-panel-lines .tr-lrow').count(), 3, 'шаг убирается кнопкой ×');
+  ok('по шагам: начало из «Цепочки», Enter копирует строку, шаг с ошибкой, «Что изменилось», итог, ×');
   await shot(page, 'trainer-work');
 
   /* 4. Ответ */

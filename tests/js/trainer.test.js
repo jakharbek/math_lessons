@@ -260,7 +260,7 @@ test('выкладки: каждая строка сверяется с прои
   const p = bankBy('l1-power-linear');
   const r = T.checkLines(p, ['5(3x+1)^4 · 3', '', '15(3x+1)^4', '15(3x+1)^5', '5(3x+1)^4', '15(3x+1'], 'ru');
   assert.deepEqual(r.map((x) => x.status), ['ok', 'empty', 'ok', 'bad', 'bad', 'parse']);
-  assert.ok(r[3].first && /предыдущая верна/.test(r[3].msg));
+  assert.ok(r[3].first && /строка выше верна/.test(r[3].msg));
   assert.ok(!r[4].first);
   const first = T.checkLines(p, ['5(3x+1)^4'], 'ru');
   assert.ok(first[0].first && /Цепочка/.test(first[0].msg));
@@ -268,6 +268,22 @@ test('выкладки: каждая строка сверяется с прои
   const v = bankBy('l1-value-power');
   const lines = T.checkLines(v, ['8(2x-3)^3', '8(4-3)^3', '8', '7,99', '7,5'], 'ru');
   assert.deepEqual(lines.map((x) => x.status), ['ok', 'ok', 'ok', 'approx', 'bad']);
+});
+
+test('по шагам: «Что изменилось» — общее начало и конец, выделена только разница', () => {
+  assert.deepEqual(T.lineDiff('15(3x+1)^4', '15(3x+1)^5'), { pre: '15(3x+1)^', a: '4', b: '5', suf: '' });
+  assert.deepEqual(T.lineDiff('5(3x+1)^4 · 3', '5 (3x+1)^4 ·3'), null, 'пробелы не в счёт');
+  assert.deepEqual(T.lineDiff('e^(sin(3x))cos(3x)*3', 'e^(sin(3x))cos(3x)'), { pre: 'e^(sin(3x))cos(3x', a: ')*3', b: ')', suf: '' });
+  // вставка: пустая разница расширяется на знак влево, чтобы было что выделить
+  assert.deepEqual(T.lineDiff('2x', '2xx'), { pre: '2', a: 'x', b: 'xx', suf: '' });
+  for (const L of LANGS) {
+    const W = T.STR[L].work;
+    assert.equal(W.linesHow(false).length, 3);
+    assert.equal(W.linesHow(true).length, 3);
+    assert.ok(W.linesAllOk(1) && W.linesAllOk(5) && W.linesBadAt(2) && W.lineAfterBad(2), L);
+  }
+  assert.equal(T.STR.ru.work.linesAllOk(3).slice(0, 19), 'Все 3 шага верны. Е');
+  assert.equal(T.STR.ru.work.linesAllOk(5).slice(0, 15), 'Все 5 шагов вер');
 });
 
 test('ход решения уходит наставнику с отметками проверки', () => {
