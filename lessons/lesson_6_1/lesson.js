@@ -23,7 +23,7 @@
         stepN: (t, x, f) => 'Шаг ' + t + ': x = ' + x + ', f(x) = ' + f + '.',
       },
       f2: {
-        kicker: 'Рисунок 2', title: 'Спуск по карте линий уровня', aria: 'Линии уровня функции и путь градиентного спуска',
+        kicker: 'Рисунок 5', title: 'Спуск по карте линий уровня', aria: 'Линии уровня функции и путь градиентного спуска',
         bowl: 'чаша $x^2 + y^2$', ravine: 'овраг $x^2 + 5y^2$', wells: 'две ямы',
         point: '$\\boldsymbol\\theta_t = (x; y)$',
         away: 'Спуск вылетел за пределы карты: темп больше порога устойчивости.',
@@ -47,7 +47,7 @@
         stepN: (t, x, f) => 'Step ' + t + ': x = ' + x + ', f(x) = ' + f + '.',
       },
       f2: {
-        kicker: 'Figure 2', title: 'Descent on a contour map', aria: 'Level curves of the function and the path of gradient descent',
+        kicker: 'Figure 5', title: 'Descent on a contour map', aria: 'Level curves of the function and the path of gradient descent',
         bowl: 'bowl $x^2 + y^2$', ravine: 'ravine $x^2 + 5y^2$', wells: 'two wells',
         point: '$\\boldsymbol\\theta_t = (x, y)$',
         away: 'The descent flew off the map: the rate is above the stability threshold.',
@@ -71,7 +71,7 @@
         stepN: (t, x, f) => t + '-qadam: x = ' + x + ', f(x) = ' + f + '.',
       },
       f2: {
-        kicker: '2-rasm', title: 'Sath chiziqlari xaritasi bo‘ylab tushish', aria: 'Funksiyaning sath chiziqlari va gradiyent tushish yo‘li',
+        kicker: '5-rasm', title: 'Sath chiziqlari xaritasi bo‘ylab tushish', aria: 'Funksiyaning sath chiziqlari va gradiyent tushish yo‘li',
         bowl: 'kosa $x^2 + y^2$', ravine: 'jarlik $x^2 + 5y^2$', wells: 'ikki chuqurlik',
         point: '$\\boldsymbol\\theta_t = (x; y)$',
         away: 'Tushish xarita chegarasidan chiqib ketdi: tezlik barqarorlik chegarasidan katta.',
