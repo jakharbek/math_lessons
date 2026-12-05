@@ -154,7 +154,7 @@
         helpLink: (k) => 'Звено ' + k,
         ctxHelpHints: (l) => 'Ученик открыл подсказки к звеньям: ' + l + '.', ctxHelpAnswers: (l) => 'Ученик открыл ответы звеньев: ' + l + '.',
         title: 'Ход решения', toggle: 'Свернуть или развернуть ход решения',
-        tabs: { chain: 'Цепочка', lines: 'Выкладки', notes: 'Заметки' },
+        tabs: { chain: 'Цепочка', lines: 'По шагам', notes: 'Заметки' },
         chainIntro: (first, last) => 'Разложите функцию на звенья: верхнее запишите через $' + first + '$, каждое следующее — через свою переменную, последнее — через $' + last + '$. Производную звена берите по его собственной переменной. Всё проверяется сразу, по мере ввода.',
         linkPh: (v) => 'выражение через ' + v, derPh: (v) => 'производная по ' + v,
         linkCol: 'Звено', derCol: 'Его производная',
@@ -197,19 +197,33 @@
         assembled: 'Перемножаем производные звеньев и подставляем звенья обратно:',
         toAnswer: 'Перенести в ответ', transferred: 'Перенесено в поле ответа: упростите, если хотите, и нажмите «Проверить».',
         assembledValue: (pt) => 'Осталось подставить ' + pt + ' и посчитать число.',
-        linesIntro: 'Пишите производную строками: каждая следующая — преобразование предыдущей. Enter копирует строку ниже, Backspace в пустой строке удаляет её, Ctrl+Enter отправляет последнюю строку как ответ. Каждая строка проверяется — видно, где появилась ошибка.',
-        linePh: 'например, 5(3x+1)^4 · 3', lineNextPh: 'преобразуйте предыдущую строку',
+        linesIntro: 'Решение по шагам: запишите производную, а потом упрощайте её строка за строкой. Каждая строка проверяется, поэтому сразу видно, в каком шаге появилась ошибка.',
+        linesHow: (value) => value
+          ? ['Первая строка — производная в любом виде. Проще всего взять произведение из «Цепочки».', 'Дальше подставляйте точку и считайте: строка может быть и формулой, и числом.', 'Последняя строка — число. Отправьте его в поле ответа.']
+          : ['Первая строка — производная в любом виде. Проще всего взять произведение из «Цепочки».', 'Каждая следующая — та же производная, только проще: перемножьте числа, сократите, раскройте скобки.', 'Последняя строка — ответ. Отправьте её в поле ответа.'],
+        linesHowTitle: 'Как это работает', linesExample: 'Пример', linesExampleNote: 'Шаг 3 неверен: показатель степени изменился, и строка перестала быть равна производной.',
+        linePh: 'производная, например 5(3x+1)^4 · 3', lineNextPh: 'упростите строку выше',
         lineOk: 'верно', lineOkValue: 'верное значение', lineApprox: 'верно с точностью до округления', lineBad: 'неверно',
-        lineBroke: 'Ошибка появилась в этой строке: предыдущая верна.',
+        lineBroke: 'Ошибка в этом шаге: строка выше верна, а эта уже нет.',
         lineFirstBad: 'Уже первая строка неверна — проверьте звенья и их производные во вкладке «Цепочка».',
-        addLine: 'Строка', lastToAnswer: 'Последнюю строку — в ответ', noLines: 'Выкладки пусты: напишите хотя бы одну строку.',
+        lineAfterBad: (k) => 'неверно: ошибка раньше, в шаге ' + k + '.',
+        lineDiff: 'Что изменилось:', lineStep: (k) => 'Шаг ' + k, lineDel: (k) => 'Убрать шаг ' + k,
+        addLine: 'Следующий шаг', addLineTitle: 'Скопировать последнюю строку ниже, чтобы упростить её (Enter в поле — то же)',
+        lastToAnswer: 'Последний шаг — в ответ', lastToAnswerTitle: 'Отправить последнюю строку в поле ответа (Ctrl+Enter)',
+        noLines: 'Шагов пока нет: напишите хотя бы одну строку.',
+        linesFromChain: 'Начать с произведения из «Цепочки»', linesFromChainTitle: 'Первой строкой станет произведение производных звеньев',
+        linesNoChain: 'Первую строку можно будет взять из «Цепочки», когда цепочка станет верной. Или напишите производную сами.',
+        linesOpenChain: 'Открыть «Цепочку»', linesStarted: 'Первая строка — произведение из «Цепочки». Теперь упрощайте его.',
+        linesAllOk: (n) => (n === 1 ? 'Шаг верен.' : 'Все ' + MC.util.plural(n, 'шаг', 'шага', 'шагов') + ' верны.') + ' Если последний — окончательный ответ, отправьте его.',
+        linesBadAt: (k) => 'Ошибка в шаге ' + k + '. Исправьте его — проверка шагов ниже обновится сама.',
+        linesKeys: 'Enter — следующий шаг, Ctrl+Enter — в ответ, ↑ ↓ — между шагами.',
         notesIntro: 'Свободные заметки — словами и формулами в $…$. Наставник видит их, когда вы его спрашиваете.',
         askWork: 'Проверить ход с наставником',
         askWorkText: 'Посмотрите мой ход решения: цепочку, выкладки и заметки. Всё ли верно? Если есть ошибка — укажите первое неверное место и почему, но готовый ответ не давайте.',
         ctxHead: 'Ход решения ученика (отметки — проверка тренажёра):', ctxChain: 'Цепочка звеньев —',
         ctxCompose: { ok: 'звенья собираются в исходную функцию', bad: 'звенья НЕ собираются в исходную функцию', wait: 'записаны не все звенья' },
         ctxS: { ok: 'верно', approx: 'верно с округлением', bad: 'неверно', parse: 'не разобрано', wait: 'не проверено', empty: 'пусто' },
-        ctxLines: 'Выкладки (каждая строка должна равняться производной):', ctxFirstBad: 'здесь появилась ошибка',
+        ctxLines: 'Решение по шагам (каждая строка должна равняться производной):', ctxFirstBad: 'здесь появилась ошибка',
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
         keysFor: 'Вставить в поле с курсором', calcOpen: 'Редактор формулы: калькулятор, черновики, значение в точке (Alt+E)', calcLabel: (l) => 'Поле: ' + l,
       },
@@ -399,7 +413,7 @@
         helpLink: (k) => 'Link ' + k,
         ctxHelpHints: (l) => 'The student opened hints for links: ' + l + '.', ctxHelpAnswers: (l) => 'The student opened answers for links: ' + l + '.',
         title: 'Working', toggle: 'Collapse or expand the working',
-        tabs: { chain: 'Chain', lines: 'Steps', notes: 'Notes' },
+        tabs: { chain: 'Chain', lines: 'Step by step', notes: 'Notes' },
         chainIntro: (first, last) => 'Split the function into links: write the top one in terms of $' + first + '$, each next one in terms of its own variable, and the last one in terms of $' + last + '$. Differentiate each link with respect to its own variable. Everything is checked as you type.',
         linkPh: (v) => 'expression in ' + v, derPh: (v) => 'derivative with respect to ' + v,
         linkCol: 'Link', derCol: 'Its derivative',
@@ -442,12 +456,26 @@
         assembled: 'Multiply the derivatives of the links and substitute the links back:',
         toAnswer: 'Move to the answer', transferred: 'Moved to the answer box: simplify it if you like and press “Check”.',
         assembledValue: (pt) => 'Now substitute ' + pt + ' and compute the number.',
-        linesIntro: 'Write the derivative line by line: each line transforms the previous one. Enter copies the line below, Backspace in an empty line deletes it, Ctrl+Enter sends the last line as your answer. Every line is checked, so you see where the mistake appeared.',
-        linePh: 'for example, 5(3x+1)^4 · 3', lineNextPh: 'transform the previous line',
+        linesIntro: 'Solving step by step: write the derivative, then simplify it line by line. Every line is checked, so you see at once in which step a mistake appeared.',
+        linesHow: (value) => value
+          ? ['The first line is the derivative in any form. The easiest is to take the product from the “Chain”.', 'Then substitute the point and compute: a line can be a formula or a number.', 'The last line is a number. Send it to the answer field.']
+          : ['The first line is the derivative in any form. The easiest is to take the product from the “Chain”.', 'Each next line is the same derivative, only simpler: multiply the numbers, cancel, expand brackets.', 'The last line is the answer. Send it to the answer field.'],
+        linesHowTitle: 'How it works', linesExample: 'Example', linesExampleNote: 'Step 3 is wrong: the exponent changed, so the line no longer equals the derivative.',
+        linePh: 'the derivative, for example 5(3x+1)^4 · 3', lineNextPh: 'simplify the line above',
         lineOk: 'correct', lineOkValue: 'correct value', lineApprox: 'correct up to rounding', lineBad: 'wrong',
-        lineBroke: 'The mistake appeared in this line: the previous one is correct.',
+        lineBroke: 'The mistake is in this step: the line above is correct, but this one is not.',
         lineFirstBad: 'The first line is already wrong: check the links and their derivatives on the “Chain” tab.',
-        addLine: 'Line', lastToAnswer: 'Last line to the answer', noLines: 'No steps yet: write at least one line.',
+        lineAfterBad: (k) => 'wrong: the mistake is earlier, in step ' + k + '.',
+        lineDiff: 'What changed:', lineStep: (k) => 'Step ' + k, lineDel: (k) => 'Remove step ' + k,
+        addLine: 'Next step', addLineTitle: 'Copy the last line below to simplify it (Enter in the field does the same)',
+        lastToAnswer: 'Last step to the answer', lastToAnswerTitle: 'Send the last line to the answer field (Ctrl+Enter)',
+        noLines: 'No steps yet: write at least one line.',
+        linesFromChain: 'Start with the product from the “Chain”', linesFromChainTitle: 'The product of the link derivatives becomes the first line',
+        linesNoChain: 'You can take the first line from the “Chain” once the chain is correct. Or write the derivative yourself.',
+        linesOpenChain: 'Open the “Chain”', linesStarted: 'The first line is the product from the “Chain”. Now simplify it.',
+        linesAllOk: (n) => (n === 1 ? 'The step is correct.' : 'All ' + n + ' steps are correct.') + ' If the last one is the final answer, send it.',
+        linesBadAt: (k) => 'The mistake is in step ' + k + '. Fix it, and the steps below are rechecked by themselves.',
+        linesKeys: 'Enter: next step, Ctrl+Enter: to the answer, ↑ ↓: between steps.',
         notesIntro: 'Free notes, in words and with formulas in $…$. The tutor sees them when you ask.',
         askWork: 'Check my working with the tutor',
         askWorkText: 'Please look at my working: the chain, the steps and the notes. Is everything right? If there is a mistake, point to the first wrong place and explain why, but do not give me the final answer.',
@@ -644,7 +672,7 @@
         helpLink: (k) => k + '-bo‘g‘in',
         ctxHelpHints: (l) => 'O‘quvchi bo‘g‘inlar maslahatlarini ochdi: ' + l + '.', ctxHelpAnswers: (l) => 'O‘quvchi bo‘g‘inlar javoblarini ochdi: ' + l + '.',
         title: 'Yechish jarayoni', toggle: 'Yechish jarayonini yig‘ish yoki ochish',
-        tabs: { chain: 'Zanjir', lines: 'Hisoblashlar', notes: 'Qaydlar' },
+        tabs: { chain: 'Zanjir', lines: 'Qadamma-qadam', notes: 'Qaydlar' },
         chainIntro: (first, last) => 'Funksiyani bo‘g‘inlarga ajrating: yuqorisini $' + first + '$ orqali, har bir keyingisini o‘z o‘zgaruvchisi orqali, oxirgisini $' + last + '$ orqali yozing. Har bir bo‘g‘in hosilasini uning o‘z o‘zgaruvchisi bo‘yicha oling. Hammasi yozish davomida darhol tekshiriladi.',
         linkPh: (v) => v + ' orqali ifoda', derPh: (v) => v + ' bo‘yicha hosila',
         linkCol: 'Bo‘g‘in', derCol: 'Uning hosilasi',
@@ -687,19 +715,33 @@
         assembled: 'Bo‘g‘inlar hosilalarini ko‘paytiramiz va bo‘g‘inlarni qaytadan qo‘yamiz:',
         toAnswer: 'Javobga o‘tkazish', transferred: 'Javob maydoniga o‘tkazildi: xohlasangiz soddalashtiring va «Tekshirish»ni bosing.',
         assembledValue: (pt) => 'Endi ' + pt + ' ni qo‘yib, sonni hisoblash qoldi.',
-        linesIntro: 'Hosilani qatorma-qator yozing: har bir keyingi qator oldingisini o‘zgartiradi. Enter qatordan pastga nusxa oladi, bo‘sh qatordagi Backspace uni o‘chiradi, Ctrl+Enter oxirgi qatorni javob sifatida yuboradi. Har bir qator tekshiriladi — xato qayerda paydo bo‘lgani ko‘rinadi.',
-        linePh: 'masalan, 5(3x+1)^4 · 3', lineNextPh: 'oldingi qatorni o‘zgartiring',
+        linesIntro: 'Qadamma-qadam yechish: hosilani yozing, keyin uni qatorma-qator soddalashtiring. Har bir qator tekshiriladi, shuning uchun xato qaysi qadamda paydo bo‘lgani darhol ko‘rinadi.',
+        linesHow: (value) => value
+          ? ['Birinchi qator — istalgan ko‘rinishdagi hosila. Eng osoni — «Zanjir»dagi ko‘paytmani olish.', 'Keyin nuqtani qo‘yib hisoblang: qator formula ham, son ham bo‘lishi mumkin.', 'Oxirgi qator — son. Uni javob maydoniga yuboring.']
+          : ['Birinchi qator — istalgan ko‘rinishdagi hosila. Eng osoni — «Zanjir»dagi ko‘paytmani olish.', 'Har bir keyingisi — o‘sha hosila, faqat soddaroq: sonlarni ko‘paytiring, qisqartiring, qavslarni oching.', 'Oxirgi qator — javob. Uni javob maydoniga yuboring.'],
+        linesHowTitle: 'Bu qanday ishlaydi', linesExample: 'Misol', linesExampleNote: '3-qadam noto‘g‘ri: daraja ko‘rsatkichi o‘zgardi va qator endi hosilaga teng emas.',
+        linePh: 'hosila, masalan 5(3x+1)^4 · 3', lineNextPh: 'yuqoridagi qatorni soddalashtiring',
         lineOk: 'to‘g‘ri', lineOkValue: 'qiymat to‘g‘ri', lineApprox: 'yaxlitlash aniqligida to‘g‘ri', lineBad: 'noto‘g‘ri',
-        lineBroke: 'Xato shu qatorda paydo bo‘ldi: oldingisi to‘g‘ri.',
+        lineBroke: 'Xato shu qadamda: yuqoridagi qator to‘g‘ri, bu esa endi emas.',
         lineFirstBad: 'Birinchi qatorning o‘zi noto‘g‘ri — «Zanjir» varag‘ida bo‘g‘inlar va ularning hosilalarini tekshiring.',
-        addLine: 'Qator', lastToAnswer: 'Oxirgi qatorni javobga', noLines: 'Hisoblashlar bo‘sh: kamida bitta qator yozing.',
+        lineAfterBad: (k) => 'noto‘g‘ri: xato oldinroq, ' + k + '-qadamda.',
+        lineDiff: 'Nima o‘zgardi:', lineStep: (k) => k + '-qadam', lineDel: (k) => k + '-qadamni olib tashlash',
+        addLine: 'Keyingi qadam', addLineTitle: 'Soddalashtirish uchun oxirgi qatorni pastga nusxalash (maydondagi Enter ham shunday)',
+        lastToAnswer: 'Oxirgi qadamni javobga', lastToAnswerTitle: 'Oxirgi qatorni javob maydoniga yuborish (Ctrl+Enter)',
+        noLines: 'Hali qadamlar yo‘q: kamida bitta qator yozing.',
+        linesFromChain: '«Zanjir»dagi ko‘paytmadan boshlash', linesFromChainTitle: 'Bo‘g‘inlar hosilalarining ko‘paytmasi birinchi qator bo‘ladi',
+        linesNoChain: 'Zanjir to‘g‘ri bo‘lgach, birinchi qatorni «Zanjir»dan olish mumkin. Yoki hosilani o‘zingiz yozing.',
+        linesOpenChain: '«Zanjir»ni ochish', linesStarted: 'Birinchi qator — «Zanjir»dagi ko‘paytma. Endi uni soddalashtiring.',
+        linesAllOk: (n) => (n === 1 ? 'Qadam to‘g‘ri.' : 'Barcha ' + n + ' qadam to‘g‘ri.') + ' Agar oxirgisi yakuniy javob bo‘lsa, uni yuboring.',
+        linesBadAt: (k) => 'Xato ' + k + '-qadamda. Uni tuzating — pastdagi qadamlar o‘zi qayta tekshiriladi.',
+        linesKeys: 'Enter — keyingi qadam, Ctrl+Enter — javobga, ↑ ↓ — qadamlar orasida.',
         notesIntro: 'Erkin qaydlar — so‘zlar va $…$ ichidagi formulalar bilan. Ustoz ularni siz so‘raganingizda ko‘radi.',
         askWork: 'Yechish jarayonini ustoz bilan tekshirish',
         askWorkText: 'Yechish jarayonimni ko‘rib chiqing: zanjir, hisoblashlar va qaydlar. Hammasi to‘g‘rimi? Xato bo‘lsa, birinchi noto‘g‘ri joyni va nima uchunligini ko‘rsating, lekin tayyor javobni bermang.',
         ctxHead: 'O‘quvchining yechish jarayoni (belgilar — mashq tekshiruvi):', ctxChain: 'Bo‘g‘inlar zanjiri —',
         ctxCompose: { ok: 'bo‘g‘inlar dastlabki funksiyaga yig‘iladi', bad: 'bo‘g‘inlar dastlabki funksiyaga YIG‘ILMAYDI', wait: 'hamma bo‘g‘inlar yozilmagan' },
         ctxS: { ok: 'to‘g‘ri', approx: 'yaxlitlash bilan to‘g‘ri', bad: 'noto‘g‘ri', parse: 'tushunilmadi', wait: 'tekshirilmagan', empty: 'bo‘sh' },
-        ctxLines: 'Hisoblashlar (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
+        ctxLines: 'Qadamma-qadam yechish (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
         keysFor: 'Kursor turgan maydonga qo‘yish', calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, nuqtadagi qiymat (Alt+E)', calcLabel: (l) => 'Maydon: ' + l,
       },
@@ -1717,6 +1759,22 @@
     });
   }
 
+  /**
+   * Что изменилось между двумя строками решения (пробелы не в счёт): {pre, a, b, suf} — общее начало, было, стало,
+   * общий конец; null — строки совпадают. Пустая разница расширяется на знак влево, чтобы было что выделить.
+   */
+  function lineDiff(x, y) {
+    const a = String(x || '').replace(/\s+/g, '');
+    const b = String(y || '').replace(/\s+/g, '');
+    if (a === b) return null;
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    let j = 0;
+    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    if ((i === a.length - j || i === b.length - j) && i > 0) i--;
+    return { pre: a.slice(0, i), a: a.slice(i, a.length - j), b: b.slice(i, b.length - j), suf: a.slice(a.length - j) };
+  }
+
   /** Ход решения ученика для наставника: цепочка, производные звеньев, выкладки — с отметками проверки. */
   function workText(p, lang = 'ru') {
     const W = S(lang).work;
@@ -2346,7 +2404,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, checkLines, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -3218,6 +3276,7 @@
         tabBtn[k].setAttribute('aria-selected', String(k === prefs.tab && !!prefs.work));
         tabBtn[k].tabIndex = k === prefs.tab ? 0 : -1;
         panels[k].hidden = !on;
+        if (on && panels[k]._onShow) panels[k]._onShow();
       });
     }
     const askWork = H('button', { type: 'button', class: 'tr-link' }, icon('spark'), W.askWork);
@@ -3632,10 +3691,67 @@
       return el;
     }
 
+    /** Верная цепочка (из того режима, что выбран, иначе из другого) — её произведение берётся первой строкой «По шагам». */
+    function chainProduct() {
+      const c = st.chain || {};
+      for (const k of prefs.chainMode === 'free' ? ['free', 'links'] : ['links', 'free']) {
+        const L = c[k];
+        if (!Array.isArray(L) || !L.length) continue;
+        const r = k === 'free' ? checkFree(p, L, lang) : checkChain(p, L, lang);
+        if (r.assembled && r.assembled.ok) return r.assembled;
+      }
+      return null;
+    }
+
+    /**
+     * «По шагам»: производная, а затем её упрощение строка за строкой; каждая строка сверяется с производной
+     * (checkLines), у первой неверной — «Что изменилось» по сравнению с верной строкой выше (lineDiff).
+     */
     function linesPanel() {
       if (!Array.isArray(st.lines) || !st.lines.length) st.lines = [''];
+      const value = p.kind === 'value';
       const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-lines', 'aria-labelledby': 'tr-tab-lines' });
+      const empty = () => !st.lines.some((l) => String(l || '').trim());
+      // как это работает: три шага и пример; открыто, пока ничего не написано
+      const how = H('ol', { class: 'tr-lines-how' }, W.linesHow(value).map((t, k) => H('li', null, H('span', { class: 'tr-lines-hn', 'aria-hidden': 'true' }, String(k + 1)), H('span', null, t))));
+      const exRow = (lhsTex, tex, ok) => H('div', { class: 'tr-lines-exrow' }, H('span', { class: 'tr-clabel' }, texNode(lhsTex)), H('span', { class: 'tr-lines-exf' }, texNode(tex)),
+        H('span', { class: 'tr-mark', 'data-s': ok ? 'ok' : 'bad' }, icon(ok ? 'check' : 'close')));
+      const example = H('details', { class: 'tr-lines-ex' }, mathText('summary', null, W.linesExample + ': $f(x) = (3x+1)^5$'),
+        H('div', { class: 'tr-lines-exbody' },
+          exRow("f'(x) =", '5(3x+1)^4\\cdot 3', true), exRow('=', '15(3x+1)^4', true), exRow('=', '15(3x+1)^5', false),
+          H('p', { class: 'tr-note-small' }, W.linesExampleNote)));
+      const help = H('details', { class: 'tr-lines-help' }, H('summary', null, W.linesHowTitle), H('div', { class: 'tr-lines-helpbody' }, how, example));
+      let wasEmpty = null;
+      // начало: произведение из «Цепочки», если она верна
+      const startBar = H('div', { class: 'tr-lines-start' });
+      function refreshStart() {
+        const e = empty();
+        // «Как это работает» открыт, пока ничего не написано; дальше — свёрнут, но под рукой
+        if (e !== wasEmpty) help.open = e;
+        wasEmpty = e;
+        startBar.hidden = !e;
+        if (!e) return;
+        const a = chainProduct();
+        if (a) {
+          const b = MC.ui.button(W.linesFromChain, { small: true, icon: 'arrow' });
+          b.title = W.linesFromChainTitle;
+          b.classList.add('tr-lines-from');
+          b.addEventListener('click', () => {
+            const t = lang === 'en' ? a.text : a.text.replace(/(\d)\.(\d)/g, '$1,$2');
+            st.lines = [t, t];
+            save();
+            build(1);
+            MC.ui.toast(W.linesStarted);
+          });
+          startBar.replaceChildren(b, H('div', { class: 'tr-lines-prev' }, texNode(lhsDeriv + ' ' + a.tex)));
+        } else {
+          const go = H('button', { type: 'button', class: 'tr-link tr-lines-go' }, icon('arrow'), W.linesOpenChain);
+          go.addEventListener('click', () => setTab('chain'));
+          startBar.replaceChildren(H('span', { class: 'tr-note-small' }, W.linesNoChain), go);
+        }
+      }
       const list = H('ol', { class: 'tr-lines' });
+      const summary = H('div', { class: 'tr-compose tr-lines-sum', 'aria-live': 'polite' });
       let rows = [];
       const refreshSoon = MC.util.debounce(refresh, 120);
       function build(focusAt) {
@@ -3643,7 +3759,9 @@
         rows = st.lines.map((v, k) => {
           const lhs = H('span', { class: 'tr-clabel' });
           MC.math.set(lhs, k === 0 ? lhsDeriv : '=');
-          const inp = field({ vars: p.kind === 'value' ? [] : p.fn.args, lhs: k === 0 ? answerLhs(p, lang) : '=', value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
+          const inp = field({ vars: value ? [] : p.fn.args, lhs: k === 0 ? answerLhs(p, lang) : '=', value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.lineStep(k + 1) });
+          const del = H('button', { type: 'button', class: 'icon-btn tr-ldel', title: W.lineDel(k + 1), 'aria-label': W.lineDel(k + 1) }, icon('close'));
+          del.addEventListener('click', () => removeLine(k));
           const r = { inp, m: mark(), sub: H('div', { class: 'tr-csub' }) };
           inp.addEventListener('input', () => {
             st.lines[k] = inp.value;
@@ -3661,9 +3779,7 @@
               build(k + 1);
             } else if (e.key === 'Backspace' && !inp.value && st.lines.length > 1) {
               e.preventDefault();
-              st.lines.splice(k, 1);
-              save();
-              build(Math.max(0, k - 1));
+              removeLine(k);
             } else if (e.key === 'ArrowUp' && k > 0) {
               e.preventDefault();
               rows[k - 1].inp.focus();
@@ -3672,7 +3788,8 @@
               rows[k + 1].inp.focus();
             }
           });
-          list.appendChild(H('li', { class: 'tr-lrow tr-krow' }, H('div', { class: 'tr-cline' }, lhs, inp._wrap, r.m), r.sub));
+          list.appendChild(H('li', { class: 'tr-lrow tr-krow' },
+            H('div', { class: 'tr-cline' }, H('span', { class: 'tr-lnum', title: W.lineStep(k + 1) }, String(k + 1)), lhs, inp._wrap, r.m, del), r.sub));
           return r;
         });
         refresh();
@@ -3682,23 +3799,55 @@
           f.setSelectionRange(f.value.length, f.value.length);
         }
       }
+      function removeLine(k) {
+        if (st.lines.length > 1) st.lines.splice(k, 1);
+        else st.lines[0] = '';
+        save();
+        build(Math.min(Math.max(0, k - 1), st.lines.length - 1));
+      }
+      const code = (d, mid) => H('code', null, d.pre.length > 14 ? '…' + d.pre.slice(-12) : d.pre, H('mark', null, mid || ' '), d.suf.length > 14 ? d.suf.slice(0, 12) + '…' : d.suf);
       function refresh() {
-        checkLines(p, st.lines, lang).forEach((r, k) => setMark(rows[k].m, rows[k].sub, r));
+        const res = checkLines(p, st.lines, lang);
+        const fb = res.findIndex((r) => r.first);
+        res.forEach((r, k) => {
+          const shown = r.status === 'bad' && fb >= 0 && k > fb ? Object.assign({}, r, { msg: W.lineAfterBad(fb + 1) }) : r;
+          setMark(rows[k].m, rows[k].sub, shown);
+          if (k !== fb || k === 0) return;
+          // первая ошибка после верной строки: что изменилось по сравнению с ней
+          let j = k - 1;
+          while (j >= 0 && res[j].status === 'empty') j--;
+          if (j < 0 || res[j].status === 'bad' || res[j].status === 'parse') return;
+          const d = lineDiff(st.lines[j], st.lines[k]);
+          if (d) rows[k].sub.append(H('div', { class: 'tr-ldiff' }, H('span', { class: 'tr-ldiff-h' }, W.lineDiff), code(d, d.a), H('span', { class: 'tr-ldiff-arrow', 'aria-hidden': 'true' }, '→'), code(d, d.b)));
+        });
+        const filled = res.filter((r) => r.status !== 'empty');
+        let sum = null;
+        if (fb >= 0) sum = ['bad', icon('alert'), W.linesBadAt(fb + 1)];
+        else if (filled.length && filled.every((r) => r.status === 'ok' || r.status === 'approx')) sum = ['ok', icon('check'), W.linesAllOk(filled.length)];
+        summary.hidden = !sum;
+        if (sum) {
+          summary.dataset.s = sum[0];
+          summary.replaceChildren(sum[1], H('span', null, sum[2]));
+        }
+        send.disabled = !filled.length;
+        refreshStart();
       }
       function lastToAnswer() {
         const last = st.lines.map((l) => String(l || '').trim()).filter(Boolean).pop();
         if (!last) return MC.ui.toast(W.noLines);
         setAnswer(last, true);
       }
-      const add = H('button', { type: 'button', class: 'tr-link' }, icon('plus'), W.addLine);
+      const add = H('button', { type: 'button', class: 'tr-link', title: W.addLineTitle }, icon('plus'), W.addLine);
       add.addEventListener('click', () => {
         st.lines.push(st.lines[st.lines.length - 1] || '');
         save();
         build(st.lines.length - 1);
       });
-      const send = H('button', { type: 'button', class: 'tr-link' }, icon('arrow'), W.lastToAnswer);
+      const send = H('button', { type: 'button', class: 'tr-link tr-lines-send', title: W.lastToAnswerTitle }, icon('arrow'), W.lastToAnswer);
       send.addEventListener('click', lastToAnswer);
-      el.append(mathText('p', { class: 'tr-note-small' }, W.linesIntro), list, H('div', { class: 'tr-chain-tools' }, add, send));
+      el.append(mathText('p', { class: 'tr-note-small' }, W.linesIntro), help, startBar, list, summary,
+        H('div', { class: 'tr-chain-tools' }, add, send, H('span', { class: 'tr-lines-keys' }, W.linesKeys)));
+      el._onShow = refreshStart;
       build();
       return el;
     }
