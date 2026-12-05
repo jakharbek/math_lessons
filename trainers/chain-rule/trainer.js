@@ -186,7 +186,7 @@
         ctxS: { ok: 'верно', approx: 'верно с округлением', bad: 'неверно', parse: 'не разобрано', wait: 'не проверено', empty: 'пусто' },
         ctxLines: 'Выкладки (каждая строка должна равняться производной):', ctxFirstBad: 'здесь появилась ошибка',
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
-        keysFor: 'Вставить в поле с курсором',
+        keysFor: 'Вставить в поле с курсором', calcOpen: 'Редактор формулы: калькулятор, черновики, значение в точке (Alt+E)', calcLabel: (l) => 'Поле: ' + l,
       },
       flow: {
         orderSummary: (n) => MC.util.plural(n, 'пример', 'примера', 'примеров'), topicsShort: (t) => 'темы: ' + t, customShort: 'свой текст запроса',
@@ -215,7 +215,7 @@
         today: (n, g) => (g ? 'Сегодня решено ' + n + ' из ' + g : 'Сегодня решено: ' + n), days: (n) => 'дней подряд: ' + n,
         goalDone: (g) => 'Цель на сегодня выполнена: решено ' + MC.util.plural(g, 'пример', 'примера', 'примеров') + '. Так держать!',
         keysHelp: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
-        keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
+        keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + E', 'редактор формулы для поля с курсором'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
         share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
         shareCopied: (n) => 'Ссылка на серию скопирована (' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '). Кто её откроет, получит эти же примеры; ход решения и ответы в ссылку не входят.',
         shareManual: 'Скопируйте ссылку на серию:', shareLink: 'Ссылка на серию',
@@ -406,7 +406,7 @@
         ctxS: { ok: 'correct', approx: 'correct up to rounding', bad: 'wrong', parse: 'not parsed', wait: 'not checked', empty: 'empty' },
         ctxLines: 'Steps (each line must equal the derivative):', ctxFirstBad: 'the mistake appeared here',
         history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
-        keysFor: 'Insert into the box with the cursor',
+        keysFor: 'Insert into the box with the cursor', calcOpen: 'Formula editor: calculator, drafts, value at a point (Alt+E)', calcLabel: (l) => 'Box: ' + l,
       },
       flow: {
         orderSummary: (n) => n + (n === 1 ? ' problem' : ' problems'), topicsShort: (t) => 'topics: ' + t, customShort: 'custom request',
@@ -435,7 +435,7 @@
         today: (n, g) => (g ? 'Solved today: ' + n + ' of ' + g : 'Solved today: ' + n), days: (n) => 'days in a row: ' + n,
         goalDone: (g) => 'Today’s goal is reached: ' + g + (g === 1 ? ' problem' : ' problems') + ' solved. Keep it up!',
         keysHelp: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
-        keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
+        keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + E', 'formula editor for the box with the cursor'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
         share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
         shareCopied: (n) => 'Link to the set copied (' + n + (n === 1 ? ' problem' : ' problems') + '). Whoever opens it gets these same problems; your working and answers are not in the link.',
         shareManual: 'Copy the link to the set:', shareLink: 'Link to the set',
@@ -626,7 +626,7 @@
         ctxS: { ok: 'to‘g‘ri', approx: 'yaxlitlash bilan to‘g‘ri', bad: 'noto‘g‘ri', parse: 'tushunilmadi', wait: 'tekshirilmagan', empty: 'bo‘sh' },
         ctxLines: 'Hisoblashlar (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
-        keysFor: 'Kursor turgan maydonga qo‘yish',
+        keysFor: 'Kursor turgan maydonga qo‘yish', calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, nuqtadagi qiymat (Alt+E)', calcLabel: (l) => 'Maydon: ' + l,
       },
       flow: {
         orderSummary: (n) => n + ' ta misol', topicsShort: (t) => 'mavzular: ' + t, customShort: 'o‘z so‘rov matni',
@@ -655,7 +655,7 @@
         today: (n, g) => (g ? 'Bugun ' + g + ' tadan ' + n + ' tasi yechildi' : 'Bugun yechildi: ' + n), days: (n) => 'ketma-ket kunlar: ' + n,
         goalDone: (g) => 'Bugungi maqsad bajarildi: ' + g + ' ta misol yechildi. Shunday davom eting!',
         keysHelp: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
-        keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
+        keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + E', 'kursor turgan maydon uchun formula muharriri'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
         share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
         shareCopied: (n) => 'Seriya havolasi nusxalandi (' + n + ' ta misol). Uni ochgan kishi xuddi shu misollarni oladi; yechish jarayoni va javoblar havolaga kirmaydi.',
         shareManual: 'Seriya havolasini nusxalang:', shareLink: 'Seriya havolasi',
@@ -2749,6 +2749,12 @@
       const inp = H('input', { class: 'tr-field' + (o.cls ? ' ' + o.cls : ''), type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: o.ph || '', 'aria-label': o.label, maxlength: '400' });
       inp.value = o.value || '';
       inp._vars = o.vars || [];
+      inp._lhs = o.lhs || null;
+      // кнопка редактора формулы — справа в поле, видна, пока поле в фокусе
+      const open = H('button', { type: 'button', class: 'tr-calc-open', title: W.calcOpen, 'aria-label': W.calcOpen }, icon('calc'));
+      open.addEventListener('mousedown', (e) => e.preventDefault());
+      open.addEventListener('click', () => openCalc(inp));
+      inp._wrap = H('span', { class: 'tr-fwrap' }, inp, open);
       inp.addEventListener('focus', () => {
         active = inp;
         const row = inp.closest('.tr-krow');
@@ -2757,6 +2763,46 @@
       });
       return inp;
     }
+    /** Редактор формулы для поля: черновики хранятся у примера (st.calc), «Применить» пишет формулу в поле. */
+    function openCalc(inp) {
+      if (!MC.calc) return;
+      const vars = inp._vars || [];
+      const pt = {};
+      if (p.kind === 'value' && Array.isArray(p.point)) p.point.forEach((q) => (pt[q.name] = q.value));
+      MC.calc.open({
+        value: inp.value,
+        selStart: inp.selectionStart,
+        selEnd: inp.selectionEnd,
+        vars,
+        lhs: inp._lhs,
+        label: W.calcLabel(inp.getAttribute('aria-label') || ''),
+        lang,
+        decimal,
+        drafts: st.calc,
+        onDrafts: (d) => {
+          if (d.length) st.calc = d;
+          else delete st.calc;
+          save();
+        },
+        point: pt,
+        message: (err) => parseMessage(err, lang, vars),
+        fmt: (v) => fmtNum(v, lang, 6),
+        fixParens: (src) => closeParens(src, vars),
+        onApply: (text, caret) => {
+          inp.value = text;
+          inp.dispatchEvent(new root.Event('input', { bubbles: true }));
+          inp.focus({ preventScroll: true });
+          const c = caret != null ? caret : text.length;
+          inp.setSelectionRange(c, c);
+        },
+        onCancel: () => inp.focus({ preventScroll: true }),
+      });
+    }
+    ui.openCalc = () => {
+      const a = doc.activeElement;
+      const f = a && a.classList && a.classList.contains('tr-field') ? a : active || input;
+      if (f && f.isConnected) openCalc(f);
+    };
     function press(ins) {
       const f = active || input;
       const a = f.selectionStart != null ? f.selectionStart : f.value.length;
@@ -2911,8 +2957,8 @@
           MC.math.set(le, r.out + ' =');
           const de = H('span', { class: 'tr-clabel' });
           MC.math.set(de, r.dtex + ' =');
-          const li = field({ vars: r.vars, value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
-          const di = field({ vars: r.vars, value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
+          const li = field({ vars: r.vars, lhs: r.out + ' =', value: links[k].e, ph: W.linkPh(r.vars.join(', ')), label: W.linkCol + ' ' + r.out });
+          const di = field({ vars: r.vars, lhs: r.dtex + ' =', value: links[k].d, ph: W.derPh(r.in), label: W.derCol + ': d' + r.out + '/d' + r.in });
           const c = { li, di, lm: mark(), dm: mark(), ls: H('div', { class: 'tr-csub' }), ds: H('div', { class: 'tr-csub' }) };
           li.addEventListener('input', () => {
             links[k].e = li.value;
@@ -2938,8 +2984,8 @@
             }
           });
           const krow = H('div', { class: 'tr-crow tr-krow' },
-            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, le, li, c.lm), c.ls),
-            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di, c.dm), c.ds));
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, le, li._wrap, c.lm), c.ls),
+            H('div', { class: 'tr-ccell' }, H('div', { class: 'tr-cline' }, de, di._wrap, c.dm), c.ds));
           grid.append(...helpFor(k, r, c), krow);
           return c;
         });
@@ -3089,7 +3135,7 @@
         rows = st.lines.map((v, k) => {
           const lhs = H('span', { class: 'tr-clabel' });
           MC.math.set(lhs, k === 0 ? lhsDeriv : '=');
-          const inp = field({ vars: p.kind === 'value' ? [] : p.fn.args, value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
+          const inp = field({ vars: p.kind === 'value' ? [] : p.fn.args, lhs: k === 0 ? answerLhs(p, lang) : '=', value: v, ph: k === 0 ? W.linePh : W.lineNextPh, label: W.tabs.lines + ', ' + (k + 1) });
           const r = { inp, m: mark(), sub: H('div', { class: 'tr-csub' }) };
           inp.addEventListener('input', () => {
             st.lines[k] = inp.value;
@@ -3118,7 +3164,7 @@
               rows[k + 1].inp.focus();
             }
           });
-          list.appendChild(H('li', { class: 'tr-lrow tr-krow' }, H('div', { class: 'tr-cline' }, lhs, inp, r.m), r.sub));
+          list.appendChild(H('li', { class: 'tr-lrow tr-krow' }, H('div', { class: 'tr-cline' }, lhs, inp._wrap, r.m), r.sub));
           return r;
         });
         refresh();
@@ -3164,7 +3210,7 @@
     /* -------------------------------------- ответ ------------------------------------- */
     const lhs = H('span', { class: 'tr-lhs' });
     MC.math.set(lhs, answerLhs(p, lang));
-    const input = field({ vars: p.kind === 'value' ? [] : p.fn.args, cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
+    const input = field({ vars: p.kind === 'value' ? [] : p.fn.args, lhs: answerLhs(p, lang), cls: 'tr-input', value: st.input, ph: p.kind === 'value' ? T.inputPhValue : T.inputPh, label: T.inputLabel });
     active = null;
     varKeys(input._vars);
     const checkBtn = MC.ui.button(exam ? F.examSave : T.check, { kind: 'primary', icon: 'check' });
@@ -3380,7 +3426,7 @@
           H('strong', null, ' — ' + (st.exam.ok ? F.examRight : F.examWrong)))));
     }
 
-    const answerRow = H('div', { class: 'tr-answer tr-krow' }, lhs, H('div', { class: 'tr-input-wrap' }, input, checkBtn));
+    const answerRow = H('div', { class: 'tr-answer tr-krow' }, lhs, H('div', { class: 'tr-input-wrap' }, input._wrap, checkBtn));
     updatePreview();
     renderHistory();
 
@@ -3726,12 +3772,15 @@
         e.preventDefault();
         return showKeys();
       }
+      if (MC.calc && MC.calc.isOpen()) return;
       if (!e.altKey || e.ctrlKey || e.metaKey || !cur()) return;
       const i = curIndex();
       const go = (j) => store.problems[j] && select(store.problems[j].id);
       if (e.code === 'Comma') go(i - 1);
       else if (e.code === 'Period') go(i + 1);
-      else if (e.code === 'KeyH') {
+      else if (e.code === 'KeyE') {
+        if (ui.openCalc) ui.openCalc();
+      } else if (e.code === 'KeyH') {
         const b = ui.problem.querySelector('.tr-ladder .tr-step:not(.quiet)');
         if (b) b.click();
       } else return;
