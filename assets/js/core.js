@@ -432,6 +432,7 @@
     reset: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>',
     send: '<path d="M12 19V6m0 0l-5.5 5.5M12 6l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    links: '<rect x="6" y="2.5" width="12" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="9.75" width="12" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="17" width="12" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.8"/><path d="M12 7v2.75M12 14.25V17" stroke="currentColor" stroke-width="1.6"/>',
     plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
     alert: '<path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
