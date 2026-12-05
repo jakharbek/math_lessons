@@ -194,12 +194,32 @@
         composeCycle: (x) => 'Звенья ссылаются друг на друга по кругу: цепочка должна идти сверху вниз и закончиться на ' + x + '.',
         composeRoots: (l) => 'Сверху сразу несколько звеньев (' + l + '): от них ничего не зависит. Верхнее звено должно быть одно — сама функция, остальные входят в цепочку.',
         ctxFree: 'Цепочка звеньев (свободная запись, буквы выбирал ученик) —',
-        fAiNote: 'Подсказки и заполнение готовит ИИ-наставник, а всё, что он заполнил, тренажёр проверяет. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра. Над каждым полем — свои кнопки: подсказка и «заполнить».',
+        fAiNote: 'Подсказки и заполнение готовит ИИ-наставник, а всё, что он заполнил, тренажёр проверяет. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра. Над каждым полем — свои кнопки: подсказка, «заполнить» и «проверить» (верно ли поле и почему).',
         fHint: 'Подсказка', fFill: 'Заполнить', fHintTitle: (k) => 'Подсказка к звену ' + k, fFillTitle: (k) => 'Заполнить звено ' + k + ' целиком',
         fieldNames: { n: 'буква', e: 'выражение звена', l: 'обозначение производной', d: 'производная звена' },
-        gAiNote: 'Над каждым полем — две кнопки: подсказка и «заполнить». Их готовит ИИ-наставник, а всё, что он вписал, тренажёр проверяет. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра.',
+        gAiNote: 'Над каждым полем — три кнопки: подсказка, «заполнить» и «проверить» (верно ли поле и почему). Их готовит ИИ-наставник, а тренажёр проверяет всё численно: и то, что вписал ИИ, и его вердикт. Без ИИ-наставника работают встроенные подсказки и ответы тренажёра.',
         gNoneE: 'Встроенного ответа для этого поля нет: пример не раскладывается в одну цепочку. Запустите ИИ-наставника — он подскажет.',
         gNoneD: 'Сначала запишите само звено через его переменную — тогда тренажёр возьмёт его производную.',
+        fCheckField: (f) => 'Проверить поле «' + f + '»: верно ли и почему',
+        vOk: 'Верно', vBad: 'Неверно', vUnsure: 'Пока не определено', ckAbout: (t) => 'Проверка: ' + t,
+        ckValue: 'Проверено:', ckProof: 'Почему', ckFacts: 'Что проверил тренажёр', ckNext: 'Что дальше:',
+        ckVerified: 'Вердикт — численная проверка тренажёра, объяснение — ИИ-наставник.',
+        ckAiOpinion: { ok: 'Тренажёр по одному этому полю решить не может. ИИ считает: верно.', bad: 'Тренажёр по одному этому полю решить не может. ИИ считает: неверно.', unsure: 'Тренажёр по одному этому полю решить не может — ИИ тоже.' },
+        ckAiDisagree: 'Объяснение ИИ разошлось с численной проверкой тренажёра, поэтому показано доказательство тренажёра.',
+        ckOffline: 'ИИ-наставник не отвечает — доказательство тренажёра.',
+        ckEmpty: 'Поле пустое — проверять пока нечего.',
+        ckDerBad: (v, pt, a, b) => 'Контрпример: при ' + pt + ' производная звена по $' + v + '$ равна ≈ ' + a + ' (посчитано численно), а ваша запись даёт ' + b + '. Если формулы расходятся хотя бы в одной точке, они не равны.',
+        ckDerOk: (v, pt, a, n) => 'Численная проверка: в ' + n + ' точках ваша запись совпадает с производной звена по $' + v + '$; например, при ' + pt + ' обе равны ≈ ' + a + '.',
+        ckDerRule: (v, link, der) => 'По правилам дифференцирования: $\\dfrac{d}{d' + v + '}' + link + ' = ' + der + '$.',
+        ckLinkForm: (o, i) => 'Звено задаёт $' + o + '$ через $' + i + '$, как требует шаблон.',
+        ckLinkSame: 'Звено совпадает с соответствующим шагом разложения функции.',
+        ckLinkDiffers: 'Звено не совпадает с разложением тренажёра. Это не всегда ошибка: функцию можно разложить и по-другому, если иначе выбрать звенья ниже.',
+        ckLower: 'Звенья ниже ещё не записаны, поэтому собрать цепочку обратно в функцию пока нельзя.',
+        ckNameOk: (n) => 'Буква $' + n + '$ допустима: это не переменная примера и не $e$, $\\pi$, $\\sigma$, а в цепочке она не повторяется.',
+        ckNameLink: 'Но по этой букве звено пока не связано с цепочкой: звено выше записано через другую букву или ещё не записано.',
+        ckLabelOk: (lt, n, v) => 'Обозначение $' + lt + '$ верное: сверху — буква звена $' + n + '$, снизу — переменная $' + v + '$, через которую оно записано.',
+        ckLabelWait: 'Обозначение разбирается, но сверить его можно, только когда записаны буква звена и само звено.',
+        ckFreeVar: (v) => 'Звено зависит ровно от одной переменной цепочки — $' + v + '$.',
         fHintField: (f) => 'Подсказка к полю «' + f + '»', fFillField: (f) => 'Заполнить поле «' + f + '»',
         fNext: 'Следующее звено', fNextTitle: 'Добавить звено и заполнить его',
         fBusy: 'ИИ думает…', fCancel: 'Отменить', fSrcAi: 'ИИ', fSrcPage: 'Тренажёр',
@@ -475,12 +495,32 @@
         composeCycle: (x) => 'The links refer to each other in a circle: the chain must go from top to bottom and end at ' + x + '.',
         composeRoots: (l) => 'Several links are at the top (' + l + '): nothing depends on them. There must be one top link, the function itself, and the others belong to the chain.',
         ctxFree: 'Chain of links (free writing, the student chose the letters):',
-        fAiNote: 'Hints and filling are prepared by the AI tutor, and the page checks everything it fills in. Without the AI tutor, the page’s built-in hints and answers work. Each field has its own buttons above it: a hint and “fill”.',
+        fAiNote: 'Hints and filling are prepared by the AI tutor, and the page checks everything it fills in. Without the AI tutor, the page’s built-in hints and answers work. Each field has its own buttons above it: a hint, “fill” and “check” (is the field right and why).',
         fHint: 'Hint', fFill: 'Fill', fHintTitle: (k) => 'Hint for link ' + k, fFillTitle: (k) => 'Fill the whole link ' + k,
         fieldNames: { n: 'letter', e: 'link expression', l: 'derivative notation', d: 'derivative of the link' },
-        gAiNote: 'Above each field there are two buttons: a hint and “fill”. The AI tutor prepares them, and the page checks everything it writes. Without the AI tutor, the page’s built-in hints and answers work.',
+        gAiNote: 'Above each field there are three buttons: a hint, “fill” and “check” (is the field right and why). The AI tutor prepares them, and the page checks everything numerically: both what the AI writes and its verdict. Without the AI tutor, the page’s built-in hints and answers work.',
         gNoneE: 'There is no built-in answer for this field: the function does not split into one chain. Start the AI tutor and it will help.',
         gNoneD: 'First write the link itself in terms of its variable, and the page will take its derivative.',
+        fCheckField: (f) => 'Check the field “' + f + '”: is it right and why',
+        vOk: 'Correct', vBad: 'Wrong', vUnsure: 'Not decided yet', ckAbout: (t) => 'Check: ' + t,
+        ckValue: 'Checked:', ckProof: 'Why', ckFacts: 'What the page checked', ckNext: 'Next:',
+        ckVerified: 'The verdict is the page’s numerical check; the explanation is by the AI tutor.',
+        ckAiOpinion: { ok: 'The page cannot decide from this field alone. The AI thinks it is correct.', bad: 'The page cannot decide from this field alone. The AI thinks it is wrong.', unsure: 'The page cannot decide from this field alone, and neither can the AI.' },
+        ckAiDisagree: 'The AI’s explanation disagreed with the page’s numerical check, so the page’s proof is shown.',
+        ckOffline: 'The AI tutor does not respond, so here is the page’s proof.',
+        ckEmpty: 'The field is empty: there is nothing to check yet.',
+        ckDerBad: (v, pt, a, b) => 'Counterexample: at ' + pt + ' the derivative of the link with respect to $' + v + '$ is ≈ ' + a + ' (computed numerically), while your entry gives ' + b + '. If two formulas differ at even one point, they are not equal.',
+        ckDerOk: (v, pt, a, n) => 'Numerical check: at ' + n + ' points your entry matches the derivative of the link with respect to $' + v + '$; for example, at ' + pt + ' both are ≈ ' + a + '.',
+        ckDerRule: (v, link, der) => 'By the differentiation rules: $\\dfrac{d}{d' + v + '}' + link + ' = ' + der + '$.',
+        ckLinkForm: (o, i) => 'The link defines $' + o + '$ in terms of $' + i + '$, as the template requires.',
+        ckLinkSame: 'The link matches the corresponding step of the function’s decomposition.',
+        ckLinkDiffers: 'The link differs from the page’s decomposition. That is not always a mistake: the function can be split differently if the links below are chosen differently.',
+        ckLower: 'The links below are not written yet, so the chain cannot be assembled back into the function.',
+        ckNameOk: (n) => 'The letter $' + n + '$ is allowed: it is not a variable of the problem and not $e$, $\\pi$ or $\\sigma$, and it is not repeated in the chain.',
+        ckNameLink: 'But the link is not connected to the chain by this letter yet: the link above is written in terms of another letter or is not written yet.',
+        ckLabelOk: (lt, n, v) => 'The notation $' + lt + '$ is right: on top is the link’s letter $' + n + '$, below is the variable $' + v + '$ it is written in terms of.',
+        ckLabelWait: 'The notation is readable, but it can be checked only when the link’s letter and the link itself are written.',
+        ckFreeVar: (v) => 'The link depends on exactly one variable of the chain: $' + v + '$.',
         fHintField: (f) => 'Hint for the field “' + f + '”', fFillField: (f) => 'Fill the field “' + f + '”',
         fNext: 'Next link', fNextTitle: 'Add a link and fill it',
         fBusy: 'The AI is thinking…', fCancel: 'Cancel', fSrcAi: 'AI', fSrcPage: 'Page',
@@ -756,12 +796,32 @@
         composeCycle: (x) => 'Bo‘g‘inlar bir-biriga aylana bo‘ylab tayanadi: zanjir yuqoridan pastga borib, ' + x + ' da tugashi kerak.',
         composeRoots: (l) => 'Tepada bir nechta bo‘g‘in bor (' + l + '): ulardan hech narsa bog‘liq emas. Yuqori bo‘g‘in bitta — funksiyaning o‘zi bo‘lishi, qolganlari zanjirga kirishi kerak.',
         ctxFree: 'Bo‘g‘inlar zanjiri (erkin yozuv, harflarni o‘quvchi tanlagan) —',
-        fAiNote: 'Maslahat va to‘ldirishni AI-ustoz tayyorlaydi, u to‘ldirgan hamma narsani mashq tekshiradi. AI-ustozsiz mashqning o‘rnatilgan maslahat va javoblari ishlaydi. Har bir maydon ustida o‘z tugmalari bor: maslahat va «to‘ldirish».',
+        fAiNote: 'Maslahat va to‘ldirishni AI-ustoz tayyorlaydi, u to‘ldirgan hamma narsani mashq tekshiradi. AI-ustozsiz mashqning o‘rnatilgan maslahat va javoblari ishlaydi. Har bir maydon ustida o‘z tugmalari bor: maslahat, «to‘ldirish» va «tekshirish» (maydon to‘g‘rimi va nega).',
         fHint: 'Maslahat', fFill: 'To‘ldirish', fHintTitle: (k) => k + '-bo‘g‘in uchun maslahat', fFillTitle: (k) => k + '-bo‘g‘inni to‘liq to‘ldirish',
         fieldNames: { n: 'harf', e: 'bo‘g‘in ifodasi', l: 'hosila belgisi', d: 'bo‘g‘in hosilasi' },
-        gAiNote: 'Har bir maydon ustida ikkita tugma bor: maslahat va «to‘ldirish». Ularni AI ustoz tayyorlaydi, u yozgan hamma narsani esa mashq tekshiradi. AI ustozsiz mashqning o‘z maslahatlari va javoblari ishlaydi.',
+        gAiNote: 'Har bir maydon ustida uchta tugma bor: maslahat, «to‘ldirish» va «tekshirish» (maydon to‘g‘rimi va nega). Ularni AI ustoz tayyorlaydi, mashq esa hammasini sonli tekshiradi: AI yozganini ham, uning xulosasini ham. AI ustozsiz mashqning o‘z maslahatlari va javoblari ishlaydi.',
         gNoneE: 'Bu maydon uchun mashqning o‘z javobi yo‘q: funksiya bitta zanjirga ajralmaydi. AI ustozni ishga tushiring — u yordam beradi.',
         gNoneD: 'Avval bo‘g‘inning o‘zini uning o‘zgaruvchisi orqali yozing — shunda mashq uning hosilasini oladi.',
+        fCheckField: (f) => '«' + f + '» maydonini tekshirish: to‘g‘rimi va nega',
+        vOk: 'To‘g‘ri', vBad: 'Noto‘g‘ri', vUnsure: 'Hali aniq emas', ckAbout: (t) => 'Tekshiruv: ' + t,
+        ckValue: 'Tekshirildi:', ckProof: 'Nega', ckFacts: 'Mashq nimani tekshirdi', ckNext: 'Keyingi qadam:',
+        ckVerified: 'Xulosa — mashqning sonli tekshiruvi, izoh — AI ustozdan.',
+        ckAiOpinion: { ok: 'Mashq faqat shu maydonga qarab hal qila olmaydi. AI fikricha: to‘g‘ri.', bad: 'Mashq faqat shu maydonga qarab hal qila olmaydi. AI fikricha: noto‘g‘ri.', unsure: 'Mashq faqat shu maydonga qarab hal qila olmaydi — AI ham.' },
+        ckAiDisagree: 'AI izohi mashqning sonli tekshiruvi bilan mos kelmadi, shuning uchun mashqning isboti ko‘rsatildi.',
+        ckOffline: 'AI ustoz javob bermayapti — mashqning isboti.',
+        ckEmpty: 'Maydon bo‘sh — hozircha tekshiradigan narsa yo‘q.',
+        ckDerBad: (v, pt, a, b) => 'Qarshi misol: ' + pt + ' bo‘lganda bo‘g‘inning $' + v + '$ bo‘yicha hosilasi ≈ ' + a + ' (sonli hisoblangan), sizning yozuvingiz esa ' + b + ' beradi. Ikki formula hech bo‘lmasa bitta nuqtada farq qilsa, ular teng emas.',
+        ckDerOk: (v, pt, a, n) => 'Sonli tekshiruv: ' + n + ' ta nuqtada yozuvingiz bo‘g‘inning $' + v + '$ bo‘yicha hosilasi bilan mos keladi; masalan, ' + pt + ' bo‘lganda ikkalasi ≈ ' + a + '.',
+        ckDerRule: (v, link, der) => 'Differensiallash qoidalari bo‘yicha: $\\dfrac{d}{d' + v + '}' + link + ' = ' + der + '$.',
+        ckLinkForm: (o, i) => 'Bo‘g‘in $' + o + '$ ni $' + i + '$ orqali beradi, shablon talab qilganidek.',
+        ckLinkSame: 'Bo‘g‘in funksiyani ajratishning tegishli qadami bilan mos keladi.',
+        ckLinkDiffers: 'Bo‘g‘in mashqdagi ajratishdan farq qiladi. Bu har doim ham xato emas: pastdagi bo‘g‘inlar boshqacha tanlansa, funksiyani boshqacha ajratish mumkin.',
+        ckLower: 'Pastdagi bo‘g‘inlar hali yozilmagan, shuning uchun zanjirni qaytadan funksiyaga yig‘ib bo‘lmaydi.',
+        ckNameOk: (n) => '$' + n + '$ harfi mumkin: u misol o‘zgaruvchisi ham, $e$, $\\pi$, $\\sigma$ ham emas va zanjirda takrorlanmaydi.',
+        ckNameLink: 'Lekin bo‘g‘in bu harf orqali hali zanjirga bog‘lanmagan: yuqoridagi bo‘g‘in boshqa harf orqali yozilgan yoki hali yozilmagan.',
+        ckLabelOk: (lt, n, v) => '$' + lt + '$ belgisi to‘g‘ri: yuqorida — bo‘g‘in harfi $' + n + '$, pastda — u yozilgan o‘zgaruvchi $' + v + '$.',
+        ckLabelWait: 'Belgi o‘qiladi, lekin uni bo‘g‘in harfi va bo‘g‘inning o‘zi yozilgandagina tekshirish mumkin.',
+        ckFreeVar: (v) => 'Bo‘g‘in zanjirning faqat bitta o‘zgaruvchisiga bog‘liq — $' + v + '$.',
         fHintField: (f) => '«' + f + '» maydoni uchun maslahat', fFillField: (f) => '«' + f + '» maydonini to‘ldirish',
         fNext: 'Keyingi bo‘g‘in', fNextTitle: 'Bo‘g‘in qo‘shish va uni to‘ldirish',
         fBusy: 'AI o‘ylayapti…', fCancel: 'Bekor qilish', fSrcAi: 'AI', fSrcPage: 'Mashq',
@@ -2318,6 +2378,190 @@
     return [{ role: 'system', content: sys }, { role: 'user', content: user }];
   }
 
+  /* ---------- «Проверить поле»: вердикт тренажёра, доказательство в фактах и запрос к ИИ за объяснением ---------- */
+
+  /**
+   * Производная звена против численной в точках удобного диапазона (буквы — от 0,4 до 2,2), как derStandalone,
+   * но с доказательством: первая точка совпадения и первая точка расхождения.
+   * Ответ: {tested, ok, bad: {pt, num, g} | null, first: {pt, num, g} | null, vars} или null — не разбирается.
+   */
+  function derSample(p, eSrc, dSrc, v, names, self) {
+    const vars = names.filter(Boolean).concat(p.fn.args, names.includes(v) || p.fn.args.includes(v) ? [] : [v]);
+    const ce = E().compile(eSrc, vars.filter((n) => n !== self));
+    const cd = E().compile(dSrc, vars);
+    if (!ce.ok || !cd.ok) return null;
+    const ranges = rangesOf(p);
+    vars.forEach((n) => ranges[n] || (ranges[n] = [0.4, 2.2]));
+    const used = [v].concat(ce.vars, cd.vars).filter((n, i, a) => n !== self && a.indexOf(n) === i);
+    let tested = 0;
+    let first = null;
+    for (const pt of E().samplePoints(ranges, 200, 41)) {
+      const s = Object.assign({}, pt);
+      if (self) s[self] = ce.eval(s);
+      const num = E().derivative(ce.eval, s, v);
+      const g = cd.eval(s);
+      if (!E().finite(num) || !E().finite(g)) continue;
+      tested++;
+      if (!E().close(num, g, 2e-5)) return { tested, ok: false, bad: { pt: s, num, g }, first, vars: used };
+      if (!first) first = { pt: s, num, g };
+      if (tested >= 8) break;
+    }
+    return { tested, ok: tested >= 4, bad: null, first, vars: used };
+  }
+
+  /**
+   * Вердикт тренажёра по одному полю цепочки (кнопка «Проверить»): mode — 'guided' | 'free', field — 'e' | 'd'
+   * (в «Свободно» ещё 'n' | 'l'). Ответ: {verdict, value, facts, ref, about}:
+   * verdict — empty | ok | bad | unsure (ok и bad — решение численной проверки, unsure — по одному этому полю решить
+   * нельзя: звенья ниже не записаны или поле расходится с разложением тренажёра, но может быть верным при другом выборе);
+   * facts — на чём держится вердикт, строками с $TeX$ на языке ученика (при «неверно» без готового ответа);
+   * ref — эталон поля для ИИ (ученику не показывается).
+   */
+  function fieldCheck(p, links, k, field, mode, lang = 'ru') {
+    const W = S(lang).work;
+    const value = String((links[k] || {})[field] || '').trim();
+    const out = (verdict, facts, ref) => ({ verdict, value, facts: facts.filter(Boolean), ref: ref || null, about: W.fieldNames[field] });
+    if (!value) return out('empty', [W.ckEmpty]);
+    const num = (x) => fmtNum(x, lang, 4);
+    const at = (s, vars) => '$' + pointText(s, vars.map(String), lang).replace(/(\d),(\d)/g, '$1{,}$2') + '$';
+    // доказательство для производной: совпадение в точках или точка расхождения
+    const derFacts = (smp, v) => {
+      if (!smp) return [];
+      if (smp.bad) return [W.ckDerBad(nameTex(v), at(smp.bad.pt, smp.vars), num(smp.bad.num), num(smp.bad.g))];
+      return smp.first ? [W.ckDerOk(nameTex(v), at(smp.first.pt, smp.vars), num(smp.first.num), smp.tested)] : [];
+    };
+    const symDer = (ast, v) => {
+      const d = ast ? E().diff(ast, v) : null;
+      return d ? E().simplify(d) : null;
+    };
+    const decimal = lang === 'en' ? '.' : ',';
+
+    if (mode === 'guided') {
+      const rows = chainRows(p, links.length);
+      const row = rows[k];
+      const r = checkChain(p, links, lang);
+      const rr = r.rows[k];
+      const ref = guidedFieldAnswer(p, links, k, field, lang);
+      const refV = ref.status === 'ok' ? ref.value : null;
+      if (field === 'e') {
+        if (rr.link.status === 'parse' || rr.link.status === 'bad') return out('bad', [rr.link.msg], refV);
+        if (guidedVerify(p, links, k, 'e', value, lang)) {
+          const facts = [W.ckLinkForm(nameTex(row.out), nameTex(row.in))];
+          facts.push(r.compose.status === 'ok' ? W.composeOk : W.ckLinkSame);
+          return out('ok', facts, refV);
+        }
+        if (r.compose.status === 'bad') return out('bad', [r.compose.msg, W.ckLinkDiffers], refV);
+        return out('unsure', [W.ckLinkForm(nameTex(row.out), nameTex(row.in)), W.ckLower, W.ckLinkDiffers], refV);
+      }
+      // производная звена
+      if (rr.der.status === 'parse') return out('bad', [rr.der.msg], refV);
+      const e = String(links[k].e || '').trim();
+      const ce = e ? E().compile(e, row.vars) : null;
+      if (!ce || !ce.ok || !ce.vars.includes(row.in)) return out('unsure', [W.derWait], refV);
+      const smp = derSample(p, e, value, row.in, [], null);
+      if (rr.der.status === 'bad') return out('bad', smp && smp.bad ? derFacts(smp, row.in) : [rr.der.msg], refV);
+      if (rr.der.status === 'ok' || (smp && smp.ok)) {
+        const d = symDer(ce.ast, row.in);
+        return out('ok', [d ? W.ckDerRule(nameTex(row.in), '\\left(' + ce.tex(decimal) + '\\right)', E().toTeX(d, decimal)) : null].concat(derFacts(smp, row.in)), refV);
+      }
+      return out(smp && smp.bad ? 'bad' : 'unsure', smp && smp.bad ? derFacts(smp, row.in) : [W.derDomain], refV);
+    }
+
+    // свободная запись
+    const r = checkFree(p, links, lang);
+    const rr = r.rows[k];
+    const key = { n: 'name', e: 'link', l: 'label', d: 'der' }[field];
+    const st = rr[key];
+    const ref = freeFieldAnswer(p, links, k, field, lang);
+    const refV = ref.status === 'ok' ? ref.value : null;
+    const names = freeNames(p, links, -1);
+    const own = names[k];
+    const lk = String(links[k].e || '').trim() ? looseLink(p, links[k].e, names, own) : null;
+    if (st.status === 'parse' || st.status === 'bad') {
+      if (field === 'd' && st.status === 'bad' && lk) {
+        const smp = derSample(p, links[k].e, value, lk.v, names, own);
+        if (smp && smp.bad) return out('bad', derFacts(smp, lk.v), refV);
+      }
+      return out('bad', [st.msg], refV);
+    }
+    const okNow = freeVerify(p, links, k, { [field]: value }, field, lang);
+    if (field === 'n') {
+      if (okNow) return out('ok', [W.ckNameOk(nameTex(value)), r.compose.status === 'ok' ? W.composeOk : null], refV);
+      return out('unsure', [W.ckNameOk(nameTex(value)), W.ckNameLink], refV);
+    }
+    if (field === 'l') {
+      const lb = parseDerLabel(value);
+      if (okNow) return out('ok', [lb && own && lk ? W.ckLabelOk(derLabelTex(lb, lk.v), nameTex(own), nameTex(lk.v)) : W.fhLabel], refV);
+      // звено ещё не связано с цепочкой, но по самому звену уже видно, что обозначение не то
+      if (lb && own && lb.top !== own) return out('bad', [W.labelTop(own, labelExample(own, lk ? lk.v : p.wrt, lb))], refV);
+      if (lb && lk && lb.by && lb.by !== lk.v) return out('bad', [W.labelIn(own || lb.top, lk.v, labelExample(own || lb.top, lk.v, lb))], refV);
+      return out('unsure', [W.ckLabelWait], refV);
+    }
+    if (field === 'e') {
+      if (okNow) return out('ok', [lk ? W.ckFreeVar(nameTex(lk.v)) : null, r.compose.status === 'ok' ? W.composeOk : W.ckLinkSame], refV);
+      return out('unsure', [lk ? W.ckFreeVar(nameTex(lk.v)) : null, r.compose.status === 'bad' ? r.compose.msg : W.ckLower, W.ckLinkDiffers], refV);
+    }
+    // производная звена
+    if (!lk) return out('unsure', [W.derWait], refV);
+    const smp = derSample(p, links[k].e, value, lk.v, names, own);
+    if (okNow || st.status === 'ok') {
+      const d = symDer(lk.c.ast, lk.v);
+      return out('ok', [d ? W.ckDerRule(nameTex(lk.v), '\\left(' + lk.c.tex(decimal) + '\\right)', E().toTeX(d, decimal)) : null].concat(derFacts(smp, lk.v)), refV);
+    }
+    return out(smp && smp.bad ? 'bad' : 'unsure', smp && smp.bad ? derFacts(smp, lk.v) : [st.msg || W.derWait], refV);
+  }
+
+  const CHECK_SCHEMA = {
+    type: 'object',
+    properties: {
+      verdict: { type: 'string', enum: ['correct', 'wrong', 'unsure'] },
+      summary: { type: 'string' },
+      steps: { type: 'array', items: { type: 'string' } },
+      advice: { type: 'string' },
+    },
+    required: ['verdict', 'summary', 'steps', 'advice'],
+    additionalProperties: false,
+  };
+  const CHECK_VERDICT = { ok: 'correct', bad: 'wrong', unsure: 'unsure' };
+
+  /** Сообщения для ИИ: объяснить и доказать вердикт тренажёра по полю (chk — ответ fieldCheck). */
+  function checkMessages(p, links, k, field, mode, chk, lang = 'ru') {
+    const base = mode === 'guided' ? guidedMessages(p, links, k, field, 'hint', null, null, lang) : freeMessages(p, links, k, field, 'hint', null, null, lang);
+    // из запроса подсказки берём описание режима и цепочку ученика; задача — своя
+    const chain = base[1].content.split('\n').filter((s) => !/^(Reference|The page has no reference|Task:)/.test(s));
+    const rows = mode === 'guided' ? chainRows(p, links.length) : null;
+    const what = mode === 'guided'
+      ? (field === 'e' ? 'the expression of link ' + (k + 1) + ' (' + rows[k].out + ' in terms of ' + rows[k].in + ')' : 'the derivative of link ' + (k + 1) + ' with respect to ' + rows[k].in)
+      : 'the field “' + FREE_FIELDS[field] + '” of link ' + (k + 1);
+    const verdict = { ok: 'CORRECT', bad: 'WRONG', unsure: 'CANNOT DECIDE FROM THIS FIELD ALONE' }[chk.verdict];
+    const sys = base[0].content.replace(/Answer only with JSON[\s\S]*$/, '') +
+      'Now the student pressed “Check the field”. The page has already checked the field numerically; a CORRECT or WRONG verdict of the page is final, do not argue with it.' +
+      ' Your job is to explain the verdict as a short, rigorous proof a student can follow.' +
+      ' Answer only with JSON following the schema. Write every text for the student in ' + FREE_LANG[lang] + ', addressing them politely; formulas go in $…$ (TeX), never in code blocks.';
+    const user = chain.concat([
+      'Field to check: ' + what + '. The student wrote: `' + chk.value + '`.',
+      'Page’s verdict: ' + verdict + '. Facts found by the page: ' + chk.facts.map((f) => '«' + f + '»').join(' '),
+      chk.ref ? 'A correct value verified by the page (for your accuracy' + (chk.verdict === 'ok' ? '' : ', do NOT write it in the answer') + '): `' + chk.ref + '`.' : 'The page has no reference value here.',
+      chk.verdict === 'unsure'
+        ? 'Task: reason it out yourself. Say whether the entry can be part of a correct chain for this function and what the other links would then have to be; give your own verdict (correct, wrong or unsure).'
+        : 'Task: prove the verdict. Put verdict = “' + CHECK_VERDICT[chk.verdict] + '”.',
+      'summary — one sentence: the verdict and the main reason. steps — 2 to 5 short steps of the proof: derive what the field must be (differentiate the link by the rules, or substitute the links back and compare with the function) and compare with the student’s entry' +
+        (chk.verdict === 'ok' ? '' : '; for a wrong entry name the exact rule that was broken or the exact place of the mistake and give a point where the values differ, without writing the full correct answer') +
+        '. advice — one sentence on what to do next (empty string if nothing).',
+    ]).join('\n');
+    return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+  }
+
+  /** Разобрать ответ ИИ на «Проверить»: {verdict: ok|bad|unsure, summary, steps, advice} или null. */
+  function parseCheck(j) {
+    if (!j || typeof j !== 'object') return null;
+    const v = { correct: 'ok', wrong: 'bad', unsure: 'unsure' }[j.verdict];
+    const summary = String(j.summary || '').trim().slice(0, 600);
+    if (!v || !summary) return null;
+    const steps = (Array.isArray(j.steps) ? j.steps : []).map((s) => String(s || '').trim().slice(0, 600)).filter(Boolean).slice(0, 6);
+    return { verdict: v, summary, steps, advice: String(j.advice || '').trim().slice(0, 400) };
+  }
+
   /* ИИ-помощь в свободной цепочке: запрос и схема ответа */
   const FREE_LANG = { ru: 'Russian', en: 'English', uz: 'Uzbek (Latin script)' };
   const FREE_FIELDS = { n: 'letter of the link', e: 'expression of the link', l: 'derivative notation (like dh/du)', d: 'derivative of the link' };
@@ -2792,7 +3036,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -3755,16 +3999,52 @@
     }
     /** Запись журнала помощи: источник (ИИ или тренажёр), к чему она, пояснение и текст; × убирает запись. */
     function helpLogItem(it, onClose, extra) {
+      const check = it.kind === 'check';
       const head = H('div', { class: 'tr-fitem-h' },
         it.src ? H('span', { class: 'tr-src', 'data-src': it.src }, it.src === 'ai' ? icon('chip') : null, it.src === 'ai' ? W.fSrcAi : W.fSrcPage) : null,
-        H('span', null, W.fAbout(it.about)));
+        H('span', null, check ? W.ckAbout(it.about) : W.fAbout(it.about)),
+        check ? H('span', { class: 'tr-verdict', 'data-v': it.verdict }, icon(it.verdict === 'ok' ? 'check' : it.verdict === 'bad' ? 'close' : 'alert'),
+          it.verdict === 'ok' ? W.vOk : it.verdict === 'bad' ? W.vBad : W.vUnsure) : null);
       const close = H('button', { type: 'button', class: 'icon-btn tr-fitem-x', title: W.freeRemove, 'aria-label': W.freeRemove }, icon('close'));
       close.addEventListener('click', onClose);
       const body = [];
       if (it.note) body.push(H('p', { class: 'tr-fitem-note' }, it.note));
       if (it.text) body.push(it.src === 'ai' ? H('div', { class: 'tr-fitem-t' }, MC.md.toElement(it.text)) : mathText('p', { class: 'tr-fitem-t' }, it.text));
+      if (check) body.push(...checkBody(it));
       if (extra) body.push(extra);
-      return H('div', { class: 'tr-fitem', 'data-kind': it.kind }, H('div', { class: 'tr-fitem-top' }, head, close), ...body);
+      return H('div', { class: 'tr-fitem', 'data-kind': it.kind, 'data-v': check ? it.verdict : null }, H('div', { class: 'tr-fitem-top' }, head, close), ...body);
+    }
+    /** Тело записи «Проверить»: объяснение ИИ (вывод, шаги доказательства, что дальше) и факты тренажёра. */
+    function checkBody(it) {
+      const facts = (cls) => H('ul', { class: cls }, ...(it.facts || []).map((t) => mathText('li', null, t)));
+      const what = it.value ? H('p', { class: 'tr-ck-val' }, W.ckValue, ' ', H('code', null, it.value)) : null;
+      if (!it.ai) return [what].concat(it.facts && it.facts.length ? [facts('tr-ck-facts')] : []).filter(Boolean);
+      const md = (t) => H('div', { class: 'tr-ck-md' }, MC.md.toElement(t));
+      const out = [what, H('div', { class: 'tr-fitem-t tr-ck-sum' }, MC.md.toElement(it.ai.summary))].filter(Boolean);
+      if (it.ai.steps.length) out.push(H('div', { class: 'tr-ck-proof' }, H('p', { class: 'tr-ck-h' }, W.ckProof), H('ol', { class: 'tr-ck-steps' }, ...it.ai.steps.map((t) => H('li', null, md(t))))));
+      if (it.ai.advice) out.push(H('div', { class: 'tr-ck-next' }, H('span', { class: 'tr-ck-h' }, W.ckNext), md(it.ai.advice)));
+      if (it.facts && it.facts.length) out.push(H('details', { class: 'tr-ck-more' }, H('summary', null, W.ckFacts), facts('tr-ck-facts')));
+      return out;
+    }
+    /**
+     * «Проверить поле»: вердикт тренажёра (fieldCheck) и объяснение ИИ. Вердикт «верно»/«неверно» — за тренажёром:
+     * объяснение ИИ с другим вердиктом заменяется доказательством тренажёра. Возвращает запись журнала.
+     */
+    async function checkFieldItem(mode, links, k, f, signal) {
+      const chk = fieldCheck(p, links, k, f, mode, lang);
+      if (chk.verdict === 'empty') return { kind: 'warn', about: chk.about, text: W.ckEmpty };
+      const page = (note) => ({ kind: 'check', about: chk.about, verdict: chk.verdict, value: chk.value, src: 'page', facts: chk.facts, note });
+      try {
+        if (!MC.assistant || !MC.assistant.complete) throw Object.assign(new Error('offline'), { kind: 'offline' });
+        const text = await MC.assistant.complete(checkMessages(p, links, k, f, mode, chk, lang), { jsonSchema: CHECK_SCHEMA, signal });
+        const ai = parseCheck(parseAiObj(text));
+        if (!ai) throw new SyntaxError('bad check');
+        if (chk.verdict !== 'unsure' && ai.verdict !== chk.verdict) return page(W.ckAiDisagree);
+        return { kind: 'check', about: chk.about, verdict: chk.verdict, value: chk.value, src: 'ai', ai, facts: chk.facts, note: chk.verdict === 'unsure' ? W.ckAiOpinion[ai.verdict] : W.ckVerified };
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        return page(W.ckOffline);
+      }
     }
     function waitBox(ctrl) {
       const stop = H('button', { type: 'button', class: 'tr-link small' }, W.fCancel);
@@ -3911,6 +4191,34 @@
           if (cells[k] && links[k] === link) renderLog(k);
         }
       }
+      /** «Проверить поле»: k — звено, f — 'e' | 'd'. Предыдущая проверка этого поля заменяется новой. */
+      async function fieldCheckRun(k, f) {
+        if (busy || !links[k]) return;
+        const link = links[k];
+        const items = glog(link);
+        const ctrl = new AbortController();
+        busy = { k, ctrl };
+        setBusy(true);
+        const wait = waitBox(ctrl);
+        if (cells[k]) {
+          cells[k].fbody.append(wait);
+          cells[k].fbody.hidden = false;
+        }
+        try {
+          const it = await checkFieldItem('guided', links, k, f, ctrl.signal);
+          if (!el.isConnected || links[k] !== link) return;
+          for (let i = items.length - 1; i >= 0; i--) if (items[i].about === it.about && (items[i].kind === 'check' || items[i].kind === 'warn')) items.splice(i, 1);
+          items.push(it);
+          if (items.length > 5) items.splice(0, items.length - 5);
+        } catch (e) {
+          if (e.name !== 'AbortError') throw e;
+        } finally {
+          busy = null;
+          wait.remove();
+          setBusy(false);
+          if (cells[k] && links[k] === link) renderLog(k);
+        }
+      }
       function insertAll() {
         links.splice(0, links.length, ...ans.full.map((l) => ({ e: local(l.e), d: local(l.d) })));
         save();
@@ -3965,7 +4273,8 @@
             const name = W.fieldNames[f];
             return H('div', { class: 'tr-fh' }, ghost, H('span', { class: 'tr-fh-g wide' },
               helpBtn('tr-fh-b', 'bulb', null, W.fHintField(name), () => fieldHelp(k, f, 'hint')),
-              helpBtn('tr-fh-b', 'pencil', null, W.fFillField(name), () => fieldHelp(k, f, 'fill'))), H('span', { class: 'tr-fh-sp', 'aria-hidden': 'true' }));
+              helpBtn('tr-fh-b', 'pencil', null, W.fFillField(name), () => fieldHelp(k, f, 'fill')),
+              helpBtn('tr-fh-b tr-fh-ck', 'check', null, W.fCheckField(name), () => fieldCheckRun(k, f))), H('span', { class: 'tr-fh-sp', 'aria-hidden': 'true' }));
           };
           const krow = H('div', { class: 'tr-crow tr-krow' },
             H('div', { class: 'tr-ccell' }, fh(le, 'e'), H('div', { class: 'tr-cline' }, le, li._wrap, c.lm), c.ls),
@@ -4280,6 +4589,31 @@
           if (cells[k] && links[k] === link) renderLog(k);
         }
       }
+      /** «Проверить поле»: k — звено, f — n | e | l | d. Предыдущая проверка этого поля заменяется новой. */
+      async function check(k, f) {
+        if (busy || !links[k]) return;
+        const link = links[k];
+        const items = log(link);
+        const ctrl = new AbortController();
+        busy = { k, ctrl };
+        setBusy(true);
+        const wait = waitBox(ctrl);
+        if (cells[k]) cells[k].body.append(wait), (cells[k].body.hidden = false);
+        try {
+          const it = await checkFieldItem('free', links, k, f, ctrl.signal);
+          if (!el.isConnected || links[k] !== link) return;
+          for (let i = items.length - 1; i >= 0; i--) if (items[i].about === it.about && (items[i].kind === 'check' || items[i].kind === 'warn')) items.splice(i, 1);
+          items.push(it);
+          if (items.length > 5) items.splice(0, items.length - 5);
+        } catch (e) {
+          if (e.name !== 'AbortError') throw e;
+        } finally {
+          busy = null;
+          wait.remove();
+          setBusy(false);
+          if (cells[k] && links[k] === link) renderLog(k);
+        }
+      }
       function renderLog(k) {
         const c = cells[k];
         const items = log(links[k]);
@@ -4333,7 +4667,8 @@
           // над каждым полем — подсказка и «заполнить» для него
           const grp = (f, cls) => H('span', { class: 'tr-fh-g ' + cls },
             helpBtn('tr-fh-b', 'bulb', null, W.fHintField(W.fieldNames[f]), () => help(k, f, 'hint')),
-            helpBtn('tr-fh-b', 'pencil', null, W.fFillField(W.fieldNames[f]), () => help(k, f, 'fill')));
+            helpBtn('tr-fh-b', 'pencil', null, W.fFillField(W.fieldNames[f]), () => help(k, f, 'fill')),
+            helpBtn('tr-fh-b tr-fh-ck', 'check', null, W.fCheckField(W.fieldNames[f]), () => check(k, f)));
           const gap = (cls) => H('span', { class: cls, 'aria-hidden': 'true' }, cls === 'tr-feq' ? '=' : '');
           const fh1 = H('div', { class: 'tr-fh' }, grp('n', 'n'), gap('tr-feq'), grp('e', 'wide'), gap('tr-fh-sp'));
           const fh2 = H('div', { class: 'tr-fh' }, grp('l', 'l'), gap('tr-feq'), grp('d', 'wide'), gap('tr-fh-sp'));

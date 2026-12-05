@@ -54,6 +54,7 @@ const TUTOR = 'Посмотрите на **внутреннее звено** $u 
 const requests = [];
 let generations = 0;
 let guidedFills = 0;
+let checks = 0;
 const mock = http.createServer((req, res) => {
   const cors = { 'Access-Control-Allow-Origin': req.headers.origin || '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
@@ -67,6 +68,13 @@ const mock = http.createServer((req, res) => {
       requests.push(j);
       // помощь в свободной цепочке: подсказка — текст, «заполнить» — нарочно неверное звено (тренажёр должен его отвергнуть)
       // «Шаблон»: «заполнить» поле — сначала верное значение, потом нарочно неверное (тренажёр подставит свой ответ)
+      // «Проверить поле»: ИИ всегда отвечает «верно» — во второй раз это расходится с вердиктом тренажёра («неверно»)
+      if (j.json_schema && j.json_schema.properties && j.json_schema.properties.verdict) {
+        checks++;
+        await new Promise((r) => setTimeout(r, 150));
+        const content = { verdict: 'correct', summary: 'Верно: производная $e^u$ по $u$ — снова $e^u$.', steps: ['Звено $f = e^u$ — показательная функция от $u$.', 'По таблице $(e^u)\' = e^u$, это и записано.'], advice: 'Переходите к следующему звену.' };
+        return res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify(content) }, finish_reason: 'stop' }] }));
+      }
       if (j.json_schema && j.json_schema.properties && j.json_schema.properties.value) {
         guidedFills++;
         await new Promise((r) => setTimeout(r, 150));
@@ -354,7 +362,7 @@ try {
 
   /* 2а′. «Шаблон»: подсказка и «заполнить» у каждого поля — готовит ИИ, проверяет тренажёр */
   const gcell = (row, col) => page.locator(chain + ' .tr-crow').nth(row).locator('.tr-ccell').nth(col);
-  assert.equal(await page.locator(chain + ' .tr-chain-guided .tr-fh-b').count(), 8, 'у каждого из четырёх полей — подсказка и «заполнить»');
+  assert.equal(await page.locator(chain + ' .tr-chain-guided .tr-fh-b').count(), 12, 'у каждого из четырёх полей — подсказка, «заполнить» и «проверить»');
   assert.match(await page.textContent(chain + ' .tr-chain-guided .tr-ai-note'), /тренажёр проверяет/);
   const gBox = await gcell(0, 0).locator('.tr-fh-b').nth(0).boundingBox();
   const gField = await gcell(0, 0).locator('.tr-field').boundingBox();
@@ -377,6 +385,31 @@ try {
   assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok', 'цепочка снова верна');
   const helped = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return JSON.stringify(s.problems.find((q) => q.id === s.cur).st.help); });
   assert.match(helped, /"a":\{"0":1\}/, 'заполнение учтено как ответ звена: ' + helped);
+  // «Проверить поле»: вердикт тренажёра, объяснение ИИ; расхождение с тренажёром — доказательство тренажёра
+  await gcell(0, 1).locator('.tr-fh-ck').click();
+  await page.waitForSelector(chain + ' .tr-fbody .tr-fitem[data-kind="check"][data-v="ok"] .tr-src[data-src="ai"]');
+  const okItem = page.locator(chain + ' .tr-fitem[data-kind="check"][data-v="ok"]');
+  assert.equal(await okItem.locator('.tr-ck-steps li').count(), 2, 'шаги доказательства от ИИ');
+  assert.match(await okItem.textContent(), /Проверка: производная звена.*Верно/);
+  assert.ok(await okItem.locator('.tr-ck-steps .katex').count() > 0, 'формулы в шагах отрисованы');
+  const ckReq = requests.filter((q) => q.json_schema && q.json_schema.properties.verdict);
+  assert.match(ckReq[0].messages[1].content, /Page’s verdict: CORRECT/);
+  const u1was = await gcell(1, 1).locator('.tr-field').inputValue();
+  await gcell(1, 1).locator('.tr-field').fill('cos(3x)');
+  await gcell(1, 1).locator('.tr-fh-ck').click();
+  await page.waitForSelector(chain + ' .tr-fitem[data-kind="check"][data-v="bad"]');
+  const badItem = page.locator(chain + ' .tr-fitem[data-kind="check"][data-v="bad"]');
+  assert.match(await badItem.textContent(), /Неверно.*разошлось с численной проверкой.*Контрпример/s, 'ИИ сказал «верно» про неверное — показано доказательство тренажёра');
+  assert.match(requests.filter((q) => q.json_schema && q.json_schema.properties.verdict)[1].messages[1].content, /Page’s verdict: WRONG[\s\S]*do NOT write it/);
+  if (shots) await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-guided-check-' + theme + '.png') });
+  const reqBefore = requests.length;
+  await gcell(1, 1).locator('.tr-field').fill('');
+  await gcell(1, 1).locator('.tr-fh-ck').click();
+  await page.waitForFunction(() => /Поле пустое/.test(document.querySelectorAll('#tr-panel-chain .tr-fbody')[1].textContent));
+  assert.equal(requests.length, reqBefore, 'пустое поле — без запроса к ИИ');
+  assert.equal(await badItem.count(), 0, 'новая проверка поля заменила прежнюю');
+  await gcell(1, 1).locator('.tr-field').fill(u1was);
+  ok('«Проверить поле»: вердикт тренажёра с объяснением ИИ (шаги, формулы), расхождение ИИ с тренажёром — доказательство тренажёра с контрпримером, пустое поле — без ИИ');
   if (shots) await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-guided-fields-' + theme + '.png') });
   await gcell(0, 1).locator('.tr-field').fill(d0was);
   ok('«Шаблон»: у каждого поля подсказка и «заполнить»; от ИИ — проверенное, неверное заменено ответом тренажёра; подсказка к производной');
@@ -454,6 +487,20 @@ try {
   assert.ok(await page.isVisible(chain + ' .tr-free-alert'));
   const hf = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return s.problems.find((q) => q.id === s.cur).st.helpFree; });
   assert.deepEqual(hf, { h: 1, a: 4 });
+  // «Проверить» у поля «буква» верхнего звена: верно, объяснение ИИ; проверка не снимает звёзд
+  assert.equal(await fcell(0).locator('.tr-fh-ck').count(), 4, 'у каждого из четырёх полей звена — «проверить»');
+  await fcell(0).locator('.tr-fh-ck').nth(0).click();
+  await page.waitForSelector(chain + ' .tr-chain-free .tr-fitem[data-kind="check"][data-v="ok"]');
+  assert.match(requests.filter((q) => q.json_schema && q.json_schema.properties.verdict).pop().messages[1].content, /field “letter of the link” of link 1[\s\S]*CORRECT/);
+  assert.deepEqual(await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return s.problems.find((q) => q.id === s.cur).st.helpFree; }), { h: 1, a: 4 });
+  if (shots) {
+    await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-free-check-' + theme + '.png') });
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 391), '390 px без горизонтальной прокрутки');
+    await page.locator(chain).screenshot({ path: path.join(shots, 'trainer-free-check-390-' + theme + '.png') });
+    await page.setViewportSize(vp);
+  }
   ok('помощь по звеньям и полям: ИИ готовит, тренажёр проверяет (неверное звено заменено эталоном), «все звенья уже есть», учёт помощи');
   await page.click(chain + ' .tr-chain-seg button[data-mode="guided"]');
   assert.equal(await linkIn(0).inputValue(), 'e^u', 'в «Шаблоне» прежняя цепочка на месте');
