@@ -905,3 +905,59 @@ test('«Проверить поле»: вердикт тренажёра с до
     if (L !== 'ru') assert.ok(!/[а-яё]/i.test(Object.values(W).filter((v) => typeof v === 'string').join(' ')), L + ': без кириллицы');
   }
 });
+
+test('таблица производных: каждая строка верна численно, вставка по переменной и вместо выражения, TeX на трёх языках', () => {
+  const E = MC.expr;
+  assert.equal(T.DERIV_ROWS.length, 22);
+  const ids = new Set();
+  for (const r of T.DERIV_ROWS) {
+    assert.ok(!ids.has(r.id), 'повтор ' + r.id);
+    ids.add(r.id);
+    assert.ok(T.DERIV_GROUPS.includes(r.g), r.id);
+    for (const v of ['x', 'u']) {
+      const f = T.derivInsert(r, 'f', v);
+      const d = T.derivInsert(r, 'd', v);
+      const cf = E.compile(f, [v]);
+      const cd = E.compile(d, [v]);
+      assert.ok(cf.ok && cd.ok, r.id + ': ' + f + ' / ' + d);
+      let n = 0;
+      for (const x of [0.11, 0.23, 0.37, 0.52, 0.66, 0.81, 1.3, -0.4, -0.7]) {
+        const s = { [v]: x };
+        const num = E.derivative(cf.eval, s, v);
+        const g = cd.eval(s);
+        if (!E.finite(num) || !E.finite(g)) continue;
+        n++;
+        assert.ok(E.close(num, g, 1e-5), r.id + ' при ' + v + ' = ' + x + ': ' + num + ' ≠ ' + g);
+      }
+      assert.ok(n >= 4, r.id + ': мало точек');
+    }
+    for (const L of LANGS) {
+      for (const t of [r.ft, r.dt]) assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH)\b/.test(T.derivTex(t, 'u', L)), r.id + ' ' + L);
+    }
+  }
+  const row = (id) => T.DERIV_ROWS.find((r) => r.id === id);
+  assert.equal(T.derivInsert(row('sin'), 'f', '3x+1'), 'sin(3x+1)', 'выражение внутри скобок функции — без лишних скобок');
+  assert.equal(T.derivInsert(row('inv'), 'd', '3x+1'), '-1/(3x+1)^2', 'вне скобок функции — в скобках');
+  assert.equal(T.derivInsert(row('pow'), 'd', 'x', { n: 3 }), '3x^2');
+  assert.equal(T.derivInsert(row('pow'), 'd', 'x', { n: '0,5' }), '0.5x^(-0.5)');
+  assert.equal(T.derivInsert(row('pow'), 'd', 'x', { n: -2 }), '-2x^(-3)');
+  assert.equal(T.derivInsert(row('pow'), 'd', 'x', { n: 2 }), '2x');
+  assert.equal(T.derivInsert(row('pow'), 'd', 'x', { n: 0 }), null);
+  assert.equal(T.derivInsert(row('ax'), 'f', 'x', { a: 1 }), null);
+  assert.equal(T.derivInsert(row('ax'), 'f', 'x', { a: -2 }), null);
+  assert.equal(T.derivInsert(row('loga'), 'd', 'u', { a: 2 }), '1/(u*ln(2))');
+  assert.match(T.derivTex(row('tan').ft, 'u', 'ru'), /operatorname\{tg\}/);
+  assert.match(T.derivTex(row('tan').ft, 'u', 'en'), /\\tan/);
+  assert.deepEqual(T.derivFilter('корень').map((r) => r.id), ['sqrt']);
+  assert.deepEqual(T.derivFilter('sigmoid').map((r) => r.id), ['sigma']);
+  assert.equal(T.derivFilter('').length, 22);
+  assert.equal(T.PREF_DEFAULTS.dtable, false);
+  for (const L of LANGS) {
+    const F = T.STR[L].flow;
+    for (const k of ['dtBtn', 'dtBtnTitle', 'dtTitle', 'dtSearch', 'dtInto', 'dtNoField', 'dtSel', 'dtHint', 'dtColF', 'dtColD', 'dtColDom', 'dtInsF', 'dtInsD', 'dtParamBad', 'dtNone', 'dtArgNote']) assert.ok(F[k], L + ': ' + k);
+    for (const g of T.DERIV_GROUPS.concat('rules')) assert.ok(F.dtGroups[g], L + ': ' + g);
+    for (const r of T.DERIV_RULES) assert.ok(F.dtRules[r.id], L + ': ' + r.id);
+    assert.ok(F.keysList.some(([k]) => k === 'Alt + T'), L + ': Alt+T в справке');
+    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(JSON.stringify([F.dtGroups, F.dtRules, F.dtHint, F.dtArgNote, F.dtSearch, F.dtNone]) + F.dtParamBad('a') + F.dtInto('x')), L + ': без кириллицы');
+  }
+});
