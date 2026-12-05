@@ -947,6 +947,27 @@ try {
   assert.deepEqual(Object.keys(help.a).length, nLinks);
   assert.equal(help.h[0], 2);
   ok('помощь по звеньям: две подсказки, ответ рядом с вариантом ученика, «Подставить» — цепочка верна');
+
+  /* 8е. «Решить весь пример»: верные звенья остаются с пометкой, неверное строится заново, в ответе — верный ответ */
+  const wrongLink = await P.evaluate(() => {
+    const s = MC.trainer.chainRule.store();
+    const q = s.problems.find((x) => x.id === s.cur);
+    return q.fn.args.join('+') + '+7';
+  });
+  await P.fill('#tr-panel-chain .tr-krow >> nth=1 >> .tr-field >> nth=0', wrongLink);
+  await P.click('.tr-solve-all');
+  await P.waitForSelector('#tr-panel-chain .tr-kept');
+  await P.waitForSelector('#tr-panel-chain .tr-compose[data-s="ok"]');
+  assert.equal(await P.locator('#tr-panel-chain .tr-kept').count(), nLinks, 'у каждого звена — пометка');
+  assert.equal(await P.locator('#tr-panel-chain .tr-kept[data-k="both"]').count(), nLinks - 1, 'верные звенья автора оставлены');
+  assert.equal(await P.locator('#tr-panel-chain .tr-kept[data-k="new"]').count(), 1, 'неверное звено построено заново');
+  assert.notEqual(await P.inputValue('.tr-input'), '', 'в поле ответа — ответ');
+  assert.equal(await P.getAttribute('.tr-problem', 'data-status'), 'shown');
+  if (shots) await P.locator('.tr-problem').screenshot({ path: path.join(shots, 'trainer-solve-all-390.png') });
+  await P.click('.tr-msg .tr-undo');
+  await P.waitForFunction(() => !document.querySelector('#tr-panel-chain .tr-kept'));
+  assert.notEqual(await P.getAttribute('.tr-problem', 'data-status'), 'shown', '«Отменить» вернул как было');
+  ok('«Решить весь пример»: верные звенья оставлены с пометкой, неверное построено заново, ответ записан; «Отменить»');
   const overflow2 = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow2 <= 1, 'горизонтальная прокрутка на 390 px: +' + overflow2);
   assert.deepEqual(off.errors, []);
