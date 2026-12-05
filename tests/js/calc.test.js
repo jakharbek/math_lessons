@@ -137,3 +137,12 @@ test('клавиатура: функции вставляют то, что ра�
   assert.ok(labels('en').includes('tan') && labels('en').includes('sinh') && !labels('en').includes('tg'));
   assert.ok(labels('uz').includes('tg'));
 });
+
+test('буквы: все 26 латинских, без повторов, рядами клавиатуры', () => {
+  const all = C.LETTER_ROWS.flat();
+  assert.equal(all.length, 26);
+  assert.equal(new Set(all).size, 26);
+  assert.equal(all.slice().sort().join(''), 'abcdefghijklmnopqrstuvwxyz');
+  assert.deepEqual(C.LETTER_ROWS.map((r) => r.length), [10, 9, 7]);
+  for (const lang of ['ru', 'en', 'uz']) for (const k of ['padAbc', 'shift', 'space']) assert.ok(C.STR[lang][k], lang + ': ' + k);
+});

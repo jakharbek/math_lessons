@@ -232,6 +232,20 @@ try {
   assert.deepEqual(await page.$$eval('.mc-calc-vars .mc-key', (bs) => bs.map((b) => b.textContent)), ['u']);
   const ck = (k) => page.click('.mc-calc .mc-key[data-k="' + k + '"]');
   await ck('C');
+  // буквы: страница «abc» вместо функций, ⇧ — заглавные, пробел
+  await page.click('.mc-calc-seg button[data-pad="abc"]');
+  assert.equal(await page.locator('.mc-calc-pad.abc .mc-key.let').count(), 26, 'все 26 букв');
+  assert.equal(await page.locator('.mc-calc-pad.fn').isVisible(), false);
+  assert.equal(await page.locator('.mc-calc-pad.num').isVisible(), true, 'цифры остаются рядом');
+  for (const k of ['abc-s', 'abc-i', 'abc-n', 'abc-u']) await ck(k);
+  await ck('shift');
+  assert.equal(await page.textContent('.mc-calc .mc-key[data-k="abc-q"]'), 'Q');
+  await ck('abc-q');
+  await ck('shift');
+  await ck('Пробел');
+  assert.equal(await page.inputValue('.mc-calc-input'), 'sinuQ ');
+  await ck('C');
+  await page.click('.mc-calc-seg button[data-pad="fn"]');
   for (const k of ['sin', 'u', ')']) await ck(k);
   assert.equal(await page.inputValue('.mc-calc-input'), 'sin(u)');
   await page.waitForSelector('.mc-calc-show .katex');
@@ -284,7 +298,7 @@ try {
   await page.waitForSelector('dialog.mc-calc', { state: 'detached' });
   assert.equal(await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return 'calc' in s.problems.find((q) => q.id === s.cur).st; }), false);
   await li0.fill(was);
-  ok('редактор формулы: кнопка у поля, клавиатура, черновик, значение в точке, «Применить», Alt+E, Esc, «Вставить на место курсора»');
+  ok('редактор формулы: кнопка у поля, клавиатура, буквы, черновик, значение в точке, «Применить», Alt+E, Esc, «Вставить на место курсора»');
   await page.waitForSelector(chain + ' .tr-asm:not([hidden]) .katex');
   await page.click(chain + ' .tr-asm button');
   const moved = await page.inputValue('.tr-input');
