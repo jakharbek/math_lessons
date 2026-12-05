@@ -825,12 +825,19 @@ try {
   assert.match(await P.textContent('.tr-msg'), /Ссылка на серию скопирована \(3 примера\)/);
   await P.click('.tr-print-btn');
   const printed = await P.evaluate(() => window.__printed);
-  assert.match(printed, /Цепное правило · 3 примера/);
-  assert.match(printed, /Ответы/);
+  assert.match(printed, /Цепное правило — разбор серии/);
+  assert.match(printed, /3 примера: с подробным разбором — 3, для самостоятельного решения — 0/);
+  assert.match(printed, /Памятка: цепное правило/);
+  for (const re of [/Шаг 1\. Раскладываем функцию на звенья/, /Шаг 2\. Производная каждого звена/, /Шаг 3\. Собираем ответ по цепному правилу/, /Почему именно так, а не иначе/, /Проверка ответа/, /Значения совпадают/])
+    assert.match(printed, re);
+  assert.equal(await P.locator('.tr-print .tr-pr-item.solved').count(), 3, 'все три разобраны — три урока-разбора');
+  assert.equal(await P.locator('.tr-print .tr-pr-answer').count(), 3, 'у каждого разбора рамка с ответом');
+  assert.doesNotMatch(printed, /undefined|NaN|\[object/);
+  assert.doesNotMatch(printed, /Ответы к задачам/, 'нерешённых нет — нет и страницы ответов');
   assert.equal(await P.locator('.tr-print').count(), 1, 'лист печати на странице до afterprint');
   await P.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   assert.equal(await P.locator('.tr-print').count(), 0, 'лист печати убран после печати');
-  ok('«Поделиться серией» копирует ссылку; «Распечатать серию» — лист с примерами и ответами');
+  ok('«Поделиться серией» копирует ссылку; «Распечатать серию» — разбор каждого решённого примера по шагам с проверкой');
   // ссылку открывают на английской странице: примеры из набора приходят на английском, предложено решать как контрольную
   const en = await newPage(link.replace(base, '').replace('trainers/', 'en/trainers/'), 'http://127.0.0.1:9', 390);
   await en.page.waitForSelector('.tr-share-in');

@@ -1024,3 +1024,49 @@ test('таблица производных: у каждой строки и п�
   assert.match(T.derivExample({ ft: 'x^{2}y', dt: '2xy', p: true }, 'en'), /^\\dfrac\{\\partial\}\{\\partial x\}/);
   assert.match(T.derivExample({ ft: 'a = b', st: 'c', dt: 'd' }, 'ru'), /Rightarrow\\; \\bigl\(b\\bigr\)' = c = d$/);
 });
+
+test('печать серии как урок: разбор каждого примера набора на трёх языках сходится и проверяется', () => {
+  const words = (o) => JSON.stringify(o);
+  for (const L of LANGS) {
+    let chains = 0, mixed = 0;
+    for (const p of T.bankProblems(L)) {
+      const l = T.lessonOf(p, L);
+      assert.ok(l.statement && l.answerTex, p.key + ' (' + L + '): условие и ответ');
+      assert.ok(l.check && l.check.ok, p.key + ' (' + L + '): ответ сходится с разностной производной');
+      assert.doesNotMatch(words(l), /undefined|NaN|\[object/, p.key + ' (' + L + ')');
+      if (L !== 'ru') assert.doesNotMatch(words(l).replace(/\\[a-z]+/g, ''), /[а-яё]/i, p.key + ': кириллица в ' + L);
+      if (l.chain) {
+        chains++;
+        assert.ok(l.chain.links.length >= 2, p.key + ': не меньше двух звеньев');
+        for (const k of l.chain.links) assert.ok(k.etex && k.dtex && k.why && k.dlabel, p.key + ': у звена формула, производная и «почему»');
+        assert.match(l.chain.assembledTex, /\\cdot/, p.key + ': множители собранного ответа разделены точкой');
+        assert.doesNotMatch(l.chain.assembledTex, /\\left\(\s*\\left\(/, p.key + ': без двойных скобок');
+      } else {
+        assert.ok(l.mixed, p.key + ': без цепочки — разбор по правилу произведения, частного или суммы');
+        mixed++;
+        assert.equal(l.mixed.parts.length, 2);
+      }
+    }
+    assert.ok(chains >= 20 && mixed >= 1, L + ': есть и цепочки, и произведения');
+  }
+});
+
+test('печать серии: решённым — разбор, нерешённым и идущей контрольной — задача', () => {
+  const p = T.bankProblems('ru')[0];
+  assert.equal(T.printSolved(Object.assign({}, p, { st: { status: 'solved' } })), true);
+  assert.equal(T.printSolved(Object.assign({}, p, { st: { status: 'shown' } })), true);
+  assert.equal(T.printSolved(Object.assign({}, p, { st: { status: 'tried' } })), false);
+  assert.equal(T.printSolved(Object.assign({}, p, { st: { status: 'new' } })), false);
+  assert.equal(T.printSolved(Object.assign({}, p, { exam: true, examDone: false, st: { status: 'shown' } })), false, 'во время контрольной разбор не печатается');
+  assert.equal(T.printSolved(Object.assign({}, p, { exam: true, examDone: true, st: { status: 'shown' } })), true);
+  const keys = Object.keys(T.STR.ru.print).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(Object.keys(T.STR[L].print).sort(), keys, 'строки печати ' + L);
+    for (const k of keys) {
+      const v = T.STR[L].print[k];
+      const s = typeof v === 'function' ? String(v.length ? v(...Array(v.length).fill(2)) : v()) : words(v);
+      assert.doesNotMatch(s.replace(/\\[a-z]+/g, ''), /[а-яё]/i, 'кириллица в print.' + k + ' (' + L + ')');
+    }
+  }
+  function words(v) { return JSON.stringify(v); }
+});
