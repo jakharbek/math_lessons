@@ -48,6 +48,7 @@ const broken = {
   mistakes: [{ expr: '1/(x^2+1)', text: 'Забыта производная $x^2+1$.' }],
 };
 const fixed = Object.assign({}, broken, { answer: { tex: '\\dfrac{2x}{x^2+1}', expr: '2*x/(x^2+1)' } });
+const FREE_HINT = 'Что вычисляется **последним**, когда считаем значение функции?';
 const TUTOR = 'Посмотрите на **внутреннее звено** $u = 3x$: какова его производная?';
 
 const requests = [];
@@ -63,6 +64,13 @@ const mock = http.createServer((req, res) => {
       const j = JSON.parse(body || '{}');
       if (!j.messages) return res.writeHead(400, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'messages required' } }));
       requests.push(j);
+      // помощь в свободной цепочке: подсказка — текст, «заполнить» — нарочно неверное звено (тренажёр должен его отвергнуть)
+      if (j.json_schema && j.json_schema.properties && j.json_schema.properties.hint) {
+        await new Promise((r) => setTimeout(r, 150));
+        const fill = !!j.json_schema.properties.n;
+        const content = fill ? { n: 'f', e: 'x', l: 'df/dx', d: '1', hint: 'Внешнее действие — показательная функция.' } : { hint: FREE_HINT };
+        return res.writeHead(200, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify(content) }, finish_reason: 'stop' }] }));
+      }
       if (j.json_schema) {
         generations++;
         const problems = generations === 1 ? [good, broken] : [fixed];
@@ -375,6 +383,41 @@ try {
   const savedFree = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return { mode: s.prefs.chainMode, free: s.problems.find((q) => q.id === s.cur).st.chain.free.map((l) => l.n).join('') }; });
   assert.deepEqual(savedFree, { mode: 'free', free: 'wf' });
   ok('звено убирается с «Отменить»; цепочка и режим хранятся у тренажёра');
+  // все звенья уже есть — «Следующее звено» предупреждает
+  await page.click(chain + ' .tr-free-next');
+  assert.ok(await page.isVisible(chain + ' .tr-free-alert'), 'предупреждение «все звенья уже есть»');
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
+  // помощь ИИ с проверкой тренажёра: очищаем цепочку и строим её кнопками
+  await page.click(chain + ' .tr-free-clear');
+  const asked = requests.length;
+  await page.click(chain + ' .tr-free-next');
+  await page.waitForFunction(() => document.querySelector('#tr-panel-chain .tr-fname') && document.querySelector('#tr-panel-chain .tr-fname').value === 'f');
+  await page.waitForSelector(chain + ' .tr-fitem[data-kind="fill"]');
+  assert.match(await page.textContent(chain + ' .tr-fitem'), /ИИ ошибся/, 'неверное звено от ИИ отвергнуто, подставлен эталон');
+  const req = requests[asked];
+  assert.ok(req && req.json_schema.properties.n, 'запрос «заполнить» — со схемой звена');
+  assert.match(req.messages.map((m) => m.content).join('\n'), /THIS LINK/);
+  await page.click(chain + ' .tr-free-add');
+  await page.locator(chain + ' .tr-fhelp-b').nth(2).click();
+  await page.waitForSelector(chain + ' .tr-fitem .tr-src[data-src="ai"]');
+  assert.match(await page.textContent(chain + ' .tr-fitem:has(.tr-src[data-src="ai"])'), /последним/);
+  const idle = () => page.waitForFunction(() => !document.querySelector('#tr-panel-chain .tr-free-busy'));
+  await idle();
+  // поле «буква» второго звена: заполнить
+  await fcell(1).locator('.tr-fh-b').nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('#tr-panel-chain .tr-fname')[1].value !== '');
+  await idle();
+  await page.locator(chain + ' .tr-fhelp-b').nth(3).click();
+  await idle();
+  assert.equal(await page.locator(chain + ' .tr-fitem:has(.tr-src[data-src="ai"])').count(), 0, 'после заполнения звена его подсказки убраны');
+  await page.click(chain + ' .tr-free-next');
+  await idle();
+  await page.waitForFunction(() => document.querySelector('#tr-panel-chain .tr-compose').dataset.s === 'ok');
+  await page.click(chain + ' .tr-free-next');
+  assert.ok(await page.isVisible(chain + ' .tr-free-alert'));
+  const hf = await page.evaluate(() => { const s = MC.trainer.chainRule.store(); return s.problems.find((q) => q.id === s.cur).st.helpFree; });
+  assert.deepEqual(hf, { h: 1, a: 4 });
+  ok('помощь по звеньям и полям: ИИ готовит, тренажёр проверяет (неверное звено заменено эталоном), «все звенья уже есть», учёт помощи');
   await page.click(chain + ' .tr-chain-seg button[data-mode="guided"]');
   assert.equal(await linkIn(0).inputValue(), 'e^u', 'в «Шаблоне» прежняя цепочка на месте');
   ok('«Шаблон» и «Свободно» не мешают друг другу');

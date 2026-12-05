@@ -742,3 +742,77 @@ test('свободная цепочка: хранится у примера, п�
   assert.deepEqual(back.store.problems[0].st.chain.free, free);
   assert.equal(back.store.prefs.chainMode, 'free');
 });
+
+test('свободная цепочка: помощь тренажёра — звено за звеном до готовой цепочки на всех примерах набора', () => {
+  const blank = () => ({ n: '', e: '', l: '', d: '' });
+  for (const lang of LANGS) {
+    for (const b of BANK) {
+      const p = T.bankProblems(lang).find((x) => x.key === b.key);
+      const links = [];
+      let done = false;
+      for (let t = 0; t < 7 && !done; t++) {
+        links.push(blank());
+        const a = T.freeAnswer(p, links, links.length - 1, lang);
+        if (a.status === 'complete') { links.pop(); done = true; break; }
+        assert.equal(a.status, 'ok', b.key + ' ' + lang);
+        assert.ok(a.hints.length >= 2 && a.hints.every((h) => typeof h === 'string' && h.length > 5), b.key);
+        assert.ok(T.freeVerify(p, links, links.length - 1, a.link, null, lang), 'эталон проходит свою же проверку: ' + b.key);
+        links[links.length - 1] = a.link;
+      }
+      assert.ok(done, 'цепочка дописана: ' + b.key);
+      const r = T.checkFree(p, links, lang);
+      assert.equal(r.compose.status, 'ok', b.key + ' ' + lang + ' ' + JSON.stringify(links));
+      assert.ok(r.assembled && r.assembled.ok, b.key);
+      if (p.kind !== 'value') assert.equal(T.checkAnswer(p, r.assembled.text, lang).status, 'correct', b.key);
+      // готовая цепочка: «следующее звено» не нужно
+      assert.equal(T.freeAnswer(p, links.concat([blank()]), links.length, lang).status, 'complete');
+    }
+  }
+});
+
+test('свободная цепочка: помощь к полю и проверка ответа ИИ', () => {
+  const p = bankBy('l1-sqrt-square'); // f(x) = √(x²+1)
+  const one = [{ n: 'f', e: 'sqrt(u)', l: '', d: '' }, { n: '', e: '', l: '', d: '' }];
+  // буква верхнего звена — имя функции, обозначение — по буквам ученика
+  assert.equal(T.freeFieldAnswer(p, [{ n: '', e: '', l: '', d: '' }], 0, 'n', 'ru').value, 'f');
+  assert.equal(T.freeFieldAnswer(p, one, 0, 'l', 'ru').value, 'df/du');
+  const d0 = T.freeFieldAnswer(p, one, 0, 'd', 'ru');
+  assert.equal(d0.status, 'ok');
+  assert.ok(T.freeVerify(p, one, 0, { n: 'f', e: 'sqrt(u)', l: 'df/du', d: d0.value }, 'd', 'ru'), d0.value);
+  // нижнее звено: выражение через x, буква — та, что ученик ввёл сверху
+  const e1 = T.freeFieldAnswer(p, one, 1, 'e', 'ru');
+  assert.equal(e1.status, 'ok');
+  assert.equal(T.freeFieldAnswer(p, one, 1, 'n', 'ru').value, 'u');
+  // ответ ИИ: верная производная проходит, неверная — нет
+  assert.ok(T.freeVerify(p, one, 0, { n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/(2*sqrt(u))' }, 'd', 'ru'));
+  assert.equal(T.freeVerify(p, one, 0, { n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/sqrt(u)' }, 'd', 'ru'), false);
+  assert.equal(T.freeVerify(p, one, 1, { n: 'u', e: 'x^2', l: 'du/dx', d: '2x' }, null, 'ru'), false, 'не то звено');
+  assert.equal(T.freeVerify(p, one, 1, { n: 'u', e: 'x^2+1', l: 'du/dx', d: '2x' }, null, 'ru'), true);
+  // все звенья уже есть
+  const full = [{ n: 'f', e: 'sqrt(u)', l: 'df/du', d: '1/(2sqrt(u))' }, { n: 'u', e: 'x^2+1', l: 'du/dx', d: '2x' }, { n: '', e: '', l: '', d: '' }];
+  assert.equal(T.freeAnswer(p, full, 2, 'ru').status, 'complete');
+  // запрос к ИИ: схема, язык ответа, помеченное звено; эталон — только для проверки
+  for (const lang of LANGS) {
+    const ref = T.freeAnswer(p, one, 1, lang).link;
+    const msgs = T.freeMessages(p, one, 1, 'e', 'hint', ref, [], lang);
+    assert.equal(msgs[0].role, 'system');
+    const all = msgs.map((m) => m.content).join('\n');
+    assert.match(all, /THIS LINK/);
+    assert.match(all, { ru: /Russian/, en: /English/, uz: /Uzbek/ }[lang]);
+    assert.ok(all.length < 22000);
+  }
+  assert.deepEqual(T.FREE_SCHEMA_HINT.required, ['hint']);
+  assert.deepEqual([...T.FREE_SCHEMA_FILL.required].sort(), ['d', 'e', 'hint', 'l', 'n']);
+});
+
+test('свободная цепочка: помощь снимает звёзды, хранится и видна наставнику', () => {
+  assert.equal(T.starsFor({ status: 'solved', helpFree: { h: 1, a: 0 } }), 2);
+  assert.equal(T.starsFor({ status: 'solved', helpFree: { h: 2, a: 1 } }), 1);
+  const p = bankBy('l1-sqrt-square');
+  p.st = { status: 'new', helpFree: { h: 2, a: 1 }, chain: { free: [{ n: 'f', e: 'sqrt(u)', l: '', d: '' }] } };
+  assert.match(T.workText(p, 'ru'), /подсказки: 2, заполнял поля с помощью ИИ: 1/);
+  const data = T.backupData({ problems: [p], cur: p.id, stats: {}, order: Object.assign({}, T.DEFAULT_ORDER), prefs: Object.assign({}, T.PREF_DEFAULTS) }, 'ru', 1);
+  const back = T.restoreData(JSON.stringify(data), 'ru');
+  assert.deepEqual(back.store.problems[0].st.helpFree, { h: 2, a: 1 });
+  assert.equal(T.retryState(p.st).helpFree, undefined, '«Решить заново» начинает с чистого счёта');
+});
