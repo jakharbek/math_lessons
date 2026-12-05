@@ -1025,6 +1025,59 @@ test('таблица производных: у каждой строки и п�
   assert.match(T.derivExample({ ft: 'a = b', st: 'c', dt: 'd' }, 'ru'), /Rightarrow\\; \\bigl\(b\\bigr\)' = c = d$/);
 });
 
+test('«Шаблон»: цепочка длиннее разложения — «Заполнить» даёт верное звено, ответ ИИ проверяется по смыслу', () => {
+  const raw = Object.assign(sample(), {
+    kind: 'partial', title: 'Степень линейной',
+    fn: { name: 'L', args: ['w', 'b'], tex: '(2w-b+3)^4', expr: '(2w-b+3)^4' }, wrt: 'w',
+    vars: [{ name: 'w', min: -2, max: 2 }, { name: 'b', min: -2, max: 2 }],
+    answer: { tex: '8(2w-b+3)^3', expr: '8(2w-b+3)^3' },
+    layers: [{ tex: 'L=u^4', dtex: '' }, { tex: 'u=2w-b+3', dtex: '' }],
+    mistakes: [{ expr: '4(2w-b+3)^3', code: 'inner' }],
+  });
+  const p = T.validate(raw, 'ru', { source: 'ai', id: 'x' }).problem;
+  // как у ученика: три звена при разложении из двух, во втором звене по ошибке w
+  const links = [{ e: 'u^4', d: '4u^3' }, { e: '2w-b+3', d: '2' }, { e: '', d: '' }];
+  const ref = T.guidedFieldAnswer(p, links, 1, 'e');
+  assert.equal(ref.status, 'ok');
+  assert.ok(T.guidedVerify(p, links, 1, 'e', ref.value));
+  for (const v of ['2v-b+3', 'v+3', 'v-b+3', 'v']) assert.ok(T.guidedVerify(p, links, 1, 'e', v), v);
+  assert.ok(!T.guidedVerify(p, links, 1, 'e', '2v+3'));
+  // ИИ получает, что должна означать буква звена
+  assert.match(T.guidedMessages(p, links, 1, 'e', 'fill', ref.value, null, 'ru')[1].content, /u must equal `2w - b \+ 3`/);
+  // «Решить весь пример»: верное звено автора остаётся, остальное строит тренажёр, ответ верный
+  const sol = T.solveAll(p, links, 'ru');
+  assert.ok(sol);
+  assert.deepEqual(sol.kept[0], { e: true, d: true });
+  assert.equal(sol.kept[1].e, false);
+  assert.equal(T.checkChain(p, sol.links, 'ru').compose.status, 'ok');
+  assert.equal(T.checkAnswer(p, sol.answer, 'ru').status, 'correct');
+  // другое верное разложение (u², u = v²) тоже остаётся
+  const other = T.solveAll(p, [{ e: 'u^2', d: '2u' }, { e: 'v^2', d: '' }, { e: '', d: '' }], 'ru');
+  assert.deepEqual(other.kept.map((x) => x.e), [true, true, false]);
+});
+
+test('«Шаблон»: для каждого примера набора и любой длины цепочки «Заполнить» доводит цепочку до верной, «Решить весь пример» работает', () => {
+  for (const b of BANK) {
+    const p = T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key }).problem;
+    if (!T.chainPlan(p)) continue;
+    for (let n = T.MIN_LINKS; n <= T.MAX_LINKS; n++) {
+      const links = Array.from({ length: n }, () => ({ e: '', d: '' }));
+      for (let k = 0; k < n; k++) {
+        for (const f of ['e', 'd']) {
+          const a = T.guidedFieldAnswer(p, links, k, f);
+          assert.equal(a.status, 'ok', b.key + ' n=' + n + ' k=' + k + ' ' + f);
+          assert.ok(T.guidedVerify(p, links, k, f, a.value), b.key + ' n=' + n + ' k=' + k + ' ' + f + ': ' + a.value);
+          links[k][f] = a.value;
+        }
+      }
+      assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok', b.key + ' n=' + n);
+    }
+    const sol = T.solveAll(p, [{ e: '', d: '' }, { e: '', d: '' }], 'ru');
+    assert.ok(sol, b.key);
+    assert.ok(sol.kept.every((x) => !x.e && !x.d));
+  }
+});
+
 test('печать серии как урок: разбор каждого примера набора на трёх языках сходится и проверяется', () => {
   const words = (o) => JSON.stringify(o);
   for (const L of LANGS) {
