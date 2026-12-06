@@ -85,6 +85,8 @@
         hint2: (links) => 'Разложение: $' + links + '$. Дальше — частные производные нижнего звена по каждой переменной и его дифференциал.',
         hintSep: 'Найдите каждую частную производную по своей цепочке: при дифференцировании по одной переменной остальные — постоянные.',
         solTitle: 'Решение в едином виде',
+        chainsTitle: 'Звенья по переменным', chainFor: 'Звенья для',
+        chainsNote: 'Это те же звенья, что в виде «По переменным»: что вы измените здесь, изменится и там, и наоборот. Кнопка «Перенести в ответ» под собранной цепочкой переносит производную в строку формы выше.',
         s1: 'Шаг 1. Одно разложение на все переменные.',
         s1t: (vars, u) => 'Функция раскладывается на звенья одинаково, по какой бы переменной ни дифференцировать. От переменных $' + vars + '$ зависит только нижнее звено $' + u + '$, поэтому всё, что выше него, считается один раз.',
         s2: 'Шаг 2. Производные верхних звеньев — общие для всех переменных.',
@@ -581,6 +583,8 @@
         hint2: (links) => 'The decomposition: $' + links + '$. Next come the partial derivatives of the bottom link with respect to each variable and its differential.',
         hintSep: 'Find each partial derivative along its own chain: when differentiating with respect to one variable, the others are constants.',
         solTitle: 'Unified solution',
+        chainsTitle: 'Links by variable', chainFor: 'Links for',
+        chainsNote: 'These are the same links as in the “By variable” view: whatever you change here changes there too, and vice versa. The “Move to the answer” button under an assembled chain moves the derivative into the form row above.',
         s1: 'Step 1. One decomposition for all variables.',
         s1t: (vars, u) => 'The function splits into links the same way whichever variable we differentiate by. Only the bottom link $' + u + '$ depends on $' + vars + '$, so everything above it is computed once.',
         s2: 'Step 2. Derivatives of the upper links are shared by all variables.',
@@ -1075,6 +1079,8 @@
         hint2: (links) => 'Yoyilma: $' + links + '$. Keyin — pastki bo‘g‘inning har bir o‘zgaruvchi bo‘yicha xususiy hosilalari va uning differensiali.',
         hintSep: 'Har bir xususiy hosilani o‘z zanjiri bo‘yicha toping: bitta o‘zgaruvchi bo‘yicha differensiallaganda qolganlari — o‘zgarmas.',
         solTitle: 'Yagona ko‘rinishdagi yechim',
+        chainsTitle: 'O‘zgaruvchilar bo‘yicha bo‘g‘inlar', chainFor: 'Bo‘g‘inlar:',
+        chainsNote: 'Bular «O‘zgaruvchilar bo‘yicha» ko‘rinishidagi o‘sha bo‘g‘inlar: bu yerda nimani o‘zgartirsangiz, u yerda ham o‘zgaradi va aksincha. Yig‘ilgan zanjir ostidagi «Javobga o‘tkazish» tugmasi hosilani yuqoridagi shakl satriga o‘tkazadi.',
         s1: '1-qadam. Barcha o‘zgaruvchilar uchun bitta yoyilma.',
         s1t: (vars, u) => 'Qaysi o‘zgaruvchi bo‘yicha differensiallamaylik, funksiya bo‘g‘inlarga bir xil yoyiladi. $' + vars + '$ o‘zgaruvchilarga faqat pastki $' + u + '$ bo‘g‘in bog‘liq, shuning uchun undan yuqorisi bir marta hisoblanadi.',
         s2: '2-qadam. Yuqori bo‘g‘inlar hosilalari — barcha o‘zgaruvchilar uchun umumiy.',
@@ -5602,7 +5608,11 @@
     }
   }
 
-  function problemCard(p) {
+  /**
+   * Карточка примера. embed — встроенный ход решения части полного дифференциала в «Едином виде»:
+   * {onAnswer(text, check)} — ответ звеньев уходит в строку единой формы; возвращается только раздел хода решения.
+   */
+  function problemCard(p, embed = null) {
     const st = stOf(p);
     const i = curIndex();
     // полный дифференциал: карточка решает одну частную производную (p — часть), условие — всего примера
@@ -5616,6 +5626,8 @@
     const decimal = lang === 'en' ? '.' : ',';
     const lhsDeriv = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
     const saveSoon = MC.util.debounce(() => save(), 400);
+    // id вкладок хода решения: во встроенных ходах частей — свои, чтобы не повторялись на странице
+    const idSfx = embed ? '-' + String(p.wrt).replace(/[^a-zA-Z0-9]/g, '') : '';
     const Z = T.total;
     const partD = (k) => '∂' + p.fn.name + '/∂' + whole.parts[k].wrt;
     /** Следующая нерешённая частная производная этого примера (по кругу) или −1. */
@@ -5699,8 +5711,8 @@
 
     // условие остаётся перед глазами: строка под шапкой сайта, когда само условие ушло вверх
     const mini = H('div', { class: 'tr-mini', 'aria-hidden': 'true' }, H('span', { class: 'tr-mini-n' }, String(i + 1)), H('span', { class: 'tr-mini-f' }, texNode(s.formula)), mathText('span', { class: 'tr-mini-task' }, s.task));
-    if (ui.io) ui.io.disconnect();
-    if (root.IntersectionObserver) {
+    if (ui.io && !embed) ui.io.disconnect();
+    if (root.IntersectionObserver && !embed) {
       const hh = parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--header-h')) || 60;
       ui.io = new root.IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < hh), { rootMargin: '-' + hh + 'px 0px 0px 0px' });
       ui.io.observe(statementEl);
@@ -5722,6 +5734,8 @@
       ['select', 'keyup', 'mouseup'].forEach((ev) => inp.addEventListener(ev, () => !dtBox.hidden && active === inp && dtHead()));
       inp.addEventListener('focus', () => {
         active = inp;
+        // одна клавиатура на виду: в «Едином виде» у каждой части свой ход решения — показываем клавиатуру поля с курсором
+        doc.querySelectorAll('.tr-kb').forEach((k) => (k.hidden = k !== kb));
         const row = inp.closest('.tr-krow');
         if (row && kb.previousElementSibling !== row) row.after(kb);
         varKeys(inp._vars);
@@ -5764,7 +5778,7 @@
         onCancel: () => inp.focus({ preventScroll: true }),
       });
     }
-    ui.openCalc = () => {
+    if (!embed) ui.openCalc = () => {
       const a = doc.activeElement;
       const f = a && a.classList && a.classList.contains('tr-field') ? a : active || input;
       if (f && f.isConnected) openCalc(f);
@@ -5837,7 +5851,7 @@
       }
       if (open) dtRender();
     }
-    ui.dtToggle = () => {
+    if (!embed) ui.dtToggle = () => {
       if (exam) return;
       // таблица — под полем с курсором (или под ответом)
       const f = dtField();
@@ -6080,7 +6094,7 @@
 
     /* ---------------------------------- ход решения ---------------------------------- */
     const prefs = store.prefs;
-    if (whole && store.prefs.totalView === 'whole') return wholeCard();
+    if (whole && store.prefs.totalView === 'whole' && !embed) return wholeCard();
 
     /**
      * Единый вид полного дифференциала: все частные производные — в одной форме (∂f/∂x = …, по строке на переменную),
@@ -6334,7 +6348,32 @@
         finish.addEventListener('click', () => finishExam(whole, left.length));
         footL = [toOpen, finish];
       }
+      // звенья каждой частной производной — тот же ход решения, что в виде «По переменным» (общий st части)
+      const chains = exam ? null : H('section', { class: 'tr-w-chains', 'aria-label': Z.chainsTitle },
+        H('span', { class: 'tr-reveal-h' }, Z.chainsTitle),
+        H('p', { class: 'tr-note-small' }, Z.chainsNote),
+        views.map((v, k) => {
+          const vs = v.st;
+          const mark = vs.status === 'solved' ? icon('check') : vs.status === 'shown' ? icon('book') : null;
+          const hd = H('div', { class: 'tr-w-chain-h', 'data-status': vs.status || 'new' }, H('span', null, Z.chainFor), texNode('\\dfrac{\\partial ' + n + '}{\\partial ' + v.wrt + '}'), mark);
+          const body = problemCard(v, {
+            onAnswer: (text, check) => {
+              const r = rows[k];
+              if (r.inp.readOnly) return;
+              r.inp.value = text;
+              vs.input = text;
+              r.setMark();
+              renderYours();
+              save();
+              r.row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              r.inp.focus({ preventScroll: true });
+              if (check) checkAll();
+            },
+          });
+          return H('div', { class: 'tr-w-chain', 'data-k': String(k) }, hd, body);
+        }));
       const summary = wholeDone && !exam ? seriesBlock(whole) : null;
+      if (wholeDone && !exam) ui.moreBtn = footL[0];
       const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, ...footL), H('div', { class: 'tr-pfoot-r' }, prev, next));
       const form = H('section', { class: 'tr-whole', 'aria-label': Z.viewWhole },
         exam ? null : H('p', { class: 'tr-note-small' }, Z.wholeIntro),
@@ -6346,7 +6385,7 @@
         head, title, statementEl,
         H('section', { class: 'tr-total' }, viewSwitch()),
         solveBar, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
-        form, result, ladder, reveal, summary, foot);
+        form, result, chains, ladder, reveal, summary, foot);
     }
 
     const work = H('section', { class: 'tr-work' + (prefs.work ? '' : ' closed'), 'aria-label': W.title });
@@ -6355,7 +6394,7 @@
     const tabBtn = {};
     const TABS = Object.keys(panels);
     TABS.forEach((k, n) => {
-      const b = H('button', { type: 'button', role: 'tab', class: 'tr-tab', id: 'tr-tab-' + k, 'aria-controls': 'tr-panel-' + k }, W.tabs[k]);
+      const b = H('button', { type: 'button', role: 'tab', class: 'tr-tab', id: 'tr-tab-' + k + idSfx, 'aria-controls': 'tr-panel-' + k + idSfx }, W.tabs[k]);
       b.addEventListener('click', () => setTab(k));
       b.addEventListener('keydown', (e) => {
         const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -6424,7 +6463,7 @@
       if (!isObj(st.chain)) st.chain = {};
       if (!Array.isArray(st.chain.links)) st.chain.links = [{ e: '', d: '' }, { e: '', d: '' }];
       if (!Array.isArray(st.chain.free)) st.chain.free = [];
-      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-chain', 'aria-labelledby': 'tr-tab-chain' });
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-chain' + idSfx, 'aria-labelledby': 'tr-tab-chain' + idSfx });
       const body = H('div', { class: 'tr-chain-body' });
       const modes = [['guided', W.modeGuided, W.modeGuidedTitle], ['free', W.modeFree, W.modeFreeTitle]];
       const seg = H('div', { class: 'tr-seg tr-chain-seg', role: 'radiogroup', 'aria-label': W.modeLabel }, modes.map(([m, label, title]) => {
@@ -6627,7 +6666,7 @@
       const A = S(lang).audit;
       const KINDS = [['suff', 'enough'], ['opt', 'optional'], ['bad', 'forbid']];
       if (!ui.auditOpen) ui.auditOpen = {};
-      const rid = 'tr-audit-' + mode;
+      const rid = 'tr-audit-' + mode + idSfx;
       const box = H('section', { class: 'tr-audit', id: rid, hidden: true, 'aria-live': 'polite' });
       const buttons = KINDS.map(([k, ic]) => {
         const bb = MC.ui.button(A.btn[k], { small: true, icon: ic, title: A.btnTitle[k] });
@@ -6971,7 +7010,7 @@
           return [H('div', { class: 'tr-chelp' }, label, H('span', { class: 'tr-chelp-note' }, W.helpTooMany(ans.depth)), all)];
         }
         const a = ans.links[k];
-        const body = H('div', { class: 'tr-chelp-body', id: 'tr-chelp-' + k, 'aria-live': 'polite' });
+        const body = H('div', { class: 'tr-chelp-body', id: 'tr-chelp-' + k + idSfx, 'aria-live': 'polite' });
         const hb = H('button', { type: 'button', class: 'tr-link tr-chelp-hint', title: W.helpHintTitle, 'aria-controls': body.id }, icon('bulb'), H('span'));
         const ab = H('button', { type: 'button', class: 'tr-link tr-chelp-ans', title: W.helpAnswerTitle, 'aria-controls': body.id }, icon('book'), H('span'));
         // карточка ответа: слева вариант ученика (обновляет refresh), справа ответ
@@ -7457,7 +7496,7 @@
     function linesPanel() {
       if (!Array.isArray(st.lines) || !st.lines.length) st.lines = [''];
       const value = p.kind === 'value';
-      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-lines', 'aria-labelledby': 'tr-tab-lines' });
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-lines' + idSfx, 'aria-labelledby': 'tr-tab-lines' + idSfx });
       const empty = () => !st.lines.some((l) => String(l || '').trim());
       // как это работает: три шага и пример; открыто, пока ничего не написано
       const how = H('ol', { class: 'tr-lines-how' }, W.linesHow(value).map((t, k) => H('li', null, H('span', { class: 'tr-lines-hn', 'aria-hidden': 'true' }, String(k + 1)), H('span', null, t))));
@@ -7600,7 +7639,7 @@
     }
 
     function notesPanel() {
-      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-notes', 'aria-labelledby': 'tr-tab-notes' });
+      const el = H('div', { class: 'tr-panel', role: 'tabpanel', id: 'tr-panel-notes' + idSfx, 'aria-labelledby': 'tr-tab-notes' + idSfx });
       const draft = H('textarea', { class: 'tr-text', rows: '4', placeholder: T.draftPh, 'aria-label': W.tabs.notes, maxlength: '3000' });
       draft.value = st.draft || '';
       draft.addEventListener('input', () => {
@@ -7648,6 +7687,7 @@
       }
     };
     function setAnswer(text, check) {
+      if (embed && embed.onAnswer) return embed.onAnswer(text, check);
       input.value = text;
       updatePreview();
       save();
@@ -7961,6 +8001,10 @@
     next.title = T.next + ' (Alt+.)';
 
     // анимация примера и его решения (решение — после верного ответа или разбора); в контрольной её нет
+    if (embed) {
+      kb.hidden = true;
+      return work;
+    }
     const anim = !exam && MC.trainerAnim ? MC.trainerAnim.mount(p, {
       lang, done: !!done, open: store.prefs.anim, tab: store.prefs.animTab,
       onTab: (k) => { store.prefs.animTab = k; save(); },
