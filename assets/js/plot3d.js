@@ -9,7 +9,7 @@
  *   function draw() { v.begin(); v.line3(pts, 'curve accent'); v.dot3(1, 1, 2, 'warm'); v.render(); }
  *
  * Вращение — перетаскивание мышью или пальцем, стрелки клавиатуры; двойной щелчок или Home — исходный вид.
- * MC.Plot3D.timeline — движок пошаговой анимации (Пуск/Пауза, Сначала, ползунок, шаги).
+ * MC.Plot3D.timeline — пошаговая анимация; это общий проигрыватель MC.anim.timeline (assets/js/timeline.js).
  * MC.Plot3D.isolines — линии уровня в координатах данных (для дна коробки).
  * ===================================================================================== */
 (function (root) {
@@ -435,111 +435,9 @@
     return { key: last.key, u: 1, start: acc - last.dur };
   }
 
+  /** Проигрыватель шагов — общий MC.anim.timeline (assets/js/timeline.js): шаги, скорость, полный экран, пояснения. */
   function timeline(o) {
-    const stages = o.stages;
-    const total = stages.reduce((s, x) => s + x.dur, 0);
-    const reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const T = o.text || {};
-    let t = total;
-    let playing = false;
-    let raf = 0;
-    let last = 0;
-    let seen = false;
-    const playBtn = MC.fig.button('play', T.play || 'Play', () => (playing ? pause() : play()));
-    const restartBtn = MC.fig.button('reset', T.restart || 'Restart', () => {
-      t = 0;
-      play();
-    });
-    const scrub = H('input', { type: 'range', min: 0, max: Math.round(total * 100), step: 1, value: Math.round(total * 100), 'aria-label': T.progress || 'Progress' });
-    scrub.addEventListener('input', () => {
-      pause();
-      t = Number(scrub.value) / 100;
-      paint();
-    });
-    const chips = stages.map((s, i) => {
-      const b = H('button', { type: 'button', class: 'tl-chip' }, H('span', { class: 'n' }, String(i + 1)), MC.fig.rich(s.label));
-      b.addEventListener('click', () => {
-        let acc = 0;
-        for (let k = 0; k < i; k++) acc += stages[k].dur;
-        t = acc;
-        play();
-      });
-      return b;
-    });
-    const el = H('div', { class: 'tl' }, H('div', { class: 'tl-row' }, playBtn, restartBtn, scrub), H('div', { class: 'tl-chips' }, ...chips));
-
-    function setBtn() {
-      playBtn.replaceChildren(MC.ui.icon(playing ? 'pause' : 'play'), playing ? T.pause || 'Pause' : T.play || 'Play');
-    }
-    function paint() {
-      const s = stageAt(stages, t);
-      const done = t >= total - 1e-9;
-      scrub.value = String(Math.round(t * 100));
-      const idx = stages.findIndex((x) => x.key === s.key);
-      chips.forEach((c, i) => {
-        c.classList.toggle('on', !done && i === idx);
-        c.classList.toggle('past', done || i < idx);
-      });
-      o.paint({ key: s.key, u: s.u, e: ease(s.u), t, done });
-    }
-    function frame(ts) {
-      const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
-      last = ts;
-      t = Math.min(total, t + dt);
-      paint();
-      if (t >= total) {
-        playing = false;
-        setBtn();
-        return;
-      }
-      if (playing) raf = root.requestAnimationFrame(frame);
-    }
-    function play() {
-      if (reduce) return toEnd();
-      if (t >= total - 1e-9) t = 0;
-      seen = true;
-      if (playing) return;
-      playing = true;
-      last = 0;
-      setBtn();
-      raf = root.requestAnimationFrame(frame);
-    }
-    function pause() {
-      if (!playing) return;
-      playing = false;
-      root.cancelAnimationFrame(raf);
-      setBtn();
-    }
-    function toEnd() {
-      pause();
-      t = total;
-      paint();
-    }
-    function playFrom(key) {
-      let acc = 0;
-      for (const s of stages) {
-        if (s.key === key) break;
-        acc += s.dur;
-      }
-      t = acc;
-      if (reduce) return toEnd();
-      play();
-    }
-    setBtn();
-    // первый показ: запуск, когда рисунок виден наполовину; ушёл с экрана — пауза
-    if (root.IntersectionObserver && o.host && !reduce) {
-      const io = new root.IntersectionObserver((es) => {
-        for (const e of es) {
-          if (e.isIntersecting && !seen) {
-            seen = true;
-            t = 0;
-            play();
-          } else if (!e.isIntersecting) pause();
-        }
-      }, { threshold: 0.45 });
-      io.observe(o.host);
-    }
-    return { el, play, pause, toEnd, playFrom, paint, playing: () => playing, done: () => t >= total - 1e-9, total };
+    return MC.anim.timeline(o);
   }
 
   Plot3D.timeline = timeline;

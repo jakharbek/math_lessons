@@ -315,7 +315,21 @@
     const note = H('p', { class: 'fig-note', 'aria-live': 'polite' });
     el.append(head, plot, controls, readout, note);
     if (caption) el.appendChild(caption);
-    return { el, head, plot, controls, readout, note, caption };
+    // «Во весь экран» (MC.anim, assets/js/timeline.js): у каждого рисунка; o.fullscreen === false — без кнопки
+    let fs = null;
+    if (o.fullscreen !== false && MC.anim) {
+      fs = MC.anim.fullscreen(el, { onchange: o.onfullscreen });
+      head.appendChild(fs.button);
+      head.classList.add('has-fs');
+      el.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName;
+        if ((e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.defaultPrevented && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          fs.toggle();
+        }
+      });
+    }
+    return { el, head, plot, controls, readout, note, caption, fs };
   }
 
   /** Ползунок. fmt(v) — как показать значение; map(v) — нелинейная шкала (например, 10^v). */

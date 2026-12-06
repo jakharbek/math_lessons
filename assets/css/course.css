@@ -610,16 +610,74 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 .p3-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--fg4); }
 .p3-formula { flex: 1 1 100%; font-size: 15px; color: var(--fg2); }
 .p3-checks { gap: 6px 18px; }
-.tl { display: flex; flex-direction: column; gap: 10px; flex: 1 1 100%; }
-.tl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.tl-row input[type="range"] { flex: 1 1 160px; }
+/* Проигрыватель шагов (MC.anim.timeline, assets/js/timeline.js) */
+.tl { display: flex; flex-direction: column; gap: 10px; flex: 1 1 100%; min-width: 0; }
+.tl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tl-btns { display: inline-flex; align-items: center; gap: 2px; }
+.tl-btn { width: 34px; height: 34px; color: var(--fg2); }
+.tl-btn .ic { width: 18px; height: 18px; }
+.tl-btn.tl-play { width: 38px; height: 38px; border: 1px solid var(--line2); color: var(--fg); }
+.tl.playing .tl-btn.tl-play { border-color: var(--accent); color: var(--accent); }
+.tl-track { position: relative; flex: 1 1 180px; min-width: 140px; display: flex; align-items: center; }
+.tl-track input[type="range"] { position: relative; z-index: 1; width: 100%; margin: 0; background: transparent; accent-color: var(--accent); }
+.tl-marks { position: absolute; left: 8px; right: 8px; top: 50%; height: 14px; transform: translateY(-50%); pointer-events: none; }
+.tl-marks i { position: absolute; top: 0; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--fg4); opacity: .55; }
+.tl-time { min-width: 9ch; font-size: 12.5px; color: var(--fg3); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tl-speed { min-width: 46px; height: 30px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 4px; background: transparent; color: var(--fg2); font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.tl-speed:hover { color: var(--fg); border-color: var(--fg4); }
 .tl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tl-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 4px; background: transparent; color: var(--fg4); font: inherit; font-size: 12.5px; cursor: pointer; }
-.tl-chip .n { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--fg4); }
+.tl-chips[hidden] { display: none; }
+.tl-chip { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 4px; background: transparent; color: var(--fg4); font: inherit; font-size: 12.5px; cursor: pointer; }
+.tl-chip .n { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg4); }
 .tl-chip .katex { font-size: 1em; }
+.tl-chip .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p, 0) * 100%); background: var(--accent); opacity: 0; }
+.tl-chip.on .bar { opacity: 1; }
 .tl-chip.past { color: var(--fg2); }
 .tl-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
 .tl-chip:hover { color: var(--fg); border-color: var(--fg4); }
+.tl-detail { padding: 10px 14px; border-left: 2px solid var(--accent); border-radius: 0 4px 4px 0; background: var(--bg2); }
+.tl-detail[hidden], .tl-detail-t[hidden] { display: none; }
+.tl-detail.done { border-left-color: var(--fg4); }
+.tl-detail-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.tl-detail-h .n { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fg4); }
+.tl-detail-h .sep { color: var(--fg4); font-weight: 400; }
+.tl-detail-h .katex { font-size: 1em; }
+.tl-detail-t { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--fg2); }
+@media (max-width: 560px) {
+  .tl-row { gap: 6px; }
+  .tl-track { order: 3; flex-basis: 100%; }
+  .tl-time { min-width: 0; margin-left: auto; }
+}
+
+/* Во весь экран (MC.anim.fullscreen): рисунок на весь экран, проигрыватель прижат к низу */
+.fs-btn { width: 32px; height: 32px; margin-left: auto; color: var(--fg3); }
+.fs-btn .ic { width: 18px; height: 18px; }
+.fs-btn:hover { color: var(--fg); }
+.fig-head.has-fs { flex-wrap: nowrap; align-items: flex-start; }
+.fig-head .fs-btn { flex: none; margin: -6px -8px -6px auto; }
+.is-fs { box-sizing: border-box; overflow: auto; background: var(--card); }
+.is-fs:fullscreen, .is-fs:-webkit-full-screen { width: 100%; height: 100%; }
+.fs-fake { position: fixed !important; inset: 0; z-index: 1000; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; }
+html.fs-lock, html.fs-lock body { overflow: hidden; }
+.figure.is-fs { padding: 18px clamp(14px, 3vw, 40px) 24px; border: 0; border-radius: 0; gap: 12px; }
+.figure.is-fs > * { width: 100%; max-width: 1480px; margin-left: auto; margin-right: auto; }
+.figure.is-fs .fig-title { font-size: 17px; }
+.figure.is-fs .tl-detail-t { font-size: 15.5px; }
+/* широкий экран: рисунок слева во всю высоту, справа — панель управления, шаги и пояснения («студия») */
+@media (min-width: 1000px) {
+  .figure.is-fs { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px); grid-auto-rows: min-content; align-content: start; column-gap: 32px; }
+  .figure.is-fs > * { max-width: none; grid-column: 2; }
+  .figure.is-fs > .fig-head { grid-column: 1 / -1; }
+  .figure.is-fs > .fig-plot { grid-column: 1; grid-row: 2 / span 20; align-self: start; }
+  .figure.is-fs .fig-controls { gap: 12px 18px; }
+  .figure.is-fs .fig-controls .ctl { flex-basis: 100%; }
+  .figure.is-fs .fig-plot > svg, .figure.is-fs .fig-plot svg.pl:not(.pl3):not(.gr) { max-height: calc(100vh - 90px); }
+  .figure.is-fs .p3-grid { grid-template-columns: minmax(0, 2.3fr) minmax(240px, 1fr); align-items: start; }
+  .figure.is-fs .p3-side, .figure.is-fs .p3-side.two { display: flex; flex-direction: column; gap: 14px; }
+  .figure.is-fs .p3-side > .p3-cell { max-width: none; }
+  .figure.is-fs .p3-side svg { max-height: calc(50vh - 70px); }
+  .figure.is-fs .p3-main svg.pl3 { max-height: calc(100vh - 120px); }
+}
 
 /* Виды рисунка: 3D / 2D / Граф (урок 6.1) */
 .p3-view[hidden], .p3-side[hidden], .p3-cell[hidden], .tl[hidden], .p3-chain[hidden] { display: none !important; }
@@ -1419,13 +1477,15 @@ main.lesson .tr-empty p { max-width: 420px; font-size: 15px; color: var(--fg3); 
 .tr-anim-table td.em { font-weight: 600; }
 .tr-anim-ok { color: var(--accent); font-weight: 600; text-align: center !important; }
 .tr-anim-ok.bad { color: var(--warm); }
-.tr-anim-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.tr-anim-scrub { flex: 1 1 140px; min-width: 120px; accent-color: var(--accent); }
-.tr-anim-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.tr-anim-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: transparent; font-size: 13px; color: var(--fg3); }
-.tr-anim-chip b { font-weight: 600; font-size: 11.5px; }
-.tr-anim-chip:hover { color: var(--fg); }
-.tr-anim-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--fg); }
+.tr-anim-head .fs-btn { margin-left: 0; }
+.tr-anim.is-fs { padding: 16px clamp(14px, 3vw, 40px) 24px; border: 0; border-radius: 0; margin: 0; }
+.tr-anim.is-fs > * { width: 100%; max-width: 1600px; margin-left: auto; margin-right: auto; }
+.tr-anim.is-fs .tl-detail-t { font-size: 15.5px; }
+@media (min-width: 1000px) {
+  .tr-anim.is-fs .tr-anim-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 400px); column-gap: 32px; align-items: start; }
+  .tr-anim.is-fs .tl { position: sticky; top: 0; }
+  .tr-anim.is-fs .tr-anim-plot svg.pl3 { max-height: calc(100vh - 140px); }
+}
 @media (max-width: 560px) { .tr-anim { padding: 12px 12px; } .tr-anim-step { gap: 2px 18px; } }
 @media (prefers-reduced-motion: reduce) { .tr-anim-step, .tr-anim-line, .tr-anim-table tbody tr { transition: none; } }
 .tr-sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--fg); }
