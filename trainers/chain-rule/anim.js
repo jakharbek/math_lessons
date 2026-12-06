@@ -114,7 +114,9 @@
     const pt = {};
     (p.point || []).forEach((q) => (pt[q.name] = q.value));
     const fixed = {};
-    for (const q of p.vars) if (q.name !== v) fixed[q.name] = Number.isFinite(pt[q.name]) ? pt[q.name] : round((q.min + q.max) / 2);
+    // без точки задачи — на трети пути от середины к правому краю, круглым числом: в середине (часто 0) срез бывает
+    // вырожденным (sin(x²y) при y = 0 — прямая)
+    for (const q of p.vars) if (q.name !== v) fixed[q.name] = Number.isFinite(pt[q.name]) ? pt[q.name] : Math.round((q.min + 0.75 * (q.max - q.min)) * 2) / 2;
     return { v, fixed, x: [r.min, r.max], x0: Number.isFinite(pt[v]) ? pt[v] : null };
   }
   const at = (sw, x) => Object.assign({}, sw.fixed, { [sw.v]: x });
@@ -317,6 +319,30 @@
       tb[k] = b;
       tabs.appendChild(b);
     }
+    // вид рисунка: 2D (графики), 3D (MC.Plot3D) и граф вычислений — animviews.js; без него остаётся только 2D
+    const VW = MC.trainerAnimViews || null;
+    const VL = VW ? VW.STR[lang] || VW.STR.ru : null;
+    let space = null; // данные 3D, считаются один раз
+    const spaceOf = () => (space === null ? (space = (VW && MC.Plot3D && VW.spaceData(p, lang)) || false) : space);
+    let view = VW && (o.view === '3d' || o.view === 'graph') ? o.view : '2d';
+    if (view === '3d' && !spaceOf()) view = '2d';
+    const vb = {};
+    const views = VW ? H('div', { class: 'tr-tabs tr-anim-views', role: 'group', 'aria-label': VL.viewAria }) : null;
+    if (VW) {
+      for (const k of ['2d', '3d', 'graph']) {
+        const off = k === '3d' && !spaceOf();
+        const b = H('button', { type: 'button', class: 'tr-tab', 'data-view': k, 'aria-pressed': String(k === view), disabled: off ? true : null, title: off ? VL.no3d : null }, VL.views[k]);
+        b.addEventListener('click', () => {
+          if (view === k) return;
+          view = k;
+          Object.entries(vb).forEach(([kk, bb]) => bb.setAttribute('aria-pressed', String(kk === view)));
+          if (o.onView) o.onView(view);
+          build(false);
+        });
+        vb[k] = b;
+        views.appendChild(b);
+      }
+    }
     const playBtn = H('button', { type: 'button', class: 'icon-btn tr-anim-play', title: L.play, 'aria-label': L.play }, MC.ui.icon('play'));
     const restartBtn = H('button', { type: 'button', class: 'icon-btn', title: L.restart, 'aria-label': L.restart }, MC.ui.icon('reset'));
     const scrub = H('input', { type: 'range', class: 'tr-anim-scrub', min: '0', max: '1000', step: '1', value: '0', 'aria-label': L.scrub });
@@ -326,7 +352,7 @@
     const lock = o.done ? null : H('p', { class: 'tr-anim-lock' }, L.locked);
     const toggle = H('button', { type: 'button', class: 'icon-btn tr-anim-toggle', title: L.toggle, 'aria-label': L.toggle, 'aria-expanded': String(o.open !== false) }, MC.ui.icon('arrow'));
     const body = H('div', { class: 'tr-anim-body' }, stage, caption, H('div', { class: 'tr-anim-ctl' }, playBtn, restartBtn, scrub, chips));
-    el.append(H('div', { class: 'tr-anim-head' }, H('strong', { class: 'tr-work-title' }, L.title), tabs, toggle), ...[lock, body].filter(Boolean));
+    el.append(H('div', { class: 'tr-anim-head' }, H('strong', { class: 'tr-work-title' }, L.title), tabs, views, toggle), ...[lock, body].filter(Boolean));
     let open = o.open !== false;
     el.classList.toggle('closed', !open);
     toggle.addEventListener('click', () => {
@@ -459,7 +485,66 @@
       return shown - 1;
     }
 
+    /** Подпись шага в виде 3D или «Граф» (тексты — animviews.js). */
+    function altCaption(kind, k, D, fork) {
+      const C = VL.cap[kind];
+      const key = k === 'table' && tab === 'solution' ? 'table3' : k === 'tangent' && fork && C.tangentFork ? 'tangentFork' : k;
+      return (C[key] || '') + (D.fixedText ? ' ' + L.fixed(D.fixedText) : '');
+    }
+    /** Рисунок вида 3D или «Граф» и его данные; null — вид недоступен (тогда 2D). */
+    function altPicture(D) {
+      const w = width();
+      if (view === 'graph') {
+        const G = VW.graphData(p, lang);
+        if (!G) return null;
+        const host = plotBox('alt', VL.graphAria);
+        return { kind: 'graph', G, pic: VW.graphPicture(host, G, { lang, width: w }), fork: G.fork };
+      }
+      const S3 = spaceOf();
+      if (!S3) return null;
+      const host = plotBox('alt p3', VL.space);
+      const pic = VW.spacePicture(host, S3, { lang, width: w, sweep: D.sweep, repaint: () => paint() });
+      const G = VW.graphData(p, lang); // точка, где показываем касательную, — та же, что у графа
+      const lb = S3.labels;
+      const names = VL.legend[S3.kind](lb.x, lb.y, lb.z);
+      const cls = S3.kind === 'curve' ? ['warm solid', 'accent', '', 'teal'] : S3.kind === 'path' ? ['warm solid', 'accent dash'] : ['accent', 'warm solid'];
+      stage.appendChild(legend(names.map((t, i) => [cls[i], t])));
+      return { kind: S3.kind, S3, pic, xStar: G ? G.x : null };
+    }
+
+    function exampleAltView(D, A) {
+      const sw = D.sweep;
+      const read = H('div', { class: 'tr-anim-read' });
+      stage.appendChild(read);
+      const head = [H('th', null, tex(sw.v)), H('th', null, tex(D.fname))];
+      const tb = tableOf(head, D.rows, (r) => [H('td', null, fmt(r.x, lang, 3)), H('td', null, fmt(r.y, lang, 4))]);
+      stage.appendChild(tb.wrap);
+      const g = STAGES.example;
+      const fn = (t) => {
+        let st;
+        if (t < g[0].to) {
+          const x = sw.x[0] + (sw.x[1] - sw.x[0]) * ease(t / g[0].to);
+          revealRows(tb.trs, 0);
+          st = { x, traced: x, dots: [], tangent: false, fwd: 1, bwd: 0 };
+        } else {
+          const ri = revealRows(tb.trs, (t - g[1].from) / (g[1].to - g[1].from));
+          const x = ri >= 0 && t < 1 ? D.rows[ri].x : D.x0 ? D.x0.x : A.G ? A.G.x : A.xStar !== undefined ? A.xStar : null;
+          st = { x, traced: null, dots: D.rows.slice(0, ri + 1).map((r) => r.x), tangent: false, fwd: 1, bwd: 0 };
+        }
+        if (st.x === null && A.G) st.x = A.G.x;
+        A.pic.draw(st);
+        const txt = A.kind === 'graph' ? '' : A.pic.read(st);
+        read.replaceChildren(txt ? rich(txt) : '');
+      };
+      fn.caption = (k) => altCaption(A.kind, k, D, A.fork) + (D.x0 && k === 'table' ? ' ' + L.point('$' + sw.v + ' = ' + texNum(D.x0.x, lang, 3) + '$') : '');
+      return fn;
+    }
+
     function exampleView(D) {
+      if (view !== '2d') {
+        const A = altPicture(D);
+        if (A) return exampleAltView(D, A);
+      }
       const w = width();
       const sw = D.sweep;
       const host = plotBox('', L.plotF(D.fname));
@@ -513,6 +598,8 @@
       const lines = D.steps.lines.map((s) => H('div', { class: 'tr-anim-line' }, tex(s, true)));
       const box = H('div', { class: 'tr-anim-steps' }, items.length ? H('ol', null, items) : null, lines);
       stage.appendChild(box);
+      const A = view !== '2d' ? altPicture(D) : null;
+      if (A) return solutionAltView(D, A, items.concat(lines));
       // шаг 2: функция с касательной и производная под ней
       const h1 = plotBox('', L.plotF(fv));
       const th = w < 480 ? 200 : 250;
@@ -580,6 +667,44 @@
       fn.caption = (k) => (k === 'links' ? (D.steps.mode === 'chain' ? L.sol1 : D.steps.mode === 'mixed' ? L.sol1Mixed : L.sol1Plain)
         : k === 'tangent' ? L.sol2(f, sw.v)
           : D.steps.mode === 'chain' ? L.sol3 : D.steps.mode === 'mixed' ? L.sol3Mixed : L.sol3Plain) + (D.fixedText ? ' ' + L.fixed(D.fixedText) : '');
+      return fn;
+    }
+
+    function solutionAltView(D, A, all) {
+      const sw = D.sweep;
+      const read = H('div', { class: 'tr-anim-read' });
+      stage.appendChild(read);
+      const head = D.cols.map((c) => H('th', { title: c.title || null }, c.text ? c.tex : tex(c.tex)));
+      head.push(H('th', { 'aria-label': '✓' }, ''));
+      const tb = tableOf(head, D.rows, (r) => r.cells.map((v, i) => H('td', { class: i === r.cells.length - 1 || i === r.cells.length - 2 ? 'em' : null }, fmt(v, lang, i === 0 ? 3 : 4))).concat(H('td', { class: 'tr-anim-ok' + (r.ok ? '' : ' bad') }, r.ok ? '✓' : '✗')));
+      stage.appendChild(tb.wrap);
+      const g = STAGES.solution;
+      const x0 = A.G ? A.G.x : A.xStar !== undefined && A.xStar !== null ? A.xStar : D.x0 ? D.x0.x : null;
+      const fn = (t) => {
+        const u1 = Math.min(1, t / g[0].to);
+        const shown = t >= g[0].to ? all.length : Math.floor(u1 * (all.length + 0.999));
+        all.forEach((n, i) => {
+          n.classList.toggle('pending', i >= shown);
+          n.classList.toggle('cur', t < g[0].to && i === shown - 1);
+        });
+        let st;
+        if (t < g[0].to) {
+          revealRows(tb.trs, 0);
+          st = A.G ? { x: x0, fwd: ease(u1), bwd: 0 } : { x: null, traced: null, dots: [], tangent: false };
+        } else if (t < g[1].to) {
+          revealRows(tb.trs, 0);
+          const u = ease((t - g[1].from) / (g[1].to - g[1].from));
+          st = A.G ? { x: x0, fwd: 1, bwd: u } : { x: sw.x[0] + (sw.x[1] - sw.x[0]) * u, traced: null, dots: [], tangent: true };
+        } else {
+          const ri = revealRows(tb.trs, (t - g[2].from) / (g[2].to - g[2].from));
+          const x = ri >= 0 && t < 1 ? D.rows[ri].x : x0 !== null ? x0 : D.rows.length ? D.rows[0].x : null;
+          st = { x, fwd: 1, bwd: 1, traced: null, dots: D.rows.slice(0, ri + 1).map((r) => r.x), tangent: true };
+        }
+        A.pic.draw(st);
+        const txt = A.pic.read(st);
+        read.replaceChildren(txt ? rich(txt) : '');
+      };
+      fn.caption = (k) => altCaption(A.kind, k, D, A.fork);
       return fn;
     }
 
