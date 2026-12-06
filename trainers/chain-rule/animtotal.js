@@ -305,13 +305,41 @@
     });
     const tt = T.totalTex(p, lang, () => true);
     const sep = sepOf(lang);
-    const gradNum = '\\nabla ' + F + '(P_0) = \\left(' + g0.map((g) => texNum(g, lang, 4)).join(sep) + '\\right)';
-    let dfNum = 'd' + F + ' = ';
-    g0.forEach((g, k) => {
-      const neg = g < 0 && k > 0;
-      dfNum += (k ? (neg ? ' - ' : ' + ') : '') + texNum(neg ? -g : g, lang, 4) + '\\,d' + args[k];
-    });
-    const groups = [[], partLines, [tt.grad, tt.df, 'P_0 = ' + ptTex(P0, lang), gradNum, dfNum]];
+    // подстановка P₀ в каждую частную производную по шагам: из чего получается каждое число
+    const point = args.map((v) => ({ name: v, value: s0[v] }));
+    const subs = p.parts.map((q) => T.substSteps(q.answer.expr, args, point, lang));
+    const subLines = p.parts.map((q, k) => (subs[k] ? T.substTex(dd(args[k]) + '(P_0)', subs[k], lang) : dd(args[k]) + '(P_0) = ' + texNum(g0[k], lang, 4)));
+    // итог: точный вид (e², ⅘ …), если все производные посчитаны, и приближённый — когда точный не число
+    const fin = subs.map((st, k) => (st ? st.lines[st.lines.length - 1] : texNum(g0[k], lang, 4)));
+    const allExact = subs.every((st) => st && st.exact);
+    const nums = g0.map((g) => texNum(g, lang, 4));
+    const vec = (xs) => '\\left(' + xs.join(sep) + '\\right)';
+    const comb = (xs) => {
+      let out = '';
+      xs.forEach((c, k) => {
+        const t = String(c).trim();
+        const minus = /^-/.test(t);
+        const neg = minus && k > 0;
+        const body = minus ? t.slice(1).trim() : t;
+        // в скобки — только если в коэффициенте есть + или − вне скобок и дробей
+        let depth = 0;
+        let top = false;
+        for (const ch of body) {
+          if (ch === '{' || ch === '(') depth++;
+          else if (ch === '}' || ch === ')') depth--;
+          else if ((ch === '+' || ch === '-') && depth === 0) top = true;
+        }
+        const wrap = top ? '\\left(' + body + '\\right)' : body;
+        out += (k ? (neg ? ' - ' : ' + ') : minus ? '-' : '') + wrap + '\\,d' + args[k];
+      });
+      return out;
+    };
+    const symbolic = !allExact && subs.every(Boolean);
+    // точный вид и приближённый — двумя строками, чтобы помещалось на телефоне
+    const two = (lhs, a, b) => (symbolic ? '\\begin{aligned}' + lhs + ' &= ' + a + '\\\\[0.3em] &\\approx ' + b + '\\end{aligned}' : lhs + ' = ' + (allExact ? a : b));
+    const gradNum = two('\\nabla ' + F + '(P_0)', vec(fin), vec(nums));
+    const dfNum = two('d' + F, comb(fin), comb(nums));
+    const groups = [[], partLines, [tt.grad, tt.df, 'P_0 = ' + ptTex(P0, lang), args.map((v) => v + ' = ' + texNum(s0[v], lang, 3)).join(sep), ...subLines, gradNum, dfNum]];
     // полный дифференциал против приращения: шаг d = h·s, s — направление в пределах отрезков
     // направление шага: по первой переменной — в сторону, где больше места, по второй — в обратную (шаг не идёт
     // вдоль одной оси), по третьей — где больше места; длина — доля отрезка, но не дальше его края

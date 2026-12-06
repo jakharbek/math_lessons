@@ -4488,6 +4488,176 @@
     return { op, parts, ruleTex };
   }
 
+  /* =================================================================================
+   * Подстановка точки по шагам: значение производной в P₀ — из чего получается число
+   * ================================================================================= */
+  const SUB_PREC = { add: 1, sub: 1, neg: 2, mul: 3, div: 3, pow: 5, fn: 6, num: 7, var: 7, const: 7, paren: 7 };
+  /** «Круглое» число: не больше 4 знаков после запятой и не слишком большое — его можно показать точно. */
+  const niceNum = (v) => Number.isFinite(v) && Math.abs(v) < 1e6 && Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6;
+  /** Число узлом: отрицательное — минус перед числом (скобки ставит запись выражения). */
+  const numNode = (v) => {
+    const r = Math.round(v * 1e4) / 1e4;
+    const a = { t: 'num', v: Math.abs(r), raw: String(Math.abs(r)) };
+    return r < 0 ? { t: 'neg', a } : a;
+  };
+  /** Значение узла, если это просто число (в том числе со знаком минус или в скобках), иначе null. */
+  const numOf = (n) => (n.t === 'num' ? n.v : n.t === 'const' ? (n.n === 'pi' ? Math.PI : Math.E) : n.t === 'neg' && numOf(n.a) !== null ? -numOf(n.a) : n.t === 'paren' ? numOf(n.a) : null);
+  const hasConst = (n) => !!n && typeof n === 'object' && (n.t === 'const' || hasConst(n.a) || hasConst(n.b));
+  /**
+   * TeX выражения без переменных: как MC.expr.toTeX, но между множителями всегда «·» — после подстановки рядом стоят
+   * числа (3 · ½ без точки читалось бы как смешанное число).
+   */
+  function closedTeX(n, decimal) {
+    const T = (x) => closedTeX(x, decimal);
+    const P = (x) => SUB_PREC[x.t] || 7;
+    const W = (x, need) => (need ? '\\left(' + T(x) + '\\right)' : T(x));
+    const bare = (x) => (x.t === 'paren' ? x.a : x);
+    switch (n.t) {
+      case 'paren': return n.a.t === 'div' ? T(n.a) : '\\left(' + T(n.a) + '\\right)';
+      case 'neg': return '-' + W(n.a, P(n.a) <= 2 && n.a.t !== 'paren');
+      case 'add': return n.b.t === 'neg' ? T(n.a) + ' - ' + W(n.b.a, P(n.b.a) <= 1) : T(n.a) + ' + ' + T(n.b);
+      case 'sub': return T(n.a) + ' - ' + W(n.b, P(n.b) <= 1 || n.b.t === 'neg');
+      case 'mul': return W(n.a, P(n.a) < 2) + ' \\cdot ' + W(n.b, P(n.b) < 3);
+      case 'div': return '\\dfrac{' + T(bare(n.a)) + '}{' + T(bare(n.b)) + '}';
+      case 'pow':
+        if (n.a.t === 'const' && n.a.n === 'e') return 'e^{' + T(bare(n.b)) + '}';
+        return (n.a.t === 'paren' ? '\\left(' + T(n.a.a) + '\\right)' : W(n.a, P(n.a) <= 6)) + '^{' + T(bare(n.b)) + '}';
+      case 'fn': return E().toTeX({ t: 'fn', f: n.f, a: { t: 'var', n: 'Q' } }, decimal).replace('Q', T(bare(n.a)));
+      default: return E().toTeX(n, decimal);
+    }
+  }
+  /** Значение выражения без переменных. */
+  const evalClosed = (n) => {
+    const c = E().compile(E().toText(n), []);
+    return c.ok ? c.eval({}) : NaN;
+  };
+  /**
+   * Один шаг счёта: вычисляются все самые глубокие действия над числами сразу (3·0,5 и 0,5 + 0,5 — в одном шаге),
+   * если результат круглый; e^{2}, sin 1, √2, ⅓ остаются точными — их заменит только приближённое значение в конце.
+   * Функция от числа считается, только если получается целое (sin 0, ln 1, e⁰) или это корень/модуль с круглым ответом.
+   */
+  function subStep(n) {
+    const kids = ['a', 'b'].filter((k) => n[k] && typeof n[k] === 'object');
+    let changed = false;
+    const out = Object.assign({}, n);
+    for (const k of kids) {
+      const r = subStep(n[k]);
+      if (r.changed) changed = true;
+      out[k] = r.node;
+    }
+    // множитель 1, степень 1 и слагаемое 0, записанные с самого начала, убираются сразу, в том же шаге
+    const lit = (k, v) => n[k] && numOf(n[k]) === v && n[k].t === 'num';
+    if (out.t === 'mul' && (lit('a', 1) || lit('b', 1)) && changed) return { node: lit('a', 1) ? out.b : out.a, changed };
+    if (out.t === 'pow' && lit('b', 1) && changed) return { node: out.a, changed };
+    // скобки вокруг числа больше не нужны (у отрицательного — остаются, чтобы не потерять знак при записи)
+    if (out.t === 'paren' && out.a.t === 'num') return { node: out.a, changed };
+    if (out.t === 'neg' && out.a.t === 'paren' && numOf(out.a) !== null) return { node: numNode(-numOf(out.a)), changed };
+    if (changed) return { node: out, changed };
+    const vals = kids.map((k) => numOf(out[k]));
+    // множитель 1 и слагаемое 0 исчезают, множитель −1 становится минусом
+    if (out.t === 'mul' && (vals[0] === 1 || vals[1] === 1)) return { node: vals[0] === 1 ? out.b : out.a, changed: true };
+    if (out.t === 'mul' && (vals[0] === -1 || vals[1] === -1) && vals.some((v) => v === null)) return { node: { t: 'neg', a: vals[0] === -1 ? out.b : out.a }, changed: true };
+    if ((out.t === 'add' || out.t === 'sub') && vals[1] === 0 && vals[0] === null) return { node: out.a, changed: true };
+    // степень 1 — само основание: e¹ = e
+    if (out.t === 'pow' && vals[1] === 1) return { node: out.a, changed: true };
+    // действие над корнями без π и e, дающее круглое число: (√2/2)² = 0,5, √3 · √3 = 3
+    const surd = (x) => !!x && typeof x === 'object' && !hasConst(x) && !E().varsOf(x).size && (x.t === 'fn' && x.f === 'sqrt' || surd(x.a) || surd(x.b));
+    if (['mul', 'div', 'pow'].includes(out.t) && kids.some((k) => surd(out[k])) && !kids.some((k) => hasConst(out[k]))) {
+      const v = evalClosed(out);
+      if (niceNum(v)) return { node: numNode(v), changed: true };
+    }
+    // табличные значения тригонометрических функций: sin(π/4) = √2/2, tg(π/3) = √3 …
+    if (out.t === 'fn' && ['sin', 'cos', 'tan'].includes(out.f) && hasConst(out.a) && !E().varsOf(out.a).size) {
+      const v = evalClosed(out);
+      const sq = (k) => ({ t: 'fn', f: 'sqrt', a: { t: 'num', v: k, raw: String(k) } });
+      const fr = (a, b) => ({ t: 'div', a, b: { t: 'num', v: b, raw: String(b) } });
+      const table = [[0.5, fr({ t: 'num', v: 1, raw: '1' }, 2)], [Math.SQRT2 / 2, fr(sq(2), 2)], [Math.sqrt(3) / 2, fr(sq(3), 2)], [Math.sqrt(3), sq(3)], [Math.sqrt(3) / 3, fr(sq(3), 3)]];
+      const hit = table.find(([x]) => Math.abs(Math.abs(v) - x) < 1e-12);
+      if (hit) return { node: v < 0 ? { t: 'neg', a: hit[1] } : hit[1], changed: true };
+    }
+    if (!kids.length || vals.some((v) => v === null)) return { node: out, changed: false };
+    if (out.t === 'paren' || out.t === 'neg') return { node: out, changed: false };
+    const v = evalClosed(out);
+    // дробь из круглых чисел без круглого значения — несократимой обыкновенной дробью: 3/4,5 = 2/3
+    if (out.t === 'div' && !niceNum(v) && Number.isFinite(v) && !hasConst(out)) {
+      const k = 1e4;
+      let [a, b] = [Math.round(Math.abs(vals[0]) * k), Math.round(Math.abs(vals[1]) * k)];
+      const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+      const g = gcd(a, b) || 1;
+      [a, b] = [a / g, b / g];
+      if (b > 1 && b < 1e4 && (a !== Math.abs(vals[0]) || b !== Math.abs(vals[1]))) {
+        const fr = { t: 'div', a: { t: 'num', v: a, raw: String(a) }, b: { t: 'num', v: b, raw: String(b) } };
+        return { node: v < 0 ? { t: 'neg', a: fr } : fr, changed: true };
+      }
+    }
+    if (!niceNum(v)) return { node: out, changed: false };
+    const whole = Math.abs(v - Math.round(v)) < 1e-9;
+    if (out.t === 'fn' && !whole && !['sqrt', 'cbrt', 'abs', 'sigma'].includes(out.f)) return { node: out, changed: false };
+    if (out.t === 'pow' && out.a.t === 'const' && !whole) return { node: out, changed: false };
+    return { node: numNode(v), changed: true };
+  }
+
+  /**
+   * Подстановка точки в выражение и счёт по шагам. expr — запись в синтаксисе тренажёра, args — его переменные,
+   * point — [{name, value, tex?}] (tex, если значение не круглое: π/4 подставляется как π/4). Ответ: {lines: [TeX], value,
+   * exact} — lines[0] — выражение с подставленными числами, дальше шаги счёта, последний — ответ (exact — число точное,
+   * иначе нужна строка «≈ value»). null — выражение не разобрать или в точке не определено.
+   */
+  function substSteps(expr, args, point, lang = 'ru') {
+    const decimal = lang === 'en' ? '.' : ',';
+    const c = E().compile(expr, args);
+    if (!c.ok) return null;
+    const map = {};
+    const scope = {};
+    for (const q of point) {
+      scope[q.name] = q.value;
+      let node = niceNum(q.value) ? numNode(q.value) : null;
+      if (!node && q.tex) {
+        const t = E().compile(E().fromTeX(q.tex), []);
+        if (t.ok && Math.abs(t.eval({}) - q.value) < 1e-9) node = t.ast;
+      }
+      if (!node) node = numNode(q.value);
+      map[q.name] = { t: 'paren', a: node };
+    }
+    const value = c.eval(scope);
+    if (!E().finite(value)) return null;
+    // подстановка: скобки — только там, где без них запись изменит смысл (отрицательное число, дробь в степени и т. п.)
+    const put = (n) => {
+      if (!n || typeof n !== 'object') return n;
+      if (n.t === 'var' && map[n.n]) {
+        const a = map[n.n].a;
+        return a.t === 'num' || a.t === 'const' ? a : map[n.n];
+      }
+      const o = Object.assign({}, n);
+      if (n.a) o.a = put(n.a);
+      if (n.b) o.b = put(n.b);
+      // a + (−1) → a − 1
+      if (o.t === 'add' && o.b.t === 'paren' && o.b.a.t === 'neg') return { t: 'sub', a: o.a, b: o.b.a.a };
+      return o;
+    };
+    let node = put(c.ast);
+    const lines = [closedTeX(node, decimal)];
+    for (let i = 0; i < 12; i++) {
+      const r = subStep(node);
+      node = r.node;
+      const t = closedTeX(node, decimal);
+      if (t !== lines[lines.length - 1]) lines.push(t);
+      if (!r.changed) break;
+    }
+    const exact = numOf(node) !== null && !hasConst(node) && Math.abs(numOf(node) - value) < 1e-9;
+    return { lines, value, exact };
+  }
+
+  /** «lhs = подстановка = шаги … ≈ значение» одной выключной формулой aligned (каждый шаг — своя строка). */
+  function substTex(lhs, st, lang = 'ru', box = false) {
+    if (!st) return '';
+    const lines = st.lines.map((t, i) => (i ? '&= ' : lhs + ' &= ') + t);
+    const v = texNum(st.value, lang, 4);
+    if (!st.exact) lines.push('&\\approx ' + (box ? '\\boxed{' + v + '}' : v));
+    else if (box) lines[lines.length - 1] = lines[lines.length - 1].replace(/(&= )(.*)$/, (m, a, b) => a + '\\boxed{' + b + '}');
+    return '\\begin{aligned}' + lines.join('\\\\[0.4em]') + '\\end{aligned}';
+  }
+
   /**
    * Решение «в формулах» — только математическая запись, без слов. Массив блоков:
    *   {t: 'links', rows: [[звено, производная звена], …]} — таблица звеньев (две колонки);
@@ -4546,8 +4716,11 @@
     if (l.value) {
       const exact = Math.abs(Number(fmtNum(p.value, 'en', 4).replace('−', '-')) - p.value) < 1e-9;
       const at = p.point.map((q) => q.name + ' = ' + q.tex).join(lang === 'en' ? ',\\ ' : ';\\ ');
-      const v = steps(strip(l.value.lhs), ['\\left.' + l.answerTex + '\\right|_{' + at.replace(/\\dfrac/g, '\\tfrac') + '}'], true);
-      v.last = (exact ? '' : '\\approx ') + l.value.tex;
+      // подстановка точки по шагам: из чего получается число
+      const st = substSteps(p.answer.expr, p.fn.args, p.point, lang);
+      const v = steps(strip(l.value.lhs), ['\\left.' + l.answerTex + '\\right|_{' + at.replace(/\\dfrac/g, '\\tfrac') + '}'].concat(st ? st.lines : []), true);
+      if (!st) v.last = (exact ? '' : '\\approx ') + l.value.tex;
+      else if (!st.exact) v.last = '\\approx ' + texNum(st.value, lang, 4);
       blocks.push(v);
     }
     return blocks;
@@ -4953,7 +5126,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
