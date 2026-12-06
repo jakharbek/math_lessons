@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en" data-lesson="2.6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.6 The total differential — Math, bone by bone</title>
+  <meta name="description" content="The total differential bone by bone: the increment ΔL and the differential dL, differentiability of a function of two variables, the gradient and the step as a “price tag and receipt”, the tangent plane, partial differentials, second-order error and the gradient-descent step.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../lessons/lesson_2_6/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">The gradient tells us how a function responds to each variable separately. But when a model is trained, all parameters change at once. How much will the error change after such a step? The total differential gives an approximate answer. It adds the contributions of all variables into one number.</p>
+  <p>We continue the example from <a data-lesson="2.5"></a>. The model $\hat y = 3w + b$ on an object with answer $y = 2$ has the squared error</p>
+  <div class="eq" id="eq-loss">$$L(w, b) = (3w + b - 2)^2,$$</div>
+  <p>and we have already found the partial derivatives, the gradient and the differential:</p>
+  <div class="eq" id="eq-known">$$\frac{\partial L}{\partial w} = 6(3w + b - 2), \quad \frac{\partial L}{\partial b} = 2(3w + b - 2), \quad dL = 6(3w + b - 2)\,dw + 2(3w + b - 2)\,db.$$</div>
+  <p>At the point $P_0 = (1, 1)$: $L(P_0) = 4$, $\nabla L(P_0) = (12, 4)$ and $dL = 12\,dw + 4\,db$. In this lesson we will see what this formula means, why we can trust it, where it is wrong, and why gradient descent rests on it.</p>
+  <p>The main table of the lesson. From $P_0$ we take steps $(dw, db)$ in one and the same direction, each time shorter, and compare the exact change $\Delta L$ with the differential $dL$:</p>
+  <div class="table-wrap">
+    <table class="data" id="tbl-main">
+      <thead><tr><th>No.</th><th class="num">$dw$</th><th class="num">$db$</th><th class="num">$\Delta L$</th><th class="num">$dL$</th><th class="num">$\Delta L - dL$</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">$-0.72$</td><td class="num">$0.51$</td><td class="num">$-3.8775$</td><td class="num">$-6.6$</td><td class="num">$2.7225$</td></tr>
+        <tr><td>2</td><td class="num">$-0.36$</td><td class="num">$0.255$</td><td class="num">$-2.61938$</td><td class="num">$-3.3$</td><td class="num">$0.68062$</td></tr>
+        <tr><td>3</td><td class="num">$-0.18$</td><td class="num">$0.1275$</td><td class="num">$-1.47984$</td><td class="num">$-1.65$</td><td class="num">$0.17016$</td></tr>
+        <tr><td>4</td><td class="num">$-0.072$</td><td class="num">$0.051$</td><td class="num">$-0.63278$</td><td class="num">$-0.66$</td><td class="num">$0.02722$</td></tr>
+        <tr><td>5</td><td class="num">$-0.024$</td><td class="num">$0.017$</td><td class="num">$-0.21698$</td><td class="num">$-0.22$</td><td class="num">$0.00302$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>As the step shrinks, $dL$ predicts $\Delta L$ ever more accurately. By the end of the lesson we will explain every column of this table.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: $dw$, $db$ and $dL$</h2>
+  <p>We stand at $P_0 = (1, 1)$ and are about to move the parameters: $w$ by $dw$, $b$ by $db$. There are three different objects here.</p>
+  <ul>
+    <li><strong>$dw$ and $db$ are the step.</strong> These are ordinary numbers that we choose: how far to move the weight and the bias. Not “infinitely small”, but real increments of the independent variables: $dw = \Delta w$, $db = \Delta b$. In row 1 of the table $dw = -0.72$ (we decrease the weight), $db = 0.51$ (we increase the bias).</li>
+    <li><strong>$\Delta L$ is what actually happens.</strong> $\Delta L = L(w_0 + dw,\, b_0 + db) - L(w_0, b_0)$. To know it we must recompute the function at the new point.</li>
+    <li><strong>$dL$ is the forecast from the slopes.</strong> $dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db$. We “freeze” the slopes at $P_0$ and pretend that over the whole step the function changes with these slopes.</li>
+  </ul>
+  <div class="env intuition">
+    <p>Think of a speedometer. Your speed is $60$ km/h; in a minute you will cover “about a kilometre”. That is a forecast from the current speed — the differential. How far you actually go is the increment: if you speed up or slow down, it will be different. The shorter the interval, the less the speed has time to change and the more accurate the forecast.</p>
+  </div>
+  <p>For a function of one variable we already saw this in <a data-lesson="2.2"></a>: the differential $dy = f'(x_0)\,dx$ is the change along the tangent, while $\Delta y$ is along the graph itself. The total differential is the same for two variables: the tangent line becomes a tangent plane, and one slope becomes two.</p>
+  <p>In row 1 the forecast is $dL = 12 \cdot (-0.72) + 4 \cdot 0.51 = -6.6$, but actually $\Delta L = -3.8775$: the step is too long, the slopes changed a lot along the way. In row 5 the forecast $-0.22$ and the fact $-0.21698$ almost coincide.</p>
+</section>
+
+<section id="definition">
+  <h2>Definition: differentiability and the total differential</h2>
+  <p>To speak about “how good the forecast is” we need a measure of step length. Take the ordinary distance:</p>
+  <div class="eq" id="eq-rho">$$\rho = \sqrt{dx^2 + dy^2}.$$</div>
+  <p>The notation $o(\rho)$ (“little-o of rho”) means a quantity that tends to zero <em>faster</em> than $\rho$: $\dfrac{o(\rho)}{\rho} \to 0$ as $\rho \to 0$. For example, $\rho^2 = o(\rho)$, but $0.01\rho$ is not.</p>
+  <div class="env def" data-name="differentiability">
+    <p>A function $f(x, y)$ defined in a neighborhood of the point $(x_0, y_0)$ is called <strong>differentiable</strong> at this point if there exist numbers $A$ and $B$ such that</p>
+    <div class="eq" id="eq-diffable">$$f(x_0 + dx,\, y_0 + dy) - f(x_0, y_0) = A\,dx + B\,dy + o(\rho), \quad \rho \to 0.$$</div>
+    <p>The linear part of the increment $A\,dx + B\,dy$ is called the <strong>total differential</strong> of the function at the point and is denoted $df$.</p>
+  </div>
+  <p>In words: the increment of the function equals “a linear function of the step” plus a remainder that is negligible compared with the step itself. What must $A$ and $B$ be? The answer is unique.</p>
+  <div class="env thm" data-name="a necessary condition">
+    <p>If $f$ is differentiable at $(x_0, y_0)$, then it has both partial derivatives at this point and $A = \frac{\partial f}{\partial x}(x_0, y_0)$, $B = \frac{\partial f}{\partial y}(x_0, y_0)$. Therefore</p>
+    <div class="eq" id="eq-df">$$df = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>In <a class="eq-ref" href="#eq-diffable"></a> take a step only in $x$: $dy = 0$, $dx = h$. Then $\rho = |h|$ and</p>
+      <div class="eq nonum">$$\frac{f(x_0 + h, y_0) - f(x_0, y_0)}{h} = A + \frac{o(|h|)}{h} \to A \quad (h \to 0).$$</div>
+      <p>On the left is the difference quotient from the definition of the partial derivative in $x$; so it exists and equals $A$. For $B$ — the same with $dx = 0$.</p>
+    </div>
+  </details>
+  <p>For a function of one variable “has a derivative” and “is differentiable” are the same thing. For two variables they are not. <strong>Having partial derivatives is not enough.</strong> Partial derivatives look only along the two axes, while differentiability demands a good approximation in all directions at once.</p>
+  <div class="env example" data-name="partial derivatives exist, the differential does not">
+    <p>Let $f(x, y) = \dfrac{xy}{\sqrt{x^2 + y^2}}$ for $(x, y) \ne (0, 0)$ and $f(0, 0) = 0$. The function is continuous: $|f| \le \frac{1}{2}\sqrt{x^2 + y^2}$, because $|xy| \le \frac{x^2 + y^2}{2}$. On the axes $f = 0$, so both partial derivatives at the origin are $0$. If $f$ were differentiable, then $df = 0 \cdot dx + 0 \cdot dy = 0$, and the increment would be $o(\rho)$.</p>
+    <p>But on the diagonal $dx = dy = t &gt; 0$: $\rho = t\sqrt2$ and $f(t, t) = \dfrac{t^2}{t\sqrt2} = \dfrac{\rho}{2}$. The ratio $\dfrac{\Delta f}{\rho} = \dfrac12$ does not tend to zero. At the origin the surface has a “crease”, like a cone, and there is no tangent plane there.</p>
+  </div>
+  <p>Checking differentiability by definition is slow. Usually one uses a sufficient condition.</p>
+  <div class="env thm" data-name="a sufficient condition for differentiability">
+    <p>If the partial derivatives $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$ exist in a neighborhood of $(x_0, y_0)$ and are continuous at it, then $f$ is differentiable at this point.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Split the increment “by a staircase”: first in $x$, then in $y$, and apply Lagrange’s theorem for a function of one variable to each stair:</p>
+      <div class="eq nonum">$$\Delta f = \big[f(x_0 + dx, y_0 + dy) - f(x_0, y_0 + dy)\big] + \big[f(x_0, y_0 + dy) - f(x_0, y_0)\big] = f_x(\xi, y_0 + dy)\,dx + f_y(x_0, \eta)\,dy,$$</div>
+      <p>where $\xi$ lies between $x_0$ and $x_0 + dx$, and $\eta$ between $y_0$ and $y_0 + dy$. Write $\alpha = f_x(\xi, y_0 + dy) - f_x(x_0, y_0)$ and $\beta = f_y(x_0, \eta) - f_y(x_0, y_0)$. By continuity of the partial derivatives $\alpha \to 0$ and $\beta \to 0$ as $\rho \to 0$. Then</p>
+      <div class="eq nonum">$$\Delta f = f_x(x_0, y_0)\,dx + f_y(x_0, y_0)\,dy + (\alpha\,dx + \beta\,dy), \qquad \frac{|\alpha\,dx + \beta\,dy|}{\rho} \le |\alpha| + |\beta| \to 0,$$</div>
+      <p>since $|dx| \le \rho$ and $|dy| \le \rho$. The remainder is $o(\rho)$, so the function is differentiable.</p>
+    </div>
+  </details>
+  <p>The partial derivatives of our $L$, $6(3w + b - 2)$ and $2(3w + b - 2)$, are polynomials, continuous everywhere. So $L$ is differentiable at every point, and the formula $dL = 6(3w + b - 2)\,dw + 2(3w + b - 2)\,db$ is legitimate.</p>
+  <div class="env note">
+    <p>Differentiability implies continuity: as $\rho \to 0$ the right-hand side of <a class="eq-ref" href="#eq-diffable"></a> tends to zero. So the function $\frac{xy}{x^2 + y^2}$ from <a data-lesson="6.1"></a>, discontinuous at the origin, is certainly not differentiable there, although its partial derivatives at the origin exist.</p>
+  </div>
+</section>
+
+<section id="receipt">
+  <h2>Price tag and receipt: the gradient and $dL$</h2>
+  <p>The formula $dL = 12\,dw + 4\,db$ reads nicely as a shop receipt.</p>
+  <ul>
+    <li><strong>The price tag is the gradient.</strong> $\nabla L(P_0) = (12, 4)$ are the prices per unit of shift: shifting $w$ by one unit “costs” $12$ units of error, shifting $b$ costs $4$. The prices hold only at this “till” — at the point $P_0$; at another point the price tag is different.</li>
+    <li><strong>The quantity is the step.</strong> $(dw, db)$ is how many “units” of each item we take. A negative quantity is a return: the money, that is, the error, comes back.</li>
+    <li><strong>The receipt is the differential.</strong> For each item “price × quantity”, then the sum.</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>item</th><th class="num">price (tag $\nabla L$)</th><th class="num">quantity (step)</th><th class="num">amount</th></tr></thead>
+      <tbody>
+        <tr><td>shift of the weight $w$</td><td class="num">$12$</td><td class="num">$dw = -0.72$</td><td class="num">$12 \cdot (-0.72) = -8.64$</td></tr>
+        <tr><td>shift of $b$</td><td class="num">$4$</td><td class="num">$db = 0.51$</td><td class="num">$4 \cdot 0.51 = 2.04$</td></tr>
+        <tr class="hl"><td>total — receipt $dL$</td><td></td><td></td><td class="num">$-6.6$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>“Price × quantity for each item, then the sum” is exactly the definition of the dot product of two vectors: $\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2$. Therefore</p>
+  <div class="eq" id="eq-dot">$$dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db = \nabla L \cdot (dw, db).$$</div>
+  <p>This shows why the gradient is the main object: knowing one price vector $\nabla L$, we can “write the receipt” for <em>any</em> small step at once, without recomputing the function. For a neural network with a million parameters the receipt has a million lines, but it is computed the same way.</p>
+
+  <div data-widget="receipt">
+    <p class="figcaption">Move the step sliders $dw$ and $db$: the receipt is recomputed from the price tag $\nabla L(P_0) = (12, 4)$. The bars are the contributions of the items and the total $dL$; below is the actual change $\Delta L$. The row buttons insert the steps of the main table. Find a step for which the receipt is zero — it goes along the level line.</p>
+  </div>
+  <p>Three rules follow at once from formula <a class="eq-ref" href="#eq-dot"></a>. The receipt is zero if the step is perpendicular to the price tag — that is, goes along the level line (we proved this in <a data-lesson="2.5"></a>). The receipt is largest for a step along the gradient and smallest against the gradient. For a step against the gradient every item is a return.</p>
+</section>
+
+<section id="plane">
+  <h2>Why contributions can simply be added</h2>
+  <p>Adding the contribution of $w$ and the contribution of $b$ seems obvious, but it is not. Let us go from $P_0$ “by a staircase”: first in $w$, then in $b$. On the second stair we no longer stand at $P_0$ but at $(w_0 + dw, b_0)$, and the slope in $b$ is different there. In row 1: $\frac{\partial L}{\partial b}(0.28,\, 1) = 2 \cdot (3 \cdot 0.28 + 1 - 2) = -0.32$ instead of $4$. The slopes change along the way, and the contributions affect each other.</p>
+  <p>Addition becomes honest for a <strong>plane</strong>. A plane has the same slopes at every point: however far you go in $w$, the slope in $b$ does not change. So on a plane the change of height for a step $(dw, db)$ is <em>exactly</em> the sum of the two contributions.</p>
+  <p>Differentiability says precisely that near the point the surface almost coincides with a plane — the <span class="term">tangent plane</span>:</p>
+  <div class="eq" id="eq-tplane">$$\begin{aligned} z &= L(P_0) + \frac{\partial L}{\partial w}(P_0)\,(w - w_0) + \frac{\partial L}{\partial b}(P_0)\,(b - b_0) \\ &= 4 + 12(w - 1) + 4(b - 1).\end{aligned}$$</div>
+  <p>Plug the step into its equation: the height of the plane changes by exactly $12\,dw + 4\,db = dL$. So <strong>$dL$ is the change of height along the tangent plane, $\Delta L$ along the surface itself</strong>. The difference is how far the surface has moved away from the plane.</p>
+  <div class="env intuition">
+    <p>This is linear approximation: we replace the curved by the flat. Near a point any smooth surface looks flat — like the Earth under our feet. And for something flat the contributions of the variables add up without corrections. Hence “the total differential = the sum of contributions”.</p>
+  </div>
+
+  <div data-widget="dl-plane">
+    <p class="figcaption">The animation in steps: the point $P_0$ on the surface $L$, the step $(dw, db)$ on the floor, the tangent plane, the rise along the plane $dL$ (teal), the rise along the surface $\Delta L$ (blue) and their difference (orange). The last step shortens the step: the gap vanishes faster than the step itself. Choose the direction and the step length with the slider; the plot below the picture shows $\Delta L$ and $dL$ for all step lengths at once.</p>
+  </div>
+</section>
+
+<section id="full">
+  <h2>Why the differential is called “total”</h2>
+  <p>If only one variable changes, we get a <span class="term">partial differential</span> — the linear part of the change in this variable:</p>
+  <div class="eq" id="eq-partials">$$d_w L = \frac{\partial L}{\partial w}\,dw, \qquad d_b L = \frac{\partial L}{\partial b}\,db.$$</div>
+  <p>The partial differential in $w$ answers the question “how will the error change if we move only the weight and leave $b$ alone”. The total differential takes into account the change of <em>all</em> variables at once and equals the sum of the partial ones:</p>
+  <div class="eq" id="eq-full">$$dL = d_w L + d_b L.$$</div>
+  <p>In row 1 of the table: $d_w L = 12 \cdot (-0.72) = -8.64$, $d_b L = 4 \cdot 0.51 = 2.04$, $dL = -6.6$. Looking only at the weight, we would expect the error to drop by $8.64$, but the simultaneous growth of $b$ “eats” $2.04$ of this gain. Hence the name: “total” means assembled from all partial contributions — the lines of the receipt and its total.</p>
+  <div class="env note">
+    <p>Derivatives have the same distinction: the partial derivative $\frac{\partial L}{\partial w}$ is the slope along one axis, while the “total” information about slopes is the whole gradient. In <a data-lesson="2.4"></a> on the chain rule this distinction appeared as the “total derivative in $t$”: when $w$ and $b$ themselves depend on $t$, $\frac{dL}{dt} = \frac{\partial L}{\partial w}\frac{dw}{dt} + \frac{\partial L}{\partial b}\frac{db}{dt}$. This is the total differential divided by $dt$.</p>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Example: two rows of the table step by step</h2>
+  <div class="env example" data-name="row 1: a long step">
+    <p>$dw = -0.72$, $db = 0.51$.</p>
+    <ol>
+      <li><strong>Receipt.</strong> $dL = 12 \cdot (-0.72) + 4 \cdot 0.51 = -8.64 + 2.04 = -6.6$.</li>
+      <li><strong>New point.</strong> $w = 1 - 0.72 = 0.28$, $b = 1 + 0.51 = 1.51$.</li>
+      <li><strong>New model error.</strong> $u = 3 \cdot 0.28 + 1.51 - 2 = 0.84 + 1.51 - 2 = 0.35$, loss $L = 0.35^2 = 0.1225$.</li>
+      <li><strong>Exact change.</strong> $\Delta L = 0.1225 - 4 = -3.8775$.</li>
+      <li><strong>Comparison.</strong> $\Delta L - dL = -3.8775 - (-6.6) = 2.7225$. The forecast is off by $41\%$ of $|dL|$: a step of length $\rho = \sqrt{0.72^2 + 0.51^2} \approx 0.882$ is too large.</li>
+    </ol>
+  </div>
+  <div class="env example" data-name="row 4: ten times shorter">
+    <p>$dw = -0.072$, $db = 0.051$.</p>
+    <ol>
+      <li><strong>Receipt.</strong> $dL = 12 \cdot (-0.072) + 4 \cdot 0.051 = -0.864 + 0.204 = -0.66$ — exactly $10$ times less: the differential is linear in the step.</li>
+      <li><strong>New point.</strong> $w = 0.928$, $b = 1.051$.</li>
+      <li><strong>New model error.</strong> $u = 2.784 + 1.051 - 2 = 1.835$, $L = 1.835^2 = 3.367225$.</li>
+      <li><strong>Exact change.</strong> $\Delta L = 3.367225 - 4 = -0.632775 \approx -0.63278$.</li>
+      <li><strong>Comparison.</strong> $\Delta L - dL = 0.027225$ — $100$ times less than in row 1, although the step is only $10$ times smaller. The forecast is off by just $4.1\%$.</li>
+    </ol>
+  </div>
+  <p>The step shrank $10$ times — the differential $10$ times, the forecast error $100$ times. This is the whole point of the total differential, and the next section explains why.</p>
+</section>
+
+<section id="order">
+  <h2>Second-order error</h2>
+  <p>For our function the difference $\Delta L - dL$ can be found exactly. Denote the model error $u = 3w + b - 2$. At $P_0$ it equals $u_0 = 2$, and a step changes it by $du = 3\,dw + db$ (the error is linear in the parameters, so here increment and differential coincide). Then</p>
+  <div class="eq" id="eq-exact">$$\Delta L = (u_0 + du)^2 - u_0^2 = \underbrace{2u_0\,du}_{dL} + \underbrace{du^2}_{\Delta L - dL}.$$</div>
+  <p>Indeed, $2u_0\,du = 4(3\,dw + db) = 12\,dw + 4\,db = dL$. And the remainder is $du^2 = (3\,dw + db)^2$. In row 1: $du = -2.16 + 0.51 = -1.65$, $du^2 = 2.7225$ — exactly the last column of the table.</p>
+  <p>Now everything is explained in one line. The steps in the table go in one direction: $(dw, db) = t \cdot (-0.72,\, 0.51)$, and $du = -1.65\,t$. Then</p>
+  <div class="eq" id="eq-scale">$$dL = -6.6\,t, \qquad \Delta L - dL = 2.7225\,t^2.$$</div>
+  <p>The differential is proportional to the step, the forecast error to the <em>square</em> of the step. A step three times shorter — $dL$ three times smaller, the error $3^2 = 9$ times smaller. Rows 4 and 5 differ by exactly a factor of $3$ ($t = 0.1$ and $t = 1/30$): $0.027225 / 0.003025 = 9$; in the rounded table $0.02722 / 0.00302 \approx 9.01$. Rows 1–3 differ by a factor of $2$, and the error drops by a factor of $4$: $2.7225 \to 0.68062 \to 0.17016$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>transition</th><th class="num">step smaller by</th><th class="num">$dL$ smaller by</th><th class="num">$\Delta L - dL$ smaller by</th></tr></thead>
+      <tbody>
+        <tr><td>1 → 2</td><td class="num">$2$</td><td class="num">$2$</td><td class="num">$4$</td></tr>
+        <tr><td>2 → 3</td><td class="num">$2$</td><td class="num">$2$</td><td class="num">$4$</td></tr>
+        <tr><td>3 → 4</td><td class="num">$2.5$</td><td class="num">$2.5$</td><td class="num">$6.25$</td></tr>
+        <tr class="hl"><td>4 → 5</td><td class="num">$3$</td><td class="num">$3$</td><td class="num">$9$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="env def" data-name="order of smallness">
+    <p>A quantity $\varepsilon(\rho)$ is called a <strong>quantity of second order of smallness</strong> relative to $\rho$ if $|\varepsilon| \le C\rho^2$ for some constant $C$ and all sufficiently small $\rho$. Quantities of order $\rho$ (like $dL$) are called first-order quantities.</p>
+  </div>
+  <p>Here $|\Delta L - dL| = (3\,dw + db)^2 \le 10\rho^2$ (the inequality from the proof in <a data-lesson="2.5"></a>: $(3\,dw + db)^2 \le (3^2 + 1^2)(dw^2 + db^2)$). So the forecast error is of second order of smallness, and the relative error $|\Delta L - dL| / |dL|$ decreases in proportion to the step: $41\% \to 21\% \to 10\% \to 4.1\% \to 1.4\%$.</p>
+  <div class="env note">
+    <p>For any function with continuous second derivatives the remainder $\Delta f - df$ is also of second order, and its main part is a quadratic form of the second derivatives. This is the next term of the Taylor series; see <a data-lesson="2.7"></a>. For our $L$ this term is exactly $du^2$, and nothing follows: $L$ is a polynomial of degree two.</p>
+  </div>
+
+  <div data-widget="remainder">
+    <p class="figcaption">Logarithmic scales: horizontally the step length $\rho$, vertically the forecast error $|\Delta L - dL|$. The dots are the rows of the main table. The blue line is the forecast error, its slope is $2$ (second order); the teal dashed line is $|dL|$ itself, its slope is $1$. The “÷3” and “×3” buttons change the step threefold; watch how many times the error changes.</p>
+  </div>
+</section>
+
+<section id="ml">
+  <h2>The link to machine learning: a gradient-descent step</h2>
+  <p>Which step $(dw, db)$ should we choose for the error to decrease? The receipt <a class="eq-ref" href="#eq-dot"></a> suggests: make every item a return — go against the price tag. Gradient descent takes</p>
+  <div class="eq" id="eq-gd">$$(dw, db) = -\eta\,\nabla L, \qquad \eta &gt; 0,$$</div>
+  <p>where $\eta$ is the learning rate. Plug it into the receipt:</p>
+  <div class="eq" id="eq-gd-dl">$$dL = \nabla L \cdot (-\eta\,\nabla L) = -\eta\,|\nabla L|^2 = -\eta\left(\left(\frac{\partial L}{\partial w}\right)^2 + \left(\frac{\partial L}{\partial b}\right)^2\right) &lt; 0,$$</div>
+  <p>if $\nabla L \ne \mathbf{0}$. A sum of squares is positive, so the forecast always promises a decrease. And since the forecast error is of second order, for small enough $\eta$ the actual $\Delta L$ is negative too: the linear part $-\eta|\nabla L|^2$ is proportional to $\eta$, the remainder to $\eta^2$, and for small $\eta$ the former wins.</p>
+  <div class="env example" data-name="one descent step from P₀">
+    <p>$\nabla L(P_0) = (12, 4)$, $|\nabla L|^2 = 144 + 16 = 160$. The step $-\eta(12, 4)$ changes the model error by $du = 3 \cdot (-12\eta) + (-4\eta) = -40\eta$, so</p>
+    <div class="eq nonum">$$dL = -160\eta, \qquad \Delta L = (2 - 40\eta)^2 - 4 = -160\eta + 1600\eta^2.$$</div>
+    <ul>
+      <li>$\eta = 0.01$: step $(-0.12, -0.04)$, new point $(0.88, 0.96)$, $L = 1.6^2 = 2.56$. Forecast $dL = -1.6$, fact $\Delta L = -1.44$ — close.</li>
+      <li>$\eta = 0.05$: forecast $-8$, but fact $\Delta L = -4$: we landed exactly on the bottom, $L = 0$, it cannot go lower. The forecast promised twice as much.</li>
+      <li>$\eta = 0.1$: forecast $-16$, but $\Delta L = 0$ — we jumped over the bottom and ended up at the same height on the other side.</li>
+      <li>$\eta &gt; 0.1$: $\Delta L &gt; 0$, the error grows although $dL &lt; 0$. The differential holds only for small steps.</li>
+    </ul>
+  </div>
+  <p>Hence the main practical conclusion: the sign of $dL$ shows which way to go, and the rate $\eta$ must keep the step in the zone where the tangent plane still resembles the surface. More on choosing $\eta$ in <a data-lesson="6.1"></a>.</p>
+
+  <div data-widget="gd-step">
+    <p class="figcaption">The rate $\eta$ sets the step $-\eta\nabla L$ from the point $P_0$. The line is the forecast $dL = -\eta|\nabla L|^2$, the parabola the actual $\Delta L$; the shaded area is what the forecast missed. Find the $\eta$ at which the error falls the most, and the $\eta$ after which it starts to grow. Switch to two objects — the numbers change, the picture stays the same.</p>
+  </div>
+  <div class="env note">
+    <p>The total differential also works inside backpropagation. If $L$ depends on a parameter through several intermediate quantities, the contributions of the paths add up — this is the total differential over the intermediate variables, discussed in <a data-lesson="2.4"></a>. Problems on the total differential of functions of two and three variables can be solved in the <a href="../../trainers/chain-rule/index.html">trainer</a>.</p>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Confusing ΔL and dL">
+    <p>$\Delta L$ is the exact change; to get it, recompute the function. $dL$ is the linear forecast from the slopes at the starting point. They are equal only for linear functions; otherwise $\Delta L = dL + o(\rho)$.</p>
+  </div>
+  <div class="env warn" data-label="Thinking partial derivatives are enough">
+    <p>If the partial derivatives exist, the function need not be differentiable (the example $\frac{xy}{\sqrt{x^2 + y^2}}$). It is enough for them to be continuous.</p>
+  </div>
+  <div class="env warn" data-label="Adding derivatives without the step">
+    <p>$dL \ne \frac{\partial L}{\partial w} + \frac{\partial L}{\partial b}$. Each price is multiplied by its own quantity: $12\,dw + 4\,db$. The sum $12 + 4 = 16$ is the receipt for the step $(1, 1)$, and only a forecast at that.</p>
+  </div>
+  <div class="env warn" data-label="Trusting dL on a big step">
+    <p>In row 1 the forecast is $-6.6$ against the fact $-3.88$. For $\eta &gt; 0.1$ in the descent example the forecast is negative while the error grows. The differential is a local tool.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="differential and increment">
+    <p>For $f(x, y) = x^2 y + y^3$ at the point $(1, 2)$ find $df$ for $dx = 0.1$, $dy = -0.05$ and compare it with $\Delta f$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f_x = 2xy = 4$, $f_y = x^2 + 3y^2 = 13$. $df = 4 \cdot 0.1 + 13 \cdot (-0.05) = 0.4 - 0.65 = -0.25$.</p>
+      <p>$f(1, 2) = 2 + 8 = 10$, $f(1.1, 1.95) = 1.21 \cdot 1.95 + 1.95^3 = 2.3595 + 7.414875 = 9.774375$. $\Delta f = -0.225625$, the difference $\Delta f - df = 0.024375$ — of second order ($\rho^2 = 0.0125$).</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="approximate calculation">
+    <p>Use the total differential to compute approximately $\sqrt{3.02^2 + 3.97^2}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f(x, y) = \sqrt{x^2 + y^2}$, point $(3, 4)$: $f = 5$, $f_x = \frac{x}{f} = 0.6$, $f_y = \frac{y}{f} = 0.8$. Step $dx = 0.02$, $dy = -0.03$.</p>
+      <p>$df = 0.6 \cdot 0.02 + 0.8 \cdot (-0.03) = 0.012 - 0.024 = -0.012$. Answer: $\approx 5 - 0.012 = 4.988$. The exact value $\sqrt{24.8813} \approx 4.98812$ — an error of about $10^{-4}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the second-order difference">
+    <p>For $L(w, b) = (3w + b - 2)^2$ at $(1, 1)$ find the step of length $\rho = 0.1$ for which $dL$ is smallest, and compute $dL$ and $\Delta L$ for it.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$dL = \nabla L \cdot (dw, db)$ is smallest when the step points against the gradient: $(dw, db) = -0.1 \cdot (12, 4)/\sqrt{160} \approx (-0.09487, -0.03162)$. Then $dL = -0.1\sqrt{160} \approx -1.26491$.</p>
+      <p>$du = 3\,dw + db = -0.1 \cdot 40/\sqrt{160} = -\sqrt{0.1} \approx -0.31623$, $du^2 = 0.1$. By formula <a class="eq-ref" href="#eq-exact"></a> $\Delta L = dL + du^2 \approx -1.16491$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="no differential">
+    <p>Prove that $f(x, y) = \sqrt{|xy|}$ has both partial derivatives at $(0, 0)$ but is not differentiable there.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>On the axes $f = 0$, so $f_x(0, 0) = f_y(0, 0) = 0$, and the only candidate for the differential is $df = 0$.</p>
+      <p>On the diagonal $dx = dy = t &gt; 0$: $\Delta f = \sqrt{t^2} = t$, $\rho = t\sqrt2$, $\Delta f / \rho = 1/\sqrt2 \not\to 0$. The increment is not $0 + o(\rho)$, so the function is not differentiable.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="admissible rate">
+    <p>For $L(w, b) = (3w + b - 2)^2$ and a gradient-descent step from $(1, 1)$ find all $\eta &gt; 0$ for which $\Delta L &lt; 0$, and the $\eta$ for which $\Delta L$ is smallest.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>From the example $\Delta L = -160\eta + 1600\eta^2 = 160\eta(10\eta - 1)$. This is negative for $0 &lt; \eta &lt; 0.1$.</p>
+      <p>The vertex of the parabola is $\eta = 160 / 3200 = 0.05$, where $\Delta L = -4$ and $L = 0$. Note: $dL$ “advises” taking $\eta$ as large as possible, while the actual function does not.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="questions">
+  <h2>Questions to check yourself</h2>
+  <p>Answer in your own words without looking at the text. There are no answers here: if you get stuck, go back to the section or ask the AI tutor.</p>
+  <ol>
+    <li>Why does having both partial derivatives at a point not yet mean that the function has a total differential? What in the definition of differentiability requires “all directions at once”?</li>
+    <li>At $P_0$ the gradient is $\nabla L = (12, 4)$. Describe, without computing, what the receipt $dL$ will be for the step $(1, -3)$ and for the step $(-3, -1)$, and explain the answer with the “price tag and receipt”.</li>
+    <li>The step was made $5$ times smaller. How many times will $dL$ and $\Delta L - dL$ decrease for $L(w, b) = (3w + b - 2)^2$? Why are the answers different?</li>
+  </ol>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$dw$, $db$ are the step we choose; $\Delta L$ is the exact change of the function; $dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db$ is its linear part, the forecast from frozen slopes.</li>
+      <li>A function is differentiable if $\Delta f = A\,dx + B\,dy + o(\rho)$; then $A$, $B$ are the partial derivatives. Partial derivatives are not enough for this, continuous partial derivatives are.</li>
+      <li>Price tag and receipt: $dL = \nabla L \cdot (dw, db)$ — price × quantity for each variable, then the sum.</li>
+      <li>Contributions add up because $dL$ is the change along the tangent plane, and a plane has the same slopes everywhere.</li>
+      <li>“Total” means the sum of the partial differentials $d_w L + d_b L$ over all variables.</li>
+      <li>$\Delta L - dL$ is of second order: a step $3$ times smaller — an error $9$ times smaller. For $L = (3w + b - 2)^2$ exactly $\Delta L - dL = (3\,dw + db)^2$.</li>
+      <li>The descent step $-\eta\nabla L$ gives $dL = -\eta|\nabla L|^2 &lt; 0$; for small $\eta$ also $\Delta L &lt; 0$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "At a point $\\nabla L = (12, 4)$. What is $dL$ for the step $dw = 0.1$, $db = -0.2$?", "options": ["$0.4$", "$2$", "$-0.4$", "$1.6$"], "answer": 0, "explain": "$dL = 12 \\cdot 0.1 + 4 \\cdot (-0.2) = 1.2 - 0.8 = 0.4$."},
+  {"q": "How does $\\Delta L$ differ from $dL$?", "options": ["$\\Delta L$ is the exact change, $dL$ its linear part from the slopes at the starting point", "not at all, these are two notations for the same thing", "$dL$ is the exact change, $\\Delta L$ an approximation", "$\\Delta L$ is defined only for linear functions"], "answer": 0, "explain": "$\\Delta L = L(w_0 + dw, b_0 + db) - L(w_0, b_0)$, and $dL = \\nabla L \\cdot (dw, db)$; the difference is $o(\\rho)$."},
+  {"q": "A function has both partial derivatives at a point. What can we claim?", "options": ["nothing about differentiability: we also need, for example, that they are continuous", "it is differentiable", "it is continuous", "it has a tangent plane"], "answer": 0, "explain": "Example $\\frac{xy}{x^2 + y^2}$: the partial derivatives at the origin exist, yet the function is not even continuous."},
+  {"q": "A step in one direction was made $4$ times smaller. How will $\\Delta L - dL$ change for a smooth function (for small steps)?", "options": ["decrease about $16$ times", "decrease $4$ times", "not change", "decrease $2$ times"], "answer": 0, "explain": "The forecast error is of second order, proportional to the square of the step: $4^2 = 16$."},
+  {"q": "The gradient-descent step is $(dw, db) = -\\eta\\nabla L$. What is $dL$?", "options": ["$-\\eta|\\nabla L|^2$", "$-\\eta|\\nabla L|$", "$\\eta|\\nabla L|^2$", "$-\\eta$"], "answer": 0, "explain": "$dL = \\nabla L \\cdot (-\\eta\\nabla L) = -\\eta(\\nabla L \\cdot \\nabla L) = -\\eta|\\nabla L|^2 &lt; 0$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

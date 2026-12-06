@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="uz" data-lesson="2.6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.6 To‘liq differensial — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="To‘liq differensial mayda detallarigacha: ΔL orttirma va dL differensial, ikki o‘zgaruvchili funksiyaning differensiallanuvchanligi, gradiyent va qadam — «narx yorlig‘i va chek», urinma tekislik, xususiy differensiallar, ikkinchi tartibli xato va gradiyent tushish qadami.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../lessons/lesson_2_6/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Gradiyent funksiya har bir o‘zgaruvchiga alohida qanday javob berishini aytadi. Lekin model o‘qitilganda barcha parametrlar birdaniga o‘zgaradi. Bunday qadamdan keyin xato qanchalik o‘zgaradi? Taxminiy javobni to‘liq differensial beradi. U barcha o‘zgaruvchilar ulushlarini bitta songa qo‘shadi.</p>
+  <p><a data-lesson="2.5"></a> darsidagi misolni davom ettiramiz. Javobi $y = 2$ bo‘lgan obyektda $\hat y = 3w + b$ modelning kvadratik xatosi</p>
+  <div class="eq" id="eq-loss">$$L(w, b) = (3w + b - 2)^2,$$</div>
+  <p>va biz xususiy hosilalarni, gradiyentni va differensialni allaqachon topganmiz:</p>
+  <div class="eq" id="eq-known">$$\frac{\partial L}{\partial w} = 6(3w + b - 2), \quad \frac{\partial L}{\partial b} = 2(3w + b - 2), \quad dL = 6(3w + b - 2)\,dw + 2(3w + b - 2)\,db.$$</div>
+  <p>$P_0 = (1; 1)$ nuqtada: $L(P_0) = 4$, $\nabla L(P_0) = (12; 4)$ va $dL = 12\,dw + 4\,db$. Bu darsda shu formula nimani bildirishini, nega unga ishonish mumkinligini, qayerda adashishini va nega gradiyent tushish unga tayanishini ko‘rib chiqamiz.</p>
+  <p>Darsning asosiy jadvali. $P_0$ dan bir xil yo‘nalishda, har safar qisqaroq $(dw, db)$ qadamlar tashlaymiz va aniq o‘zgarish $\Delta L$ ni $dL$ differensial bilan solishtiramiz:</p>
+  <div class="table-wrap">
+    <table class="data" id="tbl-main">
+      <thead><tr><th>№</th><th class="num">$dw$</th><th class="num">$db$</th><th class="num">$\Delta L$</th><th class="num">$dL$</th><th class="num">$\Delta L - dL$</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">$-0{,}72$</td><td class="num">$0{,}51$</td><td class="num">$-3{,}8775$</td><td class="num">$-6{,}6$</td><td class="num">$2{,}7225$</td></tr>
+        <tr><td>2</td><td class="num">$-0{,}36$</td><td class="num">$0{,}255$</td><td class="num">$-2{,}61938$</td><td class="num">$-3{,}3$</td><td class="num">$0{,}68062$</td></tr>
+        <tr><td>3</td><td class="num">$-0{,}18$</td><td class="num">$0{,}1275$</td><td class="num">$-1{,}47984$</td><td class="num">$-1{,}65$</td><td class="num">$0{,}17016$</td></tr>
+        <tr><td>4</td><td class="num">$-0{,}072$</td><td class="num">$0{,}051$</td><td class="num">$-0{,}63278$</td><td class="num">$-0{,}66$</td><td class="num">$0{,}02722$</td></tr>
+        <tr><td>5</td><td class="num">$-0{,}024$</td><td class="num">$0{,}017$</td><td class="num">$-0{,}21698$</td><td class="num">$-0{,}22$</td><td class="num">$0{,}00302$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ko‘rinib turibdiki, qadam kichrayishi bilan $dL$ $\Delta L$ ni tobora aniqroq bashorat qiladi. Dars oxirida bu jadvalning har bir ustunini tushuntiramiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Sezgi: $dw$, $db$ va $dL$</h2>
+  <p>$P_0 = (1; 1)$ nuqtada turibmiz va parametrlarni siljitmoqchimiz: $w$ ni $dw$ ga, $b$ ni $db$ ga. Bu yerda uchta turli obyekt bor.</p>
+  <ul>
+    <li><strong>$dw$ va $db$ — qadam.</strong> Bular biz o‘zimiz tanlaydigan oddiy sonlar: vazn va siljishni qanchaga surish. «Cheksiz kichik» emas, balki erkli o‘zgaruvchilarning haqiqiy orttirmalari: $dw = \Delta w$, $db = \Delta b$. Jadvalning 1-satrida $dw = -0{,}72$ (vaznni kamaytiramiz), $db = 0{,}51$ (siljishni oshiramiz).</li>
+    <li><strong>$\Delta L$ — aslida nima bo‘lishi.</strong> $\Delta L = L(w_0 + dw,\, b_0 + db) - L(w_0, b_0)$. Uni bilish uchun funksiyani yangi nuqtada qayta hisoblash kerak.</li>
+    <li><strong>$dL$ — qiyaliklar bo‘yicha bashorat.</strong> $dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db$. Biz go‘yo $P_0$ nuqtadagi qiyaliklarni «muzlatib», butun qadam davomida funksiya shu qiyaliklar bilan o‘zgaradi deb hisoblaymiz.</li>
+  </ul>
+  <div class="env intuition">
+    <p>Spidometrni tasavvur qiling. Hozirgi tezlik $60$ km/soat; bir daqiqada «taxminan bir kilometr» yurasiz. Bu hozirgi tezlik bo‘yicha bashorat — differensial. Aslida qancha yurishingiz — orttirma: agar tezlashsangiz yoki sekinlashsangiz, u boshqacha bo‘ladi. Oraliq qanchalik qisqa bo‘lsa, tezlik shunchalik kam o‘zgarishga ulguradi va bashorat shunchalik aniq.</p>
+  </div>
+  <p>Bir o‘zgaruvchili funksiya uchun bu <a data-lesson="2.2"></a> darsida bo‘lgan edi: $dy = f'(x_0)\,dx$ differensial — urinma bo‘yicha o‘zgarish, $\Delta y$ esa — grafikning o‘zi bo‘yicha. To‘liq differensial — ikki o‘zgaruvchi uchun xuddi shu narsa: urinma to‘g‘ri chiziq urinma tekislikka, bitta qiyalik esa ikkita qiyalikka aylanadi.</p>
+  <p>1-satrda bashorat $dL = 12 \cdot (-0{,}72) + 4 \cdot 0{,}51 = -6{,}6$, aslida esa $\Delta L = -3{,}8775$: qadam juda uzun, yo‘l davomida qiyaliklar ancha o‘zgardi. 5-satrda bashorat $-0{,}22$ va haqiqat $-0{,}21698$ deyarli mos keladi.</p>
+</section>
+
+<section id="definition">
+  <h2>Ta’rif: differensiallanuvchanlik va to‘liq differensial</h2>
+  <p>«Bashorat qanchalik yaxshi» haqida gapirish uchun qadam uzunligining o‘lchovi kerak. Oddiy masofani olamiz:</p>
+  <div class="eq" id="eq-rho">$$\rho = \sqrt{dx^2 + dy^2}.$$</div>
+  <p>$o(\rho)$ yozuvi («ro dan o kichik») $\rho$ dan <em>tezroq</em> nolga intiladigan miqdorni bildiradi: $\rho \to 0$ da $\dfrac{o(\rho)}{\rho} \to 0$. Masalan, $\rho^2 = o(\rho)$, $0{,}01\rho$ esa yo‘q.</p>
+  <div class="env def" data-name="differensiallanuvchanlik">
+    <p>$(x_0, y_0)$ nuqtaning atrofida aniqlangan $f(x, y)$ funksiya shu nuqtada <strong>differensiallanuvchi</strong> deyiladi, agar shunday $A$ va $B$ sonlar mavjud bo‘lsaki,</p>
+    <div class="eq" id="eq-diffable">$$f(x_0 + dx,\, y_0 + dy) - f(x_0, y_0) = A\,dx + B\,dy + o(\rho), \quad \rho \to 0.$$</div>
+    <p>Orttirmaning chiziqli qismi $A\,dx + B\,dy$ funksiyaning nuqtadagi <strong>to‘liq differensiali</strong> deyiladi va $df$ bilan belgilanadi.</p>
+  </div>
+  <p>So‘z bilan: funksiya orttirmasi «qadamning chiziqli funksiyasi» plyus qadamning o‘ziga nisbatan e’tiborga olmasa bo‘ladigan qoldiqqa teng. $A$ va $B$ qanday bo‘lishi kerak? Javob yagona.</p>
+  <div class="env thm" data-name="zaruriy shart">
+    <p>Agar $f$ $(x_0, y_0)$ nuqtada differensiallanuvchi bo‘lsa, unda shu nuqtada ikkala xususiy hosila mavjud va $A = \frac{\partial f}{\partial x}(x_0, y_0)$, $B = \frac{\partial f}{\partial y}(x_0, y_0)$. Shuning uchun</p>
+    <div class="eq" id="eq-df">$$df = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><a class="eq-ref" href="#eq-diffable"></a> da faqat $x$ bo‘yicha qadam olamiz: $dy = 0$, $dx = h$. U holda $\rho = |h|$ va</p>
+      <div class="eq nonum">$$\frac{f(x_0 + h, y_0) - f(x_0, y_0)}{h} = A + \frac{o(|h|)}{h} \to A \quad (h \to 0).$$</div>
+      <p>Chapda — $x$ bo‘yicha xususiy hosila ta’rifidagi ayirmali nisbat; demak, u mavjud va $A$ ga teng. $B$ uchun — xuddi shunday, $dx = 0$ bilan.</p>
+    </div>
+  </details>
+  <p>Bir o‘zgaruvchili funksiya uchun «hosilasi bor» va «differensiallanuvchi» — bir narsa. Ikki o‘zgaruvchi uchun bunday emas. <strong>Xususiy hosilalarning mavjudligi yetarli emas.</strong> Xususiy hosilalar faqat ikki o‘q bo‘ylab qaraydi, differensiallanuvchanlik esa barcha yo‘nalishlarda birdaniga yaxshi yaqinlashishni talab qiladi.</p>
+  <div class="env example" data-name="xususiy hosilalar bor, differensial yo‘q">
+    <p>$(x, y) \ne (0, 0)$ da $f(x, y) = \dfrac{xy}{\sqrt{x^2 + y^2}}$ va $f(0, 0) = 0$ bo‘lsin. Funksiya uzluksiz: $|f| \le \frac{1}{2}\sqrt{x^2 + y^2}$, chunki $|xy| \le \frac{x^2 + y^2}{2}$. O‘qlarda $f = 0$, shuning uchun ikkala xususiy hosila nolda $0$ ga teng. Agar $f$ differensiallanuvchi bo‘lganda, $df = 0 \cdot dx + 0 \cdot dy = 0$ bo‘lardi va orttirma $o(\rho)$ bo‘lardi.</p>
+    <p>Lekin diagonalda $dx = dy = t &gt; 0$: $\rho = t\sqrt2$ va $f(t, t) = \dfrac{t^2}{t\sqrt2} = \dfrac{\rho}{2}$. $\dfrac{\Delta f}{\rho} = \dfrac12$ nisbat nolga intilmaydi. Nolda sirt «burma» — konusdagidek, va u yerda urinma tekislik yo‘q.</p>
+  </div>
+  <p>Differensiallanuvchanlikni ta’rif bo‘yicha tekshirish uzoq. Odatda yetarli shartdan foydalaniladi.</p>
+  <div class="env thm" data-name="differensiallanuvchanlikning yetarli sharti">
+    <p>Agar $\frac{\partial f}{\partial x}$ va $\frac{\partial f}{\partial y}$ xususiy hosilalar $(x_0, y_0)$ nuqtaning atrofida mavjud va unda uzluksiz bo‘lsa, $f$ shu nuqtada differensiallanuvchi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Orttirmani «zinapoya» bilan bo‘lamiz: avval $x$ bo‘yicha, keyin $y$ bo‘yicha, va har bir pog‘onaga bir o‘zgaruvchili funksiya uchun Lagranj teoremasini qo‘llaymiz:</p>
+      <div class="eq nonum">$$\Delta f = \big[f(x_0 + dx, y_0 + dy) - f(x_0, y_0 + dy)\big] + \big[f(x_0, y_0 + dy) - f(x_0, y_0)\big] = f_x(\xi, y_0 + dy)\,dx + f_y(x_0, \eta)\,dy,$$</div>
+      <p>bu yerda $\xi$ $x_0$ va $x_0 + dx$ orasida, $\eta$ esa $y_0$ va $y_0 + dy$ orasida yotadi. $\alpha = f_x(\xi, y_0 + dy) - f_x(x_0, y_0)$ va $\beta = f_y(x_0, \eta) - f_y(x_0, y_0)$ deb belgilaymiz. Xususiy hosilalar uzluksizligiga ko‘ra $\rho \to 0$ da $\alpha \to 0$ va $\beta \to 0$. U holda</p>
+      <div class="eq nonum">$$\Delta f = f_x(x_0, y_0)\,dx + f_y(x_0, y_0)\,dy + (\alpha\,dx + \beta\,dy), \qquad \frac{|\alpha\,dx + \beta\,dy|}{\rho} \le |\alpha| + |\beta| \to 0,$$</div>
+      <p>chunki $|dx| \le \rho$ va $|dy| \le \rho$. Qoldiq — $o(\rho)$, funksiya differensiallanuvchi.</p>
+    </div>
+  </details>
+  <p>Bizning $L$ ning xususiy hosilalari $6(3w + b - 2)$ va $2(3w + b - 2)$ — ko‘phadlar, ular hamma joyda uzluksiz. Demak, $L$ har bir nuqtada differensiallanuvchi, va $dL = 6(3w + b - 2)\,dw + 2(3w + b - 2)\,db$ formula qonuniy.</p>
+  <div class="env note">
+    <p>Differensiallanuvchanlikdan uzluksizlik kelib chiqadi: $\rho \to 0$ da <a class="eq-ref" href="#eq-diffable"></a> ning o‘ng tomoni nolga intiladi. Shuning uchun <a data-lesson="6.1"></a> darsidagi nolda uzilishga ega $\frac{xy}{x^2 + y^2}$ funksiya u yerda, nolda xususiy hosilalari bo‘lsa-da, aslo differensiallanuvchi emas.</p>
+  </div>
+</section>
+
+<section id="receipt">
+  <h2>Narx yorlig‘i va chek: gradiyent va $dL$</h2>
+  <p>$dL = 12\,dw + 4\,db$ formulani do‘kondagi chek kabi o‘qish qulay.</p>
+  <ul>
+    <li><strong>Narx yorlig‘i — gradiyent.</strong> $\nabla L(P_0) = (12; 4)$ — siljish birligi narxlari: $w$ ni bir birlikka siljitish $12$ birlik xato «turadi», $b$ ni — $4$. Narxlar faqat shu «kassada» — $P_0$ nuqtada to‘g‘ri; boshqa nuqtada narx yorlig‘i boshqa.</li>
+    <li><strong>Miqdor — qadam.</strong> $(dw, db)$ — har bir pozitsiyadan nechta «birlik» olayotganimiz. Manfiy miqdor — tovarni qaytarish: pul, ya’ni xato, qaytib keladi.</li>
+    <li><strong>Chek — differensial.</strong> Har bir pozitsiya bo‘yicha «narx × miqdor», keyin yig‘indi.</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>pozitsiya</th><th class="num">narx ($\nabla L$ yorlig‘i)</th><th class="num">miqdor (qadam)</th><th class="num">summa</th></tr></thead>
+      <tbody>
+        <tr><td>$w$ vazn siljishi</td><td class="num">$12$</td><td class="num">$dw = -0{,}72$</td><td class="num">$12 \cdot (-0{,}72) = -8{,}64$</td></tr>
+        <tr><td>$b$ siljishi</td><td class="num">$4$</td><td class="num">$db = 0{,}51$</td><td class="num">$4 \cdot 0{,}51 = 2{,}04$</td></tr>
+        <tr class="hl"><td>jami — $dL$ chek</td><td></td><td></td><td class="num">$-6{,}6$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>«Har bir pozitsiya bo‘yicha narx × miqdor, keyin yig‘indi» — bu aynan ikki vektor skalyar ko‘paytmasining ta’rifi: $\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2$. Shuning uchun</p>
+  <div class="eq" id="eq-dot">$$dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db = \nabla L \cdot (dw, db).$$</div>
+  <p>Bundan nega gradiyent asosiy obyekt ekani ko‘rinadi: bitta $\nabla L$ narxlar vektorini bilib, funksiyani qayta hisoblamasdan <em>istalgan</em> kichik qadam uchun darhol «chek yozish» mumkin. Million parametrli neyron tarmoqda chek million satrdan iborat, lekin xuddi shunday hisoblanadi.</p>
+
+  <div data-widget="receipt">
+    <p class="figcaption">$dw$ va $db$ qadam slayderlarini suring: chek $\nabla L(P_0) = (12; 4)$ narx yorlig‘i bo‘yicha qayta hisoblanadi. Yo‘laklar — pozitsiyalar ulushlari va $dL$ jami; pastda — haqiqiy o‘zgarish $\Delta L$. Satr tugmalari asosiy jadval qadamlarini qo‘yadi. Chek nol bo‘ladigan qadamni toping — u sath chizig‘i bo‘ylab ketadi.</p>
+  </div>
+  <p><a class="eq-ref" href="#eq-dot"></a> formuladan darhol uchta qoida kelib chiqadi. Agar qadam narx yorlig‘iga perpendikulyar bo‘lsa — ya’ni sath chizig‘i bo‘ylab ketsa, chek nol (buni <a data-lesson="2.5"></a> darsida isbotladik). Chek gradiyent bo‘ylab qadamda eng katta, gradiyentga qarshi qadamda eng kichik. Gradiyentga qarshi qadamda barcha pozitsiyalar — qaytarishlar.</p>
+</section>
+
+<section id="plane">
+  <h2>Nega ulushlarni shunchaki qo‘shish mumkin</h2>
+  <p>$w$ ulushini va $b$ ulushini qo‘shish ravshandek tuyuladi, lekin bunday emas. $P_0$ dan «zinapoya» bilan boramiz: avval $w$ bo‘yicha, keyin $b$ bo‘yicha. Ikkinchi pog‘onada biz endi $P_0$ da emas, $(w_0 + dw, b_0)$ da turibmiz, va u yerda $b$ bo‘yicha qiyalik boshqacha. 1-satrda: $4$ o‘rniga $\frac{\partial L}{\partial b}(0{,}28;\, 1) = 2 \cdot (3 \cdot 0{,}28 + 1 - 2) = -0{,}32$. Qiyaliklar yo‘l davomida o‘zgaradi, va ulushlar bir-biriga ta’sir qiladi.</p>
+  <p>Qo‘shish <strong>tekislik</strong> uchun halol bo‘ladi. Tekislikning barcha nuqtalarida qiyaliklar bir xil: $w$ bo‘yicha qancha yursangiz ham, $b$ bo‘yicha qiyalik o‘zgarmaydi. Shuning uchun tekislikda $(dw, db)$ qadamdagi balandlik o‘zgarishi ikki ulush yig‘indisiga <em>aynan</em> teng.</p>
+  <p>Differensiallanuvchanlik aynan shuni aytadi: nuqta yaqinida sirt tekislik bilan — <span class="term">urinma tekislik</span> (tangent plane) bilan deyarli mos keladi:</p>
+  <div class="eq" id="eq-tplane">$$\begin{aligned} z &= L(P_0) + \frac{\partial L}{\partial w}(P_0)\,(w - w_0) + \frac{\partial L}{\partial b}(P_0)\,(b - b_0) \\ &= 4 + 12(w - 1) + 4(b - 1).\end{aligned}$$</div>
+  <p>Uning tenglamasiga qadamni qo‘yamiz: tekislik balandligi aynan $12\,dw + 4\,db = dL$ ga o‘zgaradi. Demak, <strong>$dL$ — urinma tekislik bo‘yicha balandlik o‘zgarishi, $\Delta L$ — sirtning o‘zi bo‘yicha</strong>. Ularning farqi — sirt tekislikdan qanchalik uzoqlashgani.</p>
+  <div class="env intuition">
+    <p>Bu chiziqli yaqinlashtirish: egrini tekis bilan almashtiramiz. Nuqta yaqinida istalgan silliq sirt tekisdek ko‘rinadi — oyog‘imiz ostidagi Yer kabi. Tekis narsada esa o‘zgaruvchilar ulushlari tuzatishsiz qo‘shiladi. Shuning uchun «to‘liq differensial = ulushlar yig‘indisi».</p>
+  </div>
+
+  <div data-widget="dl-plane">
+    <p class="figcaption">Animatsiya qadamma-qadam: $L$ sirtdagi $P_0$ nuqta, tubdagi $(dw, db)$ qadam, urinma tekislik, tekislik bo‘yicha ko‘tarilish $dL$ (firuza), sirt bo‘yicha ko‘tarilish $\Delta L$ (ko‘k) va ularning farqi (to‘q sariq). Oxirgi qadam qadamni qisqartiradi: oraliq qadamning o‘zidan tezroq yo‘qoladi. Yo‘nalishni va qadam uzunligini slayder bilan tanlang; rasm ostidagi grafik $\Delta L$ va $dL$ ni barcha qadam uzunliklari uchun birdaniga ko‘rsatadi.</p>
+  </div>
+</section>
+
+<section id="full">
+  <h2>Nega differensial «to‘liq» deyiladi</h2>
+  <p>Agar faqat bitta o‘zgaruvchi o‘zgarsa, <span class="term">xususiy differensial</span> hosil bo‘ladi — shu o‘zgaruvchi bo‘yicha o‘zgarishning chiziqli qismi:</p>
+  <div class="eq" id="eq-partials">$$d_w L = \frac{\partial L}{\partial w}\,dw, \qquad d_b L = \frac{\partial L}{\partial b}\,db.$$</div>
+  <p>$w$ bo‘yicha xususiy differensial «agar faqat vaznni surib, $b$ ga tegmasak, xato qanday o‘zgaradi» degan savolga javob beradi. To‘liq differensial <em>barcha</em> o‘zgaruvchilarning birdaniga o‘zgarishini hisobga oladi va xususiylar yig‘indisiga teng:</p>
+  <div class="eq" id="eq-full">$$dL = d_w L + d_b L.$$</div>
+  <p>Jadvalning 1-satrida: $d_w L = 12 \cdot (-0{,}72) = -8{,}64$, $d_b L = 4 \cdot 0{,}51 = 2{,}04$, $dL = -6{,}6$. Faqat vaznga qarasak, xato $8{,}64$ ga kamayishini kutardik, lekin $b$ ning bir vaqtda o‘sishi bu yutuqdan $2{,}04$ ni «yeb qo‘yadi». Nom shundan: «to‘liq» — barcha xususiy ulushlardan yig‘ilgan, bular chek satrlari va uning jami.</p>
+  <div class="env note">
+    <p>Hosilalarda ham xuddi shunday farq bor: $\frac{\partial L}{\partial w}$ xususiy hosila — bitta o‘q bo‘ylab qiyalik, qiyaliklar haqidagi «to‘liq» ma’lumot esa — butun gradiyent. <a data-lesson="2.4"></a> darsida zanjir qoidasi haqida bu farq «$t$ bo‘yicha to‘liq hosila» sifatida uchragan edi: $w$ va $b$ ning o‘zi $t$ ga bog‘liq bo‘lganda $\frac{dL}{dt} = \frac{\partial L}{\partial w}\frac{dw}{dt} + \frac{\partial L}{\partial b}\frac{db}{dt}$. Bu $dt$ ga bo‘lingan to‘liq differensial.</p>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Misol: jadvalning ikki satri qadamma-qadam</h2>
+  <div class="env example" data-name="1-satr: uzun qadam">
+    <p>$dw = -0{,}72$, $db = 0{,}51$.</p>
+    <ol>
+      <li><strong>Chek.</strong> $dL = 12 \cdot (-0{,}72) + 4 \cdot 0{,}51 = -8{,}64 + 2{,}04 = -6{,}6$.</li>
+      <li><strong>Yangi nuqta.</strong> $w = 1 - 0{,}72 = 0{,}28$, $b = 1 + 0{,}51 = 1{,}51$.</li>
+      <li><strong>Modelning yangi xatosi.</strong> $u = 3 \cdot 0{,}28 + 1{,}51 - 2 = 0{,}84 + 1{,}51 - 2 = 0{,}35$, yo‘qotish $L = 0{,}35^2 = 0{,}1225$.</li>
+      <li><strong>Aniq o‘zgarish.</strong> $\Delta L = 0{,}1225 - 4 = -3{,}8775$.</li>
+      <li><strong>Solishtirish.</strong> $\Delta L - dL = -3{,}8775 - (-6{,}6) = 2{,}7225$. Bashorat $|dL|$ ning $41\%$ iga adashdi: uzunligi $\rho = \sqrt{0{,}72^2 + 0{,}51^2} \approx 0{,}882$ bo‘lgan qadam juda katta.</li>
+    </ol>
+  </div>
+  <div class="env example" data-name="4-satr: 10 marta qisqaroq">
+    <p>$dw = -0{,}072$, $db = 0{,}051$.</p>
+    <ol>
+      <li><strong>Chek.</strong> $dL = 12 \cdot (-0{,}072) + 4 \cdot 0{,}051 = -0{,}864 + 0{,}204 = -0{,}66$ — aynan $10$ marta kichik: differensial qadamga nisbatan chiziqli.</li>
+      <li><strong>Yangi nuqta.</strong> $w = 0{,}928$, $b = 1{,}051$.</li>
+      <li><strong>Modelning yangi xatosi.</strong> $u = 2{,}784 + 1{,}051 - 2 = 1{,}835$, $L = 1{,}835^2 = 3{,}367225$.</li>
+      <li><strong>Aniq o‘zgarish.</strong> $\Delta L = 3{,}367225 - 4 = -0{,}632775 \approx -0{,}63278$.</li>
+      <li><strong>Solishtirish.</strong> $\Delta L - dL = 0{,}027225$ — 1-satrdagidan $100$ marta kichik, garchi qadam faqat $10$ marta kichik bo‘lsa ham. Bashorat bor-yo‘g‘i $4{,}1\%$ ga adashdi.</li>
+    </ol>
+  </div>
+  <p>Qadam $10$ marta kichraydi — differensial $10$ marta, bashorat xatosi esa $100$ marta. To‘liq differensialning butun mohiyati shunda, keyingi bo‘lim buning sababini tushuntiradi.</p>
+</section>
+
+<section id="order">
+  <h2>Ikkinchi tartibli kichik xato</h2>
+  <p>Bizning funksiyamiz uchun $\Delta L - dL$ ayirmani aniq topish mumkin. Model xatosini $u = 3w + b - 2$ deb belgilaymiz. $P_0$ da u $u_0 = 2$ ga teng, qadamda esa $du = 3\,dw + db$ ga o‘zgaradi (xato parametrlarga nisbatan chiziqli, shuning uchun bu yerda orttirma va differensial mos keladi). U holda</p>
+  <div class="eq" id="eq-exact">$$\Delta L = (u_0 + du)^2 - u_0^2 = \underbrace{2u_0\,du}_{dL} + \underbrace{du^2}_{\Delta L - dL}.$$</div>
+  <p>Haqiqatan, $2u_0\,du = 4(3\,dw + db) = 12\,dw + 4\,db = dL$. Qoldiq esa $du^2 = (3\,dw + db)^2$ ga teng. 1-satrda: $du = -2{,}16 + 0{,}51 = -1{,}65$, $du^2 = 2{,}7225$ — aynan jadvalning oxirgi ustuni.</p>
+  <p>Endi hammasi bir satrda tushuntiriladi. Jadvaldagi qadamlar bir yo‘nalishda ketadi: $(dw, db) = t \cdot (-0{,}72;\, 0{,}51)$, va $du = -1{,}65\,t$. U holda</p>
+  <div class="eq" id="eq-scale">$$dL = -6{,}6\,t, \qquad \Delta L - dL = 2{,}7225\,t^2.$$</div>
+  <p>Differensial qadamga, bashorat xatosi esa qadamning <em>kvadratiga</em> proporsional. Qadam uch marta qisqa — $dL$ uch marta kichik, xato esa $3^2 = 9$ marta kichik. 4- va 5-satrlar aynan $3$ marta farq qiladi ($t = 0{,}1$ va $t = 1/30$): $0{,}027225 / 0{,}003025 = 9$; yaxlitlangan jadvalda $0{,}02722 / 0{,}00302 \approx 9{,}01$. 1–3-satrlar $2$ marta farq qiladi, va xato $4$ marta kamayadi: $2{,}7225 \to 0{,}68062 \to 0{,}17016$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>o‘tish</th><th class="num">qadam necha marta kichik</th><th class="num">$dL$ necha marta kichik</th><th class="num">$\Delta L - dL$ necha marta kichik</th></tr></thead>
+      <tbody>
+        <tr><td>1 → 2</td><td class="num">$2$</td><td class="num">$2$</td><td class="num">$4$</td></tr>
+        <tr><td>2 → 3</td><td class="num">$2$</td><td class="num">$2$</td><td class="num">$4$</td></tr>
+        <tr><td>3 → 4</td><td class="num">$2{,}5$</td><td class="num">$2{,}5$</td><td class="num">$6{,}25$</td></tr>
+        <tr class="hl"><td>4 → 5</td><td class="num">$3$</td><td class="num">$3$</td><td class="num">$9$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="env def" data-name="kichiklik tartibi">
+    <p>Agar biror $C$ o‘zgarmas va barcha yetarlicha kichik $\rho$ uchun $|\varepsilon| \le C\rho^2$ bo‘lsa, $\varepsilon(\rho)$ miqdor $\rho$ ga nisbatan <strong>ikkinchi tartibli kichik miqdor</strong> deyiladi. $\rho$ tartibidagi miqdorlar ($dL$ kabi) birinchi tartibli miqdorlar deyiladi.</p>
+  </div>
+  <p>Bizda $|\Delta L - dL| = (3\,dw + db)^2 \le 10\rho^2$ (<a data-lesson="2.5"></a> darsidagi isbotdan tengsizlik: $(3\,dw + db)^2 \le (3^2 + 1^2)(dw^2 + db^2)$). Demak, bashorat xatosi — ikkinchi tartibli kichik, nisbiy xato $|\Delta L - dL| / |dL|$ esa qadamga proporsional kamayadi: $41\% \to 21\% \to 10\% \to 4{,}1\% \to 1{,}4\%$.</p>
+  <div class="env note">
+    <p>Ikkinchi hosilalari uzluksiz bo‘lgan istalgan funksiya uchun $\Delta f - df$ qoldiq ham ikkinchi tartibli kichik, va uning bosh qismi — ikkinchi hosilalardan tuzilgan kvadratik forma. Bu Teylor qatorining keyingi hadi; u haqda — <a data-lesson="2.7"></a>. Bizning $L$ uchun bu had aynan $du^2$, undan keyin hech narsa yo‘q: $L$ — ikkinchi darajali ko‘phad.</p>
+  </div>
+
+  <div data-widget="remainder">
+    <p class="figcaption">Logarifmik shkalalar: gorizontal bo‘yicha qadam uzunligi $\rho$, vertikal bo‘yicha bashorat xatosi $|\Delta L - dL|$. Nuqtalar — asosiy jadval satrlari. Ko‘k to‘g‘ri chiziq — bashorat xatosi, uning qiyaligi $2$ (ikkinchi tartib); firuza punktir — $|dL|$ ning o‘zi, qiyaligi $1$. «÷3» va «×3» tugmalari qadamni uch marta o‘zgartiradi; xato necha marta o‘zgarishini kuzating.</p>
+  </div>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitish bilan bog‘liqlik: gradiyent tushish qadami</h2>
+  <p>Xato kamayishi uchun qaysi $(dw, db)$ qadamni tanlash kerak? <a class="eq-ref" href="#eq-dot"></a> chek maslahat beradi: barcha pozitsiyalarni qaytarish qilish — narx yorlig‘iga qarshi borish. Gradiyent tushish quyidagini oladi:</p>
+  <div class="eq" id="eq-gd">$$(dw, db) = -\eta\,\nabla L, \qquad \eta &gt; 0,$$</div>
+  <p>bu yerda $\eta$ — o‘rganish tezligi (learning rate). Chekka qo‘yamiz:</p>
+  <div class="eq" id="eq-gd-dl">$$dL = \nabla L \cdot (-\eta\,\nabla L) = -\eta\,|\nabla L|^2 = -\eta\left(\left(\frac{\partial L}{\partial w}\right)^2 + \left(\frac{\partial L}{\partial b}\right)^2\right) &lt; 0,$$</div>
+  <p>agar $\nabla L \ne \mathbf{0}$ bo‘lsa. Kvadratlar yig‘indisi musbat, shuning uchun bashorat har doim kamayishni va’da qiladi. Bashorat xatosi esa ikkinchi tartibli kichik bo‘lgani uchun yetarlicha kichik $\eta$ da haqiqiy $\Delta L$ ham manfiy: $-\eta|\nabla L|^2$ chiziqli qism $\eta$ ga, qoldiq esa $\eta^2$ ga proporsional, va kichik $\eta$ da birinchisi yutadi.</p>
+  <div class="env example" data-name="P₀ dan bitta tushish qadami">
+    <p>$\nabla L(P_0) = (12; 4)$, $|\nabla L|^2 = 144 + 16 = 160$. $-\eta(12; 4)$ qadam model xatosini $du = 3 \cdot (-12\eta) + (-4\eta) = -40\eta$ ga o‘zgartiradi, shuning uchun</p>
+    <div class="eq nonum">$$dL = -160\eta, \qquad \Delta L = (2 - 40\eta)^2 - 4 = -160\eta + 1600\eta^2.$$</div>
+    <ul>
+      <li>$\eta = 0{,}01$: qadam $(-0{,}12; -0{,}04)$, yangi nuqta $(0{,}88; 0{,}96)$, $L = 1{,}6^2 = 2{,}56$. Bashorat $dL = -1{,}6$, haqiqat $\Delta L = -1{,}44$ — yaqin.</li>
+      <li>$\eta = 0{,}05$: bashorat $-8$, lekin haqiqat $\Delta L = -4$: aynan tubga tushdik, $L = 0$, undan pastga bo‘lmaydi. Bashorat ikki baravar ko‘p va’da qilgan edi.</li>
+      <li>$\eta = 0{,}1$: bashorat $-16$, $\Delta L = 0$ esa — tubdan sakrab o‘tib, narigi tomonda o‘sha balandlikka chiqdik.</li>
+      <li>$\eta &gt; 0{,}1$: $\Delta L &gt; 0$, $dL &lt; 0$ bo‘lsa ham xato o‘sadi. Differensial faqat kichik qadamlar uchun to‘g‘ri.</li>
+    </ul>
+  </div>
+  <p>Bundan asosiy amaliy xulosa: $dL$ ishorasi qaysi tomonga borishni ko‘rsatadi, $\eta$ tezlik esa qadam urinma tekislik hali sirtga o‘xshaydigan zonada qoladigan bo‘lishi kerak. $\eta$ ni tanlash haqida batafsil — <a data-lesson="6.1"></a> darsida.</p>
+
+  <div data-widget="gd-step">
+    <p class="figcaption">$\eta$ tezlik $P_0$ nuqtadan $-\eta\nabla L$ qadamni belgilaydi. To‘g‘ri chiziq — $dL = -\eta|\nabla L|^2$ bashorat, parabola — haqiqiy $\Delta L$; bashorat hisobga olmagan qism bo‘yalgan. Xato eng ko‘p tushadigan $\eta$ ni va undan keyin xato o‘sa boshlaydigan $\eta$ ni toping. Ikki obyektga o‘ting — sonlar o‘zgaradi, manzara o‘sha-o‘sha qoladi.</p>
+  </div>
+  <div class="env note">
+    <p>To‘liq differensial xatoni teskari tarqatish ichida ham ishlaydi. Agar $L$ parametrga bir nechta oraliq kattaliklar orqali bog‘liq bo‘lsa, yo‘llar ulushlari qo‘shiladi — bu <a data-lesson="2.4"></a> darsida ko‘rilgan oraliq o‘zgaruvchilar bo‘yicha to‘liq differensial. Ikki va uch o‘zgaruvchili funksiyalarning to‘liq differensialiga misollarni <a href="../../trainers/chain-rule/index.html">trenajyorda</a> yechish mumkin.</p>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="ΔL va dL ni chalkashtirish">
+    <p>$\Delta L$ — aniq o‘zgarish, uni topish uchun funksiyani qayta hisoblash kerak. $dL$ — boshlang‘ich nuqtadagi qiyaliklar bo‘yicha chiziqli bashorat. Ular faqat chiziqli funksiyalar uchun teng; boshqa hollarda $\Delta L = dL + o(\rho)$.</p>
+  </div>
+  <div class="env warn" data-label="Xususiy hosilalar yetarli deb o‘ylash">
+    <p>Xususiy hosilalar mavjud bo‘lsa, funksiya hali differensiallanuvchi bo‘lishi shart emas ($\frac{xy}{\sqrt{x^2 + y^2}}$ misoli). Ularning uzluksiz bo‘lishi yetarli.</p>
+  </div>
+  <div class="env warn" data-label="Hosilalarni qadamsiz qo‘shish">
+    <p>$dL \ne \frac{\partial L}{\partial w} + \frac{\partial L}{\partial b}$. Har bir narx o‘z miqdoriga ko‘paytiriladi: $12\,dw + 4\,db$. $12 + 4 = 16$ yig‘indi — $(1; 1)$ qadam uchun chek, u ham faqat bashorat.</p>
+  </div>
+  <div class="env warn" data-label="Katta qadamda dL ga ishonish">
+    <p>1-satrda bashorat $-6{,}6$, haqiqat $-3{,}88$. Tushish misolida $\eta &gt; 0{,}1$ da bashorat manfiy, xato esa o‘sadi. Differensial — lokal vosita.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="differensial va orttirma">
+    <p>$f(x, y) = x^2 y + y^3$ uchun $(1; 2)$ nuqtada $dx = 0{,}1$, $dy = -0{,}05$ da $df$ ni toping va $\Delta f$ bilan solishtiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f_x = 2xy = 4$, $f_y = x^2 + 3y^2 = 13$. $df = 4 \cdot 0{,}1 + 13 \cdot (-0{,}05) = 0{,}4 - 0{,}65 = -0{,}25$.</p>
+      <p>$f(1; 2) = 2 + 8 = 10$, $f(1{,}1; 1{,}95) = 1{,}21 \cdot 1{,}95 + 1{,}95^3 = 2{,}3595 + 7{,}414875 = 9{,}774375$. $\Delta f = -0{,}225625$, farq $\Delta f - df = 0{,}024375$ — ikkinchi tartibli ($\rho^2 = 0{,}0125$).</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="taxminiy hisoblash">
+    <p>To‘liq differensial yordamida $\sqrt{3{,}02^2 + 3{,}97^2}$ ni taxminan hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f(x, y) = \sqrt{x^2 + y^2}$, $(3; 4)$ nuqta: $f = 5$, $f_x = \frac{x}{f} = 0{,}6$, $f_y = \frac{y}{f} = 0{,}8$. Qadam $dx = 0{,}02$, $dy = -0{,}03$.</p>
+      <p>$df = 0{,}6 \cdot 0{,}02 + 0{,}8 \cdot (-0{,}03) = 0{,}012 - 0{,}024 = -0{,}012$. Javob: $\approx 5 - 0{,}012 = 4{,}988$. Aniq qiymat $\sqrt{24{,}8813} \approx 4{,}98812$ — xato taxminan $10^{-4}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikkinchi tartibli ayirma">
+    <p>$L(w, b) = (3w + b - 2)^2$ uchun $(1; 1)$ nuqtada $dL$ eng kichik bo‘ladigan $\rho = 0{,}1$ uzunlikdagi qadamni toping va u uchun $dL$ va $\Delta L$ ni hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$dL = \nabla L \cdot (dw, db)$ qadam gradiyentga qarshi yo‘nalganda eng kichik: $(dw, db) = -0{,}1 \cdot (12; 4)/\sqrt{160} \approx (-0{,}09487; -0{,}03162)$. U holda $dL = -0{,}1\sqrt{160} \approx -1{,}26491$.</p>
+      <p>$du = 3\,dw + db = -0{,}1 \cdot 40/\sqrt{160} = -\sqrt{0{,}1} \approx -0{,}31623$, $du^2 = 0{,}1$. <a class="eq-ref" href="#eq-exact"></a> formula bo‘yicha $\Delta L = dL + du^2 \approx -1{,}16491$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="differensial yo‘q">
+    <p>$f(x, y) = \sqrt{|xy|}$ funksiyaning $(0; 0)$ nuqtada ikkala xususiy hosilasi borligini, lekin u yerda differensiallanuvchi emasligini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>O‘qlarda $f = 0$, shuning uchun $f_x(0, 0) = f_y(0, 0) = 0$, va differensialga yagona nomzod — $df = 0$.</p>
+      <p>Diagonalda $dx = dy = t &gt; 0$: $\Delta f = \sqrt{t^2} = t$, $\rho = t\sqrt2$, $\Delta f / \rho = 1/\sqrt2 \not\to 0$. Orttirma $0 + o(\rho)$ ga teng emas, funksiya differensiallanuvchi emas.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ruxsat etilgan tezlik">
+    <p>$L(w, b) = (3w + b - 2)^2$ va $(1; 1)$ dan gradiyent tushish qadami uchun $\Delta L &lt; 0$ bo‘ladigan barcha $\eta &gt; 0$ ni va $\Delta L$ eng kichik bo‘ladigan $\eta$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Misoldan $\Delta L = -160\eta + 1600\eta^2 = 160\eta(10\eta - 1)$. Bu $0 &lt; \eta &lt; 0{,}1$ da manfiy.</p>
+      <p>Parabola uchi — $\eta = 160 / 3200 = 0{,}05$, u yerda $\Delta L = -4$ va $L = 0$. E’tibor bering: $dL$ $\eta$ ni iloji boricha katta olishni «maslahat beradi», haqiqiy funksiya esa — yo‘q.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="questions">
+  <h2>O‘z-o‘zini tekshirish uchun savollar</h2>
+  <p>Matnga qaramasdan o‘z so‘zlaringiz bilan javob bering. Bu yerda javoblar yo‘q: agar qiynalsangiz, bo‘limga qayting yoki AI ustozdan so‘rang.</p>
+  <ol>
+    <li>Nega funksiyaning nuqtada ikkala xususiy hosilasi borligidan unda to‘liq differensial borligi hali kelib chiqmaydi? Differensiallanuvchanlik ta’rifida nima «barcha yo‘nalishlarni birdaniga» talab qiladi?</li>
+    <li>$P_0$ nuqtada gradiyent $\nabla L = (12; 4)$. Hisoblamasdan, $(1; -3)$ qadam va $(-3; -1)$ qadam uchun $dL$ chek qanday bo‘lishini ta’riflang va javobni «narx yorlig‘i va chek» orqali tushuntiring.</li>
+    <li>Qadam $5$ marta kichraytirildi. $L(w, b) = (3w + b - 2)^2$ funksiya uchun $dL$ va $\Delta L - dL$ necha marta kamayadi? Nega javoblar har xil?</li>
+  </ol>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$dw$, $db$ — biz tanlaydigan qadam; $\Delta L$ — funksiyaning aniq o‘zgarishi; $dL = \frac{\partial L}{\partial w}\,dw + \frac{\partial L}{\partial b}\,db$ — uning chiziqli qismi, muzlatilgan qiyaliklar bo‘yicha bashorat.</li>
+      <li>Agar $\Delta f = A\,dx + B\,dy + o(\rho)$ bo‘lsa, funksiya differensiallanuvchi; u holda $A$, $B$ — xususiy hosilalar. Buning uchun xususiy hosilalar yetarli emas, uzluksiz xususiy hosilalar esa yetarli.</li>
+      <li>Narx yorlig‘i va chek: $dL = \nabla L \cdot (dw, db)$ — har bir o‘zgaruvchi bo‘yicha narx × miqdor, keyin yig‘indi.</li>
+      <li>Ulushlar qo‘shiladi, chunki $dL$ — urinma tekislik bo‘yicha o‘zgarish, tekislikda esa qiyaliklar hamma joyda bir xil.</li>
+      <li>«To‘liq» — barcha o‘zgaruvchilar bo‘yicha $d_w L + d_b L$ xususiy differensiallar yig‘indisi.</li>
+      <li>$\Delta L - dL$ — ikkinchi tartibli kichik: qadam $3$ marta kichik — xato $9$ marta kichik. $L = (3w + b - 2)^2$ uchun aynan $\Delta L - dL = (3\,dw + db)^2$.</li>
+      <li>$-\eta\nabla L$ tushish qadami $dL = -\eta|\nabla L|^2 &lt; 0$ ni beradi; kichik $\eta$ da $\Delta L &lt; 0$ ham.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Nuqtada $\\nabla L = (12; 4)$. $dw = 0{,}1$, $db = -0{,}2$ qadam uchun $dL$ nimaga teng?", "options": ["$0{,}4$", "$2$", "$-0{,}4$", "$1{,}6$"], "answer": 0, "explain": "$dL = 12 \\cdot 0{,}1 + 4 \\cdot (-0{,}2) = 1{,}2 - 0{,}8 = 0{,}4$."},
+  {"q": "$\\Delta L$ ning $dL$ dan farqi nimada?", "options": ["$\\Delta L$ — aniq o‘zgarish, $dL$ — uning boshlang‘ich nuqtadagi qiyaliklar bo‘yicha chiziqli qismi", "hech narsada, bular bir narsaning ikki yozuvi", "$dL$ — aniq o‘zgarish, $\\Delta L$ — yaqinlashish", "$\\Delta L$ faqat chiziqli funksiyalar uchun aniqlangan"], "answer": 0, "explain": "$\\Delta L = L(w_0 + dw, b_0 + db) - L(w_0, b_0)$, $dL = \\nabla L \\cdot (dw, db)$ esa; farq — $o(\\rho)$."},
+  {"q": "Funksiyaning nuqtada ikkala xususiy hosilasi bor. Nimani tasdiqlash mumkin?", "options": ["differensiallanuvchanlik haqida hech narsa: yana, masalan, ularning uzluksizligi kerak", "u differensiallanuvchi", "u uzluksiz", "uning urinma tekisligi bor"], "answer": 0, "explain": "$\\frac{xy}{x^2 + y^2}$ misoli: nolda xususiy hosilalar bor, funksiya esa hatto uzluksiz emas."},
+  {"q": "Bir yo‘nalishdagi qadam $4$ marta kichraytirildi. Silliq funksiya uchun (kichik qadamlarda) $\\Delta L - dL$ qanday o‘zgaradi?", "options": ["taxminan $16$ marta kamayadi", "$4$ marta kamayadi", "o‘zgarmaydi", "$2$ marta kamayadi"], "answer": 0, "explain": "Bashorat xatosi ikkinchi tartibli kichik, qadam kvadratiga proporsional: $4^2 = 16$."},
+  {"q": "Gradiyent tushish qadami $(dw, db) = -\\eta\\nabla L$. $dL$ nimaga teng?", "options": ["$-\\eta|\\nabla L|^2$", "$-\\eta|\\nabla L|$", "$\\eta|\\nabla L|^2$", "$-\\eta$"], "answer": 0, "explain": "$dL = \\nabla L \\cdot (-\\eta\\nabla L) = -\\eta(\\nabla L \\cdot \\nabla L) = -\\eta|\\nabla L|^2 &lt; 0$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

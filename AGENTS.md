@@ -66,7 +66,7 @@
 ├── tools/qa_trainer.mjs        # сквозной сценарий тренажёра: заказ у подставного ИИ, исправление, ответы, наставник, без сервера
 ├── tests/js/                   # node --test: структура курса, переводы (i18n.test.js), Markdown, логика запроса ассистента,
 │                               #   MC.expr (expr.test.js), тренажёр и его встроенный набор (trainer.test.js), анимации примера (anim.test.js) и единого вида (animtotal.test.js), редактор формулы (calc.test.js),
-│                               #   поверхности урока 6.1 и MC.Plot3D (partial.test.js)
+│                               #   поверхности урока 6.1 и MC.Plot3D (partial.test.js), числа уроков 2.5 «Градиент» и 2.6 «Полный дифференциал» (lessons_grad.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
