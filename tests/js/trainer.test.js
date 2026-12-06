@@ -33,7 +33,8 @@ test('встроенный набор: все примеры проходят п
     for (const L of LANGS) {
       const r = T.validate(b, L, { source: 'bank', id: 'b-' + b.key });
       assert.ok(r.ok, b.key + ' (' + L + '): ' + (r.errors || []).join('; '));
-      assert.equal(r.problem.mistakes.length, (b.mistakes || []).length, b.key + ': все ошибки неверны и разбираются');
+      if (b.kind === 'total') b.partials.forEach((q, k) => assert.equal(r.problem.parts[k].mistakes.length, q.mistakes.length, b.key + ' ∂/∂' + q.wrt + ': все ошибки неверны и разбираются'));
+      else assert.equal(r.problem.mistakes.length, (b.mistakes || []).length, b.key + ': все ошибки неверны и разбираются');
       assert.ok(r.problem.title && !/[а-яё]/i.test(L === 'ru' ? '' : r.problem.title), b.key + ': название ' + L);
     }
   }
@@ -1352,4 +1353,88 @@ test('проверки звеньев: пример — не одна цепоч
   const p = T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key }).problem;
   assert.equal(T.chainWhyNot(p), 'mixed');
   assert.equal(T.chainAudit(p, [{ e: '', d: '' }, { e: '', d: '' }], 'guided', 'ru'), null);
+});
+
+test('полный дифференциал: части проверяются по отдельности, статус, звёзды, ∇f и df, ссылка и копия', () => {
+  const p = bankBy('l1-total-square');
+  assert.equal(p.kind, 'total');
+  assert.deepEqual(p.parts.map((q) => q.wrt), ['w', 'b']);
+  assert.match(T.statement(p, 'ru').task, /полный дифференциал/);
+  // неверная частная производная — пример на исправление с понятным адресом ошибки
+  const raw = JSON.parse(JSON.stringify(BANK.find((b) => b.key === 'l1-total-square')));
+  raw.partials[1].answer.expr = '4(2w+3b)';
+  const bad = T.validate(raw, 'ru');
+  assert.equal(bad.ok, false);
+  assert.ok(bad.errors.some((e) => e.startsWith('partials[b].answer.expr')), bad.errors.join('; '));
+  delete raw.partials;
+  assert.ok(T.validate(raw, 'ru').errors.some((e) => e.startsWith('partials:')));
+  // одна переменная — не полный дифференциал
+  assert.equal(T.validate({ kind: 'total', fn: { args: ['x'], expr: 'x^2', tex: 'x^2' } }, 'en').ok, false);
+  // части: свой эталон и ход решения
+  const v = T.partView(p, 1);
+  assert.equal(v.kind, 'partial');
+  assert.equal(v.wrt, 'b');
+  assert.equal(T.checkAnswer(v, '12w+18b', 'ru').status, 'correct');
+  assert.equal(T.checkAnswer(v, '4(2w+3b)', 'ru').mistake.code, 'wrongVar');
+  v.st.status = 'solved';
+  assert.equal(T.syncTotal(p), 'tried');
+  assert.match(T.totalTex(p, 'ru').df, /\\boxed/);
+  T.partView(p, 0).st.status = 'solved';
+  T.partView(p, 0).st.hints = 1;
+  assert.equal(T.syncTotal(p), 'solved');
+  assert.equal(T.starsFor(p.st), 2);
+  assert.equal(T.syncTotal(p), null);
+  const tt = T.totalTex(p, 'ru');
+  assert.equal(tt.df, 'df = 4(2w+3b)\\,dw + 6(2w+3b)\\,db');
+  assert.equal(tt.grad, '\\nabla f = \\left(4(2w+3b);\\ 6(2w+3b)\\right)');
+  assert.equal(T.totalTex(p, 'en').grad, '\\nabla f = \\left(4(2w+3b),\\ 6(2w+3b)\\right)');
+  // множитель со сложением — в скобках, минус выносится в знак
+  assert.equal(T.coefTex('-\\dfrac{e^{-u}}{1+e^{-u}}').neg, true);
+  assert.equal(T.coefTex('y+1').tex, '\\left(y+1\\right)');
+  // решить заново — весь пример и все части; «Отменить» возвращает как было
+  const undo = T.retryProblem(p);
+  assert.equal(p.st.status, 'new');
+  assert.ok(p.parts.every((q) => q.st.status === 'new'));
+  undo();
+  assert.equal(p.st.status, 'solved');
+  // ссылка и резервная копия переносят части
+  const ai = Object.assign({}, p, { source: 'ai', id: 'z1' });
+  const back = T.decodeShare(T.encodeShare([ai]), 'uz').problems[0];
+  assert.equal(back.kind, 'total');
+  assert.deepEqual(back.parts.map((q) => q.answer.expr), p.parts.map((q) => q.answer.expr));
+  const rs = T.restoreData(JSON.stringify(T.backupData({ problems: [ai], cur: 'z1', order: {}, stats: {}, prefs: {} }, 'ru')), 'ru');
+  assert.equal(rs.store.problems[0].st.status, 'solved');
+  assert.equal(rs.store.problems[0].parts[0].st.hints, 1);
+  // наставник видит всё задание и текущую часть
+  const ctx = T.contextText([ai], 'z1', 'ru');
+  assert.match(ctx, /полный дифференциал/);
+  assert.match(ctx, /Полный дифференциал/);
+});
+
+test('полный дифференциал: контрольная — пример верен, только если верны все частные производные', () => {
+  const p = Object.assign({}, bankBy('l3-total-sin3'), { exam: true, batch: 1 });
+  p.parts = p.parts.map((q) => Object.assign({}, q));
+  T.partView(p, 0).st.examInput = 'y cos(x y + z)';
+  T.partView(p, 1).st.examInput = 'x cos(x y + z)';
+  T.partView(p, 2).st.examInput = 'cos(x y + z)';
+  const q = Object.assign({}, bankBy('l1-total-square'), { exam: true, batch: 1 });
+  q.parts = q.parts.map((x) => Object.assign({}, x));
+  T.partView(q, 0).st.examInput = '4(2w+3b)';
+  T.partView(q, 1).st.examInput = '4(2w+3b)';
+  const r = T.gradeExam([p, q], 'ru');
+  assert.equal(r.right, 1);
+  assert.equal(p.st.status, 'solved');
+  assert.equal(q.st.status, 'shown');
+  assert.equal(q.parts[1].st.cats.wrongVar, 1);
+});
+
+test('полный дифференциал: схема ИИ и запрос знают формат total', () => {
+  assert.ok(T.KINDS.includes('total'));
+  assert.ok(T.SCHEMA.properties.problems.items.properties.kind.enum.includes('total'));
+  assert.ok(T.SCHEMA.properties.problems.items.properties.partials);
+  for (const L of LANGS) {
+    assert.match(T.SYSTEM[L], /kind = total/);
+    assert.ok(T.buildRequest({ level: 2, kinds: ['total'], count: 1 }, L).length > 50);
+    assert.ok(T.STR[L].total.kind && T.STR[L].kinds.total);
+  }
 });

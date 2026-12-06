@@ -33,7 +33,7 @@
         { name: 'Средний', desc: 'Нелинейная внутренняя функция, цепочка из трёх звеньев или вместе с правилом произведения: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'нелинейная внутренняя функция или цепочка из трёх звеньев; можно в сочетании с правилом произведения; производная — не длиннее двух-трёх множителей' },
         { name: 'Сложный', desc: 'Три-четыре звена, произведения и частные, функции из машинного обучения и частные производные: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'три-четыре звена, сочетание с правилами произведения и частного, функции из машинного обучения (сигмоида, softplus, функции потерь) и частные производные функций двух переменных' },
       ],
-      kinds: { derivative: 'Найти производную', value: 'Значение в точке', partial: 'Частная производная' },
+      kinds: { derivative: 'Найти производную', value: 'Значение в точке', partial: 'Частная производная', total: 'Полный дифференциал' },
       kindsPrompt: { derivative: 'найти производную', value: 'найти значение производной в точке (point — простые числа, ответ — «красивое» число)', partial: 'найти частную производную функции двух переменных (как в машинном обучении: вес w, сдвиг b)' },
       topics: { power: 'Степени и корни', trig: 'Тригонометрия', explog: 'Экспонента и логарифм', inverse: 'Обратные тригонометрические', ml: 'Из машинного обучения' },
       topicsPrompt: { power: 'степени и корни', trig: 'тригонометрические функции', explog: 'экспонента и логарифм', inverse: 'обратные тригонометрические функции', ml: 'функции из машинного обучения: сигмоида, softplus, логистическая и квадратичная потери' },
@@ -59,6 +59,22 @@
       status: { new: 'не решён', tried: 'есть попытки', solved: 'решён', shown: 'разобран' },
       taskDeriv: (f, v) => 'Найдите производную $' + f + "'(" + v + ')$.',
       taskPartial: (f, v) => 'Найдите частную производную $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$.',
+      total: {
+        kind: 'Полный дифференциал',
+        prompt: 'найти все частные производные функции двух или трёх переменных (по каждой переменной), градиент и полный дифференциал (как в машинном обучении: L(w, b))',
+        task: (f, args) => 'Найдите частные производные по всем переменным ($' + args.map((a) => '\\dfrac{\\partial ' + f + '}{\\partial ' + a + '}').join(',\\ ') + '$), градиент $\\nabla ' + f + '$ и полный дифференциал $d' + f + '$.',
+        tabs: 'Частные производные', tabTitle: (d, st) => 'Найти ' + d + ' · ' + st,
+        sumTitle: 'Полный дифференциал', gradL: 'Градиент', dfL: 'Полный дифференциал',
+        general: 'Полный дифференциал складывается из частных производных: каждая умножается на приращение своей переменной.',
+        wait: (n, k) => 'Найдено ' + k + ' из ' + n + ': полный дифференциал соберётся, когда будут найдены все частные производные.',
+        done: 'Все частные производные найдены — градиент и полный дифференциал собраны.',
+        partNext: (d) => 'Дальше: ' + d, partNextTitle: 'Перейти к следующей частной производной этого примера',
+        partNow: (d) => 'Сейчас: найдите ' + d + '. Остальные переменные — постоянные.',
+        missing: (a) => 'нет частной производной по ' + a + ' (в partials нужна запись с wrt = «' + a + '»)',
+        args: 'для kind = total у функции должно быть 2 или 3 переменные',
+        ctx: (f, list, now) => 'Это пример на полный дифференциал: нужно найти частные производные ' + f + ' по всем переменным, затем градиент и $d' + f + '$. Состояние частей: ' + list + '. Сейчас ученик решает ' + now + '; эталон ниже — для этой части.',
+        printPart: (d) => 'Частная производная ' + d, printSum: 'Градиент и полный дифференциал',
+      },
       taskValue1: (f, v, pt) => 'Найдите значение производной $' + f + "'(" + v + ')$ в точке $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Найдите значение $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ в точке $' + pt + '$.',
       inputPh: 'например, 15(3x+1)^4', inputPhValue: 'число: 3/4, 2sqrt(2), 0,75', check: 'Проверить', preview: 'Вы ввели:', inputLabel: 'Ваш ответ',
@@ -489,7 +505,7 @@
         { name: 'Medium', desc: 'A nonlinear inner function, a chain of three links or together with the product rule: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'a nonlinear inner function or a chain of three links; may be combined with the product rule; the derivative has at most two or three factors' },
         { name: 'Hard', desc: 'Three or four links, products and quotients, functions from machine learning and partial derivatives: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'three or four links, combined with the product and quotient rules, functions from machine learning (sigmoid, softplus, loss functions) and partial derivatives of functions of two variables' },
       ],
-      kinds: { derivative: 'Find the derivative', value: 'Value at a point', partial: 'Partial derivative' },
+      kinds: { derivative: 'Find the derivative', value: 'Value at a point', partial: 'Partial derivative', total: 'Total differential' },
       kindsPrompt: { derivative: 'find the derivative', value: 'find the value of the derivative at a point (point holds simple numbers, the answer is a “nice” number)', partial: 'find a partial derivative of a function of two variables (as in machine learning: weight w, bias b)' },
       topics: { power: 'Powers and roots', trig: 'Trigonometry', explog: 'Exponential and logarithm', inverse: 'Inverse trigonometric', ml: 'From machine learning' },
       topicsPrompt: { power: 'powers and roots', trig: 'trigonometric functions', explog: 'the exponential and the logarithm', inverse: 'inverse trigonometric functions', ml: 'functions from machine learning: sigmoid, softplus, logistic and squared losses' },
@@ -515,6 +531,22 @@
       status: { new: 'not solved', tried: 'attempted', solved: 'solved', shown: 'solution viewed' },
       taskDeriv: (f, v) => 'Find the derivative $' + f + "'(" + v + ')$.',
       taskPartial: (f, v) => 'Find the partial derivative $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$.',
+      total: {
+        kind: 'Total differential',
+        prompt: 'find all partial derivatives of a function of two or three variables (with respect to each variable), the gradient and the total differential (as in machine learning: L(w, b))',
+        task: (f, args) => 'Find the partial derivatives with respect to all variables ($' + args.map((a) => '\\dfrac{\\partial ' + f + '}{\\partial ' + a + '}').join(',\\ ') + '$), the gradient $\\nabla ' + f + '$ and the total differential $d' + f + '$.',
+        tabs: 'Partial derivatives', tabTitle: (d, st) => 'Find ' + d + ' · ' + st,
+        sumTitle: 'Total differential', gradL: 'Gradient', dfL: 'Total differential',
+        general: 'The total differential is built from the partial derivatives: each one is multiplied by the increment of its variable.',
+        wait: (n, k) => k + ' of ' + n + ' found: the total differential is assembled once all partial derivatives are found.',
+        done: 'All partial derivatives are found — the gradient and the total differential are assembled.',
+        partNext: (d) => 'Next: ' + d, partNextTitle: 'Go to the next partial derivative of this problem',
+        partNow: (d) => 'Now: find ' + d + '. The other variables are constants.',
+        missing: (a) => 'no partial derivative with respect to ' + a + ' (partials needs an entry with wrt = “' + a + '”)',
+        args: 'for kind = total the function must have 2 or 3 variables',
+        ctx: (f, list, now) => 'This is a total differential problem: the student finds the partial derivatives of ' + f + ' with respect to all variables, then the gradient and $d' + f + '$. Parts: ' + list + '. The student is now working on ' + now + '; the reference below is for this part.',
+        printPart: (d) => 'Partial derivative ' + d, printSum: 'Gradient and total differential',
+      },
       taskValue1: (f, v, pt) => 'Find the value of the derivative $' + f + "'(" + v + ')$ at $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Find the value of $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ at the point $' + pt + '$.',
       inputPh: 'e.g. 15(3x+1)^4', inputPhValue: 'a number: 3/4, 2sqrt(2), 0.75', check: 'Check', preview: 'You entered:', inputLabel: 'Your answer',
@@ -943,7 +975,7 @@
         { name: 'O‘rta', desc: 'Chiziqli bo‘lmagan ichki funksiya, uch bo‘g‘inli zanjir yoki ko‘paytma qoidasi bilan birga: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'chiziqli bo‘lmagan ichki funksiya yoki uch bo‘g‘inli zanjir; ko‘paytma qoidasi bilan birga bo‘lishi mumkin; hosila ikki-uch ko‘paytuvchidan uzun emas' },
         { name: 'Murakkab', desc: 'Uch-to‘rt bo‘g‘in, ko‘paytma va bo‘linmalar, mashinaviy o‘qitish funksiyalari va xususiy hosilalar: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'uch-to‘rt bo‘g‘in, ko‘paytma va bo‘linma qoidalari bilan birga, mashinaviy o‘qitish funksiyalari (sigmoida, softplus, yo‘qotish funksiyalari) va ikki o‘zgaruvchili funksiyalarning xususiy hosilalari' },
       ],
-      kinds: { derivative: 'Hosilani topish', value: 'Nuqtadagi qiymat', partial: 'Xususiy hosila' },
+      kinds: { derivative: 'Hosilani topish', value: 'Nuqtadagi qiymat', partial: 'Xususiy hosila', total: 'To‘liq differensial' },
       kindsPrompt: { derivative: 'hosilani topish', value: 'nuqtadagi hosila qiymatini topish (point — oddiy sonlar, javob — «chiroyli» son)', partial: 'ikki o‘zgaruvchili funksiyaning xususiy hosilasini topish (mashinaviy o‘qitishdagidek: vazn w, siljish b)' },
       topics: { power: 'Darajalar va ildizlar', trig: 'Trigonometriya', explog: 'Eksponenta va logarifm', inverse: 'Teskari trigonometrik', ml: 'Mashinaviy o‘qitishdan' },
       topicsPrompt: { power: 'darajalar va ildizlar', trig: 'trigonometrik funksiyalar', explog: 'eksponenta va logarifm', inverse: 'teskari trigonometrik funksiyalar', ml: 'mashinaviy o‘qitish funksiyalari: sigmoida, softplus, logistik va kvadratik yo‘qotishlar' },
@@ -969,6 +1001,22 @@
       status: { new: 'yechilmagan', tried: 'urinishlar bor', solved: 'yechilgan', shown: 'yechim ko‘rilgan' },
       taskDeriv: (f, v) => '$' + f + "'(" + v + ')$ hosilani toping.',
       taskPartial: (f, v) => '$\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ xususiy hosilani toping.',
+      total: {
+        kind: 'To‘liq differensial',
+        prompt: 'ikki yoki uch o‘zgaruvchili funksiyaning barcha xususiy hosilalarini (har bir o‘zgaruvchi bo‘yicha), gradiyentini va to‘liq differensialini topish (mashinaviy o‘qitishdagidek: L(w, b))',
+        task: (f, args) => 'Barcha o‘zgaruvchilar bo‘yicha xususiy hosilalarni ($' + args.map((a) => '\\dfrac{\\partial ' + f + '}{\\partial ' + a + '}').join(',\\ ') + '$), $\\nabla ' + f + '$ gradiyentni va $d' + f + '$ to‘liq differensialni toping.',
+        tabs: 'Xususiy hosilalar', tabTitle: (d, st) => d + ' ni topish · ' + st,
+        sumTitle: 'To‘liq differensial', gradL: 'Gradiyent', dfL: 'To‘liq differensial',
+        general: 'To‘liq differensial xususiy hosilalardan yig‘iladi: har biri o‘z o‘zgaruvchisining orttirmasiga ko‘paytiriladi.',
+        wait: (n, k) => n + ' tadan ' + k + ' tasi topildi: barcha xususiy hosilalar topilgach, to‘liq differensial yig‘iladi.',
+        done: 'Barcha xususiy hosilalar topildi — gradiyent va to‘liq differensial yig‘ildi.',
+        partNext: (d) => 'Keyingisi: ' + d, partNextTitle: 'Shu misolning keyingi xususiy hosilasiga o‘tish',
+        partNow: (d) => 'Hozir: ' + d + ' ni toping. Qolgan o‘zgaruvchilar — o‘zgarmas.',
+        missing: (a) => a + ' bo‘yicha xususiy hosila yo‘q (partials da wrt = «' + a + '» yozuvi kerak)',
+        args: 'kind = total uchun funksiyaning 2 yoki 3 ta o‘zgaruvchisi bo‘lishi kerak',
+        ctx: (f, list, now) => 'Bu to‘liq differensialga misol: o‘quvchi ' + f + ' ning barcha o‘zgaruvchilar bo‘yicha xususiy hosilalarini, keyin gradiyent va $d' + f + '$ ni topadi. Qismlar holati: ' + list + '. Hozir o‘quvchi ' + now + ' ustida ishlayapti; quyidagi namuna — shu qism uchun.',
+        printPart: (d) => 'Xususiy hosila ' + d, printSum: 'Gradiyent va to‘liq differensial',
+      },
       taskValue1: (f, v, pt) => '$' + pt + '$ nuqtada $' + f + "'(" + v + ')$ hosila qiymatini toping.',
       taskValueN: (f, v, pt) => '$' + pt + '$ nuqtada $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ qiymatini toping.',
       inputPh: 'masalan, 15(3x+1)^4', inputPhValue: 'son: 3/4, 2sqrt(2), 0,75', check: 'Tekshirish', preview: 'Siz kiritdingiz:', inputLabel: 'Javobingiz',
@@ -1435,6 +1483,7 @@
       '',
       'Поля каждого примера:',
       '- level — 1, 2 или 3 (простой, средний, сложный); kind — derivative (найти производную), value (значение производной в точке) или partial (частная производная функции двух переменных).',
+      '- kind = total (полный дифференциал): функция двух или трёх переменных; ученик находит частные производные по ВСЕМ переменным, затем градиент и полный дифференциал. partials — по одной записи на КАЖДУЮ переменную из args в том же порядке: wrt — переменная, answer, layers, hints, solution, mistakes — как у обычной частной производной по этой переменной (типичная ошибка wrongVar — производная по другой переменной). Верхние wrt, answer, layers, hints, solution, mistakes заполните так же, как первую запись partials. В остальных форматах partials — пустой список.',
       '- title — короткое название приёма, 3–6 слов, без ответа.',
       '- fn: name — имя функции (f, g, h, L…); args — её переменные по порядку (одна латинская буква, можно с цифрой; не e); tex — правая часть в LaTeX без «f(x) =»; expr — та же правая часть в синтаксисе тренажёра.',
       '- wrt — переменная, по которой дифференцируем; для derivative — единственная переменная из args.',
@@ -1456,6 +1505,7 @@
       '',
       'Fields of each problem:',
       '- level is 1, 2 or 3 (easy, medium, hard); kind is derivative (find the derivative), value (the derivative’s value at a point) or partial (a partial derivative of a function of two variables).',
+      '- kind = total (total differential): a function of two or three variables; the student finds the partial derivatives with respect to ALL variables, then the gradient and the total differential. partials holds one entry for EACH variable in args, in the same order: wrt is the variable; answer, layers, hints, solution, mistakes are as for an ordinary partial derivative with respect to that variable (the typical mistake wrongVar is the derivative with respect to another variable). Fill the top-level wrt, answer, layers, hints, solution, mistakes the same as the first entry of partials. For other formats partials is an empty list.',
       '- title: a short name of the technique, 3–6 words, without the answer.',
       '- fn: name is the function’s name (f, g, h, L…); args are its variables in order (one Latin letter, optionally with a digit; not e); tex is the right-hand side in LaTeX without “f(x) =”; expr is the same right-hand side in the practice syntax.',
       '- wrt is the variable of differentiation; for derivative it is the only variable in args.',
@@ -1477,6 +1527,7 @@
       '',
       'Har bir misol maydonlari:',
       '- level — 1, 2 yoki 3 (oddiy, o‘rta, murakkab); kind — derivative (hosilani topish), value (nuqtadagi hosila qiymati) yoki partial (ikki o‘zgaruvchili funksiyaning xususiy hosilasi).',
+      '- kind = total (to‘liq differensial): ikki yoki uch o‘zgaruvchili funksiya; o‘quvchi BARCHA o‘zgaruvchilar bo‘yicha xususiy hosilalarni, keyin gradiyent va to‘liq differensialni topadi. partials — args dagi HAR BIR o‘zgaruvchi uchun bitta yozuv, o‘sha tartibda: wrt — o‘zgaruvchi; answer, layers, hints, solution, mistakes — shu o‘zgaruvchi bo‘yicha oddiy xususiy hosiladagidek (wrongVar odatiy xatosi — boshqa o‘zgaruvchi bo‘yicha hosila). Yuqoridagi wrt, answer, layers, hints, solution, mistakes ni partials ning birinchi yozuvi kabi to‘ldiring. Boshqa formatlarda partials — bo‘sh ro‘yxat.',
       '- title — usulning qisqa nomi, 3–6 so‘z, javobsiz.',
       '- fn: name — funksiya nomi (f, g, h, L…); args — uning o‘zgaruvchilari tartib bilan (bitta lotin harfi, raqam bilan bo‘lishi mumkin; e emas); tex — o‘ng tomoni LaTeX da, «f(x) =»siz; expr — o‘sha o‘ng tomon mashq sintaksisida.',
       '- wrt — differensiallanadigan o‘zgaruvchi; derivative uchun — args dagi yagona o‘zgaruvchi.',
@@ -1503,7 +1554,7 @@
       type: 'array',
       items: obj({
         level: { type: 'integer', enum: [1, 2, 3] },
-        kind: { type: 'string', enum: ['derivative', 'value', 'partial'] },
+        kind: { type: 'string', enum: ['derivative', 'value', 'partial', 'total'] },
         title: str,
         note: str,
         fn: obj({ name: str, args: { type: 'array', items: str }, tex: str, expr: str }),
@@ -1515,6 +1566,17 @@
         hints: { type: 'array', items: str },
         solution: str,
         mistakes: { type: 'array', items: obj({ expr: str, code: { type: 'string', enum: MISTAKE_CODES }, text: str }) },
+        partials: {
+          type: 'array',
+          items: obj({
+            wrt: str,
+            answer: obj({ tex: str, expr: str }),
+            layers: { type: 'array', items: obj({ tex: str, dtex: str }) },
+            hints: { type: 'array', items: str },
+            solution: str,
+            mistakes: { type: 'array', items: obj({ expr: str, code: { type: 'string', enum: MISTAKE_CODES }, text: str }) },
+          }),
+        },
       }),
     },
   });
@@ -1523,7 +1585,7 @@
    * Чистая логика
    * ================================================================================= */
   const E = () => MC.expr;
-  const KINDS = ['derivative', 'value', 'partial'];
+  const KINDS = ['derivative', 'value', 'partial', 'total'];
   const TOPICS = ['power', 'trig', 'explog', 'inverse', 'ml'];
   const COUNTS = [1, 3, 5];
   const DEFAULT_ORDER = { level: 1, kinds: ['derivative'], topics: [], count: 3, mode: 'train', wishes: '', custom: null };
@@ -1716,6 +1778,7 @@
    * производная answer.expr численно совпадает с производной fn.expr, область задана разумно.
    */
   function validate(raw, lang = 'ru', opts = {}) {
+    if (raw && raw.kind === 'total') return validateTotal(raw, lang, opts);
     const R = S(lang).rp;
     const errors = [];
     const p = raw || {};
@@ -1817,6 +1880,176 @@
     return { ok: true, problem, errors: [] };
   }
 
+  /* ------------- полный дифференциал: пример из частей — по одной частной производной на переменную ------------- */
+  const PART_FIELDS = ['wrt', 'answer', 'layers', 'hints', 'solution', 'mistakes'];
+  const newSt = () => ({ status: 'new', attempts: 0, wrong: 0, hints: 0, layers: false, solution: false, draft: '', input: '' });
+
+  /**
+   * Пример «полный дифференциал» (kind = total): каждая частная производная проверяется как обычный пример
+   * kind = partial. Ответ — тот же {ok, problem, errors}; у problem — parts: [{wrt, answer, layers, hints, solution, mistakes}]
+   * в порядке fn.args, а верхние wrt, answer… — как у первой части (так пример читается и там, где о частях не знают).
+   */
+  function validateTotal(raw, lang = 'ru', opts = {}) {
+    const Z = S(lang).total;
+    const p = raw || {};
+    const args = Array.isArray(p.fn && p.fn.args) ? p.fn.args.map((a) => clean(a, 8)).filter(Boolean) : [];
+    const errors = [];
+    if (args.length < 2 || args.length > 3) return { ok: false, errors: ['fn.args: ' + Z.args] };
+    const list = Array.isArray(p.partials) ? p.partials : [];
+    const parts = [];
+    for (const a of args) {
+      let q = list.find((x) => x && clean(x.wrt, 8) === a);
+      if (!q && clean(p.wrt, 8) === a && p.answer) q = p;
+      if (!q) {
+        errors.push('partials: ' + Z.missing(a));
+        continue;
+      }
+      const one = Object.assign({}, p, { kind: 'partial', wrt: a, partials: undefined });
+      for (const k of PART_FIELDS.slice(1)) one[k] = q[k];
+      const r = validate(one, lang, opts);
+      if (r.ok) parts.push(r.problem);
+      else r.errors.forEach((e) => errors.push('partials[' + a + '].' + e));
+    }
+    if (errors.length) return { ok: false, errors };
+    const problem = Object.assign({}, parts[0], { kind: 'total', parts: parts.map((q) => Object.fromEntries(PART_FIELDS.map((k) => [k, q[k]]))) });
+    return { ok: true, problem, errors: [] };
+  }
+
+  const isTotal = (p) => !!p && p.kind === 'total' && Array.isArray(p.parts) && p.parts.length > 1;
+  const partIndex = (p) => {
+    const k = Number(p && p.st && p.st.part);
+    return isTotal(p) && Number.isInteger(k) && k >= 0 && k < p.parts.length ? k : 0;
+  };
+
+  /**
+   * Часть k примера «полный дифференциал» как обычный пример kind = partial: тот же объект условия, свои
+   * эталон и ход решения (st — общий объект части: всё, что ученик делает в карточке, сохраняется в части).
+   */
+  function partView(p, k = partIndex(p)) {
+    const q = p.parts[k];
+    if (!q.st) q.st = newSt();
+    const v = Object.assign({}, p, { kind: 'partial', id: p.id + ':' + q.wrt, st: q.st, total: p, part: k });
+    for (const f of PART_FIELDS) v[f] = q[f];
+    delete v.parts;
+    return v;
+  }
+
+  /**
+   * Статус примера «полный дифференциал» по его частям: все решены — решён (звёзды — наименьшие из частей),
+   * все решены или разобраны — разобран, хоть одна начата — «есть попытки». Для итогов серии складываются
+   * подсказки, ошибки и их виды. Ответ — новый статус, если он изменился, иначе null.
+   */
+  function syncTotal(p) {
+    if (!isTotal(p)) return null;
+    const st = p.st || (p.st = newSt());
+    const ss = p.parts.map((q) => q.st || { status: 'new' });
+    const was = st.status;
+    const has = (x) => ss.some((s) => s.status === x);
+    if (ss.every((s) => s.status === 'solved')) st.status = 'solved';
+    else if (ss.every((s) => s.status === 'solved' || s.status === 'shown')) st.status = 'shown';
+    else if (has('tried') || has('solved') || has('shown')) st.status = 'tried';
+    else if (has('answered')) st.status = 'answered';
+    else st.status = 'new';
+    st.solution = st.status === 'shown';
+    if (st.status === 'solved') st.stars = Math.min(...ss.map((s) => starsFor(s)));
+    else delete st.stars;
+    st.hints = ss.reduce((n, s) => n + (s.hints || 0), 0);
+    st.wrong = ss.reduce((n, s) => n + (s.wrong || 0), 0);
+    st.attempts = ss.reduce((n, s) => n + (s.attempts || 0), 0);
+    st.layers = ss.some((s) => !!s.layers);
+    const cats = {};
+    ss.forEach((s) => Object.entries(s.cats || {}).forEach(([c, n]) => (cats[c] = (cats[c] || 0) + n)));
+    if (Object.keys(cats).length) st.cats = cats;
+    else delete st.cats;
+    if (ss.every((s) => String(s.examInput || '').trim())) st.examInput = ss.map((s) => s.examInput.trim()).join(' | ');
+    else delete st.examInput;
+    return st.status !== was ? st.status : null;
+  }
+
+  /** Решить заново: пример и все его части. Ответ — функция «Отменить». */
+  function retryProblem(p) {
+    const before = { st: p.st, parts: isTotal(p) ? p.parts.map((q) => q.st) : null };
+    p.st = retryState(p.st);
+    if (isTotal(p)) {
+      p.st.part = 0;
+      p.parts.forEach((q) => (q.st = retryState(q.st)));
+    }
+    return () => {
+      p.st = before.st;
+      if (before.parts) p.parts.forEach((q, k) => (q.st = before.parts[k]));
+    };
+  }
+
+  /** TeX множителя при dx: в скобках, если в нём есть сложение или вычитание на верхнем уровне. */
+  function coefTex(tex) {
+    const t = String(tex || '').trim();
+    let depth = 0;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (c === '{' || c === '(' || c === '[') depth++;
+      else if (c === '}' || c === ')' || c === ']') depth--;
+      else if (depth === 0 && i > 0 && (c === '+' || c === '-')) return { tex: '\\left(' + t + '\\right)', neg: false };
+      else if (t.startsWith('\\left', i)) {
+        // \left( … \right) — одна скобка
+        const j = t.indexOf('(', i);
+        if (j > 0) {
+          depth++;
+          i = j;
+        }
+      } else if (t.startsWith('\\right', i)) {
+        const j = t.indexOf(')', i);
+        if (j > 0) {
+          depth--;
+          i = j;
+        }
+      }
+    }
+    if (t === '1') return { tex: '', neg: false };
+    if (t === '-1') return { tex: '', neg: true };
+    if (t.startsWith('-')) return { tex: t.slice(1).trim(), neg: true };
+    return { tex: t, neg: false };
+  }
+
+  /**
+   * Градиент и полный дифференциал примера kind = total. known(k) — найдена ли часть k (иначе на её месте ▢).
+   * Ответ: {general — df = ∂f/∂x dx + …, grad — ∇f = (…), df — df = … dx + …, found, n}.
+   */
+  function totalTex(p, lang = 'ru', known = (k) => ['solved', 'shown'].includes(((p.parts[k] || {}).st || {}).status)) {
+    const n = p.fn.name;
+    const args = p.fn.args;
+    const sep = lang === 'en' ? ',\\ ' : ';\\ ';
+    const d = (a) => '\\dfrac{\\partial ' + n + '}{\\partial ' + a + '}';
+    const box = '\\boxed{\\phantom{0}}';
+    let found = 0;
+    const coefs = p.parts.map((q, k) => {
+      if (!known(k)) return null;
+      found++;
+      return q.answer.tex;
+    });
+    const general = 'd' + n + ' = ' + args.map((a) => d(a) + '\\,d' + a).join(' + ');
+    const grad = '\\nabla ' + n + ' = \\left(' + coefs.map((c) => (c == null ? box : c)).join(sep) + '\\right)';
+    let df = 'd' + n + ' = ';
+    coefs.forEach((c, k) => {
+      const a = args[k];
+      if (c == null) {
+        df += (k ? ' + ' : '') + box + '\\,d' + a;
+        return;
+      }
+      const ct = coefTex(c);
+      df += (ct.neg ? (k ? ' - ' : '-') : k ? ' + ' : '') + (ct.tex ? ct.tex + '\\,' : '') + 'd' + a;
+    });
+    return { general, grad, df, found, n: p.parts.length };
+  }
+
+  /** Строка состояния частей для наставника. */
+  function totalCtx(p, lang = 'ru') {
+    const L = S(lang);
+    const n = p.fn.name;
+    const d = (a) => '$\\dfrac{\\partial ' + n + '}{\\partial ' + a + '}$';
+    const list = p.parts.map((q) => d(q.wrt) + ' — ' + (L.status[(q.st && q.st.status) || 'new'] || L.flow.answered)).join('; ');
+    return L.total.ctx(n, list, d(p.parts[partIndex(p)].wrt));
+  }
+
   /** Текст запроса (то, что ученик может править) из настроек заказа. */
   function buildRequest(order, lang = 'ru', recent = []) {
     const L = S(lang);
@@ -1828,7 +2061,7 @@
       count: o.count || 3,
       levelName: lv.name.toLowerCase(),
       levelPrompt: lv.prompt,
-      kinds: kinds.map((k) => L.kindsPrompt[k]).join('; '),
+      kinds: kinds.map((k) => L.kindsPrompt[k] || L.total.prompt).join('; '),
       kindsN: kinds.length,
       topics: topics.map((t) => L.topicsPrompt[t]).join(', '),
       recent: recent.slice(0, 12).join('; '),
@@ -1926,6 +2159,7 @@
   /** Оценка за пример: 3 — с первой попытки без подсказок; решение показано — 0. */
   function starsFor(st) {
     if (!st || st.status !== 'solved') return 0;
+    if (st.stars) return Math.max(1, Math.min(3, st.stars)); // полный дифференциал: наименьшая из звёзд частей
     // подсказка к звену цепочки — та же помощь, что «Звенья цепочки»; открытый ответ звена — ещё звезда
     const help = st.help || {};
     const hf = st.helpFree || {};
@@ -1957,7 +2191,8 @@
     if (p.kind === 'value') {
       const pt = p.point.length === 1 ? p.point[0].name + ' = ' + p.point[0].tex : '(' + p.point.map((q) => q.name).join(sep) + ') = (' + p.point.map((q) => q.tex).join(sep) + ')';
       task = p.fn.args.length > 1 ? L.taskValueN(n, p.wrt, pt) : L.taskValue1(n, p.wrt, pt);
-    } else if (p.kind === 'partial' || p.fn.args.length > 1) task = L.taskPartial(n, p.wrt);
+    } else if (p.kind === 'total') task = L.total.task(n, p.fn.args);
+    else if (p.kind === 'partial' || p.fn.args.length > 1) task = L.taskPartial(n, p.wrt);
     else task = L.taskDeriv(n, p.wrt);
     return { formula: lhs + ' = ' + p.fn.tex, task };
   }
@@ -1983,20 +2218,24 @@
     const L = S(lang);
     const i = list.findIndex((p) => p.id === cur);
     if (i < 0) return L.ctxNone;
-    const p = list[i];
+    let p = list[i];
+    // полный дифференциал: наставник видит всё задание и часть, которую ученик решает сейчас
+    const total = isTotal(p) ? p : null;
+    if (total) p = partView(total);
     const st = p.st || {};
-    const s = statement(p, lang);
+    const s = statement(total || p, lang);
     if (p.exam && !p.examDone) {
       return [
-        L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[p.kind], p.source === 'bank' ? L.srcBank : L.srcAi),
+        L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[total ? 'total' : p.kind], p.source === 'bank' ? L.srcBank : L.srcAi),
         L.ctxStatement + ' $' + s.formula + '$. ' + s.task,
         '',
         L.flow.ctxExam,
       ].join('\n');
     }
     const lines = [
-      L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[p.kind], p.source === 'bank' ? L.srcBank : L.srcAi) + (p.title ? ' «' + p.title + '»' : ''),
+      L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[total ? 'total' : p.kind], p.source === 'bank' ? L.srcBank : L.srcAi) + (p.title ? ' «' + p.title + '»' : ''),
       L.ctxStatement + ' $' + s.formula + '$. ' + s.task + (p.note ? ' ' + p.note : ''),
+      ...(total ? [totalCtx(total, lang)] : []),
       '',
       L.ctxRef,
       L.ctxAnswer + ' $' + answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang) + ' ' + p.answer.tex + '$' + (p.kind === 'value' ? '; ' + L.ctxValue + ' ' + fmtNum(p.value, lang, 6) : ''),
@@ -4192,31 +4431,41 @@
   function gradeExam(list, lang = 'ru', now = Date.now()) {
     let right = 0;
     const cats = {};
-    for (const p of list) {
-      const st = p.st || (p.st = { status: 'new', attempts: 0, wrong: 0, hints: 0 });
-      const input = String(st.examInput || '').trim();
-      const res = input ? checkAnswer(p, input, lang) : null;
-      const ok = !!res && (res.status === 'correct' || res.status === 'approx');
-      st.exam = { input, ok };
-      st.attempts = input ? 1 : 0;
-      if (input) {
-        st.last = { input, ok };
-        st.history = [{ input, ok }];
-      }
-      if (ok) {
-        st.status = 'solved';
-        right++;
-      } else {
-        st.status = 'shown';
-        st.solution = true;
-        st.wrong = input ? 1 : 0;
-        const c = mistakeCat(res);
-        if (c) {
-          st.cats = { [c]: 1 };
-          cats[c] = (cats[c] || 0) + 1;
+    for (const item of list) {
+      // полный дифференциал: каждая частная производная проверяется отдельно, пример верен, если верны все
+      const pieces = isTotal(item) ? item.parts.map((q, k) => partView(item, k)) : [item];
+      let allOk = true;
+      for (const p of pieces) {
+        const st = p.st || (p.st = { status: 'new', attempts: 0, wrong: 0, hints: 0 });
+        const input = String(st.examInput || '').trim();
+        const res = input ? checkAnswer(p, input, lang) : null;
+        const ok = !!res && (res.status === 'correct' || res.status === 'approx');
+        st.exam = { input, ok };
+        st.attempts = input ? 1 : 0;
+        if (input) {
+          st.last = { input, ok };
+          st.history = [{ input, ok }];
+        }
+        if (ok) {
+          st.status = 'solved';
+        } else {
+          allOk = false;
+          st.status = 'shown';
+          st.solution = true;
+          st.wrong = input ? 1 : 0;
+          const c = mistakeCat(res);
+          if (c) {
+            st.cats = { [c]: 1 };
+            cats[c] = (cats[c] || 0) + 1;
+          }
         }
       }
-      p.examDone = now;
+      if (isTotal(item)) {
+        syncTotal(item);
+        item.st.exam = { input: item.st.examInput || '', ok: allOk };
+      }
+      if (allOk) right++;
+      item.examDone = now;
     }
     const start = Math.min(...list.map((p) => p.examStart || now));
     return { right, total: list.length, ms: now - start, cats };
@@ -4253,6 +4502,7 @@
     if (p.source === 'bank' && p.key) return { bank: p.key };
     const raw = {};
     for (const k of ['level', 'kind', 'title', 'note', 'fn', 'wrt', 'vars', 'point', 'answer', 'layers', 'hints', 'solution', 'mistakes']) if (p[k] != null && p[k] !== '') raw[k] = p[k];
+    if (isTotal(p)) raw.partials = p.parts.map((q) => Object.fromEntries(PART_FIELDS.map((k) => [k, q[k]])));
     return raw;
   }
   const toB64 = (str) => {
@@ -4317,6 +4567,7 @@
       const m = {};
       for (const k of ['batch', 'exam', 'examStart', 'examDone', 'shared', 'at']) if (p[k] != null) m[k] = p[k];
       if (p.st) m.st = p.st;
+      if (isTotal(p)) m.partSt = p.parts.map((q) => q.st || null);
       return m;
     };
     return {
@@ -4343,6 +4594,8 @@
     const out = { status: STATUSES.includes(s.status) ? s.status : 'new' };
     for (const k of ['attempts', 'wrong', 'hints']) out[k] = count(s[k]);
     if (count(s.retry)) out.retry = count(s.retry);
+    if (count(s.part)) out.part = Math.min(2, count(s.part));
+    if (count(s.stars)) out.stars = Math.min(3, count(s.stars));
     for (const k of ['layers', 'solution']) out[k] = !!s[k];
     for (const k of ['draft', 'input']) out[k] = clip(s[k], 4000);
     if (typeof s.examInput === 'string') out.examInput = clip(s.examInput, 4000);
@@ -4429,6 +4682,10 @@
       for (const f of ['exam', 'examDone', 'shared']) if (raw[f] === true) p[f] = true;
       const st = cleanSt(raw.st);
       if (st) p.st = st;
+      if (isTotal(p) && Array.isArray(raw.partSt)) {
+        p.parts = p.parts.map((q, j) => Object.assign({}, q, cleanSt(raw.partSt[j]) ? { st: cleanSt(raw.partSt[j]) } : {}));
+        syncTotal(p);
+      }
       if (k === d.cur) cur = id;
       problems.push(p);
     });
@@ -4448,7 +4705,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -4887,41 +5144,56 @@
    * звена отметка (st.chain.kept), в поле ответа — верный ответ; пример считается разобранным, как после «Показать
    * решение». Отменить можно 15 секунд.
    */
-  function solveWhole(p) {
-    const st = stOf(p);
+  function solveWhole(target) {
     const W = T.work;
-    const links = isObj(st.chain) && Array.isArray(st.chain.links) ? st.chain.links : [];
-    const sol = solveAll(p, links, lang);
-    if (!sol) {
+    // полный дифференциал: решаются все частные производные примера
+    const pieces = isTotal(target) ? target.parts.map((q, k) => partView(target, k)) : [target];
+    const plans = pieces.map((p) => {
+      const st = stOf(p);
+      const links = isObj(st.chain) && Array.isArray(st.chain.links) ? st.chain.links : [];
+      return solveAll(p, links, lang);
+    });
+    if (!isTotal(target) && !plans[0]) {
       showMessage('bad', icon('alert'), H('span', null, W.solveAllNone));
       return;
     }
-    const before = JSON.parse(JSON.stringify(st));
+    const befores = pieces.map((p) => JSON.parse(JSON.stringify(stOf(p))));
+    const totalBefore = isTotal(target) ? JSON.parse(JSON.stringify(stOf(target))) : null;
     const prefs = store.prefs;
     const prefsBefore = { chainMode: prefs.chainMode, tab: prefs.tab, work: prefs.work };
     const statsBefore = { shown: store.stats.shown, streak: store.stats.streak };
     const local = (t) => (lang === 'en' ? t : String(t).replace(/(\d)\.(\d)/g, '$1,$2'));
-    st.chain = Object.assign({}, isObj(st.chain) ? st.chain : {}, {
-      links: sol.links.map((l) => ({ e: local(l.e), d: local(l.d) })),
-      kept: sol.kept.map((x) => ({ e: !!x.e, d: !!x.d })),
+    pieces.forEach((p, k) => {
+      const st = stOf(p);
+      const sol = plans[k];
+      if (sol) {
+        st.chain = Object.assign({}, isObj(st.chain) ? st.chain : {}, {
+          links: sol.links.map((l) => ({ e: local(l.e), d: local(l.d) })),
+          kept: sol.kept.map((x) => ({ e: !!x.e, d: !!x.d })),
+        });
+        st.input = local(sol.answer);
+      } else if (st.status !== 'solved') st.input = local(p.answer.expr);
+      if (st.status !== 'solved' && !st.solution) {
+        st.status = 'shown';
+        if (!p.total) store.stats.shown = (store.stats.shown || 0) + 1;
+        store.stats.streak = 0;
+      }
+      if (st.status !== 'solved') st.solution = true;
     });
-    st.input = local(sol.answer);
-    if (st.status !== 'solved' && !st.solution) {
-      st.status = 'shown';
-      store.stats.shown = (store.stats.shown || 0) + 1;
-      store.stats.streak = 0;
-    }
-    if (st.status !== 'solved') st.solution = true;
-    Object.assign(prefs, { chainMode: 'guided', tab: 'chain', work: true });
+    if (plans.some(Boolean)) Object.assign(prefs, { chainMode: 'guided', tab: 'chain', work: true });
     const redraw = () => {
       save();
       renderStats();
       renderStrip();
-      if (cur() === p) ui.problem.replaceChildren(problemCard(p));
+      if (cur() === target) renderSolve();
     };
     redraw();
     offerUndo(W.solveAllDone, () => {
-      p.st = before;
+      pieces.forEach((p, k) => {
+        if (p.total) p.total.parts[p.part].st = befores[k];
+        else p.st = befores[k];
+      });
+      if (totalBefore) target.st = totalBefore;
       Object.assign(prefs, prefsBefore);
       Object.assign(store.stats, statsBefore);
       redraw();
@@ -5043,7 +5315,30 @@
     renderSolve();
   }
 
+  /** Полный дифференциал: статус примера — по его частям; решён или разобран целиком — в счёт (один раз). */
+  function syncTotals() {
+    for (const p of store.problems) {
+      const now = syncTotal(p);
+      if (now === 'solved') {
+        if (!p.st.retry) store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
+        countSolved(1);
+        save();
+      } else if (now === 'shown') {
+        store.stats.shown = (store.stats.shown || 0) + 1;
+        save();
+      }
+    }
+  }
+
+  /** Переключить часть примера «полный дифференциал». */
+  function goPart(p, k) {
+    stOf(p).part = k;
+    save();
+    renderSolve(true);
+  }
+
   function renderStrip() {
+    syncTotals();
     const list = store.problems;
     ui.strip.hidden = !list.length;
     ui.strip.replaceChildren(
@@ -5078,14 +5373,14 @@
         if (!due.length) return null;
         const r = H('button', { type: 'button', class: 'tr-link tr-review', title: F.reviewTitle }, icon('reset'), F.review(due.length));
         r.addEventListener('click', () => {
-          const snap = { sts: due.map((p) => [p, p.st]), cur: store.cur };
-          due.forEach((p) => (p.st = retryState(p.st)));
+          const snap = { cur: store.cur };
+          const undo = due.map((p) => retryProblem(p));
           store.cur = due[0].id;
           save();
           renderStats();
           renderSolve(true);
           offerUndo(F.reviewed(due.length), () => {
-            snap.sts.forEach(([p, st]) => (p.st = st));
+            undo.forEach((u) => u());
             store.cur = snap.cur;
             save();
             renderSolve();
@@ -5169,7 +5464,7 @@
       ui.problem.replaceChildren(H('div', { class: 'tr-empty' }, H('span', { class: 'glyph', 'aria-hidden': 'true' }, '∂'), H('strong', null, T.emptyTitle), H('p', null, T.emptyText), bank));
       return;
     }
-    ui.problem.replaceChildren(problemCard(p));
+    ui.problem.replaceChildren(problemCard(isTotal(p) ? partView(p) : p));
     if (focus) {
       const input = ui.problem.querySelector('.tr-panel:not([hidden]) .tr-field') || ui.problem.querySelector('.tr-input');
       ui.problem.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -5180,7 +5475,9 @@
   function problemCard(p) {
     const st = stOf(p);
     const i = curIndex();
-    const s = statement(p, lang);
+    // полный дифференциал: карточка решает одну частную производную (p — часть), условие — всего примера
+    const whole = p.total || null;
+    const s = statement(whole || p, lang);
     const done = st.status === 'solved' || st.solution;
     // контрольная идёт: без подсказок, графика, хода решения и наставника; ответ только записывается
     const exam = !!p.exam && !p.examDone;
@@ -5189,27 +5486,68 @@
     const decimal = lang === 'en' ? '.' : ',';
     const lhsDeriv = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
     const saveSoon = MC.util.debounce(() => save(), 400);
+    const Z = T.total;
+    const partD = (k) => '∂' + p.fn.name + '/∂' + whole.parts[k].wrt;
+    /** Следующая нерешённая частная производная этого примера (по кругу) или −1. */
+    function nextPart() {
+      if (!whole) return -1;
+      const n = whole.parts.length;
+      for (let j = 1; j < n; j++) {
+        const k = (p.part + j) % n;
+        const q = whole.parts[k].st || {};
+        if (exam ? !String(q.examInput || '').trim() : !['solved', 'shown'].includes(q.status)) return k;
+      }
+      return -1;
+    }
+    /** Полный дифференциал: вкладки частных производных и то, что из них собирается (∇f и df). */
+    function totalBlock() {
+      const n = p.fn.name;
+      const tabs = H('div', { class: 'tr-total-tabs', role: 'tablist', 'aria-label': Z.tabs }, whole.parts.map((q, k) => {
+        const qs = q.st || {};
+        const mark = exam ? (String(qs.examInput || '').trim() ? 'answered' : 'new') : qs.status || 'new';
+        const b = H('button', { type: 'button', role: 'tab', class: 'tr-total-tab', 'data-status': mark, 'aria-selected': String(k === p.part),
+          title: Z.tabTitle('∂' + n + '/∂' + q.wrt, T.status[mark] || F.answered) },
+        texNode('\\dfrac{\\partial ' + n + '}{\\partial ' + q.wrt + '}'),
+        mark === 'solved' ? icon('check') : mark === 'shown' ? icon('book') : mark === 'answered' || mark === 'tried' ? H('i', { class: 'tr-total-dot', 'aria-hidden': 'true' }) : null);
+        b.addEventListener('click', () => k !== p.part && goPart(whole, k));
+        return b;
+      }));
+      const tt = totalTex(whole, lang, exam ? () => false : undefined);
+      const all = tt.found === tt.n;
+      return H('section', { class: 'tr-total' + (all ? ' done' : ''), 'aria-label': Z.sumTitle },
+        tabs,
+        mathText('p', { class: 'tr-total-now' }, Z.partNow('$\\dfrac{\\partial ' + n + '}{\\partial ' + p.wrt + '}$')),
+        H('div', { class: 'tr-total-sum' },
+          H('span', { class: 'tr-reveal-h' }, Z.sumTitle),
+          H('div', { class: 'tr-total-eq' }, texNode(tt.general, true)),
+          H('p', { class: 'tr-note-small' }, Z.general),
+          H('div', { class: 'tr-total-eq' }, H('span', { class: 'tr-total-l' }, Z.gradL), texNode(tt.grad, true)),
+          H('div', { class: 'tr-total-eq' }, H('span', { class: 'tr-total-l' }, Z.dfL), texNode(tt.df, true)),
+          exam ? null : H('p', { class: 'tr-note-small' + (all ? ' ok' : '') }, all ? Z.done : Z.wait(tt.n, tt.found))));
+    }
 
     // заголовок
-    const stars = st.status === 'solved' ? H('span', { class: 'tr-stars', title: T.starsTitle(starsFor(st)), 'aria-label': T.starsTitle(starsFor(st)) }, [1, 2, 3].map((k) => H('i', { class: k <= starsFor(st) ? 'on' : null }, '★'))) : null;
+    // полный дифференциал: в шапке — звёзды и статус всего примера, а не части
+    const hst = whole ? stOf(whole) : st;
+    const stars = hst.status === 'solved' ? H('span', { class: 'tr-stars', title: T.starsTitle(starsFor(hst)), 'aria-label': T.starsTitle(starsFor(hst)) }, [1, 2, 3].map((k) => H('i', { class: k <= starsFor(hst) ? 'on' : null }, '★'))) : null;
     const head = H('div', { class: 'tr-phead' },
       H('span', { class: 'tr-pnum' }, T.problem(i + 1)),
       H('span', { class: 'tr-tag lv' + p.level }, T.levels[p.level - 1].name),
-      H('span', { class: 'tr-tag' }, T.kinds[p.kind]),
+      H('span', { class: 'tr-tag' }, T.kinds[whole ? 'total' : p.kind]),
       H('span', { class: 'tr-tag soft' }, p.shared ? F.srcShared : p.source === 'bank' ? T.srcBank : T.srcAi),
       st.retry ? H('span', { class: 'tr-tag soft' }, F.retryTag(st.retry)) : null,
       p.exam ? H('span', { class: 'tr-tag exam' }, F.modeExam) : null,
       exam ? examTimer(p) : null,
       stars,
-      H('span', { class: 'tr-status', 'data-status': st.status }, T.status[st.status] || F.answered));
+      H('span', { class: 'tr-status', 'data-status': hst.status }, T.status[hst.status] || F.answered));
     const title = p.title ? H('p', { class: 'tr-ptitle' }, p.title) : null;
     const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
     // «Решить весь пример»: тренажёр строит и решает все звенья «Шаблона» и записывает верный ответ
     let solveBar = null;
-    if (!exam && chainPlan(p)) {
+    if (!exam && (whole || chainPlan(p))) {
       const b = MC.ui.button(W.solveAll, { small: true, icon: 'book', title: W.solveAllTitle });
       b.classList.add('tr-solve-all');
-      b.addEventListener('click', () => solveWhole(p));
+      b.addEventListener('click', () => solveWhole(whole || p));
       solveBar = H('div', { class: 'tr-solve-bar' }, b);
     }
 
@@ -6961,10 +7299,11 @@
         if (st.status !== 'solved' && !st.solution) {
           st.status = 'solved';
           // повторное решение не считается вторым решённым примером
-          if (!st.retry) store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
+          // часть полного дифференциала в счёт не идёт: считается весь пример (syncTotals)
+          if (!st.retry && !whole) store.stats.solved[p.level] = (store.stats.solved[p.level] || 0) + 1;
           store.stats.streak = (store.stats.streak || 0) + 1;
           store.stats.best = Math.max(store.stats.best || 0, store.stats.streak);
-          countSolved(1);
+          if (!whole) countSolved(1);
         }
       } else {
         st.wrong = (st.wrong || 0) + 1;
@@ -6997,7 +7336,7 @@
     /** Следующий нерешённый пример после этого (по кругу) или null. */
     function nextOpen() {
       const list = store.problems;
-      const k = list.indexOf(p);
+      const k = list.indexOf(whole || p);
       return list.slice(k + 1).concat(list.slice(0, Math.max(0, k))).find((q) => !['solved', 'shown'].includes(stOf(q).status)) || null;
     }
 
@@ -7007,7 +7346,12 @@
         // «Следующий пример» — прямо под «Верно!», а не под решением; Enter нажимает его
         const nx = nextOpen();
         let go = null;
-        if (nx) {
+        const np = nextPart();
+        if (np >= 0) {
+          go = MC.ui.button(Z.partNext(partD(np)), { small: true, kind: 'primary', icon: 'arrow', title: Z.partNextTitle });
+          go.classList.add('tr-fb-next');
+          go.addEventListener('click', () => goPart(whole, np));
+        } else if (nx) {
           go = MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' });
           go.classList.add('tr-fb-next');
           go.addEventListener('click', () => select(nx.id));
@@ -7127,7 +7471,7 @@
           st.solution = true;
           if (st.status !== 'solved') {
             st.status = 'shown';
-            store.stats.shown = (store.stats.shown || 0) + 1;
+            if (!whole) store.stats.shown = (store.stats.shown || 0) + 1;
             store.stats.streak = 0;
           }
           save();
@@ -7150,9 +7494,14 @@
     next.addEventListener('click', () => i < store.problems.length - 1 && select(store.problems[i + 1].id));
     // после решения — сразу к следующему нерешённому (по кругу)
     const list = store.problems;
-    const open = done ? nextOpen() : null;
-    const goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' }) : null;
+    const npart = done ? nextPart() : -1;
+    const open = done && npart < 0 ? nextOpen() : null;
+    let goNext = open ? MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow', title: W.nextUnsolved + ' (Alt+.)' }) : null;
     if (goNext) goNext.addEventListener('click', () => select(open.id));
+    if (npart >= 0) {
+      goNext = MC.ui.button(Z.partNext(partD(npart)), { small: true, kind: 'primary', icon: 'arrow', title: Z.partNextTitle });
+      goNext.addEventListener('click', () => goPart(whole, npart));
+    }
     // похожий пример: то же устройство, другие числа — особенно после ошибки или разбора
     ui.moreBtn = MC.ui.button(F.similar, { small: true, icon: 'plus', title: F.similarTitle });
     ui.moreBtn.disabled = state.busy;
@@ -7161,26 +7510,33 @@
     if (done) {
       retryBtn = MC.ui.button(F.retry, { small: true, icon: 'reset', title: F.retryTitle });
       retryBtn.addEventListener('click', () => {
-        p.st = retryState(st);
+        // полный дифференциал — заново весь пример, со всеми частными производными
+        const undo = retryProblem(whole || p);
         save();
         renderStats();
         renderSolve(true);
         offerUndo(F.retried, () => {
-          p.st = st;
+          undo();
           save();
           renderSolve();
         });
       });
     }
-    const summary = done ? seriesBlock(p) : null;
+    const summary = done && (!whole || stOf(whole).status === 'solved' || stOf(whole).status === 'shown') ? seriesBlock(whole || p) : null;
     let footL = [goNext, ui.moreBtn, retryBtn, tutor];
     if (exam) {
       const mates = list.filter((q) => q.batch === p.batch);
       const left = mates.filter((q) => !stOf(q).examInput);
-      const k = mates.indexOf(p);
+      const k = mates.indexOf(whole || p);
       const nextOpen = mates.slice(k + 1).concat(mates.slice(0, k)).find((q) => !stOf(q).examInput);
-      const toOpen = nextOpen ? MC.ui.button(F.examNext, { small: true, icon: 'arrow', kind: left.length && st.examInput ? 'primary' : null }) : null;
+      const np = nextPart();
+      let toOpen = nextOpen ? MC.ui.button(F.examNext, { small: true, icon: 'arrow', kind: left.length && st.examInput ? 'primary' : null }) : null;
       if (toOpen) toOpen.addEventListener('click', () => select(nextOpen.id));
+      if (np >= 0) {
+        // полный дифференциал: сначала остальные частные производные этого примера
+        toOpen = MC.ui.button(Z.partNext(partD(np)), { small: true, icon: 'arrow', kind: st.examInput ? 'primary' : null, title: Z.partNextTitle });
+        toOpen.addEventListener('click', () => goPart(whole, np));
+      }
       const finish = MC.ui.button(F.examFinish, { small: true, icon: 'check', kind: left.length ? null : 'primary' });
       finish.addEventListener('click', () => finishExam(p, left.length));
       footL = [toOpen, finish];
@@ -7200,7 +7556,7 @@
 
     return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
       H('div', { class: 'tr-mini-wrap' }, mini),
-      head, title, statementEl, solveBar, anim,
+      head, title, statementEl, whole ? totalBlock() : null, solveBar, anim,
       exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : work,
       answerRow, kb, preview, feedback, history,
       ladder, reveal, summary, foot);
@@ -7276,10 +7632,10 @@
       H('span', { class: 'tr-pr-lvl' }, T.levels[p.level - 1].name + ' · ' + T.kinds[p.kind]),
       p.title ? H('span', { class: 'tr-pr-title' }, typeof p.title === 'object' ? p.title[lang] || p.title.ru : p.title) : null);
     const given = (s) => [disp(s.formula), para(s.task, 'tr-pr-task')];
-    const lesson = (p, k) => {
+    // разбор одного примера (без шапки и условия): звенья, производные, сборка, ответ, проверка, ошибки
+    const lessonBody = (p) => {
       const ls = lessonOf(p, lang);
-      const st = p.st || {};
-      const parts = [head(p, k, true), ...given(ls.statement)];
+      const parts = [];
       if (ls.chain) {
         const c = ls.chain;
         parts.push(H('h3', null, P.s1), para(c.intro),
@@ -7313,10 +7669,28 @@
       if (ls.mistakes.length) {
         parts.push(H('h3', null, P.mistakes), H('ul', { class: 'tr-pr-mis' }, ls.mistakes.map((m) => H('li', null, H('span', { class: 'tr-pr-mf' }, tex(ls.lhs.replace(/ =$/, '') + ' \\ne ' + m.tex)), para(m.text)))));
       }
+      return parts;
+    };
+    const mineOf = (st) => {
       const mine = [P.mine(T.status[st.status] || '', st.status === 'solved' ? starsFor(st) : 0)];
       if (st.last && st.last.input) mine.push(' ' + P.mineLast + ' ', H('code', null, st.last.input));
-      parts.push(H('p', { class: 'tr-pr-mine' }, ...mine));
-      return H('section', { class: 'tr-pr-item solved' }, ...parts);
+      return H('p', { class: 'tr-pr-mine' }, ...mine);
+    };
+    const Z = T.total;
+    const lesson = (p, k) => {
+      if (isTotal(p)) {
+        // полный дифференциал: разбор каждой частной производной, затем градиент и df
+        const tt = totalTex(p, lang, () => true);
+        const parts = [head(p, k, true), ...given(statement(p, lang))];
+        p.parts.forEach((q, j) => {
+          const v = partView(p, j);
+          parts.push(H('h3', { class: 'tr-pr-part' }, Z.printPart('∂' + p.fn.name + '/∂' + q.wrt)), ...lessonBody(v));
+        });
+        parts.push(H('h3', { class: 'tr-pr-part' }, Z.printSum), para(Z.general), disp(tt.general), disp(tt.grad),
+          H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)), mineOf(p.st || {}));
+        return H('section', { class: 'tr-pr-item solved' }, ...parts);
+      }
+      return H('section', { class: 'tr-pr-item solved' }, head(p, k, true), ...given(lessonOf(p, lang).statement), ...lessonBody(p), mineOf(p.st || {}));
     };
     const task = (p, k) => {
       const s = statement(p, lang);
@@ -7324,6 +7698,10 @@
         H('div', { class: 'tr-pr-space' }, P.space.map((t, i) => H('div', { class: 'tr-pr-sp' + (i === P.space.length - 1 ? ' last' : '') }, H('span', null, t + ':')))));
     };
     const key = (p, k) => {
+      if (isTotal(p)) {
+        const n = p.fn.name;
+        return H('li', { value: String(k + 1) }, p.parts.map((q) => tex('\\dfrac{\\partial ' + n + '}{\\partial ' + q.wrt + '} = ' + q.answer.tex + ';\\quad ')), tex(totalTex(p, lang, () => true).df));
+      }
       const lhs = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
       return H('li', { value: String(k + 1) }, tex(lhs + ' ' + p.answer.tex + (p.kind === 'value' ? ';\\quad ' + answerLhs(p, lang) + ' ' + texNum(p.value, lang, 4) : '')));
     };
