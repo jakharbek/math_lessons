@@ -283,5 +283,112 @@
       ],
       mistakes: [{ expr: 'e^(-3w)/(1+e^(-3w))', code: 'inner' }, { expr: '3e^(-3w)/(1+e^(-3w))', code: 'sign' }, { expr: '1/(1+e^(-3w))', code: 'stop' }],
     },
+    /* -------------------- полный дифференциал: все частные производные, ∇f и df -------------------- */
+    {
+      key: 'l1-total-square', level: 1, kind: 'total',
+      title: t('Квадрат линейной комбинации', 'The square of a linear combination', 'Chiziqli kombinatsiyaning kvadrati'),
+      fn: { name: 'f', args: ['w', 'b'], tex: '(2w+3b)^2', expr: '(2w+3b)^2' },
+      vars: [{ name: 'w', min: -2, max: 2 }, { name: 'b', min: -2, max: 2 }], point: [],
+      partials: [
+        {
+          wrt: 'w', answer: { tex: '4(2w+3b)', expr: '4(2w+3b)' },
+          layers: [{ tex: 'f = u^2', dtex: '\\dfrac{df}{du} = 2u' }, { tex: 'u = 2w+3b', dtex: '\\dfrac{\\partial u}{\\partial w} = 2' }],
+          mistakes: [{ expr: '2(2w+3b)', code: 'inner' }, { expr: '6(2w+3b)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'b', answer: { tex: '6(2w+3b)', expr: '6(2w+3b)' },
+          layers: [{ tex: 'f = u^2', dtex: '\\dfrac{df}{du} = 2u' }, { tex: 'u = 2w+3b', dtex: '\\dfrac{\\partial u}{\\partial b} = 3' }],
+          mistakes: [{ expr: '2(2w+3b)', code: 'inner' }, { expr: '4(2w+3b)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l2-total-exp', level: 2, kind: 'total',
+      title: t('Экспонента от произведения', 'An exponential of a product', 'Ko‘paytmaning eksponentasi'),
+      fn: { name: 'f', args: ['x', 'y'], tex: 'e^{xy}', expr: 'e^(x y)' },
+      vars: [{ name: 'x', min: -1.5, max: 1.5 }, { name: 'y', min: -1.5, max: 1.5 }], point: [],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: 'y\\,e^{xy}', expr: 'y e^(x y)' },
+          layers: [{ tex: 'f = e^u', dtex: '\\dfrac{df}{du} = e^u' }, { tex: 'u = xy', dtex: '\\dfrac{\\partial u}{\\partial x} = y' }],
+          mistakes: [{ expr: 'e^(x y)', code: 'inner' }, { expr: 'x e^(x y)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: 'x\\,e^{xy}', expr: 'x e^(x y)' },
+          layers: [{ tex: 'f = e^u', dtex: '\\dfrac{df}{du} = e^u' }, { tex: 'u = xy', dtex: '\\dfrac{\\partial u}{\\partial y} = x' }],
+          mistakes: [{ expr: 'e^(x y)', code: 'inner' }, { expr: 'y e^(x y)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l2-total-ln', level: 2, kind: 'total',
+      title: t('Логарифм суммы квадратов', 'The logarithm of a sum of squares', 'Kvadratlar yig‘indisining logarifmi'),
+      fn: { name: 'f', args: ['x', 'y'], tex: '\\ln(x^2+y^2)', expr: 'ln(x^2+y^2)' },
+      vars: [{ name: 'x', min: 0.5, max: 2 }, { name: 'y', min: 0.5, max: 2 }], point: [],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: '\\dfrac{2x}{x^2+y^2}', expr: '2x/(x^2+y^2)' },
+          layers: [{ tex: 'f = \\ln u', dtex: '\\dfrac{df}{du} = \\dfrac{1}{u}' }, { tex: 'u = x^2+y^2', dtex: '\\dfrac{\\partial u}{\\partial x} = 2x' }],
+          mistakes: [{ expr: '1/(x^2+y^2)', code: 'inner' }, { expr: '2y/(x^2+y^2)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: '\\dfrac{2y}{x^2+y^2}', expr: '2y/(x^2+y^2)' },
+          layers: [{ tex: 'f = \\ln u', dtex: '\\dfrac{df}{du} = \\dfrac{1}{u}' }, { tex: 'u = x^2+y^2', dtex: '\\dfrac{\\partial u}{\\partial y} = 2y' }],
+          mistakes: [{ expr: '1/(x^2+y^2)', code: 'inner' }, { expr: '2x/(x^2+y^2)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l3-total-sin3', level: 3, kind: 'total',
+      title: t('Синус от функции трёх переменных', 'The sine of a function of three variables', 'Uch o‘zgaruvchili funksiyaning sinusi'),
+      fn: { name: 'f', args: ['x', 'y', 'z'], tex: '\\sin(xy+z)', expr: 'sin(x y+z)' },
+      vars: [{ name: 'x', min: -1.5, max: 1.5 }, { name: 'y', min: -1.5, max: 1.5 }, { name: 'z', min: -1.5, max: 1.5 }], point: [],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: 'y\\cos(xy+z)', expr: 'y cos(x y+z)' },
+          layers: [{ tex: 'f = \\sin u', dtex: '\\dfrac{df}{du} = \\cos u' }, { tex: 'u = xy+z', dtex: '\\dfrac{\\partial u}{\\partial x} = y' }],
+          mistakes: [{ expr: 'cos(x y+z)', code: 'inner' }, { expr: 'x cos(x y+z)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: 'x\\cos(xy+z)', expr: 'x cos(x y+z)' },
+          layers: [{ tex: 'f = \\sin u', dtex: '\\dfrac{df}{du} = \\cos u' }, { tex: 'u = xy+z', dtex: '\\dfrac{\\partial u}{\\partial y} = x' }],
+          mistakes: [{ expr: 'cos(x y+z)', code: 'inner' }, { expr: 'y cos(x y+z)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'z', answer: { tex: '\\cos(xy+z)', expr: 'cos(x y+z)' },
+          layers: [{ tex: 'f = \\sin u', dtex: '\\dfrac{df}{du} = \\cos u' }, { tex: 'u = xy+z', dtex: '\\dfrac{\\partial u}{\\partial z} = 1' }],
+          mistakes: [{ expr: '-cos(x y+z)', code: 'sign' }, { expr: 'y cos(x y+z)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l3-total-softplus', level: 3, kind: 'total',
+      title: t('Логистическая потеря по весу и сдвигу', 'The logistic loss in the weight and the bias', 'Vazn va siljish bo‘yicha logistik yo‘qotish'),
+      note: t('Потеря логистической регрессии для объекта класса 1 с признаком 2: $L = \\ln(1+e^{-z})$, $z = 2w+b$. Градиент $\\nabla L$ — то, по чему шагает градиентный спуск.',
+        'The logistic-regression loss for a class-1 example with feature 2: $L = \\ln(1+e^{-z})$, $z = 2w+b$. The gradient $\\nabla L$ is what gradient descent steps along.',
+        '1-sinf obyekti uchun belgisi 2 bo‘lgan logistik regressiya yo‘qotishi: $L = \\ln(1+e^{-z})$, $z = 2w+b$. $\\nabla L$ gradiyent — gradiyent tushish shu bo‘yicha qadam tashlaydi.'),
+      fn: { name: 'L', args: ['w', 'b'], tex: '\\ln\\left(1+e^{-(2w+b)}\\right)', expr: 'ln(1+e^(-(2w+b)))' },
+      vars: [{ name: 'w', min: -2, max: 2 }, { name: 'b', min: -2, max: 2 }], point: [],
+      partials: [
+        {
+          wrt: 'w', answer: { tex: '-\\dfrac{2e^{-(2w+b)}}{1+e^{-(2w+b)}}', expr: '-2e^(-(2w+b))/(1+e^(-(2w+b)))' },
+          layers: [
+            { tex: 'L = \\ln v', dtex: '\\dfrac{dL}{dv} = \\dfrac{1}{v}' },
+            { tex: 'v = 1+e^{u}', dtex: '\\dfrac{dv}{du} = e^{u}' },
+            { tex: 'u = -(2w+b)', dtex: '\\dfrac{\\partial u}{\\partial w} = -2' },
+          ],
+          mistakes: [{ expr: '1/(1+e^(-(2w+b)))', code: 'stop' }, { expr: '-e^(-(2w+b))/(1+e^(-(2w+b)))', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'b', answer: { tex: '-\\dfrac{e^{-(2w+b)}}{1+e^{-(2w+b)}}', expr: '-e^(-(2w+b))/(1+e^(-(2w+b)))' },
+          layers: [
+            { tex: 'L = \\ln v', dtex: '\\dfrac{dL}{dv} = \\dfrac{1}{v}' },
+            { tex: 'v = 1+e^{u}', dtex: '\\dfrac{dv}{du} = e^{u}' },
+            { tex: 'u = -(2w+b)', dtex: '\\dfrac{\\partial u}{\\partial b} = -1' },
+          ],
+          mistakes: [{ expr: 'e^(-(2w+b))/(1+e^(-(2w+b)))', code: 'sign' }, { expr: '-2e^(-(2w+b))/(1+e^(-(2w+b)))', code: 'wrongVar' }],
+        },
+      ],
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
