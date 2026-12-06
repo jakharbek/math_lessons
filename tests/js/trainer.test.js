@@ -7,11 +7,12 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/dtable.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/dtable.js', 'trainers/chain-rule/gradient.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const T = MC.trainer.chainRule._pure;
 const BANK = MC.trainerBank['chain-rule'];
 const LANGS = ['ru', 'en', 'uz'];
+const isTot = (b) => ['total', 'gradient', 'differential'].includes(b.kind);
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const sample = () => ({
@@ -33,7 +34,7 @@ test('встроенный набор: все примеры проходят п
     for (const L of LANGS) {
       const r = T.validate(b, L, { source: 'bank', id: 'b-' + b.key });
       assert.ok(r.ok, b.key + ' (' + L + '): ' + (r.errors || []).join('; '));
-      if (b.kind === 'total') b.partials.forEach((q, k) => assert.equal(r.problem.parts[k].mistakes.length, q.mistakes.length, b.key + ' ∂/∂' + q.wrt + ': все ошибки неверны и разбираются'));
+      if (isTot(b)) b.partials.forEach((q, k) => assert.equal(r.problem.parts[k].mistakes.length, q.mistakes.length, b.key + ' ∂/∂' + q.wrt + ': все ошибки неверны и разбираются'));
       else assert.equal(r.problem.mistakes.length, (b.mistakes || []).length, b.key + ': все ошибки неверны и разбираются');
       assert.ok(r.problem.title && !/[а-яё]/i.test(L === 'ru' ? '' : r.problem.title), b.key + ': название ' + L);
     }
@@ -187,10 +188,10 @@ test('программа курса: тренажёр зарегистриров
     assert.equal(s.math, ru.math, L + ': формулы');
     assert.ok(!/[а-яё]/i.test(html), L + ': кириллица на странице');
     assert.match(html, /data-root="\.\.\/\.\.\/\.\.\/"/);
-    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/dtable\.js,\.\.\/\.\.\/\.\.\/assets\/js\/plot3d\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/animviews\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/anim\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/animtotal\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
+    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/dtable\.js,\.\.\/\.\.\/\.\.\/assets\/js\/plot3d\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/animviews\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/anim\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/animtotal\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/gradient\.js,\.\.\/\.\.\/\.\.\/trainers\/chain-rule\/trainer\.js"/);
   }
   // редактор формулы подключён на всех трёх страницах раньше тренажёра
-  assert.match(read(files.ru), /data-scripts="\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,dtable\.js,\.\.\/\.\.\/assets\/js\/plot3d\.js,animviews\.js,anim\.js,animtotal\.js,trainer\.js"/);
+  assert.match(read(files.ru), /data-scripts="\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,dtable\.js,\.\.\/\.\.\/assets\/js\/plot3d\.js,animviews\.js,anim\.js,animtotal\.js,gradient\.js,trainer\.js"/);
   const n = String(BANK.length);
   for (const f of Object.values(files)) assert.ok(read(f).includes(' ' + n + ' '), f + ': число примеров набора — ' + n);
 });
@@ -1441,7 +1442,7 @@ test('полный дифференциал: схема ИИ и запрос з�
 
 test('полный дифференциал: решение в едином виде — общая цепочка, du, df и ответ на трёх языках', () => {
   for (const L of LANGS) {
-    for (const p of T.bankProblems(L).filter((b) => b.kind === 'total')) {
+    for (const p of T.bankProblems(L).filter((b) => isTot(b))) {
       const tl = T.totalLesson(p, L);
       assert.ok(tl.common, p.key + ': у примеров набора цепочка общая');
       assert.ok(tl.md.includes(T.totalTex(p, L, () => true).df), p.key + ' ' + L + ': ответ df');
@@ -1477,7 +1478,7 @@ test('«Решение в формулах»: у каждого примера �
       assert.equal((tex.match(/\\begin\{aligned\}/g) || []).length, eqs.length);
       const last = eqs[eqs.length - 1];
       assert.ok(T.pureTex(last).includes('\\boxed{'), b.key + ': итог в рамке');
-      if (b.kind === 'total') {
+      if (isTot(b)) {
         assert.ok(/^\\nabla /.test(eqs[eqs.length - 2].lhs) && /^d/.test(last.lhs), b.key + ': ∇ и d в конце');
         p.parts.forEach((q) => assert.ok(eqs.some((e) => e.rhs[e.rhs.length - 1] === q.answer.tex.trim()), b.key + ': частная по ' + q.wrt));
       } else if (b.kind === 'value') {
@@ -1490,7 +1491,7 @@ test('«Решение в формулах»: у каждого примера �
       } else assert.equal(last.rhs.slice(-1)[0], p.answer.tex.trim(), b.key + ': ответ');
       // цепочка: звенья в таблице и df/du·du/dx первым шагом
       const ch = T.lessonOf(p, L).chain;
-      if (ch && b.kind !== 'total') {
+      if (ch && !isTot(b)) {
         assert.equal(bl[0].t, 'links');
         assert.equal(bl[0].rows.length, ch.links.length);
         assert.equal(eqs[0].rhs[0], ch.chainTex.trim());
