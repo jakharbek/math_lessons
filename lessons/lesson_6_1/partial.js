@@ -163,6 +163,11 @@
       views: ['3D', '2D', 'Граф'], viewAria: 'Вид рисунка', aria2: 'Карта высот функции сверху: цвет — высота, линии уровня',
       graph: {
         aria: 'Граф вычислений функции', stages: ['Прямой проход', 'Обратный проход', 'Частные производные'], input: 'вход', fixed: 'закреплён',
+        det: {
+          fwd: 'Каждый узел — одно простое действие. Прямой проход идёт от входов $x$ и $y$ к $f$ и считает значение каждого узла — так вычисляется $f(x, y)$.',
+          bwd: 'Обратный проход начинает с $\\partial f/\\partial f = 1$ и идёт назад. Число узла умножается на местную производную ребра — это цепное правило; если от узла к $f$ ведут два пути, вклады складываются.',
+          res: 'На входах остаются $\\partial f/\\partial x$ и $\\partial f/\\partial y$. Один обратный проход даёт сразу все частные производные — так обучаются нейросети (обратное распространение ошибки).',
+        },
         chain: 'Граф собирает f из простых действий: ',
         fwd: 'Прямой проход: каждый узел считает своё значение из входящих — слева направо, от x и y к f.',
         bwd: 'Обратный проход: от f к входам. На ребре — местная производная узла по его входу; по цепному правилу произведения вдоль пути дают ∂f/∂(узел).',
@@ -175,6 +180,14 @@
         kicker: 'Рисунок 2', title: 'Частная производная — наклон среза',
         byX: 'по $x$', byY: 'по $y$',
         stages: ['Поверхность', 'Разрез плоскостью', 'Кривая среза', 'Секущая, $h \\to 0$', 'Касательная', 'Наклон вдоль среза'],
+        det: {
+          surface: 'Функция двух переменных — это поверхность: над точкой $(x; y)$ дна стоит высота $z = f(x, y)$. Наклон поверхности зависит от того, куда идти, поэтому одного числа «производная» здесь мало.',
+          fix: (v, o) => 'Главная идея частной производной: закрепить все переменные, кроме одной. Плоскость $' + o + ' = ' + o + '_0$ оставляет свободной только $' + v + '$ — остальное как с обычной функцией.',
+          slice: (v, o) => 'Пересечение поверхности с плоскостью — кривая $g(' + v + ') = f$ при $' + o + ' = ' + o + '_0$, график функции одной переменной. Для неё уже есть обычная производная.',
+          secant: (v, o) => 'Наклон секущей — разностное отношение $\\Delta f / h$, где $' + v + '$ сдвигается на $h$, а $' + o + '$ стоит на месте. Это определение производной, только для среза.',
+          tangent: (v) => 'Предел разностного отношения при $h \\to 0$ — частная производная $\\partial f / \\partial ' + v + '$: наклон касательной к срезу в точке.',
+          sweep: (v) => 'Точка идёт по срезу — наклон меняется. Нижний график и есть функция $\\partial f / \\partial ' + v + '$ вдоль среза: где срез растёт, она положительна, где убывает — отрицательна, на вершине и во впадине — ноль.',
+        },
         capSlice: (v, o, c) => 'Срез при ' + o + ' = ' + c + ': z = f(' + (v === 'x' ? 'x' + U.sep() + c : c + U.sep() + 'y') + ')',
         capD: (v, o, c) => 'Наклон касательной: ∂f/∂' + v + ' при ' + o + ' = ' + c,
         q: '$\\Delta f / h$',
@@ -190,6 +203,13 @@
       b: {
         kicker: 'Рисунок 3', title: 'Касательная плоскость и градиент',
         stages: ['Касательная по $x$', 'Касательная по $y$', 'Касательная плоскость', 'Градиент', 'Прогулка по поверхности'],
+        det: {
+          xline: 'Срез плоскостью $y = y_0$ даёт касательную с наклоном $f_x$: шаг $1$ по $x$ поднимает её на $f_x$, направление — $(1; 0; f_x)$.',
+          yline: 'Срез плоскостью $x = x_0$ даёт вторую касательную с направлением $(0; 1; f_y)$.',
+          plane: 'Две непараллельные прямые задают плоскость: $z = f(x_0, y_0) + f_x\\,(x - x_0) + f_y\\,(y - y_0)$. Это линейное приближение: вблизи точки поверхность от неё почти не отличается.',
+          grad: 'Вектор из частных производных $\\nabla f = (f_x; f_y)$ лежит на карте. Он указывает направление самого быстрого роста, его длина — наибольший наклон, и он перпендикулярен линии уровня.',
+          tour: 'В каждой точке — своя касательная плоскость и свой градиент. Где поверхность крутая, градиент длинный; на вершине, на дне и в седле $\\nabla f = 0$ и плоскость горизонтальна.',
+        },
         show: ['срезы и касательные', 'касательная плоскость', 'градиент', 'линии уровня'],
         capMap: 'Карта линий уровня: ∇f = (∂f/∂x; ∂f/∂y)',
         xline: (fx) => 'Срез плоскостью y = y₀ и касательная к нему: наклон по x равен ∂f/∂x = ' + fx + '.',
@@ -204,6 +224,10 @@
       c: {
         kicker: 'Рисунок 4', title: 'Производная по направлению',
         stages: ['Оборот направления', 'Самый крутой подъём'],
+        det: {
+          turn: 'Идём из точки по единичному вектору $\\mathbf{u} = (\\cos\\varphi; \\sin\\varphi)$. Скорость изменения высоты — $D_{\\mathbf{u}} f = f_x\\cos\\varphi + f_y\\sin\\varphi = \\nabla f \\cdot \\mathbf{u}$. При $\\varphi = 0°$ это $f_x$, при $\\varphi = 90°$ — $f_y$.',
+          max: 'Скалярное произведение $\\nabla f \\cdot \\mathbf{u} = |\\nabla f|\\cos(\\varphi - \\theta)$ наибольшее при $\\varphi = \\theta$ — вдоль градиента, наименьшее — против него, а поперёк градиента равно нулю: это направление линии уровня.',
+        },
         phi: 'Угол $\\varphi$',
         capMap: 'Направление u, градиент и проекция ∇f на u',
         capPlot: 'Наклон D_u f при разных φ: |∇f|·cos(φ − θ)',
@@ -226,6 +250,11 @@
       views: ['3D', '2D', 'Graph'], viewAria: 'Figure view', aria2: 'Top-down height map of the function: colour is height, with level curves',
       graph: {
         aria: 'Computational graph of the function', stages: ['Forward pass', 'Backward pass', 'Partial derivatives'], input: 'input', fixed: 'fixed',
+        det: {
+          fwd: 'Each node is one simple operation. The forward pass goes from the inputs $x$ and $y$ to $f$ and computes the value of every node — this is how $f(x, y)$ is evaluated.',
+          bwd: 'The backward pass starts with $\\partial f/\\partial f = 1$ and goes back. A node’s number is multiplied by the local derivative on the edge — the chain rule; if two paths lead from a node to $f$, their contributions add up.',
+          res: 'The inputs end up with $\\partial f/\\partial x$ and $\\partial f/\\partial y$. One backward pass gives all partial derivatives at once — this is how neural networks are trained (backpropagation).',
+        },
         chain: 'The graph builds f from simple operations: ',
         fwd: 'Forward pass: each node computes its value from its inputs — left to right, from x and y to f.',
         bwd: 'Backward pass: from f to the inputs. Each edge carries the local derivative of a node with respect to its input; by the chain rule, products along a path give ∂f/∂(node).',
@@ -238,6 +267,14 @@
         kicker: 'Figure 2', title: 'A partial derivative is the slope of a slice',
         byX: 'in $x$', byY: 'in $y$',
         stages: ['Surface', 'Cut by a plane', 'Slice curve', 'Secant, $h \\to 0$', 'Tangent', 'Slope along the slice'],
+        det: {
+          surface: 'A function of two variables is a surface: above the point $(x, y)$ on the floor stands the height $z = f(x, y)$. Its slope depends on the direction you go, so a single “derivative” is not enough.',
+          fix: (v, o) => 'The key idea of a partial derivative: hold every variable fixed except one. The plane $' + o + ' = ' + o + '_0$ leaves only $' + v + '$ free — the rest works as for an ordinary function.',
+          slice: (v, o) => 'The plane cuts the surface along a curve $g(' + v + ') = f$ with $' + o + ' = ' + o + '_0$, the graph of a function of one variable. It has an ordinary derivative.',
+          secant: (v, o) => 'The slope of the secant is the difference quotient $\\Delta f / h$: $' + v + '$ moves by $h$ while $' + o + '$ stays put. It is the definition of the derivative, applied to the slice.',
+          tangent: (v) => 'The limit of the difference quotient as $h \\to 0$ is the partial derivative $\\partial f / \\partial ' + v + '$: the slope of the tangent to the slice at the point.',
+          sweep: (v) => 'As the point moves along the slice, the slope changes. The lower plot is the function $\\partial f / \\partial ' + v + '$ along the slice: positive where the slice rises, negative where it falls, zero at a peak or a pit.',
+        },
         capSlice: (v, o, c) => 'Slice at ' + o + ' = ' + c + ': z = f(' + (v === 'x' ? 'x' + U.sep() + c : c + U.sep() + 'y') + ')',
         capD: (v, o, c) => 'Slope of the tangent: ∂f/∂' + v + ' at ' + o + ' = ' + c,
         q: '$\\Delta f / h$',
@@ -253,6 +290,13 @@
       b: {
         kicker: 'Figure 3', title: 'The tangent plane and the gradient',
         stages: ['Tangent in $x$', 'Tangent in $y$', 'Tangent plane', 'Gradient', 'A walk on the surface'],
+        det: {
+          xline: 'The slice by the plane $y = y_0$ gives a tangent with slope $f_x$: a step of $1$ in $x$ raises it by $f_x$, its direction is $(1, 0, f_x)$.',
+          yline: 'The slice by the plane $x = x_0$ gives the second tangent, with direction $(0, 1, f_y)$.',
+          plane: 'Two non-parallel lines span a plane: $z = f(x_0, y_0) + f_x\\,(x - x_0) + f_y\\,(y - y_0)$. This is the linear approximation: near the point the surface barely differs from it.',
+          grad: 'The vector of partial derivatives $\\nabla f = (f_x, f_y)$ lies on the map. It points to the fastest increase, its length is the largest slope, and it is perpendicular to the level curve.',
+          tour: 'Every point has its own tangent plane and gradient. Where the surface is steep the gradient is long; at a peak, a pit or a saddle $\\nabla f = 0$ and the plane is horizontal.',
+        },
         show: ['slices and tangents', 'tangent plane', 'gradient', 'level curves'],
         capMap: 'Contour map: ∇f = (∂f/∂x, ∂f/∂y)',
         xline: (fx) => 'The slice by the plane y = y₀ and its tangent: the slope in x is ∂f/∂x = ' + fx + '.',
@@ -267,6 +311,10 @@
       c: {
         kicker: 'Figure 4', title: 'The directional derivative',
         stages: ['Turning the direction', 'Steepest ascent'],
+        det: {
+          turn: 'We leave the point along the unit vector $\\mathbf{u} = (\\cos\\varphi, \\sin\\varphi)$. The height changes at the rate $D_{\\mathbf{u}} f = f_x\\cos\\varphi + f_y\\sin\\varphi = \\nabla f \\cdot \\mathbf{u}$. At $\\varphi = 0°$ this is $f_x$, at $\\varphi = 90°$ it is $f_y$.',
+          max: 'The dot product $\\nabla f \\cdot \\mathbf{u} = |\\nabla f|\\cos(\\varphi - \\theta)$ is largest at $\\varphi = \\theta$, along the gradient, smallest against it, and zero across it: that is the direction of the level curve.',
+        },
         phi: 'Angle $\\varphi$',
         capMap: 'Direction u, the gradient and the projection of ∇f onto u',
         capPlot: 'Slope D_u f for different φ: |∇f|·cos(φ − θ)',
@@ -289,6 +337,11 @@
       views: ['3D', '2D', 'Graf'], viewAria: 'Rasm ko‘rinishi', aria2: 'Funksiyaning yuqoridan balandlik xaritasi: rang — balandlik, sath chiziqlari bilan',
       graph: {
         aria: 'Funksiyaning hisoblash grafi', stages: ['To‘g‘ri o‘tish', 'Teskari o‘tish', 'Xususiy hosilalar'], input: 'kirish', fixed: 'qayd etilgan',
+        det: {
+          fwd: 'Har bir tugun — bitta oddiy amal. To‘g‘ri o‘tish $x$ va $y$ kirishlardan $f$ ga boradi va har bir tugun qiymatini hisoblaydi — $f(x, y)$ shunday hisoblanadi.',
+          bwd: 'Teskari o‘tish $\\partial f/\\partial f = 1$ dan boshlanib orqaga boradi. Tugun soni qirradagi mahalliy hosilaga ko‘paytiriladi — bu zanjir qoidasi; tugundan $f$ ga ikki yo‘l olib borsa, hissalar qo‘shiladi.',
+          res: 'Kirishlarda $\\partial f/\\partial x$ va $\\partial f/\\partial y$ qoladi. Bitta teskari o‘tish barcha xususiy hosilalarni birdaniga beradi — neyron tarmoqlar shunday o‘qitiladi (xatoni teskari tarqatish).',
+        },
         chain: 'Graf f ni oddiy amallardan yig‘adi: ',
         fwd: 'To‘g‘ri o‘tish: har bir tugun o‘z qiymatini kiruvchilaridan hisoblaydi — chapdan o‘ngga, x va y dan f ga.',
         bwd: 'Teskari o‘tish: f dan kirishlarga. Qirrada — tugunning o‘z kirishi bo‘yicha mahalliy hosilasi; zanjir qoidasiga ko‘ra yo‘l bo‘ylab ko‘paytmalar ∂f/∂(tugun) ni beradi.',
@@ -301,6 +354,14 @@
         kicker: '2-rasm', title: 'Xususiy hosila — kesim qiyaligi',
         byX: '$x$ bo‘yicha', byY: '$y$ bo‘yicha',
         stages: ['Sirt', 'Tekislik bilan kesish', 'Kesim egri chizig‘i', 'Kesuvchi, $h \\to 0$', 'Urinma', 'Kesim bo‘ylab qiyalik'],
+        det: {
+          surface: 'Ikki o‘zgaruvchili funksiya — bu sirt: tubdagi $(x; y)$ nuqta ustida $z = f(x, y)$ balandlik turadi. Sirtning qiyaligi qayerga yurishga bog‘liq, shuning uchun bitta «hosila» yetmaydi.',
+          fix: (v, o) => 'Xususiy hosilaning asosiy g‘oyasi: bittasidan boshqa barcha o‘zgaruvchilarni qayd etish. $' + o + ' = ' + o + '_0$ tekislik faqat $' + v + '$ ni erkin qoldiradi — qolgani oddiy funksiyadagidek.',
+          slice: (v, o) => 'Tekislik sirtni $' + o + ' = ' + o + '_0$ dagi $g(' + v + ') = f$ egri chiziq bo‘ylab kesadi — bu bir o‘zgaruvchili funksiya grafigi. Uning oddiy hosilasi bor.',
+          secant: (v, o) => 'Kesuvchining qiyaligi — $\\Delta f / h$ ayirmalar nisbati: $' + v + '$ $h$ ga siljiydi, $' + o + '$ esa joyida turadi. Bu hosila ta’rifi, faqat kesim uchun.',
+          tangent: (v) => '$h \\to 0$ da ayirmalar nisbatining limiti — $\\partial f / \\partial ' + v + '$ xususiy hosila: nuqtada kesimga urinmaning qiyaligi.',
+          sweep: (v) => 'Nuqta kesim bo‘ylab yurganda qiyalik o‘zgaradi. Pastki grafik — kesim bo‘ylab $\\partial f / \\partial ' + v + '$ funksiyaning o‘zi: kesim o‘sgan joyda musbat, kamaygan joyda manfiy, cho‘qqi va chuqurda nol.',
+        },
         capSlice: (v, o, c) => o + ' = ' + c + ' dagi kesim: z = f(' + (v === 'x' ? 'x' + U.sep() + c : c + U.sep() + 'y') + ')',
         capD: (v, o, c) => 'Urinma qiyaligi: ' + o + ' = ' + c + ' da ∂f/∂' + v,
         q: '$\\Delta f / h$',
@@ -316,6 +377,13 @@
       b: {
         kicker: '3-rasm', title: 'Urinma tekislik va gradiyent',
         stages: ['$x$ bo‘yicha urinma', '$y$ bo‘yicha urinma', 'Urinma tekislik', 'Gradiyent', 'Sirt bo‘ylab sayr'],
+        det: {
+          xline: '$y = y_0$ tekislik bilan kesim qiyaligi $f_x$ bo‘lgan urinmani beradi: $x$ bo‘yicha $1$ qadam uni $f_x$ ga ko‘taradi, yo‘nalishi — $(1; 0; f_x)$.',
+          yline: '$x = x_0$ tekislik bilan kesim $(0; 1; f_y)$ yo‘nalishli ikkinchi urinmani beradi.',
+          plane: 'Ikki parallel bo‘lmagan to‘g‘ri chiziq tekislikni beradi: $z = f(x_0, y_0) + f_x\\,(x - x_0) + f_y\\,(y - y_0)$. Bu chiziqli yaqinlashtirish: nuqta yaqinida sirt undan deyarli farq qilmaydi.',
+          grad: 'Xususiy hosilalardan tuzilgan $\\nabla f = (f_x; f_y)$ vektor xaritada yotadi. U eng tez o‘sish yo‘nalishini ko‘rsatadi, uzunligi — eng katta qiyalik, va u sath chizig‘iga perpendikulyar.',
+          tour: 'Har bir nuqtada o‘z urinma tekisligi va o‘z gradiyenti bor. Sirt tik joyda gradiyent uzun; cho‘qqida, tubda va egarda $\\nabla f = 0$, tekislik gorizontal.',
+        },
         show: ['kesimlar va urinmalar', 'urinma tekislik', 'gradiyent', 'sath chiziqlari'],
         capMap: 'Sath chiziqlari xaritasi: ∇f = (∂f/∂x; ∂f/∂y)',
         xline: (fx) => 'y = y₀ tekislik bo‘yicha kesim va unga urinma: x bo‘yicha qiyalik ∂f/∂x = ' + fx + '.',
@@ -330,6 +398,10 @@
       c: {
         kicker: '4-rasm', title: 'Yo‘nalish bo‘yicha hosila',
         stages: ['Yo‘nalishni aylantirish', 'Eng tik ko‘tarilish'],
+        det: {
+          turn: 'Nuqtadan $\\mathbf{u} = (\\cos\\varphi; \\sin\\varphi)$ birlik vektor bo‘ylab yuramiz. Balandlik o‘zgarish tezligi — $D_{\\mathbf{u}} f = f_x\\cos\\varphi + f_y\\sin\\varphi = \\nabla f \\cdot \\mathbf{u}$. $\\varphi = 0°$ da bu $f_x$, $\\varphi = 90°$ da — $f_y$.',
+          max: '$\\nabla f \\cdot \\mathbf{u} = |\\nabla f|\\cos(\\varphi - \\theta)$ skalyar ko‘paytma $\\varphi = \\theta$ da — gradiyent bo‘ylab eng katta, unga qarshi eng kichik, gradiyentga ko‘ndalang esa nol: bu sath chizig‘i yo‘nalishi.',
+        },
         phi: '$\\varphi$ burchak',
         capMap: 'u yo‘nalish, gradiyent va ∇f ning u ga proyeksiyasi',
         capPlot: 'Turli φ da D_u f qiyalik: |∇f|·cos(φ − θ)',
@@ -476,9 +548,9 @@
     const tl = P3.timeline({
       text: tlText,
       stages: [
-        { key: 'fwd', label: T.graph.stages[0], dur: 3.2 },
-        { key: 'bwd', label: T.graph.stages[1], dur: 4.4 },
-        { key: 'res', label: T.graph.stages[2], dur: 1.4 },
+        { key: 'fwd', label: T.graph.stages[0], dur: 3.2, detail: T.graph.det.fwd },
+        { key: 'bwd', label: T.graph.stages[1], dur: 4.4, detail: T.graph.det.bwd },
+        { key: 'res', label: T.graph.stages[2], dur: 1.4, detail: T.graph.det.res },
       ],
       paint: (s) => {
         stage = s.done ? null : s;
@@ -674,6 +746,7 @@
     const varSeg = MC.fig.seg([{ value: 'x', label: T.a.byX }, { value: 'y', label: T.a.byY }], 'x', (w) => {
       wrt = w;
       setup();
+      tl.refresh();
       tl.playFrom('fix');
     }, T.wrt);
     const sx = MC.fig.slider({ label: '$x_0$', min: fn.x[0], max: fn.x[1], step: 0.01, value: p[0], fmt: (x) => fmt(x, 2), oninput: (x) => {
@@ -689,12 +762,12 @@
     const tl = P3.timeline({
       host: el, text: tlText,
       stages: [
-        { key: 'surface', label: T.a.stages[0], dur: 1.8 },
-        { key: 'fix', label: T.a.stages[1], dur: 2.4 },
-        { key: 'slice', label: T.a.stages[2], dur: 2.2 },
-        { key: 'secant', label: T.a.stages[3], dur: 3.4 },
-        { key: 'tangent', label: T.a.stages[4], dur: 1.4 },
-        { key: 'sweep', label: T.a.stages[5], dur: 6 },
+        { key: 'surface', label: T.a.stages[0], dur: 1.8, detail: T.a.det.surface },
+        { key: 'fix', label: T.a.stages[1], dur: 2.4, detail: () => T.a.det.fix(wrt, wrt === 'x' ? 'y' : 'x') },
+        { key: 'slice', label: T.a.stages[2], dur: 2.2, detail: () => T.a.det.slice(wrt, wrt === 'x' ? 'y' : 'x') },
+        { key: 'secant', label: T.a.stages[3], dur: 3.4, detail: () => T.a.det.secant(wrt, wrt === 'x' ? 'y' : 'x') },
+        { key: 'tangent', label: T.a.stages[4], dur: 1.4, detail: () => T.a.det.tangent(wrt) },
+        { key: 'sweep', label: T.a.stages[5], dur: 6, detail: () => T.a.det.sweep(wrt) },
       ],
       paint: (s) => {
         scene = s.done ? null : s;
@@ -961,11 +1034,11 @@
     const tl = P3.timeline({
       host: el, text: tlText,
       stages: [
-        { key: 'xline', label: T.b.stages[0], dur: 2.2 },
-        { key: 'yline', label: T.b.stages[1], dur: 2.2 },
-        { key: 'plane', label: T.b.stages[2], dur: 2.2 },
-        { key: 'grad', label: T.b.stages[3], dur: 3 },
-        { key: 'tour', label: T.b.stages[4], dur: 7 },
+        { key: 'xline', label: T.b.stages[0], dur: 2.2, detail: T.b.det.xline },
+        { key: 'yline', label: T.b.stages[1], dur: 2.2, detail: T.b.det.yline },
+        { key: 'plane', label: T.b.stages[2], dur: 2.2, detail: T.b.det.plane },
+        { key: 'grad', label: T.b.stages[3], dur: 3, detail: T.b.det.grad },
+        { key: 'tour', label: T.b.stages[4], dur: 7, detail: T.b.det.tour },
       ],
       paint: (s) => {
         scene = s.done ? null : s;
@@ -1187,8 +1260,8 @@
     const tl = P3.timeline({
       host: el, text: tlText,
       stages: [
-        { key: 'turn', label: T.c.stages[0], dur: 7 },
-        { key: 'max', label: T.c.stages[1], dur: 2.2 },
+        { key: 'turn', label: T.c.stages[0], dur: 7, detail: T.c.det.turn },
+        { key: 'max', label: T.c.stages[1], dur: 2.2, detail: T.c.det.max },
       ],
       paint: (s) => {
         scene = s.done ? null : s;

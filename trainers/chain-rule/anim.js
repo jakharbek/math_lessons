@@ -343,16 +343,31 @@
         views.appendChild(b);
       }
     }
-    const playBtn = H('button', { type: 'button', class: 'icon-btn tr-anim-play', title: L.play, 'aria-label': L.play }, MC.ui.icon('play'));
-    const restartBtn = H('button', { type: 'button', class: 'icon-btn', title: L.restart, 'aria-label': L.restart }, MC.ui.icon('reset'));
-    const scrub = H('input', { type: 'range', class: 'tr-anim-scrub', min: '0', max: '1000', step: '1', value: '0', 'aria-label': L.scrub });
-    const chips = H('div', { class: 'tr-anim-chips' });
-    const caption = H('p', { class: 'tr-anim-cap', 'aria-live': 'polite' });
     const stage = H('div', { class: 'tr-anim-stage' });
     const lock = o.done ? null : H('p', { class: 'tr-anim-lock' }, L.locked);
     const toggle = H('button', { type: 'button', class: 'icon-btn tr-anim-toggle', title: L.toggle, 'aria-label': L.toggle, 'aria-expanded': String(o.open !== false) }, MC.ui.icon('arrow'));
-    const body = H('div', { class: 'tr-anim-body' }, stage, caption, H('div', { class: 'tr-anim-ctl' }, playBtn, restartBtn, scrub, chips));
-    el.append(H('div', { class: 'tr-anim-head' }, H('strong', { class: 'tr-work-title' }, L.title), tabs, views, toggle), ...[lock, body].filter(Boolean));
+    // общий проигрыватель (assets/js/timeline.js): шаги назад/вперёд, скорость, пояснение шага, полный экран
+    const fs = MC.anim.fullscreen(el, { onchange: () => started && open && build(false) });
+    let t = 0;
+    let draw = null;
+    const stagesOf = (k) => STAGES[k].map((s) => ({ key: s.key, label: L.stages[s.key], dur: ((s.to - s.from) * DUR[k]) / 1000 }));
+    const tl = MC.anim.timeline({
+      stages: stagesOf(tab), keyHost: el, autoplay: false, t0: 0,
+      cls: { play: 'tr-anim-play', scrub: 'tr-anim-scrub', chip: 'tr-anim-chip', chips: 'tr-anim-chips', detail: 'tr-anim-cap' },
+      text: { play: L.play, pause: L.pause, restart: L.restart, progress: L.scrub },
+      isLive: () => el.isConnected,
+      onplay: (on) => el.classList.toggle('playing', on),
+      detail: (k) => (draw && draw.caption ? draw.caption(k) : ''),
+      paint: (s) => {
+        if (!draw) return;
+        t = s.p;
+        memo.set(key(), t);
+        draw(t);
+      },
+    });
+    const setPlaying = (on) => (on ? tl.play() : tl.pause());
+    const body = H('div', { class: 'tr-anim-body' }, stage, tl.el);
+    el.append(H('div', { class: 'tr-anim-head' }, H('strong', { class: 'tr-work-title' }, L.title), tabs, views, fs.button, toggle), ...[lock, body].filter(Boolean));
     let open = o.open !== false;
     el.classList.toggle('closed', !open);
     toggle.addEventListener('click', () => {
@@ -365,12 +380,6 @@
       else build(false);
     });
 
-    let t = 0;
-    let playing = false;
-    let last = 0;
-    let raf = 0;
-    let draw = null;
-    let stageKey = null;
     const key = () => (p.id || p.key || '') + ':' + tab;
     const rich = (text) => (MC.fig && MC.fig.rich ? MC.fig.rich(text) : document.createTextNode(text.replace(/\$/g, '')));
     const tex = (s, display) => {
@@ -378,77 +387,21 @@
       MC.math.set(n, s, display);
       return n;
     };
-    function setPlaying(on) {
-      playing = on;
-      playBtn.replaceChildren(MC.ui.icon(on ? 'pause' : 'play'));
-      playBtn.title = on ? L.pause : L.play;
-      playBtn.setAttribute('aria-label', playBtn.title);
-      el.classList.toggle('playing', on);
-      if (on) {
-        if (t >= 1) t = 0;
-        last = 0;
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(frame);
-      }
-    }
-    function frame(ts) {
-      if (!el.isConnected) return setPlaying(false);
-      if (playing) {
-        if (last) t = Math.min(1, t + (ts - last) / DUR[tab]);
-        last = ts;
-        if (t >= 1) setPlaying(false);
-      }
-      paint();
-      if (playing) raf = requestAnimationFrame(frame);
-    }
-    function paint() {
-      memo.set(key(), t);
-      scrub.value = String(Math.round(t * 1000));
-      if (draw) draw(t);
-      const st = STAGES[tab].find((s) => t < s.to) || STAGES[tab][STAGES[tab].length - 1];
-      if (st.key !== stageKey) {
-        stageKey = st.key;
-        [...chips.children].forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.k === st.key)));
-        if (draw && draw.caption) caption.replaceChildren(rich(draw.caption(st.key)));
-      }
-    }
-    playBtn.addEventListener('click', () => setPlaying(!playing));
-    restartBtn.addEventListener('click', () => {
-      t = 0;
-      setPlaying(true);
-    });
-    scrub.addEventListener('input', () => {
-      setPlaying(false);
-      t = Number(scrub.value) / 1000;
-      paint();
-    });
-
     function build(autoplay) {
       setPlaying(false);
       stage.replaceChildren();
-      chips.replaceChildren();
-      stageKey = null;
+      draw = null;
       const data = tab === 'example' ? exampleData(p, lang) : solutionData(p, lang);
-      if (!data) {
-        draw = null;
-        return;
-      }
-      STAGES[tab].forEach((s, n) => {
-        const c = H('button', { type: 'button', class: 'tr-anim-chip', 'data-k': s.key, 'aria-pressed': 'false' }, H('b', null, String(n + 1)), L.stages[s.key]);
-        c.addEventListener('click', () => {
-          t = s.from;
-          setPlaying(true);
-        });
-        chips.appendChild(c);
-      });
+      tl.setStages(stagesOf(tab));
+      if (!data) return;
       draw = tab === 'example' ? exampleView(data) : solutionView(data);
       const saved = memo.get(key());
-      t = reduce ? 1 : saved !== undefined ? saved : 0;
-      paint();
+      tl.seekP(reduce ? 1 : saved !== undefined ? saved : 0);
+      tl.refresh();
       if (autoplay && !reduce && t < 1) setPlaying(true);
     }
 
-    const width = () => Math.max(260, Math.min(720, stage.clientWidth || 600));
+    const width = () => Math.max(260, Math.min(el.classList.contains('is-fs') ? 1100 : 720, stage.clientWidth || 600));
     // поле слева под самые длинные подписи делений по y (−1000, 0,25 …)
     const leftFor = (y, h) => {
       const ticks = MC.fig && MC.fig.ticks ? MC.fig.ticks(y[0], y[1], Math.max(3, Math.round((h - 44) / 60))) : [];
@@ -503,7 +456,7 @@
       const S3 = spaceOf();
       if (!S3) return null;
       const host = plotBox('alt p3', VL.space);
-      const pic = VW.spacePicture(host, S3, { lang, width: w, sweep: D.sweep, repaint: () => paint() });
+      const pic = VW.spacePicture(host, S3, { lang, width: w, sweep: D.sweep, repaint: () => tl.paint() });
       const G = VW.graphData(p, lang); // точка, где показываем касательную, — та же, что у графа
       const lb = S3.labels;
       const names = VL.legend[S3.kind](lb.x, lb.y, lb.z);
@@ -729,7 +682,7 @@
         io.disconnect();
         seen = true;
         if (!started) start();
-        else if (!playing && t < 1 && !reduce && open && draw) setPlaying(true);
+        else if (!tl.playing() && t < 1 && !reduce && open && draw) setPlaying(true);
       }, { threshold: 0.25 });
       io.observe(el);
     };
