@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" data-lesson="2.5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.5 The gradient — Math, bone by bone</title>
+  <meta name="description" content="The gradient bone by bone: a function of two variables as a landscape and a map, partial derivatives as slopes of slices, the gradient, the directional derivative, why the gradient is the direction of steepest ascent and is perpendicular to level curves, the gradient of a loss function.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../lessons/lesson_6_1/partial.js,../../../lessons/lesson_2_5/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">A machine learning model has many parameters, not one. Its error is a function of all of them at once. To decrease it, we need to know how it responds to each parameter. The answer is the gradient: a list of slopes gathered into one arrow.</p>
+  <p>In <a data-lesson="2.2"></a> the derivative answered the question “how fast does $f$ grow if we move $x$ a little”. In <a data-lesson="2.4"></a> we learned to differentiate a composite function link by link. Now there are several variables, and the question splits in two: <em>which</em> variable to move, and <em>which way</em> to go in the plane.</p>
+  <p>The whole lesson rests on one example. The model $\hat y = 3w + b$ on an object with feature $x = 3$ and answer $y = 2$ is off by $3w + b - 2$, and the squared error is</p>
+  <div class="eq" id="eq-loss">$$L(w, b) = (3w + b - 2)^2.$$</div>
+  <dl class="legend">
+    <dt>$w$</dt><dd>the weight — the multiplier of the feature</dd>
+    <dt>$b$</dt><dd>the bias — the free term of the model</dd>
+    <dt>$L$</dt><dd>the loss function: the smaller it is, the more accurate the model on this object</dd>
+  </dl>
+  <p>By the end of the lesson we will find that at the point $P_0 = (1, 1)$ the gradient is $\nabla L(P_0) = (12, 4)$, and understand what these two numbers say about the model. In <a data-lesson="2.6"></a> we will build the total differential $dL = 12\,dw + 4\,db$ from them.</p>
+</section>
+
+<section id="relief">
+  <h2>A function of two variables: landscape and map</h2>
+  <p>A <span class="term">function of two variables</span> $f(x, y)$ assigns one number to every point $(x, y)$ of the plane. It is convenient to picture this number as a height: above each point of the plane rises the point $\big(x, y, f(x, y)\big)$, and together they form the surface $z = f(x, y)$ — a landscape.</p>
+  <div class="env intuition">
+    <p>Picture a map of the terrain. The coordinates $(x, y)$ are where you stand, $f(x, y)$ is the height above sea level. For a loss function the “terrain” is the parameter space $(w, b)$, and the “height” is the model error. Training is the search for the lowest point.</p>
+  </div>
+  <p>A landscape is hard to draw, so geographers draw contour lines. In mathematics they are level curves.</p>
+  <div class="env def" data-name="level curve">
+    <p>The <strong>level curve</strong> of a function $f(x, y)$ corresponding to a number $c$ is the set of points of the plane where $f(x, y) = c$.</p>
+  </div>
+  <p>The level curves of our loss function are straight lines. Indeed, $L = c$ for $c &gt; 0$ means $3w + b - 2 = \pm\sqrt{c}$, that is, a pair of parallel lines $3w + b = 2 \pm \sqrt{c}$. And for $c = 0$ it is a single line $3w + b = 2$: on it the model answers exactly, $\hat y = 2$, and there are infinitely many such pairs $(w, b)$. The landscape is a trough whose bottom is this line.</p>
+
+  <div data-widget="relief">
+    <p class="figcaption">On the left, the landscape $z = f$; on the right, the same function on a contour map. Drag the point on the map: on the landscape it moves along with its height. Rotate the surface with the mouse or a finger. Compare the trough “One object” with the bowl “Two objects” — with two objects the line of exact answers shrinks to a single minimum point.</p>
+  </div>
+</section>
+
+<section id="partial">
+  <h2>The partial derivative</h2>
+  <p>How do we measure the slope of a landscape if we can walk in any direction? Let us start with the two simplest directions — along the axes. If we fix $y = y_0$ and change only $x$, we get an ordinary function of one variable $x \mapsto f(x, y_0)$. It has an ordinary derivative.</p>
+  <div class="env def" data-name="partial derivative">
+    <p>The <strong>partial derivative</strong> of $f(x, y)$ with respect to $x$ at the point $(x_0, y_0)$ is the limit</p>
+    <div class="eq" id="eq-partial-x">$$\frac{\partial f}{\partial x}(x_0, y_0) = \lim_{h \to 0} \frac{f(x_0 + h,\, y_0) - f(x_0, y_0)}{h},$$</div>
+    <p>if it exists. The partial derivative with respect to $y$ is defined in the same way, only the second coordinate moves:</p>
+    <div class="eq" id="eq-partial-y">$$\frac{\partial f}{\partial y}(x_0, y_0) = \lim_{h \to 0} \frac{f(x_0,\, y_0 + h) - f(x_0, y_0)}{h}.$$</div>
+  </div>
+  <dl class="legend">
+    <dt>$\partial$</dt><dd>the “curly d” — the sign of a partial derivative; $\frac{\partial f}{\partial x}$ reads “partial f partial x” or “del f del x”</dd>
+    <dt>$f_x$, $f'_x$</dt><dd>other notations for the same partial derivative $\frac{\partial f}{\partial x}$</dd>
+  </dl>
+  <p>Geometrically it is a slope. The vertical plane $y = y_0$ cuts the surface along a curve — the graph of the function $x \mapsto f(x, y_0)$. The partial derivative $\frac{\partial f}{\partial x}(x_0, y_0)$ is the slope of the tangent to this curve, exactly as in <a data-lesson="2.2"></a>. For $\frac{\partial f}{\partial y}$ the surface is cut by the plane $x = x_0$.</p>
+
+  <div data-widget="partial-slice" data-config='{"n":2}'>
+    <p class="figcaption">The animation runs in steps: a cut by a plane, the slice curve, the secant as $h \to 0$, the tangent and its slope along the whole slice. Press “in $y$” — the plane turns. Drag the point along the slice graph; pick the steps with the buttons under the slider. The “2D” view shows the same on the map: the slice is a line, the slope an arrow along it; the “Graph” view shows how a partial derivative comes out of the backward pass when the other variable stays constant.</p>
+  </div>
+  <div class="env note">
+    <p>A partial derivative knows nothing about what happens off the line $y = y_0$. It looks at the surface through one narrow slit — the slice. That is why two partial derivatives at a point are sometimes not enough to describe the function in all directions; we will see this in <a data-lesson="2.6"></a>.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: how to compute partial derivatives</h2>
+  <p>Good news: there are no new rules of differentiation. A partial derivative is an ordinary derivative in which all other variables are temporarily turned into numbers.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>The other variables are constants</summary>
+      <div class="bone-body">
+        <p>When we compute $\frac{\partial f}{\partial x}$, the letter $y$ behaves like a number, say $5$. Two consequences follow.</p>
+        <details class="bone">
+          <summary>A term without $x$ gives zero</summary>
+          <div class="bone-body">
+            <p>For $f(x, y) = x^2 + y^3$: the term $y^3$ is a constant when $y$ is fixed, so its derivative with respect to $x$ is zero. Therefore $\frac{\partial f}{\partial x} = 2x$, and $\frac{\partial f}{\partial y} = 3y^2$.</p>
+          </div>
+        </details>
+        <details class="bone">
+          <summary>A factor without $x$ stays a factor</summary>
+          <div class="bone-body">
+            <p>For $f(x, y) = x^2 y^3$: when differentiating with respect to $x$, the factor $y^3$ comes out as a number would: $\frac{\partial f}{\partial x} = 2x\,y^3$. With respect to $y$ it is the other way round: $\frac{\partial f}{\partial y} = x^2 \cdot 3y^2 = 3x^2 y^2$.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>A composite function — by the chain rule</summary>
+      <div class="bone-body">
+        <p>If the variable is hidden inside, the chain rule from <a data-lesson="2.4"></a> applies: the outer derivative is multiplied by the partial derivative of the inner expression. For $f = \sin(xy)$: $\frac{\partial f}{\partial x} = \cos(xy) \cdot \frac{\partial (xy)}{\partial x} = y\cos(xy)$.</p>
+        <details class="bone">
+          <summary>Our loss function: the link $u = 3w + b - 2$</summary>
+          <div class="bone-body">
+            <p>$L = u^2$, where $u = 3w + b - 2$ is the model error. The outer link gives $\frac{dL}{du} = 2u$. The inner one: $\frac{\partial u}{\partial w} = 3$ (this is the feature $x = 3$), $\frac{\partial u}{\partial b} = 1$. By the chain rule</p>
+            <div class="eq" id="eq-dl">$$\frac{\partial L}{\partial w} = 2u \cdot 3 = 6(3w + b - 2), \qquad \frac{\partial L}{\partial b} = 2u \cdot 1 = 2(3w + b - 2).$$</div>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The value at a point — at the very end</summary>
+      <div class="bone-body">
+        <p>First find the partial derivative as a function, then plug in the point. At $P_0 = (1, 1)$ the error is $u = 3 + 1 - 2 = 2$, so $\frac{\partial L}{\partial w}(P_0) = 6 \cdot 2 = 12$, $\frac{\partial L}{\partial b}(P_0) = 2 \cdot 2 = 4$. Check with definition <a class="eq-ref" href="#eq-partial-x"></a>: $L(1 + h, 1) = (2 + 3h)^2 = 4 + 12h + 9h^2$, and the difference quotient is $12 + 9h \to 12$.</p>
+      </div>
+    </details>
+  </div>
+  <p>Chains of links of any length, including for functions of several variables, can be practised in the <a href="../../trainers/chain-rule/index.html">chain-rule trainer</a>.</p>
+</section>
+
+<section id="gradient">
+  <h2>The gradient</h2>
+  <p>Two partial derivatives are two numbers, two slopes. It is convenient to keep them together, as the coordinates of one vector.</p>
+  <div class="env def" data-name="gradient">
+    <p>The <strong>gradient</strong> of a function $f(x, y)$ at the point $(x_0, y_0)$ is the vector of its partial derivatives at this point:</p>
+    <div class="eq" id="eq-grad">$$\nabla f(x_0, y_0) = \left(\frac{\partial f}{\partial x}(x_0, y_0),\; \frac{\partial f}{\partial y}(x_0, y_0)\right).$$</div>
+  </div>
+  <p>The symbol $\nabla$ reads “nabla” (after an ancient harp of this shape). For a function of $n$ variables $f(x_1, \ldots, x_n)$ the gradient is the vector of $n$ partial derivatives $\left(\frac{\partial f}{\partial x_1}, \ldots, \frac{\partial f}{\partial x_n}\right)$. For a neural network it is a vector of millions of numbers, but each of them is an ordinary partial derivative.</p>
+  <div class="env example" data-name="the gradient of the loss function">
+    <p>By formulas <a class="eq-ref" href="#eq-dl"></a></p>
+    <div class="eq nonum">$$\nabla L(w, b) = \big(6(3w + b - 2),\; 2(3w + b - 2)\big), \qquad \nabla L(1, 1) = (12, 4).$$</div>
+    <p>How to read it:</p>
+    <ul>
+      <li><strong>Sign.</strong> Both coordinates are positive: as $w$ or $b$ grows, the error grows. The model now answers $\hat y = 4$ instead of $2$ — it overestimates, and both parameters must decrease.</li>
+      <li><strong>Size.</strong> $12$ is three times $4$: the error responds three times more strongly to a shift of $w$ than to a shift of $b$. Shifting $w$ by $0.01$ changes $L$ by about $0.12$, shifting $b$ by $0.01$ by about $0.04$.</li>
+      <li><strong>Direction.</strong> The gradient is always proportional to the vector $(3, 1)$ — the feature of the object and the one for the bias. Only the factor $2u$ changes: the larger the error, the longer the arrow; at points with $u = 0$ the gradient is zero.</li>
+    </ul>
+  </div>
+  <p>The arrow $\nabla f$ is drawn on the map from the point where it was computed. This gives a field of arrows — each point has its own.</p>
+
+  <div data-widget="grad-field">
+    <p class="figcaption">Grey arrows are gradient directions at the grid nodes, the black one is the gradient at the chosen point, the blue and orange ones are its components $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$. The teal curve is the level curve through the point. Drag the point: the arrow always crosses the level curve at a right angle and is longer where the curves are denser.</p>
+  </div>
+</section>
+
+<section id="directional">
+  <h2>The directional derivative</h2>
+  <p>Partial derivatives are slopes along the axes. But what is the slope if we walk diagonally or in any other direction? A direction in the plane is given by a unit vector $\mathbf{u} = (u_1, u_2)$, $u_1^2 + u_2^2 = 1$.</p>
+  <div class="env def" data-name="directional derivative">
+    <p>The <strong>derivative of $f$ in the direction</strong> of the unit vector $\mathbf{u}$ at the point $(x_0, y_0)$ is the limit</p>
+    <div class="eq" id="eq-dir-def">$$D_{\mathbf{u}} f(x_0, y_0) = \lim_{t \to 0} \frac{f(x_0 + t u_1,\, y_0 + t u_2) - f(x_0, y_0)}{t}.$$</div>
+  </div>
+  <p>For $\mathbf{u} = (1, 0)$ this is $\frac{\partial f}{\partial x}$, for $\mathbf{u} = (0, 1)$ it is $\frac{\partial f}{\partial y}$. It turns out that for “nice” functions the derivative in any direction can be assembled from the two partial ones.</p>
+  <div class="env thm" data-name="the directional derivative through the gradient">
+    <p>Let the partial derivatives $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$ exist in a neighborhood of the point $(x_0, y_0)$ and be continuous at it. Then for every unit $\mathbf{u}$</p>
+    <div class="eq" id="eq-dir">$$D_{\mathbf{u}} f(x_0, y_0) = \frac{\partial f}{\partial x}(x_0, y_0)\,u_1 + \frac{\partial f}{\partial y}(x_0, y_0)\,u_2 = \nabla f(x_0, y_0) \cdot \mathbf{u}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>We go from $(x_0, y_0)$ to $(x_0 + t u_1, y_0 + t u_2)$ not directly but “by a staircase”: first along $x$, then along $y$. The change of the function splits into two:</p>
+      <div class="eq nonum">$$f(x_0 + tu_1, y_0 + tu_2) - f(x_0, y_0) = \underbrace{\big[f(x_0 + tu_1, y_0 + tu_2) - f(x_0, y_0 + tu_2)\big]}_{\text{only } x \text{ changes}} + \underbrace{\big[f(x_0, y_0 + tu_2) - f(x_0, y_0)\big]}_{\text{only } y \text{ changes}}.$$</div>
+      <p>In each bracket one variable changes, so Lagrange’s mean value theorem for a function of one variable applies: there are $\xi$ between $x_0$ and $x_0 + tu_1$ and $\eta$ between $y_0$ and $y_0 + tu_2$ for which the first bracket equals $\frac{\partial f}{\partial x}(\xi, y_0 + tu_2)\cdot tu_1$, and the second $\frac{\partial f}{\partial y}(x_0, \eta)\cdot tu_2$. Divide by $t$:</p>
+      <div class="eq nonum">$$\frac{f(x_0 + tu_1, y_0 + tu_2) - f(x_0, y_0)}{t} = \frac{\partial f}{\partial x}(\xi, y_0 + tu_2)\,u_1 + \frac{\partial f}{\partial y}(x_0, \eta)\,u_2.$$</div>
+      <p>As $t \to 0$ the points $(\xi, y_0 + tu_2)$ and $(x_0, \eta)$ tend to $(x_0, y_0)$, and by continuity of the partial derivatives the right-hand side tends to $\frac{\partial f}{\partial x}(x_0, y_0)\,u_1 + \frac{\partial f}{\partial y}(x_0, y_0)\,u_2$. Hence the limit on the left exists and equals this number.</p>
+    </div>
+  </details>
+  <p>On the right stands the <span class="term">dot product</span> of vectors: the sum of products of corresponding coordinates, $\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2$. More about it in <a data-lesson="3.1"></a>; this formula is all we need here.</p>
+  <div class="env example" data-name="the slope along a diagonal">
+    <p>For $L$ at the point $P_0 = (1, 1)$ and the direction $\mathbf{u} = (0.6, 0.8)$ (a unit vector: $0.36 + 0.64 = 1$) we get $D_{\mathbf{u}} L = 12 \cdot 0.6 + 4 \cdot 0.8 = 7.2 + 3.2 = 10.4$. Check with the definition: $L(1 + 0.6t,\, 1 + 0.8t) = (2 + 2.6t)^2 = 4 + 10.4t + 6.76t^2$, the difference quotient is $10.4 + 6.76t \to 10.4$.</p>
+  </div>
+</section>
+
+<section id="steepest">
+  <h2>Why the gradient is the direction of steepest ascent</h2>
+  <p>Formula <a class="eq-ref" href="#eq-dir"></a> turns the question “in which direction does the function grow fastest” into a question about the dot product: for which unit $\mathbf{u}$ is the number $\nabla f \cdot \mathbf{u}$ the largest?</p>
+  <div class="env thm" data-name="steepest ascent">
+    <p>Let the conditions of the previous theorem hold and $\nabla f(x_0, y_0) \ne \mathbf{0}$. Then for every unit $\mathbf{u}$</p>
+    <div class="eq" id="eq-cs">$$-|\nabla f| \le D_{\mathbf{u}} f \le |\nabla f|,$$</div>
+    <p>and the largest value is attained only for $\mathbf{u} = \nabla f / |\nabla f|$, the smallest only for $\mathbf{u} = -\nabla f / |\nabla f|$. Here $|\nabla f| = \sqrt{f_x^2 + f_y^2}$ is the length of the gradient.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Write $\nabla f = (a, b)$. We need to bound $a u_1 + b u_2$ for $u_1^2 + u_2^2 = 1$. Expand the brackets and check the identity:</p>
+      <div class="eq nonum">$$(a^2 + b^2)(u_1^2 + u_2^2) - (a u_1 + b u_2)^2 = (a u_2 - b u_1)^2.$$</div>
+      <p>The right-hand side is non-negative, so $(a u_1 + b u_2)^2 \le a^2 + b^2$, that is, $|D_{\mathbf{u}} f| \le |\nabla f|$. This is the Cauchy–Schwarz inequality in the plane.</p>
+      <p>Equality $|D_{\mathbf{u}} f| = |\nabla f|$ is possible only if $a u_2 - b u_1 = 0$, that is, the vectors $(u_1, u_2)$ and $(a, b)$ are proportional: $\mathbf{u} = \pm \nabla f / |\nabla f|$. With the plus sign $D_{\mathbf{u}} f = (a^2 + b^2)/|\nabla f| = |\nabla f|$ — the largest value; with the minus sign — the smallest.</p>
+    </div>
+  </details>
+  <p>For our loss function at $P_0$: $|\nabla L| = \sqrt{144 + 16} = \sqrt{160} \approx 12.65$. The error grows fastest in the direction $(12, 4)/\sqrt{160} \approx (0.949, 0.316)$ — with slope $12.65$, more than along either axis. It decreases fastest in the opposite direction. Gradient descent rests on this (<a data-lesson="6.1"></a>).</p>
+  <div class="env thm" data-name="the gradient is perpendicular to the level curve">
+    <p>If $\nabla f(x_0, y_0) \ne \mathbf{0}$, the directional derivative is zero for exactly two unit directions, and both are perpendicular to the gradient. Along a level curve the function does not change, so the level curve through the point goes in these directions: the gradient is perpendicular to the level curve.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$D_{\mathbf{u}} f = a u_1 + b u_2 = 0$ means that $\mathbf{u}$ is perpendicular to $(a, b)$. There are exactly two unit vectors perpendicular to a non-zero vector: $\pm(-b, a)/\sqrt{a^2 + b^2}$. Moving along a level curve, $f$ stays constant, and the slope in the direction of its tangent is zero — so the tangent to the level curve goes in one of these directions.</p>
+    </div>
+  </details>
+  <p>For $L$ the level curve through $P_0$ is the line $3w + b = 4$ with direction $(1, -3)$, and indeed $(12, 4) \cdot (1, -3) = 12 - 12 = 0$.</p>
+
+  <div data-widget="directional" data-config='{"n":4}'>
+    <p class="figcaption">The direction $\mathbf{u}$ makes a full turn, and on the right the slope $D_{\mathbf{u}} f$ is drawn — a cosine wave with amplitude $|\nabla f|$. Its maximum is in the direction of the gradient, its zeros along the level curve. Drag the tip of the arrow $\mathbf{u}$ or the point on the map. In the “Graph” view the backward pass gives both partial derivatives, and below the graph the directional derivative is assembled from them.</p>
+  </div>
+</section>
+
+<section id="ml">
+  <h2>The gradient of a loss function</h2>
+  <p>Back to the model $\hat y = wx + b$. For one object $(x, y)$ the loss is $L = (wx + b - y)^2$, the error is $u = wx + b - y$, and by the chain rule</p>
+  <div class="eq" id="eq-one">$$\nabla L = \big(2u \cdot x,\; 2u \cdot 1\big) = 2u\,(x, 1).$$</div>
+  <p>This formula shows the whole mechanics of training: the gradient points along the feature vector $(x, 1)$, and its length is set by the error $u$. An object on which the model is almost right hardly affects the gradient.</p>
+  <p>With several objects the losses add up, and the derivative of a sum is the sum of derivatives. So <strong>the gradient of the total loss is the sum of the gradients over the objects</strong>.</p>
+  <div class="env example" data-name="two objects">
+    <p>Add a second object $x = 1$, $y = 1$: $L_2(w, b) = (3w + b - 2)^2 + (w + b - 1)^2$. At the point $(1, 1)$ the errors are $u_1 = 2$ and $u_2 = 1$, so</p>
+    <div class="eq nonum">$$\nabla L_2(1, 1) = 2 \cdot 2 \cdot (3, 1) + 2 \cdot 1 \cdot (1, 1) = (12, 4) + (2, 2) = (14, 6).$$</div>
+    <p>The minimum of $L_2$ is where both errors are zero: $3w + b = 2$ and $w + b = 1$, that is, $w = b = 0.5$. There $\nabla L_2 = (0, 0)$: at a smooth minimum the gradient is zero — just like the derivative in <a data-lesson="2.2"></a>. This is the function “Two objects” in Figures 1 and 3.</p>
+  </div>
+  <p>The gradient answers the question “where to go”. The next question is “how much will the error change if we take a step in both parameters at once”. The answer is the total differential $dL = \nabla L \cdot (dw, db)$, the subject of <a data-lesson="2.6"></a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Forgetting that the other variable is a constant">
+    <p>$\frac{\partial}{\partial x}(x^2 y) = 2xy$, not $2xy + x^2$. The term $x^2$ would appear if $y$ changed too; in a partial derivative it is frozen.</p>
+  </div>
+  <div class="env warn" data-label="Losing the inner derivative">
+    <p>$\frac{\partial}{\partial w}(3w + b - 2)^2 = 6(3w + b - 2)$, not $2(3w + b - 2)$. The factor $3$ is the partial derivative of the inner link with respect to $w$; it is the feature of the object, and without it the gradient points the wrong way.</p>
+  </div>
+  <div class="env warn" data-label="Treating the gradient as a number">
+    <p>The gradient of a function of two variables is a vector of two numbers, not their sum and not its length. The length $|\nabla f|$ is a separate quantity: the largest slope.</p>
+  </div>
+  <div class="env warn" data-label="Using a non-unit direction">
+    <p>The formula $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}$ holds for a unit $\mathbf{u}$. For the direction “towards the point $(4, 6)$ from $(1, 2)$” first divide the vector $(3, 4)$ by its length $5$.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="partial derivatives">
+    <p>Find the partial derivatives of $f(x, y) = x^3 y^2 - 4xy + 7$ and its gradient at the point $(1, 2)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\frac{\partial f}{\partial x} = 3x^2 y^2 - 4y$ ($y$ is a constant, $7$ disappears), $\frac{\partial f}{\partial y} = 2x^3 y - 4x$.</p>
+      <p>At $(1, 2)$: $\frac{\partial f}{\partial x} = 12 - 8 = 4$, $\frac{\partial f}{\partial y} = 4 - 4 = 0$. The gradient is $\nabla f(1, 2) = (4, 0)$: at this point the function grows fastest along the $x$-axis.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="with the chain rule">
+    <p>Find the gradient of $f(x, y) = e^{2x}\sin y$ at the point $(0, \pi/6)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\frac{\partial f}{\partial x} = 2e^{2x}\sin y$ (the derivative of $e^{2x}$ by the chain rule is $2e^{2x}$, $\sin y$ is a constant factor), $\frac{\partial f}{\partial y} = e^{2x}\cos y$.</p>
+      <p>At $(0, \pi/6)$: $e^0 = 1$, $\sin\frac{\pi}{6} = \frac{1}{2}$, $\cos\frac{\pi}{6} = \frac{\sqrt3}{2}$. So $\nabla f = \left(1, \frac{\sqrt3}{2}\right) \approx (1, 0.866)$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the slope towards a point">
+    <p>Find the derivative of $f(x, y) = x^2 + 3xy$ at the point $(1, 2)$ in the direction of the point $(4, 6)$. What is the largest slope at $(1, 2)$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\nabla f = (2x + 3y,\; 3x)$, at $(1, 2)$ it is $(8, 3)$. The direction towards $(4, 6)$ is the vector $(3, 4)$ of length $5$, the unit one $\mathbf{u} = (0.6, 0.8)$.</p>
+      <p>$D_{\mathbf{u}} f = 8 \cdot 0.6 + 3 \cdot 0.8 = 4.8 + 2.4 = 7.2$. The largest slope is $|\nabla f| = \sqrt{64 + 9} = \sqrt{73} \approx 8.544$, in the direction $(8, 3)/\sqrt{73}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a level curve">
+    <p>For $L(w, b) = (3w + b - 2)^2$ find the level curve through the point $(1, 1)$ and check that $\nabla L(1, 1)$ is perpendicular to it.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$L(1, 1) = 4$. The equation $L = 4$: $3w + b - 2 = \pm 2$. Through $(1, 1)$ passes the line $3w + b = 4$ (the other line of level $4$ is $3w + b = 0$).</p>
+      <p>The direction of the line $3w + b = 4$ is the vector $(1, -3)$: shifting by it does not change $3w + b$. $\nabla L(1, 1) \cdot (1, -3) = 12 \cdot 1 + 4 \cdot (-3) = 0$ — perpendicular.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the gradient over a sample">
+    <p>The model $\hat y = wx + b$, the data: $(x, y) = (1, 1)$ and $(2, 3)$, the loss $L = \sum (wx + b - y)^2$. Find $\nabla L(0, 0)$. How should $w$ and $b$ change for the loss to decrease fastest?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>At $(0, 0)$ the model answers $0$, the errors are $u_1 = -1$, $u_2 = -3$. By formula <a class="eq-ref" href="#eq-one"></a> the gradient is the sum of $2u_i\,(x_i, 1)$:</p>
+      <div class="eq nonum">$$\nabla L(0, 0) = 2 \cdot (-1) \cdot (1, 1) + 2 \cdot (-3) \cdot (2, 1) = (-2, -2) + (-12, -6) = (-14, -8).$$</div>
+      <p>The loss decreases fastest in the direction $-\nabla L = (14, 8)$: both parameters must increase, $w$ faster — the model underestimates, and the second object, with the larger feature, is off by more.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A function of two variables can be seen as a landscape $z = f(x, y)$ or as a map of level curves $f = c$.</li>
+      <li>The partial derivative $\frac{\partial f}{\partial x}$ is the ordinary derivative in $x$ with $y$ frozen; geometrically, the slope of the slice of the surface by the plane $y = y_0$.</li>
+      <li>The gradient $\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$ is the vector of partial derivatives. For $L = (3w + b - 2)^2$ at $(1, 1)$: $\nabla L = (12, 4)$.</li>
+      <li>With continuous partial derivatives the slope in any unit direction is $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}$.</li>
+      <li>The largest slope $|\nabla f|$ is in the direction of the gradient, the smallest $-|\nabla f|$ against it; the gradient is perpendicular to level curves.</li>
+      <li>For one object $\nabla L = 2u\,(x, 1)$; over a sample the gradients of the objects add up.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is $\\frac{\\partial}{\\partial x}\\big(x^2 y^3\\big)$?", "options": ["$2x y^3$", "$2x y^3 + 3x^2 y^2$", "$3x^2 y^2$", "$2x$"], "answer": 0, "explain": "When differentiating in $x$, the factor $y^3$ is a constant: $(x^2)' \\cdot y^3 = 2xy^3$."},
+  {"q": "The gradient of $f(x, y) = 3x + 5y$ is", "options": ["$(3, 5)$ at every point", "$8$", "$(3x, 5y)$", "point-dependent and equal to $(x, y)$"], "answer": 0, "explain": "$\\frac{\\partial f}{\\partial x} = 3$, $\\frac{\\partial f}{\\partial y} = 5$ — constants. A plane is tilted the same way everywhere."},
+  {"q": "What is the largest value of the directional derivative $D_{\\mathbf{u}} f$ at a point where $\\nabla f = (3, 4)$?", "options": ["$5$", "$7$", "$4$", "$25$"], "answer": 0, "explain": "The largest slope is the length of the gradient: $\\sqrt{9 + 16} = 5$; it is attained in the direction $(0.6, 0.8)$."},
+  {"q": "What is the derivative in the direction of the tangent to a level curve (at a point where $\\nabla f \\ne \\mathbf{0}$)?", "options": ["zero", "$|\\nabla f|$", "$-|\\nabla f|$", "it cannot be defined"], "answer": 0, "explain": "Along a level curve the function does not change, so $D_{\\mathbf{u}} f = \\nabla f \\cdot \\mathbf{u} = 0$: the tangent is perpendicular to the gradient."},
+  {"q": "For $L = (3w + b - 2)^2$ at $(1, 1)$ the gradient is $(12, 4)$. In which direction does the loss decrease fastest?", "options": ["$(-12, -4)$, i.e. decrease both parameters, $w$ three times faster", "$(12, 4)$", "$(-1, 0)$ — only in $w$", "$(1, -3)$ — along the level curve"], "answer": 0, "explain": "The steepest descent is against the gradient. Along $(1, -3)$ the loss does not change (this is the level curve)."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

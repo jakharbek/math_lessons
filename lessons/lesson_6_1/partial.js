@@ -418,6 +418,8 @@
   });
 
   const P3 = MC.Plot3D;
+  /** Номер рисунка из data-config (n) — когда рисунок стоит в другом уроке: «Рисунок 2» → «Рисунок 3». */
+  const kick = (k, cfg) => (cfg && cfg.n ? k.replace(/\d+/, String(cfg.n)) : k);
   const lerp = (a, b, u) => a + (b - a) * u;
   const tlText = { play: T.play, pause: T.pause, restart: T.restart, progress: T.progress };
   const fmt = (v, d = 3) => U.fmt(v, d);
@@ -704,7 +706,7 @@
 
   /* ==================== рисунок 2: частная производная — наклон среза ==================== */
   MC.widget('partial-slice', (el, cfg) => {
-    const fig = MC.fig.shell(el, { kicker: T.a.kicker, title: T.a.title });
+    const fig = MC.fig.shell(el, { kicker: kick(T.a.kicker, cfg), title: T.a.title });
     const L = layout(fig, 2);
     let key = (cfg && cfg.fn) || 'bowl';
     let fn = SURF[key];
@@ -989,7 +991,7 @@
 
   /* ==================== рисунок 3: касательная плоскость и градиент ==================== */
   MC.widget('tangent-plane', (el, cfg) => {
-    const fig = MC.fig.shell(el, { kicker: T.b.kicker, title: T.b.title });
+    const fig = MC.fig.shell(el, { kicker: kick(T.b.kicker, cfg), title: T.b.title });
     const L = layout(fig, 1);
     let key = (cfg && cfg.fn) || 'hill';
     let fn = SURF[key];
@@ -1211,7 +1213,7 @@
 
   /* ==================== рисунок 4: производная по направлению ==================== */
   MC.widget('directional', (el, cfg) => {
-    const fig = MC.fig.shell(el, { kicker: T.c.kicker, title: T.c.title });
+    const fig = MC.fig.shell(el, { kicker: kick(T.c.kicker, cfg), title: T.c.title });
     const L = layout(fig, 2);
     let key = (cfg && cfg.fn) || 'bowl';
     let fn = SURF[key];
