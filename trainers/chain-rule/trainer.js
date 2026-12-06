@@ -380,6 +380,7 @@
         ctxLines: 'Решение по шагам (каждая строка должна равняться производной):', ctxFirstBad: 'здесь появилась ошибка',
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
         keysFor: 'Вставить в поле с курсором', calcOpen: 'Редактор формулы: калькулятор, черновики, значение в точке (Alt+E)', calcLabel: (l) => 'Поле: ' + l,
+        exCalc: 'Разобрать', exCalcTitle: 'Открыть пример в редакторе формулы: части выражения, копирование, черновики, значение в точке', exCalcFor: 'Разбор примера', recap: 'Задание',
       },
       audit: {
         btn: { suff: 'Проверка достаточности звеньев', opt: 'Проверка необязательных, но допустимых звеньев', bad: 'Проверка недопустимых звеньев' },
@@ -876,6 +877,7 @@
         ctxLines: 'Steps (each line must equal the derivative):', ctxFirstBad: 'the mistake appeared here',
         history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
         keysFor: 'Insert into the box with the cursor', calcOpen: 'Formula editor: calculator, drafts, value at a point (Alt+E)', calcLabel: (l) => 'Box: ' + l,
+        exCalc: 'Take apart', exCalcTitle: 'Open the problem in the formula editor: parts of the expression, copying, drafts, value at a point', exCalcFor: 'Taking the problem apart', recap: 'Task',
       },
       audit: {
         btn: { suff: 'Check whether the links are sufficient', opt: 'Check optional but allowed links', bad: 'Check invalid links' },
@@ -1372,6 +1374,7 @@
         ctxLines: 'Qadamma-qadam yechish (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
         keysFor: 'Kursor turgan maydonga qo‘yish', calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, nuqtadagi qiymat (Alt+E)', calcLabel: (l) => 'Maydon: ' + l,
+        exCalc: 'Tahlil qilish', exCalcTitle: 'Misolni formula muharririda ochish: ifoda qismlari, nusxa olish, qoralamalar, nuqtadagi qiymat', exCalcFor: 'Misol tahlili', recap: 'Topshiriq',
       },
       audit: {
         btn: { suff: 'Bo‘g‘inlar yetarliligini tekshirish', opt: 'Majburiy bo‘lmagan, lekin joiz bo‘g‘inlarni tekshirish', bad: 'Joiz bo‘lmagan bo‘g‘inlarni tekshirish' },
@@ -5699,7 +5702,48 @@
       stars,
       H('span', { class: 'tr-status', 'data-status': hst.status }, T.status[hst.status] || F.answered));
     const title = p.title ? H('p', { class: 'tr-ptitle' }, p.title) : null;
-    const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
+    /* ---- пример в редакторе формулы: наверху окна у каждого поля и отдельно — кнопкой «Разобрать» у условия ---- */
+    const fnP = (whole || p).fn;
+    const calcExample = () => ({ label: T.problem(i + 1), title: p.title || '', task: s.task, lhs: fnP.name + '(' + fnP.args.join(', ') + ')', expr: fnP.expr, vars: fnP.args, tex: s.formula });
+    const calcPoint = () => {
+      const pt = {};
+      if (p.kind === 'value' && Array.isArray(p.point)) p.point.forEach((q) => (pt[q.name] = q.value));
+      return pt;
+    };
+    /** Редактор без поля: пример наверху, черновики примера (первый — запись функции), «Готово». */
+    function openExampleCalc(from) {
+      if (!MC.calc) return;
+      const c = MC.expr.compile(fnP.expr, fnP.args);
+      MC.calc.open({
+        standalone: true,
+        firstDraft: c.ok ? MC.expr.toText(c.ast) : fnP.expr,
+        vars: fnP.args,
+        label: W.exCalcFor,
+        lang,
+        decimal,
+        drafts: st.calc,
+        onDrafts: (d) => {
+          if (d.length) st.calc = d;
+          else delete st.calc;
+          save();
+        },
+        point: calcPoint(),
+        example: calcExample(),
+        message: (err) => parseMessage(err, lang, fnP.args),
+        fmt: (v) => fmtNum(v, lang, 6),
+        fixParens: (src) => closeParens(src, fnP.args),
+        onCancel: () => from && from.isConnected && from.focus({ preventScroll: true }),
+      });
+    }
+    function exCalcBtn(cls) {
+      const b = H('button', { type: 'button', class: 'tr-ex-calc' + (cls ? ' ' + cls : ''), title: W.exCalcTitle, 'aria-label': W.exCalcTitle }, icon('calc'), H('span', null, W.exCalc));
+      b.addEventListener('click', () => openExampleCalc(b));
+      return b;
+    }
+    const statementEl = H('div', { class: 'tr-statement' }, H('div', { class: 'tr-stmt-row' }, texNode(s.formula, true), MC.calc ? exCalcBtn() : null), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
+    /** Перед решением — то, что было задано: функция и задание (и кнопка разбора). */
+    const recapEl = () => H('div', { class: 'tr-recap' }, H('span', { class: 'tr-recap-h' }, W.recap),
+      H('div', { class: 'tr-recap-f' }, texNode(s.formula), MC.calc ? exCalcBtn('small') : null), mathText('p', { class: 'tr-recap-t' }, s.task));
     // «Решить весь пример»: тренажёр строит и решает все звенья «Шаблона» и записывает верный ответ
     let solveBar = null;
     if (!exam && (whole || chainPlan(p))) {
@@ -5747,8 +5791,7 @@
     function openCalc(inp) {
       if (!MC.calc) return;
       const vars = inp._vars || [];
-      const pt = {};
-      if (p.kind === 'value' && Array.isArray(p.point)) p.point.forEach((q) => (pt[q.name] = q.value));
+      const pt = calcPoint();
       MC.calc.open({
         value: inp.value,
         selStart: inp.selectionStart,
@@ -5765,6 +5808,8 @@
           save();
         },
         point: pt,
+        // пример — на самом верху редактора: условие, части выражения и запись для копирования
+        example: calcExample(),
         message: (err) => parseMessage(err, lang, vars),
         fmt: (v) => fmtNum(v, lang, 6),
         fixParens: (src) => closeParens(src, vars),
@@ -6277,7 +6322,7 @@
         if (exam) return void (ladder.hidden = true);
         const h = Math.min(tst.wholeHints || 0, hintTexts.length);
         for (let k = 0; k < h; k++) reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.hintTitle(k + 1)), MC.md.toElement(hintTexts[k])));
-        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), MC.md.toElement(tl.md)));
+        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), recapEl(), MC.md.toElement(tl.md)));
         if (!allDone && h < hintTexts.length) {
           const b = H('button', { type: 'button', class: 'tr-step' }, icon('bulb'), T.hintBtn(h + 1, hintTexts.length));
           b.addEventListener('click', () => {
@@ -7906,7 +7951,7 @@
         reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.layersTitle), H('div', { class: 'table-wrap' }, H('table', { class: 'data tr-layers' }, H('tbody', null, rows)))));
       }
       if (st.solution || st.status === 'solved') {
-        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), MC.md.toElement(p.solution || templateSolution(p, lang))));
+        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), recapEl(), MC.md.toElement(p.solution || templateSolution(p, lang))));
       }
       ladder.replaceChildren();
       if (!done && (st.hints || 0) < hints.length) {

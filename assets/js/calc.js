@@ -18,6 +18,12 @@
       insertAt: 'Вставить на место курсора', insertAtTitle: 'Добавить черновик в формулу поля там, где стоял курсор, и закрыть окно',
       pads: 'Клавиатура', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Греческие буквы', capital: 'заглавная', vars: 'Переменные', shift: 'Заглавные буквы', space: 'Пробел',
       greek: 'альфа бета гамма дельта эпсилон дзета эта тета йота каппа лямбда мю ню кси омикрон пи ро сигма тау ипсилон фи хи пси омега',
+      done: 'Готово', doneTitle: 'Закрыть редактор: черновики сохранятся у примера (Esc)',
+      ex: { def: 'Пример', parts: 'Части', partsTitle: 'Щелчок по части — вставить её на место курсора; значок рядом — скопировать',
+        src: 'Запись', srcLabel: 'Запись выражения: выделите любой кусок, чтобы скопировать или вставить его', copy: 'Копировать', copyTitle: 'Скопировать выражение — или выделенный в записи кусок — в буфер обмена',
+        insert: 'Вставить', insertTitle: 'Вставить выражение — или выделенный в записи кусок — на место курсора', copyPart: (t) => 'Скопировать ' + t, insertPart: (t) => 'Вставить ' + t,
+        copied: (t) => 'Скопировано: ' + t, inserted: (t) => 'Вставлено: ' + t, fail: 'Браузер не дал скопировать: выделите запись и нажмите Ctrl+C',
+        sel: 'Выделено:', selBad: 'выделен не целый кусок выражения — вставится как есть', hide: 'Свернуть пример', show: 'Развернуть пример', region: 'Пример, к которому относится поле' },
       k: { back: 'Стереть', clear: 'Очистить', left: 'Курсор влево', right: 'Курсор вправо', undo: 'Отменить', kbd: 'Клавиатура устройства', sq: 'квадрат', pow: 'степень', inv: 'единица, делённая на', abs: 'модуль', cbrt: 'кубический корень', sqrt: 'квадратный корень', exp: 'e в степени' },
     },
     en: {
@@ -31,6 +37,12 @@
       insertAt: 'Insert at the cursor', insertAtTitle: 'Add the draft to the box formula where the cursor was, and close',
       pads: 'Keypad', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Greek letters', capital: 'capital', vars: 'Variables', shift: 'Capital letters', space: 'Space',
       greek: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega',
+      done: 'Done', doneTitle: 'Close the editor: drafts stay with the problem (Esc)',
+      ex: { def: 'Problem', parts: 'Parts', partsTitle: 'Click a part to insert it at the cursor; the icon next to it copies it',
+        src: 'Text', srcLabel: 'The expression as text: select any piece to copy or insert it', copy: 'Copy', copyTitle: 'Copy the expression — or the piece selected in the text — to the clipboard',
+        insert: 'Insert', insertTitle: 'Insert the expression — or the piece selected in the text — at the cursor', copyPart: (t) => 'Copy ' + t, insertPart: (t) => 'Insert ' + t,
+        copied: (t) => 'Copied: ' + t, inserted: (t) => 'Inserted: ' + t, fail: 'The browser did not allow copying: select the text and press Ctrl+C',
+        sel: 'Selected:', selBad: 'not a whole piece of the expression — it will be inserted as is', hide: 'Collapse the problem', show: 'Expand the problem', region: 'The problem this box belongs to' },
       k: { back: 'Delete', clear: 'Clear', left: 'Cursor left', right: 'Cursor right', undo: 'Undo', kbd: 'Device keyboard', sq: 'square', pow: 'power', inv: 'one over', abs: 'absolute value', cbrt: 'cube root', sqrt: 'square root', exp: 'e to the power' },
     },
     uz: {
@@ -44,6 +56,12 @@
       insertAt: 'Kursor joyiga qo‘yish', insertAtTitle: 'Qoralamani maydon formulasiga kursor turgan joyga qo‘shish va yopish',
       pads: 'Klaviatura', padNum: '123', padFn: 'f(x)', padAbc: 'abc', padGreek: 'αβγ', padGreekLabel: 'Grek harflari', capital: 'bosh harf', vars: 'O‘zgaruvchilar', shift: 'Bosh harflar', space: 'Bo‘sh joy',
       greek: 'alfa beta gamma delta epsilon dzeta eta teta yota kappa lyambda myu nyu ksi omikron pi ro sigma tau ipsilon fi xi psi omega',
+      done: 'Tayyor', doneTitle: 'Muharrirni yopish: qoralamalar misolda saqlanadi (Esc)',
+      ex: { def: 'Misol', parts: 'Qismlar', partsTitle: 'Qism ustiga bosing — kursor turgan joyga qo‘yiladi; yonidagi belgi — nusxa oladi',
+        src: 'Yozuv', srcLabel: 'Ifoda yozuvi: nusxa olish yoki qo‘yish uchun istalgan bo‘lagini belgilang', copy: 'Nusxa olish', copyTitle: 'Ifodani — yoki yozuvda belgilangan bo‘lakni — buferga nusxalash',
+        insert: 'Qo‘yish', insertTitle: 'Ifodani — yoki yozuvda belgilangan bo‘lakni — kursor turgan joyga qo‘yish', copyPart: (t) => 'Nusxa olish: ' + t, insertPart: (t) => 'Qo‘yish: ' + t,
+        copied: (t) => 'Nusxa olindi: ' + t, inserted: (t) => 'Qo‘yildi: ' + t, fail: 'Brauzer nusxa olishga ruxsat bermadi: yozuvni belgilab, Ctrl+C ni bosing',
+        sel: 'Belgilangan:', selBad: 'ifodaning butun bo‘lagi emas — shundayligicha qo‘yiladi', hide: 'Misolni yig‘ish', show: 'Misolni ochish', region: 'Maydon tegishli bo‘lgan misol' },
       k: { back: 'O‘chirish', clear: 'Tozalash', left: 'Kursor chapga', right: 'Kursor o‘ngga', undo: 'Bekor qilish', kbd: 'Qurilma klaviaturasi', sq: 'kvadrat', pow: 'daraja', inv: 'birni bo‘lish', abs: 'modul', cbrt: 'kub ildiz', sqrt: 'kvadrat ildiz', exp: 'e ning darajasi' },
     },
   };
@@ -176,6 +194,81 @@
     return v.filter((x) => typeof x === 'string').map((x) => x.slice(0, MAX_LEN)).slice(0, MAX_DRAFTS);
   }
 
+
+  /**
+   * Части выражения примера — от целого к внутренним (по слоям): [{text, tex, node}].
+   * Скобки не считаются частью (берётся то, что внутри); числа, буквы и константы — тоже: их проще набрать.
+   * Одинаковые по записи части — один раз; не больше max. Ответ: {ast, parts} или null, если запись не разобрать.
+   */
+  function exampleParts(src, vars, decimal, max = 16) {
+    const c = MC.expr.compile(String(src == null ? '' : src), vars || []);
+    if (!c.ok) return null;
+    const out = [];
+    const seen = new Set();
+    const queue = [c.ast];
+    while (queue.length && out.length < max) {
+      let n = queue.shift();
+      while (n && n.t === 'paren') n = n.a;
+      if (!n) continue;
+      if (!['num', 'var', 'const'].includes(n.t)) {
+        const text = MC.expr.toText(n);
+        if (!seen.has(text)) {
+          seen.add(text);
+          out.push({ text, tex: MC.expr.toTeX(n, decimal), node: n });
+        }
+      }
+      if (n.a) queue.push(n.a);
+      if (n.b) queue.push(n.b);
+    }
+    return { ast: c.ast, parts: out };
+  }
+
+  /**
+   * TeX выражения, в котором часть target выделена цветом on, а остальное — цветом off (цвета — #rrggbb).
+   * Часть заменяется готовым TeX-фрагментом в узле-«букве»: так скобки и знаки вокруг остаются прежними.
+   */
+  function markTeX(ast, target, decimal, on, off) {
+    const hex = (c, d) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '').trim()) ? String(c).trim() : d);
+    const mark = { t: 'var', n: '{\\color{' + hex(on, '#3E6AE1') + '}{' + MC.expr.toTeX(target, decimal) + '}}' };
+    let hit = false;
+    const swap = (n) => {
+      if (!n) return n;
+      if (n === target) {
+        hit = true;
+        return mark;
+      }
+      const o = Object.assign({}, n);
+      if (n.a) o.a = swap(n.a);
+      if (n.b) o.b = swap(n.b);
+      return o;
+    };
+    const tex = MC.expr.toTeX(swap(ast), decimal);
+    return hit ? '{\\color{' + hex(off, '#888888') + '}{' + tex + '}}' : MC.expr.toTeX(ast, decimal);
+  }
+
+  /** Скопировать текст: Clipboard API, иначе — через временное поле и execCommand. Ответ — Promise<boolean>. */
+  function copyText(text) {
+    const doc = root.document;
+    const legacy = () => {
+      try {
+        const ta = doc.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        (doc.querySelector('dialog[open]') || doc.body).append(ta);
+        ta.select();
+        const ok = doc.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    };
+    const nav = root.navigator;
+    if (nav && nav.clipboard && nav.clipboard.writeText) return nav.clipboard.writeText(text).then(() => true, () => legacy());
+    return Promise.resolve(legacy());
+  }
+
   /* -------------------------------------- окно ------------------------------------------ */
 
   // кнопки клавиатуры: [надпись, действие, класс, подпись для экранного диктора]
@@ -222,7 +315,9 @@
    * Открыть редактор.
    * opts: {value, selStart, selEnd, vars, lhs (TeX слева от формулы), label (что за поле), lang, decimal,
    *   drafts (массив строк), onDrafts(drafts), point ({имя: число} — начальная точка), message(error) → текст ошибки,
-   *   fmt(число) → строка, fixParens(src) → исправленная формула или null, onApply(text, caret)}.
+   *   fmt(число) → строка, fixParens(src) → исправленная формула или null, onApply(text, caret),
+   *   example — пример, из которого открыт редактор (см. buildExample): показывается на самом верху окна,
+   *   standalone — без поля (кнопка у примера): только черновики, первый — firstDraft, в подвале «Готово»}.
    */
   function open(opts) {
     const doc = root.document;
@@ -242,18 +337,27 @@
     const origSel = [opts.selStart != null ? opts.selStart : orig.length, opts.selEnd != null ? opts.selEnd : orig.length];
 
     // листы: 0 — само поле, дальше черновики (хранятся у примера)
-    const sheets = [{ text: orig, undo: [], field: true }].concat(cleanDrafts(opts.drafts).map((t) => ({ text: t, undo: [] })));
+    // без поля (standalone: редактор открыт кнопкой у примера) — только черновики; первый, если их нет, — запись примера
+    const standalone = !!opts.standalone;
+    const base = standalone ? 0 : 1;
+    const drafts0 = cleanDrafts(opts.drafts);
+    if (standalone && !drafts0.length) drafts0.push(String(opts.firstDraft || ''));
+    const sheets = (standalone ? [] : [{ text: orig, undo: [], field: true }]).concat(drafts0.map((t) => ({ text: t, undo: [] })));
+    const draftName = (k) => L.draft(k - base + 1);
+    let dirty = false;
     let cur = 0;
     const point = {};
     vars.forEach((v) => (point[v] = opts.point && opts.point[v] != null ? String(opts.point[v]) : ''));
     let draftTimer = null;
     const saveDrafts = () => {
+      dirty = true;
       clearTimeout(draftTimer);
       draftTimer = setTimeout(flushDrafts, 250);
     };
     function flushDrafts() {
       clearTimeout(draftTimer);
-      if (opts.onDrafts) opts.onDrafts(sheets.slice(1).map((s) => s.text.slice(0, MAX_LEN)));
+      if (!dirty) return;
+      if (opts.onDrafts) opts.onDrafts(sheets.slice(base).map((s) => s.text.slice(0, MAX_LEN)));
     }
 
     /* ---- разметка ---- */
@@ -293,8 +397,17 @@
     const applyBtn = MC.ui.button(L.apply, { kind: 'primary', small: true, icon: 'check', title: L.applyTitle });
     const foot = H('footer', { class: 'mc-calc-foot' }, H('div', { class: 'mc-calc-will' }, H('span', { class: 'mc-calc-will-l' }, L.willGo), goEl), H('div', { class: 'mc-calc-btns' }, cancelBtn, insertBtn, applyBtn));
 
+    if (standalone) {
+      // без поля: в подвале только «Готово» — черновики сохраняются сами
+      applyBtn.replaceChildren(icon('check'), L.done);
+      applyBtn.title = L.doneTitle;
+      cancelBtn.hidden = true;
+      foot.firstChild.hidden = true;
+    }
     const body = H('div', { class: 'mc-calc-body' }, screen, atRow, insRow);
-    dlg.append(H('div', { class: 'mc-calc-in' }, head, tabs, body, keyArea, foot));
+    // пример, из которого открыт редактор, — на самом верху: условие, части выражения, запись для выделения
+    const exBox = opts.example ? H('section', { class: 'mc-calc-ex', 'aria-label': L.ex.region }) : null;
+    dlg.append(H('div', { class: 'mc-calc-in' }, head, exBox, tabs, body, keyArea, foot));
 
     /* ---- клавиши ---- */
     function key(label, act, cls, aria) {
@@ -406,20 +519,20 @@
     function renderTabs() {
       tabs.replaceChildren();
       sheets.forEach((s, k) => {
-        const name = s.field ? L.field : L.draft(k);
+        const name = s.field ? L.field : draftName(k);
         const t = H('button', { type: 'button', role: 'tab', class: 'mc-tab' + (s.field ? ' field' : ''), 'aria-selected': String(k === cur), 'data-sheet': String(k) }, name);
         t.addEventListener('click', () => select(k));
         const wrap = H('span', { class: 'mc-tab-w' + (k === cur ? ' on' : '') }, t);
-        if (!s.field) {
+        if (!s.field && !(standalone && sheets.length === 1)) {
           const x = H('button', { type: 'button', class: 'mc-tab-x', title: L.drop + ' — ' + name, 'aria-label': L.drop + ' — ' + name }, icon('close'));
           x.addEventListener('click', () => drop(k));
           wrap.append(x);
         }
         tabs.append(wrap);
       });
-      const add = H('button', { type: 'button', class: 'mc-tab-add', title: L.addTitle, 'aria-label': L.add, disabled: sheets.length > MAX_DRAFTS ? true : null }, icon('plus'), H('span', null, L.add));
+      const add = H('button', { type: 'button', class: 'mc-tab-add', title: L.addTitle, 'aria-label': L.add, disabled: sheets.length - base >= MAX_DRAFTS ? true : null }, icon('plus'), H('span', null, L.add));
       add.addEventListener('click', () => {
-        if (sheets.length > MAX_DRAFTS) return;
+        if (sheets.length - base >= MAX_DRAFTS) return;
         sheets.push({ text: '', undo: [] });
         saveDrafts();
         select(sheets.length - 1);
@@ -435,10 +548,11 @@
       input.setSelectionRange(input.value.length, input.value.length);
     }
     function drop(k) {
-      if (!k || !sheets[k]) return;
+      if (k < base || !sheets[k] || sheets.length - base <= (standalone ? 1 : 0)) return;
+      dirty = true;
       sheets.splice(k, 1);
       flushDrafts();
-      select(cur >= k ? cur - 1 : cur);
+      select(cur >= k ? Math.max(0, cur - 1) : cur);
     }
 
     /* ---- отрисовка ---- */
@@ -492,7 +606,7 @@
       if (!src) goEl.replaceChildren(H('span', { class: 'muted' }, '—'));
       else if (tex) setMath(goEl, (opts.lhs ? opts.lhs + ' ' : '') + tex);
       else goEl.replaceChildren(H('code', null, src));
-      insertBtn.hidden = s.field || !orig.trim() || !src;
+      insertBtn.hidden = standalone || s.field || !orig.trim() || !src;
       undoBtn.disabled = !s.undo.length;
     }
     function renderAt(c) {
@@ -537,7 +651,7 @@
       if (!others.length) return;
       insRow.append(H('span', { class: 'mc-calc-ins-l' }, L.ins));
       others.forEach(({ s, k }) => {
-        const b = H('button', { type: 'button', class: 'mc-chip', title: L.insTitle, 'data-sheet': String(k) }, H('span', { class: 'mc-chip-n' }, L.draft(k)));
+        const b = H('button', { type: 'button', class: 'mc-chip', title: L.insTitle, 'data-sheet': String(k) }, H('span', { class: 'mc-chip-n' }, draftName(k)));
         const tex = texOf(s.text.trim());
         const f = H('span', { class: 'mc-chip-f' });
         if (tex) setMath(f, tex);
@@ -549,13 +663,171 @@
       });
     }
 
+    /* ---- пример ---- */
+    /**
+     * opts.example: {label ('Пример 3'), title, task (текст с $…$), lhs (TeX: f(x)), expr (запись в синтаксисе поля),
+     *   vars (переменные записи), tex (TeX условия — если запись не разобрать)}.
+     * Части выражения — кнопки: щелчок вставляет часть на место курсора, значок рядом копирует; наведение подсвечивает
+     * часть в формуле. Запись — поле только для чтения: выделенный в нём кусок копируется или вставляется кнопками.
+     */
+    function buildExample(ex) {
+      const X = L.ex;
+      const exVars = ex.vars && ex.vars.length ? ex.vars : vars;
+      const src = String(ex.expr || '').trim();
+      const parsed = src ? exampleParts(src, DRAFT_VARS(exVars), dec) : null;
+      const text = parsed ? MC.expr.toText(parsed.ast) : src;
+      const lhs = ex.lhs ? ex.lhs + ' = ' : '';
+      const restTex = parsed ? lhs + MC.expr.toTeX(parsed.ast, dec) : ex.tex || '';
+      // свёрнут ли пример — общий выбор для всех примеров; по умолчанию свёрнут только на очень низком экране
+      const low = !!(root.matchMedia && root.matchMedia('(max-height: 560px)').matches);
+      let folded = !!MC.storage.get('calc-example', low);
+
+      const kicker = H('span', { class: 'mc-calc-ex-k' }, ex.label || X.def);
+      const task = H('span', { class: 'mc-calc-ex-task' });
+      if (ex.task) {
+        task.textContent = ex.task;
+        if (MC.math && MC.math.render) MC.math.render(task);
+      }
+      const mini = H('span', { class: 'mc-calc-ex-mini', 'aria-hidden': 'true' });
+      setMath(mini, restTex);
+      const fold = H('button', { type: 'button', class: 'icon-btn mc-calc-ex-fold' });
+      const formula = H('div', { class: 'mc-calc-ex-f' });
+      const colors = () => {
+        const cs = root.getComputedStyle(doc.documentElement);
+        return [cs.getPropertyValue('--accent'), cs.getPropertyValue('--fg4')];
+      };
+      let lit; // undefined — формула ещё не нарисована
+      function light(node) {
+        if (node === lit) return;
+        lit = node;
+        if (!parsed || !node) return setMath(formula, restTex, true);
+        const [on, off] = colors();
+        setMath(formula, lhs + markTeX(parsed.ast, node, dec, on, off), true);
+      }
+      light(null);
+
+      const note = H('div', { class: 'mc-calc-ex-note', role: 'status', 'aria-live': 'polite' });
+      let noteTimer = null;
+      function say(t, bad) {
+        clearTimeout(noteTimer);
+        note.textContent = t;
+        note.dataset.s = bad ? 'bad' : 'ok';
+        noteTimer = setTimeout(() => (note.textContent = ''), 2600);
+      }
+      const short = (t) => (t.length > 40 ? t.slice(0, 38) + '…' : t);
+      function doCopy(t) {
+        copyText(t).then((ok) => (ok ? say(X.copied(short(t))) : say(X.fail, true)));
+      }
+      function doInsert(t) {
+        press({ ins: wrapForInsert(t, DRAFT_VARS(exVars)) });
+        say(X.inserted(short(t)));
+      }
+
+      // части выражения
+      const partsRow = H('div', { class: 'mc-calc-ex-parts', role: 'group', 'aria-label': X.parts, title: X.partsTitle });
+      if (parsed && parsed.parts.length) {
+        partsRow.append(H('span', { class: 'mc-calc-ex-l' }, X.parts));
+        const list = H('div', { class: 'mc-calc-ex-list' });
+        parsed.parts.forEach((q, k) => {
+          const ins = H('button', { type: 'button', class: 'mc-calc-part-i', 'data-part': String(k), title: X.insertPart(q.text), 'aria-label': X.insertPart(q.text) });
+          setMath(ins, q.tex);
+          const cp = H('button', { type: 'button', class: 'mc-calc-part-c', title: X.copyPart(q.text), 'aria-label': X.copyPart(q.text) }, icon('copy'));
+          [ins, cp].forEach((b) => {
+            b.addEventListener('mousedown', (e) => e.preventDefault());
+            b.addEventListener('mouseenter', () => light(q.node));
+            b.addEventListener('focus', () => light(q.node));
+            b.addEventListener('mouseleave', () => light(selNode));
+            b.addEventListener('blur', () => light(selNode));
+          });
+          ins.addEventListener('click', () => doInsert(q.text));
+          cp.addEventListener('click', () => doCopy(q.text));
+          list.append(H('span', { class: 'mc-calc-part' + (k ? '' : ' whole') }, ins, cp));
+        });
+        partsRow.append(list);
+      } else partsRow.hidden = true;
+
+      // запись: выделите кусок — кнопки работают с ним
+      const srcIn = H('input', { class: 'mc-calc-ex-src', type: 'text', readonly: '', value: text, autocomplete: 'off', spellcheck: 'false', 'aria-label': X.srcLabel, title: X.srcLabel });
+      srcIn.value = text;
+      const selOut = H('span', { class: 'mc-calc-ex-sel' });
+      // на телефоне у кнопок остаётся только значок (подпись — в aria-label), чтобы пример занимал одну-две строки
+      const exBtn = (label, ic, title) => H('button', { type: 'button', class: 'b2 small', title, 'aria-label': label }, icon(ic), H('span', { class: 'mc-calc-ex-bl' }, label));
+      const copyBtn = exBtn(X.copy, 'copy', X.copyTitle);
+      const insBtn = exBtn(X.insert, 'plus', X.insertTitle);
+      copyBtn.classList.add('mc-calc-ex-copy');
+      insBtn.classList.add('mc-calc-ex-ins');
+      [copyBtn, insBtn].forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
+      let selNode = null;
+      const picked = () => {
+        const a = srcIn.selectionStart;
+        const z = srcIn.selectionEnd;
+        const t = a != null && z != null && z > a ? srcIn.value.slice(a, z).trim() : '';
+        return t || text;
+      };
+      function syncSel() {
+        const a = srcIn.selectionStart;
+        const z = srcIn.selectionEnd;
+        const t = a != null && z != null && z > a ? srcIn.value.slice(a, z).trim() : '';
+        selOut.replaceChildren();
+        selNode = null;
+        if (t && t !== text) {
+          const c = MC.expr.compile(t, DRAFT_VARS(exVars));
+          selOut.append(H('span', { class: 'mc-calc-ex-l' }, X.sel), ' ');
+          if (c.ok) {
+            const f = H('span', { class: 'mc-calc-ex-self' });
+            setMath(f, c.tex(dec));
+            selOut.append(f);
+            const norm = MC.expr.toText(c.ast);
+            const hit = parsed && parsed.parts.find((q) => q.text === norm);
+            selNode = hit ? hit.node : null;
+          } else selOut.append(H('span', { class: 'muted' }, X.selBad));
+        }
+        light(selNode);
+      }
+      ['select', 'keyup', 'mouseup', 'touchend'].forEach((ev) => srcIn.addEventListener(ev, syncSel));
+      srcIn.addEventListener('blur', () => setTimeout(syncSel, 0));
+      srcIn.addEventListener('dblclick', () => {
+        srcIn.select();
+        syncSel();
+      });
+      copyBtn.addEventListener('click', () => doCopy(picked()));
+      insBtn.addEventListener('click', () => doInsert(picked()));
+      const srcRow = H('div', { class: 'mc-calc-ex-srcrow' }, H('span', { class: 'mc-calc-ex-l' }, X.src), srcIn, H('span', { class: 'mc-calc-ex-btns' }, copyBtn, insBtn));
+      if (!text) srcRow.hidden = true;
+
+      const detail = H('div', { class: 'mc-calc-ex-body' }, formula, partsRow, srcRow, selOut);
+      function setFold(v) {
+        folded = v;
+        exBox.classList.toggle('folded', v);
+        detail.hidden = v;
+        fold.replaceChildren(icon(v ? 'expand' : 'shrink'));
+        fold.title = v ? X.show : X.hide;
+        fold.setAttribute('aria-label', fold.title);
+        fold.setAttribute('aria-expanded', String(!v));
+      }
+      fold.addEventListener('click', () => {
+        setFold(!folded);
+        MC.storage.set('calc-example', folded);
+      });
+      exBox.append(H('div', { class: 'mc-calc-ex-head' }, kicker, ex.title ? H('span', { class: 'mc-calc-ex-title' }, ex.title) : null, task, mini, fold), detail, note);
+      setFold(folded);
+      // тема сменилась — цвета подсветки тоже
+      const off = MC.bus.on('themechange', () => {
+        const n = lit;
+        lit = undefined;
+        light(n);
+      });
+      dlg.addEventListener('close', off);
+    }
+    if (exBox) buildExample(opts.example);
+
     /* ---- закрытие ---- */
     let result = null;
     function finish(text, caret) {
       result = { text, caret };
       dlg.close();
     }
-    applyBtn.addEventListener('click', () => finish(sheets[cur].text.trim()));
+    applyBtn.addEventListener('click', () => (standalone ? dlg.close() : finish(sheets[cur].text.trim())));
     insertBtn.addEventListener('click', () => {
       const r = edit(orig, origSel[0], origSel[1], { ins: wrapForInsert(sheets[cur].text, DRAFT_VARS(vars)) });
       finish(r.value, r.caret);
@@ -576,7 +848,7 @@
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        applyBtn.click();
+        if (!standalone) applyBtn.click();
       } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'я' || e.code === 'KeyZ')) {
         e.preventDefault();
         press('undo');
@@ -606,12 +878,13 @@
     renderTabs();
     render();
     input.focus({ preventScroll: true });
-    input.setSelectionRange(origSel[0], origSel[1]);
+    if (standalone) input.setSelectionRange(input.value.length, input.value.length);
+    else input.setSelectionRange(origSel[0], origSel[1]);
     return {
       dialog: dlg,
       close: () => dlg.close(),
     };
   }
 
-  MC.calc = { open, isOpen: () => !!openDlg, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, fnKeys, numKeys, LETTER_ROWS, GREEK, GREEK_ROWS, DRAFT_VARS, STR } };
+  MC.calc = { open, isOpen: () => !!openDlg, copyText, STR, MAX_DRAFTS, _pure: { edit, pointValue, evaluate, wrapForInsert, cleanDrafts, exampleParts, markTeX, fnKeys, numKeys, LETTER_ROWS, GREEK, GREEK_ROWS, DRAFT_VARS, STR } };
 })(typeof window !== 'undefined' ? window : globalThis);

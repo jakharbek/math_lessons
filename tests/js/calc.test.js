@@ -191,3 +191,25 @@ test('черновик — черновая бумага: любые буквы 
   assert.equal(C.evaluate('σ(0)', V, {}).value, 0.5);
   assert.equal(MC.expr.compile('θ', ['u']).ok, false, 'в листе «Поле» — только переменные поля');
 });
+
+test('пример в редакторе: части выражения от целого к внутренним, без повторов, без букв и чисел', () => {
+  const r = C.exampleParts('(3x+1)^5', ['x'], ',');
+  assert.deepEqual(r.parts.map((q) => q.text), ['(3x + 1)^5', '3x + 1', '3x']);
+  assert.equal(r.parts[1].tex, '3 x + 1');
+  // слоями: сначала оба множителя, потом то, что внутри каждого
+  assert.deepEqual(C.exampleParts('e^(-x^2)*cos(3x)', ['x'], '.').parts.map((q) => q.text), ['e^(-x^2) · cos(3x)', 'e^(-x^2)', 'cos(3x)', '-x^2', '3x', 'x^2']);
+  // одинаковые по записи части — один раз
+  assert.deepEqual(C.exampleParts('sin(2x) + cos(2x)', ['x'], '.').parts.map((q) => q.text), ['sin(2x) + cos(2x)', 'sin(2x)', 'cos(2x)', '2x']);
+  assert.equal(C.exampleParts('sin(', ['x'], '.'), null, 'запись с ошибкой — частей нет');
+  assert.equal(C.exampleParts('x^2*y + sin(x*y)', ['x', 'y'], '.', 3).parts.length, 3, 'не больше max');
+  // каждая часть сама — правильная запись для поля
+  for (const q of C.exampleParts('sqrt(ln(2x)) / (1 + x^2)', ['x'], '.').parts) assert.ok(MC.expr.compile(q.text, ['x']).ok, q.text);
+});
+
+test('пример в редакторе: подсветка части в формуле не меняет скобок вокруг', () => {
+  const r = C.exampleParts('(3x+1)^5', ['x'], ',');
+  assert.equal(C.markTeX(r.ast, r.parts[1].node, ',', '#3E6AE1', '#666'), '{\\color{#666}{\\left({\\color{#3E6AE1}{3 x + 1}}\\right)^{5}}}');
+  const q = C.exampleParts('1/(1+e^(-x))', ['x'], '.');
+  assert.equal(C.markTeX(q.ast, q.parts[2].node, '.', ' #6B8DF0 ', 'oklch(1 0 0)'), '{\\color{#888888}{\\dfrac{1}{1 + {\\color{#6B8DF0}{e^{-x}}}}}}', 'цвет не #rrggbb — запасной');
+  assert.equal(C.markTeX(q.ast, { t: 'var', n: 'z' }, '.', '#000', '#fff'), MC.expr.toTeX(q.ast, '.'), 'чужой узел — формула без подсветки');
+});

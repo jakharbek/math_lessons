@@ -260,6 +260,41 @@ try {
   assert.deepEqual(await page.$$eval('.mc-calc-vars .mc-key', (bs) => bs.map((b) => b.textContent)), ['u']);
   const ck = (k) => page.click('.mc-calc .mc-key[data-k="' + k + '"]');
   await ck('C');
+  // пример — на самом верху редактора: условие, части выражения (вставить / скопировать), запись для выделения
+  assert.match(await page.textContent('.mc-calc-ex-k'), /^Пример \d+$/);
+  assert.ok(await page.evaluate(() => document.querySelector('.mc-calc-ex').compareDocumentPosition(document.querySelector('.mc-calc-tabs')) & Node.DOCUMENT_POSITION_FOLLOWING), 'пример — над листами');
+  const nParts = await page.locator('.mc-calc-part-i').count();
+  assert.ok(nParts >= 2, 'части выражения: целое и внутренние');
+  const inner = page.locator('.mc-calc-part-i').nth(nParts - 1);
+  const innerText = (await inner.getAttribute('title')).replace(/^Вставить /, '');
+  await inner.hover();
+  await page.waitForFunction(() => document.querySelector('.mc-calc-ex-f .katex [style*="color"]'));
+  ok('пример наверху редактора: части выражения, подсветка части в формуле');
+  await inner.click();
+  assert.ok((await page.inputValue('.mc-calc-input')).includes(innerText), 'часть вставлена на место курсора');
+  assert.match(await page.textContent('.mc-calc-ex-note'), /^Вставлено: /);
+  await page.locator('.mc-calc-part-c').first().click();
+  await page.waitForFunction(() => /Скопировано|не дал/.test(document.querySelector('.mc-calc-ex-note').textContent));
+  await ck('C');
+  // запись: выделенный кусок показан формулой и вставляется кнопкой
+  const srcVal = await page.inputValue('.mc-calc-ex-src');
+  assert.ok(srcVal.includes(innerText), 'в записи есть часть');
+  await page.evaluate((t) => {
+    const f = document.querySelector('.mc-calc-ex-src');
+    const a = f.value.indexOf(t);
+    f.focus();
+    f.setSelectionRange(a, a + t.length);
+    f.dispatchEvent(new Event('select'));
+  }, innerText);
+  await page.waitForSelector('.mc-calc-ex-sel .katex');
+  await page.click('.mc-calc-ex-ins');
+  assert.ok((await page.inputValue('.mc-calc-input')).includes(innerText), 'выделенный в записи кусок вставлен');
+  await ck('C');
+  await page.click('.mc-calc-ex-fold');
+  assert.equal(await page.locator('.mc-calc-ex-body').isVisible(), false, 'пример свёрнут');
+  await page.click('.mc-calc-ex-fold');
+  assert.equal(await page.locator('.mc-calc-ex-body').isVisible(), true);
+  ok('пример наверху редактора: вставка части и выделенного куска записи, копирование, свернуть');
   // буквы: страница «abc» вместо функций, ⇧ — заглавные, пробел
   await page.click('.mc-calc-seg button[data-pad="abc"]');
   assert.equal(await page.locator('.mc-calc-pad.abc .mc-key.let').count(), 26, 'все 26 букв');
@@ -705,6 +740,22 @@ try {
   assert.ok(await page.locator('.tr-reveal.sol').count(), 'после решения видно эталонное решение');
   assert.ok(await page.locator('.tr-pfoot button:has-text("Следующий пример")').count(), 'кнопка «Следующий пример»');
   assert.equal(await page.evaluate(() => document.activeElement.classList.contains('tr-fb-next')), true, '«Следующий пример» под «Верно!» в фокусе');
+  // перед решением — само задание; «Разобрать» открывает редактор без поля: пример наверху, черновик — запись функции
+  assert.ok(await page.locator('.tr-reveal.sol .tr-recap .tr-recap-f .katex, .tr-reveal.sol .tr-recap .tr-recap-f .no-math').count(), 'задание повторено перед решением');
+  await page.click('.tr-statement .tr-ex-calc');
+  await page.waitForSelector('dialog.mc-calc[open] .mc-calc-ex');
+  assert.equal(await page.locator('.mc-calc .mc-tab.field').count(), 0, 'без поля — только черновики');
+  const draft0 = await page.inputValue('.mc-calc-input');
+  assert.equal(draft0, await page.inputValue('.mc-calc-ex-src'), 'первый черновик — запись функции');
+  assert.equal(await page.locator('.mc-calc-will').isVisible(), false);
+  assert.match(await page.textContent('.mc-calc-btns .b1'), /Готово/);
+  await page.click('.mc-calc-btns .b1');
+  await page.waitForSelector('dialog.mc-calc', { state: 'detached' });
+  await page.click('.tr-reveal.sol .tr-ex-calc');
+  await page.waitForSelector('dialog.mc-calc[open] .mc-calc-ex');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.mc-calc', { state: 'detached' });
+  ok('задание повторено перед решением; «Разобрать» — пример в редакторе без поля, черновик с записью функции');
   assert.match(await page.textContent('.tr-fb.ok .tr-fb-next'), /Следующий пример/);
   ok('верный ответ в другой записи засчитан, пример решён; «Следующий пример» — сразу под «Верно!», Enter нажимает его');
   await shot(page, 'trainer-solved');
