@@ -33,8 +33,9 @@
         { name: 'Средний', desc: 'Нелинейная внутренняя функция, цепочка из трёх звеньев или вместе с правилом произведения: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'нелинейная внутренняя функция или цепочка из трёх звеньев; можно в сочетании с правилом произведения; производная — не длиннее двух-трёх множителей' },
         { name: 'Сложный', desc: 'Три-четыре звена, произведения и частные, функции из машинного обучения и частные производные: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'три-четыре звена, сочетание с правилами произведения и частного, функции из машинного обучения (сигмоида, softplus, функции потерь) и частные производные функций двух переменных' },
       ],
-      kinds: { derivative: 'Найти производную', value: 'Значение в точке', partial: 'Частная производная', total: 'Полный дифференциал' },
-      kindsPrompt: { derivative: 'найти производную', value: 'найти значение производной в точке (point — простые числа, ответ — «красивое» число)', partial: 'найти частную производную функции двух переменных (как в машинном обучении: вес w, сдвиг b)' },
+      kinds: { derivative: 'Найти производную', value: 'Значение в точке', partial: 'Частная производная', total: 'Полный дифференциал', gradient: 'Градиент в точке', differential: 'Дифференциал и приращение' },
+      sections: { label: 'Раздел', chain: ['Цепное правило', 'производная сложной функции: значение в точке, частные производные'], grad: ['Градиент', '$\\nabla f(P_0)$, его длина, направление наискорейшего роста, производная по направлению'], diff: ['Полный дифференциал', '$df$ формулой, затем $df$ и точное $\\Delta f$ на шаге — в том числе шаг градиентного спуска'] },
+      kindsPrompt: { derivative: 'найти производную', value: 'найти значение производной в точке (point — простые числа, ответ — «красивое» число)', partial: 'найти частную производную функции двух переменных (как в машинном обучении: вес w, сдвиг b)', gradient: 'градиент в точке (kind = gradient): все частные производные, затем градиент в точке point, его длина, направление наискорейшего роста и, иногда, производная по направлению dir', differential: 'дифференциал и приращение (kind = differential): все частные производные и полный дифференциал, затем в точке point для шага step — дифференциал, точное приращение и их разность (часто — шаг градиентного спуска step.eta, как для функции потерь L(w, b))' },
       topics: { power: 'Степени и корни', trig: 'Тригонометрия', explog: 'Экспонента и логарифм', inverse: 'Обратные тригонометрические', ml: 'Из машинного обучения' },
       topicsPrompt: { power: 'степени и корни', trig: 'тригонометрические функции', explog: 'экспонента и логарифм', inverse: 'обратные тригонометрические функции', ml: 'функции из машинного обучения: сигмоида, softplus, логистическая и квадратичная потери' },
       wishChips: ['только целые коэффициенты', 'с параметром a', 'как в нейросетях', 'без тригонометрии', 'короткие ответы'],
@@ -533,8 +534,9 @@
         { name: 'Medium', desc: 'A nonlinear inner function, a chain of three links or together with the product rule: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'a nonlinear inner function or a chain of three links; may be combined with the product rule; the derivative has at most two or three factors' },
         { name: 'Hard', desc: 'Three or four links, products and quotients, functions from machine learning and partial derivatives: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'three or four links, combined with the product and quotient rules, functions from machine learning (sigmoid, softplus, loss functions) and partial derivatives of functions of two variables' },
       ],
-      kinds: { derivative: 'Find the derivative', value: 'Value at a point', partial: 'Partial derivative', total: 'Total differential' },
-      kindsPrompt: { derivative: 'find the derivative', value: 'find the value of the derivative at a point (point holds simple numbers, the answer is a “nice” number)', partial: 'find a partial derivative of a function of two variables (as in machine learning: weight w, bias b)' },
+      kinds: { derivative: 'Find the derivative', value: 'Value at a point', partial: 'Partial derivative', total: 'Total differential', gradient: 'Gradient at a point', differential: 'Differential and increment' },
+      sections: { label: 'Section', chain: ['Chain rule', 'the derivative of a composite function: value at a point, partial derivatives'], grad: ['Gradient', '$\\nabla f(P_0)$, its length, the direction of steepest ascent, the directional derivative'], diff: ['Total differential', '$df$ as a formula, then $df$ and the exact $\\Delta f$ on a step, including a gradient-descent step'] },
+      kindsPrompt: { derivative: 'find the derivative', value: 'find the value of the derivative at a point (point holds simple numbers, the answer is a “nice” number)', partial: 'find a partial derivative of a function of two variables (as in machine learning: weight w, bias b)', gradient: 'the gradient at a point (kind = gradient): all partial derivatives, then the gradient at the point point, its length, the direction of steepest ascent and sometimes the directional derivative along dir', differential: 'the differential and the increment (kind = differential): all partial derivatives and the total differential, then at the point point for the step step the differential, the exact increment and their difference (often a gradient-descent step step.eta, as for a loss L(w, b))' },
       topics: { power: 'Powers and roots', trig: 'Trigonometry', explog: 'Exponential and logarithm', inverse: 'Inverse trigonometric', ml: 'From machine learning' },
       topicsPrompt: { power: 'powers and roots', trig: 'trigonometric functions', explog: 'the exponential and the logarithm', inverse: 'inverse trigonometric functions', ml: 'functions from machine learning: sigmoid, softplus, logistic and squared losses' },
       wishChips: ['integer coefficients only', 'with a parameter a', 'like in neural networks', 'no trigonometry', 'short answers'],
@@ -1031,8 +1033,9 @@
         { name: 'O‘rta', desc: 'Chiziqli bo‘lmagan ichki funksiya, uch bo‘g‘inli zanjir yoki ko‘paytma qoidasi bilan birga: $\\sin^2 3x$, $\\ln\\cos x$, $x e^{-x^2}$.', prompt: 'chiziqli bo‘lmagan ichki funksiya yoki uch bo‘g‘inli zanjir; ko‘paytma qoidasi bilan birga bo‘lishi mumkin; hosila ikki-uch ko‘paytuvchidan uzun emas' },
         { name: 'Murakkab', desc: 'Uch-to‘rt bo‘g‘in, ko‘paytma va bo‘linmalar, mashinaviy o‘qitish funksiyalari va xususiy hosilalar: $\\sqrt{\\sin e^{2x}}$, $\\sigma(wx+b)$.', prompt: 'uch-to‘rt bo‘g‘in, ko‘paytma va bo‘linma qoidalari bilan birga, mashinaviy o‘qitish funksiyalari (sigmoida, softplus, yo‘qotish funksiyalari) va ikki o‘zgaruvchili funksiyalarning xususiy hosilalari' },
       ],
-      kinds: { derivative: 'Hosilani topish', value: 'Nuqtadagi qiymat', partial: 'Xususiy hosila', total: 'To‘liq differensial' },
-      kindsPrompt: { derivative: 'hosilani topish', value: 'nuqtadagi hosila qiymatini topish (point — oddiy sonlar, javob — «chiroyli» son)', partial: 'ikki o‘zgaruvchili funksiyaning xususiy hosilasini topish (mashinaviy o‘qitishdagidek: vazn w, siljish b)' },
+      kinds: { derivative: 'Hosilani topish', value: 'Nuqtadagi qiymat', partial: 'Xususiy hosila', total: 'To‘liq differensial', gradient: 'Nuqtadagi gradiyent', differential: 'Differensial va orttirma' },
+      sections: { label: 'Bo‘lim', chain: ['Zanjir qoidasi', 'murakkab funksiya hosilasi: nuqtadagi qiymat, xususiy hosilalar'], grad: ['Gradiyent', '$\\nabla f(P_0)$, uning uzunligi, eng tez o‘sish yo‘nalishi, yo‘nalish bo‘yicha hosila'], diff: ['To‘liq differensial', '$df$ formula bilan, so‘ng qadamda $df$ va aniq $\\Delta f$ — gradiyent tushish qadami ham'] },
+      kindsPrompt: { derivative: 'hosilani topish', value: 'nuqtadagi hosila qiymatini topish (point — oddiy sonlar, javob — «chiroyli» son)', partial: 'ikki o‘zgaruvchili funksiyaning xususiy hosilasini topish (mashinaviy o‘qitishdagidek: vazn w, siljish b)', gradient: 'nuqtadagi gradiyent (kind = gradient): barcha xususiy hosilalar, so‘ng point nuqtadagi gradiyent, uning uzunligi, eng tez o‘sish yo‘nalishi va ba’zan dir yo‘nalish bo‘yicha hosila', differential: 'differensial va orttirma (kind = differential): barcha xususiy hosilalar va to‘liq differensial, so‘ng point nuqtada step qadam uchun differensial, aniq orttirma va ularning ayirmasi (ko‘pincha — gradiyent tushish qadami step.eta, L(w, b) yo‘qotish funksiyasidagidek)' },
       topics: { power: 'Darajalar va ildizlar', trig: 'Trigonometriya', explog: 'Eksponenta va logarifm', inverse: 'Teskari trigonometrik', ml: 'Mashinaviy o‘qitishdan' },
       topicsPrompt: { power: 'darajalar va ildizlar', trig: 'trigonometrik funksiyalar', explog: 'eksponenta va logarifm', inverse: 'teskari trigonometrik funksiyalar', ml: 'mashinaviy o‘qitish funksiyalari: sigmoida, softplus, logistik va kvadratik yo‘qotishlar' },
       wishChips: ['faqat butun koeffitsiyentlar', 'a parametri bilan', 'neyron tarmoqlardagidek', 'trigonometriyasiz', 'qisqa javoblar'],
@@ -1568,11 +1571,12 @@
       'Поля каждого примера:',
       '- level — 1, 2 или 3 (простой, средний, сложный); kind — derivative (найти производную), value (значение производной в точке) или partial (частная производная функции двух переменных).',
       '- kind = total (полный дифференциал): функция двух или трёх переменных; ученик находит частные производные по ВСЕМ переменным, затем градиент и полный дифференциал. partials — по одной записи на КАЖДУЮ переменную из args в том же порядке: wrt — переменная, answer, layers, hints, solution, mistakes — как у обычной частной производной по этой переменной (типичная ошибка wrongVar — производная по другой переменной). Верхние wrt, answer, layers, hints, solution, mistakes заполните так же, как первую запись partials. В остальных форматах partials — пустой список.',
+      '- kind = gradient и kind = differential — то же, что total (partials по всем переменным), плюс числа в точке. gradient: point — точка $P_0$ (простые числа, ∇f(P_0) ≠ 0); dir — направление для производной по направлению (например [3, 4]) или пустой список. differential: point — точка, step — шаг: либо d — приращения переменных по порядку args (например [-0.2, 0.1]), eta = 0; либо d = [], eta > 0 — шаг градиентного спуска d = −η∇f(P_0). Функция должна быть нелинейной вдоль шага (иначе Δf = df). В остальных форматах dir = [], step = {d: [], eta: 0}.',
       '- title — короткое название приёма, 3–6 слов, без ответа.',
       '- fn: name — имя функции (f, g, h, L…); args — её переменные по порядку (одна латинская буква, можно с цифрой; не e); tex — правая часть в LaTeX без «f(x) =»; expr — та же правая часть в синтаксисе тренажёра.',
       '- wrt — переменная, по которой дифференцируем; для derivative — единственная переменная из args.',
       '- vars — для КАЖДОЙ переменной из args: name, min, max — отрезок внутри области определения, где функция и производная конечны и не огромны (ответ проверяется в случайных точках этих отрезков). Для ln, корней и дробей отступите от особых точек.',
-      '- point — только для value: значения всех переменных из args (value — число, tex — запись числа в LaTeX, например \\dfrac{\\pi}{4}); в остальных примерах — пустой список.',
+      '- point — для value, gradient и differential: значения всех переменных из args (value — число, tex — запись числа в LaTeX, например \\dfrac{\\pi}{4}); в остальных примерах — пустой список.',
       '- answer: tex — производная по wrt (для value — формула производной до подстановки), expr — она же в синтаксисе тренажёра. Упростите разумно, но верность важнее краткости.',
       '- layers — звенья цепочки снаружи внутрь: tex — звено («y = u^5», «u = 3x+1»), dtex — его производная («\\dfrac{dy}{du} = 5u^4»). При правиле произведения или частного — звенья множителя-композиции.',
       '- hints — 2–3 подсказки по нарастающей, каждая — один шаг, без готового ответа; Markdown, формулы в $…$.',
@@ -1590,11 +1594,12 @@
       'Fields of each problem:',
       '- level is 1, 2 or 3 (easy, medium, hard); kind is derivative (find the derivative), value (the derivative’s value at a point) or partial (a partial derivative of a function of two variables).',
       '- kind = total (total differential): a function of two or three variables; the student finds the partial derivatives with respect to ALL variables, then the gradient and the total differential. partials holds one entry for EACH variable in args, in the same order: wrt is the variable; answer, layers, hints, solution, mistakes are as for an ordinary partial derivative with respect to that variable (the typical mistake wrongVar is the derivative with respect to another variable). Fill the top-level wrt, answer, layers, hints, solution, mistakes the same as the first entry of partials. For other formats partials is an empty list.',
+      '- kind = gradient and kind = differential are the same as total (partials for all variables) plus numbers at a point. gradient: point is the point $P_0$ (simple numbers, ∇f(P_0) ≠ 0); dir is a direction for the directional derivative (e.g. [3, 4]) or an empty list. differential: point is the point, step is the step: either d, the increments of the variables in the order of args (e.g. [-0.2, 0.1]), with eta = 0; or d = [] and eta > 0, a gradient-descent step d = −η∇f(P_0). The function must be nonlinear along the step (otherwise Δf = df). For other formats dir = [], step = {d: [], eta: 0}.',
       '- title: a short name of the technique, 3–6 words, without the answer.',
       '- fn: name is the function’s name (f, g, h, L…); args are its variables in order (one Latin letter, optionally with a digit; not e); tex is the right-hand side in LaTeX without “f(x) =”; expr is the same right-hand side in the practice syntax.',
       '- wrt is the variable of differentiation; for derivative it is the only variable in args.',
       '- vars: for EVERY variable in args give name, min, max, an interval inside the domain where the function and its derivative are finite and not huge (the answer is checked at random points of these intervals). For ln, roots and fractions keep away from singular points.',
-      '- point: only for value, the values of all variables in args (value is a number, tex is the number in LaTeX, e.g. \\dfrac{\\pi}{4}); an empty list for other problems.',
+      '- point: for value, gradient and differential, the values of all variables in args (value is a number, tex is the number in LaTeX, e.g. \\dfrac{\\pi}{4}); an empty list for other problems.',
       '- answer: tex is the derivative with respect to wrt (for value, the derivative’s formula before substitution); expr is the same in the practice syntax. Simplify sensibly, but correctness matters more than brevity.',
       '- layers: the links of the chain from outside in: tex is the link (“y = u^5”, “u = 3x+1”), dtex is its derivative (“\\dfrac{dy}{du} = 5u^4”). With the product or quotient rule, give the links of the composite factor.',
       '- hints: 2–3 progressive hints, one step each, without the final answer; Markdown, formulas in $…$.',
@@ -1612,11 +1617,12 @@
       'Har bir misol maydonlari:',
       '- level — 1, 2 yoki 3 (oddiy, o‘rta, murakkab); kind — derivative (hosilani topish), value (nuqtadagi hosila qiymati) yoki partial (ikki o‘zgaruvchili funksiyaning xususiy hosilasi).',
       '- kind = total (to‘liq differensial): ikki yoki uch o‘zgaruvchili funksiya; o‘quvchi BARCHA o‘zgaruvchilar bo‘yicha xususiy hosilalarni, keyin gradiyent va to‘liq differensialni topadi. partials — args dagi HAR BIR o‘zgaruvchi uchun bitta yozuv, o‘sha tartibda: wrt — o‘zgaruvchi; answer, layers, hints, solution, mistakes — shu o‘zgaruvchi bo‘yicha oddiy xususiy hosiladagidek (wrongVar odatiy xatosi — boshqa o‘zgaruvchi bo‘yicha hosila). Yuqoridagi wrt, answer, layers, hints, solution, mistakes ni partials ning birinchi yozuvi kabi to‘ldiring. Boshqa formatlarda partials — bo‘sh ro‘yxat.',
+      '- kind = gradient va kind = differential — total bilan bir xil (barcha o‘zgaruvchilar bo‘yicha partials), qo‘shimcha nuqtadagi sonlar. gradient: point — $P_0$ nuqta (oddiy sonlar, ∇f(P_0) ≠ 0); dir — yo‘nalish bo‘yicha hosila uchun yo‘nalish (masalan [3, 4]) yoki bo‘sh ro‘yxat. differential: point — nuqta, step — qadam: yoki d — o‘zgaruvchilar orttirmalari args tartibida (masalan [-0.2, 0.1]), eta = 0; yoki d = [], eta > 0 — gradiyent tushish qadami d = −η∇f(P_0). Funksiya qadam bo‘ylab chiziqli bo‘lmasligi kerak (aks holda Δf = df). Boshqa formatlarda dir = [], step = {d: [], eta: 0}.',
       '- title — usulning qisqa nomi, 3–6 so‘z, javobsiz.',
       '- fn: name — funksiya nomi (f, g, h, L…); args — uning o‘zgaruvchilari tartib bilan (bitta lotin harfi, raqam bilan bo‘lishi mumkin; e emas); tex — o‘ng tomoni LaTeX da, «f(x) =»siz; expr — o‘sha o‘ng tomon mashq sintaksisida.',
       '- wrt — differensiallanadigan o‘zgaruvchi; derivative uchun — args dagi yagona o‘zgaruvchi.',
       '- vars — args dagi HAR BIR o‘zgaruvchi uchun: name, min, max — aniqlanish sohasi ichidagi kesma, unda funksiya va hosila chekli va juda katta emas (javob shu kesmalarning tasodifiy nuqtalarida tekshiriladi). ln, ildiz va kasrlarda maxsus nuqtalardan uzoqlashing.',
-      '- point — faqat value uchun: args dagi barcha o‘zgaruvchilar qiymatlari (value — son, tex — sonning LaTeX yozuvi, masalan \\dfrac{\\pi}{4}); boshqa misollarda — bo‘sh ro‘yxat.',
+      '- point — value, gradient va differential uchun: args dagi barcha o‘zgaruvchilar qiymatlari (value — son, tex — sonning LaTeX yozuvi, masalan \\dfrac{\\pi}{4}); boshqa misollarda — bo‘sh ro‘yxat.',
       '- answer: tex — wrt bo‘yicha hosila (value uchun — qo‘yishdan oldingi hosila formulasi), expr — uning o‘zi mashq sintaksisida. Oqilona soddalashtiring, lekin to‘g‘rilik qisqalikdan muhimroq.',
       '- layers — zanjir bo‘g‘inlari tashqaridan ichkariga: tex — bo‘g‘in («y = u^5», «u = 3x+1»), dtex — uning hosilasi («\\dfrac{dy}{du} = 5u^4»). Ko‘paytma yoki bo‘linma qoidasida — kompozitsiya-ko‘paytuvchining bo‘g‘inlari.',
       '- hints — 2–3 ta ortib boruvchi maslahat, har biri bitta qadam, tayyor javobsiz; Markdown, formulalar $…$ ichida.',
@@ -1638,13 +1644,15 @@
       type: 'array',
       items: obj({
         level: { type: 'integer', enum: [1, 2, 3] },
-        kind: { type: 'string', enum: ['derivative', 'value', 'partial', 'total'] },
+        kind: { type: 'string', enum: ['derivative', 'value', 'partial', 'total', 'gradient', 'differential'] },
         title: str,
         note: str,
         fn: obj({ name: str, args: { type: 'array', items: str }, tex: str, expr: str }),
         wrt: str,
         vars: { type: 'array', items: obj({ name: str, min: { type: 'number' }, max: { type: 'number' } }) },
         point: { type: 'array', items: obj({ name: str, value: { type: 'number' }, tex: str }) },
+        dir: { type: 'array', items: { type: 'number' } },
+        step: obj({ d: { type: 'array', items: { type: 'number' } }, eta: { type: 'number' } }),
         answer: obj({ tex: str, expr: str }),
         layers: { type: 'array', items: obj({ tex: str, dtex: str }) },
         hints: { type: 'array', items: str },
@@ -1669,9 +1677,14 @@
    * Чистая логика
    * ================================================================================= */
   const E = () => MC.expr;
-  const KINDS = ['derivative', 'value', 'partial', 'total'];
+  const KINDS = ['derivative', 'value', 'partial', 'total', 'gradient', 'differential'];
+  const G = () => MC.trainerGrad || null;
+  /** Формат примера для заказа и подписей: у примеров разделов «Градиент» и «Дифференциал» — их формат, а не total. */
+  const kindOf = (p) => (p && p.goal && G() ? G().KIND_OF[p.goal] : p ? p.kind : 'derivative');
   const TOPICS = ['power', 'trig', 'explog', 'inverse', 'ml'];
   const COUNTS = [1, 3, 5];
+  /** Разделы тренажёра в заказе: какие форматы включает каждый. */
+  const SECTIONS = { chain: ['derivative', 'value', 'partial'], grad: ['gradient'], diff: ['total', 'differential'] };
   const DEFAULT_ORDER = { level: 1, kinds: ['derivative'], topics: [], count: 3, mode: 'train', wishes: '', custom: null };
   const S = (lang) => STR[lang] || STR.ru;
 
@@ -1862,7 +1875,7 @@
    * производная answer.expr численно совпадает с производной fn.expr, область задана разумно.
    */
   function validate(raw, lang = 'ru', opts = {}) {
-    if (raw && raw.kind === 'total') return validateTotal(raw, lang, opts);
+    if (raw && (raw.kind === 'total' || raw.kind === 'gradient' || raw.kind === 'differential')) return validateTotal(raw, lang, opts);
     const R = S(lang).rp;
     const errors = [];
     const p = raw || {};
@@ -1996,6 +2009,12 @@
     }
     if (errors.length) return { ok: false, errors };
     const problem = Object.assign({}, parts[0], { kind: 'total', parts: parts.map((q) => Object.fromEntries(PART_FIELDS.map((k) => [k, q[k]]))) });
+    // разделы «Градиент» и «Дифференциал»: точка P₀, направление или шаг — проверяет MC.trainerGrad
+    if (p.kind === 'gradient' || p.kind === 'differential') {
+      if (!G()) return { ok: false, errors: ['kind: gradient.js'] };
+      const errs = G().prepare(p, problem, lang);
+      if (errs.length) return { ok: false, errors: errs };
+    }
     return { ok: true, problem, errors: [] };
   }
 
@@ -2029,24 +2048,27 @@
     const ss = p.parts.map((q) => q.st || { status: 'new' });
     const was = st.status;
     const has = (x) => ss.some((s) => s.status === x);
-    if (ss.every((s) => s.status === 'solved')) st.status = 'solved';
-    else if (ss.every((s) => s.status === 'solved' || s.status === 'shown')) st.status = 'shown';
-    else if (has('tried') || has('solved') || has('shown')) st.status = 'tried';
+    // разделы «Градиент» и «Дифференциал»: пример решён, когда решены и частные производные, и шаги в точке
+    const pg = p.goal && G() ? G().progress(p) : null;
+    if (ss.every((s) => s.status === 'solved') && (!pg || pg.solved)) st.status = 'solved';
+    else if (ss.every((s) => s.status === 'solved' || s.status === 'shown') && (!pg || pg.done)) st.status = 'shown';
+    else if (has('tried') || has('solved') || has('shown') || (pg && pg.started)) st.status = 'tried';
     else if (has('answered')) st.status = 'answered';
     else st.status = 'new';
     st.solution = st.status === 'shown';
     // подсказки единого вида — у всего примера: снимают одну звезду
-    if (st.status === 'solved') st.stars = Math.max(1, Math.min(...ss.map((s) => starsFor(s))) - (st.wholeHints ? 1 : 0));
+    // подсказки шагов в точке — ещё одна звезда
+    if (st.status === 'solved') st.stars = Math.max(1, Math.min(...ss.map((s) => starsFor(s))) - (st.wholeHints ? 1 : 0) - (pg && pg.hints ? 1 : 0));
     else delete st.stars;
-    st.hints = ss.reduce((n, s) => n + (s.hints || 0), 0);
-    st.wrong = ss.reduce((n, s) => n + (s.wrong || 0), 0);
+    st.hints = ss.reduce((n, s) => n + (s.hints || 0), 0) + (pg ? pg.hints : 0);
+    st.wrong = ss.reduce((n, s) => n + (s.wrong || 0), 0) + (pg ? pg.wrong : 0);
     st.attempts = ss.reduce((n, s) => n + (s.attempts || 0), 0);
     st.layers = ss.some((s) => !!s.layers);
     const cats = {};
     ss.forEach((s) => Object.entries(s.cats || {}).forEach(([c, n]) => (cats[c] = (cats[c] || 0) + n)));
     if (Object.keys(cats).length) st.cats = cats;
     else delete st.cats;
-    if (ss.every((s) => String(s.examInput || '').trim())) st.examInput = ss.map((s) => s.examInput.trim()).join(' | ');
+    if (ss.every((s) => String(s.examInput || '').trim()) && (!pg || pg.filled)) st.examInput = ss.map((s) => s.examInput.trim()).join(' | ');
     else delete st.examInput;
     return st.status !== was ? st.status : null;
   }
@@ -2059,6 +2081,7 @@
       p.st.part = 0;
       p.st.wholeHints = 0;
       p.parts.forEach((q) => (q.st = retryState(q.st)));
+      if (G()) G().reset(p.st);
     }
     return () => {
       p.st = before.st;
@@ -2332,7 +2355,7 @@
     if (p.kind === 'value') {
       const pt = p.point.length === 1 ? p.point[0].name + ' = ' + p.point[0].tex : '(' + p.point.map((q) => q.name).join(sep) + ') = (' + p.point.map((q) => q.tex).join(sep) + ')';
       task = p.fn.args.length > 1 ? L.taskValueN(n, p.wrt, pt) : L.taskValue1(n, p.wrt, pt);
-    } else if (p.kind === 'total') task = L.total.task(n, p.fn.args);
+    } else if (p.kind === 'total') task = p.goal && G() ? G().task(p, lang) : L.total.task(n, p.fn.args);
     else if (p.kind === 'partial' || p.fn.args.length > 1) task = L.taskPartial(n, p.wrt);
     else task = L.taskDeriv(n, p.wrt);
     return { formula: lhs + ' = ' + p.fn.tex, task };
@@ -2367,16 +2390,18 @@
     const s = statement(total || p, lang);
     if (p.exam && !p.examDone) {
       return [
-        L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[total ? 'total' : p.kind], p.source === 'bank' ? L.srcBank : L.srcAi),
+        L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[kindOf(total || p)], p.source === 'bank' ? L.srcBank : L.srcAi),
         L.ctxStatement + ' $' + s.formula + '$. ' + s.task,
         '',
+        ...(total && total.goal && G() ? [G().ctx(total, lang, true)] : []),
         L.flow.ctxExam,
       ].join('\n');
     }
     const lines = [
-      L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[total ? 'total' : p.kind], p.source === 'bank' ? L.srcBank : L.srcAi) + (p.title ? ' «' + p.title + '»' : ''),
+      L.ctxHead(i + 1, list.length, L.levels[p.level - 1].name, L.kinds[kindOf(total || p)], p.source === 'bank' ? L.srcBank : L.srcAi) + (p.title ? ' «' + p.title + '»' : ''),
       L.ctxStatement + ' $' + s.formula + '$. ' + s.task + (p.note ? ' ' + p.note : ''),
       ...(total ? [totalCtx(total, lang)] : []),
+      ...(total && total.goal && G() ? [G().ctx(total, lang)] : []),
       '',
       L.ctxRef,
       L.ctxAnswer + ' $' + answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang) + ' ' + p.answer.tex + '$' + (p.kind === 'value' ? '; ' + L.ctxValue + ' ' + fmtNum(p.value, lang, 6) : ''),
@@ -4463,6 +4488,176 @@
     return { op, parts, ruleTex };
   }
 
+  /* =================================================================================
+   * Подстановка точки по шагам: значение производной в P₀ — из чего получается число
+   * ================================================================================= */
+  const SUB_PREC = { add: 1, sub: 1, neg: 2, mul: 3, div: 3, pow: 5, fn: 6, num: 7, var: 7, const: 7, paren: 7 };
+  /** «Круглое» число: не больше 4 знаков после запятой и не слишком большое — его можно показать точно. */
+  const niceNum = (v) => Number.isFinite(v) && Math.abs(v) < 1e6 && Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6;
+  /** Число узлом: отрицательное — минус перед числом (скобки ставит запись выражения). */
+  const numNode = (v) => {
+    const r = Math.round(v * 1e4) / 1e4;
+    const a = { t: 'num', v: Math.abs(r), raw: String(Math.abs(r)) };
+    return r < 0 ? { t: 'neg', a } : a;
+  };
+  /** Значение узла, если это просто число (в том числе со знаком минус или в скобках), иначе null. */
+  const numOf = (n) => (n.t === 'num' ? n.v : n.t === 'const' ? (n.n === 'pi' ? Math.PI : Math.E) : n.t === 'neg' && numOf(n.a) !== null ? -numOf(n.a) : n.t === 'paren' ? numOf(n.a) : null);
+  const hasConst = (n) => !!n && typeof n === 'object' && (n.t === 'const' || hasConst(n.a) || hasConst(n.b));
+  /**
+   * TeX выражения без переменных: как MC.expr.toTeX, но между множителями всегда «·» — после подстановки рядом стоят
+   * числа (3 · ½ без точки читалось бы как смешанное число).
+   */
+  function closedTeX(n, decimal) {
+    const T = (x) => closedTeX(x, decimal);
+    const P = (x) => SUB_PREC[x.t] || 7;
+    const W = (x, need) => (need ? '\\left(' + T(x) + '\\right)' : T(x));
+    const bare = (x) => (x.t === 'paren' ? x.a : x);
+    switch (n.t) {
+      case 'paren': return n.a.t === 'div' ? T(n.a) : '\\left(' + T(n.a) + '\\right)';
+      case 'neg': return '-' + W(n.a, P(n.a) <= 2 && n.a.t !== 'paren');
+      case 'add': return n.b.t === 'neg' ? T(n.a) + ' - ' + W(n.b.a, P(n.b.a) <= 1) : T(n.a) + ' + ' + T(n.b);
+      case 'sub': return T(n.a) + ' - ' + W(n.b, P(n.b) <= 1 || n.b.t === 'neg');
+      case 'mul': return W(n.a, P(n.a) < 2) + ' \\cdot ' + W(n.b, P(n.b) < 3);
+      case 'div': return '\\dfrac{' + T(bare(n.a)) + '}{' + T(bare(n.b)) + '}';
+      case 'pow':
+        if (n.a.t === 'const' && n.a.n === 'e') return 'e^{' + T(bare(n.b)) + '}';
+        return (n.a.t === 'paren' ? '\\left(' + T(n.a.a) + '\\right)' : W(n.a, P(n.a) <= 6)) + '^{' + T(bare(n.b)) + '}';
+      case 'fn': return E().toTeX({ t: 'fn', f: n.f, a: { t: 'var', n: 'Q' } }, decimal).replace('Q', T(bare(n.a)));
+      default: return E().toTeX(n, decimal);
+    }
+  }
+  /** Значение выражения без переменных. */
+  const evalClosed = (n) => {
+    const c = E().compile(E().toText(n), []);
+    return c.ok ? c.eval({}) : NaN;
+  };
+  /**
+   * Один шаг счёта: вычисляются все самые глубокие действия над числами сразу (3·0,5 и 0,5 + 0,5 — в одном шаге),
+   * если результат круглый; e^{2}, sin 1, √2, ⅓ остаются точными — их заменит только приближённое значение в конце.
+   * Функция от числа считается, только если получается целое (sin 0, ln 1, e⁰) или это корень/модуль с круглым ответом.
+   */
+  function subStep(n) {
+    const kids = ['a', 'b'].filter((k) => n[k] && typeof n[k] === 'object');
+    let changed = false;
+    const out = Object.assign({}, n);
+    for (const k of kids) {
+      const r = subStep(n[k]);
+      if (r.changed) changed = true;
+      out[k] = r.node;
+    }
+    // множитель 1, степень 1 и слагаемое 0, записанные с самого начала, убираются сразу, в том же шаге
+    const lit = (k, v) => n[k] && numOf(n[k]) === v && n[k].t === 'num';
+    if (out.t === 'mul' && (lit('a', 1) || lit('b', 1)) && changed) return { node: lit('a', 1) ? out.b : out.a, changed };
+    if (out.t === 'pow' && lit('b', 1) && changed) return { node: out.a, changed };
+    // скобки вокруг числа больше не нужны (у отрицательного — остаются, чтобы не потерять знак при записи)
+    if (out.t === 'paren' && out.a.t === 'num') return { node: out.a, changed };
+    if (out.t === 'neg' && out.a.t === 'paren' && numOf(out.a) !== null) return { node: numNode(-numOf(out.a)), changed };
+    if (changed) return { node: out, changed };
+    const vals = kids.map((k) => numOf(out[k]));
+    // множитель 1 и слагаемое 0 исчезают, множитель −1 становится минусом
+    if (out.t === 'mul' && (vals[0] === 1 || vals[1] === 1)) return { node: vals[0] === 1 ? out.b : out.a, changed: true };
+    if (out.t === 'mul' && (vals[0] === -1 || vals[1] === -1) && vals.some((v) => v === null)) return { node: { t: 'neg', a: vals[0] === -1 ? out.b : out.a }, changed: true };
+    if ((out.t === 'add' || out.t === 'sub') && vals[1] === 0 && vals[0] === null) return { node: out.a, changed: true };
+    // степень 1 — само основание: e¹ = e
+    if (out.t === 'pow' && vals[1] === 1) return { node: out.a, changed: true };
+    // действие над корнями без π и e, дающее круглое число: (√2/2)² = 0,5, √3 · √3 = 3
+    const surd = (x) => !!x && typeof x === 'object' && !hasConst(x) && !E().varsOf(x).size && (x.t === 'fn' && x.f === 'sqrt' || surd(x.a) || surd(x.b));
+    if (['mul', 'div', 'pow'].includes(out.t) && kids.some((k) => surd(out[k])) && !kids.some((k) => hasConst(out[k]))) {
+      const v = evalClosed(out);
+      if (niceNum(v)) return { node: numNode(v), changed: true };
+    }
+    // табличные значения тригонометрических функций: sin(π/4) = √2/2, tg(π/3) = √3 …
+    if (out.t === 'fn' && ['sin', 'cos', 'tan'].includes(out.f) && hasConst(out.a) && !E().varsOf(out.a).size) {
+      const v = evalClosed(out);
+      const sq = (k) => ({ t: 'fn', f: 'sqrt', a: { t: 'num', v: k, raw: String(k) } });
+      const fr = (a, b) => ({ t: 'div', a, b: { t: 'num', v: b, raw: String(b) } });
+      const table = [[0.5, fr({ t: 'num', v: 1, raw: '1' }, 2)], [Math.SQRT2 / 2, fr(sq(2), 2)], [Math.sqrt(3) / 2, fr(sq(3), 2)], [Math.sqrt(3), sq(3)], [Math.sqrt(3) / 3, fr(sq(3), 3)]];
+      const hit = table.find(([x]) => Math.abs(Math.abs(v) - x) < 1e-12);
+      if (hit) return { node: v < 0 ? { t: 'neg', a: hit[1] } : hit[1], changed: true };
+    }
+    if (!kids.length || vals.some((v) => v === null)) return { node: out, changed: false };
+    if (out.t === 'paren' || out.t === 'neg') return { node: out, changed: false };
+    const v = evalClosed(out);
+    // дробь из круглых чисел без круглого значения — несократимой обыкновенной дробью: 3/4,5 = 2/3
+    if (out.t === 'div' && !niceNum(v) && Number.isFinite(v) && !hasConst(out)) {
+      const k = 1e4;
+      let [a, b] = [Math.round(Math.abs(vals[0]) * k), Math.round(Math.abs(vals[1]) * k)];
+      const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+      const g = gcd(a, b) || 1;
+      [a, b] = [a / g, b / g];
+      if (b > 1 && b < 1e4 && (a !== Math.abs(vals[0]) || b !== Math.abs(vals[1]))) {
+        const fr = { t: 'div', a: { t: 'num', v: a, raw: String(a) }, b: { t: 'num', v: b, raw: String(b) } };
+        return { node: v < 0 ? { t: 'neg', a: fr } : fr, changed: true };
+      }
+    }
+    if (!niceNum(v)) return { node: out, changed: false };
+    const whole = Math.abs(v - Math.round(v)) < 1e-9;
+    if (out.t === 'fn' && !whole && !['sqrt', 'cbrt', 'abs', 'sigma'].includes(out.f)) return { node: out, changed: false };
+    if (out.t === 'pow' && out.a.t === 'const' && !whole) return { node: out, changed: false };
+    return { node: numNode(v), changed: true };
+  }
+
+  /**
+   * Подстановка точки в выражение и счёт по шагам. expr — запись в синтаксисе тренажёра, args — его переменные,
+   * point — [{name, value, tex?}] (tex, если значение не круглое: π/4 подставляется как π/4). Ответ: {lines: [TeX], value,
+   * exact} — lines[0] — выражение с подставленными числами, дальше шаги счёта, последний — ответ (exact — число точное,
+   * иначе нужна строка «≈ value»). null — выражение не разобрать или в точке не определено.
+   */
+  function substSteps(expr, args, point, lang = 'ru') {
+    const decimal = lang === 'en' ? '.' : ',';
+    const c = E().compile(expr, args);
+    if (!c.ok) return null;
+    const map = {};
+    const scope = {};
+    for (const q of point) {
+      scope[q.name] = q.value;
+      let node = niceNum(q.value) ? numNode(q.value) : null;
+      if (!node && q.tex) {
+        const t = E().compile(E().fromTeX(q.tex), []);
+        if (t.ok && Math.abs(t.eval({}) - q.value) < 1e-9) node = t.ast;
+      }
+      if (!node) node = numNode(q.value);
+      map[q.name] = { t: 'paren', a: node };
+    }
+    const value = c.eval(scope);
+    if (!E().finite(value)) return null;
+    // подстановка: скобки — только там, где без них запись изменит смысл (отрицательное число, дробь в степени и т. п.)
+    const put = (n) => {
+      if (!n || typeof n !== 'object') return n;
+      if (n.t === 'var' && map[n.n]) {
+        const a = map[n.n].a;
+        return a.t === 'num' || a.t === 'const' ? a : map[n.n];
+      }
+      const o = Object.assign({}, n);
+      if (n.a) o.a = put(n.a);
+      if (n.b) o.b = put(n.b);
+      // a + (−1) → a − 1
+      if (o.t === 'add' && o.b.t === 'paren' && o.b.a.t === 'neg') return { t: 'sub', a: o.a, b: o.b.a.a };
+      return o;
+    };
+    let node = put(c.ast);
+    const lines = [closedTeX(node, decimal)];
+    for (let i = 0; i < 12; i++) {
+      const r = subStep(node);
+      node = r.node;
+      const t = closedTeX(node, decimal);
+      if (t !== lines[lines.length - 1]) lines.push(t);
+      if (!r.changed) break;
+    }
+    const exact = numOf(node) !== null && !hasConst(node) && Math.abs(numOf(node) - value) < 1e-9;
+    return { lines, value, exact };
+  }
+
+  /** «lhs = подстановка = шаги … ≈ значение» одной выключной формулой aligned (каждый шаг — своя строка). */
+  function substTex(lhs, st, lang = 'ru', box = false) {
+    if (!st) return '';
+    const lines = st.lines.map((t, i) => (i ? '&= ' : lhs + ' &= ') + t);
+    const v = texNum(st.value, lang, 4);
+    if (!st.exact) lines.push('&\\approx ' + (box ? '\\boxed{' + v + '}' : v));
+    else if (box) lines[lines.length - 1] = lines[lines.length - 1].replace(/(&= )(.*)$/, (m, a, b) => a + '\\boxed{' + b + '}');
+    return '\\begin{aligned}' + lines.join('\\\\[0.4em]') + '\\end{aligned}';
+  }
+
   /**
    * Решение «в формулах» — только математическая запись, без слов. Массив блоков:
    *   {t: 'links', rows: [[звено, производная звена], …]} — таблица звеньев (две колонки);
@@ -4521,8 +4716,11 @@
     if (l.value) {
       const exact = Math.abs(Number(fmtNum(p.value, 'en', 4).replace('−', '-')) - p.value) < 1e-9;
       const at = p.point.map((q) => q.name + ' = ' + q.tex).join(lang === 'en' ? ',\\ ' : ';\\ ');
-      const v = steps(strip(l.value.lhs), ['\\left.' + l.answerTex + '\\right|_{' + at.replace(/\\dfrac/g, '\\tfrac') + '}'], true);
-      v.last = (exact ? '' : '\\approx ') + l.value.tex;
+      // подстановка точки по шагам: из чего получается число
+      const st = substSteps(p.answer.expr, p.fn.args, p.point, lang);
+      const v = steps(strip(l.value.lhs), ['\\left.' + l.answerTex + '\\right|_{' + at.replace(/\\dfrac/g, '\\tfrac') + '}'].concat(st ? st.lines : []), true);
+      if (!st) v.last = (exact ? '' : '\\approx ') + l.value.tex;
+      else if (!st.exact) v.last = '\\approx ' + texNum(st.value, lang, 4);
       blocks.push(v);
     }
     return blocks;
@@ -4679,6 +4877,7 @@
           }
         }
       }
+      if (isTotal(item) && item.goal && G() && !G().grade(item, lang)) allOk = false;
       if (isTotal(item)) {
         syncTotal(item);
         item.st.exam = { input: item.st.examInput || '', ok: allOk };
@@ -4722,6 +4921,7 @@
     const raw = {};
     for (const k of ['level', 'kind', 'title', 'note', 'fn', 'wrt', 'vars', 'point', 'answer', 'layers', 'hints', 'solution', 'mistakes']) if (p[k] != null && p[k] !== '') raw[k] = p[k];
     if (isTotal(p)) raw.partials = p.parts.map((q) => Object.fromEntries(PART_FIELDS.map((k) => [k, q[k]])));
+    if (p.goal && G()) Object.assign(raw, G().rawOf(p));
     return raw;
   }
   const toB64 = (str) => {
@@ -4836,6 +5036,7 @@
       if (Object.keys(h).length || Object.keys(a).length) out.help = { h, a };
     }
     if (isObj(s.helpFree) && (count(s.helpFree.h) || count(s.helpFree.a))) out.helpFree = { h: count(s.helpFree.h), a: count(s.helpFree.a) };
+    if (isObj(s.pt) && G()) out.pt = G().cleanPt(s.pt);
     return out;
   }
 
@@ -4925,7 +5126,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5120,8 +5321,27 @@
       if (!on && o.kinds.length === 1) return; // хотя бы один формат
       o.kinds = on ? o.kinds.concat(k) : o.kinds.filter((x) => x !== k);
       e.currentTarget.setAttribute('aria-pressed', String(on));
+      syncSections();
       onOrderChange();
     }));
+    // раздел тренажёра — готовый набор форматов: цепное правило, градиент, полный дифференциал
+    const sectionBtns = Object.entries(SECTIONS).map(([key, ks]) => {
+      const [name, desc] = T.sections[key];
+      const b = H('button', { type: 'button', class: 'tr-level tr-section', 'data-section': key, 'aria-pressed': 'false' },
+        H('span', { class: 'tr-level-top' }, H('b', null, name)), mathText('span', { class: 'tr-level-desc' }, desc));
+      b.addEventListener('click', () => {
+        o.kinds = ks.slice();
+        kinds.forEach((c, i) => c.setAttribute('aria-pressed', String(o.kinds.includes(KINDS[i]))));
+        syncSections();
+        onOrderChange();
+      });
+      return b;
+    });
+    function syncSections() {
+      sectionBtns.forEach((b) => b.setAttribute('aria-pressed', String(o.kinds.every((k) => SECTIONS[b.dataset.section].includes(k)))));
+    }
+    syncSections();
+    const sections = H('div', { class: 'tr-levels tr-sections', role: 'group', 'aria-label': T.sections.label }, sectionBtns);
     const topics = TOPICS.map((t) => chip(T.topics[t], o.topics.includes(t), (e) => {
       const on = !o.topics.includes(t);
       o.topics = on ? o.topics.concat(t) : o.topics.filter((x) => x !== t);
@@ -5210,6 +5430,7 @@
 
     ui.orderCard = H('div', { class: 'tr-card' },
         ui.orderMini,
+        row(T.sections.label, sections),
         row(T.lLevel, levels),
         row(T.lKinds, H('div', { class: 'tr-chips' }, kinds)),
         row(T.lTopics, H('div', { class: 'tr-chips' }, topics), H('small', { class: 'tr-note-small' }, T.topicsAny)),
@@ -5502,7 +5723,7 @@
     const o = Object.assign({}, store.order, override || {});
     const have = new Set(store.problems.map((p) => p.key).filter(Boolean));
     const all = bankProblems(lang).filter((p) => p.level === o.level);
-    let pool = all.filter((p) => !have.has(p.key) && o.kinds.includes(p.kind));
+    let pool = all.filter((p) => !have.has(p.key) && o.kinds.includes(kindOf(p)));
     if (o.similar && o.similar.length) pool = pool.slice(0, Math.max(1, Math.min(pool.length, o.count)));
     if (pool.length < o.count) pool = pool.concat(all.filter((p) => !have.has(p.key) && !pool.includes(p)));
     if (!pool.length) return showMessage('muted', H('span', null, T.bankEmpty));
@@ -5791,7 +6012,7 @@
     const head = H('div', { class: 'tr-phead' },
       H('span', { class: 'tr-pnum' }, T.problem(i + 1)),
       H('span', { class: 'tr-tag lv' + p.level }, T.levels[p.level - 1].name),
-      H('span', { class: 'tr-tag' }, T.kinds[whole ? 'total' : p.kind]),
+      H('span', { class: 'tr-tag' }, T.kinds[kindOf(whole || p)]),
       H('span', { class: 'tr-tag soft' }, p.shared ? F.srcShared : p.source === 'bank' ? T.srcBank : T.srcAi),
       st.retry ? H('span', { class: 'tr-tag soft' }, F.retryTag(st.retry)) : null,
       p.exam ? H('span', { class: 'tr-tag exam' }, F.modeExam) : null,
@@ -6372,6 +6593,20 @@
 
     /* ---------------------------------- ход решения ---------------------------------- */
     const prefs = store.prefs;
+    /** Разделы «Градиент» и «Дифференциал»: шаги в точке P₀ (MC.trainerGrad) — общие для всего примера, в обоих видах. */
+    function goalBlock() {
+      if (!whole || !whole.goal || !G() || embed) return null;
+      return G().mount(whole, {
+        lang, exam, field, save,
+        onChange: (full) => {
+          const before = stOf(whole).status;
+          renderStrip();
+          renderStats();
+          const now = stOf(whole).status;
+          if (full || (now !== before && (now === 'solved' || now === 'shown'))) renderSolve();
+        },
+      });
+    }
     if (whole && store.prefs.totalView === 'whole' && !embed) return wholeCard();
 
     /**
@@ -6671,7 +6906,7 @@
         head, title, statementEl,
         H('section', { class: 'tr-total' }, viewSwitch()),
         solveBar, wholeAnim, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
-        form, result, chains, ladder, reveal, summary, foot));
+        form, result, goalBlock(), chains, ladder, reveal, summary, foot));
     }
 
     const work = H('section', { class: 'tr-work' + (prefs.work ? '' : ' closed'), 'aria-label': W.title });
@@ -8303,7 +8538,7 @@
       H('div', { class: 'tr-mini-wrap' }, mini),
       head, title, statementEl, whole ? totalBlock() : null, solveBar, anim,
       exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : work,
-      answerRow, kb, preview, feedback, history,
+      answerRow, kb, preview, feedback, history, goalBlock(),
       ladder, reveal, summary, foot));
   }
 
@@ -8374,7 +8609,7 @@
     const head = (p, k, solved) => H('div', { class: 'tr-pr-top' },
       H('span', { class: 'tr-pr-num' }, T.problem(k + 1)),
       H('span', { class: 'tr-pr-tag' + (solved ? ' solved' : '') }, solved ? P.tagSolved : P.tagTask),
-      H('span', { class: 'tr-pr-lvl' }, T.levels[p.level - 1].name + ' · ' + T.kinds[p.kind]),
+      H('span', { class: 'tr-pr-lvl' }, T.levels[p.level - 1].name + ' · ' + T.kinds[kindOf(p)]),
       p.title ? H('span', { class: 'tr-pr-title' }, typeof p.title === 'object' ? p.title[lang] || p.title.ru : p.title) : null);
     const given = (s) => [disp(s.formula), para(s.task, 'tr-pr-task')];
     // разбор одного примера (без шапки и условия): звенья, производные, сборка, ответ, проверка, ошибки
@@ -8430,7 +8665,9 @@
         if (store.prefs.totalView === 'whole') {
           // единый вид: одно решение на весь дифференциал
           parts.push(H('h3', { class: 'tr-pr-part' }, Z.solTitle), H('div', { class: 'tr-pr-md' }, MC.md.toElement(totalLesson(p, lang).md)),
-            H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)), mineOf(p.st || {}));
+            H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)));
+          if (p.goal && G()) parts.push(H('h3', { class: 'tr-pr-part' }, G().STR[lang].print), H('div', { class: 'tr-pr-md' }, MC.md.toElement(G().solutionMd(p, lang))));
+          parts.push(mineOf(p.st || {}));
           return H('section', { class: 'tr-pr-item solved' }, ...parts);
         }
         p.parts.forEach((q, j) => {
@@ -8438,7 +8675,9 @@
           parts.push(H('h3', { class: 'tr-pr-part' }, Z.printPart('∂' + p.fn.name + '/∂' + q.wrt)), ...lessonBody(v));
         });
         parts.push(H('h3', { class: 'tr-pr-part' }, Z.printSum), para(Z.general), disp(tt.general), disp(tt.grad),
-          H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)), mineOf(p.st || {}));
+          H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)));
+        if (p.goal && G()) parts.push(H('h3', { class: 'tr-pr-part' }, G().STR[lang].print), H('div', { class: 'tr-pr-md' }, MC.md.toElement(G().solutionMd(p, lang))));
+        parts.push(mineOf(p.st || {}));
         return H('section', { class: 'tr-pr-item solved' }, ...parts);
       }
       return H('section', { class: 'tr-pr-item solved' }, head(p, k, true), ...given(lessonOf(p, lang).statement), ...lessonBody(p), mineOf(p.st || {}));
@@ -8451,7 +8690,7 @@
     const key = (p, k) => {
       if (isTotal(p)) {
         const n = p.fn.name;
-        return H('li', { value: String(k + 1) }, p.parts.map((q) => tex('\\dfrac{\\partial ' + n + '}{\\partial ' + q.wrt + '} = ' + q.answer.tex + ';\\quad ')), tex(totalTex(p, lang, () => true).df));
+        return H('li', { value: String(k + 1) }, p.parts.map((q) => tex('\\dfrac{\\partial ' + n + '}{\\partial ' + q.wrt + '} = ' + q.answer.tex + ';\\quad ')), tex(totalTex(p, lang, () => true).df), p.goal && G() ? [H('br'), tex(G().keyTex(p, lang))] : null);
       }
       const lhs = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang);
       return H('li', { value: String(k + 1) }, tex(lhs + ' ' + p.answer.tex + (p.kind === 'value' ? ';\\quad ' + answerLhs(p, lang) + ' ' + texNum(p.value, lang, 4) : '')));
@@ -8536,7 +8775,7 @@
 
   /** Заказать примеры, похожие на данные (у ИИ; без сервера — того же уровня и формата из набора). */
   function orderSimilar(list) {
-    const o = { level: list[0].level, kinds: Array.from(new Set(list.map((q) => q.kind))), topics: [], count: list.length, similar: list.map((q) => q.fn.expr) };
+    const o = { level: list[0].level, kinds: Array.from(new Set(list.map((q) => kindOf(q)))), topics: [], count: list.length, similar: list.map((q) => q.fn.expr) };
     if (state.online === false) return fromBank(o);
     orderAI(o);
   }

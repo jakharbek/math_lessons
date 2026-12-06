@@ -266,7 +266,13 @@
       cols = [{ tex: L.byAnswer, text: true }];
       calc = (s) => [ac.eval(s)];
     }
-    if (p.kind === 'value' && p.point.length) steps.lines.push(noEq(T.answerLhs(p, lang)) + ' = ' + texNum(p.value, lang, 4));
+    // точка задачи: подставляем её в производную и считаем по шагам — из чего получается число
+    if (p.kind === 'value' && p.point.length) {
+      const st = T.substSteps(p.answer.expr, p.fn.args, p.point, lang);
+      const atLhs = noEq(T.answerLhs(p, lang));
+      if (st) steps.lines.push(p.point.map((q) => q.name + ' = ' + q.tex).join(lang === 'en' ? ',\\ ' : ';\\ '), T.substTex(atLhs, st, lang));
+      else steps.lines.push(atLhs + ' = ' + texNum(p.value, lang, 4));
+    }
     cols = [{ tex: sw.v }].concat(cols, [{ tex: L.quotient, text: true, title: L.quotientTitle }]);
     const xs = tableXs(sw, [fc.eval, ac.eval, (s) => calc(s).reduce((m, x) => m + x, 0), quot]);
     const rows = xs.map((x) => {

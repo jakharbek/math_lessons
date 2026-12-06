@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/dtable.js', 'assets/js/plot3d.js', 'trainers/chain-rule/animviews.js', 'trainers/chain-rule/anim.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/chain-rule/bank.js', 'trainers/chain-rule/dtable.js', 'trainers/chain-rule/gradient.js', 'assets/js/plot3d.js', 'trainers/chain-rule/animviews.js', 'trainers/chain-rule/anim.js', 'trainers/chain-rule/trainer.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const A = MC.trainerAnim;
 const T = MC.trainer.chainRule._pure;

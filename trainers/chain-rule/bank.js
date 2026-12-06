@@ -4,6 +4,8 @@
  * Формат — тот же, что у примеров от ИИ (см. trainer.js → SCHEMA), но тексты не нужны на трёх языках:
  * title — {ru, en, uz}; подсказки и решение тренажёр собирает из звеньев (layers) по шаблону;
  * у типичной ошибки вместо текста — code (тексты — MISTAKES в trainer.js).
+ * Примеры разделов «Градиент» (kind = gradient) и «Дифференциал и приращение» (kind = differential) — как total,
+ * плюс точка point, направление dir или шаг step (см. gradient.js).
  * Каждый пример проверяется тестом tests/js/trainer.test.js: производная answer.expr совпадает
  * с численной производной fn.expr, ошибки неверны, точки и отрезки — в области определения.
  * ===================================================================================== */
@@ -387,6 +389,139 @@
             { tex: 'u = -(2w+b)', dtex: '\\dfrac{\\partial u}{\\partial b} = -1' },
           ],
           mistakes: [{ expr: 'e^(-(2w+b))/(1+e^(-(2w+b)))', code: 'sign' }, { expr: '-2e^(-(2w+b))/(1+e^(-(2w+b)))', code: 'wrongVar' }],
+        },
+      ],
+    },
+    /* ------- градиент в точке: ∇f(P₀), длина, направление наискорейшего роста, производная по направлению ------- */
+    {
+      key: 'l1-grad-exp', level: 1, kind: 'gradient',
+      title: t('Градиент экспоненты от линейной функции', 'The gradient of an exponential of a linear function', 'Chiziqli funksiya eksponentasining gradiyenti'),
+      fn: { name: 'f', args: ['x', 'y'], tex: 'e^{3x+4y}', expr: 'e^(3x+4y)' },
+      vars: [{ name: 'x', min: -1, max: 1 }, { name: 'y', min: -1, max: 1 }], point: [{ name: 'x', value: 0 }, { name: 'y', value: 0 }],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: '3e^{3x+4y}', expr: '3e^(3x+4y)' },
+          layers: [{ tex: 'f = e^u', dtex: '\\dfrac{df}{du} = e^u' }, { tex: 'u = 3x+4y', dtex: '\\dfrac{\\partial u}{\\partial x} = 3' }],
+          mistakes: [{ expr: 'e^(3x+4y)', code: 'inner' }, { expr: '4e^(3x+4y)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: '4e^{3x+4y}', expr: '4e^(3x+4y)' },
+          layers: [{ tex: 'f = e^u', dtex: '\\dfrac{df}{du} = e^u' }, { tex: 'u = 3x+4y', dtex: '\\dfrac{\\partial u}{\\partial y} = 4' }],
+          mistakes: [{ expr: 'e^(3x+4y)', code: 'inner' }, { expr: '3e^(3x+4y)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l2-grad-sqrt-dir', level: 2, kind: 'gradient',
+      title: t('Градиент корня и производная по направлению', 'The gradient of a root and a directional derivative', 'Ildiz gradiyenti va yo‘nalish bo‘yicha hosila'),
+      fn: { name: 'f', args: ['x', 'y'], tex: '\\sqrt{x^2+y^2+4}', expr: 'sqrt(x^2+y^2+4)' },
+      vars: [{ name: 'x', min: -3, max: 3 }, { name: 'y', min: -3, max: 3 }], point: [{ name: 'x', value: 1 }, { name: 'y', value: 2 }], dir: [1, 1],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: '\\dfrac{x}{\\sqrt{x^2+y^2+4}}', expr: 'x/sqrt(x^2+y^2+4)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+y^2+4', dtex: '\\dfrac{\\partial u}{\\partial x} = 2x' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+y^2+4))', code: 'inner' }, { expr: 'y/sqrt(x^2+y^2+4)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: '\\dfrac{y}{\\sqrt{x^2+y^2+4}}', expr: 'y/sqrt(x^2+y^2+4)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+y^2+4', dtex: '\\dfrac{\\partial u}{\\partial y} = 2y' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+y^2+4))', code: 'inner' }, { expr: 'x/sqrt(x^2+y^2+4)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l3-grad-norm3', level: 3, kind: 'gradient',
+      title: t('Градиент функции трёх переменных', 'The gradient of a function of three variables', 'Uch o‘zgaruvchili funksiyaning gradiyenti'),
+      fn: { name: 'f', args: ['x', 'y', 'z'], tex: '\\sqrt{x^2+2y^2+3z^2}', expr: 'sqrt(x^2+2y^2+3z^2)' },
+      vars: [{ name: 'x', min: 0.5, max: 2 }, { name: 'y', min: 0.5, max: 2 }, { name: 'z', min: 0.5, max: 2 }],
+      point: [{ name: 'x', value: 1 }, { name: 'y', value: 1 }, { name: 'z', value: 1 }], dir: [2, -1, 2],
+      partials: [
+        {
+          wrt: 'x', answer: { tex: '\\dfrac{x}{\\sqrt{x^2+2y^2+3z^2}}', expr: 'x/sqrt(x^2+2y^2+3z^2)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+2y^2+3z^2', dtex: '\\dfrac{\\partial u}{\\partial x} = 2x' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+2y^2+3z^2))', code: 'inner' }, { expr: '2y/sqrt(x^2+2y^2+3z^2)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: '\\dfrac{2y}{\\sqrt{x^2+2y^2+3z^2}}', expr: '2y/sqrt(x^2+2y^2+3z^2)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+2y^2+3z^2', dtex: '\\dfrac{\\partial u}{\\partial y} = 4y' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+2y^2+3z^2))', code: 'inner' }, { expr: 'x/sqrt(x^2+2y^2+3z^2)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'z', answer: { tex: '\\dfrac{3z}{\\sqrt{x^2+2y^2+3z^2}}', expr: '3z/sqrt(x^2+2y^2+3z^2)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+2y^2+3z^2', dtex: '\\dfrac{\\partial u}{\\partial z} = 6z' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+2y^2+3z^2))', code: 'inner' }, { expr: '2y/sqrt(x^2+2y^2+3z^2)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    /* ------------- дифференциал и приращение: df («чек» по градиенту-«ценнику») против точного Δf ------------- */
+    {
+      key: 'l1-diff-mse', level: 1, kind: 'differential',
+      title: t('Квадратичная ошибка: dL против ΔL', 'Squared error: dL versus ΔL', 'Kvadratik xato: dL va ΔL'),
+      note: t('Квадратичная ошибка модели $\\hat y = 3w + b$ на объекте с ответом $y = 2$: $L = (\\hat y - y)^2$.',
+        'The squared error of the model $\\hat y = 3w + b$ on an example with the answer $y = 2$: $L = (\\hat y - y)^2$.',
+        '$\\hat y = 3w + b$ modelning javobi $y = 2$ bo‘lgan obyektdagi kvadratik xatosi: $L = (\\hat y - y)^2$.'),
+      fn: { name: 'L', args: ['w', 'b'], tex: '(3w+b-2)^2', expr: '(3w+b-2)^2' },
+      vars: [{ name: 'w', min: -2, max: 2 }, { name: 'b', min: -2, max: 2 }], point: [{ name: 'w', value: 1 }, { name: 'b', value: 1 }],
+      step: { d: [-0.72, 0.51] },
+      partials: [
+        {
+          wrt: 'w', answer: { tex: '6(3w+b-2)', expr: '6(3w+b-2)' },
+          layers: [{ tex: 'L = u^2', dtex: '\\dfrac{dL}{du} = 2u' }, { tex: 'u = 3w+b-2', dtex: '\\dfrac{\\partial u}{\\partial w} = 3' }],
+          mistakes: [{ expr: '2(3w+b-2)', code: 'inner' }, { expr: '3(3w+b-2)^2', code: 'power' }],
+        },
+        {
+          wrt: 'b', answer: { tex: '2(3w+b-2)', expr: '2(3w+b-2)' },
+          layers: [{ tex: 'L = u^2', dtex: '\\dfrac{dL}{du} = 2u' }, { tex: 'u = 3w+b-2', dtex: '\\dfrac{\\partial u}{\\partial b} = 1' }],
+          mistakes: [{ expr: '6(3w+b-2)', code: 'wrongVar' }, { expr: '(3w+b-2)^2', code: 'power' }],
+        },
+      ],
+    },
+    {
+      key: 'l2-diff-dist', level: 2, kind: 'differential',
+      title: t('Расстояние до начала координат: df и Δf', 'The distance to the origin: df and Δf', 'Koordinata boshigacha masofa: df va Δf'),
+      fn: { name: 'f', args: ['x', 'y'], tex: '\\sqrt{x^2+y^2}', expr: 'sqrt(x^2+y^2)' },
+      vars: [{ name: 'x', min: 1, max: 5 }, { name: 'y', min: 1, max: 5 }], point: [{ name: 'x', value: 3 }, { name: 'y', value: 4 }],
+      step: { d: [0.3, -0.4] },
+      partials: [
+        {
+          wrt: 'x', answer: { tex: '\\dfrac{x}{\\sqrt{x^2+y^2}}', expr: 'x/sqrt(x^2+y^2)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+y^2', dtex: '\\dfrac{\\partial u}{\\partial x} = 2x' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+y^2))', code: 'inner' }, { expr: 'y/sqrt(x^2+y^2)', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'y', answer: { tex: '\\dfrac{y}{\\sqrt{x^2+y^2}}', expr: 'y/sqrt(x^2+y^2)' },
+          layers: [{ tex: 'f = \\sqrt{u}', dtex: '\\dfrac{df}{du} = \\dfrac{1}{2\\sqrt{u}}' }, { tex: 'u = x^2+y^2', dtex: '\\dfrac{\\partial u}{\\partial y} = 2y' }],
+          mistakes: [{ expr: '1/(2sqrt(x^2+y^2))', code: 'inner' }, { expr: 'x/sqrt(x^2+y^2)', code: 'wrongVar' }],
+        },
+      ],
+    },
+    {
+      key: 'l3-diff-logloss-gd', level: 3, kind: 'differential',
+      title: t('Шаг градиентного спуска по логистической потере', 'A gradient-descent step on the logistic loss', 'Logistik yo‘qotish bo‘yicha gradiyent tushish qadami'),
+      note: t('Потеря логистической регрессии для объекта класса 1 с признаком 1 и вторым признаком 2: $L = \\ln(1+e^{-z})$, $z = w + 2b$. Шаг градиентного спуска — против градиента.',
+        'The logistic-regression loss for a class-1 example: $L = \\ln(1+e^{-z})$, $z = w + 2b$. A gradient-descent step goes against the gradient.',
+        '1-sinf obyekti uchun logistik regressiya yo‘qotishi: $L = \\ln(1+e^{-z})$, $z = w + 2b$. Gradiyent tushish qadami — gradiyentga qarshi.'),
+      fn: { name: 'L', args: ['w', 'b'], tex: '\\ln\\left(1+e^{-(w+2b)}\\right)', expr: 'ln(1+e^(-(w+2b)))' },
+      vars: [{ name: 'w', min: -2, max: 2 }, { name: 'b', min: -2, max: 2 }], point: [{ name: 'w', value: 0 }, { name: 'b', value: 0 }],
+      step: { eta: 0.5 },
+      partials: [
+        {
+          wrt: 'w', answer: { tex: '-\\dfrac{e^{-(w+2b)}}{1+e^{-(w+2b)}}', expr: '-e^(-(w+2b))/(1+e^(-(w+2b)))' },
+          layers: [
+            { tex: 'L = \\ln v', dtex: '\\dfrac{dL}{dv} = \\dfrac{1}{v}' },
+            { tex: 'v = 1+e^{u}', dtex: '\\dfrac{dv}{du} = e^{u}' },
+            { tex: 'u = -(w+2b)', dtex: '\\dfrac{\\partial u}{\\partial w} = -1' },
+          ],
+          mistakes: [{ expr: 'e^(-(w+2b))/(1+e^(-(w+2b)))', code: 'sign' }, { expr: '-2e^(-(w+2b))/(1+e^(-(w+2b)))', code: 'wrongVar' }],
+        },
+        {
+          wrt: 'b', answer: { tex: '-\\dfrac{2e^{-(w+2b)}}{1+e^{-(w+2b)}}', expr: '-2e^(-(w+2b))/(1+e^(-(w+2b)))' },
+          layers: [
+            { tex: 'L = \\ln v', dtex: '\\dfrac{dL}{dv} = \\dfrac{1}{v}' },
+            { tex: 'v = 1+e^{u}', dtex: '\\dfrac{dv}{du} = e^{u}' },
+            { tex: 'u = -(w+2b)', dtex: '\\dfrac{\\partial u}{\\partial b} = -2' },
+          ],
+          mistakes: [{ expr: '1/(1+e^(-(w+2b)))', code: 'stop' }, { expr: '-e^(-(w+2b))/(1+e^(-(w+2b)))', code: 'wrongVar' }],
         },
       ],
     },
