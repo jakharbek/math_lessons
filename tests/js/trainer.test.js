@@ -1242,3 +1242,114 @@ test('«Создать все звенья для заполнения» в «С
   assert.ok(l3.includes(mine));
   assert.ok(l3.every((l) => l.n));
 });
+
+/* ---------- проверки звеньев: достаточность, необязательные (но допустимые), недопустимые ---------- */
+const auditBank = (L) => BANK.map((b) => T.validate(b, L, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem).filter((q) => T.chainPlan(q));
+const statusOf = (r, kind, k) => r[kind].items.find((it) => it.k === k).status;
+
+test('проверки звеньев: тексты на трёх языках — те же ключи', () => {
+  const keys = (o) => Object.keys(o).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(T.STR[L].audit), keys(T.STR.ru.audit), L);
+    for (const k of ['btn', 'btnTitle', 'title', 'tag', 'act']) assert.deepEqual(keys(T.STR[L].audit[k]), keys(T.STR.ru.audit[k]), L + ': ' + k);
+    assert.ok(!/[а-яё]/i.test(JSON.stringify(T.STR[L].audit.btn) + T.STR[L].audit.suffHow + T.STR[L].audit.optHow + T.STR[L].audit.badHow), L + ': без кириллицы');
+  }
+  assert.equal(T.STR.ru.audit.btn.suff, 'Проверка достаточности звеньев');
+  assert.equal(T.STR.ru.audit.btn.opt, 'Проверка необязательных, но допустимых звеньев');
+  assert.equal(T.STR.ru.audit.btn.bad, 'Проверка недопустимых звеньев');
+});
+
+test('проверки звеньев: эталонная цепочка любого примера набора — достаточно, без лишних, без недопустимых (оба режима, три языка)', () => {
+  for (const L of LANGS) for (const p of auditBank(L)) {
+    const N = T.chainPlan(p).length;
+    const ans = T.chainAnswer(p, N, L).links.map((l) => ({ e: l.e, d: l.d }));
+    const r = T.chainAudit(p, ans, 'guided', L);
+    assert.equal(r.need, N, p.title);
+    assert.deepEqual([r.suff.status, r.opt.status, r.bad.status], ['ok', 'none', 'ok'], p.title + ' (' + L + ', «Шаблон»)');
+    assert.ok(r.bad.items.every((it) => it.status === 'ok' && it.msg), p.title + ': у каждого звена — что означает его буква');
+    // «Свободно»: те же звенья с буквами, в обратном порядке записи
+    const rows = T.chainRows(p, N);
+    const free = ans.map((l, i) => ({ n: rows[i].out, e: l.e, l: '', d: '' })).reverse();
+    const rf = T.chainAudit(p, free, 'free', L);
+    assert.deepEqual([rf.suff.status, rf.opt.status, rf.bad.status], ['ok', 'none', 'ok'], p.title + ' (' + L + ', «Свободно»)');
+    assert.deepEqual(rf.bad.items.map((it) => it.k), free.map((_, i) => free.length - 1 - i), p.title + ': звенья в порядке цепочки сверху вниз');
+  }
+});
+
+test('проверки звеньев: лишнее звено — необязательное, но допустимое; неверное нижнее звено — недопустимое', () => {
+  for (const L of LANGS) for (const p of auditBank(L)) {
+    const N = T.chainPlan(p).length;
+    if (N < T.MAX_LINKS) {
+      const sol = T.guidedSolve(p, Array.from({ length: N + 1 }, () => ({ e: '', d: '' })), L);
+      const r = T.chainAudit(p, sol.links, 'guided', L);
+      assert.equal(r.bad.status, 'ok', p.title + ': цепочка из N + 1 звена верна');
+      assert.equal(r.suff.status, 'ok', p.title);
+      assert.equal(r.opt.status, 'some', p.title + ': ' + sol.links.map((l) => l.e).join(' ; '));
+      assert.equal(r.opt.items.filter((it) => it.status === 'opt').length, 1, p.title + ': ровно одно необязательное');
+    }
+    const w = T.chainAnswer(p, N, L).links.map((l) => ({ e: l.e, d: '' }));
+    w[N - 1].e += ' + 1';
+    const rw = T.chainAudit(p, w, 'guided', L);
+    assert.equal(rw.bad.status, 'bad', p.title);
+    assert.equal(statusOf(rw, 'bad', N - 1), 'bad', p.title + ': недопустимо именно нижнее звено');
+    assert.ok(rw.bad.items.slice(0, N - 1).every((it) => it.status === 'ok'), p.title + ': звенья выше допустимы');
+    assert.equal(rw.suff.status, 'blocked', p.title + ': о достаточности судить рано');
+  }
+});
+
+test('проверки звеньев: разбор случаев на sin²(3x)', () => {
+  const p = auditBank('ru').find((q) => q.fn.expr.replace(/\s/g, '') === '(sin(3x))^2');
+  assert.ok(p, 'в наборе есть sin²(3x)');
+  const G = (...e) => e.map((x) => ({ e: x, d: '' }));
+  // пусто
+  let r = T.chainAudit(p, G('', ''), 'guided', 'ru');
+  assert.deepEqual([r.suff.status, r.opt.status, r.bad.status], ['empty', 'empty', 'empty']);
+  assert.match(r.suff.lines.join(' '), /достаточно 3 звеньев/);
+  // звено с двумя действиями: недостаточно, не хватает одного звена
+  r = T.chainAudit(p, G('u^2', 'sin(3x)'), 'guided', 'ru');
+  assert.equal(r.suff.status, 'short');
+  assert.match(r.suff.lines[0], /не хватает ещё 1 звена/);
+  assert.equal(statusOf(r, 'suff', 1), 'split');
+  assert.match(r.suff.items[1].msg, /3 x/);
+  assert.equal(r.bad.status, 'ok', 'звено с двумя действиями — допустимо, просто не просто');
+  // переобозначение — необязательное; линейное внизу под синусом — обязательное
+  r = T.chainAudit(p, G('u^2', 'sin(v)', 'z', '3x'), 'guided', 'ru');
+  assert.equal(r.opt.status, 'some');
+  assert.equal(statusOf(r, 'opt', 2), 'opt');
+  assert.match(r.opt.items[2].msg, /переименовывает/);
+  assert.equal(statusOf(r, 'opt', 3), 'need');
+  assert.match(r.opt.items[3].msg, /Внутреннее выражение/);
+  // неверное верхнее звено при заполненных нижних — недопустимое, ниже — ждут
+  r = T.chainAudit(p, G('sin(u)', 'v^2', '3x'), 'guided', 'ru');
+  assert.deepEqual(r.bad.items.map((it) => it.status), ['bad', 'wait', 'wait']);
+  assert.match(r.bad.items[0].msg, /Верхнее звено должно давать саму функцию/);
+  // неверное звено, а ниже пусто — под вопросом
+  r = T.chainAudit(p, G('u^2', 'cos(v)', ''), 'guided', 'ru');
+  assert.equal(r.bad.status, 'doubt');
+  assert.deepEqual(r.bad.items.map((it) => it.status), ['ok', 'doubt', 'empty']);
+  // ошибка записи — недопустимое
+  r = T.chainAudit(p, G('u^2', 'sin(x)', '3x'), 'guided', 'ru');
+  assert.equal(statusOf(r, 'bad', 1), 'bad');
+  // «Свободно»: буква без звена — цепочка оборвана; звено вне цепочки и круг — недопустимые
+  const F = (...e) => e.map(([n, x]) => ({ n, e: x, l: '', d: '' }));
+  r = T.chainAudit(p, F(['f', 'u^2'], ['u', 'sin(w)']), 'free', 'ru');
+  assert.equal(r.bad.status, 'wait');
+  assert.equal(r.suff.status, 'short');
+  assert.ok(r.suff.lines.some((t) => /букву \$w\$/.test(t)));
+  r = T.chainAudit(p, F(['f', 'u^2'], ['u', 'sin(t)'], ['t', '3x'], ['q', '5x']), 'free', 'ru');
+  assert.equal(statusOf(r, 'bad', 3), 'bad');
+  assert.match(r.bad.items[3].msg, /не связано с цепочкой/);
+  r = T.chainAudit(p, F(['a', 'b^2'], ['b', 'sin(a)']), 'free', 'ru');
+  assert.ok(r.bad.items.every((it) => it.status === 'bad' && /по кругу/.test(it.msg)));
+  // два переобозначения подряд сверху — оба необязательные (их можно убрать вместе)
+  r = T.chainAudit(p, F(['g', 'w'], ['f', 'g'], ['w', 'u^2'], ['u', 'sin(t)'], ['t', '3x']), 'free', 'ru');
+  assert.equal(r.opt.items.filter((it) => it.status === 'opt').length, 2);
+  assert.equal(r.suff.status, 'ok');
+});
+
+test('проверки звеньев: пример — не одна цепочка (сумма или произведение частей) — проверок нет', () => {
+  const b = BANK.find((x) => x.key === 'l2-product-gauss');
+  const p = T.validate(b, 'ru', { source: 'bank', id: 'b-' + b.key }).problem;
+  assert.equal(T.chainWhyNot(p), 'mixed');
+  assert.equal(T.chainAudit(p, [{ e: '', d: '' }, { e: '', d: '' }], 'guided', 'ru'), null);
+});
