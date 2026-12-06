@@ -128,7 +128,7 @@
       hintTitle: (i) => 'Подсказка ' + i, layersTitle: 'Звенья (снаружи внутрь) и их производные', solutionTitle: 'Решение',
       tplHint1: 'Если вычислять функцию по шагам, какая операция выполняется последней? Это внешнее звено; всё, что стоит у неё внутри, — внутреннее.',
       tplHint2: 'Цепное правило: производная — произведение производных звеньев. Каждое звено дифференцируйте по его собственному аргументу, а потом подставьте звенья обратно.',
-      tplLayers: 'Звенья:', tplDerivs: 'Производные звеньев:', tplChain: 'Перемножаем производные звеньев и подставляем звенья обратно:', tplValue: 'Подставляем точку:',
+      tplLayers: 'Звенья:', tplDerivs: 'Производные звеньев:', tplChain: 'Перемножаем производные звеньев и подставляем звенья обратно:', tplValue: 'Подставляем точку:', pureTitle: 'Решение в формулах', pureNote: 'то же решение без слов: звенья и их производные, цепное правило, ответ',
       askTutor: 'Спросить наставника', askTutorTitle: 'Открыть ИИ-наставника: он видит этот пример, ваш черновик и попытки',
       checkDraft: 'Проверить черновик с ИИ', checkDraftText: 'Проверьте мой черновик по шагам и укажите первую ошибку, если она есть. Ответ не подсказывайте.',
       draftEmpty: 'Черновик пуст: запишите в нём свои шаги.',
@@ -627,7 +627,7 @@
       hintTitle: (i) => 'Hint ' + i, layersTitle: 'Links (outside in) and their derivatives', solutionTitle: 'Solution',
       tplHint1: 'If you computed the function step by step, which operation would come last? That is the outer link; everything inside it is the inner part.',
       tplHint2: 'The chain rule: the derivative is the product of the links’ derivatives. Differentiate each link with respect to its own argument, then substitute the links back.',
-      tplLayers: 'Links:', tplDerivs: 'Derivatives of the links:', tplChain: 'Multiply the links’ derivatives and substitute the links back:', tplValue: 'Substitute the point:',
+      tplLayers: 'Links:', tplDerivs: 'Derivatives of the links:', tplChain: 'Multiply the links’ derivatives and substitute the links back:', tplValue: 'Substitute the point:', pureTitle: 'Solution in formulas', pureNote: 'the same solution without words: the links and their derivatives, the chain rule, the answer',
       askTutor: 'Ask the tutor', askTutorTitle: 'Open the AI tutor: it sees this problem, your scratch work and attempts',
       checkDraft: 'Check my scratch work with AI', checkDraftText: 'Check my scratch work step by step and point out the first mistake, if there is one. Do not give away the answer.',
       draftEmpty: 'The scratch pad is empty: write your steps there.',
@@ -1124,7 +1124,7 @@
       hintTitle: (i) => 'Maslahat ' + i, layersTitle: 'Bo‘g‘inlar (tashqaridan ichkariga) va ularning hosilalari', solutionTitle: 'Yechim',
       tplHint1: 'Funksiyani qadamma-qadam hisoblasangiz, qaysi amal oxirida bajariladi? Bu tashqi bo‘g‘in; uning ichidagi hamma narsa — ichki qism.',
       tplHint2: 'Zanjir qoidasi: hosila — bo‘g‘inlar hosilalarining ko‘paytmasi. Har bir bo‘g‘inni o‘z argumenti bo‘yicha differensiallang, so‘ng bo‘g‘inlarni qaytadan qo‘ying.',
-      tplLayers: 'Bo‘g‘inlar:', tplDerivs: 'Bo‘g‘inlar hosilalari:', tplChain: 'Bo‘g‘inlar hosilalarini ko‘paytiramiz va bo‘g‘inlarni qaytadan qo‘yamiz:', tplValue: 'Nuqtani qo‘yamiz:',
+      tplLayers: 'Bo‘g‘inlar:', tplDerivs: 'Bo‘g‘inlar hosilalari:', tplChain: 'Bo‘g‘inlar hosilalarini ko‘paytiramiz va bo‘g‘inlarni qaytadan qo‘yamiz:', tplValue: 'Nuqtani qo‘yamiz:', pureTitle: 'Formulalardagi yechim', pureNote: 'o‘sha yechim so‘zsiz: bo‘g‘inlar va ularning hosilalari, zanjir qoidasi, javob',
       askTutor: 'Ustozdan so‘rash', askTutorTitle: 'AI-ustozni ochish: u bu misolni, qoralamangizni va urinishlaringizni ko‘radi',
       checkDraft: 'Qoralamani AI bilan tekshirish', checkDraftText: 'Qoralamamni qadamma-qadam tekshiring va birinchi xatoni ko‘rsating, agar bo‘lsa. Javobni aytmang.',
       draftEmpty: 'Qoralama bo‘sh: qadamlaringizni unga yozing.',
@@ -4440,7 +4440,7 @@
         const rows = chainRows(q, ans.k);
         const chk = checkChain(q, ans.chain.map((l) => ({ e: l.e, d: l.d })), lang);
         if (!chk.assembled) return null;
-        part.chain = { k: ans.k, links: ans.chain.map((l, j) => ({ e: rows[j].out + ' = ' + l.etex, d: rows[j].dtex + ' = ' + l.dtex })), chainTex: chk.assembled.chainTex };
+        part.chain = { k: ans.k, links: ans.chain.map((l, j) => ({ e: rows[j].out + ' = ' + l.etex, d: rows[j].dtex + ' = ' + l.dtex })), chainTex: chk.assembled.chainTex, productTex: ans.chain.map((l) => texFactor(l.dtex)).join('\\cdot ') };
         part.dtex = assembleTex(q, ans, rows, decimal);
       } else {
         const d = E().diff(a, p.wrt);
@@ -4458,6 +4458,84 @@
       : op === 'div' ? '\\dfrac{' + P(g.dtex) + '\\cdot ' + P(h.tex) + ' - ' + P(g.tex) + '\\cdot ' + P(h.dtex) + '}{' + P(h.tex) + '^{2}}'
       : P(g.dtex) + sign + P(h.dtex);
     return { op, parts, ruleTex };
+  }
+
+  /**
+   * Решение «в формулах» — только математическая запись, без слов. Массив блоков:
+   *   {t: 'links', rows: [[звено, производная звена], …]} — таблица звеньев (две колонки);
+   *   {t: 'eq', lhs, rhs: [тех, …], box} — цепочка равенств lhs = rhs₀ = rhs₁ = …, последнее (ответ) в рамке, если box.
+   * Цепочка: звенья → f'(x) = df/du·du/dx = (производные звеньев) = (звенья подставлены) = ответ → значение в точке.
+   * Произведение, частное, сумма: части g, h и их производные → правило → ответ. Полный дифференциал: каждая частная
+   * производная так же, затем ∇f и df. Повторяющиеся шаги (одинаковая запись) не дублируются.
+   */
+  function pureSolution(p, lang = 'ru') {
+    const norm = (t) => String(t).replace(/\\left|\\right|\\dfrac|\\frac|\\,|\;|\s+/g, '');
+    const steps = (lhs, list, box = true) => {
+      const rhs = [];
+      for (const t of list) if (t != null && t !== '' && (!rhs.length || norm(rhs[rhs.length - 1]) !== norm(t))) rhs.push(String(t).trim());
+      return { t: 'eq', lhs, rhs, box };
+    };
+    const strip = (lhs) => String(lhs).replace(/\s*=\s*$/, '');
+    if (isTotal(p)) {
+      const out = [];
+      const seen = new Set();
+      p.parts.forEach((q, k) => {
+        for (const b of pureSolution(partView(p, k), lang)) {
+          if (b.t === 'links') {
+            const rows = b.rows.filter((r) => !seen.has(r.join('|')));
+            rows.forEach((r) => seen.add(r.join('|')));
+            if (rows.length) out.push({ t: 'links', rows });
+          } else out.push(Object.assign({}, b, { box: false }));
+        }
+      });
+      const tt = totalTex(p, lang, () => true);
+      const n = p.fn.name;
+      out.push(steps('\\nabla ' + n, [tt.grad.replace(/^\\nabla\s*\S+\s*=\s*/, '')]));
+      out.push(steps('d' + n, [tt.general.replace(/^d\S+\s*=\s*/, ''), tt.df.replace(/^d\S+\s*=\s*/, '')]));
+      return out;
+    }
+    const l = lessonOf(p, lang);
+    const lhs = strip(l.lhs);
+    const blocks = [];
+    if (l.chain) {
+      const c = l.chain;
+      blocks.push({ t: 'links', rows: c.links.map((k) => [k.out + ' = ' + k.etex, k.dlabel + ' = ' + k.dtex]) });
+      blocks.push(steps(lhs, [c.chainTex, c.productTex, c.assembledTex, l.answerTex], !l.value));
+    } else if (l.mixed) {
+      const m = l.mixed;
+      const multi = p.fn.args.length > 1 || p.kind === 'partial';
+      const d = (n) => (multi ? '\\dfrac{\\partial ' + n + '}{\\partial ' + p.wrt + '}' : n + "'");
+      const dx = (n) => (multi ? d(n) : n + "'(" + p.wrt + ')');
+      const [g, h] = m.parts;
+      // одна таблица: части без цепочки (сразу с производной), затем звенья частей-цепочек
+      blocks.push({ t: 'links', rows: [...m.parts.filter((q) => !q.chain).map((q) => [q.name + ' = ' + q.tex, dx(q.name) + ' = ' + q.dtex]), ...m.parts.filter((q) => q.chain).flatMap((q) => q.chain.links.map((k) => [k.e, k.d]))] });
+      for (const q of m.parts) if (q.chain) blocks.push(steps(dx(q.name), [q.chain.chainTex, q.chain.productTex, q.dtex], false));
+      const sym = m.op === 'mul' ? d(g.name) + '\\,' + h.name + ' + ' + g.name + '\\,' + d(h.name)
+        : m.op === 'div' ? '\\dfrac{' + d(g.name) + '\\,' + h.name + ' - ' + g.name + '\\,' + d(h.name) + '}{' + h.name + '^{2}}'
+        : d(g.name) + (unparen(E().compile(p.fn.expr, p.fn.args).ast).t === 'sub' ? ' - ' : ' + ') + d(h.name);
+      blocks.push(steps(lhs, [sym, m.ruleTex, l.answerTex], !l.value));
+    } else blocks.push(steps(lhs, [l.answerTex], !l.value));
+    if (l.value) {
+      const exact = Math.abs(Number(fmtNum(p.value, 'en', 4).replace('−', '-')) - p.value) < 1e-9;
+      const at = p.point.map((q) => q.name + ' = ' + q.tex).join(lang === 'en' ? ',\\ ' : ';\\ ');
+      const v = steps(strip(l.value.lhs), ['\\left.' + l.answerTex + '\\right|_{' + at.replace(/\\dfrac/g, '\\tfrac') + '}'], true);
+      v.last = (exact ? '' : '\\approx ') + l.value.tex;
+      blocks.push(v);
+    }
+    return blocks;
+  }
+
+  /** TeX одного блока «в формулах»: aligned со знаками = в один столбец; ответ — в рамке. */
+  function pureTex(b) {
+    if (b.t === 'links') return b.rows.map((r) => r.join('\\qquad ')).join('\\\\');
+    const rhs = b.rhs.slice();
+    let tail = '';
+    if (b.last) tail = b.last.startsWith('\\approx') ? b.last : '= ' + b.last;
+    if (b.box && !b.last && rhs.length) rhs[rhs.length - 1] = '\\boxed{' + rhs[rhs.length - 1] + '}';
+    if (b.last) tail = tail.replace(/^(\\approx |= )(.*)$/, (m0, op, v) => op + '\\boxed{' + v + '}');
+    const lines = rhs.map((t, i) => (i ? '&= ' : b.lhs + ' &= ') + t);
+    if (tail) lines.push('&' + tail);
+    return '\\begin{aligned}' + lines.join('\\\\[0.5em]') + '\\end{aligned}';
   }
 
   /** Решён ли пример для печати: решён или разобран (кроме идущей контрольной — там ответов не показываем). */
@@ -4844,7 +4922,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -4886,6 +4964,22 @@
     MC.math.set(el, tex, display);
     return el;
   };
+
+  /** Блок «Решение в формулах» под словесным решением: таблица звеньев и цепочки равенств (pureSolution), без слов. */
+  function pureBlock(p) {
+    let blocks;
+    try {
+      blocks = pureSolution(p, lang);
+    } catch (e) {
+      return null;
+    }
+    if (!blocks || !blocks.length) return null;
+    const T = S(lang);
+    const body = blocks.map((b) => (b.t === 'links'
+      ? H('div', { class: 'tr-pure-links' }, ...b.rows.flatMap((r) => r.map((t) => H('div', { class: 'tr-pure-cell' }, texNode(t)))))
+      : H('div', { class: 'tr-pure-eq' + (b.box || b.last ? ' fin' : '') }, texNode(pureTex(b), true))));
+    return H('div', { class: 'tr-pure' }, H('div', { class: 'tr-pure-head' }, H('span', { class: 'tr-pure-h' }, T.pureTitle), H('span', { class: 'tr-pure-note' }, T.pureNote)), ...body);
+  }
 
   /* --------------------------------- шапка и герой -------------------------------- */
   function heroBlock() {
@@ -6325,7 +6419,7 @@
         if (exam) return void (ladder.hidden = true);
         const h = Math.min(tst.wholeHints || 0, hintTexts.length);
         for (let k = 0; k < h; k++) reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.hintTitle(k + 1)), MC.md.toElement(hintTexts[k])));
-        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), recapEl(), MC.md.toElement(tl.md)));
+        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), recapEl(), MC.md.toElement(tl.md), pureBlock(whole)));
         if (!allDone && h < hintTexts.length) {
           const b = H('button', { type: 'button', class: 'tr-step' }, icon('bulb'), T.hintBtn(h + 1, hintTexts.length));
           b.addEventListener('click', () => {
@@ -7954,7 +8048,7 @@
         reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.layersTitle), H('div', { class: 'table-wrap' }, H('table', { class: 'data tr-layers' }, H('tbody', null, rows)))));
       }
       if (st.solution || st.status === 'solved') {
-        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), recapEl(), MC.md.toElement(p.solution || templateSolution(p, lang))));
+        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), recapEl(), MC.md.toElement(p.solution || templateSolution(p, lang)), pureBlock(p)));
       }
       ladder.replaceChildren();
       if (!done && (st.hints || 0) < hints.length) {

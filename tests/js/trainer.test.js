@@ -1463,3 +1463,38 @@ test('полный дифференциал: решение в едином ви
   assert.equal(T.starsFor(p.st), 2);
   assert.equal(T.PREF_DEFAULTS.totalView, 'split');
 });
+
+test('«Решение в формулах»: у каждого примера набора — звенья, цепочка равенств и ответ в рамке (три языка)', () => {
+  for (const b of BANK) {
+    for (const L of LANGS) {
+      const p = T.validate(b, L, { source: 'bank', id: 'b-' + b.key }).problem;
+      const bl = T.pureSolution(p, L);
+      const eqs = bl.filter((x) => x.t === 'eq');
+      assert.ok(eqs.length, b.key + ' (' + L + '): есть цепочка равенств');
+      for (const e of eqs) assert.ok(e.rhs.length && e.lhs, b.key + ': у равенства есть обе части');
+      const tex = bl.map(T.pureTex).join(' ');
+      assert.ok(!/undefined|null|NaN/.test(tex), b.key + ' (' + L + '): ' + tex);
+      assert.equal((tex.match(/\\begin\{aligned\}/g) || []).length, eqs.length);
+      const last = eqs[eqs.length - 1];
+      assert.ok(T.pureTex(last).includes('\\boxed{'), b.key + ': итог в рамке');
+      if (b.kind === 'total') {
+        assert.ok(/^\\nabla /.test(eqs[eqs.length - 2].lhs) && /^d/.test(last.lhs), b.key + ': ∇ и d в конце');
+        p.parts.forEach((q) => assert.ok(eqs.some((e) => e.rhs[e.rhs.length - 1] === q.answer.tex.trim()), b.key + ': частная по ' + q.wrt));
+      } else if (b.kind === 'value') {
+        assert.ok(last.last && last.last.endsWith(T.lessonOf(p, L).value.tex), b.key + ': значение в точке');
+        assert.equal(eqs[eqs.length - 2].rhs.slice(-1)[0], p.answer.tex.trim(), b.key + ': производная перед точкой');
+      } else assert.equal(last.rhs.slice(-1)[0], p.answer.tex.trim(), b.key + ': ответ');
+      // цепочка: звенья в таблице и df/du·du/dx первым шагом
+      const ch = T.lessonOf(p, L).chain;
+      if (ch && b.kind !== 'total') {
+        assert.equal(bl[0].t, 'links');
+        assert.equal(bl[0].rows.length, ch.links.length);
+        assert.equal(eqs[0].rhs[0], ch.chainTex.trim());
+      }
+    }
+  }
+  // повтор одинаковых шагов не дублируется
+  const p = T.validate(BANK[0], 'ru', { source: 'bank', id: 'b0' }).problem;
+  const e = T.pureSolution(p, 'ru').find((x) => x.t === 'eq');
+  assert.equal(new Set(e.rhs).size, e.rhs.length);
+});
