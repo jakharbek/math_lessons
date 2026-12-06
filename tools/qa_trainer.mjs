@@ -1054,6 +1054,40 @@ try {
   assert.deepEqual(off.errors, []);
   await off.ctx.close();
 
+  /* 8а. Полный дифференциал, «Единый вид»: под формой — те же звенья по переменным, общие с «По переменным» */
+  {
+    const share = Buffer.from(JSON.stringify({ v: 1, mode: 'train', problems: [{ bank: 'l1-total-square' }] })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const t = await newPage('trainers/chain-rule/index.html#share=' + share, 'http://127.0.0.1:9');
+    const P = t.page;
+    await P.click('.tr-share-in .tr-actions button');
+    await P.waitForSelector('.tr-total-view');
+    await P.click('.tr-total-view button:nth-child(2)');
+    await P.waitForSelector('.tr-w-chains');
+    assert.equal(await P.locator('.tr-w-chain').count(), 2, 'звенья для каждой переменной');
+    const dups = await P.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
+    assert.deepEqual(dups, [], 'id на странице не повторяются');
+    const f0 = P.locator('.tr-w-chain[data-k="0"] .tr-panel:not([hidden]) .tr-field');
+    const vals = ['u^2', '2u', '2w+3b', '2'];
+    for (let j = 0; j < vals.length; j++) await f0.nth(j).fill(vals[j]);
+    await P.waitForSelector('.tr-w-chain[data-k="0"] .tr-compose[data-s="ok"]');
+    assert.equal(await P.locator('.tr-kb:not([hidden])').count(), 1, 'одна клавиатура формул на странице');
+    await P.click('.tr-w-chain[data-k="0"] button:has-text("Перенести в ответ")');
+    assert.notEqual(await P.inputValue('.tr-w-input >> nth=0'), '', 'производная перенесена в строку формы');
+    await P.click('.tr-total-view button:nth-child(1)');
+    await P.waitForSelector('.tr-total-tab');
+    const sf = P.locator('.tr-panel:not([hidden]) .tr-field');
+    assert.deepEqual(await Promise.all([0, 1, 2, 3].map((j) => sf.nth(j).inputValue())), vals, 'в «По переменным» — те же звенья');
+    await P.click('.tr-total-tab:nth-child(2)');
+    await P.locator('.tr-panel:not([hidden]) .tr-field').first().fill('u^2');
+    await P.waitForTimeout(300);
+    await P.click('.tr-total-view button:nth-child(2)');
+    await P.waitForSelector('.tr-w-chains');
+    assert.equal(await P.inputValue('.tr-w-chain[data-k="1"] .tr-panel:not([hidden]) .tr-field >> nth=0'), 'u^2', 'правка в «По переменным» видна в «Едином виде»');
+    assert.deepEqual(t.errors, []);
+    ok('Полный дифференциал, «Единый вид»: звенья по переменным под формой, общие с «По переменным» в обе стороны; «Перенести в ответ»');
+    await t.ctx.close();
+  }
+
   /* 9. Переводы */
   for (const L of ['en', 'uz']) {
     const t = await newPage(L + '/trainers/chain-rule/index.html', 'http://127.0.0.1:9');
