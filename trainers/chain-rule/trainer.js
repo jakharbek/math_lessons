@@ -5736,14 +5736,17 @@
       });
     }
     function exCalcBtn(cls) {
-      const b = H('button', { type: 'button', class: 'tr-ex-calc' + (cls ? ' ' + cls : ''), title: W.exCalcTitle, 'aria-label': W.exCalcTitle }, icon('calc'), H('span', null, W.exCalc));
+      // только значок: подпись — в подсказке и для экранного диктора
+      const b = H('button', { type: 'button', class: 'tr-ex-calc' + (cls ? ' ' + cls : ''), title: W.exCalcTitle, 'aria-label': W.exCalc + ' — ' + W.exCalcTitle }, icon('calc'));
       b.addEventListener('click', () => openExampleCalc(b));
       return b;
     }
-    const statementEl = H('div', { class: 'tr-statement' }, H('div', { class: 'tr-stmt-row' }, texNode(s.formula, true), MC.calc ? exCalcBtn() : null), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null);
+    // формула — во всю ширину (как раньше): блок по ширине содержимого дал бы ложную прокрутку из-за служебного .vlist-s KaTeX;
+    // «Разобрать» — значок под заданием
+    const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null, MC.calc ? exCalcBtn() : null);
     /** Перед решением — то, что было задано: функция и задание (и кнопка разбора). */
-    const recapEl = () => H('div', { class: 'tr-recap' }, H('span', { class: 'tr-recap-h' }, W.recap),
-      H('div', { class: 'tr-recap-f' }, texNode(s.formula), MC.calc ? exCalcBtn('small') : null), mathText('p', { class: 'tr-recap-t' }, s.task));
+    const recapEl = () => H('div', { class: 'tr-recap' }, H('div', { class: 'tr-recap-head' }, H('span', { class: 'tr-recap-h' }, W.recap), MC.calc ? exCalcBtn('small') : null),
+      H('div', { class: 'tr-recap-f' }, texNode(s.formula)), mathText('p', { class: 'tr-recap-t' }, s.task));
     // «Решить весь пример»: тренажёр строит и решает все звенья «Шаблона» и записывает верный ответ
     let solveBar = null;
     if (!exam && (whole || chainPlan(p))) {

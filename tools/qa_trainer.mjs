@@ -742,6 +742,9 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.classList.contains('tr-fb-next')), true, '«Следующий пример» под «Верно!» в фокусе');
   // перед решением — само задание; «Разобрать» открывает редактор без поля: пример наверху, черновик — запись функции
   assert.ok(await page.locator('.tr-reveal.sol .tr-recap .tr-recap-f .katex, .tr-reveal.sol .tr-recap .tr-recap-f .no-math').count(), 'задание повторено перед решением');
+  // короткая формула — без полосы прокрутки; «Разобрать» — только значок
+  assert.deepEqual(await page.$$eval('.tr-statement > .tr-display, .tr-reveal.sol .tr-recap-f', (els) => els.map((e) => e.scrollWidth - e.clientWidth > 0)), [false, false], 'ложной прокрутки у формулы нет');
+  assert.equal((await page.textContent('.tr-statement .tr-ex-calc')).trim(), '', 'у «Разобрать» только значок');
   await page.click('.tr-statement .tr-ex-calc');
   await page.waitForSelector('dialog.mc-calc[open] .mc-calc-ex');
   assert.equal(await page.locator('.mc-calc .mc-tab.field').count(), 0, 'без поля — только черновики');
