@@ -74,6 +74,30 @@
         args: 'для kind = total у функции должно быть 2 или 3 переменные',
         ctx: (f, list, now) => 'Это пример на полный дифференциал: нужно найти частные производные ' + f + ' по всем переменным, затем градиент и $d' + f + '$. Состояние частей: ' + list + '. Сейчас ученик решает ' + now + '; эталон ниже — для этой части.',
         printPart: (d) => 'Частная производная ' + d, printSum: 'Градиент и полный дифференциал',
+        view: 'Вид решения', viewSplit: 'По переменным', viewWhole: 'Единый вид',
+        viewSplitTitle: 'Каждая частная производная — отдельно, со своей цепочкой звеньев', viewWholeTitle: 'Все частные производные в одной форме и одно решение на весь дифференциал',
+        wholeIntro: 'Запишите все частные производные сразу и проверьте их вместе. Из ваших ответов тут же собираются градиент и полный дифференциал.',
+        fromYours: 'Из ваших ответов', checkAll: 'Проверить всё', saveAll: 'Записать ответы',
+        rowEmpty: 'Не заполнено.', rowOk: 'Верно.', rowShown: 'Разобрано по решению.',
+        result: (k, n) => 'Верно ' + k + ' из ' + n + '.', allOk: 'Все частные производные найдены верно — полный дифференциал собран.',
+        examSavedAll: (k, n) => 'Записано ответов: ' + k + ' из ' + n + '. Верно ли — узнаете, когда завершите контрольную.',
+        hint1: (f, u) => 'Все частные производные считаются по одной цепочке звеньев: от переменных зависит только нижнее звено $' + u + '$, а всё, что выше, — общее. Найдите производные верхних звеньев один раз.',
+        hint2: (links) => 'Разложение: $' + links + '$. Дальше — частные производные нижнего звена по каждой переменной и его дифференциал.',
+        hintSep: 'Найдите каждую частную производную по своей цепочке: при дифференцировании по одной переменной остальные — постоянные.',
+        solTitle: 'Решение в едином виде',
+        s1: 'Шаг 1. Одно разложение на все переменные.',
+        s1t: (vars, u) => 'Функция раскладывается на звенья одинаково, по какой бы переменной ни дифференцировать. От переменных $' + vars + '$ зависит только нижнее звено $' + u + '$, поэтому всё, что выше него, считается один раз.',
+        s2: 'Шаг 2. Производные верхних звеньев — общие для всех переменных.',
+        s2none: 'Верхних звеньев нет: функция и есть нижнее звено.',
+        s3: (u) => 'Шаг 3. Нижнее звено $' + u + '$: частные производные и дифференциал.',
+        s3t: (u) => 'Дифференциал нижнего звена собирает его частные производные: $d' + u + '$ = сумма «частная производная × приращение переменной».',
+        s4: 'Шаг 4. Цепное правило для дифференциала.',
+        s4t: 'Дифференциал сложной функции — произведение производных верхних звеньев на дифференциал нижнего:',
+        s5: (dvs) => 'Шаг 5. Коэффициенты при $' + dvs + '$ — частные производные.',
+        s5t: 'Раскрываем скобки и подставляем звенья обратно:',
+        sep: 'Шаг 1. Частные производные — каждая по своей цепочке.',
+        sepT: 'Звенья у переменных разные, поэтому каждая частная производная считается отдельно (остальные переменные — постоянные):',
+        fin: 'Ответ: градиент и полный дифференциал.',
       },
       taskValue1: (f, v, pt) => 'Найдите значение производной $' + f + "'(" + v + ')$ в точке $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Найдите значение $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ в точке $' + pt + '$.',
@@ -546,6 +570,30 @@
         args: 'for kind = total the function must have 2 or 3 variables',
         ctx: (f, list, now) => 'This is a total differential problem: the student finds the partial derivatives of ' + f + ' with respect to all variables, then the gradient and $d' + f + '$. Parts: ' + list + '. The student is now working on ' + now + '; the reference below is for this part.',
         printPart: (d) => 'Partial derivative ' + d, printSum: 'Gradient and total differential',
+        view: 'Solution view', viewSplit: 'By variable', viewWhole: 'Unified view',
+        viewSplitTitle: 'Each partial derivative separately, with its own chain of links', viewWholeTitle: 'All partial derivatives in one form and one solution for the whole differential',
+        wholeIntro: 'Write all partial derivatives at once and check them together. The gradient and the total differential are assembled from your answers right away.',
+        fromYours: 'From your answers', checkAll: 'Check all', saveAll: 'Save answers',
+        rowEmpty: 'Not filled in.', rowOk: 'Correct.', rowShown: 'Worked out from the solution.',
+        result: (k, n) => k + ' of ' + n + ' correct.', allOk: 'All partial derivatives are correct — the total differential is assembled.',
+        examSavedAll: (k, n) => 'Answers saved: ' + k + ' of ' + n + '. You will see whether they are right when you finish the test.',
+        hint1: (f, u) => 'All partial derivatives follow one chain of links: only the bottom link $' + u + '$ depends on the variables, everything above it is shared. Find the derivatives of the upper links once.',
+        hint2: (links) => 'The decomposition: $' + links + '$. Next come the partial derivatives of the bottom link with respect to each variable and its differential.',
+        hintSep: 'Find each partial derivative along its own chain: when differentiating with respect to one variable, the others are constants.',
+        solTitle: 'Unified solution',
+        s1: 'Step 1. One decomposition for all variables.',
+        s1t: (vars, u) => 'The function splits into links the same way whichever variable we differentiate by. Only the bottom link $' + u + '$ depends on $' + vars + '$, so everything above it is computed once.',
+        s2: 'Step 2. Derivatives of the upper links are shared by all variables.',
+        s2none: 'There are no upper links: the function is the bottom link itself.',
+        s3: (u) => 'Step 3. The bottom link $' + u + '$: partial derivatives and the differential.',
+        s3t: (u) => 'The differential of the bottom link collects its partial derivatives: $d' + u + '$ = the sum of “partial derivative × increment of the variable”.',
+        s4: 'Step 4. The chain rule for the differential.',
+        s4t: 'The differential of a composite function is the product of the upper links’ derivatives and the bottom link’s differential:',
+        s5: (dvs) => 'Step 5. The coefficients of $' + dvs + '$ are the partial derivatives.',
+        s5t: 'Expand the brackets and substitute the links back:',
+        sep: 'Step 1. Partial derivatives, each along its own chain.',
+        sepT: 'The links differ between the variables, so each partial derivative is computed separately (the other variables are constants):',
+        fin: 'Answer: the gradient and the total differential.',
       },
       taskValue1: (f, v, pt) => 'Find the value of the derivative $' + f + "'(" + v + ')$ at $' + pt + '$.',
       taskValueN: (f, v, pt) => 'Find the value of $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ at the point $' + pt + '$.',
@@ -1016,6 +1064,30 @@
         args: 'kind = total uchun funksiyaning 2 yoki 3 ta o‘zgaruvchisi bo‘lishi kerak',
         ctx: (f, list, now) => 'Bu to‘liq differensialga misol: o‘quvchi ' + f + ' ning barcha o‘zgaruvchilar bo‘yicha xususiy hosilalarini, keyin gradiyent va $d' + f + '$ ni topadi. Qismlar holati: ' + list + '. Hozir o‘quvchi ' + now + ' ustida ishlayapti; quyidagi namuna — shu qism uchun.',
         printPart: (d) => 'Xususiy hosila ' + d, printSum: 'Gradiyent va to‘liq differensial',
+        view: 'Yechim ko‘rinishi', viewSplit: 'O‘zgaruvchilar bo‘yicha', viewWhole: 'Yagona ko‘rinish',
+        viewSplitTitle: 'Har bir xususiy hosila alohida, o‘z bo‘g‘inlar zanjiri bilan', viewWholeTitle: 'Barcha xususiy hosilalar bitta shaklda va butun differensial uchun bitta yechim',
+        wholeIntro: 'Barcha xususiy hosilalarni birdaniga yozing va birga tekshiring. Javoblaringizdan darhol gradiyent va to‘liq differensial yig‘iladi.',
+        fromYours: 'Javoblaringizdan', checkAll: 'Hammasini tekshirish', saveAll: 'Javoblarni yozish',
+        rowEmpty: 'To‘ldirilmagan.', rowOk: 'To‘g‘ri.', rowShown: 'Yechim bo‘yicha ko‘rib chiqilgan.',
+        result: (k, n) => n + ' tadan ' + k + ' tasi to‘g‘ri.', allOk: 'Barcha xususiy hosilalar to‘g‘ri topildi — to‘liq differensial yig‘ildi.',
+        examSavedAll: (k, n) => 'Yozilgan javoblar: ' + n + ' tadan ' + k + ' ta. To‘g‘riligini nazoratni yakunlaganingizda bilasiz.',
+        hint1: (f, u) => 'Barcha xususiy hosilalar bitta bo‘g‘inlar zanjiri bo‘yicha hisoblanadi: o‘zgaruvchilarga faqat pastki $' + u + '$ bo‘g‘in bog‘liq, undan yuqorisi — umumiy. Yuqori bo‘g‘inlar hosilalarini bir marta toping.',
+        hint2: (links) => 'Yoyilma: $' + links + '$. Keyin — pastki bo‘g‘inning har bir o‘zgaruvchi bo‘yicha xususiy hosilalari va uning differensiali.',
+        hintSep: 'Har bir xususiy hosilani o‘z zanjiri bo‘yicha toping: bitta o‘zgaruvchi bo‘yicha differensiallaganda qolganlari — o‘zgarmas.',
+        solTitle: 'Yagona ko‘rinishdagi yechim',
+        s1: '1-qadam. Barcha o‘zgaruvchilar uchun bitta yoyilma.',
+        s1t: (vars, u) => 'Qaysi o‘zgaruvchi bo‘yicha differensiallamaylik, funksiya bo‘g‘inlarga bir xil yoyiladi. $' + vars + '$ o‘zgaruvchilarga faqat pastki $' + u + '$ bo‘g‘in bog‘liq, shuning uchun undan yuqorisi bir marta hisoblanadi.',
+        s2: '2-qadam. Yuqori bo‘g‘inlar hosilalari — barcha o‘zgaruvchilar uchun umumiy.',
+        s2none: 'Yuqori bo‘g‘inlar yo‘q: funksiyaning o‘zi pastki bo‘g‘in.',
+        s3: (u) => '3-qadam. Pastki $' + u + '$ bo‘g‘in: xususiy hosilalar va differensial.',
+        s3t: (u) => 'Pastki bo‘g‘in differensiali uning xususiy hosilalarini yig‘adi: $d' + u + '$ = «xususiy hosila × o‘zgaruvchi orttirmasi» yig‘indisi.',
+        s4: '4-qadam. Differensial uchun zanjir qoidasi.',
+        s4t: 'Murakkab funksiya differensiali — yuqori bo‘g‘inlar hosilalari bilan pastki bo‘g‘in differensialining ko‘paytmasi:',
+        s5: (dvs) => '5-qadam. $' + dvs + '$ oldidagi koeffitsiyentlar — xususiy hosilalar.',
+        s5t: 'Qavslarni ochamiz va bo‘g‘inlarni qaytadan qo‘yamiz:',
+        sep: '1-qadam. Xususiy hosilalar — har biri o‘z zanjiri bo‘yicha.',
+        sepT: 'O‘zgaruvchilarning bo‘g‘inlari har xil, shuning uchun har bir xususiy hosila alohida hisoblanadi (qolgan o‘zgaruvchilar — o‘zgarmas):',
+        fin: 'Javob: gradiyent va to‘liq differensial.',
       },
       taskValue1: (f, v, pt) => '$' + pt + '$ nuqtada $' + f + "'(" + v + ')$ hosila qiymatini toping.',
       taskValueN: (f, v, pt) => '$' + pt + '$ nuqtada $\\dfrac{\\partial ' + f + '}{\\partial ' + v + '}$ qiymatini toping.',
@@ -1951,7 +2023,8 @@
     else if (has('answered')) st.status = 'answered';
     else st.status = 'new';
     st.solution = st.status === 'shown';
-    if (st.status === 'solved') st.stars = Math.min(...ss.map((s) => starsFor(s)));
+    // подсказки единого вида — у всего примера: снимают одну звезду
+    if (st.status === 'solved') st.stars = Math.max(1, Math.min(...ss.map((s) => starsFor(s))) - (st.wholeHints ? 1 : 0));
     else delete st.stars;
     st.hints = ss.reduce((n, s) => n + (s.hints || 0), 0);
     st.wrong = ss.reduce((n, s) => n + (s.wrong || 0), 0);
@@ -1972,6 +2045,7 @@
     p.st = retryState(p.st);
     if (isTotal(p)) {
       p.st.part = 0;
+      p.st.wholeHints = 0;
       p.parts.forEach((q) => (q.st = retryState(q.st)));
     }
     return () => {
@@ -2014,7 +2088,7 @@
    * Градиент и полный дифференциал примера kind = total. known(k) — найдена ли часть k (иначе на её месте ▢).
    * Ответ: {general — df = ∂f/∂x dx + …, grad — ∇f = (…), df — df = … dx + …, found, n}.
    */
-  function totalTex(p, lang = 'ru', known = (k) => ['solved', 'shown'].includes(((p.parts[k] || {}).st || {}).status)) {
+  function totalTex(p, lang = 'ru', known = (k) => ['solved', 'shown'].includes(((p.parts[k] || {}).st || {}).status), texOf = (k) => p.parts[k].answer.tex) {
     const n = p.fn.name;
     const args = p.fn.args;
     const sep = lang === 'en' ? ',\\ ' : ';\\ ';
@@ -2024,7 +2098,7 @@
     const coefs = p.parts.map((q, k) => {
       if (!known(k)) return null;
       found++;
-      return q.answer.tex;
+      return texOf(k);
     });
     const general = 'd' + n + ' = ' + args.map((a) => d(a) + '\\,d' + a).join(' + ');
     const grad = '\\nabla ' + n + ' = \\left(' + coefs.map((c) => (c == null ? box : c)).join(sep) + '\\right)';
@@ -2039,6 +2113,61 @@
       df += (ct.neg ? (k ? ' - ' : '-') : k ? ' + ' : '') + (ct.tex ? ct.tex + '\\,' : '') + 'd' + a;
     });
     return { general, grad, df, found, n: p.parts.length };
+  }
+
+  /**
+   * Решение примера «полный дифференциал» в едином виде (Markdown с формулами). Если все частные производные идут по
+   * одной цепочке (звенья совпадают, от переменных зависит только нижнее звено) — дифференциал по цепному правилу:
+   * df = (производные верхних звеньев) · du, du = Σ ∂u/∂x dx; иначе — каждая частная производная по своей цепочке.
+   * Затем ∇f и df. Ответ: {md, common, links} (links — TeX разложения или '').
+   */
+  function totalLesson(p, lang = 'ru') {
+    const Z = S(lang).total;
+    const n = p.fn.name;
+    const args = p.fn.args;
+    const ls = p.parts.map((q, k) => lessonOf(partView(p, k), lang));
+    const chains = ls.map((l) => l.chain);
+    const first = chains[0];
+    const common = chains.every((c) => c && first && c.links.length === first.links.length && c.links.every((l, i) => l.etex === first.links[i].etex));
+    const dd = (a) => '\\dfrac{\\partial ' + n + '}{\\partial ' + a + '}';
+    const md = [];
+    const eq = (t) => '$$' + t + '$$';
+    let linksTex = '';
+    if (common) {
+      const links = first.links;
+      const bottom = links[links.length - 1];
+      const upper = links.slice(0, -1);
+      const u = bottom.out;
+      linksTex = links.map((l) => l.out + ' = ' + l.etex).join(',\\qquad ');
+      md.push('**' + Z.s1 + '** ' + Z.s1t(args.join(',\\ '), u), eq(linksTex));
+      md.push('**' + Z.s2 + '**', upper.length ? eq(upper.map((l) => '\\dfrac{d' + l.out + '}{d' + l.in + '} = ' + l.dtex).join(',\\qquad ')) : Z.s2none);
+      const inner = chains.map((c) => c.links[c.links.length - 1]);
+      // du = Σ ∂u/∂x dx: множитель 1 — без него, 0 — слагаемого нет
+      let du = '';
+      inner.forEach((l, k) => {
+        const t = String(l.dtex).trim();
+        if (t === '0') return;
+        const ct = coefTex(t);
+        du += (ct.neg ? (du ? ' - ' : '-') : du ? ' + ' : '') + (ct.tex ? ct.tex + '\\,' : '') + 'd' + args[k];
+      });
+      if (!du) du = '0';
+      md.push('**' + Z.s3(u) + '** ' + Z.s3t(u), eq(inner.map((l, k) => '\\dfrac{\\partial ' + u + '}{\\partial ' + args[k] + '} = ' + l.dtex).join(',\\qquad ')), eq('d' + u + ' = ' + du));
+      const multi = /[+-]/.test(du.replace(/^-/, ''));
+      const chainSym = upper.map((l) => '\\dfrac{d' + l.out + '}{d' + l.in + '}').join('\\cdot ');
+      const chainVal = upper.map((l) => (coefTex(l.dtex).tex.startsWith('\\left(') || /^-/.test(String(l.dtex).trim()) ? '\\left(' + l.dtex + '\\right)' : l.dtex)).join('\\cdot ');
+      const duPart = multi && upper.length ? '\\left(' + du + '\\right)' : du;
+      md.push('**' + Z.s4 + '** ' + Z.s4t, eq('d' + n + ' = ' + (upper.length ? chainSym + '\\, d' + u + ' = ' + chainVal + '\\,' + duPart : 'd' + u + ' = ' + du)));
+      md.push('**' + Z.s5(args.map((a) => 'd' + a).join(',\\ ')) + '** ' + Z.s5t, eq(p.parts.map((q, k) => dd(args[k]) + ' = ' + q.answer.tex).join(',\\qquad ')));
+    } else {
+      md.push('**' + Z.sep + '** ' + Z.sepT);
+      ls.forEach((l, k) => {
+        const c = chains[k];
+        md.push(eq(dd(args[k]) + ' = ' + (c ? c.chainTex + ' = ' + c.productTex + ' = ' : '') + p.parts[k].answer.tex));
+      });
+    }
+    const tt = totalTex(p, lang, () => true);
+    md.push('**' + Z.fin + '**', eq(tt.grad), eq(tt.df));
+    return { md: md.join('\n\n'), common, links: linksTex, bottom: common ? first.links[first.links.length - 1].out : null };
   }
 
   /** Строка состояния частей для наставника. */
@@ -4558,7 +4687,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', totalView: 'split', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -4596,6 +4725,7 @@
     if (count(s.retry)) out.retry = count(s.retry);
     if (count(s.part)) out.part = Math.min(2, count(s.part));
     if (count(s.stars)) out.stars = Math.min(3, count(s.stars));
+    if (count(s.wholeHints)) out.wholeHints = Math.min(2, count(s.wholeHints));
     for (const k of ['layers', 'solution']) out[k] = !!s[k];
     for (const k of ['draft', 'input']) out[k] = clip(s[k], 4000);
     if (typeof s.examInput === 'string') out.examInput = clip(s.examInput, 4000);
@@ -4705,7 +4835,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5499,6 +5629,21 @@
       }
       return -1;
     }
+    /** Вид примера «полный дифференциал»: по переменным (вкладки) или единый (все частные производные в одной форме). */
+    function viewSwitch() {
+      const cur = store.prefs.totalView === 'whole' ? 'whole' : 'split';
+      return H('div', { class: 'tr-total-view' }, H('span', { class: 'tr-total-vl' }, Z.view),
+        H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': Z.view }, [['split', Z.viewSplit, Z.viewSplitTitle, 'level'], ['whole', Z.viewWhole, Z.viewWholeTitle, 'links']].map(([k, label, tip, ic]) => {
+          const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(cur === k), title: tip }, icon(ic), label);
+          b.addEventListener('click', () => {
+            if (cur === k) return;
+            store.prefs.totalView = k;
+            save();
+            renderSolve();
+          });
+          return b;
+        })));
+    }
     /** Полный дифференциал: вкладки частных производных и то, что из них собирается (∇f и df). */
     function totalBlock() {
       const n = p.fn.name;
@@ -5515,6 +5660,7 @@
       const tt = totalTex(whole, lang, exam ? () => false : undefined);
       const all = tt.found === tt.n;
       return H('section', { class: 'tr-total' + (all ? ' done' : ''), 'aria-label': Z.sumTitle },
+        viewSwitch(),
         tabs,
         mathText('p', { class: 'tr-total-now' }, Z.partNow('$\\dfrac{\\partial ' + n + '}{\\partial ' + p.wrt + '}$')),
         H('div', { class: 'tr-total-sum' },
@@ -5934,6 +6080,275 @@
 
     /* ---------------------------------- ход решения ---------------------------------- */
     const prefs = store.prefs;
+    if (whole && store.prefs.totalView === 'whole') return wholeCard();
+
+    /**
+     * Единый вид полного дифференциала: все частные производные — в одной форме (∂f/∂x = …, по строке на переменную),
+     * проверка всех сразу, ∇f и df из ответов ученика, общие подсказки и решение в едином виде (totalLesson).
+     * Ход каждой части пишется в её st — оба вида показывают одно и то же состояние.
+     */
+    function wholeCard() {
+      const n = p.fn.name;
+      const tst = stOf(whole);
+      const views = whole.parts.map((q, k) => partView(whole, k));
+      const isDone = (v) => v.st.status === 'solved' || v.st.status === 'shown';
+      const tl = totalLesson(whole, lang);
+      const preview = H('div', { class: 'tr-w-yours', 'aria-live': 'polite' });
+      const result = H('div', { class: 'tr-feedback', 'aria-live': 'polite' });
+      const rows = views.map((v, k) => {
+        const vs = v.st;
+        const lhsTex = '\\dfrac{\\partial ' + n + '}{\\partial ' + v.wrt + '}';
+        const locked = !exam && isDone(v);
+        const value = exam ? vs.examInput || vs.input || '' : vs.status === 'shown' && !(vs.input || '').trim() ? v.answer.expr : vs.input || '';
+        const inp = field({ vars: p.fn.args, lhs: lhsTex + ' =', cls: 'tr-input tr-w-input', value, ph: T.inputPh, label: '∂' + n + '/∂' + v.wrt });
+        if (locked) inp.readOnly = true;
+        const mark = H('span', { class: 'tr-w-mark', 'aria-hidden': 'true' });
+        const fb = H('div', { class: 'tr-w-fb', 'aria-live': 'polite' });
+        const setMark = () => {
+          const m = exam ? (String(vs.examInput || '').trim() ? 'answered' : '') : vs.status === 'solved' ? 'solved' : vs.status === 'shown' ? 'shown' : vs.last && !vs.last.ok && vs.last.input === inp.value.trim() ? 'bad' : '';
+          mark.dataset.m = m;
+          mark.replaceChildren(m === 'solved' ? icon('check') : m === 'shown' ? icon('book') : m === 'bad' ? icon('close') : m === 'answered' ? H('i', { class: 'tr-total-dot' }) : '');
+        };
+        setMark();
+        if (!exam && vs.status === 'solved') fb.append(H('span', { class: 'ok' }, Z.rowOk));
+        if (!exam && vs.status === 'shown') fb.append(H('span', { class: 'muted' }, Z.rowShown));
+        inp.addEventListener('input', () => {
+          vs.input = inp.value;
+          setMark();
+          saveSoon();
+          renderYours();
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            checkAll();
+          }
+        });
+        const lhsEl = H('span', { class: 'tr-lhs' });
+        MC.math.set(lhsEl, lhsTex + ' =');
+        const row = H('div', { class: 'tr-w-row tr-krow', 'data-k': String(k) }, lhsEl, H('div', { class: 'tr-w-in' }, inp._wrap, mark), fb);
+        return { v, inp, fb, row, setMark };
+      });
+      active = rows[0].inp;
+      varKeys(rows[0].inp._vars);
+
+      /** ∇f и df из того, что записал ученик: формула поля, если она разбирается, иначе ▢. */
+      function renderYours() {
+        const texs = rows.map((r) => {
+          const src = r.inp.value.trim();
+          if (!src) return null;
+          const c = MC.expr.compile(src, p.fn.args);
+          return c.ok ? c.tex(decimal) : null;
+        });
+        const tt = totalTex(whole, lang, (k) => texs[k] != null, (k) => texs[k]);
+        preview.replaceChildren(H('span', { class: 'tr-total-l' }, Z.fromYours), H('div', { class: 'tr-total-eq' }, texNode(tt.grad, true)), H('div', { class: 'tr-total-eq' }, texNode(tt.df, true)));
+      }
+      renderYours();
+
+      function wrongText(v, res) {
+        if (res.mistake && res.mistake.text) return mathText('span', null, res.mistake.text);
+        if (res.hint === 'self') return H('span', null, T.fbSelf);
+        if (res.hint === 'sign') return H('span', null, T.fbSign);
+        if (res.hint === 'const') return H('span', null, T.fbConst);
+        if (res.hint === 'undefined') return H('span', null, T.fbUndefined);
+        if (res.at) return H('span', null, T.wrongAt(pointText(res.at.point, p.fn.args, lang), fmtNum(res.at.a, lang, 4), fmtNum(res.at.b, lang, 4)));
+        return H('span', null, T.wrong);
+      }
+
+      /** Проверить все строки: верные запираются, у неверных — что не так; в контрольной — только записать. */
+      function checkAll() {
+        let right = 0;
+        let saved = 0;
+        let solvedNow = 0;
+        rows.forEach((r) => {
+          const v = r.v;
+          const vs = v.st;
+          r.fb.replaceChildren();
+          if (!exam && isDone(v)) {
+            right++;
+            r.fb.append(H('span', { class: vs.status === 'solved' ? 'ok' : 'muted' }, vs.status === 'solved' ? Z.rowOk : Z.rowShown));
+            return;
+          }
+          const src = r.inp.value.trim();
+          if (!src) {
+            r.fb.append(H('span', { class: 'muted' }, Z.rowEmpty));
+            return;
+          }
+          const res = checkAnswer(v, src, lang);
+          if (res.status === 'parse' || res.status === 'needNumber') {
+            r.fb.append(H('span', { class: 'warn' }, icon('alert'), res.message));
+            return;
+          }
+          if (exam) {
+            vs.examInput = src;
+            if (vs.status === 'new') vs.status = 'answered';
+            saved++;
+            r.setMark();
+            return;
+          }
+          const ok = res.status === 'correct' || res.status === 'approx';
+          vs.attempts = (vs.attempts || 0) + 1;
+          vs.last = { input: src, ok };
+          vs.history = (vs.history || []).filter((a) => a.input !== src).concat([{ input: src, ok }]).slice(-12);
+          if (ok) {
+            vs.status = 'solved';
+            right++;
+            solvedNow++;
+            store.stats.streak = (store.stats.streak || 0) + 1;
+            store.stats.best = Math.max(store.stats.best || 0, store.stats.streak);
+            r.inp.readOnly = true;
+            r.fb.append(H('span', { class: 'ok' }, Z.rowOk));
+          } else {
+            vs.wrong = (vs.wrong || 0) + 1;
+            if (vs.status === 'new') vs.status = 'tried';
+            const cat = mistakeCat(res);
+            if (cat) {
+              vs.cats = vs.cats || {};
+              vs.cats[cat] = (vs.cats[cat] || 0) + 1;
+              store.stats.mistakes[cat] = (store.stats.mistakes[cat] || 0) + 1;
+            }
+            r.fb.append(H('span', { class: 'bad' }, wrongText(v, res)));
+          }
+          r.setMark();
+        });
+        save();
+        renderStats();
+        renderStrip();
+        renderWeak();
+        const N = rows.length;
+        if (exam) {
+          result.replaceChildren(H('div', { class: 'tr-fb info', tabindex: '-1' }, icon('check'), H('span', null, Z.examSavedAll(rows.filter((r) => String(r.v.st.examInput || '').trim()).length, N))));
+          return;
+        }
+        if (right === N && solvedNow) {
+          // всё найдено: карточка с решением в едином виде, звёздами и «Следующий пример»
+          ui.wholeMsg = whole.id;
+          renderSolve();
+          return;
+        }
+        result.replaceChildren(H('div', { class: 'tr-fb ' + (right === N ? 'ok' : 'bad'), tabindex: '-1' }, icon(right === N ? 'check' : 'alert'), H('span', null, Z.result(right, N))));
+      }
+
+      const allDone = !exam && views.every(isDone);
+      const checkBtn = MC.ui.button(exam ? Z.saveAll : Z.checkAll, { kind: 'primary', icon: 'check' });
+      checkBtn.addEventListener('click', checkAll);
+      if (allDone) checkBtn.disabled = true;
+      if (allDone && ui.wholeMsg === whole.id) {
+        ui.wholeMsg = null;
+        const nx = (() => {
+          const list = store.problems;
+          const k = list.indexOf(whole);
+          return list.slice(k + 1).concat(list.slice(0, Math.max(0, k))).find((q) => !['solved', 'shown'].includes(stOf(q).status)) || null;
+        })();
+        let go = null;
+        if (nx) {
+          go = MC.ui.button(W.nextUnsolved, { small: true, kind: 'primary', icon: 'arrow' });
+          go.classList.add('tr-fb-next');
+          go.addEventListener('click', () => select(nx.id));
+        }
+        result.append(H('div', { class: 'tr-fb ok', tabindex: '-1' }, icon('check'), H('div', null, H('strong', null, T.correct + ' '), H('span', null, Z.allOk), go ? H('div', { class: 'tr-fb-actions' }, go) : null)));
+        setTimeout(() => {
+          const f = result.querySelector('.tr-fb-next') || result.querySelector('.tr-fb');
+          if (f && f.isConnected) f.focus({ preventScroll: true });
+        }, 50);
+      }
+
+      // подсказки и решение — общие для всего примера
+      const reveal = H('div', { class: 'tr-reveals' });
+      const ladder = H('div', { class: 'tr-ladder' });
+      const hintTexts = tl.common ? [Z.hint1(n, tl.bottom), Z.hint2(tl.links)] : [Z.hintSep];
+      function renderLadder() {
+        reveal.replaceChildren();
+        ladder.replaceChildren();
+        if (exam) return void (ladder.hidden = true);
+        const h = Math.min(tst.wholeHints || 0, hintTexts.length);
+        for (let k = 0; k < h; k++) reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.hintTitle(k + 1)), MC.md.toElement(hintTexts[k])));
+        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), MC.md.toElement(tl.md)));
+        if (!allDone && h < hintTexts.length) {
+          const b = H('button', { type: 'button', class: 'tr-step' }, icon('bulb'), T.hintBtn(h + 1, hintTexts.length));
+          b.addEventListener('click', () => {
+            tst.wholeHints = h + 1;
+            save();
+            renderLadder();
+          });
+          ladder.appendChild(b);
+        }
+        if (!allDone) {
+          const b = H('button', { type: 'button', class: 'tr-step quiet' }, icon('book'), T.solutionBtn);
+          b.addEventListener('click', () => {
+            if (!root.confirm(T.solutionConfirm)) return;
+            views.forEach((v) => {
+              if (v.st.status !== 'solved') {
+                v.st.status = 'shown';
+                v.st.solution = true;
+              }
+            });
+            store.stats.streak = 0;
+            save();
+            renderStats();
+            renderStrip();
+            renderSolve();
+          });
+          ladder.appendChild(b);
+        }
+        ladder.hidden = !ladder.childNodes.length;
+      }
+      renderLadder();
+
+      // наставник и навигация
+      const tutor = MC.ui.button(T.askTutor, { icon: 'chat', small: true, title: T.askTutorTitle });
+      tutor.addEventListener('click', () => MC.assistant.open(quoteFor(whole)));
+      const prev = H('button', { type: 'button', class: 'icon-btn', title: T.prev + ' (Alt+,)', 'aria-label': T.prev, disabled: i <= 0 ? true : null }, icon('back'));
+      prev.addEventListener('click', () => i > 0 && select(store.problems[i - 1].id));
+      const next = H('button', { type: 'button', class: 'icon-btn', title: T.next + ' (Alt+.)', 'aria-label': T.next, disabled: i >= store.problems.length - 1 ? true : null }, icon('arrow'));
+      next.addEventListener('click', () => i < store.problems.length - 1 && select(store.problems[i + 1].id));
+      let footL = [tutor];
+      const wholeDone = ['solved', 'shown'].includes(tst.status);
+      if (wholeDone && !exam) {
+        const retry = MC.ui.button(F.retry, { small: true, icon: 'reset', title: F.retryTitle });
+        retry.addEventListener('click', () => {
+          const undo = retryProblem(whole);
+          save();
+          renderStats();
+          renderSolve(true);
+          offerUndo(F.retried, () => {
+            undo();
+            save();
+            renderSolve();
+          });
+        });
+        ui.moreBtn = MC.ui.button(F.similar, { small: true, icon: 'plus', title: F.similarTitle });
+        ui.moreBtn.disabled = state.busy;
+        ui.moreBtn.addEventListener('click', () => orderSimilar([whole]));
+        footL = [ui.moreBtn, retry, tutor];
+      }
+      if (exam) {
+        const list = store.problems;
+        const mates = list.filter((q) => q.batch === whole.batch);
+        const left = mates.filter((q) => !stOf(q).examInput);
+        const k = mates.indexOf(whole);
+        const nextQ = mates.slice(k + 1).concat(mates.slice(0, k)).find((q) => !stOf(q).examInput);
+        const toOpen = nextQ ? MC.ui.button(F.examNext, { small: true, icon: 'arrow', kind: left.length && tst.examInput ? 'primary' : null }) : null;
+        if (toOpen) toOpen.addEventListener('click', () => select(nextQ.id));
+        const finish = MC.ui.button(F.examFinish, { small: true, icon: 'check', kind: left.length ? null : 'primary' });
+        finish.addEventListener('click', () => finishExam(whole, left.length));
+        footL = [toOpen, finish];
+      }
+      const summary = wholeDone && !exam ? seriesBlock(whole) : null;
+      const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, ...footL), H('div', { class: 'tr-pfoot-r' }, prev, next));
+      const form = H('section', { class: 'tr-whole', 'aria-label': Z.viewWhole },
+        exam ? null : H('p', { class: 'tr-note-small' }, Z.wholeIntro),
+        H('div', { class: 'tr-w-rows' }, rows.map((r, k) => (k === 0 ? [r.row, kb] : r.row))),
+        exam ? null : preview,
+        allDone ? null : H('div', { class: 'tr-w-actions' }, checkBtn));
+      return H('article', { class: 'tr-problem tr-whole-card', 'data-status': tst.status, 'aria-label': T.problem(i + 1) },
+        H('div', { class: 'tr-mini-wrap' }, mini),
+        head, title, statementEl,
+        H('section', { class: 'tr-total' }, viewSwitch()),
+        solveBar, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
+        form, result, ladder, reveal, summary, foot);
+    }
+
     const work = H('section', { class: 'tr-work' + (prefs.work ? '' : ' closed'), 'aria-label': W.title });
     const tablist = H('div', { class: 'tr-tabs', role: 'tablist', 'aria-label': W.title });
     const panels = { chain: chainPanel(), lines: linesPanel(), notes: notesPanel() };
@@ -7682,6 +8097,12 @@
         // полный дифференциал: разбор каждой частной производной, затем градиент и df
         const tt = totalTex(p, lang, () => true);
         const parts = [head(p, k, true), ...given(statement(p, lang))];
+        if (store.prefs.totalView === 'whole') {
+          // единый вид: одно решение на весь дифференциал
+          parts.push(H('h3', { class: 'tr-pr-part' }, Z.solTitle), H('div', { class: 'tr-pr-md' }, MC.md.toElement(totalLesson(p, lang).md)),
+            H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)), mineOf(p.st || {}));
+          return H('section', { class: 'tr-pr-item solved' }, ...parts);
+        }
         p.parts.forEach((q, j) => {
           const v = partView(p, j);
           parts.push(H('h3', { class: 'tr-pr-part' }, Z.printPart('∂' + p.fn.name + '/∂' + q.wrt)), ...lessonBody(v));

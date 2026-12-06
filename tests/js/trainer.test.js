@@ -1438,3 +1438,28 @@ test('полный дифференциал: схема ИИ и запрос з�
     assert.ok(T.STR[L].total.kind && T.STR[L].kinds.total);
   }
 });
+
+test('полный дифференциал: решение в едином виде — общая цепочка, du, df и ответ на трёх языках', () => {
+  for (const L of LANGS) {
+    for (const p of T.bankProblems(L).filter((b) => b.kind === 'total')) {
+      const tl = T.totalLesson(p, L);
+      assert.ok(tl.common, p.key + ': у примеров набора цепочка общая');
+      assert.ok(tl.md.includes(T.totalTex(p, L, () => true).df), p.key + ' ' + L + ': ответ df');
+      p.parts.forEach((q) => assert.ok(tl.md.includes(q.answer.tex), p.key + ': частная производная по ' + q.wrt));
+      if (L !== 'ru') assert.ok(!/[а-яё]/i.test(tl.md.replace(/\$[^$]*\$/g, '')), p.key + ' ' + L + ': без кириллицы');
+    }
+  }
+  const sq = T.totalLesson(bankBy('l1-total-square'), 'ru');
+  assert.match(sq.md, /du = 2\\,dw \+ 3\\,db/);
+  assert.match(sq.md, /df = \\dfrac\{df\}\{du\}\\, du = 2 u\\,\\left\(2\\,dw \+ 3\\,db\\right\)/);
+  assert.match(T.totalLesson(bankBy('l3-total-softplus'), 'en').md, /dv = -2\\,dw - db/);
+  // подсказки единого вида снимают звезду у всего примера
+  const p = bankBy('l2-total-exp');
+  p.parts.forEach((q, k) => (T.partView(p, k).st.status = 'solved'));
+  T.syncTotal(p);
+  assert.equal(T.starsFor(p.st), 3);
+  p.st.wholeHints = 1;
+  T.syncTotal(p);
+  assert.equal(T.starsFor(p.st), 2);
+  assert.equal(T.PREF_DEFAULTS.totalView, 'split');
+});
