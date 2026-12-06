@@ -381,6 +381,7 @@
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
         keysFor: 'Вставить в поле с курсором', calcOpen: 'Редактор формулы: калькулятор, черновики, значение в точке (Alt+E)', calcLabel: (l) => 'Поле: ' + l,
         exCalc: 'Разобрать', exCalcTitle: 'Открыть пример в редакторе формулы: части выражения, копирование, черновики, значение в точке', exCalcFor: 'Разбор примера', recap: 'Задание',
+        pinBar: (n) => 'Условие примера ' + n, pinLabel: 'Условие', pinShow: 'Показать условие целиком (Alt+U)', pinHide: 'Свернуть условие (Alt+U)', pinGo: 'Вернуться к условию', pinOn: 'Закреплять условие при прокрутке', pinOff: 'Не закреплять условие при прокрутке', pinOffToast: 'Условие больше не закрепляется. Включить снова — значок булавки под условием.', pinOnToast: 'Условие будет закреплено вверху, пока вы прокручиваете этот пример.',
       },
       audit: {
         btn: { suff: 'Проверка достаточности звеньев', opt: 'Проверка необязательных, но допустимых звеньев', bad: 'Проверка недопустимых звеньев' },
@@ -492,7 +493,7 @@
         dtArgNote: 'В таблице — производная по самой переменной. Для выражения внутри (например, 3x) домножьте на его производную — это цепное правило.',
         dtView: 'Вид таблицы', dtViewShort: 'Шпаргалка', dtViewFull: 'Подробно', dtViewShortTitle: 'Кратко: строка и одна фраза о ней; полное описание — по кнопке «Подробно» у строки', dtViewFullTitle: 'Целиком: у каждой строки — что это, когда и как применять, примеры', dtMore: 'Подробно', dtLess: 'Свернуть', dtMoreTitle: (t) => 'Подробно о строке: ' + t, dtWhen: 'Когда применять', dtHow: 'Как', dtEx: 'Примеры', dtAbout: (t) => 'Что это за строка: ' + t,
         keysHelp: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
-        keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + E', 'редактор формулы для поля с курсором'], ['Alt + T', 'таблица производных'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
+        keysList: [['Enter', 'проверить ответ (в контрольной — записать)'], ['↑ ↓', 'прошлые попытки в поле ответа'], ['Alt + ,   Alt + .', 'предыдущий и следующий пример'], ['Alt + H', 'следующая подсказка'], ['Alt + E', 'редактор формулы для поля с курсором'], ['Alt + T', 'таблица производных'], ['Alt + U', 'закреплённое условие: показать целиком или свернуть'], ['Alt + I', 'спросить наставника о выделенном тексте'], ['?', 'эта справка'], ['Esc', 'закрыть справку или панель']],
         share: 'Поделиться серией', shareTitle: 'Скопировать ссылку: кто её откроет, получит эти же примеры — для тренировки или как контрольную',
         shareCopied: (n) => 'Ссылка на серию скопирована (' + MC.util.plural(n, 'пример', 'примера', 'примеров') + '). Кто её откроет, получит эти же примеры; ход решения и ответы в ссылку не входят.',
         shareManual: 'Скопируйте ссылку на серию:', shareLink: 'Ссылка на серию',
@@ -878,6 +879,7 @@
         history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
         keysFor: 'Insert into the box with the cursor', calcOpen: 'Formula editor: calculator, drafts, value at a point (Alt+E)', calcLabel: (l) => 'Box: ' + l,
         exCalc: 'Take apart', exCalcTitle: 'Open the problem in the formula editor: parts of the expression, copying, drafts, value at a point', exCalcFor: 'Taking the problem apart', recap: 'Task',
+        pinBar: (n) => 'Problem ' + n + ' statement', pinLabel: 'Statement', pinShow: 'Show the full statement (Alt+U)', pinHide: 'Collapse the statement (Alt+U)', pinGo: 'Back to the statement', pinOn: 'Keep the statement pinned while scrolling', pinOff: 'Stop pinning the statement while scrolling', pinOffToast: 'The statement is no longer pinned. To turn it back on, use the pin icon under the statement.', pinOnToast: 'The statement will stay pinned at the top while you scroll through this problem.',
       },
       audit: {
         btn: { suff: 'Check whether the links are sufficient', opt: 'Check optional but allowed links', bad: 'Check invalid links' },
@@ -989,7 +991,7 @@
         dtArgNote: 'The table gives the derivative with respect to the variable itself. For an expression inside (say, 3x), multiply by its derivative: that is the chain rule.',
         dtView: 'Table view', dtViewShort: 'Cheat sheet', dtViewFull: 'Detailed', dtViewShortTitle: 'Brief: each row with one sentence about it; the full description opens with “More” on the row', dtViewFullTitle: 'Everything: for each row, what it is, when and how to use it, examples', dtMore: 'More', dtLess: 'Less', dtMoreTitle: (t) => 'More about this row: ' + t, dtWhen: 'When to use', dtHow: 'How', dtEx: 'Examples', dtAbout: (t) => 'About this row: ' + t,
         keysHelp: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
-        keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + E', 'formula editor for the box with the cursor'], ['Alt + T', 'table of derivatives'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
+        keysList: [['Enter', 'check the answer (in a test, save it)'], ['↑ ↓', 'earlier attempts in the answer box'], ['Alt + ,   Alt + .', 'previous and next problem'], ['Alt + H', 'next hint'], ['Alt + E', 'formula editor for the box with the cursor'], ['Alt + T', 'table of derivatives'], ['Alt + U', 'pinned statement: show in full or collapse'], ['Alt + I', 'ask the tutor about the selected text'], ['?', 'this help'], ['Esc', 'close the help or a panel']],
         share: 'Share the set', shareTitle: 'Copy a link: whoever opens it gets these same problems, for practice or as a test',
         shareCopied: (n) => 'Link to the set copied (' + n + (n === 1 ? ' problem' : ' problems') + '). Whoever opens it gets these same problems; your working and answers are not in the link.',
         shareManual: 'Copy the link to the set:', shareLink: 'Link to the set',
@@ -1375,6 +1377,7 @@
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
         keysFor: 'Kursor turgan maydonga qo‘yish', calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, nuqtadagi qiymat (Alt+E)', calcLabel: (l) => 'Maydon: ' + l,
         exCalc: 'Tahlil qilish', exCalcTitle: 'Misolni formula muharririda ochish: ifoda qismlari, nusxa olish, qoralamalar, nuqtadagi qiymat', exCalcFor: 'Misol tahlili', recap: 'Topshiriq',
+        pinBar: (n) => n + '-misol sharti', pinLabel: 'Shart', pinShow: 'Shartni to‘liq ko‘rsatish (Alt+U)', pinHide: 'Shartni yig‘ish (Alt+U)', pinGo: 'Shartga qaytish', pinOn: 'Aylantirganda shartni tepada mahkamlash', pinOff: 'Aylantirganda shartni mahkamlamaslik', pinOffToast: 'Shart endi mahkamlanmaydi. Qayta yoqish — shart ostidagi to‘g‘nog‘ich belgisi.', pinOnToast: 'Shu misolni aylantirayotganingizda shart tepada turadi.',
       },
       audit: {
         btn: { suff: 'Bo‘g‘inlar yetarliligini tekshirish', opt: 'Majburiy bo‘lmagan, lekin joiz bo‘g‘inlarni tekshirish', bad: 'Joiz bo‘lmagan bo‘g‘inlarni tekshirish' },
@@ -1486,7 +1489,7 @@
         dtArgNote: 'Jadvalda — o‘zgaruvchining o‘zi bo‘yicha hosila. Ichidagi ifoda uchun (masalan, 3x) uning hosilasiga ko‘paytiring — bu zanjir qoidasi.',
         dtView: 'Jadval ko‘rinishi', dtViewShort: 'Shpargalka', dtViewFull: 'Batafsil', dtViewShortTitle: 'Qisqa: qator va u haqida bitta jumla; to‘liq tavsif — qatordagi «Batafsil» tugmasi orqali', dtViewFullTitle: 'To‘liq: har bir qator uchun — bu nima, qachon va qanday qo‘llanadi, misollar', dtMore: 'Batafsil', dtLess: 'Yig‘ish', dtMoreTitle: (t) => 'Qator haqida batafsil: ' + t, dtWhen: 'Qachon qo‘llanadi', dtHow: 'Qanday', dtEx: 'Misollar', dtAbout: (t) => 'Bu qator haqida: ' + t,
         keysHelp: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
-        keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + E', 'kursor turgan maydon uchun formula muharriri'], ['Alt + T', 'hosilalar jadvali'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
+        keysList: [['Enter', 'javobni tekshirish (nazorat ishida — yozish)'], ['↑ ↓', 'javob maydonida oldingi urinishlar'], ['Alt + ,   Alt + .', 'oldingi va keyingi misol'], ['Alt + H', 'keyingi maslahat'], ['Alt + E', 'kursor turgan maydon uchun formula muharriri'], ['Alt + T', 'hosilalar jadvali'], ['Alt + U', 'mahkamlangan shart: to‘liq ko‘rsatish yoki yig‘ish'], ['Alt + I', 'belgilangan matn haqida ustozdan so‘rash'], ['?', 'shu ma’lumotnoma'], ['Esc', 'ma’lumotnoma yoki panelni yopish']],
         share: 'Seriyani ulashish', shareTitle: 'Havolani nusxalash: uni ochgan kishi xuddi shu misollarni oladi — mashq uchun yoki nazorat ishi sifatida',
         shareCopied: (n) => 'Seriya havolasi nusxalandi (' + n + ' ta misol). Uni ochgan kishi xuddi shu misollarni oladi; yechish jarayoni va javoblar havolaga kirmaydi.',
         shareManual: 'Seriya havolasini nusxalang:', shareLink: 'Seriya havolasi',
@@ -4774,7 +4777,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', totalView: 'split', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', totalView: 'split', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d', pin: true, pinOpen: false };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -5837,7 +5840,17 @@
     }
     // формула — во всю ширину (как раньше): блок по ширине содержимого дал бы ложную прокрутку из-за служебного .vlist-s KaTeX;
     // «Разобрать» — значок под заданием
-    const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), mathText('p', { class: 'tr-task' }, s.task), p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null, MC.calc ? exCalcBtn() : null);
+    const taskEl = mathText('p', { class: 'tr-task' }, s.task);
+    // под заданием — значки: «Разобрать» и булавка «Закреплять условие при прокрутке»
+    const pinBtns = [];
+    function pinBtn(cls) {
+      const b = H('button', { type: 'button', class: 'tr-ex-calc tr-pin-btn' + (cls ? ' ' + cls : '') }, icon('pin'));
+      b.addEventListener('click', () => pinSet(store.prefs.pin === false));
+      pinBtns.push(b);
+      return b;
+    }
+    const statementEl = H('div', { class: 'tr-statement' }, texNode(s.formula, true), taskEl, p.note ? mathText('p', { class: 'tr-pnote' }, p.note) : null,
+      embed ? null : H('div', { class: 'tr-st-tools' }, MC.calc ? exCalcBtn() : null, pinBtn()));
     /** Перед решением — то, что было задано: функция и задание (и кнопка разбора). */
     const recapEl = () => H('div', { class: 'tr-recap' }, H('div', { class: 'tr-recap-head' }, H('span', { class: 'tr-recap-h' }, W.recap), MC.calc ? exCalcBtn('small') : null),
       H('div', { class: 'tr-recap-f' }, texNode(s.formula)), mathText('p', { class: 'tr-recap-t' }, s.task));
@@ -5850,13 +5863,136 @@
       solveBar = H('div', { class: 'tr-solve-bar' }, b);
     }
 
-    // условие остаётся перед глазами: строка под шапкой сайта, когда само условие ушло вверх
-    const mini = H('div', { class: 'tr-mini', 'aria-hidden': 'true' }, H('span', { class: 'tr-mini-n' }, String(i + 1)), H('span', { class: 'tr-mini-f' }, texNode(s.formula)), mathText('span', { class: 'tr-mini-task' }, s.task));
-    if (ui.io && !embed) ui.io.disconnect();
-    if (root.IntersectionObserver && !embed) {
-      const hh = parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--header-h')) || 60;
-      ui.io = new root.IntersectionObserver(([e]) => mini.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < hh), { rootMargin: '-' + hh + 'px 0px 0px 0px' });
-      ui.io.observe(statementEl);
+    /* ---- условие под рукой: пока прокручивается этот пример, условие закреплено под шапкой сайта ----
+       Строка: номер, формула, задание (щелчок — условие целиком: формула, задание, пояснение), «Разобрать»,
+       «Вернуться к условию», булавка (не закреплять). Видна, когда задание ушло под шапку, и пока карточка
+       этого примера ещё на экране: дальше — следующий пример, и строка уходит вместе с карточкой. */
+    const pinId = 'tr-pin-full-' + String(p.id || i).replace(/[^a-zA-Z0-9_-]/g, '');
+    const pinMain = H('button', { type: 'button', class: 'tr-mini-main', 'aria-controls': pinId },
+      H('span', { class: 'tr-mini-n' }, String(i + 1)),
+      H('span', { class: 'tr-mini-lbl' }, W.pinLabel),
+      H('span', { class: 'tr-mini-f' }, texNode(s.formula)),
+      mathText('span', { class: 'tr-mini-task' }, s.task));
+    const pinChev = H('span', { class: 'tr-mini-chev', 'aria-hidden': 'true' }, icon('down'));
+    pinMain.append(pinChev);
+    const pinFull = H('div', { class: 'tr-mini-full', id: pinId, role: 'group', 'aria-label': W.pinBar(i + 1) },
+      H('div', { class: 'tr-mini-ff' }, texNode(s.formula, true)),
+      mathText('p', { class: 'tr-mini-ft' }, s.task),
+      p.note ? mathText('p', { class: 'tr-mini-fn' }, p.note) : null);
+    const pinGo = H('button', { type: 'button', class: 'tr-ex-calc small', title: W.pinGo, 'aria-label': W.pinGo }, icon('up'));
+    const mini = H('div', { class: 'tr-mini', role: 'region', 'aria-label': W.pinBar(i + 1), inert: '', 'aria-hidden': 'true' },
+      H('div', { class: 'tr-mini-row' }, pinMain,
+        H('span', { class: 'tr-mini-tools' }, MC.calc ? exCalcBtn('small') : null, pinGo, pinBtn('small'))),
+      pinFull);
+    /** Развернуть/свернуть закреплённое условие (save — запомнить выбор). */
+    function pinExpand(on, keep = true) {
+      const open = !!on;
+      mini.classList.toggle('open', open);
+      pinMain.setAttribute('aria-expanded', String(open));
+      pinMain.title = open ? W.pinHide : W.pinShow;
+      pinFull.hidden = !open;
+      if (keep && store.prefs.pinOpen !== open) {
+        store.prefs.pinOpen = open;
+        save();
+      }
+      pinSync();
+    }
+    /** Булавка: закреплять условие или нет (настройка для всех примеров). */
+    function pinSet(on) {
+      store.prefs.pin = !!on;
+      save();
+      pinMarks();
+      pinSync();
+      MC.ui.toast(on ? W.pinOnToast : W.pinOffToast);
+    }
+    function pinMarks() {
+      const on = store.prefs.pin !== false;
+      pinBtns.forEach((b) => {
+        b.setAttribute('aria-pressed', String(on));
+        b.title = on ? W.pinOff : W.pinOn;
+        b.setAttribute('aria-label', on ? W.pinOff : W.pinOn);
+      });
+    }
+    pinMain.addEventListener('click', () => pinExpand(!mini.classList.contains('open')));
+    pinGo.addEventListener('click', () => {
+      pinExpand(false, false);
+      const reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      statementEl.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    });
+    mini.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mini.classList.contains('open')) {
+        e.stopPropagation();
+        pinExpand(false);
+        pinMain.focus({ preventScroll: true });
+      }
+    });
+    let pinShown = false;
+    let pinArt = null;
+    /** Показать строку, когда задание ушло под шапку, а карточка ещё видна; иначе — спрятать. */
+    function pinSync() {
+      if (!pinArt) return;
+      if (!pinArt.isConnected) return ui.pinOff && ui.pinOff();
+      const header = doc.querySelector('.site-header');
+      const hh = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      const tb = taskEl.getBoundingClientRect().bottom;
+      const ab = pinArt.getBoundingClientRect().bottom;
+      const show = store.prefs.pin !== false && tb < hh + 2 && ab > hh + mini.offsetHeight + 48;
+      if (show !== pinShown) {
+        pinShown = show;
+        mini.classList.toggle('show', show);
+        mini.toggleAttribute('inert', !show);
+        mini.setAttribute('aria-hidden', String(!show));
+        // свернуть условие, если фокус был в строке и она уходит
+        if (!show && mini.contains(doc.activeElement)) {
+          const b = statementEl.querySelector('.tr-pin-btn');
+          if (b) b.focus({ preventScroll: true });
+        }
+      }
+      // переходы по Tab и к звеньям не прячут поле под закреплённой строкой
+      const html = doc.documentElement;
+      html.classList.toggle('tr-pinned', show);
+      if (show) html.style.setProperty('--tr-pin-h', Math.round(mini.offsetHeight) + 'px');
+    }
+    if (ui.pinOff) ui.pinOff();
+    if (!embed) {
+      pinExpand(!!store.prefs.pinOpen, false);
+      pinMarks();
+    }
+    /** Подключить строку к карточке: прокрутка, размер окна, фокус в поле (на телефоне развёрнутое условие сворачивается). */
+    function pinWire(art) {
+      if (embed) return art;
+      pinArt = art;
+      let raf = 0;
+      const tick = () => {
+        if (!raf) raf = root.requestAnimationFrame(() => {
+          raf = 0;
+          pinSync();
+        });
+      };
+      const onFocus = (e) => {
+        if (pinShown && mini.classList.contains('open') && !mini.contains(e.target) && e.target.matches && e.target.matches('input, textarea')) pinExpand(false, false);
+      };
+      root.addEventListener('scroll', tick, { passive: true });
+      root.addEventListener('resize', tick);
+      art.addEventListener('focusin', onFocus);
+      ui.pinOff = () => {
+        root.removeEventListener('scroll', tick);
+        root.removeEventListener('resize', tick);
+        art.removeEventListener('focusin', onFocus);
+        if (raf) root.cancelAnimationFrame(raf);
+        doc.documentElement.classList.remove('tr-pinned');
+        ui.pinOff = null;
+        ui.pinToggle = null;
+      };
+      // Alt+U: развернуть/свернуть, когда строка видна (иначе условие и так на экране)
+      ui.pinToggle = () => {
+        if (!pinShown) return false;
+        pinExpand(!mini.classList.contains('open'));
+        pinMain.focus({ preventScroll: true });
+        return true;
+      };
+      root.requestAnimationFrame(pinSync);
+      return art;
     }
 
     /* ---- поля формул и клавиатура: вставляет в поле, где курсор, и встаёт под его строкой ---- */
@@ -6530,12 +6666,12 @@
         H('div', { class: 'tr-w-rows' }, rows.map((r, k) => (k === 0 ? [r.row, kb] : r.row))),
         exam ? null : preview,
         allDone ? null : H('div', { class: 'tr-w-actions' }, checkBtn));
-      return H('article', { class: 'tr-problem tr-whole-card', 'data-status': tst.status, 'aria-label': T.problem(i + 1) },
+      return pinWire(H('article', { class: 'tr-problem tr-whole-card', 'data-status': tst.status, 'aria-label': T.problem(i + 1) },
         H('div', { class: 'tr-mini-wrap' }, mini),
         head, title, statementEl,
         H('section', { class: 'tr-total' }, viewSwitch()),
         solveBar, wholeAnim, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
-        form, result, chains, ladder, reveal, summary, foot);
+        form, result, chains, ladder, reveal, summary, foot));
     }
 
     const work = H('section', { class: 'tr-work' + (prefs.work ? '' : ' closed'), 'aria-label': W.title });
@@ -8163,12 +8299,12 @@
       onToggle: (on) => { store.prefs.anim = on; save(); },
     }) : null;
 
-    return H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
+    return pinWire(H('article', { class: 'tr-problem', 'data-status': st.status, 'aria-label': T.problem(i + 1) },
       H('div', { class: 'tr-mini-wrap' }, mini),
       head, title, statementEl, whole ? totalBlock() : null, solveBar, anim,
       exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : work,
       answerRow, kb, preview, feedback, history,
-      ladder, reveal, summary, foot);
+      ladder, reveal, summary, foot));
   }
 
   /** Серия текущего примера (тот же заказ). */
@@ -8499,6 +8635,8 @@
         if (ui.openCalc) ui.openCalc();
       } else if (e.code === 'KeyT') {
         if (ui.dtToggle) ui.dtToggle();
+      } else if (e.code === 'KeyU') {
+        if (!ui.pinToggle || !ui.pinToggle()) return;
       } else if (e.code === 'KeyH') {
         const b = ui.problem.querySelector('.tr-ladder .tr-step:not(.quiet)');
         if (b) b.click();

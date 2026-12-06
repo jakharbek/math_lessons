@@ -1161,6 +1161,61 @@ try {
     await t.ctx.close();
   }
 
+  /* 8б. Условие под рукой: закреплено под шапкой, пока прокручивается этот пример */
+  for (const width of [1440, 390]) {
+    const share = Buffer.from(JSON.stringify({ v: 1, mode: 'train', problems: [{ bank: 'l1-total-square' }] })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const t = await newPage('trainers/chain-rule/index.html#share=' + share, 'http://127.0.0.1:9', width);
+    const P = t.page;
+    await P.click('.tr-share-in .tr-actions button');
+    await P.waitForSelector('.tr-statement .tr-pin-btn');
+    await P.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
+    const shown = () => P.evaluate(() => document.querySelector('.tr-mini').classList.contains('show'));
+    const scrollTo = (js) => P.evaluate(js).then(() => P.waitForTimeout(250));
+    assert.equal(await shown(), false, 'условие на экране — строки нет');
+    assert.equal(await P.getAttribute('.tr-mini', 'aria-hidden'), 'true');
+    await scrollTo(() => scrollTo(0, document.querySelector('.tr-anim, .tr-anim-total').getBoundingClientRect().top + scrollY));
+    assert.equal(await shown(), true, 'задание ушло под шапку — условие закреплено');
+    const box = await P.evaluate(() => {
+      const m = document.querySelector('.tr-mini').getBoundingClientRect();
+      return { top: Math.round(m.top), header: Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom), pinned: document.documentElement.classList.contains('tr-pinned') };
+    });
+    assert.ok(Math.abs(box.top - box.header) <= 1, 'строка прилегает к шапке: ' + JSON.stringify(box));
+    assert.ok(box.pinned, 'отступ прокрутки под строкой');
+    assert.match(await P.textContent('.tr-mini-task'), /частные производные/);
+    await P.click('.tr-mini-main');
+    assert.equal(await P.getAttribute('.tr-mini-main', 'aria-expanded'), 'true');
+    assert.ok(await P.isVisible('.tr-mini-full .tr-mini-ff .katex'), 'развёрнуто: формула целиком');
+    assert.match(await P.textContent('.tr-mini-ft'), /полный дифференциал/);
+    await P.keyboard.press('Escape');
+    assert.equal(await P.getAttribute('.tr-mini-main', 'aria-expanded'), 'false', 'Esc сворачивает');
+    await P.keyboard.press('Alt+KeyU');
+    assert.equal(await P.getAttribute('.tr-mini-main', 'aria-expanded'), 'true', 'Alt+U разворачивает');
+    await P.keyboard.press('Alt+KeyU');
+    assert.equal(await P.evaluate(() => MC.trainer.chainRule.store().prefs.pinOpen), false, 'выбор запоминается');
+    // в конце карточки строка уходит вместе с примером
+    await scrollTo(() => { const a = document.querySelector('.tr-problem').getBoundingClientRect(); scrollTo(0, a.bottom + scrollY - 120); });
+    assert.equal(await shown(), false, 'карточка кончилась — строки нет');
+    await scrollTo(() => scrollTo(0, document.querySelector('.tr-anim, .tr-anim-total').getBoundingClientRect().top + scrollY));
+    assert.equal(await shown(), true);
+    // «Вернуться к условию»
+    await P.click('.tr-mini-tools .tr-ex-calc:has(svg path[d^="M12 19V6"])');
+    await P.waitForFunction(() => document.querySelector('.tr-statement').getBoundingClientRect().top > 0);
+    assert.equal(await shown(), false, 'после возврата к условию строка прячется');
+    // булавка: не закреплять (настройка), включить снова под условием
+    await scrollTo(() => scrollTo(0, document.querySelector('.tr-anim, .tr-anim-total').getBoundingClientRect().top + scrollY));
+    await P.click('.tr-mini-tools .tr-pin-btn');
+    assert.equal(await shown(), false, 'булавка выключена — строки нет');
+    assert.equal(await P.getAttribute('.tr-statement .tr-pin-btn', 'aria-pressed'), 'false');
+    await P.click('.tr-statement .tr-pin-btn');
+    assert.equal(await P.getAttribute('.tr-statement .tr-pin-btn', 'aria-pressed'), 'true');
+    await shot(P, 'trainer-pin-' + width);
+    const over = await P.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(over <= 1, 'горизонтальная прокрутка: +' + over);
+    assert.deepEqual(t.errors, []);
+    ok('условие под рукой (' + width + ' px): закреплено под шапкой, пока виден пример; целиком — щелчок, Esc, Alt+U; «Вернуться к условию»; булавка');
+    await t.ctx.close();
+  }
+
   /* 9. Переводы */
   for (const L of ['en', 'uz']) {
     const t = await newPage(L + '/trainers/chain-rule/index.html', 'http://127.0.0.1:9');
