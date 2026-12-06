@@ -3759,7 +3759,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example' };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -6556,6 +6556,8 @@
     const anim = !exam && MC.trainerAnim ? MC.trainerAnim.mount(p, {
       lang, done: !!done, open: store.prefs.anim, tab: store.prefs.animTab,
       onTab: (k) => { store.prefs.animTab = k; save(); },
+      view: store.prefs.animView,
+      onView: (k) => { store.prefs.animView = k; save(); },
       onToggle: (on) => { store.prefs.anim = on; save(); },
     }) : null;
 
