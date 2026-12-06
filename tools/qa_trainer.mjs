@@ -1064,6 +1064,17 @@ try {
     await P.click('.tr-total-view button:nth-child(2)');
     await P.waitForSelector('.tr-w-chains');
     assert.equal(await P.locator('.tr-w-chain').count(), 2, 'звенья для каждой переменной');
+    // анимация всего примера: все переменные сразу, три вида; решение закрыто, пока не найдены все частные
+    await P.waitForSelector('.tr-anim-total .tr-anim-plot svg');
+    assert.equal(await P.locator('.tr-anim-total [role="tab"]:nth-child(2)').isDisabled(), true, 'вкладка «Решение» закрыта');
+    assert.equal(await P.locator('.tr-anim-total .tr-ta-slices .tr-anim-plot').count(), 2, 'график среза по каждой переменной');
+    await P.click('.tr-anim-total [data-view="3d"]');
+    await P.waitForSelector('.tr-anim-total svg.pl3');
+    await P.click('.tr-anim-total [data-view="graph"]');
+    await P.waitForSelector('.tr-anim-total svg.tr-gr');
+    assert.equal(await P.locator('.tr-anim-total .tr-gr .gnode').count(), 4, 'граф: два входа, звено и функция');
+    await P.click('.tr-anim-total [data-view="2d"]');
+    await P.waitForSelector('.tr-anim-total .tr-ta-grid');
     const dups = await P.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); });
     assert.deepEqual(dups, [], 'id на странице не повторяются');
     const f0 = P.locator('.tr-w-chain[data-k="0"] .tr-panel:not([hidden]) .tr-field');
@@ -1084,7 +1095,15 @@ try {
     await P.waitForSelector('.tr-w-chains');
     assert.equal(await P.inputValue('.tr-w-chain[data-k="1"] .tr-panel:not([hidden]) .tr-field >> nth=0'), 'u^2', 'правка в «По переменным» видна в «Едином виде»');
     assert.deepEqual(t.errors, []);
-    ok('Полный дифференциал, «Единый вид»: звенья по переменным под формой, общие с «По переменным» в обе стороны; «Перенести в ответ»');
+    // решение показано — открывается анимация решения: шаги, ΔF ≈ dF и проверка градиента
+    await P.click('.tr-whole-card .tr-step.quiet');
+    await P.waitForSelector('.tr-anim-total');
+    await P.click('.tr-anim-total [role="tab"]:nth-child(2)');
+    await P.waitForSelector('.tr-anim-total .tr-ta-diff');
+    await P.$eval('.tr-anim-total .tr-anim-scrub', (r) => { r.value = '1000'; r.dispatchEvent(new Event('input', { bubbles: true })); });
+    assert.equal(await P.locator('.tr-anim-total .tr-ta-check .tr-anim-ok:not(.bad)').count(), await P.locator('.tr-anim-total .tr-ta-check tbody tr').count(), 'градиент сходится во всех точках');
+    assert.deepEqual(t.errors, []);
+    ok('Полный дифференциал, «Единый вид»: звенья по переменным под формой, общие с «По переменным» в обе стороны; «Перенести в ответ»; анимация всего примера (2D / 3D / Граф, решение после показа)');
     await t.ctx.close();
   }
 

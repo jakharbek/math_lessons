@@ -6372,6 +6372,14 @@
           });
           return H('div', { class: 'tr-w-chain', 'data-k': String(k) }, hd, body);
         }));
+      // анимация всего примера: все переменные сразу (решение — когда найдены все частные производные или показано решение)
+      const wholeAnim = !exam && MC.trainerAnimTotal ? MC.trainerAnimTotal.mount(whole, {
+        lang, done: views.every(isDone), open: store.prefs.anim, tab: store.prefs.animTab,
+        onTab: (k) => { store.prefs.animTab = k; save(); },
+        view: store.prefs.animView,
+        onView: (k) => { store.prefs.animView = k; save(); },
+        onToggle: (on) => { store.prefs.anim = on; save(); },
+      }) : null;
       const summary = wholeDone && !exam ? seriesBlock(whole) : null;
       if (wholeDone && !exam) ui.moreBtn = footL[0];
       const foot = H('div', { class: 'tr-pfoot' }, H('div', { class: 'tr-pfoot-l' }, ...footL), H('div', { class: 'tr-pfoot-r' }, prev, next));
@@ -6384,7 +6392,7 @@
         H('div', { class: 'tr-mini-wrap' }, mini),
         head, title, statementEl,
         H('section', { class: 'tr-total' }, viewSwitch()),
-        solveBar, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
+        solveBar, wholeAnim, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, F.examHelp) : null,
         form, result, chains, ladder, reveal, summary, foot);
     }
 
