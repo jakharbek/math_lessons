@@ -1481,7 +1481,11 @@ test('«Решение в формулах»: у каждого примера �
         assert.ok(/^\\nabla /.test(eqs[eqs.length - 2].lhs) && /^d/.test(last.lhs), b.key + ': ∇ и d в конце');
         p.parts.forEach((q) => assert.ok(eqs.some((e) => e.rhs[e.rhs.length - 1] === q.answer.tex.trim()), b.key + ': частная по ' + q.wrt));
       } else if (b.kind === 'value') {
-        assert.ok(last.last && last.last.endsWith(T.lessonOf(p, L).value.tex), b.key + ': значение в точке');
+        // подстановка точки по шагам: последнее равенство — точное число или «≈ значение»
+        const st = T.substSteps(p.answer.expr, p.fn.args, p.point, L);
+        assert.ok(st && last.rhs.includes(st.lines[0]), b.key + ': подстановка точки');
+        if (st.exact) assert.ok(!last.last && Math.abs(Number(last.rhs.slice(-1)[0].replace('{,}', '.')) - p.value) < 1e-9, b.key + ': точное значение ' + last.rhs.slice(-1)[0]);
+        else assert.ok(last.last && last.last.endsWith(T.lessonOf(p, L).value.tex), b.key + ': значение в точке');
         assert.equal(eqs[eqs.length - 2].rhs.slice(-1)[0], p.answer.tex.trim(), b.key + ': производная перед точкой');
       } else assert.equal(last.rhs.slice(-1)[0], p.answer.tex.trim(), b.key + ': ответ');
       // цепочка: звенья в таблице и df/du·du/dx первым шагом
@@ -1497,4 +1501,40 @@ test('«Решение в формулах»: у каждого примера �
   const p = T.validate(BANK[0], 'ru', { source: 'bank', id: 'b0' }).problem;
   const e = T.pureSolution(p, 'ru').find((x) => x.t === 'eq');
   assert.equal(new Set(e.rhs).size, e.rhs.length);
+});
+
+test('подстановка точки по шагам: числа подставлены, действия считаются слоями, итог — точный или приближённый', () => {
+  const pt = (o) => Object.entries(o).map(([name, value]) => ({ name, value }));
+  const a = T.substSteps('3e^(3w+b)', ['w', 'b'], pt({ w: 0.5, b: 0.5 }), 'ru');
+  assert.deepEqual(a.lines, ['3 \\cdot e^{3 \\cdot 0{,}5 + 0{,}5}', '3 \\cdot e^{1{,}5 + 0{,}5}', '3 \\cdot e^{2}']);
+  assert.equal(a.exact, false);
+  assert.ok(Math.abs(a.value - 3 * Math.exp(2)) < 1e-12);
+  assert.match(T.substTex('\\dfrac{\\partial L}{\\partial w}(P_0)', a, 'ru'), /&\\approx 22\{,\}1672/);
+  const b = T.substSteps('2y/(x^2+y^2)', ['x', 'y'], pt({ x: 1, y: 2 }), 'en');
+  assert.deepEqual(b.lines.slice(-2), ['\\dfrac{4}{5}', '0.8']);
+  assert.equal(b.exact, true);
+  // отрицательное число — в скобках, «+ (−1)» становится «− 1», множитель 1 исчезает, e⁰ = 1
+  const c = T.substSteps('x/sqrt(x^2+1)', ['x'], pt({ x: -1.5 }), 'ru');
+  assert.match(c.lines[0], /\\left\(-1\{,\}5\\right\)\^\{2\}/);
+  assert.match(T.substSteps('σ(2w+b)', ['w', 'b'], pt({ w: 0.5, b: -1 }), 'ru').lines[0], /0\{,\}5 - 1/);
+  assert.deepEqual(T.substSteps('-2e^(-2x)', ['x'], pt({ x: 0 }), 'ru').lines.slice(-1), ['-2']);
+  // не круглая точка подставляется как записана: π/4
+  assert.match(T.substSteps('cos(x)', ['x'], [{ name: 'x', value: Math.PI / 4, tex: '\\dfrac{\\pi}{4}' }], 'ru').lines[0], /\\pi/);
+  // у каждого примера набора: в каждой точке проверки подстановка даёт то же число, что и ответ
+  for (const bk of BANK) {
+    const p = T.validate(bk, 'ru', { source: 'bank', id: 'b-' + bk.key }).problem;
+    const parts = bk.kind === 'total' ? p.parts : [p];
+    for (const q of parts) {
+      const point = p.fn.args.map((v) => p.point.find((x) => x.name === v) || { name: v, value: (q.vars || p.vars).find((x) => x.name === v).max * 0.5 });
+      const st = T.substSteps(q.answer.expr, p.fn.args, point, 'ru');
+      if (!st) continue;
+      const f = MC.expr.compile(q.answer.expr, p.fn.args);
+      const sc = Object.fromEntries(point.map((x) => [x.name, x.value]));
+      assert.ok(Math.abs(st.value - f.eval(sc)) < 1e-9, bk.key);
+      for (const line of st.lines) {
+        const v = MC.expr.compile(MC.expr.fromTeX(line.replace(/\{,\}/g, '.')), []);
+        assert.ok(v.ok && Math.abs(v.eval({}) - st.value) < 1e-6 * Math.max(1, Math.abs(st.value)), bk.key + ': шаг «' + line + '» = ' + (v.ok ? v.eval({}) : 'не разобран'));
+      }
+    }
+  }
 });

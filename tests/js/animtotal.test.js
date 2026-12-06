@@ -105,3 +105,22 @@ test('единый вид: строки на трёх языках', () => {
   assert.ok(!/[а-яё]/i.test(JSON.stringify(A.STR.en, (k, v) => (typeof v === 'function' ? String(v) : v))));
   assert.ok(!/[а-яё]/i.test(JSON.stringify(A.STR.uz, (k, v) => (typeof v === 'function' ? String(v) : v))));
 });
+
+test('«Решение»: P₀ подставляется в каждую частную производную по шагам, ∇f(P₀) и df — из этих чисел', () => {
+  for (const L of LANGS) {
+    for (const p of totals(L)) {
+      const D = A.totalAnimData(p, L);
+      const g = D.steps.groups[2];
+      const subs = g.filter((t) => /\(P_0\) &= /.test(t) && !/nabla/.test(t));
+      assert.equal(subs.length, p.parts.length, p.id + ' (' + L + '): по строке подстановки на переменную');
+      p.parts.forEach((q, k) => assert.ok(subs[k].includes('\\partial ' + p.fn.args[k] + '}(P_0)'), p.id + ': ∂/∂' + p.fn.args[k]));
+      // число в конце каждой подстановки — значение градиента в P₀
+      subs.forEach((t, k) => {
+        const m = t.match(/&(?:\\approx|=) (-?[\d{},.]+)\\end\{aligned\}$/);
+        assert.ok(m, p.id + ': итог подстановки ' + t);
+        assert.ok(Math.abs(Number(m[1].replace('{,}', '.')) - D.g0[k]) < 1e-4, p.id + ': ' + m[1] + ' ≠ ' + D.g0[k]);
+      });
+      assert.ok(g.some((t) => /^\\begin\{aligned\}\\nabla|^\\nabla .*\(P_0\)/.test(t)), p.id + ': ∇f(P₀)');
+    }
+  }
+});
