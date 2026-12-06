@@ -1,7 +1,7 @@
 /* Урок 2.5 «Градиент»: рельеф и карта линий уровня (relief), поле градиента (grad-field).
  * Рисунки 2 и 4 (срез и частная производная, производная по направлению) — общие с уроком 6.1:
  * lessons/lesson_6_1/partial.js, номер рисунка — data-config {"n": …}.
- * Каталог функций FN (значение и градиент) проверяет tests/js/gradient.test.js. */
+ * Каталог функций FN (значение и градиент) проверяет tests/js/lessons_grad.test.js. */
 (function (root) {
   'use strict';
   const MC = root.MC;

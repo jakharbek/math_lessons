@@ -1,7 +1,7 @@
 /* Урок 2.6 «Полный дифференциал»: ценник и чек (receipt), ΔL и dL на поверхности и касательной плоскости
  * (dl-plane, MC.Plot3D + пошаговая анимация), ошибка второго порядка малости (remainder),
  * шаг градиентного спуска (gd-step). Функции LOSS и числа главной таблицы урока проверяет
- * tests/js/gradient.test.js. */
+ * tests/js/lessons_grad.test.js. */
 (function (root) {
   'use strict';
   const MC = root.MC;
