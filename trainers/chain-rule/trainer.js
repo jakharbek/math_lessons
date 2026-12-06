@@ -339,6 +339,76 @@
         history: 'Попытки:', historyTitle: 'Вернуть в поле ответа', nextUnsolved: 'Следующий пример',
         keysFor: 'Вставить в поле с курсором', calcOpen: 'Редактор формулы: калькулятор, черновики, значение в точке (Alt+E)', calcLabel: (l) => 'Поле: ' + l,
       },
+      audit: {
+        btn: { suff: 'Проверка достаточности звеньев', opt: 'Проверка необязательных, но допустимых звеньев', bad: 'Проверка недопустимых звеньев' },
+        btnTitle: {
+          suff: 'Хватает ли звеньев, чтобы производная каждого бралась сразу по таблице, без нового цепного правила внутри звена',
+          opt: 'Какие звенья можно убрать или слить с соседним — цепочка с ними верна, но без них короче',
+          bad: 'Какие звенья не могут стоять в верной цепочке этого примера и почему',
+        },
+        title: { suff: 'Достаточность звеньев', opt: 'Необязательные, но допустимые звенья', bad: 'Недопустимые звенья' },
+        close: 'Закрыть проверку',
+        live: 'Проверка обновляется, пока вы пишете.',
+        go: (k) => 'Звено ' + k,
+        goTitle: 'Перейти к этому звену',
+        how: 'Как это проверено',
+        ask: 'Спросить наставника',
+        askText: (t) => 'Объясни подробнее результат проверки «' + t + '» для моей цепочки. Что мне сделать дальше?',
+        tag: {
+          ok: 'допустимое', bad: 'недопустимое', doubt: 'под вопросом', wait: 'после звена выше', empty: 'пустое',
+          one: 'одно действие', lin: 'линейное', split: 'нужно разбить', need: 'обязательное', opt: 'необязательное, но допустимое', skip: 'не проверено',
+        },
+        act: {
+          pow: (n) => 'степень $' + n + '$', exp: 'показательная функция', div: 'деление на выражение', divpow: (n) => 'деление на степень $' + n + '$',
+        },
+        links: (n) => MC.i18n.count(n, { ru: ['звено', 'звена', 'звеньев'] }, 'ru'),
+        needN: (n) => 'Для этого примера достаточно ' + MC.i18n.count(n, { ru: ['звена', 'звеньев', 'звеньев'] }, 'ru') + ': по одному на каждый слой функции.',
+        suffOk: (n) => 'Звеньев достаточно: ' + n + ', каждое — одно действие, и цепочка собирается обратно в функцию. Производная каждого звена берётся сразу по таблице.',
+        suffEmpty: 'Звенья ещё не записаны.',
+        suffShort: (m) => 'Звеньев пока недостаточно: не хватает ещё ' + MC.i18n.count(m, { ru: ['звена', 'звеньев', 'звеньев'] }, 'ru') + '.',
+        suffFill: 'Звеньев столько, сколько нужно, но не все заполнены.',
+        suffBlocked: 'Сначала исправьте недопустимые звенья (их показывает «Проверка недопустимых звеньев»): с ними цепочка не собирается, и судить о достаточности рано.',
+        suffWait: 'Цепочка пока не собирается в функцию — достаточность можно будет подтвердить, когда она соберётся.',
+        suffEmpties: (m) => 'Пустых звеньев: ' + m + '.',
+        suffDangling: (v) => 'Нет звена, которое задаёт букву $' + v + '$: цепочка обрывается, не дойдя до переменной.',
+        suffFewer: (n, N) => 'В цепочке ' + n + ', а слоёв в функции ' + N + ': добавьте звенья («Добавить звено» или «Создать все звенья для заполнения»).',
+        itemOne: (act) => 'Одно действие — ' + act + '. Производная — по таблице.',
+        itemLin: 'Линейное звено: производная — постоянная.',
+        itemSplit: (inner) => 'Здесь два действия и больше: под внешним стоит ещё $' + inner + '$. Производную такого звена снова пришлось бы брать по цепному правилу — вынесите $' + inner + '$ в отдельное звено.',
+        itemMixed: (v) => 'В звене сумма или произведение двух частей с $' + v + '$: его производная берётся по правилу суммы или произведения, а не по таблице. Разложите звено иначе.',
+        suffHow: 'Звено простое, если в нём одно нелинейное действие: функция из таблицы, степень, показательная функция или деление на выражение. Знак, постоянный множитель и слагаемое отдельным действием не считаются — они остаются в звене. Звеньев достаточно, когда каждое звено простое и цепочка собирается обратно в функцию (сверка в 10 точках области примера). Сколько звеньев нужно: снимайте с функции внешнее действие, пока под ним не останется сама переменная, — сколько получилось слоёв, столько и звеньев.',
+        optNone: 'Необязательных звеньев нет: каждое звено несёт своё действие, и убрать ни одно нельзя.',
+        optSome: (m) => 'Необязательных звеньев: ' + m + '. Они допустимы: цепочка с ними верна и ответ тот же, — но без них запись короче.',
+        optWait: 'Проверять пока нечего: нужны хотя бы два соседних допустимых звена.',
+        optPartial: 'Проверены только соседние заполненные и допустимые звенья.',
+        optCount: (n, N) => 'В цепочке ' + n + ', достаточно ' + N + '.',
+        optRename: (merged) => 'Звено только переименовывает букву: его производная равна 1, а множитель 1 произведение не меняет. Без этого звена: $' + merged + '$.',
+        optLinear: (c, up, merged) => 'Линейное звено: нелинейного действия в нём нет, производная постоянна и равна $' + c + '$. Его можно слить со звеном ' + (up ? 'выше' : 'ниже') + ': $' + merged + '$ — это всё ещё одно действие, и производная берётся по таблице. Оставить тоже можно: в произведении появится множитель $' + c + '$, ответ не изменится.',
+        optMerge: (merged) => 'Звено можно слить с соседним: $' + merged + '$ — получится одно действие.',
+        needAct: (act) => 'Несёт своё действие — ' + act + '. Слить его с соседним нельзя: получилось бы два действия в одном звене.',
+        needInner: (merged) => 'Внутреннее выражение под действием звена выше. Без этого звена звено выше стало бы двумя действиями: $' + merged + '$.',
+        needLin: 'Линейное звено, но слить его не с чем: соседнее звено стало бы двумя действиями.',
+        optHow: 'Звено необязательное, если его можно слить с соседним (подставить одно в другое) и получившееся звено останется одним действием. Обычно это переобозначение ($v = w$) и линейное звено — знак, множитель, слагаемое: их производная — постоянная, поэтому такое звено не меняет ответ, а лишь добавляет в произведение постоянный множитель. Цепное правило верно для любого числа звеньев, поэтому лишнее звено — не ошибка. Допустимы и другие вольности: любые буквы звеньев, любой порядок записи в «Свободно», равносильная запись ($2x$ и $x\\cdot 2$).',
+        badNone: 'Недопустимых звеньев нет: каждое звено может стоять в верной цепочке этого примера.',
+        badNoneYet: 'Недопустимых звеньев пока нет. Пустые звенья и звенья под ними проверю, когда вы их заполните.',
+        badSome: (m) => 'Недопустимых звеньев: ' + m + '. Исправьте их — с ними цепочка не соберётся в функцию.',
+        badDoubt: 'Есть звено под вопросом: доказать, что оно неверно, тренажёр не может, но и подтвердить тоже. Запишите звенья ниже — проверка станет точной.',
+        badEmpty: 'Звенья ещё не записаны.',
+        means: (out, g) => 'Здесь $' + out + ' = ' + g + '$.',
+        badBottom: (out, g, pt, a, b) => 'Нижнее звено должно давать $' + out + ' = ' + g + '$ — так требуют звенья выше, — а даёт другое: при ' + pt + ' нужно ' + a + ', а получается ' + b + '.',
+        badTop: (out, g, pt, a, b) => 'Это звено должно давать саму функцию $' + out + ' = ' + g + '$, а даёт другое: при ' + pt + ' нужно ' + a + ', а получается ' + b + '.',
+        needTop: (out, g) => 'Верхнее звено должно давать саму функцию: $' + out + ' = ' + g + '$.',
+        needAbove: (out, g) => 'Звенья выше требуют $' + out + ' = ' + g + '$.',
+        badInner: (g, v) => 'Так это звено не продолжить: ни одно выражение вместо $' + v + '$ не даёт $' + g + '$.',
+        badInnerC: (got) => 'С вашими звеньями ниже получается $' + got + '$.',
+        doubtInner: (g, v) => 'Тренажёр не нашёл выражения вместо $' + v + '$, при котором это звено даёт $' + g + '$. Скорее всего звено неверно; запишите звенья ниже — и проверка станет точной.',
+        waitAbove: 'Проверю, когда звено выше станет допустимым.',
+        waitEmpty: 'Проверю, когда звено выше будет заполнено.',
+        orphan: (n) => 'Звено не связано с цепочкой: букву $' + n + '$ не использует ни одно звено, а верхнее звено уже другое.',
+        cycle: 'Звенья ссылаются друг на друга по кругу: так цепочка не дойдёт до переменной.',
+        noName: 'У звена нет буквы: допишите, что оно задаёт.',
+        badHow: 'Звено допустимо, если вместе со звеньями выше его можно продолжить вниз до переменной так, чтобы цепочка собралась в функцию. Тренажёр идёт сверху: верхнее звено должно давать саму функцию; по каждому допустимому звену он находит, что обязана означать его нижняя буква, и проверяет следующее звено против этого выражения (численно, в 10 точках области примера). Недопустимы и звенья с ошибкой записи, без переменной цепочки или с двумя её переменными, а в «Свободно» — с повторной или запрещённой буквой и не связанные с цепочкой.',
+      },
       flow: {
         orderSummary: (n) => MC.util.plural(n, 'пример', 'примера', 'примеров'), topicsShort: (t) => 'темы: ' + t, customShort: 'свой текст запроса',
         orderMore: 'Заказать ещё', orderBank: 'Из набора', orderEdit: 'Настроить', orderFold: 'Свернуть настройки',
@@ -723,6 +793,76 @@
         history: 'Attempts:', historyTitle: 'Put back into the answer box', nextUnsolved: 'Next problem',
         keysFor: 'Insert into the box with the cursor', calcOpen: 'Formula editor: calculator, drafts, value at a point (Alt+E)', calcLabel: (l) => 'Box: ' + l,
       },
+      audit: {
+        btn: { suff: 'Check whether the links are sufficient', opt: 'Check optional but allowed links', bad: 'Check invalid links' },
+        btnTitle: {
+          suff: 'Are there enough links for the derivative of each one to come straight from the table, with no new chain rule inside a link?',
+          opt: 'Which links can be removed or merged with a neighbour: the chain is correct with them, but shorter without them',
+          bad: 'Which links cannot be part of a correct chain for this problem, and why',
+        },
+        title: { suff: 'Sufficiency of the links', opt: 'Optional but allowed links', bad: 'Invalid links' },
+        close: 'Close the check',
+        live: 'The check updates as you type.',
+        go: (k) => 'Link ' + k,
+        goTitle: 'Go to this link',
+        how: 'How this is checked',
+        ask: 'Ask the tutor',
+        askText: (t) => 'Explain in more detail the result of the “' + t + '” check for my chain. What should I do next?',
+        tag: {
+          ok: 'allowed', bad: 'invalid', doubt: 'in doubt', wait: 'after the link above', empty: 'empty',
+          one: 'one operation', lin: 'linear', split: 'needs splitting', need: 'required', opt: 'optional but allowed', skip: 'not checked',
+        },
+        act: {
+          pow: (n) => 'the power $' + n + '$', exp: 'an exponential function', div: 'division by an expression', divpow: (n) => 'division by the power $' + n + '$',
+        },
+        links: (n) => MC.i18n.count(n, { en: ['link', 'links'] }, 'en'),
+        needN: (n) => 'This problem needs ' + MC.i18n.count(n, { en: ['link', 'links'] }, 'en') + ': one for each layer of the function.',
+        suffOk: (n) => 'The links are sufficient: ' + n + ', each one a single operation, and the chain puts back together into the function. The derivative of every link comes straight from the table.',
+        suffEmpty: 'No links have been written yet.',
+        suffShort: (m) => 'Not enough links yet: ' + MC.i18n.count(m, { en: ['more link is', 'more links are'] }, 'en') + ' needed.',
+        suffFill: 'There are as many links as needed, but not all of them are filled in.',
+        suffBlocked: 'First fix the invalid links (“Check invalid links” shows them): with them the chain does not put together, so it is too early to judge sufficiency.',
+        suffWait: 'The chain does not yet put back together into the function: sufficiency can be confirmed once it does.',
+        suffEmpties: (m) => 'Empty links: ' + m + '.',
+        suffDangling: (v) => 'No link defines the letter $' + v + '$: the chain breaks off before it reaches the variable.',
+        suffFewer: (n, N) => 'The chain has ' + n + ', but the function has ' + N + ' layers: add links (“Add a link” or “Create all links to fill in”).',
+        itemOne: (act) => 'One operation: ' + act + '. The derivative comes from the table.',
+        itemLin: 'A linear link: its derivative is a constant.',
+        itemSplit: (inner) => 'Two or more operations here: under the outer one there is also $' + inner + '$. The derivative of such a link would again need the chain rule, so move $' + inner + '$ into a link of its own.',
+        itemMixed: (v) => 'The link is a sum or product of two parts with $' + v + '$: its derivative needs the sum or product rule, not the table. Split it differently.',
+        suffHow: 'A link is simple if it has one nonlinear operation: a function from the table, a power, an exponential function, or division by an expression. A sign, a constant factor and an added term do not count as separate operations: they stay in the link. The links are sufficient when every link is simple and the chain puts back together into the function (compared at 10 points of the problem’s domain). How many links are needed: keep removing the outer operation from the function until only the variable itself is left underneath; there are as many links as layers.',
+        optNone: 'There are no optional links: each link carries its own operation, and none can be removed.',
+        optSome: (m) => 'Optional links: ' + m + '. They are allowed: the chain is correct with them and the answer is the same, but without them the work is shorter.',
+        optWait: 'Nothing to check yet: at least two neighbouring allowed links are needed.',
+        optPartial: 'Only neighbouring links that are filled in and allowed were checked.',
+        optCount: (n, N) => 'The chain has ' + n + '; ' + N + ' would be enough.',
+        optRename: (merged) => 'The link only renames a letter: its derivative is 1, and a factor of 1 does not change the product. Without this link: $' + merged + '$.',
+        optLinear: (c, up, merged) => 'A linear link: it has no nonlinear operation, and its derivative is the constant $' + c + '$. It can be merged with the link ' + (up ? 'above' : 'below') + ': $' + merged + '$ is still one operation, and its derivative comes from the table. Keeping it is fine too: the product gets a factor of $' + c + '$, and the answer does not change.',
+        optMerge: (merged) => 'The link can be merged with its neighbour: $' + merged + '$ is a single operation.',
+        needAct: (act) => 'Carries its own operation: ' + act + '. It cannot be merged with a neighbour: that link would have two operations.',
+        needInner: (merged) => 'The inner expression under the operation of the link above. Without this link, the link above would have two operations: $' + merged + '$.',
+        needLin: 'A linear link, but there is nothing to merge it with: the neighbouring link would get two operations.',
+        optHow: 'A link is optional if it can be merged with a neighbour (one substituted into the other) and the result is still a single operation. Usually this is a renaming ($v = w$) or a linear link: a sign, a factor, an added term. Their derivative is a constant, so such a link does not change the answer; it only adds a constant factor to the product. The chain rule holds for any number of links, so an extra link is not a mistake. Other freedoms are allowed too: any letters for the links, any order of writing in “Free”, an equivalent form ($2x$ and $x\\cdot 2$).',
+        badNone: 'There are no invalid links: each link can be part of a correct chain for this problem.',
+        badNoneYet: 'No invalid links so far. Empty links and the links below them will be checked once you fill them in.',
+        badSome: (m) => 'Invalid links: ' + m + '. Fix them: with them the chain will not put back together into the function.',
+        badDoubt: 'One link is in doubt: the page cannot prove that it is wrong, but it cannot confirm it either. Write the links below it, and the check becomes exact.',
+        badEmpty: 'No links have been written yet.',
+        means: (out, g) => 'Here $' + out + ' = ' + g + '$.',
+        badBottom: (out, g, pt, a, b) => 'The bottom link must give $' + out + ' = ' + g + '$ (the links above require it), but it gives something else: at ' + pt + ' it should be ' + a + ', but it is ' + b + '.',
+        badTop: (out, g, pt, a, b) => 'This link must give the function itself, $' + out + ' = ' + g + '$, but it gives something else: at ' + pt + ' it should be ' + a + ', but it is ' + b + '.',
+        needTop: (out, g) => 'The top link must give the function itself: $' + out + ' = ' + g + '$.',
+        needAbove: (out, g) => 'The links above require $' + out + ' = ' + g + '$.',
+        badInner: (g, v) => 'This link cannot continue that: no expression in place of $' + v + '$ gives $' + g + '$.',
+        badInnerC: (got) => 'With your links below, it gives $' + got + '$.',
+        doubtInner: (g, v) => 'The page found no expression in place of $' + v + '$ for which this link gives $' + g + '$. The link is most likely wrong; write the links below it, and the check becomes exact.',
+        waitAbove: 'Will be checked once the link above is allowed.',
+        waitEmpty: 'Will be checked once the link above is filled in.',
+        orphan: (n) => 'The link is not connected to the chain: no link uses the letter $' + n + '$, and the top link is a different one.',
+        cycle: 'The links refer to each other in a circle: such a chain never reaches the variable.',
+        noName: 'The link has no letter: add what it defines.',
+        badHow: 'A link is allowed if, together with the links above it, it can be continued down to the variable so that the chain puts back together into the function. The page works from the top: the top link must give the function itself; for every allowed link it finds what its lower letter has to mean, and checks the next link against that expression (numerically, at 10 points of the problem’s domain). Links with a typing error, with no chain variable or with two of them, and in “Free” mode links with a repeated or reserved letter or not connected to the chain, are invalid too.',
+      },
       flow: {
         orderSummary: (n) => n + (n === 1 ? ' problem' : ' problems'), topicsShort: (t) => 'topics: ' + t, customShort: 'custom request',
         orderMore: 'Order more', orderBank: 'From the set', orderEdit: 'Settings', orderFold: 'Hide the settings',
@@ -1106,6 +1246,76 @@
         ctxLines: 'Qadamma-qadam yechish (har bir qator hosilaga teng bo‘lishi kerak):', ctxFirstBad: 'xato shu yerda paydo bo‘ldi',
         history: 'Urinishlar:', historyTitle: 'Javob maydoniga qaytarish', nextUnsolved: 'Keyingi misol',
         keysFor: 'Kursor turgan maydonga qo‘yish', calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, nuqtadagi qiymat (Alt+E)', calcLabel: (l) => 'Maydon: ' + l,
+      },
+      audit: {
+        btn: { suff: 'Bo‘g‘inlar yetarliligini tekshirish', opt: 'Majburiy bo‘lmagan, lekin joiz bo‘g‘inlarni tekshirish', bad: 'Joiz bo‘lmagan bo‘g‘inlarni tekshirish' },
+        btnTitle: {
+          suff: 'Har bir bo‘g‘inning hosilasi bo‘g‘in ichida yangi zanjir qoidasisiz, to‘g‘ridan-to‘g‘ri jadvaldan olinishi uchun bo‘g‘inlar yetarlimi',
+          opt: 'Qaysi bo‘g‘inlarni olib tashlash yoki qo‘shnisi bilan birlashtirish mumkin: zanjir ular bilan ham to‘g‘ri, lekin ularsiz qisqaroq',
+          bad: 'Qaysi bo‘g‘inlar shu misolning to‘g‘ri zanjirida tura olmaydi va nega',
+        },
+        title: { suff: 'Bo‘g‘inlar yetarliligi', opt: 'Majburiy bo‘lmagan, lekin joiz bo‘g‘inlar', bad: 'Joiz bo‘lmagan bo‘g‘inlar' },
+        close: 'Tekshiruvni yopish',
+        live: 'Siz yozayotganda tekshiruv yangilanib boradi.',
+        go: (k) => k + '-bo‘g‘in',
+        goTitle: 'Shu bo‘g‘inga o‘tish',
+        how: 'Qanday tekshirildi',
+        ask: 'Ustozdan so‘rash',
+        askText: (t) => 'Zanjirim uchun «' + t + '» tekshiruvi natijasini batafsilroq tushuntirib bering. Keyin nima qilishim kerak?',
+        tag: {
+          ok: 'joiz', bad: 'joiz emas', doubt: 'shubhali', wait: 'yuqoridagi bo‘g‘indan keyin', empty: 'bo‘sh',
+          one: 'bitta amal', lin: 'chiziqli', split: 'bo‘lish kerak', need: 'majburiy', opt: 'majburiy emas, lekin joiz', skip: 'tekshirilmadi',
+        },
+        act: {
+          pow: (n) => '$' + n + '$-darajaga ko‘tarish', exp: 'ko‘rsatkichli funksiya', div: 'ifodaga bo‘lish', divpow: (n) => '$' + n + '$-darajaga bo‘lish',
+        },
+        links: (n) => n + ' ta bo‘g‘in',
+        needN: (n) => 'Bu misol uchun ' + n + ' ta bo‘g‘in yetarli: funksiyaning har bir qatlamiga bittadan.',
+        suffOk: (n) => 'Bo‘g‘inlar yetarli: ' + n + ', har biri — bitta amal, va zanjir qaytadan funksiyaga yig‘iladi. Har bir bo‘g‘inning hosilasi to‘g‘ridan-to‘g‘ri jadvaldan olinadi.',
+        suffEmpty: 'Bo‘g‘inlar hali yozilmagan.',
+        suffShort: (m) => 'Bo‘g‘inlar hozircha yetarli emas: yana ' + m + ' ta bo‘g‘in yetishmaydi.',
+        suffFill: 'Bo‘g‘inlar kerakli miqdorda, lekin hammasi to‘ldirilmagan.',
+        suffBlocked: 'Avval joiz bo‘lmagan bo‘g‘inlarni tuzating (ularni «Joiz bo‘lmagan bo‘g‘inlarni tekshirish» ko‘rsatadi): ular bilan zanjir yig‘ilmaydi, yetarlilik haqida gapirishga hali erta.',
+        suffWait: 'Zanjir hozircha funksiyaga yig‘ilmayapti — yig‘ilgach, yetarlilikni tasdiqlash mumkin bo‘ladi.',
+        suffEmpties: (m) => 'Bo‘sh bo‘g‘inlar: ' + m + '.',
+        suffDangling: (v) => '$' + v + '$ harfini beradigan bo‘g‘in yo‘q: zanjir o‘zgaruvchiga yetmasdan uziladi.',
+        suffFewer: (n, N) => 'Zanjirda ' + n + ', funksiyada esa ' + N + ' ta qatlam: bo‘g‘in qo‘shing («Bo‘g‘in qo‘shish» yoki «To‘ldirish uchun barcha bo‘g‘inlarni yaratish»).',
+        itemOne: (act) => 'Bitta amal — ' + act + '. Hosilasi — jadvaldan.',
+        itemLin: 'Chiziqli bo‘g‘in: hosilasi — o‘zgarmas son.',
+        itemSplit: (inner) => 'Bu yerda ikki va undan ortiq amal bor: tashqi amal ostida yana $' + inner + '$ turibdi. Bunday bo‘g‘inning hosilasini yana zanjir qoidasi bilan olishga to‘g‘ri kelardi — $' + inner + '$ ni alohida bo‘g‘inga chiqaring.',
+        itemMixed: (v) => 'Bo‘g‘inda $' + v + '$ qatnashgan ikki qismning yig‘indisi yoki ko‘paytmasi bor: uning hosilasi jadvaldan emas, yig‘indi yoki ko‘paytma qoidasi bilan olinadi. Bo‘g‘inni boshqacha ajrating.',
+        suffHow: 'Bo‘g‘inda bitta nochiziqli amal bo‘lsa, u sodda: jadvaldagi funksiya, daraja, ko‘rsatkichli funksiya yoki ifodaga bo‘lish. Ishora, o‘zgarmas ko‘paytuvchi va qo‘shiluvchi alohida amal hisoblanmaydi — ular bo‘g‘in ichida qoladi. Har bir bo‘g‘in sodda bo‘lsa va zanjir qaytadan funksiyaga yig‘ilsa (misol sohasining 10 nuqtasida solishtiriladi), bo‘g‘inlar yetarli. Nechta bo‘g‘in kerak: funksiyadan tashqi amalni ostida o‘zgaruvchining o‘zi qolguncha olib tashlang — nechta qatlam chiqsa, shuncha bo‘g‘in.',
+        optNone: 'Majburiy bo‘lmagan bo‘g‘inlar yo‘q: har bir bo‘g‘in o‘z amalini bajaradi, birortasini ham olib tashlab bo‘lmaydi.',
+        optSome: (m) => 'Majburiy bo‘lmagan bo‘g‘inlar: ' + m + '. Ular joiz: zanjir ular bilan ham to‘g‘ri va javob o‘sha, — lekin ularsiz yozuv qisqaroq.',
+        optWait: 'Hozircha tekshiradigan narsa yo‘q: kamida ikkita qo‘shni joiz bo‘g‘in kerak.',
+        optPartial: 'Faqat to‘ldirilgan va joiz qo‘shni bo‘g‘inlar tekshirildi.',
+        optCount: (n, N) => 'Zanjirda ' + n + ', ' + N + ' tasi yetarli.',
+        optRename: (merged) => 'Bo‘g‘in faqat harfni qayta nomlaydi: hosilasi 1 ga teng, 1 ko‘paytuvchi esa ko‘paytmani o‘zgartirmaydi. Bu bo‘g‘insiz: $' + merged + '$.',
+        optLinear: (c, up, merged) => 'Chiziqli bo‘g‘in: unda nochiziqli amal yo‘q, hosilasi o‘zgarmas va $' + c + '$ ga teng. Uni ' + (up ? 'yuqoridagi' : 'pastdagi') + ' bo‘g‘in bilan birlashtirish mumkin: $' + merged + '$ — bu hamon bitta amal, hosilasi jadvaldan olinadi. Qoldirsa ham bo‘ladi: ko‘paytmada $' + c + '$ ko‘paytuvchi paydo bo‘ladi, javob o‘zgarmaydi.',
+        optMerge: (merged) => 'Bo‘g‘inni qo‘shnisi bilan birlashtirish mumkin: $' + merged + '$ — bitta amal chiqadi.',
+        needAct: (act) => 'O‘z amalini bajaradi — ' + act + '. Uni qo‘shnisi bilan birlashtirib bo‘lmaydi: bitta bo‘g‘inda ikki amal bo‘lib qolardi.',
+        needInner: (merged) => 'Yuqoridagi bo‘g‘in amali ostidagi ichki ifoda. Bu bo‘g‘insiz yuqoridagi bo‘g‘in ikki amalga aylanardi: $' + merged + '$.',
+        needLin: 'Chiziqli bo‘g‘in, lekin uni birlashtiradigan joy yo‘q: qo‘shni bo‘g‘in ikki amalga aylanardi.',
+        optHow: 'Bo‘g‘inni qo‘shnisi bilan birlashtirish (birini ikkinchisiga qo‘yish) mumkin bo‘lsa va natija bitta amal bo‘lib qolsa, u majburiy emas. Odatda bu qayta nomlash ($v = w$) va chiziqli bo‘g‘in — ishora, ko‘paytuvchi, qo‘shiluvchi: ularning hosilasi o‘zgarmas, shuning uchun bunday bo‘g‘in javobni o‘zgartirmaydi, faqat ko‘paytmaga o‘zgarmas ko‘paytuvchi qo‘shadi. Zanjir qoidasi istalgan sondagi bo‘g‘in uchun to‘g‘ri, shuning uchun ortiqcha bo‘g‘in xato emas. Boshqa erkinliklar ham joiz: bo‘g‘inlarning istalgan harflari, «Erkin» rejimda istalgan yozish tartibi, teng kuchli yozuv ($2x$ va $x\\cdot 2$).',
+        badNone: 'Joiz bo‘lmagan bo‘g‘inlar yo‘q: har bir bo‘g‘in shu misolning to‘g‘ri zanjirida tura oladi.',
+        badNoneYet: 'Hozircha joiz bo‘lmagan bo‘g‘inlar yo‘q. Bo‘sh bo‘g‘inlarni va ularning ostidagilarni to‘ldirganingizdan keyin tekshiraman.',
+        badSome: (m) => 'Joiz bo‘lmagan bo‘g‘inlar: ' + m + '. Ularni tuzating — ular bilan zanjir funksiyaga yig‘ilmaydi.',
+        badDoubt: 'Shubhali bo‘g‘in bor: mashq uning noto‘g‘riligini isbotlay olmaydi, tasdiqlay ham olmaydi. Pastdagi bo‘g‘inlarni yozing — tekshiruv aniq bo‘ladi.',
+        badEmpty: 'Bo‘g‘inlar hali yozilmagan.',
+        means: (out, g) => 'Bu yerda $' + out + ' = ' + g + '$.',
+        badBottom: (out, g, pt, a, b) => 'Pastki bo‘g‘in $' + out + ' = ' + g + '$ ni berishi kerak — buni yuqoridagi bo‘g‘inlar talab qiladi, — lekin boshqa narsani beradi: ' + pt + ' bo‘lganda ' + a + ' kerak, ' + b + ' chiqyapti.',
+        badTop: (out, g, pt, a, b) => 'Bu bo‘g‘in funksiyaning o‘zini, $' + out + ' = ' + g + '$ ni berishi kerak, lekin boshqa narsani beradi: ' + pt + ' bo‘lganda ' + a + ' kerak, ' + b + ' chiqyapti.',
+        needTop: (out, g) => 'Yuqori bo‘g‘in funksiyaning o‘zini berishi kerak: $' + out + ' = ' + g + '$.',
+        needAbove: (out, g) => 'Yuqoridagi bo‘g‘inlar $' + out + ' = ' + g + '$ ni talab qiladi.',
+        badInner: (g, v) => 'Bu bo‘g‘in bilan buni davom ettirib bo‘lmaydi: $' + v + '$ o‘rniga hech qanday ifoda $' + g + '$ ni bermaydi.',
+        badInnerC: (got) => 'Pastdagi bo‘g‘inlaringiz bilan $' + got + '$ chiqadi.',
+        doubtInner: (g, v) => 'Mashq $' + v + '$ o‘rniga bu bo‘g‘in $' + g + '$ ni beradigan ifoda topmadi. Ehtimol, bo‘g‘in noto‘g‘ri; pastdagi bo‘g‘inlarni yozing — tekshiruv aniq bo‘ladi.',
+        waitAbove: 'Yuqoridagi bo‘g‘in joiz bo‘lgach, tekshiraman.',
+        waitEmpty: 'Yuqoridagi bo‘g‘in to‘ldirilgach, tekshiraman.',
+        orphan: (n) => 'Bo‘g‘in zanjirga bog‘lanmagan: $' + n + '$ harfidan hech bir bo‘g‘in foydalanmaydi, yuqori bo‘g‘in esa boshqa.',
+        cycle: 'Bo‘g‘inlar bir-biriga aylana bo‘ylab tayanadi: bunday zanjir o‘zgaruvchiga yetmaydi.',
+        noName: 'Bo‘g‘inning harfi yo‘q: u nimani berishini yozing.',
+        badHow: 'Bo‘g‘in yuqoridagi bo‘g‘inlar bilan birga o‘zgaruvchigacha shunday davom ettirilsa bo‘ladiki, zanjir funksiyaga yig‘ilsa, u joiz. Mashq yuqoridan boradi: yuqori bo‘g‘in funksiyaning o‘zini berishi kerak; har bir joiz bo‘g‘in bo‘yicha uning pastki harfi nimani anglatishi shartligini topadi va keyingi bo‘g‘inni shu ifodaga solishtiradi (sonli, misol sohasining 10 nuqtasida). Yozuvida xato bor, zanjir o‘zgaruvchisi yo‘q yoki ikkitasi bor bo‘g‘inlar, «Erkin» rejimda esa takroriy yoki taqiqlangan harfli va zanjirga bog‘lanmagan bo‘g‘inlar ham joiz emas.',
       },
       flow: {
         orderSummary: (n) => n + ' ta misol', topicsShort: (t) => 'mavzular: ' + t, customShort: 'o‘z so‘rov matni',
@@ -3354,6 +3564,345 @@
   }
 
   /* =================================================================================
+   * Проверки звеньев: достаточность, необязательные (но допустимые) и недопустимые звенья (чистая логика)
+   * ================================================================================= */
+
+  /**
+   * Цепочка ученика в общем виде для обоих режимов: items — звенья в порядке записи ({k, out, in, src, ast, st, msg}),
+   * ord — номера звеньев цепочки сверху вниз, orphans — заполненные звенья вне цепочки, dangling — буква, на которой
+   * цепочка обрывается (только «Свободно»), composes — собирается ли цепочка в функцию.
+   * st: empty | bad (ошибка записи или устройства — msg) | ok (звено разобрано и записано через одну переменную цепочки).
+   */
+  function auditItems(p, links, mode, lang) {
+    const A = S(lang).audit;
+    const args = p.fn.args;
+    if (mode === 'free') {
+      const chk = checkFree(p, links, lang);
+      const names = freeNames(p, links, -1).filter(Boolean);
+      const items = links.map((l, k) => {
+        const r = chk.rows[k];
+        const src = String((l && l.e) || '').trim();
+        const nm = String((l && l.n) || '').trim();
+        const it = { k, out: r.name.status === 'ok' ? nm : null, in: r.in, src, ast: null, st: 'empty', msg: '' };
+        if (!src && !nm) return it;
+        if (r.name.status === 'parse' || r.name.status === 'bad') return Object.assign(it, { st: 'bad', msg: r.name.msg });
+        if (!src) return it;
+        if (!it.out && r.link.status !== 'parse') return Object.assign(it, { st: 'bad', msg: A.noName });
+        if (r.link.status === 'parse' && it.out) {
+          // буква, которой ещё нет ни у одного звена, — не ошибка: цепочка просто обрывается на ней
+          const lk = looseLink(p, src, names, it.out);
+          if (lk && !names.includes(lk.v) && lk.v !== p.wrt) return Object.assign(it, { st: 'ok', in: lk.v, ast: lk.c.ast });
+        }
+        if (r.link.status !== 'ok') return Object.assign(it, { st: 'bad', msg: r.link.msg });
+        if (!it.out) return Object.assign(it, { st: 'bad', msg: A.noName });
+        const c = E().compile(src, [r.in].concat(args.filter((a) => a !== r.in)));
+        return c.ok ? Object.assign(it, { st: 'ok', ast: c.ast }) : Object.assign(it, { st: 'bad', msg: r.link.msg });
+      });
+      const ok = items.filter((it) => it.st === 'ok');
+      const used = new Set(ok.map((it) => it.in));
+      const roots = ok.filter((it) => !used.has(it.out));
+      const ord = [];
+      let dangling = null;
+      if (roots.length) {
+        const walk = (r) => {
+          const path = [];
+          const seen = new Set();
+          let it = r;
+          while (it && !seen.has(it.k)) {
+            seen.add(it.k);
+            path.push(it.k);
+            if (it.in === p.wrt) return { path, end: null };
+            const v = it.in;
+            it = ok.find((x) => x.out === v);
+            if (!it) return { path, end: v };
+          }
+          return { path, end: null };
+        };
+        // верхнее звено: буква функции, иначе самая длинная ветка
+        const paths = roots.map(walk);
+        let best = paths.findIndex((w, i) => roots[i].out === p.fn.name);
+        if (best < 0) best = paths.reduce((b, w, i) => (w.path.length > paths[b].path.length ? i : b), 0);
+        ord.push(...paths[best].path);
+        dangling = paths[best].end;
+      }
+      const inOrd = new Set(ord);
+      const orphans = [];
+      ok.forEach((it) => {
+        if (inOrd.has(it.k)) return;
+        orphans.push(it.k);
+        Object.assign(it, { st: 'bad', msg: roots.length ? A.orphan(nameTex(it.out)) : A.cycle });
+      });
+      return { items, ord, orphans, dangling, composes: chk.compose.status === 'ok' };
+    }
+    const chk = checkChain(p, links, lang);
+    const rows = chainRows(p, links.length);
+    const items = links.map((l, k) => {
+      const src = String((l && l.e) || '').trim();
+      const r = chk.rows[k];
+      const it = { k, out: rows[k].out, in: rows[k].in, src, ast: null, st: 'empty', msg: '' };
+      if (!src) return it;
+      if (r.link.status === 'parse' || r.link.status === 'bad') return Object.assign(it, { st: 'bad', msg: r.link.msg });
+      const c = E().compile(src, rows[k].vars);
+      return c.ok ? Object.assign(it, { st: 'ok', ast: c.ast }) : Object.assign(it, { st: 'bad', msg: r.link.msg });
+    });
+    return { items, ord: items.map((it) => it.k), orphans: [], dangling: null, composes: chk.compose.status === 'ok' };
+  }
+
+  /** AST без скобок, поставленных автором: toTeX сам расставляет нужные скобки по приоритету действий. */
+  function noParen(x) {
+    if (!x || typeof x !== 'object') return x;
+    if (x.t === 'paren') return noParen(x.a);
+    const y = Object.assign({}, x);
+    if (y.a) y.a = noParen(y.a);
+    if (y.b) y.b = noParen(y.b);
+    return y;
+  }
+
+  /** Сколько слоёв (нелинейных действий) в звене ast по переменной v: 1 — звено простое; Infinity — сумма или произведение частей. */
+  function linkDepth(ast, v) {
+    const pl = peelAst(ast, v);
+    return pl ? pl.length : Infinity;
+  }
+
+  /**
+   * Три проверки звеньев цепочки ученика (mode: 'guided' — «Шаблон», 'free' — «Свободно»).
+   * suff — достаточность: каждое звено — одно действие (производная по таблице), цепочка полна и собирается в функцию;
+   * opt — необязательные, но допустимые звенья: звено можно слить с соседним, и получится всё ещё одно действие
+   *       (переобозначение, линейное звено); остальные — обязательные, с причиной;
+   * bad — недопустимые звенья: сверху вниз по каждому допустимому звену находится, что обязана означать его нижняя
+   *       буква (innerFor), и следующее звено сверяется с этим; звенья с ошибкой записи и вне цепочки — тоже недопустимые.
+   * Ответ: {need, total, filled, suff: {status, lines, items}, opt: {status, lines, items}, bad: {status, lines, items}};
+   * items — [{k, tex, code, status, msg}] в порядке цепочки сверху вниз (звенья вне цепочки — в конце). null — пример
+   * не раскладывается в одну цепочку.
+   */
+  function chainAudit(p, links, mode = 'guided', lang = 'ru') {
+    const plan = chainPlan(p);
+    const fnc = E().compile(p.fn.expr, p.fn.args);
+    if (!plan || !fnc.ok) return null;
+    const A = S(lang).audit;
+    const Hs = S(lang).help;
+    const decimal = lang === 'en' ? '.' : ',';
+    const tex = (a) => E().toTeX(noParen(a), decimal);
+    const N = plan.length;
+    const { items, ord, orphans, dangling, composes } = auditItems(p, links, mode, lang);
+    const byK = (k) => items[k];
+    const seq = ord.map(byK);
+    const shown = ord.concat(items.filter((it) => !ord.includes(it.k) && (it.st !== 'empty' || it.src)).map((it) => it.k));
+    const lhs = (it) => nameTex(it.out || '?');
+    const linkTex = (it) => (it.ast ? lhs(it) + ' = ' + tex(it.ast) : null);
+    const filled = items.filter((it) => it.st !== 'empty').length;
+    const total = mode === 'free' ? items.filter((it) => it.st !== 'empty' || it.out).length : items.length;
+    const eqFn = (a, b) => {
+      const ca = E().compile(E().toText(a), p.fn.args);
+      const cb = E().compile(E().toText(b), p.fn.args);
+      if (!ca.ok || !cb.ok) return { ok: false };
+      return E().equivalent(ca.eval, cb.eval, rangesOf(p), { n: 10, seed: 29 });
+    };
+    const actName = (core) => {
+      if (core.kind === 'fn') return Hs.fnNames[core.f] || core.f;
+      if (core.kind === 'pow') return A.act.pow(tex(unparen(core.node.b)));
+      if (core.kind === 'exp') return A.act.exp;
+      if (core.kind === 'divpow') return A.act.divpow(tex(unparen(core.node.b)));
+      return A.act.div;
+    };
+    // сборка снизу: что означает буква слева у звена seq[i], если все звенья от него вниз допустимы и дошли до x
+    const below = (i) => {
+      const last = seq[seq.length - 1];
+      if (!last || last.in !== p.wrt || dangling) return null;
+      let x = null;
+      for (let j = seq.length - 1; j >= i; j--) {
+        const it = seq[j];
+        if (it.st !== 'ok') return null;
+        x = j === seq.length - 1 ? it.ast : E().substitute(it.ast, { [it.in]: x });
+      }
+      return x;
+    };
+
+    /* ---- недопустимые звенья: сверху вниз ---- */
+    const verdict = {}; // k → {status, msg, means}
+    items.forEach((it) => {
+      if (it.st === 'bad') verdict[it.k] = { status: 'bad', msg: it.msg };
+      else if (it.st === 'empty') verdict[it.k] = { status: 'empty' };
+    });
+    let G = fnc.ast;
+    let stop = null; // почему ниже проверять нельзя: 'empty' | 'bad'
+    seq.forEach((it, i) => {
+      if (stop) {
+        if (it.st === 'ok') verdict[it.k] = { status: 'wait', msg: stop === 'empty' ? A.waitEmpty : A.waitAbove };
+        return;
+      }
+      if (it.st === 'empty') return void (stop = 'empty');
+      if (it.st === 'bad') return void (stop = 'bad');
+      const means = tex(G);
+      if (composes) {
+        // цепочка верна целиком: каждое звено допустимо, а смысл буквы — сборка снизу
+        const C = below(i);
+        verdict[it.k] = { status: 'ok', msg: A.means(lhs(it), C ? tex(C) : means) };
+        return;
+      }
+      if (it.in === p.wrt) {
+        const eq = eqFn(it.ast, G);
+        if (eq.ok) verdict[it.k] = { status: 'ok', msg: A.means(lhs(it), means) };
+        else {
+          const f = i === 0 ? A.badTop : A.badBottom;
+          const msg = eq.at ? f(lhs(it), means, pointText(eq.at.point, p.fn.args, lang), fmtNum(eq.at.b, lang, 4), fmtNum(eq.at.a, lang, 4)) : A.means(lhs(it), means) + ' ' + S(lang).work.composeDomain;
+          verdict[it.k] = { status: 'bad', msg };
+          stop = 'bad';
+        }
+        return;
+      }
+      let H = innerFor(p, it.ast, it.in, G);
+      const C = H ? null : below(i + 1);
+      if (!H && C && eqFn(E().substitute(it.ast, { [it.in]: C }), G).ok) H = C; // звено верно, но подстановка нестандартная
+      if (H) {
+        verdict[it.k] = { status: 'ok', msg: A.means(lhs(it), means) };
+        G = H;
+        return;
+      }
+      const head = (i === 0 ? A.needTop : A.needAbove)(lhs(it), means) + ' ';
+      if (C) verdict[it.k] = { status: 'bad', msg: head + A.badInner(means, nameTex(it.in)) + ' ' + A.badInnerC(lhs(it) + ' = ' + tex(E().substitute(it.ast, { [it.in]: C }))) };
+      else verdict[it.k] = { status: 'doubt', msg: head + A.doubtInner(means, nameTex(it.in)) };
+      stop = 'bad';
+    });
+    const nBad = shown.filter((k) => verdict[k] && verdict[k].status === 'bad').length;
+    const nDoubt = shown.filter((k) => verdict[k] && verdict[k].status === 'doubt').length;
+    const pending = shown.some((k) => !verdict[k] || ['empty', 'wait'].includes(verdict[k].status)) || !!dangling;
+    const badItems = shown.map((k) => {
+      const it = byK(k);
+      const v = verdict[k] || { status: 'empty' };
+      return { k, tex: linkTex(it), code: it.ast ? null : it.src, status: v.status, msg: v.msg || '' };
+    });
+    let bad;
+    if (!filled) bad = { status: 'empty', lines: [A.badEmpty], items: badItems };
+    else if (nBad) bad = { status: 'bad', lines: [A.badSome(nBad)], items: badItems };
+    else if (nDoubt) bad = { status: 'doubt', lines: [A.badDoubt], items: badItems };
+    else bad = { status: pending ? 'wait' : 'ok', lines: [pending ? A.badNoneYet : A.badNone], items: badItems };
+
+    /* ---- достаточность ---- */
+    let missing = 0;
+    const suffItems = shown.map((k) => {
+      const it = byK(k);
+      const base = { k, tex: linkTex(it), code: it.ast ? null : it.src };
+      if (it.st === 'empty') return Object.assign(base, { status: 'empty', msg: '' });
+      if (it.st !== 'ok') return Object.assign(base, { status: 'skip', msg: '' });
+      const d = linkDepth(it.ast, it.in);
+      if (d === Infinity) {
+        missing += 1;
+        return Object.assign(base, { status: 'split', msg: A.itemMixed(nameTex(it.in)) });
+      }
+      if (d > 1) {
+        missing += d - 1;
+        const pl = peelAst(it.ast, it.in);
+        return Object.assign(base, { status: 'split', msg: A.itemSplit(tex(composePlan(pl, 1))) });
+      }
+      const core = coreOf(it.ast, it.in);
+      return Object.assign(base, core.kind === 'linear' ? { status: 'lin', msg: A.itemLin } : { status: 'one', msg: A.itemOne(actName(core)) });
+    });
+    const empties = items.filter((it) => it.st === 'empty' && (mode !== 'free' || it.out)).length;
+    const lines = [A.needN(N)];
+    let sStatus;
+    if (!filled) {
+      sStatus = 'empty';
+      lines.push(A.suffEmpty);
+    } else if (nBad || orphans.length) {
+      sStatus = 'blocked';
+      lines.push(A.suffBlocked);
+    } else if (composes && !missing) {
+      sStatus = 'ok';
+      lines.push(A.suffOk(A.links(seq.length)));
+    } else {
+      // не хватает: пустых или оборванных мест мало — нужны новые звенья
+      const gap = Math.max(0, N - (mode === 'free' ? total : items.length));
+      const need = Math.max(missing + (dangling ? 1 : 0), gap);
+      if (need > 0) {
+        sStatus = 'short';
+        lines.push(A.suffShort(need));
+      } else if (empties) {
+        sStatus = 'fill';
+        lines.push(A.suffFill);
+      } else {
+        sStatus = 'wait';
+        lines.push(A.suffWait);
+      }
+      if (gap) lines.push(A.suffFewer(A.links(mode === 'free' ? total : items.length), N));
+      if (empties) lines.push(A.suffEmpties(empties));
+      if (dangling) lines.push(A.suffDangling(nameTex(dangling)));
+    }
+    // первой строкой — вывод, за ним — сколько звеньев достаточно
+    const suff = { status: sStatus, lines: [lines[1], lines[0]].concat(lines.slice(2)), items: suffItems };
+
+    /* ---- необязательные, но допустимые ----
+     * В каждом отрезке подряд идущих допустимых звеньев соседние звенья сливаются, пока слияние не добавляет слоя
+     * (результат — не сложнее более сложного из двух). Убирается линейное звено пары (сначала переобозначение);
+     * все убранные звенья можно убрать одновременно. */
+    const valid = (it) => it && it.st === 'ok' && verdict[it.k] && verdict[it.k].status === 'ok';
+    const optOf = {};
+    const needOf = {};
+    const paired = new Set();
+    let pairs = 0;
+    const isRen = (n) => unparen(n.ast).t === 'var' && unparen(n.ast).n === n.in;
+    const isLin = (n) => coreOf(n.ast, n.in).kind === 'linear';
+    const runs = [];
+    seq.forEach((it, i) => {
+      if (!valid(it)) return;
+      if (i > 0 && valid(seq[i - 1]) && runs.length) runs[runs.length - 1].push(it);
+      else runs.push([it]);
+    });
+    runs.filter((r) => r.length > 1).forEach((run) => {
+      run.forEach((it) => paired.add(it.k));
+      pairs += run.length - 1;
+      let nodes = run.map((it) => ({ k: it.k, out: it.out, in: it.in, ast: it.ast, orig: it }));
+      for (let moved = true; moved;) {
+        moved = false;
+        for (let i = 0; i + 1 < nodes.length; i++) {
+          const a = nodes[i];
+          const b = nodes[i + 1];
+          const merged = E().substitute(a.ast, { [a.in]: b.ast });
+          const dm = linkDepth(merged, b.in);
+          if (dm === Infinity || dm > Math.max(linkDepth(a.ast, a.in), linkDepth(b.ast, b.in))) continue;
+          const who = isRen(b) ? b : isRen(a) ? a : isLin(b) ? b : isLin(a) ? a : b;
+          const mTex = lhs(a) + ' = ' + tex(merged);
+          const dc = E().diff(who.ast, who.in);
+          const c = dc ? tex(E().simplify(dc)) : '1';
+          optOf[who.k] = isRen(who) ? A.optRename(mTex) : isLin(who) ? A.optLinear(c, who === b, mTex) : A.optMerge(mTex);
+          const keep = who === b ? a : b;
+          nodes.splice(i, 2, { k: keep.k, out: a.out, in: b.in, ast: merged, orig: keep.orig });
+          moved = true;
+          break;
+        }
+      }
+      // что осталось — обязательно; линейное внизу под нелинейным — внутреннее выражение
+      nodes.forEach((n, i) => {
+        const up = nodes[i - 1];
+        if (up && isLin(n.orig) && !isLin(up)) needOf[n.k] = A.needInner(lhs(up) + ' = ' + tex(E().substitute(up.ast, { [up.in]: n.ast })));
+      });
+    });
+    const optItems = shown.map((k) => {
+      const it = byK(k);
+      const base = { k, tex: linkTex(it), code: it.ast ? null : it.src };
+      if (!paired.has(k)) return Object.assign(base, { status: 'skip', msg: '' });
+      if (optOf[k]) return Object.assign(base, { status: 'opt', msg: optOf[k] });
+      if (needOf[k]) return Object.assign(base, { status: 'need', msg: needOf[k] });
+      const core = coreOf(it.ast, it.in);
+      return Object.assign(base, { status: 'need', msg: core.kind === 'linear' ? A.needLin : core.kind === 'mixed' ? A.itemMixed(nameTex(it.in)) : A.needAct(actName(core)) });
+    });
+    const nOpt = Object.keys(optOf).length;
+    const oLines = [];
+    let oStatus;
+    if (!pairs) {
+      oStatus = filled ? 'wait' : 'empty';
+      oLines.push(A.optWait);
+    } else {
+      oStatus = nOpt ? 'some' : 'none';
+      oLines.push(nOpt ? A.optSome(nOpt) : A.optNone);
+      if (seq.length > N) oLines.push(A.optCount(A.links(seq.length), N));
+      if (optItems.some((x) => x.status === 'skip' && (x.tex || x.code))) oLines.push(A.optPartial);
+    }
+    const opt = { status: oStatus, lines: oLines, items: optItems };
+    return { need: N, total, filled, suff, opt, bad };
+  }
+
+  /* =================================================================================
    * Печать серии как урок: решённый пример — полный разбор по шагам с обоснованиями (чистая логика)
    * ================================================================================= */
   const texNum = (x, lang, d = 4) => fmtNum(x, lang, d).replace(/,/g, '{,}').replace(/−/g, '-');
@@ -3899,7 +4448,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, printSolved };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5295,10 +5844,12 @@
     }
 
     /**
-     * Полоса над звеньями: «Создать все звенья для заполнения» и строка с итогом. Только для примеров-цепочек
-     * (chainPlan): у суммы и произведения частей единой цепочки нет. run() меняет цепочку и возвращает текст итога.
+     * Полоса над звеньями: «Создать все звенья для заполнения», рядом три проверки звеньев (достаточность, необязательные,
+     * но допустимые, недопустимые) и под ними — строка с итогом и отчёт проверки. Только для примеров-цепочек (chainPlan):
+     * у суммы и произведения частей единой цепочки нет. run() меняет цепочку и возвращает текст итога; mode — режим
+     * цепочки; go(k) — перейти к звену k. Ответ: {el, note, button, audit} — audit() обновляет открытый отчёт (refresh).
      */
-    function scaffoldBar(title, run) {
+    function scaffoldBar(title, run, mode, go) {
       if (!chainPlan(p)) return null;
       const b = MC.ui.button(W.scaffold, { small: true, icon: 'links', title });
       b.classList.add('tr-scaffold');
@@ -5310,7 +5861,91 @@
         note.replaceChildren(icon(r.status === 'extra' ? 'alert' : r.status === 'same' ? 'info' : 'check'), H('span', null, r.text));
         note.hidden = false;
       });
-      return { el: H('div', { class: 'tr-scaffold-bar' }, b, note), note, button: b };
+      const audit = auditBox(mode, go);
+      const row = H('div', { class: 'tr-scaffold-row' }, b, ...audit.buttons);
+      return { el: H('div', { class: 'tr-scaffold-bar' }, row, note, audit.el), note, button: b, audit: audit.refresh };
+    }
+
+    /**
+     * Проверки звеньев (chainAudit): три кнопки и отчёт под ними. Открытый отчёт обновляется, пока ученик пишет;
+     * какая проверка открыта — ui.auditOpen по примеру (не сохраняется).
+     */
+    function auditBox(mode, go) {
+      const A = S(lang).audit;
+      const KINDS = [['suff', 'enough'], ['opt', 'optional'], ['bad', 'forbid']];
+      if (!ui.auditOpen) ui.auditOpen = {};
+      const rid = 'tr-audit-' + mode;
+      const box = H('section', { class: 'tr-audit', id: rid, hidden: true, 'aria-live': 'polite' });
+      const buttons = KINDS.map(([k, ic]) => {
+        const bb = MC.ui.button(A.btn[k], { small: true, icon: ic, title: A.btnTitle[k] });
+        bb.classList.add('tr-audit-b');
+        bb.dataset.kind = k;
+        bb.setAttribute('aria-controls', rid);
+        bb.setAttribute('aria-pressed', 'false');
+        bb.addEventListener('click', () => {
+          ui.auditOpen[p.id] = { kind: k, mode };
+          render(true);
+        });
+        return bb;
+      });
+      const TONE = {
+        suff: { ok: 'ok', short: 'warn', blocked: 'bad', fill: 'info', wait: 'info', empty: 'info' },
+        opt: { none: 'ok', some: 'info', wait: 'info', empty: 'info' },
+        bad: { ok: 'ok', bad: 'bad', doubt: 'warn', wait: 'info', empty: 'info' },
+      };
+      const TONE_ICON = { ok: 'check', bad: 'close', warn: 'alert', info: 'info' };
+      const ITEM_TONE = { ok: 'ok', one: 'ok', lin: 'ok', need: 'ok', opt: 'info', bad: 'bad', split: 'warn', doubt: 'warn', wait: 'mute', empty: 'mute', skip: 'mute' };
+      function close() {
+        delete ui.auditOpen[p.id];
+        box.hidden = true;
+        box.replaceChildren();
+        buttons.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      }
+      function render(fresh) {
+        const o = ui.auditOpen[p.id];
+        if (!o || o.mode !== mode) return;
+        const links = mode === 'free' ? st.chain.free : st.chain.links;
+        const r = chainAudit(p, links, mode, lang);
+        if (!r) return close();
+        const k = o.kind;
+        const part = r[k];
+        const tone = TONE[k][part.status] || 'info';
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.kind === k)));
+        box.dataset.kind = k;
+        box.dataset.tone = tone;
+        const shut = H('button', { type: 'button', class: 'tr-audit-x', title: A.close, 'aria-label': A.close }, icon('close'));
+        shut.addEventListener('click', close);
+        const head = H('div', { class: 'tr-audit-h' }, icon(TONE_ICON[tone]), H('span', { class: 'tr-audit-t' }, A.title[k]), shut);
+        const lead = mathText('p', { class: 'tr-audit-lead' }, part.lines[0]);
+        const more = part.lines.slice(1).map((t) => mathText('p', { class: 'tr-audit-p' }, t));
+        const list = H('ol', { class: 'tr-audit-list' }, part.items.map((it) => {
+          const g = H('button', { type: 'button', class: 'tr-audit-go', title: A.goTitle }, A.go(it.k + 1));
+          g.addEventListener('click', () => go(it.k));
+          const f = H('span', { class: 'tr-audit-f' });
+          if (it.tex) MC.math.set(f, it.tex);
+          else if (it.code) f.append(H('code', null, it.code));
+          const tag = H('span', { class: 'tr-audit-tag', 'data-t': ITEM_TONE[it.status] || 'mute' }, A.tag[it.status] || '');
+          return H('li', { 'data-t': ITEM_TONE[it.status] || 'mute' }, H('div', { class: 'tr-audit-row' }, g, f, tag), it.msg ? mathText('p', { class: 'tr-audit-msg' }, it.msg) : null);
+        }));
+        const how = H('details', { class: 'tr-audit-how' }, H('summary', null, A.how), mathText('p', null, A[k + 'How']));
+        const foot = H('div', { class: 'tr-audit-foot' }, H('span', { class: 'tr-audit-live' }, A.live));
+        if (MC.assistant && MC.assistant.ask && !exam) {
+          const ask = H('button', { type: 'button', class: 'tr-link tr-audit-ask' }, icon('chat'), A.ask);
+          ask.addEventListener('click', () => {
+            const txt = [A.title[k] + ':'].concat(part.lines, part.items.map((it) => A.go(it.k + 1) + (it.tex ? ': $' + it.tex + '$' : it.code ? ': ' + it.code : '') + ' — ' + (A.tag[it.status] || '') + (it.msg ? '. ' + it.msg : ''))).join('\n');
+            MC.assistant.ask(A.askText(A.title[k]), txt);
+          });
+          foot.append(ask);
+        }
+        box.replaceChildren(head, lead, ...more, part.items.length ? list : null, how, foot);
+        box.hidden = false;
+        if (fresh) {
+          box.classList.remove('tr-audit-flash');
+          void box.offsetWidth;
+          box.classList.add('tr-audit-flash');
+        }
+      }
+      return { el: box, buttons, refresh: () => render(false) };
     }
 
     function guidedChain() {
@@ -5680,6 +6315,7 @@
           setMark(cells[k].dm, cells[k].ds, row.der);
         });
         showChainResult(compose, asm, r, links.some((l) => (l.e || '').trim()));
+        if (sc) sc.audit();
       }
       // «Создать все звенья для заполнения»: столько звеньев, сколько в разложении; введённое остаётся на месте
       const sc = scaffoldBar(W.scaffoldTitle, () => {
@@ -5696,7 +6332,7 @@
         if (k >= 0 && cells[k]) (String(links[k].e || '').trim() ? cells[k].di : cells[k].li).focus();
         const text = r.status === 'extra' ? W.scaffoldExtra(r.n, r.total) : r.status === 'complete' ? W.scaffoldComplete : r.status === 'same' ? W.scaffoldSame(r.n) : W.scaffoldDone(r.n);
         return { status: r.status, text };
-      });
+      }, 'guided', (k) => cells[k] && cells[k].li.focus());
       if (sc) grid.addEventListener('input', () => (sc.note.hidden = true));
       el.append(...[intro, aiNote, sc && sc.el, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm].filter(Boolean));
       build();
@@ -6028,6 +6664,7 @@
           }
         });
         showChainResult(compose, asm, r, links.some(filled));
+        if (sc) sc.audit();
       }
       // «Создать все звенья для заполнения»: недостающие звенья — пустые, с буквой; введённое не меняется
       const sc = scaffoldBar(W.scaffoldFreeTitle, () => {
@@ -6041,7 +6678,7 @@
         if (k >= 0 && cells[k]) cells[k].li.focus();
         const text = r.status === 'extra' ? W.scaffoldExtra(r.n, r.total) : r.status === 'complete' ? W.scaffoldComplete : r.status === 'same' ? W.scaffoldSame(r.n) : W.scaffoldFreeDone(r.n);
         return { status: r.status, text };
-      });
+      }, 'free', (k) => cells[k] && (String(links[k].n || '').trim() ? cells[k].li : cells[k].nm).focus());
       if (sc) list.addEventListener('input', () => (sc.note.hidden = true));
       el.append(...[intro, aiNote, sc && sc.el, empty, list, H('div', { class: 'tr-chain-tools' }, add, next, clear), alertBox, compose, asm].filter(Boolean));
       build();
