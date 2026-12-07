@@ -5250,13 +5250,14 @@
     const s = store.stats;
     const total = (s.solved[1] || 0) + (s.solved[2] || 0) + (s.solved[3] || 0);
     const cell = (n, label, cls) => H('div', { class: 'tr-stat' + (cls ? ' ' + cls : '') }, H('b', null, String(n)), H('span', null, label));
-    ui.stats.replaceChildren(
+    // replaceChildren превращает null в текст «null» — пустые места отбрасываем
+    ui.stats.replaceChildren(...[
       cell(total, T.sSolved),
       ...[1, 2, 3].map((l) => cell(s.solved[l] || 0, T.levels[l - 1].name.toLowerCase(), 'lv')),
       cell(s.streak || 0, T.sStreak),
       cell(s.best || 0, T.sBest),
       (s.exams || []).length ? cell(s.exams.length, F.sExams) : null
-    );
+    ].filter(Boolean));
     // цель на день и дни подряд
     const g = store.prefs.goal || 0;
     const today = s.days[dayKey()] || 0;
@@ -7250,7 +7251,7 @@
           });
           foot.append(ask);
         }
-        box.replaceChildren(head, lead, ...more, part.items.length ? list : null, how, foot);
+        box.replaceChildren(head, lead, ...more, ...[part.items.length ? list : null, how, foot].filter(Boolean));
         box.hidden = false;
         if (fresh) {
           box.classList.remove('tr-audit-flash');
