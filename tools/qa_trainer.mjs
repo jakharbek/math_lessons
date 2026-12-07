@@ -163,8 +163,10 @@ try {
   /* 1. Заказ у ИИ: исправление ошибочного примера */
   const { ctx, page, errors } = await newPage('trainers/chain-rule/index.html', mockUrl);
   await page.waitForSelector('.tr-server[data-status="online"]');
+  // без контрольных плитки «контрольные» нет, и на её месте не должно быть текста «null»
+  assert.ok(!/null|undefined/.test(await page.textContent('.tr-stats')), 'в счётчиках нет «null»');
   ok('страница открылась, сервер на связи');
-  await page.click('.tr-level >> nth=1');
+  await page.click('.tr-level:not(.tr-section) >> nth=1');
   await page.fill('#tr-order textarea[aria-label="Пожелания"]', 'побольше логарифмов');
   await page.click('.tr-prompt > summary');
   const prompt = await page.inputValue('.tr-prompt textarea');
