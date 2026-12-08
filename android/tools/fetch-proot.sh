@@ -4,9 +4,10 @@
 # (на x86_64 он запрещает старые вызовы mkdir, dup2, …, и proot подменяет их на mkdirat, dup3, …).
 #
 # Проверка целостности: InRelease → SHA-256 списка Packages → SHA-256 каждого .deb (всё по HTTPS).
-# Результат — app/src/main/jniLibs/<abi>/: libproot.so, libproot-loader.so, libproot-loader32.so, libtalloc.so.
-# Android кладёт lib*.so в nativeLibraryDir, откуда приложению разрешено запускать программы; поэтому
-# libtalloc.so.2 переименован в libtalloc.so, а ссылка на него в proot исправлена patchelf.
+# Результат — app/src/main/jniLibs/<abi>/: libproot.so, libproot-loader.so, libproot-loader32.so и библиотеки,
+# от которых зависит proot (libtalloc.so, libandroid-shmem.so). Android кладёт lib*.so в nativeLibraryDir, откуда
+# приложению разрешено запускать программы; поэтому libtalloc.so.2 переименован в libtalloc.so, а ссылки в proot
+# исправлены patchelf.
 #
 #   bash android/tools/fetch-proot.sh            (нужны curl, dpkg-deb, patchelf)
 set -euo pipefail
@@ -44,13 +45,9 @@ fetch() { # архитектура Termux, ABI Android
   get "$REPO/dists/stable/$rel" "$dir/Packages"
   echo "$want  $dir/Packages" | sha256sum -c - >/dev/null
 
-  local deps
-  deps=$(field "$dir/Packages" proot Depends)
-  case "$deps" in libtalloc | "libtalloc "*) ;; *) false ;; esac || { echo "proot ($arch) зависит от «$deps» — проверьте сборку" >&2; exit 1; }
-
-  local pkg
-  for pkg in proot libtalloc; do
-    local file sum ver
+  # Пакет: скачать, сверить, распаковать. Печатает его зависимости (без версий), через пробел.
+  unpack() {
+    local pkg="$1" file sum ver
     file=$(field "$dir/Packages" "$pkg" Filename)
     sum=$(field "$dir/Packages" "$pkg" SHA256)
     ver=$(field "$dir/Packages" "$pkg" Version)
@@ -58,27 +55,44 @@ fetch() { # архитектура Termux, ABI Android
     get "$REPO/$file" "$dir/$pkg.deb"
     echo "$sum  $dir/$pkg.deb" | sha256sum -c - >/dev/null
     dpkg-deb -x "$dir/$pkg.deb" "$dir/root"
-    echo "$abi: $pkg $ver"
-  done
+    echo "$abi: $pkg $ver" >&2
+    field "$dir/Packages" "$pkg" Depends | sed -E 's/\([^)]*\)//g; s/,/ /g'
+  }
 
   local usr="$dir/root/data/data/com.termux/files/usr"
-  local talloc
-  talloc=$(find "$usr/lib" -maxdepth 1 -type f -name 'libtalloc.so.*' | head -n 1)
-  [ -n "$talloc" ] || { echo "нет libtalloc.so.* ($arch)" >&2; exit 1; }
+  local deps dep sub
+  deps=$(unpack proot)
   install -m 0755 "$usr/bin/proot" "$OUT/$abi/libproot.so"
   install -m 0755 "$usr/libexec/proot/loader" "$OUT/$abi/libproot-loader.so"
   if [ -f "$usr/libexec/proot/loader32" ]; then
     install -m 0755 "$usr/libexec/proot/loader32" "$OUT/$abi/libproot-loader32.so"
   fi
-  install -m 0755 "$talloc" "$OUT/$abi/libtalloc.so"
-
-  local need
-  need=$(patchelf --print-needed "$OUT/$abi/libproot.so" | grep '^libtalloc' || true)
-  [ -n "$need" ] || { echo "proot ($arch) не ссылается на libtalloc" >&2; exit 1; }
-  patchelf --replace-needed "$need" libtalloc.so "$OUT/$abi/libproot.so"
-  patchelf --set-soname libtalloc.so "$OUT/$abi/libtalloc.so"
   patchelf --remove-rpath "$OUT/$abi/libproot.so"
+
+  # Библиотеки-зависимости proot: каждая — lib<имя>.so рядом с proot (Android упакует только *.so).
+  for dep in $deps; do
+    sub=$(unpack "$dep")
+    for d in $sub; do
+      case " $deps " in *" $d "*) ;; *) echo "$dep ($arch) зависит от $d — добавьте в сборку" >&2; exit 1 ;; esac
+    done
+    local need lib real
+    need=$(patchelf --print-needed "$OUT/$abi/libproot.so" | grep -E "^${dep}\.so" || true)
+    [ -n "$need" ] || { echo "proot ($arch) не ссылается на $dep" >&2; exit 1; }
+    real=$(readlink -f "$usr/lib/$need")
+    [ -f "$real" ] || { echo "нет $usr/lib/$need" >&2; exit 1; }
+    lib="$dep.so"
+    install -m 0755 "$real" "$OUT/$abi/$lib"
+    patchelf --set-soname "$lib" "$OUT/$abi/$lib"
+    [ "$need" = "$lib" ] || patchelf --replace-needed "$need" "$lib" "$OUT/$abi/libproot.so"
+  done
   echo "$abi: proot needs $(patchelf --print-needed "$OUT/$abi/libproot.so" | tr '\n' ' ')"
+  for f in "$OUT/$abi"/*.so; do
+    for n in $(patchelf --print-needed "$f"); do
+      case "$n" in libc.so | libdl.so | libm.so | liblog.so) ;;
+        *) [ -f "$OUT/$abi/$n" ] || { echo "$(basename "$f") ($arch) требует $n — его нет" >&2; exit 1; } ;;
+      esac
+    done
+  done
 }
 
 rm -rf "$OUT"
