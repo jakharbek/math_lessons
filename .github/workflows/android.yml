@@ -9,51 +9,25 @@ on:
   pull_request:
     paths: ['android/**', 'claude-server/server.js', '.github/workflows/android.yml']
   workflow_dispatch:
+  # pages.yml вызывает эту сборку и кладёт APK на сайт (без эмулятора: он уже прошёл на PR)
+  workflow_call:
+    inputs:
+      emulator:
+        type: boolean
+        default: true
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  NDK_VERSION: 23.2.8568313
-
 jobs:
-  proot:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        id: cache
-        with:
-          path: android/app/src/main/jniLibs
-          key: proot-${{ env.NDK_VERSION }}-${{ hashFiles('android/tools/build-proot.sh') }}
-      - uses: actions/setup-python@v5
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          python-version: '3.10' # waf в talloc 2.1.x не знает Python 3.12
-      - name: NDK
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
-      - name: Собрать proot
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" bash android/tools/build-proot.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jniLibs
-          path: android/app/src/main/jniLibs
-          if-no-files-found: error
-
   apk:
-    needs: proot
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: jniLibs
-          path: android/app/src/main/jniLibs
+      - name: proot для APK
+        run: bash android/tools/fetch-proot.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -97,6 +71,7 @@ jobs:
 
   emulator:
     needs: apk
+    if: ${{ inputs.emulator != false }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
