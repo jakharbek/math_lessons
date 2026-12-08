@@ -56,6 +56,12 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    lint {
+        textReport = true
+        // Приложение ставится с сайта курса, а не из Google Play: правила магазина о батарее здесь не к месту.
+        disable += setOf("BatteryLife")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

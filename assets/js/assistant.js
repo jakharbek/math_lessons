@@ -366,11 +366,15 @@
       lnaPrompt: 'Браузер спросит, можно ли этому сайту обращаться к устройствам в локальной сети: ответьте «Разрешить» — так страница доберётся до сервера на вашем устройстве.',
       lnaDenied: 'Браузер запретил этому сайту доступ к локальной сети, и страница не видит сервер на вашем устройстве. Разрешите доступ в настройках сайта (значок слева от адреса → «Доступ к локальной сети») и нажмите «Проверить снова».',
       download: 'Скачать claude-server (zip)',
-      device: ['Компьютер', 'Android'], andText: 'Наставник может работать и через Claude Code на этом телефоне — в приложении Termux. Ключ API не нужен. Один раз:',
-      and1: ['Установите ', 'Termux', ' из F-Droid (версия из Google Play устарела).'], and2: 'Откройте Termux и выполните команду — она скачает claude-server и запустит его:',
-      and3: 'Первый запуск займёт 5–10 минут: скрипт поставит Ubuntu, Node.js и Claude Code и один раз попросит войти в Claude — откройте ссылку, подтвердите вход, вставьте код в Termux и наберите /exit.',
-      and4: 'Оставьте Termux открытым, вернитесь в браузер и нажмите «Проверить снова».',
-      andNote: 'Нужны 64-битный телефон, около 1,5 ГБ места и подписка Claude Pro или Max. В следующий раз в Termux достаточно команды ',
+      device: ['Компьютер', 'Android'], andText: 'На Android наставник работает через приложение Claude Server: оно ставит Claude Code на телефон и запускает сервер. Ключ API и терминал не нужны. Один раз:',
+      apk1: 'Скачайте и установите приложение. Android спросит, можно ли браузеру устанавливать приложения, — разрешите.', apkBtn: 'Скачать Claude Server (APK)',
+      apk2: 'В приложении нажмите «Установить» (5–10 минут, лучше по Wi‑Fi), затем «Войти» и войдите своей учётной записью Claude.',
+      apk3: 'Нажмите «Запустить», вернитесь сюда и нажмите «Проверить снова».',
+      apkNote: 'Нужны 64-битный телефон с Android 8 или новее, около 1,5 ГБ места и подписка Claude Pro или Max.',
+      termuxTitle: 'Без приложения — через Termux',
+      and1: ['Установите ', 'Termux', ' из F-Droid или GitHub.'], and2: 'Откройте Termux и выполните команду — она скачает claude-server и запустит его:',
+      and3: 'Первый запуск займёт 5–10 минут: скрипт поставит Ubuntu, Node.js и Claude Code и один раз попросит войти в Claude по ссылке.',
+      andNote: 'В следующий раз в Termux достаточно команды ',
       emptyTitle: 'Спросите об уроке', emptyText: 'Выделите в уроке любое место — слово, формулу, абзац — и нажмите «Спросить ИИ». Наставник увидит фрагмент и раздел, в котором он находится.',
       emptyLesson: (id, t) => 'Открыт урок ' + id + ' «' + t + '».',
       emptyHomeTitle: 'Спросите о курсе', emptyHomeText: 'Наставник знает программу курса: подскажет, с какого урока начать и что понадобится для вашей задачи. В уроках он ещё и видит выделенный фрагмент.',
@@ -417,11 +421,15 @@
       lnaPrompt: 'The browser will ask whether this site may access devices on your local network: choose “Allow” so the page can reach the server on your device.',
       lnaDenied: 'The browser has blocked this site from the local network, so the page cannot see the server on your device. Allow access in the site settings (the icon to the left of the address → “Local network access”) and press “Check again”.',
       download: 'Download claude-server (zip)',
-      device: ['Computer', 'Android'], andText: 'The tutor can also run through Claude Code on this phone, inside the Termux app. No API key is needed. Once:',
-      and1: ['Install ', 'Termux', ' from F-Droid (the Google Play version is outdated).'], and2: 'Open Termux and run this command; it downloads claude-server and starts it:',
-      and3: 'The first run takes 5–10 minutes: the script installs Ubuntu, Node.js and Claude Code and asks you to sign in to Claude once. Open the link, confirm, paste the code into Termux and type /exit.',
-      and4: 'Keep Termux open, return to the browser and press “Check again”.',
-      andNote: 'You need a 64-bit phone, about 1.5 GB of free space and a Claude Pro or Max subscription. Next time, this command in Termux is enough: ',
+      device: ['Computer', 'Android'], andText: 'On Android the tutor works through the Claude Server app: it installs Claude Code on the phone and runs the server. No API key and no terminal. Once:',
+      apk1: 'Download and install the app. Android will ask whether the browser may install apps: allow it.', apkBtn: 'Download Claude Server (APK)',
+      apk2: 'In the app, press “Install” (5–10 minutes, Wi‑Fi recommended), then “Sign in” and sign in with your Claude account.',
+      apk3: 'Press “Start”, come back here and press “Check again”.',
+      apkNote: 'You need a 64-bit phone with Android 8 or newer, about 1.5 GB of free space and a Claude Pro or Max subscription.',
+      termuxTitle: 'Without the app: Termux',
+      and1: ['Install ', 'Termux', ' from F-Droid or GitHub.'], and2: 'Open Termux and run this command; it downloads claude-server and starts it:',
+      and3: 'The first run takes 5–10 minutes: the script installs Ubuntu, Node.js and Claude Code and asks you to sign in to Claude once via a link.',
+      andNote: 'Next time, this command in Termux is enough: ',
       emptyTitle: 'Ask about the lesson', emptyText: 'Select any part of the lesson (a word, a formula, a paragraph) and press “Ask AI”. The tutor will see the fragment and the section it belongs to.',
       emptyLesson: (id, t) => 'Lesson ' + id + ' “' + t + '” is open.',
       emptyHomeTitle: 'Ask about the course', emptyHomeText: 'The tutor knows the curriculum: it will suggest where to start and what you need for your goal. Inside lessons it also sees the fragment you select.',
@@ -468,11 +476,15 @@
       lnaPrompt: 'Brauzer bu saytga lokal tarmoqdagi qurilmalarga murojaat qilishga ruxsat so‘raydi: «Ruxsat berish»ni tanlang — shunda sahifa qurilmangizdagi serverga yeta oladi.',
       lnaDenied: 'Brauzer bu saytga lokal tarmoqqa kirishni taqiqlagan, sahifa qurilmangizdagi serverni ko‘rmayapti. Sayt sozlamalarida ruxsat bering (manzil chap tomonidagi belgi → «Lokal tarmoqqa kirish») va «Qayta tekshirish»ni bosing.',
       download: 'claude-server ni yuklab olish (zip)',
-      device: ['Kompyuter', 'Android'], andText: 'Ustoz shu telefondagi Claude Code orqali ham ishlay oladi — Termux ilovasida. API kaliti kerak emas. Bir marta:',
-      and1: ['', 'Termux', ' ni F-Droid dan o‘rnating (Google Play dagi versiyasi eskirgan).'], and2: 'Termux ni oching va buyruqni bajaring — u claude-server ni yuklab oladi va ishga tushiradi:',
-      and3: 'Birinchi ishga tushirish 5–10 daqiqa oladi: skript Ubuntu, Node.js va Claude Code ni o‘rnatadi va bir marta Claude ga kirishni so‘raydi — havolani oching, kirishni tasdiqlang, kodni Termux ga qo‘ying va /exit ni tering.',
-      and4: 'Termux ni ochiq qoldiring, brauzerga qayting va «Qayta tekshirish»ni bosing.',
-      andNote: '64-bitli telefon, taxminan 1,5 GB joy va Claude Pro yoki Max obunasi kerak. Keyingi safar Termux da shu buyruq yetarli: ',
+      device: ['Kompyuter', 'Android'], andText: 'Android da ustoz Claude Server ilovasi orqali ishlaydi: u telefonga Claude Code ni o‘rnatadi va serverni ishga tushiradi. API kaliti ham, terminal ham kerak emas. Bir marta:',
+      apk1: 'Ilovani yuklab oling va o‘rnating. Android brauzerga ilova o‘rnatishga ruxsat so‘raydi — ruxsat bering.', apkBtn: 'Claude Server ni yuklab olish (APK)',
+      apk2: 'Ilovada «O‘rnatish»ni bosing (5–10 daqiqa, Wi‑Fi orqali yaxshiroq), so‘ng «Kirish»ni bosib, Claude hisobingiz bilan kiring.',
+      apk3: '«Ishga tushirish»ni bosing, bu yerga qayting va «Qayta tekshirish»ni bosing.',
+      apkNote: 'Android 8 yoki yangiroq 64-bitli telefon, taxminan 1,5 GB joy va Claude Pro yoki Max obunasi kerak.',
+      termuxTitle: 'Ilovasiz — Termux orqali',
+      and1: ['', 'Termux', ' ni F-Droid yoki GitHub dan o‘rnating.'], and2: 'Termux ni oching va buyruqni bajaring — u claude-server ni yuklab oladi va ishga tushiradi:',
+      and3: 'Birinchi ishga tushirish 5–10 daqiqa oladi: skript Ubuntu, Node.js va Claude Code ni o‘rnatadi va bir marta havola orqali Claude ga kirishni so‘raydi.',
+      andNote: 'Keyingi safar Termux da shu buyruq yetarli: ',
       emptyTitle: 'Dars haqida so‘rang', emptyText: 'Darsning istalgan joyini — so‘z, formula, xatboshi — belgilang va «AI dan so‘rash»ni bosing. Ustoz parchani va u turgan bo‘limni ko‘radi.',
       emptyLesson: (id, t) => id + '-dars «' + t + '» ochiq.',
       emptyHomeTitle: 'Kurs haqida so‘rang', emptyHomeText: 'Ustoz kurs dasturini biladi: qaysi darsdan boshlash va maqsadingiz uchun nima kerakligini aytib beradi. Darslarda u belgilangan parchani ham ko‘radi.',
@@ -1326,6 +1338,7 @@
       const absZip = new URL(zipUrl, root.location.href).href;
       const cmd = H('code', null, androidCommand(absZip, false));
       const again = H('code', null, androidCommand(absZip, true));
+      const apkUrl = MC.page.rootPath() + 'claude-server.apk';
       android = H(
         'div',
         { class: 'assistant-device' },
@@ -1333,12 +1346,24 @@
         H(
           'ol',
           null,
-          H('li', null, T.and1[0], H('a', { href: 'https://f-droid.org/packages/com.termux/', target: '_blank', rel: 'noopener noreferrer' }, T.and1[1]), T.and1[2]),
-          H('li', null, T.and2, H('div', { class: 'cmd' }, cmd, copyBtn(cmd))),
-          H('li', null, T.and3),
-          H('li', null, T.and4)
+          H('li', null, T.apk1, H('div', { class: 'actions' }, H('a', { class: 'b2 small', href: apkUrl, download: 'claude-server.apk' }, icon('download'), T.apkBtn))),
+          H('li', null, T.apk2),
+          H('li', null, T.apk3)
         ),
-        H('p', { class: 'muted' }, T.andNote, again)
+        H('p', { class: 'muted' }, T.apkNote),
+        H(
+          'details',
+          { class: 'assistant-termux' },
+          H('summary', null, T.termuxTitle),
+          H(
+            'ol',
+            null,
+            H('li', null, T.and1[0], H('a', { href: 'https://f-droid.org/packages/com.termux/', target: '_blank', rel: 'noopener noreferrer' }, T.and1[1]), T.and1[2]),
+            H('li', null, T.and2, H('div', { class: 'cmd' }, cmd, copyBtn(cmd))),
+            H('li', null, T.and3)
+          ),
+          H('p', { class: 'muted' }, T.andNote, again)
+        )
       );
       let dev = isAndroid() ? 'android' : 'desktop';
       const show = () => {

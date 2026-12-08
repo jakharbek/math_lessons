@@ -53,7 +53,8 @@ jobs:
           APP_VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease lintRelease
+          ./gradlew --no-daemon assembleDebug assembleRelease lintRelease || { cat app/build/reports/lint-results-release.txt 2>/dev/null; exit 1; }
+          cat app/build/reports/lint-results-release.txt 2>/dev/null || true
           ls -la app/build/outputs/apk/*/
           unzip -l app/build/outputs/apk/release/app-release.apk | grep -E 'lib/|assets/'
       - uses: actions/upload-artifact@v4
