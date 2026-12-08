@@ -363,9 +363,14 @@
       step4: 'Нажмите «Проверить снова».', sameServer: 'Сервер, запущенный для курса «Градиентный бустинг», тоже подойдёт.',
       remoteNote: (o) => 'Сервер уже запущен? Если без этой настройки — остановите его (Ctrl+C) и запустите командой выше: она разрешает запросы со страниц ' + o + '.',
       forbidden: ['Сервер запущен, но отвечает 403: он не разрешает адрес этой страницы ', '. Обновите claude-server или запустите его с '],
-      lnaPrompt: 'Браузер спросит, можно ли этому сайту обращаться к устройствам в локальной сети: ответьте «Разрешить» — так страница доберётся до сервера на вашем компьютере.',
-      lnaDenied: 'Браузер запретил этому сайту доступ к локальной сети, и страница не видит сервер на вашем компьютере. Разрешите доступ в настройках сайта (значок слева от адреса → «Доступ к локальной сети») и нажмите «Проверить снова».',
+      lnaPrompt: 'Браузер спросит, можно ли этому сайту обращаться к устройствам в локальной сети: ответьте «Разрешить» — так страница доберётся до сервера на вашем устройстве.',
+      lnaDenied: 'Браузер запретил этому сайту доступ к локальной сети, и страница не видит сервер на вашем устройстве. Разрешите доступ в настройках сайта (значок слева от адреса → «Доступ к локальной сети») и нажмите «Проверить снова».',
       download: 'Скачать claude-server (zip)',
+      device: ['Компьютер', 'Android'], andText: 'Наставник может работать и через Claude Code на этом телефоне — в приложении Termux. Ключ API не нужен. Один раз:',
+      and1: ['Установите ', 'Termux', ' из F-Droid (версия из Google Play устарела).'], and2: 'Откройте Termux и выполните команду — она скачает claude-server и запустит его:',
+      and3: 'Первый запуск займёт 5–10 минут: скрипт поставит Ubuntu, Node.js и Claude Code и один раз попросит войти в Claude — откройте ссылку, подтвердите вход, вставьте код в Termux и наберите /exit.',
+      and4: 'Оставьте Termux открытым, вернитесь в браузер и нажмите «Проверить снова».',
+      andNote: 'Нужны 64-битный телефон, около 1,5 ГБ места и подписка Claude Pro или Max. В следующий раз в Termux достаточно команды ',
       emptyTitle: 'Спросите об уроке', emptyText: 'Выделите в уроке любое место — слово, формулу, абзац — и нажмите «Спросить ИИ». Наставник увидит фрагмент и раздел, в котором он находится.',
       emptyLesson: (id, t) => 'Открыт урок ' + id + ' «' + t + '».',
       emptyHomeTitle: 'Спросите о курсе', emptyHomeText: 'Наставник знает программу курса: подскажет, с какого урока начать и что понадобится для вашей задачи. В уроках он ещё и видит выделенный фрагмент.',
@@ -409,9 +414,14 @@
       step4: 'Press “Check again”.', sameServer: 'A server started for the “Gradient boosting” course works too.',
       remoteNote: (o) => 'Already running? If it was started without this setting, stop it (Ctrl+C) and start it with the command above, which allows requests from ' + o + '.',
       forbidden: ['The server is running but answers 403: it does not allow the address of this page ', '. Update claude-server or start it with '],
-      lnaPrompt: 'The browser will ask whether this site may access devices on your local network: choose “Allow” so the page can reach the server on your computer.',
-      lnaDenied: 'The browser has blocked this site from the local network, so the page cannot see the server on your computer. Allow access in the site settings (the icon to the left of the address → “Local network access”) and press “Check again”.',
+      lnaPrompt: 'The browser will ask whether this site may access devices on your local network: choose “Allow” so the page can reach the server on your device.',
+      lnaDenied: 'The browser has blocked this site from the local network, so the page cannot see the server on your device. Allow access in the site settings (the icon to the left of the address → “Local network access”) and press “Check again”.',
       download: 'Download claude-server (zip)',
+      device: ['Computer', 'Android'], andText: 'The tutor can also run through Claude Code on this phone, inside the Termux app. No API key is needed. Once:',
+      and1: ['Install ', 'Termux', ' from F-Droid (the Google Play version is outdated).'], and2: 'Open Termux and run this command; it downloads claude-server and starts it:',
+      and3: 'The first run takes 5–10 minutes: the script installs Ubuntu, Node.js and Claude Code and asks you to sign in to Claude once. Open the link, confirm, paste the code into Termux and type /exit.',
+      and4: 'Keep Termux open, return to the browser and press “Check again”.',
+      andNote: 'You need a 64-bit phone, about 1.5 GB of free space and a Claude Pro or Max subscription. Next time, this command in Termux is enough: ',
       emptyTitle: 'Ask about the lesson', emptyText: 'Select any part of the lesson (a word, a formula, a paragraph) and press “Ask AI”. The tutor will see the fragment and the section it belongs to.',
       emptyLesson: (id, t) => 'Lesson ' + id + ' “' + t + '” is open.',
       emptyHomeTitle: 'Ask about the course', emptyHomeText: 'The tutor knows the curriculum: it will suggest where to start and what you need for your goal. Inside lessons it also sees the fragment you select.',
@@ -455,9 +465,14 @@
       step4: '«Qayta tekshirish»ni bosing.', sameServer: '«Gradiyentli busting» kursi uchun ishga tushirilgan server ham mos keladi.',
       remoteNote: (o) => 'Server allaqachon ishlayaptimi? Agar bu sozlamasiz ishga tushirilgan bo‘lsa — uni to‘xtating (Ctrl+C) va yuqoridagi buyruq bilan ishga tushiring: u ' + o + ' sahifalaridan so‘rovlarga ruxsat beradi.',
       forbidden: ['Server ishlayapti, lekin 403 javob beryapti: u bu sahifa manziliga ruxsat bermaydi ', '. claude-server ni yangilang yoki uni quyidagi bilan ishga tushiring: '],
-      lnaPrompt: 'Brauzer bu saytga lokal tarmoqdagi qurilmalarga murojaat qilishga ruxsat so‘raydi: «Ruxsat berish»ni tanlang — shunda sahifa kompyuteringizdagi serverga yeta oladi.',
-      lnaDenied: 'Brauzer bu saytga lokal tarmoqqa kirishni taqiqlagan, sahifa kompyuteringizdagi serverni ko‘rmayapti. Sayt sozlamalarida ruxsat bering (manzil chap tomonidagi belgi → «Lokal tarmoqqa kirish») va «Qayta tekshirish»ni bosing.',
+      lnaPrompt: 'Brauzer bu saytga lokal tarmoqdagi qurilmalarga murojaat qilishga ruxsat so‘raydi: «Ruxsat berish»ni tanlang — shunda sahifa qurilmangizdagi serverga yeta oladi.',
+      lnaDenied: 'Brauzer bu saytga lokal tarmoqqa kirishni taqiqlagan, sahifa qurilmangizdagi serverni ko‘rmayapti. Sayt sozlamalarida ruxsat bering (manzil chap tomonidagi belgi → «Lokal tarmoqqa kirish») va «Qayta tekshirish»ni bosing.',
       download: 'claude-server ni yuklab olish (zip)',
+      device: ['Kompyuter', 'Android'], andText: 'Ustoz shu telefondagi Claude Code orqali ham ishlay oladi — Termux ilovasida. API kaliti kerak emas. Bir marta:',
+      and1: ['', 'Termux', ' ni F-Droid dan o‘rnating (Google Play dagi versiyasi eskirgan).'], and2: 'Termux ni oching va buyruqni bajaring — u claude-server ni yuklab oladi va ishga tushiradi:',
+      and3: 'Birinchi ishga tushirish 5–10 daqiqa oladi: skript Ubuntu, Node.js va Claude Code ni o‘rnatadi va bir marta Claude ga kirishni so‘raydi — havolani oching, kirishni tasdiqlang, kodni Termux ga qo‘ying va /exit ni tering.',
+      and4: 'Termux ni ochiq qoldiring, brauzerga qayting va «Qayta tekshirish»ni bosing.',
+      andNote: '64-bitli telefon, taxminan 1,5 GB joy va Claude Pro yoki Max obunasi kerak. Keyingi safar Termux da shu buyruq yetarli: ',
       emptyTitle: 'Dars haqida so‘rang', emptyText: 'Darsning istalgan joyini — so‘z, formula, xatboshi — belgilang va «AI dan so‘rash»ni bosing. Ustoz parchani va u turgan bo‘limni ko‘radi.',
       emptyLesson: (id, t) => id + '-dars «' + t + '» ochiq.',
       emptyHomeTitle: 'Kurs haqida so‘rang', emptyHomeText: 'Ustoz kurs dasturini biladi: qaysi darsdan boshlash va maqsadingiz uchun nima kerakligini aytib beradi. Darslarda u belgilangan parchani ham ko‘radi.',
@@ -1238,6 +1253,16 @@
   const needsOriginEnv = () => isRemotePage() && !SITE_ORIGINS.includes(root.location.origin);
   const isWindows = () => /Win/i.test((root.navigator.userAgentData && root.navigator.userAgentData.platform) || root.navigator.platform || root.navigator.userAgent || '');
 
+  const isAndroid = () => /Android/i.test((root.navigator.userAgentData && root.navigator.userAgentData.platform) || root.navigator.userAgent || '');
+
+  /** Команда для Termux: скачать архив сервера с сайта и запустить start-android.sh (again — уже скачан). */
+  function androidCommand(zip, again) {
+    const env = needsOriginEnv() ? 'CLAUDE_SERVER_ALLOWED_ORIGINS=' + root.location.origin + ' ' : '';
+    const run = env + 'bash claude-server/start-android.sh';
+    if (again) return run;
+    return 'pkg install -y curl unzip && curl -fsSLo claude-server.zip ' + zip + ' && unzip -oq claude-server.zip -d claude-server && ' + run;
+  }
+
   /** Команда запуска скачанного сервера; для чужого адреса страницы — с разрешением этого адреса. */
   function serverCommand(os) {
     if (!needsOriginEnv()) return 'npm start';
@@ -1257,7 +1282,8 @@
     retry.addEventListener('click', async () => {
       if (await checkServer()) MC.ui.toast(T.serverOk);
     });
-    const download = H('a', { class: 'b2 small', href: MC.page.rootPath() + 'claude-server.zip', download: 'claude-server.zip' }, icon('download'), T.download);
+    const zipUrl = MC.page.rootPath() + 'claude-server.zip';
+    const download = H('a', { class: 'b2 small', href: zipUrl, download: 'claude-server.zip' }, icon('download'), T.download);
     let step2;
     let step3;
     if (isRemotePage()) {
@@ -1285,16 +1311,62 @@
     }
     el.forbidden = H('p', { class: 'muted', hidden: true }, H('strong', null, '403 · '), T.forbidden[0], H('code', null, origin), T.forbidden[1], H('code', null, 'CLAUDE_SERVER_ALLOWED_ORIGINS=' + origin), '.');
     el.lna = H('p', { class: 'muted', hidden: true });
+    const desktop = H(
+      'div',
+      { class: 'assistant-device' },
+      H('p', null, T.offText),
+      H('ol', null, H('li', null, T.step1[0], H('a', { href: 'https://nodejs.org/', target: '_blank', rel: 'noopener noreferrer' }, T.step1[1]), T.step1[2], H('code', null, 'claude login')), step2, step3, H('li', null, T.step4)),
+      H('p', { class: 'muted' }, T.sameServer),
+      H('div', { class: 'actions' }, download)
+    );
+    // Сайт в интернете: тот же сервер можно запустить на Android-телефоне (Termux). На локальной копии курса — только компьютер.
+    let android = null;
+    let deviceSwitch = null;
+    if (isRemotePage()) {
+      const absZip = new URL(zipUrl, root.location.href).href;
+      const cmd = H('code', null, androidCommand(absZip, false));
+      const again = H('code', null, androidCommand(absZip, true));
+      android = H(
+        'div',
+        { class: 'assistant-device' },
+        H('p', null, T.andText),
+        H(
+          'ol',
+          null,
+          H('li', null, T.and1[0], H('a', { href: 'https://f-droid.org/packages/com.termux/', target: '_blank', rel: 'noopener noreferrer' }, T.and1[1]), T.and1[2]),
+          H('li', null, T.and2, H('div', { class: 'cmd' }, cmd, copyBtn(cmd))),
+          H('li', null, T.and3),
+          H('li', null, T.and4)
+        ),
+        H('p', { class: 'muted' }, T.andNote, again)
+      );
+      let dev = isAndroid() ? 'android' : 'desktop';
+      const show = () => {
+        desktop.hidden = dev !== 'desktop';
+        android.hidden = dev !== 'android';
+      };
+      const mk = (id, label) => {
+        const b = H('button', { type: 'button', 'aria-pressed': String(dev === id) }, label);
+        b.addEventListener('click', () => {
+          dev = id;
+          show();
+          deviceSwitch.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        });
+        return b;
+      };
+      deviceSwitch = H('div', { class: 'assistant-os assistant-dev', role: 'group' }, mk('desktop', T.device[0]), mk('android', T.device[1]));
+      show();
+    }
     return H(
       'div',
       { class: 'assistant-offline', hidden: true, role: 'status' },
       H('strong', null, T.offTitle),
-      H('p', null, T.offText),
-      H('ol', null, H('li', null, T.step1[0], H('a', { href: 'https://nodejs.org/', target: '_blank', rel: 'noopener noreferrer' }, T.step1[1]), T.step1[2], H('code', null, 'claude login')), step2, step3, H('li', null, T.step4)),
-      H('p', { class: 'muted' }, T.sameServer),
+      deviceSwitch,
+      desktop,
+      android,
       el.forbidden,
       el.lna,
-      H('div', { class: 'actions' }, download, retry)
+      H('div', { class: 'actions' }, retry)
     );
   }
 
