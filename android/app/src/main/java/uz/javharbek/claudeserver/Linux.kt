@@ -21,17 +21,9 @@ class Linux(private val ctx: Context) {
     val proot = File(libDir, "libproot.so")
     private val loader = File(libDir, "libproot-loader.so")
     private val loader32 = File(libDir, "libproot-loader32.so")
+    private val talloc = File(libDir, "libtalloc.so")
 
     private val marker get() = File(rootfs, ".claude-server-rootfs")
-    private val noSeccompFlag = File(ctx.filesDir, "proot-no-seccomp")
-
-    /**
-     * proot без ускорения через seccomp: медленнее, но на части ядер Android системные вызовы под seccomp
-     * отвечают ENOSYS. Включается сам, если apt в обычном режиме не работает, и запоминается.
-     */
-    var noSeccomp: Boolean
-        get() = noSeccompFlag.exists()
-        set(v) { if (v) noSeccompFlag.writeText("1\n") else noSeccompFlag.delete() }
 
     /**
      * Архитектура Ubuntu Base или null, если устройство не 64-битное. Берётся по родной архитектуре
@@ -48,7 +40,7 @@ class Linux(private val ctx: Context) {
         }
     }
 
-    val hasProot get() = proot.exists() && loader.exists()
+    val hasProot get() = proot.exists() && loader.exists() && talloc.exists()
     val hasRootfs get() = marker.exists()
     val hasNode get() = File(rootfs, "usr/bin/node").exists()
     val hasClaude get() = exists(File(rootfs, "root/.local/bin/claude"))
@@ -98,10 +90,11 @@ class Linux(private val ctx: Context) {
             val e = pb.environment()
             e.clear()
             e["PATH"] = "/system/bin"
+            // libtalloc.so лежит рядом с proot в nativeLibraryDir.
+            e["LD_LIBRARY_PATH"] = libDir.path
             e["PROOT_TMP_DIR"] = tmp.path
             e["PROOT_LOADER"] = loader.path
             if (loader32.exists()) e["PROOT_LOADER_32"] = loader32.path
-            if (noSeccomp) e["PROOT_NO_SECCOMP"] = "1"
         }
     }
 

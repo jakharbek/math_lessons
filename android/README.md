@@ -22,7 +22,7 @@
 ## Как устроено
 
 Claude Code собирается только для Linux с glibc, поэтому приложение держит внутри себя Ubuntu и запускает её
-через [proot](https://github.com/green-green-avk/proot) — без root и без Termux.
+через [proot](https://github.com/termux/proot) — без root и без Termux.
 
 | Файл | Что делает |
 |---|---|
@@ -32,9 +32,10 @@ Claude Code собирается только для Linux с glibc, поэто�
 | `ServerService.kt` | служба переднего плана (`specialUse`), wake lock, уведомление с «Остановить» |
 | `MainActivity.kt` | один экран: состояние, три шага, вход по ссылке и коду, журнал |
 
-* proot — готовая сборка [build-proot-android](https://github.com/green-green-avk/build-proot-android)
-  (её использует AnotherTerm): статически с talloc, зависит только от libc Android. `tools/fetch-proot.sh` скачивает
-  её и сверяет SHA-256; файлы кладутся в `jniLibs` как `libproot.so`, `libproot-loader.so`, `libproot-loader32.so`,
+* proot — сборка Termux (пакеты `proot` и `libtalloc` с packages.termux.dev, как у proot-distro): в ней обработка
+  seccomp-фильтра приложений Android (на x86_64 он запрещает старые вызовы `mkdir`, `dup2` — proot подменяет их).
+  `tools/fetch-proot.sh` проверяет цепочку InRelease → Packages → .deb по SHA-256, кладёт файлы в `jniLibs` как
+  `libproot.so`, `libproot-loader.so`, `libproot-loader32.so`, `libtalloc.so` (ссылку на talloc правит `patchelf`),
   потому что Android 10+ разрешает приложениям запускать программы только из `nativeLibraryDir`
   (`useLegacyPackaging = true` — библиотеки распаковываются при установке).
 * `server.js` берётся из `../claude-server/server.js` при сборке (задача `copyServer`) и копируется в Ubuntu при

@@ -209,17 +209,7 @@ object Hub {
                 step(s(R.string.prog_packages), apt)
             } catch (e: UserError) {
                 diagnose()
-                if (linux.noSeccomp) throw e
-                // Второй заход — proot без seccomp: на части ядер Android с ним ломаются системные вызовы.
-                log("» proot: PROOT_NO_SECCOMP=1")
-                linux.noSeccomp = true
-                try {
-                    step(s(R.string.prog_packages), apt)
-                } catch (e2: UserError) {
-                    diagnose()
-                    linux.noSeccomp = false
-                    throw e2
-                }
+                throw e
             }
         }
         if (!linux.hasClaude) {
@@ -251,7 +241,7 @@ object Hub {
 
     /** Сведения для журнала, когда шаг установки не удался: что видит Ubuntu внутри proot. */
     private fun diagnose() {
-        log("» diagnostics (proot no-seccomp=${linux.noSeccomp})")
+        log("» diagnostics")
         val script = """
             uname -a; id
             ls -ld /var/lib/apt/lists /var/lib/apt/lists/partial /var/cache/apt/archives/partial
