@@ -1,0 +1,106 @@
+# Android-приложение claude-server (android/): сборка proot, APK и проверка в эмуляторе.
+# Готовый APK публикует pages.yml (claude-server.apk на сайте); здесь — проверка каждой правки.
+name: android
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'claude-server/server.js', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'claude-server/server.js', '.github/workflows/android.yml']
+  workflow_dispatch:
+  # pages.yml вызывает эту сборку и кладёт APK на сайт (без эмулятора: он уже прошёл на PR)
+  workflow_call:
+    inputs:
+      emulator:
+        type: string
+        default: 'yes'
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: proot для APK
+        run: |
+          sudo apt-get install -y --no-install-recommends patchelf
+          bash android/tools/fetch-proot.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Ключ подписи (если задан в секретах)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Секрета ANDROID_KEYSTORE_BASE64 нет — релиз подписан отладочным ключом"
+          fi
+      - name: Собрать APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease lintRelease || { cat app/build/reports/lint-results-release.txt 2>/dev/null; exit 1; }
+          cat app/build/reports/lint-results-release.txt 2>/dev/null || true
+          ls -la app/build/outputs/apk/*/
+          unzip -l app/build/outputs/apk/release/app-release.apk | grep -E 'lib/|assets/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint
+          path: android/app/build/reports/lint-results-release.html
+          if-no-files-found: ignore
+
+  emulator:
+    needs: apk
+    if: ${{ inputs.emulator != 'no' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Установка и запуск сервера в эмуляторе (Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disk-size: 6000M
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash android/tools/emulator-test.sh apk/debug/app-debug.apk emulator-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: emulator-out
