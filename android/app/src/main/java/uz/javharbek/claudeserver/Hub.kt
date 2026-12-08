@@ -203,11 +203,24 @@ object Hub {
 
         if (!linux.hasNode) {
             progress(s(R.string.prog_packages))
-            step(
-                s(R.string.prog_packages),
-                "set -e; export DEBIAN_FRONTEND=noninteractive; apt-get update; " +
-                    "apt-get install -y --no-install-recommends nodejs curl ca-certificates",
-            )
+            val apt = "set -e; export DEBIAN_FRONTEND=noninteractive; apt-get update; " +
+                "apt-get install -y --no-install-recommends nodejs curl ca-certificates"
+            try {
+                step(s(R.string.prog_packages), apt)
+            } catch (e: UserError) {
+                diagnose()
+                if (linux.noSeccomp) throw e
+                // Второй заход — proot без seccomp: на части ядер Android с ним ломаются системные вызовы.
+                log("» proot: PROOT_NO_SECCOMP=1")
+                linux.noSeccomp = true
+                try {
+                    step(s(R.string.prog_packages), apt)
+                } catch (e2: UserError) {
+                    diagnose()
+                    linux.noSeccomp = false
+                    throw e2
+                }
+            }
         }
         if (!linux.hasClaude) {
             progress(s(R.string.prog_claude))
@@ -234,6 +247,31 @@ object Hub {
         val dest = File(linux.rootfs, "opt/claude-server/server.js")
         dest.parentFile?.mkdirs()
         app.assets.open("claude-server/server.js").use { input -> dest.outputStream().use { input.copyTo(it) } }
+    }
+
+    /** Сведения для журнала, когда шаг установки не удался: что видит Ubuntu внутри proot. */
+    private fun diagnose() {
+        log("» diagnostics (proot no-seccomp=${linux.noSeccomp})")
+        val script = """
+            uname -a; id
+            ls -ld /var/lib/apt/lists /var/lib/apt/lists/partial /var/cache/apt/archives/partial
+            stat -c '%n %a %u:%g %F' /var/lib/apt/lists/partial && echo stat-ok
+            test -w /var/lib/apt/lists/partial && echo test-w-ok
+            mkdir -p /tmp/probe/a && echo mkdir-ok
+            chmod 700 /tmp/probe/a && echo chmod-ok
+            chown root:root /tmp/probe/a && echo chown-ok
+            touch /var/lib/apt/lists/partial/.probe && rm -f /var/lib/apt/lists/partial/.probe && echo write-ok
+            ls /tmp/probe >/dev/null && echo readdir-ok
+            rm -rf /tmp/probe
+            exit 0
+        """.trimIndent()
+        try {
+            val p = linux.command(script).start()
+            p.inputStream.bufferedReader().forEachLine { log("  $it") }
+            p.waitFor()
+        } catch (e: Exception) {
+            log("  diagnostics failed: $e")
+        }
     }
 
     /** Команда внутри Ubuntu с выводом в журнал; ненулевой код — понятная ошибка. */

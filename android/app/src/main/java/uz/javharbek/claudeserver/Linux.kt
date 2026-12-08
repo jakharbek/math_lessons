@@ -23,6 +23,15 @@ class Linux(private val ctx: Context) {
     private val loader32 = File(libDir, "libproot-loader32.so")
 
     private val marker get() = File(rootfs, ".claude-server-rootfs")
+    private val noSeccompFlag = File(ctx.filesDir, "proot-no-seccomp")
+
+    /**
+     * proot без ускорения через seccomp: медленнее, но на части ядер Android системные вызовы под seccomp
+     * отвечают ENOSYS. Включается сам, если apt в обычном режиме не работает, и запоминается.
+     */
+    var noSeccomp: Boolean
+        get() = noSeccompFlag.exists()
+        set(v) { if (v) noSeccompFlag.writeText("1\n") else noSeccompFlag.delete() }
 
     /**
      * Архитектура Ubuntu Base или null, если устройство не 64-битное. Берётся по родной архитектуре
@@ -92,6 +101,7 @@ class Linux(private val ctx: Context) {
             e["PROOT_TMP_DIR"] = tmp.path
             e["PROOT_LOADER"] = loader.path
             if (loader32.exists()) e["PROOT_LOADER_32"] = loader32.path
+            if (noSeccomp) e["PROOT_NO_SECCOMP"] = "1"
         }
     }
 

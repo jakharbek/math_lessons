@@ -17,7 +17,10 @@ ok=0
 for i in $(seq 1 120); do # до 40 минут
   sleep 20
   if curl -fsS --max-time 3 http://127.0.0.1:8137/health >"$OUT/health.json" 2>/dev/null; then ok=1; break; fi
-  echo "[$((i * 20)) s] $(adb logcat -d -s ClaudeServer:I | tail -n 1)"
+  last=$(adb logcat -d -s ClaudeServer:I | tail -n 1)
+  echo "[$((i * 20)) s] $last"
+  # Шаг установки не удался — ждать дальше незачем.
+  case "$last" in *"✗ "*) break ;; esac
 done
 
 adb exec-out screencap -p >"$OUT/screen.png" || true
@@ -26,7 +29,7 @@ adb logcat -d >"$OUT/logcat.txt" || true
 
 if [ "$ok" != 1 ]; then
   echo "::error::Сервер в эмуляторе не ответил на /health"
-  tail -n 80 "$OUT/claude-server.log"
+  tail -n 150 "$OUT/claude-server.log"
   exit 1
 fi
 echo "health: $(cat "$OUT/health.json")"
