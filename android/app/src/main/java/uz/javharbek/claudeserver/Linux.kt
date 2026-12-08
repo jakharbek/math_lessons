@@ -24,11 +24,19 @@ class Linux(private val ctx: Context) {
 
     private val marker get() = File(rootfs, ".claude-server-rootfs")
 
-    /** Архитектура Ubuntu Base для этого телефона или null, если телефон не 64-битный. */
-    val ubuntuArch: String? = when {
-        Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a") -> "arm64"
-        Build.SUPPORTED_64_BIT_ABIS.contains("x86_64") -> "amd64"
-        else -> null
+    /**
+     * Архитектура Ubuntu Base или null, если устройство не 64-битное. Берётся по родной архитектуре
+     * процесса (её же выбрал установщик для libproot.so): эмулятор x86_64 перечисляет в
+     * SUPPORTED_64_BIT_ABIS ещё и arm64-v8a (трансляция), но proot не запускает чужие программы.
+     */
+    val ubuntuArch: String? = when (System.getProperty("os.arch")) {
+        "aarch64", "arm64" -> "arm64"
+        "x86_64", "amd64" -> "amd64"
+        else -> when (Build.SUPPORTED_64_BIT_ABIS.firstOrNull()) {
+            "arm64-v8a" -> "arm64"
+            "x86_64" -> "amd64"
+            else -> null
+        }
     }
 
     val hasProot get() = proot.exists() && loader.exists()
