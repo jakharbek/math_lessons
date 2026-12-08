@@ -1,5 +1,6 @@
 package uz.javharbek.claudeserver
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.StatFs
 import android.util.Log
@@ -38,6 +39,7 @@ data class UiState(
  * Всё, что делает приложение: установка, вход, сервер. Живёт столько же, сколько процесс приложения, поэтому
  * работа не прерывается при повороте экрана или уходе из приложения (процесс держит ServerService).
  */
+@SuppressLint("StaticFieldLeak") // хранится только applicationContext — он живёт столько же, сколько процесс
 object Hub {
     const val PORT = 8137
     private const val TAG = "ClaudeServer"

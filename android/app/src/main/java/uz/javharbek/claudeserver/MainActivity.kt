@@ -6,7 +6,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -18,6 +17,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -105,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         battery.setOnClickListener { askIgnoreBattery() }
         update.setOnClickListener { Hub.updateClaude() }
         findViewById<View>(R.id.logToggle).setOnClickListener {
-            logBox.visibility = if (logBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            logBox.isVisible = !logBox.isVisible
         }
         findViewById<View>(R.id.copyLog).setOnClickListener { copy(Hub.log.value); toast(R.string.log_copied) }
         findViewById<View>(R.id.reset).setOnClickListener { confirmReset() }
@@ -123,7 +124,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Hub.refresh()
-        battery.visibility = if (ignoringBattery()) View.GONE else View.VISIBLE
+        battery.isVisible = !ignoringBattery()
     }
 
     private fun render(st: UiState) {
@@ -156,11 +157,11 @@ class MainActivity : AppCompatActivity() {
             Phase.RUNNING -> getString(R.string.det_running, Hub.PORT)
             Phase.CHECKING -> ""
         }
-        openCourse.visibility = if (st.phase == Phase.RUNNING) View.VISIBLE else View.GONE
+        openCourse.isVisible = st.phase == Phase.RUNNING
 
         val p = st.progress
-        progress.visibility = if (p != null) View.VISIBLE else View.GONE
-        progressText.visibility = if (st.progressText != null) View.VISIBLE else View.GONE
+        progress.isVisible = p != null
+        progressText.isVisible = st.progressText != null
         progressText.text = st.progressText
         if (p != null) {
             progress.isIndeterminate = p < 0
@@ -169,16 +170,16 @@ class MainActivity : AppCompatActivity() {
 
         // Шаг 1
         installInfo.text = if (st.installed) getString(R.string.install_done, st.claudeVersion ?: "") else getString(R.string.install_none)
-        install.visibility = if (st.installed) View.GONE else View.VISIBLE
+        install.isVisible = !st.installed
         install.isEnabled = !busy
-        update.visibility = if (st.installed) View.VISIBLE else View.GONE
+        update.isVisible = st.installed
         update.isEnabled = !busy && !Hub.serverRunning
 
         // Шаг 2
         loginInfo.text = getString(if (st.loggedIn) R.string.login_yes else R.string.login_no)
         login.text = getString(if (st.loggedIn) R.string.btn_relogin else R.string.btn_login)
         login.isEnabled = st.installed && !busy && !Hub.serverRunning
-        loginCard.visibility = if (st.loginActive) View.VISIBLE else View.GONE
+        loginCard.isVisible = st.loginActive
         loginHint.text = getString(if (st.loginUrl == null) R.string.login_wait else R.string.login_hint)
         openLogin.isEnabled = st.loginUrl != null
         copyLink.isEnabled = st.loginUrl != null
@@ -211,7 +212,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun open(url: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         } catch (_: Exception) {
             copy(url)
             toast(R.string.link_copied)
@@ -237,7 +238,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("BatteryLife") // приложение ставится с сайта, а не из Google Play; без этого сервер засыпает
     private fun askIgnoreBattery() {
         try {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()))
         } catch (_: Exception) {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }

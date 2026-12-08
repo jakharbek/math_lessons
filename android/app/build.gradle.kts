@@ -24,12 +24,12 @@ val copyServer by tasks.registering(Copy::class) {
 
 android {
     namespace = "uz.javharbek.claudeserver"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "uz.javharbek.claudeserver"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("APP_VERSION_NAME") ?: "1.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
@@ -60,6 +60,8 @@ android {
         textReport = true
         // Приложение ставится с сайта курса, а не из Google Play: правила магазина о батарее здесь не к месту.
         disable += setOf("BatteryLife")
+        // Версии библиотек обновляются осознанно, а не по каждому новому выпуску.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 
     compileOptions {
@@ -78,11 +80,11 @@ kotlin { jvmToolchain(17) }
 tasks.named("preBuild") { dependsOn(copyServer) }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.activity:activity-ktx:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    implementation("com.google.android.material:material:1.13.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.apache.commons:commons-compress:1.28.0")
 }

@@ -38,7 +38,7 @@ class ServerService : Service() {
         ServiceCompat.startForeground(this, NOTIF_ID, notification(Hub.state.value), type)
         wake = (getSystemService(POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "claudeserver:server")
-            .apply { setReferenceCounted(false); acquire() }
+            .apply { setReferenceCounted(false); acquire(WAKE_MS) }
         scope.launch {
             Hub.state.collect { st ->
                 getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(st))
@@ -52,6 +52,7 @@ class ServerService : Service() {
                     stopSelf()
                     break
                 }
+                wake?.acquire(WAKE_MS) // продлеваем, пока есть работа
                 delay(2000)
             }
         }
@@ -105,6 +106,7 @@ class ServerService : Service() {
     companion object {
         private const val CHANNEL = "server"
         private const val NOTIF_ID = 1
+        private const val WAKE_MS = 10 * 60 * 1000L
         private const val ACTION_STOP = "uz.javharbek.claudeserver.STOP"
 
         fun ensure(ctx: Context) {
