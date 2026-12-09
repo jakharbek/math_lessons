@@ -51,7 +51,8 @@
     document.head.appendChild(s);
   }
 
-  // 2) Библиотеки с CDN
+  // 2) Библиотеки с CDN и аналитика (analytics.js сам решает, включаться ли)
+  script(root + 'assets/js/analytics.js');
   var mcReady = false;
   var katexReady = false;
   function maybeFlushMath() {

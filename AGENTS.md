@@ -48,6 +48,7 @@
 │   ├── img/favicon.svg         # знак курса: парабола и касательная в минимуме
 │   └── js/
 │       ├── boot.js             # единственный скрипт страницы: тема, CDN, модули по порядку
+│       ├── analytics.js        # Google Analytics 4: GA_ID; включается только на сайте курса (не локально, не при DNT/GPC, не после ?analytics=off), без рекламных cookie; boot.js грузит сам, презентации — строкой в <head>
 │       ├── core.js             # MC.h/svg, bus, storage, progress, math (KaTeX), theme, ui, util; языки: MC.lang, MC.i18n, MC.T
 │       ├── course.js           # ПРОГРАММА КУРСА: части, уроки, статусы, цели (+ переводы en/uz) — источник истины
 │       ├── page.js             # каркас урока: шапка, оглавление, нумерация, тесты, конец урока; MC.widget
