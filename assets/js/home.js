@@ -193,7 +193,13 @@
     // часть-разбор учебника (p.book): без поиска и фильтра — оглавление книги, как у автора; иначе — список уроков
     const bookOrList = (p, ls, query) => {
       const toc = p.book && MC.lang === 'ru' && !query && filter === 'all' ? MC.page.bookToc(p.book, { root: MC.page.rootPath(), openAll: true }) : null;
-      return toc || H('ol', { class: 'lessons' }, ls.map((l) => row(l, query)));
+      if (!toc) return H('ol', { class: 'lessons' }, ls.map((l) => row(l, query)));
+      // каталог презентаций с озвучкой по этой книге — ссылкой над оглавлением
+      const pres = MC.presentations ? MC.presentations.list.filter((x) => x.book === p.book) : [];
+      if (!pres.length) return toc;
+      const cat = H('a', { class: 'pres-cat', href: MC.page.rootPath() + 'presentations/' + p.book + '/index.html' },
+        MC.ui.icon('presentation'), H('span', null, T.bookPresentations), H('span', { class: 'n' }, String(pres.length)), MC.ui.icon('arrow', 'go'));
+      return H('div', null, cat, toc);
     };
 
     const render = () => {

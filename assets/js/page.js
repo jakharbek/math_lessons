@@ -442,9 +442,13 @@
         const tag = l
           ? H('span', { class: 'bt-tag on' }, isCur && p.lesson === cur ? B.here : B.lesson(l.id))
           : H('span', { class: 'bt-tag' }, p.lesson ? B.lesson(p.lesson.id) + ' · ' + B.soon : B.soon);
+        // значок презентации с озвучкой (MC.presentations) — у подпараграфа и у параграфа, если они есть
+        const pres = (sub) => (MC.presentations ? MC.presentations.tocMark(bookId, c.n, p.n, sub) : null);
         const subs = (p.subs || []).map((x, i, arr) => {
           const text = x.title + ' (' + x.page + ')' + (i < arr.length - 1 ? '. ' : '.');
-          return l && x.anchor ? H('a', { href: href(l, x.anchor) }, text) : H('span', null, text);
+          const mark = pres(x.title);
+          const link = l && x.anchor ? H('a', { href: href(l, x.anchor) }, text) : H('span', null, text);
+          return mark ? H('span', { class: 'bt-sub' }, link, mark) : link;
         });
         const extras = p.extras.filter(ready).map((e) => H('p', { class: 'bt-extra' }, B.more + ' ',
           H('a', { href: href(e) }, B.lesson(e.id) + ' «' + e.title + '»'), cur === e ? ' · ' + B.here : ''));
@@ -452,7 +456,7 @@
           H('div', { class: 'bt-row' },
             l ? H('a', { class: 'bt-ptitle', href: href(l) }, title) : H('span', { class: 'bt-ptitle' }, title),
             H('span', { class: 'bt-dots', 'aria-hidden': 'true' }),
-            H('span', { class: 'bt-page' }, String(p.page)), tag),
+            H('span', { class: 'bt-page' }, String(p.page)), tag, pres(null)),
           subs.length ? H('p', { class: 'bt-subs' }, ...subs) : null,
           ...extras);
       });
