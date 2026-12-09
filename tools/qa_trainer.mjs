@@ -400,17 +400,27 @@ try {
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 3);
   const now3 = await rowVals();
   assert.deepEqual(now3[0], was2[0], 'верхнее звено на месте');
-  assert.deepEqual(now3[1], ['', ''], 'новое пустое звено — над нижним');
-  assert.deepEqual(now3[2], was2[1], 'нижнее звено (через x) осталось нижним');
-  assert.match(await page.textContent(chain + ' .tr-crow >> nth=2'), /v/);
+  assert.deepEqual(now3[1], was2[1], 'прежнее нижнее звено на своём месте, с той же буквой');
+  assert.deepEqual(now3[2], ['', ''], 'новое пустое звено — после последнего');
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelectorAll('#tr-panel-chain .tr-crow')[2].querySelector('.tr-field')), true, 'курсор — в новом звене');
   await page.waitForTimeout(300);
-  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tr-panel-chain .tr-crow')[2].querySelectorAll('.tr-mark')].map((m) => m.dataset.s).filter((s) => s === 'bad' || s === 'parse')), [], 'у нижнего звена нет ошибки');
+  assert.match(await page.textContent(chain + ' .tr-crow >> nth=1'), /Теперь это звено не нижнее: запишите его через v/, 'прежнее нижнее звено объясняет, что теперь оно внутреннее');
   await page.click(chain + ' button:has-text("Убрать нижнее звено")');
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
-  assert.deepEqual(await rowVals(), was2, 'убрано пустое звено — цепочка как была');
+  assert.deepEqual(await rowVals(), was2, 'убрано новое пустое звено — цепочка как была');
   assert.equal(await page.getAttribute(chain + ' .tr-compose', 'data-s'), 'ok');
-  ok('звенья добавляются (новое — над нижним, введённое не сдвигается в чужое поле) и убираются');
-  // «Создать все звенья для заполнения»: собранная цепочка не меняется; неполная — дополняется пустыми звеньями над нижним
+  assert.equal(await page.locator('.tr-undo').count(), 0, 'пустое звено убирается без «Отменить»');
+  // заполненное нижнее звено можно вернуть
+  await page.click(chain + ' button:has-text("Добавить звено")');
+  await linkIn(2).fill('x');
+  await page.click(chain + ' button:has-text("Убрать нижнее звено")');
+  assert.equal(await page.locator(chain + ' .tr-crow').count(), 2);
+  await page.click('.tr-undo');
+  assert.deepEqual((await rowVals())[2], ['x', ''], '«Отменить» вернуло убранное звено');
+  await page.click(chain + ' button:has-text("Убрать нижнее звено")');
+  assert.deepEqual(await rowVals(), was2);
+  ok('звенья добавляются после последнего (введённое на месте, буквы те же) и убираются снизу, с «Отменить»');
+  // «Создать все звенья для заполнения»: собранная цепочка не меняется; неполная — дополняется пустыми звеньями внизу
   assert.match(await page.textContent(chain + ' .tr-scaffold'), /Создать все звенья для заполнения/);
   const scBox = await page.locator(chain + ' .tr-scaffold').boundingBox();
   const firstRow = await page.locator(chain + ' .tr-crow').first().boundingBox();
@@ -424,7 +434,7 @@ try {
   await page.click(chain + ' .tr-scaffold');
   assert.equal(await page.getAttribute(chain + ' .tr-scaffold-note', 'data-s'), 'done');
   assert.match(await page.textContent(chain + ' .tr-scaffold-note'), /3 звена/);
-  assert.deepEqual(await rowVals(), [['', ''], ['', ''], was2[1]], 'три звена: новое пустое — над нижним, нижнее на месте');
+  assert.deepEqual(await rowVals(), [['', ''], was2[1], ['', '']], 'три звена: новое пустое — внизу, введённое на месте');
   assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#tr-panel-chain .tr-crow .tr-field')), true, 'курсор — в первом пустом поле');
   await page.click(chain + ' .tr-scaffold');
   assert.equal(await page.getAttribute(chain + ' .tr-scaffold-note', 'data-s'), 'same');

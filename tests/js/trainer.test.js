@@ -1126,41 +1126,77 @@ test('печать серии: решённым — разбор, нерешён
   function words(v) { return JSON.stringify(v); }
 });
 
-test('«Добавить звено» в «Шаблоне»: новое звено встаёт над нижним, введённое остаётся на месте', () => {
+test('«Добавить звено» в «Шаблоне»: новое звено встаёт после последнего, введённое остаётся на месте', () => {
   const p = bankBy('l1-power-linear');
-  // как на скриншоте: верхнее звено пустое, нижнее (через переменную дифференцирования) заполнено верно
   const links = [{ e: '', d: '' }, { e: '3x+1', d: '3' }];
   const help = { h: { 0: 1, 1: 2 }, a: { 1: 1 } };
-  const before = T.checkChain(p, links, 'ru');
-  assert.deepEqual([before.rows[1].link.status, before.rows[1].der.status], ['ok', 'ok']);
+  const rows2 = T.chainRows(p, 2);
 
-  assert.equal(T.guidedAddLink(links, help), 1, 'новое звено — над нижним');
-  assert.deepEqual(links, [{ e: '', d: '' }, { e: '', d: '' }, { e: '3x+1', d: '3' }]);
-  assert.deepEqual(help, { h: { 0: 1, 2: 2 }, a: { 2: 1 } }, 'учёт помощи сдвинулся вместе со звеном');
-  const after = T.checkChain(p, links, 'ru');
-  assert.deepEqual([after.rows[2].link.status, after.rows[2].der.status], ['ok', 'ok'], 'нижнее звено по-прежнему верно');
-  assert.equal(after.rows[2].in, p.wrt);
+  assert.equal(T.guidedAddLink(links, help), 2, 'новое звено — последнее');
+  assert.deepEqual(links, [{ e: '', d: '' }, { e: '3x+1', d: '3' }, { e: '', d: '' }]);
+  assert.deepEqual(help, { h: { 0: 1, 1: 2 }, a: { 1: 1 } }, 'учёт помощи остался у тех же звеньев');
+  const rows3 = T.chainRows(p, 3);
+  assert.deepEqual(rows3.slice(0, 2).map((r) => r.out), rows2.map((r) => r.out), 'буквы слева у прежних звеньев не меняются');
+  assert.equal(rows3[2].in, p.wrt, 'новое звено — нижнее: через переменную дифференцирования');
+  assert.equal(rows3[1].in, rows3[2].out, 'прежнее нижнее звено — внутреннее: через букву нового звена');
 
-  // цепочку можно дописать до верной: u^5, u = v, v = 3x+1
+  // прежнее нижнее звено записано через x — тренажёр объясняет, что теперь оно внутреннее (на трёх языках)
+  for (const L of LANGS) {
+    const r = T.checkChain(p, links, L);
+    assert.equal(r.rows[1].link.status, 'parse');
+    assert.equal(r.rows[1].link.msg, T.STR[L].work.innerNow(p.wrt, rows3[1].in), L);
+  }
+  // звено ниже уже заполнено — обычное «не та переменная»
+  const filledBelow = [{ e: 'u^5', d: '' }, { e: '3x+1', d: '' }, { e: 'x', d: '' }];
+  assert.equal(T.checkChain(p, filledBelow, 'ru').rows[1].link.msg, T.STR.ru.work.wrongVar('x', 'v'));
+
+  // цепочку можно дописать до верной так, как ученик и задумал: u^5, u = 3v+1, v = x
   links[0] = { e: 'u^5', d: '5u^4' };
-  links[1] = { e: 'v', d: '1' };
+  links[1] = { e: '3v+1', d: '3' };
+  links[2] = { e: 'x', d: '1' };
   assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok');
 
-  // «Убрать нижнее звено» сразу после добавления — отмена: убирается пустое звено над нижним
-  const l2 = [{ e: 'u^5', d: '' }, { e: '', d: '' }, { e: '3x+1', d: '3' }];
-  const h2 = { h: { 2: 1 }, a: { 1: 1 } };
-  assert.equal(T.guidedRemoveLink(l2, h2), 1);
+  // «Убрать нижнее звено» — всегда последнее; сразу после добавления это отмена
+  const l2 = [{ e: 'u^5', d: '' }, { e: '3x+1', d: '3' }, { e: '', d: '' }];
+  const h2 = { h: { 0: 1, 2: 1 }, a: { 2: 1 } };
+  assert.equal(T.guidedRemoveLink(l2, h2), 2);
   assert.deepEqual(l2, [{ e: 'u^5', d: '' }, { e: '3x+1', d: '3' }]);
-  assert.deepEqual(h2, { h: { 1: 1 }, a: {} });
+  assert.deepEqual(h2, { h: { 0: 1 }, a: {} }, 'учёт помощи убранного звена отброшен');
+  assert.equal(T.checkChain(p, l2, 'ru').rows[1].link.status, 'ok', 'звено снова нижнее и верно');
   assert.equal(T.guidedRemoveLink(l2, h2), -1, 'меньше двух звеньев не бывает');
-  // звено над нижним заполнено — убирается нижнее, как написано на кнопке
-  const l3 = [{ e: 'u^5', d: '' }, { e: 'v', d: '' }, { e: '3x+1', d: '' }];
-  assert.equal(T.guidedRemoveLink(l3, null), 2);
-  assert.equal(l3.length, 2);
+  // после удаления в нижнем звене осталась буква — понятное сообщение
+  for (const L of LANGS) {
+    const r = T.checkChain(p, [{ e: 'u^5', d: '' }, { e: '3v+1', d: '' }], L);
+    assert.equal(r.rows[1].link.msg, T.STR[L].work.bottomVar('v', p.wrt), L);
+  }
   // не больше MAX_LINKS
   const l4 = Array.from({ length: T.MAX_LINKS }, () => ({ e: '', d: '' }));
   assert.equal(T.guidedAddLink(l4, null), -1);
   assert.equal(l4.length, T.MAX_LINKS);
+});
+
+test('«Добавить звено»: подсказки, «Заполнить» и проверки звеньев работают с новой цепочкой', () => {
+  // L = ln(1+e^(−3w)): ученик записал два звена, затем добавил третье
+  const p = bankBy('l3-logistic-loss');
+  const links = [{ e: 'ln(u)', d: '1/u' }, { e: '1+e^(-3w)', d: '-3e^(-3w)' }];
+  assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok');
+  T.guidedAddLink(links, null);
+  // «Заполнить» строит звенья под цепочку из трёх: верхнее ученика остаётся, прежнее нижнее — через v
+  const sol = T.guidedSolve(p, links, 'ru');
+  assert.equal(sol.links[0].e, 'ln(u)');
+  const fixed = sol.links.map((l) => ({ e: l.e, d: l.d }));
+  assert.equal(T.checkChain(p, fixed, 'ru').compose.status, 'ok');
+  for (const k of [1, 2]) {
+    for (const f of ['e', 'd']) {
+      const a = T.guidedFieldAnswer(p, links, k, f, 'ru');
+      assert.equal(a.status, 'ok', 'звено ' + (k + 1) + ' ' + f);
+    }
+  }
+  // проверка недопустимых звеньев указывает на прежнее нижнее звено и объясняет почему
+  const audit = T.chainAudit(p, links, 'guided', 'ru');
+  assert.equal(audit.bad.status, 'bad');
+  assert.equal(audit.bad.items[1].status, 'bad');
+  assert.equal(audit.bad.items[1].msg, T.STR.ru.work.innerNow('w', 'v'));
 });
 
 test('«Создать все звенья для заполнения» в «Шаблоне»: столько звеньев, сколько в разложении; введённое на месте', () => {
@@ -1175,7 +1211,7 @@ test('«Создать все звенья для заполнения» в «Ш
   let r = T.guidedScaffold(p, empty, null);
   assert.deepEqual([r.status, r.n, r.added, r.total], ['done', 3, 1, 3]);
   assert.ok(empty.every((l) => !l.e && !l.d), 'звенья пустые — тренажёр ничего не заполняет');
-  assert.equal(empty[2], keepRef, 'звенья — те же объекты (журналы помощи у них сохраняются)');
+  assert.equal(empty[1], keepRef, 'звенья — те же объекты на тех же местах (журналы помощи у них сохраняются)');
   // повторное нажатие — ничего не меняет
   r = T.guidedScaffold(p, empty, null);
   assert.deepEqual([r.status, r.added, r.removed], ['same', 0, 0]);
@@ -1187,24 +1223,38 @@ test('«Создать все звенья для заполнения» в «Ш
   const help = { h: { 1: 2 }, a: {} };
   r = T.guidedScaffold(p, links, help);
   assert.equal(r.status, 'done');
-  assert.deepEqual(links, [{ e: top.e, d: top.d }, { e: '', d: '' }, { e: bottom.e, d: bottom.d }], 'новое звено — над нижним');
-  assert.deepEqual(help.h, { 2: 2 }, 'учёт помощи сдвинулся со звеном');
+  assert.deepEqual(links, [{ e: top.e, d: top.d }, { e: bottom.e, d: bottom.d }, { e: '', d: '' }], 'новое звено — после последнего, как «Добавить звено»');
+  assert.deepEqual(help.h, { 1: 2 }, 'учёт помощи — у того же звена');
   const chk = T.checkChain(p, links, 'ru');
-  assert.deepEqual([chk.rows[0].link.status, chk.rows[2].link.status, chk.rows[2].der.status], ['ok', 'ok', 'ok'], 'введённые звенья остались верными');
-  // дописали среднее — цепочка собирается
+  assert.equal(chk.rows[0].link.status, 'ok', 'верхнее звено осталось верным');
+  assert.equal(chk.rows[1].link.msg, T.STR.ru.work.innerNow(p.wrt, chk.rows[1].in), 'прежнее нижнее — теперь внутреннее');
+  // ученик дописал звенья по разложению — цепочка собирается
   links[1] = { e: ans.links[1].e, d: ans.links[1].d };
+  links[2] = { e: bottom.e, d: bottom.d };
   assert.equal(T.checkChain(p, links, 'ru').compose.status, 'ok');
+
+  // ученик заполняет сверху вниз: два верхних звена записаны, «Создать все звенья» добавляет пустое нижнее
+  const topDown = [{ e: top.e, d: top.d }, { e: ans.links[1].e, d: ans.links[1].d }];
+  r = T.guidedScaffold(p, topDown, null);
+  assert.deepEqual([r.status, r.added, topDown.length], ['done', 1, 3]);
+  topDown[2].e = bottom.e;
+  topDown[2].d = bottom.d;
+  assert.equal(T.checkChain(p, topDown, 'ru').compose.status, 'ok', 'введённое сверху осталось верным на своих местах');
 
   // цепочка уже собирается (пусть и короче разложения) — не меняется
   const ans2 = T.chainAnswer(p, 2, 'ru');
   const short = ans2.links.map((l) => ({ e: l.e, d: l.d }));
   assert.equal(T.guidedScaffold(p, short, null).status, 'complete');
   assert.equal(short.length, 2);
-  // лишние пустые звенья над нижним убираются, заполненные — нет
-  const long = [{ e: top.e, d: '' }, { e: ans.links[1].e, d: '' }, { e: '', d: '' }, { e: '', d: '' }, { e: bottom.e, d: '' }];
+  // лишние пустые звенья внизу убираются, заполненные — нет
+  const long = [{ e: top.e, d: '' }, { e: ans.links[1].e, d: '' }, { e: bottom.e, d: '' }, { e: '', d: '' }, { e: '', d: '' }];
   r = T.guidedScaffold(p, long, null);
   assert.deepEqual([r.status, r.removed, long.length], ['done', 2, 3]);
   assert.equal(long[2].e, bottom.e);
+  // пустое звено в середине не убирается: иначе буквы звеньев ниже сдвинутся
+  const mid = [{ e: top.e, d: '' }, { e: '', d: '' }, { e: ans.links[1].e, d: '' }, { e: bottom.e, d: '' }];
+  r = T.guidedScaffold(p, mid, null);
+  assert.deepEqual([r.status, mid.length], ['extra', 4]);
   const full = [{ e: 'a', d: '' }, { e: 'b', d: '' }, { e: 'c', d: '' }, { e: 'd', d: '' }];
   r = T.guidedScaffold(p, full, null);
   assert.deepEqual([r.status, r.n, r.total], ['extra', 3, 4]);
