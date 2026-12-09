@@ -27,7 +27,7 @@
       href: 'presentations/kulikov/congruence/index.html',
       title: 'Конгруэнция: когда операцию можно перенести на классы',
       summary: 'Определение конгруэнции, контрпример «знак числа», теорема 1.9 с доказательством и ассоциированная операция; интерактивные таблицы классов и задачи.',
-      scenes: 8, minutes: 5, voice: 'Elena Pushkina',
+      scenes: 8, minutes: 5, voice: ['Ivan – The Educator', 'Elena Pushkina'],
       added: '2026-12-09',
     },
   ];
@@ -47,7 +47,7 @@
     back: 'К списку',
     separate: 'Открыть отдельно',
     close: 'Закрыть',
-    meta: (p) => [p.scenes ? MC.util.plural(p.scenes, 'сцена', 'сцены', 'сцен') : null, p.minutes ? '≈ ' + p.minutes + ' мин' : null, p.voice ? 'голос ' + p.voice : null].filter(Boolean).join(' · '),
+    meta: (p) => [p.scenes ? MC.util.plural(p.scenes, 'сцена', 'сцены', 'сцен') : null, p.minutes ? '≈ ' + p.minutes + ' мин' : null, p.voice ? ([].concat(p.voice).length > 1 ? 'голоса: ' : 'голос ') + [].concat(p.voice).join(', ') : null].filter(Boolean).join(' · '),
     pick: 'Выберите презентацию и нажмите «Смотреть».',
   };
 

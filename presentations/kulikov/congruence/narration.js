@@ -35,6 +35,8 @@ window.PRES_NARRATION = {
     ]
   },
   tracks: [
+    { id: "ivan", lang: "ru", voice: "Ivan – The Educator", voiceId: "1ikyXz7KIkVIgmGOM6QM", model: "eleven_v4", gender: "m", dir: "audio/ivan",
+      added: "2026-12-09", d: [15.15,16.77,13.48,14.11,13.17,17.4,12.59,20.69,20.61,13.87,18.44,13.17,16.27,17.95,13.48,16.2,9.4,14.29,9.87,20.04] },
     { id: "elena", lang: "ru", voice: "Elena Pushkina", voiceId: "UlxlGxGL1Zu2qEIO29z7", gender: "f", dir: "audio/elena",
       added: "2026-12-09", d: [15.4,17,13.6,14,13.4,17.8,12.6,20.8,21.1,14.4,18.5,13.5,16.5,18.3,13.2,16,9.7,14.8,10.3,20.2] }
   ]
