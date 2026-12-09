@@ -249,6 +249,16 @@
         ctxHelpHints: (l) => 'Ученик открыл подсказки к звеньям: ' + l + '.', ctxHelpAnswers: (l) => 'Ученик открыл ответы звеньев: ' + l + '.',
         title: 'Ход решения', toggle: 'Свернуть или развернуть ход решения',
         tabs: { chain: 'Цепочка', lines: 'По шагам', notes: 'Заметки' },
+        ruleHead: (x) => 'Правило звеньев: нижнее звено записывается через $' + x + '$, каждое звено выше — через букву звена под ним.',
+        ruleMore: 'Подробнее о правиле',
+        ruleVia: (a, b) => '$' + a + '$ через $' + b + '$',
+        ruleChain: (s) => 'Ваша цепочка сейчас: ' + s + '.',
+        ruleExample: (s) => 'Например: ' + s + '. Буквы звеньев вы выбираете сами.',
+        ruleWrt: (x) => '$' + x + '$ — переменная, по которой берём производную. Цепочка доходит до неё: в нижнем звене стоит сама $' + x + '$, а не буква.',
+        ruleConst: (list) => 'Остальные переменные (' + list + ') при этой производной постоянные: их можно оставлять в любом звене.',
+        ruleDer: (tex) => 'Производную звена берите по его собственной букве: $' + tex + '$, а не по переменной примера.',
+        ruleAdd: (x) => '«Добавить звено» ставит пустое звено в конец — оно становится нижним. Прежнее нижнее звено теперь внутреннее: перепишите его через букву нового звена, а в новом звене запишите эту букву через $' + x + '$. «Убрать нижнее звено» — наоборот: звено над ним становится нижним, и его нужно записать через $' + x + '$.',
+        ruleAddFree: 'Звенья связаны буквами, а не порядком записи: «Добавить звено» ставит пустое звено в конец, а цепочку тренажёр соберёт по буквам. Если убираете звено, проверьте, что его буквы не осталось в звене выше.',
         chainIntro: (first, last) => 'Разложите функцию на звенья: верхнее запишите через $' + first + '$, каждое следующее — через свою переменную, последнее — через $' + last + '$. Производную звена берите по его собственной переменной. Всё проверяется сразу, по мере ввода.',
         linkPh: (v) => 'выражение через ' + v, derPh: (v) => 'производная по ' + v,
         linkCol: 'Звено', derCol: 'Его производная',
@@ -751,6 +761,16 @@
         ctxHelpHints: (l) => 'The student opened hints for links: ' + l + '.', ctxHelpAnswers: (l) => 'The student opened answers for links: ' + l + '.',
         title: 'Working', toggle: 'Collapse or expand the working',
         tabs: { chain: 'Chain', lines: 'Step by step', notes: 'Notes' },
+        ruleHead: (x) => 'Link rule: the bottom link is written in terms of $' + x + '$, and each link above it in terms of the letter of the link below.',
+        ruleMore: 'More about the rule',
+        ruleVia: (a, b) => '$' + a + '$ in terms of $' + b + '$',
+        ruleChain: (s) => 'Your chain now: ' + s + '.',
+        ruleExample: (s) => 'For example: ' + s + '. You choose the letters of the links yourself.',
+        ruleWrt: (x) => '$' + x + '$ is the variable we differentiate with respect to. The chain ends at it: the bottom link contains $' + x + '$ itself, not a letter.',
+        ruleConst: (list) => 'The other variables (' + list + ') are constants for this derivative: they may stay in any link.',
+        ruleDer: (tex) => 'Differentiate each link with respect to its own letter: $' + tex + '$, not with respect to the variable of the example.',
+        ruleAdd: (x) => '“Add a link” puts an empty link at the end, and it becomes the bottom one. The former bottom link is now an inner one: rewrite it in terms of the letter of the new link, and in the new link write that letter in terms of $' + x + '$. “Remove the bottom link” works the other way: the link above becomes the bottom one and must be written in terms of $' + x + '$.',
+        ruleAddFree: 'Links are connected by their letters, not by the order you write them: “Add a link” puts an empty link at the end, and the page puts the chain together by the letters. If you remove a link, check that its letter is not left in the link above.',
         chainIntro: (first, last) => 'Split the function into links: write the top one in terms of $' + first + '$, each next one in terms of its own variable, and the last one in terms of $' + last + '$. Differentiate each link with respect to its own variable. Everything is checked as you type.',
         linkPh: (v) => 'expression in ' + v, derPh: (v) => 'derivative with respect to ' + v,
         linkCol: 'Link', derCol: 'Its derivative',
@@ -1253,6 +1273,16 @@
         ctxHelpHints: (l) => 'O‘quvchi bo‘g‘inlar maslahatlarini ochdi: ' + l + '.', ctxHelpAnswers: (l) => 'O‘quvchi bo‘g‘inlar javoblarini ochdi: ' + l + '.',
         title: 'Yechish jarayoni', toggle: 'Yechish jarayonini yig‘ish yoki ochish',
         tabs: { chain: 'Zanjir', lines: 'Qadamma-qadam', notes: 'Qaydlar' },
+        ruleHead: (x) => 'Bo‘g‘inlar qoidasi: pastki bo‘g‘in $' + x + '$ orqali, undan yuqoridagi har bir bo‘g‘in esa pastidagi bo‘g‘in harfi orqali yoziladi.',
+        ruleMore: 'Qoida haqida batafsil',
+        ruleVia: (a, b) => '$' + a + '$: $' + b + '$ orqali',
+        ruleChain: (s) => 'Hozirgi zanjiringiz: ' + s + '.',
+        ruleExample: (s) => 'Masalan: ' + s + '. Bo‘g‘in harflarini o‘zingiz tanlaysiz.',
+        ruleWrt: (x) => '$' + x + '$ — hosila olinayotgan o‘zgaruvchi. Zanjir unga yetib boradi: pastki bo‘g‘inda harf emas, $' + x + '$ ning o‘zi turadi.',
+        ruleConst: (list) => 'Qolgan o‘zgaruvchilar (' + list + ') bu hosilada o‘zgarmas: ularni istalgan bo‘g‘inda qoldirish mumkin.',
+        ruleDer: (tex) => 'Bo‘g‘in hosilasini uning o‘z harfi bo‘yicha oling: $' + tex + '$, misol o‘zgaruvchisi bo‘yicha emas.',
+        ruleAdd: (x) => '«Bo‘g‘in qo‘shish» bo‘sh bo‘g‘inni oxiriga qo‘yadi — u pastki bo‘g‘inga aylanadi. Avvalgi pastki bo‘g‘in endi ichki: uni yangi bo‘g‘in harfi orqali qayta yozing, yangi bo‘g‘inda esa shu harfni $' + x + '$ orqali yozing. «Pastki bo‘g‘inni olib tashlash» — aksincha: ustidagi bo‘g‘in pastki bo‘ladi va uni $' + x + '$ orqali yozish kerak.',
+        ruleAddFree: 'Bo‘g‘inlar yozilish tartibi bilan emas, harflari bilan bog‘langan: «Bo‘g‘in qo‘shish» bo‘sh bo‘g‘inni oxiriga qo‘yadi, mashq esa zanjirni harflar bo‘yicha yig‘adi. Bo‘g‘inni olib tashlasangiz, uning harfi yuqoridagi bo‘g‘inda qolmaganini tekshiring.',
         chainIntro: (first, last) => 'Funksiyani bo‘g‘inlarga ajrating: yuqorisini $' + first + '$ orqali, har bir keyingisini o‘z o‘zgaruvchisi orqali, oxirgisini $' + last + '$ orqali yozing. Har bir bo‘g‘in hosilasini uning o‘z o‘zgaruvchisi bo‘yicha oling. Hammasi yozish davomida darhol tekshiriladi.',
         linkPh: (v) => v + ' orqali ifoda', derPh: (v) => v + ' bo‘yicha hosila',
         linkCol: 'Bo‘g‘in', derCol: 'Uning hosilasi',
@@ -7278,6 +7308,39 @@
       return { el: box, buttons, refresh: () => render(false) };
     }
 
+    /**
+     * «Правило звеньев» у кнопок «Добавить звено» / «Убрать нижнее звено»: строка-напоминание (видна всегда) и под ней
+     * подробности — цепочка буквами этого примера, переменная дифференцирования, постоянные, производная звена и что
+     * происходит при добавлении и удалении звена. mode — 'guided' (буквы из chainRows) или 'free' (пример цепочки).
+     */
+    function ruleBox(mode) {
+      const box = H('details', { class: 'tr-rule' });
+      const others = p.fn.args.filter((a) => a !== p.wrt);
+      const d = others.length ? '\\partial ' : 'd';
+      function render(n) {
+        let pairs;
+        if (mode === 'guided') pairs = chainRows(p, Math.max(n, MIN_LINKS)).map((r) => [r.out, r.in]);
+        else {
+          const names = [p.fn.name].concat(chainNames(p, 3));
+          pairs = names.map((v, i) => [v, names[i + 1] || p.wrt]);
+        }
+        const via = pairs.map(([a, b]) => W.ruleVia(a, b)).join(', ');
+        const [a, b] = pairs[0];
+        const items = [
+          mode === 'guided' ? W.ruleChain(via) : W.ruleExample(via),
+          W.ruleWrt(p.wrt),
+          others.length ? W.ruleConst(others.map((v) => '$' + v + '$').join(', ')) : null,
+          W.ruleDer('\\dfrac{' + d + a + '}{' + d + b + '}'),
+          mode === 'guided' ? W.ruleAdd(p.wrt) : W.ruleAddFree,
+        ].filter(Boolean);
+        box.replaceChildren(
+          H('summary', null, icon('links'), mathText('span', { class: 'tr-rule-h' }, W.ruleHead(p.wrt)), H('span', { class: 'tr-rule-more' }, W.ruleMore)),
+          H('ul', { class: 'tr-rule-body' }, items.map((t) => mathText('li', null, t))),
+        );
+      }
+      return { el: box, render };
+    }
+
     function guidedChain() {
       const links = st.chain.links;
       const el = H('div', { class: 'tr-chain-guided' });
@@ -7287,6 +7350,7 @@
       const asm = H('div', { class: 'tr-asm', 'aria-live': 'polite' });
       const add = H('button', { type: 'button', class: 'tr-link' }, icon('plus'), W.addLink);
       const rem = H('button', { type: 'button', class: 'tr-link' }, icon('close'), W.removeLink);
+      const rule = ruleBox('guided');
       let cells = [];
       const refreshSoon = MC.util.debounce(refresh, 120);
       // учёт помощи на экране (view) и в сохранённом ходе (st.help) — по номерам звеньев: сдвигается вместе со звеньями
@@ -7489,6 +7553,7 @@
         const rows = chainRows(p, links.length);
         ans = chainAnswer(p, links.length, lang);
         intro.replaceChildren(mathText('span', null, W.chainIntro(rows[0].in, p.wrt)));
+        rule.render(links.length);
         const why = ans ? null : chainWhyNot(p);
         if (why) intro.append(' ', mathText('span', { class: 'tr-chelp-none' }, why === 'mixed' ? W.helpNone : why === 'deep' ? W.helpDeep(MAX_LINKS) : W.helpSingle));
         grid.replaceChildren(H('div', { class: 'tr-chain-hd', 'aria-hidden': 'true' }, H('span', null, W.linkCol), H('span', null, W.derCol)));
@@ -7682,7 +7747,7 @@
         return { status: r.status, text };
       }, 'guided', (k) => cells[k] && cells[k].li.focus());
       if (sc) grid.addEventListener('input', () => (sc.note.hidden = true));
-      el.append(...[intro, aiNote, sc && sc.el, grid, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm].filter(Boolean));
+      el.append(...[intro, aiNote, sc && sc.el, grid, rule.el, H('div', { class: 'tr-chain-tools' }, add, rem), compose, asm].filter(Boolean));
       build();
       return el;
     }
@@ -8028,7 +8093,9 @@
         return { status: r.status, text };
       }, 'free', (k) => cells[k] && (String(links[k].n || '').trim() ? cells[k].li : cells[k].nm).focus());
       if (sc) list.addEventListener('input', () => (sc.note.hidden = true));
-      el.append(...[intro, aiNote, sc && sc.el, empty, list, H('div', { class: 'tr-chain-tools' }, add, next, clear), alertBox, compose, asm].filter(Boolean));
+      const rule = ruleBox('free');
+      rule.render();
+      el.append(...[intro, aiNote, sc && sc.el, empty, list, rule.el, H('div', { class: 'tr-chain-tools' }, add, next, clear), alertBox, compose, asm].filter(Boolean));
       build();
       return el;
     }

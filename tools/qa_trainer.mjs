@@ -396,7 +396,23 @@ try {
   ok('цепочка верна: собранное произведение переносится в ответ (' + moved + ')');
   const rowVals = () => page.evaluate(() => [...document.querySelectorAll('#tr-panel-chain .tr-crow')].map((r) => [...r.querySelectorAll('.tr-field')].map((f) => f.value)));
   const was2 = await rowVals();
+  // «Правило звеньев» — у кнопок звеньев: строка видна всегда, подробности — по щелчку, цепочка — буквами примера
+  const ruleBox = await page.locator(chain + ' .tr-chain-guided .tr-rule').boundingBox();
+  const toolsBox = await page.locator(chain + ' .tr-chain-guided .tr-chain-tools').boundingBox();
+  assert.ok(ruleBox && toolsBox && ruleBox.y < toolsBox.y && toolsBox.y - (ruleBox.y + ruleBox.height) < 40, 'правило стоит прямо над «Добавить звено»');
+  assert.match(await page.textContent(chain + ' .tr-rule summary'), /Правило звеньев: нижнее звено записывается через x/);
+  assert.equal(await page.isVisible(chain + ' .tr-rule-body'), false);
+  await page.click(chain + ' .tr-rule summary');
+  // текст с формулами KaTeX — их TeX-исходником
+  const ruleText = () => page.evaluate((sel) => {
+    const el = document.querySelector(sel).cloneNode(true);
+    el.querySelectorAll('.katex').forEach((k) => k.replaceWith((k.querySelector('annotation') || k).textContent));
+    return el.textContent;
+  }, chain + ' .tr-rule-body');
+  assert.match(await ruleText(), /Ваша цепочка сейчас: f через u, u через x\./);
+  await page.click(chain + ' .tr-rule summary');
   await page.click(chain + ' button:has-text("Добавить звено")');
+  assert.match(await ruleText(), /f через u, u через v, v через x\./, 'правило показывает цепочку после добавления звена');
   assert.equal(await page.locator(chain + ' .tr-crow').count(), 3);
   const now3 = await rowVals();
   assert.deepEqual(now3[0], was2[0], 'верхнее звено на месте');
