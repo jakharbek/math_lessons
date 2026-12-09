@@ -41,11 +41,15 @@ test('реестр: at() находит презентацию ровно для
   assert.equal(presentations.placeLabel({ chapter: 3, paragraph: 1, sub: 'Конгруэнция' }), 'Гл. 3 › § 1 › Конгруэнция');
 });
 
-test('страница презентации: есть, субтитры и подсказки слайдов согласованы, озвучка — по числу фрагментов', () => {
+test('страница презентации: есть, субтитры и подсказки слайдов согласованы, озвучка — по числу фрагментов', async () => {
+  const { loadNarration, outputs } = await import(require('url').pathToFileURL(path.join(ROOT, 'tools', 'presentation_subs.mjs')).href);
   for (const p of presentations.list) {
     const html = read(p.href);
     const js = html.split('<script>').pop().split('</script>')[0];
-    const SEG = new Function(js.match(/const SEG=(\[[\s\S]*?\]\]\}\]);/)[0] + 'return SEG;')();
+    const dirP = path.join(ROOT, path.dirname(p.href));
+    const N = loadNarration(dirP);
+    assert.ok(html.includes('<script src="narration.js"></script>'), p.id + ': страница подключает narration.js');
+    const SEG = N.texts.ru;
     const SC = new Function(js.match(/const SC=\[[\s\S]*?\];/)[0] + 'return SC;')();
     const slides = html.split('<section class="slide').slice(1);
     assert.equal(SC.length, slides.length, p.id + ': сцен столько же, сколько слайдов');
@@ -60,10 +64,26 @@ test('страница презентации: есть, субтитры и п�
       }
       for (const st of steps) assert.ok(cued.has(st), p.id + ': шаг rv-' + st + ' слайда ' + sc + ' открывается подсказкой');
     });
-    const dir = path.join(ROOT, path.dirname(p.href), 'audio');
-    if (fs.existsSync(dir)) {
-      const mp3 = fs.readdirSync(dir).filter((f) => /^a\d\d\.mp3$/.test(f));
-      assert.equal(mp3.length, SEG.length, p.id + ': mp3 по одному на фрагмент');
+    // дорожки: у каждой — длительность на каждый фрагмент и, если папка есть, mp3 на каждый фрагмент
+    assert.ok(N.tracks.length >= 1, p.id + ': есть хотя бы одна дорожка');
+    assert.equal(new Set(N.tracks.map((t) => t.id)).size, N.tracks.length, p.id + ': id дорожек различны');
+    for (const t of N.tracks) {
+      assert.ok(N.texts[t.lang], p.id + ': у дорожки ' + t.id + ' есть текст на ' + t.lang);
+      assert.equal(N.texts[t.lang].length, SEG.length, p.id + ': фрагментов на ' + t.lang + ' столько же, сколько на ru');
+      assert.equal(t.d.length, SEG.length, p.id + ': длительности дорожки ' + t.id);
+      assert.ok(t.d.every((d) => d > 0), p.id + ': длительности положительны');
+      assert.ok(t.voice && t.voiceId, p.id + ': у дорожки ' + t.id + ' указан голос');
+      const dir = path.join(dirP, t.dir);
+      if (fs.existsSync(dir)) {
+        const mp3 = fs.readdirSync(dir).filter((f) => /^a\d\d\.mp3$/.test(f)).sort();
+        assert.deepEqual(mp3, Array.from(SEG, (s) => s.id + '.mp3'), p.id + ': mp3 дорожки ' + t.id + ' по одному на фрагмент');
+      }
+    }
+    assert.ok(!fs.readdirSync(path.join(dirP, 'audio')).some((f) => f.endsWith('.mp3')), p.id + ': mp3 лежат в папках дорожек');
+    // субтитры и текст для перегенерации/перевода актуальны (node tools/presentation_subs.mjs)
+    for (const [name, text] of Object.entries(outputs(dirP))) {
+      const f = path.join(dirP, 'subtitles', name);
+      assert.ok(fs.existsSync(f) && fs.readFileSync(f, 'utf8') === text, p.id + ': subtitles/' + name + ' актуален — запустите node tools/presentation_subs.mjs');
     }
   }
 });
