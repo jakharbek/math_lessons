@@ -39,6 +39,24 @@
       scenes: 14, minutes: 14, voice: 'Ivan – The Educator',
       added: '2026-12-09',
     },
+    {
+      id: 'kulikov-notation',
+      book: 'kulikov', chapter: 3, paragraph: 1, sub: 'Аддитивная и мультипликативная формы записи', pages: '80–81',
+      href: 'presentations/kulikov/notation/index.html',
+      title: 'Сложение и умножение — это язык',
+      summary: 'Плюс и точка — два способа записать любую операцию: словарь двух записей, таблицы остатков по модулю 5, множества, функции, законы и дистрибутивность, частые ловушки и живой «переводчик».',
+      scenes: 8, minutes: 4, voice: 'Ivan – The Educator',
+      added: '2026-12-09',
+    },
+    {
+      id: 'kulikov-notation-quotes',
+      book: 'kulikov', chapter: 3, paragraph: 1, sub: 'Аддитивная и мультипликативная формы записи', pages: '80–81',
+      href: 'presentations/kulikov/notation-quotes/index.html',
+      title: 'Аддитивная и мультипликативная записи по цитатам',
+      summary: 'Все 10 предложений подраздела по порядку: цитата дословно, что она означает и три примера — числа, векторы, остатки, множества и функции.',
+      scenes: 12, minutes: 11, voice: 'Ivan – The Educator',
+      added: '2026-12-09',
+    },
   ];
 
   // экран проектора со знаком «пуск» — значок презентации
