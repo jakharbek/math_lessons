@@ -27,6 +27,6 @@ window.PRES_NARRATION = {
   },
   tracks: [
     { id: "ivan", lang: "ru", voice: "Ivan – The Educator", voiceId: "1ikyXz7KIkVIgmGOM6QM", model: "eleven_v4", gender: "m", dir: "audio/ivan",
-      added: "2026-12-09", d: [20.7, 15.5, 15.9, 14.2, 16.0, 18.3, 16.5, 14.2, 15.0, 12.7, 18.0, 13.6, 14.1, 25.8] }
+      added: "2026-12-09", d: [17.9, 16.0, 15.2, 13.1, 14.6, 17.6, 16.0, 12.0, 16.1, 11.7, 18.4, 12.8, 13.5, 24.5] }
   ]
 };
