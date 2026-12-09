@@ -79,7 +79,7 @@ test('страница презентации: есть, субтитры и п�
         assert.deepEqual(mp3, Array.from(SEG, (s) => s.id + '.mp3'), p.id + ': mp3 дорожки ' + t.id + ' по одному на фрагмент');
       }
     }
-    assert.ok(!fs.readdirSync(path.join(dirP, 'audio')).some((f) => f.endsWith('.mp3')), p.id + ': mp3 лежат в папках дорожек');
+    if (fs.existsSync(path.join(dirP, 'audio'))) assert.ok(!fs.readdirSync(path.join(dirP, 'audio')).some((f) => f.endsWith('.mp3')), p.id + ': mp3 лежат в папках дорожек');
     // субтитры и текст для перегенерации/перевода актуальны (node tools/presentation_subs.mjs)
     for (const [name, text] of Object.entries(outputs(dirP))) {
       const f = path.join(dirP, 'subtitles', name);

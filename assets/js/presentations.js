@@ -30,6 +30,15 @@
       scenes: 8, minutes: 5, voice: ['Ivan – The Educator', 'Elena Pushkina'],
       added: '2026-12-09',
     },
+    {
+      id: 'kulikov-congruence-quotes',
+      book: 'kulikov', chapter: 3, paragraph: 1, sub: 'Конгруэнция', pages: '81–82',
+      href: 'presentations/kulikov/congruence-quotes/index.html',
+      title: 'Конгруэнция по цитатам: каждое предложение книги',
+      summary: 'Все 12 предложений подраздела по порядку: цитата дословно, что она означает и три примера — остатки по модулю 3, знаки чисел, слова и их длины.',
+      scenes: 14, minutes: 14, voice: 'Ivan – The Educator',
+      added: '2026-12-09',
+    },
   ];
 
   // экран проектора со знаком «пуск» — значок презентации
