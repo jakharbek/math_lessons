@@ -267,6 +267,9 @@
         composeWait: 'Заполните все звенья — тренажёр проверит, что они собираются обратно в исходную функцию.',
         noVar: (v) => 'В звене нет ' + v + ' — цепочка рвётся.',
         wrongVar: (x, v) => 'Здесь не должно быть ' + x + ': запишите звено через ' + v + '.',
+        innerNow: (x, v) => 'Теперь это звено не нижнее: запишите его через ' + v + ', а не через ' + x + '. Что такое ' + v + ', напишите в нижнем звене — через ' + x + '.',
+        bottomVar: (x, v) => 'Это нижнее звено: в нём не должно быть ' + x + ' — запишите его через ' + v + '.',
+        removedLink: (k) => 'Звено ' + k + ' убрано.',
         derVar: (v) => 'Запишите производную звена через ' + v + ': звенья подставим при сборке.',
         derWait: 'Сначала запишите само звено.', derWaitInner: 'Сначала запишите все звенья ниже.',
         derBad: (v, val, num, given) => 'При ' + v + ' = ' + val + ' производная звена равна ' + num + ', а ваша формула даёт ' + given + '.',
@@ -766,6 +769,9 @@
         composeWait: 'Fill in all the links, and the page will check that they compose back into the original function.',
         noVar: (v) => 'The link has no ' + v + ', so the chain is broken.',
         wrongVar: (x, v) => 'There should be no ' + x + ' here: write the link in terms of ' + v + '.',
+        innerNow: (x, v) => 'This link is no longer the bottom one: write it in terms of ' + v + ', not ' + x + '. Say what ' + v + ' is in the bottom link, in terms of ' + x + '.',
+        bottomVar: (x, v) => 'This is the bottom link: there should be no ' + x + ' in it — write it in terms of ' + v + '.',
+        removedLink: (k) => 'Link ' + k + ' removed.',
         derVar: (v) => 'Write the derivative of the link in terms of ' + v + ': the links are substituted when the chain is assembled.',
         derWait: 'Write the link itself first.', derWaitInner: 'Write all the links below first.',
         derBad: (v, val, num, given) => 'At ' + v + ' = ' + val + ' the derivative of the link is ' + num + ', but your formula gives ' + given + '.',
@@ -1265,6 +1271,9 @@
         composeWait: 'Barcha bo‘g‘inlarni to‘ldiring — mashq ular qaytadan dastlabki funksiyaga yig‘ilishini tekshiradi.',
         noVar: (v) => 'Bo‘g‘inda ' + v + ' yo‘q — zanjir uziladi.',
         wrongVar: (x, v) => 'Bu yerda ' + x + ' bo‘lmasligi kerak: bo‘g‘inni ' + v + ' orqali yozing.',
+        innerNow: (x, v) => 'Bu bo‘g‘in endi pastki emas: uni ' + x + ' emas, ' + v + ' orqali yozing. ' + v + ' nima ekanini pastki bo‘g‘inda ' + x + ' orqali yozing.',
+        bottomVar: (x, v) => 'Bu pastki bo‘g‘in: unda ' + x + ' bo‘lmasligi kerak — uni ' + v + ' orqali yozing.',
+        removedLink: (k) => k + '-bo‘g‘in olib tashlandi.',
         derVar: (v) => 'Bo‘g‘in hosilasini ' + v + ' orqali yozing: bo‘g‘inlar yig‘ishda qo‘yiladi.',
         derWait: 'Avval bo‘g‘inning o‘zini yozing.', derWaitInner: 'Avval pastdagi barcha bo‘g‘inlarni yozing.',
         derBad: (v, val, num, given) => v + ' = ' + val + ' bo‘lganda bo‘g‘in hosilasi ' + num + ' ga teng, formulangiz esa ' + given + ' beradi.',
@@ -2459,30 +2468,28 @@
   }
 
   /**
-   * «Добавить звено» в «Шаблоне»: новое пустое звено встаёт над нижним. Нижнее звено записано через переменную
-   * дифференцирования и остаётся нижним — введённое не попадает в поле с другой переменной; звенья выше не сдвигаются.
-   * Учёт помощи (help.h, help.a — по номерам звеньев) сдвигается вместе со звеньями. Возвращает номер нового звена или −1.
+   * «Добавить звено» в «Шаблоне»: новое пустое звено встаёт после последнего и становится нижним (самым внутренним).
+   * Звенья выше остаются на своих местах — с теми же буквами слева и тем же введённым текстом, учёт помощи (help.h,
+   * help.a — по номерам звеньев) не сдвигается. Прежнее нижнее звено становится внутренним: теперь оно записывается
+   * через новую букву, а не через переменную дифференцирования (если в нём осталась она, checkChain подскажет
+   * innerNow). Возвращает номер нового звена или −1.
    */
   function guidedAddLink(links, help) {
     if (links.length >= MAX_LINKS) return -1;
-    const at = Math.max(1, links.length - 1);
-    links.splice(at, 0, { e: '', d: '' });
-    if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k >= at ? k + 1 : k));
-    return at;
+    links.push({ e: '', d: '' });
+    return links.length - 1;
   }
 
   /**
-   * «Убрать нижнее звено»: если звено над нижним пустое (только что добавлено), убирается оно — это отмена
-   * «Добавить звено», и нижнее звено, записанное через переменную дифференцирования, сохраняется. Иначе — нижнее звено.
-   * Возвращает номер убранного звена или −1.
+   * «Убрать нижнее звено»: убирается последнее звено — как написано на кнопке; сразу после «Добавить звено» это его
+   * отмена. Звено над ним становится нижним и записывается через переменную дифференцирования. Учёт помощи убранного
+   * звена отбрасывается. Возвращает номер убранного звена или −1 (меньше MIN_LINKS звеньев не бывает).
    */
   function guidedRemoveLink(links, help) {
     if (links.length <= MIN_LINKS) return -1;
-    const pen = links.length - 2;
-    const blankLink = (l) => !String(l.e || '').trim() && !String(l.d || '').trim();
-    const at = pen >= 1 && blankLink(links[pen]) ? pen : links.length - 1;
-    links.splice(at, 1);
-    if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k === at ? null : k > at ? k - 1 : k));
+    const at = links.length - 1;
+    links.pop();
+    if (help) for (const kind of ['h', 'a']) if (help[kind]) help[kind] = remapIdx(help[kind], (k) => (k >= at ? null : k));
     return at;
   }
 
@@ -2490,9 +2497,9 @@
 
   /**
    * «Создать все звенья для заполнения» в «Шаблоне»: в цепочке становится столько звеньев, сколько в разложении
-   * примера (chainPlan). Недостающие пустые звенья встают над нижним (как «Добавить звено»), лишние убираются, только
-   * если они пустые и стоят над нижним, — введённое не сдвигается в поле с другой буквой или переменной. Звенья — те же
-   * объекты (журналы помощи у звеньев сохраняются), учёт помощи help сдвигается вместе с ними.
+   * примера (chainPlan). Недостающие пустые звенья добавляются после последнего (как «Добавить звено»), лишние
+   * убираются снизу, только пока нижнее звено пустое, — введённое остаётся на своих местах, с теми же буквами.
+   * Звенья — те же объекты (журналы помощи у звеньев сохраняются), учёт помощи help — у тех же номеров.
    * Цепочка, которая уже собирается в функцию (пусть и короче разложения), не меняется — статус complete.
    * Ответ: {status: 'done'|'same'|'complete'|'extra'|'none', n — сколько нужно, added, removed, total — сколько стало}.
    */
@@ -2504,7 +2511,7 @@
     let added = 0;
     let removed = 0;
     while (links.length < n && guidedAddLink(links, help) >= 0) added++;
-    while (links.length > n && links.length - 2 >= 1 && blankGuided(links[links.length - 2])) {
+    while (links.length > n && links.length > MIN_LINKS && blankGuided(links[links.length - 1])) {
       guidedRemoveLink(links, help);
       removed++;
     }
@@ -2586,7 +2593,16 @@
         const c = E().compile(e, row.vars);
         if (!c.ok) {
           const x = c.error.extra;
-          const msg = c.error.code === 'unknown' && i < n - 1 && p.fn.args.includes(x) ? W.wrongVar(x, row.in) : parseMessage(c.error, lang, row.vars);
+          let msg;
+          if (c.error.code === 'unknown' && i < n - 1 && p.fn.args.includes(x)) {
+            // звено над пустым нижним записано через переменную дифференцирования — обычно это прежнее нижнее звено
+            // после «Добавить звено»: теперь оно внутреннее и записывается через новую букву
+            const below = links.slice(i + 1).every((l) => !String((l && l.e) || '').trim());
+            msg = x === p.wrt && below ? W.innerNow(x, row.in) : W.wrongVar(x, row.in);
+          } else if (c.error.code === 'unknown' && i === n - 1 && i > 0 && chainNames(p, MAX_LINKS).includes(x)) {
+            // в нижнем звене буква промежуточной переменной (например, после «Убрать нижнее звено»)
+            msg = W.bottomVar(x, row.in);
+          } else msg = parseMessage(c.error, lang, row.vars);
           out.link = { status: 'parse', msg };
         } else if (!c.vars.includes(row.in)) out.link = { status: 'bad', msg: W.noVar(row.in), tex: c.tex(decimal), c };
         else out.link = { status: 'ok', tex: c.tex(decimal), c };
@@ -7280,24 +7296,42 @@
         view.h = vh.h;
         view.a = new Set(Object.keys(vh.a).map(Number));
       };
+      // «Добавить звено» — новое пустое звено после последнего; введённое выше остаётся на месте
       add.addEventListener('click', () => {
         if (links.length >= MAX_LINKS) return;
         delete st.chain.kept;
-        const before = links.slice();
         const at = guidedAddLink(links, st.help);
-        shiftView((vh) => guidedAddLink(before, vh));
         save();
         build();
         cells[at].li.focus();
       });
+      // «Убрать нижнее звено» — последнее; заполненное можно вернуть («Отменить», 15 секунд)
       rem.addEventListener('click', () => {
         if (links.length <= MIN_LINKS) return;
+        const keptBefore = st.chain.kept;
+        const helpBefore = st.help ? JSON.parse(JSON.stringify(st.help)) : st.help;
+        const viewBefore = { h: Object.assign({}, view.h), a: new Set(view.a) };
         delete st.chain.kept;
-        const before = links.slice();
-        guidedRemoveLink(links, st.help);
-        shiftView((vh) => guidedRemoveLink(before, vh));
+        const gone = links[links.length - 1];
+        const at = guidedRemoveLink(links, st.help);
+        shiftView((vh) => guidedRemoveLink(links.concat([gone]), vh));
         save();
         build();
+        rem.focus();
+        if (!blankGuided(gone)) {
+          offerUndo(W.removedLink(at + 1), () => {
+            // цепочку с тех пор не меняли по длине — вернуть всё как было; иначе — вернуть само звено на его место
+            if (links.length === at) {
+              links.push(gone);
+              st.help = helpBefore;
+              if (keptBefore) st.chain.kept = keptBefore;
+              view.h = viewBefore.h;
+              view.a = viewBefore.a;
+            } else if (links.length < MAX_LINKS) links.splice(Math.min(at, links.length), 0, gone);
+            save();
+            if (el.isConnected) build();
+          });
+        }
       });
       // помощь по звеньям: ответ считается один раз на длину цепочки (он не зависит от того, что ввёл ученик)
       let ans = null;
