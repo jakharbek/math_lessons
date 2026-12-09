@@ -61,6 +61,7 @@ a{color:var(--accent)}
 .meta{font-size:14px;color:var(--muted)}
 .audio{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--surface);color:var(--ink)}
+.vsel{display:inline-flex;align-items:center;gap:6px}.vsel select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 8px}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--y)}
 .pill.ok i{background:var(--r)}
 .toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:15px}
@@ -269,10 +270,11 @@ if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add(
   <p class="lede">Часы, остатки, чётность, знак числа — мы постоянно считаем не самими объектами, а их классами. Подраздел «Конгруэнция» отвечает, когда такой счёт корректен: определение конгруэнции, теорема 1.9 об операции на фактор-множестве с доказательством и ассоциированная операция. На странице — конспект, две интерактивные таблицы и задачи, где вы вводите каждый ответ.</p>
   <div class="cta">
     <button class="btn primary" id="openStage">▶ Режим презентации</button>
-    <span class="meta">8 сцен · около 5 минут · голос Elena Pushkina, ElevenLabs</span>
+    <span class="meta">8 сцен · около 5 минут · <span id="aVoices">голос ElevenLabs</span></span>
   </div>
   <div class="audio">
     <span class="pill" id="aPill"><i></i><span id="aText">Проверяю озвучку…</span></span>
+    <label class="vsel" id="aVoiceWrap" hidden>Голос <select id="aVoice"></select></label>
     <span id="aHelp"></span>
   </div>
   <p class="src">По учебнику: Куликов Л.&nbsp;Я. Алгебра и теория чисел. — М.: Высшая школа, 1979. — гл.&nbsp;3, §&nbsp;1 «Бинарные операции», подраздел «Конгруэнция», с.&nbsp;81–82. Цитаты из книги — дословно, в учебных целях. Весь подраздел по предложениям — в <a href="../../../lessons/lesson_7_12/index.html#congruence">уроке 7.12, раздел «Конгруэнция»</a>; подробный разбор с обратной теоремой и 81 примером — в <a href="../../../lessons/lesson_7_13/index.html">уроке 7.13 «Конгруэнция»</a>.</p>
@@ -580,6 +582,7 @@ if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add(
       <span class="chap" id="chap"></span>
       <span class="grow"></span>
       <span class="chap" id="sAudio"></span>
+      <button id="bVoice" hidden aria-label="Сменить голос"></button>
       <button id="bRate" aria-label="Скорость">1×</button>
       <button id="bCC" aria-pressed="true">Субтитры</button>
       <button id="bFs">Во весь экран</button>
@@ -588,6 +591,7 @@ if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add(
   </div>
 </div>
 
+<script src="narration.js"></script>
 <script>
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -697,27 +701,10 @@ const expr=(o,a,b)=>o.s==="max"?"max("+fmt(a)+", "+fmt(b)+")":(a<0?"("+fmt(a)+")
 /* ---------- presentation ---------- */
 const SC=[[0,1],[2,3,4],[5,6,7],[8,9],[10,11,12],[13,14,15],[16,17,18],[19]];
 const CH=["Вступление","Две структуры","Определение","Контрпример: знак","Теорема 1.9","Доказательство","Ассоциированная операция","Итог"];
-const SEG=[
-{d:15.4,t:"Часы показывают девять. Через пять часов они покажут два, хотя девять плюс пять — четырнадцать. Мы постоянно считаем не с самими числами, а с их классами: с показанием циферблата, с остатком, с чётностью, со знаком.",c:[["Часы показывают",1],["Мы постоянно",2]]},
-{d:17.0,t:"Но такой счёт работает не всегда. Сегодня разберём, когда операцию можно перенести с элементов на их классы. Это подраздел «Конгруэнция» из первого параграфа третьей главы учебника Куликова «Алгебра и теория чисел», страницы восемьдесят один и восемьдесят два.",c:[["Это подраздел",3]]},
-{d:13.6,t:"Пусть эр — отношение эквивалентности на множестве А, а значок, похожий на перевёрнутую букву Т, — бинарная операция на А. Будем читать его «тэ». На одном множестве теперь две структуры.",c:[["Пусть эр",1],["бинарная операция",2],["Будем читать",3]]},
-{d:14.0,t:"Эквивалентность разбивает А на классы — как вещи по коробкам. Класс элемента а записывают: а дробь эр, а множество всех классов называют фактор-множеством. Операция же комбинирует сами элементы.",c:[["Класс элемента",4],["множество всех классов",5]]},
-{d:13.4,t:"Сквозной пример: целые числа, сложение и сравнимость по модулю три. Классов три: числа с остатком ноль, один и два. Вопрос подраздела: согласованы ли классы с операцией?",c:[["Сквозной пример",6],["Классов три",7],["Вопрос",8]]},
-{d:17.8,t:"Определение. Отношение эквивалентности эр называется конгруэнцией относительно операции тэ, если для любых а, бэ, цэ, дэ из того, что а эквивалентно цэ и бэ эквивалентно дэ, следует: а тэ бэ эквивалентно цэ тэ дэ.",c:[["Определение",1],["для любых",2]]},
-{d:12.6,t:"Смысл простой: операция не замечает замены аргументов на эквивалентные. Заменили а на цэ из того же класса, бэ на дэ из того же класса — и результат остался в том же классе.",c:[["Смысл простой",3]]},
-{d:20.8,t:"Проверим по модулю три. Один эквивалентно четырём, два эквивалентно пяти. Один плюс два — три, четыре плюс пять — девять. Девять минус три — шесть, делится на три: суммы в одном классе. В общем виде: если три делит а минус цэ и бэ минус дэ, то три делит и разность сумм.",c:[["Один эквивалентно",4],["Один плюс два",5],["Девять минус",6],["В общем виде",7]]},
-{d:21.1,t:"А теперь отношение «одного знака»: классы — отрицательные числа, ноль и положительные. Один и два — оба положительные, минус один эквивалентно самому себе. Но один плюс минус один — ноль, а два плюс минус один — единица. Классы разные: для сложения это не конгруэнция.",c:[["А теперь",1],["Один и два",2],["Но один плюс",3],["Классы разные",4]]},
-{d:14.4,t:"Зато для умножения то же отношение — конгруэнция: знак произведения определяется знаками множителей, минус на минус даёт плюс. Так что конгруэнция — свойство пары: отношения и операции вместе.",c:[["Зато для умножения",5],["знак произведения",6],["минус на минус",7],["Так что",8]]},
-{d:18.5,t:"Теорема один точка девять. Пусть тэ — бинарная операция на А, и эр — конгруэнция относительно тэ. Тогда равенство: класс а тэ-со-звёздочкой класс бэ равно классу а тэ бэ — определяет бинарную операцию тэ-со-звёздочкой на фактор-множестве.",c:[["Пусть тэ",1],["Тогда равенство",2],["определяет",3]]},
-{d:13.5,t:"Правило читается как рецепт: возьмите по представителю из каждого класса, примените к ним операцию и возьмите класс результата. Суть теоремы — ответ не зависит от того, каких представителей вы взяли.",c:[["Правило читается",4],["Суть теоремы",5]]},
-{d:16.5,t:"По модулю три: класс единицы плюс класс двойки — класс тройки, то есть нуля. С представителями четыре и пять — класс девяти, снова ноль. А для знаков рецепт ломается: положительное плюс отрицательное даёт то ноль, то положительное число.",c:[["По модулю три",6],["С представителями",7],["А для знаков",8]]},
-{d:18.3,t:"Доказательство. Операция тэ-со-звёздочкой — это множество пар: вход — пара классов, выход — класс результата. Каждый класс непуст, поэтому любой вход встречается. Надо доказать, что это функция: одинаковые входы дают одинаковые выходы.",c:[["Доказательство",1],["вход — пара",2],["Каждый класс",3],["Надо доказать",4]]},
-{d:13.2,t:"Пусть пары классов а и бэ и классов цэ и дэ равны. Тогда класс а равен классу цэ, класс бэ равен классу дэ, а значит, а эквивалентно цэ и бэ эквивалентно дэ.",c:[["Пусть пары",5],["Тогда класс",6],["а значит",7]]},
-{d:16.0,t:"Здесь и работает условие: эр — конгруэнция, поэтому а тэ бэ эквивалентно цэ тэ дэ, и их классы совпадают. Выход один — значит, тэ-со-звёздочкой является бинарной операцией на фактор-множестве. Что и требовалось доказать.",c:[["Здесь и работает",8],["поэтому а тэ бэ",9],["Выход один",10]]},
-{d:9.7,t:"Определение. Такая операция тэ-со-звёздочкой называется операцией, ассоциированной с операцией тэ посредством конгруэнции эр.",c:[["Определение",1]]},
-{d:14.8,t:"Сложение по модулю три — операция на трёх классах, ассоциированная со сложением целых чисел. Вот её таблица: один плюс один — два, два плюс два — четыре, то есть один, два плюс один — ноль.",c:[["Вот её таблица",2],["один плюс один",3]]},
-{d:10.3,t:"Так из целых чисел получаются часовая арифметика, дни недели и арифметика тридцатидвухбитных целых в компьютере — по модулю два в тридцать второй степени.",c:[["Так из целых",4],["часовая",5],["дни недели",6],["тридцатидвухбитных",7]]},
-{d:20.2,t:"Подведём итог. Конгруэнция — эквивалентность, которую операция не замечает. Для неё теорема один точка девять переносит операцию на классы: результат не зависит от выбора представителей. Подробный разбор, обратная теорема и восемьдесят один пример — в уроке семь точка тринадцать «Конгруэнция».",c:[["Конгруэнция — эквивалентность",1],["Для неё теорема",2],["результат не зависит",3],["Подробный разбор",4]]}];
+/* текст и дорожки — narration.js (единый источник для субтитров, перегенерации и перевода) */
+const NARR=window.PRES_NARRATION,LANG="ru",VKEY="mc:pres-voice:"+NARR.id;
+const TRACKS=NARR.tracks.filter(t=>t.lang===LANG);
+const SEG=NARR.texts[LANG].map((s,i)=>({id:s.id,t:s.t,c:s.c,d:TRACKS[0].d[i]}));
 const N=SEG.length,LAST=N-1;
 SEG.forEach((s,i)=>{s.sc=SC.findIndex(a=>a.includes(i));s.dur=s.d;s.src=null;
   s.cue=s.c.map(([p,st])=>({fr:Math.max(0,s.t.indexOf(p))/s.t.length,st}));
@@ -730,6 +717,7 @@ const total=()=>SEG.reduce((a,s)=>a+s.dur,0),before=i=>SEG.slice(0,i).reduce((a,
 const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 $("#prog").innerHTML=SEG.map((s,i)=>'<span data-i="'+i+'" style="flex:'+s.d+'" class="'+(i&&SEG[i-1].sc!==s.sc?"sc":"")+'"><i></i></span>').join("");
 const fills=$$("#prog i");
+const flex=()=>$$("#prog span").forEach((el,i)=>el.style.flex=SEG[i].d);
 function stepAt(){let st=0;const sc=SEG[cur].sc;for(const j of SC[sc]){if(j>cur)break;for(const c of SEG[j].cue)if(j<cur||cueT(SEG[j],c)<=tS)st=Math.max(st,c.st)}return st}
 function render(){const s=SEG[cur],st=stepAt();
   if(s.sc!==shown){slides.forEach((el,i)=>el.classList.toggle("act",i===s.sc));shown=s.sc;lastStep=-1;$("#chap").textContent=CH[s.sc]}
@@ -738,7 +726,7 @@ function render(){const s=SEG[cur],st=stepAt();
   fills.forEach((el,i)=>el.style.width=(i<cur?100:i>cur?0:f*100)+"%");
   $("#clock").textContent=mmss(before(cur)+Math.min(tS,s.dur))+" / "+mmss(total());
   $("#bPlay").textContent=playing?"❚❚ Пауза":(cur===LAST&&tS>=s.dur?"↺ Сначала":"▶ Пуск");
-  $("#sAudio").textContent=s.src?"Голос ElevenLabs":"Без звука · по субтитрам"}
+  $("#sAudio").textContent=s.src?"Голос: "+track.voice:"Без звука · по субтитрам"}
 function go(i,auto){cur=Math.max(0,Math.min(LAST,i));tS=0;ended=false;const s=SEG[cur];audio.pause();
   if(s.src){audio.src=s.src;audio.playbackRate=rate;if(auto)audio.play().catch(()=>{playing=false;render()})}
   playing=!!auto;render()}
@@ -773,15 +761,27 @@ addEventListener("keydown",e=>{if(!stage.classList.contains("open"))return;
   if(e.key==="Escape")closeStage();else if(e.key===" "){e.preventDefault();toggle()}
   else if(e.key==="ArrowRight")go(cur+1,playing);else if(e.key==="ArrowLeft")go(cur-1,playing)});
 
-/* ---------- audio ---------- */
+/* ---------- audio: несколько дорожек (голосов) ---------- */
+let track=TRACKS[0],AVAIL=[];
+function useTrack(t,keep){track=t;SEG.forEach((s,i)=>{s.d=s.dur=t.d[i];s.src=t.ok?t.dir+"/"+s.id+".mp3":null});flex();
+  try{localStorage.setItem(VKEY,t.id)}catch(e){}
+  $("#aVoice").value=t.id;$("#bVoice").textContent="Голос: "+t.voice.split(" ")[0];
+  audioState();if(keep&&stage.classList.contains("open"))go(cur,playing);else render()}
 function audioState(){const n=SEG.filter(s=>s.src).length;$("#aPill").classList.toggle("ok",n===N);
-  $("#aText").textContent=n===N?"Озвучка ElevenLabs подключена":n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
+  $("#aText").textContent=n===N?"Озвучка подключена: "+track.voice:n?"Озвучка: "+n+" из "+N+" фрагментов":"Озвучка не подключена";
   $("#aHelp").textContent=n===N?"":"Без звука презентация идёт по субтитрам с тем же таймингом."}
 const probe=src=>new Promise(res=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>res(null);a.src=src});
-probe("audio/a00.mp3").then(d=>{if(d)SEG.forEach((s,i)=>s.src="audio/a"+String(i).padStart(2,"0")+".mp3");audioState();
+Promise.all(TRACKS.map(t=>probe(t.dir+"/"+SEG[0].id+".mp3").then(d=>{t.ok=!!d}))).then(()=>{
+  AVAIL=TRACKS.filter(t=>t.ok);
+  $("#aVoices").textContent=AVAIL.length>1?"голоса: "+AVAIL.map(t=>t.voice).join(", "):"голос "+(AVAIL[0]||TRACKS[0]).voice+", ElevenLabs";
+  $("#aVoice").replaceChildren(...AVAIL.map(t=>H("option",{value:t.id},t.voice)));
+  $("#aVoiceWrap").hidden=$("#bVoice").hidden=AVAIL.length<2;
+  let want=new URLSearchParams(location.search).get("voice");try{want=want||localStorage.getItem(VKEY)}catch(e){}
+  useTrack(AVAIL.find(t=>t.id===want)||AVAIL[0]||TRACKS[0]);
   /* ?embed=1 (окно выбора на уроке) или #play — сразу открыть плеер и запустить */
   if(EMBED||location.hash==="#play")openStage(0)});
-
+$("#aVoice").addEventListener("change",e=>useTrack(AVAIL.find(t=>t.id===e.target.value),true));
+$("#bVoice").addEventListener("click",()=>useTrack(AVAIL[(AVAIL.indexOf(track)+1)%AVAIL.length],true));
 
 window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],
     macros:{X:["\\class{cx}{#1}",1],Y:["\\class{cy}{#1}",1],G:["\\class{cg}{#1}",1],R:["\\class{cr}{#1}",1],M:["\\class{cm}{#1}",1],rv:["\\class{rv-#1}{#2}",2]}},
