@@ -583,10 +583,14 @@
     {
       id: 'cfactor', g: 'lin', rule: 'const',
       note: A(
-        'Множитель-константа выносится за знак производной, но не исчезает. Отбрасывается только слагаемое-константа, множитель остаётся.',
-        'A constant factor comes out of the derivative but does not disappear. Only a constant term is dropped; a factor stays.',
-        'O‘zgarmas ko‘paytuvchi hosila belgisidan tashqariga chiqadi, lekin yo‘qolmaydi. Faqat o‘zgarmas qo‘shiluvchi tashlanadi, ko‘paytuvchi qoladi.'),
-      ex: [{ f: '5x^2', d: '10x', ft: '5x^{2}', st: '5\\cdot 2x', dt: '10x' }],
+        'Множитель-константа выносится за знак производной, но не исчезает: ноль даёт только слагаемое-константа. $(a+5)\' = 1$, а $(5a)\' = 5$, ведь $5a = a+a+a+a+a$. Ноль от $b\' = 0$ в правиле произведения обнуляет только одно слагаемое: $(ab)\' = 1\cdot b + a\cdot 0 = b$.',
+        'A constant factor comes out of the derivative but does not disappear: only a constant term gives zero. $(a+5)\' = 1$, but $(5a)\' = 5$, since $5a = a+a+a+a+a$. In the product rule the zero from $b\' = 0$ wipes out only one term: $(ab)\' = 1\cdot b + a\cdot 0 = b$.',
+        'O‘zgarmas ko‘paytuvchi hosila belgisidan tashqariga chiqadi, lekin yo‘qolmaydi: nolni faqat o‘zgarmas qo‘shiluvchi beradi. $(a+5)\' = 1$, lekin $(5a)\' = 5$, chunki $5a = a+a+a+a+a$. Ko‘paytma qoidasida $b\' = 0$ dan kelgan nol faqat bitta qo‘shiluvchini nolga aylantiradi: $(ab)\' = 1\cdot b + a\cdot 0 = b$.'),
+      ex: [
+        { f: '5x^2', d: '10x', ft: '5x^{2}', st: '5\\cdot 2x', dt: '10x' },
+        { f: 'a*b', d: 'b', ft: 'ab', st: '\\dfrac{\\partial a}{\\partial a}\\cdot b + a\\cdot\\dfrac{\\partial b}{\\partial a} = 1\\cdot b + a\\cdot 0', dt: 'b', p: true, vars: ['a', 'b'], wrt: 'a' },
+        { f: 'a*b', d: 'a', ft: 'ab', st: 'a\\cdot 1', dt: 'a', p: true, vars: ['a', 'b'], wrt: 'b' },
+      ],
     },
     {
       id: 'sum', g: 'lin', rule: 'sum',
@@ -690,11 +694,11 @@
     {
       id: 'partial', g: 'multi', rule: 'partial',
       note: A(
-        'Остальные переменные «заморожены» и ведут себя как числа: слагаемое без переменной даёт $0$, а множитель без неё остаётся множителем. Для другой переменной роли меняются.',
-        'The other variables are “frozen” and behave like numbers: a term without the variable gives $0$, while a factor without it stays a factor. For another variable the roles swap.',
-        'Qolgan o‘zgaruvchilar «muzlatilgan» va son kabi: o‘zgaruvchisiz qo‘shiluvchi $0$ beradi, o‘zgaruvchisiz ko‘paytuvchi esa ko‘paytuvchi bo‘lib qoladi. Boshqa o‘zgaruvchi uchun rollar almashadi.'),
+        'Остальные переменные «заморожены» и ведут себя как числа: слагаемое без переменной даёт $0$, а множитель без неё остаётся множителем: $\\frac{\\partial(ab)}{\\partial a} = b$, $\\frac{\\partial(ab)}{\\partial b} = a$. Для другой переменной роли меняются.',
+        'The other variables are “frozen” and behave like numbers: a term without the variable gives $0$, while a factor without it stays a factor: $\\frac{\\partial(ab)}{\\partial a} = b$, $\\frac{\\partial(ab)}{\\partial b} = a$. For another variable the roles swap.',
+        'Qolgan o‘zgaruvchilar «muzlatilgan» va son kabi: o‘zgaruvchisiz qo‘shiluvchi $0$ beradi, o‘zgaruvchisiz ko‘paytuvchi esa ko‘paytuvchi bo‘lib qoladi: $\\frac{\\partial(ab)}{\\partial a} = b$, $\\frac{\\partial(ab)}{\\partial b} = a$. Boshqa o‘zgaruvchi uchun rollar almashadi.'),
       ex: [
-        { f: 'x^2*y+y^3', d: '2x*y', ft: 'x^{2}y + y^{3}', st: '2x\\cdot y + 0', dt: '2xy', p: true, vars: ['x', 'y'] },
+        { f: 'atan(w*b)-1', d: 'w/(1+w^2*b^2)', ft: '\\ATG(wb) - 1', st: '\\dfrac{1}{1+(wb)^{2}}\\cdot w - 0', dt: '\\dfrac{w}{1+w^{2}b^{2}}', p: true, vars: ['w', 'b'], wrt: 'b' },
         { f: 'w^2*sigma(b)^2', d: '2w*sigma(b)^2', ft: 'w^{2}\\sigma(b)^{2}', st: '\\sigma(b)^{2}\\cdot 2w', dt: '2w\\,\\sigma(b)^{2}', p: true, vars: ['w', 'b'], wrt: 'w' },
         { f: 'w^2*sigma(b)^2', d: '2w^2*sigma(b)^2*(1-sigma(b))', ft: 'w^{2}\\sigma(b)^{2}', st: 'w^{2}\\cdot 2\\sigma(b)\\,\\sigma\'(b)', dt: '2w^{2}\\sigma(b)^{2}\\bigl(1-\\sigma(b)\\bigr)', p: true, vars: ['w', 'b'], wrt: 'b' },
       ],
