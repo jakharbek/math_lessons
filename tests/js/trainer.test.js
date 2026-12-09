@@ -1027,6 +1027,68 @@ test('таблица производных: у каждой строки и п�
   assert.match(T.derivExample({ ft: 'a = b', st: 'c', dt: 'd' }, 'ru'), /Rightarrow\\; \\bigl\(b\\bigr\)' = c = d$/);
 });
 
+test('раздел «Правила дифференцирования»: все правила таблицы, три языка, верные примеры', () => {
+  const E = MC.expr;
+  const D = MC.trainerDTable;
+  const ruleIds = new Set(T.DERIV_RULES.map((r) => r.id));
+  const ids = new Set();
+  const used = new Set();
+  for (const b of D.brief) {
+    assert.ok(!ids.has(b.id), 'повтор ' + b.id);
+    ids.add(b.id);
+    assert.ok(D.briefGroups.some((g) => g.id === b.g), b.id + ': группа ' + b.g);
+    if (b.rule) {
+      assert.ok(ruleIds.has(b.rule), b.id + ': нет правила ' + b.rule);
+      used.add(b.rule);
+    } else assert.ok(b.t && b.name, b.id + ': своя формула и название');
+    for (const L of LANGS) {
+      const note = b.note && b.note[L];
+      assert.ok(typeof note === 'string' && note.length > 30, b.id + ': суть ' + L);
+      assert.equal((note.match(/\$/g) || []).length % 2, 0, b.id + ' ' + L + ': непарный $');
+      if (L !== 'ru') assert.ok(!/[а-яё]/i.test(note + (b.name ? b.name[L] : '')), b.id + ' ' + L + ': без кириллицы');
+    }
+    assert.ok(b.ex && b.ex.length >= 1 && b.ex.length <= 3, b.id + ': 1–3 примера');
+    for (const e of b.ex) {
+      const vars = e.vars || ['x'];
+      const wrt = e.wrt || 'x';
+      const cf = E.compile(e.f, vars);
+      const cd = E.compile(e.d, vars);
+      assert.ok(cf.ok && cd.ok, b.id + ': ' + e.f + ' / ' + e.d);
+      let n = 0;
+      for (const x of [0.11, 0.23, 0.37, 0.52, 0.66, 0.81, 1.3, 2.1, -0.4, -0.7]) {
+        const s = {};
+        vars.forEach((v, i) => (s[v] = v === wrt ? x : 0.7 + 0.45 * i));
+        const num = E.derivative(cf.eval, s, wrt);
+        const g = cd.eval(s);
+        if (!E.finite(num) || !E.finite(g)) continue;
+        n++;
+        assert.ok(E.close(num, g, 1e-5), b.id + ': (' + e.f + ")' по " + wrt + ' = ' + x + ': ' + num + ' ≠ ' + g);
+      }
+      assert.ok(n >= 4, b.id + ': ' + e.f + ' — мало точек');
+    }
+  }
+  // каждое правило таблицы есть в разделе
+  for (const id of ruleIds) assert.ok(used.has(id), 'правило ' + id + ' не попало в раздел');
+  for (const L of LANGS) {
+    const gs = T.derivBrief(L);
+    assert.equal(gs.length, D.briefGroups.length);
+    const items = gs.flatMap((g) => g.items);
+    assert.equal(items.length, D.brief.length);
+    items.forEach((it, i) => {
+      assert.equal(it.n, i + 1);
+      assert.ok(it.name && it.t && it.note && it.ex.length, it.id + ' ' + L);
+      for (const tex of [it.t].concat(it.ex)) assert.ok(!/#|\\(TG|CTG|ATG|ACTG|SH|CH|TH|CSC)\b|undefined/.test(tex), it.id + ' ' + L + ': ' + tex);
+    });
+  }
+  // слагаемое-константа исчезает, множитель-константа остаётся; частная производная — по своей переменной
+  const all = T.derivBrief('ru').flatMap((g) => g.items);
+  assert.equal(all[0].id, 'cterm');
+  assert.equal(all[1].id, 'cfactor');
+  const part = all.find((it) => it.id === 'partial');
+  assert.ok(part.ex[1].startsWith('\\dfrac{\\partial}{\\partial w}'), part.ex[1]);
+  assert.ok(part.ex[2].startsWith('\\dfrac{\\partial}{\\partial b}'), part.ex[2]);
+});
+
 test('«Шаблон»: цепочка длиннее разложения — «Заполнить» даёт верное звено, ответ ИИ проверяется по смыслу', () => {
   const raw = Object.assign(sample(), {
     kind: 'partial', title: 'Степень линейной',
