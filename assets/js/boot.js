@@ -76,10 +76,10 @@
   // 3) Модули курса — строго по порядку
   var base = root + 'assets/js/';
   var modules = page === 'home'
-    ? ['core.js', 'course.js', 'page.js', 'markdown.js', 'assistant.js', 'home.js']
+    ? ['core.js', 'course.js', 'presentations.js', 'page.js', 'markdown.js', 'assistant.js', 'home.js']
     : page === 'app'
-      ? ['core.js', 'course.js', 'plot.js', 'timeline.js', 'page.js', 'markdown.js', 'assistant.js', 'expr.js']
-      : ['core.js', 'course.js', 'plot.js', 'timeline.js', 'page.js', 'markdown.js', 'assistant.js'];
+      ? ['core.js', 'course.js', 'presentations.js', 'plot.js', 'timeline.js', 'page.js', 'markdown.js', 'assistant.js', 'expr.js']
+      : ['core.js', 'course.js', 'presentations.js', 'plot.js', 'timeline.js', 'page.js', 'markdown.js', 'assistant.js'];
   var list = modules.map(function (m) {
     return base + m;
   });
