@@ -17,7 +17,7 @@
  * ===================================================================================== */
 (function () {
   'use strict';
-  var GA_ID = '';
+  var GA_ID = 'G-YMND5KG31C';
   var HOSTS = ['math.javharbek.uz', 'jakharbek.github.io'];
   var KEY = 'mc:analytics';
 

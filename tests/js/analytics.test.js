@@ -43,7 +43,7 @@ function run(env) {
   };
   ctx.window = ctx;
   let src = fs.readFileSync(path.join(ROOT, 'assets/js/analytics.js'), 'utf8');
-  if (env.id) src = src.replace("var GA_ID = '';", "var GA_ID = '" + env.id + "';");
+  src = src.replace(/var GA_ID = '[^']*';/, "var GA_ID = '" + (env.id || '') + "';");
   vm.runInNewContext(src, ctx);
   return { appended, ctx };
 }
