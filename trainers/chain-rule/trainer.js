@@ -1860,7 +1860,7 @@
   function derivExample(e, lang = 'ru') {
     const tx = (t) => derivTex(t, 'x', lang);
     const tail = [e.st, e.dt].filter(Boolean).map(tx).join(' = ');
-    if (e.p) return '\\dfrac{\\partial}{\\partial x}\\bigl(' + tx(e.ft) + '\\bigr) = ' + tail;
+    if (e.p) return '\\dfrac{\\partial}{\\partial ' + nameTex(e.wrt || 'x') + '}\\bigl(' + tx(e.ft) + '\\bigr) = ' + tail;
     const k = e.ft.lastIndexOf(' = ');
     if (e.dl || k >= 0) {
       const lhs = e.dl ? tx(e.dl) : '\\bigl(' + tx(e.ft.slice(k + 3)) + "\\bigr)'";
@@ -1868,6 +1868,32 @@
     }
     return '\\bigl(' + tx(e.ft) + "\\bigr)' = " + tail;
   }
+  /**
+   * Раздел страницы «Правила дифференцирования» (DTABLE.brief): группы по порядку, в каждой — правила со сквозным
+   * номером n, названием, формулой t (TeX на языке страницы), сутью note и примерами ex (TeX, как в описании таблицы).
+   * Правило со ссылкой rule берёт формулу и название из правил таблицы, чтобы они не расходились.
+   */
+  function derivBrief(lang = 'ru') {
+    const pick = (o) => (o && (o[lang] || o.ru)) || '';
+    const byId = new Map(DERIV_RULES.map((r) => [r.id, r]));
+    let n = 0;
+    return (DTABLE.briefGroups || []).map((g) => ({
+      id: g.id,
+      name: pick(g.name),
+      items: (DTABLE.brief || []).filter((b) => b.g === g.id).map((b) => {
+        const r = b.rule ? byId.get(b.rule) : null;
+        return {
+          n: ++n,
+          id: b.id,
+          name: pick(b.name || (r && r.name)),
+          t: derivTex(b.t || (r && r.t) || '', 'x', lang),
+          note: derivTex(pick(b.note), 'x', lang),
+          ex: (b.ex || []).map((e) => derivExample(e, lang)),
+        };
+      }),
+    })).filter((g) => g.items.length);
+  }
+
 
   /** Если формуле не хватает только закрывающих скобок в конце — она же с ними, иначе null. */
   function closeParens(src, vars) {
@@ -5172,7 +5198,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, derivBrief, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -8930,6 +8956,29 @@
   }
 
   /* --------------------------------- запуск ---------------------------------------- */
+  /**
+   * Раздел «Правила дифференцирования» (#tr-rules): все правила кратко — номер, название, суть и ловушка, формула,
+   * пример. Подробное описание каждого правила (когда применять, как, 2–3 примера) — в таблице производных (Alt+T).
+   */
+  function rulesBlock() {
+    const host = doc.getElementById('tr-rules');
+    if (!host) return;
+    const box = (tex, cls) => {
+      const el = H('div', { class: cls });
+      MC.math.set(el, tex, true);
+      return el;
+    };
+    host.replaceChildren(...derivBrief(lang).map((g) => H('div', { class: 'tr-rl-group', 'data-group': g.id },
+      H('h3', { class: 'tr-rl-gh' }, g.name),
+      H('ol', { class: 'tr-rl-list' }, ...g.items.map((it) => H('li', { class: 'tr-rl', id: 'rule-' + it.id },
+        H('div', { class: 'tr-rl-text' },
+          H('p', { class: 'tr-rl-name' }, H('span', { class: 'tr-rl-n' }, it.n + '.'), ' ', it.name),
+          mathText('p', { class: 'tr-rl-note' }, it.note)),
+        H('div', { class: 'tr-rl-math' },
+          box(it.t, 'tr-rl-f'),
+          ...it.ex.map((t) => box(t, 'tr-rl-ex')))))))));
+  }
+
   function init() {
     MC.storage.set('lang', MC.lang);
     const main = doc.querySelector('main.trainer');
@@ -8939,6 +8988,7 @@
     heroBlock();
     orderBlock();
     solveBlock();
+    rulesBlock();
     doc.body.appendChild(MC.page.footer());
     MC.math.render(doc.body);
     const info = MC.course.trainer(ID);

@@ -12,7 +12,8 @@
  * в синтаксисе тренажёра (тест tests/js/trainer.test.js сверяет d с численной производной f по wrt,
  * по умолчанию x), ft — TeX функции, st — TeX промежуточного шага (необязательно), dt — TeX ответа;
  * dl — TeX левой части «… = st = dt» (по умолчанию (ft)′, а если в ft есть « = » — (часть после последнего « = »)′);
- * p — частная производная (∂/∂x), vars — переменные примера.
+ * p — частная производная (∂/∂wrt), vars — переменные примера.
+ * brief, briefGroups — раздел страницы «Правила дифференцирования»: все правила кратко (формат — у самих списков).
  * ===================================================================================== */
 (function (root) {
   'use strict';
@@ -559,5 +560,156 @@
     },
   ];
 
-  MC.trainerDTable = { rows, rules, groups: ['pow', 'exp', 'trig', 'inv', 'hyp'] };
+  /* ---------------- раздел страницы «Правила дифференцирования»: все правила кратко ----------------
+   * Порядок — от простого к сложному, по группам briefGroups. Элемент: rule — id правила из rules (берутся его
+   * формула t и название name) или свои t и name; note — суть правила и его ловушка одной-двумя фразами;
+   * ex — 1–3 примера в формате примеров описания (тест сверяет d с численной производной f по wrt). */
+  const briefGroups = [
+    { id: 'lin', name: A('Константы, сумма, множитель', 'Constants, sums, factors', 'O‘zgarmaslar, yig‘indi, ko‘paytuvchi') },
+    { id: 'prod', name: A('Произведение и частное', 'Products and quotients', 'Ko‘paytma va bo‘linma') },
+    { id: 'chain', name: A('Сложная функция', 'Composite functions', 'Murakkab funksiya') },
+    { id: 'multi', name: A('Несколько переменных', 'Several variables', 'Bir nechta o‘zgaruvchi') },
+  ];
+  const brief = [
+    {
+      id: 'cterm', g: 'lin', t: "(u + C)' = u'",
+      name: A('Слагаемое-константа', 'Constant term', 'O‘zgarmas qo‘shiluvchi'),
+      note: A(
+        'Слагаемое без переменной при дифференцировании исчезает: число не меняется, его производная равна $0$.',
+        'A term without the variable disappears when you differentiate: a number does not change, so its derivative is $0$.',
+        'O‘zgaruvchisiz qo‘shiluvchi differensiallashda yo‘qoladi: son o‘zgarmaydi, uning hosilasi $0$ ga teng.'),
+      ex: [{ f: 'x^2+5', d: '2x', ft: 'x^{2}+5', st: '2x + 0', dt: '2x' }],
+    },
+    {
+      id: 'cfactor', g: 'lin', rule: 'const',
+      note: A(
+        'Множитель-константа выносится за знак производной, но не исчезает. Отбрасывается только слагаемое-константа, множитель остаётся.',
+        'A constant factor comes out of the derivative but does not disappear. Only a constant term is dropped; a factor stays.',
+        'O‘zgarmas ko‘paytuvchi hosila belgisidan tashqariga chiqadi, lekin yo‘qolmaydi. Faqat o‘zgarmas qo‘shiluvchi tashlanadi, ko‘paytuvchi qoladi.'),
+      ex: [{ f: '5x^2', d: '10x', ft: '5x^{2}', st: '5\\cdot 2x', dt: '10x' }],
+    },
+    {
+      id: 'sum', g: 'lin', rule: 'sum',
+      note: A(
+        'Каждое слагаемое дифференцируется отдельно, знаки между слагаемыми сохраняются.',
+        'Each term is differentiated separately, and the signs between the terms stay.',
+        'Har bir qo‘shiluvchi alohida differensiallanadi, ular orasidagi ishoralar saqlanadi.'),
+      ex: [{ f: 'x^3-4x+7', d: '3x^2-4', ft: 'x^{3}-4x+7', st: '3x^{2}-4+0', dt: '3x^{2}-4' }],
+    },
+    {
+      id: 'lin', g: 'lin', rule: 'lin',
+      note: A(
+        'Два предыдущих правила вместе: производная — линейная операция. Поэтому производная средней потери — среднее производных потерь по объектам.',
+        'The two previous rules together: the derivative is a linear operation. That is why the derivative of the mean loss is the mean of the per-example derivatives.',
+        'Oldingi ikki qoida birgalikda: hosila — chiziqli amal. Shuning uchun o‘rtacha yo‘qotishning hosilasi — obyektlar bo‘yicha yo‘qotishlar hosilalarining o‘rtachasi.'),
+      ex: [{ f: '3x^2-5cos(x)', d: '6x+5sin(x)', ft: '3x^{2}-5\\cos x', st: '3\\cdot 2x - 5\\cdot(-\\sin x)', dt: '6x+5\\sin x' }],
+    },
+    {
+      id: 'prod', g: 'prod', rule: 'prod',
+      note: A(
+        'Производная произведения — не произведение производных: $(uv)\' \\ne u\'v\'$. Множители дифференцируются по очереди, второй в это время не трогается.',
+        'The derivative of a product is not the product of the derivatives: $(uv)\' \\ne u\'v\'$. Differentiate one factor at a time and leave the other untouched.',
+        'Ko‘paytmaning hosilasi — hosilalar ko‘paytmasi emas: $(uv)\' \\ne u\'v\'$. Ko‘paytuvchilar navbat bilan differensiallanadi, bu vaqtda ikkinchisiga tegilmaydi.'),
+      ex: [{ f: 'x^2*sin(x)', d: '2x*sin(x)+x^2*cos(x)', ft: 'x^{2}\\sin x', st: '2x\\cdot\\sin x + x^{2}\\cdot\\cos x', dt: '2x\\sin x + x^{2}\\cos x' }],
+    },
+    {
+      id: 'prod3', g: 'prod', rule: 'prod3',
+      note: A(
+        'Слагаемых столько, сколько множителей; в каждом дифференцируется ровно один множитель.',
+        'There are as many terms as factors; in each term exactly one factor is differentiated.',
+        'Qo‘shiluvchilar soni ko‘paytuvchilar soniga teng; har birida faqat bitta ko‘paytuvchi differensiallanadi.'),
+      ex: [{ f: 'x*e^x*sin(x)', d: 'e^x*sin(x)+x*e^x*sin(x)+x*e^x*cos(x)', ft: 'x e^{x}\\sin x', dt: 'e^{x}\\sin x + x e^{x}\\sin x + x e^{x}\\cos x' }],
+    },
+    {
+      id: 'quot', g: 'prod', rule: 'quot',
+      note: A(
+        'Порядок в числителе важен: сначала $u\'v$, потом минус $uv\'$. Знаменатель — квадрат прежнего, $v \\ne 0$.',
+        'The order in the numerator matters: first $u\'v$, then minus $uv\'$. The denominator is the old one squared, $v \\ne 0$.',
+        'Suratdagi tartib muhim: avval $u\'v$, keyin minus $uv\'$. Maxraj — avvalgisining kvadrati, $v \\ne 0$.'),
+      ex: [{ f: 'sin(x)/x', d: '(x*cos(x)-sin(x))/x^2', ft: '\\dfrac{\\sin x}{x}', st: '\\dfrac{\\cos x\\cdot x - \\sin x\\cdot 1}{x^{2}}', dt: '\\dfrac{x\\cos x - \\sin x}{x^{2}}' }],
+    },
+    {
+      id: 'recip', g: 'prod', rule: 'recip',
+      note: A(
+        'Частный случай частного: в числителе число. Так быстрее, чем по полному правилу.',
+        'A special case of the quotient: the numerator is a number. This is faster than the full rule.',
+        'Bo‘linmaning xususiy holi: suratda son. Bu to‘liq qoidadan tezroq.'),
+      ex: [{ f: '3/(x^2+1)', d: '-6x/(x^2+1)^2', ft: '\\dfrac{3}{x^{2}+1}', st: '-\\dfrac{3\\cdot 2x}{(x^{2}+1)^{2}}', dt: '-\\dfrac{6x}{(x^{2}+1)^{2}}' }],
+    },
+    {
+      id: 'chain', g: 'chain', rule: 'chain',
+      note: A(
+        'Производная внешней функции, взятая во внутренней, умножается на производную внутренней. Самая частая ошибка — забыть множитель $g\'$. Звеньев может быть сколько угодно: их производные перемножаются.',
+        'The derivative of the outer function, taken at the inner one, is multiplied by the derivative of the inner one. The most common mistake is forgetting the factor $g\'$. There can be any number of links: their derivatives multiply.',
+        'Tashqi funksiyaning ichkisida olingan hosilasi ichkisining hosilasiga ko‘paytiriladi. Eng ko‘p uchraydigan xato — $g\'$ ko‘paytuvchini unutish. Bo‘g‘inlar istalgancha bo‘lishi mumkin: ularning hosilalari ko‘paytiriladi.'),
+      ex: [{ f: '(2x+1)^5', d: '10(2x+1)^4', ft: '(2x+1)^{5}', st: '5(2x+1)^{4}\\cdot 2', dt: '10(2x+1)^{4}' }],
+    },
+    {
+      id: 'powu', g: 'chain', rule: 'powu',
+      note: A(
+        'Как $(x^n)\' = nx^{n-1}$, только с множителем $u\'$; корень — степень $\\tfrac12$.',
+        'Like $(x^n)\' = nx^{n-1}$, but with the factor $u\'$; a square root is the power $\\tfrac12$.',
+        '$(x^n)\' = nx^{n-1}$ kabi, faqat $u\'$ ko‘paytuvchi bilan; ildiz — $\\tfrac12$ daraja.'),
+      ex: [{ f: 'sqrt(1-x^2)', d: '-x/sqrt(1-x^2)', ft: '\\sqrt{1-x^{2}}', st: '\\tfrac12(1-x^{2})^{-1/2}\\cdot(-2x)', dt: '-\\dfrac{x}{\\sqrt{1-x^{2}}}' }],
+    },
+    {
+      id: 'expu', g: 'chain', rule: 'expu',
+      note: A(
+        'Экспонента переписывается без изменений и умножается на производную показателя. Для $a^u$ — ещё множитель $\\ln a$: $(a^u)\' = a^u \\ln a\\cdot u\'$.',
+        'The exponential is copied unchanged and multiplied by the derivative of the exponent. For $a^u$ there is one more factor $\\ln a$: $(a^u)\' = a^u \\ln a\\cdot u\'$.',
+        'Eksponenta o‘zgarishsiz yoziladi va ko‘rsatkichning hosilasiga ko‘paytiriladi. $a^u$ uchun yana $\\ln a$ ko‘paytuvchi: $(a^u)\' = a^u \\ln a\\cdot u\'$.'),
+      ex: [
+        { f: 'e^(-x^2)', d: '-2x*e^(-x^2)', ft: 'e^{-x^{2}}', st: 'e^{-x^{2}}\\cdot(-2x)', dt: '-2x e^{-x^{2}}' },
+        { f: '2^(3x)', d: '3ln(2)*2^(3x)', ft: '2^{3x}', st: '2^{3x}\\ln 2\\cdot 3', dt: '3\\ln 2\\cdot 2^{3x}' },
+      ],
+    },
+    {
+      id: 'lnu', g: 'chain', rule: 'lnu',
+      note: A(
+        'Производная того, что под логарифмом, делённая на само это выражение; $u > 0$.',
+        'The derivative of what is under the logarithm divided by that expression itself; $u > 0$.',
+        'Logarifm ostidagi ifodaning hosilasi shu ifodaning o‘ziga bo‘linadi; $u > 0$.'),
+      ex: [{ f: 'ln(x^2+1)', d: '2x/(x^2+1)', ft: '\\ln(x^{2}+1)', dt: '\\dfrac{2x}{x^{2}+1}' }],
+    },
+    {
+      id: 'uv', g: 'chain', rule: 'uv',
+      note: A(
+        'Переменная и в основании, и в показателе: ни $(x^n)\'$, ни $(a^x)\'$ не подходят. Перепишите $u^v = e^{v\\ln u}$ и примените цепное правило и правило произведения.',
+        'The variable is in both the base and the exponent, so neither $(x^n)\'$ nor $(a^x)\'$ fits. Rewrite $u^v = e^{v\\ln u}$ and apply the chain and product rules.',
+        'O‘zgaruvchi asosda ham, ko‘rsatkichda ham: $(x^n)\'$ ham, $(a^x)\'$ ham to‘g‘ri kelmaydi. $u^v = e^{v\\ln u}$ deb yozing va zanjir hamda ko‘paytma qoidalarini qo‘llang.'),
+      ex: [{ f: 'x^x', d: 'x^x*(ln(x)+1)', ft: 'x^{x}', st: '\\bigl(e^{x\\ln x}\\bigr)\' = e^{x\\ln x}(\\ln x + 1)', dt: 'x^{x}(\\ln x + 1)' }],
+    },
+    {
+      id: 'inverse', g: 'chain', rule: 'inverse',
+      note: A(
+        'Производная обратной функции — обратная величина к производной исходной; ответ выражается через $y$, нужно $f\' \\ne 0$.',
+        'The derivative of the inverse function is the reciprocal of the derivative of the original one; express the answer in terms of $y$; you need $f\' \\ne 0$.',
+        'Teskari funksiyaning hosilasi — dastlabki funksiya hosilasiga teskari miqdor; javob $y$ orqali ifodalanadi, $f\' \\ne 0$ bo‘lishi kerak.'),
+      ex: [{ f: 'sqrt(x)', d: '1/(2sqrt(x))', ft: 'y = t^{2},\\ t = \\sqrt{y}', dl: "t'(y)", st: '\\dfrac{1}{2t}', dt: '\\dfrac{1}{2\\sqrt{y}}' }],
+    },
+    {
+      id: 'partial', g: 'multi', rule: 'partial',
+      note: A(
+        'Остальные переменные «заморожены» и ведут себя как числа: слагаемое без переменной даёт $0$, а множитель без неё остаётся множителем. Для другой переменной роли меняются.',
+        'The other variables are “frozen” and behave like numbers: a term without the variable gives $0$, while a factor without it stays a factor. For another variable the roles swap.',
+        'Qolgan o‘zgaruvchilar «muzlatilgan» va son kabi: o‘zgaruvchisiz qo‘shiluvchi $0$ beradi, o‘zgaruvchisiz ko‘paytuvchi esa ko‘paytuvchi bo‘lib qoladi. Boshqa o‘zgaruvchi uchun rollar almashadi.'),
+      ex: [
+        { f: 'x^2*y+y^3', d: '2x*y', ft: 'x^{2}y + y^{3}', st: '2x\\cdot y + 0', dt: '2xy', p: true, vars: ['x', 'y'] },
+        { f: 'w^2*sigma(b)^2', d: '2w*sigma(b)^2', ft: 'w^{2}\\sigma(b)^{2}', st: '\\sigma(b)^{2}\\cdot 2w', dt: '2w\\,\\sigma(b)^{2}', p: true, vars: ['w', 'b'], wrt: 'w' },
+        { f: 'w^2*sigma(b)^2', d: '2w^2*sigma(b)^2*(1-sigma(b))', ft: 'w^{2}\\sigma(b)^{2}', st: 'w^{2}\\cdot 2\\sigma(b)\\,\\sigma\'(b)', dt: '2w^{2}\\sigma(b)^{2}\\bigl(1-\\sigma(b)\\bigr)', p: true, vars: ['w', 'b'], wrt: 'b' },
+      ],
+    },
+    {
+      id: 'mchain', g: 'multi',
+      t: "\\dfrac{d}{dt}\\,f\\bigl(x(t),\\,y(t)\\bigr) = \\dfrac{\\partial f}{\\partial x}\\,x'(t) + \\dfrac{\\partial f}{\\partial y}\\,y'(t)",
+      name: A('Цепное правило для нескольких переменных', 'Multivariable chain rule', 'Bir nechta o‘zgaruvchi uchun zanjir qoidasi'),
+      note: A(
+        'Если переменная влияет на результат несколькими путями, вклады путей складываются. Так обратное распространение ошибки собирает градиент по графу вычислений.',
+        'If a variable affects the result along several paths, the contributions of the paths add up. This is how backpropagation collects the gradient over the computation graph.',
+        'Agar o‘zgaruvchi natijaga bir nechta yo‘l orqali ta’sir qilsa, yo‘llarning hissalari qo‘shiladi. Xatoni teskari tarqatish hisoblash grafida gradiyentni shunday yig‘adi.'),
+      ex: [{ f: 't^2*sin(t)', d: '2t*sin(t)+t^2*cos(t)', ft: 'f = xy,\\ x = t^{2},\\ y = \\sin t', dl: '\\dfrac{df}{dt}', st: 'y\\cdot 2t + x\\cos t', dt: '2t\\sin t + t^{2}\\cos t', vars: ['t'], wrt: 't' }],
+    },
+  ];
+
+  MC.trainerDTable = { rows, rules, groups: ['pow', 'exp', 'trig', 'inv', 'hyp'], brief, briefGroups };
 })(typeof window !== 'undefined' ? window : globalThis);
