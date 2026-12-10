@@ -1261,7 +1261,7 @@
   /** Страница открыта из интернета (не с диска и не с локального сервера) — нужны разрешения браузера. */
   const isRemotePage = () => /^https?:$/.test(root.location.protocol) && !isLocalHost();
   // claude-server по умолчанию разрешает сайт курса (SITE_ORIGINS в claude-server/server.js); другим адресам нужна переменная
-  const SITE_ORIGINS = ['https://jakharbek.github.io', 'https://math.javharbek.uz'];
+  const SITE_ORIGINS = ['https://jakharbek.github.io', 'https://math.javharbek.uz', 'https://devops.javharbek.uz'];
   const needsOriginEnv = () => isRemotePage() && !SITE_ORIGINS.includes(root.location.origin);
   const isWindows = () => /Win/i.test((root.navigator.userAgentData && root.navigator.userAgentData.platform) || root.navigator.platform || root.navigator.userAgent || '');
 
