@@ -217,8 +217,8 @@ MC.widget('secant', (el, cfg) => {
   «доступ к локальной сети» (Local Network Access) — подсказывает ответить «Разрешить» или включить его в настройках сайта.
 * **Бэкенд** — `claude-server` (порт 8137, OpenAI-совместимый `/v1/chat/completions` с SSE поверх `claude -p`,
   вход — `claude login`). Это та же папка, что в курсе бустинга: **правки сервера переносите в оба репозитория**.
-  Сайты `https://jakharbek.github.io` и `https://math.javharbek.uz` разрешены серверу по умолчанию (`SITE_ORIGINS` в
-  `server.js` и `assistant.js`) — подходят оба курса.
+  Сайты `https://jakharbek.github.io`, `https://math.javharbek.uz` и `https://devops.javharbek.uz` разрешены серверу по умолчанию (`SITE_ORIGINS` в
+  `server.js` и `assistant.js`) — подходят оба курса и DevOps-сайт.
 * **Android.** На сайте в интернете панель «сервер не запущен» — с переключателем «Компьютер | Android» (на Android открыт
   второй): команда для Termux скачивает `claude-server.zip` с сайта и запускает `claude-server/start-android.sh` (ставит Ubuntu
   через `proot-distro`, Node.js и Claude Code, один раз просит войти; дальше — `node server.js` внутри Ubuntu). Правки скрипта —
