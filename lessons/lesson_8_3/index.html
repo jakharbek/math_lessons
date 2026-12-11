@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru" data-lesson="8.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.3 Обратное распространение в нейросети — Математика по косточкам</title>
+  <meta name="description" content="Обратное распространение ошибки в многослойном перцептроне по косточкам: ошибки слоёв δ, четыре уравнения с доказательством, softmax и перекрёстная энтропия, ∂L/∂z = p − y, сеть 2–2–2 вручную, пакет объектов, NumPy и обучение на плоскости.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="../../assets/js/plot3d.js,../lesson_8_1/backprop.js,lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">Нейросеть учится одним и тем же циклом: прямой проход даёт ответ и потери, обратный проход даёт градиент потерь по каждому весу, шаг градиентного спуска сдвигает веса против градиента. У современной сети миллионы и миллиарды весов, и вся её учёба держится на том, что градиент по ним всем считается за один обратный проход.</p>
+  <p>В <a data-lesson="8.1" data-case="prep"></a> мы научились проходить назад по графу из чисел, в <a data-lesson="8.2" data-case="prep"></a> — через линейный слой и поэлементную функцию. Теперь соберём из этих кирпичей <strong>обратное распространение ошибки</strong> (backpropagation) в многослойной сети. Итог урока — четыре формулы, которые с небольшими изменениями работают в любой библиотеке глубокого обучения:</p>
+  <div class="eq" id="eq-bp-short">$$\delta^K = p - y, \qquad \delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l), \qquad \frac{\partial L}{\partial W^l} = \delta^l (a^{l-1})^{\mathsf T}, \qquad \frac{\partial L}{\partial b^l} = \delta^l.$$</div>
+  <p>Мы выведем каждую из них, проверим на сети 2–2–2 вручную до последнего знака, запишем для пакета объектов, реализуем в NumPy и посмотрим, как сеть учится разделять точки на плоскости.</p>
+</section>
+
+<section id="intuition">
+  <h2>Интуиция</h2>
+  <p>Представьте конвейер из нескольких цехов. Каждый цех чуть-чуть меняет деталь, а в конце контролёр измеряет брак — потери $L$. Чтобы снизить брак, каждому цеху нужно знать, <em>как брак отзывается на изменение его работы</em>. Последний цех узнаёт это сразу от контролёра. Предпоследний — от последнего: «если я сдвину свою деталь, следующий цех передаст сдвиг дальше вот с таким коэффициентом». Так оценка ответственности идёт от конца к началу, и каждый цех получает её один раз — это и есть обратное распространение.</p>
+  <p>Важно, что передаётся назад не «вина», а <strong>чувствительность</strong> $\delta = \partial L/\partial z$: насколько изменятся потери, если немного сдвинуть вход нейрона. Зная её, легко найти градиент любого веса, ведущего в нейрон: вес умножает свой вход, поэтому его градиент — «чувствительность нейрона × вход связи».</p>
+  <div class="env intuition">
+    <p>Нейрон, который уверенно ошибся, получает большую $\delta$ и сильно меняет входящие веса. Нейрон, который ни на что не влияет (например, выключенный ReLU), получает $\delta = 0$, и его входящие веса на этом шаге не меняются.</p>
+  </div>
+</section>
+
+<section id="notation">
+  <h2>Многослойный перцептрон</h2>
+  <p>Сеть из $K$ слоёв получает вектор признаков $x \in \mathbb{R}^{n_0}$ и выдаёт вероятности $p$ классов. Слой $l$ хранит матрицу весов $W^l$ размера $n_l \times n_{l-1}$ и вектор сдвигов $b^l \in \mathbb{R}^{n_l}$. Верхний индекс — номер слоя, а не степень.</p>
+  <div class="env def" data-name="многослойный перцептрон">
+    <p><strong>Многослойный перцептрон</strong> (multilayer perceptron, MLP) — функция, которая вычисляется так: $a^0 = x$, и для $l = 1, \ldots, K$</p>
+    <div class="eq" id="eq-mlp">$$z^l = W^l a^{l-1} + b^l, \qquad a^l = \varphi(z^l) \;\; (l &lt; K), \qquad p = \operatorname{softmax}(z^K).$$</div>
+    <p>Вектор $z^l$ называют <strong>предактивацией</strong> (pre-activation), $a^l$ — <strong>активацией</strong> слоя, $\varphi$ — функцией активации, применяемой к каждой координате.</p>
+  </div>
+  <dl class="legend">
+    <dt>$W^l_{ij}$</dt><dd>вес связи от нейрона $j$ слоя $l - 1$ к нейрону $i$ слоя $l$ (строка — куда, столбец — откуда)</dd>
+    <dt>$\varphi$</dt><dd>ReLU $\max(0, z)$ с $\varphi'(z) = [z &gt; 0]$; $\tanh z$ с $\varphi' = 1 - \tanh^2 z$; сигмоида $\sigma(z)$ с $\varphi' = \sigma(1 - \sigma)$</dd>
+    <dt>$z^K$</dt><dd>логиты (logits) — «сырые» оценки классов; последний слой линейный</dd>
+    <dt>$y$</dt><dd>верный ответ в унитарном коде (one-hot): единица на месте верного класса, остальные нули</dd>
+  </dl>
+  <p>Без функции активации сеть была бы бесполезно глубокой: композиция линейных отображений — снова линейное отображение, $W^2(W^1 x + b^1) + b^2 = (W^2 W^1)x + (W^2 b^1 + b^2)$. Нелинейность $\varphi$ между слоями позволяет сети изгибать границы классов (это видно на <a href="#train">обучении ниже</a>).</p>
+</section>
+
+<section id="output">
+  <h2>Softmax и перекрёстная энтропия</h2>
+  <p>Логиты могут быть любыми числами. Чтобы получить вероятности, их возводят в экспоненту (все станут положительными) и делят на сумму (в сумме получится единица).</p>
+  <div class="env def" data-name="softmax и перекрёстная энтропия">
+    <p><strong>Softmax</strong> вектора $z \in \mathbb{R}^m$ — вектор $p$ с координатами $p_i = \dfrac{e^{z_i}}{\sum_{k} e^{z_k}}$. <strong>Перекрёстная энтропия</strong> (cross-entropy) предсказания $p$ и унитарного $y$ —</p>
+    <div class="eq" id="eq-ce">$$L = -\sum_{i=1}^{m} y_i \ln p_i = -\ln p_c,$$</div>
+    <p>где $c$ — верный класс.</p>
+  </div>
+  <p>Потери — минус логарифм вероятности верного класса: при $p_c = 1$ они равны нулю, при $p_c \to 0$ растут без ограничения. Чтобы пройти назад через выход, нужен якобиан softmax.</p>
+  <div class="env thm" data-name="якобиан softmax">
+    <div class="eq" id="eq-smjac">$$\frac{\partial p_i}{\partial z_j} = p_i\,(\delta_{ij} - p_j), \qquad J_{\text{softmax}} = \operatorname{diag}(p) - p\,p^{\mathsf T},$$</div>
+    <p>где $\delta_{ij}$ — символ Кронекера: $1$ при $i = j$ и $0$ иначе.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Обозначим $S = \sum_k e^{z_k}$, тогда $\partial S/\partial z_j = e^{z_j}$. По правилу производной частного</p>
+      <div class="eq nonum">$$\frac{\partial p_i}{\partial z_j} = \frac{\delta_{ij} e^{z_i} S - e^{z_i} e^{z_j}}{S^2} = \frac{e^{z_i}}{S}\Big(\delta_{ij} - \frac{e^{z_j}}{S}\Big) = p_i(\delta_{ij} - p_j).$$</div>
+      <p>В матричной записи: слагаемое $p_i \delta_{ij}$ — диагональная матрица $\operatorname{diag}(p)$, слагаемое $p_i p_j$ — матрица $p\,p^{\mathsf T}$.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="ошибка выхода">
+    <p>Для $L = -\sum_i y_i \ln p_i$, $p = \operatorname{softmax}(z)$ и $\sum_i y_i = 1$</p>
+    <div class="eq" id="eq-py">$$\frac{\partial L}{\partial z} = p - y.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство (два способа)</summary>
+    <div class="proof-body">
+      <p><strong>Через якобиан.</strong> Сопряжённое к $p$: $\bar p_i = \partial L/\partial p_i = -y_i / p_i$. По правилу «вектор на якобиан» из <a data-lesson="8.2" data-case="gen"></a> $\bar z = J^{\mathsf T}\bar p$, а $J$ симметрична, поэтому</p>
+      <div class="eq nonum">$$\bar z_j = \sum_i \bar p_i\, p_i(\delta_{ij} - p_j) = \sum_i \Big(-\frac{y_i}{p_i}\Big) p_i (\delta_{ij} - p_j) = -y_j + p_j \sum_i y_i = p_j - y_j.$$</div>
+      <p><strong>Через log-sum-exp.</strong> Подставим $\ln p_i = z_i - \ln S$: $L = -\sum_i y_i z_i + \ln S \sum_i y_i = \ln \sum_k e^{z_k} - \sum_i y_i z_i$. Производная первого слагаемого по $z_j$ равна $e^{z_j}/S = p_j$, второго — $y_j$. Остаётся $p_j - y_j$.</p>
+    </div>
+  </details>
+  <p>Громоздкий якобиан $\operatorname{diag}(p) - pp^{\mathsf T}$ и деление на $p_i$ сократились, и осталась разность «предсказание минус ответ». Поэтому библиотеки объединяют softmax и перекрёстную энтропию в один узел (например, <code>CrossEntropyLoss</code> принимает логиты, а не вероятности): так и быстрее, и устойчивее — не нужно делить на маленькие $p_i$.</p>
+  <div class="env note">
+    <p>Та же форма получается у регрессии: линейный выход и $L = \tfrac12 \lVert z - y\rVert^2$ дают $\partial L/\partial z = z - y$. И у логистической регрессии: сигмоида с бинарной перекрёстной энтропией дают $a - y$. Это не совпадение: в каждой паре функция потерь согласована с выходом (это так называемая каноническая связь обобщённых линейных моделей).</p>
+  </div>
+</section>
+
+<section id="equations">
+  <h2>Четыре уравнения</h2>
+  <p>Главная величина обратного прохода — сопряжённое к предактивации слоя. Его называют ошибкой слоя.</p>
+  <div class="env def" data-name="ошибка слоя">
+    <p><strong>Ошибка слоя</strong> $l$ — вектор $\delta^l = \dfrac{\partial L}{\partial z^l} \in \mathbb{R}^{n_l}$, то есть $\delta^l = \bar z^l$ в обозначениях <a data-lesson="8.1" data-case="gen"></a>.</p>
+  </div>
+  <div class="env thm" data-name="обратное распространение ошибки">
+    <p>Для многослойного перцептрона <a class="eq-ref" href="#eq-mlp"></a> с потерями <a class="eq-ref" href="#eq-ce"></a> и дифференцируемой $\varphi$</p>
+    <div class="eq" id="eq-bp">$$\begin{aligned} &amp;\text{(BP1)} &amp;\; \delta^K &amp;= p - y, \\ &amp;\text{(BP2)} &amp;\; \delta^l &amp;= \big((W^{l+1})^{\mathsf T}\delta^{l+1}\big) \odot \varphi'(z^l), \quad l = K - 1, \ldots, 1, \\ &amp;\text{(BP3)} &amp;\; \frac{\partial L}{\partial W^l} &amp;= \delta^l\,(a^{l-1})^{\mathsf T}, \\ &amp;\text{(BP4)} &amp;\; \frac{\partial L}{\partial b^l} &amp;= \delta^l. \end{aligned}$$</div>
+    <p>Здесь $\odot$ — поэлементное произведение векторов.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p><strong>BP1</strong> — теорема об ошибке выхода <a class="eq-ref" href="#eq-py"></a>.</p>
+      <p><strong>BP2.</strong> Потери зависят от $z^l$ только через $z^{l+1} = W^{l+1}\varphi(z^l) + b^{l+1}$. Это композиция поэлементной функции и линейного слоя. По цепному правилу для якобианов $J = W^{l+1}\operatorname{diag}\big(\varphi'(z^l)\big)$, и сопряжённое равно</p>
+      <div class="eq nonum">$$\delta^l = J^{\mathsf T}\delta^{l+1} = \operatorname{diag}\big(\varphi'(z^l)\big)(W^{l+1})^{\mathsf T}\delta^{l+1}.$$</div>
+      <p>Умножение на диагональную матрицу слева умножает $i$-ю координату вектора на $\varphi'(z^l_i)$ — это и есть $\odot$. В координатах: $\delta^l_j = \varphi'(z^l_j)\sum_i W^{l+1}_{ij}\delta^{l+1}_i$ — нейрон $j$ собирает ошибки всех нейронов следующего слоя, в которые он отдаёт сигнал (развилка складывает, как в <a data-lesson="8.1" data-case="prep"></a>).</p>
+      <p><strong>BP3 и BP4.</strong> Вес $W^l_{ij}$ входит в потери только через $z^l_i = \sum_k W^l_{ik} a^{l-1}_k + b^l_i$, где $\partial z^l_i / \partial W^l_{ij} = a^{l-1}_j$ и $\partial z^l_i / \partial b^l_i = 1$. Поэтому $\partial L/\partial W^l_{ij} = \delta^l_i\, a^{l-1}_j$ и $\partial L/\partial b^l_i = \delta^l_i$. Матрица из чисел $\delta^l_i a^{l-1}_j$ — внешнее произведение $\delta^l (a^{l-1})^{\mathsf T}$; это теорема об обратном проходе линейного слоя из <a data-lesson="8.2" data-case="gen"></a>.</p>
+    </div>
+  </details>
+  <p>Алгоритм целиком:</p>
+  <ol class="steps-list">
+    <li><strong>Прямой проход.</strong> Для $l = 1, \ldots, K$ посчитать $z^l$ и $a^l$ и <em>запомнить</em> их; посчитать $p$ и $L$.</li>
+    <li><strong>Ошибка выхода.</strong> $\delta^K = p - y$.</li>
+    <li><strong>Назад по слоям.</strong> Для $l = K, \ldots, 1$: записать градиенты $\delta^l (a^{l-1})^{\mathsf T}$ и $\delta^l$; если $l &gt; 1$ — передать ошибку $\delta^{l-1} = (W^l)^{\mathsf T}\delta^l \odot \varphi'(z^{l-1})$.</li>
+    <li><strong>Шаг спуска.</strong> $W^l \leftarrow W^l - \eta\,\partial L/\partial W^l$, $b^l \leftarrow b^l - \eta\,\partial L/\partial b^l$ для всех слоёв, с темпом обучения (learning rate) $\eta$.</li>
+  </ol>
+  <div class="env warn">
+    <p>Сначала нужно посчитать <em>все</em> градиенты и только потом менять веса. Если обновить $W^l$ до того, как через него прошла ошибка $\delta^{l-1}$, обратный проход посчитает производную не той функции.</p>
+  </div>
+  <details class="deeper">
+    <summary>Общие веса: свёртки и рекуррентные сети</summary>
+    <div class="deeper-body">
+      <p>В доказательстве BP3 мы пользовались тем, что каждый вес входит в сеть один раз. В свёрточной сети одно ядро применяется во всех местах картинки, в рекуррентной — одна матрица на каждом шаге времени. Это развилка из <a data-lesson="8.1" data-case="gen"></a>: вес идёт в несколько узлов, и его градиент — <strong>сумма</strong> вкладов всех мест, где он использован. Для рекуррентной сети это называется обратным распространением во времени (backpropagation through time).</p>
+    </div>
+  </details>
+</section>
+
+<section id="bones">
+  <h2>Разбор по косточкам</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>Откуда берётся $\delta^K = p - y$</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Потери — минус логарифм вероятности верного класса</summary><div class="bone-body"><p>$L = -\ln p_c$: чем увереннее сеть в верном ответе, тем меньше потери.</p></div></details>
+        <details class="bone"><summary>Логарифм softmax раскрывается</summary><div class="bone-body"><p>$\ln p_c = z_c - \ln\sum_k e^{z_k}$, поэтому $L = \ln\sum_k e^{z_k} - z_c$.</p></div></details>
+        <details class="bone"><summary>Производная log-sum-exp — softmax</summary><div class="bone-body"><p>$\partial/\partial z_j \ln\sum_k e^{z_k} = p_j$; производная $-z_c$ — минус единица на месте верного класса, то есть $-y_j$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Как ошибка проходит через слой назад</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Через веса — транспонированной матрицей</summary><div class="bone-body"><p>Связь $j \to i$ передавала вперёд $W_{ij} a_j$, назад она передаёт $W_{ij}\delta_i$. Все связи вместе — $(W)^{\mathsf T}\delta$.</p></div></details>
+        <details class="bone"><summary>Через активацию — умножением на $\varphi'$</summary><div class="bone-body"><p>Активация действует на каждую координату отдельно, её якобиан диагональный, поэтому назад — поэлементное умножение на $\varphi'(z)$. У ReLU это «пропустить, если нейрон был включён, иначе ноль».</p></div></details>
+        <details class="bone"><summary>Развилка складывает</summary><div class="bone-body"><p>Нейрон отдаёт сигнал всем нейронам следующего слоя, поэтому его ошибка — сумма вкладов от каждого из них.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Почему градиент веса — «ошибка × вход»</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Вес умножает вход связи</summary><div class="bone-body"><p>$z_i = \ldots + W_{ij} a_j + \ldots$, поэтому $\partial z_i/\partial W_{ij} = a_j$.</p></div></details>
+        <details class="bone"><summary>Цепное правило с ошибкой нейрона</summary><div class="bone-body"><p>$\partial L/\partial W_{ij} = \delta_i \cdot a_j$. Связь от молчащего нейрона ($a_j = 0$) не учится на этом объекте.</p></div></details>
+        <details class="bone"><summary>Все веса слоя сразу — внешнее произведение</summary><div class="bone-body"><p>Таблица $\delta_i a_j$ — матрица $\delta a^{\mathsf T}$ той же формы, что $W$: столбец ошибок умножается на строку входов.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Пример: сеть 2–2–2 вручную</h2>
+  <p>Возьмём сеть с двумя входами, двумя скрытыми нейронами с ReLU и двумя классами:</p>
+  <div class="eq nonum">$$W^1 = \begin{pmatrix} 1 &amp; -1 \\ 0{,}5 &amp; 1 \end{pmatrix},\; b^1 = \begin{pmatrix} 2 \\ -1 \end{pmatrix}, \qquad W^2 = \begin{pmatrix} 1 &amp; -1 \\ -1 &amp; 2 \end{pmatrix},\; b^2 = \begin{pmatrix} 0 \\ 0 \end{pmatrix}, \qquad x = \begin{pmatrix} 1 \\ 2 \end{pmatrix},\; y = \begin{pmatrix} 1 \\ 0 \end{pmatrix}.$$</div>
+  <div class="env example" data-name="прямой проход">
+    <ul>
+      <li>$z^1 = W^1 x + b^1 = (1 - 2 + 2;\; 0{,}5 + 2 - 1) = (1;\; 1{,}5)$. Оба больше нуля, ReLU их пропускает: $a^1 = (1;\; 1{,}5)$.</li>
+      <li>$z^2 = W^2 a^1 + b^2 = (1 - 1{,}5;\; -1 + 3) = (-0{,}5;\; 2)$.</li>
+      <li>$p = \operatorname{softmax}(z^2)$: $p_1 = \dfrac{1}{1 + e^{2{,}5}} \approx 0{,}0759$, $p_2 \approx 0{,}9241$. Сеть почти уверена во втором классе, а верный — первый.</li>
+      <li>$L = -\ln p_1 = \ln(1 + e^{2{,}5}) \approx 2{,}579$.</li>
+    </ul>
+  </div>
+  <div class="env example" data-name="обратный проход">
+    <ul>
+      <li>BP1: $\delta^2 = p - y \approx (-0{,}924;\; 0{,}924)$. Сумма координат равна нулю — так у softmax всегда, ведь $\sum p_i = \sum y_i = 1$.</li>
+      <li>BP3, BP4 для выхода: $\dfrac{\partial L}{\partial W^2} = \delta^2 (a^1)^{\mathsf T} \approx \begin{pmatrix} -0{,}924 &amp; -1{,}386 \\ 0{,}924 &amp; 1{,}386 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^2} = \delta^2$.</li>
+      <li>BP2: $(W^2)^{\mathsf T}\delta^2 = (1 \cdot (-0{,}924) + (-1) \cdot 0{,}924;\; (-1)(-0{,}924) + 2 \cdot 0{,}924) \approx (-1{,}848;\; 2{,}772)$. Оба скрытых нейрона включены, $\varphi' = 1$, поэтому $\delta^1 \approx (-1{,}848;\; 2{,}772)$.</li>
+      <li>BP3, BP4 для первого слоя: $\dfrac{\partial L}{\partial W^1} = \delta^1 x^{\mathsf T} \approx \begin{pmatrix} -1{,}848 &amp; -3{,}697 \\ 2{,}772 &amp; 5{,}545 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^1} = \delta^1$.</li>
+    </ul>
+  </div>
+  <p>Шаг спуска с $\eta = 0{,}1$ по всем восьми весам и четырём сдвигам даёт $z^1 \approx (2{,}109;\; -0{,}163)$ — второй скрытый нейрон выключился, — $z^2 \approx (2{,}396;\; -2{,}396)$, $p_1 \approx 0{,}992$ и $L \approx 0{,}0083$. Потери упали в 300 раз за один шаг: сеть сильно ошибалась, градиент был большим. Пройдите этот пример по шагам на рисунке.</p>
+  <div data-widget="mlp-pass">
+    <p class="figcaption">Сеть 2–2–2 из примера. Анимация идёт по шагам: прямой проход (значения в нейронах), softmax и потери, затем обратный — ошибки $\delta$ в нейронах и градиенты весов оранжевым на связях. Смените верный класс (кнопки 1 и 2) и активацию или нажмите «Другие веса» — числа пересчитаются; «Веса из урока» возвращает пример.</p>
+  </div>
+</section>
+
+<section id="surface">
+  <h2>Поверхность потерь</h2>
+  <p>Градиент, найденный обратным проходом, — это обычный градиент из <a data-lesson="2.5" data-case="gen"></a>, только по весам. Если заморозить все веса, кроме двух, потери станут функцией двух переменных, и её можно нарисовать поверхностью. Градиентный спуск из <a data-lesson="6.1" data-case="gen"></a> идёт по этой поверхности вниз.</p>
+  <div data-widget="mlp-surface">
+    <p class="figcaption">Потери сети из примера как функция двух весов, остальные заморожены. Справа сравниваются градиент из обратного прохода и центральная разность — они совпадают до шестого знака. «Шаг спуска» делает шаг $\eta = 0{,}1$; пара «$W^1_{11}$ и $W^1_{22}$» показывает изломы поверхности там, где ReLU включает или выключает нейрон.</p>
+  </div>
+  <p>Поверхность потерь нейросети <strong>не выпукла</strong>: у неё бывают плато, седловые точки и несколько минимумов. Градиентный спуск гарантирует только движение вниз из текущей точки. Поэтому важно, с чего начать: веса инициализируют случайными числами, а не нулями (задача 4 объясняет почему), и их масштаб подбирают так, чтобы сигнал не затухал по слоям (<a data-lesson="8.4" data-case="prep"></a>).</p>
+</section>
+
+<section id="batch">
+  <h2>Пакет объектов</h2>
+  <p>Сеть учат не на одном объекте, а на пакете (mini-batch) из $B$ объектов, и потери усредняют: $L = \frac1B \sum_{s=1}^{B} L_s$. Градиент среднего — среднее градиентов, поэтому можно было бы прогнать $B$ обратных проходов. Но быстрее сложить объекты строками в матрицу и заменить умножения матрицы на вектор умножениями матриц.</p>
+  <div class="env thm" data-name="обратное распространение для пакета">
+    <p>Пусть строки матрицы $A^{l}$ ($B \times n_l$) — активации слоя $l$ для объектов пакета, $Z^l = A^{l-1}(W^l)^{\mathsf T} + \mathbf{1}(b^l)^{\mathsf T}$, $P$ и $Y$ — вероятности и ответы строками, $\Delta^l = \partial L/\partial Z^l$. Тогда</p>
+    <div class="eq" id="eq-batch">$$\Delta^K = \tfrac1B (P - Y), \qquad \Delta^{l} = \big(\Delta^{l+1} W^{l+1}\big) \odot \varphi'(Z^{l}), \qquad \frac{\partial L}{\partial W^l} = (\Delta^l)^{\mathsf T} A^{l-1}, \qquad \frac{\partial L}{\partial b^l} = (\Delta^l)^{\mathsf T}\mathbf{1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Строка $s$ матрицы $\Delta^l$ — это $\frac1B\delta^l_s$, ошибка объекта $s$, умноженная на $\frac1B$ (потеря объекта входит в среднее с этим множителем). BP1 и BP2 для каждой строки, записанные строкой, дают первые две формулы: $\big((W)^{\mathsf T}\delta\big)^{\mathsf T} = \delta^{\mathsf T} W$. По BP3 градиент — сумма по объектам $\sum_s \frac1B\delta^l_s (a^{l-1}_s)^{\mathsf T}$, а сумма внешних произведений строк двух матриц — это $(\Delta^l)^{\mathsf T} A^{l-1}$ (теорема о пакете из <a data-lesson="8.2" data-case="gen"></a>). Градиент сдвига — сумма строк $\Delta^l$, то есть $(\Delta^l)^{\mathsf T}\mathbf 1$.</p>
+    </div>
+  </details>
+  <p><strong>Цена шага.</strong> На каждом слое прямой проход делает одно умножение матриц ($A W^{\mathsf T}$, порядка $B n_{l-1} n_l$ умножений), обратный — два ($\Delta W$ и $\Delta^{\mathsf T} A$) того же размера. Поэтому обратный проход примерно вдвое дороже прямого, а весь шаг обучения — около трёх прямых проходов. Это принцип дешёвого градиента из <a data-lesson="8.1" data-case="gen"></a> в действии: численный градиент по $P$ весам потребовал бы $P + 1$ прямых проходов.</p>
+  <p><strong>Цена памяти.</strong> BP2 и BP3 берут $Z^l$ и $A^{l-1}$ из прямого прохода, поэтому все активации пакета хранятся до конца обратного. Для больших сетей это главный расход памяти при обучении; его уменьшают контрольными точками (gradient checkpointing): хранят активации части слоёв, а остальные пересчитывают во время обратного прохода.</p>
+</section>
+
+<section id="code">
+  <h2>В коде: перцептрон на NumPy</h2>
+  <p>Сеть с ReLU в скрытых слоях и softmax на выходе, обратный проход — ровно формулы <a class="eq-ref" href="#eq-batch"></a>. В конце градиент одного веса сравнивается с центральной разностью.</p>
+<pre><code class="language-python">import numpy as np
+
+def softmax(Z):
+    Z = Z - Z.max(axis=1, keepdims=True)        # устойчивость: exp не переполнится
+    E = np.exp(Z)
+    return E / E.sum(axis=1, keepdims=True)
+
+class MLP:
+    def __init__(self, sizes, seed=0):
+        rng = np.random.default_rng(seed)
+        self.W = [rng.normal(0, np.sqrt(2 / m), (n, m)) for m, n in zip(sizes, sizes[1:])]
+        self.b = [np.zeros(n) for n in sizes[1:]]
+
+    def forward(self, X):
+        self.A = [X]                              # A[0] = входы, по строке на объект
+        for l, (W, b) in enumerate(zip(self.W, self.b)):
+            Z = self.A[-1] @ W.T + b
+            last = l == len(self.W) - 1
+            self.A.append(softmax(Z) if last else np.maximum(Z, 0))
+        return self.A[-1]
+
+    def loss(self, P, Y):
+        return -np.mean(np.log(P[np.arange(len(Y)), Y]))
+
+    def backward(self, Y):
+        B = len(Y)
+        D = self.A[-1].copy()
+        D[np.arange(B), Y] -= 1                   # δ = p − y для softmax + перекрёстной энтропии
+        D /= B                                    # потеря — среднее по пакету
+        gW, gb = [], []
+        for l in range(len(self.W) - 1, -1, -1):
+            gW.insert(0, D.T @ self.A[l])         # W̄ = Δᵀ A
+            gb.insert(0, D.sum(axis=0))           # b̄ = сумма по пакету
+            if l > 0:
+                D = (D @ self.W[l]) * (self.A[l] > 0)   # δ⁽ˡ⁻¹⁾ = (Wᵀδ) ⊙ φ′(z)
+        return gW, gb
+
+# проверка: обратный проход против разностной производной
+rng = np.random.default_rng(1)
+X, Y = rng.normal(size=(5, 3)), rng.integers(0, 4, size=5)
+net = MLP([3, 6, 5, 4])
+gW, gb = (net.forward(X), net.backward(Y))[1]
+i, j, h = 0, 3, 1e-6
+net.W[1][i, j] += h;     Lp = net.loss(net.forward(X), Y)
+net.W[1][i, j] -= 2 * h; Lm = net.loss(net.forward(X), Y)
+net.W[1][i, j] += h
+print(gW[1][i, j], (Lp - Lm) / (2 * h))
+# -0.21574555781388002 -0.21574555775227822</code></pre>
+  <p>Две детали. Ответы <code>Y</code> хранятся номерами классов, а не унитарным кодом, поэтому $P - Y$ — это «вычесть единицу на месте верного класса». А производная ReLU записана через активацию: <code>A[l] &gt; 0</code> — то же, что $z &gt; 0$, потому что $\max(0, z) &gt; 0$ ровно при $z &gt; 0$. Для $\tanh$ так тоже можно ($\varphi' = 1 - a^2$), а в общем случае нужно хранить $z$. Как проверять такой код по всем весам сразу, разберём в <a data-lesson="8.4" data-case="prep"></a>.</p>
+</section>
+
+<section id="train">
+  <h2>Обучение на плоскости</h2>
+  <p>Соберём всё вместе: сеть с двумя входами (координаты точки) и двумя выходами (классы) учится разделять точки. Каждая эпоха — прямой проход по всем точкам, обратный проход по формулам <a class="eq-ref" href="#eq-batch"></a> и шаг градиентного спуска.</p>
+  <div data-widget="mlp-train">
+    <p class="figcaption">Фон — вероятность класса, которую выдаёт сеть в каждой точке плоскости, под ним — потери по эпохам. Выберите данные и сеть и нажмите «Учить». На «спиралях» сети с одним слоем из 8 нейронов не хватает гибкости, а два слоя справляются. Слишком большой темп $\eta$ раскачивает потери.</p>
+  </div>
+  <p>Граница между классами изогнута, хотя каждый нейрон проводит прямую ($z = w \cdot x + b = 0$). Изгиб возникает из комбинации: ReLU-нейроны «включаются» по разные стороны своих прямых, следующий слой складывает эти кусочно-линейные функции. Чем больше нейронов и слоёв, тем сложнее граница, которую сеть может провести.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Частая ошибка · производная активации не в той точке">
+    <p>В BP2 стоит $\varphi'(z^l)$ — производная в предактивации. Записать $\varphi'(a^l)$ — ошибка: для сигмоиды $\sigma'(z) = a(1 - a)$, а $\sigma'(a)$ — совсем другое число. Формулы «через $a$» ($a(1-a)$, $1 - a^2$) верны, только если подставлять в них именно $a$.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · softmax и потери по отдельности">
+    <p>Если посчитать $p$, затем $\ln p$, затем дифференцировать через $1/p_i$, при $p_i \approx 10^{-30}$ получится переполнение или $\ln 0 = -\infty$. Объединённый узел даёт $p - y$ без деления, а потери считаются как $\ln\sum e^{z_k} - z_c$ с вычитанием максимума.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · формы матриц">
+    <p>$\partial L/\partial W^l$ всегда той же формы, что $W^l$ ($n_l \times n_{l-1}$). Если получилось наоборот — перепутан порядок в $\delta a^{\mathsf T}$. Проверка форм ловит половину ошибок до первого запуска.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · забытое среднее">
+    <p>Потери — среднее по пакету, а градиент посчитан как сумма. Тогда при росте пакета в 10 раз шаг тоже вырастет в 10 раз, и подобранный темп $\eta$ перестанет работать.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · все веса нули">
+    <p>При одинаковых начальных весах все нейроны слоя считают одно и то же, получают одинаковые $\delta$ и одинаково меняются — слой навсегда ведёт себя как один нейрон. Симметрию ломает случайная инициализация.</p>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Тренажёр: обратный проход сети</h2>
+  <p>Небольшая сеть с целыми весами: два входа, два скрытых нейрона с ReLU, два линейных выхода и потери $L = \tfrac12\lVert z^2 - y\rVert^2$, так что $\delta^2 = z^2 - y$. Найдите градиенты по всем весам. Каждый раз — новый пример.</p>
+  <div data-widget="bp-drill" data-config='{"mode":"mlp"}'>
+    <p class="figcaption">Заполните поля и нажмите «Проверить». «Подсказка» показывает следующий шаг, «Показать решение» — весь обратный проход.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Задачи</h2>
+  <div class="exercise" data-stars="1" data-name="формы и число параметров">
+    <p>Сеть 784–128–10 распознаёт рукописные цифры (картинка $28 \times 28$). Какой формы $W^1$, $\delta^1$ и $\partial L/\partial W^1$? Сколько всего у сети весов и сдвигов?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$W^1$ — $128 \times 784$ (строка — куда, столбец — откуда), $\delta^1 \in \mathbb{R}^{128}$, $\partial L/\partial W^1 = \delta^1 x^{\mathsf T}$ — тоже $128 \times 784$. Параметров: $784 \cdot 128 + 128 + 128 \cdot 10 + 10 = 100\,352 + 128 + 1280 + 10 = 101\,770$. Все их производные даёт один обратный проход.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="сеть из одного нейрона в слое">
+    <p>Сеть 1–1–1: $z^1 = w_1 x + b_1$, $a^1 = \operatorname{ReLU}(z^1)$, $z^2 = w_2 a^1$, $L = \tfrac12 (z^2 - y)^2$. При $x = 2$, $w_1 = 0{,}5$, $b_1 = 0$, $w_2 = -1$, $y = 1$ найдите $\partial L/\partial w_2$, $\partial L/\partial w_1$, $\partial L/\partial b_1$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Прямой проход: $z^1 = 1$, $a^1 = 1$, $z^2 = -1$, $L = 2$. Назад: $\delta^2 = z^2 - y = -2$; $\partial L/\partial w_2 = \delta^2 a^1 = -2$; $\delta^1 = w_2\delta^2 \cdot [z^1 &gt; 0] = 2$; $\partial L/\partial w_1 = \delta^1 x = 4$; $\partial L/\partial b_1 = \delta^1 = 2$. Проверка без обратного прохода: при $w_1 &gt; 0$ имеем $L(w_1) = \tfrac12(-2w_1 - 1)^2$, $L'(w_1) = 2(2w_1 + 1)$, $L'(0{,}5) = 4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="два класса — это сигмоида">
+    <p>Покажите, что softmax двух классов зависит только от разности логитов: $p_1 = \sigma(z_1 - z_2)$. Чему равен градиент потерь по $t = z_1 - z_2$, если верен первый класс?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$p_1 = \dfrac{e^{z_1}}{e^{z_1} + e^{z_2}} = \dfrac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(t)$. Потери $L = -\ln\sigma(t)$, $\dfrac{dL}{dt} = -\dfrac{\sigma(t)(1 - \sigma(t))}{\sigma(t)} = \sigma(t) - 1 = p_1 - y_1$. Это градиент логистической регрессии; с BP1 он согласован: $\delta = (p_1 - 1;\; p_2)$, а $p_2 = 1 - p_1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="симметрия весов">
+    <p>В скрытом слое два нейрона, и в начале у них одинаковые входящие и выходящие веса. Докажите, что после любого числа шагов градиентного спуска они останутся одинаковыми.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Индукция по шагам. Если веса нейронов $i$ и $j$ одинаковы, то одинаковы $z_i = z_j$ и $a_i = a_j$. По BP2 $\delta_i = \varphi'(z_i)\sum_k W^{l+1}_{ki}\delta^{l+1}_k$, а столбцы $i$ и $j$ матрицы $W^{l+1}$ равны, поэтому $\delta_i = \delta_j$. По BP3 строки $i$ и $j$ градиента $\delta a^{\mathsf T}$ равны, а столбцы $i$ и $j$ градиента $\partial L/\partial W^{l+1} = \delta^{l+1}(a^l)^{\mathsf T}$ равны, потому что $a_i = a_j$. Шаг спуска сохраняет равенство.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="сигмоида с квадратичными потерями">
+    <p>Выход — сигмоида $a = \sigma(z)$ и $L = \tfrac12(a - y)^2$. Найдите $\delta = \partial L/\partial z$ и сравните с перекрёстной энтропией $L = -y\ln a - (1 - y)\ln(1 - a)$. Что будет при $y = 1$, $z = -10$?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Квадратичные потери: $\delta = (a - y)\sigma'(z) = (a - y)a(1 - a)$. Перекрёстная энтропия: $\delta = a - y$. При $z = -10$: $a \approx 4{,}54 \cdot 10^{-5}$, и в первом случае $\delta \approx -1 \cdot 4{,}54 \cdot 10^{-5} \approx -4{,}5 \cdot 10^{-5}$, во втором $\delta \approx -1$. Сеть уверенно ошибается, а с квадратичными потерями почти не учится: насыщенная сигмоида гасит градиент. Перекрёстная энтропия сокращает $\sigma'$ — поэтому для классификации берут её.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Многослойный перцептрон: $z^l = W^l a^{l-1} + b^l$, $a^l = \varphi(z^l)$, на выходе $p = \operatorname{softmax}(z^K)$ и $L = -\ln p_c$.</li>
+      <li>Ошибка слоя $\delta^l = \partial L/\partial z^l$. Четыре уравнения: $\delta^K = p - y$; $\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l)$; $\partial L/\partial W^l = \delta^l (a^{l-1})^{\mathsf T}$; $\partial L/\partial b^l = \delta^l$.</li>
+      <li>Softmax с перекрёстной энтропией дают $p - y$: якобиан $\operatorname{diag}(p) - pp^{\mathsf T}$ сокращается. Поэтому их считают одним узлом от логитов.</li>
+      <li>Для пакета — те же формулы с матрицами: $\partial L/\partial W^l = (\Delta^l)^{\mathsf T}A^{l-1}$. Обратный проход примерно вдвое дороже прямого и хранит все активации.</li>
+      <li>Сначала считаются все градиенты, потом делается шаг; веса инициализируются случайно, чтобы сломать симметрию.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Чему равна ошибка выходного слоя $\\delta^K$ для softmax с перекрёстной энтропией?", "options": ["$p - y$", "$(p - y) \\odot p(1 - p)$", "$-y / p$", "$\\ln p - y$"], "answer": 0, "explain": "Якобиан softmax и производная логарифма сокращаются: $\\partial L/\\partial z = p - y$."},
+  {"q": "Какой формы $\\partial L/\\partial W^l$, если $W^l$ имеет размер $n_l \\times n_{l-1}$?", "options": ["$n_l \\times n_{l-1}$", "$n_{l-1} \\times n_l$", "$n_l \\times n_l$", "$1 \\times n_l$"], "answer": 0, "explain": "Градиент по матрице — матрица той же формы: $\\delta^l (a^{l-1})^{\\mathsf T}$, столбец длины $n_l$ на строку длины $n_{l-1}$."},
+  {"q": "Скрытый ReLU-нейрон на этом объекте выключен ($z &lt; 0$). Что верно?", "options": ["его $\\delta = 0$, входящие в него веса на этом объекте не меняются", "его $\\delta$ равна сумме ошибок следующего слоя", "градиент его входящих весов максимален", "его выходящие веса получают градиент $\\delta^{l+1}$"], "answer": 0, "explain": "$\\varphi'(z) = 0$ при $z &lt; 0$, поэтому $\\delta = 0$ и $\\delta a^{\\mathsf T} = 0$. Выходящие веса тоже не меняются: их градиент умножается на $a = 0$."},
+  {"q": "Во сколько раз примерно обратный проход дороже прямого по числу умножений?", "options": ["примерно в 2 раза", "примерно в $P$ раз, где $P$ — число весов", "в $K$ раз, где $K$ — число слоёв", "они одинаковы"], "answer": 0, "explain": "На каждом слое прямой проход — одно умножение матриц, обратный — два того же размера: $\\Delta W$ и $\\Delta^{\\mathsf T}A$."},
+  {"q": "Почему нельзя инициализировать все веса нулями (или одним числом)?", "options": ["нейроны слоя получат одинаковые градиенты и останутся одинаковыми", "градиент станет бесконечным", "softmax не определён в нуле", "обратный проход не запустится"], "answer": 0, "explain": "Одинаковые нейроны дают одинаковые $\\delta$ и одинаковые шаги, симметрия не ломается."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

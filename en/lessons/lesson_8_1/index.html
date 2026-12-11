@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en" data-lesson="8.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.1 The computational graph and the backward pass — Math, bone by bone</title>
+  <meta name="description" content="Backpropagation bone by bone: the computational graph, the forward pass, local derivatives, adjoints, the sum over paths, proofs of correctness and of the cost of the backward pass, forward and reverse modes of automatic differentiation.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">A neural network learns by gradient descent: at every step it needs the gradient of the loss function with respect to all of its parameters. There are millions of parameters. Backpropagation finds all these partial derivatives in a single pass backwards through the computation — at roughly the same cost as the value of the loss itself.</p>
+  <p>Why is this not obvious? Let us try two “straightforward” approaches.</p>
+  <ul>
+    <li><strong>A difference quotient.</strong> Shift each parameter by a small $h$ and recompute the loss: $\frac{\partial L}{\partial \theta_i} \approx \frac{L(\theta + h e_i) - L(\theta)}{h}$. For $N$ parameters that is $N + 1$ runs of the network. With $N = 10^6$ — a million runs for a single descent step. And the answer is only approximate.</li>
+    <li><strong>A symbolic derivative.</strong> Write out the formula $L(\theta)$ and differentiate it with the rules from <a data-lesson="2.3"></a> and <a data-lesson="2.4"></a>. The answer is exact, but the formula for the derivative of a composite function blows up: the same pieces repeat in the derivatives with respect to different parameters and are recomputed again and again.</li>
+  </ul>
+  <p>The backward pass takes the best of both: exact derivatives, as in the symbolic approach, and not a single repeated computation. The secret lies in two ideas: write the computation as a <em>graph</em> and apply the chain rule <em>from the output to the inputs</em>.</p>
+  <p>This lesson opens Part VIII. Everything here is scalar: each number is a separate node. In <a data-lesson="8.2"></a> the nodes become vectors and matrices, in <a data-lesson="8.3"></a> we derive backpropagation for a whole neural network, and in <a data-lesson="8.4"></a> we learn to check that everything is computed correctly.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: exchange rates</h2>
+  <p>Picture a chain of currency exchanges: dollars are changed into euros, euros into pounds. If the dollar → euro rate is $0.9$ and the euro → pound rate is $0.85$, one dollar buys $0.9 \cdot 0.85 = 0.765$ pounds. The rates along a route <em>multiply</em>. This is the chain rule: $\frac{dz}{dx} = \frac{dz}{dy}\cdot\frac{dy}{dx}$.</p>
+  <p>If the money reaches pounds along two routes at once — part through euros, part through francs — the pounds obtained <em>add up</em>. This is the multivariable chain rule from <a data-lesson="2.6"></a>: the contributions of the routes are summed.</p>
+  <div class="env intuition">
+    <p>The derivative of the output with respect to an input is the sum, over all paths from that input to the output, of the products of the “rates” on the edges of the path. The straightforward approach goes through the paths from each input separately. The backward pass goes the other way: starting from the output, it traverses every edge once and learns for every node the “rate” of the output with respect to it. There may be a million inputs — it is still a single pass.</p>
+  </div>
+</section>
+
+<section id="graph">
+  <h2>The computational graph</h2>
+  <p>Any formula a computer evaluates is made of elementary operations: addition, multiplication, $\sin$, $e^u$, $\max$… Each operation takes one or two numbers and returns one. Let us write this out explicitly.</p>
+  <div class="env def" data-name="computational graph">
+    <p>A <strong>computational graph</strong> of a function $f(x_1, \ldots, x_n)$ is a directed acyclic graph whose nodes are numbered $v_1, \ldots, v_N$ so that:</p>
+    <ul>
+      <li>the first $n$ nodes are the inputs: $v_i = x_i$;</li>
+      <li>every further node is an elementary function of the values of earlier nodes: $v_j = \varphi_j\big(v_i : i \to j\big)$, where $i \to j$ is an edge from $v_i$ to $v_j$ (so $i &lt; j$);</li>
+      <li>the last node is the value of the function: $v_N = f(x_1, \ldots, x_n)$.</li>
+    </ul>
+  </div>
+  <p>A numbering in which every edge goes from a smaller number to a larger one is called a <span class="term">topological order</span>. In this order the nodes can be computed one after another: by the time $v_j$ is computed, all its inputs are already known.</p>
+  <div class="env example" data-name="the graph of (x + y)·z">
+    <p>The function $f(x, y, z) = (x + y)\,z$ consists of two operations: $q = x + y$ and $f = q \cdot z$. The nodes in topological order: $x, y, z, q, f$. The edges: $x \to q$, $y \to q$, $q \to f$, $z \to f$.</p>
+  </div>
+  <div class="env def" data-name="forward pass; local derivative">
+    <p>The <strong>forward pass</strong> is the computation of the node values in topological order. The <strong>local derivative</strong> of an edge $i \to j$ is the partial derivative $\frac{\partial \varphi_j}{\partial v_i}$ of the elementary function of node $v_j$ with respect to its input $v_i$, taken at the point found by the forward pass.</p>
+  </div>
+  <p>A local derivative knows nothing about the whole graph: it is the derivative of one small operation with respect to its own input. For the product $q \cdot z$ the local derivatives are $z$ and $q$; for a sum they are two ones; for $\sigma(u) = \frac{1}{1 + e^{-u}}$ it is the number $\sigma(u)\big(1 - \sigma(u)\big)$. They are computed right during the forward pass, because all the values they need are at hand.</p>
+  <p>With $x = 1$, $y = 2$, $z = -3$ the forward pass gives $q = 3$, $f = 3 \cdot (-3) = -9$, and the local derivatives are $\frac{\partial q}{\partial x} = \frac{\partial q}{\partial y} = 1$, $\frac{\partial f}{\partial q} = z = -3$, $\frac{\partial f}{\partial z} = q = 3$.</p>
+</section>
+
+<section id="paths">
+  <h2>The chain rule on a graph: a sum over paths</h2>
+  <p>We will need the chain rule for a function of several variables from <a data-lesson="2.6"></a>.</p>
+  <div class="env thm" data-name="chain rule for several variables">
+    <p>Let the functions $u_1(t), \ldots, u_k(t)$ be differentiable at $t_0$, and let $F(u_1, \ldots, u_k)$ be differentiable at the point $\big(u_1(t_0), \ldots, u_k(t_0)\big)$. Then</p>
+    <div class="eq" id="eq-mchain">$$\frac{d}{dt} F\big(u_1(t), \ldots, u_k(t)\big)\Big|_{t_0} = \sum_{j=1}^{k} \frac{\partial F}{\partial u_j} \cdot \frac{d u_j}{dt}.$$</div>
+  </div>
+  <p>Let us apply it to a graph. If the input $x$ affects the output through several nodes, each of them contributes a term, and inside each term the chain rule works again. Expanding all terms to the end gives a convenient picture.</p>
+  <div class="env thm" data-name="sum over paths">
+    <p>If all elementary functions of the graph are differentiable, then</p>
+    <div class="eq" id="eq-paths">$$\frac{\partial f}{\partial x_i} = \sum_{\text{paths } P:\ x_i \to \cdots \to f}\ \ \prod_{(a \to b) \in P} \frac{\partial \varphi_b}{\partial v_a}:$$</div>
+    <p>the sum, over all paths from the input $x_i$ to the output, of the products of the local derivatives along the path.</p>
+  </div>
+  <p>The proof is an induction on the node number using <a class="eq-ref" href="#eq-mchain"></a>; it also follows below as a corollary of the backward-pass theorem (problem 5). An example matters more right now.</p>
+  <div class="env example" data-name="a fork: f = xy + x²">
+    <p>Nodes: $a = x \cdot y$, $b = x^2$, $f = a + b$. The input $x$ is used twice — the graph forks. With $x = 2$, $y = 3$ two paths lead from $x$ to $f$:</p>
+    <ul>
+      <li>$x \to a \to f$: $\frac{\partial a}{\partial x} \cdot \frac{\partial f}{\partial a} = y \cdot 1 = 3$;</li>
+      <li>$x \to b \to f$: $\frac{\partial b}{\partial x} \cdot \frac{\partial f}{\partial b} = 2x \cdot 1 = 4$.</li>
+    </ul>
+    <p>In total $\frac{\partial f}{\partial x} = 3 + 4 = 7$. Check with the formula: $\frac{\partial}{\partial x}(xy + x^2) = y + 2x = 7$. Had we forgotten one of the paths, we would have got $3$ or $4$ — this is the most common mistake in a backward pass.</p>
+  </div>
+  <p>Formula <a class="eq-ref" href="#eq-paths"></a> is correct, but one cannot compute with it directly: a deep graph has exponentially many paths. A network of $10$ layers of $100$ neurons has $100^9 = 10^{18}$ paths from one input to the output. We need to add up the paths without listing them. This is exactly what the backward pass does.</p>
+</section>
+
+<section id="backward">
+  <h2>The backward pass</h2>
+  <p>The paths from $x_i$ to $f$ go through intermediate nodes. Let us group them by their <em>last</em> common stretch: everything after a node $v$ is the same for all paths through $v$. So it is convenient to know, for every node in advance, the “rate” of the output with respect to it.</p>
+  <div class="env def" data-name="adjoint">
+    <p>Let $F_j(v_1, \ldots, v_j)$ be the value of the output when the values of the first $j$ nodes are set arbitrarily and the remaining nodes are computed by the graph. The <strong>adjoint</strong> of node $v_j$ is the number</p>
+    <div class="eq" id="eq-adj">$$\bar v_j = \frac{\partial F_j}{\partial v_j},$$</div>
+    <p>that is, the sensitivity of the output to the node $v_j$ when the earlier nodes are frozen. One usually writes briefly: $\bar v = \frac{\partial f}{\partial v}$.</p>
+  </div>
+  <p>For an input $F_n = f$, so $\bar x_i = \frac{\partial f}{\partial x_i}$ — exactly what we need. For the output $F_N = v_N$, so $\bar v_N = 1$: this is the starting value, the “seed”.</p>
+  <div class="env thm" data-name="backward pass">
+    <p>Let all elementary functions of the graph be differentiable. Compute the numbers $\bar v_N, \bar v_{N-1}, \ldots, \bar v_1$ in reverse topological order by the rule</p>
+    <div class="eq" id="eq-rec">$$\bar v_N = 1, \qquad \bar v_i = \sum_{j:\ i \to j} \bar v_j \,\frac{\partial \varphi_j}{\partial v_i}.$$</div>
+    <p>Then $\bar v_i = \frac{\partial F_i}{\partial v_i}$ for every $i$; in particular, $\bar x_i = \frac{\partial f}{\partial x_i}$ for every input.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By definition, $F_{j-1}$ is obtained from $F_j$ by substituting the node $v_j$ computed by the graph:</p>
+      <div class="eq nonum">$$F_{j-1}(v_1, \ldots, v_{j-1}) = F_j\big(v_1, \ldots, v_{j-1},\ \varphi_j(v_k : k \to j)\big).$$</div>
+      <p>Take $i &lt; j$ and differentiate with respect to $v_i$ by formula <a class="eq-ref" href="#eq-mchain"></a>. The variable $v_i$ enters the right-hand side in two ways — directly and through $\varphi_j$ (if $i \to j$; otherwise $\frac{\partial \varphi_j}{\partial v_i} = 0$):</p>
+      <div class="eq nonum">$$\frac{\partial F_{j-1}}{\partial v_i} = \frac{\partial F_j}{\partial v_i} + \frac{\partial F_j}{\partial v_j}\cdot \frac{\partial \varphi_j}{\partial v_i}.$$</div>
+      <p>Add these equalities over all $j = i + 1, \ldots, N$. The equal terms $\frac{\partial F_j}{\partial v_i}$ with $i + 1 \le j \le N - 1$ cancel on the left and on the right (a telescoping sum), and what remains is</p>
+      <div class="eq nonum">$$\frac{\partial F_i}{\partial v_i} = \frac{\partial F_N}{\partial v_i} + \sum_{j = i+1}^{N} \frac{\partial F_j}{\partial v_j}\cdot \frac{\partial \varphi_j}{\partial v_i}.$$</div>
+      <p>The function $F_N(v_1, \ldots, v_N) = v_N$ does not depend on $v_i$ for $i &lt; N$, so the first term is zero. We prove the claim by induction downwards from $i = N$. For $i = N$: $\frac{\partial F_N}{\partial v_N} = 1 = \bar v_N$. If $\frac{\partial F_j}{\partial v_j} = \bar v_j$ is already proved for all $j &gt; i$, the sum on the right equals $\sum_{j} \bar v_j \frac{\partial \varphi_j}{\partial v_i}$, where the only nonzero terms are those with $i \to j$. This is exactly $\bar v_i$ from <a class="eq-ref" href="#eq-rec"></a>.</p>
+    </div>
+  </details>
+  <p>In words: <strong>the adjoint of a node is the sum, over its consumers, of “adjoint of the consumer × local derivative of the edge”</strong>. Each node, once its own adjoint is known, sends contributions to its inputs, and an input adds up the contributions it receives. It is this addition that collects all the paths of <a class="eq-ref" href="#eq-paths"></a> without listing them: everything that lies after the node is already “packed” into one number $\bar v$.</p>
+  <ol class="steps-list">
+    <li><strong>Forward pass.</strong> Compute the values of all nodes in topological order and store them (and the local derivatives).</li>
+    <li><strong>Seed.</strong> Set $\bar v_N = 1$ and $\bar v_i = 0$ for the rest.</li>
+    <li><strong>Backward pass.</strong> For $j = N, N-1, \ldots, n+1$ and every input $v_i$ of node $v_j$, add: $\bar v_i \mathrel{+}= \bar v_j \cdot \frac{\partial \varphi_j}{\partial v_i}$.</li>
+    <li><strong>Answer.</strong> $\nabla f = (\bar x_1, \ldots, \bar x_n)$.</li>
+  </ol>
+  <div class="env thm" data-name="cost of the backward pass">
+    <p>Suppose every elementary operation has at most two inputs and its local derivatives take at most $c$ arithmetic operations. If the forward pass over a graph of $N$ nodes costs $C_f$ operations, then computing the whole gradient $\nabla f$ by the backward pass costs at most $C_f + (c + 4)N$ operations — regardless of the number of inputs $n$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Local derivatives: at most $c$ operations per node, $\le cN$ in total. There are at most $2N$ edges, because every node has at most two inputs. In the backward pass every edge is processed exactly once — one multiplication and one addition, $\le 4N$ operations in total. Together with the forward pass this is $C_f + cN + 4N$. The number of inputs $n$ does not enter the bound.</p>
+    </div>
+  </details>
+  <p>Every node needs at least one operation, so $N \le C_f + n$, and for a typical graph, where there are more operations than inputs, the whole gradient costs a few times one value of the function. This is called the <span class="term">cheap gradient principle</span>. Compare with a difference quotient: $n + 1$ runs, that is, about $n \cdot C_f$.</p>
+  <div class="env note" data-label="The price in memory">
+    <p>The backward pass needs the values of all nodes found by the forward pass, so they must be stored: memory grows in proportion to $N$. This is why training a neural network takes much more memory than using it. When memory runs short, some values are thrown away and recomputed during the backward pass (gradient checkpointing): time is traded for memory.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: one neuron</h2>
+  <p>Let us do a backward pass by hand on the smallest “neural network” — one neuron with a sigmoid and a squared error:</p>
+  <div class="eq" id="eq-neuron">$$L(w, b) = \tfrac12\big(\sigma(wx + b) - y\big)^2, \qquad \sigma(u) = \frac{1}{1 + e^{-u}}.$$</div>
+  <p>Take $w = 1$, $x = 2$, $b = -2$, $y = 1$.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Break it into elementary operations</summary>
+      <div class="bone-body">
+        <p>$m = w \cdot x$, $\ z = m + b$, $\ a = \sigma(z)$, $\ L = \tfrac12 (a - y)^2$. Four operation nodes and four inputs $w, x, b, y$. The squared error could be split into two more operations ($e = a - y$, $L = \tfrac12 e^2$), but that changes nothing: the local derivative $\frac{\partial L}{\partial a} = a - y$ is taken at once.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Forward pass and local derivatives</summary>
+      <div class="bone-body">
+        <p>$m = 2$, $z = 0$, $a = \sigma(0) = 0.5$, $L = \tfrac12 (0.5 - 1)^2 = 0.125$.</p>
+        <p>Local derivatives: $\frac{\partial L}{\partial a} = a - y = -0.5$; $\frac{\partial a}{\partial z} = \sigma(z)\big(1 - \sigma(z)\big) = 0.25$; $\frac{\partial z}{\partial m} = \frac{\partial z}{\partial b} = 1$; $\frac{\partial m}{\partial w} = x = 2$, $\frac{\partial m}{\partial x} = w = 1$.</p>
+        <details class="bone">
+          <summary>Where $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ comes from</summary>
+          <div class="bone-body">
+            <p>$\sigma(z) = (1 + e^{-z})^{-1}$; by the chain rule $\sigma'(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}}\cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\big(1 - \sigma(z)\big)$. The derivative is expressed through the already computed value $a = \sigma(z)$ — which is why it is cheap to use in the backward pass.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Backward pass: from $L$ to the parameters</summary>
+      <div class="bone-body">
+        <p>$\bar L = 1$. From there on, each node gets the adjoint of its consumer times the local derivative:</p>
+        <div class="eq nonum">$$\bar a = \bar L \cdot (a - y) = -0.5,\qquad \bar z = \bar a \cdot 0.25 = -0.125,$$</div>
+        <div class="eq nonum">$$\bar m = \bar z \cdot 1 = -0.125,\quad \bar b = \bar z \cdot 1 = -0.125,\quad \bar w = \bar m \cdot x = -0.25,\quad \bar x = \bar m \cdot w = -0.125.$$</div>
+        <p>So $\frac{\partial L}{\partial w} = -0.25$ and $\frac{\partial L}{\partial b} = -0.125$. Both are negative: the neuron outputs $0.5$ instead of $1$, and increasing $w$ or $b$ will reduce the error.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Check with the general formula</summary>
+      <div class="bone-body">
+        <p>Multiplying the local derivatives along the only path gives $\frac{\partial L}{\partial w} = (a - y)\,\sigma'(z)\,x$. The whole structure of backpropagation is visible here: the <em>error</em> $a - y$, multiplied by the <em>sensitivity of the activation</em> $\sigma'(z)$ and by the <em>input</em> $x$ the weight acts on. In numbers: $(-0.5)\cdot 0.25 \cdot 2 = -0.25$.</p>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="bp-graph" data-config='{"n":1}'>
+    <p class="figcaption">The animation has three steps: the forward pass (node values from left to right), the backward pass (adjoints from right to left; the orange numbers on the edges are local derivatives) and the result with a central-difference check. Below the graph is a log of all computations. The sliders change the inputs. The “Forward” switch shows the forward mode: one derivative per pass. On a narrow screen the graph runs from top to bottom.</p>
+  </div>
+</section>
+
+<section id="gates">
+  <h2>How nodes pass adjoints</h2>
+  <p>Every elementary operation has its own “character” in the backward pass. Remember four patterns, and most graphs can be done in your head.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Node</th><th>Local derivatives</th><th>What it does with $\bar v$</th></tr></thead>
+      <tbody>
+        <tr><td>$v = a + b$</td><td>$1,\ 1$</td><td><strong>distributes</strong>: $\bar a \mathrel{+}= \bar v$, $\bar b \mathrel{+}= \bar v$</td></tr>
+        <tr><td>$v = a \cdot b$</td><td>$b,\ a$</td><td><strong>swaps</strong>: $\bar a \mathrel{+}= \bar v \cdot b$, $\bar b \mathrel{+}= \bar v \cdot a$</td></tr>
+        <tr><td>$v = \max(a, b)$</td><td>$1,\ 0$ for $a &gt; b$</td><td><strong>routes</strong> all of $\bar v$ to the larger input, zero to the smaller</td></tr>
+        <tr><td>fork: $a$ feeds several nodes</td><td>—</td><td><strong>adds up</strong> the contributions of all consumers</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>$\operatorname{ReLU}(u) = \max(0, u)$ is a special case of $\max$: for $u &gt; 0$ the adjoint passes unchanged, for $u &lt; 0$ it is zeroed. A neuron with $u &lt; 0$ on all examples stops receiving gradient — it is called “dead”. At $u = 0$ the function is not differentiable; by convention libraries take $\operatorname{ReLU}'(0) = 0$.</p>
+  <div class="env example" data-name="gates in a graph">
+    <p>$f = \max(x y, z) + w$ with $x = 3$, $y = 1$, $z = 2$, $w = -1$: $p = xy = 3$, $m = \max(3, 2) = 3$, $f = 2$. Backwards: the sum distributes $\bar m = \bar w = 1$; $\max$ routes everything to $p$: $\bar p = 1$, $\bar z = 0$; the product swaps: $\bar x = \bar p \cdot y = 1$, $\bar y = \bar p \cdot x = 3$. This is the “gates” example in Figure 1.</p>
+  </div>
+</section>
+
+<section id="modes">
+  <h2>Forward and reverse modes</h2>
+  <p>The chain rule can also be applied the other way — from the inputs to the output. Pick one input $x_k$ and carry, along with the value of every node, its derivative with respect to $x_k$, written $\dot v = \frac{\partial v}{\partial x_k}$:</p>
+  <div class="eq" id="eq-tangent">$$\dot x_k = 1,\quad \dot x_i = 0\ (i \ne k), \qquad \dot v_j = \sum_{i:\ i \to j} \frac{\partial \varphi_j}{\partial v_i}\,\dot v_i.$$</div>
+  <p>This is the <span class="term">forward mode</span> of automatic differentiation. It does not need to store intermediate values, but one pass gives the derivative of the output with respect to <em>one</em> input. The reverse mode is the one we have studied: one pass gives the derivatives of one output with respect to <em>all</em> inputs.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Function</th><th>Forward mode</th><th>Reverse mode</th></tr></thead>
+      <tbody>
+        <tr><td>$f: \mathbb{R}^n \to \mathbb{R}$ (a loss function)</td><td>$n$ passes</td><td>$1$ pass</td></tr>
+        <tr><td>$f: \mathbb{R} \to \mathbb{R}^m$ (a curve)</td><td>$1$ pass</td><td>$m$ passes</td></tr>
+        <tr><td>$f: \mathbb{R}^n \to \mathbb{R}^m$, the whole matrix of derivatives</td><td>$n$ passes</td><td>$m$ passes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A loss function has one output and millions of parameters — which is why machine learning always uses the reverse mode. “Backpropagation” is the reverse mode of automatic differentiation applied to a neural network. The matrix of derivatives of a function $\mathbb{R}^n \to \mathbb{R}^m$ (the Jacobian) is the subject of <a data-lesson="8.2"></a>.</p>
+  <details class="deeper">
+    <summary>Why this is not symbolic differentiation</summary>
+    <div class="deeper-body">
+      <p>The symbolic approach builds a <em>formula</em> for the derivative and then plugs in numbers. Automatic differentiation never builds a formula: it carries <em>numbers</em> through the graph right away. So repeated pieces are computed once (they are nodes of the graph), and the program’s conditions and loops are no obstacle: the graph is built from what the program actually computed for the given inputs. Nor is it a difference quotient: there is no $h$, and the answer is exact up to rounding errors.</p>
+    </div>
+  </details>
+</section>
+
+<section id="code">
+  <h2>In code: the reverse mode in 30 lines</h2>
+  <p>Below is a complete reverse mode in Python. Every number remembers its “parents” and the local derivatives; <code>backward</code> orders the nodes topologically and goes from the output to the inputs. PyTorch and JAX work the same way, only with vectors instead of numbers.</p>
+  <pre><code class="language-python">import math
+
+class Value:
+    """A number that remembers how it was obtained."""
+    def __init__(self, val, parents=(), local=()):
+        self.val = val          # value (forward pass)
+        self.parents = parents  # inputs of the node
+        self.local = local      # local derivatives ∂self/∂parent
+        self.adj = 0.0          # adjoint ∂f/∂self
+
+    def __add__(self, other):
+        return Value(self.val + other.val, (self, other), (1.0, 1.0))
+
+    def __mul__(self, other):
+        return Value(self.val * other.val, (self, other), (other.val, self.val))
+
+    def sigmoid(self):
+        s = 1 / (1 + math.exp(-self.val))
+        return Value(s, (self,), (s * (1 - s),))
+
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):                      # topological order
+            if id(v) not in seen:
+                seen.add(id(v))
+                for p in v.parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.adj = 1.0                     # seed: ∂f/∂f = 1
+        for v in reversed(order):          # from the output to the inputs
+            for p, d in zip(v.parents, v.local):
+                p.adj += v.adj * d         # contribution of a path; at a fork they add up
+
+x, y = Value(2.0), Value(3.0)
+f = x * y + x * x
+f.backward()
+print(f.val, x.adj, y.adj)   # 10.0 7.0 2.0</code></pre>
+  <p>The line <code>p.adj += v.adj * d</code> is formula <a class="eq-ref" href="#eq-rec"></a>. The <code>+=</code> is essential: in the example $x$ is an input of two nodes, and only the sum of the contributions gives $7$.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Overwrite instead of add">
+    <p>If an input is used in several nodes, its adjoint is the sum of the contributions. Assigning with <code>=</code> instead of <code>+=</code> keeps only the last path (problem 5).</p>
+  </div>
+  <div class="env warn" data-label="Forget to multiply by the adjoint above">
+    <p>$\bar v = \bar c \cdot \frac{\partial c}{\partial v}$, not $\frac{\partial c}{\partial v}$. A local derivative is only the “rate” of one edge; without $\bar c$ everything that happens after node $c$ is lost.</p>
+  </div>
+  <div class="env warn" data-label="Not starting from one">
+    <p>The seed is $\bar f = 1$, because $\frac{\partial f}{\partial f} = 1$. With $\bar f = 0$ all adjoints turn out to be zeros.</p>
+  </div>
+  <div class="env warn" data-label="Local derivatives at the wrong point">
+    <p>Local derivatives are taken at the values of the forward pass. If the parameters have already changed between the forward and the backward pass (say, a descent step was made), the gradient is computed for a different point.</p>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Practice</h2>
+  <p>The trainer builds a random graph with integers. The node values are given; find the adjoints of all nodes. A hint opens formula <a class="eq-ref" href="#eq-rec"></a> for the next node, and if an answer is wrong, the trainer points out the typical cause — a lost path or a forgotten adjoint above.</p>
+  <div data-widget="bp-drill" data-config='{"mode":"graph"}'>
+    <p class="figcaption">Every “New problem” is a new graph. Answers are integers; Enter in a field checks.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="a first backward pass">
+    <p>For $f(x, y, z) = (x + y)\,z$ at $x = 2$, $y = -1$, $z = 4$, do the forward and backward passes and find $\nabla f$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Forward pass: $q = x + y = 1$, $f = q z = 4$.</p>
+      <p>Backward: $\bar f = 1$; the product swaps: $\bar q = \bar f \cdot z = 4$, $\bar z = \bar f \cdot q = 1$; the sum distributes: $\bar x = \bar y = \bar q = 4$. So $\nabla f = (4, 4, 1)$. Check: $\frac{\partial f}{\partial x} = z = 4$, $\frac{\partial f}{\partial z} = x + y = 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a fork">
+    <p>Build the graph of $f(x, y) = x^2 y + y$ and find $\nabla f(1, 2)$ by a backward pass. Name the node where two paths meet.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Nodes: $a = x^2$, $b = a \cdot y$, $f = b + y$. Forward pass: $a = 1$, $b = 2$, $f = 4$.</p>
+      <p>Backward: $\bar f = 1$; $\bar b = 1$; $\bar a = \bar b \cdot y = 2$; $\bar x = \bar a \cdot 2x = 4$. The input $y$ is a fork: it goes both to $b$ and to $f$, so $\bar y = \bar b \cdot a + \bar f \cdot 1 = 1 + 1 = 2$.</p>
+      <p>Check: $\frac{\partial f}{\partial x} = 2xy = 4$, $\frac{\partial f}{\partial y} = x^2 + 1 = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a tanh neuron">
+    <p>A neuron $a = \tanh(wx + b)$ with the loss $L = \tfrac12 (a - y)^2$. Derive $\frac{\partial L}{\partial w}$ and $\frac{\partial L}{\partial b}$ in general by a backward pass and evaluate them at $w = b = 0$, $x = 2$, $y = 1$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\bar L = 1$, $\bar a = a - y$, $\bar z = \bar a \cdot (1 - a^2)$ (because $\tanh' = 1 - \tanh^2$), $\bar w = \bar z \cdot x$, $\bar b = \bar z$. In total $\frac{\partial L}{\partial w} = (a - y)(1 - a^2)\,x$, $\frac{\partial L}{\partial b} = (a - y)(1 - a^2)$.</p>
+      <p>At $w = b = 0$: $z = 0$, $a = 0$, so $\frac{\partial L}{\partial w} = (0 - 1)\cdot 1 \cdot 2 = -2$, $\frac{\partial L}{\partial b} = -1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="which mode to choose">
+    <p>How many forward-mode and reverse-mode passes are needed to find all partial derivatives of $f: \mathbb{R}^{1000} \to \mathbb{R}^{3}$? And of $g: \mathbb{R}^{3} \to \mathbb{R}^{1000}$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>One forward-mode pass gives the derivatives of all outputs with respect to one input, one reverse-mode pass gives the derivatives of one output with respect to all inputs. For $f$: forward — $1000$ passes, reverse — $3$. For $g$ it is the other way round: forward — $3$, reverse — $1000$. The mode is chosen by the smaller of the numbers “inputs” and “outputs”.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a bug in the code">
+    <p>In the program from “In code”, the line <code>p.adj += v.adj * d</code> was replaced with <code>p.adj = v.adj * d</code>. What does the program print for $f = xy + x^2$ at $x = 2$, $y = 3$? Derive formula <a class="eq-ref" href="#eq-paths"></a> from the backward-pass theorem.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The order of nodes after <code>visit</code>: $x, y, a = xy, b = x \cdot x, f$; the backward pass goes $f, b, a, y, x$. Node $b$ assigns $\bar x = 1 \cdot 2 = 2$ twice; then node $a$ assigns $\bar x = 1 \cdot 3 = 3$. The program prints <code>10.0 3.0 2.0</code>: instead of $7$, only the contribution of the last processed path remains.</p>
+      <p>The sum over paths: substitute into <a class="eq-ref" href="#eq-rec"></a> for every consumer $\bar v_j$ its own expansion <a class="eq-ref" href="#eq-rec"></a>, and so on down to $\bar v_N = 1$. Every expansion adds one edge to a path and multiplies by its local derivative; one can keep expanding until the path reaches the output. In the end $\bar v_i$ is the sum, over all paths from $v_i$ to $v_N$, of the products of local derivatives. For $v_i = x_k$ this is <a class="eq-ref" href="#eq-paths"></a>.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A computational graph breaks a function into elementary operations; the forward pass computes the nodes in topological order and stores the local derivatives.</li>
+      <li>The derivative of the output with respect to an input is a sum over paths of products of local derivatives; at a fork the contributions add up.</li>
+      <li>The adjoint $\bar v = \partial f/\partial v$ is computed backwards: $\bar f = 1$, $\bar v_i = \sum_{i \to j} \bar v_j\, \partial \varphi_j/\partial v_i$. For the inputs this is the gradient.</li>
+      <li>A backward pass costs about as much as a forward one — regardless of the number of inputs (the cheap gradient principle), but it requires storing the node values.</li>
+      <li>Patterns: a sum distributes, a product swaps, $\max$ and ReLU route, a fork adds up.</li>
+      <li>The forward mode gives derivatives with respect to one input per pass, the reverse mode — with respect to all inputs of one output; a loss function needs the reverse mode.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is the adjoint of the output $\\bar f$ at the start of the backward pass?", "options": ["$1$", "$0$", "$f$", "the value of the loss function"], "answer": 0, "explain": "$\\bar f = \\partial f/\\partial f = 1$ is the seed of the backward pass."},
+  {"q": "In the graph $f = xy + x^2$ the input $x$ feeds two nodes. How do you get $\\bar x$?", "options": ["add the contributions of both paths", "take the contribution of the last path", "multiply the contributions of the paths", "take the larger contribution"], "answer": 0, "explain": "By the backward-pass theorem the adjoint is a sum over consumers: $\\bar x = \\bar a \\cdot y + \\bar b \\cdot 2x$."},
+  {"q": "A node $v = a \\cdot b$, $a = 2$, $b = 5$, $\\bar v = 3$. What is $\\bar a$?", "options": ["$15$", "$6$", "$5$", "$3$"], "answer": 0, "explain": "A product swaps: $\\bar a = \\bar v \\cdot b = 3 \\cdot 5 = 15$."},
+  {"q": "How many backward passes are needed to find the gradient of a loss function with respect to $10^6$ parameters?", "options": ["one", "$10^6$", "$10^6 + 1$", "it depends on the depth of the network"], "answer": 0, "explain": "A loss function has one output, so one backward pass gives the derivatives with respect to all parameters."},
+  {"q": "Why does training a neural network take more memory than using it?", "options": ["the backward pass needs the values of all nodes of the forward pass", "the gradient is stored in double precision", "the backward pass builds a formula for the derivative", "local derivatives take more space than the weights"], "answer": 0, "explain": "Local derivatives are taken at the point of the forward pass, so the node values (activations) must be kept until the backward pass."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

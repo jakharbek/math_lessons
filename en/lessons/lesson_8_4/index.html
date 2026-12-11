@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-lesson="8.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.4 Gradient checking and stability — Math, bone by bone</title>
+  <meta name="description" content="Gradient checking bone by bone: forward and central differences, the error Ch^p + ε/h and the best step, relative error, locating backward-pass bugs layer by layer, vanishing and exploding gradients, Xavier and He initialization, a stable softmax and log-sum-exp.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_8_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">A bug in the backward pass is treacherous: the program does not crash, the loss even goes down a little, but the network learns worse than it could. A wrong sign in one layer or a forgotten factor is visible neither on the loss curve nor in the code at first glance. We need an independent way to check the gradient — and there is one: compare it with a difference quotient.</p>
+  <p>The second trouble is numbers that are formally correct but useless. In a deep network the layer error $\delta^l$ is a product of dozens of matrices from <a data-lesson="8.3" data-case="gen"></a>, and such a product easily drifts to zero (the gradient <em>vanishes</em>) or to infinity (the gradient <em>explodes</em>). This lesson is about making sure the gradient is computed correctly and about keeping it useful.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition</h2>
+  <p>The derivative is the limit of the ratio $\frac{f(x + h) - f(x)}{h}$. Take a small $h$ — and we get an approximation without any backward pass. It is slow (two loss evaluations per parameter), but simple and almost impossible to get wrong. That is why the difference quotient is used as a <strong>reference for checking</strong>, not for training.</p>
+  <p>But a “small $h$” is a tricky thing. Too large — the approximation formula is crude. Too small — the numerator subtracts nearly equal numbers, and the computer loses significant digits. Somewhere in between lies the best step, and it can be found in advance.</p>
+</section>
+
+<section id="differences">
+  <h2>Two difference formulas</h2>
+  <div class="env def" data-name="difference quotients">
+    <p>The <strong>forward difference</strong> and the <strong>central difference</strong> with step $h &gt; 0$:</p>
+    <div class="eq" id="eq-diff">$$D^{+}_h f(x) = \frac{f(x + h) - f(x)}{h}, \qquad D^{0}_h f(x) = \frac{f(x + h) - f(x - h)}{2h}.$$</div>
+  </div>
+  <div class="env thm" data-name="error of the formula">
+    <p>If $f$ is three times continuously differentiable on $[x - h, x + h]$, then there are points $\xi$, $\xi_1$, $\xi_2$ of this interval such that</p>
+    <div class="eq" id="eq-trunc">$$D^{+}_h f(x) - f'(x) = \frac{f''(\xi)}{2}\,h, \qquad D^{0}_h f(x) - f'(x) = \frac{f'''(\xi_1) + f'''(\xi_2)}{12}\,h^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By Taylor’s formula with the Lagrange remainder (<a data-lesson="2.7"></a>) $f(x + h) = f(x) + f'(x)h + \frac{f''(\xi)}{2}h^2$. Move $f(x)$ to the left and divide by $h$ — this gives the first equality.</p>
+      <p>For the central difference expand to third order in both directions:</p>
+      <div class="eq nonum">$$f(x \pm h) = f(x) \pm f'(x)h + \frac{f''(x)}{2}h^2 \pm \frac{f'''(\xi_{1,2})}{6}h^3.$$</div>
+      <p>On subtraction $f(x)$ and $\frac{f''(x)}{2}h^2$ cancel — this is the gain from symmetry: $f(x + h) - f(x - h) = 2f'(x)h + \frac{f'''(\xi_1) + f'''(\xi_2)}{6}h^3$. Divide by $2h$.</p>
+    </div>
+  </details>
+  <p>The error of the forward difference is proportional to $h$, that of the central one to $h^2$. Make the step 10 times smaller — the first error shrinks 10 times, the second 100 times. That is why gradient checks use the central difference: it costs the same (two evaluations of $f$ per coordinate, if $f(x)$ is not precomputed) and is orders of magnitude more accurate.</p>
+</section>
+
+<section id="rounding">
+  <h2>Rounding and the best step</h2>
+  <p>A computer stores floating-point numbers: in double precision (double, float64) — 53 significant binary digits. The distance from 1 to the next representable number is the <strong>machine epsilon</strong> $\varepsilon = 2^{-52} \approx 2.2 \cdot 10^{-16}$. A value of $f$ is computed with a relative error of order $\varepsilon$: instead of $f(x)$ we get $f(x)(1 + \theta)$, $\lvert\theta\rvert \lesssim \varepsilon$.</p>
+  <p>The numerator of a difference formula subtracts two close numbers, each with an error up to $\varepsilon\lvert f\rvert$. The difference does not become more accurate, and then it is divided by a small $h$. The rounding error is of order $\varepsilon\lvert f\rvert/h$, and it <em>grows</em> as the step shrinks. Add it to the error of the formula:</p>
+  <div class="eq" id="eq-total">$$E^{+}(h) \approx \frac{M_2}{2}h + \frac{2\varepsilon\lvert f\rvert}{h}, \qquad E^{0}(h) \approx \frac{M_3}{6}h^2 + \frac{\varepsilon\lvert f\rvert}{h},$$</div>
+  <p>where $M_2 = \lvert f''\rvert$ and $M_3 = \lvert f'''\rvert$ near $x$.</p>
+  <div class="env thm" data-name="the best step">
+    <p>The estimate $E^{+}(h)$ is minimal at $h^{+} = 2\sqrt{\varepsilon\lvert f\rvert/M_2}$, the estimate $E^{0}(h)$ — at $h^{0} = \sqrt[3]{3\varepsilon\lvert f\rvert/M_3}$. If $\lvert f\rvert$, $M_2$ and $M_3$ are of order one, then $h^{+} \sim \sqrt{\varepsilon} \approx 10^{-8}$ with an error of order $10^{-8}$, and $h^{0} \sim \sqrt[3]{\varepsilon} \approx 6 \cdot 10^{-6}$ with an error of order $\varepsilon^{2/3} \approx 4 \cdot 10^{-11}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The function $a h + b/h$ with $a, b &gt; 0$ decreases while $a &lt; b/h^2$ and increases afterwards: its derivative $a - b/h^2$ vanishes at $h = \sqrt{b/a}$. With $a = M_2/2$, $b = 2\varepsilon\lvert f\rvert$ we get $h^{+} = \sqrt{4\varepsilon\lvert f\rvert/M_2}$. For $a h^2 + b/h$ the derivative $2ah - b/h^2$ vanishes at $h^3 = b/(2a)$; with $a = M_3/6$, $b = \varepsilon\lvert f\rvert$ this is $h^3 = 3\varepsilon\lvert f\rvert/M_3$. Substituting $h \sim \varepsilon^{1/2}$ and $h \sim \varepsilon^{1/3}$ gives the minimal values $\sim \varepsilon^{1/2}$ and $\sim \varepsilon^{2/3}$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="eˣ sin x at the point 1">
+    <p>For $f(x) = e^x \sin x$ at $x = 1$: $f \approx 2.287$, $f'' = 2e^x \cos x \approx 2.937$, $\lvert f'''\rvert = 2e^x\lvert\cos x - \sin x\rvert \approx 1.637$. The theorem gives $h^{+} \approx 2.6 \cdot 10^{-8}$ and $h^{0} \approx 9.8 \cdot 10^{-6}$. The figure uses real double arithmetic: the smallest error of the forward difference is about $2 \cdot 10^{-8}$ at $h = 10^{-8}$, of the central one about $3 \cdot 10^{-11}$ at $h = 10^{-5}$. At $h = 10^{-15}$ both formulas are wrong already in the first digit.</p>
+  </div>
+  <div data-widget="gc-h">
+    <p class="figcaption">The error $\lvert D_h f(1) - f'(1)\rvert$ for $f(x) = e^x\sin x$; both axes are logarithmic. Right of the minimum the curves are straight lines with slopes 1 and 2 (formula error $\sim h$ and $\sim h^2$), left of it — a noisy line with slope $-1$ (rounding $\sim \varepsilon/h$). The dashed lines are the estimate <a class="eq-ref" href="#eq-total"></a>. Move the step $h$.</p>
+  </div>
+</section>
+
+<section id="check">
+  <h2>Gradient checking</h2>
+  <p>Let the backward pass give the gradient $g$ with respect to the parameters $\theta \in \mathbb{R}^P$. For each coordinate $k$ being checked compute the central difference, shifting only that coordinate:</p>
+  <div class="eq" id="eq-num">$$\hat g_k = \frac{L(\theta + h e_k) - L(\theta - h e_k)}{2h},$$</div>
+  <p>where $e_k$ is the vector with a one in place $k$. Comparing $g_k$ and $\hat g_k$ by their absolute difference does not work: one weight has derivative $10^{-6}$, another $10^{3}$, and “a difference of $10^{-4}$” means opposite things for them.</p>
+  <div class="env def" data-name="relative error">
+    <p>The <strong>relative error</strong> of two numbers is</p>
+    <div class="eq" id="eq-rel">$$r(g, \hat g) = \frac{\lvert g - \hat g\rvert}{\max\big(\lvert g\rvert, \lvert \hat g\rvert\big)},$$</div>
+    <p>and for $g = \hat g = 0$ one sets $r = 0$ (in code the denominator is bounded from below, e.g. by $10^{-12}$).</p>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$r$ in double precision</th><th>what it means</th></tr></thead>
+    <tbody>
+      <tr><td>below $10^{-7}$</td><td>the gradient is correct; the rest is rounding and formula error</td></tr>
+      <tr><td>from $10^{-7}$ to $10^{-4}$</td><td>suspicious: check for kinks (ReLU, $\max$) near the point and whether the derivatives themselves are tiny</td></tr>
+      <tr><td>above $10^{-2}$</td><td>almost certainly a bug in the backward pass</td></tr>
+    </tbody>
+  </table></div>
+  <p>A bug like “forgot to divide by the batch size $B$” gives $r = 1 - 1/B$, a wrong sign gives $r = 2$, a missing factor $\varphi'$ gives $r$ of order $0.1$–$1$. Such values cannot be mistaken for noise.</p>
+  <div data-widget="gc-bugs">
+    <p class="figcaption">A 3–4–4–3 network with $\tanh$ and softmax. For each parameter group — the largest relative error over all its coordinates (logarithmic scale): the green zone is correct, the red one is a bug. Choose a planted bug in the backward pass and see which layers it affects.</p>
+  </div>
+  <p><strong>The bug shows by layers.</strong> The backward pass goes from top to bottom, so a bug in the formula passing $\delta$ from layer $l + 1$ to layer $l$ spoils the gradients of layer $l$ and all layers below, while the layers above stay correct. A check by groups $W^1, b^1, W^2, \ldots$ shows where to look: in the topmost layer that does not agree. Only a bug in $\delta^K$ spoils everything at once.</p>
+  <div class="env note" data-label="Trap: two bugs cancel">
+    <p>The “sign in δ” variant flips the sign at every step back. Then $\delta^2$ gets one extra minus and $\delta^1$ gets two, and they cancel: the gradients of $W^1$ and $b^1$ look correct. That is why <em>all</em> parameter groups are checked, not only the first layer.</p>
+  </div>
+  <p><strong>Rules of a good check.</strong></p>
+  <ul>
+    <li><strong>Double precision.</strong> In float32 $\varepsilon \approx 1.2 \cdot 10^{-7}$, the best central difference gives only $\varepsilon^{2/3} \approx 2 \cdot 10^{-5}$, and the thresholds of the table do not work.</li>
+    <li><strong>A small network and a few examples.</strong> A check costs $2P$ forward passes: on a real network a random sample of coordinates is checked.</li>
+    <li><strong>No randomness.</strong> Turn off dropout and other random layers or fix their mask — otherwise $L(\theta + he_k)$ and $L(\theta - he_k)$ are computed for different functions.</li>
+    <li><strong>Away from kinks.</strong> For ReLU and $\max$ the derivative jumps; if $\lvert z\rvert &lt; h$ for some neuron, the difference “steps over” the kink. Take another point.</li>
+    <li><strong>The full loss.</strong> If regularization is added to the loss, its gradient must also be in $g$; check without it first, then with it.</li>
+  </ul>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>Why a difference quotient has a best step</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>The formula error decreases with the step</summary><div class="bone-body"><p>By Taylor’s formula it is $\sim h$ for the forward difference and $\sim h^2$ for the central one.</p></div></details>
+        <details class="bone"><summary>The rounding error grows as the step shrinks</summary><div class="bone-body"><p>The numerator is a difference of close numbers with errors $\sim \varepsilon\lvert f\rvert$; dividing by $h$ gives $\sim \varepsilon\lvert f\rvert/h$.</p></div></details>
+        <details class="bone"><summary>A sum of a decreasing and an increasing function has a minimum</summary><div class="bone-body"><p>Where they become equal: $h^2 \sim \varepsilon/h$, that is $h \sim \varepsilon^{1/3}$ for the central difference.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Why the gradient vanishes or explodes</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>The layer error is a product of factors</summary><div class="bone-body"><p>Each step back multiplies $\delta$ by $(W^{l+1})^{\mathsf T}$ and by $\varphi'(z^l)$.</p></div></details>
+        <details class="bone"><summary>A product of many numbers is unstable</summary><div class="bone-body"><p>$0.8^{30} \approx 10^{-3}$, $1.25^{30} \approx 800$: a factor slightly below or slightly above one gives, over 30 layers, a difference of a million times.</p></div></details>
+        <details class="bone"><summary>Initialization keeps the factor near one</summary><div class="bone-body"><p>The weight scale $1/\sqrt n$ or $\sqrt{2/n}$ is chosen so that the signal variance does not change from layer to layer.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="depth">
+  <h2>Vanishing and exploding gradients</h2>
+  <p>Unroll equation BP2 from <a data-lesson="8.3" data-case="gen"></a> over the whole depth. Write $D_l = \operatorname{diag}\big(\varphi'(z^l)\big)$, then $\delta^l = D_l (W^{l+1})^{\mathsf T}\delta^{l+1}$ and</p>
+  <div class="eq" id="eq-prod">$$\delta^l = D_l (W^{l+1})^{\mathsf T} D_{l+1} (W^{l+2})^{\mathsf T} \cdots D_{K-1} (W^{K})^{\mathsf T}\,\delta^K.$$</div>
+  <div class="env thm" data-name="bound on the layer error">
+    <p>If $\lvert\varphi'\rvert \le c$ and $\lVert W^{m}\rVert \le s$ for all layers (the matrix norm is the largest stretch of a vector), then</p>
+    <div class="eq" id="eq-bound">$$\lVert\delta^l\rVert \le (c\,s)^{K - l}\,\lVert\delta^K\rVert.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The norm of a product is at most the product of norms: $\lVert AB\rVert \le \lVert A\rVert\,\lVert B\rVert$. The diagonal matrix $D_l$ has norm equal to the largest $\lvert\varphi'(z^l_i)\rvert \le c$, and a transposed matrix has the same norm: $\lVert (W)^{\mathsf T}\rVert = \lVert W\rVert \le s$. In <a class="eq-ref" href="#eq-prod"></a> there are $K - l$ pairs of factors, each stretching at most $cs$ times.</p>
+    </div>
+  </details>
+  <p>For the sigmoid $\sigma'(z) = \sigma(1 - \sigma) \le \tfrac14$, and with $\lVert W\rVert \le 1$ the layer error shrinks over 15 layers at least $4^{15} \approx 10^9$ times. The lower layers of a deep sigmoid network hardly learn — this is the <strong>vanishing gradient</strong>, the reason deep networks could not be trained for a long time. If $cs &gt; 1$ noticeably, the product can grow exponentially — the <strong>exploding gradient</strong>: descent steps become huge, the loss jumps around and turns into NaN.</p>
+  <p>The bound <a class="eq-ref" href="#eq-bound"></a> is only an upper bound. What really happens is shown in the next figure: a random network of width 32, a unit error vector is fed at the output, and $\lVert\delta^l\rVert$ is computed for every layer.</p>
+  <div data-widget="depth-grad">
+    <p class="figcaption">The norm of the layer error $\lVert\delta^l\rVert$ by layer number, logarithmic scale; the dashed line is the level of the last layer. The weights are normal with zero mean and the standard deviation shown on the buttons, $n = 32$ is the number of inputs of a layer. Try ReLU with weights $1/\sqrt n$ and $\sqrt 2/\sqrt n$, the sigmoid with any weights, and a large depth.</p>
+  </div>
+</section>
+
+<section id="init">
+  <h2>Xavier and He initialization</h2>
+  <p>Let us choose the scale of random weights so that the signal neither fades nor grows across layers. Let the layer weights $W_{ij}$ be independent, with mean $0$ and variance $s^2$, and independent of the layer inputs $a_j$. Then for $z_i = \sum_{j=1}^{n} W_{ij} a_j$</p>
+  <div class="eq" id="eq-var">$$\operatorname{Var} z_i = \sum_{j=1}^{n} \operatorname{E}[W_{ij}^2]\,\operatorname{E}[a_j^2] = n\, s^2\, \operatorname{E}[a^2].$$</div>
+  <p>(The means of the products $W_{ij}a_j$ are zero, and the variances of independent terms add up.)</p>
+  <ul>
+    <li><strong>$\tanh$ and similar.</strong> Near zero $\tanh z \approx z$, so $\operatorname{E}[a^2] \approx \operatorname{Var} z^{\text{prev}}$, and the variance is preserved at $s^2 = 1/n$. This is Xavier initialization (Glorot and Bengio, 2010); the original uses $s^2 = 2/(n_{\text{in}} + n_{\text{out}})$ — a compromise between the forward and backward passes, which for layers of equal width is the same $1/n$.</li>
+    <li><strong>ReLU.</strong> If $z$ is distributed symmetrically about zero, ReLU zeroes half of the values: $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$. To compensate, take $s^2 = 2/n$ — He initialization (He et al., 2015).</li>
+  </ul>
+  <p>The same argument for the backward pass: $\operatorname{Var}\delta^l_j \approx n_{l+1} s^2\, \operatorname{E}[\varphi'^2]\,\operatorname{Var}\delta^{l+1}$, and for ReLU $\operatorname{E}[\varphi'^2] = \tfrac12$ — the same factor $2/n$. The figure above shows it: ReLU with weights $\sqrt2/\sqrt n$ keeps $\lVert\delta^l\rVert$ at one level, while with $1/\sqrt n$ it loses about $\sqrt 2$ per layer.</p>
+  <details class="deeper">
+    <summary>What else saves deep networks</summary>
+    <div class="deeper-body">
+      <ul>
+        <li><strong>Residual connections</strong>: $a^{l+1} = a^l + F(a^l)$. The layer Jacobian is $I + J_F$, and the product <a class="eq-ref" href="#eq-prod"></a> always contains a path of identity matrices — along it the error reaches the lower layers without shrinking.</li>
+        <li><strong>Normalization</strong> (batch normalization, layer normalization) brings pre-activations back to zero mean and unit variance inside the network.</li>
+        <li><strong>Gradient clipping</strong>: if $\lVert g\rVert &gt; G$, the gradient is replaced by $G\,g/\lVert g\rVert$ — a remedy against explosion, especially in recurrent networks.</li>
+        <li><strong>ReLU instead of the sigmoid</strong> in hidden layers: $\varphi' = 1$ for active neurons, without the factor $\tfrac14$.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="stable">
+  <h2>A stable softmax</h2>
+  <p>One more source of meaningless numbers is overflow. In double $e^{710}$ is already infinity. Logits $z = (1000,\; 1001)$ are common in a trained network, but a naive softmax gives $\infty/\infty$ = NaN.</p>
+  <div class="env thm" data-name="shifting the logits">
+    <p>For any number $c$: $\operatorname{softmax}(z - c\mathbf 1) = \operatorname{softmax}(z)$ and $\ln\sum_k e^{z_k} = c + \ln\sum_k e^{z_k - c}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$\dfrac{e^{z_i - c}}{\sum_k e^{z_k - c}} = \dfrac{e^{-c} e^{z_i}}{e^{-c}\sum_k e^{z_k}} = \dfrac{e^{z_i}}{\sum_k e^{z_k}}$. The second equality: $\sum_k e^{z_k} = e^{c}\sum_k e^{z_k - c}$, and the logarithm of a product is the sum of logarithms.</p>
+    </div>
+  </details>
+  <p>Take $c = \max_k z_k$: then the largest exponential equals $e^0 = 1$, there is no overflow, and the sum is at least one, so the logarithm does not go to $-\infty$ either. For $z = (1000,\; 1001)$: $z - c = (-1,\; 0)$, $p = \big(\frac{e^{-1}}{e^{-1} + 1},\; \frac{1}{e^{-1} + 1}\big) \approx (0.269,\; 0.731)$. The loss is computed as $\ln\sum_k e^{z_k} - z_c$ (as in the code of <a data-lesson="8.3" data-case="gen"></a>), not as $-\ln p_c$: at $p_c \approx 10^{-400}$ the probability becomes zero in double and $-\ln 0 = \infty$, while the log-sum-exp formula gives an honest number of about $921$.</p>
+</section>
+
+<section id="code">
+  <h2>In code: gradient checking</h2>
+  <p>The function <code>grad_check</code> compares the gradient with the central difference at several random coordinates. We check softmax regression — a one-layer network for which $\partial L/\partial W = \Delta^{\mathsf T}X$ by the batch formula of <a data-lesson="8.3" data-case="gen"></a> — and its “broken” version without division by $B$.</p>
+<pre><code class="language-python">import numpy as np
+
+def loss_and_grad(W, X, y):
+    """Softmax regression: mean cross-entropy and its gradient with respect to W."""
+    Z = X @ W.T
+    Z = Z - Z.max(axis=1, keepdims=True)
+    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)
+    B = len(y)
+    L = -np.mean(np.log(P[np.arange(B), y]))
+    D = P.copy()
+    D[np.arange(B), y] -= 1
+    return L, D.T @ X / B                     # ∂L/∂W = Δᵀ X, Δ = (P − Y)/B
+
+def grad_check(f, W, n=10, h=1e-5, seed=0):
+    """Largest relative error over n random coordinates of W."""
+    rng = np.random.default_rng(seed)
+    _, G = f(W)
+    worst = 0.0
+    for _ in range(n):
+        i = tuple(rng.integers(0, s) for s in W.shape)
+        old = W[i]
+        W[i] = old + h; Lp, _ = f(W)
+        W[i] = old - h; Lm, _ = f(W)
+        W[i] = old
+        num = (Lp - Lm) / (2 * h)
+        worst = max(worst, abs(G[i] - num) / max(abs(G[i]), abs(num), 1e-12))
+    return worst
+
+rng = np.random.default_rng(42)
+X, y = rng.normal(size=(8, 5)), rng.integers(0, 3, size=8)
+W = rng.normal(size=(3, 5))
+print(grad_check(lambda W: loss_and_grad(W, X, y), W))
+buggy = lambda W: (loss_and_grad(W, X, y)[0], loss_and_grad(W, X, y)[1] * len(y))   # forgot / B
+print(grad_check(buggy, W))
+# 8.385998796393984e-11
+# 0.8750000000104825</code></pre>
+  <p>The correct gradient agrees up to $8 \cdot 10^{-11}$, the broken one gives $0.875 = 1 - 1/8$ — exactly as predicted for a batch of eight examples. Note that the coordinate is put back in place (<code>W[i] = old</code>) — otherwise each next check would run at a different point.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Common mistake · the smaller h, the better">
+    <p>A step $h = 10^{-12}$ seems more accurate than $10^{-5}$, but for the central difference the error at it is about a million times larger (see figure 1). For double take $h \approx 10^{-5}$–$10^{-6}$.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · absolute difference">
+    <p>“The gradients differ by $10^{-6}$” means nothing without scale: for a derivative of $10^{-6}$ this is a hundred percent error. Compare with the relative error <a class="eq-ref" href="#eq-rel"></a>.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · checking in float32">
+    <p>In single precision even a correct gradient gives $r \sim 10^{-3}$–$10^{-2}$, and correct code looks buggy. Checks are done in double.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · checked one layer">
+    <p>Bugs in passing $\delta$ affect only the lower layers, and two bugs can cancel. Check every parameter group.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · random initialization without scale">
+    <p>Weights from the standard normal distribution $N(0, 1)$ with $n = 1000$ inputs give $\operatorname{Var} z \approx 1000$: $\tanh$ saturates, $\varphi' \approx 0$, and the network does not learn from the very first step. The scale $1/\sqrt n$ or $\sqrt{2/n}$ is a must.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="order of accuracy">
+    <p>For $f(x) = x^3$ at $x = 1$ find $D^{+}_h f(1)$ and $D^{0}_h f(1)$ exactly, and their errors. Do they agree with the theorem on the error of the formula?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$D^{+}_h = \frac{(1 + h)^3 - 1}{h} = 3 + 3h + h^2$, error $3h + h^2$; by the theorem $\frac{f''(\xi)}{2}h = 3\xi h$, $\xi \in [1, 1 + h]$ — it agrees, $3\xi = 3 + h$. $D^{0}_h = \frac{(1 + h)^3 - (1 - h)^3}{2h} = \frac{6h + 2h^3}{2h} = 3 + h^2$, error $h^2$; by the theorem $\frac{6 + 6}{12}h^2 = h^2$, since $f''' = 6$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="best step for float32">
+    <p>Estimate the best step of the central difference and the attainable accuracy in single precision, $\varepsilon = 2^{-23} \approx 1.2 \cdot 10^{-7}$, assuming $\lvert f\rvert$ and $M_3$ are of order one.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$h^{0} = \sqrt[3]{3\varepsilon} \approx \sqrt[3]{3.6 \cdot 10^{-7}} \approx 7 \cdot 10^{-3}$. The error is $\frac{h^2}{6} + \frac{\varepsilon}{h} \approx 8 \cdot 10^{-6} + 1.7 \cdot 10^{-5} \approx 2.5 \cdot 10^{-5}$. So in float32 a relative error of $10^{-4}$ does not yet mean a bug in the code.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="where is the bug">
+    <p>A check of a four-layer network gave: $W^4, b^4, W^3, b^3$ — $r \sim 10^{-10}$, $W^2, b^2, W^1, b^1$ — $r \sim 0.5$. Where should we look for the bug? And what if all groups disagreed?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Layers 3 and 4 are correct, so $\delta^3$ and $\delta^4$ are computed correctly, and $\delta^2$ is not. The bug is in passing $\delta^3 \to \delta^2$: in the multiplication by $(W^3)^{\mathsf T}$ or by $\varphi'(z^2)$. If all groups disagree, the bug is in $\delta^4$ (the output error, e.g. a forgotten $-y$) or in computing the loss.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ReLU and half the variance">
+    <p>Prove: if a random variable $z$ is symmetric about zero ($z$ and $-z$ have the same distribution), then $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$z^2 = \max(0, z)^2 + \max(0, -z)^2$: for $z &gt; 0$ the first term works, for $z &lt; 0$ — the second. By symmetry $\operatorname{E}[\max(0, -z)^2] = \operatorname{E}[\max(0, z)^2]$, therefore $\operatorname{E}[z^2] = 2\operatorname{E}[\max(0, z)^2]$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a deep linear network">
+    <p>A network of $K$ linear layers of width $n$ without activation, $W^l_{ij} \sim N(0, s^2)$ independently. By what factor does $\operatorname{E}\lVert\delta\rVert^2$ change on average per layer back? For which $s$ does the gradient neither vanish nor explode? What happens at $K = 50$ and $s^2 = 1.1/n$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1}$, the coordinate $\delta^l_j = \sum_i W^{l+1}_{ij}\delta^{l+1}_i$; with independent weights $\operatorname{E}[(\delta^l_j)^2] = s^2\operatorname{E}\lVert\delta^{l+1}\rVert^2$, and over $n$ coordinates $\operatorname{E}\lVert\delta^l\rVert^2 = n s^2\, \operatorname{E}\lVert\delta^{l+1}\rVert^2$. The factor is $ns^2$, balance at $s^2 = 1/n$. At $s^2 = 1.1/n$ over 49 steps back $\operatorname{E}\lVert\delta\rVert^2$ grows $1.1^{49} \approx 107$ times (the norm — about 10 times): even a 10 % error in scale is visible in a deep network.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The central difference $\frac{f(x + h) - f(x - h)}{2h}$ has error $\sim h^2$, the forward difference $\sim h$.</li>
+      <li>Rounding adds $\sim \varepsilon\lvert f\rvert/h$, so there is a best step: $\sim \varepsilon^{1/3} \approx 10^{-5}$ for the central difference in double, with accuracy $\sim 10^{-10}$.</li>
+      <li>Gradients are compared by relative error: below $10^{-7}$ — correct, above $10^{-2}$ — a bug; check in double, without randomness, away from kinks, over all parameter groups.</li>
+      <li>A bug in passing $\delta$ spoils the gradients of its layer and all below — a layer-by-layer check shows where to look.</li>
+      <li>$\delta^l$ is the product $D_l (W^{l+1})^{\mathsf T}\cdots$: a factor below or above one per layer gives vanishing or explosion. Xavier ($1/n$) and He ($2/n$ for ReLU) initialization keeps the signal variance constant.</li>
+      <li>Softmax and log-sum-exp are computed with a shift by the largest logit, and the loss — from the logits, not via $\ln p$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "How does the formula error of the central difference behave when $h$ is made 10 times smaller?", "options": ["it shrinks about 100 times", "it shrinks about 10 times", "it does not change", "it grows 10 times"], "answer": 0, "explain": "The formula error of the central difference is $\\sim h^2$: the even terms of the Taylor series cancel."},
+  {"q": "Why is the difference quotient in double almost useless at $h = 10^{-14}$?", "options": ["the rounding error $\\sim \\varepsilon/h$ becomes of order one", "the Taylor series stops converging", "the function loses smoothness", "double cannot store $10^{-14}$"], "answer": 0, "explain": "The numerator is a difference of close numbers with errors $\\sim \\varepsilon\\lvert f\\rvert$; after dividing by $h$ the error is $\\sim \\varepsilon/h \\approx 10^{-2}$."},
+  {"q": "A check gave relative errors: $W^3$ — $10^{-10}$, $W^2$ — $0.7$, $W^1$ — $0.9$. Where is the bug?", "options": ["in passing $\\delta$ from layer 3 to layer 2", "in the output error $\\delta^3$", "in the gradient of $W^1$", "in the forward pass"], "answer": 0, "explain": "Layer 3 is correct, so $\\delta^3$ is correct; layer 2 is the first to disagree — so the bug is in computing $\\delta^2$ from $\\delta^3$."},
+  {"q": "What weight variance does He initialization recommend for a ReLU layer with $n$ inputs?", "options": ["$2/n$", "$1/n$", "$1$", "$1/n^2$"], "answer": 0, "explain": "ReLU zeroes half of the values, $\\operatorname{E}[a^2] = \\tfrac12\\operatorname{E}[z^2]$, and the factor 2 compensates for it."},
+  {"q": "Why is $\\max_k z_k$ subtracted from all logits in softmax?", "options": ["so that the exponentials do not overflow while the result stays the same", "so that the probabilities become more accurate on noisy data", "so that the gradient becomes $p - y$", "so that the probabilities sum to one"], "answer": 0, "explain": "Shifting the logits does not change softmax, and the largest exponential becomes $e^0 = 1$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

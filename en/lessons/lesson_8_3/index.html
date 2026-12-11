@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" data-lesson="8.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.3 Backpropagation in a neural network — Math, bone by bone</title>
+  <meta name="description" content="Backpropagation in a multilayer perceptron bone by bone: layer errors δ, the four equations with proofs, softmax and cross-entropy, ∂L/∂z = p − y, a 2–2–2 network by hand, a batch of examples, NumPy and training on the plane.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_8_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">A neural network learns in one and the same cycle: the forward pass gives an answer and a loss, the backward pass gives the gradient of the loss with respect to every weight, and a gradient-descent step moves the weights against the gradient. A modern network has millions and billions of weights, and all of its learning rests on the fact that the gradient with respect to all of them is computed in one backward pass.</p>
+  <p>In <a data-lesson="8.1"></a> we learned to pass backwards through a graph of numbers, in <a data-lesson="8.2"></a> — through a linear layer and an elementwise function. Now let us assemble <strong>backpropagation</strong> in a multilayer network from these bricks. The result of the lesson is four formulas which, with small changes, work in every deep-learning library:</p>
+  <div class="eq" id="eq-bp-short">$$\delta^K = p - y, \qquad \delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l), \qquad \frac{\partial L}{\partial W^l} = \delta^l (a^{l-1})^{\mathsf T}, \qquad \frac{\partial L}{\partial b^l} = \delta^l.$$</div>
+  <p>We will derive each of them, check them on a 2–2–2 network by hand to the last digit, write them for a batch of examples, implement them in NumPy and watch a network learn to separate points on the plane.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition</h2>
+  <p>Picture an assembly line of several workshops. Each workshop changes a part slightly, and at the end an inspector measures the defects — the loss $L$. To reduce the defects, every workshop needs to know <em>how the defects respond to a change in its work</em>. The last workshop learns this directly from the inspector. The one before it learns it from the last one: “if I shift my part, the next workshop passes the shift on with this coefficient”. So the assessment of responsibility travels from the end to the beginning, and every workshop receives it once — this is backpropagation.</p>
+  <p>Importantly, what is passed backwards is not “blame” but <strong>sensitivity</strong> $\delta = \partial L/\partial z$: how much the loss changes if the input of a neuron is shifted slightly. Knowing it, it is easy to find the gradient of any weight leading into the neuron: the weight multiplies its input, so its gradient is “sensitivity of the neuron × input of the connection”.</p>
+  <div class="env intuition">
+    <p>A neuron that was confidently wrong gets a large $\delta$ and changes its incoming weights strongly. A neuron that affects nothing (for example, a switched-off ReLU) gets $\delta = 0$, and its incoming weights do not change at this step.</p>
+  </div>
+</section>
+
+<section id="notation">
+  <h2>The multilayer perceptron</h2>
+  <p>A network of $K$ layers receives a feature vector $x \in \mathbb{R}^{n_0}$ and outputs class probabilities $p$. Layer $l$ holds a weight matrix $W^l$ of size $n_l \times n_{l-1}$ and a bias vector $b^l \in \mathbb{R}^{n_l}$. The superscript is the layer number, not a power.</p>
+  <div class="env def" data-name="multilayer perceptron">
+    <p>A <strong>multilayer perceptron</strong> (MLP) is a function computed as follows: $a^0 = x$, and for $l = 1, \ldots, K$</p>
+    <div class="eq" id="eq-mlp">$$z^l = W^l a^{l-1} + b^l, \qquad a^l = \varphi(z^l) \;\; (l &lt; K), \qquad p = \operatorname{softmax}(z^K).$$</div>
+    <p>The vector $z^l$ is called the <strong>pre-activation</strong> of the layer, $a^l$ its <strong>activation</strong>, and $\varphi$ the activation function, applied to every coordinate.</p>
+  </div>
+  <dl class="legend">
+    <dt>$W^l_{ij}$</dt><dd>the weight of the connection from neuron $j$ of layer $l - 1$ to neuron $i$ of layer $l$ (the row is where to, the column is where from)</dd>
+    <dt>$\varphi$</dt><dd>ReLU $\max(0, z)$ with $\varphi'(z) = [z &gt; 0]$; $\tanh z$ with $\varphi' = 1 - \tanh^2 z$; the sigmoid $\sigma(z)$ with $\varphi' = \sigma(1 - \sigma)$</dd>
+    <dt>$z^K$</dt><dd>logits — “raw” class scores; the last layer is linear</dd>
+    <dt>$y$</dt><dd>the correct answer in one-hot code: a one in the place of the true class, zeros elsewhere</dd>
+  </dl>
+  <p>Without an activation function the network would be uselessly deep: a composition of linear maps is again a linear map, $W^2(W^1 x + b^1) + b^2 = (W^2 W^1)x + (W^2 b^1 + b^2)$. The nonlinearity $\varphi$ between layers lets the network bend the class boundaries (as seen in <a href="#train">training below</a>).</p>
+</section>
+
+<section id="output">
+  <h2>Softmax and cross-entropy</h2>
+  <p>Logits can be any numbers. To get probabilities, they are exponentiated (all become positive) and divided by the sum (they then add up to one).</p>
+  <div class="env def" data-name="softmax and cross-entropy">
+    <p>The <strong>softmax</strong> of a vector $z \in \mathbb{R}^m$ is the vector $p$ with coordinates $p_i = \dfrac{e^{z_i}}{\sum_{k} e^{z_k}}$. The <strong>cross-entropy</strong> of a prediction $p$ and a one-hot $y$ is</p>
+    <div class="eq" id="eq-ce">$$L = -\sum_{i=1}^{m} y_i \ln p_i = -\ln p_c,$$</div>
+    <p>where $c$ is the true class.</p>
+  </div>
+  <p>The loss is minus the logarithm of the probability of the true class: it is zero when $p_c = 1$ and grows without bound as $p_c \to 0$. To pass backwards through the output we need the Jacobian of softmax.</p>
+  <div class="env thm" data-name="the Jacobian of softmax">
+    <div class="eq" id="eq-smjac">$$\frac{\partial p_i}{\partial z_j} = p_i\,(\delta_{ij} - p_j), \qquad J_{\text{softmax}} = \operatorname{diag}(p) - p\,p^{\mathsf T},$$</div>
+    <p>where $\delta_{ij}$ is the Kronecker delta: $1$ for $i = j$ and $0$ otherwise.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Write $S = \sum_k e^{z_k}$; then $\partial S/\partial z_j = e^{z_j}$. By the quotient rule</p>
+      <div class="eq nonum">$$\frac{\partial p_i}{\partial z_j} = \frac{\delta_{ij} e^{z_i} S - e^{z_i} e^{z_j}}{S^2} = \frac{e^{z_i}}{S}\Big(\delta_{ij} - \frac{e^{z_j}}{S}\Big) = p_i(\delta_{ij} - p_j).$$</div>
+      <p>In matrix form: the term $p_i \delta_{ij}$ is the diagonal matrix $\operatorname{diag}(p)$, the term $p_i p_j$ is the matrix $p\,p^{\mathsf T}$.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="output error">
+    <p>For $L = -\sum_i y_i \ln p_i$, $p = \operatorname{softmax}(z)$ and $\sum_i y_i = 1$</p>
+    <div class="eq" id="eq-py">$$\frac{\partial L}{\partial z} = p - y.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof (two ways)</summary>
+    <div class="proof-body">
+      <p><strong>Via the Jacobian.</strong> The adjoint of $p$: $\bar p_i = \partial L/\partial p_i = -y_i / p_i$. By the vector–Jacobian rule from <a data-lesson="8.2"></a> $\bar z = J^{\mathsf T}\bar p$, and $J$ is symmetric, so</p>
+      <div class="eq nonum">$$\bar z_j = \sum_i \bar p_i\, p_i(\delta_{ij} - p_j) = \sum_i \Big(-\frac{y_i}{p_i}\Big) p_i (\delta_{ij} - p_j) = -y_j + p_j \sum_i y_i = p_j - y_j.$$</div>
+      <p><strong>Via log-sum-exp.</strong> Substitute $\ln p_i = z_i - \ln S$: $L = -\sum_i y_i z_i + \ln S \sum_i y_i = \ln \sum_k e^{z_k} - \sum_i y_i z_i$. The derivative of the first term with respect to $z_j$ is $e^{z_j}/S = p_j$, of the second — $y_j$. What remains is $p_j - y_j$.</p>
+    </div>
+  </details>
+  <p>The bulky Jacobian $\operatorname{diag}(p) - pp^{\mathsf T}$ and the division by $p_i$ cancelled, leaving the difference “prediction minus answer”. That is why libraries merge softmax and cross-entropy into one node (for example, <code>CrossEntropyLoss</code> takes logits, not probabilities): it is both faster and more stable — there is no need to divide by small $p_i$.</p>
+  <div class="env note">
+    <p>Regression gives the same form: a linear output with $L = \tfrac12 \lVert z - y\rVert^2$ gives $\partial L/\partial z = z - y$. So does logistic regression: a sigmoid with binary cross-entropy gives $a - y$. This is no coincidence: in each pair the loss function matches the output (the so-called canonical link of generalized linear models).</p>
+  </div>
+</section>
+
+<section id="equations">
+  <h2>The four equations</h2>
+  <p>The main quantity of the backward pass is the adjoint of the pre-activation of a layer. It is called the error of the layer.</p>
+  <div class="env def" data-name="layer error">
+    <p>The <strong>error of layer</strong> $l$ is the vector $\delta^l = \dfrac{\partial L}{\partial z^l} \in \mathbb{R}^{n_l}$, that is, $\delta^l = \bar z^l$ in the notation of <a data-lesson="8.1"></a>.</p>
+  </div>
+  <div class="env thm" data-name="backpropagation">
+    <p>For the multilayer perceptron <a class="eq-ref" href="#eq-mlp"></a> with the loss <a class="eq-ref" href="#eq-ce"></a> and a differentiable $\varphi$</p>
+    <div class="eq" id="eq-bp">$$\begin{aligned} &amp;\text{(BP1)} &amp;\; \delta^K &amp;= p - y, \\ &amp;\text{(BP2)} &amp;\; \delta^l &amp;= \big((W^{l+1})^{\mathsf T}\delta^{l+1}\big) \odot \varphi'(z^l), \quad l = K - 1, \ldots, 1, \\ &amp;\text{(BP3)} &amp;\; \frac{\partial L}{\partial W^l} &amp;= \delta^l\,(a^{l-1})^{\mathsf T}, \\ &amp;\text{(BP4)} &amp;\; \frac{\partial L}{\partial b^l} &amp;= \delta^l. \end{aligned}$$</div>
+    <p>Here $\odot$ is the elementwise product of vectors.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><strong>BP1</strong> is the output error theorem <a class="eq-ref" href="#eq-py"></a>.</p>
+      <p><strong>BP2.</strong> The loss depends on $z^l$ only through $z^{l+1} = W^{l+1}\varphi(z^l) + b^{l+1}$. This is a composition of an elementwise function and a linear layer. By the chain rule for Jacobians $J = W^{l+1}\operatorname{diag}\big(\varphi'(z^l)\big)$, and the adjoint is</p>
+      <div class="eq nonum">$$\delta^l = J^{\mathsf T}\delta^{l+1} = \operatorname{diag}\big(\varphi'(z^l)\big)(W^{l+1})^{\mathsf T}\delta^{l+1}.$$</div>
+      <p>Multiplying a vector by a diagonal matrix on the left multiplies its $i$-th coordinate by $\varphi'(z^l_i)$ — this is $\odot$. In coordinates: $\delta^l_j = \varphi'(z^l_j)\sum_i W^{l+1}_{ij}\delta^{l+1}_i$ — neuron $j$ gathers the errors of all neurons of the next layer it sends its signal to (a fork adds up, as in <a data-lesson="8.1"></a>).</p>
+      <p><strong>BP3 and BP4.</strong> The weight $W^l_{ij}$ enters the loss only through $z^l_i = \sum_k W^l_{ik} a^{l-1}_k + b^l_i$, where $\partial z^l_i / \partial W^l_{ij} = a^{l-1}_j$ and $\partial z^l_i / \partial b^l_i = 1$. So $\partial L/\partial W^l_{ij} = \delta^l_i\, a^{l-1}_j$ and $\partial L/\partial b^l_i = \delta^l_i$. The matrix of the numbers $\delta^l_i a^{l-1}_j$ is the outer product $\delta^l (a^{l-1})^{\mathsf T}$; this is the theorem on the backward pass of a linear layer from <a data-lesson="8.2"></a>.</p>
+    </div>
+  </details>
+  <p>The whole algorithm:</p>
+  <ol class="steps-list">
+    <li><strong>Forward pass.</strong> For $l = 1, \ldots, K$ compute $z^l$ and $a^l$ and <em>store</em> them; compute $p$ and $L$.</li>
+    <li><strong>Output error.</strong> $\delta^K = p - y$.</li>
+    <li><strong>Back through the layers.</strong> For $l = K, \ldots, 1$: record the gradients $\delta^l (a^{l-1})^{\mathsf T}$ and $\delta^l$; if $l &gt; 1$, pass the error on: $\delta^{l-1} = (W^l)^{\mathsf T}\delta^l \odot \varphi'(z^{l-1})$.</li>
+    <li><strong>Descent step.</strong> $W^l \leftarrow W^l - \eta\,\partial L/\partial W^l$, $b^l \leftarrow b^l - \eta\,\partial L/\partial b^l$ for all layers, with the learning rate $\eta$.</li>
+  </ol>
+  <div class="env warn">
+    <p>First compute <em>all</em> gradients and only then change the weights. If $W^l$ is updated before the error $\delta^{l-1}$ has passed through it, the backward pass computes the derivative of a different function.</p>
+  </div>
+  <details class="deeper">
+    <summary>Shared weights: convolutions and recurrent networks</summary>
+    <div class="deeper-body">
+      <p>In the proof of BP3 we used the fact that every weight enters the network once. In a convolutional network one kernel is applied at every location of the image, in a recurrent one the same matrix is applied at every time step. This is the fork from <a data-lesson="8.1"></a>: the weight feeds several nodes, and its gradient is the <strong>sum</strong> of the contributions of all the places where it is used. For a recurrent network this is called backpropagation through time.</p>
+    </div>
+  </details>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>Where $\delta^K = p - y$ comes from</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>The loss is minus the log-probability of the true class</summary><div class="bone-body"><p>$L = -\ln p_c$: the more confident the network is in the right answer, the smaller the loss.</p></div></details>
+        <details class="bone"><summary>The logarithm of softmax expands</summary><div class="bone-body"><p>$\ln p_c = z_c - \ln\sum_k e^{z_k}$, so $L = \ln\sum_k e^{z_k} - z_c$.</p></div></details>
+        <details class="bone"><summary>The derivative of log-sum-exp is softmax</summary><div class="bone-body"><p>$\partial/\partial z_j \ln\sum_k e^{z_k} = p_j$; the derivative of $-z_c$ is minus one in the place of the true class, that is $-y_j$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>How the error passes back through a layer</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Through the weights — by the transposed matrix</summary><div class="bone-body"><p>The connection $j \to i$ passed $W_{ij} a_j$ forwards; backwards it passes $W_{ij}\delta_i$. All connections together give $(W)^{\mathsf T}\delta$.</p></div></details>
+        <details class="bone"><summary>Through the activation — by multiplying by $\varphi'$</summary><div class="bone-body"><p>The activation acts on every coordinate separately, its Jacobian is diagonal, so backwards it is an elementwise multiplication by $\varphi'(z)$. For ReLU this means “let it through if the neuron was on, otherwise zero”.</p></div></details>
+        <details class="bone"><summary>A fork adds up</summary><div class="bone-body"><p>A neuron sends its signal to all neurons of the next layer, so its error is the sum of the contributions from each of them.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Why a weight’s gradient is “error × input”</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>The weight multiplies the input of the connection</summary><div class="bone-body"><p>$z_i = \ldots + W_{ij} a_j + \ldots$, so $\partial z_i/\partial W_{ij} = a_j$.</p></div></details>
+        <details class="bone"><summary>The chain rule with the neuron’s error</summary><div class="bone-body"><p>$\partial L/\partial W_{ij} = \delta_i \cdot a_j$. A connection from a silent neuron ($a_j = 0$) does not learn on this example.</p></div></details>
+        <details class="bone"><summary>All weights of a layer at once — an outer product</summary><div class="bone-body"><p>The table $\delta_i a_j$ is the matrix $\delta a^{\mathsf T}$ of the same shape as $W$: a column of errors times a row of inputs.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Example: a 2–2–2 network by hand</h2>
+  <p>Take a network with two inputs, two hidden ReLU neurons and two classes:</p>
+  <div class="eq nonum">$$W^1 = \begin{pmatrix} 1 &amp; -1 \\ 0.5 &amp; 1 \end{pmatrix},\; b^1 = \begin{pmatrix} 2 \\ -1 \end{pmatrix}, \qquad W^2 = \begin{pmatrix} 1 &amp; -1 \\ -1 &amp; 2 \end{pmatrix},\; b^2 = \begin{pmatrix} 0 \\ 0 \end{pmatrix}, \qquad x = \begin{pmatrix} 1 \\ 2 \end{pmatrix},\; y = \begin{pmatrix} 1 \\ 0 \end{pmatrix}.$$</div>
+  <div class="env example" data-name="forward pass">
+    <ul>
+      <li>$z^1 = W^1 x + b^1 = (1 - 2 + 2,\; 0.5 + 2 - 1) = (1,\; 1.5)$. Both are positive, ReLU lets them through: $a^1 = (1,\; 1.5)$.</li>
+      <li>$z^2 = W^2 a^1 + b^2 = (1 - 1.5,\; -1 + 3) = (-0.5,\; 2)$.</li>
+      <li>$p = \operatorname{softmax}(z^2)$: $p_1 = \dfrac{1}{1 + e^{2.5}} \approx 0.0759$, $p_2 \approx 0.9241$. The network is almost sure of the second class, while the true one is the first.</li>
+      <li>$L = -\ln p_1 = \ln(1 + e^{2.5}) \approx 2.579$.</li>
+    </ul>
+  </div>
+  <div class="env example" data-name="backward pass">
+    <ul>
+      <li>BP1: $\delta^2 = p - y \approx (-0.924,\; 0.924)$. The coordinates sum to zero — always so for softmax, since $\sum p_i = \sum y_i = 1$.</li>
+      <li>BP3, BP4 for the output: $\dfrac{\partial L}{\partial W^2} = \delta^2 (a^1)^{\mathsf T} \approx \begin{pmatrix} -0.924 &amp; -1.386 \\ 0.924 &amp; 1.386 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^2} = \delta^2$.</li>
+      <li>BP2: $(W^2)^{\mathsf T}\delta^2 = (1 \cdot (-0.924) + (-1) \cdot 0.924,\; (-1)(-0.924) + 2 \cdot 0.924) \approx (-1.848,\; 2.772)$. Both hidden neurons are on, $\varphi' = 1$, so $\delta^1 \approx (-1.848,\; 2.772)$.</li>
+      <li>BP3, BP4 for the first layer: $\dfrac{\partial L}{\partial W^1} = \delta^1 x^{\mathsf T} \approx \begin{pmatrix} -1.848 &amp; -3.697 \\ 2.772 &amp; 5.545 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^1} = \delta^1$.</li>
+    </ul>
+  </div>
+  <p>A descent step with $\eta = 0.1$ over all eight weights and four biases gives $z^1 \approx (2.109,\; -0.163)$ — the second hidden neuron has switched off — $z^2 \approx (2.396,\; -2.396)$, $p_1 \approx 0.992$ and $L \approx 0.0083$. The loss fell 300-fold in one step: the network was badly wrong, so the gradient was large. Go through this example step by step in the figure.</p>
+  <div data-widget="mlp-pass">
+    <p class="figcaption">The 2–2–2 network from the example. The animation goes step by step: the forward pass (values in the neurons), softmax and the loss, then the backward pass — errors $\delta$ in the neurons and weight gradients in orange on the connections. Change the true class (buttons 1 and 2) and the activation or press “Other weights” — the numbers are recomputed; “Weights from the lesson” brings the example back.</p>
+  </div>
+</section>
+
+<section id="surface">
+  <h2>The loss surface</h2>
+  <p>The gradient found by the backward pass is the ordinary gradient from <a data-lesson="2.5"></a>, only with respect to the weights. If all weights but two are frozen, the loss becomes a function of two variables and can be drawn as a surface. Gradient descent from <a data-lesson="6.1"></a> goes down this surface.</p>
+  <div data-widget="mlp-surface">
+    <p class="figcaption">The loss of the network from the example as a function of two weights, the others frozen. On the right the gradient from the backward pass is compared with a central difference — they agree to the sixth digit. “Descent step” takes a step $\eta = 0.1$; the pair “$W^1_{11}$ and $W^1_{22}$” shows kinks of the surface where ReLU switches a neuron on or off.</p>
+  </div>
+  <p>The loss surface of a neural network is <strong>not convex</strong>: it has plateaus, saddle points and several minima. Gradient descent only guarantees moving downhill from the current point. So the starting point matters: weights are initialized with random numbers rather than zeros (problem 4 explains why), and their scale is chosen so that the signal does not fade from layer to layer (<a data-lesson="8.4"></a>).</p>
+</section>
+
+<section id="batch">
+  <h2>A batch of examples</h2>
+  <p>A network is trained not on one example but on a mini-batch of $B$ examples, and the losses are averaged: $L = \frac1B \sum_{s=1}^{B} L_s$. The gradient of a mean is the mean of the gradients, so one could run $B$ backward passes. But it is faster to stack the examples as rows of a matrix and replace matrix–vector products with matrix–matrix products.</p>
+  <div class="env thm" data-name="backpropagation for a batch">
+    <p>Let the rows of the matrix $A^{l}$ ($B \times n_l$) be the activations of layer $l$ for the examples of the batch, $Z^l = A^{l-1}(W^l)^{\mathsf T} + \mathbf{1}(b^l)^{\mathsf T}$, $P$ and $Y$ the probabilities and answers as rows, $\Delta^l = \partial L/\partial Z^l$. Then</p>
+    <div class="eq" id="eq-batch">$$\Delta^K = \tfrac1B (P - Y), \qquad \Delta^{l} = \big(\Delta^{l+1} W^{l+1}\big) \odot \varphi'(Z^{l}), \qquad \frac{\partial L}{\partial W^l} = (\Delta^l)^{\mathsf T} A^{l-1}, \qquad \frac{\partial L}{\partial b^l} = (\Delta^l)^{\mathsf T}\mathbf{1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Row $s$ of $\Delta^l$ is $\frac1B\delta^l_s$, the error of example $s$ multiplied by $\frac1B$ (the loss of an example enters the mean with this factor). BP1 and BP2 for each row, written as a row, give the first two formulas: $\big((W)^{\mathsf T}\delta\big)^{\mathsf T} = \delta^{\mathsf T} W$. By BP3 the gradient is the sum over examples $\sum_s \frac1B\delta^l_s (a^{l-1}_s)^{\mathsf T}$, and the sum of outer products of the rows of two matrices is $(\Delta^l)^{\mathsf T} A^{l-1}$ (the batch theorem from <a data-lesson="8.2"></a>). The gradient of a bias is the sum of the rows of $\Delta^l$, that is $(\Delta^l)^{\mathsf T}\mathbf 1$.</p>
+    </div>
+  </details>
+  <p><strong>The cost of a step.</strong> In every layer the forward pass does one matrix product ($A W^{\mathsf T}$, about $B n_{l-1} n_l$ multiplications), the backward pass two ($\Delta W$ and $\Delta^{\mathsf T} A$) of the same size. So the backward pass is about twice as expensive as the forward one, and a whole training step is about three forward passes. This is the cheap gradient principle from <a data-lesson="8.1"></a> in action: a numerical gradient with respect to $P$ weights would take $P + 1$ forward passes.</p>
+  <p><strong>The cost in memory.</strong> BP2 and BP3 take $Z^l$ and $A^{l-1}$ from the forward pass, so all activations of the batch are kept until the end of the backward pass. For large networks this is the main memory expense of training; it is reduced by gradient checkpointing: the activations of some layers are stored and the rest are recomputed during the backward pass.</p>
+</section>
+
+<section id="code">
+  <h2>In code: a perceptron in NumPy</h2>
+  <p>A network with ReLU in the hidden layers and softmax at the output; the backward pass is exactly formulas <a class="eq-ref" href="#eq-batch"></a>. At the end the gradient of one weight is compared with a central difference.</p>
+<pre><code class="language-python">import numpy as np
+
+def softmax(Z):
+    Z = Z - Z.max(axis=1, keepdims=True)        # stability: exp will not overflow
+    E = np.exp(Z)
+    return E / E.sum(axis=1, keepdims=True)
+
+class MLP:
+    def __init__(self, sizes, seed=0):
+        rng = np.random.default_rng(seed)
+        self.W = [rng.normal(0, np.sqrt(2 / m), (n, m)) for m, n in zip(sizes, sizes[1:])]
+        self.b = [np.zeros(n) for n in sizes[1:]]
+
+    def forward(self, X):
+        self.A = [X]                              # A[0] = inputs, one example per row
+        for l, (W, b) in enumerate(zip(self.W, self.b)):
+            Z = self.A[-1] @ W.T + b
+            last = l == len(self.W) - 1
+            self.A.append(softmax(Z) if last else np.maximum(Z, 0))
+        return self.A[-1]
+
+    def loss(self, P, Y):
+        return -np.mean(np.log(P[np.arange(len(Y)), Y]))
+
+    def backward(self, Y):
+        B = len(Y)
+        D = self.A[-1].copy()
+        D[np.arange(B), Y] -= 1                   # δ = p − y for softmax + cross-entropy
+        D /= B                                    # the loss is the mean over the batch
+        gW, gb = [], []
+        for l in range(len(self.W) - 1, -1, -1):
+            gW.insert(0, D.T @ self.A[l])         # W̄ = Δᵀ A
+            gb.insert(0, D.sum(axis=0))           # b̄ = sum over the batch
+            if l > 0:
+                D = (D @ self.W[l]) * (self.A[l] > 0)   # δ⁽ˡ⁻¹⁾ = (Wᵀδ) ⊙ φ′(z)
+        return gW, gb
+
+# check: the backward pass against a difference quotient
+rng = np.random.default_rng(1)
+X, Y = rng.normal(size=(5, 3)), rng.integers(0, 4, size=5)
+net = MLP([3, 6, 5, 4])
+gW, gb = (net.forward(X), net.backward(Y))[1]
+i, j, h = 0, 3, 1e-6
+net.W[1][i, j] += h;     Lp = net.loss(net.forward(X), Y)
+net.W[1][i, j] -= 2 * h; Lm = net.loss(net.forward(X), Y)
+net.W[1][i, j] += h
+print(gW[1][i, j], (Lp - Lm) / (2 * h))
+# -0.21574555781388002 -0.21574555775227822</code></pre>
+  <p>Two details. The answers <code>Y</code> are stored as class numbers rather than one-hot vectors, so $P - Y$ means “subtract one in the place of the true class”. And the derivative of ReLU is written through the activation: <code>A[l] &gt; 0</code> is the same as $z &gt; 0$, because $\max(0, z) &gt; 0$ exactly when $z &gt; 0$. For $\tanh$ this also works ($\varphi' = 1 - a^2$), but in general $z$ has to be stored. How to check such code over all weights at once is the subject of <a data-lesson="8.4"></a>.</p>
+</section>
+
+<section id="train">
+  <h2>Training on the plane</h2>
+  <p>Let us put everything together: a network with two inputs (the coordinates of a point) and two outputs (the classes) learns to separate points. Every epoch is a forward pass over all points, a backward pass by formulas <a class="eq-ref" href="#eq-batch"></a> and a gradient-descent step.</p>
+  <div data-widget="mlp-train">
+    <p class="figcaption">The background is the class probability the network outputs at every point of the plane; below it is the loss over epochs. Choose the data and the network and press “Train”. On the “spirals” a network with one layer of 8 neurons lacks flexibility, while two layers cope. Too large a rate $\eta$ makes the loss swing.</p>
+  </div>
+  <p>The boundary between the classes is curved, although each neuron draws a straight line ($z = w \cdot x + b = 0$). The bend comes from the combination: ReLU neurons “switch on” on different sides of their lines, and the next layer adds up these piecewise linear functions. The more neurons and layers, the more complex the boundary the network can draw.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Common mistake · the activation derivative at the wrong point">
+    <p>BP2 contains $\varphi'(z^l)$ — the derivative at the pre-activation. Writing $\varphi'(a^l)$ is a mistake: for the sigmoid $\sigma'(z) = a(1 - a)$, while $\sigma'(a)$ is a completely different number. Formulas “through $a$” ($a(1-a)$, $1 - a^2$) are correct only if exactly $a$ is substituted into them.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · softmax and the loss separately">
+    <p>If you compute $p$, then $\ln p$, then differentiate through $1/p_i$, at $p_i \approx 10^{-30}$ you get an overflow or $\ln 0 = -\infty$. The merged node gives $p - y$ without division, and the loss is computed as $\ln\sum e^{z_k} - z_c$ with the maximum subtracted.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · matrix shapes">
+    <p>$\partial L/\partial W^l$ always has the same shape as $W^l$ ($n_l \times n_{l-1}$). If it came out the other way round, the order in $\delta a^{\mathsf T}$ is mixed up. Checking shapes catches half of the bugs before the first run.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · the forgotten mean">
+    <p>The loss is the mean over the batch, but the gradient is computed as a sum. Then a 10 times larger batch gives a 10 times larger step, and the tuned rate $\eta$ stops working.</p>
+  </div>
+  <div class="env warn" data-label="Common mistake · all weights zero">
+    <p>With equal initial weights all neurons of a layer compute the same thing, get the same $\delta$ and change in the same way — the layer behaves like a single neuron forever. Random initialization breaks the symmetry.</p>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Practice: the backward pass of a network</h2>
+  <p>A small network with integer weights: two inputs, two hidden ReLU neurons, two linear outputs and the loss $L = \tfrac12\lVert z^2 - y\rVert^2$, so that $\delta^2 = z^2 - y$. Find the gradients with respect to all weights. Each time — a new example.</p>
+  <div data-widget="bp-drill" data-config='{"mode":"mlp"}'>
+    <p class="figcaption">Fill in the fields and press “Check”. “Hint” shows the next step, “Show solution” the whole backward pass.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="shapes and the number of parameters">
+    <p>A 784–128–10 network recognizes handwritten digits (a $28 \times 28$ image). What are the shapes of $W^1$, $\delta^1$ and $\partial L/\partial W^1$? How many weights and biases does the network have in total?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$W^1$ is $128 \times 784$ (the row is where to, the column is where from), $\delta^1 \in \mathbb{R}^{128}$, $\partial L/\partial W^1 = \delta^1 x^{\mathsf T}$ is also $128 \times 784$. Parameters: $784 \cdot 128 + 128 + 128 \cdot 10 + 10 = 100{,}352 + 128 + 1280 + 10 = 101{,}770$. One backward pass gives all their derivatives.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a network with one neuron per layer">
+    <p>A 1–1–1 network: $z^1 = w_1 x + b_1$, $a^1 = \operatorname{ReLU}(z^1)$, $z^2 = w_2 a^1$, $L = \tfrac12 (z^2 - y)^2$. With $x = 2$, $w_1 = 0.5$, $b_1 = 0$, $w_2 = -1$, $y = 1$ find $\partial L/\partial w_2$, $\partial L/\partial w_1$, $\partial L/\partial b_1$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Forward pass: $z^1 = 1$, $a^1 = 1$, $z^2 = -1$, $L = 2$. Backwards: $\delta^2 = z^2 - y = -2$; $\partial L/\partial w_2 = \delta^2 a^1 = -2$; $\delta^1 = w_2\delta^2 \cdot [z^1 &gt; 0] = 2$; $\partial L/\partial w_1 = \delta^1 x = 4$; $\partial L/\partial b_1 = \delta^1 = 2$. A check without the backward pass: for $w_1 &gt; 0$ we have $L(w_1) = \tfrac12(-2w_1 - 1)^2$, $L'(w_1) = 2(2w_1 + 1)$, $L'(0.5) = 4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="two classes is a sigmoid">
+    <p>Show that the softmax of two classes depends only on the difference of the logits: $p_1 = \sigma(z_1 - z_2)$. What is the gradient of the loss with respect to $t = z_1 - z_2$ if the first class is the true one?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$p_1 = \dfrac{e^{z_1}}{e^{z_1} + e^{z_2}} = \dfrac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(t)$. The loss is $L = -\ln\sigma(t)$, $\dfrac{dL}{dt} = -\dfrac{\sigma(t)(1 - \sigma(t))}{\sigma(t)} = \sigma(t) - 1 = p_1 - y_1$. This is the gradient of logistic regression; it agrees with BP1: $\delta = (p_1 - 1,\; p_2)$, and $p_2 = 1 - p_1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="weight symmetry">
+    <p>A hidden layer has two neurons, and initially their incoming and outgoing weights are equal. Prove that after any number of gradient-descent steps they stay equal.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Induction on the steps. If the weights of neurons $i$ and $j$ are equal, then $z_i = z_j$ and $a_i = a_j$. By BP2 $\delta_i = \varphi'(z_i)\sum_k W^{l+1}_{ki}\delta^{l+1}_k$, and columns $i$ and $j$ of the matrix $W^{l+1}$ are equal, so $\delta_i = \delta_j$. By BP3 rows $i$ and $j$ of the gradient $\delta a^{\mathsf T}$ are equal, and columns $i$ and $j$ of the gradient $\partial L/\partial W^{l+1} = \delta^{l+1}(a^l)^{\mathsf T}$ are equal because $a_i = a_j$. The descent step preserves the equality.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a sigmoid with squared loss">
+    <p>The output is a sigmoid $a = \sigma(z)$ and $L = \tfrac12(a - y)^2$. Find $\delta = \partial L/\partial z$ and compare it with the cross-entropy $L = -y\ln a - (1 - y)\ln(1 - a)$. What happens at $y = 1$, $z = -10$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Squared loss: $\delta = (a - y)\sigma'(z) = (a - y)a(1 - a)$. Cross-entropy: $\delta = a - y$. At $z = -10$: $a \approx 4.54 \cdot 10^{-5}$, and in the first case $\delta \approx -1 \cdot 4.54 \cdot 10^{-5} \approx -4.5 \cdot 10^{-5}$, in the second $\delta \approx -1$. The network is confidently wrong, yet with squared loss it hardly learns: a saturated sigmoid kills the gradient. Cross-entropy cancels $\sigma'$ — which is why it is used for classification.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A multilayer perceptron: $z^l = W^l a^{l-1} + b^l$, $a^l = \varphi(z^l)$, at the output $p = \operatorname{softmax}(z^K)$ and $L = -\ln p_c$.</li>
+      <li>The error of a layer is $\delta^l = \partial L/\partial z^l$. The four equations: $\delta^K = p - y$; $\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l)$; $\partial L/\partial W^l = \delta^l (a^{l-1})^{\mathsf T}$; $\partial L/\partial b^l = \delta^l$.</li>
+      <li>Softmax with cross-entropy gives $p - y$: the Jacobian $\operatorname{diag}(p) - pp^{\mathsf T}$ cancels. That is why they are computed as one node from the logits.</li>
+      <li>For a batch, the same formulas with matrices: $\partial L/\partial W^l = (\Delta^l)^{\mathsf T}A^{l-1}$. The backward pass costs about twice the forward one and keeps all activations.</li>
+      <li>First all gradients are computed, then the step is made; weights are initialized randomly to break the symmetry.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is the output-layer error $\\delta^K$ for softmax with cross-entropy?", "options": ["$p - y$", "$(p - y) \\odot p(1 - p)$", "$-y / p$", "$\\ln p - y$"], "answer": 0, "explain": "The Jacobian of softmax and the derivative of the logarithm cancel: $\\partial L/\\partial z = p - y$."},
+  {"q": "What is the shape of $\\partial L/\\partial W^l$ if $W^l$ has size $n_l \\times n_{l-1}$?", "options": ["$n_l \\times n_{l-1}$", "$n_{l-1} \\times n_l$", "$n_l \\times n_l$", "$1 \\times n_l$"], "answer": 0, "explain": "The gradient with respect to a matrix is a matrix of the same shape: $\\delta^l (a^{l-1})^{\\mathsf T}$, a column of length $n_l$ times a row of length $n_{l-1}$."},
+  {"q": "A hidden ReLU neuron is switched off on this example ($z &lt; 0$). What is true?", "options": ["its $\\delta = 0$, the weights into it do not change on this example", "its $\\delta$ equals the sum of the errors of the next layer", "the gradient of its incoming weights is maximal", "its outgoing weights get the gradient $\\delta^{l+1}$"], "answer": 0, "explain": "$\\varphi'(z) = 0$ for $z &lt; 0$, so $\\delta = 0$ and $\\delta a^{\\mathsf T} = 0$. The outgoing weights do not change either: their gradient is multiplied by $a = 0$."},
+  {"q": "Roughly how many times more multiplications does the backward pass take than the forward one?", "options": ["about 2 times", "about $P$ times, where $P$ is the number of weights", "$K$ times, where $K$ is the number of layers", "they are the same"], "answer": 0, "explain": "In every layer the forward pass is one matrix product, the backward pass two of the same size: $\\Delta W$ and $\\Delta^{\\mathsf T}A$."},
+  {"q": "Why can’t all weights be initialized with zeros (or one number)?", "options": ["the neurons of a layer get equal gradients and stay equal", "the gradient becomes infinite", "softmax is undefined at zero", "the backward pass will not start"], "answer": 0, "explain": "Equal neurons get equal $\\delta$ and equal steps, and the symmetry is never broken."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

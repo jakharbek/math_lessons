@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru" data-lesson="8.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.4 Проверка градиента и устойчивость — Математика по косточкам</title>
+  <meta name="description" content="Проверка градиента по косточкам: разность вперёд и центральная разность, погрешность Ch^p + ε/h и оптимальный шаг, относительная ошибка, поиск ошибок обратного прохода по слоям, затухание и взрыв градиентов, инициализация Ксавье и Хе, устойчивый softmax и log-sum-exp.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="../lesson_8_1/backprop.js,lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">Ошибка в обратном проходе коварна: программа не падает, потери даже немного снижаются, а сеть учится хуже, чем могла бы. Неверный знак в одном слое или забытый множитель не видно ни на графике потерь, ни в коде с первого взгляда. Нужен независимый способ проверить градиент — и он есть: сравнить его с разностной производной.</p>
+  <p>Вторая беда — числа, которые формально верны, но бесполезны. В глубокой сети ошибка слоя $\delta^l$ получается произведением десятков матриц из <a data-lesson="8.3" data-case="gen"></a>, и такое произведение легко уходит к нулю (градиент <em>затухает</em>) или к бесконечности (градиент <em>взрывается</em>). Этот урок — о том, как убедиться, что градиент посчитан верно, и как сделать, чтобы он оставался полезным.</p>
+</section>
+
+<section id="intuition">
+  <h2>Интуиция</h2>
+  <p>Производная — предел отношения $\frac{f(x + h) - f(x)}{h}$. Возьмём маленькое $h$ — и получим приближение без всякого обратного прохода. Это медленно (по два вычисления потерь на каждый параметр), зато просто и почти невозможно сделать с ошибкой. Поэтому разностную производную используют как <strong>эталон для проверки</strong>, а не для обучения.</p>
+  <p>Но «маленькое $h$» — коварная вещь. Слишком большое — формула приближения грубая. Слишком маленькое — в числителе вычитаются почти равные числа, и компьютер теряет значащие цифры. Где-то посередине — лучший шаг, и его можно найти заранее.</p>
+</section>
+
+<section id="differences">
+  <h2>Две разностные формулы</h2>
+  <div class="env def" data-name="разностные производные">
+    <p><strong>Разность вперёд</strong> (forward difference) и <strong>центральная разность</strong> (central difference) с шагом $h &gt; 0$:</p>
+    <div class="eq" id="eq-diff">$$D^{+}_h f(x) = \frac{f(x + h) - f(x)}{h}, \qquad D^{0}_h f(x) = \frac{f(x + h) - f(x - h)}{2h}.$$</div>
+  </div>
+  <div class="env thm" data-name="погрешность формулы">
+    <p>Если $f$ трижды непрерывно дифференцируема на $[x - h, x + h]$, то найдутся точки $\xi$, $\xi_1$, $\xi_2$ этого отрезка, для которых</p>
+    <div class="eq" id="eq-trunc">$$D^{+}_h f(x) - f'(x) = \frac{f''(\xi)}{2}\,h, \qquad D^{0}_h f(x) - f'(x) = \frac{f'''(\xi_1) + f'''(\xi_2)}{12}\,h^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>По формуле Тейлора с остатком в форме Лагранжа (<a data-lesson="2.7"></a>) $f(x + h) = f(x) + f'(x)h + \frac{f''(\xi)}{2}h^2$. Перенесём $f(x)$ влево и разделим на $h$ — получится первое равенство.</p>
+      <p>Для центральной разности разложим до третьего порядка в обе стороны:</p>
+      <div class="eq nonum">$$f(x \pm h) = f(x) \pm f'(x)h + \frac{f''(x)}{2}h^2 \pm \frac{f'''(\xi_{1,2})}{6}h^3.$$</div>
+      <p>При вычитании $f(x)$ и $\frac{f''(x)}{2}h^2$ сокращаются — это и есть выигрыш симметрии: $f(x + h) - f(x - h) = 2f'(x)h + \frac{f'''(\xi_1) + f'''(\xi_2)}{6}h^3$. Делим на $2h$.</p>
+    </div>
+  </details>
+  <p>Ошибка разности вперёд пропорциональна $h$, центральной — $h^2$. Уменьшим шаг в 10 раз — первая ошибка уменьшится в 10 раз, вторая в 100. Поэтому для проверки градиента берут центральную разность: она стоит столько же (два вычисления $f$ на координату, если $f(x)$ не считать заранее), а точнее на порядки.</p>
+</section>
+
+<section id="rounding">
+  <h2>Округление и лучший шаг</h2>
+  <p>Компьютер хранит числа с плавающей точкой: в двойной точности (double, float64) — 53 значащих двоичных цифры. Расстояние от 1 до следующего представимого числа — <strong>машинный эпсилон</strong> $\varepsilon = 2^{-52} \approx 2{,}2 \cdot 10^{-16}$. Значение $f$ вычисляется с относительной ошибкой порядка $\varepsilon$: вместо $f(x)$ получаем $f(x)(1 + \theta)$, $\lvert\theta\rvert \lesssim \varepsilon$.</p>
+  <p>В числителе разностной формулы вычитаются два близких числа, каждое с ошибкой до $\varepsilon\lvert f\rvert$. Разность при этом не становится точнее, а потом делится на маленькое $h$. Ошибка округления — порядка $\varepsilon\lvert f\rvert/h$, и она <em>растёт</em> при уменьшении шага. Складываем с ошибкой формулы:</p>
+  <div class="eq" id="eq-total">$$E^{+}(h) \approx \frac{M_2}{2}h + \frac{2\varepsilon\lvert f\rvert}{h}, \qquad E^{0}(h) \approx \frac{M_3}{6}h^2 + \frac{\varepsilon\lvert f\rvert}{h},$$</div>
+  <p>где $M_2 = \lvert f''\rvert$ и $M_3 = \lvert f'''\rvert$ вблизи $x$.</p>
+  <div class="env thm" data-name="лучший шаг">
+    <p>Оценка $E^{+}(h)$ минимальна при $h^{+} = 2\sqrt{\varepsilon\lvert f\rvert/M_2}$, оценка $E^{0}(h)$ — при $h^{0} = \sqrt[3]{3\varepsilon\lvert f\rvert/M_3}$. Если $\lvert f\rvert$, $M_2$ и $M_3$ порядка единицы, то $h^{+} \sim \sqrt{\varepsilon} \approx 10^{-8}$ с погрешностью порядка $10^{-8}$, а $h^{0} \sim \sqrt[3]{\varepsilon} \approx 6 \cdot 10^{-6}$ с погрешностью порядка $\varepsilon^{2/3} \approx 4 \cdot 10^{-11}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Функция $a h + b/h$ при $a, b &gt; 0$ убывает, пока $a &lt; b/h^2$, и растёт после: её производная $a - b/h^2$ обращается в нуль при $h = \sqrt{b/a}$. При $a = M_2/2$, $b = 2\varepsilon\lvert f\rvert$ получаем $h^{+} = \sqrt{4\varepsilon\lvert f\rvert/M_2}$. Для $a h^2 + b/h$ производная $2ah - b/h^2$ равна нулю при $h^3 = b/(2a)$; при $a = M_3/6$, $b = \varepsilon\lvert f\rvert$ это $h^3 = 3\varepsilon\lvert f\rvert/M_3$. Подставив $h \sim \varepsilon^{1/2}$ и $h \sim \varepsilon^{1/3}$, получаем минимальные значения $\sim \varepsilon^{1/2}$ и $\sim \varepsilon^{2/3}$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="eˣ sin x в точке 1">
+    <p>Для $f(x) = e^x \sin x$ в точке $x = 1$: $f \approx 2{,}287$, $f'' = 2e^x \cos x \approx 2{,}937$, $\lvert f'''\rvert = 2e^x\lvert\cos x - \sin x\rvert \approx 1{,}637$. Теорема даёт $h^{+} \approx 2{,}6 \cdot 10^{-8}$ и $h^{0} \approx 9{,}8 \cdot 10^{-6}$. На рисунке настоящая арифметика double: наименьшая ошибка разности вперёд — около $2 \cdot 10^{-8}$ при $h = 10^{-8}$, центральной — около $3 \cdot 10^{-11}$ при $h = 10^{-5}$. При $h = 10^{-15}$ обе формулы ошибаются уже в первом знаке.</p>
+  </div>
+  <div data-widget="gc-h">
+    <p class="figcaption">Погрешность $\lvert D_h f(1) - f'(1)\rvert$ для $f(x) = e^x\sin x$; обе оси логарифмические. Справа от минимума кривые — прямые с наклонами 1 и 2 (ошибка формулы $\sim h$ и $\sim h^2$), слева — шумная прямая с наклоном $-1$ (округление $\sim \varepsilon/h$). Пунктир — оценка <a class="eq-ref" href="#eq-total"></a>. Двигайте шаг $h$.</p>
+  </div>
+</section>
+
+<section id="check">
+  <h2>Проверка градиента</h2>
+  <p>Пусть обратный проход дал градиент $g$ по параметрам $\theta \in \mathbb{R}^P$. Для каждой проверяемой координаты $k$ считаем центральную разность, сдвигая только её:</p>
+  <div class="eq" id="eq-num">$$\hat g_k = \frac{L(\theta + h e_k) - L(\theta - h e_k)}{2h},$$</div>
+  <p>где $e_k$ — вектор с единицей на месте $k$. Сравнивать $g_k$ и $\hat g_k$ по абсолютной разности нельзя: у одного веса производная $10^{-6}$, у другого $10^{3}$, и «разница $10^{-4}$» значит для них противоположное.</p>
+  <div class="env def" data-name="относительная ошибка">
+    <p><strong>Относительная ошибка</strong> двух чисел —</p>
+    <div class="eq" id="eq-rel">$$r(g, \hat g) = \frac{\lvert g - \hat g\rvert}{\max\big(\lvert g\rvert, \lvert \hat g\rvert\big)},$$</div>
+    <p>а при $g = \hat g = 0$ полагают $r = 0$ (в коде знаменатель ограничивают снизу, например $10^{-12}$).</p>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$r$ в двойной точности</th><th>что это значит</th></tr></thead>
+    <tbody>
+      <tr><td>меньше $10^{-7}$</td><td>градиент верен; остаток — округление и ошибка формулы</td></tr>
+      <tr><td>от $10^{-7}$ до $10^{-4}$</td><td>подозрительно: проверьте, нет ли изломов (ReLU, $\max$) рядом с точкой, и малы ли сами производные</td></tr>
+      <tr><td>больше $10^{-2}$</td><td>почти наверняка ошибка в обратном проходе</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ошибка вида «забыли поделить на размер пакета $B$» даёт $r = 1 - 1/B$, неверный знак — $r = 2$, пропущенный множитель $\varphi'$ — $r$ порядка $0{,}1$–$1$. Такие значения не спутать с шумом.</p>
+  <div data-widget="gc-bugs">
+    <p class="figcaption">Сеть 3–4–4–3 с $\tanh$ и softmax. Для каждой группы параметров — наибольшая относительная ошибка по всем её координатам (шкала логарифмическая): зелёная зона — верно, красная — ошибка. Выберите подложенную ошибку обратного прохода и посмотрите, какие слои она задевает.</p>
+  </div>
+  <p><strong>Ошибка видна по слоям.</strong> Обратный проход идёт сверху вниз, поэтому ошибка в формуле передачи $\delta$ из слоя $l + 1$ в слой $l$ портит градиенты слоя $l$ и всех ниже, а слои выше остаются верными. Проверка по группам $W^1, b^1, W^2, \ldots$ показывает, где искать: в самом верхнем слое, который не сошёлся. Только ошибка в $\delta^K$ портит всё сразу.</p>
+  <div class="env note" data-label="Ловушка: две ошибки сокращаются">
+    <p>Вариант «знак в δ» меняет знак при каждой передаче назад. Тогда $\delta^2$ получает один лишний минус, а $\delta^1$ — два, и они сокращаются: градиенты $W^1$ и $b^1$ выглядят верными. Поэтому проверяют <em>все</em> группы параметров, а не только первый слой.</p>
+  </div>
+  <p><strong>Правила хорошей проверки.</strong></p>
+  <ul>
+    <li><strong>Двойная точность.</strong> В float32 $\varepsilon \approx 1{,}2 \cdot 10^{-7}$, лучшая центральная разность даёт лишь $\varepsilon^{2/3} \approx 2 \cdot 10^{-5}$, и пороги таблицы не работают.</li>
+    <li><strong>Маленькая сеть и несколько объектов.</strong> Проверка стоит $2P$ прямых проходов: на настоящей сети проверяют случайную выборку координат.</li>
+    <li><strong>Без случайности.</strong> Отключите dropout и другие случайные слои или зафиксируйте их маску — иначе $L(\theta + he_k)$ и $L(\theta - he_k)$ посчитаны для разных функций.</li>
+    <li><strong>Вдали от изломов.</strong> У ReLU и $\max$ производная скачет; если $\lvert z\rvert &lt; h$ у какого-то нейрона, разность «перешагнёт» излом. Возьмите другую точку.</li>
+    <li><strong>Полные потери.</strong> Если к потерям добавлена регуляризация, её градиент тоже должен быть в $g$; проверьте сначала без неё, потом с ней.</li>
+  </ul>
+</section>
+
+<section id="bones">
+  <h2>Разбор по косточкам</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>Почему у разностной производной есть лучший шаг</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Ошибка формулы уменьшается с шагом</summary><div class="bone-body"><p>По формуле Тейлора она $\sim h$ у разности вперёд и $\sim h^2$ у центральной.</p></div></details>
+        <details class="bone"><summary>Ошибка округления растёт при уменьшении шага</summary><div class="bone-body"><p>Числитель — разность близких чисел с ошибками $\sim \varepsilon\lvert f\rvert$; делим на $h$ — получаем $\sim \varepsilon\lvert f\rvert/h$.</p></div></details>
+        <details class="bone"><summary>Сумма убывающей и растущей функции имеет минимум</summary><div class="bone-body"><p>Там, где они сравниваются: $h^2 \sim \varepsilon/h$, то есть $h \sim \varepsilon^{1/3}$ для центральной разности.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Почему градиент затухает или взрывается</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Ошибка слоя — произведение множителей</summary><div class="bone-body"><p>Каждый шаг назад умножает $\delta$ на $(W^{l+1})^{\mathsf T}$ и на $\varphi'(z^l)$.</p></div></details>
+        <details class="bone"><summary>Произведение многих чисел неустойчиво</summary><div class="bone-body"><p>$0{,}8^{30} \approx 10^{-3}$, $1{,}25^{30} \approx 800$: множитель чуть меньше или чуть больше единицы за 30 слоёв даёт разницу в миллион раз.</p></div></details>
+        <details class="bone"><summary>Инициализация держит множитель около единицы</summary><div class="bone-body"><p>Масштаб весов $1/\sqrt n$ или $\sqrt{2/n}$ выбран так, чтобы дисперсия сигнала не менялась от слоя к слою.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="depth">
+  <h2>Затухание и взрыв градиентов</h2>
+  <p>Развернём уравнение BP2 из <a data-lesson="8.3" data-case="gen"></a> на всю глубину. Обозначим $D_l = \operatorname{diag}\big(\varphi'(z^l)\big)$, тогда $\delta^l = D_l (W^{l+1})^{\mathsf T}\delta^{l+1}$ и</p>
+  <div class="eq" id="eq-prod">$$\delta^l = D_l (W^{l+1})^{\mathsf T} D_{l+1} (W^{l+2})^{\mathsf T} \cdots D_{K-1} (W^{K})^{\mathsf T}\,\delta^K.$$</div>
+  <div class="env thm" data-name="оценка ошибки слоя">
+    <p>Если $\lvert\varphi'\rvert \le c$, а $\lVert W^{m}\rVert \le s$ для всех слоёв (норма матрицы — наибольшее растяжение вектора), то</p>
+    <div class="eq" id="eq-bound">$$\lVert\delta^l\rVert \le (c\,s)^{K - l}\,\lVert\delta^K\rVert.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Норма произведения не больше произведения норм: $\lVert AB\rVert \le \lVert A\rVert\,\lVert B\rVert$. У диагональной матрицы $D_l$ норма — наибольший $\lvert\varphi'(z^l_i)\rvert \le c$, у транспонированной матрицы норма та же: $\lVert (W)^{\mathsf T}\rVert = \lVert W\rVert \le s$. В <a class="eq-ref" href="#eq-prod"></a> $K - l$ пар множителей, каждая растягивает не больше чем в $cs$ раз.</p>
+    </div>
+  </details>
+  <p>Для сигмоиды $\sigma'(z) = \sigma(1 - \sigma) \le \tfrac14$, и при $\lVert W\rVert \le 1$ ошибка слоя за 15 слоёв уменьшается минимум в $4^{15} \approx 10^9$ раз. Нижние слои глубокой сети с сигмоидой почти не учатся — это <strong>затухающий градиент</strong> (vanishing gradient), из-за которого глубокие сети долго не удавалось обучать. Если же $cs &gt; 1$ заметно, произведение может расти экспоненциально — <strong>взрыв градиента</strong> (exploding gradient): шаги спуска становятся огромными, потери прыгают и превращаются в NaN.</p>
+  <p>Оценка <a class="eq-ref" href="#eq-bound"></a> — только верхняя граница. Что происходит на самом деле, показывает следующий рисунок: случайная сеть шириной 32, на выход подан единичный вектор ошибки, и для каждого слоя посчитана $\lVert\delta^l\rVert$.</p>
+  <div data-widget="depth-grad">
+    <p class="figcaption">Норма ошибки слоя $\lVert\delta^l\rVert$ по номеру слоя, шкала логарифмическая; пунктир — уровень последнего слоя. Веса — нормальные с нулевым средним и стандартным отклонением, указанным на кнопках, $n = 32$ — число входов слоя. Попробуйте ReLU с весами $1/\sqrt n$ и $\sqrt 2/\sqrt n$, сигмоиду с любыми весами и большую глубину.</p>
+  </div>
+</section>
+
+<section id="init">
+  <h2>Инициализация Ксавье и Хе</h2>
+  <p>Подберём масштаб случайных весов так, чтобы сигнал не затухал и не рос по слоям. Пусть веса слоя $W_{ij}$ независимы, со средним $0$ и дисперсией $s^2$, и не зависят от входов слоя $a_j$. Тогда для $z_i = \sum_{j=1}^{n} W_{ij} a_j$</p>
+  <div class="eq" id="eq-var">$$\operatorname{Var} z_i = \sum_{j=1}^{n} \operatorname{E}[W_{ij}^2]\,\operatorname{E}[a_j^2] = n\, s^2\, \operatorname{E}[a^2].$$</div>
+  <p>(Средние произведений $W_{ij}a_j$ равны нулю, а для независимых слагаемых дисперсии складываются.)</p>
+  <ul>
+    <li><strong>$\tanh$ и похожие.</strong> Около нуля $\tanh z \approx z$, поэтому $\operatorname{E}[a^2] \approx \operatorname{Var} z^{\text{пред}}$, и дисперсия сохраняется при $s^2 = 1/n$. Это инициализация Ксавье (Xavier, Глоро и Бенжио, 2010); в оригинале $s^2 = 2/(n_{\text{вх}} + n_{\text{вых}})$ — компромисс между прямым и обратным проходом, при равной ширине слоёв это то же $1/n$.</li>
+    <li><strong>ReLU.</strong> Если $z$ распределена симметрично относительно нуля, то ReLU обнуляет половину значений: $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$. Чтобы это компенсировать, берут $s^2 = 2/n$ — инициализация Хе (He и др., 2015).</li>
+  </ul>
+  <p>То же рассуждение для обратного прохода: $\operatorname{Var}\delta^l_j \approx n_{l+1} s^2\, \operatorname{E}[\varphi'^2]\,\operatorname{Var}\delta^{l+1}$, и при ReLU $\operatorname{E}[\varphi'^2] = \tfrac12$ — тот же множитель $2/n$. На рисунке выше это видно: ReLU с весами $\sqrt2/\sqrt n$ держит $\lVert\delta^l\rVert$ на одном уровне, а с $1/\sqrt n$ теряет примерно $\sqrt 2$ на слой.</p>
+  <details class="deeper">
+    <summary>Что ещё спасает глубокие сети</summary>
+    <div class="deeper-body">
+      <ul>
+        <li><strong>Остаточные связи</strong> (residual connections): $a^{l+1} = a^l + F(a^l)$. Якобиан слоя $I + J_F$, и в произведении <a class="eq-ref" href="#eq-prod"></a> всегда есть путь из единичных матриц — по нему ошибка доходит до нижних слоёв не уменьшаясь.</li>
+        <li><strong>Нормализация</strong> (batch normalization, layer normalization) возвращает предактивации к нулевому среднему и единичной дисперсии внутри сети.</li>
+        <li><strong>Обрезка градиента</strong> (gradient clipping): если $\lVert g\rVert &gt; G$, градиент заменяют на $G\,g/\lVert g\rVert$ — средство от взрыва, особенно в рекуррентных сетях.</li>
+        <li><strong>ReLU вместо сигмоиды</strong> в скрытых слоях: $\varphi' = 1$ у включённых нейронов, без множителя $\tfrac14$.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="stable">
+  <h2>Устойчивый softmax</h2>
+  <p>Ещё один источник бессмысленных чисел — переполнение. В double $e^{710}$ уже бесконечность. Логиты $z = (1000;\; 1001)$ — обычное дело в обученной сети, но наивный softmax даёт $\infty/\infty$ = NaN.</p>
+  <div class="env thm" data-name="сдвиг логитов">
+    <p>Для любого числа $c$: $\operatorname{softmax}(z - c\mathbf 1) = \operatorname{softmax}(z)$ и $\ln\sum_k e^{z_k} = c + \ln\sum_k e^{z_k - c}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>$\dfrac{e^{z_i - c}}{\sum_k e^{z_k - c}} = \dfrac{e^{-c} e^{z_i}}{e^{-c}\sum_k e^{z_k}} = \dfrac{e^{z_i}}{\sum_k e^{z_k}}$. Второе равенство: $\sum_k e^{z_k} = e^{c}\sum_k e^{z_k - c}$, логарифм произведения — сумма логарифмов.</p>
+    </div>
+  </details>
+  <p>Берут $c = \max_k z_k$: тогда наибольшая экспонента равна $e^0 = 1$, переполнения нет, а сумма не меньше единицы, поэтому и логарифм не уходит в $-\infty$. Для $z = (1000;\; 1001)$: $z - c = (-1;\; 0)$, $p = \big(\frac{e^{-1}}{e^{-1} + 1};\; \frac{1}{e^{-1} + 1}\big) \approx (0{,}269;\; 0{,}731)$. Потери считают как $\ln\sum_k e^{z_k} - z_c$ (так и сделано в коде <a data-lesson="8.3" data-case="gen"></a>), а не как $-\ln p_c$: при $p_c \approx 10^{-400}$ вероятность в double станет нулём и $-\ln 0 = \infty$, а формула через log-sum-exp даст честное число около $921$.</p>
+</section>
+
+<section id="code">
+  <h2>В коде: проверка градиента</h2>
+  <p>Функция <code>grad_check</code> сравнивает градиент с центральной разностью в нескольких случайных координатах. Проверяем softmax-регрессию — однослойную сеть, у которой $\partial L/\partial W = \Delta^{\mathsf T}X$ по формуле пакета из <a data-lesson="8.3" data-case="gen"></a> — и её «испорченный» вариант без деления на $B$.</p>
+<pre><code class="language-python">import numpy as np
+
+def loss_and_grad(W, X, y):
+    """Softmax-регрессия: средняя перекрёстная энтропия и её градиент по W."""
+    Z = X @ W.T
+    Z = Z - Z.max(axis=1, keepdims=True)
+    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)
+    B = len(y)
+    L = -np.mean(np.log(P[np.arange(B), y]))
+    D = P.copy()
+    D[np.arange(B), y] -= 1
+    return L, D.T @ X / B                     # ∂L/∂W = Δᵀ X, Δ = (P − Y)/B
+
+def grad_check(f, W, n=10, h=1e-5, seed=0):
+    """Наибольшая относительная ошибка по n случайным координатам W."""
+    rng = np.random.default_rng(seed)
+    _, G = f(W)
+    worst = 0.0
+    for _ in range(n):
+        i = tuple(rng.integers(0, s) for s in W.shape)
+        old = W[i]
+        W[i] = old + h; Lp, _ = f(W)
+        W[i] = old - h; Lm, _ = f(W)
+        W[i] = old
+        num = (Lp - Lm) / (2 * h)
+        worst = max(worst, abs(G[i] - num) / max(abs(G[i]), abs(num), 1e-12))
+    return worst
+
+rng = np.random.default_rng(42)
+X, y = rng.normal(size=(8, 5)), rng.integers(0, 3, size=8)
+W = rng.normal(size=(3, 5))
+print(grad_check(lambda W: loss_and_grad(W, X, y), W))
+buggy = lambda W: (loss_and_grad(W, X, y)[0], loss_and_grad(W, X, y)[1] * len(y))   # забыли / B
+print(grad_check(buggy, W))
+# 8.385998796393984e-11
+# 0.8750000000104825</code></pre>
+  <p>Верный градиент сходится до $8 \cdot 10^{-11}$, испорченный даёт $0{,}875 = 1 - 1/8$ — ровно как предсказано для пакета из восьми объектов. Обратите внимание: координата возвращается на место (<code>W[i] = old</code>) — иначе каждая следующая проверка шла бы в другой точке.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Частая ошибка · чем меньше h, тем лучше">
+    <p>Шаг $h = 10^{-12}$ кажется точнее, чем $10^{-5}$, но для центральной разности ошибка при нём примерно в миллион раз больше (см. рисунок 1). Для double берите $h \approx 10^{-5}$–$10^{-6}$.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · абсолютная разность">
+    <p>«Градиенты отличаются на $10^{-6}$» ничего не значит без масштаба: для производной $10^{-6}$ это стопроцентная ошибка. Сравнивайте относительной ошибкой <a class="eq-ref" href="#eq-rel"></a>.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · проверка в float32">
+    <p>В одинарной точности даже верный градиент даёт $r \sim 10^{-3}$–$10^{-2}$, и правильный код кажется ошибочным. Проверку проводят в double.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · проверили один слой">
+    <p>Ошибки в передаче $\delta$ задевают только нижние слои, а две ошибки могут сократиться. Проверяйте каждую группу параметров.</p>
+  </div>
+  <div class="env warn" data-label="Частая ошибка · случайная инициализация без масштаба">
+    <p>Веса из стандартного нормального распределения $N(0, 1)$ при $n = 1000$ входов дают $\operatorname{Var} z \approx 1000$: $\tanh$ насыщается, $\varphi' \approx 0$, сеть не учится с первого шага. Масштаб $1/\sqrt n$ или $\sqrt{2/n}$ обязателен.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Задачи</h2>
+  <div class="exercise" data-stars="1" data-name="порядок точности">
+    <p>Для $f(x) = x^3$ в точке $x = 1$ найдите точно $D^{+}_h f(1)$ и $D^{0}_h f(1)$ и их ошибки. Совпадают ли они с теоремой о погрешности формулы?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$D^{+}_h = \frac{(1 + h)^3 - 1}{h} = 3 + 3h + h^2$, ошибка $3h + h^2$; по теореме $\frac{f''(\xi)}{2}h = 3\xi h$, $\xi \in [1, 1 + h]$ — сходится, $3\xi = 3 + h$. $D^{0}_h = \frac{(1 + h)^3 - (1 - h)^3}{2h} = \frac{6h + 2h^3}{2h} = 3 + h^2$, ошибка $h^2$; по теореме $\frac{6 + 6}{12}h^2 = h^2$, ведь $f''' = 6$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="лучший шаг для float32">
+    <p>Оцените лучший шаг центральной разности и достижимую точность в одинарной точности, $\varepsilon = 2^{-23} \approx 1{,}2 \cdot 10^{-7}$, считая $\lvert f\rvert$ и $M_3$ порядка единицы.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$h^{0} = \sqrt[3]{3\varepsilon} \approx \sqrt[3]{3{,}6 \cdot 10^{-7}} \approx 7 \cdot 10^{-3}$. Погрешность $\frac{h^2}{6} + \frac{\varepsilon}{h} \approx 8 \cdot 10^{-6} + 1{,}7 \cdot 10^{-5} \approx 2{,}5 \cdot 10^{-5}$. Поэтому в float32 относительная ошибка $10^{-4}$ ещё не означает ошибку в коде.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="какая ошибка в коде">
+    <p>Проверка сети из четырёх слоёв дала: $W^4, b^4, W^3, b^3$ — $r \sim 10^{-10}$, $W^2, b^2, W^1, b^1$ — $r \sim 0{,}5$. Где искать ошибку? А если бы расходились все группы?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Слои 3 и 4 верны, значит, $\delta^3$ и $\delta^4$ посчитаны правильно, а $\delta^2$ — уже нет. Ошибка в передаче $\delta^3 \to \delta^2$: в умножении на $(W^3)^{\mathsf T}$ или на $\varphi'(z^2)$. Если расходятся все группы — ошибка в $\delta^4$ (ошибка выхода, например забыто $-y$) или в вычислении потерь.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ReLU и половина дисперсии">
+    <p>Докажите: если случайная величина $z$ симметрична относительно нуля ($z$ и $-z$ распределены одинаково), то $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$z^2 = \max(0, z)^2 + \max(0, -z)^2$: при $z &gt; 0$ работает первое слагаемое, при $z &lt; 0$ — второе. Из симметрии $\operatorname{E}[\max(0, -z)^2] = \operatorname{E}[\max(0, z)^2]$, поэтому $\operatorname{E}[z^2] = 2\operatorname{E}[\max(0, z)^2]$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="глубокая линейная сеть">
+    <p>Сеть из $K$ линейных слоёв ширины $n$ без активации, $W^l_{ij} \sim N(0, s^2)$ независимо. Во сколько раз в среднем меняется $\operatorname{E}\lVert\delta\rVert^2$ за один слой назад? При каком $s$ градиент не затухает и не взрывается? Что будет при $K = 50$ и $s^2 = 1{,}1/n$?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1}$, координата $\delta^l_j = \sum_i W^{l+1}_{ij}\delta^{l+1}_i$; при независимых весах $\operatorname{E}[(\delta^l_j)^2] = s^2\operatorname{E}\lVert\delta^{l+1}\rVert^2$, а по $n$ координатам $\operatorname{E}\lVert\delta^l\rVert^2 = n s^2\, \operatorname{E}\lVert\delta^{l+1}\rVert^2$. Множитель $ns^2$, равновесие при $s^2 = 1/n$. При $s^2 = 1{,}1/n$ за 49 шагов назад $\operatorname{E}\lVert\delta\rVert^2$ вырастет в $1{,}1^{49} \approx 107$ раз (норма — примерно в 10 раз): даже 10 % ошибки в масштабе заметны в глубокой сети.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Центральная разность $\frac{f(x + h) - f(x - h)}{2h}$ имеет ошибку $\sim h^2$, разность вперёд — $\sim h$.</li>
+      <li>Округление добавляет $\sim \varepsilon\lvert f\rvert/h$, поэтому есть лучший шаг: $\sim \varepsilon^{1/3} \approx 10^{-5}$ для центральной разности в double и точность $\sim 10^{-10}$.</li>
+      <li>Градиент сравнивают по относительной ошибке: меньше $10^{-7}$ — верно, больше $10^{-2}$ — ошибка; проверяют в double, без случайности, вдали от изломов, по всем группам параметров.</li>
+      <li>Ошибка в передаче $\delta$ портит градиенты своего слоя и всех ниже — проверка по слоям показывает, где искать.</li>
+      <li>$\delta^l$ — произведение $D_l (W^{l+1})^{\mathsf T}\cdots$: множитель меньше или больше единицы на слой даёт затухание или взрыв. Инициализация Ксавье ($1/n$) и Хе ($2/n$ для ReLU) держит дисперсию сигнала постоянной.</li>
+      <li>Softmax и log-sum-exp считают со сдвигом на максимум логитов, а потери — от логитов, а не через $\ln p$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Как ведёт себя ошибка формулы центральной разности при уменьшении $h$ в 10 раз?", "options": ["уменьшается примерно в 100 раз", "уменьшается примерно в 10 раз", "не меняется", "растёт в 10 раз"], "answer": 0, "explain": "Ошибка формулы центральной разности $\\sim h^2$: чётные члены ряда Тейлора сокращаются."},
+  {"q": "Почему при $h = 10^{-14}$ разностная производная в double почти бесполезна?", "options": ["ошибка округления $\\sim \\varepsilon/h$ становится порядка единицы", "ряд Тейлора перестаёт сходиться", "функция теряет гладкость", "double не может хранить $10^{-14}$"], "answer": 0, "explain": "Числитель — разность близких чисел с ошибками $\\sim \\varepsilon\\lvert f\\rvert$, после деления на $h$ ошибка $\\sim \\varepsilon/h \\approx 10^{-2}$."},
+  {"q": "Проверка дала относительные ошибки: $W^3$ — $10^{-10}$, $W^2$ — $0{,}7$, $W^1$ — $0{,}9$. Где ошибка?", "options": ["в передаче $\\delta$ из слоя 3 в слой 2", "в ошибке выхода $\\delta^3$", "в градиенте $W^1$", "в прямом проходе"], "answer": 0, "explain": "Слой 3 верен, значит, $\\delta^3$ верна; первым расходится слой 2 — значит, ошибка при вычислении $\\delta^2$ из $\\delta^3$."},
+  {"q": "Какую дисперсию весов рекомендует инициализация Хе для слоя с ReLU и $n$ входами?", "options": ["$2/n$", "$1/n$", "$1$", "$1/n^2$"], "answer": 0, "explain": "ReLU обнуляет половину значений, $\\operatorname{E}[a^2] = \\tfrac12\\operatorname{E}[z^2]$, и множитель 2 это компенсирует."},
+  {"q": "Зачем в softmax вычитают $\\max_k z_k$ из всех логитов?", "options": ["чтобы экспоненты не переполнялись, а результат не изменился", "чтобы вероятности стали точнее на шумных данных", "чтобы градиент стал равен $p - y$", "чтобы сумма вероятностей была равна единице"], "answer": 0, "explain": "Сдвиг логитов не меняет softmax, а наибольшая экспонента становится $e^0 = 1$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

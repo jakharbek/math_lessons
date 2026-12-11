@@ -66,7 +66,7 @@
       theta: '<b>θ</b> — параметры модели: вектор из тысяч, а то и миллиардов чисел. Как с такими объектами обращаться, рассказывает часть III «Линейная алгебра».',
       minus: '<b>Минус</b>: шагаем против градиента — вниз, к минимуму. Так обучается почти любая модель. Урок 6.1 «Градиент и градиентный спуск».',
       eta: '<b>η</b> — темп обучения (learning rate), длина шага. Слишком большой — спуск разлетается, слишком маленький — ползёт. Урок 6.1.',
-      nabla: '<b>∇</b> — градиент: стрелка в сторону самого быстрого роста. Он собран из производных — часть II «Анализ», урок 2.2 «Производная».',
+      nabla: '<b>∇</b> — градиент: стрелка в сторону самого быстрого роста. Он собран из производных — часть II «Анализ», урок 2.2 «Производная». У нейросети его за один проход назад находит обратное распространение ошибки — часть VIII.',
       loss: '<b>L</b> — функция потерь: одно число, которое говорит, насколько модель ошибается. Откуда берутся MSE и log-loss — часть V «Вероятность».',
       caption: 'Наведите на символ или нажмите на него — покажу, в какой части курса он объясняется.',
     },
@@ -74,7 +74,7 @@
       theta: '<b>θ</b> — the model parameters: a vector of thousands or even billions of numbers. How to handle such objects is the subject of Part III, “Linear algebra”.',
       minus: '<b>Minus</b>: we step against the gradient — downhill, toward the minimum. Almost every model is trained this way. Lesson 6.1, “The gradient and gradient descent”.',
       eta: '<b>η</b> — the learning rate, the length of the step. Too large and descent blows up, too small and it crawls. Lesson 6.1.',
-      nabla: '<b>∇</b> — the gradient: an arrow pointing in the direction of fastest growth. It is built from derivatives — Part II, “Calculus”, lesson 2.2, “The derivative”.',
+      nabla: '<b>∇</b> — the gradient: an arrow pointing in the direction of fastest growth. It is built from derivatives — Part II, “Calculus”, lesson 2.2, “The derivative”. For a neural network it is found in one backward pass by backpropagation — Part VIII.',
       loss: '<b>L</b> — the loss function: a single number that says how wrong the model is. Where MSE and log-loss come from — Part V, “Probability”.',
       caption: 'Hover over a symbol or tap it — I will show which part of the course explains it.',
     },
@@ -82,7 +82,7 @@
       theta: '<b>θ</b> — model parametrlari: minglab, hatto milliardlab sonlardan iborat vektor. Bunday obyektlar bilan qanday ishlash — III qism, «Chiziqli algebra».',
       minus: '<b>Minus</b>: gradiyentga qarshi — pastga, minimum tomon qadam tashlaymiz. Deyarli har qanday model shunday o‘qitiladi. 6.1-dars, «Gradiyent va gradiyent tushish».',
       eta: '<b>η</b> — o‘rganish tezligi (learning rate), qadam uzunligi. Juda katta bo‘lsa — tushish tarqalib ketadi, juda kichik bo‘lsa — sudraladi. 6.1-dars.',
-      nabla: '<b>∇</b> — gradiyent: eng tez o‘sish tomonga qaragan strelka. U hosilalardan yig‘iladi — II qism, «Analiz», 2.2-dars, «Hosila».',
+      nabla: '<b>∇</b> — gradiyent: eng tez o‘sish tomonga qaragan strelka. U hosilalardan yig‘iladi — II qism, «Analiz», 2.2-dars, «Hosila». Neyron tarmoqda uni bitta orqaga o‘tishda xatoni teskari tarqatish topadi — VIII qism.',
       loss: '<b>L</b> — yo‘qotish funksiyasi: model qanchalik adashayotganini bildiruvchi bitta son. MSE va log-loss qayerdan kelib chiqadi — V qism, «Ehtimollik».',
       caption: 'Belgi ustiga olib boring yoki uni bosing — u kursning qaysi qismida tushuntirilishini ko‘rsataman.',
     },
@@ -205,7 +205,8 @@
     const render = () => {
       const query = norm(q ? q.value.trim() : '');
       let shown = 0;
-      const parts = MC.course.parts
+      // часть-разбор учебника — в конце программы: её оглавление длинное, а темы курса идут подряд
+      const parts = MC.course.parts.filter((p) => !p.book).concat(MC.course.parts.filter((p) => p.book))
         .map((p) => {
           const ls = p.lessons.filter((l) => matches(l, query, filter));
           shown += ls.length;

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="uz" data-lesson="8.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.3 Neyron tarmoqda teskari tarqatish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Ko‘p qatlamli perseptronda xatoni teskari tarqatish mayda detallarigacha: qatlam xatolari δ, isbotli to‘rtta tenglama, softmax va kross-entropiya, ∂L/∂z = p − y, 2–2–2 tarmoq qo‘lda, obyektlar paketi, NumPy va tekislikda o‘qitish.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_8_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nega kerak</h2>
+  <p class="lead">Neyron tarmoq doim bir xil sikl bilan o‘rganadi: to‘g‘ri o‘tish javob va yo‘qotishni beradi, teskari o‘tish yo‘qotishning har bir vazn bo‘yicha gradiyentini beradi, gradiyent tushish qadami esa vaznlarni gradiyentga qarshi suradi. Zamonaviy tarmoqda millionlab va milliardlab vazn bor, uning butun o‘rganishi esa ularning hammasi bo‘yicha gradiyent bitta teskari o‘tishda hisoblanishiga tayanadi.</p>
+  <p><a data-lesson="8.1"></a> da sonlar grafi bo‘ylab orqaga o‘tishni, <a data-lesson="8.2"></a> da — chiziqli qatlam va elementlab ishlaydigan funksiya orqali o‘tishni o‘rgandik. Endi bu g‘ishtlardan ko‘p qatlamli tarmoqda <strong>xatoni teskari tarqatishni</strong> (backpropagation) yig‘amiz. Dars natijasi — to‘rtta formula, ular kichik o‘zgarishlar bilan istalgan chuqur o‘qitish kutubxonasida ishlaydi:</p>
+  <div class="eq" id="eq-bp-short">$$\delta^K = p - y, \qquad \delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l), \qquad \frac{\partial L}{\partial W^l} = \delta^l (a^{l-1})^{\mathsf T}, \qquad \frac{\partial L}{\partial b^l} = \delta^l.$$</div>
+  <p>Ularning har birini keltirib chiqaramiz, 2–2–2 tarmoqda qo‘lda oxirgi raqamigacha tekshiramiz, obyektlar paketi uchun yozamiz, NumPy’da amalga oshiramiz va tarmoq tekislikdagi nuqtalarni ajratishni qanday o‘rganishini ko‘ramiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya</h2>
+  <p>Bir necha sexdan iborat konveyerni tasavvur qiling. Har bir sex detalni biroz o‘zgartiradi, oxirida esa nazoratchi yaroqsizlikni — $L$ yo‘qotishni o‘lchaydi. Yaroqsizlikni kamaytirish uchun har bir sex <em>yaroqsizlik uning ishidagi o‘zgarishga qanday javob berishini</em> bilishi kerak. Oxirgi sex buni to‘g‘ridan-to‘g‘ri nazoratchidan biladi. Undan oldingisi — oxirgisidan: «agar men detalimni sursam, keyingi sex surilishni mana shunday koeffitsiyent bilan uzatadi». Shunday qilib, mas’uliyat bahosi oxiridan boshiga boradi va har bir sex uni bir marta oladi — bu teskari tarqatish.</p>
+  <p>Muhimi, orqaga «ayb» emas, <strong>sezgirlik</strong> $\delta = \partial L/\partial z$ uzatiladi: neyron kirishi biroz surilsa, yo‘qotish qanchalik o‘zgaradi. Uni bilgan holda neyronga kiradigan har qanday vaznning gradiyentini topish oson: vazn o‘z kirishini ko‘paytiradi, shuning uchun uning gradiyenti — «neyron sezgirligi × bog‘lanish kirishi».</p>
+  <div class="env intuition">
+    <p>Ishonch bilan adashgan neyron katta $\delta$ oladi va kiruvchi vaznlarini kuchli o‘zgartiradi. Hech narsaga ta’sir qilmaydigan neyron (masalan, o‘chgan ReLU) $\delta = 0$ oladi va uning kiruvchi vaznlari bu qadamda o‘zgarmaydi.</p>
+  </div>
+</section>
+
+<section id="notation">
+  <h2>Ko‘p qatlamli perseptron</h2>
+  <p>$K$ qatlamli tarmoq $x \in \mathbb{R}^{n_0}$ belgilar vektorini oladi va sinflar ehtimolliklari $p$ ni beradi. $l$-qatlam $n_l \times n_{l-1}$ o‘lchamli $W^l$ vaznlar matritsasini va $b^l \in \mathbb{R}^{n_l}$ siljishlar vektorini saqlaydi. Yuqori indeks — daraja emas, qatlam raqami.</p>
+  <div class="env def" data-name="ko‘p qatlamli perseptron">
+    <p><strong>Ko‘p qatlamli perseptron</strong> (multilayer perceptron, MLP) — quyidagicha hisoblanadigan funksiya: $a^0 = x$ va $l = 1, \ldots, K$ uchun</p>
+    <div class="eq" id="eq-mlp">$$z^l = W^l a^{l-1} + b^l, \qquad a^l = \varphi(z^l) \;\; (l &lt; K), \qquad p = \operatorname{softmax}(z^K).$$</div>
+    <p>$z^l$ vektor qatlamning <strong>faollashtirishdan oldingi qiymati</strong> (pre-activation), $a^l$ — <strong>faollashtirishi</strong> (activation), $\varphi$ — har bir koordinataga qo‘llanadigan faollashtirish funksiyasi deyiladi.</p>
+  </div>
+  <dl class="legend">
+    <dt>$W^l_{ij}$</dt><dd>$l - 1$ qatlamning $j$-neyronidan $l$ qatlamning $i$-neyroniga bog‘lanish vazni (satr — qayerga, ustun — qayerdan)</dd>
+    <dt>$\varphi$</dt><dd>ReLU $\max(0, z)$, bunda $\varphi'(z) = [z &gt; 0]$; $\tanh z$, bunda $\varphi' = 1 - \tanh^2 z$; sigmoida $\sigma(z)$, bunda $\varphi' = \sigma(1 - \sigma)$</dd>
+    <dt>$z^K$</dt><dd>logitlar (logits) — sinflarning «xom» baholari; oxirgi qatlam chiziqli</dd>
+    <dt>$y$</dt><dd>unitar koddagi (one-hot) to‘g‘ri javob: to‘g‘ri sinf o‘rnida bir, qolganlarida nol</dd>
+  </dl>
+  <p>Faollashtirish funksiyasisiz tarmoq foydasiz chuqur bo‘lardi: chiziqli akslantirishlar kompozitsiyasi — yana chiziqli akslantirish, $W^2(W^1 x + b^1) + b^2 = (W^2 W^1)x + (W^2 b^1 + b^2)$. Qatlamlar orasidagi $\varphi$ nochiziqlilik tarmoqqa sinflar chegarasini egish imkonini beradi (bu <a href="#train">quyidagi o‘qitishda</a> ko‘rinadi).</p>
+</section>
+
+<section id="output">
+  <h2>Softmax va kross-entropiya</h2>
+  <p>Logitlar istalgan son bo‘lishi mumkin. Ehtimolliklarni olish uchun ular eksponentaga ko‘tariladi (hammasi musbat bo‘ladi) va yig‘indiga bo‘linadi (yig‘indida bir chiqadi).</p>
+  <div class="env def" data-name="softmax va kross-entropiya">
+    <p>$z \in \mathbb{R}^m$ vektorning <strong>softmax</strong>i — koordinatalari $p_i = \dfrac{e^{z_i}}{\sum_{k} e^{z_k}}$ bo‘lgan $p$ vektor. $p$ bashorat va unitar $y$ ning <strong>kross-entropiyasi</strong> (cross-entropy) —</p>
+    <div class="eq" id="eq-ce">$$L = -\sum_{i=1}^{m} y_i \ln p_i = -\ln p_c,$$</div>
+    <p>bu yerda $c$ — to‘g‘ri sinf.</p>
+  </div>
+  <p>Yo‘qotish — to‘g‘ri sinf ehtimolligi logarifmining minusi: $p_c = 1$ da u nolga teng, $p_c \to 0$ da cheksiz o‘sadi. Chiqish orqali orqaga o‘tish uchun softmax yakobiani kerak.</p>
+  <div class="env thm" data-name="softmax yakobiani">
+    <div class="eq" id="eq-smjac">$$\frac{\partial p_i}{\partial z_j} = p_i\,(\delta_{ij} - p_j), \qquad J_{\text{softmax}} = \operatorname{diag}(p) - p\,p^{\mathsf T},$$</div>
+    <p>bu yerda $\delta_{ij}$ — Kroneker simvoli: $i = j$ da $1$, aks holda $0$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$S = \sum_k e^{z_k}$ deb belgilaymiz, u holda $\partial S/\partial z_j = e^{z_j}$. Bo‘linma hosilasi qoidasiga ko‘ra</p>
+      <div class="eq nonum">$$\frac{\partial p_i}{\partial z_j} = \frac{\delta_{ij} e^{z_i} S - e^{z_i} e^{z_j}}{S^2} = \frac{e^{z_i}}{S}\Big(\delta_{ij} - \frac{e^{z_j}}{S}\Big) = p_i(\delta_{ij} - p_j).$$</div>
+      <p>Matritsa ko‘rinishida: $p_i \delta_{ij}$ qo‘shiluvchi — $\operatorname{diag}(p)$ diagonal matritsa, $p_i p_j$ qo‘shiluvchi — $p\,p^{\mathsf T}$ matritsa.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="chiqish xatosi">
+    <p>$L = -\sum_i y_i \ln p_i$, $p = \operatorname{softmax}(z)$ va $\sum_i y_i = 1$ uchun</p>
+    <div class="eq" id="eq-py">$$\frac{\partial L}{\partial z} = p - y.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot (ikki usulda)</summary>
+    <div class="proof-body">
+      <p><strong>Yakobian orqali.</strong> $p$ ning qo‘shmasi: $\bar p_i = \partial L/\partial p_i = -y_i / p_i$. <a data-lesson="8.2"></a> dagi «vektor ko‘paytma yakobian» qoidasiga ko‘ra $\bar z = J^{\mathsf T}\bar p$, $J$ esa simmetrik, shuning uchun</p>
+      <div class="eq nonum">$$\bar z_j = \sum_i \bar p_i\, p_i(\delta_{ij} - p_j) = \sum_i \Big(-\frac{y_i}{p_i}\Big) p_i (\delta_{ij} - p_j) = -y_j + p_j \sum_i y_i = p_j - y_j.$$</div>
+      <p><strong>Log-sum-exp orqali.</strong> $\ln p_i = z_i - \ln S$ ni qo‘yamiz: $L = -\sum_i y_i z_i + \ln S \sum_i y_i = \ln \sum_k e^{z_k} - \sum_i y_i z_i$. Birinchi qo‘shiluvchining $z_j$ bo‘yicha hosilasi $e^{z_j}/S = p_j$, ikkinchisiniki — $y_j$. $p_j - y_j$ qoladi.</p>
+    </div>
+  </details>
+  <p>Og‘ir $\operatorname{diag}(p) - pp^{\mathsf T}$ yakobian va $p_i$ ga bo‘lish qisqarib ketdi, «bashorat minus javob» ayirmasi qoldi. Shuning uchun kutubxonalar softmax va kross-entropiyani bitta tugunga birlashtiradi (masalan, <code>CrossEntropyLoss</code> ehtimolliklarni emas, logitlarni qabul qiladi): bu ham tezroq, ham barqarorroq — kichik $p_i$ ga bo‘lish kerak emas.</p>
+  <div class="env note">
+    <p>Regressiyada ham xuddi shu ko‘rinish chiqadi: chiziqli chiqish va $L = \tfrac12 \lVert z - y\rVert^2$ dan $\partial L/\partial z = z - y$ kelib chiqadi. Logistik regressiyada ham: binar kross-entropiyali sigmoida $a - y$ ni beradi. Bu tasodif emas: har bir juftlikda yo‘qotish funksiyasi chiqishga moslangan (umumlashgan chiziqli modellarning kanonik bog‘lanishi deb ataladigan narsa).</p>
+  </div>
+</section>
+
+<section id="equations">
+  <h2>To‘rtta tenglama</h2>
+  <p>Teskari o‘tishning asosiy kattaligi — qatlamning faollashtirishdan oldingi qiymatiga qo‘shma. Uni qatlam xatosi deyishadi.</p>
+  <div class="env def" data-name="qatlam xatosi">
+    <p>$l$ <strong>qatlamning xatosi</strong> — $\delta^l = \dfrac{\partial L}{\partial z^l} \in \mathbb{R}^{n_l}$ vektor, ya’ni <a data-lesson="8.1"></a> belgilashlarida $\delta^l = \bar z^l$.</p>
+  </div>
+  <div class="env thm" data-name="xatoni teskari tarqatish">
+    <p><a class="eq-ref" href="#eq-ce"></a> yo‘qotishli va differensiallanuvchi $\varphi$ li <a class="eq-ref" href="#eq-mlp"></a> ko‘p qatlamli perseptron uchun</p>
+    <div class="eq" id="eq-bp">$$\begin{aligned} &amp;\text{(BP1)} &amp;\; \delta^K &amp;= p - y, \\ &amp;\text{(BP2)} &amp;\; \delta^l &amp;= \big((W^{l+1})^{\mathsf T}\delta^{l+1}\big) \odot \varphi'(z^l), \quad l = K - 1, \ldots, 1, \\ &amp;\text{(BP3)} &amp;\; \frac{\partial L}{\partial W^l} &amp;= \delta^l\,(a^{l-1})^{\mathsf T}, \\ &amp;\text{(BP4)} &amp;\; \frac{\partial L}{\partial b^l} &amp;= \delta^l. \end{aligned}$$</div>
+    <p>Bu yerda $\odot$ — vektorlarning elementlab ko‘paytmasi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><strong>BP1</strong> — chiqish xatosi haqidagi <a class="eq-ref" href="#eq-py"></a> teorema.</p>
+      <p><strong>BP2.</strong> Yo‘qotish $z^l$ ga faqat $z^{l+1} = W^{l+1}\varphi(z^l) + b^{l+1}$ orqali bog‘liq. Bu elementlab ishlaydigan funksiya va chiziqli qatlamning kompozitsiyasi. Yakobianlar uchun zanjir qoidasiga ko‘ra $J = W^{l+1}\operatorname{diag}\big(\varphi'(z^l)\big)$, qo‘shma esa</p>
+      <div class="eq nonum">$$\delta^l = J^{\mathsf T}\delta^{l+1} = \operatorname{diag}\big(\varphi'(z^l)\big)(W^{l+1})^{\mathsf T}\delta^{l+1}.$$</div>
+      <p>Chapdan diagonal matritsaga ko‘paytirish vektorning $i$-koordinatasini $\varphi'(z^l_i)$ ga ko‘paytiradi — bu $\odot$ ning o‘zi. Koordinatalarda: $\delta^l_j = \varphi'(z^l_j)\sum_i W^{l+1}_{ij}\delta^{l+1}_i$ — $j$-neyron keyingi qatlamning o‘zi signal beradigan barcha neyronlari xatolarini yig‘adi (<a data-lesson="8.1"></a> dagidek tarmoqlanish qo‘shadi).</p>
+      <p><strong>BP3 va BP4.</strong> $W^l_{ij}$ vazn yo‘qotishga faqat $z^l_i = \sum_k W^l_{ik} a^{l-1}_k + b^l_i$ orqali kiradi, bunda $\partial z^l_i / \partial W^l_{ij} = a^{l-1}_j$ va $\partial z^l_i / \partial b^l_i = 1$. Shuning uchun $\partial L/\partial W^l_{ij} = \delta^l_i\, a^{l-1}_j$ va $\partial L/\partial b^l_i = \delta^l_i$. $\delta^l_i a^{l-1}_j$ sonlar matritsasi — $\delta^l (a^{l-1})^{\mathsf T}$ tashqi ko‘paytma; bu <a data-lesson="8.2"></a> dagi chiziqli qatlamning teskari o‘tishi haqidagi teorema.</p>
+    </div>
+  </details>
+  <p>Algoritm to‘liq:</p>
+  <ol class="steps-list">
+    <li><strong>To‘g‘ri o‘tish.</strong> $l = 1, \ldots, K$ uchun $z^l$ va $a^l$ ni hisoblab, ularni <em>eslab qolish</em>; $p$ va $L$ ni hisoblash.</li>
+    <li><strong>Chiqish xatosi.</strong> $\delta^K = p - y$.</li>
+    <li><strong>Qatlamlar bo‘ylab orqaga.</strong> $l = K, \ldots, 1$ uchun: $\delta^l (a^{l-1})^{\mathsf T}$ va $\delta^l$ gradiyentlarni yozish; agar $l &gt; 1$ bo‘lsa — xatoni uzatish: $\delta^{l-1} = (W^l)^{\mathsf T}\delta^l \odot \varphi'(z^{l-1})$.</li>
+    <li><strong>Tushish qadami.</strong> Barcha qatlamlar uchun o‘qitish tezligi (learning rate) $\eta$ bilan $W^l \leftarrow W^l - \eta\,\partial L/\partial W^l$, $b^l \leftarrow b^l - \eta\,\partial L/\partial b^l$.</li>
+  </ol>
+  <div class="env warn">
+    <p>Avval <em>barcha</em> gradiyentlarni hisoblash, keyingina vaznlarni o‘zgartirish kerak. Agar $W^l$ undan $\delta^{l-1}$ xato o‘tmasdan oldin yangilansa, teskari o‘tish boshqa funksiyaning hosilasini hisoblaydi.</p>
+  </div>
+  <details class="deeper">
+    <summary>Umumiy vaznlar: svyortkalar va rekurrent tarmoqlar</summary>
+    <div class="deeper-body">
+      <p>BP3 isbotida har bir vazn tarmoqqa bir marta kirishidan foydalandik. Svyortkali tarmoqda bitta yadro tasvirning barcha joylarida, rekurrent tarmoqda bitta matritsa har bir vaqt qadamida qo‘llanadi. Bu <a data-lesson="8.1"></a> dagi tarmoqlanish: vazn bir necha tugunga boradi va uning gradiyenti — u ishlatilgan barcha joylar hissalarining <strong>yig‘indisi</strong>. Rekurrent tarmoq uchun bu vaqt bo‘yicha teskari tarqatish (backpropagation through time) deyiladi.</p>
+    </div>
+  </details>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>$\delta^K = p - y$ qayerdan keladi</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Yo‘qotish — to‘g‘ri sinf ehtimolligi logarifmining minusi</summary><div class="bone-body"><p>$L = -\ln p_c$: tarmoq to‘g‘ri javobga qanchalik ishonsa, yo‘qotish shunchalik kichik.</p></div></details>
+        <details class="bone"><summary>Softmax logarifmi ochiladi</summary><div class="bone-body"><p>$\ln p_c = z_c - \ln\sum_k e^{z_k}$, shuning uchun $L = \ln\sum_k e^{z_k} - z_c$.</p></div></details>
+        <details class="bone"><summary>Log-sum-exp hosilasi — softmax</summary><div class="bone-body"><p>$\partial/\partial z_j \ln\sum_k e^{z_k} = p_j$; $-z_c$ ning hosilasi — to‘g‘ri sinf o‘rnida minus bir, ya’ni $-y_j$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Xato qatlam orqali qanday orqaga o‘tadi</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Vaznlar orqali — transponirlangan matritsa bilan</summary><div class="bone-body"><p>$j \to i$ bog‘lanish oldinga $W_{ij} a_j$ ni uzatgan, orqaga $W_{ij}\delta_i$ ni uzatadi. Barcha bog‘lanishlar birga — $(W)^{\mathsf T}\delta$.</p></div></details>
+        <details class="bone"><summary>Faollashtirish orqali — $\varphi'$ ga ko‘paytirish bilan</summary><div class="bone-body"><p>Faollashtirish har bir koordinataga alohida ta’sir qiladi, yakobiani diagonal, shuning uchun orqaga — $\varphi'(z)$ ga elementlab ko‘paytirish. ReLU da bu «neyron yoniq bo‘lsa — o‘tkazish, aks holda nol».</p></div></details>
+        <details class="bone"><summary>Tarmoqlanish qo‘shadi</summary><div class="bone-body"><p>Neyron signalni keyingi qatlamning barcha neyronlariga beradi, shuning uchun uning xatosi — ularning har biridan kelgan hissalar yig‘indisi.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Nega vazn gradiyenti — «xato × kirish»</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Vazn bog‘lanish kirishini ko‘paytiradi</summary><div class="bone-body"><p>$z_i = \ldots + W_{ij} a_j + \ldots$, shuning uchun $\partial z_i/\partial W_{ij} = a_j$.</p></div></details>
+        <details class="bone"><summary>Neyron xatosi bilan zanjir qoidasi</summary><div class="bone-body"><p>$\partial L/\partial W_{ij} = \delta_i \cdot a_j$. Jim neyrondan ($a_j = 0$) kelgan bog‘lanish bu obyektda o‘rganmaydi.</p></div></details>
+        <details class="bone"><summary>Qatlamning barcha vaznlari birdan — tashqi ko‘paytma</summary><div class="bone-body"><p>$\delta_i a_j$ jadvali — $W$ bilan bir xil shakldagi $\delta a^{\mathsf T}$ matritsa: xatolar ustuni ko‘paytma kirishlar satri.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Misol: 2–2–2 tarmoq qo‘lda</h2>
+  <p>Ikki kirishli, ReLU li ikki yashirin neyronli va ikki sinfli tarmoqni olamiz:</p>
+  <div class="eq nonum">$$W^1 = \begin{pmatrix} 1 &amp; -1 \\ 0{,}5 &amp; 1 \end{pmatrix},\; b^1 = \begin{pmatrix} 2 \\ -1 \end{pmatrix}, \qquad W^2 = \begin{pmatrix} 1 &amp; -1 \\ -1 &amp; 2 \end{pmatrix},\; b^2 = \begin{pmatrix} 0 \\ 0 \end{pmatrix}, \qquad x = \begin{pmatrix} 1 \\ 2 \end{pmatrix},\; y = \begin{pmatrix} 1 \\ 0 \end{pmatrix}.$$</div>
+  <div class="env example" data-name="to‘g‘ri o‘tish">
+    <ul>
+      <li>$z^1 = W^1 x + b^1 = (1 - 2 + 2;\; 0{,}5 + 2 - 1) = (1;\; 1{,}5)$. Ikkalasi noldan katta, ReLU ularni o‘tkazadi: $a^1 = (1;\; 1{,}5)$.</li>
+      <li>$z^2 = W^2 a^1 + b^2 = (1 - 1{,}5;\; -1 + 3) = (-0{,}5;\; 2)$.</li>
+      <li>$p = \operatorname{softmax}(z^2)$: $p_1 = \dfrac{1}{1 + e^{2{,}5}} \approx 0{,}0759$, $p_2 \approx 0{,}9241$. Tarmoq ikkinchi sinfga deyarli ishonadi, to‘g‘risi esa birinchi.</li>
+      <li>$L = -\ln p_1 = \ln(1 + e^{2{,}5}) \approx 2{,}579$.</li>
+    </ul>
+  </div>
+  <div class="env example" data-name="teskari o‘tish">
+    <ul>
+      <li>BP1: $\delta^2 = p - y \approx (-0{,}924;\; 0{,}924)$. Koordinatalar yig‘indisi nolga teng — softmax da doim shunday, chunki $\sum p_i = \sum y_i = 1$.</li>
+      <li>Chiqish uchun BP3, BP4: $\dfrac{\partial L}{\partial W^2} = \delta^2 (a^1)^{\mathsf T} \approx \begin{pmatrix} -0{,}924 &amp; -1{,}386 \\ 0{,}924 &amp; 1{,}386 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^2} = \delta^2$.</li>
+      <li>BP2: $(W^2)^{\mathsf T}\delta^2 = (1 \cdot (-0{,}924) + (-1) \cdot 0{,}924;\; (-1)(-0{,}924) + 2 \cdot 0{,}924) \approx (-1{,}848;\; 2{,}772)$. Ikkala yashirin neyron yoniq, $\varphi' = 1$, shuning uchun $\delta^1 \approx (-1{,}848;\; 2{,}772)$.</li>
+      <li>Birinchi qatlam uchun BP3, BP4: $\dfrac{\partial L}{\partial W^1} = \delta^1 x^{\mathsf T} \approx \begin{pmatrix} -1{,}848 &amp; -3{,}697 \\ 2{,}772 &amp; 5{,}545 \end{pmatrix}$, $\dfrac{\partial L}{\partial b^1} = \delta^1$.</li>
+    </ul>
+  </div>
+  <p>Barcha sakkizta vazn va to‘rtta siljish bo‘yicha $\eta = 0{,}1$ bilan tushish qadami $z^1 \approx (2{,}109;\; -0{,}163)$ ni beradi — ikkinchi yashirin neyron o‘chdi, — $z^2 \approx (2{,}396;\; -2{,}396)$, $p_1 \approx 0{,}992$ va $L \approx 0{,}0083$. Yo‘qotish bitta qadamda 300 marta kamaydi: tarmoq qattiq adashgan edi, gradiyent katta edi. Bu misolni rasmda qadamma-qadam o‘ting.</p>
+  <div data-widget="mlp-pass">
+    <p class="figcaption">Misoldagi 2–2–2 tarmoq. Animatsiya qadamma-qadam boradi: to‘g‘ri o‘tish (neyronlardagi qiymatlar), softmax va yo‘qotish, keyin teskari o‘tish — neyronlardagi $\delta$ xatolar va bog‘lanishlardagi to‘q sariq vazn gradiyentlari. to‘g‘ri sinfni (1 va 2 tugmalari) va faollashtirishni o‘zgartiring yoki «Boshqa vaznlar» ni bosing — sonlar qayta hisoblanadi; «Darsdagi vaznlar» misolni qaytaradi.</p>
+  </div>
+</section>
+
+<section id="surface">
+  <h2>Yo‘qotish sirti</h2>
+  <p>Teskari o‘tishda topilgan gradiyent — <a data-lesson="2.5"></a> dagi oddiy gradiyent, faqat vaznlar bo‘yicha. Agar ikkitasidan boshqa barcha vaznlarni muzlatsak, yo‘qotish ikki o‘zgaruvchili funksiyaga aylanadi va uni sirt sifatida chizish mumkin. <a data-lesson="6.1"></a> dagi gradiyent tushish shu sirt bo‘ylab pastga boradi.</p>
+  <div data-widget="mlp-surface">
+    <p class="figcaption">Misoldagi tarmoq yo‘qotishi ikki vaznning funksiyasi sifatida, qolganlari muzlatilgan. O‘ngda teskari o‘tishdan olingan gradiyent markaziy ayirma bilan solishtiriladi — ular oltinchi raqamgacha mos keladi. «Tushish qadami» $\eta = 0{,}1$ qadam qiladi; «$W^1_{11}$ va $W^1_{22}$» juftligi ReLU neyronni yoqadigan yoki o‘chiradigan joylardagi sirt sinishlarini ko‘rsatadi.</p>
+  </div>
+  <p>Neyron tarmoqning yo‘qotish sirti <strong>qavariq emas</strong>: unda platolar, egar nuqtalar va bir necha minimum bo‘ladi. Gradiyent tushish faqat joriy nuqtadan pastga harakatni kafolatlaydi. Shuning uchun qayerdan boshlash muhim: vaznlar nollar bilan emas, tasodifiy sonlar bilan initsializatsiya qilinadi (4-masala nega ekanini tushuntiradi), ularning masshtabi esa signal qatlamdan qatlamga so‘nmaydigan qilib tanlanadi (<a data-lesson="8.4"></a>).</p>
+</section>
+
+<section id="batch">
+  <h2>Obyektlar paketi</h2>
+  <p>Tarmoq bitta obyektda emas, $B$ ta obyektdan iborat paketda (mini-batch) o‘qitiladi va yo‘qotishlar o‘rtachalanadi: $L = \frac1B \sum_{s=1}^{B} L_s$. O‘rtachaning gradiyenti — gradiyentlarning o‘rtachasi, shuning uchun $B$ ta teskari o‘tishni bajarish mumkin edi. Lekin obyektlarni matritsaga satrlar qilib joylab, matritsani vektorga ko‘paytirishni matritsalarni ko‘paytirishga almashtirish tezroq.</p>
+  <div class="env thm" data-name="paket uchun teskari tarqatish">
+    <p>$A^{l}$ ($B \times n_l$) matritsaning satrlari — paket obyektlari uchun $l$ qatlamning faollashtirishlari, $Z^l = A^{l-1}(W^l)^{\mathsf T} + \mathbf{1}(b^l)^{\mathsf T}$, $P$ va $Y$ — satrlar ko‘rinishidagi ehtimolliklar va javoblar, $\Delta^l = \partial L/\partial Z^l$ bo‘lsin. U holda</p>
+    <div class="eq" id="eq-batch">$$\Delta^K = \tfrac1B (P - Y), \qquad \Delta^{l} = \big(\Delta^{l+1} W^{l+1}\big) \odot \varphi'(Z^{l}), \qquad \frac{\partial L}{\partial W^l} = (\Delta^l)^{\mathsf T} A^{l-1}, \qquad \frac{\partial L}{\partial b^l} = (\Delta^l)^{\mathsf T}\mathbf{1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\Delta^l$ matritsaning $s$-satri — $\frac1B\delta^l_s$, ya’ni $\frac1B$ ga ko‘paytirilgan $s$-obyekt xatosi (obyekt yo‘qotishi o‘rtachaga shu ko‘paytuvchi bilan kiradi). Har bir satr uchun satr ko‘rinishida yozilgan BP1 va BP2 dastlabki ikki formulani beradi: $\big((W)^{\mathsf T}\delta\big)^{\mathsf T} = \delta^{\mathsf T} W$. BP3 ga ko‘ra gradiyent — obyektlar bo‘yicha $\sum_s \frac1B\delta^l_s (a^{l-1}_s)^{\mathsf T}$ yig‘indi, ikki matritsa satrlari tashqi ko‘paytmalarining yig‘indisi esa $(\Delta^l)^{\mathsf T} A^{l-1}$ (<a data-lesson="8.2"></a> dagi paket haqidagi teorema). Siljish gradiyenti — $\Delta^l$ satrlarining yig‘indisi, ya’ni $(\Delta^l)^{\mathsf T}\mathbf 1$.</p>
+    </div>
+  </details>
+  <p><strong>Qadam narxi.</strong> Har bir qatlamda to‘g‘ri o‘tish bitta matritsa ko‘paytmasini ($A W^{\mathsf T}$, taxminan $B n_{l-1} n_l$ ko‘paytirish), teskari o‘tish esa shu o‘lchamdagi ikkitasini ($\Delta W$ va $\Delta^{\mathsf T} A$) bajaradi. Shuning uchun teskari o‘tish to‘g‘ri o‘tishdan taxminan ikki baravar qimmat, butun o‘qitish qadami esa taxminan uchta to‘g‘ri o‘tish. Bu <a data-lesson="8.1"></a> dagi arzon gradiyent tamoyilining amaldagi ko‘rinishi: $P$ ta vazn bo‘yicha sonli gradiyent $P + 1$ ta to‘g‘ri o‘tishni talab qilardi.</p>
+  <p><strong>Xotira narxi.</strong> BP2 va BP3 $Z^l$ va $A^{l-1}$ ni to‘g‘ri o‘tishdan oladi, shuning uchun paketning barcha faollashtirishlari teskari o‘tish oxirigacha saqlanadi. Katta tarmoqlar uchun bu o‘qitishdagi asosiy xotira sarfi; uni nazorat nuqtalari (gradient checkpointing) bilan kamaytirishadi: qatlamlarning bir qismi faollashtirishlari saqlanadi, qolganlari teskari o‘tish paytida qayta hisoblanadi.</p>
+</section>
+
+<section id="code">
+  <h2>Kodda: NumPy’dagi perseptron</h2>
+  <p>Yashirin qatlamlarda ReLU, chiqishda softmax bo‘lgan tarmoq; teskari o‘tish — aynan <a class="eq-ref" href="#eq-batch"></a> formulalar. Oxirida bitta vazn gradiyenti markaziy ayirma bilan solishtiriladi.</p>
+<pre><code class="language-python">import numpy as np
+
+def softmax(Z):
+    Z = Z - Z.max(axis=1, keepdims=True)        # barqarorlik: exp to‘lib ketmaydi
+    E = np.exp(Z)
+    return E / E.sum(axis=1, keepdims=True)
+
+class MLP:
+    def __init__(self, sizes, seed=0):
+        rng = np.random.default_rng(seed)
+        self.W = [rng.normal(0, np.sqrt(2 / m), (n, m)) for m, n in zip(sizes, sizes[1:])]
+        self.b = [np.zeros(n) for n in sizes[1:]]
+
+    def forward(self, X):
+        self.A = [X]                              # A[0] = kirishlar, har satrda bitta obyekt
+        for l, (W, b) in enumerate(zip(self.W, self.b)):
+            Z = self.A[-1] @ W.T + b
+            last = l == len(self.W) - 1
+            self.A.append(softmax(Z) if last else np.maximum(Z, 0))
+        return self.A[-1]
+
+    def loss(self, P, Y):
+        return -np.mean(np.log(P[np.arange(len(Y)), Y]))
+
+    def backward(self, Y):
+        B = len(Y)
+        D = self.A[-1].copy()
+        D[np.arange(B), Y] -= 1                   # softmax + kross-entropiya uchun δ = p − y
+        D /= B                                    # yo‘qotish — paket bo‘yicha o‘rtacha
+        gW, gb = [], []
+        for l in range(len(self.W) - 1, -1, -1):
+            gW.insert(0, D.T @ self.A[l])         # W̄ = Δᵀ A
+            gb.insert(0, D.sum(axis=0))           # b̄ = paket bo‘yicha yig‘indi
+            if l > 0:
+                D = (D @ self.W[l]) * (self.A[l] > 0)   # δ⁽ˡ⁻¹⁾ = (Wᵀδ) ⊙ φ′(z)
+        return gW, gb
+
+# tekshirish: teskari o‘tish ayirmali hosilaga qarshi
+rng = np.random.default_rng(1)
+X, Y = rng.normal(size=(5, 3)), rng.integers(0, 4, size=5)
+net = MLP([3, 6, 5, 4])
+gW, gb = (net.forward(X), net.backward(Y))[1]
+i, j, h = 0, 3, 1e-6
+net.W[1][i, j] += h;     Lp = net.loss(net.forward(X), Y)
+net.W[1][i, j] -= 2 * h; Lm = net.loss(net.forward(X), Y)
+net.W[1][i, j] += h
+print(gW[1][i, j], (Lp - Lm) / (2 * h))
+# -0.21574555781388002 -0.21574555775227822</code></pre>
+  <p>Ikki tafsilot. <code>Y</code> javoblar unitar kod emas, sinf raqamlari sifatida saqlanadi, shuning uchun $P - Y$ — «to‘g‘ri sinf o‘rnidan birni ayirish». ReLU hosilasi esa faollashtirish orqali yozilgan: <code>A[l] &gt; 0</code> — bu $z &gt; 0$ ning o‘zi, chunki $\max(0, z) &gt; 0$ aynan $z &gt; 0$ da. $\tanh$ uchun ham shunday qilish mumkin ($\varphi' = 1 - a^2$), umumiy holda esa $z$ ni saqlash kerak. Bunday kodni barcha vaznlar bo‘yicha birdaniga qanday tekshirishni <a data-lesson="8.4"></a> da ko‘ramiz.</p>
+</section>
+
+<section id="train">
+  <h2>Tekislikda o‘qitish</h2>
+  <p>Hammasini birlashtiramiz: ikki kirishli (nuqta koordinatalari) va ikki chiqishli (sinflar) tarmoq nuqtalarni ajratishni o‘rganadi. Har bir davr — barcha nuqtalar bo‘yicha to‘g‘ri o‘tish, <a class="eq-ref" href="#eq-batch"></a> formulalar bo‘yicha teskari o‘tish va gradiyent tushish qadami.</p>
+  <div data-widget="mlp-train">
+    <p class="figcaption">Fon — tarmoq tekislikning har bir nuqtasida beradigan sinf ehtimolligi, uning ostida — davrlar bo‘yicha yo‘qotish. Ma’lumot va tarmoqni tanlab, «O‘qitish» ni bosing. «Spirallar» da 8 neyronli bitta qatlamli tarmoqqa egiluvchanlik yetmaydi, ikki qatlam esa uddalaydi. Juda katta $\eta$ tezlik yo‘qotishni tebratadi.</p>
+  </div>
+  <p>Har bir neyron to‘g‘ri chiziq ($z = w \cdot x + b = 0$) o‘tkazsa ham, sinflar orasidagi chegara egri. Egilish birikmadan kelib chiqadi: ReLU neyronlar o‘z chiziqlarining turli tomonlarida «yonadi», keyingi qatlam esa bu bo‘lakli-chiziqli funksiyalarni qo‘shadi. Neyronlar va qatlamlar qancha ko‘p bo‘lsa, tarmoq o‘tkaza oladigan chegara shuncha murakkab.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · faollashtirish hosilasi noto‘g‘ri nuqtada">
+    <p>BP2 da $\varphi'(z^l)$ — faollashtirishdan oldingi qiymatdagi hosila turadi. $\varphi'(a^l)$ deb yozish — xato: sigmoida uchun $\sigma'(z) = a(1 - a)$, $\sigma'(a)$ esa butunlay boshqa son. «$a$ orqali» formulalar ($a(1-a)$, $1 - a^2$) ularga aynan $a$ qo‘yilgandagina to‘g‘ri.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · softmax va yo‘qotish alohida">
+    <p>Agar $p$, keyin $\ln p$ hisoblanib, $1/p_i$ orqali differensiallansa, $p_i \approx 10^{-30}$ da to‘lib ketish yoki $\ln 0 = -\infty$ chiqadi. Birlashgan tugun bo‘lishsiz $p - y$ ni beradi, yo‘qotish esa maksimumni ayirib, $\ln\sum e^{z_k} - z_c$ sifatida hisoblanadi.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · matritsa shakllari">
+    <p>$\partial L/\partial W^l$ doim $W^l$ bilan bir xil shaklda ($n_l \times n_{l-1}$). Agar teskarisi chiqsa — $\delta a^{\mathsf T}$ dagi tartib chalkashtirilgan. Shakllarni tekshirish xatolarning yarmini birinchi ishga tushirishdan oldin ushlaydi.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · unutilgan o‘rtacha">
+    <p>Yo‘qotish — paket bo‘yicha o‘rtacha, gradiyent esa yig‘indi sifatida hisoblangan. U holda paket 10 marta oshsa, qadam ham 10 marta oshadi va tanlangan $\eta$ tezlik ishlamay qoladi.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · barcha vaznlar nol">
+    <p>Boshlang‘ich vaznlar bir xil bo‘lsa, qatlamning barcha neyronlari bir xil narsani hisoblaydi, bir xil $\delta$ oladi va bir xil o‘zgaradi — qatlam abadiy bitta neyron kabi ishlaydi. Simmetriyani tasodifiy initsializatsiya buzadi.</p>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Mashq: tarmoqning teskari o‘tishi</h2>
+  <p>Butun vaznli kichik tarmoq: ikki kirish, ReLU li ikki yashirin neyron, ikki chiziqli chiqish va $L = \tfrac12\lVert z^2 - y\rVert^2$ yo‘qotish, shunday qilib $\delta^2 = z^2 - y$. Barcha vaznlar bo‘yicha gradiyentlarni toping. Har safar — yangi misol.</p>
+  <div data-widget="bp-drill" data-config='{"mode":"mlp"}'>
+    <p class="figcaption">Maydonlarni to‘ldirib, «Tekshirish» ni bosing. «Maslahat» keyingi qadamni, «Yechimni ko‘rsatish» — butun teskari o‘tishni ko‘rsatadi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="shakllar va parametrlar soni">
+    <p>784–128–10 tarmoq qo‘lda yozilgan raqamlarni taniydi ($28 \times 28$ tasvir). $W^1$, $\delta^1$ va $\partial L/\partial W^1$ qanday shaklda? Tarmoqda jami nechta vazn va siljish bor?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$W^1$ — $128 \times 784$ (satr — qayerga, ustun — qayerdan), $\delta^1 \in \mathbb{R}^{128}$, $\partial L/\partial W^1 = \delta^1 x^{\mathsf T}$ — ham $128 \times 784$. Parametrlar: $784 \cdot 128 + 128 + 128 \cdot 10 + 10 = 100\,352 + 128 + 1280 + 10 = 101\,770$. Ularning barcha hosilalarini bitta teskari o‘tish beradi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="har qatlamda bitta neyronli tarmoq">
+    <p>1–1–1 tarmoq: $z^1 = w_1 x + b_1$, $a^1 = \operatorname{ReLU}(z^1)$, $z^2 = w_2 a^1$, $L = \tfrac12 (z^2 - y)^2$. $x = 2$, $w_1 = 0{,}5$, $b_1 = 0$, $w_2 = -1$, $y = 1$ da $\partial L/\partial w_2$, $\partial L/\partial w_1$, $\partial L/\partial b_1$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>To‘g‘ri o‘tish: $z^1 = 1$, $a^1 = 1$, $z^2 = -1$, $L = 2$. Orqaga: $\delta^2 = z^2 - y = -2$; $\partial L/\partial w_2 = \delta^2 a^1 = -2$; $\delta^1 = w_2\delta^2 \cdot [z^1 &gt; 0] = 2$; $\partial L/\partial w_1 = \delta^1 x = 4$; $\partial L/\partial b_1 = \delta^1 = 2$. Teskari o‘tishsiz tekshirish: $w_1 &gt; 0$ da $L(w_1) = \tfrac12(-2w_1 - 1)^2$, $L'(w_1) = 2(2w_1 + 1)$, $L'(0{,}5) = 4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikki sinf — bu sigmoida">
+    <p>Ikki sinfli softmax faqat logitlar ayirmasiga bog‘liq ekanini ko‘rsating: $p_1 = \sigma(z_1 - z_2)$. Agar birinchi sinf to‘g‘ri bo‘lsa, yo‘qotishning $t = z_1 - z_2$ bo‘yicha gradiyenti nimaga teng?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$p_1 = \dfrac{e^{z_1}}{e^{z_1} + e^{z_2}} = \dfrac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(t)$. Yo‘qotish $L = -\ln\sigma(t)$, $\dfrac{dL}{dt} = -\dfrac{\sigma(t)(1 - \sigma(t))}{\sigma(t)} = \sigma(t) - 1 = p_1 - y_1$. Bu logistik regressiya gradiyenti; BP1 bilan mos: $\delta = (p_1 - 1;\; p_2)$, $p_2 = 1 - p_1$ esa.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="vaznlar simmetriyasi">
+    <p>Yashirin qatlamda ikkita neyron bor va boshida ularning kiruvchi va chiquvchi vaznlari bir xil. Gradiyent tushishning istalgan sondagi qadamidan keyin ular bir xil qolishini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Qadamlar bo‘yicha induksiya. Agar $i$ va $j$ neyronlarning vaznlari bir xil bo‘lsa, $z_i = z_j$ va $a_i = a_j$. BP2 ga ko‘ra $\delta_i = \varphi'(z_i)\sum_k W^{l+1}_{ki}\delta^{l+1}_k$, $W^{l+1}$ matritsaning $i$ va $j$ ustunlari esa teng, shuning uchun $\delta_i = \delta_j$. BP3 ga ko‘ra $\delta a^{\mathsf T}$ gradiyentning $i$ va $j$ satrlari teng, $\partial L/\partial W^{l+1} = \delta^{l+1}(a^l)^{\mathsf T}$ gradiyentning $i$ va $j$ ustunlari esa $a_i = a_j$ bo‘lgani uchun teng. Tushish qadami tenglikni saqlaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="kvadratik yo‘qotishli sigmoida">
+    <p>Chiqish — $a = \sigma(z)$ sigmoida va $L = \tfrac12(a - y)^2$. $\delta = \partial L/\partial z$ ni toping va $L = -y\ln a - (1 - y)\ln(1 - a)$ kross-entropiya bilan solishtiring. $y = 1$, $z = -10$ da nima bo‘ladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Kvadratik yo‘qotish: $\delta = (a - y)\sigma'(z) = (a - y)a(1 - a)$. Kross-entropiya: $\delta = a - y$. $z = -10$ da: $a \approx 4{,}54 \cdot 10^{-5}$, birinchi holda $\delta \approx -1 \cdot 4{,}54 \cdot 10^{-5} \approx -4{,}5 \cdot 10^{-5}$, ikkinchisida $\delta \approx -1$. Tarmoq ishonch bilan adashadi, kvadratik yo‘qotish bilan esa deyarli o‘rganmaydi: to‘yingan sigmoida gradiyentni so‘ndiradi. Kross-entropiya $\sigma'$ ni qisqartiradi — shuning uchun tasniflashda u olinadi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Ko‘p qatlamli perseptron: $z^l = W^l a^{l-1} + b^l$, $a^l = \varphi(z^l)$, chiqishda $p = \operatorname{softmax}(z^K)$ va $L = -\ln p_c$.</li>
+      <li>Qatlam xatosi $\delta^l = \partial L/\partial z^l$. To‘rtta tenglama: $\delta^K = p - y$; $\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1} \odot \varphi'(z^l)$; $\partial L/\partial W^l = \delta^l (a^{l-1})^{\mathsf T}$; $\partial L/\partial b^l = \delta^l$.</li>
+      <li>Kross-entropiyali softmax $p - y$ ni beradi: $\operatorname{diag}(p) - pp^{\mathsf T}$ yakobian qisqaradi. Shuning uchun ular logitlardan bitta tugun sifatida hisoblanadi.</li>
+      <li>Paket uchun — matritsalar bilan o‘sha formulalar: $\partial L/\partial W^l = (\Delta^l)^{\mathsf T}A^{l-1}$. Teskari o‘tish to‘g‘ri o‘tishdan taxminan ikki baravar qimmat va barcha faollashtirishlarni saqlaydi.</li>
+      <li>Avval barcha gradiyentlar hisoblanadi, keyin qadam qilinadi; simmetriyani buzish uchun vaznlar tasodifiy initsializatsiya qilinadi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Kross-entropiyali softmax uchun chiqish qatlami xatosi $\\delta^K$ nimaga teng?", "options": ["$p - y$", "$(p - y) \\odot p(1 - p)$", "$-y / p$", "$\\ln p - y$"], "answer": 0, "explain": "Softmax yakobiani va logarifm hosilasi qisqaradi: $\\partial L/\\partial z = p - y$."},
+  {"q": "Agar $W^l$ o‘lchami $n_l \\times n_{l-1}$ bo‘lsa, $\\partial L/\\partial W^l$ qanday shaklda?", "options": ["$n_l \\times n_{l-1}$", "$n_{l-1} \\times n_l$", "$n_l \\times n_l$", "$1 \\times n_l$"], "answer": 0, "explain": "Matritsa bo‘yicha gradiyent — o‘sha shakldagi matritsa: $\\delta^l (a^{l-1})^{\\mathsf T}$, $n_l$ uzunlikdagi ustun ko‘paytma $n_{l-1}$ uzunlikdagi satr."},
+  {"q": "Yashirin ReLU neyron bu obyektda o‘chgan ($z &lt; 0$). Qaysi biri to‘g‘ri?", "options": ["uning $\\delta = 0$, unga kiruvchi vaznlar bu obyektda o‘zgarmaydi", "uning $\\delta$ si keyingi qatlam xatolari yig‘indisiga teng", "uning kiruvchi vaznlari gradiyenti maksimal", "uning chiquvchi vaznlari $\\delta^{l+1}$ gradiyentni oladi"], "answer": 0, "explain": "$z &lt; 0$ da $\\varphi'(z) = 0$, shuning uchun $\\delta = 0$ va $\\delta a^{\\mathsf T} = 0$. Chiquvchi vaznlar ham o‘zgarmaydi: ularning gradiyenti $a = 0$ ga ko‘paytiriladi."},
+  {"q": "Ko‘paytirishlar soni bo‘yicha teskari o‘tish to‘g‘ri o‘tishdan taxminan necha marta qimmat?", "options": ["taxminan 2 marta", "taxminan $P$ marta, bu yerda $P$ — vaznlar soni", "$K$ marta, bu yerda $K$ — qatlamlar soni", "ular bir xil"], "answer": 0, "explain": "Har bir qatlamda to‘g‘ri o‘tish — bitta matritsa ko‘paytmasi, teskari o‘tish — o‘sha o‘lchamdagi ikkitasi: $\\Delta W$ va $\\Delta^{\\mathsf T}A$."},
+  {"q": "Nega barcha vaznlarni nollar (yoki bitta son) bilan initsializatsiya qilib bo‘lmaydi?", "options": ["qatlam neyronlari bir xil gradiyent oladi va bir xil qoladi", "gradiyent cheksiz bo‘lib qoladi", "softmax nolda aniqlanmagan", "teskari o‘tish ishga tushmaydi"], "answer": 0, "explain": "Bir xil neyronlar bir xil $\\delta$ va bir xil qadam oladi, simmetriya buzilmaydi."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

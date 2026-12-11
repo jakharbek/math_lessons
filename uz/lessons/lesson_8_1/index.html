@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="uz" data-lesson="8.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.1 Hisoblash grafi va teskari o‘tish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Xatoni teskari tarqatish mayda detallarigacha: hisoblash grafi, to‘g‘ri o‘tish, mahalliy hosilalar, qo‘shmalar, yo‘llar bo‘yicha yig‘indi, teskari o‘tishning to‘g‘riligi va narxining isboti, avtomatik differensiallashning to‘g‘ri va teskari rejimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nega kerak</h2>
+  <p class="lead">Neyron tarmoq gradiyent tushish bilan o‘rganadi: har qadamda unga yo‘qotish funksiyasining barcha parametrlar bo‘yicha gradiyenti kerak. Parametrlar millionlab. Xatoni teskari tarqatish (backpropagation) bu xususiy hosilalarning hammasini hisoblashlar bo‘ylab bitta orqaga o‘tishda topadi — taxminan yo‘qotishning o‘zini hisoblash narxida.</p>
+  <p>Nega bu ravshan emas? Ikkita «to‘g‘ridan-to‘g‘ri» usulni sinab ko‘raylik.</p>
+  <ul>
+    <li><strong>Ayirmali hosila.</strong> Har bir parametrni kichik $h$ ga surib, yo‘qotishni qayta hisoblash: $\frac{\partial L}{\partial \theta_i} \approx \frac{L(\theta + h e_i) - L(\theta)}{h}$. $N$ ta parametr uchun bu tarmoqni $N + 1$ marta ishga tushirish demak. $N = 10^6$ da — bitta tushish qadami uchun million marta. Ustiga-ustak javob taqribiy.</li>
+    <li><strong>Simvolik hosila.</strong> $L(\theta)$ formulasini yozib, uni <a data-lesson="2.3"></a> va <a data-lesson="2.4"></a> qoidalari bilan differensiallash. Javob aniq, lekin murakkab funksiya hosilasining formulasi shishib ketadi: bir xil bo‘laklar turli parametrlar bo‘yicha hosilalarda takrorlanadi va qaytadan hisoblanadi.</li>
+  </ul>
+  <p>Teskari o‘tish ikkalasining eng yaxshisini oladi: simvolik usuldagidek aniq hosilalar va birorta ham takroriy hisoblash yo‘q. Siri ikki g‘oyada: hisoblashni <em>graf</em> sifatida yozish va zanjir qoidasini <em>chiqishdan kirishlar tomon</em> qo‘llash.</p>
+  <p>Bu dars VIII qismning birinchisi. Bu yerda hammasi skalyar: har bir son alohida tugun. <a data-lesson="8.2"></a> da tugunlar vektor va matritsalarga aylanadi, <a data-lesson="8.3"></a> da butun neyron tarmoq uchun teskari tarqatishni keltirib chiqaramiz, <a data-lesson="8.4"></a> da esa hammasi to‘g‘ri hisoblanganini tekshirishni o‘rganamiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: valyuta kurslari</h2>
+  <p>Ayirboshlash shoxobchalari zanjirini tasavvur qiling: dollar yevroga, yevro funtga almashtiriladi. Dollar → yevro kursi $0{,}9$, yevro → funt kursi $0{,}85$ bo‘lsa, bir dollar $0{,}9 \cdot 0{,}85 = 0{,}765$ funt beradi. Yo‘l bo‘ylab kurslar <em>ko‘paytiriladi</em>. Bu zanjir qoidasi: $\frac{dz}{dx} = \frac{dz}{dy}\cdot\frac{dy}{dx}$.</p>
+  <p>Agar pul funtga bir vaqtda ikki yo‘l bilan borsa — bir qismi yevro orqali, bir qismi frank orqali, — olingan funtlar <em>qo‘shiladi</em>. Bu <a data-lesson="2.6"></a> dagi ko‘p o‘zgaruvchili zanjir qoidasi: yo‘llarning hissalari yig‘iladi.</p>
+  <div class="env intuition">
+    <p>Chiqishning kirish bo‘yicha hosilasi — kirishdan chiqishgacha bo‘lgan barcha yo‘llar bo‘yicha yo‘l qirralaridagi «kurslar» ko‘paytmalarining yig‘indisi. To‘g‘ridan-to‘g‘ri yondashuv har bir kirishdan yo‘llarni alohida aylanib chiqadi. Teskari o‘tish qarama-qarshi yo‘nalishda yuradi: chiqishdan boshlab har bir qirradan bir marta o‘tadi va har bir tugun uchun chiqishning unga nisbatan «kursini» darhol biladi. Kirishlar million bo‘lishi mumkin — o‘tish baribir bitta.</p>
+  </div>
+</section>
+
+<section id="graph">
+  <h2>Hisoblash grafi</h2>
+  <p>Kompyuter hisoblaydigan har qanday formula elementar amallardan iborat: qo‘shish, ko‘paytirish, $\sin$, $e^u$, $\max$… Har bir amal bir-ikki sonni olib, bitta son qaytaradi. Buni ochiq yozaylik.</p>
+  <div class="env def" data-name="hisoblash grafi">
+    <p>$f(x_1, \ldots, x_n)$ funksiyaning <strong>hisoblash grafi</strong> deb tugunlari $v_1, \ldots, v_N$ tarzda shunday raqamlangan yo‘naltirilgan siklsiz grafga aytiladi:</p>
+    <ul>
+      <li>dastlabki $n$ ta tugun — kirishlar: $v_i = x_i$;</li>
+      <li>har bir keyingi tugun oldingi tugunlar qiymatlarining elementar funksiyasi: $v_j = \varphi_j\big(v_i : i \to j\big)$, bu yerda $i \to j$ — $v_i$ dan $v_j$ ga qirra (demak, $i &lt; j$);</li>
+      <li>oxirgi tugun — funksiyaning qiymati: $v_N = f(x_1, \ldots, x_n)$.</li>
+    </ul>
+  </div>
+  <p>Har bir qirra kichik raqamdan kattasiga boradigan raqamlash <span class="term">topologik tartib</span> (topological order) deyiladi. Bu tartibda tugunlarni birin-ketin hisoblash mumkin: $v_j$ hisoblanadigan paytda uning barcha kirishlari allaqachon ma’lum.</p>
+  <div class="env example" data-name="(x + y)·z funksiyaning grafi">
+    <p>$f(x, y, z) = (x + y)\,z$ funksiya — ikkita amal: $q = x + y$ va $f = q \cdot z$. Topologik tartibdagi tugunlar: $x, y, z, q, f$. Qirralar: $x \to q$, $y \to q$, $q \to f$, $z \to f$.</p>
+  </div>
+  <div class="env def" data-name="to‘g‘ri o‘tish; mahalliy hosila">
+    <p><strong>To‘g‘ri o‘tish</strong> (forward pass) deb tugun qiymatlarini topologik tartibda hisoblashga aytiladi. $i \to j$ qirraning <strong>mahalliy hosilasi</strong> (local derivative) deb $v_j$ tugun elementar funksiyasining o‘z kirishi $v_i$ bo‘yicha to‘g‘ri o‘tishda topilgan nuqtadagi $\frac{\partial \varphi_j}{\partial v_i}$ xususiy hosilasiga aytiladi.</p>
+  </div>
+  <p>Mahalliy hosila butun graf haqida hech narsa bilmaydi: bu bitta kichik amalning o‘z kirishi bo‘yicha hosilasi. $q \cdot z$ ko‘paytma uchun mahalliy hosilalar $z$ va $q$; qo‘shish uchun ikkita bir; $\sigma(u) = \frac{1}{1 + e^{-u}}$ uchun $\sigma(u)\big(1 - \sigma(u)\big)$ soni. Ular to‘g‘ri o‘tish paytidayoq hisoblanadi, chunki kerakli qiymatlarning hammasi qo‘l ostida.</p>
+  <p>$x = 1$, $y = 2$, $z = -3$ da to‘g‘ri o‘tish $q = 3$, $f = 3 \cdot (-3) = -9$ ni beradi, mahalliy hosilalar esa $\frac{\partial q}{\partial x} = \frac{\partial q}{\partial y} = 1$, $\frac{\partial f}{\partial q} = z = -3$, $\frac{\partial f}{\partial z} = q = 3$.</p>
+</section>
+
+<section id="paths">
+  <h2>Grafdagi zanjir qoidasi: yo‘llar bo‘yicha yig‘indi</h2>
+  <p>Bizga <a data-lesson="2.6"></a> dagi bir necha o‘zgaruvchili funksiya uchun zanjir qoidasi kerak bo‘ladi.</p>
+  <div class="env thm" data-name="bir necha o‘zgaruvchi uchun zanjir qoidasi">
+    <p>$u_1(t), \ldots, u_k(t)$ funksiyalar $t_0$ nuqtada differensiallanuvchi, $F(u_1, \ldots, u_k)$ funksiya esa $\big(u_1(t_0), \ldots, u_k(t_0)\big)$ nuqtada differensiallanuvchi bo‘lsin. U holda</p>
+    <div class="eq" id="eq-mchain">$$\frac{d}{dt} F\big(u_1(t), \ldots, u_k(t)\big)\Big|_{t_0} = \sum_{j=1}^{k} \frac{\partial F}{\partial u_j} \cdot \frac{d u_j}{dt}.$$</div>
+  </div>
+  <p>Buni grafga qo‘llaylik. Agar $x$ kirish chiqishga bir necha tugun orqali ta’sir qilsa, ularning har biri qo‘shiluvchi beradi, har bir qo‘shiluvchi ichida esa yana zanjir qoidasi ishlaydi. Barcha qo‘shiluvchilarni oxirigacha ochsak, qulay manzara hosil bo‘ladi.</p>
+  <div class="env thm" data-name="yo‘llar bo‘yicha yig‘indi haqida">
+    <p>Agar grafning barcha elementar funksiyalari differensiallanuvchi bo‘lsa, u holda</p>
+    <div class="eq" id="eq-paths">$$\frac{\partial f}{\partial x_i} = \sum_{\text{yo‘llar } P:\ x_i \to \cdots \to f}\ \ \prod_{(a \to b) \in P} \frac{\partial \varphi_b}{\partial v_a}:$$</div>
+    <p>$x_i$ kirishdan chiqishgacha bo‘lgan barcha yo‘llar bo‘yicha yo‘l bo‘ylab mahalliy hosilalar ko‘paytmalarining yig‘indisi.</p>
+  </div>
+  <p>Isbot — <a class="eq-ref" href="#eq-mchain"></a> formula bilan tugun raqami bo‘yicha induksiya; u quyida teskari o‘tish haqidagi teoremaning natijasi sifatida ham chiqadi (5-masala). Hozir misol muhimroq.</p>
+  <div class="env example" data-name="tarmoqlanish: f = xy + x²">
+    <p>Tugunlar: $a = x \cdot y$, $b = x^2$, $f = a + b$. $x$ kirish ikki marta ishlatiladi — graf tarmoqlanadi. $x = 2$, $y = 3$ da $x$ dan $f$ ga ikkita yo‘l olib boradi:</p>
+    <ul>
+      <li>$x \to a \to f$: $\frac{\partial a}{\partial x} \cdot \frac{\partial f}{\partial a} = y \cdot 1 = 3$;</li>
+      <li>$x \to b \to f$: $\frac{\partial b}{\partial x} \cdot \frac{\partial f}{\partial b} = 2x \cdot 1 = 4$.</li>
+    </ul>
+    <p>Jami $\frac{\partial f}{\partial x} = 3 + 4 = 7$. Formula bilan tekshirish: $\frac{\partial}{\partial x}(xy + x^2) = y + 2x = 7$. Agar yo‘llardan birini unutganimizda, $3$ yoki $4$ chiqardi — bu teskari o‘tishdagi eng ko‘p uchraydigan xato.</p>
+  </div>
+  <p><a class="eq-ref" href="#eq-paths"></a> formula to‘g‘ri, lekin u bilan to‘g‘ridan-to‘g‘ri hisoblab bo‘lmaydi: chuqur grafda yo‘llar eksponensial ko‘p. Har birida $100$ ta neyron bo‘lgan $10$ qatlamli tarmoqda bitta kirishdan chiqishgacha $100^9 = 10^{18}$ ta yo‘l bor. Yo‘llarni sanab chiqmasdan qo‘shish kerak. Teskari o‘tish aynan shuni qiladi.</p>
+</section>
+
+<section id="backward">
+  <h2>Teskari o‘tish</h2>
+  <p>$x_i$ dan $f$ ga yo‘llar oraliq tugunlar orqali o‘tadi. Ularni <em>oxirgi</em> umumiy bo‘lagi bo‘yicha guruhlaylik: $v$ tugundan keyingi hamma narsa $v$ orqali o‘tadigan barcha yo‘llar uchun bir xil. Demak, har bir tugun uchun chiqishning unga nisbatan «kursini» oldindan bilish qulay.</p>
+  <div class="env def" data-name="qo‘shma qiymat">
+    <p>$F_j(v_1, \ldots, v_j)$ — dastlabki $j$ ta tugunning qiymatlari ixtiyoriy berilib, qolgan tugunlar graf bo‘yicha hisoblanganda chiqishning qiymati bo‘lsin. $v_j$ tugunning <strong>qo‘shma qiymati</strong> (adjoint) deb</p>
+    <div class="eq" id="eq-adj">$$\bar v_j = \frac{\partial F_j}{\partial v_j}$$</div>
+    <p>songa, ya’ni oldingi tugunlar muzlatilganda chiqishning $v_j$ tugunga sezgirligiga aytiladi. Odatda qisqacha yoziladi: $\bar v = \frac{\partial f}{\partial v}$.</p>
+  </div>
+  <p>Kirish uchun $F_n = f$, shuning uchun $\bar x_i = \frac{\partial f}{\partial x_i}$ — aynan bizga keragi. Chiqish uchun $F_N = v_N$, shuning uchun $\bar v_N = 1$: bu boshlang‘ich qiymat (seed).</p>
+  <div class="env thm" data-name="teskari o‘tish haqida">
+    <p>Grafning barcha elementar funksiyalari differensiallanuvchi bo‘lsin. $\bar v_N, \bar v_{N-1}, \ldots, \bar v_1$ sonlarini teskari topologik tartibda quyidagi qoida bilan hisoblaymiz:</p>
+    <div class="eq" id="eq-rec">$$\bar v_N = 1, \qquad \bar v_i = \sum_{j:\ i \to j} \bar v_j \,\frac{\partial \varphi_j}{\partial v_i}.$$</div>
+    <p>U holda har bir $i$ uchun $\bar v_i = \frac{\partial F_i}{\partial v_i}$; xususan, har bir kirish uchun $\bar x_i = \frac{\partial f}{\partial x_i}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Ta’rifga ko‘ra $F_{j-1}$ funksiya $F_j$ dan graf bo‘yicha hisoblangan $v_j$ tugunni qo‘yish bilan hosil bo‘ladi:</p>
+      <div class="eq nonum">$$F_{j-1}(v_1, \ldots, v_{j-1}) = F_j\big(v_1, \ldots, v_{j-1},\ \varphi_j(v_k : k \to j)\big).$$</div>
+      <p>$i &lt; j$ ni olib, <a class="eq-ref" href="#eq-mchain"></a> formula bo‘yicha $v_i$ bo‘yicha differensiallaymiz. $v_i$ o‘zgaruvchi o‘ng tomonga ikki yo‘l bilan kiradi — to‘g‘ridan-to‘g‘ri va $\varphi_j$ orqali (agar $i \to j$ bo‘lsa; aks holda $\frac{\partial \varphi_j}{\partial v_i} = 0$):</p>
+      <div class="eq nonum">$$\frac{\partial F_{j-1}}{\partial v_i} = \frac{\partial F_j}{\partial v_i} + \frac{\partial F_j}{\partial v_j}\cdot \frac{\partial \varphi_j}{\partial v_i}.$$</div>
+      <p>Bu tengliklarni barcha $j = i + 1, \ldots, N$ bo‘yicha qo‘shamiz. Chap va o‘ngdagi $i + 1 \le j \le N - 1$ dagi bir xil $\frac{\partial F_j}{\partial v_i}$ qo‘shiluvchilar qisqaradi (teleskopik yig‘indi) va quyidagi qoladi:</p>
+      <div class="eq nonum">$$\frac{\partial F_i}{\partial v_i} = \frac{\partial F_N}{\partial v_i} + \sum_{j = i+1}^{N} \frac{\partial F_j}{\partial v_j}\cdot \frac{\partial \varphi_j}{\partial v_i}.$$</div>
+      <p>$F_N(v_1, \ldots, v_N) = v_N$ funksiya $i &lt; N$ da $v_i$ ga bog‘liq emas, birinchi qo‘shiluvchi nolga teng. Tasdiqni $i = N$ dan pastga induksiya bilan isbotlaymiz. $i = N$ da: $\frac{\partial F_N}{\partial v_N} = 1 = \bar v_N$. Agar barcha $j &gt; i$ uchun $\frac{\partial F_j}{\partial v_j} = \bar v_j$ isbotlangan bo‘lsa, o‘ngdagi yig‘indi $\sum_{j} \bar v_j \frac{\partial \varphi_j}{\partial v_i}$ ga teng, bunda noldan farqli qo‘shiluvchilar faqat $i \to j$ da. Bu aynan <a class="eq-ref" href="#eq-rec"></a> dagi $\bar v_i$.</p>
+    </div>
+  </details>
+  <p>So‘z bilan: <strong>tugunning qo‘shmasi — uning iste’molchilari bo‘yicha «iste’molchining qo‘shmasi × qirraning mahalliy hosilasi» ko‘paytmalarining yig‘indisi</strong>. Har bir tugun o‘z qo‘shmasi ma’lum bo‘lgach, kirishlariga hissalarni jo‘natadi, kirish esa kelgan hissalarni qo‘shadi. Aynan qo‘shish <a class="eq-ref" href="#eq-paths"></a> dagi barcha yo‘llarni sanab chiqmasdan yig‘adi: tugundan keyingi hamma narsa allaqachon bitta $\bar v$ soniga «joylangan».</p>
+  <ol class="steps-list">
+    <li><strong>To‘g‘ri o‘tish.</strong> Barcha tugunlarning qiymatlarini topologik tartibda hisoblab, ularni (va mahalliy hosilalarni) eslab qolish.</li>
+    <li><strong>Boshlang‘ich qiymat.</strong> $\bar v_N = 1$, qolganlari uchun $\bar v_i = 0$ deb olish.</li>
+    <li><strong>Teskari o‘tish.</strong> $j = N, N-1, \ldots, n+1$ va $v_j$ tugunning har bir $v_i$ kirishi uchun qo‘shish: $\bar v_i \mathrel{+}= \bar v_j \cdot \frac{\partial \varphi_j}{\partial v_i}$.</li>
+    <li><strong>Javob.</strong> $\nabla f = (\bar x_1, \ldots, \bar x_n)$.</li>
+  </ol>
+  <div class="env thm" data-name="teskari o‘tish narxi haqida">
+    <p>Har bir elementar amalning kirishlari ikkitadan ko‘p bo‘lmasin, mahalliy hosilalari esa ko‘pi bilan $c$ ta arifmetik amalda hisoblansin. Agar $N$ tugunli graf bo‘yicha to‘g‘ri o‘tish $C_f$ amal tursa, butun $\nabla f$ gradiyentni teskari o‘tish bilan hisoblash ko‘pi bilan $C_f + (c + 4)N$ amal turadi — kirishlar soni $n$ ga bog‘liq bo‘lmagan holda.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Mahalliy hosilalar: tugunga ko‘pi bilan $c$ amal, jami $\le cN$. Qirralar $2N$ tadan ko‘p emas, chunki har bir tugunning kirishlari ikkitadan ko‘p emas. Teskari o‘tishda har bir qirra roppa-rosa bir marta ishlanadi — bitta ko‘paytirish va bitta qo‘shish, jami $\le 4N$ amal. To‘g‘ri o‘tish bilan birga — $C_f + cN + 4N$. Kirishlar soni $n$ bahoga kirmaydi.</p>
+    </div>
+  </details>
+  <p>Har bir tugunga kamida bitta amal kerak, shuning uchun $N \le C_f + n$, va amallar kirishlardan ko‘p bo‘lgan odatiy grafda butun gradiyent funksiyaning bitta qiymatidan bir necha baravar qimmatroq turadi. Bu <span class="term">arzon gradiyent tamoyili</span> (cheap gradient principle) deyiladi. Ayirmali hosila bilan solishtiring: $n + 1$ marta ishga tushirish, ya’ni taxminan $n \cdot C_f$.</p>
+  <div class="env note" data-label="Xotira narxi">
+    <p>Teskari o‘tishga to‘g‘ri o‘tishda topilgan barcha tugunlarning qiymatlari kerak, shuning uchun ularni saqlash lozim: xotira $N$ ga mutanosib o‘sadi. Shu sababli neyron tarmoqni o‘qitish uni qo‘llashdan ancha ko‘p xotira talab qiladi. Xotira yetmaganda qiymatlarning bir qismi tashlab yuboriladi va teskari o‘tish paytida qayta hisoblanadi (gradient checkpointing): vaqt xotiraga almashtiriladi.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: bitta neyron</h2>
+  <p>Teskari o‘tishni eng kichik «neyron tarmoq» — sigmoidali va kvadratik xatoli bitta neyronda qo‘lda bajaraylik:</p>
+  <div class="eq" id="eq-neuron">$$L(w, b) = \tfrac12\big(\sigma(wx + b) - y\big)^2, \qquad \sigma(u) = \frac{1}{1 + e^{-u}}.$$</div>
+  <p>$w = 1$, $x = 2$, $b = -2$, $y = 1$ ni olamiz.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Elementar amallarga ajratish</summary>
+      <div class="bone-body">
+        <p>$m = w \cdot x$, $\ z = m + b$, $\ a = \sigma(z)$, $\ L = \tfrac12 (a - y)^2$. To‘rtta amal-tugun va to‘rtta kirish $w, x, b, y$. Kvadratik xatoni yana ikki amalga ajratish mumkin edi ($e = a - y$, $L = \tfrac12 e^2$), lekin bu hech narsani o‘zgartirmaydi: $\frac{\partial L}{\partial a} = a - y$ mahalliy hosila darhol olinadi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>To‘g‘ri o‘tish va mahalliy hosilalar</summary>
+      <div class="bone-body">
+        <p>$m = 2$, $z = 0$, $a = \sigma(0) = 0{,}5$, $L = \tfrac12 (0{,}5 - 1)^2 = 0{,}125$.</p>
+        <p>Mahalliy hosilalar: $\frac{\partial L}{\partial a} = a - y = -0{,}5$; $\frac{\partial a}{\partial z} = \sigma(z)\big(1 - \sigma(z)\big) = 0{,}25$; $\frac{\partial z}{\partial m} = \frac{\partial z}{\partial b} = 1$; $\frac{\partial m}{\partial w} = x = 2$, $\frac{\partial m}{\partial x} = w = 1$.</p>
+        <details class="bone">
+          <summary>$\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ qayerdan kelib chiqadi</summary>
+          <div class="bone-body">
+            <p>$\sigma(z) = (1 + e^{-z})^{-1}$, zanjir qoidasi bo‘yicha $\sigma'(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}}\cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\big(1 - \sigma(z)\big)$. Hosila allaqachon hisoblangan $a = \sigma(z)$ qiymat orqali ifodalanadi — shuning uchun uni teskari o‘tishda olish arzon.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Teskari o‘tish: $L$ dan parametrlarga</summary>
+      <div class="bone-body">
+        <p>$\bar L = 1$. Keyin har bir tugun — iste’molchining qo‘shmasi, mahalliy hosilaga ko‘paytirilgan:</p>
+        <div class="eq nonum">$$\bar a = \bar L \cdot (a - y) = -0{,}5,\qquad \bar z = \bar a \cdot 0{,}25 = -0{,}125,$$</div>
+        <div class="eq nonum">$$\bar m = \bar z \cdot 1 = -0{,}125,\quad \bar b = \bar z \cdot 1 = -0{,}125,\quad \bar w = \bar m \cdot x = -0{,}25,\quad \bar x = \bar m \cdot w = -0{,}125.$$</div>
+        <p>Demak, $\frac{\partial L}{\partial w} = -0{,}25$ va $\frac{\partial L}{\partial b} = -0{,}125$. Ikkalasi manfiy: neyron $1$ o‘rniga $0{,}5$ javob beradi, $w$ yoki $b$ ni oshirish xatoni kamaytiradi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Umumiy formula bilan tekshirish</summary>
+      <div class="bone-body">
+        <p>Yagona yo‘l bo‘ylab mahalliy hosilalarni ko‘paytirib, $\frac{\partial L}{\partial w} = (a - y)\,\sigma'(z)\,x$ ni olamiz. Bu yerda teskari tarqatishning butun tuzilishi ko‘rinadi: <em>xato</em> $a - y$, <em>faollashtirish sezgirligi</em> $\sigma'(z)$ ga va vazn ta’sir qiladigan <em>kirish</em> $x$ ga ko‘paytirilgan. Sonlarda: $(-0{,}5)\cdot 0{,}25 \cdot 2 = -0{,}25$.</p>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="bp-graph" data-config='{"n":1}'>
+    <p class="figcaption">Animatsiya uch qadamdan iborat: to‘g‘ri o‘tish (tugun qiymatlari chapdan o‘ngga), teskari o‘tish (qo‘shmalar o‘ngdan chapga, qirralardagi to‘q sariq sonlar — mahalliy hosilalar) va markaziy ayirma bilan tekshirilgan natija. Graf ostida — barcha hisoblashlar jurnali. Surgichlar kirishlarni o‘zgartiradi. «To‘g‘ri» tugmasi to‘g‘ri rejimni ko‘rsatadi: bitta o‘tishda — bitta hosila. Tor ekranda graf yuqoridan pastga boradi.</p>
+  </div>
+</section>
+
+<section id="gates">
+  <h2>Tugunlar qo‘shmalarni qanday uzatadi</h2>
+  <p>Har bir elementar amalning teskari o‘tishda o‘z «fe’l-atvori» bor. To‘rtta shablonni eslab qolsangiz, ko‘p graflarni xayolda hisoblash mumkin.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Tugun</th><th>Mahalliy hosilalar</th><th>$\bar v$ bilan nima qiladi</th></tr></thead>
+      <tbody>
+        <tr><td>$v = a + b$</td><td>$1,\ 1$</td><td><strong>tarqatadi</strong>: $\bar a \mathrel{+}= \bar v$, $\bar b \mathrel{+}= \bar v$</td></tr>
+        <tr><td>$v = a \cdot b$</td><td>$b,\ a$</td><td><strong>o‘rnini almashtiradi</strong>: $\bar a \mathrel{+}= \bar v \cdot b$, $\bar b \mathrel{+}= \bar v \cdot a$</td></tr>
+        <tr><td>$v = \max(a, b)$</td><td>$a &gt; b$ da $1,\ 0$</td><td><strong>yo‘naltiradi</strong>: butun $\bar v$ katta kirishga, kichigiga — nol</td></tr>
+        <tr><td>tarmoqlanish: $a$ bir necha tugunga boradi</td><td>—</td><td>barcha iste’molchilar hissalarini <strong>qo‘shadi</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>$\operatorname{ReLU}(u) = \max(0, u)$ — $\max$ ning xususiy holi: $u &gt; 0$ da qo‘shma o‘zgarmay o‘tadi, $u &lt; 0$ da nolga aylanadi. Barcha obyektlarda $u &lt; 0$ bo‘lgan neyron gradiyent olmay qo‘yadi — uni «o‘lik» deyishadi. $u = 0$ nuqtada funksiya differensiallanmaydi; kutubxonalar kelishuvga ko‘ra $\operatorname{ReLU}'(0) = 0$ deb oladi.</p>
+  <div class="env example" data-name="grafdagi ventillar">
+    <p>$x = 3$, $y = 1$, $z = 2$, $w = -1$ da $f = \max(x y, z) + w$: $p = xy = 3$, $m = \max(3, 2) = 3$, $f = 2$. Orqaga: qo‘shish $\bar m = \bar w = 1$ ni tarqatadi; $\max$ hammasini $p$ ga yo‘naltiradi: $\bar p = 1$, $\bar z = 0$; ko‘paytirish o‘rnini almashtiradi: $\bar x = \bar p \cdot y = 1$, $\bar y = \bar p \cdot x = 3$. Bu 1-rasmdagi «ventillar» misoli.</p>
+  </div>
+</section>
+
+<section id="modes">
+  <h2>To‘g‘ri va teskari rejimlar</h2>
+  <p>Zanjir qoidasini boshqa tomonga ham — kirishlardan chiqishga qo‘llash mumkin. Bitta $x_k$ kirishni tanlab, har bir tugun qiymati bilan birga uning $x_k$ bo‘yicha hosilasini olib boramiz, uni $\dot v = \frac{\partial v}{\partial x_k}$ deb belgilaymiz:</p>
+  <div class="eq" id="eq-tangent">$$\dot x_k = 1,\quad \dot x_i = 0\ (i \ne k), \qquad \dot v_j = \sum_{i:\ i \to j} \frac{\partial \varphi_j}{\partial v_i}\,\dot v_i.$$</div>
+  <p>Bu avtomatik differensiallashning <span class="term">to‘g‘ri rejimi</span> (forward mode). U oraliq qiymatlarni saqlashni talab qilmaydi, lekin bitta o‘tishda chiqishning <em>bitta</em> kirish bo‘yicha hosilasini beradi. Teskari rejim (reverse mode) — biz ko‘rib chiqqani: bitta o‘tishda bitta chiqishning <em>barcha</em> kirishlar bo‘yicha hosilalari.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Funksiya</th><th>To‘g‘ri rejim</th><th>Teskari rejim</th></tr></thead>
+      <tbody>
+        <tr><td>$f: \mathbb{R}^n \to \mathbb{R}$ (yo‘qotish funksiyasi)</td><td>$n$ ta o‘tish</td><td>$1$ ta o‘tish</td></tr>
+        <tr><td>$f: \mathbb{R} \to \mathbb{R}^m$ (egri chiziq)</td><td>$1$ ta o‘tish</td><td>$m$ ta o‘tish</td></tr>
+        <tr><td>$f: \mathbb{R}^n \to \mathbb{R}^m$, hosilalarning butun matritsasi</td><td>$n$ ta o‘tish</td><td>$m$ ta o‘tish</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Yo‘qotish funksiyasining chiqishi bitta, parametrlari esa millionlab — shuning uchun mashinaviy o‘qitishda doim teskari rejim ishlaydi. «Xatoni teskari tarqatish» — avtomatik differensiallashning neyron tarmoqqa qo‘llangan teskari rejimi. $\mathbb{R}^n \to \mathbb{R}^m$ funksiyaning hosilalar matritsasini (yakobianni) <a data-lesson="8.2"></a> da ko‘rib chiqamiz.</p>
+  <details class="deeper">
+    <summary>Nega bu simvolik differensiallash emas</summary>
+    <div class="deeper-body">
+      <p>Simvolik usul hosilaning <em>formulasini</em> quradi, keyin sonlarni qo‘yadi. Avtomatik differensiallash hech qayerda formula qurmaydi: u darhol <em>sonlarni</em> graf bo‘ylab olib boradi. Shuning uchun takrorlanadigan bo‘laklar bir marta hisoblanadi (ular grafning tugunlari), dasturdagi shartlar va sikllar esa xalaqit bermaydi: graf dastur berilgan kirishlarda amalda nimani hisoblaganiga qarab quriladi. Bu ayirmali hosila ham emas: hech qanday $h$ yo‘q, javob yaxlitlash xatolarigacha aniq.</p>
+    </div>
+  </details>
+</section>
+
+<section id="code">
+  <h2>Kodda: teskari rejim 30 qatorda</h2>
+  <p>Quyida Python’da to‘liq teskari rejim. Har bir son o‘z «ota-onalari»ni va mahalliy hosilalarni eslab qoladi; <code>backward</code> tugunlarni topologik tartiblaydi va chiqishdan kirishlarga boradi. PyTorch va JAX ham shunday tuzilgan, faqat sonlar o‘rniga vektorlar bilan.</p>
+  <pre><code class="language-python">import math
+
+class Value:
+    """Qanday olinganini eslab qoladigan son."""
+    def __init__(self, val, parents=(), local=()):
+        self.val = val          # qiymat (to‘g‘ri o‘tish)
+        self.parents = parents  # tugun kirishlari
+        self.local = local      # mahalliy hosilalar ∂self/∂parent
+        self.adj = 0.0          # qo‘shma ∂f/∂self
+
+    def __add__(self, other):
+        return Value(self.val + other.val, (self, other), (1.0, 1.0))
+
+    def __mul__(self, other):
+        return Value(self.val * other.val, (self, other), (other.val, self.val))
+
+    def sigmoid(self):
+        s = 1 / (1 + math.exp(-self.val))
+        return Value(s, (self,), (s * (1 - s),))
+
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):                      # topologik tartib
+            if id(v) not in seen:
+                seen.add(id(v))
+                for p in v.parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.adj = 1.0                     # boshlang‘ich qiymat: ∂f/∂f = 1
+        for v in reversed(order):          # chiqishdan kirishlarga
+            for p, d in zip(v.parents, v.local):
+                p.adj += v.adj * d         # yo‘l hissasi; tarmoqlanishda — yig‘indi
+
+x, y = Value(2.0), Value(3.0)
+f = x * y + x * x
+f.backward()
+print(f.val, x.adj, y.adj)   # 10.0 7.0 2.0</code></pre>
+  <p><code>p.adj += v.adj * d</code> qatori — bu <a class="eq-ref" href="#eq-rec"></a> formula. <code>+=</code> belgisi muhim: misolda $x$ ikki tugunning kirishi va faqat hissalar yig‘indisi $7$ ni beradi.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Qo‘shish o‘rniga ustidan yozish">
+    <p>Agar kirish bir necha tugunda ishlatilsa, uning qo‘shmasi hissalar yig‘indisi. <code>+=</code> o‘rniga <code>=</code> bilan o‘zlashtirish faqat oxirgi yo‘lni qoldiradi (5-masala).</p>
+  </div>
+  <div class="env warn" data-label="Yuqoridagi qo‘shmaga ko‘paytirishni unutish">
+    <p>$\bar v = \bar c \cdot \frac{\partial c}{\partial v}$, $\frac{\partial c}{\partial v}$ emas. Mahalliy hosila — bitta qirraning «kursi» xolos; $\bar c$ siz $c$ tugundan keyin bo‘ladigan hamma narsa yo‘qoladi.</p>
+  </div>
+  <div class="env warn" data-label="Birdan boshlamaslik">
+    <p>Boshlang‘ich qiymat — $\bar f = 1$, chunki $\frac{\partial f}{\partial f} = 1$. $\bar f = 0$ bilan barcha qo‘shmalar nol bo‘lib chiqadi.</p>
+  </div>
+  <div class="env warn" data-label="Mahalliy hosilalarni noto‘g‘ri nuqtada olish">
+    <p>Mahalliy hosilalar to‘g‘ri o‘tish qiymatlarida olinadi. Agar to‘g‘ri va teskari o‘tish orasida parametrlar allaqachon o‘zgartirilgan bo‘lsa (masalan, tushish qadami qilingan), gradiyent boshqa nuqta uchun hisoblanib qoladi.</p>
+  </div>
+</section>
+
+<section id="drill">
+  <h2>Mashq</h2>
+  <p>Trenajor butun sonli tasodifiy graf quradi. Tugun qiymatlari berilgan; barcha tugunlarning qo‘shmalarini toping. Maslahat navbatdagi tugun uchun <a class="eq-ref" href="#eq-rec"></a> formulani ochadi, javob noto‘g‘ri bo‘lsa, trenajor odatiy sababni — yo‘qolgan yo‘l yoki unutilgan yuqoridagi qo‘shmani aytadi.</p>
+  <div data-widget="bp-drill" data-config='{"mode":"graph"}'>
+    <p class="figcaption">Har bir «Yangi misol» — yangi graf. Javoblar butun sonlarda kiritiladi; maydonda Enter — tekshirish.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="birinchi teskari o‘tish">
+    <p>$x = 2$, $y = -1$, $z = 4$ da $f(x, y, z) = (x + y)\,z$ uchun to‘g‘ri va teskari o‘tishni bajarib, $\nabla f$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>To‘g‘ri o‘tish: $q = x + y = 1$, $f = q z = 4$.</p>
+      <p>Teskari: $\bar f = 1$; ko‘paytirish o‘rnini almashtiradi: $\bar q = \bar f \cdot z = 4$, $\bar z = \bar f \cdot q = 1$; qo‘shish tarqatadi: $\bar x = \bar y = \bar q = 4$. Demak, $\nabla f = (4; 4; 1)$. Tekshirish: $\frac{\partial f}{\partial x} = z = 4$, $\frac{\partial f}{\partial z} = x + y = 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="tarmoqlanish">
+    <p>$f(x, y) = x^2 y + y$ funksiya grafini qurib, teskari o‘tish bilan $\nabla f(1; 2)$ ni toping. Ikki yo‘l uchrashadigan tugunni ko‘rsating.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Tugunlar: $a = x^2$, $b = a \cdot y$, $f = b + y$. To‘g‘ri o‘tish: $a = 1$, $b = 2$, $f = 4$.</p>
+      <p>Teskari: $\bar f = 1$; $\bar b = 1$; $\bar a = \bar b \cdot y = 2$; $\bar x = \bar a \cdot 2x = 4$. $y$ kirish — tarmoqlanish: u $b$ ga ham, $f$ ga ham boradi, shuning uchun $\bar y = \bar b \cdot a + \bar f \cdot 1 = 1 + 1 = 2$.</p>
+      <p>Tekshirish: $\frac{\partial f}{\partial x} = 2xy = 4$, $\frac{\partial f}{\partial y} = x^2 + 1 = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="tanh li neyron">
+    <p>$L = \tfrac12 (a - y)^2$ yo‘qotishli $a = \tanh(wx + b)$ neyron. Teskari o‘tish bilan $\frac{\partial L}{\partial w}$ va $\frac{\partial L}{\partial b}$ ni umumiy ko‘rinishda chiqaring va $w = b = 0$, $x = 2$, $y = 1$ da hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\bar L = 1$, $\bar a = a - y$, $\bar z = \bar a \cdot (1 - a^2)$ (chunki $\tanh' = 1 - \tanh^2$), $\bar w = \bar z \cdot x$, $\bar b = \bar z$. Jami $\frac{\partial L}{\partial w} = (a - y)(1 - a^2)\,x$, $\frac{\partial L}{\partial b} = (a - y)(1 - a^2)$.</p>
+      <p>$w = b = 0$ da: $z = 0$, $a = 0$, shuning uchun $\frac{\partial L}{\partial w} = (0 - 1)\cdot 1 \cdot 2 = -2$, $\frac{\partial L}{\partial b} = -1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="qaysi rejimni tanlash kerak">
+    <p>$f: \mathbb{R}^{1000} \to \mathbb{R}^{3}$ funksiyaning barcha xususiy hosilalarini topish uchun to‘g‘ri va teskari rejimning nechta o‘tishi kerak? $g: \mathbb{R}^{3} \to \mathbb{R}^{1000}$ funksiyaniki-chi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>To‘g‘ri rejim bitta o‘tishda barcha chiqishlarning bitta kirish bo‘yicha hosilalarini, teskari rejim — bitta chiqishning barcha kirishlar bo‘yicha hosilalarini beradi. $f$ uchun: to‘g‘ri — $1000$ o‘tish, teskari — $3$. $g$ uchun aksincha: to‘g‘ri — $3$, teskari — $1000$. Rejim «kirishlar» va «chiqishlar» sonlarining kichigiga qarab tanlanadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="koddagi xato">
+    <p>«Kodda» bo‘limidagi dasturda <code>p.adj += v.adj * d</code> qatori <code>p.adj = v.adj * d</code> ga almashtirildi. $x = 2$, $y = 3$ da $f = xy + x^2$ uchun dastur nimani chiqaradi? Teskari o‘tish haqidagi teoremadan <a class="eq-ref" href="#eq-paths"></a> formulani keltirib chiqaring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><code>visit</code> dan keyingi tugunlar tartibi: $x, y, a = xy, b = x \cdot x, f$; teskari o‘tish $f, b, a, y, x$ tartibida boradi. $b$ tugun ikki marta $\bar x = 1 \cdot 2 = 2$ ni o‘zlashtiradi; keyin $a$ tugun $\bar x = 1 \cdot 3 = 3$ ni o‘zlashtiradi. Dastur <code>10.0 3.0 2.0</code> ni chiqaradi: $7$ o‘rniga oxirgi ishlangan yo‘lning hissasi qoldi.</p>
+      <p>Yo‘llar bo‘yicha yig‘indi: <a class="eq-ref" href="#eq-rec"></a> ga har bir iste’molchi $\bar v_j$ uchun uning o‘z <a class="eq-ref" href="#eq-rec"></a> yoyilmasini qo‘yamiz va hokazo $\bar v_N = 1$ gacha. Har bir ochish yo‘lga bitta qirra qo‘shadi va uning mahalliy hosilasiga ko‘paytiradi; yo‘l chiqishga yetguncha ochish mumkin. Natijada $\bar v_i$ — $v_i$ dan $v_N$ gacha barcha yo‘llar bo‘yicha mahalliy hosilalar ko‘paytmalarining yig‘indisi. $v_i = x_k$ uchun bu <a class="eq-ref" href="#eq-paths"></a>.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Hisoblash grafi funksiyani elementar amallarga ajratadi; to‘g‘ri o‘tish tugunlarni topologik tartibda hisoblaydi va mahalliy hosilalarni eslab qoladi.</li>
+      <li>Chiqishning kirish bo‘yicha hosilasi — yo‘llar bo‘yicha mahalliy hosilalar ko‘paytmalarining yig‘indisi; tarmoqlanishda hissalar qo‘shiladi.</li>
+      <li>Qo‘shma $\bar v = \partial f/\partial v$ orqaga hisoblanadi: $\bar f = 1$, $\bar v_i = \sum_{i \to j} \bar v_j\, \partial \varphi_j/\partial v_i$. Kirishlar uchun bu gradiyentning o‘zi.</li>
+      <li>Teskari o‘tish taxminan bitta to‘g‘ri o‘tish turadi — kirishlar soniga bog‘liq bo‘lmagan holda (arzon gradiyent tamoyili), lekin tugun qiymatlarini saqlashni talab qiladi.</li>
+      <li>Shablonlar: qo‘shish tarqatadi, ko‘paytirish o‘rnini almashtiradi, $\max$ va ReLU yo‘naltiradi, tarmoqlanish qo‘shadi.</li>
+      <li>To‘g‘ri rejim — bitta o‘tishda bitta kirish bo‘yicha hosilalar, teskari rejim — bitta chiqishning barcha kirishlar bo‘yicha hosilalari; yo‘qotish funksiyasi uchun teskari rejim kerak.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Teskari o‘tish boshida chiqishning qo‘shmasi $\\bar f$ nimaga teng?", "options": ["$1$", "$0$", "$f$", "yo‘qotish funksiyasining qiymatiga"], "answer": 0, "explain": "$\\bar f = \\partial f/\\partial f = 1$ — teskari o‘tishning boshlang‘ich qiymati."},
+  {"q": "$f = xy + x^2$ grafida $x$ kirish ikki tugunga boradi. $\\bar x$ ni qanday olish kerak?", "options": ["ikkala yo‘l hissasini qo‘shish", "oxirgi yo‘l hissasini olish", "yo‘llar hissalarini ko‘paytirish", "hissalarning kattasini olish"], "answer": 0, "explain": "Teskari o‘tish haqidagi teoremaga ko‘ra qo‘shma — iste’molchilar bo‘yicha yig‘indi: $\\bar x = \\bar a \\cdot y + \\bar b \\cdot 2x$."},
+  {"q": "$v = a \\cdot b$ tugun, $a = 2$, $b = 5$, $\\bar v = 3$. $\\bar a$ nimaga teng?", "options": ["$15$", "$6$", "$5$", "$3$"], "answer": 0, "explain": "Ko‘paytirish o‘rnini almashtiradi: $\\bar a = \\bar v \\cdot b = 3 \\cdot 5 = 15$."},
+  {"q": "Yo‘qotish funksiyasining $10^6$ ta parametr bo‘yicha gradiyentini topish uchun nechta teskari o‘tish kerak?", "options": ["bitta", "$10^6$", "$10^6 + 1$", "tarmoq chuqurligiga bog‘liq"], "answer": 0, "explain": "Yo‘qotish funksiyasining chiqishi bitta, shuning uchun bitta teskari o‘tish barcha parametrlar bo‘yicha hosilalarni beradi."},
+  {"q": "Nega neyron tarmoqni o‘qitish uni qo‘llashdan ko‘ra ko‘proq xotira talab qiladi?", "options": ["teskari o‘tishga to‘g‘ri o‘tishning barcha tugun qiymatlari kerak", "gradiyent ikkilangan aniqlikda saqlanadi", "teskari o‘tish hosila formulasini quradi", "mahalliy hosilalar vaznlardan ko‘p joy egallaydi"], "answer": 0, "explain": "Mahalliy hosilalar to‘g‘ri o‘tish nuqtasida olinadi, shuning uchun tugun qiymatlarini (faollashtirishlarni) teskari o‘tishgacha saqlash kerak."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>
