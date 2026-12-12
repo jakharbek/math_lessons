@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uz" data-trainer="backprop">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: xatoni teskari tarqatish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Xatoni teskari tarqatish bo‘yicha mashq: hisoblash grafi bo‘yicha to‘g‘ri va teskari o‘tish, neyronni o‘qitish, chiziqli qatlam va ikki qatlamli tarmoq gradiyentlari, gradiyentni tekshirish. Masalalarni AI tuzadi, har bir sonni mashq tekshiradi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/plot3d.js,../../../assets/js/calc.js,../../../lessons/lesson_8_1/backprop.js,../../../trainers/backprop/bank.js,../../../trainers/backprop/bp.js,../../../trainers/backprop/views.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Xatoni teskari tarqatish</h1>
+  <p class="dek rise">VIII qismga mashq. Hisoblash grafidan oldinga va orqaga o‘ting, $\bar v = \sum \bar c\,\frac{\partial c}{\partial v}$ qo‘shmalarni hisoblang, neyronni $w_{t+1} = w_t + (-\eta\,\frac{\partial L}{\partial w})$ qadamlar bilan o‘qiting, qatlam va tarmoq gradiyentlarini toping hamda birovning gradiyentini markaziy ayirma bilan tekshiring. Har bir sonni mashq tekshiradi, yechilgan narsa esa darhol grafda paydo bo‘ladi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalarga buyurtma</h2>
+    <p>Daraja va formatlarni tanlang. So‘rov kursning AI-ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin unga istaklarni qo‘shish yoki butunlay qayta yozish mumkin. Kelgan har bir masalaning sonlarini mashq o‘zi qayta hisoblaydi: xatoli masala sizga yetib bormaydi.</p>
+    <div id="bp-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechish</h2>
+    <div id="bp-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: teskari o‘tish formulalari</h2>
+    <p><strong>To‘g‘ri o‘tish</strong> graf tugunlari qiymatlarini kirishlardan chiqishga qarab hisoblaydi. <strong>Teskari o‘tish</strong> chiqishdan kirishlarga qarab boradi va har bir $v$ tugun uchun qo‘shmani (adjoint) — chiqishning shu tugun bo‘yicha xususiy hosilasini topadi:</p>
+    <div class="eq nonum">$$\bar f = 1, \qquad \bar v = \frac{\partial f}{\partial v} = \sum_{c\ v\ \text{ni ishlatadi}} \bar c\,\frac{\partial c}{\partial v}.$$</div>
+    <p>Agar $v$ bir nechta tugunga kirsa (tarmoqlanish), barcha yo‘llar hissalari qo‘shiladi. Kirishlarning qo‘shmalari — funksiya gradiyenti.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>$c$ tugun</th><th>Mahalliy hosilalar</th><th>$\bar c$ bilan nima qiladi</th></tr></thead>
+        <tbody>
+          <tr><td>$a + b$</td><td>$1$ va $1$</td><td>ikkala kirishga o‘zgartirmay uzatadi</td></tr>
+          <tr><td>$a \cdot b$</td><td>$b$ va $a$</td><td>har bir kirishga boshqa kirishga ko‘paytirib beradi</td></tr>
+          <tr><td>$a^2$</td><td>$2a$</td><td>$2a$ marta kuchaytiradi</td></tr>
+          <tr><td>$\max(a, b)$</td><td>kattasiga $1$, kichigiga $0$</td><td>to‘liq kattaroq kirishga yo‘naltiradi</td></tr>
+          <tr><td>$\max(0, z)$ — ReLU</td><td>$[z &gt; 0]$</td><td>$z &gt; 0$ da o‘tkazadi, aks holda so‘ndiradi</td></tr>
+          <tr><td>$\sigma(z)$</td><td>$\sigma(z)\,(1 - \sigma(z))$</td><td>ko‘pi bilan $0{,}25$ ga ko‘paytiradi</td></tr>
+          <tr><td>$\tanh z$</td><td>$1 - \tanh^2 z$</td><td>ko‘pi bilan $1$ ga ko‘paytiradi</td></tr>
+          <tr><td>$e^{z}$, $\ln z$</td><td>$e^{z}$ va $\frac{1}{z}$</td><td>tugun qiymatiga yoki $1/z$ ga ko‘paytiradi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Bitta neyron</strong>: $z = wx + b$, $a = \varphi(z)$, yo‘qotish $L$. Neyron xatosi $\delta = \frac{\partial L}{\partial z} = \frac{\partial L}{\partial a}\,\varphi'(z)$, gradiyentlar $\frac{\partial L}{\partial w} = \delta\,x$, $\frac{\partial L}{\partial b} = \delta$. $L = \frac12(a - y)^2$ uchun hosila $\frac{\partial L}{\partial a} = a - y$; kross-entropiyali sigmoida uchun $\delta = a - y$. Tushish qadami parametrga o‘z ishorasi bilan siljishni qo‘shadi:</p>
+    <div class="eq nonum">$$w_{t+1} = w_t + \Bigl(-\eta\,\frac{\partial L}{\partial w}\Bigr), \qquad b_{t+1} = b_t + \Bigl(-\eta\,\frac{\partial L}{\partial b}\Bigr).$$</div>
+    <p><strong>Chiziqli qatlam</strong> $z = Wx + b$: agar yuqoridan $\bar z = \frac{\partial L}{\partial z}$ kelgan bo‘lsa (yoki $\bar a$, unda $\bar z = \bar a \odot \varphi'(z)$), u holda</p>
+    <div class="eq nonum">$$\bar W = \bar z\,x^{\mathsf T}, \qquad \bar b = \bar z, \qquad \bar x = W^{\mathsf T}\bar z.$$</div>
+    <p>$\bar W$ shakli doim $W$ shakli bilan bir xil. <strong>Ikki qatlamli tarmoq</strong> — o‘sha formulalar ikki marta (teskari tarqatishning to‘rt tenglamasi):</p>
+    <div class="eq nonum">$$\delta^2 = \frac{\partial L}{\partial z^2}, \qquad \delta^1 = (W^2)^{\mathsf T}\delta^2 \odot \varphi'(z^1), \qquad \frac{\partial L}{\partial W^l} = \delta^l\,(a^{l-1})^{\mathsf T}, \qquad \frac{\partial L}{\partial b^l} = \delta^l.$$</div>
+    <p>$L = \frac12\|z^2 - y\|^2$ li chiziqli chiqish uchun chiqish xatosi $\delta^2 = z^2 - y$, kross-entropiyali softmax uchun $\delta^2 = p - y$.</p>
+    <p><strong>Gradiyentni tekshirish</strong>: markaziy ayirma va nisbiy xato</p>
+    <div class="eq nonum">$$\hat g = \frac{f(\theta + h) - f(\theta - h)}{2h}, \qquad r = \frac{|g - \hat g|}{\max(|g|,\ |\hat g|)}.$$</div>
+    <p>Markaziy ayirma xatoligi $h^2$ tartibida: $h = 0{,}01$ da to‘g‘ri gradiyentning $r$ i taxminan $10^{-3}$ dan oshmaydi, teskari o‘tishdagi xato esa o‘ndan bir va undan katta tartibdagi $r$ beradi. Ko‘p uchraydigan xatolar — adashgan ishora, tarmoqlanishda qo‘shilish o‘rniga yozib qo‘yilgan hissa va tushib qolgan mahalliy hosila.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, <code>2^10</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. Javob aniq yoki yozilgan yaxlitlash aniqligida tekshiriladi: mingdan birgacha yaxlitlagan bo‘lsangiz, mashq mingdan birgacha solishtiradi. Keyingi maydonlarda esa u yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi — yaxlitlash xatosi keyinga o‘tmaydi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin. Qadam maydonlari ustida «Javob uchun nomlar» qatori bor: shart, oldingi qadamlar va yuqoridagi maydonlar sonlari, masalan <code>x</code>, <code>w0</code>, <code>eta</code> (yoki <code>η</code>), $\bar a$ uchun <code>abar</code>, $\frac{\partial f}{\partial a}$ uchun <code>dfda</code>, $\delta_0$ uchun <code>d0</code>, $W^2_{11}$ uchun <code>W2_11</code>. <code>abar*dadx + bbar*dbdx</code> yoki <code>w0 + (-eta*gw0)</code> deb yozing — mashq sonlarni qo‘yadi, qo‘yilishi va natijani darhol ko‘rsatadi va tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi — klaviatura, qoralamalar, shu sonlardagi qiymat. Yechimni aylantirayotganingizda masala sharti sarlavha ostida mahkamlangan turadi: ustiga bosish (yoki Alt+U) uni to‘liq ochadi, to‘g‘nog‘ich mahkamlashni o‘chiradi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Mashq qanday ishlaydi</h2>
+    <ul>
+      <li><strong>Besh format</strong>, VIII qism darslaridagidek: hisoblash grafi; neyronni o‘qitish; chiziqli qatlam; ikki qatlamli tarmoq; gradiyentni tekshirish. Daraja tuzilishni belgilaydi: butun sonlar yig‘indisi va ko‘paytmasidan softmax li tarmoq va birovning teskari o‘tishidagi xatoni topishgacha.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa mashq hisoblaydi.</strong> AI graf, neyron, qatlam yoki tarmoq va o‘z javoblarini yuboradi; mashq to‘g‘ri va teskari o‘tishni o‘zi bajaradi, ularni AI javoblari bilan solishtiradi, xatoli masala esa tuzatishga qaytariladi yoki tashlab yuboriladi.</li>
+      <li><strong>Yechish — qadamma-qadam.</strong> «Batafsil» rejimida har bir oraliq sonni topasiz: qirralardagi mahalliy hosilalar, $\varphi'(z)$, parametrlar siljishi; «Qisqa» rejimida — faqat qiymatlar, qo‘shmalar, gradiyentlar va yangi parametrlar. Mashq odatiy xatolarni taniydi: ikki yo‘ldan faqat bittasi hisobga olingan, aktivatsiya hosilasi unutilgan, ishora adashgan, $W^{\mathsf T}\bar z$ o‘rniga $W\bar z$, gradiyentga qarshi emas, u bo‘ylab qadam. Son noto‘g‘ri bo‘lsa va xato tanilmasa, mashq nimani tekshirish kerakligini va son qayerdan kelishini aytadi — sonning o‘zini aytmaydi.</li>
+      <li><strong>Rasm siz allaqachon hisoblagan narsani ko‘rsatadi:</strong> qiymatlar va qo‘shmalar bilan graf, qatlam yoki tarmoq sxemasi, qiyaligi topilgan hosila bo‘lgan urinmali funksiya kesimi, sath chiziqlari va sirt bo‘ylab o‘qitish yo‘li, $\bar W = \bar z\,x^{\mathsf T}$ matritsa. Har bir yechilgan qadamni tahlili bilan qayta ko‘rish mumkin.</li>
+      <li><strong>Maslahatlar asta-sekin ochiladi:</strong> avval nima qilish kerakligi, keyin o‘sha formula masala sonlari bilan, lekin natijasiz. Har bir masala boshida dars bo‘limiga havolali «Qanday yechiladi» eslatmasi bor, yechilgan qadam tahlili esa sonlar ma’nosini tushuntiradi. Maslahat va ko‘rsatilgan javoblarsiz masala uchta yulduz beradi. Ustoz masalani va sonlaringizni ko‘radi va bitta keyingi qadam bilan yordam beradi.</li>
+      <li><strong>Har bir maydonda uchta belgi bor.</strong> «?» ma’lumotnomani ochadi: bu qanday son, formula, uni qanday hisoblash, yechilgan misol va shu masala nomlari orqali yozuv. Chat belgisi ustozdan aynan shu maydon haqida so‘raydi, ko‘z esa faqat shu maydon javobini ko‘rsatadi. Qadamning ko‘rsatilgan javobini «O‘zim yechaman» tugmasi bilan olib tashlash mumkin.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin:</strong> neyron va tarmoqda «Keyingi qadamni yaratish» tugmasi yana bitta o‘qitish qadamini qo‘shadi — teskari o‘tish, parametrlar siljishi va undan keyingi to‘g‘ri o‘tish. U xuddi shunday tekshiriladi, yulduzlarga ta’sir qilmaydi.</li>
+      <li><strong>AI serversiz</strong> uch darajadagi 27 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi.</li>
+      <li>Masalalar va yechish jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

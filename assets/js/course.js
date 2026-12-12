@@ -2000,6 +2000,16 @@
         uz: 'Tushish qadamlari qo‘lda, qadamni tanlash va yaqinlashish tezligi, og‘ir sharcha va Nesterov usuli, Armixo qoidasi: masalalarni AI tuzadi, har bir sonni mashq tekshiradi, yechilgan qadamlar rasmda ko‘rinadi.',
       },
     },
+    {
+      // часть VIII: показан под уроком 8.1 и под уроками 8.2–8.4 (also)
+      id: 'backprop', folder: 'backprop', lesson: '8.1', also: ['8.2', '8.3', '8.4'], mark: '∂',
+      title: { ru: 'Тренажёр: обратное распространение ошибки', en: 'Practice: backpropagation', uz: 'Mashq: xatoni teskari tarqatish' },
+      summary: {
+        ru: 'Прямой и обратный проход по вычислительному графу, обучение нейрона, градиенты линейного слоя и сети из двух слоёв, проверка градиента: задачи составляет ИИ, каждое число проверяет тренажёр, решённое видно на графе и поверхности.',
+        en: 'Forward and backward passes through a computational graph, training a neuron, the gradients of a linear layer and of a two-layer network, gradient checking: the AI writes the problems, the trainer checks every number, and what you solved appears on the graph and the surface.',
+        uz: 'Hisoblash grafi bo‘yicha to‘g‘ri va teskari o‘tish, neyronni o‘qitish, chiziqli qatlam va ikki qatlamli tarmoq gradiyentlari, gradiyentni tekshirish: masalalarni AI tuzadi, har bir sonni mashq tekshiradi, yechilganlar graf va sirtda ko‘rinadi.',
+      },
+    },
   ];
   const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
   const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));
