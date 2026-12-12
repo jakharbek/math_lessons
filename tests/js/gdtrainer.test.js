@@ -630,9 +630,10 @@ test('запись поля через имена (exprFor): есть у каж�
   assert.ok(n > 100);
   for (const r of ['g', 's', 'v', 'y', 'x', 'f', 'rho', 'peta', 'pbeta', 'kappa', 'etaMax', 'eta1', 'etaOpt', 'q', 'qOpt', 'ag', 'g2', 'f0', 'th', 'fa']) assert.ok(roles.has(r), 'нет записи у роли ' + r);
   const p = bank('shifted');
-  assert.deepEqual(G.exprFor(p, 'it0', 'x0_0'), { src: 'x0 + s0', tex: 'x_{0} + s_{0}', texEn: 'x_{0} + s_{0}' });
+  const ex0 = G.exprFor(p, 'it0', 'x0_0');
+  assert.deepEqual([ex0.src, ex0.tex, ex0.texEn], ['x0 + s0', 'x_{0} + s_{0}', 'x_{0} + s_{0}']);
   // «Кратко»: полей градиента и сдвига нет — запись через формулу производной в точке
-  assert.match(G.exprFor(p, 'it0', 'x0_0', 'free').src, /^x0 - eta\*\(.*x0.*\)$/);
+  assert.match(G.exprFor(p, 'it0', 'x0_0', 'free').src, /^x0 \+ \(-eta\*\(.*x0.*\)\)$/);
 });
 
 test('справка поля: у каждого поля набора на трёх языках — смысл, формула, порядок, пример; без ответа шага', () => {
@@ -660,6 +661,12 @@ test('справка поля: у каждого поля набора на тр
   const step = G.plan(nag, 'guided', 'ru').find((s) => s.t === 0);
   assert.equal(G.fieldHelp(nag, step.key, step.fields.find((f) => f.role === 'g').key).key, 'g_nag');
   assert.equal(G.fieldHelp(nag, step.key, step.fields.find((f) => f.role === 'x').key).key, 'x_nag');
+  // знаки однозначны: сдвиг прибавляется со своим знаком, поле сдвига раскрыто — x₁ = x₀ + s₀ = x₀ + (−η f′(x₀))
+  const sh = bank('shifted');
+  const hx = G.fieldHelp(sh, 'it0', 'x0_0');
+  assert.equal(hx.here.tex, 'x_{0} + s_{0}');
+  assert.equal(hx.here.open, "x_{0} + \\bigl(-\\eta\\,f'(x_{0})\\bigr)");
+  for (const L of LANGS) for (const k of ['x', 'x_hb', 'x_nag', 'ax']) assert.ok(!/ - \\eta/.test(G.FHELP[L][k].rule), L + ' ' + k + ': ' + G.FHELP[L][k].rule);
   // пока формула производной не найдена, справка градиента её не выдаёт
   const fp = G.bankProblems('ru').find((x) => x.formula && x.kind === 'steps');
   const it0 = G.plan(fp, 'guided', 'ru').find((s) => s.key === 'it0');
