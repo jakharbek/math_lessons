@@ -1176,6 +1176,12 @@
     if (views) views.update(steps[0].key);
   }
 
+  /** Цепочка равенств «a = b = c» — столбиком (aligned): длинная строка не уходит за край окна. */
+  const chainTex = (tex) => {
+    const parts = String(tex).split(' = ');
+    if (parts.length < 3) return tex;
+    return '\\begin{aligned} ' + parts[0] + ' &= ' + parts.slice(1).join(' \\\\ &= ') + ' \\end{aligned}';
+  };
   /** Окно справки поля: что это, формула, как считать, разобранный пример, запись через имена этой задачи, частая ошибка. */
   function openFieldHelp(p, step, f, m) {
     const h = G.fieldHelp(p, step.key, f.key, lang, m, p.st);
@@ -1189,9 +1195,9 @@
       sec(T.hWhat, mathText('p', null, h.what)),
       sec(T.hRule, texNode(h.rule, true)),
       sec(T.hHow, H('ol', null, h.how.map((x) => mathText('li', null, x)))),
-      sec(T.hEx, mathText('p', { class: 'gd-help-in' }, T.hExIn + ' ' + h.exIn + '.'), H('div', { class: 'gd-help-ex' }, h.ex.map((x) => texNode(x, true)))),
+      sec(T.hEx, mathText('p', { class: 'gd-help-in' }, T.hExIn + ' ' + h.exIn + '.'), H('div', { class: 'gd-help-ex' }, h.ex.map((x) => texNode(chainTex(x), true)))),
     ];
-    if (h.here) parts.push(sec(T.hHere, texNode(h.here.lhs + ' = ' + h.here.tex, true), H('p', { class: 'gd-help-note' }, T.hHereNote)));
+    if (h.here) parts.push(sec(T.hHere, texNode(chainTex(h.here.lhs + ' = ' + h.here.tex + (h.here.open ? ' = ' + h.here.open : '')), true), H('p', { class: 'gd-help-note' }, T.hHereNote)));
     if (h.err) parts.push(H('div', { class: 'gd-help-err' }, icon('alert'), (() => { const e = H('p', null, H('b', null, T.hErr + '. '), h.err); MC.math.render(e); return e; })()));
     parts.push(H('div', { class: 'gd-help-acts' }, ask, close));
     const dlg = H('dialog', { class: 'tr-keys-dlg gd-help-dlg', 'aria-label': h.t }, parts.filter(Boolean));
