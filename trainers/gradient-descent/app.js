@@ -1,0 +1,1013 @@
+/* =====================================================================================
+ * Тренажёр «Градиентный спуск» — интерфейс страницы (MC.app.init). Логика и числа — gd.js (MC.gdTrainer._pure),
+ * встроенный набор — bank.js (MC.gdBank), рисунок — views.js (MC.gdViews).
+ *
+ *   Заказ    — уровень, форматы, число задач, пожелания; запрос можно переписать. ИИ присылает задачи по схеме SCHEMA,
+ *              тренажёр пересчитывает каждую (validate), ошибочные один раз уходят модели на исправление, остальные
+ *              отбрасываются. Без сервера — встроенный набор.
+ *   Задача   — условие, режим «Подробно | Кратко», рисунок, шаги по очереди: поля (число, формула или выбор),
+ *              «Проверить» (Enter), «Подсказка» (две по нарастающей), «Показать ответ», «Спросить наставника»;
+ *              решённый шаг — с разбором (explain) и на рисунке. Итог — звёзды, идея задачи, таблица шагов,
+ *              «Похожая задача», «Следующая», «Решить заново».
+ *   Хранение — mc:gd-trainer[:язык] (до 40 задач): условия задач (rawOf), ход решения st, заказ, настройки, счёт.
+ * ===================================================================================== */
+(function (root) {
+  'use strict';
+  const MC = root.MC;
+  const doc = root.document;
+  const H = (...a) => MC.h(...a);
+  const G = MC.gdTrainer._pure;
+  const icon = (n) => MC.ui.icon(n);
+  const lang = MC.lang || 'ru';
+  const ID = G.ID;
+  const MAX_PROBLEMS = 40;
+  const STORE_KEY = 'gd-trainer' + (lang === 'ru' ? '' : ':' + lang);
+  const LEVELS = [1, 2, 3];
+  const COUNTS = [1, 2, 3, 4, 5];
+
+  const UI = {
+    ru: {
+      lLevel: 'Уровень', lKinds: 'Форматы', lCount: 'Сколько задач', lWishes: 'Пожелания', lPrompt: 'Текст запроса к ИИ', lSystem: 'Системная инструкция (не меняется)',
+      wishesPh: 'Например: только функции потерь, шаг 0,1, побольше задач на расхождение…',
+      wishChips: ['функции потерь модели', 'задачи на расхождение', 'дробные шаги вроде 1/6', 'с точкой минимума не в нуле'],
+      promptHint: 'Запрос собран из настроек выше. Его можно дописать или переписать целиком — правила формата задач останутся прежними.',
+      promptEdited: 'Запрос изменён вручную: настройки выше на него больше не влияют.', promptRebuild: 'Собрать заново из настроек',
+      order: 'Заказать у ИИ', fromBank: 'Из встроенного набора', aiSettings: 'Настройки ИИ',
+      orderMore: 'Ещё задачи', orderBank: 'Из набора', orderEdit: 'Настроить заказ', orderFold: 'Свернуть',
+      orderSum: (n) => MC.util.plural(n, 'задача', 'задачи', 'задач'), customShort: 'свой запрос',
+      srvChecking: 'Проверяю ИИ-сервер…', srvOnline: 'ИИ-сервер на связи', srvOffline: 'ИИ-сервер не запущен — работает встроенный набор',
+      modelLine: (m) => 'модель: ' + m,
+      busyGen: 'ИИ составляет задачи…', busyCheck: 'Тренажёр пересчитывает задачи…', busyFix: (n) => 'Исправляю ' + MC.util.plural(n, 'задачу', 'задачи', 'задач') + ' с ошибками…', cancel: 'Отменить',
+      done: (n) => 'Готово: ' + MC.util.plural(n, 'новая задача', 'новые задачи', 'новых задач') + '.', dropped: (n) => ' Ещё ' + MC.util.plural(n, 'задачу', 'задачи', 'задач') + ' тренажёр отбросил: в них были ошибки.',
+      noneValid: 'ИИ прислал задачи с ошибками, и исправить их не удалось. Попробуйте ещё раз или возьмите задачи из встроенного набора.',
+      badJson: 'Ответ ИИ не похож на задачи (не JSON по схеме). Попробуйте ещё раз.', genFail: (m) => 'Не удалось получить задачи: ' + m, cancelled: 'Заказ отменён.',
+      offTitle: 'ИИ-сервер не отвечает', offText: 'Задачи по заказу составляет ИИ-наставник курса — Claude через claude-server на вашем компьютере. Пока он не запущен, можно решать задачи из встроенного набора.',
+      forbidden: 'Сервер запущен, но не разрешает запросы с этого сайта. Добавьте адрес сайта в CLAUDE_SERVER_ALLOWED_ORIGINS и перезапустите сервер.',
+      offHow: 'Как запустить', offBank: 'Взять из набора',
+      bankAdded: (n) => 'Добавлено из встроенного набора: ' + MC.util.plural(n, 'задача', 'задачи', 'задач') + '.', bankEmpty: 'Все подходящие задачи встроенного набора уже в списке. Закажите новые у ИИ или выберите другой уровень.',
+      empty: 'Задач пока нет. Закажите их выше — у ИИ или из встроенного набора.',
+      problem: (n) => 'Задача ' + n, level: (n) => 'уровень ' + n,
+      status: { new: 'новая', tried: 'в работе', solved: 'решена', shown: 'разобрана' },
+      stepSt: { locked: 'ждёт', active: 'сейчас', solved: 'решено', shown: 'показано' },
+      check: 'Проверить', hint: 'Подсказка', hintN: (a, b) => 'Подсказка ' + a + ' из ' + b, noHints: 'Подсказок больше нет', show: 'Показать ответ', ask: 'Спросить наставника',
+      showConfirm: 'Ответ показан — шаг засчитан как разобранный.', youTyped: 'Вы ввели:', value: '=',
+      lhsEq: ' =', choose: 'Выберите ответ', wrongTries: (n) => 'Ошибок в задаче: ' + n,
+      modeLabel: 'Как решать', next: 'Следующая задача', similar: 'Похожая задача', retry: 'Решить заново', remove: 'Убрать задачу', removed: 'Задача убрана.', undo: 'Отменить',
+      prev: 'Предыдущая', nextP: 'Следующая',
+      idea: 'Чему учит задача', table: 'Шаги и что было бы дальше', tT: '$t$', tP: 'точка', tF: 'значение', tG: '$\\|\\nabla f\\|$', later: 'дальше', theory: 'Сверка с теорией',
+      retried: 'Задача начата заново.', starsAria: (n) => n + ' из 3 звёзд',
+      statsLine: (s, st, n) => 'Решено задач: ' + s + ' · звёзд: ' + st + ' · в списке: ' + n,
+      kicker: 'Тренажёр', toLessons: 'уроки', label: (n, f) => 'Задача ' + n + ': ' + f,
+      askText: (step) => 'Помоги со шагом «' + step + '»: что сделать дальше? Не называй ответ сразу.',
+      askWhole: 'Объясни, как подступиться к этой задаче. Не называй ответ сразу.',
+      keysHint: 'Enter — проверить шаг, Alt+H — подсказка, Alt+, и Alt+. — соседняя задача.',
+      allDone: 'Все задачи в списке решены. Закажите новые.',
+    },
+    en: {
+      lLevel: 'Level', lKinds: 'Formats', lCount: 'How many problems', lWishes: 'Wishes', lPrompt: 'Request text for the AI', lSystem: 'System instruction (fixed)',
+      wishesPh: 'For example: only loss functions, step 0.1, more problems on divergence…',
+      wishChips: ['model loss functions', 'problems on divergence', 'fractional steps like 1/6', 'with the minimum away from zero'],
+      promptHint: 'The request is built from the settings above. You may extend it or rewrite it completely — the rules of the problem format stay the same.',
+      promptEdited: 'The request was edited by hand: the settings above no longer affect it.', promptRebuild: 'Rebuild from the settings',
+      order: 'Order from the AI', fromBank: 'From the built-in set', aiSettings: 'AI settings',
+      orderMore: 'More problems', orderBank: 'From the set', orderEdit: 'Adjust the order', orderFold: 'Collapse',
+      orderSum: (n) => n + ' problem' + (n === 1 ? '' : 's'), customShort: 'custom request',
+      srvChecking: 'Checking the AI server…', srvOnline: 'The AI server is online', srvOffline: 'The AI server is not running — the built-in set works',
+      modelLine: (m) => 'model: ' + m,
+      busyGen: 'The AI is writing problems…', busyCheck: 'The trainer is recomputing the problems…', busyFix: (n) => 'Fixing ' + n + ' problem' + (n === 1 ? '' : 's') + ' with errors…', cancel: 'Cancel',
+      done: (n) => 'Done: ' + n + ' new problem' + (n === 1 ? '' : 's') + '.', dropped: (n) => ' The trainer dropped ' + n + ' more problem' + (n === 1 ? '' : 's') + ': they had errors.',
+      noneValid: 'The AI sent problems with errors and they could not be fixed. Try again or take problems from the built-in set.',
+      badJson: 'The AI reply does not look like problems (not JSON per the schema). Try again.', genFail: (m) => 'Could not get problems: ' + m, cancelled: 'The order was cancelled.',
+      offTitle: 'The AI server does not respond', offText: 'Problems on order are written by the course’s AI tutor — Claude through claude-server on your computer. While it is not running, you can solve problems from the built-in set.',
+      forbidden: 'The server is running but does not allow requests from this site. Add the site address to CLAUDE_SERVER_ALLOWED_ORIGINS and restart the server.',
+      offHow: 'How to start it', offBank: 'Take from the set',
+      bankAdded: (n) => 'Added from the built-in set: ' + n + ' problem' + (n === 1 ? '' : 's') + '.', bankEmpty: 'All matching problems of the built-in set are already in the list. Order new ones from the AI or pick another level.',
+      empty: 'No problems yet. Order them above — from the AI or from the built-in set.',
+      problem: (n) => 'Problem ' + n, level: (n) => 'level ' + n,
+      status: { new: 'new', tried: 'in progress', solved: 'solved', shown: 'worked through' },
+      stepSt: { locked: 'waiting', active: 'now', solved: 'solved', shown: 'shown' },
+      check: 'Check', hint: 'Hint', hintN: (a, b) => 'Hint ' + a + ' of ' + b, noHints: 'No more hints', show: 'Show the answer', ask: 'Ask the tutor',
+      showConfirm: 'The answer is shown — the step counts as worked through.', youTyped: 'You entered:', value: '=',
+      lhsEq: ' =', choose: 'Choose an answer', wrongTries: (n) => 'Mistakes in the problem: ' + n,
+      modeLabel: 'How to solve', next: 'Next problem', similar: 'Similar problem', retry: 'Solve again', remove: 'Remove the problem', removed: 'The problem was removed.', undo: 'Undo',
+      prev: 'Previous', nextP: 'Next',
+      idea: 'What the problem teaches', table: 'The steps and what would come next', tT: '$t$', tP: 'point', tF: 'value', tG: '$\\|\\nabla f\\|$', later: 'later', theory: 'Check against the theory',
+      retried: 'The problem was restarted.', starsAria: (n) => n + ' of 3 stars',
+      statsLine: (s, st, n) => 'Problems solved: ' + s + ' · stars: ' + st + ' · in the list: ' + n,
+      kicker: 'Practice', toLessons: 'lessons', label: (n, f) => 'Problem ' + n + ': ' + f,
+      askText: (step) => 'Help me with the step “' + step + '”: what should I do next? Do not give the answer right away.',
+      askWhole: 'Explain how to approach this problem. Do not give the answer right away.',
+      keysHint: 'Enter — check the step, Alt+H — hint, Alt+, and Alt+. — neighbouring problem.',
+      allDone: 'All problems in the list are solved. Order new ones.',
+    },
+    uz: {
+      lLevel: 'Daraja', lKinds: 'Formatlar', lCount: 'Nechta masala', lWishes: 'Istaklar', lPrompt: 'AI ga so‘rov matni', lSystem: 'Tizim ko‘rsatmasi (o‘zgarmaydi)',
+      wishesPh: 'Masalan: faqat yo‘qotish funksiyalari, qadam 0,1, uzoqlashishga ko‘proq masalalar…',
+      wishChips: ['model yo‘qotish funksiyalari', 'uzoqlashishga masalalar', '1/6 kabi kasr qadamlar', 'minimumi noldan boshqa nuqtada'],
+      promptHint: 'So‘rov yuqoridagi sozlamalardan yig‘ilgan. Uni to‘ldirish yoki butunlay qayta yozish mumkin — masala formati qoidalari o‘zgarmaydi.',
+      promptEdited: 'So‘rov qo‘lda o‘zgartirildi: yuqoridagi sozlamalar endi unga ta’sir qilmaydi.', promptRebuild: 'Sozlamalardan qayta yig‘ish',
+      order: 'AI dan buyurtma', fromBank: 'Ichki to‘plamdan', aiSettings: 'AI sozlamalari',
+      orderMore: 'Yana masalalar', orderBank: 'To‘plamdan', orderEdit: 'Buyurtmani sozlash', orderFold: 'Yig‘ish',
+      orderSum: (n) => n + ' ta masala', customShort: 'o‘z so‘rovi',
+      srvChecking: 'AI serverini tekshiryapman…', srvOnline: 'AI server aloqada', srvOffline: 'AI server ishga tushmagan — ichki to‘plam ishlaydi',
+      modelLine: (m) => 'model: ' + m,
+      busyGen: 'AI masalalar tuzyapti…', busyCheck: 'Mashq masalalarni qayta hisoblayapti…', busyFix: (n) => 'Xatoli ' + n + ' ta masalani tuzatyapman…', cancel: 'Bekor qilish',
+      done: (n) => 'Tayyor: ' + n + ' ta yangi masala.', dropped: (n) => ' Yana ' + n + ' ta masalani mashq tashlab yubordi: ularda xato bor edi.',
+      noneValid: 'AI xatoli masalalar yubordi va ularni tuzatib bo‘lmadi. Yana urinib ko‘ring yoki ichki to‘plamdan oling.',
+      badJson: 'AI javobi masalalarga o‘xshamaydi (sxema bo‘yicha JSON emas). Yana urinib ko‘ring.', genFail: (m) => 'Masalalarni olib bo‘lmadi: ' + m, cancelled: 'Buyurtma bekor qilindi.',
+      offTitle: 'AI server javob bermayapti', offText: 'Buyurtma bo‘yicha masalalarni kursning AI-ustozi tuzadi — kompyuteringizdagi claude-server orqali Claude. U ishga tushmaguncha ichki to‘plamdagi masalalarni yechish mumkin.',
+      forbidden: 'Server ishlayapti, lekin bu saytdan so‘rovlarga ruxsat bermaydi. Sayt manzilini CLAUDE_SERVER_ALLOWED_ORIGINS ga qo‘shing va serverni qayta ishga tushiring.',
+      offHow: 'Qanday ishga tushiriladi', offBank: 'To‘plamdan olish',
+      bankAdded: (n) => 'Ichki to‘plamdan qo‘shildi: ' + n + ' ta masala.', bankEmpty: 'Ichki to‘plamning mos masalalari allaqachon ro‘yxatda. AI dan yangilarini buyurtma qiling yoki boshqa darajani tanlang.',
+      empty: 'Hozircha masala yo‘q. Ularni yuqorida buyurtma qiling — AI dan yoki ichki to‘plamdan.',
+      problem: (n) => n + '-masala', level: (n) => n + '-daraja',
+      status: { new: 'yangi', tried: 'jarayonda', solved: 'yechildi', shown: 'tahlil qilindi' },
+      stepSt: { locked: 'kutmoqda', active: 'hozir', solved: 'yechildi', shown: 'ko‘rsatildi' },
+      check: 'Tekshirish', hint: 'Maslahat', hintN: (a, b) => 'Maslahat ' + a + ' / ' + b, noHints: 'Boshqa maslahat yo‘q', show: 'Javobni ko‘rsatish', ask: 'Ustozdan so‘rash',
+      showConfirm: 'Javob ko‘rsatildi — qadam tahlil qilingan deb hisoblanadi.', youTyped: 'Siz kiritdingiz:', value: '=',
+      lhsEq: ' =', choose: 'Javobni tanlang', wrongTries: (n) => 'Masaladagi xatolar: ' + n,
+      modeLabel: 'Qanday yechish', next: 'Keyingi masala', similar: 'O‘xshash masala', retry: 'Qaytadan yechish', remove: 'Masalani olib tashlash', removed: 'Masala olib tashlandi.', undo: 'Bekor qilish',
+      prev: 'Oldingi', nextP: 'Keyingi',
+      idea: 'Masala nimaga o‘rgatadi', table: 'Qadamlar va keyin nima bo‘lardi', tT: '$t$', tP: 'nuqta', tF: 'qiymat', tG: '$\\|\\nabla f\\|$', later: 'keyin', theory: 'Nazariya bilan solishtirish',
+      retried: 'Masala qaytadan boshlandi.', starsAria: (n) => '3 dan ' + n + ' yulduz',
+      statsLine: (s, st, n) => 'Yechilgan masalalar: ' + s + ' · yulduzlar: ' + st + ' · ro‘yxatda: ' + n,
+      kicker: 'Mashq', toLessons: 'darslar', label: (n, f) => n + '-masala: ' + f,
+      askText: (step) => '«' + step + '» qadamida yordam ber: keyin nima qilish kerak? Javobni darhol aytma.',
+      askWhole: 'Bu masalaga qanday yondashishni tushuntir. Javobni darhol aytma.',
+      keysHint: 'Enter — qadamni tekshirish, Alt+H — maslahat, Alt+, va Alt+. — qo‘shni masala.',
+      allDone: 'Ro‘yxatdagi barcha masalalar yechildi. Yangilarini buyurtma qiling.',
+    },
+  };
+  const T = UI[lang] || UI.ru;
+  const L = G.STR[lang] || G.STR.ru;
+
+  /* ================================ хранение ================================ */
+  const blankStats = () => ({ solved: 0, stars: 0, shown: 0 });
+  const cleanOrder = (o) => {
+    const d = G.DEFAULT_ORDER;
+    o = o && typeof o === 'object' ? o : {};
+    const kinds = Array.isArray(o.kinds) ? o.kinds.filter((k) => G.KINDS.includes(k)) : [];
+    return {
+      level: LEVELS.includes(o.level) ? o.level : d.level,
+      kinds: kinds.length ? kinds : d.kinds.slice(),
+      count: COUNTS.includes(o.count) ? o.count : d.count,
+      wishes: typeof o.wishes === 'string' ? o.wishes.slice(0, 1500) : '',
+      custom: typeof o.custom === 'string' ? o.custom.slice(0, 6000) : null,
+    };
+  };
+  /** Ход решения из хранилища — недоверенные данные: только ожидаемые поля и типы. */
+  const cleanSt = (st) => {
+    const s = st && typeof st === 'object' ? st : {};
+    const out = { in: {}, ok: {}, h: {}, w: Math.max(0, Math.min(999, Math.floor(Number(s.w) || 0))), counted: !!s.counted };
+    for (const [k, v] of Object.entries(s.in || {})) if (/^[\w]{1,16}$/.test(k) && typeof v === 'string') out.in[k] = v.slice(0, 120);
+    for (const [k, v] of Object.entries(s.ok || {})) if (/^[\w]{1,16}$/.test(k) && (v === 1 || v === 2)) out.ok[k] = v;
+    for (const [k, v] of Object.entries(s.h || {})) if (/^[\w]{1,16}$/.test(k)) out.h[k] = Math.max(0, Math.min(2, Math.floor(Number(v) || 0)));
+    return out;
+  };
+  const bank = () => G.bankProblems(lang);
+  function load() {
+    const raw = MC.storage.get(STORE_KEY, null) || {};
+    const problems = [];
+    const bankByKey = {};
+    bank().forEach((p) => (bankByKey[p.key] = p));
+    for (const it of Array.isArray(raw.problems) ? raw.problems.slice(-MAX_PROBLEMS) : []) {
+      if (!it || typeof it !== 'object' || typeof it.id !== 'string') continue;
+      let p = null;
+      if (it.source === 'bank' && bankByKey[it.key]) p = Object.assign({}, bankByKey[it.key]);
+      else if (it.raw) {
+        const r = G.validate(it.raw, lang, { id: it.id, source: 'ai' });
+        if (r.ok) p = r.problem;
+      }
+      if (!p) continue;
+      p.id = it.id;
+      p.st = cleanSt(it.st);
+      p.batch = typeof it.batch === 'string' ? it.batch : '';
+      p.at = Number(it.at) || 0;
+      problems.push(p);
+    }
+    const prefs = raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {};
+    const stats = Object.assign(blankStats(), raw.stats && typeof raw.stats === 'object' ? raw.stats : {});
+    for (const k of Object.keys(blankStats())) stats[k] = Math.max(0, Math.floor(Number(stats[k]) || 0));
+    return {
+      problems,
+      cur: problems.some((p) => p.id === raw.cur) ? raw.cur : problems.length ? problems[problems.length - 1].id : null,
+      order: cleanOrder(raw.order),
+      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', orderOpen: !!prefs.orderOpen },
+      stats,
+    };
+  }
+  const store = load();
+  let saveTimer = 0;
+  function save(now) {
+    clearTimeout(saveTimer);
+    const run = () => MC.storage.set(STORE_KEY, {
+      v: 1,
+      problems: store.problems.map((p) => ({ id: p.id, key: p.key, source: p.source, raw: p.source === 'bank' ? null : G.rawOf(p), st: p.st, batch: p.batch, at: p.at })),
+      cur: store.cur, order: store.order, prefs: store.prefs, stats: store.stats,
+    });
+    if (now) run();
+    else saveTimer = setTimeout(run, 250);
+  }
+  root.addEventListener('pagehide', () => save(true));
+
+  const ui = {};
+  const state = { busy: false, abort: null, online: null, forbidden: false, undo: null };
+  const cur = () => store.problems.find((p) => p.id === store.cur) || null;
+  const curIndex = () => store.problems.findIndex((p) => p.id === store.cur);
+  const mode = () => store.prefs.mode;
+  const modeOf = (p) => (G.hasModes(p) ? mode() : 'guided');
+
+  function mathText(tag, attrs, text) {
+    const el = H(tag, attrs, text);
+    MC.math.render(el);
+    return el;
+  }
+  const texNode = (tex, display) => {
+    const el = H(display ? 'div' : 'span', { class: display ? 'tr-display' : null });
+    MC.math.set(el, tex, display);
+    return el;
+  };
+  const mdNode = (text, cls) => {
+    const el = MC.md ? MC.md.toElement(text) : H('div', null, text);
+    el.classList.add('gd-md');
+    if (cls) el.classList.add(cls);
+    MC.math.render(el);
+    return el;
+  };
+
+  /* ================================ шапка и счёт ================================ */
+  function heroBlock() {
+    const r = MC.page.rootPath();
+    const hero = doc.querySelector('.trainer-hero');
+    const link = (id) => H('a', { href: MC.course.href(id, r) }, id);
+    const kicker = H('span', { class: 'kicker rise' }, H('span', null, T.kicker), H('i', null, '·'), H('span', null, T.toLessons + ' ', link('6.1'), ', ', link('6.3')));
+    hero.prepend(kicker);
+    ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
+    hero.append(ui.stats);
+    renderStats();
+  }
+  function renderStats() {
+    const s = store.stats;
+    ui.stats.replaceChildren(H('span', { class: 'tr-stat' }, T.statsLine(s.solved, s.stars, store.problems.length)));
+  }
+
+  /* ================================ заказ ================================ */
+  function chip(label, pressed, onclick, attrs = {}) {
+    const b = H('button', Object.assign({ type: 'button', class: 'tr-chip', 'aria-pressed': String(!!pressed) }, attrs), label);
+    b.addEventListener('click', onclick);
+    return b;
+  }
+  function orderBlock() {
+    const host = doc.getElementById('gd-order');
+    const o = store.order;
+    const row = (label, ...controls) => H('div', { class: 'tr-row' }, H('span', { class: 'tr-label' }, label), H('div', { class: 'tr-ctl' }, ...controls));
+    const levels = H('div', { class: 'tr-levels', role: 'radiogroup', 'aria-label': T.lLevel });
+    const levelBtns = L.levels.map((lv, i) => {
+      const b = H('button', { type: 'button', class: 'tr-level', role: 'radio', 'aria-checked': String(o.level === i + 1) },
+        H('span', { class: 'tr-level-top' }, H('b', null, lv.name), H('span', { class: 'lvl', 'aria-hidden': 'true' }, [1, 2, 3].map((k) => H('i', { class: k <= i + 1 ? 'on' : null })))),
+        mathText('span', { class: 'tr-level-desc' }, lv.desc));
+      b.addEventListener('click', () => {
+        o.level = i + 1;
+        levelBtns.forEach((x, k) => x.setAttribute('aria-checked', String(k === i)));
+        onOrderChange();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const k = (i + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
+        levelBtns[k].click();
+        levelBtns[k].focus();
+      });
+      return b;
+    });
+    levels.append(...levelBtns);
+    const kinds = H('div', { class: 'gd-kinds' }, G.KINDS.map((k) => {
+      const b = H('button', { type: 'button', class: 'tr-level gd-kind', 'aria-pressed': String(o.kinds.includes(k)) },
+        H('span', { class: 'tr-level-top' }, H('b', null, L.kinds[k])), mathText('span', { class: 'tr-level-desc' }, L.kindsDesc[k]));
+      b.addEventListener('click', () => {
+        const on = !o.kinds.includes(k);
+        if (!on && o.kinds.length === 1) return;
+        o.kinds = on ? o.kinds.concat(k) : o.kinds.filter((x) => x !== k);
+        o.kinds = G.KINDS.filter((x) => o.kinds.includes(x));
+        b.setAttribute('aria-pressed', String(on));
+        onOrderChange();
+      });
+      return b;
+    }));
+    const counts = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.lCount }, COUNTS.map((n) => {
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(o.count === n) }, String(n));
+      b.addEventListener('click', () => {
+        o.count = n;
+        counts.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        onOrderChange();
+      });
+      return b;
+    }));
+    ui.wishes = H('textarea', { class: 'tr-text', rows: '2', placeholder: T.wishesPh, 'aria-label': T.lWishes, maxlength: '1500' });
+    ui.wishes.value = o.wishes || '';
+    ui.wishes.addEventListener('input', () => {
+      o.wishes = ui.wishes.value;
+      onOrderChange();
+    });
+    const wishChips = H('div', { class: 'tr-wish-chips' }, T.wishChips.map((w) => chip('+ ' + w, false, () => {
+      const v = ui.wishes.value.trim();
+      if (v.includes(w)) return;
+      ui.wishes.value = v ? v.replace(/[.;,]?$/, '; ') + w : w;
+      o.wishes = ui.wishes.value;
+      onOrderChange();
+    }, { class: 'tr-chip ghosty' })));
+    ui.prompt = H('textarea', { class: 'tr-text mono', rows: '7', spellcheck: 'false', 'aria-label': T.lPrompt, maxlength: '6000' });
+    ui.promptNote = H('p', { class: 'tr-note-small' }, T.promptHint);
+    ui.rebuild = H('button', { type: 'button', class: 'tr-link' }, icon('reset'), T.promptRebuild);
+    ui.rebuild.addEventListener('click', () => {
+      o.custom = null;
+      syncPrompt();
+      save();
+    });
+    ui.prompt.addEventListener('input', () => {
+      o.custom = ui.prompt.value;
+      syncPrompt(true);
+      renderOrderSummary();
+      save();
+    });
+    const sys = H('details', { class: 'tr-sys' }, H('summary', null, T.lSystem), H('pre', { class: 'tr-sys-text' }, G.SYSTEM[lang] || G.SYSTEM.ru));
+    const promptBox = H('details', { class: 'tr-prompt', open: o.custom ? true : null },
+      H('summary', null, icon('settings'), T.lPrompt),
+      H('div', { class: 'tr-prompt-body' }, ui.promptNote, ui.prompt, H('div', { class: 'tr-prompt-foot' }, ui.rebuild), sys));
+    ui.orderBtn = MC.ui.button(T.order, { kind: 'primary', icon: 'plus' });
+    ui.orderBtn.addEventListener('click', () => orderAI());
+    ui.bankBtn = MC.ui.button(T.fromBank, {});
+    ui.bankBtn.addEventListener('click', () => fromBank());
+    ui.server = H('span', { class: 'tr-server', 'data-status': 'checking' }, H('i', { class: 'dot', 'aria-hidden': 'true' }), H('span', { class: 'txt' }, T.srvChecking));
+    const settings = H('button', { type: 'button', class: 'tr-link' }, icon('settings'), T.aiSettings);
+    settings.addEventListener('click', () => MC.assistant.openSettings());
+    ui.model = H('span', { class: 'tr-model' });
+    ui.orderMini = H('div', { class: 'tr-order-mini' });
+    ui.miniOrder = MC.ui.button(T.orderMore, { kind: 'primary', icon: 'plus', small: true });
+    ui.miniOrder.addEventListener('click', () => orderAI());
+    ui.miniBank = MC.ui.button(T.orderBank, { small: true });
+    ui.miniBank.addEventListener('click', () => fromBank());
+    const edit = H('button', { type: 'button', class: 'tr-link' }, icon('settings'), T.orderEdit);
+    edit.addEventListener('click', () => setOrderOpen(true, true));
+    ui.orderSummary = H('span', { class: 'tr-order-sum' });
+    ui.orderMini.append(ui.orderSummary, H('span', { class: 'tr-order-mini-btns' }, ui.miniOrder, ui.miniBank, edit));
+    ui.fold = H('button', { type: 'button', class: 'tr-link tr-fold' }, icon('close'), T.orderFold);
+    ui.fold.addEventListener('click', () => setOrderOpen(false));
+    ui.orderCard = H('div', { class: 'tr-card gd-order' },
+      ui.orderMini,
+      row(T.lLevel, levels),
+      row(T.lKinds, kinds),
+      row(T.lCount, counts),
+      row(T.lWishes, ui.wishes, wishChips),
+      promptBox,
+      H('div', { class: 'tr-actions' }, ui.orderBtn, ui.bankBtn, ui.fold),
+      H('div', { class: 'tr-meta' }, ui.server, ui.model, settings));
+    host.append(ui.orderCard);
+    syncPrompt();
+    setOrderOpen(store.prefs.orderOpen || !store.problems.length);
+  }
+  function setOrderOpen(open, focus) {
+    store.prefs.orderOpen = !!open;
+    ui.orderCard.classList.toggle('compact', !open);
+    ui.fold.hidden = !store.problems.length;
+    renderOrderSummary();
+    save();
+    if (open && focus) {
+      const first = ui.orderCard.querySelector('.tr-level[aria-checked="true"]');
+      if (first) first.focus();
+    }
+  }
+  function renderOrderSummary() {
+    const o = store.order;
+    const parts = [L.levels[o.level - 1].name, o.kinds.map((k) => L.kinds[k].toLowerCase()).join(', '), T.orderSum(o.count)];
+    if (o.custom != null) parts.push(T.customShort);
+    ui.orderSummary.textContent = parts.join(' · ');
+  }
+  function syncPrompt(fromUser) {
+    const o = store.order;
+    if (!fromUser) ui.prompt.value = o.custom != null ? o.custom : G.buildRequest(o, lang);
+    const edited = o.custom != null;
+    ui.promptNote.textContent = edited ? T.promptEdited : T.promptHint;
+    ui.promptNote.classList.toggle('warn', edited);
+    ui.rebuild.hidden = !edited;
+  }
+  function onOrderChange() {
+    syncPrompt();
+    renderOrderSummary();
+    save();
+  }
+  async function checkServer() {
+    ui.server.dataset.status = 'checking';
+    ui.server.querySelector('.txt').textContent = T.srvChecking;
+    const s = MC.assistant.settings ? MC.assistant.settings() : {};
+    ui.model.textContent = T.modelLine(s.model || 'sonnet');
+    let r = { online: false };
+    try {
+      r = await MC.assistant.ping();
+    } catch (e) {
+      /* нет связи */
+    }
+    state.online = r.online;
+    state.forbidden = r.forbidden;
+    ui.server.dataset.status = r.online ? 'online' : 'offline';
+    ui.server.querySelector('.txt').textContent = r.online ? T.srvOnline : T.srvOffline;
+    return r;
+  }
+  function setBusy(on) {
+    state.busy = on;
+    [ui.orderBtn, ui.bankBtn, ui.miniOrder, ui.miniBank].forEach((b) => (b.disabled = on));
+    doc.querySelectorAll('.gd-sum-btns button').forEach((b) => (b.disabled = on));
+  }
+  function busyCard() {
+    const label = H('span', { class: 'tr-busy-label' }, T.busyGen);
+    const time = H('span', { class: 'tr-busy-time' }, '0 ' + (lang === 'ru' ? 'с' : 's'));
+    const cancel = MC.ui.button(T.cancel, { small: true, icon: 'stop' });
+    cancel.addEventListener('click', () => state.abort && state.abort.abort());
+    const card = H('div', { class: 'tr-busy', role: 'status' }, H('span', { class: 'dots', 'aria-hidden': 'true' }, H('i'), H('i'), H('i')), label, time, cancel);
+    const t0 = Date.now();
+    const tick = setInterval(() => (time.textContent = Math.round((Date.now() - t0) / 1000) + (lang === 'ru' ? ' с' : ' s')), 1000);
+    return { card, step: (t) => (label.textContent = t), stop: () => clearInterval(tick) };
+  }
+  function showMessage(kind, ...children) {
+    ui.msg.replaceChildren(H('div', { class: 'tr-msg ' + kind, role: kind === 'bad' ? 'alert' : 'status' }, ...children));
+    ui.msg.hidden = false;
+  }
+  const newId = () => 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+
+  async function orderAI(override) {
+    if (state.busy) return;
+    const o = Object.assign({}, store.order, override || {});
+    const request = override ? G.buildRequest(o, lang, { similar: o.similar }) : ui.prompt.value.trim() || G.buildRequest(o, lang);
+    ui.msg.hidden = true;
+    const r = await checkServer();
+    if (!r.online) return offlineCard(o);
+    setBusy(true);
+    const busy = busyCard();
+    ui.msg.replaceChildren(busy.card);
+    ui.msg.hidden = false;
+    ui.msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    state.abort = new AbortController();
+    const opts = { jsonSchema: G.SCHEMA, signal: state.abort.signal };
+    try {
+      const text = await MC.assistant.complete(G.messagesFor(request, lang), opts);
+      busy.step(T.busyCheck);
+      const parsed = G.parseJson(text);
+      if (!parsed || !Array.isArray(parsed.problems) || !parsed.problems.length) throw new Error('no problems');
+      const results = parsed.problems.slice(0, 8).map((p) => G.validate(p, lang, { id: newId() }));
+      const bad = results.map((x, i) => ({ x, i })).filter((y) => !y.x.ok);
+      if (bad.length) {
+        busy.step(T.busyFix(bad.length));
+        const list = bad.map((y) => T.problem(y.i + 1) + ': ' + y.x.errors.join('; ')).join('\n');
+        try {
+          const fixedText = await MC.assistant.complete(G.messagesFor(request, lang, { previous: typeof text === 'string' ? text : JSON.stringify(text), list }), opts);
+          const fp = G.parseJson(fixedText);
+          const fixed = fp && Array.isArray(fp.problems) ? fp.problems : [];
+          bad.forEach((y) => {
+            const r2 = fixed[y.i] ? G.validate(fixed[y.i], lang, { id: newId() }) : null;
+            if (r2 && r2.ok) results[y.i] = r2;
+          });
+        } catch (e) {
+          if (e.name === 'AbortError') throw e;
+        }
+      }
+      const good = results.filter((x) => x.ok).map((x) => x.problem);
+      const dropped = results.length - good.length;
+      busy.stop();
+      if (!good.length) return showMessage('bad', icon('alert'), H('span', null, T.noneValid));
+      addProblems(good);
+      showMessage('ok', icon('check'), H('span', null, T.done(good.length) + (dropped ? T.dropped(dropped) : '')));
+    } catch (e) {
+      busy.stop();
+      if (e.name === 'AbortError') showMessage('muted', H('span', null, T.cancelled));
+      else if (e.kind === 'offline') offlineCard(o);
+      else if (e instanceof SyntaxError || e.message === 'no problems') showMessage('bad', icon('alert'), H('span', null, T.badJson));
+      else showMessage('bad', icon('alert'), H('span', null, T.genFail(e.message || '')));
+    } finally {
+      state.abort = null;
+      setBusy(false);
+      syncPrompt();
+    }
+  }
+  function offlineCard(o) {
+    const how = MC.ui.button(T.offHow, { small: true, icon: 'settings' });
+    how.addEventListener('click', () => MC.assistant.open(null));
+    const b = MC.ui.button(T.offBank, { small: true, kind: 'primary' });
+    b.addEventListener('click', () => fromBank(o));
+    showMessage('off', H('div', { class: 'tr-off' }, H('strong', null, T.offTitle), H('p', null, state.forbidden ? T.forbidden : T.offText), H('div', { class: 'tr-actions' }, b, how)));
+  }
+  /** Из встроенного набора: сначала нужный уровень и форматы, затем — остальные форматы того же уровня. */
+  function fromBank(override) {
+    const o = Object.assign({}, store.order, override || {});
+    const have = new Set(store.problems.map((p) => p.key).filter(Boolean));
+    const all = bank().filter((p) => !have.has(p.key));
+    const lv = all.filter((p) => p.level === o.level);
+    let pool = lv.filter((p) => o.kinds.includes(p.kind));
+    const shuffle = (a) => {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    pool = shuffle(pool);
+    if (pool.length < o.count) pool = pool.concat(shuffle(all.filter((p) => o.kinds.includes(p.kind) && !pool.includes(p))));
+    if (pool.length < o.count && !override) pool = pool.concat(shuffle(lv.filter((p) => !pool.includes(p))));
+    if (!pool.length) return showMessage('muted', H('span', null, T.bankEmpty));
+    const picked = pool.slice(0, o.count).map((p) => Object.assign({}, p, { id: newId(), st: null }));
+    addProblems(picked);
+    showMessage('ok', icon('check'), H('span', null, T.bankAdded(picked.length)));
+  }
+  function addProblems(list) {
+    const batch = Date.now().toString(36);
+    list.forEach((p) => {
+      p.batch = batch;
+      p.at = Date.now();
+      G.stOf(p);
+    });
+    store.problems = store.problems.concat(list);
+    while (store.problems.length > MAX_PROBLEMS) {
+      const old = store.problems.shift();
+      if (MC.assistant.forgetTopic) MC.assistant.forgetTopic(old.id);
+    }
+    store.cur = list[0].id;
+    setOrderOpen(false);
+    save();
+    renderStats();
+    renderStrip();
+    renderSolve();
+    if (ui.card) ui.card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  /* ================================ лента задач ================================ */
+  function solveBlock() {
+    const host = doc.getElementById('gd-solve');
+    ui.msg = H('div', { class: 'tr-msgbox', hidden: true });
+    ui.strip = H('nav', { class: 'tr-strip', 'aria-label': T.problem('') });
+    ui.cardBox = H('div', { class: 'gd-cardbox' });
+    host.append(ui.msg, ui.strip, ui.cardBox);
+    renderStrip();
+    renderSolve();
+  }
+  function renderStrip() {
+    if (!store.problems.length) {
+      ui.strip.hidden = true;
+      return;
+    }
+    ui.strip.hidden = false;
+    const pills = store.problems.map((p, i) => {
+      const st = G.statusOf(p, modeOf(p));
+      const b = H('button', { type: 'button', class: 'tr-pill', 'data-status': st, 'aria-current': p.id === store.cur ? 'true' : null, title: T.problem(i + 1) + ' · ' + L.kinds[p.kind] + ' · ' + T.status[st] },
+        String(i + 1));
+      b.addEventListener('click', () => select(p.id));
+      return b;
+    });
+    ui.strip.replaceChildren(H('div', { class: 'tr-pills' }, pills));
+  }
+  function select(id) {
+    if (store.cur === id) return;
+    store.cur = id;
+    MC.assistant.setTopic(id);
+    save();
+    renderStrip();
+    renderSolve();
+    if (ui.card) ui.card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ================================ карточка задачи ================================ */
+  let views = null;
+  function renderSolve() {
+    if (views) views.destroy();
+    views = null;
+    const p = cur();
+    if (!p) {
+      ui.card = null;
+      ui.cardBox.replaceChildren(H('p', { class: 'tr-empty' }, T.empty));
+      return;
+    }
+    G.stOf(p);
+    const i = curIndex();
+    const m = modeOf(p);
+    const s = G.statement(p, lang);
+    const status = G.statusOf(p, m);
+    ui.status = H('span', { class: 'tr-status', 'data-status': status }, T.status[status]);
+    ui.stars = H('span', { class: 'tr-stars' });
+    const head = H('header', { class: 'tr-phead' },
+      H('span', { class: 'tr-pnum' }, T.problem(i + 1)),
+      H('span', { class: 'tr-tag' }, L.kinds[p.kind]),
+      H('span', { class: 'tr-tag lv' + p.level }, T.level(p.level)),
+      ui.stars, ui.status);
+    const title = mathText('h3', { class: 'gd-title' }, p.title);
+    const story = p.story ? mathText('p', { class: 'gd-story' }, p.story) : null;
+    const stmt = H('div', { class: 'tr-statement gd-statement' },
+      texNode(s.formula, true),
+      mathText('p', { class: 'gd-task' }, s.task),
+      s.extra.length ? H('ul', { class: 'gd-extra' }, s.extra.map((x) => mathText('li', null, x))) : null);
+    let modeBar = null;
+    if (G.hasModes(p)) {
+      const seg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.modeLabel }, G.MODES.map((k) => {
+        const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(m === k), title: L.modesHint[k] }, L.modes[k]);
+        b.addEventListener('click', () => {
+          if (store.prefs.mode === k) return;
+          store.prefs.mode = k;
+          save();
+          renderStrip();
+          renderSolve();
+        });
+        return b;
+      }));
+      modeBar = H('div', { class: 'gd-modebar' }, H('span', { class: 'tr-label' }, T.modeLabel), seg, H('small', { class: 'tr-note-small' }, L.modesHint[m]));
+    }
+    const viz = H('div', { class: 'gd-viz' });
+    ui.steps = H('ol', { class: 'gd-steps' });
+    ui.summary = H('div', { class: 'gd-summary' });
+    const askAll = MC.ui.button(T.ask, { small: true, icon: 'chat' });
+    askAll.addEventListener('click', () => askTutor(T.askWhole));
+    const prev = MC.ui.button(T.prev, { small: true, icon: 'back' });
+    prev.disabled = i <= 0;
+    prev.addEventListener('click', () => store.problems[i - 1] && select(store.problems[i - 1].id));
+    const next = MC.ui.button(T.nextP, { small: true, icon: 'arrow' });
+    next.disabled = i >= store.problems.length - 1;
+    next.addEventListener('click', () => store.problems[i + 1] && select(store.problems[i + 1].id));
+    const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
+    rm.addEventListener('click', () => removeProblem(p));
+    const foot = H('footer', { class: 'gd-foot' }, prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), rm);
+    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, head, title, story, stmt, modeBar, viz, ui.steps, ui.summary, foot);
+    ui.cardBox.replaceChildren(ui.card);
+    MC.assistant.setTopic(p.id);
+    if (MC.gdViews) {
+      try {
+        views = MC.gdViews.mount(viz, p, { lang, mode: m });
+      } catch (e) {
+        views = null;
+        if (root.console) root.console.error(e);
+      }
+    }
+    renderSteps();
+  }
+
+  /** Шаги задачи: решённые и показанные — с разбором, текущий — с полями, следующие — только заголовком. */
+  function renderSteps(focusKey) {
+    const p = cur();
+    if (!p) return;
+    const m = modeOf(p);
+    const st = G.stOf(p);
+    const steps = G.plan(p, m, lang);
+    const pr = G.progress(p, m);
+    const items = steps.map((step, k) => {
+      const okv = st.ok[step.key];
+      const status = okv === 1 ? 'solved' : okv === 2 ? 'shown' : step.key === pr.next ? 'active' : 'locked';
+      return stepItem(p, step, k, status, m);
+    });
+    ui.steps.replaceChildren(...items);
+    syncHead();
+    renderSummary();
+    const target = focusKey ? ui.steps.querySelector('[data-step="' + focusKey + '"]') : null;
+    if (target) {
+      const inp = target.querySelector('input, .gd-choice');
+      if (inp) inp.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  function syncHead() {
+    const p = cur();
+    const m = modeOf(p);
+    const status = G.statusOf(p, m);
+    ui.status.dataset.status = status;
+    ui.status.textContent = T.status[status];
+    const n = G.starsFor(p, m);
+    const pr = G.progress(p, m);
+    ui.stars.replaceChildren(...(pr.done ? [1, 2, 3].map((k) => H('i', { class: k <= n ? 'on' : null }, '★')) : []));
+    ui.stars.setAttribute('aria-label', pr.done ? T.starsAria(n) : '');
+  }
+
+  function stepItem(p, step, k, status, m) {
+    const st = p.st;
+    const li = H('li', { class: 'gd-step', 'data-step': step.key, 'data-status': status });
+    const head = H('div', { class: 'gd-step-h' }, H('span', { class: 'gd-step-n' }, String(k + 1)), H('span', { class: 'gd-step-t' }, step.title), H('span', { class: 'gd-step-st' }, T.stepSt[status]));
+    li.append(head);
+    if (status === 'locked') return li;
+    const intro = G.stepIntro(p, step, lang);
+    if (intro && status === 'active') li.append(mathText('p', { class: 'gd-intro' }, intro));
+    const done = status === 'solved' || status === 'shown';
+    const fb = {};
+    const inputs = {};
+    const grid = H('div', { class: 'gd-fields' + (step.fields.some((f) => f.type === 'choice') ? ' choices' : '') });
+    for (const f of step.fields) {
+      const msg = H('small', { class: 'gd-fb', 'aria-live': 'polite' });
+      fb[f.key] = msg;
+      if (f.type === 'choice') {
+        const opts = f.options.map((v) => {
+          const label = f.role === 'verdict' ? L.verdicts[v] : v === 'yes' ? L.yes : L.no;
+          const b = H('button', { type: 'button', role: 'radio', class: 'gd-choice', 'data-v': v, 'aria-checked': String(st.in[f.key] === v), disabled: done ? true : null }, label);
+          b.addEventListener('click', () => {
+            st.in[f.key] = v;
+            group.querySelectorAll('.gd-choice').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+            save();
+          });
+          return b;
+        });
+        const group = H('div', { class: 'gd-choices', role: 'radiogroup', 'aria-label': f.lhs ? f.lhs : T.choose }, opts);
+        if (f.lhs) grid.append(H('div', { class: 'gd-f choice' }, H('span', { class: 'gd-lhs' }, texNode(f.lhs)), group, msg));
+        else grid.append(H('div', { class: 'gd-f choice wide' }, group, msg));
+        continue;
+      }
+      const inp = H('input', {
+        type: 'text', class: 'tr-input gd-in', 'data-f': f.key, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off',
+        inputmode: f.type === 'expr' ? 'text' : 'decimal', 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
+      });
+      inp.value = st.in[f.key] || '';
+      const prevw = H('small', { class: 'gd-prev' });
+      const showPrev = () => {
+        const v = inp.value.trim();
+        prevw.replaceChildren();
+        if (!v) return;
+        if (f.type === 'expr') {
+          const c = MC.expr.compile(v, p.fn.args);
+          if (c.ok) prevw.replaceChildren(H('span', null, T.youTyped + ' '), texNode(c.tex(lang === 'en' ? '.' : ',')));
+          return;
+        }
+        if (/^[-−+]?\d+([.,]\d+)?$/.test(v)) return;
+        const x = G.parseNum(v);
+        if (x !== null) prevw.replaceChildren(H('span', null, '= ' + G.num(x, lang, 6)));
+      };
+      showPrev();
+      inp.addEventListener('input', () => {
+        st.in[f.key] = inp.value;
+        inp.classList.remove('ok', 'bad', 'approx');
+        msg.textContent = '';
+        showPrev();
+        save();
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !done) {
+          e.preventDefault();
+          doCheck(p, step, fb, inputs);
+        }
+      });
+      inputs[f.key] = inp;
+      grid.append(H('label', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '=')), H('span', { class: 'gd-inw' }, inp, prevw), msg));
+    }
+    li.append(grid);
+    if (!done) {
+      const checkB = MC.ui.button(T.check, { kind: 'primary', small: true, icon: 'check' });
+      checkB.addEventListener('click', () => doCheck(p, step, fb, inputs));
+      const hs = G.hints(p, step.key, lang);
+      const used = st.h[step.key] || 0;
+      const hintB = MC.ui.button(used >= hs.length ? T.noHints : T.hintN(used + 1, hs.length), { small: true, icon: 'bulb' });
+      hintB.disabled = used >= hs.length;
+      hintB.classList.add('gd-hint-btn');
+      hintB.addEventListener('click', () => {
+        st.h[step.key] = Math.min(hs.length, (st.h[step.key] || 0) + 1);
+        save();
+        renderSteps(step.key);
+      });
+      const showB = MC.ui.button(T.show, { small: true, icon: 'info' });
+      showB.addEventListener('click', () => showAnswer(p, step));
+      const askB = MC.ui.button(T.ask, { small: true, icon: 'chat' });
+      askB.addEventListener('click', () => askTutor(T.askText(step.title)));
+      li.append(H('div', { class: 'gd-acts' }, checkB, hintB, showB, askB));
+      if (used) li.append(H('div', { class: 'gd-hints' }, hs.slice(0, used).map((h, j) => H('div', { class: 'gd-hint' }, H('b', null, T.hint + ' ' + (j + 1) + '. '), mdNode(h)))));
+      if (st.w) li.append(H('p', { class: 'gd-tries' }, T.wrongTries(st.w)));
+    } else {
+      const ex = G.explain(p, step.key, lang);
+      if (ex) li.append(mdNode(ex, 'gd-expl'));
+      // поля решённого шага — зелёные
+      Object.values(inputs).forEach((inp) => inp.classList.add(status === 'solved' ? 'ok' : 'shown'));
+    }
+    return li;
+  }
+
+  function doCheck(p, step, fb, inputs) {
+    const st = G.stOf(p);
+    const m = modeOf(p);
+    const vals = {};
+    step.fields.forEach((f) => (vals[f.key] = st.in[f.key] || ''));
+    const res = G.check(p, step.key, vals, lang, m, st);
+    let wrong = false;
+    for (const f of step.fields) {
+      const r = res.fields[f.key];
+      if (!r) continue;
+      const inp = inputs[f.key];
+      if (inp) {
+        inp.classList.remove('ok', 'bad', 'approx');
+        inp.classList.add(r.status === 'correct' ? 'ok' : r.status === 'approx' ? 'approx' : r.status === 'empty' ? 'x' : 'bad');
+        inp.setAttribute('aria-invalid', String(r.status === 'wrong' || r.status === 'parse'));
+      } else {
+        const btn = ui.steps.querySelector('[data-step="' + step.key + '"] .gd-choice[aria-checked="true"]');
+        if (btn) btn.dataset.res = r.status === 'correct' ? 'ok' : 'bad';
+      }
+      fb[f.key].className = 'gd-fb ' + (r.status === 'correct' ? 'ok' : r.status === 'approx' ? 'approx' : r.status === 'empty' ? 'muted' : 'bad');
+      fb[f.key].replaceChildren(MC.fig.rich(r.status === 'correct' ? '' : r.msg || ''));
+      if (r.status === 'wrong') wrong = true;
+    }
+    if (wrong) {
+      st.w += 1;
+      save();
+    }
+    if (!res.ok) {
+      const first = step.fields.find((f) => res.fields[f.key] && !['correct', 'approx'].includes(res.fields[f.key].status));
+      if (first && inputs[first.key]) inputs[first.key].focus();
+      return;
+    }
+    st.ok[step.key] = 1;
+    afterStep(p, step.key);
+  }
+
+  function showAnswer(p, step) {
+    const st = G.stOf(p);
+    const D = G.data(p);
+    for (const f of step.fields) {
+      if (f.type === 'choice') st.in[f.key] = f.value;
+      else if (f.type === 'expr') st.in[f.key] = D.F.gtext(f.i).replace(/\*/g, '·');
+      else st.in[f.key] = G.num(f.value, lang, 6).replace('·10^', '*10^');
+    }
+    st.ok[step.key] = 2;
+    afterStep(p, step.key);
+  }
+
+  function afterStep(p, key) {
+    const m = modeOf(p);
+    const st = G.stOf(p);
+    const pr = G.progress(p, m);
+    if (pr.done && !st.counted) {
+      st.counted = true;
+      const stars = G.starsFor(p, m);
+      if (pr.solved || stars > 0) {
+        store.stats.solved += 1;
+        store.stats.stars += stars;
+      } else store.stats.shown += 1;
+      renderStats();
+    }
+    save();
+    renderStrip();
+    renderSteps(pr.next);
+    if (views) views.update(key);
+  }
+
+  /* ================================ итог задачи ================================ */
+  function renderSummary() {
+    const p = cur();
+    const m = modeOf(p);
+    const pr = G.progress(p, m);
+    ui.summary.hidden = !pr.done;
+    if (!pr.done) return ui.summary.replaceChildren();
+    const n = G.starsFor(p, m);
+    const out = [H('div', { class: 'tr-msg ' + (pr.shown ? 'muted' : 'ok'), role: 'status' }, icon('check'), H('span', null, pr.shown ? L.doneShown : L.done), H('span', { class: 'tr-stars', 'aria-label': T.starsAria(n) }, [1, 2, 3].map((k) => H('i', { class: k <= n ? 'on' : null }, '★'))))];
+    if (p.idea) out.push(H('div', { class: 'gd-idea' }, H('b', null, T.idea + '. '), mathText('span', null, p.idea)));
+    if (p.kind === 'steps' || p.kind === 'momentum') {
+      const rows = G.summaryRows(p, 5);
+      if (rows.length) {
+        const head = H('tr', null, [T.tT, T.tP, T.tF, T.tG].map((t) => mathText('th', null, t)));
+        const body = rows.map((r) => H('tr', { class: r.mine ? null : 'gd-later' },
+          H('td', null, String(r.t) + (r.mine ? '' : ' · ' + T.later)), H('td', null, G.ptxt(r.P, lang, 4)), H('td', null, G.num(r.f, lang, 5)), H('td', null, G.num(r.g, lang, 4))));
+        out.push(H('details', { class: 'gd-table', open: true }, H('summary', null, T.table), H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, head), H('tbody', null, body)))));
+      }
+    }
+    const sim = MC.ui.button(T.similar, { kind: 'primary', small: true, icon: 'plus' });
+    sim.addEventListener('click', () => similar(p));
+    const nxt = MC.ui.button(T.next, { small: true, icon: 'arrow' });
+    nxt.addEventListener('click', () => nextOpen());
+    const again = MC.ui.button(T.retry, { small: true, icon: 'reset' });
+    again.addEventListener('click', () => retry(p));
+    out.push(H('div', { class: 'tr-actions gd-sum-btns' }, sim, nxt, again));
+    ui.summary.replaceChildren(...out);
+    MC.math.render(ui.summary);
+  }
+  function nextOpen() {
+    const i = curIndex();
+    const list = store.problems;
+    for (let k = 1; k <= list.length; k++) {
+      const q = list[(i + k) % list.length];
+      if (!G.progress(q, modeOf(q)).done) return select(q.id);
+    }
+    showMessage('muted', H('span', null, T.allDone));
+    setOrderOpen(true);
+    ui.orderCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function similar(p) {
+    const o = { level: p.level, kinds: [p.kind], count: 1, wishes: '', similar: JSON.stringify(G.rawOf(p)) };
+    if (state.online === false) return fromBank({ level: p.level, kinds: [p.kind], count: 1 });
+    orderAI(o);
+  }
+  function retry(p) {
+    const before = JSON.parse(JSON.stringify(p.st));
+    p.st = { in: {}, ok: {}, h: {}, w: 0, counted: before.counted };
+    save();
+    renderStrip();
+    renderSolve();
+    offerUndo(T.retried, () => {
+      p.st = before;
+      save();
+      renderStrip();
+      renderSolve();
+    });
+  }
+  function removeProblem(p) {
+    const at = store.problems.indexOf(p);
+    if (at < 0) return;
+    const before = store.cur;
+    store.problems.splice(at, 1);
+    const nb = store.problems[Math.min(at, store.problems.length - 1)];
+    store.cur = nb ? nb.id : null;
+    save();
+    renderStats();
+    renderStrip();
+    renderSolve();
+    offerUndo(T.removed, () => {
+      store.problems.splice(at, 0, p);
+      store.cur = before;
+      save();
+      renderStats();
+      renderStrip();
+      renderSolve();
+    }, () => MC.assistant.forgetTopic && MC.assistant.forgetTopic(p.id));
+  }
+  function offerUndo(text, restore, commit) {
+    if (state.undo) state.undo();
+    let over = false;
+    const end = (undo) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      root.removeEventListener('pagehide', fin);
+      if (state.undo === fin) state.undo = null;
+      if (undo) restore();
+      else if (commit) commit();
+    };
+    const fin = () => end(false);
+    const btn = H('button', { type: 'button', class: 'tr-link tr-undo' }, icon('reset'), T.undo);
+    btn.addEventListener('click', () => {
+      end(true);
+      ui.msg.hidden = true;
+    });
+    const timer = setTimeout(() => {
+      fin();
+      if (ui.msg.contains(btn)) ui.msg.hidden = true;
+    }, 15000);
+    root.addEventListener('pagehide', fin);
+    state.undo = fin;
+    showMessage('muted', icon('check'), H('span', null, text), btn);
+  }
+
+  /* ================================ наставник ================================ */
+  function quoteFor(p) {
+    const s = G.statement(p, lang);
+    return { text: '$' + s.formula + '$. ' + s.task, section: T.problem(curIndex() + 1), context: '', kind: 'exercise' };
+  }
+  function askTutor(text) {
+    const p = cur();
+    if (!p) return MC.assistant.open(null);
+    MC.assistant.ask(text, quoteFor(p));
+  }
+
+  /* ================================ запуск ================================ */
+  function init() {
+    MC.storage.set('lang', MC.lang);
+    const main = doc.querySelector('main.trainer');
+    const head = MC.page.header(null, { langHref: (Lg, r) => MC.course.trainerHref(ID, r, Lg) });
+    doc.body.prepend(head);
+    MC.page.wireHeader(head);
+    heroBlock();
+    orderBlock();
+    solveBlock();
+    doc.body.appendChild(MC.page.footer());
+    MC.math.render(doc.body);
+    const info = MC.course.trainer(ID);
+    MC.bus.emit('pageready', {
+      lesson: null,
+      main,
+      page: {
+        id: 'trainer-' + ID,
+        title: (info && info.title) || L.title,
+        summary: L.summary,
+        context: () => {
+          const p = cur();
+          return p ? G.contextText(p, lang, modeOf(p)) : '';
+        },
+        topic: () => store.cur || '',
+        label: () => {
+          const p = cur();
+          return p ? T.label(curIndex() + 1, (p.fn.name || 'f') + '(' + p.fn.args.join(', ') + ') = ' + p.fn.expr) : '';
+        },
+      },
+    });
+    MC.assistant.setTopic(store.cur || '');
+    checkServer();
+    doc.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || !cur()) return;
+      const i = curIndex();
+      const go = (j) => store.problems[j] && select(store.problems[j].id);
+      if (e.code === 'Comma') go(i - 1);
+      else if (e.code === 'Period') go(i + 1);
+      else if (e.code === 'KeyH') {
+        const b = ui.steps && ui.steps.querySelector('.gd-step[data-status="active"] .gd-hint-btn');
+        if (!b || b.disabled) return;
+        b.click();
+      } else return;
+      e.preventDefault();
+    });
+  }
+
+  MC.app = { init };
+  MC.gdTrainer.app = { store, cleanSt, cleanOrder };
+})(typeof window !== 'undefined' ? window : globalThis);

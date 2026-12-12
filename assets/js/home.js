@@ -147,7 +147,7 @@
     return out;
   }
 
-  const trainersOf = (l) => (MC.course.trainers || []).filter((t) => t.lesson === l.id);
+  const trainersOf = (l) => (MC.course.trainers || []).filter((t) => t.lesson === l.id || (t.also || []).includes(l.id));
 
   function program() {
     const list = doc.getElementById('parts');
@@ -179,7 +179,7 @@
         H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
       // тренажёры к теме — на всех трёх языках
       extras.push(...trainersOf(l).map((x) => H('a', { class: 'lrow ready extra trainer', href: MC.course.trainerHref(x.id, MC.page.rootPath()) },
-        H('span', { class: 'ln' }, '∂'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+        H('span', { class: 'ln' }, x.mark || '∂'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
         H('span', { class: 'lm' }, H('span', { class: 'tag accent' }, T.trainer), MC.ui.icon('arrow', 'go')))));
       // урок ещё «скоро», но есть отдельная презентация — строка ведёт на неё
       if (!ready && l.presentation && MC.lang === 'ru') {
