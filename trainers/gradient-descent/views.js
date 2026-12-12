@@ -445,6 +445,12 @@
       },
     });
     fig.controls.append(tl.el);
+    /** Шаги проигрывателя; пока решённых шагов нет — проигрыватель скрыт. */
+    const setSt = (list) => {
+      tl.setStages(list);
+      tl.el.hidden = !list.length;
+    };
+    tl.el.hidden = !stagesOf(p, op, lang).length;
 
     /* ------------------------------ «Что если?» ------------------------------ */
     const wiBox = H('details', { class: 'gd-whatif' });
@@ -1106,7 +1112,7 @@
         const before = op;
         op = opened(p, mode);
         const st = stagesOf(p, op, lang);
-        tl.setStages(st);
+        setSt(st);
         if (op.done !== before.done && (p.kind === 'steps' || p.kind === 'momentum')) buildSide();
         syncWhatIf();
         const sk = p.kind === 'rate' && key === 'verdict' ? 'run' : key;
@@ -1118,7 +1124,7 @@
       setMode(m) {
         mode = m;
         op = opened(p, mode);
-        tl.setStages(stagesOf(p, op, lang));
+        setSt(stagesOf(p, op, lang));
         tl.toEnd();
         buildSide();
         syncWhatIf();
@@ -1126,7 +1132,7 @@
       },
       refresh() {
         op = opened(p, mode);
-        tl.setStages(stagesOf(p, op, lang));
+        setSt(stagesOf(p, op, lang));
         buildMain();
         syncWhatIf();
         tl.toEnd();
