@@ -22,7 +22,7 @@
     ru: {
       kicker: 'Рисунок',
       titles: { graph: 'Граф вычислений', neuron: 'Обучение нейрона', layer: 'Линейный слой', mlp: 'Сеть из двух слоёв', gradcheck: 'Проверка градиента' },
-      views: { graph: 'Граф', '2d': '2D', '3d': '3D' }, viewAria: 'Вид рисунка', no3d: '3D — для функции хотя бы двух входов', no3dLayer: 'У слоя нет одной поверхности: смотрите граф и матрицу',
+      views: { graph: 'Граф', '2d': '2D', '3d': '3D', tape: 'Лента' }, tapeHead: ['Величина', 'Значение', 'Как считается'], tapeStep: (n, t) => 'Шаг ' + n + '. ' + t, tapeExtra: 'сверх условия', tapeAria: 'Лента вычислений: все величины задачи по шагам', viewAria: 'Вид рисунка', no3d: '3D — для функции хотя бы двух входов', no3dLayer: 'У слоя нет одной поверхности: смотрите граф и матрицу',
       input: 'вход', stage: (n) => 'Шаг ' + n, wait: 'Решите первый шаг — числа появятся на рисунке.',
       along: 'Срез по', param: 'Параметр', iter: (t) => 'шаг обучения ' + t,
       rotate: 'Поверните рисунок мышью или пальцем; двойной щелчок — исходный вид.',
@@ -38,7 +38,7 @@
     en: {
       kicker: 'Figure',
       titles: { graph: 'Computational graph', neuron: 'Training a neuron', layer: 'Linear layer', mlp: 'Two-layer network', gradcheck: 'Gradient check' },
-      views: { graph: 'Graph', '2d': '2D', '3d': '3D' }, viewAria: 'Figure view', no3d: '3D needs a function of at least two inputs', no3dLayer: 'A layer has no single surface: see the graph and the matrix',
+      views: { graph: 'Graph', '2d': '2D', '3d': '3D', tape: 'Tape' }, tapeHead: ['Quantity', 'Value', 'How it is computed'], tapeStep: (n, t) => 'Step ' + n + '. ' + t, tapeExtra: 'beyond the problem', tapeAria: 'Computation tape: all quantities of the problem by step', viewAria: 'Figure view', no3d: '3D needs a function of at least two inputs', no3dLayer: 'A layer has no single surface: see the graph and the matrix',
       input: 'input', stage: (n) => 'Step ' + n, wait: 'Solve the first step — the numbers will appear in the figure.',
       along: 'Slice along', param: 'Parameter', iter: (t) => 'training step ' + t,
       rotate: 'Rotate the figure with the mouse or a finger; double click restores the view.',
@@ -54,7 +54,7 @@
     uz: {
       kicker: 'Rasm',
       titles: { graph: 'Hisoblash grafi', neuron: 'Neyronni o‘qitish', layer: 'Chiziqli qatlam', mlp: 'Ikki qatlamli tarmoq', gradcheck: 'Gradiyentni tekshirish' },
-      views: { graph: 'Graf', '2d': '2D', '3d': '3D' }, viewAria: 'Rasm ko‘rinishi', no3d: '3D — kamida ikki kirishli funksiya uchun', no3dLayer: 'Qatlamda bitta sirt yo‘q: graf va matritsaga qarang',
+      views: { graph: 'Graf', '2d': '2D', '3d': '3D', tape: 'Lenta' }, tapeHead: ['Kattalik', 'Qiymat', 'Qanday hisoblanadi'], tapeStep: (n, t) => n + '-qadam. ' + t, tapeExtra: 'shartdan tashqari', tapeAria: 'Hisoblash lentasi: masalaning barcha kattaliklari qadamlar bo‘yicha', viewAria: 'Rasm ko‘rinishi', no3d: '3D — kamida ikki kirishli funksiya uchun', no3dLayer: 'Qatlamda bitta sirt yo‘q: graf va matritsaga qarang',
       input: 'kirish', stage: (n) => n + '-qadam', wait: 'Birinchi qadamni yeching — sonlar rasmda paydo bo‘ladi.',
       along: 'Kesim:', param: 'Parametr', iter: (t) => t + '-o‘qitish qadami',
       rotate: 'Rasmni sichqoncha yoki barmoq bilan aylantiring; ikki marta bosish — dastlabki ko‘rinish.',
@@ -92,7 +92,7 @@
   /** Какие виды есть у задачи: 3D — у функции хотя бы двух входов, у нейрона и сети. */
   function viewsOf(p) {
     const has3 = p.kind === 'neuron' || p.kind === 'mlp' || ((p.kind === 'graph' || p.kind === 'gradcheck') && p.graph.inputs.length >= 2);
-    return { graph: true, '2d': true, '3d': has3 };
+    return { graph: true, '2d': true, '3d': has3, tape: true };
   }
   /** Два входа для поверхности: у проверки — параметр и ещё один, у графа — два с наибольшим |сопряжённым|. */
   function pick3d(p) {
@@ -151,7 +151,7 @@
     const fig = MC.fig.shell(el, { kicker: L.kicker, title: L.titles[p.kind] });
     const vb = {};
     const views = H('div', { class: 'tr-tabs gd-views', role: 'group', 'aria-label': L.viewAria });
-    for (const k of ['graph', '2d', '3d']) {
+    for (const k of ['graph', '2d', '3d', 'tape']) {
       const off = !avail[k] || (k === '3d' && !MC.Plot3D);
       const b = H('button', { type: 'button', class: 'tr-tab', 'data-view': k, 'aria-pressed': String(k === view), disabled: off ? true : null, title: off ? (p.kind === 'layer' ? L.no3dLayer : L.no3d) : null }, L.views[k]);
       b.addEventListener('click', () => {
@@ -224,6 +224,9 @@
           main = MC.bpui.graphPicture(mainBox, L.aria.graph);
           main.graph = true;
         }
+      } else if (view === 'tape') {
+        main = { tape: true, box: H('div', { class: 'bp-tape', role: 'region', 'aria-label': L.tapeAria, tabindex: '0' }), sig: null };
+        mainBox.append(main.box);
       } else if (view === '3d') {
         main = build3d(narrow);
         mainBox.append(H('p', { class: 'p3-hint' }, L.rotate));
@@ -432,6 +435,12 @@
       const sn = seen();
       wait.hidden = op.done.length > 0 || p.kind === 'gradcheck';
       wait.replaceChildren(MC.fig.rich(L.wait));
+      if (main.tape) {
+        paintTape(sn);
+        wait.hidden = true;
+        legend.replaceChildren();
+        return;
+      }
       if (main.graph) paintGraph(sn);
       else if (main.net) paintNet(sn);
       else if (main.mat) paintMat(sn);
@@ -439,6 +448,39 @@
       else if (p.kind === 'neuron') paintMap(sn);
       else paintSlice(sn);
       paintReadout(sn);
+    }
+
+    /**
+     * Лента вычислений: все величины задачи по шагам — обозначение, запись через другие величины и число.
+     * Число открыто, когда шаг решён (при проигрывании — когда до него дошёл показ); текущий шаг выделен.
+     */
+    function paintTape(sn) {
+      const sig = sn.list.join(',') + '|' + (sn.cur || '');
+      if (main.sig === sig) return;
+      main.sig = sig;
+      const steps = pure.solutionSteps(p, lang, mode);
+      const th = H('tr', null, L.tapeHead.map((t) => H('th', { scope: 'col' }, t)));
+      const rows = [];
+      for (const s of steps) {
+        const open = sn.has(s.key);
+        rows.push(H('tr', { class: 'bp-tape-step' + (sn.cur === s.key ? ' cur' : '') + (open ? ' on' : '') },
+          H('th', { colspan: '3', scope: 'colgroup' }, MC.fig.rich(L.tapeStep(s.n, s.title) + (s.extra ? ' · ' + L.tapeExtra : '')))));
+        for (const l of s.lines) {
+          const cell = (tex) => {
+            const c = H('td', null);
+            if (tex) MC.math.set(c, tex);
+            return c;
+          };
+          const lhs = cell(l.lhs);
+          const how = l.choice ? H('td', { class: 'muted' }, '—') : cell(l.tex || '');
+          const val = l.choice ? H('td', { class: open ? 'v' : 'v ask' }, open ? l.text : '?') : open ? cell(l.value) : H('td', { class: 'v ask' }, '?');
+          if (!l.choice && open) val.classList.add('v');
+          rows.push(H('tr', { class: sn.cur === s.key ? 'cur' : null }, lhs, val, how));
+        }
+      }
+      main.box.replaceChildren(H('table', { class: 'data bp-tape-t' }, H('thead', null, th), H('tbody', null, rows)));
+      const curRow = main.box.querySelector('tr.bp-tape-step.cur');
+      if (curRow && main.box.scrollHeight > main.box.clientHeight) main.box.scrollTop = Math.max(0, curRow.offsetTop - 8);
     }
 
     /** Граф: граф задачи, у нейрона — граф одной итерации. */

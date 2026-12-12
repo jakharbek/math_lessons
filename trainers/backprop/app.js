@@ -229,12 +229,165 @@
       moreSum: (n, k, N) => 'Shartdan tashqari o‘qitish qadamlari: ' + n + '; ularning ' + N + ' bosqichidan o‘zingiz yechganingiz — ' + k + '.',
     },
   };
-  const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru, UI3[lang] || UI3.ru);
+  // ход тренировки, список, контрольная, поделиться, печать, резервная копия, клавиши, решение целиком
+  const UI4 = {
+    ru: {
+      goal: 'Цель на день', goalOff: 'без цели', goalN: (n) => MC.util.plural(n, 'задача', 'задачи', 'задач'),
+      today: (t, g) => (g ? 'Сегодня: ' + t + ' из ' + g : 'Сегодня решено: ' + t), days: (n) => 'дней подряд: ' + n,
+      examsTitle: 'Последние контрольные', examsLine: (r, t, s, n, dur) => 'верно задач ' + r + ' из ' + t + ' · шагов ' + s + ' из ' + n + ' · ' + dur,
+      backupNote: 'Прогресс хранится только в этом браузере.', backupSave: 'Сохранить в файл', backupSaveTitle: 'Скачать задачи, ход решения, счёт и настройки (JSON)',
+      backupLoad: 'Загрузить из файла', backupLoadTitle: 'Восстановить тренировку из сохранённого файла', backupBad: 'Это не файл тренажёра обратного распространения.',
+      restored: (n, k) => 'Загружено из файла: ' + MC.util.plural(n, 'задача', 'задачи', 'задач') + '.' + (k ? ' Не удалось прочитать: ' + k + '.' : ''), restoredLang: ' Файл сохранён на другом языке — задачи показаны на языке этой страницы.',
+      weakTitle: 'Частые ошибки', weakHint: 'щелчок добавит пожелание к заказу — потренировать именно это',
+      lMode: 'Режим', modes: { train: 'Тренировка', exam: 'Контрольная' }, modesHint: { train: 'Каждый шаг проверяется сразу; есть подсказки, справка, рисунок и наставник.', exam: 'Без подсказок, рисунка и наставника: ответы записываются, проверка — в конце, сразу за всю серию.' }, examShort: 'контрольная',
+      list: (n) => 'Все задачи (' + n + ')', listHide: 'Скрыть список', listTitle: 'Список задач с фильтром', listLabel: 'Фильтр списка',
+      fAll: 'Все', fOpen: 'Нерешённые', fReview: 'Трудные', listEmpty: 'Здесь пусто.',
+      review: (n) => 'Повторить трудные (' + n + ')', reviewTitle: 'Решить заново задачи с подсказками, ошибками и показанными ответами', reviewed: (n) => 'Начаты заново: ' + MC.util.plural(n, 'задача', 'задачи', 'задач') + '.',
+      clear: 'Очистить список', cleared: (n) => 'Список очищен (' + MC.util.plural(n, 'задача', 'задачи', 'задач') + ').',
+      share: 'Поделиться', shareTitle: 'Скопировать ссылку на эту серию задач (без вашего решения)', shareCopied: (n) => 'Ссылка на серию скопирована: ' + MC.util.plural(n, 'задача', 'задачи', 'задач') + '. Открыв её, другой ученик решит те же задачи.',
+      shareManual: 'Скопируйте ссылку вручную:', shareLink: 'Ссылка на серию', shareBad: 'Ссылку на серию не удалось прочитать.',
+      shareIn: (n) => 'По ссылке — серия: ' + MC.util.plural(n, 'задача', 'задачи', 'задач') + '.', shareInExam: ' Её прислали как контрольную.', shareSkipped: (n) => ' Не прошли проверку и пропущены: ' + n + '.',
+      shareAdd: 'Решать', shareAddExam: 'Решать как контрольную', shareNo: 'Не добавлять',
+      print: 'Распечатать', printTitle: 'Распечатать серию как урок: решённые — с разбором, остальные — с местом для решения',
+      keys: 'Клавиши', keysTitle: 'Горячие клавиши', keysClose: 'Закрыть',
+      keysList: [['Enter', 'проверить шаг (в контрольной — к следующему полю)'], ['Alt + H', 'подсказка к текущему шагу'], ['Alt + E', 'редактор формулы для поля'], ['Alt + U', 'условие целиком, когда оно закреплено'], ['Alt + ,', 'предыдущая задача'], ['Alt + .', 'следующая задача'], ['?', 'эта справка (вне полей ввода)']],
+      examTag: 'контрольная', examTime: 'Время контрольной', examHelp: 'Контрольная: запишите ответы всех шагов. Подсказок, рисунка, справки и наставника нет; всё проверится сразу, когда вы завершите контрольную.',
+      examBar: (k, n, q) => 'Записано шагов: ' + k + ' из ' + n + ' · задач в серии: ' + q, examFinish: 'Завершить контрольную',
+      examConfirm: (n) => 'Не записано шагов: ' + n + '. Они будут засчитаны как неверные. Завершить контрольную?',
+      examRec: 'записано', examEmpty: 'не записано', examGiven: 'Ваш ответ:', examNone: 'пусто',
+      examResult: (r, t, s, n, dur) => 'Контрольная: верно задач ' + r + ' из ' + t + ', шагов ' + s + ' из ' + n + ' · время ' + dur + '.',
+      sumTitle: 'Итог серии', sumLine: (s, t, st, max) => 'Решено задач: ' + s + ' из ' + t + ' · звёзд: ' + st + ' из ' + max + '.',
+      sumExtra: (h, sh) => [h ? 'С подсказками: ' + h + '.' : '', sh ? 'С показанными ответами: ' + sh + '.' : ''].filter(Boolean).join(' '),
+      sumWeak: 'Где были ошибки:',
+      suggest: { repeat: 'Не все задачи решены на три звезды: решите их ещё раз, пока всё свежо.', harder: 'Всё решено уверенно — пора на уровень выше.', same: 'Хороший темп: закрепите ещё одной серией.' },
+      nextRepeat: (n) => 'Повторить трудные (' + n + ')', nextHarder: (lv) => 'Сложнее: ' + lv, nextSame: (lv) => 'Ещё серия: ' + lv, nextFocus: (c) => 'Потренировать: ' + c,
+      full: 'Решение целиком в формулах', fullHint: 'Каждый шаг одной строкой: величина = формула = числа задачи = значение.',
+      pr: {
+        docTitle: 'Тренажёр «Обратное распространение ошибки»', summary: (n, k) => MC.util.plural(n, 'задача', 'задачи', 'задач') + ', из них с разбором: ' + k,
+        name: 'Имя', date: 'Дата', tagSolved: 'разбор', tagTask: 'задача', answer: 'Ответ',
+        memoTitle: 'Памятка', memo: [
+          'Прямой проход: считаем значения узлов от входов к выходу и запоминаем их.',
+          'Обратный проход: сопряжённое выхода $\\bar L = 1$; сопряжённое узла — сумма по всем узлам, которые его используют: $\\bar u = \\sum \\bar v \\cdot \\partial v/\\partial u$.',
+          'Местная производная берётся в числах прямого прохода; на развилке вклады путей складываются.',
+          'Градиент по входу или параметру — его сопряжённое. Шаг обучения: $w_1 = w_0 + (-\\eta\\, g)$.'],
+        space: ['Прямой проход', 'Обратный проход', 'Ответ'], key: 'Ответы к задачам без разбора', keyNote: 'Значения шагов по порядку.',
+        mine: (s, n) => 'Ваш итог: ' + s + (n ? ', звёзд: ' + n : '') + '.', course: 'Математика по косточкам · math.javharbek.uz', step: (n, t) => 'Шаг ' + n + '. ' + t,
+      },
+    },
+    en: {
+      goal: 'Daily goal', goalOff: 'no goal', goalN: (n) => n + ' problem' + (n === 1 ? '' : 's'),
+      today: (t, g) => (g ? 'Today: ' + t + ' of ' + g : 'Solved today: ' + t), days: (n) => 'days in a row: ' + n,
+      examsTitle: 'Recent tests', examsLine: (r, t, s, n, dur) => 'problems right ' + r + ' of ' + t + ' · steps ' + s + ' of ' + n + ' · ' + dur,
+      backupNote: 'Progress is stored in this browser only.', backupSave: 'Save to a file', backupSaveTitle: 'Download the problems, your work, the score and the settings (JSON)',
+      backupLoad: 'Load from a file', backupLoadTitle: 'Restore the practice from a saved file', backupBad: 'This is not a backpropagation practice file.',
+      restored: (n, k) => 'Loaded from the file: ' + n + ' problem' + (n === 1 ? '' : 's') + '.' + (k ? ' Could not read: ' + k + '.' : ''), restoredLang: ' The file was saved in another language — the problems are shown in the language of this page.',
+      weakTitle: 'Frequent mistakes', weakHint: 'a click adds a wish to the order — to practise exactly this',
+      lMode: 'Mode', modes: { train: 'Practice', exam: 'Test' }, modesHint: { train: 'Each step is checked at once; hints, help, the figure and the tutor are available.', exam: 'No hints, figure or tutor: answers are recorded and checked at the end, for the whole set at once.' }, examShort: 'test',
+      list: (n) => 'All problems (' + n + ')', listHide: 'Hide the list', listTitle: 'List of problems with a filter', listLabel: 'List filter',
+      fAll: 'All', fOpen: 'Unsolved', fReview: 'Difficult', listEmpty: 'Nothing here.',
+      review: (n) => 'Repeat the difficult ones (' + n + ')', reviewTitle: 'Solve again the problems with hints, mistakes and shown answers', reviewed: (n) => 'Restarted: ' + n + ' problem' + (n === 1 ? '' : 's') + '.',
+      clear: 'Clear the list', cleared: (n) => 'The list was cleared (' + n + ' problem' + (n === 1 ? '' : 's') + ').',
+      share: 'Share', shareTitle: 'Copy a link to this set of problems (without your work)', shareCopied: (n) => 'The link to the set is copied: ' + n + ' problem' + (n === 1 ? '' : 's') + '. Whoever opens it solves the same problems.',
+      shareManual: 'Copy the link by hand:', shareLink: 'Link to the set', shareBad: 'The link to the set could not be read.',
+      shareIn: (n) => 'The link holds a set: ' + n + ' problem' + (n === 1 ? '' : 's') + '.', shareInExam: ' It was sent as a test.', shareSkipped: (n) => ' Failed the check and skipped: ' + n + '.',
+      shareAdd: 'Solve', shareAddExam: 'Solve as a test', shareNo: 'Do not add',
+      print: 'Print', printTitle: 'Print the set as a lesson: solved problems with the full solution, the others with space to solve',
+      keys: 'Keys', keysTitle: 'Keyboard shortcuts', keysClose: 'Close',
+      keysList: [['Enter', 'check the step (in a test — go to the next box)'], ['Alt + H', 'hint for the current step'], ['Alt + E', 'formula editor for the box'], ['Alt + U', 'the full statement when it is pinned'], ['Alt + ,', 'previous problem'], ['Alt + .', 'next problem'], ['?', 'this help (outside input boxes)']],
+      examTag: 'test', examTime: 'Test time', examHelp: 'Test: record the answers of all steps. There are no hints, figure, help or tutor; everything is checked at once when you finish the test.',
+      examBar: (k, n, q) => 'Steps recorded: ' + k + ' of ' + n + ' · problems in the set: ' + q, examFinish: 'Finish the test',
+      examConfirm: (n) => 'Steps not recorded: ' + n + '. They will count as wrong. Finish the test?',
+      examRec: 'recorded', examEmpty: 'not recorded', examGiven: 'Your answer:', examNone: 'empty',
+      examResult: (r, t, s, n, dur) => 'Test: problems right ' + r + ' of ' + t + ', steps ' + s + ' of ' + n + ' · time ' + dur + '.',
+      sumTitle: 'The set in total', sumLine: (s, t, st, max) => 'Problems solved: ' + s + ' of ' + t + ' · stars: ' + st + ' of ' + max + '.',
+      sumExtra: (h, sh) => [h ? 'With hints: ' + h + '.' : '', sh ? 'With shown answers: ' + sh + '.' : ''].filter(Boolean).join(' '),
+      sumWeak: 'Where the mistakes were:',
+      suggest: { repeat: 'Not every problem got three stars: solve those once more while it is fresh.', harder: 'Everything solved confidently — time for a higher level.', same: 'Good pace: consolidate with one more set.' },
+      nextRepeat: (n) => 'Repeat the difficult ones (' + n + ')', nextHarder: (lv) => 'Harder: ' + lv, nextSame: (lv) => 'Another set: ' + lv, nextFocus: (c) => 'Practise: ' + c,
+      full: 'The whole solution in formulas', fullHint: 'Each step in one line: quantity = formula = the problem’s numbers = value.',
+      pr: {
+        docTitle: 'Practice “Backpropagation”', summary: (n, k) => n + ' problem' + (n === 1 ? '' : 's') + ', with a full solution: ' + k,
+        name: 'Name', date: 'Date', tagSolved: 'solution', tagTask: 'problem', answer: 'Answer',
+        memoTitle: 'Reminder', memo: [
+          'Forward pass: compute the node values from the inputs to the output and remember them.',
+          'Backward pass: the adjoint of the output is $\\bar L = 1$; the adjoint of a node is the sum over all the nodes that use it: $\\bar u = \\sum \\bar v \\cdot \\partial v/\\partial u$.',
+          'A local derivative is taken at the numbers of the forward pass; at a fork the contributions of the paths add up.',
+          'The gradient with respect to an input or a parameter is its adjoint. A learning step: $w_1 = w_0 + (-\\eta\\, g)$.'],
+        space: ['Forward pass', 'Backward pass', 'Answer'], key: 'Answers to the problems without a solution', keyNote: 'The values of the steps in order.',
+        mine: (s, n) => 'Your result: ' + s + (n ? ', stars: ' + n : '') + '.', course: 'Math, bone by bone · math.javharbek.uz', step: (n, t) => 'Step ' + n + '. ' + t,
+      },
+    },
+    uz: {
+      goal: 'Kunlik maqsad', goalOff: 'maqsadsiz', goalN: (n) => n + ' ta masala',
+      today: (t, g) => (g ? 'Bugun: ' + g + ' dan ' + t : 'Bugun yechildi: ' + t), days: (n) => 'ketma-ket kunlar: ' + n,
+      examsTitle: 'Oxirgi nazorat ishlari', examsLine: (r, t, s, n, dur) => 'to‘g‘ri masalalar ' + t + ' dan ' + r + ' · qadamlar ' + n + ' dan ' + s + ' · ' + dur,
+      backupNote: 'Natijalar faqat shu brauzerda saqlanadi.', backupSave: 'Faylga saqlash', backupSaveTitle: 'Masalalar, yechim jarayoni, hisob va sozlamalarni yuklab olish (JSON)',
+      backupLoad: 'Fayldan yuklash', backupLoadTitle: 'Saqlangan fayldan mashqni tiklash', backupBad: 'Bu teskari tarqalish mashqining fayli emas.',
+      restored: (n, k) => 'Fayldan yuklandi: ' + n + ' ta masala.' + (k ? ' O‘qib bo‘lmadi: ' + k + '.' : ''), restoredLang: ' Fayl boshqa tilda saqlangan — masalalar shu sahifa tilida ko‘rsatildi.',
+      weakTitle: 'Ko‘p uchraydigan xatolar', weakHint: 'bosilsa, buyurtmaga istak qo‘shiladi — aynan shuni mashq qilish uchun',
+      lMode: 'Rejim', modes: { train: 'Mashq', exam: 'Nazorat ishi' }, modesHint: { train: 'Har bir qadam darhol tekshiriladi; maslahatlar, ma’lumotnoma, rasm va ustoz bor.', exam: 'Maslahat, rasm va ustozsiz: javoblar yozib qo‘yiladi, tekshiruv oxirida — butun seriya uchun birdaniga.' }, examShort: 'nazorat ishi',
+      list: (n) => 'Barcha masalalar (' + n + ')', listHide: 'Ro‘yxatni yashirish', listTitle: 'Filtrli masalalar ro‘yxati', listLabel: 'Ro‘yxat filtri',
+      fAll: 'Barchasi', fOpen: 'Yechilmagan', fReview: 'Qiyin', listEmpty: 'Bu yer bo‘sh.',
+      review: (n) => 'Qiyinlarini takrorlash (' + n + ')', reviewTitle: 'Maslahat, xato va ko‘rsatilgan javobli masalalarni qaytadan yechish', reviewed: (n) => 'Qaytadan boshlandi: ' + n + ' ta masala.',
+      clear: 'Ro‘yxatni tozalash', cleared: (n) => 'Ro‘yxat tozalandi (' + n + ' ta masala).',
+      share: 'Ulashish', shareTitle: 'Shu masalalar seriyasiga havolani nusxalash (yechimingizsiz)', shareCopied: (n) => 'Seriyaga havola nusxalandi: ' + n + ' ta masala. Uni ochgan o‘quvchi xuddi shu masalalarni yechadi.',
+      shareManual: 'Havolani qo‘lda nusxalang:', shareLink: 'Seriyaga havola', shareBad: 'Seriya havolasini o‘qib bo‘lmadi.',
+      shareIn: (n) => 'Havolada seriya bor: ' + n + ' ta masala.', shareInExam: ' U nazorat ishi sifatida yuborilgan.', shareSkipped: (n) => ' Tekshiruvdan o‘tmay, tashlab ketildi: ' + n + '.',
+      shareAdd: 'Yechish', shareAddExam: 'Nazorat ishi sifatida yechish', shareNo: 'Qo‘shmaslik',
+      print: 'Chop etish', printTitle: 'Seriyani dars kabi chop etish: yechilganlari tahlil bilan, qolganlari yechim uchun joy bilan',
+      keys: 'Tugmalar', keysTitle: 'Tezkor tugmalar', keysClose: 'Yopish',
+      keysList: [['Enter', 'qadamni tekshirish (nazorat ishida — keyingi maydonga)'], ['Alt + H', 'joriy qadamga maslahat'], ['Alt + E', 'maydon uchun formula muharriri'], ['Alt + U', 'mahkamlangan shartni to‘liq ko‘rsatish'], ['Alt + ,', 'oldingi masala'], ['Alt + .', 'keyingi masala'], ['?', 'shu ma’lumotnoma (kiritish maydonlaridan tashqarida)']],
+      examTag: 'nazorat ishi', examTime: 'Nazorat ishi vaqti', examHelp: 'Nazorat ishi: barcha qadamlar javobini yozing. Maslahat, rasm, ma’lumotnoma va ustoz yo‘q; nazorat ishini tugatganingizda hammasi birdaniga tekshiriladi.',
+      examBar: (k, n, q) => 'Yozilgan qadamlar: ' + n + ' dan ' + k + ' · seriyadagi masalalar: ' + q, examFinish: 'Nazorat ishini tugatish',
+      examConfirm: (n) => 'Yozilmagan qadamlar: ' + n + '. Ular noto‘g‘ri deb hisoblanadi. Nazorat ishini tugatasizmi?',
+      examRec: 'yozildi', examEmpty: 'yozilmagan', examGiven: 'Sizning javobingiz:', examNone: 'bo‘sh',
+      examResult: (r, t, s, n, dur) => 'Nazorat ishi: to‘g‘ri masalalar ' + t + ' dan ' + r + ', qadamlar ' + n + ' dan ' + s + ' · vaqt ' + dur + '.',
+      sumTitle: 'Seriya yakuni', sumLine: (s, t, st, max) => 'Yechilgan masalalar: ' + t + ' dan ' + s + ' · yulduzlar: ' + max + ' dan ' + st + '.',
+      sumExtra: (h, sh) => [h ? 'Maslahat bilan: ' + h + '.' : '', sh ? 'Javobi ko‘rsatilgan: ' + sh + '.' : ''].filter(Boolean).join(' '),
+      sumWeak: 'Xatolar qayerda bo‘ldi:',
+      suggest: { repeat: 'Hamma masala ham uch yulduzga yechilmadi: esdan chiqmasdan ularni yana bir bor yeching.', harder: 'Hammasi ishonchli yechildi — yuqoriroq darajaga o‘tish vaqti.', same: 'Yaxshi sur’at: yana bir seriya bilan mustahkamlang.' },
+      nextRepeat: (n) => 'Qiyinlarini takrorlash (' + n + ')', nextHarder: (lv) => 'Qiyinroq: ' + lv, nextSame: (lv) => 'Yana seriya: ' + lv, nextFocus: (c) => 'Mashq qilish: ' + c,
+      full: 'Butun yechim formulalarda', fullHint: 'Har bir qadam bir qatorda: kattalik = formula = masala sonlari = qiymat.',
+      pr: {
+        docTitle: '«Xatoni teskari tarqatish» mashqi', summary: (n, k) => n + ' ta masala, tahlil bilan: ' + k,
+        name: 'Ism', date: 'Sana', tagSolved: 'tahlil', tagTask: 'masala', answer: 'Javob',
+        memoTitle: 'Eslatma', memo: [
+          'To‘g‘ri o‘tish: tugunlar qiymatini kirishlardan chiqishga qarab hisoblaymiz va eslab qolamiz.',
+          'Teskari o‘tish: chiqishning qo‘shmasi $\\bar L = 1$; tugunning qo‘shmasi — undan foydalanadigan barcha tugunlar bo‘yicha yig‘indi: $\\bar u = \\sum \\bar v \\cdot \\partial v/\\partial u$.',
+          'Mahalliy hosila to‘g‘ri o‘tish sonlarida olinadi; tarmoqlanishda yo‘llar hissalari qo‘shiladi.',
+          'Kirish yoki parametr bo‘yicha gradiyent — uning qo‘shmasi. O‘qitish qadami: $w_1 = w_0 + (-\\eta\\, g)$.'],
+        space: ['To‘g‘ri o‘tish', 'Teskari o‘tish', 'Javob'], key: 'Tahlilsiz masalalar javoblari', keyNote: 'Qadamlar qiymatlari tartib bilan.',
+        mine: (s, n) => 'Sizning natijangiz: ' + s + (n ? ', yulduzlar: ' + n : '') + '.', course: 'Matematika: mayda detallarigacha · math.javharbek.uz', step: (n, t) => n + '-qadam. ' + t,
+      },
+    },
+  };
+  const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru, UI3[lang] || UI3.ru, UI4[lang] || UI4.ru);
   const L = G.STR[lang] || G.STR.ru;
   const DEC = lang === 'en' ? '.' : ',';
 
   /* ================================ хранение ================================ */
-  const blankStats = () => ({ solved: 0, stars: 0, shown: 0 });
+  const blankStats = () => ({ solved: 0, stars: 0, shown: 0, days: {}, exams: [], mistakes: {} });
+  const GOALS = [0, 1, 3, 5, 10];
+  const int = (v, max = 1e6) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  /** Счёт из хранилища или файла — недоверенные данные: числа, дни (последние 60), контрольные (20), ошибки по группам. */
+  const cleanStats = (raw) => {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const out = blankStats();
+    for (const k of ['solved', 'stars', 'shown']) out[k] = int(r[k]);
+    const days = Object.entries(r.days && typeof r.days === 'object' ? r.days : {}).filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-60);
+    for (const [k, v] of days) if (int(v)) out.days[k] = int(v, 999);
+    out.exams = (Array.isArray(r.exams) ? r.exams : []).filter((e) => e && typeof e === 'object').slice(-20)
+      .map((e) => ({ at: int(e.at, 1e15), right: int(e.right, 99), total: int(e.total, 99), stepsOk: int(e.stepsOk, 999), steps: int(e.steps, 999), ms: int(e.ms, 1e9) }));
+    for (const [k, v] of Object.entries(r.mistakes && typeof r.mistakes === 'object' ? r.mistakes : {})) if (G.CATS.includes(k) && int(v)) out.mistakes[k] = int(v);
+    return out;
+  };
+  const cleanPrefs = (pr) => {
+    const p = pr && typeof pr === 'object' ? pr : {};
+    return {
+      mode: G.MODES.includes(p.mode) ? p.mode : 'guided', layout: p.layout === 'rows' ? 'rows' : 'cols', orderOpen: !!p.orderOpen, pin: p.pin !== false, pinOpen: !!p.pinOpen,
+      goal: GOALS.includes(p.goal) ? p.goal : 0, listOpen: !!p.listOpen, listFilter: ['all', 'open', 'review'].includes(p.listFilter) ? p.listFilter : 'all',
+    };
+  };
   const cleanOrder = (o) => {
     const d = G.DEFAULT_ORDER;
     o = o && typeof o === 'object' ? o : {};
@@ -245,6 +398,7 @@
       count: COUNTS.includes(o.count) ? o.count : d.count,
       wishes: typeof o.wishes === 'string' ? o.wishes.slice(0, 1500) : '',
       custom: typeof o.custom === 'string' ? o.custom.slice(0, 6000) : null,
+      mode: o.mode === 'exam' ? 'exam' : 'train',
     };
   };
   /** Ход решения из хранилища — недоверенные данные: только ожидаемые поля и типы. */
@@ -264,6 +418,18 @@
       const m = {};
       for (const [k, v] of Object.entries(s[nm] || {})) if (/^[\w-]{1,24}$/.test(k) && v) m[k] = 1;
       if (Object.keys(m).length) out[nm] = m;
+    }
+    // ошибки задачи по группам («Частые ошибки», итог серии)
+    const cats = {};
+    for (const [k, v] of Object.entries(s.cats || {})) if (G.CATS.includes(k) && int(v, 999)) cats[k] = int(v, 999);
+    if (Object.keys(cats).length) out.cats = cats;
+    // контрольная: ответы ученика до проверки (поля после проверки — эталон) и отметки шагов
+    if (s.exam && typeof s.exam === 'object') {
+      const given = {};
+      const marks = {};
+      for (const [k, v] of Object.entries(s.exam.given || {})) if (/^[\w-]{1,24}$/.test(k) && typeof v === 'string') given[k] = v.slice(0, 200);
+      for (const [k, v] of Object.entries(s.exam.marks || {})) if (/^[\w-]{1,24}$/.test(k)) marks[k] = v ? 1 : 0;
+      out.exam = { given, marks, ok: !!s.exam.ok };
     }
     // черновики редактора формулы (MC.calc) у задачи
     if (Array.isArray(s.calc)) {
@@ -291,18 +457,26 @@
       p.st = cleanSt(it.st);
       p.batch = typeof it.batch === 'string' ? it.batch : '';
       p.at = Number(it.at) || 0;
+      examFields(p, it);
       problems.push(p);
     }
-    const prefs = raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {};
-    const stats = Object.assign(blankStats(), raw.stats && typeof raw.stats === 'object' ? raw.stats : {});
-    for (const k of Object.keys(blankStats())) stats[k] = Math.max(0, Math.floor(Number(stats[k]) || 0));
     return {
       problems,
       cur: problems.some((p) => p.id === raw.cur) ? raw.cur : problems.length ? problems[problems.length - 1].id : null,
       order: cleanOrder(raw.order),
-      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', layout: prefs.layout === 'rows' ? 'rows' : 'cols', orderOpen: !!prefs.orderOpen, pin: prefs.pin !== false, pinOpen: !!prefs.pinOpen },
-      stats,
+      prefs: cleanPrefs(raw.prefs),
+      stats: cleanStats(raw.stats),
     };
+  }
+  /** Пометки контрольной у задачи: exam (задача контрольной), examStart, examDone — время начала и проверки. */
+  function examFields(p, it) {
+    if (it.exam === true) p.exam = true;
+    else delete p.exam;
+    for (const k of ['examStart', 'examDone']) {
+      if (Number.isFinite(it[k]) && it[k] > 0) p[k] = it[k];
+      else delete p[k];
+    }
+    if (it.shared) p.shared = true;
   }
   const store = load();
   let saveTimer = 0;
@@ -310,7 +484,7 @@
     clearTimeout(saveTimer);
     const run = () => MC.storage.set(STORE_KEY, {
       v: 1,
-      problems: store.problems.map((p) => ({ id: p.id, key: p.key, source: p.source, raw: p.source === 'bank' ? null : G.rawOf(p), st: p.st, batch: p.batch, at: p.at })),
+      problems: store.problems.map((p) => ({ id: p.id, key: p.key, source: p.source, raw: p.source === 'bank' ? null : G.rawOf(p), st: p.st, batch: p.batch, at: p.at, exam: p.exam || undefined, examStart: p.examStart || undefined, examDone: p.examDone || undefined, shared: p.shared || undefined })),
       cur: store.cur, order: store.order, prefs: store.prefs, stats: store.stats,
     });
     if (now) run();
@@ -324,6 +498,29 @@
   const curIndex = () => store.problems.findIndex((p) => p.id === store.cur);
   const mode = () => store.prefs.mode;
   const modeOf = (p) => (G.hasModes(p) ? mode() : 'guided');
+  /** Задача идущей контрольной: ответы записываются без проверки. */
+  const examOn = (p) => !!(p && p.exam && !p.examDone);
+  /** Серия — задачи одного заказа. */
+  const batchOf = (p) => store.problems.filter((q) => (p.batch ? q.batch === p.batch : !q.batch));
+  /**
+   * Пройденная задача — в счёт (один раз): решена или со звёздами — в «решено», в дни подряд и в цель на день;
+   * все шаги показаны — в «разобрано».
+   */
+  function countDone(p) {
+    const m = modeOf(p);
+    const st = G.stOf(p);
+    const pr = G.progress(p, m);
+    if (!pr.done || st.counted) return false;
+    st.counted = true;
+    const stars = G.starsFor(p, m);
+    if (pr.solved || stars > 0) {
+      store.stats.solved += 1;
+      store.stats.stars += stars;
+      const d = G.dayKey();
+      store.stats.days[d] = (store.stats.days[d] || 0) + 1;
+    } else store.stats.shown += 1;
+    return true;
+  }
 
   function mathText(tag, attrs, text) {
     const el = H(tag, attrs, text);
@@ -351,12 +548,88 @@
     const kicker = H('span', { class: 'kicker rise' }, H('span', null, T.kicker), H('i', null, '·'), H('span', null, T.toLessons + ' ', link('8.1'), ', ', link('8.2'), ', ', link('8.3'), ', ', link('8.4')));
     hero.prepend(kicker);
     ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
-    hero.append(ui.stats);
+    ui.goal = H('div', { class: 'tr-goal rise' });
+    ui.exams = H('details', { class: 'tr-exams rise' });
+    hero.append(ui.stats, ui.goal, ui.exams, backupRow());
     renderStats();
   }
+  /** Счёт, цель на день и дни подряд, последние контрольные. */
   function renderStats() {
     const s = store.stats;
     ui.stats.replaceChildren(H('span', { class: 'tr-stat' }, T.statsLine(s.solved, s.stars, store.problems.length)));
+    const g = store.prefs.goal || 0;
+    const today = s.days[G.dayKey()] || 0;
+    const streak = G.dayStreak(s.days);
+    const sel = H('select', { class: 'tr-goal-sel', 'aria-label': T.goal }, GOALS.map((n) => H('option', { value: String(n), selected: n === g ? true : null }, n ? T.goalN(n) : T.goalOff)));
+    sel.addEventListener('change', () => {
+      store.prefs.goal = Number(sel.value);
+      save();
+      renderStats();
+    });
+    const bar = g ? H('span', { class: 'tr-goal-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(g), 'aria-valuenow': String(Math.min(today, g)), 'aria-label': T.today(today, g) },
+      H('i', { style: 'width:' + Math.min(100, Math.round((100 * today) / g)) + '%' })) : null;
+    ui.goal.dataset.done = String(!!g && today >= g);
+    // replaceChildren превращает null в текст «null» — пустые места отбрасываем
+    ui.goal.replaceChildren(...[H('span', { class: 'tr-goal-t' }, T.today(today, g)), bar,
+      streak ? H('span', { class: 'tr-goal-days' }, T.days(streak)) : null,
+      H('label', { class: 'tr-goal-l' }, H('span', null, T.goal + ':'), sel)].filter(Boolean));
+    const ex = (s.exams || []).slice(-5).reverse();
+    ui.exams.hidden = !ex.length;
+    const locale = lang === 'uz' ? 'uz-Latn' : lang;
+    ui.exams.replaceChildren(...(ex.length ? [H('summary', null, T.examsTitle), H('ul', null, ex.map((e) => H('li', null,
+      H('span', { class: 'muted' }, new Date(e.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })),
+      H('span', null, T.examsLine(e.right, e.total, e.stepsOk, e.steps, G.fmtDur(e.ms))))))] : []));
+  }
+
+  /* ================================ резервная копия ================================ */
+  /** Строка «Прогресс хранится только в этом браузере · Сохранить в файл · Загрузить из файла». */
+  function backupRow() {
+    const status = H('span', { class: 'tr-backup-st', role: 'status' });
+    const saveBtn = H('button', { type: 'button', class: 'tr-link', title: T.backupSaveTitle }, icon('download'), T.backupSave);
+    const file = H('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    const loadBtn = H('button', { type: 'button', class: 'tr-link', title: T.backupLoadTitle }, icon('upload'), T.backupLoad);
+    saveBtn.addEventListener('click', () => {
+      status.textContent = '';
+      save(true);
+      const blob = new Blob([JSON.stringify(G.backupData(store, lang))], { type: 'application/json' });
+      const a = H('a', { href: URL.createObjectURL(blob), download: 'backprop-' + G.dayKey() + '.json' });
+      doc.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    loadBtn.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      const r = G.restoreData(f.size > 3e6 ? '' : await f.text(), lang);
+      status.textContent = r ? '' : T.backupBad;
+      if (r) restoreStore(r);
+    });
+    return H('div', { class: 'tr-backup rise' }, H('span', null, T.backupNote), saveBtn, loadBtn, file, status);
+  }
+  /** Подменить тренировку загруженной из файла (файл — недоверенные данные, всё чистится); прежняя — «Отменить». */
+  function restoreStore(r) {
+    const problems = r.problems.map((p) => Object.assign(p, { st: cleanSt(p.st) }));
+    const next = {
+      problems, cur: r.cur, order: cleanOrder(r.order), stats: cleanStats(r.stats), prefs: cleanPrefs(r.prefs),
+    };
+    const keys = ['problems', 'cur', 'order', 'stats', 'prefs'];
+    const snap = Object.fromEntries(keys.map((k) => [k, store[k]]));
+    const apply = (data) => {
+      Object.assign(store, data);
+      save(true);
+      renderStats();
+      ui.orderCard.remove();
+      orderBlock();
+      checkServer();
+      renderStrip();
+      renderSolve();
+    };
+    apply(next);
+    offerUndo(T.restored(problems.length, r.skipped) + (r.lang && r.lang !== lang ? T.restoredLang : ''), () => apply(snap));
+    ui.msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /* ================================ заказ ================================ */
@@ -411,6 +684,19 @@
       });
       return b;
     }));
+    // режим: тренировка (проверка шага сразу) или контрольная (ответы записываются, проверка — в конце)
+    const modeNote = H('small', { class: 'tr-note-small' }, T.modesHint[o.mode]);
+    const modes = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.lMode }, ['train', 'exam'].map((k) => {
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(o.mode === k), 'data-mode': k }, T.modes[k]);
+      b.addEventListener('click', () => {
+        o.mode = k;
+        modes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        modeNote.textContent = T.modesHint[k];
+        onOrderChange();
+      });
+      return b;
+    }));
+    ui.weak = H('div', { class: 'tr-row tr-weak' });
     ui.wishes = H('textarea', { class: 'tr-text', rows: '2', placeholder: T.wishesPh, 'aria-label': T.lWishes, maxlength: '1500' });
     ui.wishes.value = o.wishes || '';
     ui.wishes.addEventListener('input', () => {
@@ -466,11 +752,15 @@
       row(T.lLevel, levels),
       row(T.lKinds, kinds),
       row(T.lCount, counts),
+      row(T.lMode, modes, modeNote),
+      ui.weak,
       row(T.lWishes, ui.wishes, wishChips),
       promptBox,
       H('div', { class: 'tr-actions' }, ui.orderBtn, ui.bankBtn, ui.fold),
       H('div', { class: 'tr-meta' }, ui.server, ui.model, settings));
     host.append(ui.orderCard);
+    renderWeak();
+    MC.math.render(ui.orderCard);
     syncPrompt();
     setOrderOpen(store.prefs.orderOpen || !store.problems.length);
   }
@@ -488,8 +778,26 @@
   function renderOrderSummary() {
     const o = store.order;
     const parts = [L.levels[o.level - 1].name, o.kinds.map((k) => L.kinds[k].toLowerCase()).join(', '), T.orderSum(o.count)];
+    if (o.mode === 'exam') parts.push(T.examShort);
     if (o.custom != null) parts.push(T.customShort);
     ui.orderSummary.textContent = parts.join(' · ');
+  }
+  /** «Частые ошибки»: группы ошибок по счёту; щелчок добавляет пожелание к заказу — потренировать именно это. */
+  function renderWeak() {
+    if (!ui.weak) return;
+    const C = G.CAT_TEXT[lang] || G.CAT_TEXT.ru;
+    const top = Object.entries(store.stats.mistakes || {}).filter(([c, n]) => n > 0 && C[c]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    ui.weak.hidden = !top.length;
+    if (!top.length) return ui.weak.replaceChildren();
+    ui.weak.replaceChildren(H('span', { class: 'tr-label' }, T.weakTitle), H('div', { class: 'tr-ctl' },
+      H('div', { class: 'tr-chips' }, top.map(([c, n]) => chip(C[c][0] + ' · ' + n, false, () => addWish(C[c][1]), { class: 'tr-chip ghosty', title: T.weakHint })))));
+  }
+  function addWish(w) {
+    const v = ui.wishes.value.trim();
+    if (v.includes(w)) return;
+    ui.wishes.value = v ? v.replace(/[.;,]?$/, '; ') + w : w;
+    store.order.wishes = ui.wishes.value;
+    onOrderChange();
   }
   function syncPrompt(fromUser) {
     const o = store.order;
@@ -582,7 +890,7 @@
       const dropped = results.length - good.length;
       busy.stop();
       if (!good.length) return showMessage('bad', icon('alert'), H('span', null, T.noneValid));
-      addProblems(good);
+      addProblems(good, { mode: o.mode });
       showMessage('ok', icon('check'), H('span', null, T.done(good.length) + (dropped ? T.dropped(dropped) : '')));
     } catch (e) {
       busy.stop();
@@ -622,14 +930,24 @@
     if (pool.length < o.count && !override) pool = pool.concat(shuffle(lv.filter((p) => !pool.includes(p))));
     if (!pool.length) return showMessage('muted', H('span', null, T.bankEmpty));
     const picked = pool.slice(0, o.count).map((p) => Object.assign({}, p, { id: newId(), st: null }));
-    addProblems(picked);
+    addProblems(picked, { mode: o.mode });
     showMessage('ok', icon('check'), H('span', null, T.bankAdded(picked.length)));
   }
-  function addProblems(list) {
+  function addProblems(list, opts = {}) {
     const batch = Date.now().toString(36);
+    const now = Date.now();
+    const exam = opts.mode === 'exam';
     list.forEach((p) => {
       p.batch = batch;
-      p.at = Date.now();
+      p.at = now;
+      delete p.examDone;
+      if (exam) {
+        p.exam = true;
+        p.examStart = now;
+      } else {
+        delete p.exam;
+        delete p.examStart;
+      }
       G.stOf(p);
     });
     store.problems = store.problems.concat(list);
@@ -651,28 +969,140 @@
     const host = doc.getElementById('bp-solve');
     ui.msg = H('div', { class: 'tr-msgbox', hidden: true });
     ui.strip = H('nav', { class: 'tr-strip', 'aria-label': T.problem('') });
+    ui.list = H('div', { class: 'tr-list', hidden: true });
     ui.cardBox = H('div', { class: 'gd-cardbox' });
-    host.append(ui.msg, ui.strip, ui.cardBox);
+    host.append(ui.msg, ui.strip, ui.list, ui.cardBox);
     renderStrip();
     renderSolve();
   }
-  function renderStrip() {
-    if (!store.problems.length) {
-      ui.strip.hidden = true;
-      return;
+  /** Статус задачи для ленты и списка; в идущей контрольной — «записано», когда заполнены все шаги. */
+  function pillStatus(p) {
+    if (examOn(p)) {
+      const steps = G.plan(p, modeOf(p), lang).filter((s) => !s.extra);
+      const k = steps.filter((s) => G.examFilled(p, s)).length;
+      return k === steps.length ? 'answered' : k ? 'tried' : 'new';
     }
-    ui.strip.hidden = false;
-    const pills = store.problems.map((p, i) => {
-      const st = G.statusOf(p, modeOf(p));
-      const b = H('button', { type: 'button', class: 'tr-pill', 'data-status': st, 'aria-current': p.id === store.cur ? 'true' : null, title: T.problem(i + 1) + ' · ' + L.kinds[p.kind] + ' · ' + T.status[st] },
-        String(i + 1));
+    return G.statusOf(p, modeOf(p));
+  }
+  const statusText = (st) => T.status[st] || T.examRec;
+  function renderStrip() {
+    const list = store.problems;
+    ui.strip.hidden = !list.length;
+    if (!list.length) {
+      ui.list.hidden = true;
+      return ui.strip.replaceChildren();
+    }
+    const pills = list.map((p, i) => {
+      const st = pillStatus(p);
+      const b = H('button', {
+        type: 'button', class: 'tr-pill' + (i > 0 && p.batch !== list[i - 1].batch ? ' gap' : ''), 'data-status': st, 'aria-current': p.id === store.cur ? 'true' : null,
+        title: T.problem(i + 1) + ' · ' + L.kinds[p.kind] + ' · ' + statusText(st) + (p.exam ? ' · ' + T.examTag : ''),
+      }, String(i + 1));
       b.addEventListener('click', () => select(p.id));
       return b;
     });
-    ui.strip.replaceChildren(H('div', { class: 'tr-pills' }, pills));
+    const link = (ic, label, title, fn, cls) => {
+      const b = H('button', { type: 'button', class: 'tr-link' + (cls ? ' ' + cls : ''), title }, icon(ic), label);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const listBtn = link('level', store.prefs.listOpen ? T.listHide : T.list(list.length), T.listTitle, () => {
+      store.prefs.listOpen = !store.prefs.listOpen;
+      save();
+      renderStrip();
+    }, 'tr-list-btn');
+    listBtn.setAttribute('aria-expanded', String(!!store.prefs.listOpen));
+    // повторение: пройденные не на три звезды — заново, начиная с первой
+    const due = list.filter((p) => !examOn(p) && G.needsReview(p, modeOf(p)));
+    const review = due.length ? link('reset', T.review(due.length), T.reviewTitle, () => reviewHard(due), 'tr-review') : null;
+    const clear = link('close', T.clear, T.clear, () => clearList(), 'tr-clear');
+    ui.strip.replaceChildren(H('div', { class: 'tr-pills' }, pills), H('div', { class: 'tr-strip-r' }, [listBtn,
+      link('copy', T.share, T.shareTitle, () => shareSet(), 'tr-share'),
+      link('book', T.print, T.printTitle, () => printSet(), 'tr-print-btn'),
+      review, clear].filter(Boolean)));
+    const on = ui.strip.querySelector('[aria-current="true"]');
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    renderList();
   }
-  function select(id) {
-    if (store.cur === id) return;
+  /** Список всех задач: формат, уровень, статус, звёзды; фильтр — все, нерешённые, трудные. */
+  function renderList() {
+    const open = !!store.prefs.listOpen && store.problems.length > 0;
+    ui.list.hidden = !open;
+    if (!open) return ui.list.replaceChildren();
+    const f = store.prefs.listFilter || 'all';
+    const seg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.listLabel }, [['all', T.fAll], ['open', T.fOpen], ['review', T.fReview]].map(([k, label]) => {
+      const n = G.filterList(store.problems, k, modeOf).length;
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(f === k) }, label + ' · ' + n);
+      b.addEventListener('click', () => {
+        store.prefs.listFilter = k;
+        save();
+        renderList();
+      });
+      return b;
+    }));
+    const shown = G.filterList(store.problems, f, modeOf);
+    const rows = shown.map((p) => {
+      const k = store.problems.indexOf(p);
+      const prev = store.problems[k - 1];
+      const st = pillStatus(p);
+      const n = st === 'solved' ? G.starsFor(p, modeOf(p)) : 0;
+      const r = H('button', { type: 'button', class: 'tr-li' + (k > 0 && prev && prev.batch !== p.batch ? ' gap' : ''), 'aria-current': p.id === store.cur ? 'true' : null, 'data-status': st },
+        H('span', { class: 'tr-lnum' }, String(k + 1)),
+        mathText('span', { class: 'tr-lf' }, p.title),
+        H('span', { class: 'tr-lmeta' }, H('span', { class: 'tr-tag' }, L.kinds[p.kind]), H('span', { class: 'tr-tag lv' + p.level }, T.level(p.level)), p.exam ? H('span', { class: 'tr-tag exam' }, T.examTag) : null),
+        H('span', { class: 'tr-status', 'data-status': st }, st === 'solved' && n ? '★'.repeat(n) : statusText(st)));
+      r.addEventListener('click', () => {
+        store.prefs.listOpen = false;
+        save();
+        select(p.id, true);
+      });
+      return r;
+    });
+    ui.list.replaceChildren(seg, rows.length ? H('div', { class: 'tr-lrows' }, rows) : H('p', { class: 'tr-note-small' }, T.listEmpty));
+  }
+  /** «Повторить трудные»: задачи с подсказками, ошибками и показанными ответами — заново; «Отменить» вернёт всё. */
+  function reviewHard(due) {
+    const snap = { cur: store.cur, st: due.map((p) => JSON.parse(JSON.stringify(p.st))) };
+    due.forEach((p) => resetSt(p));
+    store.cur = due[0].id;
+    save();
+    renderStrip();
+    renderSolve();
+    offerUndo(T.reviewed(due.length), () => {
+      due.forEach((p, i) => (p.st = snap.st[i]));
+      store.cur = snap.cur;
+      save();
+      renderStrip();
+      renderSolve();
+    });
+  }
+  /** Ход решения заново; задача уже в счёте (counted), добавленные шаги остаются, отметки контрольной уходят. */
+  function resetSt(p) {
+    const before = p.st || {};
+    p.st = { in: {}, ok: {}, h: {}, w: 0, counted: !!before.counted };
+    if (before.more) p.st.more = before.more;
+    if (before.calc) p.st.calc = before.calc;
+  }
+  /** «Очистить список» — без вопроса: 15 секунд можно отменить, диалоги с наставником удаляются потом. */
+  function clearList() {
+    const snap = { problems: store.problems, cur: store.cur };
+    store.problems = [];
+    store.cur = null;
+    save();
+    renderStats();
+    renderStrip();
+    renderSolve();
+    offerUndo(T.cleared(snap.problems.length), () => {
+      store.problems = snap.problems.concat(store.problems);
+      store.cur = snap.cur;
+      save();
+      renderStats();
+      renderStrip();
+      renderSolve();
+    }, () => snap.problems.forEach((p) => MC.assistant.forgetTopic && MC.assistant.forgetTopic(p.id)));
+  }
+  function select(id, force) {
+    if (store.cur === id && !force) return;
     store.cur = id;
     MC.assistant.setTopic(id);
     save();
@@ -696,14 +1126,18 @@
     const i = curIndex();
     const m = modeOf(p);
     const s = G.statement(p, lang);
-    const status = G.statusOf(p, m);
-    ui.status = H('span', { class: 'tr-status', 'data-status': status }, T.status[status]);
+    const exam = examOn(p);
+    const status = pillStatus(p);
+    ui.status = H('span', { class: 'tr-status', 'data-status': status }, statusText(status));
     ui.stars = H('span', { class: 'tr-stars' });
-    const head = H('header', { class: 'tr-phead' },
+    if (ui.timer) clearInterval(ui.timer);
+    const head = H('header', { class: 'tr-phead' }, [
       H('span', { class: 'tr-pnum' }, T.problem(i + 1)),
       H('span', { class: 'tr-tag' }, L.kinds[p.kind]),
       H('span', { class: 'tr-tag lv' + p.level }, T.level(p.level)),
-      ui.stars, ui.status);
+      p.exam ? H('span', { class: 'tr-tag exam' }, T.examTag) : null,
+      exam ? examTimer(p) : null,
+      ui.stars, ui.status].filter(Boolean));
     const title = mathText('h3', { class: 'gd-title' }, p.title);
     const story = p.story ? mathText('p', { class: 'gd-story' }, p.story) : null;
     const taskEl = mathText('p', { class: 'gd-task' }, s.task);
@@ -714,9 +1148,9 @@
       s.extra.length ? H('ul', { class: 'gd-extra' }, s.extra.map((x) => mathText('li', null, x))) : null,
       H('div', { class: 'tr-st-tools' }, MC.calc ? exCalcBtn(p, i, s) : null, pin.button()));
     let modeBar = null;
-    if (G.hasModes(p)) {
+    if (G.hasModes(p) && !exam) {
       const seg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.modeLabel }, G.MODES.map((k) => {
-        const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(m === k), title: L.modesHint[k] }, L.modes[k]);
+        const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(m === k), title: L.modesHint[k].replace(/\\varphi/g, 'φ').replace(/\$/g, '') }, L.modes[k]);
         b.addEventListener('click', () => {
           if (store.prefs.mode === k) return;
           store.prefs.mode = k;
@@ -726,7 +1160,7 @@
         });
         return b;
       }));
-      modeBar = H('div', { class: 'gd-modebar' }, H('span', { class: 'tr-label' }, T.modeLabel), seg, H('small', { class: 'tr-note-small' }, L.modesHint[m]));
+      modeBar = H('div', { class: 'gd-modebar' }, H('span', { class: 'tr-label' }, T.modeLabel), seg, mathText('small', { class: 'tr-note-small' }, L.modesHint[m]));
     }
     // вид полей шага: колоночный (рядом) или строчный (каждое поле своей строкой)
     const lay = store.prefs.layout || 'cols';
@@ -749,10 +1183,14 @@
     ui.summary = H('div', { class: 'gd-summary' });
     ui.more = H('div', { class: 'gd-more', hidden: true });
     ui.viz = viz;
-    const work = H('div', { class: 'gd-work' }, howtoBox(p), ui.steps, ui.more, ui.summary);
-    const body = H('div', { class: 'gd-body' }, viz, work);
-    const askAll = MC.ui.button(T.ask, { small: true, icon: 'chat' });
-    askAll.addEventListener('click', () => askTutor(T.askWhole));
+    // контрольная: без памятки, рисунка и наставника; под шагами — сколько записано и «Завершить контрольную»
+    ui.examBar = exam ? H('div', { class: 'bp-exam-bar' }) : null;
+    const work = H('div', { class: 'gd-work' }, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, T.examHelp) : howtoBox(p), ui.steps, ui.more, ui.examBar, ui.summary);
+    const body = H('div', { class: 'gd-body' + (exam ? ' exam' : '') }, exam ? null : viz, work);
+    const askAll = exam ? null : MC.ui.button(T.ask, { small: true, icon: 'chat' });
+    if (askAll) askAll.addEventListener('click', () => askTutor(T.askWhole));
+    const keysB = H('button', { type: 'button', class: 'tr-link gd-keys-btn', title: T.keysTitle }, icon('keyboard'), T.keys);
+    keysB.addEventListener('click', () => showKeys());
     const prev = MC.ui.button(T.prev, { small: true, icon: 'back' });
     prev.disabled = i <= 0;
     prev.addEventListener('click', () => store.problems[i - 1] && select(store.problems[i - 1].id));
@@ -761,12 +1199,12 @@
     next.addEventListener('click', () => store.problems[i + 1] && select(store.problems[i + 1].id));
     const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
     rm.addEventListener('click', () => removeProblem(p));
-    const foot = H('footer', { class: 'gd-foot' }, prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), rm);
+    const foot = H('footer', { class: 'gd-foot' }, [prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), keysB, rm].filter(Boolean));
     ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, layBar, body, foot);
     ui.cardBox.replaceChildren(ui.card);
     pin.wire(ui.card, stmt, taskEl);
     MC.assistant.setTopic(p.id);
-    if (MC.bpViews) {
+    if (MC.bpViews && !exam) {
       try {
         views = MC.bpViews.mount(viz, p, { lang, mode: m });
       } catch (e) {
@@ -958,17 +1396,26 @@
     if (!p) return;
     const m = modeOf(p);
     const st = G.stOf(p);
-    const steps = G.plan(p, m, lang);
+    const exam = examOn(p);
+    // в контрольной все шаги условия открыты сразу; шагов сверх условия нет
+    const steps = G.plan(p, m, lang).filter((s) => !exam || !s.extra);
     const pr = G.progress(p, m);
     const items = steps.map((step, k) => {
       const okv = st.ok[step.key];
-      const status = okv === 1 ? 'solved' : okv === 2 ? 'shown' : step.key === pr.next ? 'active' : 'locked';
+      const status = exam ? 'exam' : okv === 1 ? 'solved' : okv === 2 ? 'shown' : step.key === pr.next ? 'active' : 'locked';
       return stepItem(p, step, k, status, m);
     });
     ui.steps.replaceChildren(...items);
     syncHead();
-    renderMore();
-    renderSummary();
+    if (exam) {
+      ui.more.hidden = true;
+      ui.summary.hidden = true;
+      ui.summary.replaceChildren();
+      renderExamBar(p);
+    } else {
+      renderMore();
+      renderSummary();
+    }
     const target = focusKey ? ui.steps.querySelector('[data-step="' + focusKey + '"]') : null;
     if (target) {
       const inp = target.querySelector('input, .gd-choice');
@@ -979,9 +1426,9 @@
   function syncHead() {
     const p = cur();
     const m = modeOf(p);
-    const status = G.statusOf(p, m);
+    const status = pillStatus(p);
     ui.status.dataset.status = status;
-    ui.status.textContent = T.status[status];
+    ui.status.textContent = statusText(status);
     const n = G.starsFor(p, m);
     const pr = G.progress(p, m);
     ui.stars.replaceChildren(...(pr.done ? [1, 2, 3].map((k) => H('i', { class: k <= n ? 'on' : null }, '★')) : []));
@@ -991,17 +1438,30 @@
   function stepItem(p, step, k, status, m) {
     const st = p.st;
     const li = H('li', { class: 'gd-step' + (step.extra ? ' extra' : ''), 'data-step': step.key, 'data-status': status });
-    const head = H('div', { class: 'gd-step-h' }, H('span', { class: 'gd-step-n' }, String(k + 1)), H('span', { class: 'gd-step-t' }, step.title), step.extra ? H('span', { class: 'gd-step-tag' }, T.moreTag) : null, H('span', { class: 'gd-step-st' }, T.stepSt[status]));
+    const exam = status === 'exam';
+    const stEl = H('span', { class: 'gd-step-st' }, exam ? (G.examFilled(p, step) ? T.examRec : T.examEmpty) : T.stepSt[status]);
+    if (exam) stEl.dataset.rec = String(G.examFilled(p, step));
+    const head = H('div', { class: 'gd-step-h' }, H('span', { class: 'gd-step-n' }, String(k + 1)), mathText('span', { class: 'gd-step-t' }, step.title), step.extra ? H('span', { class: 'gd-step-tag' }, T.moreTag) : null, stEl);
     li.append(head);
     if (status === 'locked') return li;
     const intro = G.stepIntro(p, step, lang);
-    if (intro && status === 'active') li.append(mathText('p', { class: 'gd-intro' }, intro));
+    if (intro && (status === 'active' || exam)) li.append(mathText('p', { class: 'gd-intro' }, intro));
     const done = status === 'solved' || status === 'shown';
+    // контрольная: запись шага обновляет отметку шага, статус задачи и строку «Записано шагов»
+    const examSync = () => {
+      if (!exam) return;
+      const f = G.examFilled(p, step);
+      stEl.textContent = f ? T.examRec : T.examEmpty;
+      stEl.dataset.rec = String(f);
+      syncHead();
+      renderExamBar(p);
+      renderStrip();
+    };
     const fb = {};
     const inputs = {};
     const refresh = [];
     // имена для ответа: числа условия, прошлых шагов и полей этого шага выше
-    const ctxBar = !done && step.fields.some((f) => f.type === 'num') ? contextBar(p, step, m, inputs) : null;
+    const ctxBar = !done && !exam && step.fields.some((f) => f.type === 'num') ? contextBar(p, step, m, inputs) : null;
     if (ctxBar) refresh.push(() => ctxBar.sync());
     const grid = H('div', { class: 'gd-fields' + (step.fields.some((f) => f.type === 'choice') ? ' choices' : '') });
     for (const f of step.fields) {
@@ -1015,11 +1475,12 @@
             st.in[f.key] = v;
             group.querySelectorAll('.gd-choice').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
             save();
+            examSync();
           });
           return b;
         });
         const group = H('div', { class: 'gd-choices', role: 'radiogroup', 'aria-label': f.lhs ? f.lhs : T.choose }, opts);
-        const tools = fieldTools(p, step, f, status, m, msg);
+        const tools = exam ? null : fieldTools(p, step, f, status, m, msg);
         if (f.lhs) grid.append(H('div', { class: 'gd-f choice' }, H('span', { class: 'gd-lhs' }, tools, texNode(f.lhs)), group, msg));
         else grid.append(H('div', { class: 'gd-f choice wide' }, tools, group, msg));
         continue;
@@ -1034,7 +1495,8 @@
         const v = inp.value.trim();
         prevw.replaceChildren();
         prevw.dataset.s = '';
-        if (!v) return;
+        // в контрольной подстановка имён показала бы числа эталона — не показываем
+        if (!v || exam) return;
         if (/^[-−+]?\d+([.,]\d+)?$/.test(v)) return;
         const r = G.evalField(p, step.key, f.key, v, st.in, m);
         if (r.ok) {
@@ -1060,13 +1522,24 @@
         // поля ниже могут ссылаться на это: пересчитать их значения и имена
         refresh.forEach((fn) => fn());
         save();
+        if (exam) {
+          const was = stEl.dataset.rec;
+          if (String(G.examFilled(p, step)) !== was) examSync();
+          else renderExamBar(p);
+        }
       });
       inp.addEventListener('focus', () => {
         ui.lastField = inp;
         if (ctxBar) ctxBar.sync(f.key);
       });
       inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !done) {
+        if (e.key === 'Enter' && exam) {
+          // контрольная: к следующему полю
+          e.preventDefault();
+          const all = Array.from(ui.steps.querySelectorAll('.gd-in:not([readonly])'));
+          const nx = all[all.indexOf(inp) + 1];
+          if (nx) nx.focus();
+        } else if (e.key === 'Enter' && !done) {
           e.preventDefault();
           doCheck(p, step, fb, inputs);
         }
@@ -1079,12 +1552,14 @@
         open.addEventListener('click', () => openCalc(inp));
       }
       if (!done && st.fs && st.fs[f.key]) inp.classList.add('peek');
-      const tools = fieldTools(p, step, f, status, m, msg, inp);
+      const tools = exam ? null : fieldTools(p, step, f, status, m, msg, inp);
       grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
     }
     if (ctxBar) li.append(ctxBar.el);
     li.append(grid);
-    if (!done) {
+    if (exam) {
+      // контрольная: ни проверки, ни подсказок — только запись
+    } else if (!done) {
       const checkB = MC.ui.button(T.check, { kind: 'primary', small: true, icon: 'check' });
       checkB.addEventListener('click', () => doCheck(p, step, fb, inputs));
       const hs = G.hints(p, step.key, lang, m);
@@ -1106,6 +1581,16 @@
       const tries = step.extra ? st.wx || 0 : st.w;
       if (tries) li.append(H('p', { class: 'gd-tries' }, T.wrongTries(tries)));
     } else {
+      // после контрольной: неверный шаг — ответ ученика рядом с эталоном
+      const ge = st.exam && !step.extra && st.exam.marks && st.exam.marks[step.key] === 0 ? st.exam : null;
+      if (ge) {
+        const mine = step.fields.map((f) => {
+          const v = String(ge.given[f.key] || '').trim();
+          const shownV = f.type === 'choice' && v ? (f.labels && f.labels[v]) || v : v;
+          return H('span', { class: 'bp-given-f' }, f.lhs ? texNode(f.lhs + ' =') : null, ' ', shownV ? H('code', null, shownV) : H('i', null, T.examNone));
+        });
+        li.append(H('p', { class: 'bp-given' }, H('b', null, T.examGiven + ' '), ...mine));
+      }
       const ex = G.explain(p, step.key, lang);
       if (ex) li.append(mdNode(ex, 'gd-expl'));
       // поля решённого шага — зелёные
@@ -1374,6 +1859,16 @@
       // ошибки в шагах сверх условия звёзд не снимают — считаются отдельно
       if (step.extra) st.wx = (st.wx || 0) + 1;
       else st.w += 1;
+      // вид ошибки → группа: у задачи (итог серии) и в общем счёте («Частые ошибки» в заказе)
+      for (const f of step.fields) {
+        const r = res.fields[f.key];
+        const c = r && r.status === 'wrong' ? G.catOf(r.code) : null;
+        if (!c) continue;
+        st.cats = st.cats || {};
+        st.cats[c] = (st.cats[c] || 0) + 1;
+        store.stats.mistakes[c] = (store.stats.mistakes[c] || 0) + 1;
+      }
+      renderWeak();
       save();
     }
     if (!res.ok) {
@@ -1396,15 +1891,7 @@
     const m = modeOf(p);
     const st = G.stOf(p);
     const pr = G.progress(p, m);
-    if (pr.done && !st.counted) {
-      st.counted = true;
-      const stars = G.starsFor(p, m);
-      if (pr.solved || stars > 0) {
-        store.stats.solved += 1;
-        store.stats.stars += stars;
-      } else store.stats.shown += 1;
-      renderStats();
-    }
+    if (countDone(p)) renderStats();
     save();
     renderStrip();
     renderSteps(pr.next);
@@ -1529,6 +2016,8 @@
       const body = sm.rows.map((r) => H('tr', null, r.map((c) => mathText('td', null, c))));
       out.push(H('details', { class: 'gd-table', open: true }, H('summary', null, T.table), H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, head), H('tbody', null, body)))));
     }
+    const full = fullSolution(p);
+    if (full) out.push(full);
     const sim = MC.ui.button(T.similar, { kind: 'primary', small: true, icon: 'plus' });
     sim.addEventListener('click', () => similar(p));
     const nxt = MC.ui.button(T.next, { small: true, icon: 'arrow' });
@@ -1543,6 +2032,8 @@
       btns.push(self);
     }
     out.push(H('div', { class: 'tr-actions gd-sum-btns' }, btns));
+    const series = seriesBlock(p);
+    if (series) out.push(series);
     ui.summary.replaceChildren(...out);
     MC.math.render(ui.summary);
   }
@@ -1564,9 +2055,8 @@
   }
   function retry(p) {
     const before = JSON.parse(JSON.stringify(p.st));
-    p.st = { in: {}, ok: {}, h: {}, w: 0, counted: before.counted };
     // добавленные шаги остаются: задача по-прежнему длиннее условия, решать её снова — целиком
-    if (before.more) p.st.more = before.more;
+    resetSt(p);
     save();
     renderStrip();
     renderSolve();
@@ -1624,6 +2114,230 @@
     showMessage('muted', icon('check'), H('span', null, text), btn);
   }
 
+  /* ================================ контрольная ================================ */
+  /** Время контрольной в шапке задачи — идёт, пока карточка на экране. */
+  function examTimer(p) {
+    const el = H('span', { class: 'tr-timer', title: T.examTime }, icon('clock'), H('span', null, G.fmtDur(Date.now() - (p.examStart || Date.now()))));
+    ui.timer = setInterval(() => {
+      if (!el.isConnected) return clearInterval(ui.timer);
+      el.lastChild.textContent = G.fmtDur(Date.now() - (p.examStart || Date.now()));
+    }, 1000);
+    return el;
+  }
+  /** Сколько шагов серии записано и сколько всего (шаги условия, без добавленных). */
+  function examCount(p) {
+    let k = 0;
+    let n = 0;
+    for (const q of batchOf(p).filter(examOn)) {
+      for (const s of G.plan(q, modeOf(q), lang).filter((x) => !x.extra)) {
+        n++;
+        if (G.examFilled(q, s)) k++;
+      }
+    }
+    return { k, n };
+  }
+  function renderExamBar(p) {
+    if (!ui.examBar || !examOn(p)) return;
+    const c = examCount(p);
+    const q = batchOf(p).filter(examOn).length;
+    const fin = MC.ui.button(T.examFinish, { kind: 'primary', small: true, icon: 'check' });
+    fin.addEventListener('click', () => finishExam(p, c.n - c.k));
+    ui.examBar.replaceChildren(H('span', { class: 'bp-exam-n', 'aria-live': 'polite' }, T.examBar(c.k, c.n, q)), fin);
+  }
+  /** Завершить контрольную: проверить все записанные ответы серии сразу (G.gradeExam), счёт, ошибки, история. */
+  function finishExam(p, left) {
+    if (left && !root.confirm(T.examConfirm(left))) return;
+    const set = batchOf(p).filter(examOn);
+    if (!set.length) return;
+    const r = G.gradeExam(set, lang, modeOf);
+    const s = store.stats;
+    set.forEach((q) => countDone(q));
+    for (const [c, n] of Object.entries(r.cats)) s.mistakes[c] = (s.mistakes[c] || 0) + n;
+    s.exams = (s.exams || []).concat([{ at: Date.now(), right: r.right, total: r.total, stepsOk: r.stepsOk, steps: r.steps, ms: r.ms }]).slice(-20);
+    if (ui.timer) clearInterval(ui.timer);
+    save(true);
+    renderStats();
+    renderWeak();
+    renderStrip();
+    renderSolve();
+    const sum = ui.summary && ui.summary.querySelector('.tr-summary');
+    if (sum) sum.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  /* ================================ итог серии ================================ */
+  /** Итог серии (задачи одного заказа), когда все пройдены: что получилось и что дальше. */
+  function seriesBlock(p) {
+    const batch = batchOf(p);
+    if (batch.length < 2 && !p.exam) return null;
+    if (batch.some((q) => examOn(q) || !G.progress(q, modeOf(q)).done)) return null;
+    const sum = G.seriesSummary(batch, modeOf);
+    const C = G.CAT_TEXT[lang] || G.CAT_TEXT.ru;
+    const lvName = (l) => L.levels[l - 1].name.toLowerCase();
+    const order = (o) => (state.online === false ? fromBank(o) : orderAI(o));
+    const kinds = Array.from(new Set(batch.map((q) => q.kind)));
+    const base = { kinds, count: Math.min(5, batch.length), wishes: '' };
+    const acts = [];
+    const add = (key, label, fn) => {
+      const b = MC.ui.button(label, { small: true, kind: key === sum.suggestion ? 'primary' : null });
+      b.addEventListener('click', fn);
+      acts.push({ key, b });
+    };
+    if (sum.weak.length) add('repeat', T.nextRepeat(sum.weak.length), () => reviewHard(sum.weak));
+    if (sum.top.length && C[sum.top[0][0]]) add('focus', T.nextFocus(C[sum.top[0][0]][0]), () => order(Object.assign({}, base, { level: p.level, wishes: C[sum.top[0][0]][1] })));
+    if (p.level < 3) add('harder', T.nextHarder(lvName(p.level + 1)), () => order(Object.assign({}, base, { level: p.level + 1 })));
+    add('same', T.nextSame(lvName(p.level)), () => order(Object.assign({}, base, { level: p.level })));
+    acts.sort((a, b) => (b.key === sum.suggestion) - (a.key === sum.suggestion));
+    const btns = acts.map((a) => a.b);
+    btns.forEach((b) => (b.disabled = state.busy));
+    const weak = sum.top.length ? H('p', { class: 'tr-sum-weak' }, H('span', { class: 'muted' }, T.sumWeak + ' '), sum.top.map(([c, n]) => ((C[c] || [c])[0]) + (n > 1 ? ' ×' + n : '')).join(', ')) : null;
+    let ex = null;
+    if (p.exam && p.examDone) {
+      const marks = batch.map((q) => (q.st && q.st.exam) || { marks: {} });
+      const steps = marks.reduce((a, e) => a + Object.keys(e.marks || {}).length, 0);
+      const ok = marks.reduce((a, e) => a + Object.values(e.marks || {}).filter(Boolean).length, 0);
+      ex = H('p', { class: 'tr-sum-line' }, H('strong', null, T.examResult(marks.filter((e) => e.ok).length, batch.length, ok, steps, G.fmtDur(p.examDone - (p.examStart || p.examDone)))));
+    }
+    const extra = T.sumExtra(sum.hints, sum.shown);
+    return H('section', { class: 'tr-summary', 'aria-label': T.sumTitle }, [
+      H('span', { class: 'tr-reveal-h' }, T.sumTitle),
+      ex,
+      H('p', { class: 'tr-sum-line' }, T.sumLine(sum.solved, sum.total, sum.stars, sum.max) + (extra ? ' ' + extra : '')),
+      weak,
+      H('p', { class: 'tr-note-small' }, T.suggest[sum.suggestion]),
+      H('div', { class: 'tr-actions gd-sum-btns' }, btns)].filter(Boolean));
+  }
+  /** «Решение целиком в формулах»: каждый шаг одной строкой — величина = формула = числа = значение. */
+  function fullSolution(p) {
+    const list = G.solutionSteps(p, lang, modeOf(p)).filter((s) => !s.extra || s.done);
+    if (!list.length) return null;
+    const body = list.map((s) => H('section', { class: 'bp-full-s' + (s.extra ? ' extra' : '') },
+      H('h4', null, T.pr.step(s.n, s.title)),
+      H('div', { class: 'bp-full-l' }, s.lines.map((l) => (l.choice ? H('p', { class: 'bp-full-c' }, l.lhs ? texNode(l.lhs) : null, l.lhs ? ': ' : '', mathText('span', null, String(l.text || ''))) : texNode(G.lineTex(l), true))))));
+    return H('details', { class: 'gd-table bp-full' }, H('summary', null, T.full), H('p', { class: 'tr-note-small' }, T.fullHint), ...body);
+  }
+
+  /* ================================ поделиться и печать ================================ */
+  /** Серия текущей задачи. */
+  const curSet = () => {
+    const p = cur();
+    return p ? batchOf(p) : [];
+  };
+  /** Скопировать ссылку на серию (условия задач без решения ученика). */
+  async function shareSet() {
+    const set = curSet();
+    if (!set.length) return;
+    const url = root.location.href.split('#')[0] + '#share=' + G.encodeShare(set, set[0].exam ? 'exam' : 'train');
+    try {
+      await root.navigator.clipboard.writeText(url);
+      showMessage('ok', icon('check'), H('span', null, T.shareCopied(set.length)));
+    } catch (e) {
+      const box = H('input', { class: 'tr-input tr-share-url', readonly: true, value: url, 'aria-label': T.shareLink });
+      showMessage('muted', H('div', { class: 'tr-share-manual' }, H('span', null, T.shareManual), box));
+      box.focus();
+      box.select();
+    }
+  }
+  /** Ссылка с серией (#share=…): показать, что в ней, и добавить по согласию ученика — решать или как контрольную. */
+  function importShared() {
+    const m = /^#share=([A-Za-z0-9_-]+)$/.exec(root.location.hash || '');
+    if (!m) return false;
+    if (root.history && root.history.replaceState) root.history.replaceState(null, '', root.location.pathname + root.location.search);
+    const d = G.decodeShare(m[1], lang);
+    if (!d || !d.problems.length) {
+      showMessage('bad', icon('alert'), H('span', null, T.shareBad));
+      return true;
+    }
+    const add = (mode) => {
+      ui.msg.hidden = true;
+      addProblems(d.problems, { mode });
+    };
+    const b1 = MC.ui.button(T.shareAdd, { small: true, kind: d.mode === 'exam' ? null : 'primary', icon: 'arrow' });
+    b1.addEventListener('click', () => add('train'));
+    const b2 = MC.ui.button(T.shareAddExam, { small: true, kind: d.mode === 'exam' ? 'primary' : null, icon: 'clock' });
+    b2.addEventListener('click', () => add('exam'));
+    const no = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.shareNo);
+    no.addEventListener('click', () => (ui.msg.hidden = true));
+    showMessage('muted', icon('copy'), H('div', { class: 'tr-share-in' },
+      H('span', null, T.shareIn(d.problems.length) + (d.mode === 'exam' ? T.shareInExam : '') + (d.skipped ? T.shareSkipped(d.skipped) : '')),
+      H('div', { class: 'tr-actions' }, d.mode === 'exam' ? [b2, b1] : [b1, b2], no)));
+    setTimeout(() => ui.msg.scrollIntoView({ block: 'center' }), 80);
+    return true;
+  }
+  /**
+   * Печать серии как урок: шапка, памятка по обратному распространению; пройденная задача — решение целиком в формулах
+   * (шаг за шагом: величина = формула = числа = значение), идея задачи и итог ученика; непройденная — условие и место для
+   * решения; ответы к ним — на отдельной странице. Идущая контрольная печатается без ответов.
+   */
+  function printSet() {
+    const set = curSet();
+    if (!set.length) return;
+    const old = doc.querySelector('.tr-print');
+    if (old) old.remove();
+    const P = T.pr;
+    const tex = (t, display) => texNode(t, display);
+    const para = (text, cls) => mathText('p', cls ? { class: cls } : null, text);
+    const isDone = (p) => !examOn(p) && G.progress(p, modeOf(p)).done;
+    const head = (p, k, solved) => H('div', { class: 'tr-pr-top' },
+      H('span', { class: 'tr-pr-num' }, T.problem(k + 1)),
+      H('span', { class: 'tr-pr-tag' + (solved ? ' solved' : '') }, solved ? P.tagSolved : P.tagTask),
+      H('span', { class: 'tr-pr-lvl' }, L.levels[p.level - 1].name + ' · ' + L.kinds[p.kind]),
+      p.title ? mathText('span', { class: 'tr-pr-title' }, p.title) : null);
+    const given = (p) => {
+      const s = G.statement(p, lang);
+      return [p.story ? para(p.story, 'tr-pr-note') : null, H('div', { class: 'tr-pr-eq' }, tex(s.formula, true)), para(s.task, 'tr-pr-task'),
+        s.extra.length ? H('ul', null, s.extra.map((x) => mathText('li', null, x))) : null].filter(Boolean);
+    };
+    const lineEl = (l) => (l.choice ? para((l.lhs ? '$' + l.lhs + '$: ' : '') + (l.text || '')) : H('div', { class: 'tr-pr-eq' }, tex(G.lineTex(l), true)));
+    const lesson = (p, k) => {
+      const m = modeOf(p);
+      const parts = [head(p, k, true), ...given(p)];
+      for (const s of G.solutionSteps(p, lang, m).filter((x) => !x.extra || x.done)) parts.push(H('h3', null, P.step(s.n, s.title)), ...s.lines.map(lineEl));
+      if (p.idea) parts.push(H('h3', null, T.idea), para(p.idea, 'tr-pr-note'));
+      const st = pillStatus(p);
+      parts.push(H('p', { class: 'tr-pr-mine' }, P.mine(statusText(st), G.starsFor(p, m))));
+      return H('section', { class: 'tr-pr-item solved' }, ...parts);
+    };
+    const task = (p, k) => H('section', { class: 'tr-pr-item task' }, head(p, k, false), ...given(p),
+      H('div', { class: 'tr-pr-space' }, P.space.map((t, i) => H('div', { class: 'tr-pr-sp' + (i === P.space.length - 1 ? ' last' : '') }, H('span', null, t + ':')))));
+    const key = (p, k) => H('li', { value: String(k + 1) }, G.solutionSteps(p, lang, modeOf(p)).filter((s) => !s.extra).map((s) =>
+      H('div', null, s.lines.map((l, j) => [j ? '; ' : '', l.choice ? mathText('span', null, (l.lhs ? '$' + l.lhs + '$: ' : '') + (l.text || '')) : tex(l.lhs + ' = ' + l.value)]))));
+    const open = set.map((p, k) => [p, k]).filter(([p]) => !isDone(p));
+    const exam = set.some(examOn);
+    const sheet = H('div', { class: 'tr-print', 'aria-hidden': 'true' }, [
+      H('header', { class: 'tr-print-head' },
+        H('div', { class: 'tr-pr-doc' }, H('strong', null, P.docTitle), H('span', null, P.summary(set.length, set.length - open.length))),
+        H('div', { class: 'tr-pr-who' }, H('span', null, P.name + ': ____________________'), H('span', null, P.date + ': ____________'))),
+      H('section', { class: 'tr-pr-memo' }, H('h2', null, P.memoTitle), H('ol', null, P.memo.map((t) => mathText('li', null, t)))),
+      ...set.map((p, k) => (isDone(p) ? lesson(p, k) : task(p, k))),
+      open.length && !exam ? H('section', { class: 'tr-print-key' }, H('h2', null, P.key), H('p', { class: 'tr-pr-note' }, P.keyNote), H('ol', null, open.map(([p, k]) => key(p, k)))) : null,
+      H('footer', { class: 'tr-pr-foot' }, P.course)].filter(Boolean));
+    doc.body.appendChild(sheet);
+    doc.documentElement.classList.add('tr-printing');
+    const done = () => {
+      doc.documentElement.classList.remove('tr-printing');
+      sheet.remove();
+      root.removeEventListener('afterprint', done);
+    };
+    root.addEventListener('afterprint', done);
+    root.print();
+  }
+  /** Справка о горячих клавишах (кнопка «Клавиши» и «?» вне полей ввода). */
+  function showKeys() {
+    let dlg = doc.querySelector('dialog.tr-keys-dlg.bp-keys');
+    if (!dlg) {
+      const close = MC.ui.button(T.keysClose, { small: true });
+      dlg = H('dialog', { class: 'tr-keys-dlg bp-keys', 'aria-label': T.keysTitle },
+        H('h3', null, T.keysTitle),
+        H('dl', null, T.keysList.map(([k, d]) => [H('dt', null, k.split(/\s+/).filter(Boolean).map((x) => (x === '+' ? ' + ' : H('kbd', null, x)))), H('dd', null, d)])),
+        H('div', { class: 'tr-actions' }, close));
+      close.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+      doc.body.appendChild(dlg);
+    }
+    if (dlg.showModal) dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+
   /* ================================ наставник ================================ */
   function quoteFor(p) {
     const s = G.statement(p, lang);
@@ -1632,6 +2346,7 @@
   function askTutor(text) {
     const p = cur();
     if (!p) return MC.assistant.open(null);
+    if (examOn(p)) return;
     MC.assistant.ask(text, quoteFor(p));
   }
 
@@ -1657,7 +2372,13 @@
         summary: L.summary,
         context: () => {
           const p = cur();
-          return p ? G.contextText(p, lang, modeOf(p)) : '';
+          if (!p) return '';
+          // идёт контрольная — наставнику только условие, без эталона и без ответов ученика
+          if (examOn(p)) {
+            const s = G.statement(p, lang);
+            return '$' + s.formula + '$. ' + s.task;
+          }
+          return G.contextText(p, lang, modeOf(p));
         },
         topic: () => store.cur || '',
         label: () => {
@@ -1668,6 +2389,17 @@
     });
     MC.assistant.setTopic(store.cur || '');
     checkServer();
+    importShared();
+    // «?» вне полей ввода — справка о клавишах
+    doc.addEventListener('keydown', (e) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (MC.calc && MC.calc.isOpen && MC.calc.isOpen()) return;
+      if (doc.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      showKeys();
+    });
     doc.addEventListener('keydown', (e) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || !cur() || (MC.calc && MC.calc.isOpen && MC.calc.isOpen())) return;
       const i = curIndex();
@@ -1693,5 +2425,5 @@
   }
 
   MC.app = { init };
-  MC.bpTrainer.app = { store, cleanSt, cleanOrder };
+  MC.bpTrainer.app = { store, cleanSt, cleanOrder, cleanStats, cleanPrefs };
 })(typeof window !== 'undefined' ? window : globalThis);
