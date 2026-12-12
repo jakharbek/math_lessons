@@ -331,6 +331,8 @@
     const varsOf = (sheet) => (sheet && sheet.field ? vars : DRAFT_VARS(vars));
     const dec = opts.decimal === '.' || lang === 'en' ? '.' : ',';
     const fmt = opts.fmt || ((v) => String(+v.toFixed(6)));
+    // свой TeX имён поля (eta → η, x0 → x₀): opts.names = {имя: TeX}
+    const texOpt = opts.names ? { names: opts.names } : undefined;
     const message = opts.message || ((e) => e.code);
     const coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
     const orig = String(opts.value || '');
@@ -558,7 +560,7 @@
     /* ---- отрисовка ---- */
     const texOf = (src) => {
       const c = MC.expr.compile(src, DRAFT_VARS(vars));
-      return c.ok ? c.tex(dec) : null;
+      return c.ok ? c.tex(dec, texOpt) : null;
     };
     function setMath(el, tex, display) {
       if (MC.math && MC.math.set) MC.math.set(el, tex, display);
@@ -574,7 +576,7 @@
         show.replaceChildren(H('span', { class: 'mc-calc-ph' }, L.empty));
         show.dataset.s = 'empty';
       } else if (c.ok) {
-        setMath(show, lhs + c.tex(dec), true);
+        setMath(show, lhs + c.tex(dec, texOpt), true);
         show.dataset.s = 'ok';
       } else {
         show.replaceChildren(H('code', null, src));
@@ -602,7 +604,7 @@
       renderAt(c);
       renderIns();
       // подвал: что уйдёт в поле
-      const tex = src && c && c.ok ? c.tex(dec) : null;
+      const tex = src && c && c.ok ? c.tex(dec, texOpt) : null;
       if (!src) goEl.replaceChildren(H('span', { class: 'muted' }, '—'));
       else if (tex) setMath(goEl, (opts.lhs ? opts.lhs + ' ' : '') + tex);
       else goEl.replaceChildren(H('code', null, src));

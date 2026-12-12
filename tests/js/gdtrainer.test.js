@@ -500,7 +500,7 @@ test('программа курса: тренажёр под уроками 6.3 
   });
   const ruHtml = read(files.ru);
   const ru = shape(ruHtml);
-  assert.match(ruHtml, /data-scripts="\.\.\/\.\.\/assets\/js\/plot3d\.js,bank\.js,gd\.js,views\.js,app\.js"/);
+  assert.match(ruHtml, /data-scripts="\.\.\/\.\.\/assets\/js\/plot3d\.js,\.\.\/\.\.\/assets\/js\/calc\.js,bank\.js,gd\.js,views\.js,app\.js"/);
   for (const L of ['en', 'uz']) {
     const html = read(files[L]);
     const s = shape(html);
@@ -511,10 +511,122 @@ test('программа курса: тренажёр под уроками 6.3 
     assert.equal(s.eq, ru.eq, L + ': выключные формулы');
     assert.ok(!/[а-яё]/i.test(html), L + ': кириллица на странице');
     assert.match(html, /data-root="\.\.\/\.\.\/\.\.\/"/);
-    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/plot3d\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/gd\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/views\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/app\.js"/);
+    assert.match(html, /data-scripts="\.\.\/\.\.\/\.\.\/assets\/js\/plot3d\.js,\.\.\/\.\.\/\.\.\/assets\/js\/calc\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/bank\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/gd\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/views\.js,\.\.\/\.\.\/\.\.\/trainers\/gradient-descent\/app\.js"/);
   }
   const n = String(MC.gdBank.length);
   for (const f of Object.values(files)) assert.ok(read(f).includes(' ' + n + ' '), f + ': число задач набора — ' + n);
   // уроки 6.1 и 6.3 на трёх языках ссылаются на тренажёр
   for (const pre of ['', 'en/', 'uz/']) for (const l of ['6_1', '6_3']) assert.match(read(pre + 'lessons/lesson_' + l + '/index.html'), /href="\.\.\/\.\.\/trainers\/gradient-descent\/index\.html"/, pre + l);
+});
+
+/* ------------------- ответ выражением через имена: η, точки, поля выше ------------------- */
+/** Ответы шага выражениями через имена (как написал бы ученик): сдвиг через g, точка через s, значение через новую точку. */
+function exprInputs(p, step) {
+  const N = G.names(p);
+  const D = G.data(p);
+  const t = step.t;
+  const nm = (f) => G.nameOf(p, f).name;
+  const byRole = (role, i) => step.fields.find((f) => f.role === role && (i === undefined || f.i === i));
+  const fnOf = (point) => {
+    const map = {};
+    N.a.forEach((a, i) => (map[a] = MC.expr.compile(point[i], Object.keys(Object.fromEntries(G.context(p, step.key, null, {}, 'guided').map((e) => [e.name, 1])))).ast));
+    return MC.expr.toText(MC.expr.substitute(D.F.ast, map));
+  };
+  const out = {};
+  for (const f of step.fields) {
+    const a = N.a[f.i || 0];
+    if (f.role === 'g' || f.role === 'ag' || f.type === 'choice' || f.role === 'aeta' || f.role === 'count') out[f.key] = f.type === 'choice' ? f.value : String(f.value);
+    else if (f.role === 's') out[f.key] = '-eta*' + nm(byRole('g', f.i));
+    else if (f.role === 'v') out[f.key] = t ? 'beta*(' + a + t + ' - ' + a + (t - 1) + ')' : '0';
+    else if (f.role === 'y') out[f.key] = t ? a + t + ' + beta*(' + a + t + ' - ' + a + (t - 1) + ')' : a + '0';
+    else if (f.role === 'x') {
+      const g = nm(byRole('g', f.i));
+      out[f.key] = D.method === 'gd' ? a + t + ' + ' + nm(byRole('s', f.i)) : D.method === 'hb' ? a + t + ' - eta*' + g + ' + ' + nm(byRole('v', f.i)) : nm(byRole('y', f.i)) + ' - η·' + g;
+    } else if (f.role === 'f') out[f.key] = fnOf(N.a.map((x) => x + (t + 1)));
+    else if (f.role === 'kappa') out[f.key] = 'L/μ';
+    else if (f.role === 'etaMax') out[f.key] = '2/L';
+    else if (f.role === 'eta1') out[f.key] = '1/L';
+    else if (f.role === 'etaOpt') out[f.key] = '2/(mu + L)';
+    else if (f.role === 'q') out[f.key] = Math.abs(1 - p.eta * D.r.L) >= Math.abs(1 - p.eta * D.r.mu) ? 'abs(1 - eta L)' : 'abs(1 - eta mu)';
+    else if (f.role === 'qOpt') out[f.key] = '(kappa - 1)/(kappa + 1)';
+    else if (f.role === 'g2') out[f.key] = N.one ? 'g^2' : N.a.map((x) => 'g' + x + '^2').join(' + ');
+    else if (f.role === 'th') out[f.key] = 'f0 - c*eta*g2';
+    else if (f.role === 'fa') out[f.key] = fnOf(N.a.map((x) => x + '0 - eta*' + (N.one ? 'g' : 'g' + x)));
+    else out[f.key] = String(f.value);
+  }
+  return out;
+}
+test('ответ выражением: имена условия, прошлых шагов и полей выше считаются и принимаются во всех задачах набора', () => {
+  let n = 0;
+  for (const L of LANGS) {
+    for (const p0 of G.bankProblems(L)) {
+      const p = Object.assign({}, p0, { st: null });
+      const st = G.stOf(p);
+      for (const step of G.plan(p, 'guided', L)) {
+        if (step.fields.some((f) => f.type === 'expr') || step.key === 'acc') {
+          st.ok[step.key] = 2;
+          continue;
+        }
+        const inputs = exprInputs(p, step);
+        const r = G.check(p, step.key, inputs, L, 'guided', st);
+        for (const f of step.fields) assert.ok(['correct', 'approx'].includes(r.fields[f.key].status), p.key + ' ' + L + ' ' + f.key + ' «' + inputs[f.key] + '»: ' + r.fields[f.key].msg);
+        Object.assign(st.in, inputs);
+        st.ok[step.key] = 1;
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 150, 'шагов: ' + n);
+});
+test('ответ выражением: значение и подстановка в TeX, ошибки имён, округлённые числа в выражении', () => {
+  const p = Object.assign({}, G.bankProblems('ru').find((x) => x.key === 'shifted'), { st: null });
+  const inputs = { g0_0: '2x0 - 6', s0_0: '-eta*g0', x0_0: 'x0 + s0', f0: 'x1^2 - 6x1 + 10' };
+  const r = G.evalField(p, 'it0', 's0_0', inputs.s0_0, inputs);
+  assert.ok(r.ok);
+  assert.equal(r.value, 1.5);
+  const e = G.evalTex(r, 'ru');
+  assert.equal(e.expr, '-\\eta g_{0}');
+  assert.equal(e.subst, '-0{,}25 \\cdot \\left(-6\\right)');
+  assert.equal(e.value, '1{,}5');
+  assert.equal(G.evalTex(G.evalField(p, 'it0', 'x0_0', inputs.x0_0, inputs), 'en').value, '1.5');
+  // контекст: поле с курсором видит только поля выше
+  assert.deepEqual(G.context(p, 'it0', 's0_0', inputs).map((x) => x.name), ['eta', 'x0', 'g0']);
+  assert.deepEqual(G.context(p, 'it1', 'g1_0', {}).map((x) => x.name), ['eta', 'x0', 'x1']);
+  // неизвестное имя — словом целиком и со списком; поле выше без числа; не определено
+  for (const L of LANGS) {
+    const bad = G.evalField(p, 'it0', 's0_0', '-eta*g5', inputs);
+    assert.equal(bad.error.code, 'unknown');
+    assert.match(G.evalMessage(bad, L), /g5/);
+    assert.match(G.evalMessage(bad, L), /eta, x0, g0/);
+    const pend = G.evalField(p, 'it0', 's0_0', '-eta*g0', {});
+    assert.equal(pend.error.code, 'pending');
+    assert.match(G.evalMessage(pend, L), /f'\(x_\{0\}\)/);
+    assert.ok(G.evalMessage(G.evalField(p, 'it0', 'g0_0', '1/(x0)', {}), L).length > 10);
+    const chk = G.check(p, 'it0', { g0_0: '-6', s0_0: '-eta*g5', x0_0: '1,5', f0: '3,25' }, L, 'guided', G.stOf(p)).fields.s0_0;
+    assert.equal(chk.status, 'parse');
+  }
+  // η и eta — одно имя; в выражении с округлёнными числами засчитывается округление
+  assert.equal(G.evalField(p, 'it0', 's0_0', '-η*g0', inputs).value, 1.5);
+  assert.equal(G.literalDecimals('2 - 0,25*1,33'), 2);
+  assert.equal(G.literalDecimals('x0 + 1/6'), -1);
+  assert.equal(G.near(1.6667, 5 / 3, '1 + 0,6667'), 'approx');
+  assert.equal(G.near(1.7, 5 / 3, '1 + 0,7'), false);
+  // свой ответ ученика с округлением переносится и в выражение ниже
+  const q = Object.assign({}, G.bankProblems('ru').find((x) => x.key === 'quartic'), { st: null });
+  const st = G.stOf(q);
+  const step = G.plan(q, 'guided', 'ru').find((s) => s.key === 'it1');
+  const R = G.data(q).run;
+  st.ok = { grad: 2, it0: 1 };
+  const g = Number(R.G[1][0].toFixed(3));
+  const res = G.check(q, 'it1', { g1_0: String(g), s1_0: '-eta*g1', x1_0: 'x1 + s1', f1: String(R.Fv[2]) }, 'ru', 'guided', st).fields;
+  assert.ok(['correct', 'approx'].includes(res.s1_0.status), res.s1_0.msg);
+  assert.ok(['correct', 'approx'].includes(res.x1_0.status), res.x1_0.msg);
+});
+test('TeX выражения: свои имена переменных и «·» между числами (MC.expr.toTeX)', () => {
+  const c = MC.expr.compile('x0 - eta g0', ['x0', 'eta', 'g0']);
+  assert.equal(c.tex('.', { names: { x0: 'x_{0}', eta: '\\eta', g0: 'g_{0}' } }), 'x_{0} - \\eta g_{0}');
+  assert.equal(c.tex('.'), 'x_{0} - eta g_{0}');
+  const d = MC.expr.compile('0.25 (-6)', []);
+  assert.equal(d.tex('.'), '0.25 \\left(-6\\right)');
+  assert.equal(d.tex('.', { dot: true }), '0.25 \\cdot \\left(-6\\right)');
 });

@@ -404,12 +404,18 @@
     if (/e/i.test(s)) return String(n.v);
     return s;
   };
-  function toTeX(n, decimal = '.') {
-    const T = (x) => toTeX(x, decimal);
+  /**
+   * o — необязательно: names — свой TeX переменных ({eta: '\\eta', x0: 'x_{0}'}); dot — «·» между множителями, если
+   * хотя бы один из них число (подстановка чисел: 0,25 · (−6), а не 0,25(−6)).
+   */
+  const numLike = (x) => x.t === 'num' || (x.t === 'neg' && numLike(x.a)) || (x.t === 'paren' && numLike(x.a));
+  function toTeX(n, decimal = '.', o) {
+    const T = (x) => toTeX(x, decimal, o);
     const wrap = (x, need) => (need ? '\\left(' + T(x) + '\\right)' : T(x));
     switch (n.t) {
       case 'num': return decimal === ',' ? texNum(n).replace('.', '{,}') : texNum(n);
-      case 'var': return n.n.length > 1 ? n.n.replace(/^([a-z])(\d+)$/i, '$1_{$2}') : GREEK_TEX[n.n] || n.n;
+      case 'var': if (o && o.names && o.names[n.n]) return o.names[n.n];
+        return n.n.length > 1 ? n.n.replace(/^([a-z])(\d+)$/i, '$1_{$2}') : GREEK_TEX[n.n] || n.n;
       case 'const': return n.n === 'pi' ? '\\pi' : 'e';
       // дробь видна и без скобок: ((4)/(1)) из записи \\frac{4}{1} — просто \\dfrac{4}{1}
       case 'paren': return n.a.t === 'div' ? T(n.a) : '\\left(' + T(n.a) + '\\right)';
@@ -420,7 +426,7 @@
         const left = wrap(n.a, PREC[n.a.t] < 2);
         const right = wrap(n.b, PREC[n.b.t] < 3);
         // точка — перед числом справа; иначе, как от руки, без знака: 2x, x\sin x, (x+1)(x-1)
-        return left + (/^[0-9]/.test(right) ? ' \\cdot ' : ' ') + right;
+        return left + (/^[0-9]/.test(right) || (o && o.dot && (numLike(n.a) || numLike(n.b))) ? ' \\cdot ' : ' ') + right;
       }
       case 'div': return '\\dfrac{' + T(n.a.t === 'paren' ? n.a.a : n.a) + '}{' + T(n.b.t === 'paren' ? n.b.a : n.b) + '}';
       case 'pow': {
@@ -710,7 +716,7 @@
         ast,
         vars: Array.from(varsOf(ast)),
         eval: (scope) => evaluate(ast, scope || {}),
-        tex: (decimal) => toTeX(ast, decimal),
+        tex: (decimal, o) => toTeX(ast, decimal, o),
       };
     } catch (e) {
       if (!e.code) throw e;
