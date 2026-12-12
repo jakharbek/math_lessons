@@ -180,6 +180,14 @@
       selfTry: 'Решить самому', selfTryTitle: 'Убрать показанный ответ и решить этот шаг самостоятельно',
       selfNote: 'Ответ шага был показан. Уберите его и получите те же числа сами — звезда за показ уже снята, но решение останется вашим.',
       selfAll: 'Решить показанные шаги самому', peeked: 'подсмотрено',
+      moreAdd: 'Создать следующий шаг', moreAddTitle: (n) => 'Добавить шаг ' + n + ' и посчитать его самому',
+      moreDel: 'Убрать последний', moreDelTitle: (n) => 'Убрать добавленный шаг ' + n,
+      moreNote: (T) => 'По условию — ' + T + '. Хотите идти дальше — создайте следующий шаг: он проверяется так же, а на звёзды не влияет.',
+      moreState: (n, k) => 'Добавлено шагов: ' + n + ', решено самостоятельно: ' + k + '.',
+      moreMax: (n) => 'Это предел: добавлено ' + n + ' шагов.',
+      moreStop: 'Дальше числа слишком велики — спуск уходит в бесконечность. Новых шагов не будет.',
+      moreTag: 'сверх условия', moreRow: 'ваш', moreRemoved: (n) => 'Шаг ' + n + ' убран.',
+      moreSum: (n, k) => 'Шаги сверх условия: ' + n + ', из них решено самостоятельно — ' + k + '.',
     },
     en: {
       fHelp: 'How to compute this box: formula, order, example', fAsk: 'Ask the AI about this box', fShow: 'Show the answer of this box only (costs a star)',
@@ -191,6 +199,14 @@
       selfTry: 'Solve it myself', selfTryTitle: 'Clear the shown answer and solve this step on your own',
       selfNote: 'This step’s answer was shown. Clear it and get the same numbers yourself — the star for showing is already gone, but the solution will be yours.',
       selfAll: 'Solve the shown steps myself', peeked: 'peeked',
+      moreAdd: 'Create the next step', moreAddTitle: (n) => 'Add step ' + n + ' and compute it yourself',
+      moreDel: 'Remove the last one', moreDelTitle: (n) => 'Remove the added step ' + n,
+      moreNote: (T) => 'The problem asks for ' + T + '. Want to go further? Create the next step: it is checked the same way and does not affect the stars.',
+      moreState: (n, k) => 'Steps added: ' + n + ', solved on your own: ' + k + '.',
+      moreMax: (n) => 'That is the limit: ' + n + ' steps added.',
+      moreStop: 'Beyond this the numbers get too large — the descent runs off to infinity. No more steps.',
+      moreTag: 'extra', moreRow: 'yours', moreRemoved: (n) => 'Step ' + n + ' removed.',
+      moreSum: (n, k) => 'Extra steps: ' + n + ', solved on your own — ' + k + '.',
     },
     uz: {
       fHelp: 'Bu maydon qanday hisoblanadi: formula, tartib, misol', fAsk: 'Bu maydon haqida sun’iy intellektdan so‘rash', fShow: 'Faqat shu maydon javobini ko‘rsatish (yulduz olinadi)',
@@ -202,6 +218,14 @@
       selfTry: 'O‘zim yechaman', selfTryTitle: 'Ko‘rsatilgan javobni olib tashlab, bu qadamni o‘zingiz yeching',
       selfNote: 'Bu qadam javobi ko‘rsatilgan edi. Uni olib tashlang va o‘sha sonlarni o‘zingiz toping — ko‘rsatish uchun yulduz allaqachon olingan, lekin yechim sizniki bo‘ladi.',
       selfAll: 'Ko‘rsatilgan qadamlarni o‘zim yechaman', peeked: 'ko‘rib olingan',
+      moreAdd: 'Keyingi qadamni yaratish', moreAddTitle: (n) => n + '-qadamni qo‘shish va uni o‘zim hisoblash',
+      moreDel: 'Oxirgisini olib tashlash', moreDelTitle: (n) => 'Qo‘shilgan ' + n + '-qadamni olib tashlash',
+      moreNote: (T) => 'Shart bo‘yicha — ' + T + '. Davom etmoqchimisiz — keyingi qadamni yarating: u xuddi shunday tekshiriladi, yulduzlarga ta’sir qilmaydi.',
+      moreState: (n, k) => 'Qo‘shilgan qadamlar: ' + n + ', o‘zingiz yechganingiz: ' + k + '.',
+      moreMax: (n) => 'Bu chegara: ' + n + ' ta qadam qo‘shildi.',
+      moreStop: 'Bundan keyin sonlar juda katta — tushish cheksizlikka ketadi. Yangi qadam bo‘lmaydi.',
+      moreTag: 'shartdan tashqari', moreRow: 'sizniki', moreRemoved: (n) => n + '-qadam olib tashlandi.',
+      moreSum: (n, k) => 'Shartdan tashqari qadamlar: ' + n + ', shundan o‘zingiz yechganingiz — ' + k + '.',
     },
   };
   const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru, UI3[lang] || UI3.ru);
@@ -226,6 +250,11 @@
   const cleanSt = (st) => {
     const s = st && typeof st === 'object' ? st : {};
     const out = { in: {}, ok: {}, h: {}, w: Math.max(0, Math.min(999, Math.floor(Number(s.w) || 0))), counted: !!s.counted };
+    // шаги сверх условия («Создать следующий шаг») и ошибки в них — отдельно от звёзд
+    const more = Math.max(0, Math.min(G.MORE_MAX, Math.floor(Number(s.more) || 0)));
+    if (more) out.more = more;
+    const wx = Math.max(0, Math.min(999, Math.floor(Number(s.wx) || 0)));
+    if (wx) out.wx = wx;
     for (const [k, v] of Object.entries(s.in || {})) if (/^[\w]{1,16}$/.test(k) && typeof v === 'string') out.in[k] = v.slice(0, 200);
     for (const [k, v] of Object.entries(s.ok || {})) if (/^[\w]{1,16}$/.test(k) && (v === 1 || v === 2)) out.ok[k] = v;
     for (const [k, v] of Object.entries(s.h || {})) if (/^[\w]{1,16}$/.test(k)) out.h[k] = Math.max(0, Math.min(2, Math.floor(Number(v) || 0)));
@@ -717,7 +746,9 @@
     const viz = H('div', { class: 'gd-viz' });
     ui.steps = H('ol', { class: 'gd-steps' + (lay === 'rows' ? ' rows' : '') });
     ui.summary = H('div', { class: 'gd-summary' });
-    const work = H('div', { class: 'gd-work' }, howtoBox(p), ui.steps, ui.summary);
+    ui.more = H('div', { class: 'gd-more', hidden: true });
+    ui.viz = viz;
+    const work = H('div', { class: 'gd-work' }, howtoBox(p), ui.steps, ui.more, ui.summary);
     const body = H('div', { class: 'gd-body' }, viz, work);
     const askAll = MC.ui.button(T.ask, { small: true, icon: 'chat' });
     askAll.addEventListener('click', () => askTutor(T.askWhole));
@@ -933,6 +964,7 @@
     });
     ui.steps.replaceChildren(...items);
     syncHead();
+    renderMore();
     renderSummary();
     const target = focusKey ? ui.steps.querySelector('[data-step="' + focusKey + '"]') : null;
     if (target) {
@@ -955,8 +987,8 @@
 
   function stepItem(p, step, k, status, m) {
     const st = p.st;
-    const li = H('li', { class: 'gd-step', 'data-step': step.key, 'data-status': status });
-    const head = H('div', { class: 'gd-step-h' }, H('span', { class: 'gd-step-n' }, String(k + 1)), H('span', { class: 'gd-step-t' }, step.title), H('span', { class: 'gd-step-st' }, T.stepSt[status]));
+    const li = H('li', { class: 'gd-step' + (step.extra ? ' extra' : ''), 'data-step': step.key, 'data-status': status });
+    const head = H('div', { class: 'gd-step-h' }, H('span', { class: 'gd-step-n' }, String(k + 1)), H('span', { class: 'gd-step-t' }, step.title), step.extra ? H('span', { class: 'gd-step-tag' }, T.moreTag) : null, H('span', { class: 'gd-step-st' }, T.stepSt[status]));
     li.append(head);
     if (status === 'locked') return li;
     const intro = G.stepIntro(p, step, lang);
@@ -1073,7 +1105,8 @@
       askB.addEventListener('click', () => askTutor(T.askText(step.title)));
       li.append(H('div', { class: 'gd-acts' }, checkB, hintB, showB, askB));
       if (used) li.append(H('div', { class: 'gd-hints' }, hs.slice(0, used).map((h, j) => H('div', { class: 'gd-hint' }, H('b', null, T.hint + ' ' + (j + 1) + '. '), mdNode(h)))));
-      if (st.w) li.append(H('p', { class: 'gd-tries' }, T.wrongTries(st.w)));
+      const tries = step.extra ? st.wx || 0 : st.w;
+      if (tries) li.append(H('p', { class: 'gd-tries' }, T.wrongTries(tries)));
     } else {
       const ex = G.explain(p, step.key, lang);
       if (ex) li.append(mdNode(ex, 'gd-expl'));
@@ -1346,7 +1379,9 @@
       if (r.status === 'wrong') wrong = true;
     }
     if (wrong) {
-      st.w += 1;
+      // ошибки в шагах сверх условия звёзд не снимают — считаются отдельно
+      if (step.extra) st.wx = (st.wx || 0) + 1;
+      else st.w += 1;
       save();
     }
     if (!res.ok) {
@@ -1389,6 +1424,106 @@
     if (views) views.update(key);
   }
 
+  /* ============================ шаги сверх условия ============================ */
+  /**
+   * «Создать следующий шаг»: у задач с шагами спуска ученик может идти дальше условия — шаг T+1, T+2, …
+   * (st.more, до G.MORE_MAX). Новый шаг проверяется так же, как шаги задачи, но на «решено» и звёзды не влияет.
+   * Пока задача не решена, добавленный шаг ждёт своей очереди после шагов условия.
+   */
+  function renderMore() {
+    const p = cur();
+    if (!ui.more) return;
+    if (!p || !(p.kind === 'steps' || p.kind === 'momentum')) {
+      ui.more.hidden = true;
+      return ui.more.replaceChildren();
+    }
+    const pr = G.progress(p, modeOf(p));
+    const more = G.moreOf(p);
+    const total = G.totalSteps(p);
+    const can = G.canMore(p);
+    const add = MC.ui.button(T.moreAdd, { small: true, icon: 'plus', title: T.moreAddTitle(total + 1) });
+    add.classList.add('gd-more-add');
+    add.disabled = !can;
+    add.addEventListener('click', () => addStep(p));
+    const btns = [add];
+    if (more) {
+      const del = MC.ui.button(T.moreDel, { small: true, icon: 'close', title: T.moreDelTitle(total) });
+      del.classList.add('gd-more-del');
+      del.addEventListener('click', () => removeStep(p));
+      btns.push(del);
+    }
+    const tx = G.TX[lang] || G.TX.ru;
+    const notes = [T.moreNote(tx.steps(p.T))];
+    if (more) notes.push(T.moreState(more, pr.more.solved));
+    if (!can) notes.push(more >= G.MORE_MAX ? T.moreMax(more) : T.moreStop);
+    ui.more.hidden = false;
+    ui.more.replaceChildren(H('div', { class: 'gd-more-btns' }, btns), H('small', { class: 'gd-more-note', 'aria-live': 'polite' }, notes.join(' ')));
+  }
+  /** Рисунок заново: путь стал длиннее или короче (масштаб берёт все точки задачи). */
+  function remountViews(p, key) {
+    if (!ui.viz || !MC.gdViews) return;
+    if (views) views.destroy();
+    views = null;
+    try {
+      views = MC.gdViews.mount(ui.viz, p, { lang, mode: modeOf(p) });
+    } catch (e) {
+      views = null;
+      if (root.console) root.console.error(e);
+    }
+    if (views && key) views.update(key);
+  }
+  function addStep(p) {
+    if (!G.canMore(p)) return;
+    const st = G.stOf(p);
+    st.more = G.moreOf(p) + 1;
+    const key = 'it' + (G.totalSteps(p) - 1);
+    save();
+    renderStrip();
+    remountViews(p);
+    const pr = G.progress(p, modeOf(p));
+    // задача ещё не решена — новый шаг ждёт в конце, фокус остаётся на текущем
+    renderSteps(pr.next === key ? key : null);
+    if (pr.next !== key) {
+      const li = ui.steps.querySelector('[data-step="' + key + '"]');
+      if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  function removeStep(p) {
+    const more = G.moreOf(p);
+    if (!more) return;
+    const st = G.stOf(p);
+    const before = JSON.parse(JSON.stringify(st));
+    const t = G.totalSteps(p) - 1;
+    const key = 'it' + t;
+    const step = G.plan(p, 'guided', lang).find((s) => s.key === key);
+    const touched = !!st.ok[key] || (step ? step.fields.some((f) => String(st.in[f.key] || '').trim()) : false);
+    if (step) {
+      for (const f of step.fields) {
+        delete st.in[f.key];
+        if (st.fs) delete st.fs[f.key];
+      }
+    }
+    delete st.ok[key];
+    delete st.h[key];
+    if (st.seen) delete st.seen[key];
+    st.more = more - 1;
+    if (!st.more) delete st.more;
+    save();
+    renderStrip();
+    remountViews(p);
+    renderSteps();
+    // заполненный шаг можно вернуть
+    if (touched) {
+      offerUndo(T.moreRemoved(t + 1), () => {
+        p.st = before;
+        save();
+        renderStrip();
+        remountViews(p);
+        renderSteps();
+      });
+    }
+  }
+
   /* ================================ итог задачи ================================ */
   function renderSummary() {
     const p = cur();
@@ -1398,13 +1533,14 @@
     if (!pr.done) return ui.summary.replaceChildren();
     const n = G.starsFor(p, m);
     const out = [H('div', { class: 'tr-msg ' + (pr.shown ? 'muted' : 'ok'), role: 'status' }, icon('check'), H('span', null, pr.shown ? L.doneShown : L.done), H('span', { class: 'tr-stars', 'aria-label': T.starsAria(n) }, [1, 2, 3].map((k) => H('i', { class: k <= n ? 'on' : null }, '★'))))];
+    if (pr.more.n) out.push(H('p', { class: 'gd-more-sum' }, T.moreSum(pr.more.n, pr.more.solved)));
     if (p.idea) out.push(H('div', { class: 'gd-idea' }, H('b', null, T.idea + '. '), mathText('span', null, p.idea)));
     if (p.kind === 'steps' || p.kind === 'momentum') {
       const rows = G.summaryRows(p, 5);
       if (rows.length) {
         const head = H('tr', null, [T.tT, T.tP, T.tF, T.tG].map((t) => mathText('th', null, t)));
         const body = rows.map((r) => H('tr', { class: r.mine ? null : 'gd-later' },
-          H('td', null, String(r.t) + (r.mine ? '' : ' · ' + T.later)), H('td', null, G.ptxt(r.P, lang, 4)), H('td', null, G.num(r.f, lang, 5)), H('td', null, G.num(r.g, lang, 4))));
+          H('td', null, String(r.t) + (r.extra ? ' · ' + T.moreRow : r.mine ? '' : ' · ' + T.later)), H('td', null, G.ptxt(r.P, lang, 4)), H('td', null, G.num(r.f, lang, 5)), H('td', null, G.num(r.g, lang, 4))));
         out.push(H('details', { class: 'gd-table', open: true }, H('summary', null, T.table), H('div', { class: 'table-wrap' }, H('table', { class: 'data' }, H('thead', null, head), H('tbody', null, body)))));
       }
     }
@@ -1444,6 +1580,8 @@
   function retry(p) {
     const before = JSON.parse(JSON.stringify(p.st));
     p.st = { in: {}, ok: {}, h: {}, w: 0, counted: before.counted };
+    // добавленные шаги остаются: задача по-прежнему длиннее условия, решать её снова — целиком
+    if (before.more) p.st.more = before.more;
     save();
     renderStrip();
     renderSolve();
