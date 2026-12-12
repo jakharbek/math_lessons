@@ -1242,7 +1242,7 @@
     },
     {
       id: 'VIII', title: 'Обратное распространение ошибки',
-      summary: 'Как нейросеть узнаёт градиент по миллионам параметров за один проход назад: вычислительный граф, якобианы, backprop в многослойной сети и проверка градиента.',
+      summary: 'Как нейросеть узнаёт градиент по миллионам параметров за один проход назад: вычислительный граф, якобианы, backprop в многослойной сети и проверка градиента. Нужны производная, цепное правило, частные производные и умножение матриц — подробный список в начале урока 8.1.',
       lessons: [
         {
           id: '8.1', status: 'ready', title: 'Вычислительный граф и обратный проход', short: 'Вычислительный граф',
@@ -1316,7 +1316,7 @@
         V: { title: 'Probability and statistics', summary: 'The language of uncertainty: where loss functions come from and why models “trust” data.' },
         VI: { title: 'Optimization', summary: 'How to find the minimum of a function you cannot draw: the gradient, the step and convergence.' },
         VII: { title: 'Algebra after Kulikov', summary: 'A walkthrough of L. Ya. Kulikov’s textbook “Algebra and Number Theory”: relations, operations and algebras — rigorously, with proofs and dozens of examples.' },
-        VIII: { title: 'Backpropagation', summary: 'How a neural network gets the gradient over millions of parameters in one backward pass: the computational graph, Jacobians, backprop in a multilayer network and gradient checking.' },
+        VIII: { title: 'Backpropagation', summary: 'How a neural network gets the gradient over millions of parameters in one backward pass: the computational graph, Jacobians, backprop in a multilayer network and gradient checking. You need derivatives, the chain rule, partial derivatives and matrix multiplication — the full list is at the start of lesson 8.1.' },
       },
       lessons: {
         '1.1': { title: 'Numbers and sets', summary: 'Natural, integer, rational and real numbers; intervals and neighborhoods.' },
@@ -1555,7 +1555,7 @@
         V: { title: 'Ehtimollar nazariyasi va statistika', summary: 'Noaniqlik tili: yo‘qotish funksiyalari qayerdan kelib chiqadi va modellar nega ma’lumotlarga «ishonadi».' },
         VI: { title: 'Optimallashtirish', summary: 'Chizib bo‘lmaydigan funksiyaning minimumini qanday topish mumkin: gradiyent, qadam va yaqinlashish.' },
         VII: { title: 'Kulikov bo‘yicha algebra', summary: 'L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi tahlili: munosabatlar, amallar va algebralar — qat’iy, isbotlar va o‘nlab misollar bilan.' },
-        VIII: { title: 'Xatoni teskari tarqatish', summary: 'Neyron tarmoq millionlab parametrlar bo‘yicha gradiyentni bitta teskari o‘tishda qanday topadi: hisoblash grafi, yakobianlar, ko‘p qatlamli tarmoqda backprop va gradiyentni tekshirish.' },
+        VIII: { title: 'Xatoni teskari tarqatish', summary: 'Neyron tarmoq millionlab parametrlar bo‘yicha gradiyentni bitta teskari o‘tishda qanday topadi: hisoblash grafi, yakobianlar, ko‘p qatlamli tarmoqda backprop va gradiyentni tekshirish. Hosila, zanjir qoidasi, xususiy hosilalar va matritsalarni ko‘paytirish kerak — to‘liq ro‘yxat 8.1-dars boshida.' },
       },
       lessons: {
         '1.1': { title: 'Sonlar va to‘plamlar', summary: 'Natural, butun, ratsional va haqiqiy sonlar; intervallar va atroflar.' },

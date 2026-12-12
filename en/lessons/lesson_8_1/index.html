@@ -15,6 +15,50 @@
 <body>
 <main class="lesson" id="lesson">
 
+<section id="prereq">
+  <h2>What you need to know</h2>
+  <p class="lead">The part is written for the level of a first university year: differential calculus of functions of several variables and the basics of linear algebra. You do not need to know neural networks in advance — everything about them is explained here from scratch.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Topic</th><th>What you should be able to do</th><th>Where it is used</th></tr></thead>
+    <tbody>
+      <tr><td>Functions, composition, $e^x$ and $\ln x$ — <a data-lesson="1.2"></a>, <a data-lesson="1.4"></a></td><td>write $f(g(x))$; use $\ln e^x = x$, $\ln(ab) = \ln a + \ln b$</td><td>sigmoid, softmax, cross-entropy (8.1, 8.3)</td></tr>
+      <tr><td>The derivative and differentiation rules — <a data-lesson="2.2"></a>, <a data-lesson="2.3"></a></td><td>derivatives of a sum, product, quotient, $e^x$, $\ln x$</td><td>local derivatives of nodes (all lessons)</td></tr>
+      <tr><td>The chain rule — <a data-lesson="2.4"></a></td><td>$\big(f(g(x))\big)' = f'\big(g(x)\big)\,g'(x)$</td><td>the main idea of the part: the backward pass is the chain rule</td></tr>
+      <tr><td>Partial derivatives and the gradient — <a data-lesson="2.5"></a></td><td>find $\partial f/\partial x_i$ and $\nabla f$</td><td>the gradient of the loss with respect to the weights (all lessons)</td></tr>
+      <tr><td>The total differential — <a data-lesson="2.6"></a></td><td>the chain rule for several variables: $\frac{d}{dt}F\big(u(t), v(t)\big) = F_u u' + F_v v'$</td><td>the sum over paths in a graph (8.1), Jacobians (8.2)</td></tr>
+      <tr><td>Taylor series — <a data-lesson="2.7"></a></td><td>Taylor’s formula with remainder: $f(x + h) = f(x) + f'(x)h + \frac{f''(\xi)}{2}h^2$</td><td>the error of a difference quotient (8.4)</td></tr>
+      <tr><td>Vectors — <a data-lesson="3.1"></a></td><td>the dot product $a \cdot b = \sum_i a_i b_i$</td><td>the vector form of the backward pass (8.2–8.4)</td></tr>
+      <tr><td>Matrices — <a data-lesson="3.2"></a>, <a data-lesson="3.3"></a></td><td>multiply a matrix by a vector and matrices by each other, transpose: $(A^{\mathsf T})_{ij} = A_{ji}$</td><td>a network layer $z = Wx + b$ and its backward pass (8.2, 8.3)</td></tr>
+      <tr><td>Gradient descent — <a data-lesson="6.1"></a></td><td>the step $\theta \leftarrow \theta - \eta\,\nabla L(\theta)$</td><td>training a network (8.3)</td></tr>
+      <tr><td>Random variables — <a data-lesson="5.2"></a></td><td>expectation and variance; the variance of a sum of independent variables</td><td>only weight initialization (8.4)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Lessons marked “soon” are still being prepared; their material is in any first-year textbook of calculus and linear algebra. The code in the lessons is Python with NumPy, but it can be read as a detailed record of the algorithm — you do not have to run it to understand the mathematics.</p>
+  <details class="deeper">
+    <summary>Check yourself: five questions in ten minutes</summary>
+    <div class="deeper-body">
+      <p>If you get all the answers without hints, the part is within your reach. If two or three are hard, review the topics from the table first.</p>
+      <ol>
+        <li>Find the derivative of $e^{-3x^2}$.</li>
+        <li>Find the derivative of $\ln(1 + e^x)$.</li>
+        <li>Find the gradient of $f(x, y) = x^2 y + \sin y$.</li>
+        <li>For $A = \begin{pmatrix} 1 & 2 \\ 0 & -1 \end{pmatrix}$ and $v = (3, 1)$ find $Av$ and $A^{\mathsf T}v$.</li>
+        <li>Let $x(t) = \cos t$, $y(t) = t^2$ and $F = xy$. Find $\frac{dF}{dt}$ at $t = \pi$.</li>
+      </ol>
+      <details>
+        <summary>Answers</summary>
+        <ol>
+          <li>$-6x\,e^{-3x^2}$ (the chain rule).</li>
+          <li>$\frac{e^x}{1 + e^x}$ — this is the sigmoid $\sigma(x)$, which appears in the very first lesson.</li>
+          <li>$\nabla f = (2xy,\ x^2 + \cos y)$.</li>
+          <li>$Av = (5, -1)$, $A^{\mathsf T}v = (3, 5)$.</li>
+          <li>$\frac{dF}{dt} = -\sin t \cdot t^2 + \cos t \cdot 2t$, at $t = \pi$ it is $-2\pi$.</li>
+        </ol>
+      </details>
+    </div>
+  </details>
+</section>
+
 <section id="why">
   <h2>Why this matters</h2>
   <p class="lead">A neural network learns by gradient descent: at every step it needs the gradient of the loss function with respect to all of its parameters. There are millions of parameters. Backpropagation finds all these partial derivatives in a single pass backwards through the computation — at roughly the same cost as the value of the loss itself.</p>
@@ -80,7 +124,7 @@
     </ul>
     <p>In total $\frac{\partial f}{\partial x} = 3 + 4 = 7$. Check with the formula: $\frac{\partial}{\partial x}(xy + x^2) = y + 2x = 7$. Had we forgotten one of the paths, we would have got $3$ or $4$ — this is the most common mistake in a backward pass.</p>
   </div>
-  <p>Formula <a class="eq-ref" href="#eq-paths"></a> is correct, but one cannot compute with it directly: a deep graph has exponentially many paths. A network of $10$ layers of $100$ neurons has $100^9 = 10^{18}$ paths from one input to the output. We need to add up the paths without listing them. This is exactly what the backward pass does.</p>
+  <p>Formula <a class="eq-ref" href="#eq-paths"></a> is correct, but one cannot compute with it directly: a deep graph has exponentially many paths. A network with $10$ hidden layers of $100$ neurons has $100^{10} = 10^{20}$ paths from one input to one output: in every layer the path picks one of $100$ neurons. We need to add up the paths without listing them. This is exactly what the backward pass does.</p>
 </section>
 
 <section id="backward">
@@ -125,7 +169,7 @@
       <p>Local derivatives: at most $c$ operations per node, $\le cN$ in total. There are at most $2N$ edges, because every node has at most two inputs. In the backward pass every edge is processed exactly once — one multiplication and one addition, $\le 4N$ operations in total. Together with the forward pass this is $C_f + cN + 4N$. The number of inputs $n$ does not enter the bound.</p>
     </div>
   </details>
-  <p>Every node needs at least one operation, so $N \le C_f + n$, and for a typical graph, where there are more operations than inputs, the whole gradient costs a few times one value of the function. This is called the <span class="term">cheap gradient principle</span>. Compare with a difference quotient: $n + 1$ runs, that is, about $n \cdot C_f$.</p>
+  <p>Every node except the inputs needs at least one operation, so $N \le C_f + n$. For a typical graph, with at least as many operations as inputs ($n \le C_f$), we get $N \le 2C_f$, and the whole gradient costs at most $(2c + 9)\,C_f$ operations — a constant number of “function values”, independent of $n$. This is called the <span class="term">cheap gradient principle</span>. Compare with a difference quotient: $n + 1$ runs, that is, about $n \cdot C_f$.</p>
   <div class="env note" data-label="The price in memory">
     <p>The backward pass needs the values of all nodes found by the forward pass, so they must be stored: memory grows in proportion to $N$. This is why training a neural network takes much more memory than using it. When memory runs short, some values are thrown away and recomputed during the backward pass (gradient checkpointing): time is traded for memory.</p>
   </div>
