@@ -620,6 +620,8 @@
     const viz = H('div', { class: 'gd-viz' });
     ui.steps = H('ol', { class: 'gd-steps' });
     ui.summary = H('div', { class: 'gd-summary' });
+    const work = H('div', { class: 'gd-work' }, howtoBox(p), ui.steps, ui.summary);
+    const body = H('div', { class: 'gd-body' }, viz, work);
     const askAll = MC.ui.button(T.ask, { small: true, icon: 'chat' });
     askAll.addEventListener('click', () => askTutor(T.askWhole));
     const prev = MC.ui.button(T.prev, { small: true, icon: 'back' });
@@ -631,7 +633,7 @@
     const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
     rm.addEventListener('click', () => removeProblem(p));
     const foot = H('footer', { class: 'gd-foot' }, prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), rm);
-    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, head, title, story, stmt, modeBar, viz, ui.steps, ui.summary, foot);
+    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, head, title, story, stmt, modeBar, body, foot);
     ui.cardBox.replaceChildren(ui.card);
     MC.assistant.setTopic(p.id);
     if (MC.gdViews) {
@@ -643,6 +645,19 @@
       }
     }
     renderSteps();
+  }
+
+  /** Памятка «Как решать» формата задачи со ссылкой на раздел урока; открыта, пока задача не начата. */
+  function howtoBox(p) {
+    const h = G.howto(p, lang);
+    const st = G.stOf(p);
+    const started = Object.keys(st.ok || {}).length > 0;
+    const href = MC.course.href(h.lesson, MC.page.rootPath()) + '#' + h.anchor;
+    const box = H('details', { class: 'gd-howto', open: started ? null : true },
+      H('summary', null, h.title),
+      H('ol', { class: 'gd-howto-l' }, h.items.map((x) => mathText('li', null, x))),
+      H('a', { class: 'gd-howto-a', href }, h.link));
+    return box;
   }
 
   /** Шаги задачи: решённые и показанные — с разбором, текущий — с полями, следующие — только заголовком. */

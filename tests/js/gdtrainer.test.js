@@ -316,7 +316,7 @@ test('ход решения: подсказки и показанные отве
 test('тексты тренажёра на трёх языках: те же ключи, системный промпт en/uz без кириллицы', () => {
   const keys = (o) => Object.keys(o).sort();
   for (const L of ['en', 'uz']) {
-    for (const name of ['STR', 'WRONG', 'TX', 'HINT', 'VERR', 'REQ']) assert.deepEqual(keys(G[name][L]), keys(G[name].ru), L + ': ' + name);
+    for (const name of ['STR', 'WRONG', 'TX', 'HINT', 'HINT2', 'VERR', 'REQ', 'NUDGE', 'MEAN', 'HOWTO']) assert.deepEqual(keys(G[name][L]), keys(G[name].ru), L + ': ' + name);
     assert.ok(!/[а-яё]/i.test(G.SYSTEM[L]), L + ': SYSTEM');
     assert.ok(!/[а-яё]/i.test(JSON.stringify(G.WRONG[L]) + JSON.stringify(G.STR[L].kinds) + JSON.stringify(G.STR[L].verdicts)), L + ': тексты');
     assert.deepEqual(keys(MC.gdViews.STR[L]), keys(MC.gdViews.STR.ru), L + ': рисунок');
@@ -327,6 +327,98 @@ test('тексты тренажёра на трёх языках: те же кл
   assert.equal(G.num(-0.25, 'en'), '−0.25');
   assert.equal(G.ptex([1.5, -2], 'ru'), '(1{,}5;\\ -2)');
   assert.equal(G.ptex([1.5, -2], 'en'), '(1.5,\\ -2)');
+});
+
+/* ------------------------------- обучение: что проверить, подсказки, смысл ------------------------------- */
+test('неверный ответ: в каждом поле — не просто «Неверно», а что проверить; ответ при этом не выдаётся', () => {
+  for (const L of LANGS) {
+    const W = G.STR[L].wrong;
+    for (const p0 of G.bankProblems(L)) {
+      for (const mode of G.hasModes(p0) ? G.MODES : ['guided']) {
+        const p = Object.assign({}, p0, { st: null });
+        for (const step of G.plan(p, mode, L)) {
+          for (const f of step.fields) {
+            if (f.type !== 'num') continue;
+            const bad = Number.isInteger(f.value) ? f.value + 7 : f.value * 1.37 + 3.1;
+            const inputs = {};
+            step.fields.forEach((g) => (inputs[g.key] = g.key === f.key ? String(bad).replace('.', L === 'en' ? '.' : ',') : g.type === 'choice' ? g.value : g.type === 'expr' ? p.fn.expr : String(g.value)));
+            const r = G.check(p, step.key, inputs, L, mode, G.stOf(p)).fields[f.key];
+            assert.equal(r.status, 'wrong', p.key + ' ' + f.key);
+            assert.ok(r.msg && r.msg !== W, p.key + ' ' + f.key + ' (' + L + '): только «' + r.msg + '»');
+            const val = G.num(f.value, L, 6);
+            if (Math.abs(f.value) > 1e-9 && val.length > 1) assert.ok(!r.msg.includes('= ' + val), p.key + ' ' + f.key + ': ответ в сообщении — ' + r.msg);
+            if (L !== 'ru') assert.ok(!/[а-яё]/i.test(r.msg), r.msg);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('формула производной: число вместо формулы, лишний множитель, проверка в старте', () => {
+  const W = G.WRONG.ru;
+  const par = bank('parabola');
+  const msg = (src) => G.checkExpr(par, { key: 'gf0', i: 0, type: 'expr' }, src, 'ru').msg;
+  assert.equal(msg('8'), W.exprValue);
+  assert.equal(msg('x'), W.exprFactor);
+  assert.equal(msg('4x'), W.exprFactor);
+  assert.equal(msg('-2x'), W.exprSign);
+  assert.equal(msg('x^2'), W.exprSelf);
+  assert.ok(msg('2x+1').includes("f'(x_0) = 9") && msg('2x+1').includes('8'), msg('2x+1'));
+  assert.equal(G.checkExpr(par, { key: 'gf0', i: 0, type: 'expr' }, '2*x', 'ru').status, 'correct');
+});
+
+test('подсказки лесенкой: вторая подставляет числа задачи, но не называет ответы шага', () => {
+  for (const L of LANGS) {
+    for (const p0 of G.bankProblems(L)) {
+      const p = Object.assign({}, p0, { st: null });
+      for (const step of G.plan(p, 'guided', L)) {
+        if (step.key === 'grad' || step.key === 'verdict' || step.key === 'curv' || step.key === 'thr' || step.key === 'params') continue;
+        const h2 = G.hints(p, step.key, L)[1];
+        for (const f of step.fields) {
+          if (f.type !== 'num' || Math.abs(f.value) < 1e-9) continue;
+          // числа условия (текущая и прошлая точки) в подсказке быть могут, даже если совпали с ответом
+          const R = G.data(p).run;
+          const given = [].concat(p.x0, R && step.t !== undefined ? R.X[step.t].concat(R.X[Math.max(0, step.t - 1)]) : []);
+          if (given.some((g) => Math.abs(g - f.value) < 1e-9)) continue;
+          const v = G.ntex(f.value, L);
+          // ответ шага не стоит в подсказке как результат «= ответ»
+          const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          assert.ok(!new RegExp('= ' + esc + '(\\$|[;.]|$)').test(h2), p.key + ' ' + step.key + ' ' + f.key + ' (' + L + '): ' + h2);
+        }
+      }
+    }
+  }
+  const h = G.hints(bank('parabola'), 'it0', 'ru')[1];
+  assert.ok(h.includes('x_{0} = 4') && h.includes("f'(x) = 2 x") && h.includes('0{,}25'), h);
+});
+
+test('разбор шага объясняет смысл: направление, перескок минимума, длина шага, инерция', () => {
+  const M = G.MEAN.ru;
+  const par = bank('parabola');
+  assert.ok(G.meaning(par, 0, 'ru').includes(M.right));
+  assert.ok(G.meaning(par, 1, 'ru').includes(M.shorter('2')), G.meaning(par, 1, 'ru'));
+  assert.ok(G.explain(par, 'it0', 'ru').endsWith(M.right));
+  const ov = bank('overshoot');
+  assert.ok(G.meaning(ov, 0, 'ru').includes('перескочила'), G.meaning(ov, 0, 'ru'));
+  assert.ok(G.meaning(bank('ravine'), 0, 'ru').includes(M.dir));
+  assert.ok(G.meaning(bank('hb-1d'), 1, 'ru').includes(M.mom));
+  assert.ok(!G.meaning(bank('hb-1d'), 2, 'ru').includes(M.zero), 'у инерции точка движется и при нулевой производной');
+});
+
+test('памятка «Как решать»: у каждого формата, на трёх языках, ссылка ведёт на раздел урока', () => {
+  for (const L of LANGS) {
+    for (const k of G.KINDS) {
+      const h = G.howto({ kind: k }, L);
+      assert.ok(h.items.length >= 3, k);
+      const pre = L === 'ru' ? '' : L + '/';
+      const html = fs.readFileSync(path.join(ROOT, pre + 'lessons/lesson_' + h.lesson.replace('.', '_') + '/index.html'), 'utf8');
+      const m = html.match(new RegExp('<section id="' + h.anchor + '">\\s*<h2>([^<]*)</h2>'));
+      assert.ok(m, k + ': раздел #' + h.anchor + ' в уроке ' + h.lesson);
+      assert.ok(h.link.includes(m[1]), k + ' (' + L + '): «' + h.link + '» ≠ «' + m[1] + '»');
+      if (L !== 'ru') assert.ok(!/[а-яё]/i.test(h.items.join(' ') + h.link), k + ' ' + L);
+    }
+  }
 });
 
 /* ------------------------------------ рисунок ------------------------------------ */

@@ -752,6 +752,8 @@
       vStall: 'Когда множитель по модулю равен 1, точка не приближается и не удаляется.',
       vDiverge: 'Если хотя бы по одному направлению $|1 - \\eta\\lambda| > 1$, расстояние до минимума растёт.',
       okWrong: 'Сравните два числа: условие выполнено, если значение в пробной точке не больше порога.',
+      exprValue: 'Это значение производной в старте. Здесь нужна формула — выражение через переменную, чтобы считать по ней все шаги.', exprFactor: 'Почти: формула отличается от верной постоянным множителем. Проверьте коэффициенты: $(a\\,x^n)\' = a\\,n\\,x^{n-1}$.',
+      exprAt: (lhs, mine, ref) => 'Проверка в старте: ваша формула даёт $' + lhs + ' = ' + mine + '$, а должно получиться $' + ref + '$.', exprElse: 'Продифференцируйте каждое слагаемое отдельно и сложите.',
       exprSign: 'Знак наоборот.', exprSelf: 'Это сама функция, а не производная.', exprOther: 'Это производная по другой переменной.',
     },
     en: {
@@ -784,6 +786,8 @@
       vStall: 'When the factor has absolute value 1, the point neither approaches nor moves away.',
       vDiverge: 'If $|1 - \\eta\\lambda| > 1$ in at least one direction, the distance to the minimum grows.',
       okWrong: 'Compare the two numbers: the condition holds if the value at the trial point is not above the threshold.',
+      exprValue: 'This is the value of the derivative at the start. A formula is needed here — an expression in the variable, so that every step can be computed with it.', exprFactor: 'Almost: the formula is off by a constant factor. Check the coefficients: $(a\\,x^n)\' = a\\,n\\,x^{n-1}$.',
+      exprAt: (lhs, mine, ref) => 'Check at the start: your formula gives $' + lhs + ' = ' + mine + '$, but it should be $' + ref + '$.', exprElse: 'Differentiate every term separately and add up.',
       exprSign: 'The sign is reversed.', exprSelf: 'This is the function itself, not the derivative.', exprOther: 'This is the derivative with respect to the other variable.',
     },
     uz: {
@@ -816,6 +820,8 @@
       vStall: 'Ko‘paytuvchining moduli 1 ga teng bo‘lsa, nuqta yaqinlashmaydi ham, uzoqlashmaydi ham.',
       vDiverge: 'Agar hech bo‘lmasa bitta yo‘nalishda $|1 - \\eta\\lambda| > 1$ bo‘lsa, minimumgacha masofa o‘sadi.',
       okWrong: 'Ikki sonni solishtiring: sinov nuqtasidagi qiymat chegaradan katta bo‘lmasa, shart bajariladi.',
+      exprValue: 'Bu hosilaning boshlang‘ich nuqtadagi qiymati. Bu yerda formula kerak — barcha qadamlarni hisoblash uchun o‘zgaruvchi orqali ifoda.', exprFactor: 'Deyarli: formula o‘zgarmas ko‘paytuvchiga farq qiladi. Koeffitsiyentlarni tekshiring: $(a\\,x^n)\' = a\\,n\\,x^{n-1}$.',
+      exprAt: (lhs, mine, ref) => 'Boshlang‘ich nuqtada tekshiruv: formulangiz $' + lhs + ' = ' + mine + '$ beradi, lekin $' + ref + '$ chiqishi kerak.', exprElse: 'Har bir qo‘shiluvchini alohida differensiallang va qo‘shing.',
       exprSign: 'Ishora teskari.', exprSelf: 'Bu hosila emas, funksiyaning o‘zi.', exprOther: 'Bu boshqa o‘zgaruvchi bo‘yicha hosila.',
     },
   };
@@ -967,9 +973,11 @@
         res[f.key] = { status: 'parse', msg: L.needNum };
         continue;
       }
+      const nd = nudge(p, f, mode, lang);
+      const wrong = nd ? L.wrong + ' ' + nd : L.wrong;
       if (f.int && Math.abs(x - Math.round(x)) > 1e-9) {
         const why = whyWrong(p, f, x, src, lang);
-        res[f.key] = { status: 'wrong', msg: why || L.wrong };
+        res[f.key] = { status: 'wrong', msg: why || wrong };
         continue;
       }
       const r = near(x, f.value, src);
@@ -986,7 +994,7 @@
         continue;
       }
       const why = whyWrong(p, f, x, src, lang);
-      res[f.key] = { status: 'wrong', msg: why || L.wrong };
+      res[f.key] = { status: 'wrong', msg: why || wrong };
     }
     void D;
     const ok = step.fields.every((f) => res[f.key] && (res[f.key].status === 'correct' || res[f.key].status === 'approx'));
@@ -1001,6 +1009,15 @@
     const args = p.fn.args;
     const c = E().compile(src, args);
     if (!c.ok) return { status: 'parse', msg: L.needExpr };
+    const x0 = p.x0;
+    const at = {};
+    args.forEach((a, j) => (at[a] = x0[j]));
+    const refAt = E().evaluate(D.F.gradAst[f.i], at);
+    // число вместо формулы: значение производной в старте
+    if (!c.vars.length) {
+      const v = c.eval({});
+      if (finite(v) && finite(refAt) && Math.abs(v - refAt) <= 1e-6 * Math.max(1, Math.abs(refAt))) return { status: 'wrong', msg: W.exprValue };
+    }
     const ranges = rangesOf(p);
     const ref = (P) => E().evaluate(D.F.gradAst[f.i], P);
     const mine = (P) => c.eval(P);
@@ -1009,7 +1026,17 @@
     if (eq(mine, (P) => -ref(P))) return { status: 'wrong', msg: W.exprSign };
     if (eq(mine, (P) => E().evaluate(D.F.ast, P))) return { status: 'wrong', msg: W.exprSelf };
     if (args.length > 1 && eq(mine, (P) => E().evaluate(D.F.gradAst[1 - f.i], P))) return { status: 'wrong', msg: W.exprOther };
-    return { status: 'wrong', msg: L.wrong };
+    // постоянный множитель: k·f' с k ≠ 1 (забыт показатель степени или коэффициент)
+    if (finite(refAt) && Math.abs(refAt) > 1e-9) {
+      const k = mine(at) / refAt;
+      if (finite(k) && Math.abs(k) > 1e-9 && Math.abs(k - 1) > 1e-6 && eq(mine, (P) => k * ref(P))) return { status: 'wrong', msg: W.exprFactor };
+    }
+    // иначе — сравнение в старте: что даёт формула ученика и что должно получиться
+    const mv = mine(at);
+    const N = names(p);
+    const lhs = (N.one ? N.F + "'(" + N.a[0] + '_0)' : '\\frac{\\partial ' + N.F + '}{\\partial ' + args[f.i] + '}(P_0)');
+    if (finite(mv) && finite(refAt) && Math.abs(mv - refAt) > 1e-6 * Math.max(1, Math.abs(refAt))) return { status: 'wrong', msg: L.wrong + ' ' + W.exprAt(lhs, ntex(mv, lang), ntex(refAt, lang)) };
+    return { status: 'wrong', msg: L.wrong + ' ' + W.exprElse };
   }
   /** Область для численных сравнений формул: вокруг старта и траектории. */
   function rangesOf(p) {
@@ -1169,8 +1196,7 @@
     ru: {
       grad1: (N) => (N.one ? 'Производная суммы — сумма производных; $(x^n)\' = n x^{n-1}$, константа даёт 0.' : 'Частная производная по переменной: остальные переменные — как числа.'),
       grad2: (N, vals) => 'Проверьте формулу в старте: должно получиться $' + vals + '$.',
-      it1: (N, m, t) => (m === 'nag' ? 'Сначала заглянувшая вперёд точка $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, потом градиент в ней и шаг из неё.' : m === 'hb' ? 'Градиент в $' + N.pt(t) + '$, затем $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta\\nabla ' + N.F + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : 'Градиент в $' + N.pt(t) + '$, сдвиг $-\\eta\\nabla ' + N.F + '$, новая точка — текущая плюс сдвиг; затем значение функции в ней.'),
-      it2: (s) => 'Первое число шага: $' + s + '$.',
+      it1: (N, m, t) => (m === 'nag' ? 'Сначала заглянувшая вперёд точка $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, потом градиент в ней и шаг из неё.' : m === 'hb' ? 'Градиент в $' + N.pt(t) + '$, затем $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : (N.one ? 'Производная в $' : 'Градиент в $') + N.pt(t) + '$, сдвиг $-\\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + '$, новая точка — текущая плюс сдвиг; затем значение функции в ней.'),
       verdict1: 'Для квадратичной функции по каждому собственному направлению шаг умножает отклонение на $1 - \\eta\\lambda$.',
       verdict2: (s) => 'Множители этой задачи: $' + s + '$.',
       verdict2n: 'Посмотрите на ваши шаги: как меняется знак $' + 'x_t - x^*' + '$ и размах?',
@@ -1179,23 +1205,18 @@
       thr1: 'Шаг $1/L$ — лучшая гарантия убывания (теорема 1), $2/L$ — порог (теорема 4), $\\frac{2}{\\mu + L}$ — лучший постоянный шаг на квадратичной функции.',
       thr2: (L, mu) => '$L = ' + L + '$' + (mu ? ', $\\mu = ' + mu + '$' : '') + '.',
       q1: '$q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$, а при лучшем шаге $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
-      q2: (a, b) => '$|1 - \\eta\\mu| = ' + a + '$, $|1 - \\eta L| = ' + b + '$.',
       count1: 'Нужно $q^t \\le 10^{-d}$: $t \\ge \\frac{d\\,\\ln 10}{\\ln(1/q)}$; округлите вверх.',
-      count2: (q, v) => '$q = ' + q + '$, $\\frac{d\\,\\ln 10}{\\ln(1/q)} \\approx ' + v + '$.',
       params1: (nag) => (nag ? '$\\eta = 1/L$, $\\beta = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, где $\\kappa = L/\\mu$.' : '$\\kappa = L/\\mu$, $\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, $\\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2}$, $\\beta = \\rho^2$.'),
       params2: (k) => '$\\kappa = ' + k + '$.',
       ag1: 'Подставьте точку в формулу градиента; $\\|g\\|^2$ — сумма квадратов координат.',
-      ag2: (s) => 'Градиент: $' + s + '$.',
       tr1: 'Пробная точка $P - \\eta g$; порог $f(P) - c\\,\\eta\\,\\|g\\|^2$. Условие выполнено, если значение не больше порога.',
       tr2: (s) => 'Пробная точка: $' + s + '$.',
       acc1: 'Шаг — $\\eta$ первой удачной пробы; новая точка — $P - \\eta g$.',
-      acc2: (s) => 'Удачная проба: $\\eta = ' + s + '$.',
     },
     en: {
       grad1: (N) => (N.one ? 'The derivative of a sum is the sum of derivatives; $(x^n)\' = n x^{n-1}$, a constant gives 0.' : 'A partial derivative treats the other variables as numbers.'),
       grad2: (N, vals) => 'Check the formula at the start: you should get $' + vals + '$.',
-      it1: (N, m, t) => (m === 'nag' ? 'First the look-ahead point $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, then the gradient there and the step from there.' : m === 'hb' ? 'The gradient at $' + N.pt(t) + '$, then $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta\\nabla ' + N.F + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : 'The gradient at $' + N.pt(t) + '$, the shift $-\\eta\\nabla ' + N.F + '$, the new point is the current one plus the shift; then the function value there.'),
-      it2: (s) => 'The first number of the step: $' + s + '$.',
+      it1: (N, m, t) => (m === 'nag' ? 'First the look-ahead point $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, then the gradient there and the step from there.' : m === 'hb' ? 'The gradient at $' + N.pt(t) + '$, then $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : (N.one ? 'The derivative at $' : 'The gradient at $') + N.pt(t) + '$, the shift $-\\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + '$, the new point is the current one plus the shift; then the function value there.'),
       verdict1: 'For a quadratic function, along each eigen-direction a step multiplies the deviation by $1 - \\eta\\lambda$.',
       verdict2: (s) => 'The factors of this problem: $' + s + '$.',
       verdict2n: 'Look at your steps: how do the sign of $x_t - x^*$ and the swing change?',
@@ -1204,23 +1225,18 @@
       thr1: 'The step $1/L$ has the best decrease guarantee (Theorem 1), $2/L$ is the threshold (Theorem 4), $\\frac{2}{\\mu + L}$ is the best constant step on a quadratic function.',
       thr2: (L, mu) => '$L = ' + L + '$' + (mu ? ', $\\mu = ' + mu + '$' : '') + '.',
       q1: '$q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$, and with the best step $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
-      q2: (a, b) => '$|1 - \\eta\\mu| = ' + a + '$, $|1 - \\eta L| = ' + b + '$.',
       count1: 'You need $q^t \\le 10^{-d}$: $t \\ge \\frac{d\\,\\ln 10}{\\ln(1/q)}$; round up.',
-      count2: (q, v) => '$q = ' + q + '$, $\\frac{d\\,\\ln 10}{\\ln(1/q)} \\approx ' + v + '$.',
       params1: (nag) => (nag ? '$\\eta = 1/L$, $\\beta = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, where $\\kappa = L/\\mu$.' : '$\\kappa = L/\\mu$, $\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, $\\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2}$, $\\beta = \\rho^2$.'),
       params2: (k) => '$\\kappa = ' + k + '$.',
       ag1: 'Substitute the point into the gradient formula; $\\|g\\|^2$ is the sum of squared coordinates.',
-      ag2: (s) => 'The gradient: $' + s + '$.',
       tr1: 'The trial point is $P - \\eta g$; the threshold is $f(P) - c\\,\\eta\\,\\|g\\|^2$. The condition holds if the value is not above the threshold.',
       tr2: (s) => 'The trial point: $' + s + '$.',
       acc1: 'The step is the $\\eta$ of the first successful trial; the new point is $P - \\eta g$.',
-      acc2: (s) => 'The successful trial: $\\eta = ' + s + '$.',
     },
     uz: {
       grad1: (N) => (N.one ? 'Yig‘indining hosilasi — hosilalar yig‘indisi; $(x^n)\' = n x^{n-1}$, o‘zgarmas 0 beradi.' : 'Xususiy hosilada qolgan o‘zgaruvchilar son deb qaraladi.'),
       grad2: (N, vals) => 'Formulani boshlang‘ich nuqtada tekshiring: $' + vals + '$ chiqishi kerak.',
-      it1: (N, m, t) => (m === 'nag' ? 'Avval oldinga qaralgan nuqta $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, so‘ng undagi gradiyent va undan qadam.' : m === 'hb' ? '$' + N.pt(t) + '$ dagi gradiyent, so‘ng $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta\\nabla ' + N.F + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : '$' + N.pt(t) + '$ dagi gradiyent, $-\\eta\\nabla ' + N.F + '$ siljish, yangi nuqta — joriy nuqta plyus siljish; so‘ng undagi funksiya qiymati.'),
-      it2: (s) => 'Qadamning birinchi soni: $' + s + '$.',
+      it1: (N, m, t) => (m === 'nag' ? 'Avval oldinga qaralgan nuqta $\\tilde ' + N.x + '_' + t + ' = ' + N.x + '_' + t + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$, so‘ng undagi gradiyent va undan qadam.' : m === 'hb' ? '$' + N.pt(t) + '$ dagi gradiyent, so‘ng $' + N.x + '_{' + (t + 1) + '} = ' + N.x + '_' + t + ' - \\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + ' + \\beta(' + N.x + '_' + t + ' - ' + N.x + '_{' + (t - 1) + '})$.' : '$' + N.pt(t) + '$ dagi gradiyent, $-\\eta' + (N.one ? '\\,' + N.F + "'" : '\\nabla ' + N.F) + '$ siljish, yangi nuqta — joriy nuqta plyus siljish; so‘ng undagi funksiya qiymati.'),
       verdict1: 'Kvadratik funksiyada har bir xos yo‘nalish bo‘yicha qadam og‘ishni $1 - \\eta\\lambda$ ga ko‘paytiradi.',
       verdict2: (s) => 'Bu masalaning ko‘paytuvchilari: $' + s + '$.',
       verdict2n: 'Qadamlaringizga qarang: $x_t - x^*$ ishorasi va tebranish qanday o‘zgaryapti?',
@@ -1229,17 +1245,13 @@
       thr1: '$1/L$ qadam — kamayishning eng yaxshi kafolati (1-teorema), $2/L$ — chegara (4-teorema), $\\frac{2}{\\mu + L}$ — kvadratik funksiyadagi eng yaxshi o‘zgarmas qadam.',
       thr2: (L, mu) => '$L = ' + L + '$' + (mu ? ', $\\mu = ' + mu + '$' : '') + '.',
       q1: '$q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$, eng yaxshi qadamda esa $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
-      q2: (a, b) => '$|1 - \\eta\\mu| = ' + a + '$, $|1 - \\eta L| = ' + b + '$.',
       count1: '$q^t \\le 10^{-d}$ kerak: $t \\ge \\frac{d\\,\\ln 10}{\\ln(1/q)}$; yuqoriga yaxlitlang.',
-      count2: (q, v) => '$q = ' + q + '$, $\\frac{d\\,\\ln 10}{\\ln(1/q)} \\approx ' + v + '$.',
       params1: (nag) => (nag ? '$\\eta = 1/L$, $\\beta = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, bu yerda $\\kappa = L/\\mu$.' : '$\\kappa = L/\\mu$, $\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, $\\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2}$, $\\beta = \\rho^2$.'),
       params2: (k) => '$\\kappa = ' + k + '$.',
       ag1: 'Nuqtani gradiyent formulasiga qo‘ying; $\\|g\\|^2$ — koordinatalar kvadratlari yig‘indisi.',
-      ag2: (s) => 'Gradiyent: $' + s + '$.',
       tr1: 'Sinov nuqtasi $P - \\eta g$; chegara $f(P) - c\\,\\eta\\,\\|g\\|^2$. Qiymat chegaradan katta bo‘lmasa, shart bajariladi.',
       tr2: (s) => 'Sinov nuqtasi: $' + s + '$.',
       acc1: 'Qadam — birinchi muvaffaqiyatli sinovning $\\eta$ si; yangi nuqta — $P - \\eta g$.',
-      acc2: (s) => 'Muvaffaqiyatli sinov: $\\eta = ' + s + '$.',
     },
   };
   /** Матрица в TeX. */
@@ -1254,29 +1266,282 @@
     if (!step) return [];
     const k = stepKey;
     if (k === 'grad') return [Hh.grad1(N), Hh.grad2(N, (N.one ? N.F + "'(" + N.x + '_0)' : '\\nabla ' + N.F + '(P_0)') + ' = ' + ptex(D.F.g(p.x0), lang))];
+    const H2 = HINT2[lang] || HINT2.ru;
     if (/^it/.test(k)) {
-      const f0 = step.fields[0];
-      return [Hh.it1(N, D.method, step.t), Hh.it2(f0.lhs + ' = ' + ntex(f0.value, lang))];
+      const t = step.t;
+      const R = D.run;
+      const o = {
+        one: N.one, F: N.F, pt: N.pt(t), ptn: N.pt(t + 1), ptp: N.pt(t - 1), tl: N.tl(t),
+        xt: ptex(R.X[t], lang), xp: ptex(t > 0 ? R.X[t - 1] : R.X[0], lang),
+        eta: ntex(D.eta, lang), beta: ntex(D.beta || 0, lang),
+        gf: gfTex(p, lang), gsym: N.one ? N.F + "'" : '\\nabla ' + N.F,
+      };
+      return [Hh.it1(N, D.method, t), D.method === 'nag' ? H2.itNag(o) : D.method === 'hb' ? H2.itHb(o) : H2.itGd(o)];
     }
     if (k === 'verdict') {
+      const v1 = N.one ? H2.verdict1one : Hh.verdict1;
       if (D.quad) {
         const facs = D.quad.lams.map((l) => '1 - ' + pn(D.eta, lang) + '\\cdot ' + ntex(l, lang) + ' = ' + ntex(1 - D.eta * l, lang));
-        return [Hh.verdict1, D.method === 'gd' ? Hh.verdict2(facs.join(',\\quad ')) : Hh.verdict2n];
+        return [v1, D.method === 'gd' ? Hh.verdict2(facs.join(',\\quad ')) : Hh.verdict2n];
       }
-      return [Hh.verdict1, Hh.verdict2n];
+      return [v1, Hh.verdict2n];
     }
     if (k === 'curv') return [Hh.curv1, Hh.curv2(mtex(D.quad.H, lang))];
     if (k === 'thr') return [Hh.thr1, Hh.thr2(ntex(D.r.L, lang), D.n > 1 ? ntex(D.r.mu, lang) : '')];
-    if (k === 'q') return [Hh.q1, Hh.q2(ntex(Math.abs(1 - p.eta * D.r.mu), lang), ntex(Math.abs(1 - p.eta * D.r.L), lang))];
-    if (k === 'count') return [Hh.count1, Hh.count2(exactTex(D.countQ, lang), ntex(((p.digits || 3) * Math.LN10) / Math.log(1 / D.countQ), lang, 3))];
+    if (k === 'q') return [Hh.q1, H2.q({ one: D.n === 1, eta: pn(p.eta, lang), mu: pn(D.r.mu, lang), L: pn(D.r.L, lang), kappa: exact0(D.r.kappa, lang) })];
+    if (k === 'count') return [Hh.count1, H2.count({ d: String(p.digits || 3), q: exact0(D.countQ, lang) })];
     if (k === 'params') return [Hh.params1(p.method === 'nag'), Hh.params2(ntex(D.th.kappa, lang))];
-    if (k === 'ag') return [Hh.ag1, Hh.ag2(ptex(D.arm.g, lang))];
+    if (k === 'ag') return [Hh.ag1, H2.ag({ P: (N.one ? N.a[0] + '_0' : 'P') + ' = ' + ptex(p.x0, lang), gf: gfTex(p, lang) })];
     if (/^tr/.test(k)) {
       const tr = D.arm.trials[step.k];
       return [Hh.tr1, Hh.tr2(ptex(tr.P, lang))];
     }
-    if (k === 'acc') return [Hh.acc1, Hh.acc2(ntex(D.arm.eta, lang))];
+    if (k === 'acc') return [Hh.acc1, H2.acc({ k: String(D.arm.trials.findIndex((tr) => tr.ok) + 1), g: ptex(D.arm.g, lang) })];
     return [];
+  }
+
+  /* ------------------------- что проверить, если неверно ------------------------- */
+  /**
+   * Подсказка «что проверить» по роли поля: не выдаёт ответ, а указывает, откуда берётся число.
+   * Ключ — роль поля; функция получает {one, m (метод), free}.
+   */
+  const NUDGE = {
+    ru: {
+      g: (o) => (o.m === 'nag' ? 'Градиент берётся в заглянувшей вперёд точке (первое поле шага), а не в текущей.' : o.one ? 'Подставьте текущую точку в формулу производной $f\'$.' : 'Подставьте координаты текущей точки в частную производную по этой переменной.'),
+      s: () => 'Сдвиг — это градиент из этого шага, умноженный на $-\\eta$.',
+      v: () => 'Инерция — это $\\beta$, умноженное на разность текущей и прошлой точек (новое минус старое).',
+      y: () => 'Заглянувшая вперёд точка: текущая плюс $\\beta\\cdot$(текущая − прошлая).',
+      x: (o) => (o.free ? (o.m === 'hb' ? 'Посчитайте градиент в текущей точке, умножьте на $-\\eta$, прибавьте к точке и добавьте инерцию $\\beta(x_t - x_{t-1})$.' : o.m === 'nag' ? 'Сначала точка $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$, затем шаг из неё по градиенту в ней.' : 'Посчитайте градиент в текущей точке, умножьте на $\\eta$ и вычтите из точки.') : o.m === 'hb' ? 'Новая точка — текущая плюс $-\\eta\\cdot$градиент плюс инерция из этого шага.' : o.m === 'nag' ? 'Новая точка — заглянувшая вперёд точка минус $\\eta\\cdot$градиент в ней.' : 'Новая точка — текущая точка плюс сдвиг из этого шага.'),
+      f: () => 'Подставьте новую точку в саму функцию $f$, а не в производную.',
+      rho: () => '$\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, где $\\kappa = L/\\mu$.',
+      peta: () => 'Возьмите формулу шага из условия и подставьте $L$ и $\\mu$.',
+      pbeta: () => 'Возьмите формулу $\\beta$ из условия и подставьте $\\kappa$.',
+      L: (o) => (o.one ? '$L$ — вторая производная квадратичной функции: у $a x^2$ она равна $2a$.' : '$L$ — наибольшая кривизна: наибольшее собственное значение гессиана.'),
+      mu: () => '$\\mu$ — наименьшая кривизна: наименьшее собственное значение гессиана.',
+      kappa: () => '$\\kappa = L/\\mu$ — большее делить на меньшее.',
+      etaMax: () => 'Порог — такой $\\eta$, при котором $|1 - \\eta L| = 1$: дальше спуск расходится.',
+      eta1: () => 'Шаг с лучшей гарантией убывания из теоремы 1 урока 6.3.',
+      etaOpt: () => 'Лучший постоянный шаг уравнивает $|1 - \\eta\\mu|$ и $|1 - \\eta L|$.',
+      q: () => '$q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$ при $\\eta$ из условия.',
+      qOpt: () => 'При лучшем шаге $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
+      count: () => 'Нужно наименьшее целое $t$, при котором $q^t \\le 10^{-d}$.',
+      ag: () => 'Подставьте точку $P$ в формулу производной.',
+      g2: () => 'Квадрат длины градиента — сумма квадратов его координат.',
+      f0: () => 'Значение функции в исходной точке $P$.',
+      fa: () => 'Пробная точка — $P - \\eta g$; подставьте её в $f$.',
+      th: () => 'Порог — $f(P) - c\\,\\eta\\,\\|g\\|^2$ при $\\eta$ этой пробы.',
+      aeta: () => 'Шаг — $\\eta$ первой пробы, на которой условие выполнилось.',
+      ax: () => 'Новая точка — $P - \\eta g$ с принятым $\\eta$.',
+      af: () => 'Подставьте новую точку в $f$.',
+    },
+    en: {
+      g: (o) => (o.m === 'nag' ? 'The gradient is taken at the look-ahead point (the first field of the step), not at the current one.' : o.one ? 'Substitute the current point into the derivative formula $f\'$.' : 'Substitute the coordinates of the current point into the partial derivative with respect to this variable.'),
+      s: () => 'The shift is the gradient of this step multiplied by $-\\eta$.',
+      v: () => 'The momentum is $\\beta$ times the difference of the current and the previous points (new minus old).',
+      y: () => 'The look-ahead point: the current one plus $\\beta\\cdot$(current − previous).',
+      x: (o) => (o.free ? (o.m === 'hb' ? 'Compute the gradient at the current point, multiply by $-\\eta$, add it to the point and add the momentum $\\beta(x_t - x_{t-1})$.' : o.m === 'nag' ? 'First the point $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$, then a gradient step from it with the gradient there.' : 'Compute the gradient at the current point, multiply by $\\eta$ and subtract from the point.') : o.m === 'hb' ? 'The new point is the current one plus $-\\eta\\cdot$gradient plus the momentum of this step.' : o.m === 'nag' ? 'The new point is the look-ahead point minus $\\eta\\cdot$the gradient there.' : 'The new point is the current point plus the shift of this step.'),
+      f: () => 'Substitute the new point into the function $f$ itself, not into the derivative.',
+      rho: () => '$\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, where $\\kappa = L/\\mu$.',
+      peta: () => 'Take the step formula from the statement and substitute $L$ and $\\mu$.',
+      pbeta: () => 'Take the formula for $\\beta$ from the statement and substitute $\\kappa$.',
+      L: (o) => (o.one ? '$L$ is the second derivative of the quadratic function: for $a x^2$ it equals $2a$.' : '$L$ is the largest curvature: the largest eigenvalue of the Hessian.'),
+      mu: () => '$\\mu$ is the smallest curvature: the smallest eigenvalue of the Hessian.',
+      kappa: () => '$\\kappa = L/\\mu$ — the larger divided by the smaller.',
+      etaMax: () => 'The threshold is the $\\eta$ with $|1 - \\eta L| = 1$: beyond it descent diverges.',
+      eta1: () => 'The step with the best decrease guarantee from Theorem 1 of lesson 6.3.',
+      etaOpt: () => 'The best constant step equalises $|1 - \\eta\\mu|$ and $|1 - \\eta L|$.',
+      q: () => '$q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$ with $\\eta$ from the statement.',
+      qOpt: () => 'At the best step $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
+      count: () => 'You need the smallest integer $t$ with $q^t \\le 10^{-d}$.',
+      ag: () => 'Substitute the point $P$ into the derivative formula.',
+      g2: () => 'The squared length of the gradient is the sum of the squares of its coordinates.',
+      f0: () => 'The value of the function at the initial point $P$.',
+      fa: () => 'The trial point is $P - \\eta g$; substitute it into $f$.',
+      th: () => 'The threshold is $f(P) - c\\,\\eta\\,\\|g\\|^2$ with this trial’s $\\eta$.',
+      aeta: () => 'The step is the $\\eta$ of the first trial where the condition held.',
+      ax: () => 'The new point is $P - \\eta g$ with the accepted $\\eta$.',
+      af: () => 'Substitute the new point into $f$.',
+    },
+    uz: {
+      g: (o) => (o.m === 'nag' ? 'Gradiyent joriy nuqtada emas, oldinga qaralgan nuqtada (qadamning birinchi maydoni) olinadi.' : o.one ? 'Joriy nuqtani $f\'$ hosila formulasiga qo‘ying.' : 'Joriy nuqta koordinatalarini shu o‘zgaruvchi bo‘yicha xususiy hosilaga qo‘ying.'),
+      s: () => 'Siljish — shu qadamdagi gradiyentning $-\\eta$ ga ko‘paytmasi.',
+      v: () => 'Inersiya — $\\beta$ ning joriy va oldingi nuqtalar ayirmasiga (yangi minus eski) ko‘paytmasi.',
+      y: () => 'Oldinga qaralgan nuqta: joriy nuqta plyus $\\beta\\cdot$(joriy − oldingi).',
+      x: (o) => (o.free ? (o.m === 'hb' ? 'Joriy nuqtada gradiyentni hisoblang, $-\\eta$ ga ko‘paytirib nuqtaga qo‘shing va $\\beta(x_t - x_{t-1})$ inersiyani qo‘shing.' : o.m === 'nag' ? 'Avval $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$ nuqta, keyin undan o‘sha yerdagi gradiyent bo‘yicha qadam.' : 'Joriy nuqtada gradiyentni hisoblang, $\\eta$ ga ko‘paytiring va nuqtadan ayiring.') : o.m === 'hb' ? 'Yangi nuqta — joriy nuqta plyus $-\\eta\\cdot$gradiyent plyus shu qadamdagi inersiya.' : o.m === 'nag' ? 'Yangi nuqta — oldinga qaralgan nuqta minus undagi $\\eta\\cdot$gradiyent.' : 'Yangi nuqta — joriy nuqta plyus shu qadamdagi siljish.'),
+      f: () => 'Yangi nuqtani hosilaga emas, $f$ funksiyaning o‘ziga qo‘ying.',
+      rho: () => '$\\rho = \\frac{\\sqrt\\kappa - 1}{\\sqrt\\kappa + 1}$, bunda $\\kappa = L/\\mu$.',
+      peta: () => 'Shartdagi qadam formulasini oling va $L$ hamda $\\mu$ ni qo‘ying.',
+      pbeta: () => 'Shartdagi $\\beta$ formulasini oling va $\\kappa$ ni qo‘ying.',
+      L: (o) => (o.one ? '$L$ — kvadratik funksiyaning ikkinchi hosilasi: $a x^2$ da u $2a$ ga teng.' : '$L$ — eng katta egrilik: gessianning eng katta xos qiymati.'),
+      mu: () => '$\\mu$ — eng kichik egrilik: gessianning eng kichik xos qiymati.',
+      kappa: () => '$\\kappa = L/\\mu$ — kattasini kichigiga bo‘ling.',
+      etaMax: () => 'Chegara — $|1 - \\eta L| = 1$ bo‘ladigan $\\eta$: undan keyin tushish uzoqlashadi.',
+      eta1: () => '6.3-darsning 1-teoremasidagi kamayishning eng yaxshi kafolatini beruvchi qadam.',
+      etaOpt: () => 'Eng yaxshi o‘zgarmas qadam $|1 - \\eta\\mu|$ va $|1 - \\eta L|$ ni tenglashtiradi.',
+      q: () => 'Shartdagi $\\eta$ da $q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$.',
+      qOpt: () => 'Eng yaxshi qadamda $q = \\frac{\\kappa - 1}{\\kappa + 1}$.',
+      count: () => '$q^t \\le 10^{-d}$ bo‘ladigan eng kichik butun $t$ kerak.',
+      ag: () => '$P$ nuqtani hosila formulasiga qo‘ying.',
+      g2: () => 'Gradiyent uzunligining kvadrati — koordinatalari kvadratlarining yig‘indisi.',
+      f0: () => 'Funksiyaning boshlang‘ich $P$ nuqtadagi qiymati.',
+      fa: () => 'Sinov nuqtasi — $P - \\eta g$; uni $f$ ga qo‘ying.',
+      th: () => 'Chegara — shu sinovdagi $\\eta$ bilan $f(P) - c\\,\\eta\\,\\|g\\|^2$.',
+      aeta: () => 'Qadam — shart bajarilgan birinchi sinovdagi $\\eta$.',
+      ax: () => 'Yangi nuqta — qabul qilingan $\\eta$ bilan $P - \\eta g$.',
+      af: () => 'Yangi nuqtani $f$ ga qo‘ying.',
+    },
+  };
+  /** «Что проверить» для поля f (пустая строка — подсказки нет). */
+  function nudge(p, f, mode, lang = 'ru') {
+    const Nd = NUDGE[lang] || NUDGE.ru;
+    const fn = Nd[f.role];
+    if (!fn) return '';
+    const D = data(p);
+    return fn({ one: names(p).one, m: D && D.method, free: mode === 'free' });
+  }
+
+  /* ------------------------- подсказки: вычисление с числами ------------------------- */
+  /** Вторая подсказка: та же работа, но с числами этой задачи — без результата. */
+  const HINT2 = {
+    ru: {
+      itGd: (o) => 'Текущая точка $' + o.pt + ' = ' + o.xt + '$. Подставьте её в $' + o.gf + '$, затем $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ')$' + (o.one ? '' : ' по каждой координате') + ' и найдите $' + o.F + '(' + o.ptn + ')$.',
+      itHb: (o) => 'Текущая точка $' + o.pt + ' = ' + o.xt + '$, прошлая $' + o.ptp + ' = ' + o.xp + '$. Градиент в $' + o.pt + '$ — по $' + o.gf + '$; затем $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ') + ' + o.beta + '\\,(' + o.pt + ' - ' + o.ptp + ')$.',
+      itNag: (o) => 'Сначала $' + o.tl + ' = ' + o.xt + ' + ' + o.beta + '\\cdot(' + o.xt + ' - ' + o.xp + ')$, затем градиент в ней по $' + o.gf + '$ и $' + o.ptn + ' = ' + o.tl + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.tl + ')$.',
+      verdict1one: 'Для квадратичной функции каждый шаг умножает расстояние до минимума $x_t - x^*$ на одно и то же число $1 - \\eta f\'\'$.',
+      q: (o) => (o.one ? '$q = |1 - ' + o.eta + '\\cdot ' + o.L + '|$.' : 'Сравните $|1 - ' + o.eta + '\\cdot ' + o.mu + '|$ и $|1 - ' + o.eta + '\\cdot ' + o.L + '|$: $q$ — большее. При $\\eta^*$ — $\\frac{\\kappa - 1}{\\kappa + 1}$ с $\\kappa = ' + o.kappa + '$.'),
+      count: (o) => 'Посчитайте $\\frac{' + o.d + '\\,\\ln 10}{\\ln(1/' + o.q + ')}$ и округлите вверх.',
+      ag: (o) => 'Подставьте $' + o.P + '$ в $' + o.gf + '$.',
+      acc: (o) => 'Первая проба с ответом «да» — проба ' + o.k + '. Новая точка — $P - \\eta\\,g$ при $g = ' + o.g + '$.',
+    },
+    en: {
+      itGd: (o) => 'The current point is $' + o.pt + ' = ' + o.xt + '$. Substitute it into $' + o.gf + '$, then $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ')$' + (o.one ? '' : ' coordinate by coordinate') + ', and find $' + o.F + '(' + o.ptn + ')$.',
+      itHb: (o) => 'The current point is $' + o.pt + ' = ' + o.xt + '$, the previous one $' + o.ptp + ' = ' + o.xp + '$. The gradient at $' + o.pt + '$ — by $' + o.gf + '$; then $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ') + ' + o.beta + '\\,(' + o.pt + ' - ' + o.ptp + ')$.',
+      itNag: (o) => 'First $' + o.tl + ' = ' + o.xt + ' + ' + o.beta + '\\cdot(' + o.xt + ' - ' + o.xp + ')$, then the gradient there by $' + o.gf + '$ and $' + o.ptn + ' = ' + o.tl + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.tl + ')$.',
+      verdict1one: 'For a quadratic function every step multiplies the distance to the minimum $x_t - x^*$ by the same number $1 - \\eta f\'\'$.',
+      q: (o) => (o.one ? '$q = |1 - ' + o.eta + '\\cdot ' + o.L + '|$.' : 'Compare $|1 - ' + o.eta + '\\cdot ' + o.mu + '|$ and $|1 - ' + o.eta + '\\cdot ' + o.L + '|$: $q$ is the larger one. At $\\eta^*$ it is $\\frac{\\kappa - 1}{\\kappa + 1}$ with $\\kappa = ' + o.kappa + '$.'),
+      count: (o) => 'Compute $\\frac{' + o.d + '\\,\\ln 10}{\\ln(1/' + o.q + ')}$ and round up.',
+      ag: (o) => 'Substitute $' + o.P + '$ into $' + o.gf + '$.',
+      acc: (o) => 'The first trial with “yes” is trial ' + o.k + '. The new point is $P - \\eta\\,g$ with $g = ' + o.g + '$.',
+    },
+    uz: {
+      itGd: (o) => 'Joriy nuqta $' + o.pt + ' = ' + o.xt + '$. Uni $' + o.gf + '$ ga qo‘ying, keyin $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ')$' + (o.one ? '' : ' har bir koordinata bo‘yicha') + ' va $' + o.F + '(' + o.ptn + ')$ ni toping.',
+      itHb: (o) => 'Joriy nuqta $' + o.pt + ' = ' + o.xt + '$, oldingisi $' + o.ptp + ' = ' + o.xp + '$. $' + o.pt + '$ dagi gradiyent — $' + o.gf + '$ bo‘yicha; keyin $' + o.ptn + ' = ' + o.pt + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.pt + ') + ' + o.beta + '\\,(' + o.pt + ' - ' + o.ptp + ')$.',
+      itNag: (o) => 'Avval $' + o.tl + ' = ' + o.xt + ' + ' + o.beta + '\\cdot(' + o.xt + ' - ' + o.xp + ')$, keyin undagi gradiyent $' + o.gf + '$ bo‘yicha va $' + o.ptn + ' = ' + o.tl + ' - ' + o.eta + '\\cdot ' + o.gsym + '(' + o.tl + ')$.',
+      verdict1one: 'Kvadratik funksiyada har bir qadam minimumgacha masofa $x_t - x^*$ ni bir xil $1 - \\eta f\'\'$ soniga ko‘paytiradi.',
+      q: (o) => (o.one ? '$q = |1 - ' + o.eta + '\\cdot ' + o.L + '|$.' : '$|1 - ' + o.eta + '\\cdot ' + o.mu + '|$ va $|1 - ' + o.eta + '\\cdot ' + o.L + '|$ ni solishtiring: $q$ — kattasi. $\\eta^*$ da $\\kappa = ' + o.kappa + '$ bilan $\\frac{\\kappa - 1}{\\kappa + 1}$.'),
+      count: (o) => '$\\frac{' + o.d + '\\,\\ln 10}{\\ln(1/' + o.q + ')}$ ni hisoblang va yuqoriga yaxlitlang.',
+      ag: (o) => '$' + o.P + '$ ni $' + o.gf + '$ ga qo‘ying.',
+      acc: (o) => '«Ha» javobli birinchi sinov — ' + o.k + '-sinov. Yangi nuqta — $g = ' + o.g + '$ da $P - \\eta\\,g$.',
+    },
+  };
+  /** Точная запись без приближения: «\\frac{12}{13}», а не «\\frac{12}{13} \\approx 0,92308». */
+  const exact0 = (x, lang) => exactTex(x, lang).split(' \\approx ')[0];
+  /** Формулы производных задачи одной строкой TeX: f'(x) = … или ∂f/∂x = …, ∂f/∂y = … */
+  function gfTex(p, lang) {
+    const D = data(p);
+    const N = names(p);
+    return N.a.map((v, i) => (N.one ? N.F + "'(" + v + ')' : '\\frac{\\partial ' + N.F + '}{\\partial ' + v + '}') + ' = ' + D.F.gtex(lang, i)).join(',\\ ');
+  }
+
+  /* ------------------------- смысл шага ------------------------- */
+  const MEAN = {
+    ru: {
+      right: 'Производная положительна — функция растёт вправо, поэтому шаг идёт влево.',
+      left: 'Производная отрицательна — функция растёт влево, поэтому шаг идёт вправо.',
+      zero: 'Производная равна нулю — точка стоит на месте: это стационарная точка.',
+      dir: 'Сдвиг направлен против градиента — туда, где $f$ убывает быстрее всего.',
+      shorter: (k) => 'Шаг короче прошлого в $' + k + '$ раза: ближе к минимуму склон положе.',
+      longer: (k) => 'Шаг длиннее прошлого в $' + k + '$ раза: градиент вырос, точку уносит дальше.',
+      over: (x) => 'Точка перескочила минимум $x^* = ' + x + '$: знак $x_t - x^*$ сменился.',
+      mom: 'Инерция продолжает движение в прежнем направлении.',
+      nag: 'Градиент взят в заглянувшей вперёд точке — метод заранее «чувствует» склон.',
+    },
+    en: {
+      right: 'The derivative is positive — the function grows to the right, so the step goes left.',
+      left: 'The derivative is negative — the function grows to the left, so the step goes right.',
+      zero: 'The derivative is zero — the point stays put: it is a stationary point.',
+      dir: 'The shift points against the gradient — where $f$ decreases fastest.',
+      shorter: (k) => 'The step is $' + k + '$ times shorter than the previous one: near the minimum the slope is gentler.',
+      longer: (k) => 'The step is $' + k + '$ times longer than the previous one: the gradient grew, the point is carried away.',
+      over: (x) => 'The point jumped over the minimum $x^* = ' + x + '$: the sign of $x_t - x^*$ changed.',
+      mom: 'The momentum keeps the motion going in the same direction.',
+      nag: 'The gradient is taken at the look-ahead point — the method “feels” the slope in advance.',
+    },
+    uz: {
+      right: 'Hosila musbat — funksiya o‘ngga o‘sadi, shuning uchun qadam chapga ketadi.',
+      left: 'Hosila manfiy — funksiya chapga o‘sadi, shuning uchun qadam o‘ngga ketadi.',
+      zero: 'Hosila nolga teng — nuqta joyida turadi: bu statsionar nuqta.',
+      dir: 'Siljish gradiyentga qarshi — $f$ eng tez kamayadigan tomonga yo‘nalgan.',
+      shorter: (k) => 'Qadam oldingisidan $' + k + '$ marta qisqa: minimumga yaqin qiyalik yotiqroq.',
+      longer: (k) => 'Qadam oldingisidan $' + k + '$ marta uzun: gradiyent oshdi, nuqta uzoqlashmoqda.',
+      over: (x) => 'Nuqta minimum $x^* = ' + x + '$ dan sakrab o‘tdi: $x_t - x^*$ ishorasi o‘zgardi.',
+      mom: 'Inersiya harakatni avvalgi yo‘nalishda davom ettiradi.',
+      nag: 'Gradiyent oldinga qaralgan nuqtada olinadi — usul qiyalikni oldindan «sezadi».',
+    },
+  };
+  /** Одно-два предложения о смысле шага t: направление, длина по сравнению с прошлым, перескок, инерция. */
+  function meaning(p, t, lang = 'ru') {
+    const M = MEAN[lang] || MEAN.ru;
+    const D = data(p);
+    const R = D.run;
+    const N = names(p);
+    const out = [];
+    const g = R.G[t];
+    if (N.one && D.method === 'gd') out.push(Math.abs(g[0]) < 1e-12 ? M.zero : g[0] > 0 ? M.right : M.left);
+    else if (t === 0 && D.method === 'gd') out.push(M.dir);
+    if (D.method === 'nag' && t === 0) out.push(M.nag);
+    const len = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    const xs = D.quad && D.quad.mu > 0 && N.one ? D.quad.xstar[0] : null;
+    if (xs !== null && (R.X[t][0] - xs) * (R.X[t + 1][0] - xs) < -1e-12) out.push(M.over(ntex(xs, lang)));
+    else if (t > 0 && D.method === 'gd') {
+      const a = len(R.X[t + 1], R.X[t]);
+      const b = len(R.X[t], R.X[t - 1]);
+      if (a > 1e-12 && b > 1e-12) {
+        const k = b / a;
+        if (k > 1.15) out.push(M.shorter(ntex(k, lang, 2)));
+        else if (k < 1 / 1.15) out.push(M.longer(ntex(1 / k, lang, 2)));
+      }
+    }
+    if (D.method !== 'gd' && t > 0 && R.V[t].some((v) => Math.abs(v) > 1e-12)) out.push(M.mom);
+    return out.filter(Boolean).join(' ');
+  }
+
+  /* ------------------------- памятка «Как решать» ------------------------- */
+  const HOWTO = {
+    ru: {
+      title: 'Как решать',
+      steps: ['Найдите формулу производной (градиента): по ней считаются все шаги.', 'В текущей точке посчитайте градиент, сдвиг $-\\eta\\nabla f$ и новую точку $x_{t+1} = x_t - \\eta\\nabla f(x_t)$.', 'Подставьте новую точку в $f$: при удачном шаге значение уменьшается.', 'Поведение решают множители $1 - \\eta\\lambda$: от 0 до 1 — монотонно, от −1 до 0 — с колебаниями, по модулю больше 1 — расходится.'],
+      rate: ['$L$ и $\\mu$ — наибольшая и наименьшая кривизна (собственные значения гессиана), $\\kappa = L/\\mu$.', 'Пороги: за $2/L$ спуск расходится, $1/L$ — гарантия убывания, $\\frac{2}{\\mu + L}$ — лучший постоянный шаг.', 'За шаг расстояние до минимума умножается не больше чем на $q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$.', 'Число шагов — наименьшее целое $t$ с $q^t \\le 10^{-d}$.'],
+      momentum: ['Тяжёлый шарик: $x_{t+1} = x_t - \\eta\\nabla f(x_t) + \\beta(x_t - x_{t-1})$ — к обычному шагу добавляется инерция.', 'Нестеров: сначала заглянуть вперёд, $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$, и взять градиент там.', 'На первом шаге $x_{-1} = x_0$: инерции ещё нет.', 'Параметры по известным $\\mu$ и $L$ — из теоремы 6 урока 6.3.'],
+      armijo: ['Посчитайте в точке $P$ градиент $g$, $\\|g\\|^2$ и $f(P)$.', 'Проба $\\eta$: точка $P - \\eta g$, её значение и порог $f(P) - c\\,\\eta\\,\\|g\\|^2$.', 'Значение не больше порога — шаг принят; иначе $\\eta \\leftarrow \\beta\\eta$ и новая проба.', 'Принятый шаг — первая удачная проба.'],
+      theory: (id, sec) => 'Теория — урок ' + id + ', раздел «' + sec + '»',
+      sec: { step: 'Шаг в одномерном случае', quadratic: 'Квадратичная функция: точный ответ', momentum: 'Ускорение: инерция', stepsize: 'Как выбрать шаг' },
+    },
+    en: {
+      title: 'How to solve',
+      steps: ['Find the derivative (gradient) formula: every step is computed with it.', 'At the current point compute the gradient, the shift $-\\eta\\nabla f$ and the new point $x_{t+1} = x_t - \\eta\\nabla f(x_t)$.', 'Substitute the new point into $f$: after a good step the value decreases.', 'The behaviour is decided by the factors $1 - \\eta\\lambda$: between 0 and 1 — monotone, between −1 and 0 — oscillating, larger than 1 in absolute value — diverging.'],
+      rate: ['$L$ and $\\mu$ are the largest and the smallest curvature (eigenvalues of the Hessian), $\\kappa = L/\\mu$.', 'Thresholds: beyond $2/L$ descent diverges, $1/L$ guarantees a decrease, $\\frac{2}{\\mu + L}$ is the best constant step.', 'Per step the distance to the minimum is multiplied by at most $q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$.', 'The number of steps is the smallest integer $t$ with $q^t \\le 10^{-d}$.'],
+      momentum: ['Heavy ball: $x_{t+1} = x_t - \\eta\\nabla f(x_t) + \\beta(x_t - x_{t-1})$ — momentum is added to the usual step.', 'Nesterov: first look ahead, $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$, and take the gradient there.', 'At the first step $x_{-1} = x_0$: there is no momentum yet.', 'The parameters from known $\\mu$ and $L$ come from Theorem 6 of lesson 6.3.'],
+      armijo: ['At the point $P$ compute the gradient $g$, $\\|g\\|^2$ and $f(P)$.', 'A trial $\\eta$: the point $P - \\eta g$, its value and the threshold $f(P) - c\\,\\eta\\,\\|g\\|^2$.', 'The value is not above the threshold — the step is accepted; otherwise $\\eta \\leftarrow \\beta\\eta$ and a new trial.', 'The accepted step is the first successful trial.'],
+      theory: (id, sec) => 'Theory — lesson ' + id + ', section “' + sec + '”',
+      sec: { step: 'A step in one dimension', quadratic: 'A quadratic function: the exact answer', momentum: 'Acceleration: momentum', stepsize: 'How to choose the step' },
+    },
+    uz: {
+      title: 'Qanday yechiladi',
+      steps: ['Hosila (gradiyent) formulasini toping: barcha qadamlar u bilan hisoblanadi.', 'Joriy nuqtada gradiyentni, $-\\eta\\nabla f$ siljishni va yangi nuqta $x_{t+1} = x_t - \\eta\\nabla f(x_t)$ ni hisoblang.', 'Yangi nuqtani $f$ ga qo‘ying: yaxshi qadamdan keyin qiymat kamayadi.', 'Xatti-harakatni $1 - \\eta\\lambda$ ko‘paytuvchilar hal qiladi: 0 dan 1 gacha — monoton, −1 dan 0 gacha — tebranish bilan, moduli 1 dan katta — uzoqlashadi.'],
+      rate: ['$L$ va $\\mu$ — eng katta va eng kichik egrilik (gessianning xos qiymatlari), $\\kappa = L/\\mu$.', 'Chegaralar: $2/L$ dan keyin tushish uzoqlashadi, $1/L$ — kamayish kafolati, $\\frac{2}{\\mu + L}$ — eng yaxshi o‘zgarmas qadam.', 'Har qadamda minimumgacha masofa ko‘pi bilan $q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)$ ga ko‘payadi.', 'Qadamlar soni — $q^t \\le 10^{-d}$ bo‘ladigan eng kichik butun $t$.'],
+      momentum: ['Og‘ir sharcha: $x_{t+1} = x_t - \\eta\\nabla f(x_t) + \\beta(x_t - x_{t-1})$ — oddiy qadamga inersiya qo‘shiladi.', 'Nesterov: avval oldinga qarash, $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$, va gradiyentni o‘sha yerda olish.', 'Birinchi qadamda $x_{-1} = x_0$: inersiya hali yo‘q.', 'Ma’lum $\\mu$ va $L$ bo‘yicha parametrlar — 6.3-darsning 6-teoremasidan.'],
+      armijo: ['$P$ nuqtada $g$ gradiyentni, $\\|g\\|^2$ ni va $f(P)$ ni hisoblang.', '$\\eta$ sinovi: $P - \\eta g$ nuqta, undagi qiymat va $f(P) - c\\,\\eta\\,\\|g\\|^2$ chegara.', 'Qiymat chegaradan katta emas — qadam qabul qilinadi; aks holda $\\eta \\leftarrow \\beta\\eta$ va yangi sinov.', 'Qabul qilingan qadam — birinchi muvaffaqiyatli sinov.'],
+      theory: (id, sec) => 'Nazariya — ' + id + '-dars, «' + sec + '» bo‘limi',
+      sec: { step: 'Bir o‘lchovli holatda qadam', quadratic: 'Kvadratik funksiya: aniq javob', momentum: 'Tezlashtirish: inersiya', stepsize: 'Qadamni qanday tanlash kerak' },
+    },
+  };
+  const HOWTO_LINK = { steps: ['6.1', 'step'], rate: ['6.3', 'quadratic'], momentum: ['6.3', 'momentum'], armijo: ['6.3', 'stepsize'] };
+  /** Памятка формата: {title, items (Markdown), lesson, anchor, link (подпись ссылки)}. */
+  function howto(p, lang = 'ru') {
+    const H = HOWTO[lang] || HOWTO.ru;
+    const [lesson, anchor] = HOWTO_LINK[p.kind] || HOWTO_LINK.steps;
+    return { title: H.title, items: H[p.kind] || H.steps, lesson, anchor, link: H.theory(lesson, H.sec[anchor]) };
   }
 
   /* ------------------------------- разбор шага ------------------------------- */
@@ -1319,7 +1584,8 @@
       const df = R.Fv[t + 1] - R.Fv[t];
       const fl = N.F + '(' + N.pt(t + 1) + ') = ' + ntex(R.Fv[t + 1], lang);
       const word = Math.abs(df) < 1e-12 ? L.same : df < 0 ? L.decreased(ntex(-df, lang)) : D.method === 'gd' ? L.increased(ntex(df, lang)) : L.increasedMom(ntex(df, lang));
-      return parts.map((s) => '$' + s + '$').join('; ') + '; $' + fl + '$: ' + word + '.';
+      const mean = meaning(p, t, lang);
+      return parts.map((s) => '$' + s + '$').join('; ') + '; $' + fl + '$: ' + word + '.' + (mean ? ' ' + mean : '');
     }
     if (k === 'verdict') {
       const v = D.verdict;
@@ -1778,6 +2044,7 @@
     ID, KINDS, VERDICTS, ASKS, MODES, STR, WRONG, TX, HINT, VERR, SYSTEM, SCHEMA, REQ, DEFAULT_ORDER,
     num, ntex, exactTex, fracOf, ptex, ptxt, eigSym, solve, compileFn, quadInfo, iterate, classify, theory, qOf, stepsTo, armijoRun,
     data, plan, hasModes, near, parseNum, decimals, check, checkExpr, whyWrong, carried, statement, stepIntro, hints, explain, names,
+    NUDGE, HINT2, MEAN, HOWTO, nudge, meaning, howto, gfTex,
     validate, bankProblems, stOf, progress, starsFor, statusOf, buildRequest, messagesFor, parseJson, rawOf, contextText, summaryRows, rangesOf,
   };
   MC.gdTrainer = MC.gdTrainer || {};

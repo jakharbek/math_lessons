@@ -217,6 +217,7 @@
       });
       chipsBox.replaceChildren(...chips);
       chipsBox.hidden = stages.length < 2;
+      if (!stages.length) detail.hidden = true;
       t = Math.min(t, total);
     }
     function detailOf(i) {
