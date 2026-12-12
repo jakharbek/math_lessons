@@ -521,38 +521,12 @@ test('программа курса: тренажёр под уроками 6.3 
 
 /* ------------------- ответ выражением через имена: η, точки, поля выше ------------------- */
 /** Ответы шага выражениями через имена (как написал бы ученик): сдвиг через g, точка через s, значение через новую точку. */
-function exprInputs(p, step) {
-  const N = G.names(p);
-  const D = G.data(p);
-  const t = step.t;
-  const nm = (f) => G.nameOf(p, f).name;
-  const byRole = (role, i) => step.fields.find((f) => f.role === role && (i === undefined || f.i === i));
-  const fnOf = (point) => {
-    const map = {};
-    N.a.forEach((a, i) => (map[a] = MC.expr.compile(point[i], Object.keys(Object.fromEntries(G.context(p, step.key, null, {}, 'guided').map((e) => [e.name, 1])))).ast));
-    return MC.expr.toText(MC.expr.substitute(D.F.ast, map));
-  };
+/** Ввод шага выражениями через имена (G.exprFor); у полей без такой записи — эталон. */
+function exprInputs(p, step, mode = 'guided') {
   const out = {};
   for (const f of step.fields) {
-    const a = N.a[f.i || 0];
-    if (f.role === 'g' || f.role === 'ag' || f.type === 'choice' || f.role === 'aeta' || f.role === 'count') out[f.key] = f.type === 'choice' ? f.value : String(f.value);
-    else if (f.role === 's') out[f.key] = '-eta*' + nm(byRole('g', f.i));
-    else if (f.role === 'v') out[f.key] = t ? 'beta*(' + a + t + ' - ' + a + (t - 1) + ')' : '0';
-    else if (f.role === 'y') out[f.key] = t ? a + t + ' + beta*(' + a + t + ' - ' + a + (t - 1) + ')' : a + '0';
-    else if (f.role === 'x') {
-      const g = nm(byRole('g', f.i));
-      out[f.key] = D.method === 'gd' ? a + t + ' + ' + nm(byRole('s', f.i)) : D.method === 'hb' ? a + t + ' - eta*' + g + ' + ' + nm(byRole('v', f.i)) : nm(byRole('y', f.i)) + ' - η·' + g;
-    } else if (f.role === 'f') out[f.key] = fnOf(N.a.map((x) => x + (t + 1)));
-    else if (f.role === 'kappa') out[f.key] = 'L/μ';
-    else if (f.role === 'etaMax') out[f.key] = '2/L';
-    else if (f.role === 'eta1') out[f.key] = '1/L';
-    else if (f.role === 'etaOpt') out[f.key] = '2/(mu + L)';
-    else if (f.role === 'q') out[f.key] = Math.abs(1 - p.eta * D.r.L) >= Math.abs(1 - p.eta * D.r.mu) ? 'abs(1 - eta L)' : 'abs(1 - eta mu)';
-    else if (f.role === 'qOpt') out[f.key] = '(kappa - 1)/(kappa + 1)';
-    else if (f.role === 'g2') out[f.key] = N.one ? 'g^2' : N.a.map((x) => 'g' + x + '^2').join(' + ');
-    else if (f.role === 'th') out[f.key] = 'f0 - c*eta*g2';
-    else if (f.role === 'fa') out[f.key] = fnOf(N.a.map((x) => x + '0 - eta*' + (N.one ? 'g' : 'g' + x)));
-    else out[f.key] = String(f.value);
+    const e = G.exprFor(p, step.key, f.key, mode);
+    out[f.key] = e ? e.src : f.type === 'choice' ? f.value : String(f.value);
   }
   return out;
 }
@@ -563,7 +537,7 @@ test('ответ выражением: имена условия, прошлых
       const p = Object.assign({}, p0, { st: null });
       const st = G.stOf(p);
       for (const step of G.plan(p, 'guided', L)) {
-        if (step.fields.some((f) => f.type === 'expr') || step.key === 'acc') {
+        if (step.fields.some((f) => f.type === 'expr')) {
           st.ok[step.key] = 2;
           continue;
         }
@@ -629,4 +603,88 @@ test('TeX выражения: свои имена переменных и «·»
   const d = MC.expr.compile('0.25 (-6)', []);
   assert.equal(d.tex('.'), '0.25 \\left(-6\\right)');
   assert.equal(d.tex('.', { dot: true }), '0.25 \\cdot \\left(-6\\right)');
+});
+
+test('запись поля через имена (exprFor): есть у каждого вычисляемого поля и принимается проверкой в обоих режимах', () => {
+  const roles = new Set();
+  let n = 0;
+  for (const p0 of G.bankProblems('ru')) {
+    for (const mode of ['guided', 'free']) {
+      const p = Object.assign({}, p0, { st: null });
+      const st = G.stOf(p);
+      for (const step of G.plan(p, mode, 'ru')) {
+        if (step.fields.some((f) => f.type === 'expr')) {
+          st.ok[step.key] = 2;
+          continue;
+        }
+        const inputs = exprInputs(p, step, mode);
+        for (const f of step.fields) if (G.exprFor(p, step.key, f.key, mode)) roles.add(f.role);
+        const r = G.check(p, step.key, inputs, 'ru', mode, st);
+        for (const f of step.fields) assert.ok(['correct', 'approx'].includes(r.fields[f.key].status), p.key + ' ' + mode + ' ' + f.key + ' «' + inputs[f.key] + '»');
+        Object.assign(st.in, inputs);
+        st.ok[step.key] = 1;
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 100);
+  for (const r of ['g', 's', 'v', 'y', 'x', 'f', 'rho', 'peta', 'pbeta', 'kappa', 'etaMax', 'eta1', 'etaOpt', 'q', 'qOpt', 'ag', 'g2', 'f0', 'th', 'fa']) assert.ok(roles.has(r), 'нет записи у роли ' + r);
+  const p = bank('shifted');
+  assert.deepEqual(G.exprFor(p, 'it0', 'x0_0'), { src: 'x0 + s0', tex: 'x_{0} + s_{0}', texEn: 'x_{0} + s_{0}' });
+  // «Кратко»: полей градиента и сдвига нет — запись через формулу производной в точке
+  assert.match(G.exprFor(p, 'it0', 'x0_0', 'free').src, /^x0 - eta\*\(.*x0.*\)$/);
+});
+
+test('справка поля: у каждого поля набора на трёх языках — смысл, формула, порядок, пример; без ответа шага', () => {
+  for (const k of ['ru', 'en', 'uz']) assert.deepEqual(Object.keys(G.FHELP[k]).sort(), Object.keys(G.FHELP.ru).sort(), k);
+  for (const L of LANGS) {
+    for (const p0 of G.bankProblems(L)) {
+      for (const mode of ['guided', 'free']) {
+        const p = Object.assign({}, p0, { st: null });
+        for (const step of G.plan(p, mode, L)) {
+          for (const f of step.fields) {
+            const h = G.fieldHelp(p, step.key, f.key, L, mode);
+            assert.ok(h && h.t && h.what && h.rule && h.how.length && h.exIn && h.ex.length, p.key + ' ' + L + ' ' + f.key);
+            const all = JSON.stringify(h);
+            if (L !== 'ru') assert.ok(!/[А-Яа-яЁё]/.test(all), p.key + ' ' + L + ' ' + f.key);
+            if (L === 'en') assert.ok(!all.includes('{,}'), 'в en — десятичная точка');
+            // запись «в этой задаче» — через имена, без числа ответа поля
+            if (h.here && f.type === 'num' && Math.abs(f.value) > 1e-9 && !Number.isInteger(f.value)) assert.ok(!h.here.tex.includes(G.ntex(f.value, L, 6)), p.key + ' ' + f.key + ' ' + h.here.tex);
+          }
+        }
+      }
+    }
+  }
+  // метод выбирает справку: градиент Нестерова — в заглянувшей точке; новая точка — своя у каждого метода
+  const nag = G.bankProblems('ru').find((x) => x.kind === 'momentum' && x.method === 'nag' && !x.theory);
+  const step = G.plan(nag, 'guided', 'ru').find((s) => s.t === 0);
+  assert.equal(G.fieldHelp(nag, step.key, step.fields.find((f) => f.role === 'g').key).key, 'g_nag');
+  assert.equal(G.fieldHelp(nag, step.key, step.fields.find((f) => f.role === 'x').key).key, 'x_nag');
+  // пока формула производной не найдена, справка градиента её не выдаёт
+  const fp = G.bankProblems('ru').find((x) => x.formula && x.kind === 'steps');
+  const it0 = G.plan(fp, 'guided', 'ru').find((s) => s.key === 'it0');
+  assert.equal(G.fieldHelp(Object.assign({}, fp, { st: { ok: {} } }), 'it0', it0.fields[0].key).here, null);
+  assert.ok(G.fieldHelp(Object.assign({}, fp, { st: { ok: { grad: 1 } } }), 'it0', it0.fields[0].key).here);
+});
+
+test('«Решить самому» и ответ одного поля: звезда за подсмотренное снимается, решение засчитывается', () => {
+  const p = bank('ravine');
+  solveAll(p);
+  assert.equal(G.starsFor(p), 3);
+  // ответ шага показали, потом решили заново самому — шаг решён, но одна звезда снята
+  p.st.seen = { it1: 1 };
+  assert.equal(G.statusOf(p), 'solved');
+  assert.equal(G.starsFor(p), 2);
+  assert.ok(G.progress(p).peeked);
+  // ответ одного поля
+  const q = bank('ravine');
+  solveAll(q);
+  q.st.fs = { x0_0: 1 };
+  assert.equal(G.starsFor(q), 2);
+  q.st.h.it0 = 1;
+  assert.equal(G.starsFor(q), 1);
+  // показ и подсмотр вместе — одна звезда, не две
+  q.st.h = {};
+  q.st.ok.it2 = 2;
+  assert.equal(G.starsFor(q), 2);
 });
