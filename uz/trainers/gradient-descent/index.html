@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uz" data-trainer="gradient-descent">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: gradiyent tushish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Gradiyent tushish mashqi: tushish qadamlari qo‘lda, qadamni tanlash va yaqinlashish tezligi, og‘ir sharcha va Nesterov usuli, Armixo qoidasi. Masalalarni AI tuzadi, har bir sonni mashq tekshiradi, yechilgan qadamlar rasmda ko‘rinadi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/plot3d.js,../../../trainers/gradient-descent/bank.js,../../../trainers/gradient-descent/gd.js,../../../trainers/gradient-descent/views.js,../../../trainers/gradient-descent/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Gradiyent tushish</h1>
+  <p class="dek rise">Gradiyent tushish haqidagi darslarga mashq. $x_{t+1} = x_t - \eta\nabla f(x_t)$ qadamlarini qo‘lda hisoblang, qadamni $L$ silliqlik va $\mu$ qavariqlik bo‘yicha tanlang, tushishni inersiya va Nesterov usuli bilan tezlashtiring, qadamni Armixo qoidasi bo‘yicha izlang. Har bir sonni mashq tekshiradi, yechilgan qadam esa darhol rasmda paydo bo‘ladi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalarga buyurtma</h2>
+    <p>Daraja va formatlarni tanlang. So‘rov kursning AI-ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin unga istaklarni qo‘shish yoki butunlay qayta yozish mumkin. Kelgan har bir masalaning sonlarini mashq o‘zi qayta hisoblaydi: xatoli masala sizga yetib bormaydi.</p>
+    <div id="gd-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechish</h2>
+    <div id="gd-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: tushish formulalari</h2>
+    <p><strong>Gradiyent tushish qadami</strong> — qadamga (o‘rganish tezligi, learning rate) $\eta$ ko‘paytirilgan gradiyentga qarshi siljish:</p>
+    <div class="eq nonum">$$x_{t+1} = x_t - \eta\,\nabla f(x_t).$$</div>
+    <p>Bir o‘zgaruvchili funksiya uchun gradiyent — bu $f'(x_t)$ hosila. Agar $f$ — $L$-silliq ($\|\nabla f(x) - \nabla f(y)\| \le L\|x - y\|$) bo‘lsa, $0 &lt; \eta &lt; \frac{2}{L}$ da qiymat har qadamda kamayadi:</p>
+    <div class="eq nonum">$$f(x_{t+1}) \le f(x_t) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)\|\nabla f(x_t)\|^2,$$</div>
+    <p>eng yaxshi kafolat esa $\eta = \frac{1}{L}$ da.</p>
+    <p>Ikkinchi tartibli hosilalar matritsasi (gessian) $H$ bo‘lgan <strong>kvadratik funksiya</strong> — aniq model: $L$ — $H$ ning eng katta xos qiymati, $\mu$ — eng kichigi, $\kappa = L/\mu$ — shartlilik soni. Minimumgacha masofa har qadamda kamida</p>
+    <div class="eq nonum">$$q(\eta) = \max\bigl(|1 - \eta\mu|,\ |1 - \eta L|\bigr)$$</div>
+    <p>marta qisqaradi: $\|x_t - x^*\| \le q^t\,\|x_0 - x^*\|$. Eng yaxshi qadam $\eta^* = \frac{2}{\mu + L}$ $q^* = \frac{\kappa - 1}{\kappa + 1}$ ni beradi. Masofa $10^d$ marta kamayishi uchun $t = \bigl\lceil d\ln 10 / \ln(1/q)\bigr\rceil$ qadam kerak: eng yaxshi qadamda va $d = 6$ da bu $\kappa = 25$ uchun 173 qadam, $\kappa = 100$ uchun esa 691.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>$1 - \eta\lambda$ ko‘paytuvchi</th><th>Shu yo‘nalish bo‘ylab tushish nima qiladi</th></tr></thead>
+        <tbody>
+          <tr><td>$0$ dan $1$ gacha</td><td>monoton yaqinlashadi — minimumga bir tomondan keladi</td></tr>
+          <tr><td>$-1$ dan $0$ gacha</td><td>tebranib yaqinlashadi — minimumdan o‘tib ketadi, lekin tebranish kamayadi</td></tr>
+          <tr><td>aynan $-1$</td><td>na yaqinlashadi, na uzoqlashadi — u yoqqa-bu yoqqa sakraydi ($\eta = 2/\lambda$)</td></tr>
+          <tr><td>$-1$ dan kichik</td><td>uzoqlashadi — har bir sakrash avvalgisidan uzunroq ($\eta &gt; 2/\lambda$)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Og‘ir sharcha</strong> (Polyak usuli) qadamga inersiya — oldingi siljishning bir qismini qo‘shadi:</p>
+    <div class="eq nonum">$$x_{t+1} = x_t - \eta\,\nabla f(x_t) + \beta\,(x_t - x_{t-1}), \qquad x_{-1} = x_0.$$</div>
+    <p>Kvadratik funksiya uchun eng yaxshi parametrlar (6.3-darsning 6-teoremasi): $\rho = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$, $\eta = \frac{4}{(\sqrt L + \sqrt\mu)^2}$, $\beta = \rho^2$.</p>
+    <p><strong>Nesterov usuli</strong> avval inersiya bo‘yicha qadam qo‘yadi, gradiyentni esa oldinga qaragan nuqtada oladi (6.3-darsda u $y_t$ bilan belgilangan):</p>
+    <div class="eq nonum">$$\tilde x_t = x_t + \beta\,(x_t - x_{t-1}), \qquad x_{t+1} = \tilde x_t - \eta\,\nabla f(\tilde x_t);$$</div>
+    <p>kuchli qavariq funksiya uchun $\eta = \frac{1}{L}$, $\beta = \rho$.</p>
+    <p><strong>Armixo qoidasi</strong> (qaytish bilan qadam izlash): $\eta_0, \eta_0\beta, \eta_0\beta^2, \ldots$ ni sinaymiz va quyidagi shart bajarilgan birinchi qadamni qabul qilamiz:</p>
+    <div class="eq nonum">$$f(x - \eta g) \le f(x) - c\,\eta\,\|g\|^2, \qquad g = \nabla f(x).$$</div>
+    <p>$L$-silliq funksiya uchun qabul qilingan qadam $\min\bigl(\eta_0,\ 2\beta(1 - c)/L\bigr)$ dan kichik emas: qaytish qadamni haddan tashqari kamaytirmaydi.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, ildiz <code>sqrt(2)</code>, <code>2^10</code>, <code>pi</code>, <code>e</code>. Javob aniq yoki yozilgan yaxlitlash aniqligida tekshiriladi: yuzdan birgacha yaxlitlagan bo‘lsangiz, mashq yuzdan birgacha solishtiradi. Keyingi qadamda esa u yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi — yaxlitlash xatosi keyinga o‘tmaydi.</p>
+    <p>Gradiyent formulasi bir qatorda yoziladi: <code>2x</code>, <code>10y</code>, <code>-2(1-x) - 20x(y-x^2)</code>, <code>-1/(1+e^z)</code>. Mashq uni sonli solishtiradi, shuning uchun har qanday teng kuchli yozuv mos keladi. Maydon ostida mashq formulangiz yoki ifodangizni qanday tushunganini ko‘rasiz.</p>
+  </section>
+
+  <section id="how">
+    <h2>Mashq qanday ishlaydi</h2>
+    <ul>
+      <li><strong>To‘rt format</strong>, darslardagidek: tushish qadamlari; qadam va yaqinlashish tezligi; inersiya va Nesterov usuli; Armixo qoidasi bo‘yicha qadam izlash. Daraja funksiyalarni belgilaydi: $x^2$ dan «banan» va logistik yo‘qotishgacha.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa mashq hisoblaydi.</strong> AI funksiya, boshlanish, qadam va o‘z javoblarini yuboradi; mashq barcha qadamlarni o‘zi bosib o‘tadi, ularni AI javoblari bilan solishtiradi, xatoli masala esa tuzatishga qaytariladi yoki tashlab yuboriladi.</li>
+      <li><strong>Yechish — qadamma-qadam.</strong> «Batafsil» rejimida gradiyent, siljish, yangi nuqta va funksiya qiymatini topasiz; «Qisqa» rejimida — faqat yangi nuqta va qiymatni. Mashq odatiy xatolarni taniydi: gradiyentga qarshi emas, u bo‘ylab qadam, unutilgan $\eta$, $2/L$ o‘rniga $1/L$, noto‘g‘ri ishorali inersiya.</li>
+      <li><strong>Rasm siz allaqachon hisoblagan narsani ko‘rsatadi:</strong> grafik, sath chiziqlari yoki sirt bo‘ylab yo‘l, qadamning hisoblash grafi, $f(x_t)$, $q(\eta)$ ko‘paytuvchi yoki Armixo qoidasi uchun $\varphi(\eta)$ grafigi. Har bir yechilgan qadamni tahlili bilan qayta ko‘rish mumkin.</li>
+      <li><strong>Maslahatlar asta-sekin ochiladi:</strong> avval nima qilish kerakligi, keyin sonlar bilan. Maslahat va ko‘rsatilgan javoblarsiz masala uchta yulduz beradi. Ustoz masalani va sonlaringizni ko‘radi va bitta keyingi qadam bilan yordam beradi.</li>
+      <li><strong>Yechgandan keyin</strong> — qadamlar va keyin nima bo‘lishi jadvali hamda «Agar…?»: $\eta$ va $\beta$ ni o‘zgartiring va yo‘l qanday o‘zgarishini kuzating. «O‘xshash masala» xuddi shu tuzilishdagi, boshqa sonli masalaga buyurtma beradi.</li>
+      <li><strong>AI serversiz</strong> uch darajadagi 23 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi.</li>
+      <li>Masalalar va yechish jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

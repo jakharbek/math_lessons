@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-trainer="gradient-descent">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: gradient descent — Math, bone by bone</title>
+  <meta name="description" content="Gradient descent practice: descent steps by hand, choosing the step and the convergence rate, the heavy ball and Nesterov’s method, the Armijo rule. The AI writes the problems, the trainer checks every number, and solved steps appear in the figure.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/plot3d.js,../../../trainers/gradient-descent/bank.js,../../../trainers/gradient-descent/gd.js,../../../trainers/gradient-descent/views.js,../../../trainers/gradient-descent/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Gradient descent</h1>
+  <p class="dek rise">Practice for the lessons on gradient descent. Compute the steps $x_{t+1} = x_t - \eta\nabla f(x_t)$ by hand, choose the step from the smoothness $L$ and the convexity $\mu$, speed descent up with momentum and Nesterov’s method, search for the step with the Armijo rule. The trainer checks every number, and a solved step appears in the figure at once.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Ordering problems</h2>
+    <p>Choose the level and the formats. The request goes to the course’s AI tutor (Claude through claude-server on your computer); before sending you can add wishes or rewrite it completely. The trainer recomputes every number of each problem it receives: a problem with an error never reaches you.</p>
+    <div id="gd-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solving</h2>
+    <div id="gd-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: descent formulas</h2>
+    <p><strong>A gradient-descent step</strong> moves against the gradient multiplied by the step (the learning rate) $\eta$:</p>
+    <div class="eq nonum">$$x_{t+1} = x_t - \eta\,\nabla f(x_t).$$</div>
+    <p>For a function of one variable the gradient is the derivative $f'(x_t)$. If $f$ is $L$-smooth ($\|\nabla f(x) - \nabla f(y)\| \le L\|x - y\|$), then for $0 &lt; \eta &lt; \frac{2}{L}$ the value decreases at every step:</p>
+    <div class="eq nonum">$$f(x_{t+1}) \le f(x_t) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)\|\nabla f(x_t)\|^2,$$</div>
+    <p>and the best guarantee is at $\eta = \frac{1}{L}$.</p>
+    <p><strong>A quadratic function</strong> with the matrix of second derivatives (the Hessian) $H$ is the exact model: $L$ is the largest eigenvalue of $H$, $\mu$ the smallest, $\kappa = L/\mu$ the condition number. Per step the distance to the minimum shrinks at least by the factor</p>
+    <div class="eq nonum">$$q(\eta) = \max\bigl(|1 - \eta\mu|,\ |1 - \eta L|\bigr)$$</div>
+    <p>so that $\|x_t - x^*\| \le q^t\,\|x_0 - x^*\|$. The best step $\eta^* = \frac{2}{\mu + L}$ gives $q^* = \frac{\kappa - 1}{\kappa + 1}$. To shrink the distance $10^d$ times you need $t = \bigl\lceil d\ln 10 / \ln(1/q)\bigr\rceil$ steps: with the best step and $d = 6$ that is 173 steps for $\kappa = 25$ and 691 for $\kappa = 100$.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Factor $1 - \eta\lambda$</th><th>What descent does along this direction</th></tr></thead>
+        <tbody>
+          <tr><td>from $0$ to $1$</td><td>converges monotonically — approaches the minimum from one side</td></tr>
+          <tr><td>from $-1$ to $0$</td><td>converges with oscillations — overshoots the minimum, but the swings shrink</td></tr>
+          <tr><td>exactly $-1$</td><td>neither converges nor diverges — jumps back and forth ($\eta = 2/\lambda$)</td></tr>
+          <tr><td>below $-1$</td><td>diverges — every jump is longer than the previous one ($\eta &gt; 2/\lambda$)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>The heavy ball</strong> (Polyak’s method) adds momentum to the step — a part of the previous shift:</p>
+    <div class="eq nonum">$$x_{t+1} = x_t - \eta\,\nabla f(x_t) + \beta\,(x_t - x_{t-1}), \qquad x_{-1} = x_0.$$</div>
+    <p>For a quadratic function the best parameters (Theorem 6 of lesson 6.3) are $\rho = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$, $\eta = \frac{4}{(\sqrt L + \sqrt\mu)^2}$, $\beta = \rho^2$.</p>
+    <p><strong>Nesterov’s method</strong> first steps by momentum and takes the gradient at the point it looked ahead to (lesson 6.3 calls it $y_t$):</p>
+    <div class="eq nonum">$$\tilde x_t = x_t + \beta\,(x_t - x_{t-1}), \qquad x_{t+1} = \tilde x_t - \eta\,\nabla f(\tilde x_t);$$</div>
+    <p>for a strongly convex function $\eta = \frac{1}{L}$, $\beta = \rho$.</p>
+    <p><strong>The Armijo rule</strong> (backtracking step search): try $\eta_0, \eta_0\beta, \eta_0\beta^2, \ldots$ and accept the first step for which</p>
+    <div class="eq nonum">$$f(x - \eta g) \le f(x) - c\,\eta\,\|g\|^2, \qquad g = \nabla f(x).$$</div>
+    <p>For an $L$-smooth function the accepted step is at least $\min\bigl(\eta_0,\ 2\beta(1 - c)/L\bigr)$: backtracking does not shrink the step too much.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are typed as on a calculator: <code>0.25</code>, <code>-1.5</code>, the fraction <code>1/6</code>, the root <code>sqrt(2)</code>, <code>2^10</code>, <code>pi</code>, <code>e</code>. The answer is checked exactly or up to the rounding you wrote: if you rounded to hundredths, the trainer compares to hundredths. In the next step it accepts a number computed from your rounded value — the rounding error is not carried further.</p>
+    <p>The gradient formula is written in one line: <code>2x</code>, <code>10y</code>, <code>-2(1-x) - 20x(y-x^2)</code>, <code>-1/(1+e^z)</code>. The trainer compares it numerically, so any equivalent form will do. Below the field you see how it read your formula or expression.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>Four formats</strong>, as in the lessons: descent steps; step size and convergence rate; momentum and Nesterov’s method; step search with the Armijo rule. The level sets the functions: from $x^2$ to the “banana” and the logistic loss.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers.</strong> The AI sends the function, the start, the step and its own answers; the trainer goes through all steps itself, compares them with the AI’s answers, and a problem with an error is sent back for fixing or dropped.</li>
+      <li><strong>Solving goes step by step.</strong> In the “Step by step” mode you find the gradient, the shift, the new point and the function value; in the “Compact” mode only the new point and the value. The trainer recognises typical mistakes: a step along the gradient instead of against it, a forgotten $\eta$, $1/L$ instead of $2/L$, momentum with the wrong sign.</li>
+      <li><strong>The figure shows what you have already computed:</strong> the path on the graph, on the level curves or on the surface, the computation graph of a step, the chart of $f(x_t)$, of the factor $q(\eta)$ or of $\varphi(\eta)$ for the Armijo rule. Each solved step can be replayed with its explanation.</li>
+      <li><strong>Hints grow gradually:</strong> first what to do, then with numbers. Without hints and shown answers a problem earns three stars. The tutor sees the problem and your numbers and helps with one next step.</li>
+      <li><strong>After solving</strong> — a table of the steps and of what would come next, and “What if?”: change $\eta$ and $\beta$ and watch how the path changes. “Similar problem” orders a problem with the same structure and other numbers.</li>
+      <li><strong>Without the AI server</strong> the built-in set of 23 checked problems of three levels works.</li>
+      <li>Problems and your work are stored only in your browser.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

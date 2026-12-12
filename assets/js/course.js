@@ -1990,6 +1990,16 @@
         uz: 'Murakkab funksiya hosilasiga oddiydan murakkabgacha misollar: AI dan buyurtma qilasiz, yechasiz, javob darhol tekshiriladi, ustoz yo‘l-yo‘lakay maslahat beradi.',
       },
     },
+    {
+      // показан под уроком 6.3 и под уроком 6.1 (also)
+      id: 'gradient-descent', folder: 'gradient-descent', lesson: '6.3', also: ['6.1'], mark: '∇',
+      title: { ru: 'Тренажёр: градиентный спуск', en: 'Practice: gradient descent', uz: 'Mashq: gradiyent tushish' },
+      summary: {
+        ru: 'Шаги спуска вручную, выбор шага и скорость сходимости, тяжёлый шарик и метод Нестерова, правило Армихо: задачи составляет ИИ, каждое число проверяет тренажёр, решённые шаги видны на рисунке.',
+        en: 'Descent steps by hand, choosing the step and the convergence rate, the heavy ball and Nesterov’s method, the Armijo rule: the AI writes the problems, the trainer checks every number, and solved steps appear in the figure.',
+        uz: 'Tushish qadamlari qo‘lda, qadamni tanlash va yaqinlashish tezligi, og‘ir sharcha va Nesterov usuli, Armixo qoidasi: masalalarni AI tuzadi, har bir sonni mashq tekshiradi, yechilgan qadamlar rasmda ko‘rinadi.',
+      },
+    },
   ];
   const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
   const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));
