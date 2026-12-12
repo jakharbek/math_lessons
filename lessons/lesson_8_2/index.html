@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru" data-lesson="8.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.2 Якобианы и векторное цепное правило — Математика по косточкам</title>
+  <meta name="description" content="Якобианы по косточкам: матрица Якоби функции многих переменных, цепное правило для якобианов, почему обратный проход перемножает их слева, произведение «вектор на якобиан», обратный проход линейного слоя и поэлементной функции, пакет объектов и правило форм.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="../lesson_8_1/backprop.js,lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">В <a data-lesson="8.1" data-case="prep"></a> каждое число было отдельным узлом графа. В нейросети слой из тысячи нейронов дал бы тысячи узлов и миллион рёбер. Удобнее и быстрее считать, что узел — целый вектор или матрица, а действие — умножение матрицы на вектор. Тогда местная производная узла — уже не число, а матрица: якобиан.</p>
+  <p>Этот урок отвечает на три вопроса. Что такое производная функции $\mathbb{R}^n \to \mathbb{R}^m$? Как выглядит цепное правило для таких функций? И главное — как пройти назад через слой, не выписывая огромную матрицу производных? Ответ на последний вопрос — три формулы обратного прохода линейного слоя, на которых держится всё глубокое обучение:</p>
+  <div class="eq" id="eq-main">$$\bar W = \bar z\, x^{\mathsf T}, \qquad \bar x = W^{\mathsf T} \bar z, \qquad \bar b = \bar z.$$</div>
+  <p>Нам понадобятся матрицы и умножение матрицы на вектор из <a data-lesson="3.2" data-case="gen"></a>. Обозначение $x^{\mathsf T}$ — транспонирование: столбец превращается в строку, у матрицы строки становятся столбцами, $(A^{\mathsf T})_{ij} = A_{ji}$.</p>
+</section>
+
+<section id="jacobian">
+  <h2>Матрица Якоби</h2>
+  <p>Функция $f: \mathbb{R}^n \to \mathbb{R}^m$ — это $m$ функций $f_1, \ldots, f_m$ от $n$ переменных каждая. У каждой есть $n$ частных производных. Всего $m \cdot n$ чисел — их удобно сложить в таблицу.</p>
+  <div class="env def" data-name="матрица Якоби">
+    <p><strong>Матрицей Якоби</strong> (якобианом, Jacobian) функции $f: \mathbb{R}^n \to \mathbb{R}^m$ в точке $x$ называется матрица размера $m \times n$</p>
+    <div class="eq" id="eq-jac">$$J_f(x) = \begin{pmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{pmatrix}, \qquad (J_f)_{ij} = \frac{\partial f_i}{\partial x_j}.$$</div>
+  </div>
+  <p>Строка $i$ — градиент $i$-го выхода $\nabla f_i$ (из <a data-lesson="2.5" data-case="gen"></a>), записанный строкой. Столбец $j$ — как все выходы отзываются на сдвиг $j$-го входа. При $m = 1$ якобиан — одна строка, градиент. При $n = m = 1$ — обычная производная.</p>
+  <div class="env thm" data-name="линейное приближение">
+    <p>Если все частные производные $f$ непрерывны в окрестности точки $x$, то</p>
+    <div class="eq" id="eq-lin">$$f(x + h) = f(x) + J_f(x)\,h + o(\lvert h \rvert), \quad h \to 0.$$</div>
+  </div>
+  <p>Это теорема о полном дифференциале из <a data-lesson="2.6" data-case="gen"></a>, применённая к каждому выходу $f_i$ отдельно: $f_i(x + h) = f_i(x) + \nabla f_i \cdot h + o(\lvert h\rvert)$; собрав $m$ строк, получаем умножение матрицы на вектор. Смысл: <strong>вблизи точки нелинейная функция ведёт себя как матрица</strong>. Маленький сдвиг входа $h$ превращается в сдвиг выхода $J h$.</p>
+  <div class="env example" data-name="три якобиана, которые встречаются всюду">
+    <ul>
+      <li><strong>Линейная функция</strong> $f(x) = Ax + b$: $f_i = \sum_j A_{ij} x_j + b_i$, поэтому $\frac{\partial f_i}{\partial x_j} = A_{ij}$, и $J_f = A$ в каждой точке.</li>
+      <li><strong>Поэлементная функция</strong> $f(z) = \big(\varphi(z_1), \ldots, \varphi(z_m)\big)$: $f_i$ зависит только от $z_i$, поэтому $J_f = \operatorname{diag}\big(\varphi'(z_1), \ldots, \varphi'(z_m)\big)$ — диагональная матрица.</li>
+      <li><strong>Слой нейросети</strong> $f(u) = \tanh(Wu + c)$: по цепному правилу (оно ниже) $J_f = \operatorname{diag}(1 - a_i^2)\, W$, где $a = f(u)$: строка $i$ матрицы $W$ умножается на $1 - a_i^2$.</li>
+    </ul>
+  </div>
+
+  <div data-widget="jac-map">
+    <p class="figcaption">Слева — плоскость входов с сеткой, справа — её образ после слоя $F(u) = \tanh(Wu + c)$, $W = \begin{pmatrix} 1{,}4 & -0{,}8 \\ 0{,}6 & 1{,}2 \end{pmatrix}$, $c = (0{,}1; -0{,}2)$. Тяните точку $u$ и конец стрелки $h$. Оранжевая кривая справа — точный образ окружности радиуса $\lvert h\rvert$, синий пунктир — образ при линейном приближении $J h$. Там, где $\tanh$ насыщается (у краёв квадрата), якобиан сжимает плоскость и $\det J$ близок к нулю. В режиме «Назад» тяните стрелку $\bar y$ — слева появится $\bar x = J^{\mathsf T}\bar y$.</p>
+  </div>
+</section>
+
+<section id="chain">
+  <h2>Цепное правило для якобианов</h2>
+  <div class="env thm" data-name="цепное правило">
+    <p>Пусть $f: \mathbb{R}^n \to \mathbb{R}^k$ и $g: \mathbb{R}^k \to \mathbb{R}^m$ имеют непрерывные частные производные. Тогда</p>
+    <div class="eq" id="eq-jchain">$$J_{g \circ f}(x) = J_g\big(f(x)\big)\, J_f(x).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Обозначим $y = f(x)$. Выход $i$ композиции — функция $g_i\big(y_1(x), \ldots, y_k(x)\big)$. По многомерному цепному правилу из <a data-lesson="2.6" data-case="gen"></a> (с переменной $x_j$, остальные входы заморожены)</p>
+      <div class="eq nonum">$$\frac{\partial (g \circ f)_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial g_i}{\partial y_l}\cdot \frac{\partial y_l}{\partial x_j} = \sum_{l=1}^{k} (J_g)_{il}\,(J_f)_{lj}.$$</div>
+      <p>Справа — элемент $(i, j)$ произведения матриц $J_g J_f$ по определению умножения матриц. Размеры согласованы: $(m \times k)\cdot(k \times n) = m \times n$.</p>
+    </div>
+  </details>
+  <p>Цепное правило из <a data-lesson="2.4" data-case="gen"></a> — частный случай при $n = k = m = 1$: произведение двух чисел. Сумма по путям из урока 8.1 спрятана в умножении матриц: сумма по $l$ — это сумма по промежуточным узлам.</p>
+</section>
+
+<section id="order">
+  <h2>Почему произведение считают слева</h2>
+  <p>Нейросеть с функцией потерь — длинная композиция: $L = \ell \circ f_K \circ \cdots \circ f_1$, где $\ell: \mathbb{R}^{d} \to \mathbb{R}$. По цепному правилу градиент по входу (в виде строки) —</p>
+  <div class="eq" id="eq-prod">$$\nabla L^{\mathsf T} = \underbrace{J_\ell}_{1 \times d}\; \underbrace{J_{f_K}}_{d \times d}\; \cdots\; \underbrace{J_{f_1}}_{d \times d}.$$</div>
+  <p>Умножение матриц ассоциативно: результат не зависит от расстановки скобок. А стоимость — зависит.</p>
+  <ul>
+    <li><strong>Справа налево:</strong> $J_{f_2} J_{f_1}$ — произведение двух матриц $d \times d$, это $d^3$ умножений; и так $K - 1$ раз. Итого порядка $K d^3$. Это прямой режим из урока 8.1: он переносит вперёд производные по всем $d$ входам сразу.</li>
+    <li><strong>Слева направо:</strong> $J_\ell J_{f_K}$ — строка на матрицу, $d^2$ умножений; результат снова строка. Итого порядка $K d^2$. Это обратный режим.</li>
+  </ul>
+  <p>При $d = 1000$ и $K = 10$: $10^{10}$ против $10^7$ — в тысячу раз меньше. Обратный проход всё время умножает <em>строку</em> на якобиан и никогда не перемножает две большие матрицы.</p>
+  <div class="env def" data-name="произведение «вектор на якобиан»">
+    <p>Пусть блок вычисляет $y = f(x)$, а $\bar y = \frac{\partial L}{\partial y}$ — уже найденное сопряжённое его выхода (вектор той же длины, что $y$). <strong>Произведением «вектор на якобиан»</strong> (vector–Jacobian product, VJP) называется вектор</p>
+    <div class="eq" id="eq-vjp">$$\bar x = J_f(x)^{\mathsf T}\, \bar y, \qquad \bar x_j = \sum_i \bar y_i \frac{\partial f_i}{\partial x_j}.$$</div>
+  </div>
+  <p>Это формула <a data-lesson="8.1" data-case="gen"></a> для сопряжённого, записанная для векторов: вход $x_j$ получает от каждого выхода $y_i$ вклад «сопряжённое × местная производная», и вклады складываются. Почему $\bar x$ — действительно градиент $L$ по $x$, видно из одной строчки:</p>
+  <div class="eq" id="eq-dual">$$dL \approx \bar y \cdot dy = \bar y \cdot (J\, dx) = (J^{\mathsf T} \bar y)\cdot dx = \bar x \cdot dx.$$</div>
+  <p>Среднее равенство — свойство транспонирования: $a \cdot (J h) = (J^{\mathsf T} a)\cdot h$ для любых векторов (обе части равны $\sum_{i,j} a_i J_{ij} h_j$). На рисунке 1 в режиме «Назад» это равенство видно в числах.</p>
+  <div class="env note" data-label="Главный практический вывод">
+    <p>Чтобы пройти назад через блок, нужен не сам якобиан, а только правило $\bar y \mapsto J^{\mathsf T}\bar y$. Обычно оно намного дешевле матрицы. Для поэлементной функции якобиан $d \times d$ диагонален, а VJP — просто поэлементное произведение: $\bar z = \bar a \odot \varphi'(z)$, $d$ умножений вместо $d^2$. Знак $\odot$ — произведение Адамара: векторы перемножаются покоординатно.</p>
+  </div>
+</section>
+
+<section id="linear">
+  <h2>Обратный проход линейного слоя</h2>
+  <p>Линейный слой: $z = Wx + b$, где $W$ — матрица $m \times n$, $x \in \mathbb{R}^n$, $b, z \in \mathbb{R}^m$. Сопряжённое выхода $\bar z = \frac{\partial L}{\partial z}$ уже известно. Найдём сопряжённые всех трёх входов: $x$, $W$ и $b$.</p>
+  <div class="env thm" data-name="обратный проход линейного слоя">
+    <p>Для $z = Wx + b$ и известного $\bar z$</p>
+    <div class="eq" id="eq-layer">$$\bar W = \bar z\, x^{\mathsf T} \ (m \times n), \qquad \bar x = W^{\mathsf T} \bar z \ (n), \qquad \bar b = \bar z \ (m).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Распишем по координатам: $z_k = \sum_{l} W_{kl} x_l + b_k$. Вес $W_{ij}$ входит только в $z_i$, причём множителем при $x_j$: $\frac{\partial z_k}{\partial W_{ij}} = x_j$ при $k = i$ и $0$ при $k \ne i$. По формуле для сопряжённого</p>
+      <div class="eq nonum">$$\bar W_{ij} = \sum_k \bar z_k \frac{\partial z_k}{\partial W_{ij}} = \bar z_i\, x_j.$$</div>
+      <p>Это элемент $(i, j)$ матрицы $\bar z\, x^{\mathsf T}$ (столбец на строку — внешнее произведение). Для входа: $\frac{\partial z_k}{\partial x_j} = W_{kj}$, поэтому $\bar x_j = \sum_k \bar z_k W_{kj} = (W^{\mathsf T}\bar z)_j$ — это VJP <a class="eq-ref" href="#eq-vjp"></a> с $J = W$. Для сдвига: $\frac{\partial z_k}{\partial b_i} = 1$ при $k = i$, иначе $0$, поэтому $\bar b_i = \bar z_i$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="слой 3×2 на числах">
+    <p>$W = \begin{pmatrix} 1 & -1 \\ 2 & 0 \\ 0 & 1 \end{pmatrix}$, $x = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$, $\bar z = \begin{pmatrix} 1 \\ -1 \\ 2 \end{pmatrix}$. Тогда</p>
+    <div class="eq nonum">$$\bar W = \bar z\, x^{\mathsf T} = \begin{pmatrix} 2 & 1 \\ -2 & -1 \\ 4 & 2 \end{pmatrix}, \qquad \bar x = W^{\mathsf T}\bar z = \begin{pmatrix} 1 - 2 + 0 \\ -1 + 0 + 2 \end{pmatrix} = \begin{pmatrix} -1 \\ 1 \end{pmatrix}, \qquad \bar b = \bar z.$$</div>
+    <p>Строка $i$ матрицы $\bar W$ — вход $x^{\mathsf T}$, умноженный на «ошибку» $i$-го выхода $\bar z_i$. Веса, которые идут от большого входа к выходу с большой ошибкой, меняются сильнее всего.</p>
+  </div>
+
+  <div data-widget="outer-grad">
+    <p class="figcaption">Ползунки задают вход $x$ и сопряжённое выхода $\bar z$; клетки окрашены по знаку (синие — плюс, оранжевые — минус) и величине. Нажмите клетку $\bar W$: подсветятся множители $\bar z_i$ и $x_j$, из которых она получена. При $\bar z_i = 0$ вся строка $i$ обнуляется, при $x_j = 0$ — весь столбец $j$.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Разбор по косточкам: правило форм</h2>
+  <p>Формулы <a class="eq-ref" href="#eq-layer"></a> легко перепутать: где транспонирование, в каком порядке множители. Есть надёжная проверка.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Градиент имеет форму параметра</summary>
+      <div class="bone-body">
+        <p>$L$ — число, поэтому $\frac{\partial L}{\partial W_{ij}}$ есть для каждого элемента $W$, и $\bar W$ — таблица той же формы, что $W$: $m \times n$. Так же $\bar x$ — вектор длины $n$, $\bar b$ — длины $m$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Собрать форму можно одним способом</summary>
+      <div class="bone-body">
+        <p>Для $\bar W$ ($m \times n$) у нас есть $\bar z$ ($m \times 1$) и $x$ ($n \times 1$). Получить $m \times n$ можно только как $(m \times 1)\cdot(1 \times n)$, то есть $\bar z\, x^{\mathsf T}$. Для $\bar x$ ($n \times 1$) из $W$ ($m \times n$) и $\bar z$ ($m \times 1$) годится только $(n \times m)(m \times 1) = W^{\mathsf T}\bar z$.</p>
+        <details class="bone">
+          <summary>Почему этого достаточно</summary>
+          <div class="bone-body">
+            <p>Каждое слагаемое производной линейно по $\bar z$ и по «другому» множителю, а других величин в задаче нет. Поэтому при правильных формах формулы получаются почти автоматически — но правило форм проверяет только размеры, а не числа: перестановку двух равных по размеру множителей оно не заметит. Окончательную проверку делает сверка с разностной производной (<a data-lesson="8.4"></a>).</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Сопряжённое $W$ — «вход × ошибка»</summary>
+      <div class="bone-body">
+        <p>Вес $W_{ij}$ соединяет вход $j$ с выходом $i$. Его градиент $\bar z_i x_j$ — произведение того, что пришло по связи ($x_j$), на то, насколько выходу $i$ «нужно измениться» ($\bar z_i$). Это и есть правило Хебба «что вместе активно — то связывается», только со знаком ошибки.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="batch">
+  <h2>Пакет объектов</h2>
+  <p>Обучение идёт сразу по пакету (batch) из $B$ объектов: их кладут строками в матрицу $X$ размера $B \times n$. Слой применяется к каждой строке: $z^{(k)} = W x^{(k)} + b$, или в матричной форме</p>
+  <div class="eq" id="eq-batch">$$Z = X W^{\mathsf T} + \mathbf 1\, b^{\mathsf T} \quad (B \times m),$$</div>
+  <p>где $\mathbf 1$ — столбец из единиц. Потери пакета — сумма (или среднее) потерь объектов, а производная суммы — сумма производных. Поэтому сопряжённые параметров складываются по объектам:</p>
+  <div class="env thm" data-name="обратный проход слоя для пакета">
+    <p>Если $\bar Z = \frac{\partial L}{\partial Z}$ ($B \times m$, строка $k$ — $\bar z^{(k)}$), то</p>
+    <div class="eq" id="eq-batch-back">$$\bar W = \sum_{k=1}^{B} \bar z^{(k)} x^{(k)\mathsf T} = \bar Z^{\mathsf T} X, \qquad \bar X = \bar Z\, W, \qquad \bar b = \sum_{k=1}^{B} \bar z^{(k)} = \bar Z^{\mathsf T}\mathbf 1.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>$W$ и $b$ участвуют в вычислении каждого объекта — граф разветвляется на $B$ ветвей, и по теореме об обратном проходе вклады ветвей складываются: $\bar W = \sum_k \bar z^{(k)} x^{(k)\mathsf T}$. Элемент $(i, j)$ этой суммы — $\sum_k \bar Z_{ki} X_{kj} = (\bar Z^{\mathsf T} X)_{ij}$. Строка $k$ матрицы $\bar X$ — сопряжённое $k$-го входа, $(W^{\mathsf T}\bar z^{(k)})^{\mathsf T} = \bar z^{(k)\mathsf T} W$, то есть $\bar X = \bar Z W$. Сумма $\bar z^{(k)}$ — это сумма строк $\bar Z$, то есть $\bar Z^{\mathsf T}\mathbf 1$.</p>
+    </div>
+  </details>
+  <p>Правило форм снова подсказывает ответ: $\bar W$ должен быть $m \times n$, а из $\bar Z$ ($B \times m$) и $X$ ($B \times n$) такое получается только как $\bar Z^{\mathsf T} X$ — при этом размер пакета $B$ «съедается» суммой.</p>
+  <div class="env thm" data-name="обратный проход произведения матриц">
+    <p>Для $C = AB$ и известного $\bar C$: $\ \bar A = \bar C B^{\mathsf T}$, $\ \bar B = A^{\mathsf T}\bar C$.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>$C_{ik} = \sum_l A_{il} B_{lk}$, поэтому $\frac{\partial C_{ik}}{\partial A_{ij}} = B_{jk}$ (и ноль для других строк $C$). Значит, $\bar A_{ij} = \sum_k \bar C_{ik} B_{jk} = (\bar C B^{\mathsf T})_{ij}$. Аналогично $\frac{\partial C_{ik}}{\partial B_{jk}} = A_{ij}$, и $\bar B_{jk} = \sum_i A_{ij}\bar C_{ik} = (A^{\mathsf T}\bar C)_{jk}$.</p>
+    </div>
+  </details>
+  <p>Формулы <a class="eq-ref" href="#eq-batch-back"></a> — частный случай: $Z = X W^{\mathsf T}$ даёт $\bar X = \bar Z W$ и $\overline{W^{\mathsf T}} = X^{\mathsf T}\bar Z$, то есть $\bar W = \bar Z^{\mathsf T} X$.</p>
+</section>
+
+<section id="code">
+  <h2>В коде: слой с обратным проходом</h2>
+  <p>Так устроен линейный слой в любой библиотеке: прямой проход запоминает вход, обратный по $\bar Z$ возвращает $\bar X$ и сохраняет градиенты параметров. Проверка в конце сравнивает одну координату с центральной разностью.</p>
+  <pre><code class="language-python">import numpy as np
+
+class Linear:
+    """Слой z = Wx + b для пакета: X — матрица B×n, по объекту в строке."""
+    def __init__(self, n_in, n_out, rng):
+        self.W = rng.normal(0, 1 / np.sqrt(n_in), (n_out, n_in))
+        self.b = np.zeros(n_out)
+
+    def forward(self, X):
+        self.X = X                       # запоминаем вход для обратного прохода
+        return X @ self.W.T + self.b     # Z = X Wᵀ + 1bᵀ, форма B×m
+
+    def backward(self, Zbar):            # Zbar = ∂L/∂Z, форма B×m
+        self.Wbar = Zbar.T @ self.X      # m×n — как W
+        self.bbar = Zbar.sum(axis=0)     # m — как b
+        return Zbar @ self.W             # ∂L/∂X, B×n — как X
+
+rng = np.random.default_rng(0)
+layer = Linear(3, 2, rng)
+X = rng.normal(size=(5, 3))
+Z = layer.forward(X)
+L = 0.5 * (Z ** 2).sum()                 # пример потерь: L = ½‖Z‖², тогда Z̄ = Z
+layer.backward(Z)
+
+h = 1e-6                                 # проверка одной координаты центральной разностью
+layer.W[1, 2] += h
+Lp = 0.5 * (layer.forward(X) ** 2).sum()
+layer.W[1, 2] -= 2 * h
+Lm = 0.5 * (layer.forward(X) ** 2).sum()
+print(layer.Wbar[1, 2], (Lp - Lm) / (2 * h))   # 0.69765737743… и 0.69765737748…</code></pre>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Потерять транспонирование">
+    <p>$\bar x = W \bar z$ вместо $W^{\mathsf T}\bar z$. Для прямоугольной $W$ ошибку выдаст несовпадение размеров; для квадратной — нет, и градиент будет тихо неверным. Проверяйте разностью.</p>
+  </div>
+  <div class="env warn" data-label="Не сложить по пакету">
+    <p>$\bar b$ — сумма строк $\bar Z$, а не одна строка. Если потери — среднее по пакету, а не сумма, то $\bar Z$ уже содержит множитель $1/B$; второй раз делить на $B$ не нужно.</p>
+  </div>
+  <div class="env warn" data-label="Строить якобиан целиком">
+    <p>Якобиан слоя по весам $W$ ($m \times n$ параметров) при $m$ выходах — это $m \times mn$ чисел, почти все нули. Его никогда не строят: формула $\bar W = \bar z x^{\mathsf T}$ и есть свёрнутый VJP.</p>
+  </div>
+  <div class="env warn" data-label="Поэлементное как матричное">
+    <p>Для $a = \varphi(z)$ обратный проход — $\bar z = \bar a \odot \varphi'(z)$, а не $\bar a \cdot \varphi'(z)$ как скалярное или матричное произведение.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Задачи</h2>
+  <div class="exercise" data-stars="1" data-name="якобиан в точке">
+    <p>Найдите матрицу Якоби функции $f(x, y) = (xy,\ x + y^2)$ в точке $(1; 2)$ и линейное приближение $f(1{,}1;\ 1{,}9)$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$J_f = \begin{pmatrix} y & x \\ 1 & 2y \end{pmatrix}$, в точке $(1; 2)$: $\begin{pmatrix} 2 & 1 \\ 1 & 4 \end{pmatrix}$. $f(1; 2) = (2; 5)$, $h = (0{,}1; -0{,}1)$, $J h = (0{,}1; -0{,}3)$. Приближение: $(2{,}1; 4{,}7)$. Точно: $(1{,}1 \cdot 1{,}9;\ 1{,}1 + 3{,}61) = (2{,}09; 4{,}71)$ — ошибка порядка $|h|^2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="обратный проход ReLU">
+    <p>$a = \operatorname{ReLU}(z)$ поэлементно, $z = (2; -1; 3)$, $\bar a = (5; 5; -2)$. Найдите якобиан и $\bar z$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$J = \operatorname{diag}(1, 0, 1)$. $\bar z = J^{\mathsf T}\bar a = \bar a \odot (1; 0; 1) = (5; 0; -2)$: где $z &lt; 0$, градиент не проходит.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="формы пакета">
+    <p>Слой $z = Wx + b$ с $W$ размера $4 \times 3$, пакет из $B = 5$ объектов. Укажите формы $X$, $Z$, $\bar Z$, $\bar W$, $\bar b$, $\bar X$ и запишите формулы через матрицы.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$X$: $5 \times 3$; $Z = XW^{\mathsf T} + \mathbf 1 b^{\mathsf T}$: $5 \times 4$; $\bar Z$: $5 \times 4$; $\bar W = \bar Z^{\mathsf T} X$: $(4 \times 5)(5 \times 3) = 4 \times 3$; $\bar b = \bar Z^{\mathsf T}\mathbf 1$: $4$; $\bar X = \bar Z W$: $(5 \times 4)(4 \times 3) = 5 \times 3$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="цена порядка скобок">
+    <p>Сколько умножений чисел нужно, чтобы вычислить $v^{\mathsf T} A_3 A_2 A_1$ ($v \in \mathbb{R}^{1000}$, $A_i$ — матрицы $1000 \times 1000$) слева направо и справа налево?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Слева направо: три умножения строки на матрицу, по $10^6$ — всего $3 \cdot 10^6$. Справа налево: $A_2 A_1$ — $10^9$, затем $A_3 (A_2 A_1)$ — ещё $10^9$, затем строка на матрицу — $10^6$. Всего около $2 \cdot 10^9$, примерно в 670 раз больше.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="через след">
+    <p>Скалярное произведение матриц одной формы — $\langle A, B\rangle = \sum_{ij} A_{ij} B_{ij} = \operatorname{tr}(A^{\mathsf T} B)$, и $dL = \langle \bar W, dW\rangle$. Выведите $\bar W = \bar z x^{\mathsf T}$ для $z = Wx$, не расписывая индексы, через $dL = \bar z \cdot dz$ и свойства следа.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>При фиксированном $x$: $dz = dW\, x$. Тогда $dL = \bar z \cdot dz = \bar z^{\mathsf T} dW\, x = \operatorname{tr}(\bar z^{\mathsf T} dW\, x)$ (число равно своему следу). След не меняется при циклической перестановке: $\operatorname{tr}(\bar z^{\mathsf T} dW\, x) = \operatorname{tr}(x \bar z^{\mathsf T} dW) = \operatorname{tr}\big((\bar z x^{\mathsf T})^{\mathsf T} dW\big) = \langle \bar z x^{\mathsf T}, dW\rangle$. Значит, $\bar W = \bar z x^{\mathsf T}$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Якобиан $J_f$ функции $\mathbb{R}^n \to \mathbb{R}^m$ — матрица $m \times n$ частных производных; вблизи точки $f(x + h) \approx f(x) + J h$.</li>
+      <li>Цепное правило: $J_{g \circ f} = J_g J_f$; сумма по путям спрятана в умножении матриц.</li>
+      <li>Обратный проход умножает строку градиента потерь на якобианы слева направо — $K d^2$ вместо $K d^3$ действий.</li>
+      <li>Блоку нужен не якобиан, а VJP: $\bar x = J^{\mathsf T}\bar y$. Для поэлементной функции это $\bar z = \bar a \odot \varphi'(z)$.</li>
+      <li>Линейный слой: $\bar W = \bar z x^{\mathsf T}$, $\bar x = W^{\mathsf T}\bar z$, $\bar b = \bar z$; для пакета — $\bar W = \bar Z^{\mathsf T} X$, $\bar X = \bar Z W$, $\bar b$ — сумма строк $\bar Z$.</li>
+      <li>Правило форм: градиент по параметру имеет форму параметра.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Какой размер у якобиана функции $f: \\mathbb{R}^5 \\to \\mathbb{R}^3$?", "options": ["$3 \\times 5$", "$5 \\times 3$", "$15 \\times 1$", "$3 \\times 3$"], "answer": 0, "explain": "Строк столько, сколько выходов ($3$), столбцов — сколько входов ($5$): $(J)_{ij} = \\partial f_i/\\partial x_j$."},
+  {"q": "Для $z = Wx + b$ с $W$ размера $4 \\times 3$ чему равно $\\bar x$?", "options": ["$W^{\\mathsf T}\\bar z$", "$W\\bar z$", "$\\bar z\\, x^{\\mathsf T}$", "$\\bar z$"], "answer": 0, "explain": "$\\bar x_j = \\sum_i \\bar z_i W_{ij}$ — это $W^{\\mathsf T}\\bar z$; по размерам: $(3 \\times 4)(4) = 3$."},
+  {"q": "Почему в обратном проходе якобианы перемножают, начиная со строки градиента потерь?", "options": ["строка на матрицу стоит $d^2$, а матрица на матрицу — $d^3$", "иначе результат будет другим", "так требует транспонирование", "справа налево умножение матриц не определено"], "answer": 0, "explain": "Умножение ассоциативно — результат тот же, но порядок слева направо всё время умножает вектор на матрицу и в $d$ раз дешевле."},
+  {"q": "Якобиан поэлементной функции $a = \\varphi(z)$ —", "options": ["диагональная матрица $\\operatorname{diag}(\\varphi'(z_i))$", "матрица из одинаковых чисел", "единичная матрица", "вектор $\\varphi(z)$"], "answer": 0, "explain": "$a_i$ зависит только от $z_i$, поэтому вне диагонали нули."},
+  {"q": "Слой с $W$ размера $10 \\times 20$, пакет $B = 32$. Какая форма у $\\bar W$?", "options": ["$10 \\times 20$", "$32 \\times 10$", "$32 \\times 20$", "$20 \\times 10$"], "answer": 0, "explain": "Градиент по параметру имеет форму параметра; пакет суммируется: $\\bar W = \\bar Z^{\\mathsf T} X$ — $(10 \\times 32)(32 \\times 20)$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

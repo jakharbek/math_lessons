@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-lesson="8.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.2 Jacobians and the vector chain rule — Math, bone by bone</title>
+  <meta name="description" content="Jacobians bone by bone: the Jacobian matrix of a function of several variables, the chain rule for Jacobians, why the backward pass multiplies them from the left, the vector–Jacobian product, the backward pass of a linear layer and of an elementwise function, a batch of examples and the shape rule.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_8_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">In <a data-lesson="8.1"></a> every number was a separate node of the graph. In a neural network a layer of a thousand neurons would give thousands of nodes and a million edges. It is more convenient and faster to treat a node as a whole vector or matrix, and an operation as a matrix–vector product. Then the local derivative of a node is no longer a number but a matrix: the Jacobian.</p>
+  <p>This lesson answers three questions. What is the derivative of a function $\mathbb{R}^n \to \mathbb{R}^m$? What does the chain rule look like for such functions? And most importantly — how do we pass backwards through a layer without writing out a huge matrix of derivatives? The answer to the last question is the three formulas of the backward pass of a linear layer, on which all of deep learning rests:</p>
+  <div class="eq" id="eq-main">$$\bar W = \bar z\, x^{\mathsf T}, \qquad \bar x = W^{\mathsf T} \bar z, \qquad \bar b = \bar z.$$</div>
+  <p>We will need matrices and the matrix–vector product from <a data-lesson="3.2"></a>. The notation $x^{\mathsf T}$ means transposition: a column becomes a row, and the rows of a matrix become its columns, $(A^{\mathsf T})_{ij} = A_{ji}$.</p>
+</section>
+
+<section id="jacobian">
+  <h2>The Jacobian matrix</h2>
+  <p>A function $f: \mathbb{R}^n \to \mathbb{R}^m$ is $m$ functions $f_1, \ldots, f_m$ of $n$ variables each. Each has $n$ partial derivatives. That is $m \cdot n$ numbers in total — convenient to arrange in a table.</p>
+  <div class="env def" data-name="Jacobian matrix">
+    <p>The <strong>Jacobian matrix</strong> (the Jacobian) of a function $f: \mathbb{R}^n \to \mathbb{R}^m$ at a point $x$ is the $m \times n$ matrix</p>
+    <div class="eq" id="eq-jac">$$J_f(x) = \begin{pmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{pmatrix}, \qquad (J_f)_{ij} = \frac{\partial f_i}{\partial x_j}.$$</div>
+  </div>
+  <p>Row $i$ is the gradient of the $i$-th output $\nabla f_i$ (from <a data-lesson="2.5"></a>) written as a row. Column $j$ shows how all outputs respond to a shift of the $j$-th input. For $m = 1$ the Jacobian is a single row, the gradient. For $n = m = 1$ it is the ordinary derivative.</p>
+  <div class="env thm" data-name="linear approximation">
+    <p>If all partial derivatives of $f$ are continuous in a neighbourhood of the point $x$, then</p>
+    <div class="eq" id="eq-lin">$$f(x + h) = f(x) + J_f(x)\,h + o(\lvert h \rvert), \quad h \to 0.$$</div>
+  </div>
+  <p>This is the theorem on the total differential from <a data-lesson="2.6"></a>, applied to each output $f_i$ separately: $f_i(x + h) = f_i(x) + \nabla f_i \cdot h + o(\lvert h\rvert)$; stacking the $m$ rows gives a matrix–vector product. The meaning: <strong>near a point, a nonlinear function behaves like a matrix</strong>. A small shift of the input $h$ becomes a shift of the output $J h$.</p>
+  <div class="env example" data-name="three Jacobians that are everywhere">
+    <ul>
+      <li><strong>A linear function</strong> $f(x) = Ax + b$: $f_i = \sum_j A_{ij} x_j + b_i$, so $\frac{\partial f_i}{\partial x_j} = A_{ij}$, and $J_f = A$ at every point.</li>
+      <li><strong>An elementwise function</strong> $f(z) = \big(\varphi(z_1), \ldots, \varphi(z_m)\big)$: $f_i$ depends only on $z_i$, so $J_f = \operatorname{diag}\big(\varphi'(z_1), \ldots, \varphi'(z_m)\big)$ — a diagonal matrix.</li>
+      <li><strong>A neural network layer</strong> $f(u) = \tanh(Wu + c)$: by the chain rule (below) $J_f = \operatorname{diag}(1 - a_i^2)\, W$, where $a = f(u)$: row $i$ of the matrix $W$ is multiplied by $1 - a_i^2$.</li>
+    </ul>
+  </div>
+
+  <div data-widget="jac-map">
+    <p class="figcaption">On the left is the plane of inputs with a grid, on the right its image under the layer $F(u) = \tanh(Wu + c)$, $W = \begin{pmatrix} 1.4 & -0.8 \\ 0.6 & 1.2 \end{pmatrix}$, $c = (0.1, -0.2)$. Drag the point $u$ and the tip of the arrow $h$. The orange curve on the right is the exact image of a circle of radius $\lvert h\rvert$, the blue dashed one is its image under the linear approximation $J h$. Where $\tanh$ saturates (near the edges of the square), the Jacobian squeezes the plane and $\det J$ is close to zero. In the “Backward” mode drag the arrow $\bar y$ — on the left appears $\bar x = J^{\mathsf T}\bar y$.</p>
+  </div>
+</section>
+
+<section id="chain">
+  <h2>The chain rule for Jacobians</h2>
+  <div class="env thm" data-name="chain rule">
+    <p>Let $f: \mathbb{R}^n \to \mathbb{R}^k$ and $g: \mathbb{R}^k \to \mathbb{R}^m$ have continuous partial derivatives. Then</p>
+    <div class="eq" id="eq-jchain">$$J_{g \circ f}(x) = J_g\big(f(x)\big)\, J_f(x).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Write $y = f(x)$. Output $i$ of the composition is the function $g_i\big(y_1(x), \ldots, y_k(x)\big)$. By the multivariable chain rule from <a data-lesson="2.6"></a> (with the variable $x_j$, the other inputs frozen)</p>
+      <div class="eq nonum">$$\frac{\partial (g \circ f)_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial g_i}{\partial y_l}\cdot \frac{\partial y_l}{\partial x_j} = \sum_{l=1}^{k} (J_g)_{il}\,(J_f)_{lj}.$$</div>
+      <p>On the right is entry $(i, j)$ of the matrix product $J_g J_f$, by the definition of matrix multiplication. The sizes agree: $(m \times k)\cdot(k \times n) = m \times n$.</p>
+    </div>
+  </details>
+  <p>The chain rule from <a data-lesson="2.4"></a> is the special case $n = k = m = 1$: a product of two numbers. The sum over paths from lesson 8.1 is hidden in matrix multiplication: the sum over $l$ is a sum over intermediate nodes.</p>
+</section>
+
+<section id="order">
+  <h2>Why the product is computed from the left</h2>
+  <p>A neural network with a loss function is a long composition: $L = \ell \circ f_K \circ \cdots \circ f_1$, where $\ell: \mathbb{R}^{d} \to \mathbb{R}$. By the chain rule the gradient with respect to the input (as a row) is</p>
+  <div class="eq" id="eq-prod">$$\nabla L^{\mathsf T} = \underbrace{J_\ell}_{1 \times d}\; \underbrace{J_{f_K}}_{d \times d}\; \cdots\; \underbrace{J_{f_1}}_{d \times d}.$$</div>
+  <p>Matrix multiplication is associative: the result does not depend on where the brackets go. But the cost does.</p>
+  <ul>
+    <li><strong>Right to left:</strong> $J_{f_2} J_{f_1}$ is a product of two $d \times d$ matrices, that is $d^3$ multiplications; and so $K - 1$ times. About $K d^3$ in total. This is the forward mode from lesson 8.1: it carries forward the derivatives with respect to all $d$ inputs at once.</li>
+    <li><strong>Left to right:</strong> $J_\ell J_{f_K}$ is a row times a matrix, $d^2$ multiplications; the result is again a row. About $K d^2$ in total. This is the reverse mode.</li>
+  </ul>
+  <p>With $d = 1000$ and $K = 10$: $10^{10}$ versus $10^7$ — a thousand times fewer. The backward pass always multiplies a <em>row</em> by a Jacobian and never multiplies two large matrices.</p>
+  <div class="env def" data-name="vector–Jacobian product">
+    <p>Let a block compute $y = f(x)$, and let $\bar y = \frac{\partial L}{\partial y}$ be the already known adjoint of its output (a vector of the same length as $y$). The <strong>vector–Jacobian product</strong> (VJP) is the vector</p>
+    <div class="eq" id="eq-vjp">$$\bar x = J_f(x)^{\mathsf T}\, \bar y, \qquad \bar x_j = \sum_i \bar y_i \frac{\partial f_i}{\partial x_j}.$$</div>
+  </div>
+  <p>This is the adjoint formula of <a data-lesson="8.1"></a> written for vectors: the input $x_j$ receives from every output $y_i$ the contribution “adjoint × local derivative”, and the contributions add up. Why $\bar x$ is indeed the gradient of $L$ with respect to $x$ is seen in one line:</p>
+  <div class="eq" id="eq-dual">$$dL \approx \bar y \cdot dy = \bar y \cdot (J\, dx) = (J^{\mathsf T} \bar y)\cdot dx = \bar x \cdot dx.$$</div>
+  <p>The middle equality is a property of transposition: $a \cdot (J h) = (J^{\mathsf T} a)\cdot h$ for any vectors (both sides equal $\sum_{i,j} a_i J_{ij} h_j$). In Figure 1, the “Backward” mode shows this equality in numbers.</p>
+  <div class="env note" data-label="The main practical conclusion">
+    <p>To pass backwards through a block, you need not the Jacobian itself but only the rule $\bar y \mapsto J^{\mathsf T}\bar y$. It is usually much cheaper than the matrix. For an elementwise function the $d \times d$ Jacobian is diagonal, and the VJP is just an elementwise product: $\bar z = \bar a \odot \varphi'(z)$, $d$ multiplications instead of $d^2$. The symbol $\odot$ is the Hadamard product: vectors are multiplied coordinate by coordinate.</p>
+  </div>
+</section>
+
+<section id="linear">
+  <h2>The backward pass of a linear layer</h2>
+  <p>A linear layer: $z = Wx + b$, where $W$ is an $m \times n$ matrix, $x \in \mathbb{R}^n$, $b, z \in \mathbb{R}^m$. The adjoint of the output $\bar z = \frac{\partial L}{\partial z}$ is already known. Let us find the adjoints of all three inputs: $x$, $W$ and $b$.</p>
+  <div class="env thm" data-name="backward pass of a linear layer">
+    <p>For $z = Wx + b$ and a known $\bar z$</p>
+    <div class="eq" id="eq-layer">$$\bar W = \bar z\, x^{\mathsf T} \ (m \times n), \qquad \bar x = W^{\mathsf T} \bar z \ (n), \qquad \bar b = \bar z \ (m).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>In coordinates: $z_k = \sum_{l} W_{kl} x_l + b_k$. The weight $W_{ij}$ enters only $z_i$, as the coefficient of $x_j$: $\frac{\partial z_k}{\partial W_{ij}} = x_j$ for $k = i$ and $0$ for $k \ne i$. By the adjoint formula</p>
+      <div class="eq nonum">$$\bar W_{ij} = \sum_k \bar z_k \frac{\partial z_k}{\partial W_{ij}} = \bar z_i\, x_j.$$</div>
+      <p>This is entry $(i, j)$ of the matrix $\bar z\, x^{\mathsf T}$ (a column times a row — the outer product). For the input: $\frac{\partial z_k}{\partial x_j} = W_{kj}$, so $\bar x_j = \sum_k \bar z_k W_{kj} = (W^{\mathsf T}\bar z)_j$ — this is the VJP <a class="eq-ref" href="#eq-vjp"></a> with $J = W$. For the bias: $\frac{\partial z_k}{\partial b_i} = 1$ for $k = i$, otherwise $0$, so $\bar b_i = \bar z_i$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="a 3×2 layer in numbers">
+    <p>$W = \begin{pmatrix} 1 & -1 \\ 2 & 0 \\ 0 & 1 \end{pmatrix}$, $x = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$, $\bar z = \begin{pmatrix} 1 \\ -1 \\ 2 \end{pmatrix}$. Then</p>
+    <div class="eq nonum">$$\bar W = \bar z\, x^{\mathsf T} = \begin{pmatrix} 2 & 1 \\ -2 & -1 \\ 4 & 2 \end{pmatrix}, \qquad \bar x = W^{\mathsf T}\bar z = \begin{pmatrix} 1 - 2 + 0 \\ -1 + 0 + 2 \end{pmatrix} = \begin{pmatrix} -1 \\ 1 \end{pmatrix}, \qquad \bar b = \bar z.$$</div>
+    <p>Row $i$ of the matrix $\bar W$ is the input $x^{\mathsf T}$ multiplied by the “error” of the $i$-th output $\bar z_i$. Weights that lead from a large input to an output with a large error change the most.</p>
+  </div>
+
+  <div data-widget="outer-grad">
+    <p class="figcaption">The sliders set the input $x$ and the adjoint of the output $\bar z$; cells are coloured by sign (blue — plus, orange — minus) and magnitude. Click a cell of $\bar W$: the factors $\bar z_i$ and $x_j$ it is made of light up. When $\bar z_i = 0$ the whole row $i$ vanishes, when $x_j = 0$ the whole column $j$.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: the shape rule</h2>
+  <p>Formulas <a class="eq-ref" href="#eq-layer"></a> are easy to mix up: where the transposition goes, in what order the factors come. There is a reliable check.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>A gradient has the shape of its parameter</summary>
+      <div class="bone-body">
+        <p>$L$ is a number, so $\frac{\partial L}{\partial W_{ij}}$ exists for every entry of $W$, and $\bar W$ is a table of the same shape as $W$: $m \times n$. Likewise $\bar x$ is a vector of length $n$, $\bar b$ of length $m$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The shape can be assembled in only one way</summary>
+      <div class="bone-body">
+        <p>For $\bar W$ ($m \times n$) we have $\bar z$ ($m \times 1$) and $x$ ($n \times 1$). One can get $m \times n$ only as $(m \times 1)\cdot(1 \times n)$, that is $\bar z\, x^{\mathsf T}$. For $\bar x$ ($n \times 1$) from $W$ ($m \times n$) and $\bar z$ ($m \times 1$) only $(n \times m)(m \times 1) = W^{\mathsf T}\bar z$ works.</p>
+        <details class="bone">
+          <summary>Why this is enough</summary>
+          <div class="bone-body">
+            <p>Every term of the derivative is linear in $\bar z$ and in the “other” factor, and there are no other quantities in the problem. So with the right shapes the formulas come out almost automatically — but the shape rule checks only sizes, not numbers: it will not notice a swap of two factors of equal size. The final check is a comparison with a difference quotient (<a data-lesson="8.4"></a>).</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The adjoint of $W$ is “input × error”</summary>
+      <div class="bone-body">
+        <p>The weight $W_{ij}$ connects input $j$ to output $i$. Its gradient $\bar z_i x_j$ is the product of what came along the connection ($x_j$) and how much output $i$ “needs to change” ($\bar z_i$). This is Hebb’s rule “what fires together wires together”, only with the sign of the error.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="batch">
+  <h2>A batch of examples</h2>
+  <p>Training works on a batch of $B$ examples at once: they are put as rows into a matrix $X$ of size $B \times n$. The layer is applied to every row: $z^{(k)} = W x^{(k)} + b$, or in matrix form</p>
+  <div class="eq" id="eq-batch">$$Z = X W^{\mathsf T} + \mathbf 1\, b^{\mathsf T} \quad (B \times m),$$</div>
+  <p>where $\mathbf 1$ is a column of ones. The loss of a batch is the sum (or mean) of the losses of the examples, and the derivative of a sum is the sum of the derivatives. So the adjoints of the parameters add up over the examples:</p>
+  <div class="env thm" data-name="backward pass of a layer for a batch">
+    <p>If $\bar Z = \frac{\partial L}{\partial Z}$ ($B \times m$, row $k$ is $\bar z^{(k)}$), then</p>
+    <div class="eq" id="eq-batch-back">$$\bar W = \sum_{k=1}^{B} \bar z^{(k)} x^{(k)\mathsf T} = \bar Z^{\mathsf T} X, \qquad \bar X = \bar Z\, W, \qquad \bar b = \sum_{k=1}^{B} \bar z^{(k)} = \bar Z^{\mathsf T}\mathbf 1.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$W$ and $b$ take part in the computation of every example — the graph forks into $B$ branches, and by the backward-pass theorem the contributions of the branches add up: $\bar W = \sum_k \bar z^{(k)} x^{(k)\mathsf T}$. Entry $(i, j)$ of this sum is $\sum_k \bar Z_{ki} X_{kj} = (\bar Z^{\mathsf T} X)_{ij}$. Row $k$ of $\bar X$ is the adjoint of the $k$-th input, $(W^{\mathsf T}\bar z^{(k)})^{\mathsf T} = \bar z^{(k)\mathsf T} W$, that is $\bar X = \bar Z W$. The sum of $\bar z^{(k)}$ is the sum of the rows of $\bar Z$, that is $\bar Z^{\mathsf T}\mathbf 1$.</p>
+    </div>
+  </details>
+  <p>The shape rule again suggests the answer: $\bar W$ must be $m \times n$, and from $\bar Z$ ($B \times m$) and $X$ ($B \times n$) this can only be $\bar Z^{\mathsf T} X$ — the batch size $B$ is “eaten up” by the sum.</p>
+  <div class="env thm" data-name="backward pass of a matrix product">
+    <p>For $C = AB$ and a known $\bar C$: $\ \bar A = \bar C B^{\mathsf T}$, $\ \bar B = A^{\mathsf T}\bar C$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$C_{ik} = \sum_l A_{il} B_{lk}$, so $\frac{\partial C_{ik}}{\partial A_{ij}} = B_{jk}$ (and zero for other rows of $C$). Hence $\bar A_{ij} = \sum_k \bar C_{ik} B_{jk} = (\bar C B^{\mathsf T})_{ij}$. Similarly $\frac{\partial C_{ik}}{\partial B_{jk}} = A_{ij}$, and $\bar B_{jk} = \sum_i A_{ij}\bar C_{ik} = (A^{\mathsf T}\bar C)_{jk}$.</p>
+    </div>
+  </details>
+  <p>Formulas <a class="eq-ref" href="#eq-batch-back"></a> are a special case: $Z = X W^{\mathsf T}$ gives $\bar X = \bar Z W$ and $\overline{W^{\mathsf T}} = X^{\mathsf T}\bar Z$, that is $\bar W = \bar Z^{\mathsf T} X$.</p>
+</section>
+
+<section id="code">
+  <h2>In code: a layer with a backward pass</h2>
+  <p>This is how a linear layer works in any library: the forward pass stores its input, the backward pass takes $\bar Z$, returns $\bar X$ and keeps the gradients of the parameters. The check at the end compares one coordinate with a central difference.</p>
+  <pre><code class="language-python">import numpy as np
+
+class Linear:
+    """The layer z = Wx + b for a batch: X is a B×n matrix, one example per row."""
+    def __init__(self, n_in, n_out, rng):
+        self.W = rng.normal(0, 1 / np.sqrt(n_in), (n_out, n_in))
+        self.b = np.zeros(n_out)
+
+    def forward(self, X):
+        self.X = X                       # store the input for the backward pass
+        return X @ self.W.T + self.b     # Z = X Wᵀ + 1bᵀ, shape B×m
+
+    def backward(self, Zbar):            # Zbar = ∂L/∂Z, shape B×m
+        self.Wbar = Zbar.T @ self.X      # m×n — like W
+        self.bbar = Zbar.sum(axis=0)     # m — like b
+        return Zbar @ self.W             # ∂L/∂X, B×n — like X
+
+rng = np.random.default_rng(0)
+layer = Linear(3, 2, rng)
+X = rng.normal(size=(5, 3))
+Z = layer.forward(X)
+L = 0.5 * (Z ** 2).sum()                 # an example loss: L = ½‖Z‖², then Z̄ = Z
+layer.backward(Z)
+
+h = 1e-6                                 # check one coordinate with a central difference
+layer.W[1, 2] += h
+Lp = 0.5 * (layer.forward(X) ** 2).sum()
+layer.W[1, 2] -= 2 * h
+Lm = 0.5 * (layer.forward(X) ** 2).sum()
+print(layer.Wbar[1, 2], (Lp - Lm) / (2 * h))   # 0.69765737743… and 0.69765737748…</code></pre>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Losing the transposition">
+    <p>$\bar x = W \bar z$ instead of $W^{\mathsf T}\bar z$. For a rectangular $W$ the mismatch of sizes gives the error away; for a square one it does not, and the gradient is silently wrong. Check with a difference quotient.</p>
+  </div>
+  <div class="env warn" data-label="Not summing over the batch">
+    <p>$\bar b$ is the sum of the rows of $\bar Z$, not a single row. If the loss is the mean over the batch rather than the sum, $\bar Z$ already contains the factor $1/B$; there is no need to divide by $B$ a second time.</p>
+  </div>
+  <div class="env warn" data-label="Building the whole Jacobian">
+    <p>The Jacobian of a layer with respect to the weights $W$ ($m \times n$ parameters) with $m$ outputs is $m \times mn$ numbers, almost all of them zeros. It is never built: the formula $\bar W = \bar z x^{\mathsf T}$ is the folded VJP.</p>
+  </div>
+  <div class="env warn" data-label="Elementwise as matrix">
+    <p>For $a = \varphi(z)$ the backward pass is $\bar z = \bar a \odot \varphi'(z)$, not $\bar a \cdot \varphi'(z)$ as a dot product or a matrix product.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="a Jacobian at a point">
+    <p>Find the Jacobian matrix of $f(x, y) = (xy,\ x + y^2)$ at the point $(1, 2)$ and the linear approximation of $f(1.1,\ 1.9)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$J_f = \begin{pmatrix} y & x \\ 1 & 2y \end{pmatrix}$, at the point $(1, 2)$: $\begin{pmatrix} 2 & 1 \\ 1 & 4 \end{pmatrix}$. $f(1, 2) = (2, 5)$, $h = (0.1, -0.1)$, $J h = (0.1, -0.3)$. The approximation: $(2.1, 4.7)$. Exactly: $(1.1 \cdot 1.9,\ 1.1 + 3.61) = (2.09, 4.71)$ — an error of order $|h|^2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="the backward pass of ReLU">
+    <p>$a = \operatorname{ReLU}(z)$ elementwise, $z = (2, -1, 3)$, $\bar a = (5, 5, -2)$. Find the Jacobian and $\bar z$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$J = \operatorname{diag}(1, 0, 1)$. $\bar z = J^{\mathsf T}\bar a = \bar a \odot (1, 0, 1) = (5, 0, -2)$: where $z &lt; 0$, the gradient does not pass.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="batch shapes">
+    <p>A layer $z = Wx + b$ with $W$ of size $4 \times 3$, a batch of $B = 5$ examples. Give the shapes of $X$, $Z$, $\bar Z$, $\bar W$, $\bar b$, $\bar X$ and write the formulas with matrices.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$X$: $5 \times 3$; $Z = XW^{\mathsf T} + \mathbf 1 b^{\mathsf T}$: $5 \times 4$; $\bar Z$: $5 \times 4$; $\bar W = \bar Z^{\mathsf T} X$: $(4 \times 5)(5 \times 3) = 4 \times 3$; $\bar b = \bar Z^{\mathsf T}\mathbf 1$: $4$; $\bar X = \bar Z W$: $(5 \times 4)(4 \times 3) = 5 \times 3$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the price of bracket order">
+    <p>How many multiplications of numbers are needed to compute $v^{\mathsf T} A_3 A_2 A_1$ ($v \in \mathbb{R}^{1000}$, $A_i$ are $1000 \times 1000$ matrices) from left to right and from right to left?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Left to right: three row-times-matrix products, $10^6$ each — $3 \cdot 10^6$ in total. Right to left: $A_2 A_1$ — $10^9$, then $A_3 (A_2 A_1)$ — another $10^9$, then a row times a matrix — $10^6$. About $2 \cdot 10^9$ in total, roughly 670 times more.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="via the trace">
+    <p>The inner product of matrices of the same shape is $\langle A, B\rangle = \sum_{ij} A_{ij} B_{ij} = \operatorname{tr}(A^{\mathsf T} B)$, and $dL = \langle \bar W, dW\rangle$. Derive $\bar W = \bar z x^{\mathsf T}$ for $z = Wx$ without writing out indices, using $dL = \bar z \cdot dz$ and properties of the trace.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>With $x$ fixed: $dz = dW\, x$. Then $dL = \bar z \cdot dz = \bar z^{\mathsf T} dW\, x = \operatorname{tr}(\bar z^{\mathsf T} dW\, x)$ (a number equals its trace). The trace does not change under a cyclic permutation: $\operatorname{tr}(\bar z^{\mathsf T} dW\, x) = \operatorname{tr}(x \bar z^{\mathsf T} dW) = \operatorname{tr}\big((\bar z x^{\mathsf T})^{\mathsf T} dW\big) = \langle \bar z x^{\mathsf T}, dW\rangle$. Hence $\bar W = \bar z x^{\mathsf T}$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The Jacobian $J_f$ of a function $\mathbb{R}^n \to \mathbb{R}^m$ is the $m \times n$ matrix of partial derivatives; near a point $f(x + h) \approx f(x) + J h$.</li>
+      <li>The chain rule: $J_{g \circ f} = J_g J_f$; the sum over paths is hidden in matrix multiplication.</li>
+      <li>The backward pass multiplies the row of the loss gradient by the Jacobians from left to right — $K d^2$ instead of $K d^3$ operations.</li>
+      <li>A block needs not its Jacobian but the VJP: $\bar x = J^{\mathsf T}\bar y$. For an elementwise function this is $\bar z = \bar a \odot \varphi'(z)$.</li>
+      <li>A linear layer: $\bar W = \bar z x^{\mathsf T}$, $\bar x = W^{\mathsf T}\bar z$, $\bar b = \bar z$; for a batch — $\bar W = \bar Z^{\mathsf T} X$, $\bar X = \bar Z W$, $\bar b$ is the sum of the rows of $\bar Z$.</li>
+      <li>The shape rule: the gradient with respect to a parameter has the shape of the parameter.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is the size of the Jacobian of $f: \\mathbb{R}^5 \\to \\mathbb{R}^3$?", "options": ["$3 \\times 5$", "$5 \\times 3$", "$15 \\times 1$", "$3 \\times 3$"], "answer": 0, "explain": "There are as many rows as outputs ($3$) and as many columns as inputs ($5$): $(J)_{ij} = \\partial f_i/\\partial x_j$."},
+  {"q": "For $z = Wx + b$ with $W$ of size $4 \\times 3$, what is $\\bar x$?", "options": ["$W^{\\mathsf T}\\bar z$", "$W\\bar z$", "$\\bar z\\, x^{\\mathsf T}$", "$\\bar z$"], "answer": 0, "explain": "$\\bar x_j = \\sum_i \\bar z_i W_{ij}$ — this is $W^{\\mathsf T}\\bar z$; by size: $(3 \\times 4)(4) = 3$."},
+  {"q": "Why does the backward pass multiply the Jacobians starting from the row of the loss gradient?", "options": ["a row times a matrix costs $d^2$, a matrix times a matrix $d^3$", "otherwise the result would be different", "transposition requires it", "matrix multiplication is not defined from right to left"], "answer": 0, "explain": "Multiplication is associative — the result is the same, but the left-to-right order always multiplies a vector by a matrix and is $d$ times cheaper."},
+  {"q": "The Jacobian of an elementwise function $a = \\varphi(z)$ is", "options": ["the diagonal matrix $\\operatorname{diag}(\\varphi'(z_i))$", "a matrix of equal numbers", "the identity matrix", "the vector $\\varphi(z)$"], "answer": 0, "explain": "$a_i$ depends only on $z_i$, so off the diagonal there are zeros."},
+  {"q": "A layer with $W$ of size $10 \\times 20$, a batch $B = 32$. What is the shape of $\\bar W$?", "options": ["$10 \\times 20$", "$32 \\times 10$", "$32 \\times 20$", "$20 \\times 10$"], "answer": 0, "explain": "The gradient with respect to a parameter has the shape of the parameter; the batch is summed: $\\bar W = \\bar Z^{\\mathsf T} X$ — $(10 \\times 32)(32 \\times 20)$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

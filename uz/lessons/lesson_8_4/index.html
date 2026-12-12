@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="uz" data-lesson="8.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>8.4 Gradiyentni tekshirish va barqarorlik — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Gradiyentni tekshirish mayda detallarigacha: oldinga va markaziy ayirma, Ch^p + ε/h xato va eng yaxshi qadam, nisbiy xato, teskari o‘tish xatolarini qatlamlar bo‘yicha topish, gradiyentning so‘nishi va portlashi, Ksavye va Xe initsializatsiyasi, barqaror softmax va log-sum-exp.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_8_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nega kerak</h2>
+  <p class="lead">Teskari o‘tishdagi xato makkor: dastur to‘xtamaydi, yo‘qotish hatto biroz kamayadi, lekin tarmoq qodir bo‘lganidan yomonroq o‘rganadi. Bitta qatlamdagi noto‘g‘ri ishora yoki unutilgan ko‘paytuvchi na yo‘qotish grafigida, na kodda birinchi qarashda ko‘rinadi. Gradiyentni tekshirishning mustaqil usuli kerak — va u bor: uni ayirmali hosila bilan solishtirish.</p>
+  <p>Ikkinchi muammo — rasman to‘g‘ri, lekin foydasiz sonlar. Chuqur tarmoqda qatlam xatosi $\delta^l$ <a data-lesson="8.3" data-case="gen"></a> dagi o‘nlab matritsalar ko‘paytmasi bo‘ladi, va bunday ko‘paytma osongina nolga (gradiyent <em>so‘nadi</em>) yoki cheksizlikka (gradiyent <em>portlaydi</em>) ketadi. Bu dars gradiyent to‘g‘ri hisoblanganiga qanday ishonch hosil qilish va uni foydali holda saqlash haqida.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya</h2>
+  <p>Hosila — $\frac{f(x + h) - f(x)}{h}$ nisbatning limiti. Kichik $h$ olamiz — va hech qanday teskari o‘tishsiz yaqinlashish hosil bo‘ladi. Bu sekin (har bir parametrga yo‘qotishni ikki marta hisoblash), lekin sodda va xato qilish deyarli mumkin emas. Shuning uchun ayirmali hosila o‘qitish uchun emas, <strong>tekshirish uchun etalon</strong> sifatida ishlatiladi.</p>
+  <p>Lekin «kichik $h$» — makkor narsa. Juda katta bo‘lsa — yaqinlashish formulasi qo‘pol. Juda kichik bo‘lsa — suratda deyarli teng sonlar ayiriladi, va kompyuter qiymatli raqamlarni yo‘qotadi. Qayerdadir o‘rtada eng yaxshi qadam bor, va uni oldindan topish mumkin.</p>
+</section>
+
+<section id="differences">
+  <h2>Ikki ayirmali formula</h2>
+  <div class="env def" data-name="ayirmali hosilalar">
+    <p>$h &gt; 0$ qadamli <strong>oldinga ayirma</strong> (forward difference) va <strong>markaziy ayirma</strong> (central difference):</p>
+    <div class="eq" id="eq-diff">$$D^{+}_h f(x) = \frac{f(x + h) - f(x)}{h}, \qquad D^{0}_h f(x) = \frac{f(x + h) - f(x - h)}{2h}.$$</div>
+  </div>
+  <div class="env thm" data-name="formula xatosi">
+    <p>Agar $f$ funksiya $[x - h, x + h]$ da uch marta uzluksiz differensiallanuvchi bo‘lsa, shu kesmaning shunday $\xi$, $\xi_1$, $\xi_2$ nuqtalari topiladiki,</p>
+    <div class="eq" id="eq-trunc">$$D^{+}_h f(x) - f'(x) = \frac{f''(\xi)}{2}\,h, \qquad D^{0}_h f(x) - f'(x) = \frac{f'''(\xi_1) + f'''(\xi_2)}{12}\,h^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Lagranj ko‘rinishidagi qoldiqli Teylor formulasi bo‘yicha (<a data-lesson="2.7"></a>) $f(x + h) = f(x) + f'(x)h + \frac{f''(\xi)}{2}h^2$. $f(x)$ ni chapga o‘tkazib, $h$ ga bo‘lamiz — birinchi tenglik chiqadi.</p>
+      <p>Markaziy ayirma uchun ikkala tomonga uchinchi tartibgacha yoyamiz:</p>
+      <div class="eq nonum">$$f(x \pm h) = f(x) \pm f'(x)h + \frac{f''(x)}{2}h^2 \pm \frac{f'''(\xi_{1,2})}{6}h^3.$$</div>
+      <p>Ayirishda $f(x)$ va $\frac{f''(x)}{2}h^2$ qisqaradi — simmetriyaning yutug‘i shu: $f(x + h) - f(x - h) = 2f'(x)h + \frac{f'''(\xi_1) + f'''(\xi_2)}{6}h^3$. $2h$ ga bo‘lamiz.</p>
+    </div>
+  </details>
+  <p>Oldinga ayirma xatosi $h$ ga, markaziyniki $h^2$ ga proporsional. Qadamni 10 marta kamaytirsak — birinchi xato 10 marta, ikkinchisi 100 marta kamayadi. Shuning uchun gradiyentni tekshirishda markaziy ayirma olinadi: u xuddi shunday turadi (agar $f(x)$ oldindan hisoblanmasa, har bir koordinataga $f$ ni ikki marta hisoblash), lekin bir necha tartibga aniqroq.</p>
+</section>
+
+<section id="rounding">
+  <h2>Yaxlitlash va eng yaxshi qadam</h2>
+  <p>Kompyuter suzuvchi nuqtali sonlarni saqlaydi: ikki karra aniqlikda (double, float64) — 53 ta qiymatli ikkilik raqam. 1 dan keyingi ifodalanadigan songacha masofa — <strong>mashina epsiloni</strong> $\varepsilon = 2^{-52} \approx 2{,}2 \cdot 10^{-16}$. $f$ qiymati $\varepsilon$ tartibidagi nisbiy xato bilan hisoblanadi: $f(x)$ o‘rniga $f(x)(1 + \theta)$ olamiz, $\lvert\theta\rvert \lesssim \varepsilon$.</p>
+  <p>Ayirmali formula suratida ikki yaqin son ayiriladi, ularning har biri $\varepsilon\lvert f\rvert$ gacha xatoga ega. Ayirma bundan aniqroq bo‘lmaydi, keyin esa kichik $h$ ga bo‘linadi. Yaxlitlash xatosi $\varepsilon\lvert f\rvert/h$ tartibida, va u qadam kamayganda <em>o‘sadi</em>. Uni formula xatosiga qo‘shamiz:</p>
+  <div class="eq" id="eq-total">$$E^{+}(h) \approx \frac{M_2}{2}h + \frac{2\varepsilon\lvert f\rvert}{h}, \qquad E^{0}(h) \approx \frac{M_3}{6}h^2 + \frac{\varepsilon\lvert f\rvert}{h},$$</div>
+  <p>bu yerda $M_2 = \lvert f''\rvert$ va $M_3 = \lvert f'''\rvert$ — $x$ atrofida.</p>
+  <div class="env thm" data-name="eng yaxshi qadam">
+    <p>$E^{+}(h)$ baho $h^{+} = 2\sqrt{\varepsilon\lvert f\rvert/M_2}$ da, $E^{0}(h)$ baho esa $h^{0} = \sqrt[3]{3\varepsilon\lvert f\rvert/M_3}$ da eng kichik. Agar $\lvert f\rvert$, $M_2$ va $M_3$ bir tartibida bo‘lsa, $h^{+} \sim \sqrt{\varepsilon} \approx 10^{-8}$ va xato $10^{-8}$ tartibida, $h^{0} \sim \sqrt[3]{\varepsilon} \approx 6 \cdot 10^{-6}$ va xato $\varepsilon^{2/3} \approx 4 \cdot 10^{-11}$ tartibida.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$a, b &gt; 0$ bo‘lganda $a h + b/h$ funksiya $a &lt; b/h^2$ ekan kamayadi, keyin o‘sadi: uning hosilasi $a - b/h^2$ $h = \sqrt{b/a}$ da nolga teng. $a = M_2/2$, $b = 2\varepsilon\lvert f\rvert$ da $h^{+} = \sqrt{4\varepsilon\lvert f\rvert/M_2}$ chiqadi. $a h^2 + b/h$ uchun hosila $2ah - b/h^2$ $h^3 = b/(2a)$ da nolga teng; $a = M_3/6$, $b = \varepsilon\lvert f\rvert$ da bu $h^3 = 3\varepsilon\lvert f\rvert/M_3$. $h \sim \varepsilon^{1/2}$ va $h \sim \varepsilon^{1/3}$ ni qo‘yib, eng kichik qiymatlar $\sim \varepsilon^{1/2}$ va $\sim \varepsilon^{2/3}$ ni olamiz.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="eˣ sin x 1 nuqtada">
+    <p>$f(x) = e^x \sin x$ uchun $x = 1$ nuqtada: $f \approx 2{,}287$, $f'' = 2e^x \cos x \approx 2{,}937$, $\lvert f'''\rvert = 2e^x\lvert\cos x - \sin x\rvert \approx 1{,}637$. Teorema $h^{+} \approx 2{,}6 \cdot 10^{-8}$ va $h^{0} \approx 9{,}8 \cdot 10^{-6}$ ni beradi. Rasmda haqiqiy double arifmetikasi: oldinga ayirmaning eng kichik xatosi $h = 10^{-8}$ da taxminan $2 \cdot 10^{-8}$, markaziyniki $h = 10^{-5}$ da taxminan $3 \cdot 10^{-11}$. $h = 10^{-15}$ da ikkala formula birinchi raqamdayoq adashadi.</p>
+  </div>
+  <div data-widget="gc-h">
+    <p class="figcaption">$f(x) = e^x\sin x$ uchun $\lvert D_h f(1) - f'(1)\rvert$ xato; ikkala o‘q logarifmik. Minimumdan o‘ngda egri chiziqlar — qiyaligi 1 va 2 bo‘lgan to‘g‘ri chiziqlar (formula xatosi $\sim h$ va $\sim h^2$), chapda — qiyaligi $-1$ bo‘lgan shovqinli to‘g‘ri chiziq (yaxlitlash $\sim \varepsilon/h$). Punktir — <a class="eq-ref" href="#eq-total"></a> baho. $h$ qadamni suring.</p>
+  </div>
+</section>
+
+<section id="check">
+  <h2>Gradiyentni tekshirish</h2>
+  <p>Teskari o‘tish $\theta \in \mathbb{R}^P$ parametrlar bo‘yicha $g$ gradiyentni bergan bo‘lsin. Tekshiriladigan har bir $k$ koordinata uchun faqat uni siljitib, markaziy ayirmani hisoblaymiz:</p>
+  <div class="eq" id="eq-num">$$\hat g_k = \frac{L(\theta + h e_k) - L(\theta - h e_k)}{2h},$$</div>
+  <p>bu yerda $e_k$ — $k$ o‘rnida birli vektor. $g_k$ va $\hat g_k$ ni absolyut ayirma bilan solishtirib bo‘lmaydi: bir vaznning hosilasi $10^{-6}$, boshqasiniki $10^{3}$, va «$10^{-4}$ farq» ular uchun qarama-qarshi narsani bildiradi.</p>
+  <div class="env def" data-name="nisbiy xato">
+    <p>Ikki sonning <strong>nisbiy xatosi</strong> —</p>
+    <div class="eq" id="eq-rel">$$r(g, \hat g) = \frac{\lvert g - \hat g\rvert}{\max\big(\lvert g\rvert, \lvert \hat g\rvert\big)},$$</div>
+    <p>$g = \hat g = 0$ bo‘lganda esa $r = 0$ deb olinadi (kodda maxraj pastdan chegaralanadi, masalan $10^{-12}$ bilan).</p>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Ikki karra aniqlikda $r$</th><th>bu nimani bildiradi</th></tr></thead>
+    <tbody>
+      <tr><td>$10^{-7}$ dan kichik</td><td>gradiyent to‘g‘ri; qolgani — yaxlitlash va formula xatosi</td></tr>
+      <tr><td>$10^{-7}$ dan $10^{-4}$ gacha</td><td>shubhali: nuqta yonida sinishlar (ReLU, $\max$) bormi va hosilalarning o‘zi kichikmi — tekshiring</td></tr>
+      <tr><td>$10^{-2}$ dan katta</td><td>deyarli aniq teskari o‘tishdagi xato</td></tr>
+    </tbody>
+  </table></div>
+  <p>«Paket o‘lchami $B$ ga bo‘lish unutilgan» kabi xato $r = 1 - 1/B$ ni, noto‘g‘ri ishora — $r = 2$ ni, tushib qolgan $\varphi'$ ko‘paytuvchi — $0{,}1$–$1$ tartibidagi $r$ ni beradi. Bunday qiymatlarni shovqin bilan adashtirib bo‘lmaydi.</p>
+  <div data-widget="gc-bugs">
+    <p class="figcaption">$\tanh$ va softmax bilan 3–4–4–3 tarmoq. Har bir parametr guruhi uchun — uning barcha koordinatalari bo‘yicha eng katta nisbiy xato (shkala logarifmik): yashil zona — to‘g‘ri, qizil — xato. Teskari o‘tishga qo‘yilgan xatoni tanlang va u qaysi qatlamlarga ta’sir qilishini ko‘ring.</p>
+  </div>
+  <p><strong>Xato qatlamlar bo‘yicha ko‘rinadi.</strong> Teskari o‘tish yuqoridan pastga boradi, shuning uchun $\delta$ ni $l + 1$-qatlamdan $l$-qatlamga uzatish formulasidagi xato $l$-qatlam va undan pastdagi barcha qatlamlar gradiyentlarini buzadi, yuqoridagilar esa to‘g‘ri qoladi. $W^1, b^1, W^2, \ldots$ guruhlari bo‘yicha tekshirish qayerdan qidirishni ko‘rsatadi: mos kelmagan eng yuqori qatlamda. Faqat $\delta^K$ dagi xato hammasini birdan buzadi.</p>
+  <div class="env note" data-label="Tuzoq: ikki xato qisqaradi">
+    <p>«δ da ishora» varianti har bir orqaga uzatishda ishorani almashtiradi. Shunda $\delta^2$ bitta ortiqcha minus, $\delta^1$ esa ikkita oladi, va ular qisqaradi: $W^1$ va $b^1$ gradiyentlari to‘g‘ri ko‘rinadi. Shuning uchun faqat birinchi qatlam emas, <em>barcha</em> parametr guruhlari tekshiriladi.</p>
+  </div>
+  <p><strong>Yaxshi tekshirish qoidalari.</strong></p>
+  <ul>
+    <li><strong>Ikki karra aniqlik.</strong> float32 da $\varepsilon \approx 1{,}2 \cdot 10^{-7}$, eng yaxshi markaziy ayirma atigi $\varepsilon^{2/3} \approx 2 \cdot 10^{-5}$ ni beradi, va jadval chegaralari ishlamaydi.</li>
+    <li><strong>Kichik tarmoq va bir nechta obyekt.</strong> Tekshirish $2P$ ta to‘g‘ri o‘tish turadi: haqiqiy tarmoqda koordinatalarning tasodifiy tanlanmasi tekshiriladi.</li>
+    <li><strong>Tasodifsiz.</strong> Dropout va boshqa tasodifiy qatlamlarni o‘chiring yoki ularning niqobini qotiring — aks holda $L(\theta + he_k)$ va $L(\theta - he_k)$ turli funksiyalar uchun hisoblanadi.</li>
+    <li><strong>Sinishlardan uzoqda.</strong> ReLU va $\max$ da hosila sakraydi; agar biror neyronda $\lvert z\rvert &lt; h$ bo‘lsa, ayirma sinishdan «hatlab o‘tadi». Boshqa nuqta oling.</li>
+    <li><strong>To‘liq yo‘qotish.</strong> Agar yo‘qotishga regulyarizatsiya qo‘shilgan bo‘lsa, uning gradiyenti ham $g$ da bo‘lishi kerak; avval usiz, keyin u bilan tekshiring.</li>
+  </ul>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha</h2>
+  <div class="bones">
+    <details class="bone">
+      <summary>Nega ayirmali hosilaning eng yaxshi qadami bor</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Formula xatosi qadam bilan kamayadi</summary><div class="bone-body"><p>Teylor formulasi bo‘yicha u oldinga ayirmada $\sim h$, markaziyda $\sim h^2$.</p></div></details>
+        <details class="bone"><summary>Yaxlitlash xatosi qadam kamayganda o‘sadi</summary><div class="bone-body"><p>Surat — $\sim \varepsilon\lvert f\rvert$ xatoli yaqin sonlar ayirmasi; $h$ ga bo‘lsak, $\sim \varepsilon\lvert f\rvert/h$ chiqadi.</p></div></details>
+        <details class="bone"><summary>Kamayuvchi va o‘suvchi funksiyalar yig‘indisining minimumi bor</summary><div class="bone-body"><p>Ular tenglashgan joyda: $h^2 \sim \varepsilon/h$, ya’ni markaziy ayirma uchun $h \sim \varepsilon^{1/3}$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Nega gradiyent so‘nadi yoki portlaydi</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Qatlam xatosi — ko‘paytuvchilar ko‘paytmasi</summary><div class="bone-body"><p>Orqaga har bir qadam $\delta$ ni $(W^{l+1})^{\mathsf T}$ ga va $\varphi'(z^l)$ ga ko‘paytiradi.</p></div></details>
+        <details class="bone"><summary>Ko‘p sonlar ko‘paytmasi beqaror</summary><div class="bone-body"><p>$0{,}8^{30} \approx 10^{-3}$, $1{,}25^{30} \approx 800$: birdan sal kichik yoki sal katta ko‘paytuvchi 30 qatlamda million marta farq beradi.</p></div></details>
+        <details class="bone"><summary>Initsializatsiya ko‘paytuvchini bir atrofida ushlaydi</summary><div class="bone-body"><p>Vaznlar masshtabi $1/\sqrt n$ yoki $\sqrt{2/n}$ signal dispersiyasi qatlamdan qatlamga o‘zgarmasligi uchun tanlangan.</p></div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="depth">
+  <h2>Gradiyentning so‘nishi va portlashi</h2>
+  <p><a data-lesson="8.3" data-case="gen"></a> dagi BP2 tenglamani butun chuqurlikka yoyamiz. $D_l = \operatorname{diag}\big(\varphi'(z^l)\big)$ deb belgilaymiz, shunda $\delta^l = D_l (W^{l+1})^{\mathsf T}\delta^{l+1}$ va</p>
+  <div class="eq" id="eq-prod">$$\delta^l = D_l (W^{l+1})^{\mathsf T} D_{l+1} (W^{l+2})^{\mathsf T} \cdots D_{K-1} (W^{K})^{\mathsf T}\,\delta^K.$$</div>
+  <div class="env thm" data-name="qatlam xatosining bahosi">
+    <p>Agar $\lvert\varphi'\rvert \le c$ va barcha qatlamlar uchun $\lVert W^{m}\rVert \le s$ bo‘lsa (matritsa normasi — vektorni eng katta cho‘zishi), u holda</p>
+    <div class="eq" id="eq-bound">$$\lVert\delta^l\rVert \le (c\,s)^{K - l}\,\lVert\delta^K\rVert.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Ko‘paytma normasi normalar ko‘paytmasidan katta emas: $\lVert AB\rVert \le \lVert A\rVert\,\lVert B\rVert$. Diagonal $D_l$ matritsaning normasi — eng katta $\lvert\varphi'(z^l_i)\rvert \le c$, transponirlangan matritsaning normasi o‘sha: $\lVert (W)^{\mathsf T}\rVert = \lVert W\rVert \le s$. <a class="eq-ref" href="#eq-prod"></a> da $K - l$ juft ko‘paytuvchi bor, har biri ko‘pi bilan $cs$ marta cho‘zadi.</p>
+    </div>
+  </details>
+  <p>Sigmoida uchun $\sigma'(z) = \sigma(1 - \sigma) \le \tfrac14$, va $\lVert W\rVert \le 1$ da qatlam xatosi 15 qatlamda kamida $4^{15} \approx 10^9$ marta kamayadi. Sigmoidali chuqur tarmoqning quyi qatlamlari deyarli o‘rganmaydi — bu <strong>so‘nuvchi gradiyent</strong> (vanishing gradient), shu sababli chuqur tarmoqlarni uzoq vaqt o‘qitib bo‘lmagan. Agar $cs &gt; 1$ sezilarli bo‘lsa, ko‘paytma eksponensial o‘sishi mumkin — <strong>gradiyent portlashi</strong> (exploding gradient): tushish qadamlari ulkan bo‘ladi, yo‘qotish sakraydi va NaN ga aylanadi.</p>
+  <p><a class="eq-ref" href="#eq-bound"></a> baho — faqat yuqori chegara. Aslida nima bo‘lishini keyingi rasm ko‘rsatadi: kengligi 32 bo‘lgan tasodifiy tarmoq, chiqishga birlik xato vektori berilgan, va har bir qatlam uchun $\lVert\delta^l\rVert$ hisoblangan.</p>
+  <div data-widget="depth-grad">
+    <p class="figcaption">Qatlam xatosi normasi $\lVert\delta^l\rVert$ qatlam raqami bo‘yicha, shkala logarifmik; punktir — oxirgi qatlam darajasi. Vaznlar — o‘rtachasi nol va standart chetlanishi tugmalarda ko‘rsatilgan normal, $n = 32$ — qatlam kirishlari soni. ReLU ni $1/\sqrt n$ va $\sqrt 2/\sqrt n$ vaznlar bilan, sigmoidani istalgan vaznlar bilan va katta chuqurlikni sinab ko‘ring.</p>
+  </div>
+</section>
+
+<section id="init">
+  <h2>Ksavye va Xe initsializatsiyasi</h2>
+  <p>Tasodifiy vaznlar masshtabini signal qatlamlar bo‘ylab so‘nmaydigan va o‘smaydigan qilib tanlaymiz. Qatlam vaznlari $W_{ij}$ mustaqil, o‘rtachasi $0$ va dispersiyasi $s^2$ bo‘lsin, hamda qatlam kirishlari $a_j$ ga bog‘liq bo‘lmasin. Shunda $z_i = \sum_{j=1}^{n} W_{ij} a_j$ uchun</p>
+  <div class="eq" id="eq-var">$$\operatorname{Var} z_i = \sum_{j=1}^{n} \operatorname{E}[W_{ij}^2]\,\operatorname{E}[a_j^2] = n\, s^2\, \operatorname{E}[a^2].$$</div>
+  <p>($W_{ij}a_j$ ko‘paytmalarning o‘rtachalari nolga teng, mustaqil qo‘shiluvchilar dispersiyalari esa qo‘shiladi.)</p>
+  <ul>
+    <li><strong>$\tanh$ va shunga o‘xshashlar.</strong> Nol atrofida $\tanh z \approx z$, shuning uchun $\operatorname{E}[a^2] \approx \operatorname{Var} z^{\text{oldingi}}$, va dispersiya $s^2 = 1/n$ da saqlanadi. Bu Ksavye initsializatsiyasi (Xavier, Gloro va Benjio, 2010); asl maqolada $s^2 = 2/(n_{\text{kir}} + n_{\text{chiq}})$ — to‘g‘ri va teskari o‘tish o‘rtasidagi murosa, qatlamlar kengligi teng bo‘lsa, bu o‘sha $1/n$.</li>
+    <li><strong>ReLU.</strong> Agar $z$ nolga nisbatan simmetrik taqsimlangan bo‘lsa, ReLU qiymatlarning yarmini nolga aylantiradi: $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$. Buni qoplash uchun $s^2 = 2/n$ olinadi — Xe initsializatsiyasi (He va boshq., 2015).</li>
+  </ul>
+  <p>Teskari o‘tish uchun ham xuddi shu mulohaza: $\operatorname{Var}\delta^l_j \approx n_{l+1} s^2\, \operatorname{E}[\varphi'^2]\,\operatorname{Var}\delta^{l+1}$, va ReLU da $\operatorname{E}[\varphi'^2] = \tfrac12$ — o‘sha $2/n$ ko‘paytuvchi. Yuqoridagi rasmda bu ko‘rinadi: $\sqrt2/\sqrt n$ vaznli ReLU $\lVert\delta^l\rVert$ ni bir darajada ushlaydi, $1/\sqrt n$ bilan esa har qatlamda taxminan $\sqrt 2$ marta yo‘qotadi.</p>
+  <details class="deeper">
+    <summary>Chuqur tarmoqlarni yana nima qutqaradi</summary>
+    <div class="deeper-body">
+      <ul>
+        <li><strong>Qoldiq bog‘lanishlar</strong> (residual connections): $a^{l+1} = a^l + F(a^l)$. Qatlam yakobiani $I + J_F$, va <a class="eq-ref" href="#eq-prod"></a> ko‘paytmada doim birlik matritsalardan iborat yo‘l bor — u orqali xato quyi qatlamlarga kamaymasdan yetib boradi.</li>
+        <li><strong>Normallashtirish</strong> (batch normalization, layer normalization) tarmoq ichida predaktivatsiyalarni nol o‘rtacha va birlik dispersiyaga qaytaradi.</li>
+        <li><strong>Gradiyentni kesish</strong> (gradient clipping): agar $\lVert g\rVert &gt; G$ bo‘lsa, gradiyent $G\,g/\lVert g\rVert$ bilan almashtiriladi — portlashga qarshi vosita, ayniqsa rekurrent tarmoqlarda.</li>
+        <li><strong>Sigmoida o‘rniga ReLU</strong> yashirin qatlamlarda: yoniq neyronlarda $\varphi' = 1$, $\tfrac14$ ko‘paytuvchisiz.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="stable">
+  <h2>Barqaror softmax</h2>
+  <p>Ma’nosiz sonlarning yana bir manbai — to‘lib ketish. double da $e^{710}$ allaqachon cheksizlik. $z = (1000;\; 1001)$ logitlar o‘qitilgan tarmoqda oddiy hol, lekin sodda softmax $\infty/\infty$ = NaN beradi.</p>
+  <div class="env thm" data-name="logitlarni siljitish">
+    <p>Istalgan $c$ son uchun: $\operatorname{softmax}(z - c\mathbf 1) = \operatorname{softmax}(z)$ va $\ln\sum_k e^{z_k} = c + \ln\sum_k e^{z_k - c}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\dfrac{e^{z_i - c}}{\sum_k e^{z_k - c}} = \dfrac{e^{-c} e^{z_i}}{e^{-c}\sum_k e^{z_k}} = \dfrac{e^{z_i}}{\sum_k e^{z_k}}$. Ikkinchi tenglik: $\sum_k e^{z_k} = e^{c}\sum_k e^{z_k - c}$, ko‘paytma logarifmi — logarifmlar yig‘indisi.</p>
+    </div>
+  </details>
+  <p>$c = \max_k z_k$ olinadi: shunda eng katta eksponenta $e^0 = 1$ ga teng, to‘lib ketish yo‘q, yig‘indi esa birdan kichik emas, shuning uchun logarifm ham $-\infty$ ga ketmaydi. $z = (1000;\; 1001)$ uchun: $z - c = (-1;\; 0)$, $p = \big(\frac{e^{-1}}{e^{-1} + 1};\; \frac{1}{e^{-1} + 1}\big) \approx (0{,}269;\; 0{,}731)$. Yo‘qotish $-\ln p_c$ orqali emas, $\ln\sum_k e^{z_k} - z_c$ sifatida hisoblanadi (<a data-lesson="8.3" data-case="gen"></a> kodida shunday qilingan): $p_c \approx 10^{-400}$ da ehtimollik double da nolga aylanadi va $-\ln 0 = \infty$, log-sum-exp formulasi esa taxminan $921$ ga teng halol son beradi.</p>
+</section>
+
+<section id="code">
+  <h2>Kodda: gradiyentni tekshirish</h2>
+  <p><code>grad_check</code> funksiyasi gradiyentni bir nechta tasodifiy koordinatada markaziy ayirma bilan solishtiradi. Softmax-regressiyani — <a data-lesson="8.3" data-case="gen"></a> dagi paket formulasi bo‘yicha $\partial L/\partial W = \Delta^{\mathsf T}X$ bo‘lgan bir qatlamli tarmoqni — va uning $B$ ga bo‘lishsiz «buzilgan» variantini tekshiramiz.</p>
+<pre><code class="language-python">import numpy as np
+
+def loss_and_grad(W, X, y):
+    """Softmax-regressiya: o‘rtacha kross-entropiya va uning W bo‘yicha gradiyenti."""
+    Z = X @ W.T
+    Z = Z - Z.max(axis=1, keepdims=True)
+    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)
+    B = len(y)
+    L = -np.mean(np.log(P[np.arange(B), y]))
+    D = P.copy()
+    D[np.arange(B), y] -= 1
+    return L, D.T @ X / B                     # ∂L/∂W = Δᵀ X, Δ = (P − Y)/B
+
+def grad_check(f, W, n=10, h=1e-5, seed=0):
+    """W ning n ta tasodifiy koordinatasi bo‘yicha eng katta nisbiy xato."""
+    rng = np.random.default_rng(seed)
+    _, G = f(W)
+    worst = 0.0
+    for _ in range(n):
+        i = tuple(rng.integers(0, s) for s in W.shape)
+        old = W[i]
+        W[i] = old + h; Lp, _ = f(W)
+        W[i] = old - h; Lm, _ = f(W)
+        W[i] = old
+        num = (Lp - Lm) / (2 * h)
+        worst = max(worst, abs(G[i] - num) / max(abs(G[i]), abs(num), 1e-12))
+    return worst
+
+rng = np.random.default_rng(42)
+X, y = rng.normal(size=(8, 5)), rng.integers(0, 3, size=8)
+W = rng.normal(size=(3, 5))
+print(grad_check(lambda W: loss_and_grad(W, X, y), W))
+buggy = lambda W: (loss_and_grad(W, X, y)[0], loss_and_grad(W, X, y)[1] * len(y))   # / B unutilgan
+print(grad_check(buggy, W))
+# 8.385998796393984e-11
+# 0.8750000000104825</code></pre>
+  <p>To‘g‘ri gradiyent $8 \cdot 10^{-11}$ gacha mos keladi, buzilgani $0{,}875 = 1 - 1/8$ ni beradi — sakkiz obyektli paket uchun aynan bashorat qilinganidek. E’tibor bering: koordinata joyiga qaytariladi (<code>W[i] = old</code>) — aks holda har bir keyingi tekshirish boshqa nuqtada o‘tardi.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · h qancha kichik bo‘lsa, shuncha yaxshi">
+    <p>$h = 10^{-12}$ qadam $10^{-5}$ dan aniqroq tuyuladi, lekin markaziy ayirma uchun undagi xato taxminan million marta katta (1-rasmga qarang). double uchun $h \approx 10^{-5}$–$10^{-6}$ oling.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · absolyut ayirma">
+    <p>«Gradiyentlar $10^{-6}$ ga farq qiladi» masshtabsiz hech narsani bildirmaydi: $10^{-6}$ ga teng hosila uchun bu yuz foizlik xato. <a class="eq-ref" href="#eq-rel"></a> nisbiy xato bilan solishtiring.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · float32 da tekshirish">
+    <p>Bir karra aniqlikda hatto to‘g‘ri gradiyent ham $r \sim 10^{-3}$–$10^{-2}$ beradi, va to‘g‘ri kod xato bo‘lib ko‘rinadi. Tekshirish double da o‘tkaziladi.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · bitta qatlam tekshirildi">
+    <p>$\delta$ ni uzatishdagi xatolar faqat quyi qatlamlarga ta’sir qiladi, ikki xato esa qisqarishi mumkin. Har bir parametr guruhini tekshiring.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘p uchraydigan xato · masshtabsiz tasodifiy initsializatsiya">
+    <p>$n = 1000$ ta kirishda standart normal taqsimot $N(0, 1)$ dan olingan vaznlar $\operatorname{Var} z \approx 1000$ ni beradi: $\tanh$ to‘yinadi, $\varphi' \approx 0$, tarmoq birinchi qadamdanoq o‘rganmaydi. $1/\sqrt n$ yoki $\sqrt{2/n}$ masshtab shart.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="aniqlik tartibi">
+    <p>$f(x) = x^3$ uchun $x = 1$ nuqtada $D^{+}_h f(1)$ va $D^{0}_h f(1)$ ni hamda ularning xatolarini aniq toping. Ular formula xatosi haqidagi teorema bilan mos keladimi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$D^{+}_h = \frac{(1 + h)^3 - 1}{h} = 3 + 3h + h^2$, xato $3h + h^2$; teorema bo‘yicha $\frac{f''(\xi)}{2}h = 3\xi h$, $\xi \in [1, 1 + h]$ — mos keladi, $3\xi = 3 + h$. $D^{0}_h = \frac{(1 + h)^3 - (1 - h)^3}{2h} = \frac{6h + 2h^3}{2h} = 3 + h^2$, xato $h^2$; teorema bo‘yicha $\frac{6 + 6}{12}h^2 = h^2$, chunki $f''' = 6$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="float32 uchun eng yaxshi qadam">
+    <p>Bir karra aniqlikda, $\varepsilon = 2^{-23} \approx 1{,}2 \cdot 10^{-7}$, $\lvert f\rvert$ va $M_3$ ni bir tartibida deb hisoblab, markaziy ayirmaning eng yaxshi qadamini va erishiladigan aniqlikni baholang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$h^{0} = \sqrt[3]{3\varepsilon} \approx \sqrt[3]{3{,}6 \cdot 10^{-7}} \approx 7 \cdot 10^{-3}$. Xato $\frac{h^2}{6} + \frac{\varepsilon}{h} \approx 8 \cdot 10^{-6} + 1{,}7 \cdot 10^{-5} \approx 2{,}5 \cdot 10^{-5}$. Shuning uchun float32 da $10^{-4}$ nisbiy xato hali koddagi xatoni bildirmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="koddagi xato qayerda">
+    <p>To‘rt qatlamli tarmoqni tekshirish quyidagini berdi: $W^4, b^4, W^3, b^3$ — $r \sim 10^{-10}$, $W^2, b^2, W^1, b^1$ — $r \sim 0{,}5$. Xatoni qayerdan qidirish kerak? Barcha guruhlar mos kelmaganida-chi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>3- va 4-qatlamlar to‘g‘ri, demak, $\delta^3$ va $\delta^4$ to‘g‘ri hisoblangan, $\delta^2$ esa endi yo‘q. Xato $\delta^3 \to \delta^2$ uzatishda: $(W^3)^{\mathsf T}$ ga yoki $\varphi'(z^2)$ ga ko‘paytirishda. Agar barcha guruhlar mos kelmasa — xato $\delta^4$ da (chiqish xatosi, masalan unutilgan $-y$) yoki yo‘qotishni hisoblashda.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ReLU va dispersiyaning yarmi">
+    <p>Isbotlang: agar $z$ tasodifiy miqdor nolga nisbatan simmetrik bo‘lsa ($z$ va $-z$ bir xil taqsimlangan), u holda $\operatorname{E}[\max(0, z)^2] = \tfrac12\operatorname{E}[z^2]$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$z^2 = \max(0, z)^2 + \max(0, -z)^2$: $z &gt; 0$ da birinchi qo‘shiluvchi, $z &lt; 0$ da — ikkinchisi ishlaydi. Simmetriyadan $\operatorname{E}[\max(0, -z)^2] = \operatorname{E}[\max(0, z)^2]$, shuning uchun $\operatorname{E}[z^2] = 2\operatorname{E}[\max(0, z)^2]$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="chuqur chiziqli tarmoq">
+    <p>Faollashtirishsiz, kengligi $n$ bo‘lgan $K$ ta chiziqli qatlamli tarmoq, $W^l_{ij} \sim N(0, s^2)$ mustaqil. Orqaga bir qatlamda $\operatorname{E}\lVert\delta\rVert^2$ o‘rtacha necha marta o‘zgaradi? Qaysi $s$ da gradiyent so‘nmaydi va portlamaydi? $K = 50$ va $s^2 = 1{,}1/n$ da nima bo‘ladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\delta^l = (W^{l+1})^{\mathsf T}\delta^{l+1}$, koordinata $\delta^l_j = \sum_i W^{l+1}_{ij}\delta^{l+1}_i$; vaznlar mustaqil bo‘lganda $\operatorname{E}[(\delta^l_j)^2] = s^2\operatorname{E}\lVert\delta^{l+1}\rVert^2$, $n$ ta koordinata bo‘yicha esa $\operatorname{E}\lVert\delta^l\rVert^2 = n s^2\, \operatorname{E}\lVert\delta^{l+1}\rVert^2$. Ko‘paytuvchi $ns^2$, muvozanat $s^2 = 1/n$ da. $s^2 = 1{,}1/n$ da orqaga 49 qadamda $\operatorname{E}\lVert\delta\rVert^2$ $1{,}1^{49} \approx 107$ marta o‘sadi (norma — taxminan 10 marta): masshtabdagi hatto 10 % xato ham chuqur tarmoqda sezilarli.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Markaziy ayirma $\frac{f(x + h) - f(x - h)}{2h}$ ning xatosi $\sim h^2$, oldinga ayirmaniki — $\sim h$.</li>
+      <li>Yaxlitlash $\sim \varepsilon\lvert f\rvert/h$ qo‘shadi, shuning uchun eng yaxshi qadam bor: double da markaziy ayirma uchun $\sim \varepsilon^{1/3} \approx 10^{-5}$ va aniqlik $\sim 10^{-10}$.</li>
+      <li>Gradiyent nisbiy xato bo‘yicha solishtiriladi: $10^{-7}$ dan kichik — to‘g‘ri, $10^{-2}$ dan katta — xato; double da, tasodifsiz, sinishlardan uzoqda, barcha parametr guruhlari bo‘yicha tekshiriladi.</li>
+      <li>$\delta$ ni uzatishdagi xato o‘z qatlami va undan pastdagi barcha qatlamlar gradiyentlarini buzadi — qatlamlar bo‘yicha tekshirish qayerdan qidirishni ko‘rsatadi.</li>
+      <li>$\delta^l$ — $D_l (W^{l+1})^{\mathsf T}\cdots$ ko‘paytma: har qatlamda birdan kichik yoki katta ko‘paytuvchi so‘nish yoki portlashni beradi. Ksavye ($1/n$) va Xe (ReLU uchun $2/n$) initsializatsiyasi signal dispersiyasini o‘zgarmas ushlaydi.</li>
+      <li>Softmax va log-sum-exp logitlar maksimumiga siljitib hisoblanadi, yo‘qotish esa $\ln p$ orqali emas, logitlardan.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$h$ ni 10 marta kamaytirganda markaziy ayirma formulasining xatosi o‘zini qanday tutadi?", "options": ["taxminan 100 marta kamayadi", "taxminan 10 marta kamayadi", "o‘zgarmaydi", "10 marta o‘sadi"], "answer": 0, "explain": "Markaziy ayirma formulasining xatosi $\\sim h^2$: Teylor qatorining juft hadlari qisqaradi."},
+  {"q": "Nega $h = 10^{-14}$ da double dagi ayirmali hosila deyarli foydasiz?", "options": ["yaxlitlash xatosi $\\sim \\varepsilon/h$ bir tartibiga yetadi", "Teylor qatori yaqinlashmay qoladi", "funksiya silliqligini yo‘qotadi", "double $10^{-14}$ ni saqlay olmaydi"], "answer": 0, "explain": "Surat — $\\sim \\varepsilon\\lvert f\\rvert$ xatoli yaqin sonlar ayirmasi, $h$ ga bo‘lgandan keyin xato $\\sim \\varepsilon/h \\approx 10^{-2}$."},
+  {"q": "Tekshirish nisbiy xatolarni berdi: $W^3$ — $10^{-10}$, $W^2$ — $0{,}7$, $W^1$ — $0{,}9$. Xato qayerda?", "options": ["$\\delta$ ni 3-qatlamdan 2-qatlamga uzatishda", "$\\delta^3$ chiqish xatosida", "$W^1$ gradiyentida", "to‘g‘ri o‘tishda"], "answer": 0, "explain": "3-qatlam to‘g‘ri, demak, $\\delta^3$ to‘g‘ri; birinchi bo‘lib 2-qatlam mos kelmaydi — demak, xato $\\delta^2$ ni $\\delta^3$ dan hisoblashda."},
+  {"q": "Xe initsializatsiyasi ReLU li va $n$ ta kirishli qatlam uchun vaznlarning qanday dispersiyasini tavsiya qiladi?", "options": ["$2/n$", "$1/n$", "$1$", "$1/n^2$"], "answer": 0, "explain": "ReLU qiymatlarning yarmini nolga aylantiradi, $\\operatorname{E}[a^2] = \\tfrac12\\operatorname{E}[z^2]$, va 2 ko‘paytuvchi buni qoplaydi."},
+  {"q": "Nega softmax da barcha logitlardan $\\max_k z_k$ ayiriladi?", "options": ["eksponentalar to‘lib ketmasligi, natija esa o‘zgarmasligi uchun", "shovqinli ma’lumotlarda ehtimolliklar aniqroq bo‘lishi uchun", "gradiyent $p - y$ ga teng bo‘lishi uchun", "ehtimolliklar yig‘indisi birga teng bo‘lishi uchun"], "answer": 0, "explain": "Logitlarni siljitish softmax ni o‘zgartirmaydi, eng katta eksponenta esa $e^0 = 1$ bo‘ladi."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

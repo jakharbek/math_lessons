@@ -1240,6 +1240,64 @@
         },
       ],
     },
+    {
+      id: 'VIII', title: 'Обратное распространение ошибки',
+      summary: 'Как нейросеть узнаёт градиент по миллионам параметров за один проход назад: вычислительный граф, якобианы, backprop в многослойной сети и проверка градиента.',
+      lessons: [
+        {
+          id: '8.1', status: 'ready', title: 'Вычислительный граф и обратный проход', short: 'Вычислительный граф',
+          subtitle: 'Одна прогонка назад — и все частные производные сразу',
+          summary: 'Функция как граф элементарных действий, прямой проход, местные производные, сопряжённые $\\bar v = \\partial f/\\partial v$, сумма по путям, доказательство корректности и стоимости, прямой и обратный режимы.',
+          minutes: 60, level: 3,
+          objectives: [
+            'разложить функцию на вычислительный граф из элементарных действий и выполнить прямой проход',
+            'вычислить обратным проходом сопряжённые $\\bar v = \\partial f / \\partial v$ всех узлов и объяснить, почему на развилке вклады путей складываются',
+            'доказать, что обратный проход даёт точные частные производные и стоит не больше нескольких прямых проходов',
+            'отличать обратный режим от прямого и выбирать режим по числу входов и выходов',
+          ],
+          keywords: ['обратное распространение', 'backpropagation', 'backprop', 'вычислительный граф', 'сопряжённая переменная', 'обратный проход', 'прямой проход', 'автоматическое дифференцирование', 'reverse mode', 'цепное правило'],
+        },
+        {
+          id: '8.2', status: 'ready', title: 'Якобианы и векторное цепное правило', short: 'Якобианы',
+          subtitle: 'Обратный проход слоя — умножение вектора на транспонированный якобиан',
+          summary: 'Матрица Якоби, цепное правило $J_{g \\circ f} = J_g J_f$, почему произведение якобианов считают слева, произведение «вектор на якобиан», обратный проход линейного слоя и поэлементной функции, пакет объектов и правило форм.',
+          minutes: 55, level: 3,
+          objectives: [
+            'записывать матрицу Якоби функции $\\mathbb{R}^n \\to \\mathbb{R}^m$ и пользоваться приближением $f(x + h) \\approx f(x) + J h$',
+            'доказать цепное правило $J_{g \\circ f} = J_g J_f$ и объяснить, почему обратный проход перемножает якобианы, начиная со строки градиента потерь',
+            'выводить обратный проход линейного слоя $\\bar W = \\bar z\\, x^{\\mathsf T}$, $\\bar x = W^{\\mathsf T} \\bar z$, $\\bar b = \\bar z$ — для одного объекта и для пакета',
+            'проверять формулы правилом форм: градиент по параметру имеет форму самого параметра',
+          ],
+          keywords: ['якобиан', 'матрица Якоби', 'jacobian', 'векторное цепное правило', 'VJP', 'вектор на якобиан', 'линейный слой', 'внешнее произведение', 'обратное распространение', 'backprop'],
+        },
+        {
+          id: '8.3', status: 'ready', title: 'Обратное распространение в нейросети', short: 'Backprop в нейросети',
+          subtitle: 'Четыре уравнения, softmax с перекрёстной энтропией и полный пример на числах',
+          summary: 'Многослойный перцептрон, ошибки слоёв $\\delta^l$, четыре уравнения обратного распространения с доказательством, $\\partial L/\\partial z = p - y$ для softmax и перекрёстной энтропии, сеть 2–2–2 вручную, шаг спуска, обучение на плоскости и векторизованный код.',
+          minutes: 75, level: 4,
+          objectives: [
+            'записывать прямой проход многослойного перцептрона и четыре уравнения обратного распространения для $\\delta^l = \\partial L / \\partial z^l$',
+            'вывести $\\partial L / \\partial z = p - y$ для softmax с перекрёстной энтропией двумя способами: через якобиан softmax и через log-sum-exp',
+            'вручную выполнить прямой и обратный проход сети 2–2–2 и сделать шаг градиентного спуска',
+            'реализовать векторизованный обратный проход для пакета объектов в NumPy',
+          ],
+          keywords: ['обратное распространение', 'backpropagation', 'нейросеть', 'многослойный перцептрон', 'MLP', 'softmax', 'перекрёстная энтропия', 'cross-entropy', 'ReLU', 'дельта', 'градиентный спуск'],
+        },
+        {
+          id: '8.4', status: 'ready', title: 'Проверка градиента и устойчивость', short: 'Проверка градиента',
+          subtitle: 'Как убедиться, что обратный проход посчитан верно, и почему градиенты затухают',
+          summary: 'Центральная разность и её погрешность $Ch^2 + \\varepsilon/h$, оптимальный шаг, относительная ошибка, поиск ошибок в обратном проходе, затухание и взрыв градиентов как произведение якобианов, инициализация Ксавье и Хе, устойчивый softmax.',
+          minutes: 55, level: 4,
+          objectives: [
+            'сравнивать аналитический градиент с центральной разностью по относительной ошибке и выбирать шаг $h$',
+            'объяснить, почему погрешность разностной производной ведёт себя как $C h^2 + \\varepsilon / h$, и найти оптимальный шаг',
+            'находить типичные ошибки обратного прохода по проверке градиента',
+            'объяснить затухание и взрыв градиентов через произведение якобианов и выбрать инициализацию Ксавье или Хе',
+          ],
+          keywords: ['проверка градиента', 'gradient check', 'центральная разность', 'относительная ошибка', 'машинный эпсилон', 'затухающий градиент', 'взрыв градиента', 'vanishing gradient', 'инициализация', 'Xavier', 'He', 'log-sum-exp'],
+        },
+      ],
+    },
   ];
 
   /* ---------------------------------------------------------------------------------
@@ -1258,6 +1316,7 @@
         V: { title: 'Probability and statistics', summary: 'The language of uncertainty: where loss functions come from and why models “trust” data.' },
         VI: { title: 'Optimization', summary: 'How to find the minimum of a function you cannot draw: the gradient, the step and convergence.' },
         VII: { title: 'Algebra after Kulikov', summary: 'A walkthrough of L. Ya. Kulikov’s textbook “Algebra and Number Theory”: relations, operations and algebras — rigorously, with proofs and dozens of examples.' },
+        VIII: { title: 'Backpropagation', summary: 'How a neural network gets the gradient over millions of parameters in one backward pass: the computational graph, Jacobians, backprop in a multilayer network and gradient checking.' },
       },
       lessons: {
         '1.1': { title: 'Numbers and sets', summary: 'Natural, integer, rational and real numbers; intervals and neighborhoods.' },
@@ -1436,6 +1495,54 @@
         '7.1': { title: 'Preface', summary: 'Preface of Kulikov’s textbook: the three parts of the book, the order of chapters and the numbering of references such as “theorem 4.2.6”.' },
         '7.83': { title: 'References', summary: 'The reference list of Kulikov’s textbook: 28 books on logic, linear algebra, algebra and number theory — who wrote them, what they are about and which chapters to read them with.' },
         '7.84': { title: 'Subject index', summary: 'The subject index of Kulikov’s textbook: 441 entries — where each notion stands in the book, how to read the dashes and page ranges, and which references of the index are wrong.' },
+        '8.1': {
+          title: 'The computational graph and the backward pass', short: 'Computational graph',
+          subtitle: 'One sweep backwards — and all partial derivatives at once',
+          summary: 'A function as a graph of elementary operations, the forward pass, local derivatives, adjoints $\\bar v = \\partial f/\\partial v$, the sum over paths, proofs of correctness and cost, forward and reverse modes.',
+          objectives: [
+            'break a function into a computational graph of elementary operations and run the forward pass',
+            'compute the adjoints $\\bar v = \\partial f / \\partial v$ of all nodes by the backward pass and explain why contributions of paths add up at a fork',
+            'prove that the backward pass gives exact partial derivatives and costs no more than a few forward passes',
+            'tell reverse mode from forward mode and choose the mode by the number of inputs and outputs',
+          ],
+          keywords: ['backpropagation', 'backprop', 'computational graph', 'adjoint', 'backward pass', 'forward pass', 'automatic differentiation', 'reverse mode', 'chain rule'],
+        },
+        '8.2': {
+          title: 'Jacobians and the vector chain rule', short: 'Jacobians',
+          subtitle: 'The backward pass of a layer is a vector times the transposed Jacobian',
+          summary: 'The Jacobian matrix, the chain rule $J_{g \\circ f} = J_g J_f$, why the product of Jacobians is evaluated from the left, the vector–Jacobian product, the backward pass of a linear layer and of an elementwise function, a batch of objects and the shape rule.',
+          objectives: [
+            'write the Jacobian matrix of a function $\\mathbb{R}^n \\to \\mathbb{R}^m$ and use the approximation $f(x + h) \\approx f(x) + J h$',
+            'prove the chain rule $J_{g \\circ f} = J_g J_f$ and explain why the backward pass multiplies Jacobians starting from the row of the loss gradient',
+            'derive the backward pass of a linear layer $\\bar W = \\bar z\\, x^{\\mathsf T}$, $\\bar x = W^{\\mathsf T} \\bar z$, $\\bar b = \\bar z$ — for one object and for a batch',
+            'check formulas with the shape rule: the gradient with respect to a parameter has the shape of the parameter itself',
+          ],
+          keywords: ['Jacobian', 'Jacobian matrix', 'vector chain rule', 'VJP', 'vector-Jacobian product', 'linear layer', 'outer product', 'backpropagation', 'backprop'],
+        },
+        '8.3': {
+          title: 'Backpropagation in a neural network', short: 'Backprop in a network',
+          subtitle: 'Four equations, softmax with cross-entropy and a complete example in numbers',
+          summary: 'The multilayer perceptron, layer errors $\\delta^l$, the four backpropagation equations with proofs, $\\partial L/\\partial z = p - y$ for softmax and cross-entropy, a 2–2–2 network by hand, a descent step, training on the plane and vectorized code.',
+          objectives: [
+            'write the forward pass of a multilayer perceptron and the four backpropagation equations for $\\delta^l = \\partial L / \\partial z^l$',
+            'derive $\\partial L / \\partial z = p - y$ for softmax with cross-entropy in two ways: via the softmax Jacobian and via log-sum-exp',
+            'run the forward and backward pass of a 2–2–2 network by hand and take a gradient-descent step',
+            'implement a vectorized backward pass for a batch of objects in NumPy',
+          ],
+          keywords: ['backpropagation', 'neural network', 'multilayer perceptron', 'MLP', 'softmax', 'cross-entropy', 'ReLU', 'delta', 'gradient descent'],
+        },
+        '8.4': {
+          title: 'Gradient checking and stability', short: 'Gradient checking',
+          subtitle: 'How to make sure the backward pass is right, and why gradients vanish',
+          summary: 'The central difference and its error $Ch^2 + \\varepsilon/h$, the optimal step, the relative error, hunting bugs in the backward pass, vanishing and exploding gradients as a product of Jacobians, Xavier and He initialization, a stable softmax.',
+          objectives: [
+            'compare an analytic gradient with the central difference by the relative error and choose the step $h$',
+            'explain why the error of a difference derivative behaves like $C h^2 + \\varepsilon / h$ and find the optimal step',
+            'find typical bugs of a backward pass with a gradient check',
+            'explain vanishing and exploding gradients through the product of Jacobians and choose Xavier or He initialization',
+          ],
+          keywords: ['gradient check', 'central difference', 'relative error', 'machine epsilon', 'vanishing gradient', 'exploding gradient', 'initialization', 'Xavier', 'He', 'log-sum-exp'],
+        },
       },
     },
     uz: {
@@ -1448,6 +1555,7 @@
         V: { title: 'Ehtimollar nazariyasi va statistika', summary: 'Noaniqlik tili: yo‘qotish funksiyalari qayerdan kelib chiqadi va modellar nega ma’lumotlarga «ishonadi».' },
         VI: { title: 'Optimallashtirish', summary: 'Chizib bo‘lmaydigan funksiyaning minimumini qanday topish mumkin: gradiyent, qadam va yaqinlashish.' },
         VII: { title: 'Kulikov bo‘yicha algebra', summary: 'L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi tahlili: munosabatlar, amallar va algebralar — qat’iy, isbotlar va o‘nlab misollar bilan.' },
+        VIII: { title: 'Xatoni teskari tarqatish', summary: 'Neyron tarmoq millionlab parametrlar bo‘yicha gradiyentni bitta teskari o‘tishda qanday topadi: hisoblash grafi, yakobianlar, ko‘p qatlamli tarmoqda backprop va gradiyentni tekshirish.' },
       },
       lessons: {
         '1.1': { title: 'Sonlar va to‘plamlar', summary: 'Natural, butun, ratsional va haqiqiy sonlar; intervallar va atroflar.' },
@@ -1626,6 +1734,54 @@
         '7.1': { title: 'So‘zboshi', summary: 'Kulikov darsligining so‘zboshisi: kitobning uch qismi, boblar tartibi va «4.2.6-teorema» kabi havolalarning raqamlanishi.' },
         '7.83': { title: 'Adabiyotlar', summary: 'Kulikov darsligining adabiyotlar ro‘yxati: mantiq, chiziqli algebra, algebra va sonlar nazariyasi bo‘yicha 28 ta kitob — mualliflari, mazmuni va qaysi boblarga o‘qish kerakligi.' },
         '7.84': { title: 'Predmet ko‘rsatkichi', summary: 'Kulikov darsligining predmet ko‘rsatkichi: 441 ta maqola — har bir tushuncha kitobning qayerida, tire va bet oraliqlarini qanday o‘qish kerak va ko‘rsatkichning qaysi havolalari xato.' },
+        '8.1': {
+          title: 'Hisoblash grafi va teskari o‘tish', short: 'Hisoblash grafi',
+          subtitle: 'Bitta orqaga yurish — va barcha xususiy hosilalar birdaniga',
+          summary: 'Funksiya elementar amallar grafi sifatida, to‘g‘ri o‘tish, mahalliy hosilalar, qo‘shma o‘zgaruvchilar $\\bar v = \\partial f/\\partial v$, yo‘llar bo‘yicha yig‘indi, to‘g‘rilik va narx isboti, to‘g‘ri va teskari rejimlar.',
+          objectives: [
+            'funksiyani elementar amallardan iborat hisoblash grafiga ajratish va to‘g‘ri o‘tishni bajarish',
+            'teskari o‘tish bilan barcha tugunlarning qo‘shmalarini $\\bar v = \\partial f / \\partial v$ hisoblash va tarmoqlanishda yo‘llar hissasi nega qo‘shilishini tushuntirish',
+            'teskari o‘tish aniq xususiy hosilalarni berishini va bir necha to‘g‘ri o‘tishdan qimmat emasligini isbotlash',
+            'teskari rejimni to‘g‘ri rejimdan ajratish va rejimni kirish va chiqishlar soniga qarab tanlash',
+          ],
+          keywords: ['xatoni teskari tarqatish', 'backpropagation', 'backprop', 'hisoblash grafi', 'qo‘shma o‘zgaruvchi', 'teskari o‘tish', 'to‘g‘ri o‘tish', 'avtomatik differensiallash', 'zanjir qoidasi'],
+        },
+        '8.2': {
+          title: 'Yakobianlar va vektor zanjir qoidasi', short: 'Yakobianlar',
+          subtitle: 'Qatlamning teskari o‘tishi — vektorni transponirlangan yakobianga ko‘paytirish',
+          summary: 'Yakobi matritsasi, zanjir qoidasi $J_{g \\circ f} = J_g J_f$, yakobianlar ko‘paytmasi nega chapdan hisoblanadi, «vektor × yakobian» ko‘paytmasi, chiziqli qatlam va elementlab funksiyaning teskari o‘tishi, obyektlar paketi va shakl qoidasi.',
+          objectives: [
+            '$\\mathbb{R}^n \\to \\mathbb{R}^m$ funksiyaning Yakobi matritsasini yozish va $f(x + h) \\approx f(x) + J h$ yaqinlashtirishdan foydalanish',
+            'zanjir qoidasini $J_{g \\circ f} = J_g J_f$ isbotlash va teskari o‘tish yakobianlarni nega yo‘qotish gradiyenti satridan boshlab ko‘paytirishini tushuntirish',
+            'chiziqli qatlamning teskari o‘tishini $\\bar W = \\bar z\\, x^{\\mathsf T}$, $\\bar x = W^{\\mathsf T} \\bar z$, $\\bar b = \\bar z$ — bitta obyekt va paket uchun keltirib chiqarish',
+            'formulalarni shakl qoidasi bilan tekshirish: parametr bo‘yicha gradiyent parametrning o‘zi shaklida bo‘ladi',
+          ],
+          keywords: ['yakobian', 'Yakobi matritsasi', 'jacobian', 'vektor zanjir qoidasi', 'VJP', 'chiziqli qatlam', 'tashqi ko‘paytma', 'xatoni teskari tarqatish', 'backprop'],
+        },
+        '8.3': {
+          title: 'Neyron tarmoqda xatoni teskari tarqatish', short: 'Tarmoqda backprop',
+          subtitle: 'To‘rtta tenglama, kross-entropiyali softmax va sonlarda to‘liq misol',
+          summary: 'Ko‘p qatlamli perseptron, qatlam xatolari $\\delta^l$, teskari tarqatishning to‘rtta tenglamasi isboti bilan, softmax va kross-entropiya uchun $\\partial L/\\partial z = p - y$, 2–2–2 tarmoq qo‘lda, tushish qadami, tekislikda o‘qitish va vektorlashtirilgan kod.',
+          objectives: [
+            'ko‘p qatlamli perseptronning to‘g‘ri o‘tishini va $\\delta^l = \\partial L / \\partial z^l$ uchun teskari tarqatishning to‘rtta tenglamasini yozish',
+            'kross-entropiyali softmax uchun $\\partial L / \\partial z = p - y$ ni ikki usulda keltirib chiqarish: softmax yakobiani va log-sum-exp orqali',
+            '2–2–2 tarmoqning to‘g‘ri va teskari o‘tishini qo‘lda bajarish va gradiyent tushish qadamini qo‘yish',
+            'obyektlar paketi uchun vektorlashtirilgan teskari o‘tishni NumPy da yozish',
+          ],
+          keywords: ['xatoni teskari tarqatish', 'backpropagation', 'neyron tarmoq', 'ko‘p qatlamli perseptron', 'MLP', 'softmax', 'kross-entropiya', 'ReLU', 'delta', 'gradiyent tushish'],
+        },
+        '8.4': {
+          title: 'Gradiyentni tekshirish va barqarorlik', short: 'Gradiyentni tekshirish',
+          subtitle: 'Teskari o‘tish to‘g‘ri hisoblanganiga qanday ishonch hosil qilish va gradiyentlar nega so‘nadi',
+          summary: 'Markaziy ayirma va uning xatoligi $Ch^2 + \\varepsilon/h$, optimal qadam, nisbiy xato, teskari o‘tishdagi xatolarni topish, gradiyentlarning so‘nishi va portlashi yakobianlar ko‘paytmasi sifatida, Ksavye va He boshlang‘ich qiymatlari, barqaror softmax.',
+          objectives: [
+            'analitik gradiyentni markaziy ayirma bilan nisbiy xato bo‘yicha solishtirish va $h$ qadamni tanlash',
+            'ayirmali hosila xatoligi nega $C h^2 + \\varepsilon / h$ kabi o‘zgarishini tushuntirish va optimal qadamni topish',
+            'gradiyentni tekshirish yordamida teskari o‘tishning tipik xatolarini topish',
+            'gradiyentlarning so‘nishi va portlashini yakobianlar ko‘paytmasi orqali tushuntirish va Ksavye yoki He boshlang‘ich qiymatlarini tanlash',
+          ],
+          keywords: ['gradiyentni tekshirish', 'gradient check', 'markaziy ayirma', 'nisbiy xato', 'mashina epsiloni', 'so‘nuvchi gradiyent', 'gradiyent portlashi', 'boshlang‘ich qiymat', 'Xavier', 'He', 'log-sum-exp'],
+        },
       },
     },
   };
