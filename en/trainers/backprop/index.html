@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-trainer="backprop">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: backpropagation — Math, bone by bone</title>
+  <meta name="description" content="Backpropagation practice: forward and backward passes through a computational graph, training a neuron, the gradients of a linear layer and of a two-layer network, gradient checking. The AI writes the problems, the trainer checks every number.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/plot3d.js,../../../assets/js/calc.js,../../../lessons/lesson_8_1/backprop.js,../../../trainers/backprop/bank.js,../../../trainers/backprop/bp.js,../../../trainers/backprop/views.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Backpropagation</h1>
+  <p class="dek rise">Practice for Part VIII. Go through a computational graph forward and backward, compute the adjoints $\bar v = \sum \bar c\,\frac{\partial c}{\partial v}$, train a neuron with the steps $w_{t+1} = w_t + (-\eta\,\frac{\partial L}{\partial w})$, find the gradients of a layer and of a network and check someone else’s gradient with the central difference. The trainer checks every number, and what you solved appears on the graph at once.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Ordering problems</h2>
+    <p>Choose the level and the formats. The request goes to the course’s AI tutor (Claude through claude-server on your computer); before sending you may add wishes or rewrite it completely. The trainer recomputes the numbers of every problem it receives: a problem with an error will not reach you.</p>
+    <div id="bp-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solving</h2>
+    <div id="bp-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: backward pass formulas</h2>
+    <p>The <strong>forward pass</strong> computes the values of the graph’s nodes from the inputs to the output. The <strong>backward pass</strong> goes from the output to the inputs and for each node $v$ finds its adjoint — the partial derivative of the output with respect to this node:</p>
+    <div class="eq nonum">$$\bar f = 1, \qquad \bar v = \frac{\partial f}{\partial v} = \sum_{c\ \text{uses}\ v} \bar c\,\frac{\partial c}{\partial v}.$$</div>
+    <p>If $v$ enters several nodes (a fork), the contributions of all paths are added. The adjoints of the inputs are the gradient of the function.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Node $c$</th><th>Local derivatives</th><th>What it does to $\bar c$</th></tr></thead>
+        <tbody>
+          <tr><td>$a + b$</td><td>$1$ and $1$</td><td>passes it to both inputs unchanged</td></tr>
+          <tr><td>$a \cdot b$</td><td>$b$ and $a$</td><td>gives each input the adjoint times the other input</td></tr>
+          <tr><td>$a^2$</td><td>$2a$</td><td>amplifies it $2a$ times</td></tr>
+          <tr><td>$\max(a, b)$</td><td>$1$ to the larger, $0$ to the smaller</td><td>routes it entirely to the larger input</td></tr>
+          <tr><td>$\max(0, z)$ — ReLU</td><td>$[z &gt; 0]$</td><td>lets it through for $z &gt; 0$, otherwise kills it</td></tr>
+          <tr><td>$\sigma(z)$</td><td>$\sigma(z)\,(1 - \sigma(z))$</td><td>multiplies it by at most $0.25$</td></tr>
+          <tr><td>$\tanh z$</td><td>$1 - \tanh^2 z$</td><td>multiplies it by at most $1$</td></tr>
+          <tr><td>$e^{z}$, $\ln z$</td><td>$e^{z}$ and $\frac{1}{z}$</td><td>multiplies it by the node’s value or by $1/z$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>One neuron</strong>: $z = wx + b$, $a = \varphi(z)$, loss $L$. The neuron’s error is $\delta = \frac{\partial L}{\partial z} = \frac{\partial L}{\partial a}\,\varphi'(z)$, the gradients are $\frac{\partial L}{\partial w} = \delta\,x$, $\frac{\partial L}{\partial b} = \delta$. For $L = \frac12(a - y)^2$ the derivative is $\frac{\partial L}{\partial a} = a - y$; for a sigmoid with cross-entropy $\delta = a - y$. A descent step adds to the parameter a shift with its own sign:</p>
+    <div class="eq nonum">$$w_{t+1} = w_t + \Bigl(-\eta\,\frac{\partial L}{\partial w}\Bigr), \qquad b_{t+1} = b_t + \Bigl(-\eta\,\frac{\partial L}{\partial b}\Bigr).$$</div>
+    <p>A <strong>linear layer</strong> $z = Wx + b$: if $\bar z = \frac{\partial L}{\partial z}$ came from above (or $\bar a$, then $\bar z = \bar a \odot \varphi'(z)$), then</p>
+    <div class="eq nonum">$$\bar W = \bar z\,x^{\mathsf T}, \qquad \bar b = \bar z, \qquad \bar x = W^{\mathsf T}\bar z.$$</div>
+    <p>The shape of $\bar W$ always equals the shape of $W$. A <strong>two-layer network</strong> uses the same formulas twice (the four backpropagation equations):</p>
+    <div class="eq nonum">$$\delta^2 = \frac{\partial L}{\partial z^2}, \qquad \delta^1 = (W^2)^{\mathsf T}\delta^2 \odot \varphi'(z^1), \qquad \frac{\partial L}{\partial W^l} = \delta^l\,(a^{l-1})^{\mathsf T}, \qquad \frac{\partial L}{\partial b^l} = \delta^l.$$</div>
+    <p>For a linear output with $L = \frac12\|z^2 - y\|^2$ the output error is $\delta^2 = z^2 - y$, for softmax with cross-entropy $\delta^2 = p - y$.</p>
+    <p><strong>Gradient check</strong>: the central difference and the relative error</p>
+    <div class="eq nonum">$$\hat g = \frac{f(\theta + h) - f(\theta - h)}{2h}, \qquad r = \frac{|g - \hat g|}{\max(|g|,\ |\hat g|)}.$$</div>
+    <p>The error of the central difference is of order $h^2$: at $h = 0.01$ a correct gradient has $r$ of at most about $10^{-3}$, while a bug in the backward pass gives $r$ of the order of tenths or more. Common bugs are a flipped sign, a contribution at a fork that is assigned instead of added, and a missing local derivative.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are entered as on a calculator: <code>0.25</code> or <code>0,25</code>, <code>-1.5</code>, a fraction <code>1/6</code>, <code>2^10</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. The answer is checked exactly or up to the rounding you wrote: if you rounded to thousandths, the trainer compares to thousandths. And in the next boxes it accepts a number computed from your rounded value — the rounding error does not drag on.</p>
+    <p>Instead of a number you may type an expression in names. Above the boxes of a step there is the line “Names for the answer”: the numbers of the statement, of previous steps and of the boxes above, for example <code>x</code>, <code>w0</code>, <code>eta</code> (or <code>η</code>), <code>abar</code> for $\bar a$, <code>dfda</code> for $\frac{\partial f}{\partial a}$, <code>d0</code> for $\delta_0$, <code>W2_11</code> for $W^2_{11}$. Type <code>abar*dadx + bbar*dbdx</code> or <code>w0 + (-eta*gw0)</code> — the trainer substitutes the numbers, shows the substitution and the result at once and checks it. The calculator icon in a box (or Alt+E) opens the formula editor — a keyboard, drafts, the value at these numbers. The problem statement stays pinned under the header while you scroll through the solution: a click on it (or Alt+U) expands it fully, the pin turns pinning off.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>Five formats</strong>, as in the lessons of Part VIII: a computational graph; training a neuron; a linear layer; a two-layer network; a gradient check. The level sets the structure: from sums and products of integers to a network with softmax and finding the bug in someone else’s backward pass.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers.</strong> The AI sends a graph, a neuron, a layer or a network and its own answers; the trainer does the forward and backward pass itself, compares them with the AI’s answers, and a problem with an error is sent back for fixing or dropped.</li>
+      <li><strong>Solving goes step by step.</strong> In the “Step by step” mode you find every intermediate number: the local derivatives on the edges, $\varphi'(z)$, the parameter shifts; in the “Compact” mode only the values, adjoints, gradients and new parameters. The trainer recognises typical mistakes: only one of two paths counted, a forgotten derivative of the activation, a flipped sign, $W\bar z$ instead of $W^{\mathsf T}\bar z$, a step along the gradient instead of against it. If a number is wrong and the mistake is not recognised, the trainer tells you what to check and where the number comes from — without naming it.</li>
+      <li><strong>The figure shows what you have already computed:</strong> the graph with values and adjoints, the diagram of a layer or a network, a slice of the function with a tangent whose slope is the derivative you found, the training path on the level curves and on the surface, the matrix $\bar W = \bar z\,x^{\mathsf T}$. Each solved step can be replayed with its explanation.</li>
+      <li><strong>Hints grow gradually:</strong> first what to do, then the same formula with the problem’s numbers, but without the result. Every problem starts with a “How to solve” note linked to the lesson section, and the review of a solved step explains what the numbers mean. Without hints and shown answers a problem earns three stars. The tutor sees the problem and your numbers and helps with one next step.</li>
+      <li><strong>Every box has three icons.</strong> “?” opens its reference: what the number is, the formula, how to compute it, a worked example and the expression in this problem’s names. The chat icon asks the tutor about this very box, the eye shows the answer of this box only. A shown step answer can be cleared with “Solve it myself”.</li>
+      <li><strong>Training can go on:</strong> for a neuron and a network the “Create the next step” button adds one more training step — a backward pass, the parameter shift and the forward pass after it. It is checked the same way and does not affect the stars.</li>
+      <li><strong>Without the AI server</strong> the built-in set of 27 checked problems of three levels works.</li>
+      <li>Problems and your progress are stored only in your browser.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

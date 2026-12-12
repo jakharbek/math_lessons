@@ -50,6 +50,14 @@
     max: { f: (a, b) => Math.max(a, b), d: (a, b) => (a >= b ? [1, 0] : [0, 1]), show: (a, b) => 'max(' + a + ', ' + b + ')', dt: (a, b) => ['[' + a + ' ≥ ' + b + ']', '[' + b + ' > ' + a + ']'] },
     exp: { f: Math.exp, d: (a) => [Math.exp(a)], show: (a) => 'e^' + a, dt: (a) => ['e^' + a] },
     sin: { f: Math.sin, d: (a) => [Math.cos(a)], show: (a) => 'sin ' + a, dt: (a) => ['cos ' + a] },
+    // для тренажёра обратного распространения (trainers/backprop): деление, логарифм, косинус, логистические потери
+    cos: { f: Math.cos, d: (a) => [-Math.sin(a)], show: (a) => 'cos ' + a, dt: (a) => ['−sin ' + a] },
+    div: { f: (a, b) => a / b, d: (a, b) => [1 / b, -a / (b * b)], show: (a, b) => a + ' / ' + b, dt: (a, b) => ['1/' + b, '−' + a + '/' + b + '²'] },
+    ln: { f: Math.log, d: (a) => [1 / a], show: (a) => 'ln ' + a, dt: (a) => ['1/' + a] },
+    bce: {
+      f: (a, y) => -(y * Math.log(a) + (1 - y) * Math.log(1 - a)), d: (a, y) => [(a - y) / (a * (1 - a)), Math.log((1 - a) / a)],
+      show: (a, y) => 'BCE(' + a + ', ' + y + ')', dt: (a, y) => ['(' + a + ' − ' + y + ')/(' + a + '(1 − ' + a + '))', 'ln((1 − ' + a + ')/' + a + ')'],
+    },
   };
   /** Примеры урока 8.1: входы (значение и диапазон ползунка) и узлы [имя, действие, входы] в порядке вычисления. */
   const GRAPHS = {
@@ -570,6 +578,9 @@
       const vert = place(G, W);
       svg.replaceChildren();
       const labels = [];
+      const placed = [];
+      const VW = +String(svg.getAttribute('viewBox') || '').split(' ')[2] || W; // ширина рисунка в единицах viewBox
+      for (const n of G.nodes) placed.push({ x0: n.X - 2, x1: n.X + n.W + 2, y0: n.Y - 2, y1: n.Y + n.H + 2 }); // подпись не ложится на узел
       for (const n of G.nodes) {
         n.in.forEach((id, k) => {
           const a = G.by[id];
@@ -607,12 +618,35 @@
             const num = fmt(n.local[k], 3);
             // символьная запись — только короткая («= x = 2»); полная формула есть в журнале под графом
             const l2 = '= ' + (lt === num || lt.length > 2 ? num : lt + ' = ' + num);
-            const left = vert && mx < n.X + n.W / 2 - 4;
-            const lx = vert ? mx + (left ? -6 : 6) : mx;
-            const ly = vert ? my - 4 : my - 22;
+            let left = vert && mx < n.X + n.W / 2 - 4;
+            // подписи пересекающихся рёбер не должны ложиться друг на друга: пробуем другую сторону ребра и сдвиги по
+            // высоте; если свободного места нет — первое место в пределах рисунка
+            const lc = l1 + ' = ' + num; // в одну строку — когда двум строкам не хватает места (рёбра пересекаются)
+            const wdOf = (one) => 6.4 * (one ? lc.length : Math.max(l1.length, l2.length));
+            const box = (x, y, lf, one) => {
+              const wd = wdOf(one);
+              const x0 = vert ? (lf ? x - wd : x) : x - wd / 2;
+              return { x0: x0 - 6, x1: x0 + wd + 6, y0: y - (one ? 12 : 14), y1: y + (one ? 5 : 19) };
+            };
+            const free = (q) => !placed.some((b) => q.x0 < b.x1 && q.x1 > b.x0 && q.y0 < b.y1 && q.y1 > b.y0);
+            const inside = (q) => q.x0 >= -2 && q.x1 <= VW + 2;
+            const base = vert ? my - 4 : my - 22;
+            const cands = [];
+            for (const one of [false, true]) {
+              for (const dy of one ? [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40] : [0, -17, 17, -34, 34, -51, 51]) {
+                if (vert) for (const lf of [left, !left]) cands.push([lf ? mx - 6 : mx + 6, base + dy, lf, one]);
+                else for (const dx of [0, wdOf(one) * 0.5 + 8, -(wdOf(one) * 0.5 + 8)]) cands.push([mx + dx, base + dy + (one ? 8 : 0), false, one]);
+              }
+            }
+            const ok = (c) => inside(box(...c));
+            const pick = cands.find((c) => ok(c) && free(box(...c))) || cands.find(ok) || cands[0];
+            const [lx, ly, lf, one] = pick;
+            left = lf;
+            placed.push(box(lx, ly, lf, one));
             const t = S('text', { class: 'glabel' + (kind === 'fwd' ? ' acc' : ''), x: r2(lx), y: r2(ly) });
             t.style.textAnchor = vert ? (left ? 'end' : 'start') : 'middle';
-            t.append(S('tspan', { x: r2(lx), dy: 0 }, l1), S('tspan', { x: r2(lx), dy: 13 }, l2));
+            if (one) t.append(S('tspan', { x: r2(lx), dy: 0 }, lc));
+            else t.append(S('tspan', { x: r2(lx), dy: 0 }, l1), S('tspan', { x: r2(lx), dy: 13 }, l2));
             svg.appendChild(t);
           });
         });
