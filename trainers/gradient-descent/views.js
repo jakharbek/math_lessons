@@ -117,8 +117,10 @@
     const ok = (p.st && p.st.ok) || {};
     const is = (k) => ok[k] === 1 || ok[k] === 2;
     const pr = P().progress(p, mode);
+    // шаги спуска: по условию и добавленные учеником («Создать следующий шаг»)
+    const total = P().totalSteps(p);
     let its = 0;
-    while (its < (p.T || 0) && is('it' + its)) its++;
+    while (its < total && is('it' + its)) its++;
     const D = P().data(p);
     let trials = 0;
     if (p.kind === 'armijo' && D && D.arm) {
@@ -126,7 +128,9 @@
       else while (trials < D.arm.trials.length && is('tr' + trials)) trials++;
     }
     return {
-      its, trials, done: pr.done,
+      its, trials, done: pr.done, total,
+      // «что было бы дальше» (пунктир, точки после шагов) — только когда пройдены и добавленные шаги: иначе это подсказка
+      preview: pr.done && its >= total,
       verdict: is('verdict') || pr.done, curv: is('curv') || pr.done, thr: is('thr') || pr.done, q: is('q') || pr.done,
       count: is('count') || pr.done, ag: is('ag') || pr.done, acc: is('acc') || pr.done,
     };
@@ -136,7 +140,7 @@
   function keyPoints(p) {
     const D = P().data(p);
     const pts = [p.x0.slice()];
-    if (D.run) D.run.X.slice(0, p.kind === 'rate' ? 14 : (p.T || 0) + 1).forEach((x) => pts.push(x));
+    if (D.run) D.run.X.slice(0, p.kind === 'rate' ? 14 : P().totalSteps(p) + 1).forEach((x) => pts.push(x));
     if (D.long && D.verdict !== 'diverge' && p.kind !== 'rate') D.long.X.slice(0, 12).forEach((x) => pts.push(x));
     if (D.quad && D.quad.xstar) pts.push(D.quad.xstar);
     if (D.arm) D.arm.trials.forEach((t) => pts.push(t.P));
@@ -521,8 +525,8 @@
       const h = Math.round(W * (narrow ? 0.5 : 0.3));
       if (p.kind === 'steps' || p.kind === 'momentum') {
         sideTitle.textContent = L.side.f;
-        const T = Math.max(p.T || 1, 1);
-        const N = op.done ? Math.min(D.long.X.length - 1, T + 8) : T;
+        const T = Math.max(op.total || 1, 1);
+        const N = op.preview ? Math.min(D.long.X.length - 1, T + 8) : T;
         const fs = D.long.Fv.slice(0, N + 1).filter(finite);
         let lo = Math.min(...fs);
         let hi = Math.max(...fs);
@@ -725,8 +729,8 @@
       if (p.kind === 'steps' || p.kind === 'momentum') {
         const { t, e } = itFrame();
         const R = D.run;
-        if (op.done && D.verdict !== 'diverge') {
-          const X = D.long.X.slice(p.T, 14).filter((x) => x.every((v) => Math.abs(v) < 1e6));
+        if (op.preview && D.verdict !== 'diverge') {
+          const X = D.long.X.slice(op.total, Math.max(14, op.total + 6)).filter((x) => x.every((v) => Math.abs(v) < 1e6));
           if (X.length > 1) pl.path(X, 'curve faint dash');
         }
         for (let k = 0; k < t; k++) {
@@ -989,13 +993,15 @@
           pl.path(pts, 'curve teal dash thin');
         }
         const { t, e } = itFrame();
-        const done = op.done;
+        const done = op.preview;
+        const TT = op.total || 0;
         const last = done ? pl.N : t + (e >= 0.999 ? 1 : 0);
         const pts = [];
-        for (let k = 0; k <= Math.max(0, last); k++) pts.push([k, R.Fv[k]]);
-        if (pts.length > 1) pl.path(pts.slice(0, (p.T || 0) + 1), 'curve accent');
-        if (done && pts.length > (p.T || 0) + 1) pl.path(pts.slice(p.T || 0), 'curve faint dash');
-        pts.forEach((q, k) => pl.dot(q[0], q[1], k === 0 ? '' : k <= (p.T || 0) ? 'accent' : 'small', k <= (p.T || 0) ? 4.5 : 3));
+        const FV = done ? D.long.Fv : R.Fv;
+        for (let k = 0; k <= Math.max(0, last); k++) if (finite(FV[k])) pts.push([k, FV[k]]);
+        if (pts.length > 1) pl.path(pts.slice(0, TT + 1), 'curve accent');
+        if (done && pts.length > TT + 1) pl.path(pts.slice(TT), 'curve faint dash');
+        pts.forEach((q, k) => pl.dot(q[0], q[1], k === 0 ? '' : k <= TT ? 'accent' : 'small', k <= TT ? 4.5 : 3));
       } else if (p.kind === 'rate') {
         if (!op.curv) {
           sideWait.hidden = false;
@@ -1113,7 +1119,7 @@
         op = opened(p, mode);
         const st = stagesOf(p, op, lang);
         setSt(st);
-        if (op.done !== before.done && (p.kind === 'steps' || p.kind === 'momentum')) buildSide();
+        if ((op.done !== before.done || op.preview !== before.preview) && (p.kind === 'steps' || p.kind === 'momentum')) buildSide();
         syncWhatIf();
         const sk = p.kind === 'rate' && key === 'verdict' ? 'run' : key;
         if (st.some((s) => s.key === sk) && !reduceMotion()) tl.playFrom(sk);

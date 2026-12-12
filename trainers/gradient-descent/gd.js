@@ -500,8 +500,38 @@
    * Данные задачи: все числа считает тренажёр
    * ================================================================================= */
   const CACHE = typeof WeakMap === 'function' ? new WeakMap() : null;
+  /** Шагов спуска сверх условия, которые добавил ученик («Добавить следующий шаг»): st.more, 0…MORE_MAX. */
+  const MORE_MAX = 20;
+  const MORE_BOUND = 1e4;
+  function moreOf(p) {
+    if (!p || !(p.kind === 'steps' || p.kind === 'momentum')) return 0;
+    const v = Math.floor(Number(p.st && p.st.more) || 0);
+    return Math.max(0, Math.min(MORE_MAX, v));
+  }
+  /** Всего шагов спуска: по условию и добавленных. */
+  const totalSteps = (p) => (p.T || 0) + moreOf(p);
+  /** Можно ли добавить ещё шаг: формат с шагами, не больше MORE_MAX, следующая точка — конечное «разумное» число. */
+  function canMore(p) {
+    if (!(p.kind === 'steps' || p.kind === 'momentum')) return false;
+    if (moreOf(p) >= MORE_MAX) return false;
+    const D = data(p);
+    if (!D || !D.long) return false;
+    const t = totalSteps(p) + 1;
+    const X = D.long.X[t];
+    const G = D.long.G[t - 1];
+    return !!X && X.every((v) => finite(v) && Math.abs(v) < MORE_BOUND) && finite(D.long.Fv[t]) && Math.abs(D.long.Fv[t]) < MORE_BOUND * MORE_BOUND
+      && !!G && G.every((v) => finite(v) && Math.abs(v) < MORE_BOUND);
+  }
   function data(p) {
-    if (CACHE && CACHE.has(p)) return CACHE.get(p);
+    if (CACHE && CACHE.has(p)) {
+      const C = CACHE.get(p);
+      // ученик добавил или убрал шаг: пересчитать путь на месте (рисунок держит этот же объект)
+      if (C.run && C.more !== moreOf(p)) {
+        C.more = moreOf(p);
+        C.run = iterate(C.F, { method: C.method, eta: C.eta, beta: C.beta, x0: p.x0, T: (p.T || 0) + C.more });
+      }
+      return C;
+    }
     const F = compileFn(p.fn);
     if (!F.ok) return null;
     const D = { F, n: F.n, quad: quadInfo(F) };
@@ -517,7 +547,8 @@
       D.eta = eta;
       D.beta = beta;
       D.method = p.kind === 'steps' ? 'gd' : p.method;
-      D.run = iterate(F, { method: D.method, eta, beta, x0: p.x0, T: p.T });
+      D.more = moreOf(p);
+      D.run = iterate(F, { method: D.method, eta, beta, x0: p.x0, T: p.T + D.more });
       if (p.verdict) D.verdict = classify(F, { method: D.method, eta, beta, x0: p.x0 });
       D.long = iterate(F, { method: D.method, eta, beta, x0: p.x0, T: 40 });
     } else if (p.kind === 'rate') {
@@ -578,7 +609,8 @@
     if (kind === 'steps' || kind === 'momentum') {
       const R = D.run;
       const m = D.method;
-      for (let t = 0; t < p.T; t++) {
+      const extra = [];
+      for (let t = 0; t < p.T + D.more; t++) {
         const fields = [];
         if (m === 'nag') {
           N.a.forEach((v, i) => fields.push(fld('y' + t + '_' + i, 'y', N.one ? N.tl(t) : '\\tilde ' + N.co(i, t), R.Y[t][i], { t, i, guided: true })));
@@ -590,9 +622,12 @@
         }
         N.a.forEach((v, i) => fields.push(fld('x' + t + '_' + i, 'x', N.co(i, t + 1), R.X[t + 1][i], { t, i })));
         fields.push(fld('f' + t, 'f', N.F + '(' + N.pt(t + 1) + ')', R.Fv[t + 1], { t }));
-        out.push({ key: 'it' + t, title: L.stepIt(t), t, fields });
+        // шаги сверх условия — после всех шагов задачи (и после «Что будет дальше?»), по желанию ученика
+        if (t < p.T) out.push({ key: 'it' + t, title: L.stepIt(t), t, fields });
+        else extra.push({ key: 'it' + t, title: L.stepIt(t), t, fields, extra: true });
       }
       if (p.verdict && D.verdict) out.push({ key: 'verdict', title: L.stepVerdict, fields: [fld('verdict', 'verdict', '', D.verdict, { type: 'choice', options: VERDICTS })] });
+      out.push(...extra);
     } else if (kind === 'rate') {
       const r = D.r;
       const one = D.n === 1;
@@ -2245,10 +2280,17 @@
   }
   /** Сводка: {keys, n, solved, done, shown, started, hints, wrong, next} — по шагам режима mode. */
   function progress(p, mode = 'guided') {
-    const keys = plan(p, mode, 'ru').map((s) => s.key);
+    const all = plan(p, mode, 'ru');
+    // добавленные шаги (extra) — по желанию: на «решено» и звёзды не влияют
+    const req = all.filter((s) => !s.extra);
+    const ext = all.filter((s) => s.extra);
+    const keys = req.map((s) => s.key);
+    const fkeys = new Set();
+    req.forEach((s) => s.fields.forEach((f) => fkeys.add(f.key)));
     const st = p.st || {};
     const ok = st.ok || {};
     const inp = st.in || {};
+    const isDone = (k) => ok[k] === 1 || ok[k] === 2;
     const solvedAll = keys.length > 0 && keys.every((k) => ok[k] === 1 || ok[k] === 2);
     return {
       keys,
@@ -2257,12 +2299,14 @@
       done: solvedAll,
       shown: keys.some((k) => ok[k] === 2),
       // подсмотрено: ответ шага показали, а потом шаг решали заново («Решить самому»), или показали ответ одного поля
-      peeked: keys.some((k) => (st.seen || {})[k]) || Object.keys(st.fs || {}).some((k) => st.fs[k]),
+      peeked: keys.some((k) => (st.seen || {})[k]) || Object.keys(st.fs || {}).some((k) => st.fs[k] && fkeys.has(k)),
       started: keys.some((k) => ok[k]) || Object.keys(inp).some((k) => String(inp[k] || '').trim()),
       hints: Object.keys(st.h || {}).filter((k) => keys.includes(k) && st.h[k] > 0).length,
       wrong: Math.max(0, Math.floor(Number(st.w) || 0)),
-      next: keys.find((k) => !(ok[k] === 1 || ok[k] === 2)) || null,
+      next: keys.find((k) => !isDone(k)) || (ext.find((s) => !isDone(s.key)) || {}).key || null,
       count: keys.filter((k) => ok[k] === 1 || ok[k] === 2).length,
+      // добавленные шаги: сколько, сколько решено самим, сколько пройдено (решено или показано)
+      more: { n: ext.length, solved: ext.filter((s) => ok[s.key] === 1).length, count: ext.filter((s) => isDone(s.key)).length, keys: ext.map((s) => s.key) },
     };
   }
   /** Звёзды за задачу: 3 минус подсказки, показанные (или подсмотренные) ответы и три и больше ошибок. */
@@ -2471,11 +2515,16 @@
   function summaryRows(p, extra = 5) {
     const D = data(p);
     if (!D || !D.long) return [];
-    const T = Math.min(D.long.X.length - 1, (p.T || 0) + extra);
+    // добавленные шаги: в таблице — только пройденные; пока есть непройденный, «что было бы дальше» не показываем
+    const ok = (p.st && p.st.ok) || {};
+    const total = totalSteps(p);
+    let open = p.T || 0;
+    while (open < total && (ok['it' + open] === 1 || ok['it' + open] === 2)) open++;
+    const T = open < total ? open : Math.min(D.long.X.length - 1, total + extra);
     const rows = [];
     for (let t = 0; t <= T; t++) {
       const P = D.long.X[t];
-      rows.push({ t, P, f: D.long.Fv[t], g: Math.sqrt(norm2(D.F.g(P))), mine: t <= (p.T || 0) });
+      rows.push({ t, P, f: D.long.Fv[t], g: Math.sqrt(norm2(D.F.g(P))), mine: t <= total, extra: t > (p.T || 0) && t <= total });
     }
     return rows;
   }
@@ -2483,7 +2532,7 @@
   const pure = {
     ID, KINDS, VERDICTS, ASKS, MODES, STR, WRONG, TX, HINT, VERR, SYSTEM, SCHEMA, REQ, DEFAULT_ORDER,
     num, ntex, exactTex, fracOf, ptex, ptxt, eigSym, solve, compileFn, quadInfo, iterate, classify, theory, qOf, stepsTo, armijoRun,
-    data, plan, hasModes, near, parseNum, decimals, check, checkExpr, whyWrong, carried, statement, stepIntro, hints, explain, names,
+    data, plan, hasModes, MORE_MAX, moreOf, totalSteps, canMore, near, parseNum, decimals, check, checkExpr, whyWrong, carried, statement, stepIntro, hints, explain, names,
     NUDGE, HINT2, MEAN, HOWTO, CTXS, nudge, meaning, howto, gfTex, context, evalField, evalTex, evalMessage, nameOf, literalDecimals,
     FHELP, helpKey, exprFor, fieldHelp,
     validate, bankProblems, stOf, progress, starsFor, statusOf, buildRequest, messagesFor, parseJson, rawOf, contextText, summaryRows, rangesOf,

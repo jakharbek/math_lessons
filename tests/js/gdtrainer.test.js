@@ -695,3 +695,105 @@ test('«Решить самому» и ответ одного поля: зве�
   q.st.ok.it2 = 2;
   assert.equal(G.starsFor(q), 2);
 });
+
+test('шаги сверх условия: «Создать следующий шаг» — те же числа, проверка и запись через имена; на звёзды не влияют', () => {
+  let n = 0;
+  for (const p0 of G.bankProblems('ru').filter((x) => x.kind === 'steps' || x.kind === 'momentum')) {
+    for (const mode of ['guided', 'free']) {
+      const p = Object.assign({}, p0, { st: null });
+      const st = G.stOf(p);
+      const base = G.plan(p, mode, 'ru').map((s) => s.key);
+      assert.equal(G.totalSteps(p), p.T);
+      // добавляем, пока можно (у расходящегося спуска — пока числа разумны)
+      let k = 0;
+      while (G.canMore(p) && k < 4) {
+        st.more = (st.more || 0) + 1;
+        k++;
+      }
+      if (p.key === 'blowup') assert.ok(k >= 1, 'blowup: хотя бы один шаг можно добавить');
+      else assert.equal(k, 4, p.key);
+      assert.equal(G.moreOf(p), k);
+      assert.equal(G.totalSteps(p), p.T + k);
+      const steps = G.plan(p, mode, 'ru');
+      // шаги условия — те же и в том же порядке, добавленные — после них, с номерами T, T+1, …
+      assert.deepEqual(steps.filter((s) => !s.extra).map((s) => s.key), base);
+      const ext = steps.filter((s) => s.extra);
+      assert.deepEqual(ext.map((s) => s.key), Array.from({ length: k }, (_, i) => 'it' + (p.T + i)));
+      assert.deepEqual(steps.slice(-k).map((s) => s.key), ext.map((s) => s.key));
+      // числа добавленных шагов — продолжение того же спуска (D.long)
+      const D = G.data(p);
+      for (const s of ext) for (const f of s.fields) if (f.role === 'x') assert.ok(close(f.value, D.long.X[s.t + 1][f.i]), p.key + ' ' + f.key);
+      // решаем всё: шаги условия — эталоном, добавленные — записью через имена
+      let pr = null;
+      for (const step of steps) {
+        if (step.extra) {
+          pr = G.progress(p, mode);
+          assert.equal(pr.done, true, p.key + ': задача решена до добавленных шагов');
+          assert.equal(pr.next, step.key, p.key + ': следующий — добавленный шаг');
+        }
+        const inputs = step.extra && !step.fields.some((f) => f.type !== 'num') ? exprInputs(p, step, mode) : answers(p, step);
+        const r = G.check(p, step.key, inputs, 'ru', mode, st);
+        assert.ok(r.ok, p.key + ' ' + mode + ' ' + step.key + ' ' + JSON.stringify(r.fields));
+        Object.assign(st.in, inputs);
+        // добавленный шаг подсматриваем и берём подсказку — звёзды не меняются
+        if (step.extra) {
+          st.h[step.key] = 2;
+          st.fs = Object.assign(st.fs || {}, { [step.fields[0].key]: 1 });
+          st.ok[step.key] = 2;
+        } else st.ok[step.key] = 1;
+        n++;
+      }
+      pr = G.progress(p, mode);
+      assert.equal(G.starsFor(p, mode), 3, p.key);
+      assert.equal(pr.solved, true);
+      assert.deepEqual([pr.more.n, pr.more.count, pr.more.solved], [k, k, 0]);
+      assert.equal(pr.next, null);
+    }
+  }
+  assert.ok(n > 80);
+});
+
+test('шаги сверх условия: таблица и рисунок не подсказывают ответ непройденного шага; путь пересчитывается', () => {
+  const p = bank('shifted');
+  const st = G.stOf(p);
+  for (const s of G.plan(p, 'guided', 'ru')) st.ok[s.key] = 1;
+  const runLen = G.data(p).run.X.length;
+  assert.equal(runLen, p.T + 1);
+  assert.equal(G.summaryRows(p, 5).length, p.T + 6);
+  st.more = 2;
+  // тот же объект данных (рисунок держит его), путь длиннее
+  assert.equal(G.data(p).run.X.length, p.T + 3);
+  let rows = G.summaryRows(p, 5);
+  assert.equal(rows.length, p.T + 1, 'пока добавленный шаг не пройден — без «что было бы дальше»');
+  assert.equal(V.opened(p, 'guided').preview, false);
+  st.ok['it' + p.T] = 1;
+  rows = G.summaryRows(p, 5);
+  assert.equal(rows.length, p.T + 2);
+  assert.equal(rows[p.T + 1].extra, true);
+  st.ok['it' + (p.T + 1)] = 1;
+  rows = G.summaryRows(p, 5);
+  assert.equal(rows.length, p.T + 2 + 1 + 5);
+  assert.deepEqual(rows.filter((r) => r.extra).map((r) => r.t), [p.T + 1, p.T + 2]);
+  const op = V.opened(p, 'guided');
+  assert.deepEqual([op.its, op.total, op.preview], [p.T + 2, p.T + 2, true]);
+  // у других форматов шагов сверх условия нет
+  for (const key of ['rate1d', 'armijo-1d']) {
+    const q = bank(key);
+    G.stOf(q).more = 3;
+    assert.equal(G.moreOf(q), 0);
+    assert.equal(G.canMore(q), false);
+    assert.ok(!G.plan(q, 'guided', 'ru').some((s) => s.extra));
+  }
+  // расходящийся спуск: шаги можно добавлять, пока числа не уходят за 10⁴
+  const b = Object.assign(bank('blowup'), { eta: 1.5 });
+  const sb = G.stOf(b);
+  while (G.canMore(b)) sb.more = (sb.more || 0) + 1;
+  const last = G.data(b).run.X[G.totalSteps(b)];
+  assert.ok(Math.abs(last[0]) < 1e4);
+  assert.ok(G.moreOf(b) < G.MORE_MAX);
+  // предел — MORE_MAX
+  const s = bank('parabola');
+  G.stOf(s).more = 999;
+  assert.equal(G.moreOf(s), G.MORE_MAX);
+  assert.equal(G.canMore(s), false);
+});
