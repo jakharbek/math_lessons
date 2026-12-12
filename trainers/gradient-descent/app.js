@@ -138,8 +138,39 @@
       allDone: 'Ro‘yxatdagi barcha masalalar yechildi. Yangilarini buyurtma qiling.',
     },
   };
-  const T = UI[lang] || UI.ru;
+  /** Тексты закреплённого условия, имён в ответе и редактора формулы. */
+  const UI2 = {
+    ru: {
+      pinBar: (n) => 'Условие задачи ' + n, pinLabel: 'Условие', pinShow: 'Показать условие целиком (Alt+U)', pinHide: 'Свернуть условие (Alt+U)',
+      pinGo: 'Вернуться к условию', pinOn: 'Закреплять условие при прокрутке', pinOff: 'Не закреплять условие при прокрутке',
+      pinOffToast: 'Условие больше не закрепляется. Включить снова — значок булавки под условием.', pinOnToast: 'Условие будет закреплено вверху, пока вы прокручиваете задачу.',
+      ctxTitle: 'Имена для ответа', ctxHelp: 'Пишите в поле выражение через эти имена — тренажёр подставит числа и посчитает. Щелчок вставляет имя в поле.',
+      ctxNone: 'ещё нет числа', ctxIns: (n) => 'Вставить ' + n,
+      calcOpen: 'Редактор формулы: калькулятор, черновики, значение (Alt+E)', exCalc: 'Разобрать функцию задачи в редакторе формулы', calcLabel: (l) => 'Поле: ' + l,
+      keysHint: 'Enter — проверить шаг, Alt+E — редактор формулы, Alt+H — подсказка, Alt+U — условие, Alt+, и Alt+. — соседняя задача.',
+    },
+    en: {
+      pinBar: (n) => 'Problem ' + n + ' statement', pinLabel: 'Statement', pinShow: 'Show the full statement (Alt+U)', pinHide: 'Collapse the statement (Alt+U)',
+      pinGo: 'Back to the statement', pinOn: 'Keep the statement pinned while scrolling', pinOff: 'Stop pinning the statement while scrolling',
+      pinOffToast: 'The statement is no longer pinned. To turn it back on, use the pin icon under the statement.', pinOnToast: 'The statement will stay pinned at the top while you scroll through the problem.',
+      ctxTitle: 'Names for the answer', ctxHelp: 'Type an expression in these names — the trainer substitutes the numbers and computes it. A click inserts the name into the box.',
+      ctxNone: 'no number yet', ctxIns: (n) => 'Insert ' + n,
+      calcOpen: 'Formula editor: calculator, drafts, value (Alt+E)', exCalc: 'Take the problem’s function apart in the formula editor', calcLabel: (l) => 'Box: ' + l,
+      keysHint: 'Enter — check the step, Alt+E — formula editor, Alt+H — hint, Alt+U — statement, Alt+, and Alt+. — neighbouring problem.',
+    },
+    uz: {
+      pinBar: (n) => n + '-masala sharti', pinLabel: 'Shart', pinShow: 'Shartni to‘liq ko‘rsatish (Alt+U)', pinHide: 'Shartni yig‘ish (Alt+U)',
+      pinGo: 'Shartga qaytish', pinOn: 'Aylantirganda shartni tepada mahkamlash', pinOff: 'Aylantirganda shartni mahkamlamaslik',
+      pinOffToast: 'Shart endi mahkamlanmaydi. Qayta yoqish — shart ostidagi to‘g‘nog‘ich belgisi.', pinOnToast: 'Masalani aylantirayotganingizda shart tepada turadi.',
+      ctxTitle: 'Javob uchun nomlar', ctxHelp: 'Maydonga shu nomlar orqali ifoda yozing — mashq sonlarni qo‘yib hisoblaydi. Bosilsa, nom maydonga qo‘yiladi.',
+      ctxNone: 'hali son yo‘q', ctxIns: (n) => n + ' ni qo‘yish',
+      calcOpen: 'Formula muharriri: kalkulyator, qoralamalar, qiymat (Alt+E)', exCalc: 'Masala funksiyasini formula muharririda tahlil qilish', calcLabel: (l) => 'Maydon: ' + l,
+      keysHint: 'Enter — qadamni tekshirish, Alt+E — formula muharriri, Alt+H — maslahat, Alt+U — shart, Alt+, va Alt+. — qo‘shni masala.',
+    },
+  };
+  const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru);
   const L = G.STR[lang] || G.STR.ru;
+  const DEC = lang === 'en' ? '.' : ',';
 
   /* ================================ хранение ================================ */
   const blankStats = () => ({ solved: 0, stars: 0, shown: 0 });
@@ -159,9 +190,14 @@
   const cleanSt = (st) => {
     const s = st && typeof st === 'object' ? st : {};
     const out = { in: {}, ok: {}, h: {}, w: Math.max(0, Math.min(999, Math.floor(Number(s.w) || 0))), counted: !!s.counted };
-    for (const [k, v] of Object.entries(s.in || {})) if (/^[\w]{1,16}$/.test(k) && typeof v === 'string') out.in[k] = v.slice(0, 120);
+    for (const [k, v] of Object.entries(s.in || {})) if (/^[\w]{1,16}$/.test(k) && typeof v === 'string') out.in[k] = v.slice(0, 200);
     for (const [k, v] of Object.entries(s.ok || {})) if (/^[\w]{1,16}$/.test(k) && (v === 1 || v === 2)) out.ok[k] = v;
     for (const [k, v] of Object.entries(s.h || {})) if (/^[\w]{1,16}$/.test(k)) out.h[k] = Math.max(0, Math.min(2, Math.floor(Number(v) || 0)));
+    // черновики редактора формулы (MC.calc) у задачи
+    if (Array.isArray(s.calc)) {
+      const d = s.calc.filter((x) => typeof x === 'string').slice(0, 6).map((x) => x.slice(0, 400));
+      if (d.length) out.calc = d;
+    }
     return out;
   };
   const bank = () => G.bankProblems(lang);
@@ -192,7 +228,7 @@
       problems,
       cur: problems.some((p) => p.id === raw.cur) ? raw.cur : problems.length ? problems[problems.length - 1].id : null,
       order: cleanOrder(raw.order),
-      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', orderOpen: !!prefs.orderOpen },
+      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', orderOpen: !!prefs.orderOpen, pin: prefs.pin !== false, pinOpen: !!prefs.pinOpen },
       stats,
     };
   }
@@ -598,10 +634,13 @@
       ui.stars, ui.status);
     const title = mathText('h3', { class: 'gd-title' }, p.title);
     const story = p.story ? mathText('p', { class: 'gd-story' }, p.story) : null;
+    const taskEl = mathText('p', { class: 'gd-task' }, s.task);
+    const pin = pinParts(p, i, s);
     const stmt = H('div', { class: 'tr-statement gd-statement' },
       texNode(s.formula, true),
-      mathText('p', { class: 'gd-task' }, s.task),
-      s.extra.length ? H('ul', { class: 'gd-extra' }, s.extra.map((x) => mathText('li', null, x))) : null);
+      taskEl,
+      s.extra.length ? H('ul', { class: 'gd-extra' }, s.extra.map((x) => mathText('li', null, x))) : null,
+      H('div', { class: 'tr-st-tools' }, MC.calc ? exCalcBtn(p, i, s) : null, pin.button()));
     let modeBar = null;
     if (G.hasModes(p)) {
       const seg = H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': T.modeLabel }, G.MODES.map((k) => {
@@ -633,8 +672,9 @@
     const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
     rm.addEventListener('click', () => removeProblem(p));
     const foot = H('footer', { class: 'gd-foot' }, prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), rm);
-    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, head, title, story, stmt, modeBar, body, foot);
+    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, body, foot);
     ui.cardBox.replaceChildren(ui.card);
+    pin.wire(ui.card, stmt, taskEl);
     MC.assistant.setTopic(p.id);
     if (MC.gdViews) {
       try {
@@ -645,6 +685,166 @@
       }
     }
     renderSteps();
+  }
+
+  /* ---- условие под рукой: пока прокручивается задача, условие закреплено под шапкой сайта ----
+     Строка: номер, формула, задание (щелчок или Alt+U — условие целиком), «Разобрать», «Вернуться к условию», булавка.
+     Видна, когда задание ушло под шапку, а карточка ещё на экране. Разметка и стили — как в тренажёре цепного правила. */
+  function pinParts(p, i, s) {
+    const pinId = 'gd-pin-full-' + String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const main = H('button', { type: 'button', class: 'tr-mini-main', 'aria-controls': pinId },
+      H('span', { class: 'tr-mini-n' }, String(i + 1)),
+      H('span', { class: 'tr-mini-lbl' }, T.pinLabel),
+      H('span', { class: 'tr-mini-f' }, texNode(s.formula)),
+      mathText('span', { class: 'tr-mini-task' }, s.task),
+      H('span', { class: 'tr-mini-chev', 'aria-hidden': 'true' }, icon('down')));
+    const full = H('div', { class: 'tr-mini-full', id: pinId, role: 'group', 'aria-label': T.pinBar(i + 1) },
+      H('div', { class: 'tr-mini-ff' }, texNode(s.formula, true)),
+      mathText('p', { class: 'tr-mini-ft' }, s.task),
+      s.extra.length ? H('ul', { class: 'gd-extra tr-mini-fn' }, s.extra.map((x) => mathText('li', null, x))) : null);
+    const go = H('button', { type: 'button', class: 'tr-ex-calc small', title: T.pinGo, 'aria-label': T.pinGo }, icon('up'));
+    const btns = [];
+    const pinBtn = (cls) => {
+      const b = H('button', { type: 'button', class: 'tr-ex-calc tr-pin-btn' + (cls ? ' ' + cls : '') }, icon('pin'));
+      b.addEventListener('click', () => {
+        store.prefs.pin = store.prefs.pin === false;
+        save();
+        marks();
+        sync();
+        MC.ui.toast(store.prefs.pin ? T.pinOnToast : T.pinOffToast);
+      });
+      btns.push(b);
+      return b;
+    };
+    const mini = H('div', { class: 'tr-mini gd-mini', role: 'region', 'aria-label': T.pinBar(i + 1), inert: '', 'aria-hidden': 'true' },
+      H('div', { class: 'tr-mini-row' }, main, H('span', { class: 'tr-mini-tools' }, MC.calc ? exCalcBtn(p, i, s, 'small') : null, go, pinBtn('small'))),
+      full);
+    function marks() {
+      const on = store.prefs.pin !== false;
+      btns.forEach((b) => {
+        b.setAttribute('aria-pressed', String(on));
+        b.title = on ? T.pinOff : T.pinOn;
+        b.setAttribute('aria-label', b.title);
+      });
+    }
+    function expand(on, keep = true) {
+      const open = !!on;
+      mini.classList.toggle('open', open);
+      main.setAttribute('aria-expanded', String(open));
+      main.title = open ? T.pinHide : T.pinShow;
+      full.hidden = !open;
+      if (keep && store.prefs.pinOpen !== open) {
+        store.prefs.pinOpen = open;
+        save();
+      }
+      sync();
+    }
+    let shown = false;
+    let art = null;
+    let stmtEl = null;
+    let taskEl = null;
+    function sync() {
+      if (!art) return;
+      if (!art.isConnected) return ui.pinOff && ui.pinOff();
+      const header = doc.querySelector('.site-header');
+      const hh = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      const show = store.prefs.pin !== false && taskEl.getBoundingClientRect().bottom < hh + 2 && art.getBoundingClientRect().bottom > hh + mini.offsetHeight + 48;
+      if (show !== shown) {
+        shown = show;
+        mini.classList.toggle('show', show);
+        mini.toggleAttribute('inert', !show);
+        mini.setAttribute('aria-hidden', String(!show));
+        if (!show && mini.contains(doc.activeElement)) {
+          const b = stmtEl.querySelector('.tr-pin-btn');
+          if (b) b.focus({ preventScroll: true });
+        }
+      }
+      // Tab и переход к полю не прячут его под строкой; закреплённый рисунок встаёт ниже строки
+      const html = doc.documentElement;
+      html.classList.toggle('tr-pinned', show);
+      if (show) html.style.setProperty('--tr-pin-h', Math.round(mini.offsetHeight) + 'px');
+    }
+    main.addEventListener('click', () => expand(!mini.classList.contains('open')));
+    go.addEventListener('click', () => {
+      expand(false, false);
+      const reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stmtEl.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    });
+    mini.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mini.classList.contains('open')) {
+        e.stopPropagation();
+        expand(false);
+        main.focus({ preventScroll: true });
+      }
+    });
+    return {
+      mini,
+      button: () => pinBtn(),
+      wire(card, st, task) {
+        if (ui.pinOff) ui.pinOff();
+        art = card;
+        stmtEl = st;
+        taskEl = task;
+        let raf = 0;
+        const tick = () => {
+          if (!raf) raf = root.requestAnimationFrame(() => {
+            raf = 0;
+            sync();
+          });
+        };
+        // фокус в поле сворачивает развёрнутое условие (на телефоне оно закрыло бы поле)
+        const onFocus = (e) => {
+          if (shown && mini.classList.contains('open') && !mini.contains(e.target) && e.target.matches && e.target.matches('input, textarea')) expand(false, false);
+        };
+        root.addEventListener('scroll', tick, { passive: true });
+        root.addEventListener('resize', tick);
+        card.addEventListener('focusin', onFocus);
+        ui.pinOff = () => {
+          root.removeEventListener('scroll', tick);
+          root.removeEventListener('resize', tick);
+          card.removeEventListener('focusin', onFocus);
+          if (raf) root.cancelAnimationFrame(raf);
+          doc.documentElement.classList.remove('tr-pinned');
+          ui.pinOff = null;
+          ui.pinToggle = null;
+        };
+        ui.pinToggle = () => {
+          if (!shown) return false;
+          expand(!mini.classList.contains('open'));
+          main.focus({ preventScroll: true });
+          return true;
+        };
+        expand(!!store.prefs.pinOpen, false);
+        marks();
+        root.requestAnimationFrame(sync);
+      },
+    };
+  }
+
+  /* ---- редактор формулы (MC.calc) ---- */
+  /** Пример для верхнего блока редактора: функция задачи, её части и запись. */
+  function calcExample(p, i, s) {
+    const N = G.names(p);
+    return { label: T.problem(i + 1), title: p.title, task: s.task, lhs: N.F + '(' + N.a.join(', ') + ')', expr: p.fn.expr, vars: p.fn.args };
+  }
+  const calcDrafts = (p) => ({
+    drafts: p.st.calc,
+    onDrafts: (d) => {
+      if (d.length) p.st.calc = d;
+      else delete p.st.calc;
+      save();
+    },
+  });
+  /** Значок «Разобрать» под условием: редактор без поля — черновики задачи, первый — запись функции. */
+  function exCalcBtn(p, i, s, cls) {
+    const b = H('button', { type: 'button', class: 'tr-ex-calc' + (cls ? ' ' + cls : ''), title: T.exCalc, 'aria-label': T.exCalc }, icon('calc'));
+    b.addEventListener('click', () => MC.calc.open(Object.assign({
+      standalone: true, firstDraft: p.fn.expr, vars: p.fn.args, lang, decimal: DEC,
+      label: T.problem(i + 1), example: calcExample(p, i, s),
+      fmt: (v) => G.num(v, lang, 6),
+      onCancel: () => b.isConnected && b.focus({ preventScroll: true }),
+    }, calcDrafts(p))));
+    return b;
   }
 
   /** Памятка «Как решать» формата задачи со ссылкой на раздел урока; открыта, пока задача не начата. */
@@ -706,6 +906,10 @@
     const done = status === 'solved' || status === 'shown';
     const fb = {};
     const inputs = {};
+    const refresh = [];
+    // имена для ответа: числа условия, прошлых шагов и полей этого шага выше
+    const ctxBar = !done && step.fields.some((f) => f.type === 'num') ? contextBar(p, step, m, inputs) : null;
+    if (ctxBar) refresh.push(() => ctxBar.sync());
     const grid = H('div', { class: 'gd-fields' + (step.fields.some((f) => f.type === 'choice') ? ' choices' : '') });
     for (const f of step.fields) {
       const msg = H('small', { class: 'gd-fb', 'aria-live': 'polite' });
@@ -728,30 +932,49 @@
       }
       const inp = H('input', {
         type: 'text', class: 'tr-input gd-in', 'data-f': f.key, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off',
-        inputmode: f.type === 'expr' ? 'text' : 'decimal', 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
+        inputmode: 'text', 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
       });
       inp.value = st.in[f.key] || '';
-      const prevw = H('small', { class: 'gd-prev' });
+      const prevw = H('small', { class: 'gd-prev', 'aria-live': 'polite' });
       const showPrev = () => {
         const v = inp.value.trim();
         prevw.replaceChildren();
+        prevw.dataset.s = '';
         if (!v) return;
         if (f.type === 'expr') {
           const c = MC.expr.compile(v, p.fn.args);
-          if (c.ok) prevw.replaceChildren(H('span', null, T.youTyped + ' '), texNode(c.tex(lang === 'en' ? '.' : ',')));
+          if (c.ok) prevw.replaceChildren(H('span', null, T.youTyped + ' '), texNode(c.tex(DEC)));
           return;
         }
         if (/^[-−+]?\d+([.,]\d+)?$/.test(v)) return;
-        const x = G.parseNum(v);
-        if (x !== null) prevw.replaceChildren(H('span', null, '= ' + G.num(x, lang, 6)));
+        const r = G.evalField(p, step.key, f.key, v, st.in, m);
+        if (r.ok) {
+          // запись с именами → числа подставлены → значение: x₀ − η g₀ = 0 − 0,25·(−6) = 1,5
+          // куски переносятся только целиком — по знакам равенства, а не посреди произведения
+          const e = G.evalTex(r, lang);
+          const parts = [H('span', { class: 'gd-pv' }, texNode(e.expr))];
+          if (e.subst && e.subst !== e.expr && e.subst !== e.value) parts.push(H('span', { class: 'gd-pv' }, texNode(e.substRel + ' ' + e.subst)));
+          if (e.value !== e.expr) parts.push(H('span', { class: 'gd-pv res' }, texNode(e.rel + ' ' + e.value)));
+          prevw.dataset.s = 'ok';
+          prevw.replaceChildren(...parts);
+        } else if (r.error && ['unknown', 'pending', 'undef'].includes(r.error.code)) {
+          prevw.dataset.s = 'bad';
+          prevw.replaceChildren(MC.fig.rich(G.evalMessage(r, lang)));
+        }
       };
+      refresh.push(showPrev);
       showPrev();
       inp.addEventListener('input', () => {
         st.in[f.key] = inp.value;
         inp.classList.remove('ok', 'bad', 'approx');
         msg.textContent = '';
-        showPrev();
+        // поля ниже могут ссылаться на это: пересчитать их значения и имена
+        refresh.forEach((fn) => fn());
         save();
+      });
+      inp.addEventListener('focus', () => {
+        ui.lastField = inp;
+        if (ctxBar) ctxBar.sync(f.key);
       });
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !done) {
@@ -759,9 +982,16 @@
           doCheck(p, step, fb, inputs);
         }
       });
+      inp._gd = { p, step, f, mode: m };
       inputs[f.key] = inp;
-      grid.append(H('label', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '=')), H('span', { class: 'gd-inw' }, inp, prevw), msg));
+      const open = done || !MC.calc ? null : H('button', { type: 'button', class: 'tr-calc-open', title: T.calcOpen, 'aria-label': T.calcOpen, tabindex: '-1' }, icon('calc'));
+      if (open) {
+        open.addEventListener('mousedown', (e) => e.preventDefault());
+        open.addEventListener('click', () => openCalc(inp));
+      }
+      grid.append(H('label', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '=')), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
     }
+    if (ctxBar) li.append(ctxBar.el);
     li.append(grid);
     if (!done) {
       const checkB = MC.ui.button(T.check, { kind: 'primary', small: true, icon: 'check' });
@@ -790,6 +1020,108 @@
       Object.values(inputs).forEach((inp) => inp.classList.add(status === 'solved' ? 'ok' : 'shown'));
     }
     return li;
+  }
+
+  /**
+   * Строка «Имена для ответа» над полями шага: каждое имя — значок «имя · TeX = число». Имена полей этого шага, которые
+   * стоят на месте поля с курсором или ниже, не показаны (выражение не может ссылаться на себя и на то, что ниже).
+   */
+  function contextBar(p, step, m, inputs) {
+    const numF = step.fields.filter((f) => f.type === 'num');
+    const order = step.fields.map((f) => f.key);
+    let focusKey = null;
+    const list = H('div', { class: 'gd-ctx-l', role: 'list' });
+    const el = H('div', { class: 'gd-ctx' },
+      H('div', { class: 'gd-ctx-h' }, H('span', { class: 'gd-ctx-t' }, T.ctxTitle), H('small', { class: 'gd-ctx-help' }, T.ctxHelp)),
+      list);
+    function sync(key) {
+      if (key !== undefined) focusKey = key;
+      const st = p.st;
+      const all = G.context(p, step.key, null, st.in, m);
+      const fk = focusKey || numF[numF.length - 1].key;
+      const pos = order.indexOf(fk);
+      // поля этого шага на месте курсора и ниже не показываем: выражение ссылается только на то, что выше
+      const chips = all.filter((e) => !(e.from === 'field' && order.indexOf(e.key) >= pos)).map((e) => {
+        const val = e.value === null ? null : G.ntex(e.value, lang, 4);
+        const rel = e.value !== null && Math.abs(e.value - Number(G.num(e.value, 'en', 4))) > 1e-12 ? '\\approx' : '=';
+        const b = H('button', {
+          type: 'button', role: 'listitem', class: 'gd-cx' + (e.value === null ? ' none' : ''), 'data-name': e.name, 'data-from': e.from,
+          title: T.ctxIns(e.name) + (e.alias ? ' (' + e.alias + ')' : ''), 'aria-label': T.ctxIns(e.name),
+        }, H('code', null, e.name), texNode(e.lhs + (val === null ? '' : ' ' + rel + ' ' + val)), val === null ? H('small', null, T.ctxNone) : null);
+        b.addEventListener('mousedown', (ev) => ev.preventDefault());
+        b.addEventListener('click', () => insertName(inputs, e.name));
+        return b;
+      });
+      list.replaceChildren(...chips);
+    }
+    sync();
+    return { el, sync };
+  }
+  /** Вставить имя в поле с курсором (или в первое пустое поле шага); между именем и числом — «*». */
+  function insertName(inputs, name) {
+    const own = Object.values(inputs).filter((x) => !x.readOnly);
+    const inp = own.includes(ui.lastField) ? ui.lastField : own.find((x) => !x.value.trim()) || own[0];
+    if (!inp) return;
+    const v = inp.value;
+    const a = inp.selectionStart != null && doc.activeElement === inp ? inp.selectionStart : v.length;
+    const z = inp.selectionEnd != null && doc.activeElement === inp ? inp.selectionEnd : a;
+    const before = v.slice(0, a);
+    const glue = /[\w)\]]\s*$/.test(before) ? '*' : '';
+    inp.value = before + glue + name + v.slice(z);
+    const c = a + glue.length + name.length;
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(c, c);
+    inp.dispatchEvent(new root.Event('input', { bubbles: true }));
+  }
+  /** Редактор формулы для поля шага: имена контекста — переменные с числами (значение видно сразу), черновики — у задачи. */
+  function openCalc(inp) {
+    if (!MC.calc || !inp || !inp._gd || inp.readOnly) return;
+    const { p, step, f, mode: m } = inp._gd;
+    const i = store.problems.indexOf(p);
+    const s = G.statement(p, lang);
+    const point = {};
+    const names = {};
+    let vars;
+    let ctx = [];
+    if (f.type === 'expr') {
+      vars = p.fn.args.slice();
+      p.fn.args.forEach((a, j) => (point[a] = G.num(p.x0[j], lang, 8)));
+    } else {
+      ctx = G.context(p, step.key, f.key, p.st.in, m);
+      vars = [];
+      ctx.forEach((e) => {
+        vars.push(e.name);
+        names[e.name] = e.tex;
+        if (e.value !== null) point[e.name] = G.num(e.value, lang, 10);
+      });
+    }
+    // греческие буквы вместо имён (η → eta): в редакторе клавиши имён — латиницей
+    const alias = {};
+    ctx.forEach((e) => e.alias && (alias[e.alias] = e.name));
+    const value = inp.value.replace(/[ηβμκρ]/g, (ch) => alias[ch] || ch);
+    MC.calc.open(Object.assign({
+      value,
+      selStart: value === inp.value ? inp.selectionStart : value.length,
+      selEnd: value === inp.value ? inp.selectionEnd : value.length,
+      vars,
+      names,
+      point,
+      lhs: f.lhs + ' =',
+      label: T.calcLabel(step.title),
+      lang,
+      decimal: DEC,
+      example: calcExample(p, i, s),
+      fmt: (v) => G.num(v, lang, 6),
+      message: (err) => (f.type === 'expr' ? L.needExpr : G.evalMessage({ error: err, ctx }, lang)),
+      onApply: (text, caret) => {
+        inp.value = text;
+        inp.dispatchEvent(new root.Event('input', { bubbles: true }));
+        inp.focus({ preventScroll: true });
+        const c = caret != null ? caret : text.length;
+        inp.setSelectionRange(c, c);
+      },
+      onCancel: () => inp.isConnected && inp.focus({ preventScroll: true }),
+    }, calcDrafts(p)));
   }
 
   function doCheck(p, step, fb, inputs) {
@@ -1009,7 +1341,7 @@
     MC.assistant.setTopic(store.cur || '');
     checkServer();
     doc.addEventListener('keydown', (e) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || !cur()) return;
+      if (!e.altKey || e.ctrlKey || e.metaKey || !cur() || (MC.calc && MC.calc.isOpen && MC.calc.isOpen())) return;
       const i = curIndex();
       const go = (j) => store.problems[j] && select(store.problems[j].id);
       if (e.code === 'Comma') go(i - 1);
@@ -1018,6 +1350,15 @@
         const b = ui.steps && ui.steps.querySelector('.gd-step[data-status="active"] .gd-hint-btn');
         if (!b || b.disabled) return;
         b.click();
+      } else if (e.code === 'KeyE') {
+        // редактор формулы — для поля с курсором, иначе для последнего поля или первого поля текущего шага
+        const a = doc.activeElement;
+        const live = (x) => x && x.isConnected && x._gd && !x.readOnly;
+        const t = live(a) ? a : live(ui.lastField) ? ui.lastField : ui.steps && ui.steps.querySelector('.gd-step[data-status="active"] .gd-in');
+        if (!live(t)) return;
+        openCalc(t);
+      } else if (e.code === 'KeyU') {
+        if (!ui.pinToggle || !ui.pinToggle()) return;
       } else return;
       e.preventDefault();
     });

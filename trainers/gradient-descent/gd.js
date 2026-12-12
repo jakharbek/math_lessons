@@ -653,6 +653,8 @@
     if (!finite(x) || !finite(y)) return false;
     if (Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(y))) return 'exact';
     const dec = decimals(src);
+    // выражение с дробными числами (2 − 0,25·1,33): округление — по самому точному из них, только относительное
+    if (dec < 0 && literalDecimals(src) > 0) return Math.abs(x - y) <= 0.002 * Math.abs(y) ? 'approx' : false;
     // округление засчитывается, если в записи хотя бы две значащие цифры: 0,2 вместо 1/6 — уже другой шаг
     const sig = String(src).replace(/[^0-9]/g, '').replace(/^0+/, '').length;
     if (dec >= 0 && Math.abs(x - y) <= 0.002 * Math.abs(y)) return 'approx';
@@ -667,27 +669,230 @@
     return finite(v) ? v : null;
   }
 
+  /* ------------------- имена в ответе: выражение через числа задачи ------------------- *
+   * В числовом поле можно писать не только число, но и выражение через имена из контекста шага:
+   * данные условия (eta, beta, c, x0…), числа прошлых шагов (x1, L, mu, g…) и поля этого шага выше
+   * (g0 → x1 → f). Тренажёр сам считает значение: «x0 - eta*g0» — это 0 − 0,25·(−6) = 1,5.
+   * Значение функции f(…) имени не получает: формулу функции ученик пишет сам — это часть шага.
+   */
+  const GREEK_ALIAS = { eta: 'η', beta: 'β', mu: 'μ', kappa: 'κ', rho: 'ρ' };
+  // поля, числа которых нужны и в следующих шагах (точка, параметры); остальные — только внутри своего шага
+  const LOCAL_ROLES = ['g', 's', 'v', 'y', 'f', 'fa', 'th', 'count', 'aeta', 'ax', 'af', 'etaMax', 'eta1', 'etaOpt'];
+  /** Имя поля в выражениях и его TeX или null (у поля нет имени). */
+  function nameOf(p, f) {
+    const N = names(p);
+    const a = N.a[f.i || 0];
+    const sub = (base, t) => (N.one ? base + t : base + a + t);
+    const subT = (base, t) => (N.one ? base + '_{' + t + '}' : base + '_{' + a + ',' + t + '}');
+    switch (f.role) {
+      case 'g': return { name: sub('g', f.t), tex: subT('g', f.t) };
+      case 's': return { name: sub('s', f.t), tex: subT('s', f.t) };
+      case 'v': return { name: sub('v', f.t), tex: subT('v', f.t) };
+      case 'y': return { name: a + 't' + f.t, tex: '\\tilde ' + a + '_{' + f.t + '}' };
+      case 'x': return { name: a + (f.t + 1), tex: a + '_{' + (f.t + 1) + '}' };
+      case 'rho': return { name: 'rho', tex: '\\rho' };
+      case 'peta': return { name: 'eta', tex: '\\eta' };
+      case 'pbeta': return { name: 'beta', tex: '\\beta' };
+      case 'L': return { name: 'L', tex: 'L' };
+      case 'mu': return { name: 'mu', tex: '\\mu' };
+      case 'kappa': return { name: 'kappa', tex: '\\kappa' };
+      case 'q': return { name: 'q', tex: 'q' };
+      case 'qOpt': return { name: 'qopt', tex: 'q^{*}' };
+      case 'ag': return N.one ? { name: 'g', tex: 'g' } : { name: 'g' + a, tex: 'g_{' + a + '}' };
+      case 'g2': return { name: 'g2', tex: '\\|g\\|^{2}' };
+      case 'f0': return { name: 'f0', tex: N.F + '(' + (N.one ? N.a[0] + '_{0}' : 'P') + ')' };
+      default: return null;
+    }
+  }
+  /**
+   * Контекст поля fieldKey шага stepKey: [{name, alias, tex, value, from: 'given' | 'prev' | 'field', key?}].
+   * value — число или null (поле этого шага ещё пусто или не разобрано). inputs — ввод ученика в шаге.
+   */
+  function context(p, stepKey, fieldKey, inputs, mode = 'guided') {
+    const D = data(p);
+    if (!D) return [];
+    const N = names(p);
+    const steps = plan(p, mode, 'ru');
+    const k = steps.findIndex((s) => s.key === stepKey);
+    if (k < 0) return [];
+    const step = steps[k];
+    const out = [];
+    const seen = new Set(N.a);
+    const add = (name, tex, value, from, key, lhs) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      const e = { name, tex, value: finite(value) ? value : null, from, lhs: lhs || tex };
+      if (GREEK_ALIAS[name]) e.alias = GREEK_ALIAS[name];
+      if (key) e.key = key;
+      out.push(e);
+    };
+    const kind = p.kind;
+    // данные условия
+    if (kind === 'steps' || kind === 'momentum') {
+      const known = !(kind === 'momentum' && p.theory);
+      if (known) add('eta', '\\eta', D.eta, 'given');
+      if (known && D.method !== 'gd') add('beta', '\\beta', D.beta, 'given');
+      if (kind === 'momentum' && p.theory && D.quad && step.key === 'params') {
+        add('mu', '\\mu', D.quad.mu, 'given');
+        add('L', 'L', D.quad.L, 'given');
+      }
+      if (step.t !== undefined) {
+        for (let tt = 0; tt <= step.t; tt++) N.a.forEach((a, i) => add(a + tt, a + '_{' + tt + '}', D.run.X[tt][i], tt ? 'prev' : 'given'));
+      }
+    } else if (kind === 'rate') {
+      add('eta', '\\eta', p.eta, 'given');
+    } else if (kind === 'armijo') {
+      const A = p.armijo;
+      add('c', 'c', A.c, 'given');
+      add('beta', '\\beta', A.shrink, 'given');
+      if (step.k !== undefined) add('eta', '\\eta', D.arm.trials[step.k].eta, 'given');
+      add('eta0', '\\eta_{0}', A.eta0, 'given');
+      N.a.forEach((a, i) => add(a + '0', N.one ? a + '_{0}' : a + '_{P}', p.x0[i], 'given'));
+    }
+    // числа прошлых шагов (точные)
+    for (let j = 0; j < k; j++) {
+      for (const f of steps[j].fields) {
+        if (f.type !== 'num' || LOCAL_ROLES.includes(f.role)) continue;
+        const nm = nameOf(p, f);
+        if (nm) add(nm.name, nm.tex, f.value, 'prev', null, f.lhs);
+      }
+    }
+    // поля этого шага выше — по вводу ученика
+    for (const f of step.fields) {
+      if (f.key === fieldKey) break;
+      if (f.type !== 'num') continue;
+      const nm = nameOf(p, f);
+      if (!nm || seen.has(nm.name)) continue;
+      const src = String((inputs || {})[f.key] || '').trim();
+      const r = src ? evalField(p, stepKey, f.key, src, inputs, mode) : null;
+      add(nm.name, nm.tex, r && r.ok ? r.value : null, 'field', f.key, f.lhs);
+    }
+    return out;
+  }
+  /**
+   * Значение ввода поля с учётом контекста: {ok: true, value, used: [имена], ast} или
+   * {ok: false, error: {code: 'empty' | 'unknown' | 'pending' | 'undef' | код разбора, extra}}.
+   */
+  function evalField(p, stepKey, fieldKey, src, inputs, mode = 'guided') {
+    const text = String(src == null ? '' : src).trim();
+    if (!text) return { ok: false, error: { code: 'empty' } };
+    const ctx = context(p, stepKey, fieldKey, inputs, mode);
+    const vars = [];
+    const scope = {};
+    const byName = {};
+    ctx.forEach((e) => [e.name].concat(e.alias ? [e.alias] : []).forEach((n) => {
+      vars.push(n);
+      scope[n] = e.value;
+      byName[n] = e;
+    }));
+    const c = E().compile(text, vars);
+    if (!c.ok) return { ok: false, error: c.error, ctx, src: c.src };
+    const used = c.vars.map((n) => byName[n]).filter(Boolean);
+    const pending = used.filter((e) => e.value === null);
+    if (pending.length) return { ok: false, error: { code: 'pending', extra: pending }, ctx };
+    let v;
+    try {
+      v = c.eval(scope);
+    } catch (e) {
+      v = NaN;
+    }
+    if (!finite(v)) return { ok: false, error: { code: 'undef' }, ctx };
+    return { ok: true, value: v, used, ast: c.ast, ctx };
+  }
+  /** Сколько знаков после запятой у самого точного числа в записи (0,25·1,33 → 2); −1 — дробных чисел нет. */
+  function literalDecimals(src) {
+    let d = -1;
+    String(src).replace(/\d*[.,](\d+)/g, (m, f) => (d = Math.max(d, f.length)));
+    return d;
+  }
+  /**
+   * TeX подстановки: «x_{0} - \eta\,g_{0} = 0 - 0{,}25 \cdot (-6) = 1{,}5». Возвращает {expr, subst, value, rel}:
+   * expr — запись с именами, subst — с числами (null, если имён нет), value — TeX результата, rel — '=' или '\approx'.
+   */
+  function evalTex(r, lang = 'ru') {
+    const dec = lang === 'en' ? '.' : ',';
+    const names = {};
+    (r.ctx || []).forEach((e) => {
+      names[e.name] = e.tex;
+      if (e.alias) names[e.alias] = e.tex;
+    });
+    const expr = E().toTeX(r.ast, dec, { names });
+    let exactSub = true;
+    let subst = null;
+    if (r.used.length) {
+      const map = {};
+      r.used.forEach((e) => {
+        const raw = plain(Math.abs(e.value), 4);
+        if (Math.abs(+raw - Math.abs(e.value)) > 1e-12) exactSub = false;
+        const nnode = { t: 'num', v: +raw, raw };
+        const node = e.value < 0 ? { t: 'paren', a: { t: 'neg', a: nnode } } : nnode;
+        map[e.name] = node;
+        if (e.alias) map[e.alias] = node;
+      });
+      subst = E().toTeX(E().substitute(r.ast, map), dec, { dot: true });
+    }
+    const v = r.value;
+    const sc = Math.abs(v - Number(plain(v, 6))) < 1e-12;
+    return { expr, subst, substRel: exactSub ? '=' : '\\approx', value: ntex(v, lang, 6), rel: sc ? '=' : '\\approx' };
+  }
+  /** Текст ошибки ввода с именами: неизвестное имя (и какие есть), имя ещё без числа. */
+  const CTXS = {
+    ru: {
+      unknown: (w, list) => 'Имя «' + w + '» здесь неизвестно. ' + (list ? 'Можно: ' + list + '.' : 'Здесь нужно число.'),
+      pending: (list) => 'Нет числа в поле ' + list + ' выше — выражение считается через него.',
+      undef: 'Выражение не определено при этих числах (деление на ноль, корень из отрицательного…).',
+      parse: 'Не получилось разобрать запись. Пишите число (0,25, 1/6, 2sqrt(2)) или выражение через имена.',
+    },
+    en: {
+      unknown: (w, list) => 'The name “' + w + '” is unknown here. ' + (list ? 'You can use: ' + list + '.' : 'A number is needed here.'),
+      pending: (list) => 'The box ' + list + ' above has no number yet — the expression is computed from it.',
+      undef: 'The expression is undefined for these numbers (division by zero, root of a negative…).',
+      parse: 'Could not read the entry. Write a number (0.25, 1/6, 2sqrt(2)) or an expression in the names.',
+    },
+    uz: {
+      unknown: (w, list) => '«' + w + '» nomi bu yerda noma’lum. ' + (list ? 'Ishlatish mumkin: ' + list + '.' : 'Bu yerda son kerak.'),
+      pending: (list) => 'Yuqoridagi ' + list + ' maydonida hali son yo‘q — ifoda shu orqali hisoblanadi.',
+      undef: 'Bu sonlarda ifoda aniqlanmagan (nolga bo‘lish, manfiy sondan ildiz…).',
+      parse: 'Yozuvni o‘qib bo‘lmadi. Son (0,25, 1/6, 2sqrt(2)) yoki nomlar orqali ifoda yozing.',
+    },
+  };
+  function evalMessage(r, lang = 'ru') {
+    const C = CTXS[lang] || CTXS.ru;
+    const e = r.error || {};
+    if (e.code === 'unknown') {
+      // слово целиком (g5, а не g): с позиции ошибки
+      const m = r.src && e.pos != null ? /^[A-Za-zα-ωΑ-Ω_][A-Za-zα-ωΑ-Ω_0-9]*/.exec(r.src.slice(e.pos)) : null;
+      return C.unknown(m ? m[0] : e.extra || '', (r.ctx || []).map((x) => x.name).join(', '));
+    }
+    if (e.code === 'pending') return C.pending(e.extra.map((x) => '$' + x.lhs + '$').join(', '));
+    if (e.code === 'undef') return C.undef;
+    return C.parse;
+  }
+
   /**
    * Альтернативные эталоны шага итерации t: те же формулы, но от чисел ученика — его x_t, x_{t−1} из прошлых
    * принятых шагов и его промежуточных чисел этого шага, если они верны с точностью до записанного округления
    * (от неверного промежуточного числа ничего не переносится). {fieldKey: [значения]}.
    */
-  function carried(p, t, st, inputs) {
+  function carried(p, t, st, inputs, mode = 'guided') {
     const D = data(p);
     const R = D.run;
     const okk = (st && st.ok) || {};
     const prevIn = (st && st.in) || {};
-    // число ученика вместо эталона exact, если оно верно с точностью до своего округления
-    const own = (src, exact) => {
-      const v = parseNum(src);
-      return v !== null && near(v, exact, String(src)) ? v : exact;
+    const cur = inputs || {};
+    // число ученика (поле key шага sk) вместо эталона exact, если оно верно с точностью до своего округления
+    const ownIn = (sk, all, key, exact) => {
+      const src = all[key];
+      if (src === undefined || src === null || !String(src).trim()) return exact;
+      const r = evalField(p, sk, key, src, all, mode);
+      return r.ok && near(r.value, exact, String(src)) ? r.value : exact;
     };
+    const own = (key, exact) => ownIn('it' + t, cur, key, exact);
     const pick = (tt) => {
       if (tt <= 0) return p.x0.slice();
       if (okk['it' + (tt - 1)] !== 1) return R.X[tt].slice();
-      return R.X[tt].map((v, i) => own(prevIn['x' + (tt - 1) + '_' + i], v));
+      return R.X[tt].map((v, i) => ownIn('it' + (tt - 1), prevIn, 'x' + (tt - 1) + '_' + i, v));
     };
-    const cur = inputs || {};
     const xs = pick(t);
     const xp = t > 0 ? pick(t - 1) : xs.slice();
     const alt = {};
@@ -697,25 +902,25 @@
     const m = D.method;
     const v = xs.map((a, i) => D.beta * (a - xp[i]));
     v.forEach((a, i) => add('v' + t + '_' + i, a));
-    const vm = v.map((a, i) => own(cur['v' + t + '_' + i], a));
+    const vm = v.map((a, i) => own('v' + t + '_' + i, a));
     let base = xs;
     if (m === 'nag') {
       const y = xs.map((a, i) => a + v[i]);
       y.forEach((a, i) => add('y' + t + '_' + i, a));
-      base = y.map((a, i) => own(cur['y' + t + '_' + i], a));
+      base = y.map((a, i) => own('y' + t + '_' + i, a));
     }
     const g = D.F.g(base);
     g.forEach((a, i) => add('g' + t + '_' + i, a));
-    const gm = g.map((a, i) => own(cur['g' + t + '_' + i], a));
+    const gm = g.map((a, i) => own('g' + t + '_' + i, a));
     gm.forEach((a, i) => add('s' + t + '_' + i, -D.eta * a));
-    const sm = gm.map((a, i) => (m === 'gd' ? own(cur['s' + t + '_' + i], -D.eta * a) : -D.eta * a));
+    const sm = gm.map((a, i) => (m === 'gd' ? own('s' + t + '_' + i, -D.eta * a) : -D.eta * a));
     for (const ss of [g.map((a) => -D.eta * a), sm]) {
       const nx = base.map((a, i) => a + ss[i] + (m === 'hb' ? vm[i] : 0));
       nx.forEach((a, i) => add('x' + t + '_' + i, a));
       add('f' + t, D.F.f(nx));
     }
     // значение функции — и от вписанной учеником новой точки (если она верна с точностью до округления)
-    const xm = R.X[t + 1].map((a, i) => own(cur['x' + t + '_' + i], a));
+    const xm = R.X[t + 1].map((a, i) => own('x' + t + '_' + i, a));
     add('f' + t, D.F.f(xm));
     return alt;
   }
@@ -953,7 +1158,9 @@
     if (!step) return { ok: false, fields: {} };
     const D = data(p);
     const res = {};
-    const alt = step.t !== undefined && (p.kind === 'steps' || p.kind === 'momentum') ? carried(p, step.t, st, inputs) : {};
+    // режим, в плане которого есть этот шаг: по нему же строится контекст имён
+    const cm = plan(p, mode, lang).some((s) => s.key === stepKey) ? mode : 'guided';
+    const alt = step.t !== undefined && (p.kind === 'steps' || p.kind === 'momentum') ? carried(p, step.t, st, inputs, cm) : {};
     for (const f of step.fields) {
       const src = String((inputs || {})[f.key] === undefined ? '' : inputs[f.key]).trim();
       if (!src) {
@@ -968,11 +1175,12 @@
         res[f.key] = checkExpr(p, f, src, lang);
         continue;
       }
-      const x = parseNum(src);
-      if (x === null) {
-        res[f.key] = { status: 'parse', msg: L.needNum };
+      const ev = evalField(p, stepKey, f.key, src, inputs, cm);
+      if (!ev.ok) {
+        res[f.key] = { status: 'parse', msg: evalMessage(ev, lang) };
         continue;
       }
+      const x = ev.value;
       const nd = nudge(p, f, mode, lang);
       const wrong = nd ? L.wrong + ' ' + nd : L.wrong;
       if (f.int && Math.abs(x - Math.round(x)) > 1e-9) {
@@ -2044,7 +2252,7 @@
     ID, KINDS, VERDICTS, ASKS, MODES, STR, WRONG, TX, HINT, VERR, SYSTEM, SCHEMA, REQ, DEFAULT_ORDER,
     num, ntex, exactTex, fracOf, ptex, ptxt, eigSym, solve, compileFn, quadInfo, iterate, classify, theory, qOf, stepsTo, armijoRun,
     data, plan, hasModes, near, parseNum, decimals, check, checkExpr, whyWrong, carried, statement, stepIntro, hints, explain, names,
-    NUDGE, HINT2, MEAN, HOWTO, nudge, meaning, howto, gfTex,
+    NUDGE, HINT2, MEAN, HOWTO, CTXS, nudge, meaning, howto, gfTex, context, evalField, evalTex, evalMessage, nameOf, literalDecimals,
     validate, bankProblems, stOf, progress, starsFor, statusOf, buildRequest, messagesFor, parseJson, rawOf, contextText, summaryRows, rangesOf,
   };
   MC.gdTrainer = MC.gdTrainer || {};
