@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en" data-lesson="6.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.3 Gradient descent: convergence rates and acceleration — Math, bone by bone</title>
+  <meta name="description" content="Gradient descent bone by bone, rigorously: L-smoothness, convexity and strong convexity, the descent lemma, the rates O(1/T) and (1 − 1/κ)^t with proofs, an exact analysis on a quadratic function, choosing the step and the Armijo rule, Polyak’s heavy ball and Nesterov’s accelerated method.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="prereq">
+  <h2>What you need to know</h2>
+  <p class="lead">The lesson is written for the level of the first or second university year. The gradient-descent step itself and its meaning are explained in <a data-lesson="6.1" data-case="prep"></a>; here we answer the questions left open there: why descent converges, how fast, which step to choose and how to speed it up.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Topic</th><th>What you should be able to do</th><th>Where it is used</th></tr></thead>
+    <tbody>
+      <tr><td>Gradient descent — <a data-lesson="6.1"></a></td><td>the step $x_{t+1} = x_t - \eta\,\nabla f(x_t)$; descent on a parabola $x_t = (1 - 2\eta)^t x_0$</td><td>the whole lesson</td></tr>
+      <tr><td>The derivative — <a data-lesson="2.2"></a></td><td>if $g'(s) \le 0$ on an interval, then $g$ does not increase on it; the mean value theorem $g(b) - g(a) = g'(\xi)(b - a)$</td><td>the descent lemma, the criterion $|f''| \le L$</td></tr>
+      <tr><td>The gradient — <a data-lesson="2.5"></a></td><td>find $\nabla f$; know that $\nabla f(x^*) = 0$ at a smooth minimum</td><td>all theorems</td></tr>
+      <tr><td>The total differential — <a data-lesson="2.6"></a></td><td>the derivative along a line: $\frac{d}{ds} f(x + s d) = \nabla f(x + s d)\cdot d$</td><td>the descent lemma</td></tr>
+      <tr><td>Vectors — <a data-lesson="3.1"></a></td><td>the dot product, the length $\|v\| = \sqrt{v\cdot v}$, the Cauchy–Schwarz inequality $|a\cdot b| \le \|a\|\,\|b\|$, the expansion $\|a - b\|^2 = \|a\|^2 - 2a\cdot b + \|b\|^2$</td><td>all proofs</td></tr>
+      <tr><td>Eigenvectors — <a data-lesson="3.5"></a></td><td>a symmetric matrix is diagonal in a suitable orthonormal basis</td><td>only the remark on general quadratic functions</td></tr>
+      <tr><td>Convexity — <a data-lesson="6.2"></a></td><td>the graph of a convex function lies above its tangent</td><td>the definitions we need are given right in this lesson</td></tr>
+    </tbody>
+  </table></div>
+  <p>Lessons marked “soon” are still being prepared; everything needed from them is stated here. Every number in the lesson is checked by computation, and every theorem is checked numerically on several functions (the lesson’s test in the course repository).</p>
+  <details class="deeper">
+    <summary>Check yourself: four questions in ten minutes</summary>
+    <div class="deeper-body">
+      <ol>
+        <li>For $f(x) = x^2$ and $\eta = 0.25$ find $x_t$ if $x_0 = 4$.</li>
+        <li>Find $f''$ of the function $f(x) = \ln(1 + e^{x})$ and its largest value.</li>
+        <li>Expand $\|a - \eta b\|^2$ in terms of $\|a\|^2$, $a\cdot b$ and $\|b\|^2$.</li>
+        <li>Let $g(s) = f(x + s d)$, where $f(x, y) = x^2 + 3y^2$, $x = (1, 1)$, $d = (1, -1)$. Find $g'(0)$.</li>
+      </ol>
+      <details>
+        <summary>Answers</summary>
+        <ol>
+          <li>$x_t = 4\cdot 0.5^t$: each step multiplies $x$ by $1 - 2\eta = 0.5$.</li>
+          <li>$f'' = \frac{e^x}{(1 + e^x)^2} = \sigma(x)\big(1 - \sigma(x)\big)$, the largest value is $\frac14$ at $x = 0$.</li>
+          <li>$\|a\|^2 - 2\eta\, a\cdot b + \eta^2\|b\|^2$.</li>
+          <li>$\nabla f(1, 1) = (2, 6)$, $g'(0) = \nabla f\cdot d = 2 - 6 = -4$.</li>
+        </ol>
+      </details>
+    </div>
+  </details>
+</section>
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">In <a data-lesson="6.1" data-case="prep"></a> we saw that descent on the parabola $x^2$ converges for $\eta &lt; 1$, but on the ravine $x^2 + 5y^2$ only for $\eta &lt; 0.2$, and that in the ravine it bounces from wall to wall. Why is the threshold exactly that? How many steps will a real model need? Can we go faster?</p>
+  <p>The answers are given by three numbers: the <strong>smoothness</strong> $L$ — how fast the gradient can change, the <strong>strong convexity</strong> $\mu$ — how steeply the function rises away from the minimum, and their ratio $\kappa = L/\mu$ — the <strong>condition number</strong>. We will prove that</p>
+  <ul>
+    <li>the step $\eta = 1/L$ always decreases the function, while for $\eta \ge 2/L$ descent may diverge;</li>
+    <li>for a convex function the error after $T$ steps is at most $\frac{L\|x_0 - x^*\|^2}{2T}$;</li>
+    <li>for a strongly convex one it decays like $(1 - 1/\kappa)^t$, so about $\kappa$ steps are needed for each new digit of accuracy;</li>
+    <li>the method with momentum — Polyak’s <strong>heavy ball</strong> — and <strong>Nesterov’s accelerated method</strong> need about $\sqrt\kappa$ steps. For $\kappa = 100$ that is the difference between 691 and 69 steps.</li>
+  </ul>
+  <p>The same numbers explain the practical rules of model training: why features are normalized, why the loss “jumps” at a large learning rate, and why almost all neural-network optimizers use momentum.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: a step is the minimum of an upper parabola</h2>
+  <p>Let us look at the descent step from a new angle. At the point $x_t$, replace the function with a parabola that touches the graph:</p>
+  <div class="eq" id="eq-model">$$m_t(y) = f(x_t) + f'(x_t)\,(y - x_t) + \frac{1}{2\eta}\,(y - x_t)^2.$$</div>
+  <p>Its vertex is where $m_t'(y) = f'(x_t) + \frac{1}{\eta}(y - x_t) = 0$, that is, exactly at $y = x_t - \eta f'(x_t)$. <strong>A gradient-descent step is a jump to the minimum of a parabola</strong> with curvature $1/\eta$ that touches the graph at the current point. For many variables the same holds with $\nabla f(x_t)\cdot(y - x_t)$ and $\|y - x_t\|^2$.</p>
+  <p>The whole logic of the lesson follows from this. If the parabola lies <em>above</em> the graph, then at its vertex the function is at most the value of the parabola, and that is less than $f(x_t)$: the step is guaranteed to go down. The parabola lies above the graph when its curvature $1/\eta$ is at least the “largest curvature” of the function. That largest curvature is denoted $L$. A small $\eta$ means a steep, cautious parabola and short steps; a large $\eta$ means a flat parabola that can sink below the graph, and then the step may overshoot the minimum.</p>
+  <div data-widget="gd-model">
+    <p class="figcaption">The function $f(x) = \ln\cosh(1.5x) + 0.3x$ has $f'' \le L = 2.25$. The blue parabola is the model <a class="eq-ref" href="#eq-model"></a> with curvature $1/\eta$, the dashed one is the parabola with curvature $L$. Drag the point along the graph, change $\eta$ and press “Step”. For $\eta \le 1/L \approx 0.444$ the blue parabola lies entirely above the graph. Theorem 1 below guarantees a decrease for every $\eta &lt; 2/L \approx 0.889$; beyond that threshold there is no guarantee — for example, from $x = 0.4$ the step $\eta = 1.05$ already increases $f$. Far from zero the curvature is less than $L$, so large steps can succeed there.</p>
+  </div>
+</section>
+
+<section id="classes">
+  <h2>Three classes of functions</h2>
+  <p>To turn the picture into theorems we need precise definitions. Everywhere below $f\colon \mathbb{R}^n \to \mathbb{R}$ is differentiable with a continuous gradient; $\|v\|$ is the length of a vector.</p>
+  <div class="env def" data-name="L-smoothness">
+    <p>A function $f$ is called <strong>$L$-smooth</strong> (smooth with constant $L$) if its gradient satisfies the Lipschitz condition with constant $L$:</p>
+    <div class="eq" id="eq-smooth">$$\|\nabla f(x) - \nabla f(y)\| \le L\,\|x - y\| \quad\text{for all } x, y.$$</div>
+  </div>
+  <p>For a function of one variable with a continuous second derivative, $L$-smoothness is equivalent to $|f''(x)| \le L$ everywhere. Indeed, if $|f''| \le L$, then by the mean value theorem $|f'(x) - f'(y)| = |f''(\xi)|\,|x - y| \le L|x - y|$; conversely, $|f''(x)| = \lim_{h\to 0} \frac{|f'(x + h) - f'(x)|}{|h|} \le L$. So $L$ is precisely the largest curvature. For the function of Figure 1 $f''(x) = \frac{2.25}{\cosh^2(1.5x)} \in (0,\, 2.25]$, hence $L = 2.25$.</p>
+  <div class="env def" data-name="convexity and strong convexity">
+    <p>A function $f$ is <strong>convex</strong> if its graph lies no lower than any tangent plane:</p>
+    <div class="eq" id="eq-convex">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) \quad\text{for all } x, y.$$</div>
+    <p>It is <strong>$\mu$-strongly convex</strong>, $\mu &gt; 0$, if the graph lies no lower than the tangent parabola with curvature $\mu$:</p>
+    <div class="eq" id="eq-strong">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) + \frac{\mu}{2}\,\|y - x\|^2 \quad\text{for all } x, y.$$</div>
+    <p>If $f$ is both $\mu$-strongly convex and $L$-smooth, the number $\kappa = L/\mu \ge 1$ is called the <strong>condition number</strong> of the function.</p>
+  </div>
+  <p>For a function of one variable with a continuous $f''$, convexity is equivalent to $f'' \ge 0$, and strong convexity to $f'' \ge \mu$ (this is proved in <a data-lesson="6.2" data-case="prep"></a>). From <a class="eq-ref" href="#eq-convex"></a> the main property of convex functions follows at once: if $\nabla f(x^*) = 0$, then $f(y) \ge f(x^*)$ for all $y$ — <em>a stationary point of a convex function is its global minimum</em>. We denote the minimum value by $f^* = f(x^*)$.</p>
+  <div class="env example" data-name="a quadratic function">
+    <p>Let $f(x) = \frac12\sum_{i=1}^n \lambda_i x_i^2$, where $0 &lt; \lambda_1 \le \ldots \le \lambda_n$. Then $\nabla f(x) = (\lambda_1 x_1, \ldots, \lambda_n x_n)$, and a direct computation gives the identity</p>
+    <div class="eq nonum">$$f(y) - f(x) - \nabla f(x)\cdot(y - x) = \frac12\sum_i \lambda_i (y_i - x_i)^2.$$</div>
+    <p>The right-hand side lies between $\frac{\lambda_1}{2}\|y - x\|^2$ and $\frac{\lambda_n}{2}\|y - x\|^2$, so $\mu = \lambda_1$; and $\|\nabla f(x) - \nabla f(y)\|^2 = \sum \lambda_i^2 (x_i - y_i)^2 \le \lambda_n^2\|x - y\|^2$, so $L = \lambda_n$. Thus $\kappa = \lambda_n / \lambda_1$ — the ratio of the steepest and the flattest curvature. The ravine $x^2 + 5y^2$ from <a data-lesson="6.1" data-case="gen"></a> is $\lambda = (2,\, 10)$, $\mu = 2$, $L = 10$, $\kappa = 5$.</p>
+  </div>
+  <div class="env note" data-label="Why diagonal quadratic functions are enough">
+    <p>Any quadratic function $\frac12 x^{\mathsf T} A x - b^{\mathsf T} x$ with a symmetric positive definite matrix $A$, after moving the origin to the minimum and rotating the axes along the eigenvectors of $A$ (<a data-lesson="3.5"></a>), takes the form of the example with $\lambda_i$ — the eigenvalues of $A$. A shift and a rotation change neither lengths nor descent steps, so everything said about the diagonal case holds for any such function.</p>
+  </div>
+  <div class="env example" data-name="the logistic loss">
+    <p>The loss of logistic regression on one object is $\ell(z) = \ln(1 + e^{-z})$, where $z$ is the margin. Its second derivative $\ell''(z) = \sigma(z)\big(1 - \sigma(z)\big)$, where $\sigma$ is the sigmoid, lies in $(0,\, \frac14]$. Hence $\ell$ is convex and $\frac14$-smooth, but not strongly convex: $\ell'' \to 0$ at infinity. Adding $\frac{\lambda}{2}\|w\|^2$ (L2 regularization) makes the loss $\lambda$-strongly convex.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone</h2>
+  <p>All the results of the lesson are assembled from one lemma and one inequality. The map of the proofs:</p>
+  <div class="bones">
+    <details class="bone"><summary>The descent lemma: an $L$-smooth function lies below a parabola</summary><div class="bone-body">
+      <p>$f(y) \le f(x) + \nabla f(x)\cdot(y - x) + \frac{L}{2}\|y - x\|^2$. This is the rigorous form of the picture in Figure 1.</p>
+      <details class="bone"><summary>Decrease per step (Theorem 1)</summary><div class="bone-body"><p>Substitute $y = x - \eta\nabla f(x)$: the function decreases by at least $\eta\big(1 - \frac{L\eta}{2}\big)\|\nabla f(x)\|^2$. Hence the threshold $2/L$ and the best step $1/L$.</p></div></details>
+      <details class="bone"><summary>Without convexity: the gradient becomes small (Corollary 1)</summary><div class="bone-body"><p>Add up the decreases over $T$ steps: the sum of $\|\nabla f\|^2$ is bounded, so somewhere the gradient is less than $\sqrt{2L\,(f(x_0) - f_{\inf})/T}$.</p></div></details>
+    </div></details>
+    <details class="bone"><summary>Convexity: the tangent lies below the graph</summary><div class="bone-body">
+      <details class="bone"><summary>The convex case: $O(1/T)$ (Theorem 2)</summary><div class="bone-body"><p>Decrease per step + convexity = the distance to the minimum decreases “telescopically”; the sum of errors is bounded by $\frac{\|x_0 - x^*\|^2}{2\eta}$.</p></div></details>
+      <details class="bone"><summary>The strongly convex case: $(1 - 1/\kappa)^t$ (Theorem 3)</summary><div class="bone-body"><p>Strong convexity gives the inequality $\|\nabla f\|^2 \ge 2\mu(f - f^*)$: where the error is large, the gradient is large too, and a step eats up a fraction $1/\kappa$ of the error.</p></div></details>
+    </div></details>
+    <details class="bone"><summary>A quadratic function: everything is computed exactly</summary><div class="bone-body">
+      <details class="bone"><summary>The factor $q(\eta) = \max(|1 - \eta\mu|, |1 - \eta L|)$ (Theorem 4)</summary><div class="bone-body"><p>Descent splits into $n$ independent one-dimensional ones; the best step $\frac{2}{\mu + L}$ gives $q = \frac{\kappa - 1}{\kappa + 1}$.</p></div></details>
+      <details class="bone"><summary>Momentum: $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$ (Theorem 6)</summary><div class="bone-body"><p>For the heavy ball each coordinate obeys a second-order recurrence; the roots of the characteristic equation are complex with modulus $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$.</p></div></details>
+    </div></details>
+  </div>
+</section>
+
+<section id="descent">
+  <h2>The descent lemma and decrease per step</h2>
+  <div class="env thm" data-label="Descent lemma">
+    <p>If $f$ is $L$-smooth, then for all $x, y$</p>
+    <div class="eq" id="eq-lemma">$$f(y) \le f(x) + \nabla f(x)\cdot(y - x) + \frac{L}{2}\,\|y - x\|^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Put $d = y - x$ and consider the function of one variable $g(s) = f(x + s d)$ on $[0,\, 1]$. By the chain rule $g'(s) = \nabla f(x + s d)\cdot d$, in particular $g'(0) = \nabla f(x)\cdot d$. Introduce</p>
+      <div class="eq nonum">$$h(s) = g(s) - g(0) - s\,g'(0) - \frac{L}{2}\,s^2\,\|d\|^2.$$</div>
+      <p>Then $h(0) = 0$ and</p>
+      <div class="eq nonum">$$\begin{aligned} h'(s) &= \big(\nabla f(x + s d) - \nabla f(x)\big)\cdot d - L s\,\|d\|^2 \\ &\le \|\nabla f(x + s d) - \nabla f(x)\|\,\|d\| - L s\,\|d\|^2 \\ &\le L s\|d\|\cdot\|d\| - L s\|d\|^2 = 0 \end{aligned}$$</div>
+      <p>for $s \in [0,\, 1]$: the first inequality is Cauchy–Schwarz, the second is condition <a class="eq-ref" href="#eq-smooth"></a> for the points $x + sd$ and $x$, whose distance is $s\|d\|$. A function with a nonpositive derivative does not increase, so $h(1) \le h(0) = 0$, and $h(1) \le 0$ is exactly <a class="eq-ref" href="#eq-lemma"></a>.</p>
+    </div>
+  </details>
+  <p>The right-hand side of <a class="eq-ref" href="#eq-lemma"></a> is the very parabola with curvature $L$ (dashed in Figure 1). Let us substitute the descent step into the lemma.</p>
+  <div class="env thm" data-name="decrease per step">
+    <p>Let $f$ be $L$-smooth and $x^+ = x - \eta\nabla f(x)$. Then</p>
+    <div class="eq" id="eq-decrease">$$f(x^+) \le f(x) - \eta\Big(1 - \frac{L\eta}{2}\Big)\,\|\nabla f(x)\|^2.$$</div>
+    <p>In particular, for $0 &lt; \eta &lt; 2/L$ the step decreases the function if $\nabla f(x) \ne 0$, and for $\eta = 1/L$ the guaranteed decrease is largest: $f(x^+) \le f(x) - \frac{1}{2L}\|\nabla f(x)\|^2$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>In <a class="eq-ref" href="#eq-lemma"></a> put $y = x^+$, $y - x = -\eta\nabla f(x)$: $f(x^+) \le f(x) - \eta\|\nabla f(x)\|^2 + \frac{L\eta^2}{2}\|\nabla f(x)\|^2$. The factor $\eta - \frac{L\eta^2}{2}$ is positive for $0 &lt; \eta &lt; 2/L$ and maximal at the vertex of the parabola $\eta = 1/L$, where it equals $\frac{1}{2L}$.</p>
+    </div>
+  </details>
+  <p>The bound $2/L$ is sharp: for $f(x) = \frac{L}{2}x^2$ the step gives $x^+ = (1 - \eta L)x$, and at $\eta = 2/L$ the point jumps to $-x$ without any decrease, while for $\eta &gt; 2/L$ the function grows. For the parabola $x^2$ from <a data-lesson="6.1" data-case="gen"></a> $L = 2$: the threshold $2/L = 1$ and the ideal step $1/L = 0.5$ — exactly the table there.</p>
+  <div class="env thm" data-label="Corollary 1 · without convexity">
+    <p>Let $f$ be $L$-smooth and bounded below: $f \ge f_{\inf}$. Then descent with $\eta = 1/L$ finds a point with a small gradient in $T$ steps:</p>
+    <div class="eq" id="eq-nonconvex">$$\min_{0 \le t &lt; T} \|\nabla f(x_t)\| \le \sqrt{\frac{2L\,\big(f(x_0) - f_{\inf}\big)}{T}},$$</div>
+    <p>and $\nabla f(x_t) \to 0$ as $t \to \infty$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By Theorem 1 $\frac{1}{2L}\|\nabla f(x_t)\|^2 \le f(x_t) - f(x_{t+1})$. Add up over $t = 0, \ldots, T - 1$: the sum on the right telescopes, $\frac{1}{2L}\sum_{t &lt; T}\|\nabla f(x_t)\|^2 \le f(x_0) - f(x_T) \le f(x_0) - f_{\inf}$. The smallest of $T$ terms is at most their mean, which gives <a class="eq-ref" href="#eq-nonconvex"></a>. The series $\sum\|\nabla f(x_t)\|^2$ converges, so its terms tend to zero.</p>
+    </div>
+  </details>
+  <p>This is an honest but weak guarantee: a small gradient is not yet a minimum. Descent can stop near a saddle point or in a local minimum (<a data-lesson="6.1" data-case="prep"></a>, “two wells”), and the rate $1/\sqrt{T}$ is slow. Convexity changes the picture.</p>
+</section>
+
+<section id="convex">
+  <h2>The convex case: rate $O(1/T)$</h2>
+  <div class="env thm" data-name="rate for convex functions">
+    <p>Let $f$ be convex, $L$-smooth and have a minimizer $x^*$. Then descent with a constant step $0 &lt; \eta \le 1/L$ gives</p>
+    <div class="eq" id="eq-convex-rate">$$f(x_T) - f^* \le \frac{\|x_0 - x^*\|^2}{2\eta T}, \qquad\text{for } \eta = \tfrac1L:\quad f(x_T) - f^* \le \frac{L\,\|x_0 - x^*\|^2}{2T}.$$</div>
+    <p>Moreover, the distance $\|x_t - x^*\|$ does not increase.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $x$ be the current point, $g = \nabla f(x)$, $x^+ = x - \eta g$. For $\eta \le 1/L$ we have $1 - \frac{L\eta}{2} \ge \frac12$, and Theorem 1 gives $f(x^+) \le f(x) - \frac{\eta}{2}\|g\|^2$. Convexity <a class="eq-ref" href="#eq-convex"></a> at the point $x$ with $y = x^*$ gives $f(x) \le f^* + g\cdot(x - x^*)$. Together:</p>
+      <div class="eq nonum">$$\begin{aligned} f(x^+) - f^* &\le g\cdot(x - x^*) - \frac{\eta}{2}\|g\|^2 \\ &= \frac{1}{2\eta}\Big(\|x - x^*\|^2 - \|x - x^* - \eta g\|^2\Big) \\ &= \frac{1}{2\eta}\Big(\|x - x^*\|^2 - \|x^+ - x^*\|^2\Big). \end{aligned}$$</div>
+      <p>The middle equality is the expansion of a square: $\|a - \eta g\|^2 = \|a\|^2 - 2\eta\,g\cdot a + \eta^2\|g\|^2$ with $a = x - x^*$. The left-hand side is nonnegative, so $\|x^+ - x^*\| \le \|x - x^*\|$. Add up the inequalities for $x = x_0, \ldots, x_{T-1}$; the sum on the right telescopes:</p>
+      <div class="eq nonum">$$\sum_{t=1}^{T}\big(f(x_t) - f^*\big) \le \frac{1}{2\eta}\Big(\|x_0 - x^*\|^2 - \|x_T - x^*\|^2\Big) \le \frac{\|x_0 - x^*\|^2}{2\eta}.$$</div>
+      <p>By Theorem 1 the values $f(x_t)$ do not increase, so the last of them is at most the mean: $T\big(f(x_T) - f^*\big) \le \sum_{t=1}^{T}\big(f(x_t) - f^*\big)$. Divide by $T$.</p>
+    </div>
+  </details>
+  <p>Such a rate is called <span class="term">sublinear</span>: to reduce the error 10 times you need 10 times more steps. For accuracy $\varepsilon$, $T \ge \frac{L\|x_0 - x^*\|^2}{2\varepsilon}$ steps are enough. Note that the bound does not depend on the dimension $n$ — the model may have a billion parameters.</p>
+</section>
+
+<section id="strong">
+  <h2>The strongly convex case: linear convergence</h2>
+  <p>Strong convexity gives the key inequality: <strong>far from the minimum the gradient cannot be small</strong>.</p>
+  <div class="env thm" data-label="Lemma · the Polyak–Łojasiewicz inequality">
+    <p>If $f$ is $\mu$-strongly convex, then for all $x$</p>
+    <div class="eq" id="eq-pl">$$\|\nabla f(x)\|^2 \ge 2\mu\,\big(f(x) - f^*\big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The right-hand side of <a class="eq-ref" href="#eq-strong"></a> is a quadratic function of $y$ with vertex at $y = x - \frac1\mu\nabla f(x)$ and smallest value $f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$. Hence $f(y) \ge f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$ for all $y$, in particular for $y = x^*$. Rearrange the terms.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="rate for strongly convex functions">
+    <p>Let $f$ be $\mu$-strongly convex and $L$-smooth, $\kappa = L/\mu$. Descent with step $\eta = 1/L$ gives</p>
+    <div class="eq" id="eq-linear">$$f(x_t) - f^* \le \Big(1 - \frac1\kappa\Big)^t\big(f(x_0) - f^*\big), \qquad \|x_t - x^*\|^2 \le \frac{2}{\mu}\Big(1 - \frac1\kappa\Big)^t\big(f(x_0) - f^*\big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By Theorem 1 and inequality <a class="eq-ref" href="#eq-pl"></a>:</p>
+      <div class="eq nonum">$$\begin{aligned} f(x_{t+1}) - f^* &\le f(x_t) - f^* - \frac{1}{2L}\|\nabla f(x_t)\|^2 \\ &\le \big(f(x_t) - f^*\big) - \frac{\mu}{L}\big(f(x_t) - f^*\big) = \Big(1 - \frac1\kappa\Big)\big(f(x_t) - f^*\big). \end{aligned}$$</div>
+      <p>Apply this $t$ times. The second bound follows from <a class="eq-ref" href="#eq-strong"></a> with $x = x^*$, $\nabla f(x^*) = 0$: $f(x_t) - f^* \ge \frac\mu2\|x_t - x^*\|^2$.</p>
+    </div>
+  </details>
+  <p>Such a rate is called <span class="term">linear</span> (or geometric): the error is multiplied by a number less than one at every step, and the graph of $\lg(f - f^*)$ against $t$ is a straight line. How many steps are needed for accuracy $\varepsilon$? From $(1 - 1/\kappa)^t \le e^{-t/\kappa}$ we get the sufficient condition</p>
+  <div class="eq" id="eq-iters">$$t \ge \kappa\,\ln\frac{f(x_0) - f^*}{\varepsilon}.$$</div>
+  <p>Each new digit of accuracy costs about $\kappa\ln 10 \approx 2.3\,\kappa$ steps. The condition number is the <em>price</em> of a problem for gradient descent.</p>
+  <div class="env note" data-label="The (PL) inequality without convexity">
+    <p>In the proof of Theorem 3 convexity is used only through <a class="eq-ref" href="#eq-pl"></a>. Polyak noticed back in 1963 that linear convergence persists for any $L$-smooth function satisfying this inequality, even a nonconvex one — for example, $x^2 + 3\sin^2 x$. Such functions occur in heavily overparameterized neural networks.</p>
+  </div>
+</section>
+
+<section id="quadratic">
+  <h2>A quadratic function: the exact answer</h2>
+  <p>On a quadratic function descent can be computed to the end, and this shows that the bounds above cannot be substantially improved. Let $f(x) = \frac12\sum\lambda_i x_i^2$, $\mu = \lambda_1 \le \ldots \le \lambda_n = L$. The step $x^+ = x - \eta\nabla f(x)$ coordinatewise: $x_i^+ = (1 - \eta\lambda_i)\,x_i$. Descent has split into $n$ independent descents on parabolas from <a data-lesson="6.1" data-case="gen"></a>.</p>
+  <div class="env thm" data-name="descent on a quadratic function">
+    <p>For a quadratic function and a step $\eta &gt; 0$</p>
+    <div class="eq" id="eq-q">$$\|x_t - x^*\| \le q(\eta)^t\,\|x_0 - x^*\|, \qquad q(\eta) = \max\big(|1 - \eta\mu|,\; |1 - \eta L|\big),$$</div>
+    <p>and for a start along the worst direction the inequality becomes an equality. Descent converges from every point if and only if $0 &lt; \eta &lt; 2/L$. The smallest factor is attained at $\eta^* = \frac{2}{\mu + L}$:</p>
+    <div class="eq" id="eq-qbest">$$q(\eta^*) = \frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Coordinatewise $x_{t,i} = (1 - \eta\lambda_i)^t x_{0,i}$, and $|1 - \eta\lambda_i| \le q(\eta)$, because the function $\lambda \mapsto |1 - \eta\lambda|$ is convex and on the interval $[\mu,\, L]$ attains its maximum at an endpoint. Hence $\|x_t\|^2 = \sum (1 - \eta\lambda_i)^{2t} x_{0,i}^2 \le q^{2t}\|x_0\|^2$. If the start lies on the axis with $\lambda_i = \mu$ or $\lambda_i = L$ (the one where the maximum is attained), the inequality becomes an equality.</p>
+      <p>Convergence from every point means $|1 - \eta\lambda_i| &lt; 1$ for all $i$, that is, $0 &lt; \eta\lambda_i &lt; 2$; the strictest condition is $\eta &lt; 2/L$.</p>
+      <p>Finally, $|1 - \eta\mu|$ decreases in $\eta$ for $\eta &lt; 1/\mu$, and $|1 - \eta L|$ increases for $\eta &gt; 1/L$. The maximum of two such functions is smallest where they are equal: $1 - \eta\mu = \eta L - 1$, that is, $\eta = \frac{2}{\mu + L}$, and then $q = 1 - \frac{2\mu}{\mu + L} = \frac{L - \mu}{L + \mu}$.</p>
+    </div>
+  </details>
+  <p>For $\kappa = 1$ (a round bowl) the best step hits the minimum at once. For large $\kappa$ the factor $\frac{\kappa - 1}{\kappa + 1} \approx 1 - \frac2\kappa$ — the same dependence “about $\kappa$ steps per digit” as in Theorem 3, only with a constant twice as good. For the ravine from <a data-lesson="6.1" data-case="gen"></a> ($\mu = 2$, $L = 10$) we get the threshold $\eta &lt; 0.2$ and the best step $\eta^* = \frac{2}{12} = \frac16$ with factor $\frac23$; at $\eta = 0.18$ the factor is $\max(0.64,\; 0.8) = 0.8$ — hence the bouncing from wall to wall.</p>
+  <div data-widget="gd-rate">
+    <p class="figcaption">The teal line is the factor of the flattest direction $|1 - \eta\mu|$, the orange one of the steepest $|1 - \eta L|$, the blue one is their maximum $q(\eta)$; the step is measured in units of $1/L$. The circle is the optimal step $\frac{2}{\mu + L}$. Increase $\kappa$: the bottom of the blue “check mark” rises towards one, and even the best step converges slowly.</p>
+  </div>
+  <div class="env example" data-name="a ravine with κ = 25">
+    <p>Take $f(x, y) = \frac12(x^2 + 25y^2)$: $\mu = 1$, $L = 25$, $\kappa = 25$, start $(-4,\, 1)$, $\|x_0 - x^*\| = \sqrt{17}$. How many steps are needed to reduce the distance to the minimum by a factor of $10^6$?</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>method</th><th>parameters</th><th class="num">factor per step</th><th class="num">steps by formula</th><th class="num">steps in practice</th></tr></thead>
+      <tbody>
+        <tr><td>descent, $\eta = 1/L$</td><td>$\eta = 0.04$</td><td class="num">$0.96$</td><td class="num">$339$</td><td class="num">$338$</td></tr>
+        <tr><td>descent, best step</td><td>$\eta = \frac{2}{26} \approx 0.0769$</td><td class="num">$\frac{12}{13} \approx 0.923$</td><td class="num">$173$</td><td class="num">$173$</td></tr>
+        <tr class="hl"><td>heavy ball</td><td>$\eta = \frac19$, $\beta = \frac49$</td><td class="num">$\frac23 \approx 0.667$</td><td class="num">$35$</td><td class="num">$42$</td></tr>
+        <tr><td>Nesterov</td><td>$\eta = 0.04$, $\beta = \frac23$</td><td class="num">$0.8$</td><td class="num">$62$</td><td class="num">$75$</td></tr>
+      </tbody>
+    </table></div>
+    <p>“By formula” is the smallest $t$ with $q^t \le 10^{-6}$, that is, $\lceil \ln 10^6 / \ln(1/q)\rceil$. For the momentum methods the actual number of steps is slightly larger: their bound contains a factor growing like $t$ (Theorem 6). The momentum methods are discussed below.</p>
+  </div>
+</section>
+
+<section id="stepsize">
+  <h2>How to choose the step</h2>
+  <p>The theorems require knowing $L$. In practice it is usually unknown, and an upper estimate can be crude. There are three approaches.</p>
+  <ol class="steps">
+    <li><b>A constant step $1/L$</b> if $L$ is known: for a quadratic loss $L$ is the largest eigenvalue of the matrix, for logistic regression $L \le \frac{1}{4m}\lambda_{\max}(X^{\mathsf T}X)$, where $X$ is the feature matrix with $m$ rows.</li>
+    <li><b>A grid search:</b> try $\eta = 1,\ 0.3,\ 0.1,\ 0.03,\ \ldots$ and take the largest one at which the loss steadily falls. This is how the learning rate of neural networks is tuned.</li>
+    <li><b>A step search at every step</b> (line search): the step is chosen automatically from function values.</li>
+  </ol>
+  <h3>Backtracking: the Armijo rule</h3>
+  <p>Choose numbers $\eta_0 &gt; 0$, $c \in (0,\, 1)$, $\beta \in (0,\, 1)$. At every step try $\eta = \eta_0$; while the <span class="term">Armijo condition</span></p>
+  <div class="eq" id="eq-armijo">$$f\big(x - \eta\nabla f(x)\big) \le f(x) - c\,\eta\,\|\nabla f(x)\|^2$$</div>
+  <p>does not hold, decrease $\eta \leftarrow \beta\eta$. The condition requires the decrease to be at least a fraction $c$ of what the tangent $f(x) - \eta\|\nabla f(x)\|^2$ promises. Typical values: $c = 10^{-4}\ldots 0.5$, $\beta = 0.5$.</p>
+  <div class="env thm" data-name="backtracking terminates">
+    <p>Let $f$ be $L$-smooth. Condition <a class="eq-ref" href="#eq-armijo"></a> holds for all $0 &lt; \eta \le \frac{2(1 - c)}{L}$. Therefore backtracking stops and accepts a step</p>
+    <div class="eq" id="eq-armijo-low">$$\eta \ge \min\Big(\eta_0,\; \frac{2\beta(1 - c)}{L}\Big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By Theorem 1 $f(x - \eta\nabla f) \le f(x) - \eta\big(1 - \frac{L\eta}{2}\big)\|\nabla f\|^2$, and for $\eta \le \frac{2(1-c)}{L}$ the factor $1 - \frac{L\eta}{2} \ge c$. If $\eta_0$ is accepted at once, the bound holds. Otherwise $\eta = \beta^k\eta_0$, $k \ge 1$, is accepted, and the previous trial $\beta^{k-1}\eta_0$ was rejected; by the first part it is greater than $\frac{2(1-c)}{L}$, hence $\eta &gt; \frac{2\beta(1-c)}{L}$.</p>
+    </div>
+  </details>
+  <p>With $c = \frac12$ the accepted step gives $f(x^+) \le f(x) - \frac\eta2\|\nabla f(x)\|^2$ — exactly what was used in the proof of Theorem 2. Therefore with the Armijo search Theorem 2 remains true if $\eta$ is replaced by the lower bound <a class="eq-ref" href="#eq-armijo-low"></a>, and there is no need to know $L$.</p>
+  <div data-widget="gd-armijo">
+    <p class="figcaption">The black curve is the function along the descent direction $\varphi(\eta) = f\big(x - \eta f'(x)\big)$ for $f$ from Figure 1, the grey dashed line is the tangent $f(x) - \eta f'(x)^2$, the orange one is the Armijo line $f(x) - c\eta f'(x)^2$. The trials are numbered: hollow circles are rejected (the point is above the orange line), the blue one is accepted.</p>
+  </div>
+  <h3>Steepest descent</h3>
+  <p>One can choose the step by exactly minimizing $\varphi(\eta) = f\big(x_t - \eta\nabla f(x_t)\big)$. At the minimum $\varphi'(\eta) = -\nabla f(x_{t+1})\cdot\nabla f(x_t) = 0$: <strong>consecutive gradients are perpendicular</strong>, and the path zigzags at right angles. For a quadratic function the minimum is found explicitly: $\eta_t = \frac{\|g\|^2}{\sum_i\lambda_i g_i^2}$, where $g = \nabla f(x_t)$. But this gives no acceleration: by Kantorovich’s theorem the error $f - f^*$ decreases per step by a factor of $\big(\frac{\kappa - 1}{\kappa + 1}\big)^2$ — the same as for the constant best step — and this bound is attained.</p>
+</section>
+
+<section id="momentum">
+  <h2>Acceleration: momentum</h2>
+  <p>Why is descent in a ravine slow? Along the steep direction the step has to be small ($\eta &lt; 2/L$), and along the flat one it is then tiny. In a ravine the gradients of consecutive steps are almost opposite across the ravine and almost equal along it. If we <em>average</em> the steps, the transverse bouncing cancels out, while the motion along the bottom accumulates. That is momentum.</p>
+  <div class="env def" data-name="the heavy ball">
+    <p>The <strong>heavy-ball method</strong> (B. T. Polyak, 1964) with step $\eta$ and momentum coefficient $\beta \in [0,\, 1)$:</p>
+    <div class="eq" id="eq-hb">$$x_{t+1} = x_t - \eta\nabla f(x_t) + \beta\,(x_t - x_{t-1}), \qquad x_{-1} = x_0.$$</div>
+  </div>
+  <p>If we write $v_t = x_t - x_{t-1}$ (the velocity), then $v_{t+1} = \beta v_t - \eta\nabla f(x_t)$ and $x_{t+1} = x_t + v_{t+1}$: the ball rolls, the gradient is the force, and $1 - \beta$ is friction. For $\beta = 0$ this is ordinary descent. Momentum is implemented in exactly this form in machine-learning libraries.</p>
+  <div class="env thm" data-name="the heavy ball on a quadratic function">
+    <p>Let $f$ be a quadratic function with $\mu \le \lambda_i \le L$, $\kappa = L/\mu$, and</p>
+    <div class="eq" id="eq-hb-params">$$\eta = \frac{4}{(\sqrt L + \sqrt\mu)^2}, \qquad \beta = \rho^2, \qquad \rho = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}.$$</div>
+    <p>Then for all $t \ge 0$</p>
+    <div class="eq" id="eq-hb-rate">$$\|x_t - x^*\| \le (1 + t)\,\rho^t\Big(\|x_0 - x^*\| + \frac{\|x_1 - x^*\|}{\rho}\Big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The minimum is at zero, and coordinatewise $e_t = x_{t,i}$ the method gives the linear recurrence $e_{t+1} = (1 + \beta - \eta\lambda)\,e_t - \beta\,e_{t-1}$, $\lambda = \lambda_i$. Its characteristic equation $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$ has the product of roots $\beta = \rho^2$.</p>
+      <p>Let us check that the roots are not distinct real numbers, that is, $|1 + \beta - \eta\lambda| \le 2\sqrt\beta = 2\rho$, or $(1 - \rho)^2 \le \eta\lambda \le (1 + \rho)^2$. We have $1 - \rho = \frac{2}{\sqrt\kappa + 1}$, $1 + \rho = \frac{2\sqrt\kappa}{\sqrt\kappa + 1}$, while $\eta\mu = \frac{4}{(\sqrt\kappa + 1)^2} = (1 - \rho)^2$ and $\eta L = \frac{4\kappa}{(\sqrt\kappa + 1)^2} = (1 + \rho)^2$. Since $\mu \le \lambda \le L$, the condition holds. So the roots are a pair of complex conjugates $\rho e^{\pm i\varphi}$ (or a double root $\pm\rho$), and $1 + \beta - \eta\lambda = 2\rho\cos\varphi$.</p>
+      <p>The solution of the recurrence with such roots, as substitution shows, is</p>
+      <div class="eq nonum">$$e_t = \rho^t\Big(e_0\cos t\varphi + \Big(\frac{e_1}{\rho} - e_0\cos\varphi\Big)\frac{\sin t\varphi}{\sin\varphi}\Big)$$</div>
+      <p>(for $\sin\varphi = 0$ the fraction is understood as the limit $\pm t$). Since $\big|\frac{\sin t\varphi}{\sin\varphi}\big| \le t$ (Exercise 6), we get $|e_t| \le \rho^t\big(|e_0| + t|e_0| + t\frac{|e_1|}{\rho}\big) \le (1 + t)\rho^t\big(|e_0| + \frac{|e_1|}{\rho}\big)$. The vectors of absolute values of the coordinates of $e_0$ and $e_1$ have lengths $\|x_0 - x^*\|$ and $\|x_1 - x^*\|$; the triangle inequality for lengths gives <a class="eq-ref" href="#eq-hb-rate"></a>.</p>
+    </div>
+  </details>
+  <p>Compare: descent has the factor $\frac{\kappa - 1}{\kappa + 1} \approx 1 - \frac{2}{\kappa}$, the heavy ball $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1} \approx 1 - \frac{2}{\sqrt\kappa}$. The number of steps per digit of accuracy drops from the order of $\kappa$ to the order of $\sqrt\kappa$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$\kappa$</th><th class="num">descent, $\eta = 1/L$</th><th class="num">descent, $\eta = \frac{2}{\mu + L}$</th><th class="num">heavy ball</th></tr></thead>
+    <tbody>
+      <tr><td>$10$</td><td class="num">$132$</td><td class="num">$69$</td><td class="num">$22$</td></tr>
+      <tr><td>$100$</td><td class="num">$1375$</td><td class="num">$691$</td><td class="num">$69$</td></tr>
+      <tr><td>$1000$</td><td class="num">$13\,809$</td><td class="num">$6908$</td><td class="num">$219$</td></tr>
+    </tbody>
+  </table></div>
+  <p>The number of steps $\lceil\ln 10^6/\ln(1/q)\rceil$ needed to reduce the distance to the minimum by a factor of $10^6$, for the factors $1 - \frac1\kappa$, $\frac{\kappa-1}{\kappa+1}$ and $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$.</p>
+  <div class="env warn" data-label="Only for quadratic functions">
+    <p>Theorem 6 is proved for quadratic functions. For an arbitrary strongly convex smooth function, the heavy ball with these parameters may fail to converge: Lessard, Recht and Packard (2016) built an example where it cycles. A guarantee for the whole class is given by Nesterov’s method.</p>
+  </div>
+  <h3>Nesterov’s method</h3>
+  <div class="env def" data-name="Nesterov’s accelerated method">
+    <p>First take a momentum step, then a gradient step from the resulting point:</p>
+    <div class="eq" id="eq-nag">$$y_t = x_t + \beta_t\,(x_t - x_{t-1}), \qquad x_{t+1} = y_t - \eta\,\nabla f(y_t), \qquad x_{-1} = x_0.$$</div>
+  </div>
+  <p>The only difference from the heavy ball is that the gradient is computed not at $x_t$ but at the “look-ahead” point $y_t$. This is enough for guarantees on the whole class of functions (Yu. E. Nesterov, 1983; the proofs are in his book “Introductory Lectures on Convex Optimization”, 2004, § 2.2).</p>
+  <div class="env thm" data-name="rate of Nesterov’s method">
+    <p>Let $f$ be convex and $L$-smooth, $\eta = 1/L$.</p>
+    <ul>
+      <li>With $\beta_t = \frac{t - 1}{t + 2}$: $\;f(x_t) - f^* \le \dfrac{2L\,\|x_0 - x^*\|^2}{(t + 1)^2}$.</li>
+      <li>If $f$ is also $\mu$-strongly convex, $\beta_t = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$: $\;f(x_t) - f^* \le \Big(1 - \dfrac{1}{\sqrt\kappa}\Big)^t\Big(f(x_0) - f^* + \dfrac\mu2\|x_0 - x^*\|^2\Big)$.</li>
+    </ul>
+  </div>
+  <p>We state this theorem without proof but check it numerically: the lesson’s test runs the method on quadratic functions and on logistic regression and checks every iteration against the bounds. For convex functions the rate $1/t^2$ beats $1/t$ for descent: accuracy $10^{-4}$ with $L\|x_0 - x^*\|^2 = 1$ requires $5000$ descent steps by Theorem 2 and $141$ Nesterov steps by Theorem 7.</p>
+  <div class="env history" data-label="It cannot be faster">
+    <p>Nesterov also proved the converse: no method that builds its points in the linear span of the gradients already computed can converge on the whole class of $L$-smooth convex functions faster than $\frac{3L\|x_0 - x^*\|^2}{32(t + 1)^2}$, and on strongly convex ones faster than $\big(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\big)^{t}$ in distance (in a space of sufficiently high dimension). So Nesterov’s method is optimal up to a constant, and “$\sqrt\kappa$ instead of $\kappa$” is the limit for first-order methods.</p>
+  </div>
+  <div data-widget="gd-race">
+    <p class="figcaption">Blue is descent with the best step $\frac{2}{\mu + L}$, orange the heavy ball, teal Nesterov; the parameters are from Theorems 4 and 6, for Nesterov $\eta = 1/L$, $\beta = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$. Below is $\lg(f - f^*)$ against the step number; the dashed lines are the slopes $q^{2t}$ and $\rho^{2t}$ from the theorems. The “banana” $f = (1 - x)^2 + 5(y - x^2)^2$ is nonconvex: on it the parameters are chosen by hand, and 300 steps are not enough for descent to get through the curved bottom (it needs 1364 steps to reach $f &lt; 10^{-6}$, the heavy ball 128, Nesterov 119).</p>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>What this means in practice</h2>
+  <ul>
+    <li><strong>Normalize the features.</strong> For a linear model with a quadratic loss, $L$ and $\mu$ are the extreme eigenvalues of $\frac1m X^{\mathsf T}X$. If one feature is measured in meters and another in millimeters, $\kappa$ grows a million times. Standardization (subtract the mean, divide by the standard deviation) often reduces $\kappa$ by orders of magnitude — and speeds descent up by the same factor. This is a special case of <span class="term">preconditioning</span>: a change of variables after which the level curves are closer to circles.</li>
+    <li><strong>If the loss grows or “jumps”, decrease $\eta$.</strong> It is a sign of $\eta \ge 2/L$ along at least one direction (Theorem 4).</li>
+    <li><strong>A stopping criterion.</strong> For a $\mu$-strongly convex function, <a class="eq-ref" href="#eq-pl"></a> implies $f(x) - f^* \le \frac{1}{2\mu}\|\nabla f(x)\|^2$: a small gradient guarantees a small error. Without strong convexity there is no such guarantee.</li>
+    <li><strong>Momentum almost always.</strong> The standard settings $\beta = 0.9$ in SGD with momentum and $\beta_1 = 0.9$ in Adam are the heavy ball. Adam and RMSProp additionally divide the step along each coordinate by an estimate of its scale — a crude diagonal preconditioning. The noise of stochastic gradients changes the picture; that is the topic of <a data-lesson="6.4" data-case="gen"></a>. Taking the full curvature into account is Newton’s method (<a data-lesson="6.5"></a>).</li>
+  </ul>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“A small gradient means a minimum”">
+    <p>Without convexity the theorem guarantees only $\nabla f \to 0$: the point may be a saddle or a local minimum. And even for a convex function without strong convexity a small gradient does not mean a small error in the argument: for $\ln(1 + e^{-x})$ the gradient tends to zero, and there is no minimum at all.</p>
+  </div>
+  <div class="env warn" data-label="“The step 1/L is the fastest”">
+    <p>$1/L$ is the step with the best <em>guaranteed</em> decrease per step. On a quadratic function the step $\frac{2}{\mu + L}$ is almost twice as fast (the table above: 173 steps versus 338), and for $\eta \in (1/L,\, 2/L)$ descent still converges.</p>
+  </div>
+  <div class="env warn" data-label="Confusing the rate in f and in x">
+    <p>In Theorem 3 the factor $1 - 1/\kappa$ is for $f(x_t) - f^*$, while the distance $\|x_t - x^*\|$ decreases by a factor of $\sqrt{1 - 1/\kappa}$ per step. For a quadratic function $f - f^*$ is the (weighted) square of the distance, so the factors in $f$ are squares of the factors in $x$.</p>
+  </div>
+  <div class="env warn" data-label="Too much momentum">
+    <p>For $\beta$ close to 1 the ball hardly brakes: it overshoots the minimum and swings for a long time. The optimal $\beta$ grows with $\kappa$; for a well-conditioned problem a large $\beta$ only hurts.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="the ravine from lesson 6.1">
+    <p>For $f(x, y) = x^2 + 5y^2$ find $L$, $\mu$, $\kappa$, the best constant step and its factor. How many steps are needed to reduce the distance to the minimum 1000 times? And for the heavy ball with the parameters of Theorem 6 (by the factor $\rho^t$)?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f = \frac12(2x^2 + 10y^2)$, so $\mu = 2$, $L = 10$, $\kappa = 5$. The best step $\eta^* = \frac{2}{12} = \frac16$, the factor $q = \frac{5 - 1}{5 + 1} = \frac23$. We need $q^t \le 10^{-3}$: $t \ge \frac{\ln 1000}{\ln 1.5} \approx 17.04$, that is, $18$ steps.</p>
+      <p>For the heavy ball $\rho = \frac{\sqrt5 - 1}{\sqrt5 + 1} \approx 0.382$, $\eta = \frac{4}{(\sqrt{10} + \sqrt2)^2} \approx 0.191$, $\beta = \rho^2 \approx 0.146$; $t \ge \frac{\ln 1000}{\ln(1/0.382)} \approx 7.2$, that is, $8$ steps.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="smoothness of the logistic loss">
+    <p>Prove that $\ell(z) = \ln(1 + e^{-z})$ is convex and $\frac14$-smooth. What is the largest constant step for which Theorem 1 guarantees a decrease per step?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\ell'(z) = -\frac{1}{1 + e^{z}} = \sigma(z) - 1$, $\ell''(z) = \sigma(z)\big(1 - \sigma(z)\big)$. The product $p(1 - p)$ for $p \in (0,\, 1)$ is positive and at most $\frac14$ (the vertex of the parabola at $p = \frac12$). Hence $0 &lt; \ell'' \le \frac14$: the function is convex and $\frac14$-smooth. Theorem 1 guarantees a decrease for $\eta &lt; 2/L = 8$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="divergence for η &gt; 2/L">
+    <p>Let $f(x) = \frac12\sum\lambda_i x_i^2$, $L = \lambda_n$, and $\eta &gt; 2/L$. Prove that descent diverges from every point whose $n$-th coordinate is nonzero.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$x_{t,n} = (1 - \eta L)^t x_{0,n}$, and $1 - \eta L &lt; -1$, so $|x_{t,n}| = |1 - \eta L|^t\,|x_{0,n}| \to \infty$. Hence $\|x_t\| \ge |x_{t,n}| \to \infty$ and $f(x_t) \ge \frac{L}{2}x_{t,n}^2 \to \infty$. The set of “good” starts is the hyperplane $x_n = 0$; the probability of hitting it with a random start is zero.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the zigzag">
+    <p>Prove that in steepest descent consecutive gradients are perpendicular. Find the steepest-descent step for $f(x, y) = \frac12(x^2 + 25y^2)$ at the point $(-4,\, 1)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\eta_t$ minimizes $\varphi(\eta) = f(x_t - \eta g_t)$, so $\varphi'(\eta_t) = 0$. By the chain rule $\varphi'(\eta) = -\nabla f(x_t - \eta g_t)\cdot g_t$, and at $\eta = \eta_t$ this is $-g_{t+1}\cdot g_t = 0$.</p>
+      <p>At the point $(-4,\, 1)$: $g = (-4,\, 25)$, $\|g\|^2 = 16 + 625 = 641$, $\sum\lambda_i g_i^2 = 16 + 25\cdot 625 = 15\,641$. The step $\eta = \frac{641}{15\,641} \approx 0.041$ is almost $1/L = 0.04$: in a ravine steepest descent picks a step suited to the steep direction.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="feature normalization">
+    <p>Let $f(w_1, w_2) = \frac12(100\,w_1^2 + w_2^2)$. Make the change of variables $u_1 = 10\,w_1$, $u_2 = w_2$. What is $\kappa$ before and after the change? How many steps of descent with the best step are needed after the change?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Before the change $\lambda = (100,\, 1)$, $\kappa = 100$, the factor $\frac{99}{101} \approx 0.980$ — about 690 steps for $10^{-6}$. After the change $f = \frac12(u_1^2 + u_2^2)$, $\kappa = 1$, the best step $\eta = 1$ hits the minimum in one step. Descent in $u$ is descent in $w$ with different steps per coordinate ($\eta_1 = 0.01$, $\eta_2 = 1$): this is how preconditioning works.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a lemma for the heavy ball">
+    <p>Prove that $\big|\frac{\sin t\varphi}{\sin\varphi}\big| \le t$ for all natural $t$ and $\sin\varphi \ne 0$. Check by substitution that the formula for $e_t$ from the proof of Theorem 6 satisfies the recurrence $e_{t+1} = 2\rho\cos\varphi\, e_t - \rho^2 e_{t-1}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Induction: for $t = 1$ it is an equality. Step: $\sin(t + 1)\varphi = \sin t\varphi\cos\varphi + \cos t\varphi\sin\varphi$, so $\big|\frac{\sin(t+1)\varphi}{\sin\varphi}\big| \le \big|\frac{\sin t\varphi}{\sin\varphi}\big|\,|\cos\varphi| + |\cos t\varphi| \le t + 1$.</p>
+      <p>Both sequences $\rho^t\cos t\varphi$ and $\rho^t\sin t\varphi$ are the real and imaginary parts of $(\rho e^{i\varphi})^t$, and $z = \rho e^{i\varphi}$ is a root of the equation $z^2 = 2\rho\cos\varphi\,z - \rho^2$ (the sum of the roots is $2\rho\cos\varphi$, the product $\rho^2$). Therefore each of them, and hence their linear combination, satisfies the recurrence. For $t = 0$ the formula gives $e_0$, for $t = 1$ — $\rho\big(e_0\cos\varphi + \frac{e_1}{\rho} - e_0\cos\varphi\big) = e_1$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A descent step is a jump to the minimum of the tangent parabola with curvature $1/\eta$; if $1/\eta \ge L$, the parabola lies above the graph (the descent lemma <a class="eq-ref" href="#eq-lemma"></a>).</li>
+      <li>$L$-smoothness: per step $f$ decreases by at least $\eta(1 - \frac{L\eta}{2})\|\nabla f\|^2$; the stability threshold is $2/L$, the best guarantee at $\eta = 1/L$. Without convexity — only $\min\|\nabla f\| = O(1/\sqrt T)$.</li>
+      <li>Convexity: $f(x_T) - f^* \le \frac{L\|x_0 - x^*\|^2}{2T}$. Strong convexity: $(1 - 1/\kappa)^t$, about $\kappa$ steps for each factor $e$ of accuracy.</li>
+      <li>On a quadratic function everything is exact: the factor $\max(|1 - \eta\mu|, |1 - \eta L|)$, the best step $\frac{2}{\mu + L}$ and the factor $\frac{\kappa - 1}{\kappa + 1}$.</li>
+      <li>A step without knowing $L$ — backtracking with the Armijo rule; it accepts $\eta \ge \min(\eta_0, 2\beta(1 - c)/L)$.</li>
+      <li>Momentum (the heavy ball, Nesterov) gives $\sqrt\kappa$ instead of $\kappa$ and $1/t^2$ instead of $1/t$; first-order methods cannot do better.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "A function is $L$-smooth with $L = 4$. For which constant step does Theorem 1 guarantee the largest decrease per step?", "options": ["$\\eta = 4$", "$\\eta = 0.5$", "$\\eta = 0.25$", "$\\eta = 0.125$"], "answer": 2, "explain": "The factor $\\eta(1 - L\\eta/2)$ is maximal at $\\eta = 1/L = 0.25$; for $\\eta \\ge 2/L = 0.5$ there is no guarantee at all."},
+      {"q": "A quadratic function with $\\mu = 1$, $L = 9$. What is the smallest possible convergence factor of descent with a constant step?", "options": ["$0.5$", "$0.8$", "$8/9$", "$1/9$"], "answer": 1, "explain": "$\\frac{\\kappa - 1}{\\kappa + 1} = \\frac{8}{10} = 0.8$ at the step $\\frac{2}{\\mu + L} = 0.2$."},
+      {"q": "The same function ($\\kappa = 9$). What is the factor of the heavy ball with the parameters of Theorem 6?", "options": ["$0.5$", "$0.8$", "$1/3$", "$2/3$"], "answer": 0, "explain": "$\\rho = \\frac{\\sqrt9 - 1}{\\sqrt9 + 1} = \\frac{2}{4} = 0.5$."},
+      {"q": "For a convex $L$-smooth function the bound on the error of descent after $T$ steps decays like…", "options": ["$1/T$", "$1/T^2$", "$(1 - 1/\\kappa)^T$", "$1/\\sqrt T$"], "answer": 0, "explain": "Theorem 2: $f(x_T) - f^* \\le \\frac{L\\|x_0 - x^*\\|^2}{2T}$. $1/T^2$ is Nesterov’s method, the geometric rate comes with strong convexity."},
+      {"q": "What does the inequality $\\|\\nabla f(x)\\|^2 \\ge 2\\mu(f(x) - f^*)$ guarantee?", "options": ["that the gradient is continuous", "that far from the minimum the gradient is not small, and therefore descent converges linearly", "that the function has no minimum", "that the step $1/L$ hits the minimum in one step"], "answer": 1, "explain": "This is the Polyak–Łojasiewicz inequality; together with the decrease per step it gives the factor $1 - \\mu/L$."},
+      {"q": "Backtracking: $c = 0.5$, $\\beta = 0.5$, $\\eta_0 = 1$, $L = 10$. Which step is the accepted one certainly not smaller than?", "options": ["$0.5$", "$0.1$", "$0.05$", "$0.01$"], "answer": 2, "explain": "$\\min\\big(\\eta_0,\\, 2\\beta(1 - c)/L\\big) = \\min(1,\\; 0.05) = 0.05$."},
+      {"q": "The features of a linear regression were standardized, and $\\kappa$ dropped from $100$ to $4$. Roughly how many times fewer steps does descent with the best step need?", "options": ["2 times", "5 times", "25 times", "the same number"], "answer": 2, "explain": "The factors are $\\frac{99}{101}$ and $\\frac35$; the number of steps is inversely proportional to $\\ln(1/q)$: $\\frac{\\ln(5/3)}{\\ln(101/99)} \\approx 25.5$ — about as many times as $\\kappa$ dropped."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

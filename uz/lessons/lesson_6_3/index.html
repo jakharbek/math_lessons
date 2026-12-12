@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="uz" data-lesson="6.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.3 Gradiyent tushish: yaqinlashish tezligi va tezlashtirish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Gradiyent tushish mayda detallarigacha, qat’iy: L-silliqlik, qavariqlik va kuchli qavariqlik, tushish haqidagi lemma, O(1/T) va (1 − 1/κ)^t tezliklar isboti bilan, kvadratik funksiyada aniq tahlil, qadamni tanlash va Armixo qoidasi, Polyakning og‘ir sharchasi va Nesterovning tezlashtirilgan usuli.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="prereq">
+  <h2>Nimani bilish kerak</h2>
+  <p class="lead">Dars oliy o‘quv yurtining birinchi-ikkinchi kursi darajasiga mo‘ljallangan. Gradiyent tushish qadamining o‘zi va uning ma’nosi oldingi darsda tushuntirilgan (<a data-lesson="6.1" data-case="prep"></a>); bu yerda u yerda ochiq qolgan savollarga javob beramiz: tushish nega yaqinlashadi, qanchalik tez, qanday qadam olish kerak va uni qanday tezlashtirish mumkin.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Mavzu</th><th>Nimani bilish kerak</th><th>Qayerda kerak bo‘ladi</th></tr></thead>
+    <tbody>
+      <tr><td>Gradiyent tushish — <a data-lesson="6.1"></a></td><td>$x_{t+1} = x_t - \eta\,\nabla f(x_t)$ qadam; parabola bo‘yicha tushish $x_t = (1 - 2\eta)^t x_0$</td><td>butun dars</td></tr>
+      <tr><td>Hosila — <a data-lesson="2.2"></a></td><td>agar kesmada $g'(s) \le 0$ bo‘lsa, $g$ unda o‘smaydi; Lagranj teoremasi $g(b) - g(a) = g'(\xi)(b - a)$</td><td>tushish haqidagi lemma, $|f''| \le L$ mezoni</td></tr>
+      <tr><td>Gradiyent — <a data-lesson="2.5"></a></td><td>$\nabla f$ ni topish; silliq minimum nuqtasida $\nabla f(x^*) = 0$ ekanini bilish</td><td>barcha teoremalar</td></tr>
+      <tr><td>To‘la differensial — <a data-lesson="2.6"></a></td><td>to‘g‘ri chiziq bo‘ylab hosila: $\frac{d}{ds} f(x + s d) = \nabla f(x + s d)\cdot d$</td><td>tushish haqidagi lemma</td></tr>
+      <tr><td>Vektorlar — <a data-lesson="3.1"></a></td><td>skalyar ko‘paytma, uzunlik $\|v\| = \sqrt{v\cdot v}$, Koshi — Bunyakovskiy tengsizligi $|a\cdot b| \le \|a\|\,\|b\|$, $\|a - b\|^2 = \|a\|^2 - 2a\cdot b + \|b\|^2$ ochilishi</td><td>barcha isbotlar</td></tr>
+      <tr><td>Xos vektorlar — <a data-lesson="3.5"></a></td><td>simmetrik matritsa mos ortonormal bazisda diagonal bo‘ladi</td><td>faqat umumiy kvadratik funksiyalar haqidagi izohda</td></tr>
+      <tr><td>Qavariqlik — <a data-lesson="6.2"></a></td><td>qavariq funksiya grafigi urinmadan yuqorida yotadi</td><td>kerakli ko‘rinishdagi ta’riflar shu darsning o‘zida berilgan</td></tr>
+    </tbody>
+  </table></div>
+  <p>«Tez orada» belgisi qo‘yilgan darslar hali tayyorlanmoqda; ulardan kerakli hamma narsa shu yerda bayon qilingan. Darsdagi har bir son hisoblash bilan tekshirilgan, har bir teorema esa bir nechta funksiyada son jihatdan tekshirilgan (kurs repozitoriyasidagi dars testi).</p>
+  <details class="deeper">
+    <summary>O‘zingizni tekshiring: o‘n daqiqada to‘rtta savol</summary>
+    <div class="deeper-body">
+      <ol>
+        <li>$f(x) = x^2$ va $\eta = 0{,}25$ uchun, agar $x_0 = 4$ bo‘lsa, $x_t$ ni toping.</li>
+        <li>$f(x) = \ln(1 + e^{x})$ funksiyaning $f''$ ini va uning eng katta qiymatini toping.</li>
+        <li>$\|a - \eta b\|^2$ ni $\|a\|^2$, $a\cdot b$ va $\|b\|^2$ orqali oching.</li>
+        <li>$g(s) = f(x + s d)$ bo‘lsin, bu yerda $f(x, y) = x^2 + 3y^2$, $x = (1; 1)$, $d = (1; -1)$. $g'(0)$ ni toping.</li>
+      </ol>
+      <details>
+        <summary>Javoblar</summary>
+        <ol>
+          <li>$x_t = 4\cdot 0{,}5^t$: har bir qadam $x$ ni $1 - 2\eta = 0{,}5$ ga ko‘paytiradi.</li>
+          <li>$f'' = \frac{e^x}{(1 + e^x)^2} = \sigma(x)\big(1 - \sigma(x)\big)$, eng katta qiymati $x = 0$ da $\frac14$.</li>
+          <li>$\|a\|^2 - 2\eta\, a\cdot b + \eta^2\|b\|^2$.</li>
+          <li>$\nabla f(1; 1) = (2; 6)$, $g'(0) = \nabla f\cdot d = 2 - 6 = -4$.</li>
+        </ol>
+      </details>
+    </div>
+  </details>
+</section>
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Oldingi darsda (<a data-lesson="6.1" data-case="prep"></a>) $x^2$ parabola bo‘yicha tushish $\eta &lt; 1$ da yaqinlashishini, $x^2 + 5y^2$ jarlik bo‘yicha esa faqat $\eta &lt; 0{,}2$ da yaqinlashishini va jarlikda u devordan devorga otilishini ko‘rdik. Chegara nega aynan shunday? Haqiqiy model uchun necha qadam kerak bo‘ladi? Tezroq bo‘lishi mumkinmi?</p>
+  <p>Javoblarni uchta son beradi: <strong>silliqlik</strong> $L$ — gradiyent qanchalik tez o‘zgarishi mumkin, <strong>kuchli qavariqlik</strong> $\mu$ — funksiya minimumdan qanchalik tik ko‘tariladi, va ularning nisbati $\kappa = L/\mu$ — <strong>shartlanganlik soni</strong> (condition number). Biz quyidagilarni isbotlaymiz:</p>
+  <ul>
+    <li>$\eta = 1/L$ qadam funksiyani doim kamaytiradi, $\eta \ge 2/L$ da esa tushish uzoqlashib ketishi mumkin;</li>
+    <li>qavariq funksiya uchun $T$ qadamdan keyingi xato $\frac{L\|x_0 - x^*\|^2}{2T}$ dan oshmaydi;</li>
+    <li>kuchli qavariq funksiya uchun xato $(1 - 1/\kappa)^t$ kabi kamayadi, ya’ni aniqlikning har bir yangi raqami uchun taxminan $\kappa$ qadam kerak;</li>
+    <li>inersiyali usul — Polyakning <strong>og‘ir sharchasi</strong> — va <strong>Nesterovning tezlashtirilgan usuli</strong> taxminan $\sqrt\kappa$ qadam bilan kifoyalanadi. $\kappa = 100$ da bu 691 va 69 qadam orasidagi farq.</li>
+  </ul>
+  <p>Xuddi shu sonlar modellarni o‘qitishning amaliy qoidalarini tushuntiradi: belgilar nega normallashtiriladi, katta o‘rganish tezligida yo‘qotish nega «sakraydi» va neyron tarmoqlarning deyarli barcha optimallashtiruvchilari nega inersiyadan (momentum) foydalanadi.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: qadam — yuqori baho parabolasining minimumi</h2>
+  <p>Tushish qadamiga yangi tomondan qaraylik. $x_t$ nuqtada funksiyani grafikka urinadigan parabola bilan almashtiramiz:</p>
+  <div class="eq" id="eq-model">$$m_t(y) = f(x_t) + f'(x_t)\,(y - x_t) + \frac{1}{2\eta}\,(y - x_t)^2.$$</div>
+  <p>Uning uchi $m_t'(y) = f'(x_t) + \frac{1}{\eta}(y - x_t) = 0$ bo‘lgan joyda, ya’ni aynan $y = x_t - \eta f'(x_t)$ da. <strong>Gradiyent tushish qadami — joriy nuqtada grafikka urinuvchi, egriligi $1/\eta$ bo‘lgan parabolaning minimumiga sakrash.</strong> Ko‘p o‘zgaruvchilar uchun ham $\nabla f(x_t)\cdot(y - x_t)$ va $\|y - x_t\|^2$ bilan xuddi shunday.</p>
+  <p>Darsning butun mantig‘i shundan kelib chiqadi. Agar parabola grafikdan <em>yuqorida</em> yotsa, uning uchida funksiya parabola qiymatidan katta emas, u esa $f(x_t)$ dan kichik: qadam albatta pastga olib boradi. Parabola grafikdan yuqorida yotadi, agar uning egriligi $1/\eta$ funksiyaning «eng katta egriligi» dan kichik bo‘lmasa. Aynan shu eng katta egrilik $L$ bilan belgilanadi. Kichik $\eta$ — tik, ehtiyotkor parabola va qisqa qadamlar; katta $\eta$ — grafik ostiga tushib ketishi mumkin bo‘lgan yotiq parabola, shunda qadam minimumdan oshib ketishi mumkin.</p>
+  <div data-widget="gd-model">
+    <p class="figcaption">$f(x) = \ln\operatorname{ch}(1{,}5x) + 0{,}3x$ funksiyada $f'' \le L = 2{,}25$. Ko‘k parabola — egriligi $1/\eta$ bo‘lgan <a class="eq-ref" href="#eq-model"></a> model, shtrixlisi — egriligi $L$ bo‘lgan parabola. Nuqtani grafik bo‘ylab suring, $\eta$ ni o‘zgartiring va «Qadam» ni bosing. $\eta \le 1/L \approx 0{,}444$ da ko‘k parabola butunlay grafikdan yuqorida. Quyidagi 1-teorema har qanday $\eta &lt; 2/L \approx 0{,}889$ da kamayishni kafolatlaydi; bu chegaradan keyin kafolat yo‘q — masalan, $x = 0{,}4$ dan $\eta = 1{,}05$ qadam $f$ ni allaqachon oshiradi. Noldan uzoqda egrilik $L$ dan kichik, shuning uchun u yerda katta qadamlar ham omadli bo‘lishi mumkin.</p>
+  </div>
+</section>
+
+<section id="classes">
+  <h2>Funksiyalarning uch sinfi</h2>
+  <p>Rasmni teoremalarga aylantirish uchun aniq ta’riflar kerak. Bundan keyin hamma joyda $f\colon \mathbb{R}^n \to \mathbb{R}$ differensiallanuvchi va gradiyenti uzluksiz; $\|v\|$ — vektor uzunligi.</p>
+  <div class="env def" data-name="L-silliqlik">
+    <p>Agar $f$ funksiyaning gradiyenti $L$ doimiyli Lipshits shartini qanoatlantirsa, u <strong>$L$-silliq</strong> ($L$-smooth) deyiladi:</p>
+    <div class="eq" id="eq-smooth">$$\|\nabla f(x) - \nabla f(y)\| \le L\,\|x - y\| \quad\text{barcha } x, y \text{ uchun}.$$</div>
+  </div>
+  <p>Ikkinchi hosilasi uzluksiz bo‘lgan bir o‘zgaruvchili funksiya uchun $L$-silliqlik hamma joyda $|f''(x)| \le L$ shartiga teng kuchli. Haqiqatan, agar $|f''| \le L$ bo‘lsa, Lagranj teoremasiga ko‘ra $|f'(x) - f'(y)| = |f''(\xi)|\,|x - y| \le L|x - y|$; aksincha, $|f''(x)| = \lim_{h\to 0} \frac{|f'(x + h) - f'(x)|}{|h|} \le L$. Demak, $L$ — aynan eng katta egrilik. 1-rasmdagi funksiya uchun $f''(x) = \frac{2{,}25}{\operatorname{ch}^2(1{,}5x)} \in (0;\, 2{,}25]$, shuning uchun $L = 2{,}25$.</p>
+  <div class="env def" data-name="qavariqlik va kuchli qavariqlik">
+    <p>Agar $f$ ning grafigi har qanday urinma tekislikdan pastda bo‘lmasa, u <strong>qavariq</strong> (convex) deyiladi:</p>
+    <div class="eq" id="eq-convex">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) \quad\text{barcha } x, y \text{ uchun}.$$</div>
+    <p>Agar grafik egriligi $\mu$ bo‘lgan urinma paraboladan pastda bo‘lmasa, u <strong>$\mu$-kuchli qavariq</strong> (strongly convex), $\mu &gt; 0$, deyiladi:</p>
+    <div class="eq" id="eq-strong">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) + \frac{\mu}{2}\,\|y - x\|^2 \quad\text{barcha } x, y \text{ uchun}.$$</div>
+    <p>Agar $f$ bir vaqtda $\mu$-kuchli qavariq va $L$-silliq bo‘lsa, $\kappa = L/\mu \ge 1$ soni funksiyaning <strong>shartlanganlik soni</strong> deyiladi.</p>
+  </div>
+  <p>$f''$ uzluksiz bo‘lgan bir o‘zgaruvchili funksiya uchun qavariqlik $f'' \ge 0$ ga, kuchli qavariqlik esa $f'' \ge \mu$ ga teng kuchli (bu qavariqlik darsida isbotlanadi: <a data-lesson="6.2" data-case="prep"></a>). <a class="eq-ref" href="#eq-convex"></a> dan qavariq funksiyalarning asosiy xossasi darhol kelib chiqadi: agar $\nabla f(x^*) = 0$ bo‘lsa, barcha $y$ uchun $f(y) \ge f(x^*)$ — <em>qavariq funksiyaning statsionar nuqtasi uning global minimumi</em>. Minimal qiymatni $f^* = f(x^*)$ bilan belgilaymiz.</p>
+  <div class="env example" data-name="kvadratik funksiya">
+    <p>$f(x) = \frac12\sum_{i=1}^n \lambda_i x_i^2$ bo‘lsin, bu yerda $0 &lt; \lambda_1 \le \ldots \le \lambda_n$. U holda $\nabla f(x) = (\lambda_1 x_1, \ldots, \lambda_n x_n)$, va bevosita hisoblash ayniyatni beradi:</p>
+    <div class="eq nonum">$$f(y) - f(x) - \nabla f(x)\cdot(y - x) = \frac12\sum_i \lambda_i (y_i - x_i)^2.$$</div>
+    <p>O‘ng tomon $\frac{\lambda_1}{2}\|y - x\|^2$ va $\frac{\lambda_n}{2}\|y - x\|^2$ orasida yotadi, shuning uchun $\mu = \lambda_1$; $\|\nabla f(x) - \nabla f(y)\|^2 = \sum \lambda_i^2 (x_i - y_i)^2 \le \lambda_n^2\|x - y\|^2$ esa $L = \lambda_n$ ni beradi. Demak, $\kappa = \lambda_n / \lambda_1$ — eng tik va eng yotiq egrilik nisbati. Oldingi darsdagi $x^2 + 5y^2$ jarlik (<a data-lesson="6.1" data-case="gen"></a>) — bu $\lambda = (2;\, 10)$, $\mu = 2$, $L = 10$, $\kappa = 5$.</p>
+  </div>
+  <div class="env note" data-label="Nega diagonal kvadratik funksiyalar yetarli">
+    <p>Simmetrik musbat aniqlangan $A$ matritsali har qanday $\frac12 x^{\mathsf T} A x - b^{\mathsf T} x$ kvadratik funksiya koordinatalar boshini minimumga ko‘chirib, o‘qlarni $A$ ning xos vektorlari bo‘ylab burgandan keyin (<a data-lesson="3.5"></a>) misoldagi ko‘rinishga keladi, bu yerda $\lambda_i$ — $A$ ning xos qiymatlari. Siljitish va burish na uzunliklarni, na tushish qadamlarini o‘zgartiradi, shuning uchun diagonal hol haqida aytilganlarning hammasi har qanday bunday funksiya uchun to‘g‘ri.</p>
+  </div>
+  <div class="env example" data-name="logistik yo‘qotish funksiyasi">
+    <p>Bitta obyektdagi logistik regressiya yo‘qotishi — $\ell(z) = \ln(1 + e^{-z})$, bu yerda $z$ — chegara (margin). Uning ikkinchi hosilasi $\ell''(z) = \sigma(z)\big(1 - \sigma(z)\big)$, bu yerda $\sigma$ — sigmoida, $(0;\, \frac14]$ da yotadi. Demak, $\ell$ qavariq va $\frac14$-silliq, lekin kuchli qavariq emas: cheksizlikda $\ell'' \to 0$. $\frac{\lambda}{2}\|w\|^2$ qo‘shimcha (L2-regulyarizatsiya) yo‘qotishni $\lambda$-kuchli qavariq qiladi.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha</h2>
+  <p>Darsning barcha natijalari bitta lemma va bitta tengsizlikdan yig‘iladi. Isbotlar xaritasi:</p>
+  <div class="bones">
+    <details class="bone"><summary>Tushish haqidagi lemma: $L$-silliq funksiya paraboladan pastda yotadi</summary><div class="bone-body">
+      <p>$f(y) \le f(x) + \nabla f(x)\cdot(y - x) + \frac{L}{2}\|y - x\|^2$. Bu 1-rasmdagi manzaraning qat’iy shakli.</p>
+      <details class="bone"><summary>Bir qadamdagi kamayish (1-teorema)</summary><div class="bone-body"><p>$y = x - \eta\nabla f(x)$ ni qo‘yamiz: funksiya kamida $\eta\big(1 - \frac{L\eta}{2}\big)\|\nabla f(x)\|^2$ ga kamayadi. Bundan $2/L$ chegara va eng yaxshi $1/L$ qadam kelib chiqadi.</p></div></details>
+      <details class="bone"><summary>Qavariqliksiz: gradiyent kichrayadi (1-natija)</summary><div class="bone-body"><p>$T$ qadamdagi kamayishlarni qo‘shamiz: $\|\nabla f\|^2$ yig‘indisi chegaralangan, demak, qayerdadir gradiyent $\sqrt{2L\,(f(x_0) - f_{\inf})/T}$ dan kichik.</p></div></details>
+    </div></details>
+    <details class="bone"><summary>Qavariqlik: urinma grafikdan pastda yotadi</summary><div class="bone-body">
+      <details class="bone"><summary>Qavariq hol: $O(1/T)$ (2-teorema)</summary><div class="bone-body"><p>Bir qadamdagi kamayish + qavariqlik = minimumgacha masofa «teleskopik» kamayadi; xatolar yig‘indisi $\frac{\|x_0 - x^*\|^2}{2\eta}$ bilan chegaralangan.</p></div></details>
+      <details class="bone"><summary>Kuchli qavariq hol: $(1 - 1/\kappa)^t$ (3-teorema)</summary><div class="bone-body"><p>Kuchli qavariqlik $\|\nabla f\|^2 \ge 2\mu(f - f^*)$ tengsizligini beradi: xato katta bo‘lgan joyda gradiyent ham katta va qadam xatoning $1/\kappa$ ulushini «yeb qo‘yadi».</p></div></details>
+    </div></details>
+    <details class="bone"><summary>Kvadratik funksiya: hammasi aniq hisoblanadi</summary><div class="bone-body">
+      <details class="bone"><summary>$q(\eta) = \max(|1 - \eta\mu|, |1 - \eta L|)$ ko‘paytuvchi (4-teorema)</summary><div class="bone-body"><p>Tushish $n$ ta mustaqil bir o‘lchovli tushishga ajraladi; eng yaxshi $\frac{2}{\mu + L}$ qadam $q = \frac{\kappa - 1}{\kappa + 1}$ ni beradi.</p></div></details>
+      <details class="bone"><summary>Inersiya: $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$ (6-teorema)</summary><div class="bone-body"><p>Og‘ir sharchada har bir koordinata ikkinchi tartibli rekurrent munosabatga bo‘ysunadi; xarakteristik tenglama ildizlari moduli $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$ bo‘lgan kompleks sonlar.</p></div></details>
+    </div></details>
+  </div>
+</section>
+
+<section id="descent">
+  <h2>Tushish haqidagi lemma va bir qadamdagi kamayish</h2>
+  <div class="env thm" data-label="Tushish haqidagi lemma">
+    <p>Agar $f$ $L$-silliq bo‘lsa, barcha $x, y$ uchun</p>
+    <div class="eq" id="eq-lemma">$$f(y) \le f(x) + \nabla f(x)\cdot(y - x) + \frac{L}{2}\,\|y - x\|^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$d = y - x$ deb olamiz va $[0;\, 1]$ da $g(s) = f(x + s d)$ bir o‘zgaruvchili funksiyani qaraymiz. Zanjir qoidasiga ko‘ra $g'(s) = \nabla f(x + s d)\cdot d$, xususan $g'(0) = \nabla f(x)\cdot d$. Quyidagini kiritamiz:</p>
+      <div class="eq nonum">$$h(s) = g(s) - g(0) - s\,g'(0) - \frac{L}{2}\,s^2\,\|d\|^2.$$</div>
+      <p>U holda $h(0) = 0$ va</p>
+      <div class="eq nonum">$$\begin{aligned} h'(s) &= \big(\nabla f(x + s d) - \nabla f(x)\big)\cdot d - L s\,\|d\|^2 \\ &\le \|\nabla f(x + s d) - \nabla f(x)\|\,\|d\| - L s\,\|d\|^2 \\ &\le L s\|d\|\cdot\|d\| - L s\|d\|^2 = 0 \end{aligned}$$</div>
+      <p>$s \in [0;\, 1]$ da: birinchi tengsizlik — Koshi — Bunyakovskiy, ikkinchisi — oralaridagi masofa $s\|d\|$ bo‘lgan $x + sd$ va $x$ nuqtalar uchun <a class="eq-ref" href="#eq-smooth"></a> sharti. Hosilasi musbat bo‘lmagan funksiya o‘smaydi, shuning uchun $h(1) \le h(0) = 0$, $h(1) \le 0$ esa aynan <a class="eq-ref" href="#eq-lemma"></a>.</p>
+    </div>
+  </details>
+  <p><a class="eq-ref" href="#eq-lemma"></a> ning o‘ng tomoni — egriligi $L$ bo‘lgan o‘sha parabola (1-rasmda shtrixli). Lemmaga tushish qadamini qo‘yamiz.</p>
+  <div class="env thm" data-name="bir qadamdagi kamayish">
+    <p>$f$ $L$-silliq va $x^+ = x - \eta\nabla f(x)$ bo‘lsin. U holda</p>
+    <div class="eq" id="eq-decrease">$$f(x^+) \le f(x) - \eta\Big(1 - \frac{L\eta}{2}\Big)\,\|\nabla f(x)\|^2.$$</div>
+    <p>Xususan, $0 &lt; \eta &lt; 2/L$ da, agar $\nabla f(x) \ne 0$ bo‘lsa, qadam funksiyani kamaytiradi, $\eta = 1/L$ da esa kafolatlangan kamayish eng katta: $f(x^+) \le f(x) - \frac{1}{2L}\|\nabla f(x)\|^2$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><a class="eq-ref" href="#eq-lemma"></a> da $y = x^+$, $y - x = -\eta\nabla f(x)$ deb olamiz: $f(x^+) \le f(x) - \eta\|\nabla f(x)\|^2 + \frac{L\eta^2}{2}\|\nabla f(x)\|^2$. $\eta - \frac{L\eta^2}{2}$ ko‘paytuvchi $0 &lt; \eta &lt; 2/L$ da musbat va parabola uchi $\eta = 1/L$ da eng katta, u yerda u $\frac{1}{2L}$ ga teng.</p>
+    </div>
+  </details>
+  <p>$2/L$ chegara aniq: $f(x) = \frac{L}{2}x^2$ uchun qadam $x^+ = (1 - \eta L)x$ ni beradi, $\eta = 2/L$ da nuqta kamayishsiz $-x$ ga sakraydi, $\eta &gt; 2/L$ da esa funksiya o‘sadi. Oldingi darsdagi $x^2$ parabola uchun (<a data-lesson="6.1" data-case="gen"></a>) $L = 2$: chegara $2/L = 1$ va ideal qadam $1/L = 0{,}5$ — u yerdagi jadval aynan shunday.</p>
+  <div class="env thm" data-label="1-natija · qavariqliksiz">
+    <p>$f$ $L$-silliq va quyidan chegaralangan bo‘lsin: $f \ge f_{\inf}$. U holda $\eta = 1/L$ bilan tushish $T$ qadamda gradiyenti kichik nuqtani topadi:</p>
+    <div class="eq" id="eq-nonconvex">$$\min_{0 \le t &lt; T} \|\nabla f(x_t)\| \le \sqrt{\frac{2L\,\big(f(x_0) - f_{\inf}\big)}{T}},$$</div>
+    <p>va $t \to \infty$ da $\nabla f(x_t) \to 0$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1-teoremaga ko‘ra $\frac{1}{2L}\|\nabla f(x_t)\|^2 \le f(x_t) - f(x_{t+1})$. $t = 0, \ldots, T - 1$ bo‘yicha qo‘shamiz: o‘ngdagi yig‘indi «teleskopik», $\frac{1}{2L}\sum_{t &lt; T}\|\nabla f(x_t)\|^2 \le f(x_0) - f(x_T) \le f(x_0) - f_{\inf}$. $T$ ta qo‘shiluvchining eng kichigi ularning o‘rtachasidan katta emas, bundan <a class="eq-ref" href="#eq-nonconvex"></a>. $\sum\|\nabla f(x_t)\|^2$ qator yaqinlashadi, shuning uchun uning hadlari nolga intiladi.</p>
+    </div>
+  </details>
+  <p>Bu halol, lekin kuchsiz kafolat: kichik gradiyent hali minimum emas. Tushish egar nuqta yonida yoki lokal minimumda to‘xtashi mumkin (<a data-lesson="6.1" data-case="prep"></a>, «ikki chuqurlik»), $1/\sqrt{T}$ tezlik esa sekin. Qavariqlik manzarani o‘zgartiradi.</p>
+</section>
+
+<section id="convex">
+  <h2>Qavariq hol: $O(1/T)$ tezlik</h2>
+  <div class="env thm" data-name="qavariq funksiyalar uchun tezlik">
+    <p>$f$ qavariq, $L$-silliq va $x^*$ minimum nuqtasiga ega bo‘lsin. U holda o‘zgarmas $0 &lt; \eta \le 1/L$ qadamli tushish quyidagini beradi:</p>
+    <div class="eq" id="eq-convex-rate">$$f(x_T) - f^* \le \frac{\|x_0 - x^*\|^2}{2\eta T}, \qquad \eta = \tfrac1L \text{ da}:\quad f(x_T) - f^* \le \frac{L\,\|x_0 - x^*\|^2}{2T}.$$</div>
+    <p>Bundan tashqari, $\|x_t - x^*\|$ masofa o‘smaydi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$x$ — joriy nuqta, $g = \nabla f(x)$, $x^+ = x - \eta g$ bo‘lsin. $\eta \le 1/L$ da $1 - \frac{L\eta}{2} \ge \frac12$, va 1-teorema $f(x^+) \le f(x) - \frac{\eta}{2}\|g\|^2$ ni beradi. $x$ nuqtada $y = x^*$ uchun qavariqlik <a class="eq-ref" href="#eq-convex"></a> $f(x) \le f^* + g\cdot(x - x^*)$ ni beradi. Birgalikda:</p>
+      <div class="eq nonum">$$\begin{aligned} f(x^+) - f^* &\le g\cdot(x - x^*) - \frac{\eta}{2}\|g\|^2 \\ &= \frac{1}{2\eta}\Big(\|x - x^*\|^2 - \|x - x^* - \eta g\|^2\Big) \\ &= \frac{1}{2\eta}\Big(\|x - x^*\|^2 - \|x^+ - x^*\|^2\Big). \end{aligned}$$</div>
+      <p>O‘rtadagi tenglik — kvadratni ochish: $a = x - x^*$ da $\|a - \eta g\|^2 = \|a\|^2 - 2\eta\,g\cdot a + \eta^2\|g\|^2$. Chap tomon manfiy emas, demak, $\|x^+ - x^*\| \le \|x - x^*\|$. $x = x_0, \ldots, x_{T-1}$ uchun tengsizliklarni qo‘shamiz; o‘ngdagi yig‘indi teleskopik:</p>
+      <div class="eq nonum">$$\sum_{t=1}^{T}\big(f(x_t) - f^*\big) \le \frac{1}{2\eta}\Big(\|x_0 - x^*\|^2 - \|x_T - x^*\|^2\Big) \le \frac{\|x_0 - x^*\|^2}{2\eta}.$$</div>
+      <p>1-teoremaga ko‘ra $f(x_t)$ qiymatlar o‘smaydi, shuning uchun ularning oxirgisi o‘rtachadan katta emas: $T\big(f(x_T) - f^*\big) \le \sum_{t=1}^{T}\big(f(x_t) - f^*\big)$. $T$ ga bo‘lamiz.</p>
+    </div>
+  </details>
+  <p>Bunday tezlik <span class="term">chiziqlidan sekin</span> (sublinear) deyiladi: xatoni 10 marta kamaytirish uchun 10 marta ko‘p qadam kerak. $\varepsilon$ aniqlik uchun $T \ge \frac{L\|x_0 - x^*\|^2}{2\varepsilon}$ qadam yetarli. E’tibor bering: baho $n$ o‘lchamga bog‘liq emas — modelda milliard parametr bo‘lishi mumkin.</p>
+</section>
+
+<section id="strong">
+  <h2>Kuchli qavariq hol: chiziqli yaqinlashish</h2>
+  <p>Kuchli qavariqlik asosiy tengsizlikni beradi: <strong>minimumdan uzoqda gradiyent kichik bo‘la olmaydi</strong>.</p>
+  <div class="env thm" data-label="Lemma · Polyak — Loyasevich tengsizligi">
+    <p>Agar $f$ $\mu$-kuchli qavariq bo‘lsa, barcha $x$ uchun</p>
+    <div class="eq" id="eq-pl">$$\|\nabla f(x)\|^2 \ge 2\mu\,\big(f(x) - f^*\big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><a class="eq-ref" href="#eq-strong"></a> ning o‘ng tomoni — uchi $y = x - \frac1\mu\nabla f(x)$ da va eng kichik qiymati $f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$ bo‘lgan $y$ ning kvadratik funksiyasi. Demak, barcha $y$ uchun $f(y) \ge f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$, xususan $y = x^*$ uchun. Qo‘shiluvchilarni ko‘chiramiz.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="kuchli qavariq funksiyalar uchun tezlik">
+    <p>$f$ $\mu$-kuchli qavariq va $L$-silliq, $\kappa = L/\mu$ bo‘lsin. $\eta = 1/L$ qadamli tushish quyidagini beradi:</p>
+    <div class="eq" id="eq-linear">$$f(x_t) - f^* \le \Big(1 - \frac1\kappa\Big)^t\big(f(x_0) - f^*\big), \qquad \|x_t - x^*\|^2 \le \frac{2}{\mu}\Big(1 - \frac1\kappa\Big)^t\big(f(x_0) - f^*\big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1-teorema va <a class="eq-ref" href="#eq-pl"></a> tengsizlikka ko‘ra:</p>
+      <div class="eq nonum">$$\begin{aligned} f(x_{t+1}) - f^* &\le f(x_t) - f^* - \frac{1}{2L}\|\nabla f(x_t)\|^2 \\ &\le \big(f(x_t) - f^*\big) - \frac{\mu}{L}\big(f(x_t) - f^*\big) = \Big(1 - \frac1\kappa\Big)\big(f(x_t) - f^*\big). \end{aligned}$$</div>
+      <p>Buni $t$ marta qo‘llaymiz. Ikkinchi baho <a class="eq-ref" href="#eq-strong"></a> dan $x = x^*$, $\nabla f(x^*) = 0$ da kelib chiqadi: $f(x_t) - f^* \ge \frac\mu2\|x_t - x^*\|^2$.</p>
+    </div>
+  </details>
+  <p>Bunday tezlik <span class="term">chiziqli</span> (linear, yoki geometrik) deyiladi: xato har qadamda birdan kichik songa ko‘payadi, $\lg(f - f^*)$ ning $t$ ga bog‘liqlik grafigi esa to‘g‘ri chiziq bo‘ladi. $\varepsilon$ aniqlik uchun necha qadam kerak? $(1 - 1/\kappa)^t \le e^{-t/\kappa}$ dan yetarli shartni olamiz:</p>
+  <div class="eq" id="eq-iters">$$t \ge \kappa\,\ln\frac{f(x_0) - f^*}{\varepsilon}.$$</div>
+  <p>Aniqlikning har bir yangi raqami taxminan $\kappa\ln 10 \approx 2{,}3\,\kappa$ qadamga tushadi. Shartlanganlik soni — gradiyent tushish uchun masalaning <em>narxi</em>.</p>
+  <div class="env note" data-label="(PL) tengsizligi qavariqliksiz">
+    <p>3-teorema isbotida qavariqlik faqat <a class="eq-ref" href="#eq-pl"></a> orqali ishlatilgan. Polyak hali 1963-yilda bu tengsizlikni qanoatlantiruvchi har qanday $L$-silliq funksiya uchun, hatto qavariq bo‘lmasa ham, chiziqli yaqinlashish saqlanishini payqagan — masalan, $x^2 + 3\sin^2 x$. Bunday funksiyalar parametrlari juda ko‘p bo‘lgan neyron tarmoqlarda uchraydi.</p>
+  </div>
+</section>
+
+<section id="quadratic">
+  <h2>Kvadratik funksiya: aniq javob</h2>
+  <p>Kvadratik funksiyada tushishni oxirigacha hisoblash mumkin, va bu yuqoridagi baholarni sezilarli yaxshilab bo‘lmasligini ko‘rsatadi. $f(x) = \frac12\sum\lambda_i x_i^2$, $\mu = \lambda_1 \le \ldots \le \lambda_n = L$ bo‘lsin. $x^+ = x - \eta\nabla f(x)$ qadam koordinatalar bo‘yicha: $x_i^+ = (1 - \eta\lambda_i)\,x_i$. Tushish oldingi darsdagi (<a data-lesson="6.1" data-case="gen"></a>) parabolalar bo‘yicha $n$ ta mustaqil tushishga ajraldi.</p>
+  <div class="env thm" data-name="kvadratik funksiya bo‘yicha tushish">
+    <p>Kvadratik funksiya va $\eta &gt; 0$ qadam uchun</p>
+    <div class="eq" id="eq-q">$$\|x_t - x^*\| \le q(\eta)^t\,\|x_0 - x^*\|, \qquad q(\eta) = \max\big(|1 - \eta\mu|,\; |1 - \eta L|\big),$$</div>
+    <p>va eng yomon yo‘nalish bo‘ylab boshlanganda tengsizlik tenglikka aylanadi. Tushish har qanday nuqtadan faqat va faqat $0 &lt; \eta &lt; 2/L$ da yaqinlashadi. Eng kichik ko‘paytuvchi $\eta^* = \frac{2}{\mu + L}$ da erishiladi:</p>
+    <div class="eq" id="eq-qbest">$$q(\eta^*) = \frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Koordinatalar bo‘yicha $x_{t,i} = (1 - \eta\lambda_i)^t x_{0,i}$, va $|1 - \eta\lambda_i| \le q(\eta)$, chunki $\lambda \mapsto |1 - \eta\lambda|$ funksiya qavariq va $[\mu;\, L]$ kesmada maksimumga uchida erishadi. Bundan $\|x_t\|^2 = \sum (1 - \eta\lambda_i)^{2t} x_{0,i}^2 \le q^{2t}\|x_0\|^2$. Agar boshlang‘ich nuqta $\lambda_i = \mu$ yoki $\lambda_i = L$ o‘qida (maksimum erishiladigan o‘qda) yotsa, tengsizlik tenglikka aylanadi.</p>
+      <p>Har qanday nuqtadan yaqinlashish barcha $i$ uchun $|1 - \eta\lambda_i| &lt; 1$, ya’ni $0 &lt; \eta\lambda_i &lt; 2$ ni bildiradi; shartlarning eng qattiqi — $\eta &lt; 2/L$.</p>
+      <p>Nihoyat, $|1 - \eta\mu|$ $\eta &lt; 1/\mu$ da $\eta$ bo‘yicha kamayadi, $|1 - \eta L|$ esa $\eta &gt; 1/L$ da o‘sadi. Bunday ikki funksiya maksimumi ular teng bo‘lgan joyda eng kichik: $1 - \eta\mu = \eta L - 1$, ya’ni $\eta = \frac{2}{\mu + L}$, shunda $q = 1 - \frac{2\mu}{\mu + L} = \frac{L - \mu}{L + \mu}$.</p>
+    </div>
+  </details>
+  <p>$\kappa = 1$ da (dumaloq kosa) eng yaxshi qadam minimumga darhol tushadi. Katta $\kappa$ da $\frac{\kappa - 1}{\kappa + 1} \approx 1 - \frac2\kappa$ ko‘paytuvchi — 3-teoremadagidek «bir raqamga taxminan $\kappa$ qadam» bog‘liqligi, faqat doimiysi ikki baravar yaxshiroq. Oldingi darsdagi jarlik uchun (<a data-lesson="6.1" data-case="gen"></a>; $\mu = 2$, $L = 10$) $\eta &lt; 0{,}2$ chegarani va $\frac23$ ko‘paytuvchili eng yaxshi $\eta^* = \frac{2}{12} = \frac16$ qadamni olamiz; $\eta = 0{,}18$ da ko‘paytuvchi $\max(0{,}64;\; 0{,}8) = 0{,}8$ — devordan devorga otilish shundan.</p>
+  <div data-widget="gd-rate">
+    <p class="figcaption">Firuza chiziq — eng yotiq yo‘nalish ko‘paytuvchisi $|1 - \eta\mu|$, to‘q sariq — eng tik yo‘nalishniki $|1 - \eta L|$, ko‘k — ularning maksimumi $q(\eta)$; qadam $1/L$ birliklarda o‘lchangan. Doiracha — optimal $\frac{2}{\mu + L}$ qadam. $\kappa$ ni oshiring: ko‘k «belgi» tubi birga ko‘tariladi va hatto eng yaxshi qadam ham sekin yaqinlashadi.</p>
+  </div>
+  <div class="env example" data-name="κ = 25 bo‘lgan jarlik">
+    <p>$f(x, y) = \frac12(x^2 + 25y^2)$ ni olaylik: $\mu = 1$, $L = 25$, $\kappa = 25$, boshlanish $(-4;\, 1)$, $\|x_0 - x^*\| = \sqrt{17}$. Minimumgacha masofani $10^6$ marta kamaytirish uchun necha qadam kerak?</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>usul</th><th>parametrlar</th><th class="num">bir qadamdagi ko‘paytuvchi</th><th class="num">formula bo‘yicha qadamlar</th><th class="num">amalda qadamlar</th></tr></thead>
+      <tbody>
+        <tr><td>tushish, $\eta = 1/L$</td><td>$\eta = 0{,}04$</td><td class="num">$0{,}96$</td><td class="num">$339$</td><td class="num">$338$</td></tr>
+        <tr><td>tushish, eng yaxshi qadam</td><td>$\eta = \frac{2}{26} \approx 0{,}0769$</td><td class="num">$\frac{12}{13} \approx 0{,}923$</td><td class="num">$173$</td><td class="num">$173$</td></tr>
+        <tr class="hl"><td>og‘ir sharcha</td><td>$\eta = \frac19$, $\beta = \frac49$</td><td class="num">$\frac23 \approx 0{,}667$</td><td class="num">$35$</td><td class="num">$42$</td></tr>
+        <tr><td>Nesterov</td><td>$\eta = 0{,}04$, $\beta = \frac23$</td><td class="num">$0{,}8$</td><td class="num">$62$</td><td class="num">$75$</td></tr>
+      </tbody>
+    </table></div>
+    <p>«Formula bo‘yicha» — $q^t \le 10^{-6}$ bo‘lgan eng kichik $t$, ya’ni $\lceil \ln 10^6 / \ln(1/q)\rceil$. Inersiyali usullarda haqiqiy qadamlar soni biroz ko‘proq: ularning bahosida $t$ kabi o‘suvchi ko‘paytuvchi bor (6-teorema). Inersiyali usullar quyida tahlil qilinadi.</p>
+  </div>
+</section>
+
+<section id="stepsize">
+  <h2>Qadamni qanday tanlash kerak</h2>
+  <p>Teoremalar $L$ ni bilishni talab qiladi. Amalda u odatda noma’lum, yuqoridan bahosi esa qo‘pol bo‘lishi mumkin. Uchta yondashuv bor.</p>
+  <ol class="steps">
+    <li><b>O‘zgarmas $1/L$ qadam,</b> agar $L$ ma’lum bo‘lsa: kvadratik yo‘qotish uchun $L$ — matritsaning eng katta xos qiymati, logistik regressiya uchun $L \le \frac{1}{4m}\lambda_{\max}(X^{\mathsf T}X)$, bu yerda $X$ — $m$ satrli belgilar matritsasi.</li>
+    <li><b>To‘r bo‘yicha tanlash:</b> $\eta = 1;\ 0{,}3;\ 0{,}1;\ 0{,}03;\ \ldots$ larni sinab, yo‘qotish barqaror tushadigan eng kattasini olishadi. Neyron tarmoqlarning o‘rganish tezligi shunday tanlanadi.</li>
+    <li><b>Har qadamda qadam izlash</b> (line search): qadam funksiya qiymatlari bo‘yicha avtomatik tanlanadi.</li>
+  </ol>
+  <h3>Qaytish bilan izlash: Armixo qoidasi</h3>
+  <p>$\eta_0 &gt; 0$, $c \in (0;\, 1)$, $\beta \in (0;\, 1)$ sonlarni tanlaymiz. Har qadamda $\eta = \eta_0$ ni sinaymiz; <span class="term">Armixo sharti</span> (Armijo condition)</p>
+  <div class="eq" id="eq-armijo">$$f\big(x - \eta\nabla f(x)\big) \le f(x) - c\,\eta\,\|\nabla f(x)\|^2$$</div>
+  <p>bajarilmaguncha $\eta \leftarrow \beta\eta$ deb kamaytiramiz. Shart kamayish urinma $f(x) - \eta\|\nabla f(x)\|^2$ va’da qilgan narsaning kamida $c$ ulushi bo‘lishini talab qiladi. Odatdagi qiymatlar: $c = 10^{-4}\ldots 0{,}5$, $\beta = 0{,}5$.</p>
+  <div class="env thm" data-name="qaytish bilan izlash tugaydi">
+    <p>$f$ $L$-silliq bo‘lsin. <a class="eq-ref" href="#eq-armijo"></a> sharti barcha $0 &lt; \eta \le \frac{2(1 - c)}{L}$ da bajariladi. Shuning uchun qaytish bilan izlash to‘xtaydi va quyidagi qadamni qabul qiladi:</p>
+    <div class="eq" id="eq-armijo-low">$$\eta \ge \min\Big(\eta_0,\; \frac{2\beta(1 - c)}{L}\Big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1-teoremaga ko‘ra $f(x - \eta\nabla f) \le f(x) - \eta\big(1 - \frac{L\eta}{2}\big)\|\nabla f\|^2$, $\eta \le \frac{2(1-c)}{L}$ da esa $1 - \frac{L\eta}{2} \ge c$. Agar darhol $\eta_0$ qabul qilinsa, baho to‘g‘ri. Aks holda $\eta = \beta^k\eta_0$, $k \ge 1$, qabul qilingan, oldingi $\beta^{k-1}\eta_0$ sinov esa rad etilgan; birinchi qismga ko‘ra u $\frac{2(1-c)}{L}$ dan katta, demak, $\eta &gt; \frac{2\beta(1-c)}{L}$.</p>
+    </div>
+  </details>
+  <p>$c = \frac12$ da qabul qilingan qadam $f(x^+) \le f(x) - \frac\eta2\|\nabla f(x)\|^2$ ni beradi — aynan 2-teorema isbotida ishlatilgan narsa. Shuning uchun Armixo izlashi bilan 2-teorema, agar $\eta$ ni <a class="eq-ref" href="#eq-armijo-low"></a> quyi chegara bilan almashtirsak, to‘g‘ri bo‘lib qoladi, va bunda $L$ ni bilish shart emas.</p>
+  <div data-widget="gd-armijo">
+    <p class="figcaption">Qora egri chiziq — 1-rasmdagi $f$ uchun tushish yo‘nalishi bo‘ylab funksiya $\varphi(\eta) = f\big(x - \eta f'(x)\big)$, kulrang shtrixli — urinma $f(x) - \eta f'(x)^2$, to‘q sariq — Armixo to‘g‘ri chizig‘i $f(x) - c\eta f'(x)^2$. Sinovlar raqamlangan: bo‘sh doirachalar rad etilgan (nuqta to‘q sariq chiziqdan yuqorida), ko‘k — qabul qilingan.</p>
+  </div>
+  <h3>Eng tez tushish</h3>
+  <p>Qadamni $\varphi(\eta) = f\big(x_t - \eta\nabla f(x_t)\big)$ ni aniq minimallashtirib tanlash mumkin. Minimum nuqtasida $\varphi'(\eta) = -\nabla f(x_{t+1})\cdot\nabla f(x_t) = 0$: <strong>qo‘shni gradiyentlar perpendikulyar</strong>, va yo‘l to‘g‘ri burchaklar ostida zigzag bo‘lib boradi. Kvadratik funksiya uchun minimum oshkor topiladi: $\eta_t = \frac{\|g\|^2}{\sum_i\lambda_i g_i^2}$, bu yerda $g = \nabla f(x_t)$. Lekin bu tezlashtirish bermaydi: Kantorovich teoremasiga ko‘ra $f - f^*$ xato bir qadamda $\big(\frac{\kappa - 1}{\kappa + 1}\big)^2$ marta kamayadi — o‘zgarmas eng yaxshi qadamdagidek — va bu baho erishiladi.</p>
+</section>
+
+<section id="momentum">
+  <h2>Tezlashtirish: inersiya</h2>
+  <p>Jarlikda tushish nega sekin? Tik yo‘nalish bo‘ylab qadam kichik bo‘lishga majbur ($\eta &lt; 2/L$), yotiq yo‘nalish bo‘ylab esa u shunda juda mayda. Jarlikda qo‘shni qadamlar gradiyentlari jarlik bo‘ylab ko‘ndalangiga deyarli qarama-qarshi, uzunasiga esa deyarli bir xil. Agar qadamlarni <em>o‘rtachalashtirsak</em>, ko‘ndalang otilishlar so‘nadi, tub bo‘ylab harakat esa to‘planadi. Bu inersiya.</p>
+  <div class="env def" data-name="og‘ir sharcha">
+    <p>$\eta$ qadamli va $\beta \in [0;\, 1)$ inersiya koeffitsiyentli <strong>og‘ir sharcha usuli</strong> (heavy ball, B. T. Polyak, 1964):</p>
+    <div class="eq" id="eq-hb">$$x_{t+1} = x_t - \eta\nabla f(x_t) + \beta\,(x_t - x_{t-1}), \qquad x_{-1} = x_0.$$</div>
+  </div>
+  <p>Agar $v_t = x_t - x_{t-1}$ (tezlik) deb belgilasak, $v_{t+1} = \beta v_t - \eta\nabla f(x_t)$ va $x_{t+1} = x_t + v_{t+1}$: sharcha dumalaydi, gradiyent — kuch, $1 - \beta$ esa ishqalanish. $\beta = 0$ da bu oddiy tushish. Mashinaviy o‘qitish kutubxonalarida momentum aynan shu ko‘rinishda amalga oshirilgan.</p>
+  <div class="env thm" data-name="kvadratik funksiyada og‘ir sharcha">
+    <p>$f$ — $\mu \le \lambda_i \le L$ bo‘lgan kvadratik funksiya, $\kappa = L/\mu$, va</p>
+    <div class="eq" id="eq-hb-params">$$\eta = \frac{4}{(\sqrt L + \sqrt\mu)^2}, \qquad \beta = \rho^2, \qquad \rho = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}.$$</div>
+    <p>U holda barcha $t \ge 0$ uchun</p>
+    <div class="eq" id="eq-hb-rate">$$\|x_t - x^*\| \le (1 + t)\,\rho^t\Big(\|x_0 - x^*\| + \frac{\|x_1 - x^*\|}{\rho}\Big).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Minimum nolda, va $e_t = x_{t,i}$ koordinatalar bo‘yicha usul $e_{t+1} = (1 + \beta - \eta\lambda)\,e_t - \beta\,e_{t-1}$, $\lambda = \lambda_i$ chiziqli rekurrent munosabatni beradi. Uning xarakteristik tenglamasi $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$ ildizlari ko‘paytmasi $\beta = \rho^2$.</p>
+      <p>Ildizlar turli haqiqiy sonlar emasligini, ya’ni $|1 + \beta - \eta\lambda| \le 2\sqrt\beta = 2\rho$ yoki $(1 - \rho)^2 \le \eta\lambda \le (1 + \rho)^2$ ekanini tekshiramiz. $1 - \rho = \frac{2}{\sqrt\kappa + 1}$, $1 + \rho = \frac{2\sqrt\kappa}{\sqrt\kappa + 1}$, $\eta\mu = \frac{4}{(\sqrt\kappa + 1)^2} = (1 - \rho)^2$ va $\eta L = \frac{4\kappa}{(\sqrt\kappa + 1)^2} = (1 + \rho)^2$. $\mu \le \lambda \le L$ bo‘lgani uchun shart bajariladi. Demak, ildizlar — $\rho e^{\pm i\varphi}$ qo‘shma kompleks juftlik (yoki karrali $\pm\rho$ ildiz), va $1 + \beta - \eta\lambda = 2\rho\cos\varphi$.</p>
+      <p>Bunday ildizli rekurrent munosabatning yechimi, qo‘yib tekshirilganidek,</p>
+      <div class="eq nonum">$$e_t = \rho^t\Big(e_0\cos t\varphi + \Big(\frac{e_1}{\rho} - e_0\cos\varphi\Big)\frac{\sin t\varphi}{\sin\varphi}\Big)$$</div>
+      <p>($\sin\varphi = 0$ da kasr $\pm t$ limit sifatida tushuniladi). $\big|\frac{\sin t\varphi}{\sin\varphi}\big| \le t$ bo‘lgani uchun (6-masala) $|e_t| \le \rho^t\big(|e_0| + t|e_0| + t\frac{|e_1|}{\rho}\big) \le (1 + t)\rho^t\big(|e_0| + \frac{|e_1|}{\rho}\big)$ ni olamiz. $e_0$ va $e_1$ koordinatalari modullaridan tuzilgan vektorlar uzunliklari $\|x_0 - x^*\|$ va $\|x_1 - x^*\|$; uzunliklar uchun uchburchak tengsizligi <a class="eq-ref" href="#eq-hb-rate"></a> ni beradi.</p>
+    </div>
+  </details>
+  <p>Solishtiring: tushishda ko‘paytuvchi $\frac{\kappa - 1}{\kappa + 1} \approx 1 - \frac{2}{\kappa}$, og‘ir sharchada $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1} \approx 1 - \frac{2}{\sqrt\kappa}$. Aniqlikning bir raqamiga qadamlar soni $\kappa$ tartibidan $\sqrt\kappa$ tartibigacha tushadi.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$\kappa$</th><th class="num">tushish, $\eta = 1/L$</th><th class="num">tushish, $\eta = \frac{2}{\mu + L}$</th><th class="num">og‘ir sharcha</th></tr></thead>
+    <tbody>
+      <tr><td>$10$</td><td class="num">$132$</td><td class="num">$69$</td><td class="num">$22$</td></tr>
+      <tr><td>$100$</td><td class="num">$1375$</td><td class="num">$691$</td><td class="num">$69$</td></tr>
+      <tr><td>$1000$</td><td class="num">$13\,809$</td><td class="num">$6908$</td><td class="num">$219$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Minimumgacha masofani $10^6$ marta kamaytirish uchun qadamlar soni $\lceil\ln 10^6/\ln(1/q)\rceil$; ko‘paytuvchilar: $1 - \frac1\kappa$, $\frac{\kappa-1}{\kappa+1}$ va $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$.</p>
+  <div class="env warn" data-label="Faqat kvadratik funksiyalar uchun">
+    <p>6-teorema kvadratik funksiyalar uchun isbotlangan. Ixtiyoriy kuchli qavariq silliq funksiya uchun bu parametrli og‘ir sharcha yaqinlashmasligi mumkin: Lessar, Rext va Pakkard (2016) u siklga tushib qoladigan misol qurishgan. Butun sinf uchun kafolatni Nesterov usuli beradi.</p>
+  </div>
+  <h3>Nesterov usuli</h3>
+  <div class="env def" data-name="Nesterovning tezlashtirilgan usuli">
+    <p>Avval inersiya bo‘yicha qadam, so‘ngra hosil bo‘lgan nuqtadan gradiyent qadam:</p>
+    <div class="eq" id="eq-nag">$$y_t = x_t + \beta_t\,(x_t - x_{t-1}), \qquad x_{t+1} = y_t - \eta\,\nabla f(y_t), \qquad x_{-1} = x_0.$$</div>
+  </div>
+  <p>Og‘ir sharchadan farqi bitta: gradiyent $x_t$ da emas, «oldinga qaragan» $y_t$ nuqtada hisoblanadi. Bu funksiyalarning butun sinfida kafolatlar uchun yetarli (Yu. Ye. Nesterov, 1983; isbotlar — uning «Introductory Lectures on Convex Optimization», 2004, § 2.2 kitobida).</p>
+  <div class="env thm" data-name="Nesterov usuli tezligi">
+    <p>$f$ qavariq va $L$-silliq, $\eta = 1/L$ bo‘lsin.</p>
+    <ul>
+      <li>$\beta_t = \frac{t - 1}{t + 2}$ da: $\;f(x_t) - f^* \le \dfrac{2L\,\|x_0 - x^*\|^2}{(t + 1)^2}$.</li>
+      <li>Agar $f$ yana $\mu$-kuchli qavariq bo‘lsa, $\beta_t = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$: $\;f(x_t) - f^* \le \Big(1 - \dfrac{1}{\sqrt\kappa}\Big)^t\Big(f(x_0) - f^* + \dfrac\mu2\|x_0 - x^*\|^2\Big)$.</li>
+    </ul>
+  </div>
+  <p>Bu teoremani isbotsiz keltiramiz, lekin son jihatdan tekshiramiz: dars testi usulni kvadratik funksiyalarda va logistik regressiyada ishga tushiradi va har bir iteratsiyani baholar bilan solishtiradi. Qavariq funksiyalar uchun $1/t^2$ tezlik tushishdagi $1/t$ dan ustun: $L\|x_0 - x^*\|^2 = 1$ da $10^{-4}$ aniqlik 2-teoremaga ko‘ra $5000$ tushish qadamini va 7-teoremaga ko‘ra $141$ Nesterov qadamini talab qiladi.</p>
+  <div class="env history" data-label="Bundan tezroq bo‘lmaydi">
+    <p>Nesterov teskarisini ham isbotlagan: nuqtalarini allaqachon hisoblangan gradiyentlarning chiziqli qobig‘ida quradigan hech bir usul $L$-silliq qavariq funksiyalarning butun sinfida $\frac{3L\|x_0 - x^*\|^2}{32(t + 1)^2}$ dan, kuchli qavariqlarda esa masofa bo‘yicha $\big(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\big)^{t}$ dan tezroq yaqinlasha olmaydi (o‘lchami yetarlicha katta fazoda). Demak, Nesterov usuli doimiy aniqligida optimal, «$\kappa$ o‘rniga $\sqrt\kappa$» esa birinchi tartibli usullar uchun chegara.</p>
+  </div>
+  <div data-widget="gd-race">
+    <p class="figcaption">Ko‘k — eng yaxshi $\frac{2}{\mu + L}$ qadamli tushish, to‘q sariq — og‘ir sharcha, firuza — Nesterov; parametrlar 4- va 6-teoremalardan, Nesterovda $\eta = 1/L$, $\beta = \frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$. Pastda — qadam raqamiga bog‘liq $\lg(f - f^*)$; shtrixli to‘g‘ri chiziqlar — teoremalardagi $q^{2t}$ va $\rho^{2t}$ qiyaliklar. «Banan» $f = (1 - x)^2 + 5(y - x^2)^2$ qavariq emas: unda parametrlar qo‘lda tanlangan, va tushishga egilgan tubdan o‘tish uchun 300 qadam yetmaydi ($f &lt; 10^{-6}$ gacha unga 1364 qadam, og‘ir sharchaga 128, Nesterovga 119 qadam kerak).</p>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>Amalda bu nimani anglatadi</h2>
+  <ul>
+    <li><strong>Belgilarni normallashtiring.</strong> Kvadratik yo‘qotishli chiziqli model uchun $L$ va $\mu$ — $\frac1m X^{\mathsf T}X$ ning chetki xos qiymatlari. Agar bitta belgi metrda, boshqasi millimetrda o‘lchangan bo‘lsa, $\kappa$ million marta o‘sadi. Standartlashtirish (o‘rtachani ayirish, standart chetlanishga bo‘lish) ko‘pincha $\kappa$ ni bir necha tartibga kamaytiradi — va tushishni shuncha marta tezlashtiradi. Bu <span class="term">oldindan shartlash</span> (preconditioning) ning xususiy holi: o‘zgaruvchilarni almashtirish, undan keyin sath chiziqlari aylanalarga yaqinroq bo‘ladi.</li>
+    <li><strong>Agar yo‘qotish o‘ssa yoki «sakrasa» — $\eta$ ni kamaytiring.</strong> Bu hech bo‘lmaganda bitta yo‘nalish bo‘ylab $\eta \ge 2/L$ belgisi (4-teorema).</li>
+    <li><strong>To‘xtash mezoni.</strong> $\mu$-kuchli qavariq funksiya uchun <a class="eq-ref" href="#eq-pl"></a> dan $f(x) - f^* \le \frac{1}{2\mu}\|\nabla f(x)\|^2$ kelib chiqadi: kichik gradiyent kichik xatoni kafolatlaydi. Kuchli qavariqliksiz bunday kafolat yo‘q.</li>
+    <li><strong>Inersiya deyarli doim.</strong> Momentumli SGD dagi standart $\beta = 0{,}9$ va Adam dagi $\beta_1 = 0{,}9$ sozlamalari — bu og‘ir sharcha. Adam va RMSProp qo‘shimcha ravishda har bir koordinata bo‘yicha qadamni uning masshtabi bahosiga bo‘ladi — qo‘pol diagonal oldindan shartlash. Stoxastik gradiyentlar shovqini manzarani o‘zgartiradi; bu keyingi mavzu (<a data-lesson="6.4" data-case="gen"></a>). Egrilikni to‘liq hisobga olish — Nyuton usuli (<a data-lesson="6.5"></a>).</li>
+  </ul>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Kichik gradiyent — demak, minimum»">
+    <p>Qavariqliksiz teorema faqat $\nabla f \to 0$ ni kafolatlaydi: nuqta egar yoki lokal minimum bo‘lishi mumkin. Hatto kuchli qavariq bo‘lmagan qavariq funksiya uchun ham kichik gradiyent argument bo‘yicha kichik xatoni bildirmaydi: $\ln(1 + e^{-x})$ da gradiyent nolga intiladi, minimum esa umuman yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="«1/L qadam — eng tezi»">
+    <p>$1/L$ — bir qadamdagi eng yaxshi <em>kafolatlangan</em> kamayishli qadam. Kvadratik funksiyada $\frac{2}{\mu + L}$ qadam deyarli ikki baravar tez (yuqoridagi jadval: 338 ga qarshi 173 qadam), $\eta \in (1/L;\, 2/L)$ da esa tushish hamon yaqinlashadi.</p>
+  </div>
+  <div class="env warn" data-label="f bo‘yicha va x bo‘yicha tezlikni chalkashtirish">
+    <p>3-teoremada $1 - 1/\kappa$ ko‘paytuvchi $f(x_t) - f^*$ uchun, $\|x_t - x^*\|$ masofa esa har qadamda $\sqrt{1 - 1/\kappa}$ marta kamayadi. Kvadratik funksiya uchun $f - f^*$ — masofaning (vaznli) kvadrati, shuning uchun $f$ bo‘yicha ko‘paytuvchilar $x$ bo‘yicha ko‘paytuvchilarning kvadratlari.</p>
+  </div>
+  <div class="env warn" data-label="Juda katta inersiya">
+    <p>$\beta$ 1 ga yaqin bo‘lganda sharcha deyarli tormozlanmaydi: minimumdan o‘tib ketadi va uzoq tebranadi. Optimal $\beta$ $\kappa$ bilan o‘sadi; yaxshi shartlangan masala uchun katta $\beta$ faqat zarar keltiradi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="6.1-darsdagi jarlik">
+    <p>$f(x, y) = x^2 + 5y^2$ uchun $L$, $\mu$, $\kappa$, eng yaxshi o‘zgarmas qadam va uning ko‘paytuvchisini toping. Minimumgacha masofani 1000 marta kamaytirish uchun necha qadam kerak? 6-teorema parametrli og‘ir sharchaga-chi ($\rho^t$ ko‘paytuvchi bo‘yicha)?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f = \frac12(2x^2 + 10y^2)$, shuning uchun $\mu = 2$, $L = 10$, $\kappa = 5$. Eng yaxshi qadam $\eta^* = \frac{2}{12} = \frac16$, ko‘paytuvchi $q = \frac{5 - 1}{5 + 1} = \frac23$. $q^t \le 10^{-3}$ kerak: $t \ge \frac{\ln 1000}{\ln 1{,}5} \approx 17{,}04$, ya’ni $18$ qadam.</p>
+      <p>Og‘ir sharchada $\rho = \frac{\sqrt5 - 1}{\sqrt5 + 1} \approx 0{,}382$, $\eta = \frac{4}{(\sqrt{10} + \sqrt2)^2} \approx 0{,}191$, $\beta = \rho^2 \approx 0{,}146$; $t \ge \frac{\ln 1000}{\ln(1/0{,}382)} \approx 7{,}2$, ya’ni $8$ qadam.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="logistik yo‘qotishning silliqligi">
+    <p>$\ell(z) = \ln(1 + e^{-z})$ qavariq va $\frac14$-silliq ekanini isbotlang. 1-teorema bo‘yicha bir qadamda kamayishni kafolatlaydigan eng katta o‘zgarmas qadam qanday?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\ell'(z) = -\frac{1}{1 + e^{z}} = \sigma(z) - 1$, $\ell''(z) = \sigma(z)\big(1 - \sigma(z)\big)$. $p \in (0;\, 1)$ da $p(1 - p)$ ko‘paytma musbat va $\frac14$ dan katta emas (parabola uchi $p = \frac12$ da). Demak, $0 &lt; \ell'' \le \frac14$: funksiya qavariq va $\frac14$-silliq. 1-teorema $\eta &lt; 2/L = 8$ da kamayishni kafolatlaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="η &gt; 2/L da uzoqlashish">
+    <p>$f(x) = \frac12\sum\lambda_i x_i^2$, $L = \lambda_n$ va $\eta &gt; 2/L$ bo‘lsin. Tushish $n$-koordinatasi noldan farqli har qanday nuqtadan uzoqlashishini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$x_{t,n} = (1 - \eta L)^t x_{0,n}$, va $1 - \eta L &lt; -1$, shuning uchun $|x_{t,n}| = |1 - \eta L|^t\,|x_{0,n}| \to \infty$. Demak, $\|x_t\| \ge |x_{t,n}| \to \infty$ va $f(x_t) \ge \frac{L}{2}x_{t,n}^2 \to \infty$. «Yaxshi» boshlang‘ich nuqtalar to‘plami — $x_n = 0$ gipertekislik, tasodifiy boshlanishda unga tushish ehtimoli nolga teng.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="zigzag">
+    <p>Eng tez tushishda qo‘shni gradiyentlar perpendikulyar ekanini isbotlang. $f(x, y) = \frac12(x^2 + 25y^2)$ uchun $(-4;\, 1)$ nuqtada eng tez tushish qadamini toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\eta_t$ $\varphi(\eta) = f(x_t - \eta g_t)$ ni minimallashtiradi, shuning uchun $\varphi'(\eta_t) = 0$. Zanjir qoidasiga ko‘ra $\varphi'(\eta) = -\nabla f(x_t - \eta g_t)\cdot g_t$, va $\eta = \eta_t$ da bu $-g_{t+1}\cdot g_t = 0$.</p>
+      <p>$(-4;\, 1)$ nuqtada: $g = (-4;\, 25)$, $\|g\|^2 = 16 + 625 = 641$, $\sum\lambda_i g_i^2 = 16 + 25\cdot 625 = 15\,641$. Qadam $\eta = \frac{641}{15\,641} \approx 0{,}041$ — deyarli $1/L = 0{,}04$: jarlikda eng tez tushish tik yo‘nalishga mos qadamni tanlaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="belgilarni normallashtirish">
+    <p>$f(w_1, w_2) = \frac12(100\,w_1^2 + w_2^2)$ bo‘lsin. $u_1 = 10\,w_1$, $u_2 = w_2$ almashtirishni bajaring. Almashtirishgacha va undan keyin $\kappa$ nimaga teng? Almashtirishdan keyin eng yaxshi qadamli tushishga necha qadam kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Almashtirishgacha $\lambda = (100;\, 1)$, $\kappa = 100$, ko‘paytuvchi $\frac{99}{101} \approx 0{,}980$ — $10^{-6}$ gacha taxminan 690 qadam. Almashtirishdan keyin $f = \frac12(u_1^2 + u_2^2)$, $\kappa = 1$, eng yaxshi $\eta = 1$ qadam minimumga bir qadamda tushadi. $u$ bo‘yicha tushish — koordinatalar bo‘yicha turli qadamli ($\eta_1 = 0{,}01$, $\eta_2 = 1$) $w$ bo‘yicha tushish: oldindan shartlash shunday ishlaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="og‘ir sharcha uchun lemma">
+    <p>Barcha natural $t$ va $\sin\varphi \ne 0$ uchun $\big|\frac{\sin t\varphi}{\sin\varphi}\big| \le t$ ekanini isbotlang. 6-teorema isbotidagi $e_t$ formulasi $e_{t+1} = 2\rho\cos\varphi\, e_t - \rho^2 e_{t-1}$ munosabatni qanoatlantirishini qo‘yib tekshiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Induksiya: $t = 1$ da tenglik. Qadam: $\sin(t + 1)\varphi = \sin t\varphi\cos\varphi + \cos t\varphi\sin\varphi$, shuning uchun $\big|\frac{\sin(t+1)\varphi}{\sin\varphi}\big| \le \big|\frac{\sin t\varphi}{\sin\varphi}\big|\,|\cos\varphi| + |\cos t\varphi| \le t + 1$.</p>
+      <p>$\rho^t\cos t\varphi$ va $\rho^t\sin t\varphi$ ketma-ketliklar — $(\rho e^{i\varphi})^t$ ning haqiqiy va mavhum qismlari, $z = \rho e^{i\varphi}$ esa $z^2 = 2\rho\cos\varphi\,z - \rho^2$ tenglamaning ildizi (ildizlar yig‘indisi $2\rho\cos\varphi$, ko‘paytmasi $\rho^2$). Shuning uchun ularning har biri, demak, chiziqli kombinatsiyasi ham munosabatni qanoatlantiradi. $t = 0$ da formula $e_0$ ni, $t = 1$ da — $\rho\big(e_0\cos\varphi + \frac{e_1}{\rho} - e_0\cos\varphi\big) = e_1$ ni beradi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Tushish qadami — egriligi $1/\eta$ bo‘lgan urinma parabolaning minimumiga sakrash; agar $1/\eta \ge L$ bo‘lsa, parabola grafikdan yuqorida yotadi (tushish haqidagi lemma <a class="eq-ref" href="#eq-lemma"></a>).</li>
+      <li>$L$-silliqlik: bir qadamda $f$ kamida $\eta(1 - \frac{L\eta}{2})\|\nabla f\|^2$ ga kamayadi; barqarorlik chegarasi $2/L$, eng yaxshi kafolat $\eta = 1/L$ da. Qavariqliksiz — faqat $\min\|\nabla f\| = O(1/\sqrt T)$.</li>
+      <li>Qavariqlik: $f(x_T) - f^* \le \frac{L\|x_0 - x^*\|^2}{2T}$. Kuchli qavariqlik: $(1 - 1/\kappa)^t$, aniqlikning har bir $e$ ko‘paytuvchisiga taxminan $\kappa$ qadam.</li>
+      <li>Kvadratik funksiyada hammasi aniq: $\max(|1 - \eta\mu|, |1 - \eta L|)$ ko‘paytuvchi, eng yaxshi $\frac{2}{\mu + L}$ qadam va $\frac{\kappa - 1}{\kappa + 1}$ ko‘paytuvchi.</li>
+      <li>$L$ ni bilmasdan qadam — Armixo qoidasi bo‘yicha qaytish bilan izlash; u $\eta \ge \min(\eta_0, 2\beta(1 - c)/L)$ ni qabul qiladi.</li>
+      <li>Inersiya (og‘ir sharcha, Nesterov) $\kappa$ o‘rniga $\sqrt\kappa$ ni va $1/t$ o‘rniga $1/t^2$ ni beradi; birinchi tartibli usullar uchun bundan tezroq bo‘lmaydi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Funksiya $L = 4$ bilan $L$-silliq. Qaysi o‘zgarmas qadamda 1-teorema bir qadamda eng katta kamayishni kafolatlaydi?", "options": ["$\\eta = 4$", "$\\eta = 0{,}5$", "$\\eta = 0{,}25$", "$\\eta = 0{,}125$"], "answer": 2, "explain": "$\\eta(1 - L\\eta/2)$ ko‘paytuvchi $\\eta = 1/L = 0{,}25$ da eng katta; $\\eta \\ge 2/L = 0{,}5$ da umuman kafolat yo‘q."},
+      {"q": "$\\mu = 1$, $L = 9$ bo‘lgan kvadratik funksiya. O‘zgarmas qadamli tushishning mumkin bo‘lgan eng kichik yaqinlashish ko‘paytuvchisi qancha?", "options": ["$0{,}5$", "$0{,}8$", "$8/9$", "$1/9$"], "answer": 1, "explain": "$\\frac{2}{\\mu + L} = 0{,}2$ qadamda $\\frac{\\kappa - 1}{\\kappa + 1} = \\frac{8}{10} = 0{,}8$."},
+      {"q": "Xuddi shu funksiya ($\\kappa = 9$). 6-teorema parametrli og‘ir sharcha ko‘paytuvchisi qancha?", "options": ["$0{,}5$", "$0{,}8$", "$1/3$", "$2/3$"], "answer": 0, "explain": "$\\rho = \\frac{\\sqrt9 - 1}{\\sqrt9 + 1} = \\frac{2}{4} = 0{,}5$."},
+      {"q": "Qavariq $L$-silliq funksiya uchun $T$ qadamdan keyingi tushish xatosi bahosi qanday kamayadi?", "options": ["$1/T$", "$1/T^2$", "$(1 - 1/\\kappa)^T$", "$1/\\sqrt T$"], "answer": 0, "explain": "2-teorema: $f(x_T) - f^* \\le \\frac{L\\|x_0 - x^*\\|^2}{2T}$. $1/T^2$ — Nesterov usulida, geometrik tezlik — kuchli qavariqlikda."},
+      {"q": "$\\|\\nabla f(x)\\|^2 \\ge 2\\mu(f(x) - f^*)$ tengsizligi nimani kafolatlaydi?", "options": ["gradiyent uzluksiz ekanini", "minimumdan uzoqda gradiyent kichik emasligini, shuning uchun tushish chiziqli yaqinlashishini", "funksiyaning minimumi yo‘qligini", "$1/L$ qadam minimumga bir qadamda tushishini"], "answer": 1, "explain": "Bu Polyak — Loyasevich tengsizligi; bir qadamdagi kamayish bilan birga u $1 - \\mu/L$ ko‘paytuvchini beradi."},
+      {"q": "Qaytish bilan izlash: $c = 0{,}5$, $\\beta = 0{,}5$, $\\eta_0 = 1$, $L = 10$. Qabul qilingan qadam aniq qaysi sondan kichik emas?", "options": ["$0{,}5$", "$0{,}1$", "$0{,}05$", "$0{,}01$"], "answer": 2, "explain": "$\\min\\big(\\eta_0,\\, 2\\beta(1 - c)/L\\big) = \\min(1;\\; 0{,}05) = 0{,}05$."},
+      {"q": "Chiziqli regressiya belgilari standartlashtirildi va $\\kappa$ $100$ dan $4$ gacha tushdi. Eng yaxshi qadamli tushishga taxminan necha marta kam qadam kerak bo‘ladi?", "options": ["2 marta", "5 marta", "25 marta", "o‘zgarmaydi"], "answer": 2, "explain": "Ko‘paytuvchilar $\\frac{99}{101}$ va $\\frac35$; qadamlar soni $\\ln(1/q)$ ga teskari proporsional: $\\frac{\\ln(5/3)}{\\ln(101/99)} \\approx 25{,}5$ — taxminan $\\kappa$ necha marta tushgan bo‘lsa, shuncha."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
