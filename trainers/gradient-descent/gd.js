@@ -835,6 +835,220 @@
     const sc = Math.abs(v - Number(plain(v, 6))) < 1e-12;
     return { expr, subst, substRel: exactSub ? '=' : '\\approx', value: ntex(v, lang, 6), rel: sc ? '=' : '\\approx' };
   }
+  /* ------------------- справка поля: что это, как считать, пример, в этой задаче ------------------- *
+   * У каждой роли поля — название, смысл, формула, порядок счёта, разобранный пример на своих числах (не из задачи)
+   * и частая ошибка. Пример — TeX с «{,}»: в en запятая становится точкой. «В этой задаче» — запись через имена
+   * (exprFor), без числа ответа.
+   */
+  const FHELP = {
+    ru: {
+      g: { t: 'Производная (градиент) в текущей точке', what: 'Наклон функции там, где стоит точка. Знак говорит, куда функция растёт, величина — насколько круто.', rule: "f'(x_t)", how: ['Возьмите формулу производной (шаг «Формула производной» или посчитайте её сами).', 'Подставьте в неё текущую точку $x_t$ — последнее найденное число.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["f'(x) = 2x", "f'(x_0) = 2\\cdot 3 = 6"], err: 'Производная берётся в текущей точке, а не в старте и не в прошлой.' },
+      g_nag: { t: 'Градиент в заглянувшей вперёд точке', what: 'Нестеров считает градиент не в $x_t$, а в точке $\\tilde x_t$, куда инерция уже унесла шарик.', rule: "f'(\\tilde x_t)", how: ['Сначала найдите $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$ (поле выше).', 'Подставьте $\\tilde x_t$ в формулу производной.'], exIn: '$f(x) = x^2$, $\\tilde x_1 = 0{,}75$', ex: ["f'(\\tilde x_1) = 2\\cdot 0{,}75 = 1{,}5"], err: 'Градиент в $x_t$ — это тяжёлый шарик, не Нестеров.' },
+      s: { t: 'Сдвиг: шаг против градиента', what: 'На сколько и куда сдвинется точка. Минус — потому что идём вниз, против наклона.', rule: "-\\eta\\, f'(x_t)", how: ['Умножьте производную из поля выше на $\\eta$.', 'Поменяйте знак.'], exIn: "$\\eta = 0{,}25$, $f'(x_0) = 6$", ex: ["-\\eta f'(x_0) = -0{,}25\\cdot 6 = -1{,}5"], err: 'Без минуса шаг уходит вверх по склону.' },
+      v: { t: 'Инерция: прошлый сдвиг, умноженный на β', what: 'Тяжёлый шарик помнит, куда двигался: к градиентному шагу прибавляется часть прошлого сдвига.', rule: '\\beta\\,(x_t - x_{t-1})', how: ['Возьмите прошлый сдвиг: новая точка минус старая, $x_t - x_{t-1}$.', 'Умножьте на $\\beta$. На первом шаге прошлого сдвига нет — инерция $0$.'], exIn: '$\\beta = 0{,}5$, $x_0 = 3$, $x_1 = 1{,}5$', ex: ['\\beta(x_1 - x_0) = 0{,}5\\cdot(1{,}5 - 3) = -0{,}75'], err: 'Порядок важен: $x_t - x_{t-1}$, новое минус старое.' },
+      y: { t: 'Заглядывание вперёд (Нестеров)', what: 'Точка, куда шарик долетел бы по инерции, ещё до градиентного шага.', rule: '\\tilde x_t = x_t + \\beta\\,(x_t - x_{t-1})', how: ['Посчитайте прошлый сдвиг $x_t - x_{t-1}$ и умножьте на $\\beta$.', 'Прибавьте к $x_t$. На первом шаге $\\tilde x_0 = x_0$.'], exIn: '$\\beta = 0{,}5$, $x_0 = 3$, $x_1 = 1{,}5$', ex: ['\\tilde x_1 = 1{,}5 + 0{,}5\\cdot(1{,}5 - 3) = 0{,}75'], err: 'Заглядывают от $x_t$, а не от $x_{t-1}$.' },
+      x: { t: 'Новая точка', what: 'Куда пришла точка после шага: текущая плюс сдвиг.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t)", how: ['Возьмите текущую точку $x_t$.', 'Прибавьте сдвиг $-\\eta f\'(x_t)$ из поля выше.'], exIn: '$x_0 = 3$, сдвиг $-1{,}5$', ex: ['x_1 = 3 + (-1{,}5) = 1{,}5'], err: 'Сдвиг прибавляют к точке; сам сдвиг — это ещё не точка.' },
+      x_hb: { t: 'Новая точка (тяжёлый шарик)', what: 'Градиентный шаг плюс инерция.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t) + \\beta\\,(x_t - x_{t-1})", how: ['Сделайте обычный шаг: $x_t - \\eta f\'(x_t)$.', 'Прибавьте инерцию из поля выше.'], exIn: "$x_1 = 1{,}5$, $\\eta = 0{,}25$, $f'(x_1) = 3$, инерция $-0{,}75$", ex: ['x_2 = 1{,}5 - 0{,}25\\cdot 3 + (-0{,}75) = 0'], err: 'Забытая инерция превращает метод в обычный спуск.' },
+      x_nag: { t: 'Новая точка (Нестеров)', what: 'Градиентный шаг делается из заглянувшей вперёд точки.', rule: "x_{t+1} = \\tilde x_t - \\eta\\, f'(\\tilde x_t)", how: ['Возьмите $\\tilde x_t$ из поля выше.', 'Вычтите $\\eta$, умноженное на градиент в $\\tilde x_t$.'], exIn: "$\\tilde x_1 = 0{,}75$, $\\eta = 0{,}25$, $f'(\\tilde x_1) = 1{,}5$", ex: ['x_2 = 0{,}75 - 0{,}25\\cdot 1{,}5 = 0{,}375'], err: 'Шаг делается от $\\tilde x_t$, а не от $x_t$.' },
+      f: { t: 'Значение функции в новой точке', what: 'Насколько низко спустились. Сравните с прошлым значением: при удачном шаге оно меньше.', rule: 'f(x_{t+1})', how: ['Подставьте новую точку в саму функцию (не в производную).', 'Посчитайте.'], exIn: '$f(x) = x^2$, $x_1 = 1{,}5$', ex: ['f(x_1) = 1{,}5^2 = 2{,}25'], err: 'Подставлять нужно в $f$, а не в $f\'$.' },
+      gf: { t: 'Формула производной', what: 'Одна формула на все шаги: по ней считается наклон в любой точке.', rule: "f'(x),\\ \\frac{\\partial f}{\\partial x}", how: ['Продифференцируйте каждое слагаемое: $(x^n)\' = n x^{n-1}$, постоянная — $0$.', 'По нескольким переменным: остальные переменные — как числа.'], exIn: '$f(x, y) = x^2 y + y^2$', ex: ['\\frac{\\partial f}{\\partial x} = 2xy', '\\frac{\\partial f}{\\partial y} = x^2 + 2y'], err: 'Нужна формула через переменную, а не число в точке.' },
+      rho: { t: 'Число ρ из теоремы 6', what: 'Множитель, с которым ускоренные методы приближаются к минимуму.', rule: '\\rho = \\frac{\\sqrt{\\kappa} - 1}{\\sqrt{\\kappa} + 1},\\ \\kappa = L/\\mu', how: ['Найдите $\\kappa = L/\\mu$.', 'Подставьте $\\sqrt{\\kappa}$ в формулу.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\kappa = 9,\\ \\rho = \\frac{3 - 1}{3 + 1} = 0{,}5'], err: 'Под корнем — $\\kappa$, а не $L$.' },
+      peta: { t: 'Шаг η по теореме 6', what: 'Шаг, при котором метод сходится с гарантированной скоростью.', rule: '\\text{шарик: } \\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2};\\quad \\text{Нестеров: } \\eta = \\frac1L', how: ['Возьмите $L$ и $\\mu$ из условия.', 'Подставьте в формулу своего метода.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\text{шарик: } \\eta = \\frac{4}{(3 + 1)^2} = 0{,}25', '\\text{Нестеров: } \\eta = \\frac19'], err: 'У шарика и Нестерова формулы разные.' },
+      pbeta: { t: 'Инерция β по теореме 6', what: 'Сколько от прошлого сдвига сохраняется.', rule: '\\text{шарик: } \\beta = \\rho^2;\\quad \\text{Нестеров: } \\beta = \\rho', how: ['Найдите $\\rho$ (поле выше или по формуле).', 'Для шарика возведите в квадрат.'], exIn: '$\\rho = 0{,}5$', ex: ['\\text{шарик: } \\beta = 0{,}25', '\\text{Нестеров: } \\beta = 0{,}5'], err: 'У шарика $\\beta = \\rho^2$, у Нестерова — $\\rho$.' },
+      L: { t: 'L — наибольшая кривизна', what: 'Самая крутая «выгнутость» функции: наибольшее собственное значение гессиана (у одной переменной — вторая производная).', rule: 'L = \\lambda_{\\max}(\\nabla^2 f)', how: ['Найдите вторые производные — у квадратичной функции это числа.', 'Возьмите наибольшее собственное значение (у диагонального гессиана — наибольшее число на диагонали).'], exIn: '$f = x^2 + 5y^2$', ex: ['\\nabla^2 f = \\begin{pmatrix} 2 & 0 \\\\ 0 & 10 \\end{pmatrix},\\ L = 10'], err: 'У $a x^2$ кривизна $2a$, а не $a$.' },
+      mu: { t: 'μ — наименьшая кривизна', what: 'Самое пологое направление: наименьшее собственное значение гессиана.', rule: '\\mu = \\lambda_{\\min}(\\nabla^2 f)', how: ['Тот же гессиан, что для $L$.', 'Возьмите наименьшее собственное значение.'], exIn: '$f = x^2 + 5y^2$', ex: ['\\mu = 2'], err: 'Не перепутайте: $\\mu \\le L$.' },
+      kappa: { t: 'κ — число обусловленности', what: 'Во сколько раз самое крутое направление круче самого пологого. Чем больше κ, тем медленнее спуск.', rule: '\\kappa = L/\\mu', how: ['Разделите $L$ на $\\mu$.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\kappa = 10/2 = 5'], err: 'Большее делят на меньшее: $\\kappa \\ge 1$.' },
+      etaMax: { t: 'Порог устойчивости 2/L', what: 'Шаг больше этого порога раскачивает спуск по самому крутому направлению.', rule: '\\eta_{\\max} = 2/L', how: ['Разделите $2$ на $L$.'], exIn: '$L = 10$', ex: ['2/L = 0{,}2'], err: '$1/L$ — другой шаг, вдвое меньше.' },
+      eta1: { t: 'Шаг 1/L', what: 'Шаг с лучшей гарантией убывания $f$ для любой гладкой функции.', rule: '1/L', how: ['Разделите $1$ на $L$.'], exIn: '$L = 10$', ex: ['1/L = 0{,}1'], err: '' },
+      etaOpt: { t: 'Лучший постоянный шаг', what: 'На квадратичной функции уравнивает множители $|1-\\eta\\mu|$ и $|1-\\eta L|$.', rule: '\\eta^* = \\frac{2}{\\mu + L}', how: ['Сложите $\\mu$ и $L$.', 'Разделите $2$ на сумму.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\eta^* = \\frac{2}{12} = \\frac16 \\approx 0{,}1667'], err: '$1/L$ — не лучший шаг, а самый осторожный.' },
+      q: { t: 'Множитель сходимости q(η)', what: 'Во сколько раз за шаг сокращается расстояние до минимума (в худшем направлении).', rule: 'q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)', how: ['Посчитайте $|1 - \\eta\\mu|$ и $|1 - \\eta L|$.', 'Возьмите большее. У одной переменной $\\mu = L$ — множитель один.'], exIn: '$\\eta = 0{,}15$, $\\mu = 2$, $L = 10$', ex: ['|1 - 0{,}3| = 0{,}7,\\ |1 - 1{,}5| = 0{,}5', 'q = 0{,}7'], err: 'Нужен больший из двух, и без квадрата.' },
+      qOpt: { t: 'Множитель при лучшем шаге', what: 'Скорость спуска при $\\eta^*$: зависит только от $\\kappa$.', rule: 'q(\\eta^*) = \\frac{\\kappa - 1}{\\kappa + 1}', how: ['Найдите $\\kappa = L/\\mu$.', 'Подставьте в формулу.'], exIn: '$\\kappa = 5$', ex: ['q = \\frac{4}{6} = \\frac23'], err: '$1 - 1/\\kappa$ — множитель другой теоремы.' },
+      count: { t: 'Сколько шагов нужно', what: 'Наименьшее $t$, при котором расстояние сократилось в $10^d$ раз: $q^t \\le 10^{-d}$.', rule: 't = \\left\\lceil \\frac{d\\,\\ln 10}{\\ln(1/q)} \\right\\rceil', how: ['Прологарифмируйте: $t \\ge d\\ln 10 / \\ln(1/q)$.', 'Округлите вверх до целого.'], exIn: '$q = 2/3$, $d = 3$', ex: ['\\frac{3\\cdot 2{,}3026}{0{,}4055} \\approx 17{,}04', 't = 18'], err: 'Округляют вверх: при 17 шагах ещё не хватает.' },
+      ag: { t: 'Градиент в точке P', what: 'Направление самого крутого подъёма; спуск пойдёт против него.', rule: 'g = \\nabla f(P)', how: ['Найдите производную по каждой переменной.', 'Подставьте точку $P$.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["g = f'(3) = 6"], err: '' },
+      g2: { t: 'Квадрат длины градиента', what: 'Нужен в условии Армихо: обещанное убывание пропорционально $\\|g\\|^2$.', rule: '\\|g\\|^2 = g_1^2 + g_2^2', how: ['Возведите каждую координату градиента в квадрат.', 'Сложите (корень не извлекайте).'], exIn: '$g = 6$', ex: ['\\|g\\|^2 = 36'], err: 'Квадрат длины, а не длина.' },
+      f0: { t: 'Значение в исходной точке', what: 'От него отсчитывается обещанное убывание.', rule: 'f(P)', how: ['Подставьте $P$ в функцию.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ['f(3) = 9'], err: '' },
+      fa: { t: 'Значение в пробной точке', what: 'Сколько на самом деле даёт шаг $\\eta$.', rule: 'f(P - \\eta g)', how: ['Найдите пробную точку $P - \\eta g$.', 'Подставьте её в функцию.'], exIn: '$x_0 = 3$, $g = 6$, $\\eta = 0{,}5$', ex: ['P - \\eta g = 3 - 3 = 0,\\ f(0) = 0'], err: 'Против градиента: минус, а не плюс.' },
+      th: { t: 'Порог Армихо', what: 'Сколько шаг обязан дать: часть $c$ от линейного прогноза убывания.', rule: 'f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['Перемножьте $c$, $\\eta$ и $\\|g\\|^2$.', 'Вычтите из $f(P)$.'], exIn: '$f(P) = 9$, $c = 0{,}5$, $\\eta = 0{,}5$, $\\|g\\|^2 = 36$', ex: ['9 - 0{,}5\\cdot 0{,}5\\cdot 36 = 0'], err: 'Не забудьте $c$ и квадрат длины.' },
+      ok: { t: 'Принять шаг?', what: 'Шаг принимают, если значение в пробной точке не больше порога.', rule: 'f(P - \\eta g) \\le f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['Сравните два числа выше.', 'Да — шаг принят; нет — $\\eta \\leftarrow \\beta\\eta$.'], exIn: 'значение $0$, порог $0$', ex: ['0 \\le 0 \\Rightarrow \\text{да}'], err: '' },
+      aeta: { t: 'Принятый шаг', what: 'Первая проба, на которой выполнилось условие Армихо.', rule: '\\eta = \\eta_0\\beta^k', how: ['Найдите первую пробу с ответом «да».'], exIn: '$\\eta_0 = 1$ — нет, $0{,}5$ — да', ex: ['\\eta = 0{,}5'], err: 'Не первая проба, а первая удачная.' },
+      ax: { t: 'Новая точка', what: 'Шаг принятым $\\eta$ против градиента.', rule: 'P^{+} = P - \\eta g', how: ['Умножьте градиент на принятый $\\eta$.', 'Вычтите из $P$.'], exIn: '$x_0 = 3$, $\\eta = 0{,}5$, $g = 6$', ex: ['x_1 = 3 - 3 = 0'], err: '' },
+      af: { t: 'Значение в новой точке', what: 'Совпадает со значением в удачной пробе.', rule: 'f(P^{+})', how: ['Подставьте новую точку в функцию.'], exIn: '$x_1 = 0$', ex: ['f(0) = 0'], err: '' },
+      verdict: { t: 'Что будет дальше', what: 'На квадратичной функции каждое направление умножается за шаг на $1 - \\eta\\lambda$.', rule: '1 - \\eta\\lambda', how: ['Посчитайте множитель для каждой кривизны $\\lambda$.', 'Все в $(0;1)$ — монотонно; есть отрицательный, но $|\\cdot| < 1$ — колебания; $|\\cdot| = 1$ — на месте; $|\\cdot| > 1$ — расходится.'], exIn: '$f = x^2$ ($\\lambda = 2$)', ex: ['\\eta = 0{,}25:\\ 0{,}5 \\to \\text{монотонно}', '\\eta = 0{,}75:\\ -0{,}5 \\to \\text{колебания}', '\\eta = 1{,}1:\\ -1{,}2 \\to \\text{расходится}'], err: '' },
+    },
+    en: {
+      g: { t: 'Derivative (gradient) at the current point', what: 'The slope of the function where the point is. The sign tells where the function grows, the size — how steeply.', rule: "f'(x_t)", how: ['Take the derivative formula (the “Derivative formula” step, or work it out).', 'Substitute the current point $x_t$ — the last number found.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["f'(x) = 2x", "f'(x_0) = 2\\cdot 3 = 6"], err: 'The derivative is taken at the current point, not at the start and not at the previous one.' },
+      g_nag: { t: 'Gradient at the look-ahead point', what: 'Nesterov takes the gradient not at $x_t$ but at $\\tilde x_t$, where momentum has already carried the ball.', rule: "f'(\\tilde x_t)", how: ['First find $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$ (the box above).', 'Substitute $\\tilde x_t$ into the derivative formula.'], exIn: '$f(x) = x^2$, $\\tilde x_1 = 0.75$', ex: ["f'(\\tilde x_1) = 2\\cdot 0{,}75 = 1{,}5"], err: 'The gradient at $x_t$ is the heavy ball, not Nesterov.' },
+      s: { t: 'Shift: a step against the gradient', what: 'How far and where the point moves. The minus is there because we go down, against the slope.', rule: "-\\eta\\, f'(x_t)", how: ['Multiply the derivative from the box above by $\\eta$.', 'Flip the sign.'], exIn: "$\\eta = 0.25$, $f'(x_0) = 6$", ex: ["-\\eta f'(x_0) = -0{,}25\\cdot 6 = -1{,}5"], err: 'Without the minus the step goes uphill.' },
+      v: { t: 'Momentum: the previous shift times β', what: 'The heavy ball remembers where it was moving: part of the previous shift is added to the gradient step.', rule: '\\beta\\,(x_t - x_{t-1})', how: ['Take the previous shift: new point minus old, $x_t - x_{t-1}$.', 'Multiply by $\\beta$. On the first step there is no previous shift — momentum is $0$.'], exIn: '$\\beta = 0.5$, $x_0 = 3$, $x_1 = 1.5$', ex: ['\\beta(x_1 - x_0) = 0{,}5\\cdot(1{,}5 - 3) = -0{,}75'], err: 'Order matters: $x_t - x_{t-1}$, new minus old.' },
+      y: { t: 'Look-ahead (Nesterov)', what: 'The point the ball would reach by momentum alone, before the gradient step.', rule: '\\tilde x_t = x_t + \\beta\\,(x_t - x_{t-1})', how: ['Compute the previous shift $x_t - x_{t-1}$ and multiply by $\\beta$.', 'Add it to $x_t$. On the first step $\\tilde x_0 = x_0$.'], exIn: '$\\beta = 0.5$, $x_0 = 3$, $x_1 = 1.5$', ex: ['\\tilde x_1 = 1{,}5 + 0{,}5\\cdot(1{,}5 - 3) = 0{,}75'], err: 'Look ahead from $x_t$, not from $x_{t-1}$.' },
+      x: { t: 'New point', what: 'Where the point lands after the step: the current point plus the shift.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t)", how: ['Take the current point $x_t$.', 'Add the shift $-\\eta f\'(x_t)$ from the box above.'], exIn: '$x_0 = 3$, shift $-1.5$', ex: ['x_1 = 3 + (-1{,}5) = 1{,}5'], err: 'The shift is added to the point; the shift itself is not the point yet.' },
+      x_hb: { t: 'New point (heavy ball)', what: 'The gradient step plus momentum.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t) + \\beta\\,(x_t - x_{t-1})", how: ['Make a plain step: $x_t - \\eta f\'(x_t)$.', 'Add the momentum from the box above.'], exIn: "$x_1 = 1.5$, $\\eta = 0.25$, $f'(x_1) = 3$, momentum $-0.75$", ex: ['x_2 = 1{,}5 - 0{,}25\\cdot 3 + (-0{,}75) = 0'], err: 'Forgotten momentum turns the method into plain descent.' },
+      x_nag: { t: 'New point (Nesterov)', what: 'The gradient step is made from the look-ahead point.', rule: "x_{t+1} = \\tilde x_t - \\eta\\, f'(\\tilde x_t)", how: ['Take $\\tilde x_t$ from the box above.', 'Subtract $\\eta$ times the gradient at $\\tilde x_t$.'], exIn: "$\\tilde x_1 = 0.75$, $\\eta = 0.25$, $f'(\\tilde x_1) = 1.5$", ex: ['x_2 = 0{,}75 - 0{,}25\\cdot 1{,}5 = 0{,}375'], err: 'The step starts from $\\tilde x_t$, not from $x_t$.' },
+      f: { t: 'Function value at the new point', what: 'How low we got. Compare with the previous value: after a good step it is smaller.', rule: 'f(x_{t+1})', how: ['Substitute the new point into the function itself (not into the derivative).', 'Compute.'], exIn: '$f(x) = x^2$, $x_1 = 1.5$', ex: ['f(x_1) = 1{,}5^2 = 2{,}25'], err: 'Substitute into $f$, not into $f\'$.' },
+      gf: { t: 'Derivative formula', what: 'One formula for all steps: it gives the slope at any point.', rule: "f'(x),\\ \\frac{\\partial f}{\\partial x}", how: ['Differentiate every term: $(x^n)\' = n x^{n-1}$, a constant gives $0$.', 'With several variables, treat the others as numbers.'], exIn: '$f(x, y) = x^2 y + y^2$', ex: ['\\frac{\\partial f}{\\partial x} = 2xy', '\\frac{\\partial f}{\\partial y} = x^2 + 2y'], err: 'A formula in the variable is needed, not a number at a point.' },
+      rho: { t: 'The number ρ of Theorem 6', what: 'The factor with which the accelerated methods approach the minimum.', rule: '\\rho = \\frac{\\sqrt{\\kappa} - 1}{\\sqrt{\\kappa} + 1},\\ \\kappa = L/\\mu', how: ['Find $\\kappa = L/\\mu$.', 'Substitute $\\sqrt{\\kappa}$ into the formula.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\kappa = 9,\\ \\rho = \\frac{3 - 1}{3 + 1} = 0{,}5'], err: 'Under the root is $\\kappa$, not $L$.' },
+      peta: { t: 'Step η by Theorem 6', what: 'The step with which the method converges at the guaranteed rate.', rule: '\\text{ball: } \\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2};\\quad \\text{Nesterov: } \\eta = \\frac1L', how: ['Take $L$ and $\\mu$ from the statement.', 'Substitute into the formula of your method.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\text{ball: } \\eta = \\frac{4}{(3 + 1)^2} = 0{,}25', '\\text{Nesterov: } \\eta = \\frac19'], err: 'The heavy ball and Nesterov have different formulas.' },
+      pbeta: { t: 'Momentum β by Theorem 6', what: 'How much of the previous shift is kept.', rule: '\\text{ball: } \\beta = \\rho^2;\\quad \\text{Nesterov: } \\beta = \\rho', how: ['Find $\\rho$ (the box above or the formula).', 'For the heavy ball, square it.'], exIn: '$\\rho = 0.5$', ex: ['\\text{ball: } \\beta = 0{,}25', '\\text{Nesterov: } \\beta = 0{,}5'], err: 'Heavy ball: $\\beta = \\rho^2$; Nesterov: $\\rho$.' },
+      L: { t: 'L — the largest curvature', what: 'The steepest bend of the function: the largest eigenvalue of the Hessian (for one variable — the second derivative).', rule: 'L = \\lambda_{\\max}(\\nabla^2 f)', how: ['Find the second derivatives — for a quadratic function they are numbers.', 'Take the largest eigenvalue (for a diagonal Hessian — the largest diagonal entry).'], exIn: '$f = x^2 + 5y^2$', ex: ['\\nabla^2 f = \\begin{pmatrix} 2 & 0 \\\\ 0 & 10 \\end{pmatrix},\\ L = 10'], err: 'For $a x^2$ the curvature is $2a$, not $a$.' },
+      mu: { t: 'μ — the smallest curvature', what: 'The flattest direction: the smallest eigenvalue of the Hessian.', rule: '\\mu = \\lambda_{\\min}(\\nabla^2 f)', how: ['The same Hessian as for $L$.', 'Take the smallest eigenvalue.'], exIn: '$f = x^2 + 5y^2$', ex: ['\\mu = 2'], err: 'Do not swap them: $\\mu \\le L$.' },
+      kappa: { t: 'κ — the condition number', what: 'How many times the steepest direction is steeper than the flattest. The larger κ, the slower the descent.', rule: '\\kappa = L/\\mu', how: ['Divide $L$ by $\\mu$.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\kappa = 10/2 = 5'], err: 'The larger is divided by the smaller: $\\kappa \\ge 1$.' },
+      etaMax: { t: 'Stability threshold 2/L', what: 'A step above this threshold makes descent swing ever wider along the steepest direction.', rule: '\\eta_{\\max} = 2/L', how: ['Divide $2$ by $L$.'], exIn: '$L = 10$', ex: ['2/L = 0{,}2'], err: '$1/L$ is a different step, half as large.' },
+      eta1: { t: 'Step 1/L', what: 'The step with the best guarantee of decrease of $f$ for any smooth function.', rule: '1/L', how: ['Divide $1$ by $L$.'], exIn: '$L = 10$', ex: ['1/L = 0{,}1'], err: '' },
+      etaOpt: { t: 'The best constant step', what: 'On a quadratic function it balances the factors $|1-\\eta\\mu|$ and $|1-\\eta L|$.', rule: '\\eta^* = \\frac{2}{\\mu + L}', how: ['Add $\\mu$ and $L$.', 'Divide $2$ by the sum.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\eta^* = \\frac{2}{12} = \\frac16 \\approx 0{,}1667'], err: '$1/L$ is not the best step but the most cautious one.' },
+      q: { t: 'Convergence factor q(η)', what: 'How many times per step the distance to the minimum shrinks (in the worst direction).', rule: 'q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)', how: ['Compute $|1 - \\eta\\mu|$ and $|1 - \\eta L|$.', 'Take the larger. With one variable $\\mu = L$ — one factor.'], exIn: '$\\eta = 0.15$, $\\mu = 2$, $L = 10$', ex: ['|1 - 0{,}3| = 0{,}7,\\ |1 - 1{,}5| = 0{,}5', 'q = 0{,}7'], err: 'The larger of the two is needed, and without a square.' },
+      qOpt: { t: 'Factor at the best step', what: 'The rate of descent at $\\eta^*$: it depends on $\\kappa$ only.', rule: 'q(\\eta^*) = \\frac{\\kappa - 1}{\\kappa + 1}', how: ['Find $\\kappa = L/\\mu$.', 'Substitute into the formula.'], exIn: '$\\kappa = 5$', ex: ['q = \\frac{4}{6} = \\frac23'], err: '$1 - 1/\\kappa$ is the factor of another theorem.' },
+      count: { t: 'How many steps are needed', what: 'The smallest $t$ with which the distance shrinks $10^d$ times: $q^t \\le 10^{-d}$.', rule: 't = \\left\\lceil \\frac{d\\,\\ln 10}{\\ln(1/q)} \\right\\rceil', how: ['Take logarithms: $t \\ge d\\ln 10 / \\ln(1/q)$.', 'Round up to an integer.'], exIn: '$q = 2/3$, $d = 3$', ex: ['\\frac{3\\cdot 2{,}3026}{0{,}4055} \\approx 17{,}04', 't = 18'], err: 'Round up: 17 steps are not enough yet.' },
+      ag: { t: 'Gradient at the point P', what: 'The direction of the steepest ascent; descent goes against it.', rule: 'g = \\nabla f(P)', how: ['Find the derivative with respect to every variable.', 'Substitute the point $P$.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["g = f'(3) = 6"], err: '' },
+      g2: { t: 'Squared length of the gradient', what: 'Used in the Armijo condition: the promised decrease is proportional to $\\|g\\|^2$.', rule: '\\|g\\|^2 = g_1^2 + g_2^2', how: ['Square every coordinate of the gradient.', 'Add them up (do not take the root).'], exIn: '$g = 6$', ex: ['\\|g\\|^2 = 36'], err: 'The squared length, not the length.' },
+      f0: { t: 'Value at the starting point', what: 'The promised decrease is counted from it.', rule: 'f(P)', how: ['Substitute $P$ into the function.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ['f(3) = 9'], err: '' },
+      fa: { t: 'Value at the trial point', what: 'What the step $\\eta$ actually gives.', rule: 'f(P - \\eta g)', how: ['Find the trial point $P - \\eta g$.', 'Substitute it into the function.'], exIn: '$x_0 = 3$, $g = 6$, $\\eta = 0.5$', ex: ['P - \\eta g = 3 - 3 = 0,\\ f(0) = 0'], err: 'Against the gradient: minus, not plus.' },
+      th: { t: 'Armijo threshold', what: 'What the step must deliver: the fraction $c$ of the linear forecast of decrease.', rule: 'f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['Multiply $c$, $\\eta$ and $\\|g\\|^2$.', 'Subtract from $f(P)$.'], exIn: '$f(P) = 9$, $c = 0.5$, $\\eta = 0.5$, $\\|g\\|^2 = 36$', ex: ['9 - 0{,}5\\cdot 0{,}5\\cdot 36 = 0'], err: 'Do not forget $c$ and the squared length.' },
+      ok: { t: 'Accept the step?', what: 'The step is accepted if the value at the trial point is not above the threshold.', rule: 'f(P - \\eta g) \\le f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['Compare the two numbers above.', 'Yes — the step is accepted; no — $\\eta \\leftarrow \\beta\\eta$.'], exIn: 'value $0$, threshold $0$', ex: ['0 \\le 0 \\Rightarrow \\text{yes}'], err: '' },
+      aeta: { t: 'Accepted step', what: 'The first trial for which the Armijo condition held.', rule: '\\eta = \\eta_0\\beta^k', how: ['Find the first trial answered “yes”.'], exIn: '$\\eta_0 = 1$ — no, $0.5$ — yes', ex: ['\\eta = 0{,}5'], err: 'Not the first trial but the first successful one.' },
+      ax: { t: 'New point', what: 'A step of the accepted $\\eta$ against the gradient.', rule: 'P^{+} = P - \\eta g', how: ['Multiply the gradient by the accepted $\\eta$.', 'Subtract from $P$.'], exIn: '$x_0 = 3$, $\\eta = 0.5$, $g = 6$', ex: ['x_1 = 3 - 3 = 0'], err: '' },
+      af: { t: 'Value at the new point', what: 'It equals the value at the successful trial.', rule: 'f(P^{+})', how: ['Substitute the new point into the function.'], exIn: '$x_1 = 0$', ex: ['f(0) = 0'], err: '' },
+      verdict: { t: 'What happens next', what: 'On a quadratic function every direction is multiplied per step by $1 - \\eta\\lambda$.', rule: '1 - \\eta\\lambda', how: ['Compute the factor for every curvature $\\lambda$.', 'All in $(0, 1)$ — monotone; one negative but $|\\cdot| < 1$ — oscillations; $|\\cdot| = 1$ — stalls; $|\\cdot| > 1$ — diverges.'], exIn: '$f = x^2$ ($\\lambda = 2$)', ex: ['\\eta = 0{,}25:\\ 0{,}5 \\to \\text{monotone}', '\\eta = 0{,}75:\\ -0{,}5 \\to \\text{oscillates}', '\\eta = 1{,}1:\\ -1{,}2 \\to \\text{diverges}'], err: '' },
+    },
+    uz: {
+      g: { t: 'Joriy nuqtadagi hosila (gradiyent)', what: 'Nuqta turgan joyda funksiyaning qiyaligi. Ishora funksiya qayerga o‘sishini, kattalik esa qanchalik tikligini aytadi.', rule: "f'(x_t)", how: ['Hosila formulasini oling («Hosila formulasi» qadami yoki o‘zingiz toping).', 'Unga joriy nuqta $x_t$ ni — oxirgi topilgan sonni qo‘ying.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["f'(x) = 2x", "f'(x_0) = 2\\cdot 3 = 6"], err: 'Hosila boshlang‘ich yoki oldingi nuqtada emas, joriy nuqtada olinadi.' },
+      g_nag: { t: 'Oldinga qaralgan nuqtadagi gradiyent', what: 'Nesterov gradiyentni $x_t$ da emas, inersiya sharchani olib borgan $\\tilde x_t$ nuqtada oladi.', rule: "f'(\\tilde x_t)", how: ['Avval $\\tilde x_t = x_t + \\beta(x_t - x_{t-1})$ ni toping (yuqoridagi maydon).', '$\\tilde x_t$ ni hosila formulasiga qo‘ying.'], exIn: '$f(x) = x^2$, $\\tilde x_1 = 0{,}75$', ex: ["f'(\\tilde x_1) = 2\\cdot 0{,}75 = 1{,}5"], err: '$x_t$ dagi gradiyent — bu og‘ir sharcha, Nesterov emas.' },
+      s: { t: 'Siljish: gradiyentga qarshi qadam', what: 'Nuqta qancha va qayerga siljiydi. Minus — chunki qiyalikka qarshi pastga boramiz.', rule: "-\\eta\\, f'(x_t)", how: ['Yuqoridagi maydondagi hosilani $\\eta$ ga ko‘paytiring.', 'Ishorasini almashtiring.'], exIn: "$\\eta = 0{,}25$, $f'(x_0) = 6$", ex: ["-\\eta f'(x_0) = -0{,}25\\cdot 6 = -1{,}5"], err: 'Minussiz qadam qiyalik yuqorisiga ketadi.' },
+      v: { t: 'Inersiya: oldingi siljish β ga ko‘paytirilgan', what: 'Og‘ir sharcha qayerga harakatlanganini eslaydi: gradiyent qadamiga oldingi siljishning bir qismi qo‘shiladi.', rule: '\\beta\\,(x_t - x_{t-1})', how: ['Oldingi siljishni oling: yangi nuqtadan eskisi, $x_t - x_{t-1}$.', '$\\beta$ ga ko‘paytiring. Birinchi qadamda oldingi siljish yo‘q — inersiya $0$.'], exIn: '$\\beta = 0{,}5$, $x_0 = 3$, $x_1 = 1{,}5$', ex: ['\\beta(x_1 - x_0) = 0{,}5\\cdot(1{,}5 - 3) = -0{,}75'], err: 'Tartib muhim: $x_t - x_{t-1}$, yangidan eskisi.' },
+      y: { t: 'Oldinga qarash (Nesterov)', what: 'Gradiyent qadamigacha sharcha inersiya bilan yetib boradigan nuqta.', rule: '\\tilde x_t = x_t + \\beta\\,(x_t - x_{t-1})', how: ['Oldingi siljish $x_t - x_{t-1}$ ni hisoblab, $\\beta$ ga ko‘paytiring.', '$x_t$ ga qo‘shing. Birinchi qadamda $\\tilde x_0 = x_0$.'], exIn: '$\\beta = 0{,}5$, $x_0 = 3$, $x_1 = 1{,}5$', ex: ['\\tilde x_1 = 1{,}5 + 0{,}5\\cdot(1{,}5 - 3) = 0{,}75'], err: '$x_{t-1}$ dan emas, $x_t$ dan oldinga qaraladi.' },
+      x: { t: 'Yangi nuqta', what: 'Qadamdan keyin nuqta qayerga keldi: joriy nuqta plyus siljish.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t)", how: ['Joriy nuqta $x_t$ ni oling.', 'Yuqoridagi maydondagi $-\\eta f\'(x_t)$ siljishni qo‘shing.'], exIn: '$x_0 = 3$, siljish $-1{,}5$', ex: ['x_1 = 3 + (-1{,}5) = 1{,}5'], err: 'Siljish nuqtaga qo‘shiladi; siljishning o‘zi hali nuqta emas.' },
+      x_hb: { t: 'Yangi nuqta (og‘ir sharcha)', what: 'Gradiyent qadami plyus inersiya.', rule: "x_{t+1} = x_t - \\eta\\, f'(x_t) + \\beta\\,(x_t - x_{t-1})", how: ['Oddiy qadam qo‘ying: $x_t - \\eta f\'(x_t)$.', 'Yuqoridagi maydondagi inersiyani qo‘shing.'], exIn: "$x_1 = 1{,}5$, $\\eta = 0{,}25$, $f'(x_1) = 3$, inersiya $-0{,}75$", ex: ['x_2 = 1{,}5 - 0{,}25\\cdot 3 + (-0{,}75) = 0'], err: 'Unutilgan inersiya usulni oddiy tushishga aylantiradi.' },
+      x_nag: { t: 'Yangi nuqta (Nesterov)', what: 'Gradiyent qadami oldinga qaralgan nuqtadan qo‘yiladi.', rule: "x_{t+1} = \\tilde x_t - \\eta\\, f'(\\tilde x_t)", how: ['Yuqoridagi maydondan $\\tilde x_t$ ni oling.', '$\\tilde x_t$ dagi gradiyentning $\\eta$ ga ko‘paytmasini ayiring.'], exIn: "$\\tilde x_1 = 0{,}75$, $\\eta = 0{,}25$, $f'(\\tilde x_1) = 1{,}5$", ex: ['x_2 = 0{,}75 - 0{,}25\\cdot 1{,}5 = 0{,}375'], err: 'Qadam $x_t$ dan emas, $\\tilde x_t$ dan qo‘yiladi.' },
+      f: { t: 'Yangi nuqtadagi funksiya qiymati', what: 'Qanchalik pastga tushdik. Oldingi qiymat bilan solishtiring: yaxshi qadamdan keyin u kichikroq.', rule: 'f(x_{t+1})', how: ['Yangi nuqtani funksiyaning o‘ziga (hosilaga emas) qo‘ying.', 'Hisoblang.'], exIn: '$f(x) = x^2$, $x_1 = 1{,}5$', ex: ['f(x_1) = 1{,}5^2 = 2{,}25'], err: '$f\'$ ga emas, $f$ ga qo‘yish kerak.' },
+      gf: { t: 'Hosila formulasi', what: 'Barcha qadamlar uchun bitta formula: u istalgan nuqtadagi qiyalikni beradi.', rule: "f'(x),\\ \\frac{\\partial f}{\\partial x}", how: ['Har bir qo‘shiluvchini differensiallang: $(x^n)\' = n x^{n-1}$, o‘zgarmas — $0$.', 'Bir nechta o‘zgaruvchida qolganlari — son kabi.'], exIn: '$f(x, y) = x^2 y + y^2$', ex: ['\\frac{\\partial f}{\\partial x} = 2xy', '\\frac{\\partial f}{\\partial y} = x^2 + 2y'], err: 'Nuqtadagi son emas, o‘zgaruvchi orqali formula kerak.' },
+      rho: { t: '6-teoremadagi ρ soni', what: 'Tezlashtirilgan usullar minimumga yaqinlashadigan ko‘paytuvchi.', rule: '\\rho = \\frac{\\sqrt{\\kappa} - 1}{\\sqrt{\\kappa} + 1},\\ \\kappa = L/\\mu', how: ['$\\kappa = L/\\mu$ ni toping.', '$\\sqrt{\\kappa}$ ni formulaga qo‘ying.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\kappa = 9,\\ \\rho = \\frac{3 - 1}{3 + 1} = 0{,}5'], err: 'Ildiz ostida $L$ emas, $\\kappa$.' },
+      peta: { t: '6-teorema bo‘yicha η qadam', what: 'Usul kafolatlangan tezlik bilan yaqinlashadigan qadam.', rule: '\\text{sharcha: } \\eta = \\frac{4}{(\\sqrt L + \\sqrt\\mu)^2};\\quad \\text{Nesterov: } \\eta = \\frac1L', how: ['Shartdan $L$ va $\\mu$ ni oling.', 'O‘z usulingiz formulasiga qo‘ying.'], exIn: '$L = 9$, $\\mu = 1$', ex: ['\\text{sharcha: } \\eta = \\frac{4}{(3 + 1)^2} = 0{,}25', '\\text{Nesterov: } \\eta = \\frac19'], err: 'Sharcha va Nesterovda formulalar har xil.' },
+      pbeta: { t: '6-teorema bo‘yicha β inersiya', what: 'Oldingi siljishning qancha qismi saqlanadi.', rule: '\\text{sharcha: } \\beta = \\rho^2;\\quad \\text{Nesterov: } \\beta = \\rho', how: ['$\\rho$ ni toping (yuqoridagi maydon yoki formula).', 'Sharcha uchun kvadratga ko‘taring.'], exIn: '$\\rho = 0{,}5$', ex: ['\\text{sharcha: } \\beta = 0{,}25', '\\text{Nesterov: } \\beta = 0{,}5'], err: 'Sharchada $\\beta = \\rho^2$, Nesterovda — $\\rho$.' },
+      L: { t: 'L — eng katta egrilik', what: 'Funksiyaning eng tik egilishi: gessianning eng katta xos qiymati (bitta o‘zgaruvchida — ikkinchi hosila).', rule: 'L = \\lambda_{\\max}(\\nabla^2 f)', how: ['Ikkinchi hosilalarni toping — kvadratik funksiyada ular sonlar.', 'Eng katta xos qiymatni oling (diagonal gessianda — diagonaldagi eng katta son).'], exIn: '$f = x^2 + 5y^2$', ex: ['\\nabla^2 f = \\begin{pmatrix} 2 & 0 \\\\ 0 & 10 \\end{pmatrix},\\ L = 10'], err: '$a x^2$ da egrilik $a$ emas, $2a$.' },
+      mu: { t: 'μ — eng kichik egrilik', what: 'Eng yotiq yo‘nalish: gessianning eng kichik xos qiymati.', rule: '\\mu = \\lambda_{\\min}(\\nabla^2 f)', how: ['$L$ uchun olingan gessian.', 'Eng kichik xos qiymatni oling.'], exIn: '$f = x^2 + 5y^2$', ex: ['\\mu = 2'], err: 'Adashtirmang: $\\mu \\le L$.' },
+      kappa: { t: 'κ — shartlanganlik soni', what: 'Eng tik yo‘nalish eng yotig‘idan necha marta tik. κ qancha katta bo‘lsa, tushish shuncha sekin.', rule: '\\kappa = L/\\mu', how: ['$L$ ni $\\mu$ ga bo‘ling.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\kappa = 10/2 = 5'], err: 'Kattasi kichigiga bo‘linadi: $\\kappa \\ge 1$.' },
+      etaMax: { t: '2/L turg‘unlik chegarasi', what: 'Bu chegaradan katta qadam eng tik yo‘nalishda tushishni tebratib yuboradi.', rule: '\\eta_{\\max} = 2/L', how: ['$2$ ni $L$ ga bo‘ling.'], exIn: '$L = 10$', ex: ['2/L = 0{,}2'], err: '$1/L$ — boshqa, ikki marta kichik qadam.' },
+      eta1: { t: '1/L qadam', what: 'Istalgan silliq funksiyada $f$ kamayishining eng yaxshi kafolatli qadami.', rule: '1/L', how: ['$1$ ni $L$ ga bo‘ling.'], exIn: '$L = 10$', ex: ['1/L = 0{,}1'], err: '' },
+      etaOpt: { t: 'Eng yaxshi o‘zgarmas qadam', what: 'Kvadratik funksiyada $|1-\\eta\\mu|$ va $|1-\\eta L|$ ko‘paytuvchilarini tenglashtiradi.', rule: '\\eta^* = \\frac{2}{\\mu + L}', how: ['$\\mu$ va $L$ ni qo‘shing.', '$2$ ni yig‘indiga bo‘ling.'], exIn: '$L = 10$, $\\mu = 2$', ex: ['\\eta^* = \\frac{2}{12} = \\frac16 \\approx 0{,}1667'], err: '$1/L$ — eng yaxshi emas, eng ehtiyotkor qadam.' },
+      q: { t: 'q(η) yaqinlashish ko‘paytuvchisi', what: 'Bir qadamda minimumgacha masofa necha marta qisqaradi (eng yomon yo‘nalishda).', rule: 'q(\\eta) = \\max(|1 - \\eta\\mu|,\\ |1 - \\eta L|)', how: ['$|1 - \\eta\\mu|$ va $|1 - \\eta L|$ ni hisoblang.', 'Kattasini oling. Bitta o‘zgaruvchida $\\mu = L$ — ko‘paytuvchi bitta.'], exIn: '$\\eta = 0{,}15$, $\\mu = 2$, $L = 10$', ex: ['|1 - 0{,}3| = 0{,}7,\\ |1 - 1{,}5| = 0{,}5', 'q = 0{,}7'], err: 'Ikkalasining kattasi kerak, kvadratsiz.' },
+      qOpt: { t: 'Eng yaxshi qadamdagi ko‘paytuvchi', what: '$\\eta^*$ dagi tushish tezligi: faqat $\\kappa$ ga bog‘liq.', rule: 'q(\\eta^*) = \\frac{\\kappa - 1}{\\kappa + 1}', how: ['$\\kappa = L/\\mu$ ni toping.', 'Formulaga qo‘ying.'], exIn: '$\\kappa = 5$', ex: ['q = \\frac{4}{6} = \\frac23'], err: '$1 - 1/\\kappa$ — boshqa teorema ko‘paytuvchisi.' },
+      count: { t: 'Nechta qadam kerak', what: 'Masofa $10^d$ marta qisqaradigan eng kichik $t$: $q^t \\le 10^{-d}$.', rule: 't = \\left\\lceil \\frac{d\\,\\ln 10}{\\ln(1/q)} \\right\\rceil', how: ['Logarifmlang: $t \\ge d\\ln 10 / \\ln(1/q)$.', 'Butun songacha yuqoriga yaxlitlang.'], exIn: '$q = 2/3$, $d = 3$', ex: ['\\frac{3\\cdot 2{,}3026}{0{,}4055} \\approx 17{,}04', 't = 18'], err: 'Yuqoriga yaxlitlanadi: 17 qadam hali yetmaydi.' },
+      ag: { t: 'P nuqtadagi gradiyent', what: 'Eng tik ko‘tarilish yo‘nalishi; tushish unga qarshi boradi.', rule: 'g = \\nabla f(P)', how: ['Har bir o‘zgaruvchi bo‘yicha hosilani toping.', '$P$ nuqtani qo‘ying.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ["g = f'(3) = 6"], err: '' },
+      g2: { t: 'Gradiyent uzunligining kvadrati', what: 'Armixo shartida kerak: va’da qilingan kamayish $\\|g\\|^2$ ga proporsional.', rule: '\\|g\\|^2 = g_1^2 + g_2^2', how: ['Gradiyentning har bir koordinatasini kvadratga ko‘taring.', 'Qo‘shing (ildiz olmang).'], exIn: '$g = 6$', ex: ['\\|g\\|^2 = 36'], err: 'Uzunlik emas, uzunlik kvadrati.' },
+      f0: { t: 'Boshlang‘ich nuqtadagi qiymat', what: 'Va’da qilingan kamayish undan hisoblanadi.', rule: 'f(P)', how: ['$P$ ni funksiyaga qo‘ying.'], exIn: '$f(x) = x^2$, $x_0 = 3$', ex: ['f(3) = 9'], err: '' },
+      fa: { t: 'Sinov nuqtasidagi qiymat', what: '$\\eta$ qadam aslida qancha beradi.', rule: 'f(P - \\eta g)', how: ['$P - \\eta g$ sinov nuqtasini toping.', 'Uni funksiyaga qo‘ying.'], exIn: '$x_0 = 3$, $g = 6$, $\\eta = 0{,}5$', ex: ['P - \\eta g = 3 - 3 = 0,\\ f(0) = 0'], err: 'Gradiyentga qarshi: plyus emas, minus.' },
+      th: { t: 'Armixo chegarasi', what: 'Qadam nima berishi shart: kamayish chiziqli bashoratining $c$ qismi.', rule: 'f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['$c$, $\\eta$ va $\\|g\\|^2$ ni ko‘paytiring.', '$f(P)$ dan ayiring.'], exIn: '$f(P) = 9$, $c = 0{,}5$, $\\eta = 0{,}5$, $\\|g\\|^2 = 36$', ex: ['9 - 0{,}5\\cdot 0{,}5\\cdot 36 = 0'], err: '$c$ va uzunlik kvadratini unutmang.' },
+      ok: { t: 'Qadam qabul qilinsinmi?', what: 'Sinov nuqtasidagi qiymat chegaradan katta bo‘lmasa, qadam qabul qilinadi.', rule: 'f(P - \\eta g) \\le f(P) - c\\,\\eta\\,\\|g\\|^2', how: ['Yuqoridagi ikki sonni solishtiring.', 'Ha — qadam qabul; yo‘q — $\\eta \\leftarrow \\beta\\eta$.'], exIn: 'qiymat $0$, chegara $0$', ex: ['0 \\le 0 \\Rightarrow \\text{ha}'], err: '' },
+      aeta: { t: 'Qabul qilingan qadam', what: 'Armixo sharti bajarilgan birinchi sinov.', rule: '\\eta = \\eta_0\\beta^k', how: ['Javobi «ha» bo‘lgan birinchi sinovni toping.'], exIn: '$\\eta_0 = 1$ — yo‘q, $0{,}5$ — ha', ex: ['\\eta = 0{,}5'], err: 'Birinchi sinov emas, birinchi muvaffaqiyatli sinov.' },
+      ax: { t: 'Yangi nuqta', what: 'Qabul qilingan $\\eta$ bilan gradiyentga qarshi qadam.', rule: 'P^{+} = P - \\eta g', how: ['Gradiyentni qabul qilingan $\\eta$ ga ko‘paytiring.', '$P$ dan ayiring.'], exIn: '$x_0 = 3$, $\\eta = 0{,}5$, $g = 6$', ex: ['x_1 = 3 - 3 = 0'], err: '' },
+      af: { t: 'Yangi nuqtadagi qiymat', what: 'Muvaffaqiyatli sinovdagi qiymat bilan bir xil.', rule: 'f(P^{+})', how: ['Yangi nuqtani funksiyaga qo‘ying.'], exIn: '$x_1 = 0$', ex: ['f(0) = 0'], err: '' },
+      verdict: { t: 'Keyin nima bo‘ladi', what: 'Kvadratik funksiyada har bir yo‘nalish bir qadamda $1 - \\eta\\lambda$ ga ko‘payadi.', rule: '1 - \\eta\\lambda', how: ['Har bir $\\lambda$ egrilik uchun ko‘paytuvchini hisoblang.', 'Hammasi $(0;1)$ da — monoton; manfiysi bor, lekin $|\\cdot| < 1$ — tebranish; $|\\cdot| = 1$ — joyida; $|\\cdot| > 1$ — uzoqlashadi.'], exIn: '$f = x^2$ ($\\lambda = 2$)', ex: ['\\eta = 0{,}25:\\ 0{,}5 \\to \\text{monoton}', '\\eta = 0{,}75:\\ -0{,}5 \\to \\text{tebranish}', '\\eta = 1{,}1:\\ -1{,}2 \\to \\text{uzoqlashadi}'], err: '' },
+    },
+  };
+
+  /** Ключ справки поля: роль, а у градиента и новой точки — ещё и метод. */
+  function helpKey(p, f) {
+    const D = data(p);
+    const m = D ? D.method : 'gd';
+    if (f.role === 'g' && m === 'nag') return 'g_nag';
+    if (f.role === 'x' && m === 'hb') return 'x_hb';
+    if (f.role === 'x' && m === 'nag') return 'x_nag';
+    return f.role;
+  }
+  /**
+   * Запись поля через имена контекста (то, что можно вписать вместо числа): {src, tex} или null —
+   * у поля нет такой записи (формула производной, выбор, число шагов, принятая проба).
+   */
+  function exprFor(p, stepKey, fieldKey, mode = 'guided') {
+    const D = data(p);
+    if (!D) return null;
+    const N = names(p);
+    const step = plan(p, mode, 'ru').find((s) => s.key === stepKey);
+    const f = step && step.fields.find((x) => x.key === fieldKey);
+    if (!f || f.type !== 'num') return null;
+    const ctx = context(p, stepKey, fieldKey, {}, mode);
+    const vars = [];
+    const texNames = {};
+    ctx.forEach((e) => [e.name].concat(e.alias ? [e.alias] : []).forEach((n) => {
+      vars.push(n);
+      texNames[n] = e.tex;
+    }));
+    const has = (n) => vars.includes(n);
+    const a = N.a[f.i || 0];
+    const t = f.t;
+    const nameOfRole = (role, i) => {
+      const g = step.fields.find((x) => x.role === role && (i === undefined || x.i === i));
+      const nm = g && nameOf(p, g);
+      return nm && has(nm.name) ? nm.name : null;
+    };
+    // выражение через имена точки: подставить в формулу (функции или производной) вместо аргументов
+    const at = (ast, point) => {
+      const map = {};
+      N.a.forEach((x, j) => {
+        const c = E().compile(point[j], vars);
+        map[x] = c.ok ? c.ast : { t: 'var', n: point[j] };
+      });
+      return E().toText(E().substitute(ast, map));
+    };
+    const grad = (i, point) => at(D.F.gradAst[i], point);
+    const pts = (tt) => N.a.map((x) => x + tt);
+    const mom = (x, tt) => (tt ? ' + beta*(' + x + tt + ' - ' + x + (tt - 1) + ')' : '');
+    let src = null;
+    const r = f.role;
+    if (r === 'g') src = grad(f.i, D.method === 'nag' ? N.a.map((x) => x + 't' + t) : pts(t));
+    else if (r === 's') src = '-eta*' + (nameOfRole('g', f.i) || '(' + grad(f.i, pts(t)) + ')');
+    else if (r === 'v') src = t ? 'beta*(' + a + t + ' - ' + a + (t - 1) + ')' : '0';
+    else if (r === 'y') src = a + t + mom(a, t);
+    else if (r === 'x') {
+      const g = nameOfRole('g', f.i);
+      if (D.method === 'gd') src = nameOfRole('s', f.i) ? a + t + ' + ' + nameOfRole('s', f.i) : a + t + ' - eta*' + (g || '(' + grad(f.i, pts(t)) + ')');
+      else if (D.method === 'hb') src = a + t + ' - eta*' + (g || '(' + grad(f.i, pts(t)) + ')') + (nameOfRole('v', f.i) ? ' + ' + nameOfRole('v', f.i) : mom(a, t));
+      else {
+        const y = nameOfRole('y', f.i) || '(' + a + t + mom(a, t) + ')';
+        src = y + ' - eta*' + (g || '(' + grad(f.i, N.a.map((x) => '(' + x + t + mom(x, t) + ')')) + ')');
+      }
+    } else if (r === 'f') src = at(D.F.ast, pts(t + 1));
+    else if (r === 'rho') src = '(sqrt(L) - sqrt(mu))/(sqrt(L) + sqrt(mu))';
+    else if (r === 'peta') src = D.method === 'nag' ? '1/L' : '4/(sqrt(L) + sqrt(mu))^2';
+    else if (r === 'pbeta') src = D.method === 'nag' ? '(sqrt(L) - sqrt(mu))/(sqrt(L) + sqrt(mu))' : 'rho^2';
+    else if (r === 'kappa') src = 'L/mu';
+    else if (r === 'etaMax') src = '2/L';
+    else if (r === 'eta1') src = '1/L';
+    else if (r === 'etaOpt') src = '2/(mu + L)';
+    else if (r === 'q') src = Math.abs(1 - p.eta * D.r.L) >= Math.abs(1 - p.eta * D.r.mu) ? 'abs(1 - eta*L)' : 'abs(1 - eta*mu)';
+    else if (r === 'qOpt') src = '(kappa - 1)/(kappa + 1)';
+    else if (r === 'ag') src = grad(f.i, pts(0));
+    else if (r === 'g2') src = N.one ? 'g^2' : N.a.map((x) => 'g' + x + '^2').join(' + ');
+    else if (r === 'f0') src = at(D.F.ast, pts(0));
+    else if (r === 'th') src = 'f0 - c*eta*g2';
+    else if (r === 'fa') src = at(D.F.ast, N.a.map((x) => x + '0 - eta*' + (N.one ? 'g' : 'g' + x)));
+    if (!src) return null;
+    const c = E().compile(src, vars);
+    if (!c.ok || c.vars.some((n) => !has(n))) return null;
+    return { src, tex: E().toTeX(c.ast, ',', { names: texNames }), texEn: E().toTeX(c.ast, '.', { names: texNames }) };
+  }
+  /**
+   * Справка поля для окна «Как считать»: {key, t, what, rule, how, exIn, ex, err, here} на языке lang.
+   * here — запись через имена этой задачи ({lhs, tex}); у производной — только когда формула уже известна
+   * (дана в условии или шаг «Формула производной» решён), чтобы справка не выдавала ответ того шага.
+   */
+  function fieldHelp(p, stepKey, fieldKey, lang = 'ru', mode = 'guided', st) {
+    const step = plan(p, mode, lang).find((s) => s.key === stepKey);
+    const f = step && step.fields.find((x) => x.key === fieldKey);
+    if (!f) return null;
+    const key = helpKey(p, f);
+    const H = (FHELP[lang] || FHELP.ru)[key] || FHELP.ru[key];
+    if (!H) return null;
+    const en = lang === 'en';
+    const dot = (s) => (en ? String(s).replace(/\{,\}/g, '.') : s);
+    let here = null;
+    const formulaKnown = !p.formula || ((st || p.st || {}).ok || {}).grad;
+    if (!(['g', 'ag'].includes(f.role) && !formulaKnown)) {
+      const e = exprFor(p, stepKey, fieldKey, mode);
+      if (e) here = { lhs: f.lhs, tex: en ? e.texEn : e.tex };
+    }
+    return { key, role: f.role, lhs: f.lhs, t: H.t, what: H.what, rule: H.rule, how: H.how.slice(), exIn: dot(H.exIn), ex: H.ex.map(dot), err: H.err, here };
+  }
+
   /** Текст ошибки ввода с именами: неизвестное имя (и какие есть), имя ещё без числа. */
   const CTXS = {
     ru: {
@@ -2026,6 +2240,8 @@
       solved: keys.length > 0 && keys.every((k) => ok[k] === 1),
       done: solvedAll,
       shown: keys.some((k) => ok[k] === 2),
+      // подсмотрено: ответ шага показали, а потом шаг решали заново («Решить самому»), или показали ответ одного поля
+      peeked: keys.some((k) => (st.seen || {})[k]) || Object.keys(st.fs || {}).some((k) => st.fs[k]),
       started: keys.some((k) => ok[k]) || Object.keys(inp).some((k) => String(inp[k] || '').trim()),
       hints: Object.keys(st.h || {}).filter((k) => keys.includes(k) && st.h[k] > 0).length,
       wrong: Math.max(0, Math.floor(Number(st.w) || 0)),
@@ -2033,12 +2249,12 @@
       count: keys.filter((k) => ok[k] === 1 || ok[k] === 2).length,
     };
   }
-  /** Звёзды за задачу: 3 минус подсказки, показанные ответы и три и больше ошибок. */
+  /** Звёзды за задачу: 3 минус подсказки, показанные (или подсмотренные) ответы и три и больше ошибок. */
   function starsFor(p, mode = 'guided') {
     const pr = progress(p, mode);
     if (!pr.done) return 0;
     if (pr.shown && pr.keys.every((k) => (p.st.ok || {})[k] === 2)) return 0;
-    return Math.max(0, 3 - (pr.hints > 0 ? 1 : 0) - (pr.shown ? 1 : 0) - (pr.wrong >= 3 ? 1 : 0));
+    return Math.max(0, 3 - (pr.hints > 0 ? 1 : 0) - (pr.shown || pr.peeked ? 1 : 0) - (pr.wrong >= 3 ? 1 : 0));
   }
   function statusOf(p, mode = 'guided') {
     const pr = progress(p, mode);
@@ -2253,6 +2469,7 @@
     num, ntex, exactTex, fracOf, ptex, ptxt, eigSym, solve, compileFn, quadInfo, iterate, classify, theory, qOf, stepsTo, armijoRun,
     data, plan, hasModes, near, parseNum, decimals, check, checkExpr, whyWrong, carried, statement, stepIntro, hints, explain, names,
     NUDGE, HINT2, MEAN, HOWTO, CTXS, nudge, meaning, howto, gfTex, context, evalField, evalTex, evalMessage, nameOf, literalDecimals,
+    FHELP, helpKey, exprFor, fieldHelp,
     validate, bankProblems, stOf, progress, starsFor, statusOf, buildRequest, messagesFor, parseJson, rawOf, contextText, summaryRows, rangesOf,
   };
   MC.gdTrainer = MC.gdTrainer || {};

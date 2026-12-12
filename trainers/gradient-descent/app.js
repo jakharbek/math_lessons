@@ -168,7 +168,40 @@
       keysHint: 'Enter — qadamni tekshirish, Alt+E — formula muharriri, Alt+H — maslahat, Alt+U — shart, Alt+, va Alt+. — qo‘shni masala.',
     },
   };
-  const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru);
+  // справка поля, ИИ и ответ поля; «Решить самому» после показанного ответа
+  const UI3 = {
+    ru: {
+      fHelp: 'Как считать это поле: формула, порядок, пример', fAsk: 'Спросить ИИ об этом поле', fShow: 'Показать ответ только этого поля (снимает звезду)',
+      fShown: 'Ответ поля показан. Разберитесь, откуда он берётся, и нажмите «Проверить».',
+      fAskText: (lhs, title) => 'Помоги разобраться с полем ' + (lhs ? '$' + lhs + '$' : '«' + title + '»') + ' в шаге «' + title + '»: что это за число и как его посчитать? Сначала подскажи, не называй ответ сразу.',
+      hWhat: 'Что это', hRule: 'Формула', hHow: 'Как считать', hEx: 'Пример', hExIn: 'Пусть', hHere: 'В этой задаче', hHereNote: 'Такую запись через имена можно вписать прямо в поле — тренажёр сам подставит числа.',
+      hErr: 'Частая ошибка', hClose: 'Закрыть', hAsk: 'Спросить ИИ', hField: 'Поле',
+      selfTry: 'Решить самому', selfTryTitle: 'Убрать показанный ответ и решить этот шаг самостоятельно',
+      selfNote: 'Ответ шага был показан. Уберите его и получите те же числа сами — звезда за показ уже снята, но решение останется вашим.',
+      selfAll: 'Решить показанные шаги самому', peeked: 'подсмотрено',
+    },
+    en: {
+      fHelp: 'How to compute this box: formula, order, example', fAsk: 'Ask the AI about this box', fShow: 'Show the answer of this box only (costs a star)',
+      fShown: 'The box’s answer is shown. Work out where it comes from and press “Check”.',
+      fAskText: (lhs, title) => 'Help me with the box ' + (lhs ? '$' + lhs + '$' : '“' + title + '”') + ' in the step “' + title + '”: what is this number and how do I compute it? Give a hint first, do not tell the answer straight away.',
+      hWhat: 'What it is', hRule: 'Formula', hHow: 'How to compute', hEx: 'Example', hExIn: 'Let', hHere: 'In this problem', hHereNote: 'You can type this expression in the names straight into the box — the trainer substitutes the numbers itself.',
+      hErr: 'Common mistake', hClose: 'Close', hAsk: 'Ask the AI', hField: 'Box',
+      selfTry: 'Solve it myself', selfTryTitle: 'Clear the shown answer and solve this step on your own',
+      selfNote: 'This step’s answer was shown. Clear it and get the same numbers yourself — the star for showing is already gone, but the solution will be yours.',
+      selfAll: 'Solve the shown steps myself', peeked: 'peeked',
+    },
+    uz: {
+      fHelp: 'Bu maydon qanday hisoblanadi: formula, tartib, misol', fAsk: 'Bu maydon haqida sun’iy intellektdan so‘rash', fShow: 'Faqat shu maydon javobini ko‘rsatish (yulduz olinadi)',
+      fShown: 'Maydon javobi ko‘rsatildi. U qayerdan kelishini tushunib oling va «Tekshirish»ni bosing.',
+      fAskText: (lhs, title) => '«' + title + '» qadamidagi ' + (lhs ? '$' + lhs + '$' : '«' + title + '»') + ' maydonini tushunishga yordam ber: bu qanday son va uni qanday hisoblayman? Avval maslahat ber, javobni darhol aytma.',
+      hWhat: 'Bu nima', hRule: 'Formula', hHow: 'Qanday hisoblanadi', hEx: 'Misol', hExIn: 'Aytaylik', hHere: 'Bu masalada', hHereNote: 'Nomlar orqali bunday yozuvni to‘g‘ridan-to‘g‘ri maydonga yozish mumkin — mashq sonlarni o‘zi qo‘yadi.',
+      hErr: 'Ko‘p uchraydigan xato', hClose: 'Yopish', hAsk: 'Sun’iy intellektdan so‘rash', hField: 'Maydon',
+      selfTry: 'O‘zim yechaman', selfTryTitle: 'Ko‘rsatilgan javobni olib tashlab, bu qadamni o‘zingiz yeching',
+      selfNote: 'Bu qadam javobi ko‘rsatilgan edi. Uni olib tashlang va o‘sha sonlarni o‘zingiz toping — ko‘rsatish uchun yulduz allaqachon olingan, lekin yechim sizniki bo‘ladi.',
+      selfAll: 'Ko‘rsatilgan qadamlarni o‘zim yechaman', peeked: 'ko‘rib olingan',
+    },
+  };
+  const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru, UI3[lang] || UI3.ru);
   const L = G.STR[lang] || G.STR.ru;
   const DEC = lang === 'en' ? '.' : ',';
 
@@ -193,6 +226,12 @@
     for (const [k, v] of Object.entries(s.in || {})) if (/^[\w]{1,16}$/.test(k) && typeof v === 'string') out.in[k] = v.slice(0, 200);
     for (const [k, v] of Object.entries(s.ok || {})) if (/^[\w]{1,16}$/.test(k) && (v === 1 || v === 2)) out.ok[k] = v;
     for (const [k, v] of Object.entries(s.h || {})) if (/^[\w]{1,16}$/.test(k)) out.h[k] = Math.max(0, Math.min(2, Math.floor(Number(v) || 0)));
+    // подсмотренное: шаги, решённые заново после показанного ответа (seen), и поля с показанным ответом (fs)
+    for (const nm of ['seen', 'fs']) {
+      const m = {};
+      for (const [k, v] of Object.entries(s[nm] || {})) if (/^[\w]{1,16}$/.test(k) && v) m[k] = 1;
+      if (Object.keys(m).length) out[nm] = m;
+    }
     // черновики редактора формулы (MC.calc) у задачи
     if (Array.isArray(s.calc)) {
       const d = s.calc.filter((x) => typeof x === 'string').slice(0, 6).map((x) => x.slice(0, 400));
@@ -926,12 +965,13 @@
           return b;
         });
         const group = H('div', { class: 'gd-choices', role: 'radiogroup', 'aria-label': f.lhs ? f.lhs : T.choose }, opts);
-        if (f.lhs) grid.append(H('div', { class: 'gd-f choice' }, H('span', { class: 'gd-lhs' }, texNode(f.lhs)), group, msg));
-        else grid.append(H('div', { class: 'gd-f choice wide' }, group, msg));
+        const tools = fieldTools(p, step, f, status, m, msg);
+        if (f.lhs) grid.append(H('div', { class: 'gd-f choice' }, H('span', { class: 'gd-lhs' }, tools, texNode(f.lhs)), group, msg));
+        else grid.append(H('div', { class: 'gd-f choice wide' }, tools, group, msg));
         continue;
       }
       const inp = H('input', {
-        type: 'text', class: 'tr-input gd-in', 'data-f': f.key, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off',
+        type: 'text', class: 'tr-input gd-in', id: 'gd-in-' + f.key, 'data-f': f.key, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off',
         inputmode: 'text', 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
       });
       inp.value = st.in[f.key] || '';
@@ -989,7 +1029,9 @@
         open.addEventListener('mousedown', (e) => e.preventDefault());
         open.addEventListener('click', () => openCalc(inp));
       }
-      grid.append(H('label', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '=')), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
+      if (!done && st.fs && st.fs[f.key]) inp.classList.add('peek');
+      const tools = fieldTools(p, step, f, status, m, msg, inp);
+      grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
     }
     if (ctxBar) li.append(ctxBar.el);
     li.append(grid);
@@ -1006,7 +1048,7 @@
         save();
         renderSteps(step.key);
       });
-      const showB = MC.ui.button(T.show, { small: true, icon: 'info' });
+      const showB = MC.ui.button(T.show, { small: true, icon: 'eye' });
       showB.addEventListener('click', () => showAnswer(p, step));
       const askB = MC.ui.button(T.ask, { small: true, icon: 'chat' });
       askB.addEventListener('click', () => askTutor(T.askText(step.title)));
@@ -1018,8 +1060,139 @@
       if (ex) li.append(mdNode(ex, 'gd-expl'));
       // поля решённого шага — зелёные
       Object.values(inputs).forEach((inp) => inp.classList.add(status === 'solved' ? 'ok' : 'shown'));
+      // показанный ответ можно убрать и решить шаг самому
+      if (status === 'shown') {
+        const again = MC.ui.button(T.selfTry, { kind: 'primary', small: true, icon: 'pencil' });
+        again.classList.add('gd-retry');
+        again.title = T.selfTryTitle;
+        again.addEventListener('click', () => retryStep(p, step));
+        li.append(H('div', { class: 'gd-acts gd-retry-row' }, again, H('small', { class: 'gd-retry-note' }, T.selfNote)));
+      }
     }
+    if (status === 'solved' && st.seen && st.seen[step.key]) head.querySelector('.gd-step-st').append(' · ' + T.peeked);
     return li;
+  }
+
+  /**
+   * Значки у поля: справка (как считать — окно), спросить ИИ об этом поле, показать ответ только этого поля.
+   * У решённого шага — только справка и ИИ.
+   */
+  function fieldTools(p, step, f, status, m, msg, inp) {
+    const done = status === 'solved' || status === 'shown';
+    const st = G.stOf(p);
+    const btn = (ic, title, cls, fn) => {
+      const b = H('button', { type: 'button', class: 'gd-ft ' + cls, title, 'aria-label': title + (f.lhs ? ': ' + f.lhs.replace(/\\[a-z]+|[{}_^]/g, ' ') : '') }, icon(ic));
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fn(b);
+      });
+      return b;
+    };
+    const out = [
+      btn('help', T.fHelp, 'gd-ft-help', () => openFieldHelp(p, step, f, m)),
+      btn('chat', T.fAsk, 'gd-ft-ask', () => askTutor(T.fAskText(f.lhs, step.title))),
+    ];
+    if (!done) {
+      const sb = btn('eye', T.fShow, 'gd-ft-show', () => showField(p, step, f, inp, msg, sb));
+      if (st.fs && st.fs[f.key]) sb.setAttribute('aria-pressed', 'true');
+      out.push(sb);
+    }
+    return H('span', { class: 'gd-ftools' }, out);
+  }
+
+  /** Ответ одного поля: вписать эталон, отметить (звезда снимается, как за показ ответа), проверку оставить ученику. */
+  function showField(p, step, f, inp, msg, b) {
+    const st = G.stOf(p);
+    const D = G.data(p);
+    const v = f.type === 'choice' ? f.value : f.type === 'expr' ? D.F.gtext(f.i).replace(/\*/g, '·') : G.num(f.value, lang, 6).replace('·10^', '*10^');
+    st.in[f.key] = v;
+    st.fs = st.fs || {};
+    st.fs[f.key] = 1;
+    save();
+    syncHead();
+    if (b) b.setAttribute('aria-pressed', 'true');
+    if (f.type === 'choice') {
+      const li = ui.steps.querySelector('[data-step="' + step.key + '"]');
+      if (li) li.querySelectorAll('.gd-choice').forEach((x) => x.dataset.v && x.closest('.gd-f') === b.closest('.gd-f') && x.setAttribute('aria-checked', String(x.dataset.v === v)));
+    } else if (inp) {
+      inp.value = v;
+      inp.classList.remove('ok', 'bad', 'approx');
+      inp.classList.add('peek');
+      inp.dispatchEvent(new Event('input'));
+      inp.focus({ preventScroll: true });
+    }
+    msg.className = 'gd-fb muted';
+    msg.replaceChildren(MC.fig.rich(T.fShown));
+  }
+
+  /** «Решить самому»: убрать показанный ответ шага и вернуть шаг в работу (звезда за показ уже снята — seen). */
+  function retryStep(p, step) {
+    const st = G.stOf(p);
+    for (const f of step.fields) delete st.in[f.key];
+    delete st.ok[step.key];
+    st.seen = st.seen || {};
+    st.seen[step.key] = 1;
+    save();
+    renderStrip();
+    renderSteps(step.key);
+    if (views) views.update(step.key);
+  }
+  /** Решить самому все показанные шаги задачи. */
+  function retryShown(p) {
+    const st = G.stOf(p);
+    const m = modeOf(p);
+    const steps = G.plan(p, m, lang).filter((s) => st.ok[s.key] === 2);
+    if (!steps.length) return;
+    st.seen = st.seen || {};
+    for (const s of steps) {
+      for (const f of s.fields) delete st.in[f.key];
+      delete st.ok[s.key];
+      st.seen[s.key] = 1;
+    }
+    save();
+    renderStrip();
+    renderSteps(steps[0].key);
+    if (views) views.update(steps[0].key);
+  }
+
+  /** Окно справки поля: что это, формула, как считать, разобранный пример, запись через имена этой задачи, частая ошибка. */
+  function openFieldHelp(p, step, f, m) {
+    const h = G.fieldHelp(p, step.key, f.key, lang, m, p.st);
+    if (!h) return;
+    const sec = (title, ...body) => H('section', { class: 'gd-help-s' }, H('h4', null, title), ...body);
+    const close = MC.ui.button(T.hClose, { small: true, icon: 'close' });
+    const ask = MC.ui.button(T.hAsk, { small: true, icon: 'chat' });
+    const head = H('div', { class: 'gd-help-h' }, H('h3', null, h.t), f.lhs ? H('span', { class: 'gd-help-lhs' }, H('small', null, T.hField + ' '), texNode(f.lhs)) : null);
+    const parts = [
+      head,
+      sec(T.hWhat, mathText('p', null, h.what)),
+      sec(T.hRule, texNode(h.rule, true)),
+      sec(T.hHow, H('ol', null, h.how.map((x) => mathText('li', null, x)))),
+      sec(T.hEx, mathText('p', { class: 'gd-help-in' }, T.hExIn + ' ' + h.exIn + '.'), H('div', { class: 'gd-help-ex' }, h.ex.map((x) => texNode(x, true)))),
+    ];
+    if (h.here) parts.push(sec(T.hHere, texNode(h.here.lhs + ' = ' + h.here.tex, true), H('p', { class: 'gd-help-note' }, T.hHereNote)));
+    if (h.err) parts.push(H('div', { class: 'gd-help-err' }, icon('alert'), (() => { const e = H('p', null, H('b', null, T.hErr + '. '), h.err); MC.math.render(e); return e; })()));
+    parts.push(H('div', { class: 'gd-help-acts' }, ask, close));
+    const dlg = H('dialog', { class: 'tr-keys-dlg gd-help-dlg', 'aria-label': h.t }, parts.filter(Boolean));
+    const done = () => {
+      dlg.close();
+      dlg.remove();
+    };
+    close.addEventListener('click', done);
+    ask.addEventListener('click', () => {
+      done();
+      askTutor(T.fAskText(f.lhs, step.title));
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) done();
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    doc.body.append(dlg);
+    if (dlg.showModal) dlg.showModal();
+    else dlg.setAttribute('open', '');
+    close.focus();
   }
 
   /**
@@ -1216,7 +1389,14 @@
     nxt.addEventListener('click', () => nextOpen());
     const again = MC.ui.button(T.retry, { small: true, icon: 'reset' });
     again.addEventListener('click', () => retry(p));
-    out.push(H('div', { class: 'tr-actions gd-sum-btns' }, sim, nxt, again));
+    const btns = [sim, nxt, again];
+    if (pr.shown) {
+      const self = MC.ui.button(T.selfAll, { small: true, icon: 'pencil' });
+      self.classList.add('gd-self-all');
+      self.addEventListener('click', () => retryShown(p));
+      btns.push(self);
+    }
+    out.push(H('div', { class: 'tr-actions gd-sum-btns' }, btns));
     ui.summary.replaceChildren(...out);
     MC.math.render(ui.summary);
   }
