@@ -176,6 +176,7 @@
       fAskText: (lhs, title) => 'Помоги разобраться с полем ' + (lhs ? '$' + lhs + '$' : '«' + title + '»') + ' в шаге «' + title + '»: что это за число и как его посчитать? Сначала подскажи, не называй ответ сразу.',
       hWhat: 'Что это', hRule: 'Формула', hHow: 'Как считать', hEx: 'Пример', hExIn: 'Пусть', hHere: 'В этой задаче', hHereNote: 'Такую запись через имена можно вписать прямо в поле — тренажёр сам подставит числа.',
       hErr: 'Частая ошибка', hClose: 'Закрыть', hAsk: 'Спросить ИИ', hField: 'Поле',
+      layLabel: 'Вид', lay: { cols: 'Колоночный', rows: 'Строчный' }, layHint: { cols: 'Поля шага рядом, в несколько колонок — компактно.', rows: 'Каждое поле — своей строкой, знаки «=» друг под другом, как в тетради.' },
       selfTry: 'Решить самому', selfTryTitle: 'Убрать показанный ответ и решить этот шаг самостоятельно',
       selfNote: 'Ответ шага был показан. Уберите его и получите те же числа сами — звезда за показ уже снята, но решение останется вашим.',
       selfAll: 'Решить показанные шаги самому', peeked: 'подсмотрено',
@@ -186,6 +187,7 @@
       fAskText: (lhs, title) => 'Help me with the box ' + (lhs ? '$' + lhs + '$' : '“' + title + '”') + ' in the step “' + title + '”: what is this number and how do I compute it? Give a hint first, do not tell the answer straight away.',
       hWhat: 'What it is', hRule: 'Formula', hHow: 'How to compute', hEx: 'Example', hExIn: 'Let', hHere: 'In this problem', hHereNote: 'You can type this expression in the names straight into the box — the trainer substitutes the numbers itself.',
       hErr: 'Common mistake', hClose: 'Close', hAsk: 'Ask the AI', hField: 'Box',
+      layLabel: 'View', lay: { cols: 'Columns', rows: 'Rows' }, layHint: { cols: 'The step’s boxes side by side, in several columns — compact.', rows: 'Each box on its own row, the “=” signs lined up, as in a notebook.' },
       selfTry: 'Solve it myself', selfTryTitle: 'Clear the shown answer and solve this step on your own',
       selfNote: 'This step’s answer was shown. Clear it and get the same numbers yourself — the star for showing is already gone, but the solution will be yours.',
       selfAll: 'Solve the shown steps myself', peeked: 'peeked',
@@ -196,6 +198,7 @@
       fAskText: (lhs, title) => '«' + title + '» qadamidagi ' + (lhs ? '$' + lhs + '$' : '«' + title + '»') + ' maydonini tushunishga yordam ber: bu qanday son va uni qanday hisoblayman? Avval maslahat ber, javobni darhol aytma.',
       hWhat: 'Bu nima', hRule: 'Formula', hHow: 'Qanday hisoblanadi', hEx: 'Misol', hExIn: 'Aytaylik', hHere: 'Bu masalada', hHereNote: 'Nomlar orqali bunday yozuvni to‘g‘ridan-to‘g‘ri maydonga yozish mumkin — mashq sonlarni o‘zi qo‘yadi.',
       hErr: 'Ko‘p uchraydigan xato', hClose: 'Yopish', hAsk: 'Sun’iy intellektdan so‘rash', hField: 'Maydon',
+      layLabel: 'Ko‘rinish', lay: { cols: 'Ustunli', rows: 'Qatorli' }, layHint: { cols: 'Qadam maydonlari yonma-yon, bir necha ustunda — ixcham.', rows: 'Har bir maydon alohida qatorda, «=» belgilari bir-birining ostida, daftardagidek.' },
       selfTry: 'O‘zim yechaman', selfTryTitle: 'Ko‘rsatilgan javobni olib tashlab, bu qadamni o‘zingiz yeching',
       selfNote: 'Bu qadam javobi ko‘rsatilgan edi. Uni olib tashlang va o‘sha sonlarni o‘zingiz toping — ko‘rsatish uchun yulduz allaqachon olingan, lekin yechim sizniki bo‘ladi.',
       selfAll: 'Ko‘rsatilgan qadamlarni o‘zim yechaman', peeked: 'ko‘rib olingan',
@@ -267,7 +270,7 @@
       problems,
       cur: problems.some((p) => p.id === raw.cur) ? raw.cur : problems.length ? problems[problems.length - 1].id : null,
       order: cleanOrder(raw.order),
-      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', orderOpen: !!prefs.orderOpen, pin: prefs.pin !== false, pinOpen: !!prefs.pinOpen },
+      prefs: { mode: G.MODES.includes(prefs.mode) ? prefs.mode : 'guided', layout: prefs.layout === 'rows' ? 'rows' : 'cols', orderOpen: !!prefs.orderOpen, pin: prefs.pin !== false, pinOpen: !!prefs.pinOpen },
       stats,
     };
   }
@@ -695,8 +698,24 @@
       }));
       modeBar = H('div', { class: 'gd-modebar' }, H('span', { class: 'tr-label' }, T.modeLabel), seg, H('small', { class: 'tr-note-small' }, L.modesHint[m]));
     }
+    // вид полей шага: колоночный (рядом) или строчный (каждое поле своей строкой)
+    const lay = store.prefs.layout || 'cols';
+    const laySeg = H('div', { class: 'tr-seg gd-lay', role: 'radiogroup', 'aria-label': T.layLabel }, ['cols', 'rows'].map((k) => {
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(lay === k), 'data-lay': k, title: T.layHint[k] }, T.lay[k]);
+      b.addEventListener('click', () => {
+        if (store.prefs.layout === k) return;
+        store.prefs.layout = k;
+        save();
+        laySeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        layNote.textContent = T.layHint[k];
+        ui.steps.classList.toggle('rows', k === 'rows');
+      });
+      return b;
+    }));
+    const layNote = H('small', { class: 'tr-note-small' }, T.layHint[lay]);
+    const layBar = H('div', { class: 'gd-modebar gd-laybar' }, H('span', { class: 'tr-label' }, T.layLabel), laySeg, layNote);
     const viz = H('div', { class: 'gd-viz' });
-    ui.steps = H('ol', { class: 'gd-steps' });
+    ui.steps = H('ol', { class: 'gd-steps' + (lay === 'rows' ? ' rows' : '') });
     ui.summary = H('div', { class: 'gd-summary' });
     const work = H('div', { class: 'gd-work' }, howtoBox(p), ui.steps, ui.summary);
     const body = H('div', { class: 'gd-body' }, viz, work);
@@ -711,7 +730,7 @@
     const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
     rm.addEventListener('click', () => removeProblem(p));
     const foot = H('footer', { class: 'gd-foot' }, prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), rm);
-    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, body, foot);
+    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, layBar, body, foot);
     ui.cardBox.replaceChildren(ui.card);
     pin.wire(ui.card, stmt, taskEl);
     MC.assistant.setTopic(p.id);
