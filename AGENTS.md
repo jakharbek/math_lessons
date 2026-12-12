@@ -69,7 +69,8 @@
 ├── tests/js/                   # node --test: структура курса, переводы (i18n.test.js), Markdown, логика запроса ассистента,
 │                               #   MC.expr (expr.test.js), тренажёр и его встроенный набор (trainer.test.js), анимации примера (anim.test.js) и единого вида (animtotal.test.js), редактор формулы (calc.test.js),
 │                               #   поверхности урока 6.1 и MC.Plot3D (partial.test.js), числа уроков 2.5 «Градиент» и 2.6 «Полный дифференциал» (lessons_grad.test.js),
-│                               #   часть VIII «Обратное распространение»: движок MC.backprop, числа уроков 8.1–8.4, проверка градиента (backprop.test.js)
+│                               #   часть VIII «Обратное распространение»: движок MC.backprop, числа уроков 8.1–8.4, проверка градиента (backprop.test.js),
+│                               #   урок 6.3 «Градиентный спуск: скорость сходимости и ускорение»: числа таблиц и теоремы 1–7 численно (lessons_gd.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
