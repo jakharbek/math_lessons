@@ -1156,6 +1156,14 @@
       claim: 'Bu hamkasbning gradiyenti. Teskari o‘tishni o‘zingiz bajaring.',
     },
   };
+  /** Вид узнанной ошибки (ключ WRONG) или null — для учёта «частых ошибок». */
+  function whyKey(p, f, x, src) {
+    const q = rawField(p, f.key);
+    if (!q) return null;
+    for (const w of q.wrongs || []) if (finite(w.v) && Math.abs(x - w.v) <= Math.max(1e-6, 0.002 * Math.abs(w.v)) && WRONG.ru[w.why]) return w.why;
+    if (Math.abs(f.value) > 1e-9 && near(-x, f.value, src)) return 'sign';
+    return null;
+  }
   /** Неверное число узнано: сообщение о типичной ошибке или ''. */
   function whyWrong(p, f, x, src, lang) {
     const W = WRONG[lang] || WRONG.ru;
@@ -1303,15 +1311,15 @@
       if (q.tol === 'strict') {
         if (Math.abs(x - f.value) <= 1e-9 * Math.max(1, Math.abs(f.value))) res[f.key] = { status: 'correct', msg: L.ok };
         else if (Math.abs(x - f.value) <= 6e-6 * Math.max(1, Math.abs(f.value))) res[f.key] = { status: 'approx', msg: L.approx(num(f.value, lang, 8)), exact: f.value };
-        else if (near(x, f.value, src)) res[f.key] = { status: 'wrong', msg: W.precision };
-        else res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong };
+        else if (near(x, f.value, src)) res[f.key] = { status: 'wrong', msg: W.precision, code: 'precision' };
+        else res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code: whyKey(p, f, x, src) };
         continue;
       }
       if (q.tol === 'diff') {
         const okv = [f.value, alt].some((y) => finite(y) && Math.abs(x - y) <= Math.max(1e-6, 2e-3 * Math.abs(y)));
         if (Math.abs(x - f.value) <= 1e-6 * Math.max(1, Math.abs(f.value))) res[f.key] = { status: 'correct', msg: L.ok };
         else if (okv) res[f.key] = { status: 'approx', msg: Math.abs(x - f.value) <= 2e-3 * Math.abs(f.value) ? L.approx(num(f.value, lang, 6)) : L.carried, exact: f.value };
-        else res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong };
+        else res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code: whyKey(p, f, x, src) };
         continue;
       }
       if (q.tol === 'rel') {
@@ -1334,7 +1342,7 @@
         res[f.key] = { status: 'approx', msg: L.carried, exact: f.value, carried: true };
         continue;
       }
-      res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong };
+      res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code: whyKey(p, f, x, src) };
     }
     const ok = step.fields.every((f) => res[f.key] && (res[f.key].status === 'correct' || res[f.key].status === 'approx'));
     return { ok, fields: res };
@@ -1591,7 +1599,17 @@
       const t = names[v];
       if (t && /^-|[+]| - /.test(t) && !/^\\[Bb]igl\(/.test(t)) names[v] = '\\Bigl(' + t + '\\Bigr)';
     });
-    return E().toTeX(E().substitute(c.ast, map), lang === 'en' ? '.' : ',', { dot: true, names });
+    // лишние скобки исходной записи убираем (toTeX ставит нужные сам); скобки вокруг отрицательного числа остаются
+    const startsNeg = (n) => !!n && (n.t === 'neg' || (['add', 'sub', 'mul', 'div'].includes(n.t) && startsNeg(n.a)));
+    const unwrap = (n) => {
+      if (!n || typeof n !== 'object') return n;
+      if (Array.isArray(n)) return n.map(unwrap);
+      if (n.t === 'paren' && n.a && !startsNeg(n.a)) return unwrap(n.a);
+      const o = {};
+      for (const k of Object.keys(n)) o[k] = unwrap(n[k]);
+      return o;
+    };
+    return E().toTeX(unwrap(E().substitute(c.ast, map)), lang === 'en' ? '.' : ',', { dot: true, names });
   }
   /** Подсказки шага: [что делать, то же вычисление с числами задачи — без результата]. */
   function hints(p, stepKey, lang = 'ru', mode = 'guided') {
@@ -2352,6 +2370,324 @@
     return null;
   }
 
+  /* =================================================================================
+   * Ход тренировки: виды ошибок, итог серии, трудные задачи, дни подряд
+   * ================================================================================= */
+  /** Вид ошибки (ключ WRONG) → группа для «частых ошибок». */
+  const CAT_OF = {
+    path: 'fork', noLocal: 'local', mulSwap: 'local', sqHalf: 'local', sqTwice: 'local', lnSelf: 'local', maxRoute: 'local', trigSelf: 'local',
+    sigSelf: 'local', tanhSelf: 'local', half: 'loss', sign: 'sign', subSign: 'sign', divSign: 'sign', trigSign: 'sign', order: 'sign',
+    noPhi: 'act', phiOfA: 'act', noAct: 'act', zNotA: 'act', gwNoX: 'weight', gwW: 'weight', gbX: 'weight', noBias: 'weight',
+    transpose: 'matrix', noT: 'matrix', upHill: 'step', noEta: 'step', shiftOnly: 'step', pMinus: 'softmax', no2: 'check', noH: 'check', claim: 'check',
+    precision: 'round',
+  };
+  const CATS = ['fork', 'local', 'sign', 'act', 'loss', 'weight', 'matrix', 'step', 'softmax', 'check', 'round'];
+  /** Подписи групп ошибок и пожелание к заказу у ИИ («Частые ошибки» → щелчок). */
+  const CAT_TEXT = {
+    ru: {
+      fork: ['развилки', 'Больше задач с развилками: узел используется несколькими узлами, вклады путей складываются.'],
+      local: ['местные производные', 'Больше узлов с разными действиями (произведение, квадрат, ln, σ, tanh, max), чтобы потренировать местные производные.'],
+      sign: ['знак и порядок', 'Больше узлов с вычитанием и делением, где важен знак и порядок аргументов.'],
+      act: ['активация и её производная', 'Больше задач, где градиент проходит через функцию активации: φ(z) в прямом проходе и φ′(z) в обратном.'],
+      loss: ['функция потерь', 'Больше задач с потерями ½(a − y)² и перекрёстной энтропией.'],
+      weight: ['градиент веса и сдвига', 'Больше задач на градиенты весов и сдвигов: δ, умноженное на вход.'],
+      matrix: ['матрицы: строка или столбец', 'Больше задач на слой: W̄ = z̄ xᵀ и x̄ = Wᵀ z̄.'],
+      step: ['шаг спуска', 'Больше задач с шагом обучения w + (−η·g).'],
+      softmax: ['softmax и перекрёстная энтропия', 'Больше сетей с softmax на выходе: δ = p − y.'],
+      check: ['проверка градиента', 'Больше задач на проверку градиента центральной разностью.'],
+      round: ['округление', 'Записывайте промежуточные числа с запасом знаков — не меньше 4 значащих.'],
+    },
+    en: {
+      fork: ['forks', 'More problems with forks: a node is used by several nodes, the contributions of the paths add up.'],
+      local: ['local derivatives', 'More nodes with different operations (product, square, ln, σ, tanh, max) to practise local derivatives.'],
+      sign: ['sign and order', 'More nodes with subtraction and division, where the sign and the order of the arguments matter.'],
+      act: ['activation and its derivative', 'More problems where the gradient passes through an activation function: φ(z) forward and φ′(z) backward.'],
+      loss: ['loss function', 'More problems with the losses ½(a − y)² and cross-entropy.'],
+      weight: ['weight and bias gradients', 'More problems on weight and bias gradients: δ times the input.'],
+      matrix: ['matrices: row or column', 'More layer problems: W̄ = z̄ xᵀ and x̄ = Wᵀ z̄.'],
+      step: ['the descent step', 'More problems with the learning step w + (−η·g).'],
+      softmax: ['softmax and cross-entropy', 'More networks with a softmax output: δ = p − y.'],
+      check: ['gradient checking', 'More problems on checking a gradient with the central difference.'],
+      round: ['rounding', 'Write intermediate numbers with spare digits — at least 4 significant ones.'],
+    },
+    uz: {
+      fork: ['tarmoqlanishlar', 'Tarmoqlanishli ko‘proq masalalar: tugundan bir nechta tugun foydalanadi, yo‘llar hissalari qo‘shiladi.'],
+      local: ['mahalliy hosilalar', 'Mahalliy hosilalarni mashq qilish uchun turli amalli (ko‘paytma, kvadrat, ln, σ, tanh, max) ko‘proq tugunlar.'],
+      sign: ['ishora va tartib', 'Ishora va argumentlar tartibi muhim bo‘lgan ayirish va bo‘lishli ko‘proq tugunlar.'],
+      act: ['aktivatsiya va uning hosilasi', 'Gradiyent aktivatsiya funksiyasidan o‘tadigan ko‘proq masalalar: to‘g‘ri o‘tishda φ(z), teskarisida φ′(z).'],
+      loss: ['yo‘qotish funksiyasi', '½(a − y)² va kross-entropiya yo‘qotishli ko‘proq masalalar.'],
+      weight: ['og‘irlik va siljish gradiyenti', 'Og‘irlik va siljish gradiyentlariga ko‘proq masalalar: δ kirishga ko‘paytiriladi.'],
+      matrix: ['matritsalar: satr yoki ustun', 'Qatlamga ko‘proq masalalar: W̄ = z̄ xᵀ va x̄ = Wᵀ z̄.'],
+      step: ['tushish qadami', 'w + (−η·g) o‘qitish qadamli ko‘proq masalalar.'],
+      softmax: ['softmax va kross-entropiya', 'Chiqishi softmax bo‘lgan ko‘proq tarmoqlar: δ = p − y.'],
+      check: ['gradiyentni tekshirish', 'Gradiyentni markaziy ayirma bilan tekshirishga ko‘proq masalalar.'],
+      round: ['yaxlitlash', 'Oraliq sonlarni zaxira bilan yozing — kamida 4 ta qiymatli raqam.'],
+    },
+  };
+  const catOf = (code) => (code && CAT_OF[code]) || null;
+
+  /** Задача на повторение: пройдена, но не на три звезды (подсказки, показанные ответы, ошибки). */
+  const needsReview = (p, mode = 'guided') => !!p.st && progress(p, mode).done && starsFor(p, mode) < 3;
+  /** Задачи списка по фильтру: all — все, open — ещё не пройденные, review — трудные. */
+  function filterList(list, f, modeOf = () => 'guided') {
+    if (f === 'open') return list.filter((p) => !progress(p, modeOf(p)).done);
+    if (f === 'review') return list.filter((p) => needsReview(p, modeOf(p)));
+    return list.slice();
+  }
+  /** Итог серии: решено, звёзды, ошибки по группам и совет — repeat (повторить трудные) | harder | same. */
+  function seriesSummary(list, modeOf = () => 'guided') {
+    const sum = { total: list.length, solved: 0, shown: 0, stars: 0, hints: 0, wrong: 0, cats: {}, weak: [] };
+    for (const p of list) {
+      const m = modeOf(p);
+      const pr = progress(p, m);
+      if (pr.solved) sum.solved++;
+      else if (pr.done) sum.shown++;
+      const n = starsFor(p, m);
+      sum.stars += n;
+      sum.hints += pr.hints;
+      sum.wrong += pr.wrong;
+      for (const [c, k] of Object.entries((p.st && p.st.cats) || {})) if (CATS.includes(c)) sum.cats[c] = (sum.cats[c] || 0) + k;
+      if (pr.done && n < 3) sum.weak.push(p);
+    }
+    sum.max = 3 * sum.total;
+    sum.top = Object.entries(sum.cats).sort((a, b) => b[1] - a[1]);
+    sum.suggestion = sum.weak.length ? 'repeat' : sum.stars >= 2.5 * sum.total ? 'harder' : 'same';
+    return sum;
+  }
+  /** Ключ дня по местному времени: 2026-12-12. */
+  const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  /** Дней подряд с хотя бы одной решённой задачей; сегодня ещё не занимались — серия не прерывается до полуночи. */
+  function dayStreak(days, today = new Date()) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!((days || {})[dayKey(d)] > 0)) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while ((days || {})[dayKey(d)] > 0) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+  /** Длительность «м:сс» (или «ч:мм:сс»). */
+  function fmtDur(ms) {
+    const t = Math.max(0, Math.round((ms || 0) / 1000));
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const sec = String(t % 60).padStart(2, '0');
+    return h ? h + ':' + String(m).padStart(2, '0') + ':' + sec : m + ':' + sec;
+  }
+
+  /* =================================================================================
+   * Контрольная: ответы записываются без проверки, проверка — в конце
+   * ================================================================================= */
+  /**
+   * Проверка контрольной: шаги каждой задачи проверяются по порядку теми же правилами (`check`, с переносом
+   * округлений ученика). Верный шаг — решён (ok = 1), неверный или пустой — открыт эталон (ok = 2, верные числа в
+   * полях). Задача верна, если верны все шаги условия. Меняет p.st, p.examDone; возвращает {right, total, steps, stepsOk, ms, cats}.
+   */
+  function gradeExam(list, lang = 'ru', modeOf = () => 'guided', now = Date.now()) {
+    let right = 0;
+    let steps = 0;
+    let stepsOk = 0;
+    const cats = {};
+    for (const p of list) {
+      const m = modeOf(p);
+      const st = stOf(p);
+      const given = Object.assign({}, st.in);
+      st.ok = {};
+      st.cats = {};
+      st.w = 0;
+      const marks = {};
+      let all = true;
+      for (const s of plan(p, m, lang).filter((x) => !x.extra)) {
+        const vals = {};
+        s.fields.forEach((f) => (vals[f.key] = given[f.key] || ''));
+        const r = check(p, s.key, vals, lang, m, st);
+        steps++;
+        if (r.ok) {
+          stepsOk++;
+          st.ok[s.key] = 1;
+          marks[s.key] = 1;
+        } else {
+          all = false;
+          st.ok[s.key] = 2;
+          marks[s.key] = 0;
+          st.w += 1;
+          for (const f of s.fields) {
+            const c = catOf(r.fields[f.key] && r.fields[f.key].code);
+            if (c) {
+              st.cats[c] = (st.cats[c] || 0) + 1;
+              cats[c] = (cats[c] || 0) + 1;
+            }
+            // в поле — эталон, ответ ученика сохранён в st.exam
+            if (!r.fields[f.key] || !['correct', 'approx'].includes(r.fields[f.key].status)) st.in[f.key] = answerText(p, f, lang);
+          }
+        }
+      }
+      st.exam = { given, marks, ok: all };
+      if (all) right++;
+      p.examDone = now;
+    }
+    const start = Math.min(...list.map((p) => p.examStart || now));
+    return { right, total: list.length, steps, stepsOk, ms: now - start, cats };
+  }
+  /** Шаг контрольной записан: все поля шага заполнены. */
+  const examFilled = (p, step) => step.fields.every((f) => String(((p.st && p.st.in) || {})[f.key] || '').trim() !== '');
+
+  /* =================================================================================
+   * Решение целиком: по каждому шагу — формула, подстановка чисел и значение
+   * ================================================================================= */
+  /**
+   * Шаги решения в формулах: [{key, title, extra, done, lines: [{lhs, tex, sub, value}]}]. tex — запись через величины,
+   * sub — та же запись с числами задачи, value — число (null у непройденного шага, если onlyDone). Для печати,
+   * блока «Решение целиком» и «Ленты вычислений».
+   */
+  function solutionSteps(p, lang = 'ru', mode = 'guided', opts = {}) {
+    const st = p.st || {};
+    const ok = st.ok || {};
+    const out = [];
+    const all = plan(p, mode, lang);
+    all.forEach((s, k) => {
+      const done = ok[s.key] === 1 || ok[s.key] === 2;
+      const names = new Set();
+      const lines = [];
+      for (const f of s.fields) {
+        if (f.type === 'choice') {
+          const lab = f.labels && f.labels[f.value] != null ? f.labels[f.value] : f.value;
+          lines.push({ lhs: f.lhs || '', tex: '', sub: '', value: null, text: opts.onlyDone && !done ? null : lab, choice: true, key: f.key });
+          continue;
+        }
+        const D = data(p);
+        const q = D.byName[f.name];
+        const t = q ? texOfF(q, mode) : '';
+        const sub = t && /\\max\(|\[\\,/.test(t) ? null : substTex(p, f, mode, lang, names);
+        lines.push({ lhs: f.lhs, tex: t && t !== f.lhs ? t : '', sub: sub && sub !== t ? sub : '', value: opts.onlyDone && !done ? null : ntex(f.value, lang, p.kind === 'gradcheck' ? 6 : 4), key: f.key });
+      }
+      out.push({ key: s.key, n: k + 1, title: typeof s.title === 'function' ? s.title(S(lang)) : s.title || '', extra: !!s.extra, done, lines });
+    });
+    return out;
+  }
+  /** Одна строка решения в TeX: lhs = формула = подстановка = значение (повторы убраны). */
+  function lineTex(l) {
+    // подстановка из одного числа («(−2)») рядом со значением ничего не добавляет
+    const bare = (x) => String(x || '').replace(/^\\left\((.*)\\right\)$/, '$1');
+    const sub = l.sub && l.value !== null && bare(l.sub) === l.value ? '' : l.sub;
+    const parts = [l.lhs, l.tex, sub, l.value].filter((x, i, a) => x !== null && x !== '' && a.indexOf(x) === i);
+    return parts.join(' = ');
+  }
+
+  /* =================================================================================
+   * Поделиться серией (ссылка #share=…) и резервная копия (файл JSON)
+   * ================================================================================= */
+  const SHARE_MAX = 60000;
+  const shareRaw = (p) => (p.source === 'bank' && p.key ? { bank: p.key } : rawOf(p));
+  const toB64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64 = (b64) => {
+    const bin = atob(String(b64).replace(/-/g, '+').replace(/_/g, '/'));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  };
+  /** Серия → строка для адреса; mode — 'exam', если делились контрольной. */
+  function encodeShare(list, mode) {
+    return toB64(JSON.stringify({ v: 1, t: 'bp', mode: mode === 'exam' ? 'exam' : 'train', problems: list.map(shareRaw) }));
+  }
+  /**
+   * Строка из адреса → {mode, problems, skipped}. Содержимое ссылки — недоверенные данные: каждая задача заново
+   * проходит проверку, как задача от ИИ; неверные отбрасываются. null — ссылку не прочитать.
+   */
+  function decodeShare(str, lang = 'ru') {
+    if (!str || str.length > SHARE_MAX) return null;
+    let d;
+    try {
+      d = JSON.parse(fromB64(str));
+    } catch (e) {
+      return null;
+    }
+    if (!d || !Array.isArray(d.problems)) return null;
+    const bank = bankProblems(lang);
+    const out = [];
+    let skipped = 0;
+    d.problems.slice(0, 10).forEach((raw, k) => {
+      const id = 's' + Date.now().toString(36) + k + Math.floor(Math.random() * 1e6).toString(36);
+      if (raw && typeof raw.bank === 'string') {
+        const b = bank.find((q) => q.key === raw.bank);
+        if (b) out.push(Object.assign({}, b, { id, st: null }));
+        else skipped++;
+        return;
+      }
+      const r = validate(raw, lang, { source: 'ai', id });
+      if (r.ok) out.push(Object.assign(r.problem, { shared: true }));
+      else skipped++;
+    });
+    skipped += Math.max(0, d.problems.length - 10);
+    return { mode: d.mode === 'exam' ? 'exam' : 'train', problems: out, skipped };
+  }
+
+  const BACKUP_FORMAT = 'mc-bp-trainer-backup';
+  const BACKUP_MAX = 40;
+  /** Тренировка → объект для файла: задачи (из набора — ключом, от ИИ — условием) с ходом решения, счёт, заказ, настройки. */
+  function backupData(store, lang = 'ru', now = Date.now()) {
+    const list = (store.problems || []).slice(-BACKUP_MAX);
+    return {
+      format: BACKUP_FORMAT, v: 1, lang, at: new Date(now).toISOString(),
+      problems: list.map((p) => {
+        const o = { id: p.id, src: shareRaw(p), st: p.st || null };
+        for (const k of ['batch', 'at', 'exam', 'examStart', 'examDone', 'shared']) if (p[k] != null && p[k] !== '') o[k] = p[k];
+        return o;
+      }),
+      cur: store.cur || null, order: store.order || null, stats: store.stats || null, prefs: store.prefs || null,
+    };
+  }
+  /**
+   * Текст файла → {problems, cur, order, stats, prefs, skipped, lang} без чистки хода решения (её делает страница
+   * своими cleanSt/cleanOrder/cleanStats). Файл — недоверенные данные: задачи из набора — по ключу на языке
+   * страницы, от ИИ — снова `validate`. null — не наш файл.
+   */
+  function restoreData(text, lang = 'ru') {
+    let d;
+    try {
+      d = JSON.parse(String(text || ''));
+    } catch (e) {
+      return null;
+    }
+    if (!d || d.format !== BACKUP_FORMAT || !Array.isArray(d.problems)) return null;
+    const bank = bankProblems(lang);
+    const problems = [];
+    let skipped = 0;
+    const ids = new Set();
+    for (const it of d.problems.slice(-BACKUP_MAX)) {
+      if (!it || typeof it !== 'object' || !it.src) {
+        skipped++;
+        continue;
+      }
+      let id = typeof it.id === 'string' && /^[\w-]{1,40}$/.test(it.id) && !ids.has(it.id) ? it.id : 'r' + problems.length + Date.now().toString(36);
+      ids.add(id);
+      let p = null;
+      if (typeof it.src.bank === 'string') {
+        const b = bank.find((q) => q.key === it.src.bank);
+        if (b) p = Object.assign({}, b, { id });
+      } else {
+        const r = validate(it.src, lang, { source: 'ai', id });
+        if (r.ok) p = r.problem;
+      }
+      if (!p) {
+        skipped++;
+        continue;
+      }
+      p.st = it.st && typeof it.st === 'object' ? it.st : null;
+      p.batch = typeof it.batch === 'string' ? it.batch.slice(0, 20) : '';
+      p.at = Number(it.at) || 0;
+      if (it.exam === true) p.exam = true;
+      for (const k of ['examStart', 'examDone']) if (Number.isFinite(it[k])) p[k] = it[k];
+      if (it.shared) p.shared = true;
+      problems.push(p);
+    }
+    return { problems, cur: problems.some((p) => p.id === d.cur) ? d.cur : problems.length ? problems[problems.length - 1].id : null, order: d.order, stats: d.stats, prefs: d.prefs, skipped, lang: typeof d.lang === 'string' ? d.lang : null };
+  }
+
   const pure = {
     ID, KINDS, MODES, CAUSES, ACTS, GRAPH_OPS, STR, WRONG, NUDGE, HINT, INTRO, EXPL, HOWTO, FHELP, VERR, SYSTEM, SCHEMA, REQ, TX, CTXS, DEFAULT_ORDER, OPDEF, ACTDEF,
     num, ntex, plain, near, decimals, norm, exprOf, texOf, graphRun, neuronRun, layerRun, mlpRun, buggyAdj,
@@ -2360,6 +2696,8 @@
     statement, stepIntro, hints, explain, howto, exprFor, fieldHelp,
     validate, bankProblems, rawOf, stOf, progress, starsFor, statusOf,
     buildRequest, messagesFor, parseJson, contextText, labelOf, calcInfo, summary,
+    whyKey, CAT_OF, CATS, CAT_TEXT, catOf, needsReview, filterList, seriesSummary, dayKey, dayStreak, fmtDur,
+    gradeExam, examFilled, solutionSteps, lineTex, encodeShare, decodeShare, backupData, restoreData, BACKUP_FORMAT,
   };
   MC.bpTrainer = MC.bpTrainer || {};
   MC.bpTrainer._pure = pure;

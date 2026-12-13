@@ -395,3 +395,149 @@ test('тексты тренажёра на трёх языках: те же кл
     if (typeof T.ru === 'object') for (const L of ['en', 'uz']) assert.deepEqual(Object.keys(T[L]).sort(), Object.keys(T.ru).sort(), tbl + ' ' + L);
   }
 });
+
+/* ------------------------- ход тренировки, контрольная, ссылка, копия ------------------------- */
+test('виды ошибок: каждая типичная ошибка относится к группе, у групп — подписи и пожелания на трёх языках', () => {
+  for (const k of Object.keys(G.WRONG.ru)) assert.ok(G.CATS.includes(G.CAT_OF[k]), 'нет группы у ' + k);
+  for (const L of LANGS) assert.deepEqual(Object.keys(G.CAT_TEXT[L]).sort(), G.CATS.slice().sort(), L);
+  for (const L of ['en', 'uz']) for (const c of G.CATS) assert.doesNotMatch(G.CAT_TEXT[L][c].join(' '), /[а-яё]/i, L + ' ' + c);
+  // знак ответа перепутан — вид ошибки sign
+  const p = bank('fork');
+  const s = G.plan(p, 'guided', 'ru')[0];
+  p.st = { in: {}, ok: {}, h: {}, w: 0 };
+  const a = answers(p, s);
+  const f = s.fields.find((x) => x.type === 'num' && Math.abs(x.value) > 1e-9);
+  a[f.key] = typed(-f.value);
+  const r = G.check(p, s.key, a, 'ru', 'guided', p.st).fields[f.key];
+  assert.equal(r.status, 'wrong');
+  assert.equal(G.catOf(r.code), 'sign');
+});
+
+test('итог серии, трудные задачи, дни подряд', () => {
+  const a = bank('fork');
+  const b = bank('neuron-sigmoid');
+  solveAll(a);
+  solveAll(b);
+  b.st.h[G.plan(b, 'guided', 'ru')[0].key] = 1;
+  b.st.cats = { act: 2 };
+  const sum = G.seriesSummary([a, b]);
+  assert.equal(sum.solved, 2);
+  assert.equal(sum.stars, 5);
+  assert.deepEqual(sum.weak, [b]);
+  assert.equal(sum.suggestion, 'repeat');
+  assert.deepEqual(sum.top, [['act', 2]]);
+  assert.deepEqual(G.filterList([a, b], 'review'), [b]);
+  assert.deepEqual(G.filterList([a, b, bank('ratio')], 'open').map((p) => p.key), ['ratio']);
+  assert.equal(G.seriesSummary([a]).suggestion, 'harder');
+  const d = new Date(2026, 11, 12);
+  assert.equal(G.dayKey(d), '2026-12-12');
+  assert.equal(G.dayStreak({ '2026-12-10': 1, '2026-12-11': 2, '2026-12-12': 1 }, d), 3);
+  assert.equal(G.dayStreak({ '2026-12-10': 1, '2026-12-11': 2 }, d), 2, 'сегодня ещё не занимались — серия держится');
+  assert.equal(G.dayStreak({ '2026-12-10': 1 }, d), 0);
+  assert.equal(G.fmtDur(65000), '1:05');
+  assert.equal(G.fmtDur(3723000), '1:02:03');
+});
+
+test('контрольная: проверка в конце — верные шаги решены, неверные и пустые открыты эталоном, ответ ученика сохранён', () => {
+  for (const L of LANGS) {
+    const right = bank('fork', L);
+    solveAll(right, 'guided', L);
+    right.st = { in: Object.assign({}, right.st.in), ok: {}, h: {}, w: 0 };
+    const wrong = bank('check-fork', L);
+    solveAll(wrong, 'guided', L);
+    const pl = G.plan(wrong, 'guided', L);
+    const last = pl[pl.length - 1];
+    const f0 = pl[0].fields.find((f) => f.type === 'num');
+    wrong.st = { in: Object.assign({}, wrong.st.in, { [f0.key]: '123' }), ok: {}, h: {}, w: 0 };
+    for (const f of last.fields) delete wrong.st.in[f.key];
+    assert.equal(G.examFilled(wrong, last), false);
+    const r = G.gradeExam([right, wrong], L, () => 'guided', 1000);
+    assert.equal(r.right, 1);
+    assert.equal(r.total, 2);
+    assert.ok(right.st.exam.ok && Object.values(right.st.ok).every((v) => v === 1));
+    assert.equal(wrong.st.exam.ok, false);
+    assert.equal(wrong.st.ok[pl[0].key], 2);
+    assert.equal(wrong.st.ok[last.key], 2);
+    assert.equal(wrong.st.exam.given[f0.key], '123');
+    assert.equal(wrong.st.in[f0.key], G.answerText(wrong, f0, L), 'в поле — эталон');
+    assert.ok(G.progress(wrong).done && G.progress(right).solved);
+    assert.equal(G.starsFor(right), 3);
+    assert.ok(right.examDone === 1000 && wrong.examDone === 1000);
+  }
+});
+
+test('решение целиком: у каждого шага набора строки «величина = формула = числа = значение» без NaN', () => {
+  for (const L of LANGS) {
+    for (const p0 of G.bankProblems(L)) {
+      const p = Object.assign({}, p0, { st: null });
+      for (const m of modesOf(p)) {
+        const steps = G.solutionSteps(p, L, m);
+        assert.equal(steps.length, G.plan(p, m, L).length, p.key);
+        for (const s of steps) {
+          assert.ok(s.title && s.lines.length, p.key + ' ' + s.key);
+          for (const l of s.lines) {
+            if (l.choice) {
+              assert.ok(l.text, p.key + ' ' + s.key + ': текст выбора');
+              continue;
+            }
+            const t = G.lineTex(l);
+            assert.ok(t.startsWith(l.lhs) && t.endsWith(l.value), p.key + ' ' + s.key + ': ' + t);
+            assert.doesNotMatch(t, /NaN|undefined|null|\+ -/, p.key + ' ' + s.key + ': ' + t);
+          }
+        }
+      }
+      // onlyDone: непройденные шаги — без чисел
+      assert.ok(G.solutionSteps(p, L, 'guided', { onlyDone: true }).every((s) => s.lines.every((l) => l.value === null && (!l.choice || l.text === null))));
+    }
+  }
+});
+
+test('поделиться серией и резервная копия: туда и обратно; чужие данные проверяются заново', () => {
+  const list = [bank('fork'), bank('mlp-softmax')];
+  const ai = G.validate(G.rawOf(bank('neuron-tanh')), 'ru', { source: 'ai', id: 'z' });
+  assert.ok(ai.ok);
+  list.push(ai.problem);
+  const code = G.encodeShare(list, 'exam');
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  const d = G.decodeShare(code, 'en');
+  assert.equal(d.mode, 'exam');
+  assert.deepEqual(d.problems.map((p) => p.kind), ['graph', 'mlp', 'neuron']);
+  assert.equal(d.skipped, 0);
+  assert.equal(G.decodeShare('###', 'ru'), null);
+  // испорченная задача отбрасывается
+  const bad = Buffer.from(JSON.stringify({ v: 1, problems: [{ bank: 'fork' }, { kind: 'graph', title: 'x' }] })).toString('base64url');
+  const d2 = G.decodeShare(bad, 'ru');
+  assert.equal(d2.problems.length, 1);
+  assert.equal(d2.skipped, 1);
+  // копия
+  solveAll(list[0]);
+  list[1].exam = true;
+  list[1].examStart = 5;
+  const store = { problems: list, cur: list[1].id || 'x', order: { level: 2 }, stats: { solved: 1 }, prefs: { goal: 3 } };
+  list.forEach((p, i) => (p.id = p.id || 'p' + i));
+  store.cur = list[1].id;
+  const text = JSON.stringify(G.backupData(store, 'ru'));
+  const r = G.restoreData(text, 'uz');
+  assert.equal(r.problems.length, 3);
+  assert.equal(r.cur, list[1].id);
+  assert.ok(r.problems[1].exam && r.problems[1].examStart === 5);
+  assert.deepEqual(r.problems[0].st.ok, list[0].st.ok);
+  assert.equal(r.lang, 'ru');
+  assert.equal(G.restoreData('{"format":"other"}', 'ru'), null);
+  assert.equal(G.restoreData('не json', 'ru'), null);
+});
+
+test('рисунок: «Лента вычислений» есть у каждой задачи; тексты страницы (UI4) на трёх языках с теми же ключами', () => {
+  for (const p0 of G.bankProblems('ru')) assert.equal(V.viewsOf(Object.assign({}, p0, { st: null })).tape, true, p0.key);
+  const src = read('trainers/backprop/app.js');
+  const a = src.indexOf('const UI4 = {');
+  const b = src.indexOf('\n  };\n', a);
+  const UI4 = new Function('MC', 'return ' + src.slice(a + 'const UI4 = '.length, b + 4))(MC);
+  const keys = (o) => Object.keys(o).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(UI4[L]), keys(UI4.ru), L);
+    assert.deepEqual(keys(UI4[L].pr), keys(UI4.ru.pr), L + ' pr');
+    assert.equal(UI4[L].keysList.length, UI4.ru.keysList.length);
+    assert.doesNotMatch(JSON.stringify(UI4[L]) + Object.values(UI4[L]).filter((v) => typeof v === 'function').map((f) => f(2, 3, 4, 5, '0:10')).join(' '), /[а-яё]/i, L);
+  }
+});
