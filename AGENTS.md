@@ -41,7 +41,7 @@
 ├── index.html                  # главная (ru): герой, «карта формулы», программа, «как устроен урок»; перенаправляет на en/ или uz/ по выбору языка
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (dense.js, bank.js, nn.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (dense.js, bank.js, nn.js, inspect.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -623,6 +623,16 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   `st.seen` (минус звезда). Настройки — `mc:nn-sheet`.
 * **Рисунок** (`views.js`, `MC.nnViews`): `graph(p, t, phase)` плагина → `netSvg` (кружки по слоям, числа на рёбрах; фазы fw, bw, up,
   re; уже 520 px — сверху вниз); нерешённое — «?» (`keyOf`, `knownFn`). `mount` — вкладки фаз и итераций в карточке задачи.
+* **Разбор элемента сети** — рисунок кликабелен (`netSvg(…, {sel, onSelect})`): рамки групп «Вход / Скрытый слой l / Выход», нейроны,
+  связи (невидимая широкая линия `.nn-ehit`), значки активации «φˡ = …», узел потерь L со значком MSE/BCE/CE; Enter и пробел — то же.
+  Под рисунком — строка «Разобрать» (вход, слои, активации, потери, ← →) и панель `.nn-insp`. Данные — `inspect.js` (`MC.nnInspect`,
+  чистые, работают в Node; страницы подключают перед `views.js`): `details(p, t, sel, lang, K)` для `input | layer | neuron | edge | act |
+  loss` → `{kicker, title, chips, sections: [{id, h, steps, lines}]}`, строки — формула, текст, таблица (ячейки — текст с `$…$`), график
+  активации (φ, φ′ и точки нейронов) или вывод. Вход — масштаб и нормировка, ∂L/∂x = (W¹)ᵀδ¹; слой — форма, прямой проход матрицами,
+  состояние нейронов (активен, не пропускает, насыщен), δ, градиенты и норма, относительный шаг, смысл выхода; нейрон — z по слагаемым
+  и их доли, δ, градиенты, новые веса; потери — слагаемые, ∂L/∂ŷ, почему δᴸ = ŷ − y, L после шага и ΔL ≈ −η‖∇L‖². Раздел с `steps`
+  закрыт, пока шаги не решены; «Показать» помечает их `st.seen` (минус звезда) через `reveal` из app.js. `targets(p)` — все элементы;
+  `nntrainer.test.js` проверяет разбор каждого элемента каждой задачи на трёх языках.
 * **Интерфейс** — общий `trainers/backprop/app.js`, настройка — `MC.trainerConf` из `custom.js` (до app.js): `core`, `views`, `store`
   (`mc:nn-trainer[:язык]`), `host` (id разделов `nn-order`, `nn-solve`), `lessons`, `ui` (свои строки), `file`, `cardExtra(p, ctx)` —
   лист расшифровки под шагами (`{el, update(key), destroy()}`; `ctx.reveal(keys)`, `ctx.ask`), `orderExtra(ctx)` — «Своя сеть»

@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.nnTrainer._pure;
 const A = MC.nnArch.dense;
@@ -194,7 +194,7 @@ test('страницы, программа курса и тексты интер
     const b = src.indexOf('\n  };\n', a);
     return new Function('MC', 'return ' + src.slice(a + ('const ' + name + ' = ').length, b + 4))(MC);
   };
-  for (const [file, name] of [['trainers/neural-net/sheet.js', 'STR'], ['trainers/neural-net/custom.js', 'STR'], ['trainers/neural-net/custom.js', 'UI'], ['trainers/neural-net/views.js', 'TXT']]) {
+  for (const [file, name] of [['trainers/neural-net/sheet.js', 'STR'], ['trainers/neural-net/custom.js', 'STR'], ['trainers/neural-net/custom.js', 'UI'], ['trainers/neural-net/views.js', 'TXT'], ['trainers/neural-net/views.js', 'GROUP'], ['trainers/neural-net/inspect.js', 'TXT']]) {
     const T = strOf(file, name);
     for (const L of ['en', 'uz']) {
       assert.deepEqual(Object.keys(T[L]).sort(), Object.keys(T.ru).sort(), file + ' ' + name + ' ' + L);
@@ -205,4 +205,44 @@ test('страницы, программа курса и тексты интер
   // общий интерфейс: app.js берёт ядро, рисунок и разделы страницы из MC.trainerConf
   const app = read('trainers/backprop/app.js');
   for (const s of ['MC.trainerConf', 'CONF.cardExtra', 'CONF.orderExtra', "PFX + '-order'"]) assert.ok(app.includes(s), s);
+});
+
+test('разбор элемента сети: вход, слои, нейроны, связи, активации, потери — у каждой задачи, на трёх языках', () => {
+  const I = MC.nnInspect;
+  const nums = (o) => JSON.stringify(o);
+  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+    const p = Object.assign({}, p0, { st: null });
+    G.stOf(p);
+    const keys = new Set(G.plan(p, 'guided', L).map((s) => s.key));
+    const all = I.targets(p);
+    const Ln = p.dense.sizes.length - 1;
+    // все элементы: вход, по слою — слой и активация, нейроны, связи; потери
+    assert.equal(all.length, 2 + 2 * Ln + p.dense.sizes.slice(1).reduce((a, n) => a + n, 0) + p.dense.W.reduce((a, M) => a + M.length * M[0].length, 0), p.key);
+    for (let t = 0; t < Math.max(1, G.updatesOf(p)); t++) for (const sel of all) {
+      const d = I.details(p, t, sel, L, G.KIT);
+      const where = p.key + ' ' + L + ' t=' + t + ' ' + JSON.stringify(sel);
+      assert.ok(d && d.kicker && d.title && d.sections.length >= 2, where);
+      assert.doesNotMatch(nums(d), /NaN|undefined|Infinity/, where);
+      if (L !== 'ru') assert.doesNotMatch(nums(d), /[а-яё]/i, where);
+      for (const sc of d.sections) {
+        assert.ok(sc.h && sc.lines.length, where + ' ' + sc.id);
+        // раздел закрыт шагами ленты задачи (кроме обновления, если в задаче нет шага обучения)
+        for (const k of sc.steps) assert.ok(keys.has(k) || (G.updatesOf(p) === 0 && /^u\d_/.test(k)), where + ': шаг ' + k);
+      }
+    }
+  }
+  // числа разбора — те же, что у движка: пример со скриншотов
+  const p = bank('nn-lin-211-rate');
+  const n1 = I.details(p, 0, { type: 'neuron', l: 1, i: 1 }, 'ru', G.KIT);
+  const fw = n1.sections.find((s) => s.id === 'fw').lines[0].tex;
+  assert.match(fw, /2411\{,\}747/);
+  const ls = I.details(p, 0, { type: 'loss' }, 'ru', G.KIT);
+  assert.ok(ls.sections.some((s) => s.id === 'after'));
+  const inp = I.details(p, 0, { type: 'input' }, 'ru', G.KIT);
+  assert.ok(inp.sections.find((s) => s.id === 'scale').lines.some((l) => l.note), 'большие входы — предупреждение о нормировке');
+  // страницы подключают разбор перед рисунком
+  for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
+    const html = read(f);
+    assert.ok(html.indexOf('inspect.js') > 0 && html.indexOf('inspect.js') < html.indexOf('views.js'), f);
+  }
 });

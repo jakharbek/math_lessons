@@ -1249,7 +1249,7 @@
     MC.assistant.setTopic(p.id);
     if (VIEWS() && !exam) {
       try {
-        views = VIEWS().mount(viz, p, { lang, mode: m });
+        views = VIEWS().mount(viz, p, { lang, mode: m, reveal: (keys) => revealSteps(p, keys), ask: (text) => askTutor(text) });
       } catch (e) {
         views = null;
         if (root.console) root.console.error(e);
@@ -1982,7 +1982,7 @@
     if (views) views.destroy();
     views = null;
     try {
-      views = VIEWS().mount(ui.viz, p, { lang, mode: modeOf(p) });
+      views = VIEWS().mount(ui.viz, p, { lang, mode: modeOf(p), reveal: (keys) => revealSteps(p, keys), ask: (text) => askTutor(text) });
     } catch (e) {
       views = null;
       if (root.console) root.console.error(e);

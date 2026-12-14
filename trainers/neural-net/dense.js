@@ -1004,8 +1004,9 @@
     const Ln = s.sizes.length - 1;
     const it = runOf(s, t + 1);
     const r = phase === 're' ? it[t + 1] : it[t];
-    const fmt = (x) => K.num(x, lang, Math.abs(x) >= 100 ? 2 : 4);
     const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    // 1,637·10^7 → 1,637·10⁷: на рисунке степень — надстрочными цифрами
+    const fmt = (x) => K.num(x, lang, Math.abs(x) >= 100 ? 2 : 4).replace(/\^([−-]?)(\d+)/, (_, m, d) => (m ? '⁻' : '') + d.split('').map((c) => SUPD[+c]).join(''));
     const SUBD = '₀₁₂₃₄₅₆₇₈₉';
     const sup = (n) => String(n).split('').map((c) => SUPD[+c]).join('');
     const sub = (n) => String(n).split('').map((c) => SUBD[+c]).join('');
@@ -1046,7 +1047,8 @@
         edges.push({ l, i: i + 1, j: j + 1, text, v, zero: phase === 'bw' && v === 0, old: phase === 'up' ? fmt(r.net.W[l - 1][i][j]) : null });
       }));
     }
-    return { cols, edges, phase, Ln };
+    const loss = { kind: s.loss, value: fmt(r.L), key: 'loss_' + (phase === 're' ? t + 1 : t) };
+    return { cols, edges, phase, Ln, loss, acts: s.acts.slice() };
   }
   const graphPhaseKeys = (p, t, phase) => {
     const Ln = p.dense.sizes.length - 1;
