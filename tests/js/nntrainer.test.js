@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.nnTrainer._pure;
 const A = MC.nnArch.dense;
@@ -244,5 +244,69 @@ test('разбор элемента сети: вход, слои, нейроны
   for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
     const html = read(f);
     assert.ok(html.indexOf('inspect.js') > 0 && html.indexOf('inspect.js') < html.indexOf('views.js'), f);
+  }
+});
+
+test('«Математическая база» и «Подробнее»: понятия на трёх языках, выкладки по шагам сходятся с движком', () => {
+  const B = MC.nnBase;
+  // понятия: заголовок, кратко, четыре уровня (идея → определение → почему так → пример) на трёх языках
+  assert.equal(B.ORDER.length, Object.keys(B.CONCEPTS).length);
+  const texOk = (s, where) => {
+    assert.equal((s.match(/\$/g) || []).length % 2, 0, where + ': непарные $');
+    // TeX-команда без «\» — признак строки в одинарных кавычках, где JS съел обратную черту
+    for (const m of s.match(/\$[^$]*\$/g) || []) assert.doesNotMatch(m, /(^|[^\\a-z])(mathbf|frac|partial|eta|delta|varphi|cdot|sigma|odot|mathsf|boldsymbol|sum|hat)\b/, where + ': ' + m);
+  };
+  for (const id of B.ORDER) {
+    const c = B.CONCEPTS[id];
+    assert.ok(c.f && c.lesson && MC.course.byId(c.lesson), id + ': формула и урок');
+    for (const r of c.rel) assert.ok(B.CONCEPTS[r] && r !== id, id + ' → ' + r);
+    for (const L of LANGS) {
+      assert.equal(c[L].length, 2 + B.LEVELS[L].length, id + ' ' + L);
+      c[L].forEach((s, k) => { assert.ok(String(s).trim().length > 3, id + ' ' + L + ' ' + k); texOk(String(s), id + ' ' + L + ' ' + k); });
+      if (L !== 'ru') assert.doesNotMatch(c[L].join(' '), /[а-яё]/i, id + ' ' + L);
+    }
+  }
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(Object.keys(B.UI[L]).sort(), Object.keys(B.UI.ru).sort(), 'UI ' + L);
+    assert.doesNotMatch(JSON.stringify(B.UI[L]) + B.UI[L].sign('a', 'b') + B.UI[L].deeper(1, 2), /[а-яё]/i, 'UI ' + L);
+  }
+  for (const s of B.SYMBOLS) for (const L of LANGS) texOk(s[L], 'символ ' + s.tex);
+  // распознавание понятий по формуле
+  assert.deepEqual(B.detect('\\sigma(z) = \\frac{1}{1 + e^{-z}}').filter((x) => x === 'sigmoid'), ['sigmoid']);
+  assert.ok(B.detect('W^{[2]}_{\\text{new}} = W + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W}\\Bigr)').includes('gdstep'));
+  // строки «По шагам»: последнее действие даёт то же число, что и строка; глубина раскрытия — до знака произведения
+  const tail = (s) => { const m = String(s).match(/=\s*([−\-]?[\d{},]+)\s*$/); return m ? m[1] : null; };
+  let lines = 0;
+  let deep = 0;
+  const walk = (l, where, d) => {
+    if (!l.more) return;
+    assert.ok(l.more.length, where);
+    deep = Math.max(deep, d);
+    const v = tail(l.tex || l.text);
+    if (v && l.more.some((m) => m.tex) && !/\\end\{bmatrix\}\s*$/.test(l.tex || '')) assert.ok(l.more.some((m) => tail(m.tex || m.text) === v), where + ': ' + (l.tex || l.text) + ' ⇐ ' + l.more.map((m) => m.tex || m.text).join(' | '));
+    for (const m of l.more) {
+      lines++;
+      assert.doesNotMatch(JSON.stringify(m), /NaN|undefined|Infinity/, where);
+      for (const c of m.c || []) assert.ok(B.CONCEPTS[c], where + ': понятие ' + c);
+      if (m.text) texOk(m.text, where);
+      walk(m, where, d + 1);
+    }
+  };
+  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+    const p = Object.assign({}, p0, { st: null });
+    for (let t = 0; t < Math.max(1, G.updatesOf(p)); t++) {
+      for (const b of A.sheet(p, L, t, G.KIT).blocks) for (const it of b.items) for (const l of it.lines) if (!l.text) walk(l, p.key + ' ' + L + ' лист ' + it.title, 1);
+      for (const sel of MC.nnInspect.targets(p)) for (const sc of MC.nnInspect.details(p, t, sel, L, G.KIT).sections) for (const l of sc.lines) walk(l, p.key + ' ' + L + ' ' + JSON.stringify(sel), 1);
+    }
+  }
+  assert.ok(lines > 1000 && deep >= 3, 'выкладок ' + lines + ', глубина ' + deep);
+  // числа выкладок — числа движка: нейрон 1 слоя 1 задачи со скриншотов
+  const p = bank('nn-lin-211-rate');
+  const z = MC.nnInspect.details(p, 0, { type: 'neuron', l: 1, i: 1 }, 'ru', G.KIT).sections.find((s) => s.id === 'fw').lines[0];
+  assert.match(z.more[z.more.length - 1].tex, /= 2411\{,\}747$/);
+  // страницы подключают базу перед движком
+  for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
+    const html = read(f);
+    assert.ok(html.indexOf('mathbase.js') > 0 && html.indexOf('mathbase.js') < html.indexOf('dense.js'), f);
   }
 });

@@ -41,7 +41,7 @@
 ├── index.html                  # главная (ru): герой, «карта формулы», программа, «как устроен урок»; перенаправляет на en/ или uz/ по выбору языка
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (dense.js, bank.js, nn.js, inspect.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -633,6 +633,16 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   и их доли, δ, градиенты, новые веса; потери — слагаемые, ∂L/∂ŷ, почему δᴸ = ŷ − y, L после шага и ΔL ≈ −η‖∇L‖². Раздел с `steps`
   закрыт, пока шаги не решены; «Показать» помечает их `st.seen` (минус звезда) через `reveal` из app.js. `targets(p)` — все элементы;
   `nntrainer.test.js` проверяет разбор каждого элемента каждой задачи на трёх языках.
+* **«Подробнее» и «Математическая база»** — `mathbase.js` (`MC.nnBase`, страницы подключают его перед `dense.js`; чистые данные работают
+  в Node). У каждой строки разбора и листа (`attach(el, line, {lang, ask})`) — кнопка «+»: под строкой «По шагам» — выкладки `line.more`
+  (у каждой своя «+», вложенно без предела: строка матрицы → нейрон → каждое произведение → знак и модули), «Обозначения» (`SYMBOLS`)
+  и «Что здесь используется» — понятия (`line.c` и `detect(tex)`); у вложенных строк уже показанное выше не повторяется. Понятие —
+  карточка `card`: формула, уровни по одному (идея → определение → почему так → пример, «Ещё подробнее»), «Спросить наставника», урок
+  курса, связанные понятия — вложенные карточки. `CONCEPTS` — 31 понятие (вектор … перекрёстная энтропия) на трёх языках; TeX в них —
+  только `String.raw` (R`…`): в строке в одинарных кавычках JS съедает «\». Выкладки строит `steps(nt, pn, lang)`: `prod`, `dot`,
+  `act`, `dact`, `softmax`, `step` (θ + (−η g)), `mse`, `hidden`; `inspect.js` и `sheet()` в `dense.js` добавляют `more` к строкам (без модуля —
+  строки без раскрытия). Окно со всеми понятиями — `openIndex`, кнопка «Математическая база» (`indexButton`) — в разборе и в панели листа.
+  Тест: каждое понятие на трёх языках, а последнее действие выкладок даёт то же число, что строка (`nntrainer.test.js`).
 * **Интерфейс** — общий `trainers/backprop/app.js`, настройка — `MC.trainerConf` из `custom.js` (до app.js): `core`, `views`, `store`
   (`mc:nn-trainer[:язык]`), `host` (id разделов `nn-order`, `nn-solve`), `lessons`, `ui` (свои строки), `file`, `cardExtra(p, ctx)` —
   лист расшифровки под шагами (`{el, update(key), destroy()}`; `ctx.reveal(keys)`, `ctx.ask`), `orderExtra(ctx)` — «Своя сеть»

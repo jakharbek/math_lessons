@@ -814,6 +814,9 @@
     const m = (tex) => ({ tex, form: 'm' });
     const e = (tex) => ({ tex, form: 'e' });
     const fKey = (l, tt) => 'f' + l + '_' + tt;
+    /** «Подробнее» у строк листа: поэлементные выкладки MC.nnBase.steps (без модуля — строки без раскрытия). */
+    const XP = MC.nnBase && MC.nnBase.steps ? MC.nnBase.steps(nt, pn, lang) : null;
+    const mo = (line, f) => (XP ? Object.assign(line, { more: f() }) : line);
     const act = (l) => s.acts[l - 1];
     /** Прямой проход итерации tt: пункты по слоям. */
     const fwItems = (R, tt, full) => {
@@ -827,7 +830,9 @@
         const k = fKey(l, tt);
         const inV = l === 1 ? '\\mathbf x' : N.aV(l - 1, tt);
         out.push(item(X.layerM(l), [k], [
-          m(N.zV(l, tt) + ' = ' + N.WV(l, tt) + inV + ' + ' + N.bV(l, tt) + ' = ' + M(nw.W[l - 1]) + V(prev) + ' + ' + V(nw.b[l - 1]) + ' = ' + V(z)),
+          mo(m(N.zV(l, tt) + ' = ' + N.WV(l, tt) + inV + ' + ' + N.bV(l, tt) + ' = ' + M(nw.W[l - 1]) + V(prev) + ' + ' + V(nw.b[l - 1]) + ' = ' + V(z)),
+            () => z.map((zv, i) => ({ tex: N.zT(l, i + 1, tt) + ' = ' + nw.W[l - 1][i].map((w, j) => pn(w) + '\\cdot ' + pn(prev[j])).join(' + ') + ' + ' + pn(nw.b[l - 1][i]) + ' = ' + nt(zv), c: ['matvec', 'affine'],
+              more: XP.dot(nw.W[l - 1][i], prev, nw.b[l - 1][i], (j) => N.WT(l, i + 1, j + 1, tt) + N.aT(l - 1, j + 1, tt)) }))),
         ], { phase: 'fw', layer: l }));
         if (full) {
           for (let i = 1; i <= s.sizes[l]; i++) {
@@ -838,7 +843,7 @@
             out.push(item(X.neuron(l, i, Ln), [k], [
               e(N.zT(l, i, tt) + ' = ' + sym),
               e('= ' + numl),
-              e('= ' + sum(prods) + ' = ' + nt(z[i - 1])),
+              mo(e('= ' + sum(prods) + ' = ' + nt(z[i - 1])), () => XP.dot(row, prev, nw.b[l - 1][i - 1], (j) => N.WT(l, i, j + 1, tt) + N.aT(l - 1, j + 1, tt))),
             ], { phase: 'fw', layer: l, node: i, edges: 'in' }));
           }
         }
@@ -846,7 +851,8 @@
           if (l < Ln) out.push(item(X.actItem(l, ACT_NAME[lang][A], Ln), [k], [m(N.aV(l, tt) + ' = \\mathbf z' + ls(l, tt) + ' = ' + V(a))], { phase: 'fw', layer: l }));
           continue;
         }
-        const lines = [m(N.aV(l, tt) + ' = ' + (A === 'softmax' ? '\\operatorname{softmax}' : A === 'sig' ? '\\sigma' : A === 'tanh' ? '\\tanh' : '\\operatorname{ReLU}') + '(\\mathbf z' + ls(l, tt) + ') = ' + V(a))];
+        const lines = [mo(m(N.aV(l, tt) + ' = ' + (A === 'softmax' ? '\\operatorname{softmax}' : A === 'sig' ? '\\sigma' : A === 'tanh' ? '\\tanh' : '\\operatorname{ReLU}') + '(\\mathbf z' + ls(l, tt) + ') = ' + V(a)),
+          () => a.map((av, i) => ({ tex: N.aT(l, i + 1, tt) + ' = ' + nt(av), more: A === 'softmax' ? XP.softmax(z, i) : XP.act(A, z[i], av) })))];
         if (full) {
           const sumE = A === 'softmax' ? seq(z.map(Math.exp)) : 0;
           for (let i = 1; i <= s.sizes[l]; i++) {
@@ -854,6 +860,7 @@
             const av = a[i - 1];
             const zi = N.zT(l, i, tt);
             const ai = N.aT(l, i, tt);
+            const at = lines.length;
             if (A === 'sig') lines.push(e(ai + ' = \\sigma(' + zi + ') = \\frac{1}{1 + e^{-' + zi + '}} = \\frac{1}{1 + e^{' + nt(-zv) + '}} = \\frac{1}{1 + ' + nt(Math.exp(-zv)) + '} = ' + nt(av)));
             else if (A === 'tanh') lines.push(e(ai + ' = \\tanh ' + zi + ' = \\frac{e^{' + zi + '} - e^{-' + zi + '}}{e^{' + zi + '} + e^{-' + zi + '}} = \\tanh(' + nt(zv) + ') = ' + nt(av)));
             else if (A === 'relu') lines.push(e(ai + ' = \\max(0,\\ ' + zi + ') = \\max(0,\\ ' + nt(zv) + ') = ' + nt(av)));
@@ -861,6 +868,7 @@
               const den = z.map((zz) => 'e^{' + nt(zz) + '}').join(' + ');
               lines.push(e(ai + ' = \\frac{e^{' + zi + '}}{\\sum_k e^{z' + ls(l, tt) + '_k}} = \\frac{e^{' + nt(zv) + '}}{' + den + '} = \\frac{' + nt(Math.exp(zv)) + '}{' + nt(sumE) + '} = ' + nt(av)));
             }
+            if (lines[at]) mo(lines[at], () => (A === 'softmax' ? XP.softmax(z, i - 1) : XP.act(A, zv, av)));
           }
         }
         out.push(item(X.actItem(l, ACT_NAME[lang][A], Ln), [k], lines, { phase: 'fw', layer: l }));
@@ -884,17 +892,19 @@
       const sq = ev.map((v) => pn(v) + '^{2}').join(' + ');
       const head = nL > 1 ? '\\tfrac12\\sum_i(\\hat y_i - y_i)^{2} = \\tfrac12\\bigl(' + sq + '\\bigr)' : '\\tfrac12(\\hat y - y)^{2} = \\tfrac12\\cdot ' + sq;
       bItems.push(item(X.loss, [lk], [
-        m(N.LT(t) + ' = ' + head + ' = \\tfrac12\\cdot ' + nt(seq(ev.map((v) => v * v))) + ' = ' + nt(r.L, 5)),
+        mo(m(N.LT(t) + ' = ' + head + ' = \\tfrac12\\cdot ' + nt(seq(ev.map((v) => v * v))) + ' = ' + nt(r.L, 5)), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(s.y[i]) + ')^{2} = ' + nt((v - s.y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, s.y[i], 5) })).concat(nL > 1 ? [{ tex: '\\tfrac12\\cdot ' + XP.plus(ev.map((v) => v * v)) + ' = ' + nt(r.L, 5), c: ['sum', 'mse'] }] : [])),
       ], { phase: 'fw', layer: Ln }));
     } else if (s.loss === 'bce') {
       const terms = yh.map((a, i) => (s.y[i] ? nt(s.y[i]) + '\\ln ' + nt(a) : '') + (1 - s.y[i] ? (s.y[i] ? ' + ' : '') + nt(1 - s.y[i]) + '\\ln(1 - ' + nt(a) + ')' : '')).join(' + ');
       bItems.push(item(X.loss, [lk], [
-        m(N.LT(t) + ' = -\\sum_i\\bigl(y_i\\ln\\hat y_i + (1 - y_i)\\ln(1 - \\hat y_i)\\bigr) = -\\bigl(' + terms + '\\bigr) = ' + nt(r.L, 5)),
+        mo(m(N.LT(t) + ' = -\\sum_i\\bigl(y_i\\ln\\hat y_i + (1 - y_i)\\ln(1 - \\hat y_i)\\bigr) = -\\bigl(' + terms + '\\bigr) = ' + nt(r.L, 5)),
+          () => yh.flatMap((a, i) => [a, 1 - a].filter((_, q) => (q ? 1 - s.y[i] : s.y[i])).map((v) => ({ tex: '\\ln ' + nt(v) + ' = ' + nt(Math.log(v)), c: ['ln'] })))
+            .concat([{ tex: '-\\bigl(' + XP.plus(yh.map((a, i) => (s.y[i] ? s.y[i] * Math.log(a) : 0) + (1 - s.y[i] ? (1 - s.y[i]) * Math.log(1 - a) : 0))) + '\\bigr) = ' + nt(r.L, 5), c: ['bce'] }])),
       ], { phase: 'fw', layer: Ln }));
     } else {
       const c = s.y.indexOf(1);
       bItems.push(item(X.loss, [lk], [
-        m(N.LT(t) + ' = -\\sum_k y_k\\ln\\hat y_k = -\\ln\\hat y_{' + (c + 1) + '} = -\\ln ' + nt(yh[c]) + ' = ' + nt(r.L, 5)),
+        mo(m(N.LT(t) + ' = -\\sum_k y_k\\ln\\hat y_k = -\\ln\\hat y_{' + (c + 1) + '} = -\\ln ' + nt(yh[c]) + ' = ' + nt(r.L, 5)), () => [{ tex: '\\ln ' + nt(yh[c]) + ' = ' + nt(Math.log(yh[c])), c: ['ln'] }, { tex: '-(' + nt(Math.log(yh[c])) + ') = ' + nt(r.L, 5), c: ['ce'] }]),
       ], { phase: 'fw', layer: Ln }));
     }
     blocks.push({ key: 'B', title: X.B, graph: null, items: bItems });
@@ -912,8 +922,8 @@
         const zi = N.zT(Ln, i + 1, t);
         const zv = r.fw.z[Ln][i];
         const ph = A === 'sig' ? "\\sigma'(" + zi + ') = \\hat y(1 - \\hat y) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ')' : A === 'tanh' ? "\\tanh'(" + zi + ') = 1 - \\hat y^{2} = 1 - ' + pn(av) + '^{2}' : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,]';
-        dl.push(e(ph + ' = ' + nt(bw.phi[Ln][i])));
-        dl.push(e(N.dT(Ln, i + 1, t) + ' = (' + N.yh(i + 1, t) + ' - ' + N.yT(i + 1) + ")\\cdot\\varphi'(" + zi + ') = (' + nt(av) + ' - ' + pn(s.y[i]) + ')\\cdot ' + pn(bw.phi[Ln][i]) + ' = ' + nt(dL[i])));
+        dl.push(mo(e(ph + ' = ' + nt(bw.phi[Ln][i])), () => XP.dact(A, zv, av, bw.phi[Ln][i])));
+        dl.push(mo(e(N.dT(Ln, i + 1, t) + ' = (' + N.yh(i + 1, t) + ' - ' + N.yT(i + 1) + ")\\cdot\\varphi'(" + zi + ') = (' + nt(av) + ' - ' + pn(s.y[i]) + ')\\cdot ' + pn(bw.phi[Ln][i]) + ' = ' + nt(dL[i])), () => [XP.prod(av - s.y[i], bw.phi[Ln][i])]));
       });
     } else {
       yh.forEach((av, i) => dl.push(e(N.dT(Ln, i + 1, t) + ' = ' + N.yh(i + 1, t) + ' - ' + N.yT(i + 1) + ' = ' + nt(av) + ' - ' + pn(s.y[i]) + ' = ' + nt(dL[i]))));
@@ -928,7 +938,7 @@
       const prodM = d.map((dv) => inp.map((av) => pn(dv) + '\\cdot ' + pn(av)));
       cItems.push(item(X.grad(l), [gk], [
         m('\\frac{\\partial L}{\\partial W^{[' + l + ']}} = ' + N.dV(l, t) + '\\,{' + inV + '}^{\\mathsf T} = ' + V(d) + RT(inp)),
-        e('= ' + Mraw(prodM)),
+        mo(e('= ' + Mraw(prodM)), () => d.flatMap((dv, i) => inp.map((av, j) => Object.assign(XP.prod(dv, av, '\\frac{\\partial L}{\\partial w_{' + (i + 1) + (j + 1) + '}}'), { c: ['outer'] })))),
         m('= ' + M(bw.dW[l - 1])),
         m('\\frac{\\partial L}{\\partial \\mathbf b^{[' + l + ']}} = ' + N.dV(l, t) + ' = ' + V(bw.db[l - 1])),
       ], { phase: 'bw', layer: l, edges: 'in' }));
@@ -949,10 +959,11 @@
           const av = r.fw.a[k][j];
           const zi = N.zT(k, j + 1, t);
           const tx = Ak === 'sig' ? "\\sigma'(" + zi + ') = a(1 - a) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ') = ' + nt(bw.phi[k][j]) : Ak === 'tanh' ? "\\tanh'(" + zi + ') = 1 - a^{2} = 1 - ' + pn(av) + '^{2} = ' + nt(bw.phi[k][j]) : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,] = ' + nt(bw.phi[k][j]);
-          lines.push(e(tx));
+          lines.push(mo(e(tx), () => XP.dact(Ak, zv, av, bw.phi[k][j])));
         });
       }
-      bw.delta[k].forEach((v, j) => lines.push(e(N.dT(k, j + 1, t) + ' = ' + (Ak === 'id' ? backSym[j] : '\\bigl(' + backSym[j] + '\\bigr)\\cdot ' + pn(bw.phi[k][j])) + ' = ' + (Ak === 'id' ? '' : pn(bw.back[k][j]) + '\\cdot ' + pn(bw.phi[k][j]) + ' = ') + nt(v))));
+      bw.delta[k].forEach((v, j) => lines.push(mo(e(N.dT(k, j + 1, t) + ' = ' + (Ak === 'id' ? backSym[j] : '\\bigl(' + backSym[j] + '\\bigr)\\cdot ' + pn(bw.phi[k][j])) + ' = ' + (Ak === 'id' ? '' : pn(bw.back[k][j]) + '\\cdot ' + pn(bw.phi[k][j]) + ' = ') + nt(v)),
+        () => (Ak === 'id' ? XP.dot(Wt[j], d, null) : XP.hidden(Wt[j], d, bw.phi[k][j], bw.back[k][j], v)))));
       lines.push(m(N.dV(k, t) + ' = ' + V(bw.delta[k])));
       cItems.push(item(X.delta(k), [dk], lines, { phase: 'bw', layer: k, edges: 'out' }));
     }
@@ -975,8 +986,8 @@
         m(N.bV(l, t + 1) + ' = ' + V(b0) + ' + (' + nt(-eta) + ')\\cdot ' + V(gb) + ' = ' + V(b0) + ' + ' + V(gb.map((v) => -eta * v), 6) + ' = ' + V(b1, 6)),
       ], { phase: 'up', layer: l, edges: 'in' }));
       const el = [];
-      W0.forEach((row, i) => row.forEach((w, j) => el.push(e(N.WT(l, i + 1, j + 1, t + 1) + ' = ' + nt(w) + ' + (' + nt(-eta) + ')\\cdot ' + pn(g[i][j]) + ' = ' + nt(w) + (shift[i][j] < 0 ? ' - ' + nt(-shift[i][j], 6) : ' + ' + nt(shift[i][j], 6)) + ' = ' + nt(W1[i][j], 6)))));
-      b0.forEach((bv, i) => el.push(e(N.bT(l, i + 1, t + 1) + ' = ' + nt(bv) + ' + (' + nt(-eta) + ')\\cdot ' + pn(gb[i]) + ' = ' + nt(bv) + (gb[i] > 0 ? ' - ' + nt(eta * gb[i], 6) : ' + ' + nt(-eta * gb[i], 6)) + ' = ' + nt(b1[i], 6))));
+      W0.forEach((row, i) => row.forEach((w, j) => el.push(mo(e(N.WT(l, i + 1, j + 1, t + 1) + ' = ' + nt(w) + ' + (' + nt(-eta) + ')\\cdot ' + pn(g[i][j]) + ' = ' + nt(w) + (shift[i][j] < 0 ? ' - ' + nt(-shift[i][j], 6) : ' + ' + nt(shift[i][j], 6)) + ' = ' + nt(W1[i][j], 6)), () => XP.step(w, eta, g[i][j], W1[i][j])))));
+      b0.forEach((bv, i) => el.push(mo(e(N.bT(l, i + 1, t + 1) + ' = ' + nt(bv) + ' + (' + nt(-eta) + ')\\cdot ' + pn(gb[i]) + ' = ' + nt(bv) + (gb[i] > 0 ? ' - ' + nt(eta * gb[i], 6) : ' + ' + nt(-eta * gb[i], 6)) + ' = ' + nt(b1[i], 6)), () => XP.step(bv, eta, gb[i], b1[i]))));
       dItems.push(item(X.updE(l), [uk], el, { phase: 'up', layer: l, edges: 'in' }));
     }
     blocks.push({ key: 'D', title: X.D(nt(eta)), graph: 'up', items: dItems });
