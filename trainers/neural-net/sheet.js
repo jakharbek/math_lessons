@@ -155,11 +155,12 @@
       const lines = H('div', { class: 'nn-item-l' });
       for (const l of x.lines) {
         // text: true — строка-пояснение со вставками $…$, иначе — выключная формула
-        const e0 = l.text ? rich('p', 'nn-item-txt', typeof l.text === 'string' ? l.text : l.tex) : l.tex ? tex(l.tex) : null;
+        const txt = typeof l.text === 'string' ? l.text : l.tex;
+        const e0 = l.text ? (sym ? MC.nnSym.rich('p', 'nn-item-txt', txt, sym) : rich('p', 'nn-item-txt', txt)) : l.tex ? (sym ? MC.nnSym.tex(l.tex, true, sym) : tex(l.tex)) : null;
         if (!e0) continue;
         lines.append(e0);
         // «Подробнее» у каждой строки: выкладки по шагам, обозначения, понятия «Математической базы»
-        if (MC.nnBase) MC.nnBase.attach(e0, typeof l.text === 'string' || !l.text ? l : { text: l.tex, c: l.c, more: l.more }, { lang, ask: o.ask });
+        if (MC.nnBase) MC.nnBase.attach(e0, typeof l.text === 'string' || !l.text ? l : { text: l.tex, c: l.c, more: l.more }, { lang, ask: o.ask, sym });
       }
       li.append(lines);
       if (o.ask) {
@@ -196,12 +197,28 @@
         parts.push(H('div', { class: 'nn-sheet-ctl' }, b));
       }
       if (MC.nnBase) parts.push(H('div', { class: 'nn-sheet-ctl' }, MC.nnBase.indexButton(lang, { ask: o.ask })));
+      if (MC.nnSym) parts.push(H('p', { class: 'nn-sym-hint' }, (MC.nnSym.TXT[lang] || MC.nnSym.TXT.ru).hint));
       bar.replaceChildren(...parts);
     }
 
+    let sym = null;
+    /** Контекст кликабельных величин (MC.nnSym): задача, итерация листа, что уже открыто. */
+    function symOf() {
+      if (!MC.nnSym) return null;
+      const plan = planOf();
+      const st = G.stOf(p);
+      return {
+        p, t: ui.t, lang, K: G.KIT,
+        isOpen: (k) => !plan.has(k) || !!st.ok[k] || !!(st.seen && st.seen[k]),
+        reveal: o.reveal ? (keys) => { o.reveal(keys); render(); } : null,
+        stepTitle: (k) => (plan.get(k) || {}).title || k,
+        ask: o.ask,
+      };
+    }
     function render() {
       if (!el.open) return;
       if (ui.t > U() - 1) ui.t = U() - 1;
+      sym = symOf();
       const M = model();
       renderBar(M);
       if (pref.view === 'all') {

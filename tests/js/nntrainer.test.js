@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js', 'trainers/neural-net/symbols.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.nnTrainer._pure;
 const A = MC.nnArch.dense;
@@ -308,5 +308,133 @@ test('«Математическая база» и «Подробнее»: по�
   for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
     const html = read(f);
     assert.ok(html.indexOf('mathbase.js') > 0 && html.indexOf('mathbase.js') < html.indexOf('dense.js'), f);
+  }
+});
+
+// ---------- Кликабельные величины в формулах (symbols.js, MC.nnSym) и арифметика всех расшифровок ----------
+
+/** Арифметика TeX-строки: «a = b = c» — соседние части, которые считаются числом, должны совпасть. */
+function arith(tex) {
+  const brace = (s, i) => { let d = 0; for (let k = i; k < s.length; k++) { if (s[k] === '{') d++; else if (s[k] === '}') { d--; if (!d) return k; } } return -1; };
+  const conv = (s0) => {
+    let s = s0.replace(/\{,\}/g, '.').replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr|,|;|!|quad)/g, ' ').replace(/\\ /g, ' ').replace(/−/g, '-');
+    for (let g = 0; g < 20 && /\\t?frac/.test(s); g++) {
+      const m = /\\t?frac/.exec(s);
+      const i = m.index + m[0].length;
+      if (s[i] !== '{') { s = s.slice(0, m.index) + '(' + s[i] + '/' + s[i + 1] + ')' + s.slice(i + 2); continue; }
+      const e1 = brace(s, i);
+      const e2 = brace(s, e1 + 1);
+      if (e1 < 0 || e2 < 0) return null;
+      s = s.slice(0, m.index) + '((' + s.slice(i + 1, e1) + ')/(' + s.slice(e1 + 2, e2) + '))' + s.slice(e2 + 1);
+    }
+    s = s.replace(/(\d)\s*\\cdot\s*10\^\{(-?\d+)\}/g, '$1e$2');
+    for (let g = 0; g < 10 && /e\^\{/.test(s); g++) { const i = s.indexOf('e^{'); const e = brace(s, i + 2); s = s.slice(0, i) + 'Math.exp(' + s.slice(i + 3, e) + ')' + s.slice(e + 1); }
+    for (let g = 0; g < 10 && /\^\{/.test(s); g++) { const i = s.indexOf('^{'); const e = brace(s, i + 1); s = s.slice(0, i) + '**(' + s.slice(i + 2, e) + ')' + s.slice(e + 1); }
+    s = s.replace(/\\cdot/g, '*').replace(/\\max/g, 'Math.max').replace(/\\sigma/g, 'SIG').replace(/\\tanh/g, 'Math.tanh').replace(/\\ln/g, 'Math.log').replace(/Math\.log\s+([\d.]+)/g, 'Math.log($1)').trim();
+    if (!s || !/\d/.test(s) || /[a-zA-Z\\]/.test(s.replace(/Math\.(exp|max|tanh|log)|SIG|e-?\d/g, ''))) return null;
+    try { const v = Function('SIG', 'return (' + s + ')')((x) => 1 / (1 + Math.exp(-x))); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
+  };
+  if (!tex || /bmatrix|\\to|:\\/.test(tex)) return { checked: 0, bad: null };
+  const vals = tex.split(/=(?![^{]*\})/).map((x) => conv(x.trim())).filter((v) => v != null);
+  let checked = 0;
+  for (let k = 1; k < vals.length; k++) {
+    checked++;
+    const a = vals[k - 1];
+    const b = vals[k];
+    if (Math.abs(a - b) > Math.max(5e-3 * Math.max(Math.abs(a), Math.abs(b)), 2e-4)) return { checked, bad: a + ' ≠ ' + b };
+  }
+  return { checked, bad: null };
+}
+
+test('расшифровки: арифметика каждой строки листа, разбора и «Подробнее» сходится', () => {
+  let checked = 0;
+  const walk = (l, where) => {
+    if (!l) return;
+    const src = l.text === true ? l.tex : typeof l.text === 'string' ? l.text : null;
+    const parts = src ? (src.match(/\$[^$]*\$/g) || []).map((m) => m.slice(1, -1)) : l.tex ? [l.tex] : [];
+    for (const tx of parts) {
+      const r = arith(tx);
+      checked += r.checked;
+      assert.equal(r.bad, null, where + ': ' + tx + ' — ' + r.bad);
+    }
+    (l.more || []).forEach((m) => walk(m, where));
+    if (l.table) l.table.rows.forEach((rw) => rw.forEach((c) => walk({ text: c }, where)));
+  };
+  for (const p0 of G.bankProblems('ru')) {
+    const p = Object.assign({}, p0, { st: null });
+    for (let t = 0; t < Math.max(1, G.updatesOf(p)); t++) {
+      for (const b of A.sheet(p, 'ru', t, G.KIT).blocks) for (const it of b.items) for (const l of it.lines) walk(l, p.key + ' лист ' + it.title);
+      for (const sel of MC.nnInspect.targets(p)) for (const sc of MC.nnInspect.details(p, t, sel, 'ru', G.KIT).sections) for (const l of sc.lines) walk(l, p.key + ' ' + JSON.stringify(sel));
+    }
+  }
+  assert.ok(checked > 5000, 'сверено равенств: ' + checked);
+});
+
+test('величины в формулах: разметка, карточка у каждой, цепочки «из чего» и «где» замкнуты, арифметика карточек', () => {
+  const S = MC.nnSym;
+  // ∂L/∂W — градиент целиком, L и W внутри — свои величины
+  const p = bank('nn-lin-221');
+  const c = S.ctxOf(p, 0);
+  const m = S.mark(String.raw`\frac{\partial L}{\partial W^{[2]}_{11}} = \delta^{[2]}_{1}\,a^{[1]}_{1}`, c);
+  assert.deepEqual(S.keysIn(m), ['gw.2.1.1.0', 'L.0', 'w.2.1.1.0', 'd.2.1.0', 'a.1.1.0']);
+  assert.deepEqual(S.keysIn(S.mark(String.raw`\frac{\partial L}{\partial \mathbf z^{[2]}}`, c)), ['D.2.0', 'L.0', 'Z.2.0']);
+  assert.deepEqual(S.keysIn(S.mark(String.raw`\mathbf W^{[1]}_{\text{new}} = \mathbf W^{[1]} + (-\eta\,g)`, c)), ['W.1.1', 'W.1.0', 'eta']);
+  // \bar x — среднее, не вход; после \hat/^ разметка получает свою группу
+  assert.deepEqual(S.keysIn(S.mark(String.raw`\bar x = 1`, c)), []);
+  assert.match(S.mark('e^x_1', c), /\^\{\\htmlData/);
+  // карточка: L = ½(ŷ − y)² и её числа
+  const L0 = S.info(p, 'L.0', 'ru', G.KIT);
+  assert.equal(L0.step, 'loss_0');
+  assert.deepEqual(L0.parts, ['a.2.1.0', 'y.1']);
+  assert.match(L0.from[1], /= 0\{,\}5$/);
+  // все величины всех формул всех задач на трёх языках
+  let cards = 0;
+  let eqs = 0;
+  for (const Lg of LANGS) for (const p0 of G.bankProblems(Lg)) {
+    const q = Object.assign({}, p0, { st: null });
+    const seen = new Set();
+    for (let t = 0; t < Math.max(1, G.updatesOf(q)); t++) {
+      const cx = S.ctxOf(q, t);
+      const add = (tx) => {
+        const mk = S.mark(tx, cx);
+        assert.equal(mk.replace(/\\htmlData\{nn=[^}]+\}/g, '').replace(/[{}]/g, ''), tx.replace(/[{}]/g, ''), q.key + ': разметка меняет формулу ' + tx);
+        S.keysIn(mk).forEach((k) => seen.add(k));
+      };
+      const walk = (l) => {
+        if (!l) return;
+        const src = l.text === true ? l.tex : typeof l.text === 'string' ? l.text : null;
+        if (src) (src.match(/\$[^$]*\$/g) || []).forEach((x) => add(x.slice(1, -1)));
+        else if (l.tex) add(l.tex);
+        (l.more || []).forEach(walk);
+      };
+      for (const b of A.sheet(q, Lg, t, G.KIT).blocks) for (const it of b.items) it.lines.forEach(walk);
+      for (const sel of MC.nnInspect.targets(q)) for (const sc of MC.nnInspect.details(q, t, sel, Lg, G.KIT).sections) sc.lines.forEach(walk);
+    }
+    const list = [...seen];
+    for (let i = 0; i < list.length; i++) {
+      const k = list[i];
+      const D = S.info(q, k, Lg, G.KIT);
+      assert.ok(D, q.key + ' ' + Lg + ': нет карточки ' + k);
+      cards++;
+      const js = JSON.stringify(D);
+      assert.doesNotMatch(js, /NaN|undefined|Infinity/, q.key + ' ' + k);
+      if (Lg !== 'ru') assert.doesNotMatch(D.kind + D.what + D.notes.join(''), /[А-Яа-яЁё]/, q.key + ' ' + Lg + ' ' + k);
+      assert.ok(D.kind && D.what && D.name, q.key + ' ' + k);
+      for (const c0 of D.concepts) assert.ok(MC.nnBase.CONCEPTS[c0], q.key + ' ' + k + ': понятие ' + c0);
+      // шаг, который открывает числа карточки (если его нет в условии задачи — числа открыты сразу)
+      if (D.step) assert.match(D.step, /^(f\d|loss|o|d\d|g\d|u\d)_\d+$/, q.key + ' ' + k);
+      for (const f of D.from) {
+        const r = arith(f);
+        eqs += r.checked;
+        assert.equal(r.bad, null, q.key + ' ' + Lg + ' ' + k + ': ' + f + ' — ' + r.bad);
+      }
+      for (const n of [...D.parts, ...D.used]) if (!seen.has(n)) { seen.add(n); list.push(n); }
+    }
+  }
+  assert.ok(cards > 3000 && eqs > 1000, 'карточек ' + cards + ', равенств ' + eqs);
+  // страницы подключают справочник величин до рисунка и листа
+  for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
+    const html = read(f);
+    assert.ok(html.indexOf('symbols.js') > html.indexOf('inspect.js') && html.indexOf('symbols.js') < html.indexOf('views.js'), f);
   }
 });
