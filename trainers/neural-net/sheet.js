@@ -155,8 +155,11 @@
       const lines = H('div', { class: 'nn-item-l' });
       for (const l of x.lines) {
         // text: true — строка-пояснение со вставками $…$, иначе — выключная формула
-        if (l.text) lines.append(rich('p', 'nn-item-txt', typeof l.text === 'string' ? l.text : l.tex));
-        else if (l.tex) lines.append(tex(l.tex));
+        const e0 = l.text ? rich('p', 'nn-item-txt', typeof l.text === 'string' ? l.text : l.tex) : l.tex ? tex(l.tex) : null;
+        if (!e0) continue;
+        lines.append(e0);
+        // «Подробнее» у каждой строки: выкладки по шагам, обозначения, понятия «Математической базы»
+        if (MC.nnBase) MC.nnBase.attach(e0, typeof l.text === 'string' || !l.text ? l : { text: l.tex, c: l.c, more: l.more }, { lang, ask: o.ask });
       }
       li.append(lines);
       if (o.ask) {
@@ -192,6 +195,7 @@
         b.addEventListener('click', () => { if (o.reveal) o.reveal(shut); render(); });
         parts.push(H('div', { class: 'nn-sheet-ctl' }, b));
       }
+      if (MC.nnBase) parts.push(H('div', { class: 'nn-sheet-ctl' }, MC.nnBase.indexButton(lang, { ask: o.ask })));
       bar.replaceChildren(...parts);
     }
 

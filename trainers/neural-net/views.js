@@ -434,7 +434,7 @@
       }));
       const ask = MC.ui.button(X.ask, { small: true, icon: 'chat' });
       ask.addEventListener('click', () => o.ask && o.ask(X.askText(D.kicker, D.title)));
-      const tools = H('div', { class: 'nn-insp-tools' }, o.ask ? ask : null);
+      const tools = H('div', { class: 'nn-insp-tools' }, o.ask ? ask : null, MC.nnBase ? MC.nnBase.indexButton(lang, { ask: o.ask }) : null);
       if (shutAll.length && o.reveal) {
         const all = MC.ui.button(X.openAll(shutAll.length), { small: true, icon: 'eye', title: X.openWarn });
         all.addEventListener('click', () => { o.reveal(shutAll.slice()); render(sel, t, onClose); });
@@ -454,8 +454,12 @@
           inner.append(H('div', { class: 'nn-item-shut' }, rich('span', null, X.closed(ttl)), o.reveal ? b : null));
         } else {
           for (const l of sc.lines) {
-            if (l.tex) inner.append(tex(l.tex));
-            else if (l.text) inner.append(rich('p', 'nn-item-txt', l.text));
+            if (l.tex || l.text) {
+              const e0 = l.tex ? tex(l.tex) : rich('p', 'nn-item-txt', l.text);
+              inner.append(e0);
+              // «Подробнее»: поэлементные выкладки, обозначения и понятия — с раскрытием вглубь (MC.nnBase)
+              if (MC.nnBase) MC.nnBase.attach(e0, l, { lang, ask: o.ask });
+            }
             else if (l.note) inner.append(rich('div', 'nn-inote', l.note));
             else if (l.table) {
               const tb = H('table', { class: 'data nn-itab' },
@@ -548,7 +552,7 @@
           return b;
         }), prev, next);
     }
-    function draw() {
+    function draw(netOnly) {
       const n = U();
       if (t > n - 1) t = n - 1;
       seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ph === phase)));
@@ -568,7 +572,7 @@
       note.replaceChildren(MC.fig.rich(X.phaseHint[phase] + ' ' + X.unknown + (insp ? ' ' + X.pickHint : '')));
       MC.math.render(note);
       drawPick();
-      if (insp) insp.render(sel, t, () => { sel = null; draw(); });
+      if (insp && !netOnly) insp.render(sel, t, () => { sel = null; draw(); });
     }
     draw();
     let ro = null;
@@ -576,7 +580,7 @@
     if (root.ResizeObserver) {
       ro = new root.ResizeObserver(() => {
         const w = wrap.clientWidth;
-        if (Math.abs(w - lastW) > 40) { lastW = w; draw(); }
+        if (Math.abs(w - lastW) > 40) { lastW = w; draw(true); } // только рисунок: раскрытое в разборе остаётся
       });
       ro.observe(wrap);
     }

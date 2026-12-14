@@ -227,6 +227,17 @@
       if (a === 'relu') return z > 0 ? X.st.active : X.st.dead;
       return r.bw.phi[l][i] < 0.05 ? X.st.sat : X.st.ok;
     };
+    /** Поэлементные выкладки для «Подробнее» (MC.nnBase.steps; без модуля — строки без раскрытия). */
+    const XP = MC.nnBase && MC.nnBase.steps ? MC.nnBase.steps(n, pn, lang) : null;
+    const mo = (line, f) => (XP ? Object.assign(line, { more: f() }) : line);
+    /** δ выходного нейрона i с раскрытием. */
+    const outDelta = (i) => {
+      const yv = r.fw.a[Ln][i];
+      const dv = r.bw.delta[Ln][i];
+      if (r.bw.simple || s.acts[Ln - 1] === 'id') return { tex: '\\delta^{[' + Ln + ']}_{' + (i + 1) + '} = \\hat y_{' + (i + 1) + '} - y_{' + (i + 1) + '} = ' + n(yv) + ' - ' + pn(s.y[i]) + ' = ' + n(dv), c: ['delta'] };
+      return { tex: '\\delta^{[' + Ln + ']}_{' + (i + 1) + '} = \\frac{\\partial L}{\\partial \\hat y_{' + (i + 1) + '}}\\,\\varphi\'(z_{' + (i + 1) + '}) = ' + pn(r.bw.ga[i]) + '\\cdot' + pn(r.bw.phi[Ln][i]) + ' = ' + n(dv), c: ['delta', 'chain'],
+        more: [XP.prod(r.bw.ga[i], r.bw.phi[Ln][i])].concat(XP.dact(s.acts[Ln - 1], r.fw.z[Ln][i], yv, r.bw.phi[Ln][i])) };
+    };
     const phiOf = (l, i) => (actOf(l) === 'softmax' ? r.fw.a[l][i] * (1 - r.fw.a[l][i]) : r.bw.phi[l][i]);
 
     if (sel.type === 'input') {
@@ -245,7 +256,8 @@
       const gx = s.x.map((_, j) => r.net.W[0].reduce((a, rw, i) => a + rw[j] * d1[i], 0));
       out.sections.push(sec('sens', [k.d(1)], [txt(X.sensText),
         tex('\\frac{\\partial L}{\\partial \\mathbf x} = (W^{[1]})^{\\mathsf T}\\boldsymbol\\delta^{[1]} = ' + mat(r.net.W[0].length ? s.x.map((_, j) => r.net.W[0].map((rw) => rw[j])) : [], 4) + vec(d1) + ' = ' + vec(gx)),
-        ...gx.map((v, j) => tex('\\frac{\\partial L}{\\partial x_{' + (j + 1) + '}} = ' + r.net.W[0].map((rw, i) => pn(rw[j]) + '\\cdot' + pn(d1[i])).join(' + ') + ' = ' + n(v)))]));
+        ...gx.map((v, j) => mo(tex('\\frac{\\partial L}{\\partial x_{' + (j + 1) + '}} = ' + r.net.W[0].map((rw, i) => pn(rw[j]) + '\\cdot' + pn(d1[i])).join(' + ') + ' = ' + n(v)),
+          () => XP.dot(r.net.W[0].map((rw) => rw[j]), d1, null, (i) => 'w^{[1]}_{' + (i + 1) + (j + 1) + '}\\,\\delta^{[1]}_{' + (i + 1) + '}')))]));
       return out;
     }
 
@@ -263,8 +275,13 @@
       chips([X.chip.dim, nl + '\\times' + nm], [X.chip.params, String(nl * nm + nl)], [X.chip.act, actName(actOf(l))], [X.chip.step, 't = ' + t]);
       out.sections.push(sec('shape', [], [txt(X.layerWhat(l, nl, nm, hidden)), txt(X.params(nl, nm)), tex('W' + ls(l) + ' = ' + mat(W) + ',\\qquad \\mathbf b' + ls(l) + ' = ' + vec(b))]));
       out.sections.push(sec('fw', [k.f(l)], [
-        tex('\\mathbf z' + ls(l) + ' = W' + ls(l) + aV(l - 1) + ' + \\mathbf b' + ls(l) + ' = ' + mat(W) + vec(r.fw.a[l - 1]) + ' + ' + vec(b) + ' = ' + vec(z)),
-        tex(aV(l) + ' = \\varphi' + ls(l) + '(\\mathbf z' + ls(l) + ') = ' + vec(a))]));
+        mo(tex('\\mathbf z' + ls(l) + ' = W' + ls(l) + aV(l - 1) + ' + \\mathbf b' + ls(l) + ' = ' + mat(W) + vec(r.fw.a[l - 1]) + ' + ' + vec(b) + ' = ' + vec(z)),
+          () => z.map((zv, i) => ({ tex: 'z' + ls(l) + '_{' + (i + 1) + '} = ' + W[i].map((w, j) => pn(w) + '\\cdot' + pn(r.fw.a[l - 1][j])).join(' + ') + ' + ' + pn(b[i]) + ' = ' + n(zv), c: ['matvec', 'affine'],
+            more: XP.dot(W[i], r.fw.a[l - 1], b[i], (j) => 'w' + ls(l) + '_{' + (i + 1) + (j + 1) + '}\\,' + aS(l - 1, j + 1)) }))),
+        mo(tex(aV(l) + ' = \\varphi' + ls(l) + '(\\mathbf z' + ls(l) + ') = ' + vec(a)),
+          () => a.map((av, i) => (actOf(l) === 'softmax'
+            ? { tex: '\\hat y_{' + (i + 1) + '} = \\frac{e^{z_{' + (i + 1) + '}}}{\\sum_k e^{z_k}} = ' + n(av), c: ['softmax'], more: XP.softmax(z, i) }
+            : { tex: aS(l, i + 1) + ' = \\varphi(z' + ls(l) + '_{' + (i + 1) + '}) = ' + n(av), more: XP.act(actOf(l), z[i], av) })))]));
       const dead = actOf(l) === 'relu' ? z.filter((v) => v <= 0).length : 0;
       const sat = (actOf(l) === 'sig' || actOf(l) === 'tanh') ? r.bw.phi[l].filter((v) => v < 0.05).length : 0;
       out.sections.push(sec('state', [k.f(l)], [
@@ -282,19 +299,25 @@
       }
       const d = r.bw.delta[l];
       const bw = [];
-      if (hidden) bw.push(tex('\\boldsymbol\\delta' + ls(l) + ' = (W' + ls(l + 1) + ')^{\\mathsf T}\\boldsymbol\\delta' + ls(l + 1) + ' \\odot \\varphi\'(\\mathbf z' + ls(l) + ') = ' + vec(r.bw.back[l]) + ' \\odot ' + vec(r.bw.phi[l]) + ' = ' + vec(d)));
-      else bw.push(tex('\\boldsymbol\\delta' + ls(l) + ' = \\frac{\\partial L}{\\partial \\mathbf z' + ls(l) + '} = ' + vec(d)));
+      if (hidden) {
+        bw.push(mo(tex('\\boldsymbol\\delta' + ls(l) + ' = (W' + ls(l + 1) + ')^{\\mathsf T}\\boldsymbol\\delta' + ls(l + 1) + ' \\odot \\varphi\'(\\mathbf z' + ls(l) + ') = ' + vec(r.bw.back[l]) + ' \\odot ' + vec(r.bw.phi[l]) + ' = ' + vec(d)),
+          () => d.map((dv, i) => ({ tex: '\\delta' + ls(l) + '_{' + (i + 1) + '} = ' + pn(r.bw.back[l][i]) + '\\cdot' + pn(r.bw.phi[l][i]) + ' = ' + n(dv), c: ['delta', 'hadamard'],
+            more: XP.hidden(r.net.W[l].map((rw) => rw[i]), r.bw.delta[l + 1], r.bw.phi[l][i], r.bw.back[l][i], dv).concat([{ tex: "\\varphi'(z_{" + (i + 1) + '}):', more: XP.dact(actOf(l), z[i], a[i], r.bw.phi[l][i]) }]) }))));
+      } else bw.push(mo(tex('\\boldsymbol\\delta' + ls(l) + ' = \\frac{\\partial L}{\\partial \\mathbf z' + ls(l) + '} = ' + vec(d)), () => d.map((dv, i) => outDelta(i))));
       out.sections.push(sec('bw', [k.d(l)], bw));
       const gW = r.bw.dW[l - 1];
       out.sections.push(sec('grad', [k.d(l), k.g(l)], [
-        tex('\\frac{\\partial L}{\\partial W' + ls(l) + '} = \\boldsymbol\\delta' + ls(l) + '(' + aV(l - 1) + ')^{\\mathsf T} = ' + vec(d) + row(r.fw.a[l - 1]) + ' = ' + mat(gW)),
+        mo(tex('\\frac{\\partial L}{\\partial W' + ls(l) + '} = \\boldsymbol\\delta' + ls(l) + '(' + aV(l - 1) + ')^{\\mathsf T} = ' + vec(d) + row(r.fw.a[l - 1]) + ' = ' + mat(gW)),
+          () => gW.flatMap((rw, i) => rw.map((g, j) => Object.assign(XP.prod(d[i], r.fw.a[l - 1][j], '\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + (i + 1) + (j + 1) + '}} = \\delta_{' + (i + 1) + '}\\,' + aS(l - 1, j + 1)), { c: ['outer', 'gradient'] })))),
         tex('\\frac{\\partial L}{\\partial \\mathbf b' + ls(l) + '} = \\boldsymbol\\delta' + ls(l) + ' = ' + vec(d)),
         txt(X.gradNorm), tex('\\Bigl\\|\\frac{\\partial L}{\\partial W' + ls(l) + '}\\Bigr\\|_F = ' + n(fro(gW)))]));
       const W2 = r2.net.W[l - 1];
       const rel = s.eta * fro(gW) / Math.max(1e-12, fro(W));
       out.sections.push(sec('up', [k.u(l)], [
-        tex('W' + ls(l) + '_{\\text{new}} = W' + ls(l) + ' + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W' + ls(l) + '}\\Bigr) = ' + mat(W2, 6)),
-        tex('\\mathbf b' + ls(l) + '_{\\text{new}} = ' + vec(r2.net.b[l - 1], 6)),
+        mo(tex('W' + ls(l) + '_{\\text{new}} = W' + ls(l) + ' + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W' + ls(l) + '}\\Bigr) = ' + mat(W2, 6)),
+          () => W.flatMap((rw, i) => rw.map((w, j) => ({ tex: 'w' + ls(l) + '_{' + (i + 1) + (j + 1) + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(gW[i][j]) + ') = ' + n(W2[i][j], 6), c: ['gdstep'], more: XP.step(w, s.eta, gW[i][j], W2[i][j]) })))),
+        mo(tex('\\mathbf b' + ls(l) + '_{\\text{new}} = \\mathbf b' + ls(l) + ' + (-\\eta\\,\\boldsymbol\\delta' + ls(l) + ') = ' + vec(r2.net.b[l - 1], 6)),
+          () => b.map((bv, i) => ({ tex: 'b' + ls(l) + '_{' + (i + 1) + '} = ' + n(bv, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(d[i]) + ') = ' + n(r2.net.b[l - 1][i], 6), c: ['gdstep'], more: XP.step(bv, s.eta, d[i], r2.net.b[l - 1][i]) }))),
         txt(X.relStep), tex('\\frac{\\eta\\,\\|\\partial L/\\partial W' + ls(l) + '\\|_F}{\\|W' + ls(l) + '\\|_F} = ' + n(rel))]));
       return out;
     }
@@ -315,9 +338,12 @@
       out.sections.push(sec('what', [], [txt(X.neuronWhat(l, i, nm, isOut)), tex('\\mathbf w' + ls(l) + '_{' + i + '} = ' + row(w) + ',\\qquad b' + ls(l) + '_{' + i + '} = ' + n(bi))]));
       const terms = w.map((wj, j) => wj * prev[j]);
       out.sections.push(sec('fw', [k.f(l)], [
-        tex('z' + ls(l) + '_{' + i + '} = \\sum_{j=1}^{' + nm + '} w' + ls(l) + '_{' + i + 'j}\\,' + (l === 1 ? 'x_j' : 'a' + ls(l - 1) + '_j') + ' + b' + ls(l) + '_{' + i + '} = ' + w.map((wj, j) => pn(wj) + '\\cdot' + pn(prev[j])).join(' + ') + ' + ' + pn(bi) + ' = ' + n(z)),
-        actOf(l) === 'softmax' ? tex('\\hat y_{' + i + '} = \\frac{e^{z_{' + i + '}}}{\\sum_k e^{z_k}} = ' + n(a)) : tex(aS(l, i) + ' = ' + (actOf(l) === 'id' ? 'z' + ls(l) + '_{' + i + '}' : ACT_AT[actOf(l)](n(z))) + ' = ' + n(a)),
-        tex("\\varphi'(z" + ls(l) + '_{' + i + '}) = ' + n(phiOf(l, i))), txt(status(l, i))]));
+        mo(tex('z' + ls(l) + '_{' + i + '} = \\sum_{j=1}^{' + nm + '} w' + ls(l) + '_{' + i + 'j}\\,' + (l === 1 ? 'x_j' : 'a' + ls(l - 1) + '_j') + ' + b' + ls(l) + '_{' + i + '} = ' + w.map((wj, j) => pn(wj) + '\\cdot' + pn(prev[j])).join(' + ') + ' + ' + pn(bi) + ' = ' + n(z)),
+          () => XP.dot(w, prev, bi, (j) => 'w' + ls(l) + '_{' + i + (j + 1) + '}\\,' + aS(l - 1, j + 1))),
+        actOf(l) === 'softmax' ? mo(tex('\\hat y_{' + i + '} = \\frac{e^{z_{' + i + '}}}{\\sum_k e^{z_k}} = ' + n(a)), () => XP.softmax(r.fw.z[l], i0))
+          : mo(tex(aS(l, i) + ' = ' + (actOf(l) === 'id' ? 'z' + ls(l) + '_{' + i + '}' : ACT_AT[actOf(l)](n(z))) + ' = ' + n(a)), () => XP.act(actOf(l), z, a)),
+        actOf(l) === 'softmax' ? tex("\\varphi'(z" + ls(l) + '_{' + i + '}) = ' + n(phiOf(l, i0)))
+          : mo(tex("\\varphi'(z" + ls(l) + '_{' + i + '}) = ' + n(phiOf(l, i0))), () => XP.dact(actOf(l), z, a, phiOf(l, i0))), txt(status(l, i0))]));
       const tot = terms.reduce((x, v) => x + Math.abs(v), 0) + Math.abs(bi) || 1;
       out.sections.push(sec('contrib', [k.f(l)], [
         { table: { head: X.contribHead, rows: terms.map((v, j) => [String(j + 1), m(n(w[j])), m(n(prev[j])), m(n(v)), pct(Math.abs(v) / tot)]).concat([['b', '', '', m(n(bi)), pct(Math.abs(bi) / tot)]]) } },
@@ -326,19 +352,21 @@
       const bw = [];
       if (isOut) {
         bw.push(txt(X.dOut));
-        if (r.bw.simple || s.acts[Ln - 1] === 'id') bw.push(tex('\\delta' + ls(l) + '_{' + i + '} = \\hat y_{' + i + '} - y_{' + i + '} = ' + n(a) + ' - ' + pn(s.y[i0]) + ' = ' + n(di)));
-        else bw.push(tex('\\delta' + ls(l) + '_{' + i + '} = \\frac{\\partial L}{\\partial \\hat y_{' + i + '}}\\,\\varphi\'(z_{' + i + '}) = ' + pn(r.bw.ga[i0]) + '\\cdot' + pn(r.bw.phi[l][i0]) + ' = ' + n(di)));
+        bw.push(outDelta(i0));
       } else {
         const up = r.net.W[l];
-        bw.push(txt(X.dHidden), tex('\\delta' + ls(l) + '_{' + i + '} = \\varphi\'(z' + ls(l) + '_{' + i + '})\\sum_k w' + ls(l + 1) + '_{k' + i + '}\\,\\delta' + ls(l + 1) + '_k = ' + pn(r.bw.phi[l][i0]) + '\\cdot\\bigl(' + up.map((rw, kk) => pn(rw[i0]) + '\\cdot' + pn(r.bw.delta[l + 1][kk])).join(' + ') + '\\bigr) = ' + n(di)));
+        bw.push(txt(X.dHidden), mo(tex('\\delta' + ls(l) + '_{' + i + '} = \\varphi\'(z' + ls(l) + '_{' + i + '})\\sum_k w' + ls(l + 1) + '_{k' + i + '}\\,\\delta' + ls(l + 1) + '_k = ' + pn(r.bw.phi[l][i0]) + '\\cdot\\bigl(' + up.map((rw, kk) => pn(rw[i0]) + '\\cdot' + pn(r.bw.delta[l + 1][kk])).join(' + ') + '\\bigr) = ' + n(di)),
+          () => XP.hidden(up.map((rw) => rw[i0]), r.bw.delta[l + 1], r.bw.phi[l][i0], r.bw.back[l][i0], di).concat([{ tex: "\\varphi'(z" + ls(l) + '_{' + i + '}) = ' + n(r.bw.phi[l][i0]), more: XP.dact(actOf(l), z, a, r.bw.phi[l][i0]) }])));
       }
       out.sections.push(sec('bw', [k.d(l)], bw));
       out.sections.push(sec('grad', [k.g(l)], [
-        ...w.map((_, j) => tex('\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + i + (j + 1) + '}} = \\delta' + ls(l) + '_{' + i + '}\\,' + aS(l - 1, j + 1) + ' = ' + pn(di) + '\\cdot' + pn(prev[j]) + ' = ' + n(r.bw.dW[l - 1][i0][j]))),
+        ...w.map((_, j) => mo(tex('\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + i + (j + 1) + '}} = \\delta' + ls(l) + '_{' + i + '}\\,' + aS(l - 1, j + 1) + ' = ' + pn(di) + '\\cdot' + pn(prev[j]) + ' = ' + n(r.bw.dW[l - 1][i0][j])),
+          () => [Object.assign(XP.prod(di, prev[j]), { c: ['partial', 'chain'] })])),
         tex('\\frac{\\partial L}{\\partial b' + ls(l) + '_{' + i + '}} = \\delta' + ls(l) + '_{' + i + '} = ' + n(di))]));
       out.sections.push(sec('up', [k.u(l)], [
-        ...w.map((wj, j) => tex('w' + ls(l) + '_{' + i + (j + 1) + '} = ' + n(wj, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(r.bw.dW[l - 1][i0][j]) + ') = ' + n(r2.net.W[l - 1][i0][j], 6))),
-        tex('b' + ls(l) + '_{' + i + '} = ' + n(bi, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(di) + ') = ' + n(r2.net.b[l - 1][i0], 6))]));
+        ...w.map((wj, j) => mo(tex('w' + ls(l) + '_{' + i + (j + 1) + '} = ' + n(wj, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(r.bw.dW[l - 1][i0][j]) + ') = ' + n(r2.net.W[l - 1][i0][j], 6)),
+          () => XP.step(wj, s.eta, r.bw.dW[l - 1][i0][j], r2.net.W[l - 1][i0][j]))),
+        mo(tex('b' + ls(l) + '_{' + i + '} = ' + n(bi, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(di) + ') = ' + n(r2.net.b[l - 1][i0], 6)), () => XP.step(bi, s.eta, di, r2.net.b[l - 1][i0]))]));
       return out;
     }
 
@@ -349,10 +377,14 @@
       chips([X.chip.outputs, String(s.sizes[Ln])], [X.chip.step, 't = ' + t]);
       out.sections.push(sec('def', [], [txt(X.lossDef[s.loss])]));
       const term = (v, i) => (s.loss === 'mse' ? 0.5 * (v - s.y[i]) ** 2 : s.loss === 'bce' ? -((s.y[i] ? s.y[i] * Math.log(v) : 0) + (1 - s.y[i] ? (1 - s.y[i]) * Math.log(1 - v) : 0)) : (s.y[i] ? -s.y[i] * Math.log(v) : 0));
+      /** −ln v по шагам: логарифм, затем знак (у CE — только при y = 1, иначе слагаемое 0). */
+      const lnMore = (v, y) => (s.loss === 'ce' && !y ? [{ tex: '0\\cdot\\ln ' + n(v) + ' = 0' }] : [{ tex: '\\ln ' + n(v) + ' = ' + n(Math.log(v)), c: ['ln'] }, { tex: '-(' + n(Math.log(v)) + ') = ' + n(-Math.log(v)), c: [s.loss] }]);
       const ttex = (v, i) => (s.loss === 'mse' ? '\\tfrac12(' + n(v) + ' - ' + pn(s.y[i]) + ')^2' : s.loss === 'bce' ? (s.y[i] === 1 ? '-\\ln ' + n(v) : s.y[i] === 0 ? '-\\ln(1 - ' + n(v) + ')' : '-(' + n(s.y[i]) + '\\ln ' + n(v) + ' + ' + n(1 - s.y[i]) + '\\ln ' + n(1 - v) + ')') : (s.y[i] ? '-\\ln ' + n(v) : '0'));
       out.sections.push(sec('value', [k.loss], [
         { table: { head: X.termsHead, rows: yh.map((v, i) => [String(i + 1) + lby(i), m(ttex(v, i) + ' = ' + n(term(v, i)))]) } },
-        yh.length > 1 ? tex('L = ' + yh.map((v, i) => n(term(v, i))).join(' + ') + ' = ' + n(r.L)) : tex('L = ' + n(r.L))]));
+        mo(yh.length > 1 ? tex('L = ' + yh.map((v, i) => n(term(v, i))).join(' + ') + ' = ' + n(r.L)) : tex('L = ' + n(r.L)),
+          () => yh.map((v, i) => ({ tex: ttex(v, i) + ' = ' + n(term(v, i)), c: [s.loss],
+            more: s.loss === 'mse' ? XP.mse(v, s.y[i]) : lnMore(s.loss === 'bce' && s.y[i] === 0 ? 1 - v : v, s.y[i]) })).concat(yh.length > 1 ? [{ tex: XP.plus(yh.map((v, i) => term(v, i))) + ' = ' + n(r.L), c: ['sum'] }] : []))]));
       out.sections.push(sec('dloss', [k.d(Ln)], [
         ...yh.map((v, i) => tex('\\frac{\\partial L}{\\partial \\hat y_{' + (i + 1) + '}} = ' + (s.loss === 'mse' ? '\\hat y_{' + (i + 1) + '} - y_{' + (i + 1) + '}' : s.loss === 'bce' ? '\\frac{\\hat y - y}{\\hat y(1 - \\hat y)}' : '-\\frac{y_{' + (i + 1) + '}}{\\hat y_{' + (i + 1) + '}}') + ' = ' + n(r.bw.ga[i])))]));
       const why = s.loss === 'ce' ? X.whyCe : s.loss === 'bce' && s.acts[Ln - 1] === 'sig' ? X.whyBce : s.loss === 'mse' && s.acts[Ln - 1] === 'id' ? X.whyMse : X.whyGen;
@@ -391,7 +423,8 @@
         out.sections.push(sec('table', [k.f(l)], [{ table: { head: X.actHead, rows: z.map((zv, i) => [String(i + 1), m(n(zv)), m(n(a[i])), m(n(r.bw.phi[l][i]))]) } }]));
       } else {
         out.sections.push(sec('table', [k.f(l)], [
-          tex('\\hat{\\mathbf y} = \\mathrm{softmax}(\\mathbf z) = \\frac{1}{' + z.map((zv) => 'e^{' + n(zv) + '}').join(' + ') + '}' + vec(z.map(Math.exp)) + ' = ' + vec(a)),
+          mo(tex('\\hat{\\mathbf y} = \\mathrm{softmax}(\\mathbf z) = \\frac{1}{' + z.map((zv) => 'e^{' + n(zv) + '}').join(' + ') + '}' + vec(z.map(Math.exp)) + ' = ' + vec(a)),
+            () => a.map((av, i) => ({ tex: '\\hat y_{' + (i + 1) + '} = ' + n(av), c: ['softmax'], more: XP.softmax(z, i) }))),
           { table: { head: X.softHead, rows: z.map((zv, i) => [String(i + 1), m(n(zv)), m(n(a[i])), m(n(a[i] * (1 - a[i])))]) } }]));
       }
       out.sections.push(sec('role', [k.d(l)], [txt(X.actRole),
@@ -412,10 +445,10 @@
       chips([X.chip.value, n(w)], [X.chip.step, 't = ' + t]);
       out.sections.push(sec('what', [], [txt(X.edgeWhat(l, i, j))]));
       out.sections.push(sec('fw', [k.f(l)], [
-        tex('w' + ls(l) + '_{' + i + j + '}\\,' + aS(l - 1, j) + ' = ' + pn(w) + '\\cdot' + pn(aj) + ' = ' + n(w * aj)),
+        Object.assign(tex('w' + ls(l) + '_{' + i + j + '}\\,' + aS(l - 1, j) + ' = ' + pn(w) + '\\cdot' + pn(aj) + ' = ' + n(w * aj)), XP ? { more: XP.prod(w, aj).more } : {}),
         txt(X.share(pct(Math.abs(w * aj) / tot))), tex('z' + ls(l) + '_{' + i + '} = ' + n(z))]));
-      out.sections.push(sec('grad', [k.g(l)], [tex('\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + i + j + '}} = \\delta' + ls(l) + '_{' + i + '}\\,' + aS(l - 1, j) + ' = ' + pn(r.bw.delta[l][i - 1]) + '\\cdot' + pn(aj) + ' = ' + n(g))]));
-      out.sections.push(sec('up', [k.u(l)], [tex('w' + ls(l) + '_{' + i + j + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(g) + ') = ' + n(r2.net.W[l - 1][i - 1][j - 1], 6))]));
+      out.sections.push(sec('grad', [k.g(l)], [Object.assign(tex('\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + i + j + '}} = \\delta' + ls(l) + '_{' + i + '}\\,' + aS(l - 1, j) + ' = ' + pn(r.bw.delta[l][i - 1]) + '\\cdot' + pn(aj) + ' = ' + n(g)), { c: ['partial', 'chain'] }, XP ? { more: XP.prod(r.bw.delta[l][i - 1], aj).more } : {})]));
+      out.sections.push(sec('up', [k.u(l)], [mo(tex('w' + ls(l) + '_{' + i + j + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(g) + ') = ' + n(r2.net.W[l - 1][i - 1][j - 1], 6)), () => XP.step(w, s.eta, g, r2.net.W[l - 1][i - 1][j - 1]))]));
       return out;
     }
     return null;
