@@ -800,8 +800,10 @@
     const r2 = it[t + 1];
     const net = r.net;
     const bw = r.bw;
-    const nt = (x, d = 4) => K.ntex(x, lang, d);
-    const pn = (x, d = 4) => K.pn(x, lang, d);
+    // малые числа — не меньше трёх значащих цифр: 0,000596, а не 0,0006 (иначе выкладки «не сходятся»)
+    const dg = (x, d) => (x && Math.abs(x) < 0.01 ? Math.max(d, Math.min(10, 3 - Math.floor(Math.log10(Math.abs(x))))) : d);
+    const nt = (x, d = 4) => K.ntex(x, lang, dg(x, d));
+    const pn = (x, d = 4) => K.pn(x, lang, dg(x, d));
     const V = (v, d = 4) => '\\begin{bmatrix}' + v.map((a) => nt(a, d)).join(' \\\\ ') + '\\end{bmatrix}';
     const M = (A, d = 4) => '\\begin{bmatrix}' + A.map((row) => row.map((a) => nt(a, d)).join(' & ')).join(' \\\\ ') + '\\end{bmatrix}';
     const Mraw = (A) => '\\begin{bmatrix}' + A.map((row) => row.join(' & ')).join(' \\\\ ') + '\\end{bmatrix}';
@@ -892,7 +894,7 @@
       const sq = ev.map((v) => pn(v) + '^{2}').join(' + ');
       const head = nL > 1 ? '\\tfrac12\\sum_i(\\hat y_i - y_i)^{2} = \\tfrac12\\bigl(' + sq + '\\bigr)' : '\\tfrac12(\\hat y - y)^{2} = \\tfrac12\\cdot ' + sq;
       bItems.push(item(X.loss, [lk], [
-        mo(m(N.LT(t) + ' = ' + head + ' = \\tfrac12\\cdot ' + nt(seq(ev.map((v) => v * v))) + ' = ' + nt(r.L, 5)), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(s.y[i]) + ')^{2} = ' + nt((v - s.y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, s.y[i], 5) })).concat(nL > 1 ? [{ tex: '\\tfrac12\\cdot ' + XP.plus(ev.map((v) => v * v)) + ' = ' + nt(r.L, 5), c: ['sum', 'mse'] }] : [])),
+        mo(m(N.LT(t) + ' = ' + head + ' = \\tfrac12\\cdot ' + nt(seq(ev.map((v) => v * v))) + ' = ' + nt(r.L, 5)), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(s.y[i]) + ')^{2} = ' + nt((v - s.y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, s.y[i], 5) })).concat(nL > 1 ? [{ tex: '\\tfrac12\\bigl(' + XP.plus(ev.map((v) => v * v)) + '\\bigr) = ' + nt(r.L, 5), c: ['sum', 'mse'] }] : [])),
       ], { phase: 'fw', layer: Ln }));
     } else if (s.loss === 'bce') {
       const terms = yh.map((a, i) => (s.y[i] ? nt(s.y[i]) + '\\ln ' + nt(a) : '') + (1 - s.y[i] ? (s.y[i] ? ' + ' : '') + nt(1 - s.y[i]) + '\\ln(1 - ' + nt(a) + ')' : '')).join(' + ');
@@ -981,13 +983,13 @@
       const gb = bw.db[l - 1];
       const b1 = r2.net.b[l - 1];
       dItems.push(item(X.upd(l), [uk], [
-        m(N.WV(l, t + 1) + ' = ' + N.WV(l, t) + ' + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W^{[' + l + ']}}\\Bigr) = ' + M(W0) + ' + (' + nt(-eta) + ')\\cdot ' + M(g)),
-        m('= ' + M(W0) + ' + ' + M(shift, 6) + ' = ' + M(W1, 6)),
-        m(N.bV(l, t + 1) + ' = ' + V(b0) + ' + (' + nt(-eta) + ')\\cdot ' + V(gb) + ' = ' + V(b0) + ' + ' + V(gb.map((v) => -eta * v), 6) + ' = ' + V(b1, 6)),
+        m(N.WV(l, t + 1) + ' = ' + N.WV(l, t) + ' + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W^{[' + l + ']}}\\Bigr) = ' + M(W0, 6) + ' + (' + nt(-eta) + ')\\cdot ' + M(g, 6)),
+        m('= ' + M(W0, 6) + ' + ' + M(shift, 6) + ' = ' + M(W1, 6)),
+        m(N.bV(l, t + 1) + ' = ' + V(b0, 6) + ' + (' + nt(-eta) + ')\\cdot ' + V(gb, 6) + ' = ' + V(b0, 6) + ' + ' + V(gb.map((v) => -eta * v), 6) + ' = ' + V(b1, 6)),
       ], { phase: 'up', layer: l, edges: 'in' }));
       const el = [];
-      W0.forEach((row, i) => row.forEach((w, j) => el.push(mo(e(N.WT(l, i + 1, j + 1, t + 1) + ' = ' + nt(w) + ' + (' + nt(-eta) + ')\\cdot ' + pn(g[i][j]) + ' = ' + nt(w) + (shift[i][j] < 0 ? ' - ' + nt(-shift[i][j], 6) : ' + ' + nt(shift[i][j], 6)) + ' = ' + nt(W1[i][j], 6)), () => XP.step(w, eta, g[i][j], W1[i][j])))));
-      b0.forEach((bv, i) => el.push(mo(e(N.bT(l, i + 1, t + 1) + ' = ' + nt(bv) + ' + (' + nt(-eta) + ')\\cdot ' + pn(gb[i]) + ' = ' + nt(bv) + (gb[i] > 0 ? ' - ' + nt(eta * gb[i], 6) : ' + ' + nt(-eta * gb[i], 6)) + ' = ' + nt(b1[i], 6)), () => XP.step(bv, eta, gb[i], b1[i]))));
+      W0.forEach((row, i) => row.forEach((w, j) => el.push(mo(e(N.WT(l, i + 1, j + 1, t + 1) + ' = ' + nt(w, 6) + ' + (' + nt(-eta) + ')\\cdot ' + pn(g[i][j], 6) + ' = ' + nt(w, 6) + (shift[i][j] < 0 ? ' - ' + nt(-shift[i][j], 6) : ' + ' + nt(shift[i][j], 6)) + ' = ' + nt(W1[i][j], 6)), () => XP.step(w, eta, g[i][j], W1[i][j])))));
+      b0.forEach((bv, i) => el.push(mo(e(N.bT(l, i + 1, t + 1) + ' = ' + nt(bv, 6) + ' + (' + nt(-eta) + ')\\cdot ' + pn(gb[i], 6) + ' = ' + nt(bv, 6) + (gb[i] > 0 ? ' - ' + nt(eta * gb[i], 6) : ' + ' + nt(-eta * gb[i], 6)) + ' = ' + nt(b1[i], 6)), () => XP.step(bv, eta, gb[i], b1[i]))));
       dItems.push(item(X.updE(l), [uk], el, { phase: 'up', layer: l, edges: 'in' }));
     }
     blocks.push({ key: 'D', title: X.D(nt(eta)), graph: 'up', items: dItems });

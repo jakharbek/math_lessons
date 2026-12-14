@@ -199,7 +199,8 @@
     const r = it[t];
     const r2 = it[t + 1];
     const k = keys(Ln, t);
-    const n = (v, d = 4) => K.ntex(v, lang, d);
+    const dg = (x, d) => (x && Math.abs(x) < 0.01 ? Math.max(d, Math.min(10, 3 - Math.floor(Math.log10(Math.abs(x))))) : d);
+    const n = (v, d = 4) => K.ntex(v, lang, dg(v, d));
     const pn = (v, d = 4) => (v < 0 ? '(' + n(v, d) + ')' : n(v, d));
     const vec = (v, d = 4) => '\\begin{bmatrix}' + v.map((a) => n(a, d)).join(' \\\\ ') + '\\end{bmatrix}';
     const mat = (M, d = 4) => '\\begin{bmatrix}' + M.map((row) => row.map((a) => n(a, d)).join(' & ')).join(' \\\\ ') + '\\end{bmatrix}';
@@ -315,9 +316,9 @@
       const rel = s.eta * fro(gW) / Math.max(1e-12, fro(W));
       out.sections.push(sec('up', [k.u(l)], [
         mo(tex('W' + ls(l) + '_{\\text{new}} = W' + ls(l) + ' + \\Bigl(-\\eta\\,\\frac{\\partial L}{\\partial W' + ls(l) + '}\\Bigr) = ' + mat(W2, 6)),
-          () => W.flatMap((rw, i) => rw.map((w, j) => ({ tex: 'w' + ls(l) + '_{' + (i + 1) + (j + 1) + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(gW[i][j]) + ') = ' + n(W2[i][j], 6), c: ['gdstep'], more: XP.step(w, s.eta, gW[i][j], W2[i][j]) })))),
+          () => W.flatMap((rw, i) => rw.map((w, j) => ({ tex: 'w' + ls(l) + '_{' + (i + 1) + (j + 1) + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(gW[i][j], 6) + ') = ' + n(W2[i][j], 6), c: ['gdstep'], more: XP.step(w, s.eta, gW[i][j], W2[i][j]) })))),
         mo(tex('\\mathbf b' + ls(l) + '_{\\text{new}} = \\mathbf b' + ls(l) + ' + (-\\eta\\,\\boldsymbol\\delta' + ls(l) + ') = ' + vec(r2.net.b[l - 1], 6)),
-          () => b.map((bv, i) => ({ tex: 'b' + ls(l) + '_{' + (i + 1) + '} = ' + n(bv, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(d[i]) + ') = ' + n(r2.net.b[l - 1][i], 6), c: ['gdstep'], more: XP.step(bv, s.eta, d[i], r2.net.b[l - 1][i]) }))),
+          () => b.map((bv, i) => ({ tex: 'b' + ls(l) + '_{' + (i + 1) + '} = ' + n(bv, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(d[i], 6) + ') = ' + n(r2.net.b[l - 1][i], 6), c: ['gdstep'], more: XP.step(bv, s.eta, d[i], r2.net.b[l - 1][i]) }))),
         txt(X.relStep), tex('\\frac{\\eta\\,\\|\\partial L/\\partial W' + ls(l) + '\\|_F}{\\|W' + ls(l) + '\\|_F} = ' + n(rel))]));
       return out;
     }
@@ -364,9 +365,9 @@
           () => [Object.assign(XP.prod(di, prev[j]), { c: ['partial', 'chain'] })])),
         tex('\\frac{\\partial L}{\\partial b' + ls(l) + '_{' + i + '}} = \\delta' + ls(l) + '_{' + i + '} = ' + n(di))]));
       out.sections.push(sec('up', [k.u(l)], [
-        ...w.map((wj, j) => mo(tex('w' + ls(l) + '_{' + i + (j + 1) + '} = ' + n(wj, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(r.bw.dW[l - 1][i0][j]) + ') = ' + n(r2.net.W[l - 1][i0][j], 6)),
+        ...w.map((wj, j) => mo(tex('w' + ls(l) + '_{' + i + (j + 1) + '} = ' + n(wj, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(r.bw.dW[l - 1][i0][j], 6) + ') = ' + n(r2.net.W[l - 1][i0][j], 6)),
           () => XP.step(wj, s.eta, r.bw.dW[l - 1][i0][j], r2.net.W[l - 1][i0][j]))),
-        mo(tex('b' + ls(l) + '_{' + i + '} = ' + n(bi, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(di) + ') = ' + n(r2.net.b[l - 1][i0], 6)), () => XP.step(bi, s.eta, di, r2.net.b[l - 1][i0]))]));
+        mo(tex('b' + ls(l) + '_{' + i + '} = ' + n(bi, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(di, 6) + ') = ' + n(r2.net.b[l - 1][i0], 6)), () => XP.step(bi, s.eta, di, r2.net.b[l - 1][i0]))]));
       return out;
     }
 
@@ -448,7 +449,7 @@
         Object.assign(tex('w' + ls(l) + '_{' + i + j + '}\\,' + aS(l - 1, j) + ' = ' + pn(w) + '\\cdot' + pn(aj) + ' = ' + n(w * aj)), XP ? { more: XP.prod(w, aj).more } : {}),
         txt(X.share(pct(Math.abs(w * aj) / tot))), tex('z' + ls(l) + '_{' + i + '} = ' + n(z))]));
       out.sections.push(sec('grad', [k.g(l)], [Object.assign(tex('\\frac{\\partial L}{\\partial w' + ls(l) + '_{' + i + j + '}} = \\delta' + ls(l) + '_{' + i + '}\\,' + aS(l - 1, j) + ' = ' + pn(r.bw.delta[l][i - 1]) + '\\cdot' + pn(aj) + ' = ' + n(g)), { c: ['partial', 'chain'] }, XP ? { more: XP.prod(r.bw.delta[l][i - 1], aj).more } : {})]));
-      out.sections.push(sec('up', [k.u(l)], [mo(tex('w' + ls(l) + '_{' + i + j + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(g) + ') = ' + n(r2.net.W[l - 1][i - 1][j - 1], 6)), () => XP.step(w, s.eta, g, r2.net.W[l - 1][i - 1][j - 1]))]));
+      out.sections.push(sec('up', [k.u(l)], [mo(tex('w' + ls(l) + '_{' + i + j + '} = ' + n(w, 6) + ' + (-' + n(s.eta, 6) + '\\cdot' + pn(g, 6) + ') = ' + n(r2.net.W[l - 1][i - 1][j - 1], 6)), () => XP.step(w, s.eta, g, r2.net.W[l - 1][i - 1][j - 1]))]));
       return out;
     }
     return null;

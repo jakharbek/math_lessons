@@ -414,6 +414,15 @@
       G.plan(p, o.mode || 'guided', lang).forEach((s0) => plan.set(s0.key, s0));
       const st = G.stOf(p);
       const open = (k) => !plan.has(k) || !!st.ok[k] || !!(st.seen && st.seen[k]);
+      // величины в формулах кликабельны: карточка «что это, откуда, из чего, где дальше» (MC.nnSym)
+      const sym = MC.nnSym ? {
+        p, t, lang, K: G.KIT, isOpen: open,
+        reveal: o.reveal ? (keys) => { o.reveal(keys); render(sel, t, onClose); } : null,
+        stepTitle: (k) => (plan.get(k) || {}).title || k,
+        ask: o.ask,
+      } : null;
+      const sTex = (src) => (sym ? MC.nnSym.tex(src, true, sym) : tex(src));
+      const sRich = (tag, cls, text) => (sym ? MC.nnSym.rich(tag, cls, text, sym) : rich(tag, cls, text));
       const shutAll = [];
       const secs = D.sections.map((sc) => {
         const shut = sc.steps.filter((k) => !open(k));
@@ -429,7 +438,8 @@
         close);
       const chips = H('div', { class: 'nn-insp-chips' }, D.chips.map(([lb, tx]) => {
         const c = H('span', { class: 'nn-chip' }, H('span', { class: 'nn-chip-l' }, lb), H('span', { class: 'nn-chip-v' }));
-        MC.math.set(c.lastChild, tx, false);
+        if (sym) MC.nnSym.renderInto(c.lastChild, tx, false, sym);
+        else MC.math.set(c.lastChild, tx, false);
         return c;
       }));
       const ask = MC.ui.button(X.ask, { small: true, icon: 'chat' });
@@ -455,18 +465,19 @@
         } else {
           for (const l of sc.lines) {
             if (l.tex || l.text) {
-              const e0 = l.tex ? tex(l.tex) : rich('p', 'nn-item-txt', l.text);
+              const e0 = l.tex ? sTex(l.tex) : sRich('p', 'nn-item-txt', l.text);
               inner.append(e0);
               // «Подробнее»: поэлементные выкладки, обозначения и понятия — с раскрытием вглубь (MC.nnBase)
-              if (MC.nnBase) MC.nnBase.attach(e0, l, { lang, ask: o.ask });
+              if (MC.nnBase) MC.nnBase.attach(e0, l, { lang, ask: o.ask, sym });
             }
-            else if (l.note) inner.append(rich('div', 'nn-inote', l.note));
+            else if (l.note) inner.append(sRich('div', 'nn-inote', l.note));
             else if (l.table) {
               const tb = H('table', { class: 'data nn-itab' },
                 H('thead', null, H('tr', null, l.table.head.map((h0) => H('th', null, h0)))),
-                H('tbody', null, l.table.rows.map((rw) => H('tr', null, rw.map((c) => H('td', null, c))))));
+                H('tbody', null, l.table.rows.map((rw) => H('tr', null, rw.map((c) => (sym ? sRich('td', null, c) : H('td', null, c)))))));
               const wrap = H('div', { class: 'table-wrap' }, tb);
-              MC.math.render(wrap);
+              if (!sym) MC.math.render(wrap);
+              else wrap.querySelectorAll('thead').forEach((x) => MC.math.render(x));
               inner.append(wrap);
             } else if (l.plot) {
               l.plot.legend = X.legend;
@@ -478,7 +489,7 @@
         det.append(inner);
         body.append(det);
       }
-      el.replaceChildren(head, chips, tools, body);
+      el.replaceChildren(head, chips, tools, sym ? H('p', { class: 'nn-sym-hint' }, (MC.nnSym.TXT[lang] || MC.nnSym.TXT.ru).hint) : '', body);
       el.hidden = false;
     }
     return { el, render, refresh() { if (last) render(last.sel, last.t, last.onClose); } };

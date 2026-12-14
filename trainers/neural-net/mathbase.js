@@ -772,10 +772,12 @@
         return;
       }
       box = H('div', { class: 'nn-d-box' });
+      // в тренажёре величины в формулах кликабельны (MC.nnSym, ctx.sym — задача и итерация)
+      const S = ctx.sym && MC.nnSym ? MC.nnSym : null;
       if (more.length) {
         const list = H('div', { class: 'nn-d-steps' }, H('span', { class: 'tr-label' }, X.steps));
         for (const m of more) {
-          const e = m.tex ? texEl(m.tex) : rich('p', 'nn-item-txt', m.text || '');
+          const e = m.tex ? (S ? S.tex(m.tex, true, ctx.sym) : texEl(m.tex)) : S ? S.rich('p', 'nn-item-txt', m.text || '', ctx.sym) : rich('p', 'nn-item-txt', m.text || '');
           list.append(e);
           attach(e, m, Object.assign({}, ctx, { seenC: seenC.concat(ids), seenS: seenS.concat(syms.map((q) => q.tex)) }));
         }
@@ -785,7 +787,8 @@
         const dl = H('dl', { class: 'nn-d-syms' });
         for (const q of syms) {
           const dt = H('dt');
-          MC.math.set(dt, q.tex, false);
+          if (S) S.renderInto(dt, q.tex, false, ctx.sym);
+          else MC.math.set(dt, q.tex, false);
           dl.append(dt, rich('dd', null, q.text));
         }
         box.append(H('div', { class: 'nn-d-sec' }, H('span', { class: 'tr-label' }, X.syms), dl));
@@ -894,7 +897,8 @@
         const P = Math.exp(z);
         const Q = Math.exp(-z);
         return [
-          { tex: 'e^{z} = e^{' + nt(z) + '} = ' + nt(P) + ',\\quad e^{-z} = ' + nt(Q), c: ['exp'] },
+          { tex: 'e^{z} = e^{' + nt(z) + '} = ' + nt(P), c: ['exp'] },
+          { tex: 'e^{-z} = e^{' + nt(-z) + '} = ' + nt(Q), c: ['exp'] },
           { tex: '\\tanh z = \\frac{e^{z} - e^{-z}}{e^{z} + e^{-z}} = \\frac{' + nt(P - Q) + '}{' + nt(P + Q) + '} = ' + nt(a), c: ['tanh'] },
         ];
       }
