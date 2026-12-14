@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-trainer="neural-net">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: a neural network — Math, bone by bone</title>
+  <meta name="description" content="Practice for a fully connected (Dense) neural network: forward pass, error, backward pass, updating the weights and the check. Every number decoded in matrices and elementwise — on one sheet, by blocks or step by step. Your own network, problems from the AI, every number checked by the trainer.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/dense.js,../../../trainers/neural-net/bank.js,../../../trainers/neural-net/nn.js,../../../trainers/neural-net/views.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">A neural network</h1>
+  <p class="dek rise">Practice for a fully connected (Dense) network. You go through one whole training step: the forward pass $\mathbf z^{[l]} = W^{[l]}\mathbf a^{[l-1]} + \mathbf b^{[l]}$, the error, the backward pass $\boldsymbol\delta^{[l]} = \partial L/\partial \mathbf z^{[l]}$, updating all the weights at once and the check by a forward pass again. The trainer checks every number, and the “Full decoding” shows how it is derived, in matrices and elementwise — on one sheet, by blocks or step by step.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Ordering problems</h2>
+    <p>Choose the level. The request goes to the course AI tutor (Claude through claude-server on your computer); before sending it you can add wishes or rewrite it entirely. The trainer recomputes the numbers of every network it receives: a problem with a mistake will not reach you. Below is “Your own network”: you can set the architecture and the numbers yourself.</p>
+    <div id="nn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solving</h2>
+    <div id="nn-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: one training step of a fully connected network</h2>
+    <p>A network of $L$ layers: layer $l$ has a weight matrix $W^{[l]}$ of size $n_l \times n_{l-1}$ (row $i$ holds the input weights of neuron $i$), a bias $\mathbf b^{[l]}$ and an activation $\varphi^{[l]}$. The network input is $\mathbf a^{[0]} = \mathbf x$, the output is $\hat{\mathbf y} = \mathbf a^{[L]}$.</p>
+    <p><strong>A. Forward pass</strong> — layer by layer:</p>
+    <div class="eq nonum">$$\mathbf z^{[l]} = W^{[l]}\mathbf a^{[l-1]} + \mathbf b^{[l]}, \qquad \mathbf a^{[l]} = \varphi^{[l]}(\mathbf z^{[l]}), \qquad z^{[l]}_i = \sum_j w^{[l]}_{ij}\,a^{[l-1]}_j + b^{[l]}_i.$$</div>
+    <p><strong>B. Error</strong> — comparing the output with the correct answer $\mathbf y$ and the loss:</p>
+    <div class="eq nonum">$$L = \tfrac12\sum_i(\hat y_i - y_i)^2, \qquad L = -\bigl(y\ln\hat y + (1 - y)\ln(1 - \hat y)\bigr), \qquad L = -\sum_k y_k\ln\hat y_k.$$</div>
+    <p><strong>C. Backward pass</strong> — from the output to the input. The error of a layer is $\boldsymbol\delta^{[l]} = \partial L/\partial\mathbf z^{[l]}$; at the output it is $\frac{\partial L}{\partial \hat{\mathbf y}} \odot \varphi'(\mathbf z^{[L]})$, and for a linear output with the squared loss, a sigmoid with binary cross-entropy and softmax with cross-entropy it is just $\hat{\mathbf y} - \mathbf y$. Then:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial W^{[l]}} = \boldsymbol\delta^{[l]}\,(\mathbf a^{[l-1]})^{\mathsf T}, \qquad \frac{\partial L}{\partial \mathbf b^{[l]}} = \boldsymbol\delta^{[l]}, \qquad \boldsymbol\delta^{[l-1]} = (W^{[l]})^{\mathsf T}\boldsymbol\delta^{[l]} \odot \varphi'(\mathbf z^{[l-1]}).$$</div>
+    <p>The error goes back through the <em>old</em> weights $W^{[l]}$ — the ones the forward pass used. Elementwise: $\frac{\partial L}{\partial w^{[l]}_{ij}} = \delta^{[l]}_i\,a^{[l-1]}_j$ and $\delta^{[l-1]}_j = \varphi'(z^{[l-1]}_j)\sum_i w^{[l]}_{ij}\,\delta^{[l]}_i$.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Activation $\varphi(z)$</th><th>Derivative $\varphi'(z)$</th><th>What it does to the error</th></tr></thead>
+        <tbody>
+          <tr><td>linear: $z$</td><td>$1$</td><td>passes it unchanged</td></tr>
+          <tr><td>ReLU: $\max(0, z)$</td><td>$[z &gt; 0]$</td><td>passes it when $z &gt; 0$, otherwise cuts it off</td></tr>
+          <tr><td>sigmoid: $\sigma(z)$</td><td>$\sigma(z)\,(1 - \sigma(z)) = a(1 - a)$</td><td>multiplies by at most $0.25$</td></tr>
+          <tr><td>$\tanh z$</td><td>$1 - \tanh^2 z = 1 - a^2$</td><td>multiplies by at most $1$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. Update</strong> — all parameters at once, when all the gradients are found; a parameter gets a shift with its own sign:</p>
+    <div class="eq nonum">$$W^{[l]}_{\text{new}} = W^{[l]} + \Bigl(-\eta\,\frac{\partial L}{\partial W^{[l]}}\Bigr), \qquad \mathbf b^{[l]}_{\text{new}} = \mathbf b^{[l]} + \Bigl(-\eta\,\frac{\partial L}{\partial \mathbf b^{[l]}}\Bigr).$$</div>
+    <p><strong>E. Check</strong> — the same example once more by a forward pass, but with the new weights (unrounded). If $\eta$ is reasonable, the loss went down; if it went up, the step is too big.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are entered as on a calculator: <code>0.25</code>, <code>-1.5</code>, a fraction <code>1/6</code>, <code>2e-9</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. An answer is checked exactly or to the rounding you wrote, and in the next fields the trainer accepts a number computed from your rounded value.</p>
+    <p>Instead of a number you can write an expression in names. Above the fields of a step is the line “Names for the answer”: <code>x1</code>, <code>y1</code>, <code>eta</code>, weights <code>W1_12</code> for $w^{[1]}_{12}$, biases <code>b1_2</code>, values <code>z1_1</code>, <code>a1_1</code>, the loss <code>L</code>, errors <code>d2_1</code> for $\delta^{[2]}_1$, gradients <code>gW1_12</code> and <code>gb1_1</code>; quantities of the next training step carry its number: <code>W1_12_1</code>. Write <code>W1_11*x1 + W1_12*x2 + b1_1</code> or <code>W2_11 + (-eta*gW2_11)</code> — the trainer substitutes the numbers, shows the substitution and the result and checks it. The calculator icon in a field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>The architecture is a fully connected (Dense) network</strong>: 1 to 3 layers, up to 4 neurons in a layer, linear, ReLU, sigmoid, tanh activations and softmax at the output; squared loss and cross-entropy. Other architectures will appear next to it — the trainer is built so that each one plugs in as a separate module.</li>
+      <li><strong>The steps are as in a textbook:</strong> A — the forward pass through the layers, B — the error and the loss, C — the backward pass: the output error, the layer gradients, the error of the layer below, D — updating all the weights at once, E — a forward pass again with the new weights. In the “Step by step” mode you also find the intermediate numbers: $\hat y - y$, the sum $\sum_i w_{ij}\delta_i$, $\varphi'(z)$.</li>
+      <li><strong>The full decoding</strong> under the steps shows the whole training step: numbered items, each with a formula, in matrices and elementwise, the numbers substituted. The view is “Whole sheet”, “By blocks” (A–E) or “Item by item” (← →, the figure highlights the layer, the neuron and the edges of the item). Items of steps you have not solved yet are closed: you can show them, but the step becomes peeked.</li>
+      <li><strong>The network figure</strong> — neurons by layers, weights, gradients or new weights on the edges; tabs “Forward pass”, “Backward pass”, “Update”, “Check”. It shows only what you have already computed, the rest is “?”.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers.</strong> The AI sends a network and its answers; the trainer runs the forward and backward passes itself, compares them, checks the ReLU kink and overflow, and a problem with a mistake goes back for a fix or is dropped. “Your own network” — the architecture and the numbers are yours, the check is the same.</li>
+      <li><strong>Typical mistakes are recognized:</strong> a forgotten bias, $W\boldsymbol\delta$ instead of $W^{\mathsf T}\boldsymbol\delta$, the error passed through the new weights, a forgotten activation derivative, $\varphi'$ taken of $a$ instead of $z$, a step along the gradient instead of against it. Hints come in increasing detail, every field has help, a question to the tutor and the answer of that field alone.</li>
+      <li><strong>Training can go on</strong> with the “Create the next step” button: one more training step with the same blocks A–E; it does not affect the stars. The test mode, printing a series, a link to a series and a backup work as in the other trainers of the course.</li>
+      <li><strong>Without the AI server</strong> a built-in set of 15 checked problems of three levels works; among them is the 2–2–1 network from the example with the currency rate.</li>
+      <li>Problems and your work are stored only in your browser.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

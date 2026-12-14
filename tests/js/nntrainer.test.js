@@ -1,0 +1,208 @@
+// Тесты тренажёра «Нейронная сеть» (trainers/neural-net, архитектура Dense): движок против численной производной,
+// встроенный набор на трёх языках (решается эталоном и записью через имена в обоих режимах, потери падают),
+// пример со скриншотов (курс валюты), типичные ошибки, лист «Полная расшифровка» и рисунок сети, задачи от ИИ,
+// «Своя сеть», программа курса и страницы трёх языков; общий интерфейс app.js настраивается через MC.trainerConf.
+// node --test "tests/js/*.test.js"
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js']) require(path.join(ROOT, f));
+const MC = globalThis.MC;
+const G = MC.nnTrainer._pure;
+const A = MC.nnArch.dense;
+const LANGS = ['ru', 'en', 'uz'];
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const typed = (x) => {
+  const s = String(x);
+  if (!/e/i.test(s)) return s;
+  const [m, e] = s.split(/e/i);
+  return m + '*10^(' + Number(e) + ')';
+};
+const bank = (key, L = 'ru') => {
+  const p = G.bankProblems(L).find((x) => x.key === key);
+  assert.ok(p, 'нет задачи ' + key);
+  return Object.assign({}, p, { st: null });
+};
+function solveAll(p, mode = 'guided', L = 'ru', how = 'num') {
+  p.st = { in: {}, ok: {}, h: {}, w: 0 };
+  for (const s of G.plan(p, mode, L)) {
+    const a = {};
+    for (const f of s.fields) {
+      const e = how === 'expr' ? G.exprFor(p, s.key, f.key, mode) : null;
+      a[f.key] = e && e.src ? e.src : typed(f.value);
+    }
+    Object.assign(p.st.in, a);
+    const r = G.check(p, s.key, a, L, mode, p.st);
+    assert.ok(r.ok, p.key + ' ' + mode + ' ' + how + ' ' + s.key + ' (' + L + '): ' + JSON.stringify(r.fields));
+    p.st.ok[s.key] = 1;
+  }
+}
+
+test('движок: градиенты dW и db совпадают с центральной разностью у всех задач набора', () => {
+  for (const p of G.bankProblems('ru')) {
+    const s = p.dense;
+    const r = A.run(s, 0)[0];
+    const Lf = (W, b) => {
+      const f = A.forward({ W, b, acts: s.acts }, s.x);
+      return A.lossOf(s.loss, f.a[f.a.length - 1], s.y);
+    };
+    const h = 1e-6;
+    s.W.forEach((M, l) => M.forEach((row, i) => row.forEach((_, j) => {
+      const Wp = JSON.parse(JSON.stringify(s.W));
+      const Wm = JSON.parse(JSON.stringify(s.W));
+      Wp[l][i][j] += h;
+      Wm[l][i][j] -= h;
+      const num = (Lf(Wp, s.b) - Lf(Wm, s.b)) / (2 * h);
+      const g = r.bw.dW[l][i][j];
+      assert.ok(Math.abs(num - g) <= 1e-5 * Math.max(1, Math.abs(g)), p.key + ' dW' + (l + 1) + (i + 1) + (j + 1) + ': ' + g + ' / ' + num);
+    })));
+    s.b.forEach((v, l) => v.forEach((_, i) => {
+      const bp = JSON.parse(JSON.stringify(s.b));
+      const bm = JSON.parse(JSON.stringify(s.b));
+      bp[l][i] += h;
+      bm[l][i] -= h;
+      const num = (Lf(s.W, bp) - Lf(s.W, bm)) / (2 * h);
+      assert.ok(Math.abs(num - r.bw.db[l][i]) <= 1e-5 * Math.max(1, Math.abs(num)), p.key + ' db');
+    }));
+  }
+});
+
+test('набор: 15 задач трёх уровней на трёх языках, решаются эталоном и через имена в обоих режимах, потери падают', () => {
+  assert.equal(MC.nnBank.length, 15);
+  for (const L of LANGS) {
+    const ps = G.bankProblems(L);
+    assert.equal(ps.length, 15, L);
+    assert.deepEqual([...new Set(ps.map((p) => p.level))].sort(), [1, 2, 3]);
+    for (const p0 of ps) {
+      assert.ok(p0.title && p0.story && p0.idea, p0.key);
+      if (L !== 'ru') assert.doesNotMatch(p0.title + p0.story + p0.idea, /[а-яё]/i, p0.key + ' ' + L);
+      for (const mode of ['guided', 'free']) for (const how of L === 'ru' ? ['num', 'expr'] : ['num']) solveAll(Object.assign({}, p0), mode, L, how);
+      const it = A.run(p0.dense, p0.dense.steps + 1);
+      for (let t = 0; t < p0.dense.steps; t++) assert.ok(it[t + 1].L < it[t].L, p0.key + ': потери растут на шаге ' + t);
+    }
+  }
+});
+
+test('пример со скриншотов: сеть 2–2–1, курс за два дня, η = 2·10⁻⁹', () => {
+  const p = bank('nn-lin-211-rate');
+  const [r, r2] = A.run(p.dense, 1);
+  const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) <= e, a + ' ≠ ' + b);
+  near(r.fw.z[1][0], 2411.747);
+  near(r.fw.z[1][1], 12087.768);
+  near(r.fw.a[2][0], -4355.6111);
+  near(r.fw.a[2][0] - p.dense.y[0], -16477.0111);
+  near(r2.net.W[0][0][0], 0.7788, 1e-4);
+  near(r2.net.W[1][0][0], 0.7795, 1e-4);
+  near(r2.fw.a[2][0] - p.dense.y[0], -5721.103, 1e-2);
+  assert.ok(r.L / r2.L > 8.2 && r.L / r2.L < 8.4);
+});
+
+test('типичные ошибки: забытый сдвиг и шаг по градиенту узнаются', () => {
+  const p = G.bankProblems('ru').map((q) => Object.assign({}, q, { st: null })).find((q) => q.dense.b[0][0] !== 0 && q.dense.sizes[0] === 2 && Math.abs(q.dense.b[0][0]) >= 0.1);
+  assert.ok(p);
+  p.st = { in: {}, ok: {}, h: {}, w: 0 };
+  const pl = G.plan(p, 'guided', 'ru');
+  const f1 = pl[0];
+  const a = {};
+  for (const f of f1.fields) a[f.key] = typed(f.value);
+  const zk = f1.fields[0].key;
+  a[zk] = (f1.fields[0].value - p.dense.b[0][0]).toFixed(4);
+  const r = G.check(p, f1.key, a, 'ru', 'guided', p.st).fields[zk];
+  assert.ok(!['correct', 'approx'].includes(r.status), p.key + ': ' + JSON.stringify(r));
+  assert.ok(r.msg && r.msg.length > 10);
+  // шаг по градиенту, а не против него: w + η·g
+  for (const s of pl) {
+    if (s.key.startsWith('u')) break;
+    for (const f of s.fields) p.st.in[f.key] = typed(f.value);
+    p.st.ok[s.key] = 1;
+  }
+  const u = pl.find((s) => s.key.startsWith('u'));
+  const b2 = {};
+  for (const f of u.fields) b2[f.key] = typed(f.value);
+  const k = u.fields[0].key;
+  const D = G.data(p);
+  const w0 = D.given.find((g) => g.name === k.replace(/_1$/, '')).value;
+  b2[k] = String(w0 + (w0 - u.fields[0].value));
+  const r2 = G.check(p, u.key, b2, 'ru', 'guided', p.st).fields[k];
+  assert.ok(!['correct', 'approx'].includes(r2.status), JSON.stringify(r2));
+});
+
+test('лист «Полная расшифровка»: блоки A–E, у каждого пункта формулы и шаги ленты; рисунок для всех фаз', () => {
+  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+    const p = Object.assign({}, p0, { st: null });
+    G.stOf(p);
+    const keys = new Set(G.plan(p, 'guided', L).map((s) => s.key));
+    for (let t = 0; t < Math.max(1, G.updatesOf(p)); t++) {
+      const sh = A.sheet(p, L, t, G.KIT);
+      assert.deepEqual(sh.blocks.map((b) => b.key), ['A', 'B', 'C', 'D', 'E'], p.key);
+      for (const b of sh.blocks) for (const it of b.items) {
+        assert.ok(it.lines.length && it.lines.every((l) => typeof l.tex === 'string' && l.tex && ['m', 'e'].includes(l.form)), p.key + ' ' + it.title);
+        for (const k of it.steps) if (t < G.updatesOf(p) || !/_\d+$/.test(k)) assert.ok(keys.has(k) || /^(f\d|loss)_/.test(k), p.key + ': шаг ' + k);
+        if (L !== 'ru') assert.doesNotMatch(it.title + it.lines.map((l) => l.tex).join(' '), /[а-яё]/i, p.key + ' ' + L);
+      }
+      for (const ph of ['fw', 'bw', 'up', 're']) {
+        const g = A.graph(p, t, ph, G.KIT, L);
+        assert.equal(g.cols.length, p.dense.sizes.length);
+        assert.equal(g.edges.length, p.dense.W.reduce((s, M) => s + M.length * M[0].length, 0));
+      }
+    }
+  }
+});
+
+test('задачи от ИИ: схема, проверка ответов модели, отказ от неподходящей сети', () => {
+  const good = JSON.parse(JSON.stringify(MC.nnBank[0]));
+  const ok = G.validate(good, 'ru');
+  assert.ok(ok.ok, JSON.stringify(ok.errors));
+  const bad = JSON.parse(JSON.stringify(good));
+  bad.dense.acts = ['relu', 'softmax'];
+  assert.equal(G.validate(bad, 'ru').ok, false);
+  const big = JSON.parse(JSON.stringify(good));
+  big.dense.sizes = [4, 4, 4, 4];
+  assert.equal(G.validate(big, 'ru').ok, false);
+  assert.ok(G.SCHEMA && JSON.stringify(G.SCHEMA).includes('dense'));
+  for (const L of LANGS) assert.ok(G.SYSTEM[L] && G.STR[L].kinds.dense, L);
+});
+
+test('страницы, программа курса и тексты интерфейса на трёх языках', () => {
+  const tr = MC.course.trainer('neural-net');
+  assert.ok(tr);
+  assert.equal(tr.lesson, '8.3');
+  for (const L of ['en', 'uz']) assert.ok(tr.i18n.title[L] && !/[а-яё]/i.test(tr.i18n.title[L] + tr.i18n.summary[L]), L);
+  const files = { ru: 'trainers/neural-net/index.html', en: 'en/trainers/neural-net/index.html', uz: 'uz/trainers/neural-net/index.html' };
+  const shape = (html) => ({
+    ids: [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
+    rows: (html.match(/<tr>/g) || []).length,
+    math: (html.match(/\$/g) || []).length,
+  });
+  const ru = shape(read(files.ru));
+  for (const [L, f] of Object.entries(files)) {
+    assert.equal(MC.course.trainerHref('neural-net', '', L), f);
+    const html = read(f);
+    assert.deepEqual(shape(html), ru, L);
+    assert.ok(html.includes(' ' + MC.nnBank.length + ' '), f + ': число задач набора');
+    assert.match(html, /custom\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)backprop\/app\.js"/);
+    if (L !== 'ru') assert.ok(!/[а-яё]/i.test(html), L + ': кириллица');
+  }
+  // строки модулей страницы: те же ключи на трёх языках
+  const strOf = (file, name) => {
+    const src = read(file);
+    const a = src.indexOf('const ' + name + ' = {');
+    const b = src.indexOf('\n  };\n', a);
+    return new Function('MC', 'return ' + src.slice(a + ('const ' + name + ' = ').length, b + 4))(MC);
+  };
+  for (const [file, name] of [['trainers/neural-net/sheet.js', 'STR'], ['trainers/neural-net/custom.js', 'STR'], ['trainers/neural-net/custom.js', 'UI'], ['trainers/neural-net/views.js', 'TXT']]) {
+    const T = strOf(file, name);
+    for (const L of ['en', 'uz']) {
+      assert.deepEqual(Object.keys(T[L]).sort(), Object.keys(T.ru).sort(), file + ' ' + name + ' ' + L);
+      const flat = JSON.stringify(T[L]) + Object.values(T[L]).filter((v) => typeof v === 'function').map((f) => String(f(1, 2, 3))).join(' ');
+      assert.doesNotMatch(flat, /[а-яё]/i, file + ' ' + L);
+    }
+  }
+  // общий интерфейс: app.js берёт ядро, рисунок и разделы страницы из MC.trainerConf
+  const app = read('trainers/backprop/app.js');
+  for (const s of ['MC.trainerConf', 'CONF.cardExtra', 'CONF.orderExtra', "PFX + '-order'"]) assert.ok(app.includes(s), s);
+});

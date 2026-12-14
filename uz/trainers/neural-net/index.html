@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uz" data-trainer="neural-net">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: neyron tarmoq — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="To‘liq bog‘langan (Dense) neyron tarmoq mashqi: to‘g‘ri o‘tish, xatolik, teskari o‘tish, vaznlarni yangilash va tekshiruv. Har bir son matritsa va elementlab ochib beriladi — bitta varaqda, bloklar yoki qadamlar bo‘yicha. O‘z tarmog‘ingiz, AI masalalari, har bir sonni trenajyor tekshiradi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/dense.js,../../../trainers/neural-net/bank.js,../../../trainers/neural-net/nn.js,../../../trainers/neural-net/views.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Neyron tarmoq</h1>
+  <p class="dek rise">To‘liq bog‘langan (Dense) tarmoq mashqi. Siz bitta o‘qitish qadamini to‘liq bosib o‘tasiz: to‘g‘ri o‘tish $\mathbf z^{[l]} = W^{[l]}\mathbf a^{[l-1]} + \mathbf b^{[l]}$, xatolik, teskari o‘tish $\boldsymbol\delta^{[l]} = \partial L/\partial \mathbf z^{[l]}$, barcha vaznlarni birdaniga yangilash va qayta to‘g‘ri o‘tish bilan tekshiruv. Har bir sonni trenajyor tekshiradi, «To‘liq ochib berish» esa uning chiqarilishini matritsa va elementlab ko‘rsatadi — bitta varaqda, bloklar yoki qadamlar bo‘yicha.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Darajani tanlang. So‘rov kursning AI ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin unga istaklar qo‘shish yoki uni butunlay qayta yozish mumkin. Kelgan har bir tarmoq sonlarini trenajyor o‘zi qayta hisoblaydi: xatoli masala sizgacha yetib kelmaydi. Pastda — «O‘z tarmog‘ingiz»: arxitektura va sonlarni o‘zingiz berishingiz mumkin.</p>
+    <div id="nn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="nn-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Eslatma: to‘liq bog‘langan tarmoqning bitta o‘qitish qadami</h2>
+    <p>$L$ qatlamli tarmoq: $l$-qatlamda $n_l \times n_{l-1}$ o‘lchamli $W^{[l]}$ vaznlar matritsasi ($i$-satr — $i$-neyron kirishlarining vaznlari), $\mathbf b^{[l]}$ siljish va $\varphi^{[l]}$ aktivatsiya bor. Tarmoq kirishi $\mathbf a^{[0]} = \mathbf x$, chiqishi $\hat{\mathbf y} = \mathbf a^{[L]}$.</p>
+    <p><strong>A. To‘g‘ri o‘tish</strong> — qatlamma-qatlam:</p>
+    <div class="eq nonum">$$\mathbf z^{[l]} = W^{[l]}\mathbf a^{[l-1]} + \mathbf b^{[l]}, \qquad \mathbf a^{[l]} = \varphi^{[l]}(\mathbf z^{[l]}), \qquad z^{[l]}_i = \sum_j w^{[l]}_{ij}\,a^{[l-1]}_j + b^{[l]}_i.$$</div>
+    <p><strong>B. Xatolik</strong> — chiqishni to‘g‘ri javob $\mathbf y$ bilan solishtirish va yo‘qotish:</p>
+    <div class="eq nonum">$$L = \tfrac12\sum_i(\hat y_i - y_i)^2, \qquad L = -\bigl(y\ln\hat y + (1 - y)\ln(1 - \hat y)\bigr), \qquad L = -\sum_k y_k\ln\hat y_k.$$</div>
+    <p><strong>C. Teskari o‘tish</strong> — chiqishdan kirishga. Qatlam xatosi $\boldsymbol\delta^{[l]} = \partial L/\partial\mathbf z^{[l]}$; chiqishda u $\frac{\partial L}{\partial \hat{\mathbf y}} \odot \varphi'(\mathbf z^{[L]})$, kvadratik yo‘qotishli chiziqli chiqish, binar kross-entropiyali sigmoida va kross-entropiyali softmax uchun esa shunchaki $\hat{\mathbf y} - \mathbf y$. Keyin:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial W^{[l]}} = \boldsymbol\delta^{[l]}\,(\mathbf a^{[l-1]})^{\mathsf T}, \qquad \frac{\partial L}{\partial \mathbf b^{[l]}} = \boldsymbol\delta^{[l]}, \qquad \boldsymbol\delta^{[l-1]} = (W^{[l]})^{\mathsf T}\boldsymbol\delta^{[l]} \odot \varphi'(\mathbf z^{[l-1]}).$$</div>
+    <p>Xato <em>eski</em> $W^{[l]}$ vaznlar orqali — to‘g‘ri o‘tishda ishlatilganlari orqali — orqaga uzatiladi. Elementlab: $\frac{\partial L}{\partial w^{[l]}_{ij}} = \delta^{[l]}_i\,a^{[l-1]}_j$ va $\delta^{[l-1]}_j = \varphi'(z^{[l-1]}_j)\sum_i w^{[l]}_{ij}\,\delta^{[l]}_i$.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Aktivatsiya $\varphi(z)$</th><th>Hosila $\varphi'(z)$</th><th>Xato bilan nima qiladi</th></tr></thead>
+        <tbody>
+          <tr><td>chiziqli: $z$</td><td>$1$</td><td>o‘zgartirmasdan uzatadi</td></tr>
+          <tr><td>ReLU: $\max(0, z)$</td><td>$[z &gt; 0]$</td><td>$z &gt; 0$ bo‘lsa o‘tkazadi, aks holda so‘ndiradi</td></tr>
+          <tr><td>sigmoida: $\sigma(z)$</td><td>$\sigma(z)\,(1 - \sigma(z)) = a(1 - a)$</td><td>ko‘pi bilan $0{,}25$ ga ko‘paytiradi</td></tr>
+          <tr><td>$\tanh z$</td><td>$1 - \tanh^2 z = 1 - a^2$</td><td>ko‘pi bilan $1$ ga ko‘paytiradi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. Yangilash</strong> — barcha gradiyentlar topilgach, barcha parametrlar birdaniga; parametrga o‘z ishorasi bilan siljish qo‘shiladi:</p>
+    <div class="eq nonum">$$W^{[l]}_{\text{yangi}} = W^{[l]} + \Bigl(-\eta\,\frac{\partial L}{\partial W^{[l]}}\Bigr), \qquad \mathbf b^{[l]}_{\text{yangi}} = \mathbf b^{[l]} + \Bigl(-\eta\,\frac{\partial L}{\partial \mathbf b^{[l]}}\Bigr).$$</div>
+    <p><strong>E. Tekshiruv</strong> — xuddi shu namuna yana to‘g‘ri o‘tish bilan, lekin yangi vaznlar bilan (yaxlitlanmagan). Agar $\eta$ oqilona tanlangan bo‘lsa, yo‘qotish kamaygan; oshgan bo‘lsa — qadam juda katta.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, <code>2e-9</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. Javob aniq yoki siz yozgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda esa trenajyor sizning yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin. Qadam maydonlari ustida — «Javob uchun nomlar» qatori: <code>x1</code>, <code>y1</code>, <code>eta</code>, $w^{[1]}_{12}$ uchun vaznlar <code>W1_12</code>, siljishlar <code>b1_2</code>, qiymatlar <code>z1_1</code>, <code>a1_1</code>, yo‘qotish <code>L</code>, $\delta^{[2]}_1$ uchun xatolar <code>d2_1</code>, gradiyentlar <code>gW1_12</code> va <code>gb1_1</code>; keyingi o‘qitish qadamining kattaliklari uning raqami bilan: <code>W1_12_1</code>. <code>W1_11*x1 + W1_12*x2 + b1_1</code> yoki <code>W2_11 + (-eta*gW2_11)</code> deb yozing — trenajyor sonlarni qo‘yadi, qo‘yilishi va natijani ko‘rsatadi va uni tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Trenajyor qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Arxitektura — to‘liq bog‘langan (Dense) tarmoq</strong>: 1 dan 3 gacha qatlam, qatlamda 4 tagacha neyron, aktivatsiyalar chiziqli, ReLU, sigmoida, tanh va chiqishda softmax; yo‘qotishlar — kvadratik va kross-entropiya. Boshqa arxitekturalar yonida paydo bo‘ladi — trenajyor har biri alohida modul sifatida ulanadigan qilib tuzilgan.</li>
+      <li><strong>Qadamlar — darslikdagidek:</strong> A — qatlamlar bo‘yicha to‘g‘ri o‘tish, B — xatolik va yo‘qotish, C — teskari o‘tish: chiqish xatosi, qatlam gradiyentlari, pastki qatlam xatosi, D — barcha vaznlarni birdaniga yangilash, E — yangi vaznlar bilan qayta to‘g‘ri o‘tish. «Batafsil» rejimida oraliq sonlarni ham topasiz: $\hat y - y$, $\sum_i w_{ij}\delta_i$ yig‘indi, $\varphi'(z)$.</li>
+      <li><strong>To‘liq ochib berish</strong> qadamlar ostida o‘qitish qadamini to‘liq ko‘rsatadi: raqamlangan bandlar, har birida — formula, matritsa va elementlab yozuv, sonlar qo‘yilgan. Ko‘rinish — «Butun varaq», «Bloklar bo‘yicha» (A–E) yoki «Qadamma-qadam» (← →, rasmda bandning qatlami, neyroni va qirralari ajratiladi). Siz hali yechmagan qadamlarning bandlari yopiq: ularni ko‘rsatish mumkin, lekin qadam ko‘rib olingan bo‘ladi.</li>
+      <li><strong>Tarmoq rasmi</strong> — qatlamlar bo‘yicha neyronlar, qirralarda vaznlar, gradiyentlar yoki yangi vaznlar; «To‘g‘ri o‘tish», «Teskari o‘tish», «Yangilash», «Tekshiruv» yorliqlari. Unda faqat siz hisoblagan narsa bor, qolgani — «?».</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa trenajyor hisoblaydi.</strong> AI tarmoq va o‘z javoblarini yuboradi; trenajyor to‘g‘ri va teskari o‘tishni o‘zi bajaradi, ularni solishtiradi, ReLU sinishi va to‘lib ketishni tekshiradi, xatoli masala tuzatishga qaytadi yoki tashlab yuboriladi. «O‘z tarmog‘ingiz» — arxitektura va sonlar sizniki, tekshiruv o‘sha.</li>
+      <li><strong>Tipik xatolar taniladi:</strong> siljish unutilgan, $W^{\mathsf T}\boldsymbol\delta$ o‘rniga $W\boldsymbol\delta$, xato yangi vaznlar orqali uzatilgan, aktivatsiya hosilasi unutilgan, $\varphi'$ $z$ dan emas, $a$ dan olingan, qadam gradiyentga qarshi emas, u bo‘ylab. Maslahatlar — ortib boruvchi, har bir maydonda — ma’lumotnoma, ustozga savol va faqat shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi: o‘sha A–E bloklari bilan yana bitta o‘qitish qadami; yulduzlarga ta’sir qilmaydi. Nazorat ishi, seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI serversiz</strong> uch darajali 15 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi; ular orasida valyuta kursi misolidagi 2–2–1 tarmoq bor.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
