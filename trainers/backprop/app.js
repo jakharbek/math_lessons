@@ -17,12 +17,20 @@
   const MC = root.MC;
   const doc = root.document;
   const H = (...a) => MC.h(...a);
-  const G = MC.bpTrainer._pure;
+  // Другой тренажёр на том же интерфейсе (например, «Нейронная сеть») задаёт MC.trainerConf до этого скрипта:
+  // core — ядро MC.bpTrainer.make(…), views — рисунок, store — ключ хранения, host — приставка id разделов страницы,
+  // lessons — уроки в шапке, ui — свои строки по языкам, file — начало имени файла копии,
+  // cardExtra(p, ctx) → {el, update(key), destroy()} — блок под шагами задачи, orderExtra(ctx) → элемент под заказом.
+  const CONF = MC.trainerConf || {};
+  const G = CONF.core || MC.bpTrainer._pure;
+  const VIEWS = () => CONF.views || MC.bpViews;
+  const PFX = CONF.host || 'bp';
+  const LESSONS = CONF.lessons || ['8.1', '8.2', '8.3', '8.4'];
   const icon = (n) => MC.ui.icon(n);
   const lang = MC.lang || 'ru';
   const ID = G.ID;
   const MAX_PROBLEMS = 40;
-  const STORE_KEY = 'bp-trainer' + (lang === 'ru' ? '' : ':' + lang);
+  const STORE_KEY = (CONF.store || 'bp-trainer') + (lang === 'ru' ? '' : ':' + lang);
   const LEVELS = [1, 2, 3];
   const COUNTS = [1, 2, 3, 4, 5];
 
@@ -362,6 +370,10 @@
     },
   };
   const T = Object.assign({}, UI[lang] || UI.ru, UI2[lang] || UI2.ru, UI3[lang] || UI3.ru, UI4[lang] || UI4.ru);
+  if (CONF.ui) {
+    const own = CONF.ui[lang] || CONF.ui.ru || {};
+    for (const k of Object.keys(own)) T[k] = k === 'pr' ? Object.assign({}, T.pr, own.pr) : own[k];
+  }
   const L = G.STR[lang] || G.STR.ru;
   const DEC = lang === 'en' ? '.' : ',';
 
@@ -545,7 +557,7 @@
     const r = MC.page.rootPath();
     const hero = doc.querySelector('.trainer-hero');
     const link = (id) => H('a', { href: MC.course.href(id, r) }, id);
-    const kicker = H('span', { class: 'kicker rise' }, H('span', null, T.kicker), H('i', null, '·'), H('span', null, T.toLessons + ' ', link('8.1'), ', ', link('8.2'), ', ', link('8.3'), ', ', link('8.4')));
+    const kicker = H('span', { class: 'kicker rise' }, H('span', null, T.kicker), H('i', null, '·'), H('span', null, T.toLessons + ' ', ...LESSONS.flatMap((id, k) => (k ? [', ', link(id)] : [link(id)]))));
     hero.prepend(kicker);
     ui.stats = H('div', { class: 'tr-stats rise', 'aria-live': 'polite' });
     ui.goal = H('div', { class: 'tr-goal rise' });
@@ -592,7 +604,7 @@
       status.textContent = '';
       save(true);
       const blob = new Blob([JSON.stringify(G.backupData(store, lang))], { type: 'application/json' });
-      const a = H('a', { href: URL.createObjectURL(blob), download: 'backprop-' + G.dayKey() + '.json' });
+      const a = H('a', { href: URL.createObjectURL(blob), download: (CONF.file || 'backprop-') + G.dayKey() + '.json' });
       doc.body.append(a);
       a.click();
       a.remove();
@@ -639,7 +651,7 @@
     return b;
   }
   function orderBlock() {
-    const host = doc.getElementById('bp-order');
+    const host = doc.getElementById(PFX + '-order');
     const o = store.order;
     const row = (label, ...controls) => H('div', { class: 'tr-row' }, H('span', { class: 'tr-label' }, label), H('div', { class: 'tr-ctl' }, ...controls));
     const levels = H('div', { class: 'tr-levels', role: 'radiogroup', 'aria-label': T.lLevel });
@@ -759,6 +771,10 @@
       H('div', { class: 'tr-actions' }, ui.orderBtn, ui.bankBtn, ui.fold),
       H('div', { class: 'tr-meta' }, ui.server, ui.model, settings));
     host.append(ui.orderCard);
+    if (CONF.orderExtra) {
+      const ex = CONF.orderExtra({ lang, G, T, newId, mode: () => store.order.mode, add: (list) => addProblems(list.map((q) => Object.assign({}, q, { id: newId(), st: null })), { mode: store.order.mode }), message: showMessage });
+      if (ex) host.append(ex);
+    }
     renderWeak();
     MC.math.render(ui.orderCard);
     syncPrompt();
@@ -966,7 +982,7 @@
 
   /* ================================ лента задач ================================ */
   function solveBlock() {
-    const host = doc.getElementById('bp-solve');
+    const host = doc.getElementById(PFX + '-solve');
     ui.msg = H('div', { class: 'tr-msgbox', hidden: true });
     ui.strip = H('nav', { class: 'tr-strip', 'aria-label': T.problem('') });
     ui.list = H('div', { class: 'tr-list', hidden: true });
@@ -1113,9 +1129,28 @@
 
   /* ================================ карточка задачи ================================ */
   let views = null;
+  let extra = null;
+  /** Решён или показан шаг: рисунок и блок тренажёра (cardExtra) показывают его числа. */
+  function vizUpdate(key) {
+    if (views) views.update(key);
+    if (extra && extra.update) extra.update(key);
+  }
+  /** Блок тренажёра раскрыл ответы шагов (например, лист расшифровки): такие шаги — подсмотренные (минус звезда). */
+  function revealSteps(p, keys) {
+    const st = G.stOf(p);
+    st.seen = st.seen || {};
+    let n = 0;
+    for (const k of keys) if (!st.ok[k] && !st.seen[k]) { st.seen[k] = 1; n++; }
+    if (!n) return;
+    save();
+    renderStrip();
+    renderSteps();
+  }
   function renderSolve() {
     if (views) views.destroy();
     views = null;
+    if (extra && extra.destroy) extra.destroy();
+    extra = null;
     const p = cur();
     if (!p) {
       ui.card = null;
@@ -1200,13 +1235,21 @@
     const rm = H('button', { type: 'button', class: 'tr-link' }, icon('close'), T.remove);
     rm.addEventListener('click', () => removeProblem(p));
     const foot = H('footer', { class: 'gd-foot' }, [prev, next, askAll, H('span', { class: 'gd-keys' }, T.keysHint), keysB, rm].filter(Boolean));
-    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, layBar, body, foot);
+    if (CONF.cardExtra) {
+      try {
+        extra = CONF.cardExtra(p, { lang, mode: m, exam, G, reveal: (keys) => revealSteps(p, keys), ask: (text) => askTutor(text) });
+      } catch (e) {
+        extra = null;
+        if (root.console) root.console.error(e);
+      }
+    }
+    ui.card = H('article', { class: 'tr-problem gd-problem', 'data-kind': p.kind }, H('div', { class: 'tr-mini-wrap' }, pin.mini), head, title, story, stmt, modeBar, layBar, body, extra && extra.el ? extra.el : null, foot);
     ui.cardBox.replaceChildren(ui.card);
     pin.wire(ui.card, stmt, taskEl);
     MC.assistant.setTopic(p.id);
-    if (MC.bpViews && !exam) {
+    if (VIEWS() && !exam) {
       try {
-        views = MC.bpViews.mount(viz, p, { lang, mode: m });
+        views = VIEWS().mount(viz, p, { lang, mode: m });
       } catch (e) {
         views = null;
         if (root.console) root.console.error(e);
@@ -1671,7 +1714,7 @@
     save();
     renderStrip();
     renderSteps(step.key);
-    if (views) views.update(step.key);
+    vizUpdate(step.key);
   }
   /** Решить самому все показанные шаги задачи. */
   function retryShown(p) {
@@ -1688,7 +1731,7 @@
     save();
     renderStrip();
     renderSteps(steps[0].key);
-    if (views) views.update(steps[0].key);
+    vizUpdate(steps[0].key);
   }
 
   /** Цепочка равенств «a = b = c» — столбиком (aligned): длинная строка не уходит за край окна. */
@@ -1895,7 +1938,7 @@
     save();
     renderStrip();
     renderSteps(pr.next);
-    if (views) views.update(key);
+    vizUpdate(key);
   }
 
   /* ============================ шаги сверх условия ============================ */
@@ -1934,11 +1977,12 @@
   }
   /** Рисунок заново: путь стал длиннее или короче (масштаб берёт все точки задачи). */
   function remountViews(p, key) {
-    if (!ui.viz || !MC.bpViews) return;
+    if (extra && extra.update) extra.update(key);
+    if (!ui.viz || !VIEWS()) return;
     if (views) views.destroy();
     views = null;
     try {
-      views = MC.bpViews.mount(ui.viz, p, { lang, mode: modeOf(p) });
+      views = VIEWS().mount(ui.viz, p, { lang, mode: modeOf(p) });
     } catch (e) {
       views = null;
       if (root.console) root.console.error(e);

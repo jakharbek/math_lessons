@@ -2010,6 +2010,15 @@
         uz: 'Hisoblash grafi bo‘yicha to‘g‘ri va teskari o‘tish, neyronni o‘qitish, chiziqli qatlam va ikki qatlamli tarmoq gradiyentlari, gradiyentni tekshirish: masalalarni AI tuzadi, har bir sonni mashq tekshiradi, yechilganlar graf va sirtda ko‘rinadi.',
       },
     },
+    {
+      id: 'neural-net', folder: 'neural-net', lesson: '8.3', also: ['8.1'], mark: 'Σ',
+      title: { ru: 'Тренажёр: нейронная сеть', en: 'Practice: a neural network', uz: 'Mashq: neyron tarmoq' },
+      summary: {
+        ru: 'Полносвязная сеть (Dense) от входа до проверки: прямой проход, ошибка, обратный проход, обновление всех весов сразу и повторный прямой проход. Полная расшифровка каждого числа матрицами и поэлементно — на одном листе, по блокам или по шагам; свою сеть можно собрать самому.',
+        en: 'A fully connected (Dense) network from the input to the check: forward pass, error, backward pass, updating all the weights at once and a forward pass again. Every number decoded in matrices and elementwise — on one sheet, by blocks or step by step; you can build your own network.',
+        uz: 'To‘liq bog‘langan (Dense) tarmoq kirishdan tekshiruvgacha: to‘g‘ri o‘tish, xatolik, teskari o‘tish, barcha vaznlarni birdaniga yangilash va qayta to‘g‘ri o‘tish. Har bir son matritsa va elementlab ochib beriladi — bitta varaqda, bloklar yoki qadamlar bo‘yicha; o‘z tarmog‘ingizni tuzish mumkin.',
+      },
+    },
   ];
   const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
   const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));

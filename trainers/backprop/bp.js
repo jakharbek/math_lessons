@@ -26,10 +26,22 @@
 (function (root) {
   'use strict';
   const MC = root.MC || (root.MC = {});
-  const ID = 'backprop';
+  /*
+   * Ядро — фабрика make(CFG): каждый тренажёр на нём — свой экземпляр. Без CFG — тренажёр «Обратное
+   * распространение» (MC.bpTrainer._pure). CFG: id, kinds (форматы), arch — плагины-архитектуры {kind: plugin}
+   * (тренажёр «Нейронная сеть», MC.nnArch), tables — дополнения текстов по языкам, schema, system, req,
+   * defaultOrder, bank() — встроенный набор, shareTag, backupFormat. Плагин: build(p, D, U, K) — шаги ленты,
+   * statement, explain, howto, validate, raw, answers, more, summary, moreNote, tables (STR, WRONG, NUDGE, INTRO,
+   * HINT, FHELP, VERR, CAT_OF…). K — помощники ядра (Q, giv, ntex, ACTDEF…).
+   */
+  function make(CFG) {
+  CFG = CFG || {};
+  const EXT = CFG.arch || {};
+  const ext = (p) => (p && EXT[p.kind]) || null;
+  const ID = CFG.id || 'backprop';
   const E = () => MC.expr;
   const BP = () => MC.backprop;
-  const KINDS = ['graph', 'neuron', 'layer', 'mlp', 'gradcheck'];
+  const KINDS = CFG.kinds || ['graph', 'neuron', 'layer', 'mlp', 'gradcheck'];
   const MODES = ['guided', 'free'];
   const CAUSES = ['none', 'sign', 'path', 'local'];
   const ACTS = ['id', 'relu', 'sig', 'tanh'];
@@ -743,18 +755,19 @@
   /* --------------------------- данные задачи (с кэшем) --------------------------- */
   const CACHE = typeof WeakMap === 'function' ? new WeakMap() : null;
   /** Шагов обучения сверх условия («Создать следующий шаг»): st.more, 0…moreMax. */
-  const moreMax = (p) => (p && p.kind === 'mlp' ? 3 : 10);
-  const hasMore = (p) => !!p && (p.kind === 'neuron' || p.kind === 'mlp');
+  const moreMax = (p) => (ext(p) ? (ext(p).more ? ext(p).more.max(p) : 0) : p && p.kind === 'mlp' ? 3 : 10);
+  const hasMore = (p) => !!p && (ext(p) ? !!ext(p).more : p.kind === 'neuron' || p.kind === 'mlp');
   function moreOf(p) {
     if (!hasMore(p)) return 0;
     const v = Math.floor(Number(p.st && p.st.more) || 0);
     return Math.max(0, Math.min(moreMax(p), v));
   }
-  const updatesOf = (p) => (p.kind === 'neuron' ? p.neuron.steps : p.kind === 'mlp' ? p.mlp.steps : 0) + moreOf(p);
+  const updatesOf = (p) => (ext(p) ? (ext(p).more ? ext(p).more.steps(p) : 0) : p.kind === 'neuron' ? p.neuron.steps : p.kind === 'mlp' ? p.mlp.steps : 0) + moreOf(p);
   /** Можно ли добавить ещё шаг обучения: числа следующей итерации конечны и не огромны. */
   function canMore(p) {
     if (!hasMore(p) || moreOf(p) >= moreMax(p)) return false;
     const U = updatesOf(p) + 1;
+    if (ext(p)) return ext(p).more.can(p, U, KIT);
     if (p.kind === 'neuron') {
       const it = neuronRun(p.neuron, U)[U];
       return [it.w, it.b, it.z, it.L, it.d].every((v) => finite(v) && Math.abs(v) < 1e4);
@@ -769,7 +782,8 @@
     if (CACHE && CACHE.has(p) && CACHE.get(p).more === more) return CACHE.get(p);
     const D = { given: [], steps: [], more };
     try {
-      if (p.kind === 'graph') buildGraph(p, D);
+      if (ext(p)) ext(p).build(p, D, updatesOf(p), KIT);
+      else if (p.kind === 'graph') buildGraph(p, D);
       else if (p.kind === 'neuron') buildNeuron(p, D, updatesOf(p));
       else if (p.kind === 'layer') buildLayer(p, D);
       else if (p.kind === 'mlp') buildMlp(p, D, updatesOf(p));
@@ -839,6 +853,7 @@
   /* =================================================================================
    * Проверка ответа
    * ================================================================================= */
+  const REL_TOL = CFG.relTol != null ? CFG.relTol : 0.002;
   function decimals(src) {
     const m = String(src).replace(/\s/g, '').replace('−', '-').match(/^[-+]?\d*[.,](\d+)$/);
     return m ? m[1].length : -1;
@@ -855,7 +870,9 @@
     const dec = decimals(src);
     if (dec < 0 && literalDecimals(src) > 0) return Math.abs(x - y) <= 0.003 * Math.abs(y) ? 'approx' : false;
     const sig = String(src).replace(/[^0-9]/g, '').replace(/^0+/, '').length;
-    if (dec >= 0 && Math.abs(x - y) <= 0.002 * Math.abs(y)) return 'approx';
+    // относительный допуск (три значащие цифры); тренажёр с большими числами может его выключить (CFG.relTol = 0):
+    // иначе у 2411,747 «верным» оказалось бы и 2411,647 — число без сдвига b = 0,1
+    if (dec >= 0 && Math.abs(x - y) <= REL_TOL * Math.abs(y)) return 'approx';
     if (dec >= 0 && sig >= 2 && Math.abs(x - y) <= 0.5 * Math.pow(10, -dec) + 1e-12) return 'approx';
     return false;
   }
@@ -1399,6 +1416,7 @@
 
   /** Условие: {formula (TeX, выключная), short (строкой), task, extra: [строки]}. */
   function statement(p, lang = 'ru') {
+    if (ext(p)) return ext(p).statement(p, lang, KIT);
     const X = TXL(lang);
     const D = data(p);
     const extra = [];
@@ -1730,7 +1748,7 @@
       case 'check.rel': return X.rel(ntex(D.chk.r, lang, 5));
       case 'check.verdict': return p.check.bug === 'none' ? X.verdOk : X.verdBug;
       case 'check.diag': return X.diag(ntex(D.chk.gt, lang, 5), S(lang).causes[p.check.bug]);
-      default: return '';
+      default: return ext(p) && ext(p).explain ? ext(p).explain(p, s, lang, KIT) : '';
     }
   }
 
@@ -1766,6 +1784,7 @@
   };
   const HOWTO_LINK = { graph: ['8.1', 'backward'], neuron: ['8.1', 'bones'], layer: ['8.2', 'linear'], mlp: ['8.3', 'equations'], gradcheck: ['8.4', 'check'] };
   function howto(p, lang = 'ru') {
+    if (ext(p)) return ext(p).howto(p, lang, KIT);
     const H = HOWTO[lang] || HOWTO.ru;
     const [lesson, anchor] = HOWTO_LINK[p.kind];
     return { title: H.title, items: H[p.kind].slice(), lesson, anchor, link: H.link + ' ' + lesson };
@@ -1986,6 +2005,7 @@
       st: null,
     };
     const errors = [];
+    if (EXT[kind]) EXT[kind].validate(r, p, errors, lang, KIT);
     if (kind === 'graph' || kind === 'gradcheck') {
       const spec = readGraph(r.graph);
       errors.push(...graphErrors(spec, V));
@@ -2081,6 +2101,8 @@
     } else if (kind === 'mlp') {
       cmp('out', ans.out, D.it[0].L);
       cmp('grad', ans.grad, D.it[0].bw.db[0]);
+    } else if (EXT[kind] && EXT[kind].answers) {
+      EXT[kind].answers(D).forEach(([key, ref]) => cmp(key, ans[key], ref));
     }
     if (errors.length) return { ok: false, errors };
     if (!p.title) p.title = S(lang).kinds[kind];
@@ -2089,7 +2111,7 @@
 
   /** Встроенный набор на языке страницы: проверенные задачи. */
   function bankProblems(lang = 'ru') {
-    return (MC.bpBank || []).map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((x) => x.ok).map((x) => Object.assign(x.problem, { key: x.problem.key }));
+    return ((CFG.bank ? CFG.bank() : MC.bpBank) || []).map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((x) => x.ok).map((x) => Object.assign(x.problem, { key: x.problem.key }));
   }
   /** Сырая задача для повторной проверки (ссылка «Похожая», хранение). */
   function rawOf(p) {
@@ -2099,6 +2121,9 @@
     if (p.layer) o.layer = JSON.parse(JSON.stringify(p.layer));
     if (p.mlp) o.mlp = JSON.parse(JSON.stringify(p.mlp));
     if (p.check) o.check = Object.assign({}, p.check);
+    Object.keys(EXT).forEach((k) => {
+      if (p[k]) o[k] = JSON.parse(JSON.stringify(p[k]));
+    });
     return o;
   }
 
@@ -2158,7 +2183,7 @@
     const prev = data(Object.assign({}, p, { st: Object.assign({}, p.st, { more: n - 1 }) })).steps.filter((s) => s.extra).map((s) => s.key);
     return now.filter((k) => !prev.includes(k));
   }
-  const moreNote = (p, lang = 'ru') => (p.kind === 'mlp' && p.mlp.steps === 0 ? S(lang).moreNote0 : S(lang).moreNote(p.kind === 'neuron' ? p.neuron.steps : p.mlp.steps));
+  const moreNote = (p, lang = 'ru') => (ext(p) ? ext(p).moreNote(p, lang, KIT) : p.kind === 'mlp' && p.mlp.steps === 0 ? S(lang).moreNote0 : S(lang).moreNote(p.kind === 'neuron' ? p.neuron.steps : p.mlp.steps));
 
   /* =================================================================================
    * Заказ у ИИ: схема, системный промпт, запрос
@@ -2167,7 +2192,7 @@
   const nm = { type: 'number' };
   const arr = (items) => ({ type: 'array', items });
   const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
-  const SCHEMA = obj({
+  const SCHEMA = CFG.schema || obj({
     problems: arr(obj({
       kind: { type: 'string', enum: KINDS },
       level: { type: 'integer', enum: [1, 2, 3] },
@@ -2182,7 +2207,7 @@
       answers: obj({ out: nm, grad: arr(nm) }),
     })),
   });
-  const SYSTEM = {
+  const SYSTEM = CFG.system || {
     ru: [
       'Ты составляешь задачи для тренажёра «Обратное распространение ошибки» курса «Математика по косточкам» (уроки 8.1 «Вычислительный граф и обратный проход», 8.2 «Якобианы и векторное цепное правило», 8.3 «Обратное распространение в нейросети», 8.4 «Проверка градиента и устойчивость»). Отвечай только JSON по схеме.',
       'Форматы (kind):',
@@ -2223,7 +2248,7 @@
       'title — qisqa nom (60 belgigacha), story — 0–2 gapli kontekst, idea — bitta gap: masala nimaga o‘rgatadi. title, story va idea ga javoblarni yozma. Matndagi formulalar — $…$ ichida (TeX).',
     ].join('\n'),
   };
-  const REQ = {
+  const REQ = CFG.req || {
     ru: {
       head: (n) => 'Составь ' + n + ' ' + (n === 1 ? 'задачу' : n < 5 ? 'задачи' : 'задач') + ' для тренажёра «Обратное распространение ошибки».',
       level: (lv, d) => 'Уровень ' + lv + ': ' + d, kinds: 'Форматы (распредели задачи между ними): ', wishes: 'Пожелания ученика: ',
@@ -2240,7 +2265,7 @@
       similar: (s) => 'Shu masala tuzilishidagi, lekin boshqa sonli masala tuz: ', repair: (list) => 'Mashq masalalarda xatolar topdi:\n' + list + '\nShu masalalarni tuzat (qolganlarini o‘zgartirma) va barcha masalalarni xuddi shu formatda qaytadan yubor.',
     },
   };
-  const DEFAULT_ORDER = { level: 1, kinds: ['graph'], count: 3, wishes: '', custom: null };
+  const DEFAULT_ORDER = CFG.defaultOrder || { level: 1, kinds: ['graph'], count: 3, wishes: '', custom: null };
   function buildRequest(order, lang = 'ru', o = {}) {
     const R = REQ[lang] || REQ.ru;
     const L = S(lang);
@@ -2327,6 +2352,7 @@
   }
   /** Функция задачи для «Разобрать» в редакторе формулы: {lhs, expr, vars, point} или null (слой и сеть). */
   function calcInfo(p) {
+    if (ext(p)) return ext(p).calcInfo ? ext(p).calcInfo(p, KIT) : null;
     if (p.kind === 'graph' || p.kind === 'gradcheck') {
       const D = data(p);
       const vars = p.graph.inputs.map(([id]) => id);
@@ -2354,6 +2380,7 @@
     const T = SUMT[lang] || SUMT.ru;
     if (!D) return null;
     const ok = (p.st && p.st.ok) || {};
+    if (ext(p)) return ext(p).summary ? ext(p).summary(p, lang, KIT) : null;
     if (p.kind === 'graph' || p.kind === 'gradcheck') {
       return { head: [T.node, T.val, T.adj], rows: D.G.nodes.map((n) => ['$' + n.id + '$', '$' + ntex(n.val, lang, 4) + '$', '$' + ntex(n.adj, lang, 4) + '$']) };
     }
@@ -2592,7 +2619,7 @@
   };
   /** Серия → строка для адреса; mode — 'exam', если делились контрольной. */
   function encodeShare(list, mode) {
-    return toB64(JSON.stringify({ v: 1, t: 'bp', mode: mode === 'exam' ? 'exam' : 'train', problems: list.map(shareRaw) }));
+    return toB64(JSON.stringify({ v: 1, t: CFG.shareTag || 'bp', mode: mode === 'exam' ? 'exam' : 'train', problems: list.map(shareRaw) }));
   }
   /**
    * Строка из адреса → {mode, problems, skipped}. Содержимое ссылки — недоверенные данные: каждая задача заново
@@ -2626,7 +2653,7 @@
     return { mode: d.mode === 'exam' ? 'exam' : 'train', problems: out, skipped };
   }
 
-  const BACKUP_FORMAT = 'mc-bp-trainer-backup';
+  const BACKUP_FORMAT = CFG.backupFormat || 'mc-bp-trainer-backup';
   const BACKUP_MAX = 40;
   /** Тренировка → объект для файла: задачи (из набора — ключом, от ИИ — условием) с ходом решения, счёт, заказ, настройки. */
   function backupData(store, lang = 'ru', now = Date.now()) {
@@ -2688,6 +2715,31 @@
     return { problems, cur: problems.some((p) => p.id === d.cur) ? d.cur : problems.length ? problems[problems.length - 1].id : null, order: d.order, stats: d.stats, prefs: d.prefs, skipped, lang: typeof d.lang === 'string' ? d.lang : null };
   }
 
+  /* -------------------- плагины-архитектуры: тексты и помощники ядра -------------------- */
+  const KIT = { Q, giv, num, ntex, pn, plain, vtex, mtex, finite, sig, ACTDEF, S, near, pickL, clip, nums, obj, arr, str, nm };
+  /** Дополнить таблицу текстов: по языкам (ru/en/uz) — вглубь на один уровень объектов, иначе — по ключам. */
+  const mergeInto = (dst, src) => {
+    if (!dst || !src) return;
+    Object.keys(src).forEach((k) => {
+      const v = src[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) Object.assign(dst[k], v);
+      else dst[k] = v;
+    });
+  };
+  const TABLES = { STR, WRONG, NUDGE, INTRO, HINT, EXPL, HOWTO, FHELP, VERR, TX, CTX, CAT_OF, CAT_TEXT, SUMT };
+  const applyTables = (t) => Object.keys(t || {}).forEach((name) => {
+    const dst = TABLES[name];
+    const src = t[name];
+    if (!dst || !src) return;
+    if (name === 'CAT_OF') return Object.assign(dst, src);
+    Object.keys(src).forEach((lang) => {
+      if (!dst[lang]) dst[lang] = {};
+      mergeInto(dst[lang], src[lang]);
+    });
+  });
+  Object.values(EXT).forEach((x) => applyTables(x.tables));
+  applyTables(CFG.tables);
+
   const pure = {
     ID, KINDS, MODES, CAUSES, ACTS, GRAPH_OPS, STR, WRONG, NUDGE, HINT, INTRO, EXPL, HOWTO, FHELP, VERR, SYSTEM, SCHEMA, REQ, TX, CTXS, DEFAULT_ORDER, OPDEF, ACTDEF,
     num, ntex, plain, near, decimals, norm, exprOf, texOf, graphRun, neuronRun, layerRun, mlpRun, buggyAdj,
@@ -2698,7 +2750,11 @@
     buildRequest, messagesFor, parseJson, contextText, labelOf, calcInfo, summary,
     whyKey, CAT_OF, CATS, CAT_TEXT, catOf, needsReview, filterList, seriesSummary, dayKey, dayStreak, fmtDur,
     gradeExam, examFilled, solutionSteps, lineTex, encodeShare, decodeShare, backupData, restoreData, BACKUP_FORMAT,
+    KIT, EXT, CFG,
   };
+  return pure;
+  }
   MC.bpTrainer = MC.bpTrainer || {};
-  MC.bpTrainer._pure = pure;
+  MC.bpTrainer.make = make;
+  MC.bpTrainer._pure = make();
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -41,7 +41,7 @@
 ├── index.html                  # главная (ru): герой, «карта формулы», программа, «как устроен урок»; перенаправляет на en/ или uz/ по выбору языка
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (dense.js, bank.js, nn.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -72,7 +72,8 @@
 │                               #   часть VIII «Обратное распространение»: движок MC.backprop, числа уроков 8.1–8.4, проверка градиента (backprop.test.js),
 │                               #   урок 6.3 «Градиентный спуск: скорость сходимости и ускорение»: числа таблиц и теоремы 1–7 численно (lessons_gd.test.js),
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
-│                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js)
+│                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
+│                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, страницы (nntrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -598,6 +599,39 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   и ответы на отдельной странице), **резервная копия** (`backupData`/`restoreData`, формат `mc-bp-trainer-backup`; страница чистит
   данные `cleanSt`, `cleanStats`, `cleanPrefs`, `cleanOrder`).
 * Хранение — `mc:bp-trainer[:язык]`, вид рисунка — `mc:bp-view`. Проверка: `tests/js/bptrainer.test.js`, `node tools/qa.mjs --only backprop`.
+
+### Тренажёр «Нейронная сеть» (`trainers/neural-net/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `Σ`). Пока одна архитектура — полносвязная сеть **Dense**; другие
+(свёрточная, рекуррентная…) подключаются так же, отдельным плагином.
+
+* **Ядро — то же, что у тренажёра «Обратное распространение»:** `trainers/backprop/bp.js` — фабрика `MC.bpTrainer.make(CFG)`
+  (`MC.bpTrainer._pure = make()` — сам backprop). `CFG`: `id`, `kinds`, `arch` (плагины архитектур по `kind`), `tables` (строки,
+  подсказки, справка полей, ошибки — сливаются с таблицами ядра по языкам), `schema`, `system`, `req`, `defaultOrder`, `bank`,
+  `shareTag`, `backupFormat`, `relTol` (относительный допуск ответа; у сети 0 — числа большие, и 2411,647 не должно сойти за 2411,747).
+  Плагин даёт `build(p, D, U, KIT)` — ленту величин и шаги, `statement`, `explain`, `howto`, `summary`, `validate`, `answers`, `more`.
+  `nn.js` собирает `MC.nnTrainer._pure`, список архитектур — `ARCHS`.
+* **Dense** (`dense.js`, `MC.nnArch.dense`): `sizes` (1–3 слоя, до 4 нейронов, до 24 весов), `acts` (id, relu, sig, tanh; softmax —
+  только выход), `loss` (mse ½Σ, bce с сигмоидой, ce с softmax), `x`, `y`, `W`, `b`, `eta`, `steps` (0–2), подписи `labels`.
+  Движок `run(spec, U)`: прямой проход, потери, δ, градиенты, шаг θ + (−η g). Шаги ленты: `f<l>_<t>` (слой), `loss_<t>`, `o_<t>`
+  (δ выхода), `g<l>_<t>` (градиенты), `d<l>_<t>` (δ скрытого слоя через старые W), `u<l>_<t>` (обновление), затем `f…_<t+1>` и
+  `loss_<t+1>` — проверка. Имена: `W1_12`, `b1_1`, `z1_1`, `a1_1`, `d2_1`, `gW1_12`, `gb1_1`, следующий шаг — `_1`.
+* **Полная расшифровка** (`sheet(p, lang, t)` в плагине, интерфейс — `sheet.js`, `MC.nnSheet`): блоки A–E (прямой проход, ошибка,
+  обратный проход, обновление, проверка с новыми весами), пункты `{title, steps, lines: [{tex, form: m|e, text?}], hl}`; `text: true` —
+  строка-пояснение со вставками `$…$`. Вид — «Весь лист | По блокам | По шагам» (← →, рисунок выделяет `hl`), запись — «Матрицы и
+  поэлементно | Матрицы | Поэлементно», итерация t. Пункт нерешённого шага закрыт; «Показать пункт» / «Раскрыть всё» помечают шаг
+  `st.seen` (минус звезда). Настройки — `mc:nn-sheet`.
+* **Рисунок** (`views.js`, `MC.nnViews`): `graph(p, t, phase)` плагина → `netSvg` (кружки по слоям, числа на рёбрах; фазы fw, bw, up,
+  re; уже 520 px — сверху вниз); нерешённое — «?» (`keyOf`, `knownFn`). `mount` — вкладки фаз и итераций в карточке задачи.
+* **Интерфейс** — общий `trainers/backprop/app.js`, настройка — `MC.trainerConf` из `custom.js` (до app.js): `core`, `views`, `store`
+  (`mc:nn-trainer[:язык]`), `host` (id разделов `nn-order`, `nn-solve`), `lessons`, `ui` (свои строки), `file`, `cardExtra(p, ctx)` —
+  лист расшифровки под шагами (`{el, update(key), destroy()}`; `ctx.reveal(keys)`, `ctx.ask`), `orderExtra(ctx)` — «Своя сеть»
+  (`MC.nnCustom.panel`: архитектура, потери, η, шаги, числа x, y, W, b или «Случайные числа»; проверка — `validate`, как у задач ИИ).
+* **Набор** — `bank.js` (`MC.nnBank`, 15 задач; число названо на страницах), в нём сеть 2–2–1 с курсом валюты и η = 2·10⁻⁹.
+* Проверка: `tests/js/nntrainer.test.js`, `node tools/qa.mjs --only neural-net`; после правок `bp.js` или `app.js` — ещё
+  `bptrainer.test.js` и `qa.mjs --only backprop`.
+
+---
 
 ## 5. Команды
 
