@@ -1651,3 +1651,71 @@ test('подстановка точки по шагам: числа подста
     }
   }
 });
+
+test('подробный разбор «По этапам» и «С аргументами»: строится из цепочки, сходится с функцией, ответом и числами', () => {
+  const E = MC.expr;
+  const flat = (secs) => secs.flatMap((s) => [s.h].concat(s.items.map((it) => it.text || it.tex || (it.texs || []).join(' '))));
+  let built = 0;
+  for (const L of LANGS) {
+    for (const p of T.bankProblems(L)) {
+      const views = isTot(p) ? p.parts.map((q, k) => T.partView(p, k)) : [p];
+      for (const v of views) {
+        const d = T.stagedOf(v, L);
+        const chain = T.chainPlan(v);
+        if (!chain) {
+          assert.equal(d, null, v.key + ': не цепочка — разбора нет');
+          continue;
+        }
+        assert.ok(d, v.key + ' ' + L + ': разбор строится');
+        built++;
+        const ranges = Object.fromEntries(v.vars.map((q) => [q.name, [q.min, q.max]]));
+        // обратная сборка звеньев даёт исходную функцию, обратная замена — ответ
+        const f = E.compile(v.fn.expr, v.fn.args);
+        const back = E.compile(E.toText(d.compose), v.fn.args);
+        assert.ok(back.ok, v.key + ': звенья собираются в функцию');
+        const asm = E.compile(E.fromTeX(d.assembled.replace(/\\cdot/g, '*')), v.fn.args);
+        const ans = E.compile(v.answer.expr, v.fn.args);
+        let seen = 0;
+        for (const pt of E.samplePoints(ranges, 16, 7)) {
+          const a = f.eval(pt), b = back.eval(pt);
+          if (Number.isFinite(a) && Number.isFinite(b)) {
+            assert.ok(E.close(a, b, 1e-9), v.key + ': композиция в точке');
+            seen++;
+          }
+          if (asm.ok) {
+            const x = asm.eval(pt), y = ans.eval(pt);
+            if (Number.isFinite(x) && Number.isFinite(y)) assert.ok(E.close(x, y, 1e-7), v.key + ' ' + L + ': обратная замена = ответ');
+          }
+        }
+        assert.ok(seen > 3, v.key + ': точки');
+        // числа: произведение производных звеньев = ответ в той же точке; другие параметры — разностная производная
+        assert.ok(d.num, v.key + ' ' + L + ': числа');
+        assert.ok(E.close(d.num.value, d.num.answer, 1e-6), v.key + ' ' + L + ': произведение = ответ в точке');
+        assert.ok(Math.abs(d.num.answer) > 1e-9, v.key + ': точка, где производная не ноль');
+        if (v.kind === 'value') assert.ok(E.close(d.num.value, v.value, 1e-6), v.key + ': значение из условия');
+        for (const o of d.num.others) assert.ok(E.close(o.value, o.numeric, 1e-5), v.key + ': ∂/∂' + o.v);
+        // разделы: этапы 0–5 и ответ; второй вид — входы, звенья, цепное правило, пример, ответ
+        assert.equal(d.stages.length, 7, v.key + ': этапы');
+        assert.ok(d.args.length >= 5, v.key + ': вид с аргументами');
+        const text = flat(d.stages).concat(flat(d.args)).join('\n');
+        assert.ok(/underbrace/.test(flat(d.stages).join('')), v.key + ': фигурная скобка под заменой');
+        assert.ok(/xrightarrow/.test(text), v.key + ': схема вычисления');
+        assert.ok(!/undefined|NaN|null|Qmk/.test(text), v.key + ' ' + L + ': без пустых мест');
+        if (L !== 'ru') assert.ok(!/[а-яё]/i.test(text), v.key + ' ' + L + ': без кириллицы');
+        // фигурные скобки TeX сбалансированы
+        for (const t of text.split('\n')) {
+          let depth = 0;
+          for (const ch of t.replace(/\\[{}]/g, '')) {
+            if (ch === '{') depth++;
+            else if (ch === '}') depth--;
+            assert.ok(depth >= 0, v.key + ': скобки ' + t);
+          }
+          assert.equal(depth, 0, v.key + ': скобки ' + t);
+        }
+      }
+    }
+  }
+  assert.ok(built >= 3 * 40, 'разборов: ' + built);
+  assert.deepEqual(T.STAGED_VIEWS, ['brief', 'stages', 'args']);
+  for (const L of LANGS) for (const k of T.STAGED_VIEWS) assert.ok(T.STAGED[L].views[k] && T.STAGED[L].tips[k], L + ' ' + k);
+});
