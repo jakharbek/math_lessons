@@ -189,6 +189,9 @@
       selfTry: 'Решить самому', selfTryTitle: 'Убрать показанный ответ и решить этот шаг самостоятельно',
       selfNote: 'Ответ шага был показан. Уберите его и получите те же числа сами — звезда за показ уже снята, но решение останется вашим.',
       selfAll: 'Решить показанные шаги самому', peeked: 'подсмотрено',
+      solveAll: 'Решить все шаги', solveAllTitle: 'Вписать ответы во все шаги, которые ещё не решены. Решённые вами шаги останутся как есть.',
+      solveAllNote: (n) => 'Ответы впишутся в оставшиеся шаги (' + n + '), ваши решённые шаги останутся. Показанный ответ снимает звезду.',
+      solvedAll: (n) => 'Ответы вписаны в оставшиеся шаги (' + n + '). Разберите их, а решить заново сами можно кнопкой под итогом.',
       moreAdd: 'Создать следующий шаг', moreAddTitle: (n) => 'Добавить шаг обучения ' + n + ' и посчитать его самому',
       moreDel: 'Убрать последний', moreDelTitle: (n) => 'Убрать добавленный шаг обучения ' + n,
       moreNote: (T) => 'По условию — ' + T + '. Хотите идти дальше — создайте следующий шаг: он проверяется так же, а на звёзды не влияет.',
@@ -208,6 +211,9 @@
       selfTry: 'Solve it myself', selfTryTitle: 'Clear the shown answer and solve this step on your own',
       selfNote: 'This step’s answer was shown. Clear it and get the same numbers yourself — the star for showing is already gone, but the solution will be yours.',
       selfAll: 'Solve the shown steps myself', peeked: 'peeked',
+      solveAll: 'Solve all steps', solveAllTitle: 'Fill in the answers of every step that is not solved yet. The steps you solved stay as they are.',
+      solveAllNote: (n) => 'The answers go into the remaining steps (' + n + '); the steps you solved stay. A shown answer costs a star.',
+      solvedAll: (n) => 'Answers filled into the remaining steps (' + n + '). Study them; to solve them yourself, use the button below the result.',
       moreAdd: 'Create the next step', moreAddTitle: (n) => 'Add training step ' + n + ' and compute it yourself',
       moreDel: 'Remove the last one', moreDelTitle: (n) => 'Remove the added training step ' + n,
       moreNote: (T) => 'The problem asks for ' + T + '. Want to go further? Create the next step: it is checked the same way and does not affect the stars.',
@@ -227,6 +233,9 @@
       selfTry: 'O‘zim yechaman', selfTryTitle: 'Ko‘rsatilgan javobni olib tashlab, bu qadamni o‘zingiz yeching',
       selfNote: 'Bu qadam javobi ko‘rsatilgan edi. Uni olib tashlang va o‘sha sonlarni o‘zingiz toping — ko‘rsatish uchun yulduz allaqachon olingan, lekin yechim sizniki bo‘ladi.',
       selfAll: 'Ko‘rsatilgan qadamlarni o‘zim yechaman', peeked: 'ko‘rib olingan',
+      solveAll: 'Barcha qadamlarni yechish', solveAllTitle: 'Hali yechilmagan barcha qadamlarga javoblarni yozish. Siz yechgan qadamlar o‘zgarmaydi.',
+      solveAllNote: (n) => 'Javoblar qolgan qadamlarga (' + n + ' ta) yoziladi, siz yechgan qadamlar qoladi. Ko‘rsatilgan javob uchun yulduz olinadi.',
+      solvedAll: (n) => 'Javoblar qolgan qadamlarga (' + n + ' ta) yozildi. Ularni tahlil qiling, o‘zingiz qaytadan yechish uchun — natija ostidagi tugma.',
       moreAdd: 'Keyingi qadamni yaratish', moreAddTitle: (n) => n + '-o‘qitish qadamini qo‘shish va uni o‘zim hisoblash',
       moreDel: 'Oxirgisini olib tashlash', moreDelTitle: (n) => 'Qo‘shilgan ' + n + '-o‘qitish qadamini olib tashlash',
       moreNote: (T) => 'Shart bo‘yicha — ' + T + '. Davom etmoqchimisiz — keyingi qadamni yarating: u xuddi shunday tekshiriladi, yulduzlarga ta’sir qilmaydi.',
@@ -505,7 +514,7 @@
   root.addEventListener('pagehide', () => save(true));
 
   const ui = {};
-  const state = { busy: false, abort: null, online: null, forbidden: false, undo: null };
+  const state = { busy: false, abort: null, online: null, forbidden: false, undo: null, solveUndo: null };
   const cur = () => store.problems.find((p) => p.id === store.cur) || null;
   const curIndex = () => store.problems.findIndex((p) => p.id === store.cur);
   const mode = () => store.prefs.mode;
@@ -1037,7 +1046,14 @@
       link('book', T.print, T.printTitle, () => printSet(), 'tr-print-btn'),
       review, clear].filter(Boolean)));
     const on = ui.strip.querySelector('[aria-current="true"]');
-    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // текущая задача видна в ленте: прокручиваем только саму ленту по горизонтали — страница остаётся на месте
+    // (scrollIntoView прокрутил бы и страницу к ленте, уводя от шага, который ученик только что проверил)
+    const box = on && on.closest('.tr-pills');
+    if (box && box.scrollWidth > box.clientWidth) {
+      const l = on.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft;
+      if (l < box.scrollLeft) box.scrollLeft = l;
+      else if (l + on.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = l + on.offsetWidth - box.clientWidth;
+    }
     renderList();
   }
   /** Список всех задач: формат, уровень, статус, звёзды; фильтр — все, нерешённые, трудные. */
@@ -1220,7 +1236,9 @@
     ui.viz = viz;
     // контрольная: без памятки, рисунка и наставника; под шагами — сколько записано и «Завершить контрольную»
     ui.examBar = exam ? H('div', { class: 'bp-exam-bar' }) : null;
-    const work = H('div', { class: 'gd-work' }, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, T.examHelp) : howtoBox(p), ui.steps, ui.more, ui.examBar, ui.summary);
+    // «Решить все шаги»: ответы во все нерешённые шаги разом (не в контрольной)
+    ui.solveBar = exam ? null : H('div', { class: 'gd-solve-bar', hidden: true });
+    const work = H('div', { class: 'gd-work' }, exam ? H('p', { class: 'tr-note-small tr-exam-help' }, T.examHelp) : howtoBox(p), ui.solveBar, ui.steps, ui.more, ui.examBar, ui.summary);
     const body = H('div', { class: 'gd-body' + (exam ? ' exam' : '') }, exam ? null : viz, work);
     const askAll = exam ? null : MC.ui.button(T.ask, { small: true, icon: 'chat' });
     if (askAll) askAll.addEventListener('click', () => askTutor(T.askWhole));
@@ -1456,6 +1474,7 @@
       ui.summary.replaceChildren();
       renderExamBar(p);
     } else {
+      renderSolveBar(p);
       renderMore();
       renderSummary();
     }
@@ -1928,6 +1947,80 @@
     for (const f of step.fields) st.in[f.key] = G.answerText(p, f, lang);
     st.ok[step.key] = 2;
     afterStep(p, step.key);
+  }
+
+  /* ============================ «Решить все шаги» ============================ */
+  /** Шаги, которые ещё не решены и не показаны (вместе с добавленными шагами сверх условия). */
+  const openSteps = (p) => {
+    const st = G.stOf(p);
+    return G.plan(p, modeOf(p), lang).filter((s) => st.ok[s.key] !== 1 && st.ok[s.key] !== 2);
+  };
+  /**
+   * Полоса над шагами: кнопка «Решить все шаги» и что она сделает; сразу после нажатия — итог и «Отменить» (15 секунд)
+   * на том же месте, где была кнопка, — чтобы отмена была под рукой и на телефоне.
+   */
+  function renderSolveBar(p) {
+    const bar = ui.solveBar;
+    if (!bar) return;
+    const pend = state.solveUndo && state.solveUndo.id === p.id ? state.solveUndo : null;
+    if (pend) {
+      const undo = H('button', { type: 'button', class: 'tr-link tr-undo' }, icon('reset'), T.undo);
+      undo.addEventListener('click', () => pend.undo());
+      bar.hidden = false;
+      bar.replaceChildren(H('div', { class: 'tr-msg muted', role: 'status' }, icon('check'), mathText('span', null, T.solvedAll(pend.n)), undo));
+      return;
+    }
+    const left = openSteps(p).length;
+    bar.hidden = !left;
+    if (!left) return bar.replaceChildren();
+    const b = MC.ui.button(T.solveAll, { small: true, icon: 'book', title: T.solveAllTitle });
+    b.classList.add('gd-solve-all');
+    b.addEventListener('click', () => solveAllSteps(p));
+    bar.replaceChildren(b, H('small', { class: 'gd-solve-note' }, T.solveAllNote(left)));
+  }
+  /**
+   * Вписать эталон во все нерешённые шаги (как «Показать ответ» у каждого): шаги — «показаны» (ok = 2), звёзды и счёт —
+   * как при показе ответа (G.starsFor, countDone). Решённые учеником шаги не трогаются. «Отменить» возвращает и ход
+   * задачи, и счёт; «Решить показанные шаги самому» под итогом убирает показанные ответы.
+   */
+  function solveAllSteps(p) {
+    const steps = openSteps(p);
+    if (!steps.length || examOn(p)) return;
+    if (state.undo) state.undo();
+    const st = G.stOf(p);
+    const before = JSON.parse(JSON.stringify(p.st));
+    const stats = JSON.parse(JSON.stringify(store.stats));
+    for (const s of steps) {
+      for (const f of s.fields) st.in[f.key] = G.answerText(p, f, lang);
+      st.ok[s.key] = 2;
+    }
+    if (countDone(p)) renderStats();
+    let over = false;
+    const end = (undo) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      if (state.undo === fin) state.undo = null;
+      state.solveUndo = null;
+      if (undo) {
+        p.st = before;
+        store.stats = cleanStats(stats);
+        save();
+        renderStats();
+        renderStrip();
+        if (cur() === p) renderSolve();
+      } else if (cur() === p && ui.solveBar) renderSolveBar(p);
+    };
+    const fin = () => end(false);
+    const timer = setTimeout(fin, 15000);
+    state.undo = fin;
+    state.solveUndo = { id: p.id, n: steps.length, undo: () => end(true) };
+    save();
+    renderStrip();
+    renderSteps();
+    steps.forEach((s) => vizUpdate(s.key));
+    const btn = ui.solveBar && ui.solveBar.querySelector('.tr-undo');
+    if (btn) btn.focus({ preventScroll: true });
   }
 
   function afterStep(p, key) {
