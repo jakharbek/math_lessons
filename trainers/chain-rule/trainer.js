@@ -4811,6 +4811,513 @@
     return '\\begin{aligned}' + lines.join('\\\\[0.5em]') + '\\end{aligned}';
   }
 
+  /* =================================================================================
+   * Подробный разбор (виды решения «По этапам» и «С аргументами»). Строится только из цепочки тренажёра
+   * (chainPlan → chainAnswer, той же проверкой, что у ученика), без ИИ: замена изнутри наружу с фигурной скобкой под
+   * заменяемым выражением, производная каждого звена по своему входу, цепное правило снаружи внутрь, обратная замена,
+   * подстановка чисел (substSteps); второй вид — звенья как функции своих входов, вложение, схема вычисления, цепное
+   * правило с аргументами и подписями, числа и производная по другим параметрам.
+   * ================================================================================= */
+  const ruLinks = (n) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'простое звено' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'простых звена' : 'простых звеньев');
+  const STAGED = {
+    ru: {
+      label: 'Вид решения',
+      views: { brief: 'Обычный', stages: 'По этапам', args: 'С аргументами' },
+      tips: {
+        brief: 'Решение словами и «Решение в формулах»',
+        stages: 'Подробный разбор: замена изнутри наружу, производные звеньев, цепное правило снаружи внутрь, обратная замена и числа',
+        args: 'Подробный разбор: каждое звено — функция своего входа; вложение, схема вычисления, цепное правило с аргументами и числа',
+      },
+      none: 'Подробный разбор строится для примеров-цепочек. Здесь функция — не одна цепочка, поэтому показано обычное решение.',
+      s0: 'Этап 0. Исходная функция',
+      var1: (x) => 'Переменная — $' + x + '$: по ней берём производную.',
+      varsN: (all, x, oth) => 'Переменные: ' + all + '. Производную берём по $' + x + '$; остальные переменные (' + oth + ') на это время — постоянные.',
+      sigma: 'Здесь $\\sigma$ — сигмоида: $\\sigma(t) = \\dfrac{1}{1+e^{-t}}$.',
+      s1: 'Этап 1. Замена (присваивание), изнутри наружу',
+      step: (a, b) => 'Шаг ' + a + '.' + b + '.',
+      inner1: (e, u) => 'Самое внутреннее выражение — $' + e + '$. Обозначим его буквой $' + u + '$:',
+      innerK: (e, u) => 'Теперь самое внутреннее выражение — $' + e + '$. Обозначим его буквой $' + u + '$:',
+      put: (u, e) => 'Подставляем $' + u + '$ вместо $' + e + '$ в формулу:',
+      sum: (n) => 'Итог замены — ' + ruLinks(n) + ' вместо одной сложной формулы:',
+      deps: 'Цепочка зависимостей:',
+      s2: 'Этап 2. Производная каждого звена по его входу',
+      link: (o, e, i) => 'Звено $' + o + ' = ' + e + '$, вход $' + i + '$.',
+      s3: 'Этап 3. Цепное правило, снаружи внутрь',
+      s3a: 'Перемножаем производные звеньев, начиная с внешнего:',
+      s3b: (refs) => 'Подставляем результаты шагов ' + refs + ':',
+      refs: (n) => (n === 2 ? '2.1 и 2.2' : '2.1–2.' + n),
+      s4: 'Этап 4. Обратная замена',
+      back1: (u, e) => 'Возвращаем вместо букв то, что они обозначали. Сначала $' + u + ' = ' + e + '$:',
+      backK: (u, e) => 'Затем $' + u + ' = ' + e + '$:',
+      backDone: (v) => 'Теперь в ответе остались только исходные переменные: ' + v + '.',
+      simplify: 'Упрощаем:',
+      s5: 'Этап 5. Подстановка чисел',
+      s5at: (pt) => 'Этап 5. Подстановка чисел: $' + pt + '$',
+      pick: (pt) => 'Точки в условии нет — возьмём для примера удобную точку $' + pt + '$ и посмотрим, как работает формула.',
+      vals: 'Сначала значения звеньев, изнутри наружу:',
+      ders: 'Затем производные звеньев, снаружи внутрь:',
+      mult: 'Перемножаем:',
+      check: 'Проверка: та же точка, подставленная прямо в ответ, даёт то же число.',
+      answer: 'Ответ',
+      moral: 'Замену (этап 1) делают изнутри наружу, а производные перемножают (этап 3) снаружи внутрь.',
+      a0: 'Что является входом',
+      in1: (f, x) => '$' + f + '$ — функция одной переменной $' + x + '$: по ней и берём производную.',
+      inN: (f, all, x, oth) => '$' + f + '$ — функция переменных ' + all + '. Производную берём по $' + x + '$; остальные переменные (' + oth + ') входят в неё как постоянные.',
+      a1: 'Звенья, каждое со своим входом',
+      linkIn: (k, ins, o, last) => 'Звено ' + k + ' принимает ' + ins + ' и возвращает ' + (last ? 'значение функции' : 'число') + ' $' + o + '$:',
+      topName: (f, g) => 'Внешнее звено назовём $' + g + '$, чтобы не путать его с самой функцией $' + f + '$ исходных переменных.',
+      nest: 'Вся функция — это вложение одного звена в другое:',
+      scheme: 'Схема вычисления:',
+      a2: 'Цепное правило с аргументами',
+      a2a: 'Каждое звено дифференцируется по собственному входу:',
+      brace: (k, i) => '\\text{звено ' + k + ' по }' + i,
+      a2b: 'Производные звеньев:',
+      a2c: (list) => 'В производные внешних звеньев подставляются ' + list + ' — результаты внутренних звеньев. Поэтому сначала считают значения изнутри наружу.',
+      and: ' и ',
+      a3: (pt) => 'Пример: точка $' + pt + '$',
+      a3vals: 'Значения звеньев:',
+      a3so: (t) => 'Итак, $' + t + '$.',
+      a3ders: 'Производные звеньев в этих точках:',
+      a4: (b) => 'По параметру $' + b + '$',
+      a4a: (b) => 'Меняется только внутреннее звено — теперь его производная берётся по $' + b + '$:',
+      a4b: (b) => 'Внешние множители — те же, что и выше; другой только последний:',
+    },
+    en: {
+      label: 'Solution view',
+      views: { brief: 'Standard', stages: 'By stages', args: 'With arguments' },
+      tips: {
+        brief: 'The solution in words and the “Solution in formulas”',
+        stages: 'A detailed walkthrough: substitution from the inside out, the links’ derivatives, the chain rule from the outside in, back-substitution and numbers',
+        args: 'A detailed walkthrough: every link is a function of its own input; composition, the computation scheme, the chain rule with arguments and numbers',
+      },
+      none: 'The detailed walkthrough is built for chain examples. This function is not a single chain, so the standard solution is shown.',
+      s0: 'Stage 0. The original function',
+      var1: (x) => 'The variable is $' + x + '$: we differentiate with respect to it.',
+      varsN: (all, x, oth) => 'Variables: ' + all + '. We differentiate with respect to $' + x + '$; the other variables (' + oth + ') are held constant for now.',
+      sigma: 'Here $\\sigma$ is the sigmoid: $\\sigma(t) = \\dfrac{1}{1+e^{-t}}$.',
+      s1: 'Stage 1. Substitution (assignment), from the inside out',
+      step: (a, b) => 'Step ' + a + '.' + b + '.',
+      inner1: (e, u) => 'The innermost expression is $' + e + '$. Call it $' + u + '$:',
+      innerK: (e, u) => 'Now the innermost expression is $' + e + '$. Call it $' + u + '$:',
+      put: (u, e) => 'Put $' + u + '$ in place of $' + e + '$ in the formula:',
+      sum: (n) => 'The result of substitution: ' + n + ' simple links instead of one complicated formula:',
+      deps: 'The chain of dependencies:',
+      s2: 'Stage 2. The derivative of each link with respect to its input',
+      link: (o, e, i) => 'Link $' + o + ' = ' + e + '$, input $' + i + '$.',
+      s3: 'Stage 3. The chain rule, from the outside in',
+      s3a: 'Multiply the links’ derivatives, starting with the outer one:',
+      s3b: (refs) => 'Substitute the results of steps ' + refs + ':',
+      refs: (n) => (n === 2 ? '2.1 and 2.2' : '2.1–2.' + n),
+      s4: 'Stage 4. Back-substitution',
+      back1: (u, e) => 'Put back what the letters stand for. First $' + u + ' = ' + e + '$:',
+      backK: (u, e) => 'Then $' + u + ' = ' + e + '$:',
+      backDone: (v) => 'Now only the original variables are left in the answer: ' + v + '.',
+      simplify: 'Simplify:',
+      s5: 'Stage 5. Plugging in numbers',
+      s5at: (pt) => 'Stage 5. Plugging in numbers: $' + pt + '$',
+      pick: (pt) => 'The problem gives no point, so take a convenient one, $' + pt + '$, and watch the formula at work.',
+      vals: 'First the values of the links, from the inside out:',
+      ders: 'Then the links’ derivatives, from the outside in:',
+      mult: 'Multiply:',
+      check: 'Check: the same point plugged straight into the answer gives the same number.',
+      answer: 'Answer',
+      moral: 'Substitution (stage 1) goes from the inside out, while the derivatives are multiplied (stage 3) from the outside in.',
+      a0: 'What the inputs are',
+      in1: (f, x) => '$' + f + '$ is a function of one variable $' + x + '$: we differentiate with respect to it.',
+      inN: (f, all, x, oth) => '$' + f + '$ is a function of the variables ' + all + '. We differentiate with respect to $' + x + '$; the other variables (' + oth + ') enter it as constants.',
+      a1: 'The links, each with its own input',
+      linkIn: (k, ins, o, last) => 'Link ' + k + ' takes ' + ins + ' and returns ' + (last ? 'the value of the function' : 'a number') + ' $' + o + '$:',
+      topName: (f, g) => 'We call the outer link $' + g + '$ so as not to confuse it with the function $' + f + '$ of the original variables.',
+      nest: 'The whole function is one link nested in another:',
+      scheme: 'The computation scheme:',
+      a2: 'The chain rule with arguments',
+      a2a: 'Each link is differentiated with respect to its own input:',
+      brace: (k, i) => '\\text{link ' + k + ' by }' + i,
+      a2b: 'The links’ derivatives:',
+      a2c: (list) => 'The outer links’ derivatives take ' + list + ' — the results of the inner links. That is why the values are computed from the inside out first.',
+      and: ' and ',
+      a3: (pt) => 'Example: the point $' + pt + '$',
+      a3vals: 'The values of the links:',
+      a3so: (t) => 'So $' + t + '$.',
+      a3ders: 'The links’ derivatives at these points:',
+      a4: (b) => 'With respect to the parameter $' + b + '$',
+      a4a: (b) => 'Only the inner link changes — now its derivative is taken with respect to $' + b + '$:',
+      a4b: (b) => 'The outer factors are the same as above; only the last one differs:',
+    },
+    uz: {
+      label: 'Yechim ko‘rinishi',
+      views: { brief: 'Odatiy', stages: 'Bosqichma-bosqich', args: 'Argumentlar bilan' },
+      tips: {
+        brief: 'So‘zlardagi yechim va «Formulalardagi yechim»',
+        stages: 'Batafsil tahlil: ichkaridan tashqariga almashtirish, bo‘g‘inlar hosilalari, tashqaridan ichkariga zanjir qoidasi, teskari almashtirish va sonlar',
+        args: 'Batafsil tahlil: har bir bo‘g‘in o‘z kirishining funksiyasi; ichma-ich qo‘yish, hisoblash sxemasi, argumentli zanjir qoidasi va sonlar',
+      },
+      none: 'Batafsil tahlil zanjirli misollar uchun quriladi. Bu funksiya bitta zanjir emas, shuning uchun odatiy yechim ko‘rsatilgan.',
+      s0: '0-bosqich. Dastlabki funksiya',
+      var1: (x) => 'O‘zgaruvchi — $' + x + '$: hosilani shu bo‘yicha olamiz.',
+      varsN: (all, x, oth) => 'O‘zgaruvchilar: ' + all + '. Hosilani $' + x + '$ bo‘yicha olamiz; qolgan o‘zgaruvchilar (' + oth + ') bu paytda o‘zgarmas.',
+      sigma: 'Bu yerda $\\sigma$ — sigmoida: $\\sigma(t) = \\dfrac{1}{1+e^{-t}}$.',
+      s1: '1-bosqich. Almashtirish (belgilash), ichkaridan tashqariga',
+      step: (a, b) => a + '.' + b + '-qadam.',
+      inner1: (e, u) => 'Eng ichki ifoda — $' + e + '$. Uni $' + u + '$ harfi bilan belgilaymiz:',
+      innerK: (e, u) => 'Endi eng ichki ifoda — $' + e + '$. Uni $' + u + '$ harfi bilan belgilaymiz:',
+      put: (u, e) => 'Formulada $' + e + '$ o‘rniga $' + u + '$ ni qo‘yamiz:',
+      sum: (n) => 'Almashtirish natijasi — bitta murakkab formula o‘rniga ' + n + ' ta oddiy bo‘g‘in:',
+      deps: 'Bog‘liqliklar zanjiri:',
+      s2: '2-bosqich. Har bir bo‘g‘inning o‘z kirishi bo‘yicha hosilasi',
+      link: (o, e, i) => 'Bo‘g‘in $' + o + ' = ' + e + '$, kirishi $' + i + '$.',
+      s3: '3-bosqich. Zanjir qoidasi, tashqaridan ichkariga',
+      s3a: 'Bo‘g‘inlar hosilalarini tashqisidan boshlab ko‘paytiramiz:',
+      s3b: (refs) => refs + '-qadamlar natijalarini qo‘yamiz:',
+      refs: (n) => (n === 2 ? '2.1 va 2.2' : '2.1–2.' + n),
+      s4: '4-bosqich. Teskari almashtirish',
+      back1: (u, e) => 'Harflar o‘rniga ular nimani bildirgan bo‘lsa, o‘shani qaytaramiz. Avval $' + u + ' = ' + e + '$:',
+      backK: (u, e) => 'So‘ng $' + u + ' = ' + e + '$:',
+      backDone: (v) => 'Endi javobda faqat dastlabki o‘zgaruvchilar qoldi: ' + v + '.',
+      simplify: 'Soddalashtiramiz:',
+      s5: '5-bosqich. Sonlarni qo‘yish',
+      s5at: (pt) => '5-bosqich. Sonlarni qo‘yish: $' + pt + '$',
+      pick: (pt) => 'Shartda nuqta yo‘q — misol uchun qulay $' + pt + '$ nuqtani olamiz va formula qanday ishlashini ko‘ramiz.',
+      vals: 'Avval bo‘g‘inlar qiymatlari, ichkaridan tashqariga:',
+      ders: 'So‘ng bo‘g‘inlar hosilalari, tashqaridan ichkariga:',
+      mult: 'Ko‘paytiramiz:',
+      check: 'Tekshirish: o‘sha nuqtani to‘g‘ridan-to‘g‘ri javobga qo‘ysak, xuddi shu son chiqadi.',
+      answer: 'Javob',
+      moral: 'Almashtirish (1-bosqich) ichkaridan tashqariga, hosilalarni ko‘paytirish (3-bosqich) esa tashqaridan ichkariga bajariladi.',
+      a0: 'Kirish nima',
+      in1: (f, x) => '$' + f + '$ — bitta $' + x + '$ o‘zgaruvchining funksiyasi: hosilani shu bo‘yicha olamiz.',
+      inN: (f, all, x, oth) => '$' + f + '$ — ' + all + ' o‘zgaruvchilarning funksiyasi. Hosilani $' + x + '$ bo‘yicha olamiz; qolgan o‘zgaruvchilar (' + oth + ') unga o‘zgarmas sifatida kiradi.',
+      a1: 'Bo‘g‘inlar, har biri o‘z kirishi bilan',
+      linkIn: (k, ins, o, last) => k + '-bo‘g‘in ' + ins + ' ni qabul qiladi va ' + (last ? 'funksiya qiymati' : 'son') + ' $' + o + '$ ni qaytaradi:',
+      topName: (f, g) => 'Tashqi bo‘g‘inni dastlabki o‘zgaruvchilarning $' + f + '$ funksiyasi bilan adashtirmaslik uchun $' + g + '$ deb ataymiz.',
+      nest: 'Butun funksiya — bir bo‘g‘inning boshqasiga ichma-ich qo‘yilishi:',
+      scheme: 'Hisoblash sxemasi:',
+      a2: 'Argumentli zanjir qoidasi',
+      a2a: 'Har bir bo‘g‘in o‘z kirishi bo‘yicha differensiallanadi:',
+      brace: (k, i) => '\\text{' + k + '-bo‘g‘in, }' + i + '\\text{ bo‘yicha}',
+      a2b: 'Bo‘g‘inlar hosilalari:',
+      a2c: (list) => 'Tashqi bo‘g‘inlar hosilalariga ' + list + ' — ichki bo‘g‘inlar natijalari qo‘yiladi. Shuning uchun avval qiymatlar ichkaridan tashqariga hisoblanadi.',
+      and: ' va ',
+      a3: (pt) => 'Misol: $' + pt + '$ nuqta',
+      a3vals: 'Bo‘g‘inlar qiymatlari:',
+      a3so: (t) => 'Demak, $' + t + '$.',
+      a3ders: 'Bo‘g‘inlar hosilalari shu nuqtalarda:',
+      a4: (b) => '$' + b + '$ parametr bo‘yicha',
+      a4a: (b) => 'Faqat ichki bo‘g‘in o‘zgaradi — endi uning hosilasi $' + b + '$ bo‘yicha olinadi:',
+      a4b: (b) => 'Tashqi ko‘paytuvchilar yuqoridagidek; faqat oxirgisi boshqa:',
+    },
+  };
+  const STAGED_VIEWS = ['brief', 'stages', 'args'];
+
+  /* AST: подстановка с пометкой, лишние скобки и TeX с фигурной скобкой под помеченным выражением */
+  const typOf = (x) => (x && x.t === 'mark' ? typOf(x.a) : x && x.t);
+  /** Вместо переменной name — выражение r (r может быть пометкой {t: 'mark', a, name}); составное берётся в скобки. */
+  function putVar(n, name, r) {
+    if (!n || typeof n !== 'object') return n;
+    if (n.t === 'var' && n.n === name) return ['num', 'var', 'const', 'fn', 'paren'].includes(typOf(r)) ? r : { t: 'paren', a: r };
+    const o = Object.assign({}, n);
+    if (n.a) o.a = putVar(n.a, name, r);
+    if (n.b) o.b = putVar(n.b, name, r);
+    return o;
+  }
+  /** Нужны ли скобки вокруг узла типа ct на месте side ('a' | 'b') у родителя типа pt — те же правила, что у MC.expr.toTeX. */
+  function needParen(pt, side, ct) {
+    const P = SUB_PREC[ct] || 7;
+    switch (pt) {
+      case 'add': return side === 'b' && ct === 'neg';
+      case 'sub': return side === 'b' && (P <= 1 || ct === 'neg');
+      case 'mul': return side === 'a' ? P < 2 : P < 3;
+      case 'neg': return P <= 2;
+      case 'pow': return side === 'a' && !['var', 'const', 'fn', 'num'].includes(ct);
+      case 'div': case 'fn': case 'mark': return false;
+      default: return true;
+    }
+  }
+  /** Убрать скобки, без которых запись не меняет смысла (после подстановок их много: sin((2x)), ((u))²). */
+  function tidyAst(n) {
+    if (!n || typeof n !== 'object') return n;
+    let o = Object.assign({}, n);
+    for (const k of ['a', 'b']) {
+      if (!n[k] || typeof n[k] !== 'object') continue;
+      let c = tidyAst(n[k]);
+      while (c.t === 'paren' && c.a.t === 'paren') c = c.a;
+      if (c.t === 'paren' && n.t !== 'paren' && !needParen(n.t, k, typOf(c.a))) c = c.a;
+      o[k] = c;
+    }
+    while (o.t === 'paren' && o.a && o.a.t === 'paren') o = o.a;
+    return o;
+  }
+  const unparenTop = (n) => (n && n.t === 'paren' ? unparenTop(n.a) : n);
+  /** TeX выражения, где помеченные части стоят под фигурной скобкой с буквой: σ(⏟2w+b ᵥ). */
+  function markedTeX(ast, decimal) {
+    const marks = [];
+    const tag = (i) => 'Qmk' + 'abcdefghij'[i];
+    const rep = (n, parent, side) => {
+      if (!n || typeof n !== 'object') return n;
+      if (n.t === 'mark') {
+        marks.push(n);
+        const v = { t: 'var', n: tag(marks.length - 1) };
+        // основание степени — в скобки, иначе показатель встанет над фигурной скобкой
+        return parent && parent.t === 'pow' && side === 'a' ? { t: 'paren', a: v } : v;
+      }
+      const o = Object.assign({}, n);
+      if (n.a) o.a = rep(n.a, n, 'a');
+      if (n.b) o.b = rep(n.b, n, 'b');
+      return o;
+    };
+    let t = E().toTeX(unparenTop(rep(ast, null)), decimal);
+    marks.forEach((m, i) => {
+      t = t.split(tag(i)).join('\\underbrace{' + E().toTeX(unparenTop(tidyAst(m.a)), decimal) + '}_{' + E().toTeX({ t: 'var', n: m.name }, decimal) + '}');
+    });
+    return t;
+  }
+  /** Имя внешнего звена в виде «с аргументами»: не совпадает с именем самой функции (L → ℓ, f → φ). */
+  const topLinkName = (f) => ({ L: '\\ell', f: '\\varphi', y: '\\psi', g: '\\gamma' }[f] || '\\tilde{' + f + '}');
+
+  /**
+   * Подробный разбор примера-цепочки: {stages: [раздел], args: [раздел]} или null (пример — не одна цепочка: произведение,
+   * сумма, полный дифференциал — его части разбираются по отдельности). Раздел — {h, items}; элемент — {t: 'p', text, lead?}
+   * (текст с $…$), {t: 'eq', tex, fin?} (выключная формула; fin — ответ), {t: 'row', texs} (формулы в строку).
+   * Всё проверено: цепочка — checkChain, числа — substSteps и сравнение с ответом в той же точке (точка — из условия,
+   * иначе checkPoint). Для тестов отдаётся ещё num = {pt, value, answer, others: [{v, value, numeric}]}.
+   */
+  function stagedOf(p, lang = 'ru', opts = {}) {
+    if (!p || !p.fn || isTotal(p)) return null;
+    const plan = chainPlan(p);
+    const ans = plan ? chainAnswer(p, plan.length, lang) : null;
+    if (!ans || ans.k < 2) return null;
+    const n = ans.k;
+    const rows = chainRows(p, n);
+    const chk = checkChain(p, ans.chain.map((l) => ({ e: l.e, d: l.d })), lang);
+    if (!chk.assembled) return null;
+    const X = STAGED[lang] || STAGED.ru;
+    const decimal = lang === 'en' ? '.' : ',';
+    const sep = lang === 'en' ? ',\\ ' : ';\\ ';
+    const argSep = lang === 'en' ? ',\\,' : ';\\,';
+    const V = (nm) => E().toTeX({ t: 'var', n: nm }, decimal);
+    const tex = (a) => E().toTeX(unparenTop(tidyAst(a)), decimal);
+    const norm = (t) => String(t).replace(/\\left|\\right|\\dfrac|\\frac|\\,|\\;|\\ |\s+/g, '');
+    const cl = ans.chain.map((l, i) => E().compile(l.e, rows[i].vars));
+    const cd = ans.chain.map((l, i) => E().compile(l.d, rows[i].vars));
+    if (cl.some((c) => !c.ok) || cd.some((c) => !c.ok)) return null;
+    const LA = cl.map((c) => c.ast);
+    const DA = cd.map((c) => c.ast);
+    const ltex = LA.map(tex);
+    const dtex = DA.map(tex);
+    const F = p.fn.name;
+    const Ft = V(F);
+    const x = p.wrt;
+    const args = p.fn.args;
+    const others = args.filter((a) => a !== x);
+    const vars = (a) => E().varsOf(a);
+    const list = (arr) => arr.map((a) => '$' + V(a) + '$').join(', ');
+    const lhs = answerLhs(Object.assign({}, p, { kind: p.kind === 'value' ? 'derivative' : p.kind }), lang).replace(/\s*=\s*$/, '');
+    const formula = statement(p, lang).formula;
+    const sigma = /sigma/.test(p.fn.expr);
+    const prodTex = (fs) => fs.map((f) => texFactor(tex(f))).join('\\cdot ');
+    const P = (h, items) => ({ h, items: items.filter(Boolean) });
+    const para = (text, lead) => ({ t: 'p', text, lead });
+    const eq = (t, fin) => ({ t: 'eq', tex: t, fin: !!fin });
+    // всё выражение через букву на входе звена m; mark — звено m под фигурной скобкой
+    const compose = (m, mark) => {
+      let a = mark ? { t: 'mark', a: LA[m], name: rows[m].out } : LA[m];
+      for (let j = m - 1; j >= 0; j--) a = putVar(LA[j], rows[j].in, a);
+      return tidyAst(a);
+    };
+    const answerTex = p.answer.tex;
+    const answerSec = (extra) => P(X.answer, [eq(lhs + ' = \\boxed{' + answerTex + '}', true), extra, para(X.moral)]);
+
+    /* ---------- числа: точка из условия или удобная, значения звеньев изнутри наружу, производные снаружи внутрь ---------- */
+    const f = E().compile(p.fn.expr, args);
+    const a = E().compile(p.answer.expr, args);
+    let num = null;
+    if (f.ok && a.ok) {
+      let pt = null;
+      const given = {};
+      if (p.kind === 'value' && p.point.length) {
+        pt = {};
+        p.point.forEach((q) => {
+          pt[q.name] = q.value;
+          if (q.tex) given[q.name] = q.tex;
+        });
+        if (!args.every((v) => E().finite(pt[v]))) pt = null;
+      }
+      if (!pt) {
+        const fs = [f.eval, a.eval].concat(cl.map((c, i) => (q) => {
+          // значение звена в точке: все звенья ниже посчитаны по очереди
+          const s = Object.assign({}, q);
+          for (let j = n - 1; j >= i; j--) s[rows[j].out] = cl[j].eval(s);
+          return s[rows[i].out];
+        }));
+        // точка, где производная не ноль: иначе пример с числами ничего не показывает
+        pt = checkPoint(p, fs.concat((q) => (Math.abs(a.eval(q)) > 1e-9 ? 1 : NaN))) || checkPoint(p, fs);
+      }
+      if (pt) {
+        const valTex = (v) => given[v] || texNum(pt[v], lang, 4);
+        const scope = Object.assign({}, pt);
+        const plist = (vs) => vs.map((v) => ({ name: v, value: scope[v], tex: given[v] }));
+        const lv = [];
+        const ld = [];
+        let ok = true;
+        for (let i = n - 1; i >= 0 && ok; i--) {
+          const s = substSteps(ans.chain[i].e, rows[i].vars, plist(rows[i].vars), lang);
+          if (!s) ok = false;
+          else {
+            lv[i] = s;
+            scope[rows[i].out] = s.value;
+          }
+        }
+        for (let i = 0; i < n && ok; i++) {
+          const s = substSteps(ans.chain[i].d, rows[i].vars, plist(rows[i].vars), lang);
+          if (!s) ok = false;
+          else ld[i] = s;
+        }
+        if (ok) {
+          const value = ld.reduce((m, s) => m * s.value, 1);
+          const exact = ld.every((s) => s.exact) && niceNum(value);
+          const ptTex = args.map((v) => V(v) + ' = ' + valTex(v)).join(sep);
+          const atArgs = args.map(valTex).join(argSep);
+          const lhsAt = answerLhs(Object.assign({}, p, { kind: 'value', point: args.map((v) => ({ name: v, value: pt[v], tex: valTex(v) })) }), lang).replace(/\s*=\s*$/, '');
+          num = { pt, scope, lv, ld, value, exact, ptTex, atArgs, lhsAt, valTex, plist, answer: a.eval(pt), others: [] };
+        }
+      }
+    }
+    const nt = (v) => {
+      const t = texNum(v, lang, 4);
+      return /^-/.test(t) ? '\\left(' + t + '\\right)' : t;
+    };
+    /** «lhs = символьно = подстановка = … ≈ значение»: одна строка, длинное — столбиком. */
+    const evalTex = (l, sym, s) => {
+      const parts = [];
+      for (const t of [sym].concat(s.lines)) if (t != null && t !== '' && (!parts.length || norm(parts[parts.length - 1]) !== norm(t))) parts.push(t);
+      const tail = s.exact ? null : '\\approx ' + texNum(s.value, lang, 4);
+      // последняя строка счёта уже равна приближённому значению — «= −0,2384 ≈ −0,2384» не пишем
+      if (tail && parts.length > 1 && norm(parts[parts.length - 1]) === norm(texNum(s.value, lang, 4))) parts.pop();
+      const len = parts.join('').length + (tail || '').length;
+      // длинное или в много шагов — столбиком (так читается и на телефоне)
+      if (len < 110 && parts.length + (tail ? 1 : 0) < 4) return l + ' = ' + parts.join(' = ') + (tail ? ' ' + tail : '');
+      const lines = parts.map((t, i) => (i ? '&= ' : l + ' &= ') + t);
+      if (tail) lines.push('&' + tail);
+      return '\\begin{aligned}' + lines.join('\\\\[0.35em]') + '\\end{aligned}';
+    };
+    const productLine = (l, vals, value, exact) => l + ' = ' + vals.map(nt).join(' \\cdot ') + (exact ? ' = ' : ' \\approx ') + texNum(value, lang, 4);
+
+    /* ---------- вид 1: по этапам ---------- */
+    const stages = [];
+    stages.push(P(X.s0, [eq(formula), para(args.length > 1 ? X.varsN(list(args), V(x), list(others)) : X.var1(V(x))), sigma ? para(X.sigma) : null]));
+    const s1 = [];
+    for (let k = 1; k < n; k++) {
+      const m = n - k;
+      const u = V(rows[m].out);
+      s1.push(para((k === 1 ? X.inner1 : X.innerK)(ltex[m], u), X.step(1, k)), eq(u + ' := ' + ltex[m]),
+        para(X.put(u, ltex[m])), eq(Ft + ' = ' + markedTeX(compose(m, true), decimal) + ' = ' + tex(compose(m - 1, false))));
+    }
+    const inputs = args.filter((v) => vars(LA[n - 1]).has(v));
+    const order = rows.map((r) => r.out).reverse();
+    s1.push(para(X.sum(n), X.step(1, n)), { t: 'row', texs: order.map((o, j) => V(o) + ' = ' + ltex[n - 1 - j]) },
+      para(X.deps), eq(inputs.map(V).join(',\\ ') + ' \\;\\to\\; ' + order.map(V).join(' \\;\\to\\; ')));
+    stages.push(P(X.s1, s1));
+    const op = (i) => (rows[i].partial ? '\\dfrac{\\partial}{\\partial ' + V(rows[i].in) + '}' : '\\dfrac{d}{d' + V(rows[i].in) + '}');
+    stages.push(P(X.s2, rows.flatMap((r, i) => [
+      para(X.link(V(r.out), ltex[i], V(r.in)) + ((ans.chain[i].hints || [])[1] ? ' ' + ans.chain[i].hints[1] : ''), X.step(2, i + 1)),
+      eq(r.dtex + ' = ' + op(i) + '\\left(' + ltex[i] + '\\right) = ' + dtex[i]),
+    ])));
+    stages.push(P(X.s3, [para(X.s3a), eq(lhs + ' = ' + rows.map((r) => r.dtex).join('\\cdot ')), para(X.s3b(X.refs(n))), eq(lhs + ' = ' + prodTex(DA))]));
+    const s4 = [];
+    let fac = DA.slice();
+    let prev = prodTex(fac);
+    let first = true;
+    for (let j = 1; j < n; j++) {
+      const letter = rows[j].out;
+      fac = fac.map((g) => tidyAst(putVar(g, letter, LA[j])));
+      const t = prodTex(fac);
+      if (t === prev) continue;
+      s4.push(para((first ? X.back1 : X.backK)(V(letter), ltex[j])), eq(lhs + ' = ' + t));
+      prev = t;
+      first = false;
+    }
+    s4.push(para(X.backDone(list(args))));
+    if (norm(prev) !== norm(answerTex)) s4.push(para(X.simplify), eq(lhs + ' = ' + answerTex));
+    stages.push(P(X.s4, s4));
+    if (num) {
+      const s5 = [];
+      if (p.kind !== 'value') s5.push(para(X.pick(num.ptTex)));
+      s5.push(para(X.vals));
+      for (let i = n - 1; i >= 0; i--) s5.push(eq(evalTex(V(rows[i].out), ltex[i], num.lv[i])));
+      s5.push(para(X.ders));
+      for (let i = 0; i < n; i++) s5.push(eq(evalTex(rows[i].dtex, dtex[i], num.ld[i])));
+      s5.push(para(X.mult), eq(productLine(num.lhsAt, num.ld.map((s) => s.value), num.value, num.exact), true));
+      if (E().close(num.answer, num.value, 1e-6)) s5.push(para(X.check));
+      stages.push(P(p.kind === 'value' ? X.s5at(num.ptTex) : X.s5, s5));
+    }
+    stages.push(answerSec(p.kind === 'value' && num ? eq(num.lhsAt + (num.exact ? ' = ' : ' \\approx ') + '\\boxed{' + texNum(num.value, lang, 4) + '}', true) : null));
+
+    /* ---------- вид 2: с аргументами ---------- */
+    const nm = rows.map((r, i) => (i === 0 ? topLinkName(F) : V(r.out)));
+    const argsOf = rows.map((r, i) => (i === n - 1 ? inputs : [r.in].concat(others.filter((o) => vars(LA[i]).has(o)))));
+    const argT = (arr) => arr.map(V).join(', ');
+    const call = (i) => nm[i] + '(' + argT(argsOf[i]) + ')';
+    const nestFrom = (m) => {
+      let s = call(n - 1);
+      for (let i = n - 2; i >= m; i--) s = nm[i] + '\\left(' + [s].concat(argsOf[i].slice(1).map(V)).join(', ') + '\\right)';
+      return s;
+    };
+    const dfr = (i, by) => {
+      const v = V(by || rows[i].in);
+      return argsOf[i].length > 1 ? '\\dfrac{\\partial ' + nm[i] + '}{\\partial ' + v + '}' : '\\dfrac{d' + nm[i] + '}{d' + v + '}';
+    };
+    const dcall = (i) => dfr(i) + '(' + argT(argsOf[i]) + ')';
+    const multi = args.length > 1 || p.kind === 'partial';
+    const dF = (by) => (multi ? '\\dfrac{\\partial ' + Ft + '}{\\partial ' + V(by) + '}' : '\\dfrac{d' + Ft + '}{d' + V(by) + '}');
+    const argsV = [];
+    argsV.push(P(X.a0, [para(args.length > 1 ? X.inN(Ft, list(args), V(x), list(others)) : X.in1(Ft, V(x))), eq(formula), sigma ? para(X.sigma) : null]));
+    const b = [];
+    for (let j = 1; j <= n; j++) {
+      const i = n - j;
+      b.push(para(X.linkIn(j, list(argsOf[i]), V(rows[i].out), i === 0)), eq(call(i) + ' = ' + ltex[i]));
+    }
+    if (nm[0] !== Ft) b.push(para(X.topName(Ft, nm[0])));
+    const start = inputs.length > 1 ? '\\left(' + argT(inputs) + '\\right)' : V(inputs[0]);
+    b.push(para(X.nest), eq(Ft + '(' + argT(args) + ') = ' + nestFrom(0)),
+      para(X.scheme), eq(start + rows.map((r, j) => ' \\xrightarrow{\\;' + call(n - 1 - j) + '\\;} ' + V(rows[n - 1 - j].out)).join('')));
+    argsV.push(P(X.a1, b));
+    const c2 = [para(X.a2a), eq(dF(x) + '(' + argT(args) + ') = ' + rows.map((r, i) => '\\underbrace{' + dcall(i) + '}_{' + X.brace(n - i, V(r.in)) + '}').join(' \\cdot ')),
+      para(X.a2b), eq('\\begin{aligned}' + rows.map((r, i) => dcall(i) + ' &= ' + dtex[i]).join('\\\\[0.4em]') + '\\end{aligned}')];
+    c2.push(para(X.a2c(rows.slice(0, n - 1).map((r, i) => '$' + V(rows[i + 1].out) + ' = ' + nestFrom(i + 1) + '$').join(X.and))));
+    argsV.push(P(X.a2, c2));
+    if (num) {
+      const vArgs = (i) => argsOf[i].map((v) => (args.includes(v) ? num.valTex(v) : texNum(num.scope[v], lang, 4))).join(argSep);
+      const d3 = [para(X.a3vals)];
+      for (let i = n - 1; i >= 0; i--) d3.push(eq(evalTex(nm[i] + '\\left(' + vArgs(i) + '\\right)', null, num.lv[i])));
+      const top = num.lv[0];
+      d3.push(para(X.a3so(Ft + '\\left(' + num.atArgs + '\\right) ' + (top.exact ? '= ' : '\\approx ') + texNum(top.value, lang, 4))));
+      d3.push(para(X.a3ders));
+      for (let i = 0; i < n; i++) d3.push(eq(evalTex(dfr(i) + '\\left(' + vArgs(i) + '\\right)', null, num.ld[i])));
+      d3.push(para(X.mult), eq(productLine(dF(x) + '\\left(' + num.atArgs + '\\right)', num.ld.map((s) => s.value), num.value, num.exact), true));
+      argsV.push(P(X.a3(num.ptTex), d3));
+      // другие параметры: если параметр входит только во внутреннее звено, меняется лишь последний множитель
+      for (const o of opts.noOthers ? [] : others) {
+        if (!vars(LA[n - 1]).has(o) || LA.slice(0, n - 1).some((q) => vars(q).has(o))) continue;
+        const d = E().diff(LA[n - 1], o);
+        if (!d) continue;
+        const ds = E().simplify(d);
+        const s = substSteps(E().toText(ds), args, num.plist(args), lang);
+        if (!s) continue;
+        const value = num.ld.slice(0, n - 1).reduce((m, q) => m * q.value, 1) * s.value;
+        const numeric = E().derivative(f.eval, num.pt, o);
+        if (!E().finite(numeric) || !E().close(numeric, value, 1e-5)) continue;
+        num.others.push({ v: o, value, numeric });
+        const exact = num.ld.slice(0, n - 1).every((q) => q.exact) && s.exact && niceNum(value);
+        argsV.push(P(X.a4(V(o)), [para(X.a4a(V(o))), eq(dfr(n - 1, o) + '(' + argT(argsOf[n - 1]) + ') = ' + tex(ds)),
+          eq(dF(o) + '(' + argT(args) + ') = ' + rows.slice(0, n - 1).map((r, i) => dcall(i)).concat(dfr(n - 1, o) + '(' + argT(argsOf[n - 1]) + ')').join(' \\cdot ')),
+          para(X.a4b(V(o))), eq(evalTex(dfr(n - 1, o) + '\\left(' + vArgs(n - 1) + '\\right)', null, s)),
+          eq(productLine(dF(o) + '\\left(' + num.atArgs + '\\right)', num.ld.slice(0, n - 1).map((q) => q.value).concat(s.value), value, exact), true)]));
+      }
+    }
+    argsV.push(answerSec(p.kind === 'value' && num ? eq(num.lhsAt + (num.exact ? ' = ' : ' \\approx ') + '\\boxed{' + texNum(num.value, lang, 4) + '}', true) : null));
+    return { stages, args: argsV, num, compose: tidyAst(compose(n - 1, false)), assembled: prev };
+  }
+
   /** Решён ли пример для печати: решён или разобран (кроме идущей контрольной — там ответов не показываем). */
   const printSolved = (p) => !!p.st && ['solved', 'shown'].includes(p.st.status) && !(p.exam && !p.examDone);
 
@@ -5049,7 +5556,7 @@
   const BACKUP_MAX = 40;
   const BACKUP_BYTES = 3e6;
   const STATUSES = ['new', 'tried', 'solved', 'shown', 'answered'];
-  const PREF_DEFAULTS = { work: true, tab: 'chain', totalView: 'split', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d', pin: true, pinOpen: false };
+  const PREF_DEFAULTS = { work: true, tab: 'chain', totalView: 'split', chainMode: 'guided', orderOpen: false, goal: 5, listOpen: false, listFilter: 'all', dtable: false, dtView: 'short', chainLayout: 'cols', anim: true, animTab: 'example', animView: '2d', pin: true, pinOpen: false, solView: 'brief' };
 
   /** Вся тренировка → объект для файла: примеры (из набора — ключом, от ИИ — условием и эталоном) с ходом решения, счёт, настройки. */
   function backupData(st, lang = 'ru', now = Date.now()) {
@@ -5198,7 +5705,7 @@
     return raw.map((b) => validate(b, lang, { source: 'bank', id: 'b-' + b.key })).filter((r) => r.ok).map((r) => r.problem);
   }
 
-  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, derivBrief, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex };
+  const pure = { STR, MISTAKES, SYSTEM, SCHEMA, KINDS, TOPICS, DEFAULT_ORDER, parseJson, validate, buildRequest, messagesFor, checkAnswer, starsFor, answerLhs, statement, templateSolution, hintsOf, contextText, bankProblems, parseMessage, chainNames, chainRows, checkChain, guidedAddLink, guidedRemoveLink, guidedScaffold, freeScaffold, chainAudit, checkFree, parseDerLabel, FREE_MAX, freeAnswer, freeFieldAnswer, freeVerify, freeLevels, freeMessages, FREE_SCHEMA_FILL, FREE_SCHEMA_HINT, guidedFieldAnswer, guidedVerify, guidedMessages, guidedSolve, solveAll, fitPlan, GUIDED_SCHEMA_FILL, fieldCheck, checkMessages, parseCheck, CHECK_SCHEMA, derSample, checkLines, lineDiff, workText, MIN_LINKS, MAX_LINKS, MISTAKE_CODES, mistakeCat, seriesSummary, compareData, retryState, needsReview, fmtDur, gradeExam, shareRaw, encodeShare, decodeShare, filterList, dayKey, dayStreak, backupData, restoreData, PREF_DEFAULTS, chainPlan, chainWhyNot, chainAnswer, compareLink, keyInsert, closeParens, previewValue, DERIV_ROWS, DERIV_GROUPS, DERIV_RULES, DERIV_DOM, derivTex, derivInsert, derivFilter, derivRuleFilter, derivExample, derivBrief, lessonOf, pureSolution, pureTex, printSolved, validateTotal, isTotal, partView, syncTotal, retryProblem, totalTex, coefTex, totalCtx, totalLesson, kindOf, substSteps, substTex, stagedOf, STAGED, STAGED_VIEWS, tidyAst, markedTeX };
   MC.trainer = MC.trainer || {};
   MC.trainer.chainRule = { _pure: pure };
   if (!root.document) return; // Node.js (тесты): только чистая логика
@@ -5255,6 +5762,78 @@
       ? H('div', { class: 'tr-pure-links' }, ...b.rows.flatMap((r) => r.map((t) => H('div', { class: 'tr-pure-cell' }, texNode(t)))))
       : H('div', { class: 'tr-pure-eq' + (b.box || b.last ? ' fin' : '') }, texNode(pureTex(b), true))));
     return H('div', { class: 'tr-pure' }, H('div', { class: 'tr-pure-head' }, H('span', { class: 'tr-pure-h' }, T.pureTitle), H('span', { class: 'tr-pure-note' }, T.pureNote)), ...body);
+  }
+
+  /* ---------------- вид решения: «Обычный» | «По этапам» | «С аргументами» (stagedOf) ---------------- */
+  const solView = () => (STAGED_VIEWS.includes(store.prefs.solView) ? store.prefs.solView : 'brief');
+  /** Подробный разбор примера: [{title?, data}] — у полного дифференциала по части на переменную; null — разбора нет. */
+  function stagedFor(p) {
+    try {
+      if (isTotal(p)) {
+        const list = p.parts.map((q, k) => ({ title: '\\dfrac{\\partial ' + p.fn.name + '}{\\partial ' + q.wrt + '}', data: stagedOf(partView(p, k), lang, { noOthers: true }) }));
+        return list.every((x) => x.data) ? list : null;
+      }
+      const d = stagedOf(p, lang);
+      return d ? [{ data: d }] : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  /** Разделы разбора узлами: h — заголовок раздела (тег), eqCls — класс выключной формулы. */
+  function stagedNodes(secs, o = {}) {
+    const item = (it) => {
+      if (it.t === 'eq') return H('div', { class: (o.eqCls || 'tr-st-eq') + (it.fin ? ' fin' : '') }, texNode(it.tex, true));
+      if (it.t === 'row') return H('div', { class: 'tr-st-row' }, it.texs.map((t) => H('div', { class: 'tr-st-cell' }, texNode(t))));
+      const el = mathText('p', { class: 'tr-st-p' }, it.text);
+      if (it.lead) el.prepend(H('strong', { class: 'tr-st-lead' }, it.lead + ' '));
+      return el;
+    };
+    return secs.map((s) => H('section', { class: 'tr-st-sec' }, mathText(o.h || 'h4', { class: 'tr-st-h' }, s.h), ...s.items.map(item)));
+  }
+  /** Подробный разбор целиком (для полного дифференциала — по каждой частной производной, затем ∇f и df). */
+  function stagedBody(p, list, view) {
+    const out = [];
+    for (const x of list) {
+      if (x.title) out.push(H('div', { class: 'tr-st-part' }, texNode(x.title)));
+      out.push(...stagedNodes(x.data[view]));
+    }
+    if (isTotal(p)) {
+      const tt = totalTex(p, lang, () => true);
+      out.push(H('section', { class: 'tr-st-sec' }, H('h4', { class: 'tr-st-h' }, T.total.printSum),
+        H('div', { class: 'tr-st-eq' }, texNode(tt.grad, true)), H('div', { class: 'tr-st-eq fin' }, texNode(tt.df, true))));
+    }
+    return H('div', { class: 'tr-st', 'data-view': view }, out);
+  }
+  /**
+   * Содержимое блока «Решение» с переключателем вида: brief() — обычное решение (узлы), подробный разбор — stagedOf.
+   * Вид запоминается (prefs.solView) и переключается на месте, без перерисовки карточки.
+   */
+  function solutionViews(p, brief) {
+    const list = stagedFor(p);
+    if (!list) return H('div', { class: 'tr-solv' }, brief());
+    const X = STAGED[lang] || STAGED.ru;
+    const body = H('div', { class: 'tr-solv-body' });
+    const note = H('p', { class: 'tr-solv-note' });
+    const btns = STAGED_VIEWS.map((k) => {
+      const b = H('button', { type: 'button', role: 'radio', 'data-view': k, title: X.tips[k] }, X.views[k]);
+      b.addEventListener('click', () => {
+        if (solView() === k) return;
+        store.prefs.solView = k;
+        save();
+        draw();
+      });
+      return b;
+    });
+    function draw() {
+      const v = solView();
+      btns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === v)));
+      note.textContent = X.tips[v];
+      body.replaceChildren(...[].concat(v === 'brief' ? brief() : stagedBody(p, list, v)).filter(Boolean));
+    }
+    draw();
+    return H('div', { class: 'tr-solv' },
+      H('div', { class: 'tr-solv-bar' }, H('span', { class: 'tr-solv-l' }, X.label), H('div', { class: 'tr-seg', role: 'radiogroup', 'aria-label': X.label }, btns)),
+      note, body);
   }
 
   /* --------------------------------- шапка и герой -------------------------------- */
@@ -6863,7 +7442,7 @@
         if (exam) return void (ladder.hidden = true);
         const h = Math.min(tst.wholeHints || 0, hintTexts.length);
         for (let k = 0; k < h; k++) reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.hintTitle(k + 1)), MC.md.toElement(hintTexts[k])));
-        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), recapEl(), MC.md.toElement(tl.md), pureBlock(whole)));
+        if (allDone) reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, Z.solTitle), recapEl(), solutionViews(whole, () => [MC.md.toElement(tl.md), pureBlock(whole)])));
         if (!allDone && h < hintTexts.length) {
           const b = H('button', { type: 'button', class: 'tr-step' }, icon('bulb'), T.hintBtn(h + 1, hintTexts.length));
           b.addEventListener('click', () => {
@@ -8547,7 +9126,7 @@
         reveal.appendChild(H('div', { class: 'tr-reveal' }, H('span', { class: 'tr-reveal-h' }, T.layersTitle), H('div', { class: 'table-wrap' }, H('table', { class: 'data tr-layers' }, H('tbody', null, rows)))));
       }
       if (st.solution || st.status === 'solved') {
-        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), recapEl(), MC.md.toElement(p.solution || templateSolution(p, lang)), pureBlock(p)));
+        reveal.appendChild(H('div', { class: 'tr-reveal sol' }, H('span', { class: 'tr-reveal-h' }, T.solutionTitle), recapEl(), solutionViews(p, () => [MC.md.toElement(p.solution || templateSolution(p, lang)), pureBlock(p)])));
       }
       ladder.replaceChildren();
       if (!done && (st.hints || 0) < hints.length) {
@@ -8741,9 +9320,24 @@
       p.title ? H('span', { class: 'tr-pr-title' }, typeof p.title === 'object' ? p.title[lang] || p.title.ru : p.title) : null);
     const given = (s) => [disp(s.formula), para(s.task, 'tr-pr-task')];
     // разбор одного примера (без шапки и условия): звенья, производные, сборка, ответ, проверка, ошибки
+    // подробный разбор (вид «По этапам» или «С аргументами»), если он выбран и строится для примера
+    const stagedPrint = (p) => {
+      const v = solView();
+      const list = v === 'brief' ? null : stagedFor(p);
+      return list ? list.flatMap((x) => [x.title ? H('h3', { class: 'tr-pr-part' }, tex(x.title)) : null, ...stagedNodes(x.data[v], { h: 'h3', eqCls: 'tr-pr-eq' })]).filter(Boolean) : null;
+    };
     const lessonBody = (p) => {
       const ls = lessonOf(p, lang);
       const parts = [];
+      const staged = stagedPrint(p);
+      if (staged) {
+        parts.push(H('div', { class: 'tr-st tr-pr-st' }, staged));
+        if (ls.check) parts.push(H('h3', null, P.sCheck), para(ls.check.text, ls.check.ok ? 'tr-pr-ok' : 'tr-pr-note'));
+        if (ls.mistakes.length) {
+          parts.push(H('h3', null, P.mistakes), H('ul', { class: 'tr-pr-mis' }, ls.mistakes.map((m) => H('li', null, H('span', { class: 'tr-pr-mf' }, tex(ls.lhs.replace(/ =$/, '') + ' \\ne ' + m.tex)), para(m.text)))));
+        }
+        return parts;
+      }
       if (ls.chain) {
         const c = ls.chain;
         parts.push(H('h3', null, P.s1), para(c.intro),
@@ -8790,6 +9384,15 @@
         // полный дифференциал: разбор каждой частной производной, затем градиент и df
         const tt = totalTex(p, lang, () => true);
         const parts = [head(p, k, true), ...given(statement(p, lang))];
+        const staged = store.prefs.totalView === 'whole' ? stagedPrint(p) : null;
+        if (staged) {
+          // единый вид с подробным разбором: каждая частная производная по этапам, затем ∇f и df
+          parts.push(H('div', { class: 'tr-st tr-pr-st' }, staged), H('h3', { class: 'tr-pr-part' }, Z.printSum), disp(tt.grad),
+            H('div', { class: 'tr-pr-answer' }, H('span', { class: 'tr-pr-al' }, P.answer), tex(tt.df, true)));
+          if (p.goal && G()) parts.push(H('h3', { class: 'tr-pr-part' }, G().STR[lang].print), H('div', { class: 'tr-pr-md' }, MC.md.toElement(G().solutionMd(p, lang))));
+          parts.push(mineOf(p.st || {}));
+          return H('section', { class: 'tr-pr-item solved' }, ...parts);
+        }
         if (store.prefs.totalView === 'whole') {
           // единый вид: одно решение на весь дифференциал
           parts.push(H('h3', { class: 'tr-pr-part' }, Z.solTitle), H('div', { class: 'tr-pr-md' }, MC.md.toElement(totalLesson(p, lang).md)),
