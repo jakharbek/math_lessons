@@ -353,7 +353,7 @@
       sUrl: 'Адрес claude-server', sUrlHint: 'Локальный сервер на вашем компьютере. Запросы уходят только на этот адрес.', sModel: 'Модель', sEffort: 'Глубина ответа',
       sToken: 'Токен доступа', sTokenHint: 'Нужен, только если сервер запущен с CLAUDE_SERVER_TOKEN.', sTokenPh: 'не требуется', save: 'Сохранить', reset: 'По умолчанию',
       saved: 'Настройки сохранены', urlBad: 'Адрес должен начинаться с http:// или https://',
-      title: 'ИИ-наставник', settings: 'Настройки', newChat: 'Новый диалог', close: 'Закрыть (Esc)', panel: 'ИИ-наставник курса', log: 'Диалог с наставником',
+      title: 'ИИ-наставник', settings: 'Настройки', newChat: 'Новый диалог', close: 'Закрыть (Esc)', full: 'Во весь экран', side: 'Вернуть сбоку (Esc)', panel: 'ИИ-наставник курса', log: 'Диалог с наставником',
       cmdCopy: 'Копировать команду', cmdCopied: 'Команда скопирована', check: 'Проверить снова', serverOk: 'Сервер на связи',
       offTitle: 'Локальный сервер ИИ не запущен',
       offText: 'Наставник работает через Claude Code на вашем компьютере — ключ API не нужен, вопросы никуда, кроме Claude, не уходят. Один раз:',
@@ -408,7 +408,7 @@
       sUrl: 'claude-server address', sUrlHint: 'A local server on your computer. Requests go only to this address.', sModel: 'Model', sEffort: 'Answer depth',
       sToken: 'Access token', sTokenHint: 'Needed only if the server was started with CLAUDE_SERVER_TOKEN.', sTokenPh: 'not required', save: 'Save', reset: 'Defaults',
       saved: 'Settings saved', urlBad: 'The address must start with http:// or https://',
-      title: 'AI tutor', settings: 'Settings', newChat: 'New chat', close: 'Close (Esc)', panel: 'AI tutor of the course', log: 'Chat with the tutor',
+      title: 'AI tutor', settings: 'Settings', newChat: 'New chat', close: 'Close (Esc)', full: 'Full screen', side: 'Back to the side panel (Esc)', panel: 'AI tutor of the course', log: 'Chat with the tutor',
       cmdCopy: 'Copy the command', cmdCopied: 'Command copied', check: 'Check again', serverOk: 'The server is up',
       offTitle: 'The local AI server is not running',
       offText: 'The tutor works through Claude Code on your computer: no API key is needed, and questions go nowhere except to Claude. Once:',
@@ -463,7 +463,7 @@
       sUrl: 'claude-server manzili', sUrlHint: 'Kompyuteringizdagi lokal server. So‘rovlar faqat shu manzilga yuboriladi.', sModel: 'Model', sEffort: 'Javob chuqurligi',
       sToken: 'Kirish tokeni', sTokenHint: 'Faqat server CLAUDE_SERVER_TOKEN bilan ishga tushirilgan bo‘lsa kerak.', sTokenPh: 'talab qilinmaydi', save: 'Saqlash', reset: 'Standart',
       saved: 'Sozlamalar saqlandi', urlBad: 'Manzil http:// yoki https:// bilan boshlanishi kerak',
-      title: 'AI-ustoz', settings: 'Sozlamalar', newChat: 'Yangi suhbat', close: 'Yopish (Esc)', panel: 'Kursning AI-ustozi', log: 'Ustoz bilan suhbat',
+      title: 'AI-ustoz', settings: 'Sozlamalar', newChat: 'Yangi suhbat', close: 'Yopish (Esc)', full: 'To‘liq ekran', side: 'Yon panelga qaytarish (Esc)', panel: 'Kursning AI-ustozi', log: 'Ustoz bilan suhbat',
       cmdCopy: 'Buyruqni nusxalash', cmdCopied: 'Buyruq nusxalandi', check: 'Qayta tekshirish', serverOk: 'Server aloqada',
       offTitle: 'Lokal AI-server ishga tushirilmagan',
       offText: 'Ustoz kompyuteringizdagi Claude Code orqali ishlaydi — API kaliti kerak emas, savollar Claude dan boshqa hech qayerga ketmaydi. Bir marta:',
@@ -509,6 +509,7 @@
     abort: null,
     online: null, // null — не проверяли, true/false
     open: false,
+    full: false, // панель во весь экран (выбор запоминается: mc:assistant-full)
   };
   const el = {}; // узлы интерфейса
 
@@ -1249,6 +1250,21 @@
     ];
   }
 
+  /** Панель во весь экран или сбоку; выбор запоминается для всех страниц курса. */
+  function setFull(on, save) {
+    on = !!on;
+    state.full = on;
+    if (save !== false) MC.storage.set('assistant-full', on);
+    if (!el.panel) return;
+    el.panel.classList.toggle('full', on);
+    doc.body.classList.toggle('assistant-full', on && state.open);
+    const label = on ? T.side : T.full;
+    el.fullBtn.replaceChildren(icon(on ? 'shrink' : 'expand'));
+    el.fullBtn.title = label;
+    el.fullBtn.setAttribute('aria-label', label);
+    el.fullBtn.setAttribute('aria-pressed', String(on));
+  }
+
   function toggleSettings(show) {
     const on = show === undefined ? el.settings.hidden : show;
     if (on) el.settings.replaceChildren(...buildSettings());
@@ -1405,14 +1421,22 @@
     el.status = H('span', { class: 'assistant-status' });
     el.settingsBtn = iconBtn('settings', T.settings, () => toggleSettings());
     el.settingsBtn.setAttribute('aria-expanded', 'false');
+    el.fullBtn = iconBtn('expand', T.full, () => {
+      setFull(!state.full);
+      el.fullBtn.focus({ preventScroll: true });
+    });
+    el.fullBtn.classList.add('assistant-full-btn');
     const head = H(
       'header',
       { class: 'assistant-head' },
       H('div', { class: 'assistant-title' }, H('strong', null, T.title), H('span', { class: 'sub' }, H('i', { class: 'dot', 'aria-hidden': 'true' }), el.status)),
       iconBtn('plus', T.newChat, newChat),
       el.settingsBtn,
+      el.fullBtn,
       iconBtn('close', T.close, () => close())
     );
+    // двойной щелчок по заголовку — как кнопка «Во весь экран»
+    head.firstChild.addEventListener('dblclick', () => setFull(!state.full));
     el.settings = H('div', { class: 'assistant-settings', hidden: true });
 
     el.offline = buildOffline();
@@ -1473,10 +1497,12 @@
       if (e.key === 'Escape') {
         e.stopPropagation();
         if (!el.settings.hidden) toggleSettings(false);
+        else if (state.full) setFull(false);
         else close();
       }
     });
     doc.body.appendChild(el.panel);
+    setFull(MC.storage.get('assistant-full', false) === true, false);
     setBusy(false);
   }
 
@@ -1502,6 +1528,7 @@
       state.open = true;
       el.panel.hidden = false;
       doc.body.classList.add('assistant-open');
+      doc.body.classList.toggle('assistant-full', state.full);
       el.toggle.setAttribute('aria-pressed', 'true');
       renderAll();
       checkServer();
@@ -1516,7 +1543,7 @@
     if (!state.open) return;
     state.open = false;
     el.panel.hidden = true;
-    doc.body.classList.remove('assistant-open');
+    doc.body.classList.remove('assistant-open', 'assistant-full');
     el.toggle.setAttribute('aria-pressed', 'false');
     if (returnFocus && returnFocus.focus && doc.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
   }
@@ -1576,6 +1603,8 @@
         else if (state.open) close();
         else open(null);
       } else if (e.key === 'Escape' && !el.ask.hidden) hideAsk();
+      // во весь экран Esc возвращает панель сбоку, даже если фокус ушёл из панели (щелчок по тексту ответа)
+      else if (e.key === 'Escape' && state.open && state.full && !e.defaultPrevented && !(MC.calc && MC.calc.isOpen && MC.calc.isOpen())) setFull(false);
     });
   }
 
@@ -1627,6 +1656,6 @@
     }
   }
 
-  Object.assign(MC.assistant, { init, open, close, textOf, captureScreenshot, complete, ping, ask, openSettings, setTopic, forgetTopic, newChat: () => (el.panel ? newChat() : null), isOpen: () => state.open, settings });
+  Object.assign(MC.assistant, { init, open, close, textOf, captureScreenshot, complete, ping, ask, openSettings, setTopic, forgetTopic, newChat: () => (el.panel ? newChat() : null), isOpen: () => state.open, isFull: () => state.full, setFull: (on) => setFull(on), settings });
   if (MC.bus) MC.bus.on('pageready', init);
 })(typeof window !== 'undefined' ? window : globalThis);
