@@ -2,7 +2,7 @@
 /**
  * Сквозная проверка ИИ-наставника в браузере с подставным сервером (к Claude не обращается):
  * выделение текста → «Спросить ИИ» → вопрос → потоковый ответ с формулами; кнопка «Подсказка»
- * у задачи; новый диалог; что именно ушло на сервер (урок, раздел, фрагмент в TeX).
+ * у задачи; режим «во весь экран»; новый диалог; что именно ушло на сервер (урок, раздел, фрагмент в TeX).
  *
  *   node tools/qa_assistant.mjs [--shots out/] [--katex-dir path/katex] [--theme dark]
  *
@@ -139,6 +139,46 @@ try {
   const quote = hint.slice(0, hint.indexOf('»\n'));
   assert.ok(hint.startsWith('Задача из урока (раздел «Задача 1»)') && quote.includes('x^3') && !quote.includes('3x^2'), 'условие задачи без решения: ' + quote);
   step('кнопка «Подсказка» цитирует условие задачи без решения');
+
+  // 3а. во весь экран: кнопка в шапке панели, Esc возвращает сбоку, выбор запоминается
+  const geo = () => page.evaluate(() => {
+    const r = document.querySelector('.assistant').getBoundingClientRect();
+    const log = document.querySelector('.assistant-log').getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, vw: innerWidth, logW: log.width, full: document.body.classList.contains('assistant-full'), btn: document.querySelector('.assistant-full-btn').getAttribute('aria-label') };
+  });
+  assert.equal((await geo()).btn, 'Во весь экран');
+  await page.click('.assistant-full-btn');
+  await page.waitForTimeout(300); // появление с лёгким масштабом
+  let g = await geo();
+  assert.ok(g.full && g.left === 0 && g.top === 0 && g.width === g.vw, 'панель во весь экран: ' + JSON.stringify(g));
+  assert.ok(g.logW <= 860 && g.logW > 700, 'лента — колонкой по центру: ' + g.logW);
+  assert.equal(g.btn, 'Вернуть сбоку (Esc)');
+  assert.equal(await page.evaluate(() => localStorage.getItem('mc:assistant-full')), 'true');
+  if (shots) await page.screenshot({ path: path.join(shots, 'assistant-full-' + theme + '.png') });
+  await page.click('.assistant-answer'); // фокус ушёл из поля ввода — Esc всё равно возвращает панель сбоку
+  await page.keyboard.press('Escape');
+  g = await geo();
+  assert.ok(!g.full && g.width < g.vw && (await page.isVisible('.assistant')), 'Esc вернул панель сбоку: ' + JSON.stringify(g));
+  assert.equal(await page.evaluate(() => localStorage.getItem('mc:assistant-full')), 'false');
+  await page.dblclick('.assistant-title');
+  await page.waitForTimeout(300);
+  assert.ok((await geo()).full, 'двойной щелчок по заголовку — во весь экран');
+  await page.reload();
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Alt+KeyI');
+  await page.waitForSelector('.assistant[data-status="online"]', { timeout: 5000 });
+  await page.waitForTimeout(300);
+  g = await geo();
+  assert.ok(g.full && g.width === g.vw, 'выбор «во весь экран» запомнился после перезагрузки');
+  await page.setViewportSize({ width: 390, height: 844 });
+  g = await geo();
+  assert.ok(g.width === 390 && (await page.isHidden('.assistant-full-btn')), 'на телефоне панель и так во весь экран — кнопка скрыта: ' + JSON.stringify(g));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), 'на 390 px без горизонтальной прокрутки');
+  if (shots) await page.screenshot({ path: path.join(shots, 'assistant-full-390-' + theme + '.png') });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.click('.assistant-full-btn');
+  assert.ok(!(await geo()).full);
+  step('«Во весь экран» / «Вернуть сбоку», Esc и двойной щелчок, выбор запоминается; на телефоне кнопки нет');
 
   // 4. история сохраняется по уроку, новый диалог её очищает
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('mc:assistant:2.2')).length);
