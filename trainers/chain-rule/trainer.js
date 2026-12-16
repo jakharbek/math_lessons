@@ -5215,7 +5215,12 @@
     const inputs = args.filter((v) => vars(LA[n - 1]).has(v));
     const order = rows.map((r) => r.out).reverse();
     s1.push(para(X.sum(n), X.step(1, n)), { t: 'row', texs: order.map((o, j) => V(o) + ' = ' + ltex[n - 1 - j]) },
-      para(X.deps), eq(inputs.map(V).join(',\\ ') + ' \\;\\to\\; ' + order.map(V).join(' \\;\\to\\; ')));
+      para(X.deps), eq(inputs.map(V).join(',\\ ') + order.map((o, j) => {
+        // постоянный параметр, который входит в звено выше нижнего (u = y·sin v), — подписью над стрелкой
+        const i = n - 1 - j;
+        const extra = i < n - 1 ? others.filter((q) => vars(LA[i]).has(q)) : [];
+        return (extra.length ? ' \\xrightarrow{\\;+\\,' + extra.map(V).join(',\\,') + '\\;} ' : ' \\;\\to\\; ') + V(o);
+      }).join('')));
     stages.push(P(X.s1, s1));
     const op = (i) => (rows[i].partial ? '\\dfrac{\\partial}{\\partial ' + V(rows[i].in) + '}' : '\\dfrac{d}{d' + V(rows[i].in) + '}');
     stages.push(P(X.s2, rows.flatMap((r, i) => [

@@ -1719,3 +1719,19 @@ test('подробный разбор «По этапам» и «С аргуме
   assert.deepEqual(T.STAGED_VIEWS, ['brief', 'stages', 'args']);
   for (const L of LANGS) for (const k of T.STAGED_VIEWS) assert.ok(T.STAGED[L].views[k] && T.STAGED[L].tips[k], L + ' ' + k);
 });
+
+test('подробный разбор: параметр в среднем звене, пример от ИИ — подпись над стрелкой, звено с двумя входами, без «других параметров»', () => {
+  const raw = { level: 2, kind: 'partial', title: 't', fn: { name: 'f', args: ['x', 'y'], tex: '(y\\sin x^2)^3', expr: '(y sin(x^2))^3' }, wrt: 'x',
+    vars: [{ name: 'x', min: 0.2, max: 1.8 }, { name: 'y', min: 0.2, max: 1.8 }], point: [],
+    answer: { tex: '6xy\\cos x^2\\,(y\\sin x^2)^2', expr: '3(y sin(x^2))^2 · y cos(x^2) · 2x' }, layers: [{ tex: 'f = u^3', dtex: '3u^2' }], hints: ['h'], solution: 's', mistakes: [] };
+  const r = T.validate(raw, 'ru', { id: 'q1' });
+  assert.ok(r.ok, (r.errors || []).join('; '));
+  const d = T.stagedOf(r.problem, 'ru');
+  assert.ok(d && MC.expr.close(d.num.value, d.num.answer, 1e-9));
+  const deps = d.stages[1].items.filter((i) => i.t === 'eq').pop().tex;
+  assert.ok(deps.includes('v \\xrightarrow{\\;+\\,y\\;} u'), deps);
+  const eqs = d.args[1].items.filter((i) => i.t === 'eq').map((i) => i.tex).join('\n');
+  assert.ok(eqs.includes('u(v, y) = '), eqs);
+  assert.ok(eqs.includes('\\varphi\\left(u\\left(v(x), y\\right)\\right)'), eqs);
+  assert.equal(d.num.others.length, 0, 'y входит не только во внутреннее звено — отдельного раздела нет');
+});
