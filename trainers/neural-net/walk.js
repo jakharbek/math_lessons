@@ -127,6 +127,7 @@
   const L3 = (ru, en, uz) => ({ ru, en, uz });
   const UI = {
     ru: {
+      own: ['Такой же разбор для задачи, которую вы решаете, — в карточке задачи: блок «Разбор по шагам — как в тетради». Число шагов там задаёт сеть задачи.', 'Перейти к задаче'],
       kicker: 'Разбор вручную', title: 'Один шаг обучения сети 2–2–1 — как в тетради',
       variant: 'Вариант разбора', count: (n) => 'Разбор из ' + n + ' шагов', of: (k, n) => k + ' / ' + n,
       view: 'Вид', views: { steps: 'По шагам', all: 'Все шаги', book: 'Для тетради' },
@@ -146,6 +147,7 @@
       svg: { in: (i) => 'вход x' + i, hid: (i) => 'скрытый h' + i, out: 'выход ŷ', aria: (k, t) => 'Схема сети на шаге ' + k + ': ' + t },
     },
     en: {
+      own: ['The same walkthrough for the problem you are solving is in the problem card: the “Step by step — as in a notebook” block. There the network of the problem sets the number of steps.', 'Go to the problem'],
       kicker: 'Worked by hand', title: 'One training step of a 2–2–1 network — as in a notebook',
       variant: 'Walkthrough variant', count: (n) => 'Walkthrough in ' + n + ' steps', of: (k, n) => k + ' / ' + n,
       view: 'View', views: { steps: 'Step by step', all: 'All steps', book: 'For the notebook' },
@@ -165,6 +167,7 @@
       svg: { in: (i) => 'input x' + i, hid: (i) => 'hidden h' + i, out: 'output ŷ', aria: (k, t) => 'The network at step ' + k + ': ' + t },
     },
     uz: {
+      own: ['Siz yechayotgan masala uchun xuddi shunday tahlil masala kartasida: «Qadamma-qadam tahlil — daftardagidek» bloki. U yerda qadamlar sonini masala tarmog‘i belgilaydi.', 'Masalaga o‘tish'],
       kicker: 'Qo‘lda tahlil', title: '2–2–1 tarmoqning bitta o‘qitish qadami — daftardagidek',
       variant: 'Tahlil varianti', count: (n) => n + ' qadamli tahlil', of: (k, n) => k + ' / ' + n,
       view: 'Ko‘rinish', views: { steps: 'Qadamma-qadam', all: 'Barcha qadamlar', book: 'Daftar uchun' },
@@ -885,7 +888,8 @@
       pr.classList.add('nn-wk-print-btn');
       const acts = [pr];
       if (V.bank && o.solve) acts.push(MC.ui.button(U.solve, { small: true, icon: 'arrow', onclick: () => o.solve(V.bank) }));
-      bar.replaceChildren(H('div', { class: 'nn-wk-top' }, tag, rich('span', 'nn-wk-about', V.about[lang] || V.about.ru)), H('div', { class: 'nn-wk-ctls' }, ctl, H('div', { class: 'nn-wk-acts' }, acts)));
+      const own = H('p', { class: 'nn-wk-own tr-note-small' }, U.own[0], ' ', H('a', { href: '#nn-solve' }, U.own[1]));
+      bar.replaceChildren(H('div', { class: 'nn-wk-top' }, tag, rich('span', 'nn-wk-about', V.about[lang] || V.about.ru)), own, H('div', { class: 'nn-wk-ctls' }, ctl, H('div', { class: 'nn-wk-acts' }, acts)));
     }
 
     function qaBlock(s, openAll) {
