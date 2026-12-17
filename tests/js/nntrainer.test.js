@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js', 'trainers/neural-net/symbols.js']) require(path.join(ROOT, f));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/neural-net/dense.js', 'trainers/neural-net/bank.js', 'trainers/neural-net/nn.js', 'trainers/neural-net/inspect.js', 'trainers/neural-net/symbols.js', 'trainers/neural-net/wbw.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.nnTrainer._pure;
 const A = MC.nnArch.dense;
@@ -436,5 +436,83 @@ test('величины в формулах: разметка, карточка �
   for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
     const html = read(f);
     assert.ok(html.indexOf('symbols.js') > html.indexOf('inspect.js') && html.indexOf('symbols.js') < html.indexOf('views.js'), f);
+  }
+});
+
+test('«Что по чему» (wbw.js): любая пара величин сети — сумма по путям совпадает со сдвигом, обратный проход — с движком', () => {
+  const W = MC.nnWbw;
+  let pairs = 0;
+  for (const p of G.bankProblems('ru')) {
+    const U = Math.max(1, G.updatesOf(p));
+    for (let t = 0; t < U; t++) {
+      const M = W.model(p, t);
+      const r = A.run(p.dense, t)[t];
+      assert.ok(Math.abs(M.g.L - r.L) <= 1e-12 * Math.max(1, r.L), p.key + ': L');
+      // каждая вычисляемая сверху, любая снизу: производная по схеме = центральной разности
+      for (const T of M.ids) {
+        if (!M.BY[T].in) continue;
+        for (const B of M.ids) {
+          if (B === T) continue;
+          const v = W.deriv(M, T, B);
+          const c = W.nudge(M, T, B);
+          assert.ok(Math.abs(c.q - v) <= 2e-5 * Math.max(1, Math.abs(v)), p.key + ' t=' + t + ': ∂' + T + '/∂' + B + ' = ' + v + ', сдвиг ' + c.q);
+          if (!W.dependsOn(M, T, B)) assert.equal(v, 0, p.key + ' ' + T + ' ' + B);
+          if (W.dependsOn(M, T, B) && W.countPaths(M, B, T) <= 64) assert.equal(W.paths(M, B, T).length, W.countPaths(M, B, T));
+          pairs++;
+        }
+      }
+      // накопленные: z̄ = δ, W̄ = ∂L/∂W, b̄ = ∂L/∂b — те же числа, что шаги задачи
+      const bar = W.backward(M);
+      const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+      for (let l = 1; l <= M.Ln; l++) {
+        for (let i = 1; i <= M.sizes[l]; i++) {
+          assert.ok(near(bar['z' + l + '_' + i], r.bw.delta[l][i - 1]), p.key + ': δ' + l + i);
+          assert.ok(near(bar[M.bId(l, i)], r.bw.db[l - 1][i - 1]), p.key + ': b' + l + i);
+          for (let j = 1; j <= M.sizes[l - 1]; j++) assert.ok(near(bar[M.wId(l, i, j)], r.bw.dW[l - 1][i - 1][j - 1]), p.key + ': W' + l + i + j);
+        }
+      }
+      for (const id of M.ids) assert.ok(near(bar[id], W.deriv(M, 'L', id)), p.key + ': L̄ ' + id);
+      // формулы: без чисел — когда шаги не решены
+      for (const L of LANGS) {
+        const B0 = M.wId(1, 1, 1);
+        const hid = W.pairTex(M, 'L', B0, L, false);
+        assert.doesNotMatch(hid, new RegExp(G.KIT.ntex(W.deriv(M, 'L', B0), L, 4).replace(/[{}\\]/g, '\\$&') + ' \\\\end'), p.key);
+        assert.match(W.pairTex(M, 'L', B0, L, true), /\\end\{aligned\}|= /, p.key);
+        assert.ok(W.barTex(M, B0, L, bar, true).startsWith('\\bar{W}'), p.key);
+      }
+    }
+  }
+  assert.ok(pairs > 2000, 'пар ' + pairs);
+});
+
+test('«Что по чему»: почему ноль, ключи шагов, строки на трёх языках, страницы', () => {
+  const W = MC.nnWbw;
+  const M = W.model(bank('nn-relu-121'), 0);
+  assert.deepEqual(W.zeroWhy(M, 'L', 'W1_21'), { type: 'factors', list: [{ c: 'a1_2', d: 'z1_2', why: 'relu' }] });
+  assert.deepEqual(W.zeroWhy(M, 'z1_1', 'W1_21'), { type: 'apart', into: ['z1_2'] });
+  assert.deepEqual(W.zeroWhy(M, 'z1_1', 'L'), { type: 'after' });
+  assert.equal(W.kind(M, 'W1_11', 'x1'), 'leafTop');
+  assert.equal(W.kind(M, 'L', 'z2_1'), 'localAcc');
+  assert.equal(W.kind(M, 'L', 'W1_11'), 'acc');
+  assert.equal(W.kind(M, 'z2_1', 'W1_11'), 'chain');
+  assert.equal(W.kind(M, 'z1_1', 'W1_11'), 'local');
+  const ks = W.pairKeys(M, 'L', 'W1_11');
+  for (const k of ['f1_0', 'f2_0', 'loss_0', 'g1_0']) assert.ok(ks.includes(k), k);
+  assert.ok(!W.pairKeys(M, 'z1_1', 'W1_11').some((k) => /^[gdo]/.test(k)), 'частичная — без шагов обратного прохода');
+  // softmax: каждая ŷ получает стрелки от всех z слоя
+  const S = W.model(bank('nn-soft-223'), 0);
+  assert.deepEqual(S.BY.a2_1.in, ['z2_1', 'z2_2', 'z2_3']);
+  assert.equal(W.countPaths(S, 'x1', 'L'), 2 * 3 * 3);
+  // строки: одни и те же ключи, без кириллицы в en и uz
+  const keys = (o, pf = '') => Object.keys(o).flatMap((k) => (o[k] && typeof o[k] === 'object' ? keys(o[k], pf + k + '.') : [pf + k])).sort();
+  assert.deepEqual(keys(W.STR.en), keys(W.STR.ru));
+  assert.deepEqual(keys(W.STR.uz), keys(W.STR.ru));
+  const texts = (o) => Object.values(o).flatMap((v) => (typeof v === 'function' ? [String(v('A', 'B', 'C'))] : v && typeof v === 'object' ? texts(v) : [String(v)]));
+  for (const L of ['en', 'uz']) for (const s of texts(W.STR[L])) assert.doesNotMatch(s, /[А-Яа-яЁё]/, L + ': ' + s);
+  // страницы: модуль после листа и до custom.js, шпаргалка со ссылкой на статью
+  for (const f of ['trainers/neural-net/index.html', 'en/trainers/neural-net/index.html', 'uz/trainers/neural-net/index.html']) {
+    const html = read(f);
+    assert.ok(html.indexOf('wbw.js') > html.indexOf('sheet.js') && html.indexOf('wbw.js') < html.indexOf('custom.js'), f);
+    assert.match(html, /<section id="what-by-what">[\s\S]*?href="\.\.\/\.\.\/articles\/what-by-what\/index\.html"[\s\S]*?<\/section>/, f);
   }
 });

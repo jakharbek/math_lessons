@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -74,7 +74,7 @@
 │                               #   урок 6.3 «Градиентный спуск: скорость сходимости и ускорение»: числа таблиц и теоремы 1–7 численно (lessons_gd.test.js),
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
-│                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, страницы (nntrainer.test.js)
+│                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -704,6 +704,19 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   под указателем — самая маленькая рамка `[data-nn]` с точкой щелчка (служебные `.vlist` KaTeX перекрывают знаменатель дроби).
   Тест: каждая величина каждой формулы набора на трёх языках имеет карточку, разметка не меняет формулу, арифметика карточек
   и всех строк расшифровки сходится (`arith` в `nntrainer.test.js`).
+* **«Что по чему»** — `wbw.js` (`MC.nnWbw`, страницы подключают после `sheet.js`, до `custom.js`; чистая часть работает в Node) — та же
+  идея, что статья `what-by-what`, на сети задачи. `model(p, t)` — величины итерации: данные `x`, `y`, параметры `W`, `b`, промежуточные `z`,
+  `a` (у линейного слоя одна величина; у выхода — ŷ), итог `L`; у вычисляемой — входы `in` (стрелки из формулы), `f`, локальные производные
+  `d` и `dtex`; у каждой — ключи шагов ленты `fw` (значение) и `bar` (накопленная). `deriv` — сумма по путям, `paths`/`countPaths`, `kind`
+  (self | leafTop | none | local | localAcc | acc | chain), `zeroWhy` (пути нет: after | apart; путь есть, но множитель 0: relu | input |
+  weight | fit; cancel), `stages`/`backward` (L̄ = 1, против стрелок; z̄ = δ, W̄ = ∂L/∂W), `nudge` (центральная разность, промежуточная
+  «приколота»), `pairKeys` (какие шаги выдают числа пары), формулы `pairTex`, `viaTex`, `barTex`. `mount` — блок под листом расшифровки
+  (`cardExtra` в `custom.js` собирает оба в `.nn-extra`): схема (от 600 px слева направо, уже — сверху вниз; вес — точка на стрелке
+  `a_j → z_i`, сдвиг — значок `b` у `z_i`, ответы `y` — над `L`; классы `.wbw-*` статьи), «Пару | Обратный проход», выбор верхней и нижней
+  щелчком или значками по слоям, пути и их вклады, «через соседей сверху», проверка сдвигом, таблица всех производных верхней, обратный
+  проход по шагам (← →). Числа нерешённых шагов скрыты — «Показать числа» помечает их `st.seen`, как лист. В контрольной блока нет; открыт ли —
+  `mc:nn-wbw`. Внизу страницы — шпаргалка `#what-by-what` (три языка, ссылка на статью). Тест: каждая пара каждой задачи набора равна
+  сдвигу, накопленные — δ, dW, db движка (`nntrainer.test.js`).
 * **Интерфейс** — общий `trainers/backprop/app.js`, настройка — `MC.trainerConf` из `custom.js` (до app.js): `core`, `views`, `store`
   (`mc:nn-trainer[:язык]`), `host` (id разделов `nn-order`, `nn-solve`), `lessons`, `ui` (свои строки), `file`, `cardExtra(p, ctx)` —
   лист расшифровки под шагами (`{el, update(key), destroy()}`; `ctx.reveal(keys)`, `ctx.ask`), `orderExtra(ctx)` — «Своя сеть»
