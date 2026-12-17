@@ -1716,7 +1716,7 @@ test('подробный разбор «По этапам» и «С аргуме
     }
   }
   assert.ok(built >= 3 * 40, 'разборов: ' + built);
-  assert.deepEqual(T.STAGED_VIEWS, ['brief', 'stages', 'args']);
+  assert.deepEqual(T.STAGED_VIEWS, ['brief', 'stages', 'args', 'scheme']);
   for (const L of LANGS) for (const k of T.STAGED_VIEWS) assert.ok(T.STAGED[L].views[k] && T.STAGED[L].tips[k], L + ' ' + k);
 });
 
@@ -1734,4 +1734,54 @@ test('подробный разбор: параметр в среднем зве
   assert.ok(eqs.includes('u(v, y) = '), eqs);
   assert.ok(eqs.includes('\\varphi\\left(u\\left(v(x), y\\right)\\right)'), eqs);
   assert.equal(d.num.others.length, 0, 'y входит не только во внутреннее звено — отдельного раздела нет');
+});
+
+test('вид решения «По схеме»: виды величин, схема, разворачивание, все пары «что по чему» и обратный проход сходятся с числами', () => {
+  const E = MC.expr;
+  let built = 0;
+  for (const L of LANGS) {
+    for (const p of T.bankProblems(L)) {
+      const views = isTot(p) ? p.parts.map((q, k) => T.partView(p, k)) : [p];
+      for (const v of views) {
+        const d = T.stagedOf(v, L);
+        if (!d) continue;
+        built++;
+        assert.ok(Array.isArray(d.scheme) && d.scheme.length === 6, v.key + ' ' + L + ': разделы «По схеме»');
+        const g = d.graph;
+        const n = g.links.length;
+        assert.equal(g.nodes.length, n + 1);
+        assert.equal(g.nodes[0].id, v.wrt);
+        assert.equal(g.nodes[n].id, v.fn.name);
+        assert.equal(g.pairs.length, (n * (n + 1)) / 2, v.key + ': все пары с путём');
+        // пара «c_k по c_j»: сдвигаем c_j, звенья выше пересчитываем, постоянные держим — разностная производная = произведение локальных
+        const up = (j, k, val) => {
+          const s = Object.assign({}, g.pt);
+          s[g.nodes[j].id] = val;
+          for (let t = j + 1; t <= k; t++) s[g.links[t - 1].out] = g.links[t - 1].fn(s);
+          return s[g.nodes[k].id];
+        };
+        for (const q of g.pairs) {
+          const c = g.pt[g.nodes[q.j].id];
+          const h = 1e-6 * Math.max(1, Math.abs(c));
+          const fd = (up(q.j, q.k, c + h) - up(q.j, q.k, c - h)) / (2 * h);
+          assert.ok(Math.abs(fd - q.value) <= 1e-5 * Math.max(1, Math.abs(q.value)), v.key + ' ' + L + ': ∂' + g.nodes[q.k].id + '/∂' + g.nodes[q.j].id + ' ' + q.value + ' против ' + fd);
+          assert.equal(q.kind, q.k === q.j + 1 ? (q.k === n ? 'localAcc' : 'local') : q.k === n ? 'acc' : 'chain');
+          assert.ok(!/undefined|NaN|null/.test(q.tex + q.col) && q.col.startsWith('\\begin{aligned}'), v.key + ' ' + L + ': запись пары для схемы');
+        }
+        const total = g.pairs.find((q) => q.k === n && q.j === 0);
+        assert.ok(E.close(total.value, d.num.value, 1e-9), v.key + ': накопленная по переменной = ответ в точке');
+        const text = d.scheme.flatMap((s) => [s.h].concat(s.items.map((it) => it.text || it.tex || ''))).join('\n');
+        assert.ok(!/undefined|NaN|null/.test(text), v.key + ' ' + L + ': текст без пропусков');
+        if (L !== 'ru') assert.ok(!/[А-Яа-яЁё]/.test(text), v.key + ' ' + L + ': без кириллицы');
+      }
+    }
+  }
+  assert.ok(built > 60, 'разборов «По схеме»: ' + built);
+  // строки схемы на трёх языках: те же ключи, в en/uz — без кириллицы
+  const flat = (o) => Object.entries(o).flatMap(([k, x]) => (typeof x === 'function' ? [[k, x('a', 'b', 2, 'd')]] : typeof x === 'object' ? flat(x).map(([k2, y]) => [k + '.' + k2, y]) : [[k, x]]));
+  const keys = (L) => flat(T.STAGED[L].sch).map(([k]) => k).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(L), keys('ru'), L + ': ключи строк схемы');
+    for (const [k, x] of flat(T.STAGED[L].sch)) assert.ok(!/[А-Яа-яЁё]/.test(x), L + ' ' + k + ': без кириллицы');
+  }
 });
