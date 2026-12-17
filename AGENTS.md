@@ -41,6 +41,7 @@
 ├── index.html                  # главная (ru): герой, «карта формулы», программа, «как устроен урок»; перенаправляет на en/ или uz/ по выбору языка
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
+├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-backward)
 ├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
@@ -245,6 +246,24 @@ MC.widget('secant', (el, cfg) => {
   (`mc:assistant:[язык:]<id>:<topic>` — у каждого примера свой). API для страниц: `MC.assistant.complete(messages,
   {jsonSchema, signal})` — один запрос без потока (с `jsonSchema` сервер включает структурированный вывод), `setTopic`,
   `ask(text, quote)`, `ping()`, `openSettings()`, `forgetTopic(topic)`.
+
+### Статьи (`articles/`)
+
+Статья — самостоятельный разбор одного вопроса на трёх языках, привязанный к уроку: `<html data-article="id">` вместо
+`data-lesson`, каркас — тот же `page.js` (шапка, оглавление, нумерация, тест, конец), но в шапке значок `mark`, над названием
+«Статья к уроку N», цели — «После статьи вы сможете», соседи — `prev`/`next`; прогресс урока не меняется. Запись — `ARTICLES`
+в `course.js` (`id`, `folder`, `lesson` и `also` — уроки, под которыми статья показана в программе на всех языках, `mark`, `prev`,
+`next`, `minutes`, `level`; `title`, `short`, `subtitle`, `summary`, `objectives`, `keywords` — `{ru, en, uz}`); API — `MC.course.articles`,
+`article(id)`, `articleHref(id, root, lang)`. Наставник получает статью как урок (`PROMPT.article`). Печать (`html[data-article]`) — без
+шапки, оглавления, навигации и управления рисунков. Пути: `data-root="../../"` (en/uz — `"../../../"` и скрипт из `../../../articles/…`).
+
+* **«Что по чему дифференцировать»** (`what-by-what`, к урокам 2.4 и 8.1): верх и низ ∂T/∂B на сети 2–2–1 (z₁, a₁, z₂, a₂, z₃, a₃, L),
+  четыре вида величин, производная «по схеме» (сдвинули B, держим независимое от B, пересчитываем зависящее), сумма по путям,
+  локальные и накопленные производные, градиент по 9 параметрам. Ядро `MC.whatByWhat` (`forward(over, pin)`, `paths`, `deriv`, `kind`,
+  `pairs`, `backward`, `STAGES`) работает в Node; рисунок 1 — кликабельная схема (верхняя/нижняя, пути, Δ, таблица производных),
+  рисунок 2 — обратный проход по шагам.
+* Проверка — `tests/js/article.test.js` (страницы трёх языков совпадают по структуре; каждая производная = разностной; 71 ненулевая
+  пара, 20 стрелок; каждое число текста есть во всех языках), `node tools/qa.mjs --only what-by-what`.
 
 ### Тренажёры (`trainers/`)
 

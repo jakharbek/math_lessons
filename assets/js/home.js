@@ -148,6 +148,7 @@
   }
 
   const trainersOf = (l) => (MC.course.trainers || []).filter((t) => t.lesson === l.id || (t.also || []).includes(l.id));
+  const articlesOf = (l) => (MC.course.articles || []).filter((a) => a.lesson === l.id || (a.also || []).includes(l.id));
 
   function program() {
     const list = doc.getElementById('parts');
@@ -162,7 +163,7 @@
       if (f === 'ready' && l.status !== 'ready') return false;
       if (f === 'done' && !MC.progress.isDone(l.id)) return false;
       if (!query) return true;
-      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' '), (l.extras || []).map((x) => x.title + ' ' + x.summary).join(' '), trainersOf(l).map((x) => x.title + ' ' + x.summary).join(' ')].join(' ')).includes(query);
+      return norm([l.id, l.title, l.summary, l.subtitle, (l.keywords || []).join(' '), (l.extras || []).map((x) => x.title + ' ' + x.summary).join(' '), trainersOf(l).map((x) => x.title + ' ' + x.summary).join(' '), articlesOf(l).map((x) => x.title + ' ' + x.summary + ' ' + (x.keywords || []).join(' ')).join(' ')].join(' ')).includes(query);
     };
 
     const row = (l, query) => {
@@ -177,6 +178,10 @@
       const extras = MC.lang === 'ru' ? (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
         H('span', { class: 'ln' }, x.id || '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
         H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
+      // статьи к теме — на всех трёх языках, с отметкой «пройдено»
+      extras.push(...articlesOf(l).map((x) => H('a', { class: 'lrow ready extra article', href: MC.course.articleHref(x.id, MC.page.rootPath()) },
+        H('span', { class: 'ln' }, x.mark || '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
+        H('span', { class: 'lm' }, MC.progress.isDone(x.id) ? H('span', { class: 'tag done' }, MC.ui.icon('check'), T.passed) : null, H('span', { class: 'tag' }, T.article), T.minutes(x.minutes), MC.ui.icon('arrow', 'go')))));
       // тренажёры к теме — на всех трёх языках
       extras.push(...trainersOf(l).map((x) => H('a', { class: 'lrow ready extra trainer', href: MC.course.trainerHref(x.id, MC.page.rootPath()) },
         H('span', { class: 'ln' }, x.mark || '∂'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),

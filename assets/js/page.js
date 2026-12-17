@@ -71,7 +71,7 @@
     const r = rootPath();
     const brand = H('a', { class: 'brand', href: MC.course.home(r), 'aria-label': MC.course.title + ' — ' + T.toHome }, brandMark(), H('span', null, T.brand[0], H('span', { class: 'lite' }, T.brand[1])));
     const mid = lesson
-      ? H('div', { class: 'header-lesson', 'aria-hidden': 'true' }, H('span', { class: 'num' }, lesson.id), H('b', null, lesson.title))
+      ? H('div', { class: 'header-lesson', 'aria-hidden': 'true' }, H('span', { class: 'num' }, lesson.article ? lesson.mark || lesson.number : lesson.id), H('b', null, lesson.title))
       : null;
     const nav = H('nav', { class: 'nav', 'aria-label': T.mainNav }, H('a', { href: MC.course.home(r) + '#program' }, T.program), H('a', { class: 'opt', href: MC.course.home(r) + '#howto' }, T.about));
     // ИИ-ассистент добавляет свою кнопку перед кнопкой темы
@@ -114,13 +114,13 @@
     const r = rootPath();
     const lvl = H('span', { class: 'lvl', 'aria-hidden': 'true' }, [1, 2, 3, 4].map((i) => H('i', { class: i <= lesson.level ? 'on' : null })));
     const goals = (lesson.objectives || []).length
-      ? H('div', { class: 'goals' }, H('span', null, T.goals), H('ol', null, lesson.objectives.map((o) => H('li', null, H('span', null, o)))))
+      ? H('div', { class: 'goals' }, H('span', null, lesson.article ? T.goalsArticle : T.goals), H('ol', null, lesson.objectives.map((o) => H('li', null, H('span', null, o)))))
       : null;
     return H(
       'section',
       { class: 'lesson-hero wrap-xs' },
       H('span', { class: 'kicker rise' }, H('a', { href: MC.course.home(r) + '#part-' + part.id }, T.part(part.id)), H('i', null, '·'), H('span', null, part.title)),
-      H('h1', { class: 'rise' }, H('span', { class: 'n' }, T.lesson(lesson.id)), lesson.title),
+      H('h1', { class: 'rise' }, H('span', { class: 'n' }, lesson.article ? T.articleOf(lesson.number) : T.lesson(lesson.id)), lesson.title),
       lesson.subtitle ? H('p', { class: 'dek rise' }, lesson.subtitle) : null,
       H(
         'div',
@@ -754,12 +754,15 @@
       const done = !MC.progress.isDone(lesson.id);
       MC.progress.setDone(lesson.id, done);
       paint();
-      if (done) MC.ui.toast(T.toastDone(lesson.id));
+      if (done) MC.ui.toast(lesson.article ? T.toastArticle : T.toastDone(lesson.id));
     });
     paint();
-    const end = H('section', { class: 'lesson-done' }, H('div', { class: 'wrap-xs' }, H('span', { class: 'kicker' }, T.endKicker(lesson.id)), H('h2', null, T.endTitle), note, btn));
+    const end = H('section', { class: 'lesson-done' }, H('div', { class: 'wrap-xs' }, H('span', { class: 'kicker' }, lesson.article ? T.articleEnd : T.endKicker(lesson.id)), H('h2', null, T.endTitle), note, btn));
 
-    const nb = MC.course.neighbours(lesson.id);
+    // у статьи соседи заданы в её записи (prev/next — готовые уроки)
+    const nb = lesson.article
+      ? { prev: lesson.prev ? MC.course.byId(lesson.prev) : null, next: lesson.next ? MC.course.byId(lesson.next) : null }
+      : MC.course.neighbours(lesson.id);
     const r = rootPath();
     const card = (l, dir) =>
       H(
@@ -775,16 +778,18 @@
 
   /* --------------------------------- инициализация --------------------------------- */
   function init() {
-    const id = doc.documentElement.dataset.lesson;
-    const lesson = MC.course.byId(id);
+    // статья (<html data-article="…">) строится тем же каркасом, что урок, по своей записи в MC.course.articles
+    const art = doc.documentElement.dataset.article;
+    const id = art || doc.documentElement.dataset.lesson;
+    const lesson = art ? MC.course.article(art) : MC.course.byId(id);
     const main = doc.querySelector('main.lesson');
     if (!lesson || !main) {
       console.error('[MC] урок', id, 'не найден в MC.course');
       return;
     }
-    MC.progress.visit(lesson.id);
+    if (!lesson.article) MC.progress.visit(lesson.id); // «Продолжить» на главной ведёт только на уроки
     MC.storage.set('lang', MC.lang); // корневая главная перенаправит на этот язык
-    if (!doc.title) doc.title = lesson.id + ' ' + lesson.title + ' — ' + MC.course.title;
+    if (!doc.title) doc.title = (lesson.article ? '' : lesson.id + ' ') + lesson.title + ' — ' + MC.course.title;
 
     book = lesson.book && MC.course.books && MC.course.books[lesson.book.id] ? Object.assign({}, MC.course.books[lesson.book.id], lesson.book) : null;
     if (book) bookIndexSection(main);
@@ -795,7 +800,7 @@
     exercises(main);
     lessonLinks(main);
 
-    const head = header(lesson);
+    const head = header(lesson, lesson.article ? { langHref: (L, r) => MC.course.articleHref(lesson.id, r, L) } : {});
     const t = toc(main);
     const layout = H('div', { class: 'lesson-layout wrap-m' }, t.aside);
     main.replaceWith(layout);

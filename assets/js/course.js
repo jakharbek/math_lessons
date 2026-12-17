@@ -2020,8 +2020,67 @@
       },
     },
   ];
+  /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
+   * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),
+   * also — ещё уроки, под которыми она показана; prev/next — готовые уроки для перехода в конце статьи. */
+  const ARTICLES = [
+    {
+      id: 'what-by-what', folder: 'what-by-what', lesson: '2.4', also: ['8.1'], mark: '∂/∂', prev: '2.6', next: '8.1',
+      minutes: 50, level: 2,
+      title: { ru: 'Что по чему дифференцировать', en: 'What to differentiate with respect to what', uz: 'Nimani nima bo‘yicha differensiallash' },
+      short: { ru: 'Что по чему', en: 'What by what', uz: 'Nima bo‘yicha' },
+      subtitle: {
+        ru: 'Верх и низ производной $\\frac{\\partial(\\text{что})}{\\partial(\\text{по чему})}$: входы, параметры, промежуточные величины и итог — на одной сети 2–2–1 со всеми числами',
+        en: 'The top and the bottom of a derivative $\\frac{\\partial(\\text{what})}{\\partial(\\text{with respect to what})}$: inputs, parameters, intermediate quantities and the result — on one 2–2–1 network with every number',
+        uz: 'Hosilaning usti va osti $\\frac{\\partial(\\text{nima})}{\\partial(\\text{nima bo‘yicha})}$: kirishlar, parametrlar, oraliq kattaliklar va natija — barcha sonlari bilan bitta 2–2–1 tarmoqda',
+      },
+      summary: {
+        ru: 'Какую величину можно ставить сверху, а какую снизу; почему без пути по стрелкам производная равна нулю; локальные и накопленные производные; производная, градиент и якобиан. Интерактивная схема сети: щёлкните величину — увидите, по чему её можно дифференцировать.',
+        en: 'Which quantity may stand on top and which at the bottom; why the derivative is zero without a path along the arrows; local and accumulated derivatives; derivative, gradient and Jacobian. An interactive network diagram: click a quantity to see what it can be differentiated with respect to.',
+        uz: 'Qaysi kattalik ustda, qaysi biri ostda turishi mumkin; strelkalar bo‘ylab yo‘l bo‘lmasa, nega hosila nolga teng; mahalliy va yig‘ilgan hosilalar; hosila, gradiyent va yakobian. Tarmoqning interaktiv sxemasi: kattalikni bosing — uni nima bo‘yicha differensiallash mumkinligini ko‘rasiz.',
+      },
+      objectives: {
+        ru: [
+          'по записи $\\frac{\\partial T}{\\partial B}$ сказать, что сдвигаем, что держим и что пересчитываем',
+          'разложить величины сети на четыре вида и сказать, где каждая может стоять: сверху, снизу или в обоих местах',
+          'найти любую производную на схеме вычисления как сумму по путям произведений локальных производных — и получить ноль, когда пути нет',
+          'отличать локальные производные от накопленных и понимать, почему обратному проходу нужны только они',
+          'отличать производную, градиент и якобиан и собрать градиент ошибки по всем девяти параметрам сети',
+        ],
+        en: [
+          'read $\\frac{\\partial T}{\\partial B}$ and say what we nudge, what we hold fixed and what we recompute',
+          'sort the quantities of a network into four kinds and say where each may stand: on top, at the bottom or in both places',
+          'find any derivative on a computation diagram as a sum over paths of products of local derivatives — and get zero when there is no path',
+          'tell local derivatives from accumulated ones and understand why the backward pass needs only these two kinds',
+          'tell a derivative, a gradient and a Jacobian apart and assemble the gradient of the error with respect to all nine parameters of the network',
+        ],
+        uz: [
+          '$\\frac{\\partial T}{\\partial B}$ yozuvini o‘qib, nimani siljitayotganimiz, nimani o‘zgarmas tutayotganimiz va nimani qayta hisoblayotganimizni aytish',
+          'tarmoq kattaliklarini to‘rt turga ajratish va har biri qayerda turishi mumkinligini aytish: ustda, ostda yoki ikkala joyda',
+          'hisoblash sxemasida istalgan hosilani yo‘llar bo‘yicha mahalliy hosilalar ko‘paytmalarining yig‘indisi sifatida topish — yo‘l bo‘lmasa, nol olish',
+          'mahalliy hosilalarni yig‘ilgan hosilalardan farqlash va teskari o‘tishga nega faqat shu ikki tur kerakligini tushunish',
+          'hosila, gradiyent va yakobianni farqlash va xatolikning tarmoqning to‘qqizta parametri bo‘yicha gradiyentini yig‘ish',
+        ],
+      },
+      keywords: {
+        ru: ['производная', 'частная производная', 'градиент', 'цепное правило', 'обратное распространение', 'backprop', 'якобиан', 'параметры', 'вычислительный граф'],
+        en: ['derivative', 'partial derivative', 'gradient', 'chain rule', 'backpropagation', 'backprop', 'Jacobian', 'parameters', 'computational graph'],
+        uz: ['hosila', 'xususiy hosila', 'gradiyent', 'zanjir qoidasi', 'teskari tarqatish', 'backprop', 'yakobian', 'parametrlar', 'hisoblash grafi'],
+      },
+    },
+  ];
   const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
   const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));
+  // статья получает поля урока (часть, номер темы), чтобы её страницу строил тот же каркас (page.js)
+  const articles = ARTICLES.map((a) => {
+    const host = lessons.find((l) => l.id === a.lesson);
+    const out = Object.assign({}, a, { article: true, number: a.lesson, part: host ? host.part : null, status: 'ready', i18n: {} });
+    for (const k of ['title', 'short', 'subtitle', 'summary', 'objectives', 'keywords']) {
+      out[k] = pickLang(a[k]);
+      out.i18n[k] = a[k];
+    }
+    return out;
+  });
 
   MC.course = {
     title: tr ? tr.course.title : 'Математика по косточкам',
@@ -2040,6 +2099,11 @@
     trainer: (id) => trainers.find((t) => t.id === id) || null,
     /** Ссылка на тренажёр относительно корня курса; lang — язык страницы (по умолчанию — текущий). */
     trainerHref: (id, rootPath = '', lang) => rootPath + langPrefix(lang) + 'trainers/' + trainers.find((t) => t.id === id).folder + '/index.html',
+    articles,
+    /** Статья по id. */
+    article: (id) => articles.find((a) => a.id === id) || null,
+    /** Ссылка на статью относительно корня курса; lang — язык страницы (по умолчанию — текущий). */
+    articleHref: (id, rootPath = '', lang) => rootPath + langPrefix(lang) + 'articles/' + articles.find((a) => a.id === id).folder + '/index.html',
     /** Переводы программы (для тестов полноты; на странице уже применены). */
     translations: TR,
     byId,
