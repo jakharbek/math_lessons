@@ -75,6 +75,33 @@
     </div>
     <p>An example from the section: $L(w, b) = (3w + b - 2)^2$, $P_0 = (1,\ 1)$, $\nabla L(P_0) = (12,\ 4)$. On the step $(dw,\ db) = (-0.72,\ 0.51)$ the differential is $dL = 12\cdot(-0.72) + 4\cdot 0.51 = -6.6$, while the exact increment is $\Delta L = -3.8775$.</p>
   </section>
+  <section id="what-by-what">
+    <h2>Cheat sheet: what to differentiate with respect to what</h2>
+    <p>Every derivative $\dfrac{\partial T}{\partial B}$ answers one question: how much does the <em>top</em> quantity $T$ move if we nudge the <em>bottom</em> quantity $B$ slightly and hold everything that does not depend on $B$ in place. In detail, with a 2–2–1 network and all pairs in numbers, see the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>What may stand on top</td><td>Only a computed quantity: an intermediate one or the result. A given quantity (a variable, a parameter) depends on nothing: its derivative with respect to anything but itself is $0$.</td></tr>
+          <tr><td>What may stand at the bottom</td><td>Any quantity the top one depends on: a variable, a parameter or an intermediate. There is no point in putting the result at the bottom: nothing is computed after it.</td></tr>
+          <tr><td>Where the arrows come from</td><td>From the formulas: into a quantity arrows enter from exactly the letters on the right-hand side of its formula. $u = 3x \Rightarrow x \to u$; $\;z = wx + b \Rightarrow w, x, b \to z$.</td></tr>
+          <tr><td>Is there a path from $B$ to $T$</td><td>Unroll the formula of $T$, substituting the formulas of the intermediate letters until only given quantities remain. A path exists if and only if the letter $B$ appeared at least at one step (not only in the last line).</td></tr>
+          <tr><td>When the derivative is $0$</td><td>When there is no path along the arrows: $B$ is computed after $T$, $T$ is given, or $B$ and $T$ lie in unconnected branches.</td></tr>
+          <tr><td>How to compute along one path</td><td>Multiply the local derivatives along the path: $\dfrac{dT}{dB} = \dfrac{dT}{dv}\cdot\dfrac{dv}{du}\cdot\dfrac{du}{dB}$.</td></tr>
+          <tr><td>If there are several paths</td><td>Add up the contributions of all paths: at a fork derivatives add, along a path they multiply.</td></tr>
+          <tr><td>Three sorts of derivatives</td><td><strong>Local</strong>: with respect to a direct input, one arrow; <strong>accumulated</strong>: of the result with respect to a quantity, $\bar q = \dfrac{\partial L}{\partial q}$; <strong>partial chain</strong>: between intermediates, when the result is not on top.</td></tr>
+          <tr><td>The backward pass</td><td>$\bar L = 1$, then against the arrows: $\bar b = \sum_{v} \bar v\cdot\dfrac{\partial v}{\partial b}$ over all quantities $v$ that $b$ enters. The last accumulated derivatives are the gradient with respect to the parameters.</td></tr>
+          <tr><td>“On the right” in a formula</td><td>Means “earlier” in the diagram: in $\dfrac{dL}{da}\cdot\dfrac{da}{dz}$ the right factor is closer to the bottom quantity. Where a quantity is drawn in a picture does not matter; the arrows do.</td></tr>
+          <tr><td>Scalar, vector, matrix</td><td>A scalar with respect to a scalar is a number; a scalar with respect to a vector is the gradient (a vector of the same shape); a vector with respect to a vector is the Jacobian (a matrix).</td></tr>
+          <tr><td>How to check</td><td>Nudge $B$ by $\pm h$ ($h \approx 10^{-5}$), recompute $T$ and compare $\dfrac{T(B+h) - T(B-h)}{2h}$ with the derivative you found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Example: $f = \sin^2 3x$. The formulas $u = 3x$, $v = \sin u$, $f = v^2$ give the diagram $x \to u \to v \to f$; there is one path, so</p>
+    <div class="eq nonum">$$\frac{df}{dx} = \frac{df}{dv}\cdot\frac{dv}{du}\cdot\frac{du}{dx} = 2v\cdot\cos u\cdot 3, \qquad \bar f = 1,\ \ \bar v = 2v,\ \ \bar u = 2v\cos u,\ \ \bar x = 6v\cos u.$$</div>
+    <p>In the trainer, the solution view “On the diagram” in the “Solution” block shows this: the kinds of quantities, the arrows from the formulas, the unrolling, all “top – bottom” pairs with numbers and the backward pass; in the diagram you can pick any pair and step through the backward pass.</p>
+  </section>
+
   <section id="syntax">
     <h2>How to type an answer</h2>
     <p>Type the answer as a one-line formula, as on a calculator. It is checked numerically at random points, so <strong>any equivalent form</strong> is accepted: there is no need to expand brackets or match the reference form. Below the input you immediately see how the page understood your formula.</p>
@@ -111,6 +138,7 @@
       <li><strong>A set can be shared.</strong> “Share the set” copies a link: whoever opens it gets the same problems and solves them for practice or as a test, which is handy for a teacher or for studying in pairs. Your working and answers are not in the link, and the page checks every problem from a link again. “Print the set” makes a sheet for solving on paper: the problems with room for the working and the answers on a separate page. Test results are under the statistics at the top of the page.</li>
       <li><strong>Order and rhythm.</strong> “All problems” opens a list with formulas and status, with “Unsolved” and “Hard ones” filters; a click opens the problem. At the top of the page there is a daily goal (how many problems to solve) and the number of days in a row you have practised. All keyboard shortcuts are behind the “Keys” button under the answer box or the <kbd>?</kbd> key.</li>
       <li><strong>The “Gradient” and “Total differential” sections.</strong> The first row of the order is “Section”: chain rule, gradient or total differential (a section simply selects the formats). A problem in the formats “Gradient at a point” and “Differential and increment” starts like “Total differential” — the partial derivatives with respect to all variables, $\nabla f$ and $df$ — and below them come the steps at the point $P_0$: the gradient at the point, its length and the direction of steepest ascent, or the “price list”, the “receipt” $df$, the exact increment and their difference. The numbers are checked at once, up to rounding; each step has a hint (it costs a star) and the answer. The page recognizes typical mistakes: a forgotten square root in the length, a direction that is not normalized, the differential instead of the exact increment, a descent step along the gradient rather than against it. At the end there is a table: the step gets smaller and the difference $\Delta f - df$ shrinks like the square of the step.</li>
+      <li><strong>The “on the diagram” solution.</strong> The view switch above the solution: “Standard”, “By stages”, “With arguments” and “On the diagram”. “On the diagram” takes the example apart as a computation diagram: the kinds of quantities, the arrows from the formulas, the unrolling, all “what by what” pairs with numbers and the backward pass; in the interactive diagram you pick the top and the bottom quantity, the path lights up and its derivative appears under the diagram. At the bottom of the page there is the cheat sheet “What to differentiate with respect to what”.</li>
       <li><strong>Without the AI server</strong> a built-in set of 39 checked problems at three levels is available.</li>
       <li>Problems, answers and statistics are stored only in your browser. To continue on another device, click “Save to a file” under the score, and there “Load from a file”: the problems, your work and the score come back.</li>
     </ul>

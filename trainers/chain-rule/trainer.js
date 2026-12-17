@@ -4822,11 +4822,48 @@
   const STAGED = {
     ru: {
       label: 'Вид решения',
-      views: { brief: 'Обычный', stages: 'По этапам', args: 'С аргументами' },
+      sch: {
+        h0: 'Шаг 1. Величины и их виды',
+        kVar: (x) => 'Переменная $' + x + '$ — «ручка»: её мысленно сдвигаем, по ней берём производную. Сверху она не стоит: она ни от чего не вычисляется.',
+        kConst: (l, n) => (n === 1 ? 'Постоянная ' + l + ' — тоже заданная величина, но в этой производной её держим: она не сдвигается.' : 'Постоянные ' + l + ' — тоже заданные величины, но в этой производной их держим: они не сдвигаются.'),
+        kMid: (l) => 'Промежуточные ' + l + ' — звенья: вычисляются и сами идут в вычисления дальше. Только они могут стоять и сверху, и снизу.',
+        kOut: (f) => 'Итог $' + f + '$ — вычисляется, после него ничего нет. Снизу ему стоять незачем.',
+        h1: 'Шаг 2. Схема: стрелки читаются из формул',
+        arrows: 'В каждую вычисляемую величину входят стрелки ровно от букв правой части её формулы:',
+        whole: 'Вся схема вычисления:',
+        h2: 'Шаг 3. Разворачивание: есть ли путь от переменной к итогу',
+        unfold: (f) => 'Подставляем в формулу $' + f + '$ формулы промежуточных букв, пока не останутся одни заданные:',
+        found: (x, k, path) => 'Буква $' + x + '$ появилась на шаге ' + k + ': путь $' + path + '$ есть, и производная собирается вдоль него.',
+        vanish: (u) => 'Промежуточная буква $' + u + '$ есть только на шаге 0 и дальше пропадает — промежуточные буквы ищут на всех шагах, а не в последней строке.',
+        h3: 'Шаг 4. Что по чему: все пары с путём',
+        pairs: (pt) => 'Путь по стрелкам здесь один — сама цепочка. Поэтому любая производная «верхняя по нижней» — произведение локальных производных вдоль неё' + (pt ? ' (числа — в точке $' + pt + '$)' : '') + ':',
+        kinds: { local: 'Локальная.', localAcc: 'Локальная и накопленная.', acc: 'Накопленная.', chain: 'Частичная цепочка.' },
+        zero: (a, b, c, d) => 'В обратную сторону путей нет: $' + a + ' = 0$ (' + b + ' вычисляется раньше), $' + c + ' = 0$ (' + d + ' — заданная).',
+        h4: 'Шаг 5. Обратный проход: накопленные производные',
+        back: (f, D) => 'Накопленная производная — производная итога по величине: $\\bar q = \\dfrac{' + D + f + '}{' + D + 'q}$. Начинаем с $\\bar ' + f + ' = 1$ и идём против стрелок, каждый раз умножая на одну локальную производную:',
+        backEnd: (x) => 'Последняя накопленная $\\bar ' + x + '$ — это и есть ответ. Частичные цепочки обратному проходу не нужны: сверху у него всегда итог.',
+        more: 'Подробно об этом — в статье «Что по чему дифференцировать».',
+        moral: 'Схема даёт тот же ответ, что цепное правило: путь от переменной к итогу один, поэтому производная — произведение локальных производных вдоль него, а обратный проход перемножает их от итога к переменной.',
+        wTitle: 'Схема «что по чему»',
+        wHint: 'Выберите верхнюю (что) и нижнюю (по чему) величину: путь подсветится, а под схемой — производная по нему.',
+        wTop: 'Сверху (что):', wBot: 'Снизу (по чему):',
+        wSelf: 'Та же величина сверху и снизу: производная равна 1.',
+        wAfter: 'Нижняя вычисляется позже верхней (или верхняя — заданная): пути по стрелкам нет, производная равна 0.',
+        wPath: (n) => 'Путь: ' + n + ' ' + (n === 1 ? 'стрелка' : n < 5 ? 'стрелки' : 'стрелок') + '.',
+        wConst: (l, n) => (n === 1 ? 'Постоянную ' : 'Постоянные ') + l + ' в этой производной держим.',
+        kindLong: { var: 'переменная', const: 'постоянная', mid: 'промежуточная', out: 'итог' },
+        wBack: 'Обратный проход: шаг', wBackAll: 'Обратный проход пройден: последняя накопленная — ответ.', wReset: 'Сначала',
+        wBackNote: (k, n) => 'Шаг ' + k + ' из ' + n + ': сверху — итог, снизу сдвигаемся на одну стрелку против стрелок.',
+        wLink: 'Статья «Что по чему дифференцировать»',
+        wValue: 'значение', wLocal: 'локальная производная',
+        wInto: (c, l) => '$' + c + '$ входит в ' + l,
+      },
+      views: { brief: 'Обычный', stages: 'По этапам', args: 'С аргументами', scheme: 'По схеме' },
       tips: {
         brief: 'Решение словами и «Решение в формулах»',
         stages: 'Подробный разбор: замена изнутри наружу, производные звеньев, цепное правило снаружи внутрь, обратная замена и числа',
         args: 'Подробный разбор: каждое звено — функция своего входа; вложение, схема вычисления, цепное правило с аргументами и числа',
+        scheme: 'Разбор «что по чему»: виды величин, схема из формул, разворачивание, все пары «верхняя — нижняя» с числами и обратный проход',
       },
       none: 'Подробный разбор строится для примеров-цепочек. Здесь функция — не одна цепочка, поэтому показано обычное решение.',
       s0: 'Этап 0. Исходная функция',
@@ -4884,11 +4921,48 @@
     },
     en: {
       label: 'Solution view',
-      views: { brief: 'Standard', stages: 'By stages', args: 'With arguments' },
+      sch: {
+        h0: 'Step 1. The quantities and their kinds',
+        kVar: (x) => 'The variable $' + x + '$ is a “knob”: we nudge it in our mind and differentiate with respect to it. It never stands on top: it is not computed from anything.',
+        kConst: (l, n) => (n === 1 ? 'The constant ' + l + ' is a given quantity too, but in this derivative we hold it: it is not nudged.' : 'The constants ' + l + ' are given quantities too, but in this derivative we hold them: they are not nudged.'),
+        kMid: (l) => 'The intermediate quantities ' + l + ' are the links: they are computed and feed further computations. Only they can stand both on top and at the bottom.',
+        kOut: (f) => 'The result $' + f + '$ is computed, and nothing comes after it. There is no point in putting it at the bottom.',
+        h1: 'Step 2. The diagram: arrows are read off the formulas',
+        arrows: 'Into each computed quantity arrows enter from exactly the letters on the right-hand side of its formula:',
+        whole: 'The whole computation diagram:',
+        h2: 'Step 3. Unrolling: is there a path from the variable to the result',
+        unfold: (f) => 'We substitute the formulas of the intermediate letters into the formula of $' + f + '$ until only given quantities remain:',
+        found: (x, k, path) => 'The letter $' + x + '$ appeared at step ' + k + ': the path $' + path + '$ exists, and the derivative is assembled along it.',
+        vanish: (u) => 'The intermediate letter $' + u + '$ occurs only at step 0 and then disappears: intermediate letters are looked for at every step, not in the last line.',
+        h3: 'Step 4. What by what: all pairs with a path',
+        pairs: (pt) => 'There is only one path along the arrows here, the chain itself. So any derivative “top with respect to bottom” is the product of the local derivatives along it' + (pt ? ' (the numbers are at the point $' + pt + '$)' : '') + ':',
+        kinds: { local: 'Local.', localAcc: 'Local and accumulated.', acc: 'Accumulated.', chain: 'Partial chain.' },
+        zero: (a, b, c, d) => 'There are no paths backwards: $' + a + ' = 0$ (' + b + ' is computed earlier), $' + c + ' = 0$ (' + d + ' is given).',
+        h4: 'Step 5. The backward pass: accumulated derivatives',
+        back: (f, D) => 'An accumulated derivative is the derivative of the result with respect to a quantity: $\\bar q = \\dfrac{' + D + f + '}{' + D + 'q}$. We start with $\\bar ' + f + ' = 1$ and go against the arrows, multiplying by one local derivative each time:',
+        backEnd: (x) => 'The last accumulated derivative $\\bar ' + x + '$ is the answer. The backward pass does not need partial chains: it always keeps the result on top.',
+        more: 'More on this in the article “What to differentiate with respect to what”.',
+        moral: 'The diagram gives the same answer as the chain rule: there is one path from the variable to the result, so the derivative is the product of the local derivatives along it, and the backward pass multiplies them from the result down to the variable.',
+        wTitle: 'The “what by what” diagram',
+        wHint: 'Pick the top (what) and the bottom (by what) quantity: the path lights up, and the derivative along it appears under the diagram.',
+        wTop: 'On top (what):', wBot: 'At the bottom (by what):',
+        wSelf: 'The same quantity on top and at the bottom: the derivative is 1.',
+        wAfter: 'The bottom is computed after the top (or the top is given): there is no path along the arrows, the derivative is 0.',
+        wPath: (n) => 'Path: ' + n + ' ' + (n === 1 ? 'arrow' : 'arrows') + '.',
+        wConst: (l, n) => (n === 1 ? 'The constant ' + l + ' is' : 'The constants ' + l + ' are') + ' held fixed in this derivative.',
+        kindLong: { var: 'variable', const: 'constant', mid: 'intermediate', out: 'result' },
+        wBack: 'Backward pass: step', wBackAll: 'The backward pass is done: the last accumulated derivative is the answer.', wReset: 'Start over',
+        wBackNote: (k, n) => 'Step ' + k + ' of ' + n + ': the result stays on top, the bottom moves one arrow against the arrows.',
+        wLink: 'Article “What to differentiate with respect to what”',
+        wValue: 'value', wLocal: 'local derivative',
+        wInto: (c, l) => '$' + c + '$ enters ' + l,
+      },
+      views: { brief: 'Standard', stages: 'By stages', args: 'With arguments', scheme: 'On the diagram' },
       tips: {
         brief: 'The solution in words and the “Solution in formulas”',
         stages: 'A detailed walkthrough: substitution from the inside out, the links’ derivatives, the chain rule from the outside in, back-substitution and numbers',
         args: 'A detailed walkthrough: every link is a function of its own input; composition, the computation scheme, the chain rule with arguments and numbers',
+        scheme: '“What by what”: kinds of quantities, the diagram from the formulas, unrolling, all top–bottom pairs with numbers and the backward pass',
       },
       none: 'The detailed walkthrough is built for chain examples. This function is not a single chain, so the standard solution is shown.',
       s0: 'Stage 0. The original function',
@@ -4946,11 +5020,48 @@
     },
     uz: {
       label: 'Yechim ko‘rinishi',
-      views: { brief: 'Odatiy', stages: 'Bosqichma-bosqich', args: 'Argumentlar bilan' },
+      sch: {
+        h0: '1-qadam. Kattaliklar va ularning turlari',
+        kVar: (x) => '$' + x + '$ o‘zgaruvchi — «dastak»: uni xayolan siljitamiz, hosilani shu bo‘yicha olamiz. U ustda turmaydi: u hech narsadan hisoblanmaydi.',
+        kConst: (l, n) => (n === 1 ? 'O‘zgarmas ' + l + ' — u ham berilgan kattalik, lekin bu hosilada uni ushlab turamiz: u siljimaydi.' : 'O‘zgarmaslar ' + l + ' — ular ham berilgan kattaliklar, lekin bu hosilada ularni ushlab turamiz: ular siljimaydi.'),
+        kMid: (l) => 'Oraliq kattaliklar ' + l + ' — bo‘g‘inlar: hisoblanadi va o‘zi keyingi hisoblashlarga kiradi. Faqat ular ham ustda, ham ostda tura oladi.',
+        kOut: (f) => '$' + f + '$ natija — hisoblanadi, undan keyin hech narsa yo‘q. Uni ostga qo‘yishning hojati yo‘q.',
+        h1: '2-qadam. Sxema: strelkalar formulalardan o‘qiladi',
+        arrows: 'Har bir hisoblanadigan kattalikka aynan uning formulasi o‘ng tomonidagi harflardan strelkalar kiradi:',
+        whole: 'Butun hisoblash sxemasi:',
+        h2: '3-qadam. Ochish: o‘zgaruvchidan natijaga yo‘l bormi',
+        unfold: (f) => '$' + f + '$ formulasiga oraliq harflarning formulalarini faqat berilganlar qolguncha qo‘yamiz:',
+        found: (x, k, path) => '$' + x + '$ harfi ' + k + '-qadamda paydo bo‘ldi: $' + path + '$ yo‘li bor, hosila shu yo‘l bo‘ylab yig‘iladi.',
+        vanish: (u) => '$' + u + '$ oraliq harfi faqat 0-qadamda bor, keyin yo‘qoladi — oraliq harflar oxirgi qatorda emas, barcha qadamlarda qidiriladi.',
+        h3: '4-qadam. Nima nima bo‘yicha: yo‘li bor barcha juftlar',
+        pairs: (pt) => 'Bu yerda strelkalar bo‘ylab yo‘l bitta — zanjirning o‘zi. Shuning uchun istalgan «ustki ostki bo‘yicha» hosila uning bo‘ylab mahalliy hosilalar ko‘paytmasi' + (pt ? ' (sonlar $' + pt + '$ nuqtada)' : '') + ':',
+        kinds: { local: 'Mahalliy.', localAcc: 'Mahalliy va yig‘ilgan.', acc: 'Yig‘ilgan.', chain: 'Qisman zanjir.' },
+        zero: (a, b, c, d) => 'Teskari tomonga yo‘l yo‘q: $' + a + ' = 0$ (' + b + ' oldinroq hisoblanadi), $' + c + ' = 0$ (' + d + ' — berilgan).',
+        h4: '5-qadam. Teskari o‘tish: yig‘ilgan hosilalar',
+        back: (f, D) => 'Yig‘ilgan hosila — natijaning kattalik bo‘yicha hosilasi: $\\bar q = \\dfrac{' + D + f + '}{' + D + 'q}$. $\\bar ' + f + ' = 1$ dan boshlab strelkalarga qarshi yuramiz va har safar bitta mahalliy hosilaga ko‘paytiramiz:',
+        backEnd: (x) => 'Oxirgi yig‘ilgan hosila $\\bar ' + x + '$ — javobning o‘zi. Teskari o‘tishga qisman zanjirlar kerak emas: unda ustda doimo natija turadi.',
+        more: 'Batafsil — «Nima nima bo‘yicha differensiallanadi» maqolasida.',
+        moral: 'Sxema zanjir qoidasi bilan bir xil javob beradi: o‘zgaruvchidan natijaga yo‘l bitta, shuning uchun hosila uning bo‘ylab mahalliy hosilalar ko‘paytmasi, teskari o‘tish esa ularni natijadan o‘zgaruvchiga qarab ko‘paytiradi.',
+        wTitle: '«Nima nima bo‘yicha» sxemasi',
+        wHint: 'Ustki (nima) va ostki (nima bo‘yicha) kattalikni tanlang: yo‘l yoritiladi, sxema ostida esa u bo‘ylab hosila chiqadi.',
+        wTop: 'Ustda (nima):', wBot: 'Ostda (nima bo‘yicha):',
+        wSelf: 'Ustda va ostda bir xil kattalik: hosila 1 ga teng.',
+        wAfter: 'Ostki ustkidan keyin hisoblanadi (yoki ustki — berilgan): strelkalar bo‘ylab yo‘l yo‘q, hosila 0 ga teng.',
+        wPath: (n) => 'Yo‘l: ' + n + ' ta strelka.',
+        wConst: (l, n) => (n === 1 ? 'O‘zgarmas ' : 'O‘zgarmaslar ') + l + ' bu hosilada ushlab turiladi.',
+        kindLong: { var: 'o‘zgaruvchi', const: 'o‘zgarmas', mid: 'oraliq', out: 'natija' },
+        wBack: 'Teskari o‘tish: qadam', wBackAll: 'Teskari o‘tish tugadi: oxirgi yig‘ilgan hosila — javob.', wReset: 'Boshidan',
+        wBackNote: (k, n) => n + ' qadamdan ' + k + '-qadam: ustda — natija, ostki kattalik strelkalarga qarshi bitta strelkaga suriladi.',
+        wLink: '«Nima nima bo‘yicha differensiallanadi» maqolasi',
+        wValue: 'qiymat', wLocal: 'mahalliy hosila',
+        wInto: (c, l) => '$' + c + '$ kiradi: ' + l,
+      },
+      views: { brief: 'Odatiy', stages: 'Bosqichma-bosqich', args: 'Argumentlar bilan', scheme: 'Sxema bo‘yicha' },
       tips: {
         brief: 'So‘zlardagi yechim va «Formulalardagi yechim»',
         stages: 'Batafsil tahlil: ichkaridan tashqariga almashtirish, bo‘g‘inlar hosilalari, tashqaridan ichkariga zanjir qoidasi, teskari almashtirish va sonlar',
         args: 'Batafsil tahlil: har bir bo‘g‘in o‘z kirishining funksiyasi; ichma-ich qo‘yish, hisoblash sxemasi, argumentli zanjir qoidasi va sonlar',
+        scheme: '«Nima nima bo‘yicha» tahlili: kattaliklar turlari, formulalardan sxema, ochish, sonlar bilan barcha «ustki — ostki» juftlari va teskari o‘tish',
       },
       none: 'Batafsil tahlil zanjirli misollar uchun quriladi. Bu funksiya bitta zanjir emas, shuning uchun odatiy yechim ko‘rsatilgan.',
       s0: '0-bosqich. Dastlabki funksiya',
@@ -5007,7 +5118,7 @@
       a4b: (b) => 'Tashqi ko‘paytuvchilar yuqoridagidek; faqat oxirgisi boshqa:',
     },
   };
-  const STAGED_VIEWS = ['brief', 'stages', 'args'];
+  const STAGED_VIEWS = ['brief', 'stages', 'args', 'scheme'];
 
   /* AST: подстановка с пометкой, лишние скобки и TeX с фигурной скобкой под помеченным выражением */
   const typOf = (x) => (x && x.t === 'mark' ? typOf(x.a) : x && x.t);
@@ -5125,7 +5236,7 @@
       return tidyAst(a);
     };
     const answerTex = p.answer.tex;
-    const answerSec = (extra) => P(X.answer, [eq(lhs + ' = \\boxed{' + answerTex + '}', true), extra, para(X.moral)]);
+    const answerSec = (extra, moral) => P(X.answer, [eq(lhs + ' = \\boxed{' + answerTex + '}', true), extra, para(moral || X.moral)]);
 
     /* ---------- числа: точка из условия или удобная, значения звеньев изнутри наружу, производные снаружи внутрь ---------- */
     const f = E().compile(p.fn.expr, args);
@@ -5213,9 +5324,10 @@
         para(X.put(u, ltex[m])), eq(Ft + ' = ' + markedTeX(compose(m, true), decimal) + ' = ' + tex(compose(m - 1, false))));
     }
     const inputs = args.filter((v) => vars(LA[n - 1]).has(v));
+    let depsTex = '';
     const order = rows.map((r) => r.out).reverse();
     s1.push(para(X.sum(n), X.step(1, n)), { t: 'row', texs: order.map((o, j) => V(o) + ' = ' + ltex[n - 1 - j]) },
-      para(X.deps), eq(inputs.map(V).join(',\\ ') + order.map((o, j) => {
+      para(X.deps), eq(depsTex = inputs.map(V).join(',\\ ') + order.map((o, j) => {
         // постоянный параметр, который входит в звено выше нижнего (u = y·sin v), — подписью над стрелкой
         const i = n - 1 - j;
         const extra = i < n - 1 ? others.filter((q) => vars(LA[i]).has(q)) : [];
@@ -5320,7 +5432,80 @@
       }
     }
     argsV.push(answerSec(p.kind === 'value' && num ? eq(num.lhsAt + (num.exact ? ' = ' : ' \\approx ') + '\\boxed{' + texNum(num.value, lang, 4) + '}', true) : null));
-    return { stages, args: argsV, num, compose: tidyAst(compose(n - 1, false)), assembled: prev };
+
+    /* ---------- вид 3: по схеме («что по чему») ---------- */
+    const Y = X.sch;
+    const D = multi ? '\\partial ' : 'd';
+    // узлы цепочки снизу вверх: c[0] = переменная, c[t] = выход звена rows[n − t], c[n] = функция
+    const chainIds = [x].concat(rows.map((r) => r.out).reverse());
+    const linkOf = (t) => n - t; // звено, которое вычисляет c[t] из c[t − 1]
+    const nodeVal = (t) => (!num ? null : t === 0 ? num.pt[x] : num.lv[linkOf(t)].value);
+    const locVal = (t) => (num ? num.ld[linkOf(t)].value : null);
+    const dfrac2 = (a, b) => '\\dfrac{' + D + V(a) + '}{' + D + V(b) + '}';
+    const pairKind = (k, j) => (k === j + 1 ? (k === n ? 'localAcc' : 'local') : k === n ? 'acc' : 'chain');
+    /** Производная c[k] по c[j] (j < k): запись буквами, произведение формул, числа. */
+    const pairOf = (k, j) => {
+      const ts = [];
+      for (let t = k; t > j; t--) ts.push(t);
+      const sym = ts.map((t) => rows[linkOf(t)].dtex);
+      const forms = ts.map((t) => texFactor(dtex[linkOf(t)]));
+      const value = num ? ts.reduce((m, t) => m * locVal(t), 1) : null;
+      const exact = num ? ts.every((t) => num.ld[linkOf(t)].exact) && niceNum(value) : false;
+      const lhs = ts.length === 1 ? rows[linkOf(k)].dtex : dfrac2(chainIds[k], chainIds[j]);
+      const symTex = (ts.length === 1 ? lhs : lhs + ' = ' + sym.join('\\cdot ')) + ' = ' + forms.join('\\cdot ');
+      const vTex = num ? texNum(value, lang, 4) : '';
+      // формула звена — уже число (2 = 2): второй раз его не пишем
+      const same = num && ts.length === 1 && exact && forms[0] === vTex;
+      const numTex = num && !same ? (ts.length > 1 ? ' = ' + ts.map((q) => nt(locVal(q))).join(' \\cdot ') : '') + (exact ? ' = ' : ' \\approx ') + vTex : '';
+      const tex = ts.length > 1 && numTex
+        ? '\\begin{aligned}' + lhs + ' &= ' + symTex.slice(lhs.length + 3) + '\\\\[0.3em] &' + numTex.slice(1) + '\\end{aligned}'
+        : symTex + numTex;
+      return { k, j, kind: pairKind(k, j), tex, sym: symTex, nums: numTex ? lhs + numTex : null, value, arrows: ts.length };
+    };
+    const scheme = [];
+    const mids = chainIds.slice(1, n);
+    scheme.push(P(Y.h0, [para(Y.kVar(V(x))), others.length ? para(Y.kConst(list(others), others.length)) : null, para(Y.kMid(list(mids))), para(Y.kOut(Ft))]));
+    const arrowRows = rows.map((r, i) => {
+      const ins = [r.in].concat(others.filter((o) => o !== r.in && vars(LA[i]).has(o))).filter((v) => vars(LA[i]).has(v));
+      return eq(V(r.out) + ' = ' + ltex[i] + '\\qquad\\Longrightarrow\\qquad ' + ins.map(V).join(',\\ ') + ' \\;\\to\\; ' + V(r.out));
+    }).reverse();
+    scheme.push(P(Y.h1, [para(Y.arrows)].concat(arrowRows, [para(Y.whole), eq(depsTex)])));
+    const unfoldLines = [];
+    for (let m = 0; m < n; m++) unfoldLines.push((m ? '' : Ft + ' ') + '&= ' + tex(compose(m, false)) + ' &&\\text{(' + m + ')}');
+    const pathTex = chainIds.map(V).join(' \\to ');
+    scheme.push(P(Y.h2, [para(Y.unfold(Ft)), eq('\\begin{aligned}' + unfoldLines.join('\\\\[0.35em]') + '\\end{aligned}'), para(Y.found(V(x), n - 1, pathTex)), n > 1 ? para(Y.vanish(V(rows[0].in))) : null]));
+    const pairs = [];
+    const h3 = [para(Y.pairs(num ? num.ptTex : null))];
+    for (let k = 1; k <= n; k++) {
+      for (let j = k - 1; j >= 0; j--) {
+        const q = pairOf(k, j);
+        pairs.push(q);
+        h3.push(para('', Y.kinds[q.kind]), eq(q.tex, q.kind === 'acc' && j === 0));
+      }
+    }
+    h3.push(para(Y.zero(dfrac2(chainIds[1], chainIds[2]), '$' + V(chainIds[1]) + '$', dfrac2(x, F), '$' + V(x) + '$')));
+    scheme.push(P(Y.h3, h3));
+    const acc = [];
+    const barT = (t) => '\\bar{' + V(chainIds[t]) + '}';
+    acc.push(barT(n) + ' &= 1');
+    let run = 1;
+    for (let t = n; t >= 1; t--) {
+      const next = run * (num ? locVal(t) : 1);
+      acc.push(barT(t - 1) + ' &= ' + barT(t) + '\\cdot ' + rows[linkOf(t)].dtex + (num ? ' = ' + (t === n ? '1' : nt(run)) + '\\cdot ' + nt(locVal(t)) + ' \\approx ' + texNum(next, lang, 4) : ''));
+      run = next;
+    }
+    scheme.push(P(Y.h4, [para(Y.back(Ft, D)), eq('\\begin{aligned}' + acc.join('\\\\[0.35em]') + '\\end{aligned}'), para(Y.backEnd(V(x))), para(Y.more)]));
+    scheme.push(answerSec(p.kind === 'value' && num ? eq(num.lhsAt + (num.exact ? ' = ' : ' \\approx ') + '\\boxed{' + texNum(num.value, lang, 4) + '}', true) : null, Y.moral));
+    const graph = {
+      D,
+      nodes: chainIds.map((id, t) => ({ id, tex: V(id), kind: t === 0 ? 'var' : t === n ? 'out' : 'mid', value: nodeVal(t), valueTex: num ? (t === 0 ? num.valTex(x) : texNum(nodeVal(t), lang, 4)) : null })),
+      consts: others.map((o) => ({ id: o, tex: V(o), into: rows.map((r, i) => (vars(LA[i]).has(o) ? r.out : null)).filter(Boolean), valueTex: num ? num.valTex(o) : null })),
+      links: chainIds.slice(1).map((id, q) => ({ t: q + 1, out: id, in: chainIds[q], dtex: rows[linkOf(q + 1)].dtex, formula: dtex[linkOf(q + 1)], value: locVal(q + 1), fn: cl[linkOf(q + 1)].eval, vars: rows[linkOf(q + 1)].vars })),
+      pairs,
+      ptTex: num ? num.ptTex : null,
+      pt: num ? num.scope : null,
+    };
+    return { stages, args: argsV, scheme, graph, num, compose: tidyAst(compose(n - 1, false)), assembled: prev };
   }
 
   /** Решён ли пример для печати: решён или разобран (кроме идущей контрольной — там ответов не показываем). */
@@ -5795,11 +5980,121 @@
     };
     return secs.map((s) => H('section', { class: 'tr-st-sec' }, mathText(o.h || 'h4', { class: 'tr-st-h' }, s.h), ...s.items.map(item)));
   }
+  /**
+   * Схема «что по чему» к виду «По схеме» (данные — stagedOf(...).graph): цепочка от переменной к итогу, на стрелках —
+   * локальные производные; ученик выбирает верхнюю (что) и нижнюю (по чему) величину — путь подсвечивается, под схемой —
+   * вид производной и её значение по пути; «Обратный проход: шаг» сдвигает нижнюю против стрелок при итоге сверху.
+   */
+  function schemeWidget(g) {
+    const X = STAGED[lang] || STAGED.ru;
+    const Y = X.sch;
+    const N = g.nodes.length - 1;
+    const st = { top: N, bot: 0, back: 0 };
+    const fr = (a, b) => '\\dfrac{' + g.D + a + '}{' + g.D + b + '}';
+    const small = (t) => String(t).replace(/\\dfrac/g, '\\tfrac');
+    const chipRow = (label, key, pick) => {
+      const btns = g.nodes.map((nd, t) => {
+        const b = H('button', { type: 'button', class: 'tr-wb-chip', 'aria-pressed': 'false', 'data-t': String(t), title: Y.kindLong[nd.kind] }, texNode(nd.tex));
+        b.addEventListener('click', () => {
+          st[key] = t;
+          st.back = 0;
+          pick();
+        });
+        return b;
+      });
+      return { el: H('div', { class: 'tr-wb-chips ' + key, role: 'group', 'aria-label': label }, H('span', { class: 'tr-wb-cl' }, label), ...btns), btns };
+    };
+    const topRow = chipRow(Y.wTop, 'top', draw);
+    const botRow = chipRow(Y.wBot, 'bot', draw);
+    const nodeEls = [];
+    const arrEls = [];
+    const chain = H('div', { class: 'tr-wb-chain' });
+    g.nodes.forEach((nd, t) => {
+      if (t > 0) {
+        const lk = g.links[t - 1];
+        const a = H('div', { class: 'tr-wb-arr', title: Y.wLocal },
+          H('span', { class: 'tr-wb-dl' }, texNode(small(lk.dtex))),
+          H('span', { class: 'tr-wb-glyph', 'aria-hidden': 'true' }),
+          lk.value == null ? null : H('span', { class: 'tr-wb-dv' }, texNode(texNum(lk.value, lang, 4))));
+        arrEls.push(a);
+        chain.append(a);
+      }
+      const el = H('div', { class: 'tr-wb-node', 'data-kind': nd.kind },
+        H('span', { class: 'tr-wb-nl' }, texNode(nd.tex)),
+        H('span', { class: 'tr-wb-nk' }, Y.kindLong[nd.kind]),
+        nd.valueTex ? H('span', { class: 'tr-wb-nv' }, texNode('= ' + nd.valueTex)) : null);
+      nodeEls.push(el);
+      chain.append(el);
+    });
+    const consts = g.consts.length ? H('div', { class: 'tr-wb-consts' }, ...g.consts.map((c) =>
+      mathText('p', { class: 'tr-wb-const' }, Y.wInto(c.tex + (c.valueTex ? ' = ' + c.valueTex : ''), c.into.map((o) => '$' + g.nodes.find((nd) => nd.id === o).tex + '$').join(', '))))) : null;
+    const out = H('div', { class: 'tr-wb-out', 'aria-live': 'polite' });
+    const backBtn = H('button', { type: 'button', class: 'tr-step tr-wb-back' }, Y.wBack);
+    const resetBtn = H('button', { type: 'button', class: 'tr-step quiet tr-wb-reset' }, Y.wReset);
+    backBtn.addEventListener('click', () => {
+      if (!st.back || st.top !== N || st.bot === 0) {
+        st.top = N;
+        st.bot = N;
+        st.back = 0;
+      }
+      st.back++;
+      st.bot = N - st.back;
+      draw();
+    });
+    resetBtn.addEventListener('click', () => {
+      st.top = N;
+      st.bot = 0;
+      st.back = 0;
+      draw();
+    });
+    function draw() {
+      const { top, bot } = st;
+      topRow.btns.forEach((b, t) => b.setAttribute('aria-pressed', String(t === top)));
+      botRow.btns.forEach((b, t) => b.setAttribute('aria-pressed', String(t === bot)));
+      const on = bot < top;
+      nodeEls.forEach((el, t) => {
+        el.classList.toggle('top', t === top);
+        el.classList.toggle('bot', t === bot);
+        el.classList.toggle('path', on && t > bot && t < top);
+      });
+      arrEls.forEach((el, q) => el.classList.toggle('on', on && q + 1 > bot && q + 1 <= top));
+      const A = g.nodes[top].tex;
+      const B = g.nodes[bot].tex;
+      const parts = [];
+      if (top === bot) {
+        parts.push(H('div', { class: 'tr-wb-eq' }, texNode(fr(A, B) + ' = 1', true)), mathText('p', { class: 'tr-wb-why' }, Y.wSelf));
+      } else if (bot > top) {
+        parts.push(H('div', { class: 'tr-wb-eq' }, texNode(fr(A, B) + ' = 0', true)), mathText('p', { class: 'tr-wb-why' }, Y.wAfter));
+      } else {
+        const q = g.pairs.find((r) => r.k === top && r.j === bot);
+        parts.push(H('p', { class: 'tr-wb-kind' }, Y.kinds[q.kind] + ' ' + Y.wPath(q.arrows)));
+        parts.push(H('div', { class: 'tr-wb-eq' }, texNode(q.sym, true)));
+        if (q.nums) parts.push(H('div', { class: 'tr-wb-eq' + (q.kind === 'acc' && bot === 0 ? ' fin' : '') }, texNode(q.nums, true)));
+        const at = (id) => g.nodes.findIndex((nd) => nd.id === id);
+        const held = g.consts.filter((c) => c.into.some((o) => at(o) > bot && at(o) <= top));
+        if (held.length) parts.push(mathText('p', { class: 'tr-wb-why' }, Y.wConst(held.map((c) => '$' + c.tex + '$').join(', '), held.length)));
+      }
+      if (st.back) parts.push(mathText('p', { class: 'tr-wb-step' }, bot === 0 ? Y.wBackAll : Y.wBackNote(st.back, N)));
+      out.replaceChildren(...parts);
+      backBtn.disabled = st.back > 0 && bot === 0;
+    }
+    draw();
+    const r = MC.page.rootPath();
+    const art = MC.course.article && MC.course.article('what-by-what') ? H('a', { class: 'tr-wb-link', href: MC.course.articleHref('what-by-what', r, lang) }, Y.wLink) : null;
+    return H('div', { class: 'tr-wb' },
+      H('div', { class: 'tr-wb-head' }, H('span', { class: 'tr-wb-t' }, Y.wTitle), art),
+      H('p', { class: 'tr-wb-hint' }, Y.wHint),
+      H('div', { class: 'tr-wb-scroll' }, chain), consts,
+      topRow.el, botRow.el,
+      H('div', { class: 'tr-wb-nav' }, backBtn, resetBtn),
+      out);
+  }
   /** Подробный разбор целиком (для полного дифференциала — по каждой частной производной, затем ∇f и df). */
   function stagedBody(p, list, view) {
     const out = [];
     for (const x of list) {
       if (x.title) out.push(H('div', { class: 'tr-st-part' }, texNode(x.title)));
+      if (view === 'scheme' && x.data.graph) out.push(schemeWidget(x.data.graph));
       out.push(...stagedNodes(x.data[view]));
     }
     if (isTotal(p)) {
