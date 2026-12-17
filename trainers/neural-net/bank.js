@@ -55,6 +55,13 @@
       dense: dense([2, 2, 1], ['sig', 'id'], 'mse', [1, 0], [1], [[[0, 1], [1, -1]], [[1, 1]]], [[0, 0], [0]], 0.5, 1),
     },
     {
+      key: 'nn-sig-221-walk', kind: 'dense', level: 2,
+      title: t3('Сеть из разбора в 20 шагов', 'The network from the 20-step walkthrough', '20 qadamli tahlildagi tarmoq'),
+      story: t3('Та же сеть 2–2–1, что в «Разборе вручную» ниже на странице: сигмоида в обоих слоях, квадратичная ошибка, $\\eta = 0{,}5$. Решите шаг обучения сами — каждое число проверит тренажёр.', 'The same 2–2–1 network as in the “Worked by hand” walkthrough below on the page: a sigmoid in both layers, the squared loss, $\\eta = 0.5$. Do the training step yourself — the trainer checks every number.', 'Sahifadagi «Qo‘lda tahlil»dagi xuddi shu 2–2–1 tarmoq: ikkala qatlamda sigmoida, kvadratik xato, $\\eta = 0{,}5$. O‘qitish qadamini o‘zingiz bajaring — har bir sonni mashq tekshiradi.'),
+      idea: t3('$\\delta$ выходного нейрона — произведение двух звеньев: $(\\hat y - y)\\cdot\\hat y(1 - \\hat y)$; у скрытого — ещё вес ребра и $a(1 - a)$.', '$\\delta$ of the output neuron is the product of two links: $(\\hat y - y)\\cdot\\hat y(1 - \\hat y)$; a hidden one adds the edge weight and $a(1 - a)$.', 'Chiqish neyronining $\\delta$ si — ikki bo‘g‘in ko‘paytmasi: $(\\hat y - y)\\cdot\\hat y(1 - \\hat y)$; yashirinida — yana qirra vazni va $a(1 - a)$.'),
+      dense: dense([2, 2, 1], ['sig', 'sig'], 'mse', [1, 0.5], [1], [[[0.5, -0.2], [0.3, 0.8]], [[0.7, -0.4]]], [[0.1, -0.1], [0.2]], 0.5, 1),
+    },
+    {
       key: 'nn-tanh-121', kind: 'dense', level: 2,
       title: t3('tanh и квадратичные потери', 'tanh and squared loss', 'tanh va kvadratik yo‘qotish'),
       story: t3('Один вход, два нейрона tanh, линейный выход.', 'One input, two tanh neurons, a linear output.', 'Bitta kirish, ikkita tanh neyron, chiziqli chiqish.'),
