@@ -2527,6 +2527,8 @@
     MC.assistant.setTopic(store.cur || '');
     checkServer();
     importShared();
+    // ссылка #share=… может прийти и без перезагрузки (кнопка «Решать эту сеть в тренажёре» разбора нейросети)
+    root.addEventListener('hashchange', () => importShared());
     // «?» вне полей ввода — справка о клавишах
     doc.addEventListener('keydown', (e) => {
       if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;

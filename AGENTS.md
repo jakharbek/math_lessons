@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, custom.js + общие ../backprop/bp.js и app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, custom.js + общие ../backprop/bp.js и app.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -74,7 +74,7 @@
 │                               #   урок 6.3 «Градиентный спуск: скорость сходимости и ускорение»: числа таблиц и теоремы 1–7 численно (lessons_gd.test.js),
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
-│                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js)
+│                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -721,7 +721,19 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   (`mc:nn-trainer[:язык]`), `host` (id разделов `nn-order`, `nn-solve`), `lessons`, `ui` (свои строки), `file`, `cardExtra(p, ctx)` —
   лист расшифровки под шагами (`{el, update(key), destroy()}`; `ctx.reveal(keys)`, `ctx.ask`), `orderExtra(ctx)` — «Своя сеть»
   (`MC.nnCustom.panel`: архитектура, потери, η, шаги, числа x, y, W, b или «Случайные числа»; проверка — `validate`, как у задач ИИ).
-* **Набор** — `bank.js` (`MC.nnBank`, 15 задач; число названо на страницах), в нём сеть 2–2–1 с курсом валюты и η = 2·10⁻⁹.
+* **Разбор вручную** — `walk.js` (`MC.nnWalk`, страницы подключают после `wbw.js`; чистая часть работает в Node), раздел `#walk`
+  страницы (`<div id="nn-walk">`, монтируется сам по `pageready`). Один шаг обучения сети 2–2–1 (сигмоида, L = ½(ŷ − y)², η = 0,5)
+  для переписывания в тетрадь: варианты `VARIANTS` (`{id, count, net, bank, steps, about}`; сейчас `s20` — «Разбор из 20 шагов»,
+  значок с числом шагов в шапке; вариант с другим числом шагов добавляется ещё одной записью — появится переключатель). Числа —
+  `model(net)` (точно; в тексте 4 знака), шаг — `{id, phase, net, tex(N, w, M), round, ru/en/uz → {title, text, qa}}`; где произведение
+  округлённых даёт другую последнюю цифру (`ROUND`, округление `r4h` — половина от нуля), под шагом заметка «Округление». Виды —
+  «По шагам» (Назад/Далее, ← →, точки, схема сети `netSvg` с подсветкой; уже 520 px — вертикальная), «Все шаги» (с вопросами),
+  «Для тетради» (только формулы, таблица параметров было/градиент/стало); «Печать» — лист `.nn-wk-sheet` (`html.nn-wk-printing`,
+  светлая тема). «Решать эту сеть в тренажёре» — задача `nn-sig-221-walk` из набора через `#share=` (app.js слушает `hashchange`).
+  Настройки — `mc:nn-walk`. Тест `nnwalk.test.js`: числа = `MC.nnArch.dense.run`, отмеченные округления — ровно те, где расходится
+  счёт по 4 знакам, три языка одной формы.
+* **Набор** — `bank.js` (`MC.nnBank`, 16 задач; число названо на страницах), в нём сеть 2–2–1 с курсом валюты и η = 2·10⁻⁹ и сеть
+  «Разбора вручную» (`nn-sig-221-walk`).
 * Проверка: `tests/js/nntrainer.test.js`, `node tools/qa.mjs --only neural-net`; после правок `bp.js` или `app.js` — ещё
   `bptrainer.test.js` и `qa.mjs --only backprop`.
 
