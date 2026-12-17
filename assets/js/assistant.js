@@ -72,6 +72,7 @@
       q: ['«', '»'],
       ctxHead: 'Контекст — что читает ученик:',
       lesson: (n, t, part) => 'Урок ' + n + ' «' + t + '»' + (part ? ' (часть курса: ' + part + ')' : ''),
+      article: (n, t, part) => 'Статья «' + t + '» к уроку ' + n + (part ? ' (часть курса: ' + part + ')' : ''),
       home: (t) => 'Главная страница курса «' + t + '»: ученик выбирает урок или спрашивает о курсе в целом.',
       subtitle: 'Подзаголовок: ', summary: 'Кратко: ', goals: 'Цели урока: ', outline: 'Разделы урока: ', program: 'Программа курса (готовые уроки отмечены *): ',
       exercise: 'Задача из урока', fragment: 'Выделенный фрагмент урока', where: (s) => ' (раздел «' + s + '»)',
@@ -108,6 +109,7 @@
       q: ['“', '”'],
       ctxHead: 'Context, what the student is reading:',
       lesson: (n, t, part) => 'Lesson ' + n + ' “' + t + '”' + (part ? ' (course part: ' + part + ')' : ''),
+      article: (n, t, part) => 'Article “' + t + '” for lesson ' + n + (part ? ' (course part: ' + part + ')' : ''),
       home: (t) => 'Home page of the course “' + t + '”: the student is choosing a lesson or asking about the course as a whole.',
       subtitle: 'Subtitle: ', summary: 'Summary: ', goals: 'Lesson objectives: ', outline: 'Lesson sections: ', program: 'Course curriculum (ready lessons are marked *): ',
       exercise: 'Problem from the lesson', fragment: 'Selected fragment of the lesson', where: (s) => ' (section “' + s + '”)',
@@ -144,6 +146,7 @@
       q: ['«', '»'],
       ctxHead: 'Kontekst — o‘quvchi nimani o‘qiyapti:',
       lesson: (n, t, part) => n + '-dars «' + t + '»' + (part ? ' (kurs qismi: ' + part + ')' : ''),
+      article: (n, t, part) => n + '-darsga «' + t + '» maqolasi' + (part ? ' (kurs qismi: ' + part + ')' : ''),
       home: (t) => '«' + t + '» kursining bosh sahifasi: o‘quvchi dars tanlayapti yoki kurs haqida umuman so‘rayapti.',
       subtitle: 'Kichik sarlavha: ', summary: 'Qisqacha: ', goals: 'Dars maqsadlari: ', outline: 'Dars bo‘limlari: ', program: 'Kurs dasturi (tayyor darslar * bilan belgilangan): ',
       exercise: 'Darsdagi masala', fragment: 'Darsdan belgilangan parcha', where: (s) => ' («' + s + '» bo‘limi)',
@@ -196,7 +199,7 @@
       if ((lesson.program || []).length) lines.push(P.program + lesson.program.join('; '));
       return clip(lines.join('\n'), LIMITS.lesson);
     }
-    lines.push(P.lesson(lesson.number || '', lesson.title || '', lesson.part));
+    lines.push((lesson.article ? P.article : P.lesson)(lesson.number || '', lesson.title || '', lesson.part));
     if (lesson.subtitle) lines.push(P.subtitle + lesson.subtitle);
     if (lesson.summary) lines.push(P.summary + lesson.summary);
     if ((lesson.objectives || []).length) lines.push(P.goals + lesson.objectives.join('; '));
@@ -622,7 +625,8 @@
     const part = MC.course.part(l.part);
     const strip = (html) => tidy(String(html || '').replace(/<[^>]+>/g, ''));
     return {
-      number: l.id,
+      number: l.article ? l.number : l.id,
+      article: !!l.article,
       title: l.title,
       part: part ? part.id + ' ' + P.q[0] + part.title + P.q[1] : '',
       subtitle: l.subtitle,

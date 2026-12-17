@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en" data-article="what-by-what">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What to differentiate with respect to what — Math, bone by bone</title>
+  <meta name="description" content="The top and the bottom of a derivative ∂(what)/∂(with respect to what): inputs, parameters, intermediate quantities and the result; when the derivative is zero; local and accumulated derivatives; derivative, gradient and Jacobian — on a 2–2–1 network with every number and an interactive diagram.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../articles/what-by-what/article.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">A neural network has dozens of quantities: inputs, weights, biases, the sums of the neurons, their outputs, the error. Once you start taking derivatives, it is easy to get lost: what can be differentiated with respect to what, what comes out, which of these derivatives training needs and which it does not, and how all of this differs from a gradient.</p>
+  <p>All the confusion goes away with one observation: <strong>a derivative has two places, and they have different requirements</strong>.</p>
+  <div class="eq nonum">$$\frac{\partial\,(\text{what})}{\partial\,(\text{with respect to what})}$$</div>
+  <ul>
+    <li><strong>What</strong> (on top) is a quantity that is <em>computed</em> and that we watch.</li>
+    <li><strong>With respect to what</strong> (at the bottom) is a quantity that we <em>nudge in our mind</em>.</li>
+  </ul>
+  <p>For the derivative not to be identically zero there is one condition: <strong>the top must depend on the bottom</strong>, that is, on the computation diagram a path along the arrows must lead from the bottom to the top. In this article we treat this condition rigorously on one small neural network where every number is computed and checked. Along the way we sort all the quantities of the network into four kinds, write out all the meaningful “what by what” combinations with numbers, separate local derivatives from accumulated ones and see how a derivative differs from a gradient and a Jacobian.</p>
+  <p>You need the derivative and the chain rule — <a data-lesson="2.2"></a>, the <a href="../../../presentations/chain-rule/index.html">“Chain rule” presentation</a> (in Russian) — and partial derivatives from <a data-lesson="2.5"></a>. The article is a bridge to Part VIII: <a data-lesson="8.1"></a> and <a data-lesson="8.3"></a> rely on everything said here.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: the knobs and needles of a device</h2>
+  <p>Imagine a device with knobs and needles. We turn the knobs ourselves — these are the <em>inputs</em> and <em>parameters</em>. The needles show what the device has computed — these are the <em>intermediate quantities</em> and the <em>result</em>. A derivative answers the question: “if I turn this knob a tiny bit, how far will that needle move?”</p>
+  <ul>
+    <li>On top stands a needle: it only makes sense to watch what is computed. A knob by itself does not “react” to anything.</li>
+    <li>At the bottom stands what can be nudged. A knob, obviously. But an intermediate needle can also be “pushed” in our mind: imagine that inside the device the value on this wire became a little larger and see what changes further on.</li>
+    <li>If there is no wire from the knob to the needle, the needle will not move: the derivative is zero.</li>
+  </ul>
+  <div class="env intuition">
+    <p>Intermediate quantities are the only ones that are both a needle and a knob. That is exactly why the chain rule is built from them: each link of the chain is “the needle of this link with respect to the knob of the same link”, and the output of one link becomes the input of the next.</p>
+  </div>
+</section>
+
+<section id="network">
+  <h2>The 2–2–1 network and its computation diagram</h2>
+  <p>Take the smallest network that has everything big networks have: two inputs, a hidden layer of two neurons with a sigmoid, one output neuron with a sigmoid and a squared error.</p>
+  <div class="env def" data-name="the 2–2–1 network of this article">
+    <p>Inputs $x_1, x_2$ and the correct answer $y$; parameters — the weights $w_{11}, w_{12}, w_{21}, w_{22}, v_1, v_2$ and the biases $b_1, b_2, b_3$. The computation:</p>
+    <div class="eq" id="eq-net">$$\begin{aligned} z_1 &amp;= w_{11}x_1 + w_{12}x_2 + b_1, &amp; a_1 &amp;= \sigma(z_1),\\ z_2 &amp;= w_{21}x_1 + w_{22}x_2 + b_2, &amp; a_2 &amp;= \sigma(z_2),\\ z_3 &amp;= v_1 a_1 + v_2 a_2 + b_3, &amp; a_3 &amp;= \sigma(z_3),\\ L &amp;= \tfrac12\,(a_3 - y)^2, \end{aligned}$$</div>
+    <p>where $\sigma(z) = \frac{1}{1 + e^{-z}}$ is the sigmoid; $z$ is the sum of a neuron (the weighted sum of its inputs plus the bias), $a$ is the output of a neuron (its activation), $L$ is the error (the loss function).</p>
+  </div>
+  <dl class="legend">
+    <dt>$w_{ij}$</dt><dd>the weight of the connection from input $x_j$ to neuron $i$ of the hidden layer: the first index is “to”, the second is “from”;</dd>
+    <dt>$v_i$</dt><dd>the weight of the connection from hidden neuron $i$ to the output neuron;</dd>
+    <dt>$b_i$</dt><dd>the bias of neuron $i$.</dd>
+  </dl>
+  <p>The numbers: $x_1 = 1$, $x_2 = 2$, $y = 1$; $w_{11} = 0.1$, $w_{12} = 0.3$, $b_1 = -0.2$; $w_{21} = 0.4$, $w_{22} = -0.1$, $b_2 = 0.4$; $v_1 = 0.7$, $v_2 = -0.4$, $b_3 = 0.2$. The forward pass is the computation from left to right:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Quantity</th><th>How it is computed</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>$z_1$</td><td>$0.1 \cdot 1 + 0.3 \cdot 2 - 0.2$</td><td>$0.5$</td></tr>
+      <tr><td>$a_1$</td><td>$\sigma(0.5)$</td><td>$0.6225$</td></tr>
+      <tr><td>$z_2$</td><td>$0.4 \cdot 1 + (-0.1) \cdot 2 + 0.4$</td><td>$0.6$</td></tr>
+      <tr><td>$a_2$</td><td>$\sigma(0.6)$</td><td>$0.6457$</td></tr>
+      <tr><td>$z_3$</td><td>$0.7 \cdot 0.6225 + (-0.4) \cdot 0.6457 + 0.2$</td><td>$0.3775$</td></tr>
+      <tr><td>$a_3$</td><td>$\sigma(0.3775)$</td><td>$0.5933$</td></tr>
+      <tr><td>$L$</td><td>$\tfrac12\,(0.5933 - 1)^2$</td><td>$0.0827$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env note" data-label="On rounding">
+    <p>All numbers in the article are rounded to four decimal places but computed without rounding. So a product of rounded factors sometimes differs from the written answer in the last digit — the answer is the correct one.</p>
+  </div>
+  <p>Let us draw this computation as a picture. Every quantity is a box; an arrow from $A$ to $B$ means “$B$ is computed directly from $A$”. Such a picture is called a <span class="term">computation diagram</span>, or computational graph — more on it in <a data-lesson="8.1"></a>.</p>
+  <div data-widget="wbw-graph" data-config='{"top":"z3","bot":"v1"}'><p class="figcaption">Click any quantity: in “top” mode it becomes the top (what we differentiate), and all the quantities it depends on along the arrows light up — only they make sense at the bottom. Then click a quantity in “bottom” mode: you will see the paths from it to the top, the derivative over the paths with numbers and a check by a nudge $\Delta$. Below the figure is a table of all derivatives of the chosen top quantity.</p></div>
+  <p>How to read the diagram:</p>
+  <ul>
+    <li><strong>An arrow</strong> from $A$ to $B$ means “$B$ is computed from $A$”. Five arrows enter $z_3$: from $a_1$, $a_2$ and from the parameters $v_1, v_2, b_3$, because $z_3 = v_1 a_1 + v_2 a_2 + b_3$.</li>
+    <li><strong>“To the left”</strong> in the exact sense means “there is a path along the arrows”. Geometry is not enough: in the picture $v_1$ is drawn to the right of $z_1$, but what matters is that there is no path from $v_1$ to $z_1$, so $\frac{\partial z_1}{\partial v_1} = 0$. Conversely, $y$ is drawn to the right of everything, but the arrow $y \to L$ exists, so $\frac{\partial L}{\partial y} \ne 0$.</li>
+    <li><strong>The length of a path</strong> is the number of arrows on it, and this is the number of links of the chain rule. From $v_1$ to $L$ there are three arrows ($v_1 \to z_3 \to a_3 \to L$) — three links. From $w_{11}$ to $L$ there are five arrows — five links.</li>
+    <li><strong>A fork.</strong> From $x_1$ to $L$ there are <em>two</em> paths — through $z_1$ and through $z_2$. Then the contributions of the paths add up (this is the chain rule for several variables from <a data-lesson="2.6"></a>).</li>
+  </ul>
+  <p>What to try in the figure:</p>
+  <ol>
+    <li>Make $L$ the top: everything lights up. The error depends on every quantity of the network, so the derivative of $L$ can be taken with respect to anything.</li>
+    <li>Make $z_1$ the top: only $x_1, x_2$ and $w_{11}, w_{12}, b_1$ light up. Neither the weights of the second neuron nor $v_1$ affect $z_1$.</li>
+    <li>Make $a_1$ the top, then $z_3$, then $a_3$: the set of “allowed bottoms” grows as you move right — 6, 15, 16 quantities.</li>
+    <li>Make any parameter the top: given quantities have no incoming arrows, nothing is below them.</li>
+    <li>Choose $L$ as the top and $x_1$ as the bottom: you will see two paths and a sum of two products.</li>
+  </ol>
+</section>
+
+<section id="definition">
+  <h2>What “the derivative of one quantity with respect to another” means</h2>
+  <p>For a function $f(x)$ the derivative with respect to $x$ has long been defined: the limit of the ratio of increments. But in a neural network $z_3$ is not a formula in $v_1$, it is a node of the diagram, and $\frac{\partial z_3}{\partial v_1}$ needs to be made precise: what exactly do we nudge, what do we hold, what do we recompute? The diagram gives the answer.</p>
+  <div class="env def" data-name="derivative on a computation diagram">
+    <p>Let $T$ and $B$ be quantities on the diagram, $T$ a computed one. Nudge $B$ by $\Delta$: keep all quantities that do <em>not</em> depend on $B$ (there is no path to them from $B$) as they were, and recompute all quantities that depend on it by the diagram. Let $T$ change by $\Delta T$. <strong>The derivative of $T$ with respect to $B$</strong> is</p>
+    <div class="eq" id="eq-def">$$\frac{\partial T}{\partial B} = \lim_{\Delta \to 0} \frac{\Delta T}{\Delta}.$$</div>
+    <p>$T$ is called the <span class="term">top</span> quantity (what we differentiate), $B$ the <span class="term">bottom</span> one (with respect to what).</p>
+  </div>
+  <p>If $B$ is a given quantity (an input or a parameter), this is the ordinary partial derivative from <a data-lesson="2.5"></a>: the other given quantities are frozen. If $B$ is intermediate, it is as if we cut the wire along which $B$ is computed and feed the value $B + \Delta$ into it ourselves; the <em>adjoint</em> of a node in <a data-lesson="8.1"></a> is defined the same way. In Figure 1 the “Nudge of the bottom” slider does exactly this: the quantities that changed are outlined with a dashed line, and the ratio $\Delta T / \Delta$ is compared with the derivative.</p>
+  <div class="env thm" data-name="no path — the derivative is zero">
+    <p>If there is no path along the arrows from $B$ to $T$ on the diagram, then $\frac{\partial T}{\partial B} = 0$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By definition, when $B$ is nudged, only the quantities reached by a path from $B$ are recomputed. There is no such path to $T$, so $T$ is not recomputed: $\Delta T = 0$ for every $\Delta$, and the limit of the ratio is $0$.</p>
+    </div>
+  </details>
+  <div class="env thm" data-name="sum over paths">
+    <p>If all the operations of the diagram are differentiable, then</p>
+    <div class="eq" id="eq-paths">$$\frac{\partial T}{\partial B} = \sum_{\text{paths } B \to \cdots \to T}\ \ \prod_{(U \to V)\ \text{on the path}} \frac{\partial V}{\partial U},$$</div>
+    <p>where $\frac{\partial V}{\partial U}$ is the derivative of the formula by which $V$ is computed directly from $U$, with respect to this input (the other inputs of $V$ are frozen).</p>
+  </div>
+  <p>This is the sum-over-paths theorem from <a data-lesson="8.1"></a>, applied to the pair “$T$ on top, $B$ at the bottom” instead of the pair “output, input”. The proof is the same — induction on the node number with the chain rule for several variables. The first theorem is a special case of the second: an empty sum is zero.</p>
+  <div class="env warn" data-label="A path exists — that does not yet mean the derivative is nonzero">
+    <p>The condition “there is a path” is necessary but not sufficient. If the hidden layer used $\mathrm{ReLU}(z) = \max(0, z)$ and the sum of the neuron were negative, the local derivative $\mathrm{ReLU}'(z) = 0$ would zero out every path through this neuron: the path is on the diagram, but the derivative is zero (this is how neurons “die”). Contributions of different paths can also cancel each other. The diagram tells where the derivative is <em>certainly</em> zero; where it is not zero, the numbers tell.</p>
+  </div>
+  <details class="deeper">
+    <summary>Partial or total? Why $\partial$ and not $d$</summary>
+    <div class="deeper-body">
+      <p>The symbol $\partial$ reminds us that besides the bottom quantity there are others, and they are frozen. But which ones exactly depends on what variables we consider the top to be a function of. Take $\frac{\partial z_3}{\partial x_1}$. The formula $z_3 = v_1 a_1 + v_2 a_2 + b_3$ has no letter $x_1$; if we read $\partial$ “by the formula”, the derivative would be $0$. But by the definition above $x_1$ is nudged, while $a_1$ and $a_2$ depend on $x_1$ and are recomputed — we get a sum over two paths:</p>
+      <div class="eq nonum">$$\frac{\partial z_3}{\partial x_1} = v_1\,a_1(1 - a_1)\,w_{11} + v_2\,a_2(1 - a_2)\,w_{21} = 0.7 \cdot 0.2350 \cdot 0.1 + (-0.4) \cdot 0.2288 \cdot 0.4 = -0.0202.$$</div>
+      <p>In <a data-lesson="2.6"></a> such a derivative, which takes all paths into account, is called total and written with $d$. In machine learning one always writes $\partial$ and means “by the diagram”: the given quantities other than the bottom one are frozen, and so is everything that does not depend on the bottom. In this article $\partial$ is understood this way everywhere.</p>
+    </div>
+  </details>
+</section>
+
+<section id="kinds">
+  <h2>Four kinds of quantities and where they may stand</h2>
+  <p>Let us sort the quantities of the network by how they appear on the diagram.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Kind</th><th>Examples</th><th>On top (what)</th><th>At the bottom (by what)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>data</strong>: inputs and the correct answer</td><td>$x_1, x_2, y$</td><td>meaningless: they are not computed from anything</td><td>yes</td></tr>
+      <tr><td><strong>parameters</strong>: weights and biases</td><td>$w_{11}, \ldots, w_{22},\ v_1, v_2,\ b_1, b_2, b_3$</td><td>meaningless, for the same reason</td><td>yes</td></tr>
+      <tr><td><strong>intermediate</strong> quantities</td><td>$z_1, a_1, z_2, a_2, z_3, a_3$</td><td>yes</td><td>yes</td></tr>
+      <tr><td><strong>the result</strong> — the error</td><td>$L$</td><td>yes</td><td>meaningless: nothing comes after it</td></tr>
+    </tbody>
+  </table></div>
+  <p>“Meaningless” is the exact word here, not “forbidden”. Formally $\frac{\partial w_{11}}{\partial w_{11}} = 1$ and $\frac{\partial w_{11}}{\partial x_1} = 0$: a given quantity does not change when another one is nudged. Likewise $\frac{\partial L}{\partial L} = 1$ and $\frac{\partial a_3}{\partial L} = 0$: no arrows leave $L$. They can be written, but such derivatives tell nothing new. The unit $\frac{\partial L}{\partial L} = 1$ will still be useful: the backward pass starts with it.</p>
+  <div class="env note" data-label="Data and parameters are both “knobs”, but different ones">
+    <p>On the diagram data and parameters are indistinguishable: both are quantities without incoming arrows. The difference is in what training changes. Training moves the parameters and never touches the data. That is why the derivatives of $L$ with respect to parameters are the goal of the whole computation, while the derivatives with respect to data serve other purposes: $\frac{\partial L}{\partial x_j}$ measures how sensitive the answer is to the input (this is how saliency maps are built and adversarial examples are found), and $\frac{\partial L}{\partial y} = -(a_3 - y) = 0.4067$ is not needed in training at all.</p>
+  </div>
+  <p><strong>Conclusion.</strong> Intermediate quantities are the only ones that may stand in both places. That is exactly why the chain is built from them: in $\frac{\partial L}{\partial a_3} \cdot \frac{\partial a_3}{\partial z_3} \cdot \frac{\partial z_3}{\partial v_1}$ the quantity $a_3$ is at the bottom of the first link and on top of the second, $z_3$ at the bottom of the second and on top of the third.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: how to read any $\frac{\partial T}{\partial B}$</h2>
+  <div class="bones" data-title="Six steps from the notation to a number">
+    <details class="bone"><summary>Find the top $T$: is it computed?</summary><div class="bone-body">
+      <p>If $T$ is an input or a parameter, the derivative is trivial: $1$ with respect to itself, $0$ with respect to everything else. There is no reason to go on. If $T$ is intermediate or the result, go to the bottom.</p>
+    </div></details>
+    <details class="bone"><summary>Find the bottom $B$ and a path from $B$ to $T$</summary><div class="bone-body">
+      <p>Walk from $B$ along the arrows. If no path reaches $T$, the answer is $0$, and this is not “undefined” but an honest zero (the zero theorem).</p>
+      <details class="bone"><summary>How to find all paths quickly</summary><div class="bone-body">
+        <p>It is easier to walk from $T$ backwards, against the arrows: from $T$ to all the quantities $T$ is computed from, from them further back. All the quantities reached this way are the “allowed bottoms” for $T$ — exactly the ones Figure 1 highlights. For $z_3$ there are $15$ of them: everything except $a_3$, $y$ and $L$.</p>
+      </div></details>
+    </div></details>
+    <details class="bone"><summary>Write the local derivative on every arrow of the path</summary><div class="bone-body">
+      <p>The local derivative of an arrow $U \to V$ is the derivative of the formula of node $V$ with respect to the input $U$. In our network there are only three types:</p>
+      <details class="bone"><summary>The sum of a neuron: weight and input swap places</summary><div class="bone-body">
+        <p>For $z = w_1 u_1 + w_2 u_2 + b$: $\frac{\partial z}{\partial w_1} = u_1$, $\frac{\partial z}{\partial u_1} = w_1$, $\frac{\partial z}{\partial b} = 1$. The derivative with respect to a weight is the input next to it, with respect to an input — its weight.</p>
+      </div></details>
+      <details class="bone"><summary>The sigmoid: expressed through its own output</summary><div class="bone-body">
+        <p>$\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$, so $\frac{\partial a}{\partial z} = a(1 - a)$. For example, $\frac{\partial a_3}{\partial z_3} = 0.5933 \cdot 0.4067 = 0.2413$.</p>
+      </div></details>
+      <details class="bone"><summary>The error: the difference “answer minus correct”</summary><div class="bone-body">
+        <p>For $L = \tfrac12(a_3 - y)^2$: $\frac{\partial L}{\partial a_3} = a_3 - y = -0.4067$, $\frac{\partial L}{\partial y} = -(a_3 - y) = 0.4067$. The factor $\tfrac12$ is taken exactly so that differentiating the square does not produce a two.</p>
+      </div></details>
+    </div></details>
+    <details class="bone"><summary>Multiply the local derivatives along the path</summary><div class="bone-body">
+      <p>This is the chain rule. It is convenient to write the factors from top to bottom: from $T$ to $B$; then neighbouring fractions “dock”: the bottom quantity of one link is on top of the next.</p>
+    </div></details>
+    <details class="bone"><summary>Add up the contributions of all paths</summary><div class="bone-body">
+      <p>If there are several paths (a fork: a quantity goes to two places), their products add up. Forgetting a path is the most common mistake of the backward pass.</p>
+    </div></details>
+    <details class="bone"><summary>Name the result</summary><div class="bone-body">
+      <p>One arrow — a <em>local</em> derivative. $L$ on top — an <em>accumulated</em> one. Otherwise — a <em>partial chain</em>. These three sorts are the subject of the section below.</p>
+    </div></details>
+  </div>
+  <div class="env example" data-name="the derivative of the error with respect to the weight $v_1$">
+    <p>$T = L$, $B = v_1$. There is one path: $v_1 \to z_3 \to a_3 \to L$, three arrows. The local derivatives: $\frac{\partial z_3}{\partial v_1} = a_1 = 0.6225$, $\frac{\partial a_3}{\partial z_3} = a_3(1 - a_3) = 0.2413$, $\frac{\partial L}{\partial a_3} = a_3 - y = -0.4067$. The product:</p>
+    <div class="eq" id="eq-v1">$$\underbrace{\frac{\partial L}{\partial v_1}}_{\text{accumulated}} = \underbrace{\frac{\partial L}{\partial a_3}}_{\text{local}} \cdot \underbrace{\frac{\partial a_3}{\partial z_3}}_{\text{local}} \cdot \underbrace{\frac{\partial z_3}{\partial v_1}}_{\text{local}} = (-0.4067) \cdot 0.2413 \cdot 0.6225 = -0.0611.$$</div>
+  </div>
+  <div class="env example" data-name="a fork: the derivative of the error with respect to the input $x_1$">
+    <p>$T = L$, $B = x_1$. There are two paths: through $z_1$ and through $z_2$, five arrows each:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial x_1} = \frac{\partial L}{\partial a_3}\frac{\partial a_3}{\partial z_3}\frac{\partial z_3}{\partial a_1}\frac{\partial a_1}{\partial z_1}\frac{\partial z_1}{\partial x_1} + \frac{\partial L}{\partial a_3}\frac{\partial a_3}{\partial z_3}\frac{\partial z_3}{\partial a_2}\frac{\partial a_2}{\partial z_2}\frac{\partial z_2}{\partial x_1}.$$</div>
+    <p>In numbers: $(-0.4067) \cdot 0.2413 \cdot 0.7 \cdot 0.2350 \cdot 0.1 + (-0.4067) \cdot 0.2413 \cdot (-0.4) \cdot 0.2288 \cdot 0.4 = -0.00161 + 0.00359 = 0.00198$. Each path on its own would give the wrong sign or the wrong size; only their sum is correct.</p>
+  </div>
+</section>
+
+<section id="table">
+  <h2>All meaningful combinations — with numbers</h2>
+  <p>On top may stand one of the seven computed quantities ($z_1, a_1, z_2, a_2, z_3, a_3, L$), at the bottom any of the other $18$. Of these $7 \cdot 18 = 126$ pairs, exactly $71$ have a path along the arrows: $z_1$ and $z_2$ have $5$ bottoms each, $a_1$ and $a_2$ have $6$ each, $z_3$ has $15$, $a_3$ has $16$, $L$ has $18$. The remaining $55$ are zeros by the zero theorem. The full list for any top quantity is below Figure 1. Here are the most telling pairs.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Notation</th><th>What by what</th><th>Value</th><th>What it is called</th></tr></thead>
+    <tbody>
+      <tr><td>$\frac{\partial z_3}{\partial v_1}$</td><td>intermediate by parameter</td><td>$a_1 = 0.6225$</td><td>local</td></tr>
+      <tr><td>$\frac{\partial z_3}{\partial a_1}$</td><td>intermediate by intermediate</td><td>$v_1 = 0.7$</td><td>local</td></tr>
+      <tr><td>$\frac{\partial a_3}{\partial z_3}$</td><td>intermediate by intermediate</td><td>$a_3(1 - a_3) = 0.2413$</td><td>local</td></tr>
+      <tr><td>$\frac{\partial z_1}{\partial x_1}$</td><td>intermediate by input</td><td>$w_{11} = 0.1$</td><td>local</td></tr>
+      <tr><td>$\frac{\partial L}{\partial a_3}$</td><td>result by intermediate</td><td>$a_3 - y = -0.4067$</td><td>local and accumulated at once</td></tr>
+      <tr><td>$\frac{\partial L}{\partial y}$</td><td>result by data</td><td>$-(a_3 - y) = 0.4067$</td><td>local and accumulated; not needed in training</td></tr>
+      <tr><td>$\frac{\partial L}{\partial z_3}$</td><td>result by intermediate</td><td>$-0.0981$</td><td>accumulated, this is $\delta_3$</td></tr>
+      <tr><td>$\frac{\partial L}{\partial a_1}$</td><td>result by intermediate</td><td>$\delta_3 v_1 = -0.0687$</td><td>accumulated</td></tr>
+      <tr><td>$\frac{\partial L}{\partial z_1}$</td><td>result by intermediate</td><td>$-0.0161$</td><td>accumulated, this is $\delta_1$</td></tr>
+      <tr><td>$\frac{\partial L}{\partial v_1}$</td><td>result by parameter</td><td>$-0.0611$</td><td>accumulated, the goal of the computation</td></tr>
+      <tr><td>$\frac{\partial L}{\partial w_{11}}$</td><td>result by parameter, 5 links</td><td>$\delta_1 x_1 = -0.0161$</td><td>accumulated, the goal of the computation</td></tr>
+      <tr><td>$\frac{\partial L}{\partial x_1}$</td><td>result by input, 2 paths</td><td>$0.0020$</td><td>accumulated; sensitivity to the input</td></tr>
+      <tr><td>$\frac{\partial a_3}{\partial v_1}$</td><td>intermediate by parameter</td><td>$0.2413 \cdot 0.6225 = 0.1502$</td><td>partial chain: allowed, but the algorithm does not need it</td></tr>
+      <tr><td>$\frac{\partial z_3}{\partial w_{11}}$</td><td>intermediate by parameter</td><td>$v_1\,a_1(1 - a_1)\,x_1 = 0.1645$</td><td>partial chain</td></tr>
+      <tr><td>$\frac{\partial a_3}{\partial z_1}$</td><td>intermediate by intermediate</td><td>$0.2413 \cdot 0.7 \cdot 0.2350 = 0.0397$</td><td>partial chain</td></tr>
+      <tr><td>$\frac{\partial z_1}{\partial v_1}$</td><td>intermediate by parameter</td><td>$0$</td><td>no path: $v_1$ affects only $z_3$</td></tr>
+      <tr><td>$\frac{\partial a_1}{\partial a_2}$</td><td>intermediate by intermediate</td><td>$0$</td><td>no path: neighbouring neurons of one layer do not affect each other</td></tr>
+      <tr><td>$\frac{\partial a_3}{\partial y}$</td><td>intermediate by data</td><td>$0$</td><td>no path: $y$ enters only $L$</td></tr>
+    </tbody>
+  </table></div>
+  <p>The last three rows show the boundary: anything can be written, but if the top quantity does not depend on the bottom one, the answer is simply zero. Especially tricky is $\frac{\partial a_3}{\partial y} = 0$: the correct answer $y$ does not affect the network’s answer $a_3$ — it only affects how bad that answer is.</p>
+</section>
+
+<section id="local">
+  <h2>Three sorts of derivatives: local, accumulated and partial chains</h2>
+  <div class="env def" data-name="local derivative">
+    <p>A derivative $\frac{\partial V}{\partial U}$ is called <strong>local</strong> if the diagram has an arrow $U \to V$: the top and the bottom are neighbours. It is computed by one formula, without chains.</p>
+  </div>
+  <p>Our network has $20$ arrows, so it has $20$ local derivatives too: five each at $z_1$, $z_2$, $z_3$, one each at $a_1$, $a_2$, $a_3$ and two at $L$. For example:</p>
+  <div class="eq nonum">$$\frac{\partial z_3}{\partial v_1} = a_1, \qquad \frac{\partial a_3}{\partial z_3} = a_3(1 - a_3), \qquad \frac{\partial L}{\partial a_3} = a_3 - y.$$</div>
+  <div class="env def" data-name="accumulated derivative">
+    <p>A derivative $\frac{\partial L}{\partial B}$ with the result $L$ on top and any quantity of the network at the bottom is called <strong>accumulated</strong>. It is usually written briefly: $\bar B = \frac{\partial L}{\partial B}$; in <a data-lesson="8.1"></a> this is the <em>adjoint</em> of node $B$. The accumulated derivative with respect to the sum of a neuron $z_i$ is called the <span class="term">error of the neuron</span> and denoted $\delta_i = \frac{\partial L}{\partial z_i}$.</p>
+  </div>
+  <p>The accumulated derivative is assembled by multiplying local ones along the path — formula <a class="eq-ref" href="#eq-v1"></a>. The chain rule is exactly the way to assemble an accumulated derivative from local ones.</p>
+  <div class="env def" data-name="partial chain">
+    <p>A derivative $\frac{\partial T}{\partial B}$ with $T \ne L$, no arrow $B \to T$, but a path, we call a <strong>partial chain</strong>: it is a piece of a chain that does not reach the result. For example, $\frac{\partial a_3}{\partial v_1} = 0.1502$ or $\frac{\partial z_3}{\partial w_{11}} = 0.1645$.</p>
+  </div>
+  <p>Of the $71$ nonzero pairs of our network: $18$ local, $2$ “local and accumulated at once” ($\frac{\partial L}{\partial a_3}$ and $\frac{\partial L}{\partial y}$), $16$ just accumulated and $35$ partial chains. Partial chains are the most numerous — and the backward pass needs none of them.</p>
+  <div class="env thm" data-name="the backward pass needs only local and accumulated derivatives">
+    <p>For any quantity $B$ other than $L$,</p>
+    <div class="eq" id="eq-rec">$$\bar B = \sum_{V:\ B \to V} \bar V \cdot \frac{\partial V}{\partial B},$$</div>
+    <p>where the sum runs over all quantities $V$ that an arrow from $B$ enters (the “consumers” of $B$). Hence all accumulated derivatives are obtained one after another, from right to left, starting with $\bar L = 1$, and each step uses only accumulated and local derivatives already found.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Every path from $B$ to $L$ starts with an arrow $B \to V$ into some consumer $V$ and then continues by a path from $V$ to $L$. Group the terms of formula <a class="eq-ref" href="#eq-paths"></a> for $\frac{\partial L}{\partial B}$ by the first arrow. In the group of consumer $V$ the common factor $\frac{\partial V}{\partial B}$ comes out, and what remains in brackets is the sum over paths from $V$ to $L$ — that is $\frac{\partial L}{\partial V} = \bar V$ by the same formula. Adding up the groups gives <a class="eq-ref" href="#eq-rec"></a>. Consumers stand to the right of $B$, so going from right to left we already know all $\bar V$ by the time we compute $\bar B$.</p>
+    </div>
+  </details>
+  <p>Hence the roles: <strong>local</strong> derivatives are the bricks, computed during the forward pass; <strong>accumulated ones with respect to intermediate quantities</strong> ($\bar a_3$, $\delta_3$, $\bar a_1$, $\delta_1$…) are the bridges along which the error travels back to the parameters; <strong>accumulated ones with respect to parameters</strong> are the goal. Partial chains like $\frac{\partial a_3}{\partial v_1}$ are not needed: the backward pass never stops at them, because it always keeps $L$ on top.</p>
+  <div data-widget="wbw-backward"><p class="figcaption">Press “Next” (or the right arrow key): at every step the quantities whose accumulated derivatives are being computed are highlighted in orange, together with the arrows they come along. Instead of a value the nodes show “∂ number” — the accumulated derivative $\partial L / \partial(\text{quantity})$. Every formula below the figure is rule <a class="eq-ref" href="#eq-rec"></a> with numbers.</p></div>
+  <p>Why not compute partial chains, since the answer can also be assembled from them? Because there are too many of them and they repeat each other. To get $\frac{\partial L}{\partial w_{11}}$ and $\frac{\partial L}{\partial w_{12}}$, one could multiply two five-link chains separately — but their first four factors are shared, they are $\delta_1$. The backward pass computes $\delta_1$ once and hands it out: $\frac{\partial L}{\partial w_{11}} = \delta_1 x_1$, $\frac{\partial L}{\partial w_{12}} = \delta_1 x_2$, $\frac{\partial L}{\partial b_1} = \delta_1$. In a big network this saving turns millions of chains into one pass (the cost theorem in <a data-lesson="8.1"></a>).</p>
+</section>
+
+<section id="gradient">
+  <h2>Derivative, gradient and Jacobian</h2>
+  <div class="env def" data-name="derivative, gradient, Jacobian">
+    <p><strong>A derivative</strong> $\frac{\partial T}{\partial B}$ is one number: one quantity on top, one at the bottom.</p>
+    <p><strong>The gradient</strong> of one numerical (scalar) quantity $T$ with respect to a set of quantities $B_1, \ldots, B_k$ is the vector of its derivatives:</p>
+    <div class="eq" id="eq-grad">$$\nabla_{(B_1, \ldots, B_k)} T = \left(\frac{\partial T}{\partial B_1}, \ldots, \frac{\partial T}{\partial B_k}\right).$$</div>
+    <p><strong>The Jacobian</strong> of a set of quantities $T_1, \ldots, T_m$ with respect to a set $B_1, \ldots, B_k$ is the $m \times k$ table (matrix) of all derivatives $\frac{\partial T_i}{\partial B_j}$: row $i$ is the gradient of $T_i$.</p>
+  </div>
+  <p>So as to “what from what” one may take, there is no difference between a derivative and a gradient: the requirements on the top and the bottom are the same. The difference is in the count: a derivative is with respect to one quantity, a gradient with respect to several at once, a Jacobian also has several quantities on top.</p>
+  <p>The gradient of the error with respect to the three parameters of the output neuron:</p>
+  <div class="eq nonum">$$\nabla_{(v_1, v_2, b_3)} L = \left(\frac{\partial L}{\partial v_1},\ \frac{\partial L}{\partial v_2},\ \frac{\partial L}{\partial b_3}\right) = (-0.0611,\ -0.0634,\ -0.0981).$$</div>
+  <p>The gradient of the error with respect to all nine parameters $\theta = (w_{11}, w_{12}, b_1, w_{21}, w_{22}, b_2, v_1, v_2, b_3)$ is a vector of nine numbers. When machine learning simply says “the gradient”, this is what it means:</p>
+  <div class="eq" id="eq-theta">$$\nabla_\theta L = (-0.0161,\ -0.0323,\ -0.0161,\ 0.0090,\ 0.0180,\ 0.0090,\ -0.0611,\ -0.0634,\ -0.0981).$$</div>
+  <p>At the bottom of a gradient there may be any set of quantities that $L$ depends on. The gradient with respect to the outputs of the hidden layer and with respect to the inputs:</p>
+  <div class="eq nonum">$$\nabla_{(a_1, a_2)} L = (\delta_3 v_1,\ \delta_3 v_2) = (-0.0687,\ 0.0393), \qquad \nabla_{(x_1, x_2)} L = (0.0020,\ -0.0057).$$</div>
+  <p>The gradient is needed for the descent step from <a data-lesson="6.1"></a>: $\theta_{\text{new}} = \theta + (-\eta\,\nabla_\theta L)$. With $\eta = 1$ the error falls from $0.0827$ to $0.0648$. The linear approximation predicts a fall of $\eta\,|\nabla_\theta L|^2 = 0.0194$, and in fact it is $0.0180$ — close, as it should be for a small step.</p>
+  <div class="env warn" data-label="Only a scalar quantity has a gradient">
+    <p>On top of a gradient there is one numerical quantity: $L$, $z_3$, $a_1$. “The gradient of the vector $(a_1, a_2)$ with respect to $(z_1, z_2)$” is already a Jacobian, a $2 \times 2$ table:</p>
+    <div class="eq nonum">$$\frac{\partial(a_1, a_2)}{\partial(z_1, z_2)} = \begin{pmatrix} a_1(1 - a_1) &amp; 0 \\ 0 &amp; a_2(1 - a_2) \end{pmatrix} = \begin{pmatrix} 0.2350 &amp; 0 \\ 0 &amp; 0.2288 \end{pmatrix}.$$</div>
+    <p>The zeros off the diagonal are $\frac{\partial a_1}{\partial z_2} = \frac{\partial a_2}{\partial z_1} = 0$: there are no paths. The Jacobian $\frac{\partial(z_1, z_2)}{\partial(x_1, x_2)}$ is the weight matrix itself, $W = \begin{pmatrix} 0.1 &amp; 0.3 \\ 0.4 &amp; -0.1 \end{pmatrix}$. A product of Jacobians is the chain rule for vectors; see <a data-lesson="8.2"></a> for details.</p>
+  </div>
+  <div class="env note" data-label="The shape of a gradient repeats the shape of the bottom quantity">
+    <p>A derivative with respect to a number is a number; a gradient with respect to a vector is a vector of the same length; a gradient with respect to a weight matrix is a matrix of the same size. For our hidden layer $\frac{\partial L}{\partial W} = \begin{pmatrix} \delta_1 x_1 &amp; \delta_1 x_2 \\ \delta_2 x_1 &amp; \delta_2 x_2 \end{pmatrix} = \begin{pmatrix} -0.0161 &amp; -0.0323 \\ 0.0090 &amp; 0.0180 \end{pmatrix}$ — the same $2 \times 2$ size as $W$. That is why the step $W + (-\eta\,\frac{\partial L}{\partial W})$ makes sense: tables of the same size are added.</p>
+  </div>
+</section>
+
+<section id="check">
+  <h2>A check: nudge and look</h2>
+  <p>Definition <a class="eq-ref" href="#eq-def"></a> also gives a way to check any number: nudge the bottom quantity by a small $h$ both ways and recompute. The central difference</p>
+  <div class="eq nonum">$$\frac{\partial L}{\partial v_1} \approx \frac{L(v_1 + h) - L(v_1 - h)}{2h} = \frac{0.0826576 - 0.0827798}{0.002} = -0.0611$$</div>
+  <p>with $h = 0.001$ agrees with the answer of the chain rule to four digits. In the same way $\frac{\partial L}{\partial w_{11}} = -0.0161$ and $\frac{\partial L}{\partial x_1} = 0.00198$ agree. This is gradient checking from <a data-lesson="8.4"></a>; in Figure 1 the “Nudge of the bottom” slider shows it.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Confusing accumulated with local">
+    <p>$\frac{\partial L}{\partial z_3} = -0.0981$ and $\frac{\partial a_3}{\partial z_3} = 0.2413$ are different numbers: the bottom is the same, the top is different. The first is accumulated ($L$ on top), the second is local (a neighbour on top). The check is to look at what is on top.</p>
+  </div>
+  <div class="env warn" data-label="Confusing δ with the derivative with respect to the neuron’s output">
+    <p>$\delta_3 = \frac{\partial L}{\partial z_3} = -0.0981$, while $\frac{\partial L}{\partial a_3} = -0.4067$. Between them is the sigmoid factor $a_3(1 - a_3)$. The error of a neuron $\delta$ is always with respect to the sum $z$, not the output $a$.</p>
+  </div>
+  <div class="env warn" data-label="Forgetting a path at a fork">
+    <p>$\frac{\partial L}{\partial x_1}$ has two paths. Taking one gives $-0.00161$ or $0.00359$ instead of $0.00198$ — even the sign can come out wrong.</p>
+  </div>
+  <div class="env warn" data-label="Thinking that without dependence the derivative is “undefined”">
+    <p>$\frac{\partial z_1}{\partial v_1}$ is defined and equals $0$. Zero is a full answer: when $v_1$ is nudged, $z_1$ does not change.</p>
+  </div>
+  <div class="env warn" data-label="Judging dependence by the picture, not by the arrows">
+    <p>“To the left in the picture” means nothing, only a path along the arrows does. $v_1$ is drawn to the right of $z_1$ and does not affect it; $y$ is drawn on the right and affects $L$.</p>
+  </div>
+  <div class="env warn" data-label="Putting a parameter on top">
+    <p>$\frac{\partial w_{11}}{\partial x_1}$ is not “the sensitivity of the weight to the input” but simply $0$: the weight is given, not computed. To learn how the weight is related to the input, you need the opposite notation — $\frac{\partial z_1}{\partial w_{11}} = x_1$.</p>
+  </div>
+  <div class="env warn" data-label="Saying “gradient” about a vector on top">
+    <p>A gradient belongs to one numerical quantity. The derivatives of several quantities with respect to several are a Jacobian, a table.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="where is zero">
+    <p>Which of these derivatives are zero: $\frac{\partial z_2}{\partial w_{11}}$, $\frac{\partial a_1}{\partial b_1}$, $\frac{\partial L}{\partial w_{22}}$, $\frac{\partial z_1}{\partial z_2}$, $\frac{\partial a_3}{\partial y}$? Find the values of the nonzero ones.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Zero where there is no path: $\frac{\partial z_2}{\partial w_{11}} = 0$ ($w_{11}$ goes only into $z_1$), $\frac{\partial z_1}{\partial z_2} = 0$ (neurons of one layer), $\frac{\partial a_3}{\partial y} = 0$ ($y$ enters only $L$). Nonzero: $\frac{\partial a_1}{\partial b_1} = a_1(1 - a_1) \cdot 1 = 0.2350$ and $\frac{\partial L}{\partial w_{22}} = \delta_2 x_2 = 0.0090 \cdot 2 = 0.0180$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="which sort">
+    <p>Determine the sort (local, accumulated, partial chain) and find the value: $\frac{\partial z_3}{\partial a_2}$, $\frac{\partial L}{\partial z_2}$, $\frac{\partial a_2}{\partial w_{22}}$, $\frac{\partial L}{\partial a_3}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\frac{\partial z_3}{\partial a_2} = v_2 = -0.4$ — local. $\frac{\partial L}{\partial z_2} = \delta_2 = \bar a_2 \cdot a_2(1 - a_2) = 0.0393 \cdot 0.2288 = 0.0090$ — accumulated. $\frac{\partial a_2}{\partial w_{22}} = a_2(1 - a_2) \cdot x_2 = 0.2288 \cdot 2 = 0.4576$ — a partial chain (two arrows, not $L$ on top). $\frac{\partial L}{\partial a_3} = a_3 - y = -0.4067$ — local and accumulated at once.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="five links">
+    <p>Find $\frac{\partial L}{\partial w_{12}}$ in two ways: by multiplying five local derivatives along the path and through $\delta_1$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The path $w_{12} \to z_1 \to a_1 \to z_3 \to a_3 \to L$: $(-0.4067) \cdot 0.2413 \cdot 0.7 \cdot 0.2350 \cdot 2 = -0.0323$. Through $\delta_1$: the first four factors are $\delta_1 = -0.0161$, the last one is $\frac{\partial z_1}{\partial w_{12}} = x_2 = 2$; $\delta_1 x_2 = -0.0323$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a fork at the second input">
+    <p>Find $\frac{\partial L}{\partial x_2}$. How many paths are there? What does each contribute?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Two paths: through $z_1$ (local $\frac{\partial z_1}{\partial x_2} = w_{12} = 0.3$) and through $z_2$ ($w_{22} = -0.1$). $\frac{\partial L}{\partial x_2} = \delta_1 w_{12} + \delta_2 w_{22} = (-0.0161) \cdot 0.3 + 0.0090 \cdot (-0.1) = -0.00484 - 0.00090 = -0.0057$. Here both contributions have the same sign.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="how many bottoms">
+    <p>How many quantities may stand at the bottom under $a_3$ with a nonzero diagram? List those that cannot, other than $a_3$ itself.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$16$: all quantities except $a_3$, $y$ and $L$ ($19 - 3$). Cannot: $L$ (computed after $a_3$) and $y$ (enters only $L$). Check it in Figure 1.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a general formula for the weights">
+    <p>Prove that for any weight of the first layer $\frac{\partial L}{\partial w_{ij}} = \delta_i x_j$, and for a bias $\frac{\partial L}{\partial b_i} = \delta_i$. Why does $\nabla_\theta L$ therefore contain equal numbers?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>One arrow leaves $w_{ij}$ — into $z_i$, with the local derivative $\frac{\partial z_i}{\partial w_{ij}} = x_j$. By rule <a class="eq-ref" href="#eq-rec"></a> with one consumer $\frac{\partial L}{\partial w_{ij}} = \bar z_i \cdot x_j = \delta_i x_j$. For a bias the local derivative is $1$, so $\frac{\partial L}{\partial b_i} = \delta_i$. With $x_1 = 1$ we get $\frac{\partial L}{\partial w_{i1}} = \delta_i = \frac{\partial L}{\partial b_i}$ — hence the coinciding numbers $-0.0161$ and $0.0090$ in <a class="eq-ref" href="#eq-theta"></a>.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a path exists, but the derivative is zero">
+    <p>Replace the sigmoid of the first hidden neuron by $\mathrm{ReLU}$ and let $b_1 = -1$ (the rest as before). Find $z_1$ and $\frac{\partial L}{\partial w_{11}}$. Does this contradict the zero theorem?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$z_1 = 0.1 + 0.6 - 1 = -0.3 &lt; 0$, $\mathrm{ReLU}'(-0.3) = 0$. The only path from $w_{11}$ to $L$ goes through the arrow $z_1 \to a_1$ with local derivative $0$, so $\frac{\partial L}{\partial w_{11}} = 0$. There is no contradiction: the theorem says “no path — zero”, not “a path — nonzero”. The path exists, but its contribution is zero.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>What $\frac{\partial T}{\partial B}$ means</td><td>nudge $B$, hold everything that does not depend on $B$, recompute everything that does; see how far $T$ moved</td></tr>
+      <tr><td>What can be differentiated (on top)</td><td>any computed quantity: intermediate or the result</td></tr>
+      <tr><td>With respect to what (at the bottom)</td><td>any quantity from which a path along the arrows leads to the top: an input, a parameter, an intermediate</td></tr>
+      <tr><td>When the derivative is zero</td><td>always when there is no path; sometimes even with a path (ReLU at zero, contributions cancelling)</td></tr>
+      <tr><td>How to compute it</td><td>the sum over paths of products of local derivatives; at a fork the contributions add up</td></tr>
+      <tr><td>Local derivative</td><td>neighbours along one arrow; a brick, one formula</td></tr>
+      <tr><td>Accumulated derivative</td><td>$L$ on top: $\bar B = \frac{\partial L}{\partial B}$; with respect to $z$ it is $\delta$; the bridges to the parameters and the goal itself</td></tr>
+      <tr><td>Partial chain</td><td>an intermediate with respect to an earlier quantity through several arrows; correct, but the backward pass does not need it</td></tr>
+      <tr><td>What a gradient is</td><td>the vector of derivatives of one scalar quantity with respect to a set of quantities; its shape is that of the bottom set</td></tr>
+      <tr><td>What a Jacobian is</td><td>the table of derivatives of several quantities with respect to several</td></tr>
+      <tr><td>What training needs</td><td>the gradient of $L$ with respect to the parameters — nine numbers in our network <a class="eq-ref" href="#eq-theta"></a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="takeaway">
+    <p>On top is what is computed; at the bottom is what the arrows lead from to it; between them is the sum over paths of products of local derivatives. The backward pass keeps only the error $L$ on top and walks against the arrows: every arrow passed gives one factor.</p>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What is $\\frac{\\partial z_1}{\\partial v_1}$ in the 2–2–1 network?", "options": ["$0$: there is no path from $v_1$ to $z_1$", "$a_1$", "undefined", "$v_1$"], "answer": 0, "explain": "$v_1$ affects only $z_3$ and what comes after. When $v_1$ is nudged, $z_1$ does not change — the derivative is zero."},
+    {"q": "Which quantities may meaningfully stand both on top and at the bottom?", "options": ["Only inputs", "Only parameters", "Intermediate quantities", "Only the error $L$"], "answer": 2, "explain": "Intermediate quantities are both computed (may stand on top) and feed further computations (may stand at the bottom). That is why the chain is built from them."},
+    {"q": "Which of these derivatives is accumulated?", "options": ["$\\frac{\\partial a_3}{\\partial z_3}$", "$\\frac{\\partial z_3}{\\partial v_1}$", "$\\frac{\\partial L}{\\partial z_3}$", "$\\frac{\\partial a_3}{\\partial v_1}$"], "answer": 2, "explain": "An accumulated derivative has the result $L$ on top. $\\frac{\\partial L}{\\partial z_3} = \\delta_3 = -0.0981$."},
+    {"q": "Why is $\\frac{\\partial L}{\\partial x_1}$ a sum of two products?", "options": ["Because $x_1$ is an input", "Two paths lead from $x_1$ to $L$: through $z_1$ and through $z_2$", "Because $L$ has two inputs", "It is a mistake: there should be one product"], "answer": 1, "explain": "$x_1$ goes into both neurons of the hidden layer. The contributions of the paths add up: $-0.00161 + 0.00359 = 0.00198$."},
+    {"q": "Which of these is a gradient?", "options": ["$\\frac{\\partial L}{\\partial v_1}$", "$\\left(\\frac{\\partial L}{\\partial v_1}, \\frac{\\partial L}{\\partial v_2}, \\frac{\\partial L}{\\partial b_3}\\right)$", "$\\frac{\\partial(a_1, a_2)}{\\partial(z_1, z_2)}$", "$\\bar L = 1$"], "answer": 1, "explain": "A gradient is a vector of derivatives of one scalar quantity with respect to a set. The first option is one derivative, the third is a Jacobian."},
+    {"q": "Which derivatives does the backward pass need? Mark all.", "options": ["Local ones", "Accumulated ones with respect to intermediate quantities", "Accumulated ones with respect to parameters", "Partial chains like $\\frac{\\partial a_3}{\\partial v_1}$"], "answer": [0, 1, 2], "explain": "Local ones are the bricks, accumulated ones with respect to intermediate quantities are the bridges, with respect to parameters the goal. The algorithm does not compute partial chains: it always keeps $L$ on top."}
+  ]</script></div>
+</section>
+
+</main>
+</body>
+</html>

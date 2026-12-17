@@ -4,7 +4,7 @@
  * отрисовка формул и рисунков — в светлой и тёмной теме, на широком экране и на 390 px.
  *
  *   node tools/qa.mjs                         # главная и все готовые уроки
- *   node tools/qa.mjs --only 2.2              # один урок (id из assets/js/course.js), home или тренажёр (chain-rule)
+ *   node tools/qa.mjs --only 2.2              # один урок (id из assets/js/course.js), home, тренажёр (chain-rule) или статья (what-by-what)
  *   node tools/qa.mjs --lang en               # только один язык: ru, en или uz (по умолчанию — все три)
  *   node tools/qa.mjs --shots out/            # сохранить скриншоты (полная страница)
  *   node tools/qa.mjs --katex-dir path/katex  # взять KaTeX с диска вместо CDN (без сети)
@@ -51,7 +51,8 @@ const pages = [];
 for (const lang of langs) {
   const pre = lang === 'ru' ? '' : lang + '/';
   const list = [{ id: 'home', url: pre + 'index.html' }, ...globalThis.MC.course.ready().map((l) => ({ id: l.id, url: pre + 'lessons/' + l.folder + '/index.html' })),
-    ...globalThis.MC.course.trainers.map((t) => ({ id: t.id, url: pre + 'trainers/' + t.folder + '/index.html' }))];
+    ...globalThis.MC.course.trainers.map((t) => ({ id: t.id, url: pre + 'trainers/' + t.folder + '/index.html' })),
+    ...globalThis.MC.course.articles.map((a) => ({ id: a.id, url: pre + 'articles/' + a.folder + '/index.html' }))];
   // страницы перевода, которых ещё нет, пропускаем (их отсутствие ловит tests/js/course.test.js)
   for (const p of list) if ((!only || p.id === only) && fs.existsSync(path.join(ROOT, p.url))) pages.push({ ...p, lang, key: (lang === 'ru' ? '' : lang + ':') + p.id });
 }
