@@ -242,9 +242,9 @@
     lessons: ['8.1', '8.2', '8.3'],
     file: 'neural-net-',
     ui: UI,
-    // под шагами: лист «Полная расшифровка» (MC.nnSheet) и «Что по чему» на сети задачи (MC.nnWbw)
+    // под шагами: «Разбор по шагам» этой задачи (MC.nnWalkP), лист «Полная расшифровка» (MC.nnSheet) и «Что по чему» (MC.nnWbw)
     cardExtra: (p, ctx) => {
-      const parts = [MC.nnSheet && MC.nnSheet.mount(p, ctx), MC.nnWbw && MC.nnWbw.mount(p, ctx)].filter(Boolean);
+      const parts = [MC.nnWalkP && MC.nnWalkP.mount(p, ctx), MC.nnSheet && MC.nnSheet.mount(p, ctx), MC.nnWbw && MC.nnWbw.mount(p, ctx)].filter(Boolean);
       if (parts.length < 2) return parts[0] || null;
       return {
         el: H('div', { class: 'nn-extra' }, parts.map((x) => x.el)),
