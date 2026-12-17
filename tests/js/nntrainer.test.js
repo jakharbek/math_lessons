@@ -503,6 +503,17 @@ test('«Что по чему»: почему ноль, ключи шагов, с
   const S = W.model(bank('nn-soft-223'), 0);
   assert.deepEqual(S.BY.a2_1.in, ['z2_1', 'z2_2', 'z2_3']);
   assert.equal(W.countPaths(S, 'x1', 'L'), 2 * 3 * 3);
+  // перекрёстная энтропия: выход неправильного класса (y = 0) в потери не входит — это не «выход совпал с ответом»
+  assert.deepEqual(W.zeroWhy(S, 'L', 'a2_2'), { type: 'factors', list: [{ c: 'L', d: 'a2_2', why: 'ce0' }] });
+  // softmax не меняется от одинакового сдвига всех входов: a1_3 входит в z2_1 и z2_2 с весом 0,5
+  const C = W.model(bank('nn-soft-232'), 0);
+  assert.deepEqual(W.zeroWhy(C, 'L', 'a1_3'), { type: 'cancel', shift: true });
+  // MSE: ∂L/∂ŷ = 0 — выход совпал с ответом
+  const F = W.model(bank('nn-lin-222'), 0);
+  assert.equal(W.zeroWhy(F, 'L', 'z2_1').list[0].why, 'fit');
+  // накопленные на путях — шаги обратного прохода: вход x̄ = Σ W·δ¹ выдаёт δ¹
+  assert.ok(W.pairKeys(M, 'L', 'x1').includes('d1_0'), 'x̄ закрыт вместе с δ¹');
+  assert.ok(W.pairKeys(M, 'L', 'W1_11').includes('d1_0'), '«через соседей» показывает δ¹');
   // строки: одни и те же ключи, без кириллицы в en и uz
   const keys = (o, pf = '') => Object.keys(o).flatMap((k) => (o[k] && typeof o[k] === 'object' ? keys(o[k], pf + k + '.') : [pf + k])).sort();
   assert.deepEqual(keys(W.STR.en), keys(W.STR.ru));

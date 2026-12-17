@@ -68,9 +68,11 @@
         relu: (z, v) => '$\\operatorname{ReLU}\'(' + z + ') = 0$: нейрон выключен ($' + z + ' = ' + v + ' \\le 0$), ошибка через него не проходит.',
         input: (z, w, a) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + w + '} = ' + a + ' = 0$: то, на что умножается вес, равно нулю.',
         weight: (z, a, w) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + a + '} = ' + w + ' = 0$: вес равен нулю, по этой стрелке сигнал не идёт.',
-        fit: (y) => '$\\dfrac{\\partial L}{\\partial ' + y + '} = 0$: выход совпал с правильным ответом.',
-        other: (f) => 'локальная производная $' + f + ' = 0$.',
-        cancel: 'Вклады путей не нули, но в сумме взаимно уничтожились.',
+        fit: (q, h, y, v) => '$\\dfrac{\\partial L}{\\partial ' + q + '} = 0$: выход совпал с правильным ответом, $' + h + ' = ' + y + ' = ' + v + '$.',
+        ce0: (h, y) => '$\\dfrac{\\partial L}{\\partial ' + h + '} = -\\dfrac{' + y + '}{' + h + '} = 0$, потому что $' + y + ' = 0$: в перекрёстной энтропии $L = -\\sum_k y_k \\ln \\hat y_k$ остаётся только слагаемое правильного класса, а $\\ln ' + h + '$ умножается на ноль. Входы softmax при этом на потери влияют: через softmax они меняют и выход правильного класса.',
+        other: (f) => 'Локальная производная $' + f + ' = 0$.',
+        cancel: 'Не все вклады путей — нули, но в сумме они взаимно уничтожились.',
+        shift: (B, zs) => 'Не все вклады путей — нули, но в сумме они взаимно уничтожились: ' + B + ' сдвигает все входы softmax ' + zs + ' на одно и то же, а от одинакового сдвига всех входов softmax не меняется.',
       },
       via: (B) => 'Короче — через величины, в которые ' + B + ' входит прямо: производную верхней по каждой из них мы уже знаем.',
       nudge: (h) => 'Проверка сдвигом: нижнюю сдвигаем на $\\pm h$, $h = ' + h + '$, всё остальное заданное — как было, и пересчитываем верхнюю.',
@@ -88,6 +90,7 @@
         sL: '$\\bar L = \\dfrac{\\partial L}{\\partial L} = 1$ — с этого начинается обратный проход.',
         sK: (list) => 'Накопленные для ' + list + ': каждая — сумма по стрелкам, которые из неё выходят, $\\bar q = \\sum_c \\bar c\\cdot\\dfrac{\\partial c}{\\partial q}$. Все $\\bar c$ уже известны с прошлых шагов.',
         yNote: 'Правильный ответ $y$ — данные: его накопленную можно посчитать, но обучение его не меняет.',
+        xNote: 'Входы $x$ — тоже данные: $\\bar x$ показывает, как потери откликаются на вход, но обучение входы не меняет — меняются только $W$ и $\\mathbf b$.',
         fin: 'Последние накопленные — градиент по параметрам. Это ровно $\\partial L/\\partial W$ и $\\partial L/\\partial \\mathbf b$ из шагов задачи, а накопленные для $z$ — ошибки слоёв: $\\bar z^{[l]} = \\delta^{[l]}$.',
       },
     },
@@ -130,9 +133,11 @@
         relu: (z, v) => '$\\operatorname{ReLU}\'(' + z + ') = 0$: the neuron is off ($' + z + ' = ' + v + ' \\le 0$), the error does not pass through it.',
         input: (z, w, a) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + w + '} = ' + a + ' = 0$: what the weight is multiplied by equals zero.',
         weight: (z, a, w) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + a + '} = ' + w + ' = 0$: the weight is zero, no signal goes along this arrow.',
-        fit: (y) => '$\\dfrac{\\partial L}{\\partial ' + y + '} = 0$: the output matches the correct answer.',
-        other: (f) => 'the local derivative $' + f + ' = 0$.',
-        cancel: 'The contributions of the paths are not zero, but they cancel out in the sum.',
+        fit: (q, h, y, v) => '$\\dfrac{\\partial L}{\\partial ' + q + '} = 0$: the output matches the correct answer, $' + h + ' = ' + y + ' = ' + v + '$.',
+        ce0: (h, y) => '$\\dfrac{\\partial L}{\\partial ' + h + '} = -\\dfrac{' + y + '}{' + h + '} = 0$ because $' + y + ' = 0$: in the cross-entropy $L = -\\sum_k y_k \\ln \\hat y_k$ only the term of the correct class remains, and $\\ln ' + h + '$ is multiplied by zero. The inputs of softmax still affect the loss: through softmax they also change the output of the correct class.',
+        other: (f) => 'The local derivative $' + f + ' = 0$.',
+        cancel: 'Not all contributions of the paths are zero, but they cancel out in the sum.',
+        shift: (B, zs) => 'Not all contributions of the paths are zero, but they cancel out in the sum: ' + B + ' shifts all inputs of softmax ' + zs + ' by the same amount, and softmax does not change when all its inputs are shifted equally.',
       },
       via: (B) => 'Shorter — through the quantities that ' + B + ' enters directly: we already know the derivative of the top with respect to each of them.',
       nudge: (h) => 'Check by a nudge: move the bottom by $\\pm h$, $h = ' + h + '$, keep everything else given as it was, and recompute the top.',
@@ -150,6 +155,7 @@
         sL: '$\\bar L = \\dfrac{\\partial L}{\\partial L} = 1$ — this is where the backward pass starts.',
         sK: (list) => 'The accumulated ones for ' + list + ': each is a sum over the arrows that leave it, $\\bar q = \\sum_c \\bar c\\cdot\\dfrac{\\partial c}{\\partial q}$. All $\\bar c$ are already known from the previous steps.',
         yNote: 'The correct answer $y$ is data: its accumulated derivative can be computed, but training does not change it.',
+        xNote: 'The inputs $x$ are data too: $\\bar x$ shows how the loss responds to the input, but training does not change the inputs — only $W$ and $\\mathbf b$ change.',
         fin: 'The last accumulated ones are the gradient with respect to the parameters. They are exactly $\\partial L/\\partial W$ and $\\partial L/\\partial \\mathbf b$ from the steps of the problem, and the accumulated ones for $z$ are the layer errors: $\\bar z^{[l]} = \\delta^{[l]}$.',
       },
     },
@@ -192,9 +198,11 @@
         relu: (z, v) => '$\\operatorname{ReLU}\'(' + z + ') = 0$: neyron o‘chiq ($' + z + ' = ' + v + ' \\le 0$), xato u orqali o‘tmaydi.',
         input: (z, w, a) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + w + '} = ' + a + ' = 0$: vazn ko‘paytiriladigan son nolga teng.',
         weight: (z, a, w) => '$\\dfrac{\\partial ' + z + '}{\\partial ' + a + '} = ' + w + ' = 0$: vazn nolga teng, bu strelka bo‘ylab signal o‘tmaydi.',
-        fit: (y) => '$\\dfrac{\\partial L}{\\partial ' + y + '} = 0$: chiqish to‘g‘ri javob bilan bir xil.',
-        other: (f) => 'mahalliy hosila $' + f + ' = 0$.',
-        cancel: 'Yo‘llar hissalari nol emas, lekin yig‘indida bir-birini yo‘qotadi.',
+        fit: (q, h, y, v) => '$\\dfrac{\\partial L}{\\partial ' + q + '} = 0$: chiqish to‘g‘ri javob bilan bir xil, $' + h + ' = ' + y + ' = ' + v + '$.',
+        ce0: (h, y) => '$\\dfrac{\\partial L}{\\partial ' + h + '} = -\\dfrac{' + y + '}{' + h + '} = 0$, chunki $' + y + ' = 0$: $L = -\\sum_k y_k \\ln \\hat y_k$ kross-entropiyada faqat to‘g‘ri sinf qo‘shiluvchisi qoladi, $\\ln ' + h + '$ esa nolga ko‘paytiriladi. Softmax kirishlari esa yo‘qotishga ta’sir qiladi: softmax orqali ular to‘g‘ri sinf chiqishini ham o‘zgartiradi.',
+        other: (f) => 'Mahalliy hosila $' + f + ' = 0$.',
+        cancel: 'Yo‘llar hissalarining hammasi ham nol emas, lekin yig‘indida ular bir-birini yo‘qotadi.',
+        shift: (B, zs) => 'Yo‘llar hissalarining hammasi ham nol emas, lekin yig‘indida ular bir-birini yo‘qotadi: ' + B + ' softmaxning barcha kirishlarini — ' + zs + ' — bir xil miqdorga siljitadi, barcha kirishlar bir xil siljiganda esa softmax o‘zgarmaydi.',
       },
       via: (B) => 'Qisqaroq — ' + B + ' to‘g‘ridan-to‘g‘ri kiradigan kattaliklar orqali: ustkisining ularning har biri bo‘yicha hosilasini biz allaqachon bilamiz.',
       nudge: (h) => 'Siljitish bilan tekshiruv: ostki kattalikni $\\pm h$ ga siljitamiz, $h = ' + h + '$, qolgan berilganlar avvalgidek, va ustkisini qayta hisoblaymiz.',
@@ -207,11 +215,12 @@
       thB: 'Hosila', thV: 'Qiymat', thK: 'Turi',
       short: { local: 'mahalliy', localAcc: 'mahalliy, yig‘ilgan', acc: 'yig‘ilgan', chain: 'qisman zanjir' },
       back: {
-        first: 'Boshiga', prev: 'Orqaga', next: 'Keyingi', step: (k, n) => n + ' dan ' + k + '-qadam', keys: '← → — qo‘shni qadam',
+        first: 'Boshiga', prev: 'Orqaga', next: 'Oldinga', step: (k, n) => n + ' qadamdan ' + k + '-qadam', keys: '← → — qo‘shni qadam',
         s0: 'To‘g‘ri o‘tish: har bir kattalikning o‘z qiymati bor. Teskari o‘tish strelkalarga qarshi yuradi va yo‘qotishdan boshlanadi.',
         sL: '$\\bar L = \\dfrac{\\partial L}{\\partial L} = 1$ — teskari o‘tish shundan boshlanadi.',
         sK: (list) => list + ' uchun yig‘ilgan hosilalar: har biri undan chiqadigan strelkalar bo‘yicha yig‘indi, $\\bar q = \\sum_c \\bar c\\cdot\\dfrac{\\partial c}{\\partial q}$. Barcha $\\bar c$ oldingi qadamlardan ma’lum.',
         yNote: '$y$ to‘g‘ri javob — ma’lumot: uning yig‘ilgan hosilasini hisoblash mumkin, lekin o‘qitish uni o‘zgartirmaydi.',
+        xNote: '$x$ kirishlar ham ma’lumot: $\\bar x$ yo‘qotish kirishga qanday javob berishini ko‘rsatadi, lekin o‘qitish kirishlarni o‘zgartirmaydi — faqat $W$ va $\\mathbf b$ o‘zgaradi.',
         fin: 'Oxirgi yig‘ilgan hosilalar — parametrlar bo‘yicha gradiyent. Ular aynan masala qadamlaridagi $\\partial L/\\partial W$ va $\\partial L/\\partial \\mathbf b$, $z$ uchun yig‘ilgan hosilalar esa qatlam xatolari: $\\bar z^{[l]} = \\delta^{[l]}$.',
       },
     },
@@ -253,7 +262,7 @@
     // накопленная ∂L/∂· — шаг ленты, который её выдаёт: выход — o, слой l < L — d, параметры — g
     const barKey = (l) => (l === Ln ? 'o_' + t : 'd' + l + '_' + t);
     for (let j = 1; j <= n0; j++) {
-      add({ id: 'x' + j, kind: 'input', role: 'x', l: 0, i: j, tex: N.xT(j), v: s.x[j - 1], nm: { b: 'x', sup: '', sub: n0 > 1 ? String(j) : '' }, fw: null, bar: null, grp: 'in' });
+      add({ id: 'x' + j, kind: 'input', role: 'x', l: 0, i: j, tex: N.xT(j), v: s.x[j - 1], nm: { b: 'x', sup: '', sub: n0 > 1 ? String(j) : '' }, fw: null, bar: barKey(1), grp: 'in' });
     }
     for (let i = 1; i <= nL; i++) {
       add({ id: 'y' + i, kind: 'input', role: 'y', l: Ln, i, tex: N.yT(i), v: s.y[i - 1], nm: { b: 'y', sup: '', sub: nL > 1 ? String(i) : '' }, fw: null, bar: 'o_' + t, grp: 'y' });
@@ -452,8 +461,9 @@
 
   /**
    * Почему производная равна нулю: {type: after | apart, into} — пути нет; {type: factors, list} — на каждом пути
-   * нулевой множитель (ReLU выключен, вход веса 0, вес 0, выход совпал с ответом); {type: cancel} — вклады погасили
-   * друг друга. null — производная не ноль (или пара self / leafTop).
+   * нулевой множитель (relu — ReLU выключен, input — вход веса 0, weight — вес 0, fit — выход совпал с ответом,
+   * ce0 — в перекрёстную энтропию не входит выход неправильного класса, other); {type: cancel, shift?} — вклады
+   * погасили друг друга (shift — все входы softmax сдвинулись одинаково). null — производная не ноль (или self / leafTop).
    */
   function zeroWhy(M, T, B, g) {
     g = g || M.g;
@@ -486,10 +496,22 @@
       if (C.act === 'relu') why = 'relu';
       else if ((C.role === 'z' || C.role === 'yh') && C.in && D.role === 'w') why = 'input';
       else if ((C.role === 'z' || C.role === 'yh') && C.in && D.kind !== 'param') why = 'weight';
-      else if (c === 'L') why = 'fit';
+      else if (c === 'L' && D.role === 'yh') why = M.loss === 'ce' ? 'ce0' : 'fit';
+      else if (c === 'L' && D.role === 'y' && M.loss === 'mse') why = 'fit';
       list.push({ c, d, why });
     }
-    return all ? { type: 'factors', list } : { type: 'cancel' };
+    if (all) return { type: 'factors', list };
+    return shiftWhy(M, T, B, g) ? { type: 'cancel', shift: true } : { type: 'cancel' };
+  }
+
+  /** softmax не меняется, когда все её входы сдвигаются одинаково: B сдвигает каждый вход выходного слоя на одно и то же. */
+  function shiftWhy(M, T, B, g) {
+    const Ln = M.Ln;
+    if (M.acts[Ln - 1] !== 'softmax') return false;
+    const zs = Array.from({ length: M.sizes[Ln] }, (_, i) => 'z' + Ln + '_' + (i + 1));
+    if (zs.includes(B) || !(T === 'L' || M.outs.includes(T))) return false;
+    const ds = zs.map((z) => deriv(M, z, B, g));
+    return Math.abs(ds[0]) > 1e-12 && ds.every((x) => Math.abs(x - ds[0]) <= 1e-9 * Math.max(1, Math.abs(ds[0])));
   }
 
   /** Шаги обратного прохода: [L], [ŷ, y], затем по слоям сверху вниз: z (у нелинейного слоя), затем W, b и a ниже. */
@@ -526,7 +548,7 @@
     return { h, tp, tm, q: (tp - tm) / (2 * h) };
   }
 
-  /** Ключи шагов ленты, чьи ответы выдают числа пары (значения на путях, а для L сверху — ещё накопленная нижней). */
+  /** Ключи шагов ленты, чьи ответы выдают числа пары (значения на путях, а для L сверху — ещё накопленные на путях). */
   function pairKeys(M, T, B) {
     const ks = new Set();
     const addFw = (id) => { if (M.BY[id].fw) ks.add(M.BY[id].fw); };
@@ -539,7 +561,8 @@
           for (const q of M.BY[id].in || []) addFw(q);
         }
       }
-      if (T === 'L' && M.BY[B].bar) ks.add(M.BY[B].bar);
+      // сверху потери: панель «через соседей» показывает накопленные величин на путях — их шаги тоже
+      if (T === 'L') for (const ph of paths(M, B, T)) for (const id of ph) if (M.BY[id].bar) ks.add(M.BY[id].bar);
     }
     return [...ks];
   }
@@ -990,14 +1013,16 @@
         pb.append(eqEl(pairTex(M, T, B, lang, show)));
         if (k !== 'none' && k !== 'self') {
           const np = countPaths(M, B, T);
-          pb.append(rich('p', 'wbw-kind', S.kindOf[k] + ' ' + S.paths(np)));
+          // в «накопленной» — имя самой нижней вместо общего B
+          const kt = S.kindOf[k].split('\\bar B = \\partial L/\\partial B').join(barTexOf(M.BY[B].tex) + ' = \\partial L/\\partial ' + M.BY[B].tex);
+          pb.append(rich('p', 'wbw-kind', kt + ' ' + S.paths(np)));
           if (np > 1) pb.append(rich('p', 'wbw-kind', S.via(Bt)), eqEl(viaTex(M, T, B, lang, show)));
         } else if (k === 'self') pb.append(rich('p', 'wbw-kind', S.kindOf.self));
         const z = show || k === 'none' ? zeroWhy(M, T, B) : null;
         if (z) {
           if (z.type === 'after') pb.append(rich('p', 'wbw-kind', S.zero.after(Tt, Bt)));
           else if (z.type === 'apart') pb.append(rich('p', 'wbw-kind', S.zero.apart(Tt, Bt, z.into.length ? listTex(M, z.into) : '')));
-          else if (z.type === 'cancel') pb.append(rich('p', 'wbw-kind', S.zero.cancel));
+          else if (z.type === 'cancel') pb.append(rich('p', 'wbw-kind', z.shift ? S.zero.shift(Bt, listTex(M, Array.from({ length: M.sizes[M.Ln] }, (_, i) => 'z' + M.Ln + '_' + (i + 1)))) : S.zero.cancel));
           else {
             const items = z.list.map((f) => {
               const C = M.BY[f.c];
@@ -1005,7 +1030,11 @@
               if (f.why === 'relu') return S.zero.relu(D.tex, nt(M.g[f.d], lang));
               if (f.why === 'input') return S.zero.input(C.tex, D.tex, C.dtex[f.d]);
               if (f.why === 'weight') return S.zero.weight(C.tex, D.tex, C.dtex[f.d]);
-              if (f.why === 'fit') return S.zero.fit(D.tex);
+              if (f.why === 'fit') {
+                const k = D.role === 'y' ? M.ys.indexOf(f.d) : M.outs.indexOf(f.d);
+                return S.zero.fit(D.tex, M.BY[M.outs[k]].tex, M.BY[M.ys[k]].tex, nt(M.g[M.ys[k]], lang));
+              }
+              if (f.why === 'ce0') return S.zero.ce0(D.tex, M.BY[M.ys[M.outs.indexOf(f.d)]].tex);
               return S.zero.other(dfr(M, f.c, f.d));
             });
             pb.append(rich('p', 'wbw-kind', S.zero.factors(countPaths(M, B, T))), H('ul', { class: 'nn-wbw-why' }, items.map((x) => rich('li', null, x))));
@@ -1016,7 +1045,8 @@
           const c = nudge(M, T, B);
           const ok = Math.abs(c.q - v) <= 1e-4 * Math.max(1, Math.abs(v));
           pb.append(rich('p', 'wbw-nudge', S.nudge(nt(c.h, lang, 6))));
-          pb.append(eqEl('\\frac{' + Tn.tex + '(B + h) - ' + Tn.tex + '(B - h)}{2h} = \\frac{' + nt(c.tp, lang, 8) + ' - ' + pn(c.tm, lang, 8) + '}{' + nt(2 * c.h, lang, 6) + '} \\approx ' + nt(c.q, lang)));
+          const Bx = M.BY[B].tex;
+          pb.append(eqEl('\\frac{' + Tn.tex + '\\big|_{' + Bx + ' + h} - ' + Tn.tex + '\\big|_{' + Bx + ' - h}}{2h} = \\frac{' + nt(c.tp, lang, 8) + ' - ' + pn(c.tm, lang, 8) + '}{' + nt(2 * c.h, lang, 6) + '} \\approx ' + nt(c.q, lang)));
           pb.append(H('p', { class: 'wbw-kind' }, (ok ? S.nudgeOk : S.nudgeBad) + (leaf(M, B) ? '' : ' ' + S.pinned)));
         }
         if (!show) pb.append(shutNote(need, titles));
@@ -1079,6 +1109,7 @@
         out.push(rich('p', null, B2.sK(listTex(M, now))));
         out.push(H('div', { class: 'wbw-eqs' }, now.map((id) => eqEl(barTex(M, id, lang, bars, show && barOpen(id)), M.BY[id].role === 'y' ? 'grey' : ''))));
         if (now.some((id) => M.BY[id].role === 'y')) out.push(rich('p', 'wbw-kind', B2.yNote));
+        if (now.some((id) => M.BY[id].role === 'x')) out.push(rich('p', 'wbw-kind', B2.xNote));
       } else {
         out.push(rich('p', null, B2.fin));
         const N = M.N;
