@@ -140,3 +140,30 @@ test('числа текста статьи совпадают с расчёто�
     assert.ok(html.includes(vec), L + ': вектор градиента ' + vec);
   }
 });
+
+test('разворачивание формул (рисунок 2): стрелки из формул, путь ⇔ буква появляется при разворачивании', () => {
+  const comp = W.IDS.filter((id) => W.BY[id].in);
+  // в правой части формулы — ровно входы узла: стрелки схемы прочитаны из формул
+  for (const T of comp) assert.deepEqual([...W.lettersAt(T, 1)].sort(), [...W.BY[T].in].sort(), T + ': правая часть = входящие стрелки');
+  assert.equal(comp.reduce((s, T) => s + W.BY[T].in.length, 0), 20);
+  for (const T of comp) {
+    const u = W.unfold(T);
+    assert.ok(u[u.length - 1].next.length === 0 && u.slice(0, -1).every((s) => s.next.length > 0), T + ': разворачивание кончается, когда остались заданные');
+    for (const B of W.IDS) if (B !== T) assert.equal(W.appearsAt(T, B) >= 0, W.dependsOn(T, B), T + ' / ' + B + ': путь ⇔ буква появляется');
+    // заданная нижняя — в последней строке ⇔ путь есть
+    for (const B of W.IDS.filter((id) => !W.BY[id].in)) assert.equal(u[u.length - 1].letters.has(B), W.dependsOn(T, B), T + ' / ' + B + ': последняя строка');
+  }
+  assert.deepEqual(['z1', 'a1', 'z3', 'a3', 'L'].map((T) => W.unfold(T).length), [1, 2, 3, 4, 5]);
+  assert.equal(W.unfold('a3')[3].letters.size, 11);
+  assert.ok(!W.unfold('a3')[3].letters.has('a1') && W.appearsAt('a3', 'a1') === 1, 'a1 пропадает из последней строки, но путь есть');
+  assert.deepEqual(['z1', 'a1', 'z2', 'a2', 'z3', 'a3', 'L'].map((T) => W.appearsAt(T, 'v1')), [-1, -1, -1, -1, 0, 1, 2]);
+  assert.equal(W.expandTex('a3', 4), '\\sigma\\left(v_1 \\sigma\\left(w_{11} x_1 + w_{12} x_2 + b_1\\right) + v_2 \\sigma\\left(w_{21} x_1 + w_{22} x_2 + b_2\\right) + b_3\\right)');
+  // числа раздела: z1 при v1 = 100 не меняется; производные по v1
+  assert.equal(W.forward({ v1: 100 }).z1, g.z1);
+  assert.ok(Math.abs(W.deriv('a3', 'v1', g) - g.a3 * (1 - g.a3) * g.a1) < 1e-15 && Math.abs(W.deriv('L', 'v1', g) - (g.a3 - 1) * g.a3 * (1 - g.a3) * g.a1) < 1e-15);
+  for (const L of LANGS) {
+    const html = read(pageOf(course.article('what-by-what'), L));
+    assert.ok(html.includes('$5 + 1 + 5 + 1 + 5 + 1 + 2 = 20$') && html.includes('$5 + 10 = 15$'), L + ': счёт стрелок и участников z3');
+    assert.ok(html.includes('data-widget="wbw-expand"') && html.includes('id="left-right"'), L + ': рисунок 2 и раздел «право-лево»');
+  }
+});

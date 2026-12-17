@@ -2026,7 +2026,7 @@
   const ARTICLES = [
     {
       id: 'what-by-what', folder: 'what-by-what', lesson: '2.4', also: ['8.1'], mark: '∂/∂', prev: '2.6', next: '8.1',
-      minutes: 50, level: 2,
+      minutes: 60, level: 2,
       title: { ru: 'Что по чему дифференцировать', en: 'What to differentiate with respect to what', uz: 'Nimani nima bo‘yicha differensiallash' },
       short: { ru: 'Что по чему', en: 'What by what', uz: 'Nima bo‘yicha' },
       subtitle: {

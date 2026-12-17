@@ -5,7 +5,8 @@
  *   Рисунок 1 «wbw-graph» — щелчок по величине делает её верхней (что) или нижней (по чему): подсвечиваются все
  *     величины, от которых верхняя зависит по стрелкам, пути между верхней и нижней, производная по путям с числами
  *     и проверка сдвигом Δ.
- *   Рисунок 2 «wbw-backward» — обратный проход по шагам: накопленные производные из локальных.
+ *   Рисунок 2 «wbw-expand» — формула верхней величины разворачивается подстановками до заданных; ищем букву нижней.
+ *   Рисунок 3 «wbw-backward» — обратный проход по шагам: накопленные производные из локальных.
  *
  * Производная T по B на схеме: B сдвигаем на Δ, всё, что от B не зависит, держим, всё, что зависит, пересчитываем.
  * Поэтому forward(over, pin) умеет «приколоть» значение промежуточной величины (pin): её потомки пересчитываются от неё. */
@@ -129,7 +130,47 @@
     return bar;
   }
 
-  MC.whatByWhat = { NODES, BY, IDS, PARAMS, sig, forward, ancestors, dependsOn, paths, local, deriv, kind, pairs, consumers, STAGES, backward };
+  /* ------------------------- формулы и их разворачивание до заданных ------------------------- */
+  // правая часть формулы каждой вычисляемой величины; t — TeX её входов (буквы или уже подставленные формулы)
+  const sg = (x) => '\\sigma\\left(' + x + '\\right)';
+  const FORM = {
+    z1: (t) => t.w11 + ' ' + t.x1 + ' + ' + t.w12 + ' ' + t.x2 + ' + ' + t.b1,
+    a1: (t) => sg(t.z1),
+    z2: (t) => t.w21 + ' ' + t.x1 + ' + ' + t.w22 + ' ' + t.x2 + ' + ' + t.b2,
+    a2: (t) => sg(t.z2),
+    z3: (t) => t.v1 + ' ' + t.a1 + ' + ' + t.v2 + ' ' + t.a2 + ' + ' + t.b3,
+    a3: (t) => sg(t.z3),
+    L: (t) => '\\tfrac12\\left(' + t.a3 + ' - ' + t.y + '\\right)^2',
+  };
+  const leafOf = (id) => !BY[id].in;
+  /** TeX величины id, развёрнутой на depth уровней; mark(id, вычисляемая ли буква) — как писать букву. */
+  function expandTex(id, depth, mark) {
+    const m = mark || ((x) => BY[x].tex);
+    if (leafOf(id) || depth <= 0) return m(id, !leafOf(id));
+    const t = {};
+    for (const c of BY[id].in) t[c] = expandTex(c, depth - 1, m);
+    return FORM[id](t);
+  }
+  /** Какие буквы стоят в записи id, развёрнутой на depth уровней. */
+  function lettersAt(id, depth) {
+    if (leafOf(id) || depth <= 0) return new Set([id]);
+    const out = new Set();
+    for (const c of BY[id].in) lettersAt(c, depth - 1).forEach((x) => out.add(x));
+    return out;
+  }
+  /** Шаги разворачивания T: шаг k — запись с k подстановками (k = 0 — сама формула); последний — только заданные. */
+  function unfold(T) {
+    const steps = [];
+    for (let d = 1; ; d++) {
+      const letters = new Set([...lettersAt(T, d)].sort((a, b) => BY[a].i - BY[b].i));
+      steps.push({ depth: d, letters, next: [...letters].filter((x) => !leafOf(x)), given: [...letters].filter(leafOf) });
+      if (steps[steps.length - 1].next.length === 0) return steps;
+    }
+  }
+  /** На каком шаге разворачивания T впервые появляется буква B (−1 — ни на каком). */
+  const appearsAt = (T, B) => unfold(T).findIndex((s) => s.letters.has(B));
+
+  MC.whatByWhat = { NODES, BY, IDS, PARAMS, sig, forward, ancestors, dependsOn, paths, local, deriv, kind, pairs, consumers, STAGES, backward, FORM, expandTex, lettersAt, unfold, appearsAt };
   if (!MC.widget || !root.document) return;
 
   /* ----------------------------------- строки: ru / en / uz ----------------------------------- */
@@ -165,8 +206,26 @@
         thB: 'по чему', thV: 'значение', thK: 'вид',
         short: { local: 'локальная', localAcc: 'локальная и накопленная', acc: 'накопленная', chain: 'частичная цепочка' },
       },
+      e: {
+        kicker: 'Рисунок 2', title: 'Разворачивание формулы: есть ли в ней нижняя', aria: 'Формула верхней величины, развёрнутая до заданных',
+        top: 'Верхняя', look: 'Ищем букву нижней:', first: 'В начало', prev: 'Назад', next: 'Подставить', all: 'До конца', step: (i, n) => 'Шаг ' + i + ' из ' + n,
+        legTop: 'верхняя', legLine: 'буква в последней строке', legRepl: 'уже заменена своей формулой', gAria: 'Схема сети: буквы последней строки разворачивания', legHit: 'буква нижней', legNext: 'вычисляемая буква: на следующем шаге её заменит формула',
+        line0: 'Шаг 0 — формула верхней. Справа от «=» стоит то, из чего она считается: от каждой такой буквы в неё входит стрелка.',
+        lineK: (k) => 'Шаг ' + k + ' — каждую вычисляемую букву предыдущей строки заменили её формулой.',
+        nextL: (l) => 'Вычисляемые буквы в записи: ' + l + '. Их формулы подставим на следующем шаге.',
+        given: (l) => 'Заданные буквы в записи: ' + l + '.',
+        done: 'Вычисляемых букв не осталось — разворачивание закончено: верхняя записана через одни заданные величины.',
+        found: (b, k, t) => 'Буква $' + b + '$ появилась на шаге ' + k + ': путь от $' + b + '$ к $' + t + '$ по стрелкам есть, и производная собирается по нему.',
+        gone: (b) => 'Дальше $' + b + '$ заменится своей формулой и из записи пропадёт, но путь уже найден: промежуточную букву ищут на всех шагах, а не только в последней строке.',
+        notYet: (b) => 'Буквы $' + b + '$ пока нет — подставляем дальше.',
+        never: (b, t) => 'Буквы $' + b + '$ нет ни на одном шаге: пути от $' + b + '$ к $' + t + '$ нет, и производная равна нулю.',
+        check: (b, b0, t, t0, t1) => 'Проверка числом: при $' + b + ' = ' + b0 + '$ получаем $' + t + ' ' + t0 + '$, а при $' + b + ' = 100$ получаем $' + t + ' ' + t1 + '$.',
+        same: 'Значение не изменилось ни в одном знаке: числу некуда подставиться.',
+        diff: 'Значение изменилось: сдвиг нижней доходит до верхней.',
+        pinned: 'Промежуточную величину ставим равной 100 «вручную», как в определении производной по схеме.',
+      },
       b: {
-        kicker: 'Рисунок 2', title: 'Обратный проход: накопленные из локальных', aria: 'Обратный проход по схеме сети 2–2–1',
+        kicker: 'Рисунок 3', title: 'Обратный проход: накопленные из локальных', aria: 'Обратный проход по схеме сети 2–2–1',
         first: 'В начало', prev: 'Назад', next: 'Дальше', step: (i, n) => 'Шаг ' + i + ' из ' + n,
         stages: [
           'Прямой проход: все величины посчитаны слева направо. В узлах — значения.',
@@ -209,8 +268,26 @@
         thB: 'by what', thV: 'value', thK: 'kind',
         short: { local: 'local', localAcc: 'local and accumulated', acc: 'accumulated', chain: 'partial chain' },
       },
+      e: {
+        kicker: 'Figure 2', title: 'Unrolling a formula: does the bottom occur in it', aria: 'The formula of the top quantity unrolled down to given quantities',
+        top: 'Top', look: 'Looking for the bottom letter:', first: 'To start', prev: 'Back', next: 'Substitute', all: 'To the end', step: (i, n) => 'Step ' + i + ' of ' + n,
+        legTop: 'the top', legLine: 'a letter in the last line', legRepl: 'already replaced by its formula', gAria: 'Network diagram: the letters of the last line of the unrolling', legHit: 'the bottom letter', legNext: 'a computed letter: at the next step its formula replaces it',
+        line0: 'Step 0 is the formula of the top. To the right of “=” stands what it is computed from: from each such letter an arrow enters it.',
+        lineK: (k) => 'Step ' + k + ': every computed letter of the previous line has been replaced by its formula.',
+        nextL: (l) => 'Computed letters in the expression: ' + l + '. Their formulas are substituted at the next step.',
+        given: (l) => 'Given letters in the expression: ' + l + '.',
+        done: 'No computed letters are left, so the unrolling is over: the top is written through given quantities only.',
+        found: (b, k, t) => 'The letter $' + b + '$ appeared at step ' + k + ': there is a path from $' + b + '$ to $' + t + '$ along the arrows, and the derivative is assembled along it.',
+        gone: (b) => 'Later $' + b + '$ is replaced by its own formula and disappears from the expression, but the path has already been found: an intermediate letter is looked for at every step, not only in the last line.',
+        notYet: (b) => 'No letter $' + b + '$ yet, so we keep substituting.',
+        never: (b, t) => 'The letter $' + b + '$ occurs at no step: there is no path from $' + b + '$ to $' + t + '$, and the derivative is zero.',
+        check: (b, b0, t, t0, t1) => 'A check with numbers: with $' + b + ' = ' + b0 + '$ we get $' + t + ' ' + t0 + '$, with $' + b + ' = 100$ we get $' + t + ' ' + t1 + '$.',
+        same: 'The value did not change in a single digit: the number has nowhere to go.',
+        diff: 'The value changed: the nudge of the bottom reaches the top.',
+        pinned: 'We set the intermediate quantity to 100 “by hand”, as in the definition of the derivative on a diagram.',
+      },
       b: {
-        kicker: 'Figure 2', title: 'The backward pass: accumulated from local', aria: 'Backward pass through the 2–2–1 network diagram',
+        kicker: 'Figure 3', title: 'The backward pass: accumulated from local', aria: 'Backward pass through the 2–2–1 network diagram',
         first: 'To the start', prev: 'Back', next: 'Next', step: (i, n) => 'Step ' + i + ' of ' + n,
         stages: [
           'Forward pass: all quantities are computed from left to right. The nodes show the values.',
@@ -253,8 +330,26 @@
         thB: 'nima bo‘yicha', thV: 'qiymat', thK: 'turi',
         short: { local: 'mahalliy', localAcc: 'mahalliy va yig‘ilgan', acc: 'yig‘ilgan', chain: 'qisman zanjir' },
       },
+      e: {
+        kicker: '2-rasm', title: 'Formulani ochish: unda ostki bormi', aria: 'Ustki kattalik formulasi berilgan kattaliklargacha ochilgan',
+        top: 'Ustki', look: 'Ostkining harfini qidiramiz:', first: 'Boshiga', prev: 'Orqaga', next: 'Qo‘yish', all: 'Oxirigacha', step: (i, n) => n + ' qadamdan ' + i + '-qadam',
+        legTop: 'ustki', legLine: 'oxirgi qatordagi harf', legRepl: 'o‘z formulasi bilan almashtirilgan', gAria: 'Tarmoq sxemasi: ochishning oxirgi qatoridagi harflar', legHit: 'ostkining harfi', legNext: 'hisoblanadigan harf: keyingi qadamda uning o‘rniga formulasi qo‘yiladi',
+        line0: '0-qadam — ustkining formulasi. «=» dan o‘ngda u nimadan hisoblanishi turadi: har bir shunday harfdan unga strelka kiradi.',
+        lineK: (k) => k + '-qadam — oldingi qatordagi har bir hisoblanadigan harf o‘z formulasi bilan almashtirildi.',
+        nextL: (l) => 'Yozuvdagi hisoblanadigan harflar: ' + l + '. Ularning formulalarini keyingi qadamda qo‘yamiz.',
+        given: (l) => 'Yozuvdagi berilgan harflar: ' + l + '.',
+        done: 'Hisoblanadigan harflar qolmadi — ochish tugadi: ustki faqat berilgan kattaliklar orqali yozildi.',
+        found: (b, k, t) => '$' + b + '$ harfi ' + k + '-qadamda paydo bo‘ldi: strelkalar bo‘ylab $' + b + '$ dan $' + t + '$ ga yo‘l bor, hosila shu yo‘l bo‘ylab yig‘iladi.',
+        gone: (b) => 'Keyin $' + b + '$ o‘z formulasi bilan almashtiriladi va yozuvdan yo‘qoladi, lekin yo‘l allaqachon topildi: oraliq harf faqat oxirgi qatorda emas, barcha qadamlarda qidiriladi.',
+        notYet: (b) => 'Hozircha $' + b + '$ harfi yo‘q — qo‘yishni davom ettiramiz.',
+        never: (b, t) => '$' + b + '$ harfi birorta qadamda yo‘q: $' + b + '$ dan $' + t + '$ ga yo‘l yo‘q, hosila nolga teng.',
+        check: (b, b0, t, t0, t1) => 'Son bilan tekshiruv: $' + b + ' = ' + b0 + '$ da $' + t + ' ' + t0 + '$, $' + b + ' = 100$ da $' + t + ' ' + t1 + '$.',
+        same: 'Qiymat birorta raqamda ham o‘zgarmadi: sonni qo‘yishga joy yo‘q.',
+        diff: 'Qiymat o‘zgardi: ostkining siljishi ustkiga yetib boradi.',
+        pinned: 'Oraliq kattalikni sxema bo‘yicha hosila ta’rifidagidek «qo‘lda» 100 ga tenglaymiz.',
+      },
       b: {
-        kicker: '2-rasm', title: 'Teskari o‘tish: yig‘ilganlar mahalliylardan', aria: '2–2–1 tarmoq sxemasi bo‘yicha teskari o‘tish',
+        kicker: '3-rasm', title: 'Teskari o‘tish: yig‘ilganlar mahalliylardan', aria: '2–2–1 tarmoq sxemasi bo‘yicha teskari o‘tish',
         first: 'Boshiga', prev: 'Orqaga', next: 'Oldinga', step: (i, n) => n + ' qadamdan ' + i + '-qadam',
         stages: [
           'To‘g‘ri o‘tish: barcha kattaliklar chapdan o‘ngga hisoblangan. Tugunlarda — qiymatlar.',
@@ -524,6 +619,109 @@
   });
 
   /* ---------------------------------------- рисунок 2 ---------------------------------------- */
+  // буквы в TeX красим «служебными» цветами, а после отрисовки KaTeX меняем их на классы темы
+  const HIT = 'olive';
+  const NEXT = 'teal';
+  function recolor(node) {
+    node.querySelectorAll('[style*="color"]').forEach((e) => {
+      const m = /color:\s*(olive|teal)/.exec(e.getAttribute('style') || '');
+      if (!m) return;
+      e.style.color = '';
+      e.classList.add(m[1] === HIT ? 'wbw-hit' : 'wbw-next');
+    });
+    return node;
+  }
+  const TOPS = IDS.filter((id) => BY[id].in);
+  MC.widget('wbw-expand', (el, cfg) => {
+    const fig = MC.fig.shell(el, { kicker: T.e.kicker, title: T.e.title });
+    const st = { top: cfg.top || 'z1', bot: cfg.bot || 'v1', k: 0 };
+    const topRow = H('div', { class: 'wbw-chips wbw-topsel', role: 'group', 'aria-label': T.e.top });
+    const pickTop = (v) => { st.top = v; st.k = 0; if (st.bot === v) st.bot = null; paint(); };
+    const counter = H('span', { class: 'wbw-step' });
+    const bFirst = MC.fig.button(null, '⏮ ' + T.e.first, () => go(0));
+    const bPrev = MC.fig.button(null, '← ' + T.e.prev, () => go(st.k - 1));
+    const bNext = MC.fig.button(null, T.e.next + ' →', () => go(st.k + 1));
+    const bAll = MC.fig.button(null, T.e.all + ' ⏭', () => go(99));
+    fig.controls.append(H('div', { class: 'wbw-nav' }, bFirst, bPrev, bNext, bAll, counter));
+    const look = H('div', { class: 'wbw-chips wbw-look' });
+    const chain = H('div', { class: 'wbw-eq wbw-unfold', role: 'img', 'aria-label': T.e.aria });
+    fig.plot.append(topRow, look, chain);
+    // та же схема, что на рисунке 1: какие величины стоят в последней строке и какие уже заменены формулами
+    const pic = graph(fig.plot, T.e.gAria, (id) => { if (id !== st.top) { st.bot = id; paint(); } });
+    fig.plot.appendChild(legend([['top', T.e.legTop], ['hit', T.e.legHit], ['inl', T.e.legLine], ['next', T.e.legNext], ['repl', T.e.legRepl]]));
+    const panel = H('div', { class: 'wbw-panel' });
+    fig.readout.replaceWith(panel);
+    el.addEventListener('keydown', (e) => {
+      if (e.target.closest('input,textarea')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(st.k + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(st.k - 1); }
+    });
+    const go = (k) => { st.k = k; paint(); };
+    const list = (ids) => ids.map((id) => '$' + BY[id].tex + '$').join(', ');
+
+    function paint() {
+      const steps = unfold(st.top);
+      st.k = Math.max(0, Math.min(steps.length - 1, st.k));
+      const k = st.k;
+      const B = st.bot;
+      topRow.replaceChildren(H('span', null, T.e.top + ':'), ...TOPS.map((id) => chip(id, pickTop, id === st.top ? 'on top' : '')));
+      look.replaceChildren(H('span', null, T.e.look), ...IDS.filter((id) => id !== st.top).map((id) => chip(id, (x) => { st.bot = x; paint(); }, id === B ? 'on' : '')));
+      // цепочка равенств: шаги 0…k, на последней строке вычисляемые буквы отмечены
+      const rows = [];
+      for (let i = 0; i <= k; i++) {
+        const last = i === k;
+        const mark = (id, computed) => {
+          const t = BY[id].tex;
+          if (id === B) return '\\textcolor{' + HIT + '}{' + t + '}';
+          return computed && last ? '\\textcolor{' + NEXT + '}{' + t + '}' : t;
+        };
+        rows.push((i ? '' : BY[st.top].tex + ' ') + '&= ' + expandTex(st.top, steps[i].depth, mark));
+      }
+      chain.replaceChildren(recolor(texD('\\begin{aligned} ' + rows.join(' \\\\ ') + ' \\end{aligned}')));
+      const seen = new Set([st.top]);
+      for (let i = 0; i <= k; i++) steps[i].letters.forEach((x) => seen.add(x));
+      const line = steps[k].letters;
+      pic.draw({
+        node: (id) => (id === st.top ? 'top' : id === B ? 'bot' : line.has(id) ? 'inl' : seen.has(id) ? 'repl' : 'off'),
+        edge: (a, b) => (seen.has(a) && seen.has(b) && (b === st.top || !line.has(b)) ? 'on' : 'off'),
+        sub: (id) => ({ text: num(BASE[id], 4) }),
+      });
+      counter.textContent = T.e.step(k, steps.length - 1);
+      bFirst.disabled = bPrev.disabled = k === 0;
+      bNext.disabled = bAll.disabled = k === steps.length - 1;
+
+      const s = steps[k];
+      const out = [H('p', null, rich(k ? T.e.lineK(k) : T.e.line0))];
+      if (s.next.length) out.push(H('p', { class: 'wbw-kind' }, rich(T.e.nextL(list(s.next)))));
+      if (s.given.length) out.push(H('p', { class: 'wbw-kind' }, rich(T.e.given(list(s.given)))));
+      if (!s.next.length) out.push(H('p', { class: 'wbw-kind' }, rich(T.e.done)));
+      if (B) {
+        const at = appearsAt(st.top, B);
+        const bt = BY[B].tex;
+        const tt = BY[st.top].tex;
+        const box = H('div', { class: 'wbw-pair' });
+        if (at >= 0 && at <= k) {
+          box.append(H('p', null, rich(T.e.found(bt, at, tt))));
+          if (!leaf(B)) box.append(H('p', { class: 'wbw-kind' }, rich(T.e.gone(bt))));
+          box.append(H('div', { class: 'wbw-eq' }, texD(pathTex(st.top, B, BASE))));
+        } else if (at >= 0 || k < steps.length - 1) box.append(H('p', null, rich(T.e.notYet(bt))));
+        else box.append(H('p', null, rich(T.e.never(bt, tt))), H('div', { class: 'wbw-eq' }, texD(dfrac(st.top, B) + ' = 0')));
+        if (k === steps.length - 1 || (at >= 0 && at <= k)) {
+          const moved = leaf(B) ? forward({ [B]: 100 }) : forward(null, { [B]: 100 });
+          const same = Math.abs(moved[st.top] - BASE[st.top]) < 1e-12;
+          const v = (x) => num(x, 4).replace(',', '{,}');
+          const r = (x) => (Math.abs(x) < 5e-5 ? '\\approx 0' : '= ' + v(x));
+          box.append(H('p', { class: 'wbw-nudge' }, rich(T.e.check(bt, v(BASE[B]), tt, r(BASE[st.top]), r(moved[st.top])) + ' ' + (same ? T.e.same : T.e.diff) + (leaf(B) ? '' : ' ' + T.e.pinned))));
+        }
+        out.push(box);
+      }
+      panel.replaceChildren(...out);
+    }
+    paint();
+    if (!root.katex) MC.bus.on('mathready', paint);
+  });
+
+  /* ---------------------------------------- рисунок 3 ---------------------------------------- */
   MC.widget('wbw-backward', (el) => {
     const fig = MC.fig.shell(el, { kicker: T.b.kicker, title: T.b.title });
     const g = BASE;
