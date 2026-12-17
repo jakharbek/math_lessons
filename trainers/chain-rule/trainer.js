@@ -4826,7 +4826,7 @@
         h0: 'Шаг 1. Величины и их виды',
         kVar: (x) => 'Переменная $' + x + '$ — «ручка»: её мысленно сдвигаем, по ней берём производную. Сверху она не стоит: она ни от чего не вычисляется.',
         kConst: (l, n) => (n === 1 ? 'Постоянная ' + l + ' — тоже заданная величина, но в этой производной её держим: она не сдвигается.' : 'Постоянные ' + l + ' — тоже заданные величины, но в этой производной их держим: они не сдвигаются.'),
-        kMid: (l) => 'Промежуточные ' + l + ' — звенья: вычисляются и сами идут в вычисления дальше. Только они могут стоять и сверху, и снизу.',
+        kMid: (l, n) => (n === 1 ? 'Промежуточная ' + l + ' — звено: вычисляется и сама идёт в вычисления дальше. Только такие величины могут стоять и сверху, и снизу.' : 'Промежуточные ' + l + ' — звенья: вычисляются и сами идут в вычисления дальше. Только они могут стоять и сверху, и снизу.'),
         kOut: (f) => 'Итог $' + f + '$ — вычисляется, после него ничего нет. Снизу ему стоять незачем.',
         h1: 'Шаг 2. Схема: стрелки читаются из формул',
         arrows: 'В каждую вычисляемую величину входят стрелки ровно от букв правой части её формулы:',
@@ -4925,7 +4925,7 @@
         h0: 'Step 1. The quantities and their kinds',
         kVar: (x) => 'The variable $' + x + '$ is a “knob”: we nudge it in our mind and differentiate with respect to it. It never stands on top: it is not computed from anything.',
         kConst: (l, n) => (n === 1 ? 'The constant ' + l + ' is a given quantity too, but in this derivative we hold it: it is not nudged.' : 'The constants ' + l + ' are given quantities too, but in this derivative we hold them: they are not nudged.'),
-        kMid: (l) => 'The intermediate quantities ' + l + ' are the links: they are computed and feed further computations. Only they can stand both on top and at the bottom.',
+        kMid: (l, n) => (n === 1 ? 'The intermediate quantity ' + l + ' is a link: it is computed and feeds further computations. Only such quantities can stand both on top and at the bottom.' : 'The intermediate quantities ' + l + ' are the links: they are computed and feed further computations. Only they can stand both on top and at the bottom.'),
         kOut: (f) => 'The result $' + f + '$ is computed, and nothing comes after it. There is no point in putting it at the bottom.',
         h1: 'Step 2. The diagram: arrows are read off the formulas',
         arrows: 'Into each computed quantity arrows enter from exactly the letters on the right-hand side of its formula:',
@@ -5024,7 +5024,7 @@
         h0: '1-qadam. Kattaliklar va ularning turlari',
         kVar: (x) => '$' + x + '$ o‘zgaruvchi — «dastak»: uni xayolan siljitamiz, hosilani shu bo‘yicha olamiz. U ustda turmaydi: u hech narsadan hisoblanmaydi.',
         kConst: (l, n) => (n === 1 ? 'O‘zgarmas ' + l + ' — u ham berilgan kattalik, lekin bu hosilada uni ushlab turamiz: u siljimaydi.' : 'O‘zgarmaslar ' + l + ' — ular ham berilgan kattaliklar, lekin bu hosilada ularni ushlab turamiz: ular siljimaydi.'),
-        kMid: (l) => 'Oraliq kattaliklar ' + l + ' — bo‘g‘inlar: hisoblanadi va o‘zi keyingi hisoblashlarga kiradi. Faqat ular ham ustda, ham ostda tura oladi.',
+        kMid: (l, n) => (n === 1 ? 'Oraliq kattalik ' + l + ' — bo‘g‘in: hisoblanadi va o‘zi keyingi hisoblashlarga kiradi. Faqat shunday kattaliklar ham ustda, ham ostda tura oladi.' : 'Oraliq kattaliklar ' + l + ' — bo‘g‘inlar: hisoblanadi va o‘zi keyingi hisoblashlarga kiradi. Faqat ular ham ustda, ham ostda tura oladi.'),
         kOut: (f) => '$' + f + '$ natija — hisoblanadi, undan keyin hech narsa yo‘q. Uni ostga qo‘yishning hojati yo‘q.',
         h1: '2-qadam. Sxema: strelkalar formulalardan o‘qiladi',
         arrows: 'Har bir hisoblanadigan kattalikka aynan uning formulasi o‘ng tomonidagi harflardan strelkalar kiradi:',
@@ -5054,7 +5054,7 @@
         wBackNote: (k, n) => n + ' qadamdan ' + k + '-qadam: ustda — natija, ostki kattalik strelkalarga qarshi bitta strelkaga suriladi.',
         wLink: '«Nima nima bo‘yicha differensiallanadi» maqolasi',
         wValue: 'qiymat', wLocal: 'mahalliy hosila',
-        wInto: (c, l) => '$' + c + '$ kiradi: ' + l,
+        wInto: (c, l, n) => l + (n > 1 ? ' formulalariga' : ' formulasiga') + ' kiradi: $' + c + '$',
       },
       views: { brief: 'Odatiy', stages: 'Bosqichma-bosqich', args: 'Argumentlar bilan', scheme: 'Sxema bo‘yicha' },
       tips: {
@@ -5460,11 +5460,18 @@
       const tex = ts.length > 1 && numTex
         ? '\\begin{aligned}' + lhs + ' &= ' + symTex.slice(lhs.length + 3) + '\\\\[0.3em] &' + numTex.slice(1) + '\\end{aligned}'
         : symTex + numTex;
-      return { k, j, kind: pairKind(k, j), tex, sym: symTex, nums: numTex ? lhs + numTex : null, value, arrows: ts.length };
+      // столбиком для схемы: каждое «=» — своей строкой (на телефоне формула не уходит за край)
+      const steps = (ts.length > 1 ? ['= ' + sym.join('\\cdot ')] : []).concat('= ' + forms.join('\\cdot '));
+      if (numTex) {
+        if (ts.length > 1) steps.push('= ' + ts.map((q) => nt(locVal(q))).join(' \\cdot '));
+        steps.push((exact ? '= ' : '\\approx ') + vTex);
+      }
+      const col = '\\begin{aligned}' + lhs + ' &' + steps.join('\\\\[0.3em] &') + '\\end{aligned}';
+      return { k, j, kind: pairKind(k, j), tex, col, sym: symTex, nums: numTex ? lhs + numTex : null, value, arrows: ts.length };
     };
     const scheme = [];
     const mids = chainIds.slice(1, n);
-    scheme.push(P(Y.h0, [para(Y.kVar(V(x))), others.length ? para(Y.kConst(list(others), others.length)) : null, para(Y.kMid(list(mids))), para(Y.kOut(Ft))]));
+    scheme.push(P(Y.h0, [para(Y.kVar(V(x))), others.length ? para(Y.kConst(list(others), others.length)) : null, para(Y.kMid(list(mids), mids.length)), para(Y.kOut(Ft))]));
     const arrowRows = rows.map((r, i) => {
       const ins = [r.in].concat(others.filter((o) => o !== r.in && vars(LA[i]).has(o))).filter((v) => vars(LA[i]).has(v));
       return eq(V(r.out) + ' = ' + ltex[i] + '\\qquad\\Longrightarrow\\qquad ' + ins.map(V).join(',\\ ') + ' \\;\\to\\; ' + V(r.out));
@@ -6027,7 +6034,7 @@
       chain.append(el);
     });
     const consts = g.consts.length ? H('div', { class: 'tr-wb-consts' }, ...g.consts.map((c) =>
-      mathText('p', { class: 'tr-wb-const' }, Y.wInto(c.tex + (c.valueTex ? ' = ' + c.valueTex : ''), c.into.map((o) => '$' + g.nodes.find((nd) => nd.id === o).tex + '$').join(', '))))) : null;
+      mathText('p', { class: 'tr-wb-const' }, Y.wInto(c.tex + (c.valueTex ? ' = ' + c.valueTex : ''), c.into.map((o) => '$' + g.nodes.find((nd) => nd.id === o).tex + '$').join(', '), c.into.length)))) : null;
     const out = H('div', { class: 'tr-wb-out', 'aria-live': 'polite' });
     const backBtn = H('button', { type: 'button', class: 'tr-step tr-wb-back' }, Y.wBack);
     const resetBtn = H('button', { type: 'button', class: 'tr-step quiet tr-wb-reset' }, Y.wReset);
@@ -6068,8 +6075,7 @@
       } else {
         const q = g.pairs.find((r) => r.k === top && r.j === bot);
         parts.push(H('p', { class: 'tr-wb-kind' }, Y.kinds[q.kind] + ' ' + Y.wPath(q.arrows)));
-        parts.push(H('div', { class: 'tr-wb-eq' }, texNode(q.sym, true)));
-        if (q.nums) parts.push(H('div', { class: 'tr-wb-eq' + (q.kind === 'acc' && bot === 0 ? ' fin' : '') }, texNode(q.nums, true)));
+        parts.push(H('div', { class: 'tr-wb-eq' }, texNode(q.col, true)));
         const at = (id) => g.nodes.findIndex((nd) => nd.id === id);
         const held = g.consts.filter((c) => c.into.some((o) => at(o) > bot && at(o) <= top));
         if (held.length) parts.push(mathText('p', { class: 'tr-wb-why' }, Y.wConst(held.map((c) => '$' + c.tex + '$').join(', '), held.length)));

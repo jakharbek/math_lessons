@@ -1766,6 +1766,7 @@ test('вид решения «По схеме»: виды величин, схе
           const fd = (up(q.j, q.k, c + h) - up(q.j, q.k, c - h)) / (2 * h);
           assert.ok(Math.abs(fd - q.value) <= 1e-5 * Math.max(1, Math.abs(q.value)), v.key + ' ' + L + ': ∂' + g.nodes[q.k].id + '/∂' + g.nodes[q.j].id + ' ' + q.value + ' против ' + fd);
           assert.equal(q.kind, q.k === q.j + 1 ? (q.k === n ? 'localAcc' : 'local') : q.k === n ? 'acc' : 'chain');
+          assert.ok(!/undefined|NaN|null/.test(q.tex + q.col) && q.col.startsWith('\\begin{aligned}'), v.key + ' ' + L + ': запись пары для схемы');
         }
         const total = g.pairs.find((q) => q.k === n && q.j === 0);
         assert.ok(E.close(total.value, d.num.value, 1e-9), v.key + ': накопленная по переменной = ответ в точке');
@@ -1776,4 +1777,11 @@ test('вид решения «По схеме»: виды величин, схе
     }
   }
   assert.ok(built > 60, 'разборов «По схеме»: ' + built);
+  // строки схемы на трёх языках: те же ключи, в en/uz — без кириллицы
+  const flat = (o) => Object.entries(o).flatMap(([k, x]) => (typeof x === 'function' ? [[k, x('a', 'b', 2, 'd')]] : typeof x === 'object' ? flat(x).map(([k2, y]) => [k + '.' + k2, y]) : [[k, x]]));
+  const keys = (L) => flat(T.STAGED[L].sch).map(([k]) => k).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(L), keys('ru'), L + ': ключи строк схемы');
+    for (const [k, x] of flat(T.STAGED[L].sch)) assert.ok(!/[А-Яа-яЁё]/.test(x), L + ' ' + k + ': без кириллицы');
+  }
 });
