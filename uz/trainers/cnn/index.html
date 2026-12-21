@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uz" data-trainer="cnn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: svyortkali tarmoq — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Svyortkali neyron tarmoq (CNN) mashqi: svyortka, aktivatsiya, puling, tekislash, chiqish qatlami, yo‘qotish, yadrolar va kirishgacha teskari o‘tish, yangilash va tekshiruv. Sonlardagi belgi xaritalari, harakatlanuvchi svyortka oynasi, istalgan katakning tahlili va har bir sonni to‘liq ochib berish.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/cnn/cnn.js,../../../trainers/cnn/bank.js,../../../trainers/cnn/cnntr.js,../../../trainers/cnn/views.js,../../../trainers/neural-net/sheet.js,../../../trainers/cnn/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Svyortkali tarmoq</h1>
+  <p class="dek rise">Svyortkali neyron tarmoq (CNN) mashqi. Siz bitta o‘qitish qadamini to‘liq bosib o‘tasiz: svyortka $Z = X \star K + b$, aktivatsiya, puling, xaritani vektorga tekislash, chiqish qatlami va yo‘qotish, keyin teskari o‘tish — yadrolargacha $\partial L/\partial K = X \star \Delta$ va, so‘ralsa, kirishgacha — yangilash va tekshiruv. Belgi xaritalari sonlarda ko‘rinadi, yadro oynasi kirish bo‘ylab siljiydi, istalgan katakni tahlil qilish mumkin, har bir sonni esa trenajyor tekshiradi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Darajani tanlang. So‘rov kursning AI ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin unga istaklar qo‘shish yoki uni butunlay qayta yozish mumkin. Kelgan har bir tarmoqni trenajyor o‘zi qayta hisoblaydi: xarita o‘lchamlarini, ReLU sinishini, max-pulingdagi tengliklarni va AI javoblarini tekshiradi, shuning uchun xatoli masala sizgacha yetib kelmaydi. Pastda — «O‘z tarmog‘ingiz»: kirish o‘lchami, kanallar, filtrlar, qadam, to‘ldirish, puling va barcha sonlarni o‘zingiz berishingiz mumkin.</p>
+    <div id="cn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="cn-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Eslatma: svyortkali tarmoqning bitta o‘qitish qadami</h2>
+    <p>$X$ kirish — $H \times W$ o‘lchamli $C$ ta kanaldan iborat rasm. $f$-filtr — $k \times k$ o‘lchamli $C$ ta $K_{f,c}$ yadro va $b_f$ siljish; filtrlar soni $F$. Oyna qadami (stride) — $s$, nollar bilan to‘ldirish (padding) — $p$.</p>
+    <p><strong>Xarita o‘lchami.</strong> Yadro oynasi to‘ldirilgan kirishga shuncha marta joylashadi:</p>
+    <div class="eq nonum">$$H_{\text{chiq}} = \Bigl\lfloor \frac{H + 2p - k}{s} \Bigr\rfloor + 1, \qquad W_{\text{chiq}} = \Bigl\lfloor \frac{W + 2p - k}{s} \Bigr\rfloor + 1.$$</div>
+    <p><strong>A. To‘g‘ri o‘tish.</strong> Svyortka (neyron tarmoqlarda bu o‘zaro korrelyatsiya — yadro aylantirilmaydi), aktivatsiya, $2 \times 2$ oyna bilan puling, satrlar bo‘yicha tekislash va chiqish qatlami:</p>
+    <div class="eq nonum">$$z_{f,ij} = \sum_{c}\sum_{u,v} k_{f,c,uv}\; x_{c,\;s(i-1)+u-p,\;s(j-1)+v-p} + b_f, \qquad a_{f,ij} = \varphi(z_{f,ij}),$$</div>
+    <div class="eq nonum">$$p_{f,ij} = \max_{\text{oyna}} a \ \text{ yoki } \ \tfrac14\sum_{\text{oyna}} a, \qquad \mathbf h = \operatorname{flatten}(P_1, \dots, P_F), \qquad o_i = \sum_k w_{ik}h_k + c_i.$$</div>
+    <p><strong>B. Xatolik.</strong> Chiqish $\hat y = o$ (chiziqli), $\sigma(o)$ yoki $\operatorname{softmax}(o)$; yo‘qotish $L = \tfrac12\sum_i(\hat y_i - y_i)^2$, binar yoki oddiy kross-entropiya. «Chiqish — yo‘qotish» juftliklarining uchalasida ham chiqish xatosi bir xil: $\delta^{\circ} = \partial L/\partial o = \hat{\mathbf y} - \mathbf y$.</p>
+    <p><strong>C. Teskari o‘tish</strong> — o‘ngdan chapga, o‘sha qadamlar bo‘yicha:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial w_{ik}} = \delta^{\circ}_i h_k, \qquad \frac{\partial L}{\partial c_i} = \delta^{\circ}_i, \qquad \frac{\partial L}{\partial h_k} = \sum_i w_{ik}\,\delta^{\circ}_i .$$</div>
+    <p>$\partial L/\partial\mathbf h$ vektori qaytadan xaritalarga yig‘iladi. Puling gradiyentni pastga uzatadi: max — butunicha oynaning g‘olib katagiga, qolganlariga $0$; o‘rtacha — oynaning har bir katagiga chorak. Keyin aktivatsiya: $\delta_{f,ij} = \partial L/\partial z_{f,ij} = \frac{\partial L}{\partial a_{f,ij}}\,\varphi'(z_{f,ij})$. Svyortka xatolarining $\Delta_f$ xaritasi filtr gradiyentlarini beradi:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial k_{f,c,uv}} = \sum_{i,j} \delta_{f,ij}\; x_{c,\;s(i-1)+u-p,\;s(j-1)+v-p} \quad (\text{ya’ni } X \star \Delta_f), \qquad \frac{\partial L}{\partial b_f} = \sum_{i,j}\delta_{f,ij}.$$</div>
+    <p>Bitta yadro barcha oynalarda turadi, shuning uchun uning gradiyenti barcha oynalar hissalarining yig‘indisi: bu «umumiy vaznlar» (weight sharing). Kirish bo‘yicha gradiyent — $\Delta$ ning aylantirilgan yadro bilan «to‘liq» svyortkasi: har bir oyna o‘z xatosini o‘zi qoplagan piksellarga qaytaradi,</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial x_{c,mn}} = \sum_f\ \sum_{\text{oynalar } (i,j) \ni (m,n)} \delta_{f,ij}\; k_{f,c,\;m - s(i-1) + p,\;n - s(j-1) + p}.$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Qatlam</th><th>To‘g‘ri o‘tish</th><th>Gradiyentni nima oladi</th></tr></thead>
+        <tbody>
+          <tr><td>Svyortka</td><td>kirish oynasining yadroga ko‘paytmalari yig‘indisi + $b$</td><td>yadro — oynalar bo‘yicha $\delta\cdot x$ yig‘indisi, siljish — $\delta$ yig‘indisi, kirish — qoplovchi oynalar bo‘yicha $\delta\cdot k$ yig‘indisi</td></tr>
+          <tr><td>ReLU</td><td>$\max(0, z)$</td><td>$z &gt; 0$ da o‘tadi, aks holda $0$</td></tr>
+          <tr><td>Sigmoida, $\tanh$</td><td>$\sigma(z)$, $\tanh z$</td><td>$a(1 - a)$ yoki $1 - a^2$ ga ko‘paytiriladi</td></tr>
+          <tr><td>Max-puling</td><td>oyna maksimumi</td><td>faqat oyna g‘olibi, butunicha</td></tr>
+          <tr><td>O‘rtacha puling</td><td>oyna o‘rtachasi</td><td>oynaning har bir katagi — chorak</td></tr>
+          <tr><td>Tekislash</td><td>xaritalar satrlar bo‘yicha bitta vektorga</td><td>o‘sha joylarga qaytadi, o‘zgarishsiz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. Yangilash</strong> — barcha parametrlar birdaniga, siljish o‘z ishorasi bilan: $K + \bigl(-\eta\,\partial L/\partial K\bigr)$, $b + \bigl(-\eta\,\partial L/\partial b\bigr)$, $W + \bigl(-\eta\,\partial L/\partial W\bigr)$, $c + \bigl(-\eta\,\partial L/\partial c\bigr)$. Xato orqaga <em>eski</em> vaznlar orqali uzatiladi.</p>
+    <p><strong>E. Tekshiruv</strong> — o‘sha kirish yangi parametrlar bilan yana to‘g‘ri o‘tishdan o‘tkaziladi (yaxlitlashsiz): yo‘qotish kamayishi kerak.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. Javob aniq yoki siz yozgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda esa trenajyor sizning yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustidagi «Javob uchun nomlar» qatorida ko‘rinadi. «_» dan keyingi ikki raqam — satr va ustun: piksel <code>x_12</code> (ikki kanalda — <code>x2_12</code>), yadro elementi <code>k_11</code> (2-filtr, 1-kanal — <code>k2c1_11</code>), siljish <code>b</code>, xarita kataklari <code>z_11</code>, <code>a_11</code>, <code>p_11</code>, vektor <code>h1</code>, chiqish vaznlari <code>w_1</code> (bir nechta chiqishda — <code>w2_3</code>), <code>c</code>, chiqish <code>yh</code>, yo‘qotish <code>L</code>, chiqish xatosi <code>dO</code>, svyortka xatolari <code>d_11</code>; gradiyent — nom oldidagi <code>g</code> harfi: <code>gk_11</code>, <code>gb</code>, <code>gw_1</code>, <code>gx_11</code>. Keyingi o‘qitish qadamining kattaliklari — oxirida uning raqami bilan: <code>k_11_1</code>. <code>k_11*x_11 + k_12*x_12 + k_21*x_21 + k_22*x_22 + b</code> yoki <code>k_11 + (-eta*gk_11)</code> deb yozing — trenajyor sonlarni qo‘yadi, qo‘yilishini ko‘rsatadi va natijani tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Trenajyor qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Arxitektura — svyortkali qatlam va chiqish qatlami:</strong> bir yoki ikki kanalda $6 \times 6$ gacha kirish, $2 \times 2$ yoki $3 \times 3$ o‘lchamli 1–2 filtr, qadam 1 yoki 2, to‘ldirish 0 yoki 1, ReLU, sigmoida yoki $\tanh$ aktivatsiya, max-puling, o‘rtacha puling yoki pulingsiz, keyin tekislash va to‘liq bog‘langan chiqish — chiziqli, sigmoida yoki softmax.</li>
+      <li><strong>Qadamlar — darslikdagidek:</strong> A — svyortka, aktivatsiya, puling, tekislash, chiqish va yo‘qotish; B — chiqish xatosi; C — chiqish qatlami gradiyentlari, $\partial L/\partial\mathbf h$, puling orqali gradiyent, aktivatsiya orqali, yadrolar va siljishlar gradiyentlari va, so‘ralsa, kirish bo‘yicha gradiyent; D — yangilash; E — yangi parametrlar bilan to‘g‘ri o‘tish. «Batafsil» rejimida oraliq sonlarni ham topasiz: $\mathbf h$ vektorining har bir o‘rni, $\hat y - y$ ayirma, har bir katakning $\varphi'(z)$ aktivatsiya hosilasi.</li>
+      <li><strong>Rasm — sonlardagi belgi xaritalari:</strong> kirish, yadrolar, $Z$, $A$, $P$ xaritalar, $\mathbf h$ vektor, vaznlar va chiqish — ustunlar bo‘lib; «To‘g‘ri o‘tish», «Teskari o‘tish», «Yangilash», «Tekshiruv» yorliqlari. Katak rangi — sonning ishorasi va kattaligi, max-pulingda oynalar g‘oliblari belgilangan. Rasmda faqat siz hisoblagan narsa bor, qolgani — «?».</li>
+      <li><strong>Harakatlanuvchi svyortka oynasi:</strong> ← ▶ → tugmalari yadro oynasini kirish bo‘ylab katakma-katak yurgizadi; rasmda yadro ostidagi kirish oynasi va yig‘indi tushadigan xarita katagi ajratiladi, pastda esa masala sonlari bilan ko‘paytmalar yig‘indisining o‘zi.</li>
+      <li><strong>Istalgan katakning tahlili:</strong> pikselni, yadro elementini, xarita katagini, vektor o‘rnini yoki vaznni bosing — u bilan bog‘liq hamma narsa yonadi (pikselni qoplovchi oynalar, puling oynasi, vektordagi o‘rin, vaznlar), pastda esa masala sonlari bilan formula ochiladi. Yadro elementida uning gradiyenti nechta oynadan yig‘ilishi ko‘rinadi.</li>
+      <li><strong>To‘liq ochib berish</strong> qadamlar ostida — butun o‘qitish qadami, A–E bloklari: formulalar, sonlar qo‘yilgan yozuvlar, «Butun varaq», «Bloklar bo‘yicha» yoki rasmda ajratish bilan «Qadamma-qadam». Yechilmagan qadamlarning bandlari yopiq: ochish mumkin, lekin qadam ko‘rib olingan bo‘ladi.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa trenajyor hisoblaydi:</strong> u to‘g‘ri va teskari o‘tishni o‘zi bajaradi, o‘lchamlarni, ReLU sinishini, max-pulingdagi tengliklarni va to‘lib ketishni tekshiradi va AI javoblarini solishtiradi. «O‘z tarmog‘ingiz» — arxitektura va sonlar sizniki (tayyor yadrolar bor: vertikal va gorizontal chegara, diagonal, o‘rtacha), tekshiruv o‘sha.</li>
+      <li><strong>Tipik xatolar taniladi:</strong> siljish unutilgan, yadro aylantirilgan, faqat bitta kanal hisobga olingan, oyna $s$ qadamga emas siljitilgan, xarita ustunlar bo‘yicha tekislangan, yadro gradiyenti yig‘indi o‘rniga bitta oynadan olingan, max-puling gradiyenti oynaning barcha kataklariga berilgan, o‘rtacha pulingda 4 ga bo‘lish unutilgan, aktivatsiya hosilasi unutilgan, qadam gradiyentga qarshi emas, u bo‘ylab. Maslahatlar — ortib boruvchi, har bir maydonda — ma’lumotnoma, ustozga savol va faqat shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi. Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI serversiz</strong> uch darajali 15 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi: birinchi $3 \times 3$ svyortkadan ikki kanal, ikki filtr, to‘ldirish, 2 qadam va ikki o‘qitish qadamigacha.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

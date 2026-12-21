@@ -2019,6 +2019,15 @@
         uz: 'To‘liq bog‘langan (Dense) tarmoq kirishdan tekshiruvgacha: to‘g‘ri o‘tish, xatolik, teskari o‘tish, barcha vaznlarni birdaniga yangilash va qayta to‘g‘ri o‘tish. Har bir son matritsa va elementlab ochib beriladi — bitta varaqda, bloklar yoki qadamlar bo‘yicha; o‘z tarmog‘ingizni tuzish mumkin.',
       },
     },
+    {
+      id: 'cnn', folder: 'cnn', lesson: '8.3', also: ['8.1'], mark: '⊛',
+      title: { ru: 'Тренажёр: свёрточная сеть', en: 'Practice: a convolutional network', uz: 'Mashq: svyortkali tarmoq' },
+      summary: {
+        ru: 'Свёрточная сеть (CNN) от входа до проверки: свёртка, активация, пулинг, выпрямление, выходной слой, обратный проход до ядер и входа, обновление. Карты признаков в числах, окно свёртки в движении, разбор любой клетки и полная расшифровка; свою сеть можно собрать самому.',
+        en: 'A convolutional network (CNN) from the input to the check: convolution, activation, pooling, flattening, the output layer, the backward pass down to the kernels and the input, the update. Feature maps in numbers, a moving convolution window, a breakdown of any cell and the full decoding; you can build your own network.',
+        uz: 'Svyortkali tarmoq (CNN) kirishdan tekshiruvgacha: svyortka, aktivatsiya, puling, tekislash, chiqish qatlami, yadrolar va kirishgacha teskari o‘tish, yangilash. Sonlardagi belgi xaritalari, harakatlanuvchi svyortka oynasi, istalgan katak tahlili va to‘liq ochib berish; o‘z tarmog‘ingizni tuzish mumkin.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

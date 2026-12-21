@@ -919,7 +919,9 @@
       if (f.key === fieldKey) break;
       if (f.type !== 'num') continue;
       const src = String((inputs || {})[f.key] || '').trim();
-      const r = src ? evalField(p, stepKey, f.key, src, inputs, mode) : null;
+      // контекст поля f — ровно то, что собрано в out к этому месту: считаем по нему, без повторного обхода
+      // (рекурсивный evalField для каждого поля выше растёт как 2^n — у свёрточной сети в шаге до 16 полей)
+      const r = src ? evalIn(out.slice(), src) : null;
       add(f.name, f.lhs, r && r.ok ? r.value : null, 'field', f.key);
       const last = out[out.length - 1];
       if (last && last.name === f.name) last.rel = true;
@@ -937,9 +939,13 @@
   }
   /** Значение ввода поля с учётом контекста: {ok, value, used, ast, ctx} или {ok: false, error, ctx}. */
   function evalField(p, stepKey, fieldKey, src, inputs, mode = 'guided') {
+    if (!norm(src)) return { ok: false, error: { code: 'empty' } };
+    return evalIn(context(p, stepKey, fieldKey, inputs, mode), src);
+  }
+  /** Значение записи src в готовом контексте ctx (см. evalField). */
+  function evalIn(ctx, src) {
     const text = norm(src);
     if (!text) return { ok: false, error: { code: 'empty' } };
-    const ctx = context(p, stepKey, fieldKey, inputs, mode);
     const vars = [];
     const scope = {};
     const byName = {};
@@ -1033,8 +1039,19 @@
     D.given.forEach((g) => (env[g.name] = g.value));
     const alts = {};
     const ok = (st && st.ok) || {};
+    // контекст имён строится по ходу, как в context(): условие, поля прошлых шагов (эталон), поля шага выше (ввод)
+    const ent = (name, value) => Object.assign({ name, value: finite(value) ? value : null }, GREEK_ALIAS[name] ? { alias: GREEK_ALIAS[name] } : {});
+    const base = [];
+    const seen = new Set();
+    const push = (list, name, value) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      list.push(ent(name, value));
+    };
+    D.given.forEach((g) => push(base, g.name, g.value));
     for (const s of steps) {
       const cur = s.key === stepKey;
+      const local = [];
       for (const f of s.fields) {
         if (f.type !== 'num') continue;
         const q = D.byName[f.name];
@@ -1051,13 +1068,16 @@
         const all = cur ? inputs || {} : (st && st.in) || {};
         const raw = cur || ok[s.key] ? all[f.key] : undefined;
         let use = alt;
+        let r = null;
         if (raw != null && String(raw).trim()) {
-          const r = evalField(p, s.key, f.key, raw, all, mode);
+          r = evalIn(base.concat(local), raw);
           if (r.ok && (near(r.value, f.value, String(raw)) || near(r.value, alt, String(raw)))) use = r.value;
         }
         env[f.name] = use;
+        if (!seen.has(f.name) && !local.some((e) => e.name === f.name)) local.push(ent(f.name, r && r.ok ? r.value : null));
       }
       if (cur) break;
+      s.fields.forEach((f) => f.type === 'num' && push(base, f.name, f.value));
     }
     return alts;
   }
