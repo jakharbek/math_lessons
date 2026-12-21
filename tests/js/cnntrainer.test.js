@@ -156,6 +156,39 @@ test('типичные ошибки: каждая заготовленная н�
   for (const L of LANGS) for (const w of whys) assert.ok(G.WRONG[L][w], L + ': нет текста ошибки ' + w);
 });
 
+test('подсказки: под устройство задачи и без ответа — вторая подсказка не кончается числом поля', () => {
+  const num = (L, v) => String(+(+v).toFixed(4)).replace('-', '').replace('.', L === 'en' ? '.' : '{,}');
+  for (const L of LANGS) {
+    for (const p0 of G.bankProblems(L)) {
+      for (const mode of ['guided', 'free']) {
+        const p = fresh(p0);
+        for (const s of G.plan(p, mode, L)) {
+          const h = G.hints(p, s.key, L, mode);
+          assert.ok(typeof h[0] === 'string' && h[0].length > 10 && !/undefined|=>/.test(h[0]), p.key + ' ' + s.key + ' ' + L);
+          if (L !== 'ru') assert.ok(!CYR.test(h.join(' ')), p.key + ' ' + s.key + ' ' + L);
+          if (!h[1]) continue;
+          for (const f of s.fields) {
+            if (f.type !== 'num') continue;
+            for (const line of h[1].split('  \n').filter((l) => l.startsWith('$' + f.lhs + ' ='))) {
+              const segs = line.slice(1, -1).split(' = ');
+              const last = segs[segs.length - 1].replace(/\\left\(|\\right\)|-/g, '');
+              assert.notEqual(last, num(L, f.value), 'подсказка выдаёт ответ: ' + p.key + ' ' + s.key + ' ' + line);
+            }
+          }
+        }
+      }
+    }
+  }
+  // подсказка шага — под активацию, пулинг и выход задачи
+  const byKey = (k) => fresh(G.bankProblems('ru').find((x) => x.key === k));
+  const first = (p, pre) => G.hints(p, G.plan(p, 'guided', 'ru').find((s) => s.key.startsWith(pre)).key, 'ru', 'guided')[0];
+  assert.match(first(byKey('cn-tanh-k3'), 'ac_'), /tanh/);
+  assert.doesNotMatch(first(byKey('cn-tanh-k3'), 'ac_'), /ReLU|sigma/);
+  assert.match(first(byKey('cn-avgpool-33'), 'bp_'), /четверть/);
+  const sm = G.bankProblems('ru').find((x) => x.cnn.out === 'sig' && x.cnn.loss === 'mse');
+  assert.match(first(fresh(sm), 'o_'), /1 - \\hat y/);
+});
+
 test('лист «Полная расшифровка»: блоки A–E, у каждого пункта формулы и шаги ленты', () => {
   for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
     const p = fresh(p0);

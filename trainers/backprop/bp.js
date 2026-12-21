@@ -1616,11 +1616,20 @@
   /** TeX формулы поля с подставленными числами условия и прошлых шагов (имена этого шага остаются буквами). */
   function substTex(p, f, mode, lang, stepNames) {
     const D = data(p);
-    const q = D.byName[f.name];
-    const src = srcOf(q, mode);
+    const q = f.alias ? f : D.byName[f.name];
+    const src = q && srcOf(q, mode);
     if (!src) return null;
     const c = compiled(src, D);
     if (!c || !c.ok) return null;
+    // запись — просто другое имя (h₁ = a₁₁, δ° = e): подстановка выдала бы сам ответ — раскрываем имя его записью,
+    // а если оно считается по ветви (ReLU, max) или своей записи нет — подсказка остаётся буквами
+    if (f.alias && !c.vars.length) return null;
+    if (c.ast && c.ast.t === 'var' && !stepNames.has(c.ast.n)) {
+      const r = D.byName[c.ast.n];
+      const rt = r && texOfF(r, mode);
+      if (!r || !srcOf(r, mode) || (rt && /\\max\(|\[\\,/.test(rt)) || f.alias) return null;
+      return substTex(p, Object.assign({}, r, { alias: 1 }), mode, lang, stepNames);
+    }
     const map = {};
     c.vars.forEach((v) => {
       if (stepNames.has(v)) return;
@@ -1659,7 +1668,9 @@
       step = plan(p, 'guided', lang).find((s) => s.key === stepKey);
     }
     if (!step) return [];
-    const first = H[step.type] || '';
+    // строка таблицы или функция (p, step) — подсказка под устройство задачи (активация, пулинг, выход)
+    const h0 = H[step.type];
+    const first = (typeof h0 === 'function' ? h0(p, step) : h0) || '';
     const D = data(p);
     const names = new Set(step.fields.map((f) => f.name));
     const lines = [];
@@ -1670,6 +1681,8 @@
       // у ReLU и max формула — по выбранной ветви: подстановка выдала бы ответ («= 0»), поэтому только запись
       const s = t && /\\max\(|\[\\,/.test(t) ? null : substTex(p, f, m, lang, names);
       if (!t && !s) continue;
+      // запись — само число (клетка без максимума, нулевой вклад): это уже ответ, а не подсказка
+      if (/^[\s\d{},.()\\left\\right-]*$/.test(t || s)) continue;
       lines.push('$' + f.lhs + ' = ' + [t, s].filter((x) => x && x !== f.lhs).filter((x, i, a) => a.indexOf(x) === i).join(' = ') + '$');
     }
     return lines.length ? [first, lines.join('  \n')] : [first];

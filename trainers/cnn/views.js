@@ -451,9 +451,11 @@
       const sym = ws.map((w) => N.dT(q.f + 1, w.i + 1, w.j + 1, t) + (isB ? '' : N.xT(q.c + 1, w.x[0] + 1, w.x[1] + 1))).join(' + ');
       const nums = ws.map((w) => pn(b.dz[q.f][w.i][w.j]) + (isB ? '' : '\\cdot ' + pn(s.x[q.c][w.x[0]][w.x[1]]))).join(' + ');
       const g = isB ? b.gb[q.f] : b.gK[q.f][q.c][q.u][q.v];
-      tex(lhs + ' = ' + (sym || '0'));
-      if (okG && bwOn && sym) tex('= ' + nums + ' = ' + nt(g));
-      if (!(okG && bwOn)) txt(X.hidden);
+      if (phase !== 're') {
+        tex(lhs + ' = ' + (sym || '0'));
+        if (okG && sym) tex('= ' + nums + ' = ' + nt(g));
+        else if (sym) txt(X.hidden);
+      }
       if (phase === 'up') {
         const nx = AA.runOf(s, t + 1)[t + 1].net;
         const nv = isB ? nx.b[q.f] : nx.K[q.f][q.c][q.u][q.v];
@@ -506,8 +508,9 @@
       const cs = AA.poolCells(d, q.i, q.j);
       const ok = fwOk('pl_' + tt);
       const op = s.pool === 'max' ? '\\max(' : '\\tfrac14(';
-      const jn = s.pool === 'max' ? ',\\ ' : ' + ';
-      tex(N.pT(q.f + 1, q.i + 1, q.j + 1, tt) + ' = ' + op + cs.map(([a, bb]) => N.aT(q.f + 1, a + 1, bb + 1, tt)).join(jn) + ')' + (ok ? ' = ' + op + cs.map(([a, bb]) => nt(r.fw.a[q.f][a][bb])).join(jn) + ') = ' + nt(r.fw.P[q.f][q.i][q.j]) : ''));
+      const jn = s.pool === 'max' ? ',\\allowbreak\\ ' : ' + '; // запятые внутри max — места переноса в узкой колонке
+      tex(N.pT(q.f + 1, q.i + 1, q.j + 1, tt) + ' = ' + op + cs.map(([a, bb]) => N.aT(q.f + 1, a + 1, bb + 1, tt)).join(jn) + ')');
+      if (ok) tex('= ' + op + cs.map(([a, bb]) => nt(r.fw.a[q.f][a][bb])).join(jn) + ') = ' + nt(r.fw.P[q.f][q.i][q.j]));
       if (!ok) txt(X.hidden);
       if (bwOn) {
         const okB = fwOk('bh_' + t);
@@ -648,7 +651,7 @@
       const close = MC.ui.button('', { small: true, icon: 'close', title: X.close });
       close.setAttribute('aria-label', X.close);
       close.addEventListener('click', () => { sel = null; stop(); draw(); });
-      const body = H('div', { class: 'cn-insp-b' }, ...R.lines.map((l) => (l.m ? H('div', { class: 'cn-insp-m' }, MC.math.tex(l.m, true)) : H('p', null, MC.fig.rich(l.t)))));
+      const body = H('div', { class: 'cn-insp-b' }, ...R.lines.map((l) => (l.m ? H('div', { class: 'cn-insp-m' }, MC.math.tex('\\displaystyle ' + l.m, false)) : H('p', null, MC.fig.rich(l.t)))));
       const tail = [];
       if (o.ask) {
         const b = MC.ui.button(X.ask, { small: true, icon: 'chat' });
