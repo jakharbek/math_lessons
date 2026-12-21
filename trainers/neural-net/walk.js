@@ -1,18 +1,21 @@
 /* =====================================================================================
  * Тренажёр «Нейронная сеть» — «Разбор вручную» (MC.nnWalk): один шаг обучения сети 2–2–1 по шагам, как в тетради.
  *
- *   VARIANTS        — разборы одного и того же шага обучения разной подробности. Сейчас один — «Разбор из 20 шагов»
- *                     (s20); следующий (например, из 14 шагов) добавляется ещё одной записью {id, count, net, steps}:
- *                     вид, печать, переключатель вариантов и тест подхватят его сами.
+ *   VARIANTS        — разборы шага обучения разной подробности: «Разбор из 20 шагов» (s20, сеть NET221) — каждое
+ *                     звено цепочки отдельным шагом; «Разбор из 10 шагов» (s10, сеть NET10, self: true) — «сначала
+ *                     сам»: у шага задание буквами (task), решение с числами закрыто до «Показать решение», а схема
+ *                     не показывает числа закрытого шага. Следующий вариант добавляется ещё одной записью
+ *                     {id, count, net, bank, steps}: вид, печать, переключатель вариантов и тест подхватят его сами.
  *   model(net)      — все числа разбора из условия сети (x, y, веса, η): прямой проход, δ, градиенты, новые веса,
  *                     проверка; ничего не набрано руками — тест сверяет их с движком Dense (MC.nnArch.dense.run).
- *   build(id, lang) — шаги варианта на языке: {n, id, phase, title, tex[], text[], qa[], net}; формулы — TeX,
+ *   build(id, lang) — шаги варианта на языке: {n, id, phase, title, given[], task[], tex[], text[], qa[], net}; формулы — TeX,
  *                     в тексте — $…$; числа ru/uz с запятой, en — с точкой.
  *   netSvg(st, o)   — схема сети на шаге: что уже посчитано, что выделено (рёбра и нейроны шага), градиенты ∇ и новые
  *                     веса на рёбрах; уже 520 px — слои сверху вниз.
  *   mount(host)     — вид на странице: «По шагам» (Назад / Далее, точки шагов, ← →), «Все шаги» (весь разбор
  *                     подряд, вопросы к шагам раскрываются) и «Для тетради» (только формулы и итоговая таблица —
- *                     переписывать); «Печать» — лист A4 в светлой теме. Настройки — mc:nn-walk {v, view, step, qa}.
+ *                     переписывать); «Печать» — лист A4 в светлой теме. Настройки — mc:nn-walk {v, view, step, qa, open}
+ *                     (open — какие решения варианта «сначала сам» уже открыты).
  *
  * Числа: в тетради пишем 4 знака после запятой, а считаем по точным значениям. Там, где произведение округлённых
  * чисел даёт другой последний знак, у шага есть пометка «Округление» (тест проверяет каждую такую пару).
@@ -30,6 +33,8 @@
   const r4h = (v) => Math.sign(v) * Math.round(+(Math.abs(v) * 1e4).toFixed(6)) / 1e4;
   /** Сеть 2–2–1: сигмоида в обоих слоях, L = ½(ŷ − y)². */
   const NET221 = { x1: 1, x2: 0.5, y: 1, w11: 0.5, w12: -0.2, b1: 0.1, w21: 0.3, w22: 0.8, b2: -0.1, v1: 0.7, v2: -0.4, b3: 0.2, eta: 0.5 };
+  /** Сеть «Разбора из 10 шагов»: та же архитектура, свои числа (x₂ = 2, отрицательные w₂₁, b₂, v₂). */
+  const NET10 = { x1: 1, x2: 2, y: 1, w11: 0.1, w12: 0.2, b1: 0.1, w21: -0.1, w22: 0.3, b2: -0.2, v1: 0.4, v2: -0.5, b3: 0.2, eta: 0.5 };
   const PARAMS = ['w11', 'w12', 'b1', 'w21', 'w22', 'b2', 'v1', 'v2', 'b3'];
 
   function forward(n, P) {
@@ -144,6 +149,9 @@
       netGiven: 'Схема сети: условие', netDone: 'Схема сети после шага обучения',
       printTitle: 'Один шаг обучения сети 2–2–1', printSub: (n) => 'Разбор из ' + n + ' шагов · Математика по косточкам · тренажёр «Нейронная сеть»',
       name: 'Имя', date: 'Дата',
+      show: 'Показать решение', hide: 'Скрыть решение', showAll: 'Показать все решения', hideAll: 'Скрыть все решения',
+      self: 'Сначала посчитайте шаг в тетради, потом откройте решение и сверьте. Пока решение закрыто, схема не показывает числа этого шага.',
+      taskH: 'Задание', solH: 'Решение',
       svg: { in: (i) => 'вход x' + i, hid: (i) => 'скрытый h' + i, out: 'выход ŷ', aria: (k, t) => 'Схема сети на шаге ' + k + ': ' + t },
     },
     en: {
@@ -164,6 +172,9 @@
       netGiven: 'The network: given', netDone: 'The network after the training step',
       printTitle: 'One training step of a 2–2–1 network', printSub: (n) => 'Walkthrough in ' + n + ' steps · Math, bone by bone · the “Neural network” trainer',
       name: 'Name', date: 'Date',
+      show: 'Show the solution', hide: 'Hide the solution', showAll: 'Show all solutions', hideAll: 'Hide all solutions',
+      self: 'First work the step out in your notebook, then open the solution and compare. While the solution is closed, the diagram does not show the numbers of this step.',
+      taskH: 'Task', solH: 'Solution',
       svg: { in: (i) => 'input x' + i, hid: (i) => 'hidden h' + i, out: 'output ŷ', aria: (k, t) => 'The network at step ' + k + ': ' + t },
     },
     uz: {
@@ -184,6 +195,9 @@
       netGiven: 'Tarmoq sxemasi: shart', netDone: 'O‘qitish qadamidan keyingi tarmoq sxemasi',
       printTitle: '2–2–1 tarmoqning bitta o‘qitish qadami', printSub: (n) => n + ' qadamli tahlil · Matematika: mayda detallarigacha · «Neyron tarmoq» mashqi',
       name: 'Ism', date: 'Sana',
+      show: 'Yechimni ko‘rsatish', hide: 'Yechimni yashirish', showAll: 'Barcha yechimlarni ko‘rsatish', hideAll: 'Barcha yechimlarni yashirish',
+      self: 'Avval qadamni daftarda o‘zingiz hisoblang, keyin yechimni ochib solishtiring. Yechim yopiq turganda sxema shu qadamning sonlarini ko‘rsatmaydi.',
+      taskH: 'Topshiriq', solH: 'Yechim',
       svg: { in: (i) => 'kirish x' + i, hid: (i) => 'yashirin h' + i, out: 'chiqish ŷ', aria: (k, t) => k + '-qadamdagi tarmoq sxemasi: ' + t },
     },
   };
@@ -191,13 +205,13 @@
   const W = {
     ru: { input: 'вход', answer: 'правильный ответ', wsum: 'взвешенная сумма нейрона', ex: 'пример', act: 'выход нейрона (активация)', out: 'ответ сети', loss: 'ошибка', eta: 'шаг обучения', neuron: 'нейрон', weights: 'веса и сдвиг',
       change: 'изменение ошибки', shift: 'малый сдвиг параметра', given: 'задаём сами', computed: 'вычисляются', goal: 'цель', yconst: '$y$ — константа', perNeuron: 'одно число на каждый нейрон',
-      notDelta: '— это уже не', check: 'проверка сдвигом', rule: 'правило', unchanged: 'не изменилось', by: 'по', newer: 'новые веса' },
+      notDelta: '— это уже не', check: 'проверка сдвигом', rule: 'правило', unchanged: 'не изменилось', by: 'по', newer: 'новые веса', each: 'для каждого из девяти параметров' },
     en: { input: 'input', answer: 'correct answer', wsum: 'weighted sum of neuron', ex: 'example', act: 'neuron output (activation)', out: 'network output', loss: 'loss', eta: 'learning rate', neuron: 'neuron', weights: 'weights and bias',
       change: 'change of the loss', shift: 'small shift of the parameter', given: 'we set', computed: 'computed', goal: 'goal', yconst: '$y$ is a constant', perNeuron: 'one number per neuron',
-      notDelta: '— this is no longer', check: 'shift check', rule: 'rule', unchanged: 'did not change', by: 'with respect to', newer: 'new weights' },
+      notDelta: '— this is no longer', check: 'shift check', rule: 'rule', unchanged: 'did not change', by: 'with respect to', newer: 'new weights', each: 'for each of the nine parameters' },
     uz: { input: 'kirish', answer: 'to‘g‘ri javob', wsum: 'neyronning vaznli yig‘indisi', ex: 'misol', act: 'neyron chiqishi (aktivatsiya)', out: 'tarmoq javobi', loss: 'xato', eta: 'o‘qitish qadami', neuron: 'neyron', weights: 'vaznlar va siljish',
       change: 'xatoning o‘zgarishi', shift: 'parametrning kichik siljishi', given: 'o‘zimiz beramiz', computed: 'hisoblanadi', goal: 'maqsad', yconst: '$y$ — o‘zgarmas', perNeuron: 'har bir neyronga bitta son',
-      notDelta: '— bu endi', check: 'siljitib tekshirish', rule: 'qoida', unchanged: 'o‘zgarmadi', by: 'bo‘yicha', newer: 'yangi vaznlar' },
+      notDelta: '— bu endi', check: 'siljitib tekshirish', rule: 'qoida', unchanged: 'o‘zgarmadi', by: 'bo‘yicha', newer: 'yangi vaznlar', each: 'to‘qqizta parametrning har biri uchun' },
   };
   const tx = (s) => '\\text{' + s + '}';
 
@@ -663,6 +677,12 @@
     gv2: { from: (M) => r4(M.d3) * r4(M.a2), exact: (M) => M.g.v2, how: { ru: 'произведение округлённых $\\delta_3$ и $a_2$', en: 'the product of the rounded $\\delta_3$ and $a_2$', uz: 'yaxlitlangan $\\delta_3$ va $a_2$ ko‘paytmasi' }, name: '\\partial L/\\partial v_2' },
     ga2: { from: (M) => r4(M.d3) * M.n.v2, exact: (M) => M.ga2, how: { ru: 'произведение округлённой $\\delta_3$ на $v_2$', en: 'the rounded $\\delta_3$ times $v_2$', uz: 'yaxlitlangan $\\delta_3$ ning $v_2$ ga ko‘paytmasi' }, name: '\\partial L/\\partial a_2' },
     nv1: { from: (M) => M.n.v1 - M.n.eta * r4(M.g.v1), exact: (M) => M.NW.v1, how: { ru: 'шаг от округлённого градиента', en: 'the step from the rounded gradient', uz: 'yaxlitlangan gradiyentdan qadam' }, name: 'v_1' },
+    nw21: { from: (M) => M.n.w21 - M.n.eta * r4(M.g.w21), exact: (M) => M.NW.w21, how: { ru: 'шаг от округлённого градиента', en: 'the step from the rounded gradient', uz: 'yaxlitlangan gradiyentdan qadam' }, name: 'w_{21}' },
+    nw22: { from: (M) => M.n.w22 - M.n.eta * r4(M.g.w22), exact: (M) => M.NW.w22, how: { ru: 'шаг от округлённого градиента', en: 'the step from the rounded gradient', uz: 'yaxlitlangan gradiyentdan qadam' }, name: 'w_{22}' },
+    nb2: { from: (M) => M.n.b2 - M.n.eta * r4(M.g.b2), exact: (M) => M.NW.b2, how: { ru: 'шаг от округлённого градиента', en: 'the step from the rounded gradient', uz: 'yaxlitlangan gradiyentdan qadam' }, name: 'b_2' },
+    z3: { from: (M) => M.n.v1 * r4(M.a1) + M.n.v2 * r4(M.a2) + M.n.b3, exact: (M) => M.z3, how: { ru: 'сумму с округлёнными $a_1$ и $a_2$', en: 'the sum with the rounded $a_1$ and $a_2$', uz: 'yaxlitlangan $a_1$ va $a_2$ bilan yig‘indi' }, name: 'z_3' },
+    gw22: { from: (M) => r4(M.d2) * M.n.x2, exact: (M) => M.g.w22, how: { ru: 'произведение округлённой $\\delta_2$ на $x_2$', en: 'the rounded $\\delta_2$ times $x_2$', uz: 'yaxlitlangan $\\delta_2$ ning $x_2$ ga ko‘paytmasi' }, name: '\\partial L/\\partial w_{22}' },
+    z3n: { from: (M) => r4(M.NW.v1) * r4(M.F2.a1) + r4(M.NW.v2) * r4(M.F2.a2) + r4(M.NW.b3), exact: (M) => M.F2.z3, how: { ru: 'сумму с округлёнными новыми весами и выходами', en: 'the sum with the rounded new weights and outputs', uz: 'yaxlitlangan yangi vaznlar va chiqishlar bilan yig‘indi' }, name: "z_3'" },
   };
   function roundNote(key, M, lang) {
     const R = ROUND[key];
@@ -676,6 +696,23 @@
     };
     return (t[lang] || t.ru)();
   }
+  /** Пометки шага: одна — как есть; несколько — одной заметкой со списком «по округлённым → точно». */
+  function roundNotes(keys, M, lang) {
+    if (!keys || !keys.length) return [];
+    if (keys.length === 1) return [roundNote(keys[0], M, lang)];
+    const f = (v) => numTex(v, 4, lang);
+    const list = keys.map((k) => {
+      const R = ROUND[k];
+      const a = f(r4h(R.from(M)));
+      const e = f(R.exact(M));
+      return { ru: '$' + R.name + ' = ' + a + '$ (точно $' + e + '$)', en: '$' + R.name + ' = ' + a + '$ (exactly $' + e + '$)', uz: '$' + R.name + ' = ' + a + '$ (aniq qiymati $' + e + '$)' }[lang];
+    }).join('; ');
+    return [{
+      ru: 'Несколько чисел этого шага стоят на границе округления. Если считать от уже округлённых до четырёх знаков чисел, выйдет: ' + list + '. В тетради верны оба варианта: разница — в последнем знаке, от округления.',
+      en: 'Several numbers of this step sit on a rounding boundary. Computed from numbers already rounded to four digits they come out as: ' + list + '. Both versions are correct in the notebook: the difference is in the last digit and comes from rounding.',
+      uz: 'Bu qadamdagi bir nechta son yaxlitlash chegarasida turadi. To‘rt xonagacha yaxlitlangan sonlardan hisoblansa: ' + list + ' chiqadi. Daftarda ikkala variant ham to‘g‘ri: farq oxirgi raqamda, yaxlitlashdan.',
+    }[lang]];
+  }
 
   /* ---------- формулы, общие для языков ---------- */
   function chainRows(lang) {
@@ -688,6 +725,241 @@
   }
   const LOCAL_OPS = '\\begin{array}{llll} c = a + b: & \\dfrac{\\partial c}{\\partial a} = 1 & \\quad c = -a: & \\dfrac{\\partial c}{\\partial a} = -1\\\\[8pt] c = k\\,a: & \\dfrac{\\partial c}{\\partial a} = k & \\quad c = a\\,b: & \\dfrac{\\partial c}{\\partial a} = b\\\\[8pt] c = a^2: & \\dfrac{\\partial c}{\\partial a} = 2a & \\quad c = e^{a}: & \\dfrac{\\partial c}{\\partial a} = e^{a}\\\\[8pt] c = \\dfrac{1}{a}: & \\dfrac{\\partial c}{\\partial a} = -\\dfrac{1}{a^2} & & \\end{array}';
 
+  /* ================================ разбор из 10 шагов ================================ */
+  // «Сначала сам»: у шага есть условие given (видно всегда), задание task (формула буквами) и решение tex с числами —
+  // оно закрыто, пока ученик не нажмёт «Показать решение». Сеть — своя (NET10), числа — из model(NET10).
+  const TN = { w11: 'w_{11}', w12: 'w_{12}', b1: 'b_1', w21: 'w_{21}', w22: 'w_{22}', b2: 'b_2', v1: 'v_1', v2: 'v_2', b3: 'b_3' };
+  const ALLE = ['w11', 'w12', 'w21', 'w22', 'v1', 'v2'];
+  const OUTP = ['v1', 'v2', 'b3'];
+  /** Отрицательное число в произведении — в скобках. */
+  const par = (s) => (/^-/.test(s) ? '(' + s + ')' : s);
+  /** Сумма со знаками: [[значение, знаков | null], …] → «0,1 + 0,4 − 0,2». */
+  const sumT = (N, terms) => terms.map(([v, d], i) => (i ? (v < 0 ? ' - ' : ' + ') + N.F(Math.abs(v), d) : N.F(v, d))).join('');
+  /** z = w·x + w·x + b: буквами, с числами, произведения, итог. */
+  const affT = (N, lhs, sym, pairs, b, terms, total) => '\\begin{aligned} ' + lhs + ' &= ' + sym + '\\\\ &= ' + pairs.map(([a, c]) => par(a) + '\\cdot ' + par(c)).join(' + ') + ' + ' + par(b) + '\\\\ &= ' + sumT(N, terms) + ' = ' + total + '\\end{aligned}';
+  /** a = σ(z) = 1 / (1 + e^{−z}) с числами: zs — запись z, e — e^{−z}. */
+  const expT = (N, z, zv, d, e) => 'e^{-' + z + '} = e^{' + N.F(-zv, d) + '} = ' + N.F(e);
+  const sigT = (N, a, z, e, av) => a + ' = \\sigma(' + z + ') = \\dfrac{1}{1 + e^{-' + z + '}} = \\dfrac{1}{1 + ' + N.F(e) + '} = \\dfrac{1}{' + N.F(1 + e) + '} = ' + N.F(av);
+  const S10 = [
+    {
+      id: 'fw-h1', phase: 'fw', net: { a: ['h1'], hl: { e: ['w11', 'w12'], n: ['h1'], c: 'fw' } },
+      given: (N, w) => [
+        tx(w.input + ': ') + 'x_1 = ' + N.x1 + ',\\; x_2 = ' + N.x2 + ' \\qquad ' + tx(w.answer + ': ') + 'y = ' + N.y + ' \\qquad ' + tx(w.eta + ': ') + '\\eta = ' + N.eta,
+        '\\begin{aligned} &h_1: && w_{11} = ' + N.w11 + ',\\; w_{12} = ' + N.w12 + ',\\; b_1 = ' + N.b1 + '\\\\ &h_2: && w_{21} = ' + N.w21 + ',\\; w_{22} = ' + N.w22 + ',\\; b_2 = ' + N.b2 + '\\\\ &\\hat y: && v_1 = ' + N.v1 + ',\\; v_2 = ' + N.v2 + ',\\; b_3 = ' + N.b3 + '\\end{aligned}',
+        '\\sigma(z) = \\dfrac{1}{1 + e^{-z}} \\qquad ' + tx(w.loss + ': ') + 'L = \\tfrac12\\,(\\hat y - y)^2',
+      ],
+      task: () => ['z_1 = w_{11}\\,x_1 + w_{12}\\,x_2 + b_1 \\qquad a_1 = \\sigma(z_1)'],
+      tex: (N, w, M) => [
+        affT(N, 'z_1', 'w_{11}\\,x_1 + w_{12}\\,x_2 + b_1', [[N.w11, N.x1], [N.w12, N.x2]], N.b1, [[M.t11, null], [M.t12, null], [M.n.b1, null]], N.z1),
+        expT(N, 'z_1', M.z1, null, M.e1),
+        sigT(N, 'a_1', 'z_1', M.e1, M.a1),
+      ],
+      ru: () => ({ title: 'Прямой проход: нейрон h₁',
+        text: ['Нейрон делает два действия. Первое: умножает каждый вход на вес своего ребра, складывает и прибавляет сдвиг — получается сумма $z_1$. Второе: пропускает её через сигмоиду $\\sigma$ — получается выход $a_1$. На схеме выделены рёбра, по которым входы приходят в $h_1$.'],
+        qa: [['Как читать индексы у весов', ['В записи $w_{12}$ первый индекс — номер нейрона-получателя, второй — номер входа: $w_{12}$ стоит на ребре $x_2 \\to h_1$. Веса выходного нейрона обозначены $v_1$ и $v_2$, сдвиги — буквой $b$.']],
+          ['Сколько знаков писать в тетради', ['Записываем четыре знака после запятой, а считаем по точным значениям: калькулятор держит их в памяти. Там, где счёт по уже округлённым числам даёт другую последнюю цифру, под шагом стоит пометка «Округление».']]] }),
+      en: () => ({ title: 'Forward pass: neuron h₁',
+        text: ['A neuron does two things. First, it multiplies every input by the weight of its edge, adds them up and adds the bias — this is the sum $z_1$. Second, it passes the sum through the sigmoid $\\sigma$ — this is the output $a_1$. The diagram highlights the edges that bring the inputs into $h_1$.'],
+        qa: [['How to read the indices of the weights', ['In $w_{12}$ the first index is the number of the receiving neuron and the second one is the number of the input: $w_{12}$ sits on the edge $x_2 \\to h_1$. The weights of the output neuron are called $v_1$ and $v_2$, the biases are written $b$.']],
+          ['How many digits to write in the notebook', ['We write four digits after the decimal point but compute with the exact values: the calculator keeps them in memory. Where computing from numbers that are already rounded gives a different last digit, the step carries a “Rounding” note.']]] }),
+      uz: () => ({ title: 'To‘g‘ri o‘tish: h₁ neyron',
+        text: ['Neyron ikki ish qiladi. Birinchisi: har bir kirishni o‘z qirrasining vazniga ko‘paytiradi, qo‘shadi va siljishni qo‘shadi — $z_1$ yig‘indi hosil bo‘ladi. Ikkinchisi: uni $\\sigma$ sigmoidadan o‘tkazadi — $a_1$ chiqish hosil bo‘ladi. Sxemada kirishlar $h_1$ ga keladigan qirralar ajratilgan.'],
+        qa: [['Vaznlarning indekslarini qanday o‘qish kerak', ['$w_{12}$ yozuvida birinchi indeks — qabul qiluvchi neyron raqami, ikkinchisi — kirish raqami: $w_{12}$ $x_2 \\to h_1$ qirrasida turadi. Chiqish neyronining vaznlari $v_1$ va $v_2$ deb, siljishlar $b$ harfi bilan belgilangan.']],
+          ['Daftarga nechta raqam yozish kerak', ['Verguldan keyin to‘rtta raqam yozamiz, hisoblashni esa aniq qiymatlar bilan qilamiz: kalkulyator ularni xotirada saqlaydi. Allaqachon yaxlitlangan sonlar bilan hisob oxirgi raqamni boshqacha bergan joyda qadam ostida «Yaxlitlash» belgisi turadi.']]] }),
+    },
+    {
+      id: 'fw-h2', phase: 'fw', net: { a: HID, hl: { e: ['w21', 'w22'], n: ['h2'], c: 'fw' } },
+      task: () => ['z_2 = w_{21}\\,x_1 + w_{22}\\,x_2 + b_2 \\qquad a_2 = \\sigma(z_2)'],
+      tex: (N, w, M) => [
+        affT(N, 'z_2', 'w_{21}\\,x_1 + w_{22}\\,x_2 + b_2', [[N.w21, N.x1], [N.w22, N.x2]], N.b2, [[M.t21, null], [M.t22, null], [M.n.b2, null]], N.z2),
+        expT(N, 'z_2', M.z2, null, M.e2),
+        sigT(N, 'a_2', 'z_2', M.e2, M.a2),
+      ],
+      ru: () => ({ title: 'Прямой проход: нейрон h₂', text: ['Тот же расчёт для второго скрытого нейрона со своими весами. Следите за знаками: вес $w_{21}$ и сдвиг $b_2$ отрицательные, в подстановке они стоят в скобках.'], qa: [] }),
+      en: () => ({ title: 'Forward pass: neuron h₂', text: ['The same computation for the second hidden neuron with its own weights. Watch the signs: the weight $w_{21}$ and the bias $b_2$ are negative, so they are substituted in brackets.'], qa: [] }),
+      uz: () => ({ title: 'To‘g‘ri o‘tish: h₂ neyron', text: ['Ikkinchi yashirin neyron uchun o‘z vaznlari bilan xuddi shu hisob. Ishoralarga e’tibor bering: $w_{21}$ vazn va $b_2$ siljish manfiy, o‘rniga qo‘yishda ular qavs ichida turadi.'], qa: [] }),
+    },
+    {
+      id: 'fw-out', phase: 'fw', net: { a: ALLN, hl: { e: ['v1', 'v2'], n: ['o'], c: 'fw' } },
+      task: () => ['z_3 = v_1\\,a_1 + v_2\\,a_2 + b_3 \\qquad \\hat y = a_3 = \\sigma(z_3)'],
+      tex: (N, w, M) => [
+        affT(N, 'z_3', 'v_1\\,a_1 + v_2\\,a_2 + b_3', [[N.v1, N.a1], [N.v2, N.a2]], N.b3, [[M.n.v1 * M.a1, 5], [M.n.v2 * M.a2, 5], [M.n.b3, null]], N.F(M.z3, 5) + ' \\approx ' + N.z3),
+        expT(N, 'z_3', M.z3, 4, M.e3),
+        sigT(N, '\\hat y', 'z_3', M.e3, M.a3),
+      ],
+      round: ['z3'],
+      ru: () => ({ title: 'Прямой проход: выходной нейрон',
+        text: ['Та же формула взвешенной суммы, но входы выходного нейрона — это выходы $a_1$ и $a_2$ скрытого слоя, а веса — $v_1$ и $v_2$. Его выход и есть ответ сети: $\\hat y = a_3$, на схеме он подписан $a_3$.', 'Произведения выписаны с пятью знаками и сложены до округления, поэтому последний знак $z_3$ точный.'], qa: [] }),
+      en: () => ({ title: 'Forward pass: the output neuron',
+        text: ['The same weighted sum formula, but the inputs of the output neuron are the outputs $a_1$ and $a_2$ of the hidden layer, and the weights are $v_1$ and $v_2$. Its output is the answer of the network: $\\hat y = a_3$, the diagram labels it $a_3$.', 'The products are written with five digits and added before rounding, so the last digit of $z_3$ is exact.'], qa: [] }),
+      uz: () => ({ title: 'To‘g‘ri o‘tish: chiqish neyroni',
+        text: ['Vaznli yig‘indining o‘sha formulasi, lekin chiqish neyronining kirishlari — yashirin qatlamning $a_1$ va $a_2$ chiqishlari, vaznlar esa $v_1$ va $v_2$. Uning chiqishi — tarmoq javobining o‘zi: $\\hat y = a_3$, sxemada u $a_3$ deb yozilgan.', 'Ko‘paytmalar besh xonali qilib yozilgan va yaxlitlashdan oldin qo‘shilgan, shuning uchun $z_3$ ning oxirgi raqami aniq.'], qa: [] }),
+    },
+    {
+      id: 'loss', phase: 'fw', net: { a: ALLN, L: 1, hl: { n: ['o', 'L'], c: 'fw' } },
+      task: () => ['L = \\tfrac12\\,(\\hat y - y)^2'],
+      tex: (N) => ['\\begin{aligned} L &= \\tfrac12\\,(\\hat y - y)^2\\\\ &= \\tfrac12\\,(' + N.a3 + ' - ' + N.y + ')^2\\\\ &= \\tfrac12\\cdot(' + N.u + ')^2 = ' + N.L + '\\end{aligned}'],
+      ru: (N) => ({ title: 'Считаем ошибку',
+        text: ['Сеть ответила $' + N.a3 + '$, а нужно $' + N.y + '$. Ошибка $L$ — одно число, которое обучение должно уменьшить. Прямой проход закончен: дальше идём от ошибки назад и выясняем, как каждый из девяти параметров на неё повлиял.'],
+        qa: [['Почему разность возводят в квадрат и зачем множитель ½', ['Квадрат делает ошибку неотрицательной и штрафует большой промах сильнее маленького. Множитель $\\tfrac12$ нужен только для удобства: при дифференцировании двойка от квадрата сокращается с ним.']]] }),
+      en: (N) => ({ title: 'Computing the loss',
+        text: ['The network answered $' + N.a3 + '$, while $' + N.y + '$ is needed. The loss $L$ is one number that training has to make smaller. The forward pass is over: next we go from the loss backwards and find out how each of the nine parameters influenced it.'],
+        qa: [['Why the difference is squared and why the factor ½', ['The square makes the loss non-negative and penalises a big miss more than a small one. The factor $\\tfrac12$ is there only for convenience: when we differentiate, the two from the square cancels with it.']]] }),
+      uz: (N) => ({ title: 'Xatoni hisoblaymiz',
+        text: ['Tarmoq $' + N.a3 + '$ deb javob berdi, $' + N.y + '$ esa kerak. $L$ xato — o‘qitish kamaytirishi kerak bo‘lgan bitta son. To‘g‘ri o‘tish tugadi: endi xatodan orqaga yurib, to‘qqizta parametrning har biri unga qanday ta’sir qilganini aniqlaymiz.'],
+        qa: [['Nega ayirma kvadratga ko‘tariladi va ½ ko‘paytuvchi nima uchun', ['Kvadrat xatoni manfiy bo‘lmaydigan qiladi va katta adashishni kichigidan kuchliroq jazolaydi. $\\tfrac12$ ko‘paytuvchi faqat qulaylik uchun: differensiallashda kvadratdan chiqqan ikki u bilan qisqaradi.']]] }),
+    },
+    {
+      id: 'delta3', phase: 'bw', net: { a: ALLN, d: ['o'], L: 1, hl: { n: ['o', 'L'], c: 'bw' } },
+      task: () => ['\\delta_3 = \\dfrac{\\partial L}{\\partial z_3} = \\dfrac{\\partial L}{\\partial \\hat y}\\cdot\\dfrac{\\partial \\hat y}{\\partial z_3} = (\\hat y - y)\\cdot\\hat y\\,(1 - \\hat y)'],
+      tex: (N) => ['\\begin{aligned} \\dfrac{\\partial L}{\\partial \\hat y} &= \\hat y - y = ' + N.a3 + ' - ' + N.y + ' = ' + N.u + '\\\\ \\dfrac{\\partial \\hat y}{\\partial z_3} &= \\hat y\\,(1 - \\hat y) = ' + N.a3 + '\\cdot ' + N.om3 + ' = ' + N.s3 + '\\\\ \\delta_3 &= ' + par(N.u) + '\\cdot ' + N.s3 + ' = ' + N.d3 + '\\end{aligned}'],
+      qaTex: () => ({
+        l1: '\\dfrac{\\partial L}{\\partial \\hat y} = \\dfrac{\\partial}{\\partial \\hat y}\\Bigl[\\tfrac12\\,(\\hat y - y)^2\\Bigr] = \\tfrac12\\cdot 2\\,(\\hat y - y)\\cdot 1 = \\hat y - y',
+        l2: '\\dfrac{\\partial \\hat y}{\\partial z_3} = \\dfrac{d}{dz_3}\\Bigl[\\dfrac{1}{1 + e^{-z_3}}\\Bigr] = \\dfrac{e^{-z_3}}{(1 + e^{-z_3})^2} = \\dfrac{1}{1 + e^{-z_3}}\\cdot\\dfrac{e^{-z_3}}{1 + e^{-z_3}} = \\hat y\\,(1 - \\hat y)',
+        om: '\\dfrac{e^{-z_3}}{1 + e^{-z_3}} = \\dfrac{1 + e^{-z_3}}{1 + e^{-z_3}} - \\dfrac{1}{1 + e^{-z_3}} = 1 - \\hat y',
+      }),
+      ru: (N, M, Q) => ({ title: 'Обратный проход: ошибка выходного нейрона δ₃',
+        text: ['$\\delta_3$ — это производная ошибки по сумме $z_3$ выходного нейрона: как изменится $L$, если чуть сдвинуть $z_3$. Путь от $z_3$ до $L$ состоит из двух звеньев, $z_3 \\to \\hat y \\to L$, и по цепному правилу их производные перемножаются.', 'Знак минус означает: если $z_3$ увеличить, ошибка уменьшится.'],
+        qa: [['Откуда ŷ − y', [{ tex: Q.l1 }, 'Степень 2 сносится вниз и сокращается с $\\tfrac12$. Производная скобки $\\hat y - y$ по $\\hat y$ равна 1, потому что $y$ — константа.']],
+          ['Откуда ŷ(1 − ŷ): производная сигмоиды', [{ tex: Q.l2 }, 'Последний переход: вторая дробь равна $1 - \\hat y$.', { tex: Q.om }]],
+          ['Зачем это произведение обозначают буквой δ', ['Путь от любого параметра выходного нейрона до ошибки проходит через $z_3$, а участок от $z_3$ до $L$ у всех общий. Его считают один раз, называют $\\delta_3$, и для каждого параметра остаётся одно умножение.']]] }),
+      en: (N, M, Q) => ({ title: 'Backward pass: the error of the output neuron δ₃',
+        text: ['$\\delta_3$ is the derivative of the loss with respect to the sum $z_3$ of the output neuron: how $L$ changes if $z_3$ is shifted a little. The path from $z_3$ to $L$ has two links, $z_3 \\to \\hat y \\to L$, and by the chain rule their derivatives are multiplied.', 'The minus sign means: if $z_3$ is increased, the loss decreases.'],
+        qa: [['Where ŷ − y comes from', [{ tex: Q.l1 }, 'The power 2 comes down and cancels with $\\tfrac12$. The derivative of the bracket $\\hat y - y$ with respect to $\\hat y$ is 1, because $y$ is a constant.']],
+          ['Where ŷ(1 − ŷ) comes from: the derivative of the sigmoid', [{ tex: Q.l2 }, 'The last step: the second fraction equals $1 - \\hat y$.', { tex: Q.om }]],
+          ['Why this product gets the letter δ', ['The path from any parameter of the output neuron to the loss goes through $z_3$, and the part from $z_3$ to $L$ is common to all of them. It is computed once and called $\\delta_3$, and every parameter then needs one multiplication.']]] }),
+      uz: (N, M, Q) => ({ title: 'Teskari o‘tish: chiqish neyronining xatosi δ₃',
+        text: ['$\\delta_3$ — xatoning chiqish neyronining $z_3$ yig‘indisi bo‘yicha hosilasi: $z_3$ biroz siljitilsa, $L$ qanday o‘zgaradi. $z_3$ dan $L$ gacha yo‘l ikki bo‘g‘indan iborat, $z_3 \\to \\hat y \\to L$, va zanjir qoidasiga ko‘ra ularning hosilalari ko‘paytiriladi.', 'Minus ishorasi shuni bildiradi: $z_3$ oshirilsa, xato kamayadi.'],
+        qa: [['ŷ − y qayerdan chiqadi', [{ tex: Q.l1 }, '2 daraja pastga tushadi va $\\tfrac12$ bilan qisqaradi. $\\hat y - y$ qavsning $\\hat y$ bo‘yicha hosilasi 1 ga teng, chunki $y$ — o‘zgarmas.']],
+          ['ŷ(1 − ŷ) qayerdan chiqadi: sigmoida hosilasi', [{ tex: Q.l2 }, 'Oxirgi o‘tish: ikkinchi kasr $1 - \\hat y$ ga teng.', { tex: Q.om }]],
+          ['Nega bu ko‘paytma δ harfi bilan belgilanadi', ['Chiqish neyronining istalgan parametridan xatogacha yo‘l $z_3$ orqali o‘tadi, $z_3$ dan $L$ gacha bo‘lgan qism esa hammasi uchun umumiy. U bir marta hisoblanadi, $\\delta_3$ deb ataladi va har bir parametr uchun bitta ko‘paytirish qoladi.']]] }),
+    },
+    {
+      id: 'grad-out', phase: 'bw', net: { a: ALLN, d: ['o'], g: OUTP, L: 1, hl: { e: ['v1', 'v2'], n: ['o'], c: 'bw' } },
+      task: () => ['\\dfrac{\\partial L}{\\partial v_1} = \\delta_3\\,a_1 \\qquad \\dfrac{\\partial L}{\\partial v_2} = \\delta_3\\,a_2 \\qquad \\dfrac{\\partial L}{\\partial b_3} = \\delta_3'],
+      tex: (N) => ['\\begin{aligned} \\dfrac{\\partial L}{\\partial v_1} &= \\delta_3\\,a_1 = ' + par(N.d3) + '\\cdot ' + N.a1 + ' = ' + N.gv1 + '\\\\ \\dfrac{\\partial L}{\\partial v_2} &= \\delta_3\\,a_2 = ' + par(N.d3) + '\\cdot ' + N.a2 + ' = ' + N.gv2 + '\\\\ \\dfrac{\\partial L}{\\partial b_3} &= \\delta_3\\cdot 1 = ' + N.gb3 + '\\end{aligned}'],
+      qaTex: (N) => ({
+        path: 'v_1 \\;\\longrightarrow\\; z_3 \\;\\longrightarrow\\; \\hat y \\;\\longrightarrow\\; L',
+        full: '\\dfrac{\\partial L}{\\partial v_1} = \\dfrac{\\partial L}{\\partial \\hat y}\\cdot\\dfrac{\\partial \\hat y}{\\partial z_3}\\cdot\\dfrac{\\partial z_3}{\\partial v_1}',
+        l3: '\\dfrac{\\partial z_3}{\\partial v_1} = \\dfrac{\\partial}{\\partial v_1}\\bigl[v_1 a_1 + v_2 a_2 + b_3\\bigr] = a_1 + 0 + 0 = a_1 = ' + N.a1,
+        num: '\\dfrac{\\partial L}{\\partial v_1} = (\\hat y - y)\\cdot\\hat y\\,(1 - \\hat y)\\cdot a_1 = ' + par(N.u) + '\\cdot ' + N.s3 + '\\cdot ' + N.a1 + ' = ' + N.gv1,
+        short: '\\dfrac{\\partial L}{\\partial v_1} = \\underbrace{\\dfrac{\\partial L}{\\partial \\hat y}\\cdot\\dfrac{\\partial \\hat y}{\\partial z_3}}_{\\delta_3 \\,=\\, ' + N.d3 + '}\\cdot\\underbrace{\\dfrac{\\partial z_3}{\\partial v_1}}_{a_1 \\,=\\, ' + N.a1 + '} = ' + N.gv1,
+        other: '\\dfrac{\\partial z_3}{\\partial v_2} = a_2 = ' + N.a2 + ' \\qquad \\dfrac{\\partial z_3}{\\partial b_3} = 1',
+      }),
+      ru: (N, M, Q) => ({ title: 'Градиенты выходного нейрона',
+        text: ['Градиент по весу — это $\\delta_3$, умноженная на то, что стоит рядом с этим весом в сумме $z_3$: рядом с $v_1$ стоит $a_1$, рядом с $v_2$ — $a_2$. У сдвига $b_3$ этот множитель равен 1.'],
+        qa: [['Без сокращения: все три звена цепного правила', ['Вес $v_1$ влияет на ошибку по цепочке из трёх звеньев:', { tex: Q.path }, 'Это обычная частная производная, по цепному правилу производные звеньев перемножаются:', { tex: Q.full }, 'Первые два звена найдены на шаге 5. Третье — производная суммы $z_3$ по $v_1$:', { tex: Q.l3 }, { tex: Q.num }]],
+          ['С сокращением: δ₃ — уже посчитанный общий множитель', ['Первые два звена одинаковы для $v_1$, $v_2$ и $b_3$. Их произведение посчитано на шаге 5 и названо $\\delta_3$, поэтому остаётся одно умножение:', { tex: Q.short }, 'Для $v_2$ и $b_3$ меняется только третье звено:', { tex: Q.other }]],
+          ['Почему слагаемые v₂a₂ и b₃ дают ноль', ['Дифференцируем по $v_1$, все остальные величины стоят на месте. В слагаемых $v_2 a_2$ и $b_3$ нет $v_1$, поэтому относительно $v_1$ это обычные числа, а производная числа равна нулю. Выход $a_1$ от $v_1$ тоже не зависит: он посчитан раньше, из входов и весов скрытого слоя.']]] }),
+      en: (N, M, Q) => ({ title: 'Gradients of the output neuron',
+        text: ['The gradient with respect to a weight is $\\delta_3$ times whatever stands next to that weight in the sum $z_3$: next to $v_1$ stands $a_1$, next to $v_2$ stands $a_2$. For the bias $b_3$ this factor is 1.'],
+        qa: [['Without the shortcut: all three links of the chain rule', ['The weight $v_1$ influences the loss through a chain of three links:', { tex: Q.path }, 'It is an ordinary partial derivative; by the chain rule the derivatives of the links are multiplied:', { tex: Q.full }, 'The first two links were found in step 5. The third one is the derivative of the sum $z_3$ with respect to $v_1$:', { tex: Q.l3 }, { tex: Q.num }]],
+          ['With the shortcut: δ₃ is a common factor that is already computed', ['The first two links are the same for $v_1$, $v_2$ and $b_3$. Their product was computed in step 5 and called $\\delta_3$, so one multiplication is left:', { tex: Q.short }, 'For $v_2$ and $b_3$ only the third link changes:', { tex: Q.other }]],
+          ['Why the terms v₂a₂ and b₃ give zero', ['We differentiate with respect to $v_1$; all the other quantities stay in place. The terms $v_2 a_2$ and $b_3$ contain no $v_1$, so with respect to $v_1$ they are ordinary numbers, and the derivative of a number is zero. The output $a_1$ does not depend on $v_1$ either: it was computed earlier, from the inputs and the weights of the hidden layer.']]] }),
+      uz: (N, M, Q) => ({ title: 'Chiqish neyronining gradiyentlari',
+        text: ['Vazn bo‘yicha gradiyent — $\\delta_3$ ning $z_3$ yig‘indida shu vazn yonida turgan narsaga ko‘paytmasi: $v_1$ yonida $a_1$, $v_2$ yonida $a_2$ turadi. $b_3$ siljish uchun bu ko‘paytuvchi 1 ga teng.'],
+        qa: [['Qisqartirmasdan: zanjir qoidasining uchala bo‘g‘ini', ['$v_1$ vazn xatoga uch bo‘g‘inli zanjir orqali ta’sir qiladi:', { tex: Q.path }, 'Bu oddiy xususiy hosila; zanjir qoidasiga ko‘ra bo‘g‘inlarning hosilalari ko‘paytiriladi:', { tex: Q.full }, 'Birinchi ikki bo‘g‘in 5-qadamda topilgan. Uchinchisi — $z_3$ yig‘indining $v_1$ bo‘yicha hosilasi:', { tex: Q.l3 }, { tex: Q.num }]],
+          ['Qisqartirib: δ₃ — allaqachon hisoblangan umumiy ko‘paytuvchi', ['Birinchi ikki bo‘g‘in $v_1$, $v_2$ va $b_3$ uchun bir xil. Ularning ko‘paytmasi 5-qadamda hisoblangan va $\\delta_3$ deb atalgan, shuning uchun bitta ko‘paytirish qoladi:', { tex: Q.short }, '$v_2$ va $b_3$ uchun faqat uchinchi bo‘g‘in o‘zgaradi:', { tex: Q.other }]],
+          ['Nega v₂a₂ va b₃ qo‘shiluvchilar nol beradi', ['$v_1$ bo‘yicha differensiallaymiz, qolgan barcha kattaliklar joyida turadi. $v_2 a_2$ va $b_3$ qo‘shiluvchilarda $v_1$ yo‘q, shuning uchun $v_1$ ga nisbatan ular oddiy sonlar, sonning hosilasi esa nolga teng. $a_1$ chiqish ham $v_1$ ga bog‘liq emas: u oldinroq, kirishlar va yashirin qatlam vaznlaridan hisoblangan.']]] }),
+    },
+    {
+      id: 'delta-hid', phase: 'bw', net: { a: ALLN, d: ALLN, g: OUTP, L: 1, hl: { e: ['v1', 'v2'], n: ALLN, c: 'bw' } },
+      task: () => ['\\delta_1 = \\delta_3\\cdot v_1\\cdot a_1\\,(1 - a_1) \\qquad \\delta_2 = \\delta_3\\cdot v_2\\cdot a_2\\,(1 - a_2)'],
+      tex: (N, w, M) => ['\\begin{aligned} a_1\\,(1 - a_1) &= ' + N.a1 + '\\cdot ' + N.om1 + ' = ' + N.s1 + '\\\\ \\delta_1 &= ' + par(N.d3) + '\\cdot ' + par(N.v1) + '\\cdot ' + N.s1 + ' = ' + N.d1 + '\\\\ a_2\\,(1 - a_2) &= ' + N.a2 + '\\cdot ' + N.om2 + ' = ' + N.s2 + '\\\\ \\delta_2 &= ' + par(N.d3) + '\\cdot ' + par(N.v2) + '\\cdot ' + N.s2 + ' = ' + N.F(M.d2, 4, true) + '\\end{aligned}'],
+      qaTex: (N) => ({
+        path: 'z_1 \\;\\longrightarrow\\; a_1 \\;\\longrightarrow\\; z_3 \\;\\longrightarrow\\; \\hat y \\;\\longrightarrow\\; L',
+        full: '\\delta_1 = \\dfrac{\\partial L}{\\partial z_1} = \\underbrace{\\dfrac{\\partial L}{\\partial \\hat y}\\cdot\\dfrac{\\partial \\hat y}{\\partial z_3}}_{\\delta_3}\\cdot\\dfrac{\\partial z_3}{\\partial a_1}\\cdot\\dfrac{\\partial a_1}{\\partial z_1}',
+        num: '\\delta_1 = ' + par(N.u) + '\\cdot ' + N.s3 + '\\cdot ' + par(N.v1) + '\\cdot ' + N.s1 + ' = ' + N.d1,
+        v: '\\dfrac{\\partial z_3}{\\partial a_1} = \\dfrac{\\partial}{\\partial a_1}\\bigl[v_1 a_1 + v_2 a_2 + b_3\\bigr] = v_1 + 0 + 0 = v_1 = ' + N.v1,
+        s: '\\dfrac{\\partial a_1}{\\partial z_1} = \\dfrac{d}{dz_1}\\Bigl[\\dfrac{1}{1 + e^{-z_1}}\\Bigr] = a_1\\,(1 - a_1) = ' + N.a1 + '\\cdot ' + N.om1 + ' = ' + N.s1,
+      }),
+      ru: (N, M, Q) => ({ title: 'Ошибки скрытых нейронов δ₁ и δ₂',
+        text: ['$\\delta_1$ и $\\delta_2$ — производные ошибки по суммам $z_1$ и $z_2$ скрытых нейронов. Ошибка выхода $\\delta_3$ возвращается назад по тому же ребру, по которому сигнал шёл вперёд, и умножается на его вес. Затем она проходит назад через сигмоиду скрытого нейрона и умножается на её производную $a\\,(1 - a)$.', 'В формулах стоят старые $v_1$ и $v_2$: прямой проход считался с ними.'],
+        qa: [['Без сокращения: четыре звена', ['Сумма $z_1$ влияет на ошибку по цепочке:', { tex: Q.path }, { tex: Q.full }, 'Первые два звена — это $\\delta_3$ из шага 5, остаются два новых. Все четыре числа вместе:', { tex: Q.num }]],
+          ['Откуда v₁', [{ tex: Q.v }, 'Сравните с шагом 6: там ту же сумму $z_3$ дифференцировали по $v_1$ и получали $a_1$. Здесь дифференцируем по $a_1$, а коэффициент при нём — это $v_1$.']],
+          ['Откуда a₁(1 − a₁)', ['Это производная сигмоиды — та же формула, что на шаге 5, только для скрытого нейрона:', { tex: Q.s }]],
+          ['Почему δ₂ положительна', ['У $\\delta_3$ знак минус, и вес $v_2 = ' + N.v2 + '$ тоже отрицательный: минус на минус даёт плюс. Смысл: если $z_2$ увеличить, выход $a_2$ вырастет, через отрицательный вес это уменьшит $z_3$, и ошибка увеличится.']]] }),
+      en: (N, M, Q) => ({ title: 'The errors of the hidden neurons δ₁ and δ₂',
+        text: ['$\\delta_1$ and $\\delta_2$ are the derivatives of the loss with respect to the sums $z_1$ and $z_2$ of the hidden neurons. The output error $\\delta_3$ travels back along the same edge the signal went forward on and is multiplied by its weight. Then it goes back through the sigmoid of the hidden neuron and is multiplied by its derivative $a\\,(1 - a)$.', 'The formulas use the old $v_1$ and $v_2$: the forward pass was computed with them.'],
+        qa: [['Without the shortcut: four links', ['The sum $z_1$ influences the loss through the chain:', { tex: Q.path }, { tex: Q.full }, 'The first two links are $\\delta_3$ from step 5; two new ones are left. All four numbers together:', { tex: Q.num }]],
+          ['Where v₁ comes from', [{ tex: Q.v }, 'Compare with step 6: there the same sum $z_3$ was differentiated with respect to $v_1$ and gave $a_1$. Here we differentiate with respect to $a_1$, and its coefficient is $v_1$.']],
+          ['Where a₁(1 − a₁) comes from', ['It is the derivative of the sigmoid — the same formula as in step 5, only for a hidden neuron:', { tex: Q.s }]],
+          ['Why δ₂ is positive', ['$\\delta_3$ has a minus sign, and the weight $v_2 = ' + N.v2 + '$ is negative too: minus times minus gives plus. The meaning: if $z_2$ is increased, the output $a_2$ grows, through the negative weight this lowers $z_3$, and the loss increases.']]] }),
+      uz: (N, M, Q) => ({ title: 'Yashirin neyronlarning xatolari δ₁ va δ₂',
+        text: ['$\\delta_1$ va $\\delta_2$ — xatoning yashirin neyronlarning $z_1$ va $z_2$ yig‘indilari bo‘yicha hosilalari. Chiqish xatosi $\\delta_3$ signal oldinga yurgan o‘sha qirra bo‘ylab orqaga qaytadi va uning vazniga ko‘paytiriladi. Keyin u yashirin neyronning sigmoidasi orqali orqaga o‘tadi va uning hosilasi $a\\,(1 - a)$ ga ko‘paytiriladi.', 'Formulalarda eski $v_1$ va $v_2$ turadi: to‘g‘ri o‘tish ular bilan hisoblangan.'],
+        qa: [['Qisqartirmasdan: to‘rt bo‘g‘in', ['$z_1$ yig‘indi xatoga quyidagi zanjir orqali ta’sir qiladi:', { tex: Q.path }, { tex: Q.full }, 'Birinchi ikki bo‘g‘in — 5-qadamdagi $\\delta_3$, ikkita yangisi qoladi. To‘rtala son birga:', { tex: Q.num }]],
+          ['v₁ qayerdan chiqadi', [{ tex: Q.v }, '6-qadam bilan solishtiring: u yerda o‘sha $z_3$ yig‘indi $v_1$ bo‘yicha differensiallangan va $a_1$ chiqqan edi. Bu yerda $a_1$ bo‘yicha differensiallaymiz, uning koeffitsiyenti esa $v_1$.']],
+          ['a₁(1 − a₁) qayerdan chiqadi', ['Bu sigmoida hosilasi — 5-qadamdagi o‘sha formula, faqat yashirin neyron uchun:', { tex: Q.s }]],
+          ['Nega δ₂ musbat', ['$\\delta_3$ ning ishorasi minus, $v_2 = ' + N.v2 + '$ vazn ham manfiy: minus minusga ko‘paytirilsa plyus chiqadi. Ma’nosi: $z_2$ oshirilsa, $a_2$ chiqish o‘sadi, manfiy vazn orqali bu $z_3$ ni kamaytiradi va xato ortadi.']]] }),
+    },
+    {
+      id: 'grad-hid', phase: 'bw', net: { a: ALLN, d: ALLN, g: PARAMS, L: 1, hl: { e: ALLW, n: HID, c: 'bw' } },
+      task: () => ['\\dfrac{\\partial L}{\\partial w_{ij}} = \\delta_i\\,x_j \\qquad \\dfrac{\\partial L}{\\partial b_i} = \\delta_i'],
+      tex: (N, w, M) => {
+        const d2 = N.F(M.d2, 4);
+        return ['\\begin{aligned} \\dfrac{\\partial L}{\\partial w_{11}} &= \\delta_1\\,x_1 = ' + par(N.d1) + '\\cdot ' + N.x1 + ' = ' + N.gw11 + ' & \\dfrac{\\partial L}{\\partial w_{21}} &= \\delta_2\\,x_1 = ' + par(d2) + '\\cdot ' + N.x1 + ' = ' + N.gw21 + '\\\\ \\dfrac{\\partial L}{\\partial w_{12}} &= \\delta_1\\,x_2 = ' + par(N.d1) + '\\cdot ' + N.x2 + ' = ' + N.gw12 + ' & \\dfrac{\\partial L}{\\partial w_{22}} &= \\delta_2\\,x_2 = ' + par(d2) + '\\cdot ' + N.x2 + ' = ' + N.gw22 + '\\\\ \\dfrac{\\partial L}{\\partial b_1} &= \\delta_1 = ' + N.gb1 + ' & \\dfrac{\\partial L}{\\partial b_2} &= \\delta_2 = ' + N.gb2 + '\\end{aligned}'];
+      },
+      round: ['gw22'],
+      qaTex: (N) => ({
+        chain: '\\dfrac{\\partial L}{\\partial w_{11}} = \\underbrace{\\dfrac{\\partial L}{\\partial \\hat y}\\cdot\\dfrac{\\partial \\hat y}{\\partial z_3}\\cdot\\dfrac{\\partial z_3}{\\partial a_1}\\cdot\\dfrac{\\partial a_1}{\\partial z_1}}_{\\delta_1}\\cdot\\dfrac{\\partial z_1}{\\partial w_{11}}',
+        nums: '\\dfrac{\\partial L}{\\partial w_{11}} = ' + par(N.u) + '\\cdot ' + N.s3 + '\\cdot ' + par(N.v1) + '\\cdot ' + N.s1 + '\\cdot ' + N.x1 + ' = ' + N.gw11,
+      }),
+      ru: (N, M, Q) => ({ title: 'Градиенты скрытого слоя',
+        text: ['Та же логика, что на шаге 6: ошибка нейрона, умноженная на то, что приходит по этому весу. Для скрытого слоя это входы $x_1$ и $x_2$. Теперь известны все девять градиентов.'],
+        qa: [['Вся цепочка до w₁₁ одной строкой', ['От веса $w_{11}$ до ошибки пять звеньев. Четыре из них уже собраны в $\\delta_1$, пятое — производная суммы $z_1$ по $w_{11}$, она равна $x_1$:', { tex: Q.chain }, { tex: Q.nums }]]] }),
+      en: (N, M, Q) => ({ title: 'Gradients of the hidden layer',
+        text: ['The same logic as in step 6: the error of the neuron times whatever arrives along this weight. For the hidden layer these are the inputs $x_1$ and $x_2$. Now all nine gradients are known.'],
+        qa: [['The whole chain to w₁₁ in one line', ['There are five links from the weight $w_{11}$ to the loss. Four of them are already collected in $\\delta_1$; the fifth is the derivative of the sum $z_1$ with respect to $w_{11}$, which equals $x_1$:', { tex: Q.chain }, { tex: Q.nums }]]] }),
+      uz: (N, M, Q) => ({ title: 'Yashirin qatlam gradiyentlari',
+        text: ['6-qadamdagi o‘sha mantiq: neyron xatosining shu vazn bo‘ylab keladigan narsaga ko‘paytmasi. Yashirin qatlam uchun bular $x_1$ va $x_2$ kirishlar. Endi to‘qqizta gradiyentning hammasi ma’lum.'],
+        qa: [['w₁₁ gacha butun zanjir bitta qatorda', ['$w_{11}$ vazndan xatogacha besh bo‘g‘in bor. Ularning to‘rttasi allaqachon $\\delta_1$ ga yig‘ilgan, beshinchisi — $z_1$ yig‘indining $w_{11}$ bo‘yicha hosilasi, u $x_1$ ga teng:', { tex: Q.chain }, { tex: Q.nums }]]] }),
+    },
+    {
+      id: 'update', phase: 'up', net: { a: ALLN, d: ALLN, g: PARAMS, n: PARAMS, L: 1, hl: { e: ALLE, n: ALLN, c: 'up' } },
+      task: (N, w) => ["\\theta' = \\theta - \\eta\\,\\dfrac{\\partial L}{\\partial \\theta}", tx(w.each)],
+      tex: (N, w, M) => ['\\begin{aligned} ' + ['v1', 'v2', 'b3', 'w11', 'w12', 'b1', 'w21', 'w22', 'b2'].map((k) => TN[k] + "' &= " + N[k] + ' - ' + N.eta + '\\cdot ' + par(N['g' + k]) + ' = ' + N[k] + (M.step[k] < 0 ? ' - ' : ' + ') + N.F(Math.abs(M.step[k])) + ' = ' + N['n' + k]).join('\\\\ ') + '\\end{aligned}'],
+      round: ['nv1', 'nw21', 'nw22', 'nb2'],
+      ru: () => ({ title: 'Обновление: новые значения параметров',
+        text: ['$\\theta$ (тета) — не новая величина, а общее имя для любого из девяти параметров: правило одно, и его не пишут девять раз. Штрих означает «после обновления», это не производная.', 'Каждый параметр сдвигается против своего градиента: градиент отрицательный — параметр растёт, положительный — уменьшается.'],
+        qa: [['Почему в правиле минус', ['Градиент показывает, как меняется ошибка, если параметр чуть увеличить. Если градиент положительный, рост параметра увеличивает ошибку, и параметр надо уменьшать; если отрицательный — наоборот. В обоих случаях идём против знака градиента. Это и есть градиентный спуск.']],
+          ['Зачем нужна η', ['Градиент задаёт направление и крутизну, а шаг обучения $\\eta$ — длину шага:', { tex: '\\Delta\\theta = -\\eta\\,\\dfrac{\\partial L}{\\partial \\theta}' }, 'При слишком большой $\\eta$ можно перескочить минимум, при слишком маленькой обучение идёт медленно.']],
+          ['Можно ли обновлять вес сразу, как нашли его градиент', ['Нет. $\\delta_1$ и $\\delta_2$ считаются со старыми $v_1$ и $v_2$ (шаг 7). Если обновить $v_1$ раньше, обратный проход смешает старую и новую сеть. Поэтому сначала все девять градиентов, потом все обновления разом.']],
+          ['То же одной строкой: вектор параметров', ['Если собрать все параметры в один вектор $\\boldsymbol\\theta$, а все градиенты — в вектор $\\nabla L$, девять строк превращаются в одну:', { tex: "\\boldsymbol\\theta' = \\boldsymbol\\theta - \\eta\\,\\nabla L" }]]] }),
+      en: () => ({ title: 'Update: the new values of the parameters',
+        text: ['$\\theta$ (theta) is not a new quantity but a common name for any of the nine parameters: the rule is the same, so it is not written nine times. The prime means “after the update”; it is not a derivative.', 'Every parameter moves against its gradient: a negative gradient makes the parameter grow, a positive one makes it decrease.'],
+        qa: [['Why the rule has a minus', ['The gradient shows how the loss changes if the parameter is increased a little. If the gradient is positive, growth of the parameter increases the loss, so the parameter has to decrease; if it is negative, the other way round. In both cases we go against the sign of the gradient. This is gradient descent.']],
+          ['What η is for', ['The gradient gives the direction and the steepness, and the learning rate $\\eta$ gives the length of the step:', { tex: '\\Delta\\theta = -\\eta\\,\\dfrac{\\partial L}{\\partial \\theta}' }, 'With $\\eta$ too large the minimum can be overshot; with $\\eta$ too small training is slow.']],
+          ['Can a weight be updated as soon as its gradient is found', ['No. $\\delta_1$ and $\\delta_2$ are computed with the old $v_1$ and $v_2$ (step 7). Updating $v_1$ earlier would make the backward pass mix the old and the new network. So first all nine gradients, then all the updates at once.']],
+          ['The same in one line: the vector of parameters', ['If all the parameters are collected into one vector $\\boldsymbol\\theta$ and all the gradients into the vector $\\nabla L$, the nine lines become one:', { tex: "\\boldsymbol\\theta' = \\boldsymbol\\theta - \\eta\\,\\nabla L" }]]] }),
+      uz: () => ({ title: 'Yangilash: parametrlarning yangi qiymatlari',
+        text: ['$\\theta$ (teta) — yangi kattalik emas, balki to‘qqizta parametrning istalganining umumiy nomi: qoida bitta, uni to‘qqiz marta yozishmaydi. Shtrix «yangilashdan keyin» degani, bu hosila emas.', 'Har bir parametr o‘z gradiyentiga qarshi siljiydi: gradiyent manfiy bo‘lsa — parametr o‘sadi, musbat bo‘lsa — kamayadi.'],
+        qa: [['Nega qoidada minus bor', ['Gradiyent parametr biroz oshirilsa, xato qanday o‘zgarishini ko‘rsatadi. Gradiyent musbat bo‘lsa, parametrning o‘sishi xatoni oshiradi va parametrni kamaytirish kerak; manfiy bo‘lsa — aksincha. Ikkala holda ham gradiyent ishorasiga qarshi yuramiz. Gradiyent tushishi aynan shu.']],
+          ['η nima uchun kerak', ['Gradiyent yo‘nalish va tiklikni beradi, $\\eta$ o‘qitish qadami esa qadam uzunligini:', { tex: '\\Delta\\theta = -\\eta\\,\\dfrac{\\partial L}{\\partial \\theta}' }, '$\\eta$ juda katta bo‘lsa, minimumdan sakrab o‘tib ketish mumkin, juda kichik bo‘lsa, o‘qitish sekin boradi.']],
+          ['Vaznni gradiyenti topilishi bilanoq yangilash mumkinmi', ['Yo‘q. $\\delta_1$ va $\\delta_2$ eski $v_1$ va $v_2$ bilan hisoblanadi (7-qadam). $v_1$ ni oldinroq yangilasak, teskari o‘tish eski va yangi tarmoqni aralashtirib yuboradi. Shuning uchun avval to‘qqizta gradiyentning hammasi, keyin barcha yangilashlar birdaniga.']],
+          ['Xuddi shu bitta qatorda: parametrlar vektori', ['Barcha parametrlarni bitta $\\boldsymbol\\theta$ vektorga, barcha gradiyentlarni esa $\\nabla L$ vektorga yig‘sak, to‘qqiz qator bittaga aylanadi:', { tex: "\\boldsymbol\\theta' = \\boldsymbol\\theta - \\eta\\,\\nabla L" }]]] }),
+    },
+    {
+      id: 'recheck', phase: 'check', net: { re: true, n: PARAMS, L: 2, hl: { e: ALLE, n: ALLN, c: 're' } },
+      task: () => ["z_1',\\; a_1',\\; z_2',\\; a_2',\\; z_3',\\; \\hat y',\\; L' \\qquad L' < L\\;?"],
+      tex: (N, w, M) => [
+        "\\begin{aligned} z_1' &= " + par(N.nw11) + '\\cdot ' + N.x1 + ' + ' + par(N.nw12) + '\\cdot ' + N.x2 + ' + ' + par(N.nb1) + ' = ' + N.z1n + " && a_1' = " + N.a1n + "\\\\ z_2' &= " + par(N.nw21) + '\\cdot ' + N.x1 + ' + ' + par(N.nw22) + '\\cdot ' + N.x2 + ' + ' + par(N.nb2) + ' = ' + N.z2n + " && a_2' = " + N.a2n + "\\\\ z_3' &= " + par(N.nv1) + '\\cdot ' + N.a1n + ' + ' + par(N.nv2) + '\\cdot ' + N.a2n + ' + ' + par(N.nb3) + ' = ' + N.z3n + " && \\hat y' = " + N.a3n + '\\end{aligned}',
+        "L' = \\tfrac12\\,(" + N.a3n + ' - ' + N.y + ')^2 = \\tfrac12\\cdot ' + N.un2 + ' = ' + N.Ln,
+        "L' = " + N.Ln + ' \\;<\\; L = ' + N.L,
+      ],
+      round: ['z3n'],
+      qaTex: (N, w, M) => ({ pred: '\\Delta L \\approx -\\eta\\,\\|\\nabla L\\|^2 = -' + N.eta + '\\cdot ' + N.F(M.gn2, 5) + ' = ' + N.F(M.dLpred) + ' \\qquad ' + '\\Delta L = ' + N.Ln + ' - ' + N.L + ' = ' + N.F(r4(M.Ln) - r4(M.L)) }),
+      ru: (N, M, Q) => ({ title: 'Проверка: прямой проход с новыми весами',
+        text: ['Ошибка упала с $' + N.L + '$ до $' + N.Ln + '$, ответ сети сдвинулся с $' + N.a3 + '$ к $' + N.a3n + '$, то есть ближе к $' + N.y + '$. Один шаг градиентного спуска сработал. Обучение сети — это повторение этих десяти шагов много раз.'],
+        qa: [['Можно ли предсказать новую ошибку заранее', ['Да, приближённо: если сдвинуть все параметры на $-\\eta\\nabla L$, ошибка изменится примерно на $-\\eta$, умноженное на сумму квадратов всех девяти градиентов.', { tex: Q.pred }, 'Прогноз немного разошёлся с проверкой, потому что формула линейная, а шаг $\\eta = ' + N.eta + '$ не бесконечно мал. Если бы ошибка выросла, это значило бы, что шаг слишком велик.']]] }),
+      en: (N, M, Q) => ({ title: 'Check: a forward pass with the new weights',
+        text: ['The loss fell from $' + N.L + '$ to $' + N.Ln + '$, the answer of the network moved from $' + N.a3 + '$ to $' + N.a3n + '$, that is, closer to $' + N.y + '$. One step of gradient descent worked. Training a network is repeating these ten steps many times.'],
+        qa: [['Can the new loss be predicted in advance', ['Yes, approximately: if all the parameters are shifted by $-\\eta\\nabla L$, the loss changes by about $-\\eta$ times the sum of the squares of all nine gradients.', { tex: Q.pred }, 'The forecast differs slightly from the check because the formula is linear and the step $\\eta = ' + N.eta + '$ is not infinitely small. If the loss had grown, it would mean the step was too big.']]] }),
+      uz: (N, M, Q) => ({ title: 'Tekshiruv: yangi vaznlar bilan to‘g‘ri o‘tish',
+        text: ['Xato $' + N.L + '$ dan $' + N.Ln + '$ gacha kamaydi, tarmoq javobi $' + N.a3 + '$ dan $' + N.a3n + '$ ga, ya’ni $' + N.y + '$ ga yaqinroq siljidi. Gradiyent tushishining bitta qadami ishladi. Tarmoqni o‘qitish — shu o‘n qadamni ko‘p marta takrorlash.'],
+        qa: [['Yangi xatoni oldindan aytish mumkinmi', ['Ha, taxminan: agar barcha parametrlarni $-\\eta\\nabla L$ ga siljitsak, xato taxminan $-\\eta$ ni to‘qqizta gradiyent kvadratlari yig‘indisiga ko‘paytirilganiga o‘zgaradi.', { tex: Q.pred }, 'Bashorat tekshiruvdan biroz farq qildi, chunki formula chiziqli, $\\eta = ' + N.eta + '$ qadam esa cheksiz kichik emas. Agar xato o‘sganda, bu qadam juda katta ekanini bildirardi.']]] }),
+    },
+  ];
+
   /* ================================ варианты ================================ */
   const VARIANTS = [
     {
@@ -695,6 +967,13 @@
       about: L3('Подробный: каждое звено цепочки — отдельным шагом, под каждым шагом — ответы на частые вопросы.',
         'Detailed: every link of the chain is a separate step, and under every step there are answers to common questions.',
         'Batafsil: zanjirning har bir bo‘g‘ini — alohida qadam, har bir qadam ostida — ko‘p beriladigan savollarga javoblar.'),
+    },
+    {
+      // skip — строки выкладок, которых в этом варианте нет (тест «как в тетради» их не сверяет)
+      id: 's10', count: 10, net: NET10, bank: 'nn-sig-221-notebook', steps: S10, self: true, skip: ['u2'],
+      about: L3('Сначала сам: у шага задание буквами, решение с числами открывается кнопкой. Другая сеть: $x = (1;\\ 2)$.',
+        'Try first: each step gives the task in letters, the solution with numbers opens by a button. A different network: $x = (1, 2)$.',
+        'Avval o‘zingiz: qadamda topshiriq harflar bilan, sonli yechim tugma bilan ochiladi. Boshqa tarmoq: $x = (1;\\ 2)$.'),
     },
   ];
   const variant = (id) => VARIANTS.find((v) => v.id === id) || VARIANTS[0];
@@ -709,8 +988,8 @@
       const Q = typeof s.qaTex === 'function' ? s.qaTex(N, w, M) : s.qaTex || {};
       const t = (s[lang] || s.ru)(N, M, Q);
       const text = t.text.slice();
-      const notesR = (s.round || []).map((r) => roundNote(r, M, lang));
-      return { n: k + 1, of: V.steps.length, id: s.id, phase: s.phase, title: t.title, tex: s.tex(N, w, M), text, round: notesR, qa: t.qa.map(([q, a]) => ({ q, a })), net: s.net };
+      const notesR = roundNotes(s.round, M, lang);
+      return { n: k + 1, of: V.steps.length, id: s.id, phase: s.phase, title: t.title, given: s.given ? s.given(N, w, M) : [], task: s.task ? s.task(N, w, M) : [], tex: s.tex(N, w, M), text, round: notesR, qa: t.qa.map(([q, a]) => ({ q, a })), net: s.net };
     });
   }
 
@@ -832,14 +1111,28 @@
     if (!host) return null;
     const lang = o.lang || MC.lang || 'ru';
     const U = UI[lang] || UI.ru;
-    const pref = Object.assign({ v: VARIANTS[0].id, view: 'steps', step: 1, qa: false }, MC.storage.get('nn-walk', {}) || {});
+    const pref = Object.assign({ v: VARIANTS[0].id, view: 'steps', step: 1, qa: false, open: {} }, MC.storage.get('nn-walk', {}) || {});
     if (!VIEWS.includes(pref.view)) pref.view = 'steps';
+    if (!pref.open || typeof pref.open !== 'object' || Array.isArray(pref.open)) pref.open = {};
     const save = () => MC.storage.set('nn-walk', pref);
     let V = variant(pref.v);
     let steps = build(V.id, lang);
     let M = model(V.net);
     pref.step = Math.min(Math.max(1, pref.step | 0), steps.length);
     const icon = (n) => MC.ui.icon(n);
+    // «сначала сам»: какие решения варианта открыты; закрытый шаг показывает схему предыдущего шага с выделением своего
+    const openList = () => (Array.isArray(pref.open[V.id]) ? pref.open[V.id].filter((k) => Number.isInteger(k) && k >= 1 && k <= steps.length) : []);
+    const isOpen = (s) => !V.self || openList().includes(s.n);
+    const setOpen = (ns) => {
+      pref.open[V.id] = [...new Set(ns)].sort((a, b) => a - b);
+      save();
+    };
+    const figStep = (s) => {
+      if (isOpen(s)) return s;
+      const prev = s.n > 1 ? Object.assign({}, steps[s.n - 2].net) : { a: [] };
+      prev.hl = (s.net || {}).hl;
+      return Object.assign({}, s, { net: prev });
+    };
     const rich = (tag, cls, text) => {
       const e = H(tag, cls ? { class: cls } : null, text);
       MC.math.render(e);
@@ -887,9 +1180,16 @@
       const pr = MC.ui.button(U.print, { small: true, icon: 'download', onclick: printSheet });
       pr.classList.add('nn-wk-print-btn');
       const acts = [pr];
+      if (V.self) {
+        const all = openList().length === steps.length;
+        acts.unshift(MC.ui.button(all ? U.hideAll : U.showAll, { small: true, icon: 'eye', onclick: () => {
+          setOpen(all ? [] : steps.map((x) => x.n));
+          render();
+        } }));
+      }
       if (V.bank && o.solve) acts.push(MC.ui.button(U.solve, { small: true, icon: 'arrow', onclick: () => o.solve(V.bank) }));
       const own = H('p', { class: 'nn-wk-own tr-note-small' }, U.own[0], ' ', H('a', { href: '#nn-solve' }, U.own[1]));
-      bar.replaceChildren(H('div', { class: 'nn-wk-top' }, tag, rich('span', 'nn-wk-about', V.about[lang] || V.about.ru)), own, H('div', { class: 'nn-wk-ctls' }, ctl, H('div', { class: 'nn-wk-acts' }, acts)));
+      bar.replaceChildren(...[H('div', { class: 'nn-wk-top' }, tag, rich('span', 'nn-wk-about', V.about[lang] || V.about.ru)), V.self ? H('p', { class: 'nn-wk-self tr-note-small' }, U.self) : null, own, H('div', { class: 'nn-wk-ctls' }, ctl, H('div', { class: 'nn-wk-acts' }, acts))].filter(Boolean));
     }
 
     function qaBlock(s, openAll) {
@@ -906,7 +1206,24 @@
       out.push(H('h3', { class: 'nn-wk-h', id: opts.anchor ? 'walk-' + V.id + '-' + s.n : null },
         H('span', { class: 'nn-wk-num' }, U.of(s.n, s.of)), ' · ', H('span', null, s.title),
         opts.badge ? H('span', { class: 'nn-wk-ph ph-' + s.phase }, U.phase[s.phase]) : null));
-      out.push(H('div', { class: 'nn-wk-math' }, s.tex.map(tex)));
+      if (s.given.length) out.push(H('div', { class: 'nn-wk-math nn-wk-given' }, s.given.map(tex)));
+      if (s.task.length && !opts.formulasOnly) out.push(H('div', { class: 'nn-wk-task' }, H('span', { class: 'nn-wk-th' }, U.taskH), H('div', { class: 'nn-wk-math' }, s.task.map(tex))));
+      if (V.self && !opts.formulasOnly && !opts.forceOpen) {
+        const on = isOpen(s);
+        const b = MC.ui.button(on ? U.hide : U.show, { small: true, icon: 'eye', kind: on ? null : 'primary', onclick: () => {
+          const cur = openList();
+          setOpen(on ? cur.filter((k) => k !== s.n) : cur.concat([s.n]));
+          render();
+          const nb = box.querySelector('.nn-wk-reveal[data-n="' + s.n + '"]');
+          if (nb) nb.focus({ preventScroll: true });
+        } });
+        b.classList.add('nn-wk-reveal');
+        b.dataset.n = String(s.n);
+        b.setAttribute('aria-expanded', String(on));
+        out.push(H('div', { class: 'nn-wk-revbar' }, b));
+        if (!on) return out;
+      }
+      out.push(H('div', { class: 'nn-wk-math' + (V.self && !opts.formulasOnly ? ' nn-wk-sol' : '') }, s.tex.map(tex)));
       if (!opts.formulasOnly) {
         s.text.forEach((p) => out.push(rich('p', 'nn-wk-p', p)));
         s.round.forEach((p) => out.push(H('div', { class: 'nn-wk-round' }, H('span', { class: 'nn-wk-rh' }, U.round), rich('p', null, p))));
@@ -920,7 +1237,7 @@
     function ask(s) {
       if (!MC.assistant || !MC.assistant.ask) return null;
       const b = H('button', { type: 'button', class: 'tr-link nn-wk-ask' }, icon('chat'), U.ask);
-      b.addEventListener('click', () => MC.assistant.ask(U.askText(s.n, s.of, s.title), { text: s.title, section: U.count(V.count), context: s.tex.join('\n') + '\n' + s.text.join('\n'), kind: 'exercise' }));
+      b.addEventListener('click', () => MC.assistant.ask(U.askText(s.n, s.of, s.title), { text: s.title, section: U.count(V.count), context: s.given.concat(s.task, s.tex).join('\n') + '\n' + s.text.join('\n'), kind: 'exercise' }));
       return b;
     }
 
@@ -942,7 +1259,7 @@
         b.addEventListener('click', () => go(x.n));
         return b;
       }));
-      const fig = H('div', { class: 'nn-wk-fig' }, netSvg(s, { lang, width, M }));
+      const fig = H('div', { class: 'nn-wk-fig' }, netSvg(figStep(s), { lang, width, M }));
       const nav = H('div', { class: 'nn-wk-nav' }, H('div', { class: 'nn-wk-btns' }, prev, next), dots, H('span', { class: 'nn-wk-ph ph-' + s.phase }, U.phase[s.phase]));
       body.replaceChildren(fig, nav, H('div', { class: 'nn-wk-step' }, stepCard(s), H('p', { class: 'nn-wk-keys tr-note-small' }, U.keys, ' ', ask(s))));
     }
@@ -955,7 +1272,7 @@
         render();
       });
       body.replaceChildren(H('div', { class: 'nn-wk-allbar' }, tog), ...steps.map((s) => H('article', { class: 'nn-wk-art' },
-        H('div', { class: 'nn-wk-fig small' }, netSvg(s, { lang, width: Math.min(width, 700), M })), stepCard(s, { badge: true, qaOpen: allOpen, anchor: true }))));
+        H('div', { class: 'nn-wk-fig small' }, netSvg(figStep(s), { lang, width: Math.min(width, 700), M })), stepCard(s, { badge: true, qaOpen: allOpen, anchor: true }))));
     }
     function summaryTable() {
       const name = { w11: 'w_{11}', w12: 'w_{12}', b1: 'b_1', w21: 'w_{21}', w22: 'w_{22}', b2: 'b_2', v1: 'v_1', v2: 'v_2', b3: 'b_3' };
@@ -993,7 +1310,7 @@
         H('header', { class: 'nn-wk-ph-head' }, H('div', null, H('strong', null, U.printTitle), H('span', null, U.printSub(V.count))),
           H('div', { class: 'nn-wk-who' }, H('span', null, U.name + ': ____________________'), H('span', null, U.date + ': ____________'))),
         H('div', { class: 'nn-wk-fig small' }, netSvg({ n: 1, title: U.netGiven, net: { a: [] } }, { lang, width: 700, M })),
-        steps.map((s) => H('section', { class: 'nn-wk-pr-step' }, stepCard(s, { badge: true, formulasOnly: book, roundInBook: book, qaOpen: !book && !!pref.qa }))),
+        steps.map((s) => H('section', { class: 'nn-wk-pr-step' }, stepCard(s, { badge: true, formulasOnly: book, roundInBook: book, qaOpen: !book && !!pref.qa, forceOpen: true }))),
         summaryTable());
       if (!book && !pref.qa) sheet.querySelectorAll('.nn-wk-qa').forEach((q) => q.remove());
       doc.body.appendChild(sheet);
@@ -1055,5 +1372,5 @@
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
 
-  MC.nnWalk = { VARIANTS, NET221, PARAMS, ROUND, r4h, UI, W, model, build, variant, netSvg, mount, numTex, numTxt, forward };
+  MC.nnWalk = { VARIANTS, NET221, NET10, PARAMS, ROUND, r4h, UI, W, model, build, variant, netSvg, mount, numTex, numTxt, forward };
 })(typeof window !== 'undefined' ? window : globalThis);

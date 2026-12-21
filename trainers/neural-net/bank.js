@@ -62,6 +62,13 @@
       dense: dense([2, 2, 1], ['sig', 'sig'], 'mse', [1, 0.5], [1], [[[0.5, -0.2], [0.3, 0.8]], [[0.7, -0.4]]], [[0.1, -0.1], [0.2]], 0.5, 1),
     },
     {
+      key: 'nn-sig-221-notebook', kind: 'dense', level: 2,
+      title: t3('Сеть из разбора в 10 шагов', 'The network from the 10-step walkthrough', '10 qadamli tahlildagi tarmoq'),
+      story: t3('Сеть 2–2–1 из «Разбора вручную» в 10 шагов ниже на странице: сигмоида в обоих слоях, квадратичная ошибка, $\\eta = 0{,}5$, вход $x = (1;\\ 2)$. Решите шаг обучения сами — каждое число проверит тренажёр.', 'The 2–2–1 network from the 10-step “Worked by hand” walkthrough below on the page: a sigmoid in both layers, the squared loss, $\\eta = 0.5$, the input $x = (1, 2)$. Do the training step yourself — the trainer checks every number.', 'Sahifadagi 10 qadamli «Qo‘lda tahlil»dagi 2–2–1 tarmoq: ikkala qatlamda sigmoida, kvadratik xato, $\\eta = 0{,}5$, kirish $x = (1;\\ 2)$. O‘qitish qadamini o‘zingiz bajaring — har bir sonni mashq tekshiradi.'),
+      idea: t3('Градиент по весу — это $\\delta$ нейрона, умноженная на то, что приходит по этому весу: у выходного нейрона это выход скрытого слоя, у скрытого — вход сети.', 'The gradient with respect to a weight is the neuron’s $\\delta$ times whatever arrives along that weight: for the output neuron it is an output of the hidden layer, for a hidden neuron it is an input of the network.', 'Vazn bo‘yicha gradiyent — neyronning $\\delta$ sining shu vazn bo‘ylab keladigan narsaga ko‘paytmasi: chiqish neyronida bu yashirin qatlam chiqishi, yashirin neyronda — tarmoq kirishi.'),
+      dense: dense([2, 2, 1], ['sig', 'sig'], 'mse', [1, 2], [1], [[[0.1, 0.2], [-0.1, 0.3]], [[0.4, -0.5]]], [[0.1, -0.2], [0.2]], 0.5, 1),
+    },
+    {
       key: 'nn-tanh-121', kind: 'dense', level: 2,
       title: t3('tanh и квадратичные потери', 'tanh and squared loss', 'tanh va kvadratik yo‘qotish'),
       story: t3('Один вход, два нейрона tanh, линейный выход.', 'One input, two tanh neurons, a linear output.', 'Bitta kirish, ikkita tanh neyron, chiziqli chiqish.'),
