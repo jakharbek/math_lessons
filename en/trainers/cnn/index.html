@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-trainer="cnn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: a convolutional network — Math, bone by bone</title>
+  <meta name="description" content="Practice for a convolutional neural network (CNN): convolution, activation, pooling, flattening, the output layer, the loss, the backward pass down to the kernels and the input, the update and the check. Feature maps in numbers, a moving convolution window, a breakdown of any cell and every number decoded in full.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/cnn/cnn.js,../../../trainers/cnn/bank.js,../../../trainers/cnn/cnntr.js,../../../trainers/cnn/views.js,../../../trainers/neural-net/sheet.js,../../../trainers/cnn/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">A convolutional network</h1>
+  <p class="dek rise">Practice for a convolutional neural network (CNN). You go through a whole training step: the convolution $Z = X \star K + b$, the activation, pooling, flattening the map into a vector, the output layer and the loss, then the backward pass — down to the kernels $\partial L/\partial K = X \star \Delta$ and, when asked, to the input — the update and the check. Feature maps are shown in numbers, the kernel window slides over the input, any cell can be broken down, and the trainer checks every number.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Ordering problems</h2>
+    <p>Choose a level. The request goes to the course’s AI tutor (Claude through claude-server on your computer); before sending you can add wishes or rewrite it completely. The trainer recomputes every network it receives: it checks the map sizes, the ReLU kink, ties in max pooling and the AI’s answers, so a problem with an error never reaches you. Below is “Your own network”: you can set the input size, channels, filters, stride, padding, pooling and all the numbers yourself.</p>
+    <div id="cn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solving</h2>
+    <div id="cn-solve"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: one training step of a convolutional network</h2>
+    <p>The input $X$ is a picture of $C$ channels of size $H \times W$. Filter $f$ is $C$ kernels $K_{f,c}$ of size $k \times k$ and a bias $b_f$; there are $F$ filters. The window step (stride) is $s$, the zero padding is $p$.</p>
+    <p><strong>Map size.</strong> The kernel window fits into the padded input this many times:</p>
+    <div class="eq nonum">$$H_{\text{out}} = \Bigl\lfloor \frac{H + 2p - k}{s} \Bigr\rfloor + 1, \qquad W_{\text{out}} = \Bigl\lfloor \frac{W + 2p - k}{s} \Bigr\rfloor + 1.$$</div>
+    <p><strong>A. Forward pass.</strong> Convolution (in neural networks it is cross-correlation — the kernel is not flipped), activation, pooling with a $2 \times 2$ window, flattening by rows and the output layer:</p>
+    <div class="eq nonum">$$z_{f,ij} = \sum_{c}\sum_{u,v} k_{f,c,uv}\; x_{c,\;s(i-1)+u-p,\;s(j-1)+v-p} + b_f, \qquad a_{f,ij} = \varphi(z_{f,ij}),$$</div>
+    <div class="eq nonum">$$p_{f,ij} = \max_{\text{window}} a \ \text{ or } \ \tfrac14\sum_{\text{window}} a, \qquad \mathbf h = \operatorname{flatten}(P_1, \dots, P_F), \qquad o_i = \sum_k w_{ik}h_k + c_i.$$</div>
+    <p><strong>B. Error.</strong> The output $\hat y = o$ (linear), $\sigma(o)$ or $\operatorname{softmax}(o)$; the loss $L = \tfrac12\sum_i(\hat y_i - y_i)^2$, binary or ordinary cross-entropy. In all three “output — loss” pairs the output error is the same: $\delta^{\circ} = \partial L/\partial o = \hat{\mathbf y} - \mathbf y$.</p>
+    <p><strong>C. Backward pass</strong> — right to left, through the same steps:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial w_{ik}} = \delta^{\circ}_i h_k, \qquad \frac{\partial L}{\partial c_i} = \delta^{\circ}_i, \qquad \frac{\partial L}{\partial h_k} = \sum_i w_{ik}\,\delta^{\circ}_i .$$</div>
+    <p>The vector $\partial L/\partial\mathbf h$ is folded back into maps. Pooling passes the gradient down: max — all of it to the winning cell of the window, $0$ to the others; mean — a quarter to every cell of the window. Then the activation: $\delta_{f,ij} = \partial L/\partial z_{f,ij} = \frac{\partial L}{\partial a_{f,ij}}\,\varphi'(z_{f,ij})$. The map $\Delta_f$ of convolution errors gives the gradients of the filter:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial k_{f,c,uv}} = \sum_{i,j} \delta_{f,ij}\; x_{c,\;s(i-1)+u-p,\;s(j-1)+v-p} \quad (\text{that is, } X \star \Delta_f), \qquad \frac{\partial L}{\partial b_f} = \sum_{i,j}\delta_{f,ij}.$$</div>
+    <p>One kernel sits in every window, so its gradient is the sum of the contributions of all windows: this is “weight sharing”. The gradient with respect to the input is a “full” convolution of $\Delta$ with the flipped kernel: every window returns its error to the pixels it covered,</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial x_{c,mn}} = \sum_f\ \sum_{\text{windows } (i,j) \ni (m,n)} \delta_{f,ij}\; k_{f,c,\;m - s(i-1) + p,\;n - s(j-1) + p}.$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Layer</th><th>Forward pass</th><th>What gets the gradient</th></tr></thead>
+        <tbody>
+          <tr><td>Convolution</td><td>the sum of products of the input window and the kernel + $b$</td><td>the kernel — the sum over windows of $\delta\cdot x$, the bias — the sum of $\delta$, the input — the sum of $\delta\cdot k$ over the covering windows</td></tr>
+          <tr><td>ReLU</td><td>$\max(0, z)$</td><td>passes when $z &gt; 0$, otherwise $0$</td></tr>
+          <tr><td>Sigmoid, $\tanh$</td><td>$\sigma(z)$, $\tanh z$</td><td>multiplied by $a(1 - a)$ or $1 - a^2$</td></tr>
+          <tr><td>Max pooling</td><td>the maximum of the window</td><td>only the winner of the window, all of it</td></tr>
+          <tr><td>Mean pooling</td><td>the mean of the window</td><td>every cell of the window — a quarter</td></tr>
+          <tr><td>Flattening</td><td>maps by rows into one vector</td><td>back to the same places, unchanged</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. Update</strong> — all parameters at once, the shift with its own sign: $K + \bigl(-\eta\,\partial L/\partial K\bigr)$, $b + \bigl(-\eta\,\partial L/\partial b\bigr)$, $W + \bigl(-\eta\,\partial L/\partial W\bigr)$, $c + \bigl(-\eta\,\partial L/\partial c\bigr)$. The error is passed back through the <em>old</em> weights.</p>
+    <p><strong>E. Check</strong> — the same input once more through a forward pass with the new parameters (without rounding): the loss should decrease.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are entered as on a calculator: <code>0,25</code> or <code>0.25</code>, <code>-1,5</code>, a fraction <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. The answer is checked exactly or to the rounding you wrote, and in the next fields the trainer accepts the number computed from your rounded value.</p>
+    <p>Instead of a number you can write an expression through names — they are shown above the fields of a step in the “Names for the answer” row. The two digits after “_” are the row and the column: the pixel <code>x_12</code> (with two channels — <code>x2_12</code>), the kernel element <code>k_11</code> (filter 2, channel 1 — <code>k2c1_11</code>), the bias <code>b</code>, map cells <code>z_11</code>, <code>a_11</code>, <code>p_11</code>, the vector <code>h1</code>, output weights <code>w_1</code> (with several outputs — <code>w2_3</code>), <code>c</code>, the output <code>yh</code>, the loss <code>L</code>, the output error <code>dO</code>, convolution errors <code>d_11</code>; a gradient is the letter <code>g</code> before the name: <code>gk_11</code>, <code>gb</code>, <code>gw_1</code>, <code>gx_11</code>. Quantities of the next training step have its number at the end: <code>k_11_1</code>. Write <code>k_11*x_11 + k_12*x_12 + k_21*x_21 + k_22*x_22 + b</code> or <code>k_11 + (-eta*gk_11)</code> — the trainer substitutes the numbers, shows the substitution and checks the result. The calculator icon in a field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>The architecture is a convolutional layer and an output layer:</strong> an input up to $6 \times 6$ in one or two channels, 1–2 filters $2 \times 2$ or $3 \times 3$, stride 1 or 2, padding 0 or 1, ReLU, sigmoid or $\tanh$ activation, max pooling, mean pooling or none, then flattening and a fully connected output — linear, sigmoid or softmax.</li>
+      <li><strong>The steps are as in a textbook:</strong> A — convolution, activation, pooling, flattening, output and loss; B — the output error; C — the gradients of the output layer, $\partial L/\partial\mathbf h$, the gradient through pooling, through the activation, the gradients of the kernels and biases and, when asked, the gradient with respect to the input; D — the update; E — a forward pass with the new parameters. In the “Step by step” mode you also find the intermediate numbers: every entry of the vector $\mathbf h$, the difference $\hat y - y$, the activation derivative $\varphi'(z)$ of every cell.</li>
+      <li><strong>The figure shows feature maps in numbers:</strong> the input, the kernels, the maps $Z$, $A$, $P$, the vector $\mathbf h$, the weights and the output — in columns; tabs “Forward pass”, “Backward pass”, “Update”, “Check”. The colour of a cell is the sign and size of the number, and max pooling marks the winners of the windows. The figure shows only what you have already computed, the rest is “?”.</li>
+      <li><strong>A moving convolution window:</strong> the ← ▶ → buttons walk the kernel window over the input cell by cell; the figure highlights the input window under the kernel and the map cell where the sum lands, and below it is the sum of products itself with the numbers of the problem.</li>
+      <li><strong>A breakdown of any cell:</strong> click a pixel, a kernel element, a map cell, a vector entry or a weight — everything connected to it lights up (the windows covering the pixel, the pooling window, the place in the vector, the weights), and a formula with the numbers of the problem opens below. For a kernel element you see how many windows its gradient is made of.</li>
+      <li><strong>The full decoding</strong> under the steps is the whole training step, in blocks A–E: formulas and records with the numbers substituted, “Whole sheet”, “By blocks” or “Step by step” with highlighting on the figure. Items of unsolved steps are closed: you can open them, but the step becomes peeked.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers:</strong> it performs the forward and backward passes itself, checks the sizes, the ReLU kink, ties in max pooling and overflow, and compares the AI’s answers. “Your own network” — the architecture and the numbers are yours (there are ready kernels: vertical and horizontal edge, diagonal, mean), the check is the same.</li>
+      <li><strong>Typical mistakes are recognised:</strong> a forgotten bias, a flipped kernel, only one channel counted, the window moved by something other than the stride $s$, the map flattened by columns, the kernel gradient taken from one window instead of the sum, the max-pooling gradient given to every cell of the window, the division by 4 forgotten in mean pooling, a forgotten activation derivative, a step along the gradient instead of against it. Hints come one by one, and every field has help, a question to the tutor and the answer of that field.</li>
+      <li><strong>Training can go on</strong> with the “Create the next step” button. The test, “Solve all steps”, printing a series, a link to a series and a backup — as in the other trainers of the course.</li>
+      <li><strong>Without the AI server</strong> a built-in set of 15 checked problems of three levels works: from the first $3 \times 3$ convolution to two channels, two filters, padding, stride 2 and two training steps.</li>
+      <li>Problems and your work are stored only in your browser.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

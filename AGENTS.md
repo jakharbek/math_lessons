@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -75,6 +75,7 @@
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
+│                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, «Своя сеть», страницы (cnntrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -751,6 +752,34 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   «Разбора вручную» (`nn-sig-221-walk`, `nn-sig-221-notebook`).
 * Проверка: `tests/js/nntrainer.test.js`, `node tools/qa.mjs --only neural-net`; после правок `bp.js` или `app.js` — ещё
   `bptrainer.test.js` и `qa.mjs --only backprop`.
+
+### Тренажёр «Свёрточная сеть» (`trainers/cnn/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `⊛`). Второй плагин ядра `MC.bpTrainer.make` после Dense: интерфейс —
+тот же `trainers/backprop/app.js`, лист «Полная расшифровка» — общий `trainers/neural-net/sheet.js` (`o.views` — рисунок плагина).
+
+* **Плагин** `cnn.js` (`MC.nnArch.cnn`, чистый, работает в Node): сеть `cnn = {x, K, b, stride, pad, act, pool, pstride, W, c, out, loss, y, eta,
+  steps, gx}` — вход 3–6 × 3–6 в 1–2 каналах, 1–2 фильтра 2×2 или 3×3, шаг 1–2, отступ 0–1, ReLU / σ / tanh, пулинг max / avg / нет,
+  выпрямление по строкам, выход линейный / σ / softmax (пары с mse / bce / ce дают δ° = ŷ − y); пределы — `LIM`. Движок: `dims` (размер карты
+  ⌊(H + 2p − k)/s⌋ + 1), `cell` (пиксель под элементом ядра в окне), `forward`, `backward` (∂L/∂K = X ⋆ Δ, ∂L/∂b = ΣΔ, ∂L/∂X — полная
+  свёртка с перевёрнутым ядром), `run`/`runOf` (итерации). Шаги ленты на итерацию t: `cv` свёртка, `ac` активация, `pl` пулинг, `fl` выпрямление
+  (только «Подробно»), `fc` выход, `loss`, `o` δ°, `gf` градиенты W и c, `bh` ∂L/∂h, `bp` через пулинг, `bz` δ через активацию, `gk` ядра и сдвиги,
+  `gx` вход (если `gx`), `uf`/`uk` обновление. Имена (`names`): `x_12`, `x2_12`, `k_11`, `k2c1_11`, `b`, `z_11`, `a_11`, `p_11`, `h1`, `w_1`, `w2_3`, `c`,
+  `yh`, `L`, `dO`, `d_11`, градиенты — `g` + имя, следующая итерация — `_1`. Типичные ошибки `WRONG`: перевёрнутое ядро, один канал, окно не на
+  шаг s, выпрямление по столбцам, градиент ядра из одного окна, max-градиент всем клеткам, среднее без /4 и общие ошибки ядра. `validate`
+  отсекает излом ReLU (z = 0), ничьи в окне max-пулинга и переполнение; лист — `sheet(p, lang, t)` (A–E).
+* **Ядро тренажёра** — `cnntr.js` (`MC.cnnTrainer._pure`): схема задач ИИ `SCHEMA`, `SYSTEM`, `REQ`, набор — `bank.js` (`MC.cnnBank`, 15 задач;
+  число названо на страницах; числа подобраны без изломов и ничьих, потери падают).
+* **Рисунок** `views.js` (`MC.cnnViews`): `netSvg` — HTML-колонки клеток X → K, b → Z → A → P → h → W, c → ŷ → L (уже 380 px — сверху вниз),
+  фазы `fw | bw | up | re` (в `bw` тот же порядок, стрелки ←), цвет клетки — знак и величина (`--a`), нерешённое — «?»; победители max-пулинга
+  отмечены, только когда пулинг решён. Щелчок по клетке — `related` (окно входа, ядро, накрывающие окна, окно пулинга, место в h, веса) и
+  `inspect` — разбор с формулой (числа нерешённых шагов скрыты). «Окно свёртки» — ← ▶ → по клеткам Z.
+* **«Своя сеть»** `custom.js` (`MC.cnnCustom`): устройство, готовые ядра `PRESETS`, «Случайные числа» — `randomGood` (до 80 попыток, пока
+  `validate` не примет); настройка `MC.trainerConf` (`host: 'cn'`, `store: 'cnn-trainer'`).
+* Общее ядро `bp.js`: значения полей выше в «Именах для ответа» считаются `evalIn` по уже собранному контексту, `carried` строит контекст
+  по ходу шагов — раньше рекурсия давала 2ⁿ вычислений (секунды на шаг у сети с десятками полей).
+* Проверка: `tests/js/cnntrainer.test.js`, `node tools/qa.mjs --only cnn`; после правок `bp.js`, `app.js` или `sheet.js` — ещё тесты и qa
+  `backprop` и `neural-net`.
 
 ---
 

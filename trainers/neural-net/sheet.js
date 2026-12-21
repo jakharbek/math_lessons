@@ -132,10 +132,11 @@
     }
 
     function netFor(phase, hl) {
-      if (!MC.nnViews) return null;
+      const V = o.views || MC.nnViews; // рисунок архитектуры: Dense — MC.nnViews, свёрточная — MC.cnnViews
+      if (!V) return null;
       const w = body.clientWidth || el.clientWidth || 720;
       const box = H('div', { class: 'nn-net-wrap nn-sheet-net' });
-      box.append(MC.nnViews.netSvg(p, ui.t, phase, { lang, known: MC.nnViews.knownFn(p, o.mode, lang), hl, width: Math.min(w, 860) }));
+      box.append(V.netSvg(p, ui.t, phase, { lang, known: V.knownFn(p, o.mode, lang), hl, width: Math.min(w, 860) }));
       return box;
     }
 
