@@ -71,11 +71,11 @@ test('движок: градиенты dW и db совпадают с центр
   }
 });
 
-test('набор: 16 задач трёх уровней на трёх языках, решаются эталоном и через имена в обоих режимах, потери падают', () => {
-  assert.equal(MC.nnBank.length, 16);
+test('набор: 17 задач трёх уровней на трёх языках, решаются эталоном и через имена в обоих режимах, потери падают', () => {
+  assert.equal(MC.nnBank.length, 17);
   for (const L of LANGS) {
     const ps = G.bankProblems(L);
-    assert.equal(ps.length, 16, L);
+    assert.equal(ps.length, 17, L);
     assert.deepEqual([...new Set(ps.map((p) => p.level))].sort(), [1, 2, 3]);
     for (const p0 of ps) {
       assert.ok(p0.title && p0.story && p0.idea, p0.key);

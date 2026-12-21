@@ -41,6 +41,8 @@ test('варианты разбора: число шагов совпадает 
     assert.equal(d.eta, n.eta);
   }
   assert.equal(WK.variant('s20').count, 20);
+  assert.equal(WK.variant('s10').count, 10);
+  assert.equal(WK.VARIANTS[0].id, 's20', 'вариант по умолчанию — подробный');
 });
 
 test('числа разбора совпадают с движком Dense (прямой проход, δ, градиенты, новые веса, проверка)', () => {
@@ -77,7 +79,8 @@ test('числа разбора совпадают с движком Dense (пр
 });
 
 test('выкладки «как в тетради»: из округлённых чисел выходит то же, что точно, или у шага есть пометка «Округление»', () => {
-  const M = WK.model(WK.NET221);
+  for (const V of WK.VARIANTS) {
+  const M = WK.model(V.net);
   const n = M.n;
   const R = (k) => r4(M[k]);
   // [что, как считают в тетради из уже записанных (округлённых) чисел, точное значение]
@@ -107,18 +110,51 @@ test('выкладки «как в тетради»: из округлённых
   rows.push(['z1n', z1n, M.F2.z1], ['z2n', z2n, M.F2.z2], ['z3n', z3n, M.F2.z3], ['a3n', a3n, M.F2.a3], ['Ln', 0.5 * r4((a3n - n.y) ** 2), M.Ln]);
   assert.ok(Math.abs(F.L - M.Ln) < 1e-5);
   const flagged = new Set();
-  for (const V of WK.VARIANTS) V.steps.forEach((s) => (s.round || []).forEach((k) => flagged.add(k)));
+  V.steps.forEach((s) => (s.round || []).forEach((k) => flagged.add(k)));
   const drift = [];
+  const skip = V.skip || []; // строки выкладок, которых в варианте нет
   for (const [k, book, exact] of rows) {
+    if (skip.includes(k)) continue;
     const ok = WK.r4h(book) === r4(exact);
     if (!ok) drift.push(k);
   }
-  assert.deepEqual(drift.sort(), [...flagged].filter((k) => rows.some((r) => r[0] === k)).sort(), 'расхождения последнего знака без пометки или пометка без расхождения');
+  assert.deepEqual(drift.sort(), [...flagged].filter((k) => rows.some((r) => r[0] === k)).sort(), V.id + ': расхождения последнего знака без пометки или пометка без расхождения');
   for (const k of flagged) {
     const R0 = WK.ROUND[k];
     assert.ok(R0, 'нет описания пометки ' + k);
-    assert.notEqual(WK.r4h(R0.from(M)), r4(R0.exact(M)), k + ': пометка о расхождении, которого нет');
+    assert.ok(rows.some((r) => r[0] === k), V.id + ': пометка ' + k + ' не сверяется со строкой выкладок');
+    assert.notEqual(WK.r4h(R0.from(M)), r4(R0.exact(M)), V.id + ' ' + k + ': пометка о расхождении, которого нет');
+    for (const L of LANGS) assert.ok(R0.how[L], k + ' ' + L);
   }
+  }
+});
+
+test('вариант «сначала сам»: у каждого шага задание буквами без чисел решения, условие — в первом шаге', () => {
+  const self = WK.VARIANTS.filter((V) => V.self);
+  assert.ok(self.length >= 1);
+  for (const V of self) {
+    const M = WK.model(V.net);
+    for (const L of LANGS) {
+      const st = WK.build(V.id, L);
+      st.forEach((s) => {
+        assert.ok(s.task.length >= 1, V.id + ' ' + L + ' ' + s.n + ': нет задания');
+        // в задании нет дробных чисел — ответ не подсказан
+        assert.ok(!/\d(\{,\}|\.)\d/.test(s.task.join(' ')), V.id + ' ' + L + ' ' + s.n + ': число в задании');
+        assert.ok(s.tex.length >= 1);
+      });
+      assert.ok(st[0].given.length >= 1, 'условие в первом шаге');
+      assert.ok(st.slice(1).every((s) => !s.given.length));
+      // решение последнего шага сравнивает новую ошибку со старой
+      const last = st[st.length - 1].tex.join(' ');
+      assert.ok(last.includes(WK.numTex(M.Ln, 4, L)) && last.includes(WK.numTex(M.L, 4, L)), L);
+    }
+    // ответы шагов — числа движка: δ₃, градиенты, новые веса
+    const ru = WK.build(V.id, 'ru');
+    const all = ru.map((s) => s.tex.join(' ')).join(' ');
+    for (const v of [M.a1, M.a2, M.a3, M.L, M.d3, M.d1, M.g.v1, M.g.v2, M.g.w12, M.NW.v1, M.NW.w22, M.NW.b2, M.F2.a3, M.Ln]) assert.ok(all.includes(WK.numTex(v, 4, 'ru')), 'нет числа ' + v);
+  }
+  // у варианта без «сначала сам» заданий нет — решения видны сразу
+  assert.ok(WK.build('s20', 'ru').every((s) => !s.task.length && !s.given.length));
 });
 
 test('шаги на трёх языках: одна форма, числа по правилам языка, без пустых мест', () => {
@@ -137,8 +173,10 @@ test('шаги на трёх языках: одна форма, числа по 
         assert.equal(s.text.length, r.text.length, L + ' ' + s.n + ': абзацы');
         assert.equal(s.qa.length, r.qa.length, L + ' ' + s.n + ': вопросы');
         assert.equal(s.round.length, r.round.length, L + ' ' + s.n + ': пометки');
+        assert.equal(s.given.length, r.given.length, L + ' ' + s.n + ': условие');
+        assert.equal(s.task.length, r.task.length, L + ' ' + s.n + ': задание');
         s.qa.forEach((q, j) => assert.equal(q.a.length, r.qa[j].a.length, L + ' ' + s.n + ' вопрос ' + (j + 1)));
-        const all = JSON.stringify([s.title, s.tex, s.text, s.round, s.qa]);
+        const all = JSON.stringify([s.title, s.given, s.task, s.tex, s.text, s.round, s.qa]);
         assert.ok(!/undefined|NaN|null/.test(all), L + ' ' + s.n + ': пустое место');
         assert.ok(s.title.trim(), L + ' ' + s.n + ': заголовок');
         if (L !== 'ru') {
@@ -147,7 +185,7 @@ test('шаги на трёх языках: одна форма, числа по 
         }
         // ru/uz — десятичная запятая, en — точка
         if (L === 'en') assert.ok(!/\d\{,\}\d/.test(all), 'en ' + s.n + ': запятая');
-        else assert.ok(!/\d\.\d{2,}/.test(JSON.stringify([s.tex, s.text])), L + ' ' + s.n + ': точка в числе');
+        else assert.ok(!/\d\.\d{2,}/.test(JSON.stringify([s.given, s.task, s.tex, s.text])), L + ' ' + s.n + ': точка в числе');
         // $ в тексте парные
         [s.title, ...s.text, ...s.round, ...s.qa.flatMap((q) => [q.q, ...q.a.filter((a) => typeof a === 'string')])].forEach((t) =>
           assert.equal((t.match(/\$/g) || []).length % 2, 0, L + ' ' + s.n + ': непарный $ в «' + t.slice(0, 40) + '»'));
@@ -156,7 +194,7 @@ test('шаги на трёх языках: одна форма, числа по 
     // в последнем шаге — новая ошибка, в первом — условие
     const M = WK.model(V.net);
     assert.ok(ru[V.count - 1].tex.join(' ').includes(WK.numTex(M.Ln, 4, 'ru')));
-    assert.ok(ru[0].tex.join(' ').includes('y = 1'));
+    assert.ok(ru[0].given.concat(ru[0].tex).join(' ').includes('y = 1'));
   }
 });
 
@@ -200,13 +238,15 @@ test('тексты интерфейса и страницы трёх языко�
     assert.match(html, /<div id="nn-walk"><\/div>/, f);
     assert.match(html, /wbw\.js,(\.\.\/\.\.\/\.\.\/trainers\/neural-net\/)?walk\.js,/, f + ': скрипт walk.js');
     assert.match(html, /20/, f);
+    assert.match(html, /\b10\b/, f);
+    assert.ok(html.includes(WK.UI[L].show), f + ': название кнопки «' + WK.UI[L].show + '»');
   }
   // «Решать эту сеть»: задача набора открывается ссылкой #share=…
-  for (const L of LANGS) {
-    const p = G.bankProblems(L).find((x) => x.key === 'nn-sig-221-walk');
-    assert.ok(p, L);
+  for (const L of LANGS) for (const V of WK.VARIANTS) {
+    const p = G.bankProblems(L).find((x) => x.key === V.bank);
+    assert.ok(p, L + ' ' + V.bank);
     const d = G.decodeShare(G.encodeShare([p], 'train'), L);
     assert.equal(d.problems.length, 1);
-    assert.equal(d.problems[0].key, 'nn-sig-221-walk');
+    assert.equal(d.problems[0].key, V.bank);
   }
 });
