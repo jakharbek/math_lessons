@@ -17,6 +17,8 @@
   'use strict';
   const MC = root.MC || (root.MC = {});
   const R = String.raw;
+  /** Адаптеры других архитектур: p.kind → {ctxOf, mark, info, nameTex, kindOf} (рекуррентная сеть — trainers/rnn/quant.js). */
+  const ADAPT = {};
 
   /* ------------------------------------ тексты ------------------------------------ */
   const TXT = {
@@ -158,6 +160,7 @@
   /* ------------------------------------ разметка TeX ------------------------------------ */
   /** Контекст разметки: размеры сети и шаг обучения по умолчанию (величина без «(t)» — этого шага). */
   function ctxOf(p, t) {
+    if (ADAPT[p.kind]) return ADAPT[p.kind].ctxOf(p, t);
     const s = p.dense;
     return { t: t || 0, Ln: s.sizes.length - 1, n0: s.sizes[0], nL: s.sizes[s.sizes.length - 1], sizes: s.sizes };
   }
@@ -247,6 +250,7 @@
   /** Разметить величины в TeX: \htmlData{nn=ключ}{…}. */
   function mark(src, c) {
     if (!src || !c) return src || '';
+    if (c.ad) return c.ad.mark(src, c);
     LnOf.v = c.Ln;
     LnOf.t = c.t;
     let out = '';
@@ -341,6 +345,7 @@
   }
   /** Имя величины в TeX. */
   function nameTex(p, key) {
+    if (ADAPT[p.kind]) return ADAPT[p.kind].nameTex(p, key);
     const s = p.dense;
     const Ln = s.sizes.length - 1;
     const nL = s.sizes[Ln];
@@ -391,6 +396,7 @@
    * {key, name, kind, what, value, shape, step, from: [TeX], parts: [ключи], used: [ключи], concepts, notes: [текст]} или null.
    */
   function info(p, key0, lang, K) {
+    if (ADAPT[p.kind]) return ADAPT[p.kind].info(p, key0, lang, K);
     const key = canon(p, key0);
     const s = p.dense;
     const A = MC.nnArch.dense;
@@ -757,7 +763,7 @@
       s.setAttribute('tabindex', '0');
       s.setAttribute('role', 'button');
       s.classList.add('nn-sv');
-      try { s.setAttribute('aria-label', TX(ctx.lang).kind[(s.dataset.nn.split('.')[0])] || s.dataset.nn); } catch (e) { /* — */ }
+      try { s.setAttribute('aria-label', (ADAPT[ctx.p.kind] ? ADAPT[ctx.p.kind].kindOf(s.dataset.nn, ctx.lang) : TX(ctx.lang).kind[(s.dataset.nn.split('.')[0])]) || s.dataset.nn); } catch (e) { /* — */ }
     });
     if (el.__nnWired) { el.__nnCtx = ctx; return; }
     el.__nnWired = true;
@@ -952,5 +958,5 @@
     st.el.replaceChildren(head, hd, body, foot);
   }
 
-  MC.nnSym = { TXT, mark, ctxOf, info, nameTex, keysIn, tex, rich, open, renderInto, KTX };
+  MC.nnSym = { ADAPT, TXT, mark, ctxOf, info, nameTex, keysIn, tex, rich, open, renderInto, KTX };
 })(typeof window !== 'undefined' ? window : globalThis);

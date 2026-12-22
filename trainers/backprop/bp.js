@@ -1678,8 +1678,8 @@
       if (f.type !== 'num') continue;
       const q = D.byName[f.name];
       const t = texOfF(q, m);
-      // у ReLU и max формула — по выбранной ветви: подстановка выдала бы ответ («= 0»), поэтому только запись
-      const s = t && /\\max\(|\[\\,/.test(t) ? null : substTex(p, f, m, lang, names);
+      // у ReLU, max и min формула — по выбранной ветви: подстановка выдала бы ответ («= 0»), поэтому только запись
+      const s = t && /\\max\(|\\min|\[\\,/.test(t) ? null : substTex(p, f, m, lang, names);
       if (!t && !s) continue;
       // запись — само число (клетка без максимума, нулевой вклад): это уже ответ, а не подсказка
       if (/^[\s\d{},.()\\left\\right-]*$/.test(t || s)) continue;
@@ -2619,7 +2619,7 @@
         const D = data(p);
         const q = D.byName[f.name];
         const t = q ? texOfF(q, mode) : '';
-        const sub = t && /\\max\(|\[\\,/.test(t) ? null : substTex(p, f, mode, lang, names);
+        const sub = t && /\\max\(|\\min|\[\\,/.test(t) ? null : substTex(p, f, mode, lang, names);
         lines.push({ lhs: f.lhs, tex: t && t !== f.lhs ? t : '', sub: sub && sub !== t ? sub : '', value: opts.onlyDone && !done ? null : ntex(f.value, lang, p.kind === 'gradcheck' ? 6 : 4), key: f.key });
       }
       out.push({ key: s.key, n: k + 1, title: typeof s.title === 'function' ? s.title(S(lang)) : s.title || '', extra: !!s.extra, done, lines });

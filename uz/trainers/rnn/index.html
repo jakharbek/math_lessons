@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uz" data-trainer="rnn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: rekurrent tarmoq — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Rekurrent neyron tarmoq (RNN) trenajyori: vaqt bo‘ylab to‘g‘ri o‘tish, javob, yo‘qotish, vaqt bo‘ylab teskari o‘tish (BPTT), gradiyentni kesish, yangilash va tekshiruv. Sonlardagi yoyilgan tarmoq, 3D model, qadamma-qadam tahlil, har bir sonning to‘liq ochib berilishi va laboratoriya: tarmoq matningizda bevosita brauzerda o‘qiydi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/rnn/base.js,../../../trainers/rnn/rnn.js,../../../trainers/rnn/texts.js,../../../trainers/rnn/sheet.js,../../../trainers/rnn/bank.js,../../../trainers/rnn/rnntr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/rnn/quant.js,../../../trainers/rnn/views.js,../../../trainers/rnn/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/rnn/walk.js,../../../trainers/rnn/cells.js,../../../trainers/rnn/lab.js,../../../trainers/rnn/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Rekurrent tarmoq</h1>
+  <p class="dek rise">Rekurrent neyron tarmoq (RNN), ya’ni xotirali tarmoq trenajyori. Siz bitta o‘qitish qadamini to‘liq bosib o‘tasiz: vaqt bo‘ylab qadamma-qadam $\mathbf h_t = \varphi(U\mathbf x_t + W\mathbf h_{t-1} + \mathbf b)$ holat, javob va yo‘qotish, keyin vaqt bo‘ylab teskari o‘tish (BPTT) — oxirgi qadamdan birinchisiga, — umumiy vaznlar gradiyentlarini yig‘ish, kesish, yangilash va tekshiruv. Yoyilgan tarmoq sonlarda ko‘rinadi, istalgan kattalikni tahlil qilish mumkin, har bir sonni esa trenajyor tekshiradi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Darajani tanlang. So‘rov kursning AI ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin uni istaklar bilan to‘ldirish yoki butunlay qayta yozish mumkin. Kelgan har bir tarmoqni trenajyor o‘zi qayta hisoblaydi: o‘lchamlarni, ReLU sinishini, to‘lib ketishni, yo‘qotish kamayishini va AI javoblarini tekshiradi, shuning uchun xatoli masala sizgacha yetib kelmaydi. Pastda — «O‘z tarmog‘ingiz»: ketma-ketlik uzunligini, o‘lchamlarni, aktivatsiyani, kesish chegarasini va barcha sonlarni o‘zingiz berishingiz mumkin.</p>
+    <div id="rn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="rn-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Qo‘lda tahlil: daftarda bitta o‘qitish qadami</h2>
+    <p>Eng kichik rekurrent tarmoq: ikkita vaqt qadami, kirish va xotira — bittadan son. Kirishlar $x_1 = 1$, $x_2 = 0{,}5$, boshlang‘ich holat $h_0 = 0$, vaznlar $u = 0{,}5$, $w = 0{,}8$, $v = 1$, siljishlar nolga teng, to‘g‘ri javob $y = 1$ va qadam $\eta = 0{,}5$. O‘qitish qadami daftarda qanday yozilsa, shunday yozilgan: vaqt bo‘ylab oldinga, javob va xato, vaqt bo‘ylab orqaga, gradiyentlarni yig‘ish, yangilash va tekshiruv. «Orqaga» va «Keyingi» tugmalari (yoki ← →) bilan varaqlang, butun tahlilni ko‘rish uchun «Barcha qadamlar»ni oching, «Daftar uchun» ko‘rinishi esa faqat formulalar va yakuniy jadvalni qoldiradi. Trenajyorning har bir masalasida ham shunday tahlil bor — uning qadamlari ostida.</p>
+    <div id="rn-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: rekurrent tarmoqning bitta o‘qitish qadami</h2>
+    <p>Kirishga $\mathbf x_1, \dots, \mathbf x_T$ ketma-ketlik keladi. Tarmoq xotirasi — $\mathbf h_t$ holat; birinchi qadamdan oldin u $\mathbf h_0$ ga teng (odatda nolga).</p>
+    <p><strong>A. Vaqt bo‘ylab to‘g‘ri o‘tish.</strong> Har bir $t = 1, \dots, T$ qadamda bitta va o‘sha yacheyka qo‘llanadi:</p>
+    <div class="eq nonum">$$\mathbf z_t = U\mathbf x_t + W\mathbf h_{t-1} + \mathbf b, \qquad \mathbf h_t = \varphi(\mathbf z_t).$$</div>
+    <p>Javob — holat ustidagi chiziqli qatlam, oxirgi qadamdan keyin yoki har qadamda:</p>
+    <div class="eq nonum">$$\mathbf o_t = V\mathbf h_t + \mathbf c, \qquad \hat{\mathbf y}_t = \mathbf o_t,\ \ \sigma(\mathbf o_t)\ \text{ yoki }\ \operatorname{softmax}(\mathbf o_t).$$</div>
+    <p><strong>B. Xato.</strong> Javobi bor qadamlarning yo‘qotishlari qo‘shiladi: $L = \sum_t L_t$. «Chiziqli chiqish — kvadratik yo‘qotish», «sigmoida — binar kross-entropiya», «softmax — kross-entropiya» juftliklarida chiqish xatosi bir xil: $\boldsymbol\delta^{\circ}_t = \partial L/\partial\mathbf o_t = \hat{\mathbf y}_t - \mathbf y_t$. Kvadratik yo‘qotishli sigmoidada $\hat y(1 - \hat y)$ ko‘paytuvchi qo‘shiladi.</p>
+    <p><strong>C. Vaqt bo‘ylab teskari o‘tish</strong> (backpropagation through time, BPTT) — $t = T$ dan $t = 1$ ga. Holat yo‘qotishga ikki yo‘l bilan ta’sir qiladi: o‘z qadamining javobi orqali va keyingi holat orqali,</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial\mathbf h_t} = V^{\mathsf T}\boldsymbol\delta^{\circ}_t + W^{\mathsf T}\boldsymbol\delta_{t+1}, \qquad \boldsymbol\delta_t = \frac{\partial L}{\partial\mathbf z_t} = \frac{\partial L}{\partial\mathbf h_t}\odot\varphi'(\mathbf z_t).$$</div>
+    <p>Qadamda javob bo‘lmasa, birinchi qo‘shiluvchi yo‘q; oxirgi qadamda ikkinchisi yo‘q. Parametrlar barcha qadamlar uchun umumiy, shuning uchun ularning gradiyentlari — vaqt bo‘yicha yig‘indilar:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial U} = \sum_{t=1}^{T}\boldsymbol\delta_t\,\mathbf x_t^{\mathsf T}, \qquad \frac{\partial L}{\partial W} = \sum_{t=1}^{T}\boldsymbol\delta_t\,\mathbf h_{t-1}^{\mathsf T}, \qquad \frac{\partial L}{\partial\mathbf b} = \sum_{t=1}^{T}\boldsymbol\delta_t, \qquad \frac{\partial L}{\partial V} = \sum_t\boldsymbol\delta^{\circ}_t\,\mathbf h_t^{\mathsf T}, \qquad \frac{\partial L}{\partial\mathbf c} = \sum_t\boldsymbol\delta^{\circ}_t.$$</div>
+    <p><strong>So‘nish va portlash.</strong> Javob bitta, oxirida bo‘lsa, $T$-qadamdan $t$-qadamga yo‘lda xato $T - t$ marta ko‘paytiriladi. Bitta sondan iborat holatda</p>
+    <div class="eq nonum">$$\delta_t = \delta_T\prod_{k=t}^{T-1} w\,\varphi'(z_k).$$</div>
+    <p>Agar $|w\,\varphi'| &lt; 1$ bo‘lsa, ko‘paytma tez nolga intiladi — tarmoq uzoq o‘tmishdan o‘rganmaydi; birdan katta bo‘lsa — o‘sadi. Portlashdan <strong>norma bo‘yicha kesish</strong> yordam beradi: $\kappa = \min\bigl(1,\ \tau/\|\nabla L\|\bigr)$, va barcha gradiyentlar $\kappa$ ga ko‘paytiriladi. So‘nishdan — darvozali yacheykalar, LSTM va GRU.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Aktivatsiya</th><th>$\varphi(z)$</th><th>$h$ orqali $\varphi'(z)$</th><th>Xotira bilan nima bo‘ladi</th></tr></thead>
+        <tbody>
+          <tr><td>$\tanh$</td><td>$-1$ dan $1$ gacha</td><td>$1 - h^2$, ko‘pi bilan $1$</td><td>standart tanlov: holat chegaralangan, gradiyent so‘nadi</td></tr>
+          <tr><td>Sigmoida</td><td>$0$ dan $1$ gacha</td><td>$h(1 - h)$, ko‘pi bilan $\tfrac14$</td><td>gradiyent yanada tezroq so‘nadi; LSTM va GRU da sigmoida — darvoza</td></tr>
+          <tr><td>ReLU</td><td>$\max(0, z)$</td><td>$z &gt; 0$ da $1$, aks holda $0$</td><td>$w = 1$ da so‘nish yo‘q, lekin holat cheksiz o‘sishi mumkin</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. Yangilash</strong> — barcha parametrlar birdaniga, siljitish o‘z ishorasi bilan: $\theta + \bigl(-\eta\,\kappa\,\partial L/\partial\theta\bigr)$; kesishsiz $\kappa = 1$.</p>
+    <p><strong>E. Tekshiruv</strong> — o‘sha ketma-ketlik yangi parametrlar bilan yana bir marta (yaxlitlashsiz): yo‘qotish kamayishi kerak.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Shpargalka: yoyilgan tarmoqda nimani nima bo‘yicha differensiallash</h2>
+    <p>$\dfrac{\partial T}{\partial B}$ hosila bitta savolga javob beradi: <em>ostki</em> $B$ kattalikni biroz siljitsak, $B$ dan boshqa barcha berilganlarni joyida qoldirsak, <em>ustki</em> $T$ kattalik qanchaga siljiydi. Umumiy qoidalar — <a href="../../articles/what-by-what/index.html">«Nimani nima bo‘yicha differensiallash»</a> maqolasida; bu yerda — xuddi shu vaqt bo‘ylab yoyilgan tarmoq uchun.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Savol</th><th>Rekurrent tarmoq uchun javob</th></tr></thead>
+        <tbody>
+          <tr><td>Qanday kattaliklar bor</td><td>Ma’lumotlar — $x_t$ kirishlar, $h_0$ boshlang‘ich holat, $y_t$ to‘g‘ri javoblar; parametrlar — $u$, $w$, $b$, $v$, $c$; oraliq — $z_t$, $h_t$, $o_t$, $\hat y_t$; natija — $L$ yo‘qotish.</td></tr>
+          <tr><td>Strelkalar qayerdan</td><td>Formulalardan: $z_t = u x_t + w h_{t-1} + b$ formulasi $u, x_t, w, h_{t-1}, b \to z_t$ strelkalarini beradi. $u$, $w$, $b$ dan strelkalar <em>barcha</em> $z_1, \dots, z_T$ ga boradi: parametr bitta.</td></tr>
+          <tr><td>Mahalliy hosilalar</td><td>$\dfrac{\partial z_t}{\partial w} = h_{t-1}$, $\;\dfrac{\partial z_t}{\partial u} = x_t$, $\;\dfrac{\partial z_t}{\partial h_{t-1}} = w$, $\;\dfrac{\partial h_t}{\partial z_t} = \varphi'(z_t)$.</td></tr>
+          <tr><td>Nega vaqt bo‘yicha yig‘indi</td><td>$w$ dan $L$ ga har bir $t$ qadam orqali yo‘llar boradi. Yo‘llar bo‘yicha hosilalar qo‘shiladi: $\dfrac{\partial L}{\partial w} = \sum_t \delta_t\,h_{t-1}$.</td></tr>
+          <tr><td>Yo‘l qachon yo‘q</td><td>O‘tmish kelajakka bog‘liq emas: $\partial h_1/\partial x_2 = 0$. Ustkida parametr yoki ma’lumot tursa ham $0$: ular hech narsaga bog‘liq emas.</td></tr>
+          <tr><td>O‘tmish qancha uzoqdan ko‘rinadi</td><td>$\dfrac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} w\,\varphi'(z_k)$ — yo‘l qancha uzun bo‘lsa, ko‘paytuvchilar shuncha ko‘p.</td></tr>
+          <tr><td>Yig‘ilgan hosilalar — masala qadamlari</td><td>$\bar z_t = \delta_t$, $\;\bar h_t = \partial L/\partial h_t$, $\;\bar w = \sum_t\delta_t h_{t-1}$. Teskari o‘tish ularni strelkalarga qarshi, oxirgi qadamdan birinchisiga hisoblaydi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Misol: ikkita vaqt qadami, xotirada bitta son, chiziqli chiqish, kvadratik yo‘qotish. $w$ dan $L$ gacha ikki yo‘l bor: $w \to z_2 \to h_2 \to \hat y \to L$ va $w \to z_1 \to h_1 \to z_2 \to h_2 \to \hat y \to L$, shuning uchun</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial w} = \underbrace{(\hat y - y)\,v\,\varphi'(z_2)}_{\delta_2}\,h_1 + \underbrace{(\hat y - y)\,v\,\varphi'(z_2)\,w\,\varphi'(z_1)}_{\delta_1}\,h_0.$$</div>
+    <p>Masala kartochkasida buni qadamlar ostidagi «Nimani nima bo‘yicha» bloki ko‘rsatadi: tarmog‘ingiz kattaliklari sxemasi, istalgan ustki va ostki kattalik, yo‘llar va ularning hissalari, siljitish bilan tekshiruv va qadamma-qadam teskari o‘tish. Siz hali yechmagan qadamlar sonlari u yerda yashirilgan.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. Javob aniq yoki siz yozgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda esa trenajyor sizning yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustidagi «Javob uchun nomlar» qatorida ko‘rinadi. Harfdan keyingi son — vaqt qadami, «_» dan keyingisi — vektordagi o‘rin: kirish <code>x2</code> (ikkita kirishning ikkinchisi — <code>x2_2</code>), holat <code>h1</code>, yig‘indi <code>z2</code>, xato <code>d2</code>. Vaznlar — <code>u</code>, <code>w</code>, <code>v</code> (matritsa elementlari — <code>w_12</code>), siljishlar <code>b</code>, <code>c</code>, javob <code>yh</code>, yo‘qotish <code>L</code>, chiqish xatosi <code>dO</code>, gradiyent normasi <code>gn</code>, kesish ko‘paytuvchisi <code>kc</code>; gradiyent — nom oldidagi <code>g</code> harfi: <code>gw</code>, <code>gu</code>, <code>gh1</code>. Keyingi o‘qitish qadamining kattaliklari — oxirida uning raqami bilan: bitta sonli vaznda <code>w_1</code>, matritsa elementida <code>w_12_1</code>. <code>u*x2 + w*h1 + b</code> yoki <code>w + (-eta*gw)</code> deb yozing — trenajyor sonlarni qo‘yadi, qo‘yilishini ko‘rsatadi va natijani tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Trenajyor qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Arxitektura — oddiy rekurrent yacheyka (Elman tarmog‘i) va chiqish qatlami:</strong> ikkitadan to‘rttagacha vaqt qadami, kirish, holat va javob — bittadan uchtagacha son, $\tanh$, sigmoida yoki ReLU aktivatsiya, oxirgi qadamdan keyin yoki har qadamda javob, chiziqli, sigmoida yoki softmax chiqish, boshlang‘ich holat va gradiyentni kesish chegarasi.</li>
+      <li><strong>Qadamlar — darslikdagidek:</strong> A — har bir vaqt qadamida yacheyka, javob va yo‘qotish; B — chiqish xatosi; C — chiqish qatlami gradiyentlari, vaqt bo‘ylab orqaga yo‘l, $U$, $W$, $\mathbf b$ gradiyentlarini yig‘ish va kesish; D — yangilash; E — yangi parametrlar bilan to‘g‘ri o‘tish. «Batafsil» rejimida oraliq sonlarni ham topasiz: aktivatsiya hosilasi va har bir vaqt qadamining hissasi.</li>
+      <li><strong>Rasm — sonlardagi yoyilgan tarmoq:</strong> umumiy parametrlar alohida, yonida har bir vaqt qadami uchun ustun; «To‘g‘ri o‘tish», «Teskari o‘tish», «Yangilash», «Tekshiruv» yorliqlari. Ustun ostidagi chiziqcha xatoning qancha qismi shu qadamga yetganini ko‘rsatadi. Rasmda faqat siz hisoblagan narsa bor, qolgani — «?».</li>
+      <li><strong>Vaqt bo‘ylab yurish:</strong> ← ▶ → tugmalari vaqt qadamlari bo‘ylab olib boradi: oldinga — holat ortidan, orqaga — xato ortidan.</li>
+      <li><strong>Istalgan kattalikning tahlili:</strong> katakni bosing — u bilan bog‘liq hamma narsa yonadi, pastda esa masala sonlari bilan formula ochiladi. Formulalar ichidagi kattaliklar ham bosiladi: $L$ ni, keyin $\hat y$ ni, keyin $h_3$ ni oching — kirishlargacha.</li>
+      <li><strong>3D model:</strong> fazoda yoyilgan tarmoq, vaqt o‘ngga, qatlamlar yuqoriga ketadi. Aylantiring, yaqinlashtiring, o‘tmishdan kelgan yo‘lini ko‘rish uchun kattalikni tanlang va vaqt bo‘ylab yurishni ishga tushiring.</li>
+      <li><strong>Qadamma-qadam tahlil, to‘liq ochib berish va «Nimani nima bo‘yicha»</strong> — har bir masala qadamlari ostida: daftar yozuvi, sonlar qo‘yilgan A–E varaq va yoyilgan tarmoqning istalgan hosilasi yo‘llari bilan. Yechilmagan qadamlarning bandlari yopiq: ochish mumkin, lekin qadam ko‘rib olingan bo‘ladi. Har bir satrda — hisob-kitoblar va matematik baza tushunchalari bilan «Batafsil».</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa trenajyor hisoblaydi:</strong> u to‘g‘ri va teskari o‘tishni o‘zi bajaradi va AI javoblarini solishtiradi. «O‘z tarmog‘ingiz» — arxitektura va sonlar sizniki (tayyor xotira bor: so‘nadi, saqlaydi, portlaydi, burish), tekshiruv o‘sha.</li>
+      <li><strong>Tipik xatolar taniladi:</strong> xotira unutilgan, boshqa holat olingan, umumiy vazn gradiyenti yig‘indi o‘rniga bitta qadamdan olingan, keyingi holat orqali yo‘l unutilgan, aktivatsiya hosilasi unutilgan, $W$ transponirlanmagan, gradiyent kesilmagan, qadam gradiyentga qarshi emas, u bo‘ylab. Maslahatlar — ortib boruvchi, har bir maydonda — ma’lumotnoma, ustozga savol va faqat shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi. Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI serversiz</strong> uch darajali 16 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi: xotirada bitta son bo‘lgan ikkita vaqt qadamidan harflar bo‘yicha softmax, gradiyentni kesish va ikki o‘qitish qadamigacha.</li>
+      <li><strong>RNN testi</strong> sahifa oxirida — laboratoriya: tarmoq matningizda o‘qiydi va uni davom ettiradi, har bir xotira yacheykasi nimani saqlashi ko‘rinadi; o‘z ketma-ketligingiz masala tarmog‘i orqali; gradiyent so‘nishi va portlashi; RNN, GRU va LSTM ning xotirali masaladagi musobaqasi. Matn brauzerdan chiqmaydi.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+
+  <section id="rnn-test">
+    <h2>RNN testi: tarmoq qanday eslaydi</h2>
+    <p>Bu yerda rekurrent tarmoq chinakamiga ishlaydi: ketma-ketlikni o‘qiydi, o‘rganadi va unutadi. Laboratoriya to‘rt qismdan iborat. <strong>Matnda o‘qitish</strong> — tarmoq matningizning keyingi harfini topishni o‘rganadi va uni o‘zi davom ettiradi. <strong>O‘z ketma-ketligingiz</strong> — sonlar yacheykadan o‘tadi va har bir kirishdan oxirgi holatda qancha qolgani ko‘rinadi. <strong>So‘nish va portlash</strong> — RNN, GRU va LSTM da o‘tmishga yo‘lda gradiyent qanday o‘zgaradi. <strong>Kim uzoqroq eslaydi</strong> — uchta yacheyka bitta xotirali masalani musobaqalashib o‘rganadi.</p>
+    <p>Barcha hisoblar brauzerda bajariladi, tasodifiy sonlar generatori urug‘li, shuning uchun tajribani takrorlash mumkin. Masala kartochkasidagi «RNN testi» tugmasi shu masala yacheykasini bu yerga olib keladi.</p>
+    <div id="rn-test"></div>
+  </section>
+</main>
+</body>
+</html>

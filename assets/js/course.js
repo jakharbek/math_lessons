@@ -2028,6 +2028,15 @@
         uz: 'Svyortkali tarmoq (CNN) kirishdan tekshiruvgacha: svyortka, aktivatsiya, puling, tekislash, chiqish qatlami, yadrolar va kirishgacha teskari o‘tish, yangilash. Sonlardagi belgi xaritalari, harakatlanuvchi svyortka oynasi, istalgan katak tahlili va to‘liq ochib berish; o‘z tarmog‘ingizni tuzish mumkin.',
       },
     },
+    {
+      id: 'rnn', folder: 'rnn', lesson: '8.3', also: ['8.1'], mark: '↻',
+      title: { ru: 'Тренажёр: рекуррентная сеть', en: 'Practice: a recurrent network', uz: 'Mashq: rekurrent tarmoq' },
+      summary: {
+        ru: 'Рекуррентная сеть (RNN) от входа до проверки: состояние по шагам времени, ответ, потери, обратный проход во времени (BPTT), сбор градиентов общих весов, обрезка и обновление. Развёрнутая сеть в числах и в 3D, разбор любой величины, полная расшифровка и лаборатория, где сеть обучается на вашем тексте.',
+        en: 'A recurrent network (RNN) from the input to the check: the state over time steps, the answer, the loss, backpropagation through time (BPTT), gradients of the shared weights, clipping and the update. The unrolled network in numbers and in 3D, a breakdown of any quantity, the full decoding and a lab where the network trains on your own text.',
+        uz: 'Rekurrent tarmoq (RNN) kirishdan tekshiruvgacha: vaqt qadamlari bo‘yicha holat, javob, yo‘qotish, vaqt bo‘ylab teskari o‘tish (BPTT), umumiy vaznlar gradiyentlari, qirqish va yangilash. Yoyilgan tarmoq sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va tarmoq sizning matningizda o‘qiydigan laboratoriya.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),
