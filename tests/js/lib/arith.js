@@ -1,4 +1,4 @@
-// Помощник тестов тренажёров: арифметика TeX-строк (nntrainer.test.js, rnntrainer.test.js).
+// Помощник тестов тренажёров: арифметика TeX-строк (nntrainer.test.js, rnntrainer.test.js, transformertrainer.test.js).
 'use strict';
 
 /** Арифметика TeX-строки: «a = b = c» — соседние части, которые считаются числом, должны совпасть. */
@@ -15,11 +15,12 @@ function arith(tex) {
       if (e1 < 0 || e2 < 0) return null;
       s = s.slice(0, m.index) + '((' + s.slice(i + 1, e1) + ')/(' + s.slice(e1 + 2, e2) + '))' + s.slice(e2 + 1);
     }
+    for (let g = 0; g < 10 && /\\sqrt\{/.test(s); g++) { const i = s.indexOf('\\sqrt{'); const e = brace(s, i + 5); s = s.slice(0, i) + 'Math.sqrt(' + s.slice(i + 6, e) + ')' + s.slice(e + 1); }
     s = s.replace(/(\d)\s*\\cdot\s*10\^\{(-?\d+)\}/g, '$1e$2');
     for (let g = 0; g < 10 && /e\^\{/.test(s); g++) { const i = s.indexOf('e^{'); const e = brace(s, i + 2); s = s.slice(0, i) + 'Math.exp(' + s.slice(i + 3, e) + ')' + s.slice(e + 1); }
     for (let g = 0; g < 10 && /\^\{/.test(s); g++) { const i = s.indexOf('^{'); const e = brace(s, i + 1); s = s.slice(0, i) + '**(' + s.slice(i + 2, e) + ')' + s.slice(e + 1); }
     s = s.replace(/\\cdot/g, '*').replace(/\\max/g, 'Math.max').replace(/\\sigma/g, 'SIG').replace(/\\tanh/g, 'Math.tanh').replace(/\\ln/g, 'Math.log').replace(/Math\.log\s+([\d.]+)/g, 'Math.log($1)').trim();
-    if (!s || !/\d/.test(s) || /[a-zA-Z\\]/.test(s.replace(/Math\.(exp|max|tanh|log)|SIG|e-?\d/g, ''))) return null;
+    if (!s || !/\d/.test(s) || /[a-zA-Z\\]/.test(s.replace(/Math\.(exp|sqrt|max|tanh|log)|SIG|e-?\d/g, ''))) return null;
     try { const v = Function('SIG', 'return (' + s + ')')((x) => 1 / (1 + Math.exp(-x))); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
   };
   if (!tex || /bmatrix|\\to|:\\/.test(tex)) return { checked: 0, bad: null };
