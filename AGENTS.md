@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -75,7 +75,7 @@
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
-│                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Своя сеть», страницы (cnntrainer.test.js)
+│                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Тест CNN» (свёртка = движок, ядра, поле зрения, разбор клетки, пояснения), «Своя сеть», страницы (cnntrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -802,6 +802,20 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   рецептивное поле (`overview`). Тест: суммы разборов = движок (z, δ, ∂L/∂k, o, ∂L/∂w, ∂L/∂h, ∂L/∂x) на всём наборе, без решённых шагов
   результатов нет, вся сеть в кадре в обоих видах, путь z — ровно окно; стрелка между каждой парой соседних слоёв по ходу сети (в обратном
   проходе — против) с подписью на трёх языках, пол под картами, место каждой клетки, окно шага свёртки — ровно пиксели под ядром, гистограмма.
+* **«Тест CNN»** `imgtest.js` (`MC.cnnTest`; страницы подключают после `net3d.js`) — раздел `#cnn-test` в конце страницы (`<div id="cn-test">`,
+  монтируется сам по `pageready`): своё изображение через слои сети. Чистая часть работает в Node: образцы `SAMPLES` (128 px, `sample`),
+  `fromImage(img, H, W, gray | rgb | rg, inv)` — середина изображения, среднее по пикселям; `conv` / `act` / `pool` — те же клетки и тот же
+  порядок сложения, что в `MC.nnArch.cnn.forward` (z совпадает точно); `classicSpec(pref, C)` — ядра `KER` (края Собеля, диагонали, контур,
+  размытие, резкость, тиснение, тождественное, своё) и второй слой `L2` (срезы по ролям карт слоя 1: «Все признаки», «Оба края рядом» с
+  порогом `CORNER_B`, «Вертикальные − горизонтальные»); `taskSpec(p)` — ядра, сдвиги, шаг, отступ, активация и пулинг открытой задачи
+  (яркость → диапазон её входов); `run` — стадии input → conv → act → pool (по слоям) → gap со статистикой, полем зрения `rf`, параметрами и
+  умножениями; `regionBack` — участок клетки на картах выше; `cellChain` — окно ⊙ ядро = произведения, сумма + b, φ, окно пулинга;
+  `explain` / `rfText` / `diff` — пояснения и «Что изменилось» из чисел изображения (`TXT` на трёх языках); `taskPass` — сеть задачи целиком
+  (движок) на изображении, уменьшенном до её входа. Интерфейс: образцы, файл, перетаскивание, вставка Ctrl+V, рисование; размер 32–128,
+  серый / цвет, инверсия; карты на canvas (цвет — знак или яркость, шкала карты или слоя, перерисовка по `themechange`); наведение или
+  нажатие — разбор клетки справа (до 1000 px — нижняя шторка) с входом и рамкой поля зрения, рамки на картах выше; «Как ядро скользит» —
+  окно за окном (`requestAnimationFrame`, скорость, шаг); таблица слоёв; «Что увидела сеть» — средние карт. Карточка задачи получает кнопку
+  `cardLink` (не в контрольной): `useProblem(p)` включает «из задачи» и прокручивает к разделу. Настройки — `mc:cnn-test`.
 * **«Своя сеть»** `custom.js` (`MC.cnnCustom`): устройство, готовые ядра `PRESETS`, «Случайные числа» — `randomGood` (до 80 попыток, пока
   `validate` не примет); настройка `MC.trainerConf` (`host: 'cn'`, `store: 'cnn-trainer'`).
 * Общее ядро `bp.js`: значения полей выше в «Именах для ответа» считаются `evalIn` по уже собранному контексту, `carried` строит контекст

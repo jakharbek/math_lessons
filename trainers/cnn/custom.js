@@ -328,7 +328,12 @@
     ui: UI,
     // под шагами: 3D-модель сети (MC.cnn3D) и лист «Полная расшифровка» (MC.nnSheet) с рисунком свёрточной сети
     cardExtra: (p, ctx) => {
-      const parts = [MC.cnn3D && MC.cnn3D.mount(p, ctx), MC.nnSheet && MC.nnSheet.mount(p, Object.assign({}, ctx, { views: MC.cnnViews }))].filter(Boolean);
+      // 3D-модель, ссылка «Тест CNN» (ядра задачи на своём изображении), полная расшифровка
+      const parts = [
+        MC.cnn3D && MC.cnn3D.mount(p, ctx),
+        MC.cnnTest && MC.cnnTest.cardLink(p, ctx),
+        MC.nnSheet && MC.nnSheet.mount(p, Object.assign({}, ctx, { views: MC.cnnViews })),
+      ].filter(Boolean);
       if (parts.length < 2) return parts[0] || null;
       return {
         el: MC.h('div', { class: 'nn-extra' }, parts.map((x) => x.el)),
