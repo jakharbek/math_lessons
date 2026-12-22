@@ -1,6 +1,7 @@
 // Тесты тренажёра «Свёрточная сеть» (trainers/cnn): движок против центральной разности (ядра, сдвиги, веса выхода, вход),
 // размер карты, встроенный набор на трёх языках (решается эталоном и записью через имена в обоих режимах, потери падают),
 // типичные ошибки узнаются, лист «Полная расшифровка» A–E, рисунок (фазы, связи клеток, разбор каждой клетки),
+// 3D-модель сети (разборы клеток сходятся с движком, числа нерешённых шагов скрыты, путь клетки до входа),
 // задачи от ИИ и «Своя сеть», программа курса и страницы трёх языков.
 // node --test "tests/js/*.test.js"
 'use strict';
@@ -11,11 +12,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js',
-  'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
+  'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/net3d.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.cnnTrainer._pure;
 const A = MC.nnArch.cnn;
 const V = MC.cnnViews;
+const D3 = MC.cnn3D;
 const LANGS = ['ru', 'en', 'uz'];
 const CYR = /[а-яё]/i;
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -238,6 +240,102 @@ test('рисунок: фазы и шаги ленты, связи клеток, 
   }
 });
 
+test('3D-модель: слои и места в пространстве, разбор клетки сходится с движком, числа нерешённых шагов скрыты', () => {
+  const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  const sumT = (det) => det.terms.reduce((a, x) => a + x.v, 0);
+  const finite = (lay) => Object.values(lay.slices).every((sl) => [sl.x, sl.y, sl.z].every(Number.isFinite));
+  for (const p0 of G.bankProblems('ru')) {
+    const p = fresh(p0);
+    const s = p.cnn;
+    const d = A.dims(s);
+    const U = Math.max(1, G.updatesOf(p));
+    for (let t = 0; t < U; t++) {
+      const r = A.runOf(s, t + 1)[t];
+      // разбор: Σ произведений (+ сдвиг) = число движка
+      for (let f = 0; f < d.F; f++) for (let i = 0; i < d.Ho; i++) for (let j = 0; j < d.Wo; j++) {
+        assert.ok(close(sumT(D3.detail(p, t, 'fw', { g: 'z', f, i, j }, 'ru')) + r.net.b[f], r.fw.z[f][i][j]), p.key + ': z');
+        assert.ok(close(sumT(D3.detail(p, t, 'bw', { g: 'z', f, i, j }, 'ru')), r.bw.dz[f][i][j]), p.key + ': δ');
+      }
+      for (let f = 0; f < d.F; f++) for (let c = 0; c < d.C; c++) for (let u = 0; u < d.k; u++) for (let v = 0; v < d.k; v++) {
+        assert.ok(close(sumT(D3.detail(p, t, 'bw', { g: 'k', f, c, u, v }, 'ru')), r.bw.gK[f][c][u][v]), p.key + ': ∂L/∂k');
+      }
+      for (let i = 0; i < d.nO; i++) {
+        assert.ok(close(sumT(D3.detail(p, t, 'fw', { g: 'o', i }, 'ru')) + r.net.c[i], r.fw.o[i]), p.key + ': o');
+        for (let k = 0; k < d.flat; k++) assert.ok(close(sumT(D3.detail(p, t, 'bw', { g: 'w', i, k }, 'ru')), r.bw.gW[i][k]), p.key + ': ∂L/∂w');
+      }
+      for (let k = 0; k < d.flat; k++) assert.ok(close(sumT(D3.detail(p, t, 'bw', { g: 'h', k }, 'ru')), r.bw.gh[k]), p.key + ': ∂L/∂h');
+      if (s.gx) for (let c = 0; c < d.C; c++) for (let i = 0; i < d.H; i++) for (let j = 0; j < d.Wd; j++) {
+        const det = D3.detail(p, t, 'bw', { g: 'x', c, i, j }, 'ru');
+        assert.ok(close(det ? sumT(det) : 0, r.bw.gX[c][i][j]), p.key + ': ∂L/∂x');
+      }
+      for (const ph of V.PHASES) {
+        const M = D3.model(p, t, ph, () => true, 'ru');
+        assert.ok(M.layers.length >= (ph === 'up' ? 3 : 7), p.key + ' ' + ph);
+        for (const vert of [false, true]) {
+          const lay = D3.layout(M, {}, null, vert);
+          assert.ok(finite(lay), p.key + ' ' + ph);
+          const cam = D3.overviewCam(lay, vert ? 300 : 720, 520);
+          assert.ok([cam.tx, cam.ty, cam.tz, cam.dist].every(Number.isFinite) && cam.dist > 0, p.key + ' ' + ph);
+          // в кадре вся сеть: каждый угол каждого среза перед камерой и внутри рамки
+          const P = D3.projector(cam, vert ? 300 : 720, 520);
+          for (const q0 of D3.cornersOf(lay)) {
+            const q = P(q0);
+            assert.ok(q.z > 0 && q.x >= 0 && q.x <= (vert ? 300 : 720) && q.y >= 0 && q.y <= 520, p.key + ' ' + ph + ': за кадром');
+          }
+          // «Проход по слоям»: каждая клетка шага есть на сцене
+          for (const stg of D3.passStages(p, t, ph, 'ru')) for (const id of stg.ids) {
+            const sid = D3.slot(id, d)[0];
+            assert.ok(lay.slices[sid], p.key + ' ' + ph + ' ' + stg.key + ': ' + id);
+          }
+        }
+        // разбор каждой клетки: пока шаги не решены, результаты и произведения скрыты
+        for (const Ly of M.layers) for (const sl of Ly.slices) for (const row of sl.cells) for (const c of row) {
+          if (!c.q) continue;
+          const none = D3.detail(p, t, ph, c.q, 'ru', () => false);
+          if (!none) continue;
+          const where = p.key + ' ' + ph + ' ' + c.id;
+          for (const rw of none.rows) for (const it of rw) if (it.grid) for (const rr of it.grid.m) for (const cc of rr) assert.ok(!(cc.res && cc.show), where + ': ' + cc.name);
+          assert.ok(none.terms.every((x) => !x.show), where);
+          assert.ok(finite(D3.layout(M, {}, D3.detail(p, t, ph, c.q, 'ru'), true)), where);
+        }
+        // без решённых шагов на сцене нет чисел шагов ленты (кроме входа, ответа y и стартовых параметров)
+        const M0 = D3.model(p, t, ph, () => false, 'ru');
+        for (const Ly of M0.layers) if (Ly.key0 && !Ly.dim) assert.ok(!Ly.show, p.key + ' ' + ph + ' ' + Ly.key);
+      }
+    }
+    // путь клетки свёртки: назад — ровно пиксели её окна, вперёд — до потерь
+    for (let f = 0; f < d.F; f++) for (let i = 0; i < d.Ho; i++) for (let j = 0; j < d.Wo; j++) {
+      const ch = D3.chain(p, { g: 'z', f, i, j });
+      const xs = new Set((ch.back.find((l) => l.layer === 'x') || { ids: [] }).ids.filter((x) => x.startsWith('x:')));
+      const want = new Set();
+      for (let c = 0; c < d.C; c++) for (let u = 0; u < d.k; u++) for (let v = 0; v < d.k; v++) {
+        const x = A.cell(d, i, j, u, v);
+        if (x) want.add(['x', c, x[0], x[1]].join(':'));
+      }
+      assert.deepEqual([...xs].sort(), [...want].sort(), p.key + ': окно z');
+      assert.ok(ch.all.has('L') && ch.params.has('b:' + f), p.key + ': путь z');
+    }
+    // рецептивное поле последней карты и число параметров
+    const ov = D3.overview(p, 'ru');
+    assert.equal(ov.total, d.F * d.C * d.k * d.k + d.F + d.nO * d.flat + d.nO, p.key);
+    assert.ok(ov.rf[0] >= Math.min(d.k, d.H) - d.pad && ov.rf[0] <= d.H && ov.rf[1] >= Math.min(d.k, d.Wd) - d.pad && ov.rf[1] <= d.Wd, p.key + ': рецептивное поле');
+  }
+  // имена клеток без TeX
+  assert.equal(D3.plain('\\frac{\\partial L}{\\partial x_{12}}'), '∂L/∂x₁₂');
+  assert.equal(D3.plain('\\delta^{\\circ}_{1}'), 'δ°₁');
+  assert.equal(D3.plain('k^{(1)}_{11}'), 'k⁽¹⁾₁₁');
+  // тексты: одни ключи на трёх языках, в en и uz нет кириллицы
+  const flat = (o, pre = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? flat(v, pre + k + '.') : [[pre + k, v]]));
+  const keys = (L) => flat(D3.TXT[L]).map(([k]) => k).sort();
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(keys(L), keys('ru'), L);
+    for (const [k, v] of flat(D3.TXT[L])) {
+      const txt = typeof v === 'function' ? String(v(1, 2, 3, 4)) : Array.isArray(v) ? v.join(' ') : String(v);
+      assert.doesNotMatch(txt, CYR, L + ' ' + k);
+    }
+  }
+});
+
 test('задачи от ИИ и «Своя сеть»: схема, проверка, отказ от неподходящей сети', () => {
   const good = clone(MC.cnnBank[0]);
   assert.ok(G.validate(good, 'ru').ok);
@@ -293,7 +391,7 @@ test('страницы, программа курса и тексты интер
     assert.ok(html.includes(' ' + MC.cnnBank.length + ' '), f + ': число задач набора');
     assert.match(html, /<div id="cn-order"><\/div>/);
     assert.match(html, /<div id="cn-solve"><\/div>/);
-    assert.match(html, /cnn\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?bank\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?cnntr\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?views\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)neural-net\/sheet\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?custom\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)backprop\/app\.js"/, f);
+    assert.match(html, /cnn\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?bank\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?cnntr\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?views\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?net3d\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)neural-net\/sheet\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?custom\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)backprop\/app\.js"/, f);
     if (L !== 'ru') assert.ok(!CYR.test(html), L + ': кириллица');
   }
   // имена из раздела «Как вводить ответ» — настоящие имена задач набора

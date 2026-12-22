@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -75,7 +75,7 @@
 │                               #   тренажёр «Градиентный спуск»: методы, набор задач, проверка ответов, рисунок (gdtrainer.test.js),
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
-│                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, «Своя сеть», страницы (cnntrainer.test.js)
+│                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Своя сеть», страницы (cnntrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -775,6 +775,20 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   фазы `fw | bw | up | re` (в `bw` тот же порядок, стрелки ←), цвет клетки — знак и величина (`--a`), нерешённое — «?»; победители max-пулинга
   отмечены, только когда пулинг решён. Щелчок по клетке — `related` (окно входа, ядро, накрывающие окна, окно пулинга, место в h, веса) и
   `inspect` — разбор с формулой (числа нерешённых шагов скрыты). «Окно свёртки» — ← ▶ → по клеткам Z.
+* **3D-модель сети** `net3d.js` (`MC.cnn3D`, страницы подключают после `views.js`; первый блок `cardExtra`, `details.cn-3d`, открыт ли и
+  настройки — `mc:cnn-3d`; в контрольной нет). Сцена SVG с перспективой (камера `{tx, ty, tz, yaw, pitch, dist}`, `projector`, `fitCam`
+  вписывает точки в кадр): карты — плоскости x-y лицом к зрителю, слои слева направо (уже 560 px — сверху вниз, `layout(…, vert)`), каналы и
+  фильтры — стопкой в глубину («Раздвинуть стопки» — рядом), ядра K висят над X → Z, веса W, c — над h → ŷ, в фазе «Обновление» — в ряд;
+  отступ — пунктирная рамка нулей. Тянуть — вращать, Shift + тянуть / правая кнопка — сдвигать, Ctrl + колесо, колесо после щелчка по сцене
+  или щипок — приближать; клавиши ← → ↑ ↓, +/−, 0, Esc, F; «Во весь экран» — сцена слева, панель справа. Уровни (`levelOf`, крошки
+  «Вся сеть › слой › клетка › вычисление › множитель»): двойной щелчок или значок слоя — слой напротив камеры; щелчок по клетке — её путь
+  `chain` (назад до пикселей входа — рецептивное поле, вперёд до L; лучи-пирамиды `rays`, остальное приглушено), панель — `views.inspect`,
+  «Путь до входа» — камера на весь путь; «Разобрать вычисление» — `detail` над сетью: сетки окна, ядра, произведений, Σ + b = z, φ → a
+  (и для a, p, h, o, w, c, k, b, x, L в каждой фазе; на узком экране ряд переносится); щелчок по произведению — оба множителя и линии к
+  их клеткам в сети. «Проход по слоям» — `passStages` на `MC.anim.timeline`, камера летит к клеткам шага. Числа — только решённых шагов
+  (`knownFn`; у h — ещё шаг пулинга), «?» иначе; «Показать числа шага» — `ctx.reveal` (минус звезда). Обзор — формы тензоров, параметры,
+  рецептивное поле (`overview`). Тест: суммы разборов = движок (z, δ, ∂L/∂k, o, ∂L/∂w, ∂L/∂h, ∂L/∂x) на всём наборе, без решённых шагов
+  результатов нет, вся сеть в кадре в обоих видах, путь z — ровно окно.
 * **«Своя сеть»** `custom.js` (`MC.cnnCustom`): устройство, готовые ядра `PRESETS`, «Случайные числа» — `randomGood` (до 80 попыток, пока
   `validate` не примет); настройка `MC.trainerConf` (`host: 'cn'`, `store: 'cnn-trainer'`).
 * Общее ядро `bp.js`: значения полей выше в «Именах для ответа» считаются `evalIn` по уже собранному контексту, `carried` строит контекст
