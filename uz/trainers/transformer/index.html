@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uz" data-trainer="transformer">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: transformer — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Transformer mashqi: so‘rovlar, kalitlar va qiymatlar, diqqat vaznlari, boshlar, niqob, qoldiq bog‘lanishlar, normallash, FFN, javob, yo‘qotish, teskari o‘tish, yangilash va tekshiruv. Blok sonlarda, 3D model, qadamma-qadam tahlil, har bir sonning to‘liq ochib berilishi va laboratoriya: kichik transformer matningizda brauzerning o‘zida o‘qiydi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/transformer/tf.js,../../../trainers/transformer/help.js,../../../trainers/transformer/texts.js,../../../trainers/transformer/base.js,../../../trainers/transformer/sheet.js,../../../trainers/transformer/bank.js,../../../trainers/transformer/tftr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/transformer/quant.js,../../../trainers/transformer/views.js,../../../trainers/transformer/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/transformer/walk.js,../../../trainers/transformer/mini.js,../../../trainers/transformer/lab.js,../../../trainers/transformer/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Transformer</h1>
+  <p class="dek rise">Transformer mashqi — GPT, BERT va LLaMA qurilgan arxitektura. Siz bitta o‘qitish qadamini to‘liq bosib o‘tasiz: so‘rovlar, kalitlar va qiymatlar, diqqat vaznlari $\alpha = \operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})$, boshlar, qoldiq bog‘lanishlar, normallash va FFN, javob va yo‘qotish, keyin butun orqaga yo‘l — diqqat softmaxi orqali $W^{Q}$, $W^{K}$, $W^{V}$ matritsalarigacha, — yangilash va tekshiruv. Blok sonlarda ko‘rinadi, istalgan kattalikni tahlil qilish mumkin, har bir sonni esa trenajyor tekshiradi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Darajani tanlang. So‘rov kursning AI-ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin uni istaklar bilan to‘ldirish yoki butunlay qayta yozish mumkin. Kelgan har bir blokni trenajyor o‘zi qayta hisoblaydi: matritsa o‘lchamlari, niqob, ReLU sinishi, to‘lib ketish, yo‘qotish kamayishi va AI javoblarini tekshiradi, shuning uchun xatoli masala sizga yetib kelmaydi. Pastda — «O‘z blokingiz»: tokenlar, boshlar, niqob, normallash, FFN va barcha sonlarni o‘zingiz berishingiz mumkin.</p>
+    <div id="tf-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="tf-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Qo‘lda tahlil: daftardagi bitta o‘qitish qadami</h2>
+    <p>Eng kichik diqqat: ikki token $x_1 = (1;\ 0)$ va $x_2 = (0;\ 1)$, bitta bosh, so‘rov, kalit va qiymat — bittadan son, javob oxirgi pozitsiyadan o‘qiladi. Matritsalar — ustunlar: $W^{Q} = (0{,}5;\ 1)^{\mathsf T}$, $W^{K} = (1;\ -0{,}5)^{\mathsf T}$, $W^{V} = (2;\ 1)^{\mathsf T}$; chiqish $\hat y = h_2$, to‘g‘ri javob $y = 1$, qadam $\eta = 0{,}2$. O‘qitish qadami daftarda yoziladigandek yozilgan: oldinga, javob va xato, softmax orqali orqaga, matritsalar gradiyentlari, yangilash va tekshiruv. «Orqaga» va «Keyingi» tugmalari (yoki ← →) bilan varaqlang, tahlilni butun ko‘rish uchun «Barcha qadamlar»ni oching, «Daftar uchun» ko‘rinishi esa faqat formulalar va yakuniy jadvalni qoldiradi. Trenajyorning har bir masalasida qadamlari ostida xuddi shunday tahlil bor.</p>
+    <div id="tf-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: transformerni o‘qitishning bitta qadami</h2>
+    <p>Kirishga tokenlar keladi — $T\times d$ o‘lchamli $X$ matritsa satrlari. Pozitsiyalar bo‘lsa, ularga $P$ matritsa qo‘shilgan. Yozuv satrlar bo‘yicha, «Attention Is All You Need» (2017) maqolasidagidek: vektor matritsaga chapdan ko‘paytiriladi.</p>
+    <p><strong>A. Diqqat.</strong> Har bir bosh tokenlarni so‘rov, kalit va qiymatlarga aylantiradi:</p>
+    <div class="eq nonum">$$Q = XW^{Q}, \qquad K = XW^{K}, \qquad V = XW^{V}.$$</div>
+    <p>$i$-pozitsiya so‘rovi har bir $j$-pozitsiya kaliti bilan solishtiriladi. Baholar ulushlarga aylanadi, ulushlar qiymatlarni o‘lchaydi:</p>
+    <div class="eq nonum">$$s_{ij} = \frac{q_i\cdot k_j}{\sqrt{d_k}}, \qquad \alpha_{ij} = \frac{e^{s_{ij}}}{\sum_m e^{s_{im}}}, \qquad h_i = \sum_j\alpha_{ij}v_j.$$</div>
+    <p>Sababiy diqqat <strong>niqobi</strong> $j &gt; i$ bo‘lganda $s_{ij} = -\infty$ qo‘yadi: kelajak nol vazn oladi. <strong>Kesishgan</strong> diqqatda so‘rovlar o‘z tokenlaridan, kalit va qiymatlar esa kodlovchi xotirasi $C$ dan keladi: $K = CW^{K}$, $V = CW^{V}$.</p>
+    <p><strong>Blokning qolgan qismi.</strong> Boshlar chiqishlari yonma-yon qo‘yiladi va $W^{O}$ matritsa bilan aralashtiriladi; keyin — qoldiq bog‘lanish, normallash va barcha pozitsiyalarga bitta ikki qatlamli tarmoq:</p>
+    <div class="eq nonum">$$M = [H^{A}\ H^{B}]\,W^{O}, \qquad R = \operatorname{Norm}(X + M).$$</div>
+    <div class="eq nonum">$$\operatorname{FFN}(r) = \varphi(rW^{1} + b^{1})\,W^{2} + b^{2}, \qquad R' = \operatorname{Norm}\bigl(R + \operatorname{FFN}(R)\bigr).$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Nima</th><th>Formula</th><th>Qayerda uchraydi</th></tr></thead>
+        <tbody>
+          <tr><td>LayerNorm</td><td>$\dfrac{r_j - \mu}{\sigma}$, $\ \mu = \dfrac1d\sum_j r_j$, $\ \sigma^2 = \dfrac1d\sum_j(r_j - \mu)^2$</td><td>2017-yil maqolasi, GPT, BERT</td></tr>
+          <tr><td>RMSNorm</td><td>$\dfrac{r_j}{\rho}$, $\ \rho^2 = \dfrac1d\sum_j r_j^2$</td><td>LLaMA va ko‘plab yangi modellar</td></tr>
+          <tr><td>Yig‘indidan keyin (post)</td><td>$\operatorname{Norm}(X + M(X))$</td><td>2017-yil maqolasi, GPT-1, BERT</td></tr>
+          <tr><td>Qatlamcha oldidan (pre)</td><td>$X + M(\operatorname{Norm}(X))$</td><td>GPT-2, GPT-3, LLaMA</td></tr>
+          <tr><td>ReLU, GELU, SiLU</td><td>$\max(0, z)$, $\ z\,\Phi(z)$, $\ z\,\sigma(z)$</td><td>2017-yil maqolasi; GPT va BERT; LLaMA da — SwiGLU ichida</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Haqiqiy modellarda normallash maxrajida kichik $\varepsilon$, normallashdan keyin esa o‘rganiladigan masshtab (LayerNormda siljish ham) bor; sonlarni qo‘lda hisoblash mumkin bo‘lishi uchun masalalarda ular tushirib qoldirilgan. $\Phi$ — normal qonunning taqsimot funksiyasi.</p>
+    <p><strong>Javob va B. Xato.</strong> Chiqish qatlami oxirgi pozitsiyani, har bir pozitsiyani yoki ularning o‘rtachasini o‘qiydi: $o = rU + b^{U}$. «Chiziqli chiqish — kvadratik yo‘qotish», «sigmoida — binar kross-entropiya», «softmax — kross-entropiya» juftliklarida chiqish xatosi bir xil: $\delta^{\circ} = \partial L/\partial o = \hat y - y$.</p>
+    <p><strong>C. Teskari o‘tish</strong> strelkalarga qarshi boradi. Yig‘indi gradiyentni ikkala qo‘shiluvchiga o‘zgarishsiz uzatadi — shuning uchun qoldiq bog‘lanish uni kirishgacha to‘liq yetkazadi. Asosiy joy — diqqat softmaxi. $g_{ij} = \partial L/\partial\alpha_{ij} = \dfrac{\partial L}{\partial h_i}\cdot v_j$ va o‘rtacha $\overline g_i = \sum_j\alpha_{ij}g_{ij}$ deb belgilaymiz:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial s_{ij}} = \alpha_{ij}\,(g_{ij} - \overline g_i), \qquad \frac{\partial L}{\partial q_i} = \frac{1}{\sqrt{d_k}}\sum_j\frac{\partial L}{\partial s_{ij}}\,k_j.$$</div>
+    <div class="eq nonum">$$\frac{\partial L}{\partial k_j} = \frac{1}{\sqrt{d_k}}\sum_i\frac{\partial L}{\partial s_{ij}}\,q_i, \qquad \frac{\partial L}{\partial v_j} = \sum_i\alpha_{ij}\,\frac{\partial L}{\partial h_i}.$$</div>
+    <p>Matritsalar barcha pozitsiyalarga bitta, shuning uchun gradiyentlari — pozitsiyalar bo‘yicha yig‘indilar:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial W^{Q}} = X^{\mathsf T}\frac{\partial L}{\partial Q}, \qquad \frac{\partial L}{\partial W^{K}} = X^{\mathsf T}\frac{\partial L}{\partial K}, \qquad \frac{\partial L}{\partial W^{V}} = X^{\mathsf T}\frac{\partial L}{\partial V}.$$</div>
+    <p><strong>Nega $\sqrt{d_k}$ ga bo‘linadi.</strong> So‘rov va kalit komponentlari mustaqil, o‘rtachasi $0$ va dispersiyasi $1$ bo‘lsa, $q\cdot k$ dispersiyasi $d_k$ ga teng. Katta $d_k$ da baholar tarqalib ketadi, softmax deyarli hammasini bitta kalitga beradi, barcha $\alpha_{ij}(g_{ij} - \overline g_i)$ nolga yaqin bo‘ladi va diqqat o‘rganishdan to‘xtaydi. Bo‘lgandan keyin dispersiya yana $1$.</p>
+    <p><strong>D. Yangilash</strong> — barcha parametrlar birdaniga, siljish o‘z ishorasi bilan: $\theta + \bigl(-\eta\,\partial L/\partial\theta\bigr)$.</p>
+    <p><strong>E. Tekshiruv</strong> — o‘sha tokenlar yangi matritsalar bilan yana bir marta (yaxlitlashsiz): yo‘qotish kamayishi kerak.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Shpargalka: transformerda nimani nima bo‘yicha differensiallash</h2>
+    <p>$\dfrac{\partial T}{\partial B}$ hosila shunday savolga javob beradi: <em>pastki</em> $B$ kattalik biroz siljitilsa, $B$ dan boshqa berilganlar esa joyida qolsa, <em>yuqori</em> $T$ kattalik qancha siljiydi. Umumiy qoidalar — <a href="../../articles/what-by-what/index.html">«Nimani nima bo‘yicha differensiallash»</a> maqolasida; bu yerda — diqqat uchun xuddi shu.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Savol</th><th>Transformer uchun javob</th></tr></thead>
+        <tbody>
+          <tr><td>Qanday kattaliklar bor</td><td>Ma’lumotlar — tokenlar $x_i$, pozitsiyalar $p_i$, to‘g‘ri javoblar $y$; parametrlar — $W^{Q}$, $W^{K}$, $W^{V}$, $W^{O}$, FFN va chiqish matritsalari; oraliq kattaliklar — $q_i$, $k_j$, $v_j$, $s_{ij}$, $\alpha_{ij}$, $h_i$, $r_i$, $\hat y$; natija — yo‘qotish $L$.</td></tr>
+          <tr><td>Lokal hosilalar</td><td>$d_k = 1$ da: $\dfrac{\partial s_{ij}}{\partial q_i} = k_j$, $\;\dfrac{\partial s_{ij}}{\partial k_j} = q_i$, $\;\dfrac{\partial h_i}{\partial v_j} = \alpha_{ij}$, $\;\dfrac{\partial h_i}{\partial\alpha_{ij}} = v_j$.</td></tr>
+          <tr><td>Nega softmaxda ikki hol bor</td><td>Bitta baho satrning barcha ulushlarini o‘zgartiradi: $\dfrac{\partial\alpha_{ij}}{\partial s_{ij}} = \alpha_{ij}(1 - \alpha_{ij})$, qo‘shnisida esa $\dfrac{\partial\alpha_{im}}{\partial s_{ij}} = -\alpha_{im}\alpha_{ij}$. Birining ulushi boshqalar hisobiga o‘sadi.</td></tr>
+          <tr><td>Nega pozitsiyalar bo‘yicha yig‘indi</td><td>$W^{K}$ matritsa bitta, kalitlar esa $T$ ta: undan $L$ ga har bir $k_j$ orqali yo‘l bor. Yo‘llar bo‘yicha hosilalar qo‘shiladi.</td></tr>
+          <tr><td>Tokendan nechta yo‘l</td><td>$x_i$ token o‘z so‘roviga, kalitiga, qiymatiga va qoldiq bog‘lanishga kiradi — barcha yo‘llar hissalari qo‘shiladi.</td></tr>
+          <tr><td>Yo‘l qachon yo‘q</td><td>Niqob kelajakdan keladigan strelkalarni olib tashlaydi: $\partial h_1/\partial x_2 = 0$. Javob oxirgi pozitsiyadan o‘qilsa, bitta blokda boshqa pozitsiyalar so‘rovlari yo‘qotishgacha yetmaydi: $\partial L/\partial q_1 = 0$.</td></tr>
+          <tr><td>Qoldiq bog‘lanish nima qiladi</td><td>$r = x + m(x)$ hosilasi — bir plyus qatlamcha hosilasi: qatlamcha «jim» bo‘lsa ham, gradiyent o‘tadi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Misol: ikki token, bitta bosh, $d_k = 1$, javob $\hat y = h_2$, kvadratik yo‘qotish. $q_2$ so‘rovdan $L$ gacha yo‘llar ikkala baho orqali o‘tadi, lekin ulushlar yig‘indisi birga teng, $\alpha_{21} + \alpha_{22} = 1$, shuning uchun</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial q_2} = \underbrace{(\hat y - y)}_{\partial L/\partial h_2}\ \underbrace{\alpha_{21}\,\alpha_{22}}_{\text{softmax}}\ (v_1 - v_2)(k_1 - k_2).$$</div>
+    <p>So‘rov qachon o‘rganmasligi ko‘rinadi: javob allaqachon to‘g‘ri, ulushlardan biri deyarli nol, qiymatlar bir xil yoki kalitlar bir xil. Masala kartochkasida bularning hammasini qadamlar ostidagi «Nimani nima bo‘yicha» bloki ko‘rsatadi: blokingiz kattaliklari sxemasi, istalgan yuqori va pastkini tanlash, yo‘llar va ularning hissalari, siljitish bilan tekshirish va qadamma-qadam teskari o‘tish. Siz hali yechmagan qadamlar sonlari u yerda yashirilgan.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p>Sonlar kalkulyatordagidek kiritiladi: <code>0,25</code> yoki <code>0.25</code>, <code>-1,5</code>, kasr <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sqrt(2)</code>, <code>sigma(1)</code>. Javob aniq yoki siz yozgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda esa trenajyor sizning yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustidagi «Javob uchun nomlar» qatorida ko‘rinadi. Harfdan keyingi son — token pozitsiyasi, «_» dan keyingisi — vektordagi o‘rin: kirish <code>x2_1</code>, so‘rov <code>q2</code>, kalit <code>k1</code>, qiymat <code>v1</code>, diqqat chiqishi <code>h2</code>. Baho va vaznda ikki raqam — kim qarayapti va kimga: <code>s2_1</code>, <code>al2_1</code>. Bosh ikkita bo‘lsa, harfdan keyin uning nomi turadi: <code>qA2</code>, <code>alB2_1</code>. Matritsalar — <code>wq_11</code>, <code>wk_21</code>, <code>wv_11</code>, boshlarni aralashtirish <code>wo_12</code>, chiqish <code>wu</code> va siljishi <code>bu</code>, javob <code>yh</code>, yo‘qotish <code>L</code>, chiqish xatosi <code>dO</code>; gradiyent — nom oldidagi <code>g</code> harfi: <code>gs2_1</code>, <code>gwq_11</code>. Keyingi o‘qitish qadamining kattaliklari — oxirida uning raqami bilan: <code>wq_11_1</code>. <code>exp(s2_1)/(exp(s2_1) + exp(s2_2))</code> yoki <code>wq_11 + (-eta*gwq_11)</code> deb yozing — trenajyor sonlarni qo‘yadi, qo‘yilishini ko‘rsatadi va natijani tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Trenajyor qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Arxitektura — bitta transformer bloki:</strong> ikkitadan to‘rttagacha token, bitta yoki ikkita bosh, o‘ziga diqqat, sababiy niqob yoki xotiraga kesishgan diqqat, pozitsiyalar, $W^{O}$ matritsa, qoldiq bog‘lanishlar, yig‘indidan keyin yoki qatlamcha oldidan LayerNorm yoxud RMSNorm, ReLU, GELU yoki SiLU li FFN; javob oxirgi pozitsiyadan, har pozitsiyada yoki o‘rtachadan, chiqish chiziqli, sigmoida yoki softmax.</li>
+      <li><strong>Qadamlar — darslikdagidek:</strong> A — so‘rovlar, kalitlar va qiymatlar, baholar, softmax, bosh chiqishi, blokning qolgani, javob va yo‘qotish; B — chiqish xatosi; C — diqqat matritsalarigacha orqaga yo‘l; D — yangilash; E — yangi matritsalar bilan to‘g‘ri o‘tish. Faqat kerakli kattaliklar hisoblanadi: javob oxirgi pozitsiyadan o‘qilsa, boshqalarning so‘rovlari kerak emas.</li>
+      <li><strong>Rasm — sonlardagi blok:</strong> satr — token, diqqat xaritasi — baholar yonida; «To‘g‘ri o‘tish», «Teskari o‘tish», «Yangilash», «Tekshiruv» yorliqlari. Satr raqamini bosing — bitta tokenning yo‘li yonadi. Rasmda faqat siz hisoblagan narsa bor, qolgani — «?».</li>
+      <li><strong>Istalgan kattalikning tahlili:</strong> katakni bosing — u bilan bog‘liq hamma narsa yonadi, pastda esa masala sonlari bilan formula ochiladi. Formulalar ichidagi kattaliklar ham bosiladi: $L$ ni, keyin $\hat y$ ni, keyin $h_2$ ni, keyin $\alpha_{21}$ ni oching — tokenlargacha.</li>
+      <li><strong>3D model:</strong> fazodagi blok, sonlar — relyef, diqqat — tokenlar orasidagi yoylar: vazn qancha katta bo‘lsa, yoy shuncha qalin. Aylantiring, yaqinlashtiring, yo‘lini ko‘rish uchun token yoki kattalikni tanlang, qo‘shiluvchilarni bittalab qo‘shing va qatlamlar bo‘ylab yurishni ishga tushiring.</li>
+      <li><strong>Qadamma-qadam tahlil, to‘liq ochib berish va «Nimani nima bo‘yicha»</strong> — har bir masala qadamlari ostida: daftar yozuvi, sonlar qo‘yilgan A–E varaq va blokning istalgan hosilasi yo‘llari bilan. Yechilmagan qadamlarning bandlari yopiq: ochish mumkin, lekin qadam ko‘rib olingan bo‘ladi. Har bir satrda — hisob-kitoblar va matematik baza tushunchalari bilan «Batafsil»: so‘rov, kalit, qiymat, niqob, pozitsiyalar, normallash va boshqalar.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni esa trenajyor hisoblaydi:</strong> u to‘g‘ri va teskari o‘tishni o‘zi bajaradi va AI javoblarini solishtiradi. «O‘z blokingiz» — tuzilish va sonlar sizniki (tayyorlari bor: bitta bosh, 2017-yil kodlovchisi, GPT, LLaMA, kesishgan diqqat), tekshiruv o‘sha.</li>
+      <li><strong>Tipik xatolar taniladi:</strong> $\sqrt{d_k}$ unutilgan, softmax ustun bo‘yicha olingan, maxrajga kelajak tushib qolgan, so‘rov qiymat bilan solishtirilgan, qoldiq bog‘lanish yoki u orqali yo‘l unutilgan, umumiy matritsa gradiyenti bitta pozitsiyadan olingan, softmaxning teskari o‘tishida o‘rtacha unutilgan, qadam gradiyentga qarshi emas, u bo‘ylab. Maslahatlar — ortib boruvchi, har bir maydonda — ma’lumotnoma, ustozga savol va faqat shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi. Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI serversiz</strong> uch darajali 16 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi: bitta bosh va ikki tokendan ikki boshli, niqobli, normallash va FFN li butun blokkacha.</li>
+      <li><strong>Transformer testi</strong> sahifa oxirida — laboratoriya: kichik transformer matningizda o‘qiydi va har bir bosh qayerga qarashini ko‘rsatadi; tajribalarda so‘zlar tartibi, pozitsiyalar va niqob; tarmoqning bir qismi olib tashlansa nima buziladi; nega $\sqrt{d_k}$ ga bo‘linadi va kesh qancha ko‘paytirishni tejaydi. Matn brauzerdan chiqmaydi.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+
+  <section id="transformer-test">
+    <h2>Transformer testi: diqqat ish jarayonida</h2>
+    <p>Bu yerda transformer chinakamiga ishlaydi. Laboratoriya besh qismdan iborat. <strong>Matnda o‘qitish</strong> — bir yoki ikki blokli tarmoq matningizning keyingi belgisini topishni o‘rganadi, uni davom ettiradi va har bir boshning diqqat xaritasini ko‘rsatadi. <strong>O‘z so‘zlaringiz</strong> — so‘zlar o‘rnini almashtiring va diqqat buni pozitsiyalarsiz, pozitsiyalar bilan va niqob bilan sezadimi, ko‘ring. <strong>Nimani olib tashlash</strong> — to‘liq tarmoq pozitsiyasiz, ikkinchi bloksiz va qoldiq bog‘lanishsiz tarmoqlar bilan musobaqalashadi. <strong>√d_k nega kerak</strong> — softmax qanday to‘yinadi. <strong>Kesh va narx</strong> — har bir yangi token nechta ko‘paytirish talab qiladi.</p>
+    <p>Barcha hisoblar brauzerda bajariladi, tasodifiy sonlar generatori urug‘li, shuning uchun tajribani takrorlash mumkin. Masala kartochkasidagi «Transformer testi» tugmasi shu masalaning token va matritsalarini ikkinchi qismga olib keladi.</p>
+    <div id="tf-test"></div>
+  </section>
+</main>
+</body>
+</html>

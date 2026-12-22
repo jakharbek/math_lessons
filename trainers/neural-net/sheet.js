@@ -134,9 +134,8 @@
     function netFor(phase, hl) {
       const V = o.views || MC.nnViews; // рисунок архитектуры: Dense — MC.nnViews, свёрточная — MC.cnnViews
       if (!V) return null;
-      const w = body.clientWidth || el.clientWidth || 720;
       const box = H('div', { class: 'nn-net-wrap nn-sheet-net' });
-      box.append(V.netSvg(p, ui.t, phase, { lang, known: V.knownFn(p, o.mode, lang), hl, width: Math.min(w, 860) }));
+      box.append(V.netSvg(p, ui.t, phase, { lang, known: V.knownFn(p, o.mode, lang), hl, width: Math.min(ui.w, 860) }));
       return box;
     }
 
@@ -203,6 +202,7 @@
     }
 
     let sym = null;
+    let dirty = true; // лист устарел: перерисовать, когда он рядом с экраном
     /** Контекст кликабельных величин (MC.nnSym): задача, итерация листа, что уже открыто. */
     function symOf() {
       if (!MC.nnSym) return null;
@@ -218,6 +218,8 @@
     }
     function render() {
       if (!el.open) return;
+      dirty = false;
+      ui.w = body.clientWidth || el.clientWidth || 720; // один замер на весь лист: каждый заставляет браузер считать раскладку
       if (ui.t > U() - 1) ui.t = U() - 1;
       sym = symOf();
       const M = model();
@@ -268,7 +270,17 @@
       if (pref.view !== 'steps' || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
-    render();
+    // большой лист рисуется долго, поэтому обновления одного кадра складываются в одно, а лист вдали от экрана ждёт прокрутки
+    let near = !root.IntersectionObserver;
+    let frame = 0;
+    const flush = () => { frame = 0; if (dirty && near && el.isConnected) render(); };
+    const soon = () => { if (!frame) frame = root.requestAnimationFrame(flush); };
+    let io = null;
+    if (root.IntersectionObserver) {
+      io = new root.IntersectionObserver((es) => { near = es[es.length - 1].isIntersecting; if (near && dirty) soon(); }, { rootMargin: '800px 0px' });
+      io.observe(el);
+    }
+    soon();
     let ro = null;
     let lastW = 0;
     if (root.ResizeObserver) {
@@ -277,21 +289,20 @@
         if (w && Math.abs(w - lastW) > 60) {
           const first = !lastW;
           lastW = w;
-          if (!first) render();
+          if (!first) { dirty = true; soon(); }
         }
       });
       ro.observe(body);
     }
-    // первый показ — когда карточка уже в документе: ширина рисунков берётся из места
-    root.requestAnimationFrame && root.requestAnimationFrame(() => { if (body.clientWidth) { lastW = body.clientWidth; render(); } });
     return {
       el,
       update(key) {
         const m = /_(\d+)$/.exec(String(key || ''));
         if (m && +m[1] < U()) ui.t = +m[1];
-        render();
+        dirty = true;
+        soon();
       },
-      destroy() { if (ro) ro.disconnect(); },
+      destroy() { if (ro) ro.disconnect(); if (io) io.disconnect(); if (frame) root.cancelAnimationFrame(frame); },
     };
   }
 

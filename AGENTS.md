@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть (rnn.js, texts.js, sheet.js, bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть (rnn.js, texts.js, sheet.js, bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -78,6 +78,7 @@
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
 │                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Тест CNN» (свёртка = движок, ядра, поле зрения, разбор клетки, пояснения, опыты со свойствами: шаг, пулинг, эквивариантность сдвига, шум σ·√(Σw²)), «Своя сеть», страницы (cnntrainer.test.js)
 │                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js)
+│                               #   тренажёр «Трансформер»: градиенты против разностной производной, набор, ошибки, лист (числа и матрицы), «Что по чему», карточки, разбор, 3D-модель, «Свой блок», лаборатория (градиенты, KV-кэш, цена, опыты, выводы), страницы (transformertrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -876,6 +877,38 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   (`openRoots`), неделимое шире листа уменьшает `fitPrint`. Смотреть — `page.pdf()` с подменённым `window.print`.
 * Проверка: `tests/js/rnntrainer.test.js`, `node tools/qa.mjs --only rnn`; после правок общих `bp.js`, `app.js`, `sheet.js`, `wbw.js`, `symbols.js`, `walkp.js`,
   `cam3d.js` — ещё тесты и qa `backprop`, `neural-net`, `cnn`.
+
+---
+
+### Тренажёр «Трансформер» (`trainers/transformer/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `α`). Четвёртый плагин ядра `MC.bpTrainer.make` после Dense, CNN и RNN; интерфейс —
+общий `trainers/backprop/app.js`. Запись — по строкам, как в статье 2017 года: строка — токен, вектор умножает матрицу слева (`Q = X W^Q`).
+
+* **Плагин** `tf.js` (`MC.nnArch.transformer`, работает в Node): `p.transformer = {x: T × d, pos, mem, heads: [{Q, K, V}], O, mask: none | causal, res, norm: none | layer |
+  rms, place: post | pre, ffn: {W1, b1, W2, b2, act}, U, bU, out, loss, read: last | all | mean, y, eta, steps, labels?}`; `mem` — перекрёстное внимание. Модель — граф скаляров
+  (`runOf(p, U)[n]`): узел `{id, role, tex, in, f, d, fw, bar}`, `M.g` — значения, `M.bar` — производные потерь; все виды (лист, 3D, «Что по чему», карточки) читают
+  этот граф, отдельных формул в них нет. Величины, от которых ответ не зависит, не считаются: при `read: last` без FFN и второго блока нужен запрос только последней
+  строки. Нормализация — без ε и обучаемых масштаба и сдвига (сказано в условии). GELU — приближение `z σ(1,702 z)`.
+* **Тексты**: `texts.js` (условие, шаги, пояснения), `help.js` (справка поля, подсказки, ошибки), `sheet.js` (лист A–E). Имена ответа — `x2_1`, `q2`, `s2_1`, `al2_1`,
+  у нескольких голов `qA2`, `alB2_1`, веса `wq_11`, градиенты — `g` + имя, следующая итерация — `_1`. TeX — только `String.raw`.
+* **Ядро** — `tftr.js` (`MC.transformerTrainer._pure`), набор — `bank.js` (`MC.transformerBank`, 16 задач; число названо на страницах), понятия «Математической базы» —
+  `base.js`, карточки величин и схема «Что по чему» (общие `symbols.js`, `wbw.js` через `ADAPT`) — `quant.js`, разбор — `walk.js` (`walkp.js` через `ADAPT`; `solo` — раздел `#walk`).
+* **Рисунок** `views.js` (`MC.transformerViews`): матрицы блока таблицами по этажам «Вход → головы → остаток и FFN → ответ», параметры отдельно; фазы
+  `fw | bw | up | re`, закрытые маской клетки заштрихованы, щелчок по клетке — разбор, по номеру строки — след одной позиции. Нерешённое скрывает `knownFn`.
+* **3D-модель** `net3d.js` (`MC.transformer3D`, первый блок `cardExtra`, `mc:transformer-3d`): матрицы — рельефом (высота и цвет — число в своей матрице), дуги внимания у токенов,
+  остаточные дороги пунктиром. `scene` перебирает раскладки (`layout`: параметры снизу или справа, ширина строки) и берёт ту, где блок в кадре крупнее. Тест: все
+  величины в кадре, перекрытие клеток не больше 12 %, слагаемые складываются в числа движка.
+* **«Тест Transformer»** (`#transformer-test`, `<div id="tf-test">`): движок `mini.js` (`MC.miniTransformer`: сеть из 1–2 блоков pre-norm с аналитическими градиентами, Adam, KV-кэш,
+  счётчик умножений; случайные числа — Mulberry32), интерфейс `lab.js` (`MC.transformerLab`, `mc:transformer-lab`), пять вкладок: «Обучить на тексте» (потери против ln V, дописывание,
+  карты голов, что делает каждая голова и сколько стоит её потеря), «Свои слова» (перестановка токенов, позиции, маска; кнопка карточки `cardLink` приносит токены
+  задачи), «Что убрать» (полная сеть против сетей без позиций, без второго блока, без остаточных связей на одной задаче), «Зачем √d_k» (насыщение softmax), «Кэш и цена»
+  (умножения с кэшем и без него). Выводы собираются из посчитанных чисел (`*Report`). Текст ученика не сохраняется и не уходит из браузера.
+* **«Свой блок»** `custom.js` (`MC.transformerCustom`): готовые устройства `ARCH` (одна голова, кодировщик 2017, GPT, LLaMA, перекрёстное внимание), готовое внимание `ATT`,
+  «Случайные числа» — до первой задачи, которую принимает `validate`; здесь же `MC.trainerConf` (`host: 'tf'`, `store: 'transformer-trainer'`).
+* **Общий лист `sheet.js`** (`MC.nnSheet`) перерисовывается не чаще раза за кадр и только рядом с экраном: иначе «Решить все шаги» у большого блока занимает минуту.
+  Не вызывайте отрисовку листа напрямую из `update`.
+* Проверка: `tests/js/transformertrainer.test.js`, `node tools/qa.mjs --only transformer`; после правок общих скриптов — ещё тесты и qa `backprop`, `neural-net`, `cnn`, `rnn`.
 
 ---
 

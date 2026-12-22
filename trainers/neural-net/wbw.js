@@ -417,13 +417,18 @@
   }
   const dependsOn = (M, T, B) => ancestors(M, T).has(B);
 
-  /** Все пути по стрелкам из B в T: массивы [B, …, T]. */
-  function paths(M, B, T) {
+  /** Пути по стрелкам из B в T: массивы [B, …, T]; не больше max (у трансформера путей — тысячи). */
+  function paths(M, B, T, max = Infinity) {
     if (B === T) return [[T]];
     const out = [];
-    for (const q of M.BY[T].in || []) if (q === B || dependsOn(M, q, B)) for (const x of paths(M, B, q)) out.push(x.concat(T));
+    for (const q of M.BY[T].in || []) {
+      if (out.length >= max) break;
+      if (q === B || dependsOn(M, q, B)) for (const x of paths(M, B, q, max - out.length)) out.push(x.concat(T));
+    }
     return out;
   }
+  /** Величины на путях из B в T — без перечисления путей. */
+  const between = (M, B, T) => M.ids.filter((id) => (id === B || dependsOn(M, id, B)) && (id === T || dependsOn(M, T, id)));
   /** Число путей без перечисления (для больших сетей). */
   function countPaths(M, B, T, memo = {}) {
     if (B === T) return 1;
@@ -477,25 +482,20 @@
     if (k === 'self' || k === 'leafTop') return null;
     if (k === 'none') return dependsOn(M, B, T) ? { type: 'after' } : { type: 'apart', into: consumers(M, B) };
     if (Math.abs(deriv(M, T, B, g)) > 1e-12 * Math.max(1, Math.abs(g[T]))) return null;
+    // от B идём по стрелкам с ненулевой производной; дошли до T — нулевой множитель стоит не на каждом пути
     const list = [];
-    const seen = new Set();
-    let all = true;
-    for (const ph of paths(M, B, T)) {
-      let hit = null;
-      for (let q = 1; q < ph.length; q++) {
-        if (local(M, ph[q], ph[q - 1], g) === 0) {
-          hit = [ph[q], ph[q - 1]];
-          break;
-        }
+    const on = new Set(between(M, B, T));
+    const live = new Set([B]);
+    const stop = [];
+    for (const id of M.ids) {
+      if (!on.has(id) || id === B) continue;
+      for (const q of M.BY[id].in || []) {
+        if (!live.has(q)) continue;
+        if (local(M, id, q, g) === 0) stop.push([id, q]);
+        else live.add(id);
       }
-      if (!hit) {
-        all = false;
-        break;
-      }
-      const key = hit.join('|');
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const [c, d] = hit;
+    }
+    for (const [c, d] of live.has(T) ? [] : stop) {
       const C = M.BY[c];
       const D = M.BY[d];
       let why = 'other';
@@ -506,7 +506,7 @@
       else if ((C.role === 'L' || C.role === 'Lt') && D.role === 'y' && M.loss === 'mse') why = 'fit';
       list.push({ c, d, why });
     }
-    if (all) return { type: 'factors', list };
+    if (!live.has(T)) return { type: 'factors', list };
     return shiftWhy(M, T, B, g) ? { type: 'cancel', shift: true } : { type: 'cancel' };
   }
 
@@ -565,14 +565,13 @@
     addFw(T);
     addFw(B);
     if (dependsOn(M, T, B)) {
-      for (const ph of paths(M, B, T)) {
-        for (const id of ph) {
-          addFw(id);
-          for (const q of M.BY[id].in || []) addFw(q);
-        }
+      const on = between(M, B, T);
+      for (const id of on) {
+        addFw(id);
+        for (const q of M.BY[id].in || []) addFw(q);
       }
       // сверху потери: панель «через соседей» показывает накопленные величин на путях — их шаги тоже
-      if (T === 'L') for (const ph of paths(M, B, T)) for (const id of ph) if (M.BY[id].bar) ks.add(M.BY[id].bar);
+      if (T === 'L') for (const id of on) if (M.BY[id].bar) ks.add(M.BY[id].bar);
     }
     return [...ks];
   }
@@ -581,7 +580,7 @@
    * Формулы
    * ================================================================================= */
   const dg = (x, d) => (x && Math.abs(x) < 0.01 ? Math.max(d, Math.min(10, 3 - Math.floor(Math.log10(Math.abs(x))))) : d);
-  const KIT = () => (MC.nnTrainer || MC.rnnTrainer)._pure.KIT;
+  const KIT = () => (MC.nnTrainer || MC.rnnTrainer || MC.transformerTrainer)._pure.KIT;
   const nt = (x, lang, d = 4) => KIT().ntex(x, lang, dg(x, d));
   const pn = (x, lang, d = 4) => KIT().pn(x, lang, dg(x, d));
   /** Короткое число для узла схемы. */
@@ -605,7 +604,7 @@
   /** Накопленная: черта над буквой (\hat y — над ŷ). */
   function barTexOf(tex) {
     if (tex.startsWith('\\hat y')) return '\\bar{\\hat y}' + tex.slice(6);
-    const m = /^([A-Za-z])(.*)$/.exec(tex);
+    const m = /^(\\(?:tilde|bar) [a-z]'?|\\(?:alpha|mu|sigma)'?|[A-Za-z])(.*)$/.exec(tex);
     return m ? '\\bar{' + m[1] + '}' + m[2] : '\\bar{' + tex + '}';
   }
   const MAXP = 6;
@@ -622,12 +621,12 @@
     if (!dependsOn(M, T, B)) return head + ' = 0';
     const val = deriv(M, T, B, g);
     if (M.BY[T].in.includes(B) && countPaths(M, B, T) === 1) return head + ' = ' + M.BY[T].dtex[B] + (show ? ' = ' + nt(val, lang) : '');
-    const all = paths(M, B, T);
-    const ps = all.slice(0, MAXP);
-    const tail = all.length > MAXP ? ['&\\quad + \\dots\\ \\text{(' + S.more(all.length - MAXP) + ')}'] : [];
+    const np = countPaths(M, B, T);
+    const ps = paths(M, B, T, MAXP);
+    const tail = np > MAXP ? ['&\\quad + \\dots\\ \\text{(' + S.more(np - MAXP) + ')}'] : [];
     const lines = (f) => ps.map((ph, i) => (i ? '&\\quad + ' : '&= ') + ph.slice(1).map((id, k) => f(id, ph[k])).reverse().join(' \\cdot ')).concat(tail);
     let rows = [head + ' ' + lines((c, d) => dfr(M, c, d)).join(' \\\\ ')];
-    if (all.length <= 3) rows = rows.concat(lines((c, d) => factor(M.BY[c].dtex[d])));
+    if (np <= 3) rows = rows.concat(lines((c, d) => factor(M.BY[c].dtex[d])));
     if (show) rows = rows.concat(lines((c, d) => pn(local(M, c, d, g), lang)), ['&= ' + nt(val, lang)]);
     return '\\begin{aligned} ' + rows.join(' \\\\ ') + ' \\end{aligned}';
   }
@@ -1124,7 +1123,7 @@
         out.push(rich('p', null, B2.sK(listTex(M, now))));
         out.push(H('div', { class: 'wbw-eqs' }, now.map((id) => eqEl(barTex(M, id, lang, bars, show && barOpen(id)), M.BY[id].role === 'y' ? 'grey' : ''))));
         if (now.some((id) => M.BY[id].role === 'y')) out.push(rich('p', 'wbw-kind', B2.yNote));
-        if (now.some((id) => ['x', 'h0'].includes(M.BY[id].role))) out.push(rich('p', 'wbw-kind', B2.xNote));
+        if (now.some((id) => ['x', 'h0', 'e', 'p', 'c'].includes(M.BY[id].role))) out.push(rich('p', 'wbw-kind', B2.xNote));
       } else {
         out.push(rich('p', null, B2.fin));
         const N = M.N;
