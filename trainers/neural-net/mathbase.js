@@ -909,7 +909,7 @@
     /** Производная активации в точке. */
     const dact = (A, z, a, phi) => {
       if (A === 'sig') return [{ tex: "\\sigma'(z) = \\sigma(z)\\bigl(1 - \\sigma(z)\\bigr) = " + nt(a) + '\\cdot(1 - ' + nt(a) + ') = ' + nt(a) + '\\cdot ' + nt(1 - a) + ' = ' + nt(phi), c: ['sigmoid', 'dact'] }];
-      if (A === 'tanh') return [{ tex: "\\tanh' z = 1 - \\tanh^2 z = 1 - " + pn(a) + '^{2} = 1 - ' + nt(a * a) + ' = ' + nt(phi), c: ['tanh', 'dact'] }];
+      if (A === 'tanh') return [{ tex: "\\tanh' z = 1 - \\tanh^2 z = 1 - " + (/10\^/.test(pn(a)) ? '(' + pn(a) + ')' : pn(a)) + '^{2} = 1 - ' + nt(a * a) + ' = ' + nt(phi), c: ['tanh', 'dact'] }];
       if (A === 'relu') return [{ tex: "\\mathrm{ReLU}'(z) = [z > 0] = [\\," + nt(z) + ' > 0\\,] = ' + nt(phi), c: ['relu', 'dact'] }];
       if (A === 'id') return [{ tex: "\\varphi'(z) = 1", c: ['identity', 'dact'] }];
       return [];

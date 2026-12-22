@@ -162,7 +162,7 @@
         const ds = x.xs.map((q) => g[q] - (x.mu ? g[x.mu] : 0));
         const S = ds.reduce((a, b) => a + b * b, 0);
         return (x.mu ? x.xs.map((q, k) => ({ tex: BY[q].tex + ' - ' + BY[x.mu].tex + ' = ' + nt(g[q]) + ' - ' + pn(g[x.mu]) + ' = ' + nt(ds[k]) })) : [])
-          .concat(ds.map((q) => ({ tex: pn(q) + '^{2} = ' + nt(q * q) })), [XP.sumLine(ds.map((q) => q * q), S), { tex: '\\sqrt{\\frac{' + nt(S) + '}{' + x.D + '}} = \\sqrt{' + nt(S / x.D) + '} = ' + nt(v), c: [x.mu ? 'layernorm' : 'rmsnorm'] }]);
+          .concat(ds.map((q) => ({ tex: K.sqTex(pn(q)) + ' = ' + nt(q * q) })), [XP.sumLine(ds.map((q) => q * q), S), { tex: '\\sqrt{\\frac{' + nt(S) + '}{' + x.D + '}} = \\sqrt{' + nt(S / x.D) + '} = ' + nt(v), c: [x.mu ? 'layernorm' : 'rmsnorm'] }]);
       }
       if (x.sd) return [].concat(x.mu ? [{ tex: nt(g[x.x]) + ' - ' + pn(g[x.mu]) + ' = ' + nt(g[x.x] - g[x.mu]) }] : [], [{ tex: '\\frac{' + nt(g[x.x] - (x.mu ? g[x.mu] : 0)) + '}{' + nt(g[x.sd]) + '} = ' + nt(v) }]);
       if (x.role === 'u') {
@@ -256,7 +256,7 @@
     uu: ['Выходной слой', 'The output layer', 'Chiqish qatlami'], uf: ['FFN', 'FFN', 'FFN'], uo: ['Матрица смешивания', 'The mixing matrix', 'Aralashtirish matritsasi'], up: ['матрицы внимания', 'the attention matrices', 'diqqat matritsalari'],
     re: ['Тот же прямой проход с новыми параметрами (без округления)', 'The same forward pass with the new parameters (no rounding)', 'Yangi parametrlar bilan xuddi shu to‘g‘ri o‘tish (yaxlitlashsiz)'],
     cmp: ['Что изменилось', 'What changed', 'Nima o‘zgardi'],
-    down: [(k) => 'потери уменьшились в ' + k + ' раза', (k) => 'the loss went down ' + k + ' times', (k) => 'yo‘qotish ' + k + ' marta kamaydi'],
+    down: [(k, n) => 'потери уменьшились в ' + k + (Number.isInteger(n) && !(n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20)) ? ' раз' : ' раза'), (k) => 'the loss became ' + k + ' times smaller', (k) => 'yo‘qotish ' + k + ' marta kamaydi'],
     up1: [R`потери выросли: шаг $\eta$ слишком велик`, R`the loss went up: the step $\eta$ is too big`, R`yo‘qotish oshdi: $\eta$ qadam juda katta`],
   });
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -522,7 +522,7 @@
       const b = bl('a', h);
       cmp.push(m(R`\alpha` + N.sup(N.hn(h), 0) + ':\\ ' + W.mat(W.vals(b.ids)) + '\\ \\to\\ ' + W.mat(W.vals(b.ids, M2.g)), ['attention']));
     });
-    cmp.push(m(bl('yh').tex(n) + ':\\ ' + W.mat(W.vals(bl('yh').ids)) + '\\ \\to\\ ' + W.mat(W.vals(bl('yh').ids, M2.g))), m('L:\\ ' + nt(L1, 5) + '\\ \\to\\ ' + nt(L2, 5)), txt(L2 < L1 ? X.down('$' + (L2 > 0 ? nt(L1 / L2, 2) : '\\infty') + '$') : X.up1));
+    cmp.push(m(bl('yh').tex(n) + ':\\ ' + W.mat(W.vals(bl('yh').ids)) + '\\ \\to\\ ' + W.mat(W.vals(bl('yh').ids, M2.g))), m('L:\\ ' + nt(L1, 5) + '\\ \\to\\ ' + nt(L2, 5)), txt(L2 < L1 ? X.down('$' + (L2 > 0 ? nt(L1 / L2, 2) : '\\infty') + '$', L2 > 0 ? +(L1 / L2).toFixed(2) : 0) : X.up1));
     eI.push(item(X.cmp, ['loss_' + (n + 1)], cmp, { phase: 're', stage: 'L' }));
     eI[0].title = X.re + ' · ' + eI[0].title;
     blocks.push({ key: 'E', title: X.E, graph: 're', items: eI });

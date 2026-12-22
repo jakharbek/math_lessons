@@ -1461,12 +1461,25 @@
     // в контрольной все шаги условия открыты сразу; шагов сверх условия нет
     const steps = G.plan(p, m, lang).filter((s) => !exam || !s.extra);
     const pr = G.progress(p, m);
+    const cache = ui.steps._done || new Map();
+    const kept = new Map();
     const items = steps.map((step, k) => {
       const okv = st.ok[step.key];
       const status = exam ? 'exam' : okv === 1 ? 'solved' : okv === 2 ? 'shown' : step.key === pr.next ? 'active' : 'locked';
-      return stepItem(p, step, k, status, m);
+      if (status !== 'solved' && status !== 'shown' && status !== 'locked') return stepItem(p, step, k, status, m);
+      // пройденный или закрытый шаг не меняется, пока те же ответы и отметки: берём готовый — иначе проверка у длинной
+      // задачи заново рисует сотни формул
+      const sig = JSON.stringify([p.id, m, k, status, step.title, step.fields.map((f) => st.in[f.key]), !!(st.seen && st.seen[step.key]), !!st.exam, G.moreOf(p)]);
+      const was = cache.get(step.key);
+      const el = was && was.sig === sig ? was.el : stepItem(p, step, k, status, m);
+      kept.set(step.key, { sig, el });
+      return el;
     });
-    ui.steps.replaceChildren(...items);
+    ui.steps._done = kept;
+    // меняем только изменившиеся шаги: тронуть все — значит заново разложить всю страницу
+    const old = Array.from(ui.steps.children);
+    if (old.length !== items.length) ui.steps.replaceChildren(...items);
+    else items.forEach((el, k) => el !== old[k] && old[k].replaceWith(el));
     syncHead();
     if (exam) {
       ui.more.hidden = true;

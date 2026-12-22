@@ -114,7 +114,7 @@
       whyGen: 'The general case: $\\boldsymbol\\delta^{[L]} = \\frac{\\partial L}{\\partial \\hat{\\mathbf y}} \\odot \\varphi\'(\\mathbf z^{[L]})$ — the derivatives do not cancel.',
       afterText: 'The same example, the new weights (unrounded):',
       predText: 'First-order prediction (the tangent): $\\Delta L \\approx -\\eta\\,\\|\\nabla L\\|^2$, where $\\|\\nabla L\\|^2$ is the sum of the squares of all gradients.',
-      down: (k) => 'The loss went down ' + k + ' times.', up: 'The loss went up: the step $\\eta$ is too big.',
+      down: (k) => 'The loss became ' + k + ' times smaller.', up: 'The loss went up: the step $\\eta$ is too big.',
       far: 'The real change differs noticeably from the prediction: the step leaves the region where the tangent works — $\\eta$ is large.',
       near: 'The real change is close to the prediction: the step stays where the loss is almost linear.',
       actDef: { id: 'Linear (identity): $\\varphi(z) = z$, $\\varphi\'(z) = 1$. Changes nothing; layers with it merge into one linear layer.', relu: 'ReLU: $\\varphi(z) = \\max(0, z)$, $\\varphi\'(z) = [z > 0]$. Passes positives, cuts negatives; does not saturate on the right.', sig: 'Sigmoid: $\\sigma(z) = \\frac{1}{1 + e^{-z}}$, $\\sigma\'(z) = \\sigma(z)(1 - \\sigma(z))$. Values in $(0,\\ 1)$, the derivative is at most $0.25$.', tanh: 'Hyperbolic tangent: $\\tanh z$, $\\varphi\'(z) = 1 - \\tanh^2 z$. Values in $(-1,\\ 1)$, centred at zero, the derivative is at most 1.', softmax: 'Softmax: $\\hat y_k = \\frac{e^{z_k}}{\\sum_i e^{z_i}}$. Turns numbers into probabilities; its derivative is the matrix $\\partial \\hat y_i/\\partial z_k = \\hat y_i(\\delta_{ik} - \\hat y_k)$.' },

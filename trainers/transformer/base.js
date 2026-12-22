@@ -113,7 +113,7 @@
         R`$q_i = x_iW^{Q}$, but $k_j = c_jW^{K}$, $v_j = c_jW^{V}$, where $c_j$ is a row of the memory. The matrix of weights is $T\times S$: as many rows as queries, as many columns as rows of the memory.`,
         R`The attention formula does not require the queries and the keys to come from one place — only the same length $d_k$. So the same layer lets a network look into a picture or a sound.`,
         R`Translation: two words are written, the memory has three — the matrix $\alpha$ is $2\times 3$, every row adds up to $1$.`],
-      uz: ['Kesishma diqqat', 'So‘rovlar o‘ziniki, kalitlar va qiymatlar — boshqa ketma-ketlikdan.',
+      uz: ['Kesishgan diqqat', 'So‘rovlar o‘ziniki, kalitlar va qiymatlar — boshqa ketma-ketlikdan.',
         R`Tarjimada dekodlovchi iborani yozadi va har bir so‘zda asl matnga qaraydi: u so‘raydi, kodlovchi xotirasi javob beradi.`,
         R`$q_i = x_iW^{Q}$, lekin $k_j = c_jW^{K}$, $v_j = c_jW^{V}$, bunda $c_j$ — xotira satri. Vaznlar matritsasi $T\times S$: satrlar — so‘rovlar soni, ustunlar — xotira satrlari soni.`,
         R`Diqqat formulasi so‘rov va kalitlar bir joydan olinishini talab qilmaydi — faqat bir xil $d_k$ uzunlik kerak. Shuning uchun shu qatlam bilan tarmoq rasmga ham, tovushga ham qaraydi.`,
