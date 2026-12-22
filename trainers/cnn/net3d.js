@@ -36,7 +36,7 @@
   const TXT = {
     ru: {
       title: '3D-модель сети: приблизить, раскрыть, разобрать до числа',
-      intro: 'Каждый слой — стопка карт в пространстве: вход, ядра над стрелкой, карты свёртки, активации и пулинга, вектор $\\mathbf h$, веса и выход. Тяните — вращать; Ctrl + колесо, колесо после щелчка по сцене или два пальца — приближать; Shift + тянуть или правая кнопка — сдвигать. Двойной щелчок по слою раскрывает его, щелчок по клетке показывает её путь до входа, «Разобрать вычисление» — каждое произведение отдельно.',
+      intro: 'Каждый слой — пластины карт в пространстве: вход, ядра над стрелкой, карты свёртки, активации и пулинга, вектор $\\mathbf h$, веса и выход; между слоями подписано, какая операция их связывает. Тяните — вращать; Ctrl + колесо, колесо после щелчка по сцене или два пальца — приближать; Shift + тянуть или правая кнопка — сдвигать; «3D | Спереди» — готовые ракурсы (спереди сеть читается как плоская схема). Наведите на клетку — подсветятся клетки, из которых она считается и на которые влияет; щелчок приближает клетку и показывает её путь, двойной щелчок по слою раскрывает слой. «Разобрать вычисление» показывает каждое произведение, «Пошагово» складывает их по одному, «Глубже» раскрывает, откуда взялся сам множитель.',
       levels: ['сеть', 'слой', 'клетка', 'вычисление', 'множитель'], level: 'Уровень',
       root: 'Вся сеть', layersLbl: 'Слои',
       L: { x: 'Вход X', k: 'Ядра K, b', z: 'Свёртка Z', a: 'Активация A', p: 'Пулинг P', h: 'Вектор h', w: 'Веса W, c', o: 'Выход ŷ', L: 'Потери L' },
@@ -50,7 +50,7 @@
         reveal: 'Показать числа шага', pass: 'Проход по слоям', back: 'Назад к сети',
       },
       revealWarn: 'Числа нерешённого шага выдают ответ: шаг будет отмечен как подсмотренный (минус звезда).',
-      keys: 'Клавиши (фокус на сцене): ← → ↑ ↓ — вращать, Shift + стрелки — сдвигать, + − — приблизить, 0 — вся сеть, Esc — уровень выше, F — во весь экран.',
+      keys: 'Клавиши (фокус на сцене): ← → ↑ ↓ — вращать, у выбранной клетки — соседняя клетка, в разборе — соседнее произведение; Shift + стрелки — сдвигать; [ ] — по пути клетки назад и вперёд; Enter — разобрать вычисление; Backspace — назад; + − — приблизить; 0 — вся сеть; Esc — уровень выше; F — во весь экран.',
       wheel: 'Щёлкните по сцене или держите Ctrl, чтобы приближать колесом.',
       unknown: '«?» — число шага, который вы ещё не решили.',
       shapes: 'Формы и параметры', head: ['Слой', 'Форма', 'Параметры'], total: 'Всего параметров',
@@ -94,10 +94,22 @@
       hidden: 'число откроется, когда вы решите этот шаг',
       askText: (what) => 'Объясни на 3D-модели свёрточной сети клетку «' + what + '»: откуда это число, какие клетки входа на него влияют и как оно участвует в обучении.',
       noWebgl: '',
+      row: 'строка', col: 'столбец', pos: (n) => 'элемент ' + n,
+      view: { lbl: 'Вид', iso: '3D', front: 'Спереди' },
+      legend: { neg: '< 0', pos: '> 0', unk: 'не решено', rel: 'яркость — |значение| относительно слоя', max: (m) => '|max| = ' + m },
+      hist: 'Распределение значений', histN: (n) => n + ' в столбце',
+      op: {
+        conv: (k) => 'свёртка ' + k + '×' + k, convSub: (st, pd) => 'шаг ' + st + (pd ? ' · отступ ' + pd : ''),
+        pool: { max: 'max 2×2', avg: 'среднее 2×2' }, flat: 'выпрямление', fc: 'W h + c',
+        bFc: 'Wᵀ δ°', bFlat: 'обратно в карты', bPool: { max: 'к максимуму', avg: '¼ в каждую' }, bAct: '· φ′(z)', bConv: 'δ ⋆ X → ∂K', bConvX: 'δ ⋆ K → ∂X',
+      },
+      btn2: { steps: 'Пошагово', deeper: (nm) => 'Глубже: ' + nm, back: (nm) => 'Назад: ' + nm },
+      runSum: (k, n, v) => 'Сумма первых ' + k + ' из ' + n + ' произведений: ' + v,
+      deeperHint: 'Каждый множитель — тоже клетка сети: «Глубже» раскрывает, откуда берётся он сам.',
     },
     en: {
       title: '3D model of the network: zoom in, open up, break down to a number',
-      intro: 'Every layer is a stack of maps in space: the input, the kernels above the arrow, the convolution, activation and pooling maps, the vector $\\mathbf h$, the weights and the output. Drag to rotate; Ctrl + wheel, the wheel after a click on the scene or two fingers to zoom; Shift + drag or the right button to pan. A double click on a layer opens it, a click on a cell shows its path to the input, “Break down the computation” shows every product separately.',
+      intro: 'Every layer is a set of map plates in space: the input, the kernels above the arrow, the convolution, activation and pooling maps, the vector $\\mathbf h$, the weights and the output; between the layers it says which operation links them. Drag to rotate; Ctrl + wheel, the wheel after a click on the scene or two fingers to zoom; Shift + drag or the right button to pan; “3D | Front” are ready angles (from the front the network reads as a flat diagram). Hover over a cell to light up the cells it is computed from and the cells it affects; a click zooms in on the cell and shows its path, a double click on a layer opens the layer. “Break down the computation” shows every product, “Step by step” adds them one by one, “Deeper” opens where the factor itself comes from.',
       levels: ['network', 'layer', 'cell', 'computation', 'factor'], level: 'Level',
       root: 'Whole network', layersLbl: 'Layers',
       L: { x: 'Input X', k: 'Kernels K, b', z: 'Convolution Z', a: 'Activation A', p: 'Pooling P', h: 'Vector h', w: 'Weights W, c', o: 'Output ŷ', L: 'Loss L' },
@@ -111,7 +123,7 @@
         reveal: 'Show the numbers of the step', pass: 'Pass through the layers', back: 'Back to the network',
       },
       revealWarn: 'The numbers of an unsolved step give away the answer: the step will be marked as peeked (one star less).',
-      keys: 'Keys (focus on the scene): ← → ↑ ↓ — rotate, Shift + arrows — pan, + − — zoom, 0 — whole network, Esc — one level up, F — full screen.',
+      keys: 'Keys (focus on the scene): ← → ↑ ↓ — rotate, with a selected cell — the neighbouring cell, in a breakdown — the neighbouring product; Shift + arrows — pan; [ ] — back and forward along the path of the cell; Enter — break down the computation; Backspace — back; + − — zoom; 0 — whole network; Esc — one level up; F — full screen.',
       wheel: 'Click the scene or hold Ctrl to zoom with the wheel.',
       unknown: '“?” — a number of a step you have not solved yet.',
       shapes: 'Shapes and parameters', head: ['Layer', 'Shape', 'Parameters'], total: 'Parameters in total',
@@ -155,10 +167,22 @@
       hidden: 'the number opens when you solve this step',
       askText: (what) => 'Using the 3D model of the convolutional network, explain the cell “' + what + '”: where this number comes from, which input cells affect it and how it takes part in training.',
       noWebgl: '',
+      row: 'row', col: 'column', pos: (n) => 'element ' + n,
+      view: { lbl: 'View', iso: '3D', front: 'Front' },
+      legend: { neg: '< 0', pos: '> 0', unk: 'not solved', rel: 'brightness — |value| relative to the layer', max: (m) => '|max| = ' + m },
+      hist: 'Distribution of the values', histN: (n) => n + ' in the bar',
+      op: {
+        conv: (k) => 'conv ' + k + '×' + k, convSub: (st, pd) => 'stride ' + st + (pd ? ' · padding ' + pd : ''),
+        pool: { max: 'max 2×2', avg: 'mean 2×2' }, flat: 'flatten', fc: 'W h + c',
+        bFc: 'Wᵀ δ°', bFlat: 'unflatten', bPool: { max: 'to the max', avg: '¼ to each' }, bAct: '· φ′(z)', bConv: 'δ ⋆ X → ∂K', bConvX: 'δ ⋆ K → ∂X',
+      },
+      btn2: { steps: 'Step by step', deeper: (nm) => 'Deeper: ' + nm, back: (nm) => 'Back: ' + nm },
+      runSum: (k, n, v) => 'Sum of the first ' + k + ' of ' + n + ' products: ' + v,
+      deeperHint: 'Every factor is a cell of the network too: “Deeper” opens where it comes from.',
     },
     uz: {
       title: 'Tarmoqning 3D modeli: yaqinlashtirish, ochish, songacha tahlil qilish',
-      intro: 'Har bir qatlam — fazodagi xaritalar to‘plami: kirish, strelka ustidagi yadrolar, svyortka, aktivatsiya va puling xaritalari, $\\mathbf h$ vektor, vaznlar va chiqish. Sudrang — aylantirish; Ctrl + g‘ildirak, sahnani bosgandan keyin g‘ildirak yoki ikki barmoq — yaqinlashtirish; Shift + sudrash yoki o‘ng tugma — siljitish. Qatlamni ikki marta bosish uni ochadi, katakni bosish uning kirishgacha yo‘lini ko‘rsatadi, «Hisobni tahlil qilish» — har bir ko‘paytmani alohida.',
+      intro: 'Har bir qatlam — fazodagi xarita plastinalari: kirish, strelka ustidagi yadrolar, svyortka, aktivatsiya va puling xaritalari, $\\mathbf h$ vektor, vaznlar va chiqish; qatlamlar orasida ularni qaysi amal bog‘lashi yozilgan. Sudrang — aylantirish; Ctrl + g‘ildirak, sahnani bosgandan keyin g‘ildirak yoki ikki barmoq — yaqinlashtirish; Shift + sudrash yoki o‘ng tugma — siljitish; «3D | Oldidan» — tayyor burchaklar (oldidan tarmoq tekis sxema kabi o‘qiladi). Katak ustiga olib boring — u qaysi kataklardan hisoblanishi va qaysilariga ta’sir qilishi yoritiladi; bosish katakni yaqinlashtirib, yo‘lini ko‘rsatadi, qatlamni ikki marta bosish uni ochadi. «Hisobni tahlil qilish» har bir ko‘paytmani ko‘rsatadi, «Qadamma-qadam» ularni birma-bir qo‘shadi, «Chuqurroq» ko‘paytuvchining o‘zi qayerdan kelganini ochadi.',
       levels: ['tarmoq', 'qatlam', 'katak', 'hisob', 'ko‘paytuvchi'], level: 'Daraja',
       root: 'Butun tarmoq', layersLbl: 'Qatlamlar',
       L: { x: 'Kirish X', k: 'Yadrolar K, b', z: 'Svyortka Z', a: 'Aktivatsiya A', p: 'Puling P', h: 'h vektor', w: 'Vaznlar W, c', o: 'Chiqish ŷ', L: 'Yo‘qotish L' },
@@ -172,7 +196,7 @@
         reveal: 'Qadam sonlarini ko‘rsatish', pass: 'Qatlamlar bo‘ylab o‘tish', back: 'Tarmoqqa qaytish',
       },
       revealWarn: 'Yechilmagan qadam sonlari javobni ochadi: qadam ko‘rib olingan deb belgilanadi (bitta yulduz kam).',
-      keys: 'Tugmalar (sahnada fokus): ← → ↑ ↓ — aylantirish, Shift + strelkalar — siljitish, + − — yaqinlashtirish, 0 — butun tarmoq, Esc — bir daraja yuqoriga, F — to‘liq ekran.',
+      keys: 'Tugmalar (sahnada fokus): ← → ↑ ↓ — aylantirish, tanlangan katakda — qo‘shni katak, tahlilda — qo‘shni ko‘paytma; Shift + strelkalar — siljitish; [ ] — katak yo‘li bo‘ylab orqaga va oldinga; Enter — hisobni tahlil qilish; Backspace — orqaga; + − — yaqinlashtirish; 0 — butun tarmoq; Esc — bir daraja yuqoriga; F — to‘liq ekran.',
       wheel: 'G‘ildirak bilan yaqinlashtirish uchun sahnani bosing yoki Ctrl ni bosib turing.',
       unknown: '«?» — siz hali yechmagan qadam soni.',
       shapes: 'Shakllar va parametrlar', head: ['Qatlam', 'Shakl', 'Parametrlar'], total: 'Jami parametrlar',
@@ -216,6 +240,18 @@
       hidden: 'son shu qadamni yechganingizda ochiladi',
       askText: (what) => 'Svyortkali tarmoqning 3D modelida «' + what + '» katagini tushuntir: bu son qayerdan, kirishning qaysi kataklari unga ta’sir qiladi va u o‘qitishda qanday qatnashadi.',
       noWebgl: '',
+      row: 'satr', col: 'ustun', pos: (n) => n + '-element',
+      view: { lbl: 'Ko‘rinish', iso: '3D', front: 'Oldidan' },
+      legend: { neg: '< 0', pos: '> 0', unk: 'yechilmagan', rel: 'yorqinlik — qatlamga nisbatan |qiymat|', max: (m) => '|max| = ' + m },
+      hist: 'Qiymatlar taqsimoti', histN: (n) => 'ustunda ' + n + ' ta',
+      op: {
+        conv: (k) => 'svyortka ' + k + '×' + k, convSub: (st, pd) => 'qadam ' + st + (pd ? ' · to‘ldirish ' + pd : ''),
+        pool: { max: 'max 2×2', avg: 'o‘rtacha 2×2' }, flat: 'tekislash', fc: 'W h + c',
+        bFc: 'Wᵀ δ°', bFlat: 'xaritalarga', bPool: { max: 'maksimumga', avg: 'har biriga ¼' }, bAct: '· φ′(z)', bConv: 'δ ⋆ X → ∂K', bConvX: 'δ ⋆ K → ∂X',
+      },
+      btn2: { steps: 'Qadamma-qadam', deeper: (nm) => 'Chuqurroq: ' + nm, back: (nm) => 'Orqaga: ' + nm },
+      runSum: (k, n, v) => n + ' ta ko‘paytmadan birinchi ' + k + ' tasining yig‘indisi: ' + v,
+      deeperHint: 'Har bir ko‘paytuvchi ham tarmoq katagi: «Chuqurroq» u qayerdan kelishini ochadi.',
     },
   };
   const TX = (lang) => TXT[lang] || TXT.ru;
@@ -315,9 +351,11 @@
 
   /* ------------------------------------------------------------------ места в пространстве */
   const SHEET = 0.9;
-  const LGAP = 3.6;
-  const VGAP = 3.6;
+  const LGAP = 4.6;
+  const VGAP = 4.8;
   const CELL = 0.88;
+  /** Толщина пластины карты (её бока видны при повороте). */
+  const THK = 0.24;
   /**
    * Центр каждого среза. Карта лежит в плоскости x-y лицом к зрителю (строки — вниз по y, столбцы — вправо по x),
    * слои идут слева направо вдоль x, каналы и фильтры одного слоя — стопкой в глубину (вдоль −z).
@@ -527,7 +565,7 @@
     const th = tv * (W / Hh);
     return Math.max((h / 2) / tv, (w / 2) / th) * m;
   }
-  const PADS = { l: 12, r: 54, t: 40, b: 18 };
+  const PADS = { l: 12, r: 54, t: 40, b: 40 };
   /** Камера с заданным углом, которая вписывает точки pts в кадр (середина кадра — середина их проекции). */
   function fitCam(pts, yaw, pitch, W, Hh) {
     const c0 = [0, 1, 2].map((k) => (Math.min(...pts.map((q) => q[k])) + Math.max(...pts.map((q) => q[k]))) / 2);
@@ -578,16 +616,16 @@
     return pts;
   }
   /** Вид «вся сеть»: под углом сверху справа — стопки карт уходят в глубину. */
-  function overviewCam(lay, W, Hh) {
+  function overviewCam(lay, W, Hh, yaw, pitch) {
     const pts = cornersOf(lay, (sid) => !/^(det|op)\//.test(sid));
     // подписи слоёв над и под картами
     Object.values(lay.layers).forEach((g) => { pts.push([g.x, g.y + g.h / 2 + 1.4, g.z]); pts.push([g.x, g.y - g.h / 2 - 1.4, g.z]); });
-    return fitCam(pts, W < 560 ? 0.28 : 0.36, 0.24, W, Hh);
+    return fitCam(pts, yaw == null ? (W < 560 ? 0.28 : 0.36) : yaw, pitch == null ? 0.24 : pitch, W, Hh);
   }
   /** Камера почти прямо напротив прямоугольника (центр, ширина по x, высота по y). */
-  function faceCam(cx, cy, cz, w, h, W, Hh) {
+  function faceCam(cx, cy, cz, w, h, W, Hh, yaw, pitch) {
     const pts = [[cx - w / 2 - 0.4, cy + h / 2 + 1.6, cz], [cx + w / 2 + 0.4, cy + h / 2 + 1.6, cz], [cx - w / 2 - 0.4, cy - h / 2 - 1.4, cz], [cx + w / 2 + 0.4, cy - h / 2 - 1.4, cz]];
-    return fitCam(pts, 0.1, 0.08, W, Hh);
+    return fitCam(pts, yaw == null ? 0.1 : yaw, pitch == null ? 0.08 : pitch, W, Hh);
   }
 
   /* ------------------------------------------------------------------ путь клетки */
@@ -1117,7 +1155,13 @@
     const N = AA.names(s);
     const tt = phase === 're' ? t + 1 : t;
     const out = [];
-    const st = (key, label, detail, ids, sel, dur) => out.push({ key, label, detail, ids, sel: sel || null, dur: dur || 1.2 });
+    // grp — операция шага (камера «Прохода» держится, пока операция та же); win — окно входа под скользящей рамкой
+    const grpOf = (key) => (/^cv/.test(key) ? 'conv' : /^pl/.test(key) ? 'pool' : /^fc/.test(key) ? 'fc' : /^gk/.test(key) ? 'gk' : /^gb/.test(key) ? 'gb' : key);
+    const st = (key, label, detail, ids, sel, dur) => {
+      const grp = grpOf(key);
+      const win = grp === 'conv' ? ids.filter((x) => /^(x|xp):/.test(x)) : grp === 'pool' ? ids.filter((x) => /^a:/.test(x)) : null;
+      out.push({ key, label, detail, ids, sel: sel || null, dur: dur || 1.2, grp, win });
+    };
     const all = (g, n1, n2, n3) => {
       const ids = [];
       R(n1).forEach((f) => R(n2).forEach((i) => R(n3).forEach((j) => ids.push(idOf(g, f, i, j)))));
@@ -1202,6 +1246,141 @@
     return { rows, total: rows.reduce((a, r) => a + r.params, 0), rf: [rr, rc] };
   }
 
+  /* ------------------------------------------------------------------ операции между слоями */
+  const ACTN = { relu: 'ReLU', sig: 'σ', tanh: 'tanh', id: 'id' };
+  /**
+   * Подписи переходов между соседними слоями: {a, b, main, sub, from, to} — стрелка от слоя к слою (в обратном проходе —
+   * против хода сети), в мировых координатах раскладки lay. В фазе «Обновление» переходов нет.
+   */
+  function transitions(M, lay, lang, vert) {
+    const O = TX(lang).op;
+    const s = M.s;
+    const d = M.d;
+    if (M.phase === 'up') return [];
+    const bw = M.phase === 'bw';
+    const keys = MAIN.filter((k) => M.byKey[k] && lay.layers[k]);
+    const out = [];
+    for (let n = 0; n + 1 < keys.length; n++) {
+      const a = keys[n];
+      const b = keys[n + 1];
+      const pair = a + b;
+      let main = '';
+      let sub = '';
+      if (pair === 'xz') {
+        main = bw ? O.bConv : O.conv(d.k);
+        sub = bw ? (s.gx ? O.bConvX : '') : O.convSub(d.st, d.pad);
+      } else if (pair === 'za') main = bw ? O.bAct : 'φ = ' + (ACTN[s.act] || s.act);
+      else if (pair === 'ap') main = bw ? O.bPool[s.pool] : O.pool[s.pool];
+      else if (pair === 'ph' || pair === 'ah') main = bw ? O.bFlat : O.flat;
+      else if (pair === 'ho') {
+        main = bw ? O.bFc : O.fc;
+        if (!bw && s.out !== 'id') sub = '→ ' + (s.out === 'sig' ? 'σ' : 'softmax');
+      } else if (pair === 'oL') {
+        main = bw ? 'δ°' : (s.loss || 'mse').toUpperCase();
+        if (bw) sub = '∂L/∂o';
+      }
+      const A0 = lay.layers[a];
+      const B0 = lay.layers[b];
+      let from;
+      let to;
+      if (!vert) {
+        from = [A0.x + A0.w / 2 + 0.45, 0, 0];
+        to = [B0.x - B0.w / 2 - 0.45, 0, 0];
+      } else {
+        from = [0, A0.y - A0.h / 2 - 0.4, 0];
+        to = [0, B0.y + B0.h / 2 + 2.3, 0];
+      }
+      if (bw) [from, to] = [to, from];
+      out.push({ a, b, main, sub, from, to });
+    }
+    return out;
+  }
+  /** Где клетка: «Свёртка Z · фильтр 1 · строка 2, столбец 3». */
+  function whereOf(id, d, lang) {
+    const X = TX(lang);
+    const a = String(id).split(':');
+    const g = a[0];
+    const n = a.slice(1).map(Number);
+    const rc = (i, j) => X.row + ' ' + (i + 1) + ', ' + X.col + ' ' + (j + 1);
+    let parts = [];
+    if (g === 'x') parts = [X.L.x, d.C > 1 ? X.chan(n[0] + 1) : '', rc(n[1], n[2])];
+    else if (g === 'xp') parts = [X.L.x, X.pad];
+    else if (g === 'k') parts = [X.L.k, d.F > 1 ? X.filt(n[0] + 1) : '', d.C > 1 ? X.chan(n[1] + 1) : '', rc(n[2], n[3])];
+    else if (g === 'b') parts = [X.L.k, d.F > 1 ? X.filt(n[0] + 1) : '', 'b'];
+    else if (g === 'z' || g === 'a' || g === 'p') parts = [X.L[g], d.F > 1 ? X.filt(n[0] + 1) : '', rc(n[1], n[2])];
+    else if (g === 'h') parts = [X.L.h, X.pos(n[0] + 1)];
+    else if (g === 'w') parts = [X.L.w, rc(n[0], n[1])];
+    else if (g === 'c') parts = [X.L.w, 'c', X.pos(n[0] + 1)];
+    else if (g === 'o') parts = [X.L.o, X.pos(n[0] + 1)];
+    else if (g === 'y') parts = [X.yLab, X.pos(n[0] + 1)];
+    else if (g === 'L') parts = [X.L.L];
+    return parts.filter(Boolean).join(' · ');
+  }
+  /** Гистограмма: не больше nb столбцов равной ширины от наименьшего до наибольшего. */
+  function hist(vals, nb) {
+    const v = (vals || []).filter(Number.isFinite);
+    if (!v.length) return null;
+    let lo = Math.min(...v);
+    let hi = Math.max(...v);
+    if (hi - lo < 1e-12) {
+      lo -= 0.5;
+      hi += 0.5;
+    }
+    const n = Math.max(1, Math.min(nb || 10, new Set(v).size > 1 ? v.length : 1));
+    const bins = R(n).map((k) => ({ a: lo + ((hi - lo) * k) / n, b: lo + ((hi - lo) * (k + 1)) / n, n: 0 }));
+    v.forEach((x) => { bins[Math.min(n - 1, Math.floor(((x - lo) / (hi - lo)) * n))].n++; });
+    return { lo, hi, bins, total: v.length };
+  }
+  /**
+   * Пол под сетью (на узком экране, где слои идут сверху вниз, — стена за ней): линии сетки с прозрачностью к краям
+   * и тени слоёв. {axis, at, lines: [{a, b, op}], shadows: [{key, pts}]}.
+   */
+  function floorOf(lay, vert) {
+    const pts = cornersOf(lay, (sid) => !/^(det|op)\//.test(sid));
+    if (!pts.length) return null;
+    const mn = [0, 1, 2].map((k) => Math.min(...pts.map((q) => q[k])));
+    const mx = [0, 1, 2].map((k) => Math.max(...pts.map((q) => q[k])));
+    const lines = [];
+    const shadows = [];
+    const STEP = 2;
+    const fl = (v) => Math.floor(v / STEP) * STEP;
+    const ce = (v) => Math.ceil(v / STEP) * STEP;
+    const fade = (t) => Math.max(0, 0.9 * (1 - t * t));
+    if (!vert) {
+      const y = mn[1] - 1.8;
+      const x0 = fl(mn[0] - 3);
+      const x1 = ce(mx[0] + 3);
+      const z0 = fl(mn[2] - THK - 4);
+      const z1 = ce(mx[2] + 4);
+      const cx = (x0 + x1) / 2;
+      const cz = (z0 + z1) / 2;
+      for (let x = x0; x <= x1 + 1e-9; x += STEP) lines.push({ a: [x, y, z0], b: [x, y, z1], op: fade((x - cx) / ((x1 - x0) / 2 + 1)) });
+      for (let z = z0; z <= z1 + 1e-9; z += STEP) lines.push({ a: [x0, y, z], b: [x1, y, z], op: fade((z - cz) / ((z1 - z0) / 2 + 1)) });
+      for (const [key, L] of Object.entries(lay.layers)) {
+        const hw = L.w / 2 + 0.3;
+        const zf = L.z + (L.depth || 0) / 2 + 0.4;
+        const zb = L.z - (L.depth || 0) / 2 - THK - 0.4;
+        shadows.push({ key, pts: [[L.x - hw, y, zf], [L.x + hw, y, zf], [L.x + hw, y, zb], [L.x - hw, y, zb]] });
+      }
+      return { axis: 1, at: y, lines, shadows };
+    }
+    const z = mn[2] - THK - 2;
+    const x0 = fl(mn[0] - 3);
+    const x1 = ce(mx[0] + 3);
+    const y0 = fl(mn[1] - 3);
+    const y1 = ce(mx[1] + 3);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    for (let x = x0; x <= x1 + 1e-9; x += STEP) lines.push({ a: [x, y0, z], b: [x, y1, z], op: fade((x - cx) / ((x1 - x0) / 2 + 1)) });
+    for (let y = y0; y <= y1 + 1e-9; y += STEP) lines.push({ a: [x0, y, z], b: [x1, y, z], op: fade((y - cy) / ((y1 - y0) / 2 + 1)) });
+    for (const [key, L] of Object.entries(lay.layers)) {
+      const hw = L.w / 2 + 0.3;
+      const hh = L.h / 2 + 0.3;
+      shadows.push({ key, pts: [[L.x - hw, L.y + hh, z], [L.x + hw, L.y + hh, z], [L.x + hw, L.y - hh, z], [L.x - hw, L.y - hh, z]] });
+    }
+    return { axis: 2, at: z, lines, shadows };
+  }
+
   /* ================================================================== интерфейс */
   function mount(p, o = {}) {
     if (!root.document || !p || p.kind !== 'cnn' || o.exam) return null;
@@ -1219,10 +1398,13 @@
       return e;
     };
     const reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const pref = Object.assign({ open: true, numbers: true, links: false, spread: false, phase: 'fw' }, MC.storage.get('cnn-3d', {}) || {});
+    const pref = Object.assign({ open: true, numbers: true, links: false, spread: false, phase: 'fw', view: 'iso' }, MC.storage.get('cnn-3d', {}) || {});
+    if (!['iso', 'front'].includes(pref.view)) pref.view = 'iso';
     const save = () => MC.storage.set('cnn-3d', pref);
     const U = () => Math.max(1, G.updatesOf(p));
-    const st = { phase: PHASES.includes(pref.phase) ? pref.phase : 'fw', t: 0, focus: null, sel: null, det: false, term: null, pass: null, hover: null };
+    const st = { phase: PHASES.includes(pref.phase) ? pref.phase : 'fw', t: 0, focus: null, sel: null, det: false, term: null, upto: null, pass: null, win: null };
+    // «Глубже»: стек прежних состояний (клетка, разбор, множитель), чтобы вернуться назад
+    const trail = [];
     let M = null;
     let lay = null;
     let DET = null;
@@ -1232,6 +1414,7 @@
     let spread = {};
     let spreadT = {};
     let anim = null;
+    let floor = null;
     let built = false;
     let armed = false;
     const fmt = (v) => G.num(v, lang, Math.abs(v) >= 100 ? 1 : 3);
@@ -1266,10 +1449,13 @@
     const crumbs = H('nav', { class: 'c3-crumbs', 'aria-label': X.level });
     const chips = H('div', { class: 'c3-chips', role: 'toolbar', 'aria-label': X.layersLbl });
     const svg = SV('svg', { class: 'c3-svg', role: 'img', 'aria-label': X.title, tabindex: '0', focusable: 'true' });
+    const gFloor = SV('g', { class: 'c3-floor', 'aria-hidden': 'true' });
+    const gTr = SV('g', { class: 'c3-trs', 'aria-hidden': 'true' });
     const gScene = SV('g', { class: 'c3-scene' });
     const gRays = SV('g', { class: 'c3-rays' });
+    const gWin = SV('g', { class: 'c3-wins', 'aria-hidden': 'true' });
     const gLab = SV('g', { class: 'c3-labs' });
-    svg.append(gScene, gRays, gLab);
+    svg.append(gFloor, gTr, gScene, gRays, gWin, gLab);
     const tip = H('div', { class: 'c3-tip', hidden: true });
     const hint = H('div', { class: 'c3-hint', hidden: true }, X.wheel);
     const ib = (icon, label, fn) => {
@@ -1279,11 +1465,28 @@
     };
     const lvl = H('div', { class: 'c3-lvl', 'aria-live': 'polite' });
     const zoomBox = H('div', { class: 'c3-zoom' }, ib('plus', X.btn.zin, () => zoom(1 / 1.3)), ib('minus', X.btn.zout, () => zoom(1.3)), ib('reset', X.btn.reset, () => goTo(0)), ib('up', X.btn.up, () => levelUp()));
-    const stage = H('div', { class: 'c3-stage' }, svg, lvl, zoomBox, tip, hint);
+    // готовые виды камеры
+    const views = H('div', { class: 'c3-views', role: 'radiogroup', 'aria-label': X.view.lbl });
+    const drawViews = () => views.replaceChildren(...['iso', 'front'].map((k) => {
+      const b = H('button', { type: 'button', role: 'radio', 'aria-checked': String(pref.view === k) }, X.view[k]);
+      b.addEventListener('click', () => {
+        pref.view = k;
+        save();
+        drawViews();
+        fitHome();
+        flyTo(st.pass ? passCam() || camFor() : camFor());
+      });
+      return b;
+    }));
+    drawViews();
+    // шкала цвета: знак — оттенок, величина — насыщенность; «?» — нерешённый шаг
+    const legend = H('div', { class: 'c3-legend', 'aria-hidden': 'true' });
+    const stage = H('div', { class: 'c3-stage' }, svg, lvl, zoomBox, tip, hint, legend, views);
     const passBox = H('div', { class: 'c3-pass', hidden: true });
+    const stepBox = H('div', { class: 'c3-pass c3-steps', hidden: true });
     const panel = H('div', { class: 'c3-panel', 'aria-live': 'polite' });
     const keysP = H('p', { class: 'c3-keys' }, X.keys + ' ' + X.unknown);
-    const box = H('div', { class: 'c3-box' }, bar, crumbs, chips, stage, passBox, panel, keysP);
+    const box = H('div', { class: 'c3-box' }, bar, crumbs, chips, stage, passBox, stepBox, panel, keysP);
     el.append(sum, H('div', { class: 'nn-sheet-in' }, intro, box));
     const fs = MC.anim && MC.anim.fullscreen ? MC.anim.fullscreen(box, { onchange: () => { size(); fitHome(); if (anim) root.cancelAnimationFrame(anim); anim = null; spread = Object.assign({}, spreadT); relayout(); cam = passCam() || camFor(); paint(); } }) : null;
     if (fs) bar.append(fs.button);
@@ -1310,41 +1513,85 @@
     }
     function relayout() {
       lay = layout(M, spread, st.det ? DET : null, vert);
+      floor = floorOf(lay, vert);
     }
+    // углы камеры: «3D» — свои для каждого уровня, «Спереди» — один на всех уровнях, кроме разбора
+    const ANG = { front: [0, 0] };
+    const angOf = (yaw, pitch) => ANG[pref.view] || [yaw, pitch];
     function fitHome() {
       if (!M) return;
       const full = layout(M, spreadT, null, vert);
-      camHome = overviewCam(full, W, Hh);
+      const [yw, pt] = angOf(W < 560 ? 0.28 : 0.36, 0.24);
+      camHome = overviewCam(full, W, Hh, yw, pt);
     }
-    /** Камера уровня: сеть — вид под углом, слой — напротив него, разбор — напротив разбора. */
+    const cornersAll = (sl, e) => {
+      const pr = sl.pad || 0;
+      return rectCorners(sl, -pr, -pr, sl.rows - 1 + pr, sl.cols - 1 + pr, e == null ? 0.5 : e);
+    };
+    /** Клетка: её карта и соседи по формулам (из чего считается и куда идёт) — в одном кадре. */
+    function cellCam() {
+      const full = layout(M, spreadT, null, vert);
+      const id = st.sel ? qid(st.sel) : null;
+      if (!id) return null;
+      const pts = [];
+      const sl0 = full.slices[slot(id, d)[0]];
+      if (sl0) cornersAll(sl0).forEach((q) => pts.push(q));
+      preds(p, id).concat(succs(p, id)).forEach((x) => {
+        const [sid, r, c] = slot(x, d);
+        if (full.slices[sid]) rectCorners(full.slices[sid], r, c, r, c, 0.6).forEach((q) => pts.push(q));
+      });
+      if (!pts.length) return null;
+      const [yw, pt] = angOf(W < 560 ? 0.24 : 0.32, 0.22);
+      return fitCam(pts, yw, pt, W, Hh);
+    }
+    /** Камера уровня: сеть — вид под углом, слой — напротив него, клетка — с соседями, разбор — напротив разбора. */
     function camFor() {
       const full = layout(M, spreadT, st.det ? DET : null, vert);
       if (st.det && full.det && st.term != null && DET && DET.terms[st.term]) {
-        // множитель: разбор и обе клетки-множителя в сети в одном кадре
-        const tm = DET.terms[st.term];
+        // множитель: разбор и срезы сети, где лежат множители всех произведений, — кадр один на весь разбор,
+        // поэтому при переходе от произведения к произведению (и «Пошагово») камера стоит
         const pts = cornersOf(full, (sid) => /^(det|op)\//.test(sid));
-        [tm.srcA, tm.srcB].forEach((id) => {
-          const [sid, r, c] = slot(id, d);
-          if (full.slices[sid]) rectCorners(full.slices[sid], r, c, r, c, 0.6).forEach((q) => pts.push(q));
-        });
+        const sids = new Set();
+        DET.terms.forEach((tm) => [tm.srcA, tm.srcB].forEach((id) => {
+          const sid = id ? slot(id, d)[0] : null;
+          if (sid && full.slices[sid]) sids.add(sid);
+        }));
+        sids.forEach((sid) => cornersAll(full.slices[sid]).forEach((q) => pts.push(q)));
         return fitCam(pts, 0.3, 0.26, W, Hh);
       }
       if (st.det && full.det) return faceCam(full.det.x, full.det.y, full.det.z, full.det.w, full.det.h, W, Hh);
+      if (st.sel) {
+        const c = cellCam();
+        if (c) return c;
+      }
       if (st.focus && full.layers[st.focus]) {
         const L = full.layers[st.focus];
-        return faceCam(L.x, L.y, L.z, L.w, L.h, W, Hh);
+        const [yw, pt] = angOf(0.1, 0.08);
+        return faceCam(L.x, L.y, L.z, L.w, L.h, W, Hh, yw, pt);
       }
       return camHome || overviewCam(full, W, Hh);
     }
-    /** «Проход по слоям»: камера вписывает клетки текущего шага (и их связи). */
+    /**
+     * «Проход по слоям»: камера вписывает все клетки операции текущего шага (свёртка — вход, ядра и карта Z целиком),
+     * поэтому, пока окно скользит по входу, камера стоит; летит — только когда начинается другая операция.
+     */
+    const grpCams = {};
     function passCam() {
       if (!st.pass || !lay) return null;
-      const pts = [];
-      st.pass.ids.forEach((id) => {
-        const [sid, r, c] = slot(id, d);
-        if (lay.slices[sid]) rectCorners(lay.slices[sid], r, c, r, c, 0.7).forEach((q) => pts.push(q));
+      const g = [st.pass.grp || '', W, Hh, vert, pref.view, pref.spread, st.phase, st.t].join('|');
+      if (grpCams[g]) return grpCams[g];
+      const full = layout(M, spreadT, null, vert);
+      const sids = new Set();
+      (st.pass.all || st.pass.ids).forEach((id) => {
+        const sid = slot(id, d)[0];
+        if (full.slices[sid]) sids.add(sid);
       });
-      return pts.length ? fitCam(pts, W < 560 ? 0.22 : 0.3, 0.2, W, Hh) : null;
+      const pts = [];
+      sids.forEach((sid) => cornersAll(full.slices[sid], 0.7).forEach((q) => pts.push(q)));
+      if (!pts.length) return null;
+      const [yw, pt] = angOf(W < 560 ? 0.22 : 0.3, 0.2);
+      grpCams[g] = fitCam(pts, yw, pt, W, Hh);
+      return grpCams[g];
     }
     function flyTo(target) {
       const from = Object.assign({}, cam || target);
@@ -1375,9 +1622,38 @@
 
     /* ---- построение сцены (один раз на модель) */
     let els = {};
+    let polyOf = {};
     let sliceEls = [];
     let rayEls = [];
     let labEls = [];
+    let trEls = [];
+    let layerDim = {};
+    let scaleOf = {};
+    let hovSet = [];
+    let hovId = null;
+    /** Пул элементов SVG в группе: элементы живут между перестройками, лишние прячутся. */
+    const pool = (g, tag) => {
+      const arr = [];
+      let used = 0;
+      return {
+        get(cls) {
+          if (!arr[used]) {
+            arr[used] = SV(tag);
+            g.append(arr[used]);
+          }
+          const e = arr[used++];
+          e.removeAttribute('display');
+          if (cls != null && e.getAttribute('class') !== cls) e.setAttribute('class', cls);
+          return e;
+        },
+        start() { used = 0; },
+        end() { for (let k = used; k < arr.length; k++) arr[k].setAttribute('display', 'none'); },
+      };
+    };
+    const flLines = pool(gFloor, 'line');
+    const flShadows = pool(gFloor, 'polygon');
+    const wPolys = pool(gWin, 'polygon');
+    const wLines = pool(gWin, 'line');
     function cellClass(c, layerKey, extra) {
       const cls = ['c3-cell'];
       if (!c.show) cls.push('unk');
@@ -1390,15 +1666,21 @@
       M = model(p, Math.min(st.t, U() - 1), st.phase, known(), lang);
       DET = st.sel ? detail(p, Math.min(st.t, U() - 1), st.phase, st.sel, lang, known()) : null;
       if (st.det && !DET) st.det = false;
+      if (!(st.det && DET && DET.terms.length > 1)) stopSteps();
       CH = st.sel ? chain(p, st.sel) : null;
       relayout();
       gScene.replaceChildren();
       gRays.replaceChildren();
       gLab.replaceChildren();
+      gTr.replaceChildren();
       els = {};
+      polyOf = {};
       sliceEls = [];
       rayEls = [];
       labEls = [];
+      trEls = [];
+      hovSet = [];
+      hovId = null;
       const selId = st.sel ? qid(st.sel) : null;
       const passSet = st.pass ? new Set(st.pass.ids) : null;
       const passSel = st.pass ? st.pass.sel : null;
@@ -1407,18 +1689,23 @@
       const termSet = term ? new Set([term.srcA, term.srcB]) : null;
       // уровень «клетка»: яркие только срезы, через которые идёт путь клетки; уровень «слой» — только сам слой
       const onPath = (sl) => rel && sl.cells.some((row) => row.some((c) => c.id && rel.has(c.id)));
-      const dimLayer = (key) => (st.det ? true : rel ? M.byKey[key].slices.every((sl) => dimSlice(key, sl)) : st.focus && st.focus !== key);
       const dimSlice = (key, sl) => (st.det ? true : rel ? !onPath(sl) && !(sl.pad && [...rel].some((x) => x.startsWith('xp:' + sl.idx + ':'))) : st.focus && st.focus !== key);
-      const scale = {};
+      const dimLayer = (key) => (st.det ? true : rel ? M.byKey[key].slices.every((sl) => dimSlice(key, sl)) : !!(st.focus && st.focus !== key));
+      layerDim = {};
+      scaleOf = {};
       M.layers.forEach((L) => {
         const vals = [];
         L.slices.forEach((sl) => sl.cells.forEach((row) => row.forEach((c) => { if (c.show && !sl.aux) vals.push(Math.abs(c.v)); })));
-        scale[L.key] = Math.max(1e-9, ...vals);
+        scaleOf[L.key] = Math.max(1e-9, ...vals);
+        layerDim[L.key] = dimLayer(L.key) || !!L.dim;
       });
       const addSlice = (sl, layerKey, opt) => {
-        const g = SV('g', { class: 'c3-sl' + (opt.dim ? ' dim' : '') + (opt.det ? ' det' : '') + (sl.aux ? ' aux' : ''), 'data-sid': opt.sid });
+        // quiet — карта ушла в фон из-за выбора слоя или клетки: её числа только мешали бы читать выбранное
+        const g = SV('g', { class: 'c3-sl' + (opt.dim ? ' dim' : '') + (opt.quiet ? ' quiet' : '') + (opt.det ? ' det' : '') + (sl.aux ? ' aux' : ''), 'data-sid': opt.sid });
+        // пластина: четыре боковые грани (видны те, что повёрнуты к камере) и лицевая сторона
+        const sides = [0, 1, 2, 3].map((k) => SV('polygon', { class: 'c3-side ' + (k % 2 ? 'v' : 'h') }));
         const back = SV('polygon', { class: 'c3-back' });
-        g.append(back);
+        g.append(...sides, back);
         const cells = [];
         const pr = opt.pad || 0;
         if (pr) {
@@ -1427,10 +1714,13 @@
             const id = idOf('xp', sl.idx, r, c);
             const inRel = (rel && rel.has(id)) || (passSet && passSet.has(id)) || (termSet && termSet.has(id));
             const poly = SV('polygon', { class: 'c3-cell pad' + (inRel ? ' rel' : ''), 'data-id': id });
+            poly.dataset.name = X.pad;
+            poly.dataset.val = '0';
             const tx = SV('text', { class: 'c3-num pad' }, null);
             tx.textContent = '0';
             g.append(poly, tx);
             cells.push({ r, c, poly, tx, pad: true });
+            polyOf[id] = poly;
           }
         }
         sl.cells.forEach((row, r) => row.forEach((c, k) => {
@@ -1440,6 +1730,7 @@
           if (opt.det) {
             if (c.win) extra += ' win';
             if (c.term != null && st.term === c.term) extra += ' sel';
+            else if (c.term != null && st.upto != null && c.term < st.upto) extra += ' acc';
             if (term && c.src && termSet.has(c.src)) extra += ' rel';
           } else {
             if (c.id === selId || c.id === passSel) extra += ' sel';
@@ -1451,7 +1742,7 @@
             poly.dataset.det = '1';
             if (c.term != null) poly.dataset.term = String(c.term);
             if (c.src) poly.dataset.src = c.src;
-          }
+          } else if (c.id) polyOf[c.id] = poly;
           poly.dataset.name = c.name || '';
           poly.dataset.val = c.show ? fmt(c.v) : '?';
           const tx = SV('text', { class: 'c3-num' + (c.show ? '' : ' unk') });
@@ -1466,14 +1757,15 @@
           g.append(lab);
         }
         gScene.append(g);
-        sliceEls.push({ sid: opt.sid, g, back, cells, lab, pad: pr, layer: layerKey, det: !!opt.det });
+        sliceEls.push({ sid: opt.sid, g, back, sides, cells, lab, pad: pr, layer: layerKey, det: !!opt.det });
       };
       M.layers.forEach((L) => {
-        L.slices.forEach((sl) => addSlice(sl, L.key, { sid: sl.sid, pad: sl.pad, scale: sl.aux ? Math.max(1e-9, ...sl.cells.map((r) => Math.abs(r[0].v))) : scale[L.key], dim: dimSlice(L.key, sl) || L.dim, label: sl.label }));
-        const t1 = SV('text', { class: 'c3-ltitle' + (dimLayer(L.key) ? ' dim' : '') + (st.focus === L.key ? ' on' : ''), 'data-layer': L.key });
-        t1.textContent = L.title;
-        const t2 = SV('text', { class: 'c3-ldim' + (dimLayer(L.key) ? ' dim' : '') });
-        t2.textContent = dimText(L);
+        L.slices.forEach((sl) => addSlice(sl, L.key, { sid: sl.sid, pad: sl.pad, scale: sl.aux ? Math.max(1e-9, ...sl.cells.map((r) => Math.abs(r[0].v))) : scaleOf[L.key], dim: dimSlice(L.key, sl) || L.dim, quiet: !!dimSlice(L.key, sl), label: sl.label }));
+        const t1 = SV('text', { class: 'c3-ltitle' + (layerDim[L.key] ? ' dim' : '') + (st.focus === L.key ? ' on' : ''), 'data-layer': L.key });
+        // на узком экране размер — в той же строке, что название (под картой ему нет места)
+        t1.textContent = vert ? L.title + ' · ' + dimText(L) : L.title;
+        const t2 = SV('text', { class: 'c3-ldim' + (layerDim[L.key] ? ' dim' : '') });
+        t2.textContent = vert ? '' : dimText(L);
         gLab.append(t1, t2);
         labEls.push({ key: L.key, t1, t2 });
       });
@@ -1491,10 +1783,27 @@
           }
         }));
       }
+      // операции между слоями: стрелка и подпись
+      if (!st.det) {
+        transitions(M, lay, lang, vert).forEach((tr) => {
+          const dim = (st.focus && st.focus !== tr.a && st.focus !== tr.b) || (rel && !(layerDim[tr.a] === false && layerDim[tr.b] === false));
+          const cls = (st.phase === 'bw' ? ' bw' : '') + (dim ? ' dim' : '');
+          const ln = SV('line', { class: 'c3-arrow' + cls });
+          const hd = SV('polygon', { class: 'c3-ahead' + cls });
+          const t1 = SV('text', { class: 'c3-trl' + cls });
+          t1.textContent = tr.main;
+          const t2 = tr.sub ? SV('text', { class: 'c3-trs2' + cls }) : null;
+          if (t2) t2.textContent = tr.sub;
+          gTr.append(ln, hd);
+          gLab.append(t1);
+          if (t2) gLab.append(t2);
+          trEls.push({ ln, hd, t1, t2, main: tr.main, sub: tr.sub });
+        });
+      }
       // связи
       const rs = [];
       if (CH && !st.det) rays(p, CH, lay).forEach((rr) => rs.push(rr));
-      if (st.pass && st.pass.sel) rays(p, chain(p, qOfId(st.pass.sel)), lay).filter((rr) => rr.kind === 'back').forEach((rr) => rs.push(Object.assign({}, rr, { kind: 'pass' })));
+      if (st.pass && st.pass.sel && !st.win) rays(p, chain(p, qOfId(st.pass.sel)), lay).filter((rr) => rr.kind === 'back').forEach((rr) => rs.push(Object.assign({}, rr, { kind: 'pass' })));
       if (pref.links && !st.det) linksAll().forEach((rr) => rs.push(rr));
       if (st.det && DET) detLinks().forEach((rr) => rs.push(rr));
       rs.forEach((rr) => {
@@ -1507,6 +1816,7 @@
       paint();
       drawPanel();
       drawCrumbs();
+      drawLegend();
     }
     const qOfId = (id) => {
       const a = id.split(':');
@@ -1578,10 +1888,93 @@
     }
 
     /* ---- кадр: проекция, порядок, размеры */
+    /** Подпись помещается в кадр целиком (иначе — прячем, а не режем краем сцены). */
+    const rightAt = (y) => (y < 175 ? W - 50 : W - 3);
+    const inFrame = (x, y, w) => x - w / 2 >= 3 && x + w / 2 <= rightAt(y) && y >= 12 && y <= Hh - 3;
+    /** Середина подписи, сдвинутая так, чтобы подпись целиком была в кадре (null — подписи здесь не место). */
+    const fitX = (x, y, w) => {
+      const R0 = rightAt(y);
+      if (y < 12 || y > Hh - 3 || x < -w / 4 || x > W + w / 4 || w > R0 - 6) return null;
+      return Math.max(3 + w / 2, Math.min(R0 - w / 2, x));
+    };
+    /**
+     * Рамки окон: окно входа (или карты A) приподнято над картой, от его углов — лучи к клетке результата.
+     * В «Проходе по слоям» рамка скользит от окна прошлого шага к новому (e — доля пути).
+     */
+    function drawFrames(P, list, cls) {
+      list.forEach((fr) => {
+        const pv = fr.prev && fr.prev.boxes.length === fr.boxes.length ? fr.prev : null;
+        const e = fr.e == null ? 1 : fr.e;
+        const mix = (a, b) => a + (b - a) * e;
+        const so = lay.slices[fr.out.sid];
+        if (!so) return;
+        const po = pv && pv.out.sid === fr.out.sid ? pv.out : fr.out;
+        const orr = mix(po.r, fr.out.r);
+        const occ = mix(po.c, fr.out.c);
+        const oc = rectCorners(so, orr, occ, orr, occ, CELL / 2 + 0.05).map((q) => P([q[0], q[1], q[2] + 0.06]));
+        fr.boxes.forEach((bx, k) => {
+          const sl = lay.slices[bx.sid];
+          if (!sl) return;
+          const pb = pv && pv.boxes[k].sid === bx.sid ? pv.boxes[k] : bx;
+          const cs = rectCorners(sl, mix(pb.r0, bx.r0), mix(pb.c0, bx.c0), mix(pb.r1, bx.r1), mix(pb.c1, bx.c1), CELL / 2 + 0.1).map((q) => P([q[0], q[1], q[2] + 0.14]));
+          if (cs.some((q) => q.z < 0.3) || oc.some((q) => q.z < 0.3)) return;
+          wPolys.get('c3-winf ' + cls).setAttribute('points', cs.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' '));
+          for (let i = 0; i < 4; i++) {
+            const ln = wLines.get('c3-ray ' + cls);
+            ln.setAttribute('x1', cs[i].x.toFixed(1));
+            ln.setAttribute('y1', cs[i].y.toFixed(1));
+            ln.setAttribute('x2', oc[i].x.toFixed(1));
+            ln.setAttribute('y2', oc[i].y.toFixed(1));
+          }
+        });
+      });
+    }
+    /** Пирамиды-подсказки на виде «вся сеть»: первое окно свёртки → клетка Z, первое окно пулинга → клетка P. */
+    function pyramids() {
+      const out = [];
+      if (st.phase === 'bw' || st.phase === 'up') return out;
+      if (lay.slices['x/0'] && lay.slices['z/0']) out.push({ boxes: [{ sid: 'x/0', r0: -d.pad, c0: -d.pad, r1: d.k - 1 - d.pad, c1: d.k - 1 - d.pad }], out: { sid: 'z/0', r: 0, c: 0 } });
+      if (d.pool && lay.slices['a/0'] && lay.slices['p/0']) out.push({ boxes: [{ sid: 'a/0', r0: 0, c0: 0, r1: 1, c1: 1 }], out: { sid: 'p/0', r: 0, c: 0 } });
+      return out;
+    }
     function paint() {
       if (!built || !lay) return;
       const P = projector(cam, W, Hh);
+      const E = basis(cam).e;
       const order = [];
+      const fmtP = (qs) => qs.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ');
+      // пол (или стена) и тени слоёв — до карт, чтобы карты лежали над ними
+      flLines.start();
+      flShadows.start();
+      gFloor.setAttribute('class', 'c3-floor' + (levelOf() >= 1 || st.pass ? ' far' : ''));
+      if (floor && !st.det) {
+        const away = floor.axis === 1 ? E[1] < floor.at + 0.3 : E[2] < floor.at + 0.3;
+        // пол, на который смотрят почти с ребра, — лишь пучок линий у горизонта: гасим его
+        const graze = floor.axis === 1 ? Math.min(1, Math.max(0, (Math.abs(cam.pitch) - 0.05) / 0.15)) : 1;
+        if (!away && graze > 0) {
+          floor.lines.forEach((l) => {
+            if (l.op < 0.04) return;
+            const a = P(l.a);
+            const b = P(l.b);
+            if (a.z < 0.3 || b.z < 0.3) return;
+            const e = flLines.get('c3-fl');
+            e.setAttribute('x1', a.x.toFixed(1));
+            e.setAttribute('y1', a.y.toFixed(1));
+            e.setAttribute('x2', b.x.toFixed(1));
+            e.setAttribute('y2', b.y.toFixed(1));
+            e.style.opacity = (l.op * 0.5 * graze).toFixed(2);
+          });
+          floor.shadows.forEach((sh) => {
+            const qs = sh.pts.map(P);
+            if (qs.some((q) => q.z < 0.3)) return;
+            const sp = flShadows.get('c3-shadow' + (layerDim[sh.key] ? ' dim' : ''));
+            sp.setAttribute('points', fmtP(qs));
+            sp.style.opacity = graze < 1 ? graze.toFixed(2) : '';
+          });
+        }
+      }
+      flLines.end();
+      flShadows.end();
       sliceEls.forEach((S) => {
         const sl = lay.slices[S.sid];
         if (!sl) {
@@ -1590,18 +1983,34 @@
         }
         S.g.removeAttribute('display');
         const pr = S.pad || 0;
-        const back = rectCorners(sl, -pr, -pr, sl.rows - 1 + pr, sl.cols - 1 + pr, 0.52).map(P);
+        const fw = rectCorners(sl, -pr, -pr, sl.rows - 1 + pr, sl.cols - 1 + pr, 0.52);
+        const back = fw.map(P);
         const behind = back.some((q) => q.z < 0.3);
         if (behind) {
           S.g.setAttribute('display', 'none');
           return;
         }
-        S.back.setAttribute('points', back.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' '));
+        S.back.setAttribute('points', fmtP(back));
+        // боковые грани пластины: верх, право, низ, лево — видна та, чья наружная нормаль смотрит на камеру
+        const bk = fw.map((q) => [q[0], q[1], q[2] - THK]);
+        const NRM = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]];
+        S.sides.forEach((el, k) => {
+          const i = k;
+          const j = (k + 1) % 4;
+          const n = NRM[k];
+          const q = fw[i];
+          if ((E[0] - q[0]) * n[0] + (E[1] - q[1]) * n[1] + (E[2] - q[2]) * n[2] <= 0) return el.setAttribute('display', 'none');
+          const qs = [fw[i], fw[j], bk[j], bk[i]].map(P);
+          if (qs.some((x) => x.z < 0.3)) return el.setAttribute('display', 'none');
+          el.removeAttribute('display');
+          el.setAttribute('points', fmtP(qs));
+          return undefined;
+        });
         const ctr = P([sl.x, sl.y, sl.z]);
         order.push({ S, z: ctr.z });
         S.cells.forEach((c) => {
           const cs = rectCorners(sl, c.r, c.c, c.r, c.c, CELL / 2).map(P);
-          c.poly.setAttribute('points', cs.map((q) => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' '));
+          c.poly.setAttribute('points', fmtP(cs));
           const cx = (cs[0].x + cs[1].x + cs[2].x + cs[3].x) / 4;
           const cy = (cs[0].y + cs[1].y + cs[2].y + cs[3].y) / 4;
           const w = Math.min(Math.hypot(cs[1].x - cs[0].x, cs[1].y - cs[0].y), Math.hypot(cs[3].x - cs[0].x, cs[3].y - cs[0].y) * 1.6);
@@ -1616,16 +2025,19 @@
           } else c.tx.setAttribute('display', 'none');
         });
         const cellPx = ctr.s * CELL;
-        if (S.lab && ((!S.det && (spread[S.layer] || 0) < 0.5 && !/^(b|c|y)\b|^[wc]$/.test(S.sid)) || cellPx < 13)) S.lab.setAttribute('display', 'none');
+        if (S.lab && ((!S.det && (st.det || ((spread[S.layer] || 0) < 0.5 && !/^(b|c|y)\b|^[wc]$/.test(S.sid)))) || cellPx < 13)) S.lab.setAttribute('display', 'none');
         else if (S.lab) {
-          S.lab.removeAttribute('display');
           const top = rectCorners(sl, -pr, 0, -pr, sl.cols - 1, 0.5).map(P);
           const lx = (top[0].x + top[1].x) / 2;
           const ly = Math.min(top[0].y, top[1].y) - 5;
-          S.lab.setAttribute('x', lx.toFixed(1));
-          S.lab.setAttribute('y', ly.toFixed(1));
           const k = Math.max(9, Math.min(13, ctr.s * 0.35));
-          S.lab.setAttribute('font-size', k.toFixed(1));
+          if (!inFrame(lx, ly, S.lab.textContent.length * k * 0.6)) S.lab.setAttribute('display', 'none');
+          else {
+            S.lab.removeAttribute('display');
+            S.lab.setAttribute('x', lx.toFixed(1));
+            S.lab.setAttribute('y', ly.toFixed(1));
+            S.lab.setAttribute('font-size', k.toFixed(1));
+          }
         }
       });
       order.sort((a, b) => b.z - a.z);
@@ -1644,27 +2056,86 @@
           return undefined;
         }
         const g = lay.layers[L.key];
-        if (!g) return undefined;
-        const top = P([g.x, g.y + g.h / 2 + 1.1, g.z]);
-        const bot = P([g.x, g.y - g.h / 2 - 0.9, g.z]);
-        if (top.z < 0.3) {
+        const hide = () => {
           L.t1.setAttribute('display', 'none');
           L.t2.setAttribute('display', 'none');
-          return undefined;
-        }
-        L.t1.removeAttribute('display');
-        L.t2.removeAttribute('display');
-        L.t1.setAttribute('x', top.x.toFixed(1));
+        };
+        // в разборе сеть — фон: её подписи не нужны и не должны торчать по краям
+        if (!g || st.det) return hide();
+        const top = P([g.x, g.y + g.h / 2 + 1.1, g.z]);
+        const bot = P([g.x, g.y - g.h / 2 - 0.9, g.z]);
+        if (top.z < 0.3) return hide();
+        let x1 = top.x;
+        let y1 = top.y;
+        let x2 = bot.x;
+        let y2 = bot.y + 10;
         if (L.key === 'k' || L.key === 'w') {
           // ядра и веса висят над картами: размер — под названием, а не под ними
-          L.t1.setAttribute('y', (top.y - 13).toFixed(1));
-          L.t2.setAttribute('x', top.x.toFixed(1));
-          L.t2.setAttribute('y', (top.y + 1).toFixed(1));
-        } else {
-          L.t1.setAttribute('y', top.y.toFixed(1));
-          L.t2.setAttribute('x', bot.x.toFixed(1));
-          L.t2.setAttribute('y', (bot.y + 10).toFixed(1));
+          y1 = top.y - 13;
+          x2 = top.x;
+          y2 = top.y + 1;
         }
+        const f1 = fitX(x1, y1, L.t1.textContent.length * 7.3);
+        L.t1.setAttribute('display', f1 != null ? 'inline' : 'none');
+        if (f1 != null) {
+          L.t1.setAttribute('x', f1.toFixed(1));
+          L.t1.setAttribute('y', y1.toFixed(1));
+        }
+        const f2 = L.t2.textContent ? fitX(x2, y2, L.t2.textContent.length * 6.6) : null;
+        const ok2 = f2 != null && (f1 != null || (L.key !== 'k' && L.key !== 'w'));
+        L.t2.setAttribute('display', ok2 ? 'inline' : 'none');
+        if (ok2) {
+          L.t2.setAttribute('x', f2.toFixed(1));
+          L.t2.setAttribute('y', y2.toFixed(1));
+        }
+        return undefined;
+      });
+      // стрелки операций между слоями
+      const TR = trEls.length ? transitions(M, lay, lang, vert) : [];
+      trEls.forEach((T, k) => {
+        const tr = TR[k];
+        const hide = () => [T.ln, T.hd, T.t1, T.t2].forEach((e) => e && e.setAttribute('display', 'none'));
+        if (!tr) return hide();
+        const a = P(tr.from);
+        const b = P(tr.to);
+        if (a.z < 0.3 || b.z < 0.3) return hide();
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 16) return hide();
+        const ux = dx / len;
+        const uy = dy / len;
+        const hs = Math.min(8, len * 0.3);
+        T.ln.removeAttribute('display');
+        T.hd.removeAttribute('display');
+        T.ln.setAttribute('x1', a.x.toFixed(1));
+        T.ln.setAttribute('y1', a.y.toFixed(1));
+        T.ln.setAttribute('x2', (b.x - ux * hs * 0.7).toFixed(1));
+        T.ln.setAttribute('y2', (b.y - uy * hs * 0.7).toFixed(1));
+        T.hd.setAttribute('points', [[b.x, b.y], [b.x - ux * hs - uy * hs * 0.5, b.y - uy * hs + ux * hs * 0.5], [b.x - ux * hs + uy * hs * 0.5, b.y - uy * hs - ux * hs * 0.5]].map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
+        const fsz = Math.max(10, Math.min(13, ((a.s + b.s) / 2) * 0.48));
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        // горизонтально подпись — над стрелкой, ниже — уточнение; сверху вниз — слева от стрелки
+        // сверху вниз подпись слева от стрелки, а если слева тесно — справа
+        const side = vert && !inFrame(mx - 10 - (T.main.length * fsz * 0.56) / 2, my, T.main.length * fsz * 0.56) ? 1 : -1;
+        const place = (el, text, dyy, small) => {
+          if (!el) return;
+          const f = small ? fsz - 1.5 : fsz;
+          const w = text.length * f * 0.56;
+          const x = vert ? mx + side * (10 + w / 2) : mx;
+          const y = my + dyy;
+          const room = vert ? true : w <= len + 34;
+          if (!room || !inFrame(x, y, w)) return el.setAttribute('display', 'none');
+          el.removeAttribute('display');
+          el.setAttribute('text-anchor', vert ? (side < 0 ? 'end' : 'start') : 'middle');
+          el.setAttribute('x', (vert ? mx + side * 10 : mx).toFixed(1));
+          el.setAttribute('y', y.toFixed(1));
+          el.setAttribute('font-size', f.toFixed(1));
+          return undefined;
+        };
+        place(T.t1, T.main, vert ? (T.t2 ? -4 : 4) : -8, false);
+        place(T.t2, T.sub || '', vert ? fsz + 1 : fsz + 3, true);
         return undefined;
       });
       rayEls.forEach(({ ln, rr }) => {
@@ -1678,6 +2149,13 @@
         ln.setAttribute('y2', b.y.toFixed(1));
         return undefined;
       });
+      // рамки окон: скользящее окно «Прохода» или пирамиды-подсказки на виде «вся сеть»
+      wPolys.start();
+      wLines.start();
+      if (st.win && st.win.cur) drawFrames(P, [Object.assign({}, st.win.cur, { prev: st.win.prev, e: st.win.e })], 'pass');
+      else if (levelOf() === 0 && !st.pass && !pref.links) drawFrames(P, pyramids(), 'fr');
+      wPolys.end();
+      wLines.end();
       lvl.textContent = X.level + ': ' + X.levels[levelOf()];
     }
 
@@ -1715,6 +2193,10 @@
           parts.push(H('h4', null, L.title + ' · ' + dimText(L)));
           parts.push(H('p', null, MC.fig.rich((st.phase === 'bw' ? X.layB : X.lay)[st.focus] || '')));
           parts.push(H('p', { class: 'c3-stats' }, statsOf(L)));
+          if (L.show) {
+            const hg = histEl(L);
+            if (hg) parts.push(hg);
+          }
           const hidden = L.key0 && !L.show;
           if (hidden && o.reveal) parts.push(revealBtn([L.key0]));
         }
@@ -1740,6 +2222,17 @@
           const b = MC.ui.button(X.btn.back, { small: true, icon: 'back' });
           b.addEventListener('click', () => explode(false));
           acts.push(b);
+          if (DET && DET.terms.length > 1) {
+            const sb = MC.ui.button(X.btn2.steps, { small: true, kind: stepBox.hidden ? 'primary' : null, icon: 'play' });
+            sb.addEventListener('click', () => (stepBox.hidden ? startSteps() : (stopSteps(), rebuild())));
+            sb.setAttribute('aria-pressed', String(!stepBox.hidden));
+            acts.push(sb);
+          }
+        }
+        if (trail.length) {
+          const tb = MC.ui.button(X.btn2.back(trail[trail.length - 1].name), { small: true, icon: 'back' });
+          tb.addEventListener('click', goBack);
+          acts.unshift(tb);
         }
         if (!st.det) {
           const b = MC.ui.button(X.btn.path, { small: true, icon: 'links' });
@@ -1759,6 +2252,22 @@
           if (st.term != null && DET.terms[st.term]) {
             const tm = DET.terms[st.term];
             parts.push(H('p', { class: 'c3-term' }, H('strong', null, X.termT + ': '), X.termOf(tm.a, tm.b, tm.show ? fmt(tm.av) + ' · ' + fmt(tm.bv) + ' = ' + fmt(tm.v) : fmt(tm.av) + ' · ' + fmt(tm.bv) + ' = ?')));
+            // сумма произведений до этого слагаемого включительно — видно, как набирается результат
+            const upto = st.upto != null ? st.upto : st.term;
+            const part = DET.terms.slice(0, upto + 1);
+            const ok = part.every((x) => x.show);
+            parts.push(H('p', { class: 'c3-term c3-run' }, X.runSum(upto + 1, DET.terms.length, ok ? fmt(part.reduce((a, x) => a + x.v, 0)) : '?')));
+            // «Глубже»: множитель — тоже клетка сети, у неё своё вычисление
+            const deep = [tm.srcA, tm.srcB].filter((id, k, arr) => id && /^(x|k|b|z|a|p|h|w|c|o):/.test(id) && arr.indexOf(id) === k && id !== qid(st.sel));
+            if (deep.length) {
+              parts.push(H('p', { class: 'c3-muted' }, X.deeperHint));
+              parts.push(H('div', { class: 'c3-acts' }, ...deep.map((id) => {
+                const nm = id === tm.srcA ? tm.a : tm.b;
+                const b = MC.ui.button(X.btn2.deeper(nm), { small: true, icon: 'search' });
+                b.addEventListener('click', () => drill(id));
+                return b;
+              })));
+            }
           }
         }
       }
@@ -1818,6 +2327,7 @@
         st.sel = null;
         st.det = false;
         st.term = null;
+        trail.length = 0;
       }
       retarget();
       rebuild();
@@ -1829,6 +2339,7 @@
       st.focus = key;
       st.det = false;
       st.term = null;
+      trail.length = 0;
       if (st.sel && layerOfId(qid(st.sel)) !== key) st.sel = null;
       retarget();
       rebuild();
@@ -1849,7 +2360,9 @@
       }
       if (st.sel) st.sel = null;
       else if (st.focus) return goTo(0);
+      trail.length = 0;
       rebuild();
+      flyTo(camFor());
       return undefined;
     }
     function explode(on) {
@@ -1870,15 +2383,163 @@
       if (!pts.length) return;
       const box = [];
       pts.forEach((q) => [[-0.6, 0.6], [0.6, -0.6]].forEach(([a, b]) => box.push([q[0] + a, q[1] + b, q[2]])));
-      flyTo(fitCam(box, 0.55, 0.34, W, Hh));
+      const [yw, pt] = angOf(0.55, 0.34);
+      flyTo(fitCam(box, yw, pt, W, Hh));
     }
-    function select(q) {
+    /** Выбор клетки сцены: камера подлетает к ней и её соседям по формулам; повторный щелчок снимает выбор. */
+    function select(q, keepTrail) {
       if (st.pass) stopPass();
       const same = st.sel && JSON.stringify(st.sel) === JSON.stringify(q);
       st.sel = same ? null : q;
       st.det = false;
       st.term = null;
+      if (!keepTrail) trail.length = 0;
       rebuild();
+      flyTo(camFor());
+    }
+    const nameOfSel = () => (st.sel ? plainTitle(V().inspect(p, Math.min(st.t, U() - 1), st.phase, st.sel, lang, known()).title) : X.root);
+    /** «Глубже»: клетка-множитель становится текущей, сразу с разбором её собственного вычисления. */
+    function drill(id) {
+      const q = qOfId(id);
+      if (!q) return;
+      trail.push({ focus: st.focus, sel: st.sel, det: st.det, term: st.term, name: nameOfSel() });
+      stopSteps();
+      st.focus = null;
+      st.sel = q;
+      st.term = null;
+      st.det = !!detail(p, Math.min(st.t, U() - 1), st.phase, q, lang, known());
+      retarget();
+      rebuild();
+      flyTo(camFor());
+    }
+    function goBack() {
+      const s0 = trail.pop();
+      if (!s0) return;
+      stopSteps();
+      st.focus = s0.focus;
+      st.sel = s0.sel;
+      st.det = s0.det;
+      st.term = s0.term;
+      retarget();
+      rebuild();
+      flyTo(camFor());
+    }
+    /** Срез модели по его id (для перехода по клеткам стрелками). */
+    const sliceOf = (sid) => {
+      for (const L of M.layers) for (const sl of L.slices) if (sl.sid === sid) return sl;
+      return null;
+    };
+    /** Стрелки у выбранной клетки: соседняя клетка той же карты; камера летит, только если клетка ушла из кадра. */
+    function moveSel(dr, dc) {
+      const id = qid(st.sel);
+      const [sid, r, c] = slot(id, d);
+      const sl = sliceOf(sid);
+      if (!sl) return;
+      const nr = Math.max(0, Math.min(sl.rows - 1, r + dr));
+      const nc = Math.max(0, Math.min(sl.cols - 1, c + dc));
+      const cell = sl.cells[nr] && sl.cells[nr][nc];
+      if ((nr === r && nc === c) || !cell || !cell.q) return;
+      trail.length = 0;
+      st.sel = cell.q;
+      st.det = false;
+      st.term = null;
+      rebuild();
+      ensureVisible(cell.id);
+    }
+    /** [ ] — по пути клетки: назад к средней клетке её окна (из чего считается), вперёд — к той, куда она идёт. */
+    function along(dir) {
+      const id = qid(st.sel);
+      const cand = (dir < 0 ? preds(p, id) : succs(p, id)).filter((x) => /^(x|z|a|p|h|o|L)\b/.test(x) && els[x]);
+      if (!cand.length) return;
+      const nx = cand[Math.floor((cand.length - 1) / 2)];
+      const q = qOfId(nx);
+      if (q) select(q);
+    }
+    function ensureVisible(id) {
+      const at = els[id];
+      const sl = at && lay.slices[at.sid];
+      if (!sl) return;
+      const q = projector(cam, W, Hh)(cellPos(sl, at.r, at.c));
+      if (q.z < 0.6 || q.x < 30 || q.x > W - 60 || q.y < 40 || q.y > Hh - 40) flyTo(camFor());
+    }
+    /* ---- «Пошагово»: произведения разбора по одному, с накопленной суммой */
+    let stl = null;
+    function startSteps() {
+      if (!DET || DET.terms.length < 2) return;
+      const stages = DET.terms.map((tm, k) => ({
+        key: 'tm' + k, label: tm.a, dur: 1.1,
+        detail: X.termOf(tm.a, tm.b, tm.show ? fmt(tm.av) + ' · ' + fmt(tm.bv) + ' = ' + fmt(tm.v) : '?'),
+      }));
+      stepBox.hidden = false;
+      if (!stl) {
+        stl = MC.anim.timeline({
+          host: stepBox, keyHost: stepBox, autoplay: false, stages,
+          paint: (sx) => {
+            if (stepBox.hidden || !stl || stl._idx === sx.index) return;
+            stl._idx = sx.index;
+            st.term = sx.index;
+            st.upto = sx.index;
+            build();
+          },
+        });
+        stepBox.append(stl.el);
+      } else stl.setStages(stages);
+      stl._idx = -1;
+      st.term = 0;
+      st.upto = 0;
+      build();
+      flyTo(camFor());
+      stl.seek(0);
+      stl.play(true);
+    }
+    function stopSteps() {
+      st.upto = null;
+      if (stepBox.hidden) return;
+      stepBox.hidden = true;
+      if (stl) stl.pause();
+    }
+    /* ---- шкала цвета и гистограмма */
+    function drawLegend() {
+      const L = st.focus && M.byKey[st.focus];
+      const mx = L && L.show && levelOf() === 1 ? scaleOf[st.focus] : null;
+      legend.replaceChildren(
+        H('span', { class: 'c3-lg-bar' }),
+        H('span', { class: 'c3-lg-t' }, H('span', null, mx != null ? '−' + fmt(mx) : X.legend.neg), H('span', null, '0'), H('span', null, mx != null ? '+' + fmt(mx) : X.legend.pos)),
+        H('span', { class: 'c3-lg-u' }, H('i', { class: 'c3-lg-q' }, '?'), X.legend.unk),
+      );
+      legend.title = X.legend.rel;
+      // шкала — для обзора и слоя; ближе (клетка, разбор, «Проход») она только закрывала бы карты
+      legend.hidden = levelOf() >= 2 || !!st.pass;
+    }
+    function histEl(L) {
+      const vals = [];
+      L.slices.forEach((sl) => { if (!sl.aux) sl.cells.forEach((row) => row.forEach((c) => vals.push(c.v))); });
+      const hg = hist(vals, 12);
+      if (!hg || hg.total < 3) return null;
+      const Wd = 300;
+      const Hd = 56;
+      const bw = Wd / hg.bins.length;
+      const mxn = Math.max(1, ...hg.bins.map((b) => b.n));
+      const sv = SV('svg', { class: 'c3-hist', viewBox: '0 0 ' + Wd + ' ' + (Hd + 16), role: 'img', 'aria-label': X.hist });
+      hg.bins.forEach((b, k) => {
+        const h = (b.n / mxn) * Hd;
+        const r = SV('rect', { x: (k * bw + 1).toFixed(1), y: (Hd - h).toFixed(1), width: Math.max(1, bw - 2).toFixed(1), height: h.toFixed(1), class: 'c3-hb ' + (b.b <= 0 ? 'neg' : b.a >= 0 ? 'pos' : 'mid') });
+        const t = SV('title');
+        t.textContent = fmt(b.a) + ' … ' + fmt(b.b) + ': ' + X.histN(b.n);
+        r.append(t);
+        sv.append(r);
+      });
+      if (hg.lo < 0 && hg.hi > 0) {
+        const x0 = ((0 - hg.lo) / (hg.hi - hg.lo)) * Wd;
+        sv.append(SV('line', { class: 'c3-h0', x1: x0.toFixed(1), x2: x0.toFixed(1), y1: 0, y2: Hd }));
+      }
+      const lab = (x, anchor, text) => {
+        const t = SV('text', { x, y: Hd + 13, 'text-anchor': anchor, class: 'c3-hl' });
+        t.textContent = text;
+        return t;
+      };
+      sv.append(lab(0, 'start', fmt(hg.lo)), lab(Wd, 'end', fmt(hg.hi)));
+      return H('div', { class: 'c3-histw' }, H('div', { class: 'c3-muted' }, X.hist), sv);
     }
 
     /* ---- управление мышью, пальцами, клавишами */
@@ -1940,7 +2601,10 @@
     };
     svg.addEventListener('pointerup', up);
     svg.addEventListener('pointercancel', up);
-    svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+    svg.addEventListener('pointerleave', () => {
+      tip.hidden = true;
+      hoverCells(null);
+    });
     stage.addEventListener('mouseleave', () => { armed = false; });
     svg.addEventListener('dblclick', (e) => {
       const id = e.target && e.target.getAttribute && e.target.getAttribute('data-id');
@@ -1983,24 +2647,37 @@
       cam.dist = nd;
       paint();
     }
+    /** Наведение на клетку сети: подсветить клетки, из которых она считается и на которые влияет (без перестройки). */
+    function hoverCells(id) {
+      if (id === hovId) return;
+      hovSet.forEach((x) => x.classList.remove('hov'));
+      hovSet = [];
+      hovId = id;
+      if (!id || st.det || !polyOf[id] || /^xp:/.test(id)) return;
+      preds(p, id).concat(succs(p, id)).forEach((x) => {
+        const e0 = polyOf[x];
+        if (e0) {
+          e0.classList.add('hov');
+          hovSet.push(e0);
+        }
+      });
+    }
     function hover(e) {
       const t = e.target;
       const id = t && t.getAttribute && t.getAttribute('data-id');
-      if (!id || /^xp:/.test(id) && false) {
+      const name = id ? t.dataset.name || '' : '';
+      const val = id ? t.dataset.val || '' : '';
+      hoverCells(id && !t.dataset.det ? id : null);
+      if (!id || (!name && !val)) {
         tip.hidden = true;
         return;
       }
-      const name = t.dataset.name || '';
-      const val = t.dataset.val || '';
-      if (!name && !val) {
-        tip.hidden = true;
-        return;
-      }
+      const where = t.dataset.det ? (t.dataset.src ? whereOf(t.dataset.src, d, lang) : '') : whereOf(id, d, lang);
       const r = stage.getBoundingClientRect();
       tip.hidden = false;
-      tip.textContent = (name ? name + ' = ' : '') + val;
-      tip.style.left = Math.min(r.width - 140, e.clientX - r.left + 12) + 'px';
-      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.replaceChildren(H('b', null, (name ? name + ' = ' : '') + val), where ? H('span', { class: 'c3-tip-w' }, where) : null);
+      tip.style.left = Math.max(4, Math.min(r.width - 230, e.clientX - r.left + 12)) + 'px';
+      tip.style.top = Math.min(r.height - 50, e.clientY - r.top + 14) + 'px';
     }
     function click(target, e) {
       const id = target && target.getAttribute && target.getAttribute('data-id');
@@ -2009,17 +2686,11 @@
         // уровень «множитель»: произведение — подсветить оба множителя
         if (target.dataset.term != null && target.dataset.term !== '') {
           const k = +target.dataset.term;
+          if (!stepBox.hidden) stopSteps();
           st.term = st.term === k ? null : k;
           rebuild();
           flyTo(camFor());
-        } else if (target.dataset.src) {
-          const q = qOfId(target.dataset.src);
-          if (q) {
-            st.det = false;
-            select(q);
-            flyTo(camFor());
-          }
-        }
+        } else if (target.dataset.src && !/^(xp|y):/.test(target.dataset.src)) drill(target.dataset.src);
         return;
       }
       if (/^(xp|y):/.test(id)) return;
@@ -2033,7 +2704,21 @@
       const k = e.key;
       let ok = true;
       const sh = e.shiftKey;
-      if (k === 'ArrowLeft') sh ? pan(40, 0) : (cam.yaw += 0.08);
+      const arrow = /^Arrow/.test(k);
+      if (arrow && !sh && st.det && DET && DET.terms.length && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+        // в разборе ← → — соседнее произведение
+        const n = DET.terms.length;
+        const cur = st.term == null ? (k === 'ArrowRight' ? -1 : n) : st.term;
+        if (!stepBox.hidden) stopSteps();
+        st.term = (cur + (k === 'ArrowRight' ? 1 : -1) + n) % n;
+        rebuild();
+        if (levelOf() === 4) flyTo(camFor());
+      } else if (arrow && !sh && st.sel && !st.det && !st.pass) {
+        moveSel(k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0, k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0);
+      } else if ((k === '[' || k === 'PageUp' || k === ']' || k === 'PageDown') && st.sel && !st.det) along(k === '[' || k === 'PageUp' ? -1 : 1);
+      else if (k === 'Enter' && st.sel && !st.det && DET) explode(true);
+      else if (k === 'Backspace' && trail.length) goBack();
+      else if (k === 'ArrowLeft') sh ? pan(40, 0) : (cam.yaw += 0.08);
       else if (k === 'ArrowRight') sh ? pan(-40, 0) : (cam.yaw -= 0.08);
       else if (k === 'ArrowUp') sh ? pan(0, 40) : (cam.pitch = Math.min(1.35, cam.pitch + 0.06));
       else if (k === 'ArrowDown') sh ? pan(0, -40) : (cam.pitch = Math.max(-1.35, cam.pitch - 0.06));
@@ -2066,6 +2751,7 @@
           if (st.focus && !M.byKey[st.focus]) st.focus = null;
           st.det = false;
           st.term = null;
+          trail.length = 0;
           stopPass();
           drawBar();
           rebuild();
@@ -2088,6 +2774,7 @@
     };
     function stopPass() {
       st.pass = null;
+      st.win = null;
       passB.setAttribute('aria-pressed', 'false');
       passBox.hidden = true;
       if (tl) tl.pause();
@@ -2105,23 +2792,57 @@
       st.det = false;
       st.term = null;
       st.focus = null;
+      trail.length = 0;
+      stopSteps();
       retarget();
+      // все клетки операции (для камеры, которая стоит, пока операция та же)
+      const grpAll = {};
+      stages.forEach((S) => { (grpAll[S.grp] = grpAll[S.grp] || new Set()); S.ids.forEach((x) => grpAll[S.grp].add(x)); });
+      /** Рамки окна шага: окно по срезам входа (или карты A) и клетка результата. */
+      const framesOf = (S) => {
+        if (!S || !S.win || !S.sel) return null;
+        const by = {};
+        S.win.forEach((id) => {
+          const [sid, r, c] = slot(id, d);
+          const b = by[sid] || (by[sid] = { sid, r0: r, r1: r, c0: c, c1: c });
+          b.r0 = Math.min(b.r0, r); b.r1 = Math.max(b.r1, r); b.c0 = Math.min(b.c0, c); b.c1 = Math.max(b.c1, c);
+        });
+        const [osid, orr, occ] = slot(S.sel, d);
+        return { boxes: Object.values(by), out: { sid: osid, r: orr, c: occ } };
+      };
       if (!tl) {
         tl = MC.anim.timeline({
           host: passBox, keyHost: passBox, autoplay: false, stages,
           paint: (sx) => {
             const S = tl ? tl._stages[sx.index] : null;
-            if (!S || passBox.hidden || tl._idx === sx.index) return;
-            tl._idx = sx.index;
-            st.pass = { ids: S.ids, sel: S.sel };
-            build();
-            const c = passCam();
-            if (c) flyTo(c);
+            if (!S || passBox.hidden) return;
+            if (tl._idx !== sx.index) {
+              const prevS = tl._idx >= 0 ? tl._stages[tl._idx] : null;
+              tl._idx = sx.index;
+              const moved = !st.pass || st.pass.grp !== S.grp;
+              st.pass = { ids: S.ids, sel: S.sel, grp: S.grp, all: [...(tl._grp[S.grp] || [])] };
+              const cur = framesOf(S);
+              // окно скользит от прошлого места, если шаг той же операции
+              st.win = cur ? { cur, prev: prevS && prevS.grp === S.grp ? framesOf(prevS) : null, e: reduce ? 1 : 0 } : null;
+              build();
+              if (moved) {
+                const c = passCam();
+                if (c) flyTo(c);
+              }
+            }
+            if (st.win && st.win.prev) {
+              const e = reduce ? 1 : MC.anim.ease(Math.min(1, (sx.u || 0) / 0.4));
+              if (e !== st.win.e) {
+                st.win.e = e;
+                if (!anim) paint();
+              }
+            }
           },
         });
         passBox.append(tl.el);
       } else tl.setStages(stages);
       tl._stages = stages;
+      tl._grp = grpAll;
       tl._idx = -1;
       build();
       flyTo(camFor());
@@ -2167,7 +2888,11 @@
         lastW = w;
         const was = vert;
         size();
-        relayout();
+        if (was !== vert) {
+          retarget();
+          spread = Object.assign({}, spreadT);
+          build();
+        } else relayout();
         fitHome();
         if (was !== vert || levelOf() === 0) cam = st.pass ? passCam() || camFor() : camFor();
         paint();
@@ -2194,5 +2919,5 @@
     };
   }
 
-  MC.cnn3D = { model, layout, chain, preds, succs, rays, detail, passStages, overview, eyeOf, basis, projector, fitDist, fitCam, overviewCam, faceCam, rectCorners, cornersOf, cellPos, slot, qid, plain, mount, TXT };
+  MC.cnn3D = { model, layout, chain, preds, succs, rays, detail, passStages, overview, transitions, whereOf, hist, floorOf, THK, eyeOf, basis, projector, fitDist, fitCam, overviewCam, faceCam, rectCorners, cornersOf, cellPos, slot, qid, plain, mount, TXT };
 })(typeof window !== 'undefined' ? window : globalThis);

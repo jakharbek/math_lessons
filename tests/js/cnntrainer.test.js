@@ -336,6 +336,82 @@ test('3D-модель: слои и места в пространстве, ра�
   }
 });
 
+test('3D-модель: подписи операций между слоями, место клетки, гистограмма, пол и окно «Прохода по слоям»', () => {
+  const MAIN = ['x', 'z', 'a', 'p', 'h', 'o', 'L'];
+  const finite3 = (q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite);
+  for (const p0 of G.bankProblems('ru')) {
+    const p = fresh(p0);
+    const d = A.dims(p.cnn);
+    for (const ph of V.PHASES) {
+      for (const vert of [false, true]) {
+        const lay = D3.layout(D3.model(p, 0, ph, () => true, 'ru'), {}, null, vert);
+        const here = MAIN.filter((k) => lay.layers[k]);
+        for (const L of LANGS) {
+          const tr = D3.transitions(D3.model(p, 0, ph, () => true, L), lay, L, vert);
+          const where = p.key + ' ' + ph + ' ' + L + (vert ? ' сверху вниз' : '');
+          if (ph === 'up') {
+            assert.equal(tr.length, 0, where);
+            continue;
+          }
+          // стрелка между каждой парой соседних слоёв, по ходу сети (в обратном проходе — против)
+          assert.equal(tr.length, here.length - 1, where);
+          tr.forEach((T, n) => {
+            assert.equal(T.a + T.b, here[n] + here[n + 1], where);
+            assert.ok(T.main && !/undefined|NaN|\[object/.test(T.main + ' ' + T.sub), where + ': ' + T.main);
+            if (L !== 'ru') assert.doesNotMatch(T.main + ' ' + T.sub, CYR, where);
+            assert.ok(finite3(T.from) && finite3(T.to), where);
+            const ax = vert ? 1 : 0;
+            const go = (T.to[ax] - T.from[ax]) * (vert ? -1 : 1) * (ph === 'bw' ? -1 : 1);
+            assert.ok(go > 0, where + ': направление ' + T.a + T.b);
+          });
+        }
+        // пол под картами (на узком экране — стена за ними) и тень у каждого слоя
+        const fl = D3.floorOf(lay, vert);
+        assert.ok(fl && fl.lines.length > 4 && fl.lines.every((l) => finite3(l.a) && finite3(l.b) && l.op >= 0 && l.op <= 1), p.key + ' ' + ph);
+        assert.equal(fl.shadows.length, Object.keys(lay.layers).length, p.key + ' ' + ph);
+        assert.ok(fl.shadows.every((sh) => sh.pts.length === 4 && sh.pts.every(finite3)), p.key + ' ' + ph);
+        for (const q of D3.cornersOf(lay, (sid) => !/^(det|op)\//.test(sid))) assert.ok((vert ? q[2] : q[1]) > fl.at, p.key + ' ' + ph + ': пол');
+      }
+      // «где клетка» для каждой клетки сцены
+      const M = D3.model(p, 0, ph, () => true, 'ru');
+      for (const Ly of M.layers) for (const sl of Ly.slices) for (const row of sl.cells) for (const c of row) {
+        for (const L of LANGS) {
+          const w = D3.whereOf(c.id, d, L);
+          assert.ok(w.length > 2 && !/undefined|NaN/.test(w), p.key + ' ' + c.id + ' ' + L + ': ' + w);
+          if (L !== 'ru') assert.doesNotMatch(w, CYR, p.key + ' ' + c.id + ' ' + L);
+        }
+      }
+      // «Проход по слоям»: у шага — операция; у свёртки скользит окно входа, у пулинга — окно карты A
+      for (const stg of D3.passStages(p, 0, ph, 'ru')) {
+        assert.ok(stg.grp, p.key + ' ' + stg.key);
+        if (stg.grp === 'conv') {
+          const [f, i, j] = stg.sel.split(':').slice(1).map(Number);
+          assert.equal(stg.win.length, d.C * d.k * d.k, p.key + ' ' + stg.key);
+          const want = [];
+          for (let c = 0; c < d.C; c++) for (let u = 0; u < d.k; u++) for (let v = 0; v < d.k; v++) {
+            const x = A.cell(d, i, j, u, v);
+            if (x) want.push(['x', c, x[0], x[1]].join(':'));
+          }
+          assert.deepEqual(stg.win.filter((x) => x.startsWith('x:')).sort(), want.sort(), p.key + ' ' + stg.key + ' (фильтр ' + (f + 1) + ')');
+        } else if (stg.grp === 'pool') {
+          assert.ok(stg.win.length >= 1 && stg.win.length <= 4 && stg.win.every((x) => x.startsWith('a:' + stg.sel.split(':')[1] + ':')), p.key + ' ' + stg.key);
+        } else assert.equal(stg.win, null, p.key + ' ' + stg.key);
+      }
+    }
+  }
+  // гистограмма: столбцы равной ширины от наименьшего до наибольшего, сумма — все значения
+  const h = D3.hist([1, 2, 2, 3, -1, 0.5], 4);
+  assert.equal(h.bins.length, 4);
+  assert.equal(h.total, 6);
+  assert.equal(h.bins.reduce((a, b) => a + b.n, 0), 6);
+  assert.deepEqual([h.lo, h.hi], [-1, 3]);
+  assert.deepEqual(h.bins.map((b) => b.n), [1, 1, 1, 3]); // [−1; 0), [0; 1), [1; 2), [2; 3]
+  const h1 = D3.hist([2, 2, 2], 12);
+  assert.equal(h1.bins.length, 1);
+  assert.equal(h1.bins[0].n, 3);
+  assert.equal(D3.hist([NaN], 5), null);
+});
+
 test('задачи от ИИ и «Своя сеть»: схема, проверка, отказ от неподходящей сети', () => {
   const good = clone(MC.cnnBank[0]);
   assert.ok(G.validate(good, 'ru').ok);
