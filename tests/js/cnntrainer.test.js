@@ -12,12 +12,13 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js',
-  'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/net3d.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
+  'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/net3d.js', 'trainers/cnn/imgtest.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.cnnTrainer._pure;
 const A = MC.nnArch.cnn;
 const V = MC.cnnViews;
 const D3 = MC.cnn3D;
+const CT = MC.cnnTest;
 const LANGS = ['ru', 'en', 'uz'];
 const CYR = /[а-яё]/i;
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -467,7 +468,8 @@ test('страницы, программа курса и тексты интер
     assert.ok(html.includes(' ' + MC.cnnBank.length + ' '), f + ': число задач набора');
     assert.match(html, /<div id="cn-order"><\/div>/);
     assert.match(html, /<div id="cn-solve"><\/div>/);
-    assert.match(html, /cnn\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?bank\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?cnntr\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?views\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?net3d\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)neural-net\/sheet\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?custom\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)backprop\/app\.js"/, f);
+    assert.match(html, /<section id="cnn-test">\s*<h2>[^<]+<\/h2>[\s\S]*?<div id="cn-test"><\/div>\s*<\/section>\s*<\/main>/, f + ': раздел «Тест CNN» в конце страницы');
+    assert.match(html, /cnn\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?bank\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?cnntr\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?views\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?net3d\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?imgtest\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)neural-net\/sheet\.js,(\.\.\/\.\.\/\.\.\/trainers\/cnn\/)?custom\.js,(\.\.\/\.\.\/\.\.\/trainers\/|\.\.\/)backprop\/app\.js"/, f);
     if (L !== 'ru') assert.ok(!CYR.test(html), L + ': кириллица');
   }
   // имена из раздела «Как вводить ответ» — настоящие имена задач набора
@@ -490,4 +492,204 @@ test('страницы, программа курса и тексты интер
   assert.equal(conf.views, V);
   assert.equal(conf.host, 'cn');
   assert.equal(conf.store, 'cnn-trainer');
+});
+
+/* ---------------------------------------------------------------- «Тест CNN»: своё изображение через слои сети */
+const P2 = new Proxy({}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 2 : 2) });
+/** Все строки объекта текстов: функции вызываются с «числом» 2 в любом поле. */
+function strings(o, out = []) {
+  if (typeof o === 'string') out.push(o);
+  else if (typeof o === 'function') out.push(String(o(P2, P2, P2, P2)));
+  else if (Array.isArray(o)) o.forEach((x) => strings(x, out));
+  else if (o && typeof o === 'object') Object.values(o).forEach((x) => strings(x, out));
+  return out;
+}
+const shapeKeys = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, shapeKeys(o[k])])) : Array.isArray(o) ? o.length : typeof o);
+const meanAbs = (T, c, j0, j1) => {
+  let s = 0;
+  let n = 0;
+  for (let i = 0; i < T.H; i++) for (let j = j0; j <= j1; j++) { s += Math.abs(CT.at(T, c, i, j)); n++; }
+  return s / n;
+};
+
+test('Тест CNN: свёртка, активация и пулинг совпадают с движком тренажёра на каждой задаче набора', () => {
+  for (const p of G.bankProblems('ru')) {
+    const s = p.cnn;
+    const fw = A.forward({ K: s.K, b: s.b, W: s.W, c: s.c }, s);
+    const X = CT.fromNested(s.x);
+    const Z = CT.conv(X, s.K, s.b, s.stride, s.pad);
+    assert.deepEqual(CT.toNested(Z), fw.z, p.key + ': z — тот же порядок сложения, числа совпадают точно');
+    const Ac = CT.act(Z, s.act);
+    CT.toNested(Ac).flat(2).forEach((v, n) => assert.ok(Math.abs(v - fw.a.flat(2)[n]) < 1e-12, p.key + ': a'));
+    if (s.pool !== 'none') CT.toNested(CT.pool(Ac, s.pool, s.pstride).T).flat(2).forEach((v, n) => assert.ok(Math.abs(v - fw.P.flat(2)[n]) < 1e-12, p.key + ': P'));
+    // сеть задачи через run: стадии в том же порядке и с теми же числами
+    const R = CT.run(CT.taskSpec(p, 'ru'), X);
+    assert.equal(R.error, null);
+    assert.deepEqual(R.stages.map((S) => S.kind), ['input', 'conv'].concat(s.act === 'id' ? [] : ['act'], s.pool === 'none' ? [] : ['pool'], ['gap']), p.key);
+    assert.deepEqual(CT.toNested(R.stages[1].T), fw.z, p.key + ': run');
+    // сеть задачи целиком на изображении, уменьшенном до её входа: размеры задачи, входы в её диапазоне, конечный ŷ
+    const TP = CT.taskPass(p, CT.sample('house', 128), false);
+    const d = A.dims(s);
+    assert.deepEqual([TP.d.C, TP.d.H, TP.d.Wd, TP.d.Ho, TP.d.flat], [d.C, d.H, d.Wd, d.Ho, d.flat], p.key);
+    const lo = Math.min(...s.x.flat(2));
+    const hi = Math.max(...s.x.flat(2));
+    TP.x.flat(2).forEach((v) => assert.ok(v >= lo - 0.006 && v <= hi + 0.006, p.key + ': вход в диапазоне задачи'));
+    TP.fw.yh.forEach((v) => assert.ok(Number.isFinite(v), p.key + ': ŷ'));
+  }
+});
+
+test('Тест CNN: ядра делают то, что о них написано; размеры карт, поле зрения, параметры и умножения — по формулам', () => {
+  const img = CT.sample('stripes', 128);
+  const X = CT.fromImage(img, 64, 64, 'gray', false);
+  // тождественное ядро с отступом 1 повторяет вход
+  assert.deepEqual([...CT.conv(X, [[CT.KER.ident]], [0], 1, 1).d], [...X.d]);
+  // размытие постоянного изображения — то же число внутри карты
+  const flat = CT.fromImage(CT.raster(() => [0.4, 0.4, 0.4], 32), 16, 16, 'gray', false);
+  CT.conv(flat, [[CT.KER.blur]], [0], 1, 0).d.forEach((v) => assert.ok(Math.abs(v - 0.4) < 1e-12));
+  // «Полосы»: слева вертикальные, справа горизонтальные — вертикальные края сильны слева, горизонтальные справа
+  const Z = CT.conv(X, [[CT.KER.vedge], [CT.KER.hedge]], [0, 0], 1, 0);
+  assert.ok(meanAbs(Z, 0, 0, 27) > 8 * meanAbs(Z, 0, 34, 61), 'вертикальные края — слева');
+  assert.ok(meanAbs(Z, 1, 34, 61) > 8 * meanAbs(Z, 1, 0, 27), 'горизонтальные края — справа');
+  // «Вертикальные − горизонтальные» во втором слое: синий (> 0) слева, оранжевый (< 0) справа
+  const vh = CT.run(CT.classicSpec({ k1: ['vedge', 'hedge'], s1: 1, p1: 0, act1: 'relu', pool1: 'none', l2: true, k2: ['vh'], act2: 'id', pool2: 'none' }, 1, 'ru'), X);
+  const L2 = vh.stages[vh.stages.length - 2].T;
+  let left = 0;
+  let right = 0;
+  for (let i = 0; i < L2.H; i++) for (let j = 0; j < L2.W; j++) (j < 26 ? (left += CT.at(L2, 0, i, j)) : j > 34 ? (right += CT.at(L2, 0, i, j)) : 0);
+  assert.ok(left > 0 && right < 0, 'vh: ' + left + ' / ' + right);
+  // «Оба края рядом» слабее «Все признаки», но не пусто на букве
+  const two = CT.run(CT.classicSpec({ k1: ['vedge', 'hedge'], act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner'], act2: 'relu', pool2: 'none' }, 1, 'ru'), CT.fromImage(CT.sample('letter', 128), 64, 64, 'gray', false));
+  const g2 = two.stages[two.stages.length - 1].vals;
+  assert.ok(g2[1] > 0 && g2[1] < g2[0], 'corner: ' + g2);
+  // второй слой недоступен без нужных ядер первого
+  const noVH = CT.classicSpec({ k1: ['blur'], l2: true, k2: ['corner', 'vh'] }, 1, 'ru');
+  assert.deepEqual(noVH.layers[1].ids, ['all']);
+  // свёртка 3×3 → max 2×2 → свёртка 3×3 с отступом 1 → max 2×2: размеры, поле зрения 3 → 4 → 8 → 10
+  const pref = { k1: ['vedge', 'hedge', 'diag', 'outline'], s1: 1, p1: 0, act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner', 'vh'], act2: 'relu', pool2: 'max' };
+  const R = CT.run(CT.classicSpec(pref, 1, 'ru'), X);
+  assert.deepEqual(R.stages.map((S) => S.kind + (S.T ? S.T.C + 'x' + S.T.H + 'x' + S.T.W : '')), ['input1x64x64', 'conv4x62x62', 'act4x62x62', 'pool4x31x31', 'conv3x31x31', 'act3x31x31', 'pool3x15x15', 'gap']);
+  assert.deepEqual(R.stages.map((S) => S.rf), [1, 3, 3, 4, 8, 8, 10, 10]);
+  assert.equal(R.params, 4 * (9 + 1) + 3 * (4 * 9 + 1));
+  assert.equal(R.mults, 4 * 62 * 62 * 9 + 3 * 31 * 31 * 36);
+  // шаг 2 и отступ 1: (64 + 2 − 3) / 2 + 1 = 32, поле зрения 3 → 5 → 13 → 17
+  const R2 = CT.run(CT.classicSpec(Object.assign({}, pref, { s1: 2, p1: 1, pool2: 'avg' }), 1, 'ru'), X);
+  assert.deepEqual(R2.stages.filter((S) => S.T).map((S) => S.T.H), [64, 32, 32, 16, 16, 16, 8]);
+  assert.deepEqual(R2.stages.map((S) => S.rf), [1, 3, 3, 5, 13, 13, 17, 17]);
+  // цветной вход: три среза по трети ядра, параметров втрое больше
+  const R3 = CT.run(CT.classicSpec({ k1: ['vedge'], act1: 'relu', pool1: 'none' }, 3, 'ru'), CT.fromImage(CT.sample('shapes', 128), 32, 32, 'rgb', false));
+  assert.equal(R3.stages[1].params, 3 * 9 + 1);
+  // карта меньше окна — честная ошибка, а не пустые карты
+  assert.equal(CT.run(CT.classicSpec(Object.assign({}, pref, { s1: 2 }), 1, 'ru'), CT.fromImage(img, 4, 4, 'gray', false)).error, 'small');
+});
+
+test('Тест CNN: изображение, образцы, поле зрения клетки и разбор её вычисления', () => {
+  for (const id of CT.SIDS) {
+    const im = CT.sample(id, 128);
+    assert.equal(im.data.length, 128 * 128 * 4, id);
+    const g = CT.fromImage(im, 32, 32, 'gray', false);
+    const st = CT.stats(g).per[0];
+    assert.ok(st.max - st.min > 0.3, id + ': образец не однотонный');
+    assert.ok(st.min >= 0 && st.max <= 1, id);
+    // уменьшение 128 → 64 — среднее четырёх пикселей: средняя яркость сохраняется
+    const a = CT.fromImage(im, 128, 128, 'gray', false);
+    const b = CT.fromImage(im, 64, 64, 'gray', false);
+    assert.ok(Math.abs(CT.stats(a).per[0].mean - CT.stats(b).per[0].mean) < 1e-9, id + ': среднее');
+    const inv = CT.fromImage(im, 64, 64, 'gray', true);
+    inv.d.forEach((v, n) => assert.ok(Math.abs(v + b.d[n] - 1) < 1e-12));
+  }
+  // неквадратное изображение: берётся середина
+  const wide = { w: 4, h: 2, data: new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255]) };
+  assert.deepEqual([...CT.fromImage(wide, 2, 2, 'gray', false).d].map((v) => Math.round(v * 1000) / 1000), [1, 1, 1, 1]);
+  // поле зрения: пиксель вне участка клетки не меняет её число, размер участка внутри карты — rf × rf
+  const pref = { k1: ['vedge', 'outline'], s1: 2, p1: 1, act1: 'id', pool1: 'avg', l2: true, k2: ['all'], act2: 'id', pool2: 'avg' };
+  const spec = CT.classicSpec(pref, 1, 'ru');
+  const X = CT.fromImage(CT.sample('house', 128), 64, 64, 'gray', false);
+  const R = CT.run(spec, X);
+  const last = R.stages.length - 2;
+  for (const [i, j] of [[3, 3], [0, 0], [7, 5]]) {
+    const rects = CT.regionBack(R, last, i, i, j, j);
+    const r0 = rects[0];
+    if (i === 3) assert.deepEqual([r0.r1 - r0.r0 + 1, r0.q1 - r0.q0 + 1], [R.rf, R.rf]);
+    const v0 = CT.at(R.stages[last].T, 0, i, j);
+    for (const [r, q] of [[r0.r0 - 1, r0.q0], [r0.r1 + 1, r0.q1], [r0.r0, r0.q1 + 1], [r0.r1, r0.q0 - 1]]) {
+      if (r < 0 || q < 0 || r >= 64 || q >= 64) continue;
+      const X2 = CT.tensor(1, 64, 64);
+      X2.d.set(X.d);
+      X2.d[r * 64 + q] += 5;
+      assert.ok(Math.abs(CT.at(CT.run(spec, X2).stages[last].T, 0, i, j) - v0) < 1e-12, 'пиксель вне поля зрения ' + r + ',' + q);
+    }
+    const X3 = CT.tensor(1, 64, 64);
+    X3.d.set(X.d);
+    for (let r = r0.r0; r <= r0.r1; r++) for (let q = r0.q0; q <= r0.q1; q++) X3.d[r * 64 + q] = 0.5 + 0.37 * Math.sin(r * 1.7 + q);
+    assert.ok(Math.abs(CT.at(CT.run(spec, X3).stages[last].T, 0, i, j) - v0) > 1e-9, 'поле зрения влияет на клетку');
+  }
+  // разбор клетки: сумма произведений + b = z, φ(z) = a, пулинг — наибольшее или среднее окна, на каждой стадии
+  const R2 = CT.run(CT.classicSpec({ k1: ['vedge', 'hedge', 'custom'], custom: [[0, 1, 0], [1, -4, 1], [0, 1, 0]], s1: 1, p1: 1, act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner', 'vh'], act2: 'tanh', pool2: 'avg' }, 1, 'ru'), X);
+  R2.stages.forEach((S, idx) => {
+    if (!S.T) return;
+    for (const [c, i, j] of [[0, 0, 0], [S.T.C - 1, S.T.H - 1, S.T.W - 1], [S.T.C - 1, S.T.H >> 1, S.T.W >> 2]]) {
+      const ch = CT.cellChain(R2, idx, c, i, j);
+      for (const st of ch) {
+        if (st.kind === 'conv') {
+          assert.equal(st.sum + st.b, st.z, 'conv ' + idx);
+          assert.equal(st.sums.reduce((x, y) => x + y, 0).toFixed(12), st.sum.toFixed(12));
+          st.prod.forEach((pc, q) => pc.forEach((row, u) => row.forEach((v, w) => assert.equal(v, st.win[q][u][w].pad ? 0 : st.K[q][u][w] * st.win[q][u][w].v))));
+        }
+        if (st.kind === 'act') assert.ok(Math.abs(st.a - (st.fn === 'relu' ? Math.max(0, st.z) : Math.tanh(st.z))) < 1e-15);
+        if (st.kind === 'pool') {
+          const vs = st.cells.map((x) => x.v);
+          assert.ok(Math.abs(st.v - (st.type === 'max' ? Math.max(...vs) : vs.reduce((x, y) => x + y, 0) / 4)) < 1e-12);
+          if (st.type === 'max') assert.equal(vs[st.pick], st.v);
+        }
+      }
+      const top = ch[0];
+      const val = top.kind === 'conv' ? top.z : top.kind === 'act' ? top.a : top.v;
+      assert.ok(Math.abs(val - CT.at(S.T, c, i, j)) < 1e-12, 'разбор = клетка, стадия ' + idx);
+    }
+  });
+});
+
+test('Тест CNN: пояснения и «Что изменилось» из чисел изображения, тексты на трёх языках', () => {
+  for (const L of ['en', 'uz']) {
+    assert.deepEqual(shapeKeys(CT.TXT[L]), shapeKeys(CT.TXT.ru), L + ': те же ключи');
+    for (const s of strings(CT.TXT[L])) assert.doesNotMatch(s, CYR, L + ': ' + s.slice(0, 80));
+  }
+  for (const L of LANGS) {
+    assert.deepEqual(Object.keys(CT.TXT[L].K).sort(), CT.KIDS.concat('custom').sort(), L);
+    assert.deepEqual(Object.keys(CT.TXT[L].K2).sort(), CT.L2IDS.slice().sort(), L);
+    for (const s of strings(CT.TXT[L])) assert.doesNotMatch(s, /undefined|NaN|\[object/, L + ': ' + s.slice(0, 80));
+  }
+  const prefs = [
+    { k1: ['vedge', 'hedge', 'diag', 'outline'], s1: 1, p1: 0, act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner', 'vh'], act2: 'relu', pool2: 'max' },
+    { k1: ['blur'], s1: 2, p1: 1, act1: 'sig', pool1: 'avg', l2: true, k2: ['all'], act2: 'tanh', pool2: 'none' },
+    { k1: ['sharpen', 'emboss', 'ident', 'adiag', 'custom'], custom: [[1, 0, -1], [0, 0, 0], [-1, 0, 1]], s1: 1, p1: 1, act1: 'id', pool1: 'none', l2: false },
+  ];
+  for (const L of LANGS) {
+    let prev = null;
+    for (const id of CT.SIDS) {
+      for (const [n, pref] of prefs.entries()) {
+        const C = n === 2 ? 3 : 1;
+        const R = CT.run(CT.classicSpec(pref, C, L), CT.fromImage(CT.sample(id, 128), 48, 48, C === 3 ? 'rgb' : 'gray', n === 1));
+        R.stages.forEach((S, idx) => {
+          const e = CT.explain(R, idx, L, { inv: n === 1 });
+          assert.ok(e.length > 40, L + ' ' + id + ' ' + S.kind);
+          assert.doesNotMatch(e, /undefined|NaN|Infinity|\[object/, e);
+          if (L !== 'ru') assert.doesNotMatch(e, CYR, e);
+        });
+        assert.doesNotMatch(CT.rfText(R, L), /undefined|NaN/);
+        const sum = CT.summary(R, L);
+        if (prev) {
+          const lines = CT.diff(prev, sum, { key: 'k1', from: 'a', to: 'b' }, L);
+          assert.ok(lines.length >= 2 && lines[0].includes('a → b'), lines.join(' | '));
+          lines.forEach((l) => assert.doesNotMatch(l, /undefined|NaN/));
+        }
+        prev = sum;
+      }
+    }
+  }
+  // числа по правилам языка
+  assert.equal(CT.fmt(-0.25, 'ru'), '−0,25');
+  assert.equal(CT.fmt(-0.25, 'en'), '−0.25');
+  assert.equal(CT.fmt(3, 'uz'), '3');
+  assert.equal(CT.int(242172, 'en'), '242,172');
 });
