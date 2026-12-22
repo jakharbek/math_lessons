@@ -273,6 +273,148 @@
       link: 'CNN testi: bu masala yadrolari o‘z tasviringizda', small: 'Xarita oynadan kichik chiqdi: qadamni kamaytiring, to‘ldirish qo‘shing, pulingni olib tashlang yoki kirishni kattalashtiring.',
     },
   };
+  /* Тексты опытов, ленты прохода, скольжения ядра и «где отклик сильнее» — добавляются к TXT. */
+  const TXT_MORE = {
+    ru: {
+      times: (x) => {
+        const r = Math.round(x * 10) / 10;
+        return 'в ' + fmt(r, 'ru', 1) + ' ' + (Number.isInteger(r) ? plural(r, 'раз', 'раза', 'раз') : 'раза');
+      },
+      big: 'Карты', bigN: 'обычные', bigY: 'крупные',
+      strip: { h: 'Проход целиком', note: 'Первая карта каждой стадии. Щелчок — к стадии.', nums: (n) => n + ' ' + plural(n, 'число', 'числа', 'чисел') },
+      exI: (n) => 'Пример — самая сильная клетка карты «' + n + '». Наведите на любую клетку любой карты, щелчок закрепляет её.',
+      top: {
+        h: 'Где каждое ядро откликнулось сильнее всего', hG: 'Где каждый признак сильнее всего',
+        note: 'Участки входа под самыми сильными клетками карты: рамка — поле зрения клетки, вокруг — немного соседей. Щелчок — разобрать клетку.',
+        none: 'положительных откликов нет',
+      },
+      sl: {
+        inp: 'Вход', inpOf: (n) => 'Вход · ' + n, out: 'Карта', outOf: (n) => 'Карта «' + n + '»', math: 'Окно ⊙ ядро', back: 'Предыдущее окно', filter: 'Ядро', slice: 'Срез входа',
+        padN: 'серая рамка — нулевой отступ', scrub: 'Положение окна', close: 'Закрыть', keys: '← → — окно за окном, пробел — пуск и пауза',
+        then: (f) => 'дальше ' + f, chSum: (a) => 'Сумма по срезам: ' + a,
+      },
+      exp: {
+        h: 'Опыты: что меняет каждое свойство', which: 'Свойство',
+        intro: 'В каждом опыте меняется одно свойство первого слоя, а всё остальное — как в сети выше: то же изображение, то же ядро, тот же шаг. Так видно, за что отвечает каждое свойство. «Взять в сеть» переносит вариант в настройки.',
+        tabs: { ker: 'Ядро', s: 'Шаг', p: 'Отступ', act: 'Активация', pool: 'Пулинг', size: 'Размер входа', shift: 'Сдвиг', noise: 'Шум' },
+        kOf: 'Ядро опыта', shiftBy: 'Сдвиг вправо', noiseBy: 'Шум σ', px: (d) => d + ' px',
+        now: 'сейчас в сети', take: 'Взять в сеть', full: 'в слое 1 уже 6 ядер', noAct: 'без активации', noPool: 'без пулинга',
+        f: {
+          sum: 'сумма чисел ядра', vis: 'заметных клеток', shape: 'форма', mults: 'умножений', max: 'наибольший |отклик|', edge: 'средний |отклик| с краю',
+          inner: 'средний |отклик| внутри', range: 'диапазон', neg: 'отрицательных', zero: 'обнулено', sat: 'упёрлись в край', flat: 'ровное место',
+          peak: 'наибольшее', mean: 'среднее', moved: 'сдвиг на 1 px меняет на', cover: 'окно накрывает ширины', changed: 'изменилось на',
+          noise: 'шум на карте', pred: 'по формуле σ·√(Σw²)', sigma: 'σ шума',
+        },
+        visDef: 'Заметная клетка — |отклик| больше четверти наибольшего на этой карте.',
+        barsH: 'Насколько изменилась каждая стадия (клетки на тех же местах)',
+        inputN: 'Вход с шумом', diffOf: (n) => 'Разница: ' + n, mapOf: (n) => '«' + n + '»', withNoise: 'с шумом', clean: 'без шума',
+        ker: (o) => 'Один и тот же вход — ' + o.n + ' разных карт: ядро — это вопрос, который сеть задаёт каждому окну. Главное различие — сумма чисел ядра. У краёв, диагоналей и контура она 0: на ровном месте отклик 0, и карта светится только там, где есть узор ядра (' + (o.many ? 'заметных клеток ' + o.det + ' — узора на этом изображении много' : 'заметных клеток всего ' + o.det) + '). У размытия, резкости, тиснения и тождественного ядра сумма 1: ровное место проходит как есть, карта повторяет яркость, и заметных клеток ' + o.keep + '.',
+        s: (o) => 'Карта с шагом 2 — это карта с шагом 1, у которой оставили каждую вторую строку и каждый второй столбец: клетки совпали до последнего знака — ' + o.match + ' из ' + o.n + '. Карта ' + o.a + ' → ' + o.b + ', умножений ' + o.r + ' меньше (' + o.m1 + ' → ' + o.m2 + '). Цена — пропущенные окна: наибольший отклик ' + o.x1 + ' → ' + o.x2 + (o.lost ? ' — тонкая деталь попала между окнами.' : ', главные отклики уцелели.'),
+        p: (o) => 'Отступ 1 обкладывает вход рамкой из нулей, и карта становится больше: ' + o.a + ' вместо ' + o.b + (o.keep ? ' — ровно как вход' : '') + '. Но для ядра ноль за краем — это перепад: яркость у края изображения в среднем ' + o.e + ', а за краем 0. Средний |отклик| в крайних клетках: с отступом ' + o.x1 + ', без отступа ' + o.x0 +
+          (o.v === 'frame' ? ' — по краю карты появилась рамка, которой на изображении нет.' : o.v === 'dark' ? ' — по краю карта потемнела: ядро усреднило яркость с нулями за краем.' : o.v === 'black' ? ' — край изображения тёмный, ноль за ним почти не отличается, поэтому ложной рамки почти нет.' : ' — разница небольшая.'),
+        act: (o) => 'Активация — одна и та же функция для каждой клетки, на соседей она не смотрит. Без неё отрицательные отклики (' + o.neg + ' клеток) остаются, и следующий слой сложит их с положительными. ReLU обнулил их все — осталось только «узор есть». σ сделала ровное место 0,5 вместо 0 и сжала отклики в (0; 1)' + (o.s0 ? ', но до краёв здесь не дошла (' + o.rS + ')' : ': ' + o.satS + ' клеток упёрлись в край') + '. tanh сохранила знак' + (o.t0 ? ' и почти не сжала отклики (' + o.rT + ').' : ', но ' + o.satT + ' клеток упёрлись в ±1 — там сильный и очень сильный отклик уже не различить.'),
+        pool: (o) => 'Пулинг 2×2 уменьшает карту: ' + o.a + ' → ' + o.b + '. Max берёт сильнейшую клетку окна — пик сохранился (' + o.m0 + ' → ' + o.mMax + '), а среднее по карте выросло (' + o.a0 + ' → ' + o.aMax + '). Средний пулинг делит клетку с соседями: среднее по карте не меняется, ' + (o.low ? 'а пик ниже (' + o.mAvg + ').' : 'и пик здесь тот же (' + o.mAvg + '): сильный отклик занимает всё окно 2×2.') + ' Сдвиньте изображение на 1 пиксель вправо: карта без пулинга изменится на ' + o.c0 + ', после max — на ' + o.cMax + ', после среднего — на ' + o.cAvg + (o.ok ? ': пулинг делает сеть менее чувствительной к точному положению узора.' : '.'),
+        size: (o) => 'Ядро всегда ' + o.k + '×' + o.k + ', а вход разный. На ' + o.n0 + '×' + o.n0 + ' окно накрывает ' + o.c0 + ' ширины изображения и замечает крупные перепады, на ' + o.n1 + '×' + o.n1 + ' — только ' + o.c1 + ': мелкие детали и шум. Умножений ' + o.m0 + ' → ' + o.m1 + ' — ' + o.r + ' больше. Чтобы клетка видела целый предмет, нужны несколько слоёв и пулинг: поле зрения растёт с глубиной (у сети выше — ' + o.rf + '×' + o.rf + ' пикселей).',
+        shift: (o) => 'Изображение сдвинуто на ' + o.d + ' px вправо, и само оно изменилось на ' + o.c0 + ' (пиксели на тех же местах). ' +
+          (o.eq === 'yes' ? 'Свёртка эквивариантна: карта не изменилась, а сдвинулась вместе с изображением: все ' + o.n + ' ' + plural(o.nN, 'клетка', 'клетки', 'клеток') + ' вдали от края совпали со сдвинутыми. ' : o.eq === 'stride' ? 'Сдвиг на ' + o.d + ' px не кратен шагу ' + o.s + ': окна легли по-другому, и карта не просто сдвинулась. ' : '') +
+          'Но если сравнивать клетки на тех же местах, карта первой свёртки изменилась на ' + o.c1 + '. ' + (o.pools.length ? 'После пулинга — ' + o.pools.join(', после второго — ') + '. ' : 'Пулинга нет, и изменение не уменьшается. ') +
+          (o.g0 ? '«Что увидела сеть» почти не изменилось (меньше 0,5 %): «сколько признака» почти не зависит от положения узора.' : '«Что увидела сеть» изменилось на ' + o.cg + (o.inv ? ' — ' + o.r + ' меньше, чем карта первой свёртки: «сколько признака» зависит от положения узора гораздо слабее, чем сама карта.' : '.')),
+        noise: (o) => 'К каждому пикселю добавлен шум σ = ' + o.s0 + (o.sc ? ' от диапазона яркости (во входных числах сети σ = ' + o.s + ')' : '') + '. Свёртка складывает ' + o.t + ' ' + plural(o.t, 'пиксель', 'пикселя', 'пикселей') + ' с весами ядра, и шум на карте ≈ σ·√(сумма квадратов весов). У ядра «' + o.name + '» √' + o.q + ' ≈ ' + o.g + ', поэтому шум ' + (o.up ? 'усилился' : 'ослаб') + ': на карте ' + o.meas + ' (по формуле ' + o.pred + '). ' +
+          (o.blur ? '' : 'У «Размытия» √(1/9) = 1/3 — шум ослаб втрое: ' + o.mb + ' (по формуле ' + o.pb + '). ') + 'Поэтому перед поиском краёв изображение часто сглаживают.',
+      },
+    },
+    en: {
+      times: (x) => fmt(Math.round(x * 10) / 10, 'en', 1) + ' times',
+      big: 'Maps', bigN: 'normal', bigY: 'large',
+      strip: { h: 'The whole pass', note: 'The first map of every stage. Click to go to the stage.', nums: (n) => n + (n === 1 ? ' number' : ' numbers') },
+      exI: (n) => 'Example: the strongest cell of the “' + n + '” map. Hover over any cell of any map; a click pins it.',
+      top: {
+        h: 'Where each kernel responded most strongly', hG: 'Where each feature is strongest',
+        note: 'Input patches under the strongest cells of the map: the frame is the cell’s receptive field, with a few neighbours around it. Click to break the cell down.',
+        none: 'no positive responses',
+      },
+      sl: {
+        inp: 'Input', inpOf: (n) => 'Input · ' + n, out: 'Map', outOf: (n) => '“' + n + '” map', math: 'Window ⊙ kernel', back: 'Previous window', filter: 'Kernel', slice: 'Input slice',
+        padN: 'grey frame: zero padding', scrub: 'Window position', close: 'Close', keys: '← → step window by window, Space plays and pauses',
+        then: (f) => 'then ' + f, chSum: (a) => 'Sum over slices: ' + a,
+      },
+      exp: {
+        h: 'Experiments: what each property changes', which: 'Property',
+        intro: 'Each experiment changes one property of the first layer, and everything else stays as in the network above: the same image, the same kernel, the same stride. This shows what each property is responsible for. “Use in network” copies a variant into the settings.',
+        tabs: { ker: 'Kernel', s: 'Stride', p: 'Padding', act: 'Activation', pool: 'Pooling', size: 'Input size', shift: 'Shift', noise: 'Noise' },
+        kOf: 'Kernel', shiftBy: 'Shift right', noiseBy: 'Noise σ', px: (d) => d + ' px',
+        now: 'in the network now', take: 'Use in network', full: 'layer 1 already has 6 kernels', noAct: 'no activation', noPool: 'no pooling',
+        f: {
+          sum: 'sum of kernel entries', vis: 'visible cells', shape: 'shape', mults: 'multiplications', max: 'largest |response|', edge: 'mean |response| at the border',
+          inner: 'mean |response| inside', range: 'range', neg: 'negative', zero: 'zeroed', sat: 'saturated', flat: 'flat area',
+          peak: 'largest', mean: 'mean', moved: 'a 1 px shift changes it by', cover: 'window covers of the width', changed: 'changed by',
+          noise: 'noise on the map', pred: 'by the formula σ·√(Σw²)', sigma: 'noise σ',
+        },
+        visDef: 'A visible cell has |response| above a quarter of the largest on its map.',
+        barsH: 'How much each stage changed (cells at the same positions)',
+        inputN: 'Input with noise', diffOf: (n) => 'Difference: ' + n, mapOf: (n) => '“' + n + '”', withNoise: 'with noise', clean: 'no noise',
+        ker: (o) => 'The same input gives ' + o.n + ' different maps: a kernel is a question the network asks every window. The key difference is the sum of the kernel entries. For edges, diagonals and outline it is 0: a flat area gives 0, and the map lights up only where the kernel’s pattern is (' + (o.many ? o.det + ' of the cells are visible: this image has a lot of that pattern' : 'only ' + o.det + ' of the cells are visible') + '). For blur, sharpen, emboss and identity the sum is 1: a flat area passes through unchanged, the map repeats the brightness, and ' + o.keep + ' of the cells are visible.',
+        s: (o) => 'The stride-2 map is the stride-1 map with every second row and every second column kept: ' + o.match + ' of ' + o.n + ' cells match to the last digit. The map goes ' + o.a + ' → ' + o.b + ', with ' + o.r + ' fewer multiplications (' + o.m1 + ' → ' + o.m2 + '). The price is the skipped windows: the largest response goes ' + o.x1 + ' → ' + o.x2 + (o.lost ? ', so a thin detail fell between windows.' : ', so the main responses survived.'),
+        p: (o) => 'Padding 1 surrounds the input with a frame of zeros, and the map grows: ' + o.a + ' instead of ' + o.b + (o.keep ? ', exactly the input size' : '') + '. But to the kernel a zero beyond the border is a jump: brightness at the image border averages ' + o.e + ', and beyond it is 0. Mean |response| in the border cells: ' + o.x1 + ' with padding, ' + o.x0 + ' without' +
+          (o.v === 'frame' ? '. A frame appeared along the map border that is not in the image.' : o.v === 'dark' ? '. The map darkened along the border: the kernel averaged brightness with the zeros beyond it.' : o.v === 'black' ? '. The image border is dark, the zero beyond it hardly differs, so there is almost no false frame.' : '. The difference is small.'),
+        act: (o) => 'An activation is the same function applied to every cell; it does not look at the neighbours. Without it the negative responses (' + o.neg + ' of the cells) remain, and the next layer adds them to the positive ones. ReLU zeroed all of them: only “the pattern is here” is left. σ turned a flat area into 0.5 instead of 0 and squeezed the responses into (0, 1)' + (o.s0 ? ', though here they did not reach the edges (' + o.rS + ')' : ': ' + o.satS + ' of the cells hit the edge') + '. tanh kept the sign' + (o.t0 ? ' and barely squeezed the responses (' + o.rT + ').' : ', but ' + o.satT + ' of the cells hit ±1, where a strong and a very strong response can no longer be told apart.'),
+        pool: (o) => '2×2 pooling shrinks the map: ' + o.a + ' → ' + o.b + '. Max keeps the strongest cell of the window, so the peak survives (' + o.m0 + ' → ' + o.mMax + ') and the map mean grows (' + o.a0 + ' → ' + o.aMax + '). Average pooling shares a cell with its neighbours: the map mean stays the same, ' + (o.low ? 'and the peak drops (' + o.mAvg + ').' : 'and here the peak is the same too (' + o.mAvg + '): the strong response fills the whole 2×2 window.') + ' Shift the image 1 pixel to the right: the map without pooling changes by ' + o.c0 + ', after max by ' + o.cMax + ', after average by ' + o.cAvg + (o.ok ? '. Pooling makes the network less sensitive to the exact position of a pattern.' : '.'),
+        size: (o) => 'The kernel is always ' + o.k + '×' + o.k + ', but the input differs. At ' + o.n0 + '×' + o.n0 + ' the window covers ' + o.c0 + ' of the image width and notices large changes; at ' + o.n1 + '×' + o.n1 + ' only ' + o.c1 + ': small details and noise. Multiplications go ' + o.m0 + ' → ' + o.m1 + ', ' + o.r + ' more. For a cell to see a whole object, the network needs several layers and pooling: the receptive field grows with depth (' + o.rf + '×' + o.rf + ' pixels in the network above).',
+        shift: (o) => 'The image is shifted ' + o.d + ' px to the right, and the image itself changed by ' + o.c0 + ' (pixels at the same positions). ' +
+          (o.eq === 'yes' ? 'Convolution is equivariant: the map did not change, it moved together with the image; all ' + o.n + ' cells away from the border match the shifted ones. ' : o.eq === 'stride' ? 'A ' + o.d + ' px shift is not a multiple of stride ' + o.s + ': the windows fall differently, and the map does not simply move. ' : '') +
+          'But compared cell by cell at the same positions, the first convolution map changed by ' + o.c1 + '. ' + (o.pools.length ? 'After pooling: ' + o.pools.join(', after the second: ') + '. ' : 'There is no pooling, so the change does not shrink. ') +
+          (o.g0 ? '“What the network saw” hardly changed (less than 0.5%): “how much of a feature” barely depends on the pattern’s position.' : '“What the network saw” changed by ' + o.cg + (o.inv ? ', ' + o.r + ' less than the first convolution map: “how much of a feature” depends on the pattern’s position much less than the map itself.' : '.')),
+        noise: (o) => 'Noise with σ = ' + o.s0 + (o.sc ? ' of the brightness range (σ = ' + o.s + ' in the network’s input numbers)' : '') + ' is added to every pixel. Convolution adds up ' + o.t + ' pixels with the kernel weights, so the noise on the map ≈ σ·√(sum of squared weights). For “' + o.name + '” √' + o.q + ' ≈ ' + o.g + ', so the noise ' + (o.up ? 'grew' : 'shrank') + ': ' + o.meas + ' on the map (' + o.pred + ' by the formula). ' +
+          (o.blur ? '' : 'For “Blur” √(1/9) = 1/3, so the noise shrank threefold: ' + o.mb + ' (' + o.pb + ' by the formula). ') + 'That is why images are often smoothed before looking for edges.',
+      },
+    },
+    uz: {
+      times: (x) => fmt(Math.round(x * 10) / 10, 'uz', 1) + ' marta',
+      big: 'Xaritalar', bigN: 'oddiy', bigY: 'yirik',
+      strip: { h: 'Butun o‘tish', note: 'Har bosqichning birinchi xaritasi. Bosing — bosqichga o‘tasiz.', nums: (n) => n + ' ta son' },
+      exI: (n) => 'Misol — «' + n + '» xaritasining eng kuchli katagi. Istalgan xaritaning istalgan katagi ustiga olib boring, bosish uni qotiradi.',
+      top: {
+        h: 'Har bir yadro qayerda eng kuchli javob berdi', hG: 'Har bir belgi qayerda eng kuchli',
+        note: 'Xaritaning eng kuchli kataklari ostidagi kirish qismlari: ramka — katakning ko‘rish maydoni, atrofida — bir oz qo‘shnilar. Bosing — katakni tahlil qilish.',
+        none: 'musbat javoblar yo‘q',
+      },
+      sl: {
+        inp: 'Kirish', inpOf: (n) => 'Kirish · ' + n, out: 'Xarita', outOf: (n) => '«' + n + '» xaritasi', math: 'Oyna ⊙ yadro', back: 'Oldingi oyna', filter: 'Yadro', slice: 'Kirish qatlami',
+        padN: 'kulrang ramka — nol to‘ldirish', scrub: 'Oyna o‘rni', close: 'Yopish', keys: '← → — oynama-oyna, probel — ishga tushirish va pauza',
+        then: (f) => 'keyin ' + f, chSum: (a) => 'Qatlamlar bo‘yicha yig‘indi: ' + a,
+      },
+      exp: {
+        h: 'Tajribalar: har bir xususiyat nimani o‘zgartiradi', which: 'Xususiyat',
+        intro: 'Har bir tajribada birinchi qatlamning bitta xususiyati o‘zgaradi, qolgani esa yuqoridagi tarmoqdagidek: o‘sha tasvir, o‘sha yadro, o‘sha qadam. Shunda har bir xususiyat nimaga javob berishi ko‘rinadi. «Tarmoqqa olish» variantni sozlamalarga o‘tkazadi.',
+        tabs: { ker: 'Yadro', s: 'Qadam', p: 'To‘ldirish', act: 'Aktivatsiya', pool: 'Puling', size: 'Kirish o‘lchami', shift: 'Surish', noise: 'Shovqin' },
+        kOf: 'Tajriba yadrosi', shiftBy: 'O‘ngga surish', noiseBy: 'Shovqin σ', px: (d) => d + ' px',
+        now: 'hozir tarmoqda', take: 'Tarmoqqa olish', full: '1-qatlamda allaqachon 6 ta yadro bor', noAct: 'aktivatsiyasiz', noPool: 'pulingsiz',
+        f: {
+          sum: 'yadro sonlari yig‘indisi', vis: 'sezilarli kataklar', shape: 'shakl', mults: 'ko‘paytirish', max: 'eng katta |javob|', edge: 'chetdagi o‘rtacha |javob|',
+          inner: 'ichkaridagi o‘rtacha |javob|', range: 'oraliq', neg: 'manfiylar', zero: 'nolga aylandi', sat: 'chegaraga taqaldi', flat: 'tekis joy',
+          peak: 'eng kattasi', mean: 'o‘rtacha', moved: '1 px surish o‘zgartiradi', cover: 'oyna kenglikning qancha qismini qoplaydi', changed: 'o‘zgardi',
+          noise: 'xaritadagi shovqin', pred: 'σ·√(Σw²) formula bo‘yicha', sigma: 'shovqin σ',
+        },
+        visDef: 'Sezilarli katak — |javob| shu xaritadagi eng kattasining choragidan katta.',
+        barsH: 'Har bir bosqich qanchalik o‘zgardi (o‘sha joylardagi kataklar)',
+        inputN: 'Shovqinli kirish', diffOf: (n) => 'Farq: ' + n, mapOf: (n) => '«' + n + '»', withNoise: 'shovqin bilan', clean: 'shovqinsiz',
+        ker: (o) => 'Bitta kirish — ' + o.n + ' ta turli xarita: yadro — tarmoq har bir oynaga beradigan savol. Asosiy farq — yadro sonlarining yig‘indisi. Chegaralar, diagonallar va konturda u 0: tekis joyda javob 0 va xarita faqat yadro naqshi bor joyda yonadi (' + (o.many ? 'sezilarli kataklar ' + o.det + ' — bu tasvirda naqsh ko‘p' : 'sezilarli kataklar atigi ' + o.det) + '). Xiralashtirish, keskinlik, bo‘rttirish va ayniy yadroda yig‘indi 1: tekis joy o‘zgarmay o‘tadi, xarita yorqinlikni takrorlaydi va sezilarli kataklar ' + o.keep + '.',
+        s: (o) => '2 qadamli xarita — har ikkinchi satri va har ikkinchi ustuni qoldirilgan 1 qadamli xaritaning o‘zi: ' + o.n + ' ta katakdan ' + o.match + ' tasi oxirgi raqamigacha mos keldi. Xarita ' + o.a + ' → ' + o.b + ', ko‘paytirishlar ' + o.r + ' kam (' + o.m1 + ' → ' + o.m2 + '). Bahosi — o‘tkazib yuborilgan oynalar: eng katta javob ' + o.x1 + ' → ' + o.x2 + (o.lost ? ' — ingichka detal oynalar orasiga tushib qoldi.' : ', asosiy javoblar saqlandi.'),
+        p: (o) => '1 to‘ldirish kirishni nollar ramkasi bilan o‘raydi va xarita kattalashadi: ' + o.b + ' o‘rniga ' + o.a + (o.keep ? ' — xuddi kirishdek' : '') + '. Lekin yadro uchun chetdan tashqaridagi nol — bu sakrash: tasvir chetidagi yorqinlik o‘rtacha ' + o.e + ', tashqarida esa 0. Chetki kataklardagi o‘rtacha |javob|: to‘ldirish bilan ' + o.x1 + ', to‘ldirishsiz ' + o.x0 +
+          (o.v === 'frame' ? ' — xarita chetida tasvirda yo‘q ramka paydo bo‘ldi.' : o.v === 'dark' ? ' — xarita cheti qoraydi: yadro yorqinlikni chetdan tashqaridagi nollar bilan o‘rtachaladi.' : o.v === 'black' ? ' — tasvir cheti qorong‘i, undan tashqaridagi nol deyarli farq qilmaydi, shuning uchun soxta ramka deyarli yo‘q.' : ' — farq kichik.'),
+        act: (o) => 'Aktivatsiya — har bir katak uchun bir xil funksiya, u qo‘shnilarga qaramaydi. Usiz manfiy javoblar (kataklarning ' + o.neg + ' qismi) qoladi va keyingi qatlam ularni musbatlari bilan qo‘shib yuboradi. ReLU ularning hammasini nolga aylantirdi — faqat «naqsh bor» qoldi. σ tekis joyni 0 o‘rniga 0,5 qildi va javoblarni (0; 1) ga siqdi' + (o.s0 ? ', lekin bu yerda ular chegaralarga yetmadi (' + o.rS + ')' : ': kataklarning ' + o.satS + ' qismi chegaraga taqaldi') + '. tanh ishorani saqladi' + (o.t0 ? ' va javoblarni deyarli siqmadi (' + o.rT + ').' : ', lekin kataklarning ' + o.satT + ' qismi ±1 ga taqaldi — u yerda kuchli va juda kuchli javobni ajratib bo‘lmaydi.'),
+        pool: (o) => '2×2 puling xaritani kichraytiradi: ' + o.a + ' → ' + o.b + '. Max oynaning eng kuchli katagini oladi — cho‘qqi saqlandi (' + o.m0 + ' → ' + o.mMax + '), xarita o‘rtachasi esa oshdi (' + o.a0 + ' → ' + o.aMax + '). O‘rtacha puling katakni qo‘shnilari bilan bo‘lishadi: xarita o‘rtachasi o‘zgarmaydi, ' + (o.low ? 'cho‘qqi esa pasayadi (' + o.mAvg + ').' : 'cho‘qqi ham bu yerda o‘sha (' + o.mAvg + '): kuchli javob butun 2×2 oynani egallagan.') + ' Tasvirni 1 piksel o‘ngga suring: pulingsiz xarita ' + o.c0 + ', max dan keyin ' + o.cMax + ', o‘rtachadan keyin ' + o.cAvg + ' o‘zgaradi' + (o.ok ? ': puling tarmoqni naqshning aniq o‘rniga kamroq sezgir qiladi.' : '.'),
+        size: (o) => 'Yadro har doim ' + o.k + '×' + o.k + ', kirish esa turlicha. ' + o.n0 + '×' + o.n0 + ' da oyna tasvir kengligining ' + o.c0 + ' qismini qoplaydi va yirik farqlarni sezadi, ' + o.n1 + '×' + o.n1 + ' da — atigi ' + o.c1 + ': mayda detallar va shovqinni. Ko‘paytirishlar ' + o.m0 + ' → ' + o.m1 + ' — ' + o.r + ' ko‘p. Katak butun buyumni ko‘rishi uchun bir necha qatlam va puling kerak: ko‘rish maydoni chuqurlik bilan o‘sadi (yuqoridagi tarmoqda — ' + o.rf + '×' + o.rf + ' piksel).',
+        shift: (o) => 'Tasvir ' + o.d + ' px o‘ngga surildi va uning o‘zi ' + o.c0 + ' o‘zgardi (o‘sha joylardagi piksellar). ' +
+          (o.eq === 'yes' ? 'Svyortka ekvivariant: xarita o‘zgarmadi, tasvir bilan birga surildi — chetdan uzoqdagi barcha ' + o.n + ' ta katak surilganlari bilan mos keldi. ' : o.eq === 'stride' ? o.d + ' px surish ' + o.s + ' qadamga karrali emas: oynalar boshqacha tushdi va xarita shunchaki surilmadi. ' : '') +
+          'Lekin o‘sha joylardagi kataklarni solishtirsak, birinchi svyortka xaritasi ' + o.c1 + ' o‘zgardi. ' + (o.pools.length ? 'Pulingdan keyin — ' + o.pools.join(', ikkinchisidan keyin — ') + '. ' : 'Puling yo‘q, shuning uchun o‘zgarish kamaymaydi. ') +
+          (o.g0 ? '«Tarmoq nimani ko‘rdi» deyarli o‘zgarmadi (0,5 % dan kam): «belgi qancha» naqshning o‘rniga deyarli bog‘liq emas.' : '«Tarmoq nimani ko‘rdi» ' + o.cg + ' o‘zgardi' + (o.inv ? ' — birinchi svyortka xaritasidan ' + o.r + ' kam: «belgi qancha» naqshning o‘rniga xaritaning o‘ziga qaraganda ancha kam bog‘liq.' : '.')),
+        noise: (o) => 'Har bir pikselga σ = ' + o.s0 + (o.sc ? ' yorqinlik oralig‘idan (tarmoqning kirish sonlarida σ = ' + o.s + ')' : '') + ' shovqin qo‘shildi. Svyortka ' + o.t + ' ta pikselni yadro vaznlari bilan qo‘shadi, shuning uchun xaritadagi shovqin ≈ σ·√(vaznlar kvadratlari yig‘indisi). «' + o.name + '» yadrosida √' + o.q + ' ≈ ' + o.g + ', shuning uchun shovqin ' + (o.up ? 'kuchaydi' : 'susaydi') + ': xaritada ' + o.meas + ' (formula bo‘yicha ' + o.pred + '). ' +
+          (o.blur ? '' : '«Xiralashtirish» da √(1/9) = 1/3 — shovqin uch marta susaydi: ' + o.mb + ' (formula bo‘yicha ' + o.pb + '). ') + 'Shuning uchun chegaralarni izlashdan oldin tasvir ko‘pincha tekislanadi.',
+      },
+    },
+  };
+  Object.keys(TXT_MORE).forEach((l) => Object.assign(TXT[l], TXT_MORE[l]));
   const TX = (lang) => TXT[lang] || TXT.ru;
   function plural(n, one, few, many) {
     const a = Math.abs(n) % 100;
@@ -834,6 +976,313 @@
     return lines;
   }
 
+  /* ================================================================== опыты */
+  /** Mulberry32 — шум опыта одинаковый при каждом запуске. */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /** Сдвиг содержимого вправо на dx и вниз на dy; освободившиеся клетки повторяют край — новых краёв не появляется. */
+  function shiftT(T, dx, dy) {
+    const O = tensor(T.C, T.H, T.W);
+    for (let c = 0; c < T.C; c++) {
+      for (let i = 0; i < T.H; i++) {
+        for (let j = 0; j < T.W; j++) O.d[(c * T.H + i) * T.W + j] = at(T, c, Math.max(0, i - (dy || 0)), Math.max(0, j - (dx || 0)));
+      }
+    }
+    return O;
+  }
+  /** Гауссов шум σ на каждой клетке (Бокс — Мюллер на Mulberry32, зерно seed). */
+  function noiseT(T, sigma, seed) {
+    const rnd = mulberry32(seed == null ? 7 : seed);
+    const O = tensor(T.C, T.H, T.W);
+    for (let n = 0; n < T.d.length; n++) {
+      const u = Math.max(1e-12, rnd());
+      const v = rnd();
+      O.d[n] = T.d[n] + sigma * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    return O;
+  }
+  /** Одна карта тензора и разность B − A (формы равны). */
+  function chan(T, c) {
+    const O = tensor(1, T.H, T.W);
+    O.d.set(T.d.subarray(c * T.H * T.W, (c + 1) * T.H * T.W));
+    return O;
+  }
+  function subT(A, B) {
+    const O = tensor(A.C, A.H, A.W);
+    for (let n = 0; n < A.d.length; n++) O.d[n] = B.d[n] - A.d[n];
+    return O;
+  }
+  /** Относительное изменение ‖B − A‖ / ‖A‖ по всем клеткам (вектор или тензор). */
+  function relChange(A, B) {
+    const a = A.d || A;
+    const b = B.d || B;
+    let s = 0;
+    let e = 0;
+    for (let n = 0; n < a.length; n++) {
+      s += a[n] * a[n];
+      e += (b[n] - a[n]) * (b[n] - a[n]);
+    }
+    if (s < 1e-24) return e < 1e-24 ? 0 : 1;
+    return Math.sqrt(e / s);
+  }
+  const amaxT = (T) => {
+    let m = 0;
+    for (let n = 0; n < T.d.length; n++) if (Math.abs(T.d[n]) > m) m = Math.abs(T.d[n]);
+    return m;
+  };
+  const maxT = (T) => {
+    let m = -Infinity;
+    for (let n = 0; n < T.d.length; n++) if (T.d[n] > m) m = T.d[n];
+    return m;
+  };
+  const meanT = (T) => T.d.reduce((a, v) => a + v, 0) / T.d.length;
+  const shareT = (T, ok) => {
+    let k = 0;
+    for (let n = 0; n < T.d.length; n++) if (ok(T.d[n])) k++;
+    return k / T.d.length;
+  };
+  const rmsT = (T) => Math.sqrt(T.d.reduce((a, v) => a + v * v, 0) / T.d.length);
+  /** Заметные клетки: |отклик| больше четверти наибольшего на этой карте. */
+  const visShare = (T) => {
+    const m = amaxT(T);
+    return m < 1e-12 ? 0 : shareT(T, (v) => Math.abs(v) > 0.25 * m);
+  };
+  /** Среднее |v| по крайним клеткам карты (ring) или по внутренним (!ring), по всем каналам. */
+  function ringMean(T, ring) {
+    let s = 0;
+    let n = 0;
+    for (let c = 0; c < T.C; c++) {
+      for (let i = 0; i < T.H; i++) {
+        for (let j = 0; j < T.W; j++) {
+          const edge = i === 0 || j === 0 || i === T.H - 1 || j === T.W - 1;
+          if (edge !== ring) continue;
+          s += Math.abs(at(T, c, i, j));
+          n++;
+        }
+      }
+    }
+    return n ? s / n : 0;
+  }
+  /**
+   * Самые сильные клетки карты c: по убыванию, только положительные, никакие две не ближе sep клеток по строке и столбцу
+   * сразу (иначе пять лучших окажутся соседями одного пика).
+   */
+  function topCells(T, c, n, sep) {
+    const N = T.H * T.W;
+    const idx = [];
+    for (let k = 0; k < N; k++) if (T.d[c * N + k] > 1e-12) idx.push(k);
+    idx.sort((x, y) => T.d[c * N + y] - T.d[c * N + x] || x - y);
+    const out = [];
+    for (const k of idx) {
+      const i = Math.floor(k / T.W);
+      const j = k % T.W;
+      if (out.some((q) => Math.abs(q.i - i) < sep && Math.abs(q.j - j) < sep)) continue;
+      out.push({ i, j, v: T.d[c * N + k] });
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  /** Срезы одного фильтра [C][k][k]: сумма чисел и сумма квадратов; perC — ядро k×k, поделённое на C каналов. */
+  const kSum = (K) => K.flat(2).reduce((a, v) => a + v, 0);
+  const kSq = (K) => K.flat(2).reduce((a, v) => a + v * v, 0);
+  const perC = (K3, C) => Array.from({ length: C }, () => K3.map((r) => r.map((v) => v / C)));
+  /** Название стадии для подписей и опытов (у двух свёрточных слоёв — с номером слоя у активации и пулинга). */
+  function stageName(S, X, two) {
+    if (S.kind === 'input') return X.stage.input;
+    if (S.kind === 'conv') return X.stage.conv(S.layer);
+    if (S.kind === 'gap') return X.stage.gap;
+    return (S.kind === 'act' ? X.stage.act(X.ACT[S.fn]) : X.stage.pool(S.type)) + (two ? ', ' + X['l' + S.layer].toLowerCase() : '');
+  }
+  const EXP_IDS = ['ker', 's', 'p', 'act', 'pool', 'size', 'shift', 'noise'];
+  const EXP_SIZES = [32, 64, 128];
+  /**
+   * Основа опыта: первый слой сети spec, его фильтр f и вход нужного размера. o = {size, inv, f, rf}.
+   * raw0 — яркость 0…1 (для шума и подписей), X0 — то, что получает сеть (у задачи — в диапазоне её входов).
+   */
+  function expBase(spec, img, o) {
+    const L = spec.layers[0];
+    const raw = (n) => fromImage(img, n, n, spec.ch, o.inv);
+    const sc = (T) => (spec.range ? scaleT(T, spec.range.lo, spec.range.hi) : T);
+    const raw0 = raw(o.size);
+    const f = Math.max(0, Math.min(L.K.length - 1, o.f || 0));
+    return {
+      spec, L, f, K: [L.K[f]], b: [L.b[f]], name: L.names[f], id: L.ids[f], s: L.stride, p: L.pad, act: L.act || 'id', pool: L.pool || 'none', pst: L.pst || 2,
+      raw0, X0: sc(raw0), mk: (n) => sc(raw(n)), sc, size: o.size, rf: o.rf, C: raw0.C, k: L.K[0][0].length, range: spec.range || { lo: 0, hi: 1 },
+      classic: !spec.range,
+    };
+  }
+  /**
+   * Опыт id: одно свойство первого слоя меняется, остальное — как в сети. Возвращает {id, tiles, text, bars?}:
+   * tiles — карты вариантов {key, label, T, c, kind: map | image | rgb, facts: [[подпись, значение]], now, apply, plot};
+   * text — вывод из чисел этого изображения; bars — изменение каждой стадии (опыт «Сдвиг»). opt = {d, sigma}.
+   */
+  function experiment(id, B, lang, opt) {
+    const X = TX(lang);
+    const E = X.exp;
+    const F = E.f;
+    const f = (v, d) => fmt(v, lang, d);
+    const pc = (v) => pct(v, lang);
+    const pr = (a, b) => (Math.round(a * 100) === Math.round(b * 100) ? pc(a) : Math.round(a * 100) + '–' + pc(b));
+    const cv = (T, s, p) => conv(T, B.K, B.b, s, p);
+    const mul = (Z) => Z.H * Z.W * B.C * B.k * B.k;
+    const tile = (o) => Object.assign({ c: 0, kind: 'map', facts: [], now: false, apply: null }, o);
+    const o = opt || {};
+    if (id === 'ker') {
+      const tiles = KIDS.map((kid) => {
+        const Z = conv(B.X0, [perC(KER[kid], B.C)], [0], B.s, B.p);
+        const sum = kSum([KER[kid]]);
+        const vis = visShare(Z);
+        return tile({ key: kid, label: X.K[kid][0], T: Z, sum, vis, kern: KER[kid], facts: [[F.sum, f(sum, 2)], [F.vis, pc(vis)]], now: B.classic && B.L.ids.includes(kid), apply: B.classic ? { key: 'k1', v: kid } : null });
+      });
+      // Сеть из задачи: первым — её ядро, с тем же входом, шагом и отступом (в общие выводы о сумме 0 и 1 не идёт).
+      if (!B.classic) {
+        const Z = cv(B.X0, B.s, B.p);
+        tiles.unshift(tile({ key: 'task', label: B.name, T: Z, sum: NaN, vis: visShare(Z), kern: B.K[0][0], facts: [[F.sum, f(kSum(B.K[0]), 2)], [F.vis, pc(visShare(Z))]], now: true }));
+      }
+      const det = tiles.filter((t) => Math.abs(t.sum) < 1e-9).map((t) => t.vis);
+      const keep = tiles.filter((t) => Math.abs(t.sum - 1) < 1e-9).map((t) => t.vis);
+      return { id, tiles, text: E.ker({ n: tiles.length, det: pr(Math.min(...det), Math.max(...det)), keep: pr(Math.min(...keep), Math.max(...keep)), many: Math.max(...det) > 0.2 }), note: E.visDef };
+    }
+    if (id === 's') {
+      const Z1 = cv(B.X0, 1, B.p);
+      const Z2 = cv(B.X0, 2, B.p);
+      let match = 0;
+      for (let i = 0; i < Z2.H; i++) for (let j = 0; j < Z2.W; j++) if (at(Z2, 0, i, j) === at(Z1, 0, 2 * i, 2 * j)) match++;
+      const m = [mul(Z1), mul(Z2)];
+      const x = [amaxT(Z1), amaxT(Z2)];
+      const tiles = [Z1, Z2].map((Z, n) => tile({ key: n + 1, label: X.stride + ' ' + (n + 1), T: Z, facts: [[F.shape, shapeOf(Z)], [F.mults, int(m[n], lang)], [F.max, f(x[n])]], now: B.s === n + 1, apply: B.classic ? { key: 's1', v: n + 1 } : null }));
+      return { id, tiles, text: E.s({ match: int(match, lang), n: int(Z2.H * Z2.W, lang), a: shapeOf(Z1), b: shapeOf(Z2), r: X.times(m[0] / m[1]), m1: int(m[0], lang), m2: int(m[1], lang), x1: f(x[0]), x2: f(x[1]), lost: x[1] < 0.9 * x[0] }) };
+    }
+    if (id === 'p') {
+      const Z = [cv(B.X0, B.s, 0), cv(B.X0, B.s, 1)];
+      const x = Z.map((T) => ringMean(T, true));
+      const e = ringMean(B.raw0, true);
+      const eps = 1e-6 + 0.02 * amaxT(Z[1]);
+      const v = x[1] > 1.5 * x[0] + eps ? 'frame' : x[1] < 0.67 * x[0] - eps ? 'dark' : e < 0.15 ? 'black' : 'same';
+      const tiles = Z.map((T, n) => tile({ key: n, label: X.pad + ' ' + n, T, facts: [[F.shape, shapeOf(T)], [F.edge, f(x[n])], [F.inner, f(ringMean(T, false))]], now: B.p === n, apply: B.classic ? { key: 'p1', v: n } : null }));
+      return { id, tiles, text: E.p({ a: shapeOf(Z[1]), b: shapeOf(Z[0]), keep: Z[1].H === B.X0.H && Z[1].W === B.X0.W, e: f(e), x1: f(x[1]), x0: f(x[0]), v }) };
+    }
+    if (id === 'act') {
+      const Z = cv(B.X0, B.s, B.p);
+      const A = { id: Z, relu: act(Z, 'relu'), sig: act(Z, 'sig'), tanh: act(Z, 'tanh') };
+      const neg = shareT(Z, (v) => v < -1e-12);
+      const zero = shareT(A.relu, (v) => v < 1e-12);
+      const satS = shareT(A.sig, (v) => v < 0.05 || v > 0.95);
+      const satT = shareT(A.tanh, (v) => Math.abs(v) > 0.95);
+      const lo = Math.min(...Z.d);
+      const hi = Math.max(...Z.d);
+      const rg = (T) => X.range(f(Math.min(...T.d)), f(Math.max(...T.d)));
+      const facts = {
+        id: [[F.range, rg(Z)], [F.neg, pc(neg)]],
+        relu: [[F.range, rg(A.relu)], [F.zero, pc(zero)]],
+        sig: [[F.range, rg(A.sig)], [F.flat, '0 → ' + f(0.5)], [F.sat, pc(satS)]],
+        tanh: [[F.range, rg(A.tanh)], [F.sat, pc(satT)]],
+      };
+      const tiles = ['id', 'relu', 'sig', 'tanh'].map((fn) => tile({ key: fn, label: fn === 'id' ? E.noAct : X.ACT[fn], T: A[fn], facts: facts[fn], plot: { fn, lo, hi }, now: B.act === fn, apply: B.classic ? { key: 'act1', v: fn } : null }));
+      return { id, tiles, text: E.act({ neg: pc(neg), satS: pc(satS), satT: pc(satT), s0: satS < 0.005, t0: satT < 0.005, rS: rg(A.sig), rT: rg(A.tanh) }) };
+    }
+    if (id === 'pool') {
+      const fn = B.act;
+      const A = act(cv(B.X0, B.s, B.p), fn);
+      const As = act(cv(shiftT(B.X0, 1, 0), B.s, B.p), fn);
+      const P = { none: A, max: pool(A, 'max', B.pst).T, avg: pool(A, 'avg', B.pst).T };
+      const Ps = { none: As, max: pool(As, 'max', B.pst).T, avg: pool(As, 'avg', B.pst).T };
+      const ch = { none: relChange(P.none, Ps.none), max: relChange(P.max, Ps.max), avg: relChange(P.avg, Ps.avg) };
+      const tiles = ['none', 'max', 'avg'].map((t) => tile({ key: t, label: t === 'none' ? E.noPool : X[t], T: P[t], facts: [[F.shape, shapeOf(P[t])], [F.peak, f(maxT(P[t]))], [F.mean, f(meanT(P[t]), 3)], [F.moved, pc(ch[t])]], now: B.pool === t, apply: B.classic ? { key: 'pool1', v: t } : null }));
+      return {
+        id, tiles,
+        text: E.pool({ a: shapeOf(A), b: shapeOf(P.max), m0: f(maxT(A)), mMax: f(maxT(P.max)), mAvg: f(maxT(P.avg)), a0: f(meanT(A), 3), aMax: f(meanT(P.max), 3), low: maxT(P.avg) < 0.97 * maxT(P.max),
+          c0: pc(ch.none), cMax: pc(ch.max), cAvg: pc(ch.avg), ok: ch.max < ch.none && ch.avg < ch.none }),
+      };
+    }
+    if (id === 'size') {
+      const rows = EXP_SIZES.map((n) => {
+        const Z = cv(B.mk(n), B.s, B.p);
+        return { n, Z, m: mul(Z), cover: B.k / n };
+      });
+      const cov = (x) => f(100 * x, 1) + (lang === 'en' ? '%' : '\u00a0%');
+      const tiles = rows.map((r) => tile({ key: r.n, label: r.n + '×' + r.n, T: r.Z, facts: [[F.shape, shapeOf(r.Z)], [F.mults, int(r.m, lang)], [F.cover, cov(r.cover)]], now: B.size === r.n, apply: { key: 'size', v: r.n } }));
+      const a = rows[0];
+      const b = rows[rows.length - 1];
+      return { id, tiles, text: E.size({ k: B.k, n0: a.n, n1: b.n, c0: cov(a.cover), c1: cov(b.cover), m0: int(a.m, lang), m1: int(b.m, lang), r: X.times(b.m / a.m), rf: B.rf }) };
+    }
+    if (id === 'shift') {
+      const d = o.d || 1;
+      const Ra = run(B.spec, B.X0);
+      const Rb = run(B.spec, shiftT(B.X0, d, 0));
+      if (Ra.error || Rb.error) return { id, error: 'small', tiles: [], text: '' };
+      const two = Ra.stages.filter((S) => S.kind === 'conv').length > 1;
+      const bars = Ra.stages.map((S, k) => ({ k, name: stageName(S, X, two), v: S.kind === 'gap' ? relChange(S.vals, Rb.stages[k].vals) : relChange(S.T, Rb.stages[k].T) }));
+      const S1 = Ra.stages[1];
+      const Za = S1.T;
+      const Zb = Rb.stages[1].T;
+      let eq = 'stride';
+      let n = 0;
+      if (d % S1.s === 0) {
+        const dj = d / S1.s;
+        let ok = 0;
+        const W = Ra.stages[0].T.W;
+        const c = Math.min(B.f, Za.C - 1);
+        for (let i = 0; i < Za.H; i++) {
+          for (let j = 0; j + dj < Za.W; j++) {
+            if (S1.s * j - S1.p < 0 || S1.s * j - S1.p + S1.k - 1 > W - 1 - d) continue;
+            n++;
+            if (at(Zb, c, i, j + dj) === at(Za, c, i, j)) ok++;
+          }
+        }
+        eq = n && ok === n ? 'yes' : 'none';
+      }
+      const pools = bars.filter((x) => Ra.stages[x.k].kind === 'pool').map((x) => pc(x.v));
+      const c1 = bars[1].v;
+      const cg = bars[bars.length - 1].v;
+      const lastK = Ra.stages.length - 2;
+      const L = Ra.stages[lastK];
+      const fIdx = Math.min(B.f, Za.C - 1);
+      const tiles = [
+        tile({ key: 'in', label: E.diffOf(X.stage.input), T: subT(chan(Ra.stages[0].T, 0), chan(Rb.stages[0].T, 0)), facts: [[F.changed, pc(bars[0].v)]] }),
+        tile({ key: 'c1', label: E.diffOf(X.stage.conv(1) + ' · ' + S1.names[fIdx]), T: subT(chan(Za, fIdx), chan(Zb, fIdx)), facts: [[F.changed, pc(c1)]] }),
+      ];
+      if (lastK > 1) tiles.push(tile({ key: 'last', label: E.diffOf(stageName(L, X, two) + ' · ' + L.names[0]), T: subT(chan(L.T, 0), chan(Rb.stages[lastK].T, 0)), facts: [[F.changed, pc(bars[lastK].v)]] }));
+      return { id, tiles, bars, eq, n, text: E.shift({ d, eq, n: int(n, lang), nN: n, s: S1.s, c0: pc(bars[0].v), c1: pc(c1), pools, cg: pc(cg), inv: cg < c1 / 2, g0: cg < 0.005, r: X.times(c1 / Math.max(cg, 1e-9)) }) };
+    }
+    if (id === 'noise') {
+      const sg = o.sigma || 0.1;
+      const se = sg * (B.range.hi - B.range.lo);
+      const noisy = noiseT(B.raw0, sg, 7);
+      const Xn = B.sc(noisy);
+      const Kb = [perC(KER.blur, B.C)];
+      const isBlur = B.classic && B.id === 'blur';
+      const Z = cv(B.X0, B.s, B.p);
+      const Zn = cv(Xn, B.s, B.p);
+      const meas = rmsT(subT(Z, Zn));
+      const q = kSq(B.K[0]);
+      const g = Math.sqrt(q);
+      const Zb = conv(B.X0, Kb, [0], B.s, B.p);
+      const Zbn = conv(Xn, Kb, [0], B.s, B.p);
+      const mb = rmsT(subT(Zb, Zbn));
+      const pb = se * Math.sqrt(kSq(Kb[0]));
+      const tiles = [
+        tile({ key: 'in', label: E.inputN, T: noisy, kind: B.C === 3 ? 'rgb' : 'image', facts: [[F.sigma, f(sg)]] }),
+        tile({ key: 'z', label: E.mapOf(B.name) + ' · ' + E.clean, T: Z, facts: [[F.max, f(amaxT(Z))]] }),
+        tile({ key: 'zn', label: E.mapOf(B.name) + ' · ' + E.withNoise, T: Zn, facts: [[F.noise, f(meas, 3)], [F.pred, f(se * g, 3)]] }),
+      ];
+      if (!isBlur) tiles.push(tile({ key: 'bn', label: E.mapOf(X.K.blur[0]) + ' · ' + E.withNoise, T: Zbn, facts: [[F.noise, f(mb, 3)], [F.pred, f(pb, 3)]] }));
+      return {
+        id, tiles, meas, pred: se * g, mb, pb,
+        text: E.noise({ s: f(se), s0: f(sg), sc: Math.abs(se - sg) > 1e-9, t: B.C * B.k * B.k, name: B.name, q: f(q, 3), g: f(g, 2), up: g > 1, meas: f(meas, 3), pred: f(se * g, 3), mb: f(mb, 3), pb: f(pb, 3), blur: isBlur }),
+      };
+    }
+    return { id, tiles: [], text: '' };
+  }
+
   /* ================================================================== текущая задача */
   let curTask = null;
   const subs = new Set();
@@ -861,7 +1310,7 @@
   const DEF = {
     sample: 'house', size: 64, color: 'gray', invert: false, src: 'classic', k1: ['vedge', 'hedge', 'diag', 'outline'],
     custom: [[0, 0, 0], [0, 1, 0], [0, 0, 0]], s1: 1, p1: 0, act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner', 'vh'], act2: 'relu', pool2: 'max',
-    pal: 'sign', scale: 'map', brush: 'thick',
+    pal: 'sign', scale: 'map', brush: 'thick', big: false, exp: 'ker', expK: 0, expD: 1, expN: 0.1,
   };
   const SIZES = [32, 48, 64, 96, 128];
 
@@ -876,6 +1325,10 @@
     if (!SIZES.includes(pref.size)) pref.size = DEF.size;
     if (!SIDS.includes(pref.sample)) pref.sample = DEF.sample;
     if (!Array.isArray(pref.custom) || pref.custom.length !== 3) pref.custom = DEF.custom.map((r) => r.slice());
+    if (!EXP_IDS.includes(pref.exp)) pref.exp = DEF.exp;
+    if (![1, 2, 4].includes(pref.expD)) pref.expD = DEF.expD;
+    if (![0.05, 0.1, 0.2].includes(pref.expN)) pref.expN = DEF.expN;
+    if (!(pref.expK >= 0 && pref.expK < 6)) pref.expK = 0;
     const save = () => MC.storage && MC.storage.set('cnn-test', pref);
     const reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -888,7 +1341,10 @@
     let pinned = null;
     let anim = null;
     let task = curTask;
+    let lastSpec = null;
+    let expMsg = false;
     const tiles = [];
+    const openTops = new Set();
 
     /* ---------- изображение */
     const origCv = H('canvas', { class: 'ct-orig', width: 128, height: 128, 'aria-label': X.orig });
@@ -1103,8 +1559,9 @@
       prop('l2', (b) => X.onOff[b ? 1 : 0], l2Chk.checked);
       drawNet();
     });
-    const palSeg = seg(X.pal, [['sign', X.palSign], ['gray', X.palGray]], () => pref.pal, (v) => { pref.pal = v; save(); paintAll(); });
-    const scSeg = seg(X.scale, [['map', X.scMap], ['layer', X.scLayer]], () => pref.scale, (v) => { pref.scale = v; save(); paintAll(); });
+    const palSeg = seg(X.pal, [['sign', X.palSign], ['gray', X.palGray]], () => pref.pal, (v) => { pref.pal = v; save(); paintAll(); paintExp(); });
+    const scSeg = seg(X.scale, [['map', X.scMap], ['layer', X.scLayer]], () => pref.scale, (v) => { pref.scale = v; save(); paintAll(); paintExp(); });
+    const bigSeg = seg(X.big, [[false, X.bigN], [true, X.bigY]], () => !!pref.big, (v) => { pref.big = v; save(); box.classList.toggle('big', v); });
     const kGrid = (K, cls) => H('span', { class: 'ct-kg' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, ...K.flatMap((row) => row.map((v) => {
       const m = Math.max(...K.flat().map(Math.abs)) || 1;
       return H('i', { class: v > 0 ? 'pos' : v < 0 ? 'neg' : '', style: '--m: ' + (Math.abs(v) / m).toFixed(2) });
@@ -1173,7 +1630,7 @@
     const l2Inner = H('div', null, H('div', { class: 'ct-lbl' }, X.kernels), k2Row, a2Seg, pl2Seg);
     l2Box.append(H('h4', null, X.l2), l2Inner);
     const taskInfo = H('p', { class: 'ct-tinfo' });
-    netBox.append(H('h3', null, X.net), srcSeg, taskNote, taskInfo, l1Box, l2Lbl, l2Box, H('div', { class: 'ct-row ct-view' }, palSeg, scSeg));
+    netBox.append(H('h3', null, X.net), srcSeg, taskNote, taskInfo, l1Box, l2Lbl, l2Box, H('div', { class: 'ct-row ct-view' }, palSeg, scSeg, bigSeg));
 
     /* ---------- проход, карты, разбор */
     const chgBox = H('div', { class: 'ct-chg', role: 'status', 'aria-live': 'polite', hidden: true });
@@ -1187,10 +1644,12 @@
     const errBox = H('p', { class: 'ct-err', hidden: true }, X.small);
     const legend = H('p', { class: 'ct-legend' });
     const hintN = H('p', { class: 'ct-hint' }, X.insp.hint);
-    const box = H('div', { class: 'ct' },
+    const stripBox = H('div', { class: 'ct-strip' });
+    const expBox = H('section', { class: 'ct-exp', 'aria-label': X.exp.h });
+    const box = H('div', { class: 'ct' + (pref.big ? ' big' : '') },
       H('div', { class: 'ct-top' }, imgBox, netBox),
       chgBox,
-      H('div', { class: 'ct-main' }, H('div', { class: 'ct-flowc' }, legend, hintN, errBox, flow, sumBox, tpBox), insp));
+      H('div', { class: 'ct-main' }, H('div', { class: 'ct-flowc' }, stripBox, legend, hintN, errBox, flow, sumBox, tpBox, expBox), insp));
     host.replaceChildren(box);
 
     function readColors() {
@@ -1324,7 +1783,7 @@
       });
       const range = mode === 'rgb' ? '' : X.range(f(S.st.per[c].min), f(S.st.per[c].max));
       return H('figure', { class: 'ct-tile' + (mode === 'rgb' ? ' rgb' : '') }, wrap,
-        H('figcaption', null, kern || null, H('span', { class: 'ct-tn' }, label), sub ? H('span', { class: 'ct-tr' }, sub) : null, range ? H('span', { class: 'ct-tr' }, range) : null));
+        H('figcaption', null, H('span', { class: 'ct-tt' }, kern || null, H('span', { class: 'ct-tn' }, label)), sub ? H('span', { class: 'ct-tr' }, sub) : null, range ? H('span', { class: 'ct-tr' }, range) : null));
     }
 
     function render() {
@@ -1333,6 +1792,7 @@
       flow.replaceChildren();
       errBox.hidden = !R.error;
       const chN = X.chN[R.stages[0].T.C === 3 ? 'rgb' : R.stages[0].T.C === 2 ? 'rg' : 'gray'];
+      const later = [];
       R.stages.forEach((S, idx) => {
         if (idx > 0) flow.append(H('div', { class: 'ct-op', 'aria-hidden': 'true' }, H('span', null, opLabel(S))));
         const el = H('section', { class: 'ct-stage k-' + S.kind, 'data-i': String(idx) });
@@ -1378,12 +1838,19 @@
         if (S.kind === 'conv' && S.looks) {
           el.append(H('details', { class: 'ct-looks' }, H('summary', null, X.looks), H('ul', null, ...S.names.map((nm, c) => H('li', null, H('strong', null, nm + ': '), S.looks[c])))));
         }
-        if (S.kind === 'gap') el.append(H('p', { class: 'ct-note' }, rfText(R, lang)));
+        if (S.kind === 'conv') el.append(topBlock(idx, X.top.h, 'c' + S.layer, later));
+        if (S.kind === 'gap') {
+          el.append(H('p', { class: 'ct-note' }, rfText(R, lang)));
+          el.append(topBlock(S.from, X.top.hG, 'gap', later, true));
+        }
         flow.append(el);
       });
+      renderStrip();
       paintAll();
+      later.forEach((fn) => fn());
       renderSummary();
       renderTask();
+      renderExp();
       if (pinned && validCell(pinned)) showCell(pinned);
       else {
         pinned = null;
@@ -1431,6 +1898,231 @@
         H('div', { class: 'ct-tpr' }, ...cols.flatMap((c, n) => (n ? [H('span', { class: 'ct-tpa', 'aria-hidden': 'true' }, '→'), c] : [c]))));
     }
 
+    /* ---------- лента прохода: первая карта каждой стадии */
+    function miniTile(S, idx, mode) {
+      const cv = H('canvas', { class: 'ct-cv' });
+      const bx = H('div', { class: 'ct-bx', hidden: true });
+      const cell = H('div', { class: 'ct-cell', hidden: true });
+      const wrap = H('span', { class: 'ct-cvw ct-mini', style: { aspectRatio: S.T.W + ' / ' + S.T.H } }, cv, bx, cell);
+      tiles.push({ idx, c: 0, T: S.T, cv, bx, cell, wrap, mode, m: 1, mini: true });
+      return wrap;
+    }
+    function renderStrip() {
+      stripBox.replaceChildren();
+      if (!R) return;
+      const items = [];
+      R.stages.forEach((S, idx) => {
+        let pic;
+        if (S.kind === 'gap') {
+          const mx = Math.max(...S.vals.map(Math.abs)) || 1;
+          pic = H('span', { class: 'ct-sgap' }, ...S.vals.map((v) => H('i', { class: v < 0 ? 'neg' : '', style: 'height: ' + Math.max(6, (100 * Math.abs(v)) / mx).toFixed(0) + '%' })));
+        } else pic = miniTile(S, idx, S.kind === 'input' ? (S.T.C === 3 ? 'rgb' : 'image') : 'map');
+        const sub = S.kind === 'gap' ? X.strip.nums(S.vals.length) : shapeOf(S.T);
+        const nm = stageTitle(S);
+        const b = H('button', { type: 'button', class: 'ct-si', title: nm + (S.names && S.kind !== 'gap' ? ' · ' + S.names[0] : '') },
+          pic, H('span', { class: 'ct-sn' }, (idx + 1) + '. ' + nm), H('span', { class: 'ct-ss' }, sub));
+        b.addEventListener('click', () => {
+          const el = flow.querySelector('.ct-stage[data-i="' + idx + '"]');
+          if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        });
+        if (idx) items.push(H('span', { class: 'ct-sa', 'aria-hidden': 'true' }, '→'));
+        items.push(b);
+      });
+      stripBox.append(H('div', { class: 'ct-sh2' }, H('strong', null, X.strip.h), H('span', { class: 'ct-muted' }, X.strip.note)), H('div', { class: 'ct-srow' }, ...items));
+    }
+
+    /* ---------- где отклик сильнее всего: участки входа под лучшими клетками карты */
+    function topBlock(idx, title, key, later, defOpen) {
+      const S = R.stages[idx];
+      const d = H('details', { class: 'ct-top5' }, H('summary', null, title));
+      let done = false;
+      const fill = () => {
+        if (done) return;
+        done = true;
+        const X0 = R.stages[0].T;
+        const src = tiles.find((t) => t.idx === 0 && !t.mini && t.mode === 'rgb') || tiles.find((t) => t.idx === 0 && !t.mini);
+        const sep = Math.max(2, Math.round(Math.min(S.T.H, S.T.W) / 8));
+        const rows = [];
+        for (let c = 0; c < S.T.C; c++) {
+          const top = topCells(S.T, c, 5, sep);
+          const crops = top.map((q) => {
+            const raw = regionBack(R, idx, q.i, q.i, q.j, q.j)[0].raw;
+            const hh0 = raw[1] - raw[0] + 1;
+            const ww0 = raw[3] - raw[2] + 1;
+            const m = Math.max(2, Math.round(Math.max(hh0, ww0) / 2));
+            const r0 = raw[0] - m;
+            const q0 = raw[2] - m;
+            const hh = hh0 + 2 * m;
+            const ww = ww0 + 2 * m;
+            const cv = H('canvas', { class: 'ct-cv', width: ww, height: hh });
+            const sx = Math.max(0, q0);
+            const sy = Math.max(0, r0);
+            const ex = Math.min(X0.W, q0 + ww);
+            const ey = Math.min(X0.H, r0 + hh);
+            if (src && ex > sx && ey > sy) cv.getContext('2d').drawImage(src.cv, sx, sy, ex - sx, ey - sy, sx - q0, sy - r0, ex - sx, ey - sy);
+            const bx = H('div', { class: 'ct-bx' });
+            bx.style.left = ((100 * m) / ww).toFixed(2) + '%';
+            bx.style.top = ((100 * m) / hh).toFixed(2) + '%';
+            bx.style.width = ((100 * ww0) / ww).toFixed(2) + '%';
+            bx.style.height = ((100 * hh0) / hh).toFixed(2) + '%';
+            const b = H('button', { type: 'button', class: 'ct-crop', title: X.insp.cell(q.i + 1, q.j + 1) + ' = ' + f(q.v, 3) },
+              H('span', { class: 'ct-cvw' }, cv, bx), H('span', { class: 'ct-cvv' }, f(q.v)));
+            b.addEventListener('click', () => {
+              pinned = { idx, c, i: q.i, j: q.j };
+              showCell(pinned);
+            });
+            return b;
+          });
+          rows.push(H('div', { class: 'ct-trow' }, H('span', { class: 'ct-tn' }, S.names[c]), H('div', { class: 'ct-crops' }, ...(crops.length ? crops : [H('span', { class: 'ct-muted' }, X.top.none)]))));
+        }
+        d.append(H('p', { class: 'ct-muted' }, X.top.note), ...rows);
+      };
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          openTops.add(key);
+          fill();
+        } else openTops.delete(key);
+      });
+      if (openTops.has(key) || (defOpen && !openTops.has('-' + key))) {
+        d.open = true;
+        later.push(fill);
+      }
+      if (defOpen) d.addEventListener('toggle', () => { if (!d.open) openTops.add('-' + key); else openTops.delete('-' + key); });
+      return d;
+    }
+
+    /* ---------- опыты: одно свойство меняется, остальное — как в сети */
+    const xtiles = [];
+    let expNote = null;
+    const SHARED = { s: 1, p: 1, act: 1, pool: 1, size: 1, noise: 1 };
+    function renderExp() {
+      xtiles.length = 0;
+      if (!R || R.error || !lastSpec) {
+        expBox.hidden = true;
+        return;
+      }
+      expBox.hidden = false;
+      const L = lastSpec.layers[0];
+      if (pref.expK >= L.K.length) pref.expK = 0;
+      const B = expBase(lastSpec, image(), { size: pref.size, inv: pref.invert, f: pref.expK, rf: Math.min(R.rf, R.stages[0].T.H) });
+      const E = experiment(pref.exp, B, lang, { d: pref.expD, sigma: pref.expN });
+      const re = () => {
+        save();
+        renderExp();
+      };
+      const tabs = seg(X.exp.which, EXP_IDS.map((id) => [id, X.exp.tabs[id]]), () => pref.exp, (v) => { pref.exp = v; re(); }, 'ct-xtabs');
+      const opts = [];
+      if (pref.exp !== 'ker' && L.K.length > 1) opts.push(seg(X.exp.kOf, L.names.map((nm, n) => [n, nm]), () => pref.expK, (v) => { pref.expK = v; re(); }));
+      if (pref.exp === 'shift') opts.push(seg(X.exp.shiftBy, [1, 2, 4].map((d) => [d, X.exp.px(d)]), () => pref.expD, (v) => { pref.expD = v; re(); }));
+      if (pref.exp === 'noise') opts.push(seg(X.exp.noiseBy, [0.05, 0.1, 0.2].map((v) => [v, fmt(v, lang)]), () => pref.expN, (v) => { pref.expN = v; re(); }));
+      const grid = H('div', { class: 'ct-xg' });
+      E.tiles.forEach((t) => {
+        const cv = H('canvas', { class: 'ct-cv', role: 'img', 'aria-label': t.label });
+        const wrap = H('div', { class: 'ct-cvw', style: { aspectRatio: t.T.W + ' / ' + t.T.H } }, cv);
+        xtiles.push({ T: t.T, c: t.c, cv, mode: t.kind, m: 1, signed: false });
+        let act = null;
+        if (t.apply && !t.now) {
+          const full = t.apply.key === 'k1' && pref.k1.length >= 6;
+          act = btn(X.exp.take, { small: true, onclick: () => applyExp(t.apply) });
+          act.classList.add('ct-take');
+          if (full) {
+            act.disabled = true;
+            act.title = X.exp.full;
+          }
+        }
+        grid.append(H('figure', { class: 'ct-xt' + (t.now ? ' now' : '') }, wrap,
+          H('figcaption', null,
+            H('span', { class: 'ct-tt' }, t.kern ? kGrid(t.kern, 'sm') : null, H('span', { class: 'ct-tn' }, t.label)),
+            t.now ? H('span', { class: 'ct-now' }, X.exp.now) : null,
+            t.plot ? actPlot(t.plot) : null,
+            H('dl', { class: 'ct-facts' }, ...t.facts.flatMap(([a, b]) => [H('dt', null, a), H('dd', null, b)])),
+            act)));
+      });
+      const parts = [H('h3', null, X.exp.h), H('p', { class: 'ct-muted ct-xintro' }, X.exp.intro), tabs];
+      if (opts.length) parts.push(H('div', { class: 'ct-row' }, ...opts));
+      if (expNote) parts.push(H('p', { class: 'ct-chg ct-xmsg', role: 'status' }, H('strong', null, X.chg + ': '), expNote.join(' ')));
+      expNote = null;
+      if (E.error) parts.push(H('p', { class: 'ct-err' }, X.small));
+      parts.push(grid);
+      if (E.bars) {
+        const mx = Math.max(1, ...E.bars.map((b) => b.v));
+        parts.push(H('p', { class: 'ct-lbl ct-xbh' }, X.exp.barsH), H('div', { class: 'ct-gap ct-xbars' }, ...E.bars.map((b) => H('div', { class: 'ct-grow' },
+          H('span', { class: 'ct-gn' }, b.name), H('span', { class: 'ct-gb' }, H('i', { style: { width: ((100 * b.v) / mx).toFixed(1) + '%' } })), H('span', { class: 'ct-gv' }, pct(b.v, lang))))));
+      }
+      if (E.text) parts.push(H('p', { class: 'ct-note' }, E.text));
+      if (E.note) parts.push(H('p', { class: 'ct-muted' }, E.note));
+      expBox.replaceChildren(...parts);
+      paintExp();
+    }
+    function paintExp() {
+      if (!xtiles.length) return;
+      const shared = SHARED[pref.exp] ? Math.max(1e-12, ...xtiles.filter((t) => t.mode === 'map').map((t) => amaxT(t.T))) : 0;
+      xtiles.forEach((t) => {
+        t.m = t.mode === 'map' ? shared || amaxT(t.T) || 1 : 1;
+        t.signed = Math.min(...t.T.d) < -1e-12;
+        paintTile(t);
+      });
+    }
+    /** «Взять в сеть»: вариант опыта — в настройки первого слоя (или размер входа). */
+    function applyExp(a) {
+      expMsg = true;
+      if (a.key === 'k1') {
+        if (pref.k1.includes(a.v) || pref.k1.length >= 6) return;
+        const from = pref.k1.map((x) => X.K[x][0]).join(', ');
+        pref.k1 = pref.k1.concat(a.v);
+        setChange('k1', from, pref.k1.map((x) => X.K[x][0]).join(', '));
+        save();
+        drawNet();
+        compute();
+        return;
+      }
+      const map = { s1: [s1Seg, String], p1: [p1Seg, String], act1: [a1Seg, (v) => X.ACT[v]], pool1: [pl1Seg, poolLbl], size: [sizeSeg, (n) => n + '×' + n] }[a.key];
+      if (!map) return;
+      prop(a.key, map[1], a.v);
+      map[0].redraw();
+    }
+    /** Маленький график φ(z): полоса — диапазон откликов этой карты до активации. */
+    function actPlot(o) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, at) => {
+        const e = doc.createElementNS(NS, tag);
+        Object.keys(at).forEach((k) => e.setAttribute(k, at[k]));
+        return e;
+      };
+      const W = 150;
+      const Hh = 64;
+      const zr = Math.max(2, Math.ceil(Math.max(Math.abs(o.lo), Math.abs(o.hi))));
+      const fn = ACTF[o.fn] || ACTF.id;
+      const yr = o.fn === 'sig' || o.fn === 'tanh' ? 1.15 : zr * 1.05;
+      const x = (z) => 6 + ((z + zr) / (2 * zr)) * (W - 12);
+      const y = (v) => Hh / 2 - (v / yr) * (Hh / 2 - 4);
+      const svg = el('svg', { class: 'ct-plot', viewBox: '0 0 ' + W + ' ' + Hh, width: W, height: Hh, role: 'img', 'aria-label': 'φ(z)' });
+      svg.append(el('rect', { class: 'ct-pl-band', x: x(o.lo).toFixed(1), y: 2, width: Math.max(1, x(o.hi) - x(o.lo)).toFixed(1), height: Hh - 4 }));
+      svg.append(el('line', { class: 'ct-pl-ax', x1: 4, x2: W - 4, y1: y(0), y2: y(0) }));
+      svg.append(el('line', { class: 'ct-pl-ax', x1: x(0), x2: x(0), y1: 2, y2: Hh - 2 }));
+      if (o.fn === 'sig') svg.append(el('line', { class: 'ct-pl-ax dash', x1: 4, x2: W - 4, y1: y(1), y2: y(1) }));
+      if (o.fn === 'tanh') [1, -1].forEach((v) => svg.append(el('line', { class: 'ct-pl-ax dash', x1: 4, x2: W - 4, y1: y(v), y2: y(v) })));
+      let dd = '';
+      for (let k = 0; k <= 60; k++) {
+        const z = -zr + (2 * zr * k) / 60;
+        dd += (k ? 'L' : 'M') + x(z).toFixed(1) + ' ' + y(fn(z)).toFixed(1);
+      }
+      svg.append(el('path', { class: 'ct-pl-fn', d: dd }));
+      return svg;
+    }
+
+    /** Пример для панели разбора, пока ни одна клетка не выбрана: самая сильная клетка первой свёртки. */
+    function exampleCell() {
+      if (!R) return null;
+      const k = R.stages.findIndex((S) => S.kind === 'conv');
+      if (k < 0) return null;
+      const S = R.stages[k];
+      let c = 0;
+      S.st.per.forEach((x, n) => { if (x.max > S.st.per[c].max) c = n; });
+      const [i, j] = S.st.per[c].argmax;
+      return { q: { idx: k, c, i, j }, name: S.names[c] };
+    }
+
     /* ---------- разбор клетки и поле зрения */
     function setBox(t, rc, cellOnly) {
       const T = t.T;
@@ -1453,7 +2145,9 @@
       insp.classList.toggle('pinned', !!pinned);
       insp.classList.toggle('has', !!q);
       if (!q || !R || !validCell(q)) {
-        inspBody.replaceChildren(H('p', { class: 'ct-muted' }, X.insp.hint));
+        const ex = R && !R.error ? exampleCell() : null;
+        if (ex) inspBody.replaceChildren(H('p', { class: 'ct-muted ct-exi' }, X.exI(ex.name)), ...cellView(ex.q, regionBack(R, ex.q.idx, ex.q.i, ex.q.i, ex.q.j, ex.q.j)));
+        else inspBody.replaceChildren(H('p', { class: 'ct-muted' }, X.insp.hint));
         return;
       }
       const rects = regionBack(R, q.idx, q.i, q.i, q.j, q.j);
@@ -1464,6 +2158,18 @@
       const st = flow.querySelector('.ct-stage[data-i="' + q.idx + '"]');
       if (st) st.classList.add('on');
       inspBody.replaceChildren(...cellView(q, rects));
+    }
+    /** Срез c окна клетки: окно ⊙ ядро = произведения; label — подпись среза, sum — его сумма под ним. */
+    function convTrip(st, c, compact, label, sum) {
+      const wg = H('div', { class: 'ct-ng', style: { gridTemplateColumns: 'repeat(' + st.win[c].length + ', auto)' } }, ...st.win[c].flat().map((x) => H('span', { class: x.pad ? 'pad' : '' }, f(x.v))));
+      return H('div', { class: 'ct-trip' + (compact ? ' compact' : '') },
+        label ? H('div', { class: 'ct-lbl' }, label) : null,
+        H('div', { class: 'ct-tri' },
+          H('div', null, H('div', { class: 'ct-lbl' }, X.insp.win), wg),
+          H('span', { class: 'ct-x' }, '⊙'),
+          H('div', null, H('div', { class: 'ct-lbl' }, X.insp.ker), numGrid(st.K[c])),
+          H('div', { class: 'ct-eqg' }, H('span', { class: 'ct-x' }, '='), H('div', null, H('div', { class: 'ct-lbl' }, X.insp.prod), numGrid(st.prod[c])))),
+        sum ? H('p', { class: 'ct-muted' }, 'Σ = ' + f(st.sums[c], 3)) : null);
     }
     function cellView(q, rects) {
       const S = R.stages[q.idx];
@@ -1485,18 +2191,7 @@
           const blocks = [];
           const small = C <= 6;
           const chNames = st.inNames || X.chN[C === 3 ? 'rgb' : C === 2 ? 'rg' : 'gray'];
-          for (let c = 0; c < C; c++) {
-            if (!small) break;
-            const wg = H('div', { class: 'ct-ng', style: { gridTemplateColumns: 'repeat(' + st.win[c].length + ', auto)' } }, ...st.win[c].flat().map((x) => H('span', { class: x.pad ? 'pad' : '' }, f(x.v))));
-            blocks.push(H('div', { class: 'ct-trip' + (C > 2 ? ' compact' : '') },
-              C > 1 ? H('div', { class: 'ct-lbl' }, X.insp.perCh(c + 1) + (chNames && chNames[c] ? ' · ' + chNames[c] : '')) : null,
-              H('div', { class: 'ct-tri' },
-                H('div', null, H('div', { class: 'ct-lbl' }, X.insp.win), wg),
-                H('span', { class: 'ct-x' }, '⊙'),
-                H('div', null, H('div', { class: 'ct-lbl' }, X.insp.ker), numGrid(st.K[c])),
-                H('div', { class: 'ct-eqg' }, H('span', { class: 'ct-x' }, '='), H('div', null, H('div', { class: 'ct-lbl' }, X.insp.prod), numGrid(st.prod[c])))),
-              C > 1 ? H('p', { class: 'ct-muted' }, 'Σ = ' + f(st.sums[c], 3)) : null));
-          }
+          for (let c = 0; c < C && small; c++) blocks.push(convTrip(st, c, C > 2, C > 1 ? X.insp.perCh(c + 1) + (chNames && chNames[c] ? ' · ' + chNames[c] : '') : null, C > 1));
           if (!small) blocks.push(H('p', null, X.insp.chSum + ': ' + st.sums.map((v) => f(v)).join(' + ')));
           const anyPad = st.win.some((w) => w.some((r) => r.some((x) => x.pad)));
           parts.push(H('div', { class: 'ct-is' }, ...blocks,
@@ -1523,29 +2218,128 @@
         H('figcaption', { class: 'ct-muted' }, X.insp.rf({ r0: r0.r0 + 1, r1: r0.r1 + 1, q0: r0.q0 + 1, q1: r0.q1 + 1, h: r0.r1 - r0.r0 + 1, w: r0.q1 - r0.q0 + 1 })));
     }
 
-    /* ---------- скольжение ядра */
-    const animBar = H('div', { class: 'ct-anim', hidden: true });
+    /* ---------- скольжение ядра: вход с окном, расчёт окна, карта клетка за клеткой */
+    const animBar = H('div', { class: 'ct-slide', hidden: true, tabindex: '-1' });
+    animBar.addEventListener('keydown', (e) => {
+      if (!anim || (e.target && e.target.closest && e.target.closest('button, input'))) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        anim.playing = false;
+        advance(e.key === 'ArrowRight' ? 1 : -1);
+        syncBar();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'Escape') stopAnim();
+    });
     function startAnim(idx) {
       if (anim && anim.idx === idx) return togglePlay();
       stopAnim(true);
       const S = R.stages[idx];
-      const n = S.T.H * S.T.W;
-      anim = { idx, n, pos: 0, playing: !reduced, speed: 1, last: 0, acc: 0 };
+      anim = { idx, n: S.T.H * S.T.W, pos: 0, playing: !reduced, speed: 1, last: 0, acc: 0, f: 0, sl: 0 };
       const st = flow.querySelector('.ct-stage[data-i="' + idx + '"]');
       flow.classList.add('animating');
       st.classList.add('anim');
-      const playB = btn(X.anim.pause, { small: true, icon: 'pause', onclick: () => togglePlay() });
-      const stepB = btn(X.anim.step, { small: true, icon: 'step', onclick: () => { anim.playing = false; advance(1); syncBar(); } });
-      const stopB = btn(X.anim.stop, { small: true, icon: 'stop', onclick: () => stopAnim() });
-      const spd = seg(X.anim.speed, [[0.5, '½×'], [1, '1×'], [2, '2×'], [4, '4×']], () => anim && anim.speed, (v) => { if (anim) anim.speed = v; });
-      const pos = H('span', { class: 'ct-apos' });
-      animBar.replaceChildren(playB, stepB, stopB, spd, pos);
-      anim.ui = { playB, pos };
+      buildSlide();
+      if (!wide()) { pinned = null; showCell(null); insp.classList.remove('has'); }
       animBar.hidden = false;
       st.querySelector('.ct-sh').after(animBar);
       advance(0);
       syncBar();
       if (anim.playing) anim.raf = root.requestAnimationFrame(tick);
+    }
+    /** Вход стадии с нулевым отступом вокруг: срез sl, (H + 2p) × (W + 2p); снаружи — нули. */
+    function padded(P, sl, p) {
+      const O = tensor(1, P.H + 2 * p, P.W + 2 * p);
+      for (let i = 0; i < P.H; i++) for (let j = 0; j < P.W; j++) O.d[(i + p) * O.W + j + p] = at(P, sl, i, j);
+      return O;
+    }
+    function buildSlide() {
+      const S = R.stages[anim.idx];
+      const P = R.stages[S.from];
+      const playB = btn(X.anim.pause, { small: true, icon: 'pause', onclick: () => togglePlay() });
+      const backB = btn(X.sl.back, { small: true, icon: 'prev', onclick: () => { anim.playing = false; advance(-1); syncBar(); } });
+      const stepB = btn(X.anim.step, { small: true, icon: 'step', onclick: () => { anim.playing = false; advance(1); syncBar(); } });
+      const stopB = btn(X.sl.close, { small: true, icon: 'close', onclick: () => stopAnim() });
+      const spd = seg(X.anim.speed, [[0.5, '½×'], [1, '1×'], [2, '2×'], [4, '4×']], () => anim && anim.speed, (v) => { if (anim) anim.speed = v; });
+      const inNames = P.kind === 'input' ? X.chN[P.T.C === 3 ? 'rgb' : P.T.C === 2 ? 'rg' : 'gray'] : P.names;
+      const fSeg = S.T.C > 1 ? seg(X.sl.filter, S.names.map((nm, c) => [c, nm]), () => anim && anim.f, (v) => { anim.f = v; refreshSlide(); }) : null;
+      const sSeg = P.T.C > 1 ? seg(X.sl.slice, inNames.map((nm, c) => [c, nm]), () => anim && anim.sl, (v) => { anim.sl = v; refreshSlide(); }) : null;
+      const pos = H('span', { class: 'ct-apos', 'aria-live': 'off' });
+      const scrub = H('input', { type: 'range', class: 'ct-scrub', min: '0', max: String(anim.n - 1), value: '0', 'aria-label': X.sl.scrub });
+      scrub.addEventListener('input', () => {
+        anim.playing = false;
+        syncBar();
+        advance(Number(scrub.value) - anim.pos);
+      });
+      const Tp = padded(P.T, 0, S.p);
+      const mk = (cls) => {
+        const cv = H('canvas', { class: 'ct-cv' });
+        const wrap = H('div', { class: 'ct-cvw ' + cls }, cv);
+        return { cv, wrap };
+      };
+      const vin = mk('ct-sl-cin');
+      vin.wrap.style.aspectRatio = Tp.W + ' / ' + Tp.H;
+      const winBox = H('div', { class: 'ct-sl-win' });
+      const imgFrame = H('div', { class: 'ct-sl-img', hidden: !S.p });
+      vin.wrap.append(imgFrame, winBox);
+      const vout = mk('ct-sl-cout');
+      vout.wrap.style.aspectRatio = S.T.W + ' / ' + S.T.H;
+      const outCell = H('div', { class: 'ct-cell' });
+      vout.wrap.append(outCell);
+      const jump = (e, inp) => {
+        const r = (inp ? vin : vout).cv.getBoundingClientRect();
+        const W = inp ? Tp.W : S.T.W;
+        const Hh = inp ? Tp.H : S.T.H;
+        let j = Math.floor(((e.clientX - r.left) / r.width) * W);
+        let i = Math.floor(((e.clientY - r.top) / r.height) * Hh);
+        if (inp) {
+          i = Math.floor(i / S.s);
+          j = Math.floor(j / S.s);
+        }
+        i = Math.max(0, Math.min(S.T.H - 1, i));
+        j = Math.max(0, Math.min(S.T.W - 1, j));
+        anim.playing = false;
+        syncBar();
+        advance(i * S.T.W + j - anim.pos);
+      };
+      vin.wrap.addEventListener('click', (e) => jump(e, true));
+      vout.wrap.addEventListener('click', (e) => jump(e, false));
+      const inLbl = H('div', { class: 'ct-lbl' });
+      const outLbl = H('div', { class: 'ct-lbl' });
+      const math = H('div', { class: 'ct-sl-math', 'aria-live': 'off' });
+      animBar.replaceChildren(
+        H('div', { class: 'ct-sl-bar' }, playB, backB, stepB, stopB, spd, fSeg, sSeg),
+        H('div', { class: 'ct-sl-pos' }, scrub, pos),
+        H('div', { class: 'ct-sl-body' },
+          H('figure', { class: 'ct-sl-in' }, inLbl, vin.wrap, S.p ? H('figcaption', { class: 'ct-muted' }, X.sl.padN) : null),
+          H('div', { class: 'ct-sl-mid' }, H('div', { class: 'ct-lbl' }, X.sl.math), math),
+          H('figure', { class: 'ct-sl-out' }, outLbl, vout.wrap)),
+        H('p', { class: 'ct-muted ct-sl-keys' }, X.sl.keys));
+      anim.ui = { playB, pos, scrub, vin, vout, winBox, imgFrame, outCell, inLbl, outLbl, math, inNames };
+      paintSlide();
+    }
+    /** Перерисовать вход (срез sl с отступом) и карту фильтра f до текущего окна. */
+    function paintSlide() {
+      if (!anim || !anim.ui) return;
+      const S = R.stages[anim.idx];
+      const P = R.stages[S.from];
+      const u = anim.ui;
+      const Tp = padded(P.T, anim.sl, S.p);
+      const isImg = P.kind === 'input';
+      paintTile({ T: Tp, c: 0, cv: u.vin.cv, mode: isImg ? 'image' : 'map', m: isImg ? 1 : scaleFor(P, anim.sl), signed: P.st.all.min < -1e-12 });
+      paintTile({ T: S.T, c: anim.f, cv: u.vout.cv, mode: 'map', m: scaleFor(S, anim.f), signed: S.st.all.min < -1e-12 }, anim.pos + 1);
+      u.inLbl.textContent = P.T.C > 1 || !isImg ? X.sl.inpOf(u.inNames[anim.sl] || X.chan(anim.sl + 1)) : X.sl.inp;
+      u.outLbl.textContent = X.sl.outOf(S.names[anim.f]);
+      const p = S.p;
+      u.imgFrame.style.left = ((100 * p) / Tp.W).toFixed(3) + '%';
+      u.imgFrame.style.top = ((100 * p) / Tp.H).toFixed(3) + '%';
+      u.imgFrame.style.width = ((100 * P.T.W) / Tp.W).toFixed(3) + '%';
+      u.imgFrame.style.height = ((100 * P.T.H) / Tp.H).toFixed(3) + '%';
+    }
+    function refreshSlide() {
+      paintSlide();
+      advance(0);
     }
     function togglePlay() {
       if (!anim) return;
@@ -1587,18 +2381,50 @@
       anim.pos = Math.min(anim.n - 1, Math.max(0, anim.pos + k));
       const i = Math.floor(anim.pos / S.T.W);
       const j = anim.pos % S.T.W;
+      const rects = regionBack(R, anim.idx, i, i, j, j);
       tiles.forEach((t) => {
         if (t.idx === anim.idx) {
           paintTile(t, anim.pos + 1);
-          setBox(t, { r0: i, r1: i, q0: j, q1: j }, true);
-        } else if (t.idx === S.from) {
-          const rc = regionBack(R, anim.idx, i, i, j, j)[S.from];
-          setBox(t, rc);
-        } else setBox(t, null);
+          setBox(t, t.c === anim.f ? { r0: i, r1: i, q0: j, q1: j } : null, true);
+        } else if (t.idx === S.from) setBox(t, rects[S.from]);
+        else setBox(t, null);
       });
-      anim.ui.pos.textContent = X.anim.pos(int(anim.pos + 1, lang), int(anim.n, lang), i + 1, j + 1);
-      inspBody.replaceChildren(...cellView({ idx: anim.idx, c: 0, i, j }, regionBack(R, anim.idx, i, i, j, j)));
-      insp.classList.add('has');
+      const u = anim.ui;
+      const Wp = R.stages[S.from].T.W + 2 * S.p;
+      const Hp = R.stages[S.from].T.H + 2 * S.p;
+      u.winBox.style.left = ((100 * j * S.s) / Wp).toFixed(3) + '%';
+      u.winBox.style.top = ((100 * i * S.s) / Hp).toFixed(3) + '%';
+      u.winBox.style.width = ((100 * S.k) / Wp).toFixed(3) + '%';
+      u.winBox.style.height = ((100 * S.k) / Hp).toFixed(3) + '%';
+      paintTile({ T: S.T, c: anim.f, cv: u.vout.cv, mode: 'map', m: scaleFor(S, anim.f), signed: S.st.all.min < -1e-12 }, anim.pos + 1);
+      u.outCell.style.left = ((100 * j) / S.T.W).toFixed(3) + '%';
+      u.outCell.style.top = ((100 * i) / S.T.H).toFixed(3) + '%';
+      u.outCell.style.width = (100 / S.T.W).toFixed(3) + '%';
+      u.outCell.style.height = (100 / S.T.H).toFixed(3) + '%';
+      u.math.replaceChildren(...slideMath(i, j));
+      u.pos.textContent = X.anim.pos(int(anim.pos + 1, lang), int(anim.n, lang), i + 1, j + 1);
+      u.scrub.value = String(anim.pos);
+      // На узком экране разбор клетки — нижняя шторка: студия уже показывает весь расчёт, шторка закрыла бы её.
+      if (wide()) {
+        inspBody.replaceChildren(...cellView({ idx: anim.idx, c: anim.f, i, j }, rects));
+        insp.classList.add('has');
+      }
+    }
+    function wide() { return !root.matchMedia || root.matchMedia('(min-width: 1000px)').matches; }
+    /** Расчёт текущего окна: срез входа ⊙ срез ядра = произведения; сумма по срезам; + b = z; дальше активация. */
+    function slideMath(i, j) {
+      const S = R.stages[anim.idx];
+      const st = cellChain(R, anim.idx, anim.f, i, j)[0];
+      const C = st.win.length;
+      const out = [convTrip(st, anim.sl, false, null)];
+      if (C > 1) out.push(H('p', { class: 'ct-muted' }, X.sl.chSum(st.sums.map((v, c) => (c === anim.sl ? '[' + f(v) + ']' : f(v))).join(' + ') + ' = ' + f(st.sum, 3))));
+      out.push(H('p', { class: 'ct-eqn' }, X.insp.sum + ' ' + f(st.sum, 3) + ' + ' + X.insp.bias + ' ' + f(st.b) + ' = ' + f(st.z, 3)));
+      const nx = R.stages[anim.idx + 1];
+      if (nx && nx.kind === 'act' && nx.from === anim.idx) {
+        const a = at(nx.T, anim.f, i, j);
+        out.push(H('p', { class: 'ct-muted' }, X.sl.then(X.ACT[nx.fn]) + ': ' + f(st.z, 3) + ' → ' + f(a, 3)));
+      }
+      return out;
     }
     function stopAnim(quiet) {
       if (!anim) return;
@@ -1631,6 +2457,7 @@
       let X0 = fromImage(img, pref.size, pref.size, spec.ch, pref.invert);
       if (spec.range) X0 = scaleT(X0, spec.range.lo, spec.range.hi);
       R = run(spec, X0);
+      lastSpec = spec;
       if (!tk) {
         taskInfo.hidden = true;
       } else {
@@ -1655,6 +2482,8 @@
       change = null;
       chgBox.hidden = !lines.length;
       chgBox.replaceChildren(H('strong', null, X.chg + ': '), ...lines.map((l) => H('span', null, l + ' ')));
+      expNote = expMsg && lines.length ? lines : null;
+      expMsg = false;
       if (lines.length) {
         chgBox.classList.remove('flash');
         void chgBox.offsetWidth;
@@ -1677,7 +2506,16 @@
       drawNet();
       if (what === 'use' || pref.src === 'task') compute();
     });
-    if (MC.bus) MC.bus.on('themechange', () => { if (R && box.isConnected) root.setTimeout(paintAll, 30); });
+    if (MC.bus) {
+      MC.bus.on('themechange', () => {
+        if (!R || !box.isConnected) return;
+        root.setTimeout(() => {
+          paintAll();
+          paintExp();
+          if (anim) paintSlide();
+        }, 30);
+      });
+    }
     if (pref.src === 'task' && !task) pref.src = 'classic';
     drawNet();
     refreshImg();
@@ -1695,6 +2533,7 @@
   MC.cnnTest = {
     TXT, KER, KIDS, L2, L2IDS, CORNER_B, SAMPLES, SIDS, sample, raster, fromImage, fromNested, toNested, tensor, at, conv, act, pool, stats,
     classicSpec, taskSpec, taskRange, run, taskPass, regionBack, cellChain, explain, rfText, summary, diff, fmt, int, pct,
+    mulberry32, shiftT, noiseT, chan, subT, relChange, topCells, kSum, kSq, perC, ringMean, visShare, stageName, EXP_IDS, EXP_SIZES, expBase, experiment,
     setProblem, useProblem, cardLink, mount,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
