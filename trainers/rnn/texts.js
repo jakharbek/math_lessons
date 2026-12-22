@@ -11,6 +11,48 @@
   const { dims, names, runOf, readSpec, numErrors, archShort, yOf, OUTS, LOSSES, ACTS, YMODES } = A;
   const L3 = (lang) => (lang === 'en' || lang === 'uz' ? lang : 'ru');
 
+  /* Обозначения в текстах — под размеры задачи, как в формулах: вектор полужирный, при размере 1 — обычная буква;
+   * матрица 1×1 — строчная буква без транспонирования, ⊙ между числами — «·»; при линейном выходе o — это ŷ.
+   * Величины с номером элемента (h_j, v_{ij}, δ_{t,i}) и φ'(z) не меняются. */
+  const TOKEN = /\\(?:operatorname|text|mathsf|mathrm)\{[^}]*\}|\\varphi'\(z\)|(\\hat y|\\delta\^\{\\circ\}|\\delta(?![a-z])|\\odot)|\\[A-Za-z]+|([UWVxhzobcy])|_(?:\{[^}]*\}|[A-Za-z0-9])/g;
+  const TAIL = /^(\^\{\\mathsf T\})?(_(?:\{[^}]*\}|[A-Za-z0-9]))?(\^\{\\mathsf T\})?/;
+  function vecTex(tex, s) {
+    const d = dims(s);
+    const len = { x: d.nI, h: d.nH, z: d.nH, b: d.nH, '\\delta': d.nH, o: d.nO, y: d.nO, c: d.nO, '\\hat y': d.nO, '\\delta^{\\circ}': d.nO };
+    const cells = { U: d.nH * d.nI, W: d.nH, V: d.nO * d.nH };
+    const src = tex.replace(/\\hat\{\\mathbf y\}/g, '\\hat y').replace(/\\mathbf ([a-z])/g, '$1').replace(/\\boldsymbol\\delta/g, '\\delta');
+    let out = '';
+    let at = 0;
+    TOKEN.lastIndex = 0;
+    for (let m = TOKEN.exec(src); m; m = TOKEN.exec(src)) {
+      out += src.slice(at, m.index);
+      at = TOKEN.lastIndex;
+      let q = m[1] || m[2];
+      if (!q) out += m[0];
+      else if (q === '\\odot') out += d.nH > 1 ? q : '\\cdot';
+      else {
+        const [all, t1 = '', sub = '', t2 = ''] = TAIL.exec(src.slice(at));
+        at += all.length;
+        TOKEN.lastIndex = at;
+        const elem = /,|^_\{?[ijk]/.test(sub);
+        if (q === 'o' && s.out === 'id') q = '\\hat y';
+        if (cells[q]) out += cells[q] === 1 ? q.toLowerCase() + sub : q + t1 + sub + t2;
+        else if (elem || len[q] === 1) out += q + sub;
+        else out += (q === '\\hat y' ? '\\hat{\\mathbf y}' : q.startsWith('\\delta') ? '\\boldsymbol' + q : '\\mathbf ' + q) + sub + t1 + t2;
+      }
+    }
+    return out + src.slice(at);
+  }
+  const vecText = (t, s) => String(t).replace(/\$([^$]+)\$/g, (_, tex) => '$' + vecTex(tex, s) + '$');
+  /** То же для таблицы текстов: строки, списки и функции, которые возвращают строки. */
+  function vecAll(x, s) {
+    if (typeof x === 'string') return vecText(x, s);
+    if (typeof x === 'function') return (...a) => vecAll(x(...a), s);
+    if (Array.isArray(x)) return x.map((q) => vecAll(q, s));
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, vecAll(v, s)]));
+    return x;
+  }
+
   const ACT_NAME = {
     ru: { relu: 'ReLU', sig: 'сигмоида', tanh: 'tanh', id: 'линейный', softmax: 'softmax' },
     en: { relu: 'ReLU', sig: 'sigmoid', tanh: 'tanh', id: 'linear', softmax: 'softmax' },
@@ -21,8 +63,8 @@
     en: { mse: R`squared $\tfrac12\sum_i(\hat y_i - y_i)^2$`, bce: R`binary cross-entropy $-\bigl(y\ln\hat y + (1 - y)\ln(1 - \hat y)\bigr)$`, ce: R`cross-entropy $-\sum_i y_i\ln\hat y_i$` },
     uz: { mse: R`kvadratik $\tfrac12\sum_i(\hat y_i - y_i)^2$`, bce: R`binar kross-entropiya $-\bigl(y\ln\hat y + (1 - y)\ln(1 - \hat y)\bigr)$`, ce: R`kross-entropiya $-\sum_i y_i\ln\hat y_i$` },
   };
-  const itRu = (n) => (n ? ' (шаг ' + (n + 1) + ')' : '');
-  const itEn = (n) => (n ? ' (step ' + (n + 1) + ')' : '');
+  const itRu = (n) => (n ? ' (шаг\u00a0' + (n + 1) + ')' : '');
+  const itEn = (n) => (n ? ' (step\u00a0' + (n + 1) + ')' : '');
   const itUz = (n) => (n ? ' (' + (n + 1) + '-qadam)' : '');
   const T = {
     ru: {
@@ -45,8 +87,8 @@
       bptt: (t, TT, n) => 'Назад во времени, $t = ' + t + '$: $\\frac{\\partial L}{\\partial h_{' + t + '}}$ и $\\delta_{' + t + '}$' + itRu(n),
       gu: (n) => R`Градиенты общих весов — сумма по времени: $\frac{\partial L}{\partial U}$, $\frac{\partial L}{\partial W}$, $\frac{\partial L}{\partial b}$` + itRu(n),
       clipS: (n) => R`Обрезка градиента: норма $\|\nabla L\|$ и множитель $\kappa$` + itRu(n),
-      upv: (n) => 'Обновление выходного слоя (шаг ' + (n + 1) + ')',
-      uph: (n) => 'Обновление ячейки (шаг ' + (n + 1) + ')',
+      upv: (n) => 'Обновление выходного слоя (шаг\u00a0' + (n + 1) + ')',
+      uph: (n) => 'Обновление ячейки (шаг\u00a0' + (n + 1) + ')',
       moreNote: (n) => (n === 0 ? 'По условию — один прямой и обратный проход. Хотите обучать дальше — создайте следующий шаг: ' : 'По условию — ' + (n === 1 ? '1 шаг обучения' : n + ' шага обучения') + '. Хотите ещё — создайте следующий шаг: ') + R`обновление всех параметров $\theta \leftarrow \theta + (-\eta\,\frac{\partial L}{\partial \theta})$ и прямой проход по последовательности после него.`,
     },
     en: {
@@ -69,8 +111,8 @@
       bptt: (t, TT, n) => 'Back in time, $t = ' + t + '$: $\\frac{\\partial L}{\\partial h_{' + t + '}}$ and $\\delta_{' + t + '}$' + itEn(n),
       gu: (n) => R`Gradients of the shared weights — a sum over time: $\frac{\partial L}{\partial U}$, $\frac{\partial L}{\partial W}$, $\frac{\partial L}{\partial b}$` + itEn(n),
       clipS: (n) => R`Gradient clipping: the norm $\|\nabla L\|$ and the factor $\kappa$` + itEn(n),
-      upv: (n) => 'Update of the output layer (step ' + (n + 1) + ')',
-      uph: (n) => 'Update of the cell (step ' + (n + 1) + ')',
+      upv: (n) => 'Update of the output layer (step\u00a0' + (n + 1) + ')',
+      uph: (n) => 'Update of the cell (step\u00a0' + (n + 1) + ')',
       moreNote: (n) => (n === 0 ? 'The problem asks for one forward and backward pass. Want to train further — create the next step: ' : 'The problem asks for ' + (n === 1 ? '1 training step' : n + ' training steps') + '. Want more — create the next step: ') + R`the update of all parameters $\theta \leftarrow \theta + (-\eta\,\frac{\partial L}{\partial \theta})$ and a forward pass over the sequence after it.`,
     },
     uz: {
@@ -107,17 +149,20 @@
     uz: { relu: R`$\operatorname{ReLU}'(z) = [z > 0]$ — $z > 0$ da 1, aks holda 0.`, sig: R`$\sigma'(z) = h(1 - h)$ — topilgan $h$ orqali.`, tanh: R`$\tanh'(z) = 1 - h^2$ — topilgan $h$ orqali.` },
   };
   const outHint = {
-    ru: (s) => (s.out === 'sig' && s.loss === 'mse' ? R`Сигмоида с квадратичными потерями: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — разность умножается на производную сигмоиды.` : R`Ошибка выхода — производная потерь по $o$ (до активации выхода). Для этой пары «выход + потери» всё сокращается: $\delta^{\circ} = \hat y - y$.`),
-    en: (s) => (s.out === 'sig' && s.loss === 'mse' ? R`A sigmoid with squared loss: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — the difference is multiplied by the sigmoid’s derivative.` : R`The output error is the derivative of the loss with respect to $o$ (before the output activation). For this “output + loss” pair everything cancels: $\delta^{\circ} = \hat y - y$.`),
-    uz: (s) => (s.out === 'sig' && s.loss === 'mse' ? R`Kvadratik yo‘qotishli sigmoida: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — ayirma sigmoida hosilasiga ko‘paytiriladi.` : R`Chiqish xatosi — yo‘qotishning $o$ bo‘yicha hosilasi (chiqish aktivatsiyasigacha). Bu «chiqish + yo‘qotish» juftida hammasi qisqaradi: $\delta^{\circ} = \hat y - y$.`),
+    ru: (s) => (s.out === 'id' ? R`Выход линейный, потери квадратичные: ошибка выхода — разность $\delta^{\circ} = \hat y - y$.` : s.out === 'sig' && s.loss === 'mse' ? R`Сигмоида с квадратичными потерями: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — разность умножается на производную сигмоиды.` : R`Ошибка выхода — производная потерь по $o$ (до активации выхода). Для этой пары «выход + потери» всё сокращается: $\delta^{\circ} = \hat y - y$.`),
+    en: (s) => (s.out === 'id' ? R`The output is linear and the loss is squared: the output error is the difference $\delta^{\circ} = \hat y - y$.` : s.out === 'sig' && s.loss === 'mse' ? R`A sigmoid with squared loss: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — the difference is multiplied by the sigmoid’s derivative.` : R`The output error is the derivative of the loss with respect to $o$ (before the output activation). For this “output + loss” pair everything cancels: $\delta^{\circ} = \hat y - y$.`),
+    uz: (s) => (s.out === 'id' ? R`Chiqish chiziqli, yo‘qotish kvadratik: chiqish xatosi — ayirma $\delta^{\circ} = \hat y - y$.` : s.out === 'sig' && s.loss === 'mse' ? R`Kvadratik yo‘qotishli sigmoida: $\delta^{\circ} = (\hat y - y)\,\hat y(1 - \hat y)$ — ayirma sigmoida hosilasiga ko‘paytiriladi.` : R`Chiqish xatosi — yo‘qotishning $o$ bo‘yicha hosilasi (chiqish aktivatsiyasigacha). Bu «chiqish + yo‘qotish» juftida hammasi qisqaradi: $\delta^{\circ} = \hat y - y$.`),
   };
+
+  const oneCell = (p) => p.rnn.h0.length === 1 && p.rnn.x[0].length === 1;
+  const oneOut = (p) => p.rnn.h0.length === 1 && p.rnn.V.length === 1;
 
   const tables = {
     STR: {},
     INTRO: {
       ru: {
-        'rnn.cell': R`Ячейка смешивает новый вход и память: $z_t = U x_t + W h_{t-1} + b$, затем $h_t = \varphi(z_t)$. Матрицы $U$, $W$ и сдвиг $b$ — те же, что на всех других шагах.`,
-        'rnn.out': R`Ответ читается из состояния: $o_t = V h_t + c$, затем активация выхода.`,
+        'rnn.cell': (_, __, p) => R`Ячейка смешивает новый вход и память: $z_t = U x_t + W h_{t-1} + b$, затем $h_t = \varphi(z_t)$. ` + (oneCell(p) ? 'Веса' : 'Матрицы') + R` $U$, $W$ и сдвиг $b$ — те же, что на всех других шагах.`,
+        'rnn.out': (_, __, p) => R`Ответ читается из состояния: $o_t = V h_t + c$` + (p.rnn.out === 'id' ? ' — выход линейный, активации нет.' : ', затем активация выхода.'),
         'rnn.loss': R`Сравните ответ с правильным $y$. Если ответов несколько, потери шагов времени складываются: $L = \sum_t L_t$.`,
         'rnn.dout': R`Обратный проход начинается с выходов: $\delta^{\circ}_t = \frac{\partial L}{\partial o_t}$.`,
         'rnn.gv': R`Слой выхода общий для всех шагов с ответом, поэтому его градиент — сумма: $\frac{\partial L}{\partial V} = \sum_t \delta^{\circ}_t h_t^{\mathsf T}$, $\frac{\partial L}{\partial c} = \sum_t \delta^{\circ}_t$.`,
@@ -128,8 +173,8 @@
         'rnn.uph': R`Общие параметры ячейки обновляются один раз — суммой по времени: $\theta \leftarrow \theta + \bigl(-\eta\,\frac{\partial L}{\partial \theta}\bigr)$ (с обрезкой — с множителем $\kappa$).`,
       },
       en: {
-        'rnn.cell': R`The cell mixes the new input with the memory: $z_t = U x_t + W h_{t-1} + b$, then $h_t = \varphi(z_t)$. The matrices $U$, $W$ and the bias $b$ are the same as at all the other steps.`,
-        'rnn.out': R`The answer is read from the state: $o_t = V h_t + c$, then the output activation.`,
+        'rnn.cell': (_, __, p) => R`The cell mixes the new input with the memory: $z_t = U x_t + W h_{t-1} + b$, then $h_t = \varphi(z_t)$. The ` + (oneCell(p) ? 'weights' : 'matrices') + R` $U$, $W$ and the bias $b$ are the same as at all the other steps.`,
+        'rnn.out': (_, __, p) => R`The answer is read from the state: $o_t = V h_t + c$` + (p.rnn.out === 'id' ? ' — the output is linear, there is no activation.' : ', then the output activation.'),
         'rnn.loss': R`Compare the answer with the correct $y$. If there are several answers, the losses of the time steps add up: $L = \sum_t L_t$.`,
         'rnn.dout': R`The backward pass starts at the outputs: $\delta^{\circ}_t = \frac{\partial L}{\partial o_t}$.`,
         'rnn.gv': R`The output layer is shared by all steps with an answer, so its gradient is a sum: $\frac{\partial L}{\partial V} = \sum_t \delta^{\circ}_t h_t^{\mathsf T}$, $\frac{\partial L}{\partial c} = \sum_t \delta^{\circ}_t$.`,
@@ -140,8 +185,8 @@
         'rnn.uph': R`The shared parameters of the cell are updated once — by the sum over time: $\theta \leftarrow \theta + \bigl(-\eta\,\frac{\partial L}{\partial \theta}\bigr)$ (with clipping — with the factor $\kappa$).`,
       },
       uz: {
-        'rnn.cell': R`Yacheyka yangi kirish va xotirani aralashtiradi: $z_t = U x_t + W h_{t-1} + b$, keyin $h_t = \varphi(z_t)$. $U$, $W$ matritsalar va $b$ siljish boshqa barcha qadamlardagi bilan bir xil.`,
-        'rnn.out': R`Javob holatdan o‘qiladi: $o_t = V h_t + c$, keyin chiqish aktivatsiyasi.`,
+        'rnn.cell': (_, __, p) => R`Yacheyka yangi kirish va xotirani aralashtiradi: $z_t = U x_t + W h_{t-1} + b$, keyin $h_t = \varphi(z_t)$. $U$, $W$ ` + (oneCell(p) ? 'vaznlar' : 'matritsalar') + R` va $b$ siljish boshqa barcha qadamlardagi bilan bir xil.`,
+        'rnn.out': (_, __, p) => R`Javob holatdan o‘qiladi: $o_t = V h_t + c$` + (p.rnn.out === 'id' ? ' — chiqish chiziqli, aktivatsiya yo‘q.' : ', keyin chiqish aktivatsiyasi.'),
         'rnn.loss': R`Javobni to‘g‘ri $y$ bilan solishtiring. Javoblar bir nechta bo‘lsa, vaqt qadamlari yo‘qotishlari qo‘shiladi: $L = \sum_t L_t$.`,
         'rnn.dout': R`Teskari o‘tish chiqishlardan boshlanadi: $\delta^{\circ}_t = \frac{\partial L}{\partial o_t}$.`,
         'rnn.gv': R`Chiqish qatlami javobli barcha qadamlar uchun umumiy, shuning uchun uning gradiyenti — yig‘indi: $\frac{\partial L}{\partial V} = \sum_t \delta^{\circ}_t h_t^{\mathsf T}$, $\frac{\partial L}{\partial c} = \sum_t \delta^{\circ}_t$.`,
@@ -154,36 +199,36 @@
     },
     HINT: {
       ru: {
-        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`Первый шаг: память ещё пуста — в формуле стоит начальное состояние $h_0$ из условия. ` : R`Возьмите состояние $h_{t-1}$ с предыдущего шага — после активации, не $z_{t-1}$. `) + R`Строка $U$ на вход, строка $W$ на прошлое состояние, плюс $b$; затем активация.`,
-        'rnn.out': R`Строка $V$ на состояние $h_t$, плюс $c$; затем активация выхода, если она не линейная.`,
+        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`Первый шаг: предыдущего состояния нет, его место занимает начальное $h_0$ из условия. ` : R`Возьмите состояние $h_{t-1}$ с предыдущего шага — после активации, не $z_{t-1}$. `) + (oneCell(p) ? R`$U$ на вход, $W$ на прошлое состояние, плюс $b$; затем активация.` : R`Строка $U$ на вход, строка $W$ на прошлое состояние, плюс $b$; затем активация.`),
+        'rnn.out': (p) => (oneOut(p) ? R`$V$ на состояние $h_t$, плюс $c$` : R`Строка $V$ на состояние $h_t$, плюс $c$`) + (p.rnn.out === 'id' ? '; выход линейный — это уже ответ.' : '; затем активация выхода.'),
         'rnn.loss': R`Разность $\hat y - y$ (ответ сети минус правильный), затем формула потерь; несколько шагов времени — сложите, не усредняйте.`,
         'rnn.dout': (p) => outHint.ru(p.rnn),
-        'rnn.gv': R`Вес $v_{ij}$ умножает $h_j$ и попадает в выход $i$: вклад шага времени — $\delta^{\circ}_{t,i}h_{t,j}$. Если ответ на каждом шаге — сложите вклады всех шагов.`,
-        'rnn.bptt': (p) => R`Идите от конца к началу. У последнего шага будущего нет — остаётся $V^{\mathsf T}\delta^{\circ}$. У остальных прибавьте $W^{\mathsf T}\delta_{t+1}$ — столбец $W$, не строку. ` + phiHint.ru[p.rnn.act],
+        'rnn.gv': (p) => (oneOut(p) ? R`Вес $V$ умножает $h_t$: вклад шага времени — $\delta^{\circ}_t h_t$. Если ответ на каждом шаге — сложите вклады всех шагов.` : R`Вес $v_{ij}$ умножает $h_j$ и попадает в выход $i$: вклад шага времени — $\delta^{\circ}_{t,i}h_{t,j}$. Если ответ на каждом шаге — сложите вклады всех шагов.`),
+        'rnn.bptt': (p) => R`Идите от конца к началу. У последнего шага будущего нет — остаётся $V^{\mathsf T}\delta^{\circ}$. У остальных прибавьте $W^{\mathsf T}\delta_{t+1}$` + (p.rnn.h0.length > 1 ? R` — столбец $W$, не строку. ` : '. '),
         'rnn.gu': R`Для каждого шага времени умножьте $\delta_t$ на то, что умножал этот вес: для $U$ — на $x_t$, для $W$ — на $h_{t-1}$ (прошлое состояние), для $b$ — на 1. Затем сложите по времени.`,
         'rnn.clip': R`Норма — корень из суммы квадратов всех градиентов ($U$, $W$, $b$, $V$, $c$). Если она больше порога — $\kappa = \tau/\|\nabla L\|$, иначе $\kappa = 1$.`,
         'rnn.upv': (p) => 'Новое значение = старое + $(-\\eta' + (p.rnn.clip > 0 ? '\\,\\kappa' : '') + ')\\cdot$ градиент.',
         'rnn.uph': (p) => 'Новое значение = старое + $(-\\eta' + (p.rnn.clip > 0 ? '\\,\\kappa' : '') + ')\\cdot$ градиент — один раз для всей последовательности.',
       },
       en: {
-        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`The first step: the memory is still empty — the formula takes the initial state $h_0$ from the problem. ` : R`Take the state $h_{t-1}$ of the previous step — after the activation, not $z_{t-1}$. `) + R`A row of $U$ times the input, a row of $W$ times the previous state, plus $b$; then the activation.`,
-        'rnn.out': R`A row of $V$ times the state $h_t$, plus $c$; then the output activation if it is not linear.`,
+        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`The first step: there is no previous state, the initial $h_0$ from the problem takes its place. ` : R`Take the state $h_{t-1}$ of the previous step — after the activation, not $z_{t-1}$. `) + (oneCell(p) ? R`$U$ times the input, $W$ times the previous state, plus $b$; then the activation.` : R`A row of $U$ times the input, a row of $W$ times the previous state, plus $b$; then the activation.`),
+        'rnn.out': (p) => (oneOut(p) ? R`$V$ times the state $h_t$, plus $c$` : R`A row of $V$ times the state $h_t$, plus $c$`) + (p.rnn.out === 'id' ? '; the output is linear — this is already the answer.' : '; then the output activation.'),
         'rnn.loss': R`The difference $\hat y - y$ (the network’s answer minus the correct one), then the loss formula; for several time steps add them up, do not average.`,
         'rnn.dout': (p) => outHint.en(p.rnn),
-        'rnn.gv': R`The weight $v_{ij}$ multiplies $h_j$ and goes into output $i$: the contribution of a time step is $\delta^{\circ}_{t,i}h_{t,j}$. If there is an answer at every step, add the contributions of all steps.`,
-        'rnn.bptt': (p) => R`Go from the end to the beginning. The last step has no future — only $V^{\mathsf T}\delta^{\circ}$ remains. For the others add $W^{\mathsf T}\delta_{t+1}$ — a column of $W$, not a row. ` + phiHint.en[p.rnn.act],
+        'rnn.gv': (p) => (oneOut(p) ? R`The weight $V$ multiplies $h_t$: the contribution of a time step is $\delta^{\circ}_t h_t$. If there is an answer at every step, add the contributions of all steps.` : R`The weight $v_{ij}$ multiplies $h_j$ and goes into output $i$: the contribution of a time step is $\delta^{\circ}_{t,i}h_{t,j}$. If there is an answer at every step, add the contributions of all steps.`),
+        'rnn.bptt': (p) => R`Go from the end to the beginning. The last step has no future — only $V^{\mathsf T}\delta^{\circ}$ remains. For the others add $W^{\mathsf T}\delta_{t+1}$` + (p.rnn.h0.length > 1 ? R` — a column of $W$, not a row. ` : '. '),
         'rnn.gu': R`For every time step multiply $\delta_t$ by what this weight multiplied: for $U$ — by $x_t$, for $W$ — by $h_{t-1}$ (the previous state), for $b$ — by 1. Then add over time.`,
         'rnn.clip': R`The norm is the square root of the sum of squares of all gradients ($U$, $W$, $b$, $V$, $c$). If it exceeds the threshold, $\kappa = \tau/\|\nabla L\|$, otherwise $\kappa = 1$.`,
         'rnn.upv': (p) => 'New value = old value + $(-\\eta' + (p.rnn.clip > 0 ? '\\,\\kappa' : '') + ')\\cdot$ gradient.',
         'rnn.uph': (p) => 'New value = old value + $(-\\eta' + (p.rnn.clip > 0 ? '\\,\\kappa' : '') + ')\\cdot$ gradient — once for the whole sequence.',
       },
       uz: {
-        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`Birinchi qadam: xotira hali bo‘sh — formulada shartdagi $h_0$ boshlang‘ich holat turadi. ` : R`Oldingi qadamning $h_{t-1}$ holatini oling — aktivatsiyadan keyingisini, $z_{t-1}$ ni emas. `) + R`$U$ satri kirishga, $W$ satri oldingi holatga, plyus $b$; keyin aktivatsiya.`,
-        'rnn.out': R`$V$ satri $h_t$ holatga, plyus $c$; keyin chiziqli bo‘lmasa, chiqish aktivatsiyasi.`,
+        'rnn.cell': (p, st) => (st && /^s1_/.test(st.key) ? R`Birinchi qadam: oldingi holat yo‘q, uning o‘rnida shartdagi boshlang‘ich $h_0$ turadi. ` : R`Oldingi qadamning $h_{t-1}$ holatini oling — aktivatsiyadan keyingisini, $z_{t-1}$ ni emas. `) + (oneCell(p) ? R`$U$ kirishga, $W$ oldingi holatga, plyus $b$; keyin aktivatsiya.` : R`$U$ satri kirishga, $W$ satri oldingi holatga, plyus $b$; keyin aktivatsiya.`),
+        'rnn.out': (p) => (oneOut(p) ? R`$V$ $h_t$ holatga, plyus $c$` : R`$V$ satri $h_t$ holatga, plyus $c$`) + (p.rnn.out === 'id' ? '; chiqish chiziqli — bu tayyor javob.' : '; keyin chiqish aktivatsiyasi.'),
         'rnn.loss': R`$\hat y - y$ ayirma (tarmoq javobi minus to‘g‘risi), keyin yo‘qotish formulasi; bir nechta vaqt qadamini qo‘shing, o‘rtachasini olmang.`,
         'rnn.dout': (p) => outHint.uz(p.rnn),
-        'rnn.gv': R`$v_{ij}$ vazn $h_j$ ni ko‘paytiradi va $i$-chiqishga tushadi: vaqt qadamining hissasi — $\delta^{\circ}_{t,i}h_{t,j}$. Javob har qadamda bo‘lsa, barcha qadamlar hissasini qo‘shing.`,
-        'rnn.bptt': (p) => R`Oxiridan boshiga yuring. Oxirgi qadamning kelajagi yo‘q — faqat $V^{\mathsf T}\delta^{\circ}$ qoladi. Qolganlariga $W^{\mathsf T}\delta_{t+1}$ ni qo‘shing — $W$ ning satri emas, ustuni. ` + phiHint.uz[p.rnn.act],
+        'rnn.gv': (p) => (oneOut(p) ? R`$V$ vazn $h_t$ ni ko‘paytiradi: vaqt qadamining hissasi — $\delta^{\circ}_t h_t$. Javob har qadamda bo‘lsa, barcha qadamlar hissasini qo‘shing.` : R`$v_{ij}$ vazn $h_j$ ni ko‘paytiradi va $i$-chiqishga tushadi: vaqt qadamining hissasi — $\delta^{\circ}_{t,i}h_{t,j}$. Javob har qadamda bo‘lsa, barcha qadamlar hissasini qo‘shing.`),
+        'rnn.bptt': (p) => R`Oxiridan boshiga yuring. Oxirgi qadamning kelajagi yo‘q — faqat $V^{\mathsf T}\delta^{\circ}$ qoladi. Qolganlariga $W^{\mathsf T}\delta_{t+1}$ ni qo‘shing` + (p.rnn.h0.length > 1 ? R` — $W$ ning satri emas, ustuni. ` : '. '),
         'rnn.gu': R`Har bir vaqt qadami uchun $\delta_t$ ni shu vazn ko‘paytirgan songa ko‘paytiring: $U$ uchun — $x_t$ ga, $W$ uchun — $h_{t-1}$ ga (oldingi holat), $b$ uchun — 1 ga. Keyin vaqt bo‘yicha qo‘shing.`,
         'rnn.clip': R`Norma — barcha gradiyentlar ($U$, $W$, $b$, $V$, $c$) kvadratlari yig‘indisining ildizi. U chegaradan katta bo‘lsa — $\kappa = \tau/\|\nabla L\|$, aks holda $\kappa = 1$.`,
         'rnn.upv': (p) => 'Yangi qiymat = eskisi + $(-\\eta' + (p.rnn.clip > 0 ? '\\,\\kappa' : '') + ')\\cdot$ gradiyent.',
@@ -277,6 +322,21 @@
       },
     },
   };
+  // вводные и подсказки — в обозначениях задачи (φ' поэлементно: phiHint остаётся с обычными буквами)
+  const asFn = (v) => (typeof v === 'function' ? v : () => v);
+  ['ru', 'en', 'uz'].forEach((lg) => {
+    const I = tables.INTRO[lg];
+    const Q = tables.HINT[lg];
+    Object.keys(I).forEach((k) => {
+      const f = asFn(I[k]);
+      I[k] = (node, users, p) => vecText(f(node, users, p), p.rnn);
+    });
+    Object.keys(Q).forEach((k) => {
+      const f = asFn(Q[k]);
+      Q[k] = (p, st) => vecText(f(p, st), p.rnn);
+    });
+    Q['rnn.bptt'] = ((f) => (p, st) => f(p, st) + phiHint[lg][p.rnn.act])(Q['rnn.bptt']);
+  });
   ['ru', 'en', 'uz'].forEach((lg) => (tables.STR[lg] = { kinds: { rnn: T[lg].kind }, kindsDesc: { rnn: T[lg].kindDesc }, rn: rnOf(T[lg]) }));
 
   /* ------------------------- справка поля (значок «?»): [название, что это, как считать[], условие примера, ошибка] ------------------------- */
@@ -409,6 +469,8 @@
    * ================================================================================= */
   const vecT = (v, nt, lang, d = 4) => (v.length === 1 ? nt(v[0], lang, d) : '\\begin{bmatrix}' + v.map((a) => nt(a, lang, d)).join(' \\\\ ') + '\\end{bmatrix}');
   const matT = (M, nt, lang, d = 4) => (M.length === 1 && M[0].length === 1 ? nt(M[0][0], lang, d) : '\\begin{bmatrix}' + M.map((r) => r.map((a) => nt(a, lang, d)).join(' & ')).join(' \\\\ ') + '\\end{bmatrix}');
+  // знак препинания после формулы — внутрь неё: иначе запятая может уйти в начало следующей строки
+  const tight = (text) => text.replace(/\$([^$]+)\$([,.;])/g, (_, f, c) => '$' + f + c + '$');
   function statement(p, lang, K) {
     const s = p.rnn;
     const lg = L3(lang);
@@ -416,16 +478,18 @@
     const N = names(s);
     const d = N.dm;
     const nt = K.ntex;
-    const f = R`z_t = U x_t + W h_{t-1} + b,\quad h_t = \varphi(z_t),\quad ` + (d.all ? R`o_t = V h_t + c,\quad L = \sum_{t} L_t` : 'o = V h_{' + d.T + '} + c');
+    const f = vecTex(R`z_t = U x_t + W h_{t-1} + b,\quad h_t = \varphi(z_t),\quad ` + (d.all ? R`o_t = V h_t + c,\quad L = \sum_{t} L_t` : 'o = V h_{' + d.T + '} + c'), s);
     const extra = [];
-    extra.push(X.arch + ': ' + X.seqL + ' ' + X.stepsL(d.T) + ', ' + d.nI + ' → ' + X.state + ' ' + d.nH + ' ($\\varphi$ — ' + ACT_NAME[lg][s.act] + ') → ' + X.out + ' ' + d.nO + (s.out !== 'id' ? ' (' + ACT_NAME[lg][s.out] + ')' : '') + ', ' + (d.all ? X.each : X.last) + '. ' + X.lossL + ': ' + LOSS_NAME[lg][s.loss] + (d.all ? ', ' + X.sum : '') + '.');
+    extra.push(X.arch + ': ' + X.seqL + ' ' + X.stepsL(d.T) + ', ' + d.nI + ' → ' + X.state + ' ' + d.nH + ' ($\\varphi$ — ' + ACT_NAME[lg][s.act] + ') → ' + X.out + ' ' + d.nO + (s.out !== 'id' ? ' (' + ACT_NAME[lg][s.out] + ')' : '') + ', ' + (d.all ? X.each : X.last) + '. ' + X.lossL + ': ' + (d.nO === 1 ? LOSS_NAME[lg][s.loss].replace(R`\sum_i(\hat y_i - y_i)^2`, R`(\hat y - y)^2`) : LOSS_NAME[lg][s.loss]) + (d.all ? ', ' + X.sum : '') + '.');
     const lx = (t) => (s.labels && s.labels.x && s.labels.x[t - 1] ? ' (' + s.labels.x[t - 1] + ')' : '');
-    const xs = d.outs.length ? Array.from({ length: d.T }, (_, k) => '$' + N.xV(k + 1) + ' = ' + vecT(s.x[k], nt, lang) + '$' + lx(k + 1)).join(', ') : '';
+    const xs = d.outs.length ? Array.from({ length: d.T }, (_, k) => '${' + N.xV(k + 1) + ' = ' + vecT(s.x[k], nt, lang) + '}$' + lx(k + 1)).join(', ') : '';
     const lys = s.labels && s.labels.y && s.labels.y.some(Boolean) ? ' (' + s.labels.y.filter(Boolean).join(', ') + ')' : '';
-    const ys = d.outs.map((t) => '$' + N.yV(t) + ' = ' + vecT(yOf(s, t), nt, lang) + '$').join(', ');
-    extra.push(X.data + ': ' + xs + ', $' + N.hV(0, 0) + ' = ' + vecT(s.h0, nt, lang) + '$; ' + (d.all ? X.targets : X.target) + ' ' + ys + lys + '; ' + X.step + ' $\\eta = ' + nt(s.eta, lang) + '$' + (s.clip > 0 ? '; ' + X.clip + ' $\\tau = ' + nt(s.clip, lang) + '$' : '') + '.');
-    extra.push(X.start + ': $' + N.UM(0) + ' = ' + matT(s.U, nt, lang) + ',\\ ' + N.WM(0) + ' = ' + matT(s.W, nt, lang) + ',\\ ' + N.bV(0) + ' = ' + vecT(s.b, nt, lang) + ',\\quad ' + N.VM(0) + ' = ' + matT(s.V, nt, lang) + ',\\ ' + N.cV(0) + ' = ' + vecT(s.c, nt, lang) + '$');
-    return { formula: f, short: 'RNN ' + archShort(s), task: X.task(s.steps, d.all, s.clip > 0), extra };
+    const ys = d.outs.map((t) => '${' + N.yV(t) + ' = ' + vecT(yOf(s, t), nt, lang) + '}$').join(', ');
+    extra.push(X.data + ': ' + xs + ', ${' + N.hV(0, 0) + ' = ' + vecT(s.h0, nt, lang) + '}$; ' + (d.all ? X.targets : X.target) + ' ' + ys + lys + '; ' + X.step + ' $\\eta = ' + nt(s.eta, lang) + '$' + (s.clip > 0 ? '; ' + X.clip + ' $\\tau = ' + nt(s.clip, lang) + '$' : '') + '.');
+    // каждая величина — в скобках {…}: строка не переносится между буквой и её вектором
+    const par = [[N.UM(0), matT(s.U, nt, lang)], [N.WM(0), matT(s.W, nt, lang)], [N.bV(0), vecT(s.b, nt, lang)], [N.VM(0), matT(s.V, nt, lang)], [N.cV(0), vecT(s.c, nt, lang)]];
+    extra.push(X.start + ': ' + par.map(([a, b]) => '${' + a + ' = ' + b + '}$').join(', ') + '.');
+    return { formula: f, short: 'RNN ' + archShort(s), task: X.task(s.steps, d.all, s.clip > 0), extra: extra.map(tight) };
   }
   const EXPL = {
     ru: {
@@ -469,7 +533,7 @@
       case 'rnn.bptt': {
         const b = it[s.t].bw;
         const r = tm < d.T && len(b.dz[tm + 1]) > 0 ? '$' + K.ntex((100 * len(b.dz[tm])) / len(b.dz[tm + 1]), lang, 1) + '\\,\\%$' : '$0\\,\\%$';
-        return X.bptt(r, tm, d.T);
+        return vecText(X.bptt(r, tm, d.T), spec);
       }
       case 'rnn.clip': return X.clip(it[s.t].bw.kap < 1);
       default: return X[s.type.replace('rnn.', '')] || '';
@@ -482,7 +546,7 @@
   };
   function howto(p, lang) {
     const H = HOWTO[L3(lang)];
-    return { title: H.title, items: H.items.slice(), lesson: '8.3', anchor: 'equations', link: H.link + ' 8.3' };
+    return { title: H.title, items: vecAll(H.items, p.rnn).map(tight), lesson: '8.3', anchor: 'equations', link: H.link + ' 8.3' };
   }
   const SUMT = { ru: 'потери', en: 'loss', uz: 'yo‘qotish' };
   function summary(p, lang, K) {
@@ -497,7 +561,7 @@
       if (!(ok['loss_' + n] === 1 || ok['loss_' + n] === 2)) continue;
       rows.push(['$' + n + '$', '$' + show(it[n].fw.h[d.T]) + '$', '$' + d.outs.map((t) => show(it[n].fw.yh[t])).join(sep) + '$', '$' + K.ntex(it[n].L, lang, 5) + '$']);
     }
-    return { head: ['$n$', '$h_{' + d.T + '}^{(n)}$', R`$\hat y^{(n)}$`, SUMT[L3(lang)] + ' $L^{(n)}$'], rows };
+    return { head: ['$n$', '$' + (d.nH > 1 ? '\\mathbf h' : 'h') + '_{' + d.T + '}^{(n)}$', d.nO > 1 ? R`$\hat{\mathbf y}^{(n)}$` : R`$\hat y^{(n)}$`, SUMT[L3(lang)] + ' $L^{(n)}$'], rows };
   }
 
   /* =================================================================================
@@ -528,5 +592,5 @@
     y: K.arr(K.arr(K.nm)), clip: K.nm, eta: K.nm, steps: { type: 'integer' }, labels: K.obj({ x: K.arr(K.str), y: K.arr(K.str) }),
   });
 
-  Object.assign(A, { ACT_NAME, LOSS_NAME, T, tables, statement, explain, howto, summary, validate, answers, more, moreNote, calcInfo, schema });
+  Object.assign(A, { vecTex, vecText, vecAll, tight, ACT_NAME, LOSS_NAME, T, tables, statement, explain, howto, summary, validate, answers, more, moreNote, calcInfo, schema });
 })(typeof window !== 'undefined' ? window : globalThis);

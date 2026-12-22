@@ -25,19 +25,21 @@
       tGiven: 'Условие и обозначения', tCell: (t) => 'Прямой проход: шаг времени ' + t, tOut: 'Прямой проход: ответ сети', tLoss: 'Считаем ошибку', tDo: 'Ошибка выхода δ°', tGv: 'Градиенты выходного слоя',
       tBack: (t) => 'Назад во времени: шаг ' + t, tG: { U: 'Градиент весов входа: сумма по времени', W: 'Градиент весов памяти: сумма по времени', b: 'Градиент сдвига: сумма по времени' }, tClip: 'Обрезка градиента', tUv: 'Обновление: выходной слой', tUh: 'Обновление: ячейка', tCheck: 'Проверка: та же последовательность, новые параметры',
       pGiven: (T, all) => R`Последовательность из ${T} шагов. На каждом шаге ячейка берёт новый вход $\mathbf x_t$ и свою память $\mathbf h_{t-1}$. Параметры $U$, $W$, $\mathbf b$ — одни на все шаги. ` + (all ? 'Ответ сеть даёт на каждом шаге.' : 'Ответ читаем один раз — после последнего шага.'),
-      pFirst: R`На первом шаге памяти ещё нет, поэтому берём начальное состояние $\mathbf h_0$ из условия.`, pCell: (t) => R`Формула та же, что на шаге ${t - 1}: поменялись вход и память. В память теперь подставляем только что найденное $\mathbf h_{${t - 1}}$.`,
+      pFirst: R`Предыдущего шага нет, поэтому место памяти занимает начальное состояние $\mathbf h_0$ из условия.`, pCell: (t) => R`Формула та же, что на шаге ${t - 1}: поменялись вход и память. В память теперь подставляем только что найденное $\mathbf h_{${t - 1}}$.`,
       pKeep: R`Запишите $\mathbf z_t$ и $\mathbf h_t$: состояние пойдёт в следующий шаг, а на обратном пути понадобятся оба.`,
       pOut: 'Ответ — обычный линейный слой от состояния, при необходимости с сигмоидой или softmax. Память наружу не видна, видно только его.', pLoss: 'Прямой проход закончен: сравниваем ответ с правильным.', pLossAll: 'Потери последовательности — сумма потерь тех шагов, где есть ответ.',
       pDo: R`$\delta^{\circ} = \partial L/\partial o$ — с этого числа начинается обратный путь.`, pGv: R`Вес $v$ умножается на состояние, поэтому его градиент — $\delta^{\circ}$ на это состояние; при нескольких ответах вклады складываются.`,
       pLast: 'Последний шаг времени: будущего нет, ошибка приходит только через ответ.', pNext: 'Ответа на этом шаге нет: ошибка приходит только из будущего — через следующее состояние.', pBoth: 'Два пути: через ответ этого шага и через следующее состояние. Вклады складываются.',
       pD: R`Умножаем на производную активации — получается $\delta_t = \partial L/\partial z_t$. Каждый шаг назад — ещё один множитель $w\,\varphi'(z)$, поэтому ошибка обычно тает.`,
-      pG: { U: R`Один и тот же вес $U$ работал на каждом шаге времени. Его градиент — сумма вкладов $\delta_t\,x_t$ всех шагов.`, W: R`Вес памяти на шаге $t$ умножался на $h_{t-1}$, поэтому вклад шага — $\delta_t\,h_{t-1}$. Вклад первого шага равен нулю, если $h_0 = 0$.`, b: R`Сдвиг входит с множителем $1$: его градиент — просто сумма всех $\delta_t$.` },
+      pG: { U: R`Один и тот же вес $U$ работал на каждом шаге времени. Его градиент — сумма вкладов $\delta_t x_t^{\mathsf T}$ всех шагов.`, W: R`Вес памяти на шаге $t$ умножался на $h_{t-1}$, поэтому вклад шага — $\delta_t h_{t-1}^{\mathsf T}$. Вклад первого шага равен нулю, если $h_0 = 0$.`, b: R`Сдвиг входит с множителем $1$: его градиент — просто сумма всех $\delta_t$.` },
       pClip: (cut) => (cut ? 'Норма всех градиентов больше порога: умножаем их все на один множитель κ < 1. Направление не меняется, шаг становится короче.' : 'Норма не больше порога: обрезать нечего, κ = 1.'),
-      pUp: R`Каждый параметр сдвигаем против градиента: $\theta + (-\eta\,\partial L/\partial\theta)$. Меняется одна ячейка — значит, сразу все шаги времени.`,
-      pCheck: (down, pred) => 'Прогоняем ту же последовательность ещё раз. Потери ' + (down ? 'уменьшились' : 'не уменьшились — шаг η слишком велик для этой точки') + R`. Прогноз по градиенту: $\Delta L \approx ` + pred + '$.',
+      pUp: R`Каждый параметр сдвигаем против градиента: $\theta + (-\eta\,\partial L/\partial\theta)$.`, pUpC: 'Меняется одна ячейка — значит, сразу все шаги времени.',
+      pCheck: (down, pred, far) => 'Прогоняем ту же последовательность ещё раз. Потери ' + (down ? 'уменьшились' : 'не уменьшились — шаг η слишком велик для этой точки') + R`. Прогноз по градиенту: $\Delta L \approx ` + pred + '$.' + (far ? ' Он считает, что наклон по пути не меняется; шаг здесь большой, поэтому прогноз заметно расходится с настоящим изменением.' : ''),
       q: {
         shared: ['Почему веса одни на все шаги?', 'Сеть — это одна ячейка, которую применяют раз за разом. Поэтому она умеет обрабатывать последовательность любой длины, а параметров у неё не становится больше.'],
-        h0: ['Что будет, если $h_0 \\ne 0$?', 'Тогда память есть уже на первом шаге, и у $W$ появляется вклад первого шага $\\delta_1 h_0$. Само $h_0$ тоже можно обучать: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
+        old: ['Почему для $\\delta_t$ берём старые веса?', 'Все производные считаются в одной точке — на весах прямого прохода. Новые веса появятся только на обновлении.'],
+        sign: ['Что означает знак $\\delta^{\\circ}$?', 'Если $\\delta^{\\circ} < 0$, увеличение $o$ уменьшает потери; если $\\delta^{\\circ} > 0$ — увеличивает. Модуль показывает, насколько сильно.'],
+        h0: ['Что будет, если $h_0 \\ne 0$?', 'Тогда память есть уже на первом шаге, и у $W$ появляется вклад первого шага $\\delta_1 h_0^{\\mathsf T}$. Само $h_0$ тоже можно обучать: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
         order: ['Можно ли посчитать шаги времени не по порядку?', 'Нет. $h_t$ нужен для $h_{t+1}$, поэтому вперёд идём слева направо. Назад — наоборот: $\\delta_t$ нужен для $\\delta_{t-1}$.'],
         fade: ['Почему градиент затухает?', 'На пути в прошлое ошибка раз за разом умножается на $w\\,\\varphi\'(z)$. Если модуль меньше 1, через много шагов остаётся почти ноль; если больше 1 — ошибка взрывается.'],
         two: ['Почему вклады складываются?', 'Состояние влияет на потери двумя путями. Цепное правило для нескольких путей: производные по путям складываются.'],
@@ -54,19 +56,21 @@
       tGiven: 'Given and notation', tCell: (t) => 'Forward pass: time step ' + t, tOut: 'Forward pass: the network’s answer', tLoss: 'Computing the loss', tDo: 'The output error δ°', tGv: 'Gradients of the output layer',
       tBack: (t) => 'Back in time: step ' + t, tG: { U: 'The gradient of the input weights: a sum over time', W: 'The gradient of the memory weights: a sum over time', b: 'The gradient of the bias: a sum over time' }, tClip: 'Gradient clipping', tUv: 'Update: the output layer', tUh: 'Update: the cell', tCheck: 'Check: the same sequence, new parameters',
       pGiven: (T, all) => R`A sequence of ${T} steps. At every step the cell takes the new input $\mathbf x_t$ and its memory $\mathbf h_{t-1}$. The parameters $U$, $W$, $\mathbf b$ are the same for all steps. ` + (all ? 'The network answers at every step.' : 'The answer is read once — after the last step.'),
-      pFirst: R`At the first step there is no memory yet, so we take the initial state $\mathbf h_0$ from the problem.`, pCell: (t) => R`The formula is the same as at step ${t - 1}: only the input and the memory changed. The memory is now the state $\mathbf h_{${t - 1}}$ we have just found.`,
+      pFirst: R`There is no previous step, so the initial state $\mathbf h_0$ from the problem takes the place of the memory.`, pCell: (t) => R`The formula is the same as at step ${t - 1}: only the input and the memory changed. The memory is now the state $\mathbf h_{${t - 1}}$ we have just found.`,
       pKeep: R`Write down $\mathbf z_t$ and $\mathbf h_t$: the state goes to the next step, and the way back needs both.`,
       pOut: 'The answer is an ordinary linear layer on top of the state, with a sigmoid or softmax if needed. The memory is not visible outside, only the answer is.', pLoss: 'The forward pass is done: we compare the answer with the correct one.', pLossAll: 'The loss of the sequence is the sum of the losses of the steps that have an answer.',
       pDo: R`$\delta^{\circ} = \partial L/\partial o$ — the way back starts from this number.`, pGv: R`The weight $v$ is multiplied by the state, so its gradient is $\delta^{\circ}$ times that state; with several answers the contributions add up.`,
       pLast: 'The last time step: there is no future, the error comes only through the answer.', pNext: 'There is no answer at this step: the error comes only from the future — through the next state.', pBoth: 'Two paths: through the answer of this step and through the next state. The contributions add up.',
       pD: R`Multiply by the derivative of the activation to get $\delta_t = \partial L/\partial z_t$. Every step back is one more factor $w\,\varphi'(z)$, so the error usually fades.`,
-      pG: { U: R`The same weight $U$ worked at every time step. Its gradient is the sum of the contributions $\delta_t\,x_t$ of all steps.`, W: R`At step $t$ the memory weight was multiplied by $h_{t-1}$, so the contribution of the step is $\delta_t\,h_{t-1}$. The contribution of the first step is zero if $h_0 = 0$.`, b: R`The bias enters with the factor $1$: its gradient is simply the sum of all $\delta_t$.` },
+      pG: { U: R`The same weight $U$ worked at every time step. Its gradient is the sum of the contributions $\delta_t x_t^{\mathsf T}$ of all steps.`, W: R`At step $t$ the memory weight was multiplied by $h_{t-1}$, so the contribution of the step is $\delta_t h_{t-1}^{\mathsf T}$. The contribution of the first step is zero if $h_0 = 0$.`, b: R`The bias enters with the factor $1$: its gradient is simply the sum of all $\delta_t$.` },
       pClip: (cut) => (cut ? 'The norm of all gradients exceeds the threshold: we multiply them all by one factor κ < 1. The direction does not change, the step becomes shorter.' : 'The norm does not exceed the threshold: nothing to clip, κ = 1.'),
-      pUp: R`Every parameter moves against its gradient: $\theta + (-\eta\,\partial L/\partial\theta)$. One cell changes — and so do all time steps at once.`,
-      pCheck: (down, pred) => 'We run the same sequence once more. The loss ' + (down ? 'went down' : 'did not go down — the step η is too big at this point') + R`. The gradient forecast: $\Delta L \approx ` + pred + '$.',
+      pUp: R`Every parameter moves against its gradient: $\theta + (-\eta\,\partial L/\partial\theta)$.`, pUpC: 'One cell changes — and so do all time steps at once.',
+      pCheck: (down, pred, far) => 'We run the same sequence once more. The loss ' + (down ? 'went down' : 'did not go down — the step η is too big at this point') + R`. The gradient forecast: $\Delta L \approx ` + pred + '$.' + (far ? ' It assumes that the slope stays the same along the way; the step here is large, so the forecast differs noticeably from the real change.' : ''),
       q: {
         shared: ['Why are the weights the same for all steps?', 'The network is one cell applied again and again. That is why it can process a sequence of any length without getting more parameters.'],
-        h0: ['What if $h_0 \\ne 0$?', 'Then there is memory already at the first step, and $W$ gets the contribution of the first step $\\delta_1 h_0$. The state $h_0$ itself can be trained too: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
+        old: ['Why does $\\delta_t$ use the old weights?', 'All derivatives are taken at one point — at the weights of the forward pass. The new weights appear only at the update.'],
+        sign: ['What does the sign of $\\delta^{\\circ}$ mean?', 'If $\\delta^{\\circ} < 0$, increasing $o$ decreases the loss; if $\\delta^{\\circ} > 0$, it increases the loss. The absolute value says how strongly.'],
+        h0: ['What if $h_0 \\ne 0$?', 'Then there is memory already at the first step, and $W$ gets the contribution of the first step $\\delta_1 h_0^{\\mathsf T}$. The state $h_0$ itself can be trained too: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
         order: ['Can the time steps be computed in another order?', 'No. $h_t$ is needed for $h_{t+1}$, so forward we go left to right. Backward it is the other way round: $\\delta_t$ is needed for $\\delta_{t-1}$.'],
         fade: ['Why does the gradient vanish?', 'On its way into the past the error is multiplied by $w\\,\\varphi\'(z)$ again and again. If the absolute value is below 1, almost nothing is left after many steps; if it is above 1, the error explodes.'],
         two: ['Why do the contributions add up?', 'The state affects the loss along two paths. The chain rule for several paths: the derivatives along the paths are added.'],
@@ -83,19 +87,21 @@
       tGiven: 'Shart va belgilashlar', tCell: (t) => 'To‘g‘ri o‘tish: ' + t + '-vaqt qadami', tOut: 'To‘g‘ri o‘tish: tarmoq javobi', tLoss: 'Xatoni hisoblaymiz', tDo: 'Chiqish xatosi δ°', tGv: 'Chiqish qatlami gradiyentlari',
       tBack: (t) => 'Vaqt bo‘ylab orqaga: ' + t + '-qadam', tG: { U: 'Kirish vaznlari gradiyenti: vaqt bo‘yicha yig‘indi', W: 'Xotira vaznlari gradiyenti: vaqt bo‘yicha yig‘indi', b: 'Siljish gradiyenti: vaqt bo‘yicha yig‘indi' }, tClip: 'Gradiyentni qirqish', tUv: 'Yangilash: chiqish qatlami', tUh: 'Yangilash: yacheyka', tCheck: 'Tekshiruv: o‘sha ketma-ketlik, yangi parametrlar',
       pGiven: (T, all) => R`${T} qadamli ketma-ketlik. Har qadamda yacheyka yangi $\mathbf x_t$ kirishni va o‘z xotirasi $\mathbf h_{t-1}$ ni oladi. $U$, $W$, $\mathbf b$ parametrlar barcha qadamlar uchun bitta. ` + (all ? 'Tarmoq har qadamda javob beradi.' : 'Javob bir marta — oxirgi qadamdan keyin o‘qiladi.'),
-      pFirst: R`Birinchi qadamda xotira hali yo‘q, shuning uchun shartdagi $\mathbf h_0$ boshlang‘ich holatni olamiz.`, pCell: (t) => R`Formula ${t - 1}-qadamdagi bilan bir xil: faqat kirish va xotira o‘zgardi. Xotira o‘rniga endi hozirgina topilgan $\mathbf h_{${t - 1}}$ ni qo‘yamiz.`,
+      pFirst: R`Oldingi qadam yo‘q, shuning uchun xotira o‘rnida shartdagi boshlang‘ich holat $\mathbf h_0$ turadi.`, pCell: (t) => R`Formula ${t - 1}-qadamdagi bilan bir xil: faqat kirish va xotira o‘zgardi. Xotira o‘rniga endi hozirgina topilgan $\mathbf h_{${t - 1}}$ ni qo‘yamiz.`,
       pKeep: R`$\mathbf z_t$ va $\mathbf h_t$ ni yozib qo‘ying: holat keyingi qadamga o‘tadi, orqaga yo‘lda esa ikkalasi ham kerak.`,
       pOut: 'Javob — holat ustidagi oddiy chiziqli qatlam, kerak bo‘lsa sigmoida yoki softmax bilan. Xotira tashqaridan ko‘rinmaydi, faqat javob ko‘rinadi.', pLoss: 'To‘g‘ri o‘tish tugadi: javobni to‘g‘risi bilan solishtiramiz.', pLossAll: 'Ketma-ketlik yo‘qotishi — javobi bor qadamlar yo‘qotishlarining yig‘indisi.',
       pDo: R`$\delta^{\circ} = \partial L/\partial o$ — orqaga yo‘l shu sondan boshlanadi.`, pGv: R`$v$ vazn holatga ko‘paytiriladi, shuning uchun gradiyenti — $\delta^{\circ}$ ko‘paytirilgan shu holat; javoblar bir nechta bo‘lsa, hissalar qo‘shiladi.`,
       pLast: 'Oxirgi vaqt qadami: kelajak yo‘q, xato faqat javob orqali keladi.', pNext: 'Bu qadamda javob yo‘q: xato faqat kelajakdan — keyingi holat orqali keladi.', pBoth: 'Ikki yo‘l: shu qadam javobi orqali va keyingi holat orqali. Hissalar qo‘shiladi.',
       pD: R`Aktivatsiya hosilasiga ko‘paytirsak, $\delta_t = \partial L/\partial z_t$ chiqadi. Orqaga har bir qadam — yana bitta $w\,\varphi'(z)$ ko‘paytuvchi, shuning uchun xato odatda so‘nadi.`,
-      pG: { U: R`Bitta $U$ vazn har bir vaqt qadamida ishlagan. Uning gradiyenti — barcha qadamlar $\delta_t\,x_t$ hissalarining yig‘indisi.`, W: R`$t$ qadamda xotira vazni $h_{t-1}$ ga ko‘paytirilgan, shuning uchun qadam hissasi — $\delta_t\,h_{t-1}$. $h_0 = 0$ bo‘lsa, birinchi qadam hissasi nolga teng.`, b: R`Siljish $1$ ko‘paytuvchi bilan kiradi: gradiyenti — barcha $\delta_t$ larning yig‘indisi.` },
+      pG: { U: R`Bitta $U$ vazn har bir vaqt qadamida ishlagan. Uning gradiyenti — barcha qadamlar $\delta_t x_t^{\mathsf T}$ hissalarining yig‘indisi.`, W: R`$t$ qadamda xotira vazni $h_{t-1}$ ga ko‘paytirilgan, shuning uchun qadam hissasi — $\delta_t h_{t-1}^{\mathsf T}$. $h_0 = 0$ bo‘lsa, birinchi qadam hissasi nolga teng.`, b: R`Siljish $1$ ko‘paytuvchi bilan kiradi: gradiyenti — barcha $\delta_t$ larning yig‘indisi.` },
       pClip: (cut) => (cut ? 'Barcha gradiyentlar normasi chegaradan katta: hammasini bitta κ < 1 ga ko‘paytiramiz. Yo‘nalish o‘zgarmaydi, qadam qisqaradi.' : 'Norma chegaradan katta emas: qirqadigan narsa yo‘q, κ = 1.'),
-      pUp: R`Har bir parametrni gradiyentga qarshi siljitamiz: $\theta + (-\eta\,\partial L/\partial\theta)$. Bitta yacheyka o‘zgaradi — demak, barcha vaqt qadamlari birdaniga.`,
-      pCheck: (down, pred) => 'O‘sha ketma-ketlikni yana bir marta o‘tkazamiz. Yo‘qotish ' + (down ? 'kamaydi' : 'kamaymadi — bu nuqtada η qadam juda katta') + R`. Gradiyent bo‘yicha bashorat: $\Delta L \approx ` + pred + '$.',
+      pUp: R`Har bir parametrni gradiyentga qarshi siljitamiz: $\theta + (-\eta\,\partial L/\partial\theta)$.`, pUpC: 'Bitta yacheyka o‘zgaradi — demak, barcha vaqt qadamlari birdaniga.',
+      pCheck: (down, pred, far) => 'O‘sha ketma-ketlikni yana bir marta o‘tkazamiz. Yo‘qotish ' + (down ? 'kamaydi' : 'kamaymadi — bu nuqtada η qadam juda katta') + R`. Gradiyent bo‘yicha bashorat: $\Delta L \approx ` + pred + '$.' + (far ? ' U yo‘l davomida qiyalik o‘zgarmaydi deb hisoblaydi; bu yerda qadam katta, shuning uchun bashorat haqiqiy o‘zgarishdan sezilarli farq qiladi.' : ''),
       q: {
         shared: ['Nega vaznlar barcha qadamlar uchun bitta?', 'Tarmoq — qayta-qayta qo‘llanadigan bitta yacheyka. Shuning uchun u istalgan uzunlikdagi ketma-ketlikni qayta ishlaydi, parametrlari esa ko‘paymaydi.'],
-        h0: ['$h_0 \\ne 0$ bo‘lsa nima bo‘ladi?', 'Unda xotira birinchi qadamdayoq bor va $W$ da birinchi qadam hissasi $\\delta_1 h_0$ paydo bo‘ladi. $h_0$ ning o‘zini ham o‘qitish mumkin: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
+        old: ['Nega $\\delta_t$ uchun eski vaznlar olinadi?', 'Barcha hosilalar bitta nuqtada — to‘g‘ri o‘tish vaznlarida hisoblanadi. Yangi vaznlar faqat yangilashda paydo bo‘ladi.'],
+        sign: ['$\\delta^{\\circ}$ ishorasi nimani bildiradi?', '$\\delta^{\\circ} < 0$ bo‘lsa, $o$ ni oshirish yo‘qotishni kamaytiradi; $\\delta^{\\circ} > 0$ bo‘lsa — oshiradi. Moduli qanchalik kuchli ekanini ko‘rsatadi.'],
+        h0: ['$h_0 \\ne 0$ bo‘lsa nima bo‘ladi?', 'Unda xotira birinchi qadamdayoq bor va $W$ da birinchi qadam hissasi $\\delta_1 h_0^{\\mathsf T}$ paydo bo‘ladi. $h_0$ ning o‘zini ham o‘qitish mumkin: $\\partial L/\\partial h_0 = W^{\\mathsf T}\\delta_1$.'],
         order: ['Vaqt qadamlarini boshqa tartibda hisoblasa bo‘ladimi?', 'Yo‘q. $h_t$ $h_{t+1}$ uchun kerak, shuning uchun oldinga chapdan o‘ngga boramiz. Orqaga — aksincha: $\\delta_t$ $\\delta_{t-1}$ uchun kerak.'],
         fade: ['Nega gradiyent so‘nadi?', 'O‘tmishga yo‘lda xato qayta-qayta $w\\,\\varphi\'(z)$ ga ko‘paytiriladi. Moduli 1 dan kichik bo‘lsa, ko‘p qadamdan keyin deyarli nol qoladi; 1 dan katta bo‘lsa — xato portlaydi.'],
         two: ['Nega hissalar qo‘shiladi?', 'Holat yo‘qotishga ikki yo‘l bilan ta’sir qiladi. Bir nechta yo‘l uchun zanjir qoidasi: yo‘llar bo‘yicha hosilalar qo‘shiladi.'],
@@ -108,8 +114,10 @@
   function walkOf(p, lang, n, K) {
     const s = p.rnn;
     const lg = TX[lang] ? lang : 'ru';
-    const X = TX[lg];
+    const X = A.vecAll(TX[lg], s);
     const Q = Object.assign({}, WP.TX[lg].q, X.q);
+    // общие вопросы разбора написаны для активации a — в рекуррентной сети это состояние h
+    ['sig', 'tanh'].forEach((k) => { Q[k] = Q[k].map((x) => x.replace(/\ba\b(?=(\(1 - a\)|\)|\^2|\$))/g, 'h')); });
     const N = A.names(s);
     const d = N.dm;
     const it = A.runOf(s, n + 1);
@@ -146,8 +154,8 @@
         col(J(d.nH).map((i) => N.hT(0, i, n) + ' = ' + gv(s.h0[i - 1]))) + ',\\qquad ' + col(d.outs.map((t) => J(d.nO).map((i) => N.yT(t, i) + ' = ' + gv(A.yOf(s, t)[i - 1])).join(',\\ '))),
         ...J(d.nH).map((i) => J(d.nI).map((j) => N.uT(i, j, n) + ' = ' + pw(net.U[i - 1][j - 1])).concat(J(d.nH).map((j) => N.wT(i, j, n) + ' = ' + pw(net.W[i - 1][j - 1])), [N.bT(i, n) + ' = ' + pw(net.b[i - 1])]).join(',\\ ')),
         ...J(d.nO).map((i) => J(d.nH).map((j) => N.vT(i, j, n) + ' = ' + pw(net.V[i - 1][j - 1])).concat([N.cT(i, n) + ' = ' + pw(net.c[i - 1])]).join(',\\ ')),
-        (d.nH > 1 ? R`\mathbf z_t = U\mathbf x_t + W\mathbf h_{t-1} + \mathbf b,\qquad \mathbf h_t = ` + fz + R`(\mathbf z_t)` : R`z_t = u\,x_t + w\,h_{t-1} + b,\qquad h_t = ` + fz + '(z_t)').replace('u\\,x_t', d.nI > 1 ? 'U\\mathbf x_t' : 'u\\,x_t'),
-        R`\hat y = ` + (fo ? fo + '(' : '') + (d.nH > 1 ? 'V\\mathbf h' : 'v\\,h') + ' + c' + (fo ? ')' : '') + ',\\qquad L = ' + lossT + ',\\qquad \\eta = ' + gv(s.eta) + (s.clip > 0 ? ',\\qquad \\tau = ' + gv(s.clip) : ''),
+        A.vecTex(R`z_t = U x_t + W h_{t-1} + b,\qquad h_t = ` + fz + '(z_t)', s),
+        A.vecTex(d.all ? R`\hat y_t = ` + (fo ? fo + '(V h_t + c)' : 'V h_t + c') : R`\hat y = ` + (fo ? fo + '(' : '') + 'V h_{' + d.T + '} + c' + (fo ? ')' : ''), s) + ',\\qquad L = ' + lossT + ',\\qquad \\eta = ' + gv(s.eta) + (s.clip > 0 ? ',\\qquad \\tau = ' + gv(s.clip) : ''),
       ],
       text: [X.pGiven(d.T, d.all)], qa: qa('shared', 'digits', 'h0'), keys: [], hl: { stage: 'x' },
     });
@@ -288,7 +296,7 @@
     const uv = upd('uv_' + n, mat(N.vT, net.V, bw.gV, r2.net.V).concat(vec(N.cT, net.c, bw.gc, r2.net.c)));
     add({ id: 'upv', phase: 'up', title: X.tUv, tex: uv, text: [X.pUp], qa: qa('minus'), keys: ['uv_' + n, 'gv_' + n], hl: { stage: 'o' }, gphase: 'up' });
     const uh = upd('uh_' + n, mat(N.uT, net.U, bw.gU, r2.net.U).concat(mat(N.wT, net.W, bw.gW, r2.net.W), vec(N.bT, net.b, bw.gb, r2.net.b)));
-    add({ id: 'uph', phase: 'up', title: X.tUh, tex: uh, text: [X.pUp], keys: ['uh_' + n, 'gu_' + n], hl: { stage: 'p' }, gphase: 'up' });
+    add({ id: 'uph', phase: 'up', title: X.tUh, tex: uh, text: [X.pUp, X.pUpC], keys: ['uh_' + n, 'gu_' + n], hl: { stage: 'p' }, gphase: 'up' });
     // проверка
     const dL = r2.L - r.L;
     const pred = -s.eta * k * S2;
@@ -300,7 +308,7 @@
         N.LT(n + 1) + ' = ' + nt(r2.L) + ',\\qquad \\Delta L = ' + nt(r2.L) + ' - ' + pn(r.L) + ' = ' + nt(dL),
         '-\\eta' + (s.clip > 0 ? '\\,\\kappa' : '') + '\\,\\|\\nabla L\\|^2 = -' + gv(s.eta) + (s.clip > 0 ? '\\cdot ' + nt(k) : '') + '\\cdot ' + nt(S2) + ' = ' + nt(pred),
       ],
-      text: [X.pCheck(dL < 0, nt(pred))], qa: qa('pred'), keys: TS.map((t) => 's' + t + '_' + (n + 1)).concat(['fo_' + (n + 1), 'loss_' + (n + 1), 'gv_' + n, 'gu_' + n]), hl: { stage: 'L' }, gphase: 're',
+      text: [X.pCheck(dL < 0, nt(pred), !(dL / pred > 0.67 && dL / pred < 1.5))], qa: qa('pred'), keys: TS.map((t) => 's' + t + '_' + (n + 1)).concat(['fo_' + (n + 1), 'loss_' + (n + 1), 'gv_' + n, 'gu_' + n]), hl: { stage: 'L' }, gphase: 're',
     });
     const of = steps.length;
     steps.forEach((x, i) => { x.n = i + 1; x.of = of; });

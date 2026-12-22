@@ -21,9 +21,10 @@
   const CW = 2.1;
   const CH = 1.2;
   const TH = 0.35;
+  const FOV = 0.34; // слабая перспектива: столбцы нейронов не закрывают друг друга
   const DX = 7.4;
   const DZ = 3.4;
-  const VT = 6.4; // между шагами времени, когда время идёт вниз
+  const VR = 1.95; // между нейронами, когда время идёт вниз: они стоят столбиком
   const GAP = 0.75; // между строками щита параметров — место под имя
   const LV = { x: 0, z: 3.2, h: 6, o: 9, yh: 11.4, y: 11.4, Lt: 14, L: 16.4 };
   const TXT = {
@@ -78,8 +79,12 @@
     const M = Q().modelOf(p, n);
     const d = M.dm;
     // время — вправо, слои — вверх; на узком экране время — вниз, слои — вправо
-    const at = (t, lv, dz = 0) => (vert ? [lv * 0.95, -t * VT, dz] : [t * DX, lv, dz]);
-    const depth = (i, len) => ((len + 1) / 2 - i) * DZ;
+    const rows = Math.max(d.nH, d.nI, d.nO);
+    const VT = (rows / 2 + Math.max(rows / 2, d.all ? 1.5 * d.nO : 0)) * VR + 2.1;
+    const dx = DX + (d.all ? (d.nO - 1) * 2.4 : 0);
+    // нейроны слоя: в глубину, а на узком экране — столбиком
+    const at = (t, lv, dz = 0) => (vert ? [lv * 0.95, -t * VT + dz * VR, dz * 0.4] : [t * dx, lv, dz * DZ]);
+    const depth = (i, len) => (len + 1) / 2 - i;
     const cells = [];
     const top = M.lin ? LV.o : LV.yh;
     const lossLv = top + 2.6;
@@ -92,27 +97,27 @@
       else if (role === 'yh') push(x.id, at(a, top, depth(b, d.nO)), a);
       else if (role === 'y') {
         const q = at(a, top, depth(b, d.nO));
-        push(x.id, vert ? [q[0], q[1] - 1.7, q[2]] : [q[0] + 2.7, q[1], q[2]], a);
+        push(x.id, vert ? [q[0], q[1] - d.nO * VR, q[2]] : [q[0] + 2.7 + (d.nO - 1) * 2.1, q[1], q[2]], a);
       } else if (role === 'Lt') push(x.id, at(a, lossLv), a);
       else if (role === 'L') push(x.id, d.all ? (vert ? at((d.T + 1) / 2, lossLv + 3) : at((d.T + 1) / 2, lossLv + 2.4)) : at(d.T, lossLv), d.all ? null : d.T);
     }
     // щит общих параметров: матрицы столбцом
     const mats = [['u', d.nH, d.nI], ['w', d.nH, d.nH], ['b', d.nH, 0], ['v', d.nO, d.nH], ['c', d.nO, 0]];
-    const base = vert ? [-1, 3.6] : [-DX * 0.9, 0];
+    const base = vert ? [-1, (d.nH / 2) * VR + 1.2] : [-DX * 1.15, 0];
     if (vert) {
       let x0 = base[0];
       const hMax = Math.max(d.nH, d.nO);
-      mats.forEach(([r, rows, cols]) => {
+      mats.forEach(([r, n1, cols]) => {
         const cc = Math.max(1, cols);
-        J(rows).forEach((i) => J(cc).forEach((j) => push(cols ? r + '.' + i + '.' + j : r + '.' + i, [x0 + (j - 1) * (CW + 0.15), base[1] + (hMax - i) * (CH + GAP), 0], null)));
+        J(n1).forEach((i) => J(cc).forEach((j) => push(cols ? r + '.' + i + '.' + j : r + '.' + i, [x0 + (j - 1) * (CW + 0.15), base[1] + (hMax - i) * (CH + GAP), 0], null)));
         x0 += cc * (CW + 0.15) + 0.8;
       });
     } else {
       let y0 = -0.2;
-      mats.forEach(([r, rows, cols]) => {
+      mats.forEach(([r, n1, cols]) => {
         const cc = Math.max(1, cols);
-        J(rows).forEach((i) => J(cc).forEach((j) => push(cols ? r + '.' + i + '.' + j : r + '.' + i, [base[0] - (cc - j) * (CW + 0.15), y0 + (rows - i) * (CH + GAP), 0], null)));
-        y0 += rows * (CH + GAP) + 0.55;
+        J(n1).forEach((i) => J(cc).forEach((j) => push(cols ? r + '.' + i + '.' + j : r + '.' + i, [base[0] - (cc - j) * (CW + 0.15), y0 + (n1 - i) * (CH + GAP), 0], null)));
+        y0 += n1 * (CH + GAP) + 0.55;
       });
     }
     const POS = Object.fromEntries(cells.map((c) => [c.id, c]));
@@ -126,16 +131,17 @@
       }
     }
     const frames = J(d.T).map((t) => {
-      const zs = (d.nH - 1) / 2 * DZ + 1.6;
+      const zs = vert ? 1.2 : (d.nH - 1) / 2 * DZ + 1.6;
+      const ey = vert ? ((d.nH - 1) / 2) * VR : 0;
       const lo = at(t, LV.z);
       const hi = at(t, LV.h);
-      return { t, min: [Math.min(lo[0], hi[0]) - 1.7, Math.min(lo[1], hi[1]) - 1.1, -zs], max: [Math.max(lo[0], hi[0]) + 1.7, Math.max(lo[1], hi[1]) + 1.1, zs] };
+      return { t, min: [Math.min(lo[0], hi[0]) - 1.7, Math.min(lo[1], hi[1]) - ey - 1.1, -zs], max: [Math.max(lo[0], hi[0]) + 1.7, Math.max(lo[1], hi[1]) + ey + 1.1, zs] };
     });
-    const titles = J(d.T).map((t) => ({ t, pos: vert ? [LV.z, -t * VT - 2.1, 0] : at(t, -1.9) }));
+    const titles = J(d.T).map((t) => ({ t, pos: vert ? [LV.z, -t * VT + (rows / 2) * VR + 0.75, 0] : at(t, -1.9 - (d.nI - 1) * 0.6) }));
     const h0 = cells.length;
     J(d.nH).forEach((i) => { if (!POS['h.0.' + i]) push('h.0.' + i, at(0, LV.h, depth(i, d.nH)), 0); });
     if (cells.length > h0) cells.slice(h0).forEach((c) => { POS[c.id] = c; });
-    const levels = Object.entries(TXT.ru.lv).filter(([k]) => k !== 'o' || !M.lin).map(([k]) => ({ key: k, pos: at(vert ? 0 : 0.08, (k === 'L' ? lossLv : k === 'yh' ? top : LV[k]) - (k === 'h' ? 1.5 : 0)) }));
+    const levels = Object.entries(TXT.ru.lv).filter(([k]) => k !== 'o' || !M.lin).map(([k]) => ({ key: k, pos: [-6.9, k === 'L' ? lossLv : k === 'yh' ? top : LV[k], 0] }));
     return { M, cells, POS, edges, frames, titles, levels, vert };
   }
   /** Прошлое и будущее величины: всё, от чего зависит id, и всё, на что влияет. */
@@ -260,7 +266,7 @@
     let SC = null;
     let W = 720;
     let Hh = 480;
-    let cam = { tx: 0, ty: 0, tz: 0, yaw: 0.5, pitch: 0.3, dist: 40 };
+    let cam = { tx: 0, ty: 0, tz: 0, yaw: 0.5, pitch: 0.3, dist: 90, fov: FOV };
     let anim = null;
     let known = () => true;
     let PT = null; // путь выбранной величины
@@ -287,7 +293,7 @@
       } else if (st.time != null) list = SC.cells.filter((c) => c.t === st.time || (c.t === st.time - 1 && c.id.startsWith('h.')));
       const pts = corners(list);
       SC.titles.forEach((q) => { if (st.time == null && !st.sel) pts.push(q.pos); });
-      return C3.fitCam(pts, (YAW[pref.view] || 0) * (SC.vert ? 0.6 : 1), PITCH[pref.view] || 0, W, Hh);
+      return C3.fitCam(pts, (YAW[pref.view] || 0) * (SC.vert ? 0.6 : 1), PITCH[pref.view] || 0, W, Hh, FOV);
     }
     function fly(to, now) {
       if (anim) root.cancelAnimationFrame(anim);
@@ -310,7 +316,7 @@
     }
     function dolly(k) {
       if (anim) root.cancelAnimationFrame(anim);
-      cam.dist = Math.max(6, Math.min(400, cam.dist * k));
+      cam.dist = Math.max(12, Math.min(900, cam.dist * k));
       paint();
     }
     const fx = (v) => v.toFixed(1);
@@ -376,9 +382,12 @@
         grp.append(S('polygon', { class: cls.filter(Boolean).join(' '), points: poly(F), 'data-id': c.id, style: '--a:' + (show ? Math.min(1, Math.abs(q.v) / scale[c.id.split('.')[0]]) : 0).toFixed(3) }));
         const mid = P([x, y, z]);
         const wpx = Math.abs(F[1].x - F[0].x);
-        const text = show ? fmt(q.v) : '?';
-        const fz = Math.min(mid.s * 0.62, (wpx / Math.max(4, text.length)) * 1.5);
-        if (fz >= 6) grp.append(S('text', { class: 'c3-num' + (show ? '' : ' unk'), x: fx(mid.x), y: fx(mid.y), 'font-size': fx(fz) }, text));
+        const fit = (t) => Math.min(mid.s * 0.62, (wpx / Math.max(4, t.length)) * 1.5);
+        let text = show ? fmt(q.v) : '?';
+        // тесная клетка — на знак короче, чем совсем без числа
+        if (show && fit(text) < 6.5 && Math.abs(q.v) >= 0.01) text = G.num(q.v, lang, 2);
+        const fz = fit(text);
+        if (fz >= 5.8) grp.append(S('text', { class: 'c3-num' + (show ? '' : ' unk'), x: fx(mid.x), y: fx(mid.y), 'font-size': fx(fz) }, text));
         // имя величины — над клеткой
         const nm = M.BY[c.id].nm;
         const nz = Math.min(13, mid.s * 0.5);
@@ -395,7 +404,8 @@
       if (!st.sel && st.time == null && !SC.vert && W >= 700) {
         SC.levels.forEach((q) => {
           const a = P(q.pos);
-          if (a.z > 0.4 && a.x < W - 60) out.push(S('text', { class: 'c3-ldim', x: fx(a.x), y: fx(a.y), 'font-size': '12' }, X.lv[q.key]));
+          // выше 44 px — строка «Уровень»
+          if (a.z > 0.4 && a.x < W - 60) out.push(S('text', { class: 'c3-ldim', x: fx(a.x), y: fx(Math.max(44, a.y)), 'font-size': '12', style: 'text-anchor:start' }, X.lv[q.key]));
         });
       }
       svg.replaceChildren(...out);
@@ -523,7 +533,7 @@
     let armed = false;
     const pan = (dx, dy) => {
       const { r, u } = C3.basis(cam);
-      const k = (cam.dist * Math.tan(C3.FOV / 2) * 2) / Hh;
+      const k = (cam.dist * Math.tan(FOV / 2) * 2) / Hh;
       ['tx', 'ty', 'tz'].forEach((a, i) => { cam[a] += (-dx * r[i] + dy * u[i]) * k; });
     };
     const hit = (e) => e.target && e.target.getAttribute && (e.target.getAttribute('data-id') || (e.target.getAttribute('data-t') ? 't' + e.target.getAttribute('data-t') : null));
@@ -556,7 +566,7 @@
         const other = [...ptr].find(([k]) => k !== e.pointerId)[1];
         const d0 = Math.hypot(was.x - other.x, was.y - other.y);
         const d1 = Math.hypot(e.clientX - other.x, e.clientY - other.y);
-        if (d0 > 0 && d1 > 0) cam.dist = Math.max(6, Math.min(400, cam.dist * (d0 / d1)));
+        if (d0 > 0 && d1 > 0) cam.dist = Math.max(12, Math.min(900, cam.dist * (d0 / d1)));
         pan(dx / 2, dy / 2);
         moved += 10;
       }
@@ -646,5 +656,5 @@
     };
   }
 
-  MC.rnn3D = { scene, path, terms, passStages, corners, mount, TXT };
+  MC.rnn3D = { CAM: { FOV, YAW, PITCH }, scene, path, terms, passStages, corners, mount, TXT };
 })(typeof window !== 'undefined' ? window : globalThis);
