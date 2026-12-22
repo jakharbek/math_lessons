@@ -360,6 +360,27 @@ test('разбор по шагам: число шагов задаёт сеть,
   }
 });
 
+/** На обзоре клетки не закрывают друг друга: доля перекрытия проекций — не больше 12 % меньшей клетки. */
+function noOverlap(p) {
+  const D3 = MC.rnn3D;
+  const { FOV, YAW, PITCH } = D3.CAM;
+  for (const vert of [false, true]) {
+    const S = D3.scene(p, 0, vert);
+    const [W, H] = vert ? [330, 600] : [720, 540];
+    const P = MC.cam3d.projector(MC.cam3d.fitCam(D3.corners(S.cells), YAW.d3 * (vert ? 0.6 : 1), PITCH.d3, W, H, FOV), W, H);
+    const B = S.cells.map((c) => {
+      const [x, y, z] = c.pos;
+      const m = P(c.pos);
+      return { id: c.id, x: m.x, y: m.y, w: Math.abs(P([x + c.w / 2, y, z]).x - P([x - c.w / 2, y, z]).x), h: Math.abs(P([x, y + c.h / 2, z]).y - P([x, y - c.h / 2, z]).y) };
+    });
+    const side = (u, v, a, b) => Math.max(0, Math.min(u + a / 2, v + b / 2) - Math.max(u - a / 2, v - b / 2));
+    B.forEach((a, i) => B.slice(0, i).forEach((b) => {
+      const f = (side(a.x, b.x, a.w, b.w) * side(a.y, b.y, a.h, b.h)) / Math.min(a.w * a.h, b.w * b.h);
+      assert.ok(f <= 0.12, (p.key || 'сеть 3–3–3') + (vert ? ' (узкий экран)' : '') + ': ' + a.id + ' закрывает ' + b.id + ' на ' + Math.round(f * 100) + ' %');
+    }));
+  }
+}
+
 test('3D-модель: каждая величина на своём месте, путь — ровно прошлое и будущее, слагаемые складываются в числа движка', () => {
   const D3 = MC.rnn3D;
   for (const p of G.bankProblems('ru')) {
@@ -377,6 +398,7 @@ test('3D-модель: каждая величина на своём месте,
         for (const q of pts.map(P)) assert.ok(q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H, p.key + ': в кадре');
       }
     }
+    noOverlap(p);
     const { M } = D3.scene(p, 0);
     for (let t = 1; t <= d.T; t++) {
       const q = D3.path(M, 'h.' + t + '.1');
@@ -402,6 +424,10 @@ test('3D-модель: каждая величина на своём месте,
       st.forEach((q) => assert.ok(q.ids.length && q.label && q.detail, q.key));
     }
   }
+  // самая большая сеть, которую можно собрать: 4 шага, 3 входа, 3 нейрона, 3 ответа на каждом шаге
+  const m3 = [[0.5, 0.1, -0.2], [0.3, 0.4, 0.1], [-0.1, 0.2, 0.6]];
+  const one = (k) => [0, 1, 2].map((q) => +(q === k));
+  noOverlap({ kind: 'rnn', rnn: { x: [0, 1, 2, 0].map(one), h0: [0, 0, 0], U: m3, W: m3, b: [0, 0, 0], V: m3, c: [0, 0, 0], act: 'tanh', out: 'softmax', loss: 'ce', mode: 'all', y: [1, 2, 0, 1].map(one), clip: 0, eta: 0.1, steps: 0, labels: null } });
 });
 
 test('рисунок: нерешённые числа скрыты, в задаче без обновления новые веса открываются вместе с градиентом', () => {
@@ -461,6 +487,37 @@ test('ячейки RNN, GRU и LSTM: градиенты всех парамет�
   }
 });
 
+test('обозначения: векторы полужирные, при размере 1 — буквы без транспонирования, линейный выход — ŷ', () => {
+  const by = (k) => G.bankProblems('ru').find((p) => p.key === k).rnn;
+  const V = by('rn-lang3');
+  const S = by('rn-first-t2');
+  const F = String.raw`\frac{\partial L}{\partial h_t} = V^{\mathsf T}\delta^{\circ}_t + W^{\mathsf T}\delta_{t+1}, \delta_t = h\odot\varphi'(z_t)`;
+  assert.equal(A.vecTex(F, V), String.raw`\frac{\partial L}{\partial \mathbf h_t} = V^{\mathsf T}\boldsymbol\delta^{\circ}_t + W^{\mathsf T}\boldsymbol\delta_{t+1}, \boldsymbol\delta_t = \mathbf h\odot\varphi'(\mathbf z_t)`);
+  assert.equal(A.vecTex(F, S), String.raw`\frac{\partial L}{\partial h_t} = v\delta^{\circ}_t + w\delta_{t+1}, \delta_t = h\cdot\varphi'(z_t)`);
+  assert.equal(A.vecTex(String.raw`\sum_t\delta_t x_t^{\mathsf T} + \delta_{t,i}h_{t,j} + v_{ij} + \hat y_i`, V), String.raw`\sum_t\boldsymbol\delta_t \mathbf x_t^{\mathsf T} + \delta_{t,i}h_{t,j} + v_{ij} + \hat y_i`);
+  assert.equal(A.vecTex(String.raw`\frac{\partial L}{\partial o} = \operatorname{softmax}(\mathbf h_t)`, S), String.raw`\frac{\partial L}{\partial \hat y} = \operatorname{softmax}(h_t)`);
+  for (const L of LANGS) {
+    for (const p of G.bankProblems(L)) {
+      G.stOf(p);
+      const d = A.dims(p.rnn);
+      const K = { ntex: (v, l, q) => G.num(v, l, q), pn: (v, l, q) => G.num(v, l, q) };
+      const texts = [A.statement(p, L, K).formula.replace(/^|$/g, '$')].concat(A.howto(p, L).items);
+      for (const s of G.plan(p, 'guided', L)) {
+        const intro = G.stepIntro(p, s, L);
+        assert.ok(intro.length > 20 && !/undefined|\[object/.test(intro), p.key + ' ' + s.key + ': ' + intro);
+        texts.push(s.title, intro, G.hints(p, s.key, L)[0], A.explain(p, s, L, K));
+      }
+      for (const b of A.sheet(p, L, 0, K).blocks) for (const i of b.items) texts.push(i.title);
+      const T = texts.join(' ');
+      // вектор целиком — z_t, h_t, δ_t без номера элемента
+      const plain = [...T.matchAll(/\$[^$]+\$/g)].map((m) => m[0]).join(' ').replace(/\\varphi'\(z\)/g, '');
+      assert.equal(/(^|[^f])\s[zh]_(t|\{t-1\})/.test(plain.replace(/\\mathbf [zh]/g, '')), d.nH === 1, p.key + ' ' + L);
+      assert.equal(/\\mathbf [zhb]|\\boldsymbol\\delta(?!\^)/.test(plain), d.nH > 1, p.key + ' ' + L);
+      if (p.rnn.h0.some(Boolean)) assert.doesNotMatch(T, /память ещё пуста|still empty|hali bo‘sh/);
+    }
+  }
+});
+
 test('своя последовательность: состояния — как у движка задачи, влияние входа — как у разностной производной', () => {
   for (const p of G.bankProblems('ru')) {
     const s = p.rnn;
@@ -483,7 +540,11 @@ test('своя последовательность: состояния — ка
   near(infl('boom')[1], 1.5 ** 11, 1e-9, 'w = 1,5 взрывается');
   assert.equal(infl('zero')[1], 0);
   const say = (id, L) => LAB.seqReport(CL.rollout(LAB.cellOf(id, 'relu'), xs), L).join(' ');
-  assert.match(say('zero', 'ru'), /ничего/);
+  // w = 0 и последний вход 0: ReLU выключен, не влияет ни один вход — об этом сказано прямо, без «сильнее всего»
+  for (const [L, re] of [['ru', /Ни один вход/], ['en', /No input affects/], ['uz', /hech bir kirish/]]) assert.match(say('zero', L), re);
+  assert.doesNotMatch(say('zero', 'ru'), /Сильнее всего/);
+  assert.match(LAB.seqReport(CL.rollout(LAB.cellOf('zero', 'tanh'), xs), 'ru').join(' '), /ничего/);
+  assert.match(LAB.seqReport(CL.rollout(LAB.cellOf('fade', 'tanh'), xs), 'ru').join(' '), /меньше 1\u00a0% от самого сильного/);
   assert.match(say('keep', 'ru'), /ещё в памяти/);
   assert.match(say('boom', 'en'), /amplifies/);
   const e = { kind: 'ch', t: 1, d: 0.1 };
@@ -556,6 +617,12 @@ test('кто дольше помнит: ответы задач верны, на
   const by = Object.fromEntries(R.runs.map((r) => [r.type, r]));
   assert.ok(by.gru.done != null && by.lstm.done != null && by.rnn.done == null, JSON.stringify(R.runs.map((r) => [r.type, r.acc])));
   assert.match(LAB.raceReport(R, 'ru'), /мешает затухание/);
+  // научились все: вывод зависит от того, насколько RNN отстала и есть ли куда удлинять
+  const all = (rnn, T) => ({ it: 1000, T, runs: [['rnn', rnn], ['gru', 60], ['lstm', 90]].map(([type, done]) => ({ type, done, acc: 1 })) });
+  assert.match(LAB.raceReport(all(930, 40), 'ru'), /в 16 раз больше обновлений/);
+  assert.match(LAB.raceReport(all(240, 40), 'ru'), /в 4 раза больше/);
+  assert.match(LAB.raceReport(all(70, 20), 'ru'), /Увеличьте число шагов/);
+  assert.doesNotMatch(LAB.raceReport(all(70, 40), 'ru'), /Увеличьте/);
 });
 
 test('страницы и программа курса на трёх языках', () => {

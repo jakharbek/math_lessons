@@ -2421,14 +2421,16 @@
       p.title ? mathText('span', { class: 'tr-pr-title' }, p.title) : null);
     const given = (p) => {
       const s = G.statement(p, lang);
-      return [p.story ? para(p.story, 'tr-pr-note') : null, H('div', { class: 'tr-pr-eq' }, tex(s.formula, true)), para(s.task, 'tr-pr-task'),
+      return [p.story ? para(p.story, 'tr-pr-note') : null, eqEl(s.formula), para(s.task, 'tr-pr-task'),
         s.extra.length ? H('ul', null, s.extra.map((x) => mathText('li', null, x))) : null].filter(Boolean);
     };
-    const lineEl = (l) => (l.choice ? para((l.lhs ? '$' + l.lhs + '$: ' : '') + (l.text || '')) : H('div', { class: 'tr-pr-eq' }, tex(G.lineTex(l), true)));
+    // выкладка — строчной формулой в полный размер: длинная переносится после «=» и «+», а не обрезается краем листа
+    const eqEl = (t) => H('div', { class: 'tr-pr-eq' }, tex('\\displaystyle ' + openRoots(t), false));
+    const lineEl = (l) => (l.choice ? para((l.lhs ? '$' + l.lhs + '$: ' : '') + (l.text || '')) : eqEl(G.lineTex(l)));
     const lesson = (p, k) => {
       const m = modeOf(p);
       const parts = [head(p, k, true), ...given(p)];
-      for (const s of G.solutionSteps(p, lang, m).filter((x) => !x.extra || x.done)) parts.push(H('h3', null, P.step(s.n, s.title)), ...s.lines.map(lineEl));
+      for (const s of G.solutionSteps(p, lang, m).filter((x) => !x.extra || x.done)) parts.push(mathText('h3', null, P.step(s.n, s.title)), ...s.lines.map(lineEl));
       if (p.idea) parts.push(H('h3', null, T.idea), para(p.idea, 'tr-pr-note'));
       const st = pillStatus(p);
       parts.push(H('p', { class: 'tr-pr-mine' }, P.mine(statusText(st), G.starsFor(p, m))));
@@ -2449,6 +2451,7 @@
       open.length && !exam ? H('section', { class: 'tr-print-key' }, H('h2', null, P.key), H('p', { class: 'tr-pr-note' }, P.keyNote), H('ol', null, open.map(([p, k]) => key(p, k)))) : null,
       H('footer', { class: 'tr-pr-foot' }, P.course)].filter(Boolean));
     doc.body.appendChild(sheet);
+    fitPrint(sheet);
     doc.documentElement.classList.add('tr-printing');
     const done = () => {
       doc.documentElement.classList.remove('tr-printing');
@@ -2457,6 +2460,24 @@
     };
     root.addEventListener('afterprint', done);
     root.print();
+  }
+  /** Длинный корень (норма градиента по всем параметрам) для печати — как степень 1/2: под знаком корня строка не переносится. */
+  function openRoots(t) {
+    const at = t.indexOf('\\sqrt{', 0);
+    if (at < 0) return t;
+    let depth = 1;
+    let j = at + 6;
+    for (; j < t.length && depth; j++) if (t[j - 1] !== '\\') depth += t[j] === '{' ? 1 : t[j] === '}' ? -1 : 0;
+    const body = t.slice(at + 6, j - 1);
+    const rest = openRoots(t.slice(j));
+    return t.slice(0, at) + (body.length > 160 ? '\\bigl(' + body + '\\bigr)^{1/2}' : t.slice(at, j)) + rest;
+  }
+  /** Части формул, которые KaTeX не переносит (длинный корень, матрица), шире листа — уменьшить, чтобы не обрезались. */
+  function fitPrint(sheet) {
+    sheet.classList.add('fit');
+    const all = [...sheet.querySelectorAll('.tr-pr-eq')].map((el) => [el, el.clientWidth, Math.max(0, ...[...el.querySelectorAll('.katex-html > .base')].map((b) => b.getBoundingClientRect().width))]);
+    sheet.classList.remove('fit');
+    for (const [el, w, need] of all) if (w > 0 && need > w) el.style.fontSize = Math.max(45, Math.floor((97 * w) / need)) + '%';
   }
   /** Справка о горячих клавишах (кнопка «Клавиши» и «?» вне полей ввода). */
   function showKeys() {

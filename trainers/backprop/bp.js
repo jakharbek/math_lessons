@@ -1535,8 +1535,8 @@
     const x = I[step.type];
     if (typeof x === 'function') {
       const D = data(p);
-      const users = D.G.ops.filter((c) => c.in.includes(step.node)).map((c) => '$' + c.id + '$').join(', ');
-      return x(step.node, users);
+      const users = ((D.G && D.G.ops) || []).filter((c) => c.in.includes(step.node)).map((c) => '$' + c.id + '$').join(', ');
+      return x(step.node, users, p);
     }
     return x || '';
   }

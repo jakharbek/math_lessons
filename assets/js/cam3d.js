@@ -2,7 +2,8 @@
  * MC.cam3d — камера трёхмерных схем сети (SVG): перспектива и вписывание в кадр. Общая для «Свёрточной сети»
  * (trainers/cnn/net3d.js) и «Рекуррентной сети» (trainers/rnn/net3d.js); работает и в Node (тесты).
  *
- * Камера — {tx, ty, tz, yaw, pitch, dist}: цель, рыскание, тангаж, расстояние. Ось x — вправо, y — вверх, z — к зрителю.
+ * Камера — {tx, ty, tz, yaw, pitch, dist, fov?}: цель, рыскание, тангаж, расстояние, угол обзора (по умолчанию FOV;
+ * меньше — слабее перспектива). Ось x — вправо, y — вверх, z — к зрителю.
  * ===================================================================================== */
 (function (root) {
   'use strict';
@@ -30,7 +31,7 @@
   /** Перспектива: точка → {x, y, z (глубина), s (пикселей на единицу)}. */
   function projector(c, W, Hh) {
     const { e, f, r, u } = basis(c);
-    const foc = (Hh / 2) / Math.tan(FOV / 2);
+    const foc = (Hh / 2) / Math.tan((c.fov || FOV) / 2);
     return (pt) => {
       const v = minus(pt, e);
       const z = dot(v, f);
@@ -47,9 +48,10 @@
   }
   const PADS = { l: 12, r: 54, t: 40, b: 40 };
   /** Камера с заданным углом, которая вписывает точки pts в кадр (середина кадра — середина их проекции). */
-  function fitCam(pts, yaw, pitch, W, Hh) {
+  function fitCam(pts, yaw, pitch, W, Hh, fov) {
     const c0 = [0, 1, 2].map((k) => (Math.min(...pts.map((q) => q[k])) + Math.max(...pts.map((q) => q[k]))) / 2);
     const cam = { tx: c0[0], ty: c0[1], tz: c0[2], yaw, pitch, dist: 1 };
+    if (fov) cam.fov = fov;
     const aw = W - PADS.l - PADS.r;
     const ah = Hh - PADS.t - PADS.b;
     for (let it = 0; it < 4; it++) {
@@ -78,7 +80,7 @@
       const my = (Math.min(...qs.map((q) => q.y)) + Math.max(...qs.map((q) => q.y))) / 2 - (PADS.t + ah / 2);
       if (Math.abs(mx) < 1 && Math.abs(my) < 1) break;
       const { r, u } = basis(cam);
-      const k = cam.dist / ((Hh / 2) / Math.tan(FOV / 2));
+      const k = cam.dist / ((Hh / 2) / Math.tan((fov || FOV) / 2));
       cam.tx += (mx * r[0] - my * u[0]) * k;
       cam.ty += (mx * r[1] - my * u[1]) * k;
       cam.tz += (mx * r[2] - my * u[2]) * k;

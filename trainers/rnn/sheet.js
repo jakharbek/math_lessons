@@ -60,7 +60,8 @@
     const N = names(s);
     const d = N.dm;
     const lg = lang === 'en' || lang === 'uz' ? lang : 'ru';
-    const X = SH[lg];
+    const X = A.vecAll(SH[lg], s);
+    X.why.gen = SH[lg].why.gen; // поэлементно: обычные буквы
     const it = runOf(s, n + 1);
     const r = it[n];
     const r2 = it[n + 1];
@@ -75,7 +76,7 @@
     const RT = (v, dd = 4) => (v.length === 1 ? pn(v[0], dd) : bm([v.map((a) => nt(a, dd)).join(' & ')]));
     const dot1 = (a, b) => (a && b ? '\\cdot ' : ''); // между числами 1×1 нужен знак умножения
     const mul = (G, v, dd) => M(G, dd, true) + dot1(G.length === 1 && G[0].length === 1, v.length === 1) + V(v, dd, true);
-    const outer = (a, b, dd) => V(a, dd, true) + dot1(a.length === 1, b.length === 1) + RT(b, dd);
+    const outer = (a, b, dd) => V(a, dd, true) + (a.length === 1 || b.length === 1 ? '\\cdot ' : '') + RT(b, dd); // с числом — знак умножения
     const Tr = (G) => G[0].map((_, j) => G.map((row) => row[j]));
     const TT = (tex, one) => (one ? tex : tex + '^{\\mathsf T}');
     const XP = MC.nnBase && MC.nnBase.steps ? MC.nnBase.steps(nt, pn, lang) : null;
@@ -173,7 +174,7 @@
       });
     }
     cI.push(item(X.dout, ['o_' + n], dl, { phase: 'bw', stage: 'o' }));
-    const gvL = [m('\\frac{\\partial L}{\\partial ' + N.VM(0) + '} = ' + d.outs.map((t) => outer(bw.dO[t], fw.h[t])).join(' + ') + ' = ' + M(bw.gV), ['outer']), m('\\frac{\\partial L}{\\partial ' + N.cV(0) + '} = ' + d.outs.map((t) => V(bw.dO[t], 4, true)).join(' + ') + ' = ' + V(bw.gc))];
+    const gvL = [m('\\frac{\\partial L}{\\partial ' + N.VM(0) + '} = ' + d.outs.map((t) => outer(bw.dO[t], fw.h[t])).join(' + ') + ' = ' + M(bw.gV), ['outer']), m('\\frac{\\partial L}{\\partial ' + N.cV(0) + '} = ' + (d.outs.length > 1 ? d.outs.map((t) => V(bw.dO[t], 4, true)).join(' + ') + ' = ' : N.dOV(d.T, n) + ' = ') + V(bw.gc))];
     J(d.nO).forEach((i) => J(d.nH).forEach((j) => {
       const ds = d.outs.map((t) => bw.dO[t][i - 1]);
       const hs = d.outs.map((t) => fw.h[t][j - 1]);
@@ -195,12 +196,12 @@
       lines.push(m("\\varphi'(" + N.zV(t, n) + ') = ' + V(bw.phi[t]), ['dact']));
       lines.push(m(N.dV(t, n) + ' = ' + g + (d.nH > 1 ? '\\odot ' : '\\cdot ') + "\\varphi'(" + N.zV(t, n) + ') = ' + V(bw.gh[t], 4, true) + (d.nH > 1 ? '\\odot ' : '\\cdot ') + V(bw.phi[t], 4, true) + ' = ' + V(bw.dz[t]), d.nH > 1 ? ['hadamard', 'delta'] : ['delta']));
       J(d.nH).forEach((i) => lines.push(mo(e(N.dT(t, i, n) + ' = ' + pn(bw.gh[t][i - 1]) + '\\cdot ' + pn(bw.phi[t][i - 1]) + ' = ' + nt(bw.dz[t][i - 1])), () => XP.dact(s.act, fw.z[t][i - 1], fw.h[t][i - 1], bw.phi[t][i - 1]).concat([XP.prod(bw.gh[t][i - 1], bw.phi[t][i - 1])]))));
-      if (hasN && len(bw.dz[t + 1]) > 0) lines.push(txt(X.vanish('$\\|\\delta_{' + t + '}\\|/\\|\\delta_{' + (t + 1) + '}\\| \\approx ' + nt(len(bw.dz[t]) / len(bw.dz[t + 1]), 3) + '$')));
+      if (hasN && len(bw.dz[t + 1]) > 0) lines.push(txt(X.vanish('$\\|' + N.dV(t, n) + '\\|/\\|' + N.dV(t + 1, n) + '\\| \\approx ' + nt(len(bw.dz[t]) / len(bw.dz[t + 1]), 3) + '$')));
       cI.push(item(X.back(t), ['b' + t + '_' + n], lines, { phase: 'bw', stage: 'h', time: t }));
     }
     const gather = (title, sym, sum, cs, mk, symE, mults, vals) => {
       const lines = [m('\\frac{\\partial L}{\\partial ' + sym + '} = ' + J(d.T).map(mk).join(' + '), ['sharedw', 'bptt'])];
-      J(d.T).forEach((t) => lines.push(m('\\text{t = ' + t + '}:\\ ' + M(cs[t]))));
+      J(d.T).forEach((t) => lines.push(m('t = ' + t + ':\\quad ' + M(cs[t]))));
       lines.push(m('\\frac{\\partial L}{\\partial ' + sym + '} = ' + M(sum)));
       sum.forEach((row, i) => row.forEach((g, j) => {
         const ds = J(d.T).map((t) => bw.dz[t][i]);

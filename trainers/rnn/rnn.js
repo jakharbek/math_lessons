@@ -261,7 +261,7 @@
     D.given.push(giv('eta', '\\eta', s.eta));
     if (s.clip > 0) D.given.push(giv('tau', '\\tau', s.clip));
     const cond = condKeys(s);
-    const step = (key, type, n, title, fields, extra) => D.steps.push(Object.assign({ key, type, t: n, title, fields, extra: !cond.has(key) }, extra || {}));
+    const step = (key, type, n, title, fields, extra) => D.steps.push(Object.assign({ key, type, t: n, title: (L) => MC.nnArch.rnn.vecText(title(L), s), fields, extra: !cond.has(key) }, extra || {}));
     const join = (a) => a.join(' + ');
 
     for (let n = 0; n <= U; n++) {
