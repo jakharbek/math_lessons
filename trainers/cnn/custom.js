@@ -326,8 +326,16 @@
     lessons: ['8.1', '8.3'],
     file: 'cnn-',
     ui: UI,
-    // под шагами: лист «Полная расшифровка» (MC.nnSheet) с рисунком свёрточной сети
-    cardExtra: (p, ctx) => (MC.nnSheet ? MC.nnSheet.mount(p, Object.assign({}, ctx, { views: MC.cnnViews })) : null),
+    // под шагами: 3D-модель сети (MC.cnn3D) и лист «Полная расшифровка» (MC.nnSheet) с рисунком свёрточной сети
+    cardExtra: (p, ctx) => {
+      const parts = [MC.cnn3D && MC.cnn3D.mount(p, ctx), MC.nnSheet && MC.nnSheet.mount(p, Object.assign({}, ctx, { views: MC.cnnViews }))].filter(Boolean);
+      if (parts.length < 2) return parts[0] || null;
+      return {
+        el: MC.h('div', { class: 'nn-extra' }, parts.map((x) => x.el)),
+        update: (key) => parts.forEach((x) => x.update && x.update(key)),
+        destroy: () => parts.forEach((x) => x.destroy && x.destroy()),
+      };
+    },
     orderExtra: (ctx) => panel(ctx),
   };
 })(typeof window !== 'undefined' ? window : globalThis);
