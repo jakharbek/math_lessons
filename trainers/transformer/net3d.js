@@ -67,7 +67,6 @@
   function scene(p, n = 0, vert = false) {
     const M = Q().model(p, n);
     const d = M.dm;
-    const maxW = vert ? 32 : 64;
     const plate = (role, h) => {
       const b = A.block(M, role, h);
       return b && { key: role + (h == null ? '' : HN[h]), role, h, ids: b.ids, ts: b.ts, name: NAME[role] };
@@ -81,43 +80,61 @@
       .concat(d.heads.map((a, h) => ({ key: 'h', h, plates: ['q', 'k', 's', 'a', 'v', 'h'].map((r) => plate(r, h)) })))
       .concat([{ key: 'blk', plates: [plate('m'), plate('r'), stat('mua', 'sda'), plate('rn'), plate('z'), plate('u'), plate('f'), plate('rr'), stat('mub', 'sdb'), plate('rrn')] },
         { key: 'out', plates: [plate('mp'), M.lin ? null : plate('o'), plate('yh'), plate('y'), d.all ? single('Lt', M.nodes.filter((x) => x.role === 'Lt').map((x) => x.id)) : null, single('L', ['L'])] },
-        { key: 'par', plates: Object.keys(M.net).filter((k) => M.net[k]).map((k) => ({ key: 'par.' + k, role: 'par', h: null, ids: A.parBlock(M, k), ts: [], name: PNAME(k)[0], sup: PNAME(k)[1] })) }])
+        { key: 'par', plates: Object.keys(M.net).filter((k) => M.net[k]).map((k) => ({ key: 'par.' + k, role: 'par', h: null, ids: A.parBlock(M, k), ts: [], name: PNAME(k)[0], sup: d.nH === 1 ? PNAME(k)[1].replace(/^([QKV])A$/, '$1') : PNAME(k)[1] })) }])
       .map((z) => Object.assign(z, { plates: z.plates.filter(Boolean) })).filter((z) => z.plates.length);
-    const cells = [];
-    const plates = [];
-    let y = 0;
-    zones.forEach((z) => {
-      z.id = z.key + (z.h == null ? '' : HN[z.h]);
-      const depth = z.key === 'h' ? -2.6 * (d.nH - 1 - z.h) * (vert ? 0.4 : 1) : z.key === 'par' ? -1.2 : 0;
-      const rows = [[]];
-      let w = 0;
-      z.plates.forEach((q) => {
-        const pw = q.ids[0].length * PX + GAP;
-        if (w && w + pw > maxW) { rows.push([]); w = 0; }
-        rows[rows.length - 1].push(q);
-        w += pw;
-      });
-      z.y1 = y;
-      rows.forEach((row) => {
-        const hMax = Math.max(...row.map((q) => q.ids.length));
-        let x = 0;
-        row.forEach((q) => {
-          const y0 = y - (q.ids.length === 1 && hMax > 1 ? ((hMax - 1) * PY) / 2 : 0);
-          q.ids.forEach((r, i) => r.forEach((id, j) => {
-            const pos = [x + j * PX, y0 - i * PY, depth];
-            if (id) cells.push({ id, t: q.ts[i] || null, pos, w: CW, h: CH, plate: q.key, zone: z.id });
-          }));
-          const box = { x0: x - PX / 2, x1: x + (q.ids[0].length - 0.5) * PX, y0: y0 - (q.ids.length - 0.5) * PY, y1: y0 + PY / 2, z: depth };
-          plates.push(Object.assign(q, { zone: z.id, zkey: z.key, box, masks: q.ids.flatMap((r, i) => r.map((id, j) => (id ? null : [x + j * PX, y0 - i * PY, depth])).filter(Boolean)) }));
-          x += q.ids[0].length * PX + GAP;
+    // раскладок несколько, берётся та, где блок в кадре крупнее: параметры снизу или справа (cols — вычисления одним столбцом)
+    const layout = ({ maxW, side, cols }) => {
+      const cells = [];
+      const plates = [];
+      let y = 0;
+      const wide = (z) => z.plates.reduce((a, q) => a + q.ids[0].length * PX + GAP, 0);
+      const wIn = Math.max(...zones.filter((z) => z.key === 'in' || z.key === 'h').map(wide));
+      const order = side ? ['in', 'h', 'par', 'blk', 'out'].flatMap((k) => zones.filter((z) => z.key === k)) : zones;
+      order.forEach((z) => {
+        const aside = side && z.key === 'par';
+        const x00 = aside ? (cols || wIn) + 4 : 0;
+        const yKeep = y;
+        if (aside) y = 0;
+        z.id = z.key + (z.h == null ? '' : HN[z.h]);
+        const depth = z.key === 'h' ? -2.6 * (d.nH - 1 - z.h) * (vert ? 0.4 : 1) : 0;
+        const rows = [[]];
+        let w = 0;
+        z.plates.forEach((q) => {
+          const pw = q.ids[0].length * PX + GAP;
+          if (w && w + pw > (aside ? Math.max(12, maxW - x00) : cols || maxW)) { rows.push([]); w = 0; }
+          rows[rows.length - 1].push(q);
+          w += pw;
         });
-        y -= hMax * PY + FLOOR;
+        z.y1 = y;
+        rows.forEach((row) => {
+          const hMax = Math.max(...row.map((q) => q.ids.length));
+          let x = x00;
+          row.forEach((q) => {
+            const y0 = y - (q.ids.length === 1 && hMax > 1 ? ((hMax - 1) * PY) / 2 : 0);
+            q.ids.forEach((r, i) => r.forEach((id, j) => {
+              const pos = [x + j * PX, y0 - i * PY, depth];
+              if (id) cells.push({ id, t: q.ts[i] || null, pos, w: CW, h: CH, plate: q.key, zone: z.id });
+            }));
+            const box = { x0: x - PX / 2, x1: x + (q.ids[0].length - 0.5) * PX, y0: y0 - (q.ids.length - 0.5) * PY, y1: y0 + PY / 2, z: depth };
+            plates.push(Object.assign(q, { zone: z.id, zkey: z.key, box, masks: q.ids.flatMap((r, i) => r.map((id, j) => (id ? null : [x + j * PX, y0 - i * PY, depth])).filter(Boolean)) }));
+            x += q.ids[0].length * PX + GAP;
+          });
+          y -= hMax * PY + FLOOR;
+        });
+        z.y0 = y + FLOOR;
+        if (aside) y = cols ? yKeep : Math.min(y, yKeep);
+        z.aside = aside;
+        z.x0 = Math.min(...z.plates.map((q) => q.box.x0));
+        z.x1 = Math.max(...z.plates.map((q) => q.box.x1));
+        z.z = depth;
       });
-      z.y0 = y + FLOOR;
-      z.x0 = Math.min(...z.plates.map((q) => q.box.x0));
-      z.x1 = Math.max(...z.plates.map((q) => q.box.x1));
-      z.z = depth;
-    });
+      const bx = (k, f) => f(...plates.map((q) => q.box[k]));
+      const [w, h] = [bx('x1', Math.max) - bx('x0', Math.min), bx('y1', Math.max) - bx('y0', Math.min)];
+      return { cells, plates, k: vert ? Math.min(330 / (w + 2), 500 / (h + 3)) : Math.min(684 / (w + 9), 460 / (h + 3)) };
+    };
+    const opts = vert ? [17, 24, 32].map((maxW) => ({ maxW })) : [30, 40, 50, 64].flatMap((maxW) => [{ maxW }, { maxW, side: true }, { maxW, side: true, cols: maxW * 0.6 }]);
+    const best = opts.map((q) => ({ q, k: layout(q).k })).reduce((a, b) => (b.k > a.k + 1e-9 ? b : a)).q;
+    const { cells, plates } = layout(best); // последняя раскладка записывает места этажей в zones
     const POS = Object.fromEntries(cells.map((c) => [c.id, c]));
     const PL = Object.fromEntries(plates.map((q) => [q.key, q]));
     // остаточные дороги: откуда и куда (пластины)
@@ -198,7 +215,7 @@
     const G = o.G || MC.transformerTrainer._pure;
     const V = MC.transformerViews;
     const d = A.dims(p.transformer);
-    const lb = (p.transformer.labels || {});
+    const lbx = ((p.transformer.labels || {}).x || []).length ? p.transformer.labels.x : null; // слова токенов, если они есть в задаче
     const pref = Object.assign({ open: false, view: 'd3' }, MC.storage.get('transformer-3d', {}) || {});
     if (!(pref.view in YAW)) pref.view = 'd3';
     const save = () => MC.storage.set('transformer-3d', pref);
@@ -286,7 +303,7 @@
       const ys = pts.map((q) => q[1]);
       const z = pts[0][2];
       // место для подписей слева и сверху
-      pts.push([Math.min(...xs) - (list === SC.cells ? 5.5 : 3), Math.max(...ys) + 1.6, z], [Math.max(...xs) + 0.5, Math.min(...ys) - 0.4, z]);
+      pts.push([Math.min(...xs) - (list === SC.cells && !SC.vert ? 9 : 3), Math.max(...ys) + 1.6, z], [Math.max(...xs) + 0.5, Math.min(...ys) - (list === SC.cells && SC.vert ? 6 : 0.4), z]);
       return C3.fitCam(pts, YAW[pref.view] * (SC.vert ? 0.6 : 1), PITCH[pref.view], W, Hh, FOV);
     }
     function fly(to, now) {
@@ -355,17 +372,19 @@
       });
       // названия этажей и токены строк
       SC.zones.forEach((z) => {
-        const a = P([z.x0 - 0.9, z.y1 + PY * 0.5 + 0.25, z.z]);
+        // вход — над дугами внимания, параметры справа — над матрицами, остальные — слева от своей строки
+        const top = z.key === 'in' || z.aside;
+        const a = P([z.aside ? z.x0 : z.x0 - (top ? 0.9 : 1.2), top ? z.y1 + PY * 0.5 + (z.aside ? 1.9 : 0.6) : z.y1 - 0.4, z.z]);
         if (!alone(z.id) || a.z < 0.4) return;
-        const T = S('text', { class: 'c3-ltitle tf3-z' + (st.zone === z.id ? ' on' : ''), x: fx(Math.max(6, SC.vert ? a.x : a.x - 4)), y: fx(a.y - 2), 'data-z': z.id }, zoneName(z));
+        const T = S('text', { class: 'c3-ltitle tf3-z' + (st.zone === z.id ? ' on' : ''), x: fx(Math.max(6, a.x)), y: fx(a.y), 'data-z': z.id, style: 'text-anchor:' + (z.aside ? 'start' : 'end') }, zoneName(z));
         if (!SC.vert || st.zone) out.push(T);
       });
       const xp = SC.PL.e || SC.PL.x;
       if (alone(xp.zone)) {
-        J(d.T).forEach((t) => {
-          const a = P([xp.box.x0 - 0.2, xp.box.y1 - PY * (t - 0.5), xp.box.z]);
+        xp.ts.forEach((t, i) => { // строк может быть меньше, чем токенов: ненужные ответу не считаются
+          const a = P([xp.box.x0 - 0.9, xp.box.y1 - PY * (i + 0.5), xp.box.z]);
           const fz = Math.min(13, a.s * 0.75);
-          if (fz >= 6) out.push(S('text', { class: 'c3-ldim tf3-tok' + (st.time === t ? ' on' : ''), x: fx(a.x), y: fx(a.y), 'font-size': fx(fz), 'data-t': String(t) }, lb.x ? String(lb.x[t - 1]) : String(t)));
+          if (fz >= 6) out.push(S('text', { class: 'c3-ldim tf3-tok' + (st.time === t ? ' on' : ''), x: fx(a.x), y: fx(a.y), 'font-size': fx(fz), 'data-t': String(t) }, lbx ? String(lbx[t - 1]) : String(t)));
         });
         // дуги внимания: толщина — вес (самовнимание)
         if (!d.cross && !g) {
@@ -435,6 +454,7 @@
         let text = show ? fmt(q.v) : '?';
         // тесная клетка — на знак короче, чем совсем без числа
         if (show && fit(text) < 6.5 && Math.abs(q.v) >= 0.01) text = G.num(q.v, lang, 2);
+        if (show && fit(text) < 5.2 && fit('0000') >= 5.2) text = Math.abs(q.v) < 0.05 ? '≈0' : G.num(q.v, lang, 1);
         const fz = fit(text);
         if (fz >= 5.2) grp.append(S('text', { class: 'c3-num' + (show ? '' : ' unk'), x: fx(mid.x), y: fx(mid.y), 'font-size': fx(fz) }, text));
         out.push(grp);
@@ -447,7 +467,7 @@
     function drawBars() {
       segBox.replaceChildren(seg(X.title, ['fw', 'bw', 're'].map((k) => [k, X.phase[k]]), st.phase, (k) => { stopPass(); st.phase = k; st.term = null; draw(); }));
       if (U() > 1) segBox.append(seg(X.iter, J(U()).map((k) => [k - 1, X.iterN(k - 1)]), st.n, (k) => { stopPass(); st.n = k; draw(); }));
-      if (d.T > 1) segBox.append(H('span', { class: 'tr-label' }, X.posL), seg(X.posL, [[0, '—']].concat(J(d.T).map((t) => [t, lb.x ? String(lb.x[t - 1]) : String(t)])), st.time || 0, (t) => { stopPass(); st.time = t || null; draw(true); }));
+      if (d.T > 1) segBox.append(H('span', { class: 'tr-label' }, X.posL), seg(X.posL, [[0, '—']].concat(J(d.T).map((t) => [t, lbx ? String(lbx[t - 1]) : String(t)])), st.time || 0, (t) => { stopPass(); st.time = t || null; draw(true); }));
       const b = H('button', { type: 'button', class: 'c3-tog', 'aria-pressed': String(!passBox.hidden) }, MC.ui.icon('play'), X.pass);
       b.addEventListener('click', () => (passBox.hidden ? startPass() : (stopPass(), draw())));
       segBox.append(H('div', { class: 'c3-togs' }, b));

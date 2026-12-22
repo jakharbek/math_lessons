@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-trainer="transformer">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: a transformer — Math, bone by bone</title>
+  <meta name="description" content="Practice for the transformer: queries, keys and values, attention weights, heads, the mask, residual connections, normalization, the FFN, the answer, the loss, the backward pass, the update and the check. The block in numbers, a 3D model, a step-by-step walkthrough, every number decoded and a laboratory where a small transformer trains on your text right in the browser.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/transformer/tf.js,../../../trainers/transformer/help.js,../../../trainers/transformer/texts.js,../../../trainers/transformer/base.js,../../../trainers/transformer/sheet.js,../../../trainers/transformer/bank.js,../../../trainers/transformer/tftr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/transformer/quant.js,../../../trainers/transformer/views.js,../../../trainers/transformer/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/transformer/walk.js,../../../trainers/transformer/mini.js,../../../trainers/transformer/lab.js,../../../trainers/transformer/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">A transformer</h1>
+  <p class="dek rise">Practice for the transformer, the architecture behind GPT, BERT and LLaMA. You go through one whole training step: queries, keys and values, the attention weights $\alpha = \operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})$, heads, residual connections, normalization and the FFN, the answer and the loss, then the whole way back — through the attention softmax to the matrices $W^{Q}$, $W^{K}$, $W^{V}$, — the update and the check. The block is shown in numbers, any quantity can be broken down, and the trainer checks every number.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Order problems</h2>
+    <p>Choose a level. The request goes to the AI tutor of the course (Claude through claude-server on your computer); before sending you can add wishes to it or rewrite it completely. The trainer recomputes every block it receives: it checks the matrix sizes, the mask, the ReLU kink, overflow, the drop of the loss and the AI’s answers, so a problem with a mistake will not reach you. Below is “Your own block”: the tokens, the heads, the mask, the normalization, the FFN and all the numbers can be set by yourself.</p>
+    <div id="tf-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solution</h2>
+    <div id="tf-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Worked by hand: one training step in a notebook</h2>
+    <p>The smallest attention: two tokens $x_1 = (1, 0)$ and $x_2 = (0, 1)$, one head, the query, the key and the value are one number each, the answer is read from the last position. The matrices are columns: $W^{Q} = (0.5, 1)^{\mathsf T}$, $W^{K} = (1, -0.5)^{\mathsf T}$, $W^{V} = (2, 1)^{\mathsf T}$; the output $\hat y = h_2$, the correct answer $y = 1$, the step $\eta = 0.2$. The training step is written the way it is written in a notebook: forward, the answer and the error, back through softmax, the gradients of the matrices, the update and the check. Turn the pages with “Back” and “Next” (or ← →), open “All steps” to see the whole walkthrough, and the “For the notebook” view leaves only the formulas and the final table. Every problem of the trainer has the same walkthrough under its steps.</p>
+    <div id="tf-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: one training step of a transformer</h2>
+    <p>The input is tokens — the rows of a matrix $X$ of size $T\times d$. If there are positions, a matrix $P$ has been added to them. The notation is by rows, as in the paper “Attention Is All You Need” (2017): a vector multiplies a matrix from the left.</p>
+    <p><strong>A. Attention.</strong> Every head turns the tokens into queries, keys and values:</p>
+    <div class="eq nonum">$$Q = XW^{Q}, \qquad K = XW^{K}, \qquad V = XW^{V}.$$</div>
+    <p>The query of position $i$ is compared with the key of every position $j$. The scores turn into shares, the shares weigh the values:</p>
+    <div class="eq nonum">$$s_{ij} = \frac{q_i\cdot k_j}{\sqrt{d_k}}, \qquad \alpha_{ij} = \frac{e^{s_{ij}}}{\sum_m e^{s_{im}}}, \qquad h_i = \sum_j\alpha_{ij}v_j.$$</div>
+    <p>The <strong>mask</strong> of causal attention puts $s_{ij} = -\infty$ for $j &gt; i$: the future gets the weight zero. In <strong>cross</strong>-attention the queries come from the block’s own tokens, and the keys and values from the encoder memory $C$: $K = CW^{K}$, $V = CW^{V}$.</p>
+    <p><strong>The rest of the block.</strong> The head outputs are put side by side and mixed by the matrix $W^{O}$; then come a residual connection, normalization and a two-layer network, the same for all positions:</p>
+    <div class="eq nonum">$$M = [H^{A}\ H^{B}]\,W^{O}, \qquad R = \operatorname{Norm}(X + M).$$</div>
+    <div class="eq nonum">$$\operatorname{FFN}(r) = \varphi(rW^{1} + b^{1})\,W^{2} + b^{2}, \qquad R' = \operatorname{Norm}\bigl(R + \operatorname{FFN}(R)\bigr).$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>What</th><th>Formula</th><th>Where it is found</th></tr></thead>
+        <tbody>
+          <tr><td>LayerNorm</td><td>$\dfrac{r_j - \mu}{\sigma}$, $\ \mu = \dfrac1d\sum_j r_j$, $\ \sigma^2 = \dfrac1d\sum_j(r_j - \mu)^2$</td><td>the 2017 paper, GPT, BERT</td></tr>
+          <tr><td>RMSNorm</td><td>$\dfrac{r_j}{\rho}$, $\ \rho^2 = \dfrac1d\sum_j r_j^2$</td><td>LLaMA and many newer models</td></tr>
+          <tr><td>After the sum (post)</td><td>$\operatorname{Norm}(X + M(X))$</td><td>the 2017 paper, GPT-1, BERT</td></tr>
+          <tr><td>Before the sublayer (pre)</td><td>$X + M(\operatorname{Norm}(X))$</td><td>GPT-2, GPT-3, LLaMA</td></tr>
+          <tr><td>ReLU, GELU, SiLU</td><td>$\max(0, z)$, $\ z\,\Phi(z)$, $\ z\,\sigma(z)$</td><td>the 2017 paper; GPT and BERT; in LLaMA — inside SwiGLU</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In real models the denominator of the normalization has a small $\varepsilon$, and the normalization is followed by a trainable scale (in LayerNorm also a shift); they are left out of the problems so that the numbers can be computed by hand. $\Phi$ is the normal distribution function.</p>
+    <p><strong>The answer and B. The error.</strong> The output layer reads the last position, every position or their mean: $o = rU + b^{U}$. In the pairs “linear output — squared loss”, “sigmoid — binary cross-entropy”, “softmax — cross-entropy” the output error is the same: $\delta^{\circ} = \partial L/\partial o = \hat y - y$.</p>
+    <p><strong>C. The backward pass</strong> goes against the arrows. A sum hands the gradient to both terms unchanged — that is why a residual connection carries it to the input in full. The main place is the attention softmax. Denote $g_{ij} = \partial L/\partial\alpha_{ij} = \dfrac{\partial L}{\partial h_i}\cdot v_j$ and the mean $\overline g_i = \sum_j\alpha_{ij}g_{ij}$:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial s_{ij}} = \alpha_{ij}\,(g_{ij} - \overline g_i), \qquad \frac{\partial L}{\partial q_i} = \frac{1}{\sqrt{d_k}}\sum_j\frac{\partial L}{\partial s_{ij}}\,k_j.$$</div>
+    <div class="eq nonum">$$\frac{\partial L}{\partial k_j} = \frac{1}{\sqrt{d_k}}\sum_i\frac{\partial L}{\partial s_{ij}}\,q_i, \qquad \frac{\partial L}{\partial v_j} = \sum_i\alpha_{ij}\,\frac{\partial L}{\partial h_i}.$$</div>
+    <p>The matrices are the same for all positions, so their gradients are sums over the positions:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial W^{Q}} = X^{\mathsf T}\frac{\partial L}{\partial Q}, \qquad \frac{\partial L}{\partial W^{K}} = X^{\mathsf T}\frac{\partial L}{\partial K}, \qquad \frac{\partial L}{\partial W^{V}} = X^{\mathsf T}\frac{\partial L}{\partial V}.$$</div>
+    <p><strong>Why divide by $\sqrt{d_k}$.</strong> If the query and the key have independent components with mean $0$ and variance $1$, the variance of $q\cdot k$ is $d_k$. For a large $d_k$ the scores drift apart, softmax gives almost everything to one key, all $\alpha_{ij}(g_{ij} - \overline g_i)$ are close to zero, and attention stops learning. After the division the variance is $1$ again.</p>
+    <p><strong>D. The update</strong> — all the parameters at once, the shift with its own sign: $\theta + \bigl(-\eta\,\partial L/\partial\theta\bigr)$.</p>
+    <p><strong>E. The check</strong> — the same tokens once more with the new matrices (without rounding): the loss must decrease.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Cheat sheet: what to differentiate with respect to what in a transformer</h2>
+    <p>The derivative $\dfrac{\partial T}{\partial B}$ answers the question: how much does the <em>upper</em> quantity $T$ move if the <em>lower</em> one $B$ is moved a little while everything given except $B$ stays in place. The general rules are in the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>; here is the same for attention.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Question</th><th>Answer for a transformer</th></tr></thead>
+        <tbody>
+          <tr><td>What quantities there are</td><td>The data are the tokens $x_i$, the positions $p_i$, the correct answers $y$; the parameters are $W^{Q}$, $W^{K}$, $W^{V}$, $W^{O}$, the matrices of the FFN and of the output; the intermediate ones are $q_i$, $k_j$, $v_j$, $s_{ij}$, $\alpha_{ij}$, $h_i$, $r_i$, $\hat y$; the result is the loss $L$.</td></tr>
+          <tr><td>Local derivatives</td><td>For $d_k = 1$: $\dfrac{\partial s_{ij}}{\partial q_i} = k_j$, $\;\dfrac{\partial s_{ij}}{\partial k_j} = q_i$, $\;\dfrac{\partial h_i}{\partial v_j} = \alpha_{ij}$, $\;\dfrac{\partial h_i}{\partial\alpha_{ij}} = v_j$.</td></tr>
+          <tr><td>Why softmax has two cases</td><td>One score changes all the shares of the row: $\dfrac{\partial\alpha_{ij}}{\partial s_{ij}} = \alpha_{ij}(1 - \alpha_{ij})$, and for a neighbour $\dfrac{\partial\alpha_{im}}{\partial s_{ij}} = -\alpha_{im}\alpha_{ij}$. The share of one grows at the expense of the others.</td></tr>
+          <tr><td>Why a sum over positions</td><td>The matrix $W^{K}$ is one, but there are $T$ keys: a path leads from it to $L$ through every $k_j$. The derivatives along the paths add up.</td></tr>
+          <tr><td>How many paths from a token</td><td>The token $x_i$ enters its query, its key, its value and the residual connection — the contributions of all the paths add up.</td></tr>
+          <tr><td>When there is no path</td><td>The mask removes the arrows from the future: $\partial h_1/\partial x_2 = 0$. If the answer is read from the last position, the queries of the other positions of a single block do not reach the loss: $\partial L/\partial q_1 = 0$.</td></tr>
+          <tr><td>What a residual connection does</td><td>The derivative of $r = x + m(x)$ is one plus the derivative of the sublayer: even if the sublayer is silent, the gradient passes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Example: two tokens, one head, $d_k = 1$, the answer $\hat y = h_2$, squared loss. The paths from the query $q_2$ to $L$ go through both scores, but the shares add up to one, $\alpha_{21} + \alpha_{22} = 1$, so</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial q_2} = \underbrace{(\hat y - y)}_{\partial L/\partial h_2}\ \underbrace{\alpha_{21}\,\alpha_{22}}_{\text{softmax}}\ (v_1 - v_2)(k_1 - k_2).$$</div>
+    <p>One can see when the query does not learn: the answer is already correct, one of the shares is almost zero, the values are equal or the keys are equal. In a problem card all this is shown by the block “What by what” under the steps: a scheme of the quantities of your block, a choice of any upper and lower one, the paths and their contributions, a check by a shift and the backward pass step by step. The numbers of the steps you have not solved yet are hidden there.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are entered as on a calculator: <code>0,25</code> or <code>0.25</code>, <code>-1,5</code>, a fraction <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sqrt(2)</code>, <code>sigma(1)</code>. The answer is checked exactly or to the rounding you wrote, and in the next fields the trainer accepts the number computed from your rounded value.</p>
+    <p>Instead of a number you can write an expression through names — they are shown above the fields of a step in the “Names for the answer” row. The number right after the letter is the position of the token, the one after “_” is the place in the vector: the input <code>x2_1</code>, the query <code>q2</code>, the key <code>k1</code>, the value <code>v1</code>, the attention output <code>h2</code>. A score and a weight have two numbers — who looks and at whom: <code>s2_1</code>, <code>al2_1</code>. If there are two heads, the name of the head follows the letter: <code>qA2</code>, <code>alB2_1</code>. The matrices are <code>wq_11</code>, <code>wk_21</code>, <code>wv_11</code>, mixing the heads <code>wo_12</code>, the output <code>wu</code> and its bias <code>bu</code>, the answer <code>yh</code>, the loss <code>L</code>, the output error <code>dO</code>; a gradient is the letter <code>g</code> before the name: <code>gs2_1</code>, <code>gwq_11</code>. Quantities of the next training step have its number at the end: <code>wq_11_1</code>. Write <code>exp(s2_1)/(exp(s2_1) + exp(s2_2))</code> or <code>wq_11 + (-eta*gwq_11)</code> — the trainer substitutes the numbers, shows the substitution and checks the result. The calculator icon in the field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>The architecture is one transformer block:</strong> from two to four tokens, one or two heads, self-attention, a causal mask or cross-attention to a memory, positions, the matrix $W^{O}$, residual connections, LayerNorm or RMSNorm after the sum or before the sublayer, an FFN with ReLU, GELU or SiLU; the answer from the last position, at every position or from the mean, a linear, sigmoid or softmax output.</li>
+      <li><strong>The steps are as in a textbook:</strong> A — queries, keys and values, scores, softmax, the head output, the rest of the block, the answer and the loss; B — the output error; C — the way back to the attention matrices; D — the update; E — a forward pass with the new matrices. Only the needed quantities are computed: if the answer is read from the last position, the queries of the others are not needed.</li>
+      <li><strong>The figure is the block in numbers:</strong> a row is a token, the attention map stands next to the scores; tabs “Forward pass”, “Backward pass”, “Update”, “Check”. Click a row number — the path of one token lights up. The figure shows only what you have already computed, the rest is “?”.</li>
+      <li><strong>A breakdown of any quantity:</strong> click a cell — everything connected to it lights up, and a formula with the numbers of the problem opens below. The quantities inside the formulas can be clicked too: open $L$, then $\hat y$, then $h_2$, then $\alpha_{21}$ — down to the tokens.</li>
+      <li><strong>A 3D model:</strong> the block in space, the numbers as a relief, attention as arcs between the tokens: the larger the weight, the thicker the arc. Rotate it, zoom in, choose a token or a quantity to see its path, add the terms one by one and start the walk through the layers.</li>
+      <li><strong>The step-by-step walkthrough, the full decoding and “What by what”</strong> are under the steps of every problem: a notebook record, a sheet A–E with the numbers substituted and any derivative of the block with its paths. Items of unsolved steps are closed: you can open them, but the step becomes peeked. Every line has “More detail” with the working and the concepts of the mathematical base: query, key, value, mask, positions, normalization and others.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers:</strong> it performs the forward and backward passes itself and compares the AI’s answers. In “Your own block” the structure and the numbers are yours (there are ready ones: one head, the 2017 encoder, GPT, LLaMA, cross-attention), the check is the same.</li>
+      <li><strong>Typical mistakes are recognised:</strong> $\sqrt{d_k}$ is forgotten, softmax is taken over a column, the future got into the denominator, the query was compared with the value, the residual connection or the path along it is forgotten, the gradient of a shared matrix is taken from one position, the mean is forgotten in the backward pass of softmax, a step along the gradient instead of against it. Hints come one by one, and every field has help, a question to the tutor and the answer of that field.</li>
+      <li><strong>Training can go on</strong> with the “Create the next step” button. The test, “Solve all steps”, printing a series, a link to a series and a backup are as in the other trainers of the course.</li>
+      <li><strong>Without the AI server</strong> a built-in set of 16 checked problems of three levels works: from one head and two tokens to a whole block with two heads, a mask, normalization and an FFN.</li>
+      <li><strong>The Transformer Test</strong> at the end of the page is a laboratory: a small transformer trains on your text and shows where every head looks; word order, positions and the mask in experiments; what breaks if a part of the network is removed; why to divide by $\sqrt{d_k}$ and how many multiplications the cache saves. The text does not leave the browser.</li>
+      <li>Problems and your work are stored only in your browser.</li>
+    </ul>
+  </section>
+
+  <section id="transformer-test">
+    <h2>Transformer Test: attention at work</h2>
+    <p>Here a transformer works for real. The laboratory has five parts. <strong>Train on a text</strong> — a network of one or two blocks learns to guess the next character of your text, continues it and shows the attention maps of every head. <strong>Your own words</strong> — rearrange the words and see whether attention notices it without positions, with positions and with a mask. <strong>What to remove</strong> — the full network competes with networks without positions, without the second block and without residual connections. <strong>Why √d_k</strong> — how softmax saturates. <strong>Cache and cost</strong> — how many multiplications every new token takes.</p>
+    <p>All computations run in the browser, and the random number generator has a seed, so an experiment can be repeated. The “Transformer Test” button in a problem card brings the tokens and matrices of that problem to the second part.</p>
+    <div id="tf-test"></div>
+  </section>
+</main>
+</body>
+</html>

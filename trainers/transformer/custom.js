@@ -35,7 +35,7 @@
       read: { last: ['с последней позиции', 'from the last position', 'oxirgi pozitsiyadan'], all: ['у каждой позиции', 'at every position', 'har pozitsiyada'], mean: ['со среднего', 'from the mean', 'o‘rtachadan'] },
       out: { id: ['линейный, ½Σ(ŷ − y)²', 'linear, ½Σ(ŷ − y)²', 'chiziqli, ½Σ(ŷ − y)²'], sig: ['сигмоида, перекрёстная энтропия', 'sigmoid, cross-entropy', 'sigmoida, kross-entropiya'], softmax: ['softmax, перекрёстная энтропия', 'softmax, cross-entropy', 'softmax, kross-entropiya'] },
     },
-    att: ['Готовое внимание:', 'Ready attention:', 'Tayyor diqqat:'], atts: { equal: ['поровну (Wᵠ = 0)', 'equal shares (query matrix 0)', 'teng (so‘rov matritsasi 0)'], same: ['ищет похожих', 'looks for similar', 'o‘xshashini izlaydi'], other: ['ищет непохожих', 'looks for different', 'o‘xshamaganini izlaydi'] },
+    att: ['Готовое внимание:', 'Ready attention:', 'Tayyor diqqat:'], atts: { equal: ['поровну (все запросы 0)', 'equal shares (query matrix 0)', 'teng (so‘rov matritsasi 0)'], same: ['ищет похожих', 'looks for similar', 'o‘xshashini izlaydi'], other: ['ищет непохожих', 'looks for different', 'o‘xshamaganini izlaydi'] },
     m: { x: ['Токены X, строка — токен', 'Tokens X, a row is a token', 'Tokenlar X, satr — token'], pos: ['Позиции P', 'Positions P', 'Pozitsiyalar P'], mem: ['Память C', 'Memory C', 'Xotira C'], Q: ['Запросы', 'Queries', 'So‘rovlar'], K: ['Ключи', 'Keys', 'Kalitlar'], V: ['Значения', 'Values', 'Qiymatlar'], O: ['Смешивание голов', 'Mixing the heads', 'Boshlarni aralashtirish'], W1: ['FFN, слой 1', 'FFN, layer 1', 'FFN, 1-qatlam'], b1: ['сдвиг 1', 'bias 1', 'siljish 1'], W2: ['FFN, слой 2', 'FFN, layer 2', 'FFN, 2-qatlam'], b2: ['сдвиг 2', 'bias 2', 'siljish 2'], U: ['Выход', 'Output', 'Chiqish'], bU: ['сдвиг выхода', 'output bias', 'chiqish siljishi'], y: ['Правильные ответы y', 'Correct answers y', 'To‘g‘ri javoblar y'] },
     shape: ['Устройство', 'Structure', 'Tuzilish'], par: [(n, m) => 'параметров: ' + n + ' из ' + m, (n, m) => 'parameters: ' + n + ' of ' + m, (n, m) => 'parametrlar: ' + m + ' tadan ' + n], nums: ['Числа задачи', 'The numbers', 'Masala sonlari'],
     random: ['Случайные числа', 'Random numbers', 'Tasodifiy sonlar'], add: ['Добавить задачу', 'Add the problem', 'Masalani qo‘shish'], added: ['Задача добавлена в список.', 'The problem is added to the list.', 'Masala ro‘yxatga qo‘shildi.'], bad: ['Блок не подходит:', 'The block does not fit:', 'Blok mos emas:'], badNum: [(s) => 'не число: «' + s + '»', (s) => 'not a number: “' + s + '”', (s) => 'son emas: «' + s + '»'],
@@ -216,14 +216,15 @@
         field('eta', cell(() => s.eta, (v) => { s.eta = v; }, S.f.eta)), N('steps', 0, 2));
       const n = A.dims(specOf(s)).nPar;
       const info = H('div', { class: 'cn-shape tr-note-small' }, H('span', null, S.shape + ': ' + A.archShort(specOf(s))), H('span', { class: n > L.par ? 'bad' : '' }, S.par(n, L.par)));
-      const grid = (M, label) => H('div', { class: 'nn-grid', role: 'group', 'aria-label': label }, H('span', { class: 'tr-label' }, label),
-        H('div', { class: 'nn-mat', style: 'grid-template-columns: repeat(' + M[0].length + ', auto)' }, M.flatMap((row, i) => row.map((_, j) => cell(() => M[i][j], (v) => { M[i][j] = v; }, label + ' ' + (i + 1) + ',' + (j + 1))))));
-      const vec = (v, label) => H('div', { class: 'nn-grid', role: 'group', 'aria-label': label }, H('span', { class: 'tr-label' }, label),
-        H('div', { class: 'nn-mat', style: 'grid-template-columns: repeat(' + v.length + ', auto)' }, v.map((_, i) => cell(() => v[i], (x) => { v[i] = x; }, label + ' ' + (i + 1)))));
+      const plain = (t) => t.replace(/[$^]/g, '');
+      const grid = (M, label) => H('div', { class: 'nn-grid', role: 'group', 'aria-label': plain(label) }, H('span', { class: 'tr-label' }, MC.fig.rich(label)),
+        H('div', { class: 'nn-mat', style: 'grid-template-columns: repeat(' + M[0].length + ', auto)' }, M.flatMap((row, i) => row.map((_, j) => cell(() => M[i][j], (v) => { M[i][j] = v; }, plain(label) + ' ' + (i + 1) + ',' + (j + 1))))));
+      const vec = (v, label) => H('div', { class: 'nn-grid', role: 'group', 'aria-label': plain(label) }, H('span', { class: 'tr-label' }, MC.fig.rich(label)),
+        H('div', { class: 'nn-mat', style: 'grid-template-columns: repeat(' + v.length + ', auto)' }, v.map((_, i) => cell(() => v[i], (x) => { v[i] = x; }, plain(label) + ' ' + (i + 1)))));
       const m = S.m;
       const box = H('div', { class: 'nn-nums' }, grid(s.x, m.x), s.pos === 'own' ? grid(s.own, m.pos) : null, s.see === 'mem' ? grid(s.mem, m.mem) : null,
-        s.heads.map((h, k) => ['Q', 'K', 'V'].map((q) => grid(h[q], m[q] + ' W' + { Q: 'ᵠ', K: 'ᴷ', V: 'ⱽ' }[q] + (s.nH > 1 ? ' · ' + HN[k] : '')))),
-        s.mix === 'yes' ? grid(s.O, m.O + ' Wᴼ') : null, s.act === 'none' ? null : [grid(s.W1, m.W1), vec(s.b1, m.b1), grid(s.W2, m.W2), vec(s.b2, m.b2)], grid(s.U, m.U), vec(s.bU, m.bU), grid(s.y, m.y));
+        s.heads.map((h, k) => ['Q', 'K', 'V'].map((q) => grid(h[q], m[q] + ' $W^' + q + '$' + (s.nH > 1 ? ' · ' + HN[k] : '')))),
+        s.mix === 'yes' ? grid(s.O, m.O + ' $W^O$') : null, s.act === 'none' ? null : [grid(s.W1, m.W1), vec(s.b1, m.b1), grid(s.W2, m.W2), vec(s.b2, m.b2)], grid(s.U, m.U), vec(s.bU, m.bU), grid(s.y, m.y));
       const att = sel([['', S.att]].concat(Object.entries(S.atts)), '', (v) => {
         if (!v) return;
         s.heads.forEach((h) => { [h.Q, h.K] = ATT[v](s.d, s.dk); });

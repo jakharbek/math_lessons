@@ -2037,6 +2037,15 @@
         uz: 'Rekurrent tarmoq (RNN) kirishdan tekshiruvgacha: vaqt qadamlari bo‘yicha holat, javob, yo‘qotish, vaqt bo‘ylab teskari o‘tish (BPTT), umumiy vaznlar gradiyentlari, qirqish va yangilash. Yoyilgan tarmoq sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va tarmoq sizning matningizda o‘qiydigan laboratoriya.',
       },
     },
+    {
+      id: 'transformer', folder: 'transformer', lesson: '8.3', also: ['8.1'], mark: 'α',
+      title: { ru: 'Тренажёр: трансформер', en: 'Practice: a transformer', uz: 'Mashq: transformer' },
+      summary: {
+        ru: 'Блок трансформера от токенов до проверки: запросы, ключи и значения, веса внимания, головы, маска, остаточные связи, нормализация и FFN, ответ, потери, обратный проход через softmax внимания и обновление. Блок в числах и в 3D, разбор любой величины, полная расшифровка и лаборатория, где маленький трансформер обучается на вашем тексте.',
+        en: 'A transformer block from the tokens to the check: queries, keys and values, attention weights, heads, the mask, residual connections, normalization and the FFN, the answer, the loss, the backward pass through the attention softmax and the update. The block in numbers and in 3D, a breakdown of any quantity, the full decoding and a lab where a small transformer trains on your own text.',
+        uz: 'Transformer bloki tokenlardan tekshiruvgacha: so‘rovlar, kalitlar va qiymatlar, diqqat vaznlari, boshlar, niqob, qoldiq bog‘lanishlar, normallash va FFN, javob, yo‘qotish, diqqat softmaxi orqali teskari o‘tish va yangilash. Blok sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va kichik transformer sizning matningizda o‘qiydigan laboratoriya.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

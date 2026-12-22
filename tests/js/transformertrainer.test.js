@@ -332,3 +332,267 @@ test('«Что по чему»: каждая производная равна �
   }
   assert.ok(pairs > 10000, 'пар ' + pairs);
 });
+
+const strings = (o) => {
+  if (typeof o === 'string') return [o];
+  if (typeof o === 'function') return [o.toString().replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')];
+  return o && typeof o === 'object' ? Object.values(o).flatMap(strings) : [];
+};
+const shapeKeys = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, shapeKeys(o[k])])) : Array.isArray(o) ? o.length : typeof o);
+
+test('тексты рисунка, разбора, 3D-модели, «Своего блока» и лаборатории: одна форма на трёх языках, без кириллицы в переводах', () => {
+  for (const [name, T] of Object.entries({ views: MC.transformerViews.TXT, walk: MC.transformerWalk.TX, net3d: MC.transformer3D.TXT, custom: MC.transformerCustom.STR, lab: MC.transformerLab.TXT })) {
+    for (const L of ['en', 'uz']) {
+      assert.deepEqual(shapeKeys(T[L]), shapeKeys(T.ru), name + ' ' + L);
+      for (const q of strings(T[L])) assert.doesNotMatch(q, CYR, name + ' ' + L);
+    }
+  }
+});
+
+test('разбор по шагам: шаги ссылаются на ленту, равенства сходятся, три языка одной формы', () => {
+  const ruBank = G.bankProblems('ru');
+  let checked = 0;
+  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+    const p = fresh(p0);
+    const keys = new Set(G.plan(p, 'guided', L).map((q) => q.key));
+    const ru = fresh(ruBank.find((q) => q.key === p.key));
+    for (let n = 0; n < Math.max(1, G.updatesOf(p)); n++) {
+      const W = MC.transformerWalk.walkOf(p, L, n, G.KIT);
+      const R = MC.transformerWalk.walkOf(ru, 'ru', n, G.KIT);
+      assert.equal(W.steps.length, W.count, p.key);
+      assert.deepEqual(W.steps.map((x) => [x.id, x.tex.length, x.round.length]), R.steps.map((x) => [x.id, x.tex.length, x.round.length]), p.key + ' ' + L);
+      W.steps.forEach((x, k) => {
+        assert.equal(x.n, k + 1);
+        assert.ok(x.title && x.tex.length, p.key + ' ' + x.id);
+        for (const q of x.keys) assert.ok(keys.has(q) || !p.transformer.steps, p.key + ': шаг ленты ' + q);
+        if (L !== 'ru') assert.doesNotMatch(JSON.stringify(x), CYR, p.key + ' ' + x.id + ' ' + L);
+        for (const t of x.tex) {
+          assert.doesNotMatch(t, /undefined|NaN/, p.key + ' ' + x.id);
+          const r = arith(t);
+          checked += r.checked;
+          assert.ok(!r.bad, p.key + ' ' + x.id + ': ' + t + ' — ' + JSON.stringify(r.bad));
+        }
+      });
+    }
+  }
+  assert.ok(checked > 3000, 'проверено равенств: ' + checked);
+});
+
+test('3D-модель: каждая величина на своём месте и в кадре, клетки не закрывают друг друга, слагаемые складываются в числа движка', () => {
+  const D3 = MC.transformer3D;
+  const { FOV, YAW, PITCH } = D3.CAM;
+  for (const p of G.bankProblems('ru')) {
+    for (const vert of [false, true]) {
+      const S = D3.scene(p, 0, vert);
+      for (const x of S.M.nodes) assert.ok(S.POS[x.id], p.key + ': ' + x.id);
+      const [W, H] = vert ? [330, 600] : [720, 540];
+      const pts = D3.corners(S.cells);
+      const P = MC.cam3d.projector(MC.cam3d.fitCam(pts, YAW.d3 * (vert ? 0.6 : 1), PITCH.d3, W, H, FOV), W, H);
+      for (const q of pts.map(P)) assert.ok(q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H, p.key + ': в кадре');
+      const B = S.cells.map((c) => {
+        const [x, y, z] = c.pos;
+        const m = P(c.pos);
+        return { id: c.id, x: m.x, y: m.y, w: Math.abs(P([x + c.w / 2, y, z]).x - P([x - c.w / 2, y, z]).x), h: Math.abs(P([x, y + c.h / 2, z]).y - P([x, y - c.h / 2, z]).y) };
+      });
+      const side = (u, v, a, b) => Math.max(0, Math.min(u + a / 2, v + b / 2) - Math.max(u - a / 2, v - b / 2));
+      B.forEach((a, i) => B.slice(0, i).forEach((b) => {
+        const f = (side(a.x, b.x, a.w, b.w) * side(a.y, b.y, a.h, b.h)) / Math.min(a.w * a.h, b.w * b.h);
+        assert.ok(f <= 0.12, p.key + (vert ? ' (узкий экран)' : '') + ': ' + a.id + ' закрывает ' + b.id + ' на ' + Math.round(f * 100) + ' %');
+      }));
+    }
+    const { M } = D3.scene(p, 0);
+    const sum = (list) => list.reduce((a, q) => a + q.v, 0);
+    for (const x of M.nodes) {
+      const fw = D3.terms(M, x.id, false);
+      if (fw.length) near(sum(fw), M.g[x.id], 1e-9, p.key + ' ' + x.id);
+      const bw = D3.terms(M, x.id, true);
+      if (bw.length && M.bar[x.id] != null) near(sum(bw), M.bar[x.id], 1e-9, p.key + ' ∂L/∂' + x.id);
+    }
+    // прошлое потерь — всё, что считается; причинная маска: будущие токены не входят в путь оценки
+    assert.equal(D3.path(M, 'L').back.size, M.nodes.length - 1, p.key + ': L зависит от всех величин схемы');
+    if (p.transformer.mask === 'causal') {
+      for (const x of M.nodes.filter((q) => q.role === 'h')) {
+        const t = +x.id.split('.')[1];
+        for (const q of D3.path(M, x.id).back) if (/^x\./.test(q)) assert.ok(+q.split('.')[1] <= t, p.key + ': ' + q + ' в прошлом ' + x.id);
+      }
+    }
+    for (const phase of ['fw', 'bw', 're']) for (const L of LANGS) {
+      const st = D3.passStages(p, 0, phase, L);
+      assert.ok(st.length >= 4, p.key + ' ' + phase);
+      st.forEach((q) => assert.ok(q.ids.length && q.label && q.detail, p.key + ' ' + q.key));
+    }
+  }
+});
+
+test('рисунок: нерешённые числа скрыты, в задаче без обновления новые веса открываются вместе с градиентом', () => {
+  const V = MC.transformerViews;
+  for (const p0 of G.bankProblems('ru')) {
+    const p = fresh(p0);
+    const plan = G.plan(p, 'guided', 'ru');
+    let k = V.knownFn(p, 'guided', 'ru');
+    plan.forEach((q) => assert.ok(!k(q.key), p.key + ' ' + q.key));
+    assert.ok(!k('uu_0') && !k('p1_1'), p.key);
+    p.st.ok = Object.fromEntries(plan.map((q) => [q.key, 1]));
+    k = V.knownFn(p, 'guided', 'ru');
+    assert.ok(k('uu_0') && k('loss_0') && k('loss_1'), p.key);
+    for (const q of plan) assert.ok(V.PHASES.concat('re').includes(V.phaseOfKey(q.key, Math.max(1, G.updatesOf(p))).phase), q.key);
+  }
+});
+
+test('«Свой блок»: случайные числа для каждого готового устройства проходят проверку тренажёра', () => {
+  const C = MC.transformerCustom;
+  assert.deepEqual(Object.keys(C.ARCH), ['min', 'enc', 'gpt', 'llama', 'cross']);
+  for (const [id, a] of Object.entries(C.ARCH)) for (const L of LANGS) {
+    const s = C.shape(clone(a));
+    assert.ok(C.randomGood(s, L), id + ' ' + L);
+    assert.deepEqual(C.problems(s, C.STR[L]), [], id);
+    const r = C.problemOf(s, L);
+    assert.ok(!r.errors || !r.errors.length, id + ': ' + JSON.stringify(r.errors));
+  }
+});
+
+const E = MC.miniTransformer;
+const LAB = MC.transformerLab;
+
+test('сеть лаборатории: градиенты — как у центральной разности, KV-кэш даёт тот же ответ, формула цены — как счётчик умножений', () => {
+  for (const cfg of [{}, { causal: false }, { pos: 'none' }, { res: false }, { ffn: false }]) {
+    const net = new E.Net(Object.assign({ V: 5, d: 4, h: 2, L: 2, ctx: 5 }, cfg));
+    const ids = [0, 3, 2, 3, 1];
+    const ys = [3, 2, 3, 1, 4];
+    const loss = () => E.ceGrad(net.forward(ids), 5, ys, 1).L;
+    const run = net.forward(ids);
+    const g = net.backward(run, E.ceGrad(run, 5, ys, 1).dO, net.zeros());
+    for (const k in g) for (let i = 0; i < g[k].length; i++) {
+      const o = net.p[k][i];
+      net.p[k][i] = o + 1e-5;
+      const a = loss();
+      net.p[k][i] = o - 1e-5;
+      const b = loss();
+      net.p[k][i] = o;
+      near(g[k][i], (a - b) / 2e-5, 1e-6, JSON.stringify(cfg) + ' ' + k + '[' + i + ']');
+    }
+  }
+  const n = new E.Net({ V: 5, d: 8, h: 2, L: 2, ctx: 9, ff: 32 });
+  const ids = [1, 2, 3, 4, 0, 1, 2, 3, 4];
+  const full = n.forward(ids);
+  const cache = {};
+  const muls = E.countMul(() => ids.forEach((q, t) => n.step(q, cache).forEach((v, j) => near(v, full.O[t * 5 + j], 1e-12, 'кэш'))));
+  const C = E.cost({ T: 9, d: 8, L: 2 });
+  assert.equal(muls - 9 * 8 * 5, C.sumC, 'умножения с кэшем');
+  assert.equal(E.countMul(() => n.forward(ids)) - 9 * 8 * 5, C.full[8], 'умножения без кэша');
+  assert.ok(C.sumF > C.sumC);
+});
+
+test('обучение на тексте: потери начинаются у ln V и падают, опыт повторяется, вывод на трёх языках', () => {
+  const make = () => {
+    const L = new E.TextLab(E.prepText(LAB.TXT.ru.samples[1][1]), { ctx: 12, L: 1 });
+    const l0 = L.evalAll().L;
+    for (let i = 0; i < 120; i++) L.step();
+    return { L, l0, l1: L.evalAll().L };
+  };
+  const a = make();
+  const b = make();
+  near(a.l0, a.L.base, 0.4, 'начало у ln V');
+  assert.ok(a.l1 < a.l0 / 2, a.l0 + ' → ' + a.l1);
+  assert.equal(a.l1, b.l1);
+  assert.equal(a.L.sample(20, 0.5, 'к'), b.L.sample(20, 0.5, 'к'));
+  for (const l of LANGS) {
+    const t = LAB.textReport(a.L, l, a.L.heads(a.l1));
+    assert.ok(t.length > 60 && !/undefined|NaN/.test(t), t);
+    if (l !== 'ru') assert.doesNotMatch(t, CYR);
+  }
+});
+
+test('свои слова и токены задачи: без позиций и маски порядок не важен, позиции и маска его возвращают, маска прячет будущее', () => {
+  for (const l of LANGS) {
+    const words = LAB.wordsOf(LAB.TXT[l].sample);
+    const run = (exp, pos, mask) => {
+      const o = { words, exp, pos, mask, seed: 1 };
+      const r = LAB.exper(o);
+      const t = LAB.wordsReport(r, o, l);
+      assert.ok(t.length > 30 && !/undefined|NaN/.test(t), t);
+      r.a.forEach((h) => h.al.forEach((row, i) => {
+        near(row.reduce((s, v) => s + v, 0), 1, 1e-12, 'строка α');
+        if (mask === 'causal') row.forEach((v, j) => assert.ok(j <= i || v === 0));
+      }));
+      return r.shift;
+    };
+    for (const exp of ['rev', 'swap']) {
+      assert.ok(run(exp, 'none', 'none').every((v) => v === 0), 'перестановка');
+      assert.ok(Math.max(...run(exp, 'sin', 'none')) > 0.01, 'позиции');
+      assert.ok(Math.max(...run(exp, 'none', 'causal')) > 0.01, 'маска');
+    }
+    const s = run('last', 'sin', 'causal');
+    assert.ok(s.slice(0, -1).every((v) => v === 0) && s[s.length - 1] > 0, 'будущее не влияет на прошлое');
+  }
+  for (const p of G.bankProblems('ru')) assert.ok(LAB.exper({ p, exp: 'rev', pos: 'none', mask: 'none' }).shift.every((v) => v === 0), p.key);
+});
+
+test('деление на √d_k: без него softmax насыщается, с ним — нет; выводы о цене на трёх языках', () => {
+  const R = E.scaleRun();
+  const o = R[R.length - 1];
+  assert.equal(o.dk, 256);
+  near(o.std, 16, 1, 'разброс ≈ √d_k');
+  assert.ok(o.raw.max > 0.85 && o.sc.max < 0.45 && o.sc.g > 5 * o.raw.g);
+  for (const l of LANGS) for (const t of [LAB.scaleReport(R, l), ...[256, 2048].map((T) => LAB.costReport({ T, d: 64, L: 4 }, E.cost({ T, d: 64, L: 4 }), l))]) {
+    assert.ok(t.length > 60 && !/undefined|NaN/.test(t), t);
+    if (l !== 'ru') assert.doesNotMatch(t, CYR);
+  }
+});
+
+test('что убрать: «после такого же» выучивает только полная сеть, без позиций не найти первый символ', () => {
+  const race = (task, T, max) => {
+    const R = new E.Race({ task, T });
+    while (R.it < max && R.runs[0].done == null) { R.step(); if (R.it % 10 === 0) R.measure(); }
+    return R;
+  };
+  const of = (R, id) => R.runs.find((r) => r.id === id);
+  const R = race('after', 6, 600);
+  assert.ok(of(R, 'full').done != null, 'полная сеть научилась');
+  for (const id of ['nopos', 'one', 'nores']) assert.ok(of(R, id).acc < 0.8, id + ': ' + of(R, id).acc);
+  const F = race('first', 6, 300);
+  assert.ok(of(F, 'full').done != null && of(F, 'nopos').acc < 0.7);
+  for (const l of LANGS) {
+    const t = LAB.raceReport(R, l);
+    assert.ok(!/undefined|NaN/.test(t) && t.length > 100, t);
+    if (l !== 'ru') assert.doesNotMatch(t, CYR);
+  }
+});
+
+test('страницы и программа курса на трёх языках', () => {
+  const tr = MC.course.trainer('transformer');
+  assert.equal(tr.lesson, '8.3');
+  for (const L of ['en', 'uz']) assert.ok(tr.i18n.title[L] && !CYR.test(tr.i18n.title[L] + tr.i18n.summary[L]), L);
+  const files = { ru: 'trainers/transformer/index.html', en: 'en/trainers/transformer/index.html', uz: 'uz/trainers/transformer/index.html' };
+  const shape = (html) => ({
+    ids: [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]),
+    math: (html.match(/\$/g) || []).length,
+    code: [...html.matchAll(/<code>([^<]+)<\/code>/g)].map((m) => m[1]),
+    tags: [...html.slice(html.indexOf('<body>')).matchAll(/<\/?[a-z0-9]+/g)].map((m) => m[0]),
+  });
+  const scripts = (html) => html.match(/data-scripts="([^"]+)"/)[1].split(',').map((q) => q.replace(/^.*\/(?=[^/]+\/[^/]+$)/, '').replace(/^transformer\//, ''));
+  const ru = shape(read(files.ru));
+  for (const [L, f] of Object.entries(files)) {
+    assert.equal(MC.course.trainerHref('transformer', '', L), f);
+    const html = read(f);
+    assert.deepEqual(shape(html), ru, L);
+    assert.deepEqual(scripts(html), scripts(read(files.ru)), L);
+    for (const q of html.match(/data-scripts="([^"]+)"/)[1].split(',')) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), q)), f + ': ' + q);
+    assert.ok(html.includes(' ' + MC.transformerBank.length + ' '), f + ': число задач набора');
+    const plain = html.replace(/<[^>]+>/g, '').replace(/\$\\sqrt\{?d_k\}?\$/g, '√d_k');
+    for (const t of Object.values(LAB.TXT[L].tabs)) assert.ok(plain.includes(t), f + ': ' + t);
+    if (L !== 'ru') assert.ok(!CYR.test(html), L + ': кириллица');
+  }
+  const names = new Set();
+  for (const p0 of G.bankProblems('ru')) {
+    const p = fresh(p0);
+    for (const s of G.plan(p, 'guided', 'ru')) for (const f of s.fields) names.add(f.name || f.key);
+    for (const g of G.data(p).given) names.add(g.name);
+  }
+  for (const n of ['x2_1', 'q2', 'k1', 'v1', 'h2', 's2_1', 'al2_1', 'qA2', 'alB2_1', 'wq_11', 'wk_21', 'wv_11', 'wo_12', 'wu', 'bu', 'yh', 'L', 'dO', 'gs2_1', 'gwq_11', 'wq_11_1']) assert.ok(names.has(n) && read(files.ru).includes(n), 'имя ' + n);
+  const conf = MC.trainerConf;
+  assert.equal(conf.core, G);
+  assert.equal(conf.views, MC.transformerViews);
+  assert.equal(conf.store, 'transformer-trainer');
+  assert.equal(conf.host, 'tf');
+});
