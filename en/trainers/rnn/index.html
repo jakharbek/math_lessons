@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-trainer="rnn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: a recurrent network — Math, bone by bone</title>
+  <meta name="description" content="Practice for a recurrent neural network (RNN): the forward pass through time, the answer, the loss, backpropagation through time (BPTT), gradient clipping, the update and the check. The unrolled network in numbers, a 3D model, a step-by-step walkthrough, every number decoded and a laboratory where a network trains on your text right in the browser.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/rnn/base.js,../../../trainers/rnn/rnn.js,../../../trainers/rnn/texts.js,../../../trainers/rnn/sheet.js,../../../trainers/rnn/bank.js,../../../trainers/rnn/rnntr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/rnn/quant.js,../../../trainers/rnn/views.js,../../../trainers/rnn/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/rnn/walk.js,../../../trainers/rnn/cells.js,../../../trainers/rnn/lab.js,../../../trainers/rnn/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">A recurrent network</h1>
+  <p class="dek rise">Practice for a recurrent neural network (RNN), a network with memory. You go through one whole training step: the state $\mathbf h_t = \varphi(U\mathbf x_t + W\mathbf h_{t-1} + \mathbf b)$ step by step in time, the answer and the loss, then backpropagation through time (BPTT) from the last step to the first, collecting the gradients of the shared weights, clipping, the update and the check. The unrolled network is shown in numbers, any quantity can be broken down, and the trainer checks every number.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Order problems</h2>
+    <p>Choose a level. The request goes to the AI tutor of the course (Claude through claude-server on your computer); before sending you can add wishes to it or rewrite it completely. The trainer recomputes every network it receives: it checks the sizes, the ReLU kink, overflow, the drop of the loss and the AI’s answers, so a problem with a mistake will not reach you. Below is “Your own network”: the length of the sequence, the sizes, the activation, the clipping threshold and all the numbers can be set by yourself.</p>
+    <div id="rn-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solution</h2>
+    <div id="rn-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Worked by hand: one training step in a notebook</h2>
+    <p>The smallest recurrent network: two time steps, the input and the memory are one number each. The inputs are $x_1 = 1$, $x_2 = 0.5$, the initial state $h_0 = 0$, the weights $u = 0.5$, $w = 0.8$, $v = 1$, the biases are zero, the correct answer $y = 1$ and the step $\eta = 0.5$. The training step is written the way it is done in a notebook: forward in time, the answer and the error, back in time, collecting the gradients, the update and the check. Page through it with “Back” and “Next” (or ← →), open “All steps” to see the whole walkthrough, and the “For the notebook” view keeps only the formulas and the final table. Every problem of the trainer has the same walkthrough under its steps.</p>
+    <div id="rn-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: one training step of a recurrent network</h2>
+    <p>The input is a sequence $\mathbf x_1, \dots, \mathbf x_T$. The memory of the network is the state $\mathbf h_t$; before the first step it equals $\mathbf h_0$ (usually zero).</p>
+    <p><strong>A. The forward pass through time.</strong> One and the same cell is applied at every step $t = 1, \dots, T$:</p>
+    <div class="eq nonum">$$\mathbf z_t = U\mathbf x_t + W\mathbf h_{t-1} + \mathbf b, \qquad \mathbf h_t = \varphi(\mathbf z_t).$$</div>
+    <p>The answer is a linear layer on the state, after the last step or at every step:</p>
+    <div class="eq nonum">$$\mathbf o_t = V\mathbf h_t + \mathbf c, \qquad \hat{\mathbf y}_t = \mathbf o_t,\ \ \sigma(\mathbf o_t)\ \text{ or }\ \operatorname{softmax}(\mathbf o_t).$$</div>
+    <p><strong>B. The error.</strong> The losses of the steps that have an answer add up: $L = \sum_t L_t$. In the pairs “linear output — squared loss”, “sigmoid — binary cross-entropy”, “softmax — cross-entropy” the output error is the same: $\boldsymbol\delta^{\circ}_t = \partial L/\partial\mathbf o_t = \hat{\mathbf y}_t - \mathbf y_t$. A sigmoid with the squared loss adds the factor $\hat y(1 - \hat y)$.</p>
+    <p><strong>C. The backward pass through time</strong> (backpropagation through time, BPTT) goes from $t = T$ to $t = 1$. The state affects the loss in two ways: through the answer of its own step and through the next state,</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial\mathbf h_t} = V^{\mathsf T}\boldsymbol\delta^{\circ}_t + W^{\mathsf T}\boldsymbol\delta_{t+1}, \qquad \boldsymbol\delta_t = \frac{\partial L}{\partial\mathbf z_t} = \frac{\partial L}{\partial\mathbf h_t}\odot\varphi'(\mathbf z_t).$$</div>
+    <p>If a step has no answer, the first term is absent; the last step has no second one. The parameters are shared by all steps, so their gradients are sums over time:</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial U} = \sum_{t=1}^{T}\boldsymbol\delta_t\,\mathbf x_t^{\mathsf T}, \qquad \frac{\partial L}{\partial W} = \sum_{t=1}^{T}\boldsymbol\delta_t\,\mathbf h_{t-1}^{\mathsf T}, \qquad \frac{\partial L}{\partial\mathbf b} = \sum_{t=1}^{T}\boldsymbol\delta_t, \qquad \frac{\partial L}{\partial V} = \sum_t\boldsymbol\delta^{\circ}_t\,\mathbf h_t^{\mathsf T}, \qquad \frac{\partial L}{\partial\mathbf c} = \sum_t\boldsymbol\delta^{\circ}_t.$$</div>
+    <p><strong>Vanishing and exploding.</strong> If there is a single answer at the end, the error is multiplied $T - t$ times on the way from step $T$ to step $t$. For a state of one number</p>
+    <div class="eq nonum">$$\delta_t = \delta_T\prod_{k=t}^{T-1} w\,\varphi'(z_k).$$</div>
+    <p>If $|w\,\varphi'| &lt; 1$, the product quickly tends to zero and the network does not learn from the distant past; if it is greater than one, the product grows. Against explosion there is <strong>clipping by norm</strong>: $\kappa = \min\bigl(1,\ \tau/\|\nabla L\|\bigr)$, and all gradients are multiplied by $\kappa$. Against vanishing there are gated cells, LSTM and GRU.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Activation</th><th>$\varphi(z)$</th><th>$\varphi'(z)$ through $h$</th><th>What happens to the memory</th></tr></thead>
+        <tbody>
+          <tr><td>$\tanh$</td><td>from $-1$ to $1$</td><td>$1 - h^2$, at most $1$</td><td>the standard choice: the state is bounded, the gradient vanishes</td></tr>
+          <tr><td>Sigmoid</td><td>from $0$ to $1$</td><td>$h(1 - h)$, at most $\tfrac14$</td><td>the gradient vanishes even faster; in LSTM and GRU the sigmoid is a gate</td></tr>
+          <tr><td>ReLU</td><td>$\max(0, z)$</td><td>$1$ for $z &gt; 0$, otherwise $0$</td><td>no vanishing for $w = 1$, but the state can grow without limit</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>D. The update</strong> changes all parameters at once, the shift has its own sign: $\theta + \bigl(-\eta\,\kappa\,\partial L/\partial\theta\bigr)$; without clipping $\kappa = 1$.</p>
+    <p><strong>E. The check</strong> is the same sequence once more with the new parameters (without rounding): the loss must go down.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Cheat sheet: what to differentiate with respect to what in the unrolled network</h2>
+    <p>The derivative $\dfrac{\partial T}{\partial B}$ answers one question: how much the <em>top</em> quantity $T$ moves if we nudge the <em>bottom</em> one $B$ a little and keep everything given, except $B$, in place. The general rules are in the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>; here is the same for a network unrolled in time.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Question</th><th>Answer for a recurrent network</th></tr></thead>
+        <tbody>
+          <tr><td>Which quantities there are</td><td>Data — the inputs $x_t$, the initial state $h_0$, the correct answers $y_t$; parameters — $u$, $w$, $b$, $v$, $c$; intermediate — $z_t$, $h_t$, $o_t$, $\hat y_t$; the result — the loss $L$.</td></tr>
+          <tr><td>Where the arrows come from</td><td>From the formulas: $z_t = u x_t + w h_{t-1} + b$ gives the arrows $u, x_t, w, h_{t-1}, b \to z_t$. Arrows from $u$, $w$, $b$ go to <em>all</em> of $z_1, \dots, z_T$: the parameter is one.</td></tr>
+          <tr><td>Local derivatives</td><td>$\dfrac{\partial z_t}{\partial w} = h_{t-1}$, $\;\dfrac{\partial z_t}{\partial u} = x_t$, $\;\dfrac{\partial z_t}{\partial h_{t-1}} = w$, $\;\dfrac{\partial h_t}{\partial z_t} = \varphi'(z_t)$.</td></tr>
+          <tr><td>Why there is a sum over time</td><td>From $w$ to $L$ there are paths through every step $t$. The derivatives along the paths add up: $\dfrac{\partial L}{\partial w} = \sum_t \delta_t\,h_{t-1}$.</td></tr>
+          <tr><td>When there is no path</td><td>The past does not depend on the future: $\partial h_1/\partial x_2 = 0$. Parameters and data at the top also give $0$: they depend on nothing.</td></tr>
+          <tr><td>How far the past is visible</td><td>$\dfrac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} w\,\varphi'(z_k)$ — the longer the path, the more factors.</td></tr>
+          <tr><td>The accumulated ones are the steps of the problem</td><td>$\bar z_t = \delta_t$, $\;\bar h_t = \partial L/\partial h_t$, $\;\bar w = \sum_t\delta_t h_{t-1}$. The backward pass computes them against the arrows, from the last step to the first.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>An example: two time steps, one number in memory, a linear output, the squared loss. There are two paths from $w$ to $L$: $w \to z_2 \to h_2 \to \hat y \to L$ and $w \to z_1 \to h_1 \to z_2 \to h_2 \to \hat y \to L$, so</p>
+    <div class="eq nonum">$$\frac{\partial L}{\partial w} = \underbrace{(\hat y - y)\,v\,\varphi'(z_2)}_{\delta_2}\,h_1 + \underbrace{(\hat y - y)\,v\,\varphi'(z_2)\,w\,\varphi'(z_1)}_{\delta_1}\,h_0.$$</div>
+    <p>In the problem card this is shown by the block “What by what” under the steps: the diagram of the quantities of your network, any top and bottom quantity, the paths and their contributions, the check by a nudge and the backward pass step by step. The numbers of steps you have not solved yet are hidden there.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p>Numbers are entered as on a calculator: <code>0,25</code> or <code>0.25</code>, <code>-1,5</code>, a fraction <code>1/6</code>, <code>exp(-1)</code>, <code>ln(2)</code>, <code>sigma(1)</code>, <code>tanh(0.5)</code>. The answer is checked exactly or to the rounding you wrote, and in the next fields the trainer accepts the number computed from your rounded value.</p>
+    <p>Instead of a number you can write an expression through names — they are shown above the fields of a step in the “Names for the answer” row. The number right after the letter is the time step, the one after “_” is the place in the vector: the input <code>x2</code> (the second input of two — <code>x2_2</code>), the state <code>h1</code>, the sum <code>z2</code>, the error <code>d2</code>. The weights are <code>u</code>, <code>w</code>, <code>v</code> (matrix entries — <code>w_12</code>), the biases <code>b</code>, <code>c</code>, the answer <code>yh</code>, the loss <code>L</code>, the output error <code>dO</code>, the gradient norm <code>gn</code>, the clipping factor <code>kc</code>; a gradient is the letter <code>g</code> before the name: <code>gw</code>, <code>gu</code>, <code>gh1</code>. Quantities of the next training step have its number at the end: <code>w_1</code> for a weight that is one number, <code>w_12_1</code> for a matrix entry. Write <code>u*x2 + w*h1 + b</code> or <code>w + (-eta*gw)</code> — the trainer substitutes the numbers, shows the substitution and checks the result. The calculator icon in the field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>The architecture is a simple recurrent cell (an Elman network) and an output layer:</strong> from two to four time steps, the input, the state and the answer are from one to three numbers, $\tanh$, sigmoid or ReLU activation, an answer after the last step or at every step, a linear, sigmoid or softmax output, an initial state and a gradient clipping threshold.</li>
+      <li><strong>The steps are as in a textbook:</strong> A — the cell at every time step, the answer and the loss; B — the output error; C — the gradients of the output layer, the way back in time, collecting the gradients of $U$, $W$, $\mathbf b$ and clipping; D — the update; E — a forward pass with the new parameters. In the “Step by step” mode you also find the intermediate numbers: the activation derivative and the contribution of every time step.</li>
+      <li><strong>The figure is the unrolled network in numbers:</strong> the shared parameters stand apart, next to them there is a column for every time step; tabs “Forward pass”, “Backward pass”, “Update”, “Check”. The bar under a column shows how much of the error has reached that step. The figure shows only what you have already computed, the rest is “?”.</li>
+      <li><strong>A walk through time:</strong> the ← ▶ → buttons lead through the time steps: forward after the state, backward after the error.</li>
+      <li><strong>A breakdown of any quantity:</strong> click a cell — everything connected to it lights up, and a formula with the numbers of the problem opens below. The quantities inside the formulas can be clicked too: open $L$, then $\hat y$, then $h_3$ — down to the inputs.</li>
+      <li><strong>A 3D model:</strong> the unrolled network in space, time goes to the right, layers go up. Rotate it, zoom in, choose a quantity to see its path from the past, and start the walk through time.</li>
+      <li><strong>The step-by-step walkthrough, the full decoding and “What by what”</strong> are under the steps of every problem: a notebook record, a sheet A–E with the numbers substituted and any derivative of the unrolled network with its paths. Items of unsolved steps are closed: you can open them, but the step becomes peeked. Every line has “More detail” with the working and the concepts of the mathematical base.</li>
+      <li><strong>The AI writes the problems, and the trainer computes the numbers:</strong> it performs the forward and backward passes itself and compares the AI’s answers. In “Your own network” the architecture and the numbers are yours (there is ready memory: it fades, keeps, explodes, rotates), the check is the same.</li>
+      <li><strong>Typical mistakes are recognised:</strong> the memory is forgotten, the wrong state is taken, the gradient of a shared weight is taken from one step instead of the sum, the path through the next state is forgotten, the activation derivative is forgotten, $W$ is not transposed, the gradient is not clipped, a step along the gradient instead of against it. Hints come one by one, and every field has help, a question to the tutor and the answer of that field.</li>
+      <li><strong>Training can go on</strong> with the “Create the next step” button. The test, “Solve all steps”, printing a series, a link to a series and a backup are as in the other trainers of the course.</li>
+      <li><strong>Without the AI server</strong> a built-in set of 16 checked problems of three levels works: from two time steps with one number in memory to softmax over letters, gradient clipping and two training steps.</li>
+      <li><strong>The RNN Test</strong> at the end of the page is a laboratory: a network trains on your text and continues it, and you see what every memory unit stores; your own sequence goes through the network of a problem; vanishing and exploding gradients; a contest of RNN, GRU and LSTM on a task with memory. The text does not leave the browser.</li>
+      <li>Problems and your work are stored only in your browser.</li>
+    </ul>
+  </section>
+
+  <section id="rnn-test">
+    <h2>RNN Test: how the network remembers</h2>
+    <p>Here a recurrent network works for real: it reads a sequence, learns and forgets. The laboratory has four parts. <strong>Train on a text</strong> — the network learns to guess the next letter of your text and continues it on its own. <strong>Your own sequence</strong> — numbers pass through a cell, and you see how much of every input is left in the last state. <strong>Vanishing and exploding</strong> — how the gradient changes on its way to the past in RNN, GRU and LSTM. <strong>Who remembers longer</strong> — three cells race to learn one task with memory.</p>
+    <p>All computations run in the browser, and the random number generator has a seed, so an experiment can be repeated. The “RNN Test” button in a problem card brings the cell of that problem here.</p>
+    <div id="rn-test"></div>
+  </section>
+</main>
+</body>
+</html>

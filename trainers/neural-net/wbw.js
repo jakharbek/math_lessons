@@ -12,6 +12,9 @@
  *                        (self | leafTop | none | local | localAcc | acc | chain) и почему производная равна нулю.
  *   stages, backward   — обратный проход по схеме: L̄ = 1, дальше против стрелок q̄ = Σ c̄·∂c/∂q; z̄ = δ, W̄ = ∂L/∂W.
  *   pairTex, viaTex, barTex — формулы панели: по путям (буквами, формулами, числами), через соседей сверху, накопленная.
+ * Другая архитектура: ADAPT[p.kind] = {model(p, t), text(lang)} — своя модель в том же виде (рекуррентная сеть —
+ *   trainers/rnn/quant.js). Необязательное у модели: stages(), layout(ширина) (со своими стрелками segs и местами inst —
+ *   у общего веса точек несколько), final(накопленные, формат) — строки градиента, softs — группы входов softmax, defBot.
  * Интерфейс:
  *   mount(p, o)        — блок карточки задачи (через cardExtra в custom.js): схема величин сети (широкий экран — слева
  *                        направо, узкий — сверху вниз; вес — точка на стрелке a_j → z_i, сдвиг — значок у z_i), выбор
@@ -24,6 +27,8 @@
   'use strict';
   const MC = root.MC || (root.MC = {});
   const arch = () => MC.nnArch && MC.nnArch.dense;
+  /** Адаптеры других архитектур: p.kind → {model, text}. */
+  const ADAPT = {};
 
   /* =================================================================================
    * Строки
@@ -237,6 +242,7 @@
 
   /** Величины итерации t задачи p: узлы схемы с формулами и локальными производными. */
   function model(p, t = 0) {
+    if (ADAPT[p.kind]) return ADAPT[p.kind].model(p, t);
     const A = arch();
     const s = p.dense;
     const N = A.names(s);
@@ -382,7 +388,7 @@
       return sum;
     };
     add(L);
-    const M = { p, t, N, Ln, nodes, BY, ids: nodes.map((n) => n.id), lin, aId, wId, bId, outs: yh, ys, sizes: s.sizes, acts: s.acts, loss, anc: {}, run: r };
+    const M = { p, t, N, Ln, nodes, BY, ids: nodes.map((n) => n.id), lin, aId, wId, bId, outs: yh, ys, sizes: s.sizes, acts: s.acts, loss, anc: {}, run: r, defBot: 'W1_11', softs: s.acts[Ln - 1] === 'softmax' ? [Array.from({ length: nL }, (_, i) => 'z' + Ln + '_' + (i + 1))] : [] };
     M.g = evaluate(M);
     return M;
   }
@@ -494,28 +500,32 @@
       const D = M.BY[d];
       let why = 'other';
       if (C.act === 'relu') why = 'relu';
-      else if ((C.role === 'z' || C.role === 'yh') && C.in && D.role === 'w') why = 'input';
-      else if ((C.role === 'z' || C.role === 'yh') && C.in && D.kind !== 'param') why = 'weight';
-      else if (c === 'L' && D.role === 'yh') why = M.loss === 'ce' ? 'ce0' : 'fit';
-      else if (c === 'L' && D.role === 'y' && M.loss === 'mse') why = 'fit';
+      else if (['z', 'yh', 'o'].includes(C.role) && C.in && D.kind === 'param') why = 'input';
+      else if (['z', 'yh', 'o'].includes(C.role) && C.in) why = 'weight';
+      else if ((C.role === 'L' || C.role === 'Lt') && D.role === 'yh') why = M.loss === 'ce' ? 'ce0' : 'fit';
+      else if ((C.role === 'L' || C.role === 'Lt') && D.role === 'y' && M.loss === 'mse') why = 'fit';
       list.push({ c, d, why });
     }
     if (all) return { type: 'factors', list };
     return shiftWhy(M, T, B, g) ? { type: 'cancel', shift: true } : { type: 'cancel' };
   }
 
-  /** softmax не меняется, когда все её входы сдвигаются одинаково: B сдвигает каждый вход выходного слоя на одно и то же. */
+  /** softmax не меняется, когда все её входы сдвигаются одинаково: если B сдвигает каждый вход на одно и то же — эти входы, иначе null. */
   function shiftWhy(M, T, B, g) {
-    const Ln = M.Ln;
-    if (M.acts[Ln - 1] !== 'softmax') return false;
-    const zs = Array.from({ length: M.sizes[Ln] }, (_, i) => 'z' + Ln + '_' + (i + 1));
-    if (zs.includes(B) || !(T === 'L' || M.outs.includes(T))) return false;
-    const ds = zs.map((z) => deriv(M, z, B, g));
-    return Math.abs(ds[0]) > 1e-12 && ds.every((x) => Math.abs(x - ds[0]) <= 1e-9 * Math.max(1, Math.abs(ds[0])));
+    const hit = [];
+    for (const zs of M.softs || []) {
+      if (!dependsOn(M, T, zs[0])) continue;
+      if (zs.includes(B)) return null;
+      const ds = zs.map((z) => deriv(M, z, B, g));
+      if (!ds.every((x) => Math.abs(x - ds[0]) <= 1e-9 * Math.max(1, Math.abs(ds[0])))) return null;
+      if (Math.abs(ds[0]) > 1e-12) hit.push(...zs);
+    }
+    return hit.length ? hit : null;
   }
 
   /** Шаги обратного прохода: [L], [ŷ, y], затем по слоям сверху вниз: z (у нелинейного слоя), затем W, b и a ниже. */
   function stages(M) {
+    if (M.stages) return M.stages();
     const out = [['L'], M.outs.concat(M.ys)];
     for (let l = M.Ln; l >= 1; l--) {
       const n = M.sizes[l];
@@ -571,7 +581,7 @@
    * Формулы
    * ================================================================================= */
   const dg = (x, d) => (x && Math.abs(x) < 0.01 ? Math.max(d, Math.min(10, 3 - Math.floor(Math.log10(Math.abs(x))))) : d);
-  const KIT = () => MC.nnTrainer && MC.nnTrainer._pure && MC.nnTrainer._pure.KIT;
+  const KIT = () => (MC.nnTrainer || MC.rnnTrainer)._pure.KIT;
   const nt = (x, lang, d = 4) => KIT().ntex(x, lang, dg(x, d));
   const pn = (x, lang, d = 4) => KIT().pn(x, lang, dg(x, d));
   /** Короткое число для узла схемы. */
@@ -667,6 +677,7 @@
 
   /** Раскладка схемы: P[id] = {x, y, w, h, shape: box | pill | dot}. */
   function layout(M, W) {
+    if (M.layout) return M.layout(W);
     const cols = [];
     const gaps = [];
     cols.push(M.ids.filter((id) => M.BY[id].role === 'x'));
@@ -775,7 +786,9 @@
     const P = Lt.P;
     const edges = SV('g', { class: 'wbw-edges' });
     const line = (x1, y1, x2, y2, cls, tip) => edges.appendChild(SV('line', { x1: r1(x1), y1: r1(y1), x2: r1(x2), y2: r1(y2), class: 'wbw-edge ' + cls, 'marker-end': tip ? 'url(#' + mid + cls + ')' : null }));
-    for (const n of M.nodes) {
+    // своя раскладка: готовые отрезки, у каждого — пары «откуда → куда»
+    for (const g of Lt.segs || []) line(g.x1, g.y1, g.x2, g.y2, g.pairs.map(([a, b]) => st.edge(a, b) || '').reduce(best), g.tip);
+    for (const n of Lt.segs ? [] : M.nodes) {
       if (!n.in) continue;
       const b = P[n.id];
       for (const q of n.in) {
@@ -819,8 +832,8 @@
       if (n.nm.sup) el.appendChild(SV('tspan', { class: 'sup', dy: n.nm.sub ? -10 : -6 }, n.nm.sup));
       return el;
     };
-    for (const n of M.nodes) {
-      const p = P[n.id];
+    for (const { id, p } of Lt.inst || M.nodes.map((x) => ({ id: x.id, p: P[x.id] }))) {
+      const n = M.BY[id];
       const cls = st.node(n.id) || '';
       const v = st.val(n.id);
       const label = plainName(n) + (v && v.text ? ' = ' + v.text : '');
@@ -838,7 +851,7 @@
       g.appendChild(SV('rect', { x: r1(p.x - p.w / 2), y: r1(p.y - p.h / 2), width: r1(p.w), height: r1(p.h), rx: p.shape === 'pill' ? 8 : 4 }));
       if (p.shape === 'pill') {
         const t = SV('text', { x: r1(p.x - 2), y: r1(p.y + 4), class: 'wbw-name nn-wbw-bn' });
-        t.appendChild(SV('tspan', null, 'b'));
+        t.appendChild(SV('tspan', null, n.nm.b));
         t.appendChild(SV('tspan', { class: 'sub', dy: 3 }, n.nm.sub));
         g.appendChild(t);
       } else {
@@ -852,14 +865,16 @@
   }
 
   function mount(p, o = {}) {
-    const A = arch();
-    if (!A || p.kind !== 'dense' || o.exam || !root.document) return null;
+    const ad = ADAPT[p.kind];
+    if ((!ad && (!arch() || p.kind !== 'dense')) || o.exam || !root.document) return null;
     const lang = o.lang || MC.lang || 'ru';
-    const S = STR[lang] || STR.ru;
+    let S = STR[lang] || STR.ru;
+    const own = ad && ad.text(lang);
+    if (own) S = Object.assign({}, S, { hint: own.hint, back: Object.assign({}, S.back, { xNote: own.xNote, fin: own.fin }) });
     const G = o.G || MC.nnTrainer._pure;
     const H = (...a) => MC.h(...a);
     const pref = Object.assign({ open: false }, MC.storage.get('nn-wbw', {}) || {});
-    const ui = { t: 0, top: 'L', bot: 'W1_11', mode: 'bot', view: 'pair', k: 0 };
+    const ui = { t: 0, top: 'L', bot: model(p, 0).defBot, mode: 'bot', view: 'pair', k: 0 };
     const el = H('details', { class: 'nn-sheet nn-wbw' });
     if (pref.open) el.open = true;
     const sum = H('summary', { class: 'nn-sheet-sum' }, H('span', { class: 'nn-sheet-t' }, S.title));
@@ -909,7 +924,7 @@
       b.addEventListener('click', () => on(id));
       return b;
     };
-    const grpName = (M, gk) => (gk === 'in' ? S.grp.in : gk === 'y' ? S.grp.y : gk === 'L' ? S.grp.L : S.grp.layer(gk, gk === M.Ln));
+    const grpName = (M, gk) => (own ? own.grpName(gk) : gk === 'in' ? S.grp.in : gk === 'y' ? S.grp.y : gk === 'L' ? S.grp.L : S.grp.layer(gk, gk === M.Ln));
     /** Значки по группам: вход, слои, ответ, потери. */
     const chipGroups = (M, ids, cls, on) => {
       const by = new Map();
@@ -960,7 +975,7 @@
       };
       // панель управления
       const ctl = [];
-      if (U() > 1) ctl.push(seg(S.iter, Array.from({ length: U() }, (_, k) => k), Object.fromEntries(Array.from({ length: U() }, (_, k) => [k, 't = ' + k])), ui.t, (k) => { ui.t = k; render(); }));
+      if (U() > 1) ctl.push(seg(S.iter, Array.from({ length: U() }, (_, k) => k), Object.fromEntries(Array.from({ length: U() }, (_, k) => [k, (ad ? 'n = ' : 't = ') + k])), ui.t, (k) => { ui.t = k; render(); }));
       ctl.push(seg(S.view, ['pair', 'back'], S.views, ui.view, (v) => { ui.view = v; ui.k = 0; render(); }));
       if (ui.view === 'pair') ctl.push(seg(S.pick, ['top', 'bot'], S.picks, ui.mode, (v) => { ui.mode = v; render(); }));
       bar.replaceChildren(...ctl);
@@ -1022,7 +1037,7 @@
         if (z) {
           if (z.type === 'after') pb.append(rich('p', 'wbw-kind', S.zero.after(Tt, Bt)));
           else if (z.type === 'apart') pb.append(rich('p', 'wbw-kind', S.zero.apart(Tt, Bt, z.into.length ? listTex(M, z.into) : '')));
-          else if (z.type === 'cancel') pb.append(rich('p', 'wbw-kind', z.shift ? S.zero.shift(Bt, listTex(M, Array.from({ length: M.sizes[M.Ln] }, (_, i) => 'z' + M.Ln + '_' + (i + 1)))) : S.zero.cancel));
+          else if (z.type === 'cancel') pb.append(rich('p', 'wbw-kind', z.shift ? S.zero.shift(Bt, listTex(M, shiftWhy(M, T, B, M.g))) : S.zero.cancel));
           else {
             const items = z.list.map((f) => {
               const C = M.BY[f.c];
@@ -1089,7 +1104,7 @@
       const barOpen = (id) => !M.BY[id].bar || open(M.BY[id].bar);
       wrap.replaceChildren(drawGraph(M, Lt, {
         node: (id) => (now.includes(id) ? 'now' : doneAt[id] && doneAt[id] < k ? 'done' : '') + (M.BY[id].role === 'y' && doneAt[id] <= k ? ' grey' : '') + (k === n - 1 && M.BY[id].kind === 'param' ? ' top' : ''),
-        edge: (a, b) => (now.includes(a) && doneAt[b] === k - 1 ? 'path' : doneAt[a] && doneAt[a] <= k && doneAt[b] && doneAt[b] <= k ? 'on' : ''),
+        edge: (a, b) => (now.includes(a) && doneAt[b] < k ? 'path' : doneAt[a] && doneAt[a] <= k && doneAt[b] && doneAt[b] <= k ? 'on' : ''),
         val: (id) => (k === 0 || !doneAt[id] || doneAt[id] > k ? { text: val(id), cls: val(id) === '?' ? 'unk' : '' } : { text: '∂ ' + (barOpen(id) ? short(bars[id], lang) : '?'), cls: 'adj' }),
         pick,
       }, lang));
@@ -1109,13 +1124,13 @@
         out.push(rich('p', null, B2.sK(listTex(M, now))));
         out.push(H('div', { class: 'wbw-eqs' }, now.map((id) => eqEl(barTex(M, id, lang, bars, show && barOpen(id)), M.BY[id].role === 'y' ? 'grey' : ''))));
         if (now.some((id) => M.BY[id].role === 'y')) out.push(rich('p', 'wbw-kind', B2.yNote));
-        if (now.some((id) => M.BY[id].role === 'x')) out.push(rich('p', 'wbw-kind', B2.xNote));
+        if (now.some((id) => ['x', 'h0'].includes(M.BY[id].role))) out.push(rich('p', 'wbw-kind', B2.xNote));
       } else {
         out.push(rich('p', null, B2.fin));
         const N = M.N;
         const t = M.t;
-        const rows = [];
-        for (let l = 1; l <= M.Ln; l++) {
+        const rows = M.final ? M.final(bars, (x) => (show ? nt(x, lang) : '?')) : [];
+        for (let l = 1; !M.final && l <= M.Ln; l++) {
           const W = Array.from({ length: M.sizes[l] }, (_, i) => Array.from({ length: M.sizes[l - 1] }, (_, j) => (show ? nt(bars[M.wId(l, i + 1, j + 1)], lang) : '?')));
           const b = Array.from({ length: M.sizes[l] }, (_, i) => (show ? nt(bars[M.bId(l, i + 1)], lang) : '?'));
           rows.push('\\frac{\\partial ' + N.LT(t) + '}{\\partial ' + N.WV(l, t) + '} = \\begin{bmatrix}' + W.map((r) => r.join(' & ')).join(' \\\\ ') + '\\end{bmatrix}, \\quad \\frac{\\partial ' + N.LT(t) + '}{\\partial ' + N.bV(l, t) + '} = \\begin{bmatrix}' + b.join(' \\\\ ') + '\\end{bmatrix}');
@@ -1157,5 +1172,5 @@
     };
   }
 
-  MC.nnWbw = { STR, model, evaluate, ancestors, dependsOn, paths, countPaths, local, deriv, kind, consumers, zeroWhy, stages, backward, nudge, pairKeys, pairTex, viaTex, barTex, barTexOf, factor, layout, mount };
+  MC.nnWbw = { ADAPT, STR, model, evaluate, ancestors, dependsOn, paths, countPaths, local, deriv, kind, consumers, zeroWhy, stages, backward, nudge, pairKeys, pairTex, viaTex, barTex, barTexOf, factor, layout, mount };
 })(typeof window !== 'undefined' ? window : globalThis);

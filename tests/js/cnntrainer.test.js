@@ -12,7 +12,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js',
-  'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/net3d.js', 'trainers/cnn/imgtest.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
+  'assets/js/cam3d.js', 'trainers/cnn/cnn.js', 'trainers/cnn/bank.js', 'trainers/cnn/cnntr.js', 'trainers/cnn/views.js', 'trainers/cnn/net3d.js', 'trainers/cnn/imgtest.js', 'trainers/cnn/custom.js']) require(path.join(ROOT, f));
 const MC = globalThis.MC;
 const G = MC.cnnTrainer._pure;
 const A = MC.nnArch.cnn;

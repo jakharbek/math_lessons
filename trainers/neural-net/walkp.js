@@ -452,11 +452,20 @@
 
   /* ================================ вид в карточке задачи ================================ */
   const VIEWS = ['steps', 'all', 'book'];
+  /**
+   * Другие архитектуры: ADAPT[kind] = {walkOf(p, lang, t, K), views() → рисунок с netSvg, TX: {язык: свои строки}, core() → ядро}.
+   * Разбор «Рекуррентной сети» — trainers/rnn/walk.js.
+   */
+  const ADAPT = {
+    dense: { walkOf, views: () => MC.nnViews, TX: {}, core: () => MC.nnTrainer._pure },
+  };
+  /** o.solo — самостоятельный раздел страницы: разбор открыт целиком, без шагов ленты и звёзд. */
   function mount(p, o = {}) {
-    if (!p || p.kind !== 'dense' || o.exam || !MC.nnArch || !MC.nnArch.dense) return null;
+    const AD = p && ADAPT[p.kind];
+    if (!AD || o.exam || !MC.nnArch || !MC.nnArch[p.kind]) return null;
     const lang = o.lang || MC.lang || 'ru';
-    const X = tx(lang);
-    const G = o.G || MC.nnTrainer._pure;
+    const X = Object.assign({}, tx(lang), AD.TX[lang] || AD.TX.ru);
+    const G = o.G || AD.core();
     const K = G.KIT;
     const pref = Object.assign({ open: false, view: 'steps', qa: false }, MC.storage.get('nn-walkp', {}) || {});
     if (!VIEWS.includes(pref.view)) pref.view = 'steps';
@@ -481,10 +490,10 @@
         return b;
       })));
 
-    const el = H('details', { class: 'nn-sheet nn-wkp' });
-    if (pref.open) el.open = true;
+    const el = o.solo ? H('div', { class: 'nn-wkp solo' }) : H('details', { class: 'nn-sheet nn-wkp' });
+    if (pref.open || o.solo) el.open = true;
     const badge = H('span', { class: 'nn-wk-count' });
-    el.append(H('summary', { class: 'nn-sheet-sum' }, H('span', { class: 'nn-sheet-t' }, X.title), ' ', badge));
+    el.append(H(o.solo ? 'p' : 'summary', { class: o.solo ? 'nn-wk-solo' : 'nn-sheet-sum' }, o.solo ? null : H('span', { class: 'nn-sheet-t' }, X.title), ' ', badge));
     const box = H('div', { class: 'nn-wk nn-wkp-in', tabindex: '-1' });
     const bar = H('div', { class: 'nn-wk-bar' });
     const body = H('div', { class: 'nn-wk-body' });
@@ -494,10 +503,10 @@
 
     const planOf = () => new Map(G.plan(p, o.mode || 'guided', lang).map((x) => [x.key, x]));
     function state() {
-      W = walkOf(p, lang, ui.t, K);
+      W = AD.walkOf(p, lang, ui.t, K);
       const plan = planOf();
       const st = G.stOf(p);
-      const open = (k) => !plan.has(k) || !!st.ok[k] || !!(st.seen && st.seen[k]);
+      const open = (k) => !!o.solo || !plan.has(k) || !!st.ok[k] || !!(st.seen && st.seen[k]);
       // шаг ленты → первый шаг разбора, где его числа появляются
       const first = new Map();
       W.steps.forEach((x) => {
@@ -512,12 +521,13 @@
     }
     /** Рисунок шага: фаза шага, известны числа открытых шагов ленты, которые разбор уже прошёл. */
     function fig(x, width) {
-      if (!MC.nnViews) return null;
+      const V = AD.views();
+      if (!V) return null;
       const upto = x ? x.n : W.count;
       const known = (k) => !k || (W.open(k) && (!W.first.has(k) || W.first.get(k) <= upto));
       const phase = x ? x.gphase : 'fw';
       const box2 = H('div', { class: 'nn-net-wrap nn-sheet-net nn-wkp-net' });
-      box2.append(MC.nnViews.netSvg(p, ui.t, phase, { lang, known, hl: x && x.hl ? Object.assign({ phase }, x.hl) : null, width: Math.min(width, 860) }));
+      box2.append(V.netSvg(p, ui.t, phase, { lang, known, hl: x && x.hl ? Object.assign({ phase }, x.hl) : null, width: Math.min(width, 860) }));
       return box2;
     }
     function reveal(keys) {
@@ -575,7 +585,7 @@
       }
       const pr = MC.ui.button(X.print, { small: true, icon: 'download', onclick: printSheet });
       acts.push(pr);
-      bar.replaceChildren(H('div', { class: 'nn-wk-top' }, rich('span', 'nn-wk-about', X.about(W.count, W.arch))),
+      bar.replaceChildren(H('div', { class: 'nn-wk-top' }, rich('span', 'nn-wk-about', (o.solo && X.aboutSolo ? X.aboutSolo : X.about)(W.count, W.arch))),
         H('div', { class: 'nn-wk-ctls' }, ctl, H('div', { class: 'nn-wk-acts' }, acts)));
     }
     const width = () => box.clientWidth || el.clientWidth || 720;
@@ -683,11 +693,11 @@
       ro.observe(el);
     }
     // счётчик шагов виден и у закрытого блока
-    W = walkOf(p, lang, 0, K);
+    W = AD.walkOf(p, lang, 0, K);
     badge.replaceChildren(icon('book'), X.count(W.count));
     render();
     return { el, update: () => render(), destroy: () => { if (ro) ro.disconnect(); } };
   }
 
-  MC.nnWalkP = { TX, walkOf, mount };
+  MC.nnWalkP = { TX, ADAPT, walkOf, mount };
 })(typeof window !== 'undefined' ? window : globalThis);

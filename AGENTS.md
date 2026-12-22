@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть (rnn.js, texts.js, sheet.js, bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -57,6 +57,7 @@
 │       ├── plot.js             # MC.Plot (SVG-графики) и MC.fig (каркас интерактивного рисунка)
 │       ├── timeline.js         # MC.anim: общий проигрыватель шагов (MC.anim.timeline: ⏮ ▶ ⏭ ↺, ползунок с границами шагов, время, скорость 0,25–2×, покадрово, клавиши, панель «Шаг N из M» с пояснением шага) и «Во весь экран» (MC.anim.fullscreen; есть у каждого рисунка MC.fig.shell)
 │       ├── plot3d.js           # MC.Plot3D: поверхность z = f(x, y) в SVG (вращение, освещение, перекрытие) и MC.Plot3D.timeline — пошаговая анимация; урок подключает в data-scripts
+│       ├── cam3d.js           # MC.cam3d: камера с перспективой для 3D-моделей сетей (projector, fitCam…; trainers/cnn/net3d.js, trainers/rnn/net3d.js)
 │       ├── home.js             # главная
 │       ├── markdown.js         # безопасный Markdown ответов ИИ (общий с курсом бустинга)
 │       ├── calc.js             # MC.calc: редактор формулы во весь экран (клавиатура калькулятора, черновики, значение в точке); тренажёры подключают в data-scripts
@@ -76,6 +77,7 @@
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
 │                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Тест CNN» (свёртка = движок, ядра, поле зрения, разбор клетки, пояснения, опыты со свойствами: шаг, пулинг, эквивариантность сдвига, шум σ·√(Σw²)), «Своя сеть», страницы (cnntrainer.test.js)
+│                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -833,6 +835,40 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   по ходу шагов — раньше рекурсия давала 2ⁿ вычислений (секунды на шаг у сети с десятками полей).
 * Проверка: `tests/js/cnntrainer.test.js`, `node tools/qa.mjs --only cnn`; после правок `bp.js`, `app.js` или `sheet.js` — ещё тесты и qa
   `backprop` и `neural-net`.
+
+### Тренажёр «Рекуррентная сеть» (`trainers/rnn/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `↻`). Третий плагин ядра `MC.bpTrainer.make` после Dense и CNN; интерфейс —
+общий `trainers/backprop/app.js`.
+
+* **Плагин** `rnn.js` (`MC.nnArch.rnn`, работает в Node): `p.rnn = {x: T × nI, h0, U, W, b, V, c, act, out, loss, mode: last | all, y, clip, eta, steps,
+  labels?}`, пределы — `LIM` (T 2–4, размеры до 3, до 24 параметров). `z_t = U x_t + W h_{t−1} + b`, `h_t = φ(z_t)`, `o_t = V h_t + c`; потери шагов
+  складываются. Движок: `forward`, `backward` (BPTT), `run`/`runOf(s, U)[n]`; обрезка κ = min(1, τ/‖∇L‖). Шаги ленты на итерацию n: `s<t>_n` ячейка,
+  `fo_n` ответ, `loss_n`, `o_n` δ°, `gv_n` градиенты V и c, `b<t>_n` назад во времени (∂L/∂h_t, δ_t), `gu_n` суммы по времени, `cl_n` обрезка, `uv_n`, `uh_n`
+  обновление. Имена: `x2`, `x2_2`, `h1`, `z2`, `u`, `w_12`, `d2`, `dO`, `gw`, `gn`, `kc`, следующая итерация — `_1`. Тексты — `texts.js`, лист A–E — `sheet.js`.
+* **Ядро** — `rnntr.js` (`MC.rnnTrainer._pure`), набор — `bank.js` (`MC.rnnBank`, 16 задач; число названо на страницах), понятия «Математической
+  базы» — `base.js`.
+* **Величины** — `quant.js` (`MC.rnnQ`): `modelOf(p, n)` — граф развёрнутой сети (узлы `x.t.j`, `h.t.i`, `w.i.j`, `z.t.i`, `Lt.t`, `L`; значения `g`, накопленные
+  `bar`, входы `in`, кто использует `uses`), `mark`/`info` — кликабельные величины. Общие `symbols.js` и `wbw.js` берут модель через карты `ADAPT`,
+  `walkp.js` — разбор через `MC.nnWalkP.ADAPT[kind] = {walkOf, views, TX, core}`; новая архитектура добавляет туда свою запись. `solo: true` —
+  разбор разделом страницы (`#walk`, `<div id="rn-walk">`), без закрытых шагов.
+* **Рисунок** `views.js` (`MC.rnnViews`): общие параметры и столбец на каждый шаг времени (на узком экране — строки сверху вниз), фазы `fw | bw | up | re`,
+  «Проход по времени», полоска — доля дошедшей ошибки; `inspector(p, o)` — разбор величины (и в 3D). `knownFn` скрывает нерешённое; в задаче без
+  обновления новые веса открываются вместе с градиентом.
+* **3D-модель** `net3d.js` (`MC.rnn3D`, первый блок `cardExtra`, `mc:rnn-3d`; в контрольной нет): время — вправо (уже 560 px — вниз), слои — вверх, нейроны — в
+  глубину, рамка — одна и та же ячейка на каждом шаге. Чистая часть: `scene`, `path` (прошлое и будущее величины), `terms` (слагаемые числа или
+  производной; сумма = движок), `passStages`. Уровни: сеть → шаг времени → величина и её путь → слагаемые («Сложить по одному»); камера — `MC.cam3d`.
+* **«Тест RNN»** (`#rnn-test`, `<div id="rn-test">`): движок `cells.js` (`MC.rnnCells`, работает в Node) — слой RNN tanh / ReLU, GRU, LSTM с аналитическим BPTT,
+  Adam с обрезкой, все случайные числа — Mulberry32; интерфейс `lab.js` (`MC.rnnLab`, `mc:rnn-lab`), четыре вкладки: «Обучить на тексте» (`TextLab`:
+  усечённый BPTT кусками k, потери против ln V, дописывание с температурой, память по буквам, вероятности следующей буквы; текст ученика не
+  сохраняется и не уходит из браузера), «Своя последовательность» (`rollout`: h_t, влияние ∂h_T/∂x_t, опыты; кнопка карточки `cardLink` приносит ячейку
+  задачи), «Затухание и взрыв» (`gradFlow`: среднее по пяти случайным ячейкам; у LSTM — по c_t), «Кто дольше помнит» (`Race`: одна пачка примеров на
+  все ячейки, «научилась» — 95 % на трёх замерах подряд). Выводы (`seqReport`, `gradReport`, `raceReport`, `textReport`) собираются из посчитанных
+  чисел. Обучение идёт по кадрам с бюджетом 12 мс, скрытая вкладка останавливается.
+* **«Своя сеть»** `custom.js` (`MC.rnnCustom`): размеры, числа, готовая память `PRESETS` (угасает, хранит, взрывается, поворот, нет), «Случайные числа»; здесь же
+  `MC.trainerConf` (`host: 'rn'`, `store: 'rnn-trainer'`).
+* Проверка: `tests/js/rnntrainer.test.js`, `node tools/qa.mjs --only rnn`; после правок общих `bp.js`, `app.js`, `sheet.js`, `wbw.js`, `symbols.js`, `walkp.js`,
+  `cam3d.js` — ещё тесты и qa `backprop`, `neural-net`, `cnn`.
 
 ---
 
