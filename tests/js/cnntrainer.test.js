@@ -693,3 +693,153 @@ test('Тест CNN: пояснения и «Что изменилось» из �
   assert.equal(CT.fmt(3, 'uz'), '3');
   assert.equal(CT.int(242172, 'en'), '242,172');
 });
+
+test('Тест CNN: опыты «что меняет каждое свойство» — числа по формулам, выводы из чисел, три языка', () => {
+  const finite = (T) => T.d.every((v) => Number.isFinite(v));
+  const words = (E) => [E.text, E.note || ''].concat(...E.tiles.map((t) => [t.label].concat(...t.facts.map((x) => x.map(String)))));
+  const check = (E, L, what) => {
+    assert.ok(!E.error, what + ': ' + E.error);
+    assert.ok(E.tiles.length >= 2 && E.text.length > 60, what);
+    for (const t of E.tiles) assert.ok(finite(t.T) && t.T.H > 0 && t.T.W > 0, what + ' ' + t.label);
+    for (const s of words(E)) {
+      assert.doesNotMatch(s, /undefined|NaN|Infinity|\[object|null/, what + ': ' + s.slice(0, 120));
+      if (L !== 'ru') assert.doesNotMatch(s, CYR, what + ': ' + s.slice(0, 120));
+    }
+  };
+  const prefs = [
+    { k1: ['vedge', 'hedge', 'diag', 'outline'], s1: 1, p1: 0, act1: 'relu', pool1: 'max', l2: true, k2: ['all', 'corner', 'vh'], act2: 'relu', pool2: 'max' },
+    { k1: ['blur', 'vedge'], s1: 2, p1: 1, act1: 'sig', pool1: 'avg', l2: false },
+    { k1: ['emboss'], s1: 1, p1: 1, act1: 'tanh', pool1: 'none', l2: true, k2: ['all'], act2: 'id', pool2: 'avg' },
+  ];
+  assert.deepEqual(CT.EXP_IDS, ['ker', 's', 'p', 'act', 'pool', 'size', 'shift', 'noise']);
+  // то, на чём держится вывод опыта «Ядро»: на ровном месте яркости v отклик = (сумма чисел ядра)·v
+  const flat = CT.tensor(1, 8, 8);
+  flat.d.fill(0.6);
+  for (const kid of CT.KIDS) {
+    const Z = CT.conv(flat, [[CT.KER[kid]]], [0], 1, 0);
+    const want = 0.6 * CT.kSum([CT.KER[kid]]);
+    assert.ok(Z.d.every((v) => Math.abs(v - want) < 1e-12), kid);
+  }
+  // классические сети: каждый образец, три набора настроек, серый и цвет
+  for (const L of LANGS) {
+    for (const id of (L === 'ru' ? CT.SIDS : ['house', 'stripes'])) {
+      for (const [n, pref] of prefs.entries()) {
+        const C = n === 1 ? 3 : 1;
+        const spec = CT.classicSpec(pref, C, L);
+        const img = CT.sample(id, 128);
+        const R = CT.run(spec, CT.fromImage(img, 48, 48, spec.ch, false));
+        const B = CT.expBase(spec, img, { size: 48, inv: false, f: 1, rf: R.rf });
+        for (const e of CT.EXP_IDS) {
+          const E = CT.experiment(e, B, L, { d: 1, sigma: 0.1 });
+          const what = L + ' ' + id + ' #' + n + ' ' + e;
+          check(E, L, what);
+          if (e === 'ker') {
+            assert.equal(E.tiles.length, CT.KIDS.length, what);
+            assert.ok(E.tiles.some((t) => t.now), what + ': ядро сети отмечено');
+            for (const t of E.tiles) assert.equal(t.facts[0][1], CT.fmt(CT.kSum([CT.KER[t.key]]), L, 2), what + ' ' + t.key);
+          }
+          if (e === 's') {
+            const [Z1, Z2] = E.tiles.map((t) => t.T);
+            for (let i = 0; i < Z2.H; i++) for (let j = 0; j < Z2.W; j++) assert.equal(CT.at(Z2, 0, i, j), CT.at(Z1, 0, 2 * i, 2 * j), what);
+          }
+          if (e === 'p') {
+            const [Z0, Z1] = E.tiles.map((t) => t.T);
+            assert.equal(Z1.H - Z0.H, B.s === 1 ? 2 : 1, what);
+          }
+          if (e === 'act') {
+            const T = Object.fromEntries(E.tiles.map((t) => [t.key, t.T]));
+            assert.ok(T.relu.d.every((v) => v >= 0), what);
+            assert.ok(T.sig.d.every((v) => v > 0 && v < 1) && T.tanh.d.every((v) => v > -1 && v < 1), what);
+            T.id.d.forEach((v, k) => assert.equal(T.relu.d[k], Math.max(0, v)));
+          }
+          if (e === 'pool') {
+            const T = Object.fromEntries(E.tiles.map((t) => [t.key, t.T]));
+            assert.equal(T.max.H, Math.floor(T.none.H / 2), what);
+            for (let i = 0; i < T.max.H; i++) {
+              for (let j = 0; j < T.max.W; j++) {
+                const w = [0, 1].flatMap((u) => [0, 1].map((v) => CT.at(T.none, 0, 2 * i + u, 2 * j + v)));
+                assert.equal(CT.at(T.max, 0, i, j), Math.max(...w));
+                assert.ok(Math.abs(CT.at(T.avg, 0, i, j) - (w[0] + w[1] + w[2] + w[3]) / 4) < 1e-12);
+              }
+            }
+          }
+          if (e === 'size') {
+            assert.deepEqual(E.tiles.map((t) => t.key), CT.EXP_SIZES, what);
+            for (const t of E.tiles) assert.equal(t.T.W, Math.floor((t.key + 2 * B.p - B.k) / B.s) + 1, what);
+          }
+          if (e === 'shift') {
+            assert.equal(E.bars.length, R.stages.length, what);
+            assert.equal(E.eq, B.s === 1 ? 'yes' : 'stride', what + ': эквивариантность свёртки');
+            if (B.s === 1) assert.ok(E.n > 100, what);
+          }
+          if (e === 'noise' && id === 'house' && n === 0) {
+            assert.ok(Math.abs(E.meas / E.pred - 1) < 0.1, what + ': шум на карте ' + E.meas + ' ≈ ' + E.pred);
+            assert.ok(Math.abs(E.mb / E.pb - 1) < 0.1, what + ': у размытия ' + E.mb + ' ≈ ' + E.pb);
+          }
+        }
+      }
+    }
+  }
+  // сдвиг на шаг 2 при шаге свёртки 2 — снова эквивариантность
+  {
+    const spec = CT.classicSpec(prefs[1], 1, 'ru');
+    const img = CT.sample('shapes', 128);
+    const B = CT.expBase(spec, img, { size: 64, inv: false, f: 0, rf: 3 });
+    const E = CT.experiment('shift', B, 'ru', { d: 2 });
+    assert.equal(E.eq, 'yes');
+  }
+  // сети из задач набора: первая карта опыта «Ядро» — ядро задачи
+  for (const L of LANGS) {
+    for (const p of MC.cnnBank) {
+      const spec = CT.taskSpec(p, L);
+      const img = CT.sample('house', 128);
+      let X0 = CT.fromImage(img, 32, 32, spec.ch, false);
+      const R = CT.run(spec, X0);
+      const B = CT.expBase(spec, img, { size: 32, inv: false, f: 0, rf: R.rf });
+      for (const e of CT.EXP_IDS) {
+        const E = CT.experiment(e, B, L, { d: 1, sigma: 0.1 });
+        check(E, L, L + ' ' + p.key + ' ' + e);
+        if (e === 'ker') assert.ok(E.tiles[0].now && E.tiles[0].label === B.name && !E.tiles[0].apply, p.key);
+        for (const t of E.tiles) assert.ok(!t.apply || t.apply.key === 'size', p.key + ' ' + e + ': настройки сети задачи не меняются');
+      }
+    }
+  }
+});
+
+test('Тест CNN: сдвиг, шум, участки самых сильных клеток и мера изменения', () => {
+  const T = CT.tensor(1, 3, 4);
+  T.d.forEach((_, k) => { T.d[k] = k; });
+  const S = CT.shiftT(T, 1, 0);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(CT.at(S, 0, i, 0), CT.at(T, 0, i, 0), 'край повторяется');
+    for (let j = 1; j < 4; j++) assert.equal(CT.at(S, 0, i, j), CT.at(T, 0, i, j - 1));
+  }
+  const D = CT.shiftT(T, 0, 2);
+  assert.equal(CT.at(D, 0, 2, 3), CT.at(T, 0, 0, 3));
+  // шум: то же зерно — тот же шум; среднее ≈ 0, разброс ≈ σ
+  const Z = CT.tensor(1, 64, 64);
+  const N1 = CT.noiseT(Z, 0.2, 7);
+  assert.deepEqual(Array.from(N1.d), Array.from(CT.noiseT(Z, 0.2, 7).d));
+  assert.notDeepEqual(Array.from(N1.d), Array.from(CT.noiseT(Z, 0.2, 8).d));
+  const m = N1.d.reduce((a, v) => a + v, 0) / N1.d.length;
+  const sd = Math.sqrt(N1.d.reduce((a, v) => a + (v - m) * (v - m), 0) / N1.d.length);
+  assert.ok(Math.abs(m) < 0.01 && Math.abs(sd / 0.2 - 1) < 0.05, m + ' ' + sd);
+  // участки: по убыванию, только положительные, не ближе sep по Чебышёву
+  const img = CT.sample('checker', 128);
+  const spec = CT.classicSpec({ k1: ['vedge', 'outline'], s1: 1, p1: 0, act1: 'relu', pool1: 'none', l2: false }, 1, 'ru');
+  const R = CT.run(spec, CT.fromImage(img, 64, 64, 'gray', false));
+  const top = CT.topCells(R.stages[1].T, 1, 5, 4);
+  assert.equal(top.length, 5);
+  top.forEach((q, n) => {
+    assert.ok(q.v > 0 && q.v === CT.at(R.stages[1].T, 1, q.i, q.j));
+    if (n) assert.ok(top[n - 1].v >= q.v);
+    for (const r of top.slice(0, n)) assert.ok(Math.max(Math.abs(r.i - q.i), Math.abs(r.j - q.j)) >= 4);
+  });
+  // мера изменения ‖B − A‖ / ‖A‖
+  assert.equal(CT.relChange([3, 4], [3, 4]), 0);
+  assert.ok(Math.abs(CT.relChange([3, 4], [0, 0]) - 1) < 1e-12);
+  assert.ok(Math.abs(CT.relChange([3, 4], [6, 8]) - 1) < 1e-12);
+  assert.equal(CT.kSum([[[1, -1], [2, 0]]]), 2);
+  assert.equal(CT.kSq([[[1, -1], [2, 0]]]), 6);
+  assert.deepEqual(CT.perC([[3, 6]], 3), [[[1, 2]], [[1, 2]], [[1, 2]]]);
+});
