@@ -11,6 +11,7 @@
  *   path(M, id) → {back, fwd} — все величины, от которых зависит id и на которые она влияет;
  *   terms(M, id, grad) → слагаемые значения (вес · вход, сдвиг) или производной (по каждому пути — накопленная · локальная);
  *   passStages(p, n, phase, lang) → шаги «Прохода по времени».
+ * Ячейки LSTM и GRU дают свои scene, terms, passStages и тексты через ADAPT.<kind> (gnet3d.js); окно, камера и панель — общие.
  * ===================================================================================== */
 (function (root) {
   'use strict';
@@ -203,16 +204,23 @@
   /** Углы клеток — для вписывания в кадр. */
   const corners = (list) => list.flatMap((c) => [-1, 1].flatMap((sx) => [-1, 1].map((sy) => [c.pos[0] + (sx * c.w) / 2, c.pos[1] + (sy * c.h) / 2, c.pos[2]])));
 
+  /** Чем отличается вид ячейки: ADAPT.<kind> = {scene, terms, passStages, own(d) — сколько было бы своих параметров, txt?}. */
+  const ADAPT = {
+    rnn: { scene, terms, passStages, own: (d) => d.nPar + (d.T - 1) * (d.nH * d.nI + d.nH * d.nH + d.nH) + (d.outs.length - 1) * (d.nO * d.nH + d.nO) },
+  };
+  const isState = (id) => /^[hc]\./.test(id);
+
   /* ------------------------------------------------------------------ блок в карточке */
   const YAW = { d3: 0.6, front: 0 };
   const PITCH = { d3: 0.32, front: 0 };
   function mount(p, o = {}) {
-    if (!p || p.kind !== 'rnn' || o.exam || !root.document) return null;
+    const A = p && ADAPT[p.kind];
+    if (!A || o.exam || !root.document) return null;
     const lang = o.lang || MC.lang || 'ru';
-    const X = TXT[lang] || TXT.ru;
+    const X = Object.assign({}, TXT[lang] || TXT.ru, A.txt ? A.txt(lang) : null);
     const G = o.G || MC.rnnTrainer._pure;
     const V = MC.rnnViews;
-    const d = MC.nnArch.rnn.dims(p.rnn);
+    const d = MC.nnArch[p.kind].dims(p[p.kind]);
     const pref = Object.assign({ open: false, view: 'd3' }, MC.storage.get('rnn-3d', {}) || {});
     if (!YAW[pref.view] && pref.view !== 'front') pref.view = 'd3';
     const save = () => MC.storage.set('rnn-3d', pref);
@@ -281,7 +289,7 @@
     }
     function build() {
       known = V.knownFn(p, o.mode, lang);
-      SC = scene(p, netN(), W < 560);
+      SC = A.scene(p, netN(), W < 560);
       PT = st.sel ? path(SC.M, st.sel) : null;
     }
     /** Камера уровня: вся сеть, шаг времени или соседи выбранной величины (весь путь — st.wide). */
@@ -290,9 +298,9 @@
       if (st.sel) {
         const near = new Set([st.sel, ...(SC.M.BY[st.sel].in || []), ...(SC.M.uses[st.sel] || [])]);
         list = st.wide ? SC.cells : SC.cells.filter((c) => near.has(c.id));
-      } else if (st.time != null) list = SC.cells.filter((c) => c.t === st.time || (c.t === st.time - 1 && c.id.startsWith('h.')));
+      } else if (st.time != null) list = SC.cells.filter((c) => c.t === st.time || (c.t === st.time - 1 && isState(c.id)));
       const pts = corners(list);
-      SC.titles.forEach((q) => { if (st.time == null && !st.sel) pts.push(q.pos); });
+      SC.titles.forEach((q) => { if (!st.sel && (st.time == null || st.time === q.t)) pts.push(q.pos); });
       return C3.fitCam(pts, (YAW[pref.view] || 0) * (SC.vert ? 0.6 : 1), PITCH[pref.view] || 0, W, Hh, FOV);
     }
     function fly(to, now) {
@@ -328,7 +336,7 @@
       const out = [];
       const active = st.term ? new Set(st.term.ids.concat(st.sel)) : st.pass ? new Set(st.pass.ids) : null;
       const near = st.sel ? new Set([st.sel, ...PT.back, ...PT.fwd]) : null;
-      const dimmed = (c) => (active ? !active.has(c.id) && !(near && near.has(c.id) && !st.pass) : near ? !near.has(c.id) : st.time != null ? c.t !== st.time && !(c.t === st.time - 1 && c.id.startsWith('h.')) && c.t != null : false);
+      const dimmed = (c) => (active ? !active.has(c.id) && !(near && near.has(c.id) && !st.pass) : near ? !near.has(c.id) : st.time != null ? c.t !== st.time && !(c.t === st.time - 1 && isState(c.id)) && c.t != null : false);
       // рамка «ячейка» каждого шага времени
       SC.frames.forEach((f) => {
         const q = [[f.min[0], f.min[1], f.min[2]], [f.max[0], f.min[1], f.min[2]], [f.max[0], f.max[1], f.min[2]], [f.min[0], f.max[1], f.min[2]]].map(P);
@@ -392,7 +400,8 @@
         const nm = M.BY[c.id].nm;
         const nz = Math.min(13, mid.s * 0.5);
         const T0 = P([x, y + c.h / 2, z]);
-        if (nz >= 6.2) grp.append(S('text', { class: 'c3-ldim', x: fx(T0.x), y: fx(T0.y - nz * 0.45), 'font-size': fx(nz) }, (g && !/^(L|[xy]\..*)$/.test(c.id) ? '∂' : '') + nm.b, nm.sub ? S('tspan', { dy: fx(nz * 0.25), 'font-size': fx(nz * 0.75) }, nm.sub) : ''));
+        if (nz >= 6.2) grp.append(S('text', { class: 'c3-ldim', x: fx(T0.x), y: fx(T0.y - nz * 0.45), 'font-size': fx(nz) }, (g && !/^(L|[xy]\..*)$/.test(c.id) ? '∂' : '') + nm.b,
+          nm.sup ? S('tspan', { dy: fx(-nz * 0.35), 'font-size': fx(nz * 0.75) }, nm.sup) : '', nm.sub ? S('tspan', { dy: fx(nz * (nm.sup ? 0.6 : 0.25)), 'font-size': fx(nz * 0.75) }, nm.sub) : ''));
         out.push(grp);
       }
       // подписи шагов времени и слоёв
@@ -427,7 +436,7 @@
       if (st.time != null) items.push(crumb(X.step(st.time), () => goto(st.time, null), !st.sel));
       if (st.sel) {
         const nm = SC.M.BY[st.sel].nm;
-        items.push(crumb((grad() ? '∂L/∂' : '') + nm.b + (nm.sub ? ' ' + nm.sub : ''), () => {}, true));
+        items.push(crumb((grad() ? '∂L/∂' : '') + nm.b + (nm.sup ? ' ' + nm.sup : '') + (nm.sub ? ' ' + nm.sub : ''), () => {}, true));
       }
       crumbs.replaceChildren(...items.flatMap((x, i) => (i ? [H('span', { class: 'c3-sep', 'aria-hidden': 'true' }, '›'), x] : [x])));
       chips.replaceChildren(...J(d.T).map((t) => {
@@ -441,10 +450,10 @@
       if (!st.sel) {
         if (st.time == null) {
           const cellPar = d.nPar;
-          parts.push(H('p', null, X.about(d.T, cellPar, d.nPar + (d.T - 1) * (d.nH * d.nI + d.nH * d.nH + d.nH) + (d.outs.length - 1) * (d.nO * d.nH + d.nO))), H('p', null, X.how));
-        } else parts.push(H('h4', null, X.step(st.time)), H('p', null, X.stepP[grad() ? 'bw' : 'fw']));
+          parts.push(H('p', null, X.about(d.T, cellPar, A.own(d))), H('p', null, X.how));
+        } else parts.push(H('h4', null, X.step(st.time)), H('p', null, MC.fig.rich(X.stepP[grad() ? 'bw' : 'fw'])));
       } else {
-        const tm = terms(SC.M, st.sel, grad());
+        const tm = A.terms(SC.M, st.sel, grad());
         const acts = H('div', { class: 'c3-acts' });
         const w = MC.ui.button(st.wide ? X.near : X.path, { small: true, icon: 'links' });
         w.addEventListener('click', () => { st.wide = !st.wide; drawPanel(); fly(home()); });
@@ -506,7 +515,7 @@
       st.time = null;
       st.term = null;
       passBox.hidden = false;
-      const stages = passStages(p, st.n, st.phase, lang);
+      const stages = A.passStages(p, st.n, st.phase, lang);
       if (tl) tl.pause();
       tl = MC.anim.timeline({
         host: passBox, keyHost: passBox, autoplay: false, stages,
@@ -554,7 +563,7 @@
         const x = SC.M.BY[id];
         const q = V.valueOf(SC.M, id, grad() && x.role !== 'x' && x.role !== 'y');
         const r = stage.getBoundingClientRect();
-        tip.replaceChildren(H('b', null, (grad() && x.role !== 'x' && x.role !== 'y' && id !== 'L' ? '∂L/∂' : '') + x.nm.b + (x.nm.sub || '') + ' = ' + (known(q.key) ? fmt(q.v) : '?')));
+        tip.replaceChildren(H('b', null, (grad() && x.role !== 'x' && x.role !== 'y' && id !== 'L' ? '∂L/∂' : '') + x.nm.b + (x.nm.sup ? '^' + x.nm.sup + ' ' : '') + (x.nm.sub || '') + ' = ' + (known(q.key) ? fmt(q.v) : '?')));
         tip.hidden = false;
         tip.style.left = Math.min(e.clientX - r.left + 12, W - 130) + 'px';
         tip.style.top = Math.max(4, e.clientY - r.top - 34) + 'px';
@@ -656,5 +665,5 @@
     };
   }
 
-  MC.rnn3D = { CAM: { FOV, YAW, PITCH }, scene, path, terms, passStages, corners, mount, TXT };
+  MC.rnn3D = { CAM: { FOV, YAW, PITCH }, scene, path, terms, passStages, corners, mount, TXT, ADAPT };
 })(typeof window !== 'undefined' ? window : globalThis);

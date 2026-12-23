@@ -410,6 +410,7 @@
    * последнее состояние J[t] = ∂h_T/∂x_t (матрица nH × nI), infl[t] — её норма; K[t] — ‖∂h_T/∂h_t‖.
    */
   function rollout(s, xs) {
+    if (s.gates) return gatedRollout(s, xs);
     const A = { tanh: [Math.tanh, (v, a) => 1 - a * a], sig: [sig, (v, a) => a * (1 - a)], relu: [(v) => Math.max(0, v), (v) => (v > 0 ? 1 : 0)] }[s.act];
     const nH = s.W.length;
     const nI = s.U[0].length;
@@ -440,6 +441,64 @@
     }
     K[0] = fro(M);
     return { T, h, z, J, K, infl: J.map((m) => (m ? fro(m) : null)) };
+  }
+
+  /**
+   * То же для ячейки с вентилями из задачи (LSTM: gates f, i, o, c; GRU: z, r, h): h, память c и доли вентилей по шагам.
+   * Производные — прямым дифференцированием шага: ∂(h_t, c_t) по каждой входной координате, затем цепочка от последнего шага назад.
+   */
+  function gatedRollout(s, xs) {
+    const lstm = !!s.gates.f;
+    const nH = s.h0.length;
+    const nI = s.gates[lstm ? 'c' : 'h'].U[0].length;
+    const names = lstm ? ['f', 'i', 'o'] : ['z', 'r'];
+    const nS = lstm ? 2 * nH : nH;
+    const lin = (q, x, h, b) => q.b.map((v, i) => q.U[i].reduce((a, u, j) => a + u * x[j], 0) + q.W[i].reduce((a, w, j) => a + w * h[j], 0) + (b ? v : 0));
+    const h = [s.h0.slice()];
+    const c = lstm ? [(s.c0 || s.h0.map(() => 0)).slice()] : null;
+    const g = Object.fromEntries(names.map((k) => [k, [null]]));
+    const jac = [null]; // jac[t] = {S: ∂s_t/∂s_{t−1}, X: ∂s_t/∂x_t} столбцами
+    xs.forEach((x) => {
+      const p = h[h.length - 1];
+      const pc = lstm ? c[c.length - 1] : null;
+      const v = {};
+      names.forEach((k) => { v[k] = lin(s.gates[k], x, p, true).map(sig); g[k].push(v[k]); });
+      const m = lstm ? p : p.map((q, i) => v.r[i] * q);
+      const k = lin(s.gates[lstm ? 'c' : 'h'], x, m, true).map(Math.tanh);
+      const nc = lstm ? pc.map((q, i) => v.f[i] * q + v.i[i] * k[i]) : null;
+      const nh = lstm ? nc.map((q, i) => v.o[i] * Math.tanh(q)) : p.map((q, i) => (1 - v.z[i]) * q + v.z[i] * k[i]);
+      const dir = (dx, dh, dc) => {
+        const d = {};
+        names.forEach((q) => { d[q] = lin(s.gates[q], dx, dh, false).map((a, i) => a * v[q][i] * (1 - v[q][i])); });
+        const dm = lstm ? dh : dh.map((a, i) => d.r[i] * p[i] + v.r[i] * a);
+        const dk = lin(s.gates[lstm ? 'c' : 'h'], dx, dm, false).map((a, i) => a * (1 - k[i] * k[i]));
+        if (!lstm) return dh.map((a, i) => d.z[i] * (k[i] - p[i]) + (1 - v.z[i]) * a + v.z[i] * dk[i]);
+        const dn = dc.map((a, i) => d.f[i] * pc[i] + v.f[i] * a + d.i[i] * k[i] + v.i[i] * dk[i]);
+        return dn.map((a, i) => d.o[i] * Math.tanh(nc[i]) + v.o[i] * (1 - Math.tanh(nc[i]) ** 2) * a).concat(dn);
+      };
+      const unit = (n, j) => Array.from({ length: n }, (_, i) => (i === j ? 1 : 0));
+      const zI = Array(nI).fill(0);
+      const zH = Array(nH).fill(0);
+      jac.push({
+        S: Array.from({ length: nS }, (_, j) => (j < nH ? dir(zI, unit(nH, j), zH) : dir(zI, zH, unit(nH, j - nH)))),
+        X: Array.from({ length: nI }, (_, j) => dir(unit(nI, j), zH, zH)),
+      });
+      h.push(nh);
+      if (lstm) c.push(nc);
+    });
+    const T = xs.length;
+    const fro = (q) => Math.sqrt(q.reduce((a, r) => a + r.reduce((b, v) => b + v * v, 0), 0));
+    let M = Array.from({ length: nH }, (_, i) => Array.from({ length: nS }, (__, j) => (i === j ? 1 : 0))); // ∂h_T/∂s_t
+    const mul = (cols) => M.map((r) => cols.map((col) => r.reduce((a, v, i) => a + v * col[i], 0)));
+    const J = [];
+    const K = [];
+    for (let t = T; t >= 1; t--) {
+      K[t] = fro(M);
+      J[t] = mul(jac[t].X);
+      M = mul(jac[t].S);
+    }
+    K[0] = fro(M);
+    return { T, h, c, g, J, K, infl: J.map((m) => (m ? fro(m) : null)) };
   }
 
   MC.rnnCells = { mulberry32, gauss, TYPES, GATES, NAMES, Net, Adam, softmax, totalNorm, prepText, TextLab, TEXT_MAX, VOCAB_MAX, gradFlow, TASKS, example, Race, rollout };

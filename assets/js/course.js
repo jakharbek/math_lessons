@@ -2030,11 +2030,11 @@
     },
     {
       id: 'rnn', folder: 'rnn', lesson: '8.3', also: ['8.1'], mark: '↻',
-      title: { ru: 'Тренажёр: рекуррентная сеть', en: 'Practice: a recurrent network', uz: 'Mashq: rekurrent tarmoq' },
+      title: { ru: 'Тренажёр: рекуррентная сеть, LSTM и GRU', en: 'Practice: a recurrent network, LSTM and GRU', uz: 'Mashq: rekurrent tarmoq, LSTM va GRU' },
       summary: {
-        ru: 'Рекуррентная сеть (RNN) от входа до проверки: состояние по шагам времени, ответ, потери, обратный проход во времени (BPTT), сбор градиентов общих весов, обрезка и обновление. Развёрнутая сеть в числах и в 3D, разбор любой величины, полная расшифровка и лаборатория, где сеть обучается на вашем тексте.',
-        en: 'A recurrent network (RNN) from the input to the check: the state over time steps, the answer, the loss, backpropagation through time (BPTT), gradients of the shared weights, clipping and the update. The unrolled network in numbers and in 3D, a breakdown of any quantity, the full decoding and a lab where the network trains on your own text.',
-        uz: 'Rekurrent tarmoq (RNN) kirishdan tekshiruvgacha: vaqt qadamlari bo‘yicha holat, javob, yo‘qotish, vaqt bo‘ylab teskari o‘tish (BPTT), umumiy vaznlar gradiyentlari, qirqish va yangilash. Yoyilgan tarmoq sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va tarmoq sizning matningizda o‘qiydigan laboratoriya.',
+        ru: 'Рекуррентная сеть от входа до проверки — простая ячейка, LSTM и GRU: вентили, память и состояние по шагам времени, ответ, потери, обратный проход во времени (BPTT), сбор градиентов общих весов, обрезка и обновление. Развёрнутая сеть в числах и в 3D, разбор любой величины, полная расшифровка и лаборатория, где сеть обучается на вашем тексте.',
+        en: 'A recurrent network from the input to the check — the simple cell, LSTM and GRU: gates, memory and the state over time steps, the answer, the loss, backpropagation through time (BPTT), gradients of the shared weights, clipping and the update. The unrolled network in numbers and in 3D, a breakdown of any quantity, the full decoding and a lab where the network trains on your own text.',
+        uz: 'Rekurrent tarmoq kirishdan tekshiruvgacha — oddiy yacheyka, LSTM va GRU: vaqt qadamlari bo‘yicha ventillar, xotira va holat, javob, yo‘qotish, vaqt bo‘ylab teskari o‘tish (BPTT), umumiy vaznlar gradiyentlari, qirqish va yangilash. Yoyilgan tarmoq sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va tarmoq sizning matningizda o‘qiydigan laboratoriya.',
       },
     },
     {

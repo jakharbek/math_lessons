@@ -14,10 +14,12 @@
   const WP = MC.nnWalkP;
   const R = String.raw;
   const KEY = 'rn-first-t2';
+  const KEYS = { rnn: KEY, lstm: 'ls-first-t2', gru: 'gr-first-t2' };
   const ruSteps = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'шага' : 'шагов');
   const TX = {
     ru: {
       about: (n, arch) => 'Ваша задача целиком: сеть ' + arch + ', один шаг обучения — ' + n + ' ' + ruSteps(n) + '. Чем длиннее последовательность, тем больше шагов: каждый шаг времени проходится дважды — вперёд и назад. Шаги, которые вы ещё не решили, закрыты.',
+      cell: 'Ячейка',
       aboutSolo: (n, arch) => 'Сеть ' + arch + ', один шаг обучения — ' + n + ' ' + ruSteps(n) + '. Возьмите тетрадь и пройдите их по порядку: каждое следующее число получается из уже записанных.',
       printSub: (n) => 'Разбор из ' + n + ' ' + ruSteps(n) + ' · Математика по косточкам · тренажёр «Рекуррентная сеть»',
       askText: (k, n, t) => 'Объясни шаг ' + k + ' из ' + n + ' («' + t + '») разбора рекуррентной сети: откуда каждое число и почему так.',
@@ -49,6 +51,7 @@
     },
     en: {
       about: (n, arch) => 'Your whole problem: the network ' + arch + ', one training step — ' + n + ' steps. The longer the sequence, the more steps: every time step is passed twice, forward and back. Steps you have not solved yet are closed.',
+      cell: 'The cell',
       aboutSolo: (n, arch) => 'The network ' + arch + ', one training step — ' + n + ' steps. Take a notebook and go through them in order: every next number comes from those already written.',
       printSub: (n) => 'Walkthrough in ' + n + ' steps · Math, bone by bone · the “Recurrent network” trainer',
       askText: (k, n, t) => 'Explain step ' + k + ' of ' + n + ' (“' + t + '”) of the walkthrough of a recurrent network: where every number comes from and why.',
@@ -80,6 +83,7 @@
     },
     uz: {
       about: (n, arch) => 'Masalangiz to‘liq: ' + arch + ' tarmoq, bitta o‘qitish qadami — ' + n + ' qadam. Ketma-ketlik qancha uzun bo‘lsa, qadamlar shuncha ko‘p: har bir vaqt qadami ikki marta — oldinga va orqaga — o‘tiladi. Siz hali yechmagan qadamlar yopiq.',
+      cell: 'Yacheyka',
       aboutSolo: (n, arch) => arch + ' tarmoq, bitta o‘qitish qadami — ' + n + ' qadam. Daftar oling va ularni tartib bilan o‘ting: har bir keyingi son yozib bo‘lingan sonlardan chiqadi.',
       printSub: (n) => n + ' qadamli tahlil · Matematika: mayda detallarigacha · «Rekurrent tarmoq» mashqi',
       askText: (k, n, t) => 'Rekurrent tarmoq tahlilidagi ' + n + ' tadan ' + k + '-qadamni («' + t + '») tushuntir: har bir son qayerdan va nega shunday.',
@@ -323,14 +327,30 @@
     if (!host || host.childNodes.length) return;
     const G = MC.rnnTrainer._pure;
     const lang = MC.lang || 'ru';
-    const p = G.bankProblems(lang).find((q) => q.key === KEY);
-    const w = WP.mount(p, { lang, G, solo: true, mode: 'guided', ask: MC.assistant && MC.assistant.ask ? (t) => MC.assistant.ask(t) : null });
-    const b = MC.ui.button((TX[lang] || TX.ru).solve, { small: true, icon: 'arrow' });
-    b.addEventListener('click', () => {
-      root.location.hash = 'share=' + G.encodeShare([p], 'train');
+    const all = G.bankProblems(lang);
+    const box = MC.h('div');
+    const seg = MC.h('div', { class: 'tr-seg rn-wk-kinds', role: 'radiogroup', 'aria-label': (TX[lang] || TX.ru).cell });
+    let w = null;
+    /** Разбор одной ячейки: простая, LSTM или GRU — та же последовательность, свои веса. */
+    const show = (kind) => {
+      const p = all.find((q) => q.key === KEYS[kind]);
+      if (w && w.destroy) w.destroy();
+      w = WP.mount(p, { lang, G, solo: true, mode: 'guided', ask: MC.assistant && MC.assistant.ask ? (t) => MC.assistant.ask(t) : null });
+      const b = MC.ui.button((TX[lang] || TX.ru).solve, { small: true, icon: 'arrow' });
+      b.addEventListener('click', () => {
+        root.location.hash = 'share=' + G.encodeShare([p], 'train');
+      });
+      box.replaceChildren(w.el, MC.h('p', { class: 'nn-wk-solve' }, b));
+      seg.querySelectorAll('button').forEach((q) => q.setAttribute('aria-checked', String(q.dataset.k === kind)));
+    };
+    Object.keys(KEYS).forEach((k) => {
+      const b = MC.h('button', { type: 'button', role: 'radio', 'data-k': k, 'aria-checked': 'false' }, k.toUpperCase());
+      b.addEventListener('click', () => show(k));
+      seg.append(b);
     });
-    host.append(w.el, MC.h('p', { class: 'nn-wk-solve' }, b));
+    host.append(seg, box);
+    show('rnn');
   }
-  MC.rnnWalk = { TX, walkOf, KEY, mountPage };
+  MC.rnnWalk = { TX, walkOf, KEY, KEYS, mountPage };
   if (root.document && MC.bus) MC.bus.on('pageready', mountPage);
 })(typeof window !== 'undefined' ? window : globalThis);

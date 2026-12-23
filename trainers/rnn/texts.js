@@ -70,11 +70,11 @@
     ru: {
       title: 'Рекуррентная сеть',
       summary: 'Тренажёр: рекуррентная сеть (RNN) по косточкам — ячейка на каждом шаге последовательности, скрытое состояние, выход и потери, обратное распространение во времени (BPTT), обрезка градиента и шаг обучения; каждое число расшифровано.',
-      kind: 'Рекуррентная сеть (RNN)',
+      kind: 'Простая ячейка (RNN)',
       kindDesc: R`Ячейка $h_t = \varphi(U x_t + W h_{t-1} + b)$ с одними и теми же весами на каждом шаге, выход $o_t = V h_t + c$; обратный проход идёт назад во времени: $\frac{\partial L}{\partial h_t} = V^{\mathsf T}\delta^{\circ}_t + W^{\mathsf T}\delta_{t+1}$.`,
       levels: [
-        { name: 'Простой', desc: 'Одно число в скрытом состоянии, 2–3 шага времени, tanh или ReLU, один ответ в конце и квадратичные потери.' },
-        { name: 'Средний', desc: 'Состояние из двух чисел или ответ на каждом шаге, сигмоида и перекрёстная энтропия, ненулевое начальное состояние.' },
+        { name: 'Простой', desc: 'Одно число в скрытом состоянии, 2–3 шага времени, один ответ в конце и квадратичные потери; первые LSTM и GRU.' },
+        { name: 'Средний', desc: 'Состояние из двух чисел или ответ на каждом шаге, сигмоида и перекрёстная энтропия, ненулевые начальные состояние и память.' },
         { name: 'Сложный', desc: 'Входы «one-hot», softmax на каждом шаге, 4 шага времени, обрезка градиента по норме, два шага обучения.' },
       ],
       task: (n, all, clip) => (n === 0 ? 'Сделайте прямой проход по всей последовательности, посчитайте потери и обратным проходом во времени найдите градиенты всех параметров' + (clip ? ', их норму и множитель обрезки' : '') + '.' : 'Сделайте ' + (n === 1 ? 'один шаг обучения' : n + ' шага обучения') + ': прямой проход по последовательности, потери, обратный проход во времени, ' + (clip ? 'обрезка градиента, ' : '') + 'обновление всех параметров и проверка с новыми весами.') + (all ? ' Ответ сеть даёт на каждом шаге времени, потери складываются.' : ' Ответ один — после последнего шага времени.'),
@@ -94,11 +94,11 @@
     en: {
       title: 'Recurrent network',
       summary: 'Practice: a recurrent network (RNN) bone by bone — the cell at every step of a sequence, the hidden state, the output and the loss, backpropagation through time (BPTT), gradient clipping and a training step; every number decoded.',
-      kind: 'Recurrent network (RNN)',
+      kind: 'Simple cell (RNN)',
       kindDesc: R`The cell $h_t = \varphi(U x_t + W h_{t-1} + b)$ with the same weights at every step, the output $o_t = V h_t + c$; the backward pass goes back in time: $\frac{\partial L}{\partial h_t} = V^{\mathsf T}\delta^{\circ}_t + W^{\mathsf T}\delta_{t+1}$.`,
       levels: [
-        { name: 'Easy', desc: 'One number in the hidden state, 2–3 time steps, tanh or ReLU, a single answer at the end and squared loss.' },
-        { name: 'Medium', desc: 'A state of two numbers or an answer at every step, sigmoid and cross-entropy, a non-zero initial state.' },
+        { name: 'Easy', desc: 'One number in the hidden state, 2–3 time steps, a single answer at the end and squared loss; the first LSTM and GRU.' },
+        { name: 'Medium', desc: 'A state of two numbers or an answer at every step, sigmoid and cross-entropy, a non-zero initial state and memory.' },
         { name: 'Hard', desc: 'One-hot inputs, softmax at every step, 4 time steps, gradient clipping by norm, two training steps.' },
       ],
       task: (n, all, clip) => (n === 0 ? 'Do the forward pass over the whole sequence, compute the loss and find the gradients of all parameters by the backward pass through time' + (clip ? ', their norm and the clipping factor' : '') + '.' : 'Make ' + (n === 1 ? 'one training step' : n + ' training steps') + ': the forward pass over the sequence, the loss, the backward pass through time, ' + (clip ? 'gradient clipping, ' : '') + 'the update of all parameters and a check with the new weights.') + (all ? ' The network answers at every time step, the losses add up.' : ' There is one answer — after the last time step.'),
@@ -118,11 +118,11 @@
     uz: {
       title: 'Rekurrent tarmoq',
       summary: 'Mashq: rekurrent tarmoq (RNN) mayda detallarigacha — ketma-ketlikning har bir qadamidagi yacheyka, yashirin holat, chiqish va yo‘qotish, vaqt bo‘ylab teskari tarqalish (BPTT), gradiyentni qirqish va o‘qitish qadami; har bir son ochib beriladi.',
-      kind: 'Rekurrent tarmoq (RNN)',
+      kind: 'Oddiy yacheyka (RNN)',
       kindDesc: R`Har bir qadamda bir xil vaznli yacheyka $h_t = \varphi(U x_t + W h_{t-1} + b)$, chiqish $o_t = V h_t + c$; teskari o‘tish vaqt bo‘ylab orqaga ketadi: $\frac{\partial L}{\partial h_t} = V^{\mathsf T}\delta^{\circ}_t + W^{\mathsf T}\delta_{t+1}$.`,
       levels: [
-        { name: 'Oson', desc: 'Yashirin holatda bitta son, 2–3 vaqt qadami, tanh yoki ReLU, oxirida bitta javob va kvadratik yo‘qotish.' },
-        { name: 'O‘rta', desc: 'Ikki sonli holat yoki har qadamda javob, sigmoida va kross-entropiya, noldan farqli boshlang‘ich holat.' },
+        { name: 'Oson', desc: 'Yashirin holatda bitta son, 2–3 vaqt qadami, oxirida bitta javob va kvadratik yo‘qotish; birinchi LSTM va GRU.' },
+        { name: 'O‘rta', desc: 'Ikki sonli holat yoki har qadamda javob, sigmoida va kross-entropiya, noldan farqli boshlang‘ich holat va xotira.' },
         { name: 'Qiyin', desc: 'One-hot kirishlar, har qadamda softmax, 4 vaqt qadami, gradiyentni norma bo‘yicha qirqish, ikki o‘qitish qadami.' },
       ],
       task: (n, all, clip) => (n === 0 ? 'Butun ketma-ketlik bo‘ylab to‘g‘ri o‘tishni bajaring, yo‘qotishni hisoblang va vaqt bo‘ylab teskari o‘tish bilan barcha parametrlar gradiyentlarini' + (clip ? ', ularning normasi va qirqish ko‘paytuvchisini' : '') + ' toping.' : n + ' ta o‘qitish qadamini bajaring: ketma-ketlik bo‘ylab to‘g‘ri o‘tish, yo‘qotish, vaqt bo‘ylab teskari o‘tish, ' + (clip ? 'gradiyentni qirqish, ' : '') + 'barcha parametrlarni yangilash va yangi vaznlar bilan tekshiruv.') + (all ? ' Tarmoq har bir vaqt qadamida javob beradi, yo‘qotishlar qo‘shiladi.' : ' Javob bitta — oxirgi vaqt qadamidan keyin.'),
