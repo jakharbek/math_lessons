@@ -580,7 +580,7 @@
    * Формулы
    * ================================================================================= */
   const dg = (x, d) => (x && Math.abs(x) < 0.01 ? Math.max(d, Math.min(10, 3 - Math.floor(Math.log10(Math.abs(x))))) : d);
-  const KIT = () => (MC.nnTrainer || MC.rnnTrainer || MC.transformerTrainer)._pure.KIT;
+  const KIT = () => (MC.nnTrainer || MC.rnnTrainer || MC.transformerTrainer || MC.embedderTrainer)._pure.KIT;
   const nt = (x, lang, d = 4) => KIT().ntex(x, lang, dg(x, d));
   const pn = (x, lang, d = 4) => KIT().pn(x, lang, dg(x, d));
   /** Короткое число для узла схемы. */

@@ -1678,7 +1678,8 @@
       for (const k of Object.keys(n)) o[k] = unwrap(n[k]);
       return o;
     };
-    return E().toTeX(unwrap(E().substitute(c.ast, map)), lang === 'en' ? '.' : ',', { dot: true, names });
+    const out = E().toTeX(unwrap(E().substitute(c.ast, map)), lang === 'en' ? '.' : ',', { dot: true, names });
+    return out.replace(/\^\{\\dfrac\{(\d+)\}\{(\d+)\}\}/g, '^{$1/$2}'); // простая дробь в показателе — в строку: 16^{3/4}
   }
   /** Подсказки шага: [что делать, то же вычисление с числами задачи — без результата]. */
   function hints(p, stepKey, lang = 'ru', mode = 'guided') {

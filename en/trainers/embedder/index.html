@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-trainer="embedder">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: an embedder — Math, bone by bone</title>
+  <meta name="description" content="Embedding practice: PPMI, the embedding layer, word2vec, GloVe, positions and RoPE, search by meaning, contrastive learning. The AI writes the problems, the trainer checks every number and every derivative.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/embedder/emb.js,../../../trainers/embedder/help.js,../../../trainers/embedder/steptext.js,../../../trainers/embedder/texts.js,../../../trainers/embedder/base.js,../../../trainers/embedder/sheet.js,../../../trainers/embedder/bank.js,../../../trainers/embedder/embtr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/embedder/quant.js,../../../trainers/embedder/views.js,../../../trainers/embedder/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/embedder/walk.js,../../../trainers/embedder/dep.js,../../../trainers/embedder/w2v.js,../../../trainers/embedder/lab.js,../../../trainers/embedder/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Embedder</h1>
+  <p class="dek rise">Practice with embeddings, the vectors into which a model turns words and texts. A computer does not know that a cat is closer to a dog than to a plane; it learns this from the neighbouring words. Here you will do everything by hand: count the co-occurrences, train word2vec and GloVe vectors, take the embedding layer apart, encode the place of a word with sinusoids and with the RoPE rotation, find a text by its meaning and teach pairs to recognize each other. The trainer checks every number and every derivative.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Order problems</h2>
+    <p>Choose the level and the formats. The request goes to the AI tutor of the course (Claude through claude-server on your computer); before sending you can add wishes to it or rewrite it completely. The trainer solves every problem it receives: it checks the table sizes, the numbers, the domains and the answers of the AI, so a problem with a mistake will not reach you. Below is “Your own problem”: type your own words and vectors.</p>
+    <div id="em-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solution</h2>
+    <div id="em-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>A walkthrough by hand: nine computations in a notebook</h2>
+    <p>Every computation is written out the way you would do it in a notebook: the statement, the steps with numbers, the result. The main example is one step of word2vec: the word “cat” with the vector $(1,\ 0.5)$, the real neighbour “milk” $(0.5,\ 1)$ and the random word “plane” $(1,\ -1)$. The scores are $1$ and $0.5$, the loss is $1.2873$, the errors are $-0.2689$ and $0.6225$: the vector of the cat attracts the neighbour and repels the noise. Switch the computation, move with “Back” and “Next” (or ← →); the view “For the notebook” keeps only the formulas. Every problem has the same walkthrough under its steps.</p>
+    <div id="em-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: how a word becomes a vector</h2>
+    <p>An embedding is a row of a table $E$ with $V$ rows and $d$ columns: the number of the word selects the row. The numbers of the table are not invented but learned, and there is one rule: words with similar neighbours should get similar vectors.</p>
+    <p><strong>Co-occurrence and PPMI.</strong> $n_{ac}$ is how many times the word $c$ stands in the window around $a$, $N_a$ and $N_c$ are the row sums, $D$ is the sum of the whole table. PMI compares the count of a pair with the count independent words would have. A row of PPMI is already a word vector, and the similarity of words is the cosine:</p>
+    <div class="eq nonum">$$\mathrm{PMI}(a, c) = \ln\frac{n_{ac}\,D}{N_a N_c}, \qquad \mathrm{PPMI} = \max(0, \mathrm{PMI}), \qquad \cos(a, b) = \frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}.$$</div>
+    <p><strong>The embedding layer.</strong> The forward pass only selects rows, and only the rows that occurred in the text get a gradient. If the word $r$ occurs $n_r$ times, its contributions add up:</p>
+    <div class="eq nonum">$$e_t = E_{\text{id}_t}, \qquad h = \frac1T\sum_{t} e_t, \qquad \frac{\partial L}{\partial E_r} = \frac{n_r}{T}\,\frac{\partial L}{\partial h}.$$</div>
+    <p><strong>word2vec, skip-gram.</strong> The centre word has the vector $v$, the real neighbour $u_1$, the noise words $u_2, u_3, \dots$; the label is $t_1 = 1$, and for the noise $t_j = 0$. The noise words are drawn with a probability proportional to the count to the power $3/4$:</p>
+    <div class="eq nonum">$$L = -\ln\sigma(v\cdot u_1) - \sum_{j \ge 2}\ln\sigma(-v\cdot u_j), \qquad \delta_j = \sigma(v\cdot u_j) - t_j, \qquad \frac{\partial L}{\partial v} = \sum_j\delta_j u_j, \qquad \frac{\partial L}{\partial u_j} = \delta_j v.$$</div>
+    <p><strong>word2vec, CBOW.</strong> The other way round: the missing word is guessed from the mean vector of the neighbours. Every neighbour gets the same share of the gradient:</p>
+    <div class="eq nonum">$$h = \frac1C\sum_{i} c_i, \qquad p = \mathrm{softmax}(U h), \qquad \delta = p - y, \qquad \frac{\partial L}{\partial c_i} = \frac1C\sum_j\delta_j u_j.$$</div>
+    <p><strong>GloVe.</strong> The dot product is fitted to the logarithm of the co-occurrence count $X$; the weight $f$ softens the rare pairs and keeps the frequent ones from drowning the rest:</p>
+    <div class="eq nonum">$$L = \frac12\sum_{j} f(X_j)\,e_j^2, \qquad e_j = w\cdot c_j + b + \tilde b_j - \ln X_j, \qquad f(X) = \min\bigl(1, (X/x_{\max})^{3/4}\bigr).$$</div>
+    <p><strong>Positions.</strong> A mean and a sum do not remember the word order, so the place $m$ is encoded separately, with “sine, cosine” pairs of different frequencies. The product of the vectors of two places depends only on the shift:</p>
+    <div class="eq nonum">$$\omega_k = B^{-2(k-1)/d}, \qquad p_{2k-1} = \sin m\omega_k, \quad p_{2k} = \cos m\omega_k, \qquad p_m\cdot p_n = \sum_{k}\cos\bigl((m - n)\,\omega_k\bigr).$$</div>
+    <p><strong>RoPE</strong> adds nothing: it rotates every pair of coordinates of the query $q$ and the key $k$ by the angle $m\omega_k$. The length of the vector does not change, and the product of $q$ and $k$ depends only on the difference of the places.</p>
+    <p><strong>The vector of a text.</strong> The word vectors are pooled into one: the mean, the maximum over the coordinates or the vector of the first token; the empty places PAD are not counted. Search is the cosine of the query with every text. The dot product, not divided by the lengths, may put a merely long vector first.</p>
+    <p><strong>Contrastive learning.</strong> In a batch of $B$ pairs the vector $a_i$ has to recognize its own $b_i$ among all the $b_j$. The temperature $\tau$ stretches the scores: the smaller it is, the stricter the penalty for similar wrong pairs:</p>
+    <div class="eq nonum">$$s_{ij} = \frac{a_i\cdot b_j}{\tau}, \qquad L = -\frac1B\sum_{i}\ln\frac{e^{s_{ii}}}{\sum_j e^{s_{ij}}}, \qquad \delta_{ij} = \frac{p_{ij} - [i = j]}{B}.$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Method</th><th>What is learned</th><th>Where the data come from</th><th>Where it is used</th></tr></thead>
+        <tbody>
+          <tr><td>PPMI</td><td>nothing: only counting</td><td>the co-occurrence table</td><td>classical text analysis</td></tr>
+          <tr><td>word2vec</td><td>the tables $v$ and $u$</td><td>window by window</td><td>word vectors, 2013</td></tr>
+          <tr><td>GloVe</td><td>vectors and biases</td><td>the whole co-occurrence table</td><td>word vectors, 2014</td></tr>
+          <tr><td>Embedding layer</td><td>the table $E$ together with the network</td><td>the task of the network itself</td><td>the first layer of language models</td></tr>
+          <tr><td>Contrastive learning</td><td>a network that outputs a vector</td><td>pairs “query — answer”, “picture — caption”</td><td>search by meaning, CLIP</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Cheat sheet: what to differentiate by what</h2>
+    <p>Vectors are trained by gradient descent, so the main question is which derivatives are not zero. The rule is the same as in the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>: there must be a path in the scheme from the upper quantity to the lower one, and the contributions of the paths add up.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Derivative</th><th>What it equals</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>$\dfrac{\partial L}{\partial s_j}$</td><td>$\delta_j$, “the answer minus the label”</td><td>the sigmoid and the softmax cancel with the logarithm</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial u_j}$</td><td>$\delta_j v$</td><td>$u_j$ enters only its own score</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial v}$</td><td>$\sum_j\delta_j u_j$</td><td>$v$ enters all the scores, so the paths add up</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial E_r}$, the word $r$ is not in the text</td><td>$0$</td><td>there is no path to the loss</td></tr>
+          <tr><td>$\dfrac{\partial u_1}{\partial v}$</td><td>$0$</td><td>both are parameters, neither is computed from the other</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial b_j}$ in contrastive learning</td><td>$\frac1\tau\sum_i\delta_{ij} a_i$</td><td>$b_j$ takes part in a column: the answer for its own pair and noise for the others</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Under the steps of every trainable problem there is the block “What by what”: choose the upper and the lower quantities and see the path, the factors and a check by a small shift. The block “What if” shows the other side: move one number and compare the result before and after.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to type an answer</h2>
+    <p><strong>Numbers</strong> are typed as on a calculator: <code>20</code>, <code>-1.5</code>, a fraction <code>5/12</code>, <code>ln(0.2)</code>, <code>sqrt(5)</code>, <code>sigma(0.5)</code>. The answer is checked exactly or up to the rounding you wrote, and in the next fields the trainer accepts a number computed from your rounded value.</p>
+    <p>Instead of a number you can type an expression with names — they are shown above the fields of the step in the line “Names for the answer”. In skip-gram <code>v1</code> is the first coordinate of the centre word, <code>u2_1</code> is the first coordinate of the second vector, <code>s1</code> is a score, <code>p1</code> is its sigmoid, <code>d1</code> is the error $\delta_1$, <code>gv1</code> is a coordinate of the gradient. After a training step a name gets the ending <code>n1</code>: <code>v1n1</code>. In the embedding table <code>E3_2</code> is the second coordinate of the third row. Type <code>v1*u1_1 + v2*u1_2</code> or <code>v1 - eta*gv1</code> — the trainer substitutes the numbers, shows the substitution and checks the result. The calculator icon in a field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>Eight formats:</strong> co-occurrence and PPMI, the embedding layer, skip-gram with noise words, CBOW, GloVe, positions (sinusoids and RoPE), a text vector and search, contrastive learning. Each goes from the first step to a result that can be checked.</li>
+      <li><strong>The figure</strong> shows the tables of vectors, the scores and the gradients at every step. The view “Plane” draws the vectors as arrows and shows where training moves them; positions have a curve “product against shift”. The figure has only what you have already computed; the rest is “?”.</li>
+      <li><strong>3D model:</strong> columns of the tables or vectors in space. Rotate, zoom, go through the steps, click any number.</li>
+      <li><strong>Any quantity can be clicked:</strong> what it is, where it came from, what it is made of and where it is used. The quantities inside the formulas open too — all the way down to the given numbers.</li>
+      <li><strong>The step-by-step walkthrough and the full decoding</strong> are under the steps of every problem. Items of unsolved steps are closed: you can open them, but the step will count as peeked. Every line has “More detail” with the computations and the concepts of the “Math base”: cosine, PMI, sigmoid, the gradient of a table, temperature, rotation and others.</li>
+      <li><strong>The AI writes the problems, the trainer computes the numbers.</strong> “Your own problem” uses your words and vectors and the same checks; there are ready examples and random numbers.</li>
+      <li><strong>Typical mistakes are recognized:</strong> the label of the neighbour forgotten, the sign of the noise reversed, division by the wrong number of words, a repeated word forgotten, no division by the length, a row taken for a column. The hints go from general to specific, and every field has help, a question to the tutor and the answer of that field.</li>
+      <li><strong>Training can go on</strong> with “Create the next step”. The exam, “Solve all the steps”, printing a series, a link to a series and the backup work as in the other practice pages of the course.</li>
+      <li><strong>Without the AI server</strong> there is a built-in set of 22 checked problems of three levels.</li>
+      <li><strong>Embedder Test</strong> at the end of the page is a laboratory: word2vec is trained right in the browser, on the sample text or on yours.</li>
+      <li>The problems and your progress are kept only in your browser.</li>
+    </ul>
+  </section>
+
+  <section id="embedder-test">
+    <h2>Embedder Test: vectors trained before your eyes</h2>
+    <p>The same skip-gram on a whole text. The laboratory has five parts. <strong>Train on a text</strong> — choose the length of the vector and the window, watch the loss fall and find the groups of words on the map. <strong>Neighbours and analogies</strong> — the cosine against the dot product, and word arithmetic. <strong>Search by meaning</strong> — a query and texts with no words in common. <strong>Dimension</strong> — what a longer vector gives and how much memory it takes. <strong>Positions</strong> — a map of the sinusoids and a check that the product depends only on the shift.</p>
+    <p>All the computations run in the browser, and the text is not sent anywhere. The sample text is built so that similar words have similar neighbours, so a few thousand words are enough. Real vectors are trained on billions of words, and the results there are less smooth. The button “Embedder Test” in a problem card opens the part about its topic.</p>
+    <div id="em-test"></div>
+  </section>
+</main>
+</body>
+</html>
