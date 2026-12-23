@@ -233,8 +233,8 @@ test('3D-модель: бруски не пересекаются и видны 
   const C3 = MC.cam3d;
   const D = MC.tok3D;
   const hit = (a, b) => ['x', 'y', 'z'].every((k, i) => Math.abs(a[k] - b[k]) < (a['whd'[i]] + b['whd'[i]]) / 2 - 1e-6);
-  for (const L of ['ru', 'uz']) for (const p of G.bankProblems(L)) for (const s of G.plan(p, 'guided', L)) {
-    const B = D.scene(p, s.key, () => true, L).boxes;
+  for (const L of ['ru', 'uz']) for (const p of G.bankProblems(L)) for (const s of G.plan(p, 'guided', L)) for (const cols of p.kind === 'unigram' ? [0] : [0, 9]) {
+    const B = D.scene(p, s.key, () => true, L, cols).boxes;
     assert.ok(B.length && new Set(B.map((b) => b.id)).size === B.length, p.key);
     B.forEach((a, i) => B.slice(0, i).forEach((b) => assert.ok(!hit(a, b), p.key + ' ' + s.key + ': ' + a.id + ' и ' + b.id)));
     B.forEach((b) => b.q && assert.ok(MC.tokQ.graph(p).at.has(b.q), p.key + ': нет величины ' + b.q));
@@ -247,6 +247,22 @@ test('3D-модель: бруски не пересекаются и видны 
   const p = G.bankProblems('ru').find((q) => q.key === 'tk-bpe-hug');
   const last = G.plan(p, 'guided', 'ru').at(-1).key;
   assert.ok(D.scene(p, last, () => false, 'ru').boxes.every((b) => [...String(b.label)].length <= 1), 'слитые токены видны до решения');
+});
+
+test('«Что от чего зависит»: частота зависит и от слов, где пара или символ исчезли при слиянии', () => {
+  for (const L of LANGS) for (const p of G.bankProblems(L)) {
+    if (p.kind !== 'bpe' && p.kind !== 'wptrain') continue;
+    const g = MC.tokQ.graph(p);
+    const T = G.data(p).tok;
+    T.stages.slice(1, p[p.kind].K + 1).forEach((S, n) => {
+      const was = T.stages[n];
+      const names = g.D.steps.flatMap((s) => s.fields).filter((f) => f.role === 'sf' && f.name.startsWith('g' + (n + 1) + '_'));
+      names.forEach((f) => { // символ, которого стало меньше, зависит от выбранного слияния
+        const lost = was.syms.some((y) => f.lhs.includes('(' + MC.tok.tt(y.t) + ')') && y.n > f.value);
+        if (lost && T.best[n + 1]) assert.ok(MC.tokQ.reach(g, f.name, false).has('b' + (n + 1)), p.key + ' ' + L + ': ' + f.name);
+      });
+    });
+  }
 });
 
 /* ---------------------------------------------------------------- своя задача и лаборатория */
@@ -293,7 +309,29 @@ test('лаборатория: быстрый пересчёт пар = обуч�
     const R = Lb.compare(text, phrase, 300);
     for (const s of [Lb.cmpReport(R, L), Lb.sizeReport(m, L), Lb.langReport(Lb.langTax(0.8, 420), L)]) { assert.doesNotMatch(s, /undefined|NaN/); if (L !== 'ru') assert.doesNotMatch(s, CYR); }
     assert.equal(Lb.TXT[i].cases.length, Lb.TXT[0].cases.length);
+    // сравнение на равных: выученных токенов сверх алфавита поровну, алфавиты у каждого свои
+    for (const k of [20, 60, 300]) {
+      const q = Lb.compare(text, phrase, k).map((x) => x.m.vocab.length - x.m.base);
+      assert.ok(q[0] > 0 && q[0] <= k && q.every((x) => x === q[0]), L + ' ' + q);
+    }
+    // выводы не противоречат токенам: [UNK] — не «целое слово», «одинаковы» — только когда токены совпали
+    const wp = Lb.fitOf(text, 'wp', Lb.rangeOf(text, 'wp')[1]);
+    const rep = Lb.textReport(wp, phrase + ' QxQ7', L);
+    assert.ok(rep.includes('[UNK]') && !rep.includes('QxQ7'), rep);
+    const G2 = Lb.TXT[i].edge;
+    for (const how of Lb.HOWS) {
+      const M = Lb.fitOf(text, how, Lb.rangeOf(text, how)[1]);
+      Lb.TXT[i].cases.forEach(([, a, b]) => {
+        const same = JSON.stringify(E.encode(M, a).map((x) => x.t)) === JSON.stringify(E.encode(M, b).map((x) => x.t));
+        const e = Lb.edgeReport(M, a, b, L);
+        assert.equal(e.startsWith(G2.diff), !same, L + ' ' + how + ': ' + e);
+        if (L !== 'ru') assert.doesNotMatch(e, CYR);
+      });
+    }
+    assert.equal(Lb.edgeReport(wp, 'QQ', 'ZZ', L), G2.unkSame);
   });
+  // несколько пробелов подряд — как в GPT-2: последний уходит к слову
+  assert.deepEqual(E.preSplit('a   b c'), ['a', '  ', ' b', ' c']);
 });
 
 /* ---------------------------------------------------------------- страницы */

@@ -85,11 +85,13 @@
     const sTex = (t, w) => 'S_{' + t + '}(' + tt(w) + ')';
     // ---- начало
     const f0 = [];
-    const symField = (t, x) => {
+    /** Слова, от разбиений которых зависит счёт: где пара или символ стоят сейчас и где стояли до слияния (там их стало меньше). */
+    const both = (now, was) => now.map((k, j) => k || (was ? was.in[j] : 0));
+    const symField = (t, x, was) => {
       const nm = 'g' + t + '_' + idS(x.t);
       const u = sumOf(x.in, W);
       symName.set(x.t, nm);
-      return num(nm, 'f_{' + t + '}(' + tt(x.t) + ')', x.n, { role: 'sf', help: 'sf', src: u.src, tex: u.tex, deps: segDeps(x.in), wrongs: [{ v: x.in.reduce((a, k) => a + k, 0), why: 'noFreq' }, { v: x.in.reduce((a, k, j) => a + (k ? freq[j] : 0), 0), why: 'oncePer' }] });
+      return num(nm, 'f_{' + t + '}(' + tt(x.t) + ')', x.n, { role: 'sf', help: 'sf', src: u.src, tex: u.tex, deps: segDeps(both(x.in, was)), wrongs: [{ v: x.in.reduce((a, k) => a + k, 0), why: 'noFreq' }, { v: x.in.reduce((a, k, j) => a + (k ? freq[j] : 0), 0), why: 'oncePer' }] });
     };
     if (!wp) {
       const lens = T[0].segs.map((q) => q.length);
@@ -119,7 +121,7 @@
         if (scSame) { cN[k] = pairName.get(k)[0]; zN[k] = pairName.get(k)[1]; return; }
         const u = sumOf(q.in, W);
         const nm = 'f' + t + '_' + i;
-        const base = { help: 'cnt', role: 'cnt', src: u.src, tex: u.tex, deps: segDeps(q.in), wrongs: [{ v: q.in.reduce((a, x) => a + x, 0), why: 'noFreq' }, { v: q.in.reduce((a, x, j) => a + (x ? freq[j] : 0), 0), why: 'oncePer' }].concat(was && was.n !== q.n ? [{ v: was.n, why: 'stale' }] : []) };
+        const base = { help: 'cnt', role: 'cnt', src: u.src, tex: u.tex, deps: segDeps(both(q.in, was)), wrongs: [{ v: q.in.reduce((a, x) => a + x, 0), why: 'noFreq' }, { v: q.in.reduce((a, x, j) => a + (x ? freq[j] : 0), 0), why: 'oncePer' }].concat(was && was.n !== q.n ? [{ v: was.n, why: 'stale' }] : []) };
         if (wp) base.guided = true;
         const Fq = num(nm, 'f_{' + t + '}(' + inn + ')', q.n, base);
         fields.push(Fq);
@@ -177,7 +179,7 @@
           rep === b.n ? { src: 'N' + (t - 1) + ' - ' + bn, tex: 'N_{' + (t - 1) + '} - ' + D.lhs[bn] } : direct)));
         mf.push(num('V' + t, 'V_{' + t + '}', N.V, { help: 'vt', guided: true, src: 'V' + (t - 1) + ' + 1', tex: 'V_{' + (t - 1) + '} + 1', wrongs: [{ v: S.V - 1, why: 'vDrop' }, { v: S.V, why: 'vSame' }] }));
       } else {
-        N.syms.forEach((x) => { if (!S.syms.some((y) => y.t === x.t && y.n === x.n)) mf.push(symField(t, x)); });
+        N.syms.forEach((x) => { if (!S.syms.some((y) => y.t === x.t && y.n === x.n)) mf.push(symField(t, x, S.syms.find((y) => y.t === x.t))); });
       }
       M.keyM[t] = 'm' + t;
       step('m' + t, wp ? 'wpt.m' : 'bpe.m', o.block, (L) => L.tk.t.merge(t), mf, o);

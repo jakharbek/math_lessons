@@ -19,7 +19,6 @@
   const MAX = 6000; // символов обучающего текста
   const PH = 300; // символов фразы
   const HOWS = ['bpe', 'byte', 'wp', 'uni'];
-  const BASE0 = { bpe: 0, byte: 256, wp: 0, uni: 0 };
 
   /** Один и тот же рассказ на трёх языках: предложения параллельны. */
   const STORY = [
@@ -41,16 +40,17 @@
       how: 'Алгоритм', hows: { bpe: 'BPE', byte: 'BPE по байтам', wp: 'WordPiece', uni: 'Unigram' }, V: 'Словарь', size: 'Токенов в словаре',
       ro: { n: 'токенов во фразе', c: 'символов на токен', unk: 'неизвестных', back: 'сборка обратно' }, same: 'совпала', lost: 'с потерями', toks: 'Фраза токенами', ids: 'Номера', numbers: 'Показать номера', merges: 'Слияния по порядку', mergesN: (n, m) => 'первые ' + n + ' из ' + m, uniT: 'Самые вероятные длинные токены', curve: 'Как растёт словарь и укорачивается текст', cx: 'словарь V', cy: 'токенов N',
       concl: 'Вывод', ask: 'Обсудить с наставником', short: 'Нужно хотя бы 12 символов обучающего текста.', noPhrase: 'Впишите фразу.',
-      cmpIntro: 'Один обучающий текст и словарь одного размера; у BPE по байтам меньше 256 токенов не бывает. Фразу и текст можно изменить в части «Обучить на тексте».', th: ['Алгоритм', 'Словарь', 'Токенов', 'Неизвестных', 'Обратно'],
+      cmpK: (k) => 'Выучено токенов сверх алфавита: ' + k + ' у каждого.', cmpIntro: 'Один обучающий текст и поровну выученных токенов. Алфавиты разные: у BPE и Unigram — символы текста, у BPE по байтам — все 256 байтов, у WordPiece — символы с ## и без. Фразу и текст можно изменить в части «Обучить на тексте».', th: ['Алгоритм', 'Алфавит', 'Словарь', 'Токенов', 'Неизвестных', 'Обратно'],
       langIntro: 'Словарь BPE по байтам обучается на рассказе, где доля английского текста задана ползунком, остальное поровну русский и узбекский. Затем одно и то же предложение кодируется на трёх языках.', enShare: 'Доля английского', langs: ['русский', 'английский', 'узбекский'], bytes: (n) => n + ' байт', chars: (n) => n + ' симв.', tokn: 'токенов', ofEn: 'к английскому',
       edgeIntro: 'Каждую строку можно изменить: токены пересчитаются сразу. Словарь — из части «Обучить на тексте».', pairN: (a, b) => a + ' → ' + b,
-      cases: [['Начало текста', ' дети', 'дети', 'Пробел хранится внутри токена, поэтому слово в начале текста и то же слово после пробела — разные токены.'], ['Пробелы', 'книга книга', 'книга   книга', 'Лишние пробелы — отдельные токены: модель видит другой текст.'], ['Регистр', 'дети', 'ДЕТИ', 'Для словаря это разные буквы: слово из заглавных рассыпается.'], ['Опечатка', 'учитель', 'учитлеь', 'Одна перестановка букв ломает длинный токен на куски.'], ['Числа', '1000', '1 000', 'Целого числа в этом словаре нет: модель получает его по цифрам, а пробел внутри делит его ещё и на два слова.'], ['Похожие буквы', 'сор', 'cop', 'Во второй строке латинские c, o, p: на глаз не отличить, а токены другие.'], ['Эмодзи', '🙂', '👩‍🚀', 'Второй значок — три символа Юникода: женщина, невидимый соединитель и ракета.']],
+      cases: [['Начало текста', ' дети', 'дети', 'BPE и Unigram кодируют пробел вместе со словом, поэтому слово после пробела и слово в начале текста — разные строки. WordPiece пробелы отбрасывает.'], ['Пробелы', 'книга книга', 'книга   книга', 'BPE и Unigram сохраняют каждый пробел, для WordPiece пробелы — только границы слов.'], ['Регистр', 'дети', 'ДЕТИ', 'Заглавная и строчная буква для словаря — разные символы.'], ['Опечатка', 'учитель', 'учитлеь', 'Две буквы поменялись местами — и токены, в которые они входили, больше не подходят.'], ['Числа', '1000', '1 000', 'Для словаря число — строка цифр, а не величина; пробел внутри делит его на два слова.'], ['Похожие буквы', 'сор', 'cop', 'Во второй строке латинские c, o, p: на глаз не отличить, а символы другие.'], ['Эмодзи', '🙂', '👩‍🚀', 'Второй значок — три символа Юникода: женщина, невидимый соединитель и ракета.']],
+      edge: { same: 'Токены одинаковые: модель не увидит разницы.', unkSame: 'Обе строки стали [UNK]: модель их не различит.', diff: 'Модель получит разные последовательности.', unk: (n) => 'Неизвестных символов — ' + n + ': в обучающем тексте их нет.', unkW: (n) => 'Слов, ставших [UNK], — ' + n + ': для них в словаре не хватило кусков.' },
       reset: 'Вернуть примеры', sizeIntro: 'Словарь обучается один раз до предела, а точки кривой — его начало. Каждому токену нужна строка из d чисел в таблице эмбеддингов, а внимание сравнивает каждый токен с каждым.', d: 'Ширина эмбеддинга d', sth: ['Словарь V', 'Токенов N', 'Таблица V·d', 'Пар внимания N²'],
       rep: {
-        text: (o) => 'Словарь из ' + o.V + ' токенов: фраза из ' + o.chars + ' символов заняла ' + o.nT + ', в среднем ' + o.cpt + ' символа на токен.' + (o.unk ? ' Неизвестных: ' + o.unk + ' — таких символов нет в обучающем тексте, и вернуть их обратно нельзя.' : ' Неизвестных токенов нет.') + (o.whole ? ' Целым токеном стали слова: ' + o.whole + '.' : '') + (o.split ? ' Сильнее всего разбито: ' + o.split + '.' : ''),
-        cmp: (o) => 'Короче всего получилось у ' + o.best + ' — ' + o.min + ', длиннее всего у ' + o.worst + ' — ' + o.max + '.' + (o.lost.length ? ' Исходный текст не восстановили: ' + o.lost.join(', ') + '.' : ' Все четыре вернули текст без потерь.') + (o.wpSpace ? ' WordPiece не хранит пробелы, поэтому при сборке они появляются и перед знаками препинания.' : ''),
-        lang: (o) => 'Предложение на английском — ' + o.n[1] + ', на русском — ' + o.n[0] + ', на узбекском — ' + o.n[2] + '. ' + (o.worst > 1.05 ? 'Дороже всего ' + o.name + ': в ' + o.worst.toFixed(1).replace('.', ',') + ' раза больше токенов, чем ' + o.low + '. Столько же раз больше стоит запрос, если платить за токены, и меньше текста входит в контекст.' : 'Разница невелика: словарь поровну поделён между языками.') + ' Русская буква занимает два байта, поэтому без своих слияний она стоит двух токенов.',
-        size: (o) => 'От ' + o.V0 + ' до ' + o.V1 + ' токенов словаря текст сократился с ' + o.N0 + ' до ' + o.N1 + ', число пар внимания — в ' + o.sq + ' раза. Первая половина слияний дала ' + o.first + ' % сокращения, вторая — ' + (100 - o.first) + ' %: дальше словарь растёт, а пользы всё меньше.',
+        text: (o) => 'Словарь из ' + o.V + ' токенов: фраза из ' + o.chars + ' символов заняла ' + o.nT + ', в среднем ' + o.cpt + ' символа на токен.' + (o.unk && o.wp ? ' Слов, ставших [UNK], — ' + o.unk + ': для них в словаре не хватило кусков, и вернуть их обратно нельзя.' : o.unk ? ' Неизвестных: ' + o.unk + ' — таких символов нет в обучающем тексте, и вернуть их обратно нельзя.' : ' Неизвестных токенов нет.') + (o.whole ? ' Целым токеном стали слова: ' + o.whole + '.' : '') + (o.split ? ' Сильнее всего разбито: ' + o.split + '.' : ''),
+        cmp: (o) => (o.min === o.max ? 'У всех четырёх поровну — ' + o.min + '.' : 'Короче всего получилось у ' + o.best + ' — ' + o.min + ', длиннее всего у ' + o.worst + ' — ' + o.max + '.') + (o.lost.length ? ' Исходный текст не восстановили: ' + o.lost.join(', ') + '.' : ' Все четыре вернули текст без потерь.') + (o.wpSpace ? ' WordPiece не хранит пробелы, поэтому при сборке они появляются и перед знаками препинания.' : ''),
+        lang: (o) => 'Предложение на английском — ' + o.n[1] + ', на русском — ' + o.n[0] + ', на узбекском — ' + o.n[2] + '. ' + (o.worst > 1.05 ? 'Дороже всего ' + o.name + ': в ' + o.worst.toFixed(1).replace('.', ',') + ' раза больше токенов, чем ' + o.low + '. Во столько же раз дороже запрос, если платить за токены, и во столько же раз меньше текста входит в контекст.' : 'Разница невелика: словарь поровну поделён между языками.') + ' Русская буква занимает два байта, поэтому без своих слияний она стоит двух токенов.',
+        size: (o) => 'От ' + o.V0 + ' до ' + o.V1 + ' токенов словаря текст сократился с ' + o.N0 + ' до ' + o.N1 + ', число пар внимания — в ' + o.sq + ' раза. Первая половина слияний дала ' + o.first + ' % сокращения, вторая — ' + (100 - o.first) + ' %' + (o.first > 55 ? ': дальше словарь растёт, а пользы всё меньше.' : '. Убывания здесь не видно: ' + (o.wp ? 'WordPiece выбирает пару по оценке, а не по частоте, и частые пары может слить поздно.' : 'в тексте слишком мало повторов.')),
       },
       tokens: (n) => MC.util.plural(n, 'токен', 'токена', 'токенов'),
     },
@@ -60,16 +60,17 @@
       how: 'Algorithm', hows: { bpe: 'BPE', byte: 'Byte-level BPE', wp: 'WordPiece', uni: 'Unigram' }, V: 'Vocabulary', size: 'Tokens in the vocabulary',
       ro: { n: 'tokens in the phrase', c: 'characters per token', unk: 'unknown', back: 'put back together' }, same: 'identical', lost: 'with losses', toks: 'The phrase in tokens', ids: 'Numbers', numbers: 'Show the numbers', merges: 'Merges in order', mergesN: (n, m) => 'the first ' + n + ' of ' + m, uniT: 'The most probable long tokens', curve: 'How the vocabulary grows and the text shrinks', cx: 'vocabulary V', cy: 'tokens N',
       concl: 'Conclusion', ask: 'Discuss with the tutor', short: 'At least 12 characters of training text are needed.', noPhrase: 'Type a phrase.',
-      cmpIntro: 'One training text and vocabularies of the same size; byte-level BPE never has fewer than 256 tokens. The phrase and the text can be changed in the part “Train on a text”.', th: ['Algorithm', 'Vocabulary', 'Tokens', 'Unknown', 'Back'],
+      cmpK: (k) => 'Learned tokens beyond the alphabet: ' + k + ' for each.', cmpIntro: 'One training text and equally many learned tokens. The alphabets differ: BPE and Unigram have the symbols of the text, byte-level BPE all 256 bytes, WordPiece symbols with and without ##. The phrase and the text can be changed in the part “Train on a text”.', th: ['Algorithm', 'Alphabet', 'Vocabulary', 'Tokens', 'Unknown', 'Back'],
       langIntro: 'A byte-level BPE vocabulary is trained on a story in which the slider sets the share of English; the rest is Russian and Uzbek in equal parts. Then the same sentence is encoded in three languages.', enShare: 'Share of English', langs: ['Russian', 'English', 'Uzbek'], bytes: (n) => n + ' bytes', chars: (n) => n + ' chars', tokn: 'tokens', ofEn: 'to English',
       edgeIntro: 'Every line can be edited: the tokens are recomputed at once. The vocabulary comes from the part “Train on a text”.', pairN: (a, b) => a + ' → ' + b,
-      cases: [['Start of the text', ' children', 'children', 'The space is kept inside the token, so a word at the start of a text and the same word after a space are different tokens.'], ['Spaces', 'book book', 'book   book', 'Extra spaces are separate tokens: the model sees another text.'], ['Case', 'children', 'CHILDREN', 'For the vocabulary these are different letters: a word in capitals falls apart.'], ['A typo', 'teacher', 'teahcer', 'One swap of letters breaks a long token into pieces.'], ['Numbers', '1000', '1 000', 'This vocabulary has no whole number: the model gets it digit by digit, and a space inside also cuts it into two words.'], ['Look-alike letters', 'cop', 'сор', 'The second line has Cyrillic letters: the eye sees no difference, but the tokens do differ.'], ['Emoji', '🙂', '👩‍🚀', 'The second sign is three Unicode characters: a woman, an invisible joiner and a rocket.']],
+      cases: [['Start of the text', ' children', 'children', 'BPE and Unigram encode the space together with the word, so a word after a space and a word at the start of a text are different strings. WordPiece throws spaces away.'], ['Spaces', 'book book', 'book   book', 'BPE and Unigram keep every space; for WordPiece spaces are only word boundaries.'], ['Case', 'children', 'CHILDREN', 'For the vocabulary a capital and a small letter are different symbols.'], ['A typo', 'teacher', 'teahcer', 'Two letters changed places, and the tokens they belonged to no longer match.'], ['Numbers', '1000', '1 000', 'For the vocabulary a number is a string of digits, not a quantity; a space inside cuts it into two words.'], ['Look-alike letters', 'cop', 'сор', 'The second line has Cyrillic letters: the eye sees no difference, but the characters differ.'], ['Emoji', '🙂', '👩‍🚀', 'The second sign is three Unicode characters: a woman, an invisible joiner and a rocket.']],
+      edge: { same: 'The tokens are the same: the model will not see a difference.', unkSame: 'Both lines became [UNK]: the model cannot tell them apart.', diff: 'The model gets different sequences.', unk: (n) => 'Unknown characters: ' + n + ' — the training text does not have them.', unkW: (n) => 'Words that became [UNK]: ' + n + ' — the vocabulary lacks pieces for them.' },
       reset: 'Restore the examples', sizeIntro: 'The vocabulary is trained once to the limit, and the points of the curve are its beginnings. Every token needs a row of d numbers in the embedding table, and attention compares every token with every other.', d: 'Embedding width d', sth: ['Vocabulary V', 'Tokens N', 'Table V·d', 'Attention pairs N²'],
       rep: {
-        text: (o) => 'A vocabulary of ' + o.V + ' tokens: a phrase of ' + o.chars + ' characters took ' + o.nT + ', ' + o.cpt + ' characters per token on average.' + (o.unk ? ' Unknown: ' + o.unk + ' — the training text has no such characters, and they cannot be restored.' : ' There are no unknown tokens.') + (o.whole ? ' Words that became a single token: ' + o.whole + '.' : '') + (o.split ? ' Split the most: ' + o.split + '.' : ''),
-        cmp: (o) => 'The shortest record belongs to ' + o.best + ' — ' + o.min + ', the longest to ' + o.worst + ' — ' + o.max + '.' + (o.lost.length ? ' The source text was not restored by: ' + o.lost.join(', ') + '.' : ' All four restored the text without losses.') + (o.wpSpace ? ' WordPiece does not store spaces, so when the text is put back together they also appear before punctuation marks.' : ''),
-        lang: (o) => 'The sentence takes ' + o.n[1] + ' in English, ' + o.n[0] + ' in Russian and ' + o.n[2] + ' in Uzbek. ' + (o.worst > 1.05 ? 'The most expensive is ' + o.name + ': ' + o.worst.toFixed(1) + ' times as many tokens as ' + o.low + '. A request costs as many times more if you pay per token, and less text fits into the context.' : 'The difference is small: the vocabulary is shared fairly among the languages.') + ' A Russian letter takes two bytes, so without merges of its own it costs two tokens.',
-        size: (o) => 'From ' + o.V0 + ' to ' + o.V1 + ' vocabulary tokens the text shrank from ' + o.N0 + ' to ' + o.N1 + ', and the number of attention pairs fell by a factor of ' + o.sq + '. The first half of the merges gave ' + o.first + '% of the reduction, the second ' + (100 - o.first) + '%: from there on the vocabulary grows while the gain keeps falling.',
+        text: (o) => 'A vocabulary of ' + o.V + ' tokens: a phrase of ' + o.chars + ' characters took ' + o.nT + ', ' + o.cpt + ' characters per token on average.' + (o.unk && o.wp ? ' Words that became [UNK]: ' + o.unk + ' — the vocabulary lacks pieces for them, and they cannot be restored.' : o.unk ? ' Unknown: ' + o.unk + ' — the training text has no such characters, and they cannot be restored.' : ' There are no unknown tokens.') + (o.whole ? ' Words that became a single token: ' + o.whole + '.' : '') + (o.split ? ' Split the most: ' + o.split + '.' : ''),
+        cmp: (o) => (o.min === o.max ? 'All four give the same length — ' + o.min + '.' : 'The shortest record belongs to ' + o.best + ' — ' + o.min + ', the longest to ' + o.worst + ' — ' + o.max + '.') + (o.lost.length ? ' The source text was not restored by: ' + o.lost.join(', ') + '.' : ' All four restored the text without losses.') + (o.wpSpace ? ' WordPiece does not store spaces, so when the text is put back together they also appear before punctuation marks.' : ''),
+        lang: (o) => 'The sentence takes ' + o.n[1] + ' in English, ' + o.n[0] + ' in Russian and ' + o.n[2] + ' in Uzbek. ' + (o.worst > 1.05 ? 'The most expensive is ' + o.name + ': ' + o.worst.toFixed(1) + ' times as many tokens as ' + o.low + '. If you pay per token, the request costs that many times more, and that much less text fits into the context.' : 'The difference is small: the vocabulary is shared fairly among the languages.') + ' A Russian letter takes two bytes, so without merges of its own it costs two tokens.',
+        size: (o) => 'From ' + o.V0 + ' to ' + o.V1 + ' vocabulary tokens the text shrank from ' + o.N0 + ' to ' + o.N1 + ', and the number of attention pairs fell by a factor of ' + o.sq + '. The first half of the merges gave ' + o.first + '% of the reduction, the second ' + (100 - o.first) + '%' + (o.first > 55 ? ': from there on the vocabulary grows while the gain keeps falling.' : '. No decline is visible here: ' + (o.wp ? 'WordPiece chooses a pair by its score, not by its count, and may merge frequent pairs late.' : 'the text has too few repetitions.')),
       },
       tokens: (n) => n + (n === 1 ? ' token' : ' tokens'),
     },
@@ -79,16 +80,17 @@
       how: 'Algoritm', hows: { bpe: 'BPE', byte: 'Baytli BPE', wp: 'WordPiece', uni: 'Unigram' }, V: 'Lug‘at', size: 'Lug‘atdagi tokenlar',
       ro: { n: 'iboradagi tokenlar', c: 'bir tokenga belgi', unk: 'noma’lum', back: 'qayta yig‘ish' }, same: 'aynan', lost: 'yo‘qotish bilan', toks: 'Ibora tokenlarda', ids: 'Raqamlar', numbers: 'Raqamlarni ko‘rsatish', merges: 'Birlashtirishlar tartib bilan', mergesN: (n, m) => m + ' tadan dastlabki ' + n + ' tasi', uniT: 'Eng ehtimoliy uzun tokenlar', curve: 'Lug‘at qanday o‘sadi va matn qanday qisqaradi', cx: 'lug‘at V', cy: 'tokenlar N',
       concl: 'Xulosa', ask: 'Ustoz bilan muhokama qilish', short: 'O‘qitish matnida kamida 12 ta belgi kerak.', noPhrase: 'Ibora yozing.',
-      cmpIntro: 'Bitta o‘qitish matni va bir xil o‘lchamli lug‘at; baytli BPE da 256 tadan kam token bo‘lmaydi. Ibora va matnni «Matnda o‘qitish» qismida o‘zgartirish mumkin.', th: ['Algoritm', 'Lug‘at', 'Tokenlar', 'Noma’lum', 'Qayta'],
+      cmpK: (k) => 'Alifbodan tashqari o‘rganilgan tokenlar: har birida ' + k + ' ta.', cmpIntro: 'Bitta o‘qitish matni va teng sonli o‘rganilgan tokenlar. Alifbolar turlicha: BPE va Unigram da — matn belgilari, baytli BPE da — barcha 256 bayt, WordPiece da — ## li va ## siz belgilar. Ibora va matnni «Matnda o‘qitish» qismida o‘zgartirish mumkin.', th: ['Algoritm', 'Alifbo', 'Lug‘at', 'Tokenlar', 'Noma’lum', 'Qayta'],
       langIntro: 'Baytli BPE lug‘ati hikoyada o‘qitiladi: ingliz matni ulushini surgich beradi, qolgani teng rus va o‘zbek tilida. Keyin bitta gap uch tilda kodlanadi.', enShare: 'Ingliz tili ulushi', langs: ['ruscha', 'inglizcha', 'o‘zbekcha'], bytes: (n) => n + ' bayt', chars: (n) => n + ' belgi', tokn: 'token', ofEn: 'inglizchaga nisbatan',
       edgeIntro: 'Har bir satrni o‘zgartirish mumkin: tokenlar darhol qayta hisoblanadi. Lug‘at — «Matnda o‘qitish» qismidan.', pairN: (a, b) => a + ' → ' + b,
-      cases: [['Matn boshi', ' bolalar', 'bolalar', 'Bo‘sh joy token ichida saqlanadi, shuning uchun matn boshidagi so‘z va bo‘sh joydan keyingi o‘sha so‘z — turli tokenlar.'], ['Bo‘sh joylar', 'kitob kitob', 'kitob   kitob', 'Ortiqcha bo‘sh joylar — alohida tokenlar: model boshqa matnni ko‘radi.'], ['Harf kattaligi', 'bolalar', 'BOLALAR', 'Lug‘at uchun bular turli harflar: bosh harfli so‘z sochilib ketadi.'], ['Imlo xatosi', 'kitobni', 'kitboni', 'Harflarning bitta almashishi uzun tokenni bo‘laklarga ajratadi.'], ['Sonlar', '1000', '1 000', 'Bu lug‘atda butun son yo‘q: model uni raqamma-raqam oladi, ichidagi bo‘sh joy esa uni yana ikki so‘zga bo‘ladi.'], ['Tutuq belgisi', 'o‘qidi', 'o\'qidi', 'Birinchi satrda ‘ (U+2018), ikkinchisida oddiy apostrof: o‘qish bir xil, tokenlar boshqa.'], ['Emoji', '🙂', '👩‍🚀', 'Ikkinchi belgi — uchta Unicode belgisi: ayol, ko‘rinmas bog‘lovchi va raketa.']],
+      cases: [['Matn boshi', ' bolalar', 'bolalar', 'BPE va Unigram bo‘sh joyni so‘z bilan birga kodlaydi, shuning uchun bo‘sh joydan keyingi so‘z va matn boshidagi so‘z — turli satrlar. WordPiece bo‘sh joylarni tashlab yuboradi.'], ['Bo‘sh joylar', 'kitob kitob', 'kitob   kitob', 'BPE va Unigram har bir bo‘sh joyni saqlaydi, WordPiece uchun ular faqat so‘z chegarasi.'], ['Harf kattaligi', 'bolalar', 'BOLALAR', 'Lug‘at uchun bosh va kichik harf — turli belgilar.'], ['Imlo xatosi', 'kitobni', 'kitboni', 'Ikki harf o‘rin almashdi — ular kirgan tokenlar endi mos kelmaydi.'], ['Sonlar', '1000', '1 000', 'Lug‘at uchun son — kattalik emas, raqamlar satri; ichidagi bo‘sh joy uni ikki so‘zga bo‘ladi.'], ['Tutuq belgisi', 'o‘qidi', 'o\'qidi', 'Birinchi satrda ‘ (U+2018), ikkinchisida oddiy apostrof: o‘qish bir xil, belgilar boshqa.'], ['Emoji', '🙂', '👩‍🚀', 'Ikkinchi belgi — uchta Unicode belgisi: ayol, ko‘rinmas bog‘lovchi va raketa.']],
+      edge: { same: 'Tokenlar bir xil: model farqni ko‘rmaydi.', unkSame: 'Ikkala satr ham [UNK] bo‘ldi: model ularni ajrata olmaydi.', diff: 'Model turli ketma-ketliklarni oladi.', unk: (n) => 'Noma’lum belgilar — ' + n + ' ta: o‘qitish matnida ular yo‘q.', unkW: (n) => '[UNK] ga aylangan so‘zlar — ' + n + ' ta: lug‘atda ular uchun bo‘laklar yetmadi.' },
       reset: 'Misollarni qaytarish', sizeIntro: 'Lug‘at bir marta chegaragacha o‘qitiladi, egri chiziq nuqtalari — uning boshi. Har bir tokenga embedding jadvalida d ta sonli satr kerak, diqqat esa har bir tokenni har biri bilan solishtiradi.', d: 'Embedding kengligi d', sth: ['Lug‘at V', 'Tokenlar N', 'Jadval V·d', 'Diqqat juftliklari N²'],
       rep: {
-        text: (o) => o.V + ' tokenli lug‘at: ' + o.chars + ' belgili ibora ' + o.nT + ' egalladi, o‘rtacha bir tokenga ' + o.cpt + ' belgi.' + (o.unk ? ' Noma’lum: ' + o.unk + ' — o‘qitish matnida bunday belgilar yo‘q, ularni qaytarib bo‘lmaydi.' : ' Noma’lum token yo‘q.') + (o.whole ? ' Butun token bo‘lgan so‘zlar: ' + o.whole + '.' : '') + (o.split ? ' Eng ko‘p bo‘lingani: ' + o.split + '.' : ''),
-        cmp: (o) => 'Eng qisqa yozuv — ' + o.best + ' da, ' + o.min + ', eng uzuni — ' + o.worst + ' da, ' + o.max + '.' + (o.lost.length ? ' Asl matnni tiklay olmadi: ' + o.lost.join(', ') + '.' : ' To‘rttalasi ham matnni yo‘qotishsiz qaytardi.') + (o.wpSpace ? ' WordPiece bo‘sh joylarni saqlamaydi, shuning uchun yig‘ishda ular tinish belgilari oldida ham paydo bo‘ladi.' : ''),
+        text: (o) => o.V + ' tokenli lug‘at: ' + o.chars + ' belgili ibora ' + o.nT + ' egalladi, o‘rtacha bir tokenga ' + o.cpt + ' belgi.' + (o.unk && o.wp ? ' [UNK] ga aylangan so‘zlar — ' + o.unk + ' ta: lug‘atda ular uchun bo‘laklar yetmadi, ularni qaytarib bo‘lmaydi.' : o.unk ? ' Noma’lum: ' + o.unk + ' — o‘qitish matnida bunday belgilar yo‘q, ularni qaytarib bo‘lmaydi.' : ' Noma’lum token yo‘q.') + (o.whole ? ' Butun token bo‘lgan so‘zlar: ' + o.whole + '.' : '') + (o.split ? ' Eng ko‘p bo‘lingani: ' + o.split + '.' : ''),
+        cmp: (o) => (o.min === o.max ? 'To‘rttalasida ham teng — ' + o.min + '.' : 'Eng qisqa yozuv — ' + o.best + ' da, ' + o.min + ', eng uzuni — ' + o.worst + ' da, ' + o.max + '.') + (o.lost.length ? ' Asl matnni tiklay olmadi: ' + o.lost.join(', ') + '.' : ' To‘rttalasi ham matnni yo‘qotishsiz qaytardi.') + (o.wpSpace ? ' WordPiece bo‘sh joylarni saqlamaydi, shuning uchun yig‘ishda ular tinish belgilari oldida ham paydo bo‘ladi.' : ''),
         lang: (o) => 'Gap inglizchada ' + o.n[1] + ', ruschada ' + o.n[0] + ', o‘zbekchada ' + o.n[2] + '. ' + (o.worst > 1.05 ? 'Eng qimmati ' + o.name + ': ' + o.low + 'dan ' + o.worst.toFixed(1).replace('.', ',') + ' baravar ko‘p token. Token uchun to‘lansa, so‘rov ham shuncha baravar qimmat bo‘ladi va kontekstga kamroq matn sig‘adi.' : 'Farq kichik: lug‘at tillar orasida adolatli bo‘lingan.') + ' Rus harfi ikki bayt egallaydi, shuning uchun o‘z birlashtirishlarisiz u ikki token turadi.',
-        size: (o) => 'Lug‘at ' + o.V0 + ' tokendan ' + o.V1 + ' ga o‘sganda matn ' + o.N0 + ' dan ' + o.N1 + ' ga qisqardi, diqqat juftliklari soni ' + o.sq + ' baravar kamaydi. Birlashtirishlarning birinchi yarmi qisqarishning ' + o.first + ' % ini, ikkinchisi ' + (100 - o.first) + ' % ini berdi: bundan keyin lug‘at o‘sadi, foyda esa kamayib boradi.',
+        size: (o) => 'Lug‘at ' + o.V0 + ' tokendan ' + o.V1 + ' ga o‘sganda matn ' + o.N0 + ' dan ' + o.N1 + ' ga qisqardi, diqqat juftliklari soni ' + o.sq + ' baravar kamaydi. Birlashtirishlarning birinchi yarmi qisqarishning ' + o.first + ' % ini, ikkinchisi ' + (100 - o.first) + ' % ini berdi' + (o.first > 55 ? ': bundan keyin lug‘at o‘sadi, foyda esa kamayib boradi.' : '. Bu yerda kamayish ko‘rinmaydi: ' + (o.wp ? 'WordPiece juftlikni chastota emas, baho bo‘yicha tanlaydi va ko‘p uchraydiganlarini kech birlashtirishi mumkin.' : 'matnda takrorlar juda kam.')),
       },
       tokens: (n) => n + ' ta token',
     },
@@ -101,6 +103,7 @@
   /* ------------------------------------ расчёт ------------------------------------ */
   const LIMIT = 600; // слияний сверх алфавита
   const fitOf = (text, how, size) => (how === 'uni' ? E.fitUnigram(text, size) : E.fit(text, size, how));
+  const baseOf = (text, how) => (how === 'uni' ? new Set(E.preSplit(text).flatMap(E.chars)).size : E.fit(text, 0, how).base);
   /** Границы ползунка: алфавит и предел, где больше нечего сливать. */
   function rangeOf(text, how) {
     if (how === 'uni') { const b = new Set(E.chars(text)).size; return [b, Math.max(b + 1, Math.min(b + LIMIT, b + Math.round(E.chars(text).length / 3)))]; }
@@ -114,16 +117,19 @@
   const wordsIn = (s) => String(s).match(/ ?[\p{L}\p{M}‘’'ʻʼ]+/gu) || [];
   function textReport(m, phrase, lang) {
     const t = inPhrase(m, phrase);
-    const ws = [...new Set(wordsIn(phrase))].map((w) => ({ w: w.trim(), k: E.encode(m, w).length }));
-    const whole = ws.filter((x) => x.k === 1 && E.chars(x.w).length > 1).map((x) => x.w);
+    const ws = [...new Set(wordsIn(phrase))].map((w) => { const q = E.encode(m, w); return { w: w.trim(), k: q.length, unk: q.some((x) => x.unk) }; });
+    const whole = ws.filter((x) => x.k === 1 && !x.unk && E.chars(x.w).length > 1).map((x) => x.w);
     const top = ws.slice().sort((a, b) => b.k - a.k)[0];
     const show = (w) => (lang === 'en' ? '“' + w + '”' : '«' + w + '»');
     const L = E.chars(phrase).length;
-    return TX(lang).rep.text({ V: m.vocab.length, chars: L, nT: TX(lang).tokens(t.length), cpt: num(L / t.length, lang, 1), unk: t.filter((x) => x.unk).length, whole: whole.slice(0, 6).map(show).join(', '), split: top && top.k > 2 ? show(top.w) + ' — ' + TX(lang).tokens(top.k) : '' });
+    return TX(lang).rep.text({ wp: m.how === 'wp', V: m.vocab.length, chars: L, nT: TX(lang).tokens(t.length), cpt: num(L / t.length, lang, 1), unk: t.filter((x) => x.unk).length, whole: whole.slice(0, 6).map(show).join(', '), split: top && top.k > 2 ? show(top.w) + ' — ' + TX(lang).tokens(top.k) : '' });
   }
-  function compare(text, phrase, size) {
-    return HOWS.map((how) => {
-      const m = fitOf(text, how, Math.max(size, BASE0[how]));
+  /** Сравнение на равных: у каждого алгоритма свой алфавит и по k выученных токенов (не больше, чем сможет самый бедный). */
+  function compare(text, phrase, k) {
+    const top = HOWS.map((how) => fitOf(text, how, baseOf(text, how) + k));
+    const K = Math.min(...top.map((m) => m.vocab.length - m.base));
+    return HOWS.map((how, i) => {
+      const m = top[i].vocab.length - top[i].base === K ? top[i] : fitOf(text, how, top[i].base + K);
       const t = inPhrase(m, phrase);
       return { how, m, t, n: t.length, unk: t.filter((x) => x.unk).length, ok: backOk(m, phrase, t) };
     });
@@ -159,7 +165,16 @@
     const [V0, N0] = h[0];
     const [V1, N1] = h[h.length - 1];
     const mid = h[Math.floor((h.length - 1) / 2)][1];
-    return TX(lang).rep.size({ V0, V1, N0, N1, sq: num((N0 / N1) ** 2, lang, 1), first: Math.round((100 * (N0 - mid)) / Math.max(1, N0 - N1)) });
+    return TX(lang).rep.size({ wp: m.how === 'wp', V0, V1, N0, N1, sq: num((N0 / N1) ** 2, lang, 1), first: Math.round((100 * (N0 - mid)) / Math.max(1, N0 - N1)) });
+  }
+  /** Что вышло у пары строк «Где ломается»: одинаковы ли токены и сколько неизвестных — по посчитанному, а не по заготовке. */
+  function edgeReport(m, a, b, lang) {
+    const [x, y] = [a, b].map((s) => E.encode(m, s));
+    const G = TX(lang).edge;
+    const same = x.length === y.length && x.every((q, i) => q.t === y[i].t);
+    const unk = [...x, ...y].filter((q) => q.unk).length;
+    if (same) return unk && x.every((q) => q.unk) && a !== b ? G.unkSame : G.same;
+    return G.diff + (unk ? ' ' + (m.how === 'wp' ? G.unkW : G.unk)(unk) : '');
   }
   /** Текст и фраза из задачи. */
   function fromTask(p) {
@@ -263,8 +278,8 @@
         return { el: H('div', { class: 'rl-part' }, H('p', null, X.cmpIntro), out), show() {
           if (!model) train();
           if (!model || !S.phrase.trim()) { out.replaceChildren(H('p', { class: 'tr-msg' }, model ? X.noPhrase : X.short)); return; }
-          const R = compare(S.text, S.phrase, Math.max(sizeV(), 256));
-          out.replaceChildren(table(X.th, R.map((r) => H('tr', null, H('td', null, X.hows[r.how]), H('td', null, String(r.m.vocab.length)), H('td', null, String(r.n)), H('td', null, String(r.unk)), H('td', null, r.ok ? X.same : X.lost)))),
+          const R = compare(S.text, S.phrase, Math.max(1, sizeV() - range[0]));
+          out.replaceChildren(H('p', null, H('b', null, X.cmpK(R[0].m.vocab.length - R[0].m.base))), table(X.th, R.map((r) => H('tr', null, H('td', null, X.hows[r.how]), H('td', null, String(r.m.base)), H('td', null, String(r.m.vocab.length)), H('td', null, String(r.n)), H('td', null, String(r.unk)), H('td', null, r.ok ? X.same : X.lost)))),
             ...R.map((r) => H('div', { class: 'tk-cmp' }, H('h3', null, X.hows[r.how]), toksEl(r.m, r.t, false))), concl(cmpReport(R, lang)));
         } };
       },
@@ -289,15 +304,18 @@
           if (!model) { list.replaceChildren(H('p', { class: 'tr-msg' }, X.short)); return; }
           list.replaceChildren(...X.cases.map(([name, , , why], i) => {
             const cnt = H('span', { class: 'tk-taxn' });
+            const fine = H('p', { class: 'tk-fine' });
+            /** Пояснение примера — пока строки не правили; итог — всегда по посчитанным токенам. */
+            const note = () => { const [a, b] = S.cases[i]; fine.textContent = (a === X.cases[i][1] && b === X.cases[i][2] ? why + ' ' : '') + (a && b ? edgeReport(model, a, b, lang) : ''); };
             const rows = [0, 1].map((k) => {
               const inp = H('input', { class: 'tk-txt', type: 'text', maxlength: '60', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', value: S.cases[i][k], 'aria-label': name + ' ' + (k + 1) });
               const t = H('div');
-              const upd = () => { t.replaceChildren(toksEl(model, S.cases[i][k] ? E.encode(model, S.cases[i][k]) : [], false)); cnt.textContent = X.pairN(E.encode(model, S.cases[i][0]).length, X.tokens(E.encode(model, S.cases[i][1]).length)); };
+              const upd = () => { t.replaceChildren(toksEl(model, S.cases[i][k] ? E.encode(model, S.cases[i][k]) : [], false)); cnt.textContent = X.pairN(E.encode(model, S.cases[i][0]).length, X.tokens(E.encode(model, S.cases[i][1]).length)); note(); };
               inp.addEventListener('input', () => { S.cases[i][k] = clean(inp.value, 60); upd(); });
               return { el: H('div', { class: 'tk-er' }, inp, t), upd };
             });
             rows.forEach((r) => r.upd());
-            return H('div', { class: 'tk-edge' }, H('div', { class: 'tk-taxh' }, H('b', null, name), cnt), rows.map((r) => r.el), H('p', { class: 'tk-fine' }, why));
+            return H('div', { class: 'tk-edge' }, H('div', { class: 'tk-taxh' }, H('b', null, name), cnt), rows.map((r) => r.el), fine);
           }), H('div', { class: 'ct-acts' }, btn(X.reset, 'reset', () => { S.cases = X.cases.map((c) => [c[1], c[2]]); draw(); })));
         };
         const how = seg(X.how, HOWS.map((k) => [k, X.hows[k]]), () => pref.how, (v) => { pref.how = v; save(); train(); draw(); });
@@ -368,5 +386,5 @@
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
 
-  MC.tokenizerLab = { TXT, STORY, SAME, REPEAT, HOWS, MAX, fitOf, rangeOf, backOk, compare, mix, langTax, sizeTable, textReport, cmpReport, langReport, sizeReport, fromTask, mount, cardLink };
+  MC.tokenizerLab = { TXT, STORY, SAME, REPEAT, HOWS, MAX, fitOf, rangeOf, backOk, compare, mix, langTax, sizeTable, textReport, cmpReport, langReport, sizeReport, edgeReport, fromTask, mount, cardLink };
 })(typeof window !== 'undefined' ? window : globalThis);
