@@ -10,14 +10,17 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js', 'trainers/backprop/bp.js', 'trainers/neural-net/mathbase.js', 'trainers/rnn/base.js',
-  'trainers/neural-net/symbols.js', 'trainers/neural-net/wbw.js', 'trainers/rnn/rnn.js', 'trainers/rnn/texts.js', 'trainers/rnn/sheet.js', 'trainers/rnn/bank.js', 'trainers/rnn/rnntr.js', 'trainers/rnn/quant.js',
-  'assets/js/cam3d.js', 'trainers/rnn/views.js', 'trainers/rnn/net3d.js', 'trainers/neural-net/sheet.js', 'trainers/neural-net/walkp.js', 'trainers/rnn/walk.js', 'trainers/rnn/cells.js', 'trainers/rnn/lab.js', 'trainers/rnn/custom.js']) require(path.join(ROOT, f));
+// порядок скриптов — как на странице (без интерфейса app.js и редактора формулы)
+const LIST = /data-scripts="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, 'trainers/rnn/index.html'), 'utf8'))[1].split(',').map((x) => path.join('trainers/rnn', x.trim()));
+for (const f of ['assets/js/core.js', 'assets/js/course.js', 'assets/js/expr.js'].concat(LIST.filter((x) => !/calc\.js|app\.js/.test(x)))) require(path.join(ROOT, f));
 const { arith } = require('./lib/arith.js');
 const MC = globalThis.MC;
 const G = MC.rnnTrainer._pure;
 const A = MC.nnArch.rnn;
 const LANGS = ['ru', 'en', 'uz'];
+// здесь — простая ячейка; LSTM и GRU проверяет gatedtrainer.test.js
+const bankOf = (L) => G.bankProblems(L).filter((p) => p.kind === 'rnn');
+const BANK = MC.rnnBank.filter((r) => !r.kind || r.kind === 'rnn');
 const CYR = /[а-яё]/i;
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -49,7 +52,7 @@ function solveAll(p, mode, L, how) {
 }
 
 test('движок: градиенты U, W, b, V, c, начального состояния и входа совпадают с центральной разностью', () => {
-  for (const p of G.bankProblems('ru')) {
+  for (const p of bankOf('ru')) {
     const s = p.rnn;
     const bw = A.run(s, 0)[0].bw;
     const h = 1e-6;
@@ -72,9 +75,9 @@ test('движок: градиенты U, W, b, V, c, начального со�
 });
 
 test('набор: 16 задач трёх уровней на трёх языках, решаются эталоном и через имена в обоих режимах, потери падают', () => {
-  assert.equal(MC.rnnBank.length, 16);
+  assert.equal(BANK.length, 16);
   for (const L of LANGS) {
-    const ps = G.bankProblems(L);
+    const ps = bankOf(L);
     assert.equal(ps.length, 16, L);
     assert.deepEqual([...new Set(ps.map((p) => p.level))].sort(), [1, 2, 3], L);
     for (const p0 of ps) {
@@ -82,13 +85,13 @@ test('набор: 16 задач трёх уровней на трёх языка
       for (const mode of ['guided', 'free']) for (const how of ['num', 'expr']) solveAll(fresh(p0), mode, L, how);
     }
   }
-  for (const raw of MC.rnnBank) {
+  for (const raw of BANK) {
     const v = G.validate(clone(raw), 'ru');
     assert.ok(v.ok, raw.key + ': ' + JSON.stringify(v.errors));
     const it = A.run(raw.rnn, Math.max(1, raw.rnn.steps));
     for (let n = 1; n < it.length; n++) assert.ok(it[n].L < it[n - 1].L, raw.key + ': потери выросли на шаге ' + n + ' ' + it.map((r) => r.L));
   }
-  const S = MC.rnnBank.map((r) => r.rnn);
+  const S = BANK.map((r) => r.rnn);
   for (const [what, ok] of [['tanh', S.some((s) => s.act === 'tanh')], ['сигмоида', S.some((s) => s.act === 'sig')], ['ReLU', S.some((s) => s.act === 'relu')], ['ответ на каждом шаге', S.some((s) => s.mode === 'all')],
     ['softmax', S.some((s) => s.out === 'softmax')], ['обрезка сработала', S.some((s) => s.clip > 0 && A.run(s, 0)[0].bw.kap < 1)], ['h0 ≠ 0', S.some((s) => s.h0.some(Boolean))], ['два шага обучения', S.some((s) => s.steps === 2)],
     ['четыре шага времени', S.some((s) => s.x.length === 4)], ['состояние из двух чисел', S.some((s) => s.W.length === 2)], ['сигмоида с MSE', S.some((s) => s.out === 'sig' && s.loss === 'mse')]]) assert.ok(ok, what);
@@ -97,7 +100,7 @@ test('набор: 16 задач трёх уровней на трёх языка
 test('типичные ошибки: каждая заготовленная неверная запись не принимается и объясняется', () => {
   let seen = 0;
   const whys = new Set();
-  for (const p0 of G.bankProblems('ru')) {
+  for (const p0 of bankOf('ru')) {
     const p = fresh(p0);
     const D = G.data(p);
     const inPlan = new Set(G.plan(p, 'guided', 'ru').map((s) => s.key));
@@ -125,7 +128,7 @@ test('типичные ошибки: каждая заготовленная н�
 
 test('подсказки: под устройство задачи и без ответа; справка у каждого поля на трёх языках', () => {
   const num = (L, v) => String(+(+v).toFixed(4)).replace('-', '').replace('.', L === 'en' ? '.' : '{,}');
-  for (const L of LANGS) for (const p0 of G.bankProblems(L)) for (const mode of ['guided', 'free']) {
+  for (const L of LANGS) for (const p0 of bankOf(L)) for (const mode of ['guided', 'free']) {
     const p = fresh(p0);
     for (const s of G.plan(p, mode, L)) {
       const h = G.hints(p, s.key, L, mode);
@@ -147,7 +150,7 @@ test('подсказки: под устройство задачи и без о�
 });
 
 test('шаг: пояснение, памятка, условие и сводка на трёх языках', () => {
-  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+  for (const L of LANGS) for (const p0 of bankOf(L)) {
     const p = fresh(p0);
     solveAll(p, 'guided', L, 'num');
     for (const s of G.plan(p, 'guided', L)) {
@@ -166,7 +169,7 @@ test('лист «Полная расшифровка»: блоки A–E, шаг
     const m = /= (-?[\d{},.]+(?:\\cdot 10\^\{-?\d+\})?)$/.exec(t);
     return m ? Number(m[1].replace(/\{,\}/g, '.').replace(/\\cdot 10\^\{(-?\d+)\}/, 'e$1')) : null;
   };
-  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+  for (const L of LANGS) for (const p0 of bankOf(L)) {
     const p = fresh(p0);
     const keys = new Set(G.data(p).steps.map((s) => s.key));
     for (let n = 0; n < Math.max(1, G.updatesOf(p)); n++) {
@@ -200,7 +203,7 @@ function texts(l, out = []) {
 test('«Что по чему»: любая пара величин развёрнутой сети — сумма по путям совпадает со сдвигом, накопленные — с BPTT', () => {
   const W = MC.nnWbw;
   let pairs = 0;
-  for (const p0 of G.bankProblems('ru')) {
+  for (const p0 of bankOf('ru')) {
     const p = fresh(p0);
     for (let n = 0; n < Math.max(1, G.updatesOf(p)); n++) {
       const M = W.model(p, n);
@@ -238,7 +241,7 @@ test('«Что по чему»: любая пара величин развёр�
   }
   assert.ok(pairs > 4000, 'пар ' + pairs);
   // путь общего веса памяти к потерям — по одному через каждый шаг времени
-  const p3 = fresh(G.bankProblems('ru').find((q) => q.key === 'rn-fade-t3'));
+  const p3 = fresh(bankOf('ru').find((q) => q.key === 'rn-fade-t3'));
   const M3 = W.model(p3, 0);
   assert.equal(W.countPaths(M3, 'w.1.1', 'L'), 3);
   assert.equal(W.kind(M3, 'z.2.1', 'w.1.1'), 'local');
@@ -252,14 +255,14 @@ test('«Что по чему»: любая пара величин развёр�
 
 test('величины в формулах: разметка не меняет формулу, у каждой — карточка на трёх языках, арифметика карточек и листа сходится', () => {
   const S = MC.nnSym;
-  const p = fresh(G.bankProblems('ru').find((q) => q.key === 'rn-state2'));
+  const p = fresh(bankOf('ru').find((q) => q.key === 'rn-state2'));
   const c = S.ctxOf(p, 0);
   assert.deepEqual(S.keysIn(S.mark(String.raw`\frac{\partial L}{\partial w_{12}} = \delta_{1,1}h_{0,2} + \delta_{2,1}h_{1,2}`, c)), ['g.w.1.2@0', 'L@0', 'w.1.2@0', 'g.z.1.1@0', 'h.0.2@0', 'g.z.2.1@0', 'h.1.2@0']);
   assert.deepEqual(S.keysIn(S.mark(String.raw`\mathbf h_{2} = \tanh(\mathbf z_{2})`, c)), ['H.2@0', 'Z.2@0']);
   assert.deepEqual(S.keysIn(S.mark(String.raw`W^{\mathsf T}\boldsymbol\delta_{2}`, c)), ['W@0', 'g.Z.2@0']);
   let cards = 0;
   let eqs = 0;
-  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+  for (const L of LANGS) for (const p0 of bankOf(L)) {
     const q = fresh(p0);
     const keys = new Set(G.data(q).steps.map((s) => s.key));
     const seen = new Set();
@@ -311,7 +314,7 @@ test('«Математическая база»: понятия рекуррен
     }
   }
   const walk = (l, w) => { (l.c || []).forEach((c) => assert.ok(B.CONCEPTS[c], w + ': ' + c)); (l.more || []).forEach((m) => walk(m, w)); };
-  for (const p0 of G.bankProblems('ru')) for (const b of A.sheet(fresh(p0), 'ru', 0, G.KIT).blocks) for (const it of b.items) for (const l of it.lines) walk(l, p0.key + ' ' + it.title);
+  for (const p0 of bankOf('ru')) for (const b of A.sheet(fresh(p0), 'ru', 0, G.KIT).blocks) for (const it of b.items) for (const l of it.lines) walk(l, p0.key + ' ' + it.title);
 });
 
 /* ---------------------------------------------------------------- тексты модулей */
@@ -337,11 +340,11 @@ test('тексты рисунка, разбора, 3D-модели, «Своей
 });
 
 test('разбор по шагам: число шагов задаёт сеть, шаги ссылаются на ленту, равенства сходятся, три языка одной формы', () => {
-  for (const L of LANGS) for (const p0 of G.bankProblems(L)) {
+  for (const L of LANGS) for (const p0 of bankOf(L)) {
     const p = fresh(p0);
     const d = A.dims(p.rnn);
     const keys = new Set(G.plan(p, 'guided', L).map((q) => q.key));
-    const ru = G.bankProblems('ru').find((q) => q.key === p.key);
+    const ru = bankOf('ru').find((q) => q.key === p.key);
     for (let n = 0; n < Math.max(1, G.updatesOf(p)); n++) {
       const W = MC.rnnWalk.walkOf(p, L, n, G.KIT);
       const R = MC.rnnWalk.walkOf(ru, 'ru', n, G.KIT);
@@ -383,7 +386,7 @@ function noOverlap(p) {
 
 test('3D-модель: каждая величина на своём месте, путь — ровно прошлое и будущее, слагаемые складываются в числа движка', () => {
   const D3 = MC.rnn3D;
-  for (const p of G.bankProblems('ru')) {
+  for (const p of bankOf('ru')) {
     const d = A.dims(p.rnn);
     for (const vert of [false, true]) {
       const S = D3.scene(p, 0, vert);
@@ -432,7 +435,7 @@ test('3D-модель: каждая величина на своём месте,
 
 test('рисунок: нерешённые числа скрыты, в задаче без обновления новые веса открываются вместе с градиентом', () => {
   const V = MC.rnnViews;
-  for (const p0 of G.bankProblems('ru')) {
+  for (const p0 of bankOf('ru')) {
     const p = fresh(p0);
     const plan = G.plan(p, 'guided', 'ru');
     let k = V.knownFn(p, 'guided', 'ru');
@@ -488,7 +491,7 @@ test('ячейки RNN, GRU и LSTM: градиенты всех парамет�
 });
 
 test('обозначения: векторы полужирные, при размере 1 — буквы без транспонирования, линейный выход — ŷ', () => {
-  const by = (k) => G.bankProblems('ru').find((p) => p.key === k).rnn;
+  const by = (k) => bankOf('ru').find((p) => p.key === k).rnn;
   const V = by('rn-lang3');
   const S = by('rn-first-t2');
   const F = String.raw`\frac{\partial L}{\partial h_t} = V^{\mathsf T}\delta^{\circ}_t + W^{\mathsf T}\delta_{t+1}, \delta_t = h\odot\varphi'(z_t)`;
@@ -497,7 +500,7 @@ test('обозначения: векторы полужирные, при раз
   assert.equal(A.vecTex(String.raw`\sum_t\delta_t x_t^{\mathsf T} + \delta_{t,i}h_{t,j} + v_{ij} + \hat y_i`, V), String.raw`\sum_t\boldsymbol\delta_t \mathbf x_t^{\mathsf T} + \delta_{t,i}h_{t,j} + v_{ij} + \hat y_i`);
   assert.equal(A.vecTex(String.raw`\frac{\partial L}{\partial o} = \operatorname{softmax}(\mathbf h_t)`, S), String.raw`\frac{\partial L}{\partial \hat y} = \operatorname{softmax}(h_t)`);
   for (const L of LANGS) {
-    for (const p of G.bankProblems(L)) {
+    for (const p of bankOf(L)) {
       G.stOf(p);
       const d = A.dims(p.rnn);
       const K = { ntex: (v, l, q) => G.num(v, l, q), pn: (v, l, q) => G.num(v, l, q), sqTex: G.KIT.sqTex };
@@ -519,7 +522,7 @@ test('обозначения: векторы полужирные, при раз
 });
 
 test('своя последовательность: состояния — как у движка задачи, влияние входа — как у разностной производной', () => {
-  for (const p of G.bankProblems('ru')) {
+  for (const p of bankOf('ru')) {
     const s = p.rnn;
     const R = CL.rollout(s, s.x);
     const fw = A.forward(A.netOf(s), s);
@@ -644,12 +647,12 @@ test('страницы и программа курса на трёх языка
     assert.deepEqual(shape(html), ru, L);
     assert.deepEqual(scripts(html), scripts(read(files.ru)), L);
     for (const q of html.match(/data-scripts="([^"]+)"/)[1].split(',')) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), q)), f + ': ' + q);
-    assert.ok(html.includes(' ' + MC.rnnBank.length + ' '), f + ': число задач набора');
+    assert.ok(html.includes(' ' + MC.rnnBank.length + ' ') && html.includes(' ' + BANK.length + ' '), f + ': число задач набора');
     for (const t of Object.values(LAB.TXT[L].tabs)) assert.ok(html.includes('<strong>' + t + '</strong>'), f + ': ' + t);
     if (L !== 'ru') assert.ok(!CYR.test(html), L + ': кириллица');
   }
   const names = new Set();
-  for (const p0 of G.bankProblems('ru')) {
+  for (const p0 of bankOf('ru')) {
     const p = fresh(p0);
     for (const s of G.plan(p, 'guided', 'ru')) for (const f of s.fields) names.add(f.name || f.key);
     for (const g of G.data(p).given) names.add(g.name);

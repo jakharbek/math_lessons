@@ -28,9 +28,9 @@
       lossT: 'Потери на букву по обновлениям', gen: 'Сеть дописывает сама', temp: 'Температура', other: 'Ещё вариант', genHint: 'Первые буквы — ваши, дальше каждую следующую букву выбирает сеть и сама же читает её на следующем шаге.',
       mem: 'Что хранит память', memHint: 'Цвет буквы — значение выбранной ячейки состояния сразу после чтения этой буквы. Строка карты — одна ячейка, столбец — буква. Щёлкните букву, чтобы увидеть догадки сети, или строку карты, чтобы выбрать ячейку.', unit: 'Ячейка памяти', next: (c) => 'После «' + c + '» сеть ждёт', right: 'в тексте', sp: 'пробел',
       textR: (o) => (o.bad ? 'Потери стали бесконечными: шаг слишком велик. Уменьшите темп или включите обрезку и начните заново.' : !o.it ? 'Сеть ещё не обучалась: все буквы для неё почти равновероятны. Нажмите «Обучать».' : 'После ' + o.it + ' обновлений потери ' + o.L + ' против ' + o.base + ' наугад. Букв, между которыми она колеблется: ' + o.n + ' вместо ' + o.V + '. Следующую букву она угадывает в ' + o.acc + ' случаев.' + (o.memo ? ' Это заучивание: текст короткий, и сеть его запомнила. На другом тексте такая точность не сохранится.' : '')),
-      src: 'Память', preset: { fade: 'угасает, w = 0,5', keep: 'хранит, w = 1', boom: 'взрывается, w = 1,5', rot: 'поворот', zero: 'нет памяти, w = 0', task: 'из задачи' }, taskOff: 'Нажмите «Тест RNN» в карточке задачи — здесь появится её ячейка.', act: 'Активация',
+      src: 'Память', preset: { fade: 'угасает, w = 0,5', keep: 'хранит, w = 1', boom: 'взрывается, w = 1,5', rot: 'поворот', zero: 'нет памяти, w = 0', lstm: 'LSTM, помнит', gru: 'GRU, помнит', task: 'из задачи' }, taskOff: 'Нажмите «Тест RNN» в карточке задачи — здесь появится её ячейка.', act: 'Активация',
       seq: 'Входы по шагам', seqHint: (n) => (n > 1 ? 'Числа одного шага — через пробел (' + n + ' числа), шаги — через «;».' : 'Числа через «;», до 40 шагов.'), seqBad: 'Не удалось прочитать: нужны от 1 до 40 шагов, в каждом столько чисел, сколько входов у ячейки.',
-      kinds: { imp: 'Импульс', one: 'Постоянный', alt: 'Чередование', rnd: 'Случайные' }, hT: 'Состояние по шагам', inflT: 'Сколько от входа $x_t$ осталось в последнем состоянии', inflY: '‖∂h_T/∂x_t‖', exp: 'Опыт', exps: { none: 'нет', rev: 'обратный порядок', ch: 'изменить один вход', longer: 'добавить 10 нулей' }, at: 'Шаг', delta: 'Изменить на', orig: 'исходная', changed: 'изменённая', step: 'шаг',
+      kinds: { imp: 'Импульс', one: 'Постоянный', alt: 'Чередование', rnd: 'Случайные' }, hT: 'Состояние по шагам', memL: 'память c', gT: 'Насколько открыты вентили', gAvg: ' (среднее по нейронам)', gateNote: 'Готовая ячейка с вентилями: вход, не равный нулю, открывает запись, а без него старое хранится.', inflT: 'Сколько от входа $x_t$ осталось в последнем состоянии', inflY: '‖∂h_T/∂x_t‖', exp: 'Опыт', exps: { none: 'нет', rev: 'обратный порядок', ch: 'изменить один вход', longer: 'добавить 10 нулей' }, at: 'Шаг', delta: 'Изменить на', orig: 'исходная', changed: 'изменённая', step: 'шаг',
       seqR: (o) => 'Последнее состояние: ' + o.h + '. ' + (o.none ? 'Ни один вход на него не влияет: производная равна нулю на каждом шаге. Так бывает, когда ReLU отключил нейрон ($z \\le 0$).' : 'Сильнее всего на него влияет вход шага ' + o.best + '. ' + (o.first === 0 ? 'От первого входа не осталось ничего: ' : 'Влияние первого входа ' + o.first + ' — ' + o.rel + ' от самого сильного: ') + { gone: 'сеть его забыла.', weak: 'он почти забыт.', kept: 'он ещё в памяти.', grow: 'память его усиливает.' }[o.kind]),
       expR: { rev: (d) => 'В обратном порядке последнее состояние сместилось на ' + d + (d === '0' ? ': для этой ячейки порядок не важен.' : ': те же числа, но порядок для сети имеет значение.'), ch: (d, t, e) => 'Вход шага ' + t + ' изменился, последнее состояние сместилось на ' + d + '. По производной ожидалось ' + e + '.', longer: (d) => 'Десять нулей спустя состояние сместилось на ' + d + '. Так видно, сколько память держится без новых входов.' },
       T: 'Шагов $T$', scale: 'Масштаб $W$', bias: 'Сдвиг «помнить»', biasHint: 'Начальный сдвиг вентилей GRU и LSTM: чем он больше, тем охотнее ячейка сначала хранит память.', gclip: 'Обрезка, порог', noclip: 'нет', gradT: 'Градиент на пути в прошлое, в степенях десяти', gradY: 'log₁₀', seed: 'Другие случайные веса',
@@ -50,9 +50,9 @@
       lossT: 'Loss per letter by updates', gen: 'The network writes on its own', temp: 'Temperature', other: 'Another version', genHint: 'The first letters are yours; then the network picks every next letter and reads it itself at the next step.',
       mem: 'What the memory stores', memHint: 'The colour of a letter is the value of the chosen state unit right after reading that letter. A row of the map is one unit, a column is a letter. Click a letter to see the guesses of the network, or a row to choose a unit.', unit: 'Memory unit', next: (c) => 'After “' + c + '” the network expects', right: 'in the text', sp: 'space',
       textR: (o) => (o.bad ? 'The loss became infinite: the step is too large. Lower the rate or turn on clipping and start over.' : !o.it ? 'The network has not been trained yet: all letters are almost equally likely to it. Press “Train”.' : 'After ' + o.it + ' updates the loss is ' + o.L + ' against ' + o.base + ' for guessing. The number of letters it hesitates between: ' + o.n + ' instead of ' + o.V + '. It guesses the next letter ' + o.acc + ' of the time.' + (o.memo ? ' This is memorization: the text is short and the network has learned it by heart. On another text this accuracy will not hold.' : '')),
-      src: 'Memory', preset: { fade: 'fades, w = 0.5', keep: 'keeps, w = 1', boom: 'explodes, w = 1.5', rot: 'rotation', zero: 'no memory, w = 0', task: 'from the problem' }, taskOff: 'Press “RNN Test” in a problem card and its cell will appear here.', act: 'Activation',
+      src: 'Memory', preset: { fade: 'fades, w = 0.5', keep: 'keeps, w = 1', boom: 'explodes, w = 1.5', rot: 'rotation', zero: 'no memory, w = 0', lstm: 'LSTM, remembers', gru: 'GRU, remembers', task: 'from the problem' }, taskOff: 'Press “RNN Test” in a problem card and its cell will appear here.', act: 'Activation',
       seq: 'Inputs by steps', seqHint: (n) => (n > 1 ? 'Numbers of one step are separated by a space (' + n + ' numbers), steps by “;”.' : 'Numbers separated by “;”, up to 40 steps.'), seqBad: 'Cannot read this: 1 to 40 steps are needed, each with as many numbers as the cell has inputs.',
-      kinds: { imp: 'Impulse', one: 'Constant', alt: 'Alternating', rnd: 'Random' }, hT: 'The state by steps', inflT: 'How much of the input $x_t$ is left in the last state', inflY: '‖∂h_T/∂x_t‖', exp: 'Experiment', exps: { none: 'none', rev: 'reverse order', ch: 'change one input', longer: 'add 10 zeros' }, at: 'Step', delta: 'Change by', orig: 'original', changed: 'changed', step: 'step',
+      kinds: { imp: 'Impulse', one: 'Constant', alt: 'Alternating', rnd: 'Random' }, memL: 'memory c', gT: 'How far the gates are open', gAvg: ' (average over the neurons)', gateNote: 'A ready gated cell: a non-zero input opens the writing, and without it the old content is kept.', hT: 'The state by steps', inflT: 'How much of the input $x_t$ is left in the last state', inflY: '‖∂h_T/∂x_t‖', exp: 'Experiment', exps: { none: 'none', rev: 'reverse order', ch: 'change one input', longer: 'add 10 zeros' }, at: 'Step', delta: 'Change by', orig: 'original', changed: 'changed', step: 'step',
       seqR: (o) => 'The last state: ' + o.h + '. ' + (o.none ? 'No input affects it: the derivative is zero at every step. This happens when ReLU has switched the neuron off ($z \\le 0$).' : 'The input of step ' + o.best + ' affects it the most. ' + (o.first === 0 ? 'Nothing is left of the first input: ' : 'The influence of the first input is ' + o.first + ', that is ' + o.rel + ' of the strongest: ') + { gone: 'the network has forgotten it.', weak: 'it is almost forgotten.', kept: 'it is still in memory.', grow: 'the memory amplifies it.' }[o.kind]),
       expR: { rev: (d) => 'In reverse order the last state moved by ' + d + (d === '0' ? ': the order does not matter for this cell.' : ': the same numbers, but their order matters to the network.'), ch: (d, t, e) => 'The input of step ' + t + ' changed and the last state moved by ' + d + '. The derivative predicted ' + e + '.', longer: (d) => 'Ten zeros later the state moved by ' + d + '. This shows how long the memory lasts without new inputs.' },
       T: 'Steps $T$', scale: 'Scale of $W$', bias: '“Remember” bias', biasHint: 'The initial bias of the GRU and LSTM gates: the larger it is, the more willingly the cell keeps its memory at first.', gclip: 'Clipping, threshold', noclip: 'none', gradT: 'The gradient on its way to the past, in powers of ten', gradY: 'log₁₀', seed: 'Other random weights',
@@ -72,12 +72,12 @@
       lossT: 'Yangilashlar bo‘yicha harfga yo‘qotish', gen: 'Tarmoq o‘zi yozadi', temp: 'Harorat', other: 'Yana bir variant', genHint: 'Birinchi harflar sizniki, keyin har bir navbatdagi harfni tarmoq tanlaydi va keyingi qadamda uni o‘zi o‘qiydi.',
       mem: 'Xotira nimani saqlaydi', memHint: 'Harf rangi — shu harf o‘qilgandan keyin tanlangan holat yacheykasining qiymati. Xaritaning satri — bitta yacheyka, ustuni — harf. Tarmoq taxminlarini ko‘rish uchun harfni, yacheykani tanlash uchun satrni bosing.', unit: 'Xotira yacheykasi', next: (c) => '«' + c + '» dan keyin tarmoq kutadi', right: 'matnda', sp: 'bo‘shliq',
       textR: (o) => (o.bad ? 'Yo‘qotish cheksiz bo‘lib ketdi: qadam juda katta. Tezlikni kamaytiring yoki kesishni yoqing va boshidan boshlang.' : !o.it ? 'Tarmoq hali o‘qitilmagan: uning uchun barcha harflar deyarli teng ehtimolli. «O‘qitish»ni bosing.' : o.it + ' ta yangilashdan keyin yo‘qotish ' + o.L + ', tavakkalda ' + o.base + '. U ikkilanadigan harflar soni: ' + o.V + ' o‘rniga ' + o.n + '. Keyingi harfni ' + o.acc + ' hollarda topadi.' + (o.memo ? ' Bu yodlash: matn qisqa va tarmoq uni yodlab olgan. Boshqa matnda bunday aniqlik saqlanmaydi.' : '')),
-      src: 'Xotira', preset: { fade: 'so‘nadi, w = 0,5', keep: 'saqlaydi, w = 1', boom: 'portlaydi, w = 1,5', rot: 'burish', zero: 'xotirasiz, w = 0', task: 'masaladan' }, taskOff: 'Masala kartasida «RNN testi»ni bosing — uning yacheykasi shu yerda paydo bo‘ladi.', act: 'Aktivatsiya',
+      src: 'Xotira', preset: { fade: 'so‘nadi, w = 0,5', keep: 'saqlaydi, w = 1', boom: 'portlaydi, w = 1,5', rot: 'burish', zero: 'xotirasiz, w = 0', lstm: 'LSTM, eslaydi', gru: 'GRU, eslaydi', task: 'masaladan' }, taskOff: 'Masala kartasida «RNN testi»ni bosing — uning yacheykasi shu yerda paydo bo‘ladi.', act: 'Aktivatsiya',
       seq: 'Qadamlar bo‘yicha kirishlar', seqHint: (n) => (n > 1 ? 'Bir qadam sonlari bo‘shliq bilan (' + n + ' ta son), qadamlar «;» bilan ajratiladi.' : 'Sonlar «;» bilan, 40 qadamgacha.'), seqBad: 'O‘qib bo‘lmadi: 1 dan 40 gacha qadam kerak, har birida yacheyka kirishlari soniga teng son.',
-      kinds: { imp: 'Impuls', one: 'O‘zgarmas', alt: 'Almashinuvchi', rnd: 'Tasodifiy' }, hT: 'Qadamlar bo‘yicha holat', inflT: '$x_t$ kirishdan oxirgi holatda qancha qolgan', inflY: '‖∂h_T/∂x_t‖', exp: 'Tajriba', exps: { none: 'yo‘q', rev: 'teskari tartib', ch: 'bitta kirishni o‘zgartirish', longer: '10 ta nol qo‘shish' }, at: 'Qadam', delta: 'O‘zgartirish', orig: 'dastlabki', changed: 'o‘zgartirilgan', step: 'qadam',
+      kinds: { imp: 'Impuls', one: 'O‘zgarmas', alt: 'Almashinuvchi', rnd: 'Tasodifiy' }, memL: 'xotira c', gT: 'Ventillar qanchalik ochiq', gAvg: ' (neyronlar bo‘yicha o‘rtacha)', gateNote: 'Tayyor ventilli yacheyka: noldan farqli kirish yozishni ochadi, usiz esa eskisi saqlanadi.', hT: 'Qadamlar bo‘yicha holat', inflT: '$x_t$ kirishdan oxirgi holatda qancha qolgan', inflY: '‖∂h_T/∂x_t‖', exp: 'Tajriba', exps: { none: 'yo‘q', rev: 'teskari tartib', ch: 'bitta kirishni o‘zgartirish', longer: '10 ta nol qo‘shish' }, at: 'Qadam', delta: 'O‘zgartirish', orig: 'dastlabki', changed: 'o‘zgartirilgan', step: 'qadam',
       seqR: (o) => 'Oxirgi holat: ' + o.h + '. ' + (o.none ? 'Unga hech bir kirish ta’sir qilmaydi: hosila har qadamda nolga teng. ReLU neyronni o‘chirib qo‘yganda ($z \\le 0$) shunday bo‘ladi.' : 'Unga eng kuchli ta’sir qiladigan kirish — ' + o.best + '-qadamniki. ' + (o.first === 0 ? 'Birinchi kirishdan hech narsa qolmagan: ' : 'Birinchi kirish ta’siri ' + o.first + ', ya’ni eng kuchlisining ' + o.rel + ' qismi: ') + { gone: 'tarmoq uni unutgan.', weak: 'u deyarli unutilgan.', kept: 'u hali xotirada.', grow: 'xotira uni kuchaytiradi.' }[o.kind]),
       expR: { rev: (d) => 'Teskari tartibda oxirgi holat ' + d + ' ga siljidi' + (d === '0' ? ': bu yacheyka uchun tartib muhim emas.' : ': sonlar o‘sha, lekin tartib tarmoq uchun muhim.'), ch: (d, t, e) => t + '-qadam kirishi o‘zgardi, oxirgi holat ' + d + ' ga siljidi. Hosila bo‘yicha kutilgani ' + e + '.', longer: (d) => 'O‘nta noldan keyin holat ' + d + ' ga siljidi. Yangi kirishlarsiz xotira qancha turishi shundan ko‘rinadi.' },
-      T: 'Qadamlar $T$', scale: '$W$ masshtabi', bias: '«Eslash» siljishi', biasHint: 'GRU va LSTM darvozalarining boshlang‘ich siljishi: u qancha katta bo‘lsa, yacheyka boshida xotirani shuncha ko‘proq saqlaydi.', gclip: 'Kesish, chegara', noclip: 'yo‘q', gradT: 'O‘tmish yo‘lidagi gradiyent, o‘n darajalarida', gradY: 'log₁₀', seed: 'Boshqa tasodifiy vaznlar',
+      T: 'Qadamlar $T$', scale: '$W$ masshtabi', bias: '«Eslash» siljishi', biasHint: 'GRU va LSTM ventillarining boshlang‘ich siljishi: u qancha katta bo‘lsa, yacheyka boshida xotirani shuncha ko‘proq saqlaydi.', gclip: 'Kesish, chegara', noclip: 'yo‘q', gradT: 'O‘tmish yo‘lidagi gradiyent, o‘n darajalarida', gradY: 'log₁₀', seed: 'Boshqa tasodifiy vaznlar',
       gradTh: ['Yacheyka', 'Bir qadam ko‘paytuvchisi', 'Birinchi qadamga yetgani', 'Gradiyent normasi', 'Kesishdan keyin'], gradHint: 'Xato faqat oxirgi qadamda. Egri chiziq uning qancha qismi $t$-qadam xotirasiga yetishini ko‘rsatadi: RNN va GRU da $h_t$ ga, LSTM da $c_t$ yacheykasiga. 16 neyronli beshta tasodifiy yacheyka bo‘yicha o‘rtacha.',
       gradR: (o) => o.list.map((q) => q.name + ' — ' + { gone: 'gradiyent so‘ndi', weak: 'gradiyent kuchsizlandi', ok: 'gradiyent yetib keldi', boom: 'gradiyent portladi' }[q.kind] + ' (' + q.v + ')').join('; ') + '. ' + (o.boom ? (o.clip ? 'Kesish gradiyent normasini chekladi: portlash endi o‘qitishni buzmaydi. ' : 'Kesishni yoqing: u gradiyent normasini cheklaydi. ') : '') + (o.gone ? 'So‘nish kesish bilan davolanmaydi: kattalashtiradigan narsa yo‘q. GRU va LSTM dagidek xotira uchun boshqa yo‘l va «eslash» siljishi yordam beradi.' : 'Barcha yacheykalarda gradiyentning sezilarli qismi birinchi qadamga yetadi: bunday bog‘liqlikni o‘rganish mumkin.'),
       task: 'Masala', tasks: { first: 'birinchi belgini eslash', major: 'qaysi belgilar ko‘proq' }, taskD: { first: (T) => 'Birinchi belgi — A yoki B, keyin ' + (T - 1) + ' qadam shovqin. Oxirida birinchi belgini aytish kerak: faqat xotira yordam beradi.', major: (T) => 'Aralash ' + (T % 2 ? T : T + 1) + ' ta A va B belgisi keladi. Oxirida qaysi biri ko‘pligini aytish kerak: sanashga to‘g‘ri keladi.' },
@@ -110,9 +110,17 @@
     return out.every((r) => r.length === nI && r.every((v) => Number.isFinite(v) && Math.abs(v) <= 100)) ? out : null;
   }
   const seqText = (xs, lang) => xs.map((r) => r.map((v) => String(+v.toFixed(3)).replace('.', lang === 'en' ? '.' : ',')).join(' ')).join('; ');
+  /** Готовые ячейки с вентилями, один нейрон: ненулевой вход открывает запись, без него содержимое хранится. */
+  const gate1 = (u, w, b) => ({ U: [[u]], W: [[w]], b: [b] });
+  const READY = {
+    lstm: { h0: [0], c0: [0], gates: { f: gate1(0, 0, 4), i: gate1(4, 0, -2), o: gate1(0, 0, 4), c: gate1(2, 0, 0) } },
+    gru: { h0: [0], gates: { z: gate1(6, 0, -4), r: gate1(0, 0, 0), h: gate1(2, 0, 0) } },
+  };
+  const inputs = (cell) => (cell.gates ? Object.values(cell.gates)[0].U : cell.U)[0].length;
   /** Ячейка: готовая память (один нейрон; поворот — два) или ячейка задачи. */
   function cellOf(id, act, p) {
-    if (id === 'task' && p) return p.rnn;
+    if (id === 'task' && p) return p[p.kind];
+    if (READY[id]) return READY[id];
     const n = id === 'rot' ? 2 : 1;
     const W = MC.rnnCustom ? MC.rnnCustom.PRESETS[id](n) : [[1]];
     return { act, h0: Array(n).fill(0), U: Array.from({ length: n }, (_, i) => [i ? 0 : 1]), W, b: Array(n).fill(0) };
@@ -129,7 +137,7 @@
     const inf = R.infl.slice(1);
     const mx = Math.max(...inf);
     const rel = mx > 0 ? inf[0] / mx : 0;
-    const out = [X.seqR({ none: !(mx > 0), h: R.h[R.T].map((v) => num(v, lang)).join(lang === 'en' ? ', ' : '; '), best: inf.indexOf(mx) + 1, first: inf[0] === 0 ? 0 : num(inf[0], lang), rel: pct(rel, lang, true), kind: rel < 0.01 ? 'gone' : rel < 0.1 ? 'weak' : R.T > 1 && inf[0] > 1.05 * inf[R.T - 1] ? 'grow' : 'kept' })];
+    const out = [X.seqR({ none: !(mx > 0), h: R.h[R.T].map((v) => num(v, lang)).join(lang === 'en' ? ', ' : '; '), best: inf.indexOf(mx) + 1, first: inf[0] === 0 ? 0 : num(inf[0], lang), rel: pct(rel, lang, true), kind: rel < 0.01 ? 'gone' : rel < 0.1 ? 'weak' : !R.g && R.T > 1 && inf[0] > 1.05 * inf[R.T - 1] ? 'grow' : 'kept' })];
     if (R2 && e) {
       const a = R.h[R.T];
       const b = R2.h[R2.T];
@@ -407,7 +415,7 @@
       const e = { kind: 'none', t: 1, d: 1 };
       let cell = cellOf(pref.src === 'task' && !task ? 'fade' : pref.src, pref.act, task);
       if (pref.src === 'task' && !task) pref.src = 'fade';
-      let xs = KINDS.imp(12, cell.U[0].length);
+      let xs = KINDS.imp(12, inputs(cell));
       let seed = 1;
       const inp = H('input', { type: 'text', class: 'rl-in', 'aria-label': X.seq, spellcheck: 'false', autocomplete: 'off' });
       const hintP = H('p', { class: 'ct-muted' });
@@ -415,15 +423,19 @@
       const hBox = H('div', { class: 'fig-plot' });
       const iBox = H('div', { class: 'fig-plot' });
       const leg = H('div');
+      const gBox = H('div', { class: 'fig-plot' });
+      const gLeg = H('div');
+      const gateBox = H('div', { hidden: '' }, H('h3', null, X.gT), gLeg, gBox);
+      const note = H('p', { class: 'ct-muted', hidden: '' }, X.gateNote);
       const extra = H('div', { class: 'ct-row' });
       const con = concl(() => txt);
       let txt = '';
-      const srcOpts = () => ['fade', 'keep', 'boom', 'rot', 'zero', 'task'].map((k) => [k, X.preset[k], k === 'task' && !task]);
+      const srcOpts = () => ['fade', 'keep', 'boom', 'rot', 'zero', 'lstm', 'gru', 'task'].map((k) => [k, X.preset[k], k === 'task' && !task]);
       const setSrc = (v) => {
         pref.src = v;
         save();
         cell = cellOf(v, pref.act, task);
-        if (v === 'task') xs = task.rnn.x.map((r) => r.slice());
+        if (v === 'task') xs = task[task.kind].x.map((r) => r.slice());
         else if (xs[0].length !== 1) xs = KINDS.imp(12, 1);
         sync();
       };
@@ -431,7 +443,7 @@
       const act = seg(X.act, [['tanh', 'tanh'], ['relu', 'ReLU'], ['sig', 'σ']], () => pref.act, (v) => { pref.act = v; cell = cellOf(pref.src, v, task); paint(); });
       const sync = () => { inp.value = seqText(xs, lang); e.t = Math.min(e.t, xs.length); extraDraw(); paint(); };
       inp.addEventListener('input', () => {
-        const q = parseSeq(inp.value, cell.U[0].length);
+        const q = parseSeq(inp.value, inputs(cell));
         msg.textContent = q ? '' : X.seqBad;
         if (q) { xs = q; e.t = Math.min(e.t, xs.length); extraDraw(); paint(); }
       });
@@ -442,12 +454,13 @@
         extra.querySelectorAll('.ctl').forEach((q) => q.classList.add('rl-sl'));
       }
       function paint() {
-        act.hidden = pref.src === 'task';
-        hintP.textContent = X.seqHint(cell.U[0].length);
+        act.hidden = pref.src === 'task' || !!cell.gates;
+        note.hidden = !READY[pref.src];
+        hintP.textContent = X.seqHint(inputs(cell));
         const R = C().rollout(cell, xs);
         const ys = variant(xs, e);
         const R2 = ys && C().rollout(cell, ys);
-        const all = R.h.concat(R2 ? R2.h : []).flat();
+        const all = R.h.concat(R2 ? R2.h : [], R.c || []).flat();
         const lo = Math.min(0, ...all);
         const hi = Math.max(0.1, ...all);
         const T = Math.max(R.T, R2 ? R2.T : 0);
@@ -456,6 +469,8 @@
         const yf = [lo - pad, hi + pad];
         chart(hBox, 240, [0, T], yf, { zero: true, xLabel: X.step, xCount: Math.min(10, T) }, (p) => {
           const nH = R.h[0].length;
+          // память LSTM — чернилами, у второго нейрона бледнее
+          if (R.c) for (let i = 0; i < nH; i++) p.path(R.c.map((q, t) => [t, q[i]]), i ? 'curve faint' : 'curve');
           for (let i = 0; i < nH; i++) {
             if (R2) p.path(R2.h.map((q, t) => [t, q[i]]), cl[i] + ' dash');
             p.path(R.h.map((q, t) => [t, q[i]]), cl[i]);
@@ -463,7 +478,17 @@
           }
         }, X.hT);
         const nm = (i) => (R.h[0].length > 1 ? 'h' + '₁₂₃'[i] : 'h');
-        leg.replaceChildren(legend(R.h[0].map((_, i) => [cl[i], nm(i)]).concat(R2 ? [['curve dash', X.changed]] : [])));
+        leg.replaceChildren(legend(R.h[0].map((_, i) => [cl[i], nm(i)]).concat(R.c ? R.h[0].map((_, i) => [i ? 'curve faint' : 'curve', X.memL + (R.h[0].length > 1 ? '₁₂'[i] : '')]) : [], R2 ? [['curve dash', X.changed]] : [])));
+        gateBox.hidden = !R.g;
+        if (R.g) {
+          const gs = Object.keys(R.g);
+          chart(gBox, 160, [0.6, Math.max(2, R.T) + 0.4], [0, 1.05], { zero: true, xCount: Math.min(10, R.T) }, (p) => gs.forEach((k, i) => {
+            const pts = R.g[k].slice(1).map((q, t) => [t + 1, q.reduce((a, v) => a + v, 0) / q.length]);
+            p.path(pts, cl[i]);
+            if (R.T <= 24) pts.forEach((q) => p.dot(q[0], q[1], cl[i].replace('curve ', ''), 3, 'main'));
+          }), X.gT);
+          gLeg.replaceChildren(legend(gs.map((k, i) => [cl[i], k])), R.h[0].length > 1 ? H('span', { class: 'ct-muted' }, X.gAvg) : '');
+        }
         const mx = Math.max(...R.infl.slice(1)) || 1;
         chart(iBox, 180, [0.4, R.T + 0.6], [0, mx * 1.12], { zero: true, xTicks: R.infl.slice(1).map((_, i) => i + 1).filter((t) => R.T <= 14 || t === 1 || t % 5 === 0) }, (p) => {
           for (let t = 1; t <= R.T; t++) p.polygon([[t - 0.35, 0], [t + 0.35, 0], [t + 0.35, R.infl[t]], [t - 0.35, R.infl[t]]], 'poly rl-b' + (e.kind === 'ch' && e.t === t ? ' warm' : ''));
@@ -471,10 +496,10 @@
         txt = seqReport(R, lang, e, R2).join(' ');
         con.set();
       }
-      el.append(H('div', { class: 'rl-set' }, src, H('p', { class: 'ct-muted rl-off' }, task ? '' : X.taskOff), act,
+      el.append(H('div', { class: 'rl-set' }, src, H('p', { class: 'ct-muted rl-off' }, task ? '' : X.taskOff), act, note,
         H('span', { class: 'ct-lbl' }, X.seq), inp, hintP, msg,
-        H('div', { class: 'ct-acts' }, Object.entries(X.kinds).map(([k, t]) => btn(t, null, () => { xs = KINDS[k](Math.max(8, xs.length), cell.U[0].length, seed++); msg.textContent = ''; sync(); }))), expSeg, extra),
-      H('div', { class: 'rl-out' }, H('h3', null, X.hT), leg, hBox, H('h3', null, rich(X.inflT)), iBox, con.el));
+        H('div', { class: 'ct-acts' }, Object.entries(X.kinds).map(([k, t]) => btn(t, null, () => { xs = KINDS[k](Math.max(8, xs.length), inputs(cell), seed++); msg.textContent = ''; sync(); }))), expSeg, extra),
+      H('div', { class: 'rl-out' }, H('h3', null, X.hT), leg, hBox, gateBox, H('h3', null, rich(X.inflT)), iBox, con.el));
       sync();
       return { paint, useTask() { src.redraw(srcOpts()); el.querySelector('.rl-off').textContent = ''; setSrc('task'); src.redraw(); msg.textContent = ''; } };
     }
@@ -574,5 +599,5 @@
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
 
-  MC.rnnLab = { TXT, NM, KINDS, num, pct, parseSeq, seqText, cellOf, variant, seqReport, gradReport, raceReport, textReport, kindOf, mount, cardLink };
+  MC.rnnLab = { TXT, NM, KINDS, READY, num, pct, parseSeq, seqText, cellOf, variant, seqReport, gradReport, raceReport, textReport, kindOf, mount, cardLink };
 })(typeof window !== 'undefined' ? window : globalThis);

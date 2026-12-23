@@ -70,7 +70,9 @@
     },
   };
   const TX = (lang) => TXT[lang] || TXT.ru;
-  const Q = () => MC.rnnQ;
+  /** Величины задачи: простая ячейка — MC.rnnQ, LSTM и GRU — MC.gatedQ; их рисунок — MC.gatedViews (gviews.js). */
+  const Q = (p) => (p.kind === 'rnn' ? MC.rnnQ : MC.gatedQ);
+  const GV = (p) => (p.kind === 'rnn' ? null : MC.gatedViews);
   const coreOf = () => (MC.rnnTrainer && MC.rnnTrainer._pure) || MC.bpTrainer._pure;
   const J = (n) => Array.from({ length: n }, (_, k) => k + 1);
 
@@ -84,24 +86,25 @@
       if (!key || keys.has(key)) return !key || open(key);
       // шага нет в задаче (без обновления): новые параметры выдали бы градиент — они открыты вместе с ним
       const m = /^([a-z]+)\d*_(\d+)$/.exec(key);
-      const n = m ? +m[2] - (/^u[vh]$/.test(m[1]) ? 0 : 1) : -1;
-      return ['gu_' + n, 'gv_' + n].every((k) => !keys.has(k) || open(k));
+      const n = m ? +m[2] - (/^u[a-z]$/.test(m[1]) ? 0 : 1) : -1;
+      const grads = GV(p) ? MC.gated.CELL[p.kind].gates.map((g) => 'g' + g) : ['gu'];
+      return grads.concat('gv').map((k) => k + '_' + n).every((k) => !keys.has(k) || open(k));
     };
   }
-  /** Фаза и шаг обучения рисунка по ключу шага ленты (s2_0, b1_0, gu_0, uh_0, loss_1…). */
+  /** Фаза и шаг обучения рисунка по ключу шага ленты (s2_0, b1_0, gu_0, uh_0, loss_1…; у вентилей — g2_0, e1_0, gf_0, uf_0). */
   function phaseOfKey(key, U) {
     const m = /^([a-z]+)(\d*)_(\d+)$/.exec(String(key || ''));
     if (!m) return null;
     const n = +m[3];
     const time = m[2] ? +m[2] : null;
-    if (m[1] === 'uv' || m[1] === 'uh') return { phase: 'up', t: n, time };
-    if (['o', 'gv', 'b', 'gu', 'cl'].includes(m[1])) return { phase: 'bw', t: n, time };
+    if (/^u[a-z]$/.test(m[1])) return { phase: 'up', t: n, time };
+    if (['o', 'dy', 'b', 'e', 'cl'].includes(m[1]) || /^g[a-z]$/.test(m[1])) return { phase: 'bw', t: n, time };
     if (n > 0 && n >= U) return { phase: 're', t: n - 1, time };
     return { phase: 'fw', t: n, time };
   }
   /** Величины, связанные с id: входы формулы и те, в чьи формулы она входит. */
   function related(p, id, n = 0) {
-    const M = Q().modelOf(p, n);
+    const M = Q(p).modelOf(p, n);
     if (!id || !M.BY[id]) return new Set();
     return new Set([...(M.BY[id].in || []), ...(M.uses[id] || [])]);
   }
@@ -113,12 +116,13 @@
   }
 
   function netSvg(p, n, phase, o = {}) {
+    if (GV(p)) return GV(p).netSvg(p, n, phase, o);
     const lang = o.lang || MC.lang || 'ru';
     const X = TX(lang);
     const G = coreOf();
     const known = o.known || (() => true);
     const grad = phase === 'bw';
-    const M = Q().modelOf(p, phase === 're' ? n + 1 : n);
+    const M = Q(p).modelOf(p, phase === 're' ? n + 1 : n);
     const d = M.dm;
     const N = M.N;
     const sel = o.sel && M.BY[o.sel] ? o.sel : null;
@@ -155,7 +159,7 @@
       return H('div', { class: 'cn-g', style: '--cols:' + rows[0].length }, ...rows.flatMap((r) => r.map((id) => cell(Mx, id, g, sc))));
     };
     const dl = (tx) => (grad ? '\\partial L/\\partial ' + tx : tx);
-    const E = (T) => Q().elems(d, T);
+    const E = (T) => Q(p).elems(d, T);
     /** Панель общих параметров. */
     const params = (Mx, g, title, sub) => {
       const Nx = Mx.N;
@@ -168,7 +172,7 @@
     };
     const box = H('div', { class: 'rn-net', role: 'group', 'aria-label': X.title + ': ' + X.phase[phase] });
     if (phase === 'up') {
-      const M2 = Q().modelOf(p, n + 1);
+      const M2 = Q(p).modelOf(p, n + 1);
       box.classList.add('up');
       box.append(params(M, false, X.before), H('span', { class: 'cn-arr', 'aria-hidden': 'true' }, '→'), params(M2, false, X.after, X.sharedN(d.T)));
       return box;
@@ -226,7 +230,7 @@
     const G = coreOf();
     const el = H('section', { class: 'nn-insp', 'aria-live': 'polite', hidden: '', tabindex: '-1' });
     function render(id, n, phase, pick) {
-      const M = id && Q().modelOf(p, phase === 're' ? n + 1 : n);
+      const M = id && Q(p).modelOf(p, phase === 're' ? n + 1 : n);
       if (!id || !M.BY[id]) {
         el.hidden = true;
         el.replaceChildren();
@@ -241,7 +245,7 @@
       const keys = [[id + '@' + nn, X.val]];
       if (phase === 'bw' && id !== 'L') keys.push(['g.' + id + '@' + nn, X.grad]);
       if (phase === 'up' && M.BY[id].kind === 'param') keys.push(['g.' + id + '@' + nn, X.grad], [id + '@' + (nn + 1), X.upd]);
-      const infos = keys.map(([k, h]) => [Q().info(p, k, lang, G.KIT), h]).filter(([D]) => D);
+      const infos = keys.map(([k, h]) => [Q(p).info(p, k, lang, G.KIT), h]).filter(([D]) => D);
       const D0 = infos[0][0];
       const lastD = phase === 'bw' && infos[1] ? infos[1][0] : D0;
       const close = MC.ui.button('', { small: true, icon: 'close', title: X.close });
@@ -278,7 +282,7 @@
         }
         // связанные клетки: щелчок выбирает их на рисунке
         const chips = (label, list) => {
-          const ks = list.map((q) => Q().parse(q)).filter((q) => q.n === nn && M.BY[q.id] && q.id !== id);
+          const ks = list.map((q) => Q(p).parse(q)).filter((q) => q.n === nn && M.BY[q.id] && q.id !== id);
           const uniq = [...new Set(ks.map((q) => q.id))];
           if (!uniq.length) return null;
           return H('div', { class: 'nn-sym-sec' }, H('span', { class: 'tr-label' }, label), H('div', { class: 'nn-sym-chips' }, uniq.map((q) => {
@@ -305,10 +309,12 @@
     const lang = o.lang || MC.lang || 'ru';
     const X = TX(lang);
     const G = coreOf();
-    const d = MC.nnArch.rnn.dims(p.rnn);
+    const gt = GV(p);
+    const d = gt ? MC.gated.dims(p[p.kind]) : MC.nnArch.rnn.dims(p.rnn);
+    const gx = gt ? gt.TXT[MC.gated.L3(lang)] : null;
     const el = H('div', { class: 'nn-fig cn-fig' });
     host.replaceChildren(el);
-    const fig = MC.fig.shell(el, { kicker: X.kicker, title: X.title });
+    const fig = MC.fig.shell(el, { kicker: X.kicker, title: gx ? gx.title[p.kind] : X.title });
     const U = () => Math.max(1, G.updatesOf(p));
     const pref = MC.storage.get('rnn-view', {}) || {};
     let phase = PHASES.includes(pref.phase) ? pref.phase : 'fw';
@@ -336,7 +342,7 @@
       const back = phase === 'bw';
       const dir = back ? -dd : dd;
       time = time == null ? (dir > 0 ? 1 : d.T) : ((time - 1 + dir + d.T) % d.T) + 1;
-      sel = (back ? 'z.' : 'h.') + time + '.1';
+      sel = (back && !gt ? 'z.' : 'h.') + time + '.1';
       draw();
     }
     const last = () => time === (phase === 'bw' ? 1 : d.T);
@@ -370,7 +376,8 @@
       stop();
       sel = id === sel ? null : id;
       const m = /^[a-zA-Z]+\.(\d+)\.\d+$/.exec(sel || '');
-      time = m && /^(x|z|h|o|yh|y)\./.test(sel) && +m[1] ? +m[1] : null;
+      if (gt) time = m && +m[1] ? +m[1] : time; // у вентилей открытый момент остаётся на месте
+      else time = m && /^(x|z|h|o|yh|y)\./.test(sel) && +m[1] ? +m[1] : null;
       draw();
     }
     function draw(netOnly) {
@@ -384,12 +391,12 @@
       }));
       const ae = root.document.activeElement;
       const focused = ae && ae.getAttribute && wrap.contains(ae) ? ae.getAttribute('data-cid') : null;
-      wrap.replaceChildren(netSvg(p, n, phase, { lang, known: knownFn(p, o.mode, lang), width: wrap.clientWidth || host.clientWidth || 720, sel, time, onSelect: choose }));
+      wrap.replaceChildren(netSvg(p, n, phase, { lang, known: knownFn(p, o.mode, lang), width: wrap.clientWidth || host.clientWidth || 720, sel, time, onSelect: choose, onTime: (t) => { stop(); time = t; draw(); } }));
       if (focused) {
         const f = wrap.querySelector('[data-cid="' + focused + '"]');
         if (f) f.focus({ preventScroll: true });
       }
-      fig.note.replaceChildren(MC.fig.rich(X.phaseHint[phase] + ' ' + X.unknown + ' ' + X.pickHint));
+      fig.note.replaceChildren(MC.fig.rich((gx ? gx.hint[phase][p.kind] || gx.hint[phase] : X.phaseHint[phase]) + ' ' + X.unknown + ' ' + X.pickHint));
       bar.hidden = phase === 'up';
       hint.textContent = X.playHint[phase === 'bw' ? 'bw' : 'fw'];
       if (!netOnly) insp.render(sel, n, phase, choose);

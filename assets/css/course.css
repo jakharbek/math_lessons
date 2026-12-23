@@ -541,6 +541,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 .pl .dot { fill: var(--fg); stroke: var(--card); stroke-width: 2; }
 .pl .dot.accent { fill: var(--accent); }
 .pl .dot.warm { fill: var(--warm); }
+.pl .dot.teal { fill: var(--teal); }
 .pl .dot.hollow { fill: var(--card); stroke: var(--fg); stroke-width: 2; }
 .pl .dot.small { stroke-width: 1.5; }
 .pl .handle { cursor: grab; }
@@ -2528,7 +2529,7 @@ html.mc-calc-open { overflow: hidden; }
 /* ================= тренажёр «Нейронная сеть» (trainers/neural-net): рисунок сети, полная расшифровка, своя сеть ================= */
 @media (min-width: 1240px) {
   html[data-trainer="neural-net"] main.trainer > #solve,
-  html[data-trainer="transformer"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
+  html[data-trainer="transformer"] main.trainer > #solve, html[data-trainer="rnn"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
 }
 .nn-fig { margin: 0; }
 .nn-fig-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -2609,7 +2610,7 @@ html.mc-calc-open { overflow: hidden; }
 .nn-custom-h { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--fg); }
 .nn-nums { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; }
 .nn-grid { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
-.nn-mat { display: grid; gap: 4px; max-width: 100%; overflow-x: auto; padding: 2px; margin: -2px; }
+.nn-mat { display: grid; gap: 4px; max-width: calc(100% + 4px); overflow-x: auto; padding: 2px; margin: -2px; }
 .nn-custom-btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .nn-custom-msg ul { margin: 4px 0 0; padding-left: 20px; }
 .nn-custom-msg:empty { display: none; }
@@ -3062,6 +3063,7 @@ main.lesson .wbw-panel p { margin: 0; }
 .nn-wkp > .nn-sheet-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .nn-wkp > .nn-sheet-sum .nn-wk-count { font-weight: 500; }
 .nn-wkp-in { padding: 14px 18px 18px; }
+.rn-wk-kinds { margin-bottom: 14px; }
 .nn-wkp .nn-wk-dot.shut { opacity: .45; }
 .nn-wkp .nn-item-shut { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 4px; }
 @media (max-width: 600px) { .nn-wkp-in { padding: 12px; } }
@@ -3532,6 +3534,67 @@ main.lesson .wbw-panel p { margin: 0; }
 .rn-strip.vert .rn-arr { flex-direction: row; gap: 6px; justify-content: flex-start; padding-left: 76px; }
 .rn-strip.vert .rn-arr b { font-size: 15px; }
 .rn-strip.vert .rn-bar { order: 1; flex: 1 0 100%; height: 4px; }
+
+/* ===== LSTM и GRU в тренажёре «Рекуррентная сеть»: лента состояний и ячейка изнутри (trainers/rnn/gviews.js) ===== */
+.gr-net { align-items: stretch; }
+.gr-net.up { align-items: flex-start; }
+.gr-states { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
+.gr-cust { border: 0; border-top: 1px solid var(--line); margin: 16px 0 0; padding: 12px 0 0; min-width: 0; }
+.gr-cust legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font-size: 14px; }
+.gr-cust .nn-nums { clear: both; }
+.gr-cust-pre { margin-top: 12px; }
+.gr-tape { display: grid; grid-template-columns: auto repeat(var(--t), auto); gap: 4px 8px; align-items: center; max-width: 100%; overflow-x: auto; padding: 5px; }
+.gr-th { font: inherit; font-size: 12px; font-weight: 600; color: var(--fg2); text-align: center; white-space: nowrap; padding: 4px 6px; border: 1px solid transparent; border-radius: 4px; background: none; }
+button.gr-th { cursor: pointer; border-color: var(--line2); }
+button.gr-th:hover { border-color: var(--accent-line); }
+button.gr-th:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gr-th.now { border-color: var(--accent); color: var(--accent); }
+.gr-rl { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--fg2); white-space: nowrap; }
+.gr-rl i { font-style: normal; font-size: 10.5px; color: var(--fg3); }
+.gr-v { display: flex; flex-direction: column; gap: 2px; align-items: stretch; border-radius: 3px; min-height: 8px; }
+.gr-tape .rn-bar { order: 0; }
+.gr-v .cn-c { height: 24px; }
+.gr-v .cn-c.loss { min-width: 46px; }
+.gr-v.hl { background: var(--accent-soft); outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.gr-in { min-width: 0; }
+.gr-cell { display: block; max-width: 100%; height: auto; margin-top: 6px; }
+.gr-w { fill: none; stroke: var(--fg4); stroke-width: 1.3; }
+.gr-w.road { stroke: var(--accent); stroke-width: 2.6; }
+.gr-w.x { stroke: var(--teal); }
+.gr-tip { fill: var(--fg4); }
+.gr-tip.road { fill: var(--accent); }
+.gr-tip.x { fill: var(--teal); }
+.gr-op { fill: var(--bg); stroke: var(--fg3); stroke-width: 1.3; }
+.gr-op.fn { stroke: var(--line2); fill: var(--bg2); }
+.gr-ot { font-size: 14px; text-anchor: middle; fill: var(--fg); }
+.gr-op.fn + .gr-ot { font: 12px var(--math); }
+.gr-ot.sm { font-size: 11px !important; }
+.gr-l { font: 13px var(--math); fill: var(--fg2); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.gr-l.r { text-anchor: end; }
+.gr-l .i { font-style: italic; }
+.gr-l .s { font-size: 9.5px; }
+.gr-c text { font-size: 11.5px; text-anchor: middle; fill: var(--fg); font-variant-numeric: tabular-nums; }
+.gr-c .bg { fill: var(--bg); stroke: var(--line2); }
+.gr-c.pos .bg { fill: color-mix(in srgb, var(--accent) calc(var(--a) * 34%), var(--bg)); }
+.gr-c.neg .bg { fill: color-mix(in srgb, var(--warm) calc(var(--a) * 34%), var(--bg)); }
+.gr-c .fill { fill: color-mix(in srgb, var(--teal) 32%, var(--bg)); }
+.gr-c.unk .bg { fill: var(--bg2); stroke-dasharray: 3 2; stroke: var(--fg4); }
+.gr-c.unk text { fill: var(--fg3); }
+.gr-c.rel .bg { stroke: var(--accent); stroke-width: 1.6; }
+.gr-c.sel .bg { stroke: var(--accent); stroke-width: 2.6; }
+.gr-c.plain { opacity: .75; }
+.gr-c[role="button"] { cursor: pointer; }
+.gr-c[role="button"]:hover .bg { stroke: var(--accent); }
+.gr-c[role="button"]:focus { outline: none; }
+.gr-c[role="button"]:focus-visible .bg { stroke: var(--accent); stroke-width: 3; }
+.gr-hl { fill: var(--accent-soft); stroke: var(--accent-line); stroke-width: 1.5; }
+.gr-pd > summary { font-size: 12px; font-weight: 600; color: var(--fg2); cursor: pointer; padding: 4px 0; }
+.gr-pd > .gr-par { margin-top: 6px; }
+.gr-pgs { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 6px; }
+.gr-pg { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+.gr-pg.hl { border-color: var(--accent-line); background: var(--accent-soft); }
+.gr-pn { font-size: 12px; font-weight: 600; color: var(--fg2); }
+.gr-pg .rn-pb { margin-top: 3px; gap: 6px 10px; }
 .nn-wk-solo { margin: 0 0 8px; }
 .nn-wk-solve { margin-top: 12px; }
 /* 3D-модель развёрнутой сети (trainers/rnn/net3d.js): рамка одной и той же ячейки на каждом шаге времени */
@@ -3564,6 +3627,7 @@ main.lesson .wbw-panel p { margin: 0; }
 .rl-leg i.accent { border-color: var(--accent); }
 .rl-leg i.warm { border-color: var(--warm); }
 .rl-leg i.teal { border-color: var(--teal); }
+.rl-leg i.faint { border-color: var(--fg3); }
 .rl-leg i.dash { border-top-style: dashed; border-color: var(--fg3); }
 .rl-con { margin: 14px 0 0; padding: 10px 14px 12px; border-left: 2px solid var(--accent); background: var(--bg2); }
 .rl-con .ct-lbl { margin-top: 0; }

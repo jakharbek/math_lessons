@@ -17,7 +17,7 @@
   'use strict';
   const MC = root.MC || (root.MC = {});
   const R = String.raw;
-  /** Адаптеры других архитектур: p.kind → {ctxOf, mark, info, nameTex, kindOf} (рекуррентная сеть — trainers/rnn/quant.js). */
+  /** Адаптеры других архитектур: p.kind → {ctxOf, mark, info, nameTex, kindOf(ключ, язык, p)} (рекуррентная сеть — trainers/rnn/quant.js). */
   const ADAPT = {};
 
   /* ------------------------------------ тексты ------------------------------------ */
@@ -763,7 +763,7 @@
       s.setAttribute('tabindex', '0');
       s.setAttribute('role', 'button');
       s.classList.add('nn-sv');
-      try { s.setAttribute('aria-label', (ADAPT[ctx.p.kind] ? ADAPT[ctx.p.kind].kindOf(s.dataset.nn, ctx.lang) : TX(ctx.lang).kind[(s.dataset.nn.split('.')[0])]) || s.dataset.nn); } catch (e) { /* — */ }
+      try { s.setAttribute('aria-label', (ADAPT[ctx.p.kind] ? ADAPT[ctx.p.kind].kindOf(s.dataset.nn, ctx.lang, ctx.p) : TX(ctx.lang).kind[(s.dataset.nn.split('.')[0])]) || s.dataset.nn); } catch (e) { /* — */ }
     });
     if (el.__nnWired) { el.__nnCtx = ctx; return; }
     el.__nnWired = true;

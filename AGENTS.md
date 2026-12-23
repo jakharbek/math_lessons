@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть (rnn.js, texts.js, sheet.js, bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -77,7 +77,7 @@
 │                               #   тренажёр «Обратное распространение»: набор, проверка, подсказки, справка, шаги обучения, задачи от ИИ (bptrainer.test.js),
 │                               #   тренажёр «Нейронная сеть»: движок Dense против разностной производной, набор, лист расшифровки, «Что по чему», страницы (nntrainer.test.js); «Разбор вручную» walk.js — числа против движка, округления, три языка (nnwalk.test.js); «Разбор по шагам» задачи walkp.js — число шагов от сети, ссылки на ленту, числа движка (nnwalkp.test.js)
 │                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Тест CNN» (свёртка = движок, ядра, поле зрения, разбор клетки, пояснения, опыты со свойствами: шаг, пулинг, эквивариантность сдвига, шум σ·√(Σw²)), «Своя сеть», страницы (cnntrainer.test.js)
-│                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js)
+│                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js); LSTM и GRU — то же самое для ячеек с вентилями (gatedtrainer.test.js)
 │                               #   тренажёр «Трансформер»: градиенты против разностной производной, набор, ошибки, лист (числа и матрицы), «Что по чему», карточки, разбор, 3D-модель, «Свой блок», лаборатория (градиенты, KV-кэш, цена, опыты, выводы), страницы (transformertrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
@@ -854,12 +854,20 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   полужирный, величина размера 1 — обычная буква без транспонирования, матрица 1×1 — строчная, ⊙ у чисел — «·», у линейного выхода o = ŷ. Величины с
   индексами элементов не меняются. Новый текст пропускайте через них; `tight` убирает знак препинания после формулы внутрь неё (не уходит на новую строку).
   Вступление шага может быть функцией `(узел, кто использует, p)`.
-* **Ядро** — `rnntr.js` (`MC.rnnTrainer._pure`), набор — `bank.js` (`MC.rnnBank`, 16 задач; число названо на страницах), понятия «Математической
+* **Ядро** — `rnntr.js` (`MC.rnnTrainer._pure`), набор — `bank.js` (`MC.rnnBank`, 26 задач: 16 с простой ячейкой, 5 с LSTM, 5 с GRU; числа названы на страницах), понятия «Математической
   базы» — `base.js`.
+* **LSTM и GRU** — виды `lstm` и `gru` (`p.lstm`, `p.gru` = `{x, h0, c0 (LSTM), gates: {буква: {U, W, b}}, V, by, out, loss, mode, y, clip, eta, steps, labels?}`), пределы — `LIM` в
+  `gtexts.js` (состояние — до 2 чисел). Общий движок `gated.js` (`MC.gated`): `CELL[kind]` описывает ячейку (вентили, кандидат, порядок), `modelOf(p, n)` — граф скаляров
+  `{nodes, BY, g, bar}`; лист, карточки, «Что по чему», разбор, рисунок и 3D читают этот граф, отдельных формул в них нет. LSTM: `f, i, o` и кандидат `c`; GRU: `z, r` и кандидат `h`,
+  **z — доля нового** (Chung 2014; в PyTorch наоборот — это сказано на странице и в «Математической базе»), $m_t = r_t ⊙ h_{t−1}$. Шаги ленты: `g<t>` суммы и вентили, `k<t>` кандидат (GRU),
+  `m<t>` память и состояние, `fo`, `loss`, `dy`, `gv`, `b<t>` назад к h и c, `e<t>` ошибки вентилей, `g<вентиль>` градиенты, `cl`, `u<вентиль>`, `uv`. Имена: `uf_11`, `wf`, `bf`, `af1`, `f1_2`,
+  `ct1` / `ht1`, `c1`, `m1`, `df1`, `guf`, `by`, `dy`, следующая итерация — `_1`. Тексты — `gtexts.js` (тройки ru/en/uz через `tr3`), лист — `gsheet.js`, карточки и схема — `gquant.js`, рисунок
+  (лента состояний и ячейка изнутри: `schemeOf` — чистая раскладка) — `gviews.js`, 3D — `gnet3d.js` (`MC.rnn3D.ADAPT[kind]`), разбор — `gwalk.js`.
+  Новая ячейка с вентилями — запись в `CELL` и её тексты.
 * **Величины** — `quant.js` (`MC.rnnQ`): `modelOf(p, n)` — граф развёрнутой сети (узлы `x.t.j`, `h.t.i`, `w.i.j`, `z.t.i`, `Lt.t`, `L`; значения `g`, накопленные
   `bar`, входы `in`, кто использует `uses`), `mark`/`info` — кликабельные величины. Общие `symbols.js` и `wbw.js` берут модель через карты `ADAPT`,
   `walkp.js` — разбор через `MC.nnWalkP.ADAPT[kind] = {walkOf, views, TX, core}`; новая архитектура добавляет туда свою запись. `solo: true` —
-  разбор разделом страницы (`#walk`, `<div id="rn-walk">`), без закрытых шагов.
+  разбор разделом страницы (`#walk`, `<div id="rn-walk">`, переключатель RNN | LSTM | GRU — задачи `KEYS` с одинаковыми входами), без закрытых шагов.
 * **Рисунок** `views.js` (`MC.rnnViews`): общие параметры и столбец на каждый шаг времени (на узком экране — строки сверху вниз), фазы `fw | bw | up | re`,
   «Проход по времени», полоска — доля дошедшей ошибки; `inspector(p, o)` — разбор величины (и в 3D). `knownFn` скрывает нерешённое; в задаче без
   обновления новые веса открываются вместе с градиентом.
@@ -874,11 +882,11 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
   задачи), «Затухание и взрыв» (`gradFlow`: среднее по пяти случайным ячейкам; у LSTM — по c_t), «Кто дольше помнит» (`Race`: одна пачка примеров на
   все ячейки, «научилась» — 95 % на трёх замерах подряд). Выводы (`seqReport`, `gradReport`, `raceReport`, `textReport`) собираются из посчитанных
   чисел. Обучение идёт по кадрам с бюджетом 12 мс, скрытая вкладка останавливается.
-* **«Своя сеть»** `custom.js` (`MC.rnnCustom`): размеры, числа, готовая память `PRESETS` (угасает, хранит, взрывается, поворот, нет), «Случайные числа»; здесь же
+* **«Своя сеть»** `custom.js` (`MC.rnnCustom`): ячейка (простая, LSTM, GRU; числа каждой помнятся отдельно, готовые вентили — `GATE_PRESETS`), размеры, числа, готовая память `PRESETS` (угасает, хранит, взрывается, поворот, нет), «Случайные числа»; здесь же
   `MC.trainerConf` (`host: 'rn'`, `store: 'rnn-trainer'`).
 * Печать серии (общая, `printSet` в `app.js`): выкладки — строчными формулами, длинные переносятся после «=» и «+»; длинный корень — степенью 1/2
   (`openRoots`), неделимое шире листа уменьшает `fitPrint`. Смотреть — `page.pdf()` с подменённым `window.print`.
-* Проверка: `tests/js/rnntrainer.test.js`, `node tools/qa.mjs --only rnn`; после правок общих `bp.js`, `app.js`, `sheet.js`, `wbw.js`, `symbols.js`, `walkp.js`,
+* Проверка: `tests/js/rnntrainer.test.js` (простая ячейка) и `tests/js/gatedtrainer.test.js` (LSTM и GRU), `node tools/qa.mjs --only rnn`; после правок общих `bp.js`, `app.js`, `sheet.js`, `wbw.js`, `symbols.js`, `walkp.js`,
   `cam3d.js` — ещё тесты и qa `backprop`, `neural-net`, `cnn`.
 
 ---

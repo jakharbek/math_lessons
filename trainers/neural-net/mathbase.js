@@ -639,10 +639,12 @@
     return out;
   }
 
-  /** Обозначения формулы: [{tex, text}]. */
-  function symbols(tex, lang) {
+  /** Свои обозначения вида задачи (kind → список как SYMBOLS): у LSTM и GRU буквы значат не то же, что у простой ячейки. */
+  const SYMBOLS_FOR = {};
+  /** Обозначения формулы: [{tex, text}]; kind — вид задачи. */
+  function symbols(tex, lang, kind) {
     const s = String(tex || '');
-    return SYMBOLS.filter((q) => q.re.test(s)).map((q) => ({ tex: q.tex, text: q[lang] || q.ru }));
+    return (SYMBOLS_FOR[kind] || SYMBOLS).filter((q) => q.re.test(s)).map((q) => ({ tex: q.tex, text: q[lang] || q.ru }));
   }
 
   const conceptText = (id, lang) => {
@@ -753,7 +755,7 @@
     const seenC = ctx.seenC || [];
     const seenS = ctx.seenS || [];
     const ids = (line.c || []).concat(detect(src)).filter((id, k, a) => CONCEPTS[id] && a.indexOf(id) === k && !seenC.includes(id));
-    const syms = line.text ? [] : symbols(src, lang).filter((q) => !seenS.includes(q.tex));
+    const syms = line.text ? [] : symbols(src, lang, ctx.sym && ctx.sym.p && ctx.sym.p.kind).filter((q) => !seenS.includes(q.tex));
     const more = Array.isArray(line.more) ? line.more : [];
     if (!ids.length && !more.length && !syms.length) return el;
     const wrap = H('div', { class: 'nn-d' });
@@ -947,5 +949,5 @@
     return { prod, plus, sumLine, dot, act, dact, softmax, step, mse, hidden };
   }
 
-  MC.nnBase = { steps, CONCEPTS, ORDER, LEVELS, SYMBOLS, UI, detect, symbols, conceptText, card, attach, openIndex, indexButton };
+  MC.nnBase = { steps, CONCEPTS, ORDER, LEVELS, SYMBOLS, SYMBOLS_FOR, UI, detect, symbols, conceptText, card, attach, openIndex, indexButton };
 })(typeof window !== 'undefined' ? window : globalThis);
