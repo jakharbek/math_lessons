@@ -21,7 +21,7 @@
   const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 
   /* ------------------------------------ кривые ------------------------------------ */
-  /** Регрессия: e = ŷ − y; классификация: y = 1, z — счёт до сигмоиды. d — производная по аргументу. */
+  /** Регрессия: e = ŷ − y; классификация: y = 1, z — оценка до сигмоиды. d — производная по аргументу. */
   const REG = {
     mse: { f: (e) => e * e, d: (e) => 2 * e, n: 'MSE' },
     mae: { f: Math.abs, d: Math.sign, n: 'MAE' },
@@ -36,6 +36,8 @@
     hinge: { f: (z) => Math.max(0, 1 - z), d: (z) => (z < 1 ? -1 : 0), n: 'Hinge' },
   };
   const FAM = { reg: REG, cls: CLS };
+  /** Скачки производных: на рисунке линия в них рвётся. */
+  const JUMP = { mae: [0], quantile: [0], hinge: [1] };
   const CC = ['c0', 'c1', 'c2', 'c3', 'c4'];
 
   /* ------------------------------------ выбросы ------------------------------------ */
@@ -146,10 +148,10 @@
       mid: ['Модель без входа может назвать только одно число $c$. Какое число потери считают лучшим?', 'A model without an input can name only one number $c$. Which number does the loss consider the best?', 'Kirishsiz model faqat bitta $c$ sonini ayta oladi. Yo‘qotish qaysi sonni eng yaxshi deb hisoblaydi?'],
       val: ['Многочлен учится на 12 шумных точках, а проверяют его на 60 других. Потери на обучении падают всегда, на проверке — не всегда.', 'A polynomial is trained on 12 noisy points and checked on 60 others. The training loss always falls, the validation loss does not.', 'Ko‘phad 12 ta shovqinli nuqtada o‘qitiladi, boshqa 60 tasida tekshiriladi. O‘qitishdagi yo‘qotish doim tushadi, tekshiruvdagisi doim emas.'],
     },
-    fam: ['Задача', 'Task', 'Masala'], reg: ['Число', 'A number', 'Son'], cls: ['Класс, $y=1$', 'A class, $y=1$', 'Sinf, $y=1$'], show: ['Показать', 'Show', 'Ko‘rsatish'], e: ['Ошибка $e=\\hat y-y$', 'Error $e=\\hat y-y$', 'Xato $e=\\hat y-y$'], z: ['Счёт $z$', 'Score $z$', 'Baho $z$'], fn: ['Функция', 'Function', 'Funksiya'], loss: ['Потери', 'Loss', 'Yo‘qotish'], sg: ['Сигнал', 'Signal', 'Signal'], grow: ['Потери растут', 'The loss grows', 'Yo‘qotish o‘sadi'],
+    fam: ['Задача', 'Task', 'Masala'], reg: ['Число', 'A number', 'Son'], cls: ['Класс, $y=1$', 'A class, $y=1$', 'Sinf, $y=1$'], show: ['Показать', 'Show', 'Ko‘rsatish'], e: ['Ошибка $e=\\hat y-y$', 'Error $e=\\hat y-y$', 'Xato $e=\\hat y-y$'], z: ['Оценка $z$', 'Score $z$', 'Baho $z$'], fn: ['Функция', 'Function', 'Funksiya'], loss: ['Потери', 'Loss', 'Yo‘qotish'], sg: ['Сигнал', 'Signal', 'Signal'], grow: ['Потери растут', 'The loss grows', 'Yo‘qotish o‘sadi'],
     left: ['влево', 'to the left', 'chapga'], right: ['вправо', 'to the right', 'o‘ngga'], none: ['никуда', 'nowhere', 'hech qayerga'],
     last: ['Восьмая точка $y_8$', 'The eighth point $y_8$', 'Sakkizinchi nuqta $y_8$'], kappa: ['Порог Huber $\\kappa$', 'Huber threshold $\\kappa$', 'Huber chegarasi $\\kappa$'], tau: ['Квантиль $\\tau$', 'Quantile $\\tau$', 'Kvantil $\\tau$'], gamma: ['Показатель $\\gamma$', 'Exponent $\\gamma$', 'Ko‘rsatkich $\\gamma$'], line: ['Прямая', 'Line', 'To‘g‘ri chiziq'], slopeC: ['Наклон ушёл на', 'The slope moved by', 'Qiyalik siljidi'], fix: ['Вернуть точку', 'Restore the point', 'Nuqtani qaytarish'],
-    z0: ['Старт $z_0$', 'Start $z_0$', 'Boshlanish $z_0$'], eta: ['Шаг обучения $\\eta$', 'Learning rate $\\eta$', 'O‘qitish qadami $\\eta$'], steps: ['Шагов', 'Steps', 'Qadamlar'], stepAx: ['шаг', 'step', 'qadam'], a: ['ответ a', 'answer a', 'javob a'], to9: ['Шагов до $a\\ge0{,}9$', 'Steps to $a\\ge0.9$', '$a\\ge0{,}9$ gacha qadamlar'], end: ['Ответ в конце', 'The answer at the end', 'Oxiridagi javob'], never: ['не дошёл', 'not reached', 'yetmadi'],
+    z0: ['Старт $z_0$', 'Start $z_0$', 'Boshlanish $z_0$'], eta: ['Темп обучения $\\eta$', 'Learning rate $\\eta$', 'O‘qitish tezligi $\\eta$'], steps: ['Шагов', 'Steps', 'Qadamlar'], stepAx: ['шаг', 'step', 'qadam'], a: ['ответ a', 'answer a', 'javob a'], to9: ['Шагов до $a\\ge0{,}9$', 'Steps to $a\\ge0.9$', '$a\\ge0{,}9$ gacha qadamlar'], end: ['Ответ в конце', 'The answer at the end', 'Oxiridagi javob'], never: ['не дошёл', 'not reached', 'yetmadi'],
     share: ['Доля редких, %', 'Share of rare ones, %', 'Kamlar ulushi, %'], om: ['Вес редкого $\\omega$', 'Weight of a rare one $\\omega$', 'Kam misol vazni $\\omega$'], acc: ['Верных ответов', 'Correct answers', 'To‘g‘ri javoblar'], rec: ['Найдено редких', 'Rare ones found', 'Topilgan kamlar'], prec: ['Верных среди «редкий»', 'Correct among “rare”', '«Kam» deganlardan to‘g‘risi'], cut: ['Граница по $x$', 'Boundary in $x$', '$x$ bo‘yicha chegara'], wb: ['BCE с весом', 'Weighted BCE', 'Vaznli BCE'], swarm: ['Примеры на оси признака: сверху редкие, снизу обычные; линии — границы трёх моделей', 'Examples on the feature axis: rare ones above, ordinary ones below; the lines are the boundaries of the three models', 'Belgi o‘qidagi misollar: yuqorida kamlar, pastda oddiylar; chiziqlar — uch model chegaralari'],
     nums: ['Числа', 'Numbers', 'Sonlar'], badN: ['Нужно от 2 до 20 чисел через пробел.', 'From 2 to 20 numbers separated by spaces are needed.', 'Bo‘sh joy bilan ajratilgan 2 tadan 20 tagacha son kerak.'], bestC: ['Лучшее $c$', 'The best $c$', 'Eng yaxshi $c$'], what: ['Что это', 'What it is', 'Bu nima'], mean: ['среднее', 'the mean', 'o‘rtacha'], med: ['медиана', 'the median', 'mediana'], qn: ['квантиль', 'the quantile', 'kvantil'],
     deg: ['Степень многочлена', 'Degree of the polynomial', 'Ko‘phad darajasi'], tr: ['обучение', 'training', 'o‘qitish'], va: ['проверка', 'validation', 'tekshiruv'], logt: ['шаги, log₁₀', 'steps, log₁₀', 'qadamlar, log₁₀'], stop: ['лучшая остановка', 'the best stop', 'eng yaxshi to‘xtash'], from: ['от', 'from', ''], kLoss: ['Потери', 'Loss', 'Yo‘qotish'], best: ['В лучшей точке', 'At the best point', 'Eng yaxshi nuqtada'], fin: ['В конце', 'At the end', 'Oxirida'], start: ['В начале', 'At the start', 'Boshida'],
@@ -180,12 +182,20 @@
       const n = (v, d = 4) => tex(v, lang, d);
       const r = CLS.bce.d(z0) / CLS.mse.d(z0);
       const f = (k) => (S.at[k] == null ? pick(lang, [`за $${S.n}$ шагов не дошла до $0{,}9$ (ответ $${n(S[k][S.n])}$)`, `has not reached $0.9$ in $${S.n}$ steps (the answer is $${n(S[k][S.n])}$)`, `$${S.n}$ qadamda $0{,}9$ ga yetmadi (javob $${n(S[k][S.n])}$)`]) : pick(lang, [`дошла до $0{,}9$ на шаге $${S.at[k]}$`, `reached $0.9$ at step $${S.at[k]}$`, `$${S.at[k]}$-qadamda $0{,}9$ ga yetdi`]));
-      return pick(lang, [`На старте сигнал BCE сильнее в $${n(r, 1)}$ раза. Модель с BCE ${f('bce')}, модель с MSE ${f('mse')}. Цель у них одна, разница только в силе сигнала.`, `At the start the signal of BCE is $${n(r, 1)}$ times as strong. The model with BCE ${f('bce')}, the model with MSE ${f('mse')}. Their goal is the same, only the strength of the signal differs.`, `Boshida BCE signali $${n(r, 1)}$ barobar kuchliroq. BCE li model ${f('bce')}, MSE li model ${f('mse')}. Maqsad bitta, farq faqat signal kuchida.`]);
+      return pick(lang, [`На старте сигнал BCE сильнее в $${n(r, 1)}$ ${MC.loss.raz(n(r, 1))}. Модель с BCE ${f('bce')}, модель с MSE ${f('mse')}. Цель у них одна, разница только в силе сигнала.`, `At the start the signal of BCE is $${n(r, 1)}$ times as strong. The model with BCE ${f('bce')}, the model with MSE ${f('mse')}. Their goal is the same, only the strength of the signal differs.`, `Boshida BCE signali $${n(r, 1)}$ barobar kuchliroq. BCE li model ${f('bce')}, MSE li model ${f('mse')}. Maqsad bitta, farq faqat signal kuchida.`]);
     },
     rare(Q, lang) {
       const [a, b] = [Q.r.bce, Q.r.wbce];
       const no = 1 - Q.k / Q.n;
-      return pick(lang, [`Ответ «всегда нет» дал бы $${pc(no, lang)}$ верных, поэтому доля верных здесь почти ничего не говорит. BCE находит $${a.tp}$ из $${Q.k}$ редких, взвешенная — $${b.tp}$, но ложных тревог у неё $${b.fp}$ против $${a.fp}$. Вес не улучшает модель, он меняет цену ошибок, а значит и цель.`, `The answer “always no” would give $${pc(no, lang)}$ correct, so the share of correct answers says almost nothing here. BCE finds $${a.tp}$ of $${Q.k}$ rare ones, the weighted one $${b.tp}$, but it has $${b.fp}$ false alarms against $${a.fp}$. The weight does not improve the model, it changes the price of the errors and hence the goal.`, `«Doim yo‘q» javobi $${pc(no, lang)}$ to‘g‘ri berardi, shuning uchun to‘g‘ri javoblar ulushi bu yerda deyarli hech narsa demaydi. BCE $${Q.k}$ tadan $${a.tp}$ kam misolni topadi, vaznlisi $${b.tp}$ tasini, lekin unda yolg‘on signal $${b.fp}$ ta, BCE da $${a.fp}$ ta. Vazn modelni yaxshilamaydi, u xatolar narxini, demak maqsadni o‘zgartiradi.`]);
+      const F = Q.r.focal;
+      const close = (x, y, d) => Math.abs(x.tp - y.tp) <= d && Math.abs(x.fp - y.fp) <= d;
+      const parts = [
+        [`Ответ «всегда нет» дал бы $${pc(no, lang)}$ верных` + (no >= 0.8 ? ', поэтому доля верных здесь почти ничего не говорит. ' : '. '), `The answer “always no” would give $${pc(no, lang)}$ correct` + (no >= 0.8 ? ', so the share of correct answers says almost nothing here. ' : '. '), `«Doim yo‘q» javobi $${pc(no, lang)}$ to‘g‘ri berardi` + (no >= 0.8 ? ', shuning uchun to‘g‘ri javoblar ulushi bu yerda deyarli hech narsa demaydi. ' : '. ')],
+        close(a, b, 0) ? [`BCE и взвешенная BCE находят поровну: $${a.tp}$ из $${Q.k}$ редких, ложных тревог — $${a.fp}$. Увеличьте $\\omega$, чтобы пропуск редкого стал дороже. `, `BCE and weighted BCE find the same: $${a.tp}$ of $${Q.k}$ rare ones, false alarms: $${a.fp}$. Increase $\\omega$ to make a missed rare one more expensive. `, `BCE va vaznli BCE teng topadi: $${Q.k}$ ta kam misoldan $${a.tp}$ tasi, yolg‘on signal — $${a.fp}$ ta. Kam misolni o‘tkazib yuborish qimmatroq bo‘lishi uchun $\\omega$ ni oshiring. `]
+          : [`BCE находит $${a.tp}$ из $${Q.k}$ редких, взвешенная — $${b.tp}$, но ложных тревог у неё $${b.fp}$ против $${a.fp}$. Вес не улучшает модель, он меняет цену ошибок, а значит и цель. `, `BCE finds $${a.tp}$ of $${Q.k}$ rare ones, the weighted one $${b.tp}$, but it has $${b.fp}$ false alarms against $${a.fp}$. The weight does not improve the model, it changes the price of the errors and hence the goal. `, `BCE $${Q.k}$ tadan $${a.tp}$ kam misolni topadi, vaznlisi $${b.tp}$ tasini, lekin unda yolg‘on signal $${b.fp}$ ta, BCE da $${a.fp}$ ta. Vazn modelni yaxshilamaydi, u xatolar narxini, demak maqsadni o‘zgartiradi. `],
+        close(a, F, 2) ? ['Focal ответила почти как BCE: $\\gamma$ приглушает лёгкие примеры обоих классов одинаково и не делает редкий класс дороже.', 'Focal answered almost like BCE: $\\gamma$ damps the easy examples of both classes alike and does not make the rare class more expensive.', 'Focal deyarli BCE kabi javob berdi: $\\gamma$ ikkala sinfning oson misollarini birdek so‘ndiradi va kam sinfni qimmatroq qilmaydi.'] : ['', '', ''],
+      ];
+      return parts.map((x) => pick(lang, x)).join('').trim();
     },
     mid(C, tau, lang) {
       const n = (v) => tex(v, lang, 3);
@@ -233,7 +243,7 @@
         const setX = (v) => { P['x' + P.fam] = Math.round(v * 20) / 20; sx.set(x()); draw(); };
         const mk = (key) => (W, grab) => {
           const ks = on();
-          const fs = ks.map((k) => ({ f: (v) => F()[k][key](v, P), cls: cc(k) }));
+          const fs = ks.map((k) => ({ f: (v) => F()[k][key](v, P), cls: cc(k), jump: key === 'd' ? JUMP[k] : null }));
           if (!fs.length) fs.push({ f: () => 0, cls: 'none' });
           const s = pic({ W, H: Math.min(300, W * 0.6), fs, xr: xr(), yr: key === 'f' ? [-0.4, 6.4] : P.fam === 'reg' ? [-4.4, 4.4] : [-1.25, 0.35], alt: t(key === 'f' ? T.altC : T.altD), xl: P.fam === 'reg' ? 'e' : 'z', yl: key === 'f' ? 'L' : P.fam === 'reg' ? 'dL/de' : 'dL/dz', marks: ks.map((k) => ({ x: x(), y: F()[k][key](x(), P), cls: 'ls-mk ' + cc(k) })), vline: [{ x: x() }] });
           s.classList.add('drag');
@@ -272,7 +282,7 @@
         function draw() {
           save();
           O = outliers(P.last, P.kappa);
-          tab.replaceChildren(table([t(T.fn), t(T.line), t(T.slopeC), t(T.loss)], Object.keys(NM).map((k) => { const f = O.fits[k]; return [NM[k], `$\\hat y=${U.tex(f.w, 3)}x${f.b < 0 ? '' : '+'}${U.tex(f.b, 3)}$`, tx(f.w - O.base.w, 3), tx(lossOn(k, f, O.xs, O.ys, P.kappa), 3)]; })));
+          tab.replaceChildren(table([t(T.fn), t(T.line), t(T.slopeC), t(T.loss)], Object.keys(NM).map((k) => { const f = O.fits[k]; return [NM[k], `$\\hat y=${U.tex(f.w, 3).replace(/^(-?)1$/, '$1')}x${f.b < 0 ? '' : '+'}${U.tex(f.b, 3)}$`, tx(f.w - O.base.w, 3), tx(lossOn(k, f, O.xs, O.ys, P.kappa), 3)]; })));
           out.replaceChildren(concl(say.out(O, lang)));
           st.paint();
         }

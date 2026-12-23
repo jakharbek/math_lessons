@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Тренажёр: функции потерь — Математика по косточкам</title>
-  <meta name="description" content="Тренажёр функций потерь: куда растёт loss, знак градиента, MSE, MAE, Huber, BCE, focal, кросс-энтропия, KL, Dice и triplet. Каждое число и каждую производную проверяет тренажёр.">
+  <meta name="description" content="Тренажёр функций потерь: куда растёт loss, знак градиента, MSE, MAE, Huber, BCE, focal, перекрёстная энтропия, KL, Dice и triplet. Каждое число и каждую производную проверяет тренажёр.">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
   <link rel="stylesheet" href="../../assets/css/course.css">
@@ -12,7 +12,7 @@
 <body>
 <section class="lesson-hero wrap-xs trainer-hero">
   <h1 class="rise">Функции потерь</h1>
-  <p class="dek rise">Функция потерь (loss) одним числом говорит, насколько модель ошиблась, а её производная — куда двигать каждый вес. Других сигналов у обучения нет. Здесь вы увидите, почему потери растут то вправо, то влево, почему шаг всё равно идёт вниз, и посчитаете руками MSE, BCE, кросс-энтропию и другие потери вместе с градиентами.</p>
+  <p class="dek rise">Функция потерь (loss) одним числом говорит, насколько модель ошиблась, а её производная — куда двигать каждый вес. Других сигналов у обучения нет. Здесь вы увидите, почему потери растут то вправо, то влево, почему шаг всё равно идёт вниз, и посчитаете руками MSE, BCE, перекрёстную энтропию и другие потери вместе с градиентами.</p>
 </section>
 
 <main class="lesson trainer" id="trainer">
@@ -54,7 +54,7 @@
   <section id="formulas">
     <h2>Шпаргалка: потери и их сигналы</h2>
     <p>У каждой функции потерь смотрите на два столбца: само число и производную. Число сравнивает модели, производная их учит.</p>
-    <p><strong>Предсказываем число.</strong> Ошибка одного примера $e = \hat y - y$; по нескольким примерам берут среднее.</p>
+    <p><strong>Предсказываем число.</strong> Ошибка одного примера $e = \hat y - y\,;$ по нескольким примерам берут среднее.</p>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>Потери</th><th>Формула</th><th>Сигнал $\partial L/\partial\hat y$</th><th>Когда</th></tr></thead>
@@ -62,50 +62,51 @@
           <tr><td>MSE</td><td>$e^2$</td><td>$2e$</td><td>ошибки похожи по размеру; ответ стремится к среднему</td></tr>
           <tr><td>MAE</td><td>$|e|$</td><td>$\pm1$, при $e = 0$ излом</td><td>есть выбросы; ответ стремится к медиане</td></tr>
           <tr><td>Huber</td><td>$\frac12e^2$ при $|e| \le \kappa$, иначе $\kappa\bigl(|e| - \frac\kappa2\bigr)$</td><td>$e$, но не больше $\kappa$ по модулю</td><td>гладко у нуля и спокойно к выбросам</td></tr>
-          <tr><td>log-cosh</td><td>$\ln\cosh e$</td><td>$\operatorname{th} e$</td><td>похожа на Huber, но без порога</td></tr>
+          <tr><td>log-cosh</td><td>$\ln\cosh e$</td><td>$\tanh e$</td><td>похожа на Huber, но без порога</td></tr>
           <tr><td>Квантильная</td><td>$\max(-\tau e,\ (1-\tau)e)$</td><td>$-\tau$ или $1 - \tau$</td><td>занизить дороже, чем завысить, или наоборот</td></tr>
         </tbody>
       </table>
     </div>
-    <p><strong>Предсказываем «да» или «нет».</strong> У нейрона счёт $z$ и ответ $a = \sigma(z)$. BCE подобрана так, что производная сигмоиды сокращается, а у MSE она остаётся множителем и гасит сигнал уверенно ошибающейся модели:</p>
-    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y, \qquad \mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$&lt;/div&gt;
-    &lt;p&gt;При $y = 1$ и $z = -5$ это $-0{,}9933$ против $-0{,}0132$: сторона одна, сила отличается в $75$ раз. Взвешенная BCE умножает потери редкого класса на $\omega$, focal — на $(1 - p_t)^\gamma$, чтобы лёгкие примеры не заглушали трудные, сглаживание меняет цель $1$ на число чуть меньше, а hinge требует запаса: $\max(0, 1 - m)$, где $m = z$ при $y = 1$ и $m = -z$ при $y = 0$.&lt;/p&gt;
-    &lt;p&gt;&lt;strong&gt;Выбираем один класс из нескольких.&lt;/strong&gt; Softmax и кросс-энтропия снова дают «ответ минус цель»:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$&lt;/div&gt;
-    &lt;p&gt;&lt;strong&gt;Сравниваем распределения.&lt;/strong&gt; Кросс-энтропия складывается из энтропии данных и расхождения KL. Первую часть модель изменить не может, поэтому потери не обязаны дойти до нуля:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$&lt;/div&gt;
-    &lt;p&gt;&lt;strong&gt;Dice и triplet.&lt;/strong&gt; Dice сравнивает площади: $I$ — сумма вероятностей на верных пикселях, $S$ — сумма всех вероятностей и всех меток. Triplet сравнивает квадраты расстояний: похожий вектор должен быть ближе чужого хотя бы на $m$:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$&lt;/div&gt;
-  &lt;/section&gt;
+    <p><strong>Предсказываем «да» или «нет».</strong> У нейрона оценка $z$ и ответ $a = \sigma(z)$. BCE подобрана так, что производная сигмоиды сокращается, а у MSE она остаётся множителем и гасит сигнал уверенно ошибающейся модели:</p>
+    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y,$$</div>
+    <div class="eq nonum">$$\mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$</div>
+    <p>При $y = 1$ и $z = -5$ это $-0{,}9933$ против $-0{,}0132$: сторона одна, сила отличается в $75$ раз. Взвешенная BCE умножает потери редкого класса на $\omega$, focal — на $(1 - p_t)^\gamma$, чтобы лёгкие примеры не заглушали трудные, сглаживание меняет цель $1$ на число чуть меньше, а hinge требует запаса: $\max(0, 1 - t z)$, где $t = 1$ при $y = 1$ и $t = -1$ при $y = 0$.</p>
+    <p><strong>Выбираем один класс из нескольких.</strong> Softmax и перекрёстная энтропия снова дают «ответ минус цель»:</p>
+    <div class="eq nonum">$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$</div>
+    <p><strong>Сравниваем распределения.</strong> Перекрёстная энтропия складывается из энтропии данных и расхождения KL. Первую часть модель изменить не может, поэтому потери не обязаны дойти до нуля:</p>
+    <div class="eq nonum">$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$</div>
+    <p><strong>Dice и triplet.</strong> Dice сравнивает площади: $I$ — сумма вероятностей на верных пикселях, $S$ — сумма всех вероятностей и всех меток. Triplet сравнивает квадраты расстояний: похожий вектор должен быть ближе чужого хотя бы на $m$:</p>
+    <div class="eq nonum">$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$</div>
+  </section>
 
-  &lt;section id="what-by-what"&gt;
-    &lt;h2&gt;Шпаргалка: что по чему дифференцировать&lt;/h2&gt;
-    &lt;p&gt;Шаг делают только обучаемые параметры, а производные по остальным величинам нужны по дороге. Подробно правило разобрано в статье &lt;a href="../../articles/what-by-what/index.html"&gt;«Что по чему дифференцировать»&lt;/a&gt;.&lt;/p&gt;
-    &lt;div class="table-wrap"&gt;
-      &lt;table class="data"&gt;
-        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Производная&lt;/th&gt;&lt;th&gt;Чему равна&lt;/th&gt;&lt;th&gt;Зачем&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-        &lt;tbody&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial a}$&lt;/td&gt;&lt;td&gt;зависит от потерь&lt;/td&gt;&lt;td&gt;первое звено: насколько потери чувствительны к ответу&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$&lt;/td&gt;&lt;td&gt;у BCE — $a - y$&lt;/td&gt;&lt;td&gt;общий сигнал для всех весов нейрона&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial w_j}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}\cdot x_j$&lt;/td&gt;&lt;td&gt;вес делает шаг&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial b}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}$&lt;/td&gt;&lt;td&gt;сдвиг делает шаг&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$&lt;/td&gt;&lt;td&gt;считают редко&lt;/td&gt;&lt;td&gt;это данные: их не обучают&lt;/td&gt;&lt;/tr&gt;
-        &lt;/tbody&gt;
-      &lt;/table&gt;
-    &lt;/div&gt;
-    &lt;p&gt;Под шагами каждой обучаемой задачи есть блок «Что по чему»: выберите верхнюю и нижнюю величины и увидите путь, множители и проверку малым сдвигом. Блок «Что если» показывает другую сторону: сдвиньте одно число и сравните прогноз производной с тем, что вышло на деле.&lt;/p&gt;
-  &lt;/section&gt;
+  <section id="what-by-what">
+    <h2>Шпаргалка: что по чему дифференцировать</h2>
+    <p>Шаг делают только обучаемые параметры, а производные по остальным величинам нужны по дороге. Подробно правило разобрано в статье <a href="../../articles/what-by-what/index.html">«Что по чему дифференцировать»</a>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Производная</th><th>Чему равна</th><th>Зачем</th></tr></thead>
+        <tbody>
+          <tr><td>$\dfrac{\partial L}{\partial a}$</td><td>зависит от потерь</td><td>первое звено: насколько потери чувствительны к ответу</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$</td><td>у BCE — $a - y$</td><td>общий сигнал для всех весов нейрона</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial w_j}$</td><td>$\dfrac{\partial L}{\partial z}\cdot x_j$</td><td>вес делает шаг</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial b}$</td><td>$\dfrac{\partial L}{\partial z}$</td><td>сдвиг делает шаг</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$</td><td>считают редко</td><td>это данные: их не обучают</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Под шагами каждой обучаемой задачи есть блок «Что по чему»: выберите верхнюю и нижнюю величины и увидите путь, множители и проверку малым сдвигом. Блок «Что если» показывает другую сторону: сдвиньте одно число и сравните прогноз производной с тем, что вышло на деле.</p>
+  </section>
 
-  &lt;section id="syntax"&gt;
-    &lt;h2&gt;Как вводить ответ&lt;/h2&gt;
-    &lt;p&gt;&lt;strong&gt;Числа&lt;/strong&gt; вводятся как на калькуляторе: &lt;code&gt;20&lt;/code&gt;, &lt;code&gt;-1,5&lt;/code&gt;, &lt;code&gt;5/12&lt;/code&gt;, &lt;code&gt;ln(0,2)&lt;/code&gt;, &lt;code&gt;sigma(-5)&lt;/code&gt;. Ответ проверяется точно или с точностью до записанного округления, а в следующих полях тренажёр примет число, посчитанное от вашего округлённого значения.&lt;/p&gt;
-    &lt;p&gt;Вместо числа можно написать выражение через имена — они видны над полями шага в строке «Имена для ответа». Сторону роста выбирают из списка: влево, вправо или наклона нет. В новом весе сдвиг прибавляется со своим знаком: $w_{\text{new} } = w + (-\eta g)$.</p>
+  <section id="syntax">
+    <h2>Как вводить ответ</h2>
+    <p><strong>Числа</strong> вводятся как на калькуляторе: <code>20</code>, <code>-1,5</code>, <code>5/12</code>, <code>ln(0,2)</code>, <code>sigma(-5)</code>. Ответ проверяется точно или с точностью до записанного округления, а в следующих полях тренажёр примет число, посчитанное от вашего округлённого значения.</p>
+    <p>Вместо числа можно написать выражение через имена — они видны над полями шага в строке «Имена для ответа». Сторону роста выбирают из списка: влево, вправо или наклона нет. В новом весе сдвиг прибавляется со своим знаком: $w_{\text{new}} = w + (-\eta g)$.</p>
   </section>
 
   <section id="how">
     <h2>Как устроен тренажёр</h2>
     <ul>
-      <li><strong>Восемь форматов:</strong> куда растёт loss, потери регрессии, один нейрон с шестью видами потерь, MSE против BCE, softmax с кросс-энтропией, энтропия и KL, Dice, triplet. Каждый — от прямого прохода до проверки, упали ли потери после шага.</li>
+      <li><strong>Восемь форматов:</strong> куда растёт loss, потери регрессии, один нейрон с шестью видами потерь, MSE против BCE, softmax с перекрёстной энтропией, энтропия и KL, Dice, triplet. Каждый — от прямого прохода до проверки, упали ли потери после шага.</li>
       <li><strong>Рисунок:</strong> кривая потерь по выбранному весу с касательной; оранжевая стрелка — куда потери растут, синяя — куда идёт шаг. Есть и другие виды: прямая и точки, векторы на плоскости, столбики распределений, матрицы. Ещё не найденные числа закрыты знаком «?».</li>
       <li><strong>Поверхность в 3D:</strong> потери над двумя числами задачи. Показ по шагам: точка, наклон по каждой оси, градиент, шаг.</li>
       <li><strong>Любая величина нажимается:</strong> что это, откуда взялась, из чего сложена и где используется, вплоть до исходных чисел.</li>

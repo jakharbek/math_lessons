@@ -683,11 +683,12 @@
       render();
     });
     let ro = null;
-    let narrow = null;
+    // до вставки в страницу ширина неизвестна (берётся 720): первый замер сверяется с ней, иначе телефон получит мелкий рисунок
+    let narrow = width() < 520;
     if (root.ResizeObserver) {
       ro = new root.ResizeObserver(() => {
         const nw = width() < 520;
-        if (narrow !== null && nw !== narrow) render();
+        if (nw !== narrow) render();
         narrow = nw;
       });
       ro.observe(el);

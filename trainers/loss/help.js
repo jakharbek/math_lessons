@@ -15,31 +15,31 @@
       rule: R`s = w - c \quad\text{или}\quad s = w^2 - c`, ruleEn: R`s = w - c \quad\text{or}\quad s = w^2 - c`, ruleUz: R`s = w - c \quad\text{yoki}\quad s = w^2 - c`, exIn: R`$w = 5,\ c = 2$`, ex: [R`s = 5 - 2 = 3`],
       ru: ['Отступ $s$', 'Насколько вес отошёл от центра чаши. Знак показывает сторону: минус — левее, плюс — правее.', ['Подставьте вес в формулу из условия.', 'Вычтите $c$.'], 'Порядок важен: из веса вычитают центр, а не наоборот.', 'Проверьте порядок вычитания и знак $c$.'],
       en: ['The distance $s$', 'How far the weight is from the centre of the bowl. The sign shows the side: minus — left of it, plus — right.', ['Substitute the weight into the formula of the problem.', 'Subtract $c$.'], 'The order matters: the centre is subtracted from the weight, not the other way round.', 'Check the order of the subtraction and the sign of $c$.'],
-      uz: ['Masofa $s$', 'Og‘irlik kosa markazidan qancha uzoqlashgan. Ishora tomonni ko‘rsatadi: minus — chapda, plyus — o‘ngda.', ['Og‘irlikni shartdagi formulaga qo‘ying.', '$c$ ni ayiring.'], 'Tartib muhim: og‘irlikdan markaz ayiriladi, aksincha emas.', 'Ayirish tartibini va $c$ ishorasini tekshiring.'],
+      uz: ['Masofa $s$', 'Vazn kosa markazidan qancha uzoqlashgan. Ishora tomonni ko‘rsatadi: minus — chapda, plyus — o‘ngda.', ['Vaznni shartdagi formulaga qo‘ying.', '$c$ ni ayiring.'], 'Tartib muhim: vazndan markaz ayiriladi, aksincha emas.', 'Ayirish tartibini va $c$ ishorasini tekshiring.'],
     },
     lgrow: {
       rule: R`L = a\,s^2 + d`, exIn: R`$a = 2,\ s = -3,\ d = 1$`, ex: [R`L = 2\cdot(-3)^2 + 1 = 19`],
       ru: ['Потери $L$', 'Одно число: насколько плохо работает модель при этих весах.', ['Возведите отступ в квадрат: знак пропадёт.', 'Умножьте на $a$ и прибавьте $d$.', 'Если весов два — сложите слагаемые обоих.'], 'Квадрат отрицательного числа положителен.', 'Проверьте квадрат, множитель и свободное слагаемое.'],
       en: ['The loss $L$', 'One number: how badly the model works with these weights.', ['Square the distance: the sign disappears.', 'Multiply by $a$ and add $d$.', 'If there are two weights, add the terms of both.'], 'The square of a negative number is positive.', 'Check the square, the factor and the constant term.'],
-      uz: ['Yo‘qotish $L$', 'Bitta son: model shu og‘irliklar bilan qanchalik yomon ishlaydi.', ['Masofani kvadratga oshiring: ishora yo‘qoladi.', '$a$ ga ko‘paytirib, $d$ ni qo‘shing.', 'Og‘irlik ikkita bo‘lsa, ikkala hadni qo‘shing.'], 'Manfiy son kvadrati musbat.', 'Kvadratni, ko‘paytuvchini va ozod hadni tekshiring.'],
+      uz: ['Yo‘qotish $L$', 'Bitta son: model shu vaznlar bilan qanchalik yomon ishlaydi.', ['Masofani kvadratga oshiring: ishora yo‘qoladi.', '$a$ ga ko‘paytirib, $d$ ni qo‘shing.', 'Vazn ikkita bo‘lsa, ikkala hadni qo‘shing.'], 'Manfiy son kvadrati musbat.', 'Kvadratni, ko‘paytuvchini va ozod hadni tekshiring.'],
     },
     moved: {
       rule: R`w_h = w + h`, exIn: R`$w = 2,\ h = -0{,}1$`, ex: [R`w_h = 2 + (-0{,}1) = 1{,}9`],
       ru: ['Сдвинутый вес', 'Пробный сдвиг: веса ещё не меняют, а только спрашивают «что было бы, если».', ['Прибавьте $h$ вместе со знаком.'], '$h$ бывает и отрицательным: тогда сдвиг влево.', 'Прибавьте $h$ со своим знаком.'],
       en: ['The shifted weight', 'A trial shift: the weights do not change yet, we only ask “what if”.', ['Add $h$ together with its sign.'], '$h$ may be negative: then the shift is to the left.', 'Add $h$ with its own sign.'],
-      uz: ['Siljitilgan og‘irlik', 'Sinov siljishi: og‘irlik hali o‘zgarmaydi, faqat «agar shunday bo‘lsa-chi» deb so‘raymiz.', ['$h$ ni ishorasi bilan qo‘shing.'], '$h$ manfiy bo‘lishi mumkin: unda siljish chapga.', '$h$ ni o‘z ishorasi bilan qo‘shing.'],
+      uz: ['Siljitilgan vazn', 'Sinov siljishi: vazn hali o‘zgarmaydi, faqat «agar shunday bo‘lsa-chi» deb so‘raymiz.', ['$h$ ni ishorasi bilan qo‘shing.'], '$h$ manfiy bo‘lishi mumkin: unda siljish chapga.', '$h$ ni o‘z ishorasi bilan qo‘shing.'],
     },
     lossh: {
       rule: R`L_h = L(w + h)`, exIn: R`$L(w) = w^2,\ w_h = 1{,}9$`, ex: [R`L_h = 1{,}9^2 = 3{,}61`],
       ru: ['Потери после сдвига', 'Та же функция потерь, но в соседней точке.', ['Подставьте $w_h$ вместо $w$ в формулу потерь.'], 'Прибавляют $h$ к весу, а не к потерям. Здесь нужны все знаки после запятой.', 'Подставьте сдвинутый вес в ту же формулу и не округляйте.'],
       en: ['The loss after the shift', 'The same loss function at the neighbouring point.', ['Substitute $w_h$ for $w$ in the formula of the loss.'], '$h$ is added to the weight, not to the loss. All decimals are needed here.', 'Substitute the shifted weight into the same formula and do not round.'],
-      uz: ['Siljishdan keyingi yo‘qotish', 'O‘sha yo‘qotish funksiyasi, faqat qo‘shni nuqtada.', ['Yo‘qotish formulasida $w$ o‘rniga $w_h$ ni qo‘ying.'], '$h$ yo‘qotishga emas, og‘irlikka qo‘shiladi. Bu yerda verguldan keyingi barcha raqamlar kerak.', 'Siljitilgan og‘irlikni o‘sha formulaga qo‘ying va yaxlitlamang.'],
+      uz: ['Siljishdan keyingi yo‘qotish', 'O‘sha yo‘qotish funksiyasi, faqat qo‘shni nuqtada.', ['Yo‘qotish formulasida $w$ o‘rniga $w_h$ ni qo‘ying.'], '$h$ yo‘qotishga emas, vaznga qo‘shiladi. Bu yerda verguldan keyingi barcha raqamlar kerak.', 'Siljitilgan vaznni o‘sha formulaga qo‘ying va yaxlitlamang.'],
     },
     quot: {
       rule: R`k = \frac{L(w + h) - L(w)}{h}`, exIn: R`$L = 4,\ L_h = 3{,}61,\ h = -0{,}1$`, ex: [R`k = \frac{3{,}61 - 4}{-0{,}1} = 3{,}9`],
       ru: ['Скорость изменения потерь', 'На сколько изменились бы потери при сдвиге веса на единицу, если бы скорость не менялась.', ['Найдите разность: новые потери минус старые.', 'Разделите на $h$ вместе со знаком.'], 'Это скорость, а не само изменение. При $h < 0$ минус в знаменателе возвращает верный знак.', 'Проверьте порядок разности и знак $h$ в знаменателе.'],
       en: ['The rate of change of the loss', 'How much the loss would change per unit of the weight if the rate stayed the same.', ['Find the difference: the new loss minus the old one.', 'Divide by $h$ together with its sign.'], 'This is a rate, not the change itself. For $h < 0$ the minus in the denominator restores the right sign.', 'Check the order of the difference and the sign of $h$ in the denominator.'],
-      uz: ['Yo‘qotishning o‘zgarish tezligi', 'Tezlik o‘zgarmasa, og‘irlik birga siljiganda yo‘qotish qancha o‘zgarar edi.', ['Ayirmani toping: yangi yo‘qotish minus eskisi.', '$h$ ga ishorasi bilan bo‘ling.'], 'Bu tezlik, o‘zgarishning o‘zi emas. $h < 0$ da maxrajdagi minus to‘g‘ri ishorani qaytaradi.', 'Ayirma tartibini va maxrajdagi $h$ ishorasini tekshiring.'],
+      uz: ['Yo‘qotishning o‘zgarish tezligi', 'Tezlik o‘zgarmasa, vazn birga siljiganda yo‘qotish qancha o‘zgarar edi.', ['Ayirmani toping: yangi yo‘qotish minus eskisi.', '$h$ ga ishorasi bilan bo‘ling.'], 'Bu tezlik, o‘zgarishning o‘zi emas. $h < 0$ da maxrajdagi minus to‘g‘ri ishorani qaytaradi.', 'Ayirma tartibini va maxrajdagi $h$ ishorasini tekshiring.'],
     },
     dloss: {
       rule: R`\Delta L = L_{\text{нов}} - L_{\text{стар}}`, ruleEn: R`\Delta L = L_{\text{new}} - L_{\text{old}}`, ruleUz: R`\Delta L = L_{\text{yangi}} - L_{\text{eski}}`, exIn: ['было 5, стало 3', 'it was 5, now it is 3', '5 edi, 3 bo‘ldi'], ex: [R`\Delta L = 3 - 5 = -2`],
@@ -51,7 +51,7 @@
       rule: R`\Delta L \approx \frac{\partial L}{\partial w}\cdot\Delta w = -\eta\left(\frac{\partial L}{\partial w}\right)^2`, exIn: R`$\eta = 0{,}1,\ \frac{\partial L}{\partial w} = -4$`, ex: [R`-0{,}1\cdot(-4)^2 = -1{,}6`],
       ru: ['Что обещала производная', 'Оценка изменения потерь по наклону. Квадрат не бывает отрицательным, поэтому результат никогда не положителен — при любом знаке градиента.', ['Возведите градиент в квадрат.', 'Умножьте на $-\\eta$.', 'Если весов два — сложите квадраты.'], 'Оценка точна только для маленького шага.', 'Проверьте квадрат градиента и минус перед $\\eta$.'],
       en: ['What the derivative promised', 'An estimate of the change by the slope. A square is never negative, so the result is never positive — for any sign of the gradient.', ['Square the gradient.', 'Multiply by $-\\eta$.', 'If there are two weights, add the squares.'], 'The estimate is accurate only for a small step.', 'Check the square of the gradient and the minus before $\\eta$.'],
-      uz: ['Hosila nima va’da qilgan edi', 'O‘zgarishni qiyalik bo‘yicha baholash. Kvadrat manfiy bo‘lmaydi, shuning uchun natija hech qachon musbat emas — gradiyent ishorasi qanday bo‘lmasin.', ['Gradiyentni kvadratga oshiring.', '$-\\eta$ ga ko‘paytiring.', 'Og‘irlik ikkita bo‘lsa, kvadratlarni qo‘shing.'], 'Baho faqat kichik qadamda aniq.', 'Gradiyent kvadratini va $\\eta$ oldidagi minusni tekshiring.'],
+      uz: ['Hosila nima va’da qilgan edi', 'O‘zgarishni qiyalik bo‘yicha baholash. Kvadrat manfiy bo‘lmaydi, shuning uchun natija hech qachon musbat emas — gradiyent ishorasi qanday bo‘lmasin.', ['Gradiyentni kvadratga oshiring.', '$-\\eta$ ga ko‘paytiring.', 'Vazn ikkita bo‘lsa, kvadratlarni qo‘shing.'], 'Baho faqat kichik qadamda aniq.', 'Gradiyent kvadratini va $\\eta$ oldidagi minusni tekshiring.'],
     },
     gshift: {
       rule: R`\frac{\partial L}{\partial s} = 2a\,s`, exIn: R`$a = 2,\ s = -3$`, ex: [R`\frac{\partial L}{\partial s} = 2\cdot 2\cdot(-3) = -12`],
@@ -63,13 +63,13 @@
       rule: R`\frac{\partial L}{\partial w} = \frac{\partial L}{\partial s}\cdot\frac{\partial s}{\partial w}`, exIn: R`$s = w^2 - 1,\ w = 2,\ \frac{\partial L}{\partial s} = 6$`, ex: [R`\frac{\partial L}{\partial w} = 6\cdot 2\cdot 2 = 24`],
       ru: ['Градиент по весу', 'Наклон потерь в текущей точке: насколько быстро они растут, если вес увеличивать.', ['Возьмите производную внешнего квадрата.', 'Умножьте на производную отступа по весу: 1 для $w - c$ или $2w$ для $w^2 - c$.'], 'Плюс — потери растут вправо, минус — растут влево.', 'Сравните с разностным отношением: числа должны почти совпасть.'],
       en: ['The gradient with respect to the weight', 'The slope of the loss at the current point: how fast it grows if the weight increases.', ['Take the derivative of the outer square.', 'Multiply by the derivative of the distance: 1 for $w - c$ or $2w$ for $w^2 - c$.'], 'Plus — the loss grows to the right, minus — to the left.', 'Compare with the difference quotient: the numbers must almost coincide.'],
-      uz: ['Og‘irlik bo‘yicha gradiyent', 'Joriy nuqtadagi qiyalik: og‘irlik oshirilsa, yo‘qotish qanchalik tez o‘sadi.', ['Tashqi kvadrat hosilasini oling.', 'Masofaning og‘irlik bo‘yicha hosilasiga ko‘paytiring: $w - c$ uchun 1, $w^2 - c$ uchun $2w$.'], 'Plyus — yo‘qotish o‘ngga, minus — chapga o‘sadi.', 'Ayirmali nisbat bilan solishtiring: sonlar deyarli teng bo‘lishi kerak.'],
+      uz: ['Vazn bo‘yicha gradiyent', 'Joriy nuqtadagi qiyalik: vazn oshirilsa, yo‘qotish qanchalik tez o‘sadi.', ['Tashqi kvadrat hosilasini oling.', 'Masofaning vazn bo‘yicha hosilasiga ko‘paytiring: $w - c$ uchun 1, $w^2 - c$ uchun $2w$.'], 'Plyus — yo‘qotish o‘ngga, minus — chapga o‘sadi.', 'Ayirmali nisbat bilan solishtiring: sonlar deyarli teng bo‘lishi kerak.'],
     },
     side: {
       rule: R`\frac{\partial L}{\partial w} > 0:\ \text{вправо},\qquad \frac{\partial L}{\partial w} < 0:\ \text{влево}`, ruleEn: R`\frac{\partial L}{\partial w} > 0:\ \text{right},\qquad \frac{\partial L}{\partial w} < 0:\ \text{left}`, ruleUz: R`\frac{\partial L}{\partial w} > 0:\ \text{o‘ngga},\qquad \frac{\partial L}{\partial w} < 0:\ \text{chapga}`, exIn: R`$\frac{\partial L}{\partial w} = -4$`, ex: [R`L(w - 0{,}1) > L(w) > L(w + 0{,}1)`],
       ru: ['Куда растут потери', 'Сторона, в которую нужно сдвинуть вес, чтобы стало хуже. Её отсчитывают от самого веса, а не от нуля на оси.', ['Посмотрите на знак градиента.', 'Плюс — хуже справа, минус — хуже слева, ноль — ровно.'], 'Шаг обучения всегда идёт в другую сторону — сам, без проверки условия.', 'Посмотрите на знак градиента этого веса: он отвечает на вопрос «что будет, если увеличить».'],
       en: ['Which way the loss grows', 'The side to move the weight to in order to make things worse. It is counted from the weight itself, not from zero on the axis.', ['Look at the sign of the gradient.', 'Plus — worse on the right, minus — worse on the left, zero — flat.'], 'The training step always goes the other way — by itself, without checking a condition.', 'Look at the sign of the gradient of this weight: it answers the question “what if it increases”.'],
-      uz: ['Yo‘qotish qaysi tomonga o‘sadi', 'Yomonroq bo‘lishi uchun og‘irlikni siljitish kerak bo‘lgan tomon. U o‘qdagi noldan emas, og‘irlikning o‘zidan hisoblanadi.', ['Gradiyent ishorasiga qarang.', 'Plyus — o‘ngda yomonroq, minus — chapda yomonroq, nol — tekis.'], 'O‘qitish qadami doim boshqa tomonga boradi — o‘zi, shart tekshirmasdan.', 'Shu og‘irlik gradiyenti ishorasiga qarang: u «oshirilsa nima bo‘ladi» degan savolga javob beradi.'],
+      uz: ['Yo‘qotish qaysi tomonga o‘sadi', 'Yomonroq bo‘lishi uchun vaznni siljitish kerak bo‘lgan tomon. U o‘qdagi noldan emas, vaznning o‘zidan hisoblanadi.', ['Gradiyent ishorasiga qarang.', 'Plyus — o‘ngda yomonroq, minus — chapda yomonroq, nol — tekis.'], 'O‘qitish qadami doim boshqa tomonga boradi — o‘zi, shart tekshirmasdan.', 'Shu vazn gradiyenti ishorasiga qarang: u «oshirilsa nima bo‘ladi» degan savolga javob beradi.'],
     },
     newAll: {
       rule: R`\theta_{\text{нов}} = \theta + \left(-\eta\,\frac{\partial L}{\partial\theta}\right)`, ruleEn: R`\theta_{\text{new}} = \theta + \left(-\eta\,\frac{\partial L}{\partial\theta}\right)`, ruleUz: R`\theta_{\text{yangi}} = \theta + \left(-\eta\,\frac{\partial L}{\partial\theta}\right)`, exIn: R`$\theta = 0{,}5,\ \eta = 0{,}1,\ \frac{\partial L}{\partial\theta} = -2$`, ex: [R`\theta_1 = 0{,}5 + (-0{,}1\cdot(-2)) = 0{,}5 + 0{,}2 = 0{,}7`],
@@ -82,7 +82,7 @@
       rule: R`\hat y_i = w\,x_i + b`, exIn: R`$w = 2,\ x_i = 3,\ b = -1$`, ex: [R`\hat y_i = 2\cdot 3 - 1 = 5`],
       ru: ['Предсказание $\\hat y_i$', 'Что модель отвечает для точки $x_i$.', ['Умножьте вес на $x_i$.', 'Прибавьте сдвиг $b$.'], 'Вес и сдвиг общие для всех точек.', 'Проверьте произведение и сдвиг.'],
       en: ['The prediction $\\hat y_i$', 'What the model answers for the point $x_i$.', ['Multiply the weight by $x_i$.', 'Add the bias $b$.'], 'The weight and the bias are shared by all points.', 'Check the product and the bias.'],
-      uz: ['Bashorat $\\hat y_i$', 'Model $x_i$ nuqta uchun nima javob beradi.', ['Og‘irlikni $x_i$ ga ko‘paytiring.', '$b$ siljishni qo‘shing.'], 'Og‘irlik va siljish barcha nuqtalar uchun umumiy.', 'Ko‘paytmani va siljishni tekshiring.'],
+      uz: ['Bashorat $\\hat y_i$', 'Model $x_i$ nuqta uchun nima javob beradi.', ['Vaznni $x_i$ ga ko‘paytiring.', '$b$ siljishni qo‘shing.'], 'Vazn va siljish barcha nuqtalar uchun umumiy.', 'Ko‘paytmani va siljishni tekshiring.'],
     },
     err: {
       rule: R`e_i = \hat y_i - y_i`, exIn: R`$\hat y_i = 5,\ y_i = 7$`, ex: [R`e_i = 5 - 7 = -2`],
@@ -136,7 +136,7 @@
       rule: R`\frac{\partial L}{\partial w} = \sum_i \delta_i\,x_i`, exIn: R`$\delta = (-3;\ 1),\ x = (1;\ 2)$`, ex: [R`\frac{\partial L}{\partial w} = -3\cdot 1 + 1\cdot 2 = -1`],
       ru: ['Градиент по весу', 'Вес участвует во всех предсказаниях, поэтому голоса точек складываются.', ['Умножьте сигнал каждой точки на её $x_i$.', 'Сложите.'], 'Точка с большим $x$ тянет вес сильнее.', 'Каждый сигнал умножают на свой $x_i$; потом сумма.'],
       en: ['The gradient with respect to the weight', 'The weight takes part in all predictions, so the voices of the points add up.', ['Multiply the signal of every point by its $x_i$.', 'Add.'], 'A point with a large $x$ pulls the weight harder.', 'Every signal is multiplied by its own $x_i$; then the sum.'],
-      uz: ['Og‘irlik bo‘yicha gradiyent', 'Og‘irlik barcha bashoratlarda qatnashadi, shuning uchun nuqtalar ovozlari qo‘shiladi.', ['Har bir nuqta signalini o‘z $x_i$ siga ko‘paytiring.', 'Qo‘shing.'], '$x$ i katta nuqta og‘irlikni kuchliroq tortadi.', 'Har bir signal o‘z $x_i$ siga ko‘paytiriladi; keyin yig‘indi.'],
+      uz: ['Vazn bo‘yicha gradiyent', 'Vazn barcha bashoratlarda qatnashadi, shuning uchun nuqtalar ovozlari qo‘shiladi.', ['Har bir nuqta signalini o‘z $x_i$ siga ko‘paytiring.', 'Qo‘shing.'], '$x$ i katta nuqta vaznni kuchliroq tortadi.', 'Har bir signal o‘z $x_i$ siga ko‘paytiriladi; keyin yig‘indi.'],
     },
     gbsum: {
       rule: R`\frac{\partial L}{\partial b} = \sum_i \delta_i`, exIn: R`$\delta = (-3;\ 1)$`, ex: [R`\frac{\partial L}{\partial b} = -3 + 1 = -2`],
@@ -149,7 +149,7 @@
       rule: R`z = \sum_j w_j x_j + b`, exIn: R`$w = 2,\ x = -1,\ b = 0{,}5$`, ex: [R`z = 2\cdot(-1) + 0{,}5 = -1{,}5`],
       ru: ['Оценка $z$', 'Взвешенная сумма входов до превращения в вероятность.', ['Умножьте каждый вход на его вес.', 'Сложите и прибавьте сдвиг.'], 'Оценка может быть любым числом: это ещё не вероятность.', 'Проверьте все произведения и сдвиг.'],
       en: ['The score $z$', 'The weighted sum of the inputs before it becomes a probability.', ['Multiply every input by its weight.', 'Add them up and add the bias.'], 'A score may be any number: it is not a probability yet.', 'Check all products and the bias.'],
-      uz: ['Baho $z$', 'Ehtimollikka aylanishidan oldingi kirishlarning vaznli yig‘indisi.', ['Har bir kirishni og‘irligiga ko‘paytiring.', 'Qo‘shib, siljishni qo‘shing.'], 'Baho istalgan son bo‘lishi mumkin: bu hali ehtimollik emas.', 'Barcha ko‘paytmalarni va siljishni tekshiring.'],
+      uz: ['Baho $z$', 'Ehtimollikka aylanishidan oldingi kirishlarning vaznli yig‘indisi.', ['Har bir kirishni vazniga ko‘paytiring.', 'Qo‘shib, siljishni qo‘shing.'], 'Baho istalgan son bo‘lishi mumkin: bu hali ehtimollik emas.', 'Barcha ko‘paytmalarni va siljishni tekshiring.'],
     },
     sig: {
       rule: R`a = \sigma(z) = \frac{1}{1 + e^{-z}}`, exIn: R`$z = -2$`, ex: [R`\sigma(-2) = \frac{1}{1 + e^{2}} = \frac{1}{8{,}3891} = 0{,}1192`],
@@ -173,7 +173,7 @@
       rule: R`m = 1 - t\,z,\quad t = \pm 1`, exIn: R`$t = -1,\ z = 0{,}4$`, ex: [R`m = 1 + 0{,}4 = 1{,}4`],
       ru: ['Сколько не хватает до отступа', R`У hinge ответы кодируют как $t = +1$ и $t = -1$. Отступ достигнут, когда $t z \ge 1$.`, ['Умножьте оценку на $t$: знак ответа.', 'Вычтите из 1.'], 'Верного знака мало: нужен ещё запас в единицу.', 'Проверьте знак: для ответа «да» вычитают $z$, для «нет» прибавляют.'],
       en: ['How much is missing to the margin', R`Hinge encodes the answers as $t = +1$ and $t = -1$. The margin is reached when $t z \ge 1$.`, ['Multiply the score by $t$: the sign of the answer.', 'Subtract from 1.'], 'The right sign is not enough: a reserve of one is needed too.', 'Check the sign: for “yes” $z$ is subtracted, for “no” it is added.'],
-      uz: ['Chegaragacha qancha yetmaydi', R`Hinge da javoblar $t = +1$ va $t = -1$ bilan yoziladi. $t z \ge 1$ bo‘lganda chegaraga yetiladi.`, ['Bahoni $t$ ga ko‘paytiring: javob ishorasi.', '1 dan ayiring.'], 'To‘g‘ri ishoraning o‘zi kam: yana bir birlik zaxira kerak.', 'Ishorani tekshiring: «ha» uchun $z$ ayiriladi, «yo‘q» uchun qo‘shiladi.'],
+      uz: ['Zaxiragacha qancha yetmaydi', R`Hinge da javoblar $t = +1$ va $t = -1$ bilan yoziladi. $t z \ge 1$ bo‘lganda zaxiraga yetiladi.`, ['Bahoni $t$ ga ko‘paytiring: javob ishorasi.', '1 dan ayiring.'], 'To‘g‘ri ishoraning o‘zi kam: yana bir birlik zaxira kerak.', 'Ishorani tekshiring: «ha» uchun $z$ ayiriladi, «yo‘q» uchun qo‘shiladi.'],
     },
     lbce: {
       rule: R`L = \begin{cases}-\ln a, & y = 1\\ -\ln(1 - a), & y = 0\end{cases}`, exIn: R`$y = 1,\ a = 0{,}25$`, ex: [R`L = -\ln 0{,}25 = 1{,}3863`],
@@ -209,7 +209,7 @@
       rule: R`L = \max(0,\ 1 - t\,z)`, exIn: R`$m = -0{,}3$`, ex: [R`L = \max(0;\ -0{,}3) = 0`],
       ru: ['Потери hinge', 'Штраф — столько, сколько не хватает до отступа. За отступом — ноль.', ['Сравните $m$ с нулём.', 'Запишите большее из двух.'], 'Отрицательными эти потери не бывают.', 'Сравните $m$ с нулём и возьмите большее.'],
       en: ['The hinge loss', 'The penalty is what is missing to the margin. Beyond the margin it is zero.', ['Compare $m$ with zero.', 'Write the larger of the two.'], 'This loss is never negative.', 'Compare $m$ with zero and take the larger one.'],
-      uz: ['Hinge yo‘qotishi', 'Jarima — chegaragacha yetmagan miqdor. Chegaradan keyin — nol.', ['$m$ ni nol bilan solishtiring.', 'Ikkisidan kattasini yozing.'], 'Bu yo‘qotish manfiy bo‘lmaydi.', '$m$ ni nol bilan solishtirib, kattasini oling.'],
+      uz: ['Hinge yo‘qotishi', 'Jarima — zaxiragacha yetmagan miqdor. Zaxiradan keyin — nol.', ['$m$ ni nol bilan solishtiring.', 'Ikkisidan kattasini yozing.'], 'Bu yo‘qotish manfiy bo‘lmaydi.', '$m$ ni nol bilan solishtirib, kattasini oling.'],
     },
     gab: {
       rule: R`\frac{\partial L}{\partial a} = \begin{cases}-\dfrac1a, & y = 1\\[2mm] \dfrac{1}{1 - a}, & y = 0\end{cases}`, exIn: R`$y = 1,\ a = 0{,}2$`, ex: [R`\frac{\partial L}{\partial a} = -\frac{1}{0{,}2} = -5`],
@@ -275,13 +275,13 @@
       rule: R`\delta = \begin{cases}-t, & t z < 1\\ 0, & t z > 1\end{cases}`, exIn: R`$t = -1,\ z = 0{,}4$`, ex: [R`t z = -0{,}4 < 1:\quad \delta = 1`],
       ru: ['Сигнал по оценке', 'До отступа сигнал постоянный, за отступом его нет.', ['Проверьте, достигнут ли отступ: $m > 0$ — ещё нет.', 'Если нет — минус знак ответа. Если да — 0.'], 'Величина не зависит от того, насколько велика ошибка.', 'Посмотрите на знак $m$ и на верный ответ.'],
       en: ['The signal with respect to the score', 'Before the margin the signal is constant, beyond it there is none.', ['Check whether the margin is reached: $m > 0$ means not yet.', 'If not — minus the sign of the answer. If it is — 0.'], 'The size does not depend on how large the mistake is.', 'Look at the sign of $m$ and at the right answer.'],
-      uz: ['Baho bo‘yicha signal', 'Chegaragacha signal o‘zgarmas, undan keyin yo‘q.', ['Chegaraga yetilganini tekshiring: $m > 0$ — hali yo‘q.', 'Yetmagan bo‘lsa — javob ishorasining minusi. Yetgan bo‘lsa — 0.'], 'Kattaligi xato qanchalik katta ekaniga bog‘liq emas.', '$m$ ishorasiga va to‘g‘ri javobga qarang.'],
+      uz: ['Baho bo‘yicha signal', 'Zaxiragacha signal o‘zgarmas, undan keyin yo‘q.', ['Zaxiraga yetilganini tekshiring: $m > 0$ — hali yo‘q.', 'Yetmagan bo‘lsa — javob ishorasining minusi. Yetgan bo‘lsa — 0.'], 'Kattaligi xato qanchalik katta ekaniga bog‘liq emas.', '$m$ ishorasiga va to‘g‘ri javobga qarang.'],
     },
     gwx: {
       rule: R`\frac{\partial L}{\partial w_j} = \delta\,x_j`, exIn: R`$\delta = -0{,}8,\ x_j = 2$`, ex: [R`\frac{\partial L}{\partial w_j} = -0{,}8\cdot 2 = -1{,}6`],
       ru: ['Градиент по весу', 'Последнее звено: вес умножался на вход, поэтому сигнал умножают на этот вход.', [R`Умножьте $\delta$ на вход этого веса.`], 'Отрицательный вход переворачивает сторону роста потерь.', R`Умножьте $\delta$ именно на свой вход.`],
       en: ['The gradient with respect to the weight', 'The last link: the weight was multiplied by the input, so the signal is multiplied by this input.', [R`Multiply $\delta$ by the input of this weight.`], 'A negative input flips the growth side of the loss.', R`Multiply $\delta$ by the weight’s own input.`],
-      uz: ['Og‘irlik bo‘yicha gradiyent', 'Oxirgi bo‘g‘in: og‘irlik kirishga ko‘paytirilgan edi, shuning uchun signal shu kirishga ko‘paytiriladi.', [R`$\delta$ ni shu og‘irlik kirishiga ko‘paytiring.`], 'Manfiy kirish yo‘qotishning o‘sish tomonini teskari qiladi.', R`$\delta$ ni aynan o‘z kirishiga ko‘paytiring.`],
+      uz: ['Vazn bo‘yicha gradiyent', 'Oxirgi bo‘g‘in: vazn kirishga ko‘paytirilgan edi, shuning uchun signal shu kirishga ko‘paytiriladi.', [R`$\delta$ ni shu vazn kirishiga ko‘paytiring.`], 'Manfiy kirish yo‘qotishning o‘sish tomonini teskari qiladi.', R`$\delta$ ni aynan o‘z kirishiga ko‘paytiring.`],
     },
     gbz: {
       rule: R`\frac{\partial L}{\partial b} = \delta`, exIn: R`$\delta = -0{,}8$`, ex: [R`\frac{\partial L}{\partial b} = -0{,}8`],
@@ -343,7 +343,7 @@
       rule: R`\frac{\partial L}{\partial w_{ic}} = \delta_c\,x_i`, exIn: R`$\delta_c = -0{,}6,\ x_i = 2$`, ex: [R`\frac{\partial L}{\partial w_{ic}} = -0{,}6\cdot 2 = -1{,}2`],
       ru: ['Градиент веса матрицы', 'Первый номер — вход, второй — класс.', ['Возьмите сигнал класса (второй номер).', 'Умножьте на вход (первый номер).'], 'Столбец верного класса и остальные столбцы получают градиенты разных знаков.', 'Проверьте номера: класс — второй, вход — первый.'],
       en: ['The gradient of a matrix weight', 'The first index is the input, the second one is the class.', ['Take the signal of the class (the second index).', 'Multiply by the input (the first index).'], 'The column of the right class and the other columns get gradients of different signs.', 'Check the indices: the class is the second, the input is the first.'],
-      uz: ['Matritsa og‘irligi gradiyenti', 'Birinchi raqam — kirish, ikkinchisi — sinf.', ['Sinf signalini oling (ikkinchi raqam).', 'Kirishga ko‘paytiring (birinchi raqam).'], 'To‘g‘ri sinf ustuni va qolgan ustunlar turli ishorali gradiyent oladi.', 'Raqamlarni tekshiring: sinf — ikkinchi, kirish — birinchi.'],
+      uz: ['Matritsa vazni gradiyenti', 'Birinchi raqam — kirish, ikkinchisi — sinf.', ['Sinf signalini oling (ikkinchi raqam).', 'Kirishga ko‘paytiring (birinchi raqam).'], 'To‘g‘ri sinf ustuni va qolgan ustunlar turli ishorali gradiyent oladi.', 'Raqamlarni tekshiring: sinf — ikkinchi, kirish — birinchi.'],
     },
     /* ---------------- распределения ---------------- */
     hterm: {
@@ -440,21 +440,21 @@
     },
     slack: {
       rule: R`t = D_p - D_n + m`, exIn: R`$D_p = 5,\ D_n = 3,\ m = 1$`, ex: [R`t = 5 - 3 + 1 = 3`],
-      ru: ['Нарушение отступа', 'Свой должен быть ближе чужого хотя бы на $m$. Плюс — условие нарушено.', ['Вычтите расстояние до чужого из расстояния до своего.', 'Прибавьте отступ $m$.'], 'Даже если свой ближе, запаса может не хватить.', 'Свой минус чужой плюс отступ.'],
+      ru: ['Нарушение зазора', 'Свой должен быть ближе чужого хотя бы на $m$. Плюс — условие нарушено.', ['Вычтите расстояние до чужого из расстояния до своего.', 'Прибавьте зазор $m$.'], 'Даже если свой ближе, запаса может не хватить.', 'Свой минус чужой плюс зазор.'],
       en: ['The violation of the margin', 'The same one must be closer than the other by at least $m$. Plus — the condition is violated.', ['Subtract the distance to the other from the distance to the same.', 'Add the margin $m$.'], 'Even if the same one is closer, the reserve may be too small.', 'The same minus the other plus the margin.'],
-      uz: ['Chegaraning buzilishi', 'O‘ziniki begonadan kamida $m$ ga yaqin bo‘lishi kerak. Plyus — shart buzilgan.', ['O‘zinikigacha masofadan begonagacha masofani ayiring.', '$m$ chegarani qo‘shing.'], 'O‘ziniki yaqinroq bo‘lsa ham, zaxira yetmasligi mumkin.', 'O‘ziniki minus begona plyus chegara.'],
+      uz: ['Zaxiraning buzilishi', 'O‘ziniki begonadan kamida $m$ ga yaqin bo‘lishi kerak. Plyus — shart buzilgan.', ['O‘zinikigacha masofadan begonagacha masofani ayiring.', '$m$ zaxirani qo‘shing.'], 'O‘ziniki yaqinroq bo‘lsa ham, zaxira yetmasligi mumkin.', 'O‘ziniki minus begona plyus zaxira.'],
     },
     ltri: {
       rule: R`L = \max(0,\ D_p - D_n + m)`, exIn: R`$t = -2$`, ex: [R`L = \max(0;\ -2) = 0`],
-      ru: ['Потери тройки', 'Штраф только за нарушение; если отступ есть — ноль.', ['Сравните $t$ с нулём и возьмите большее.'], 'Отрицательными потери не бывают.', 'Большее из $t$ и нуля.'],
+      ru: ['Потери тройки', 'Штраф только за нарушение; если зазор есть — ноль.', ['Сравните $t$ с нулём и возьмите большее.'], 'Отрицательными потери не бывают.', 'Большее из $t$ и нуля.'],
       en: ['The triplet loss', 'A penalty only for a violation; with the margin kept it is zero.', ['Compare $t$ with zero and take the larger one.'], 'The loss is never negative.', 'The larger of $t$ and zero.'],
-      uz: ['Uchlik yo‘qotishi', 'Faqat buzilish uchun jarima; chegara saqlansa — nol.', ['$t$ ni nol bilan solishtirib, kattasini oling.'], 'Yo‘qotish manfiy bo‘lmaydi.', '$t$ va noldan kattasi.'],
+      uz: ['Uchlik yo‘qotishi', 'Faqat buzilish uchun jarima; zaxira saqlansa — nol.', ['$t$ ni nol bilan solishtirib, kattasini oling.'], 'Yo‘qotish manfiy bo‘lmaydi.', '$t$ va noldan kattasi.'],
     },
     gD: {
       rule: R`\frac{\partial L}{\partial D_p} = 1,\quad \frac{\partial L}{\partial D_n} = -1\ \ (t > 0);\qquad 0,\ 0\ \ (t < 0)`, exIn: R`$t = 3$`, ex: [R`\frac{\partial L}{\partial D_p} = 1,\quad \frac{\partial L}{\partial D_n} = -1`],
-      ru: ['Производная по расстоянию', 'Растёт расстояние до своего — потери растут; растёт до чужого — падают.', ['Посмотрите на знак $t$.', 'Плюс — 1 и −1. Минус — оба нуля.'], 'За отступом тройка молчит: все градиенты нулевые.', 'Проверьте знак $t$.'],
+      ru: ['Производная по расстоянию', 'Растёт расстояние до своего — потери растут; растёт до чужого — падают.', ['Посмотрите на знак $t$.', 'Плюс — 1 и −1. Минус — оба нуля.'], 'Когда зазор набран, тройка молчит: все градиенты нулевые.', 'Проверьте знак $t$.'],
       en: ['The derivative with respect to a distance', 'A growing distance to the same raises the loss; to the other — lowers it.', ['Look at the sign of $t$.', 'Plus — 1 and −1. Minus — both zeros.'], 'Beyond the margin the triplet is silent: all gradients are zero.', 'Check the sign of $t$.'],
-      uz: ['Masofa bo‘yicha hosila', 'O‘zinikigacha masofa o‘ssa — yo‘qotish oshadi; begonagacha o‘ssa — kamayadi.', ['$t$ ishorasiga qarang.', 'Plyus — 1 va −1. Minus — ikkalasi nol.'], 'Chegaradan keyin uchlik jim: barcha gradiyentlar nol.', '$t$ ishorasini tekshiring.'],
+      uz: ['Masofa bo‘yicha hosila', 'O‘zinikigacha masofa o‘ssa — yo‘qotish oshadi; begonagacha o‘ssa — kamayadi.', ['$t$ ishorasiga qarang.', 'Plyus — 1 va −1. Minus — ikkalasi nol.'], 'Zaxiradan keyin uchlik jim: barcha gradiyentlar nol.', '$t$ ishorasini tekshiring.'],
     },
     ganc: {
       rule: R`\frac{\partial L}{\partial a_i} = 2u_i\,\frac{\partial L}{\partial D_p} + 2v_i\,\frac{\partial L}{\partial D_n}`, exIn: R`$u_i = -2,\ v_i = 1,\ (1;\ -1)$`, ex: [R`2\cdot(-2)\cdot 1 + 2\cdot 1\cdot(-1) = -6`],

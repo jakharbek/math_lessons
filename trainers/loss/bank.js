@@ -15,14 +15,14 @@
     {
       key: 'ls-grow-right', kind: 'grow', level: 1, grow: { f: 'quad', a: [1], c: [0], d: 0, w: [3], h: 0.01, eta: 0.1, steps: 1 },
       title: t3('Справа от минимума: loss растёт в «+»', 'Right of the minimum: the loss grows towards “+”', 'Minimumdan o‘ngda: loss «+» tomonga o‘sadi'),
-      story: t3('$L(w) = w^2$, вес $w = 3$. Сдвиньте вес чуть вправо и посмотрите, что стало с потерями.', '$L(w) = w^2$, the weight is $w = 3$. Move the weight slightly to the right and see what happens to the loss.', '$L(w) = w^2$, og‘irlik $w = 3$. Og‘irlikni biroz o‘ngga siljitib, yo‘qotish qanday o‘zgarishini ko‘ring.'),
-      idea: t3('Плюс у градиента означает: при увеличении веса потери растут — значит, вес уменьшают.', 'A plus sign of the gradient means: the loss grows when the weight increases, so the weight is decreased.', 'Gradiyentdagi plyus: og‘irlik oshsa, yo‘qotish o‘sadi — demak, og‘irlik kamaytiriladi.'),
+      story: t3('$L(w) = w^2$, вес $w = 3$. Сдвиньте вес чуть вправо и посмотрите, что стало с потерями.', '$L(w) = w^2$, the weight is $w = 3$. Move the weight slightly to the right and see what happens to the loss.', '$L(w) = w^2$, vazn $w = 3$. Vaznni biroz o‘ngga siljitib, yo‘qotish qanday o‘zgarishini ko‘ring.'),
+      idea: t3('Плюс у градиента означает: при увеличении веса потери растут — значит, вес уменьшают.', 'A plus sign of the gradient means: the loss grows when the weight increases, so the weight is decreased.', 'Gradiyentdagi plyus: vazn oshsa, yo‘qotish o‘sadi — demak, vazn kamaytiriladi.'),
     },
     {
       key: 'ls-grow-left', kind: 'grow', level: 1, grow: { f: 'quad', a: [1], c: [0], d: 0, w: [-3], h: 0.01, eta: 0.1, steps: 1 },
       title: t3('Слева от минимума: loss растёт в «−»', 'Left of the minimum: the loss grows towards “−”', 'Minimumdan chapda: loss «−» tomonga o‘sadi'),
-      story: t3('Та же чаша $L(w) = w^2$, но вес стоит с другой стороны: $w = -3$.', 'The same bowl $L(w) = w^2$, but the weight is on the other side: $w = -3$.', 'O‘sha $L(w) = w^2$ kosa, lekin og‘irlik boshqa tomonda: $w = -3$.'),
-      idea: t3('Минус у градиента — потери растут при уменьшении веса. Формула шага та же, а вес идёт вправо.', 'A minus sign of the gradient: the loss grows when the weight decreases. The step formula is the same, yet the weight goes right.', 'Gradiyentdagi minus — og‘irlik kamaysa, yo‘qotish o‘sadi. Qadam formulasi o‘sha, og‘irlik esa o‘ngga yuradi.'),
+      story: t3('Та же чаша $L(w) = w^2$, но вес стоит с другой стороны: $w = -3$.', 'The same bowl $L(w) = w^2$, but the weight is on the other side: $w = -3$.', 'O‘sha $L(w) = w^2$ kosa, lekin vazn boshqa tomonda: $w = -3$.'),
+      idea: t3('Минус у градиента — потери растут при уменьшении веса. Формула шага та же, а вес идёт вправо.', 'A minus sign of the gradient: the loss grows when the weight decreases. The step formula is the same, yet the weight goes right.', 'Gradiyentdagi minus — vazn kamaysa, yo‘qotish o‘sadi. Qadam formulasi o‘sha, vazn esa o‘ngga yuradi.'),
     },
     {
       key: 'ls-grow-descent', kind: 'grow', level: 2, grow: { f: 'quad', a: [1], c: [2], d: 1, w: [4], h: 0.001, eta: 0.25, steps: 2 },
@@ -33,7 +33,7 @@
     {
       key: 'ls-grow-same-formula', kind: 'grow', level: 2, grow: { f: 'quad', a: [1], c: [2], d: 1, w: [1], h: -0.1, eta: 0.25, steps: 2 },
       title: t3('Отрицательная проба h — ответ тот же', 'A negative probe h — the same answer', 'Sinov h manfiy — javob o‘sha'),
-      story: t3('Вес стоит левее минимума, и пробный сдвиг тоже сделан влево: $h = -0{,}1$.', 'The weight is left of the minimum, and the trial shift is also to the left: $h = -0.1$.', 'Og‘irlik minimumdan chapda, sinov siljishi ham chapga: $h = -0{,}1$.'),
+      story: t3('Вес стоит левее минимума, и пробный сдвиг тоже сделан влево: $h = -0{,}1$.', 'The weight is left of the minimum, and the trial shift is also to the left: $h = -0.1$.', 'Vazn minimumdan chapda, sinov siljishi ham chapga: $h = -0{,}1$.'),
       idea: t3('Производная — свойство точки, а не направления пробного сдвига.', 'The derivative is a property of the point, not of the direction of the trial shift.', 'Hosila — nuqtaning xossasi, sinov siljishi yo‘nalishiniki emas.'),
     },
     {
@@ -44,15 +44,15 @@
     },
     {
       key: 'ls-grow-well', kind: 'grow', level: 3, grow: { f: 'well', a: [1], c: [1], d: 0, w: [0.5], h: 0.1, eta: 0.2, steps: 1 },
-      title: t3('Две ямы: в какую скатится вес', 'Two wells: which one the weight rolls into', 'Ikki chuqur: og‘irlik qaysi biriga tushadi'),
+      title: t3('Две ямы: в какую скатится вес', 'Two wells: which one the weight rolls into', 'Ikki chuqur: vazn qaysi biriga tushadi'),
       story: t3('$L(w) = (w^2 - 1)^2$: минимумы при $w = 1$ и $w = -1$, между ними бугор.', '$L(w) = (w^2 - 1)^2$: minima at $w = 1$ and $w = -1$ with a hump between them.', '$L(w) = (w^2 - 1)^2$: minimumlar $w = 1$ va $w = -1$ da, orasida do‘nglik.'),
-      idea: t3('Градиент видит только наклон под ногами: вес идёт в ближайшую яму.', 'The gradient sees only the slope underfoot: the weight goes into the nearest well.', 'Gradiyent faqat oyoq ostidagi qiyalikni ko‘radi: og‘irlik eng yaqin chuqurga boradi.'),
+      idea: t3('Градиент видит только наклон под ногами: вес идёт в ближайшую яму.', 'The gradient sees only the slope underfoot: the weight goes into the nearest well.', 'Gradiyent faqat oyoq ostidagi qiyalikni ko‘radi: vazn eng yaqin chuqurga boradi.'),
     },
     {
       key: 'ls-grow-two', kind: 'grow', level: 2, grow: { f: 'quad2', a: [1, 2], c: [1, -1], d: 0, w: [3, -2], eta: 0.1, steps: 1 },
-      title: t3('Два веса — две стороны', 'Two weights — two sides', 'Ikki og‘irlik — ikki tomon'),
-      story: t3('Потери зависят от двух весов. У каждого своя сторона роста, а формула шага одна.', 'The loss depends on two weights. Each has its own growth side, while the step formula is the same.', 'Yo‘qotish ikki og‘irlikka bog‘liq. Har birining o‘sish tomoni o‘ziniki, qadam formulasi esa bitta.'),
-      idea: t3('Каждый вес сдвигается против своей частной производной: один влево, другой вправо.', 'Every weight moves against its own partial derivative: one to the left, the other to the right.', 'Har bir og‘irlik o‘z xususiy hosilasiga qarshi siljiydi: biri chapga, ikkinchisi o‘ngga.'),
+      title: t3('Два веса — две стороны', 'Two weights — two sides', 'Ikki vazn — ikki tomon'),
+      story: t3('Потери зависят от двух весов. У каждого своя сторона роста, а формула шага одна.', 'The loss depends on two weights. Each has its own growth side, while the step formula is the same.', 'Yo‘qotish ikki vaznga bog‘liq. Har birining o‘sish tomoni o‘ziniki, qadam formulasi esa bitta.'),
+      idea: t3('Каждый вес сдвигается против своей частной производной: один влево, другой вправо.', 'Every weight moves against its own partial derivative: one to the left, the other to the right.', 'Har bir vazn o‘z xususiy hosilasiga qarshi siljiydi: biri chapga, ikkinchisi o‘ngga.'),
     },
     /* ---------------- регрессия ---------------- */
     {
@@ -77,7 +77,7 @@
       key: 'ls-reg-huber', kind: 'reg', level: 2, reg: { loss: 'huber', kappa: 1, x: [1, 2, 3], y: [2, 3, 12], w: 1, b: 0.5, eta: 0.3, steps: 1 },
       title: t3('Huber: квадрат вблизи, модуль вдали', 'Huber: a square nearby, a modulus far away', 'Huber: yaqinda kvadrat, uzoqda modul'),
       story: t3('Снова те же точки, порог $\\kappa = 1$. Определите, в какой ветви каждая ошибка.', 'The same points again, the threshold is $\\kappa = 1$. Find which branch every error falls into.', 'Yana o‘sha nuqtalar, chegara $\\kappa = 1$. Har bir xato qaysi tarmoqda ekanini aniqlang.'),
-      idea: t3('Huber ограничивает силу выброса порогом $\\kappa$ и остаётся гладкой возле нуля.', 'Huber caps the pull of an outlier at $\\kappa$ and stays smooth near zero.', 'Huber chetki nuqta kuchini $\\kappa$ bilan cheklaydi va nol yaqinida silliq qoladi.'),
+      idea: t3('Huber ограничивает силу выброса порогом $\\kappa$ и остаётся гладкой возле нуля.', 'Huber caps the pull of an outlier at $\\kappa$ and stays smooth near zero.', 'Huber chetlanish kuchini $\\kappa$ bilan cheklaydi va nol yaqinida silliq qoladi.'),
     },
     {
       key: 'ls-reg-quantile', kind: 'reg', level: 2, reg: { loss: 'quantile', tau: 0.9, x: [1, 2], y: [4, 2], w: 1, b: 1, eta: 0.5, steps: 1 },
@@ -96,7 +96,7 @@
       key: 'ls-bin-bce', kind: 'bin', level: 1, bin: { loss: 'bce', x: [2], w: [-0.5], b: 0, y: 1, eta: 0.5, steps: 1 },
       title: t3('BCE: модель сказала «нет», а ответ «да»', 'BCE: the model says “no”, the answer is “yes”', 'BCE: model «yo‘q» dedi, javob esa «ha»'),
       story: t3('Письмо — спам ($y = 1$), но нейрон в этом сомневается.', 'The e-mail is spam ($y = 1$), but the neuron doubts it.', 'Xat — spam ($y = 1$), lekin neyron shubhalanadi.'),
-      idea: t3('У BCE вся цепочка сворачивается в $a - y$: ошибка доходит до весов без потерь силы.', 'With BCE the whole chain collapses into $a - y$: the error reaches the weights at full strength.', 'BCE da butun zanjir $a - y$ ga aylanadi: xato og‘irliklarga kuchini yo‘qotmay yetadi.'),
+      idea: t3('У BCE вся цепочка сворачивается в $a - y$: ошибка доходит до весов без потерь силы.', 'With BCE the whole chain collapses into $a - y$: the error reaches the weights at full strength.', 'BCE da butun zanjir $a - y$ ga aylanadi: xato vaznlarga kuchini yo‘qotmay yetadi.'),
     },
     {
       key: 'ls-bin-mse', kind: 'bin', level: 1, bin: { loss: 'mse', x: [2], w: [-0.5], b: 0, y: 1, eta: 0.5, steps: 1 },
@@ -124,9 +124,9 @@
     },
     {
       key: 'ls-bin-hinge', kind: 'bin', level: 2, bin: { loss: 'hinge', x: [1, -1], w: [0.5, 0.25], b: 0, y: 1, eta: 0.5, steps: 2 },
-      title: t3('Hinge: до отступа и после него', 'Hinge: before and beyond the margin', 'Hinge: chegaragacha va undan keyin'),
-      story: t3('Ответ уже верный по знаку, но до отступа не дотягивает. Сделайте два шага.', 'The sign of the answer is already right, but the margin is not reached. Make two steps.', 'Javob ishorasi to‘g‘ri, lekin chegaraga yetmaydi. Ikki qadam qiling.'),
-      idea: t3('За отступом потери и градиент точно равны нулю: такой пример больше не учит.', 'Beyond the margin the loss and the gradient are exactly zero: such an example teaches nothing more.', 'Chegaradan keyin yo‘qotish ham, gradiyent ham aniq nol: bunday misol endi o‘rgatmaydi.'),
+      title: t3('Hinge: до отступа и после него', 'Hinge: before and beyond the margin', 'Hinge: zaxiragacha va undan keyin'),
+      story: t3('Ответ уже верный по знаку, но до отступа не дотягивает. Сделайте два шага.', 'The sign of the answer is already right, but the margin is not reached. Make two steps.', 'Javob ishorasi to‘g‘ri, lekin zaxiraga yetmaydi. Ikki qadam qiling.'),
+      idea: t3('За отступом потери и градиент точно равны нулю: такой пример больше не учит.', 'Beyond the margin the loss and the gradient are exactly zero: such an example teaches nothing more.', 'Zaxiradan keyin yo‘qotish ham, gradiyent ham aniq nol: bunday misol endi o‘rgatmaydi.'),
     },
     /* ---------------- MSE против BCE ---------------- */
     {
@@ -197,7 +197,7 @@
         { labels: ['Анна', 'Анна 2', 'Борис'] }, { labels: ['Anna', 'Anna 2', 'Boris'] }, { labels: ['Anna', 'Anna 2', 'Boris'] }),
       title: t3('Два снимка Анны и один Бориса', 'Two photos of Anna and one of Boris', 'Annaning ikki surati va Borisniki'),
       story: t3('Чужой вектор оказался ближе к якорю, чем свой. Подтяните своего и оттолкните чужого.', 'The other person’s vector is closer to the anchor than the same person’s. Pull one in and push the other away.', 'Begona vektor langarga o‘zinikidan yaqinroq. O‘zinikini torting, begonani itaring.'),
-      idea: t3('Здесь нет верного числа: потери задают только, что свой должен быть ближе чужого на отступ.', 'There is no right number here: the loss only demands that the same is closer than the other by the margin.', 'Bu yerda to‘g‘ri son yo‘q: yo‘qotish faqat o‘ziniki begonadan chegara miqdorida yaqin bo‘lishini talab qiladi.'),
+      idea: t3('Здесь нет верного числа: потери задают только, что свой должен быть ближе чужого на зазор.', 'There is no right number here: the loss only demands that the same is closer than the other by the margin.', 'Bu yerda to‘g‘ri son yo‘q: yo‘qotish faqat o‘ziniki begonadan zaxira miqdorida yaqin bo‘lishini talab qiladi.'),
     },
     {
       key: 'ls-triplet-zero', kind: 'triplet', level: 1, triplet: by({ a: [0, 0], p: [1, 0], n: [2, 1], m: 1, eta: 0.5, steps: 1 },

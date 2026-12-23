@@ -19,7 +19,7 @@
   /* ------------------------------------ названия блоков ------------------------------------ */
   const TITLE = {
     versus: [['Ответ модели', 'The answer of the model', 'Model javobi'], ['Две функции потерь', 'Two loss functions', 'Ikki yo‘qotish funksiyasi'], ['Сигнал до суммы z', 'The signal back to the sum z', 'z yig‘indigacha signal'], ['Сравнение', 'The comparison', 'Solishtirish']],
-    dist: [['Энтропия данных', 'The entropy of the data', 'Ma’lumot entropiyasi'], ['Кросс-энтропия с моделью', 'The cross-entropy with the model', 'Model bilan kross-entropiya'], ['Расхождение в обе стороны', 'The divergence both ways', 'Ikki tomonga farq']],
+    dist: [['Энтропия данных', 'The entropy of the data', 'Ma’lumot entropiyasi'], ['Перекрёстная энтропия с моделью', 'The cross-entropy with the model', 'Model bilan kross-entropiya'], ['Расхождение в обе стороны', 'The divergence both ways', 'Ikki tomonga farq']],
     train: [['Прямой проход', 'The forward pass', 'To‘g‘ri o‘tish'], ['Потери', 'The loss', 'Yo‘qotish'], ['Обратный проход: куда растут потери', 'The backward pass: where the loss grows', 'Teskari o‘tish: yo‘qotish qayerga o‘sadi'], ['Обновление', 'The update', 'Yangilash'], ['Проверка с новыми числами', 'The check with the new numbers', 'Yangi sonlar bilan tekshirish']],
     grow: [['Потери сейчас', 'The loss now', 'Hozirgi yo‘qotish'], ['Наклон измерением', 'The slope by measuring', 'O‘lchash bilan qiyalik'], ['Производная и сторона роста', 'The derivative and the side of growth', 'Hosila va o‘sish tomoni'], ['Шаг', 'The step', 'Qadam'], ['Проверка: насколько упали потери', 'The check: how much the loss fell', 'Tekshirish: yo‘qotish qancha kamaydi']],
   };

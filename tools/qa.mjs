@@ -83,6 +83,7 @@ for (const pg of pages) {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         katex: document.querySelectorAll('.katex').length,
         rawTex: Array.from(document.querySelectorAll('main p, main li, main dd, main td')).filter((n) => /\$[^$\s][^$]*\$/.test(n.textContent) && !n.closest('pre,code,.no-math')).length,
+        rawTags: (() => { const w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); let k = 0; while (w.nextNode()) if (/<\/?(div|section|p|table|t[rdh]|h[1-6]|li|strong|em)\b[^>]*>/.test(w.currentNode.data) && !w.currentNode.parentElement.closest('pre,code,script,style,textarea')) k++; return k; })(),
         figures: document.querySelectorAll('[data-widget]').length,
         svgs: document.querySelectorAll('[data-widget] svg.pl').length,
         widgetErrors: document.querySelectorAll('.fig-note.bad').length,
@@ -91,6 +92,7 @@ for (const pg of pages) {
       if (errors.length) bad.push(...errors);
       if (info.overflow > 1) bad.push('горизонтальная прокрутка: +' + info.overflow + 'px');
       if (katexDir && info.rawTex) bad.push('неотрисованные формулы: ' + info.rawTex);
+      if (info.rawTags) bad.push('теги показаны текстом: ' + info.rawTags);
       if (info.figures && info.svgs < info.figures) bad.push('рисунков без графика: ' + (info.figures - info.svgs));
       if (info.widgetErrors) bad.push('ошибки рисунков: ' + info.widgetErrors);
       problems += bad.length;
