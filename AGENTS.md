@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты); tokenizer — токенизатор (engine.js, tok.js, help.js, texts.js, bank.js, toktr.js, base.js, sheet.js, quant.js, views.js, net3d.js, walk.js, dep.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, walkp.js)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты); tokenizer — токенизатор (engine.js, tok.js, help.js, texts.js, bank.js, toktr.js, base.js, sheet.js, quant.js, views.js, net3d.js, walk.js, dep.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, walkp.js); embedder — эмбеддинги (emb.js, help.js, steptext.js, texts.js, bank.js, embtr.js, base.js, sheet.js, quant.js, views.js, dep.js, net3d.js, walk.js, w2v.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -80,6 +80,7 @@
 │                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js); LSTM и GRU — то же самое для ячеек с вентилями (gatedtrainer.test.js)
 │                               #   тренажёр «Трансформер»: градиенты против разностной производной, набор, ошибки, лист (числа и матрицы), «Что по чему», карточки, разбор, 3D-модель, «Свой блок», лаборатория (градиенты, KV-кэш, цена, опыты, выводы), страницы (transformertrainer.test.js)
 │                               #   тренажёр «Токенизатор»: слияния, Витерби, EM и UTF-8 против независимых реализаций, набор, ошибки, лист, карточки, разбор, 3D-модель, «Своя задача», лаборатория, страницы (tokenizertrainer.test.js)
+│                               #   тренажёр «Embedder»: потери и градиенты против формул, написанных заново, и разностной производной, набор, ошибки, лист, карточки, «Что по чему», «Что если», разбор, 3D-модель, «Своя задача», лаборатория, страницы (embeddertrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -949,6 +950,33 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
 * **«Своя задача»** `custom.js` (`MC.tokenizerCustom`): слова, правила, словарь строкой, готовые примеры `PRESETS`, `randomGood`; здесь же `MC.trainerConf`
   (`host: 'tk'`, `store: 'tokenizer-trainer'`).
 * Проверка: `tests/js/tokenizertrainer.test.js`, `node tools/qa.mjs --only tokenizer`; после правок общих скриптов — ещё тесты и qa остальных тренажёров на этом ядре.
+
+### Тренажёр «Embedder» (`trainers/embedder/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `E`). Шестой плагин ядра `MC.bpTrainer.make`; интерфейс — общий
+`trainers/backprop/app.js`. Тема — откуда берутся эмбеддинги, как их обучают и сравнивают.
+
+* **Восемь форматов** (`kind`): `cooc` — соседства → PMI, PPMI → косинус; `lookup` — таблица E, строки по номерам, среднее, классификатор, градиент
+  по строкам; `sgns` — skip-gram с отрицательными примерами (по желанию — шум $c^{3/4}$); `cbow` — CBOW с полным softmax; `glove` — вес $f(X)$ и ошибка
+  $s - \ln X$; `pos` — синусоиды или RoPE; `sent` — вектор текста (пулинг, обрезка Matryoshka, поиск); `contrast` — InfoNCE (температура, нормировка,
+  softmax по строкам и столбцам). Обучаются — `MC.emb.TRAIN`; у остальных (`cooc`, `pos`, `sent`) обратного прохода и «Что по чему» нет.
+* **Источник истины — граф величин** `graph(p, net, n)` в `emb.js` (работает в Node): у величины — имя для выражений, TeX, формула, входы, локальные производные, шаг
+  ленты. Шаги, обратный проход, лист (`sheet.js`), карточки и «Что по чему» (`quant.js` через `ADAPT` общих `symbols.js` и `wbw.js`), «Что если» (`dep.js`), разбор
+  (`walk.js`), рисунок и 3D читают этот граф; отдельных формул в них нет. `blocks(M)` — те же величины матрицами. Пределы — `LIM`.
+* **Соглашения** (сказаны в условии): вектор слова — строка таблицы; CBOW и `lookup` усредняют; потери GloVe — без ½; InfoNCE — среднее по пакету, `sym` — полусумма
+  по строкам и столбцам; $\omega_k = B^{-2(k-1)/d}$; номер 0 в тексте — `PAD`, в пулинг не входит.
+* **Тексты** — `steptext.js` (названия, ошибки), `texts.js` (условие, шаги, подсказки), `help.js` (справка полей); тройки ru/en/uz через `split`. Ядро — `embtr.js`
+  (`MC.embedderTrainer._pure`), набор — `bank.js` (`MC.embedderBank`, 22 задачи; число названо на страницах), понятия «Математической базы» — `base.js`.
+* **Рисунок** `views.js` (`MC.embViews`): матрицы, векторы на плоскости (прежнее и новое положение, стрелка шага), косинусы, кривая сдвига у `pos`; цвет вектора называет
+  легенда `LEG` — новый формат добавляет туда свои классы. Нерешённое — «?» (`knownFn`).
+* **3D** `net3d.js` (`MC.emb3D`): «Матрицы» — бруски (`bars` переносит цепочку таблиц на новый ряд там, где сцена в кадре крупнее), «Пространство» — векторы и плоскость оценки
+  при d = 2. На узком экране ракурс свой — `VIEW_N`.
+* **«Тест Embedder»** (`#embedder-test`, `<div id="em-test">`): движок `w2v.js` (`MC.w2v`: skip-gram с отрицательными примерами, соседи, аналогии, PCA, TF-IDF; случайные числа —
+  Mulberry32), интерфейс `lab.js` (`MC.embedderLab`, `mc:em-lab`), пять вкладок: «Обучить на тексте», «Соседи и аналогии», «Поиск по смыслу», «Размерность», «Позиции». Учебный корпус
+  составлен из шаблонов — это сказано на странице; выводы (`*Report`) собираются из посчитанных чисел. Текст ученика не сохраняется и не уходит из браузера.
+* **«Своя задача»** `custom.js` (`MC.embedderCustom`): `read` и `write` — обратны друг другу (тест), готовые примеры — из набора, `randomGood` — до первой задачи, которую
+  принимает `validate`; здесь же `MC.trainerConf` (`host: 'em'`, `store: 'embedder-trainer'`).
+* Проверка: `tests/js/embeddertrainer.test.js`, `node tools/qa.mjs --only embedder`; после правок общих скриптов — ещё тесты и qa остальных тренажёров на этом ядре.
 
 ---
 

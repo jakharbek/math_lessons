@@ -2055,6 +2055,15 @@
         uz: 'Matn qanday raqamlarga aylanadi: BPE va WordPiece ni o‘qitish, yangi so‘zlarni kodlash, Viterbi algoritmi bilan Unigram, UTF-8 baytlari. Har bir chastota va birlashtirish — rasmda va 3D da, to‘liq ochib berish, «Agar… bo‘lsa» va lug‘at sizning matningizda o‘qitiladigan laboratoriya.',
       },
     },
+    {
+      id: 'embedder', folder: 'embedder', lesson: '8.3', also: ['8.1'], mark: 'E',
+      title: { ru: 'Тренажёр: Embedder', en: 'Practice: an embedder', uz: 'Mashq: Embedder' },
+      summary: {
+        ru: 'Как слово становится вектором: PPMI, слой эмбеддингов, word2vec, GloVe, позиции и RoPE, поиск по смыслу, контрастное обучение. Каждый шаг — на рисунке, на плоскости и в 3D, полная расшифровка, «Что по чему», «Что если» и лаборатория, где word2vec обучается в браузере.',
+        en: 'How a word becomes a vector: PPMI, the embedding layer, word2vec, GloVe, positions and RoPE, search by meaning, contrastive learning. Every step in a figure, on a plane and in 3D, the full decoding, “What by what”, “What if” and a lab where word2vec is trained in the browser.',
+        uz: 'So‘z qanday vektorga aylanadi: PPMI, embedding qatlami, word2vec, GloVe, pozitsiyalar va RoPE, ma’no bo‘yicha qidiruv, kontrast o‘qitish. Har bir qadam — rasmda, tekislikda va 3D da, to‘liq ochib berish, «Nimani nima bo‘yicha», «Agar… bo‘lsa» va word2vec brauzerda o‘qitiladigan laboratoriya.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

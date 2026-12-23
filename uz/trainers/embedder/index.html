@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="uz" data-trainer="embedder">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: Embedder — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Embedding mashqi: PPMI, embedding qatlami, word2vec, GloVe, pozitsiyalar va RoPE, ma’no bo‘yicha qidiruv, kontrast o‘qitish. Masalalarni AI tuzadi, har bir son va hosilani mashq tekshiradi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/embedder/emb.js,../../../trainers/embedder/help.js,../../../trainers/embedder/steptext.js,../../../trainers/embedder/texts.js,../../../trainers/embedder/base.js,../../../trainers/embedder/sheet.js,../../../trainers/embedder/bank.js,../../../trainers/embedder/embtr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/embedder/quant.js,../../../trainers/embedder/views.js,../../../trainers/embedder/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/embedder/walk.js,../../../trainers/embedder/dep.js,../../../trainers/embedder/w2v.js,../../../trainers/embedder/lab.js,../../../trainers/embedder/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Embedder</h1>
+  <p class="dek rise">Embeddinglar mashqi — model so‘z va matnlarni aylantiradigan vektorlar. Kompyuter mushuk samolyotdan ko‘ra itga yaqinroq ekanini bilmaydi; u buni qo‘shni so‘zlardan biladi. Bu yerda hammasini qo‘lda bajarasiz: qo‘shnichilikni sanaysiz, word2vec va GloVe vektorlarini o‘qitasiz, embedding qatlamini ochib ko‘rasiz, so‘z o‘rnini sinusoidalar va RoPE burilishi bilan kodlaysiz, matnni ma’no bo‘yicha topasiz va juftlarga bir-birini tanishni o‘rgatasiz. Har bir son va hosilani mashq tekshiradi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Daraja va formatlarni tanlang. So‘rov kursning AI-ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin uni istaklar bilan to‘ldirish yoki butunlay qayta yozish mumkin. Kelgan har bir masalani mashq o‘zi yechadi: jadvallar o‘lchamini, sonlarni, aniqlanish sohalarini va AI javoblarini tekshiradi, shuning uchun xatoli masala sizga yetib kelmaydi. Pastda — «O‘z masalangiz»: o‘z so‘zlaringiz va vektorlaringizni yozing.</p>
+    <div id="em-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="em-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Qo‘lda tahlil: daftarda to‘qqizta hisob</h2>
+    <p>Har bir hisob daftarda yoziladigandek ochib berilgan: shart, sonli qadamlar, natija. Asosiy misol — word2vec ning bitta qadami: vektori $(1;\ 0{,}5)$ bo‘lgan «mushuk» so‘zi, haqiqiy qo‘shni «sut» $(0{,}5;\ 1)$ va tasodifiy so‘z «samolyot» $(1;\ -1)$. Baholar $1$ va $0{,}5$, yo‘qotish $1{,}2873$, xatolar $-0{,}2689$ va $0{,}6225$: mushuk vektori qo‘shnini tortadi, shovqinni itaradi. Hisobni almashtiring, «Orqaga» va «Keyingi» tugmalari (yoki ← →) bilan varaqlang, «Daftar uchun» ko‘rinishi faqat formulalarni qoldiradi. Shunday tahlil har bir masalada — qadamlari ostida ham bor.</p>
+    <div id="em-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: so‘z qanday vektorga aylanadi</h2>
+    <p>Embedding — $V$ satrli va $d$ ustunli $E$ jadvalining satri: so‘z raqami satrni tanlaydi. Jadvaldagi sonlar o‘ylab topilmaydi, balki o‘qitiladi va qoida bitta: qo‘shnilari o‘xshash so‘zlar o‘xshash vektorlar olishi kerak.</p>
+    <p><strong>Qo‘shnichilik va PPMI.</strong> $n_{ac}$ — $c$ so‘zi $a$ atrofidagi oynada necha marta turgani, $N_a$ va $N_c$ — satrlar yig‘indisi, $D$ — butun jadval yig‘indisi. PMI juftlik chastotasini so‘zlar mustaqil bo‘lgandagi chastota bilan solishtiradi. PPMI satri — tayyor so‘z vektori, so‘zlar o‘xshashligi esa kosinus:</p>
+    <div class="eq nonum">$$\mathrm{PMI}(a, c) = \ln\frac{n_{ac}\,D}{N_a N_c}, \qquad \mathrm{PPMI} = \max(0, \mathrm{PMI}), \qquad \cos(a, b) = \frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}.$$</div>
+    <p><strong>Embedding qatlami.</strong> To‘g‘ri o‘tish — faqat satr tanlash, gradiyentni esa faqat matnda uchragan satrlar oladi. $r$ so‘zi $n_r$ marta uchrasa, hissalari qo‘shiladi:</p>
+    <div class="eq nonum">$$e_t = E_{\text{id}_t}, \qquad h = \frac1T\sum_{t} e_t, \qquad \frac{\partial L}{\partial E_r} = \frac{n_r}{T}\,\frac{\partial L}{\partial h}.$$</div>
+    <p><strong>word2vec, skip-gram.</strong> Markazdagi so‘zning vektori $v$, haqiqiy qo‘shniniki $u_1$, shovqin so‘zlarniki $u_2, u_3, \dots$; belgi $t_1 = 1$, shovqinda $t_j = 0$. Shovqin so‘zlar chastotaning $3/4$ darajasiga proporsional ehtimollik bilan tanlanadi:</p>
+    <div class="eq nonum">$$L = -\ln\sigma(v\cdot u_1) - \sum_{j \ge 2}\ln\sigma(-v\cdot u_j), \qquad \delta_j = \sigma(v\cdot u_j) - t_j, \qquad \frac{\partial L}{\partial v} = \sum_j\delta_j u_j, \qquad \frac{\partial L}{\partial u_j} = \delta_j v.$$</div>
+    <p><strong>word2vec, CBOW.</strong> Aksincha: tushib qolgan so‘z qo‘shnilarning o‘rtacha vektori bo‘yicha topiladi. Har bir qo‘shniga gradiyentning bir xil ulushi tegadi:</p>
+    <div class="eq nonum">$$h = \frac1C\sum_{i} c_i, \qquad p = \mathrm{softmax}(U h), \qquad \delta = p - y, \qquad \frac{\partial L}{\partial c_i} = \frac1C\sum_j\delta_j u_j.$$</div>
+    <p><strong>GloVe.</strong> Skalyar ko‘paytma qo‘shnichilik soni $X$ ning logarifmiga moslanadi; $f$ vazn kam uchraydigan juftlarni kuchsizlantiradi va tez-tez uchraydiganlarga qolganlarini bosib ketishga yo‘l qo‘ymaydi:</p>
+    <div class="eq nonum">$$L = \frac12\sum_{j} f(X_j)\,e_j^2, \qquad e_j = w\cdot c_j + b + \tilde b_j - \ln X_j, \qquad f(X) = \min\bigl(1, (X/x_{\max})^{3/4}\bigr).$$</div>
+    <p><strong>Pozitsiyalar.</strong> O‘rtacha va yig‘indi so‘zlar tartibini eslamaydi, shuning uchun $m$ o‘rin alohida — turli chastotali «sinus, kosinus» juftlari bilan kodlanadi. Ikki o‘rin vektorlarining ko‘paytmasi faqat siljishga bog‘liq:</p>
+    <div class="eq nonum">$$\omega_k = B^{-2(k-1)/d}, \qquad p_{2k-1} = \sin m\omega_k, \quad p_{2k} = \cos m\omega_k, \qquad p_m\cdot p_n = \sum_{k}\cos\bigl((m - n)\,\omega_k\bigr).$$</div>
+    <p><strong>RoPE</strong> hech narsa qo‘shmaydi: u $q$ so‘rov va $k$ kalitning har bir koordinatalar juftini $m\omega_k$ burchakka buradi. Vektor uzunligi o‘zgarmaydi, $q$ va $k$ ko‘paytmasi esa faqat o‘rinlar farqiga bog‘liq.</p>
+    <p><strong>Matn vektori.</strong> So‘z vektorlari bittaga yig‘iladi: o‘rtacha, koordinatalar bo‘yicha maksimum yoki birinchi token vektori; PAD bo‘sh joylari sanalmaydi. Qidiruv — so‘rovning har bir matn bilan kosinusi. Uzunliklarga bo‘linmagan skalyar ko‘paytma shunchaki uzun vektorni birinchi qo‘yishi mumkin.</p>
+    <p><strong>Kontrast o‘qitish.</strong> $B$ ta juftdan iborat paketda $a_i$ vektor barcha $b_j$ lar orasidan o‘zining $b_i$ sini tanishi kerak. $\tau$ harorat baholarni cho‘zadi: u qancha kichik bo‘lsa, o‘xshash begona juftlar uchun jazo shuncha qattiq:</p>
+    <div class="eq nonum">$$s_{ij} = \frac{a_i\cdot b_j}{\tau}, \qquad L = -\frac1B\sum_{i}\ln\frac{e^{s_{ii}}}{\sum_j e^{s_{ij}}}, \qquad \delta_{ij} = \frac{p_{ij} - [i = j]}{B}.$$</div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Usul</th><th>Nima o‘qitiladi</th><th>Ma’lumotlar qayerdan</th><th>Qayerda ishlatiladi</th></tr></thead>
+        <tbody>
+          <tr><td>PPMI</td><td>hech narsa: faqat sanash</td><td>qo‘shnichilik jadvali</td><td>klassik matn tahlili</td></tr>
+          <tr><td>word2vec</td><td>$v$ va $u$ jadvallari</td><td>oynama-oyna</td><td>so‘z vektorlari, 2013-yil</td></tr>
+          <tr><td>GloVe</td><td>vektorlar va siljishlar</td><td>butun qo‘shnichilik jadvali</td><td>so‘z vektorlari, 2014-yil</td></tr>
+          <tr><td>Embedding qatlami</td><td>$E$ jadvali tarmoq bilan birga</td><td>tarmoqning o‘z vazifasi</td><td>til modellarining birinchi qatlami</td></tr>
+          <tr><td>Kontrast o‘qitish</td><td>vektor beradigan tarmoq</td><td>«so‘rov — javob», «rasm — izoh» juftlari</td><td>ma’no bo‘yicha qidiruv, CLIP</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Shpargalka: nimani nima bo‘yicha differensiallash</h2>
+    <p>Vektorlar gradiyent tushishi bilan o‘qitiladi, shuning uchun asosiy savol — qaysi hosilalar nolga teng emas. Qoida <a href="../../articles/what-by-what/index.html">«Nimani nima bo‘yicha differensiallash»</a> maqolasidagidek: yuqori kattalikdan pastkisiga sxemada yo‘l bo‘lishi kerak, yo‘llar hissalari qo‘shiladi.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Hosila</th><th>Nimaga teng</th><th>Nega</th></tr></thead>
+        <tbody>
+          <tr><td>$\dfrac{\partial L}{\partial s_j}$</td><td>$\delta_j$ — «javob minus belgi»</td><td>sigmoida va softmax logarifm bilan qisqaradi</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial u_j}$</td><td>$\delta_j v$</td><td>$u_j$ faqat o‘z bahosiga kiradi</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial v}$</td><td>$\sum_j\delta_j u_j$</td><td>$v$ barcha baholarga kiradi — yo‘llar qo‘shiladi</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial E_r}$, $r$ so‘zi matnda yo‘q</td><td>$0$</td><td>yo‘qotishga yo‘l yo‘q</td></tr>
+          <tr><td>$\dfrac{\partial u_1}{\partial v}$</td><td>$0$</td><td>ikkalasi ham parametr, biri ikkinchisi orqali hisoblanmaydi</td></tr>
+          <tr><td>kontrast o‘qitishda $\dfrac{\partial L}{\partial b_j}$</td><td>$\frac1\tau\sum_i\delta_{ij} a_i$</td><td>$b_j$ ustunda qatnashadi: o‘z jufti uchun javob, begonalar uchun shovqin</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>O‘qitiladigan har bir masala qadamlari ostida «Nimani nima bo‘yicha» bloki bor: yuqori va pastki kattaliklarni tanlang — yo‘l, ko‘paytuvchilar va kichik siljish bilan tekshiruvni ko‘rasiz. «Agar… bo‘lsa» bloki boshqa tomonni ko‘rsatadi: bitta sonni siljiting va natijani oldin va keyin solishtiring.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javob qanday kiritiladi</h2>
+    <p><strong>Sonlar</strong> kalkulyatordagidek kiritiladi: <code>20</code>, <code>-1,5</code>, kasr <code>5/12</code>, <code>ln(0,2)</code>, <code>sqrt(5)</code>, <code>sigma(0,5)</code>. Javob aniq yoki yozilgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda mashq yaxlitlangan qiymatingizdan hisoblangan sonni ham qabul qiladi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustidagi «Javob uchun nomlar» satrida ko‘rinadi. Skip-gram da <code>v1</code> — markazdagi so‘zning birinchi koordinatasi, <code>u2_1</code> — ikkinchi vektorning birinchi koordinatasi, <code>s1</code> — baho, <code>p1</code> — uning sigmoidasi, <code>d1</code> — $\delta_1$ xato, <code>gv1</code> — gradiyent koordinatasi. O‘qitish qadamidan keyin nomga <code>n1</code> qo‘shiladi: <code>v1n1</code>. Embedding jadvalida <code>E3_2</code> — uchinchi satrning ikkinchi koordinatasi. <code>v1*u1_1 + v2*u1_2</code> yoki <code>v1 - eta*gv1</code> deb yozing — mashq sonlarni qo‘yadi, o‘rniga qo‘yishni ko‘rsatadi va natijani tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Mashq qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Sakkizta format:</strong> qo‘shnichilik va PPMI, embedding qatlami, shovqin so‘zli skip-gram, CBOW, GloVe, pozitsiyalar (sinusoidalar va RoPE), matn vektori va qidiruv, kontrast o‘qitish. Har biri — birinchi qadamdan tekshirsa bo‘ladigan natijagacha.</li>
+      <li><strong>Rasm</strong> — har qadamdagi vektorlar jadvallari, baholar va gradiyentlar. «Tekislik» ko‘rinishi vektorlarni strelkalar bilan va o‘qitish ularni qayerga surishini ko‘rsatadi; pozitsiyalarda «ko‘paytma — siljish» egri chizig‘i bor. Rasmda faqat siz hisoblaganlar bor, qolgani — «?».</li>
+      <li><strong>3D model:</strong> jadval ustunchalari yoki fazodagi vektorlar. Aylantiring, yaqinlashtiring, qadamlarni varaqlang, istalgan sonni bosing.</li>
+      <li><strong>Istalgan kattalik bosiladi:</strong> bu nima, qayerdan kelgan, nimadan tuzilgan va qayerda ishlatiladi. Formulalar ichidagi kattaliklar ham ochiladi — berilgan sonlargacha.</li>
+      <li><strong>Qadamma-qadam tahlil va to‘liq ochib berish</strong> — har bir masala qadamlari ostida. Yechilmagan qadamlar bandlari yopiq: ochish mumkin, lekin qadam ko‘rib olingan hisoblanadi. Har bir satrda — «Batafsil»: hisoblar va «Matematik asos» tushunchalari: kosinus, PMI, sigmoida, jadval gradiyenti, harorat, burilish va boshqalar.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni mashq hisoblaydi.</strong> «O‘z masalangiz» — so‘z va vektorlar sizniki, tekshiruv o‘sha; tayyor misollar va tasodifiy sonlar bor.</li>
+      <li><strong>Odatiy xatolar taniladi:</strong> qo‘shni belgisi unutilgan, shovqin ishorasi teskari olingan, so‘zlar soniga noto‘g‘ri bo‘lingan, takrorlangan so‘z unutilgan, uzunlikka bo‘linmagan, satr ustun bilan adashtirilgan. Maslahatlar umumiydan aniqqa boradi, har bir maydonda — yordam, ustozga savol va shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi bilan. Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI-serversiz</strong> uch darajadagi 22 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi.</li>
+      <li><strong>Embedder testi</strong> sahifa oxirida — laboratoriya: word2vec to‘g‘ridan-to‘g‘ri brauzerda, o‘quv matnida yoki sizning matningizda o‘qitiladi.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+
+  <section id="embedder-test">
+    <h2>Embedder testi: ko‘z o‘ngingizda o‘qitilgan vektorlar</h2>
+    <p>O‘sha skip-gram, faqat butun matnda. Laboratoriyada besh qism bor. <strong>Matnda o‘qitish</strong> — vektor uzunligi va oynani tanlang, yo‘qotish kamayishini kuzating va xaritada so‘z guruhlarini toping. <strong>Qo‘shnilar va analogiyalar</strong> — kosinus skalyar ko‘paytmaga qarshi va so‘zlar arifmetikasi. <strong>Ma’no bo‘yicha qidiruv</strong> — umumiy so‘zi yo‘q so‘rov va matnlar. <strong>O‘lcham</strong> — uzun vektor nima beradi va qancha xotira oladi. <strong>Pozitsiyalar</strong> — sinusoidalar xaritasi va ko‘paytma faqat siljishga bog‘liqligini tekshirish.</p>
+    <p>Barcha hisoblar brauzerda bajariladi, matn hech qayerga yuborilmaydi. O‘quv matni o‘xshash so‘zlarning qo‘shnilari o‘xshash bo‘ladigan qilib tuzilgan, shuning uchun bir necha ming so‘z yetadi. Haqiqiy vektorlar milliardlab so‘zlarda o‘qitiladi va u yerda natijalar bunchalik tekis emas. Masala kartochkasidagi «Embedder testi» tugmasi uning mavzusidagi qismni ochadi.</p>
+    <div id="em-test"></div>
+  </section>
+</main>
+</body>
+</html>
