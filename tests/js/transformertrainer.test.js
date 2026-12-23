@@ -596,3 +596,46 @@ test('страницы и программа курса на трёх языка
   assert.equal(conf.store, 'transformer-trainer');
   assert.equal(conf.host, 'tf');
 });
+
+test('формулы: у буквы не бывает двух верхних индексов (RMSNorm после обновления), в том числе у блоков из «Своего блока»', (t) => {
+  const C = MC.transformerCustom;
+  const rnd = Math.random;
+  let z = 12345;
+  Math.random = () => (z = (z * 16807) % 2147483647) / 2147483647; // повторяемые «случайные» числа блоков
+  t.after(() => { Math.random = rnd; });
+  const own = Object.keys(C.ARCH).map((k) => {
+    const s = C.shape(clone(C.ARCH[k]));
+    assert.ok(C.randomGood(s, 'ru'), k);
+    return C.problemOf(s, 'ru').problem;
+  });
+  const rms = C.shape(Object.assign(clone(C.ARCH.gpt || C.ARCH[Object.keys(C.ARCH)[2]]), { norm: 'rms', steps: 1 }));
+  assert.ok(C.randomGood(rms, 'ru'));
+  for (const p of G.bankProblems('ru').concat(own, C.problemOf(rms, 'ru').problem)) {
+    const tex = JSON.stringify(A.sheet(p, 'ru', 0, G.KIT)) + G.plan(p, 'guided', 'ru').map((s) => G.hints(p, s.key, 'ru', 'guided').join(' ')).join(' ');
+    // x^{(1)}_{2}^{2} — KaTeX такую формулу не строит
+    const bad = tex.match(/\^\{[^{}]*\}(_\{[^{}]*\}|_\w)?\^.{0,10}/);
+    assert.equal(bad, null, (p.key || p.title) + ': ' + (bad && bad[0]));
+  }
+});
+
+test('ответ: верное маленькое число, округлённое до одной значащей цифры, — просьба записать точнее, а не ошибка', () => {
+  for (const L of LANGS) {
+    const p = fresh(G.bankProblems(L).find((q) => q.key === 'tf-first'));
+    solveAll(p, 'guided', L, (f) => G.answerText(p, f, L));
+    const step = G.plan(p, 'guided', L).find((s) => s.key === 'loss_1');
+    const f = step.fields.find((x) => x.key === 'L_1');
+    const go = (src) => G.check(p, 'loss_1', Object.assign({}, p.st.in, { L_1: src }), L, 'guided', p.st).fields.L_1.status;
+    assert.ok(f.value > 0.00025 && f.value < 0.0003);
+    assert.equal(go('0.0003'), 'coarse');
+    assert.equal(go('0.00027'), 'approx');
+    assert.equal(go('0.0004'), 'wrong');
+    assert.equal(go('-0.0003'), 'wrong');
+  }
+  assert.equal(G.KIT.sqTex(G.KIT.pn(-2e-5, 'ru')), '(-2\\cdot 10^{-5})^{2}');
+  assert.equal(G.KIT.sqTex(G.KIT.pn(2e-5, 'ru')), '(2\\cdot 10^{-5})^{2}');
+  assert.equal(G.KIT.ntex(-1.1e-16, 'ru'), '0');
+  // в контрольной такой ответ засчитывается: совета там не видно
+  const p = fresh(G.bankProblems('ru').find((q) => q.key === 'tf-first'));
+  for (const s of G.plan(p, 'guided', 'ru')) for (const f of s.fields) p.st.in[f.key] = f.key === 'L_1' ? '0,0003' : G.answerText(p, f, 'ru');
+  assert.equal(G.gradeExam([p], 'ru').right, 1);
+});

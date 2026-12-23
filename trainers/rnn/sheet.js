@@ -37,7 +37,7 @@
       vanish: (r) => 'The length of the error compared with the next step: ' + r + '. This is how the gradient fades (or grows) on its way into the past.',
       gU: R`The gradient of the input weights: $\frac{\partial L}{\partial U} = \sum_t\delta_t x_t^{\mathsf T}$`, gW: R`The gradient of the memory weights: $\frac{\partial L}{\partial W} = \sum_t\delta_t h_{t-1}^{\mathsf T}$`, gb: R`The gradient of the bias: $\frac{\partial L}{\partial b} = \sum_t\delta_t$`, contrib: (t) => 'the contribution of step $t = ' + t + '$',
       clip: 'Gradient clipping by norm', cut: R`The norm exceeds the threshold: all gradients are multiplied by $\kappa$, the direction does not change.`, noCut: 'The norm does not exceed the threshold: the gradients stay as they are.',
-      updV: 'The output layer', updC: 'The cell: $U$, $W$, $b$', re: 'The same forward pass with the new parameters (no rounding)', cmp: 'What changed', down: (k) => 'the loss went down ' + k + ' times', up: R`the loss went up: the step $\eta$ is too big`,
+      updV: 'The output layer', updC: 'The cell: $U$, $W$, $b$', re: 'The same forward pass with the new parameters (no rounding)', cmp: 'What changed', down: (k) => 'the loss became ' + k + ' times smaller', up: R`the loss went up: the step $\eta$ is too big`,
     },
     uz: {
       A: 'To‘g‘ri o‘tish: ketma-ketlik bo‘ylab chapdan o‘ngga', B: 'Xatolik: to‘g‘ri o‘tish tugadi', C: 'Vaqt bo‘ylab teskari o‘tish: o‘ngdan chapga', D: (e) => 'Yangilash: barcha parametrlar birdaniga, $\\eta = ' + e + '$', E: 'Tekshiruv: xuddi shu ketma-ketlikda yangi parametrlar',
@@ -149,7 +149,7 @@
       if (s.loss === 'mse') {
         const ev = yh.map((v, i) => v - y[i]);
         lines.push(m(N.yhV(t, n) + ' - ' + N.yV(t) + ' = ' + V(yh) + ' - ' + V(y, 4, true) + ' = ' + V(ev)));
-        const sq = ev.map((v) => pn(v) + '^{2}').join(' + ');
+        const sq = ev.map((v) => K.sqTex(pn(v))).join(' + ');
         lines.push(mo(m(lhs + ' = \\tfrac12' + (d.nO > 1 ? '\\bigl(' + sq + '\\bigr)' : '\\cdot ' + sq) + ' = ' + nt(Lt, 5), ['mse']), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(y[i]) + ')^{2} = ' + nt((v - y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, y[i], 5) }))));
       } else if (s.loss === 'bce') {
         const tm = yh.map((a, i) => (y[i] ? nt(y[i]) + '\\ln ' + nt(a) : '') + (1 - y[i] ? (y[i] ? ' + ' : '') + nt(1 - y[i]) + '\\ln(1 - ' + nt(a) + ')' : '')).join(' + ');
@@ -217,7 +217,7 @@
       const all = [].concat(...bw.gU, ...bw.gW, bw.gb, ...bw.gV, bw.gc);
       const sq = all.reduce((q, g) => q + g * g, 0);
       cI.push(item(X.clip, ['cl_' + n], [
-        m(N.gnT(n) + ' = \\sqrt{' + all.map((g) => pn(g) + '^{2}').join(' + ') + '}', ['norm', 'clipping']), m('= \\sqrt{' + nt(sq) + '} = ' + nt(bw.norm)),
+        m(N.gnT(n) + ' = \\sqrt{' + all.map((g) => K.sqTex(pn(g))).join(' + ') + '}', ['norm', 'clipping']), m('= \\sqrt{' + nt(sq) + '} = ' + nt(bw.norm)),
         m(N.kcT(n) + ' = \\min\\Bigl(1,\\ \\frac{' + nt(s.clip) + '}{' + nt(bw.norm) + '}\\Bigr) = ' + nt(bw.kap), ['clipping']), txt(bw.kap < 1 ? X.cut : X.noCut),
       ], { phase: 'bw', stage: 'p' }));
     }

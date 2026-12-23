@@ -1320,7 +1320,7 @@
       dz: 'Through the activation: $\\Delta = \\frac{\\partial L}{\\partial A}\\odot\\varphi\'(Z)$', gk: (f, F) => 'The kernel gradient' + (F > 1 ? ' of filter ' + f : '') + ': $\\frac{\\partial L}{\\partial K} = X \\star \\Delta$ — a sum over all windows',
       gkCell: 'over the windows: the window’s $\\delta$ × the pixel under this element', gb: (f, F) => 'The bias gradient' + (F > 1 ? ' of filter ' + f : '') + ': the sum of the map $\\Delta$',
       gx: 'The input gradient: a full convolution of $\\Delta$ with the flipped kernel', upd: 'The output layer: $\\theta \\leftarrow \\theta + (-\\eta\\,\\frac{\\partial L}{\\partial \\theta})$', updK: (f, F) => 'The kernel and the bias' + (F > 1 ? ' of filter ' + f : ''),
-      re: 'A forward pass again with the new parameters (no rounding)', cmp: 'What changed', lossDown: (k) => 'the loss went down ' + k + ' times', lossUp: 'the loss went up: the step $\\eta$ is too big',
+      re: 'A forward pass again with the new parameters (no rounding)', cmp: 'What changed', lossDown: (k) => 'the loss became ' + k + ' times smaller', lossUp: 'the loss went up: the step $\\eta$ is too big',
       padNote: 'zeros at the edges are the padding: the window may go over the edge of the picture', shared: 'The same kernel in every window: these are the shared weights of a convolutional layer.',
     },
     uz: {
@@ -1487,7 +1487,7 @@
     if (s.loss === 'mse') {
       const ev = yh.map((v, i) => v - s.y[i]);
       bItems.push(item(X.err(ylab), [lk], [m(yhV + ' - ' + yV + ' = ' + vec(yh) + ' - ' + vec(s.y) + ' = ' + vec(ev))], { phase: 'fw', stage: 'L' }));
-      const sq = ev.map((v) => pn(v) + '^{2}').join(' + ');
+      const sq = ev.map((v) => K.sqTex(pn(v))).join(' + ');
       bItems.push(item(X.loss, [lk], [mo(m(N.LT(t) + ' = \\tfrac12' + (nO > 1 ? '\\bigl(' + sq + '\\bigr)' : '\\cdot ' + sq) + ' = ' + nt(r.L, 5), ['mse']), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(s.y[i]) + ')^{2} = ' + nt((v - s.y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, s.y[i], 5) })))], { phase: 'fw', stage: 'L' }));
     } else if (s.loss === 'bce') {
       const terms = yh.map((a, i) => (s.y[i] ? nt(s.y[i]) + '\\ln ' + nt(a) : '') + (1 - s.y[i] ? (s.y[i] ? ' + ' : '') + nt(1 - s.y[i]) + '\\ln(1 - ' + nt(a) + ')' : '')).join(' + ');

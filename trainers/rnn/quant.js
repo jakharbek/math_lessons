@@ -753,7 +753,7 @@
       out.concepts.push('norm', 'clipping');
       if (T === 'gn') {
         out.value = nt(bw.norm);
-        out.from.push(me + ' = \\sqrt{' + ps.map((x) => pn(M.bar[x.id]) + '^{2}').join(' + ') + '} = ' + nt(bw.norm));
+        out.from.push(me + ' = \\sqrt{' + ps.map((x) => K.sqTex(pn(M.bar[x.id]))).join(' + ') + '} = ' + nt(bw.norm));
         out.parts = ps.map((x) => gk(x.id));
         out.used.push(at('kc', n));
       } else {

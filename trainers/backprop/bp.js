@@ -58,6 +58,8 @@
   }
   function sci(x) {
     const a = Math.abs(x);
+    // шум вычислений (1,1·10⁻¹⁶ вместо нуля) показываем нулём
+    if (a < 1e-14) return null;
     if (!(a >= 1e6 || (a > 0 && a < 1e-4 && Number(x.toFixed(4)) === 0))) return null;
     const e = Math.floor(Math.log10(a));
     const m = Number((x / Math.pow(10, e)).toFixed(3));
@@ -75,7 +77,9 @@
     const fix = (s) => s.replace('.', lang === 'en' ? '.' : '{,}');
     return sc ? fix(String(sc.m)) + '\\cdot 10^{' + sc.e + '}' : fix(plain(x, d));
   };
-  const pn = (x, lang, d = 5) => (x < 0 && Number.isFinite(x) ? '(' + ntex(x, lang, d) + ')' : ntex(x, lang, d));
+  const pn = (x, lang, d = 5) => (x <= -1e-14 && Number.isFinite(x) ? '(' + ntex(x, lang, d) + ')' : ntex(x, lang, d));
+  /** Квадрат записанного числа: у отрицательных и у 1,2·10⁻⁵ основание — в скобках (10^{-5}^{2} KaTeX не строит). */
+  const sqTex = (base) => (/10\^/.test(base) && base[0] !== '(' ? '(' + base + ')' : base) + '^{2}';
   const finite = (x) => typeof x === 'number' && Number.isFinite(x);
   const sep = (lang) => (lang === 'en' ? ',\\ ' : ';\\ ');
   const vtex = (v, lang, d = 4) => '\\begin{pmatrix}' + v.map((a) => ntex(a, lang, d)).join(' \\\\ ') + '\\end{pmatrix}';
@@ -209,7 +213,7 @@
       verdicts: { ok: 'градиент коллеги верен (расхождение — погрешность разности)', bug: 'в обратном проходе коллеги ошибка' },
       causes: { none: 'ошибки нет', sign: 'перепутан знак', path: 'на развилке вклады не сложены (= вместо +=)', local: 'пропущена местная производная нелинейного узла' },
       yes: 'да', no: 'нет',
-      ok: 'Верно.', approx: (v) => 'Верно с точностью до округления; точно: ' + v + '.', carried: 'Верно для ваших округлённых чисел выше.',
+      ok: 'Верно.', approx: (v) => 'Верно с точностью до округления; точно: ' + v + '.', carried: 'Верно для ваших округлённых чисел выше.', coarse: 'Округлено слишком грубо: число маленькое, и осталось меньше двух значащих цифр. Запишите точнее — например, 0,0042, а не 0,004.',
       wrong: 'Неверно.', empty: 'Впишите ответ.', needNum: 'Нужно число: например, 0,25, −3, 1/6 или sigma(1).',
       relOk: 'Верно: расхождение того же порядка, что погрешность центральной разности.',
       // шаги
@@ -247,7 +251,7 @@
       verdicts: { ok: 'the colleague’s gradient is correct (the gap is the error of the difference)', bug: 'the colleague’s backward pass has a bug' },
       causes: { none: 'no bug', sign: 'the sign is flipped', path: 'contributions at a fork are not added (= instead of +=)', local: 'the local derivative of a nonlinear node is missing' },
       yes: 'yes', no: 'no',
-      ok: 'Correct.', approx: (v) => 'Correct up to rounding; exactly: ' + v + '.', carried: 'Correct for your rounded numbers above.',
+      ok: 'Correct.', approx: (v) => 'Correct up to rounding; exactly: ' + v + '.', carried: 'Correct for your rounded numbers above.', coarse: 'Rounded too coarsely: the number is small, and fewer than two significant digits are left. Write it more precisely — for example, 0.0042 rather than 0.004.',
       wrong: 'Not correct.', empty: 'Enter an answer.', needNum: 'A number is needed: for example 0.25, −3, 1/6 or sigma(1).',
       relOk: 'Correct: the gap is of the same order as the error of the central difference.',
       st: {
@@ -284,7 +288,7 @@
       verdicts: { ok: 'hamkasb gradiyenti to‘g‘ri (farq — ayirma xatoligi)', bug: 'hamkasbning teskari o‘tishida xato bor' },
       causes: { none: 'xato yo‘q', sign: 'ishora adashtirilgan', path: 'tarmoqlanishda hissalar qo‘shilmagan (+= o‘rniga =)', local: 'chiziqli bo‘lmagan tugunning mahalliy hosilasi tushib qolgan' },
       yes: 'ha', no: 'yo‘q',
-      ok: 'To‘g‘ri.', approx: (v) => 'Yaxlitlash aniqligida to‘g‘ri; aniq qiymat: ' + v + '.', carried: 'Yuqoridagi yaxlitlangan sonlaringiz uchun to‘g‘ri.',
+      ok: 'To‘g‘ri.', approx: (v) => 'Yaxlitlash aniqligida to‘g‘ri; aniq qiymat: ' + v + '.', carried: 'Yuqoridagi yaxlitlangan sonlaringiz uchun to‘g‘ri.', coarse: 'Juda qo‘pol yaxlitlangan: son kichik, unda ikkitadan kam qiymatli raqam qolgan. Aniqroq yozing — masalan, 0,004 emas, 0,0042.',
       wrong: 'Noto‘g‘ri.', empty: 'Javobni yozing.', needNum: 'Son kerak: masalan, 0,25, −3, 1/6 yoki sigma(1).',
       relOk: 'To‘g‘ri: farq markaziy ayirma xatoligi bilan bir tartibda.',
       st: {
@@ -876,6 +880,11 @@
     if (dec >= 0 && sig >= 2 && Math.abs(x - y) <= 0.5 * Math.pow(10, -dec) + 1e-12) return 'approx';
     return false;
   }
+  /** Верно посчитано, но округлено до одной значащей цифры или до нуля (0,00027 → «0,0003»): просим записать точнее, а не «Неверно». */
+  function coarse(x, y, src) {
+    const dec = decimals(src);
+    return finite(x) && finite(y) && y !== 0 && dec >= 2 && Math.abs(x) < 10 * Math.pow(10, -dec) && Math.abs(x - y) <= 0.5 * Math.pow(10, -dec) + 1e-12;
+  }
   /** Ввод ученика: запятая — десятичный знак; «·», «×» — умножение; «−» — минус. */
   const norm = (src) => String(src == null ? '' : src).trim().replace(/(\d),(\d)/g, '$1.$2').replace(/[·×]/g, '*').replace(/−/g, '-');
 
@@ -1310,7 +1319,7 @@
 
   /**
    * Проверить ответы шага: inputs — {fieldKey: строка}. {ok, fields: {key: {status, msg, exact?}}};
-   * status: correct | approx | wrong | empty | parse. st — ход задачи (для чисел ученика из прошлых шагов).
+   * status: correct | approx | coarse (верно, но округлено слишком грубо; ошибкой не считается) | wrong | empty | parse. st — ход задачи (для чисел ученика из прошлых шагов).
    */
   function check(p, stepKey, inputs, lang = 'ru', mode = 'guided', st = null) {
     const L = S(lang);
@@ -1377,6 +1386,10 @@
       }
       if (finite(alt) && near(x, alt, src)) {
         res[f.key] = { status: 'approx', msg: L.carried, exact: f.value, carried: true };
+        continue;
+      }
+      if (coarse(x, f.value, src) || (finite(alt) && coarse(x, alt, src))) {
+        res[f.key] = { status: 'coarse', msg: L.coarse, exact: f.value };
         continue;
       }
       res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code: whyKey(p, f, x, src) };
@@ -2563,7 +2576,8 @@
         s.fields.forEach((f) => (vals[f.key] = given[f.key] || ''));
         const r = check(p, s.key, vals, lang, m, st);
         steps++;
-        if (r.ok) {
+        // в контрольной совета «запишите точнее» не видно, поэтому слишком грубое, но верное округление засчитывается
+        if (s.fields.every((f) => r.fields[f.key] && ['correct', 'approx', 'coarse'].includes(r.fields[f.key].status))) {
           stepsOk++;
           st.ok[s.key] = 1;
           marks[s.key] = 1;
@@ -2579,7 +2593,7 @@
               cats[c] = (cats[c] || 0) + 1;
             }
             // в поле — эталон, ответ ученика сохранён в st.exam
-            if (!r.fields[f.key] || !['correct', 'approx'].includes(r.fields[f.key].status)) st.in[f.key] = answerText(p, f, lang);
+            if (!r.fields[f.key] || !['correct', 'approx', 'coarse'].includes(r.fields[f.key].status)) st.in[f.key] = answerText(p, f, lang);
           }
         }
       }
@@ -2749,7 +2763,7 @@
   }
 
   /* -------------------- плагины-архитектуры: тексты и помощники ядра -------------------- */
-  const KIT = { Q, giv, num, ntex, pn, plain, vtex, mtex, finite, sig, ACTDEF, S, near, pickL, clip, nums, obj, arr, str, nm };
+  const KIT = { Q, giv, num, ntex, pn, sqTex, plain, vtex, mtex, finite, sig, ACTDEF, S, near, pickL, clip, nums, obj, arr, str, nm };
   /** Дополнить таблицу текстов: по языкам (ru/en/uz) — вглубь на один уровень объектов, иначе — по ключам. */
   const mergeInto = (dst, src) => {
     if (!dst || !src) return;
@@ -2775,7 +2789,7 @@
 
   const pure = {
     ID, KINDS, MODES, CAUSES, ACTS, GRAPH_OPS, STR, WRONG, NUDGE, HINT, INTRO, EXPL, HOWTO, FHELP, VERR, SYSTEM, SCHEMA, REQ, TX, CTXS, DEFAULT_ORDER, OPDEF, ACTDEF,
-    num, ntex, plain, near, decimals, norm, exprOf, texOf, graphRun, neuronRun, layerRun, mlpRun, buggyAdj,
+    num, ntex, plain, near, coarse, decimals, norm, exprOf, texOf, graphRun, neuronRun, layerRun, mlpRun, buggyAdj,
     data, plan, hasModes, moreOf, moreMax, hasMore, canMore, updatesOf, lastMoreKeys, moreNote,
     context, evalField, evalTex, evalMessage, carried, check, whyWrong, nudge, answerText,
     statement, stepIntro, hints, explain, howto, exprFor, fieldHelp,

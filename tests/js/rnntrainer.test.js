@@ -500,7 +500,7 @@ test('обозначения: векторы полужирные, при раз
     for (const p of G.bankProblems(L)) {
       G.stOf(p);
       const d = A.dims(p.rnn);
-      const K = { ntex: (v, l, q) => G.num(v, l, q), pn: (v, l, q) => G.num(v, l, q) };
+      const K = { ntex: (v, l, q) => G.num(v, l, q), pn: (v, l, q) => G.num(v, l, q), sqTex: G.KIT.sqTex };
       const texts = [A.statement(p, L, K).formula.replace(/^|$/g, '$')].concat(A.howto(p, L).items);
       for (const s of G.plan(p, 'guided', L)) {
         const intro = G.stepIntro(p, s, L);

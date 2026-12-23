@@ -238,7 +238,8 @@
       }
       const dev = (g, x) => g[x] - (ln ? g[mu] : 0);
       const devS = (x) => (ln ? '(' + E(x) + ' - ' + E(mu) + ')' : E(x));
-      const devT = (x) => (ln ? '(' + X(x) + ' - ' + X(mu) + ')' : X(x));
+      // у величины уже есть верхний индекс (номер шага, штрих) — квадрат только через скобки
+      const devT = (x) => (ln ? '(' + X(x) + ' - ' + X(mu) + ')' : /[\^']/.test(X(x)) ? '(' + X(x) + ')' : X(x));
       const sT = nSd(t, it)[1];
       const sE = nSd(t, it)[0];
       mid(sd, roles[1], nSd(t, it), xs.map((x) => [x, (g) => dev(g, x) / (D * g[sd]), R`\frac{` + (ln ? X(x) + ' - ' + X(mu) : X(x)) + '}{' + D + R`\,` + sT + '}', devS(x) + '/(' + D + '*' + sE + ')'])

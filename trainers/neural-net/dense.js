@@ -771,7 +771,7 @@
       dOut: (Ln) => 'Output error $\\boldsymbol\\delta^{[' + Ln + ']} = \\frac{\\partial L}{\\partial \\mathbf z^{[' + Ln + ']}}$', dOutWhy: { id: 'linear output and squared loss: $\\varphi\' = 1$, what remains is $\\hat{\\mathbf y} - \\mathbf y$', bce: 'sigmoid and cross-entropy: $\\frac{\\partial L}{\\partial \\hat y}\\,\\sigma\'(z) = \\frac{\\hat y - y}{\\hat y(1 - \\hat y)}\\cdot\\hat y(1 - \\hat y) = \\hat y - y$', ce: 'softmax and cross-entropy: $\\frac{\\partial L}{\\partial z_k} = \\sum_i \\frac{\\partial L}{\\partial \\hat y_i}\\frac{\\partial \\hat y_i}{\\partial z_k} = \\hat y_k - y_k$', gen: 'the chain rule: the derivative of the loss with respect to the output, times the derivative of the activation elementwise' },
       grad: (l) => 'Gradients of layer ' + l + ': error $\\boldsymbol\\delta^{[' + l + ']}$ × layer input $\\mathbf a^{[' + (l - 1) + ']}$', delta: (l) => 'Error of layer ' + l + ': $\\boldsymbol\\delta^{[' + (l + 1) + ']}$ goes back through the old $W^{[' + (l + 1) + ']}$', phi: (l) => 'Derivative of the activation of layer ' + l,
       upd: (l) => 'Layer ' + l + ': $\\theta \\leftarrow \\theta + (-\\eta\\,\\frac{\\partial L}{\\partial \\theta})$', updE: (l) => 'Layer ' + l + ' elementwise',
-      re: 'Forward pass again with the new weights (unrounded)', cmp: 'What changed', lossDown: (k) => 'the loss went down ' + k + ' times', lossUp: 'the loss went up: the step $\\eta$ is too big',
+      re: 'Forward pass again with the new weights (unrounded)', cmp: 'What changed', lossDown: (k) => 'the loss became ' + k + ' times smaller', lossUp: 'the loss went up: the step $\\eta$ is too big',
     },
     uz: {
       A: 'To‘g‘ri o‘tish (forward pass)', B: 'Xatolik: to‘g‘ri o‘tish tugadi', C: 'Teskari o‘tish (backpropagation)', D: (eta) => 'Yangilash: barcha parametrlar birdaniga, $\\eta = ' + eta + '$', E: 'Tekshiruv: yangi vaznlar shu namunada',
@@ -891,7 +891,7 @@
     if (s.loss === 'mse') {
       const ev = yh.map((v, i) => v - s.y[i]);
       bItems.push(item(X.err(ylab), [lk], [m(yhV + ' - ' + yV + ' = ' + vec(yh) + ' - ' + vec(s.y) + ' = ' + vec(ev))], { phase: 'fw', layer: Ln }));
-      const sq = ev.map((v) => pn(v) + '^{2}').join(' + ');
+      const sq = ev.map((v) => K.sqTex(pn(v))).join(' + ');
       const head = nL > 1 ? '\\tfrac12\\sum_i(\\hat y_i - y_i)^{2} = \\tfrac12\\bigl(' + sq + '\\bigr)' : '\\tfrac12(\\hat y - y)^{2} = \\tfrac12\\cdot ' + sq;
       bItems.push(item(X.loss, [lk], [
         mo(m(N.LT(t) + ' = ' + head + ' = \\tfrac12\\cdot ' + nt(seq(ev.map((v) => v * v))) + ' = ' + nt(r.L, 5)), () => yh.map((v, i) => ({ tex: '\\tfrac12(' + nt(v) + ' - ' + pn(s.y[i]) + ')^{2} = ' + nt((v - s.y[i]) ** 2 / 2, 5), c: ['mse'], more: XP.mse(v, s.y[i], 5) })).concat(nL > 1 ? [{ tex: '\\tfrac12\\bigl(' + XP.plus(ev.map((v) => v * v)) + '\\bigr) = ' + nt(r.L, 5), c: ['sum', 'mse'] }] : [])),
@@ -923,7 +923,7 @@
       yh.forEach((av, i) => {
         const zi = N.zT(Ln, i + 1, t);
         const zv = r.fw.z[Ln][i];
-        const ph = A === 'sig' ? "\\sigma'(" + zi + ') = \\hat y(1 - \\hat y) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ')' : A === 'tanh' ? "\\tanh'(" + zi + ') = 1 - \\hat y^{2} = 1 - ' + pn(av) + '^{2}' : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,]';
+        const ph = A === 'sig' ? "\\sigma'(" + zi + ') = \\hat y(1 - \\hat y) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ')' : A === 'tanh' ? "\\tanh'(" + zi + ') = 1 - \\hat y^{2} = 1 - ' + K.sqTex(pn(av)) : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,]';
         dl.push(mo(e(ph + ' = ' + nt(bw.phi[Ln][i])), () => XP.dact(A, zv, av, bw.phi[Ln][i])));
         dl.push(mo(e(N.dT(Ln, i + 1, t) + ' = (' + N.yh(i + 1, t) + ' - ' + N.yT(i + 1) + ")\\cdot\\varphi'(" + zi + ') = (' + nt(av) + ' - ' + pn(s.y[i]) + ')\\cdot ' + pn(bw.phi[Ln][i]) + ' = ' + nt(dL[i])), () => [XP.prod(av - s.y[i], bw.phi[Ln][i])]));
       });
@@ -960,7 +960,7 @@
         r.fw.z[k].forEach((zv, j) => {
           const av = r.fw.a[k][j];
           const zi = N.zT(k, j + 1, t);
-          const tx = Ak === 'sig' ? "\\sigma'(" + zi + ') = a(1 - a) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ') = ' + nt(bw.phi[k][j]) : Ak === 'tanh' ? "\\tanh'(" + zi + ') = 1 - a^{2} = 1 - ' + pn(av) + '^{2} = ' + nt(bw.phi[k][j]) : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,] = ' + nt(bw.phi[k][j]);
+          const tx = Ak === 'sig' ? "\\sigma'(" + zi + ') = a(1 - a) = ' + nt(av) + '\\cdot(1 - ' + nt(av) + ') = ' + nt(bw.phi[k][j]) : Ak === 'tanh' ? "\\tanh'(" + zi + ') = 1 - a^{2} = 1 - ' + K.sqTex(pn(av)) + ' = ' + nt(bw.phi[k][j]) : "\\operatorname{ReLU}'(" + zi + ') = [\\,' + nt(zv) + ' > 0\\,] = ' + nt(bw.phi[k][j]);
           lines.push(mo(e(tx), () => XP.dact(Ak, zv, av, bw.phi[k][j])));
         });
       }
