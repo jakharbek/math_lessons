@@ -2531,7 +2531,7 @@ html.mc-calc-open { overflow: hidden; }
 /* ================= тренажёр «Нейронная сеть» (trainers/neural-net): рисунок сети, полная расшифровка, своя сеть ================= */
 @media (min-width: 1240px) {
   html[data-trainer="neural-net"] main.trainer > #solve,
-  html[data-trainer="transformer"] main.trainer > #solve, html[data-trainer="tokenizer"] main.trainer > #solve, html[data-trainer="embedder"] main.trainer > #solve, html[data-trainer="rnn"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
+  html[data-trainer="transformer"] main.trainer > #solve, html[data-trainer="tokenizer"] main.trainer > #solve, html[data-trainer="embedder"] main.trainer > #solve, html[data-trainer="loss"] main.trainer > :is(#solve, #growth, #loss-test), html[data-trainer="rnn"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
 }
 .nn-fig { margin: 0; }
 .nn-fig-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -4097,3 +4097,92 @@ main.lesson .em-nl li { display: grid; grid-template-columns: minmax(5.5em, 8em)
   main.lesson .em-nl li { grid-template-columns: minmax(5em, 6.5em) minmax(24px, 1fr) 3.2em; }
   .em-nl small { display: none; }
 }
+
+/* ---------- Тренажёр «Функции потерь» (trainers/loss): кривая со сторонами роста и шага, раздел «Куда растёт loss», лаборатория ---------- */
+.ls-plane { overflow: visible; }
+.ls-plane.drag { cursor: ew-resize; touch-action: pan-y; }
+.ls-plane .ls-tan { stroke: var(--fg3); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.ls-plane .ls-up, .ls-plane .ls-dn { fill: none; stroke-width: 5; stroke-linecap: round; opacity: .75; }
+.ls-plane .ls-up, .ls-plane .ls-ar.up { stroke: var(--warm); }
+.ls-plane .ls-dn, .ls-plane .ls-ar.dn { stroke: var(--accent); }
+.ls-plane .ls-ar { stroke-width: 2.6; }
+.ls-plane .ls-ah.up, .ls-plane text.lb.up { fill: var(--warm); }
+.ls-plane .ls-ah.dn, .ls-plane text.lb.dn { fill: var(--accent); }
+.ls-plane .ls-o { fill: var(--fg3); }
+.ls-plane .ls-nx { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.ls-plane .me { fill: var(--fg); }
+.ls-plane .curve.c-a { stroke: var(--accent); }
+.ls-plane text.nm { font-family: var(--math); font-style: italic; font-size: 14px; }
+.ls-plane .ls-er { stroke: var(--c, var(--warm)); stroke-width: 1.6; }
+.em-plane .ls-bp { fill: var(--fg3); }
+.em-plane .ls-bq { fill: var(--accent); }
+.em-leg i.ls-kp { background: var(--fg3); }
+.em-leg i.ls-kq { background: var(--accent); }
+.ls-plane .ls-ring { fill: none; stroke: var(--line2); stroke-dasharray: 4 4; }
+.ls-plane .ls-pt { fill: var(--c, var(--fg2)); }
+.ls-plane .ls-pn { fill: none; stroke: var(--c, var(--fg2)); stroke-width: 1.8; }
+/* цвета функций в лаборатории */
+.c0 { --k: var(--fg); }
+.c1 { --k: var(--accent); }
+.c2 { --k: var(--warm); }
+.c3 { --k: var(--teal); }
+.c4 { --k: var(--fg4); }
+.ls-plane .curve:is(.c0, .c1, .c2, .c3, .c4) { stroke: var(--k); }
+.ls-plane .curve.none { stroke: none; }
+.ls-plane .ls-mk { fill: var(--k, var(--fg3)); stroke: var(--card); stroke-width: 1.2; }
+.ls-plane .ls-mk.dim { opacity: .45; stroke: none; }
+main.lesson .ls-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; font-size: 13.5px; color: var(--fg2); }
+.ls-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ls-key { width: 18px; border-top: 3px solid var(--k); }
+/* раздел «Куда растёт loss» */
+.ls-stage { min-width: 0; }
+.ls-stage > svg { margin: 0 auto; }
+main.lesson .ls-lead { margin: 14px 0 12px; font-size: 16px; line-height: 1.55; color: var(--fg2); }
+.ls-g { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 12px 32px; margin: 12px 0; }
+.ls-g-fig, .ls-g-side { min-width: 0; }
+.ls-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 10px 0; }
+.ls-ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 12px; }
+.ls-ctl.row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 28px; align-items: center; }
+.ls-ctl > button { justify-self: start; }
+.ls-say { margin-top: 14px; }
+.ls-pts, .ls-checks { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.ls-checks { gap: 6px 18px; }
+main.lesson .ls-say p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+.ls-tab { min-width: 0; }
+.ls-tab td { font-variant-numeric: tabular-nums; }
+.ls-tab tr.up td:last-child { color: var(--warm); font-weight: 600; }
+.ls-tab tr.dn td:last-child { color: var(--accent); font-weight: 600; }
+.ls-tab tr.cur td { background: var(--bg2); }
+.ls-zero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; margin: 12px 0; }
+.ls-zero > div { padding: 10px 0 0; border-top: 1px solid var(--line2); }
+main.lesson .ls-zero p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--fg2); }
+.ls-chain { display: flex; align-items: center; gap: 6px; margin: 14px 0; }
+.ls-ch { flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 10px 6px; border: 1px solid var(--line2); border-radius: 4px; }
+.ls-ch span { font-size: 17px; }
+.ls-ch small, .ls-ln small { font-size: 12.5px; color: var(--fg3); }
+.ls-ln { flex: none; display: grid; justify-items: center; gap: 2px; padding: 0 4px; font-size: 14px; }
+.ls-ln i { font-style: normal; color: var(--fg4); }
+.ls-hund { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; max-width: 460px; margin: 6px 0; }
+.ls-hund i { aspect-ratio: 1; border-radius: 2px; background: var(--bg3); }
+.ls-hund i.on { background: var(--warm); }
+.ls-ask { display: grid; gap: 6px; }
+.ls-ask button.good { box-shadow: inset 0 0 0 1.5px var(--ok); color: var(--ok); opacity: 1; }
+.ls-ask button.miss { box-shadow: inset 0 0 0 1.5px var(--err); color: var(--err); opacity: 1; }
+.pl .arrow.ls-thin { stroke-width: 1.2; opacity: .6; }
+.ls-lab .check { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+@media (max-width: 820px) {
+  .ls-g, .ls-two { grid-template-columns: minmax(0, 1fr); }
+  .ls-zero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  main.lesson table.ls-tab { font-size: 13.5px; }
+  main.lesson .ls-tab :is(th, td) { padding: 8px 8px 8px 0; }
+  .ls-tab .katex { font-size: 1.05em; }
+  .ls-chain { flex-direction: column; align-items: stretch; }
+  .ls-ch { grid-template-columns: 2em 1fr auto; justify-items: start; align-items: center; flex: none; }
+  .ls-ln { grid-auto-flow: column; justify-content: center; align-items: center; gap: 10px; }
+  .ls-ln i { transform: rotate(90deg); }
+}
+#ls-solve .gd-steps:not(.rows) .gd-fields:not(.choices) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+#ls-solve .gd-steps:not(.rows) .gd-fields.longs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.ls-3d-in > .ls-stage { width: 100%; max-width: 760px; margin: 0 auto; }

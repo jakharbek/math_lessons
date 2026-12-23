@@ -2064,6 +2064,15 @@
         uz: 'So‘z qanday vektorga aylanadi: PPMI, embedding qatlami, word2vec, GloVe, pozitsiyalar va RoPE, ma’no bo‘yicha qidiruv, kontrast o‘qitish. Har bir qadam — rasmda, tekislikda va 3D da, to‘liq ochib berish, «Nimani nima bo‘yicha», «Agar… bo‘lsa» va word2vec brauzerda o‘qitiladigan laboratoriya.',
       },
     },
+    {
+      id: 'loss', folder: 'loss', lesson: '8.3', also: ['8.1', '6.1'], mark: '±',
+      title: { ru: 'Тренажёр: функции потерь', en: 'Practice: loss functions', uz: 'Mashq: yo‘qotish funksiyalari' },
+      summary: {
+        ru: 'Куда растёт loss: и в минус, и в плюс, и почему шаг всё равно идёт вниз. MSE, MAE, Huber, BCE, focal, кросс-энтропия, KL, Dice и triplet с градиентами вручную. Кривая с точкой, которую можно тянуть, поверхность в 3D, полная расшифровка, «Что по чему», «Что если» и лаборатория из шести опытов.',
+        en: 'Which way the loss grows: towards minus and towards plus, and why the step goes down anyway. MSE, MAE, Huber, BCE, focal, cross-entropy, KL, Dice and triplet with gradients by hand. A curve with a point you can drag, a 3D surface, the full decoding, “What by what”, “What if” and a lab of six experiments.',
+        uz: 'Loss qayerga o‘sadi: minusga ham, plyusga ham, va nega qadam baribir pastga boradi. MSE, MAE, Huber, BCE, focal, kross-entropiya, KL, Dice va triplet — gradiyentlari bilan qo‘lda. Tortish mumkin bo‘lgan nuqtali egri chiziq, 3D sirt, to‘liq ochib berish, «Nimani nima bo‘yicha», «Agar… bo‘lsa» va olti tajribali laboratoriya.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

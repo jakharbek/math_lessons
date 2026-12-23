@@ -138,7 +138,8 @@
       const n = this.norm(x, y, z);
       return this.projN(n[0], n[1], n[2]);
     }
-    /** Сетка поверхности n×n граней; цвет грани — высота и освещённость. */
+    /** Сетка поверхности n×n граней; цвет грани — высота и освещённость. clip: выше предела z поверхность срезана ровно,
+     * а не прижата к потолку (грань обрезается по высоте). */
     setSurface(f, o = {}) {
       const n = o.n || 28;
       const nodes = [];
@@ -148,12 +149,28 @@
           const x = this.xd[0] + ((this.xd[1] - this.xd[0]) * i) / n;
           const y = this.yd[0] + ((this.yd[1] - this.yd[0]) * j) / n;
           let z = f(x, y);
+          const raw = z;
           if (!Number.isFinite(z)) z = this.zd[0];
           z = clamp(z, this.zd[0], this.zd[1]);
-          row.push({ N: this.norm(x, y, z), z });
+          row.push({ N: this.norm(x, y, z), z, x, y, raw });
         }
         nodes.push(row);
       }
+      const cut = o.clip ? (q) => {
+        const top = this.zd[1];
+        const inside = (v) => Number.isFinite(v.raw) && v.raw <= top;
+        if (q.every(inside)) return q;
+        const out = [];
+        q.forEach((v, k) => {
+          const w = q[(k + 1) % q.length];
+          if (inside(v)) out.push(v);
+          if (inside(v) !== inside(w) && Number.isFinite(v.raw) && Number.isFinite(w.raw)) {
+            const t = (top - v.raw) / (w.raw - v.raw);
+            out.push({ N: this.norm(v.x + (w.x - v.x) * t, v.y + (w.y - v.y) * t, top) });
+          }
+        });
+        return out;
+      } : null;
       this.nodes = nodes;
       this.quads = [];
       const span = this.zd[1] - this.zd[0];
@@ -171,9 +188,11 @@
           const t = ((a.z + b.z + c.z + d.z) / 4 - this.zd[0]) / span;
           const p = Math.round(10 + 62 * t);
           const s = Math.round(64 + 36 * lam);
+          const c4 = cut ? cut([a, b, c, d]) : [a, b, c, d];
+          if (c4.length < 3) continue;
           const el = S('path', { class: 's3' });
           el.style.fill = 'color-mix(in oklab, color-mix(in oklab, var(--accent) ' + p + '%, var(--bg3)) ' + s + '%, #000)';
-          this.quads.push({ c: [a, b, c, d], el, depth: 0 });
+          this.quads.push({ c: c4, el, depth: 0 });
         }
       }
       this.dirty = true;
@@ -182,9 +201,9 @@
       this._camera();
       for (const row of this.nodes || []) for (const nd of row) nd.P = this.projN(nd.N[0], nd.N[1], nd.N[2]);
       for (const q of this.quads) {
-        const [a, b, c, d] = q.c;
-        q.el.setAttribute('d', 'M' + f2(a.P[0]) + ' ' + f2(a.P[1]) + 'L' + f2(b.P[0]) + ' ' + f2(b.P[1]) + 'L' + f2(c.P[0]) + ' ' + f2(c.P[1]) + 'L' + f2(d.P[0]) + ' ' + f2(d.P[1]) + 'Z');
-        q.depth = (a.P[2] + b.P[2] + c.P[2] + d.P[2]) / 4;
+        for (const v of q.c) if (v.raw === undefined) v.P = this.projN(v.N[0], v.N[1], v.N[2]);
+        q.el.setAttribute('d', 'M' + q.c.map((v) => f2(v.P[0]) + ' ' + f2(v.P[1])).join('L') + 'Z');
+        q.depth = q.c.reduce((t, v) => t + v.P[2], 0) / q.c.length;
       }
       this.quads.sort((p, q) => q.depth - p.depth);
       this._box();
