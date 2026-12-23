@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-trainer="loss">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: loss functions — Math, bone by bone</title>
+  <meta name="description" content="Loss function practice: which way the loss grows, the sign of the gradient, MSE, MAE, Huber, BCE, focal, cross-entropy, KL, Dice and triplet. Every number and every derivative is checked.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../assets/js/plot3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/loss/loss.js,../../../trainers/loss/help.js,../../../trainers/loss/steptext.js,../../../trainers/loss/texts.js,../../../trainers/loss/base.js,../../../trainers/loss/sheet.js,../../../trainers/loss/bank.js,../../../trainers/loss/losstr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/loss/quant.js,../../../trainers/loss/curve.js,../../../trainers/loss/kit.js,../../../trainers/loss/views.js,../../../trainers/loss/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/loss/walk.js,../../../trainers/loss/dep.js,../../../trainers/loss/growth.js,../../../trainers/loss/lab.js,../../../trainers/loss/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Loss functions</h1>
+  <p class="dek rise">A loss function says in one number how wrong the model is, and its derivative says where to move each weight. Training has no other signal. Here you will see why the loss grows now to the right, now to the left, why the step goes down anyway, and compute MSE, BCE, cross-entropy and other losses with their gradients by hand.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="growth">
+    <h2>Which way the loss grows: towards minus and towards plus</h2>
+    <p>The derivative $\partial L/\partial w$ answers a conditional question: what happens to the loss if the weight is increased? Plus means it grows, minus means it falls. So with a plus the side of growth is on the right, with a minus on the left. The step subtracts the gradient and each time goes the other way.</p>
+    <div id="ls-growth"></div>
+    <h3>The same in one table</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Gradient $g$</th><th>If the weight is increased</th><th>If it is decreased</th><th>The loss grows</th><th>Step $-\eta g$</th></tr></thead>
+        <tbody>
+          <tr><td>$g &gt; 0$</td><td>the loss grows</td><td>the loss falls</td><td>to the right</td><td>to the left</td></tr>
+          <tr><td>$g &lt; 0$</td><td>the loss falls</td><td>the loss grows</td><td>to the left</td><td>to the right</td></tr>
+          <tr><td>$g = 0$</td><td>almost no change</td><td>almost no change</td><td>no slope</td><td>the weight stays</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>All this holds for a small step: $\Delta L \approx g\,\Delta w = -\eta g^2$, and a square is never negative. If the step is too long, the side is still right, but the point flies over the bottom and the loss may grow.</p>
+  </section>
+
+  <section id="order">
+    <h2>Order problems</h2>
+    <p>Choose the level and the formats. The request goes to the course’s AI tutor (Claude through claude-server on your computer); before sending you can add wishes or rewrite it completely. The trainer solves every problem it receives and compares it with the AI’s answers, so a problem with a mistake never reaches you. Below is “Your own problem” with your numbers. Without the server the built-in set of 30 problems works.</p>
+    <div id="ls-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solving</h2>
+    <div id="ls-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>By hand: nine computations in a notebook</h2>
+    <p>Each computation is written the way it is done in a notebook: the statement, the steps with numbers, the result. Start with the first two: $L = w^2$ at $w = 3$ and at $w = -3$. The losses are equal, $9$, while the gradients $6$ and $-6$ point to different sides, and after the step with $\eta = 0.1$ the weights become $2.4$ and $-2.4$: both closer to zero. Then come MSE, BCE, their comparison, softmax, entropy, Dice and triplet.</p>
+    <div id="ls-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: losses and their signals</h2>
+    <p>For each loss look at two columns: the number itself and the derivative. The number compares models, the derivative trains them.</p>
+    <p><strong>Predicting a number.</strong> The error of one example is $e = \hat y - y$; over several examples the mean is taken.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Loss</th><th>Formula</th><th>Signal $\partial L/\partial\hat y$</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td>MSE</td><td>$e^2$</td><td>$2e$</td><td>errors are of similar size; the answer tends to the mean</td></tr>
+          <tr><td>MAE</td><td>$|e|$</td><td>$\pm1$, a kink at $e = 0$</td><td>there are outliers; the answer tends to the median</td></tr>
+          <tr><td>Huber</td><td>$\frac12e^2$ for $|e| \le \kappa$, otherwise $\kappa\bigl(|e| - \frac\kappa2\bigr)$</td><td>$e$, at most $\kappa$ in absolute value</td><td>smooth near zero and calm about outliers</td></tr>
+          <tr><td>log-cosh</td><td>$\ln\cosh e$</td><td>$\tanh e$</td><td>like Huber but without a threshold</td></tr>
+          <tr><td>Quantile</td><td>$\max(-\tau e,\ (1-\tau)e)$</td><td>$-\tau$ or $1 - \tau$</td><td>too low costs more than too high, or the reverse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Predicting yes or no.</strong> A neuron has the score $z$ and the answer $a = \sigma(z)$. BCE is built so that the derivative of the sigmoid cancels, while in MSE it stays as a factor and damps the signal of a confidently wrong model:</p>
+    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y, \qquad \mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$&lt;/div&gt;
+    &lt;p&gt;With $y = 1$ and $z = -5$ this is $-0.9933$ against $-0.0132$: the side is the same, the strength differs $75$ times. Weighted BCE multiplies the loss of the rare class by $\omega$, focal multiplies by $(1 - p_t)^\gamma$ so that easy examples do not drown out the hard ones, smoothing replaces the target $1$ with a slightly smaller number, and hinge demands a margin: $\max(0, 1 - m)$, where $m = z$ for $y = 1$ and $m = -z$ for $y = 0$.&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Choosing one class of several.&lt;/strong&gt; Softmax and cross-entropy again give “the answer minus the target”:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Comparing distributions.&lt;/strong&gt; Cross-entropy is the entropy of the data plus the KL divergence. The model cannot change the first part, so the loss does not have to reach zero:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Dice and triplet.&lt;/strong&gt; Dice compares areas: $I$ is the sum of probabilities over the right pixels, $S$ is the sum of all probabilities and all labels. Triplet compares squared distances: the positive vector must be closer than the negative one by at least $m$:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section id="what-by-what"&gt;
+    &lt;h2&gt;Cheat sheet: what to differentiate with respect to what&lt;/h2&gt;
+    &lt;p&gt;Only trainable parameters make a step; the derivatives with respect to other quantities are needed on the way. The rule is explained in detail in the article &lt;a href="../../articles/what-by-what/index.html"&gt;“What to differentiate with respect to what”&lt;/a&gt;.&lt;/p&gt;
+    &lt;div class="table-wrap"&gt;
+      &lt;table class="data"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Derivative&lt;/th&gt;&lt;th&gt;Equals&lt;/th&gt;&lt;th&gt;What for&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial a}$&lt;/td&gt;&lt;td&gt;depends on the loss&lt;/td&gt;&lt;td&gt;the first link: how sensitive the loss is to the answer&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$&lt;/td&gt;&lt;td&gt;for BCE it is $a - y$&lt;/td&gt;&lt;td&gt;the common signal for all weights of the neuron&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial w_j}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}\cdot x_j$&lt;/td&gt;&lt;td&gt;the weight makes a step&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial b}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}$&lt;/td&gt;&lt;td&gt;the bias makes a step&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$&lt;/td&gt;&lt;td&gt;rarely computed&lt;/td&gt;&lt;td&gt;these are data: they are not trained&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+    &lt;p&gt;Under the steps of every trainable problem there is the block “What by what”: choose the top and the bottom quantity and see the path, the factors and a check by a small shift. The block “What if” shows the other side: shift one number and compare the forecast of the derivative with what really happens.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section id="syntax"&gt;
+    &lt;h2&gt;How to enter an answer&lt;/h2&gt;
+    &lt;p&gt;&lt;strong&gt;Numbers&lt;/strong&gt; are entered as on a calculator: &lt;code&gt;20&lt;/code&gt;, &lt;code&gt;-1.5&lt;/code&gt;, &lt;code&gt;5/12&lt;/code&gt;, &lt;code&gt;ln(0.2)&lt;/code&gt;, &lt;code&gt;sigma(-5)&lt;/code&gt;. The answer is checked exactly or to the precision you wrote, and in the next fields the trainer accepts a number computed from your rounded value.&lt;/p&gt;
+    &lt;p&gt;Instead of a number you can write an expression with names: they are shown above the fields of the step in the line “Names for the answer”. The side of growth is chosen from a list: left, right or no slope. In the new weight the shift is added with its own sign: $w_{\text{new} } = w + (-\eta g)$.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>Eight formats:</strong> which way the loss grows, regression losses, one neuron with six kinds of loss, MSE against BCE, softmax with cross-entropy, entropy and KL, Dice, triplet. Trainable ones go from the forward pass to the step.</li>
+      <li><strong>The figure:</strong> the loss curve along the chosen weight with a tangent; the orange arrow shows where the loss grows, the blue one where the step goes. There are other views too: the line and points, vectors on a plane, bars of distributions, matrices. Numbers not found yet are hidden behind “?”.</li>
+      <li><strong>The surface in 3D:</strong> the loss over two numbers of the problem. It is shown step by step: the point, the slope along each axis, the gradient, the step.</li>
+      <li><strong>Any quantity can be clicked:</strong> what it is, where it comes from, what it is made of and where it is used, down to the given numbers.</li>
+      <li><strong>The walkthrough and the full decoding</strong> are under the steps of every problem, with concepts of the “Math base”: the difference quotient, three zeros, a kink, saturation, entropy, likelihood and others.</li>
+      <li><strong>Typical mistakes are recognized:</strong> the side of growth is mixed up, the step goes along the gradient, the two, the input, the mean or the derivative of the sigmoid is forgotten. Hints go from general to specific, and every field has help and a question to the tutor.</li>
+      <li><strong>The AI writes the problems, the trainer computes the numbers.</strong> The test mode, “Solve all steps”, printing a series, a link to a series and a backup work as in the other trainers of the course.</li>
+      <li>The problems and your progress are kept only in your browser.</li>
+    </ul>
+  </section>
+
+  <section id="loss-test">
+    <h2>Loss Test: experiments with loss functions</h2>
+    <p>The laboratory has six parts. <strong>Curves and signals</strong>: the height of the loss and the strength of the signal side by side. <strong>Outliers</strong>: how one point drags the MSE line. <strong>Saturation</strong>: how many steps MSE loses at the edge of the sigmoid. <strong>The rare class</strong>: why 95% of correct answers may be worth nothing. <strong>What it converges to</strong>: the mean, the median or a quantile. <strong>When to stop</strong>: the training loss against the validation loss.</p>
+    <p>All computations run in the browser on small teaching data, so the results repeat every time. On other data the numbers will differ, but the reason will be the same. The “Loss Test” button in a problem card opens the matching part.</p>
+    <div id="ls-test"></div>
+  </section>
+</main>
+</body>
+</html>

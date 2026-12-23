@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uz" data-trainer="loss">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: yo‘qotish funksiyalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Yo‘qotish funksiyalari mashqi: loss qaysi tomonga o‘sadi, gradiyent ishorasi, MSE, MAE, Huber, BCE, focal, kross-entropiya, KL, Dice va triplet. Har bir son va har bir hosilani trenajyor tekshiradi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../assets/js/plot3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/loss/loss.js,../../../trainers/loss/help.js,../../../trainers/loss/steptext.js,../../../trainers/loss/texts.js,../../../trainers/loss/base.js,../../../trainers/loss/sheet.js,../../../trainers/loss/bank.js,../../../trainers/loss/losstr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/neural-net/wbw.js,../../../trainers/loss/quant.js,../../../trainers/loss/curve.js,../../../trainers/loss/kit.js,../../../trainers/loss/views.js,../../../trainers/loss/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/loss/walk.js,../../../trainers/loss/dep.js,../../../trainers/loss/growth.js,../../../trainers/loss/lab.js,../../../trainers/loss/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Yo‘qotish funksiyalari</h1>
+  <p class="dek rise">Yo‘qotish funksiyasi (loss) model qanchalik xato qilganini bitta son bilan aytadi, uning hosilasi esa har bir vaznni qayerga surishni ko‘rsatadi. O‘qitishda boshqa signal yo‘q. Bu yerda yo‘qotish nega goh o‘ngga, goh chapga o‘sishini, qadam nega baribir pastga borishini ko‘rasiz hamda MSE, BCE, kross-entropiya va boshqa yo‘qotishlarni gradiyentlari bilan qo‘lda hisoblaysiz.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="growth">
+    <h2>Loss qayerga o‘sadi: minusga ham, plyusga ham</h2>
+    <p>$\partial L/\partial w$ hosila shartli savolga javob beradi: vazn oshirilsa, yo‘qotish nima bo‘ladi? Plyus — oshadi, minus — kamayadi. Shuning uchun plyusda o‘sish tomoni o‘ngda, minusda chapda. Qadam gradiyentni ayiradi va har safar boshqa tomonga ketadi.</p>
+    <div id="ls-growth"></div>
+    <h3>Xuddi shu bitta jadvalda</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Gradiyent $g$</th><th>Vazn oshirilsa</th><th>Kamaytirilsa</th><th>Yo‘qotish o‘sadi</th><th>Qadam $-\eta g$</th></tr></thead>
+        <tbody>
+          <tr><td>$g &gt; 0$</td><td>yo‘qotish oshadi</td><td>yo‘qotish kamayadi</td><td>o‘ngga</td><td>chapga</td></tr>
+          <tr><td>$g &lt; 0$</td><td>yo‘qotish kamayadi</td><td>yo‘qotish oshadi</td><td>chapga</td><td>o‘ngga</td></tr>
+          <tr><td>$g = 0$</td><td>deyarli o‘zgarmaydi</td><td>deyarli o‘zgarmaydi</td><td>qiyalik yo‘q</td><td>vazn joyida</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bularning bari kichik qadam uchun to‘g‘ri: $\Delta L \approx g\,\Delta w = -\eta g^2$, kvadrat esa manfiy bo‘lmaydi. Qadam juda uzun bo‘lsa, tomon to‘g‘riligicha qoladi, lekin nuqta tubdan oshib o‘tadi va yo‘qotish o‘sishi mumkin.</p>
+  </section>
+
+  <section id="order">
+    <h2>Masalalarga buyurtma</h2>
+    <p>Daraja va formatlarni tanlang. So‘rov kursning AI ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin istaklar qo‘shish yoki uni butunlay qayta yozish mumkin. Kelgan har bir masalani trenajyor o‘zi yechib, AI javoblari bilan solishtiradi, shuning uchun xatoli masala sizga yetib kelmaydi. Pastda — o‘z sonlaringiz bilan «O‘z masalangiz». Serversiz ichki to‘plamdagi 30 masala ishlaydi.</p>
+    <div id="ls-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechish</h2>
+    <div id="ls-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Qo‘lda tahlil: daftarda to‘qqizta hisob</h2>
+    <p>Har bir hisob daftarda yoziladigandek berilgan: shart, sonli qadamlar, natija. Dastlabki ikkitasidan boshlang: $w = 3$ va $w = -3$ da $L = w^2$. Yo‘qotishlar bir xil, $9$, gradiyentlar esa $6$ va $-6$ turli tomonga qaraydi, $\eta = 0{,}1$ li qadamdan keyin vaznlar $2{,}4$ va $-2{,}4$ bo‘ladi: ikkalasi ham nolga yaqinroq. Keyin MSE, BCE, ularni solishtirish, softmax, entropiya, Dice va triplet.</p>
+    <div id="ls-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: yo‘qotishlar va ularning signallari</h2>
+    <p>Har bir yo‘qotishda ikki ustunga qarang: sonning o‘zi va hosila. Son modellarni solishtiradi, hosila ularni o‘qitadi.</p>
+    <p><strong>Son bashorati.</strong> Bitta misol xatosi $e = \hat y - y$; bir necha misol bo‘yicha o‘rtacha olinadi.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Yo‘qotish</th><th>Formula</th><th>Signal $\partial L/\partial\hat y$</th><th>Qachon</th></tr></thead>
+        <tbody>
+          <tr><td>MSE</td><td>$e^2$</td><td>$2e$</td><td>xatolar o‘lchami yaqin; javob o‘rtachaga intiladi</td></tr>
+          <tr><td>MAE</td><td>$|e|$</td><td>$\pm1$, $e = 0$ da sinish</td><td>chetlanishlar bor; javob medianaga intiladi</td></tr>
+          <tr><td>Huber</td><td>$|e| \le \kappa$ da $\frac12e^2$, aks holda $\kappa\bigl(|e| - \frac\kappa2\bigr)$</td><td>$e$, moduli $\kappa$ dan oshmaydi</td><td>nol yaqinida silliq, chetlanishlarga xotirjam</td></tr>
+          <tr><td>log-cosh</td><td>$\ln\cosh e$</td><td>$\operatorname{th} e$</td><td>Huber ga o‘xshaydi, lekin chegarasiz</td></tr>
+          <tr><td>Kvantil</td><td>$\max(-\tau e,\ (1-\tau)e)$</td><td>$-\tau$ yoki $1 - \tau$</td><td>past aytish baland aytishdan qimmatroq yoki aksincha</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>«Ha» yoki «yo‘q» bashorati.</strong> Neyronda baho $z$ va javob $a = \sigma(z)$. BCE shunday tuzilganki, sigmoida hosilasi qisqarib ketadi, MSE da esa u ko‘paytuvchi bo‘lib qoladi va ishonch bilan xato qilayotgan model signalini so‘ndiradi:</p>
+    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y, \qquad \mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$&lt;/div&gt;
+    &lt;p&gt;$y = 1$ va $z = -5$ da bu $-0{,}9933$ va $-0{,}0132$: tomon bitta, kuch $75$ marta farq qiladi. Vaznli BCE kam sinf yo‘qotishini $\omega$ ga ko‘paytiradi, focal esa oson misollar qiyinlarini bosib ketmasligi uchun $(1 - p_t)^\gamma$ ga, silliqlash $1$ maqsadni biroz kichikroq songa almashtiradi, hinge zaxira talab qiladi: $\max(0, 1 - m)$, bunda $y = 1$ da $m = z$, $y = 0$ da $m = -z$.&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Bir necha sinfdan bittasini tanlash.&lt;/strong&gt; Softmax va kross-entropiya yana «javob minus maqsad»ni beradi:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Taqsimotlarni solishtirish.&lt;/strong&gt; Kross-entropiya ma’lumot entropiyasi va KL tafovutidan iborat. Birinchi qismni model o‘zgartira olmaydi, shuning uchun yo‘qotish nolga yetishi shart emas:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Dice va triplet.&lt;/strong&gt; Dice yuzalarni solishtiradi: $I$ — to‘g‘ri piksellardagi ehtimolliklar yig‘indisi, $S$ — barcha ehtimolliklar va barcha belgilar yig‘indisi. Triplet masofalar kvadratini solishtiradi: o‘xshash vektor begonadan kamida $m$ ga yaqinroq bo‘lishi kerak:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section id="what-by-what"&gt;
+    &lt;h2&gt;Shpargalka: nimani nima bo‘yicha differensiallash&lt;/h2&gt;
+    &lt;p&gt;Faqat o‘qitiladigan parametrlar qadam qiladi, boshqa kattaliklar bo‘yicha hosilalar yo‘l-yo‘lakay kerak. Qoida ushbu maqolada batafsil tushuntirilgan: &lt;a href="../../articles/what-by-what/index.html"&gt;«Nimani nima bo‘yicha differensiallash»&lt;/a&gt;.&lt;/p&gt;
+    &lt;div class="table-wrap"&gt;
+      &lt;table class="data"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Hosila&lt;/th&gt;&lt;th&gt;Nimaga teng&lt;/th&gt;&lt;th&gt;Nima uchun&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial a}$&lt;/td&gt;&lt;td&gt;yo‘qotishga bog‘liq&lt;/td&gt;&lt;td&gt;birinchi bo‘g‘in: yo‘qotish javobga qanchalik sezgir&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$&lt;/td&gt;&lt;td&gt;BCE da — $a - y$&lt;/td&gt;&lt;td&gt;neyronning barcha vaznlari uchun umumiy signal&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial w_j}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}\cdot x_j$&lt;/td&gt;&lt;td&gt;vazn qadam qiladi&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial b}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}$&lt;/td&gt;&lt;td&gt;siljish qadam qiladi&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$&lt;/td&gt;&lt;td&gt;kam hisoblanadi&lt;/td&gt;&lt;td&gt;bular ma’lumot: ular o‘qitilmaydi&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+    &lt;p&gt;Har bir o‘qitiladigan masala qadamlari ostida «Nimani nima bo‘yicha» bloki bor: yuqori va pastki kattaliklarni tanlang va yo‘lni, ko‘paytuvchilarni va kichik siljish bilan tekshiruvni ko‘ring. «Agar… bo‘lsa» bloki boshqa tomonni ko‘rsatadi: bitta sonni suring va hosila bashoratini aslida chiqqani bilan solishtiring.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section id="syntax"&gt;
+    &lt;h2&gt;Javobni qanday kiritish&lt;/h2&gt;
+    &lt;p&gt;&lt;strong&gt;Sonlar&lt;/strong&gt; kalkulyatordagidek kiritiladi: &lt;code&gt;20&lt;/code&gt;, &lt;code&gt;-1,5&lt;/code&gt;, &lt;code&gt;5/12&lt;/code&gt;, &lt;code&gt;ln(0,2)&lt;/code&gt;, &lt;code&gt;sigma(-5)&lt;/code&gt;. Javob aniq yoki yozilgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda trenajyor sizning yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.&lt;/p&gt;
+    &lt;p&gt;Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustidagi «Javob uchun nomlar» satrida ko‘rinadi. O‘sish tomoni ro‘yxatdan tanlanadi: chapga, o‘ngga yoki qiyalik yo‘q. Yangi vaznda siljish o‘z ishorasi bilan qo‘shiladi: $w_{\text{new} } = w + (-\eta g)$.</p>
+  </section>
+
+  <section id="how">
+    <h2>Trenajyor qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Sakkizta format:</strong> loss qayerga o‘sadi, regressiya yo‘qotishlari, olti xil yo‘qotishli bitta neyron, MSE va BCE, softmax va kross-entropiya, entropiya va KL, Dice, triplet. O‘qitiladiganlari to‘g‘ri o‘tishdan qadamgacha boradi.</li>
+      <li><strong>Rasm:</strong> tanlangan vazn bo‘yicha yo‘qotish egri chizig‘i urinma bilan; to‘q sariq strelka — yo‘qotish qayerga o‘sadi, ko‘k — qadam qayerga boradi. Boshqa ko‘rinishlar ham bor: to‘g‘ri chiziq va nuqtalar, tekislikdagi vektorlar, taqsimot ustunlari, matritsalar. Hali topilmagan sonlar «?» bilan yopilgan.</li>
+      <li><strong>3D sirt:</strong> masaladagi ikki son ustidagi yo‘qotish. Qadamma-qadam ko‘rsatiladi: nuqta, har bir o‘q bo‘yicha qiyalik, gradiyent, qadam.</li>
+      <li><strong>Istalgan kattalikni bosish mumkin:</strong> bu nima, qayerdan keldi, nimadan tuzilgan va qayerda ishlatiladi — berilgan sonlargacha.</li>
+      <li><strong>Qadamma-qadam tahlil va to‘liq ochib berish</strong> — har bir masala qadamlari ostida, «Matematik baza» tushunchalari bilan: ayirmali nisbat, uchta nol, sinish, to‘yinish, entropiya, haqiqatga o‘xshashlik va boshqalar.</li>
+      <li><strong>Odatiy xatolar taniladi:</strong> o‘sish tomoni adashtirilgan, qadam gradiyent bo‘ylab tashlangan, ikki, kirish, o‘rtacha yoki sigmoida hosilasi unutilgan. Maslahatlar asta-sekin aniqlashadi, har bir maydonda yordam va ustozga savol bor.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni trenajyor hisoblaydi.</strong> Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa trenajyorlaridagidek.</li>
+      <li>Masalalar va yechish jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+
+  <section id="loss-test">
+    <h2>Loss testi: yo‘qotish funksiyalari bilan tajribalar</h2>
+    <p>Laboratoriyada olti qism bor. <strong>Egri chiziqlar va signallar</strong> — yo‘qotish balandligi va signal kuchi yonma-yon. <strong>Chetlanishlar</strong> — bitta nuqta MSE chizig‘ini qanday tortadi. <strong>To‘yinish</strong> — MSE sigmoida chetida qancha qadam yo‘qotadi. <strong>Kam uchraydigan sinf</strong> — nega 95 % to‘g‘ri javob hech narsaga arzimasligi mumkin. <strong>Nimaga yaqinlashadi</strong> — o‘rtacha, mediana yoki kvantil. <strong>Qachon to‘xtash kerak</strong> — o‘qitishdagi va tekshiruvdagi yo‘qotish.</p>
+    <p>Barcha hisoblar brauzerda kichik o‘quv ma’lumotlarida bajariladi, shuning uchun natijalar har safar takrorlanadi. Boshqa ma’lumotlarda sonlar boshqacha bo‘ladi, sabab esa o‘sha. Masala kartochkasidagi «Loss testi» tugmasi mos qismni ochadi.</p>
+    <div id="ls-test"></div>
+  </section>
+</main>
+</body>
+</html>

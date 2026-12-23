@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru" data-trainer="loss">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Тренажёр: функции потерь — Математика по косточкам</title>
+  <meta name="description" content="Тренажёр функций потерь: куда растёт loss, знак градиента, MSE, MAE, Huber, BCE, focal, кросс-энтропия, KL, Dice и triplet. Каждое число и каждую производную проверяет тренажёр.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-page="app" data-scripts="../../assets/js/calc.js,../../assets/js/cam3d.js,../../assets/js/plot3d.js,../backprop/bp.js,../neural-net/mathbase.js,loss.js,help.js,steptext.js,texts.js,base.js,sheet.js,bank.js,losstr.js,../neural-net/symbols.js,../neural-net/sheet.js,../neural-net/wbw.js,quant.js,curve.js,kit.js,views.js,net3d.js,../neural-net/walkp.js,walk.js,dep.js,growth.js,lab.js,custom.js,../backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Функции потерь</h1>
+  <p class="dek rise">Функция потерь (loss) одним числом говорит, насколько модель ошиблась, а её производная — куда двигать каждый вес. Других сигналов у обучения нет. Здесь вы увидите, почему потери растут то вправо, то влево, почему шаг всё равно идёт вниз, и посчитаете руками MSE, BCE, кросс-энтропию и другие потери вместе с градиентами.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="growth">
+    <h2>Куда растёт loss: и в минус, и в плюс</h2>
+    <p>Производная $\partial L/\partial w$ отвечает на условный вопрос: что будет с потерями, если вес увеличить? Плюс — вырастут, минус — упадут. Поэтому при плюсе сторона роста справа, а при минусе слева. Шаг вычитает градиент и всякий раз уходит в другую сторону.</p>
+    <div id="ls-growth"></div>
+    <h3>То же в одной таблице</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Градиент $g$</th><th>Если вес увеличить</th><th>Если уменьшить</th><th>Потери растут</th><th>Шаг $-\eta g$</th></tr></thead>
+        <tbody>
+          <tr><td>$g &gt; 0$</td><td>потери вырастут</td><td>потери упадут</td><td>вправо</td><td>влево</td></tr>
+          <tr><td>$g &lt; 0$</td><td>потери упадут</td><td>потери вырастут</td><td>влево</td><td>вправо</td></tr>
+          <tr><td>$g = 0$</td><td>почти не изменятся</td><td>почти не изменятся</td><td>наклона нет</td><td>вес стоит</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Всё это верно для малого шага: $\Delta L \approx g\,\Delta w = -\eta g^2$, а квадрат не бывает отрицательным. Если шаг слишком длинный, сторона остаётся верной, но точка перелетает дно, и потери могут вырасти.</p>
+  </section>
+
+  <section id="order">
+    <h2>Заказ задач</h2>
+    <p>Выберите уровень и форматы. Запрос уходит ИИ-наставнику курса (Claude через claude-server на вашем компьютере); перед отправкой его можно дополнить пожеланиями или переписать целиком. Каждую присланную задачу тренажёр решает сам и сверяет с ответами ИИ, поэтому задача с ошибкой до вас не дойдёт. Ниже — «Своя задача» с вашими числами. Без сервера работает встроенный набор из 30 задач.</p>
+    <div id="ls-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Решение</h2>
+    <div id="ls-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Разбор вручную: девять вычислений в тетради</h2>
+    <p>Каждое вычисление записано так, как его пишут в тетради: условие, шаги с числами, итог. Начните с первых двух: $L = w^2$ при $w = 3$ и при $w = -3$. Потери одинаковы, $9$, а градиенты $6$ и $-6$ смотрят в разные стороны, и после шага с $\eta = 0{,}1$ веса становятся $2{,}4$ и $-2{,}4$: оба ближе к нулю. Дальше — MSE, BCE, их сравнение, softmax, энтропия, Dice и triplet.</p>
+    <div id="ls-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Шпаргалка: потери и их сигналы</h2>
+    <p>У каждой функции потерь смотрите на два столбца: само число и производную. Число сравнивает модели, производная их учит.</p>
+    <p><strong>Предсказываем число.</strong> Ошибка одного примера $e = \hat y - y$; по нескольким примерам берут среднее.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Потери</th><th>Формула</th><th>Сигнал $\partial L/\partial\hat y$</th><th>Когда</th></tr></thead>
+        <tbody>
+          <tr><td>MSE</td><td>$e^2$</td><td>$2e$</td><td>ошибки похожи по размеру; ответ стремится к среднему</td></tr>
+          <tr><td>MAE</td><td>$|e|$</td><td>$\pm1$, при $e = 0$ излом</td><td>есть выбросы; ответ стремится к медиане</td></tr>
+          <tr><td>Huber</td><td>$\frac12e^2$ при $|e| \le \kappa$, иначе $\kappa\bigl(|e| - \frac\kappa2\bigr)$</td><td>$e$, но не больше $\kappa$ по модулю</td><td>гладко у нуля и спокойно к выбросам</td></tr>
+          <tr><td>log-cosh</td><td>$\ln\cosh e$</td><td>$\operatorname{th} e$</td><td>похожа на Huber, но без порога</td></tr>
+          <tr><td>Квантильная</td><td>$\max(-\tau e,\ (1-\tau)e)$</td><td>$-\tau$ или $1 - \tau$</td><td>занизить дороже, чем завысить, или наоборот</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Предсказываем «да» или «нет».</strong> У нейрона счёт $z$ и ответ $a = \sigma(z)$. BCE подобрана так, что производная сигмоиды сокращается, а у MSE она остаётся множителем и гасит сигнал уверенно ошибающейся модели:</p>
+    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y, \qquad \mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$&lt;/div&gt;
+    &lt;p&gt;При $y = 1$ и $z = -5$ это $-0{,}9933$ против $-0{,}0132$: сторона одна, сила отличается в $75$ раз. Взвешенная BCE умножает потери редкого класса на $\omega$, focal — на $(1 - p_t)^\gamma$, чтобы лёгкие примеры не заглушали трудные, сглаживание меняет цель $1$ на число чуть меньше, а hinge требует запаса: $\max(0, 1 - m)$, где $m = z$ при $y = 1$ и $m = -z$ при $y = 0$.&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Выбираем один класс из нескольких.&lt;/strong&gt; Softmax и кросс-энтропия снова дают «ответ минус цель»:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Сравниваем распределения.&lt;/strong&gt; Кросс-энтропия складывается из энтропии данных и расхождения KL. Первую часть модель изменить не может, поэтому потери не обязаны дойти до нуля:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Dice и triplet.&lt;/strong&gt; Dice сравнивает площади: $I$ — сумма вероятностей на верных пикселях, $S$ — сумма всех вероятностей и всех меток. Triplet сравнивает квадраты расстояний: похожий вектор должен быть ближе чужого хотя бы на $m$:&lt;/p&gt;
+    &lt;div class="eq nonum"&gt;$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section id="what-by-what"&gt;
+    &lt;h2&gt;Шпаргалка: что по чему дифференцировать&lt;/h2&gt;
+    &lt;p&gt;Шаг делают только обучаемые параметры, а производные по остальным величинам нужны по дороге. Подробно правило разобрано в статье &lt;a href="../../articles/what-by-what/index.html"&gt;«Что по чему дифференцировать»&lt;/a&gt;.&lt;/p&gt;
+    &lt;div class="table-wrap"&gt;
+      &lt;table class="data"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Производная&lt;/th&gt;&lt;th&gt;Чему равна&lt;/th&gt;&lt;th&gt;Зачем&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial a}$&lt;/td&gt;&lt;td&gt;зависит от потерь&lt;/td&gt;&lt;td&gt;первое звено: насколько потери чувствительны к ответу&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$&lt;/td&gt;&lt;td&gt;у BCE — $a - y$&lt;/td&gt;&lt;td&gt;общий сигнал для всех весов нейрона&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial w_j}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}\cdot x_j$&lt;/td&gt;&lt;td&gt;вес делает шаг&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial b}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}$&lt;/td&gt;&lt;td&gt;сдвиг делает шаг&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$&lt;/td&gt;&lt;td&gt;считают редко&lt;/td&gt;&lt;td&gt;это данные: их не обучают&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+    &lt;p&gt;Под шагами каждой обучаемой задачи есть блок «Что по чему»: выберите верхнюю и нижнюю величины и увидите путь, множители и проверку малым сдвигом. Блок «Что если» показывает другую сторону: сдвиньте одно число и сравните прогноз производной с тем, что вышло на деле.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section id="syntax"&gt;
+    &lt;h2&gt;Как вводить ответ&lt;/h2&gt;
+    &lt;p&gt;&lt;strong&gt;Числа&lt;/strong&gt; вводятся как на калькуляторе: &lt;code&gt;20&lt;/code&gt;, &lt;code&gt;-1,5&lt;/code&gt;, &lt;code&gt;5/12&lt;/code&gt;, &lt;code&gt;ln(0,2)&lt;/code&gt;, &lt;code&gt;sigma(-5)&lt;/code&gt;. Ответ проверяется точно или с точностью до записанного округления, а в следующих полях тренажёр примет число, посчитанное от вашего округлённого значения.&lt;/p&gt;
+    &lt;p&gt;Вместо числа можно написать выражение через имена — они видны над полями шага в строке «Имена для ответа». Сторону роста выбирают из списка: влево, вправо или наклона нет. В новом весе сдвиг прибавляется со своим знаком: $w_{\text{new} } = w + (-\eta g)$.</p>
+  </section>
+
+  <section id="how">
+    <h2>Как устроен тренажёр</h2>
+    <ul>
+      <li><strong>Восемь форматов:</strong> куда растёт loss, потери регрессии, один нейрон с шестью видами потерь, MSE против BCE, softmax с кросс-энтропией, энтропия и KL, Dice, triplet. Каждый — от прямого прохода до проверки, упали ли потери после шага.</li>
+      <li><strong>Рисунок:</strong> кривая потерь по выбранному весу с касательной; оранжевая стрелка — куда потери растут, синяя — куда идёт шаг. Есть и другие виды: прямая и точки, векторы на плоскости, столбики распределений, матрицы. Ещё не найденные числа закрыты знаком «?».</li>
+      <li><strong>Поверхность в 3D:</strong> потери над двумя числами задачи. Показ по шагам: точка, наклон по каждой оси, градиент, шаг.</li>
+      <li><strong>Любая величина нажимается:</strong> что это, откуда взялась, из чего сложена и где используется, вплоть до исходных чисел.</li>
+      <li><strong>Разбор по шагам и полная расшифровка</strong> — под шагами каждой задачи, с понятиями «Математической базы»: разностное отношение, три нуля, излом, насыщение, энтропия, правдоподобие и другие.</li>
+      <li><strong>Типичные ошибки узнаются:</strong> перепутали сторону роста, шагнули по градиенту, забыли двойку, вход, среднее или производную сигмоиды. Подсказки идут по нарастающей, у каждого поля есть справка и вопрос наставнику.</li>
+      <li><strong>Задачи составляет ИИ, а числа считает тренажёр.</strong> Контрольная, «Решить все шаги», печать серии, ссылка на серию и резервная копия — как в других тренажёрах курса.</li>
+      <li>Задачи и ход решения хранятся только в вашем браузере.</li>
+    </ul>
+  </section>
+
+  <section id="loss-test">
+    <h2>Тест Loss: опыты с функциями потерь</h2>
+    <p>В лаборатории шесть частей. <strong>Кривые и сигналы</strong> — высота потерь и сила сигнала рядом. <strong>Выбросы</strong> — как одна точка утягивает прямую MSE. <strong>Насыщение</strong> — сколько шагов теряет MSE на краю сигмоиды. <strong>Редкий класс</strong> — почему 95 % верных ответов могут ничего не стоить. <strong>К чему сходится</strong> — среднее, медиана или квантиль. <strong>Когда остановиться</strong> — потери на обучении против потерь на проверке.</p>
+    <p>Все расчёты идут в браузере на небольших учебных данных, поэтому результаты повторяются при каждом открытии. На других данных числа будут другими, а причина — той же. Кнопка «Тест Loss» в карточке задачи открывает подходящую часть.</p>
+    <div id="ls-test"></div>
+  </section>
+</main>
+</body>
+</html>
