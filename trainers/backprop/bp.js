@@ -822,7 +822,9 @@
   const srcOf = (f, mode) => (mode === 'free' && f.srcFree !== undefined ? f.srcFree : f.src);
   const texOfF = (f, mode) => (mode === 'free' && f.texFree !== undefined ? f.texFree : f.tex);
   /**
-   * Шаги задачи в режиме mode: [{key, type, title, t, extra, fields: [{key, name, role, help, lhs, type: num|choice, value, options, labels}]}].
+   * Шаги задачи в режиме mode: [{key, type, title, t, extra, fields: [{key, name, role, help, lhs, type: num|choice|text, value, options, labels}]}].
+   * text — ответ словами (запись токенов через пробел): у величины есть match(ввод) → true | ключ WRONG | '', show — TeX эталона,
+   * preview(ввод) → TeX того, как прочитан ввод, ph — образец записи. У choice подписи вариантов — labels: {вариант: текст}.
    * Поле с guided: true видно только «Подробно». Шаг без полей в режиме пропускается.
    */
   function plan(p, mode = 'guided', lang = 'ru') {
@@ -840,8 +842,9 @@
           if (f.type === 'choice') {
             o.options = f.options.slice();
             o.labels = {};
-            o.options.forEach((v) => (o.labels[v] = f.role === 'verdict' ? L.verdicts[v] : f.role === 'cause' ? L.causes[v] : v));
+            o.options.forEach((v) => (o.labels[v] = f.labels && f.labels[v] != null ? pickL(f.labels[v], lang) : f.role === 'verdict' ? L.verdicts[v] : f.role === 'cause' ? L.causes[v] : v));
           }
+          if (f.type === 'text') Object.assign(o, { preview: f.preview, ph: f.ph });
           return o;
         }),
       });
@@ -1341,7 +1344,13 @@
         continue;
       }
       if (f.type === 'choice') {
-        res[f.key] = src === f.value ? { status: 'correct', msg: L.ok } : { status: 'wrong', msg: L.wrong + ' ' + nudge(f, lang) };
+        const why = src === f.value ? null : ((D.byName[f.name].wrongs || []).find((w) => w.v === src) || {}).why;
+        res[f.key] = src === f.value ? { status: 'correct', msg: L.ok } : { status: 'wrong', msg: L.wrong + ' ' + ((why && W[why]) || nudge(f, lang)), code: why && WRONG.ru[why] ? why : undefined };
+        continue;
+      }
+      if (f.type === 'text') {
+        const m = D.byName[f.name].match(src);
+        res[f.key] = m === true ? { status: 'correct', msg: L.ok } : { status: 'wrong', msg: L.wrong + ' ' + ((m && W[m]) || nudge(f, lang)), code: m && WRONG.ru[m] ? m : undefined };
         continue;
       }
       const ev = evalField(p, stepKey, f.key, src, inputs, cm);
@@ -1398,7 +1407,7 @@
     return { ok, fields: res };
   }
   /** Текст эталона поля (для «Показать ответ» и глаза). */
-  const answerText = (p, f, lang = 'ru') => (f.type === 'choice' ? f.value : num(f.value, lang, 6).replace('·10^', '*10^'));
+  const answerText = (p, f, lang = 'ru') => (f.type === 'choice' || f.type === 'text' ? f.value : num(f.value, lang, 6).replace('·10^', '*10^'));
 
   /* =================================================================================
    * Условие, введение шага, подсказки, разбор
@@ -2381,7 +2390,7 @@
       const okv = (st.ok || {})[step.key];
       for (const f of step.fields) {
         const v = (st.in || {})[f.key];
-        const val = f.type === 'choice' ? f.labels[f.value] : num(f.value, lang, 6);
+        const val = f.type === 'choice' ? f.labels[f.value] : f.type === 'text' ? f.value : num(f.value, lang, 6);
         const lhs = f.lhs ? '$' + f.lhs + '$ = ' : '';
         if (v && String(v).trim()) ins.push(step.title + ': ' + lhs + String(v).slice(0, 60) + (okv === 1 ? ' (' + C.solved + ')' : okv === 2 ? ' (' + C.shown + ')' : ''));
         refs.push(step.title + ': ' + lhs + val);
@@ -2454,7 +2463,7 @@
     transpose: 'matrix', noT: 'matrix', upHill: 'step', noEta: 'step', shiftOnly: 'step', pMinus: 'softmax', no2: 'check', noH: 'check', claim: 'check',
     precision: 'round',
   };
-  const CATS = ['fork', 'local', 'sign', 'act', 'loss', 'weight', 'matrix', 'step', 'softmax', 'check', 'round'];
+  const CATS = CFG.cats || ['fork', 'local', 'sign', 'act', 'loss', 'weight', 'matrix', 'step', 'softmax', 'check', 'round'];
   /** Подписи групп ошибок и пожелание к заказу у ИИ («Частые ошибки» → щелчок). */
   const CAT_TEXT = {
     ru: {
@@ -2632,6 +2641,10 @@
         }
         const D = data(p);
         const q = D.byName[f.name];
+        if (f.type === 'text') {
+          lines.push({ lhs: f.lhs, tex: '', sub: '', value: opts.onlyDone && !done ? null : q.show, key: f.key });
+          continue;
+        }
         const t = q ? texOfF(q, mode) : '';
         const sub = t && /\\max\(|\\min|\[\\,/.test(t) ? null : substTex(p, f, mode, lang, names);
         lines.push({ lhs: f.lhs, tex: t && t !== f.lhs ? t : '', sub: sub && sub !== t ? sub : '', value: opts.onlyDone && !done ? null : ntex(f.value, lang, p.kind === 'gradcheck' ? 6 : 4), key: f.key });

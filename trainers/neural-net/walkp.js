@@ -453,7 +453,7 @@
   /* ================================ вид в карточке задачи ================================ */
   const VIEWS = ['steps', 'all', 'book'];
   /**
-   * Другие архитектуры: ADAPT[kind] = {walkOf(p, lang, t, K), views() → рисунок с netSvg, TX: {язык: свои строки}, core() → ядро}.
+   * Другие архитектуры: ADAPT[kind] = {single?, walkOf(p, lang, t, K), views() → рисунок с netSvg, TX: {язык: свои строки}, core() → ядро}.
    * Разбор «Рекуррентной сети» — trainers/rnn/walk.js.
    */
   const ADAPT = {
@@ -471,7 +471,7 @@
     if (!VIEWS.includes(pref.view)) pref.view = 'steps';
     const savePref = () => MC.storage.set('nn-walkp', pref);
     const ui = { t: 0, step: 1 };
-    const U = () => Math.max(1, G.updatesOf(p));
+    const U = () => (AD.single ? 1 : Math.max(1, G.updatesOf(p))); // single — у разбора нет итераций обучения (токенизатор)
     const icon = (n) => MC.ui.icon(n);
     const rich = (tag, cls, text) => {
       const e = H(tag, cls ? { class: cls } : null, text);
@@ -618,7 +618,7 @@
     }
     function summaryTable() {
       const known = W.steps.every((x) => !x.shut.length);
-      if (!known) return null;
+      if (!known || !W.table) return null;
       const head2 = H('tr', null, X.th.map((h) => rich('th', null, h)));
       const rows = W.table.map((r) => H('tr', null, rich('td', null, '$' + r.tex + '$'), rich('td', null, '$' + (ui.t ? W.nt(r.was) : W.gv(r.was)) + '$'), rich('td', null, '$' + W.nt(r.g) + '$'), rich('td', null, '$' + W.nt(r.now) + '$')));
       return H('div', { class: 'nn-wk-sum' }, H('h3', { class: 'nn-wk-h' }, X.table), H('div', { class: 'table-wrap' }, H('table', { class: 'data nn-wk-tbl' }, H('thead', null, head2), H('tbody', null, rows))),

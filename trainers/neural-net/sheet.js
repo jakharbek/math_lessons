@@ -57,10 +57,11 @@
 
   function mount(p, o = {}) {
     const lang = o.lang || MC.lang || 'ru';
-    const S = STR[lang] || STR.ru;
     const G = o.G || MC.nnTrainer._pure;
     const A = (MC.nnArch || {})[p.kind];
     if (!A || !A.sheet || o.exam) return null;
+    // плагин может назвать лист по-своему (A.sheetTX) и не иметь итераций обучения (A.single)
+    const S = Object.assign({}, STR[lang] || STR.ru, A.sheetTX ? A.sheetTX[lang] || A.sheetTX.ru : null);
     const pref = Object.assign({ view: 'all', form: 'both', open: true }, MC.storage.get('nn-sheet', {}) || {});
     if (!VIEWS.includes(pref.view)) pref.view = 'all';
     if (!FORMS.includes(pref.form)) pref.form = 'both';
@@ -79,7 +80,7 @@
       if (el.open) render();
     });
 
-    const U = () => Math.max(1, G.updatesOf(p));
+    const U = () => (A.single ? 1 : Math.max(1, G.updatesOf(p)));
     const planOf = () => {
       const m = new Map();
       G.plan(p, o.mode || 'guided', lang).forEach((s) => m.set(s.key, s));
@@ -112,6 +113,7 @@
       const open = (k) => !plan.has(k) || !!st.ok[k] || !!(st.seen && st.seen[k]);
       let n = 0;
       const flat = [];
+      const hasForms = sh.blocks.some((b) => b.items.some((it) => it.lines.some((l) => l.form)));
       const blocks = sh.blocks.map((b) => {
         const items = [];
         for (const it of b.items) {
@@ -128,7 +130,7 @@
         }
         return { b, items };
       }).filter((x) => x.items.length);
-      return { blocks, flat };
+      return { blocks, flat, forms: hasForms };
     }
 
     function netFor(phase, hl) {
@@ -185,8 +187,8 @@
     function renderBar(M) {
       const parts = [
         seg(S.view, VIEWS, S.views, pref.view, (k) => { pref.view = k; savePref(); render(); }),
-        seg(S.form, FORMS, S.forms, pref.form, (k) => { pref.form = k; savePref(); ui.step = 0; render(); }),
       ];
+      if (M.forms) parts.push(seg(S.form, FORMS, S.forms, pref.form, (k) => { pref.form = k; savePref(); ui.step = 0; render(); }));
       const n = U();
       if (n > 1) parts.push(seg(S.iter, Array.from({ length: n }, (_, k) => k), {}, ui.t, (k) => { ui.t = k; ui.step = 0; render(); }));
       const shut = [...new Set(M.flat.flatMap((x) => x.shut))];

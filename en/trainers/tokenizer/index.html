@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-trainer="tokenizer">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Practice: a tokenizer — Math, bone by bone</title>
+  <meta name="description" content="Practice for tokenization: training BPE and WordPiece, encoding new words, Unigram and the Viterbi algorithm, UTF-8 bytes. The AI writes the problems, the trainer checks every number and every segmentation.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/tokenizer/engine.js,../../../trainers/tokenizer/tok.js,../../../trainers/tokenizer/help.js,../../../trainers/tokenizer/texts.js,../../../trainers/tokenizer/base.js,../../../trainers/tokenizer/sheet.js,../../../trainers/tokenizer/bank.js,../../../trainers/tokenizer/toktr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/tokenizer/quant.js,../../../trainers/tokenizer/views.js,../../../trainers/tokenizer/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/tokenizer/walk.js,../../../trainers/tokenizer/dep.js,../../../trainers/tokenizer/lab.js,../../../trainers/tokenizer/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">A tokenizer</h1>
+  <p class="dek rise">Practice for tokenization, the first step of any language model. A model sees no letters: the text is first cut into tokens, and the tokens are replaced with numbers. Here you do it by hand: train a BPE and a WordPiece vocabulary, encode words that were not in the training text, find the best Unigram segmentation with the Viterbi algorithm and split characters into UTF-8 bytes. The trainer checks every count, every merge and every number.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Order problems</h2>
+    <p>Choose a level and the formats. The request goes to the AI tutor of the course (Claude through claude-server on your computer); before sending you can add wishes to it or rewrite it completely. The trainer solves every problem it receives itself: it checks the words and counts, the order of the rules, that the best segmentation is unique, and the AI’s answers, so a problem with an error does not reach you. Below is “Your own problem”: type your own words, rules, vocabulary or characters.</p>
+    <div id="tk-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Solution</h2>
+    <div id="tk-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>A walkthrough by hand: six algorithms in a notebook</h2>
+    <p>Every algorithm is written out the way you would do it in a notebook: the statement, the steps with numbers, the result. The main example is five words with counts: hug ×10, pug ×5, pun ×12, bun ×4, hugs ×5. At the start that is $113$ letter tokens and an alphabet of $7$ letters; three merges — $u + g$, $u + n$, $h + ug$ — shrink the text to $62$ tokens. On the same words WordPiece first joins not $u + g$ but $g + s$: it divides the count of a pair by the counts of its parts. Switch the algorithm, move with “Back” and “Next” (or ← →); the view “For the notebook” keeps only the formulas. Every problem has the same walkthrough under its steps.</p>
+    <div id="tk-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Cheat sheet: how text becomes numbers</h2>
+    <p>A tokenizer is made once, before the model is trained. <strong>Training</strong> builds a vocabulary from a large text; <strong>encoding</strong> cuts any new text into tokens of the vocabulary and replaces them with numbers; a number is a row of the embedding table.</p>
+    <p><strong>BPE training.</strong> The words are split into characters. The count of a pair is a sum over the words: how many times the pair $ab$ stands in the segmentation of the word $w$, times the word frequency. The most frequent pair is joined into a new token, the rule is written down, and the counting starts again:</p>
+    <div class="eq nonum">$$f(a, b) = \sum_{w} n_w\cdot\#_w(ab), \qquad (a, b)^{*} = \arg\max f(a, b), \qquad V_t = V_{t-1} + 1.$$</div>
+    <p>If the merged token occurred $k$ times, the text became shorter by exactly $k$ tokens: $N_t = N_{t-1} - k$. When the pair does not overlap itself, $k$ is its count.</p>
+    <p><strong>BPE encoding.</strong> A new word is split into characters, and the rules are applied in the order of training: each time the fitting rule with the smallest number. Looking for the longest tokens instead is wrong: it gives another segmentation.</p>
+    <p><strong>WordPiece.</strong> In training the count is divided by the counts of the parts, so the winner is a pair whose parts rarely stand apart. A continuation of a word is marked with ##. In encoding the longest piece from the vocabulary is taken from left to right; if some piece is missing, the whole word becomes [UNK]:</p>
+    <div class="eq nonum">$$\text{score}(a, b) = \frac{f(a, b)}{f(a)\,f(b)}.$$</div>
+    <p><strong>Unigram.</strong> Every token has a probability of its own, and the probability of a segmentation is a product. The Viterbi algorithm finds the best segmentation: $b_j$ is the largest sum of logarithms among the segmentations of the first $j$ letters:</p>
+    <div class="eq nonum">$$p(t) = \frac{n_t}{Z}, \qquad b_0 = 0, \qquad b_j = \max_{i &lt; j}\bigl(b_i + \ln p(t_{i+1..j})\bigr).$$</div>
+    <p>Unigram training takes all segmentations into account at once: the sums from the left $\alpha$ and from the right $\beta$ give the expected count of every token, and from it come the new probabilities (an EM step); the rarest tokens are dropped.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Algorithm</th><th>What it counts in training</th><th>How it encodes</th><th>Where it is used</th></tr></thead>
+        <tbody>
+          <tr><td>BPE</td><td>the pair count $f(a, b)$</td><td>rules in order</td><td>machine translation in 2016, GPT, LLaMA</td></tr>
+          <tr><td>Byte-level BPE</td><td>the same, but the alphabet is 256 bytes</td><td>rules in order, never [UNK]</td><td>GPT-2 and later, LLaMA 3</td></tr>
+          <tr><td>WordPiece</td><td>the score $\dfrac{f(a, b)}{f(a)f(b)}$</td><td>the longest piece</td><td>BERT</td></tr>
+          <tr><td>Unigram</td><td>token probabilities, dropping the extra ones</td><td>the best segmentation (Viterbi)</td><td>T5, ALBERT, XLNet</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>UTF-8.</strong> Every character has a Unicode number $U$. The larger it is, the more bytes it takes; the binary digits of the number fill the places <code>x</code>:</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Character number</th><th>Bytes</th><th>Form</th></tr></thead>
+        <tbody>
+          <tr><td>$0$ – $127$</td><td>1</td><td><code>0xxxxxxx</code></td></tr>
+          <tr><td>$128$ – $2047$</td><td>2</td><td><code>110xxxxx 10xxxxxx</code></td></tr>
+          <tr><td>$2048$ – $65535$</td><td>3</td><td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td></tr>
+          <tr><td>$65536$ – $1114111$</td><td>4</td><td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The last six binary digits are the remainder of division by $64$, so the bytes are found by division: for two bytes $B_1 = 192 + \lfloor U/64\rfloor$ and $B_2 = 128 + U \bmod 64$.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Cheat sheet: what depends on what</h2>
+    <p>A tokenizer is not trained by gradient descent: a merge either happened or not, and there is no derivative here. So instead of “what to differentiate by what” another question is useful: which quantities change when one of them is changed.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>We change</th><th>What will change</th><th>What will stay</th></tr></thead>
+        <tbody>
+          <tr><td>The frequency of a word</td><td>the counts of only those pairs that stand in this word — yet the winner may change</td><td>the counts of the other pairs before the first merge</td></tr>
+          <tr><td>One merge</td><td>the counts of the pairs next to the joined place</td><td>the counts of all the pairs the merge did not touch</td></tr>
+          <tr><td>The order of the rules</td><td>the segmentation of new words</td><td>the set of tokens in the vocabulary</td></tr>
+          <tr><td>One token in a WordPiece vocabulary</td><td>all the pieces to the right: the next place moves</td><td>the pieces to the left</td></tr>
+          <tr><td>The count of a Unigram token</td><td>the sum $Z$ and with it the probabilities of all the tokens</td><td>the set of possible segmentations</td></tr>
+          <tr><td>One character in a UTF-8 text</td><td>only its own bytes</td><td>the bytes of the neighbouring characters</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the problem card the block “What depends on what” under the steps shows all this: a map of the quantities of your problem, where you can see what a number was made of and where it goes, and the mode “What if” — change a frequency, a rule or a letter and compare the result before and after.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>How to type an answer</h2>
+    <p><strong>Numbers</strong> are typed as on a calculator: <code>20</code>, <code>-1.5</code>, a fraction <code>5/12</code>, <code>ln(0.2)</code>, <code>exp(-2)</code>. The answer is checked exactly or up to the rounding you wrote, and in the next fields the trainer accepts a number computed from your rounded value.</p>
+    <p><strong>A segmentation</strong> is tokens separated by spaces: <code>h ug s</code>. Other separators work too: <code>h|ug|s</code>, <code>h + ug + s</code>. The end-of-word mark is <code>_</code>, a continuation of a word in WordPiece is <code>##</code>: <code>hug ##s</code>. Under the field you can see how the trainer read your answer.</p>
+    <p>Instead of a number you can type an expression with names — they are shown above the fields of the step in the line “Names for the answer”. Word frequencies are <code>c1</code>, <code>c2</code>; a pair count is <code>f1_3</code>: the training step and the number of the pair; the text length is <code>N1</code>, the vocabulary is <code>V1</code>. In Unigram <code>n2</code> is the count of a token, <code>Z</code> is their sum, <code>p2</code> is the probability, <code>q2</code> is its logarithm, <code>b3</code> is the best sum for three letters. In UTF-8 <code>U1</code> is the character number, <code>B1_2</code> is the second byte of the first character. Type <code>c1 + c5</code> or <code>b1 + q5</code> — the trainer substitutes the numbers, shows the substitution and checks the result. The calculator icon in a field (or Alt+E) opens the formula editor.</p>
+  </section>
+
+  <section id="how">
+    <h2>How the trainer works</h2>
+    <ul>
+      <li><strong>Six formats:</strong> training BPE, encoding with BPE, training WordPiece, encoding with WordPiece, Unigram with the Viterbi algorithm and an EM step, UTF-8 bytes. Each goes from the first step to a result that can be checked.</li>
+      <li><strong>The figure</strong> shows the tokens, the counts and the vocabulary at every step. There are other views too: the merge tree, the growth of the vocabulary, the lattice of segmentations, a table. The figure has only what you have already computed; the rest is “?”.</li>
+      <li><strong>3D model:</strong> words are rows of blocks, the width is the letters, the height is the frequency, and the vocabulary shelf stands behind. For Unigram the height is the price of a token, for UTF-8 the blocks are bits. Rotate, zoom, go through the steps.</li>
+      <li><strong>Any quantity can be clicked:</strong> what it is, where it came from, what it is made of and where it is used. The quantities inside the formulas open too — all the way down to the letters and the word frequencies.</li>
+      <li><strong>The step-by-step walkthrough and the full decoding</strong> are under the steps of every problem. Items of unsolved steps are closed: you can open them, but the step will count as peeked. Every line has “More detail” with the computations and the concepts of the “Math base”: token, vocabulary, merge, lattice, log probability, byte and others.</li>
+      <li><strong>The AI writes the problems, the trainer computes the numbers.</strong> “Your own problem” uses your words and the same checks; there are ready examples and random data.</li>
+      <li><strong>Typical mistakes are recognized:</strong> a pair counted by the number of words and not by their frequencies; a repetition inside a word forgotten; a rule applied out of order; a piece that is not the longest; a forgotten ##; probabilities added instead of multiplied; a forgotten byte prefix. The hints go from general to specific, and every field has help, a question to the tutor and the answer of that field.</li>
+      <li><strong>Training can go on</strong> with “Create the next step”: one more merge. The exam, “Solve all the steps”, printing a series, a link to a series and the backup work as in the other practice pages of the course.</li>
+      <li><strong>Without the AI server</strong> there is a built-in set of 19 checked problems of three levels.</li>
+      <li><strong>Tokenizer Test</strong> at the end of the page is a laboratory on a real text: train a vocabulary, compare four algorithms, measure the price of a language.</li>
+      <li>The problems and your progress are kept only in your browser.</li>
+    </ul>
+  </section>
+
+  <section id="tokenizer-test">
+    <h2>Tokenizer Test: a vocabulary on a real text</h2>
+    <p>The same algorithms on a whole text. The laboratory has five parts. <strong>Train on a text</strong> — choose the vocabulary size and see which tokens your phrase falls into. <strong>Four algorithms</strong> — one phrase, four segmentations and a check of whether the text can be restored. <strong>The price of a language</strong> — why the same sentence costs a different number of tokens in different languages. <strong>Where it breaks</strong> — spaces, case, typos, numbers, emoji. <strong>Vocabulary size</strong> — the longer the vocabulary, the shorter the text, but the larger the embedding table.</p>
+    <p>All the computations run in the browser, and the text is not sent anywhere. Real tokenizers are trained on billions of words, this one on a single story, so its tokens are shorter, while the patterns are the same. The button “Tokenizer Test” in a problem card brings the words of the problem to the first part.</p>
+    <div id="tk-test"></div>
+  </section>
+</main>
+</body>
+</html>

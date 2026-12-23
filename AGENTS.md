@@ -42,7 +42,7 @@
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
 ├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
-├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты)
+├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты); tokenizer — токенизатор (engine.js, tok.js, help.js, texts.js, bank.js, toktr.js, base.js, sheet.js, quant.js, views.js, net3d.js, walk.js, dep.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, walkp.js)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
 │   ├── css/course.css          # дизайн-система: токены, каркас, математический текст, рисунки, тесты
@@ -79,6 +79,7 @@
 │                               #   тренажёр «Свёрточная сеть»: градиенты против разностной производной, весь набор, типичные ошибки, лист, разбор клеток, 3D-модель сети, «Тест CNN» (свёртка = движок, ядра, поле зрения, разбор клетки, пояснения, опыты со свойствами: шаг, пулинг, эквивариантность сдвига, шум σ·√(Σw²)), «Своя сеть», страницы (cnntrainer.test.js)
 │                               #   тренажёр «Рекуррентная сеть»: BPTT против разностной производной, набор, ошибки, лист, «Что по чему», разбор по шагам, 3D-модель, «Своя сеть», «Тест RNN» (градиенты RNN/GRU/LSTM, обучение, выводы), страницы (rnntrainer.test.js; общая проверка арифметики строк — lib/arith.js); LSTM и GRU — то же самое для ячеек с вентилями (gatedtrainer.test.js)
 │                               #   тренажёр «Трансформер»: градиенты против разностной производной, набор, ошибки, лист (числа и матрицы), «Что по чему», карточки, разбор, 3D-модель, «Свой блок», лаборатория (градиенты, KV-кэш, цена, опыты, выводы), страницы (transformertrainer.test.js)
+│                               #   тренажёр «Токенизатор»: слияния, Витерби, EM и UTF-8 против независимых реализаций, набор, ошибки, лист, карточки, разбор, 3D-модель, «Своя задача», лаборатория, страницы (tokenizertrainer.test.js)
 └── .github/workflows/pages.yml # тесты + публикация на GitHub Pages при push в main
 ```
 
@@ -920,6 +921,33 @@ page, markdown, assistant, expr и `data-scripts`, затем вызывает `
 * **Общий лист `sheet.js`** (`MC.nnSheet`) перерисовывается не чаще раза за кадр и только рядом с экраном: иначе «Решить все шаги» у большого блока занимает минуту.
   Не вызывайте отрисовку листа напрямую из `update`.
 * Проверка: `tests/js/transformertrainer.test.js`, `node tools/qa.mjs --only transformer`; после правок общих скриптов — ещё тесты и qa `backprop`, `neural-net`, `cnn`, `rnn`.
+
+### Тренажёр «Токенизатор» (`trainers/tokenizer/`)
+
+Под уроками 8.3 и 8.1 (`lesson: '8.3', also: ['8.1']`, значок `#`). Пятый плагин ядра `MC.bpTrainer.make`; интерфейс — общий
+`trainers/backprop/app.js`. Здесь нет градиентов: задача — алгоритм над строками, поэтому в ядре появился тип поля `text`.
+
+* **Шесть форматов** (`kind`): `bpe` — обучение BPE (частоты пар, слияние, новые разбиения, длина текста N и словарь V, сжатие), `bpeenc` — кодирование
+  готовыми правилами (на каждом шаге — правило с наименьшим номером), `wptrain` — обучение WordPiece ($s = f(ab)/(f(a)f(b))$), `wpenc` — самый длинный
+  кусок, `##` и `[UNK]`, `unigram` — Витерби по $\ln p$ и, если `em`, шаг EM (α, β, ожидаемые числа), `utf8` — символ → байты. Данные — `p[kind]`, пределы — `LIM`.
+* **Соглашения** (сказаны в условии): при равных частотах берётся пара, встреченная первой при чтении слов слева направо; одинаковые пары
+  внутри слова считаются все, сливаются слева направо без наложений; конец слова — `_`; оценка WordPiece — по описанию BERT и курсу Hugging Face
+  (код обучения Google не опубликован). `validate` отклоняет задачу с неоднозначным лучшим разбиением.
+* **Движок** — `engine.js` (`MC.tokEngine`, работает в Node): `train`, `encodeBpe`, `encodeWp`, `lattice`, `viterbi`, `forwardBackward`, `utf8` — для задач;
+  `fit` (пересчитывает только затронутые слова), `fitUnigram`, `encode`, `decode` — для лаборатории (`bpe`, `byte`, `wp`, `uni`).
+* **Поле `text`** (ядро `bp.js`): ответ — разбиение, токены через пробел или `|`; `readSeg` в `tok.js` читает запись, `check` объясняет, что не так (лишняя буква, не та
+  граница). Под полем — как запись понята. Кнопки калькулятора у него нет.
+* **Тексты** — `texts.js`, справка полей и ошибки — `help.js`, ядро — `toktr.js` (`MC.tokenizerTrainer._pure`), набор — `bank.js` (`MC.tokenizerBank`, 19 задач; число
+  названо на страницах; слова подобраны под язык страницы), понятия «Математической базы» — `base.js`.
+* **Величины** — `quant.js` (`MC.tokQ`): `graph(p)` — кто из чего считается; карточки, лист (`sheet.js`), разбор (`walk.js`) и «Что от чего зависит» (`dep.js`: связи и
+  «Что если» — изменить частоту и увидеть, сменится ли слияние) читают этот граф.
+* **Рисунок** `views.js` (`MC.tokViews`): слова и таблица пар, дерево слияний, кривая «длина — словарь», решётка Unigram, биты UTF-8. Нерешённое — «?» (`knownFn`, `shut`):
+  разбиения после нерешённого слияния не показываются. **3D** — `net3d.js` (`MC.tok3D.scene` — чистая функция; `PITCH` — шаг рядов, чтобы дальние были видны).
+* **«Тест Tokenizer»** (`#tokenizer-test`, `<div id="tk-test">`, `lab.js`, `mc:tk-lab`), пять вкладок: «Обучить на тексте», «Четыре алгоритма», «Цена языка»,
+  «Где ломается», «Размер словаря». Выводы (`*Report`) собираются из посчитанных чисел. Текст ученика не сохраняется и не уходит из браузера.
+* **«Своя задача»** `custom.js` (`MC.tokenizerCustom`): слова, правила, словарь строкой, готовые примеры `PRESETS`, `randomGood`; здесь же `MC.trainerConf`
+  (`host: 'tk'`, `store: 'tokenizer-trainer'`).
+* Проверка: `tests/js/tokenizertrainer.test.js`, `node tools/qa.mjs --only tokenizer`; после правок общих скриптов — ещё тесты и qa остальных тренажёров на этом ядре.
 
 ---
 
