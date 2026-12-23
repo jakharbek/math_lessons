@@ -197,8 +197,9 @@
     try { return dec.decode(b); } catch (e) { return Array.from(b, (x) => '⟨' + x.toString(16).toUpperCase().padStart(2, '0') + '⟩').join(''); }
   }
   const bytesToText = (ts) => new TextDecoder('utf-8').decode(Uint8Array.from(ts.join(''), (c) => c.charCodeAt(0) - BYTE0));
-  /** Предварительное деление, как в GPT-2: пробел уходит в начало следующего слова, ничего не теряется. */
-  const SPLIT = / ?\p{L}[\p{L}\p{M}‘’'ʻʼ]*| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+/gu;
+  /** Предварительное деление, как в GPT-2: пробел уходит в начало следующего слова, ничего не теряется; из нескольких пробелов со словом
+   *  остаётся последний. */
+  const SPLIT = / ?\p{L}[\p{L}\p{M}‘’'ʻʼ]*| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu;
   const preSplit = (text) => String(text).match(SPLIT) || [];
   /** Деление BERT: слова и отдельные знаки, пробелы выбрасываются. */
   const preBert = (text) => String(text).match(/[\p{L}\p{M}\p{N}‘’'ʻʼ]+|[^\s\p{L}\p{N}]/gu) || [];

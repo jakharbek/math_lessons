@@ -802,7 +802,7 @@
   }
   function renderOrderSummary() {
     const o = store.order;
-    const parts = [L.levels[o.level - 1].name, o.kinds.map((k) => L.kinds[k].toLowerCase()).join(', '), T.orderSum(o.count)];
+    const parts = [L.levels[o.level - 1].name, o.kinds.map((k) => L.kinds[k].replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase())).join(', '), T.orderSum(o.count)];
     if (o.mode === 'exam') parts.push(T.examShort);
     if (o.custom != null) parts.push(T.customShort);
     ui.orderSummary.textContent = parts.join(' · ');

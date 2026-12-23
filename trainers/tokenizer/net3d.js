@@ -80,8 +80,9 @@
       return b;
     });
   }
+  const COLS = 9; // букв в ряду полки словаря на узком экране
   const SCENE = {
-    bpe(p, key, ok, X) {
+    bpe(p, key, ok, X, cols) {
       const T = TK.dataOf(p).tok;
       const { t, after } = MC.tokViews.stageAt(p, key);
       const did = after && (t === 0 || ok('m' + t));
@@ -110,16 +111,18 @@
       groups.push({ id: 'v', name: X.vocab });
       const okS = ok('s');
       let x = 0;
+      let zv = zs; // на узком экране полка — в несколько рядов: иначе она вытягивает рисунок, и слова мелкие
       (okS ? s.vocab : []).forEach((tk, i) => {
         const c = sy.get(tk) || 0;
         const w = Math.max(1, width(tk) * 0.72);
-        boxes.push({ id: 'v.' + i, g: 'v', x: x + w / 2, z: zs, w: w - GAP, d: 0.8, h: 0.12 + 2.6 * c / mx, y: (0.12 + 2.6 * c / mx) / 2, cls: did && hot && tk === hot.token ? 'new' : width(tk) > 1 ? 'old' : 'base', label: tk, tok: tk, q: null, tip: tk + ' · ' + c, info: [[X.vocab, i], [X.freq, c]] });
+        if (cols && x + w > cols + 1e-9) { x = 0; zv -= 2.4; }
+        boxes.push({ id: 'v.' + i, g: 'v', x: x + w / 2, z: zv, w: w - GAP, d: 0.8, h: 0.12 + 2.6 * c / mx, y: (0.12 + 2.6 * c / mx) / 2, cls: did && hot && tk === hot.token ? 'new' : width(tk) > 1 ? 'old' : 'base', label: tk, tok: tk, q: null, tip: tk + ' · ' + c, info: [[X.vocab, i], [X.freq, c]] });
         x += w;
       });
       labels.push({ text: X.vocab, at: [-0.5, 0.3, zs], g: 'v', end: true });
       return { boxes, groups, labels };
     },
-    bpeenc(p, key, ok, X) {
+    bpeenc(p, key, ok, X, cols) {
       const T = TK.dataOf(p).tok;
       const m = /^e(\d+)_(\d+)$/.exec(key);
       const cj = m ? +m[1] - 1 : T.words.length - 1;
@@ -128,6 +131,7 @@
       const groups = [];
       const labels = [];
       let x0 = 0;
+      let z0 = 0; // на узком экране второе слово — перед первым, а не рядом
       T.words.forEach((w, j) => {
         if (j > cj) return;
         const r = T.runs[j];
@@ -135,19 +139,20 @@
         groups.push({ id: g, name: w });
         const rows = [{ seg: r.start, r: null }].concat(r.steps.filter((s, i) => (j < cj || i <= ci) && ok('e' + (j + 1) + '_' + (i + 1))).map((s) => ({ seg: s.to, r: s.r, hit: T.merges[s.r].join('') })));
         rows.forEach((q, k) => {
-          const z = k * PITCH;
+          const z = z0 + k * PITCH;
           const y0 = 0;
           const list = rowOf(q.seg, z, g + '.' + k, (t) => ({ h: 0.45 + 0.14 * (width(t) - 1), y0, cls: k && t === q.hit ? 'new' : width(t) > 1 ? 'old' : 'base', q: k ? T.names[j][k - 1][1] : null, tip: t, info: [[X.word, w], [X.row, k ? X.rule + ' ' + q.r : X.start], [X.len, width(t)]] }), x0);
           list.forEach((b) => { b.g = g; });
           boxes.push(...list);
-          if (!j) labels.push({ text: k ? X.rule + ' ' + q.r : X.start, at: [x0 - 0.5, 0.3, z], g, end: true });
+          if (!j || cols) labels.push({ text: k ? X.rule + ' ' + q.r : X.start, at: [x0 - 0.5, 0.3, z], g, end: true });
           else labels.push({ text: k ? '№' + q.r : '', at: [x0 - 0.35, 0.3, z], g, end: true });
         });
-        x0 += r.start.length + 2.2;
+        if (cols) z0 += (r.steps.length + 1) * PITCH + 1;
+        else x0 += r.start.length + 2.2;
       });
       return { boxes, groups, labels };
     },
-    wpenc(p, key, ok, X) {
+    wpenc(p, key, ok, X, cols) {
       const T = TK.dataOf(p).tok;
       const m = /^w(\d+)_(\d+)$/.exec(key);
       const cj = m ? +m[1] - 1 : T.words.length - 1;
@@ -160,17 +165,18 @@
         if (j > cj) return;
         const g = 'w' + j;
         const L = E.chars(w);
+        const z0 = cols && j ? T.runs[j].steps.length * PITCH + 1.8 : 0; // на узком экране второе слово — перед первым
         groups.push({ id: g, name: w });
-        L.forEach((c, i) => boxes.push({ id: g + '.l' + i, g, x: x0 + i + 0.5, y: 0.2, z: 0, w: 1 - GAP, h: 0.4, d: 0.8, cls: 'base', label: c, tok: c, q: 'w' + (j + 1), tip: c, info: [[X.word, w], ['', X.place(i + 1, L.length)]] }));
+        L.forEach((c, i) => boxes.push({ id: g + '.l' + i, g, x: x0 + i + 0.5, y: 0.2, z: z0, w: 1 - GAP, h: 0.4, d: 0.8, cls: 'base', label: c, tok: c, q: 'w' + (j + 1), tip: c, info: [[X.word, w], ['', X.place(i + 1, L.length)]] }));
         T.runs[j].steps.forEach((s, i) => {
           if ((j === cj && i > ci) || !ok('w' + (j + 1) + '_' + (i + 1))) return;
-          const z = -(i + 1) * PITCH;
+          const z = z0 - (i + 1) * PITCH;
           const tried = E.looked(s);
           const N = tried.length;
           tried.forEach((q, k) => boxes.push({ id: g + '.' + i + '.' + k, g, x: x0 + s.i + q.l / 2, y: (N - 1 - k) * 0.52 + 0.22, z, w: q.l - GAP, h: 0.44, d: 0.8, cls: q.ok && q.l === s.l ? 'new' : 'miss', label: q.t, tok: q.t, q: T.names[j][i][1], tip: q.t + ' · ' + (q.ok ? X.hit : X.miss), info: [[X.word, w], ['', X.piece(i + 1)], ['', q.ok ? X.hit : X.miss]] }));
-          labels.push({ text: j ? String(i + 1) : X.piece(i + 1), at: [x0 - 0.4, 0.3, z], g, end: true });
+          labels.push({ text: j && !cols ? String(i + 1) : X.piece(i + 1), at: [x0 - 0.4, 0.3, z], g, end: true });
         });
-        x0 += L.length + 1.8;
+        if (!cols) x0 += L.length + 1.8;
       });
       return { boxes, groups, labels };
     },
@@ -198,36 +204,40 @@
       });
       return { boxes, groups, labels };
     },
-    utf8(p, key, ok, X) {
+    utf8(p, key, ok, X, cols) {
       const T = TK.dataOf(p).tok;
       const m = /^c(\d+)$/.exec(key);
       const upto = m ? +m[1] - 1 : 99;
       const boxes = [];
       const groups = [];
       const labels = [];
+      let row = 0; // на узком экране байты символа стоят друг за другом, а не в одну линию
       T.chars.forEach((c, i) => {
         if (i > upto) return;
         const g = 'c' + i;
-        const z = i * 1.7;
+        const z = cols ? row : i * 1.7;
         groups.push({ id: g, name: c.c });
         labels.push({ text: c.c, at: [-0.7, 0.4, z], g, end: true, big: true });
         const vis = ok('c' + (i + 1));
         (vis ? c.u.bytes : [0]).forEach((b, l) => {
+          const zb = cols ? row : z;
+          const x0 = cols ? 0 : l * 9.2;
+          if (cols) row += 1.7;
           const bits = MC.tokViews.bits(b);
           bits.forEach((q, k) => {
             const pre = k < (l ? 2 : MC.tokViews.PRE[c.u.n]);
             const h = vis ? (q === '1' ? 1 : 0.14) : 0.3;
-            boxes.push({ id: g + '.' + l + '.' + k, g, x: l * 9.2 + k + 0.5, y: h / 2, z, w: 1 - GAP, h, d: 1 - GAP, cls: !vis ? 'unk' : pre ? 'pre' : 'dat', label: vis ? q : '?', tok: null, q: vis ? 'B' + (i + 1) + '_' + (l + 1) : 'm' + (i + 1), tip: X.byte + ' ' + (l + 1) + ', ' + X.bit + ' ' + (7 - k), info: [[X.char, c.c], [X.byte, vis ? b : '?'], ['', !vis ? '?' : pre ? X.pre : X.dat]] });
+            boxes.push({ id: g + '.' + l + '.' + k, g, x: x0 + k + 0.5, y: h / 2, z: zb, w: 1 - GAP, h, d: 1 - GAP, cls: !vis ? 'unk' : pre ? 'pre' : 'dat', label: vis ? q : '?', tok: null, q: vis ? 'B' + (i + 1) + '_' + (l + 1) : 'm' + (i + 1), tip: X.byte + ' ' + (l + 1) + ', ' + X.bit + ' ' + (7 - k), info: [[X.char, c.c], [X.byte, vis ? b : '?'], ['', !vis ? '?' : pre ? X.pre : X.dat]] });
           });
-          if (vis) labels.push({ text: c.u.hex.split(' ')[l], at: [l * 9.2 + 4, 0, z + 0.75], g, mid: true });
+          if (vis) labels.push({ text: c.u.hex.split(' ')[l], at: cols ? [8.4, 0.2, zb] : [x0 + 4, 0, z + 0.75], g, mid: !cols });
         });
       });
       return { boxes, groups, labels };
     },
   };
   SCENE.wptrain = SCENE.bpe;
-  function scene(p, key, ok, lang = 'ru') {
-    const S = SCENE[p.kind](p, key, ok || (() => true), TX(lang));
+  function scene(p, key, ok, lang = 'ru', cols = 0) {
+    const S = SCENE[p.kind](p, key, ok || (() => true), TX(lang), cols);
     const xs = S.boxes.flatMap((b) => [b.x - b.w / 2, b.x + b.w / 2]);
     const zs = S.boxes.flatMap((b) => [b.z - b.d / 2, b.z + b.d / 2]);
     S.floor = { x0: Math.min(...xs) - 0.4, x1: Math.max(...xs) + 0.4, z0: Math.min(...zs) - 0.4, z1: Math.max(...zs) + 0.4 };
@@ -270,7 +280,7 @@
     const panel = H('div', { class: 'c3-panel', 'aria-live': 'polite' });
     const box = H('div', { class: 'c3-box nn-sheet-in' }, H('p', { class: 'tk-fine' }, X.about[p.kind]), chips, stage, passBox, panel, H('p', { class: 'c3-keys' }, X.keys));
     el.append(H('summary', { class: 'nn-sheet-sum' }, H('span', { class: 'nn-sheet-t' }, X.title), H('span', { class: 'tr-note-small' }, ' — ' + X.sub)), box);
-    const fs = MC.anim && MC.anim.fullscreen ? MC.anim.fullscreen(box, { onchange: () => { size(); fly(home(), true); } }) : null;
+    const fs = MC.anim && MC.anim.fullscreen ? MC.anim.fullscreen(box, { onchange: () => { size(); build(); fly(home(), true); } }) : null;
     if (fs) zoom.append(fs.button);
     let SC = null;
     let W = 720;
@@ -279,13 +289,14 @@
     let anim = null;
     let tl = null;
     const size = () => { W = stage.clientWidth || 720; Hh = stage.clientHeight || 480; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); };
-    const build = () => { SC = scene(p, st.key, okAt(st.key), lang); if (st.sel && !SC.boxes.some((b) => b.id === st.sel)) st.sel = null; if (st.g && !SC.groups.some((g) => g.id === st.g)) st.g = null; };
-    const full = () => scene(p, keys[keys.length - 1], known, lang);
+    const cols = () => (W < 560 ? COLS : 0);
+    const build = () => { SC = scene(p, st.key, okAt(st.key), lang, cols()); if (st.sel && !SC.boxes.some((b) => b.id === st.sel)) st.sel = null; if (st.g && !SC.groups.some((g) => g.id === st.g)) st.g = null; };
+    const full = () => scene(p, keys[keys.length - 1], known, lang, cols());
     function home() {
       const list = st.g ? SC.boxes.filter((b) => b.g === st.g) : SC.boxes.concat(full().boxes);
       const pts = cornersOf(list);
-      const z = Math.max(...pts.map((q) => q[2]));
-      if (!st.g || st.g !== 'l') pts.push([Math.min(...pts.map((q) => q[0])) - (W < 560 ? 1.6 : 2.4), 0, z]);
+      // место под подписи рядов: буква подписи — около 0,3 единицы
+      SC.labels.forEach((q) => { if (q.end && q.text && (!st.g || q.g === st.g)) pts.push([q.at[0] - 0.3 * E.chars(q.text).length * (q.big ? 2.2 : 1), q.at[1], q.at[2]]); else if (!q.mid && q.text && (!st.g || q.g === st.g)) pts.push([q.at[0] + 0.7, q.at[1], q.at[2]]); });
       return C3.fitCam(pts, VIEW[pref.view].yaw, VIEW[pref.view].pitch, W, Hh, FOV);
     }
     function fly(to, now) {
@@ -471,7 +482,7 @@
     let lw = 0;
     function start() { if (!tl) setupPass(); draw(); }
     if (root.ResizeObserver) {
-      ro = new root.ResizeObserver(() => { const w = stage.clientWidth; if (!el.open || !SC || Math.abs(w - lw) < 4) return; lw = w; size(); fly(home(), true); });
+      ro = new root.ResizeObserver(() => { const w = stage.clientWidth; if (!el.open || !SC || Math.abs(w - lw) < 4) return; lw = w; size(); build(); fly(home(), true); });
       ro.observe(stage);
     }
     if (el.open) root.setTimeout(() => { if (el.isConnected && !tl) start(); }, 0);

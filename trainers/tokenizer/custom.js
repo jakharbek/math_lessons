@@ -31,7 +31,7 @@
       memo: [
         'BPE, обучение: слова разбиты на буквы. Частота пары — сумма по словам: сколько раз пара стоит в слове × частота слова. Склеиваем самую частую пару, записываем правило, считаем заново. При равенстве — пара, которая встретилась раньше.',
         'BPE, кодирование: правила применяют в порядке обучения — каждый раз правило с наименьшим номером среди возможных, — пока подходит хоть одно. WordPiece: слева направо самый длинный кусок из словаря; куска нет — всё слово [UNK].',
-        String.raw`WordPiece, обучение: $\text{оценка}(a, b) = \dfrac{f(ab)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{f(t)}{\sum f}$, лучшее разбиение — с наибольшей суммой логарифмов: $V_j = \max\,(V_i + \ln p(t))$.`,
+        String.raw`WordPiece, обучение: $\text{оценка}(a, b) = \dfrac{f(a, b)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{n_t}{Z}$, лучшее разбиение — с наибольшей суммой логарифмов: $b_j = \max\,(b_i + \ln p(t))$.`,
         'UTF-8: до 127 — один байт 0xxxxxxx; до 2047 — два: 110xxxxx 10xxxxxx; до 65535 — три: 1110xxxx и два по 10xxxxxx; дальше — четыре: 11110xxx и три по 10xxxxxx.',
       ],
     },
@@ -47,7 +47,7 @@
       memo: [
         'BPE training: the words are split into letters. The count of a pair is a sum over the words: how many times the pair stands in the word × the word frequency. Merge the most frequent pair, write the rule down, count again. On a tie take the pair that occurred earlier.',
         'BPE encoding: the rules are applied in the order of training — each time the possible rule with the smallest number — while at least one fits. WordPiece: from left to right, the longest piece from the vocabulary; no piece — the whole word is [UNK].',
-        String.raw`WordPiece training: $\text{score}(a, b) = \dfrac{f(ab)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{f(t)}{\sum f}$, the best segmentation has the largest sum of logarithms: $V_j = \max\,(V_i + \ln p(t))$.`,
+        String.raw`WordPiece training: $\text{score}(a, b) = \dfrac{f(a, b)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{n_t}{Z}$, the best segmentation has the largest sum of logarithms: $b_j = \max\,(b_i + \ln p(t))$.`,
         'UTF-8: up to 127 — one byte 0xxxxxxx; up to 2047 — two: 110xxxxx 10xxxxxx; up to 65535 — three: 1110xxxx and two 10xxxxxx; beyond — four: 11110xxx and three 10xxxxxx.',
       ],
     },
@@ -63,7 +63,7 @@
       memo: [
         'BPE ni o‘qitish: so‘zlar harflarga bo‘lingan. Juftlik chastotasi — so‘zlar bo‘yicha yig‘indi: juftlik so‘zda necha marta turgani × so‘z chastotasi. Eng ko‘p uchragan juftlikni birlashtiramiz, qoidani yozamiz, qaytadan sanaymiz. Tenglikda — oldinroq uchragan juftlik.',
         'BPE bilan kodlash: qoidalar o‘qitish tartibida qo‘llanadi — har safar mumkin bo‘lganlardan eng kichik raqamlisi, — hech bo‘lmasa bittasi mos kelguncha. WordPiece: chapdan o‘ngga lug‘atdagi eng uzun bo‘lak; bo‘lak bo‘lmasa — butun so‘z [UNK].',
-        String.raw`WordPiece ni o‘qitish: $\text{baho}(a, b) = \dfrac{f(ab)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{f(t)}{\sum f}$, eng yaxshi bo‘linish — logarifmlar yig‘indisi eng kattasi: $V_j = \max\,(V_i + \ln p(t))$.`,
+        String.raw`WordPiece ni o‘qitish: $\text{baho}(a, b) = \dfrac{f(a, b)}{f(a)\,f(b)}$. Unigram: $p(t) = \dfrac{n_t}{Z}$, eng yaxshi bo‘linish — logarifmlar yig‘indisi eng kattasi: $b_j = \max\,(b_i + \ln p(t))$.`,
         'UTF-8: 127 gacha — bitta bayt 0xxxxxxx; 2047 gacha — ikkita: 110xxxxx 10xxxxxx; 65535 gacha — uchta: 1110xxxx va ikkita 10xxxxxx; undan keyin — to‘rtta: 11110xxx va uchta 10xxxxxx.',
       ],
     },
