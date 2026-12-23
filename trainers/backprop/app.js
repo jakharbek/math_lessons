@@ -1538,7 +1538,9 @@
     // имена для ответа: числа условия, прошлых шагов и полей этого шага выше
     const ctxBar = !done && !exam && step.fields.some((f) => f.type === 'num') ? contextBar(p, step, m, inputs) : null;
     if (ctxBar) refresh.push(() => ctxBar.sync());
-    const grid = H('div', { class: 'gd-fields' + (step.fields.some((f) => f.type === 'choice') ? ' choices' : '') });
+    // длинное обозначение (частота пары, логарифм вероятности) — поля в одну колонку, иначе числу не хватает места
+    const longLhs = (f) => f.lhs && f.type !== 'text' && f.lhs.replace(/\\(mathrm|mathtt|text|operatorname|mathbf|bar|tilde|hat|\\,|[,;!])/g, '').replace(/\\[a-z]+/g, 'x').replace(/[{}_^\s]/g, '').length + (typeof f.value === 'number' && String(f.value).length > 6 ? 6 : 0) > 13;
+    const grid = H('div', { class: 'gd-fields' + (step.fields.some((f) => f.type === 'choice') ? ' choices' : '') + (step.fields.some(longLhs) ? ' longs' : '') });
     for (const f of step.fields) {
       const msg = H('small', { class: 'gd-fb', 'aria-live': 'polite' });
       fb[f.key] = msg;
@@ -1562,7 +1564,7 @@
       }
       const inp = H('input', {
         type: 'text', class: 'tr-input gd-in', id: 'gd-in-' + f.key, 'data-f': f.key, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off',
-        inputmode: 'text', 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
+        inputmode: 'text', placeholder: f.type === 'text' && !done ? f.ph || null : null, 'aria-label': step.title + ': ' + (f.lhs || '').replace(/\\[a-z]+|[{}_^]/g, ' '), readonly: done ? true : null,
       });
       inp.value = st.in[f.key] || '';
       const prevw = H('small', { class: 'gd-prev', 'aria-live': 'polite' });
@@ -1570,6 +1572,15 @@
         const v = inp.value.trim();
         prevw.replaceChildren();
         prevw.dataset.s = '';
+        if (v && f.type === 'text') {
+          // запись токенов: показываем, как её прочитал тренажёр (границы видны сразу)
+          const t = f.preview ? f.preview(v) : null;
+          if (t) {
+            prevw.dataset.s = 'ok';
+            prevw.replaceChildren(H('span', { class: 'gd-pv' }, texNode(t)));
+          }
+          return;
+        }
         // в контрольной подстановка имён показала бы числа эталона — не показываем
         if (!v || exam) return;
         if (/^[-−+]?\d+([.,]\d+)?$/.test(v)) return;
@@ -1621,14 +1632,14 @@
       });
       inp._gd = { p, step, f, mode: m };
       inputs[f.key] = inp;
-      const open = done || !MC.calc ? null : H('button', { type: 'button', class: 'tr-calc-open', title: T.calcOpen, 'aria-label': T.calcOpen, tabindex: '-1' }, icon('calc'));
+      const open = done || !MC.calc || f.type === 'text' ? null : H('button', { type: 'button', class: 'tr-calc-open', title: T.calcOpen, 'aria-label': T.calcOpen, tabindex: '-1' }, icon('calc'));
       if (open) {
         open.addEventListener('mousedown', (e) => e.preventDefault());
         open.addEventListener('click', () => openCalc(inp));
       }
       if (!done && st.fs && st.fs[f.key]) inp.classList.add('peek');
       const tools = exam ? null : fieldTools(p, step, f, status, m, msg, inp);
-      grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' ? ' expr' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
+      grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' || f.type === 'text' ? ' expr' : '') + (f.type === 'text' ? ' text' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
     }
     if (ctxBar) li.append(ctxBar.el);
     li.append(grid);
@@ -1865,6 +1876,7 @@
   function openCalc(inp) {
     if (!MC.calc || !inp || !inp._gd || inp.readOnly) return;
     const { p, step, f, mode: m } = inp._gd;
+    if (f.type === 'text') return; // токены — не формула
     const i = store.problems.indexOf(p);
     const s = G.statement(p, lang);
     const point = {};

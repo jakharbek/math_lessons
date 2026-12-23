@@ -2046,6 +2046,15 @@
         uz: 'Transformer bloki tokenlardan tekshiruvgacha: so‘rovlar, kalitlar va qiymatlar, diqqat vaznlari, boshlar, niqob, qoldiq bog‘lanishlar, normallash va FFN, javob, yo‘qotish, diqqat softmaxi orqali teskari o‘tish va yangilash. Blok sonlarda va 3D da, istalgan kattalik tahlili, to‘liq ochib berish va kichik transformer sizning matningizda o‘qiydigan laboratoriya.',
       },
     },
+    {
+      id: 'tokenizer', folder: 'tokenizer', lesson: '8.3', also: ['8.1'], mark: '#',
+      title: { ru: 'Тренажёр: токенизатор', en: 'Practice: a tokenizer', uz: 'Mashq: tokenizator' },
+      summary: {
+        ru: 'Как текст становится номерами: обучение BPE и WordPiece, кодирование новых слов, Unigram с алгоритмом Витерби, байты UTF-8. Каждая частота и каждое слияние — на рисунке и в 3D, полная расшифровка, «Что если» и лаборатория, где словарь обучается на вашем тексте.',
+        en: 'How text becomes numbers: training BPE and WordPiece, encoding new words, Unigram with the Viterbi algorithm, UTF-8 bytes. Every count and every merge in a figure and in 3D, the full decoding, “What if” and a lab where a vocabulary is trained on your own text.',
+        uz: 'Matn qanday raqamlarga aylanadi: BPE va WordPiece ni o‘qitish, yangi so‘zlarni kodlash, Viterbi algoritmi bilan Unigram, UTF-8 baytlari. Har bir chastota va birlashtirish — rasmda va 3D da, to‘liq ochib berish, «Agar… bo‘lsa» va lug‘at sizning matningizda o‘qitiladigan laboratoriya.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

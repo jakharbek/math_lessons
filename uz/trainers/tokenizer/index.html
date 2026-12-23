@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uz" data-trainer="tokenizer">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashq: tokenizator — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Tokenizatsiya mashqi: BPE va WordPiece ni o‘qitish, yangi so‘zlarni kodlash, Unigram va Viterbi algoritmi, UTF-8 baytlari. Masalalarni AI tuzadi, har bir son va bo‘linishni mashq tekshiradi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-page="app" data-scripts="../../../assets/js/calc.js,../../../assets/js/cam3d.js,../../../trainers/backprop/bp.js,../../../trainers/neural-net/mathbase.js,../../../trainers/tokenizer/engine.js,../../../trainers/tokenizer/tok.js,../../../trainers/tokenizer/help.js,../../../trainers/tokenizer/texts.js,../../../trainers/tokenizer/base.js,../../../trainers/tokenizer/sheet.js,../../../trainers/tokenizer/bank.js,../../../trainers/tokenizer/toktr.js,../../../trainers/neural-net/symbols.js,../../../trainers/neural-net/sheet.js,../../../trainers/tokenizer/quant.js,../../../trainers/tokenizer/views.js,../../../trainers/tokenizer/net3d.js,../../../trainers/neural-net/walkp.js,../../../trainers/tokenizer/walk.js,../../../trainers/tokenizer/dep.js,../../../trainers/tokenizer/lab.js,../../../trainers/tokenizer/custom.js,../../../trainers/backprop/app.js"></script>
+</head>
+<body>
+<section class="lesson-hero wrap-xs trainer-hero">
+  <h1 class="rise">Tokenizator</h1>
+  <p class="dek rise">Tokenizatsiya mashqi — har qanday til modelining birinchi qadami. Model harflarni ko‘rmaydi: matn avval tokenlarga bo‘linadi, tokenlar esa raqamlar bilan almashtiriladi. Bu yerda buni qo‘lda bajarasiz: BPE va WordPiece lug‘atini o‘qitasiz, o‘qitishda uchramagan so‘zlarni kodlaysiz, Unigram ning eng yaxshi bo‘linishini Viterbi algoritmi bilan topasiz va belgilarni UTF-8 baytlariga ajratasiz. Har bir chastota, birlashtirish va raqamni mashq tekshiradi.</p>
+</section>
+
+<main class="lesson trainer" id="trainer">
+  <section id="order">
+    <h2>Masalalar buyurtmasi</h2>
+    <p>Daraja va formatlarni tanlang. So‘rov kursning AI-ustoziga ketadi (kompyuteringizdagi claude-server orqali Claude); yuborishdan oldin uni istaklar bilan to‘ldirish yoki butunlay qayta yozish mumkin. Kelgan har bir masalani mashq o‘zi yechadi: so‘zlar va chastotalarni, qoidalar tartibini, eng yaxshi bo‘linish yagonaligini va AI javoblarini tekshiradi, shuning uchun xatoli masala sizga yetib kelmaydi. Pastda — «O‘z masalangiz»: o‘z so‘zlaringiz, qoidalaringiz, lug‘atingiz yoki belgilaringizni yozing.</p>
+    <div id="tk-order"></div>
+  </section>
+
+  <section id="solve">
+    <h2>Yechim</h2>
+    <div id="tk-solve"></div>
+  </section>
+
+  <section id="walk">
+    <h2>Qo‘lda tahlil: daftarda oltita algoritm</h2>
+    <p>Har bir algoritm daftarda yoziladigandek ochib berilgan: shart, sonli qadamlar, natija. Asosiy misol — chastotali beshta so‘z: hug ×10, pug ×5, pun ×12, bun ×4, hugs ×5. Boshida bu $113$ ta harf-token va $7$ harfli alifbo; uchta birlashtirish — $u + g$, $u + n$, $h + ug$ — matnni $62$ tokengacha qisqartiradi. Xuddi shu so‘zlarda WordPiece birinchi bo‘lib $u + g$ ni emas, $g + s$ ni birlashtiradi: u juftlik chastotasini qismlar chastotalariga bo‘ladi. Algoritmni almashtiring, «Orqaga» va «Keyingi» tugmalari (yoki ← →) bilan varaqlang, «Daftar uchun» ko‘rinishi faqat formulalarni qoldiradi. Shunday tahlil har bir masalada — qadamlari ostida ham bor.</p>
+    <div id="tk-walk"></div>
+  </section>
+
+  <section id="formulas">
+    <h2>Shpargalka: matn qanday raqamlarga aylanadi</h2>
+    <p>Tokenizator bir marta — model o‘qitilishidan oldin yasaladi. <strong>O‘qitish</strong> katta matndan lug‘at tuzadi; <strong>kodlash</strong> har qanday yangi matnni lug‘at tokenlariga bo‘ladi va ularni raqamlar bilan almashtiradi; raqam — embedding jadvalining satri.</p>
+    <p><strong>BPE ni o‘qitish.</strong> So‘zlar belgilarga bo‘lingan. Juftlik chastotasi — so‘zlar bo‘yicha yig‘indi: $ab$ juftligi $w$ so‘zining bo‘linishida necha marta turgani ko‘paytirilgan so‘z chastotasi. Eng ko‘p uchragan juftlik yangi tokenga birlashtiriladi, qoida yoziladi va qaytadan sanaladi:</p>
+    <div class="eq nonum">$$f(a, b) = \sum_{w} n_w\cdot\#_w(ab), \qquad (a, b)^{*} = \arg\max f(a, b), \qquad V_t = V_{t-1} + 1.$$</div>
+    <p>Birlashtirilgan token $k$ marta uchragan bo‘lsa, matn aynan $k$ tokenga qisqargan: $N_t = N_{t-1} - k$. Juftlik o‘zi bilan kesishmasa, $k$ — uning chastotasi.</p>
+    <p><strong>BPE bilan kodlash.</strong> Yangi so‘z belgilarga bo‘linadi va qoidalar o‘qitish tartibida qo‘llanadi: har safar — mos qoidalardan eng kichik raqamlisi. Eng uzun tokenlarni qidirish mumkin emas: boshqa bo‘linish chiqadi.</p>
+    <p><strong>WordPiece.</strong> O‘qitishda chastota qismlar chastotalariga bo‘linadi — qismlari alohida kam uchraydigan juftlik yutadi. So‘z davomi ## bilan belgilanadi. Kodlashda chapdan o‘ngga lug‘atdagi eng uzun bo‘lak olinadi; birorta bo‘lak bo‘lmasa, butun so‘z [UNK] bo‘ladi:</p>
+    <div class="eq nonum">$$\text{baho}(a, b) = \frac{f(a, b)}{f(a)\,f(b)}.$$</div>
+    <p><strong>Unigram.</strong> Har bir tokenning o‘z ehtimolligi bor, bo‘linish ehtimolligi — ko‘paytma. Eng yaxshi bo‘linishni Viterbi algoritmi topadi: $b_j$ — dastlabki $j$ harfning bo‘linishlari orasidagi eng katta logarifmlar yig‘indisi:</p>
+    <div class="eq nonum">$$p(t) = \frac{n_t}{Z}, \qquad b_0 = 0, \qquad b_j = \max_{i &lt; j}\bigl(b_i + \ln p(t_{i+1..j})\bigr).$$</div>
+    <p>Unigram ni o‘qitishda barcha bo‘linishlar birdaniga hisobga olinadi: chapdan $\alpha$ va o‘ngdan $\beta$ yig‘indilar har bir tokenning kutilgan sonini, undan esa yangi ehtimolliklarni beradi (EM qadami), eng kam uchraydigan tokenlar tashlab yuboriladi.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Algoritm</th><th>O‘qitishda nimani hisoblaydi</th><th>Qanday kodlaydi</th><th>Qayerda ishlatiladi</th></tr></thead>
+        <tbody>
+          <tr><td>BPE</td><td>juftlik chastotasi $f(a, b)$</td><td>qoidalar tartib bilan</td><td>2016-yilgi mashina tarjimasi, GPT, LLaMA</td></tr>
+          <tr><td>Baytli BPE</td><td>o‘sha, lekin alifbo — 256 bayt</td><td>qoidalar tartib bilan, [UNK] bo‘lmaydi</td><td>GPT-2 va undan keyingilar, LLaMA 3</td></tr>
+          <tr><td>WordPiece</td><td>baho $\dfrac{f(a, b)}{f(a)f(b)}$</td><td>eng uzun bo‘lak</td><td>BERT</td></tr>
+          <tr><td>Unigram</td><td>token ehtimolliklari, ortiqchalarini saralash</td><td>eng yaxshi bo‘linish (Viterbi)</td><td>T5, ALBERT, XLNet</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>UTF-8.</strong> Har bir belgining Unicode raqami $U$ bor. U qancha katta bo‘lsa, baytlar shuncha ko‘p; raqamning ikkilik xonalari <code>x</code> o‘rinlarini egallaydi:</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Belgi raqami</th><th>Baytlar</th><th>Ko‘rinishi</th></tr></thead>
+        <tbody>
+          <tr><td>$0$ – $127$</td><td>1</td><td><code>0xxxxxxx</code></td></tr>
+          <tr><td>$128$ – $2047$</td><td>2</td><td><code>110xxxxx 10xxxxxx</code></td></tr>
+          <tr><td>$2048$ – $65535$</td><td>3</td><td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td></tr>
+          <tr><td>$65536$ – $1114111$</td><td>4</td><td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Oxirgi oltita ikkilik xona — $64$ ga bo‘lgandagi qoldiq, shuning uchun baytlar bo‘lish bilan topiladi: ikki baytda $B_1 = 192 + \lfloor U/64\rfloor$ va $B_2 = 128 + U \bmod 64$.</p>
+  </section>
+
+  <section id="what-by-what">
+    <h2>Shpargalka: nima nimaga bog‘liq</h2>
+    <p>Tokenizator gradiyentli tushish bilan o‘qitilmaydi: birlashtirish yo bo‘lgan, yo bo‘lmagan, bu yerda hosila yo‘q. Shuning uchun «nimani nima bo‘yicha differensiallash» o‘rniga boshqa savol foydali: bitta kattalik o‘zgarsa, qaysilari o‘zgaradi.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>O‘zgartiramiz</th><th>Nima o‘zgaradi</th><th>Nima qoladi</th></tr></thead>
+        <tbody>
+          <tr><td>So‘z chastotasini</td><td>faqat shu so‘zda turgan juftliklar chastotasi — lekin g‘olib almashishi mumkin</td><td>birinchi birlashtirishgacha qolgan juftliklar chastotasi</td></tr>
+          <tr><td>Bitta birlashtirishni</td><td>birlashgan joy yonidagi juftliklar chastotasi</td><td>birlashtirish tegmagan barcha juftliklar chastotasi</td></tr>
+          <tr><td>Qoidalar tartibini</td><td>yangi so‘zlarning bo‘linishi</td><td>lug‘at tokenlari to‘plami</td></tr>
+          <tr><td>WordPiece lug‘atidagi bitta tokenni</td><td>o‘ngdagi barcha bo‘laklar: keyingi joy suriladi</td><td>chapdagi bo‘laklar</td></tr>
+          <tr><td>Unigram tokenining sonini</td><td>$Z$ yig‘indi va u bilan barcha tokenlar ehtimolligi</td><td>mumkin bo‘lgan bo‘linishlar to‘plami</td></tr>
+          <tr><td>UTF-8 matnidagi bitta belgini</td><td>faqat uning baytlari</td><td>qo‘shni belgilar baytlari</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Masala kartochkasida bularning barini qadamlar ostidagi «Nima nimaga bog‘liq» bloki ko‘rsatadi: masalangiz kattaliklari xaritasi — son nimadan hosil bo‘lgani va qayerga ketishi — hamda «Agar… bo‘lsa» rejimi: chastota, qoida yoki harfni o‘zgartiring va natijani oldin va keyin solishtiring.</p>
+  </section>
+
+  <section id="syntax">
+    <h2>Javobni qanday kiritish</h2>
+    <p><strong>Sonlar</strong> kalkulyatordagidek kiritiladi: <code>20</code>, <code>-1,5</code>, kasr <code>5/12</code>, <code>ln(0,2)</code>, <code>exp(-2)</code>. Javob aniq yoki siz yozgan yaxlitlash aniqligida tekshiriladi, keyingi maydonlarda esa mashq yaxlitlangan qiymatingizdan hisoblangan sonni qabul qiladi.</p>
+    <p><strong>Bo‘linish</strong> — bo‘sh joy bilan ajratilgan tokenlar: <code>h ug s</code>. Boshqa ajratgichlar ham mos keladi: <code>h|ug|s</code>, <code>h + ug + s</code>. So‘z oxiri belgisi — <code>_</code>, WordPiece da so‘z davomi — <code>##</code>: <code>hug ##s</code>. Maydon ostida mashq yozuvingizni qanday tushungani ko‘rinadi.</p>
+    <p>Son o‘rniga nomlar orqali ifoda yozish mumkin — ular qadam maydonlari ustida, «Javob uchun nomlar» satrida ko‘rinadi. So‘z chastotalari — <code>c1</code>, <code>c2</code>; juftlik chastotasi — <code>f1_3</code>: o‘qitish qadami va juftlik raqami; matn uzunligi — <code>N1</code>, lug‘at — <code>V1</code>. Unigram da <code>n2</code> — token soni, <code>Z</code> — ularning yig‘indisi, <code>p2</code> — ehtimollik, <code>q2</code> — uning logarifmi, <code>b3</code> — uchta harf uchun eng yaxshi yig‘indi. UTF-8 da <code>U1</code> — belgi raqami, <code>B1_2</code> — birinchi belgining ikkinchi bayti. <code>c1 + c5</code> yoki <code>b1 + q5</code> deb yozing — mashq sonlarni qo‘yadi, o‘rniga qo‘yishni ko‘rsatadi va natijani tekshiradi. Maydondagi kalkulyator belgisi (yoki Alt+E) formula muharririni ochadi.</p>
+  </section>
+
+  <section id="how">
+    <h2>Mashq qanday tuzilgan</h2>
+    <ul>
+      <li><strong>Oltita format:</strong> BPE ni o‘qitish, BPE bilan kodlash, WordPiece ni o‘qitish, WordPiece bilan kodlash, Viterbi algoritmi va EM qadami bilan Unigram, UTF-8 baytlari. Har biri — birinchi qadamdan tekshirsa bo‘ladigan natijagacha.</li>
+      <li><strong>Rasm</strong> — har qadamdagi tokenlar, chastotalar va lug‘at. Boshqa ko‘rinishlar ham bor: birlashtirishlar daraxti, lug‘at o‘sishi, bo‘linishlar panjarasi, jadval. Rasmda faqat siz hisoblaganlar bor, qolgani — «?».</li>
+      <li><strong>3D model:</strong> so‘zlar — g‘ishtchalar qatorlari, kengligi — harflar, balandligi — chastota, orqada — lug‘at tokchasi. Unigram da balandlik — token narxi, UTF-8 da — bitlar. Aylantiring, yaqinlashtiring, qadamlarni varaqlang.</li>
+      <li><strong>Istalgan kattalik bosiladi:</strong> bu nima, qayerdan kelgan, nimadan tuzilgan va qayerda ishlatiladi. Formulalar ichidagi kattaliklar ham ochiladi — harflar va so‘z chastotalarigacha.</li>
+      <li><strong>Qadamma-qadam tahlil va to‘liq ochib berish</strong> — har bir masala qadamlari ostida. Yechilmagan qadamlar bandlari yopiq: ochish mumkin, lekin qadam ko‘rib olingan hisoblanadi. Har bir satrda — «Batafsil»: hisoblar va «Matematik asos» tushunchalari: token, lug‘at, birlashtirish, panjara, ehtimollik logarifmi, bayt va boshqalar.</li>
+      <li><strong>Masalalarni AI tuzadi, sonlarni mashq hisoblaydi.</strong> «O‘z masalangiz» — so‘zlar sizniki, tekshiruv o‘sha; tayyor misollar va tasodifiy ma’lumotlar bor.</li>
+      <li><strong>Odatiy xatolar taniladi:</strong> juftlik chastotalar emas, so‘zlar soni bo‘yicha sanalgan; so‘z ichidagi takror unutilgan; qoida tartibsiz qo‘llangan; eng uzun bo‘lmagan bo‘lak olingan; ## unutilgan; ehtimolliklar ko‘paytirish o‘rniga qo‘shilgan; bayt old qo‘shimchasi unutilgan. Maslahatlar umumiydan aniqqa boradi, har bir maydonda — yordam, ustozga savol va shu maydon javobi.</li>
+      <li><strong>O‘qitishni davom ettirish mumkin</strong> — «Keyingi qadamni yaratish» tugmasi yana bitta birlashtirish qo‘shadi. Nazorat ishi, «Barcha qadamlarni yechish», seriyani chop etish, seriyaga havola va zaxira nusxa — kursning boshqa mashqlaridagidek.</li>
+      <li><strong>AI-serversiz</strong> uch darajadagi 19 ta tekshirilgan masaladan iborat ichki to‘plam ishlaydi.</li>
+      <li><strong>Tokenizer testi</strong> sahifa oxirida — haqiqiy matndagi laboratoriya: lug‘atni o‘qiting, to‘rt algoritmni solishtiring, til narxini o‘lchang.</li>
+      <li>Masalalar va yechim jarayoni faqat brauzeringizda saqlanadi.</li>
+    </ul>
+  </section>
+
+  <section id="tokenizer-test">
+    <h2>Tokenizer testi: haqiqiy matndagi lug‘at</h2>
+    <p>O‘sha algoritmlar, faqat butun matnda. Laboratoriyada besh qism bor. <strong>Matnda o‘qitish</strong> — lug‘at o‘lchamini tanlang va iborangiz qaysi tokenlarga bo‘linishini ko‘ring. <strong>To‘rt algoritm</strong> — bitta ibora, to‘rtta bo‘linish va matn tiklanishini tekshirish. <strong>Til narxi</strong> — nega bitta gap turli tillarda turlicha token turadi. <strong>Qayerda buziladi</strong> — bo‘sh joylar, harf kattaligi, imlo xatolari, sonlar, emoji. <strong>Lug‘at o‘lchami</strong> — lug‘at qancha uzun bo‘lsa, matn shuncha qisqa, lekin embedding jadvali shuncha katta.</p>
+    <p>Barcha hisoblar brauzerda bajariladi, matn hech qayerga yuborilmaydi. Haqiqiy tokenizatorlar milliardlab so‘zlarda o‘qitilgan, bu yerda — bitta hikoyada, shuning uchun tokenlar qisqaroq, qonuniyatlar esa o‘sha. Masala kartochkasidagi «Tokenizer testi» tugmasi uning so‘zlarini birinchi qismga olib o‘tadi.</p>
+    <div id="tk-test"></div>
+  </section>
+</main>
+</body>
+</html>
