@@ -180,7 +180,7 @@
       key: 'lm-eps-line', kind: 'eps', level: 1, eps: { f: '3x-1', a: '2', eps: 0.3 },
       title: t3('Первая дельта: прямая', 'The first delta: a line', 'Birinchi delta: to‘g‘ri chiziq'),
       story: t3('Соперник требует: значение функции должно отличаться от предела меньше чем на $\\varepsilon$. Насколько близко к точке нужно держаться?', 'The opponent demands: the value must differ from the limit by less than $\\varepsilon$. How close to the point must you stay?', 'Raqib talabi: funksiya qiymati limitdan $\\varepsilon$ dan kam farq qilsin. Nuqtaga qancha yaqin turish kerak?'),
-      idea: t3('Прямая растягивает расстояния в одно и то же число раз, поэтому дельта — это эпсилон, делённое на наклон.', 'A line stretches distances by the same factor, so delta is epsilon divided by the slope.', 'To‘g‘ri chiziq masofalarni bir xil marta cho‘zadi, shuning uchun delta — epsilon bo‘lingan qiyalik.'),
+      idea: t3('Прямая растягивает расстояния в одно и то же число раз, поэтому дельта — это эпсилон, делённое на наклон.', 'A line stretches distances by the same factor, so delta is epsilon divided by the slope.', 'To‘g‘ri chiziq masofalarni bir xil marta cho‘zadi, shuning uchun delta — epsilonning qiyalikka nisbati.'),
     },
     {
       key: 'lm-eps-down', kind: 'eps', level: 2, eps: { f: '5-2x', a: '1', eps: 0.05 },
@@ -202,7 +202,7 @@
     {
       key: 'lm-seq-gd', kind: 'seq', level: 2, seq: { f: '3+4*0.8^n', eps: 0.01 },
       title: t3('Градиентный спуск как последовательность', 'Gradient descent as a sequence', 'Gradiyent tushish ketma-ketlik sifatida'),
-      story: t3('Вес после $n$-го шага спуска на параболе с минимумом в точке 3. На каждом шаге расстояние до минимума умножается на 0,8.', 'The weight after step $n$ of descent on a parabola with its minimum at 3. Every step multiplies the distance to the minimum by 0.8.', 'Minimumi 3 nuqtada bo‘lgan parabolada tushishning $n$-qadamidan keyingi vazn. Har qadamda minimumgacha masofa 0,8 ga ko‘payadi.'),
+      story: t3('Вес после $n$-го шага спуска на параболе с минимумом в точке 3. На каждом шаге расстояние до минимума умножается на 0,8.', 'The weight after step $n$ of descent on a parabola with its minimum at 3. Every step multiplies the distance to the minimum by 0.8.', 'Minimumi 3 nuqtada bo‘lgan parabolada tushishning $n$-qadamidan keyingi vazn. Har qadamda minimumgacha masofa 0,8 ga ko‘paytiriladi.'),
       idea: t3('Обучение сходится, когда веса образуют последовательность с пределом. Номер $N$ — это число шагов до нужной точности.', 'Training converges when the weights form a sequence with a limit. The number $N$ is the number of steps to the accuracy we need.', 'Vaznlar limitli ketma-ketlik hosil qilsa, o‘qitish yaqinlashadi. $N$ — kerakli aniqlikkacha qadamlar soni.'),
     },
     {

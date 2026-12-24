@@ -47,7 +47,7 @@
     return { S: out, o };
   }
   const mk = (list, o = TOP, E = []) => { const n = norm(list, o); return { S: n.S, o: n.o, E }; };
-  const konst = (c) => mk(Math.abs(c) < 1e-15 ? [] : [{ c, p: 0, q: 0 }]);
+  const konst = (c) => { if (!Number.isFinite(c)) fail('big'); return mk(Math.abs(c) < 1e-15 ? [] : [{ c, p: 0, q: 0 }]); };
   const lead = (g) => g.S[0] || null;
   const isZero = (g) => !g.S.length && g.o[0] === INF;
   /** Порядок величины ростка (главный член или погрешность). */
@@ -130,7 +130,9 @@
   const fact = (k) => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; };
   function exp(g) {
     const { inf, c, d } = parts(g);
-    let out = scale(compose((k) => 1 / fact(k), d), Math.exp(c));
+    const ec = Math.exp(c);
+    if (!Number.isFinite(ec) || ec === 0) fail('big'); // e^{3000} в числа не помещается
+    let out = scale(compose((k) => 1 / fact(k), d), ec);
     const E = [];
     inf.forEach((m) => {
       if (eq0(m.p) && eq0(m.q - 1)) out = { S: out.S.map((n) => ({ c: n.c, p: n.p - m.c, q: n.q, b: n.b })), o: out.o[0] === INF ? TOP : [out.o[0] - m.c, out.o[1]], E: out.E }; // e^{kℓ} = t^{−k}
@@ -186,7 +188,17 @@
       return byDeriv(c, Math.atan(c), (u) => inv(add(ONE(), mul(u, u))), d);
     },
     arccot: (g) => add(konst(Math.PI / 2), neg(FNS.arctan(g))),
-    arcsin: (g) => { const { inf, c, d } = parts(g); if (inf.length || Math.abs(c) > 1) fail('domain'); return byDeriv(c, Math.asin(c), (u) => power(add(ONE(), neg(mul(u, u))), -0.5), d); },
+    arcsin: (g) => {
+      const { inf, c, d } = parts(g);
+      if (inf.length || Math.abs(c) > 1 + 1e-12) fail('domain');
+      // у края ±1 касательная вертикальна, ряда по целым степеням нет: arcsin(1 − w) = π/2 − 2·arcsin √(w/2)
+      if (Math.abs(c) > 1 - 1e-12) {
+        const s = Math.sign(c);
+        if (!d.S.length) return mk([{ c: (s * Math.PI) / 2, p: 0, q: 0 }], [d.o[0] / 2, d.o[1] / 2]);
+        return scale(add(konst(Math.PI / 2), scale(FNS.arcsin(power(scale(d, -s / 2), 0.5)), -2)), s);
+      }
+      return byDeriv(c, Math.asin(c), (u) => power(add(ONE(), neg(mul(u, u))), -0.5), d);
+    },
     arccos: (g) => add(konst(Math.PI / 2), neg(FNS.arcsin(g))),
   };
   /** Постоянная без переменных или null. */
@@ -246,21 +258,51 @@
     if (!m) return s === 0 && cmp(g.o, [0, 0]) > 0 ? VAL(0) : g.osc || s === 0 ? { kind: 'none', why: 'osc' } : null;
     if (s > 0 || big(m)) return { kind: m.c > 0 ? 'inf' : '-inf', v: m.c > 0 ? INF : -INF };
     if (cmp(g.o, [0, 0]) <= 0) return { kind: 'none', why: 'osc' };
+    if (flat(m) && !Number.isFinite(m.c)) return null;
     return VAL(flat(m) ? m.c : 0);
   }
-  /** Запасной путь: значения всё ближе к точке. Ненадёжен у колебаний, поэтому how = 'numeric'. */
+  /**
+   * Запасной путь: размах значений на трёх окнах, каждое ближе к точке. Редкие точки обманывают: у tg x / x на бесконечности почти
+   * все значения малы, а у полюсов — огромны; поэтому в каждом окне PTS точек. Размах сжимается — число; вся полоса уходит
+   * вверх или вниз — бесконечность; не сжимается — колебание; иначе — «не знаю».
+   */
+  const PTS = 1500;
   function numeric(ast, pt, side, v, env) {
-    const f = (t) => { const q = Object.assign({}, env, { [v]: pt.inf ? Math.sign(pt.v) / t : pt.v + side * t }); return X.evaluate(ast, q); };
-    const ys = [1e-3, 3e-4, 1e-4, 3e-5, 1e-5].map(f);
-    if (ys.some(Number.isNaN)) return { kind: 'unknown', v: NaN };
-    const [a, b, c] = ys.slice(-3);
-    if (Math.abs(c) > 1e3 && Math.abs(c) > Math.abs(b) && Math.abs(b) > Math.abs(a) && c * a > 0) return { kind: c > 0 ? 'inf' : '-inf', v: c > 0 ? INF : -INF };
-    if (Math.abs(c - b) < 1e-3 * Math.max(1, Math.abs(c)) && Math.abs(c - b) <= Math.abs(b - a) + 1e-9) return VAL(Math.abs(c) < 1e-4 ? 0 : +c.toPrecision(5));
+    const q = Object.assign({}, env);
+    const win = (h) => {
+      let [lo, hi, sum] = [INF, -INF, 0];
+      for (let i = 0; i < PTS; i++) {
+        const t = h * 2 ** ((i + ((i * 0.6180339887) % 1)) / PTS);
+        q[v] = pt.inf ? Math.sign(pt.v) / t : pt.v + side * t;
+        const y = X.evaluate(ast, q);
+        if (!Number.isFinite(y)) return null;
+        lo = Math.min(lo, y); hi = Math.max(hi, y); sum += y;
+      }
+      return { lo, hi, m: sum / PTS };
+    };
+    const ws = [2e-2, 2e-3, 2e-4, 2e-5].map(win).filter(Boolean);
+    if (ws.length < 3) return { kind: 'unknown', v: NaN };
+    const [a, b, c] = ws.slice(-3);
+    const [wa, wb, wc] = [a, b, c].map((w) => w.hi - w.lo);
+    const size = Math.max(1, Math.abs(c.m));
+    if (c.lo > 100 && c.lo > 2 * b.lo && b.lo > 2 * a.lo) return { kind: 'inf', v: INF };
+    if (c.hi < -100 && c.hi < 2 * b.hi && b.hi < 2 * a.hi) return { kind: '-inf', v: -INF };
+    if (wc < 1e-3 * size && wc <= wb + 1e-9 * size && Math.abs(c.m - b.m) < 1e-2 * size) return VAL(Math.abs(c.m) < 1e-4 ? 0 : +c.m.toPrecision(4));
+    if (wc > 0.05 * size && wc > 0.5 * wb && wb > 0.5 * wa && c.lo < b.hi && c.hi > b.lo) return { kind: 'none', why: 'osc', v: NaN };
     return { kind: 'unknown', v: NaN };
   }
   const same = (a, b) => a.kind === b.kind && (a.kind !== 'num' || Math.abs(a.v - b.v) <= 1e-7 * Math.max(1, Math.abs(a.v)));
+  const peel = (n) => { while (n.t === 'paren') n = n.a; return n; };
   function side(ast, pt, s, v = 'x', env) {
     const r = read(germ(ast, pt, s, v, env));
+    if (r && r.why === 'osc') { // росток знает только «порядка единицы»: x(2 + sin x) всё же растёт, а sin x − sin x — ноль
+      const z = numeric(ast, pt, s, v, env);
+      if (z.kind !== 'none' && z.kind !== 'unknown') return Object.assign({ how: 'numeric' }, z);
+    }
+    if (!r) { // ln(u) при u → +∞: порядок ln ln x в шкалу ростка не входит, но предел ясен
+      const n = peel(ast);
+      if (n.t === 'fn' && /^(ln|lg|log2)$/.test(n.f)) { const u = side(n.a, pt, s, v, env); if (u.kind === 'inf') return { how: u.how, kind: 'inf', v: INF }; }
+    }
     return r ? Object.assign({ how: 'series' }, r) : Object.assign({ how: 'numeric' }, numeric(ast, pt, s, v, env));
   }
   function limit(ast, pt, o = {}) {
@@ -282,7 +324,6 @@
   }
 
   /* ------------------------------------ что даёт подстановка ------------------------------------ */
-  const peel = (n) => { while (n.t === 'paren') n = n.a; return n; };
   function form(ast, pt, v = 'x', env) {
     const n = peel(ast);
     const L = (q) => limit(q, pt, { v, env });

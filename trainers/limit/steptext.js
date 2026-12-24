@@ -9,6 +9,15 @@
   const R = String.raw;
   const LG = ['ru', 'en', 'uz'];
   /** {ключ: [ru, en, uz]} → {ru: {ключ: …}, en: …, uz: …}. */
+  /** Русская форма слова при числе: целое — раз | раза | раз, дробное — всегда «раза». v — число или его запись («2,5», «1 000»). */
+  const ruForm = (v, one, few, many) => {
+    const x = typeof v === 'number' ? v : Number(String(v).replace(/[^\d.,]/g, '').replace(',', '.'));
+    if (!Number.isInteger(x)) return few;
+    const [d, h] = [x % 10, x % 100];
+    return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+  };
+  /** Знак препинания — внутрь формулы перед ним: иначе на узком экране точка уходит на новую строку одна. */
+  const tight = (t) => String(t).replace(/\$([^$]+)\$([.,;:])/g, (_, f, c) => '$' + f + (c === ',' ? '{,}' : c === ':' ? '{:}' : c) + '$');
   const split = (o) => { const r = { ru: {}, en: {}, uz: {} }; Object.keys(o).forEach((k) => LG.forEach((l, i) => { r[l][k] = o[k][i]; })); return r; };
 
   /* ------------------------------------ шаги: название, вступление, подсказка ------------------------------------ */
@@ -138,7 +147,7 @@
   /* ------------------------------------ типичные ошибки ------------------------------------ */
   const WRONG = split({
     limParse: ['Введите число, выражение (например, 1/3 или e^2), +∞, −∞ или «нет».', 'Enter a number, an expression (for example 1/3 or e^2), +∞, −∞ or “none”.', 'Son, ifoda (masalan, 1/3 yoki e^2), +∞, −∞ yoki «yo‘q» yozing.'],
-    limExists: ['Этого предела не существует: сравните, что происходит с разных сторон.', 'This limit does not exist: compare what happens on different sides.', 'Bu limit mavjud emas: turli tomonlarda nima bo‘lishini solishtiring.'],
+    limExists: ['Сравните, что происходит с разных сторон: есть ли одно число, к которому идут все значения?', 'Compare what happens on different sides: is there one number that all the values go to?', 'Turli tomonlarda nima bo‘lishini solishtiring: barcha qiymatlar boradigan bitta son bormi?'],
     limNone: ['Предел здесь есть. Посмотрите, к чему подходят значения рядом с точкой.', 'There is a limit here. Look at what the values near the point come close to.', 'Bu yerda limit bor. Nuqta yaqinidagi qiymatlar nimaga yaqinlashishiga qarang.'],
     limNotInf: ['Значения растут без границы, поэтому никакое число не подходит.', 'The values grow without a bound, so no number fits.', 'Qiymatlar chegarasiz o‘sadi, shuning uchun hech bir son mos kelmaydi.'],
     limInfSign: ['Бесконечность есть, но знак другой: проверьте знаки верха и низа рядом с точкой.', 'It is infinity, but with the other sign: check the signs of the top and the bottom near the point.', 'Cheksizlik bor, lekin ishorasi boshqa: nuqta yaqinida surat va maxraj ishoralarini tekshiring.'],
@@ -257,5 +266,5 @@
     squeeze: ['squeeze: множитель m стремится к нулю, g колеблется ровно от lo до hi; если m меняет знак, то lo = −hi.', 'squeeze: the factor m tends to zero and g oscillates exactly from lo to hi; if m changes its sign, then lo = −hi.', 'squeeze: m ko‘paytuvchi nolga intiladi, g aynan lo dan hi gacha tebranadi; m ishorasi o‘zgarsa, lo = −hi.'],
   });
   MC.limitTexts = MC.limitTexts || {};
-  Object.assign(MC.limitTexts, { S, V, WRONG, CATS, CAT_OF, CAT_TEXT, split });
+  Object.assign(MC.limitTexts, { S, V, WRONG, CATS, CAT_OF, CAT_TEXT, split, ruForm, tight });
 })(typeof window !== 'undefined' ? window : globalThis);

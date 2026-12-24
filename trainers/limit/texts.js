@@ -203,6 +203,7 @@
     formInd: ['Подстановка ничего не решила: один и тот же вид $#$ даёт и 0, и 5, и бесконечность. Нужно преобразование.', 'The substitution has decided nothing: the same form $#$ may give 0, 5 or infinity. A transformation is needed.', 'Qo‘yish hech narsani hal qilmadi: bir xil $#$ ko‘rinish 0 ham, 5 ham, cheksizlik ham berishi mumkin. Shakl o‘zgartirish kerak.'],
     formNum: ['Получилось обычное число: функция в точке ведёт себя спокойно.', 'An ordinary number came out: the function is calm at the point.', 'Oddiy son chiqdi: funksiya nuqtada o‘zini tinch tutadi.'],
     formInf: ['Число делится на ноль: рядом с точкой значения становятся огромными. Остаётся узнать знаки.', 'A number is divided by zero: near the point the values become huge. It remains to find the signs.', 'Son nolga bo‘linadi: nuqta yaqinida qiymatlar ulkan bo‘ladi. Ishoralarni aniqlash qoldi.'],
+    nearInf: [(a, b, c) => 'Числа меняются так: ' + a + ', ' + b + ', ' + c + '. С каждым шагом они по модулю больше и ни у какого числа не останавливаются.', (a, b, c) => 'The numbers change like this: ' + a + ', ' + b + ', ' + c + '. With every step they are larger in absolute value and do not settle at any number.', (a, b, c) => 'Sonlar shunday o‘zgaradi: ' + a + ', ' + b + ', ' + c + '. Har qadamda ular modul bo‘yicha kattaroq va hech bir songa to‘xtamaydi.'],
     near: [(a, b, c) => 'Числа меняются так: ' + a + ', ' + b + ', ' + c + '. Шаг уменьшается в десять раз — смотрите, какие цифры перестают меняться.', (a, b, c) => 'The numbers change like this: ' + a + ', ' + b + ', ' + c + '. The step becomes ten times smaller — watch which digits stop changing.', (a, b, c) => 'Sonlar shunday o‘zgaradi: ' + a + ', ' + b + ', ' + c + '. Qadam o‘n barobar kichrayadi — qaysi raqamlar o‘zgarmay qolishiga qarang.'],
     both: [(L) => 'Обе стороны идут к ' + L + ', поэтому это и есть предел. Сама точка в решении не участвовала.', (L) => 'Both sides go to ' + L + ', so this is the limit. The point itself took no part in the solution.', (L) => 'Ikkala tomon ' + L + ' ga boradi, demak bu limit. Nuqtaning o‘zi yechimda qatnashmadi.'],
     split: [(a, b) => 'Слева ' + a + ', справа ' + b + ': стороны не договорились, и общего предела нет.', (a, b) => a + ' on the left and ' + b + ' on the right: the sides disagree and there is no common limit.', (a, b) => 'Chapda ' + a + ', o‘ngda ' + b + ': tomonlar kelisha olmadi va umumiy limit yo‘q.'],
@@ -237,7 +238,7 @@
     seqN: [(N, e) => 'Начиная с номера ' + N + ' все члены лежат в полосе шириной ' + e + ' вокруг предела. Уменьшите $\\varepsilon$ — номер вырастет, но всё равно найдётся.', (N, e) => 'From the number ' + N + ' on all terms lie in the band of width ' + e + ' around the limit. Make $\\varepsilon$ smaller — the number grows but still exists.', (N, e) => N + '-raqamdan boshlab barcha hadlar limit atrofidagi ' + e + ' kenglikdagi yo‘lakda yotadi. $\\varepsilon$ ni kichraytiring — raqam o‘sadi, lekin baribir topiladi.'],
     seqL: ['Члены подходят к пределу сколь угодно близко, но не обязаны стать ему равными.', 'The terms come arbitrarily close to the limit but need not become equal to it.', 'Hadlar limitga istalgancha yaqinlashadi, lekin unga teng bo‘lishi shart emas.'],
     seqN0: ['Члены вечно прыгают между двумя уровнями: такая последовательность расходится.', 'The terms jump between two levels forever: such a sequence diverges.', 'Hadlar ikki daraja orasida abadiy sakraydi: bunday ketma-ketlik uzoqlashuvchi.'],
-    seqInf: ['Члены растут без границы: последовательность расходится к бесконечности.', 'The terms grow without a bound: the sequence diverges to infinity.', 'Hadlar chegarasiz o‘sadi: ketma-ketlik cheksizlikka uzoqlashadi.'],
+    seqInf: ['Модули членов растут без границы: последовательность расходится.', 'The absolute values of the terms grow without a bound: the sequence diverges.', 'Hadlar moduli chegarasiz o‘sadi: ketma-ketlik uzoqlashuvchi.'],
     dqs: ['Осталось сравнить два значения: прирост функции — их разность.', 'It remains to compare the two values: the increment is their difference.', 'Ikki qiymatni solishtirish qoldi: orttirma — ularning ayirmasi.'],
     dqq: ['Буквы $h$ в знаменателе больше нет, поэтому предел можно найти подстановкой.', 'There is no $h$ in the denominator any more, so the limit is found by substitution.', 'Maxrajda endi $h$ yo‘q, shuning uchun limit qo‘yish bilan topiladi.'],
     dqn: ['Справа и слева наклоны секущих подходят к одному и тому же числу.', 'From the right and from the left the slopes of the secants come to the same number.', 'O‘ngdan ham, chapdan ham kesuvchilar qiyaliklari bitta songa yaqinlashadi.'],
@@ -261,7 +262,7 @@
     const slow = () => Math.abs(f('C').value - M.L.v) > 0.15 * Math.max(1, Math.abs(M.L.v));
     const chk = () => (f('C') ? ' ' + (M.L.kind === 'num' ? (slow() ? L.checkSlow : L.check)(v(f('C').value), lt(M.L)) : L.checkInf(v(f('C').value))) : '');
     if (t === 'form') { const w = f('F').value; return w === 'num' ? L.formNum : w === 'c/0' || w === 'inf' ? L.formInf : w === 'osc' ? '' : L.formInd.replace('#', () => E.FORMT[w]); }
-    if (t === 'look.l' || t === 'look.r') { const k = t === 'look.l' ? 'l' : 'r'; return L.near(...[1, 2, 3].map((i) => m$(E.dec(f(k + i).value, lang, 7)))); }
+    if (t === 'look.l' || t === 'look.r') { const k = t === 'look.l' ? 'l' : 'r'; const q = k === 'l' ? M.L.left : M.L.right; return (/inf/.test((q || M.L).kind) ? L.nearInf : L.near)(...[1, 2, 3].map((i) => m$(E.dec(f(k + i).value, lang, 7)))); }
     if (t === 'look.e') return M.L.kind === 'none' ? L.split(lt(M.L.left), lt(M.L.right)) : L.both(lt(M.L));
     if (t === 'alg.q') return L.cancel(m$(M.factor));
     if (t === 'alg.c') return L.conj;
@@ -331,7 +332,7 @@
   LG.forEach((l) => { STR[l].kinds = KIND[l]; STR[l].kindsDesc = KDESC[l]; STR[l].lm = { t: T3[l] }; });
 
   Object.assign(T0, {
-    HOW, KIND, KDESC, statement, howto, explain, summary, limitTex, pieceTex, ix, sep,
+    HOW, KIND, KDESC, statement, howto, explain: (p, st, lang) => T0.tight(explain(p, st, lang) || ''), summary, limitTex, pieceTex, ix, sep,
     tables: { STR, INTRO, HINT, WRONG: T0.WRONG, NUDGE: T0.NUDGE, FHELP: T0.FHELP, CAT_OF: T0.CAT_OF, CAT_TEXT: T0.CAT_TEXT },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

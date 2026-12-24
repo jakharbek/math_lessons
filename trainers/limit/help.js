@@ -241,7 +241,7 @@
       rule: R`|a_n - L|`, exIn: R`$a_{100} = 1{,}98,\ L = 2$`, ex: [R`|1{,}98 - 2| = 0{,}02`],
       ru: ['Расстояние до предела', 'Насколько далёкий член отличается от предела.', ['Вычтите предел.', 'Возьмите модуль.'], 'Расстояние не бывает отрицательным.', 'Модуль разности члена и предела.'],
       en: ['The distance to the limit', 'How much a distant term differs from the limit.', ['Subtract the limit.', 'Take the absolute value.'], 'A distance is never negative.', 'The absolute value of the term minus the limit.'],
-      uz: ['Limitgacha masofa', 'Yuzinchi had limitdan qancha farq qiladi.', ['Limitni ayiring.', 'Modul oling.'], 'Masofa manfiy bo‘lmaydi.', 'Had va limit ayirmasining moduli.'],
+      uz: ['Limitgacha masofa', 'Uzoqdagi had limitdan qancha farq qiladi.', ['Limitni ayiring.', 'Modul oling.'], 'Masofa manfiy bo‘lmaydi.', 'Had va limit ayirmasining moduli.'],
     },
     Nmin: {
       rule: R`n \ge N \;\Rightarrow\; |a_n - L| < \varepsilon`, exIn: R`$|a_n - L| = \frac1n,\ \varepsilon = 0{,}01$`, ex: [R`\frac1n < 0{,}01 \iff n > 100`, R`N = 101`],
