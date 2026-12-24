@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="uz" data-article="loss-landscape">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ko‘p o‘zgaruvchi va loss relyefi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Funksiyaning o‘sishi haqida dars, 3-qism: yo‘nalish bo‘ylab o‘sish, gradiyent, egarlar, Gesse matritsasi va uning xos qiymatlari, qavariqlik, neyron tarmoq yo‘qotishidagi platolar va vodiylar.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../articles/growth/core.js,../../../articles/growth/widgets.js,../../../assets/js/voice.js,../../../articles/loss-landscape/narration.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nega kerak</h2>
+  <p class="lead">Haqiqiy modelda vazn bitta emas, minglab yoki milliardlab. Yo‘qotish — ulkan fazo ustidagi sirt va har bir nuqtadan cheksiz ko‘p yo‘l chiqadi. Birlari bo‘ylab funksiya o‘sadi, boshqalari bo‘ylab kamayadi, bularning bari bitta nuqtada bir vaqtda.</p>
+  <p>«O‘sadimi yoki kamayadimi?» degan savol endi to‘liq emas. «<strong>Qaysi yo‘nalishda</strong> o‘sadi?» deb so‘rash kerak. Bu aniqlikdan gradiyent, nuqtalarning yangi turi — egar — va nega o‘qitish goh joyida turishi, goh birdan pastga tushib ketishi haqidagi javob o‘sib chiqadi. Oldingi qismlar: <a href="../growth/index.html">«Funksiya qayerga o‘sadi»</a> va <a href="../critical-points/index.html">«Nuqtada nima sodir bo‘ladi»</a>.</p>
+</section>
+
+<section id="direction">
+  <h2>Yo‘nalish bo‘ylab o‘sish va gradiyent</h2>
+  <p>Ikki o‘zgaruvchili $f(x;\ y)$ funksiya va nuqtani olamiz. Yo‘nalishni birlik vektor $\mathbf u = (\cos\varphi;\ \sin\varphi)$ bilan beramiz. Uning bo‘ylab yurib, bitta o‘zgaruvchili oddiy funksiyani — bosib o‘tilgan $t$ yo‘l funksiyasini olamiz. Uning $t = 0$ dagi hosilasi <span class="term">yo‘nalish bo‘yicha hosila</span> (directional derivative) deyiladi va tanish savolga javob beradi: funksiya shu tomonga o‘sadimi yoki kamayadimi.</p>
+  <div class="env thm" data-name="gradiyent eng tez o‘sishni ko‘rsatadi">
+    <p>Agar $f$ nuqtada differensiallanuvchi bo‘lsa, $D_{\mathbf u}f = \nabla f\cdot\mathbf u = |\nabla f|\cos\theta$, bu yerda $\theta$ — $\nabla f$ va $\mathbf u$ orasidagi burchak. $\nabla f \ne 0$ bo‘lsa, eng tez o‘sish $\nabla f$ bo‘ylab va $|\nabla f|$ ga teng, eng tez kamayish $-\nabla f$ bo‘ylab, gradiyentga ko‘ndalang yo‘nalishda esa o‘sish tezligi nol.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>Differensiallanuvchanlik $f(\mathbf p + t\mathbf u) - f(\mathbf p) = t\,\nabla f\cdot\mathbf u + o(t)$ degani. $t$ ga bo‘lib, limitga o‘tamiz: birinchi tenglik isbotlandi. Ikkinchisi — $|\mathbf u| = 1$ da skalyar ko‘paytma ta’rifi. Kosinus $-1$ dan $1$ gacha o‘zgaradi, eng kattasi $\theta = 0$ da, eng kichigi $\theta = 180^\circ$ da, $\theta = 90^\circ$ da esa nolga teng.</p>
+  </div></details>
+  <div class="env example" data-name="bitta nuqta, barcha javoblar birdan">
+    <p>$f = \frac{x^2}{2} + 2y^2$ va $(2;\ 1)$ nuqta bo‘lsin. Gradiyent $\nabla f = (x;\ 4y) = (2;\ 4)$, uzunligi $\sqrt{20} \approx 4{,}47$.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Qayerga boramiz</th><th>$\mathbf u$</th><th>$D_{\mathbf u}f$</th><th>Funksiya</th></tr></thead>
+      <tbody>
+        <tr><td>$x$ o‘qi bo‘ylab</td><td>$(1;\ 0)$</td><td>$2$</td><td>o‘sadi</td></tr>
+        <tr><td>$y$ o‘qiga qarshi</td><td>$(0;\ {-1})$</td><td>$-4$</td><td>kamayadi</td></tr>
+        <tr><td>gradiyent bo‘ylab</td><td>$\frac{(2;\ 4)}{\sqrt{20}}$</td><td>$4{,}47$</td><td>eng tez o‘sadi</td></tr>
+        <tr><td>gradiyentga ko‘ndalang</td><td>$\frac{(4;\ {-2})}{\sqrt{20}}$</td><td>$0$</td><td>birinchi yaqinlashishda turadi</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div data-widget="gp-dir"><p class="figcaption">Chapda sath chiziqlari bilan funksiya xaritasi, o‘ngda har bir $\varphi$ yo‘nalishdagi o‘sish tezligi. O‘ng grafik doim kosinus: yo‘nalishlarning yarmi yuqoriga, yarmi pastga olib boradi. Strelkani burang va nuqtani gradiyent nol bo‘lgan joyga torting.</p></div>
+  <p>Bundan istalgan sondagi vaznlar uchun o‘qitish qoidasi: $\mathbf w_{\text{new}} = \mathbf w + (-\eta\nabla L)$. Gradiyentning har bir koordinatasi — tanish ishorali hosila va har bir vazn o‘zining o‘sish tomonidan o‘zi ketadi. Bunda ba’zi vaznlar kattalashadi, boshqalari kichrayadi, hammasi bitta qadamda. Gradiyent haqida batafsil — <a data-lesson="2.5"></a>.</p>
+</section>
+
+<section id="saddle">
+  <h2>Gradiyent nol: minimum, maksimum yoki egar</h2>
+  <p>$\nabla f = 0$ bo‘lganda o‘sish tezligi barcha yo‘nalishlarda birdan nol. Bir o‘lchovdagidek, qo‘shnilar hal qiladi. Lekin endi nuqtaning qo‘shnisi ikkita emas, butun halqa va to‘g‘ri chiziqda bo‘lmagan imkoniyat paydo bo‘ladi.</p>
+  <div class="env def" data-name="egar nuqta">
+    <p><strong>Egar nuqta</strong> (saddle point) — gradiyent nolga teng, lekin unga istalgancha yaqin joyda baland nuqtalar ham, past nuqtalar ham bor bo‘lgan nuqta. Ba’zi yo‘nalishlarda u minimumga, boshqalarida maksimumga o‘xshaydi.</p>
+  </div>
+  <p>Klassik misol — noldagi $x^2 - y^2$, tog‘ dovoni. Tizma bo‘ylab, $x$ o‘qida, ikki tomonga ham ko‘tarilish. Ko‘ndalangiga, $y$ o‘qida, ikki tomonga ham tushish.</p>
+</section>
+
+<section id="hessian">
+  <h2>Gesse matritsasi: barcha yo‘nalishlardagi egrilik</h2>
+  <p>Ikkinchi hosila vazifasini endi barcha ikkinchi hosilalar jadvali — <span class="term">Gesse matritsasi</span> (Hessian) bajaradi:</p>
+  <div class="eq" id="eq-hess">$$H = \begin{pmatrix} f_{xx} &amp; f_{xy} \\ f_{xy} &amp; f_{yy} \end{pmatrix}, \qquad f(\mathbf p + \mathbf h) \approx f(\mathbf p) + \nabla f\cdot\mathbf h + \tfrac12\,\mathbf h^{\mathsf T} H\,\mathbf h.$$</div>
+  <p>Statsionar nuqtada faqat oxirgi qo‘shiluvchi — kvadratik forma qoladi. Chiziqli algebraga ko‘ra, simmetrik matritsaning doim o‘zaro perpendikulyar yo‘nalishlari bor, ular bo‘ylab u songa oddiy ko‘paytirishdek ta’sir qiladi. Bular <span class="term">xos vektorlar</span> (eigenvectors), sonlar esa <span class="term">xos qiymatlar</span> $\lambda_1, \lambda_2$ (eigenvalues). Bunday burilgan o‘qlarda forma yig‘indiga ajraladi:</p>
+  <div class="eq" id="eq-eig">$$\tfrac12\,\mathbf h^{\mathsf T} H\,\mathbf h = \tfrac12\left(\lambda_1 s_1^2 + \lambda_2 s_2^2\right),$$</div>
+  <p>bu yerda $s_1$, $s_2$ — siljishning xos vektorlar bo‘ylab koordinatalari. Har bir $\lambda$ — o‘z yo‘nalishi bo‘ylab oddiy ikkinchi hosila.</p>
+  <div class="env thm" data-name="statsionar nuqta turi">
+    <p>$f$ ning ikkinchi hosilalari uzluksiz va nuqtada $\nabla f = 0$ bo‘lsin. $H$ ning barcha xos qiymatlari musbat bo‘lsa, bu qat’iy minimum. Hammasi manfiy bo‘lsa — qat’iy maksimum. Musbatlari ham, manfiylari ham bo‘lsa — egar. Ishoralardan biri yo‘q, lekin nollar bor bo‘lsa, Gesse matritsasi savolni hal qilmaydi.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>Teylor formulasiga ko‘ra $f(\mathbf p + \mathbf h) - f(\mathbf p) = \frac12\left(\lambda_1 s_1^2 + \lambda_2 s_2^2\right) + o(|\mathbf h|^2)$, bunda $s_1^2 + s_2^2 = |\mathbf h|^2$. Ikkala $\lambda \ge m &gt; 0$ bo‘lsa, birinchi qism $\frac m2|\mathbf h|^2$ dan kichik emas va kichik $\mathbf h$ da qoldiq uni bosib keta olmaydi: barcha qo‘shnilar baland. Manfiy $\lambda$ larda hammasi past. $\lambda_1 &lt; 0 &lt; \lambda_2$ bo‘lsa, birinchi vektor bo‘ylab siljishda funksiya past, ikkinchisi bo‘ylab baland: egar. Istalgan sondagi o‘zgaruvchilar uchun mulohaza o‘sha, faqat qo‘shiluvchilar ko‘proq.</p>
+  </div></details>
+  <p>Ikki o‘zgaruvchi uchun xos qiymatlarni izlash shart emas: ularning ko‘paytmasi $\det H = f_{xx}f_{yy} - f_{xy}^2$ determinantga teng. Manfiy determinant — ishoralar har xil, egar. Musbat — ishoralar bir xil, qaysi ekanini $f_{xx}$ aytadi: plyus — minimum, minus — maksimum (Silvestr mezoni).</p>
+  <div data-widget="gp-hess"><p class="figcaption">Gradiyenti nol nuqta yaqinidagi $\frac12(a x^2 + 2b xy + c y^2)$ sirt. Uni aylantiring. To‘q sariq chiziq yuqoriga, ko‘ki pastga boradi, bular xos yo‘nalishlar. «tuzoq»ni bosing: $x$ va $y$ o‘qlari bo‘ylab sirt o‘sadi, lekin ular orasida tushish bor.</p></div>
+  <div class="env warn" data-label="O‘qlarni tekshirish yetarli emas">
+    <p>$f = x^2 + 3xy + y^2$ da nolda $x$ o‘qi bo‘ylab $x^2$, $y$ o‘qi bo‘ylab $y^2$ o‘sadi. Minimumga o‘xshaydi. Lekin $f(1;\ {-1}) = 1 - 3 + 1 = -1$. $\begin{pmatrix} 2 &amp; 3 \\ 3 &amp; 2 \end{pmatrix}$ matritsada $\det = -5$, xos qiymatlar $-1$ va $5$: bu egar, tushish diagonal bo‘ylab yashiringan.</p>
+  </div>
+  <details class="deeper"><summary>Gesse matritsasi jim bo‘lganda</summary><div class="deeper-body">
+    <p>$x^2 + y^4$ va $x^2 - y^4$ funksiyalarning noldagi matritsasi bir xil: $\begin{pmatrix} 2 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$. Lekin birinchisida minimum, ikkinchisida egar: u $y$ o‘qi bo‘ylab kamayadi. Nol xos qiymat, to‘g‘ri chiziqdagi $f'' = 0$ kabi, «keyingi hadlarga qara» deganidir. Neyron tarmoqlarda bunday yo‘nalishlar juda ko‘p: masalan, ReLU neyronining kiruvchi vaznlarini $2$ ga ko‘paytirib, chiquvchilarini $2$ ga bo‘lsangiz, tarmoq javobi o‘zgarmaydi va shu yo‘l bo‘ylab yo‘qotish o‘zgarmas.</p>
+  </div></details>
+</section>
+
+<section id="study">
+  <h2>Funksiyani to‘liq tekshiramiz</h2>
+  <div class="env example" data-name="$x^3 - 3x + y^2$">
+    <p><strong>1-qadam. Gradiyent qayerda nol.</strong> $\nabla f = (3x^2 - 3;\ 2y)$. Ikkala koordinata $x = \pm1$, $y = 0$ da nolga teng.</p>
+    <p><strong>2-qadam. Egrilik.</strong> $H = \begin{pmatrix} 6x &amp; 0 \\ 0 &amp; 2 \end{pmatrix}$, xos qiymatlar diagonalda turibdi.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Nuqta</th><th>$\lambda$</th><th>$f$</th><th>Turi</th></tr></thead>
+      <tbody>
+        <tr><td>$(1;\ 0)$</td><td>$6,\ 2$</td><td>$-2$</td><td>minimum</td></tr>
+        <tr><td>$(-1;\ 0)$</td><td>$-6,\ 2$</td><td>$2$</td><td>egar</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>3-qadam. Butun manzara.</strong> Minimum lokal: $y = 0$ va $x \to -\infty$ da funksiya $-\infty$ ga ketadi. To‘g‘ri chiziqda $x^3 - 3x$ ning $-1$ nuqtada maksimumi bor edi; $y^2$ ni qo‘shdik — va maksimum egarga aylandi.</p>
+  </div>
+  <p>Oxirgi kuzatuv muhim: <strong>har bir yangi o‘zgaruvchi — pastga ketishning yana bir imkoniyati</strong>. Nuqta minimum bo‘lishi uchun bittasi ham qolmay barcha yo‘nalishlar yuqoriga olib borishi kerak.</p>
+</section>
+
+<section id="net">
+  <h2>Haqiqiy neyron tarmoqdagi egar va plato</h2>
+  <p>Ikki qatlamli eng kichik tarmoq: $\hat y = u\,v\,x$, har bir qatlamda bittadan vazn. Bitta misol: $x = 1$, javob $y = 1$. Yo‘qotish va uning gradiyenti:</p>
+  <div class="eq" id="eq-net">$$L(u;\ v) = \tfrac12(uv - 1)^2, \qquad \nabla L = \bigl((uv - 1)\,v;\ (uv - 1)\,u\bigr).$$</div>
+  <p>Gradiyent ikki holatda nol. Yo $uv = 1$: bular $L = 0$ bo‘lgan ikki egri chiziq, butun <strong>minimumlar vodiysi</strong>. Yoki $u = v = 0$: u yerda $L = 0{,}5$ va $H = \begin{pmatrix} 0 &amp; -1 \\ -1 &amp; 0 \end{pmatrix}$, xos qiymatlari $-1$ va $1$, ya’ni <strong>egar</strong>. Shuning uchun bu tarmoqni nol vaznlardan boshlab bo‘lmaydi: gradiyent nol va u hech qachon siljimaydi.</p>
+  <div data-widget="gp-net"><p class="figcaption">Chapda yo‘qotish xaritasidagi yo‘l, o‘ngda qadamlar bo‘yicha yo‘qotish. «egar yonida» boshlash o‘qitishning tanish manzarasini ko‘rsatadi: uzoq plato, keyin keskin tushish. «tizmada» boshlash aynan egarga keladi va u yerda qoladi; «sal chetda» esa endi qolmaydi.</p></div>
+  <p>$\eta = 0{,}1$ da egarga tobora yaqin joydan boshlaganda undan ketish uchun nechta qadam kerakligi quyida.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Boshlanish $(u;\ v)$</th><th>$L &lt; 0{,}4$ gacha</th><th>$L &lt; 0{,}01$ gacha</th></tr></thead>
+    <tbody>
+      <tr><td>$(0{,}1;\ 0{,}1)$</td><td>$13$</td><td>$33$</td></tr>
+      <tr><td>$(0{,}01;\ 0{,}01)$</td><td>$38$</td><td>$57$</td></tr>
+      <tr><td>$(0{,}001;\ 0{,}001)$</td><td>$62$</td><td>$81$</td></tr>
+      <tr><td>$(0;\ 0)$</td><td>hech qachon</td><td>hech qachon</td></tr>
+    </tbody>
+  </table></div>
+  <p>$10$ marta yaqinroq boshlash atigi $24$ qadamcha qo‘shadi: egar yonida og‘ish har qadamda $1{,}1$ marta o‘sadi, $1{,}1^{24} \approx 9{,}8$. Egar abadiy ushlab qolmaydi, u <strong>kechiktiradi</strong>. Shuning uchun yo‘qotishning tekis egri chizig‘i o‘qitish tugaganini isbotlamaydi.</p>
+</section>
+
+<section id="highdim">
+  <h2>Nega katta tarmoqlarda egarlar ko‘p</h2>
+  <p>Statsionar nuqtada har bir yo‘nalishdagi egrilik tasodifiy deb tasavvur qiling. Minimum barcha xos qiymatlar musbat chiqishini talab qiladi. Tasodifiy simmetrik matritsani (mustaqil normal sonlar, diagonalda dispersiya ikki baravar katta) olib, bunday omad ehtimolini hisoblaymiz.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>O‘zgaruvchilar soni</th><th>Barcha $\lambda &gt; 0$ bo‘lish ehtimoli</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>$\frac12 = 0{,}5$</td></tr>
+      <tr><td>$2$</td><td>$\frac{2 - \sqrt2}{4} \approx 0{,}146$</td></tr>
+      <tr><td>$3$</td><td>$\frac14 - \frac{\sqrt2}{2\pi} \approx 0{,}025$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Uch o‘zgaruvchida omad allaqachon qirqtadan bir marta keladi, keyin ehtimol yanada tezroq tushadi. Bu neyron tarmoqlar haqidagi teorema emas: ularning Gesse matritsalari bunday ma’noda tasodifiy emas. Lekin ishora to‘g‘ri va tajribalar uni tasdiqlaydi: yo‘qotishning yuqori sathlarida katta tarmoqlarning statsionar nuqtalari asosan yomon minimumlar emas, egarlar. Tushish ulardan o‘tadi: yetarlicha kichik qadam va silliq yo‘qotishda tasodifiy boshlanishdan tushish manfiy egrilik yo‘nalishi bor egarga deyarli aniq yaqinlashmasligi isbotlangan. Mini-batch shovqini tezroq sirg‘alib ketishga yordam beradi.</p>
+</section>
+
+<section id="convex">
+  <h2>Lokal minimum qachon eng yaxshisi</h2>
+  <div class="env def" data-name="qavariq funksiya">
+    <p>Agar grafikning istalgan ikki nuqtasi orasidagi kesma grafikdan pastga tushmasa, funksiya <strong>qavariq</strong> (convex) deyiladi: $0 \le t \le 1$ da $f\bigl((1-t)\mathbf a + t\mathbf b\bigr) \le (1-t)f(\mathbf a) + t f(\mathbf b)$.</p>
+  </div>
+  <div class="env thm" data-name="lokal — demak global">
+    <p>Qavariq funksiyada har qanday lokal minimum globaldir.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>$\mathbf a$ lokal minimum bo‘lsin, lekin qayerdadir $f(\mathbf b) &lt; f(\mathbf a)$ bo‘lgan $\mathbf b$ bor deylik. $\mathbf a$ dan $\mathbf b$ ga yuramiz. Noldan boshqa $0$ dan $1$ gacha har qanday $t$ da $f\bigl((1-t)\mathbf a + t\mathbf b\bigr) \le (1-t)f(\mathbf a) + t f(\mathbf b) &lt; f(\mathbf a)$. Kichik $t$ da bular $\mathbf a$ ning qo‘shnilari va ular past. Ziddiyat.</p>
+  </div></details>
+  <p>MSE bilan chiziqli regressiya va BCE bilan logistik regressiya vaznlar bo‘yicha qavariq: ularda soxta chuqurlar yo‘q. Ikkinchi qatlam qo‘shilsa, qavariqlik yo‘qoladi. Tarmog‘imizda $(1;\ 1)$ va $(-1;\ {-1})$ nuqtalar — $L = 0$ bo‘lgan minimumlar, ularning o‘rtasida, nolda esa $L = 0{,}5$: kesma grafik ostidan o‘tdi.</p>
+</section>
+
+<section id="meaning">
+  <h2>Loss nuqtasi o‘qitish haqida nima deydi</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Nima ko‘rinadi</th><th>Bu qanday joy</th><th>Nima qilish kerak</th></tr></thead>
+    <tbody>
+      <tr><td>yo‘qotish baland va joyida, gradiyent deyarli nol</td><td>plato yoki egar</td><td>boshqa boshlang‘ich vaznlar, moment, kattaroq tezlik, boshqa yo‘qotish</td></tr>
+      <tr><td>yo‘qotish yuqori-pastga sakraydi</td><td>tor jar: qadam $\frac{2}{\lambda_{\max}}$ dan katta</td><td>tezlikni kamaytirish, kirishlarni normallash</td></tr>
+      <tr><td>yo‘qotish tub yonida titraydi, o‘tirmaydi</td><td>sinish (MAE) yoki mini-batch shovqini</td><td>tezlikni vaqt bo‘yicha kamaytirish, Huber</td></tr>
+      <tr><td>yo‘qotish sekin tushadi, vaznlar o‘sadi</td><td>tub yo‘q: ajraladigan ma’lumotlarda BCE</td><td>regulyarizatsiya, erta to‘xtatish</td></tr>
+      <tr><td>gradiyent nol, yo‘qotish past va o‘zgarmas</td><td>chuqur yoki vodiy tubi</td><td>sifatni yangi ma’lumotlarda tekshirish</td></tr>
+    </tbody>
+  </table></div>
+  <p>$\frac{x^2}{2} + 2y^2$ jar uchun xos qiymatlar $1$ va $4$. Qadam chegarasini kattasi belgilaydi: $\eta &lt; \frac24 = 0{,}5$, eng sekin tushish esa kichigi bo‘ylab. $\frac{\lambda_{\max}}{\lambda_{\min}} = 4$ nisbat shartlanganlik soni deyiladi, nazariyasi — <a data-lesson="6.3"></a>.</p>
+  <div class="env warn" data-label="Nol gradiyent — nol yo‘qotish emas">
+    <p>$1$, $2$, $6$ sonlarini bitta o‘zgarmas bilan bashorat qilamiz. MSE o‘rtacha $3$ da minimal, u yerda gradiyent nol, yo‘qotish esa $\frac{4 + 1 + 9}{3} \approx 4{,}67$. Bunday model qila oladigan eng yaxshisi shu. Aksincha ham: o‘qitishdagi nol yo‘qotish model yangi ma’lumotlarda yaxshi degani emas.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha</h2>
+  <p>Yo‘qotish sirtidagi bitta nuqta — birdan bir nechta son. Ularni tartib bilan o‘qiymiz.</p>
+  <div class="bones">
+    <details class="bone"><summary>$\mathbf w$ vaznlar: joy</summary><div class="bone-body"><p>Barcha parametrlar to‘plami — vaznlar qancha bo‘lsa, shuncha o‘qi bor fazodagi bitta nuqta. Vaznlar ishorasi o‘sish haqida gapirmaydi.</p></div></details>
+    <details class="bone"><summary>$L(\mathbf w)$ soni: balandlik</summary><div class="bone-body"><p>Model hozir qanchalik yomon javob beryapti. Balandlikning o‘zidan yaxshiroq bo‘lishi mumkinmi, ko‘rinmaydi.</p></div></details>
+    <details class="bone"><summary>$\nabla L$ gradiyent: qiyalik</summary><div class="bone-body"><p>Har bir vazn uchun o‘sish tomoni va tiklik. Birgalikda — eng tez ko‘tarilish strelkasi.</p></div></details>
+    <details class="bone"><summary>$H$ ning xos qiymatlari: shakl</summary><div class="bone-body">
+      <p>Qiyalik yo‘qolganda va qadam tanlashda muhim.</p>
+      <details class="bone"><summary>Hammasi musbat</summary><div class="bone-body"><p>Chuqur. Katta $\lambda$ — tik devorlar, kichigi — yotiq tub.</p></div></details>
+      <details class="bone"><summary>Manfiysi bor</summary><div class="bone-body"><p>Pastga yo‘l bor, bu o‘qitishning oxiri emas.</p></div></details>
+      <details class="bone"><summary>Nollari bor</summary><div class="bone-body"><p>Vodiy yoki plato: bu yo‘nalish bo‘ylab yo‘qotish deyarli o‘zgarmaydi.</p></div></details>
+    </div></details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="qayerga o‘sish">
+    <p>Nuqtada $\nabla f = (3;\ {-4})$. Funksiya $x$ o‘qi bo‘ylab qanday tezlikda o‘sadi? Eng katta o‘sish tezligi qancha va qaysi yo‘nalishda? Tezlik nol bo‘lgan yo‘nalishni ko‘rsating.</p>
+    <details><summary>Yechim</summary><div class="sol"><p>$x$ o‘qi bo‘ylab: $3$. Eng katta: $(0{,}6;\ {-0{,}8})$ yo‘nalishda $\sqrt{9 + 16} = 5$. Nol: $(0{,}8;\ 0{,}6)$, chunki $3\cdot0{,}8 - 4\cdot0{,}6 = 0$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="tubni topish">
+    <p>$f = x^2 + y^2 - 2x + 4y + 6$ ning statsionar nuqtasini toping va nomlang.</p>
+    <details><summary>Yechim</summary><div class="sol"><p>$(1;\ {-2})$ da $\nabla f = (2x - 2;\ 2y + 4) = 0$. $H$ ning xos qiymatlari $2$ va $2$: minimum, $f = 1$. U global: $f = (x-1)^2 + (y+2)^2 + 1$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="parametr nuqta turini o‘zgartiradi">
+    <p>$x^2 + kxy + y^2$ funksiya qaysi $k$ larda nolda minimumga, qaysilarida egarga ega? $k = 2$ da nima bo‘ladi?</p>
+    <details><summary>Yechim</summary><div class="sol"><p>$\det H = 4 - k^2$, $f_{xx} = 2 &gt; 0$. $|k| &lt; 2$ da minimum, $|k| &gt; 2$ da egar. $k = 2$ da funksiya $(x+y)^2$ ga teng: $y = -x$ — minimumlarning butun to‘g‘ri chizig‘i, xos qiymatlar $0$ va $4$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="maksimumlar yo‘q">
+    <p>Gesse matritsasisiz nol $L = \frac12(uv - 1)^2$ uchun egar ekanini va $L$ ning lokal maksimumlari yo‘qligini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol"><p>$u = v = t$ bo‘ylab: kichik $t \ne 0$ da $L = \frac12(t^2 - 1)^2 &lt; \frac12$. $u = -v = t$ bo‘ylab: $L = \frac12(t^2 + 1)^2 &gt; \frac12$. Yaqinda baland ham, past ham bor: egar. Lokal maksimum statsionar nuqta bo‘lishi kerak, u esa yo nol (egar), yo $uv = 1$, u yerda $L = 0$ — mumkin bo‘lgan eng kichik qiymat va yaqinida baland nuqtalar bor.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="ikki chuqur va dovon">
+    <p>$f = x^4 + y^4 - 4xy$ ni tekshiring.</p>
+    <details><summary>Yechim</summary><div class="sol"><p>$\nabla f = (4x^3 - 4y;\ 4y^3 - 4x)$. $y = x^3$ va $x = y^3$ dan $x = x^9$, ya’ni $x = 0$ yoki $x = \pm1$. Nolda $H = \begin{pmatrix} 0 &amp; -4 \\ -4 &amp; 0 \end{pmatrix}$, $\det = -16$: egar. $(1;\ 1)$ va $(-1;\ {-1})$ da $H = \begin{pmatrix} 12 &amp; -4 \\ -4 &amp; 12 \end{pmatrix}$, xos qiymatlar $8$ va $16$: minimumlar, $f = -2$. Ular global: uzoqda to‘rtinchi darajalar ustun keladi va funksiya $+\infty$ ga ketadi, shuning uchun eng kichik qiymat mavjud va statsionar nuqtalar orasida.</p></div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Ko‘p o‘zgaruvchili funksiyada o‘sish yo‘nalishga bog‘liq: $D_{\mathbf u}f = |\nabla f|\cos\theta$. Gradiyent eng tez o‘sishni ko‘rsatadi, o‘qitish qadami unga qarshi boradi.</li>
+      <li>Gradiyent nol bo‘lganda nuqta turini Gesse matritsasining xos qiymatlari hal qiladi: hammasi plyus — minimum, hammasi minus — maksimum, har xil — egar.</li>
+      <li>Egar kechiktiradi, lekin ushlab qolmaydi. Yo‘qotishning tekis egri chizig‘i hali o‘qitish oxiri emas.</li>
+      <li>Qavariq yo‘qotishlarda lokal minimum global. Ikki va undan ortiq qatlamli tarmoqlarda qavariqlik yo‘q.</li>
+      <li>Nol gradiyent — nol yo‘qotish ham, yangi ma’lumotlardagi sifat va’dasi ham emas.</li>
+    </ul>
+  </div>
+  <p><a href="../../trainers/loss/index.html">Yo‘qotish funksiyalari trenajyorida</a> mustahkamlang: u yerda har bir yo‘qotish qadam-baqadam, o‘z sonlaringiz bilan yechiladi.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Gradiyent nol emas. Funksiya nechta yo‘nalishda o‘sadi?", "options": ["faqat gradiyent bo‘ylab", "gradiyentga $90^\\circ$ dan yaqin barchasida", "barchasida"], "answer": 1, "explain": "$\\theta &lt; 90^\\circ$ da $\\cos\\theta &gt; 0$: yo‘nalishlarning yarmi yuqoriga olib boradi, eng tezi — gradiyent bo‘ylab."},
+    {"q": "Statsionar nuqtada Gesse matritsasining xos qiymatlari: $-0{,}01$ va $100$. Bu nima?", "options": ["minimum, axir $100$ ancha katta", "egar", "maksimum"], "answer": 1, "explain": "Kattalik muhim emas, ishoralar muhim. Yotiq bo‘lsa ham, manfiy yo‘nalish bor."},
+    {"q": "$f_{xx} = 2$, $f_{yy} = 2$, $f_{xy} = 3$, gradiyent nol. Nuqtada nima bor?", "options": ["minimum: ikkala ikkinchi hosila musbat", "egar", "aytib bo‘lmaydi"], "answer": 1, "explain": "$\\det H = 4 - 9 = -5 &lt; 0$. O‘qlar bo‘ylab ko‘tarilish, diagonal bo‘ylab tushish."},
+    {"q": "Yo‘qotish yuz qadamdan beri joyida turibdi. Qanday izohlar mumkin?", "options": ["model minimumda", "model egar yonida", "model platoda"], "answer": [0, 1, 2], "explain": "Faqat yo‘qotish egri chizig‘idan ularni farqlab bo‘lmaydi. Yo‘qotish balandligi, gradiyent va egrilik yordam beradi."},
+    {"q": "Nega $\\hat y = uvx$ tarmoqni $u = v = 0$ dan boshlab bo‘lmaydi?", "options": ["u yerda yo‘qotish minimumi", "u yerda gradiyent nol va tushish siljimaydi", "u yerda yo‘qotish cheksiz"], "answer": 1, "explain": "Bu egar: $L = 0{,}5$ da $\\nabla L = 0$. $u = -v$ chizig‘idan har qanday kichik siljish o‘qitishni boshlaydi."}
+  ]</script></div>
+</section>
+
+</main>
+</body>
+</html>

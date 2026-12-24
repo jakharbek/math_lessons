@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-article="loss-landscape">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Many variables and the loss landscape — Math, bone by bone</title>
+  <meta name="description" content="A lesson on the growth of a function, part 3: growth along a direction, the gradient, saddles, the Hessian matrix and its eigenvalues, convexity, plateaus and valleys in the loss of a neural network.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../articles/growth/core.js,../../../articles/growth/widgets.js,../../../assets/js/voice.js,../../../articles/loss-landscape/narration.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">A real model has not one weight but thousands or billions. The loss is a surface over a huge space, and infinitely many roads lead out of every point. Along some of them the function grows, along others it falls, all at the same point at the same time.</p>
+  <p>The question “does it grow or fall?” is now incomplete. We must ask: “does it grow <strong>in which direction</strong>?” Out of this refinement come the gradient, a new kind of point called a saddle, and the answer to why training sometimes stands still and then suddenly drops. The previous parts: <a href="../growth/index.html">“Which way a function grows”</a> and <a href="../critical-points/index.html">“What happens at a point”</a>.</p>
+</section>
+
+<section id="direction">
+  <h2>Growth along a direction and the gradient</h2>
+  <p>Take a function of two variables $f(x,\ y)$ and a point. Let a unit vector $\mathbf u = (\cos\varphi,\ \sin\varphi)$ set the direction. Walk along it, and we get an ordinary function of one variable, the distance $t$. Its derivative at $t = 0$ is called the <span class="term">directional derivative</span> and answers the familiar question: does the function grow this way or fall.</p>
+  <div class="env thm" data-name="the gradient points to the fastest growth">
+    <p>If $f$ is differentiable at the point, then $D_{\mathbf u}f = \nabla f\cdot\mathbf u = |\nabla f|\cos\theta$, where $\theta$ is the angle between $\nabla f$ and $\mathbf u$. If $\nabla f \ne 0$, the fastest growth is along $\nabla f$ and equals $|\nabla f|$, the fastest fall is along $-\nabla f$, and across the gradient the rate of growth is zero.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>Differentiability means $f(\mathbf p + t\mathbf u) - f(\mathbf p) = t\,\nabla f\cdot\mathbf u + o(t)$. Divide by $t$ and take the limit: the first equality is proved. The second is the definition of the dot product with $|\mathbf u| = 1$. The cosine ranges from $-1$ to $1$, it is greatest at $\theta = 0$, least at $\theta = 180^\circ$, and equals zero at $\theta = 90^\circ$.</p>
+  </div></details>
+  <div class="env example" data-name="one point, all the answers at once">
+    <p>Let $f = \frac{x^2}{2} + 2y^2$ and the point $(2,\ 1)$. The gradient is $\nabla f = (x,\ 4y) = (2,\ 4)$, its length is $\sqrt{20} \approx 4.47$.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Where we go</th><th>$\mathbf u$</th><th>$D_{\mathbf u}f$</th><th>Function</th></tr></thead>
+      <tbody>
+        <tr><td>along the $x$ axis</td><td>$(1,\ 0)$</td><td>$2$</td><td>grows</td></tr>
+        <tr><td>against the $y$ axis</td><td>$(0,\ {-1})$</td><td>$-4$</td><td>falls</td></tr>
+        <tr><td>along the gradient</td><td>$\frac{(2,\ 4)}{\sqrt{20}}$</td><td>$4.47$</td><td>grows fastest</td></tr>
+        <tr><td>across the gradient</td><td>$\frac{(4,\ {-2})}{\sqrt{20}}$</td><td>$0$</td><td>stands still to first order</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div data-widget="gp-dir"><p class="figcaption">On the left is a map of the function with level lines, on the right the rate of growth for every direction $\varphi$. The right graph is always a cosine: half of the directions lead up, half lead down. Turn the arrow and drag the point to where the gradient is zero.</p></div>
+  <p>Hence the training rule for any number of weights: $\mathbf w_{\text{new}} = \mathbf w + (-\eta\nabla L)$. Each coordinate of the gradient is the familiar signed derivative, and each weight moves away from its own side of growth. Some weights increase, others decrease, all within one step. More about the gradient: <a data-lesson="2.5"></a>.</p>
+</section>
+
+<section id="saddle">
+  <h2>Zero gradient: minimum, maximum or saddle</h2>
+  <p>When $\nabla f = 0$, the rate of growth is zero in all directions at once. As in the one-dimensional case, the neighbours decide. But now a point has not two neighbours but a whole ring, and a possibility appears that did not exist on a line.</p>
+  <div class="env def" data-name="saddle point">
+    <p>A <strong>saddle point</strong> is a point where the gradient is zero but arbitrarily close to it there are both higher and lower points. Along some directions it looks like a minimum, along others like a maximum.</p>
+  </div>
+  <p>The classic example is $x^2 - y^2$ at zero, a mountain pass. Along the ridge, on the $x$ axis, it climbs both ways. Across it, on the $y$ axis, it descends both ways.</p>
+</section>
+
+<section id="hessian">
+  <h2>The Hessian: curvature in every direction</h2>
+  <p>The role of the second derivative is now played by the table of all second derivatives, the <span class="term">Hessian matrix</span>:</p>
+  <div class="eq" id="eq-hess">$$H = \begin{pmatrix} f_{xx} &amp; f_{xy} \\ f_{xy} &amp; f_{yy} \end{pmatrix}, \qquad f(\mathbf p + \mathbf h) \approx f(\mathbf p) + \nabla f\cdot\mathbf h + \tfrac12\,\mathbf h^{\mathsf T} H\,\mathbf h.$$</div>
+  <p>At a stationary point only the last term remains, a quadratic form. Linear algebra tells us that a symmetric matrix always has mutually perpendicular directions along which it acts as plain multiplication by a number. These are the <span class="term">eigenvectors</span>, and the numbers are the <span class="term">eigenvalues</span> $\lambda_1, \lambda_2$. In these rotated axes the form falls apart into a sum:</p>
+  <div class="eq" id="eq-eig">$$\tfrac12\,\mathbf h^{\mathsf T} H\,\mathbf h = \tfrac12\left(\lambda_1 s_1^2 + \lambda_2 s_2^2\right),$$</div>
+  <p>where $s_1$, $s_2$ are the coordinates of the shift along the eigenvectors. Each $\lambda$ is the ordinary second derivative along its direction.</p>
+  <div class="env thm" data-name="the kind of a stationary point">
+    <p>Let the second derivatives of $f$ be continuous and $\nabla f = 0$ at a point. If all the eigenvalues of $H$ are positive, it is a strict minimum. If all are negative, a strict maximum. If there are both positive and negative ones, a saddle. If one of the signs is absent but there are zeros, the Hessian does not settle the question.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>By Taylor’s formula $f(\mathbf p + \mathbf h) - f(\mathbf p) = \frac12\left(\lambda_1 s_1^2 + \lambda_2 s_2^2\right) + o(|\mathbf h|^2)$, where $s_1^2 + s_2^2 = |\mathbf h|^2$. If both $\lambda \ge m &gt; 0$, the first part is at least $\frac m2|\mathbf h|^2$, and for small $\mathbf h$ the remainder cannot outweigh it: all the neighbours are higher. For negative $\lambda$ all are lower. If $\lambda_1 &lt; 0 &lt; \lambda_2$, a shift along the first vector gives a lower value, along the second a higher one: a saddle. For any number of variables the argument is the same, there are just more terms.</p>
+  </div></details>
+  <p>For two variables there is no need to find the eigenvalues: their product equals the determinant $\det H = f_{xx}f_{yy} - f_{xy}^2$. A negative determinant means different signs, a saddle. A positive one means equal signs, and $f_{xx}$ tells which: plus is a minimum, minus is a maximum (Sylvester’s criterion).</p>
+  <div data-widget="gp-hess"><p class="figcaption">The surface $\frac12(a x^2 + 2b xy + c y^2)$ near a point with zero gradient. Rotate it. The orange line goes up, the blue one down; these are the eigen-directions. Press “trap”: along the $x$ and $y$ axes the surface grows, but there is a descent between them.</p></div>
+  <div class="env warn" data-label="Checking the axes is not enough">
+    <p>For $f = x^2 + 3xy + y^2$ at zero, $x^2$ grows along the $x$ axis and $y^2$ grows along the $y$ axis. It looks like a minimum. But $f(1,\ {-1}) = 1 - 3 + 1 = -1$. The matrix $\begin{pmatrix} 2 &amp; 3 \\ 3 &amp; 2 \end{pmatrix}$ has $\det = -5$ and eigenvalues $-1$ and $5$: this is a saddle, the descent is hidden on the diagonal.</p>
+  </div>
+  <details class="deeper"><summary>When the Hessian is silent</summary><div class="deeper-body">
+    <p>The functions $x^2 + y^4$ and $x^2 - y^4$ have the same matrix $\begin{pmatrix} 2 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$ at zero. But the first has a minimum and the second a saddle: it falls along the $y$ axis. A zero eigenvalue, like $f'' = 0$ on a line, means “look at the next terms”. Neural networks have very many such directions: for example, if the incoming weights of a ReLU neuron are multiplied by $2$ and the outgoing ones divided by $2$, the answer of the network does not change, and the loss is constant along this path.</p>
+  </div></details>
+</section>
+
+<section id="study">
+  <h2>Studying a function as a whole</h2>
+  <div class="env example" data-name="$x^3 - 3x + y^2$">
+    <p><strong>Step 1. Where the gradient is zero.</strong> $\nabla f = (3x^2 - 3,\ 2y)$. Both coordinates are zero at $x = \pm1$, $y = 0$.</p>
+    <p><strong>Step 2. Curvature.</strong> $H = \begin{pmatrix} 6x &amp; 0 \\ 0 &amp; 2 \end{pmatrix}$, the eigenvalues stand on the diagonal.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Point</th><th>$\lambda$</th><th>$f$</th><th>Kind</th></tr></thead>
+      <tbody>
+        <tr><td>$(1,\ 0)$</td><td>$6,\ 2$</td><td>$-2$</td><td>minimum</td></tr>
+        <tr><td>$(-1,\ 0)$</td><td>$-6,\ 2$</td><td>$2$</td><td>saddle</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Step 3. The whole picture.</strong> The minimum is local: for $y = 0$ and $x \to -\infty$ the function goes to $-\infty$. On the line $x^3 - 3x$ had a maximum at $-1$; we added $y^2$, and the maximum became a saddle.</p>
+  </div>
+  <p>The last observation is important: <strong>every new variable is one more chance to go down</strong>. For a point to be a minimum, every single direction must lead up.</p>
+</section>
+
+<section id="net">
+  <h2>A saddle and a plateau in a real neural network</h2>
+  <p>The smallest network with two layers: $\hat y = u\,v\,x$, one weight in each layer. One example: $x = 1$, answer $y = 1$. The loss and its gradient:</p>
+  <div class="eq" id="eq-net">$$L(u,\ v) = \tfrac12(uv - 1)^2, \qquad \nabla L = \bigl((uv - 1)\,v,\ (uv - 1)\,u\bigr).$$</div>
+  <p>The gradient is zero in two cases. Either $uv = 1$: these are two curves on which $L = 0$, whole <strong>valleys of minima</strong>. Or $u = v = 0$: there $L = 0.5$ and $H = \begin{pmatrix} 0 &amp; -1 \\ -1 &amp; 0 \end{pmatrix}$ with eigenvalues $-1$ and $1$, that is, a <strong>saddle</strong>. That is why this network must not start from zero weights: the gradient is zero, and it will never move.</p>
+  <div data-widget="gp-net"><p class="figcaption">On the left the path on the map of the loss, on the right the loss by steps. The start “near the saddle” shows a familiar picture of training: a long plateau, then a drop. The start “on the ridge” comes exactly to the saddle and stays there; “slightly off” no longer does.</p></div>
+  <p>Here is how many steps with $\eta = 0.1$ it takes to leave the saddle when starting closer and closer to it.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Start $(u,\ v)$</th><th>Until $L &lt; 0.4$</th><th>Until $L &lt; 0.01$</th></tr></thead>
+    <tbody>
+      <tr><td>$(0.1,\ 0.1)$</td><td>$13$</td><td>$33$</td></tr>
+      <tr><td>$(0.01,\ 0.01)$</td><td>$38$</td><td>$57$</td></tr>
+      <tr><td>$(0.001,\ 0.001)$</td><td>$62$</td><td>$81$</td></tr>
+      <tr><td>$(0,\ 0)$</td><td>never</td><td>never</td></tr>
+    </tbody>
+  </table></div>
+  <p>A start $10$ times closer adds only about $24$ steps: near the saddle the deviation grows $1.1$ times per step, and $1.1^{24} \approx 9.8$. A saddle does not trap forever, it <strong>delays</strong>. So a flat loss curve does not prove that training is over.</p>
+</section>
+
+<section id="highdim">
+  <h2>Why large networks have many saddles</h2>
+  <p>Imagine that at a stationary point the curvature along each direction is random. A minimum requires all the eigenvalues to turn out positive. Take a random symmetric matrix (independent normal numbers, the variance on the diagonal twice as large) and compute the probability of such luck.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Number of variables</th><th>Probability that all $\lambda &gt; 0$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>$\frac12 = 0.5$</td></tr>
+      <tr><td>$2$</td><td>$\frac{2 - \sqrt2}{4} \approx 0.146$</td></tr>
+      <tr><td>$3$</td><td>$\frac14 - \frac{\sqrt2}{2\pi} \approx 0.025$</td></tr>
+    </tbody>
+  </table></div>
+  <p>With three variables the luck already comes once in forty, and further on the probability falls even faster. This is not a theorem about neural networks: their Hessians are not random in this sense. But the hint is a good one and experiments support it: at high loss levels the stationary points of large networks are mostly saddles, not bad minima. Descent passes them: it is proved that with a sufficiently small step and a smooth loss, descent from a random start almost surely does not converge to a saddle that has a direction of negative curvature. Mini-batch noise helps to slide off faster.</p>
+</section>
+
+<section id="convex">
+  <h2>When a local minimum is the best one</h2>
+  <div class="env def" data-name="convex function">
+    <p>A function is <strong>convex</strong> if the segment between any two points of its graph never goes below the graph: $f\bigl((1-t)\mathbf a + t\mathbf b\bigr) \le (1-t)f(\mathbf a) + t f(\mathbf b)$ for $0 \le t \le 1$.</p>
+  </div>
+  <div class="env thm" data-name="local means global">
+    <p>For a convex function every local minimum is global.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>Let $\mathbf a$ be a local minimum, but suppose somewhere there is $\mathbf b$ with $f(\mathbf b) &lt; f(\mathbf a)$. Walk from $\mathbf a$ to $\mathbf b$. For any $t$ from $0$ to $1$ except zero, $f\bigl((1-t)\mathbf a + t\mathbf b\bigr) \le (1-t)f(\mathbf a) + t f(\mathbf b) &lt; f(\mathbf a)$. For small $t$ these are neighbours of $\mathbf a$, and they are lower. A contradiction.</p>
+  </div></details>
+  <p>Linear regression with MSE and logistic regression with BCE are convex in the weights: they have no false wells. Add a second layer, and convexity is gone. In our network the points $(1,\ 1)$ and $(-1,\ {-1})$ are minima with $L = 0$, while halfway between them, at zero, $L = 0.5$: the segment went below the graph.</p>
+</section>
+
+<section id="meaning">
+  <h2>What a point of the loss says about training</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>What you see</th><th>What kind of place it is</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>the loss is high and flat, the gradient is almost zero</td><td>a plateau or a saddle</td><td>another initialisation, momentum, a larger rate, another loss</td></tr>
+      <tr><td>the loss jumps up and down</td><td>a narrow ravine: the step exceeds $\frac{2}{\lambda_{\max}}$</td><td>reduce the rate, normalise the inputs</td></tr>
+      <tr><td>the loss trembles near the bottom and does not settle</td><td>a kink (MAE) or mini-batch noise</td><td>decrease the rate over time, Huber</td></tr>
+      <tr><td>the loss falls slowly, the weights grow</td><td>there is no bottom: BCE on separable data</td><td>regularisation, early stopping</td></tr>
+      <tr><td>the gradient is zero, the loss is low and steady</td><td>the bottom of a well or a valley</td><td>check the quality on new data</td></tr>
+    </tbody>
+  </table></div>
+  <p>For the ravine $\frac{x^2}{2} + 2y^2$ the eigenvalues are $1$ and $4$. The larger one sets the step limit: $\eta &lt; \frac24 = 0.5$, while descent is slowest along the smaller one. The ratio $\frac{\lambda_{\max}}{\lambda_{\min}} = 4$ is called the condition number; for the theory see <a data-lesson="6.3"></a>.</p>
+  <div class="env warn" data-label="A zero gradient is not a zero loss">
+    <p>Let us predict the numbers $1$, $2$, $6$ with a single constant. MSE is minimal at the mean $3$, the gradient there is zero, while the loss is $\frac{4 + 1 + 9}{3} \approx 4.67$. This is the best such a model can do. And the other way round: zero training loss does not mean that the model is good on new data.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone</h2>
+  <p>One point on the loss surface is several numbers at once. Let us read them in order.</p>
+  <div class="bones">
+    <details class="bone"><summary>The weights $\mathbf w$: the place</summary><div class="bone-body"><p>The set of all the parameters is one point in a space with as many axes as there are weights. The signs of the weights say nothing about growth.</p></div></details>
+    <details class="bone"><summary>The number $L(\mathbf w)$: the height</summary><div class="bone-body"><p>How badly the model answers now. The height alone does not show whether it can do better.</p></div></details>
+    <details class="bone"><summary>The gradient $\nabla L$: the slope</summary><div class="bone-body"><p>For each weight, the side of growth and the steepness. Together they form the arrow of the fastest climb.</p></div></details>
+    <details class="bone"><summary>The eigenvalues of $H$: the shape</summary><div class="bone-body">
+      <p>They matter when the slope has vanished and when choosing the step.</p>
+      <details class="bone"><summary>All positive</summary><div class="bone-body"><p>A well. A large $\lambda$ means steep walls, a small one a gentle bottom.</p></div></details>
+      <details class="bone"><summary>There is a negative one</summary><div class="bone-body"><p>A road down exists, this is not the end of training.</p></div></details>
+      <details class="bone"><summary>There are zeros</summary><div class="bone-body"><p>A valley or a plateau: along this direction the loss hardly changes.</p></div></details>
+    </div></details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="where to grow">
+    <p>At a point $\nabla f = (3,\ {-4})$. How fast does the function grow along the $x$ axis? What is the greatest rate of growth and in which direction? Give a direction along which the rate is zero.</p>
+    <details><summary>Solution</summary><div class="sol"><p>Along the $x$ axis: $3$. The greatest: $\sqrt{9 + 16} = 5$ in the direction $(0.6,\ {-0.8})$. Zero: $(0.8,\ 0.6)$, because $3\cdot0.8 - 4\cdot0.6 = 0$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="find the bottom">
+    <p>Find and name the stationary point of $f = x^2 + y^2 - 2x + 4y + 6$.</p>
+    <details><summary>Solution</summary><div class="sol"><p>$\nabla f = (2x - 2,\ 2y + 4) = 0$ at $(1,\ {-2})$. $H$ has eigenvalues $2$ and $2$: a minimum, $f = 1$. It is global: $f = (x-1)^2 + (y+2)^2 + 1$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a parameter changes the kind of point">
+    <p>For which $k$ does $x^2 + kxy + y^2$ have a minimum at zero, and for which a saddle? What happens at $k = 2$?</p>
+    <details><summary>Solution</summary><div class="sol"><p>$\det H = 4 - k^2$, $f_{xx} = 2 &gt; 0$. For $|k| &lt; 2$ it is a minimum, for $|k| &gt; 2$ a saddle. For $k = 2$ the function equals $(x+y)^2$: a whole line of minima $y = -x$, eigenvalues $0$ and $4$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="there are no maxima">
+    <p>Without the Hessian, prove that zero is a saddle of $L = \frac12(uv - 1)^2$ and that $L$ has no local maxima.</p>
+    <details><summary>Solution</summary><div class="sol"><p>Along $u = v = t$: $L = \frac12(t^2 - 1)^2 &lt; \frac12$ for small $t \ne 0$. Along $u = -v = t$: $L = \frac12(t^2 + 1)^2 &gt; \frac12$. There are both higher and lower points nearby: a saddle. A local maximum must be a stationary point, and that is either zero (a saddle) or $uv = 1$, where $L = 0$ is the least possible value and there are higher points nearby.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="two wells and a pass">
+    <p>Study $f = x^4 + y^4 - 4xy$.</p>
+    <details><summary>Solution</summary><div class="sol"><p>$\nabla f = (4x^3 - 4y,\ 4y^3 - 4x)$. From $y = x^3$ and $x = y^3$ we get $x = x^9$, that is, $x = 0$ or $x = \pm1$. At zero $H = \begin{pmatrix} 0 &amp; -4 \\ -4 &amp; 0 \end{pmatrix}$, $\det = -16$: a saddle. At $(1,\ 1)$ and $(-1,\ {-1})$ $H = \begin{pmatrix} 12 &amp; -4 \\ -4 &amp; 12 \end{pmatrix}$, eigenvalues $8$ and $16$: minima, $f = -2$. They are global: far away the fourth powers win and the function goes to $+\infty$, so the least value exists and lies among the stationary points.</p></div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>For a function of many variables growth depends on the direction: $D_{\mathbf u}f = |\nabla f|\cos\theta$. The gradient shows the fastest growth, the training step goes against it.</li>
+      <li>When the gradient is zero, the eigenvalues of the Hessian decide the kind of point: all plus means a minimum, all minus a maximum, mixed a saddle.</li>
+      <li>A saddle delays but does not hold. A flat loss curve is not yet the end of training.</li>
+      <li>For convex losses a local minimum is global. Networks with two or more layers are not convex.</li>
+      <li>A zero gradient is neither a zero loss nor a promise of quality on new data.</li>
+    </ul>
+  </div>
+  <p>Practise in the <a href="../../trainers/loss/index.html">loss function trainer</a>: every loss is solved there step by step, with your own numbers.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The gradient is not zero. Along how many directions does the function grow?", "options": ["only along the gradient", "along all within $90^\\circ$ of the gradient", "along all of them"], "answer": 1, "explain": "$\\cos\\theta &gt; 0$ for $\\theta &lt; 90^\\circ$: half of the directions lead up, fastest along the gradient."},
+    {"q": "The eigenvalues of the Hessian at a stationary point are $-0.01$ and $100$. What is it?", "options": ["a minimum, since $100$ is much larger", "a saddle", "a maximum"], "answer": 1, "explain": "The size does not matter, the signs do. There is a negative direction, even if a gentle one."},
+    {"q": "$f_{xx} = 2$, $f_{yy} = 2$, $f_{xy} = 3$, the gradient is zero. What is at the point?", "options": ["a minimum: both second derivatives are positive", "a saddle", "impossible to say"], "answer": 1, "explain": "$\\det H = 4 - 9 = -5 &lt; 0$. It climbs along the axes and descends along the diagonal."},
+    {"q": "The loss has not moved for a hundred steps. Which explanations are possible?", "options": ["the model is at a minimum", "the model is near a saddle", "the model is on a plateau"], "answer": [0, 1, 2], "explain": "They cannot be told apart by the loss curve alone. The height of the loss, the gradient and the curvature help."},
+    {"q": "Why must the network $\\hat y = uvx$ not start from $u = v = 0$?", "options": ["the loss has its minimum there", "the gradient is zero there, and descent will not move", "the loss is infinite there"], "answer": 1, "explain": "It is a saddle: $\\nabla L = 0$ at $L = 0.5$. Any small shift off the line $u = -v$ starts the training."}
+  ]</script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -9,7 +9,7 @@
 //   <дорожка>.vtt — WebVTT для каждой дорожки: время по длительностям её фрагментов, предложение за предложением
 //                   (так же, как субтитры в самом плеере).
 //
-//   node tools/presentation_subs.mjs [папка ...]      — по умолчанию все presentations/**/narration.js
+//   node tools/presentation_subs.mjs [папка ...]      — по умолчанию все narration.js в presentations/ и articles/
 //   node tools/presentation_subs.mjs --check          — только проверить, что файлы актуальны (для тестов)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,7 +83,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2), check = args.includes('--check');
   const dirs = args.filter((a) => !a.startsWith('--')).map((a) => path.resolve(a));
   let stale = 0;
-  for (const dir of dirs.length ? dirs : findDirs(path.join(ROOT, 'presentations'))) {
+  for (const dir of dirs.length ? dirs : ['presentations', 'articles'].flatMap((d) => findDirs(path.join(ROOT, d)))) {
     const sub = path.join(dir, 'subtitles');
     for (const [name, text] of Object.entries(outputs(dir))) {
       const f = path.join(sub, name), rel = path.relative(ROOT, f);

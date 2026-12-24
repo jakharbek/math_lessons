@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-article="critical-points">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What happens at a point — Math, bone by bone</title>
+  <meta name="description" content="A lesson on the growth of a function, part 2: minimum, maximum, inflection, kink, cusp, jump, edge and plateau. Fermat’s theorem, the first and higher derivative tests, the extreme value theorem, and the “Name the point” practice.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../assets/js/plot3d.js,../../../articles/growth/core.js,../../../articles/growth/widgets.js,../../../assets/js/voice.js,../../../articles/critical-points/narration.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">Training has stopped: the gradient is almost zero. Is it a victory or a dead end? The model may have reached the bottom, got stuck on a plateau or be standing on a top where any push would lower the loss. In all three cases the derivative is the same. Only the neighbours can tell them apart.</p>
+  <p>In <a href="../growth/index.html">part 1</a> we learned to read the sign of the derivative. Here we collect the main kinds of points where that sign is missing: the derivative is zero or does not exist. For each kind we answer three questions: what the neighbours do, what the derivative says and what it means for training.</p>
+</section>
+
+<section id="extremum">
+  <h2>Minimum and maximum</h2>
+  <div class="env def" data-name="point of minimum and point of maximum">
+    <p>A point $x_0$ is a <strong>local minimum</strong> if it has a neighbourhood such that $f(x) \ge f(x_0)$ at all its points in the domain. It is a <strong>local maximum</strong> if $f(x) \le f(x_0)$. Together they are called <strong>extrema</strong> (singular: extremum). If the inequality is strict for $x \ne x_0$, the extremum is called strict.</p>
+  </div>
+  <p>Three clarifications people often get lost on.</p>
+  <ul>
+    <li><strong>The point and the value are different.</strong> For $x^3 - 3x$ the point of minimum is $x = 1$, while the minimum itself, that is, the value, equals $-2$. In training the point of minimum is the weights and the minimum is the size of the loss.</li>
+    <li><strong>Local means among the neighbours.</strong> For the same function $f(-3) = -18$, which is much lower than $-2$. The point $1$ wins only near itself. The smallest value over the whole domain is called the <span class="term">global</span> minimum, and here there is none.</li>
+    <li><strong>A minimum need not be zero or negative.</strong> The sign of the height has nothing to do with it: the minimum of $(w-2)^2 + 1$ is $1$.</li>
+  </ul>
+  <p>In the language of growth: near a typical minimum the function grows <strong>both ways</strong>, near a typical maximum it falls both ways. The sign of the derivative can name only one side, so at a smooth extremum it has to vanish.</p>
+</section>
+
+<section id="atlas">
+  <h2>An atlas of points</h2>
+  <p>Here are the kinds of points you meet on graphs. Choose a kind and turn up the lens. Under a strong lens a smooth curve always becomes a straight line, and the slope of that line is the derivative. A kink stays a kink at any magnification.</p>
+  <div data-widget="gp-atlas"><p class="figcaption">Thirteen kinds of points near zero. Compare the smooth minimum with the kink that is a minimum at ×1000: the neighbours behave the same, but only the first has a derivative. Then compare the smooth minimum with the horizontal inflection: the derivative is the same, the neighbours differ.</p></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Kind of point</th><th>Example at zero</th><th>Neighbours left · right</th><th>Derivative</th><th>Where in training</th></tr></thead>
+    <tbody>
+      <tr><td>point of growth</td><td>$x + \frac{x^2}{2}$</td><td>lower · higher</td><td>$1$</td><td>an ordinary step</td></tr>
+      <tr><td>smooth minimum</td><td>$x^2$</td><td>higher · higher</td><td>$0$</td><td>the goal: the bottom of MSE</td></tr>
+      <tr><td>smooth maximum</td><td>$-x^2$</td><td>lower · lower</td><td>$0$</td><td>unstable: one push and down</td></tr>
+      <tr><td>horizontal inflection</td><td>$x^3$</td><td>lower · higher</td><td>$0$</td><td>descent almost freezes</td></tr>
+      <tr><td>kink, minimum</td><td>$|x|$</td><td>higher · higher</td><td>none</td><td>MAE, the L1 penalty</td></tr>
+      <tr><td>plateau</td><td>constant</td><td>level · level</td><td>$0$</td><td>dead ReLUs</td></tr>
+      <tr><td>jump</td><td>a step</td><td>lower · higher</td><td>none</td><td>accuracy</td></tr>
+      <tr><td>edge of the domain</td><td>$x,\ x \ge 0$</td><td>none · higher</td><td>$1$ on the right</td><td>a constraint on a weight</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fermat">
+  <h2>Why the derivative is zero at an extremum</h2>
+  <div class="env thm" data-name="Fermat">
+    <p>Let $x_0$ be a point of local extremum lying inside the domain (not on its edge), and let the derivative $f'(x_0)$ exist. Then $f'(x_0) = 0$.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>By contradiction. If $f'(x_0) &gt; 0$, then by Theorem 1 of <a href="../growth/index.html#derivative">part 1</a> there are values greater than $f(x_0)$ nearby on the right and smaller ones on the left. So $x_0$ is neither a maximum nor a minimum. If $f'(x_0) &lt; 0$, the sides swap and the conclusion is the same. What remains is $f'(x_0) = 0$.</p>
+  </div></details>
+  <p>A point where $f'(x_0) = 0$ is called <span class="term">stationary</span>. Together with the points where there is no derivative they form the <span class="term">critical</span> points: extrema can be sought only among them and at the edges of the domain. The theorem gives a list of suspects, not a verdict: $x^3$ is stationary at zero but has no extremum there.</p>
+  <h3>The change of sign gives the verdict</h3>
+  <div class="env thm" data-name="the first derivative test">
+    <p>Let $f$ be continuous at $x_0$ and have a derivative near $x_0$ (not necessarily at the point itself). If $f'$ is negative on the left and positive on the right, $x_0$ is a strict minimum. If it is positive on the left and negative on the right, it is a strict maximum. If the sign is the same on both sides, there is no extremum.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>Take $x$ slightly to the left of $x_0$. By the mean value theorem $f(x_0) - f(x) = f'(c)(x_0 - x)$ for some $c$ between them. If $f'$ is negative on the left, the right-hand side is negative and $f(x) &gt; f(x_0)$. For $x$ on the right, likewise, $f(x) - f(x_0) = f'(c)(x - x_0) &gt; 0$ when $f'$ is positive on the right. Both neighbours are higher: a strict minimum. The other cases are proved in the same way.</p>
+  </div></details>
+</section>
+
+<section id="taylor">
+  <h2>The second derivative and beyond</h2>
+  <p>Checking the sign on the left and on the right is not always convenient. Sometimes numbers at the point itself are enough. Near $x_0$ a smooth function almost coincides with its Taylor parabola:</p>
+  <div class="eq" id="eq-taylor">$$f(x_0 + h) \approx f(x_0) + f'(x_0)\,h + \tfrac12 f''(x_0)\,h^2.$$</div>
+  <p>At a stationary point the linear term vanishes, and the growth is determined by the third one. And $h^2$ is positive on both sides, so the sign of $f''(x_0)$ decides everything.</p>
+  <div class="env thm" data-name="the higher derivative test">
+    <p>Let $f'(x_0) = 0$ and let the first non-zero derivative at $x_0$ have order $k$. If $k$ is even, $x_0$ is a strict extremum: a minimum when $f^{(k)}(x_0) &gt; 0$ and a maximum when $f^{(k)}(x_0) &lt; 0$. If $k$ is odd, there is no extremum.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>By Taylor’s formula with the Peano remainder</p>
+    <div class="eq nonum">$$f(x_0 + h) - f(x_0) = h^k\left(\frac{f^{(k)}(x_0)}{k!} + o(1)\right).$$</div>
+    <p>For small $h$ the bracket has the sign of $f^{(k)}(x_0)$. If $k$ is even, $h^k &gt; 0$ on both sides, and the difference keeps one sign. If $k$ is odd, $h^k$ changes sign together with $h$, so the function is higher on one side and lower on the other. For $k = 2$ this is the usual second derivative test.</p>
+  </div></details>
+  <div data-widget="gp-taylor"><p class="figcaption">The dashed line is the tangent, the blue parabola is the second approximation. On $x^3 - 3x$ go to $x_0 = 1$ and $x_0 = -1$: the parabola opens upwards or downwards. On $x^4$ at zero the parabola degenerates into a line: the second derivative is zero and silent, and the fourth one decides.</p></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Function at zero</th><th>$f'$</th><th>$f''$</th><th>$f'''$</th><th>$f^{(4)}$</th><th>Conclusion</th></tr></thead>
+    <tbody>
+      <tr><td>$\cos x$</td><td>$0$</td><td>$-1$</td><td>$0$</td><td>$1$</td><td>$k = 2$, minus: maximum</td></tr>
+      <tr><td>$x^3$</td><td>$0$</td><td>$0$</td><td>$6$</td><td>$0$</td><td>$k = 3$: no extremum</td></tr>
+      <tr><td>$x^4$</td><td>$0$</td><td>$0$</td><td>$0$</td><td>$24$</td><td>$k = 4$, plus: minimum</td></tr>
+    </tbody>
+  </table></div>
+  <p>The second derivative also measures how sharp a well is. The greater $f''$, the steeper the walls and the smaller the step that does not fly over the bottom: for a parabola descent converges only when $\eta &lt; \frac{2}{f''}$ (<a data-lesson="6.3"></a>).</p>
+</section>
+
+<section id="inflection">
+  <h2>The inflection point</h2>
+  <div class="env def" data-name="inflection point">
+    <p>An <strong>inflection point</strong> is a point where the function has a tangent and changes the direction of its convexity: on one side the graph bends like a cup, on the other like a dome.</p>
+  </div>
+  <p>If the second derivative exists and changes sign, this is an inflection. The condition $f'' = 0$ alone is not enough: for $x^4$ the second derivative $12x^2$ is zero at zero but positive on both sides, so there is no inflection.</p>
+  <p>An inflection has nothing to do with stopping. The sigmoid has an inflection at zero, and that is exactly where it grows fastest: $\sigma'(0) = 0.25$, while $\sigma'(4) = 0.0177$. Before the inflection growth speeds up, after it growth slows down. A horizontal inflection, as in $x^3$, is a special case when the tangent is also horizontal.</p>
+</section>
+
+<section id="kinks">
+  <h2>Points without a derivative</h2>
+  <p>Neural networks are full of kinks: $|e|$ in MAE, ReLU, hinge. At a kink the slope on the left and the slope on the right differ, and there is no single number. But the first derivative test still works, because it needs only the signs on the two sides.</p>
+  <ul>
+    <li><strong>$|x|$</strong>: $-1$ on the left, $1$ on the right. The sign changed from minus to plus, so it is a minimum.</li>
+    <li><strong>ReLU, $\max(0,\ x)$</strong>: $0$ on the left, $1$ on the right. To the left the function is constant, to the right it grows. A non-strict minimum: nothing is lower, but there are equal values nearby.</li>
+    <li><strong>$\sqrt{|x|}$</strong>: at a cusp the slopes go to $-\infty$ and $+\infty$. There is a minimum, but the closer to it, the larger the derivative, so plain descent will jump around it.</li>
+  </ul>
+  <details class="deeper"><summary>What a program uses instead of the derivative: the subgradient</summary><div class="deeper-body">
+    <p>At a kink a convex function has a whole set of lines that pass through the point and never rise above the graph. The slope of any such line is called a <span class="term">subgradient</span>. For $|x|$ at zero these are all the numbers from $-1$ to $1$. Fermat’s rule generalises beautifully: for a convex function a point is a minimum if and only if zero is among its subgradients. Programs take one number from the set; for ReLU at zero it is usually $0$.</p>
+  </div></details>
+</section>
+
+<section id="edges">
+  <h2>The ends of an interval and the greatest value</h2>
+  <p>Fermat’s theorem speaks only of interior points. At an edge the function may be greatest with any slope: there is simply nowhere further to go.</p>
+  <div class="env thm" data-name="Weierstrass">
+    <p>A function continuous on a closed interval $[a,\ b]$ attains its greatest and its least value on it.</p>
+  </div>
+  <p>The proof rests on the completeness of the real numbers and lies at the foundation of analysis; here we just use the result. Together with Fermat’s theorem it gives a simple method: the greatest and the least values are found among the interior critical points and the two ends. All that remains is to compare heights.</p>
+  <div class="env example" data-name="$x^3 - 3x$ on the interval $[-2,\ 3]$">
+    <p>Candidates: the ends $-2$ and $3$, the stationary points $-1$ and $1$. Heights: $f(-2) = -2$, $f(-1) = 2$, $f(1) = -2$, $f(3) = 18$. The greatest value $18$ is at the edge, where $f'(3) = 24$ is not zero at all. The least value $-2$ is attained twice: at the edge and inside.</p>
+  </div>
+  <div data-widget="gp-edge"><p class="figcaption">Move the ends of the interval and watch where the highest and the lowest points end up. Tick “the ends are excluded”: the greatest value may disappear altogether, although the function comes arbitrarily close to it.</p></div>
+  <h3>A bottom that does not exist</h3>
+  <p>The condition “closed interval” matters. The BCE loss $-\ln\sigma(z)$ is positive on the whole line and decreases to the right towards zero: $f(5) = 0.0067$, $f(10) = 0.000045$. It reaches zero at no point. The number $0$ here is the <span class="term">infimum</span>, but not a minimum. That is why on perfectly separable data logistic regression without regularisation keeps increasing the weights endlessly: the bottom is always a little further.</p>
+</section>
+
+<section id="bones">
+  <h2>How to name any point</h2>
+  <div class="bones">
+    <details class="bone"><summary>Is the point on the edge of the domain?</summary><div class="bone-body"><p>Look at the only neighbour: is it higher or lower? The derivative need not be zero.</p></div></details>
+    <details class="bone"><summary>Is there no derivative?</summary><div class="bone-body"><p>Check continuity, then the signs of the slope on the left and on the right. Minus then plus is a minimum; plus then minus is a maximum; equal signs mean the function goes straight through.</p></div></details>
+    <details class="bone"><summary>Is the derivative non-zero?</summary><div class="bone-body"><p>No extremum. Plus: it grows to the right, minus: it grows to the left.</p></div></details>
+    <details class="bone"><summary>Is the derivative zero?</summary><div class="bone-body">
+      <p>Look at the second derivative.</p>
+      <details class="bone"><summary>The second is non-zero</summary><div class="bone-body"><p>Plus: a minimum, minus: a maximum.</p></div></details>
+      <details class="bone"><summary>The second is zero too</summary><div class="bone-body"><p>Take further derivatives until the first non-zero one: even order means an extremum, odd means a horizontal inflection. Or simply check the sign of $f'$ on the left and on the right.</p></div></details>
+    </div></details>
+  </div>
+  <h3>Which branches of mathematics are at work here</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Branch</th><th>What it gives</th><th>Where in the lesson</th></tr></thead>
+    <tbody>
+      <tr><td>Calculus</td><td>limit, derivative, Taylor series</td><td>the sign of growth, tests for extrema</td></tr>
+      <tr><td>Topology</td><td>neighbourhood, boundary, closed interval</td><td>whether a minimum exists</td></tr>
+      <tr><td>Convex analysis</td><td>cup, subgradient</td><td>kinks, “local = global”</td></tr>
+      <tr><td>Linear algebra</td><td>the Hessian, eigenvalues</td><td><a href="../loss-landscape/index.html">part 3</a>: saddles</td></tr>
+      <tr><td>Probability theory</td><td>random matrices, gradient noise</td><td><a href="../loss-landscape/index.html">part 3</a>: how many saddles large networks have</td></tr>
+      <tr><td>Numerical methods</td><td>step, stopping, precision</td><td>descent along the loss</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“The derivative is zero, so it is a minimum”"><p>Zero occurs at a minimum, at a maximum, at a horizontal inflection and on a plateau. You need the neighbours or the second derivative.</p></div>
+  <div class="env warn" data-label="“$f'' = 0$, so it is an inflection”"><p>No: $x^4$ has a minimum at zero. The sign of $f''$ must change.</p></div>
+  <div class="env warn" data-label="“A minimum is sought only where $f' = 0$”"><p>This way kinks and edges are lost. For $|x|$ the derivative is zero nowhere, yet there is a minimum.</p></div>
+</section>
+
+<section id="exercises">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="name the points">
+    <p>Find and name all the stationary points of $f(x) = x^3 - 6x^2 + 9x$.</p>
+    <details><summary>Solution</summary><div class="sol"><p>$f'(x) = 3x^2 - 12x + 9 = 3(x-1)(x-3)$, zeros $1$ and $3$. $f''(x) = 6x - 12$: $f''(1) = -6$ means a maximum, $f(1) = 4$; $f''(3) = 6$ means a minimum, $f(3) = 0$. There is an inflection at $x = 2$, where $f''$ changes sign.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the second derivative is silent">
+    <p>What happens at zero with the functions $x^5$, $-x^6$ and $x^4 - x^5$?</p>
+    <details><summary>Solution</summary><div class="sol"><p>$x^5$: the first non-zero derivative is the fifth, $120$, the order is odd: a horizontal inflection. $-x^6$: the sixth, $-720$, the order is even, minus: a maximum. $x^4 - x^5$: the fourth, $24$: a minimum. Check: $x^4(1 - x) &gt; 0$ for small $x \ne 0$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the median">
+    <p>Where is the minimum of $g(m) = |m - 1| + |m - 2| + |m - 6|$? Compute the derivative piece by piece.</p>
+    <details><summary>Solution</summary><div class="sol"><p>Each modulus gives $-1$ to the left of its number and $+1$ to the right. For $m &lt; 1$ the slope is $-3$, on $(1,\ 2)$ it is $-1$, on $(2,\ 6)$ it is $1$, to the right of $6$ it is $3$. The sign changes from minus to plus at the kink $m = 2$: a minimum, $g(2) = 5$. This is the median of the numbers, so MAE teaches a model to predict the median and not the mean, which equals $3$ and gives $g(3) = 6$.</p></div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the best constant for BCE">
+    <p>The share of positive examples is $q$, $0 &lt; q &lt; 1$. The model answers everyone with one number $p$. Find the $p$ that minimises $L(p) = -q\ln p - (1-q)\ln(1-p)$ and prove that it is the global minimum.</p>
+    <details><summary>Solution</summary><div class="sol"><p>$L'(p) = -\frac qp + \frac{1-q}{1-p} = \frac{p - q}{p(1-p)}$. The denominator is positive on $(0,\ 1)$, so for $p &lt; q$ the derivative is negative and for $p &gt; q$ it is positive. So on the whole interval the function decreases up to $p = q$ and increases afterwards: the minimum is global. The loss teaches the model to answer with the true frequency.</p></div></details>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>Practice: name the point</h2>
+  <p>The curve is new every time, the point is marked. Decide what happens there before you press. Ten correct answers in a row, and the signs no longer get mixed up.</p>
+  <div data-widget="gp-guess" data-config='{"n":4}'><p class="figcaption">Slope is about the sign, an extremum is about the neighbours. If the tangent is horizontal, look at both sides.</p></div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Minimum: the neighbours on both sides are not lower. Maximum: not higher. The point is a place, the minimum is a value.</li>
+      <li>Extrema are sought among the points with $f' = 0$, the points without a derivative and the edges. The change of sign of $f'$ gives the verdict.</li>
+      <li>When $f' = 0$: $f'' &gt; 0$ means a minimum, $f'' &lt; 0$ a maximum, $f'' = 0$ means look further.</li>
+      <li>An inflection is a change of convexity. It may occur right where the function grows fastest.</li>
+      <li>A continuous function on a closed interval attains its minimum. On the whole line a minimum may not exist, as with BCE.</li>
+    </ul>
+  </div>
+  <p>A real model has not one weight but millions. What a point means then is the subject of <a href="../loss-landscape/index.html">part 3</a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q": "$f'(2) = 0$. What can be said for sure (there is no other information)?", "options": ["there is a minimum at $2$", "the tangent at $2$ is horizontal", "the function equals zero at $2$"], "answer": 1, "explain": "It may be a minimum, a maximum, an inflection or a plateau, and the height may be anything."},
+    {"q": "Where can extrema hide? Mark all.", "options": ["where $f' = 0$", "at kinks", "at the edges of the domain", "inside the domain where $f' = 5$"], "answer": [0, 1, 2], "explain": "Inside the domain with $f' = 5$ the function grows to the right, so there is no extremum."},
+    {"q": "$f'(0) = f''(0) = 0$, $f'''(0) = -2$. What is at zero?", "options": ["a maximum", "a minimum", "no extremum"], "answer": 2, "explain": "The first non-zero derivative has odd order: the function goes straight through, here while decreasing."},
+    {"q": "Why does the loss $-\\ln\\sigma(z)$ have no minimum on the whole line?", "options": ["the function is discontinuous", "it decreases towards zero but never reaches it", "it has a kink"], "answer": 1, "explain": "For any point there is a lower one further to the right. Zero is the infimum, not a value."},
+    {"q": "Where does the sigmoid $\\sigma(x)$ grow fastest?", "options": ["at the inflection point $x = 0$", "for very large $x$", "at its maximum point"], "answer": 0, "explain": "$f''$ changes sign from plus to minus there, so the slope $f'$ reaches its maximum, $0.25$."}
+  ]</script></div>
+</section>
+
+</main>
+</body>
+</html>

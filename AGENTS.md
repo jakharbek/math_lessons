@@ -41,7 +41,7 @@
 ├── index.html                  # главная (ru): герой, «карта формулы», программа, «как устроен урок»; перенаправляет на en/ или uz/ по выбору языка
 ├── lessons/lesson_X_Y/         # урок (ru): index.html (только содержание) + lesson.js (его рисунки, тексты на трёх языках)
 │                               #   часть VIII (8.1–8.4, обратное распространение): общий движок и рисунки — lessons/lesson_8_1/backprop.js (MC.backprop, MC.bpui)
-├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward)
+├── articles/<папка>/           # статья к уроку (ru): index.html + свой скрипт; en/articles/…, uz/articles/… — переводы; what-by-what — «Что по чему дифференцировать» (article.js: ядро MC.whatByWhat и рисунки wbw-graph, wbw-expand, wbw-backward); growth, critical-points, loss-landscape — урок «Рост функции» в трёх частях с озвучкой (общие growth/core.js — MC.growth и growth/widgets.js, у каждой narration.js, audio/, subtitles/)
 ├── trainers/<папка>/           # тренажёр-приложение с ИИ (ru): index.html + свои скрипты; chain-rule — цепное правило (bank.js, dtable.js, anim.js, animviews.js, animtotal.js, trainer.js, gradient.js); gradient-descent — градиентный спуск (bank.js, gd.js, views.js, app.js); backprop — обратное распространение (bank.js, bp.js, views.js, app.js); neural-net — нейронная сеть Dense (mathbase.js, dense.js, bank.js, nn.js, inspect.js, symbols.js, views.js, sheet.js, wbw.js, walk.js, walkp.js, custom.js + общие ../backprop/bp.js и app.js); cnn — свёрточная сеть (cnn.js, bank.js, cnntr.js, views.js, net3d.js, imgtest.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, sheet.js); rnn — рекуррентная сеть, LSTM и GRU (rnn.js, texts.js, sheet.js, ячейки с вентилями gated.js, gtexts.js, gsheet.js, gquant.js, gviews.js, gnet3d.js, gwalk.js; bank.js, rnntr.js, base.js, quant.js, views.js, net3d.js, walk.js, cells.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); transformer — трансформер (tf.js, help.js, texts.js, sheet.js, bank.js, tftr.js, quant.js, base.js, views.js, net3d.js, walk.js, mini.js, lab.js, custom.js + те же общие скрипты); tokenizer — токенизатор (engine.js, tok.js, help.js, texts.js, bank.js, toktr.js, base.js, sheet.js, quant.js, views.js, net3d.js, walk.js, dep.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, walkp.js); embedder — эмбеддинги (emb.js, help.js, steptext.js, texts.js, bank.js, embtr.js, base.js, sheet.js, quant.js, views.js, dep.js, net3d.js, walk.js, w2v.js, lab.js, custom.js + общие ../backprop/bp.js, app.js, ../neural-net/mathbase.js, symbols.js, sheet.js, wbw.js, walkp.js); loss — функции потерь (loss.js, help.js, steptext.js, texts.js, bank.js, losstr.js, base.js, sheet.js, quant.js, curve.js, kit.js, views.js, dep.js, net3d.js, walk.js, growth.js, lab.js, custom.js + те же общие скрипты)
 ├── en/, uz/                    # переводы: index.html (главная), lessons/lesson_X_Y/index.html и trainers/<папка>/index.html; скрипты общие
 ├── assets/
@@ -58,6 +58,7 @@
 │       ├── timeline.js         # MC.anim: общий проигрыватель шагов (MC.anim.timeline: ⏮ ▶ ⏭ ↺, ползунок с границами шагов, время, скорость 0,25–2×, покадрово, клавиши, панель «Шаг N из M» с пояснением шага) и «Во весь экран» (MC.anim.fullscreen; есть у каждого рисунка MC.fig.shell)
 │       ├── plot3d.js           # MC.Plot3D: поверхность z = f(x, y) в SVG (вращение, освещение, перекрытие) и MC.Plot3D.timeline — пошаговая анимация; урок подключает в data-scripts
 │       ├── cam3d.js           # MC.cam3d: камера с перспективой для 3D-моделей сетей (projector, fitCam…; trainers/cnn/net3d.js, trainers/rnn/net3d.js)
+│       ├── voice.js            # MC.voice: озвученная лекция на странице статьи (плеер, субтитры, прокрутка и рисунки за голосом); статья подключает в data-scripts вместе с narration.js
 │       ├── home.js             # главная
 │       ├── markdown.js         # безопасный Markdown ответов ИИ (общий с курсом бустинга)
 │       ├── calc.js             # MC.calc: редактор формулы во весь экран (клавиатура калькулятора, черновики, значение в точке); тренажёры подключают в data-scripts
@@ -274,6 +275,20 @@ MC.widget('secant', (el, cfg) => {
   с подразделом «право-лево» (`#left-right`).
 * Проверка — `tests/js/article.test.js` (страницы трёх языков совпадают по структуре; каждая производная = разностной; 71 ненулевая
   пара, 20 стрелок; каждое число текста есть во всех языках), `node tools/qa.mjs --only what-by-what`.
+
+* **Урок «Рост функции»** (`growth`, `critical-points` — к урокам 2.2 и 8.3; `loss-landscape` — к 6.1 и 8.3) — три статьи подряд:
+  соседи точки, знак и величина производной, карта роста, шаг $-\eta L'$; виды точек (атлас из 13), признаки экстремума, перегиб,
+  изломы, края; градиент, матрица Гессе, сёдла, выпуклость. `kicker` в записи `ARTICLES` — строка над названием («часть 1 из 3»);
+  `prev`/`next` статьи — урок или другая статья. Определение: функция «растёт вправо/влево в точке»; оранжевый — рост, синий — спад.
+  Ядро `articles/growth/core.js` (`MC.growth`) работает в Node: функции с производными до четвёртой, `ATLAS`, `near`, `byOrder`, `extremes`,
+  `eig`, `hessKind`, спуск по `NET` $L = \frac12(uv-1)^2$, `question` — тренировка «Назовите точку». Рисунки — `widgets.js`
+  (`gp-near, signs, map, atlas, taylor, edge, guess, dir, hess, net`); у каждого `MC.growth.fig[имя].set(состояние)` для озвучки.
+  В тренажёре `loss` — разделы `#lecture` (карточки частей) и `#points` (та же тренировка).
+* **Озвучка статьи** — `narration.js` рядом со страницей (тот же формат, что у презентаций, плюс `s` — раздел, `h` — название; `c` —
+  реплики рисунков `[фраза, {рисунок: состояние}]`) и `assets/js/voice.js`. Плеер есть только на языке, для которого есть дорожка (сейчас ru).
+  После правки текста — перезаписать только изменённые фрагменты, `node tools/presentation_subs.mjs`; порядок — `articles/growth/VOICE.md`.
+* Проверка — `tests/js/growth.test.js` (числа текста на трёх языках, рисунки, реплики, длительности mp3, субтитры), `node tools/qa.mjs --only growth`
+  (`critical-points`, `loss-landscape`).
 
 ### Тренажёры (`trainers/`)
 

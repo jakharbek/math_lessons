@@ -120,7 +120,7 @@
       'section',
       { class: 'lesson-hero wrap-xs' },
       H('span', { class: 'kicker rise' }, H('a', { href: MC.course.home(r) + '#part-' + part.id }, T.part(part.id)), H('i', null, '·'), H('span', null, part.title)),
-      H('h1', { class: 'rise' }, H('span', { class: 'n' }, lesson.article ? T.articleOf(lesson.number) : T.lesson(lesson.id)), lesson.title),
+      H('h1', { class: 'rise' }, H('span', { class: 'n' }, lesson.article ? lesson.kicker || T.articleOf(lesson.number) : T.lesson(lesson.id)), lesson.title),
       lesson.subtitle ? H('p', { class: 'dek rise' }, lesson.subtitle) : null,
       H(
         'div',
@@ -759,17 +759,18 @@
     paint();
     const end = H('section', { class: 'lesson-done' }, H('div', { class: 'wrap-xs' }, H('span', { class: 'kicker' }, lesson.article ? T.articleEnd : T.endKicker(lesson.id)), H('h2', null, T.endTitle), note, btn));
 
-    // у статьи соседи заданы в её записи (prev/next — готовые уроки)
+    // у статьи соседи заданы в её записи (prev/next — готовые уроки или другие статьи)
+    const by = (id) => (id ? MC.course.byId(id) || MC.course.article(id) : null);
     const nb = lesson.article
-      ? { prev: lesson.prev ? MC.course.byId(lesson.prev) : null, next: lesson.next ? MC.course.byId(lesson.next) : null }
+      ? { prev: by(lesson.prev), next: by(lesson.next) }
       : MC.course.neighbours(lesson.id);
     const r = rootPath();
     const card = (l, dir) =>
       H(
         'a',
-        { class: dir, href: MC.course.href(l.id, r), rel: dir },
+        { class: dir, href: l.article ? MC.course.articleHref(l.id, r) : MC.course.href(l.id, r), rel: dir },
         H('span', { class: 'kicker' }, dir === 'prev' ? T.prev : T.next),
-        H('span', { class: 'big' }, H('span', { class: 'n' }, l.id), l.title)
+        H('span', { class: 'big' }, H('span', { class: 'n' }, l.article ? l.mark : l.id), l.title)
       );
     const home = H('a', { class: 'next', href: MC.course.home(r) + '#program' }, H('span', { class: 'kicker' }, T.further), H('span', { class: 'big' }, T.allProgram));
     const nav = H('nav', { class: 'lesson-nav', 'aria-label': T.neighbours }, H('div', { class: 'wrap-m' }, nb.prev ? card(nb.prev, 'prev') : null, nb.next ? card(nb.next, 'next') : home));
