@@ -9,6 +9,10 @@
   const eT = (p) => (p === 1 ? 'e' : p === 0 ? '1' : `e^{${fr(p)}}`);
   const ONE = (k, t) => `1${k < 0 ? '-' : '+'}${t(Math.abs(k))}`;
 
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  /** Знаменатель от 2 до 5, на который число не сокращается: в условии не должно быть дробей вида 2/(4x). */
+  const coprime = (r, n) => r.pick([2, 3, 4, 5].filter((d) => gcd(n, d) === 1));
+
   const skills = [
     {
       id: 'form', n: [R`Узнать вид $1^{\infty}$`, R`Recognise the form $1^{\infty}$`, R`$1^{\infty}$ ko‘rinishini tanish`],
@@ -32,7 +36,8 @@
       r: [R`Перемножьте добавку и показатель: $\frac{k}{x} \cdot mx = km$. Ответ — $e^{km}$. Постоянное слагаемое в показателе предела не меняет.`, R`Multiply the addition by the exponent: $\frac{k}{x} \cdot mx = km$. The answer is $e^{km}$. A constant term in the exponent does not change the limit.`, R`Qo‘shimchani darajaga ko‘paytiring: $\frac{k}{x} \cdot mx = km$. Javob — $e^{km}$. Darajadagi o‘zgarmas had limitni o‘zgartirmaydi.`],
       ask: LIMQ,
       gen(r, lv) {
-        const [k, d, m, c] = [lv === 1 ? r.int(1, 6) : r.nz(6), lv === 3 ? r.int(2, 4) : 1, lv === 1 ? 1 : r.int(1, 4), lv === 3 ? r.nz(5) : 0];
+        const [k, m, c] = [lv === 1 ? r.int(1, 6) : r.nz(6), lv === 1 ? 1 : r.int(1, 4), lv === 3 ? r.nz(5) : 0];
+        const d = lv === 3 ? coprime(r, k) : 1;
         const f = `(${ONE(k, (n) => (d > 1 ? `${n}/(${d}x)` : `${n}/x`))})^(${poly([c, m])})`;
         const p = (k * m) / d;
         return { tex: lim(f, 'inf'), v: Math.exp(p), steps: [`$${tx(`${k}/(${kx(d)})`)} \\cdot ${c ? `(${tx(poly([c, m]))})` : tx(kx(m))} \\to ${fr(p)}$`, `$${eT(p)}$`], wrongs: [[1, 'onepow'], [p, 'exponly'], ['inf', 'onepow']], chk: { f, a: 'inf' } };
@@ -43,7 +48,8 @@
       r: [R`Тот же приём у нуля: добавка $kx$ маленькая, показатель $\frac{m}{x}$ огромный. Их произведение $km$ и есть показатель у $e$.`, R`The same technique near zero: the addition $kx$ is small, the exponent $\frac{m}{x}$ is huge. Their product $km$ is the exponent of $e$.`, R`Nol yaqinida ham shu usul: $kx$ qo‘shimcha kichik, $\frac{m}{x}$ daraja ulkan. Ularning ko‘paytmasi $km$ — $e$ ning darajasi.`],
       ask: LIMQ,
       gen(r, lv) {
-        const [k, m, d] = [lv === 1 ? r.int(1, 7) : r.nz(6), lv === 1 ? 1 : r.int(1, 5), lv === 3 ? r.int(2, 5) : 1];
+        const [k, m] = [lv === 1 ? r.int(1, 7) : r.nz(6), lv === 1 ? 1 : r.int(1, 5)];
+        const d = lv === 3 ? coprime(r, m) : 1;
         const g = lv === 3 && r.f() < 0.5 ? ['sin', (n) => `sin(${kx(n)})`] : ['', (n) => kx(n)];
         const f = `(${ONE(k, g[1])})^(${m}/${d > 1 ? `(${d}x)` : 'x'})`;
         const p = (k * m) / d;
@@ -60,7 +66,7 @@
         const a = r.not(() => r.nz(7), b);
         const n = lv === 3 ? 2 : 1;
         const P = (c) => poly(n === 1 ? [c, m] : [c, 0, m]);
-        return { type: 'expr', tex: `\\dfrac{${tx(P(a))}}{${tx(P(b))}} = 1 + \\;?`, src: `${a - b}/(${P(b)})`, range: [3, 9], steps: [`$\\dfrac{${tx(P(a))}}{${tx(P(b))}} - 1 = \\dfrac{(${tx(P(a))}) - (${tx(P(b))})}{${tx(P(b))}} = ${tx(`${a - b}/(${P(b)})`)}$`], wrongs: [[`${b - a}/(${P(b)})`, 'sign'], [`${a}/(${P(b)})`, 'dropped']].concat(a + b !== a - b && a + b ? [[`${a + b}/(${P(b)})`, 'sign']] : []), chk: { same: [`(${P(a)})/(${P(b)})-1`, `${a - b}/(${P(b)})`] } };
+        return { type: 'expr', tex: `\\dfrac{${tx(P(a))}}{${tx(P(b))}} = 1 + {?}`, src: `${a - b}/(${P(b)})`, range: [3, 9], steps: [`$\\dfrac{${tx(P(a))}}{${tx(P(b))}} - 1 = \\dfrac{(${tx(P(a))}) - (${tx(P(b))})}{${tx(P(b))}} = ${tx(`${a - b}/(${P(b)})`)}$`], wrongs: [[`${b - a}/(${P(b)})`, 'sign'], [`${a}/(${P(b)})`, 'dropped']].concat(a + b !== a - b && a + b ? [[`${a + b}/(${P(b)})`, 'sign']] : []), chk: { same: [`(${P(a)})/(${P(b)})-1`, `${a - b}/(${P(b)})`] } };
       },
     },
     {
@@ -84,7 +90,8 @@
       r: [R`$\cos kx = 1 - \frac{k^2x^2}{2} + \dots$, добавка отрицательна и второго порядка. Поэтому показатель должен быть вида $\frac{m}{x^2}$, а ответ — $e^{-k^2m/2}$.`, R`$\cos kx = 1 - \frac{k^2x^2}{2} + \dots$, the addition is negative and of the second order. So the exponent has the form $\frac{m}{x^2}$, and the answer is $e^{-k^2m/2}$.`, R`$\cos kx = 1 - \frac{k^2x^2}{2} + \dots$, qo‘shimcha manfiy va ikkinchi tartibli. Shuning uchun daraja $\frac{m}{x^2}$ ko‘rinishida, javob esa $e^{-k^2m/2}$.`],
       ask: LIMQ,
       gen(r, lv) {
-        const [k, m, d] = [r.int(1, lv === 1 ? 3 : 4), r.int(1, lv === 1 ? 2 : 5), lv === 3 ? r.int(2, 4) : 1];
+        const [k, m] = [r.int(1, lv === 1 ? 3 : 4), r.int(1, lv === 1 ? 2 : 5)];
+        const d = lv === 3 ? coprime(r, m) : 1;
         const f = `cos(${kx(k)})^(${m}/${d > 1 ? `(${d}x^2)` : 'x^2'})`;
         const p = (-k * k * m) / (2 * d);
         return { tex: R`\lim_{x \to 0} \left(\cos ` + kx(k) + R`\right)^{` + tx(`${m}/(${d > 1 ? d : ''}x^2)`).replace('dfrac', 'frac') + '}', v: Math.exp(p), steps: [`$\\cos ${kx(k)} - 1 \\approx -\\dfrac{${k === 1 ? '' : k * k}x^2}{2}$`, `$-\\dfrac{${k === 1 ? '' : k * k}x^2}{2} \\cdot ${tx(`${m}/(${d > 1 ? d : ''}x^2)`)} = ${fr(p)}$`, `$${eT(p)}$`], wrongs: [[1, 'onepow'], [p, 'exponly'], [Math.exp(-p), 'sign'], [Math.exp(2 * p), 'half']], chk: { f, a: '0' } };
@@ -108,7 +115,7 @@
     B('rate', 1, '1+3/x', '2x', 'inf', t3('Ставка и срок перемножаются', 'The rate and the term multiply', 'Stavka va muddat ko‘payadi'), t3('Добавка $3/x$ и показатель $2x$ дают число $6$ — оно и встаёт в показатель $e$.', 'The addition $3/x$ and the exponent $2x$ give the number $6$, which becomes the exponent of $e$.', '$3/x$ qo‘shimcha va $2x$ daraja $6$ sonini beradi — u $e$ ning darajasiga aylanadi.')),
     B('sin', 2, '1+sin(2x)', '3/x', '0', t3('Синус вместо добавки', 'A sine as the addition', 'Qo‘shimcha o‘rnida sinus'), t3('В произведении добавку можно заменить эквивалентной: $\\sin 2x \\sim 2x$.', 'In the product the addition may be replaced with an equivalent: $\\sin 2x \\sim 2x$.', 'Ko‘paytmada qo‘shimchani ekvivalentiga almashtirish mumkin: $\\sin 2x \\sim 2x$.')),
     B('coef', 2, '(2x+3)/(2x-1)', 'x', 'inf', t3('Двойка сверху и снизу', 'A two on the top and on the bottom', 'Suratda ham, maxrajda ham ikki'), t3('Остаток $\\frac{4}{2x-1}$ при умножении на $x$ даёт $2$, а не $4$.', 'The rest $\\frac{4}{2x-1}$ times $x$ gives $2$ and not $4$.', '$\\frac{4}{2x-1}$ qoldiq $x$ ga ko‘paytirilganda $4$ emas, $2$ beradi.')),
-    B('cos', 3, 'cos(x)', '1/x^2', '0', t3('Косинус в огромной степени', 'A cosine to a huge power', 'Kosinus ulkan darajada'), t3('Отсюда растёт колокол нормального распределения: $\\cos^n$ при большом $n$ похож на $e^{-x^2/2}$.', 'This is where the bell curve comes from: $\\cos^n$ for a large $n$ looks like $e^{-x^2/2}$.', 'Normal taqsimot qo‘ng‘irog‘i shundan kelib chiqadi: katta $n$ da $\\cos^n$ grafigi $e^{-x^2/2}$ ga o‘xshaydi.')),
+    B('cos', 3, 'cos(x)', '1/x^2', '0', t3('Косинус в огромной степени', 'A cosine to a huge power', 'Kosinus ulkan darajada'), t3('Отсюда растёт колокол нормального распределения: $\\cos^n$ при большом $n$ почти сливается с $e^{-nx^2/2}$.', 'This is where the bell curve comes from: $\\cos^n$ for a large $n$ almost merges with $e^{-nx^2/2}$.', 'Normal taqsimot qo‘ng‘irog‘i shundan kelib chiqadi: katta $n$ da $\\cos^n$ grafigi $e^{-nx^2/2}$ bilan deyarli qo‘shilib ketadi.')),
     B('square', 3, '(x^2+1)/(x^2-2)', 'x^2', 'inf', t3('Квадраты вместо первых степеней', 'Squares instead of first powers', 'Birinchi daraja o‘rniga kvadratlar'), t3('Важно не то, какая там степень, а чтобы добавка и показатель сократились до числа.', 'What matters is not the power but that the addition and the exponent cancel to a number.', 'Qaysi daraja ekani emas, qo‘shimcha va daraja songa qisqarishi muhim.')),
   ];
 

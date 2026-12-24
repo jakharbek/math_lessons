@@ -6,8 +6,8 @@
   const R = String.raw;
   const t3 = (ru, en, uz) => ({ ru, en, uz });
   const ev = (f, x) => MC.expr.evaluate(MC.expr.compile(f, ['x']).ast, { x });
-  /** Кусочная функция: формула слева, справа и, если задано, значение в точке. */
-  const cases = (l, r, a, c) => R`f(x) = \begin{cases} ${tx(l)}, & x < ${a} \\ ${c == null ? '' : c + `, & x = ${a} \\\\ `}${tx(r)}, & x > ${a} \end{cases}`;
+  /** Кусочная функция: формула слева, справа и, если задано, значение в точке; own — точка принадлежит правой формуле. */
+  const cases = (l, r, a, c, own) => R`f(x) = \begin{cases} ${tx(l)}, & x < ${a} \\ ${c == null ? '' : c + `, & x = ${a} \\\\ `}${tx(r)}, & x ${own ? '\\ge' : '>'} ${a} \end{cases}`;
   const line = (r, m = 4) => poly([r.nz(5), r.nz(m)]);
   const SIDE = [['слева', 'on the left', 'chapda'], ['справа', 'on the right', 'o‘ngda']];
 
@@ -100,7 +100,7 @@
         const L = ev(l, a);
         const b = L - k * a;
         const kq = `k*x${b ? sg(b) : ''}`;
-        return { type: 'num', tex: cases(l, kq, a), v: k, steps: [`$x \\to ${a}^-: \\ ${L}$`, `$x \\to ${a}^+: \\ ${kx(a, 'k')}${b ? ' ' + sg(b) : ''}$`, `$${kx(a, 'k')}${b ? ' ' + sg(b) : ''} = ${L} \\ \\Rightarrow\\ k = ${MC.limitDrill.fr(k)}$`], wrongs: [[-k, 'sign'], [L / a, 'dropped']], chk: { k: [l, kq], a } };
+        return { type: 'num', tex: cases(l, kq, a, null, true), v: k, steps: [`$x \\to ${a}^-: \\ ${L}$`, `$x \\to ${a}^+: \\ ${kx(a, 'k')}${b ? ' ' + sg(b) : ''}$`, `$${kx(a, 'k')}${b ? ' ' + sg(b) : ''} = ${L} \\ \\Rightarrow\\ k = ${MC.limitDrill.fr(k)}$`], wrongs: [[-k, 'sign'], [L / a, 'dropped']], chk: { k: [l, kq], a } };
       },
     },
   ];

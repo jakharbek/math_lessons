@@ -43,7 +43,8 @@
         const v = n < m ? 0 : s > 0 ? 'inf' : '-inf';
         const k = Math.abs(n - m);
         const mm = tx(k === 1 ? 'x' : 'x^' + k);
-        return { tex: lim(f, neg ? '-inf' : 'inf'), v, steps: [KEEP(mono(a, n), mono(b, m)), n < m ? [`Остаётся число, делённое на $${mm}$, — это ноль.`, `A number divided by $${mm}$ remains, which is zero.`, `$${mm}$ ga bo‘lingan son qoladi — bu nol.`] : [`Остаётся $${fr(a / b)} \\cdot ${mm}$ при $x \\to ${neg ? '-' : '+'}\\infty$.`, `$${fr(a / b)} \\cdot ${mm}$ remains for $x \\to ${neg ? '-' : '+'}\\infty$.`, `$x \\to ${neg ? '-' : '+'}\\infty$ da $${fr(a / b)} \\cdot ${mm}$ qoladi.`]], wrongs: [[a / b, 'noinf'], [n < m ? 'inf' : 0, 'noinf']], chk: { f, a: neg ? '-inf' : 'inf' } };
+        const rest = `${a === b ? '' : a === -b ? '-' : fr(a / b) + ' \\cdot '}${mm}`;
+        return { tex: lim(f, neg ? '-inf' : 'inf'), v, steps: [KEEP(mono(a, n), mono(b, m)), n < m ? [`Остаётся число, делённое на $${mm}$, — это ноль.`, `A number divided by $${mm}$ remains, which is zero.`, `$${mm}$ ga bo‘lingan son qoladi — bu nol.`] : [`Остаётся $${rest}$ при $x \\to ${neg ? '-' : '+'}\\infty$.`, `$${rest}$ remains for $x \\to ${neg ? '-' : '+'}\\infty$.`, `$x \\to ${neg ? '-' : '+'}\\infty$ da $${rest}$ qoladi.`]], wrongs: [[a / b, 'noinf'], [n < m ? 'inf' : 0, 'noinf']], chk: { f, a: neg ? '-inf' : 'inf' } };
       },
     },
     {
@@ -89,7 +90,7 @@
     },
     {
       id: 'speed', n: ['Логарифм, степень, экспонента', 'Logarithm, power, exponential', 'Logarifm, daraja, eksponenta'],
-      r: [R`$\ln x \ll x^p \ll e^{x}$ при $x \to +\infty$. Частное «медленная на быструю» идёт к нулю, «быстрая на медленную» — к бесконечности, какими бы ни были коэффициенты.`, R`$\ln x \ll x^p \ll e^{x}$ for $x \to +\infty$. The quotient “slow over fast” goes to zero and “fast over slow” to infinity, whatever the coefficients are.`, R`$x \to +\infty$ da $\ln x \ll x^p \ll e^{x}$. «Sekin bo‘lingan tez» nolga, «tez bo‘lingan sekin» cheksizlikka boradi, koeffitsiyentlar qanday bo‘lishidan qat’i nazar.`],
+      r: [R`$\ln x \ll x^p \ll e^{x}$ при $x \to +\infty$. Частное «медленная на быструю» идёт к нулю, «быстрая на медленную» — к бесконечности, какими бы ни были коэффициенты.`, R`$\ln x \ll x^p \ll e^{x}$ for $x \to +\infty$. The quotient “slow over fast” goes to zero and “fast over slow” to infinity, whatever the coefficients are.`, R`$x \to +\infty$ da $\ln x \ll x^p \ll e^{x}$. Sekinning tezga nisbati nolga, tezning sekinga nisbati cheksizlikka boradi, koeffitsiyentlar qanday bo‘lishidan qat’i nazar.`],
       ask: LIMQ,
       gen(r, lv) {
         const p = r.int(1, 6);
@@ -126,7 +127,7 @@
       const x = 10 ** P.e;
       const s = x * x + 10 * x + 100;
       const [a, b, c] = [x * x, 10 * x, 100].map((v) => K.tex((100 * v) / s, 2) + R`\,\%`);
-      const w = x * x / s > 0.99 ? ['От младших членов почти ничего не осталось, их можно отбросить.', 'Almost nothing is left of the lower terms, they may be dropped.', 'Kichik hadlardan deyarli hech narsa qolmadi, ularni tashlab yuborish mumkin.'] : x * x / s > 0.5 ? ['Старший член уже главный, но младшие ещё заметны.', 'The leading term is already the main one, but the lower ones are still visible.', 'Bosh had allaqachon asosiy, lekin kichiklari hali sezilarli.'] : ['Около нуля главные как раз младшие члены. Поэтому правило старшей степени работает только на бесконечности.', 'Near zero the lower terms are the main ones. That is why the rule of the highest power works only at infinity.', 'Nol yaqinida aynan kichik hadlar asosiy. Shuning uchun yuqori daraja qoidasi faqat cheksizlikda ishlaydi.'];
+      const w = x * x / s > 0.99 ? ['От младших членов почти ничего не осталось, их можно отбросить.', 'Almost nothing is left of the lower terms, they may be dropped.', 'Kichik hadlardan deyarli hech narsa qolmadi, ularni tashlab yuborish mumkin.'] : x * x / s > 0.5 ? ['Старший член уже главный, но младшие ещё заметны.', 'The leading term is already the main one, but the lower ones are still visible.', 'Bosh had allaqachon asosiy, lekin kichiklari hali sezilarli.'] : P.e > 0.95 ? ['Слагаемые пока сравнимы: при $x = 10$ они равны, а дальше $x^2$ уходит вперёд.', 'The terms are still comparable: they are equal at $x = 10$, and then $x^2$ pulls ahead.', 'Qo‘shiluvchilar hali yaqin: $x = 10$ da ular teng, keyin $x^2$ oldinga chiqadi.'] : ['Около нуля главные как раз младшие члены. Поэтому правило старшей степени работает только на бесконечности.', 'Near zero the lower terms are the main ones. That is why the rule of the highest power works only at infinity.', 'Nol yaqinida aynan kichik hadlar asosiy. Shuning uchun yuqori daraja qoidasi faqat cheksizlikda ishlaydi.'];
       return [`Квадрат даёт $${a}$ суммы, $10x$ — $${b}$, сотня — $${c}$. ${w[0]}`, `The square gives $${a}$ of the sum, $10x$ gives $${b}$, the hundred gives $${c}$. ${w[1]}`, `Kvadrat yig‘indining $${a}$ ini, $10x$ $${b}$ ini, yuz esa $${c}$ ini beradi. ${w[2]}`];
     },
   };

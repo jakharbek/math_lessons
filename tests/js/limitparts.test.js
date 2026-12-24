@@ -186,6 +186,59 @@ test('ход навыка: пять верных подряд, ошибка на
   assert.equal(D.chunks('\\frac{a \\quad b}{c}').length, 1);
 });
 
+test('ввод глазами ученика: ½, e⁻², «предела нет», «=», «:» читаются; 0,33 вместо 1/3 — просьба уточнить, а не ошибка', () => {
+  const lim = (v, more) => Object.assign({ type: 'lim', v, wrongs: [], steps: [] }, more);
+  const ok = (q, list) => list.forEach((s) => assert.deepEqual([s, D.check(q, s, 'ru').ok], [s, true]));
+  ok(lim(1 / 3), ['1/3', '2/6', '⅓', '= 1/3', '1:3', '0,333', '.333']);
+  ok(lim(0.5), ['½', '0,5', '1/2']);
+  ok(lim(Math.exp(-2)), ['e^-2', 'e⁻²', '1/е²', '0,135']);
+  ok(lim('none'), ['нет', 'Нет', 'предела нет', 'нет предела', 'не существует', 'none', 'yo‘q', 'limit yo‘q']);
+  ok(lim('inf'), ['∞', '+∞', 'плюс бесконечность', 'cheksizlik']);
+  ok(lim('-inf'), ['-∞', '−∞', 'минус бесконечность']);
+  ok({ type: 'expr', vars: ['x'], src: '5/cos(5x)^2', wrongs: [], steps: [], range: [0.05, 0.2] }, ['5/cos²5x', '5/cos²(5х)', '5/cos^2 5x']);
+  for (const [v, s] of [[1 / 3, '0,33'], [1 / 3, '0.33'], [-1 / 3, '−0,33'], [Math.exp(-2), '0,14'], [Math.E, '2,7']]) {
+    const r = D.check(lim(v), s, 'ru');
+    assert.ok(r.parse && !('ok' in r), s + ' — просьба уточнить');
+  }
+  for (const [v, s] of [[1 / 3, '0,3'], [1 / 3, '0,34'], [0.05, '0,1'], [2.5, '3'], [1 / 3, '-0,33']]) assert.equal(D.check(lim(v), s, 'ru').ok, false, s + ' — ошибка');
+  assert.equal(D.check(lim(0.25, { wrongs: [[0.25001, 'half'], [0.3, 'half']] }), '0,3', 'ru').ok, false);
+});
+
+test('записи условий: стык с параметром принадлежит правой формуле, дроби в показателе несократимы, нет лишних «1 ·» и скобок', () => {
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const skill = (part, id) => DATA.find((x) => x.d.kind === part).d.skills.find((s) => s.id.split('.').pop() === id);
+  for (let i = 0; i < 300; i++) {
+    assert.match(D.question(skill('sides', 'k'), i, 1 + (i % 3)).tex, /k x[^\\]*, & x \\ge/);
+    for (const id of ['base', 'zero', 'cos']) for (const m of D.question(skill('expo', id), i, 3).tex.matchAll(/frac\{(\d+)\}\{(\d+) x/g)) assert.equal(gcd(+m[1], +m[2]), 1, m[0]);
+    for (const id of ['val', 'degree', 'conj', 'line']) {
+      const k = { val: 'look', degree: 'infty', conj: 'algebra', line: 'path' }[id];
+      const t = D.question(skill(k, id), i, 1 + (i % 3)).steps.map((s) => D.loc(s, 'en')).join(' ');
+      assert.doesNotMatch(t, /(^|[^\d.])1 \\cdot x|\{\([^()]*\)\}|= \([^()]*\)(\$|,)|\{\(-?\d+\)\\,/, t);
+    }
+  }
+});
+
+test('рисунок приёма: вывод верен на всём диапазоне ползунков, разные числа и записаны по-разному', () => {
+  const scenes = Object.fromEntries(parts.map((p) => [p.part, DATA.find((x) => x.p === p).d.scene]));
+  const grid = (o) => Array.from({ length: 41 }, (_, i) => +(o.min + ((o.max - o.min) * i) / 40).toFixed(6));
+  for (const [k, sc] of Object.entries(scenes)) for (const L of LANGS) {
+    const kit = D.kitOf(L);
+    const segs = (sc.segs || []).flatMap((s) => s.opts.map(([v]) => ({ [s.k]: v })));
+    for (const g of segs.length ? segs : [{}]) for (const o of sc.sliders) for (const v of grid(o)) {
+      const t = D.loc(sc.say({ ...sc.init, ...g, [o.k]: v }, kit), L);
+      assert.doesNotMatch(t, /NaN|(?<!is )undefined|Infinity|[−—] \$-?\d+([.,{}\d]*)\$\./, `${k} ${L} ${v}: ${t}`);
+    }
+  }
+  const kit = D.kitOf('ru');
+  const skill = (part, id) => DATA.find((x) => x.d.kind === part).d.skills.find((s) => s.id === id);
+  const nums = (t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1].split('= ').pop());
+  for (const g of ['par', 'root']) { const [l, r] = nums(scenes.eps.say({ g, e: 0.05 }, kit)[0]); assert.notEqual(l, r); }
+  for (const g of ['sin', 'tan', 'exp', 'ln', 'cos']) { const [, f, m] = nums(scenes.trig.say({ g, u: 0.01 }, kit)[0]); assert.notEqual(f, m); }
+  assert.match(scenes.infty.say({ e: 1 }, kit)[0], /сравнимы/);
+  assert.equal(D.tidy('$a = 1, \\qquad b = 2$. Да, $c$, и $d$: всё'), '$a = 1,$\u2003$b = 2.$ Да, $c{,}$ и $d{:}$ всё');
+  for (let i = 0; i < 60; i++) assert.doesNotMatch(D.question(skill('path', 'polar'), i, 1 + (i % 3)).steps.map((s) => D.loc(s, 'en')).join(' '), /-?\b1\\,r/);
+});
+
 test('страницы собраны из источников, одинаковы на трёх языках, ссылки ведут на файлы', () => {
   assert.match(execFileSync(process.execPath, [path.join(ROOT, 'tools/limit_parts.mjs'), '--check'], { encoding: 'utf8' }), /актуальны/);
   const shape = (h) => ({ ids: [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]), math: (h.match(/\$/g) || []).length, tags: [...h.slice(h.indexOf('<body')).matchAll(/<\/?[a-z0-9]+/g)].map((m) => m[0]).join(' ') });

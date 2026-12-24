@@ -24,7 +24,7 @@
         const k = lv === 2 ? 1 : r.int(2, 3);
         const f = `(${poly([-k * a * a, 0, k])})/(${poly([-a, 1])})`;
         const v = +(k * (x + a)).toFixed(6);
-        return { type: 'num', tex: `f(x) = ${tx(f)},\\quad f(${x}) = \\,?`, v, steps: [`$${tx(f)} = ${k > 1 ? k : ''}(x + ${a}), \\quad x \\ne ${a}$`, `$f(${x}) = ${k > 1 ? k + R` \cdot ` : ''}(${x} + ${a}) = ${n(v)}$`], wrongs: [[k * 2 * a, 'dropped']], chk: { near: f, x } };
+        return { type: 'num', tex: `f(x) = ${tx(f)},\\quad f(${x}) = \\,?`, v, steps: [`$${tx(f)} = ${k > 1 ? `${k}(x + ${a})` : `x + ${a}`}, \\quad x \\ne ${a}$`, `$f(${x}) = ${k > 1 ? `${k} \\cdot (${x} + ${a})` : `${x} + ${a}`} = ${n(v)}$`], wrongs: [[k * 2 * a, 'dropped']], chk: { near: f, x } };
       },
     },
     {

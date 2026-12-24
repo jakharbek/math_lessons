@@ -126,7 +126,7 @@
       const k = K.tex((q.f(q.a + P.h) - q.f(q.a)) / P.h, 4);
       const h = K.tex(P.h, 2);
       if (q.d === null) return [`$h = ${h}$: наклон секущей $${k}$. Справа всегда $1$, слева всегда $-1$: в изломе касательной нет.`, `$h = ${h}$: the slope of the secant is $${k}$. It is always $1$ on the right and $-1$ on the left: there is no tangent at a corner.`, `$h = ${h}$: kesuvchi qiyaligi $${k}$. O‘ngda doim $1$, chapda doim $-1$: sinishda urinma yo‘q.`];
-      return [`$h = ${h}$: наклон секущей $${k}$, а касательной — $${q.d}$. Уменьшайте $h$ с любой стороны: разница исчезает.`, `$h = ${h}$: the slope of the secant is $${k}$, that of the tangent is $${q.d}$. Make $h$ smaller from either side: the difference vanishes.`, `$h = ${h}$: kesuvchi qiyaligi $${k}$, urinmaniki — $${q.d}$. $h$ ni istalgan tomondan kichraytiring: farq yo‘qoladi.`];
+      return [`$h = ${h}$: наклон секущей $${k}$, наклон касательной $${q.d}$. Уменьшайте $h$ с любой стороны: разница исчезает.`, `$h = ${h}$: the slope of the secant is $${k}$, that of the tangent is $${q.d}$. Make $h$ smaller from either side: the difference vanishes.`, `$h = ${h}$: kesuvchi qiyaligi $${k}$, urinma qiyaligi $${q.d}$. $h$ ni istalgan tomondan kichraytiring: farq yo‘qoladi.`];
     },
   };
   MC.limitPartData = { kind: 'dq', skills, bank, scene };

@@ -130,11 +130,17 @@
     parse: ['Запись не прочиталась. Проверьте скобки и знаки. Ошибкой это не считается.', 'The entry could not be read. Check the brackets and signs. It is not counted as a mistake.', 'Yozuv o‘qilmadi. Qavs va belgilarni tekshiring. Bu xato hisoblanmaydi.'],
     vars: [(v) => 'Здесь нужно выражение через ' + v + '.', (v) => 'An expression in ' + v + ' is expected here.', (v) => 'Bu yerda ' + v + ' orqali ifoda kerak.'],
     num: ['Здесь нужно число.', 'A number is expected here.', 'Bu yerda son kerak.'],
+    rough: ['Похоже на верное, но округлено слишком грубо. Запишите дробью, корнем или степенью — или дайте не меньше трёх значащих цифр. Ошибкой это не считается.', 'This looks right but is rounded too coarsely. Write a fraction, a root or a power, or give at least three significant digits. It is not counted as a mistake.', 'To‘g‘riga o‘xshaydi, lekin juda qo‘pol yaxlitlangan. Kasr, ildiz yoki daraja ko‘rinishida yozing yoki kamida uchta qiymatli raqam bering. Bu xato hisoblanmaydi.'],
   };
+  /** 0,33 вместо 1/3: правильное округление до двух значащих цифр. Просим точнее, серию не сбрасываем. */
+  function coarse(s, v) {
+    const m = /^[-+−]?(\d*)[.,](\d+)$/.exec(s.replace(/\s/g, ''));
+    return !!m && (m[1] + m[2]).replace(/^0+/, '').length === 2 && Math.abs(v - Number(s.replace(/\s/g, '').replace(',', '.').replace('−', '-'))) <= 0.5000001 * 10 ** -m[2].length;
+  }
   /** {ok} | {parse: сообщение} | {ok: false, why} — опечатка отделена от ошибки. */
   function check(q, input, lang) {
     if (q.type === 'pick') return { ok: Number(input) === q.i, why: q.why ? pick(q.why, lang) : null };
-    const s = String(input == null ? '' : input).trim();
+    const s = String(input == null ? '' : input).trim().replace(/^=\s*/, '');
     if (!s) return { parse: '' };
     if (q.type === 'expr') {
       const vars = q.vars || ['x'];
@@ -152,6 +158,7 @@
     if (z.kind === t.kind && (z.kind !== 'num' || E.close(z.v, t.v, s))) return { ok: true };
     const near = (a, b) => (typeof b === 'number' ? z.kind === 'num' && Math.abs(z.v - b) < 1e-6 * Math.max(1, Math.abs(b)) : z.kind === b);
     const w = q.wrongs.find(([v]) => near(z, v));
+    if (!w && z.kind === 'num' && t.kind === 'num' && coarse(s, t.v)) return { parse: pick(PARSE.rough, lang) };
     let why = w ? w[1] : null;
     if (!why && z.kind === 'num' && t.kind === 'num' && t.v) why = Math.abs(z.v + t.v) < 1e-9 ? 'sign' : Math.abs(z.v * t.v - 1) < 1e-9 && q.type === 'lim' ? 'flip' : Math.abs(z.v / t.v - 2) < 1e-9 || Math.abs(z.v / t.v - 0.5) < 1e-9 ? 'half' : null;
     if (!why && (z.kind === 'inf' || z.kind === '-inf') && (t.kind === 'inf' || t.kind === '-inf')) why = 'noinf';
@@ -191,11 +198,14 @@
     quote: [(n, q, a) => 'Навык «' + n + '». Вопрос: ' + q + (a ? ' Мой ответ: ' + a + '.' : '') + ' Объясни, как рассуждать, не называя ответ сразу.', (n, q, a) => 'Skill “' + n + '”. Question: ' + q + (a ? ' My answer: ' + a + '.' : '') + ' Explain how to reason without giving the answer at once.', (n, q, a) => '«' + n + '» ko‘nikmasi. Savol: ' + q + (a ? ' Mening javobim: ' + a + '.' : '') + ' Javobni darrov aytmasdan, qanday fikrlashni tushuntir.'],
   };
 
+  // Знак препинания — внутрь формулы (иначе он один уходит на новую строку), равенства через \qquad — отдельными формулами.
+  const tidy = (s) => String(s).replace(/\$([^$]+)\$/g, (_, f) => '$' + f.replace(/,\s*\\qquad\s*/g, ',$' + '\u2003$') + '$').replace(/\$([^$\u2003]+)\$([.,;:])/g, (_, f, c) => '$' + f + (c === ',' ? '{,}' : c === ':' ? '{:}' : c) + '$');
+
   /* ------------------------------------ интерфейс навыков ------------------------------------ */
   function mount(host, data, lang) {
     const H = MC.h;
     const t = (k) => T[k][ix(lang)];
-    const rich = (s) => MC.fig.rich(loc(s, lang));
+    const rich = (s) => MC.fig.rich(tidy(loc(s, lang)));
     const seedNew = () => Math.floor(Math.random() * 4294967296);
     const items = data.skills.concat({ id: 'mix', n: T.mix, r: T.mixR, mix: true });
     const idOf = (s) => data.kind + '.' + s.id;
@@ -351,7 +361,7 @@
     const st = H('div', { class: 'ls-stage lm-fig' });
     const lg = H('p', { class: 'lm-leg' }, (sc.legend || []).map(([c, s]) => H('span', null, H('i', { class: c }), rich(loc(s, lang)))));
     const paint = () => { const s = sc.draw(P, Math.min(720, st.clientWidth || 560), Kt); if (s) { s.setAttribute('aria-label', loc(sc.title, lang).replace(/\$/g, '')); st.replaceChildren(s); } };
-    function draw() { U.save(); paint(); out.replaceChildren(concl(loc(sc.say(P, Kt), lang))); }
+    function draw() { U.save(); paint(); out.replaceChildren(concl(tidy(loc(sc.say(P, Kt), lang)))); }
     const nd = (o) => (typeof o.d === 'function' ? o.d(P, Kt) : o.d == null ? 2 : o.d);
     function ui() {
       ctl.replaceChildren(...sc.sliders.filter((o) => !o.when || o.when(P)).map((o) => {
@@ -384,5 +394,5 @@
     if (D && b && !b.childNodes.length) mountScene(b, D.scene, lang);
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
-  MC.limitDrill = { chunks, GOAL, MIXGOAL, SIZE, WHY, T, loc, locTex, tx, poly, mul, kx, sg, par, lim, fr, ptex, rnd, question, right, check, levelOf, mark, recOf, doneOf, kitOf, mount };
+  MC.limitDrill = { chunks, GOAL, MIXGOAL, SIZE, WHY, T, loc, locTex, tx, poly, mul, kx, sg, par, lim, fr, ptex, rnd, question, right, check, tidy, levelOf, mark, recOf, doneOf, kitOf, mount };
 })(typeof window !== 'undefined' ? window : globalThis);
