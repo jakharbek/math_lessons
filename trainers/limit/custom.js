@@ -179,7 +179,7 @@
     eps() { return Object.assign(pick([() => ({ f: poly([rnd(9) - 4, nz(5)]), a: String(nz(4)) }), () => ({ f: poly([0, 0, 1]), a: String(1 + rnd(4)) })])(), { eps: pick([0.5, 0.3, 0.2, 0.1, 0.05, 0.01]) }); },
     seq() {
       const n = (s) => s.replace(/x/g, 'n');
-      return Object.assign({ f: pick([() => '(' + n(poly([nz(5), 1 + rnd(4)])) + ')/(' + n(poly([1 + rnd(4), 1])) + ')', () => rnd(5) + '+' + (1 + rnd(5)) + '*0.' + (3 + rnd(6)) + '^n', () => (1 + rnd(4)) + '+(-1)^n/' + pick(['n', '(2n)']), () => '(-1)^n*n/(n+' + (1 + rnd(3)) + ')'])() }, { eps: pick([0.1, 0.05, 0.02, 0.01]) });
+      return Object.assign({ f: pick([() => '(' + n(poly([nz(5), 1 + rnd(4)])) + ')/(' + n(poly([1 + rnd(4), 1])) + ')', () => (1 + rnd(5)) + '+' + (1 + rnd(5)) + '*0.' + (3 + rnd(6)) + '^n', () => (1 + rnd(4)) + '+(-1)^n/' + pick(['n', '(2n)']), () => '(-1)^n*n/(n+' + (1 + rnd(3)) + ')'])() }, { eps: pick([0.1, 0.05, 0.02, 0.01]) });
     },
     dq() { return pick([() => ({ f: poly([rnd(5) - 2, rnd(5) - 2, 1 + rnd(3)]), a: String(nz(4)) }), () => ({ f: (1 + rnd(4)) + '/x', a: String(nz(4)) }), () => ({ f: 'sqrt(x)', a: pick(['1', '4', '9']) }), () => ({ f: 'x^3', a: String(nz(2)) })])(); },
     path() {

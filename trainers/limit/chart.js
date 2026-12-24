@@ -87,7 +87,14 @@
     });
     if (o.yl) add('text', { x: L + 6, y: T + 6, class: 'tk nm' }, o.yl);
     if (o.xl) add('text', { x: W - Rr, y: H - 6, class: 'tk nm', 'text-anchor': 'end' }, o.xl);
-    (o.hl || []).forEach((h) => { if (h.y < lo || h.y > hi) return; add('line', { x1: L, x2: W - Rr, y1: Y(h.y), y2: Y(h.y), class: 'lm-hl ' + (h.cls || '') }); if (h.label) add('text', { x: h.at === 'l' ? L + 6 : W - Rr - 4, y: Y(h.y) + (h.dy || -6), class: 'lb ' + (h.cls || ''), 'text-anchor': h.at === 'l' ? 'start' : 'end' }, h.label); });
+    // подпись прямой — с той стороны, где у края нет линии графика
+    const labelDy = (h) => {
+      if (h.at === 'l') return -6;
+      const x = o.xr[1] - (o.xr[1] - o.xr[0]) * 0.02;
+      const gaps = (o.fs || []).map((q) => Y(h.y) - Y(q.f(x))).filter((d) => Number.isFinite(d) && d > 0.5 && d < 20); // линии чуть выше прямой
+      return !gaps.length ? -6 : Y(h.y) + 16 < Y(lo) ? 14 : -Math.max(...gaps) - 6;
+    };
+    (o.hl || []).forEach((h) => { if (h.y < lo || h.y > hi) return; add('line', { x1: L, x2: W - Rr, y1: Y(h.y), y2: Y(h.y), class: 'lm-hl ' + (h.cls || '') }); if (h.label) add('text', { x: h.at === 'l' ? L + 6 : W - Rr - 4, y: Y(h.y) + (h.dy || labelDy(h)), class: 'lb ' + (h.cls || ''), 'text-anchor': h.at === 'l' ? 'start' : 'end' }, h.label); });
     (o.vl || []).forEach((v) => { if (v.x < a || v.x > b) return; add('line', { x1: X(v.x), x2: X(v.x), y1: T, y2: H - B, class: 'lm-vl ' + (v.cls || '') }); if (v.label) { const r = X(v.x) > W * 0.72; add('text', { x: X(v.x) + (r ? -5 : 5), y: T + 12 + (v.dy || 0), class: 'lb ' + (v.cls || ''), 'text-anchor': r ? 'end' : 'start' }, v.label); } });
     const far = (hi - lo) * 1.5;
     const top = (y) => Math.max(lo - far, Math.min(hi + far, y));

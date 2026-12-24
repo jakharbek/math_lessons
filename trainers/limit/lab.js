@@ -16,6 +16,7 @@
   const K = MC.lossKit;
   const { pick, tex, txt } = K;
   const S = MC.limSeries;
+  const { ruForm } = MC.limitTexts;
   const R = String.raw;
   const doc = root.document;
 
@@ -28,6 +29,15 @@
     jump: { a: 0, L: 1, R: 1.5, f: (x) => (x < 0 ? 0 : 1 + x / 2), tex: R`\begin{cases}0,&x<0\\1+\tfrac{x}{2},&x>0\end{cases}` },
     osc: { a: 0, L: 0, R: 1, f: (x) => Math.sin(1 / x), tex: R`\sin\dfrac1x` },
   };
+  /** Данные открытой задачи: игра (многочлен, точка, предел) и дорога (функция двух переменных); null — задачи ещё не было. */
+  function ownGame(p) {
+    const M = MC.limit.dataOf({ kind: 'eps', eps: p.eps }).lm;
+    return { a: M.pt.v, L: M.L.v, R: 1.5, f: (x) => MC.limit.ev(M.f, { x }), tex: MC.expr.toTeX(M.f, MC.lang === 'en' ? '.' : ','), eps: p.eps.eps };
+  }
+  function ownLane(p) {
+    const { ast } = MC.limit.comp(p.path.f, ['x', 'y']);
+    return { ast, F: (x, y) => MC.limit.ev(ast, { x, y }), tex: MC.expr.toTeX(ast, MC.lang === 'en' ? '.' : ',') };
+  }
   /** Наибольшая ошибка |f − L| в окне 0 < |x − a| < δ. */
   function worst(g, d) {
     let m = 0;
@@ -98,8 +108,23 @@
     for (let i = -400; i <= 400; i++) { const a = Math.sign(i) * 10 ** (-Math.abs(i) / 50); [0, Math.PI / 2, Math.PI, 1.5 * Math.PI].forEach((b) => see(F(r * Math.cos(a + b), r * Math.sin(a + b)))); }
     return { lo, hi, d: hi - lo };
   }
+  /** Куда функция приходит по прямой и по параболе: число либо 'inf' | '-inf' | 'none' | 'undef' (только у функции ученика). */
   function lane(id, deg, par) {
-    const { F } = LANE[id];
+    const { F, ast } = typeof id === 'string' ? LANE[id] : id;
+    const lead = (P, x, y) => { // P — путь числами: проверить, есть ли там функция; x, y — он же формулой
+      const X = MC.expr;
+      if (![1e-2, -1e-2, 1e-3, -1e-3].some((t) => Number.isFinite(F(...P(t))))) return 'undef';
+      const q = S.limit(X.simplify(X.substitute(ast, { x: { t: 'paren', a: x }, y: { t: 'paren', a: y } })), { v: 0 }, { v: 't' });
+      return q.kind === 'num' ? (Math.abs(q.v) < 1e-9 ? 0 : q.v) : q.kind === 'inf' || q.kind === '-inf' ? q.kind : 'none';
+    };
+    const at = (s) => MC.expr.compile(s, ['t']).ast;
+    const near = (v) => +v.toFixed(12); // cos 90° = 0, а cos 45° = sin 45° — без шума последних знаков
+    const num = (v) => '(' + near(v).toFixed(12) + ')';
+    if (ast) {
+      const a = (deg * Math.PI) / 180;
+      const [c, s] = [near(Math.cos(a)), near(Math.sin(a))];
+      return { line: lead((t) => [c * t, s * t], at(num(Math.cos(a)) + '*t'), at(num(Math.sin(a)) + '*t')), para: lead(way(0, par), at('t'), at(num(par) + '*t^2')), rs: [1, 0.1, 0.01, 0.001].map((r) => Object.assign({ r }, spread(F, r))) };
+    }
     const along = (P) => { const t = 1e-7; const [x, y] = P(t); const v = F(x, y); return Math.abs(v) < 1e-5 ? 0 : v; };
     return { line: along(way(deg, 0)), para: along(way(0, par)), rs: [1, 0.1, 0.01, 0.001].map((r) => Object.assign({ r }, spread(F, r))) };
   }
@@ -123,7 +148,7 @@
   /* ------------------------------------ выводы ------------------------------------ */
   const say = {
     eps(id, eps, d, lang) {
-      const g = GAME[id];
+      const g = typeof id === 'string' ? GAME[id] : id;
       const [w, m] = [worst(g, d), widest(g, eps)];
       const f = (v, k = 4) => tex(v, lang, k);
       const head = w < eps ? [`Раунд ваш: в окне $\\delta=${f(d)}$ наибольшая ошибка $${f(w)}$, это меньше $\\varepsilon=${f(eps)}$.`, `The round is yours: in the window $\\delta=${f(d)}$ the largest error is $${f(w)}$, less than $\\varepsilon=${f(eps)}$.`, `Raund sizniki: $\\delta=${f(d)}$ oynada eng katta xato $${f(w)}$, bu $\\varepsilon=${f(eps)}$ dan kichik.`]
@@ -157,9 +182,16 @@
       const f = (v) => tex(v, lang, 4);
       const [r1, r4] = [Q.rs[0], Q.rs[3]];
       const same = Math.abs(Q.line - Q.para) < 1e-4;
-      const a = same ? [`На прямой и на параболе функция приходит к одному числу $${f(Q.line)}$. Это ещё не доказательство: дорог бесконечно много.`, `Along the line and along the parabola the function comes to one number $${f(Q.line)}$. This is no proof yet: there are infinitely many roads.`, `To‘g‘ri chiziq va parabola bo‘ylab funksiya bitta $${f(Q.line)}$ songa keladi. Bu hali isbot emas: yo‘llar cheksiz ko‘p.`]
+      const odd = [Q.line, Q.para].some((v) => typeof v === 'string');
+      const goes = (v) => pick(lang, typeof v === 'number' ? [`приходит к $${f(v)}$`, `comes to $${f(v)}$`, `$${f(v)}$ ga keladi`] : { inf: ['уходит в $+\\infty$', 'goes to $+\\infty$', '$+\\infty$ ga ketadi'], '-inf': ['уходит в $-\\infty$', 'goes to $-\\infty$', '$-\\infty$ ga ketadi'], none: ['не приходит ни к одному числу', 'comes to no single number', 'hech bir songa kelmaydi'], undef: ['не определена', 'is undefined', 'aniqlanmagan'] }[v]);
+      const lost = [Q.line, Q.para].some((v) => typeof v === 'string' && v !== 'undef');
+      const a = odd ? [`По прямой функция ${goes(Q.line)}, по параболе ${goes(Q.para)}.${lost ? ' Значит, предела-числа нет.' : ''}`, `Along the line the function ${goes(Q.line)}, along the parabola it ${goes(Q.para)}.${lost ? ' So there is no finite limit.' : ''}`, `To‘g‘ri chiziq bo‘ylab funksiya ${goes(Q.line)}, parabola bo‘ylab ${goes(Q.para)}.${lost ? ' Demak, chekli limit yo‘q.' : ''}`]
+        : same ? [`На прямой и на параболе функция приходит к одному числу $${f(Q.line)}$. Это ещё не доказательство: дорог бесконечно много.`, `Along the line and along the parabola the function comes to one number $${f(Q.line)}$. This is no proof yet: there are infinitely many roads.`, `To‘g‘ri chiziq va parabola bo‘ylab funksiya bitta $${f(Q.line)}$ songa keladi. Bu hali isbot emas: yo‘llar cheksiz ko‘p.`]
         : [`По прямой функция приходит к $${f(Q.line)}$, по параболе — к $${f(Q.para)}$. Два разных ответа, значит, предела нет.`, `Along the line the function comes to $${f(Q.line)}$, along the parabola to $${f(Q.para)}$. Two different answers mean there is no limit.`, `To‘g‘ri chiziq bo‘ylab funksiya $${f(Q.line)}$ ga, parabola bo‘ylab $${f(Q.para)}$ ga keladi. Ikki xil javob — demak, limit yo‘q.`];
-      const b = r4.d < 0.02 * r1.d ? [` Разброс на окружности падает вместе с радиусом: от $${f(r1.d)}$ до $${f(r4.d)}$. Он убывает сразу на всех дорогах, поэтому предел есть.`, ` The spread on the circle falls together with the radius: from $${f(r1.d)}$ to $${f(r4.d)}$. It decreases on all the roads at once, so the limit exists.`, ` Aylanadagi tarqoqlik radius bilan birga kamayadi: $${f(r1.d)}$ dan $${f(r4.d)}$ gacha. U barcha yo‘llarda birdaniga kamayadi, shuning uchun limit bor.`]
+      const [d1, d2, d3, d4] = Q.rs.map((r) => r.d);
+      // разброс исчезает: почти ноль, упал в 50 раз или стабильно убывает на каждом шаге (как √r)
+      const gone = d4 < 1e-9 || d4 < 0.02 * d1 || (d3 < 0.6 * d2 && d4 < 0.6 * d3);
+      const b = gone && lost ? ['', '', ''] : gone ? [` Разброс на окружности падает вместе с радиусом: от $${f(r1.d)}$ до $${f(r4.d)}$. Он убывает сразу на всех дорогах, поэтому предел есть.`, ` The spread on the circle falls together with the radius: from $${f(r1.d)}$ to $${f(r4.d)}$. It decreases on all the roads at once, so the limit exists.`, ` Aylanadagi tarqoqlik radius bilan birga kamayadi: $${f(r1.d)}$ dan $${f(r4.d)}$ gacha. U barcha yo‘llarda birdaniga kamayadi, shuning uchun limit bor.`]
         : [` Разброс на окружности не исчезает: при $r=${f(r4.r)}$ он всё ещё $${f(r4.d)}$. Рядом с точкой живут разные значения, и предела нет.`, ` The spread on the circle does not vanish: at $r=${f(r4.r)}$ it is still $${f(r4.d)}$. Different values live next to the point, and there is no limit.`, ` Aylanadagi tarqoqlik yo‘qolmaydi: $r=${f(r4.r)}$ da u hali ham $${f(r4.d)}$. Nuqta yonida turli qiymatlar bor va limit yo‘q.`];
       return pick(lang, a) + pick(lang, b);
     },
@@ -172,7 +204,10 @@
       if (Math.abs(q) < 1e-12) return pick(lang, ['Множитель равен нулю: спуск попадает в минимум за один шаг. Для параболы это лучший темп.', 'The factor is zero: the descent hits the minimum in one step. For a parabola this is the best rate.', 'Ko‘paytuvchi nolga teng: tushish minimumga bir qadamda yetadi. Parabola uchun bu eng yaxshi tezlik.']);
       if (Math.abs(q) > 1 + 1e-12) return pick(lang, [`Множитель $1-2\\eta=${f(q)}$ по модулю больше единицы: отклонение растёт, предела нет. Обучение разошлось.`, `The factor $1-2\\eta=${f(q)}$ exceeds one in absolute value: the deviation grows, there is no limit. Training has diverged.`, `$1-2\\eta=${f(q)}$ ko‘paytuvchi moduli birdan katta: og‘ish o‘sadi, limit yo‘q. O‘qitish uzoqlashdi.`]);
       if (Math.abs(q) > 1 - 1e-12) return pick(lang, ['Множитель равен $-1$: вес вечно прыгает между двумя точками, и предела нет.', 'The factor is $-1$: the weight jumps between two points forever, and there is no limit.', 'Ko‘paytuvchi $-1$ ga teng: vazn abadiy ikki nuqta orasida sakraydi va limit yo‘q.']);
-      return pick(lang, [`Отклонение каждый шаг умножается на $${f(q)}$. Поэтому каждый новый верный знак стоит одинаково — примерно $${tex(Math.log(0.1) / Math.log(Math.abs(q)), lang, 1)}$ шага.${q < 0 ? ' Множитель отрицательный: вес подходит к минимуму, перескакивая через него.' : ''}`, `Every step multiplies the deviation by $${f(q)}$. So every new correct digit costs the same: about $${tex(Math.log(0.1) / Math.log(Math.abs(q)), lang, 1)}$ steps.${q < 0 ? ' The factor is negative: the weight approaches the minimum jumping over it.' : ''}`, `Har qadamda og‘ish $${f(q)}$ ga ko‘payadi. Shuning uchun har bir yangi to‘g‘ri raqam bir xil turadi: taxminan $${tex(Math.log(0.1) / Math.log(Math.abs(q)), lang, 1)}$ qadam.${q < 0 ? ' Ko‘paytuvchi manfiy: vazn minimumga undan sakrab o‘tib yaqinlashadi.' : ''}`]);
+      const cost = Math.log(0.1) / Math.log(Math.abs(q));
+      const c1 = +cost.toFixed(1);
+      const nc = '$' + tex(cost, lang, 1) + '$';
+      return pick(lang, [`Отклонение каждый шаг умножается на $${f(q)}$. Поэтому каждый новый верный знак стоит одинаково — примерно ${nc} ${ruForm(c1, 'шаг', 'шага', 'шагов')}.${q < 0 ? ' Множитель отрицательный: вес подходит к минимуму, перескакивая через него.' : ''}`, `Every step multiplies the deviation by $${f(q)}$. So every new correct digit costs the same: about ${nc} ${c1 === 1 ? 'step' : 'steps'}.${q < 0 ? ' The factor is negative: the weight approaches the minimum jumping over it.' : ''}`, `Har qadamda og‘ish $${f(q)}$ ga ko‘paytiriladi. Shuning uchun har bir yangi to‘g‘ri raqam bir xil turadi: taxminan ${nc} qadam.${q < 0 ? ' Ko‘paytuvchi manfiy: vazn minimumga undan sakrab o‘tib yaqinlashadi.' : ''}`]);
     },
   };
   /** Малое число одной-двумя цифрами: 6,1·10⁻⁹. */
@@ -203,12 +238,13 @@
     sqL: ['Последовательность', 'Sequence', 'Ketma-ketlik'],
     seqN: { euler: ['Число $e$', 'The number $e$', '$e$ soni'], gd: ['Градиентный спуск', 'Gradient descent', 'Gradiyent tushishi'], newton: ['Метод Ньютона для $\\sqrt2$', 'Newton’s method for $\\sqrt2$', '$\\sqrt2$ uchun Nyuton usuli'], harm: ['Гармоническая сумма', 'The harmonic sum', 'Garmonik yig‘indi'] },
     game: { hole: ['дырка', 'a hole', 'teshik'], para: ['парабола', 'a parabola', 'parabola'], sinc: ['$\\frac{\\sin x}{x}$', '$\\frac{\\sin x}{x}$', '$\\frac{\\sin x}{x}$'], damp: ['$x\\sin\\frac1x$', '$x\\sin\\frac1x$', '$x\\sin\\frac1x$'], jump: ['скачок', 'a jump', 'sakrash'], osc: ['$\\sin\\frac1x$', '$\\sin\\frac1x$', '$\\sin\\frac1x$'] },
+    own: ['ваша задача', 'your problem', 'masalangiz'],
     link: ['Открыть в лаборатории', 'Open in the lab', 'Laboratoriyada ochish'],
   };
   const EXAMPLES = [['sin(3x)/x', '0'], ['(1-cos(x))/x^2', '0'], ['(x^3-8)/(x^2-4)', '2'], ['sqrt(x^2+3x)-x', 'inf'], ['(1+3/x)^(2x)', 'inf'], ['x*ln(x)', '0+'], ['1/(x-2)', '2'], ['sin(1/x)', '0'], ['(-1)^n*n/(n+1)', 'inf']];
 
   /** Вкладка для задачи. */
-  function tabOf(p) { return { path: 'path', eps: 'eps', seq: 'seq' }[p.kind] || 'calc'; }
+  function tabOf(p) { return { path: 'path', eps: 'eps' }[p.kind] || 'calc'; }
   /** Функция и точка задачи для вкладки «Любой предел». */
   function calcOf(p) {
     const s = p[p.kind];
@@ -216,14 +252,14 @@
     if (p.kind === 'dq') { const X = MC.expr; const M = MC.limit.dataOf(p).lm.plan; const h = { t: 'paren', a: { t: 'add', a: X.compile(s.a, []).ast, b: { t: 'var', n: 'x' } } }; return { f: '(' + X.toText(X.substitute(M.f, { x: h })) + '-(' + X.toText(X.substitute(M.f, { x: { t: 'paren', a: X.compile(s.a, []).ast } })) + '))/x', a: '0' }; }
     if (p.kind === 'squeeze') return { f: X0(s.m) + '*' + X0(s.g), a: s.a };
     if (p.kind === 'expo') return { f: '(' + s.base + ')^(' + s.pow + ')', a: s.a };
-    return { f: s.f, a: s.a == null ? '0' : s.a };
+    return { f: s.f, a: s.a == null ? (p.kind === 'seq' ? 'inf' : '0') : s.a };
   }
   const X0 = (s) => (/^[\w]+(\([^()]*\))?$/.test(s) ? s : '(' + s + ')');
 
   /* ------------------------------------ интерфейс ------------------------------------ */
   const live = [];
   function mount(host, lang) {
-    const U = K.ui(lang, 'limit-lab', { tab: 'calc', f: 'sin(3x)/x', a: '0', w: 0, g: 'hole', eps: 0.4, del: 0.8, p: 2, k: 0.1, sp: 2, c: 'cos', lane: 'xy', deg: 45, par: 1, u: 0.3, sq: 'gd', eta: 0.1 });
+    const U = K.ui(lang, 'limit-lab', { tab: 'calc', f: 'sin(3x)/x', a: '0', w: 0, g: 'hole', eps: 0.4, del: 0.8, p: 2, k: 0.1, sp: 2, c: 'cos', lane: 'xy', deg: 45, par: 1, u: 0.3, sq: 'gd', eta: 0.1, own: {} });
     const { H, pref: P, rich, btn, seg, slide, table, concl, t } = U;
     const C = MC.limitChart;
     const nf = (v) => MC.limitViews.nf(v, lang, 4);
@@ -232,6 +268,12 @@
     const live$ = () => H('div', { 'aria-live': 'polite' });
     const stage = (draw) => { const el = H('div', { class: 'ls-stage lm-fig' }); const paint = () => el.replaceChildren(draw(Math.min(720, el.clientWidth || 560))); if (root.ResizeObserver) { let w = 0; new root.ResizeObserver(() => { const n = el.clientWidth; if (n && Math.abs(n - w) > 2) { w = n; paint(); } }).observe(el); } return { el, paint }; };
     const go = (p) => { if (!p) return; root.location.hash = 'share=' + MC.limitTrainer._pure.encodeShare([p], 'train'); };
+    /** Функция открытой задачи — первой в списке вкладки; после перезагрузки строится заново из сохранённого условия. */
+    const mine = { eps: null, path: null };
+    const setOwn = (k, spec) => { try { mine[k] = { eps: ownGame, path: ownLane }[k]({ [k]: spec }); P.own = Object.assign({}, P.own, { [k]: spec }); } catch (e) { mine[k] = null; } };
+    ['eps', 'path'].forEach((k) => { if (P.own && P.own[k]) setOwn(k, P.own[k]); });
+    if (P.g === 'own' ? !mine.eps : !GAME[P.g]) P.g = 'para';
+    if (P.lane === 'own' ? !mine.path : !LANE[P.lane]) P.lane = 'xy';
     const S0 = {
       calc(body) {
         const out = H('div', { 'aria-live': 'polite', class: 'lm-calc' });
@@ -261,7 +303,7 @@
         const out = live$();
         const ctl = H('div', { class: 'ls-ctl row' });
         const fm = H('div', { class: 'lm-res' });
-        const g = () => GAME[P.g];
+        const g = () => (P.g === 'own' ? mine.eps : GAME[P.g]);
         const st = stage((W) => {
           const q = g();
           const yr = C.range([{ f: (x) => q.f(x), xr: [q.a - q.R, q.a + q.R] }], [q.a - q.R, q.a + q.R], [q.L - P.eps * 1.15, q.L + P.eps * 1.15]);
@@ -274,10 +316,10 @@
           se = slide(t(T.eps), 0.01, 1.2, 0.01, P.eps, (v) => { P.eps = v; draw(); });
           sd = slide(t(T.del), 0.001, g().R, 0.001, P.del, (v) => { P.del = v; draw(); });
           ctl.replaceChildren(se.el, sd.el, btn(t(T.tight), () => { P.eps = Math.max(0.01, +(P.eps / 2).toFixed(2)); se.set(P.eps); draw(); }), btn(t(T.fit), () => { const m = widest(g(), P.eps); if (m) { P.del = Math.floor(m * 1000) / 1000 || 0.001; sd.set(P.del); } draw(); }));
-          fm.replaceChildren(MC.math.tex('f(x) = ' + g().tex + R`,\quad a = ` + g().a + R`,\quad L = ` + g().L, true));
+          fm.replaceChildren(MC.math.tex('f(x) = ' + g().tex + R`,\quad a = ` + U.tex(g().a, 4) + R`,\quad L = ` + U.tex(g().L, 4), true));
         }
-        function draw() { U.save(); out.replaceChildren(concl(say.eps(P.g, P.eps, P.del, lang))); st.paint(); }
-        body.append(seg(t(T.fn), Object.keys(GAME).map((k) => [k, t(T.game[k])]), () => P.g, (v) => { P.g = v; ui(); draw(); }).el, fm, ctl, legend([['l', t(T.l)], ['r', t(T.r)], ['eps', t(T.band)], ['win', t(T.wnd)], ['lim', 'L']]), st.el, out);
+        function draw() { U.save(); out.replaceChildren(concl(say.eps(P.g === 'own' ? mine.eps : P.g, P.eps, P.del, lang))); st.paint(); }
+        body.append(seg(t(T.fn), (mine.eps ? [['own', t(T.own)]] : []).concat(Object.keys(GAME).map((k) => [k, t(T.game[k])])), () => P.g, (v) => { P.g = v; ui(); draw(); }).el, fm, ctl, legend([['l', t(T.l)], ['r', t(T.r)], ['eps', t(T.band)], ['win', t(T.wnd)], ['lim', 'L']]), st.el, out);
         ui();
         draw();
       },
@@ -324,17 +366,20 @@
       path(body) {
         const out = live$();
         const tab = H('div');
-        const st = stage((W) => MC.limitViews.mapSvg({ W: Math.min(W, 420), F: LANE[P.lane].F, ps: [way(P.deg, 0), way(0, P.par)], t: 0.95 / 10 ** (2 * P.u), nf, alt: t(T.tabs.path) }));
+        const cur = () => (P.lane === 'own' ? mine.path : LANE[P.lane]);
+        const fm = H('div', { class: 'lm-res' });
+        const st = stage((W) => MC.limitViews.mapSvg({ W: Math.min(W, 420), F: cur().F, ps: [way(P.deg, 0), way(0, P.par)], t: 0.95 / 10 ** (2 * P.u), nf, alt: t(T.tabs.path) }));
         const near = slide(t(T.near), 0, 1, 0.01, P.u, (v) => { P.u = v; U.save(); st.paint(); });
         function draw() {
           U.save();
-          const Q = lane(P.lane, P.deg, P.par);
+          const Q = lane(P.lane === 'own' ? mine.path : P.lane, P.deg, P.par);
+          fm.replaceChildren(MC.math.tex('f = ' + cur().tex, true));
           tab.replaceChildren(table([t(T.rad), t(T.lo), t(T.hi), t(T.sp)], Q.rs.map((r) => [tx(r.r), tx(r.lo), tx(r.hi), tx(r.d)])));
           out.replaceChildren(concl(say.path(P.lane, Q, P.deg, P.par, lang)));
           st.paint();
         }
-        body.append(seg(t(T.fn), Object.keys(LANE).map((k) => [k, '$' + LANE[k].tex.replace(/\\dfrac/g, '\\frac') + '$']), () => P.lane, (v) => { P.lane = v; draw(); }).el,
-          H('div', { class: 'ls-ctl row' }, slide(t(T.line), 0, 175, 5, P.deg, (v) => { P.deg = v; draw(); }).el, slide(t(T.par), -3, 3, 0.5, P.par, (v) => { P.par = v || 0.5; draw(); }).el, near.el),
+        body.append(seg(t(T.fn), (mine.path ? [['own', t(T.own)]] : []).concat(Object.keys(LANE).map((k) => [k, '$' + LANE[k].tex.replace(/\\dfrac/g, '\\frac') + '$'])), () => P.lane, (v) => { P.lane = v; draw(); }).el, fm,
+          H('div', { class: 'ls-ctl row' }, slide(t(T.line), 0, 175, 5, P.deg, (v) => { P.deg = v; draw(); }).el, slide(t(T.par), -3, 3, 0.5, P.par, (v) => { P.par = v; draw(); }).el, near.el),
           legend([['k0', t(T.lnL)], ['k1', t(T.prL)], ['hp', t(T.pos)], ['hn', t(T.neg)]]), st.el, tab, out);
         draw();
       },
@@ -371,7 +416,8 @@
     live.push({ open(p) {
       const k = tabOf(p);
       if (k === 'calc') { const c = calcOf(p); P.f = c.f; P.a = c.a; P.w = 0; }
-      if (k === 'eps') { P.g = 'para'; P.eps = Math.max(0.01, Math.min(1.2, p.eps.eps)); }
+      if (k === 'eps') { setOwn(k, p.eps); P.g = mine.eps ? 'own' : 'para'; P.eps = Math.max(0.01, Math.min(1.2, p.eps.eps)); P.del = 0.8; }
+      if (k === 'path') { setOwn(k, p.path); if (mine.path) P.lane = 'own'; }
       T0.go(k);
     } });
   }
@@ -391,5 +437,5 @@
     mount(host, MC.lang || 'ru');
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
-  MC.limitLab = { GAME, worst, widest, RACE, race, lastRoot, COMP, breakdown, LANE, way, spread, lane, SEQ, EPS, steps, say, T, EXAMPLES, tabOf, calcOf, mount, cardLink };
+  MC.limitLab = { ownGame, ownLane, GAME, worst, widest, RACE, race, lastRoot, COMP, breakdown, LANE, way, spread, lane, SEQ, EPS, steps, say, T, EXAMPLES, tabOf, calcOf, mount, cardLink };
 })(typeof window !== 'undefined' ? window : globalThis);

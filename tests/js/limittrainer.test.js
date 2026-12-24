@@ -227,6 +227,55 @@ test('«Математическая база»: понятия пределов
   }
 });
 
+test('движок: края области, колебания с ростом, вложенные логарифмы и огромные экспоненты', () => {
+  for (const [f, a, v] of [
+    ['arcsin(x)', '1-', Math.PI / 2], ['arcsin(x)', '-1+', -Math.PI / 2], ['x*(2+sin(x))', 'inf', 'inf'], ['sin(x)-sin(x)', 'inf', 0],
+    ['ln(ln(x))', 'inf', 'inf'], ['sin(x)', 'inf', 'none'],
+  ]) {
+    const r = lim(f, a);
+    if (typeof v === 'number') { assert.equal(r.kind, 'num', f); near(r.v, v, f, 1e-6); } else assert.equal(r.kind, v, f);
+  }
+  assert.notEqual(lim('tan(x)/x', 'inf').kind, 'num'); // полюсы не исчезают: предела нет
+  // переполнение не выдаётся за ответ-число
+  assert.notEqual(lim('exp(exp(7))', '0').kind, 'num');
+});
+
+test('русские слова при числах: раз | раза, шаг | шага | шагов', () => {
+  const w = MC.limitTexts.ruForm;
+  for (const [v, t] of [[1, 'раз'], [2, 'раза'], [4, 'раза'], [5, 'раз'], [11, 'раз'], [12, 'раз'], [22, 'раза'], [100, 'раз'], ['2,5', 'раза'], ['1 000', 'раз']]) {
+    assert.equal(w(v, 'раз', 'раза', 'раз'), t, String(v));
+  }
+  const say = (eta) => MC.limitLab.say.seq('gd', MC.limitLab.steps('gd', { eta }), { eta }, 'ru');
+  assert.match(say(0.1), /10\{,\}3\$ шага\./);
+});
+
+test('вопросы разбора — про то, что дала подстановка; причина отказа «Что если» — словами', () => {
+  const first = (key, L) => MC.limitWalk.walkOf(of(key, L), L).steps.flatMap((s) => s.qa).map((q) => q.a.join(' '));
+  assert.match(first('lm-look-hole', 'ru')[0], /tfrac00/);
+  for (const L of LANGS) {
+    assert.doesNotMatch(first('lm-look-inf', L)[0], /tfrac00/, L);
+    const q = MC.limitWalk.walkOf(of('lm-inf-diff', L), L).steps.flatMap((s) => s.qa)[0].q;
+    assert.match(q, /infty - \\infty/, L);
+    const p = of('lm-path-xy', L);
+    const now = MC.limitDep.outcome(p, { f: p.path.f, paths: ['t; 1', 't; t'] }, L);
+    assert.ok(now.error && now.why.length && !/^\w+: /.test(now.why[0]), L + ': ' + now.why);
+  }
+});
+
+test('лаборатория берёт функцию задачи: игра ε–δ, дорога к точке, последовательность', () => {
+  const B = MC.limitLab;
+  for (const p of G.bankProblems('ru')) {
+    const M = E.dataOf(p).lm;
+    if (p.kind === 'eps') { const g = B.ownGame(p); near(B.widest(g, p.eps.eps), Math.min(M.plan.dl, M.plan.dr), p.key, 1e-6); clean(B.say.eps(g, p.eps.eps, 0.1, 'en'), p.key); }
+    if (p.kind === 'path') { const o = B.ownLane(p); for (const [d, c] of [[0, 0], [45, 1], [90, -2]]) { const t = B.say.path(o, B.lane(o, d, c), d, c, 'ru'); clean(t, p.key); assert.equal(/поэтому предел есть/.test(t), M.L.kind === 'num', p.key + ': ' + t); } }
+    if (p.kind === 'seq') assert.equal(B.calcOf(p).a, 'inf');
+  }
+  const o = B.ownLane({ path: { f: '1/(x^2+y^2)' } });
+  assert.equal(B.lane(o, 30, 1).line, 'inf');
+  assert.doesNotMatch(B.say.path(o, B.lane(o, 30, 1), 30, 1, 'ru'), /предел есть/);
+  assert.equal(B.lane(B.ownLane({ path: { f: 'x*y/(x^2-y^2)' } }), 45, 1).line, 'undef');
+});
+
 test('разбор по шагам: двенадцать задач раздела — по одной на формат; тексты и вопросы на трёх языках', () => {
   assert.deepEqual(MC.limitWalk.KEYS.map(([k]) => k), E.KINDS);
   MC.limitWalk.KEYS.forEach(([k, key]) => assert.equal(of(key).kind, k));

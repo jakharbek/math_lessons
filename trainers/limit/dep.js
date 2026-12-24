@@ -3,7 +3,7 @@
  *
  *   numbersOf(kind, spec) — числа условия, которые можно менять: {field, i, at, end, v, pow, min, max, step};
  *   withNumber(spec, q, v) — то же условие с другим числом; outcome(p, spec, lang) — {p, list} задача с новыми данными и её
- *   величины, {z, why} — если решать в этом формате уже нечего, или {error};
+ *   величины, {z} — если решать в этом формате уже нечего, или {error, why} — причины словами;
  *   insight(p, base, now, lang) — что изменилось и чего это не коснулось (строки из посчитанных величин).
  *   mount(p, {lang, reveal, exam}) — блок карточки. До решения закрыт: иначе числа выдали бы ответ.
  * Считает тот же движок, что и ответы (MC.limit); разбор «неправильных» условий — MC.limitSolve.
@@ -14,9 +14,10 @@
   const E = MC.limit;
   const X = MC.expr;
   const S = MC.limSeries;
-  const { ix, split, KDESC } = MC.limitTexts;
+  const { ix, split, ruForm, KDESC } = MC.limitTexts;
   const LG = ['ru', 'en', 'uz'];
   const G = () => MC.limitTrainer._pure;
+  const times = (k) => k + ' ' + ruForm(k, 'раз', 'раза', 'раз');
   const TXT = split({
     title: ['Что если', 'What if', 'Agar shunday bo‘lsa'], sub: ['поменяйте число в условии и посмотрите, что стало с пределом', 'change a number in the statement and see what happens to the limit', 'shartdagi sonni o‘zgartiring va limit bilan nima bo‘lganini ko‘ring'],
     closed: ['Блок откроется, когда вы решите задачу: иначе числа выдали бы ответ.', 'The block opens when you have solved the problem: otherwise the numbers would give the answer away.', 'Masalani yechganingizda ochiladi: aks holda sonlar javobni aytib qo‘yardi.'],
@@ -26,6 +27,7 @@
     value: ['Новое число', 'New number', 'Yangi son'], reset: ['Как в условии', 'As in the statement', 'Shartdagidek'], num: [(v) => 'Изменить число ' + v, (v) => 'Change the number ' + v, (v) => v + ' sonini o‘zgartirish'],
     what: ['Величина', 'Quantity', 'Kattalik'], was: ['Было', 'Before', 'Edi'], now: ['Стало', 'Now', 'Bo‘ldi'],
     diff: [(n, m) => 'Изменилось величин: ' + n + ' из ' + m + '.', (n, m) => 'Quantities changed: ' + n + ' of ' + m + '.', (n, m) => 'O‘zgargan kattaliklar: ' + m + ' tadan ' + n + ' tasi.'], none: ['Пока всё как в условии.', 'Everything is still as in the statement.', 'Hozircha hammasi shartdagidek.'],
+    rule: [(t) => 'С таким числом задачи этого формата не получится. Его правило: ' + t, (t) => 'This number does not give a problem of this format. Its rule: ' + t, (t) => 'Bunday son bilan bu formatdagi masala chiqmaydi. Uning qoidasi: ' + t],
     bad: ['С такими числами функция рядом с точкой не определена или предел не находится.', 'With these numbers the function is undefined near the point or the limit cannot be found.', 'Bunday sonlarda funksiya nuqta yaqinida aniqlanmagan yoki limit topilmaydi.'],
     gone: ['С этими числами приём задачи больше не нужен: вот что происходит на самом деле.', 'With these numbers the technique of the problem is no longer needed: this is what really happens.', 'Bu sonlarda masalaning usuli endi kerak emas: aslida mana nima bo‘ladi.'],
     iSame: [(l) => 'Предел не изменился и равен $' + l + '$: на него это число не влияет.', (l) => 'The limit has not changed and equals $' + l + '$: this number does not affect it.', (l) => 'Limit o‘zgarmadi, u $' + l + '$ ga teng: bu son unga ta’sir qilmaydi.'],
@@ -36,7 +38,7 @@
     iNone: ['Предела по-прежнему нет.', 'There is still no limit.', 'Limit hali ham yo‘q.'],
     iForm: [(a, b) => 'Изменился и вид: было $' + a + '$, стало $' + b + '$.', (a, b) => 'The form has changed too: it was $' + a + '$, now it is $' + b + '$.', (a, b) => 'Ko‘rinish ham o‘zgardi: $' + a + '$ edi, $' + b + '$ bo‘ldi.'],
     iGone: [(a) => 'Неопределённость $' + a + '$ исчезла: числитель и знаменатель больше не обращаются в ноль вместе.', (a) => 'The form $' + a + '$ has disappeared: the numerator and the denominator no longer vanish together.', (a) => '$' + a + '$ aniqmaslik yo‘qoldi: surat va maxraj endi birga nolga aylanmaydi.'],
-    iDelta: [(k, m) => 'Точность изменилась в ' + k + ' раза, а подходящее окно — в ' + m + ' раза.', (k, m) => 'The accuracy changed by a factor of ' + k + ' and the suitable window by a factor of ' + m + '.', (k, m) => 'Aniqlik ' + k + ' marta, mos oyna esa ' + m + ' marta o‘zgardi.'],
+    iDelta: [(k, m) => 'Точность изменилась в ' + times(k) + ', а подходящее окно — в ' + times(m) + '.', (k, m) => 'The accuracy changed by a factor of ' + k + ' and the suitable window by a factor of ' + m + '.', (k, m) => 'Aniqlik ' + k + ' marta, mos oyna esa ' + m + ' marta o‘zgardi.'],
     iEpsL: ['Предел от точности не зависит: $\\varepsilon$ меняет только окно или номер, но не число $L$.', 'The limit does not depend on the accuracy: $\\varepsilon$ changes only the window or the number of the term, never $L$.', 'Limit aniqlikka bog‘liq emas: $\\varepsilon$ faqat oyna yoki raqamni o‘zgartiradi, $L$ ni emas.'],
     iN: [(a, b) => 'Номер, с которого точность соблюдается, был ' + a + ', стал ' + b + '.', (a, b) => 'The number from which the accuracy holds was ' + a + ' and became ' + b + '.', (a, b) => 'Aniqlik bajariladigan raqam ' + a + ' edi, ' + b + ' bo‘ldi.'],
     path: [(i) => 'путь ' + i, (i) => 'path ' + i, (i) => i + '-yo‘l'],
@@ -85,7 +87,14 @@
     if (r.ok) return { p: r.problem, list: listOf(r.problem, lang), M: E.dataOf(r.problem).lm };
     const f = oneOf(p.kind, spec);
     const z = f ? MC.limitSolve.analyse(f, p.kind === 'trig' ? '0' : p.kind === 'seq' ? 'inf' : spec.a, lang) : null;
-    return z && z.ok && z.L.kind !== 'unknown' ? { z } : { error: true };
+    if (z && z.ok && z.L.kind !== 'unknown') return { z };
+    // причина отказа — словами проверки условия, без имени формата («path: …»)
+    const up = (t) => t[0].toUpperCase() + t.slice(1);
+    const why = (r.errors || []).map(String).filter(Boolean).map((e) => {
+      const t = e.replace(/^\w+:\s+/, '');
+      return t === e || e === MC.limitTexts.V[lg].pathWeak ? up(t) : TX(lang).rule(t); // правило формата — с пояснением, что оно нарушено
+    });
+    return { error: true, why };
   }
   const formOf = (o, p) => { if (o.z) return o.z.form; const M = o.M; if (!M || !M.f || M.kind === 'path' || M.kind === 'sides' || M.kind === 'dq') return null; try { return S.form(M.f, M.pt, M.v); } catch (e) { return null; } };
   function insight(p, base, now, lang) {
@@ -108,7 +117,7 @@
       out.push(T.iDelta(k(ea, eb), k(base.M.plan.d, now.M.plan.d)));
     }
     if (p.kind === 'seq' && now.M && base.M.plan.ok && now.M.plan.ok && base.M.plan.N && now.M.plan.N && base.M.plan.N !== now.M.plan.N) out.push(T.iN(base.M.plan.N, now.M.plan.N));
-    return out.filter(Boolean);
+    return out.filter(Boolean).map(MC.limitTexts.tight);
   }
 
   function mount(p, o = {}) {
@@ -137,7 +146,7 @@
     }
     function result() {
       const now = outcome(p, ui.s, lang);
-      if (now.error) return res.replaceChildren(H('p', { class: 'tr-msg bad' }, T.bad));
+      if (now.error) return res.replaceChildren(H('div', { class: 'tr-msg bad' }, now.why.length ? now.why.map((t) => rich(null, t)) : T.bad));
       const W = Math.min(520, (box.clientWidth || 560) - 8);
       const ins = (JSON.stringify(ui.s) === JSON.stringify(p[p.kind]) ? [] : insight(p, base, now, lang)).map((t) => rich('em-ins', t));
       if (now.z) {

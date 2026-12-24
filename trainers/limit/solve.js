@@ -15,11 +15,11 @@
   const X = MC.expr;
   const S = MC.limSeries;
   const E = MC.limit;
-  const { ix, split } = MC.limitTexts;
+  const { ix, split, ruForm } = MC.limitTexts;
   const R = String.raw;
   const LG = ['ru', 'en', 'uz'];
   const G = () => MC.limitTrainer._pure;
-  const ru = (k) => k + (/,/.test(k) ? ' раза' : ' раз');
+  const ru = (k) => k + ' ' + ruForm(k, 'раз', 'раза', 'раз');
   const TXT = split({
     noF: ['Не удалось прочитать функцию. Пишите так: sin(3x)/x, (x^2-1)/(x-1), sqrt(x+1).', 'The function could not be read. Write it like this: sin(3x)/x, (x^2-1)/(x-1), sqrt(x+1).', 'Funksiyani o‘qib bo‘lmadi. Shunday yozing: sin(3x)/x, (x^2-1)/(x-1), sqrt(x+1).'],
     noA: ['Не удалось прочитать точку. Подойдут 2, -1/2, pi/2, 0+, inf, -inf.', 'The point could not be read. 2, -1/2, pi/2, 0+, inf, -inf will do.', 'Nuqtani o‘qib bo‘lmadi. 2, -1/2, pi/2, 0+, inf, -inf bo‘ladi.'],
@@ -31,7 +31,7 @@
     even: ['чётные', 'even', 'juft'], odd: ['нечётные', 'odd', 'toq'],
     f_ind: [(t) => 'Подстановка даёт $' + t + '$. Это неопределённость: по одной записи ответа не видно, решают скорости.', (t) => 'Substitution gives $' + t + '$. This is an indeterminate form: the record alone does not show the answer, the speeds decide.', (t) => 'Qo‘yish $' + t + '$ beradi. Bu aniqmaslik: yozuvning o‘zidan javob ko‘rinmaydi, tezliklar hal qiladi.'],
     f_c0: ['Подстановка даёт число, делённое на ноль. Это не неопределённость: значения растут по модулю без предела, вопрос только в знаке с каждой стороны.', 'Substitution gives a number divided by zero. This is not an indeterminate form: the absolute values grow without bound, and the only question is the sign on each side.', 'Qo‘yish nolga bo‘lingan son beradi. Bu aniqmaslik emas: qiymatlar moduli cheksiz o‘sadi, savol faqat har tomondagi ishorada.'],
-    f_osc: ['Функция колеблется всё чаще, подстановка ничего не даёт.', 'The function oscillates ever faster, substitution gives nothing.', 'Funksiya tobora tez tebranadi, qo‘yish hech narsa bermaydi.'],
+    f_osc: ['Функция колеблется, подстановка ничего не даёт.', 'The function oscillates, substitution gives nothing.', 'Funksiya tebranadi, qo‘yish hech narsa bermaydi.'],
     f_inf: ['Одна из частей неограниченно растёт, и мешать ей некому: неопределённости нет.', 'One of the parts grows without bound and nothing opposes it: there is no indeterminate form.', 'Qismlardan biri cheksiz o‘sadi va unga hech narsa qarshi turmaydi: aniqmaslik yo‘q.'],
     same: ['Слева и справа функция приходит к одному числу.', 'On the left and on the right the function comes to one number.', 'Chapdan va o‘ngdan funksiya bitta songa keladi.'],
     diff: ['Стороны расходятся, поэтому общего предела нет.', 'The sides disagree, so there is no common limit.', 'Tomonlar kelishmaydi, shuning uchun umumiy limit yo‘q.'],
@@ -166,7 +166,7 @@
     else if (two && same) say(T.zero(tex[0]));
     else if (two && tex[0] && tex[1]) say(T.devLR(tex[0], tex[1]));
     if (L.kind === 'num') { if (pt.inf) say(v === 'n' ? '' : T.asym(E.limTex(L, lang))); else if (!pt.side) say(Number.isFinite(value) ? (Math.abs(value - L.v) < 1e-9 * Math.max(1, Math.abs(L.v)) ? T.cont : '') : T.hole); }
-    z.say = z.say.filter(Boolean);
+    z.say = z.say.filter(Boolean).map(MC.limitTexts.tight);
     return z;
   }
 
