@@ -24,7 +24,8 @@ test('статьи: запись в программе, переводы, стр
   assert.ok(course.articles.length >= 1);
   for (const a of course.articles) {
     assert.ok(course.byId(a.lesson), a.id + ': урок темы ' + a.lesson);
-    for (const id of [a.prev, a.next, ...(a.also || [])].filter(Boolean)) assert.ok(course.byId(id) && course.byId(id).status === 'ready', a.id + ': готовый урок ' + id);
+    for (const id of a.also || []) assert.ok(course.byId(id) && course.byId(id).status === 'ready', a.id + ': готовый урок ' + id);
+    for (const id of [a.prev, a.next].filter(Boolean)) assert.ok((course.byId(id) && course.byId(id).status === 'ready') || (course.article(id) && id !== a.id), a.id + ': сосед ' + id);
     for (const k of ['title', 'short', 'subtitle', 'summary', 'objectives', 'keywords']) {
       for (const L of LANGS) assert.ok(a.i18n[k][L] && a.i18n[k][L].length, a.id + ': ' + k + ' ' + L);
     }

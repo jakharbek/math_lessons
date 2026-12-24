@@ -430,7 +430,7 @@ test('страницы и программа курса на трёх языка
     assert.deepEqual(base(h), base(read(files.ru)), L);
     for (const q of scripts(h)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), q)), f + ': ' + q);
     assert.ok(h.includes(' ' + MC.lossBank.length + ' '), f + ': число задач набора');
-    assert.deepEqual([...h.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]), ['growth', 'order', 'solve', 'walk', 'formulas', 'what-by-what', 'syntax', 'how', 'loss-test'], f + ': разделы');
+    assert.deepEqual([...h.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]), ['lecture', 'growth', 'points', 'order', 'solve', 'walk', 'formulas', 'what-by-what', 'syntax', 'how', 'loss-test'], f + ': разделы');
     for (const t of Object.values(MC.lossLab.T.tabs)) assert.ok(h.includes(t[i]), f + ': ' + t[i]);
     if (L !== 'ru') assert.ok(!CYR.test(h), L + ': кириллица');
   });

@@ -2076,7 +2076,8 @@
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),
-   * also — ещё уроки, под которыми она показана; prev/next — готовые уроки для перехода в конце статьи. */
+   * also — ещё уроки, под которыми она показана; prev/next — готовые уроки или статьи для перехода в конце;
+   * kicker — подпись над названием вместо «Статья к уроку N» (у частей одной лекции). */
   const ARTICLES = [
     {
       id: 'what-by-what', folder: 'what-by-what', lesson: '2.4', also: ['8.1'], mark: '∂/∂', prev: '2.6', next: '8.1',
@@ -2122,6 +2123,87 @@
         uz: ['hosila', 'xususiy hosila', 'gradiyent', 'zanjir qoidasi', 'teskari tarqatish', 'backprop', 'yakobian', 'parametrlar', 'hisoblash grafi'],
       },
     },
+    {
+      id: 'growth', folder: 'growth', lesson: '2.2', also: ['8.3'], mark: '↗', prev: '2.2', next: 'critical-points',
+      minutes: 45, level: 2,
+      kicker: { ru: 'Лекция «Рост функции» · часть 1 из 3', en: 'Lecture “The growth of a function” · part 1 of 3', uz: '«Funksiyaning o‘sishi» ma’ruzasi · 3 qismdan 1-si' },
+      title: { ru: 'Куда растёт функция', en: 'Which way a function grows', uz: 'Funksiya qayerga o‘sadi' },
+      short: { ru: 'Куда растёт функция', en: 'Which way it grows', uz: 'Qayerga o‘sadi' },
+      subtitle: {
+        ru: 'Рост в минус и в плюс, соседи точки, знак и величина производной — и почему шаг обучения всегда идёт против роста',
+        en: 'Growth towards minus and towards plus, the neighbours of a point, the sign and size of the derivative — and why a training step always goes against the growth',
+        uz: 'Minusga va plyusga o‘sish, nuqtaning qo‘shnilari, hosilaning ishorasi va kattaligi — va nega o‘qitish qadami doim o‘sishga qarshi boradi',
+      },
+      summary: {
+        ru: 'Лекция с озвучкой, часть 1. Почему одна точка ничего не говорит о росте, что значит отрицательная производная, чем место, высота и наклон отличаются друг от друга, как читать карту роста и куда идёт шаг по loss. Три рисунка, которые можно двигать.',
+        en: 'A lecture, part 1. Why a single point says nothing about growth, what a negative derivative means, how place, height and slope differ, how to read a map of growth and which way a step on the loss goes. Three figures you can move.',
+        uz: 'Ma’ruza, 1-qism. Nega bitta nuqta o‘sish haqida hech narsa demaydi, manfiy hosila nimani anglatadi, joy, balandlik va qiyalik bir-biridan nimasi bilan farq qiladi, o‘sish xaritasi qanday o‘qiladi va loss bo‘yicha qadam qayerga boradi. Harakatlantirish mumkin bo‘lgan uchta rasm.',
+      },
+      objectives: {
+        ru: ['по соседям точки сказать, куда функция растёт', 'прочитать знак $f\'(x_0)$: сторона роста, и величину: крутизна', 'не путать знаки $x$, $f(x)$ и $f\'(x)$', 'составить карту роста функции по знаку производной', 'объяснить, почему шаг $-\\eta L\'(w)$ идёт вниз при любом знаке производной'],
+        en: ['tell from the neighbours of a point which way the function grows', 'read the sign of $f\'(x_0)$ as the side of growth and its size as steepness', 'keep the signs of $x$, $f(x)$ and $f\'(x)$ apart', 'draw up the map of growth of a function from the sign of its derivative', 'explain why the step $-\\eta L\'(w)$ goes down whatever the sign of the derivative'],
+        uz: ['nuqta qo‘shnilariga qarab funksiya qayerga o‘sishini aytish', '$f\'(x_0)$ ishorasini o‘sish tomoni, kattaligini esa tiklik deb o‘qish', '$x$, $f(x)$ va $f\'(x)$ ishoralarini chalkashtirmaslik', 'hosila ishorasi bo‘yicha funksiyaning o‘sish xaritasini tuzish', 'nega $-\\eta L\'(w)$ qadam hosila ishorasi qanday bo‘lmasin pastga borishini tushuntirish'],
+      },
+      keywords: {
+        ru: ['рост функции', 'возрастание', 'убывание', 'знак производной', 'монотонность', 'loss', 'градиентный шаг', 'вторая производная'],
+        en: ['growth of a function', 'increasing', 'decreasing', 'sign of the derivative', 'monotonicity', 'loss', 'gradient step', 'second derivative'],
+        uz: ['funksiyaning o‘sishi', 'o‘sish', 'kamayish', 'hosila ishorasi', 'monotonlik', 'loss', 'gradiyent qadami', 'ikkinchi hosila'],
+      },
+    },
+    {
+      id: 'critical-points', folder: 'critical-points', lesson: '2.2', also: ['8.3'], mark: '∧∨', prev: 'growth', next: 'loss-landscape',
+      minutes: 55, level: 2,
+      kicker: { ru: 'Лекция «Рост функции» · часть 2 из 3', en: 'Lecture “The growth of a function” · part 2 of 3', uz: '«Funksiyaning o‘sishi» ma’ruzasi · 3 qismdan 2-si' },
+      title: { ru: 'Что происходит в точке', en: 'What happens at a point', uz: 'Nuqtada nima sodir bo‘ladi' },
+      short: { ru: 'Виды точек', en: 'Kinds of points', uz: 'Nuqta turlari' },
+      subtitle: {
+        ru: 'Минимум, максимум, перегиб, излом, точка возврата, скачок, край и плато: тринадцать видов точек под лупой',
+        en: 'Minimum, maximum, inflection, kink, cusp, jump, edge and plateau: thirteen kinds of points under a lens',
+        uz: 'Minimum, maksimum, egilish, sinish, qaytish nuqtasi, sakrash, chegara va plato: lupa ostida o‘n uch xil nuqta',
+      },
+      summary: {
+        ru: 'Лекция с озвучкой, часть 2. Почему нулевая производная — ещё не минимум, что решают соседи, вторая и старшие производные, где минимум есть, а производной нет, и почему у BCE дна не существует. Атлас точек и тренировка «Назовите точку».',
+        en: 'A lecture, part 2. Why a zero derivative is not yet a minimum, what the neighbours, the second and higher derivatives decide, where there is a minimum but no derivative, and why BCE has no bottom. An atlas of points and the “Name the point” practice.',
+        uz: 'Ma’ruza, 2-qism. Nega nol hosila hali minimum emas, qo‘shnilar, ikkinchi va yuqori hosilalar nimani hal qiladi, qayerda minimum bor-u hosila yo‘q va nega BCE ning tubi mavjud emas. Nuqtalar atlasi va «Nuqtani ayting» mashqi.',
+      },
+      objectives: {
+        ru: ['отличить точку минимума от минимума, локальный минимум от глобального', 'назвать вид точки по соседям и по производным', 'применить признаки по первой, второй и старшим производным', 'найти наибольшее и наименьшее значения на отрезке, не забыв изломы и края', 'объяснить, что точка каждого вида значит для обучения'],
+        en: ['tell a point of minimum from the minimum value and a local minimum from a global one', 'name the kind of a point from its neighbours and from the derivatives', 'apply the first, second and higher derivative tests', 'find the greatest and the least value on an interval without forgetting kinks and edges', 'explain what a point of each kind means for training'],
+        uz: ['minimum nuqtasini minimum qiymatidan, lokal minimumni globalidan farqlash', 'nuqta turini qo‘shnilar va hosilalar bo‘yicha aytish', 'birinchi, ikkinchi va yuqori hosilalar belgilarini qo‘llash', 'sinishlar va chegaralarni unutmay, kesmadagi eng katta va eng kichik qiymatni topish', 'har bir turdagi nuqta o‘qitish uchun nimani anglatishini tushuntirish'],
+      },
+      keywords: {
+        ru: ['минимум', 'максимум', 'экстремум', 'точка перегиба', 'стационарная точка', 'критическая точка', 'излом', 'плато', 'субградиент', 'теорема Ферма', 'теорема Вейерштрасса'],
+        en: ['minimum', 'maximum', 'extremum', 'inflection point', 'stationary point', 'critical point', 'kink', 'plateau', 'subgradient', 'Fermat’s theorem', 'extreme value theorem'],
+        uz: ['minimum', 'maksimum', 'ekstremum', 'egilish nuqtasi', 'statsionar nuqta', 'kritik nuqta', 'sinish', 'plato', 'subgradiyent', 'Ferma teoremasi', 'Veyershtrass teoremasi'],
+      },
+    },
+    {
+      id: 'loss-landscape', folder: 'loss-landscape', lesson: '6.1', also: ['8.3'], mark: '∇', prev: 'critical-points', next: '6.3',
+      minutes: 60, level: 3,
+      kicker: { ru: 'Лекция «Рост функции» · часть 3 из 3', en: 'Lecture “The growth of a function” · part 3 of 3', uz: '«Funksiyaning o‘sishi» ma’ruzasi · 3 qismdan 3-si' },
+      title: { ru: 'Много переменных и рельеф loss', en: 'Many variables and the loss landscape', uz: 'Ko‘p o‘zgaruvchi va loss relyefi' },
+      short: { ru: 'Рельеф loss', en: 'Loss landscape', uz: 'Loss relyefi' },
+      subtitle: {
+        ru: 'Рост по направлению, градиент, сёдла и собственные значения матрицы Гессе — и почему обучение то стоит, то срывается вниз',
+        en: 'Growth along a direction, the gradient, saddles and the eigenvalues of the Hessian — and why training sometimes stands still and then drops',
+        uz: 'Yo‘nalish bo‘ylab o‘sish, gradiyent, egarlar va Gesse matritsasining xos qiymatlari — va nega o‘qitish goh turadi, goh pastga tushib ketadi',
+      },
+      summary: {
+        ru: 'Лекция с озвучкой, часть 3. В одной точке функция растёт в одни стороны и убывает в другие. Градиент, седло, матрица Гессе, выпуклость, сеть из двух весов с плато и долинами минимумов, и таблица: что вид кривой loss говорит об обучении.',
+        en: 'A lecture, part 3. At one point a function grows in some directions and falls in others. The gradient, the saddle, the Hessian, convexity, a network of two weights with a plateau and valleys of minima, and a table: what the shape of the loss curve says about training.',
+        uz: 'Ma’ruza, 3-qism. Bitta nuqtada funksiya ba’zi tomonlarga o‘sadi, boshqalariga kamayadi. Gradiyent, egar, Gesse matritsasi, qavariqlik, platosi va minimumlar vodiysi bor ikki vaznli tarmoq hamda jadval: loss egri chizig‘ining ko‘rinishi o‘qitish haqida nima deydi.',
+      },
+      objectives: {
+        ru: ['найти скорость роста по любому направлению через градиент', 'отличить минимум, максимум и седло по собственным значениям матрицы Гессе', 'объяснить, почему проверки по осям недостаточно', 'понять, откуда берётся плато на кривой loss и почему нельзя начинать с нулевых весов', 'доказать, что у выпуклой функции локальный минимум глобальный'],
+        en: ['find the rate of growth along any direction from the gradient', 'tell a minimum, a maximum and a saddle apart by the eigenvalues of the Hessian', 'explain why checking along the axes is not enough', 'understand where the plateau on a loss curve comes from and why one must not start from zero weights', 'prove that a local minimum of a convex function is global'],
+        uz: ['gradiyent orqali istalgan yo‘nalishdagi o‘sish tezligini topish', 'minimum, maksimum va egarni Gesse matritsasining xos qiymatlari bo‘yicha farqlash', 'nega o‘qlar bo‘ylab tekshirish yetarli emasligini tushuntirish', 'loss egri chizig‘idagi plato qayerdan kelishini va nega nol vaznlardan boshlab bo‘lmasligini tushunish', 'qavariq funksiyaning lokal minimumi global ekanini isbotlash'],
+      },
+      keywords: {
+        ru: ['градиент', 'производная по направлению', 'седловая точка', 'матрица Гессе', 'гессиан', 'собственные значения', 'выпуклость', 'плато', 'рельеф потерь', 'loss landscape'],
+        en: ['gradient', 'directional derivative', 'saddle point', 'Hessian', 'eigenvalues', 'convexity', 'plateau', 'loss landscape'],
+        uz: ['gradiyent', 'yo‘nalish bo‘yicha hosila', 'egar nuqta', 'Gesse matritsasi', 'xos qiymatlar', 'qavariqlik', 'plato', 'yo‘qotish relyefi', 'loss landscape'],
+      },
+    },
   ];
   const pickLang = (d, lang = LANG) => (d && d[lang] !== undefined ? d[lang] : d && d.ru);
   const trainers = TRAINERS.map((t) => Object.assign({}, t, { title: pickLang(t.title), summary: pickLang(t.summary), i18n: { title: t.title, summary: t.summary } }));
@@ -2129,7 +2211,8 @@
   const articles = ARTICLES.map((a) => {
     const host = lessons.find((l) => l.id === a.lesson);
     const out = Object.assign({}, a, { article: true, number: a.lesson, part: host ? host.part : null, status: 'ready', i18n: {} });
-    for (const k of ['title', 'short', 'subtitle', 'summary', 'objectives', 'keywords']) {
+    for (const k of ['title', 'short', 'subtitle', 'summary', 'objectives', 'keywords', 'kicker']) {
+      if (!a[k]) continue;
       out[k] = pickLang(a[k]);
       out.i18n[k] = a[k];
     }
