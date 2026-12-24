@@ -54,7 +54,7 @@
     {
       id: 'win', n: ['Окно для кривой', 'The window for a curve', 'Egri chiziq uchun oyna'],
       r: [R`Решите $f(x) = L - \varepsilon$ и $f(x) = L + \varepsilon$. У кривой концы стоят на разном расстоянии от $a$. Окно симметрично, поэтому $\delta$ — меньшее из двух расстояний.`, R`Solve $f(x) = L - \varepsilon$ and $f(x) = L + \varepsilon$. For a curve the ends are at different distances from $a$. The window is symmetric, so $\delta$ is the smaller of the two distances.`, R`$f(x) = L - \varepsilon$ va $f(x) = L + \varepsilon$ ni yeching. Egri chiziqda uchlar $a$ dan har xil masofada. Oyna simmetrik, shuning uchun $\delta$ — ikki masofaning kichigi.`],
-      ask: [R`Найдите наибольшее годное $\delta$. Подсказка: концы — круглые числа.`, R`Find the largest suitable $\delta$. Hint: the ends are round numbers.`, R`Eng katta yaroqli $\delta$ ni toping. Maslahat: uchlar — yaxlit sonlar.`],
+      ask: [R`Найдите наибольшее годное $\delta$. Ответ — точное число, округлять не придётся.`, R`Find the largest suitable $\delta$. The answer is an exact number, no rounding is needed.`, R`Eng katta yaroqli $\delta$ ni toping. Javob — aniq son, yaxlitlash kerak emas.`],
       gen(r, lv) {
         // √x: концы — квадраты; x²: концы — корни из круглых чисел
         const rt = r.f() < 0.5;
@@ -79,7 +79,7 @@
     {
       id: 'par', n: [R`Приём $\delta = \min\left(1; \frac{\varepsilon}{M}\right)$`, R`The technique $\delta = \min\left(1, \frac{\varepsilon}{M}\right)$`, R`$\delta = \min\left(1; \frac{\varepsilon}{M}\right)$ usuli`],
       r: [R`$|x^2 - a^2| = |x - a|\,|x + a|$, и второй множитель меняется. Пообещайте $\delta \le 1$: тогда $|x + a| < 2a + 1 = M$ (при $a > 0$). Осталось $M|x-a| < \varepsilon$, и $\delta = \min\left(1; \frac{\varepsilon}{M}\right)$.`, R`$|x^2 - a^2| = |x - a|\,|x + a|$, and the second factor varies. Promise that $\delta \le 1$: then $|x + a| < 2a + 1 = M$ (for $a > 0$). It remains to have $M|x-a| < \varepsilon$, so $\delta = \min\left(1; \frac{\varepsilon}{M}\right)$.`, R`$|x^2 - a^2| = |x - a|\,|x + a|$, ikkinchi ko‘paytuvchi o‘zgaradi. $\delta \le 1$ deb va’da bering: unda $|x + a| < 2a + 1 = M$ ($a > 0$ da). $M|x-a| < \varepsilon$ qoldi, demak $\delta = \min\left(1; \frac{\varepsilon}{M}\right)$.`],
-      ask: [R`Какое $\delta$ даёт этот приём?`, R`Which $\delta$ does this technique give?`, R`Bu usul qanday $\delta$ beradi?`],
+      ask: [R`Пообещайте $\delta \le 1$ и оцените множитель $|x + a|$ на этом окне. Какое $\delta$ получится из такой оценки?`, R`Promise that $\delta \le 1$ and bound the factor $|x + a|$ on that window. Which $\delta$ does this bound give?`, R`$\delta \le 1$ deb va’da bering va shu oynada $|x + a|$ ko‘paytuvchini baholang. Bunday bahodan qanday $\delta$ chiqadi?`],
       gen(r, lv) {
         const a = r.int(1, lv === 1 ? 4 : 9);
         const M = 2 * a + 1;
@@ -87,7 +87,7 @@
         const d = big ? 1 : r.pick(lv === 1 ? [0.1, 0.5, 0.2] : [0.01, 0.02, 0.05, 0.1]);
         const eps = n9(big ? M * r.pick([2, 1.5, 3]) : M * d);
         const c = lv > 1 ? r.nz(5) : 0;
-        return { type: 'num', tex: R`f(x) = ${tx(poly([c, 0, 1]))},\quad a = ${a},\quad \varepsilon = ${eps}`, v: d, steps: [`$|x^2 - ${a * a}| = |x - ${a}|\\,|x + ${a}|, \\qquad |x + ${a}| < ${M}$`, `$\\dfrac{\\varepsilon}{M} = \\dfrac{${eps}}{${M}} = ${n9(eps / M)}$`, `$\\delta = \\min(1;\\ ${n9(eps / M)}) = ${d}$`], wrongs: [[eps, 'coef'], [n9(eps / (2 * a)), 'edge']].concat(big ? [[n9(eps / M), 'cap']] : []), chk: { ok: () => (a + d) ** 2 - a * a <= eps + 1e-9 } };
+        return { type: 'num', tex: R`f(x) = ${tx(poly([c, 0, 1]))},\quad a = ${a},\quad \varepsilon = ${eps}`, v: d, steps: [`$|x^2 - ${a * a}| = |x - ${a}|\\,|x + ${a}|, \\qquad {|x + ${a}|} < ${M}$`, `$\\dfrac{\\varepsilon}{M} = \\dfrac{${eps}}{${M}} = ${n9(eps / M)}$`, `$\\delta = \\min(1;\\ ${n9(eps / M)}) = ${d}$`], wrongs: [[eps, 'coef'], [n9(eps / (2 * a)), 'edge']].concat(big ? [[n9(eps / M), 'cap']] : []), chk: { ok: () => (a + d) ** 2 - a * a <= eps + 1e-9 } };
       },
     },
   ];
@@ -112,8 +112,11 @@
     draw(P, W, K) { const q = FN[P.g]; const w = win(P); return K.C.pic({ W, xr: [0, 3.6], yr: q.yr, fs: [{ f: q.f, cls: 'k0' }], bandY: [w.L - P.e, w.L + P.e], bandX: [[w.a - w.d, w.a + w.d]], dots: [{ x: w.a, y: w.L, cls: 'm', open: true }], xl: 'x', yl: 'f(x)', nf: K.nf }); },
     say(P, K) {
       const w = win(P);
-      const [l, u, d] = [w.a - w.l, w.u - w.a, w.d].map((v) => K.tex(v, 3));
-      const t = Math.abs(w.a - w.l - w.u + w.a) < 1e-9 ? ['Прямая даёт одинаковый запас с обеих сторон.', 'A line leaves the same room on both sides.', 'To‘g‘ri chiziq ikkala tomonda bir xil zaxira beradi.'] : ['Запасы разные, поэтому берём меньший: окно должно быть симметричным.', 'The rooms differ, so we take the smaller one: the window has to be symmetric.', 'Zaxiralar har xil, shuning uchun kichigini olamiz: oyna simmetrik bo‘lishi kerak.'];
+      const same = Math.abs(w.a - w.l - w.u + w.a) < 1e-9;
+      let k = 3; // разные запасы и записаны по-разному
+      while (!same && k < 8 && K.tex(w.a - w.l, k) === K.tex(w.u - w.a, k)) k++;
+      const [l, u, d] = [w.a - w.l, w.u - w.a, w.d].map((v) => K.tex(v, k));
+      const t = same ? ['Прямая даёт одинаковый запас с обеих сторон.', 'A line leaves the same room on both sides.', 'To‘g‘ri chiziq ikkala tomonda bir xil zaxira beradi.'] : ['Запасы разные, поэтому берём меньший: окно должно быть симметричным.', 'The rooms differ, so we take the smaller one: the window has to be symmetric.', 'Zaxiralar har xil, shuning uchun kichigini olamiz: oyna simmetrik bo‘lishi kerak.'];
       return [`Слева до края полосы $${l}$, справа $${u}$. Значит, $\\delta = ${d}$. ${t[0]}`, `To the edge of the band it is $${l}$ on the left and $${u}$ on the right. So $\\delta = ${d}$. ${t[1]}`, `Yo‘lak chetigacha chapda $${l}$, o‘ngda $${u}$. Demak, $\\delta = ${d}$. ${t[2]}`];
     },
   };

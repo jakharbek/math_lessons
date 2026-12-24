@@ -91,7 +91,7 @@
 
   const B = (key, level, f, title, idea) => ({ key: 'lm-trig-' + key, kind: 'trig', level, trig: { f }, title, idea });
   const bank = [
-    B('one', 1, 'tan(3x)/x', t3('Тангенс на x', 'The tangent over x', 'Tangens bo‘lingan x'), t3('У маленьких углов тангенс, синус и сам угол почти одно и то же число.', 'For small angles the tangent, the sine and the angle itself are almost the same number.', 'Kichik burchaklarda tangens, sinus va burchakning o‘zi deyarli bir xil son.')),
+    B('one', 1, 'tan(3x)/x', t3('Тангенс на x', 'The tangent over x', 'Tangensning x ga nisbati'), t3('У маленьких углов тангенс, синус и сам угол почти одно и то же число.', 'For small angles the tangent, the sine and the angle itself are almost the same number.', 'Kichik burchaklarda tangens, sinus va burchakning o‘zi deyarli bir xil son.')),
     B('exp', 1, '(exp(5x)-1)/(2x)', t3('Экспонента минус единица', 'The exponential minus one', 'Eksponenta minus bir'), t3('Коэффициент из показателя спускается в числитель.', 'The coefficient from the exponent comes down to the numerator.', 'Darajadagi koeffitsiyent suratga tushadi.')),
     B('root', 2, '(sqrt(1+6x)-1)/sin(x)', t3('Корень без сопряжённого', 'A root without the conjugate', 'Qo‘shma ifodasiz ildiz'), t3('Замена даёт тот же ответ, что и умножение на сопряжённое, но в одну строку.', 'The replacement gives the same answer as the conjugate, but in one line.', 'Almashtirish qo‘shma ifodaga ko‘paytirish bilan bir xil javobni bir satrda beradi.')),
     B('two', 2, 'x*sin(4x)/(1-cos(2x))', t3('Второй порядок сверху и снизу', 'Second order on the top and on the bottom', 'Suratda ham, maxrajda ham ikkinchi tartib'), t3('Сначала посчитайте степени $x$, потом коэффициенты.', 'Count the powers of $x$ first and then the coefficients.', 'Avval $x$ darajalarini, keyin koeffitsiyentlarni hisoblang.')),
@@ -115,8 +115,10 @@
       const e = (100 * Math.abs(z - y)) / Math.abs(y);
       const E = K.tex(e, e < 1 ? 3 : 1) + R`\,\%`;
       const w = e < 1 ? ['Для предела этого достаточно: ошибка сама идёт к нулю.', 'This is enough for a limit: the error itself goes to zero.', 'Limit uchun shu yetarli: xatoning o‘zi nolga boradi.'] : ['Далеко от нуля замена грубая. Подведите $u$ ближе.', 'Far from zero the replacement is rough. Bring $u$ closer.', 'Noldan uzoqda almashtirish qo‘pol. $u$ ni yaqinlashtiring.'];
-      const v = `$${a} = ${K.tex(y, 5)}$`;
-      const u = `$${b} = ${K.tex(z, 5)}$`;
+      let k = 5; // знаков столько, чтобы разница была видна
+      while (k < 12 && K.tex(y, k) === K.tex(z, k)) k++;
+      const v = `$${a} = ${K.tex(y, k)}$`;
+      const u = `$${b} = ${K.tex(z, k)}$`;
       return [`При $u = ${K.tex(P.u, 2)}$: ${v}, а ${u}. Ошибка замены — $${E}$. ${w[0]}`, `At $u = ${K.tex(P.u, 2)}$: ${v}, and ${u}. The replacement is off by $${E}$. ${w[1]}`, `$u = ${K.tex(P.u, 2)}$ da: ${v}, ${u}. Almashtirish xatosi — $${E}$. ${w[2]}`];
     },
   };

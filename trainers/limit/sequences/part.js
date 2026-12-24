@@ -55,7 +55,7 @@
     },
     {
       id: 'n', n: ['С какого номера достаточно близко', 'From which number on it is close enough', 'Qaysi raqamdan boshlab yetarlicha yaqin'],
-      r: [R`Запишите $|a_n - L| < \varepsilon$ и решите относительно $n$. Неравенство строгое: если получилось $n > 50$, первый подходящий номер — $51$.`, R`Write $|a_n - L| < \varepsilon$ and solve it for $n$. The inequality is strict: if it gives $n > 50$, the first suitable number is $51$.`, R`$|a_n - L| < \varepsilon$ ni yozing va $n$ ga nisbatan yeching. Tengsizlik qat’iy: $n > 50$ chiqsa, birinchi yaroqli raqam — $51$.`],
+      r: [R`Запишите $|a_n - L| < \varepsilon$ и решите относительно $n$. Неравенство строгое: если получилось $n > 50$, первый подходящий номер равен $51$.`, R`Write $|a_n - L| < \varepsilon$ and solve it for $n$. The inequality is strict: if it gives $n > 50$, the first suitable number is $51$.`, R`$|a_n - L| < \varepsilon$ ni yozing va $n$ ga nisbatan yeching. Tengsizlik qat’iy: $n > 50$ chiqsa, birinchi yaroqli raqam $51$ bo‘ladi.`],
       ask: [R`Найдите наименьший номер $N$, с которого все члены ближе к пределу, чем $\varepsilon$.`, R`Find the smallest number $N$ from which on all the terms are closer to the limit than $\varepsilon$.`, R`Barcha hadlar limitga $\varepsilon$ dan yaqin bo‘ladigan eng kichik $N$ raqamni toping.`],
       gen(r, lv) {
         const [k, c] = [r.int(1, 6), r.nz(7)];

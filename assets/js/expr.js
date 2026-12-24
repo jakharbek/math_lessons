@@ -105,14 +105,19 @@
     return s.replace(/\\([a-zA-Z]+)/g, ' $1 ').replace(/\{/g, '(').replace(/\}/g, ')');
   }
 
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const VULGAR = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅙': '1/6', '⅛': '1/8' };
+  /** Надстрочные знаки → степень. Пробел после неё нужен: cos²5x — это cos²(5x), а не cos в степени 25. */
+  const supToPow = (m) => { const d = [...m].map((c) => (c === '⁻' ? '-' : c === '⁺' ? '' : SUP.indexOf(c))).join(''); return /^\d+$/.test(d) ? '^' + d + ' ' : '^(' + d + ') '; };
+
   function normalize(src) {
     return fromTeX(String(src || ''))
       .replace(/[−–—]/g, '-')
       .replace(/[·×∙⋅]/g, '*')
       .replace(/÷/g, '/')
       .replace(/\*\*/g, '^')
-      .replace(/²/g, '^2')
-      .replace(/³/g, '^3')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, supToPow)
+      .replace(/(\d?)([½⅓⅔¼¾⅕⅙⅛])/g, (m, d, c) => (d ? m : '(' + VULGAR[c] + ')'))
       .replace(/√/g, 'sqrt')
       .replace(/(\d),(\d)/g, '$1.$2') // десятичная запятая
       .replace(/\s+/g, ' ')

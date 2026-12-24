@@ -140,10 +140,10 @@
     }
     return { ok: false, error: { code: 'char' } };
   }
-  const NONE = /^(нет|не существует|none|no|dne|does not exist|yo[‘'’ʻ]?q|mavjud emas|∄)\.?$/i;
+  const NONE = /^(нет|не существует|не сущ|предела нет|нет предела|limit yo[‘'’ʻ]?q|no limit|none|no|dne|does not exist|yo[‘'’ʻ]?q|mavjud emas|∄)\.?$/i;
   /** Ввод предела: число, выражение, ±∞ или «нет». */
   function readLim(s) {
-    const t = inp(s).replace(/−/g, '-');
+    const t = inp(s).replace(/^=\s*/, '').replace(/−/g, '-').replace(/^(?:минус|minus)\s+/i, '-').replace(/^(?:плюс|plus)\s+/i, '+').replace(/^(\d+)\s*:\s*(\d+)$/, '$1/$2').replace(/^(ноль|нуль|zero|nol)$/i, '0');
     if (!t) return null;
     if (NONE.test(t)) return { kind: 'none' };
     const m = /^([+-]?)\s*(?:∞|inf(?:inity|ty)?|\\infty|oo|бесконечность|cheksiz(?:lik)?)$/i.exec(t);

@@ -45,7 +45,7 @@
         const U = lv === 1 ? [1] : [r.not(() => r.nz(5), -a, T[0]), 1];
         const [P, Q] = [mul([-a, 1], T), mul([-a, 1], U)];
         const v = val(T, a) / val(U, a);
-        return { tex: lim(q2(P, Q), a), v, steps: [`$${tx(q2(P, Q))} = \\dfrac{(${tx(poly([-a, 1]))})(${tx(poly(T))})}{${U.length > 1 ? `(${tx(poly([-a, 1]))})(${tx(poly(U))})` : tx(poly([-a, 1]))}}$`, CANCEL(tx(poly([-a, 1]))), `$x = ${a}: \\ ${U.length > 1 ? R`\dfrac{` + val(T, a) + '}{' + val(U, a) + '}' : val(T, a)}${U.length > 1 ? ' = ' + fr(v) : ''}$`], wrongs: [[0, 'zero'], [1, 'one']], chk: { f: q2(P, Q), a: String(a) } };
+        return { tex: lim(q2(P, Q), a), v, steps: [`$${tx(q2(P, Q))} = \\dfrac{(${tx(poly([-a, 1]))})(${tx(poly(T))})}{${U.length > 1 ? `(${tx(poly([-a, 1]))})(${tx(poly(U))})` : tx(poly([-a, 1]))}}$`, CANCEL(tx(poly([-a, 1]))), `$x = ${a}: \\ ${tx(U.length > 1 ? q2(T, U) : poly(T))} = ${U.length > 1 ? R`\dfrac{` + val(T, a) + '}{' + val(U, a) + '}' : val(T, a)}${U.length > 1 ? ' = ' + fr(v) : ''}$`], wrongs: [[0, 'zero'], [1, 'one']], chk: { f: q2(P, Q), a: String(a) } };
       },
     },
     {
@@ -78,7 +78,7 @@
         const f = `(sqrt(${poly([q * q, k])})-${q})/${m === 1 ? 'x' : `(${m}x)`}`;
         const v = k / (2 * q * m);
         const den = `${m === 1 ? '' : m}x`;
-        return { tex: lim(f, 0), v, steps: [`$${tx(f)} = \\dfrac{${kx(k)}}{${den}\\,(${tx(`sqrt(${poly([q * q, k])})+${q}`)})}$`, CANCEL('x'), `$x = 0: \\ \\dfrac{${k}}{${m === 1 ? '' : m + R` \cdot `}(${q} + ${q})} = ${fr(v)}$`], wrongs: [[0, 'zero'], [k / m, 'dropped'], [k / (q * m), 'half']], chk: { f, a: '0' } };
+        return { tex: lim(f, 0), v, steps: [`$${tx(f)} = \\dfrac{${kx(k)}}{${den}\\,(${tx(`sqrt(${poly([q * q, k])})+${q}`)})}$`, CANCEL('x'), `$x = 0: \\ \\dfrac{${k}}{${m === 1 ? `${q} + ${q}` : `${m} \\cdot (${q} + ${q})`}} = ${fr(v)}$`], wrongs: [[0, 'zero'], [k / m, 'dropped'], [k / (q * m), 'half']], chk: { f, a: '0' } };
       },
     },
     {
@@ -91,8 +91,9 @@
         const [T, U, g] = cube ? [[a * a, a, 1], lv === 1 ? [1] : [a, 1], [-a, 1]] : [[r.not(() => r.nz(4), -a), 1], [r.not(() => r.nz(4), -a), 1], [a * a, -2 * a, 1]];
         const [P, Q] = [mul(g, T), mul(g, U)];
         const v = val(T, a) / val(U, a);
-        const G = cube ? `(${tx(poly([-a, 1]))})` : `(${tx(poly([-a, 1]))})^2`;
-        return { tex: lim(q2(P, Q), a), v, steps: [`$${tx(q2(P, Q))} = \\dfrac{${G}(${tx(poly(T))})}{${G}${U.length > 1 ? `(${tx(poly(U))})` : ''}}$`, `$${U.length > 1 ? tx(q2(T, U)) : tx(poly(T))} \\to ${fr(v)} \\quad (x \\to ${a})$`], wrongs: [[0, 'zero'], [1, 'one']], chk: { f: q2(P, Q), a: String(a) } };
+        const g1 = tx(poly([-a, 1]));
+        const G = cube ? `(${g1})` : `(${g1})^2`;
+        return { tex: lim(q2(P, Q), a), v, steps: [`$${tx(q2(P, Q))} = \\dfrac{${G}(${tx(poly(T))})}{${U.length > 1 ? `${G}(${tx(poly(U))})` : g1}}$`, `$${U.length > 1 ? tx(q2(T, U)) : tx(poly(T))} \\to ${fr(v)} \\quad (x \\to ${a})$`], wrongs: [[0, 'zero'], [1, 'one']], chk: { f: q2(P, Q), a: String(a) } };
       },
     },
   ];
