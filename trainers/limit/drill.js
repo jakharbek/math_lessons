@@ -5,9 +5,11 @@
  * Данные приёма — trainers/limit/<slug>/part.js: MC.limitPartData = {kind, skills, scene, bank}.
  *   skill = {id, n, r, ask, gen(r, lv)} — название, правило, вопрос (на трёх языках) и генератор; lv растёт с серией верных ответов;
  *   gen → {tex, ask?, type, v | src | opts + i, steps, wrongs, chk, table?}:
+ *     tex — строка или [ru, en, uz], если запись зависит от языка;
  *     type 'lim' — число, ±∞ или «нет» (v — число или 'inf' | '-inf' | 'none'); 'num' — только число;
  *     'expr' — выражение (src, vars, range); 'pick' — выбор (opts, i — номер верного);
- *     steps — строки решения: '$…$' или [ru, en, uz]; wrongs — [[ответ, причина из WHY]]; chk — {f, a}: предел для сверки в тестах.
+ *     pic(W, lang) — рисунок к вопросу (id — чтобы одинаковые не шли подряд);
+ *     steps — строки решения: '$…$' или [ru, en, uz]; wrongs — [[ответ, причина из WHY или своя строка на трёх языках]]; chk — {f, a}: предел для сверки в тестах.
  *   scene = {init, segs, sliders, draw(P, W, K) → svg, say(P, K) → [ru, en, uz], legend} — рисунок с ползунками.
  * TeX пишется с десятичной точкой и \tan: loc(tex, lang) даёт запись языка. Случайные числа — Mulberry32 (rnd(seed)).
  * Навык освоен после GOAL верных ответов подряд; опечатка серию не сбивает. «Вперемешку» — все навыки приёма без названий.
@@ -137,6 +139,8 @@
     const m = /^[-+−]?(\d*)[.,](\d+)$/.exec(s.replace(/\s/g, ''));
     return !!m && (m[1] + m[2]).replace(/^0+/, '').length === 2 && Math.abs(v - Number(s.replace(/\s/g, '').replace(',', '.').replace('−', '-'))) <= 0.5000001 * 10 ** -m[2].length;
   }
+  /** Причина ошибки: код из WHY или готовая строка на трёх языках. */
+  const whyT = (w, lang) => pick(Array.isArray(w) ? w : WHY[w], lang);
   /** {ok} | {parse: сообщение} | {ok: false, why} — опечатка отделена от ошибки. */
   function check(q, input, lang) {
     if (q.type === 'pick') return { ok: Number(input) === q.i, why: q.why ? pick(q.why, lang) : null };
@@ -149,7 +153,7 @@
       const same = (src) => { const w = X.compile(src, vars); return E.sameFn((p) => c.eval(p), (p) => w.eval(p), vars, q.range || [0.2, 3]); };
       if (same(q.src)) return { ok: true };
       const w = q.wrongs.find(([v]) => same(v));
-      return { ok: false, why: w ? pick(WHY[w[1]], lang) : same('-(' + q.src + ')') ? pick(WHY.sign, lang) : null };
+      return { ok: false, why: w ? whyT(w[1], lang) : same('-(' + q.src + ')') ? pick(WHY.sign, lang) : null };
     }
     const z = E.readLim(s);
     if (!z) return { parse: pick(PARSE.parse, lang) };
@@ -162,7 +166,7 @@
     let why = w ? w[1] : null;
     if (!why && z.kind === 'num' && t.kind === 'num' && t.v) why = Math.abs(z.v + t.v) < 1e-9 ? 'sign' : Math.abs(z.v * t.v - 1) < 1e-9 && q.type === 'lim' ? 'flip' : Math.abs(z.v / t.v - 2) < 1e-9 || Math.abs(z.v / t.v - 0.5) < 1e-9 ? 'half' : null;
     if (!why && (z.kind === 'inf' || z.kind === '-inf') && (t.kind === 'inf' || t.kind === '-inf')) why = 'noinf';
-    return { ok: false, why: why ? pick(WHY[why], lang) : null };
+    return { ok: false, why: why ? whyT(why, lang) : null };
   }
 
   /* ------------------------------------ прогресс ------------------------------------ */
@@ -204,10 +208,10 @@
   /* ------------------------------------ интерфейс навыков ------------------------------------ */
   function mount(host, data, lang) {
     const H = MC.h;
-    const t = (k) => T[k][ix(lang)];
+    const t = (k) => ((data.t && data.t[k]) || T[k])[ix(lang)]; // у страницы могут быть свои слова
     const rich = (s) => MC.fig.rich(tidy(loc(s, lang)));
     const seedNew = () => Math.floor(Math.random() * 4294967296);
-    const items = data.skills.concat({ id: 'mix', n: T.mix, r: T.mixR, mix: true });
+    const items = data.skills.concat({ id: 'mix', n: T.mix, r: (data.t && data.t.mixR) || T.mixR, mix: true });
     const idOf = (s) => data.kind + '.' + s.id;
     const goalOf = (s) => (s.mix ? MIXGOAL : GOAL);
     const open = MC.storage.get('limit-skill-open', {}) || {};
@@ -236,13 +240,14 @@
         const seed = seedNew();
         const sk = cur.mix ? data.skills[seed % data.skills.length] : cur;
         const Q = question(sk, seed, cur.mix ? 2 + (seed % 2) : lv);
-        const key = sk.id + JSON.stringify([Q.tex, Q.ask, Q.v, Q.table]);
+        const key = sk.id + JSON.stringify([Q.tex, Q.ask, Q.v, Q.table, Q.id]);
         q = { sk, Q, lv, state: 'ask', first: true, val: '' };
         if (key !== last) { last = key; return; }
       }
     }
     const stepsEl = (Q) => H('div', { class: 'lp-steps' }, H('ol', null, Q.steps.filter((s) => loc(s, lang) !== right(Q, lang)).map((s) => H('li', null, H('div', null, rich(s))))), H('p', { class: 'lp-ans' }, H('b', null, t('ans') + ': '), rich(right(Q, lang))));
-    const askEl = (sk, Q) => [H('p', { class: 'lp-ask' }, rich(Q.ask || sk.ask)), Q.tex ? H('div', { class: 'lp-tex' }, chunks(Q.tex).map((c) => MC.math.tex(locTex(c, lang), true))) : null, Q.table ? tableEl(Q.table) : null];
+    const askEl = (sk, Q) => [H('p', { class: 'lp-ask' }, rich(Q.ask || sk.ask)), Q.tex ? H('div', { class: 'lp-tex' }, chunks(pick(Q.tex, lang)).map((c) => MC.math.tex(locTex(c, lang), true))) : null, Q.table ? tableEl(Q.table) : null, Q.pic ? picEl(Q) : null];
+    const picEl = (Q) => { const e = H('div', { class: 'ls-stage lm-fig lp-pic' }); const put = () => e.replaceChildren(Q.pic(Math.min(640, e.clientWidth || body.clientWidth - 24 || 320), lang)); put(); if (root.requestAnimationFrame) root.requestAnimationFrame(put); return e; };
     const tableEl = (rows) => H('div', { class: 'table-wrap' }, H('table', { class: 'data lp-tab' }, H('tbody', null, rows.map((r) => H('tr', null, r.map((c, i) => H(i ? 'td' : 'th', null, rich('$' + c + '$'))))))));
     function example(sk) {
       let seed = 7;
@@ -265,7 +270,7 @@
       const entry = H('div', { class: 'lp-in' });
       let inp = null;
       const opts = [];
-      const askTutor = () => MC.assistant.ask(t('quote')(pick(sk.n, lang), loc(Q.ask || sk.ask, lang) + (Q.tex ? ' $' + locTex(Q.tex, lang) + '$' : ''), Q.type === 'pick' ? '' : q.val));
+      const askTutor = () => MC.assistant.ask(t('quote')(pick(sk.n, lang), loc(Q.ask || sk.ask, lang) + (Q.tex ? ' $' + locTex(pick(Q.tex, lang), lang) + '$' : ''), Q.type === 'pick' ? '' : q.val));
       const say = (cls, ...ch) => { fb.className = 'lp-fb tr-msg ' + cls; fb.replaceChildren(...ch.filter(Boolean)); };
       function buttons() {
         const B = (k, o, fn) => MC.ui.button(t(k), Object.assign({ small: true, onclick: fn }, o));
@@ -349,11 +354,11 @@
   /* ------------------------------------ рисунок приёма ------------------------------------ */
   function kitOf(lang) {
     const C = MC.limitChart;
-    const nf = (v) => MC.limitViews.nf(v, lang, 4);
+    const nf = (v) => (MC.limitViews ? MC.limitViews.nf(v, lang, 4) : K.txt(v, lang, 4));
     return { lang, C, nf, tex: (v, d) => K.tex(v, lang, d), txt: (v, d) => K.txt(v, lang, d), S, E };
   }
-  function mountScene(host, sc, lang) {
-    const U = K.ui(lang, 'limit-scene:' + partData().kind, sc.init);
+  function mountScene(host, sc, lang, store) {
+    const U = K.ui(lang, store || 'limit-scene:' + partData().kind, sc.init);
     const { H, pref: P, rich, seg, slide, concl } = U;
     const Kt = kitOf(lang);
     const out = H('div', { 'aria-live': 'polite' });
@@ -394,5 +399,5 @@
     if (D && b && !b.childNodes.length) mountScene(b, D.scene, lang);
   }
   if (doc && MC.bus) MC.bus.on('pageready', autoMount);
-  MC.limitDrill = { chunks, GOAL, MIXGOAL, SIZE, WHY, T, loc, locTex, tx, poly, mul, kx, sg, par, lim, fr, ptex, rnd, question, right, check, tidy, levelOf, mark, recOf, doneOf, kitOf, mount };
+  MC.limitDrill = { chunks, GOAL, MIXGOAL, SIZE, WHY, T, loc, locTex, tx, poly, mul, kx, sg, par, lim, fr, ptex, rnd, question, right, check, tidy, levelOf, mark, recOf, doneOf, kitOf, mount, mountScene };
 })(typeof window !== 'undefined' ? window : globalThis);

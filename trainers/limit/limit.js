@@ -940,6 +940,48 @@
     const x = M.v === 'n' ? 100 : M.pt.inf ? Math.sign(M.pt.v) * 100 : +(M.pt.v + (M.pt.side || 1) * 0.01).toFixed(6);
     return { lhs: M.v === 'n' ? 'a_n' : 'f(x)', expr: src(M.f), vars: [M.v], point: { [M.v]: x } };
   }
+  /* ------------------------------------ выражение по действиям ------------------------------------ */
+  const isNumA = (n) => !!n && (n.t === 'num' || (n.t === 'paren' && isNumA(n.a)) || (n.t === 'neg' && n.a.t === 'num'));
+  const val = (n) => X.evaluate(n, {});
+  const numLeaf = (v) => { const r = +v.toPrecision(8); return r < 0 ? { t: 'paren', a: { t: 'neg', a: { t: 'num', v: -r } } } : { t: 'num', v: r }; };
+  /** Лишние скобки: вокруг неотрицательного числа и вложенные. */
+  function bare(n) {
+    if (!n || typeof n !== 'object') return n;
+    const o = Object.assign({}, n);
+    ['a', 'b'].forEach((k) => { if (n[k]) o[k] = bare(n[k]); });
+    if (o.t === 'paren' && (o.a.t === 'paren' || o.a.t === 'num')) return o.a;
+    return o;
+  }
+  /** Посчитать за один ход все действия, у которых аргументы — уже числа. */
+  function once(n) {
+    if (!n || isNumA(n) || n.t === 'var') return n;
+    if (n.t === 'const') return n;
+    const kids = ['a', 'b'].filter((k) => n[k]);
+    if (kids.length && kids.every((k) => isNumA(n[k]) || n[k].t === 'const')) { const v = val(n); return Number.isFinite(v) && n.t !== 'paren' ? numLeaf(v) : n; }
+    const o = Object.assign({}, n);
+    kids.forEach((k) => { o[k] = once(n[k]); });
+    return o;
+  }
+  function evalSteps(ast, lang, max = 6) {
+    let cur = bare(ast);
+    const val = (n) => { const v = X.evaluate(n, {}); return Number.isFinite(v) ? v : 0; };
+    const out = [X.toTeX(cur, DEC(lang))];
+    const vals = [val(cur)];
+    for (let i = 0; i < 12 && !isNumA(cur); i++) {
+      const nx = bare(once(cur));
+      const t = X.toTeX(nx, DEC(lang));
+      if (t !== out[out.length - 1]) { out.push(t); vals.push(val(nx)); } else if (nx === cur || JSON.stringify(nx) === JSON.stringify(cur)) break;
+      cur = nx;
+    }
+    const list0 = out.map((t) => t.replace(/^\\left\((-?[\d.{},]+)\\right\)$/, '$1'));
+    const keep = list0.map((_, i) => i).filter((i) => list0.length <= max || i < max - 1 || i === list0.length - 1);
+    const list = keep.map((i) => list0[i]);
+    // где число округлено — «≈»
+    list.rel = keep.map((i, j) => (j && Math.abs(vals[i] - vals[keep[j - 1]]) > 1e-10 * Math.max(1e-3, Math.abs(vals[0])) ? '\\approx ' : '= '));
+    return list;
+  }
+  const chain = (ast, lang) => { const q = evalSteps(ast, lang); return q.length > 1 ? q.slice(1).map((t, i) => (i ? '' : q[0] + ' ') + q.rel[i + 1] + t) : []; };
+
   const T = () => MC.limitTexts;
   const dataOf = (p) => MC.limitTrainer._pure.data(p);
   MC.nnArch = MC.nnArch || {};
@@ -950,5 +992,5 @@
       summary: (p, lang, KIT) => T().summary(p, lang, KIT), sheet: (p, lang) => MC.limitSheet.sheet(p, lang),
     };
   });
-  MC.limit = { KINDS, LIM, FIELDS, VARS, HS, FORML, FORMT, TYPES, TYPEL, dataOf, limTex, limTxt, readLim, dec, close, sameFn, comp, src, ev, limArrow, monoAst, polyOf, ratOf, pMul, pAst, reduce, planSeq, planEps, planPath, planSides, planSq, li, LG, evalAt: (M, x) => (M.fn ? M.fn(x) : ev(M.f, { [M.v]: x })) };
+  MC.limit = { kit, evalSteps, chain, KINDS, LIM, FIELDS, VARS, HS, FORML, FORMT, TYPES, TYPEL, dataOf, limTex, limTxt, readLim, dec, close, sameFn, comp, src, ev, limArrow, monoAst, polyOf, ratOf, pMul, pAst, reduce, planSeq, planEps, planPath, planSides, planSq, li, LG, evalAt: (M, x) => (M.fn ? M.fn(x) : ev(M.f, { [M.v]: x })) };
 })(typeof window !== 'undefined' ? window : globalThis);
