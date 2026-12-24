@@ -1632,14 +1632,25 @@
       });
       inp._gd = { p, step, f, mode: m };
       inputs[f.key] = inp;
-      const open = done || !MC.calc || f.type === 'text' ? null : H('button', { type: 'button', class: 'tr-calc-open', title: T.calcOpen, 'aria-label': T.calcOpen, tabindex: '-1' }, icon('calc'));
+      const open = done || !MC.calc || (f.type === 'text' && !f.vars) ? null : H('button', { type: 'button', class: 'tr-calc-open', title: T.calcOpen, 'aria-label': T.calcOpen, tabindex: '-1' }, icon('calc'));
       if (open) {
         open.addEventListener('mousedown', (e) => e.preventDefault());
         open.addEventListener('click', () => openCalc(inp));
       }
+      // готовые ответы, которых нет на клавиатуре: ∞, −∞, «нет»
+      const chips = done || !f.chips ? null : H('span', { class: 'gd-chips' }, f.chips.map(([lab, text]) => {
+        const b = H('button', { type: 'button', class: 'gd-chip' }, lab);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => {
+          inp.value = text;
+          inp.dispatchEvent(new root.Event('input', { bubbles: true }));
+          inp.focus({ preventScroll: true });
+        });
+        return b;
+      }));
       if (!done && st.fs && st.fs[f.key]) inp.classList.add('peek');
       const tools = exam ? null : fieldTools(p, step, f, status, m, msg, inp);
-      grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' || f.type === 'text' ? ' expr' : '') + (f.type === 'text' ? ' text' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), prevw), msg));
+      grid.append(H('div', { class: 'gd-f' + (f.type === 'expr' || f.type === 'text' ? ' expr' : '') + (f.type === 'text' ? ' text' : '') }, H('span', { class: 'gd-lhs' }, tools, H('label', { class: 'gd-lhs-t', for: 'gd-in-' + f.key }, texNode(f.lhs), H('span', { class: 'gd-eq' }, f.rel || '='))), H('span', { class: 'gd-inw' }, H('span', { class: 'tr-fwrap' }, inp, open), chips, prevw), msg));
     }
     if (ctxBar) li.append(ctxBar.el);
     li.append(grid);
@@ -1876,15 +1887,16 @@
   function openCalc(inp) {
     if (!MC.calc || !inp || !inp._gd || inp.readOnly) return;
     const { p, step, f, mode: m } = inp._gd;
-    if (f.type === 'text') return; // токены — не формула
+    if (f.type === 'text' && !f.vars) return; // токены — не формула
     const i = store.problems.indexOf(p);
     const s = G.statement(p, lang);
     const point = {};
     const names = {};
     let vars;
     let ctx = [];
-    ctx = G.context(p, step.key, f.key, p.st.in, m);
-    vars = [];
+    if (f.type !== 'text') ctx = G.context(p, step.key, f.key, p.st.in, m);
+    else vars = f.vars.slice(); // формула ученика: её буквы, без чисел
+    vars = vars || [];
     ctx.forEach((e) => {
       vars.push(e.name);
       names[e.name] = e.tex;
@@ -1901,7 +1913,7 @@
       vars,
       names,
       point,
-      lhs: f.lhs + ' =',
+      lhs: f.lhs + ' ' + (f.rel || '='),
       label: T.calcLabel(step.title),
       lang,
       decimal: DEC,

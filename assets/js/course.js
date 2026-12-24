@@ -2073,6 +2073,15 @@
         uz: 'Loss qayerga o‘sadi: minusga ham, plyusga ham, va nega qadam baribir pastga boradi. MSE, MAE, Huber, BCE, focal, kross-entropiya, KL, Dice va triplet — gradiyentlari bilan qo‘lda. Tortish mumkin bo‘lgan nuqtali egri chiziq, 3D sirt, to‘liq ochib berish, «Nimani nima bo‘yicha», «Agar… bo‘lsa» va olti tajribali laboratoriya.',
       },
     },
+    {
+      id: 'limit', folder: 'limit', lesson: '2.1', also: ['2.2'], mark: '→',
+      title: { ru: 'Тренажёр: предел', en: 'Practice: limits', uz: 'Mashq: limit' },
+      summary: {
+        ru: 'Куда идёт функция, когда аргумент подходит к точке, и как это посчитать руками: неопределённости, две стороны и разрывы, бесконечность, замечательные пределы, число e, правило Лопиталя, ε и δ, последовательности, производная как предел, два пути на плоскости. График с микроскопом, полная расшифровка, «Что если» и разбор любого вашего предела.',
+        en: 'Where a function goes when the argument approaches a point, and how to compute it by hand: indeterminate forms, two sides and discontinuities, infinity, remarkable limits, the number e, L’Hôpital’s rule, ε and δ, sequences, the derivative as a limit, two paths on a plane. A graph with a microscope, the full decoding, “What if” and an analysis of any limit of yours.',
+        uz: 'Argument nuqtaga yaqinlashganda funksiya qayerga boradi va buni qo‘lda qanday hisoblash mumkin: aniqmasliklar, ikki tomon va uzilishlar, cheksizlik, ajoyib limitlar, e soni, Lopital qoidasi, ε va δ, ketma-ketliklar, hosila limit sifatida, tekislikda ikki yo‘l. Mikroskopli grafik, to‘liq ochib berish, «Agar… bo‘lsa» va istalgan limitingiz tahlili.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

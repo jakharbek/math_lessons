@@ -2536,7 +2536,7 @@ html.mc-calc-open { overflow: hidden; }
 /* ================= тренажёр «Нейронная сеть» (trainers/neural-net): рисунок сети, полная расшифровка, своя сеть ================= */
 @media (min-width: 1240px) {
   html[data-trainer="neural-net"] main.trainer > #solve,
-  html[data-trainer="transformer"] main.trainer > #solve, html[data-trainer="tokenizer"] main.trainer > #solve, html[data-trainer="embedder"] main.trainer > #solve, html[data-trainer="loss"] main.trainer > :is(#solve, #growth, #loss-test), html[data-trainer="rnn"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
+  html[data-trainer="transformer"] main.trainer > #solve, html[data-trainer="tokenizer"] main.trainer > #solve, html[data-trainer="embedder"] main.trainer > #solve, html[data-trainer="loss"] main.trainer > :is(#solve, #growth, #loss-test), html[data-trainer="limit"] main.trainer > :is(#solve, #limit-test), html[data-trainer="rnn"] main.trainer > #solve { width: min(1320px, calc(100vw - 64px)); align-self: center; }
 }
 .nn-fig { margin: 0; }
 .nn-fig-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -4191,6 +4191,95 @@ main.lesson .ls-zero p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; col
 #ls-solve .gd-steps:not(.rows) .gd-fields:not(.choices) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
 #ls-solve .gd-steps:not(.rows) .gd-fields.longs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
 .ls-3d-in > .ls-stage { width: 100%; max-width: 760px; margin: 0 auto; }
+
+/* ---------- Тренажёр «Предел» (trainers/limit): график с двумя сторонами, окно и полоса, таблица значений, «Что если», лаборатория ---------- */
+.gd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gd-chip { min-width: 34px; height: 28px; padding: 0 9px; border: 1px solid var(--line2); border-radius: 4px; background: transparent; color: var(--fg2); font-size: 14px; }
+.gd-chip:hover { border-color: var(--fg4); color: var(--fg); }
+.lm-plane, .lm-fig { --lm-l: var(--accent); --lm-r: var(--warm); --lm-m: var(--fg); --lm-t: var(--teal); }
+.lm-plane { overflow: visible; }
+.lm-plane.drag { cursor: ew-resize; touch-action: pan-y; }
+.lm-plane .lm-by { fill: var(--teal); opacity: .13; }
+.lm-plane .lm-bx { fill: var(--accent); opacity: .1; }
+.lm-plane .lm-bx.max { fill: var(--fg); opacity: .05; }
+.lm-plane .lm-hl, .lm-plane .lm-vl { stroke: var(--fg4); stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; }
+.lm-plane .lm-hl.lim { stroke: var(--teal); stroke-width: 1.6; }
+.lm-plane .lm-vl.win { stroke: var(--accent); }
+.lm-plane .curve.c-l { stroke: var(--lm-l); }
+.lm-plane .curve.c-r { stroke: var(--lm-r); }
+.lm-plane .curve.c-m, .lm-plane .curve.k0 { stroke: var(--lm-m); }
+.lm-plane .curve.c-b, .lm-plane .curve.c-e { stroke: var(--teal); }
+.lm-plane .curve.c-t { stroke: var(--teal); }
+.lm-plane .curve.c-s { stroke: var(--warm); }
+.lm-plane .curve.k1 { stroke: var(--accent); }
+.lm-plane .curve.k2 { stroke: var(--warm); }
+.lm-plane .curve.thin { stroke-width: 1.3; }
+.lm-plane .curve.dash { stroke-dasharray: 6 5; }
+.lm-plane .lm-dot { fill: var(--c, var(--fg)); stroke: var(--card); stroke-width: 1.4; }
+.lm-plane .lm-dot.l, .lm-plane .lm-dot.k1 { --c: var(--accent); }
+.lm-plane .lm-dot.r, .lm-plane .lm-dot.k2 { --c: var(--warm); }
+.lm-plane .lm-dot.lim { --c: var(--teal); }
+.lm-plane .lm-dot.open { fill: var(--card); stroke: var(--c, var(--fg)); stroke-width: 2; }
+.lm-map rect { stroke: none; }
+.lm-plane .lm-out { fill: var(--err); }
+.lm-plane text { fill: var(--fg3); font-size: 12.5px; }
+.lm-plane text.lb { fill: var(--fg2); font-size: 13.5px; }
+.lm-plane text.nm { font-family: var(--math); font-style: italic; font-size: 15px; }
+.lm-plane .hp { fill: var(--warm); }
+.lm-plane .hn { fill: var(--accent); }
+.lm-fig { min-width: 0; }
+.lm-fig > svg { display: block; margin: 0 auto; max-width: 100%; }
+main.lesson .lm-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; font-size: 13.5px; line-height: 1.4; color: var(--fg2); }
+.lm-leg > span { display: inline-flex; align-items: center; gap: 7px; }
+.lm-leg i { flex: none; width: 18px; height: 0; border-top: 3px solid var(--k, var(--fg)); }
+.lm-leg i:is(.l, .k1) { --k: var(--accent); }
+.lm-leg i:is(.r, .k2, .s) { --k: var(--warm); }
+.lm-leg i:is(.lim, .b, .e, .t) { --k: var(--teal); }
+.lm-leg i:is(.lim, .e, .m0) { border-top-style: dashed; border-top-width: 2px; }
+.lm-leg i.v { width: 9px; height: 9px; border: 2px solid var(--fg); border-radius: 50%; }
+.lm-leg i:is(.eps, .win, .hp, .hn) { height: 12px; border: 0; border-radius: 2px; background: var(--k); opacity: .35; }
+.lm-leg i.eps { --k: var(--teal); }
+.lm-leg i:is(.win, .hn) { --k: var(--accent); }
+.lm-leg i.hp { --k: var(--warm); }
+main.lesson .lm-live, main.lesson .lm-cap { margin: 8px 0; font-size: 14px; line-height: 1.55; color: var(--fg2); }
+main.lesson .lm-live { min-height: 3.1em; color: var(--fg); }
+main.lesson table.lm-tab { width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+main.lesson .lm-tab :is(th, td) { padding: 6px 10px; text-align: right; white-space: nowrap; }
+.lm-tab th.l, .lm-tab th.k1 { color: var(--accent); }
+.lm-tab th.r, .lm-tab th.k2 { color: var(--warm); }
+.lm-tab td b { font-weight: 600; color: var(--teal); }
+.lm-tab td.q { color: var(--fg4); }
+.lm-tab td.ok { color: var(--ok); }
+.lm-tab td.no { color: var(--err); }
+.lm-slide { flex: 1 1 100%; min-width: 0; margin: 4px 0; }
+.lm-slide .ctl { width: 100%; }
+.lm-slide .ctl output { display: none; }
+.lm-slide .ctl input { flex: 1 1 120px; min-width: 90px; max-width: 320px; }
+.lm-slide .ctl > span:first-child { white-space: normal; }
+/* «Что если» и разбор любого предела */
+.lm-src { display: grid; gap: 6px; margin: 10px 0 14px; }
+.lm-src-r { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-family: var(--mono); font-size: 15px; }
+.lm-n { min-width: 26px; padding: 2px 6px; border: 1px solid var(--line2); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; }
+.lm-n:hover { border-color: var(--accent); }
+.lm-n[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.lm-res { margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.lm-res .katex-display { margin: 8px 0; }
+main.lesson .lm-say { margin: 0 0 10px; padding: 0; font-size: 15px; line-height: 1.6; }
+main.lesson .lm-say li { margin: 4px 0; }
+.lm-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+.lm-calc-in { align-items: end; }
+.lm-calc-in > .ctl { min-height: 40px; }
+.lm-calc-in output { display: none; }
+.lm-ex { align-items: center; margin: 12px 0; }
+.lm-calc { margin-top: 6px; }
+.lm-lab .ls-tab tr.hot td { color: var(--err); }
+.lm-lab .seg button .katex { font-size: 1em; }
+#lm-solve .gd-steps:not(.rows) .gd-fields:not(.choices) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+#lm-solve .gd-steps:not(.rows) .gd-fields.longs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+@media (max-width: 620px) {
+  main.lesson table.lm-tab { font-size: 13.5px; }
+  main.lesson .lm-tab :is(th, td) { padding: 6px 5px; }
+}
 
 /* ---------- Урок «Рост функции» (articles/growth …) и озвученная лекция (assets/js/voice.js) ---------- */
 .gp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
