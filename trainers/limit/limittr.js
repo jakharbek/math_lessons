@@ -102,14 +102,18 @@
       similar: () => 'Shu masaladagi usulga, lekin boshqa funksiya va sonli masala tuz: ', repair: (list) => 'Mashq masalalarda xatolar topdi:\n' + list + '\nShu masalalarni tuzat (qolganlarini o‘zgartirma) va barcha masalalarni o‘sha sxema bo‘yicha qaytadan yubor.',
     },
   };
+  // тренажёр одной составляющей (trainers/limit/<slug>/): свой формат, свой набор, в инструкции ИИ — только его строка
+  const part = MC.limitPart || null;
+  const kinds = part ? [part.kind] : MC.limit.KINDS;
+  const sys = (s) => (part ? s.split('\n').filter((l) => !l.startsWith('kind = ') || l.startsWith('kind = ' + part.kind + ' ')).join('\n') : s);
   const arch = {};
-  MC.limit.KINDS.forEach((k) => { arch[k] = MC.nnArch[k]; });
+  kinds.forEach((k) => { arch[k] = MC.nnArch[k]; });
 
   const pure = MC.bpTrainer.make({
-    id: 'limit', kinds: MC.limit.KINDS, arch, tables: X.tables, cats: X.CATS, schema: SCHEMA, system: { ru: SYSTEM.ru.s, en: SYSTEM.en.s, uz: SYSTEM.uz.s }, req: REQ,
-    defaultOrder: { level: 1, kinds: ['look', 'algebra', 'infty'], count: 3, wishes: '', custom: null },
-    bank: () => MC.limitBank || [],
-    shareTag: 'limit', relTol: 0, approx: true, backupFormat: 'mc-limit-trainer-backup',
+    id: part ? part.id : 'limit', kinds, arch, tables: X.tables, cats: X.CATS, schema: SCHEMA, system: { ru: sys(SYSTEM.ru.s), en: sys(SYSTEM.en.s), uz: sys(SYSTEM.uz.s) }, req: REQ,
+    defaultOrder: { level: 1, kinds: part ? kinds : ['look', 'algebra', 'infty'], count: 3, wishes: '', custom: null },
+    bank: () => (part ? (MC.limitBank || []).filter((p) => p.kind === part.kind).concat((MC.limitPartData && MC.limitPartData.bank) || []) : MC.limitBank || []),
+    shareTag: 'limit', relTol: 0, approx: true, backupFormat: 'mc-' + (part ? part.id : 'limit-trainer') + '-backup',
   });
   MC.limitTrainer = MC.limitTrainer || {};
   MC.limitTrainer._pure = pure;

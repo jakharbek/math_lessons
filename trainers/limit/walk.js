@@ -20,6 +20,7 @@
   const GIVEN = ['Условие', 'The statement', 'Shart'];
   const SOLVE = ['Решать эту задачу в тренажёре', 'Solve this problem in the trainer', 'Bu masalani trenajyorda yechish'];
   const PICK = ['Формат', 'Format', 'Format'];
+  const PICKP = ['Задача', 'Problem', 'Masala'];
 
   /** Вопросы: формат → основа ключа шага → [[вопрос, ответ] × …] на трёх языках. */
   const QA = {
@@ -132,18 +133,22 @@
     const lang = MC.lang || 'ru';
     const bank = G.bankProblems(lang);
     const box = MC.h('div', {});
-    let cur = (MC.storage.get('lm-walk', null) || {}).k;
-    if (!KEYS.some(([k]) => k === cur)) cur = KEYS[0][0];
+    // у тренажёра одной составляющей — все её задачи из общего набора, под своими названиями
+    const PART = MC.limitPart;
+    const keys = PART ? bank.filter((p) => (MC.limitBank || []).some((q) => q.key === p.key)).map((p) => [p.key, p.key, p.title]) : KEYS.map(([k, key]) => [k, key, SHORT[k][ix(lang)]]);
+    const store = PART ? PART.id + '-walk' : 'lm-walk';
+    let cur = (MC.storage.get(store, null) || {}).k;
+    if (!keys.some(([k]) => k === cur)) cur = keys[0][0];
     let w = null;
-    const seg = MC.h('div', { class: 'tr-seg tk-algs', role: 'radiogroup', 'aria-label': PICK[ix(lang)] }, KEYS.map(([k]) => {
-      const b = MC.h('button', { type: 'button', role: 'radio', 'data-k': k }, SHORT[k][ix(lang)]);
-      b.addEventListener('click', () => { cur = k; MC.storage.set('lm-walk', { k }); draw(); });
+    const seg = MC.h('div', { class: 'tr-seg tk-algs', role: 'radiogroup', 'aria-label': (PART ? PICKP : PICK)[ix(lang)] }, keys.map(([k, , name]) => {
+      const b = MC.h('button', { type: 'button', role: 'radio', 'data-k': k }, name);
+      b.addEventListener('click', () => { cur = k; MC.storage.set(store, { k }); draw(); });
       return b;
     }));
     function draw() {
       if (w && w.destroy) w.destroy();
       seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === cur)));
-      const p = bank.find((q) => q.key === KEYS.find(([k]) => k === cur)[1]);
+      const p = bank.find((q) => q.key === keys.find(([k]) => k === cur)[1]);
       w = WP.mount(p, { lang, G, solo: true, mode: 'guided', ask: MC.assistant && MC.assistant.ask ? (t) => MC.assistant.ask(t) : null });
       const b = MC.ui.button(SOLVE[ix(lang)], { small: true, icon: 'arrow' });
       b.addEventListener('click', () => { root.location.hash = 'share=' + G.encodeShare([p], 'train'); });

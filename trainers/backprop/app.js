@@ -771,7 +771,7 @@
     ui.orderCard = H('div', { class: 'tr-card gd-order' },
       ui.orderMini,
       row(T.lLevel, levels),
-      row(T.lKinds, kinds),
+      G.KINDS.length > 1 ? row(T.lKinds, kinds) : null, // тренажёру одного формата выбирать не из чего
       row(T.lCount, counts),
       row(T.lMode, modes, modeNote),
       ui.weak,
