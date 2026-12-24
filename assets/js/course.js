@@ -2082,6 +2082,15 @@
         uz: 'Argument nuqtaga yaqinlashganda funksiya qayerga boradi va buni qo‘lda qanday hisoblash mumkin: aniqmasliklar, ikki tomon va uzilishlar, cheksizlik, ajoyib limitlar, e soni, Lopital qoidasi, ε va δ, ketma-ketliklar, hosila limit sifatida, tekislikda ikki yo‘l. Mikroskopli grafik, to‘liq ochib berish, «Agar… bo‘lsa» va istalgan limitingiz tahlili.',
       },
     },
+    {
+      id: 'extremum', folder: 'extremum', lesson: '2.2', also: ['6.1', '6.3'], mark: '⌃',
+      title: { ru: 'Тренажёр: экстремумы', en: 'Practice: extrema', uz: 'Mashq: ekstremumlar' },
+      summary: {
+        ru: 'Максимум и минимум, локальные и глобальные: прочитать график, найти критические точки, разобраться с изломом и молчащей второй производной, сравнить значения на отрезке и луче, решить задачу на оптимизацию, отличить дно от седла и найти экстремум с условием. Навыки с бесконечными вопросами, карта и поверхность, «Что если» и разбор любой вашей функции.',
+        en: 'Maxima and minima, local and global: read a graph, find critical points, deal with a corner and a silent second derivative, compare values on a segment and a ray, solve an optimisation problem, tell a bottom from a saddle and find an extremum with a constraint. Skills with endless questions, a map and a surface, “What if” and an analysis of any function of yours.',
+        uz: 'Maksimum va minimum, lokal va global: grafikni o‘qish, kritik nuqtalarni topish, sinish va jim turgan ikkinchi hosila bilan ishlash, kesma va nurdagi qiymatlarni solishtirish, optimallashtirish masalasini yechish, tubni egardan farqlash va shartli ekstremumni topish. Tugamaydigan savolli ko‘nikmalar, xarita va sirt, «Agar… bo‘lsa» va istalgan funksiyangiz tahlili.',
+      },
+    },
     /* «Предел» по составляющим: у каждого приёма свой тренажёр (trainers/limit/<slug>/, AGENTS.md). parent — общий тренажёр:
      * на главной эти строки стоят под ним; part — формат задач, порядок — как в карте приёмов. */
     {

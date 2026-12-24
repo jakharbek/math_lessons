@@ -19,47 +19,7 @@
   const core = () => MC.limitTrainer._pure;
   const DEC = (l) => (l === 'en' ? '.' : ',');
 
-  /* ------------------------------------ выражение по действиям ------------------------------------ */
-  const isNum = (n) => !!n && (n.t === 'num' || (n.t === 'paren' && isNum(n.a)) || (n.t === 'neg' && n.a.t === 'num'));
-  const val = (n) => X.evaluate(n, {});
-  const leaf = (v) => { const r = +v.toPrecision(8); return r < 0 ? { t: 'paren', a: { t: 'neg', a: { t: 'num', v: -r } } } : { t: 'num', v: r }; };
-  /** Лишние скобки: вокруг неотрицательного числа и вложенные. */
-  function trim(n) {
-    if (!n || typeof n !== 'object') return n;
-    const o = Object.assign({}, n);
-    ['a', 'b'].forEach((k) => { if (n[k]) o[k] = trim(n[k]); });
-    if (o.t === 'paren' && (o.a.t === 'paren' || o.a.t === 'num')) return o.a;
-    return o;
-  }
-  /** Посчитать за один ход все действия, у которых аргументы — уже числа. */
-  function once(n) {
-    if (!n || isNum(n) || n.t === 'var') return n;
-    if (n.t === 'const') return n;
-    const kids = ['a', 'b'].filter((k) => n[k]);
-    if (kids.length && kids.every((k) => isNum(n[k]) || n[k].t === 'const')) { const v = val(n); return Number.isFinite(v) && n.t !== 'paren' ? leaf(v) : n; }
-    const o = Object.assign({}, n);
-    kids.forEach((k) => { o[k] = once(n[k]); });
-    return o;
-  }
-  function evalSteps(ast, lang, max = 6) {
-    let cur = trim(ast);
-    const val = (n) => { const v = X.evaluate(n, {}); return Number.isFinite(v) ? v : 0; };
-    const out = [X.toTeX(cur, DEC(lang))];
-    const vals = [val(cur)];
-    for (let i = 0; i < 12 && !isNum(cur); i++) {
-      const nx = trim(once(cur));
-      const t = X.toTeX(nx, DEC(lang));
-      if (t !== out[out.length - 1]) { out.push(t); vals.push(val(nx)); } else if (nx === cur || JSON.stringify(nx) === JSON.stringify(cur)) break;
-      cur = nx;
-    }
-    const bare = out.map((t) => t.replace(/^\\left\((-?[\d.{},]+)\\right\)$/, '$1'));
-    const keep = bare.map((_, i) => i).filter((i) => bare.length <= max || i < max - 1 || i === bare.length - 1);
-    const list = keep.map((i) => bare[i]);
-    // где число округлено — «≈»
-    list.rel = keep.map((i, j) => (j && Math.abs(vals[i] - vals[keep[j - 1]]) > 1e-10 * Math.max(1e-3, Math.abs(vals[0])) ? '\\approx ' : '= '));
-    return list;
-  }
-  const chain = (ast, lang) => { const q = evalSteps(ast, lang); return q.length > 1 ? q.slice(1).map((t, i) => (i ? '' : q[0] + ' ') + q.rel[i + 1] + t) : []; };
+  const { evalSteps, chain } = E; // выражение по действиям — общее с тренажёром «Экстремумы»
 
   /* ------------------------------------ названия блоков ------------------------------------ */
   const TITLE = {
