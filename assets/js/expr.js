@@ -411,6 +411,7 @@
   const numLike = (x) => x.t === 'num' || (x.t === 'neg' && numLike(x.a)) || (x.t === 'paren' && numLike(x.a));
   function toTeX(n, decimal = '.', o) {
     const T = (x) => toTeX(x, decimal, o);
+    const UP = (x) => T(x).replace(/\\dfrac/g, '\\frac'); // дробь в показателе — мелкая: крупная раздвигает строку
     const wrap = (x, need) => (need ? '\\left(' + T(x) + '\\right)' : T(x));
     switch (n.t) {
       case 'num': return decimal === ',' ? texNum(n).replace('.', '{,}') : texNum(n);
@@ -431,17 +432,17 @@
       case 'div': return '\\dfrac{' + T(n.a.t === 'paren' ? n.a.a : n.a) + '}{' + T(n.b.t === 'paren' ? n.b.a : n.b) + '}';
       case 'pow': {
         const b = n.b.t === 'paren' ? n.b.a : n.b;
-        if (n.a.t === 'const' && n.a.n === 'e') return 'e^{' + T(b) + '}';
-        if (n.a.t === 'fn' && TEX_FN[n.a.f] && !['log2'].includes(n.a.f)) return TEX_FN[n.a.f] + '^{' + T(b) + '}\\left(' + T(n.a.a) + '\\right)';
+        if (n.a.t === 'const' && n.a.n === 'e') return 'e^{' + UP(b) + '}';
+        if (n.a.t === 'fn' && TEX_FN[n.a.f] && !['log2'].includes(n.a.f)) return TEX_FN[n.a.f] + '^{' + UP(b) + '}\\left(' + T(n.a.a) + '\\right)';
         const base = n.a.t === 'paren' ? '\\left(' + T(n.a.a) + '\\right)' : wrap(n.a, PREC[n.a.t] <= 5 || n.a.t === 'fn');
-        return base + '^{' + T(b) + '}';
+        return base + '^{' + UP(b) + '}';
       }
       case 'fn': {
         const a = n.a.t === 'paren' ? n.a.a : n.a;
         if (n.f === 'sqrt') return '\\sqrt{' + T(a) + '}';
         if (n.f === 'cbrt') return '\\sqrt[3]{' + T(a) + '}';
         if (n.f === 'abs') return '\\left|' + T(a) + '\\right|';
-        if (n.f === 'exp') return 'e^{' + T(a) + '}';
+        if (n.f === 'exp') return 'e^{' + UP(a) + '}';
         return TEX_FN[n.f] + '\\left(' + T(a) + '\\right)';
       }
       default: return '';

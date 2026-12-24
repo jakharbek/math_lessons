@@ -845,6 +845,8 @@
             o.options.forEach((v) => (o.labels[v] = f.labels && f.labels[v] != null ? pickL(f.labels[v], lang) : f.role === 'verdict' ? L.verdicts[v] : f.role === 'cause' ? L.causes[v] : v));
           }
           if (f.type === 'text') Object.assign(o, { preview: f.preview, ph: f.ph });
+          // rel — знак между обозначением и ответом вместо «=» (∼); chips — кнопки готовых ответов (∞, «нет»); vars — буквы формулы
+          ['rel', 'chips', 'vars'].forEach((k) => { if (f[k] !== undefined) o[k] = f[k]; });
           return o;
         }),
       });
@@ -2643,24 +2645,27 @@
         const D = data(p);
         const q = D.byName[f.name];
         if (f.type === 'text') {
-          lines.push({ lhs: f.lhs, tex: '', sub: '', value: opts.onlyDone && !done ? null : q.show, key: f.key });
+          lines.push({ lhs: f.lhs, tex: '', sub: '', value: opts.onlyDone && !done ? null : q.show, key: f.key, rel: f.rel });
           continue;
         }
         const t = q ? texOfF(q, mode) : '';
         const sub = t && /\\max\(|\\min|\[\\,/.test(t) ? null : substTex(p, f, mode, lang, names);
-        lines.push({ lhs: f.lhs, tex: t && t !== f.lhs ? t : '', sub: sub && sub !== t ? sub : '', value: opts.onlyDone && !done ? null : ntex(f.value, lang, p.kind === 'gradcheck' ? 6 : 4), key: f.key });
+        lines.push({ lhs: f.lhs, tex: t && t !== f.lhs ? t : '', sub: sub && sub !== t ? sub : '', value: opts.onlyDone && !done ? null : ntex(f.value, lang, p.kind === 'gradcheck' ? 6 : 4), key: f.key, ap: !!CFG.approx && rounded(f.value) });
       }
       out.push({ key: s.key, n: k + 1, title: typeof s.title === 'function' ? s.title(S(lang)) : s.title || '', extra: !!s.extra, done, lines });
     });
     return out;
   }
+  /** Записанное число округлено — тогда перед ним «≈» (тренажёр с точными ответами включает это: CFG.approx). */
+  const rounded = (v) => Math.abs(Number(ntex(v, 'en', 4).replace('\\cdot 10^{', 'e').replace('}', '')) - v) > 1e-9 * Math.max(1, Math.abs(v));
   /** Одна строка решения в TeX: lhs = формула = подстановка = значение (повторы убраны). */
   function lineTex(l) {
     // подстановка из одного числа («(−2)») рядом со значением ничего не добавляет
     const bare = (x) => String(x || '').replace(/^\\left\((.*)\\right\)$/, '$1');
     const sub = l.sub && l.value !== null && bare(l.sub) === l.value ? '' : l.sub;
     const parts = [l.lhs, l.tex, sub, l.value].filter((x, i, a) => x !== null && x !== '' && a.indexOf(x) === i);
-    return parts.join(' = ');
+    if (l.ap && parts.length > 1 && parts[parts.length - 1] === l.value) return parts.slice(0, -1).join(' = ') + ' \\approx ' + l.value;
+    return l.rel && parts.length > 1 ? parts[0] + ' ' + l.rel + ' ' + parts.slice(1).join(' = ') : parts.join(' = ');
   }
 
   /* =================================================================================
