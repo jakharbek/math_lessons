@@ -259,7 +259,11 @@
   /* ------------------------------------ интерфейс ------------------------------------ */
   const live = [];
   function mount(host, lang) {
-    const U = K.ui(lang, 'limit-lab', { tab: 'calc', f: 'sin(3x)/x', a: '0', w: 0, g: 'hole', eps: 0.4, del: 0.8, p: 2, k: 0.1, sp: 2, c: 'cos', lane: 'xy', deg: 45, par: 1, u: 0.3, sq: 'gd', eta: 0.1, own: {} });
+    // у тренажёра одной составляющей — только её вкладки (parts.js), примеры — из её задач
+    const PART = MC.limitPart;
+    const names = PART ? PART.tabs : Object.keys(T.tabs);
+    const examples = PART && names.includes('calc') ? MC.limitTrainer._pure.bankProblems(lang).slice(0, 8).map((p) => { const c = calcOf(p); return [c.f, c.a]; }) : EXAMPLES;
+    const U = K.ui(lang, PART ? PART.id + '-lab' : 'limit-lab', { tab: names[0], f: examples[0][0], a: examples[0][1], w: 0, g: { squeeze: 'damp', sides: 'jump' }[PART && PART.kind] || 'hole', eps: 0.4, del: 0.8, p: 2, k: 0.1, sp: 2, c: PART && PART.kind === 'algebra' ? 'root' : 'cos', lane: 'xy', deg: 45, par: 1, u: 0.3, sq: 'gd', eta: 0.1, own: {} });
     const { H, pref: P, rich, btn, seg, slide, table, concl, t } = U;
     const C = MC.limitChart;
     const nf = (v) => MC.limitViews.nf(v, lang, 4);
@@ -296,7 +300,7 @@
         [inF, inA].forEach((i) => i.addEventListener('input', later));
         const put = (f, a) => { inF.value = P.f = f; inA.value = P.a = a; P.w = 0; sl.set(0); draw(); };
         if (sv) sv.hidden = true;
-        body.append(H('div', { class: 'ls-ctl row lm-calc-in' }, fld(inF, T.f), fld(inA, T.a), sl.el), H('div', { class: 'nn-custom-btns lm-ex' }, H('span', { class: 'tr-label' }, t(T.ex)), EXAMPLES.map(([f, a]) => { const c = MC.expr.compile(f, ['x', 'n']); return btn('$' + MC.expr.toTeX(c.ast, lang === 'en' ? '.' : ',').replace(/\\dfrac/g, '\\frac') + '$', () => put(f, a)); })), out);
+        body.append(H('div', { class: 'ls-ctl row lm-calc-in' }, fld(inF, T.f), fld(inA, T.a), sl.el), H('div', { class: 'nn-custom-btns lm-ex' }, H('span', { class: 'tr-label' }, t(T.ex)), examples.map(([f, a]) => { const c = MC.expr.compile(f, ['x', 'n']); return btn('$' + MC.expr.toTeX(c.ast, lang === 'en' ? '.' : ',').replace(/\\dfrac/g, '\\frac') + '$', () => put(f, a)); })), out);
         draw();
       },
       eps(body) {
@@ -410,11 +414,11 @@
         draw();
       },
     };
-    const T0 = U.tabs(Object.keys(T.tabs).map((k) => [k, t(T.tabs[k])]), t(T.tabsL), (k, body) => { body.append(H('p', { class: 'ls-lead' }, rich(t(T.lead[k])))); S0[k](body); });
+    const T0 = U.tabs(names.map((k) => [k, t(T.tabs[k])]), t(T.tabsL), (k, body) => { body.append(H('p', { class: 'ls-lead' }, rich(t(T.lead[k])))); S0[k](body); });
     host.replaceChildren(H('div', { class: 'rl ls-lab lm-lab' }, T0.bar, T0.body));
-    T0.go(P.tab);
+    T0.go(names.includes(P.tab) ? P.tab : names[0]);
     live.push({ open(p) {
-      const k = tabOf(p);
+      const k = names.includes(tabOf(p)) ? tabOf(p) : names[0];
       if (k === 'calc') { const c = calcOf(p); P.f = c.f; P.a = c.a; P.w = 0; }
       if (k === 'eps') { setOwn(k, p.eps); P.g = mine.eps ? 'own' : 'para'; P.eps = Math.max(0.01, Math.min(1.2, p.eps.eps)); P.del = 0.8; }
       if (k === 'path') { setOwn(k, p.path); if (mine.path) P.lane = 'own'; }

@@ -50,7 +50,7 @@
     hole: ['Само значение в точке не существует: на графике здесь дырка.', 'The value at the point does not exist: the graph has a hole here.', 'Nuqtaning o‘zida qiymat yo‘q: grafikda bu yerda teshik.'],
     cont: ['Предел равен значению в точке: функция здесь непрерывна.', 'The limit equals the value at the point: the function is continuous here.', 'Limit nuqtadagi qiymatga teng: funksiya bu yerda uzluksiz.'],
     asym: [(t) => 'На графике это горизонтальная асимптота $y = ' + t + '$.', (t) => 'On the graph this is the horizontal asymptote $y = ' + t + '$.', (t) => 'Grafikda bu gorizontal asimptota: $y = ' + t + '$.'],
-    how: ['Решить вручную:', 'Solve it by hand:', 'Qo‘lda yechish:'], noHow: ['Для ручного решения ни один формат не подошёл: можно только исследовать.', 'No format fits for solving by hand: you can only explore it.', 'Qo‘lda yechish uchun birorta format mos kelmadi: faqat tadqiq qilish mumkin.'],
+    how: ['Решить вручную:', 'Solve it by hand:', 'Qo‘lda yechish:'], other: ['Для ручного решения этой функции нужен другой приём. Все приёмы — в общем тренажёре «Предел».', 'Solving this function by hand needs another technique. All of them are in the general trainer “Limits”.', 'Bu funksiyani qo‘lda yechish uchun boshqa usul kerak. Barcha usullar umumiy «Limit» mashqida.'], noHow: ['Для ручного решения ни один формат не подошёл: можно только исследовать.', 'No format fits for solving by hand: you can only explore it.', 'Qo‘lda yechish uchun birorta format mos kelmadi: faqat tadqiq qilish mumkin.'],
     x: ['аргумент', 'argument', 'argument'], left: ['слева', 'on the left', 'chapdan'], right: ['справа', 'on the right', 'o‘ngdan'], fn: ['функция', 'the function', 'funksiya'], lim: ['предел', 'the limit', 'limit'], was: ['было', 'before', 'avval'], dash: ['нет', 'none', 'yo‘q'], alt: ['График функции', 'Graph of the function', 'Funksiya grafigi'],
   });
   const TX = (lang) => TXT[LG[ix(lang)]];
@@ -246,7 +246,7 @@
       say: H('div', { class: 'lm-say' }, z.say.map((t) => H('p', null, MC.fig.rich(t)))),
       pic: H('div', { class: 'lm-fig' }, H('p', { class: 'lm-leg' }, legend.map(([c, t]) => H('span', null, H('i', { class: c }), t))), chart(z, lang, o.width || 560, o)),
       table: tab,
-      how: !o.go ? null : H('p', { class: 'lm-how' }, z.kinds.length ? [H('span', { class: 'tr-label' }, T.how), ...z.kinds.map((k) => MC.ui.button(MC.limitTexts.KIND[LG[ix(lang)]][k], { small: true, icon: 'arrow', onclick: () => o.go(problemOf(k, z.src, z.a, lang)) }))] : H('span', { class: 'tr-note-small' }, T.noHow)),
+      how: !o.go ? null : H('p', { class: 'lm-how' }, z.kinds.length ? [H('span', { class: 'tr-label' }, T.how), ...z.kinds.map((k) => MC.ui.button(MC.limitTexts.KIND[LG[ix(lang)]][k], { small: true, icon: 'arrow', onclick: () => o.go(problemOf(k, z.src, z.a, lang)) }))] : MC.limitPart ? H('a', { class: 'link', href: '../index.html' }, T.other) : H('span', { class: 'tr-note-small' }, T.noHow)),
     };
   }
   MC.limitSolve = { analyse, leadTex, headTex, tableOf, chart, report, problemOf, TXT };

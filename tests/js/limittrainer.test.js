@@ -430,7 +430,7 @@ test('страницы и программа курса на трёх языка
     for (const q of scripts(h)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), q)), f + ': ' + q);
     for (const m of h.matchAll(/href="(\.\.[^"#]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), m[1])), f + ': ' + m[1]);
     assert.ok(h.includes(' ' + MC.limitBank.length + ' '), f + ': число задач набора');
-    assert.deepEqual([...h.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]), ['first', 'order', 'solve', 'walk', 'formulas', 'growth', 'breaks', 'syntax', 'how', 'limit-test'], f + ': разделы');
+    assert.deepEqual([...h.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]), ['first', 'parts', 'order', 'solve', 'walk', 'formulas', 'growth', 'breaks', 'syntax', 'how', 'limit-test'], f + ': разделы');
     for (const t of Object.values(MC.limitLab.T.tabs)) assert.ok(h.includes(t[i]), f + ': ' + t[i]);
     if (L !== 'ru') assert.ok(!CYR.test(h), L + ': кириллица');
     // пределы таблицы «Подстановка дала» — как у движка

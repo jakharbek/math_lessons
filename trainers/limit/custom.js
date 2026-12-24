@@ -63,6 +63,8 @@
     backupBad: ['Это не файл тренажёра «Предел».', 'This is not a “Limit” practice file.', 'Bu «Limit» mashqining fayli emas.'],
     docTitle: ['Предел: задачи', 'Limit: problems', 'Limit: masalalar'],
     badNum: [(n, s) => n + ': не разобрать число «' + s + '»', (n, s) => n + ': cannot read the number “' + s + '”', (n, s) => n + ': «' + s + '» sonini o‘qib bo‘lmadi'],
+    partPh: ['Например: круглые ответы, дробные коэффициенты, с ловушкой…', 'For example: round answers, fractional coefficients, with a trap…', 'Masalan: yaxlit javoblar, kasr koeffitsiyentlar, tuzoqli…'],
+    partChips: [['круглые ответы', 'дробные ответы', 'отрицательные числа', 'длиннее обычного', 'с ловушкой'], ['round answers', 'fractional answers', 'negative numbers', 'longer than usual', 'with a trap'], ['yaxlit javoblar', 'kasr javoblar', 'manfiy sonlar', 'odatdagidan uzunroq', 'tuzoqli']],
     chips: [['с корнями', 'круглые ответы', 'предела нет', 'односторонние пределы', 'бесконечный ответ', 'сравнение скоростей', 'с ловушкой'], ['with roots', 'round answers', 'no limit exists', 'one-sided limits', 'an infinite answer', 'comparing speeds', 'with a trap'], ['ildizli', 'yaxlit javoblar', 'limit yo‘q', 'bir tomonli limitlar', 'cheksiz javob', 'tezliklarni solishtirish', 'tuzoqli']],
     space: [['Решение', 'Ответ'], ['Solution', 'Answer'], ['Yechim', 'Javob']],
     memo: [[
@@ -198,9 +200,11 @@
   function panel(ctx) {
     const lang = ctx.lang || MC.lang || 'ru';
     const X = STR(lang);
-    const KEYC = 'limit-custom' + (ix(lang) ? ':' + LG[ix(lang)] : '');
-    const st = Object.assign({ kind: 'algebra', d: {} }, MC.storage.get(KEYC, null) || {});
-    if (!E.KINDS.includes(st.kind)) st.kind = 'algebra';
+    const PART = MC.limitPart;
+    const kinds = PART ? [PART.kind] : E.KINDS;
+    const KEYC = (PART ? PART.id : 'limit') + '-custom' + (ix(lang) ? ':' + LG[ix(lang)] : '');
+    const st = Object.assign({ kind: PART ? PART.kind : 'algebra', d: {} }, MC.storage.get(KEYC, null) || {});
+    if (!kinds.includes(st.kind)) st.kind = PART ? PART.kind : 'algebra';
     const preset = (i) => write(st.kind, presetsOf(st.kind, lang)[i][st.kind], lang);
     const data = () => (st.d[st.kind] = Object.assign(preset(0), st.d[st.kind] || {}));
     const keep = () => MC.storage.set(KEYC, st);
@@ -229,13 +233,13 @@
         squeeze: () => [line('m'), line('g'), line('lo'), line('hi'), line('a', 'a', 'aa')],
       }[st.kind] || (() => [line('f'), line('a')]);
       const KN = KIND[LG[ix(lang)]];
-      const sel = H('select', { class: 'nn-select', 'aria-label': X.kind }, E.KINDS.map((k) => H('option', { value: k, selected: k === st.kind ? '' : null }, KN[k])));
+      const sel = H('select', { class: 'nn-select', 'aria-label': X.kind }, kinds.map((k) => H('option', { value: k, selected: k === st.kind ? '' : null }, KN[k])));
       sel.addEventListener('change', () => { st.kind = sel.value; clear(); keep(); render(); });
       const put = (d) => { st.d[st.kind] = d; clear(); keep(); render(); };
       const ready = H('div', { class: 'nn-custom-btns' }, H('span', { class: 'tr-label' }, X.ready), presetsOf(st.kind, lang).map((p, i) => MC.ui.button(p.title, { small: true, onclick: () => put(preset(i)) })));
       const rand = MC.ui.button(X.random, { small: true, icon: 'reset', onclick: () => { const r = randomGood(st.kind, lang); if (!r) say('bad', X.noRand); else put(r); } });
       const add = MC.ui.button(X.add, { kind: 'primary', icon: 'plus', onclick: submit });
-      body.replaceChildren(H('label', { class: 'cn-cf' }, H('span', { class: 'tr-label' }, X.kind), sel), H('p', { class: 'tr-note-small' }, MC.fig.rich(KDESC[LG[ix(lang)]][st.kind])), ready, H('p', { class: 'tr-note-small' }, X.format), H('div', { class: 'tk-cfs em-cfs' }, F()), H('div', { class: 'nn-custom-btns' }, rand, add), msg);
+      body.replaceChildren(...(PART ? [] : [H('label', { class: 'cn-cf' }, H('span', { class: 'tr-label' }, X.kind), sel)]), H('p', { class: 'tr-note-small' }, MC.fig.rich(KDESC[LG[ix(lang)]][st.kind])), ready, H('p', { class: 'tr-note-small' }, X.format), H('div', { class: 'tk-cfs em-cfs' }, F()), H('div', { class: 'nn-custom-btns' }, rand, add), msg);
     }
     function submit() {
       const r = problemOf(st.kind, data(), lang);
@@ -249,9 +253,9 @@
   MC.limitCustom = { panel, STR: S3, read, write, problemOf, presetsOf, randomSpec, randomGood, short };
 
   const UI = {};
-  LG.forEach((l) => { const X = S3[l]; UI[l] = { wishesPh: X.wishesPh, wishChips: X.chips, backupBad: X.backupBad, pr: { docTitle: X.docTitle, memo: X.memo, space: X.space } }; });
+  LG.forEach((l) => { const X = S3[l]; UI[l] = { wishesPh: MC.limitPart ? X.partPh : X.wishesPh, wishChips: MC.limitPart ? X.partChips : X.chips, backupBad: X.backupBad, pr: { docTitle: MC.limitPart ? MC.limitTexts.KIND[l][MC.limitPart.kind] : X.docTitle, memo: X.memo, space: X.space } }; });
   MC.trainerConf = {
-    core: MC.limitTrainer._pure, views: MC.limitViews, store: 'limit-trainer', host: 'lm', lessons: ['2.1', '2.2'], file: 'limit-', ui: UI,
+    core: MC.limitTrainer._pure, views: MC.limitViews, store: MC.limitPart ? MC.limitPart.id : 'limit-trainer', host: 'lm', lessons: ['2.1', '2.2'], file: MC.limitPart ? MC.limitPart.id + '-' : 'limit-', ui: UI,
     cardExtra: (p, ctx) => {
       const parts = [
         MC.limit3D && MC.limit3D.mount(p, ctx),

@@ -2082,6 +2082,116 @@
         uz: 'Argument nuqtaga yaqinlashganda funksiya qayerga boradi va buni qo‘lda qanday hisoblash mumkin: aniqmasliklar, ikki tomon va uzilishlar, cheksizlik, ajoyib limitlar, e soni, Lopital qoidasi, ε va δ, ketma-ketliklar, hosila limit sifatida, tekislikda ikki yo‘l. Mikroskopli grafik, to‘liq ochib berish, «Agar… bo‘lsa» va istalgan limitingiz tahlili.',
       },
     },
+    /* «Предел» по составляющим: у каждого приёма свой тренажёр (trainers/limit/<slug>/, AGENTS.md). parent — общий тренажёр:
+     * на главной эти строки стоят под ним; part — формат задач, порядок — как в карте приёмов. */
+    {
+      id: 'limit-numbers', folder: 'limit/numbers', lesson: '2.1', parent: 'limit', part: 'look', mark: '≈',
+      title: { ru: 'Тренажёр: предел числами', en: 'Practice: limits by numbers', uz: 'Mashq: limit sonlar bilan' },
+      summary: {
+        ru: 'Подойти к точке числами слева и справа, прочитать предел по таблице, измерить ошибку и её скорость, не поверить удобным числам.',
+        en: 'Approach a point with numbers from the left and the right, read the limit from a table, measure the error and its rate, distrust convenient numbers.',
+        uz: 'Nuqtaga chapdan va o‘ngdan sonlar bilan yaqinlashish, limitni jadvaldan o‘qish, xato va uning tezligini o‘lchash, qulay sonlarga ishonmaslik.',
+      },
+    },
+    {
+      id: 'limit-zero-over-zero', folder: 'limit/zero-over-zero', lesson: '2.1', parent: 'limit', part: 'algebra', mark: '0/0',
+      title: { ru: 'Тренажёр: неопределённость 0/0', en: 'Practice: the 0/0 form', uz: 'Mashq: 0/0 aniqmasligi' },
+      summary: {
+        ru: 'Узнать вид, разложить на множители, сократить, умножить на сопряжённое. Каждое действие отдельно, затем весь предел целиком.',
+        en: 'Recognise the form, factor, cancel, multiply by the conjugate. Every action separately, then the whole limit.',
+        uz: 'Ko‘rinishni tanish, ko‘paytuvchilarga ajratish, qisqartirish, qo‘shma ifodaga ko‘paytirish. Har bir amal alohida, keyin butun limit.',
+      },
+    },
+    {
+      id: 'limit-one-sided', folder: 'limit/one-sided', lesson: '2.1', parent: 'limit', part: 'sides', mark: 'a±',
+      title: { ru: 'Тренажёр: две стороны и разрывы', en: 'Practice: two sides and discontinuities', uz: 'Mashq: ikki tomon va uzilishlar' },
+      summary: {
+        ru: 'Предел слева и справа, знак бесконечности, модуль, вид разрыва и параметр, при котором функция непрерывна.',
+        en: 'Left and right limits, the sign of infinity, the absolute value, the type of a discontinuity and the parameter that makes a function continuous.',
+        uz: 'Chap va o‘ng limit, cheksizlik ishorasi, modul, uzilish turi va funksiya uzluksiz bo‘ladigan parametr.',
+      },
+    },
+    {
+      id: 'limit-infinity', folder: 'limit/infinity', lesson: '2.1', parent: 'limit', part: 'infty', mark: '∞',
+      title: { ru: 'Тренажёр: предел на бесконечности', en: 'Practice: limits at infinity', uz: 'Mashq: cheksizlikdagi limit' },
+      summary: {
+        ru: 'Старшие степени, корни при плюс и минус бесконечности, разность бесконечностей, гонка логарифма, степени и экспоненты.',
+        en: 'Leading powers, roots at plus and minus infinity, a difference of infinities, the race between a logarithm, a power and an exponential.',
+        uz: 'Bosh darajalar, plyus va minus cheksizlikdagi ildizlar, cheksizliklar ayirmasi, logarifm, daraja va eksponenta poygasi.',
+      },
+    },
+    {
+      id: 'limit-equivalents', folder: 'limit/equivalents', lesson: '2.1', parent: 'limit', part: 'trig', mark: '∼',
+      title: { ru: 'Тренажёр: замечательные пределы и замены', en: 'Practice: remarkable limits and replacements', uz: 'Mashq: ajoyib limitlar va almashtirishlar' },
+      summary: {
+        ru: 'Синус, косинус, экспонента и логарифм около нуля: главные члены, замена множителей и случай, когда слагаемые заменять нельзя.',
+        en: 'Sine, cosine, exponential and logarithm near zero: leading terms, replacing factors and the case where terms must not be replaced.',
+        uz: 'Nol yaqinida sinus, kosinus, eksponenta va logarifm: bosh hadlar, ko‘paytuvchilarni almashtirish va qo‘shiluvchilarni almashtirib bo‘lmaydigan holat.',
+      },
+    },
+    {
+      id: 'limit-number-e', folder: 'limit/number-e', lesson: '2.1', parent: 'limit', part: 'expo', mark: 'e',
+      title: { ru: 'Тренажёр: число e и единица в бесконечной степени', en: 'Practice: the number e and one to an infinite power', uz: 'Mashq: e soni va birning cheksiz darajasi' },
+      summary: {
+        ru: 'Узнать вид 1 в степени ∞, найти показатель, привести дробь к виду 1 + малое и понять, когда число e ни при чём.',
+        en: 'Recognise the form 1 to the power ∞, find the exponent, bring a fraction to the form 1 + small and see when the number e is not involved.',
+        uz: '1 ning ∞ darajasi ko‘rinishini tanish, darajani topish, kasrni 1 + kichik ko‘rinishiga keltirish va e soni qachon kerak emasligini bilish.',
+      },
+    },
+    {
+      id: 'limit-lhopital', folder: 'limit/lhopital', lesson: '2.1', parent: 'limit', part: 'lhop', mark: 'f′',
+      title: { ru: 'Тренажёр: правило Лопиталя', en: 'Practice: L’Hôpital’s rule', uz: 'Mashq: Lopital qoidasi' },
+      summary: {
+        ru: 'Проверить условие, взять производные частей, сделать один или два шага, превратить произведение в дробь.',
+        en: 'Check the condition, take the derivatives of the parts, make one or two steps, turn a product into a fraction.',
+        uz: 'Shartni tekshirish, qismlar hosilasini olish, bir yoki ikki qadam qilish, ko‘paytmani kasrga aylantirish.',
+      },
+    },
+    {
+      id: 'limit-epsilon-delta', folder: 'limit/epsilon-delta', lesson: '2.1', parent: 'limit', part: 'eps', mark: 'ε',
+      title: { ru: 'Тренажёр: определение ε–δ', en: 'Practice: the ε–δ definition', uz: 'Mashq: ε–δ ta’rifi' },
+      summary: {
+        ru: 'Измерить расстояние до предела, найти окно δ для любой точности ε, проверить чужое окно, построить оценку для параболы.',
+        en: 'Measure the distance to the limit, find a window δ for any accuracy ε, check a given window, build a bound for a parabola.',
+        uz: 'Limitgacha masofani o‘lchash, har qanday ε aniqlik uchun δ oynani topish, berilgan oynani tekshirish, parabola uchun baho tuzish.',
+      },
+    },
+    {
+      id: 'limit-sequences', folder: 'limit/sequences', lesson: '2.1', parent: 'limit', part: 'seq', mark: 'n',
+      title: { ru: 'Тренажёр: предел последовательности', en: 'Practice: the limit of a sequence', uz: 'Mashq: ketma-ketlik limiti' },
+      summary: {
+        ru: 'Члены последовательности, предел дробей и степеней, номер N, с которого ошибка мала, чётные и нечётные номера.',
+        en: 'Terms of a sequence, limits of fractions and powers, the number N from which the error is small, even and odd numbers.',
+        uz: 'Ketma-ketlik hadlari, kasr va darajalar limiti, xato kichik bo‘ladigan N raqami, juft va toq raqamlar.',
+      },
+    },
+    {
+      id: 'limit-derivative', folder: 'limit/derivative', lesson: '2.1', parent: 'limit', part: 'dq', mark: 'Δ',
+      title: { ru: 'Тренажёр: производная как предел', en: 'Practice: the derivative as a limit', uz: 'Mashq: hosila limit sifatida' },
+      summary: {
+        ru: 'Приращение, разностное отношение, сокращение h, наклон касательной и точка, где наклона нет.',
+        en: 'The increment, the difference quotient, cancelling h, the slope of the tangent and a point without a slope.',
+        uz: 'Orttirma, ayirmali nisbat, h ni qisqartirish, urinma qiyaligi va qiyalik yo‘q nuqta.',
+      },
+    },
+    {
+      id: 'limit-two-variables', folder: 'limit/two-variables', lesson: '2.1', parent: 'limit', part: 'path', mark: 'x,y',
+      title: { ru: 'Тренажёр: предел двух переменных', en: 'Practice: the limit of two variables', uz: 'Mashq: ikki o‘zgaruvchining limiti' },
+      summary: {
+        ru: 'Пути к точке на плоскости, ответы, которые не совпали, полярные координаты и доказательство через расстояние.',
+        en: 'Paths to a point on a plane, answers that disagree, polar coordinates and a proof through the distance.',
+        uz: 'Tekislikda nuqtaga yo‘llar, mos kelmagan javoblar, qutb koordinatalari va masofa orqali isbot.',
+      },
+    },
+    {
+      id: 'limit-squeeze', folder: 'limit/squeeze', lesson: '2.1', parent: 'limit', part: 'squeeze', mark: '≤',
+      title: { ru: 'Тренажёр: зажатая функция', en: 'Practice: the squeezed function', uz: 'Mashq: qisilgan funksiya' },
+      summary: {
+        ru: 'Границы колебания, оценка сверху и снизу, предел обеих границ и случай, когда зажим не срабатывает.',
+        en: 'The bounds of an oscillation, estimates from above and below, the limits of both bounds and the case where the squeeze fails.',
+        uz: 'Tebranish chegaralari, yuqoridan va quyidan baho, ikkala chegara limiti va qisish ishlamaydigan holat.',
+      },
+    },
   ];
   /* Статьи — отдельные страницы курса на трёх языках с каркасом урока: articles/<folder>/index.html
    * (en/, uz/ — переводы; скрипт общий). lesson — урок, к теме которого статья (на главной — строкой под ним),

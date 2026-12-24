@@ -330,6 +330,13 @@
     ],
   });
   LG.forEach((l) => { STR[l].kinds = KIND[l]; STR[l].kindsDesc = KDESC[l]; STR[l].lm = { t: T3[l] }; });
+  // страница одного приёма: уровни описаны без чужих приёмов, название — самого приёма
+  const PLV = [
+    ['Одно-два действия, небольшие целые числа.', 'Дроби, корни или знак, за которым нужно следить.', 'Длинный путь, параметр или ловушка правила.'],
+    ['One or two actions, small whole numbers.', 'Fractions, roots or a sign to keep an eye on.', 'A long way, a parameter or a trap of the rule.'],
+    ['Bir-ikki amal, kichik butun sonlar.', 'Kasrlar, ildizlar yoki kuzatib turish kerak bo‘lgan ishora.', 'Uzun yo‘l, parametr yoki qoida tuzog‘i.'],
+  ];
+  if (MC.limitPart) LG.forEach((l, i) => { STR[l].title = KIND[l][MC.limitPart.kind]; STR[l].levels = STR[l].levels.map((v, j) => ({ name: v.name, desc: PLV[i][j] })); });
 
   Object.assign(T0, {
     HOW, KIND, KDESC, statement, howto, explain: (p, st, lang) => T0.tight(explain(p, st, lang) || ''), summary, limitTex, pieceTex, ix, sep,
