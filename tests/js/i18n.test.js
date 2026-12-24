@@ -119,3 +119,14 @@ test('уроки en/ и uz/: есть для каждого готового у�
     for (const dir of fs.readdirSync(path.join(ROOT, L, 'lessons'))) assert.ok(ready.some((l) => l.folder === dir && !l.ruOnly), L + '/lessons/' + dir + ': урок не отмечен в course.js как готовый');
   }
 });
+
+test('страницы: разметка не экранирована — теги не показываются текстом', () => {
+  const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name[0] === '.' ? [] : e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []));
+  const files = walk('.');
+  assert.ok(files.length > 100, 'страниц: ' + files.length);
+  for (const f of files) {
+    const body = read(f).replace(/<(pre|code|script)\b[\s\S]*?<\/\1>/g, '');
+    const m = body.match(/&lt;\/?(div|section|main|p|table|thead|tbody|tr|t[dh]|h[1-6]|ul|ol|li|strong|em|a|span|details|summary)\b[^&]{0,80}(&gt;|=")/);
+    assert.equal(m && m[0], null, f);
+  }
+});

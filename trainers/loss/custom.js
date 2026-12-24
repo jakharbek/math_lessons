@@ -62,7 +62,7 @@
     h_gamma: ['от 1 до 5', 'from 1 to 5', '1 dan 5 gacha'],
     f_eps: ['Сглаживание ε', 'Smoothing ε', 'Silliqlash ε'],
     h_eps: ['меньше 0,5', 'less than 0.5', '0,5 dan kichik'],
-    f_z: ['Счёт нейрона z', 'Score of the neuron z', 'Neyron bahosi z'],
+    f_z: ['Оценка нейрона z', 'Score of the neuron z', 'Neyron bahosi z'],
     h_z: ['от −8 до 8', 'from −8 to 8', '−8 dan 8 gacha'],
     f_rows: ['Классы: веса | сдвиг', 'Classes: weights | bias', 'Sinflar: vaznlar | siljish'],
     h_rows: ['от 2 до 4 строк: «кот: 0,5 0 | 0»; весов столько же, сколько входов', '2 to 4 lines: “cat: 0.5 0 | 0”; as many weights as inputs', '2 tadan 4 tagacha satr: «mushuk: 0,5 0 | 0»; vaznlar kirishlar soniga teng'],
@@ -96,7 +96,7 @@
     memo: [[
       String.raw`Сторона роста: $g > 0$ — потери растут вправо, $g < 0$ — влево. Шаг $w_{\text{new}} = w + (-\eta g)$ сам идёт в другую сторону. Прогноз: $\Delta L\approx-\eta g^2$.`,
       String.raw`Регрессия, $e = \hat y - y$: MSE $e^2$, сигнал $2e$; MAE $|e|$, сигнал $\pm1$; Huber — сигнал $e$, но не больше $\kappa$ по модулю. Потери усредняются по примерам.`,
-      String.raw`Сигмоида: BCE $-y\ln a - (1-y)\ln(1-a)$ даёт $\partial L/\partial z = a - y$; MSE $(a-y)^2$ даёт $2(a-y)\,a(1-a)$. Softmax с кросс-энтропией: $\delta_k = p_k - t_k$.`,
+      String.raw`Сигмоида: BCE $-y\ln a - (1-y)\ln(1-a)$ даёт $\partial L/\partial z = a - y$; MSE $(a-y)^2$ даёт $2(a-y)\,a(1-a)$. Softmax с перекрёстной энтропией: $\delta_k = p_k - t_k$.`,
       String.raw`$H(p,q) = H(p) + KL(p\,\|\,q)$. Dice: $1 - \dfrac{2I+\varepsilon}{S+\varepsilon}$. Triplet: $\max(0,\ D_p - D_n + m)$, $D$ — квадрат расстояния.`,
     ], [
       String.raw`The side of growth: with $g > 0$ the loss grows to the right, with $g < 0$ to the left. The step $w_{\text{new}} = w + (-\eta g)$ goes the other way by itself. Forecast: $\Delta L\approx-\eta g^2$.`,

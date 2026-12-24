@@ -387,6 +387,32 @@ test('лаборатория: прямые — с наименьшими пот�
   }
 });
 
+test('выводы разделов верны на краях ползунков', () => {
+  const { say } = MC.lossGrowth;
+  const B = MC.lossLab;
+  assert.deepEqual(['$75$', '2', '74{,}8', '12', '22', '101'].map(E.raz), ['раз', 'раза', 'раза', 'раз', 'раза', 'раз']);
+  // проба через дно или излом: названо настоящее отношение с другой стороны
+  assert.match(say.h('sq', 0, 1, 'ru')[1], /отношение \$-1\$/);
+  assert.match(say.h('abs', 0.5, -1, 'ru')[1], /не изменились.*отношение \$1\$/);
+  // «всегда нет» — доля обычных; равновесие классов названо равновесием
+  assert.match(say.rare(5, 1, 'ru'), /95.*не ту цель/);
+  assert.match(say.rare(5, 19, 'ru'), /ровно \$p=0\{,\}5\$/);
+  assert.match(say.rare(5, 30, 'ru'), /перевешивает/);
+  assert.match(say.many(0, 0, 0.4, 'ru')[0], /наклона нет, по \$w_2\$ наклона нет/);
+  // одинаковый результат не называют разным
+  const same = B.say.rare(B.rareRun(0.05, 1, 2), 'ru');
+  assert.match(same, /находят поровну/);
+  assert.doesNotMatch(same, /но ложных тревог/);
+  assert.doesNotMatch(B.say.rare(B.rareRun(0.5, 10, 2), 'ru'), /почти ничего не говорит/);
+  // MAE — точный минимум: перебор прямых через пары точек
+  for (const last of [-12, 0, 8.9, 14, 26]) {
+    const { xs, ys, fits } = B.outliers(last, 1);
+    let best = Infinity;
+    xs.forEach((x, i) => xs.forEach((u, j) => { if (j > i) { const w = (ys[j] - ys[i]) / (u - x); best = Math.min(best, B.lossOn('mae', { w, b: ys[i] - w * x }, xs, ys)); } }));
+    near(B.lossOn('mae', fits.mae, xs, ys), best, 'MAE при y₈ = ' + last, 1e-6);
+  }
+});
+
 /* ---------------------------------------------------------------- страницы */
 test('страницы и программа курса на трёх языках', () => {
   const tr = MC.course.trainer('loss');
@@ -404,6 +430,7 @@ test('страницы и программа курса на трёх языка
     assert.deepEqual(base(h), base(read(files.ru)), L);
     for (const q of scripts(h)) assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), q)), f + ': ' + q);
     assert.ok(h.includes(' ' + MC.lossBank.length + ' '), f + ': число задач набора');
+    assert.deepEqual([...h.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]), ['growth', 'order', 'solve', 'walk', 'formulas', 'what-by-what', 'syntax', 'how', 'loss-test'], f + ': разделы');
     for (const t of Object.values(MC.lossLab.T.tabs)) assert.ok(h.includes(t[i]), f + ': ' + t[i]);
     if (L !== 'ru') assert.ok(!CYR.test(h), L + ': кириллица');
   });

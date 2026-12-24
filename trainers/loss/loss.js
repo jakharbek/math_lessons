@@ -8,7 +8,7 @@
  *   versus  — MSE и BCE на одном нейроне: цепочка L → a → z и сила сигнала;
  *   multi   — softmax и перекрёстная энтропия: сглаживание, веса классов;
  *   dist    — энтропия, перекрёстная энтропия, KL в обе стороны;
- *   dice    — мягкий Dice: редкий класс;   triplet — тройки: якорь, свой, чужой, отступ.
+ *   dice    — мягкий Dice: редкий класс;   triplet — тройки: якорь, свой, чужой, зазор.
  *
  * Источник истины один — граф величин graph(p, net, n): у величины есть имя для выражений, TeX, формула, входы, локальные
  * производные и шаг ленты. Из графа получаются шаги решения (build), обратный проход, лист, карточки, «Что по чему»,
@@ -399,7 +399,7 @@
       B('x', T3.data, 'x', 'sc', null, I.map((i) => line('x' + sbn(ix(i)), ['x' + ix(i)]))),
       B('w', T3.par, 'w,\\,b', 'sc', 'gw', I.map((i) => line('w' + sbn(ix(i)), ['w' + ix(i)])).concat([line('b', ['b'])]), { side: true }),
       B('z', ['Оценка', 'Score', 'Baho'], 'z', 'sc', 'do', [line('z', ['z'])]),
-      hinge ? B('mg', ['До отступа', 'To the margin', 'Chegaragacha'], 'm', 'ls', 'do', [line('m', ['mg'])]) : B('a', ['Вероятность', 'Probability', 'Ehtimollik'], 'a', 'pr', 'do', [line('a', ['a'])].concat(M.BY.pt ? [line('pₜ', ['pt'])] : [])),
+      hinge ? B('mg', ['До отступа', 'To the margin', 'Zaxiragacha'], 'm', 'ls', 'do', [line('m', ['mg'])]) : B('a', ['Вероятность', 'Probability', 'Ehtimollik'], 'a', 'pr', 'do', [line('a', ['a'])].concat(M.BY.pt ? [line('pₜ', ['pt'])] : [])),
       B('L', T3.loss, 'L', 'ls', null, [line('L', ['L'])]),
     ];
   };
@@ -898,5 +898,13 @@
       summary: (p, lang, K) => X().summary(p, lang, K), sheet: (p, lang, t) => MC.lossSheet.sheet(p, lang, t),
     }, trainable(k) ? { more, moreNote: (p, lang) => X().moreNote(p, lang) } : {});
   });
-  MC.loss = { KINDS, TRAIN, FORMS, REG, BIN, LIM, LF, CF, LNAME, SIDES, sideOf, trainable, tt, sx, sbn, seq, J, sig, clone, graph, runOf, modelOf, NET, slot, gradTerms, gradForm, expand, updStep, live, stages, consts, numErrors, READ, archShort, dataOf: (p) => MC.lossTrainer._pure.data(p) };
+  /** «в 75 раз», «в 2 раза», «в 74,8 раза»: слово при записанном числе (r — запись, можно с $ и {,}). */
+  function raz(r) {
+    const s = String(r).replace(/[$\\s]/g, '').replace('{,}', '.').replace(',', '.');
+    if (!/^\d+$/.test(s)) return 'раза';
+    const n = Number(s);
+    return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз';
+  }
+
+  MC.loss = { raz, KINDS, TRAIN, FORMS, REG, BIN, LIM, LF, CF, LNAME, SIDES, sideOf, trainable, tt, sx, sbn, seq, J, sig, clone, graph, runOf, modelOf, NET, slot, gradTerms, gradForm, expand, updStep, live, stages, consts, numErrors, READ, archShort, dataOf: (p) => MC.lossTrainer._pure.data(p) };
 })(typeof window !== 'undefined' ? window : globalThis);

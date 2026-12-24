@@ -54,7 +54,7 @@
   <section id="formulas">
     <h2>Cheat sheet: losses and their signals</h2>
     <p>For each loss look at two columns: the number itself and the derivative. The number compares models, the derivative trains them.</p>
-    <p><strong>Predicting a number.</strong> The error of one example is $e = \hat y - y$; over several examples the mean is taken.</p>
+    <p><strong>Predicting a number.</strong> The error of one example is $e = \hat y - y\,;$ over several examples the mean is taken.</p>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>Loss</th><th>Formula</th><th>Signal $\partial L/\partial\hat y$</th><th>When</th></tr></thead>
@@ -68,38 +68,39 @@
       </table>
     </div>
     <p><strong>Predicting yes or no.</strong> A neuron has the score $z$ and the answer $a = \sigma(z)$. BCE is built so that the derivative of the sigmoid cancels, while in MSE it stays as a factor and damps the signal of a confidently wrong model:</p>
-    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y, \qquad \mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$&lt;/div&gt;
-    &lt;p&gt;With $y = 1$ and $z = -5$ this is $-0.9933$ against $-0.0132$: the side is the same, the strength differs $75$ times. Weighted BCE multiplies the loss of the rare class by $\omega$, focal multiplies by $(1 - p_t)^\gamma$ so that easy examples do not drown out the hard ones, smoothing replaces the target $1$ with a slightly smaller number, and hinge demands a margin: $\max(0, 1 - m)$, where $m = z$ for $y = 1$ and $m = -z$ for $y = 0$.&lt;/p&gt;
-    &lt;p&gt;&lt;strong&gt;Choosing one class of several.&lt;/strong&gt; Softmax and cross-entropy again give “the answer minus the target”:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$&lt;/div&gt;
-    &lt;p&gt;&lt;strong&gt;Comparing distributions.&lt;/strong&gt; Cross-entropy is the entropy of the data plus the KL divergence. The model cannot change the first part, so the loss does not have to reach zero:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$&lt;/div&gt;
-    &lt;p&gt;&lt;strong&gt;Dice and triplet.&lt;/strong&gt; Dice compares areas: $I$ is the sum of probabilities over the right pixels, $S$ is the sum of all probabilities and all labels. Triplet compares squared distances: the positive vector must be closer than the negative one by at least $m$:&lt;/p&gt;
-    &lt;div class="eq nonum"&gt;$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$&lt;/div&gt;
-  &lt;/section&gt;
+    <div class="eq nonum">$$\mathrm{BCE} = -y\ln a - (1 - y)\ln(1 - a),\quad \frac{\partial\,\mathrm{BCE}}{\partial z} = a - y,$$</div>
+    <div class="eq nonum">$$\mathrm{MSE} = (a - y)^2,\quad \frac{\partial\,\mathrm{MSE}}{\partial z} = 2(a - y)\,a(1 - a).$$</div>
+    <p>With $y = 1$ and $z = -5$ this is $-0.9933$ against $-0.0132$: the side is the same, the strength differs $75$ times. Weighted BCE multiplies the loss of the rare class by $\omega$, focal multiplies by $(1 - p_t)^\gamma$ so that easy examples do not drown out the hard ones, smoothing replaces the target $1$ with a slightly smaller number, and hinge demands a margin: $\max(0, 1 - t z)$, where $t = 1$ for $y = 1$ and $t = -1$ for $y = 0$.</p>
+    <p><strong>Choosing one class of several.</strong> Softmax and cross-entropy again give “the answer minus the target”:</p>
+    <div class="eq nonum">$$p = \mathrm{softmax}(z), \qquad L = -\sum_k t_k\ln p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - t_k.$$</div>
+    <p><strong>Comparing distributions.</strong> Cross-entropy is the entropy of the data plus the KL divergence. The model cannot change the first part, so the loss does not have to reach zero:</p>
+    <div class="eq nonum">$$H(p, q) = -\sum_i p_i\ln q_i = H(p) + KL(p\,\|\,q), \qquad KL(p\,\|\,q) = \sum_i p_i\ln\frac{p_i}{q_i} \ge 0.$$</div>
+    <p><strong>Dice and triplet.</strong> Dice compares areas: $I$ is the sum of probabilities over the right pixels, $S$ is the sum of all probabilities and all labels. Triplet compares squared distances: the positive vector must be closer than the negative one by at least $m$:</p>
+    <div class="eq nonum">$$L_{\text{Dice}} = 1 - \frac{2I + \varepsilon}{S + \varepsilon}, \qquad L_{\text{triplet}} = \max\bigl(0,\ \|a - p\|^2 - \|a - n\|^2 + m\bigr).$$</div>
+  </section>
 
-  &lt;section id="what-by-what"&gt;
-    &lt;h2&gt;Cheat sheet: what to differentiate with respect to what&lt;/h2&gt;
-    &lt;p&gt;Only trainable parameters make a step; the derivatives with respect to other quantities are needed on the way. The rule is explained in detail in the article &lt;a href="../../articles/what-by-what/index.html"&gt;“What to differentiate with respect to what”&lt;/a&gt;.&lt;/p&gt;
-    &lt;div class="table-wrap"&gt;
-      &lt;table class="data"&gt;
-        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Derivative&lt;/th&gt;&lt;th&gt;Equals&lt;/th&gt;&lt;th&gt;What for&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-        &lt;tbody&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial a}$&lt;/td&gt;&lt;td&gt;depends on the loss&lt;/td&gt;&lt;td&gt;the first link: how sensitive the loss is to the answer&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$&lt;/td&gt;&lt;td&gt;for BCE it is $a - y$&lt;/td&gt;&lt;td&gt;the common signal for all weights of the neuron&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial w_j}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}\cdot x_j$&lt;/td&gt;&lt;td&gt;the weight makes a step&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial b}$&lt;/td&gt;&lt;td&gt;$\dfrac{\partial L}{\partial z}$&lt;/td&gt;&lt;td&gt;the bias makes a step&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;td&gt;$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$&lt;/td&gt;&lt;td&gt;rarely computed&lt;/td&gt;&lt;td&gt;these are data: they are not trained&lt;/td&gt;&lt;/tr&gt;
-        &lt;/tbody&gt;
-      &lt;/table&gt;
-    &lt;/div&gt;
-    &lt;p&gt;Under the steps of every trainable problem there is the block “What by what”: choose the top and the bottom quantity and see the path, the factors and a check by a small shift. The block “What if” shows the other side: shift one number and compare the forecast of the derivative with what really happens.&lt;/p&gt;
-  &lt;/section&gt;
+  <section id="what-by-what">
+    <h2>Cheat sheet: what to differentiate with respect to what</h2>
+    <p>Only trainable parameters make a step; the derivatives with respect to other quantities are needed on the way. The rule is explained in detail in the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Derivative</th><th>Equals</th><th>What for</th></tr></thead>
+        <tbody>
+          <tr><td>$\dfrac{\partial L}{\partial a}$</td><td>depends on the loss</td><td>the first link: how sensitive the loss is to the answer</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial z} = \dfrac{\partial L}{\partial a}\cdot a(1 - a)$</td><td>for BCE it is $a - y$</td><td>the common signal for all weights of the neuron</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial w_j}$</td><td>$\dfrac{\partial L}{\partial z}\cdot x_j$</td><td>the weight makes a step</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial b}$</td><td>$\dfrac{\partial L}{\partial z}$</td><td>the bias makes a step</td></tr>
+          <tr><td>$\dfrac{\partial L}{\partial x_j}$, $\dfrac{\partial L}{\partial y}$</td><td>rarely computed</td><td>these are data: they are not trained</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Under the steps of every trainable problem there is the block “What by what”: choose the top and the bottom quantity and see the path, the factors and a check by a small shift. The block “What if” shows the other side: shift one number and compare the forecast of the derivative with what really happens.</p>
+  </section>
 
-  &lt;section id="syntax"&gt;
-    &lt;h2&gt;How to enter an answer&lt;/h2&gt;
-    &lt;p&gt;&lt;strong&gt;Numbers&lt;/strong&gt; are entered as on a calculator: &lt;code&gt;20&lt;/code&gt;, &lt;code&gt;-1.5&lt;/code&gt;, &lt;code&gt;5/12&lt;/code&gt;, &lt;code&gt;ln(0.2)&lt;/code&gt;, &lt;code&gt;sigma(-5)&lt;/code&gt;. The answer is checked exactly or to the precision you wrote, and in the next fields the trainer accepts a number computed from your rounded value.&lt;/p&gt;
-    &lt;p&gt;Instead of a number you can write an expression with names: they are shown above the fields of the step in the line “Names for the answer”. The side of growth is chosen from a list: left, right or no slope. In the new weight the shift is added with its own sign: $w_{\text{new} } = w + (-\eta g)$.</p>
+  <section id="syntax">
+    <h2>How to enter an answer</h2>
+    <p><strong>Numbers</strong> are entered as on a calculator: <code>20</code>, <code>-1.5</code>, <code>5/12</code>, <code>ln(0.2)</code>, <code>sigma(-5)</code>. The answer is checked exactly or to the precision you wrote, and in the next fields the trainer accepts a number computed from your rounded value.</p>
+    <p>Instead of a number you can write an expression with names: they are shown above the fields of the step in the line “Names for the answer”. The side of growth is chosen from a list: left, right or no slope. In the new weight the shift is added with its own sign: $w_{\text{new}} = w + (-\eta g)$.</p>
   </section>
 
   <section id="how">

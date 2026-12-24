@@ -29,7 +29,8 @@
     let hi = Math.max(...ys, ...need);
     if (need.length) {
       const top = Math.max(...need);
-      hi = Math.min(hi, Math.max(top + (top - lo) * 1.1, lo + 0.05));
+      // у самого дна не приближаем больше чем в 8 раз: иначе чаша превращается в отвесную линию
+      hi = Math.min(hi, Math.max(top + (top - lo) * 1.1, lo + 0.05, lo + (hi - lo) / 8));
       hi = Math.max(hi, top);
     }
     if (hi - lo < 1e-6) { lo -= 0.5; hi += 0.5; }
@@ -61,12 +62,15 @@
     ticks(a, b, W < 420 ? 5 : 8).forEach((x) => { add('line', { x1: X(x), x2: X(x), y1: T, y2: H - B, class: x === 0 ? 'ax' : 'gl' }); add('text', { x: X(x), y: H - B + 15, class: 'tk', 'text-anchor': 'middle' }, nf(x, lang, 3)); });
     if (o.yl) add('text', { x: L + 6, y: T + 6, class: 'tk nm' }, o.yl);
     if (o.xl) add('text', { x: W - Rr, y: side ? H - B - 6 : H - B + 32, class: 'tk nm', 'text-anchor': 'end' }, o.xl);
-    const path = (f, xr, cls) => {
+    // jump — точки скачка: линия в них рвётся, а не соединяет обе стороны
+    const path = (f, xr, cls, jump) => {
+      const at = [xr[0], ...(jump || []).filter((x) => x > xr[0] && x < xr[1]), xr[1]];
+      if (at.length > 2) { at.slice(1).forEach((x, i) => path(f, [at[i] + (i ? 1e-9 : 0), x - (i < at.length - 2 ? 1e-9 : 0)], cls)); return; }
       const P = sample(f, xr, 160).filter((q) => Number.isFinite(q[1]));
       if (P.length) add('path', { d: 'M' + P.map((q) => X(q[0]).toFixed(1) + ' ' + Y(Math.max(lo - (hi - lo), Math.min(hi + (hi - lo), q[1]))).toFixed(1)).join('L'), class: cls, 'clip-path': clip });
     };
     (o.vline || []).forEach((v) => { if (v.x >= a && v.x <= b) { add('line', { x1: X(v.x), x2: X(v.x), y1: T, y2: H - B, class: v.cls || 'mk' }); if (v.label) add('text', { x: X(v.x) + (X(v.x) > W * 0.7 ? -6 : 6), y: T + 20 + (v.dy || 0), class: 'lb', 'text-anchor': X(v.x) > W * 0.7 ? 'end' : 'start' }, v.label); } });
-    o.fs.forEach((q) => path(q.f, o.xr, 'curve ' + (q.cls || '')));
+    o.fs.forEach((q) => path(q.f, o.xr, 'curve ' + (q.cls || ''), q.jump));
     const s = o.g == null ? 0 : Math.sign(Math.abs(o.g) < 1e-9 ? 0 : o.g);
     if (o.x0 != null) {
       if (o.g != null) {

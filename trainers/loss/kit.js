@@ -46,7 +46,7 @@
     const pref = Object.assign({}, def, MC.storage.get(store, {}) || {});
     const save = () => MC.storage.set(store, pref);
     const rich = (s) => MC.fig.rich(s);
-    const btn = (t, fn, icon) => MC.ui.button(t, Object.assign({ small: true, onclick: fn }, icon ? { icon } : {}));
+    const btn = (t, fn, icon) => MC.ui.button(t.includes('$') ? rich(t) : t, Object.assign({ small: true, onclick: fn }, icon ? { icon } : {}));
     function seg(label, opts, get, set) {
       const g = H('div', { class: 'tr-seg ct-seg', role: 'radiogroup', 'aria-label': label.replace(/\$/g, '') });
       const draw = () => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === String(get()))));
