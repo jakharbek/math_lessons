@@ -1945,7 +1945,7 @@
       if (inp) {
         inp.classList.remove('ok', 'bad', 'approx');
         inp.classList.add(r.status === 'correct' ? 'ok' : r.status === 'approx' ? 'approx' : r.status === 'empty' ? 'x' : 'bad');
-        inp.setAttribute('aria-invalid', String(r.status === 'wrong' || r.status === 'parse'));
+        inp.setAttribute('aria-invalid', String(['wrong', 'parse', 'rough'].includes(r.status)));
       } else {
         const btn = ui.steps.querySelector('[data-step="' + step.key + '"] .gd-choice[aria-checked="true"]');
         if (btn) btn.dataset.res = r.status === 'correct' ? 'ok' : 'bad';

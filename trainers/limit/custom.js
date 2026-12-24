@@ -91,7 +91,8 @@
     const errs = [];
     const spec = {};
     E.FIELDS[kind].forEach((k) => {
-      const t = String(s[k] == null ? '' : s[k]).trim().replace(/[−–]/g, '-');
+      const t0 = String(s[k] == null ? '' : s[k]).trim().replace(/[−–]/g, '-');
+      const t = k === 'a' ? t0 : MC.limSeries.typed(t0);
       if (k === 'paths') spec.paths = t.split(/\n+/).map((v) => v.trim()).filter(Boolean);
       else if (NUM.includes(k)) { const x = Number(t.replace(',', '.')); if (!t || !Number.isFinite(x)) errs.push(X.badNum(X['f_' + k], t)); spec[k] = x; }
       else if (k === 'c') spec.c = t || null;

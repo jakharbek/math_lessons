@@ -441,3 +441,22 @@ test('страницы и программа курса на трёх языка
   const conf = MC.trainerConf;
   assert.deepEqual([conf.core === G, conf.views === MC.limitViews, conf.store, conf.host], [true, true, 'limit-trainer', 'lm']);
 });
+
+test('ввод ученика: опечатка — не ошибка, русская раскладка и min{…} читаются, грубое округление просит знаки', () => {
+  const G = MC.limitTrainer._pure;
+  const by = (k) => G.bankProblems('ru').find((p) => p.key === k);
+  const go = (k, step, field, v) => G.check(by(k), step, { [field]: v }, 'ru', 'guided', { in: {}, ok: {} }).fields[field];
+  ['х+3', 'X+3', '3 + x'].forEach((v) => assert.equal(go('lm-alg-square', 'g', 'g', v).status, 'correct', v));
+  ['x+3)', 'y+3', 'x+3=0'].forEach((v) => assert.equal(go('lm-alg-square', 'g', 'g', v).status, 'parse', v));
+  assert.match(go('lm-alg-square', 'g', 'g', 'x+3)').msg, /Скобки/);
+  ['нет', '∞', '-inf'].forEach((v) => { const r = go('lm-alg-square', 'e', 'L', v); assert.equal(r.status, 'parse'); assert.match(r.msg, /число/); });
+  ['ε/M', 'min{1; ε/M}', 'min(1, 0,03)', 'min(0,03,1)'].forEach((v) => assert.equal(go('lm-eps-line', 'd', 'dl', v).status, 'correct', v));
+  assert.equal(go('lm-eps-line', 'd', 'dl', 'min(1; eps)').status, 'wrong');
+  // значение рядом с точкой, округлённое до самого предела
+  assert.equal(go('lm-dq-square', 'n', 'w3', '6').status, 'rough');
+  assert.equal(go('lm-dq-square', 'n', 'w3', '5,99').status !== 'rough', true);
+  // бесконечный предел: «нет» получает просьбу о знаке, а не «предел есть»
+  assert.equal(go('lm-look-inf', 'e', 'L', 'нет').code, 'limIsInf');
+  assert.equal(MC.limitSolve.analyse('sin(х)/х', '0', 'ru').ok, true);
+  assert.equal(MC.limitSolve.analyse('1/x', 'бесконечность', 'ru').ok, true);
+});
