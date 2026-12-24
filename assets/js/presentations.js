@@ -13,6 +13,9 @@
  * По щелчку — окно со списком презентаций этого места: выбор и «Смотреть» (плеер прямо в окне).
  * Нет презентаций — нет значка. Текст и разметку уроков модуль не меняет: только добавляет кнопку.
  * Презентации — только на русском: на en/uz значков нет.
+ *
+ * MC.presentations.decks — презентации к статьям и тренажёрам (не по учебнику): у статьи кнопка «Смотреть презентацию» стоит в
+ * блоке «Слушать лекцию» (voice.js зовёт deckRow), у тренажёра — под блоком after его страницы. Плеер открывается сразу.
  * ===================================================================================== */
 (function (root) {
   'use strict';
@@ -59,6 +62,15 @@
     },
   ];
 
+  /** Презентации к статьям: articles — id статей по порядку частей, app — id тренажёра и место кнопки на его странице. */
+  const decks = [
+    {
+      id: 'growth', href: 'presentations/growth/index.html', title: 'Рост функции',
+      articles: ['growth', 'critical-points', 'loss-landscape'], app: { id: 'loss', after: '#lecture .gp-parts' },
+      scenes: 34, minutes: 14, voice: 'Ivan – The Educator', added: '2026-12-24',
+    },
+  ];
+
   // экран проектора со знаком «пуск» — значок презентации
   MC.ui.ICONS.presentation = '<rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
     '<path d="M12 16v3.5M8.5 20h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M10.3 7.6v4.8l4-2.4z" fill="currentColor"/>';
@@ -75,6 +87,8 @@
     separate: 'Открыть отдельно',
     close: 'Закрыть',
     meta: (p) => [p.scenes ? MC.util.plural(p.scenes, 'сцена', 'сцены', 'сцен') : null, p.minutes ? '≈ ' + p.minutes + ' мин' : null, p.voice ? ([].concat(p.voice).length > 1 ? 'голоса: ' : 'голос ') + [].concat(p.voice).join(', ') : null].filter(Boolean).join(' · '),
+    deck: 'Смотреть презентацию',
+    deckMeta: (n, m) => MC.util.plural(n, 'слайд', 'слайда', 'слайдов') + ' с озвучкой · ' + m + ' мин',
     pick: 'Выберите презентацию и нажмите «Смотреть».',
   };
 
@@ -113,7 +127,8 @@
     return dlg;
   }
 
-  function open(items, where, opener) {
+  /** Окно со списком items; now — без выбора, сразу плеер. */
+  function open(items, where, opener, now) {
     const d = dialog();
     d._opener = opener || doc.activeElement;
     const r = rootPath();
@@ -149,8 +164,9 @@
 
     function player() {
       const p = items[sel];
-      const frame = H('iframe', { src: r + p.href + '?embed=1', title: p.title, allow: 'autoplay; fullscreen', allowfullscreen: true });
+      const frame = H('iframe', { src: r + p.href + '?embed=1' + (p.query || ''), title: p.title, allow: 'autoplay; fullscreen', allowfullscreen: true });
       d.classList.add('playing');
+      d.classList.toggle('tall', !!p.articles); // на телефоне под слайдом — субтитры и две строки кнопок
       d.replaceChildren(
         H('div', { class: 'pres-bar' },
           items.length > 1 ? H('button', { type: 'button', class: 'b2 small', onclick: () => chooser().focus() }, MC.ui.icon('back'), S.back) : null,
@@ -161,9 +177,31 @@
       frame.focus();
     }
 
-    const play = chooser();
+    const play = now ? null : chooser();
+    if (now) player();
     if (!d.open) d.showModal();
-    play.focus();
+    if (play) play.focus();
+  }
+
+  /** Строка «Смотреть презентацию» для статьи (её часть) или тренажёра (с начала); null — презентации нет. */
+  function deckRow(where) {
+    if (!on()) return null;
+    const p = decks.find((x) => x.articles.includes(where) || (x.app && x.app.id === where));
+    if (!p) return null;
+    const part = p.articles.indexOf(where) + 1;
+    const item = { ...p, query: part > 1 ? '&part=' + part : '' };
+    return H('p', { class: 'pres-deck' },
+      H('button', { type: 'button', class: 'b2', 'aria-haspopup': 'dialog', onclick: (e) => open([item], p.title, e.currentTarget, true) }, MC.ui.icon('presentation'), S.deck),
+      H('span', null, S.deckMeta(p.scenes, p.minutes)));
+  }
+
+  /** Тренажёр: строка презентации после своего блока. */
+  function decorateApp() {
+    const id = doc.documentElement.getAttribute('data-trainer');
+    const p = id && decks.find((x) => x.app && x.app.id === id);
+    const el = p && doc.querySelector(p.app.after);
+    const row = el && deckRow(id);
+    if (row) el.after(row);
   }
 
   /** Кнопка-значок для места в книге; null — презентаций нет. opts.compact — только значок. */
@@ -208,6 +246,6 @@
     }
   }
 
-  MC.presentations = { list, at, placeLabel, open, button, tocMark, decorate };
-  if (MC.bus) MC.bus.on('pageready', (e) => { if (e && e.lesson) decorate(e.lesson, e.main); });
+  MC.presentations = { list, decks, at, placeLabel, open, button, tocMark, decorate, deckRow };
+  if (MC.bus) MC.bus.on('pageready', (e) => { if (e && e.lesson) decorate(e.lesson, e.main); else decorateApp(); });
 })(typeof window !== 'undefined' ? window : globalThis);
