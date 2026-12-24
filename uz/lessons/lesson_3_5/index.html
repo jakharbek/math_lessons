@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="uz" data-lesson="3.5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.5 Xos vektorlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Xos vektorlar va xos qiymatlar: xarakteristik tenglama, diagonallashtirish va matritsa darajalari, simmetrik matritsalar va isboti bilan spektral teorema, darajali usul, kvadratik formalar va o‘qlarni burish, bosh komponentalar usuli.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_3_5/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Matritsa deyarli har bir vektorni ham cho‘zadi, ham buradi. Lekin ko‘p matritsalarda u faqat cho‘zadigan yo‘nalishlar bor. Almashtirishga shu yo‘nalishlar bo‘ylab qarasak, matritsa oddiy sonlar to‘plamiga aylanadi.</p>
+  <p><a data-lesson="3.4" data-case="gen"></a> darsidagi $A = \begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{pmatrix}$ matritsani olamiz va u bilan uchta vektorga ta’sir qilamiz:</p>
+  <div class="eq" id="eq-three">$$A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 4 \\ 2 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 5 \\ 5 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix}.$$</div>
+  <p>Birinchi vektor burildi. Ikkinchisi $5$ marta uzaydi va o‘z to‘g‘ri chizig‘ida qoldi, uchinchisi $2$ marta uzaydi va u ham o‘z chizig‘ida qoldi. Ikki yo‘nalish va ikki son, $5$ va $2$, matritsani to‘liq tavsiflaydi: u qiladigan qolgan hamma narsa shu ikki cho‘zishdan tuziladi.</p>
+  <p>Mashinaviy o‘qitishda bunday yo‘nalishlar doim kerak. Ma’lumotlar bulutida ular bulut qayoqqa cho‘zilganini ko‘rsatadi: bosh komponentalar usuli (PCA) shunga asoslangan. Yo‘qotish funksiyasida ular eng tik va eng yotiq qiyalikni ko‘rsatadi, ularning nisbati esa gradiyent tushish tezligini belgilaydi (<a data-lesson="6.3"></a>). Dars oxirigacha ikkala qo‘llanishni ham sonlarda ko‘rib chiqamiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: burilmaydigan yo‘nalish</h2>
+  <div class="env intuition">
+    <p>Rasm chizilgan rezina plyonkani gorizontal cho‘zing. Gorizontal kesmalar uzaydi, vertikallari avvalgidek qoldi, qiya kesmalarning hammasi burildi. Gorizontal va vertikal — bu cho‘zishning xos yo‘nalishlari, ularga mos sonlar esa — gorizontal cho‘zilish va $1$. Agar plyonka burchak ostida cho‘zilgan bo‘lsa, xos yo‘nalishlar ham qiya bo‘ladi, va ularni izlash kerak.</p>
+  </div>
+  <p>Ularni o‘zingiz izlang: rasmda uzunligi $1$ bo‘lgan $\mathbf{v}$ vektor aylana bo‘ylab yuradi, uning obrazi $A\mathbf{v}$ esa ellips bo‘ylab. Bizga ikkala strelka bitta to‘g‘ri chiziqda yotadigan holatlar kerak.</p>
+
+  <div data-widget="eigen-find">
+    <p class="figcaption">Ko‘k strelka — $\mathbf{v}$ vektor, to‘q sarig‘i — uning obrazi $A\mathbf{v}$. Ko‘k strelkani torting yoki «burchak» ni suring. Strelkalar bitta to‘g‘ri chiziqda bo‘lib qolganda $\mathbf{v}$ — xos vektor, uzunliklar nisbati esa — xos qiymat. «Misol» da bunday chiziqlar ikkita, «Simmetrik» da ular perpendikulyar, «Burish 30°» da birorta ham yo‘q, «Siljish» da faqat bitta. «Xos to‘g‘ri chiziqlarni ko‘rsatish» belgisi javobni ochadi.</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Ta’rif</h2>
+  <div class="env def" data-name="xos vektor va xos qiymat">
+    <p>$A$ — kvadrat matritsa bo‘lsin. <strong>Nolmas</strong> $\mathbf{v}$ vektor uchun biror $\lambda$ son topilib, quyidagi bajarilsa, u $A$ matritsaning <strong>xos vektori</strong> (eigenvector) deyiladi:</p>
+    <div class="eq" id="eq-def">$$A\mathbf{v} = \lambda\mathbf{v}.$$</div>
+    <p>$\lambda$ son $\mathbf{v}$ vektorga mos <strong>xos qiymat</strong> (eigenvalue) deyiladi.</p>
+  </div>
+  <p>Nol vektor chiqarib tashlangan, chunki $A\mathbf{0} = \lambda\mathbf{0}$ istalgan matritsa va istalgan son uchun to‘g‘ri va ular haqida hech narsa aytmaydi. Xos qiymat esa nol bo‘lishi mumkin: $\mathbf{v} \ne \mathbf{0}$ da $A\mathbf{v} = \mathbf{0}$ matritsaning aynigan ekanini bildiradi.</p>
+  <p>Agar $\mathbf{v}$ xos vektor bo‘lsa, $c \ne 0$ da $c\,\mathbf{v}$ ham o‘sha $\lambda$ li xos vektor: $A(c\mathbf{v}) = cA\mathbf{v} = \lambda(c\mathbf{v})$. Shuning uchun vektorning uzunligi yoki ishorasi emas, to‘g‘ri chiziq muhim. $\lambda$ son shunday o‘qiladi: $\lambda &gt; 1$ — cho‘zish, $0 &lt; \lambda &lt; 1$ — siqish, $\lambda &lt; 0$ — buning ustiga teskari tomonga o‘girish.</p>
+</section>
+
+<section id="char">
+  <h2>Qanday topiladi: xarakteristik tenglama</h2>
+  <p><a class="eq-ref" href="#eq-def"></a> da vektor ham, son ham noma’lum. Hammasini chapga o‘tkazamiz: $A\mathbf{v} - \lambda\mathbf{v} = (A - \lambda I)\mathbf{v} = \mathbf{0}$. $A - \lambda I$ matritsa nolmas vektorni nolga o‘tkazishi, ya’ni aynigan bo‘lishi kerak. Shunday qilib vektor tenglamadan chiqib ketadi va bitta son qoladi.</p>
+  <div class="env thm" data-name="xarakteristik tenglama">
+    <p>$\lambda$ son faqat va faqat quyidagi bajarilganda $A$ matritsaning xos qiymati:</p>
+    <div class="eq" id="eq-char">$$\det(A - \lambda I) = 0.$$</div>
+    <p>$A = \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}$ matritsa uchun bu kvadrat tenglama:</p>
+    <div class="eq" id="eq-char2">$$\lambda^2 - (a + d)\lambda + (ad - bc) = 0.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>Agar $(A - \lambda I)\mathbf{v} = \mathbf{0}$ sistema nolmas yechimga ega bo‘lsa, $\lambda$ son xos qiymat. <a data-lesson="3.4" data-case="gen"></a> darsidagi teskarilanuvchanlikning teng kuchli shartlari haqidagi teoremaga ko‘ra bu faqat va faqat $\det(A - \lambda I) = 0$ bo‘lganda yuz beradi. $2 \times 2$ uchun: $(a - \lambda)(d - \lambda) - bc = \lambda^2 - (a + d)\lambda + ad - bc$.</p>
+  </div>
+  </details>
+  <p>Diagonal elementlar yig‘indisi $a + d$ matritsaning <span class="term">izi</span> (trace) deyiladi va $\operatorname{tr}A$ deb belgilanadi. Viyet teoremasiga ko‘ra $\lambda_1 + \lambda_2 = \operatorname{tr}A$ va $\lambda_1\lambda_2 = \det A$ — javobni tez tekshirish usuli.</p>
+  <p>$n \times n$ matritsa uchun <a class="eq-ref" href="#eq-char"></a> ning chap tomonida $\lambda$ ga nisbatan $n$-darajali ko‘phad turadi, shuning uchun xos qiymatlar $n$ tadan ko‘p emas. Katta $n$ da ko‘phadning ildizlari izlanmaydi, ishonchliroq usullar bor; ulardan biri quyida.</p>
+
+  <h3 id="bones">Mayda detallarigacha: misoldagi matritsa</h3>
+  <div class="bones">
+    <details class="bone" open><summary>Tenglamani tuzamiz</summary><div class="bone-body">
+      <p>$A = \begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{pmatrix}$: izi $4 + 3 = 7$, determinanti $4 \cdot 3 - 1 \cdot 2 = 10$. Tenglama: $\lambda^2 - 7\lambda + 10 = 0$.</p>
+    </div></details>
+    <details class="bone"><summary>Sonlarni topamiz</summary><div class="bone-body">
+      <p>$(\lambda - 5)(\lambda - 2) = 0$, bundan $\lambda_1 = 5$ va $\lambda_2 = 2$. Tekshirish: $5 + 2 = 7$, $5 \cdot 2 = 10$.</p>
+    </div></details>
+    <details class="bone"><summary>$\lambda_1 = 5$ uchun vektor</summary><div class="bone-body">
+      <p>$A - 5I = \begin{pmatrix} -1 &amp; 1 \\ 2 &amp; -2 \end{pmatrix}$. Ikkala satr ham bir narsani aytadi: $v_1 = v_2$. $\mathbf{v}_1 = (1; 1)$ ni olamiz.</p>
+      <details class="bone"><summary>Nega satrlar albatta proporsional</summary><div class="bone-body">
+        <p>$\lambda$ ning tanlanishiga ko‘ra $A - \lambda I$ ning determinanti nolga teng, shuning uchun $2 \times 2$ matritsaning satrlari bog‘liq va ikkinchisi yangi talab qo‘ymaydi. Agar faqat nol yechimli sistema chiqqan bo‘lsa, $\lambda$ noto‘g‘ri topilgan.</p>
+      </div></details>
+    </div></details>
+    <details class="bone"><summary>$\lambda_2 = 2$ uchun vektor</summary><div class="bone-body">
+      <p>$A - 2I = \begin{pmatrix} 2 &amp; 1 \\ 2 &amp; 1 \end{pmatrix}$, ya’ni $2v_1 + v_2 = 0$. $\mathbf{v}_2 = (1; -2)$ ni olamiz.</p>
+    </div></details>
+    <details class="bone"><summary>Ta’rif bo‘yicha tekshiramiz</summary><div class="bone-body">
+      <p>$A\mathbf{v}_1 = (5; 5) = 5\mathbf{v}_1$ va $A\mathbf{v}_2 = (2; -4) = 2\mathbf{v}_2$ — <a class="eq-ref" href="#eq-three"></a> dagidek.</p>
+    </div></details>
+  </div>
+
+  <div class="env example" data-name="hammasi boshqacha bo‘lgan uch matritsa">
+    <p><strong>$90^\circ$ ga burish:</strong> $\begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$, tenglama $\lambda^2 + 1 = 0$. Haqiqiy ildizlar yo‘q: burishda birorta ham to‘g‘ri chiziq joyida qolmaydi. Kompleks $\pm i$ ildizlar bor va ular burchakni ifodalaydi, lekin tekislikda xos vektorlar yo‘q.</p>
+    <p><strong>Siljish:</strong> $\begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}$, tenglama $(\lambda - 1)^2 = 0$, ildiz bitta, $\lambda = 1$. $(A - I)\mathbf{v} = (v_2; 0) = \mathbf{0}$ dan $v_2 = 0$ kelib chiqadi. Xos vektorlar faqat $x$ o‘qida yotadi, ikkinchi erkli vektor yo‘q.</p>
+    <p><strong>Barcha tomonga cho‘zish:</strong> $3I$, tenglama $(\lambda - 3)^2 = 0$. Ildiz yana bitta, lekin istalgan nolmas vektor xos. Karrali ildizning o‘ziga qarab vektorlar yetarli-yetarli emasligini aytib bo‘lmaydi.</p>
+  </div>
+</section>
+
+<section id="diag">
+  <h2>Diagonallashtirish va matritsa darajalari</h2>
+  <p>$n \times n$ matritsaning $n$ ta erkli xos vektori topildi deylik. U holda istalgan vektor ular bo‘yicha yoyiladi, matritsa esa har bir qismni shunchaki o‘z soniga ko‘paytiradi. Avval erklilik qachon o‘z-o‘zidan kelishini aniqlaymiz.</p>
+  <div class="env thm" data-name="turli xos qiymatlar — erkli vektorlar">
+    <p>Juft-juft har xil xos qiymatlarga mos xos vektorlar chiziqli erkli.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>Bunday emas deylik. Shunday vektorlarning bog‘liq to‘plamlari ichidan eng qisqasini, $\mathbf{v}_1, \ldots, \mathbf{v}_m$ ni tanlaymiz va $c_1\mathbf{v}_1 + \ldots + c_m\mathbf{v}_m = \mathbf{0}$ deb yozamiz. To‘plam eng qisqa, shuning uchun barcha $c_i \ne 0$, xos vektor nol emasligi uchun esa $m \ge 2$. $A$ matritsa bilan ta’sir qilamiz, keyin $\lambda_m$ ga ko‘paytirilgan boshlang‘ich tenglikni ayiramiz:</p>
+    <div class="eq nonum">$$c_1(\lambda_1 - \lambda_m)\mathbf{v}_1 + \ldots + c_{m-1}(\lambda_{m-1} - \lambda_m)\mathbf{v}_{m-1} = \mathbf{0}.$$</div>
+    <p>Bu yerda barcha koeffitsiyentlar nolmas, demak, $m - 1$ ta vektordan iborat to‘plam bog‘liq. U eng qisqasidan ham qisqa — ziddiyat.</p>
+  </div>
+  </details>
+  <div class="env thm" data-name="diagonallashtirish">
+    <p>$V$ matritsaning ustunlari $\mathbf{v}_1, \ldots, \mathbf{v}_n$ vektorlar, $\Lambda$ esa $\lambda_1, \ldots, \lambda_n$ sonli diagonal matritsa bo‘lsin. Agar $\mathbf{v}_i$ — $A$ ning $\lambda_i$ xos qiymatli chiziqli erkli xos vektorlari bo‘lsa,</p>
+    <div class="eq" id="eq-diag">$$A = V\Lambda V^{-1}, \qquad A^k = V\Lambda^k V^{-1}.$$</div>
+    <p>Aksincha, agar $A = V\Lambda V^{-1}$ bo‘lsa, $V$ ning ustunlari — $A$ ning xos vektorlari.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>$AV$ ning ustunlari — $A\mathbf{v}_i$, $V\Lambda$ ning ustunlari — $\lambda_i\mathbf{v}_i$ (<a data-lesson="3.3"></a>). Shuning uchun $AV = V\Lambda$ — barcha $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$ tengliklarning hammasi birdan. Agar vektorlar erkli bo‘lsa, $V$ teskarilanuvchi, va o‘ngdan $V^{-1}$ ga ko‘paytirish $A = V\Lambda V^{-1}$ ni beradi. Aksincha, bu tenglikdan $AV = V\Lambda$ kelib chiqadi, teskarilanuvchi matritsaning ustunlari esa nol emas.</p>
+    <p>$A^2 = V\Lambda V^{-1}\,V\Lambda V^{-1}$ ko‘paytmada o‘rtasi qisqaradi: $A^2 = V\Lambda^2V^{-1}$. Har bir keyingi ko‘paytuvchi bilan shu takrorlanadi.</p>
+  </div>
+  </details>
+  <p>O‘ngdan chapga o‘qiladi: $V^{-1}$ vektorni xos vektorlar bo‘yicha yoyadi, $\Lambda$ har bir qismni o‘z soniga ko‘paytiradi, $V$ qayta yig‘adi. Diagonal matritsaning darajasi og‘zaki hisoblanadi: diagonaldagi har bir son darajaga ko‘tariladi.</p>
+  <div class="env example" data-name="istalgan $k$ uchun $A^k$">
+    <p>Darsdagi matritsa uchun $V = \begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -2 \end{pmatrix}$, $V^{-1} = \frac13\begin{pmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}$, va</p>
+    <div class="eq nonum">$$\begin{aligned}A^k &= \begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -2 \end{pmatrix}\begin{pmatrix} 5^k &amp; 0 \\ 0 &amp; 2^k \end{pmatrix}\cdot\frac13\begin{pmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{pmatrix} \\[4pt] &= \frac13\begin{pmatrix} 2\cdot5^k+2^k &amp; 5^k-2^k \\ 2\cdot5^k-2\cdot2^k &amp; 5^k+2\cdot2^k \end{pmatrix}.\end{aligned}$$</div>
+    <p>$k = 1$ da $A$ ning o‘zi chiqadi. $k = 5$ da: $5^5 = 3125$, $2^5 = 32$, va $A^5 = \begin{pmatrix} 2094 &amp; 1031 \\ 2062 &amp; 1063 \end{pmatrix}$ — matritsalarni besh marta ko‘paytirmasdan.</p>
+  </div>
+  <p>Diagonallashtirish har doim ham mavjud emas: burishning haqiqiy xos vektorlari yo‘q, siljishda ular yetmaydi. Lekin matritsalarning bir muhim sinfi uchun u albatta mavjud, buning ustiga vektorlari perpendikulyar.</p>
+</section>
+
+<section id="symmetric">
+  <h2>Simmetrik matritsalar</h2>
+  <p>Agar $S^\top = S$ bo‘lsa, $S$ matritsa <span class="term">simmetrik</span> (symmetric). Bunday matritsalar tasodifan paydo bo‘lmaydi: skalyar ko‘paytmalar matritsasi $X^\top X$, kovariatsiya matritsasi, ikkinchi hosilalar matritsasi simmetrik. Simmetrik matritsa va istalgan vektorlar uchun</p>
+  <div class="eq" id="eq-sym">$$(S\mathbf{x}) \cdot \mathbf{y} = \mathbf{x}^\top S^\top\mathbf{y} = \mathbf{x}^\top S\mathbf{y} = \mathbf{x} \cdot (S\mathbf{y}).$$</div>
+  <div class="env thm" data-name="simmetrik matritsaning xos qiymatlari va vektorlari">
+    <p>$S$ — elementlari haqiqiy simmetrik matritsa bo‘lsin. U holda</p>
+    <ol>
+      <li>uning barcha xos qiymatlari haqiqiy;</li>
+      <li>turli xos qiymatlarga mos xos vektorlar perpendikulyar.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p><strong>Perpendikulyarlik.</strong> $S\mathbf{u} = \lambda\mathbf{u}$, $S\mathbf{v} = \mu\mathbf{v}$ va $\lambda \ne \mu$ bo‘lsin. <a class="eq-ref" href="#eq-sym"></a> ga ko‘ra $\lambda\,(\mathbf{u} \cdot \mathbf{v}) = (S\mathbf{u}) \cdot \mathbf{v} = \mathbf{u} \cdot (S\mathbf{v}) = \mu\,(\mathbf{u} \cdot \mathbf{v})$. Demak, $(\lambda - \mu)(\mathbf{u} \cdot \mathbf{v}) = 0$ va $\mathbf{u} \cdot \mathbf{v} = 0$.</p>
+    <p><strong>Haqiqiylik, $n = 2$.</strong> $S = \begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix}$ uchun <a class="eq-ref" href="#eq-char2"></a> tenglamaning diskriminanti $(a + c)^2 - 4(ac - b^2) = (a - c)^2 + 4b^2 \ge 0$, va ikkala ildiz haqiqiy.</p>
+    <p><strong>Haqiqiylik, istalgan $n$.</strong> $S\mathbf{z} = \lambda\mathbf{z}$ bo‘lsin, bu yerda $\lambda$ va $\mathbf{z} \ne \mathbf{0}$ ning koordinatalari kompleks bo‘lishi mumkin; ustidagi chiziqcha — kompleks qo‘shma. $q = \bar{\mathbf{z}}^\top S\mathbf{z}$ son o‘z qo‘shmasi bilan bir xil: $\bar q = \mathbf{z}^\top S\bar{\mathbf{z}}$, son esa transponirlashda o‘zgarmaydi, shuning uchun $\bar q = \bar{\mathbf{z}}^\top S^\top\mathbf{z} = q$. Demak, $q$ haqiqiy. Boshqa tomondan, $q = \lambda\,\bar{\mathbf{z}}^\top\mathbf{z} = \lambda\,(|z_1|^2 + \ldots + |z_n|^2)$, va $\lambda$ — haqiqiy sonlar nisbati.</p>
+  </div>
+  </details>
+  <p>Ustunlarining uzunligi $1$ bo‘lgan va juft-juft perpendikulyar $Q$ matritsa <span class="term">ortogonal</span> (orthogonal) deyiladi. $Q^\top Q$ ning elementlari — ustunlarning skalyar ko‘paytmalari, shuning uchun $Q^\top Q = I$ va $Q^{-1} = Q^\top$: teskarisini izlash shart emas, transponirlash yetarli. Ortogonal matritsa uzunliklarni saqlaydi, $|Q\mathbf{x}|^2 = \mathbf{x}^\top Q^\top Q\mathbf{x} = |\mathbf{x}|^2$; tekislikda bu burish yoki akslantirish.</p>
+  <div class="env thm" data-name="spektral teorema">
+    <p>Elementlari haqiqiy istalgan simmetrik $S$ matritsani quyidagi ko‘rinishda yozish mumkin:</p>
+    <div class="eq" id="eq-spec">$$S = Q\Lambda Q^\top, \qquad Q^\top Q = I,$$</div>
+    <p>bu yerda $\Lambda$ — xos qiymatlarning diagonal matritsasi, $Q$ ning ustunlari esa — uzunligi birga teng xos vektorlar. Boshqacha aytganda, xos vektorlardan iborat ortonormal bazis bor.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot <small>2×2 matritsalar uchun</small></summary>
+    <div class="proof-body">
+    <p>Diskriminant $(a - c)^2 + 4b^2$ ga teng. Agar u nol bo‘lsa, $a = c$ va $b = 0$, ya’ni $S = aI$, va uzunligi $1$ bo‘lgan istalgan perpendikulyar vektorlar jufti to‘g‘ri keladi. Agar u musbat bo‘lsa, xos qiymatlar ikkita va har xil. Oldingi teoremaga ko‘ra ularning vektorlari perpendikulyar; har birini uzunligiga bo‘lib, $Q$ ning ustunlarini olamiz. Ular erkli, shuning uchun diagonallashtirish teoremasiga ko‘ra $S = Q\Lambda Q^{-1} = Q\Lambda Q^\top$.</p>
+  </div>
+  </details>
+  <details class="deeper">
+    <summary>Istalgan o‘lcham uchun isbot</summary>
+    <div class="deeper-body">
+    <p>$\mathbf{x}^\top S\mathbf{x}$ funksiya uzluksiz va birlik sferada eng katta qiymatiga erishadi; bu $\mathbf{q}_1$ nuqtada yuz bersin, qiymatning o‘zi esa $\lambda_1$ bo‘lsin. $\mathbf{q}_1$ — xos vektor ekanini ko‘rsatamiz. Istalgan birlik $\mathbf{u} \perp \mathbf{q}_1$ ni olamiz va $\mathbf{x}(t) = \mathbf{q}_1\cos t + \mathbf{u}\sin t$ yoy bo‘ylab yuramiz. Uning bo‘ylab</p>
+    <div class="eq nonum">$$\mathbf{x}^\top S\mathbf{x} = \lambda_1\cos^2t + 2\,(\mathbf{u} \cdot S\mathbf{q}_1)\sin t\cos t + (\mathbf{u} \cdot S\mathbf{u})\sin^2t.$$</div>
+    <p>$t = 0$ da bu yerda maksimum, shuning uchun hosila nolga teng: $2\,(\mathbf{u} \cdot S\mathbf{q}_1) = 0$. $S\mathbf{q}_1$ vektor $\mathbf{q}_1$ ga perpendikulyar barcha $\mathbf{u}$ larga perpendikulyar, demak, u $\mathbf{q}_1$ to‘g‘ri chizig‘ida yotadi: $S\mathbf{q}_1 = c\,\mathbf{q}_1$, bunda $c = \mathbf{q}_1 \cdot S\mathbf{q}_1 = \lambda_1$.</p>
+    <p>Agar $\mathbf{w} \perp \mathbf{q}_1$ bo‘lsa, $\mathbf{q}_1 \cdot S\mathbf{w} = (S\mathbf{q}_1) \cdot \mathbf{w} = \lambda_1\,(\mathbf{q}_1 \cdot \mathbf{w}) = 0$: $S$ almashtirish $\mathbf{q}_1$ ga perpendikulyar vektorlar to‘plamidan tashqariga chiqarmaydi. O‘lchami bittaga kichik bu to‘plamda mulohazani takrorlaymiz va $\mathbf{q}_2$ ni, keyin $\mathbf{q}_3$ ni va shu tariqa $\mathbf{q}_n$ gacha olamiz.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="simmetrik matritsa">
+    <p>$S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}$: izi $7$, determinanti $6$, $\lambda^2 - 7\lambda + 6 = 0$, xos qiymatlar $6$ va $1$. Vektorlar: $S - 6I = \begin{pmatrix} -1 &amp; 2 \\ 2 &amp; -4 \end{pmatrix}$ dan $(2; 1)$, $S - I = \begin{pmatrix} 4 &amp; 2 \\ 2 &amp; 1 \end{pmatrix}$ dan $(-1; 2)$ chiqadi. Skalyar ko‘paytma $2 \cdot (-1) + 1 \cdot 2 = 0$. Ikkalasining uzunligi $\sqrt5$, shuning uchun</p>
+    <div class="eq" id="eq-s">$$S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix} = Q\begin{pmatrix} 6 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}Q^\top, \qquad Q = \frac{1}{\sqrt5}\begin{pmatrix} 2 &amp; -1 \\ 1 &amp; 2 \end{pmatrix}.$$</div>
+  </div>
+</section>
+
+<section id="power">
+  <h2>Darajali usul: bosh vektor qanday topiladi</h2>
+  <p>Matritsa bilan ketma-ket ko‘p marta ta’sir qilamiz. Vektorning moduli eng katta xos qiymatga mos qismi qolganlaridan tezroq o‘sadi, va yo‘nalish asta-sekin unga buriladi. Sonlar o‘sib ketmasligi uchun har qadamda vektorni uzunligiga bo‘lamiz:</p>
+  <div class="eq" id="eq-power">$$\mathbf{x}_{k+1} = \frac{A\mathbf{x}_k}{|A\mathbf{x}_k|}.$$</div>
+  <div class="env thm" data-name="darajali usulning yaqinlashishi">
+    <p>$A$ ning $\mathbf{v}_1, \ldots, \mathbf{v}_n$ xos vektorlardan iborat bazisi bo‘lsin, bunda $|\lambda_1| &gt; |\lambda_2| \ge \ldots \ge |\lambda_n|$, va $\mathbf{x}_0 = c_1\mathbf{v}_1 + \ldots + c_n\mathbf{v}_n$ da $c_1 \ne 0$ bo‘lsin. U holda</p>
+    <div class="eq" id="eq-power-lim">$$\frac{1}{\lambda_1^k}A^k\mathbf{x}_0 \to c_1\mathbf{v}_1 \quad (k \to \infty),$$</div>
+    <p>ya’ni $\mathbf{x}_k$ vektorning to‘g‘ri chizig‘i $\mathbf{v}_1$ ning to‘g‘ri chizig‘iga intiladi, og‘ish esa $C\left|\lambda_2/\lambda_1\right|^k$ dan sekin kamaymaydi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>$A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + \ldots + c_n\lambda_n^k\mathbf{v}_n$. $\lambda_1^k$ ga bo‘lamiz: birinchi qo‘shiluvchi $c_1\mathbf{v}_1$ bo‘ladi, qolganlari — $c_i(\lambda_i/\lambda_1)^k\mathbf{v}_i$. $i \ge 2$ da kasrning moduli $|\lambda_2/\lambda_1| &lt; 1$ dan katta emas, shuning uchun ular yig‘indisining uzunligi $C|\lambda_2/\lambda_1|^k$ dan oshmaydi, bu yerda $C = |c_2||\mathbf{v}_2| + \ldots + |c_n||\mathbf{v}_n|$, va nolga intiladi. Uzunlikka bo‘lish faqat uzunlikni va, ehtimol, ishorani o‘zgartiradi, shuning uchun $\mathbf{x}_k$ va $A^k\mathbf{x}_0$ ning to‘g‘ri chizig‘i bitta.</p>
+  </div>
+  </details>
+  <p>Xos qiymat topilgan yo‘nalishdan olinadi. Agar $\mathbf{x}$ xos vektorga yaqin bo‘lsa, $A\mathbf{x} \approx \lambda\mathbf{x}$, va $\mathbf{x}$ ga skalyar ko‘paytirgandan keyin</p>
+  <div class="eq" id="eq-ray">$$\lambda \approx \frac{\mathbf{x} \cdot A\mathbf{x}}{\mathbf{x} \cdot \mathbf{x}}.$$</div>
+  <p>Bu kasr <span class="term">Reley nisbati</span> (Rayleigh quotient) deyiladi. Darsdagi matritsa va $\mathbf{x}_0 = (1; 0)$ start uchun:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$k$</th><th>$A^k\mathbf{x}_0$ yo‘nalishi</th><th>$(1; 1)$ gacha burchak</th><th>$\lambda$ bahosi</th></tr></thead>
+      <tbody>
+        <tr><td>$0$</td><td>$(1; 0)$</td><td>$45^\circ$</td><td>$4$</td></tr>
+        <tr><td>$1$</td><td>$(4; 2)$</td><td>$18{,}4^\circ$</td><td>$5$</td></tr>
+        <tr><td>$2$</td><td>$(18; 14)$</td><td>$7{,}1^\circ$</td><td>$5{,}077$</td></tr>
+        <tr><td>$3$</td><td>$(86; 78)$</td><td>$2{,}8^\circ$</td><td>$5{,}042$</td></tr>
+        <tr><td>$4$</td><td>$(422; 406)$</td><td>$1{,}1^\circ$</td><td>$5{,}018$</td></tr>
+        <tr><td>$5$</td><td>$(2094; 2062)$</td><td>$0{,}44^\circ$</td><td>$5{,}008$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Burchak har qadamda taxminan $2{,}5$ marta kamayadi, ya’ni $\lambda_2/\lambda_1 = 0{,}4$ ga ko‘payadi. PageRank ning dastlabki algoritmi shu tamoyilda ishlagan: sahifalar muhimligi vektori — havolalar bo‘yicha o‘tishlar matritsasining bosh xos vektori.</p>
+
+  <div data-widget="power">
+    <p class="figcaption">«Qadam» tugmasi vektorni matritsaga ko‘paytiradi va uzunligini $1$ ga keltiradi; oldingi holatlar xiralashadi. Punktir — xos to‘g‘ri chiziqlar: moviy-yashili — boshi. «Misol» tez yaqinlashadi, nisbat $\lambda_2/\lambda_1 = 0{,}4$. «Yaqin λ» da u $0{,}8$, va qadamlar ko‘proq kerak. «Manfiy λ₂» da vektor chiziqqa navbat bilan ikki tomondan yaqinlashadi. Startni ikkinchi xos to‘g‘ri chiziqqa qo‘ying: vektorda bosh qism yo‘q, va u chiziqdan chiqmaydi.</p>
+  </div>
+</section>
+
+<section id="quad">
+  <h2>Kvadratik forma va o‘qlarni burish</h2>
+  <p>Simmetrik matritsa almashtirishdan tashqari funksiyani ham beradi. $\mathbf{x}^\top S\mathbf{x}$ ifoda <span class="term">kvadratik forma</span> (quadratic form) deyiladi. <a class="eq-ref" href="#eq-s"></a> dagi matritsa uchun</p>
+  <div class="eq nonum">$$\mathbf{x}^\top S\mathbf{x} = 5x_1^2 + 4x_1x_2 + 2x_2^2.$$</div>
+  <p>Diagonal elementlar kvadratlar oldida turadi, $x_1x_2$ oldidagi koeffitsiyent esa — ikkilangan diagonaldan tashqari element. $4x_1x_2$ aralash qo‘shiluvchi xalaqit beradi: u tufayli kosaning shakli va qayerda tikroq ekani ko‘rinmaydi. O‘qlarni burish uni yo‘q qiladi.</p>
+  <div class="env thm" data-name="bosh o‘qlarga keltirish">
+    <p>$S = Q\Lambda Q^\top$ — spektral teoremadagi yoyilma, $\mathbf{y} = Q^\top\mathbf{x}$ esa — $\mathbf{x}$ nuqtaning xos vektorlar bazisidagi koordinatalari bo‘lsin. U holda</p>
+    <div class="eq" id="eq-main-axes">$$\mathbf{x}^\top S\mathbf{x} = \lambda_1y_1^2 + \ldots + \lambda_ny_n^2.$$</div>
+    <p>Xususan, istalgan $\mathbf{x}$ uchun $\lambda_{\min}|\mathbf{x}|^2 \le \mathbf{x}^\top S\mathbf{x} \le \lambda_{\max}|\mathbf{x}|^2$, va chegaralarga mos xos vektorlarda erishiladi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>$\mathbf{x}^\top S\mathbf{x} = \mathbf{x}^\top Q\Lambda Q^\top\mathbf{x} = (Q^\top\mathbf{x})^\top\Lambda(Q^\top\mathbf{x}) = \mathbf{y}^\top\Lambda\mathbf{y}$ — bu $\lambda_iy_i^2$ lar yig‘indisi. Har bir $\lambda_i$ ni eng kattasi bilan almashtiramiz: yig‘indi kamaymaydi va $\lambda_{\max}(y_1^2 + \ldots + y_n^2) = \lambda_{\max}|\mathbf{y}|^2 = \lambda_{\max}|\mathbf{x}|^2$ bo‘ladi, chunki $Q^\top$ uzunlikni saqlaydi. Quyi chegara ham shunday. Agar $\mathbf{x}$ — $\lambda$ sonli xos vektor bo‘lsa, $\mathbf{x}^\top S\mathbf{x} = \lambda|\mathbf{x}|^2$.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="aralash qo‘shiluvchisiz kosa">
+    <p><a class="eq-ref" href="#eq-s"></a> dagi $S$ uchun yangi koordinatalar $y_1 = \frac{2x_1 + x_2}{\sqrt5}$ va $y_2 = \frac{-x_1 + 2x_2}{\sqrt5}$, va</p>
+    <div class="eq nonum">$$5x_1^2 + 4x_1x_2 + 2x_2^2 = 6y_1^2 + y_2^2.$$</div>
+    <p>$(1; 1)$ nuqtada tekshiramiz: chapda $5 + 4 + 2 = 11$, o‘ngda $6 \cdot \frac95 + \frac15 = \frac{55}{5} = 11$. $6y_1^2 + y_2^2 = c$ sath chiziqlari — ellipslar. $(2; 1)$ bo‘ylab yarim o‘q $\sqrt{c/6}$, $(-1; 2)$ bo‘ylab yarim o‘q $\sqrt c$: $\lambda$ qancha katta bo‘lsa, kosa shuncha tik va o‘q shuncha qisqa.</p>
+  </div>
+  <p>Xos qiymatlarning ishoralari sirtning turini belgilaydi. Barcha $\lambda_i &gt; 0$ — kosa, bunday matritsa <strong>musbat aniqlangan</strong> (positive definite) deyiladi: barcha $\mathbf{x} \ne \mathbf{0}$ da $\mathbf{x}^\top S\mathbf{x} &gt; 0$. Barcha $\lambda_i &lt; 0$ — to‘ntarilgan kosa. Ikkala ishora ham bor — egar. Agar nol $\lambda$ musbatlari bilan yonma-yon bo‘lsa, tubi yassi tarnov hosil bo‘ladi.</p>
+
+  <div data-widget="quad-form">
+    <p class="figcaption">$ax^2 + 2bxy + cy^2$ formaning sath chiziqlari: ko‘klari — u musbat joyda, to‘q sariqlari — manfiy joyda; punktir — xos to‘g‘ri chiziqlar. $b$ ni oshiring: kosa cho‘ziladi, $b^2 = ac$ da tarnovga, undan keyin egarga aylanadi. «O‘qlarni burish» tugmasi xos to‘g‘ri chiziqlarni koordinata o‘qlariga keltiradi, va aralash qo‘shiluvchi yo‘qoladi.</p>
+  </div>
+
+  <h3 id="gd">Bu gradiyent tushishga nima beradi</h3>
+  <p>$f(\mathbf{x}) = \frac12\mathbf{x}^\top S\mathbf{x} - \mathbf{b}^\top\mathbf{x}$ bo‘lsin, bu yerda $S$ musbat aniqlangan, $\mathbf{x}^*$ esa — $S\mathbf{x} = \mathbf{b}$ ning yechimi. Qavslarni ochsak, $f(\mathbf{x}) - f(\mathbf{x}^*) = \frac12(\mathbf{x} - \mathbf{x}^*)^\top S(\mathbf{x} - \mathbf{x}^*)$ chiqadi. Demak, koordinatalar boshini minimumga siljitib, o‘qlarni burgandan keyin funksiya mustaqil $\frac12\lambda_iy_i^2$ parabolalarga ajraladi. <a data-lesson="6.3"></a> aynan shu almashtirishdan foydalanadi: u yerda $L = \lambda_{\max}$ — eng tik qiyalik, $\mu = \lambda_{\min}$ — eng yotiq, $\kappa = L/\mu$.</p>
+  <p>Bu yerdagi $\kappa$ son — <a data-lesson="3.4" data-case="prep"></a> darsidagi shartlanganlik sonining o‘zi. Haqiqatan, $|S\mathbf{x}|^2 = |\Lambda\mathbf{y}|^2 = \sum\lambda_i^2y_i^2$, shuning uchun simmetrik matritsaning eng katta cho‘zishi $\max|\lambda_i|$, eng kichigi $\min|\lambda_i|$ ga teng, va teskarilanuvchi $S$ uchun</p>
+  <div class="eq" id="eq-kappa">$$\kappa(S) = \frac{\max|\lambda_i|}{\min|\lambda_i|}.$$</div>
+  <p>Misoldagi $S$ uchun $\kappa = 6$. Simmetrik bo‘lmagan matritsalarda bu formula noto‘g‘ri: darsdagi $A$ uchun xos qiymatlar nisbati $2{,}5$, holbuki $\kappa(A) \approx 2{,}62$.</p>
+</section>
+
+<section id="pca">
+  <h2>Bosh komponentalar usuli</h2>
+  <p>Obyektlarning belgilari ko‘p, biz esa bir-ikkitasini qoldirib, kamroq yo‘qotishni istaymiz. Bosh komponentalar usuli (principal component analysis, PCA) ma’lumotlar eng ko‘p tarqalgan yo‘nalishni izlaydi: unga proyeksiya obyektlarni eng yaxshi farqlaydi.</p>
+  <p>$\mathbf{x}_1, \ldots, \mathbf{x}_m$ — o‘rtachasi allaqachon ayirilgan obyektlar bo‘lsin, ya’ni ularning yig‘indisi nolga teng. Obyektning $\mathbf{u}$ birlik vektorga proyeksiyasi — $\mathbf{u} \cdot \mathbf{x}_i$ son (<a data-lesson="3.1"></a>), proyeksiyalar o‘rtachasi ham nol, ularning dispersiyasi esa — o‘rtacha kvadrat. Obyektlarni $X$ matritsaning satrlariga yig‘amiz va <span class="term">kovariatsiya matritsasini</span> (covariance matrix) kiritamiz: $C = \frac1mX^\top X$. Uning diagonalida belgilarning dispersiyalari, diagonaldan tashqarida kovariatsiyalar turadi.</p>
+  <div class="env thm" data-name="birinchi bosh komponenta">
+    <p>Markazlashtirilgan ma’lumotlarning $\mathbf{u}$ birlik vektorga proyeksiyalari dispersiyasi quyidagiga teng:</p>
+    <div class="eq" id="eq-var">$$\frac1m\sum_{i=1}^m(\mathbf{u} \cdot \mathbf{x}_i)^2 = \mathbf{u}^\top C\mathbf{u}.$$</div>
+    <p>U $\mathbf{u}$ vektor $C$ ning eng katta xos qiymatli xos vektori bo‘lganda eng katta va shu $\lambda_{\max}$ qiymatga teng. Barcha xos qiymatlar yig‘indisi belgilar dispersiyalari yig‘indisiga teng.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+    <p>$\mathbf{u} \cdot \mathbf{x}_i$ sonlar — $X\mathbf{u}$ vektorning koordinatalari, shuning uchun ular kvadratlarining yig‘indisi $|X\mathbf{u}|^2 = \mathbf{u}^\top X^\top X\mathbf{u}$ ga teng. $m$ ga bo‘lish <a class="eq-ref" href="#eq-var"></a> ni beradi. $C$ matritsa simmetrik, va bosh o‘qlar haqidagi teoremaga ko‘ra $\mathbf{u}^\top C\mathbf{u} \le \lambda_{\max}|\mathbf{u}|^2 = \lambda_{\max}$, tenglikka xos vektorda erishiladi.</p>
+    <p>$\mathbf{q}_1, \ldots, \mathbf{q}_n$ — xos vektorlar bazisi bo‘lsin. $\lambda_j$ son — $\mathbf{q}_j$ ga proyeksiyalar dispersiyasi, va $\sum_j(\mathbf{q}_j \cdot \mathbf{x}_i)^2 = |\mathbf{x}_i|^2$. $i$ bo‘yicha o‘rtachalab, $\sum\lambda_j$ ning $|\mathbf{x}_i|^2$ o‘rtachasiga, ya’ni koordinatalar dispersiyalari yig‘indisiga teng ekanini olamiz.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="to‘rtta obyekt, ikkita belgi">
+    <p>$(2; 2)$, $(4; 4)$, $(6; 6)$, $(8; 4)$ nuqtalarning o‘rtachasi $(5; 4)$. Markazlashtirgandan keyin: $(-3; -2)$, $(-1; 0)$, $(1; 2)$, $(3; 0)$. Hisoblaymiz:</p>
+    <div class="eq nonum">$$C = \frac14\begin{pmatrix} 9+1+1+9 &amp; 6+0+2+0 \\ 6+0+2+0 &amp; 4+0+4+0 \end{pmatrix} = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}.$$</div>
+    <p>Bu <a class="eq-ref" href="#eq-s"></a> dagi matritsa: xos qiymatlar $6$ va $1$, birinchi komponenta $\mathbf{q}_1 = \frac{1}{\sqrt5}(2; 1)$. Unga proyeksiyalar: $\frac{1}{\sqrt5}(-8;\; -2;\; 4;\; 6)$, ularning dispersiyasi $\frac14 \cdot \frac{64 + 4 + 16 + 36}{5} = 6$. Ikki son o‘rniga bitta son tarqoqlikning $\frac{6}{6 + 1} \approx 86\,\%$ ini saqlaydi. Birorta ham boshlang‘ich belgi buncha bermaydi: $\frac57 \approx 71\,\%$ va $\frac27 \approx 29\,\%$.</p>
+  </div>
+
+  <div data-widget="pca">
+    <p class="figcaption">To‘g‘ri chiziqni buring: kesmalar nuqtalardan ularning proyeksiyalariga olib boradi. Pastki grafikda — proyeksiyalar dispersiyasining to‘g‘ri chiziq burchagiga bog‘liqligi. U birinchi bosh komponentada eng katta, unga perpendikulyar ikkinchisida eng kichik. «Birinchi komponentaga» tugmasi chiziqni maksimumga olib boradi.</p>
+  </div>
+
+  <p>Kodda kovariatsiya matritsasini simmetrik matritsalar uchun mo‘ljallangan <code>eigh</code> funksiyasi yoyadi. U xos qiymatlarni o‘sish tartibida qaytaradi:</p>
+  <pre><code class="language-python">import numpy as np
+
+X = np.array([[2, 2], [4, 4], [6, 6], [8, 4]], dtype=float)
+Z = X - X.mean(axis=0)          # markazlashtiramiz
+C = Z.T @ Z / len(Z)
+lam, Q = np.linalg.eigh(C)      # xos vektorlar — Q ning ustunlari
+q1 = Q[:, -1] * np.sign(Q[0, -1])
+
+print("C =", C.tolist())
+print("lambda =", lam.round(6))
+print("q1 =", q1.round(4), " share =", round(lam[-1] / lam.sum(), 3))
+print("scores =", (Z @ q1).round(3))
+
+# C = [[5.0, 2.0], [2.0, 2.0]]
+# lambda = [1. 6.]
+# q1 = [0.8944 0.4472]  share = 0.857
+# scores = [-3.578 -0.894  1.789  2.683]</code></pre>
+  <p>Xos vektorning ishorasi aniqlanmagan: $\mathbf{q}_1$ va $-\mathbf{q}_1$ teng huquqli, turli kutubxonalar turlichasini qaytaradi. <code>np.sign</code> li satr birinchi koordinatasi musbat bo‘lganini tanlaydi.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Nol vektorni xos deb hisoblash">
+    <p>$A\mathbf{0} = \lambda\mathbf{0}$ tenglik istalgan $\lambda$ da to‘g‘ri, shuning uchun nol vektor ta’rifdan chiqarilgan. Agar $(A - \lambda I)\mathbf{v} = \mathbf{0}$ ni yechganda faqat nol chiqsa, xato $\lambda$ da.</p>
+  </div>
+  <div class="env warn" data-label="$V$ ni teskarilash o‘rniga transponirlash">
+    <p>$V^{-1} = V^\top$ faqat ustunlar perpendikulyar va uzunligi $1$ bo‘lganda to‘g‘ri. Darsdagi $A$ matritsada $(1; 1)$ va $(1; -2)$ vektorlar perpendikulyar emas, va haqiqiy teskari matritsa kerak. Simmetrik matritsada vektorlarni uzunligiga bo‘lishni unutmang.</p>
+  </div>
+  <div class="env warn" data-label="Turli matritsalarning xos qiymatlarini qo‘shish">
+    <p>$A + B$ va $AB$ ning xos qiymatlari umumiy holda xos qiymatlarning yig‘indisi va ko‘paytmasiga teng emas. Misol: $\begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$ va $\begin{pmatrix} 0 &amp; 0 \\ 1 &amp; 0 \end{pmatrix}$ ning barcha xos qiymatlari nol, ularning yig‘indisi $\begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}$ niki esa — $1$ va $-1$. Bitta matritsaning darajalari va $A + cI$ siljishi uchun qoida to‘g‘ri.</p>
+  </div>
+  <div class="env warn" data-label="Karrali ildiz — demak, diagonallashtirish yo‘q">
+    <p>$3I$ ning ildizi karrali, matritsa esa allaqachon diagonal. Karralilik faqat ogohlantiradi: $(A - \lambda I)\mathbf{v} = \mathbf{0}$ nechta erkli vektor berishini tekshirish kerak.</p>
+  </div>
+  <div class="env warn" data-label="PCA da o‘rtachani ayirishni unutish">
+    <p>Markazlashtirmasdan $\frac1mX^\top X$ koordinatalar boshidan uzoqlikni o‘lchaydi. Misoldagi nuqtalar uchun $\begin{pmatrix} 30 &amp; 22 \\ 22 &amp; 18 \end{pmatrix}$ matritsa chiqardi, uning bosh vektori esa taxminan $(0{,}79; 0{,}61)$ — u bulut bo‘ylab emas, $(5; 4)$ o‘rtachaga qarab cho‘zilgan. Turli birliklardagi belgilar yana standart og‘ishga bo‘linadi, aks holda sonlari katta belgi yutadi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="hisoblamasdan xos vektorlar">
+    <p>Xos qiymatlar va vektorlarni almashtirishning ma’nosidan toping: a) $x$ o‘qiga proyeksiya; b) $y = x$ to‘g‘ri chiziqqa nisbatan akslantirish; c) $180^\circ$ ga burish.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) $x$ o‘qi o‘zgarmaydi: $\lambda = 1$, vektor $(1; 0)$. $y$ o‘qi nolga o‘tadi: $\lambda = 0$, vektor $(0; 1)$.</p>
+      <p>b) $y = x$ to‘g‘ri chiziq joyida: $\lambda = 1$, vektor $(1; 1)$. Unga perpendikulyari teskari o‘giriladi: $\lambda = -1$, vektor $(1; -1)$.</p>
+      <p>c) Har bir vektor qarama-qarshisiga o‘tadi: $\lambda = -1$, istalgan nolmas vektor xos. Bu burishlar orasida istisno: matritsa $-I$ ga teng.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="uchburchak matritsa">
+    <p>$A = \begin{pmatrix} 3 &amp; 1 \\ 0 &amp; 2 \end{pmatrix}$ ning xos qiymatlari va vektorlarini toping. $A^2$, $A^{-1}$ va $A + 4I$ ning xos qiymatlari qanday?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$(3 - \lambda)(2 - \lambda) = 0$: uchburchak matritsada xos qiymatlar diagonalda turadi. $\lambda = 3$ uchun: $v_2 = 0$, vektor $(1; 0)$. $\lambda = 2$ uchun: $v_1 + v_2 = 0$, vektor $(1; -1)$.</p>
+      <p>Uchala matritsaning vektorlari o‘sha: $A^2\mathbf{v} = \lambda^2\mathbf{v}$, $A^{-1}\mathbf{v} = \lambda^{-1}\mathbf{v}$ ($A\mathbf{v} = \lambda\mathbf{v}$ ni $\lambda$ ga bo‘ling va $A^{-1}$ bilan ta’sir qiling), $(A + 4I)\mathbf{v} = (\lambda + 4)\mathbf{v}$. Qiymatlar: $9$ va $4$; $\frac13$ va $\frac12$; $7$ va $6$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="uzoq muddatda obunachilar">
+    <p>Har oy A tarif obunachilarining $10\,\%$ i B tarifga, B obunachilarining $20\,\%$ i A ga o‘tadi. Boshida barcha $300$ kishi B tarifda. $k$ oydan keyin har bir tarifda necha kishi bo‘ladi va bu sonlar nimaga intiladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\mathbf{x}_{k+1} = P\mathbf{x}_k$, bu yerda $P = \begin{pmatrix} 0{,}9 &amp; 0{,}2 \\ 0{,}1 &amp; 0{,}8 \end{pmatrix}$. Izi $1{,}7$, determinanti $0{,}7$: xos qiymatlar $1$ va $0{,}7$. Vektorlar: $1$ uchun — $(2; 1)$, $0{,}7$ uchun — $(1; -1)$.</p>
+      <p>Startni yoyamiz: $(0; 300) = 100\,(2; 1) - 200\,(1; -1)$. Shuning uchun $\mathbf{x}_k = (200 - 200\cdot0{,}7^k;\; 100 + 200\cdot0{,}7^k)$. $k = 1$ da tekshirish: $(60; 240)$ — $300$ ning $20\,\%$ i ketdi.</p>
+      <p>$300$ kishining istalgan boshlang‘ich taqsimotida sonlar $200$ va $100$ ga intiladi: $0{,}7^k$ li qo‘shiluvchi yo‘qoladi. Barqaror taqsimot — $\lambda = 1$ li xos vektor.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="bu qanday sirt">
+    <p>$x^2 + 4xy + y^2$ formani bosh o‘qlarga keltiring va u kosami yoki egarmi ekanini aniqlang. Forma manfiy bo‘ladigan nuqtani toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Matritsa $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 1 \end{pmatrix}$: izi $2$, determinanti $-3$, xos qiymatlar $3$ va $-1$, vektorlari $\frac{1}{\sqrt2}(1; 1)$ va $\frac{1}{\sqrt2}(-1; 1)$. Yangi $u = \frac{x + y}{\sqrt2}$, $v = \frac{y - x}{\sqrt2}$ koordinatalarda forma $3u^2 - v^2$ ga teng — bu egar.</p>
+      <p>U ikkinchi vektor bo‘ylab manfiy: $(1; -1)$ nuqtada $1 - 4 + 1 = -2 = -1 \cdot |(1; -1)|^2$ chiqadi. $x^2$ va $y^2$ oldidagi musbat koeffitsiyentlar hali kosani bildirmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="gradiyent tushish qadami">
+    <p>Gradiyent tushish $S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}$ bilan $f(\mathbf{x}) = \frac12\mathbf{x}^\top S\mathbf{x}$ ni minimallashtiradi; gradiyent $S\mathbf{x}$ ga teng. Qaysi $\eta &gt; 0$ larda nuqta istalgan startdan minimumga boradi? Qaysi $\eta$ da eng yomon tashkil etuvchi eng tez kamayadi, va bunda minimumgacha masofa $1000$ marta kamayishi uchun nechta qadam yetadi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Qadam: $\mathbf{x}_{t+1} = \mathbf{x}_t - \eta S\mathbf{x}_t = (I - \eta S)\mathbf{x}_t$. $I - \eta S$ ning xos vektorlari $S$ niki bilan bir xil, xos qiymatlari esa $1 - 6\eta$ va $1 - \eta$. Har bir tashkil etuvchi o‘z soniga ko‘payadi, shuning uchun $|1 - 6\eta| &lt; 1$ va $|1 - \eta| &lt; 1$ kerak: $0 &lt; \eta &lt; \frac13$.</p>
+      <p>Modullarning kattasi ular teng bo‘lganda eng kichik: $6\eta - 1 = 1 - \eta$, $\eta = \frac27$. U holda ikkalasi ham $q = \frac57$. Vektorlar perpendikulyar, shuning uchun $|\mathbf{x}_t| = q^t|\mathbf{x}_0|$ aniq bajariladi. $\left(\frac57\right)^t \le 10^{-3}$, ya’ni $t \ge \frac{\ln 1000}{\ln 1{,}4} \approx 20{,}5$ kerak — $21$ ta qadam yetadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="belgilar obyektlardan ko‘p bo‘lgandagi PCA">
+    <p>$X$ — $m \times n$ matritsa bo‘lsin. $X^\top X$ ning xos qiymatlari manfiy emasligini va $X^\top X$ bilan $XX^\top$ ning nolmas xos qiymatlari bir xil ekanini isbotlang. Har birida $10\,000$ piksel bo‘lgan $100$ ta rasm berilsa, bu qanday yordam beradi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Agar $X^\top X\mathbf{v} = \lambda\mathbf{v}$ bo‘lsa, $\lambda|\mathbf{v}|^2 = \mathbf{v}^\top X^\top X\mathbf{v} = |X\mathbf{v}|^2 \ge 0$.</p>
+      <p>$\lambda \ne 0$ bo‘lsin. $X^\top X\mathbf{v} = \lambda\mathbf{v}$ ni chapdan $X$ ga ko‘paytiramiz: $XX^\top(X\mathbf{v}) = \lambda(X\mathbf{v})$. $X\mathbf{v}$ vektor nol emas, aks holda $\lambda\mathbf{v} = \mathbf{0}$ bo‘lardi. Demak, $\lambda$ — $XX^\top$ ning $X\mathbf{v}$ vektorli xos qiymati. Aksi — $X$ ni $X^\top$ ga almashtirgan holda shu mulohazaning o‘zi.</p>
+      <p>$X^\top X$ matritsaning o‘lchami $10\,000 \times 10\,000$, $XX^\top$ niki esa — atigi $100 \times 100$. Kichigini yoyamiz, uning $\mathbf{w}$ vektorlarini topamiz, bosh komponentalarni esa $X^\top\mathbf{w}$ ni uzunligiga bo‘lib olamiz.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Xos vektor nol emas va o‘z to‘g‘ri chizig‘ida qoladi: $A\mathbf{v} = \lambda\mathbf{v}$. Sonlar $\det(A - \lambda I) = 0$ dan topiladi, ularning yig‘indisi — iz, ko‘paytmasi — determinant.</li>
+      <li>Agar xos vektorlar bazisga yetsa, $A = V\Lambda V^{-1}$ va $A^k = V\Lambda^kV^{-1}$. Burish va siljishda ular yetmaydi.</li>
+      <li>Simmetrik matritsaning xos qiymatlari haqiqiy, vektorlari esa ortonormal bazis hosil qiladi: $S = Q\Lambda Q^\top$.</li>
+      <li>Darajali usul bosh vektorni topadi, xato har qadamda taxminan $|\lambda_2/\lambda_1|$ ga ko‘payadi.</li>
+      <li>O‘qlarni burish $\mathbf{x}^\top S\mathbf{x}$ ni $\sum\lambda_iy_i^2$ ga aylantiradi. $\lambda_i$ ning ishoralari bu kosami yoki egarmi ekanini, chetki $\lambda$ lar nisbati esa u qanchalik cho‘zilganini aytadi.</li>
+      <li>Bosh komponentalar — kovariatsiya matritsasining xos vektorlari, xos qiymatlar — ular bo‘ylab dispersiyalar.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ matritsa $\\mathbf{v} = (1; -1)$ ga ta’sir qiladi. Qaysi biri to‘g‘ri?", "options": ["$\\mathbf{v}$ xos emas: uning manfiy koordinatasi bor", "$\\mathbf{v}$ xos, $\\lambda = 1$", "$\\mathbf{v}$ xos, $\\lambda = 3$", "$\\mathbf{v}$ xos, $\\lambda = -1$"], "answer": 1, "explain": "$A\\mathbf{v} = (2 - 1;\\; 1 - 2) = (1; -1) = 1 \\cdot \\mathbf{v}$. $3$ soni $(1; 1)$ vektorga mos keladi."},
+      {"q": "$2 \\times 2$ matritsaning izi $5$, determinanti $6$. Uning xos qiymatlari qanday?", "options": ["$5$ va $6$", "$1$ va $6$", "Matritsaning o‘zini bilmasdan aytib bo‘lmaydi", "$2$ va $3$"], "answer": 3, "explain": "$\\lambda^2 - 5\\lambda + 6 = 0$. $2 \\times 2$ matritsa uchun iz va determinant vektorlarni emas, sonlarni topishga yetadi."},
+      {"q": "$\\lambda = 0$ — $A$ matritsaning xos qiymati. Bu nimani bildiradi?", "options": ["$A$ aynigan", "$A$ — nol matritsa", "$A$ ning xos vektorlari yo‘q", "Bunday bo‘lmaydi: xos qiymat nol bo‘la olmaydi"], "answer": 0, "explain": "$A\\mathbf{v} = 0 \\cdot \\mathbf{v} = \\mathbf{0}$ bo‘ladigan nolmas $\\mathbf{v}$ bor, shuning uchun $\\det A = 0$. Nol bo‘la olmaydigani — xos qiymat emas, xos vektor."},
+      {"q": "Nega $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ siljishni diagonal ko‘rinishga keltirib bo‘lmaydi?", "options": ["Uning determinanti $1$ ga teng", "Uning haqiqiy xos qiymatlari yo‘q", "Uning barcha xos vektorlari bitta to‘g‘ri chiziqda yotadi", "U teskarilanuvchi emas"], "answer": 2, "explain": "Yagona $\\lambda = 1$, va $(A - I)\\mathbf{v} = \\mathbf{0}$ faqat $x$ o‘qini beradi. Tekislik bazisi uchun ikkinchi erkli vektor kerak."},
+      {"q": "Matritsaning xos qiymatlari $10$ va $9$. Darajali usulning og‘ishi bir qadamda taxminan necha marta kamayadi?", "options": ["$10$ marta", "$\\frac{10}{9}$ marta", "$9$ marta", "Usul yaqinlashmaydi, sonlar juda yaqin"], "answer": 1, "explain": "Og‘ish $\\lambda_2/\\lambda_1 = 0{,}9$ ga ko‘payadi. Usul yaqinlashadi, lekin sekin: $10$ marta kamayishga taxminan $22$ qadam ketadi."},
+      {"q": "$\\mathbf{x}^\\top S\\mathbf{x}$ formaning xos qiymatlari $4$ va $1$. $\\mathbf{x}^\\top S\\mathbf{x} = 4$ sath chizig‘i qanday?", "options": ["Radiusi $2$ bo‘lgan aylana", "Ellips, $\\lambda = 4$ li vektor bo‘ylab yarim o‘qi $4$ ga teng", "Giperbola", "Ellips, $\\lambda = 4$ li vektor bo‘ylab yarim o‘qi $1$ ga teng"], "answer": 3, "explain": "$4y_1^2 + y_2^2 = 4$: $y_2 = 0$ da $y_1 = \\pm1$, $y_1 = 0$ da $y_2 = \\pm2$ chiqadi. Kattaroq $\\lambda$ ga qisqa o‘q mos keladi."},
+      {"q": "Kovariatsiya matritsasining xos qiymatlari $8$, $1{,}5$ va $0{,}5$. Bitta bosh komponenta tarqoqlikning qancha ulushini saqlaydi?", "options": ["$80\\,\\%$", "$8\\,\\%$", "$33\\,\\%$", "$94\\,\\%$"], "answer": 0, "explain": "$\\frac{8}{8 + 1{,}5 + 0{,}5} = 0{,}8$. Barcha yo‘nalishlar teng huquqli bo‘lganda $33\\,\\%$ chiqardi, $8$ esa — ulush emas, dispersiya."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

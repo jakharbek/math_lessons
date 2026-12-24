@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="uz" data-lesson="6.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.2 Qavariqlik — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Qavariqlik mayda detallarigacha: qavariq to‘plamlar, grafik ustidagi vatar, grafik ostidagi urinma, ikkinchi hosila va gessian sharti, kuchli qavariqlik, nega lokal minimum global, Yensen tengsizligi, subgradiyent; MSE va log-loss qavariq, neyron tarmoq yo‘qotishi esa yo‘q.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Gradiyent tushish faqat oyoq ostidagi qiyalikni ko‘radi. U qiyalik nol bo‘lgan joyda to‘xtaydi va boshqa yerda pastroq joy bor-yo‘qligini bilmaydi. Qavariq funksiyalar uchun bunday savol tug‘ilmaydi: to‘xtadikmi — demak, eng past nuqtani topdik.</p>
+  <p>Gradiyent tushish darsida (<a data-lesson="6.1" data-case="prep"></a>) «ikki chuqurlik» $x^4 - 3x^2 + x$ funksiyasida tushish turli boshlang‘ich nuqtalardan turli minimumlarga kelgan edi. O‘sha yerda va’da berilgan edi: chiziqli va logistik regressiya yo‘qotishlari soddaroq tuzilgan, ularda har qanday lokal minimum global. Bu darsda buni isbotlaymiz va neyron tarmoqlarda nega bunday kafolat yo‘qligini tushunamiz.</p>
+  <p>Butun dars bitta misolga qaytib turadi. Ikki obyekt bor: javobi $y = 1$ bo‘lgan $x = 1$ va javobi $y = 4$ bo‘lgan $x = 2$. Bitta parametrli $\hat y = wx$ modelning o‘rtacha kvadratik xatosi</p>
+  <div class="eq" id="eq-loss">$$L(w) = \frac12\Big((w - 1)^2 + (2w - 4)^2\Big) = 2{,}5\,w^2 - 9w + 8{,}5.$$</div>
+  <p>Bu — minimumi $w^* = 1{,}8$ va eng kichik xatosi $L(1{,}8) = 0{,}4$ bo‘lgan parabola. Bitta minimum, bitta javob. Dars oxiriga yaqin xuddi shu modelni biroz boshqacha, $\hat y = u v x$ ko‘rinishda yozamiz: eng sodda ikki qatlamli tarmoqdagidek bitta ko‘paytuvchi o‘rniga ikkita. Bashoratlar o‘zgarmaydi, lekin minimumning yagonaligi yo‘qoladi.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: kosa, arqon va chizg‘ich</h2>
+  <div class="env intuition">
+    <p>Kosani tasavvur qiling. Uning devorlaridagi ikki nuqta orasiga arqon torting: u tub ustidan havoda o‘tadi. Pastdan chizg‘ich tirang: u kosaga bitta joyda tegadi va hech qayerda ichiga kirmaydi. Istalgan nuqtadan sharchani qo‘yib yuboring: u tubga dumalab tushadi, tiqilib qoladigan joyi yo‘q.</p>
+  </div>
+  <p>Arqon, chizg‘ich va sharcha — qavariq funksiyaning uchta asosiy xossasi:</p>
+  <ul>
+    <li><strong>vatar grafikdan yuqorida yotadi</strong> — bu ta’rif bo‘ladi;</li>
+    <li><strong>urinma grafikdan pastda yotadi</strong> — differensiallanuvchi funksiyalar uchun birinchi mezon;</li>
+    <li><strong>lokal minimum global</strong> — hammasi shuning uchun.</li>
+  </ul>
+  <p>Vatar ikki nuqtani tutashtiradi, shuning uchun funksiya berilgan to‘plamdan boshlash kerak: unda ikki nuqta bilan birga ular orasidagi butun kesma ham yotishi lozim.</p>
+</section>
+
+<section id="sets">
+  <h2>Qavariq to‘plam</h2>
+  <p>$x$ dan $y$ ga boradigan yo‘lning $t$ ulushini bosib o‘tgan nuqta — $x + t(y - x) = (1 - t)x + ty$. $t = 0$ da u $x$ da, $t = 1$ da $y$ da, $t = \frac12$ da o‘rtada. Bu yerda $x$ va $y$ — sonlar yoki $\mathbb{R}^n$ dagi vektorlar (<a data-lesson="3.1"></a>); $\|v\|$, xuddi yaqinlashish tezligi darsidagidek (<a data-lesson="6.3" data-case="prep"></a>), vektor uzunligi.</p>
+  <div class="env def" data-name="qavariq to‘plam">
+    <p>Agar $C \subset \mathbb{R}^n$ to‘plam istalgan ikki nuqtasi bilan birga ular orasidagi kesmani ham o‘z ichiga olsa, u <strong>qavariq</strong> (convex set) deyiladi:</p>
+    <div class="eq" id="eq-set">$$x, y \in C,\; t \in [0;\, 1] \;\Rightarrow\; (1 - t)x + ty \in C.$$</div>
+  </div>
+  <div class="env example" data-name="qaysi to‘plamlar qavariq">
+    <ul>
+      <li><strong>Butun $\mathbb{R}^n$, kesma, nur, to‘g‘ri chiziq</strong> — qavariq. Son o‘qida qavariq to‘plamlar — aynan oraliqlar (va bo‘sh to‘plam).</li>
+      <li><strong>Yarim tekislik</strong> $\{x : a\cdot x \le b\}$ qavariq: $a\cdot\big((1 - t)x + ty\big) = (1 - t)\,a\cdot x + t\,a\cdot y \le (1 - t)b + tb = b$.</li>
+      <li><strong>Shar</strong> $\{x : \|x\| \le r\}$ qavariq: uchburchak tengsizligiga ko‘ra $\|(1 - t)x + ty\| \le (1 - t)\|x\| + t\|y\| \le r$.</li>
+      <li>Tekislikdagi <strong>aylana</strong> $\|x\| = 1$ qavariq emas: $(1; 0)$ va $(-1; 0)$ nuqtalar unda yotadi, ularning o‘rtasi $(0; 0)$ esa yo‘q. Kesishmaydigan ikki doiraning birlashmasi ham qavariq emas.</li>
+    </ul>
+  </div>
+  <p>Istalgan qavariq to‘plamlarning kesishmasi qavariq: agar ikkala nuqta har bir to‘plamda yotsa, kesma ham har birida yotadi. Shuning uchun chiziqli tengsizliklar sistemasi bilan berilgan har qanday to‘plam qavariq. Birlashmada bunday emas, ikki doira misoli buni ko‘rsatadi.</p>
+</section>
+
+<section id="definition">
+  <h2>Qavariq funksiya</h2>
+  <div class="env def" data-name="qavariq funksiya">
+    <p>Qavariq $C$ to‘plamda berilgan $f$ funksiya <strong>qavariq</strong> (convex) deyiladi, agar istalgan $x, y \in C$ va $t \in [0;\, 1]$ uchun</p>
+    <div class="eq" id="eq-chord">$$f\big((1 - t)x + ty\big) \le (1 - t)f(x) + t f(y).$$</div>
+    <p>Agar $x \ne y$ va $t \in (0;\, 1)$ da tengsizlik doim qat’iy bo‘lsa, funksiya <strong>qat’iy qavariq</strong> (strictly convex). Agar $-f$ qavariq bo‘lsa, $f$ <strong>botiq</strong> (concave) deyiladi.</p>
+  </div>
+  <dl class="legend">
+    <dt>chapda</dt><dd>funksiyaning $x$ va $y$ orasidagi kesma nuqtasidagi qiymati</dd>
+    <dt>o‘ngda</dt><dd>shu nuqta ustidagi vatar balandligi; vatar — grafikning $\big(x;\, f(x)\big)$ va $\big(y;\, f(y)\big)$ nuqtalarini tutashtiruvchi kesma</dd>
+  </dl>
+  <div class="env example" data-name="L(w) yo‘qotish uchun vatar">
+    <p><a class="eq-ref" href="#eq-loss"></a> uchun $w = 1$ va $w = 3$ nuqtalarni olamiz. U yerda $L(1) = 2$ va $L(3) = 4$, $w = 2$ o‘rtasi ustida vatar $\frac{2 + 4}{2} = 3$ balandlikda o‘tadi. Funksiyaning o‘zi o‘rtada $L(2) = 10 - 18 + 8{,}5 = 0{,}5$. Vatar $2{,}5$ ga yuqori.</p>
+    <p>Ta’rif uchun bitta juft yetmaydi, hammasi kerak. Kvadratik funksiyada bu bitta hisob bilan tekshiriladi. $g(w) = w^2$ uchun «vatar minus funksiya» ayirmasi</p>
+    <div class="eq" id="eq-square">$$(1 - t)x^2 + ty^2 - \big((1 - t)x + ty\big)^2 = t(1 - t)(x - y)^2 \ge 0,$$</div>
+    <p>chiziqli hadlar esa ayirmada qisqaradi. Shuning uchun $L$ da u $2{,}5\,t(1 - t)(x - y)^2$ ga teng; $t = \frac12$, $x = 1$, $y = 3$ da hisoblaganimizdek $2{,}5\cdot\frac14\cdot 4 = 2{,}5$ chiqadi.</p>
+  </div>
+  <div data-widget="cvx-chord">
+    <p class="figcaption">Ko‘k kesma — vatar, uning uchlarini torting. «$t$ ulush» slayderi kesma nuqtasini suradi: ko‘k nuqta — vatar balandligi, firuzasi — funksiya qiymati. $L(w)$ yo‘qotish, $|x|$ va $\ln(1 + e^{-x})$ uchun vatar uchlari qanday bo‘lmasin grafik ostiga tushmaydi. «Ikki chuqurlik» funksiyasida chuqurliklar orasidagi vatar o‘rkach ostidan o‘tadi: grafikning to‘q sariq qismi ta’rifni buzadi.</p>
+  </div>
+  <p>Ta’rifga uchta izoh.</p>
+  <ul>
+    <li><strong>Hosila kerak emas.</strong> $|x|$ modul uchburchak tengsizligiga ko‘ra qavariq: $|(1 - t)x + ty| \le (1 - t)|x| + t|y|$, garchi nolda u sinsa ham. Xuddi shunday $\|x\|$ vektor uzunligi ham qavariq.</li>
+    <li><strong>Chiziqli funksiya</strong> $a\cdot x + b$ bir vaqtda ham qavariq, ham botiq: <a class="eq-ref" href="#eq-chord"></a> da doim tenglik. U qavariq, lekin qat’iy emas.</li>
+    <li><strong>Qavariqlikni rad etish uchun bitta nuqtalar jufti yetarli.</strong> Isbotlash uchun esa hamma juftlar kerak. Mezonlar shuning uchun zarur: barcha vatarlarni ko‘rib chiqib bo‘lmaydi.</li>
+  </ul>
+  <div class="env note" data-label="«Pastga qavariq» va «yuqoriga qavariq» so‘zlari">
+    <p>Maktab darsliklarida bizning ta’rifdagi qavariq funksiya ko‘pincha «pastga qavariq», botiq funksiya esa «yuqoriga qavariq» deb ataladi. Analiz, optimallashtirish va mashinaviy o‘qitishda qisqa so‘zlar qabul qilingan: qavariq — kosa, botiq — gumbaz.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: qavariqlikni qanday tekshirish mumkin</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Ta’rif bo‘yicha: vatar</summary>
+      <div class="bone-body">
+        <p>Doim yaraydi, hatto sinadigan funksiyalar uchun ham, lekin tengsizlikni hamma nuqtalar juftida talab qiladi. Mos tengsizlik oldindan ma’lum bo‘lsa, qulay: $|x|$ va $\|x\|$ ning qavariqligini shunday oldik.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Urinma bo‘yicha (1-teorema)</summary>
+      <div class="bone-body">
+        <p>Differensiallanuvchi funksiya grafigi hech qayerda urinma ostiga tushmagan holdagina qavariq bo‘ladi. Yaqinlashish tezligi darsidagi isbotlar aynan shu shakldan foydalanadi (<a data-lesson="6.3" data-case="prep"></a>): u joriy nuqtadagi qiymatni minimumdagi qiymat bilan bog‘laydi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Ikkinchi hosila bo‘yicha (2-teorema)</summary>
+      <div class="bone-body">
+        <p>Formulalar uchun eng tez usul.</p>
+        <details class="bone"><summary>Bir o‘zgaruvchi: $f'' \ge 0$</summary><div class="bone-body"><p>$L(w)$ uchun: $L'' = 5 &gt; 0$. «Ikki chuqurlik» uchun: $f'' = 12x^2 - 6$, $x = 0$ da bu $-6$ — qavariq emas. $\ln(1 + e^{-x})$ uchun: $f'' = \sigma(x)\big(1 - \sigma(x)\big) &gt; 0$, bu yerda $\sigma$ — sigmoida.</p></div></details>
+        <details class="bone"><summary>Ko‘p o‘zgaruvchi: gessian</summary><div class="bone-body"><p>Har bir $d$ yo‘nalish bo‘ylab ikkinchi hosila manfiy bo‘lmasligi kerak: $d^\top \nabla^2 f(x)\,d \ge 0$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Tayyor bo‘laklardan yig‘ish (6-teorema)</summary>
+      <div class="bone-body">
+        <p>Yig‘indi, maksimum va chiziqli ifodani qo‘yish qavariqlikni saqlaydi. Yo‘qotish funksiyalari deyarli doim shunday tekshiriladi: bitta qo‘shiluvchi — bitta obyekt, ichida — chiziqli model.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="first-order">
+  <h2>Birinchi tartibli mezon: urinma pastda</h2>
+  <p>$f$ butun $\mathbb{R}^n$ da differensiallanuvchi, $\nabla f$ — uning gradiyenti bo‘lsin (<a data-lesson="2.5"></a>). $x$ nuqtadagi urinma tekislik — $y \mapsto f(x) + \nabla f(x)\cdot(y - x)$ chiziqli funksiyaning grafigi.</p>
+  <div class="env thm" data-name="birinchi tartibli mezon">
+    <p>$\mathbb{R}^n$ da differensiallanuvchi $f$ funksiya uchun uchta shart teng kuchli:</p>
+    <p>(a) $f$ qavariq, ya’ni <a class="eq-ref" href="#eq-chord"></a> bajariladi;</p>
+    <p>(b) grafik har qanday urinma tekislikdan past emas:</p>
+    <div class="eq" id="eq-tangent">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) \quad\text{barcha } x, y \text{ uchun};$$</div>
+    <p>(c) gradiyent monoton: barcha $x, y$ uchun $\big(\nabla f(y) - \nabla f(x)\big)\cdot(y - x) \ge 0$. Bir o‘zgaruvchida bu $f'$ kamaymasligini bildiradi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>(a) ⇒ (b).</b> <a class="eq-ref" href="#eq-chord"></a> ni $f\big(x + t(y - x)\big) \le f(x) + t\big(f(y) - f(x)\big)$ ko‘rinishda yozamiz. $t \in (0;\, 1]$ da $f(x)$ ni chapga o‘tkazib, $t$ ga bo‘lamiz:</p>
+      <div class="eq nonum">$$\frac{f\big(x + t(y - x)\big) - f(x)}{t} \le f(y) - f(x).$$</div>
+      <p>$t \to 0$ da chapda $y - x$ vektor bo‘ylab hosila, ya’ni $\nabla f(x)\cdot(y - x)$ hosil bo‘ladi. Tengsizlik limitda saqlanadi, bu esa (b).</p>
+      <p><b>(b) ⇒ (a).</b> $z = (1 - t)x + ty$ bo‘lsin. $z$ nuqtadagi urinma bilan (b) ni ikki marta yozamiz: $f(x) \ge f(z) + \nabla f(z)\cdot(x - z)$ va $f(y) \ge f(z) + \nabla f(z)\cdot(y - z)$. Birinchisini $1 - t \ge 0$ ga, ikkinchisini $t \ge 0$ ga ko‘paytirib qo‘shamiz. O‘ngda $\nabla f(z)$ oldida $(1 - t)(x - z) + t(y - z) = z - z = 0$ qoladi, shuning uchun $(1 - t)f(x) + tf(y) \ge f(z)$.</p>
+      <p><b>(b) ⇒ (c).</b> (b) ni $x, y$ jufti va $y, x$ jufti uchun qo‘shamiz: $0 \ge \nabla f(x)\cdot(y - x) + \nabla f(y)\cdot(x - y)$. Bu — (c).</p>
+      <p><b>(c) ⇒ (b).</b> $d = y - x$ va $[0;\, 1]$ da $g(s) = f(x + sd)$ deb belgilaymiz; $g'(s) = \nabla f(x + sd)\cdot d$. (c) ga ko‘ra $x + sd$ va $x$ nuqtalar uchun $s &gt; 0$ da $s\big(g'(s) - g'(0)\big) \ge 0$, ya’ni $g'(s) \ge g'(0)$. Lagranj teoremasiga ko‘ra (<a data-lesson="2.3"></a>) biror $\xi \in (0;\, 1)$ uchun $f(y) - f(x) = g(1) - g(0) = g'(\xi)$, bunda $g'(\xi) \ge g'(0) = \nabla f(x)\cdot(y - x)$.</p>
+    </div>
+  </details>
+  <p>Yaqinlashish tezligi darsida (<a data-lesson="6.3" data-case="prep"></a>) qavariqlik darhol <a class="eq-ref" href="#eq-tangent"></a> tengsizlik bilan ta’riflangan. Teorema funksiya differensiallanuvchi bo‘lsa, bu aynan o‘sha tushuncha ekanini ko‘rsatadi.</p>
+  <div class="env example" data-name="L(w) ga urinma">
+    <p>$w = 1$ nuqtada: $L(1) = 2$, $L'(1) = 5 - 9 = -4$, urinma $2 - 4(w - 1)$. $w = 3$ nuqtada u $-6$ ga teng, $L(3) = 4$. $L(w) - 2 + 4(w - 1) = 2{,}5(w - 1)^2$ ayirma hamma joyda manfiy emas, $w = 3$ da u $10$.</p>
+  </div>
+  <p><a class="eq-ref" href="#eq-tangent"></a> tengsizlik ko‘ringanidan kuchliroq. Hosila — mahalliy kattalik, u faqat nuqtaning eng yaqin atrofini biladi. Qavariq funksiyada mahalliy bilim globalga aylanadi: bitta urinma birdaniga hamma $y$ uchun quyi bahoni beradi.</p>
+</section>
+
+<section id="second-order">
+  <h2>Ikkinchi tartibli mezon: egrilik manfiy emas</h2>
+  <p>$n$ o‘zgaruvchili funksiyaning ikkinchi hosilalari $n^2$ ta: har bir xususiy hosilani har bir o‘zgaruvchi bo‘yicha yana bir marta differensiallash mumkin. Ular matritsaga yig‘iladi.</p>
+  <div class="env def" data-name="gessian">
+    <p>Ikki marta uzluksiz differensiallanuvchi $f$ funksiyaning <strong>gessiani</strong>, ya’ni Gesse matritsasi (Hessian) deb elementlari $\frac{\partial^2 f}{\partial x_i\,\partial x_j}(x)$ bo‘lgan $\nabla^2 f(x)$ matritsaga aytiladi. U simmetrik: ikkinchi hosilalar uzluksiz bo‘lsa, differensiallash tartibi ahamiyatsiz.</p>
+  </div>
+  <p>Gessian istalgan to‘g‘ri chiziq bo‘ylab ikkinchi hosilani hisoblash uchun kerak. Agar $g(s) = f(x + sd)$ bo‘lsa, $g'(s) = \nabla f(x + sd)\cdot d$ va $g''(s) = d^\top\nabla^2 f(x + sd)\,d$. Hamma $d$ uchun $d^\top H d \ge 0$ bo‘lgan $H$ matritsa <span class="term">manfiymas aniqlangan</span> (positive semidefinite) deyiladi va $H \succeq 0$ deb yoziladi. Simmetrik $H$ uchun bu uning barcha xos qiymatlari manfiy emasligini bildiradi (<a data-lesson="3.5"></a>).</p>
+  <div class="env thm" data-name="ikkinchi tartibli mezon">
+    <p>$f$ funksiya $\mathbb{R}^n$ da ikki marta uzluksiz differensiallanuvchi bo‘lsin. $f$ barcha $x$ nuqtalarda $\nabla^2 f(x) \succeq 0$ bo‘lganda va faqat shunda qavariq. Bir o‘zgaruvchi uchun: barcha $x$ da $f''(x) \ge 0$.</p>
+    <p>Agar barcha $x$ da $f''(x) &gt; 0$ bo‘lsa (yoki barcha $x$ va $d \ne 0$ uchun $d^\top\nabla^2 f(x)\,d &gt; 0$ bo‘lsa), funksiya qat’iy qavariq.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>Bir o‘zgaruvchi.</b> 1-teoremaga ko‘ra qavariqlik $f'$ kamaymasligiga teng kuchli. Agar $f'' \ge 0$ bo‘lsa, $y &gt; x$ da Lagranj teoremasiga ko‘ra $f'(y) - f'(x) = f''(\xi)(y - x) \ge 0$. Aksincha, $f'$ kamaymasa, $f''(x) = \lim_{h\to 0}\frac{f'(x + h) - f'(x)}{h} \ge 0$: surat va maxraj bir xil ishorali.</p>
+      <p><b>Ko‘p o‘zgaruvchi.</b> <a class="eq-ref" href="#eq-chord"></a> ta’rif faqat bitta kesma nuqtalari haqida gapiradi. Shuning uchun $f$ har bir bir o‘zgaruvchili $g(s) = f(x + sd)$ funksiya qavariq bo‘lganda va faqat shunda qavariq. Isbotlanganiga ko‘ra bu barcha $x$, $d$ va $s$ uchun $g''(s) = d^\top\nabla^2 f(x + sd)\,d \ge 0$ ga, ya’ni hamma joyda $\nabla^2 f \succeq 0$ ga teng kuchli.</p>
+      <p><b>Qat’iy qavariqlik.</b> $f'' &gt; 0$ bo‘lsin. Lagranj teoremasiga ko‘ra $f(y) - f(x) - f'(x)(y - x) = \big(f'(\xi) - f'(x)\big)(y - x)$, bu yerda $\xi$ qat’iy $x$ va $y$ orasida yotadi. $f'$ hosila qat’iy o‘sadi, shuning uchun $y \ne x$ da ifoda musbat: urinma qat’iy grafik ostida. U holda (b) ⇒ (a) isbotida $t \in (0;\, 1)$ da ikkala tengsizlik qat’iy, yig‘indi ham qat’iy. Ko‘p o‘zgaruvchi uchun buni $g(s)$ ga qo‘llaymiz.</p>
+    </div>
+  </details>
+  <div class="env warn" data-label="Qat’iy qavariqlik uchun teskarisi noto‘g‘ri">
+    <p>$x^4$ funksiya qat’iy qavariq, lekin $f''(0) = 0$. $f'' &gt; 0$ sharti qat’iy qavariqlik uchun yetarli, ammo zarur emas.</p>
+  </div>
+  <div class="env example" data-name="siljishli model">
+    <p>Modelga siljish qo‘shamiz: $\hat y = wx + b$. O‘sha ikki obyektda</p>
+    <div class="eq" id="eq-loss2">$$\begin{aligned} L(w, b) &amp;= \frac12\Big((w + b - 1)^2 + (2w + b - 4)^2\Big), \\[6pt] \nabla^2 L &amp;= \begin{pmatrix} 5 &amp; 3 \\ 3 &amp; 2 \end{pmatrix}. \end{aligned}$$</div>
+    <p>$d = (d_1;\, d_2)$ yo‘nalish uchun $d^\top\nabla^2 L\,d = 5d_1^2 + 6d_1d_2 + 2d_2^2 = (d_1 + d_2)^2 + (2d_1 + d_2)^2 \ge 0$, nol esa faqat $d = 0$ da bo‘lishi mumkin. Yo‘qotish qat’iy qavariq. Minimum — ikkala xato nol bo‘lgan joyda: $w = 3$, $b = -2$.</p>
+  </div>
+  <p>$2\times 2$ matritsa uchun qisqa tekshiruv bor: $\begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix} \succeq 0$ bo‘lishi uchun $a \ge 0$, $c \ge 0$ va $ac - b^2 \ge 0$ bo‘lishi zarur va yetarli (isboti — 3-masala). Faqat $a \ge 0$, $c \ge 0$ shartlari, ya’ni har bir o‘zgaruvchi bo‘yicha alohida qavariqlik yetmaydi.</p>
+</section>
+
+<section id="strong">
+  <h2>Kuchli qavariqlik</h2>
+  <p>Qavariqlik funksiyaning deyarli tekis bo‘lishiga yo‘l qo‘yadi: $f'' \ge 0$ nolni ham qabul qiladi. Gradiyent tushish tezligi uchun esa egrilik noldan ajralgan bo‘lishi muhim. Yaqinlashish tezligi darsida (<a data-lesson="6.3" data-case="prep"></a>) bu xossa grafik ostidagi parabola orqali yozilgan.</p>
+  <div class="env def" data-name="kuchli qavariqlik">
+    <p>Differensiallanuvchi $f$ funksiya <strong>$\mu$-kuchli qavariq</strong> ($\mu$-strongly convex), $\mu &gt; 0$, deyiladi, agar</p>
+    <div class="eq" id="eq-strong">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) + \frac{\mu}{2}\,\|y - x\|^2 \quad\text{(barcha } x, y).$$</div>
+  </div>
+  <div class="env thm" data-name="kuchli qavariqlikning to‘rt yozuvi">
+    <p>$f$ funksiya $\mathbb{R}^n$ da differensiallanuvchi va $\mu &gt; 0$ bo‘lsin. Quyidagi shartlar teng kuchli:</p>
+    <p>(a) $f$ $\mu$-kuchli qavariq, ya’ni <a class="eq-ref" href="#eq-strong"></a> bajariladi;</p>
+    <p>(b) $h(x) = f(x) - \frac{\mu}{2}\|x\|^2$ funksiya qavariq;</p>
+    <p>(c) barcha $t \in [0;\, 1]$ da vatar grafik ustidan zaxira bilan o‘tadi:</p>
+    <div class="eq" id="eq-strong-chord">$$\begin{aligned} f\big((1 - t)x + ty\big) \le{} &amp;(1 - t)f(x) + tf(y) \\ &amp;- \frac{\mu}{2}\,t(1 - t)\,\|x - y\|^2. \end{aligned}$$</div>
+    <p>Agar $f$ ikki marta uzluksiz differensiallanuvchi bo‘lsa, ular ushbu shartga ham teng kuchli:</p>
+    <p>(d) barcha $x$ da $f''(x) \ge \mu$; ko‘p o‘zgaruvchida — barcha $x$ va $d$ uchun $d^\top\nabla^2 f(x)\,d \ge \mu\|d\|^2$, ya’ni gessianning hamma xos qiymatlari $\mu$ dan kichik emas.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>(a) ⇔ (b).</b> $h$ ning gradiyenti $\nabla f(x) - \mu x$ ga teng. $h$ grafigi o‘z urinmasidan qancha uzoqligini hisoblaymiz:</p>
+      <div class="eq nonum">$$\begin{aligned} h(y) - h(x) - \nabla h(x)\cdot(y - x) ={} &amp;f(y) - f(x) - \nabla f(x)\cdot(y - x) \\ &amp;- \frac{\mu}{2}\Big(\|y\|^2 - \|x\|^2 - 2x\cdot(y - x)\Big). \end{aligned}$$</div>
+      <p>O‘ngdagi qavs $\|y\|^2 - 2x\cdot y + \|x\|^2 = \|y - x\|^2$ ga teng. Shuning uchun chap tomon aynan <a class="eq-ref" href="#eq-strong"></a> bajarilganda manfiy emas. 1-teoremaning (b) bandiga ko‘ra, chap tomonning barcha $x, y$ uchun manfiy emasligi — $h$ ning qavariqligi.</p>
+      <p><b>(b) ⇔ (c).</b> Uzunlik kvadrati uchun <a class="eq-ref" href="#eq-square"></a> dagi ayniyatning o‘zi to‘g‘ri: $(1 - t)\|x\|^2 + t\|y\|^2 - \|(1 - t)x + ty\|^2 = t(1 - t)\|x - y\|^2$ (uni koordinatalar bo‘yicha qo‘shish kifoya). <a class="eq-ref" href="#eq-chord"></a> ni $h$ uchun yozamiz, $h = f - \frac\mu2\|\cdot\|^2$ ni qo‘yamiz va kvadratlarni o‘ngga o‘tkazamiz: aynan <a class="eq-ref" href="#eq-strong-chord"></a> chiqadi.</p>
+      <p><b>(b) ⇔ (d).</b> $h$ ning $d$ bo‘ylab ikkinchi hosilasi $d^\top\nabla^2 f\,d - \mu\|d\|^2$ ga teng. 2-teoremaga ko‘ra $h$ bu son barcha $x$ va $d$ uchun manfiy bo‘lmaganda va faqat shunda qavariq.</p>
+    </div>
+  </details>
+  <p>(d) band — yaqinlashish tezligi darsi (<a data-lesson="6.3"></a>) tayangan faktning o‘zi. U yerda juft xossa ham bor — $L$ doimiyli silliqlik (bu son, uni $L(w)$ yo‘qotish bilan adashtirmang). $\mu \le f'' \le L$ juftlik grafikni ikki parabola orasiga qisadi, $\kappa = L/\mu$ nisbat esa tushishga necha qadam kerakligini belgilaydi.</p>
+  <div class="env example" data-name="ikki model uchun μ">
+    <ul>
+      <li>$L(w) = 2{,}5w^2 - 9w + 8{,}5$: $L'' = 5$, demak, $\mu = 5$, silliqlik doimiysi ham shu, $\kappa = 1$.</li>
+      <li><a class="eq-ref" href="#eq-loss2"></a> dagi $L(w, b)$: gessianning xos qiymatlari $\frac{7 \pm \sqrt{45}}{2}$, ya’ni $\mu \approx 0{,}146$, silliqlik doimiysi $\approx 6{,}854$, $\kappa \approx 47$. Bitta parametr qo‘shildi — va kosa cho‘zilgan jarlikka aylandi.</li>
+      <li>$\ln(1 + e^{-x})$: $f'' &gt; 0$, lekin $x \to \infty$ da $f'' \to 0$. Funksiya qat’iy qavariq, ammo hech qanday $\mu &gt; 0$ bilan kuchli qavariq emas.</li>
+    </ul>
+  </div>
+  <div data-widget="cvx-support">
+    <p class="figcaption">Asosiy egri chiziq — funksiya, firuza to‘g‘ri chiziq — $x$ nuqtadagi urinma, ko‘k egri chiziq — egriligi $\mu$ bo‘lgan urinma parabola. $\frac{x^4}{12} + \frac{x^2}{4}$ uchun $x^2 + \frac12$ ikkinchi hosila hamma joyda $\frac12$ dan kichik emas. $\mu = 1$ ni qo‘ying: $x = 1{,}5$ nuqtadan parabola hali grafik ostiga sig‘adi, $x = 0{,}5$ nuqtadan esa endi yo‘q. Birdaniga hamma nuqtalar uchun faqat $\mu \le \frac12$ yaraydi.</p>
+  </div>
+</section>
+
+<section id="minimum">
+  <h2>Nega lokal minimum global</h2>
+  <p>Agar $x^*$ atrofidagi biror sharning barcha $x$ nuqtalari uchun $f(x) \ge f(x^*)$ bo‘lsa, $x^*$ — <span class="term">lokal minimum</span>; agar bu aniqlanish sohasidagi barcha $x$ uchun to‘g‘ri bo‘lsa — <span class="term">global</span> minimum.</p>
+  <div class="env thm" data-name="qavariq funksiyaning minimumlari">
+    <p>$f$ qavariq $C$ to‘plamda qavariq bo‘lsin. U holda:</p>
+    <ol>
+      <li>$f$ ning har qanday lokal minimumi global;</li>
+      <li>barcha minimum nuqtalari to‘plami qavariq (u bo‘sh bo‘lishi mumkin);</li>
+      <li>$f$ qat’iy qavariq bo‘lsa, minimum nuqtasi bittadan ko‘p emas;</li>
+      <li>$f$ funksiya $C = \mathbb{R}^n$ da differensiallanuvchi bo‘lsa, $x^*$ minimum nuqtasi bo‘lishi uchun $\nabla f(x^*) = 0$ zarur va yetarli.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>1.</b> $x^*$ lokal minimum bo‘lsin, lekin $f(y) &lt; f(x^*)$ bo‘lgan $y$ nuqta topilsin. $x^*$ dan $y$ ga boramiz: $t \in (0;\, 1]$ da $z_t = (1 - t)x^* + ty$ nuqtada</p>
+      <div class="eq nonum">$$f(z_t) \le (1 - t)f(x^*) + tf(y) &lt; (1 - t)f(x^*) + tf(x^*) = f(x^*).$$</div>
+      <p>Kichik $t$ da $z_t$ nuqta $x^*$ ga istalgancha yaqin, undagi qiymat esa $f(x^*)$ dan kichik. Bu lokal minimumga zid.</p>
+      <p><b>2.</b> Agar $f(x) = f(y) = f^*$ eng kichik qiymat bo‘lsa, kesmaning istalgan nuqtasida $f\big((1 - t)x + ty\big) \le (1 - t)f^* + tf^* = f^*$. $f^*$ dan kichik bo‘lishi mumkin emas, demak, u yerda ham minimum.</p>
+      <p><b>3.</b> Minimum nuqtasi ikkita bo‘lganda edi, ular orasidagi kesma o‘rtasida qat’iy tengsizlik eng kichik qiymatdan ham kichigini berardi.</p>
+      <p><b>4.</b> $\mathbb{R}^n$ da differensiallanuvchi funksiyaning minimum nuqtasida gradiyent nolga teng (<a data-lesson="2.5"></a>). Aksincha, $\nabla f(x^*) = 0$ bo‘lsa, <a class="eq-ref" href="#eq-tangent"></a> tengsizlik $x = x^*$ da barcha $y$ uchun $f(y) \ge f(x^*)$ ga aylanadi.</p>
+    </div>
+  </details>
+  <p>4-band qavariq masalalar yechiladigan hisoblanishining sababi: $\nabla f = 0$ tenglama zarur va yetarli. Ixtiyoriy funksiya uchun u faqat zarur.</p>
+  <div class="env warn" data-label="Minimum bo‘lmasligi mumkin">
+    <p>Teorema minimum mavjudligini va’da qilmaydi. $e^x$ va $\ln(1 + e^{-x})$ funksiyalar qat’iy qavariq, nolga yaqinlashadi va unga hech qachon yetmaydi. Minimumni kuchli qavariqlik kafolatlaydi.</p>
+  </div>
+  <div class="env thm" data-name="kuchli qavariq funksiyaning minimumi roppa-rosa bitta">
+    <p>$f$ funksiya $\mathbb{R}^n$ da differensiallanuvchi va $\mu$-kuchli qavariq bo‘lsin. U holda uning $x^*$ minimum nuqtasi bor, u yagona va barcha $x$ uchun</p>
+    <div class="eq" id="eq-growth">$$f(x) - f(x^*) \ge \frac{\mu}{2}\,\|x - x^*\|^2, \qquad \|x - x^*\| \le \frac{1}{\mu}\,\|\nabla f(x)\|.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>Mavjudlik.</b> <a class="eq-ref" href="#eq-strong"></a> da $x = 0$ nuqtani olamiz va $g = \nabla f(0)$ deb belgilaymiz. Koshi — Bunyakovskiy tengsizligiga ko‘ra $g\cdot y \ge -\|g\|\,\|y\|$, shuning uchun</p>
+      <div class="eq nonum">$$f(y) \ge f(0) + \|y\|\Big(\frac{\mu}{2}\|y\| - \|g\|\Big).$$</div>
+      <p>$\|y\| &gt; R = \frac{2\|g\|}{\mu}$ da o‘ng tomon $f(0)$ dan katta. Yopiq $\|y\| \le R$ sharda uzluksiz $f$ funksiya eng kichik qiymatiga erishadi — bu Veyershtrass teoremasi, undan isbotsiz foydalanamiz. Bu qiymat $f(0)$ dan katta emas, shardan tashqarida esa hamma qiymatlar $f(0)$ dan katta. Demak, shar bo‘yicha minimum — butun fazo bo‘yicha minimum.</p>
+      <p><b>Yagonalik va birinchi baho.</b> $\nabla f(x^*) = 0$, $x^*$ dagi urinma bilan <a class="eq-ref" href="#eq-strong"></a> esa $f(x) \ge f(x^*) + \frac\mu2\|x - x^*\|^2$ ni beradi. $x \ne x^*$ da bu qat’iy $f(x^*)$ dan katta.</p>
+      <p><b>Ikkinchi baho.</b> <a class="eq-ref" href="#eq-strong"></a> ni $x, x^*$ jufti va $x^*, x$ jufti uchun qo‘shamiz: $0 \ge \nabla f(x)\cdot(x^* - x) + \mu\|x - x^*\|^2$. Demak, $\mu\|x - x^*\|^2 \le \nabla f(x)\cdot(x - x^*) \le \|\nabla f(x)\|\,\|x - x^*\|$. $\mu\|x - x^*\|$ ga bo‘lamiz ($x = x^*$ da isbotlaydigan narsa yo‘q).</p>
+    </div>
+  </details>
+  <p>Ikkinchi baho amalda qulay: $x^*$ noma’lum, gradiyentni esa hisoblash mumkin. Bizning $L(w)$ uchun $w = 1$ nuqtada: $|L'(1)|/\mu = 4/5 = 0{,}8$, minimumgacha masofa ham haqiqatan $|1 - 1{,}8| = 0{,}8$. Parabola uchun baho aniq, boshqa funksiyalar uchun u yuqori chegara.</p>
+</section>
+
+<section id="operations">
+  <h2>Qavariqlikni nima saqlaydi</h2>
+  <div class="env thm" data-name="qavariq funksiyalar ustida amallar">
+    <ol>
+      <li><strong>Manfiymas koeffitsiyentli yig‘indi.</strong> $f$ va $g$ qavariq, $\alpha, \beta \ge 0$ bo‘lsa, $\alpha f + \beta g$ qavariq. Bundan tashqari $g$ $\mu$-kuchli qavariq, $f$ esa differensiallanuvchi bo‘lsa, $f + g$ $\mu$-kuchli qavariq.</li>
+      <li><strong>Chiziqli almashtirish.</strong> $f$ qavariq bo‘lsa, istalgan $A$ matritsa va $b$ vektor uchun $x \mapsto f(Ax + b)$ qavariq.</li>
+      <li><strong>Maksimum.</strong> $f$ va $g$ qavariq bo‘lsa, $\max(f, g)$ qavariq.</li>
+      <li><strong>Kamaymaydigan qavariq tashqi funksiya.</strong> $f$ qavariq, $\varphi\colon \mathbb{R} \to \mathbb{R}$ esa qavariq va kamaymaydigan bo‘lsa, $\varphi\big(f(x)\big)$ qavariq.</li>
+      <li><strong>Sath to‘plamlari.</strong> $f$ qavariq bo‘lsa, istalgan $c$ da $\{x : f(x) \le c\}$ to‘plam qavariq.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Hamma joyda $z = (1 - t)x + ty$.</p>
+      <p><b>1.</b> $f$ va $g$ uchun <a class="eq-ref" href="#eq-chord"></a> tengsizliklarni $\alpha$ va $\beta$ ga ko‘paytirib qo‘shamiz. Kuchli qavariqlik uchun $f$ ning <a class="eq-ref" href="#eq-tangent"></a> va $g$ ning <a class="eq-ref" href="#eq-strong"></a> tengsizliklarini qo‘shamiz.</p>
+      <p><b>2.</b> $Az + b = (1 - t)(Ax + b) + t(Ay + b)$: chiziqli almashtirish kesma nuqtasini xuddi shu $t$ ulushli kesma nuqtasiga o‘tkazadi. $f$ ga <a class="eq-ref" href="#eq-chord"></a> ni qo‘llash qoladi.</p>
+      <p><b>3.</b> $f(z)$, $g(z)$ sonlarning har biri $(1 - t)\max(f, g)(x) + t\max(f, g)(y)$ dan katta emas, demak, ularning kattasi ham.</p>
+      <p><b>4.</b> $f(z) \le (1 - t)f(x) + tf(y)$. $\varphi$ kamaymaydi, shuning uchun $\varphi\big(f(z)\big) \le \varphi\big((1 - t)f(x) + tf(y)\big)$, bu esa $\varphi$ qavariqligiga ko‘ra $(1 - t)\varphi\big(f(x)\big) + t\varphi\big(f(y)\big)$ dan katta emas.</p>
+      <p><b>5.</b> $f(x) \le c$ va $f(y) \le c$ bo‘lsa, $f(z) \le (1 - t)c + tc = c$.</p>
+    </div>
+  </details>
+  <p>Bu yerda shartlar muhim, har biriga qarshi misol bor.</p>
+  <ul>
+    <li>Qavariq funksiyalar <strong>ayirmasi</strong> har qanday bo‘lishi mumkin: «ikki chuqurlik» — bu $x^4 + x$ minus $3x^2$.</li>
+    <li><strong>Ko‘paytma</strong> ham: $x$ va $x^2$ qavariq, $x^3$ esa yo‘q, $x &lt; 0$ da uning $f'' = 6x &lt; 0$.</li>
+    <li><strong>$\varphi$ ning monotonligi kerak.</strong> $\varphi(u) = u^2$ va $f(x) = x^2 - 1$ qavariq, $(x^2 - 1)^2$ ning esa ikkita minimumi $x = \pm 1$ va ular orasida o‘rkachi bor: $\varphi$ funksiya $u &lt; 0$ da kamayadi.</li>
+  </ul>
+</section>
+
+<section id="jensen">
+  <h2>Yensen tengsizligi</h2>
+  <p>Vatar — grafikning ikki nuqtasi o‘rtachasi. Qavariqlik ta’rifi aytadi: o‘rtachadan olingan funksiya funksiyalar o‘rtachasidan katta emas. Istalgan sondagi nuqtalar uchun ham shu to‘g‘ri.</p>
+  <div class="env thm" data-name="Yensen tengsizligi">
+    <p>$f$ funksiya $C$ da qavariq, $x_1, \ldots, x_k$ nuqtalar $C$ da yotsin, vaznlar $p_i \ge 0$ va $p_1 + \ldots + p_k = 1$ bo‘lsin. U holda</p>
+    <div class="eq" id="eq-jensen">$$f\Big(\sum_{i=1}^k p_i x_i\Big) \le \sum_{i=1}^k p_i f(x_i).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$k$ bo‘yicha induksiya. $k = 1$ da tenglik, $k = 2$ da bu $t = p_2$ bilan <a class="eq-ref" href="#eq-chord"></a>. Tengsizlik $k - 1$ nuqta uchun to‘g‘ri bo‘lsin. $p_k = 1$ bo‘lsa, qolgan vaznlar nol va isbotlaydigan narsa yo‘q. Aks holda $i &lt; k$ da $q_i = \frac{p_i}{1 - p_k}$ deb olamiz; bular yig‘indisi $1$ bo‘lgan manfiymas vaznlar. $m = \sum_{i &lt; k} q_i x_i$ nuqta $C$ da yotadi, chunki $C$ qavariq (o‘sha induksiya), va $\sum_{i \le k} p_i x_i = (1 - p_k)m + p_k x_k$. Shuning uchun</p>
+      <div class="eq nonum">$$\begin{aligned} f\Big(\sum_{i \le k} p_i x_i\Big) &amp;\le (1 - p_k)f(m) + p_k f(x_k) \\ &amp;\le (1 - p_k)\sum_{i &lt; k} q_i f(x_i) + p_k f(x_k) = \sum_{i \le k} p_i f(x_i). \end{aligned}$$</div>
+      <p>Birinchi tengsizlik — qavariqlik ta’rifi, ikkinchisi — induksiya farazi.</p>
+    </div>
+  </details>
+  <p>$p_i$ vaznlar — $X$ tasodifiy miqdor $x_i$ qiymatlarining ehtimollari (<a data-lesson="5.2"></a>), shuning uchun <a class="eq-ref" href="#eq-jensen"></a> $f\big(\mathbb{E}[X]\big) \le \mathbb{E}\big[f(X)\big]$ deb o‘qiladi. Differensiallanuvchi $f$ va o‘rtachalari chekli istalgan tasodifiy miqdor uchun buni ko‘rish yanada oson: $m = \mathbb{E}[X]$ nuqtadagi urinmani olamiz, $f(X) \ge f(m) + f'(m)(X - m)$, va o‘rtalaymiz. $X - m$ ning o‘rtachasi nolga teng.</p>
+  <div class="env example" data-name="uchta natija">
+    <ul>
+      <li><strong>Dispersiya manfiy emas.</strong> $f(x) = x^2$ funksiya $\big(\mathbb{E}[X]\big)^2 \le \mathbb{E}[X^2]$ ni beradi.</li>
+      <li><strong>O‘rta geometrik o‘rta arifmetikdan katta emas.</strong> $-\ln x$ funksiya $(0;\, \infty)$ da qavariq: ikkinchi hosilasi $\frac{1}{x^2} &gt; 0$. $\frac1k$ vaznli Yensen $-\ln\frac{x_1 + \ldots + x_k}{k} \le -\frac{\ln x_1 + \ldots + \ln x_k}{k}$ ni, ya’ni $\sqrt[k]{x_1\cdots x_k} \le \frac{x_1 + \ldots + x_k}{k}$ ni beradi. $1$, $4$, $16$ sonlar uchun: $4 \le 7$.</li>
+      <li><strong>Ansambl o‘z modellarining o‘rtachasidan yomon emas.</strong> $(\hat y - y)^2$ yo‘qotish $\hat y$ bo‘yicha qavariq, shuning uchun o‘rtalangan bashorat xatosi o‘rtacha xatodan katta emas. Ikki model $2$ va $5$ deb javob berdi, to‘g‘ri javob $3$. Ularning xatolari $1$ va $4$, o‘rtacha $2{,}5$; $3{,}5$ o‘rtacha javobning xatosi $0{,}25$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ml">
+  <h2>Qaysi yo‘qotishlar qavariq</h2>
+  <p>$x_1, \ldots, x_m$ — belgilar vektorlari, $X$ — satrlari shu vektorlar bo‘lgan matritsa, model parametrlar bo‘yicha chiziqli bo‘lsin: $z_i = w\cdot x_i$ (siljish doim $1$ ga teng belgi bilan hisobga olinadi).</p>
+  <div class="env thm" data-name="chiziqli modellar yo‘qotishining qavariqligi">
+    <ol>
+      <li>O‘rtacha kvadratik xato $L(w) = \frac1m\|Xw - y\|^2$ $w$ bo‘yicha qavariq, gessiani $\frac2m X^\top X$. U $X$ ning ustunlari chiziqli erkli bo‘lganda va faqat shunda kuchli qavariq.</li>
+      <li>Logistik regressiyaning o‘rtacha log-loss yo‘qotishi $w$ bo‘yicha qavariq, gessiani $\frac1m\sum_i \sigma(z_i)\big(1 - \sigma(z_i)\big)\,x_i x_i^\top$.</li>
+      <li>$\frac\lambda2\|w\|^2$, $\lambda &gt; 0$, qo‘shilsa, ikkala yo‘qotish ham $\lambda$-kuchli qavariq va minimum nuqtasi roppa-rosa bitta.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>1.</b> $(w\cdot x_i - y_i)^2$ qo‘shiluvchi — chiziqli ifodadan olingan $u^2$ qavariq funksiya; 6-teoremaning 1- va 2-bandlari yig‘indining qavariqligini beradi. Gradiyent $\frac2m X^\top(Xw - y)$ ga, gessian $\frac2m X^\top X$ ga teng, u $w$ ga bog‘liq emas. $d$ yo‘nalish bo‘ylab $\frac2m d^\top X^\top X d = \frac2m\|Xd\|^2 \ge 0$. Ustunlar erkli bo‘lsa, $d \ne 0$ da $Xd \ne 0$; u holda simmetrik $\frac2m X^\top X$ matritsaning barcha xos qiymatlari musbat, $\mu$ — ularning eng kichigi. Ustunlar bog‘liq bo‘lsa, $Xd = 0$ bo‘lgan $d \ne 0$ topiladi: $d$ bo‘ylab yo‘qotish o‘zgarmaydi, kuchli qavariqlik yo‘q.</p>
+      <p><b>2.</b> Sinf $y_i \in \{0,\, 1\}$, $p_i = \sigma(z_i)$ bo‘lsin. Obyektdagi yo‘qotish $-y_i\ln p_i - (1 - y_i)\ln(1 - p_i)$ $y_i = 1$ da $\ln(1 + e^{-z_i})$ ga, $y_i = 0$ da $\ln(1 + e^{z_i})$ ga teng. Ikkala funksiya $z_i$ bo‘yicha qavariq va ikkinchi hosilasi bir xil: $\sigma(z_i)\big(1 - \sigma(z_i)\big)$, $z_i$ esa $w$ bo‘yicha chiziqli. $d$ bo‘ylab ikkinchi hosila $\sigma(z_i)\big(1 - \sigma(z_i)\big)(d\cdot x_i)^2$, bu $d^\top$ ni qo‘shiluvchi matritsasiga va $d$ ga ko‘paytirgani.</p>
+      <p><b>3.</b> $\frac\lambda2\|w\|^2$ ning gessiani $\lambda I$, u $\lambda$-kuchli qavariq. So‘ng 6-teoremaning 1-bandi va 5-teorema.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="ajraladigan sinflar">
+    <p>Ikki obyekt: $0$ sinfdagi $x = -1$ va $1$ sinfdagi $x = 1$. $p = \sigma(wx)$ model ikkalasida ham $\ln(1 + e^{-w})$ yo‘qotish beradi. U qat’iy qavariq, lekin minimumi yo‘q: $w$ qancha katta bo‘lsa, xato shuncha kichik, tushish esa vaznni cheksizlikka olib ketadi. $\frac\lambda2w^2$ qo‘shilsa, minimum paydo bo‘ladi: $\lambda = 0{,}1$ da u $w^* \approx 1{,}634$ nuqtada, $\lambda = 0{,}01$ da $w^* \approx 3{,}359$ da.</p>
+  </div>
+  <h3>Neyron tarmoq: qavariqlik yo‘qoladi</h3>
+  <p>Dastlabki modelda bitta ko‘paytuvchini ikkitasi bilan almashtiramiz: $\hat y = u v x$. Bu — ketma-ket ikki chiziqli neyrondan iborat tarmoq. O‘sha obyektlardagi yo‘qotish — $w = uv$ bo‘lgan <a class="eq-ref" href="#eq-loss"></a>:</p>
+  <div class="eq" id="eq-net">$$L(u, v) = 2{,}5\,(uv)^2 - 9uv + 8{,}5.$$</div>
+  <p>$a = \sqrt{1{,}8} \approx 1{,}342$ da $P = (-a;\, -a)$ va $Q = (a;\, a)$ nuqtalar $uv = 1{,}8$ ni va eng kichik $0{,}4$ yo‘qotishni beradi. Ular orasidagi kesma o‘rtasi — $(0;\, 0)$, u yerda model doim nol deb javob beradi va $L = 8{,}5$. 4-teoremaga ko‘ra qavariq funksiyaning minimumlari to‘plami qavariq, bu yerda esa ikki minimum o‘rtasi minimumdan ancha uzoq. Demak, yo‘qotish qavariq emas.</p>
+  <div data-widget="cvx-segment">
+    <p class="figcaption">Chapda — parametrlar fazosidagi yo‘qotishning sath chiziqlari va $PQ$ kesma, o‘ngda — shu kesma bo‘ylab yo‘qotish (asosiy egri chiziq) va vatar (ko‘k). $P$ va $Q$ ni torting. $\hat y = uvx$ modelda ikki minimum orasida balandligi $8{,}5$ bo‘lgan o‘rkach turadi. Chiziqli va logistik modellarda nuqtalar qanday joylashmasin, egri chiziq vatardan yuqoriga ko‘tarilmaydi.</p>
+  </div>
+  <p>Xuddi shu mulohaza yashirin qatlamli har qanday tarmoq uchun ishlaydi. Ikki neyronni vaznlari bilan birga qayta raqamlaymiz: bashoratlar o‘zgarmaydi, parametrlar fazosidagi nuqta esa boshqa bo‘ladi. Yo‘qotish qavariq bo‘lganda edi, shunday ikki eng yaxshi to‘plam o‘rtasi ham eng yaxshi bo‘lardi. Lekin o‘rtada bu neyronlarning vaznlari bir xil, ular bir xil ish bajaradi: qatlam unda neyron bittaga kam bo‘lgandek ishlaydi. Agar shundan xato o‘ssa, yo‘qotish qavariq emas.</p>
+  <div class="env example" data-name="ikki neyrondan modul">
+    <p>$\hat y = \operatorname{ReLU}(w_1x) + \operatorname{ReLU}(w_2x)$ tarmoq $(w_1;\, w_2) = (1;\, -1)$ da $|x|$ ga teng. Javoblari $y = 1$ bo‘lgan $x = \pm 1$ obyektlarda yo‘qotish nol. $(w_1;\, w_2) = (-1;\, 1)$ da ham: neyronlar joy almashdi. O‘rtada, $(0;\, 0)$ da, tarmoq nol deb javob beradi va o‘rtacha kvadratik xato $1$ ga teng. Qavariq funksiyada bunday bo‘lishi mumkin emas.</p>
+  </div>
+  <p>Qavariq emaslik o‘qitish umidsiz degani emas. $L(u, v)$ da barcha lokal minimumlar global, nolda esa egar bor (6-masala). Katta tarmoqlar uchun umumiy holda bunday kafolatlar yo‘q; tushish amalda yaxshi yechimlar topishi — kuzatuv, teorema emas.</p>
+</section>
+
+<section id="subgradient">
+  <h2>Sinishlar: subgradiyent va L1</h2>
+  <p>$|x|$ ning nolda urinmasi yo‘q, lekin $(0;\, 0)$ dan o‘tib, grafik ostida yotadigan to‘g‘ri chiziqlar ko‘p. Ularning har biri <a class="eq-ref" href="#eq-tangent"></a> tengsizlikda urinma vazifasini bajara oladi.</p>
+  <div class="env def" data-name="subgradiyent">
+    <p>Barcha $y$ uchun $f(y) \ge f(x) + g\cdot(y - x)$ bo‘lsa, $g$ vektor qavariq $f$ funksiyaning $x$ nuqtadagi <strong>subgradiyenti</strong> (subgradient) deyiladi. Barcha subgradiyentlar to‘plami $\partial f(x)$ bilan belgilanadi.</p>
+  </div>
+  <p>$\mathbb{R}^n$ dagi differensiallanuvchi qavariq funksiyaning subgradiyenti bitta — $\nabla f(x)$. $f(x) = |x|$ uchun nolda barcha $y$ da $|y| \ge gy$ sharti aynan $-1 \le g \le 1$ da bajariladi, shuning uchun $\partial f(0) = [-1;\, 1]$. Minimum belgisi o‘z ko‘rinishini saqlaydi: <strong>$x^*$ minimum nuqtasi bo‘lishi uchun $0 \in \partial f(x^*)$ zarur va yetarli</strong>. Bu ta’rifning $g = 0$ da o‘qilishi, xolos.</p>
+  <p>Bundan L1-regulyarizatsiya nega vaznlarni nolga aylantirishi, L2 esa aylantirmasligi ko‘rinadi. $L(w) = 2{,}5(w - 1{,}8)^2 + 0{,}4$ yo‘qotishimizga ikki xil jarima qo‘shamiz.</p>
+  <ul>
+    <li><strong>L2, $\frac\lambda2w^2$:</strong> $5(w - 1{,}8) + \lambda w = 0$ dan $w = \frac{9}{5 + \lambda}$. Vazn kichrayadi, lekin nol bo‘lmaydi.</li>
+    <li><strong>L1, $\lambda|w|$:</strong> $w &gt; 0$ da $5(w - 1{,}8) + \lambda$ hosila $w = 1{,}8 - \frac\lambda5$ nuqtada nolga teng, bu nuqta $\lambda &lt; 9$ da musbat. $\lambda \ge 9$ da minimum nolda: $2{,}5(w - 1{,}8)^2 + \lambda|w| - 2{,}5\cdot 1{,}8^2 = 2{,}5w^2 - 9w + \lambda|w| \ge 2{,}5w^2 \ge 0$.</li>
+  </ul>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$\lambda$</th><th class="num">$0$</th><th class="num">$1$</th><th class="num">$4$</th><th class="num">$9$</th><th class="num">$20$</th></tr></thead>
+    <tbody>
+      <tr><td>L2 bilan vazn</td><td class="num">$1{,}8$</td><td class="num">$1{,}5$</td><td class="num">$1$</td><td class="num">$0{,}643$</td><td class="num">$0{,}36$</td></tr>
+      <tr><td>L1 bilan vazn</td><td class="num">$1{,}8$</td><td class="num">$1{,}6$</td><td class="num">$1$</td><td class="num">$0$</td><td class="num">$0$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Modulning noldagi sinishi minimumni ushlab turadi: uni siljitish uchun yo‘qotish qiyaligi $|L'(0)| = 9$ $\lambda$ dan katta bo‘lishi kerak. Ikkala regulyarizatsiyalangan funksiya qavariqlar yig‘indisi sifatida qavariq.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Har bir o‘zgaruvchi bo‘yicha qavariq — demak, qavariq»">
+    <p>$f(x, y) = x^2 + 4xy + y^2$ mahkamlangan $y$ da shoxlari yuqoriga qaragan parabola, mahkamlangan $x$ da ham. Lekin $y = -x$ to‘g‘ri chiziq bo‘ylab u $-2x^2$ ga teng. Barcha yo‘nalishlarni, ya’ni aralash hosilalari bilan butun gessianni tekshirish kerak.</p>
+  </div>
+  <div class="env warn" data-label="«Minimum bitta — demak, qavariq»">
+    <p>$\frac{x^2}{1 + x^2}$ funksiyaning yagona minimumi nolda, lekin katta $|x|$ da u $1$ gorizontaliga egiladi va qavariq emas: masalan, $f''(1) = -\frac12$. Qavariqlikdan minimumlarning globalligi kelib chiqadi, teskarisi noto‘g‘ri.</p>
+  </div>
+  <div class="env warn" data-label="«Qavariq funksiyaning minimumi bor»">
+    <p>$e^x$ va $\ln(1 + e^{-x})$ qavariq va minimumga ega emas. Ajraladigan ma’lumotlarda regulyarizatsiyasiz logistik regressiya aynan shunday tutadi.</p>
+  </div>
+  <div class="env warn" data-label="Qat’iy va kuchli qavariqlikni adashtirish">
+    <p>Kuchlidan qat’iy, qat’iydan oddiy qavariqlik kelib chiqadi; teskarisi — yo‘q. $x^4$ qat’iy qavariq, lekin kuchli emas: $f''(0) = 0$. Shuning uchun 6.3-darsning tushishning chiziqli tezligi haqidagi 3-teoremasi unga qo‘llanmaydi.</p>
+  </div>
+  <div class="env warn" data-label="Nima bo‘yicha ekanini aytmay «yo‘qotish qavariq» deyish">
+    <p>$(\hat y - y)^2$ $\hat y$ bashorat bo‘yicha doim qavariq. Tarmoq parametrlari bo‘yicha esa yo‘q, chunki $\hat y$ ularga nochiziqli bog‘liq. Qavariqlik — funksiyaning tanlangan o‘zgaruvchilar bilan birgalikdagi xossasi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="funksiya qayerda qavariq">
+    <p>$f(x) = x^4 - 3x^2 + x$ funksiya qaysi oraliqlarda qavariq? Uning $x \approx -1{,}30$ va $x \approx 1{,}13$ lokal minimumlari shu oraliqlardami?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f'' = 12x^2 - 6 \ge 0$ sharti $x^2 \ge \frac12$ da, ya’ni $|x| \ge \frac{1}{\sqrt2} \approx 0{,}707$ da bajariladi. Funksiya $(-\infty;\, -0{,}707]$ da va $[0{,}707;\, \infty)$ da alohida-alohida qavariq, lekin butun to‘g‘ri chiziqda emas.</p>
+      <p>Ikkala minimum shu oraliqlarda yotadi. Har bir oraliqda minimum yagona, ular orasida esa o‘rkachli botiq qism bor.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="qavariq to‘plamlar">
+    <p>Tekislikdagi qaysi to‘plamlar qavariq: a) $x^2 + y^2 \le 4$, $y \ge x$; b) $xy \ge 1$, $x &gt; 0$; c) boshqa shartlarsiz $xy \ge 1$?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) Ha: doira va yarim tekislik kesishmasi. b) Ha: bu $x &gt; 0$ da $y \ge \frac1x$. $\frac1x$ funksiya $(0;\, \infty)$ da qavariq, chunki $\big(\frac1x\big)'' = \frac{2}{x^3} &gt; 0$. $y_1 \ge \frac{1}{x_1}$ va $y_2 \ge \frac{1}{x_2}$ bo‘lsa, kesma nuqtasining ordinatasi $(1 - t)y_1 + ty_2 \ge \frac{1 - t}{x_1} + \frac{t}{x_2} \ge \frac{1}{(1 - t)x_1 + tx_2}$. c) Yo‘q: $(1;\, 1)$ va $(-1;\, -1)$ nuqtalar mos keladi, $(0;\, 0)$ o‘rtasi esa yo‘q.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikkiga ikki gessian">
+    <p>Barcha $d$ uchun $q(d) = ad_1^2 + 2bd_1d_2 + cd_2^2 \ge 0$ bo‘lishi uchun $a \ge 0$, $c \ge 0$, $ac \ge b^2$ zarur va yetarli ekanini isbotlang. $x^2 + 4xy + y^2$ va $x^2 + 2xy + 3y^2$ qavariqmi? Agar ha bo‘lsa, $\mu$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><b>Zarurligi.</b> $q(1;\, 0) = a \ge 0$, $q(0;\, 1) = c \ge 0$. So‘ng $q(-b;\, a) = ab^2 - 2ab^2 + ca^2 = a(ac - b^2) \ge 0$: $a &gt; 0$ da bundan $ac \ge b^2$. $a = 0$ da barcha $s$ uchun $q(s;\, 1) = 2bs + c \ge 0$, bu faqat $b = 0$ da mumkin, va yana $ac = b^2 = 0$.</p>
+      <p><b>Yetarliligi.</b> $a &gt; 0$ da: $q = a\big(d_1 + \frac{b}{a}d_2\big)^2 + \frac{ac - b^2}{a}d_2^2 \ge 0$. $a = 0$ da $ac \ge b^2$ dan $b = 0$ kelib chiqadi va $q = cd_2^2 \ge 0$.</p>
+      <p>Birinchi funksiyaning gessiani $\begin{pmatrix} 2 &amp; 4 \\ 4 &amp; 2 \end{pmatrix}$: $4 - 16 &lt; 0$, qavariq emas. Ikkinchisining gessiani $\begin{pmatrix} 2 &amp; 2 \\ 2 &amp; 6 \end{pmatrix}$: $12 - 4 &gt; 0$, qavariq. Xos qiymatlar — $\lambda^2 - 8\lambda + 8 = 0$ ildizlari, ya’ni $4 \pm 2\sqrt2$; $\mu = 4 - 2\sqrt2 \approx 1{,}172$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="bitta obyekt va ridge-regressiya">
+    <p>$\hat y = wx + b$ model yagona $x = 2$, $y = 4$ obyektda o‘qitiladi: $L(w, b) = (2w + b - 4)^2$. Minimumlar to‘plamini tasvirlang. $\frac\lambda2(w^2 + b^2)$ qo‘shilsa, nima o‘zgaradi? $\lambda \to 0$ da yechim nimaga intiladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Minimumlar — butun $2w + b = 4$ to‘g‘ri chiziq: 4-teorema va’da qilganidek qavariq to‘plam, lekin bitta nuqta emas. $\begin{pmatrix} 8 &amp; 4 \\ 4 &amp; 2 \end{pmatrix}$ gessianning determinanti nol: $d = (1;\, -2)$ bo‘ylab yo‘qotish o‘zgarmaydi.</p>
+      <p>Qo‘shimcha bilan funksiya $\lambda$-kuchli qavariq, minimum bitta. Gradiyentni nolga tenglaymiz, $e = 2w + b - 4$: $4e + \lambda w = 0$ va $2e + \lambda b = 0$, bundan $w = 2b$. Qo‘yamiz: $2(5b - 4) + \lambda b = 0$, $b = \frac{8}{10 + \lambda}$, $w = \frac{16}{10 + \lambda}$. $\lambda \to 0$ da $(1{,}6;\, 0{,}8)$ — to‘g‘ri chiziqning koordinatalar boshiga eng yaqin nuqtasi hosil bo‘ladi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="vaznlarni va javoblarni o‘rtalash">
+    <p>Ikki chiziqli $\hat y = w\cdot x$ model mustaqil o‘qitilgan, vaznlari $w_1$ va $w_2$. $\frac{w_1 + w_2}{2}$ vaznli model MSE si ikki MSE ning o‘rtachasidan katta emasligini isbotlang. Bu mulohaza nega ikki neyron tarmoqqa o‘tmaydi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Chiziqli modelning MSE si $w$ bo‘yicha qavariq (8-teorema), shuning uchun $L\big(\frac{w_1 + w_2}{2}\big) \le \frac{L(w_1) + L(w_2)}{2}$ — bu $t = \frac12$ dagi ta’rif.</p>
+      <p>Neyron tarmoq yo‘qotishi vaznlar bo‘yicha qavariq emas: ikki yaxshi vaznlar to‘plamining o‘rtasi yomon bo‘lishi mumkin, xuddi $\hat y = uvx$ uchun $(0;\, 0)$ nuqtadek. Javoblarni o‘rtalash mumkin: $\hat y$ bashorat bo‘yicha yo‘qotish qavariq va Yensen tengsizligi ishlaydi. Shuning uchun neyron tarmoqlar ansambli bashoratlarni o‘rtalaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="ikki qatlamli tarmoq landshafti">
+    <p>$L(u, v) = 2{,}5(uv)^2 - 9uv + 8{,}5$ ning gradiyenti nol bo‘lgan barcha nuqtalarni toping va turini aniqlang. Barcha lokal minimumlar global ekanini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\frac{\partial L}{\partial u} = v(5uv - 9)$, $\frac{\partial L}{\partial v} = u(5uv - 9)$. Ikkala hosila yo $uv = 1{,}8$ da, yo $u = v = 0$ da nol.</p>
+      <p>$uv = 1{,}8$ giperbolada yo‘qotish $0{,}4$ ga teng. Bu eng kichik qiymat, chunki istalgan $p = uv$ da $2{,}5p^2 - 9p + 8{,}5 \ge 0{,}4$: global minimumlar, ular cheksiz ko‘p.</p>
+      <p>$(0;\, 0)$ nuqtada yo‘qotish $8{,}5$. $u = v = s$ da u $8{,}5 - 9s^2 + 2{,}5s^4$ ga teng, kichik $s \ne 0$ da $8{,}5$ dan kichik; $u = s$, $v = -s$ da esa $8{,}5 + 9s^2 + 2{,}5s^4 &gt; 8{,}5$. Bu — egar. Differensiallanuvchi funksiyaning lokal minimumida gradiyent nol bo‘lishi shart, boshqa bunday nuqtalar yo‘q, shuning uchun barcha lokal minimumlar giperbolada yotadi va global, garchi funksiya qavariq bo‘lmasa ham.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="chegaralangan qavariq funksiya">
+    <p>Butun to‘g‘ri chiziqda yuqoridan chegaralangan qavariq funksiya o‘zgarmas ekanini isbotlang. Bu $[0;\, \infty)$ nur uchun to‘g‘rimi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f \le M$ bo‘lsin va $f(a) \ne f(b)$ bo‘lgan nuqtalar topilsin. Ularni $f(b) &gt; f(a)$ bo‘ladigan qilib nomlaymiz va $a$ dan $b$ orqali davom etamiz: $y_s = a + s(b - a)$, $s &gt; 1$. $b$ nuqta $a$ va $y_s$ orasidagi kesmada $t = \frac1s$ ulush bilan yotadi, shuning uchun $f(b) \le \big(1 - \frac1s\big)f(a) + \frac1s f(y_s)$, bundan $f(y_s) \ge f(a) + s\big(f(b) - f(a)\big)$. $s \to \infty$ da o‘ng tomon cheksiz o‘sadi — $f \le M$ ga zid.</p>
+      <p>Nur uchun noto‘g‘ri: $e^{-x}$ funksiya $[0;\, \infty)$ da qavariq va $1$ dan katta emas. Isbot katta $a$ dan kichik $b$ orqali nur chetidan tashqariga chiqish kerak bo‘lgan joyda ishlamay qoladi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Vatar hech qayerda grafik ostidan o‘tmasa <a class="eq-ref" href="#eq-chord"></a>, funksiya qavariq; bunda aniqlanish sohasi qavariq to‘plam bo‘lishi kerak.</li>
+      <li>Differensiallanuvchi funksiya uchun bu urinma grafik ostida yotishiga va gradiyent monotonligiga teng kuchli; ikki marta differensiallanuvchi uchun — $f'' \ge 0$ yoki $\nabla^2 f \succeq 0$ ga.</li>
+      <li>Kuchli qavariqlik: grafik ostiga egriligi $\mu &gt; 0$ bo‘lgan parabola sig‘adi; bu $f'' \ge \mu$ ga teng kuchli. U minimum borligini va yagonaligini kafolatlaydi.</li>
+      <li>Qavariq funksiyaning lokal minimumi global, $\nabla f = 0$ sharti esa zarur va yetarli. Minimum mavjudligi alohida kafolatlanmagan.</li>
+      <li>Yig‘indi, maksimum, chiziqli almashtirish qavariqlikni saqlaydi; ayirma va ko‘paytma — yo‘q. Yensen tengsizligi: $f\big(\mathbb{E}[X]\big) \le \mathbb{E}\big[f(X)\big]$.</li>
+      <li>Chiziqli modellarning MSE va log-loss yo‘qotishlari qavariq, L2 qo‘shimchasi ularni kuchli qavariq qiladi. Yashirin qatlamli tarmoq yo‘qotishi vaznlar bo‘yicha qavariq emas: $\hat y = uvx$ ning o‘ziyoq ikki minimum orasida o‘rkach beradi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$f$ qavariq, $f(0) = 4$, $f(4) = 0$. $f(1)$ haqida nima deyish mumkin?", "options": ["$f(1) = 3$", "$f(1) \\ge 3$", "$f(1) \\le 3$", "hech narsa: funksiya noma’lum"], "answer": 2, "explain": "$1$ nuqta — $[0; 4]$ kesmaning $t = \\frac14$ ulushi, vatar balandligi $\\frac34\\cdot 4 + \\frac14\\cdot 0 = 3$. Qavariq funksiya grafigi vatardan yuqori emas."},
+  {"q": "$f$ qavariq va differensiallanuvchi, $f(2) = 5$, $f'(2) = -1$. $f(6)$ ning qaysi qiymati mumkin emas?", "options": ["$0$", "$1$", "$5$", "$100$"], "answer": 0, "explain": "Urinma $f(6) \\ge 5 - 1\\cdot(6 - 2) = 1$ ni beradi. Nol bu chegaradan kichik, qolgan qiymatlar mumkin."},
+  {"q": "Qaysi funksiya butun to‘g‘ri chiziqda qavariq, lekin qat’iy emas?", "options": ["$x^4$", "$\\ln(1 + e^{-x})$", "$x^3$", "$\\max(0,\\, x)$"], "answer": 3, "explain": "$\\max(0, x)$ (bu ReLU) — ikki chiziqli funksiyaning maksimumi. Nurlarda u chiziqli, shuning uchun qat’iy qavariq emas. $x^4$ va $\\ln(1 + e^{-x})$ qat’iy qavariq, $x^3$ qavariq emas."},
+  {"q": "Ikki marta differensiallanuvchi funksiya gessianining xos qiymatlari har bir nuqtada $0{,}5$ va $8$. $\\mu$ va $\\kappa$ nimaga teng?", "options": ["$\\mu = 8$, $\\kappa = 16$", "$\\mu = 0{,}5$, $\\kappa = 16$", "$\\mu = 0{,}5$, $\\kappa = 4$", "$\\mu = 4{,}25$, $\\kappa = 8$"], "answer": 1, "explain": "$\\mu$ — eng kichik xos qiymat, silliqlik doimiysi — eng kattasi, $\\kappa = 8/0{,}5 = 16$."},
+  {"q": "Funksiyaning $\\mathbb{R}^n$ da qat’iy qavariqligi nimani kafolatlaydi?", "options": ["minimum bor va yagona", "minimum bor, lekin bitta bo‘lmasligi mumkin", "minimum nuqtasi bittadan ko‘p emas, lekin umuman bo‘lmasligi mumkin", "ikkinchi hosila hamma joyda musbat"], "answer": 2, "explain": "$e^x$ qat’iy qavariq va minimumi yo‘q. Mavjudlikni kuchli qavariqlik beradi. Ikkinchi hosila nolga aylanishi mumkin: $x^4$ uchun $0$ nuqtada."},
+  {"q": "$f$ va $g$ qavariq. Qaysi funksiya qavariq bo‘lmay qolishi mumkin?", "options": ["$f(x) + g(x)$", "$f(x)\\,g(x)$", "$\\max\\big(f(x),\\, g(x)\\big)$", "$f(3x - 1)$"], "answer": 1, "explain": "$x\\cdot x^2 = x^3$ ko‘paytma qavariq emas. Qolgan amallar qavariqlikni saqlaydi (6-teorema)."},
+  {"q": "Yashirin qatlamli tarmoq yo‘qotishi nega vaznlar bo‘yicha qavariq bo‘la olmaydi?", "options": ["Chunki kvadratik xato $\\hat y$ bo‘yicha qavariq emas", "Chunki bunday yo‘qotish gradiyenti hech qayerda nol emas", "Chunki vaznlar juda ko‘p", "Neyronlarni almashtirish yo‘qotishi o‘sha bo‘lgan boshqa vaznlar to‘plamini beradi, ular o‘rtasida esa tarmoq ancha yomon bo‘lishi mumkin"], "answer": 3, "explain": "Qavariq funksiyaning minimumlari to‘plami qavariq. Tarmoqda ikki teng qiymatli minimum o‘rtasi — neyronlari bir xil tarmoq. $\\hat y$ bo‘yicha kvadratik xato aynan qavariq, parametrlar soni esa ahamiyatsiz: ikkitasi ham yetarli."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

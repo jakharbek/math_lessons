@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-lesson="5.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.2 Random variable — Math, bone by bone</title>
+  <meta name="description" content="Random variables bone by bone: distribution, distribution function and density, expectation and its linearity, variance, covariance and correlation, Chebyshev’s inequality and the law of large numbers with proofs, unbiased variance, empirical risk.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+<h2>Why it matters</h2>
+<p class="lead">The old classifier got $80\%$ of messages right. The new one was tested on $100$ messages and got $84$ right. Is it better, or was it lucky with these hundred messages?</p>
+<p>Take another hundred messages, and the number will be different. The share of correct answers is itself random, and to decide we need to know what it fluctuates around and how strongly. Probabilities of single events (<a data-lesson="5.1"></a>) are not enough here: we need a language for random <em>numbers</em>. Its main words are distribution, mean and variance.</p>
+<p>Model training speaks the same language. The loss on a random object is a random number, and the loss function is its mean. The gradient over a random mini-batch is a random quantity too. By the end of the lesson we will answer the question about the $84$ messages and find out how many messages a confident answer takes.</p>
+</section>
+
+<section id="intuition">
+<h2>Intuition: a number on every outcome</h2>
+<p>Three messages have arrived. Each is spam with probability $0.2$, independently of the others. Write the outcome as a triple: $1$ for spam, $0$ for an ordinary message. There are eight outcomes, but often we care about a single number: how much spam arrived. Call it $X$.</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Outcomes</th><th>$X$</th><th>Probability of one</th><th>$P(X = k)$</th></tr></thead>
+  <tbody>
+    <tr><td>000</td><td>$0$</td><td>$0.8^3 = 0.512$</td><td>$0.512$</td></tr>
+    <tr><td>100, 010, 001</td><td>$1$</td><td>$0.2 \cdot 0.8^2 = 0.128$</td><td>$3 \cdot 0.128 = 0.384$</td></tr>
+    <tr><td>110, 101, 011</td><td>$2$</td><td>$0.2^2 \cdot 0.8 = 0.032$</td><td>$3 \cdot 0.032 = 0.096$</td></tr>
+    <tr><td>111</td><td>$3$</td><td>$0.2^3 = 0.008$</td><td>$0.008$</td></tr>
+  </tbody>
+</table></div>
+<p>The last column is all there is to know about $X$: which values occur and how often. It sums to $1$, because every outcome fell into exactly one row. We will return to this table throughout the lesson.</p>
+</section>
+
+<section id="definition">
+<h2>Definition: a variable and its distribution</h2>
+<div class="env def" data-name="random variable">
+<p>A <strong>random variable</strong> is a function $X: \Omega \to \mathbb{R}$ that assigns a number to every outcome of the experiment. For every $x$ the set of outcomes $\{X \le x\}$ has to be an event, that is, to have a probability.</p>
+</div>
+<p>It is the outcome that is random; the function $X$ itself is fixed. A capital letter denotes the variable, a small one its possible value: $P(X = x)$ reads “the probability that $X$ took the value $x$”.</p>
+<div class="env def" data-name="discrete variable">
+<p>A variable is <strong>discrete</strong> if its values can be listed: $x_1, x_2, \ldots$, a finite or an infinite list. Its <strong>distribution</strong> is the probabilities $p_i = P(X = x_i)$; all $p_i \ge 0$, and they sum to $1$.</p>
+</div>
+<p>The simplest variable takes two values: $1$ with probability $p$ and $0$ with probability $1 - p$. This is the <span class="term">Bernoulli distribution</span>. It answers any yes-or-no question: is the message spam, was the classifier right. A variable equal to $1$ when an event $A$ happened and to $0$ otherwise is called the <span class="term">indicator</span> of the event $A$.</p>
+<p>The number of successes in $n$ independent trials with success probability $p$ has the <span class="term">binomial distribution</span>. The argument is the same as in the table. One string with $k$ successes has probability $p^k(1-p)^{n-k}$, and there are $C_n^k$ such strings, the number of ways to choose places for the successes:</p>
+<div class="eq" id="eq-binom">$$P(X = k) = C_n^k\, p^k (1 - p)^{n-k}, \qquad k = 0, 1, \ldots, n.$$</div>
+</section>
+
+<section id="cdf">
+<h2>Distribution function and density</h2>
+<p>The response time of a server can be any positive number. Its values cannot be listed, and the probability of each single value is zero. But one question always makes sense: what is the probability that the variable is at most $x$?</p>
+<div class="env def" data-name="distribution function">
+<p>The <strong>cumulative distribution function</strong> (CDF) of a variable $X$ is the function $F(x) = P(X \le x)$ defined for all $x \in \mathbb{R}$.</p>
+</div>
+<div class="env thm" data-name="properties of the distribution function">
+  <ol>
+<li>$P(a \lt X \le b) = F(b) - F(a)$ for $a \lt b$; in particular, $F$ is non-decreasing.</li>
+<li>$F(x) \to 0$ as $x \to -\infty$ and $F(x) \to 1$ as $x \to +\infty$.</li>
+<li>The jump of $F$ at a point $x$ equals $P(X = x)$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> The event $\{X \le b\}$ splits into the disjoint events $\{X \le a\}$ and $\{a \lt X \le b\}$. So $F(b) = F(a) + P(a \lt X \le b)$, and a probability is non-negative.</p>
+<p><strong>2.</strong> The events $\{X \le n\}$ for $n = 1, 2, \ldots$ increase, and their union is the whole $\Omega$: every number $X(\omega)$ is less than some $n$. By continuity of probability (the “Deeper” block of <a data-lesson="5.1"></a>) $F(n) \to P(\Omega) = 1$, and since $F$ is non-decreasing, $F(x) \to 1$ too. The events $\{X \le -n\}$ decrease and their intersection is empty, so $F(-n) \to 0$.</p>
+<p><strong>3.</strong> By item 1 $F(x) - F\left(x - \frac1n\right) = P\left(x - \frac1n \lt X \le x\right)$. These events decrease and their intersection is $\{X = x\}$, so by the same continuity the difference tends to $P(X = x)$. There is no jump on the right: the events $\left\{x \lt X \le x + \frac1n\right\}$ decrease to the empty one, so $F\left(x + \frac1n\right) \to F(x)$.</p>
+  </div>
+</details>
+<p>For a discrete variable $F$ is a staircase: all the probability sits in the jumps. The other extreme is when there are no jumps and the probability is spread over an interval.</p>
+<div class="env def" data-name="continuous variable, density">
+<p>A variable is <strong>continuous</strong> if there is a function $f(x) \ge 0$ such that for all $a \le b$</p>
+  <div class="eq" id="eq-density">$$P(a \le X \le b) = \int_a^b f(x)\,dx.$$</div>
+<p>The function $f$ is called the <strong>probability density</strong>. The total area under it equals $1$.</p>
+</div>
+<p>Probability has become an area (<a data-lesson="4.1"></a>). For $a = b$ the area is zero, so $P(X = a) = 0$, and it does not matter whether the inequalities are strict. The distribution function accumulates area, $F(x) = \int_{-\infty}^x f(t)\,dt$, and wherever $f$ is continuous, $F'(x) = f(x)$: this is the first part of the fundamental theorem of calculus (<a data-lesson="4.2"></a>).</p>
+<div class="env warn" data-label="Density is not probability">
+<p>A variable uniform on $[0, 0.5]$ has density $2$. There is no contradiction: probability is the area, $2 \cdot 0.5 = 1$. Density is measured in “probability per unit length”: the chance of landing in a short interval of length $\Delta x$ near a point $x$ is about $f(x)\,\Delta x$.</p>
+</div>
+<p>We need two continuous distributions right away. The <span class="term">uniform</span> one on $[a, b]$: $f(x) = \frac{1}{b-a}$ inside the segment and $0$ outside. The <span class="term">exponential</span> one with a parameter $\lambda \gt 0$: $f(x) = \lambda e^{-\lambda x}$ for $x \ge 0$ and $0$ for $x \lt 0$. It describes waiting times: $P(X \gt x) = e^{-\lambda x}$ for $x \ge 0$.</p>
+
+<div data-widget="dist">
+<p class="figcaption">The distribution is at the top, $F$ at the bottom. “Spam out of 10” is binomial with $n = 10$, $p = 0.2$; “uniform” is on $[2, 8]$; “exponential” has $\lambda = 0.5$. Drag the point on the lower graph or the slider. The blue part at the top is what has accumulated to the left of $x$, and the same number is the height of $F$. Move the point across an integer in the first example: $F$ jumps exactly by the height of the bar.</p>
+</div>
+<p>Mixed variables exist too. The output of ReLU, $\max(0, Z)$, for $Z$ with a density around zero, has a jump at zero and a density to the right of it: it is neither discrete nor continuous. The distribution function describes it as well.</p>
+</section>
+
+<section id="mean">
+<h2>Expectation</h2>
+<p>Suppose $1000$ triples of messages arrived. In about $512$ of them there is no spam, in $384$ one spam message, in $96$ two, in $8$ three. The total spam is about $384 + 2 \cdot 96 + 3 \cdot 8 = 600$, that is, $0.6$ per triple. Dividing by $1000$ turned the counts into probabilities: $0 \cdot 0.512 + 1 \cdot 0.384 + 2 \cdot 0.096 + 3 \cdot 0.008 = 0.6$.</p>
+<div class="env def" data-name="expectation">
+<p>The <strong>expected value</strong>, or <strong>mean</strong>, of a variable $X$ is the number</p>
+  <div class="eq" id="eq-mean">$$\mathbb{E}[X] = \sum_i x_i\, p_i \quad \text{or} \quad \mathbb{E}[X] = \int_{-\infty}^{+\infty} x f(x)\,dx$$</div>
+<p>for a discrete and a continuous variable respectively. The sum $\sum |x_i|\, p_i$ (the integral of $|x| f(x)$) has to be finite; otherwise the expectation is said not to exist.</p>
+</div>
+<p>The expectation is often denoted by $\mu$. You cannot receive $0.6$ of a message: the mean is the centre of the distribution, not the most likely value and not a forecast of one experiment. The mechanical meaning is exact: put weights $p_i$ on a lever at the points $x_i$, and it balances on a support at $\mu$, because $\sum (x_i - \mu)\, p_i = \mu - \mu = 0$.</p>
+
+<div data-widget="balance">
+<p class="figcaption">The bars are the probabilities of the values $0, 1, \ldots, 6$, the triangle is the support at $\mathbb{E}[X]$, the orange segment is $\mathbb{E}[X] \pm \sigma$ (more on $\sigma$ in the next section). Drag the top of a bar: the other probabilities change proportionally so that the sum stays equal to $1$. Compare “die” and “two extremes”: the latter gives the whole-number mean $3$, which never comes up, and the largest spread.</p>
+</div>
+<p>The mean of a function of a variable is computed without a new distribution: the values $g(x_i)$ occur with the same probabilities $p_i$.</p>
+<div class="eq" id="eq-lotus">$$\mathbb{E}[g(X)] = \sum_i g(x_i)\, p_i \quad \text{or} \quad \mathbb{E}[g(X)] = \int_{-\infty}^{+\infty} g(x) f(x)\,dx.$$</div>
+<p>For example, $\mathbb{E}[X^2] = 1 \cdot 0.384 + 4 \cdot 0.096 + 9 \cdot 0.008 = 0.84$. This is not $0.6^2 = 0.36$: the mean square and the square of the mean are different numbers.</p>
+<div class="env thm" data-name="linearity of expectation">
+<p>If the expectations of $X$ and $Y$ exist, then for any numbers $a$, $b$</p>
+  <div class="eq" id="eq-linear">$$\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y], \qquad \mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b.$$</div>
+<p>Independence of $X$ and $Y$ is not required. Also, if $X \le Y$ for every outcome, then $\mathbb{E}[X] \le \mathbb{E}[Y]$.</p>
+</div>
+<details class="proof">
+<summary>Proof for a discrete sample space</summary>
+  <div class="proof-body">
+<p>Suppose the outcomes $\omega$ can be listed and an outcome has probability $P(\omega)$. Group the outcomes by the value of $X$, as in the table of the three messages: the group $\{X = x_i\}$ contributes $x_i p_i$. So the expectation is a sum over outcomes:</p>
+    <div class="eq" id="eq-omega">$$\mathbb{E}[X] = \sum_{\omega} X(\omega)\, P(\omega).$$</div>
+<p>The terms of an infinite sum may be grouped and rearranged because it converges absolutely. The same grouping proves <a class="eq-ref" href="#eq-lotus"></a>. Now everything follows from the properties of sums:</p>
+    $$\sum_{\omega} \big(X(\omega) + Y(\omega)\big) P(\omega) = \sum_{\omega} X(\omega) P(\omega) + \sum_{\omega} Y(\omega) P(\omega).$$
+<p>Nothing was said about how $X$ and $Y$ are related: we add within each outcome separately. The factor $a$ comes out of the sum, and $\sum b P(\omega) = b$. If $X(\omega) \le Y(\omega)$ for all $\omega$, the same inequality holds for sums with non-negative weights.</p>
+<p>The theorem also holds for variables with a density, but in full generality it is proved through the Lebesgue integral; here we accept it without proof. The proofs below use only these properties of the expectation.</p>
+  </div>
+</details>
+<div class="env example" data-name="the binomial mean without a sum">
+<p>Let $X_i$ be the indicator of success in trial $i$. Then $\mathbb{E}[X_i] = 1 \cdot p + 0 \cdot (1 - p) = p$, and the number of successes is $X = X_1 + \ldots + X_n$. By linearity $\mathbb{E}[X] = np$. For the three messages $3 \cdot 0.2 = 0.6$, the same number as from the table. If the messages depended on each other, the mean would stay the same, although the distribution <a class="eq-ref" href="#eq-binom"></a> would no longer apply.</p>
+</div>
+<details class="deeper">
+<summary>Deeper: a variable without an expectation</summary>
+  <div class="deeper-body">
+<p>A coin is tossed until the first head. If the head comes up on toss $k$, the prize is $2^k$. The probability of this is $2^{-k}$, and each term is $2^k \cdot 2^{-k} = 1$, so the sum is infinite: there is no expectation. This is the <em>St. Petersburg paradox</em>. The average prize in a long run of games does not settle around any number, and the law of large numbers from this lesson does not apply to it.</p>
+  </div>
+</details>
+</section>
+
+<section id="variance">
+<h2>Variance</h2>
+<p>Two models are off by zero on average. The errors of the first are $-1$ and $1$ in equal shares, of the second $-10$ and $10$. The mean cannot tell them apart; we need a measure of spread. The mean deviation $\mathbb{E}[X - \mu]$ is useless: by linearity it is always zero. So the deviations are squared.</p>
+<div class="env def" data-name="variance, standard deviation">
+<p>Let $\mu = \mathbb{E}[X]$ and let $\mathbb{E}[X^2]$ be finite. The <strong>variance</strong> of $X$ is the mean square of the deviation from the mean:</p>
+  <div class="eq" id="eq-var">$$\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big].$$</div>
+<p>The <strong>standard deviation</strong> is $\sigma = \sqrt{\mathrm{Var}(X)}$. It is measured in the same units as $X$.</p>
+</div>
+<div class="env note" data-label="One letter, two meanings">
+<p>In this part of the course $\sigma$ is a number, the standard deviation. The sigmoid is denoted by the same letter but always with an argument: $\sigma(z)$.</p>
+</div>
+<div class="env thm" data-name="properties of variance">
+<p>For any numbers $a$, $b$, $c$:</p>
+  <ol>
+<li>$\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$;</li>
+<li>$\mathrm{Var}(aX + b) = a^2\, \mathrm{Var}(X)$;</li>
+<li>$\mathbb{E}\big[(X - c)^2\big] = \mathrm{Var}(X) + (\mu - c)^2$, so the mean squared error is smallest at $c = \mu$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p><strong>3.</strong> Write $X - c = (X - \mu) + (\mu - c)$; the second term is a number. Expand the square and take the expectation: $\mathbb{E}[(X - c)^2] = \mathbb{E}[(X - \mu)^2] + 2(\mu - c)\,\mathbb{E}[X - \mu] + (\mu - c)^2$. The middle term is zero because $\mathbb{E}[X - \mu] = 0$.</p>
+<p><strong>1.</strong> This is item 3 with $c = 0$: $\mathbb{E}[X^2] = \mathrm{Var}(X) + \mu^2$.</p>
+<p><strong>2.</strong> The mean of $aX + b$ is $a\mu + b$, so its deviation is $a(X - \mu)$: the shift $b$ is gone. The squared deviation is $a^2 (X - \mu)^2$, and the factor $a^2$ comes out of the expectation.</p>
+  </div>
+</details>
+<p>Item 3 matters for training. If a model may answer with a single number $c$ only and the penalty is the squared error, the best answer is the mean, and the smallest possible loss equals the variance.</p>
+</section>
+
+<section id="bones">
+<h2>Bone by bone: three messages</h2>
+<p>Let us compute the variance of the number of spam messages out of three in two ways and compare.</p>
+<div class="bones">
+  <details class="bone" open>
+<summary>By definition: deviations, squares, probabilities</summary>
+    <div class="bone-body">
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>$x$</th><th>$x - 0.6$</th><th>$(x - 0.6)^2$</th><th>$P(X = x)$</th><th>product</th></tr></thead>
+  <tbody>
+    <tr><td>$0$</td><td>$-0.6$</td><td>$0.36$</td><td>$0.512$</td><td>$0.18432$</td></tr>
+    <tr><td>$1$</td><td>$0.4$</td><td>$0.16$</td><td>$0.384$</td><td>$0.06144$</td></tr>
+    <tr><td>$2$</td><td>$1.4$</td><td>$1.96$</td><td>$0.096$</td><td>$0.18816$</td></tr>
+    <tr><td>$3$</td><td>$2.4$</td><td>$5.76$</td><td>$0.008$</td><td>$0.04608$</td></tr>
+  </tbody>
+</table></div>
+<p>The sum of the last column: $\mathrm{Var}(X) = 0.48$, $\sigma = \sqrt{0.48} \approx 0.69$ messages. The value $3$ occurs $12$ times less often than $2$ but gives almost a quarter of its contribution: squaring amplifies distant deviations.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Through the mean square</summary>
+    <div class="bone-body">
+<p>$\mathbb{E}[X^2] = 0.84$ has already been found, so $\mathrm{Var}(X) = 0.84 - 0.6^2 = 0.84 - 0.36 = 0.48$. This is faster by hand.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Through one message</summary>
+    <div class="bone-body">
+<p>The indicator of one message $X_1$ takes only the values $0$ and $1$, so $X_1^2 = X_1$ and $\mathrm{Var}(X_1) = p - p^2 = p(1 - p) = 0.16$. The variance for three messages is $0.48 = 3 \cdot 0.16$. The variances added up, but for variances this is not a general rule: it rests on independence.</p>
+      <details class="bone">
+<summary>A check on an extreme case</summary>
+        <div class="bone-body">
+<p>Let all three messages be copies of one: either all are spam or none is. Then $X = 3X_1$, the mean is still $0.6$, but $\mathrm{Var}(3X_1) = 9 \cdot 0.16 = 1.44$, three times as much as $0.48$.</p>
+        </div>
+      </details>
+    </div>
+  </details>
+</div>
+</section>
+
+<section id="joint">
+<h2>Two variables: independence and covariance</h2>
+<div class="env def" data-name="independent variables">
+<p>The variables $X$ and $Y$ are <strong>independent</strong> if for any $x$, $y$ the events $\{X \le x\}$ and $\{Y \le y\}$ are independent. For discrete variables this is equivalent to $P(X = x_i,\ Y = y_j) = P(X = x_i)\,P(Y = y_j)$ for all pairs of values.</p>
+</div>
+<div class="env def" data-name="covariance">
+<p>The <strong>covariance</strong> of variables with means $\mu_X$, $\mu_Y$ and finite variances is the mean product of their deviations:</p>
+  <div class="eq" id="eq-cov">$$\mathrm{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb{E}[XY] - \mu_X \mu_Y.$$</div>
+</div>
+<p>The second equality comes from expanding the brackets and linearity: $\mathbb{E}[XY] - \mu_X\mu_Y - \mu_Y\mu_X + \mu_X\mu_Y$. The sign of the covariance tells whether the variables usually deviate in the same direction. The covariance of a variable with itself is its variance.</p>
+<div class="env thm" data-name="variance of a sum">
+  <ol>
+<li>$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)$.</li>
+<li>If $X$ and $Y$ are independent, then $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$, the covariance is zero, and the variances add up.</li>
+<li>For pairwise independent $X_1, \ldots, X_n$: $\mathrm{Var}(X_1 + \ldots + X_n) = \mathrm{Var}(X_1) + \ldots + \mathrm{Var}(X_n)$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> Denote the deviations by $U = X - \mu_X$, $V = Y - \mu_Y$. The deviation of the sum from its mean is $U + V$, and $\mathbb{E}[(U + V)^2] = \mathbb{E}[U^2] + \mathbb{E}[V^2] + 2\,\mathbb{E}[UV]$. These are the three terms of the formula.</p>
+<p><strong>2.</strong> For discrete variables, group the outcomes by pairs of values and use independence:</p>
+    $$\begin{aligned} \mathbb{E}[XY] &= \sum_{i,j} x_i y_j\, P(X = x_i)\, P(Y = y_j) \\ &= \sum_i x_i\, P(X = x_i) \cdot \sum_j y_j\, P(Y = y_j) = \mathbb{E}[X]\,\mathbb{E}[Y]. \end{aligned}$$
+<p>Hence $\mathrm{Cov}(X, Y) = \mathbb{E}[XY] - \mu_X\mu_Y = 0$. For variables with densities, integrals replace the sums.</p>
+<p><strong>3.</strong> The squared sum of deviations $(U_1 + \ldots + U_n)^2$ consists of the squares $U_i^2$ and the pairwise products $U_i U_j$. The expectations of the squares are the variances, the expectations of the products for $i \ne j$ are covariances, that is, zeros.</p>
+  </div>
+</details>
+<p>Covariance depends on units: metres instead of centimetres make it $100$ times smaller. To measure the relation itself, it is divided by both standard deviations.</p>
+<div class="env thm" data-name="bounds on correlation">
+<p>Let $\sigma_X, \sigma_Y \gt 0$. For the <strong>correlation coefficient</strong></p>
+  <div class="eq" id="eq-rho">$$\rho = \frac{\mathrm{Cov}(X, Y)}{\sigma_X \sigma_Y}$$</div>
+<p>we have $-1 \le \rho \le 1$. The equality $|\rho| = 1$ is possible only if $Y = aX + b$ with probability $1$ for some numbers $a \ne 0$ and $b$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>Standardise the variables: $\tilde X = \frac{X - \mu_X}{\sigma_X}$, $\tilde Y = \frac{Y - \mu_Y}{\sigma_Y}$. Their means are zero, the variances are one, and $\mathrm{Cov}(\tilde X, \tilde Y) = \rho$. A variance is never negative:</p>
+    $$0 \le \mathrm{Var}(\tilde X + \tilde Y) = 2 + 2\rho, \qquad 0 \le \mathrm{Var}(\tilde X - \tilde Y) = 2 - 2\rho.$$
+<p>Hence $\rho \ge -1$ and $\rho \le 1$. If $\rho = 1$, then $\mathrm{Var}(\tilde X - \tilde Y) = 0$. Zero variance means that with probability $1$ the variable equals its mean, here zero: otherwise the mean square would be positive. So $\tilde Y = \tilde X$, that is, $Y$ is a linear function of $X$ with slope $\sigma_Y / \sigma_X$. For $\rho = -1$ we get $\tilde Y = -\tilde X$ in the same way.</p>
+  </div>
+</details>
+<p>Correlation measures only the straight-line relation. Let $X$ take the values $-1, 0, 1$ with probability $\frac13$ each, and let $Y = X^2$. Then $\mathbb{E}[X] = 0$ and $\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$, so the covariance is zero. But $Y$ is completely determined by $X$: $P(Y = 1) = \frac23$, while $P(Y = 1 \mid X = 1) = 1$. Independence implies zero covariance; the converse is false.</p>
+
+<div data-widget="cov">
+<p class="figcaption">The points are $80$ observations of the pair $(X, Y)$, the dashed lines are the means. Blue points make a positive contribution $(X - \mu_X)(Y - \mu_Y)$ to the covariance, orange ones a negative one. Move $\rho$ and watch which colour outweighs. Then choose “parabola” and “ring”: the contributions cancel exactly, although the dependence is visible to the eye.</p>
+</div>
+</section>
+
+<section id="laws">
+<h2>The four distributions you will meet most often</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Distribution</th><th>$\mathbb{E}[X]$</th><th>$\mathrm{Var}(X)$</th><th>What it describes</th></tr></thead>
+  <tbody>
+    <tr><td>Bernoulli, $p$</td><td>$p$</td><td>$p(1-p)$</td><td>one yes-or-no answer</td></tr>
+    <tr><td>binomial, $n$, $p$</td><td>$np$</td><td>$np(1-p)$</td><td>the number of correct answers out of $n$</td></tr>
+    <tr><td>uniform on $[a, b]$</td><td>$\frac{a+b}{2}$</td><td>$\frac{(b-a)^2}{12}$</td><td>a random point of a segment</td></tr>
+    <tr><td>exponential, $\lambda$</td><td>$\frac{1}{\lambda}$</td><td>$\frac{1}{\lambda^2}$</td><td>the time until an event</td></tr>
+  </tbody>
+</table></div>
+<details class="proof">
+<summary>Where the formulas come from</summary>
+  <div class="proof-body">
+<p><strong>Bernoulli and binomial.</strong> The variance of an indicator, $p(1-p)$, was found when we took the three messages apart. The number of successes is a sum of $n$ independent indicators, so both the means and the variances add up.</p>
+<p><strong>Uniform.</strong> On $[0, 1]$ we have $\mathbb{E}[U] = \int_0^1 u\,du = \frac12$, $\mathbb{E}[U^2] = \frac13$, $\mathrm{Var}(U) = \frac13 - \frac14 = \frac{1}{12}$. The variable $a + (b - a)U$ is uniform on $[a, b]$; its mean is $a + \frac{b-a}{2} = \frac{a+b}{2}$ and its variance is $\frac{(b-a)^2}{12}$.</p>
+<p><strong>Exponential.</strong> First take $\lambda = 1$. Integrate by parts (<a data-lesson="4.2"></a>): $\int_0^\infty x e^{-x}dx = \left[-x e^{-x}\right]_0^\infty + \int_0^\infty e^{-x}dx = 0 + 1 = 1$. Once more: $\int_0^\infty x^2 e^{-x}dx = 2\int_0^\infty x e^{-x}dx = 2$. The mean is $1$, the variance is $2 - 1^2 = 1$. If $T$ is exponential with parameter $1$, then $P\left(\frac{T}{\lambda} \gt x\right) = P(T \gt \lambda x) = e^{-\lambda x}$ for $x \ge 0$, that is, $\frac{T}{\lambda}$ has parameter $\lambda$. Its mean is $\frac1\lambda$ and its variance is $\frac{1}{\lambda^2}$.</p>
+  </div>
+</details>
+<p>The fifth and most famous distribution, the normal one, has its own <a data-lesson="5.3"></a>.</p>
+</section>
+
+<section id="lln">
+<h2>The mean of many observations</h2>
+<p>Let $X_1, \ldots, X_n$ be independent and identically distributed, each with mean $\mu$ and variance $\sigma^2$. The <span class="term">sample mean</span> $\overline{X} = \frac{X_1 + \ldots + X_n}{n}$ is a random variable too. By linearity its mean is $\frac{n\mu}{n} = \mu$. The variances of independent variables add up, and the factor $\frac1n$ comes out squared:</p>
+<div class="eq" id="eq-se">$$\mathbb{E}[\overline{X}] = \mu, \qquad \mathrm{Var}(\overline{X}) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}, \qquad \sigma_{\overline{X}} = \frac{\sigma}{\sqrt n}.$$</div>
+<p>This is where the root comes from: the spread of the sum grows as $\sqrt n$, and we divide by $n$. Halving the error of the mean takes four times as much data.</p>
+<div class="env example" data-name="84 messages out of 100">
+<p>The correctness of one answer is an indicator with $p = 0.8$ and variance $0.16$. For the share of correct answers out of $100$ the standard deviation is $\sqrt{0.16/100} = 0.04$. The result $0.84$ is one standard deviation away from $0.8$. The old classifier would get $84$ messages or more right with probability $0.192$ (the sum by formula <a class="eq-ref" href="#eq-binom"></a>), that is, in about one test out of five. It is too early to speak of an improvement. On $1600$ messages the standard deviation would be $0.01$, and the same share $0.84$ would be four of them away.</p>
+</div>
+<p>It remains to link variance with the probability of a deviation. Two short inequalities do this.</p>
+<div class="env thm" data-name="the Markov and Chebyshev inequalities">
+  <ol>
+<li>If $Y \ge 0$ and the expectation $\mathbb{E}[Y]$ exists, then $P(Y \ge a) \le \dfrac{\mathbb{E}[Y]}{a}$ for any $a \gt 0$.</li>
+<li>If the variance of $X$ is finite, then $P(|X - \mu| \ge \varepsilon) \le \dfrac{\mathrm{Var}(X)}{\varepsilon^2}$ for any $\varepsilon \gt 0$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> Let $I$ be the indicator of the event $\{Y \ge a\}$. For every outcome $a I \le Y$: if the event happened, the left side is $a$ and $Y \ge a$; if not, the left side is $0$ and $Y \ge 0$. Take expectations: $a\,\mathbb{E}[I] \le \mathbb{E}[Y]$, and $\mathbb{E}[I] = P(Y \ge a)$.</p>
+<p><strong>2.</strong> Apply item 1 to the variable $Y = (X - \mu)^2$ and the number $a = \varepsilon^2$. The events $\{(X - \mu)^2 \ge \varepsilon^2\}$ and $\{|X - \mu| \ge \varepsilon\}$ coincide, and $\mathbb{E}[Y] = \mathrm{Var}(X)$.</p>
+  </div>
+</details>
+<p>For $\varepsilon = k\sigma$ Chebyshev’s inequality gives $P(|X - \mu| \ge k\sigma) \le \frac{1}{k^2}$: at most a quarter of the probability lies two or more standard deviations away, at most $\frac{1}{16}$ lies four or more away. This holds for any distribution with a finite variance.</p>
+<div class="env thm" data-name="the law of large numbers">
+<p>Let $X_1, X_2, \ldots$ be independent and identically distributed with mean $\mu$ and finite variance $\sigma^2$. Then for any $\varepsilon \gt 0$</p>
+  <div class="eq" id="eq-lln">$$P\big(|\overline{X} - \mu| \ge \varepsilon\big) \le \frac{\sigma^2}{n\varepsilon^2} \to 0 \quad (n \to \infty).$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>This is Chebyshev’s inequality for the variable $\overline{X}$, which by <a class="eq-ref" href="#eq-se"></a> has mean $\mu$ and variance $\frac{\sigma^2}{n}$.</p>
+  </div>
+</details>
+<p>If the $X_i$ are success indicators, then $\overline{X} = \frac kn$ is the frequency, $\mu = p$, $\sigma^2 = p(1-p)$, and we get Bernoulli’s law from <a data-lesson="5.1"></a>, whose proof was postponed. The band $p \pm 2\sqrt{p(1-p)/n}$ was drawn there as well. Now it is clear that this is the mean plus or minus two standard deviations of the frequency. Chebyshev guarantees that at most $25\%$ of runs lie outside it; why there are in fact about $5\%$ of them is explained in <a data-lesson="5.3"></a>.</p>
+
+<div data-widget="sample-mean">
+<p class="figcaption">The experiment: take $n$ observations and find their mean. The figure repeats the experiment $2000$ times and shows which means came out. The teal line is $\mu$, the segment under the axis is $\mu \pm \sigma/\sqrt n$, the orange bars are deviations by the threshold $\varepsilon$ or more. Start with $n = 1$, then increase $n$ fourfold: each time the segment halves. Compare the share of large deviations with Chebyshev’s bound: the bound is true but crude.</p>
+</div>
+</section>
+
+<section id="sample">
+<h2>Variance from a sample: why divide by n − 1</h2>
+<p>Usually $\mu$ and $\sigma^2$ are unknown and we only have observations. The mean is estimated by $\overline{X}$. For the variance the mean squared deviation from $\overline{X}$ suggests itself, but it is systematically too small. The reason is item 3 of the theorem on variance applied to the sample itself: the sum of squares $\sum (X_i - c)^2$ is smallest exactly at $c = \overline{X}$. For the deviations from the true $\mu$ the sum of squares is no smaller.</p>
+<div class="env thm" data-name="unbiased sample variance">
+<p>Let $X_1, \ldots, X_n$ be independent and identically distributed with variance $\sigma^2$, and $n \ge 2$. Then for</p>
+  <div class="eq" id="eq-s2">$$s^2 = \frac{1}{n-1} \sum_{i=1}^n (X_i - \overline{X})^2$$</div>
+<p>we have $\mathbb{E}[s^2] = \sigma^2$. The divisor $n$ instead of $n - 1$ gives $\frac{n-1}{n}\sigma^2$ on average.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>For any numbers $X_1, \ldots, X_n$ and $\mu$ the following identity holds:</p>
+    $$\sum_{i=1}^n (X_i - \mu)^2 = \sum_{i=1}^n (X_i - \overline{X})^2 + n(\overline{X} - \mu)^2.$$
+<p>It is obtained by substituting $X_i - \mu = (X_i - \overline{X}) + (\overline{X} - \mu)$: the cross term gives $2(\overline{X} - \mu)\sum (X_i - \overline{X}) = 0$ because $\sum X_i = n\overline{X}$.</p>
+<p>Take expectations with $\mu$ being the true mean. The left side is $n\sigma^2$. The last term on the right is $n\,\mathrm{Var}(\overline{X}) = n \cdot \frac{\sigma^2}{n} = \sigma^2$. The sum of squares is left with $(n - 1)\sigma^2$. Dividing by $n - 1$ gives the claim.</p>
+  </div>
+</details>
+<p>An estimate whose mean equals the number being estimated is called <span class="term">unbiased</span>. For the observations $2, 4, 9$: $\overline{X} = 5$, the sum of squares is $9 + 1 + 16 = 26$, $s^2 = \frac{26}{2} = 13$; dividing by $3$ would give $8.67$. Let us check the theorem by enumeration. A coin, $n = 2$, $\sigma^2 = 0.25$. On the outcomes 00 and 11 the sum of squares is $0$, on 01 and 10 it is $0.5$, on average $0.25$. Dividing by $n - 1 = 1$ gives exactly $\sigma^2$, dividing by $2$ gives half of it.</p>
+<p>Both results show up in a simulation. The first line of the output is the mean and the spread of the share of correct answers on $100$ messages; the second is the average sample variance of five uniform numbers with the divisor $n$ and with the divisor $n - 1$ (the true one is $\frac{1}{12} \approx 0.0833$).</p>
+<pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+acc = (rng.random((100_000, 100)) &lt; 0.8).mean(axis=1)
+print(acc.mean(), acc.std())
+# 0.8001655 0.04008021469191501
+
+x = rng.random((100_000, 5))
+print(x.var(axis=1).mean(), x.var(axis=1, ddof=1).mean())
+# 0.06653316707966529 0.08316645884958161</code></pre>
+<p>By default NumPy divides by $n$; <code>ddof=1</code> switches on the divisor $n - 1$. For large $n$ the difference vanishes. Note that the root $s$ still slightly underestimates $\sigma$ on average: unbiasedness does not survive taking the root.</p>
+</section>
+
+<section id="ml">
+<h2>Loss as an expectation</h2>
+<p>Let an object $x$ and an answer $y$ come at random from some distribution, and let a model $f$ get the loss $\ell(f(x), y)$ on them. The quality of the model on future data is the <span class="term">expected loss</span>, or risk. The distribution is unknown, so it is replaced by the mean over $n$ objects, the <span class="term">empirical risk</span>:</p>
+<div class="eq" id="eq-risk">$$R(f) = \mathbb{E}\big[\ell(f(x), y)\big], \qquad \hat R(f) = \frac1n \sum_{i=1}^n \ell(f(x_i), y_i).$$</div>
+<p>If the objects are independent and the model was chosen <em>before</em> we saw them, $\hat R(f)$ is a sample mean. It is unbiased, and its typical error is $\frac{\sigma}{\sqrt n}$, where $\sigma$ is the spread of the loss on one object.</p>
+<div class="env warn" data-label="On the training set the estimate is too low">
+<p>Suppose the model $\hat f$ with the smallest $\hat R$ was chosen among several, and its loss is what gets reported. For any fixed model $f$ and every outcome $\hat R(\hat f) \le \hat R(f)$, so $\mathbb{E}[\hat R(\hat f)] \le R(f)$. Thus, on average, the smallest loss on the sample is at most the risk of the very best model, let alone the true risk of the chosen one. An honest estimate needs data that took no part in the choice: a test set.</p>
+</div>
+<p><strong>A mini-batch.</strong> The gradient of the full loss is the mean of the gradients over all objects. If $B$ objects are picked independently at random, their mean gradient $g$ is a sample mean: each coordinate is correct on average, and its variance is $\frac{\sigma^2}{B}$, where $\sigma^2$ is the variance of this coordinate over the objects. A batch $4$ times larger costs $4$ times more but only halves the noise. Stochastic gradient descent is built on this (<a data-lesson="6.4"></a>).</p>
+<p><strong>Initial weights.</strong> A neuron computes $z = w_1 x_1 + \ldots + w_n x_n$. Let the weights be random with mean $0$ and the same variance $\mathrm{Var}(w)$, independent of each other and of the inputs. Then $\mathbb{E}[w_j x_j] = 0$ and $\mathrm{Var}(w_j x_j) = \mathbb{E}[w_j^2]\,\mathbb{E}[x_j^2]$. The terms are uncorrelated ($w_i w_j$ is zero on average for $i \ne j$), so</p>
+<div class="eq" id="eq-init">$$\mathrm{Var}(z) = \mathrm{Var}(w) \sum_{j=1}^{n} \mathbb{E}[x_j^2].$$</div>
+<p>With $100$ inputs, $\mathbb{E}[x_j^2] = 1$ and $\mathrm{Var}(w) = 1$ we get $\mathrm{Var}(z) = 100$: after a few layers the numbers blow up. To keep the scale, one takes $\mathrm{Var}(w) = \frac1n = 0.01$, that is, a standard deviation of the weights of $0.1$. The correction for ReLU and the backward pass are in <a data-lesson="8.4"></a>.</p>
+</section>
+
+<section id="mistakes">
+<h2>Common mistakes</h2>
+<div class="env warn" data-label="Adding standard deviations">
+<p>For independent errors it is the variances that add up. If $\sigma_X = 3$ and $\sigma_Y = 4$, the sum has $\sigma = \sqrt{9 + 16} = 5$, not $7$. Seven comes out only for $\rho = 1$.</p>
+</div>
+<div class="env warn" data-label="Subtracting variances">
+<p>For independent variables $\mathrm{Var}(X - Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$: the factor $-1$ gets squared. The difference of two measurements is noisier than either of them.</p>
+</div>
+<div class="env warn" data-label="Putting the mean inside a function">
+<p>$\mathbb{E}[g(X)] = g(\mathbb{E}[X])$ holds for a linear $g$ but not in general. A speed of $20$ or $60$ km/h is equally likely, $40$ on average. A trip of $120$ km takes $6$ or $2$ hours, $4$ hours on average, not $120/40 = 3$.</p>
+</div>
+<div class="env warn" data-label="Taking zero correlation for independence">
+<p>The parabola and the ring in Figure 3 have $\rho = 0$ despite an obvious dependence. And conversely, a large correlation speaks of a relation, not of a cause: ice cream sales and the number of swimmers grow together because of the heat.</p>
+</div>
+<div class="env warn" data-label="Confusing σ with σ/√n">
+<p>$\sigma$ describes the spread of single observations and does not shrink as $n$ grows. $\frac{\sigma}{\sqrt n}$ describes the error of the mean. The report “$250 \pm 4$” means nothing until it says which of the two follows the sign $\pm$.</p>
+</div>
+</section>
+
+<section id="tasks">
+<h2>Problems</h2>
+<div class="exercise" data-stars="1" data-name="one die and two dice">
+<p>Find the mean and the variance of the score on one die, then of the total on two dice.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>$\mathbb{E}[X] = \frac{1 + 2 + \ldots + 6}{6} = 3.5$; $\mathbb{E}[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}$; $\mathrm{Var}(X) = \frac{91}{6} - \frac{49}{4} = \frac{35}{12} \approx 2.92$.</p>
+<p>The dice are independent, so the total has mean $7$ and variance $\frac{35}{6} \approx 5.83$. The doubled score of one die also has mean $7$, but its variance is $4 \cdot \frac{35}{12} \approx 11.67$: $X_1 + X_2$ and $2X_1$ are different variables.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="degrees">
+<p>The temperature $X$ in degrees Celsius has mean $20$ and variance $9$. Find the mean, the variance and the standard deviation of the temperature in degrees Fahrenheit $Y = 1.8X + 32$.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>$\mathbb{E}[Y] = 1.8 \cdot 20 + 32 = 68$, $\mathrm{Var}(Y) = 1.8^2 \cdot 9 = 29.16$, $\sigma_Y = 1.8 \cdot 3 = 5.4$. The shift by $32$ did not change the spread.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the density 2x">
+<p>A variable has density $f(x) = 2x$ on $[0, 1]$ and zero outside. Check that this is a density and find $F$, $P(X \gt 0.5)$, the mean and the variance.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>$f \ge 0$ and $\int_0^1 2x\,dx = 1$. On the segment $F(x) = x^2$, to the left it is $0$, to the right $1$. $P(X \gt 0.5) = 1 - 0.25 = 0.75$.</p>
+<p>$\mathbb{E}[X] = \int_0^1 x \cdot 2x\,dx = \frac23$, $\mathbb{E}[X^2] = \int_0^1 2x^3\,dx = \frac12$, $\mathrm{Var}(X) = \frac12 - \frac49 = \frac{1}{18} \approx 0.056$.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="waiting without memory">
+<p>The response time of a server is exponentially distributed with mean $2$ s. What is the probability of waiting more than $4$ s? You have already waited $3$ s with no response. What is the probability of waiting for more than another $4$ s?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>The mean is $\frac1\lambda = 2$, so $\lambda = 0.5$ and $P(X \gt 4) = e^{-0.5 \cdot 4} = e^{-2} \approx 0.135$.</p>
+<p>By the definition of conditional probability $P(X \gt 7 \mid X \gt 3) = \frac{P(X \gt 7)}{P(X \gt 3)} = \frac{e^{-3.5}}{e^{-1.5}} = e^{-2}$, the same number. The exponential distribution does not remember how much time has passed. Real servers do not always behave like this: a long silence often means a failure.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the size of a test set">
+<p>The accuracy $p$ of a classifier is unknown. How many independent objects does a test set need for the standard deviation of the measured accuracy to be at most $0.01$ for any $p$? How many for Chebyshev to guarantee that an error of $0.02$ or more happens with probability at most $0.05$?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>$p(1 - p) = \frac14 - \left(p - \frac12\right)^2 \le \frac14$. The condition $\sqrt{\frac{0.25}{n}} \le 0.01$ gives $n \ge \frac{0.25}{0.0001} = 2500$.</p>
+<p>By <a class="eq-ref" href="#eq-lln"></a> it is enough that $\frac{0.25}{n \cdot 0.0004} \le 0.05$, that is, $n \ge 12\,500$. Chebyshev’s bound is crude; the normal approximation gives about $2400$ (<a data-lesson="5.3"></a>).</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="an ensemble of models">
+<p>The errors of $M$ models have mean $0$ and variance $\sigma^2$, and the correlation of any two is $\rho$. Find the variance of the error of the averaged answer. Compute it for $\sigma^2 = 4$, $\rho = 0.5$, $M = 10$. What happens as $M \to \infty$?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>The variance of the sum consists of $M$ variances and $M(M-1)$ covariances $\rho\sigma^2$ (each pair enters twice). Divide by $M^2$:</p>
+    $$\frac{M\sigma^2 + M(M-1)\rho\sigma^2}{M^2} = \rho\sigma^2 + \frac{1 - \rho}{M}\,\sigma^2.$$
+<p>For these numbers $2 + \frac{0.5 \cdot 4}{10} = 2.2$ instead of $4$. As $M \to \infty$, $\rho\sigma^2 = 2$ remains: averaging removes only the independent part of the errors. This is why the trees of a random forest are deliberately made less alike by training them on different subsamples and features.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="mixed-up letters">
+<p>$n$ letters are put at random into $n$ addressed envelopes, all $n!$ arrangements are equally likely, $n \ge 2$. Find the mean and the variance of the number of letters that landed in their own envelope.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>Let $I_i$ be the indicator that letter $i$ is in place; $P(I_i = 1) = \frac1n$. By linearity $\mathbb{E}[X] = n \cdot \frac1n = 1$ for any $n$, although the indicators are dependent.</p>
+<p>Two letters are both in place with probability $\frac{1}{n(n-1)}$, so $\mathrm{Cov}(I_i, I_j) = \frac{1}{n(n-1)} - \frac{1}{n^2} = \frac{1}{n^2(n-1)}$. Add up $n$ variances and $n(n-1)$ covariances:</p>
+    $$\mathrm{Var}(X) = n \cdot \frac1n\left(1 - \frac1n\right) + n(n-1) \cdot \frac{1}{n^2(n-1)} = 1 - \frac1n + \frac1n = 1.$$
+  </div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+<h2>Summary</h2>
+<div class="takeaway">
+  <ul>
+<li>A random variable is a function of the outcome. Its distribution is given by the probabilities $P(X = x_i)$, by a density $f$ or, in every case, by the function $F(x) = P(X \le x)$.</li>
+<li>For a continuous variable probability is the area under the density; the density itself may exceed $1$.</li>
+<li>$\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ whenever the means exist; independence is not needed.</li>
+<li>$\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$, $\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)$. Variances add up when the covariance is zero, in particular for independent variables.</li>
+<li>The mean minimises the mean squared error, and the smallest value equals the variance.</li>
+<li>The error of the mean of $n$ independent observations is $\frac{\sigma}{\sqrt n}$; by Chebyshev this implies the law of large numbers.</li>
+<li>The sample variance with the divisor $n - 1$ is unbiased. The loss on a test set estimates the risk honestly; the loss on the data used to choose the model underestimates it.</li>
+  </ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+<h2>Check yourself</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "$X$ is the number of spam messages out of three, the probabilities of the values are $0.512$, $0.384$, $0.096$, $0.008$. What is $F(1.5)$?", "options": ["$0$: the value $1.5$ does not occur", "$0.896$", "$0.384$", "$0.44$"], "answer": 1, "explain": "$F(1.5) = P(X \\le 1.5) = P(X = 0) + P(X = 1) = 0.896$. The distribution function is defined for all $x$, not only at the values of $X$."},
+{"q": "The density of a variable at $x = 1$ equals $3$. What does it mean?", "options": ["A mistake: a density is at most $1$", "$P(X = 1) = 3$", "$X$ hits the point $1$ three times as often as other points", "$P(1 \\le X \\le 1.01) \\approx 0.03$ if $f$ is continuous near $1$"], "answer": 3, "explain": "Density is probability per unit length: multiply it by the length $0.01$. The density itself may exceed $1$, while $P(X = 1) = 0$."},
+{"q": "$\\mathrm{Var}(X) = 5$. What is $\\mathrm{Var}(3 - 2X)$?", "options": ["$-7$", "$-10$", "$20$", "$23$"], "answer": 2, "explain": "The shift $3$ has no effect, the factor $-2$ is squared: $4 \\cdot 5 = 20$. A variance cannot be negative."},
+{"q": "$\\mathbb{E}[X] = 2$, $\\mathbb{E}[Y] = 3$, the variables are strongly dependent. What can be said about $\\mathbb{E}[X + Y]$ and $\\mathbb{E}[XY]$?", "options": ["$\\mathbb{E}[X + Y] = 5$, while $\\mathbb{E}[XY]$ cannot be found from these data", "$\\mathbb{E}[X + Y] = 5$ and $\\mathbb{E}[XY] = 6$", "Without the distribution of the pair neither can be found", "$\\mathbb{E}[XY] = 6$, while $\\mathbb{E}[X + Y]$ depends on the covariance"], "answer": 0, "explain": "Linearity does not require independence. But $\\mathbb{E}[XY] = 6 + \\mathrm{Cov}(X, Y)$, and the covariance is unknown."},
+{"q": "$\\mathrm{Cov}(X, Y) = 0$. What follows from this?", "options": ["$X$ and $Y$ are independent", "$\\mathbb{E}[XY] = 0$", "$\\mathrm{Var}(X + Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y)$", "Knowing $X$, we learn nothing about $Y$"], "answer": 2, "explain": "In the formula for the variance of a sum only the term $2\\,\\mathrm{Cov}(X, Y)$ vanishes. Dependence is possible: $Y = X^2$ for a symmetric $X$. And $\\mathbb{E}[XY]$ equals the product of the means, not necessarily zero."},
+{"q": "A test set was enlarged from $100$ to $400$ independent objects. The standard deviation of the measured accuracy", "options": ["became $4$ times smaller", "became $2$ times smaller", "did not change: $\\sigma$ does not depend on $n$", "became $16$ times smaller"], "answer": 1, "explain": "$\\frac{\\sigma}{\\sqrt n}$: the root of $4$ is $2$. It is the variance that became $4$ times smaller. What does not depend on $n$ is the $\\sigma$ of one answer."},
+{"q": "Why is the sum of squared deviations from $\\overline{X}$ divided by $n - 1$ and not by $n$?", "options": ["One observation is unreliable and is discarded", "This is the convention for $n \\lt 30$", "So that $s$ equals $\\sigma$ exactly", "Deviations from $\\overline{X}$ are on average smaller than those from $\\mu$, and the divisor $n$ would underestimate"], "answer": 3, "explain": "The expectation of the sum of squares is $(n-1)\\sigma^2$. The divisor $n - 1$ is right for any $n \\ge 2$; it makes the average of $s^2$ correct, not every single value."},
+{"q": "Out of $50$ models the one with the fewest errors on a validation set was chosen. Its error rate on this set is", "options": ["below the true one on average", "unbiased: it is an ordinary mean", "above the true one on average", "equal to the true one if there are enough models"], "answer": 0, "explain": "By choosing the minimum we also choose luck. An honest estimate needs new data that took no part in the choice."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="uz" data-lesson="1.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.2 Funksiya — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Funksiya mayda detallarigacha: ta’rif, aniqlanish sohasi va qiymatlar to‘plami, grafik va vertikal to‘g‘ri chiziq, monotonlik va juftlik, kompozitsiya va tartib, teskari funksiya, mashinaviy o‘qitish modeli parametrli funksiya sifatida.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_1/kit.js,../../../lessons/lesson_1_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Mashinaviy o‘qitishning har qanday modeli — funksiya: kirishga belgilar beriladi, chiqishda javob olinadi. Modelni o‘qitish — ko‘p funksiyalardan bittasini tanlash demak. Bu haqda aniq gapirish uchun oddiy savollarga javob kerak: kirishga nimani berish mumkin, nima chiqishi mumkin, bir funksiyaning javobi boshqasiga kirish qilib berilsa nima bo‘ladi va javobga qarab kirishni tiklash mumkinmi.</p>
+  <p>Butun dars bitta misolda boradi. Kuryer buyurtmani yig‘ishga $10$ daqiqa va har bir kilometrga $4$ daqiqadan sarflaydi. $30$ daqiqadan uzoq yetkazish uchun do‘kon jarima to‘laydi — kechikishning har bir daqiqasiga bir shartli birlikdan. Yetkazish hududi — $10$ km gacha.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>masofa $x$, km</th><th>$0$</th><th>$2$</th><th>$5$</th><th>$7$</th><th>$10$</th></tr></thead>
+    <tbody>
+      <tr><td>vaqt, daq</td><td>$10$</td><td>$18$</td><td>$30$</td><td>$38$</td><td>$50$</td></tr>
+      <tr><td>jarima</td><td>$0$</td><td>$0$</td><td>$0$</td><td>$8$</td><td>$20$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ikkinchi qatorni teskarisiga ham o‘qish mumkin: yetkazish $38$ daqiqa oldi — demak, $7$ km yurilgan. Uchinchisida bunday bo‘lmaydi: $0$ jarima ikki kilometrda ham, besh kilometrda ham uchraydi. Dars oxirida bu ikki qator nimasi bilan farq qilishini tushuntira olasiz va uchinchisi — ReLU aktivatsiyali neyron ekanini ko‘rasiz.</p>
+</section>
+
+<section id="definition">
+  <h2>Funksiya nima</h2>
+  <div class="env intuition">
+    <p>Funksiya — avtomat: kirishni oldi, javob berdi. Bir xil kirishga avtomat har doim bir xil javob beradi. Har xil kirishlarga bir xil javob berish unga taqiqlanmagan.</p>
+  </div>
+  <div class="env def" data-name="funksiya">
+    <p>$X$ to‘plamdan $Y$ to‘plamga $f$ <strong>funksiya</strong> (function) — har bir $x \in X$ elementga rosa bitta $y \in Y$ elementni mos qo‘yadigan qoida. $f: X \to Y$ va $y = f(x)$ deb yoziladi. $X$ to‘plam <strong>aniqlanish sohasi</strong> (domain) deyiladi va $D(f)$ bilan belgilanadi.</p>
+  </div>
+  <p>Bu yerda nima muhimligi qismlarda ko‘rinadi.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>«har bir $x \in X$ ga» — bo‘sh joy yo‘q</summary>
+      <div class="bone-body"><p>Biror $x$ uchun javob bo‘lmasa, bu $x$ aniqlanish sohasiga kirmaydi. $\frac1x$ qoidasi — noldan farqli sonlar to‘plamida funksiya, lekin $\mathbb{R}$ dan funksiya emas.</p></div>
+    </details>
+    <details class="bone">
+      <summary>«rosa bitta $y$» — ikki javob bo‘lmaydi</summary>
+      <div class="bone-body"><p>«Kvadrati $x$ ga teng son» qoidasi funksiya emas: $x = 4$ uchun $2$ ham, $-2$ ham yaraydi. Funksiya hosil qilish uchun nomanfiy javobni olishga kelishilgan; $\sqrt{x}$ belgisi aynan uni bildiradi. Shuning uchun $\sqrt4 = 2$, $\pm2$ emas.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$f$ va $f(x)$ — har xil narsalar</summary>
+      <div class="bone-body"><p>$f$ — qoidaning o‘zi, $f(x)$ — uning $x$ kirishga javobi, ya’ni son. Kirish harfi hech narsani bildirmaydi: $f(x) = 4x + 10$ va $f(t) = 4t + 10$ — bitta funksiyaning o‘zi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>«qoida» — formula bo‘lishi shart emas</summary>
+      <div class="bone-body"><p>Funksiya formula, jadval, grafik yoki dastur bilan beriladi. Muhimi — har bir kirish qaysi javobni olishi: $2(x + 1)$ va $2x + 2$ dasturlari $\mathbb{R}$ dagi sonlarda bitta funksiyani beradi. Kirish va chiqish son bo‘lmasligi ham mumkin: xatlar klassifikatori matnni «spam» yoki «spam emas» yorlig‘iga aylantiradi.</p></div>
+    </details>
+  </div>
+  <p>Bizning misolimizda vaqt — funksiya</p>
+  <div class="eq" id="eq-f">$$f(x) = 4x + 10, \qquad D(f) = [0; 10],$$</div>
+  <p>jarima esa — istalgan $t$ uchun aniqlangan, $t$ vaqtning funksiyasi:</p>
+  <div class="eq" id="eq-p">$$p(t) = \max(0,\, t - 30) = \begin{cases} 0, &amp; t \le 30, \\ t - 30, &amp; t &gt; 30. \end{cases}$$</div>
+  <p>Figurali qavsdagi ikki qator — baribir bitta funksiya: har bir $t$ uchun ulardan rosa bittasi ishlaydi.</p>
+  <details class="deeper">
+    <summary>«Qoida» so‘zisiz qat’iy ta’rif</summary>
+    <div class="deeper-body">
+      <p>«Qoida» so‘zini biz tushuntirmadik. To‘plamlar nazariyasida funksiya deb $(x; y)$ juftlar to‘plamining o‘zi aytiladi, unda har bir $x \in X$ birinchi bo‘lib rosa bir marta uchraydi. Bu to‘plamlar teng bo‘lsa, ya’ni aniqlanish sohalari va har bir kirishdagi javoblar mos kelsa, ikki funksiya teng. Batafsil — <a data-lesson="7.9"></a>.</p>
+    </div>
+  </details>
+</section>
+
+<section id="domain">
+  <h2>Nimani berish mumkin va nima chiqishi mumkin</h2>
+  <div class="env def" data-name="qiymatlar to‘plami">
+    <p>$f$ funksiyaning <strong>qiymatlar to‘plami</strong> (range) — u haqiqatan beradigan barcha javoblar: $E(f) = \{f(x) : x \in D(f)\}$.</p>
+  </div>
+  <p>Funksiya bitta formula bilan berilgan va soha haqida hech narsa aytilmagan bo‘lsa, formulani hisoblash mumkin bo‘lgan barcha sonlar olinadi. Haqiqiy sonlarda taqiqlar kam: nolga bo‘lish, manfiy sondan kvadrat ildiz chiqarish va musbat bo‘lmagan sonning logarifmini olish mumkin emas (logarifm haqida — <a data-lesson="1.4"></a>).</p>
+  <div class="env example" data-name="soha va qiymatlar to‘plami">
+    <p>1) $g(x) = \sqrt{6 - 2x}$. $6 - 2x \ge 0$, ya’ni $x \le 3$ kerak: $D(g) = (-\infty; 3]$. Ildiz ostida istalgan nomanfiy son bo‘lishi mumkin, shuning uchun $E(g) = [0; +\infty)$.</p>
+    <p>2) Yetkazish vaqti. $4x + 10$ formula istalgan $x$ uchun yaraydi, lekin masala ma’nosi $D(f) = [0; 10]$ ni qoldiradi. $0 \le x \le 10$ dan $10 \le 4x + 10 \le 50$ kelib chiqadi. Aksincha, istalgan $y \in [10; 50]$ uchun $x = \frac{y - 10}{4}$ son $[0; 10]$ da yotadi va $f(x) = y$ ni beradi. Demak, $E(f) = [10; 50]$.</p>
+  </div>
+  <p>Ikkinchi bandda ikki narsa isbotlandi: javoblar kesmadan chiqmaydi va kesmaning har bir soni hosil bo‘ladi. Birinchisining o‘zi kam: undan faqat $E(f) \subset [10; 50]$ kelib chiqadi.</p>
+  <p>Aniqlanish sohasi — funksiyaning bir qismi. $\mathbb{R}$ dagi $x^2$ funksiya va $[0; +\infty)$ dagi $x^2$ funksiya — har xil funksiyalar, va quyida ular o‘zini turlicha tutishi ma’lum bo‘ladi. Model uchun soha — ishonch chegarasi ham: u $30$ dan $100$ m² gacha kvartiralarda o‘qitilgan bo‘lsa, $500$ m² uchun formula javob beradi, lekin unga ishonishga asos yo‘q.</p>
+</section>
+
+<section id="graph">
+  <h2>Grafik va vertikal to‘g‘ri chiziq</h2>
+  <div class="env def" data-name="grafik">
+    <p>$f$ funksiyaning <strong>grafigi</strong> — tekislikning $(x; f(x))$ nuqtalari to‘plami, bu yerda $x \in D(f)$.</p>
+  </div>
+  <p>Grafik butun funksiyani birdan ko‘rsatadi. Grafikning gorizontal o‘qqa proyeksiyasi — aniqlanish sohasi, vertikal o‘qqa proyeksiyasi — qiymatlar to‘plami. Lekin har qanday egri chiziq ham grafik emas.</p>
+  <div class="env thm" data-name="vertikal to‘g‘ri chiziq testi">
+    <p>Tekislik nuqtalari to‘plami faqat va faqat har bir vertikal to‘g‘ri chiziq uni ko‘pi bilan bitta nuqtada kesganda biror funksiyaning grafigi bo‘ladi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><strong>Zarurligi.</strong> $x = x_0$ vertikal to‘g‘ri chiziqda har xil $y$ li $(x_0; y)$ nuqtalar yotadi. Ulardan grafikka faqat $(x_0; f(x_0))$ tegishli, $x_0 \notin D(f)$ da esa — birortasi ham emas.</p>
+      <p><strong>Yetarliligi.</strong> $X$ sifatida $x = x_0$ to‘g‘ri chiziq to‘plam bilan uchrashadigan barcha $x_0$ larni olamiz. Uchrashuv nuqtasi bitta; uning ikkinchi koordinatasini $f(x_0)$ deb ataymiz. $X$ ning har bir elementiga rosa bitta son mos keladi — bu funksiya, va uning grafigi — berilgan to‘plam.</p>
+    </div>
+  </details>
+
+  <div data-widget="vertical">
+    <p class="figcaption">Vertikal to‘g‘ri chiziqni sichqoncha, slayder yoki strelka tugmalari bilan suring. To‘q sariq nuqtalar — bitta kirishga ikki javob. Aylana grafik emas, uning yuqori yarmi esa — aniqlanish sohasi $[-2; 2]$ bo‘lgan $\sqrt{4 - x^2}$ funksiyaning grafigi.</p>
+  </div>
+  <p>Biz bitta faktni ikki usulda o‘qiymiz: «$x_0$ uchun ikki javob» va «to‘g‘ri chiziq egri chiziqni ikki marta kesdi». Formulalar tilidan rasmlar tiliga va orqaga tarjima butun kursda kerak bo‘ladi.</p>
+</section>
+
+<section id="linear">
+  <h2>Chiziqli funksiya: bir xil orttirma</h2>
+  <p>Mashinaviy o‘qitishda eng ko‘p uchraydigan funksiya — $f(x) = wx + b$. $w$ son <span class="term">qiyalik</span>, modellarda esa vazn (weight) deb ataladi; $b$ son — siljish (bias), bu $x = 0$ dagi javob. Yetkazishda $w = 4$ va $b = 10$.</p>
+  <div class="env thm" data-name="chiziqli funksiya nimasi bilan ajralib turadi">
+    <p>1) Agar $f(x) = wx + b$ bo‘lsa, kirishni $h$ ga siljitish javobni qayerda bo‘lishimizdan qat’i nazar $wh$ ga o‘zgartiradi: $f(x + h) - f(x) = wh$. 2) $x_1 \ne x_2$ bo‘lgan $(x_1; y_1)$ va $(x_2; y_2)$ ikki nuqta orqali rosa bitta shunday funksiyaning grafigi o‘tadi, uning qiyaligi</p>
+    <div class="eq" id="eq-slope">$$w = \frac{y_2 - y_1}{x_2 - x_1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1) $w(x + h) + b - (wx + b) = wh$.</p>
+      <p>2) Grafik ikkala nuqtadan o‘tsa, $y_1 = wx_1 + b$ va $y_2 = wx_2 + b$. Ayiramiz: $y_2 - y_1 = w(x_2 - x_1)$, bundan $w$ bir qiymatli aniqlanadi, uning ortidan $b = y_1 - wx_1$ ham. Bu sonlar bilan ikkala nuqta grafikda yotadi — o‘rniga qo‘yib tekshiriladi.</p>
+    </div>
+  </details>
+  <p>Boshqa funksiyalarda orttirma joyga bog‘liq. $x^2$ uchun $h = 1$ da u $(x + 1)^2 - x^2 = 2x + 1$ ga teng: $0$ dan $1$ gacha javob $1$ ga, $5$ dan $6$ gacha $11$ ga o‘sdi. Bunday o‘zgaruvchan tezlikni o‘lchash — hosilaning vazifasi (<a data-lesson="2.2"></a>).</p>
+</section>
+
+<section id="shape">
+  <h2>O‘sish, kamayish, simmetriya</h2>
+  <div class="env def" data-name="monotonlik">
+    <p>Istalgan $x_1, x_2 \in A$ uchun $x_1 &lt; x_2$ dan $f(x_1) &lt; f(x_2)$ kelib chiqsa, $f$ funksiya $A \subset D(f)$ to‘plamda <strong>o‘sadi</strong>, $f(x_1) &gt; f(x_2)$ kelib chiqsa — <strong>kamayadi</strong>. Ikkala holda ham funksiya $A$ da <strong>qat’iy monoton</strong>. Javoblar uchun qat’iy tengsizlik o‘rnida $\le$ yoki $\ge$ tursa, «kamaymaydi» va «o‘smaydi» deyiladi.</p>
+  </div>
+  <p>Vaqt $f$ o‘sadi: $x_1 &lt; x_2$ da ayirma $f(x_2) - f(x_1) = 4(x_2 - x_1) &gt; 0$. Jarima $p$ esa faqat kamaymaydi: $30$ daqiqagacha u nolda turadi. $x^2$ funksiya $(-\infty; 0]$ da kamayadi va $[0; +\infty)$ da o‘sadi, butun o‘qda esa monoton emas.</p>
+  <div class="env def" data-name="juftlik">
+    <p>Aniqlanish sohasida har bir $x$ bilan birga $-x$ ham yotsin. Har doim $f(-x) = f(x)$ bo‘lsa, funksiya <strong>juft</strong>, har doim $f(-x) = -f(x)$ bo‘lsa — <strong>toq</strong>.</p>
+  </div>
+  <p>Juft funksiya grafigi vertikal o‘qqa nisbatan simmetrik: unda $(x; y)$ nuqta bilan birga $(-x; y)$ ham yotadi. Toq funksiya grafigi koordinatalar boshi atrofida $180°$ ga burilganda o‘ziga o‘tadi: $(x; y)$ bilan birga $(-x; -y)$ ham yotadi. $x^2$ va $|x|$ juft, $x$ va $x^3$ toq. Ko‘pchilik funksiyalar na unisi, na bunisi: $x + 1$ da $f(1) = 2$ va $f(-1) = 0$ sonlar teng ham, qarama-qarshi ham emas.</p>
+  <details class="deeper">
+    <summary>Istalgan funksiya — juft va toq funksiya yig‘indisi</summary>
+    <div class="deeper-body">
+      <p>$f$ ning sohasi simmetrik bo‘lsin. $u(x) = \frac{f(x) + f(-x)}{2}$ va $v(x) = \frac{f(x) - f(-x)}{2}$ deb olamiz. U holda $u(-x) = u(x)$, $v(-x) = -v(x)$ va $u + v = f$.</p>
+      <p>Yoyilma yagona. Agar juft $u$ va toq $v$ bilan $f = u + v$ bo‘lsa, $f(-x) = u(x) - v(x)$; bu tenglikni $f(x) = u(x) + v(x)$ bilan qo‘shib va ayirib, o‘sha formulalarni olamiz. Masalan, ReLU shunday yoyiladi: $\max(0, x) = \frac{|x|}{2} + \frac{x}{2}$.</p>
+    </div>
+  </details>
+</section>
+
+<section id="composition">
+  <h2>Kompozitsiya: bir funksiyaning javobi — boshqasining kirishi</h2>
+  <p>Jarima vaqtga, vaqt esa masofaga bog‘liq. Jarimani masofa bo‘yicha olish uchun ketma-ket ikki qadam qilamiz. $x = 7$ uchun: avval $f(7) = 38$, keyin $p(38) = 8$.</p>
+  <div class="env def" data-name="kompozitsiya">
+    <p>$E(f) \subset D(g)$ bo‘lsin. $g$ va $f$ funksiyalarning <strong>kompozitsiyasi</strong> (composition) — quyidagi funksiya:</p>
+    <div class="eq" id="eq-comp">$$(g \circ f)(x) = g(f(x)), \qquad D(g \circ f) = D(f).$$</div>
+    <p>$f$ funksiya ichki, $g$ — tashqi deyiladi.</p>
+  </div>
+  <p>Yozuv o‘ngdan chapga o‘qiladi: $x$ ga yaqinroq turgan funksiya birinchi ishlaydi. $E(f)$ to‘liq $D(g)$ ga sig‘masa, faqat $f(x) \in D(g)$ bo‘lgan $x$ lar qoldiriladi. Masalan, $\sqrt{6 - 2x}$ da ichki $6 - 2x$ funksiya hamma joyda aniqlangan, kompozitsiya esa — faqat $x \le 3$ da.</p>
+  <p>Jarimani bitta formula bilan hisoblaymiz. <a class="eq-ref" href="#eq-p"></a> da $t$ o‘rniga $4x + 10$ ifodani qo‘yamiz:</p>
+  <div class="eq" id="eq-neuron">$$p(f(x)) = \max(0,\ 4x + 10 - 30) = \max(0,\ 4x - 20).$$</div>
+  <p>$5$ km gacha jarima yo‘q, undan keyin u har kilometrga $4$ dan o‘sadi. Va’da qilingan neyron shu: avval $w = 4$, $b = -20$ bo‘lgan $wx + b$ chiziqli funksiya, keyin $\mathrm{ReLU}(z) = \max(0, z)$.</p>
+
+  <div data-widget="compose">
+    <p class="figcaption">Yuqoridagi shkala — kirish, o‘rtadagisi — ichki funksiya javobi, pastdagisi — tashqi funksiya javobi. Kulrang chiziqlar $0, 1, \ldots, 10$ kirishlardan boshlanadi. Ikki tartibni solishtiring: $p(f(x))$ va $f(p(x))$. Uchinchi variantda $h(t) = \frac{t}{60}$ daqiqani soatga o‘tkazadi.</p>
+  </div>
+
+  <div class="env example" data-name="tartib muhim">
+    <p>$x \in [0; 10]$ sonlar uchun $p(x) = 0$, shuning uchun $f(p(x)) = f(0) = 10$ — jarimaga hech qanday aloqasi yo‘q o‘zgarmas son. Ikkinchi misol: $f(x) = 2x$ va $g(x) = x + 3$ dan $g(f(x)) = 2x + 3$, lekin $f(g(x)) = 2(x + 3) = 2x + 6$ chiqadi. Kompozitsiyada funksiyalar o‘rnini almashtirib bo‘lmaydi.</p>
+  </div>
+  <p>Dars boshidagi jadvalni kompyuterda tekshiramiz — kompozitsiya ichma-ich chaqiruv ko‘rinishida yoziladi:</p>
+  <pre><code class="language-python">import numpy as np
+
+f = lambda x: 4 * x + 10             # vaqt, daqiqa
+p = lambda t: np.maximum(0, t - 30)  # jarima
+x = np.array([0, 2, 5, 7, 10])
+print(f(x))     # [10 18 30 38 50]
+print(p(f(x)))  # [ 0  0  0  8 20]
+print(f(p(x)))  # [10 10 10 10 10]
+</code></pre>
+  <div class="env thm" data-name="kompozitsiya xossalari">
+    <p>1) Barcha kompozitsiyalar aniqlangan bo‘lsa, $h \circ (g \circ f) = (h \circ g) \circ f$. 2) Chiziqli funksiyalar kompozitsiyasi chiziqli: agar $f(x) = w_1 x + b_1$ va $g(z) = w_2 z + b_2$ bo‘lsa,</p>
+    <div class="eq" id="eq-twolin">$$g(f(x)) = w_2 w_1\, x + (w_2 b_1 + b_2).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1) Istalgan $x$ da ikkala tomon $h(g(f(x)))$ ni beradi: chapda $x$ ga $g \circ f$ qo‘llanib, $g(f(x))$ olinadi va $h$ ga uzatiladi; o‘ngda $f(x)$ ga $h \circ g$ qo‘llanadi. Shuning uchun qavslar yozilmaydi.</p>
+      <p>2) $g(f(x)) = w_2(w_1 x + b_1) + b_2$; qavslarni ochamiz.</p>
+    </div>
+  </details>
+  <p>Ikkinchi band neyron tarmoqqa aktivatsiyalar nega kerakligini tushuntiradi. Qatlam — funksiya, tarmoq — qatlamlar kompozitsiyasi. Barcha qatlamlar chiziqli bo‘lsa, ularni qancha qo‘shmang, bitta chiziqli funksiya chiqadi. Ular orasidagi nochiziqli aktivatsiya buni tuzatadi — 5-masalaga qarang. Hosila hisoblashda kompozitsiyalarni qanday yechish kerakligini <a data-lesson="2.4"></a> tushuntiradi.</p>
+</section>
+
+<section id="inverse">
+  <h2>Teskari funksiya: javobdan kirishga</h2>
+  <p>Yetkazish $30$ daqiqa oldi. Necha kilometr? $4x + 10 = 30$ ni yechib, $x = 5$ ni olamiz. Ixtiyoriy $y$ vaqt uchun $x = \frac{y - 10}{4}$ chiqadi — daqiqani kilometrga o‘tkazadigan yangi funksiya. Jarimada bunday bo‘lmaydi: $0$ javobni $0$ dan $5$ gacha barcha masofalar beradi. Sababi — jarima har xil kirishlarni bir-biriga yopishtiradi.</p>
+  <div class="env def" data-name="inyektivlik">
+    <p>Har xil kirishlar har xil javob bersa, ya’ni $f(x_1) = f(x_2)$ dan $x_1 = x_2$ kelib chiqsa, $f$ funksiya <strong>inyektiv</strong> (injective, one-to-one) deyiladi.</p>
+  </div>
+  <p>Grafikda bu — <span class="term">gorizontal to‘g‘ri chiziq testi</span>: har bir $y = y_0$ gorizontal to‘g‘ri chiziq grafikni ko‘pi bilan bitta nuqtada kesadi. Funksiya uchun vertikaldagi ikki nuqta, inyektiv funksiya uchun gorizontaldagi ikki nuqta ham taqiqlangan.</p>
+  <div class="env thm" data-name="monotonlik va inyektivlik">
+    <p>Qat’iy monoton funksiya inyektiv.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$x_1 \ne x_2$ bo‘lsin; ularning kichigini $x_1$ deb ataymiz. O‘suvchi funksiyada $f(x_1) &lt; f(x_2)$, kamayuvchida $f(x_1) &gt; f(x_2)$. Ikkala holda ham $f(x_1) \ne f(x_2)$.</p>
+    </div>
+  </details>
+  <p>Teskarisi umumiy holda noto‘g‘ri: $\frac1x$ funksiya inyektiv, lekin butun $x \ne 0$ sohasida monoton emas — $f(-1) = -1 &lt; f(1) = 1$, garchi $f(1) &gt; f(2)$. Oraliqda uzluksiz funksiya uchun teskarisi to‘g‘ri; analizning bu faktini isbotsiz qabul qilamiz.</p>
+  <div class="env def" data-name="teskari funksiya">
+    <p>$f$ inyektiv bo‘lsin. $f^{-1}$ <strong>teskari funksiya</strong> (inverse) $E(f)$ da aniqlangan va har bir $y \in E(f)$ ga $f(x) = y$ bo‘ladigan yagona $x \in D(f)$ ni mos qo‘yadi:</p>
+    <div class="eq" id="eq-inv">$$f^{-1}(y) = x \iff f(x) = y.$$</div>
+  </div>
+  <div class="env thm" data-name="teskari funksiya xossalari">
+    <p>$f$ inyektiv bo‘lsin. U holda:</p>
+    <ol>
+      <li>$D(f^{-1}) = E(f)$ va $E(f^{-1}) = D(f)$;</li>
+      <li>barcha $x \in D(f)$ uchun $f^{-1}(f(x)) = x$ va barcha $y \in E(f)$ uchun $f(f^{-1}(y)) = y$;</li>
+      <li>$f^{-1}$ ning grafigi — $f$ grafigining $y = x$ to‘g‘ri chiziqqa nisbatan aksi (o‘qlar masshtabi bir xil bo‘lganda);</li>
+      <li>$f$ o‘ssa, $f^{-1}$ ham o‘sadi; kamaysa — teskarisi ham kamayadi.</li>
+    </ol>
+    <p>$f$ inyektiv bo‘lmasa, har bir $x$ uchun $f(x)$ bo‘yicha $x$ ni tiklaydigan funksiya mavjud emas.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>1) Birinchisi ta’rifdan. Har bir $x \in D(f)$ son $f^{-1}(f(x))$ sifatida hosil bo‘ladi, $f^{-1}$ ning boshqa qiymatlari yo‘q.</p>
+      <p>2) Ikkala formula — <a class="eq-ref" href="#eq-inv"></a> ning o‘qilishi: chapdan o‘ngga va o‘ngdan chapga.</p>
+      <p>3) $(a; b)$ nuqta $f$ grafigida yotadi, agar $b = f(a)$, ya’ni $a = f^{-1}(b)$ bo‘lsa, bu esa $(b; a)$ nuqta $f^{-1}$ grafigida yotishini bildiradi. $(a; b)$ va $(b; a)$ nuqtalar $y = x$ to‘g‘ri chiziqqa nisbatan simmetrik: ular orasidagi kesmaning o‘rtasi $\left(\frac{a + b}{2}; \frac{a + b}{2}\right)$ shu to‘g‘ri chiziqda yotadi, kesmaning o‘zi esa $\frac{a - b}{b - a} = -1$ qiyalikka ega va shuning uchun unga perpendikulyar ($a = b$ da nuqtalar ustma-ust tushadi va to‘g‘ri chiziqda yotadi).</p>
+      <p>4) $f$ o‘suvchi, $y_1 &lt; y_2$, $x_i = f^{-1}(y_i)$ bo‘lsin. Agar $x_1 \ge x_2$ bo‘lganida, $y_1 = f(x_1) \ge f(x_2) = y_2$ bo‘lar edi — ziddiyat. Kamayuvchi uchun mulohaza shunday.</p>
+      <p>Oxirgisi: $x_1 \ne x_2$ da $f(x_1) = f(x_2)$ bo‘lsa, izlanayotgan funksiya $f(x_1)$ kirishda ham $x_1$, ham $x_2$ ni qaytarishi kerak.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="teskari funksiyani topish">
+    <p>$f(x) = 4x + 10$, $D(f) = [0; 10]$. $y = 4x + 10$ dan $x$ ni ifodalab, $[10; 50]$ da $f^{-1}(y) = \frac{y - 10}{4}$ ni olamiz. Tekshiruv: $f^{-1}(38) = 7$, $f(7) = 38$.</p>
+    <p>$\mathbb{R}$ da $g(x) = x^2$ ning teskarisi yo‘q: $g(-2) = g(2) = 4$. Sohani $[0; +\infty)$ gacha toraytiramiz — funksiya o‘suvchi bo‘ladi, va $g^{-1}(y) = \sqrt y$. Kelishuv bilan kiritilgan ildiz belgisi — toraytirilgan kvadratga teskari funksiya.</p>
+  </div>
+
+  <div data-widget="inverse">
+    <p class="figcaption">Rang berilmagan egri chiziq — $f$, to‘q sarig‘i — uning $y = x$ ga nisbatan aksi. $y_0$ sathni suring va $f(x) = y_0$ tenglamaning nechta yechimi borligini kuzating. $x^2$ aksidagi punktir bu funksiya grafigi emasligini eslatadi. «$x^2,\ x \ge 0$» tanlovi parabolaning yarmini qoldiradi, va aks grafikka aylanadi.</p>
+  </div>
+  <div class="env thm" data-name="kompozitsiyaga teskari funksiya">
+    <p>$f$ va $g$ inyektiv va $E(f) \subset D(g)$ bo‘lsa, $g \circ f$ inyektiv va $E(g \circ f)$ da $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$g(f(x)) = z$ bo‘lsin. $f(x)$ son $z$ bo‘yicha bir qiymatli aniqlanadi: $f(x) = g^{-1}(z)$. U bo‘yicha $x = f^{-1}(g^{-1}(z))$ bir qiymatli aniqlanadi. Demak, har xil $x$ larga har xil $z$ lar mos keladi, va teskari funksiya formulasi olindi.</p>
+    </div>
+  </details>
+  <p>Tartib paypoq va botinkadagidek teskari bo‘ldi: avval paypoq, keyin botinka kiyilgan — avval botinka yechiladi. Amalda model javobi dastlabki birliklarga shunday qaytariladi: o‘qitishdan oldin narx logarifmga o‘tkazilib, keyin o‘rtacha ayirilgan bo‘lsa, bashoratga avval o‘rtacha qo‘shiladi, keyin eksponenta olinadi.</p>
+</section>
+
+<section id="model">
+  <h2>Model — parametrli funksiya</h2>
+  <p>Shu paytgacha $4$ va $10$ sonlari ma’lum edi. Amalda esa faqat o‘lchovlar bor: $x$ masofa va $y$ vaqtli to‘rtta yetkazish.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$x$, km</th><th>$1$</th><th>$3$</th><th>$5$</th><th>$8$</th></tr></thead>
+    <tbody>
+      <tr><td>$y$, daq</td><td>$15$</td><td>$21$</td><td>$31$</td><td>$41$</td></tr>
+      <tr><td>$\hat y = 4x + 10$</td><td>$14$</td><td>$22$</td><td>$30$</td><td>$42$</td></tr>
+      <tr><td>xato $\hat y - y$</td><td>$-1$</td><td>$1$</td><td>$-1$</td><td>$1$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env def" data-name="model va parametrlar">
+    <p><strong>Model</strong> — $f_{w, b}(x) = wx + b$ funksiyalar oilasi, har bir $w, b$ sonlar juftiga bittadan. Bu sonlar — <strong>parametrlar</strong>: bitta funksiya ichida ular mahkamlangan, $x$ esa o‘zgaradi. Model javobi o‘lchangan $y$ bilan adashtirmaslik uchun $\hat y$ («shapkali igrek») bilan belgilanadi.</p>
+  </div>
+  <p>$(w; b)$ juft qanchalik yaxshiligini <span class="term">yo‘qotish funksiyasi</span> o‘lchaydi. Xatolar kvadratlarining o‘rtachasini olamiz:</p>
+  <div class="eq" id="eq-loss">$$L(w, b) = \frac14 \sum_{i=1}^{4} (w x_i + b - y_i)^2.$$</div>
+  <dl class="legend"><dt>$(x_i; y_i)$</dt><dd>jadvaldagi o‘lchovlar — ma’lum sonlar</dd><dt>$w, b$</dt><dd>$L$ funksiyaning kirishlari: endi ular o‘zgaradi</dd></dl>
+  <p>Bu yerda rollar almashdi. $f_{w,b}(x)$ da kirish — $x$, $w$ va $b$ esa mahkamlangan. $L(w, b)$ da kirish — $(w; b)$ juft, ma’lumotlar esa mahkamlangan. $w = 4$, $b = 10$ da barcha xatolar $\pm1$ ga teng, shuning uchun $L(4, 10) = 1$. $w = 5$, $b = 10$ da xatolar $0, 4, 4, 9$ va $L(5, 10) = \frac{0 + 16 + 16 + 81}{4} = 28{,}25$.</p>
+
+  <div data-widget="model">
+    <p class="figcaption">Chapda $x$ — kirish, o‘ngda kirish — $(w; b)$ juft, kulrang chiziqlar yo‘qotishi teng juftlarni birlashtiradi. O‘ng tekislikning har bir nuqtasiga chapda o‘z to‘g‘ri chizig‘i mos keladi. Parametrlarni yo‘qotish $1{,}5$ dan kichik bo‘ladigan qilib tanlang.</p>
+  </div>
+  <p>Eng kichik yo‘qotishni $w \approx 3{,}81$ va $b \approx 10{,}79$ beradi: $L \approx 0{,}77$, «yumaloq» $4$ va $10$ dan biroz yaxshiroq. O‘qitish — shunday nuqtani izlash: $L$ ning aniqlanish sohasi — parametrlar tekisligi, va unda minimumga tushib boriladi. Buni saralamasdan qanday qilishni <a data-lesson="6.1"></a> aytib beradi.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Kompozitsiyani chapdan o‘ngga o‘qish">
+    <p>$(g \circ f)(x) = g(f(x))$ da birinchi $f$ ishlaydi. $f(x) = 2x$, $g(x) = x + 3$ va $x = 1$ da to‘g‘ri javob $5$; $g$ dan boshlansa, $8$ chiqadi.</p>
+  </div>
+  <div class="env warn" data-label="Teskari funksiyani 1/f kasr bilan adashtirish">
+    <p>$f^{-1}(y)$ — $f$ funksiya $y$ ni beradigan kirish. $f(x) = 4x + 10$ uchun teskarisi $30$ kirishda $5$ ga teng, funksiya qiymatiga teskari son esa boshqa: $\frac{1}{f(30)} = \frac{1}{130}$. $-1$ ko‘rsatkich bu yerda «kompozitsiyaga nisbatan teskari» degani.</p>
+  </div>
+  <div class="env warn" data-label="«Funksiya har xil kirishlarga bir xil javob bera olmaydi»">
+    <p>Bera oladi: $p(10) = p(30) = 0$. Bitta kirishga ikki javob taqiqlangan. «Har xil kirishga — har xil javob» talabi — bu inyektivlik, qo‘shimcha xossa.</p>
+  </div>
+  <div class="env warn" data-label="Soddalashtirganda aniqlanish sohasini yo‘qotish">
+    <p>$\frac{x^2 - 4}{x - 2} = x + 2$ faqat $x \ne 2$ da. Chapdagi funksiya $2$ nuqtada aniqlanmagan, o‘ngdagisi $4$ ga teng: bular har xil funksiyalar. Limit tushunchasi aynan shunday farqqa tayanadi (<a data-lesson="2.1"></a>).</p>
+  </div>
+  <div class="env warn" data-label="«(−∞; 0) da va (0; +∞) da kamayadi — demak, kamayadi»">
+    <p>$\frac1x$ funksiya ikki nurning har birida kamayadi, lekin ularning birlashmasida kamaymaydi: $-1 &lt; 1$, $f(-1) = -1 &lt; 1 = f(1)$ esa. Monotonlik ta’rifida to‘plamning istalgan ikki nuqtasi solishtiriladi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="aniqlanish sohalari">
+    <p>Aniqlanish sohasini toping: a) $\sqrt{2x + 5}$; b) $\frac{1}{x^2 - 9}$; c) $\frac{\sqrt{4 - x}}{x - 1}$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) $2x + 5 \ge 0$, ya’ni $\left[-\frac52; +\infty\right)$. b) $x^2 \ne 9$: $-3$ va $3$ dan boshqa barcha sonlar. c) Birdaniga $x \le 4$ va $x \ne 1$ kerak: $(-\infty; 1) \cup (1; 4]$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="funksiyami yoki yo‘q">
+    <p>Qaysi qoidalar funksiya beradi, funksiyalardan qaysilari inyektiv? a) Odamga — uning tug‘ilgan yili. b) Yilga — shu yili tug‘ilgan odam. c) $x \in \mathbb{R}$ songa — $3 - 2x$ son. d) Rasmga — o‘qitilgan tarmoq unga qo‘yadigan yorliq («mushuk» yoki «it»).</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) Funksiya; inyektiv emas: tengdoshlar ko‘p. b) Funksiya emas: bir yilda har xil odamlar tug‘ilgan. c) Funksiya; inyektiv, chunki kamayadi. d) Funksiya: bitta rasm — bitta javob (agar tarmoq hisoblashda tasodif qo‘shmasa). Inyektiv emas: rasmlar ko‘p, yorliqlar ikkita, shuning uchun yorliqqa qarab rasmni tiklab bo‘lmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikki tartib">
+    <p>$f(x) = 2x - 3$, $g(x) = x^2$. $f(g(x))$ va $g(f(x))$ ni yozing. Qaysi $x$ larda ular mos keladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f(g(x)) = 2x^2 - 3$, $g(f(x)) = (2x - 3)^2 = 4x^2 - 12x + 9$. Tenglashtiramiz: $2x^2 - 12x + 12 = 0$, ya’ni $x^2 - 6x + 6 = 0$ va $x = 3 \pm \sqrt3$. Bu ikki nuqtada javoblar teng, lekin funksiyalar har xil: $0$ nuqtada $-3$ va $9$ chiqadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="kasrga teskari funksiya">
+    <p>$f(x) = \frac{2x + 1}{x - 3}$ ga teskari funksiyani va uning aniqlanish sohasini toping. $x = 4$ da tekshiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$x \ne 3$ da $y = \frac{2x + 1}{x - 3}$ tenglik $y(x - 3) = 2x + 1$ ga, ya’ni $x(y - 2) = 3y + 1$ ga teng kuchli. $y = 2$ da $0 = 7$ chiqadi — yechim yo‘q. $y \ne 2$ da yechim bitta: $x = \frac{3y + 1}{y - 2}$, va u $3$ ga teng emas (aks holda $3y + 1 = 3y - 6$). Demak, $f$ inyektiv, $E(f)$ — $2$ dan boshqa barcha sonlar, va $f^{-1}(y) = \frac{3y + 1}{y - 2}$.</p>
+      <p>Tekshiruv: $f(4) = 9$, $f^{-1}(9) = \frac{28}{7} = 4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="aktivatsiyali va aktivatsiyasiz ikki qatlam">
+    <p>Birinchi qatlam: $z = 3x - 1$. Ikkinchisi: $\hat y = -2a + 5$. a) $a = z$ bo‘lsa, $\hat y(x)$ ni toping. b) $a = \max(0, z)$ bo‘lsa, $\hat y(-1)$, $\hat y(0)$, $\hat y(1)$ ni toping va bu funksiya hech qanday $wx + b$ bilan mos kelmasligini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) $\hat y = -2(3x - 1) + 5 = -6x + 7$: ikki qatlam $w = -6$, $b = 7$ bo‘lgan bittasi bilan almashtiriladi.</p>
+      <p>b) $x = -1$ va $x = 0$ da $z = -4$ va $z = -1$, shuning uchun $a = 0$ va $\hat y = 5$. $x = 1$ da: $z = 2$, $a = 2$, $\hat y = 1$. $-1$ dan $0$ gacha javob $0$ ga, $0$ dan $1$ gacha — $-4$ ga o‘zgardi. Chiziqli funksiyada teng qadamlardagi orttirmalar bir xil, demak, bu funksiya chiziqli emas.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="ikkisidan qaysi biri inyektiv">
+    <p>$g \circ f$ inyektiv va $E(f) \subset D(g)$ bo‘lsin. $f$ inyektiv ekanini isbotlang. $g$ inyektiv bo‘lishi shartmi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f(x_1) = f(x_2)$ bo‘lsin. $g$ ni qo‘llaymiz: $g(f(x_1)) = g(f(x_2))$. Kompozitsiya inyektiv, shuning uchun $x_1 = x_2$.</p>
+      <p>$g$ funksiya uchun shart emas: $[0; +\infty)$ da $f(x) = x$ ni va $\mathbb{R}$ da $g(t) = t^2$ ni olamiz. $[0; +\infty)$ da $x^2$ kompozitsiya inyektiv, $g$ esa yo‘q. Faqat $g$ funksiya $E(f)$ dagi qiymatlarni yopishtirmasligi muhim. Tarmoqlar uchun xulosa: birinchi qatlam yopishtirganini keyingi qatlamlar farqlay olmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="minimum siljimaydi">
+    <p>$L$ — $w$ parametrning yo‘qotish funksiyasi, $g$ funksiya esa $E(L)$ da o‘suvchi bo‘lsin. Isbotlang: $L$ eng kichik qiymatini $w^*$ nuqtada faqat va faqat $g \circ L$ shu nuqtada eng kichik qiymatini qabul qilganda qabul qiladi. Nega xato kvadratining o‘rtachasi ildizi (RMSE) o‘rniga o‘rtachaning o‘zini (MSE) minimallashtirish mumkin?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Barcha $w$ uchun $L(w^*) \le L(w)$ bo‘lsin. O‘suvchi funksiya noqat’iy tengsizlikni saqlaydi: $g(L(w^*)) \le g(L(w))$. Aksincha, barcha $w$ uchun $g(L(w^*)) \le g(L(w))$ bo‘lsin. Agar $L(w) &lt; L(w^*)$ bo‘lgan $w$ topilsa, $g(L(w)) &lt; g(L(w^*))$ bo‘lar edi — ziddiyat.</p>
+      <p>$\mathrm{RMSE} = \sqrt{\mathrm{MSE}}$, $\sqrt{t}$ esa $[0; +\infty)$ da o‘sadi, shuning uchun eng yaxshi parametrlar bir xil. Qiymatlarning o‘zi farq qiladi: misolimizda $w = 5$, $b = 10$ da $\mathrm{MSE} = 28{,}25$ va $\mathrm{RMSE} \approx 5{,}32$ daqiqa. Xuddi shu sababga ko‘ra ehtimollar ko‘paytmasi o‘rniga uning logarifmi maksimallashtiriladi (<a data-lesson="5.4"></a>).</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Funksiya $D(f)$ dagi har bir kirishga rosa bitta javobni mos qo‘yadi. Aniqlanish sohasi — funksiyaning bir qismi.</li>
+      <li>$E(f)$ — hosil bo‘ladigan barcha javoblar. Istalgan vertikal to‘g‘ri chiziq egri chiziqni ko‘pi bilan bir marta kessa, u funksiya grafigi.</li>
+      <li>$wx + b$ da $h$ qadamdagi orttirma hamma joyda bir xil: $wh$.</li>
+      <li>$(g \circ f)(x) = g(f(x))$: birinchi bo‘lib ichki $f$ ishlaydi, tartib muhim. Chiziqli funksiyalar kompozitsiyasi chiziqli.</li>
+      <li>Teskari funksiya inyektivlarda bor: $f^{-1}(y) = x \iff f(x) = y$; buning uchun qat’iy monotonlik yetarli. Grafik $y = x$ ga nisbatan aks etadi.</li>
+      <li>$(g \circ f)^{-1} = f^{-1} \circ g^{-1}$ — tartib teskari bo‘ladi.</li>
+      <li>$\hat y = wx + b$ model — $w, b$ mahkamlanganda $x$ ning funksiyasi; $L(w, b)$ yo‘qotish — ma’lumotlar mahkamlanganda $w, b$ ning funksiyasi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Qaysi qoida ko‘rsatilgan to‘plamda funksiya BERMAYDI?", "options": ["$x \\in \\mathbb{R}$ songa — $7$ soni", "$x \\ge 0$ songa — $y^2 = x$ bo‘ladigan $y$ son", "$x \\in \\mathbb{R}$ songa — $|x|$ son", "xatga — «spam» yoki «spam emas» yorlig‘i"], "answer": 1, "explain": "$x = 9$ uchun $3$ ham, $-3$ ham yaraydi — ikki javob. O‘zgarmas $7$ — funksiya: har bir kirishga rosa bitta javob, bir xil bo‘lsa ham."},
+  {"q": "$f(x) = x^2 + 1$, $D(f) = [-1; 2]$. $E(f)$ nimaga teng?", "options": ["$[2; 5]$", "$[0; 5]$", "$[1; +\\infty)$", "$[1; 5]$"], "answer": 3, "explain": "$x^2$ funksiya $[-1; 2]$ da $0$ dan ($x = 0$ da) $4$ gacha barcha qiymatlarni qabul qiladi. Faqat uchlarni qo‘yish kam: $f(-1) = 2$ — eng kichigi emas."},
+  {"q": "$f(x) = x - 1$, $g(x) = x^2$. $(g \\circ f)(3)$ nimaga teng?", "options": ["$4$", "$8$", "$18$", "$6$"], "answer": 0, "explain": "Birinchi $f$ ishlaydi: $f(3) = 2$, keyin $g(2) = 4$. $8$ soni $f(g(3))$ uchun, $18$ esa $g(3) \\cdot f(3)$ ko‘paytma uchun chiqar edi."},
+  {"q": "$f(x) = 3x + 6$. $f^{-1}(12)$ nimaga teng?", "options": ["$42$", "$\\frac{1}{42}$", "$2$", "$6$"], "answer": 2, "explain": "$3x + 6 = 12$ bo‘ladigan kirishni izlaymiz: $x = 2$. $42 = f(12)$, $\\frac{1}{42} = \\frac{1}{f(12)}$ esa — teskari funksiya emas."},
+  {"q": "Har bir gorizontal to‘g‘ri chiziq $f$ grafigini ko‘pi bilan bir marta kesadi. Bundan nima kelib chiqadi?", "options": ["$f$ o‘sadi", "$E(f) = \\mathbb{R}$", "$E(f)$ da $f$ ning teskari funksiyasi bor", "$f$ — chiziqli funksiya"], "answer": 2, "explain": "Bu inyektivlik, u esa teskari funksiya mavjudligiga teng kuchli. Monotonlik kelib chiqmaydi: $\\frac1x$ testdan o‘tadi, lekin butun sohasida monoton emas."},
+  {"q": "Aktivatsiyasiz $w_k z + b_k$ ko‘rinishidagi o‘n qatlamli tarmoq nimaga teng kuchli?", "options": ["bitta $wx + b$ chiziqli funksiyaga", "$10$-darajali ko‘phadga", "sinishli bo‘lakli chiziqli funksiyaga", "istalgan funksiyaga: qatlamlar yetarli"], "answer": 0, "explain": "Ikki chiziqli funksiya kompozitsiyasi chiziqli, va shunday to‘qqiz marta. Daraja o‘smaydi: $x$ o‘ziga emas, sonlarga ko‘paytiriladi."},
+  {"q": "$[0; +\\infty)$ dagi $f(x) = x^2$ funksiya $\\mathbb{R}$ dagi $g(x) = x^2$ dan nimasi bilan farq qiladi?", "options": ["hech nimasi bilan: formula bitta", "qiymatlar to‘plami bilan", "$f$ ning grafigi yo‘q", "$f$ inyektiv, $g$ esa yo‘q"], "answer": 3, "explain": "Aniqlanish sohasi — funksiyaning bir qismi. Ikkalasining qiymatlar to‘plami $[0; +\\infty)$, lekin $g(-2) = g(2)$, $f$ da esa har xil kirishlar har xil javob beradi."},
+  {"q": "$L(w, b) = \\frac1n \\sum (w x_i + b - y_i)^2$ yo‘qotish funksiyasida o‘zgaruvchilar — bu", "options": ["$x_i$ va $y_i$", "$w$ va $b$", "$w$, $b$, $x_i$ va $y_i$ birgalikda", "faqat $w$: $b$ — o‘zgarmas"], "answer": 1, "explain": "$x_i, y_i$ ma’lumotlar yig‘ilgan va mahkamlangan; o‘qitishda $w$ va $b$ o‘zgartiriladi. $\\hat y = wx + b$ modelning o‘zida esa aksincha: kirish — $x$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="uz" data-lesson="1.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.4 Ko‘rsatkichli funksiya va logarifm — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Ko‘rsatkichli funksiya va logarifm mayda detallarigacha: ratsional va haqiqiy ko‘rsatkichli daraja, murakkab foiz va e soni, logarifm teskari funksiya sifatida, uning xossalari isboti bilan, ikkilanish davri, logarifmik shkala, sigmoida, logit va ehtimolliklar logarifmlari yig‘indisi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Ko‘p kattaliklar «shuncha miqdorga» emas, «shuncha marta» o‘sadi: omonat, aholi, kasallanganlar soni, uzoqlashayotgan o‘qitishdagi xato. Ularni ko‘rsatkichli funksiya tasvirlaydi. Teskari savolga — berilgan marta o‘sish uchun necha qadam kerak — logarifm javob beradi.</p>
+  <p>Butun dars bitta misolga tayanadi. Hisobga yillik $10\,\%$ bilan $1000$ birlik pul qo‘yildi, va har yili summa $1{,}1$ ga ko‘paytiriladi. $t$ yildan keyin hisobda</p>
+  <div class="eq" id="eq-deposit">$$S(t) = 1000 \cdot 1{,}1^{\,t}.$$</div>
+  <p>Butun $t$ lar uchun hammasi tushunarli: $1000$, $1100$, $1210$, $1331$, … Lekin darhol uchta savol tug‘iladi.</p>
+  <ul>
+    <li>$t = 0{,}5$ yoki $t = \sqrt2$ da $1{,}1^{\,t}$ nimani anglatadi? Sonni o‘ziga «yarim marta» ko‘paytirib bo‘lmaydi.</li>
+    <li>Summa necha yildan keyin ikki baravar bo‘ladi? Bu yerda noma’lum ko‘rsatkichda turibdi.</li>
+    <li>Foizlar har oyda, har kuni, uzluksiz qo‘shilsa, nima bo‘ladi?</li>
+  </ul>
+  <p>Javoblar — haqiqiy ko‘rsatkichli daraja, logarifm va $e$ soni. Mashinaviy o‘qitishda ular doim uchraydi: sigmoida va softmax $e^x$ ga, klassifikatsiyaning yo‘qotish funksiyalari esa logarifmga qurilgan.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: qo‘shish yoki ko‘paytirish</h2>
+  <p>O‘sishning ikki usulini solishtiramiz. <em>Oddiy</em> foizlarda har yili bir xil miqdor — $100$ qo‘shiladi: $1000 + 100t$. <em>Murakkab</em> foizlarda avvalgi foizlarga ham foiz qo‘shiladi, ya’ni summa $1{,}1$ ga ko‘paytiriladi.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Yil $t$</th><th>Oddiy: $1000 + 100t$</th><th>Murakkab: $1000 \cdot 1{,}1^{\,t}$</th><th>Murakkab foizda yillik ortish</th></tr></thead>
+    <tbody>
+      <tr><td>$0$</td><td>$1000$</td><td>$1000$</td><td>—</td></tr>
+      <tr><td>$1$</td><td>$1100$</td><td>$1100$</td><td>$100$</td></tr>
+      <tr><td>$2$</td><td>$1200$</td><td>$1210$</td><td>$110$</td></tr>
+      <tr><td>$3$</td><td>$1300$</td><td>$1331$</td><td>$121$</td></tr>
+      <tr><td>$5$</td><td>$1500$</td><td>$1610{,}51$</td><td>$146{,}41$</td></tr>
+      <tr><td>$20$</td><td>$3000$</td><td>$6727{,}50$</td><td>$611{,}59$</td></tr>
+      <tr><td>$50$</td><td>$6000$</td><td>$117\,390{,}85$</td><td>$10\,671{,}90$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env intuition">
+    <p>Chiziqli funksiyada $t$ bo‘yicha teng qadamlarga teng <strong>qo‘shimchalar</strong>, ko‘rsatkichli funksiyada esa teng <strong>nisbatlar</strong> mos keladi. Ko‘rsatkichli funksiyaning ortishi allaqachon to‘plangan miqdorga proporsional: har yili bu joriy summaning roppa-rosa $10\,\%$ i.</p>
+  </div>
+  <p>Asosiy qoida ham shundan: $t + s$ yilda summa avval $t$ yil bergan songa, keyin $s$ yil bergan songa ko‘paytiriladi. Vaqtni qo‘shish ko‘paytuvchilarni ko‘paytirishga aylanadi:</p>
+  <div class="eq" id="eq-sum">$$a^{t+s} = a^t \cdot a^s.$$</div>
+</section>
+
+<section id="power">
+  <h2>Istalgan ko‘rsatkichli daraja</h2>
+  <p>Natural $n$ uchun $a^n = a \cdot a \cdots a$ ($n$ ta ko‘paytuvchi) dan boshlaymiz va ta’rifni <a class="eq-ref" href="#eq-sum"></a> qoida saqlanadigan qilib kengaytiramiz. Shunda tanlov qolmaydi: har bir keyingi qiymat majburiy.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Nol ko‘rsatkich: $a^0 = 1$</summary>
+      <div class="bone-body"><p>$a^{n+0} = a^n \cdot a^0$ va $a^n \ne 0$ dan $a^0 = 1$ kelib chiqadi. Nol yilda summa birga ko‘paytiriladi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Manfiy ko‘rsatkich: $a^{-n} = 1/a^n$</summary>
+      <div class="bone-body"><p>$a^{n} \cdot a^{-n} = a^0 = 1$, shuning uchun $a^{-n}$ — $a^n$ ga teskari son. Masalan, $2^{-3} = \frac18$. Bir yil oldin hisobda $1000 \cdot 1{,}1^{-1} \approx 909{,}09$ bo‘lgan.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Kasr ko‘rsatkich: $a^{m/n} = \sqrt[n]{a^m}$</summary>
+      <div class="bone-body">
+        <p>$a^{1/n}$ soni o‘ziga $n$ marta ko‘paytirilganda $a^{1/n + \ldots + 1/n} = a^1 = a$ chiqishi kerak. Demak, $a^{1/n} = \sqrt[n]{a}$ — $n$-darajasi $a$ ga teng musbat son. Bunday son mavjud va yagona; mavjudligi haqiqiy sonlarning to‘laligiga tayanadi (<a data-lesson="1.1"></a>).</p>
+        <p>Yarim yilda omonat $1{,}1^{1/2} = \sqrt{1{,}1} \approx 1{,}0488$ ga ko‘payadi: hisobda $1048{,}81$, ya’ni «$100$ ning yarmi» dagidan biroz kam.</p>
+        <p>Qiymat kasrning yozilishiga bog‘liq emas: $\sqrt[kn]{a^{km}} = \sqrt[n]{a^m}$, chunki ikkala tomon musbat va ularning $kn$-darajalari $a^{km}$ ga teng.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Irratsional ko‘rsatkich: kasrlar orasida siqish</summary>
+      <div class="bone-body">
+        <p>$2^{\sqrt2}$ nima? $\sqrt2 = 1{,}41421\ldots$ soni ratsional sonlar orasida yotadi, ratsional ko‘rsatkichli darajalar esa allaqachon aniqlangan va ko‘rsatkich bilan birga o‘sadi. Demak, $2^{\sqrt2}$ ular orasida yotishi kerak:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>$\sqrt2$ uchun chegaralar</th><th>Quyidan</th><th>Yuqoridan</th></tr></thead>
+          <tbody>
+            <tr><td>$1{,}4 &lt; \sqrt2 &lt; 1{,}5$</td><td>$2^{1{,}4} \approx 2{,}63902$</td><td>$2^{1{,}5} \approx 2{,}82843$</td></tr>
+            <tr><td>$1{,}41 &lt; \sqrt2 &lt; 1{,}42$</td><td>$2^{1{,}41} \approx 2{,}65737$</td><td>$2^{1{,}42} \approx 2{,}67586$</td></tr>
+            <tr><td>$1{,}414 &lt; \sqrt2 &lt; 1{,}415$</td><td>$2^{1{,}414} \approx 2{,}66475$</td><td>$2^{1{,}415} \approx 2{,}66660$</td></tr>
+            <tr><td>$1{,}4142 &lt; \sqrt2 &lt; 1{,}4143$</td><td>$2^{1{,}4142} \approx 2{,}66512$</td><td>$2^{1{,}4143} \approx 2{,}66530$</td></tr>
+          </tbody>
+        </table></div>
+        <p>Chegaralar bitta songa yaqinlashadi: $2^{\sqrt2} \approx 2{,}66514$. Ta’rif sifatida shu son olinadi.</p>
+      </div>
+    </details>
+  </div>
+  <div class="env def" data-name="ko‘rsatkichli funksiya">
+    <p>$a &gt; 1$ bo‘lsin. Haqiqiy $x$ uchun</p>
+    <div class="eq" id="eq-pow-def">$$a^x = \sup\{a^r : r \in \mathbb{Q},\ r &lt; x\}$$</div>
+    <p>deb olamiz, ya’ni bu $r &lt; x$ ratsional sonlar uchun barcha $a^r$ lardan kichik bo‘lmagan eng kichik son. $0 &lt; a &lt; 1$ da $a^x = (1/a)^{-x}$, $1^x = 1$ deb olamiz. $a &gt; 0$, $a \ne 1$ bo‘lgan $f(x) = a^x$ funksiya $a$ <strong>asosli ko‘rsatkichli</strong> funksiya (exponential function) deyiladi.</p>
+  </div>
+  <p>Aniq yuqori chegara to‘lalik aksiomasiga ko‘ra mavjud: to‘plam bo‘sh emas va istalgan ratsional $s &gt; x$ uchun $a^s$ soni bilan yuqoridan chegaralangan. Ratsional $x$ da yangi ta’rif avvalgi qiymatni beradi — bu ham quyidagi isbotdan kelib chiqadi.</p>
+  <p>Darsdagi barcha baholar bitta sodda tengsizlikka tayanadi.</p>
+  <div class="env thm" data-name="Bernulli tengsizligi">
+    <p>$u \ge -1$ va natural $n$ uchun</p>
+    <div class="eq" id="eq-bern">$$(1 + u)^n \ge 1 + nu,$$</div>
+    <p>$n \ge 2$ va $u \ne 0$ da tengsizlik qat’iy.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$n$ bo‘yicha induksiya. $n = 1$ da — tenglik. $(1 + u)^n \ge 1 + nu$ bo‘lsin. $1 + u \ge 0$ ga ko‘paytiramiz: $(1 + u)^{n+1} \ge (1 + nu)(1 + u) = 1 + (n+1)u + nu^2 \ge 1 + (n+1)u$. $u \ne 0$ da $nu^2$ qo‘shiluvchi musbat, shuning uchun $n = 2$ dan boshlab tengsizlik qat’iy.</p>
+    </div>
+  </details>
+  <p>$a &gt; 1$ uchun darhol ikki natija chiqadi. $a^n \ge 1 + n(a - 1)$ darajalar istalgan sondan oshib ketadi. $a^{1/n}$ ildizlar esa birga istalgancha yaqinlashadi: agar bitta $\varepsilon &gt; 0$ uchun barcha $n$ larda $a^{1/n} \ge 1 + \varepsilon$ bo‘lganida, barcha $n$ larda $a \ge (1 + \varepsilon)^n \ge 1 + n\varepsilon$ bo‘lar edi, bu mumkin emas.</p>
+  <div class="env thm" data-name="daraja xossalari">
+    <p>$a, b &gt; 0$, $x, y$ esa istalgan haqiqiy sonlar bo‘lsin. U holda $a^x &gt; 0$ va</p>
+    <div class="eq" id="eq-laws">$$\begin{gathered} a^{x+y} = a^x a^y, \qquad a^{x-y} = \frac{a^x}{a^y}, \\[4pt] (a^x)^y = a^{xy}, \qquad (ab)^x = a^x b^x. \end{gathered}$$</div>
+    <p>$a &gt; 1$ da $a^x$ funksiya qat’iy o‘sadi, $0 &lt; a &lt; 1$ da qat’iy kamayadi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Ratsional ko‘rsatkichlar uchun xossalar ildiz xossalaridan chiqadi: ko‘rsatkichlarni umumiy $n$ maxrajga keltiramiz va ikkala tomonni $n$-darajaga ko‘taramiz. Masalan, $\big(a^{k/n} a^{m/n}\big)^n = a^k a^m = a^{k+m} = \big(a^{(k+m)/n}\big)^n$. Agar $a &gt; 1$ va $r &lt; s$ ratsional bo‘lsa, $a^{s-r}$ — birdan katta sonning ildizi, shuning uchun $a^{s-r} &gt; 1$ va $a^r &lt; a^s$. Endi $a &gt; 1$, ko‘rsatkichlar esa istalgan bo‘lsin.</p>
+      <p><strong>Asosiy qadam: $a^x$ — barcha ratsional $r &lt; x &lt; s$ uchun $a^r \le c \le a^s$ bo‘lgan yagona $c$ son.</strong> $a^x$ ning o‘zi shunday: u har bir $a^r$ dan kichik emas va har bir $a^s$ yuqori chegaradan katta emas. Agar bunday sonlar ikkita bo‘lsa, $c &lt; c'$, u holda barcha $r &lt; x &lt; s$ uchun $c'/c \le a^{s}/a^{r} = a^{s-r}$. $s - r &lt; 1/n$ deb olamiz: shunda barcha $n$ da $a^{1/n} \ge c'/c &gt; 1$, bu esa 1-teoremaning natijasiga ko‘ra mumkin emas. Ratsional $x$ da avvalgi $a^x$ qiymat ham shu tengsizliklarni qanoatlantiradi, demak u yangi qiymatning o‘zi.</p>
+      <p><strong>Monotonlik.</strong> $x &lt; y$ da $x &lt; r &lt; s &lt; y$ bo‘lgan ratsional $r, s$ ni olamiz: $a^x \le a^r &lt; a^s \le a^y$. Musbatlik: $a^x \ge a^r &gt; 0$.</p>
+      <p><strong>Ko‘rsatkichlar yig‘indisi.</strong> $r &lt; x &lt; s$ va $p &lt; y &lt; q$ ratsional bo‘lsin. $a^{x+y}$ va $a^x a^y$ sonlarining ikkalasi ham $a^{r+p}$ va $a^{s+q}$ orasida yotadi. Shuning uchun ularning nisbati $a^{(s-r)+(q-p)}$ dan katta emas, bu ko‘paytuvchini esa birga istalgancha yaqin qilish mumkin. Demak, sonlar teng. Ayirma: $a^{x-y} \cdot a^y = a^x$.</p>
+      <p><strong>Darajaning darajasi.</strong> Butun $y$ uchun tenglik yig‘indi xossasidan, $y = m/n$ uchun $\big(a^{xm/n}\big)^n = a^{xm} = (a^x)^m$ dan chiqadi. Istalgan $y$ va $x &gt; 0$ uchun ratsional $p &lt; y &lt; q$ ni olamiz: $(a^x)^p = a^{xp} &lt; a^{xy} &lt; a^{xq} = (a^x)^q$. $a^x &gt; 1$ asos uchun asosiy qadamga ko‘ra $a^{xy} = (a^x)^y$. $x = 0$ da ikkala tomon $1$ ga teng, $x &lt; 0$ da ta’rifga ko‘ra $(a^x)^y = (a^{-x})^{-y} = a^{xy}$.</p>
+      <p><strong>Asoslar ko‘paytmasi.</strong> Agar $a, b &gt; 1$ bo‘lsa, $(ab)^x$ va $a^x b^x$ sonlari $a^r b^r$ va $a^s b^s$ orasida yotadi, va yana chegaralar nisbati $(ab)^{s-r}$ birga yaqin. Qolgan hollar shunga keltiriladi: birdan kichik asoslar teskarisiga almashtiriladi, va $a = \frac{a}{b} \cdot b$ deb yoziladi.</p>
+      <p>$0 &lt; a &lt; 1$ uchun hammasi $a^x = (1/a)^{-x}$ formuladan chiqadi; ko‘rsatkich ishorasining almashishi o‘sishni kamayishga aylantiradi.</p>
+    </div>
+  </details>
+
+  <div data-widget="exp-step">
+    <p class="figcaption">Nuqtani grafik bo‘ylab torting: o‘ngga $1$ ga qadam balandlikni har safar bir xil $a$ songa ko‘paytiradi, garchi ortishning o‘zi har xil bo‘lsa ham. Asosni o‘zgartiring: $a &gt; 1$ da funksiya o‘sadi, $a &lt; 1$ da kamayadi. «$(1/a)^x$ grafigi» ni yoqing — bu $y$ o‘qiga nisbatan aks, chunki $(1/a)^x = a^{-x}$.</p>
+  </div>
+  <p>Grafikda ko‘ringani va yuqorida isbotlangani: funksiya barcha $x$ da aniqlangan, faqat musbat qiymatlar qabul qiladi, grafigi $(0; 1)$ nuqtadan o‘tadi va $x$ o‘qini kesmaydi. Har bir musbat sonni u roppa-rosa bir marta qabul qiladi — buni logarifmga yetganda isbotlaymiz.</p>
+  <details class="deeper">
+    <summary>Ko‘rsatkichli funksiya har qanday darajadan o‘zib ketadi</summary>
+    <div class="deeper-body">
+      <p>Istalgan $a &gt; 1$ va istalgan $k$ uchun $a^n$ ertami-kechmi $n^k$ dan katta bo‘ladi. Avval $k = 1$ ni olib, $\sqrt a = 1 + v$, $v &gt; 0$ deb yozamiz. Shunda $a^n = (1+v)^{2n} \ge (1 + nv)^2 &gt; n^2 v^2$, bundan $a^n / n &gt; n v^2$ — nisbat istalgan sondan oshadi. Ixtiyoriy $k$ uchun buni $a^{1/k}$ asosga qo‘llab, $k$-darajaga ko‘taramiz: $\big((a^{1/k})^n / n\big)^k = a^n / n^k$ ham istalgan sondan oshadi.</p>
+      <p>«Ertami-kechmi» ba’zan kech bo‘ladi: $1{,}1^n$ soni $n^2$ dan butunlay $n = 96$ dan boshlab o‘zib ketadi.</p>
+    </div>
+  </details>
+</section>
+
+<section id="euler">
+  <h2>Murakkab foiz va $e$ soni</h2>
+  <p>Endi uchinchi savol. Sonlar yaxshiroq ko‘rinishi uchun yillik $100\,\%$ bilan $1$ birlik pul olamiz. Foiz yil oxirida bir marta qo‘shilsa, $2$ chiqadi. $50\,\%$ dan ikki marta qo‘shilsa — $1{,}5^2 = 2{,}25$: ikkinchi yarim yilda foizga ham foiz qo‘shiladi. $\frac{100}{n}\,\%$ dan $n$ marta qo‘shilsa — $\left(1 + \frac1n\right)^n$ chiqadi.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$n$</th><th>Qanchalik tez-tez</th><th>$x_n = \left(1 + \frac1n\right)^n$</th><th>$y_n = \left(1 + \frac1n\right)^{n+1}$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>yiliga bir marta</td><td>$2$</td><td>$4$</td></tr>
+      <tr><td>$2$</td><td>har yarim yilda</td><td>$2{,}25$</td><td>$3{,}375$</td></tr>
+      <tr><td>$4$</td><td>har chorakda</td><td>$2{,}4414$</td><td>$3{,}0518$</td></tr>
+      <tr><td>$12$</td><td>har oyda</td><td>$2{,}6130$</td><td>$2{,}8308$</td></tr>
+      <tr><td>$365$</td><td>har kuni</td><td>$2{,}7146$</td><td>$2{,}7220$</td></tr>
+      <tr><td>$10\,000$</td><td>soatiga bir martadan ko‘p</td><td>$2{,}71815$</td><td>$2{,}71842$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Tez-tez qo‘shib, ko‘proq olamiz, lekin ustama erib boradi: limitda aniq bir son qoladi. $y_n$ ustuni yordamchi: u shu sonni yuqoridan tirab turadi.</p>
+  <div class="env thm" data-name="e soni haqida">
+    <p>$x_n = \left(1 + \frac1n\right)^n$ ketma-ketlik qat’iy o‘sadi, $y_n = \left(1 + \frac1n\right)^{n+1}$ ketma-ketlik qat’iy kamayadi, va istalgan $n$ va $m$ da $x_n &lt; y_m$. $y_n - x_n$ ayirma $\frac3n$ dan kichik.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><strong>$x_n$ o‘sadi.</strong> $\dfrac{1 + \frac{1}{n+1}}{1 + \frac1n} = \dfrac{n(n+2)}{(n+1)^2} = 1 - \dfrac{1}{(n+1)^2}$ ekanini ko‘ramiz. Shuning uchun qat’iy Bernulli tengsizligiga ko‘ra</p>
+      <div class="eq nonum">$$\begin{aligned} \frac{x_{n+1}}{x_n} &= \left(1 - \frac{1}{(n+1)^2}\right)^{n+1}\!\left(1 + \frac1n\right) \\ &&gt; \left(1 - \frac{1}{n+1}\right)\left(1 + \frac1n\right) \\ &= \frac{n}{n+1} \cdot \frac{n+1}{n} = 1. \end{aligned}$$</div>
+      <p><strong>$y_n$ kamayadi.</strong> $n \ge 2$ da xuddi shunday</p>
+      <div class="eq nonum">$$\begin{aligned} \frac{y_{n-1}}{y_n} &= \left(\frac{n^2}{n^2 - 1}\right)^{n+1}\!\frac{n-1}{n} \\ &= \left(1 + \frac{1}{n^2 - 1}\right)^{n+1}\!\frac{n-1}{n} \\ &&gt; \left(1 + \frac{1}{n-1}\right)\frac{n-1}{n} \\ &= 1. \end{aligned}$$</div>
+      <p><strong>Taqqoslash.</strong> $y_n = x_n\left(1 + \frac1n\right) &gt; x_n$. Har xil nomerlar uchun $k$ — $n$ va $m$ ning kattasi bo‘lsin: $x_n \le x_k &lt; y_k \le y_m$.</p>
+      <p><strong>Ayirma.</strong> $x_n &lt; y_5 = 1{,}2^6 = 2{,}985984 &lt; 3$, shuning uchun $y_n - x_n = \frac{x_n}{n} &lt; \frac3n$.</p>
+    </div>
+  </details>
+  <p>$x_n$ sonlar to‘plami yuqoridan chegaralangan, demak, uning aniq yuqori chegarasi bor.</p>
+  <div class="env def" data-name="e soni">
+    <p>$e = \sup\left\{\left(1 + \frac1n\right)^n : n \in \mathbb{N}\right\}$. Har bir $n$ uchun $\left(1 + \frac1n\right)^n &lt; e &lt; \left(1 + \frac1n\right)^{n+1}$ bajariladi, va ikkala chegara $e$ ga istalgancha yaqinlashadi, chunki ular orasidagi masofa $\frac3n$ dan kichik. Quyidagicha yoziladi:</p>
+    <div class="eq" id="eq-e">$$e = \lim_{n \to \infty}\left(1 + \frac1n\right)^n = 2{,}718281828\ldots$$</div>
+  </div>
+  <p>$\lim$ (limit) belgisi bu yerda aynan shuni bildiradi: $e$ bilan ketma-ketlik hadi orasidagi farq istalgan berilgan sondan kichik bo‘lib qoladi. Qat’iy ta’rif — <a data-lesson="2.1"></a> darsida. $e$ soni irratsional; isbotni <a data-lesson="2.7"></a> darsida paydo bo‘ladigan qator orqali olib borish qulayroq.</p>
+
+  <div data-widget="compound">
+    <p class="figcaption">Ko‘k siniq chiziq — yiliga $n$ marta foiz qo‘shilgandagi hisob: davr ichida summa to‘g‘ri chiziq bo‘ylab o‘sadi, tugunlarda foizlar qo‘shiladi. Firuza egri chiziq — uzluksiz o‘sish $e^t$. «Yiliga qo‘shishlar soni» slayderini suring: siniq chiziq egri chiziqqa yopishadi, to‘q sariq yuqori baho esa $e$ soniga tushadi.</p>
+  </div>
+  <p>$e$ boshqa asoslardan, masalan, $2$ yoki $10$ dan nimasi bilan yaxshi? Shunisi bilanki, $x = 0$ nuqta yonida $e^x$ eng sodda $1 + x$ funksiya bilan deyarli ustma-ust tushadi va hech qachon undan past bo‘lmaydi.</p>
+  <div class="env thm" data-name="eksponenta uchun asosiy tengsizlik">
+    <p>Barcha haqiqiy $x$ larda</p>
+    <div class="eq" id="eq-main">$$e^x \ge 1 + x.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$x \le -1$ da o‘ng tomon noldan katta emas, chap tomon esa musbat. $x = 0$ da — tenglik.</p>
+      <p><strong>Ratsional $x = \frac pq &gt; 0$.</strong> $\left(1 + \frac1q\right)^q &lt; e$ dan $e^{1/q} &gt; 1 + \frac1q$ kelib chiqadi. Bernulli tengsizligiga ko‘ra $e^{p/q} &gt; \left(1 + \frac1q\right)^p \ge 1 + \frac pq$.</p>
+      <p><strong>Ratsional $x = -\frac pq$, $0 &lt; p &lt; q$.</strong> $e &lt; \left(1 + \frac1n\right)^{n+1} = \left(\frac{q}{q-1}\right)^q$ tengsizlikda $n = q - 1$ deb olamiz. Bundan $e^{-1/q} &gt; \frac{q-1}{q} = 1 - \frac1q$, va yana Bernulliga ko‘ra $e^{-p/q} &gt; \left(1 - \frac1q\right)^p \ge 1 - \frac pq$.</p>
+      <p><strong>Istalgan haqiqiy $x$.</strong> $e^x &lt; 1 + x$ deb faraz qilaylik. Ratsional $s &gt; x$ ni $x$ ga shunchalik yaqin olish mumkinki, $e^s = e^x e^{s-x}$ soni $1 + x$ dan kichikligicha qoladi. Lekin u holda $e^s &lt; 1 + x &lt; 1 + s$, ratsional $s$ uchun esa bu noto‘g‘ri.</p>
+    </div>
+  </details>
+  <p>Geometrik jihatdan $y = 1 + x$ to‘g‘ri chiziq $e^x$ grafigidan pastda yotadi va unga $(0; 1)$ nuqtada urinadi: eksponentaning noldagi qiyaligi birga teng. Shuning uchun $e^x$ ning hosilasi funksiyaning o‘ziga teng — bu <a data-lesson="2.3"></a> darsida isbotlanadi. <a class="eq-ref" href="#eq-main"></a> tengsizlik hali ko‘p marta kerak bo‘ladi: undan logarifm uchun baholar, ehtimollar nazariyasida esa xatolar uchun baholar chiqariladi.</p>
+</section>
+
+<section id="log">
+  <h2>Logarifm — teskari funksiya</h2>
+  <p>Omonat haqidagi savolga qaytamiz: qachon $1{,}1^{\,t} = 2$? Daraja qiymati bo‘yicha ko‘rsatkichni topadigan amal kerak. Avval ko‘rsatkich har doim mavjud va yagona ekaniga ishonch hosil qilamiz.</p>
+  <div class="env thm" data-name="logarifm mavjudligi haqida">
+    <p>$a &gt; 0$, $a \ne 1$ bo‘lsin. Har bir $b &gt; 0$ uchun $a^x = b$ bo‘lgan roppa-rosa bitta haqiqiy $x$ mavjud.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Yagonalik qat’iy monotonlikdan chiqadi. Mavjudlikni $a &gt; 1$ uchun isbotlaymiz; $a &lt; 1$ holi $x$ ni $-x$ ga almashtirish bilan shunga keltiriladi.</p>
+      <p>$S = \{x : a^x \le b\}$ to‘plamni qaraymiz. $a^n$ darajalar istalgan sondan oshadi, shuning uchun biror $n$ da $a^n &gt; b$, va $S$ yuqoridan $n$ soni bilan chegaralangan. Xuddi shu sababdan biror $m$ da $a^m &gt; 1/b$, u holda $a^{-m} &lt; b$ va $S$ bo‘sh emas. $c = \sup S$ bo‘lsin.</p>
+      <p>Agar $a^c &lt; b$ bo‘lsa, $n$ ni $a^{1/n} &lt; b / a^c$ bo‘ladigan qilib tanlaymiz: ildizlar birga istalgancha yaqinlashadi. Shunda $a^{c + 1/n} &lt; b$, ya’ni $c + \frac1n \in S$, va $c$ yuqori chegara emas. Agar $a^c &gt; b$ bo‘lsa, $a^{1/n} &lt; a^c / b$ bo‘lgan $n$ ni tanlaymiz. Shunda $a^{c - 1/n} &gt; b$, $S$ ning barcha elementlari $c - \frac1n$ dan kichik, va $c$ eng kichik yuqori chegara emas. Faqat $a^c = b$ qoladi.</p>
+    </div>
+  </details>
+  <div class="env def" data-name="logarifm">
+    <p>$a &gt; 0$, $a \ne 1$, $b &gt; 0$ bo‘lsin. $b$ sonining $a$ asosga ko‘ra <strong>logarifmi</strong> (logarithm) deb $b$ ni hosil qilish uchun $a$ ni ko‘tarish kerak bo‘lgan ko‘rsatkichga aytiladi:</p>
+    <div class="eq" id="eq-log-def">$$\log_a b = x \iff a^x = b.$$</div>
+    <p>$e$ asosli logarifm <strong>natural</strong> logarifm deyiladi va $\ln b$ bilan, $10$ asoslisi — o‘nli logarifm — $\lg b$ bilan belgilanadi.</p>
+  </div>
+  <p>Boshqacha aytganda, $\log_a$ — $a^x$ ga teskari funksiya (<a data-lesson="1.2"></a>): $a^{\log_a b} = b$ va $\log_a a^x = x$. Logarifmning aniqlanish sohasi — $(0; +\infty)$, qiymatlar sohasi — barcha haqiqiy sonlar. $\log_2 8$ ni o‘qiyotganda savol bering: «$8$ chiqishi uchun $2$ ni qaysi darajaga ko‘tarish kerak?» Javob — $3$.</p>
+
+  <div data-widget="log-inverse">
+    <p class="figcaption">Ko‘k $(u; a^u)$ nuqtani torting: to‘q sariq $(a^u; u)$ — uning $y = x$ to‘g‘ri chiziqqa nisbatan aksi. «Asos» ni almashtiring: $e$ va $10$ da logarifm sekinroq o‘sadi, $1/2$ da kamayadi. Logarifm grafigi butunlay $y$ o‘qidan o‘ngda yotadi — manfiy sonlar va nolning logarifmi yo‘q.</p>
+  </div>
+  <div class="env thm" data-name="logarifm xossalari">
+    <p>$a &gt; 0$, $a \ne 1$, $x, y &gt; 0$, $p$ esa istalgan haqiqiy son bo‘lsin. U holda</p>
+    <div class="eq" id="eq-log-laws">$$\begin{gathered} \log_a(xy) = \log_a x + \log_a y, \\[4pt] \log_a \frac xy = \log_a x - \log_a y, \\[4pt] \log_a x^p = p\log_a x, \end{gathered}$$</div>
+    <p>va istalgan boshqa $c &gt; 0$, $c \ne 1$ asos uchun</p>
+    <div class="eq" id="eq-base">$$\begin{gathered} \log_a x = \frac{\log_c x}{\log_c a}, \\[4pt] \text{xususan} \quad \log_a x = \frac{\ln x}{\ln a}, \\[4pt] a^x = e^{x \ln a}. \end{gathered}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$u = \log_a x$, $v = \log_a y$, ya’ni $x = a^u$, $y = a^v$ deb belgilaymiz. Logarifmning har bir xossasi — 2-teoremadagi daraja xossasining teskari tomonga o‘qilgani.</p>
+      <p>$xy = a^u a^v = a^{u+v}$, shuning uchun $\log_a(xy) = u + v$. Xuddi shunday $\frac xy = a^{u-v}$ va $x^p = (a^u)^p = a^{pu}$.</p>
+      <p>Asosni almashtirish: $x = a^u$ tenglikni $c$ asosga ko‘ra logarifmlaymiz. Uchinchi xossaga ko‘ra $\log_c x = u \log_c a$. $a \ne 1$ bo‘lgani uchun $\log_c a \ne 0$; unga bo‘lamiz. Oxirgi tenglik: $e^{x\ln a} = (e^{\ln a})^x = a^x$.</p>
+    </div>
+  </details>
+  <p>Birinchi xossa eng muhimi: <strong>logarifm ko‘paytirishni qo‘shishga aylantiradi</strong>. Oxirgisi bitta ko‘rsatkichli funksiya yetarli ekanini aytadi: $a^x$ grafigi — $e^x$ ning $x$ o‘qi bo‘ylab $|\ln a|$ marta siqilgan grafigi ($|\ln a| &lt; 1$ da bu cho‘zish), $a &lt; 1$ da esa $y$ o‘qiga nisbatan ham aks ettirilgan.</p>
+  <h3>Mayda detallarigacha: omonat qachon ikki baravar bo‘ladi</h3>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Darajani yolg‘iz qoldiramiz</summary>
+      <div class="bone-body"><p>$1000 \cdot 1{,}1^{\,t} = 2000 \iff 1{,}1^{\,t} = 2$. Boshlang‘ich summa qisqardi: ikkilanish vaqti qancha qo‘yilganiga bog‘liq emas.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Ikkala tomonni logarifmlaymiz</summary>
+      <div class="bone-body"><p>Ikkala tomon musbat, shuning uchun $\ln 1{,}1^{\,t} = \ln 2$. Uchinchi xossaga ko‘ra ko‘rsatkich oldinga chiqadi: $t \ln 1{,}1 = \ln 2$. Noma’lum ko‘rsatkichdan tushib, oddiy ko‘paytuvchiga aylandi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Hisoblaymiz va tekshiramiz</summary>
+      <div class="bone-body"><p>$t = \dfrac{\ln 2}{\ln 1{,}1} \approx \dfrac{0{,}69315}{0{,}09531} \approx 7{,}27$ yil. Qo‘shni yillar bo‘yicha tekshiruv: $1{,}1^7 \approx 1{,}949$, $1{,}1^8 \approx 2{,}144$ — ikki ular orasida.</p></div>
+    </details>
+  </div>
+  <p>Xuddi shu mulohaza umumiy formulani beradi. Kattalik vaqt birligida $q$ ga ko‘paytirilsa, <span class="term">ikkilanish davri</span> ($q &gt; 1$ da) va <span class="term">yarim yemirilish davri</span> ($0 &lt; q &lt; 1$ da) quyidagicha:</p>
+  <div class="eq" id="eq-double">$$T_2 = \frac{\ln 2}{\ln q}, \qquad T_{1/2} = \frac{\ln 2}{-\ln q}.$$</div>
+</section>
+
+<section id="continuous">
+  <h2>Uzluksiz foiz qo‘shish</h2>
+  <p>Asosiy tengsizlikni logarifmga qo‘llaymiz va foizlar tobora tez-tez qo‘shilganda $10\,\%$ li omonatga nima bo‘lishini bilib olamiz.</p>
+  <div class="env thm" data-name="logarifm baholari va uzluksiz o‘sish">
+    <p>Barcha $x &gt; -1$ larda</p>
+    <div class="eq" id="eq-ln-bound">$$\frac{x}{1 + x} \le \ln(1 + x) \le x.$$</div>
+    <p>Shuning uchun istalgan haqiqiy $r$ da</p>
+    <div class="eq" id="eq-cont">$$\left(1 + \frac rn\right)^n \to e^r \quad (n \to \infty).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$1 + x \le e^x$ va logarifmning o‘sishidan $\ln(1 + x) \le x$ ni olamiz. Buni $-\frac{x}{1+x}$ soniga qo‘llaymiz, u $-1$ dan katta, va $1 - \frac{x}{1+x} = \frac{1}{1+x}$. $-\ln(1+x) = \ln\frac{1}{1+x} \le -\frac{x}{1+x}$ chiqadi, ya’ni chapdagi baho.</p>
+      <p>$n &gt; |r|$ da $x = \frac rn$ deb olib, $n$ ga ko‘paytiramiz:</p>
+      <div class="eq nonum">$$\frac{r}{1 + \frac rn} \le n\ln\left(1 + \frac rn\right) \le r.$$</div>
+      <p>$n$ o‘sgani sari chap chegara $r$ ga istalgancha yaqinlashadi, demak, o‘rtadagi kattalik ham $r$ ga yaqinlashadi. Shunda $\left(1 + \frac rn\right)^n = e^{\,n\ln(1 + r/n)}$ soni $e^r$ dan $e^\delta$ ko‘paytuvchi bilan farq qiladi, bu yerda $\delta$ nolga istalgancha yaqin, ya’ni ko‘paytuvchi birga istalgancha yaqin.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="uzluksiz o‘n foiz">
+    <p>$r = 0{,}1$ da: bir marta qo‘shish $1100$ beradi, har oyda qo‘shish — $1000\left(1 + \frac{0{,}1}{12}\right)^{12} \approx 1104{,}71$, uzluksiz qo‘shish — $1000 \cdot e^{0{,}1} \approx 1105{,}17$. Oyda bir martadan tez-tez qo‘shish deyarli befoyda: farq mingga $0{,}46$.</p>
+    <p>Va aksincha: yiliga bir marta foiz qo‘shiladigan omonatimiz $\ln 1{,}1 \approx 9{,}53\,\%$ uzluksiz stavkali omonat kabi o‘sadi, chunki $1{,}1^{\,t} = e^{t\ln 1{,}1}$.</p>
+  </div>
+  <p>Har qanday ko‘rsatkichli o‘sishni $C e^{kt}$ ko‘rinishida yozish mumkin; $k = \ln q$ soni uzluksiz o‘sish tezligi deyiladi. $k$ ning ishorasi o‘sishni kamayishdan ajratadi, ikkilanish davri esa $\ln 2 / k$ ga teng.</p>
+  <div class="env note" data-label="70 qoidasi">
+    <p>Kichik $p\,\%$ stavkada <a class="eq-ref" href="#eq-ln-bound"></a> tengsizlik $\ln\left(1 + \frac{p}{100}\right) \approx \frac{p}{100}$ ni beradi, shuning uchun $T_2 \approx \frac{69{,}3}{p}$, og‘zaki hisob uchun esa $\frac{70}{p}$. $2\,\%$ da $35$ yil chiqadi (aniqrog‘i $35{,}00$), $7\,\%$ da — $10$ yil (aniqrog‘i $10{,}24$), $10\,\%$ da — $7$ yil (aniqrog‘i $7{,}27$).</p>
+  </div>
+</section>
+
+<section id="scale">
+  <h2>Logarifmik shkala</h2>
+  <p>Oddiy o‘qda o‘sish grafiklarini o‘qish qiyin: oxirgi qiymatlar butun joyni egallaydi, boshlanishi esa nol bilan qo‘shilib ketadi. Shuning uchun vertikal bo‘yicha ko‘pincha kattalikning logarifmi qo‘yiladi. Bunday o‘q <span class="term">logarifmik shkala</span> (log scale) deyiladi.</p>
+  <p>Omonatimizni logarifmlaymiz:</p>
+  <div class="eq" id="eq-line">$$\begin{aligned} \lg S(t) &= \lg 1000 + t \lg 1{,}1 \\ &= 3 + 0{,}0414\,t. \end{aligned}$$</div>
+  <p>Chiziqli funksiya hosil bo‘ldi. <strong>Logarifmik shkalada ko‘rsatkichli o‘sish — to‘g‘ri chiziq, uning qiyaligi esa — bir qadamdagi ko‘paytuvchining logarifmi.</strong> Aksi ham to‘g‘ri: agar $\lg S(t) = \alpha + \beta t$ bo‘lsa, $S(t) = 10^\alpha \cdot (10^\beta)^t$. O‘sish ko‘rsatkichli ekani shunday tekshiriladi: logarifm qo‘yiladi va nuqtalar to‘g‘ri chiziq bo‘ylab tizilishiga qaraladi.</p>
+
+  <div data-widget="log-scale">
+    <p class="figcaption">$1000$ dan uchta omonat. «Oddiy» ni «Logarifmik» ga o‘tkazing: murakkab foizlar to‘g‘ri chiziqqa aylanadi, oddiy foizlar esa, aksincha, egiladi — ularning o‘sishi ko‘rsatkichli emas. Ko‘k nuqtalar $10\,\%$ li omonatning ikkilanishlarini belgilaydi: logarifmik shkalada ular teng balandlikdagi zinapoyalar bilan boradi.</p>
+  </div>
+  <p>Modellarni o‘qitish egri chiziqlari ham xuddi shunday shkalada chiziladi. Yo‘qotish har epoxada bir xil $q &lt; 1$ songa ko‘paytirilsa, logarifmik shkalada pastga ketayotgan to‘g‘ri chiziq ko‘rinadi; u yotiqlashganda o‘qitish avvalgi yutuqni bermay qo‘yadi. <a data-lesson="6.3"></a> darsida gradiyent tushishning xatosi aynan shunday kamayadi.</p>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitishda</h2>
+  <h3>Sigmoida va logit</h3>
+  <p>Model $z = wx + b$ ni — istalgan haqiqiy sonni hisoblaydi. «Spammi yoki yo‘qmi» degan javob uchun $0$ va $1$ orasidagi $p$ ehtimollik kerak. Ularni ikki qadamda bog‘laymiz. $\frac{p}{1-p}$ nisbat <span class="term">imkoniyatlar nisbati</span> (odds) deyiladi: $p = 0{,}8$ da u $4$ ga teng, ya’ni to‘rtga bir. Bu nisbat istalgan musbat qiymatni, uning logarifmi esa istalgan haqiqiy qiymatni qabul qiladi.</p>
+  <div class="env def" data-name="logit va sigmoida">
+    <p>$p \in (0; 1)$ ehtimollikning <strong>logiti</strong> (logit) — imkoniyatlar nisbatining logarifmi, <strong>sigmoida</strong> (sigmoid) esa — unga teskari funksiya:</p>
+    <div class="eq" id="eq-sigma">$$\begin{gathered} z = \ln\frac{p}{1-p} \iff p = \sigma(z), \\[4pt] \sigma(z) = \frac{1}{1 + e^{-z}}. \end{gathered}$$</div>
+  </div>
+  <p>Teng kuchlilikni tekshiramiz: $\frac{p}{1-p} = e^z \iff p = e^z - p\,e^z \iff p = \frac{e^z}{1 + e^z} = \frac{1}{1 + e^{-z}}$. Maxraj birdan katta va chekli, shuning uchun istalgan $z$ da $0 &lt; \sigma(z) &lt; 1$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$z$</th><th>$-2$</th><th>$-1$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th></tr></thead>
+    <tbody>
+      <tr><td>nisbat $e^z$</td><td>$0{,}135$</td><td>$0{,}368$</td><td>$1$</td><td>$2{,}718$</td><td>$7{,}389$</td><td>$20{,}086$</td></tr>
+      <tr><td>$p = \sigma(z)$</td><td>$0{,}119$</td><td>$0{,}269$</td><td>$0{,}5$</td><td>$0{,}731$</td><td>$0{,}881$</td><td>$0{,}953$</td></tr>
+    </tbody>
+  </table></div>
+  <p>$z$ ga $1$ qo‘shish — imkoniyatlar nisbatini $e \approx 2{,}72$ ga ko‘paytirish demak. Logistik regressiya vaznlari shunday o‘qiladi: belgi birga oshsa, nisbat $e^w$ ga ko‘paytiriladi. Jadvaldan $\sigma(-z) = 1 - \sigma(z)$ simmetriya ham ko‘rinadi.</p>
+  <h3>Ehtimolliklar ko‘paytmasi o‘rniga logarifmlar yig‘indisi</h3>
+  <p>Model to‘rtta bog‘liqsiz obyektda to‘g‘ri javoblarga $0{,}9$; $0{,}5$; $0{,}2$; $0{,}8$ ehtimollik berdi. To‘rttala javobning aynan shunday bo‘lish ehtimolligi — ko‘paytma, $0{,}072$. Logarifm uni yig‘indiga aylantiradi:</p>
+  <div class="eq nonum">$$\ln 0{,}072 = -0{,}105 - 0{,}693 - 1{,}609 - 0{,}223 \approx -2{,}631.$$</div>
+  <p>Logarifm o‘suvchi, shuning uchun ko‘paytma ham, logarifmlar yig‘indisi ham modelning bir xil parametrlarida eng katta bo‘ladi. Yig‘indi bilan ishlash ikki sababdan qulay: yig‘indining hosilasi — hosilalar yig‘indisi, va yig‘indi kompyuter xotirasida yo‘qolib ketmaydi. $-\ln p$ — bitta obyektdagi yo‘qotish: u $p = 1$ da nolga teng va to‘g‘ri javobga nolga yaqin ehtimollik berilganda cheksiz o‘sadi ($-\ln 0{,}01 \approx 4{,}61$). Nega aynan u — <a data-lesson="5.4"></a> darsida.</p>
+  <h3>Eksponentalar yig‘indisining logarifmi</h3>
+  <p>Softmax va ko‘plab yo‘qotishlarda $\operatorname{LSE}(x_1, \ldots, x_n) = \ln\left(e^{x_1} + \ldots + e^{x_n}\right)$ — log-sum-exp ifodasi bor. Uni to‘g‘ridan to‘g‘ri hisoblab bo‘lmaydi: $e^{1000}$ suzuvchi nuqtali songa sig‘maydi. Eng katta eksponentani qavsdan chiqaramiz. $m = \max x_i$ bo‘lsin, u holda</p>
+  <div class="eq" id="eq-lse">$$\begin{aligned} \ln \sum_{i=1}^n e^{x_i} &= \ln\left(e^m \sum_{i=1}^n e^{x_i - m}\right) \\ &= m + \ln \sum_{i=1}^n e^{x_i - m}. \end{aligned}$$</div>
+  <p>Endi barcha ko‘rsatkichlar noldan katta emas. Bu «yumshoq maksimum» ekani ham ko‘rinadi: oxirgi yig‘indida bitta qo‘shiluvchi $1$ ga teng, qolganlari $0$ va $1$ orasida yotadi, shuning uchun $n \ge 2$ da $m &lt; \operatorname{LSE} \le m + \ln n$.</p>
+  <pre><code class="language-python">import numpy as np
+
+p = np.full(2000, 0.4)          # 2000 ta obyekt, har biriga 0.4 ehtimollik berilgan
+print(np.prod(p))               # 0.0 — ko‘paytma yo‘qoldi
+print(np.sum(np.log(p)))        # -1832.58...
+
+def logsumexp(x):
+    m = x.max()
+    return m + np.log(np.sum(np.exp(x - m)))
+
+x = np.array([1000.0, 1001.0, 1002.0])
+print(np.log(np.sum(np.exp(x))))  # inf — to‘lib ketish
+print(logsumexp(x))               # 1002.4076...</code></pre>
+  <p>Haqiqiy ko‘paytma taxminan $10^{-796}$ ga teng, ikkilangan aniqlikdagi eng kichik musbat son esa taxminan $4{,}9 \cdot 10^{-324}$: uning yarmidan kichik hamma narsa nolgacha yaxlitlanadi.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Yig‘indining logarifmi — logarifmlar yig‘indisi emas">
+    <p>$\ln(x + y) \ne \ln x + \ln y$. O‘ngda $\ln(xy)$ turibdi. Masalan, $\ln(1 + 1) = \ln 2$, ammo $\ln 1 + \ln 1 = 0$. Yig‘indi logarifmi uchun sodda formula yo‘q, <a class="eq-ref" href="#eq-lse"></a> usuli ham shuning uchun kerak.</p>
+  </div>
+  <div class="env warn" data-label="Manfiy ko‘rsatkich — manfiy son emas">
+    <p>$2^{-3} = \frac18$, $-8$ emas. Ko‘rsatkichli funksiya barcha $x$ larda musbat; manfiy ko‘rsatkich uni kichik qiladi.</p>
+  </div>
+  <div class="env warn" data-label="Foizlarni qo‘shish">
+    <p>$10\,\%$ ga o‘sib, keyin $10\,\%$ ga tushish boshlang‘ich holatga qaytarmaydi: $1{,}1 \cdot 0{,}9 = 0{,}99$. Ko‘paytuvchilarning logarifmlari qo‘shiladi: $\ln 1{,}1 + \ln 0{,}9 \approx 0{,}0953 - 0{,}1054 = -0{,}0101 \ne 0$.</p>
+  </div>
+  <div class="env warn" data-label="Modulni yo‘qotish">
+    <p>$\ln x^2 = 2\ln|x|$. $\ln x^2 = 2\ln x$ formula faqat $x &gt; 0$ da to‘g‘ri: $x = -3$ da chap tomon $\ln 9$ ga teng, o‘ng tomon esa aniqlanmagan.</p>
+  </div>
+  <div class="env warn" data-label="Darajalar tartibini chalkashtirish">
+    <p>$(2^3)^2 = 2^6 = 64$, lekin $2^{3^2} = 2^9 = 512$. Qavssiz yozuv yuqoridan pastga o‘qiladi, undagi ko‘rsatkichlarni ko‘paytirib bo‘lmaydi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="darajalar va logarifmlar">
+    <p>Kalkulyatorsiz hisoblang: $16^{3/4}$, $\log_2 \frac{1}{32}$, $\ln\sqrt{e}$, $\log_9 27$, $e^{2\ln 3}$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$16^{3/4} = (\sqrt[4]{16})^3 = 2^3 = 8$. $\frac{1}{32} = 2^{-5}$, shuning uchun $\log_2\frac{1}{32} = -5$. $\ln\sqrt e = \ln e^{1/2} = \frac12$.</p>
+      <p>$\log_9 27 = \dfrac{\log_3 27}{\log_3 9} = \dfrac32$. $e^{2\ln 3} = (e^{\ln 3})^2 = 9$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="logarifmli tenglama">
+    <p>$\log_2 x + \log_2(x - 2) = 3$ tenglamani yeching.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Ikkala logarifm faqat $x &gt; 2$ da aniqlangan. U yerda $\log_2\big(x(x-2)\big) = 3$, ya’ni $x^2 - 2x = 8$, ildizlari $x = 4$ va $x = -2$.</p>
+      <p>$-2$ soni $x &gt; 2$ sohaga kirmaydi. Javob: $x = 4$. Tekshiruv: $\log_2 4 + \log_2 2 = 2 + 1 = 3$. Chet ildiz shuning uchun paydo bo‘ldiki, $x(x-2)$ ko‘paytma logarifmlarning o‘zi mavjud bo‘lmagan $x &lt; 0$ da ham musbat.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="omonat qachon 5000 ga yetadi">
+    <p>Omonat — $1000 \cdot 1{,}1^{\,t}$. Summa necha to‘liq yildan keyin birinchi marta $5000$ dan kam bo‘lmaydi? Bu ikkilanishdan necha marta uzoq?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$1{,}1^{\,t} \ge 5 \iff t \ge \dfrac{\ln 5}{\ln 1{,}1} \approx 16{,}89$, demak, $17$ to‘liq yildan keyin ($1000 \cdot 1{,}1^{17} \approx 5054$).</p>
+      <p>Aniq vaqtlar nisbati: $\dfrac{\ln 5}{\ln 2} = \log_2 5 \approx 2{,}32$. $5$ marta o‘sish — istalgan stavkada taxminan $2{,}32$ ta ikkilanish.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="o‘rganish tezligining kamayishi">
+    <p>O‘rganish tezligi (learning rate) har epoxadan keyin $0{,}95$ ga ko‘paytiriladi. U necha epoxada ikki marta kamayadi? Yuz marta-chi? Roppa-rosa $10$ epoxada ikki marta tushishi uchun qaysi songa ko‘paytirish kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><a class="eq-ref" href="#eq-double"></a> formula bo‘yicha $T_{1/2} = \dfrac{\ln 2}{-\ln 0{,}95} \approx 13{,}5$ epoxa. Yuz marta uchun: $\dfrac{\ln 100}{-\ln 0{,}95} \approx 89{,}8$, ya’ni $90$ epoxadan keyin.</p>
+      <p>$q^{10} = \frac12$ kerak, bundan $q = 2^{-1/10} \approx 0{,}933$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="klassifikator logitlari">
+    <p>Logistik regressiya xatga $z = 1{,}5$ berdi. Imkoniyatlar nisbatini va spam ehtimolligini toping. Xat $p \ge 0{,}9$ da spam deb hisoblanishi uchun $z$ dagi chegara qanday bo‘lishi kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Nisbat $e^{1{,}5} \approx 4{,}48$, ehtimollik $\sigma(1{,}5) = \dfrac{4{,}48}{5{,}48} \approx 0{,}818$.</p>
+      <p>Sigmoida o‘suvchi, shuning uchun $p \ge 0{,}9 \iff z \ge \ln\dfrac{0{,}9}{0{,}1} = \ln 9 \approx 2{,}197$. $z = 1{,}5$ bo‘lgan xat spam deb topilmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="logarifmning irratsionalligi">
+    <p>$\log_2 3$ irratsional son ekanini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$3 &gt; 1$ bo‘lgani uchun logarifm musbat. Natural $m$ va $n$ uchun $\log_2 3 = \frac mn$ deb faraz qilaylik. U holda $2^{m/n} = 3$, ya’ni $2^m = 3^n$. Chapda juft son, o‘ngda toq son — ziddiyat.</p>
+      <p>Shuning uchun $\log_2 3 = 1{,}58496\ldots$ ni kasr bilan yozib bo‘lmaydi, garchi logarifmning o‘zi butun sonlarga oid shart bilan aniqlangan bo‘lsa ham.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="qaysi biri katta: e ning π-darajasimi yoki π ning e-darajasimi">
+    <p>Darajalarni hisoblamasdan $e^\pi &gt; \pi^e$ ekanini isbotlang. Ko‘rsatma: asosiy $e^x \ge 1 + x$ tengsizlikka $x = \frac{\pi}{e} - 1$ ni qo‘ying. $x \ne 0$ da u qat’iy ekanidan foydalanish mumkin.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$x = \frac\pi e - 1 \ne 0$ da $e^{\pi/e - 1} &gt; \frac{\pi}{e}$ ni olamiz. $e$ ga ko‘paytiramiz: $e^{\pi/e} &gt; \pi$. Ikkala tomon musbat, $e &gt; 0$ darajaga ko‘tarish tengsizlikni saqlaydi: $e^\pi &gt; \pi^e$.</p>
+      <p>Sonlar yaqin: $e^\pi \approx 23{,}14$, $\pi^e \approx 22{,}46$. Xuddi shu mulohaza har bir musbat $t \ne e$ uchun $e^t &gt; t^e$ ni beradi.</p>
+      <p>$x \ne 0$ dagi qat’iylik: $e^x = (e^{x/2})^2$. Agar $x &gt; -2$ bo‘lsa, $e^{x/2} \ge 1 + \frac x2 &gt; 0$ va $e^x \ge 1 + x + \frac{x^2}{4} &gt; 1 + x$. Agar $x \le -2$ bo‘lsa, o‘ngdagi $1 + x$ manfiy.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$a^x$ ko‘rsatkichli funksiya ($a &gt; 0$, $a \ne 1$) har bir birlik qadamda $a$ ga ko‘paytiriladi; barcha ko‘rsatkichlardagi daraja qiymatlari $a^{x+y} = a^x a^y$ qoidasi bilan majburiy aniqlanadi.</li>
+      <li>$e = \lim\left(1 + \frac1n\right)^n \approx 2{,}71828$ — $100\,\%$ ni uzluksiz qo‘shish natijasi; $r$ stavkada vaqt birligidagi ko‘paytuvchi $e^r$ ga teng.</li>
+      <li>Barcha $x$ larda $e^x \ge 1 + x$, $x &gt; -1$ da esa $\ln(1 + x) \le x$.</li>
+      <li>$\log_a b$ — $b$ chiqishi uchun $a$ ko‘tariladigan ko‘rsatkich; faqat $b &gt; 0$ uchun aniqlangan.</li>
+      <li>Logarifm ko‘paytirishni qo‘shishga, darajani esa ko‘paytuvchiga aylantiradi: noma’lum ko‘rsatkich shunday topiladi. Ikkilanish $\ln 2 / \ln q$ qadam oladi.</li>
+      <li>Logarifmik shkalada ko‘rsatkichli o‘sish — to‘g‘ri chiziq.</li>
+      <li>$\sigma(z) = \frac{1}{1 + e^{-z}}$ sigmoida $\ln\frac{p}{1-p}$ logitga teskari; ehtimolliklar ko‘paytmasi logarifmlar yig‘indisi bilan, eksponentalar yig‘indisi esa maksimumni qavsdan chiqarib hisoblanadi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Kattalik har soatda $3$ ga ko‘paytiriladi. Yarim soatda u necha marta o‘sadi?", "options": ["$1{,}5$ marta", "$2$ marta", "$\\sqrt3 \\approx 1{,}73$ marta", "$\\ln 3 \\approx 1{,}10$ marta"], "answer": 2, "explain": "Yarim soatlik ko‘paytuvchi ikki marta qo‘llanganda $3$ beradi: $q^2 = 3$, $q = 3^{1/2} = \\sqrt3$. $1{,}5$ — uchning yarmi, bu qo‘shish mantig‘i."},
+  {"q": "$\\ln(e^2 \\cdot 5)$ nimaga teng?", "options": ["$2 + \\ln 5$", "$2\\ln 5$", "$10$", "$\\ln 5 + e^2$"], "answer": 0, "explain": "Ko‘paytmaning logarifmi — logarifmlar yig‘indisi: $\\ln e^2 + \\ln 5 = 2 + \\ln 5$."},
+  {"q": "$\\left(1 + \\frac1n\\right)^n$ ketma-ketlik haqida nima deyish mumkin?", "options": ["cheksiz o‘sadi: daraja tobora kattalashadi", "$1$ ga intiladi: asos birga yaqinlashadi", "o‘sadi va $e$ dan kichikligicha qoladi", "$e$ gacha kamayadi"], "answer": 2, "explain": "Asos $1$ ga intiladi, ko‘rsatkich o‘sadi, va bu sabablarning birortasi ham yengmaydi: ketma-ketlik o‘sadi, uning aniq yuqori chegarasi — $e$. $e$ gacha kamayadigani boshqa ketma-ketlik, $n + 1$ ko‘rsatkichlisi."},
+  {"q": "Logarifmik shkalada model yo‘qotishining epoxa nomeriga bog‘liqligi — pastga ketayotgan to‘g‘ri chiziq. Bu nimani bildiradi?", "options": ["yo‘qotish har epoxada bir xil songa kamayadi", "yo‘qotish har epoxada $1$ dan kichik bir xil songa ko‘paytiriladi", "yo‘qotish tez orada manfiy bo‘ladi", "model o‘rganishni to‘xtatgan"], "answer": 1, "explain": "$\\beta &lt; 0$ bo‘lgan $\\ln L = \\alpha + \\beta t$ chiziqli funksiya $L = e^\\alpha (e^\\beta)^t$ ni bildiradi. Bir xil songa kamayish oddiy shkalada to‘g‘ri chiziq berar edi."},
+  {"q": "$\\ln x^2 = 2\\ln x$ tenglik qaysi $x$ larda to‘g‘ri?", "options": ["barcha $x$ larda", "barcha $x \\ne 0$ larda", "hech qaysida", "$x &gt; 0$ da"], "answer": 3, "explain": "O‘ng tomon faqat $x &gt; 0$ da aniqlangan, u yerda tenglik to‘g‘ri. $x \\ne 0$ uchun modulli yozuv to‘g‘ri: $\\ln x^2 = 2\\ln|x|$."},
+  {"q": "Logit $0$ dan $2$ ga oshdi. Imkoniyatlar nisbati va ehtimollik qanday o‘zgardi?", "options": ["nisbat $e^2 \\approx 7{,}39$ marta o‘sdi, ehtimollik $0{,}5$ dan $0{,}881$ ga yetdi", "nisbat ham, ehtimollik ham $e^2$ marta o‘sdi", "ehtimollik $2$ ga oshdi", "ehtimollik ikki baravar oshdi"], "answer": 0, "explain": "Logitga qo‘shish nisbatni ko‘paytiradi: $1$ edi, $e^2$ bo‘ldi. Ehtimollik $\\sigma(2) = 1/(1 + e^{-2}) \\approx 0{,}881$ va birdan katta bo‘la olmaydi."},
+  {"q": "Yillik $5\\,\\%$ inflyatsiyada narxlar ikki baravar bo‘lishi uchun taxminan necha yil kerak?", "options": ["$20$", "$14$", "$10$", "$40$"], "answer": 1, "explain": "$\\ln 2 / \\ln 1{,}05 \\approx 14{,}2$; 70 qoidasi $70/5 = 14$ ni beradi. $20$ javobi avvalgi foizlarga foiz hisoblamay, foizlarni qo‘shganda chiqadi."},
+  {"q": "Nega yo‘qotish funksiyasida ehtimolliklarning o‘zi ko‘paytirilmay, ularning logarifmlari qo‘shiladi?", "options": ["logarifmlar ehtimolliklarning o‘zidan katta", "logarifmlar yig‘indisi parametrlarning boshqa, yaxshiroq optimumini beradi", "optimum o‘sha-o‘sha, yig‘indi esa yaxlitlashda nolga aylanmaydi va hosila olishga qulay", "ehtimolliklarni ko‘paytirib bo‘lmaydi"], "answer": 2, "explain": "Logarifm o‘suvchi, shuning uchun eng yaxshi parametrlar o‘zgarmaydi. Qulaylik o‘zgaradi: $1$ dan kichik minglab sonlarning ko‘paytmasi kompyuterda nolga aylanadi, yig‘indi esa aniq qoladi."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

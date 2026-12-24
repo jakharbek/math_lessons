@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en" data-lesson="6.5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.5 Newton’s method — Math, bone by bone</title>
+  <meta name="description" content="Newton’s method bone by bone: a step to the vertex of the second-order parabola, roots by tangents, one step for a quadratic function, quadratic convergence with a proof, cycles, divergence and saddles, shortening the step by Armijo, independence of units, the cost of the Hessian, logistic regression, second-order gradient boosting, Gauss–Newton and BFGS.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_5/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">The gradient tells us where to go but not how far. That is why the step length in gradient descent has to be tuned. The second derivative holds the missing part: it shows how fast the slope changes, and hence where it will become zero.</p>
+  <p>In <a data-lesson="6.3" data-case="prep"></a> the speed of descent was limited by the condition number $\kappa = \frac L\mu$: the more elongated the level curves, the more steps. Newton’s method takes the curvature into account completely and does not depend on $\kappa$ near the minimum. An error of $10^{-2}$ turns into about $10^{-4}$ in one step, and into $10^{-8}$ in the next.</p>
+  <p>There is a price as well: the matrix of second derivatives is expensive, and far from the minimum the method may go astray. We will prove when it is fast, see where it breaks, and repair it. At the end we will find Newton’s step inside logistic regression and gradient boosting.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: down to the vertex of a parabola</h2>
+  <div class="env intuition">
+    <p>You are driving at $20$ m/s and braking so that every second the speed falls by $5$ m/s. When will you stop? In $20 / 5 = 4$ seconds. The answer needed both the speed and how fast it changes.</p>
+  </div>
+  <p>Here it is the same. The slope $f'(x)$ must be brought to zero. It changes at the rate $f''(x)$. If this rate were constant, the slope would vanish after the shift $-\frac{f'(x)}{f''(x)}$.</p>
+  <p>Another view of the same number. Replace the function near $x$ by a parabola with the same value, slope and curvature, and move to its vertex. Gradient descent also goes to the vertex of a parabola, but it takes one curvature for all points, $\frac1\eta$. Newton’s method measures the real one.</p>
+</section>
+
+<section id="definition">
+  <h2>Newton’s step</h2>
+  <p>Let the second derivatives of $f$ be continuous. The second-order Taylor formula gives a model near the point $x$:</p>
+  <div class="eq" id="eq-model">$$f(x + s) \approx m(s) = f(x) + \nabla f(x)^\top s + \frac12\, s^\top \nabla^2 f(x)\, s.$$</div>
+  <p>Here $\nabla^2 f(x)$ is the Hessian, the matrix of second derivatives from <a data-lesson="6.2" data-case="gen"></a>. The gradient of the model in $s$ equals $\nabla f(x) + \nabla^2 f(x)\, s$. If the Hessian is positive definite, the model is strongly convex, and its only minimum is where this gradient is zero.</p>
+  <div class="env def" data-name="Newton’s method">
+    <p>Let the matrix $\nabla^2 f(x_t)$ be invertible. <strong>Newton’s step</strong> is the solution $s_t$ of a linear system, and <strong>Newton’s method</strong> adds it to the point at every iteration:</p>
+    <div class="eq" id="eq-newton">$$\nabla^2 f(x_t)\, s_t = -\nabla f(x_t), \qquad x_{t+1} = x_t + s_t.$$</div>
+    <p>For one variable $x_{t+1} = x_t - \dfrac{f'(x_t)}{f''(x_t)}$.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\nabla f(x_t)$</dt><dd>the gradient, a column of $n$ numbers</dd>
+    <dt>$\nabla^2 f(x_t)$</dt><dd>the Hessian, a symmetric $n\times n$ matrix; $H_t$ for short</dd>
+    <dt>$s_t$</dt><dd>the shift; formally $s_t = -H_t^{-1}\nabla f(x_t)$</dd>
+  </dl>
+  <p>The word “minimum” does not appear in the definition. The method looks for a point where the gradient is zero, and this may be a maximum or a saddle too. More on this in the section about failures.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: one step</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Compute the gradient and the Hessian</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>The gradient: $n$ numbers</summary><div class="bone-body"><p>The slope along each coordinate. It also checks when to stop: if it is small, we are near a stationary point.</p></div></details>
+        <details class="bone"><summary>The Hessian: $\frac{n(n+1)}{2}$ different numbers</summary><div class="bone-body"><p>On the diagonal is the curvature along the axes, off the diagonal is how the slope along one coordinate changes when another one shifts. The matrix is symmetric, so half of it need not be computed.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Solve the system $H s = -\nabla f$</summary>
+      <div class="bone-body"><p>The inverse matrix is not built: solving the system is about three times cheaper and more accurate. For a positive definite $H$ one takes the Cholesky decomposition.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Choose the length $\eta$</summary>
+      <div class="bone-body"><p>Near the minimum $\eta = 1$: the model is accurate, and the step should go straight to its vertex. Far from the minimum the step is shortened until the function decreases enough.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Check whether to stop</summary>
+      <div class="bone-body"><p>The model promises the decrease $m(0) - m(s) = \frac12\nabla f^\top H^{-1}\nabla f$. When this number is below the required accuracy, we stop. It is an estimate of $f(x) - f^*$, very accurate near the minimum.</p></div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>A running example: the courier’s rate</h2>
+  <p>The time between a courier’s orders is described by the density $x e^{-xy}$, $y \ge 0$: $x$ is how many orders per hour he completes on average. In the observations the mean interval equals $1$ hour. The negative log-likelihood per order is</p>
+  <div class="eq" id="eq-rate">$$f(x) = x - \ln x, \quad f'(x) = 1 - \frac1x, \quad f''(x) = \frac{1}{x^2}, \quad x &gt; 0.$$</div>
+  <p>The minimum is at $x^* = 1$: one order per hour. Newton’s step: $x_{t+1} = x_t - \big(1 - \frac{1}{x_t}\big)x_t^2 = 2x_t - x_t^2$. Hence $1 - x_{t+1} = (1 - x_t)^2$: <strong>the error is squared</strong>.</p>
+  <div class="env example" data-name="Newton against gradient descent">
+    <p>Start at $x_0 = 0.5$. On the interval $[0.5,\, 1]$ the curvature is at most $4$, so we give gradient descent the step $\eta = \frac14$, as the theory says.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>step $t$</th><th class="num">Newton: $x_t$</th><th class="num">error</th><th class="num">gradient: error</th></tr></thead>
+      <tbody>
+        <tr><td>$0$</td><td class="num">$0.5$</td><td class="num">$0.5$</td><td class="num">$0.5$</td></tr>
+        <tr><td>$1$</td><td class="num">$0.75$</td><td class="num">$0.25$</td><td class="num">$0.25$</td></tr>
+        <tr><td>$2$</td><td class="num">$0.9375$</td><td class="num">$0.0625$</td><td class="num">$0.1667$</td></tr>
+        <tr><td>$3$</td><td class="num">$0.99609$</td><td class="num">$0.0039$</td><td class="num">$0.1167$</td></tr>
+        <tr><td>$4$</td><td class="num">$0.99998$</td><td class="num">$1.5\cdot 10^{-5}$</td><td class="num">$0.0836$</td></tr>
+        <tr><td>$5$</td><td class="num">$1.00000$</td><td class="num">$2.3\cdot 10^{-10}$</td><td class="num">$0.0608$</td></tr>
+      </tbody>
+    </table></div>
+    <p>To reach the error $10^{-10}$ Newton needs $6$ steps, gradient descent $76$. Their first steps are the same: at $x = 0.5$ the number $\frac{1}{f''} = \frac14$ coincided with $\eta$.</p>
+  </div>
+  <p>The same formula warns of danger. If $|1 - x_0| \ge 1$, squaring does not reduce the error. From $x_0 = 2$ we land at $0$, where the function does not exist.</p>
+  <div class="env thm" data-name="a quadratic function">
+    <p>Let $f(x) = \frac12x^\top Ax - b^\top x$, where the matrix $A$ is symmetric and positive definite. Then Newton’s method reaches the minimum in one step from any point.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$\nabla f(x) = Ax - b$, $\nabla^2 f(x) = A$. The eigenvalues of $A$ are positive, so $A$ is invertible, and $f$ is strongly convex with the only minimum $x^* = A^{-1}b$. A step from any point: $x - A^{-1}(Ax - b) = A^{-1}b = x^*$.</p>
+    </div>
+  </details>
+  <p>Gradient descent on the same function takes about $\kappa$ steps. Newton’s method is fast exactly to the extent that the function resembles its parabola.</p>
+</section>
+
+<section id="roots">
+  <h2>The same for equations: a tangent instead of the function</h2>
+  <p>To look for a minimum is to solve the equation $f'(x) = 0$. The method works for any equation $g(x) = 0$: replace $g$ by its tangent and find where it crosses the axis. From $g(x_t) + g'(x_t)(x - x_t) = 0$ it follows that</p>
+  <div class="eq" id="eq-root">$$x_{t+1} = x_t - \frac{g(x_t)}{g'(x_t)}.$$</div>
+  <p>With $g = f'$ this is Newton’s step again. The tangent to the graph of the derivative and the parabola to the graph of the function give the same point.</p>
+  <div class="env example" data-name="the square root">
+    <p>For $g(x) = x^2 - a$ the step is $x_{t+1} = \frac12\big(x_t + \frac{a}{x_t}\big)$: the average of the number and the quotient. For $a = 2$, $x_0 = 1$ we get $1.5$; $1.4167$; $1.414216$; the next number differs from $\sqrt2$ by $1.6\cdot 10^{-12}$. This rule was already described by Hero of Alexandria.</p>
+  </div>
+  <div data-widget="nt-tangent">
+    <p class="figcaption">The main curve is $g$, the blue segments are tangents, the teal dots are roots. The start can be dragged. For $x^2 - 2$ add steps and watch the error: it falls faster and faster. The root of $(x - 1)^2$ is multiple, and the error is only divided by $2$. For $x^3 - 2x + 2$ with the start $x_0 = 0$ the tangents go in a circle between $0$ and $1$; move the start to the left of $-1$, and the method will find the root.</p>
+  </div>
+</section>
+
+<section id="rate">
+  <h2>Quadratic convergence</h2>
+  <p>In the example the error was squared exactly. In general this holds up to a factor, and only near the minimum. We state it for one variable.</p>
+  <div class="env thm" data-name="quadratic convergence">
+    <p>Let $f'(x^*) = 0$, $r &gt; 0$, and on the interval $I = [x^* - r,\, x^* + r]$ let the second derivative satisfy two conditions: $f''(x) \ge m &gt; 0$ and $|f''(x) - f''(y)| \le M|x - y|$, where $M &gt; 0$. If $x_0 \in I$ and $|x_0 - x^*| &lt; \frac{2m}{M}$, then all points of Newton’s method lie in $I$ and</p>
+    <div class="eq" id="eq-quad">$$|x_{t+1} - x^*| \le \frac{M}{2m}\,|x_t - x^*|^2.$$</div>
+    <p>If $q = \frac{M}{2m}|x_0 - x^*|$, then $q &lt; 1$ and $|x_t - x^*| \le \frac{2m}{M}\,q^{2^t}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>One step.</b> Let $x \in I$, $e = x - x^*$. By the Newton–Leibniz formula and $f'(x^*) = 0$</p>
+      <div class="eq nonum">$$f'(x) = f'(x) - f'(x^*) = e\int_0^1 f''(x^* + ue)\,du.$$</div>
+      <p>The new error equals</p>
+      <div class="eq nonum">$$e - \frac{f'(x)}{f''(x)} = \frac{e}{f''(x)}\int_0^1\big(f''(x) - f''(x^* + ue)\big)\,du.$$</div>
+      <p>The points $x$ and $x^* + ue$ lie in $I$ at the distance $(1 - u)|e|$, so the integrand is at most $M(1 - u)|e|$ in absolute value, and the integral is at most $\frac{M|e|}{2}$. With $f''(x) \ge m$ we get $\frac{M}{2m}e^2$.</p>
+      <p><b>All steps.</b> Denote $a_t = \frac{M}{2m}|x_t - x^*|$. The inequality <a class="eq-ref" href="#eq-quad"></a> multiplied by $\frac{M}{2m}$ becomes $a_{t+1} \le a_t^2$. Since $a_0 = q &lt; 1$, we have $a_1 \le q^2 &lt; q$: the error has decreased, the point has stayed in $I$, and the argument can be repeated. By induction $a_t \le q^{2^t}$.</p>
+    </div>
+  </details>
+  <p>Three things matter in this theorem.</p>
+  <ul>
+    <li><strong>A start close to the minimum.</strong> The condition $|x_0 - x^*| &lt; \frac{2m}{M}$ cannot be dropped: examples below show the method diverging without it.</li>
+    <li><strong>$f''(x^*) &gt; 0$.</strong> For $f(x) = x^4$ the second derivative at the minimum is zero, and one step multiplies the error only by $\frac23$ (Problem 3).</li>
+    <li><strong>Digits double.</strong> If the factor is about $1$, then $k$ correct digits become $2k$. Linear convergence adds the same number of digits at every step.</li>
+  </ul>
+  <p>For $n$ variables the theorem and the proof are the same: $m$ is a lower bound for the eigenvalues of the Hessian in a ball around $x^*$, and $|f''(x) - f''(y)|$ is replaced by the norm $\|\nabla^2 f(x) - \nabla^2 f(y)\|$, the largest stretching of a vector by this matrix.</p>
+</section>
+
+<section id="breaks">
+  <h2>Where the method breaks</h2>
+  <p>All failures have one nature: the parabola resembles the function only near the point of contact, and the step to its vertex may be long.</p>
+  <h3>A cycle and divergence for a convex function</h3>
+  <p>Take $f(x) = \ln\cosh x$, a smoothed absolute value. Here $f'(x) = \tanh x$, $f''(x) = \frac{1}{\cosh^2x} &gt; 0$: the function is convex and smooth, its minimum is at zero. Newton’s step is</p>
+  <div class="eq" id="eq-ch">$$x_{t+1} = x_t - \sinh x_t\cosh x_t = x_t - \tfrac12\sinh 2x_t.$$</div>
+  <p>From $x_0 = 1$ we get $-0.8134$; $0.4094$; $-0.0473$; $0.00007$. From $x_0 = 1.2$ we get $-1.533$; $3.820$; $-516.6$. The boundary is $x_c \approx 1.0887$: from it the method jumps between $x_c$ and $-x_c$ (Problem 6). Far from zero the graph is almost straight, the curvature is small, and dividing by it gives a huge step. The tails of the logistic loss are the same.</p>
+  <h3>A maximum and a saddle</h3>
+  <p>The function $\frac{x^4}{4} - \frac{x^2}{2}$ has minima at $\pm1$ and a maximum at zero. The step is $x_{t+1} = \frac{2x_t^3}{3x_t^2 - 1}$. From $x_0 = 0.4$ we get $-0.2462$; $0.0365$; $-0.0001$: the method has converged to the maximum. There $f'' &lt; 0$, the parabola is upside down, and its vertex is the highest point.</p>
+  <p>With many variables the same happens at saddles. For $f(x, y) = x^2 - y^2$ the method comes to the saddle $(0,\, 0)$ in one step from any point. Gradient descent would move away from it from almost any start.</p>
+  <div data-widget="nt-model">
+    <p class="figcaption">The main curve is the function, the blue one is the second-order parabola at the current point, the hollow circle is its vertex. Drag the start and add steps. For $\ln\cosh x$ compare $x_0 = 1$ and $x_0 = 1.2$, then turn on “Shorten the step by Armijo”: the divergence disappears. For $\frac{x^4}{4} - \frac{x^2}{2}$ set $x_0 = 0.4$: the parabola is upside down, and shortening does not help here. For $x - \ln x$ a start to the right of $2$ leads out of the domain.</p>
+  </div>
+</section>
+
+<section id="damping">
+  <h2>The repair: shortening the step and correcting the Hessian</h2>
+  <p>If $H$ is positive definite and $\nabla f(x) \ne 0$, then Newton’s direction is a direction of decrease. Indeed, $\nabla f = -Hs$, so</p>
+  <div class="eq" id="eq-desc">$$\nabla f(x)^\top s = -s^\top Hs &lt; 0.$$</div>
+  <p>So a short step along $s$ decreases the function. <span class="term">Damped Newton’s method</span> tries $\eta = 1, \beta, \beta^2, \ldots$ until the Armijo condition holds, as in <a data-lesson="6.3" data-case="prep"></a>, only the direction is different:</p>
+  <div class="eq" id="eq-armijo">$$f(x + \eta s) \le f(x) + c\,\eta\,\nabla f(x)^\top s, \qquad 0 &lt; c &lt; \tfrac12, \quad 0 &lt; \beta &lt; 1.$$</div>
+  <div class="env thm" data-name="convergence from any point">
+    <p>Let $f$ be twice continuously differentiable, $L$-smooth and $\mu$-strongly convex. Then the damped Newton’s method converges to the minimum from any point $x_0$, and</p>
+    <div class="eq" id="eq-damped">$$f(x_{t+1}) - f^* \le \Big(1 - \frac{2c\beta}{\kappa^2}\Big)\big(f(x_t) - f^*\big), \qquad \kappa = \frac L\mu.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Denote $\delta^2 = s^\top Hs = -\nabla f(x)^\top s$. The eigenvalues of $H$ lie between $\mu$ and $L$, so $\delta^2 \ge \mu\|s\|^2$.</p>
+      <p><b>Which step will be accepted.</b> By the descent lemma of lesson 6.3 $f(x + \eta s) \le f(x) - \eta\delta^2 + \frac{L\eta^2}{2}\|s\|^2 \le f(x) - \eta\delta^2\big(1 - \frac{L\eta}{2\mu}\big)$. For $\eta \le \frac{\mu}{L}$ the bracket is at least $\frac12 &gt; c$, and the condition <a class="eq-ref" href="#eq-armijo"></a> holds. So either the step $1$ is accepted, or the previous trial $\frac\eta\beta$ was greater than $\frac\mu L$. In both cases $\eta \ge \frac{\beta\mu}{L} = \frac\beta\kappa$.</p>
+      <p><b>How much it decreased.</b> By the Armijo condition $f(x_{t+1}) \le f(x_t) - c\eta\delta^2$. Next, $\delta^2 = \nabla f^\top H^{-1}\nabla f \ge \frac1L\|\nabla f\|^2$, because the eigenvalues of $H^{-1}$ are at least $\frac1L$. By the Polyak–Łojasiewicz inequality $\|\nabla f\|^2 \ge 2\mu(f(x_t) - f^*)$. Together: the decrease is at least $c\cdot\frac\beta\kappa\cdot\frac1L\cdot2\mu\big(f(x_t) - f^*\big) = \frac{2c\beta}{\kappa^2}\big(f(x_t) - f^*\big)$.</p>
+      <p>The factor lies in $[0,\, 1)$, so $f(x_t) \to f^*$, and strong convexity gives $\|x_t - x^*\|^2 \le \frac2\mu(f(x_t) - f^*) \to 0$.</p>
+    </div>
+  </details>
+  <p>The bound is pessimistic: judging by it, the method looks worse than gradient descent. It only guarantees that we arrive in a neighbourhood of the minimum. If the Hessian is also Lipschitz, then for $c &lt; \frac12$ from some step on the Armijo condition always accepts $\eta = 1$, and quadratic convergence begins. We do not prove this fact; a proof is given by Boyd and Vandenberghe (“Convex Optimization”, § 9.5.3).</p>
+  <p>If the Hessian is not positive definite, there is nothing to shorten: the direction may lead up. Then $H$ is replaced by $H + \tau I$ with $\tau$ greater than the absolute value of the most negative eigenvalue. For large $\tau$ the step is close to $-\frac1\tau\nabla f$, that is, to a gradient step, for a small one to Newton’s. The Levenberg–Marquardt method and trust region methods are built this way.</p>
+</section>
+
+<section id="units">
+  <h2>Independence of units</h2>
+  <p>Measure the area of a flat in square centimetres. The weight of this feature becomes $10\,000$ times smaller, and the gradient with respect to it $10\,000$ times larger. Gradient descent on such data gets stuck for a long time. Newton’s method will not notice the change.</p>
+  <div class="env thm" data-name="affine invariance">
+    <p>Let $\varphi(u) = f(Au + b)$, where the matrix $A$ is invertible, and $x_0 = Au_0 + b$. If Newton’s method for $f$ from $x_0$ gives the points $x_t$, then for $\varphi$ from $u_0$ it gives the points $u_t$ with $x_t = Au_t + b$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By the chain rule $\nabla\varphi(u) = A^\top\nabla f(x)$ and $\nabla^2\varphi(u) = A^\top\nabla^2 f(x)A$, where $x = Au + b$. A product of invertible matrices is invertible, and the step for $\varphi$ is</p>
+      <div class="eq nonum">$$-\big(A^\top HA\big)^{-1}A^\top\nabla f = -A^{-1}H^{-1}(A^\top)^{-1}A^\top\nabla f = A^{-1}s,$$</div>
+      <p>where $s = -H^{-1}\nabla f$ is the step for $f$. The new point: $A(u + A^{-1}s) + b = x + s$. The rest is by induction.</p>
+    </div>
+  </details>
+  <p>With a shortened step the invariance remains: the condition <a class="eq-ref" href="#eq-armijo"></a> contains only values of the function and the number $\nabla f^\top s$, and in the new variables they are the same. For gradient descent the step in the old variables is $-\eta AA^\top\nabla f$: it depends on $A$. That is why features are normalized before gradient descent.</p>
+  <div data-widget="nt-scale">
+    <p class="figcaption">The function $f(x, y) = e^{x + sy - 0.1} + e^{x - sy - 0.1} + e^{-x - 0.1}$; the switch sets $s$, how many times larger the unit of $y$ is. The figure is drawn in the old units, so the level curves stay in place. The blue path is Newton, the orange one is gradient descent, both with step shortening, until $f - f^* \le 10^{-6}$. Change $s$: the blue path will not move, the orange one will start to thrash. The start can be dragged.</p>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>What it costs</h2>
+  <p>The Hessian stores $n^2$ numbers, and solving the system by the Cholesky decomposition takes about $\frac{n^3}{3}$ multiplications with additions. Let us count for numbers of $8$ bytes and a computer that makes $10^{11}$ such operations per second.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>parameters $n$</th><th class="num">memory for $H$</th><th class="num">one solution of the system</th></tr></thead>
+    <tbody>
+      <tr><td>$100$</td><td class="num">$80$ KB</td><td class="num">$3$ µs</td></tr>
+      <tr><td>$10^4$</td><td class="num">$800$ MB</td><td class="num">$3.3$ s</td></tr>
+      <tr><td>$10^6$</td><td class="num">$8$ TB</td><td class="num">$39$ days</td></tr>
+    </tbody>
+  </table></div>
+  <p>Hence the area of use: up to a few thousand parameters Newton’s method is often the best choice, for neural networks it is impossible in its pure form. There is a second reason too. From a mini-batch the Hessian is estimated with noise, and inverting the matrix amplifies it. That is why in <a data-lesson="6.4" data-case="prep"></a> we made do with gradients.</p>
+  <h3>Cheaper curvature</h3>
+  <ul>
+    <li><strong>The Gauss–Newton method.</strong> For $f(x) = \frac12\sum_i r_i(x)^2$ the Hessian is $J^\top J + \sum_i r_i\nabla^2 r_i$, where $J$ is the matrix of derivatives $\frac{\partial r_i}{\partial x_j}$. The second term is dropped: a good model has small residuals $r_i$. Only first derivatives are needed, and $J^\top J$ never has negative eigenvalues.</li>
+    <li><strong>BFGS.</strong> A matrix $B \approx H$ is built during descent from differences of gradients. The requirement is $B_{t+1}(x_{t+1} - x_t) = \nabla f(x_{t+1}) - \nabla f(x_t)$; for one variable this is $f'' \approx \frac{\Delta f'}{\Delta x}$, the secant method. A step costs about $n^2$ operations. The version L-BFGS stores the last $10$–$20$ pairs of differences instead of the matrix.</li>
+    <li><strong>The diagonal.</strong> If only the diagonal of $H$ is kept, the step is divided by the curvature of each coordinate separately. The division in Adam looks similar, but it uses the root of the mean squared gradient, not the second derivative.</li>
+  </ul>
+</section>
+
+<section id="logreg">
+  <h2>Logistic regression: Newton inside</h2>
+  <p>Let $X$ be the matrix of features, $y_i \in \{0, 1\}$, $p_i = \sigma\big((Xw)_i\big)$. For the sum of logistic losses</p>
+  <div class="eq" id="eq-logreg">$$\begin{gathered} \nabla f(w) = X^\top(p - y), \qquad \nabla^2 f(w) = X^\top DX, \\[2pt] D = \operatorname{diag}\big(p_i(1 - p_i)\big). \end{gathered}$$</div>
+  <p>All $p_i(1 - p_i) &gt; 0$, so the Hessian is positive definite as soon as the columns of $X$ are linearly independent. Substitute it into Newton’s step and factor out $(X^\top DX)^{-1}$:</p>
+  <div class="eq" id="eq-irls">$$w_{t+1} = (X^\top DX)^{-1}X^\top Dz, \qquad z = Xw_t + D^{-1}(y - p).$$</div>
+  <p>This is the solution of a weighted least squares problem with the weights $p_i(1 - p_i)$ and the answers $z$. The weights are new at every step, hence the name <span class="term">iteratively reweighted least squares</span> (IRLS). This is how statistical packages train logistic regression.</p>
+  <div class="env example" data-name="three purchases out of four">
+    <p>A model with only a bias $w$: three of four visitors bought. $f'(w) = 4\sigma(w) - 3$, $f''(w) = 4\sigma(w)(1 - \sigma(w))$. The minimum is where $\sigma(w) = 0.75$, that is, $w^* = \ln 3 = 1.098612$.</p>
+    <p>From $w_0 = 0$: $f' = -1$, $f'' = 1$, $w_1 = 1$. Then $w_2 = 1.0963$, $w_3 = 1.098611$. Three steps give five correct decimal places.</p>
+  </div>
+  <div class="env warn" data-label="Separable classes">
+    <p>If a hyperplane separates the classes without errors, there is no minimum: the loss decreases while the weights grow to infinity. The Hessian then tends to zero, and the system becomes degenerate. The penalty $\frac\lambda2\|w\|^2$ helps: it adds $\lambda I$ to the Hessian.</p>
+  </div>
+</section>
+
+<section id="boosting">
+  <h2>Second-order gradient boosting</h2>
+  <p>XGBoost and LightGBM build trees on the same idea. Suppose for the object $i$ we know the derivatives of the loss with respect to the current prediction: the first $g_i$ and the second $h_i$. A new tree adds one number $w$ to all objects of a leaf. The second-order model with the penalty $\frac\lambda2w^2$ gives for a leaf</p>
+  <div class="eq" id="eq-leaf">$$\begin{gathered} Gw + \frac12(H + \lambda)w^2, \qquad G = \sum g_i, \quad H = \sum h_i, \\[2pt] w^* = -\frac{G}{H + \lambda}. \end{gathered}$$</div>
+  <p>With $\lambda = 0$ this is exactly Newton’s step for the common shift of the objects of the leaf. At its minimum the model equals $-\frac{G^2}{2(H + \lambda)}$, and splits of the tree are compared by this number.</p>
+  <div class="env example" data-name="a leaf with four objects">
+    <p>The same four visitors, the current prediction is $0$, that is, $p = 0.5$. $g_i = p - y_i$: three times $-0.5$ and once $0.5$, $G = -1$. $h_i = p(1 - p) = 0.25$, $H = 1$. Without a penalty $w = 1$, like the first step above. With $\lambda = 1$ we get $w = 0.5$: the penalty has halved the step.</p>
+  </div>
+  <p>Hence the meaning of the parameter min_child_weight in XGBoost: it bounds $H$ from below. A leaf where the model is already confident has small $h_i = p_i(1 - p_i)$, and the step $-\frac GH$ in it would be unreliable.</p>
+</section>
+
+<section id="code">
+  <h2>In code</h2>
+  <p>Logistic regression, $1000$ objects, two features, the second $30$ times larger than the first.</p>
+  <pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 1000
+X = np.c_[np.ones(n), rng.normal(size=(n, 2)) * [1, 30]]
+p_true = 1 / (1 + np.exp(-X @ [0.5, 2, -0.05]))
+y = (rng.random(n) &lt; p_true).astype(float)
+f = lambda w: np.mean(np.logaddexp(0, X @ w) - y * (X @ w))
+
+def newton(w, tol=1e-10):
+    while True:
+        p = 1 / (1 + np.exp(-X @ w))
+        g = X.T @ (p - y) / n
+        H = (X.T * (p * (1 - p))) @ X / n
+        s = -np.linalg.solve(H, g)          # a system, not an inverse matrix
+        if -g @ s / 2 &lt; tol:                # the promised decrease
+            return w
+        eta = 1.0
+        while f(w + eta * s) &gt; f(w) + 0.25 * eta * (g @ s):
+            eta /= 2
+        w = w + eta * s
+        print(f"{eta:g}  {f(w):.8f}")
+
+w = newton(np.zeros(3))
+# 1  0.45059577
+# 1  0.41719140
+# 1  0.41346359
+# 1  0.41339058
+# 1  0.41339054
+print(np.round(w, 3))                       # [ 0.507  1.894 -0.045]</code></pre>
+  <p>Five steps, and no shortening was ever needed. Gradient descent with the step $\frac1L$ on the same data needs $27\,967$ steps to come within $10^{-8}$ of this value. Almost all of the difference is due to the scale of the second feature.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“Newton’s method looks for a minimum”">
+    <p>It looks for a point where $\nabla f = 0$. Check that the Hessian is positive definite: for example, the Cholesky decomposition cannot be built for any other matrix.</p>
+  </div>
+  <div class="env warn" data-label="A full step from a distant point">
+    <p>Quadratic convergence is proved only near the minimum. Even convexity does not save the day: an example is $\ln\cosh x$ from $x_0 = 1.2$. Without step shortening the method is unreliable.</p>
+  </div>
+  <div class="env warn" data-label="Inverting the matrix">
+    <p>The notation $H^{-1}\nabla f$ stands for the solution of a system. In code write solve, not inv: it is faster and more accurate.</p>
+  </div>
+  <div class="env warn" data-label="Confusing a quadratic function with quadratic convergence">
+    <p>For a quadratic function one step is enough. Quadratic convergence is $|e_{t+1}| \le C|e_t|^2$ for functions of a general form. The error is squared every time, not divided by a constant.</p>
+  </div>
+  <div class="env warn" data-label="Counting steps and forgetting their price">
+    <p>Five Newton steps for $n = 10^4$ may cost more than thousands of gradient steps. Compare time, not the number of steps.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="the cube root">
+    <p>Write Newton’s step for the equation $x^3 = 10$ and make two steps from $x_0 = 2$. Compare with $\sqrt[3]{10} = 2.154435$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$g(x) = x^3 - 10$, $g'(x) = 3x^2$, $x_{t+1} = x_t - \frac{x_t^3 - 10}{3x_t^2} = \frac13\Big(2x_t + \frac{10}{x_t^2}\Big)$.</p>
+      <p>$x_1 = \frac13(4 + 2.5) = 2.1667$, $x_2 = \frac13\Big(4.3333 + \frac{10}{4.6944}\Big) = 2.154504$. The errors: $0.154$; $0.0122$; $0.00007$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="two variables in one step">
+    <p>$f(x, y) = x^2 + xy + 2y^2 - 4x - 2y$. Make Newton’s step from $(0,\, 0)$. Why is the answer the exact minimum?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\nabla f = (2x + y - 4,\; x + 4y - 2)$, at zero this is $(-4,\, -2)$. The Hessian is $H = \begin{pmatrix}2 &amp; 1\\ 1 &amp; 4\end{pmatrix}$. The system $2s_1 + s_2 = 4$, $s_1 + 4s_2 = 2$ gives $s = (2,\, 0)$. The new point is $(2,\, 0)$, the gradient there is zero.</p>
+      <p>The function is quadratic, $\det H = 7 &gt; 0$ and the trace is $6 &gt; 0$, so both eigenvalues are positive, and by Theorem 1 one step is enough.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a flat minimum">
+    <p>Find Newton’s step for $f(x) = x^4$. How fast does it converge? Which condition of Theorem 2 is violated? What happens if the step is multiplied by $3$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$x_{t+1} = x_t - \frac{4x_t^3}{12x_t^2} = \frac23x_t$. Convergence is linear with the factor $\frac23$: each correct digit takes almost $6$ steps, because $\big(\frac23\big)^{5.7} \approx 0.1$.</p>
+      <p>$f''(0) = 0$, so there is no $m &gt; 0$ with $f'' \ge m$ near the minimum. With the factor $3$ we get $x_t - 3\cdot\frac{x_t}{3} = 0$: the minimum in one step. But for this one must know in advance that the minimum is so flat.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a boosting leaf">
+    <p>The loss is $\frac12(\hat y - y)^2$. A leaf has three objects, the residuals $y - \hat y$ are $3$, $-1$, $4$. Find the weight of the leaf for $\lambda = 0$ and $\lambda = 1$. What does the penalty change if there are $100$ times more objects with the same residuals?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$g_i = \hat y_i - y_i$, $h_i = 1$. $G = -6$, $H = 3$. For $\lambda = 0$ the weight is $2$, the mean residual. For $\lambda = 1$ the weight is $\frac64 = 1.5$.</p>
+      <p>For $300$ objects $G = -600$, $H = 300$: $\frac{600}{301} \approx 1.993$. The penalty is hardly noticeable: it restrains leaves with little data.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="an overconfident start">
+    <p>Three purchases out of four, $f'(w) = 4\sigma(w) - 3$, $f''(w) = 4\sigma(w)(1 - \sigma(w))$. Make Newton’s step from $w_0 = 4$ (here $\sigma(4) \approx 0.98201$). What happens at the next step, and how can it be fixed?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$w_1 = 4 - \frac{0.98201 - 0.75}{0.98201\cdot0.01799} \approx 4 - 13.14 = -9.14$. The point has overshot the minimum $1.0986$ and is farther away than it was.</p>
+      <p>There $\sigma \approx 0.00011$, the curvature is another $160$ times smaller, and the next step leads to $w \approx 6950$. The computer will get $\sigma = 1$ and a division by zero. The cures: a start at $w = 0$, shortening the step by Armijo, the penalty $\frac\lambda2w^2$, which keeps the curvature from falling below $\lambda$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the boundary of convergence">
+    <p>For $f(x) = \ln\cosh x$ prove: there is a unique $x_c &gt; 0$ with $\sinh 2x_c = 4x_c$. For $|x_0| &lt; x_c$ Newton’s method converges to zero, for $|x_0| = x_c$ it cycles, for $|x_0| &gt; x_c$ it diverges. Hint: the function $\frac{\sinh u}{u}$ increases for $u &gt; 0$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\frac{\sinh u}{u} = 1 + \frac{u^2}{3!} + \frac{u^4}{5!} + \ldots$ is continuous, increases from $1$ to $\infty$ and therefore equals $2$ exactly once. With $u = 2x$ this is the condition $\sinh 2x_c = 4x_c$; numerically $x_c \approx 1.0887$.</p>
+      <p>The map $N(x) = x - \frac12\sinh 2x$ is odd, it is enough to take $x &gt; 0$. Since $\sinh 2x &gt; 2x$, we have $N(x) &lt; 0$ and $|N(x)| = \frac12\sinh 2x - x$. Compare with $x$: $|N(x)| &lt; x$ is equivalent to $\sinh 2x &lt; 4x$, that is, $x &lt; x_c$. For $x = x_c$ we have $N(x_c) = -x_c$ and $N(-x_c) = x_c$: a cycle.</p>
+      <p>If $0 &lt; |x_0| &lt; x_c$, the numbers $|x_t|$ decrease and have a limit $\ell \in [0,\, x_c)$. By continuity $|N(\ell)| = \ell$, and in this interval this happens only for $\ell = 0$. If $|x_0| &gt; x_c$, the numbers $|x_t|$ increase. A finite limit $\ell &gt; x_c$ would again give $|N(\ell)| = \ell$, which is impossible, so $|x_t| \to \infty$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="convergence without a close start">
+    <p>Let $f$ be three times differentiable on the whole line, $f'' &gt; 0$, $f''' \ge 0$ and $f'(x^*) = 0$. Prove that Newton’s method converges to $x^*$ from any point. How does it follow that the computation of $\sqrt a$ converges from any $x_0 &gt; 0$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The function $f'$ is convex, because its second derivative $f''' \ge 0$. So the graph of $f'$ lies on or above its tangent: $0 = f'(x^*) \ge f'(x_t) + f''(x_t)(x^* - x_t)$. Divide by $f''(x_t) &gt; 0$: $x^* \le x_t - \frac{f'(x_t)}{f''(x_t)} = x_{t+1}$. Already after the first step the point is not to the left of $x^*$.</p>
+      <p>Further, for $x_t \ge x^*$ we have $f'(x_t) \ge 0$ and $x_{t+1} \le x_t$. The sequence decreases and is bounded below by $x^*$, so it has a limit $\ell$. Pass to the limit in the step formula: $\ell = \ell - \frac{f'(\ell)}{f''(\ell)}$, whence $f'(\ell) = 0$. The derivative $f'$ is strictly increasing, so $\ell = x^*$.</p>
+      <p>For the root the role of $f'$ is played by $g(x) = x^2 - a$ for $x &gt; 0$: $g' = 2x &gt; 0$, $g'' = 2 \ge 0$. The argument works if the points stay positive, and they do: $x_1 \ge \sqrt a &gt; 0$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Newton’s step is a move to the vertex of the second-order parabola: $\nabla^2 f(x_t)\,s_t = -\nabla f(x_t)$, $x_{t+1} = x_t + s_t$. For an equation $g(x) = 0$ it is the root of the tangent.</li>
+      <li>For a quadratic function with a positive definite matrix one step is enough. In general, near a minimum with $f'' &gt; 0$ the error is squared: $|e_{t+1}| \le \frac{M}{2m}|e_t|^2$.</li>
+      <li>Far from the minimum a full step may cycle, diverge, or go to a maximum or a saddle. Shortening the step by Armijo and the correction $H + \tau I$ help.</li>
+      <li>The method does not depend on the units of the parameters, gradient descent does.</li>
+      <li>The price of a step is $n^2$ of memory and about $\frac{n^3}{3}$ operations. For large $n$ approximations are used: Gauss–Newton, L-BFGS, the diagonal.</li>
+      <li>Logistic regression by IRLS and the leaf weight $-\frac{G}{H + \lambda}$ in boosting are Newton’s steps.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "At the point $x = 5$ we know $f'(5) = 6$, $f''(5) = 2$. Where does Newton’s step lead?", "options": ["to $x = 8$", "to $x = -7$", "to $x = 2$", "to $x = -1$"], "answer": 2, "explain": "$5 - \\frac62 = 2$. The answer $-7$ comes from multiplying by the second derivative, $8$ from a wrong sign."},
+  {"q": "Near the minimum the error of Newton’s method is $10^{-3}$, the factor $\\frac{M}{2m} \\approx 1$. What will it be in two steps?", "options": ["of order $10^{-12}$", "of order $10^{-9}$", "of order $10^{-6}$", "of order $2.5\\cdot 10^{-4}$"], "answer": 0, "explain": "Every step squares the error: $10^{-3} \\to 10^{-6} \\to 10^{-12}$."},
+  {"q": "Newton’s method has converged to a point $x$. What can be claimed?", "options": ["it is a global minimum", "it is a local minimum", "the function is convex", "$\\nabla f(x) = 0$, the rest must be checked"], "answer": 3, "explain": "The method solves the equation $\\nabla f = 0$. The function $\\frac{x^4}{4} - \\frac{x^2}{2}$ from $x_0 = 0.4$ leads it to a maximum."},
+  {"q": "A feature was converted from metres to millimetres. What will change in the number of steps to a given loss?", "options": ["it will grow for both methods", "it will not change for Newton, it will change for gradient descent", "it will not change for gradient descent, it will change for Newton", "it will not change for anyone"], "answer": 1, "explain": "Newton’s method is invariant to an invertible linear change of variables. For gradient descent the scale of a feature changes the condition number."},
+  {"q": "The function is convex and smooth. Does this guarantee that Newton’s method with a full step converges?", "options": ["yes, from any point", "yes, if the minimum is unique", "no: an example is $\\ln\\cosh x$ from $x_0 = 1.2$", "no, it never converges for convex functions"], "answer": 2, "explain": "The curvature of $\\ln\\cosh x$ is small at the edges, and the steps grow. Near the minimum there is convergence, from afar shortening is needed."},
+  {"q": "In a boosting leaf $G = -6$, $H = 2$, $\\lambda = 1$. What is the weight of the leaf?", "options": ["$2$", "$3$", "$-2$", "$-3$"], "answer": 0, "explain": "$-\\frac{G}{H + \\lambda} = \\frac{6}{3} = 2$. The number $3$ comes from forgetting the penalty."},
+  {"q": "Why are neural networks not trained by Newton’s method in its pure form?", "options": ["their loss has no second derivatives", "the Hessian does not fit in memory, and solving the system costs about $n^3$", "the method requires a convex function and is undefined for others", "it converges more slowly than gradient descent near the minimum"], "answer": 1, "explain": "For $n = 10^6$ the Hessian would take $8$ TB. Nonconvexity gets in the way too, but it is cured by the correction $H + \\tau I$, while the price is not."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en" data-lesson="3.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.1 Vectors — Math, bone by bone</title>
+  <meta name="description" content="Vectors bone by bone: addition and scaling, length and distance, the dot product and the angle, projection, the Cauchy–Schwarz and triangle inequalities with proofs, cosine similarity of embeddings, bases, the line w·x + b = 0 and the distance to it.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_3_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">A machine learning model sees neither a person, nor a picture, nor a word. It sees a list of numbers. To say “these two objects are alike” we must be able to compare lists: add them, measure their length and the angle between them. A list of numbers with these operations is a vector.</p>
+  <p>Here is a problem the lesson will keep returning to. A service knows how many hours a month each viewer spent on action films and on comedies:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>viewer</th><th class="num">action, h</th><th class="num">comedy, h</th><th>vector</th></tr></thead>
+      <tbody>
+        <tr><td>Anna</td><td class="num">$4$</td><td class="num">$3$</td><td>$\mathbf{a} = (4, 3)$</td></tr>
+        <tr><td>Boris</td><td class="num">$3$</td><td class="num">$4$</td><td>$\mathbf{b} = (3, 4)$</td></tr>
+        <tr><td>Vera</td><td class="num">$8$</td><td class="num">$6$</td><td>$\mathbf{c} = (8, 6)$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Whose films should we recommend to Anna: Boris’s or Vera’s? By hours Anna is closer to Boris: their numbers differ by one. But her taste is Vera’s: both spend $4$ hours out of every $7$ on action films, Vera just watches twice as much. Two sensible answers come from two different measures of closeness: <em>distance</em> and <em>angle</em>. By the end of the lesson we will compute both, prove that the angle can be found from coordinates without a protractor, and see that the linear model $\hat y = \mathbf{w} \cdot \mathbf{x} + b$ uses the same operation.</p>
+</section>
+
+<section id="what">
+  <h2>What a vector is</h2>
+  <div class="env intuition">
+    <p>The same vector $(4, 3)$ can be read in three ways. A <strong>list</strong>: $4$ hours of action, $3$ hours of comedy. A <strong>point</strong> in the plane with coordinates $4$ and $3$. An <strong>arrow</strong>: the displacement “$4$ to the right and $3$ up”. The list suits a computer, the point lets us see the data, the arrow lets us add.</p>
+  </div>
+  <div class="env def" data-name="vector">
+    <p>A <strong>vector</strong> of dimension $n$ is an ordered tuple of $n$ real numbers</p>
+    <div class="eq nonum">$$\mathbf{x} = (x_1,\; x_2,\; \ldots,\; x_n).$$</div>
+    <p>The numbers $x_1, \ldots, x_n$ are the <strong>coordinates</strong> of the vector, and the set of all such tuples is denoted by $\mathbb{R}^n$. Two vectors are equal if they have the same dimension and all their corresponding coordinates coincide.</p>
+  </div>
+  <p>Vectors are set in bold, $\mathbf{x}$, while their coordinates and ordinary numbers are set in regular type, $x_1$. A number standing next to a vector is also called a <span class="term">scalar</span>. The vector of all zeros is the <span class="term">zero vector</span> $\mathbf{0}$. In running text the coordinates are written in a row, and when we multiply by a matrix (<a data-lesson="3.2"></a>) the same vector is written as a column; it is the same tuple of numbers.</p>
+  <p>The arrow of a vector can start anywhere: the displacement “$4$ to the right and $3$ up” is the same from any point. If an arrow leads from the point $A = (a_1, a_2)$ to the point $B = (b_1, b_2)$, its coordinates are “end minus start”: $\overrightarrow{AB} = (b_1 - a_1,\; b_2 - a_2)$. An arrow from the origin ends at the point with the same coordinates as the vector, so vectors and points easily trade places.</p>
+  <p>The plane is convenient for drawing, but data in machine learning is almost never two-dimensional: a black-and-white $28 \times 28$ picture is a vector of $784$ brightness values, a word in a language model is a vector of hundreds or thousands of numbers. So we will give all definitions for any $n$ and draw pictures for $n = 2$.</p>
+</section>
+
+<section id="ops">
+  <h2>Addition and multiplication by a number</h2>
+  <p>If Anna watched $3$ hours of action and $1$ hour of comedy in the first week, and $1$ and $2$ in the second, then the two weeks give $4$ and $3$. We have added two vectors.</p>
+  <div class="env def" data-name="operations with vectors">
+    <p>For vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ and a number $c$ the <strong>sum</strong> and the <strong>product with a number</strong> are computed coordinate by coordinate:</p>
+    <div class="eq" id="eq-ops">$$\mathbf{a} + \mathbf{b} = (a_1 + b_1,\; \ldots,\; a_n + b_n), \qquad c\,\mathbf{a} = (c\,a_1,\; \ldots,\; c\,a_n).$$</div>
+    <p>The <strong>difference</strong>: $\mathbf{a} - \mathbf{b} = \mathbf{a} + (-1)\,\mathbf{b} = (a_1 - b_1,\; \ldots,\; a_n - b_n)$.</p>
+  </div>
+  <p>Only vectors of the same dimension can be added. Each operation has a picture.</p>
+  <ul>
+    <li><strong>The sum</strong> is two displacements in a row. Place the start of $\mathbf{b}$ at the tip of $\mathbf{a}$: the arrow from the start of the first to the tip of the second is $\mathbf{a} + \mathbf{b}$. The order does not matter, and the two routes form a parallelogram.</li>
+    <li><strong>Multiplication by a number</strong> is stretching: for $c &gt; 0$ the direction is kept, for $c &lt; 0$ it is reversed, and for $c = 0$ we get $\mathbf{0}$.</li>
+    <li><strong>The difference</strong> $\mathbf{a} - \mathbf{b}$ is what must be added to $\mathbf{b}$ to get $\mathbf{a}$. So it leads <em>from the tip</em> of $\mathbf{b}$ <em>to the tip</em> of $\mathbf{a}$.</li>
+  </ul>
+
+  <div data-widget="vec-ops">
+    <p class="figcaption">The blue arrow $\mathbf{a}$ is Anna’s first week, the orange $\mathbf{b}$ is the second, the third one, in the text colour, is the result. Drag the tips and switch the operation. In “Sum” check that the two routes lead to one point; in “Difference” see where the result arrow points; in “Multiply by a number” see what happens as $c$ passes through zero.</p>
+  </div>
+
+  <div class="env thm" data-name="laws of the operations">
+    <p>For any $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \mathbb{R}^n$ and any numbers $s, t$:</p>
+    <div class="eq nonum">$$\mathbf{a} + \mathbf{b} = \mathbf{b} + \mathbf{a}, \qquad (\mathbf{a} + \mathbf{b}) + \mathbf{c} = \mathbf{a} + (\mathbf{b} + \mathbf{c}), \qquad \mathbf{a} + \mathbf{0} = \mathbf{a}, \qquad \mathbf{a} + (-1)\,\mathbf{a} = \mathbf{0},$$</div>
+    <div class="eq nonum">$$s\,(\mathbf{a} + \mathbf{b}) = s\,\mathbf{a} + s\,\mathbf{b}, \qquad (s + t)\,\mathbf{a} = s\,\mathbf{a} + t\,\mathbf{a}, \qquad s\,(t\,\mathbf{a}) = (st)\,\mathbf{a}, \qquad 1\,\mathbf{a} = \mathbf{a}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Both operations act on each coordinate separately, so each identity splits into $n$ identities between numbers. For example, the $i$-th coordinate of $s\,(\mathbf{a} + \mathbf{b})$ is $s(a_i + b_i)$, and that of $s\,\mathbf{a} + s\,\mathbf{b}$ is $sa_i + sb_i$; these are the same number by the distributive law. The other seven identities reduce to the laws of adding and multiplying numbers in the same way.</p>
+    </div>
+  </details>
+  <p>These eight identities let us open brackets and move terms in formulas with vectors just as with numbers. One operation is still missing: we cannot multiply a vector by a vector yet.</p>
+</section>
+
+<section id="length">
+  <h2>Length and distance</h2>
+  <p>The arrow $(4, 3)$ is the hypotenuse of a right triangle with legs $4$ and $3$. By the Pythagorean theorem its length is $\sqrt{16 + 9} = 5$. In space the theorem is applied twice: the diagonal of the floor of a rectangular room with sides $x_1, x_2$ is $\sqrt{x_1^2 + x_2^2}$; together with the height $x_3$ it forms a new right angle, and the diagonal of the room is $\sqrt{x_1^2 + x_2^2 + x_3^2}$. In $\mathbb{R}^n$ this formula is taken as the definition.</p>
+  <div class="env def" data-name="length and distance">
+    <p>The <strong>length</strong> (norm) of a vector $\mathbf{a} \in \mathbb{R}^n$ is the number</p>
+    <div class="eq" id="eq-len">$$|\mathbf{a}| = \sqrt{a_1^2 + a_2^2 + \ldots + a_n^2}.$$</div>
+    <p>The <strong>distance</strong> between the points $\mathbf{a}$ and $\mathbf{b}$ is the length of their difference $|\mathbf{a} - \mathbf{b}|$.</p>
+  </div>
+  <p>Books often write the length with double bars, $\|\mathbf{a}\|$; in this course <a data-lesson="6.3" data-case="prep"></a> does so. Two properties are visible at once. The length is zero only for the zero vector: a sum of squares is zero only if every square is zero. And under stretching the length is multiplied by the absolute value of the number: $|c\,\mathbf{a}| = \sqrt{c^2 a_1^2 + \ldots + c^2 a_n^2} = |c|\,|\mathbf{a}|$.</p>
+  <p>This gives a way to keep only the direction of a vector: divide it by its length. A vector of length $1$ is called a <span class="term">unit vector</span>, and the division $\mathbf{a}/|\mathbf{a}|$ for $\mathbf{a} \ne \mathbf{0}$ is called <span class="term">normalization</span>.</p>
+  <div class="env example" data-name="viewers by distance">
+    <p>All three lengths are immediate: $|\mathbf{a}| = 5$, $|\mathbf{b}| = \sqrt{9 + 16} = 5$, $|\mathbf{c}| = \sqrt{64 + 36} = 10$. The distances from Anna:</p>
+    <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}| = |(1, -1)| = \sqrt2 \approx 1.414, \qquad |\mathbf{a} - \mathbf{c}| = |(-4, -3)| = 5.$$</div>
+    <p>By distance Boris is closer. After normalization the picture changes: $\mathbf{a}/5 = (0.8, 0.6)$ and $\mathbf{c}/10 = (0.8, 0.6)$ are the same vector, while $\mathbf{b}/5 = (0.6, 0.8)$. Anna and Vera have the same direction.</p>
+  </div>
+</section>
+
+<section id="dot">
+  <h2>The dot product</h2>
+  <p>We need a measure of how much two vectors point the same way. The length of the difference gives the hint: if two vectors of given lengths point the same way, their tips are close; if they point in different ways, the tips are far apart. Expand the square of the distance in the plane:</p>
+  <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = (a_1 - b_1)^2 + (a_2 - b_2)^2 = \underbrace{a_1^2 + a_2^2}_{|\mathbf{a}|^2} + \underbrace{b_1^2 + b_2^2}_{|\mathbf{b}|^2} - 2\,(a_1 b_1 + a_2 b_2).$$</div>
+  <p>The lengths do not depend on the relative position. All the information about it sits in the bracket $a_1 b_1 + a_2 b_2$. This is what gets a name.</p>
+  <div class="env def" data-name="dot product">
+    <p>The <strong>dot product</strong> of the vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ is the number</p>
+    <div class="eq" id="eq-dot">$$\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2 + \ldots + a_n b_n = \sum_{i=1}^{n} a_i b_i.$$</div>
+  </div>
+  <div class="env thm" data-name="properties of the dot product">
+    <p>For any $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \mathbb{R}^n$ and any number $s$:</p>
+    <ol>
+      <li>$\mathbf{a} \cdot \mathbf{b} = \mathbf{b} \cdot \mathbf{a}$;</li>
+      <li>$\mathbf{a} \cdot (\mathbf{b} + \mathbf{c}) = \mathbf{a} \cdot \mathbf{b} + \mathbf{a} \cdot \mathbf{c}$ and $(s\,\mathbf{a}) \cdot \mathbf{b} = s\,(\mathbf{a} \cdot \mathbf{b})$;</li>
+      <li>$\mathbf{a} \cdot \mathbf{a} = |\mathbf{a}|^2 \ge 0$, with equality to zero only for $\mathbf{a} = \mathbf{0}$;</li>
+      <li>$|\mathbf{a} \pm \mathbf{b}|^2 = |\mathbf{a}|^2 \pm 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1. $\sum a_i b_i = \sum b_i a_i$: the factors in each term are swapped.</p>
+      <p>2. $\sum a_i (b_i + c_i) = \sum a_i b_i + \sum a_i c_i$ and $\sum (s a_i) b_i = s \sum a_i b_i$.</p>
+      <p>3. $\sum a_i a_i = \sum a_i^2$ is the square of the length <a class="eq-ref" href="#eq-len"></a>. A sum of squares is zero only if all $a_i = 0$.</p>
+      <p>4. By property 3 the left-hand side is $(\mathbf{a} \pm \mathbf{b}) \cdot (\mathbf{a} \pm \mathbf{b})$. Open the brackets using property 2: $\mathbf{a} \cdot \mathbf{a} \pm \mathbf{a} \cdot \mathbf{b} \pm \mathbf{b} \cdot \mathbf{a} + \mathbf{b} \cdot \mathbf{b}$. By property 1 the two middle terms are equal.</p>
+    </div>
+  </details>
+  <p>For Anna and Boris $\mathbf{a} \cdot \mathbf{b} = 4 \cdot 3 + 3 \cdot 4 = 24$. Check property 4: $|\mathbf{a} - \mathbf{b}|^2 = 25 - 48 + 25 = 2$, as before.</p>
+
+  <h3>The geometric meaning</h3>
+  <p>Now let us connect the number $24$ with an angle. The <span class="term">angle between nonzero vectors</span> is the angle $\theta$ between their arrows drawn from one point, $0^\circ \le \theta \le 180^\circ$.</p>
+  <div class="env thm" data-name="the dot product and the angle">
+    <p>For any nonzero vectors of the plane or of three-dimensional space with the angle $\theta$ between them</p>
+    <div class="eq" id="eq-cos">$$\mathbf{a} \cdot \mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Compute the distance between the tips of the arrows in two ways. Through coordinates it is property 4:</p>
+      <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a} \cdot \mathbf{b}.$$</div>
+      <p>Now through the angle. The distance between two points does not depend on the axes we draw, so in the plane containing both arrows we choose new ones: the origin at the common start of the arrows, the horizontal axis along $\mathbf{b}$. In these axes the tip of $\mathbf{b}$ has coordinates $(|\mathbf{b}|, 0)$, and the tip of $\mathbf{a}$ has coordinates $(|\mathbf{a}|\cos\theta,\; |\mathbf{a}|\sin\theta)$ (we point the vertical axis to the side where $\mathbf{a}$ lies). Therefore,</p>
+      <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = \big(|\mathbf{a}|\cos\theta - |\mathbf{b}|\big)^2 + |\mathbf{a}|^2\sin^2\theta = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,|\mathbf{a}|\,|\mathbf{b}|\cos\theta.$$</div>
+      <p>This is the law of cosines. The left-hand sides of the two formulas are the same number, so $\mathbf{a} \cdot \mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$.</p>
+    </div>
+  </details>
+  <p>In formula <a class="eq-ref" href="#eq-cos"></a> the left side is arithmetic of coordinates, the right side is geometry. The sign of the dot product tells us about the angle at once:</p>
+  <ul>
+    <li>$\mathbf{a} \cdot \mathbf{b} &gt; 0$ — the angle is acute, the vectors point roughly the same way;</li>
+    <li>$\mathbf{a} \cdot \mathbf{b} = 0$ — the angle is right;</li>
+    <li>$\mathbf{a} \cdot \mathbf{b} &lt; 0$ — the angle is obtuse.</li>
+  </ul>
+  <div class="env def" data-name="orthogonal vectors">
+    <p>Vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ are called <strong>orthogonal</strong>, or perpendicular, if $\mathbf{a} \cdot \mathbf{b} = 0$. We write $\mathbf{a} \perp \mathbf{b}$. The zero vector is orthogonal to every vector.</p>
+  </div>
+  <p>In the plane a perpendicular to the vector $(p, q)$ is found without computation: it is $(-q, p)$, since $-pq + qp = 0$. For Anna’s $(4, 3)$ it is $(-3, 4)$. And for $\mathbf{a} \perp \mathbf{b}$ property 4 becomes the Pythagorean theorem: $|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2$, now in any $\mathbb{R}^n$.</p>
+</section>
+
+<section id="projection">
+  <h2>Projection: the part of one vector that goes along another</h2>
+  <p>Shine a lamp on the vector $\mathbf{a}$ with rays perpendicular to the line of the vector $\mathbf{b}$. The shadow on this line is the part of $\mathbf{a}$ that goes along $\mathbf{b}$. Its signed length is $|\mathbf{a}|\cos\theta$, so formula <a class="eq-ref" href="#eq-cos"></a> can be read like this: <em>the dot product is the shadow of $\mathbf{a}$ on $\mathbf{b}$ times the length of $\mathbf{b}$</em>.</p>
+  <div class="env def" data-name="projection">
+    <p>The <strong>orthogonal projection</strong> of a vector $\mathbf{a}$ onto the line of a nonzero vector $\mathbf{b}$ is the vector $\mathbf{p} = t\,\mathbf{b}$ for which the remainder $\mathbf{a} - \mathbf{p}$ is perpendicular to $\mathbf{b}$.</p>
+  </div>
+  <p>The definition states a condition but does not say how to find $t$. Let us find it.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Write down the perpendicularity condition</summary>
+      <div class="bone-body">
+        <p>The remainder $\mathbf{a} - t\,\mathbf{b}$ is perpendicular to $\mathbf{b}$: $(\mathbf{a} - t\,\mathbf{b}) \cdot \mathbf{b} = 0$.</p>
+        <details class="bone">
+          <summary>Open the brackets</summary>
+          <div class="bone-body">
+            <p>By property 2: $\mathbf{a} \cdot \mathbf{b} - t\,(\mathbf{b} \cdot \mathbf{b}) = 0$. The unknown $t$ is an ordinary number, and the equation is linear.</p>
+          </div>
+        </details>
+        <details class="bone">
+          <summary>Why we may divide</summary>
+          <div class="bone-body">
+            <p>$\mathbf{b} \cdot \mathbf{b} = |\mathbf{b}|^2 &gt; 0$, because $\mathbf{b} \ne \mathbf{0}$. So $t$ exists and is unique:</p>
+            <div class="eq" id="eq-proj">$$t = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}, \qquad \mathbf{p} = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\;\mathbf{b}.$$</div>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Substitute Anna and Boris</summary>
+      <div class="bone-body">
+        <p>$t = \frac{24}{25} = 0.96$, the projection is $\mathbf{p} = 0.96 \cdot (3, 4) = (2.88, 3.84)$, the remainder is $\mathbf{r} = \mathbf{a} - \mathbf{p} = (1.12, -0.84)$.</p>
+        <p>Check: $\mathbf{r} \cdot \mathbf{b} = 1.12 \cdot 3 - 0.84 \cdot 4 = 3.36 - 3.36 = 0$. The lengths $|\mathbf{p}| = 4.8$ and $|\mathbf{r}| = 1.4$ are the legs, $|\mathbf{a}| = 5$ is the hypotenuse: $4.8^2 + 1.4^2 = 23.04 + 1.96 = 25$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>A special case: a unit vector</summary>
+      <div class="bone-body">
+        <p>If $|\mathbf{u}| = 1$, the denominator in <a class="eq-ref" href="#eq-proj"></a> is $1$ and $\mathbf{p} = (\mathbf{a} \cdot \mathbf{u})\,\mathbf{u}$. The dot product with a unit vector is exactly the signed length of the shadow. This is how the gradient turned into the slope along a direction in <a data-lesson="2.5" data-case="prep"></a>: $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}$.</p>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="vec-dot">
+    <p class="figcaption">The teal band is the shadow of the vector $\mathbf{a}$ on the line of the vector $\mathbf{b}$. Drag the tips or choose a preset. Check: while the angle is acute, the shadow and $\mathbf{a} \cdot \mathbf{b}$ are positive; in “Right angle” both are zero; in “Obtuse angle” they are negative. Shorten $\mathbf{b}$ by half, to $(1.5, 2)$: $\mathbf{a} \cdot \mathbf{b}$ is halved too, while the shadow and the angle stay the same.</p>
+  </div>
+
+  <div class="env thm" data-name="the projection is the nearest point">
+    <p>Let $\mathbf{b} \ne \mathbf{0}$ and let $\mathbf{p}$ be the projection of $\mathbf{a}$ onto the line of $\mathbf{b}$. Among all points $s\,\mathbf{b}$ of this line, the one closest to $\mathbf{a}$ is $\mathbf{p}$, and it is the only such point.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>For any $s$ write $\mathbf{a} - s\,\mathbf{b} = (\mathbf{a} - \mathbf{p}) + (\mathbf{p} - s\,\mathbf{b}) = \mathbf{r} + (t - s)\,\mathbf{b}$. The remainder $\mathbf{r}$ is perpendicular to $\mathbf{b}$, so by the Pythagorean theorem</p>
+      <div class="eq nonum">$$|\mathbf{a} - s\,\mathbf{b}|^2 = |\mathbf{r}|^2 + (t - s)^2\,|\mathbf{b}|^2 \ge |\mathbf{r}|^2.$$</div>
+      <p>Equality holds only for $s = t$, that is, at the point $\mathbf{p}$.</p>
+    </div>
+  </details>
+  <p>“The nearest point” is already model training. Let the prediction have the form $\hat{\mathbf{y}} = w\,\mathbf{x}$, where $\mathbf{x}$ is the vector of feature values over all objects and $\mathbf{y}$ is the vector of answers. The sum of squared errors is $|\mathbf{y} - w\,\mathbf{x}|^2$, and the best weight $w = \frac{\mathbf{x} \cdot \mathbf{y}}{\mathbf{x} \cdot \mathbf{x}}$ comes from the projection formula <a class="eq-ref" href="#eq-proj"></a>, without a single derivative.</p>
+</section>
+
+<section id="cauchy">
+  <h2>Two main inequalities</h2>
+  <p>In $\mathbb{R}^{784}$ there is nothing to lay a protractor on, and it is tempting to take $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{a}||\mathbf{b}|}$ as the definition of the angle. But a cosine is never greater than $1$. Is this fraction always between $-1$ and $1$? Yes, and the proof uses no angles.</p>
+  <div class="env thm" data-name="the Cauchy–Schwarz inequality">
+    <p>For any $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$</p>
+    <div class="eq" id="eq-cs">$$|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|.$$</div>
+    <p>Equality holds if and only if one of the vectors is the other multiplied by a number.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>If $\mathbf{b} = \mathbf{0}$, both sides are zero and $\mathbf{b} = 0 \cdot \mathbf{a}$. Let $\mathbf{b} \ne \mathbf{0}$, let $\mathbf{p} = t\,\mathbf{b}$ be the projection of $\mathbf{a}$ with the coefficient <a class="eq-ref" href="#eq-proj"></a>, and $\mathbf{r} = \mathbf{a} - \mathbf{p}$. By the Pythagorean theorem</p>
+      <div class="eq nonum">$$|\mathbf{a}|^2 = |\mathbf{p}|^2 + |\mathbf{r}|^2 \ge |\mathbf{p}|^2 = t^2\,|\mathbf{b}|^2 = \frac{(\mathbf{a} \cdot \mathbf{b})^2}{|\mathbf{b}|^4}\,|\mathbf{b}|^2 = \frac{(\mathbf{a} \cdot \mathbf{b})^2}{|\mathbf{b}|^2}.$$</div>
+      <p>Multiply by $|\mathbf{b}|^2$ and take the root: $|\mathbf{a}|\,|\mathbf{b}| \ge |\mathbf{a} \cdot \mathbf{b}|$. Equality here is the same as $|\mathbf{r}| = 0$, that is, $\mathbf{a} = t\,\mathbf{b}$. Conversely, if $\mathbf{a} = t\,\mathbf{b}$, then $|\mathbf{a} \cdot \mathbf{b}| = |t|\,|\mathbf{b}|^2 = |\mathbf{a}|\,|\mathbf{b}|$. If $\mathbf{b} = s\,\mathbf{a}$ with $s \ne 0$, then $\mathbf{a} = \frac1s\,\mathbf{b}$, which is the same case; for $s = 0$ the vector $\mathbf{b}$ is zero.</p>
+      <p>The proof in one phrase: a shadow is never longer than the vector itself.</p>
+    </div>
+  </details>
+  <p>Now the definition of the angle is legitimate in any dimension.</p>
+  <div class="env def" data-name="angle in $\mathbb{R}^n$">
+    <p>The <strong>angle</strong> between nonzero vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ is the number $\theta$ in the interval $[0^\circ, 180^\circ]$ for which</p>
+    <div class="eq" id="eq-angle">$$\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{a}|\,|\mathbf{b}|}.$$</div>
+  </div>
+  <p>Such a $\theta$ exists and is unique: the fraction lies in $[-1, 1]$, and the cosine on $[0^\circ, 180^\circ]$ strictly decreases from $1$ to $-1$ and takes every value in between exactly once. For $n = 2$ and $n = 3$ it is the usual angle, as formula <a class="eq-ref" href="#eq-cos"></a> says.</p>
+  <div class="env thm" data-name="the triangle inequality">
+    <p>For any $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$</p>
+    <div class="eq" id="eq-tri">$$|\mathbf{a} + \mathbf{b}| \le |\mathbf{a}| + |\mathbf{b}|.$$</div>
+    <p>Corollary: for any points $|\mathbf{x} - \mathbf{z}| \le |\mathbf{x} - \mathbf{y}| + |\mathbf{y} - \mathbf{z}|$ — a route through an intermediate point is no shorter than the direct one.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Expand the square by property 4 and bound the middle term using inequality <a class="eq-ref" href="#eq-cs"></a>:</p>
+      <div class="eq nonum">$$|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2 \le |\mathbf{a}|^2 + 2\,|\mathbf{a}|\,|\mathbf{b}| + |\mathbf{b}|^2 = \big(|\mathbf{a}| + |\mathbf{b}|\big)^2.$$</div>
+      <p>Both sides are nonnegative, so we may take the root. The corollary follows with $\mathbf{a} = \mathbf{x} - \mathbf{y}$ and $\mathbf{b} = \mathbf{y} - \mathbf{z}$: their sum is $\mathbf{x} - \mathbf{z}$.</p>
+    </div>
+  </details>
+  <p>The panel of Figure 1 shows it: $|\mathbf{a} + \mathbf{b}| = 5$, while $|\mathbf{a}| + |\mathbf{b}| = \sqrt{10} + \sqrt5 \approx 5.398$.</p>
+</section>
+
+<section id="cosine">
+  <h2>Cosine similarity and embeddings</h2>
+  <p>In machine learning the quantity $\cos\theta$ from formula <a class="eq-ref" href="#eq-angle"></a> is called <span class="term">cosine similarity</span>. It does not change if either vector is multiplied by a positive number, so it compares directions and forgets about lengths. Let us return to the viewers and add Gleb, who watches only comedies: $\mathbf{g} = (0, 5)$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Anna $(4, 3)$ and…</th><th class="num">dot product</th><th class="num">$\cos\theta$</th><th class="num">angle</th><th class="num">distance</th></tr></thead>
+      <tbody>
+        <tr><td>Boris $(3, 4)$</td><td class="num">$24$</td><td class="num">$24/25 = 0.96$</td><td class="num">$16.26^\circ$</td><td class="num">$1.414$</td></tr>
+        <tr><td>Vera $(8, 6)$</td><td class="num">$50$</td><td class="num">$50/50 = 1$</td><td class="num">$0^\circ$</td><td class="num">$5$</td></tr>
+        <tr><td>Gleb $(0, 5)$</td><td class="num">$15$</td><td class="num">$15/25 = 0.6$</td><td class="num">$53.13^\circ$</td><td class="num">$4.472$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>By distance the order is Boris, Gleb, Vera. By angle it is Vera, Boris, Gleb. If taste matters and the number of hours does not, the second order is right. If the hours matter too (say, we are choosing a subscription plan), the first one is.</p>
+  <p>On unit vectors the dispute disappears: for $|\mathbf{a}| = |\mathbf{b}| = 1$ property 4 gives</p>
+  <div class="eq" id="eq-unit">$$|\mathbf{a} - \mathbf{b}|^2 = 2 - 2\cos\theta.$$</div>
+  <p>The larger the cosine, the smaller the distance, and both methods rank the neighbours in the same order. That is why databases that search for similar texts often normalize the vectors in advance and then compute nothing but dot products.</p>
+  <p>The vectors for words, texts and pictures are produced by a neural network; they are called <span class="term">embeddings</span>. Training is arranged so that objects close in meaning get vectors pointing in close directions. How exactly they are trained is shown in the <a href="../../trainers/embedder/index.html">“Embedder” trainer</a>. Computing the similarities takes a few lines:</p>
+  <pre><code class="language-python">import numpy as np
+
+def cos_sim(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+anna, boris, vera = np.array([4., 3.]), np.array([3., 4.]), np.array([8., 6.])
+for name, v in [("Boris", boris), ("Vera", vera)]:
+    print(name, round(np.linalg.norm(anna - v), 3), round(cos_sim(anna, v), 3))
+# Boris 1.414 0.96
+# Vera 5.0 1.0
+
+# embeddings: one row per word; the numbers are made up for the example
+E = np.array([[0.9, 0.8, 0.1],    # cat
+              [0.8, 0.9, 0.2],    # dog
+              [0.1, 0.2, 0.9]])   # car
+E = E / np.linalg.norm(E, axis=1, keepdims=True)   # unit vectors
+print(np.round(E @ E.T, 2))                        # all the cosines at once
+# [[1.   0.99 0.3 ]
+#  [0.99 1.   0.39]
+#  [0.3  0.39 1.  ]]</code></pre>
+  <p>“Cat” and “dog” point almost the same way ($0.99$), “car” points elsewhere ($0.3$ and $0.39$). The expression <code>E @ E.T</code> is matrix multiplication, which computes all pairwise dot products at once; see <a data-lesson="3.3"></a>.</p>
+  <details class="deeper">
+    <summary>Deeper: in high dimension random vectors are almost perpendicular</summary>
+    <div class="deeper-body">
+      <p>Is a cosine of $0.3$ large or small? It depends on the dimension. Take a vector $\mathbf{x} \in \mathbb{R}^n$ with a random direction, all directions being equally likely. Rotate the axes so that the second vector of the pair becomes the first basis vector $\mathbf{e}_1 = (1, 0, \ldots, 0)$; then $\cos\theta = x_1/|\mathbf{x}|$.</p>
+      <p>The cosines of the angles between $\mathbf{x}$ and all $n$ axes are tied by the identity $\frac{x_1^2 + \ldots + x_n^2}{|\mathbf{x}|^2} = 1$. The axes are equivalent, so the mean values of all $n$ terms are the same, and their sum is $1$. Hence the mean value of $\cos^2\theta$ is $\frac1n$, and the typical size of the cosine is about $\frac{1}{\sqrt n}$.</p>
+      <p>For $n = 2$ this is $0.71$, for $n = 768$ (a common embedding size) it is $0.036$. For a random pair in $\mathbb{R}^{768}$ a cosine of $0.3$ would be eight times the typical value. The directions of real embeddings are not equally likely, so the threshold “similar or not” is chosen from data, not taken from this estimate.</p>
+    </div>
+  </details>
+</section>
+
+<section id="basis">
+  <h2>Linear combinations, dependence, bases</h2>
+  <p>Given several vectors, we can stretch them and add them up. Everything obtained this way is a combination of them.</p>
+  <div class="env def" data-name="linear combination">
+    <p>A <strong>linear combination</strong> of the vectors $\mathbf{a}_1, \ldots, \mathbf{a}_k \in \mathbb{R}^n$ with coefficients $s_1, \ldots, s_k$ is the vector $s_1\mathbf{a}_1 + \ldots + s_k\mathbf{a}_k$.</p>
+  </div>
+  <p>Every vector of the plane is a combination of the arrows $\mathbf{e}_1 = (1, 0)$ and $\mathbf{e}_2 = (0, 1)$: $(4, -1) = 4\,\mathbf{e}_1 - 1\,\mathbf{e}_2$. Can they be replaced by another pair? Take $\mathbf{a} = (2, 1)$ and $\mathbf{b} = (-1, 1)$ and try to build $\mathbf{v} = (4, -1)$.</p>
+
+  <div data-widget="vec-comb">
+    <p class="figcaption">Choose $s$ and $t$ so that the dashed path $s\,\mathbf{a}$, then $t\,\mathbf{b}$ ends at the point $\mathbf{v}$; the point can be dragged. The button “Find the coefficients” shows the answer. Switch to “Dependent”: $\mathbf{b} = -\mathbf{a}$, the grid has collapsed into a line, and a $\mathbf{v}$ outside this line cannot be reached.</p>
+  </div>
+
+  <p>What is wrong with the “Dependent” pair is that the second vector adds nothing to the first. Let us give this a precise name.</p>
+  <div class="env def" data-name="linear dependence">
+    <p>The vectors $\mathbf{a}_1, \ldots, \mathbf{a}_k$ are called <strong>linearly dependent</strong> if there are coefficients $s_1, \ldots, s_k$, <em>not all zero</em>, for which $s_1\mathbf{a}_1 + \ldots + s_k\mathbf{a}_k = \mathbf{0}$. If a zero combination is possible only with all coefficients zero, the vectors are <strong>linearly independent</strong>.</p>
+  </div>
+  <p>For $k \ge 2$ dependence means that some vector is a combination of the others. If, for example, $s_1 \ne 0$, divide by it: $\mathbf{a}_1 = -\frac{s_2}{s_1}\mathbf{a}_2 - \ldots - \frac{s_k}{s_1}\mathbf{a}_k$. Conversely, $\mathbf{a}_1 = c_2\mathbf{a}_2 + \ldots + c_k\mathbf{a}_k$ gives a zero combination with the coefficient $-1$ at $\mathbf{a}_1$. For two vectors this means “they lie on one line”.</p>
+  <div class="env def" data-name="basis">
+    <p>A <strong>basis</strong> of the space $\mathbb{R}^n$ is a set of vectors through which every vector $\mathbf{v} \in \mathbb{R}^n$ is expressed as a linear combination, and in exactly one way. The coefficients of this combination are the <strong>coordinates</strong> of $\mathbf{v}$ in this basis.</p>
+  </div>
+  <div class="env thm" data-name="when two vectors form a basis of the plane">
+    <p>For vectors $\mathbf{a} = (a_1, a_2)$ and $\mathbf{b} = (b_1, b_2)$ three statements are equivalent: (a) $\mathbf{a}$ and $\mathbf{b}$ are linearly independent; (b) $D = a_1 b_2 - a_2 b_1 \ne 0$; (c) $\mathbf{a}, \mathbf{b}$ is a basis of $\mathbb{R}^2$. In that case, for $\mathbf{v} = s\,\mathbf{a} + t\,\mathbf{b}$</p>
+    <div class="eq" id="eq-st">$$s = \frac{v_1 b_2 - v_2 b_1}{D}, \qquad t = \frac{a_1 v_2 - a_2 v_1}{D}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><strong>(b) implies (c).</strong> The equality $\mathbf{v} = s\,\mathbf{a} + t\,\mathbf{b}$ is the system $s a_1 + t b_1 = v_1$, $\;s a_2 + t b_2 = v_2$. Multiply the first equation by $b_2$, the second by $b_1$ and subtract: $sD = v_1 b_2 - v_2 b_1$. Multiply the second by $a_1$, the first by $a_2$ and subtract: $tD = a_1 v_2 - a_2 v_1$. For $D \ne 0$ the coefficients can only be those in <a class="eq-ref" href="#eq-st"></a>; this is uniqueness. Substitution shows that they work:</p>
+      <div class="eq nonum">$$s a_1 + t b_1 = \frac{v_1 a_1 b_2 - v_2 a_1 b_1 + a_1 b_1 v_2 - a_2 b_1 v_1}{D} = \frac{v_1 (a_1 b_2 - a_2 b_1)}{D} = v_1,$$</div>
+      <p>and similarly $s a_2 + t b_2 = v_2$.</p>
+      <p><strong>(c) implies (a).</strong> The zero vector is the combination $0\,\mathbf{a} + 0\,\mathbf{b}$, and there is only one way to express it. So there are no other zero combinations.</p>
+      <p><strong>(a) implies (b).</strong> Suppose, on the contrary, that $D = 0$. A direct computation gives $b_2\,\mathbf{a} - a_2\,\mathbf{b} = (D, 0) = \mathbf{0}$ and $b_1\,\mathbf{a} - a_1\,\mathbf{b} = (0, -D) = \mathbf{0}$. If one of the numbers $a_1, a_2, b_1, b_2$ is nonzero, one of these combinations has a nonzero coefficient, and the vectors are dependent. If all four are zero, dependence is obvious. In both cases (a) fails.</p>
+    </div>
+  </details>
+  <p>For our pair $D = 2 \cdot 1 - 1 \cdot (-1) = 3$, and for $\mathbf{v} = (4, -1)$ we get $s = \frac{4 \cdot 1 - (-1)(-1)}{3} = 1$, $t = \frac{2 \cdot (-1) - 1 \cdot 4}{3} = -2$. Check: $(2, 1) - 2\,(-1, 1) = (4, -1)$. The same vector has coordinates $(4, -1)$ in the standard basis and $(1, -2)$ in the skewed one. The number $D$ is the determinant from <a data-lesson="3.2" data-case="gen"></a>.</p>
+  <p>In $\mathbb{R}^n$ the same is true: any $n$ linearly independent vectors form a basis, every basis has exactly $n$ vectors, and any $n + 1$ vectors are dependent. We do not prove this here; a rigorous proof following Kulikov’s textbook is in <a data-lesson="7.37" data-case="prep"></a>.</p>
+  <p>The most convenient basis consists of mutually perpendicular unit vectors $\mathbf{u}_1, \ldots, \mathbf{u}_n$; it is called <span class="term">orthonormal</span>. In it the coordinates need no system of equations. Take the dot product of $\mathbf{v} = s_1\mathbf{u}_1 + \ldots + s_n\mathbf{u}_n$ with $\mathbf{u}_i$: all terms except the $i$-th vanish, and $s_i = \mathbf{v} \cdot \mathbf{u}_i$. Each coordinate is the shadow on its own axis.</p>
+  <div class="env note">
+    <p>Linear dependence of features is a practical nuisance. If a table contains “height in metres” and “height in centimetres”, the second column is the first multiplied by $100$. Infinitely many sets of weights give the same prediction: weight can be shifted from one column to the other, as in “Dependent” in Figure 3. The weights of such a model cannot be interpreted one by one.</p>
+  </div>
+</section>
+
+<section id="line">
+  <h2>A model as a line: $\mathbf{w} \cdot \mathbf{x} + b = 0$</h2>
+  <p>A linear model multiplies each feature by its weight, adds the results and adds a bias. This is a dot product:</p>
+  <div class="eq" id="eq-model">$$\hat y = w_1 x_1 + w_2 x_2 + \ldots + w_n x_n + b = \mathbf{w} \cdot \mathbf{x} + b.$$</div>
+  <dl class="legend">
+    <dt>$\mathbf{x}$</dt><dd>the feature vector of the object</dd>
+    <dt>$\mathbf{w}$</dt><dd>the vector of weights — the parameters of the model</dd>
+    <dt>$b$</dt><dd>the bias — a number; do not confuse it with the vector $\mathbf{b}$ of the previous sections</dd>
+  </dl>
+  <p>If the model decides “yes or no”, it looks at the sign of this number. The boundary between the answers is the set of points where $\mathbf{w} \cdot \mathbf{x} + b = 0$. In the plane it is a line, in $\mathbb{R}^3$ a plane, in $\mathbb{R}^n$ a <span class="term">hyperplane</span>. How is it placed relative to the vector $\mathbf{w}$, and how far from it is a given point?</p>
+  <div class="env thm" data-name="the normal and the distance to a hyperplane">
+    <p>Let $\mathbf{w} \in \mathbb{R}^n$, $\mathbf{w} \ne \mathbf{0}$, and $H = \{\mathbf{x} : \mathbf{w} \cdot \mathbf{x} + b = 0\}$. Then:</p>
+    <ol>
+      <li>the vector $\mathbf{w}$ is perpendicular to $H$: $\mathbf{w} \cdot (\mathbf{x} - \mathbf{z}) = 0$ for any $\mathbf{x}, \mathbf{z} \in H$;</li>
+      <li>the distance from a point $\mathbf{x}_0$ to the nearest point of $H$ is</li>
+    </ol>
+    <div class="eq" id="eq-dist">$$d = \frac{|\mathbf{w} \cdot \mathbf{x}_0 + b|}{|\mathbf{w}|}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1. Subtract $\mathbf{w} \cdot \mathbf{z} + b = 0$ from $\mathbf{w} \cdot \mathbf{x} + b = 0$: what remains is $\mathbf{w} \cdot (\mathbf{x} - \mathbf{z}) = 0$.</p>
+      <p>2. Let $m = \mathbf{w} \cdot \mathbf{x}_0 + b$ and walk from $\mathbf{x}_0$ along $\mathbf{w}$ until we meet $H$: the point $\mathbf{h} = \mathbf{x}_0 - \frac{m}{|\mathbf{w}|^2}\,\mathbf{w}$ lies on $H$, because $\mathbf{w} \cdot \mathbf{h} + b = m - \frac{m}{|\mathbf{w}|^2}|\mathbf{w}|^2 = 0$. The distance to it is $|\mathbf{x}_0 - \mathbf{h}| = \frac{|m|}{|\mathbf{w}|^2}|\mathbf{w}| = \frac{|m|}{|\mathbf{w}|}$.</p>
+      <p>It remains to check that no point is closer. For any $\mathbf{z} \in H$ we have $\mathbf{w} \cdot (\mathbf{x}_0 - \mathbf{z}) = \mathbf{w} \cdot \mathbf{x}_0 + b = m$, and by the Cauchy–Schwarz inequality $|m| \le |\mathbf{w}|\,|\mathbf{x}_0 - \mathbf{z}|$. So $|\mathbf{x}_0 - \mathbf{z}| \ge \frac{|m|}{|\mathbf{w}|}$.</p>
+    </div>
+  </details>
+  <p>The sign of $\mathbf{w} \cdot \mathbf{x}_0 + b$ says which side the point is on: plus means the side where $\mathbf{w}$ points.</p>
+  <div class="env example" data-name="Anna and the model’s boundary">
+    <p>An “offer a subscription” model has weights $\mathbf{w} = (3, 4)$ and bias $b = -10$. For Anna $\mathbf{x}_0 = (4, 3)$: $\mathbf{w} \cdot \mathbf{x}_0 + b = 12 + 12 - 10 = 14 &gt; 0$, the answer is “yes”. The length $|\mathbf{w}| = 5$, the distance to the boundary is $\frac{14}{5} = 2.8$. The nearest boundary point is $(4, 3) - \frac{14}{25}(3, 4) = (2.32, 0.76)$; substitute it: $3 \cdot 2.32 + 4 \cdot 0.76 = 6.96 + 3.04 = 10$.</p>
+    <p>The number $14$ by itself says nothing without $|\mathbf{w}|$: the model with $\mathbf{w} = (1.5, 2)$ and $b = -5$ has the same boundary and gives $7$, while the distance is the same, $7 / 2.5 = 2.8$.</p>
+  </div>
+
+  <div data-widget="vec-line">
+    <p class="figcaption">The region where $\mathbf{w} \cdot \mathbf{x} + b &gt; 0$ is shaded; the orange arrow $\mathbf{w}$ is drawn from the line. Turn the line with the sliders $w_1$, $w_2$: the arrow stays perpendicular. Change $b$: the line moves parallel to itself. Set $w_1 = 1.5$, $w_2 = 2$, $b = -5$: the value is halved, while the line and the distance do not change.</p>
+  </div>
+
+  <p>A neuron does the same and then passes the number through an activation function: $\varphi(\mathbf{w} \cdot \mathbf{x} + b)$ (<a data-lesson="8.1"></a>). The dot product works here as a detector: for a fixed length of the input the value is largest when $\mathbf{x}$ points the same way as $\mathbf{w}$ — this is the Cauchy–Schwarz inequality.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Expecting a vector from the dot product">
+    <p>$(4, 3) \cdot (3, 4) = 24$ is a number. The vector of pairwise products $(12, 12)$ is a different, elementwise operation; in NumPy it is <code>a * b</code>, while the dot product is <code>a @ b</code>.</p>
+  </div>
+  <div class="env warn" data-label="Reversing the direction of the difference">
+    <p>$\mathbf{a} - \mathbf{b}$ leads from the tip of $\mathbf{b}$ to the tip of $\mathbf{a}$, not the other way round. Check: $\mathbf{b} + (\mathbf{a} - \mathbf{b}) = \mathbf{a}$ — we left $\mathbf{b}$ and arrived at $\mathbf{a}$.</p>
+  </div>
+  <div class="env warn" data-label="Adding lengths instead of vectors">
+    <p>$|\mathbf{a} + \mathbf{b}|$ equals $|\mathbf{a}| + |\mathbf{b}|$ only if the vectors point the same way or one of them is zero. For $(4, 0)$ and $(0, 3)$ the length of the sum is $5$, not $7$.</p>
+  </div>
+  <div class="env warn" data-label="Taking a large dot product for a large similarity">
+    <p>$\mathbf{a} \cdot \mathbf{b}$ also grows with length. Anna with herself: $\mathbf{a} \cdot \mathbf{a} = 25$; Anna with $(20, 1)$: $83$, although the second vector points elsewhere, $\cos\theta \approx 0.829$. To compare directions, divide by the lengths.</p>
+  </div>
+  <div class="env warn" data-label="Measuring distance in mixed units">
+    <p>Clients as “age, income”: $(25, 60\,000)$, $(65, 60\,100)$ and $(25, 61\,000)$. The distance from the first to the second is $\approx 108$, to the third $1000$: the “closer” one is a person forty years older, because the money drowned out the years. Features are first brought to one scale (<a data-lesson="1.3"></a>).</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="warm-up">
+    <p>Let $\mathbf{a} = (2, -1)$ and $\mathbf{b} = (-3, 4)$. Find $2\mathbf{a} - \mathbf{b}$, $|\mathbf{b}|$, the distance between the points $\mathbf{a}$ and $\mathbf{b}$, and $\mathbf{a} \cdot \mathbf{b}$. Is the angle between the vectors acute or obtuse?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$2\mathbf{a} - \mathbf{b} = (4, -2) - (-3, 4) = (7, -6)$. $|\mathbf{b}| = \sqrt{9 + 16} = 5$. $\mathbf{a} - \mathbf{b} = (5, -5)$, the distance is $5\sqrt2 \approx 7.071$.</p>
+      <p>$\mathbf{a} \cdot \mathbf{b} = 2 \cdot (-3) + (-1) \cdot 4 = -10 &lt; 0$, the angle is obtuse.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="a perpendicular">
+    <p>For which $k$ are the vectors $(k, 2)$ and $(3, -6)$ perpendicular? For which $k$ are they linearly dependent?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Perpendicular: $3k - 12 = 0$, $k = 4$.</p>
+      <p>Dependent: $D = k \cdot (-6) - 2 \cdot 3 = 0$, $k = -1$. Indeed, $(3, -6) = -3 \cdot (-1, 2)$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a triangle from coordinates">
+    <p>The vertices of a triangle are $A = (1, 1)$, $B = (4, 5)$, $C = (-3, 4)$. Prove that it is right-angled and isosceles, and find $BC$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\overrightarrow{AB} = (3, 4)$, $\overrightarrow{AC} = (-4, 3)$. The dot product is $-12 + 12 = 0$, so the angle $A$ is right. $|\overrightarrow{AB}| = |\overrightarrow{AC}| = 5$, so the legs are equal.</p>
+      <p>$\overrightarrow{BC} = (-7, -1)$, $BC = \sqrt{49 + 1} = 5\sqrt2 \approx 7.071$, as the Pythagorean theorem requires: $\sqrt{25 + 25}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="split into two parts">
+    <p>Write $\mathbf{a} = (5, 5)$ as the sum of a vector along $\mathbf{b} = (3, 4)$ and a vector perpendicular to $\mathbf{b}$. What is the distance from the point $(5, 5)$ to the line through the origin along $\mathbf{b}$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$t = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}} = \frac{35}{25} = 1.4$. The projection is $\mathbf{p} = 1.4 \cdot (3, 4) = (4.2, 5.6)$, the remainder is $\mathbf{r} = (0.8, -0.6)$. Check: $\mathbf{r} \cdot \mathbf{b} = 2.4 - 2.4 = 0$.</p>
+      <p>The projection is the nearest point of the line, so the distance is $|\mathbf{r}| = \sqrt{0.64 + 0.36} = 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the margin of a classifier">
+    <p>A model in $\mathbb{R}^3$: $\mathbf{w} = (2, -1, 2)$, $b = -3$. Find its value on the object $\mathbf{x}_0 = (3, 1, 2)$, the distance from the object to the decision boundary and the nearest boundary point. How should $\mathbf{w}$ and $b$ be changed so that the boundary stays the same and the value of the model is directly the signed distance?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\mathbf{w} \cdot \mathbf{x}_0 + b = 6 - 1 + 4 - 3 = 6$; $|\mathbf{w}| = \sqrt{4 + 1 + 4} = 3$; the distance is $\frac63 = 2$.</p>
+      <p>The nearest point: $\mathbf{x}_0 - \frac{6}{9}\,\mathbf{w} = \left(3 - \frac43,\; 1 + \frac23,\; 2 - \frac43\right) = \left(\frac53,\; \frac53,\; \frac23\right)$. Check: $\frac{10}{3} - \frac53 + \frac43 - 3 = 0$.</p>
+      <p>Divide $\mathbf{w}$ and $b$ by $|\mathbf{w}| = 3$: $\mathbf{w}' = \left(\frac23, -\frac13, \frac23\right)$, $b' = -1$. The points where the value is zero are the same, and $|\mathbf{w}'| = 1$, so the denominator in the distance formula disappears.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the centre of a cluster">
+    <p>The k-means algorithm replaces a group of points $\mathbf{x}_1, \ldots, \mathbf{x}_m \in \mathbb{R}^n$ with one centre $\mathbf{c}$ so that the sum $S(\mathbf{c}) = \sum_{i=1}^{m} |\mathbf{x}_i - \mathbf{c}|^2$ is as small as possible. Prove that the best centre is the mean $\bar{\mathbf{x}} = \frac1m\sum \mathbf{x}_i$. Check it on the points $(0, 0)$, $(4, 0)$, $(2, 3)$ by comparing $S(\bar{\mathbf{x}})$ and $S(\mathbf{0})$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Write $\mathbf{x}_i - \mathbf{c} = (\mathbf{x}_i - \bar{\mathbf{x}}) + (\bar{\mathbf{x}} - \mathbf{c})$ and expand the square by property 4:</p>
+      <div class="eq nonum">$$S(\mathbf{c}) = \sum_{i=1}^{m} |\mathbf{x}_i - \bar{\mathbf{x}}|^2 + 2\,(\bar{\mathbf{x}} - \mathbf{c}) \cdot \sum_{i=1}^{m} (\mathbf{x}_i - \bar{\mathbf{x}}) + m\,|\bar{\mathbf{x}} - \mathbf{c}|^2.$$</div>
+      <p>The sum of the deviations from the mean is $\sum (\mathbf{x}_i - \bar{\mathbf{x}}) = m\bar{\mathbf{x}} - m\bar{\mathbf{x}} = \mathbf{0}$, so the middle term vanishes. What remains is $S(\mathbf{c}) = S(\bar{\mathbf{x}}) + m\,|\bar{\mathbf{x}} - \mathbf{c}|^2 \ge S(\bar{\mathbf{x}})$, with equality only for $\mathbf{c} = \bar{\mathbf{x}}$.</p>
+      <p>Numbers: $\bar{\mathbf{x}} = (2, 1)$, $S(\bar{\mathbf{x}}) = 5 + 5 + 4 = 14$, $S(\mathbf{0}) = 0 + 16 + 13 = 29$. The formula gives the same: $14 + 3 \cdot |(2, 1)|^2 = 14 + 15 = 29$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A vector is a list of numbers, a point and an arrow at once. Vectors are added and multiplied by a number coordinate by coordinate; $\mathbf{a} - \mathbf{b}$ leads from the tip of $\mathbf{b}$ to the tip of $\mathbf{a}$.</li>
+      <li>The length is $|\mathbf{a}| = \sqrt{\mathbf{a} \cdot \mathbf{a}}$, the distance is $|\mathbf{a} - \mathbf{b}|$, and $|\mathbf{a} - \mathbf{b}|^2 = |\mathbf{a}|^2 - 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2$.</li>
+      <li>The dot product $\sum a_i b_i = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$: zero means perpendicular, the sign says whether the angle is acute or obtuse.</li>
+      <li>The projection $\frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\,\mathbf{b}$ is the point of the line nearest to $\mathbf{a}$; this gives $|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|$ and the triangle inequality.</li>
+      <li>Cosine similarity compares directions, distance compares lengths too; on unit vectors the order of neighbours is the same.</li>
+      <li>Two vectors form a basis of the plane exactly when $a_1 b_2 - a_2 b_1 \ne 0$: every vector is built from them in a unique way.</li>
+      <li>The boundary of a linear model $\mathbf{w} \cdot \mathbf{x} + b = 0$ is perpendicular to $\mathbf{w}$, and the distance to it is $\frac{|\mathbf{w} \cdot \mathbf{x}_0 + b|}{|\mathbf{w}|}$.</li>
+    </ul>
+  </div>
+  <p>Vectors have learned to add up and to be compared. Next they will all move at once: <a data-lesson="3.2"></a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is $(1, -2, 3) \\cdot (4, 1, 0)$?", "options": ["$(4, -2, 0)$", "$2$", "$6$", "$7$"], "answer": 1, "explain": "$1 \\cdot 4 + (-2) \\cdot 1 + 3 \\cdot 0 = 2$. The tuple $(4, -2, 0)$ is the elementwise product: it still has to be summed."},
+  {"q": "Where does the vector $\\mathbf{a} - \\mathbf{b}$ lead if the arrows $\\mathbf{a}$ and $\\mathbf{b}$ start at one point?", "options": ["From the tip of $\\mathbf{a}$ to the tip of $\\mathbf{b}$", "Along the diagonal of the parallelogram from the common start", "From the tip of $\\mathbf{b}$ to the tip of $\\mathbf{a}$", "Perpendicular to both vectors"], "answer": 2, "explain": "$\\mathbf{b} + (\\mathbf{a} - \\mathbf{b}) = \\mathbf{a}$: we leave the tip of $\\mathbf{b}$ and arrive at the tip of $\\mathbf{a}$. The diagonal from the common start is the sum."},
+  {"q": "It is known that $|\\mathbf{a}| = 2$, $|\\mathbf{b}| = 5$. Which value of $\\mathbf{a} \\cdot \\mathbf{b}$ is impossible?", "options": ["$12$", "$-10$", "$0$", "$7$"], "answer": 0, "explain": "By the Cauchy–Schwarz inequality $|\\mathbf{a} \\cdot \\mathbf{b}| \\le 2 \\cdot 5 = 10$. The value $-10$ is attained by vectors pointing in opposite directions."},
+  {"q": "The vector $\\mathbf{b}$ was multiplied by $3$. How did the cosine similarity of $\\mathbf{a}$ and $\\mathbf{b}$ change?", "options": ["It grew $3$ times", "It grew $9$ times", "It decreased $3$ times", "It did not change"], "answer": 3, "explain": "Both the numerator $\\mathbf{a} \\cdot \\mathbf{b}$ and the length $|\\mathbf{b}|$ in the denominator grew $3$ times. The direction is the same, and so is the angle."},
+  {"q": "Which of these points on the line of the vector $\\mathbf{b} = (1, 1)$ is closest to $\\mathbf{a} = (3, 1)$?", "options": ["$(3, 3)$", "$(2, 2)$", "$(1, 1)$", "$(4, 4)$"], "answer": 1, "explain": "$t = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\mathbf{b} \\cdot \\mathbf{b}} = \\frac{4}{2} = 2$, the projection is $(2, 2)$. The answer $(4, 4)$ appears if you forget to divide by $\\mathbf{b} \\cdot \\mathbf{b}$."},
+  {"q": "Which pair of vectors is a basis of the plane?", "options": ["$(1, 2)$ and $(2, 4)$", "$(0, 0)$ and $(1, 5)$", "$(3, -1)$ and $(-3, 1)$", "$(1, 1)$ and $(1, 2)$"], "answer": 3, "explain": "$D = 1 \\cdot 2 - 1 \\cdot 1 = 1 \\ne 0$. In the other pairs $D = 0$: one vector is the other multiplied by a number."},
+  {"q": "A model has $\\mathbf{w} = (6, 8)$, $b = -20$. What is the distance from the point $(4, 3)$ to the decision boundary?", "options": ["$2.8$", "$28$", "$5$", "$0.28$"], "answer": 0, "explain": "$\\mathbf{w} \\cdot \\mathbf{x} + b = 24 + 24 - 20 = 28$, $|\\mathbf{w}| = 10$, the distance is $2.8$. This is the model from the lesson with $\\mathbf{w}$ and $b$ doubled: the boundary is the same."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

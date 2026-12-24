@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en" data-lesson="5.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.4 Likelihood — Math, bone by bone</title>
+  <meta name="description" content="Likelihood bone by bone: how it differs from probability, maximum likelihood for a coin and for the normal distribution, deriving MSE, MAE, log-loss and cross-entropy, the Kullback–Leibler divergence, MAP and L2 regularization.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">In machine learning, regression is trained on the mean squared error and classification on log-loss. Why exactly these? One could take the absolute error, the fourth power or the share of wrong answers. It turns out that a loss function does not have to be invented: it follows from an assumption about how the data came about.</p>
+  <p>The link between the assumption and the loss is likelihood. The idea fits in one sentence: <strong>choose the parameters under which the data you saw are most probable</strong>. By the end of the lesson you will derive MSE, MAE, log-loss and cross-entropy from it, and $L_2$ regularization will turn out to be a consequence of one more assumption about the weights.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuition: which coin did it</h2>
+  <p>A box holds coins of two kinds. A fair coin lands heads with probability $0.5$, a bent one with probability $0.7$. Someone took a coin, tossed it $10$ times and wrote down: H H T H H H T H T H. Seven heads, three tails. Which coin was it?</p>
+  <p>Let us compute how probable exactly this record is for each coin. The tosses are independent, so the probabilities multiply:</p>
+  <ul>
+    <li>fair: $0.5^{7} \cdot 0.5^{3} = 0.5^{10} \approx 0.000977$;</li>
+    <li>bent: $0.7^{7} \cdot 0.3^{3} \approx 0.002224$.</li>
+  </ul>
+  <p>Both numbers are tiny, and that is normal: any particular record of ten tosses is improbable. What matters is the comparison. The bent coin explains the record $2.28$ times better.</p>
+  <div class="env intuition">
+    <p>A detective does not ask whether the probability of this very set of clues is large. The question is under which version of events this set of clues is least surprising. The data are already there and do not change; the versions do.</p>
+  </div>
+  <p>Now let the probability of heads $p$ be anything from $0$ to $1$. For each $p$ the record has its own probability $p^7(1-p)^3$. It remains to find the $p$ that makes it largest.</p>
+</section>
+
+<section id="definition">
+  <h2>Definition</h2>
+  <div class="env def" data-name="likelihood">
+    <p>Let a model with parameter $\theta$ assign to a data set $D = (x_1, \ldots, x_n)$ the probability $P(D \mid \theta)$ or, if the variables are continuous, the joint density $f(D \mid \theta)$. The <strong>likelihood</strong> of the parameter is this same quantity when the data are fixed and the parameter varies:</p>
+    <div class="eq" id="eq-lik">$$\mathcal L(\theta) = P(D \mid \theta) \qquad \text{or} \qquad \mathcal L(\theta) = f(D \mid \theta).$$</div>
+    <p>If the observations are independent and identically distributed, then $\mathcal L(\theta) = \prod_{i=1}^{n} f(x_i \mid \theta).$</p>
+  </div>
+  <dl class="legend">
+    <dt>$D$</dt><dd>what has already been observed; a constant in this formula</dd>
+    <dt>$\theta$</dt><dd>one or several parameters: $p$ for a coin, the pair $(\mu, \sigma)$ for the normal distribution, the weights of a neural network</dd>
+    <dt>$f(x \mid \theta)$</dt><dd>the probability or density of the value $x$ in the model with parameter $\theta$</dd>
+  </dl>
+  <div class="env def" data-name="maximum likelihood estimate">
+    <p>The <strong>maximum likelihood estimate</strong> (MLE) is the value $\hat\theta$ at which the likelihood attains its largest value: $\mathcal L(\hat\theta) \ge \mathcal L(\theta)$ for all admissible $\theta$.</p>
+  </div>
+  <p>Such an estimate may not exist (the largest value is not attained), and it may not be unique. We will meet both cases.</p>
+</section>
+
+<section id="not-probability">
+  <h2>Likelihood is not the probability of a parameter</h2>
+  <p>There is one formula, but it can be read in two directions. Take the probability of getting $k$ heads in $n$ tosses: $C_n^k\,p^k(1-p)^{n-k}$, where $C_n^k$ is the number of ways to place $k$ heads among $n$ positions.</p>
+  <ul>
+    <li>Fix $p$ and vary $k$. This is a probability distribution: the sum over all outcomes $k = 0, 1, \ldots, n$ equals $1$.</li>
+    <li>Fix $k$ and vary $p$. This is the likelihood. It does not have to add up to one: the area under the curve is $\int_0^1 C_n^k\,p^k(1-p)^{n-k}\,dp = \frac{1}{n+1}$, for $n = 10$ only $\frac{1}{11}$ (proved by integration by parts).</li>
+  </ul>
+
+  <div data-widget="like-coin">
+    <p class="figcaption">The switch “$p$ varies / $k$ varies” shows one and the same formula along two axes. The orange value is the same in both views: it is one number. The green point is the maximum of the likelihood. Increase $n$ keeping the share of heads: the peak gets narrower, that is, the data tell the parameters apart more and more confidently.</p>
+  </div>
+
+  <p>So the phrase “the probability that $p = 0.7$ is $0.0022$” is wrong. The correct one is: “for $p = 0.7$ the probability of the observed record is $0.0022$”. To speak of probabilities of the parameter one also has to know which parameters were probable before the experiment. That is Bayes’ formula from <a data-lesson="5.1" data-case="gen"></a>, and we will return to it in the <a href="#map">section on MAP</a>.</p>
+  <div class="env note">
+    <p>For the record of tosses in order the likelihood is $p^7(1-p)^3$, and if only the number of heads is known, it is $C_{10}^{7}\,p^7(1-p)^3 = 120\,p^7(1-p)^3$. The factor $120$ does not depend on $p$: it changes neither the position of the maximum nor the ratio of likelihoods. So factors without the parameter can be dropped.</p>
+  </div>
+</section>
+
+<section id="coin">
+  <h2>The coin: the maximum and the logarithm</h2>
+  <p>Looking for the maximum of a product is awkward, so one takes the logarithm. It is strictly increasing, so a larger likelihood has a larger logarithm and the point of maximum does not move, while the product turns into a sum:</p>
+  <div class="eq" id="eq-ll">$$\ell(\theta) = \ln \mathcal L(\theta) = \sum_{i=1}^{n} \ln f(x_i \mid \theta).$$</div>
+  <p>The function $\ell$ is called the <span class="term">log-likelihood</span>. Where $\mathcal L(\theta) = 0$, we set $\ell(\theta) = -\infty$.</p>
+  <div class="env thm" data-name="estimate of a success probability">
+    <p>Suppose $n \ge 1$ independent trials with success probability $p \in [0, 1]$ produced $k$ successes. Then the likelihood $\mathcal L(p) = p^k(1-p)^{n-k}$ has a unique maximum</p>
+    <div class="eq" id="eq-phat">$$\hat p = \frac{k}{n}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $0 &lt; k &lt; n$. Then $\mathcal L(0) = \mathcal L(1) = 0$, while inside the interval $\mathcal L &gt; 0$ and we may take the logarithm: $\ell(p) = k\ln p + (n-k)\ln(1-p)$. Its derivative</p>
+      <div class="eq nonum">$$\ell'(p) = \frac{k}{p} - \frac{n-k}{1-p} = \frac{k - np}{p(1-p)}$$</div>
+      <p>is positive for $p &lt; k/n$ and negative for $p &gt; k/n$. Hence $\ell$ first increases, then decreases, and $p = k/n$ is the only point of maximum.</p>
+      <p>The extreme cases. For $k = n$ the function $\mathcal L(p) = p^n$ increases on $[0, 1]$, the maximum is at $p = 1 = k/n$. For $k = 0$ the function $(1-p)^n$ decreases, the maximum is at $p = 0 = k/n$.</p>
+    </div>
+  </details>
+  <p>For our record $\hat p = 7/10$. The answer agrees with common sense: it is the share of heads. The value of the method is that it also works where there is no such hint.</p>
+  <h3>Why the computer needs the logarithm</h3>
+  <p>There is a second reason. Suppose a model gave each of $1000$ objects the probability $0.4$. Their product $0.4^{1000} \approx 10^{-398}$ is below the smallest positive double-precision number, and the computer stores zero. The sum of logarithms $1000 \ln 0.4 \approx -916.29$ is an ordinary number. How to compute such sums without losses is explained in <a data-lesson="1.4" data-case="prep"></a>.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: the recipe</h2>
+  <p>All derivations below go the same way; only the first step changes.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Assume how the data arise</summary>
+      <div class="bone-body">
+        <p>Name the distribution of one observation and its parameters. The coin: heads with probability $p$. This is a substantive assumption, and it can be a poor one. The method will find the best parameter inside the chosen model but will not say that the model is bad.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Write down the likelihood</summary>
+      <div class="bone-body">
+        <p>Multiply the probabilities or densities of the observations. This is where independence is used.</p>
+        <details class="bone">
+          <summary>What if the observations are dependent</summary>
+          <div class="bone-body"><p>Then the product is wrong and the joint probability is needed. For a sequence it is expanded by the multiplication rule: $P(x_1)\,P(x_2 \mid x_1)\,P(x_3 \mid x_1, x_2)\cdots$ This is exactly how the likelihood of a text is written in language models.</p></div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Take the logarithm and change the sign</summary>
+      <div class="bone-body">
+        <p>The maximum of $\ell$ is the minimum of $-\ell$. The quantity $-\frac1n \ell(\theta)$, the mean negative log-likelihood (NLL), is what is called the loss function.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Drop what does not depend on the parameter</summary>
+      <div class="bone-body">
+        <p>Constant terms and positive factors do not change the point of minimum. After this step the formulas usually become familiar.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Find the minimum</summary>
+      <div class="bone-body">
+        <p>Either set the derivative to zero and check that this is indeed the largest value of the likelihood, or, if the equation cannot be solved, run gradient descent.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="normal">
+  <h2>The normal distribution: mean and spread</h2>
+  <p>Back to the coffee packs of <a data-lesson="5.3" data-case="gen"></a>. Five were weighed: $246$, $249$, $250$, $253$, $257$ g. We take the weights to be independent and distributed as $\mathcal N(\mu, \sigma^2)$, both parameters unknown. Which bell explains the data best?</p>
+  <div class="env thm" data-name="estimates for the normal distribution">
+    <p>Let $x_1, \ldots, x_n$ be independent observations from $\mathcal N(\mu, \sigma^2)$, not all equal. Then the likelihood has a unique maximum over $\mu$ and $\sigma &gt; 0$:</p>
+    <div class="eq" id="eq-normal">$$\hat\mu = \bar x = \frac1n\sum_{i=1}^n x_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n (x_i - \bar x)^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The logarithm of the $\mathcal N(\mu, \sigma^2)$ density at $x_i$ is $-\ln(\sigma\sqrt{2\pi}) - \frac{(x_i-\mu)^2}{2\sigma^2}$, so</p>
+      <div class="eq" id="eq-nll-normal">$$\ell(\mu, \sigma) = -n\ln\!\big(\sigma\sqrt{2\pi}\big) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2.$$</div>
+      <p><strong>Over $\mu$.</strong> For any $\sigma$ the largest value is where the sum of squares is smallest. Write $S = \sum (x_i - \bar x)^2$. Since $\sum(x_i - \bar x) = 0$, we have $\sum(x_i - \mu)^2 = S + n(\bar x - \mu)^2$. This expression is smallest at $\mu = \bar x$ and only there.</p>
+      <p><strong>Over $\sigma$.</strong> Substitute $\mu = \bar x$: what remains is $g(\sigma) = -n\ln\sigma - \frac{S}{2\sigma^2} + \text{const}$. Its derivative $g'(\sigma) = -\frac{n}{\sigma} + \frac{S}{\sigma^3} = \frac{S - n\sigma^2}{\sigma^3}$ is positive for $\sigma^2 &lt; S/n$ and negative for $\sigma^2 &gt; S/n$. The observations are not all equal, so $S &gt; 0$, and the maximum is attained at $\sigma^2 = S/n$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="five packs">
+    <p>$\hat\mu = 1255/5 = 251$. The deviations are $-5, -2, -1, 2, 6$, the sum of squares $25 + 4 + 1 + 4 + 36 = 70$. So $\hat\sigma^2 = 70/5 = 14$ and $\hat\sigma \approx 3.74$ g.</p>
+    <p>The largest value is $\ell(251, 3.74) \approx -13.692$. For comparison, the bell with the true $\mu = 250$, $\sigma = 4$ gives $-13.870$. The estimate always fits its own sample no worse than the true parameters: that is what being a maximum means.</p>
+  </div>
+
+  <div data-widget="fit-normal">
+    <p class="figcaption">The height of each blue stick is the density at a measurement; the likelihood is the product of the five heights. Move $\mu$ and $\sigma$ and watch $\ell(\mu, \sigma)$. A bell that is too wide is low everywhere, one that is too narrow does not reach the outer points. The view “Map of $\ell(\mu, \sigma)$” shows level lines: the orange point is your parameters, the green one is the maximum.</p>
+  </div>
+
+  <h3>The variance estimate is biased</h3>
+  <p>In <a data-lesson="5.2" data-case="prep"></a> the unbiased estimate of the variance divided the same sum by $n - 1$, and here we have $n$. It was also proved there that $\mathbb{E}\big[\sum (X_i - \bar X)^2\big] = (n-1)\sigma^2$. Hence</p>
+  <div class="eq" id="eq-bias">$$\mathbb{E}\big[\hat\sigma^2\big] = \frac{n-1}{n}\,\sigma^2 &lt; \sigma^2.$$</div>
+  <p>Maximum likelihood underestimates the variance on average: the centre $\bar x$ is fitted to the same points, and the deviations from it are smaller than from the true $\mu$. For $n = 5$ a fifth is lost (for our packs $14$ against $70/4 = 17.5$), for $n = 1000$ a thousandth. Maximum likelihood does not promise unbiasedness. But as $n$ grows, and under the usual smoothness conditions on the model, the estimate converges to the true parameter.</p>
+</section>
+
+<section id="regression">
+  <h2>Where MSE and MAE come from</h2>
+  <p>Now each object has a feature $x_i$ and an answer $y_i$, and the model predicts $\hat y_i = wx_i + b$. Assume that the answer is the prediction plus noise: $y_i = wx_i + b + \varepsilon_i$. Everything is decided by which noise we chose.</p>
+  <div class="env thm" data-name="the noise determines the loss">
+    <p>Let $y_i = \hat y_i + \varepsilon_i$, where the noises $\varepsilon_i$ are independent and the scale of the noise is the same for all objects.</p>
+    <ol>
+      <li>If $\varepsilon_i \sim \mathcal N(0, \sigma^2)$, then for any $\sigma &gt; 0$ the maximum of the likelihood over $w$ and $b$ is attained where the MSE $\frac1n\sum(y_i - \hat y_i)^2$ is smallest.</li>
+      <li>If $\varepsilon_i$ has the Laplace distribution with density $\frac{1}{2c}e^{-|\varepsilon|/c}$, then for any $c &gt; 0$ it is attained where the MAE $\frac1n\sum|y_i - \hat y_i|$ is smallest.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Given $x_i$, the density of the answer $y_i$ is the density of the noise at $y_i - \hat y_i$. Take the logarithm of the product and change the sign:</p>
+      <div class="eq" id="eq-mse">$$-\ell(w, b) = n\ln\!\big(\sigma\sqrt{2\pi}\big) + \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \hat y_i)^2,$$</div>
+      <div class="eq" id="eq-mae">$$-\ell(w, b) = n\ln(2c) + \frac1c\sum_{i=1}^n |y_i - \hat y_i|.$$</div>
+      <p>The first terms do not depend on $w$ and $b$, and the factors $\frac{1}{2\sigma^2}$ and $\frac1c$ are positive. So the points of minimum of $-\ell$ coincide with those of the sum of squares in the first case and of the sum of absolute values in the second.</p>
+    </div>
+  </details>
+  <p>The proof says nothing about the model being linear: $\hat y_i$ may just as well come from a neural network. The exponent of the normal bell contains a square, and that is why the loss is quadratic. The logarithm removes the exponential.</p>
+  <h3>How the two answers differ</h3>
+  <p>The Laplace distribution has a thicker tail: far deviations surprise it less than they surprise the normal one. So MAE is calmer about outliers. This is already visible in the simplest model, a single number $m$ for all answers. The minimum of the sum of squares gives the mean (proved above), while the sum of absolute values leads to the median.</p>
+  <details class="deeper">
+    <summary>Why the sum of absolute values leads to the median</summary>
+    <div class="deeper-body">
+      <p>Let $F(m) = \sum |y_i - m|$. This function is continuous and linear between neighbouring $y_i$. If $m$ does not coincide with any answer, the slope of $F$ is the number of answers to the left of $m$ minus the number of answers to the right of $m$: a term with $y_i &lt; m$ grows with slope $1$, one with $y_i &gt; m$ falls with slope $-1$.</p>
+      <p>While fewer than half of the answers are to the left of $m$, $F$ decreases; as soon as more than half are to the left, it increases. For odd $n$ and distinct answers the minimum is exactly at the middle answer in order. For even $n$ the slope between the two middle answers is zero, and every point between them is a minimum: the maximum of the likelihood is not unique.</p>
+      <p>For the five packs the mean is $251$ and the median $250$. If the last weight $257$ is mistyped as $357$, the mean becomes $271$, while the median stays $250$.</p>
+    </div>
+  </details>
+
+  <div data-widget="noise-fit">
+    <p class="figcaption">Six objects and two lines: the blue one minimizes the sum of squares (normal noise), the orange one the sum of absolute values (Laplace noise). Press “Make an outlier” or drag a point with the mouse; on the keyboard a point moves with the arrow keys. The slope of the blue line changes from $1.13$ to $2.56$, while the orange one remains the line $y = x + 0.5$.</p>
+  </div>
+  <p>It does not follow that MAE is better. If the noise really is normal, the square uses the data more precisely. MSE is also minimized without believing in normality: then the model learns to predict the mean answer for a given $x$. The theorem is about something else: which assumption about the noise corresponds to each choice.</p>
+</section>
+
+<section id="classification">
+  <h2>Where log-loss comes from</h2>
+  <p>The answer $y_i$ is $0$ or $1$. The model outputs the probability of class $1$: first the number $z_i = wx_i + b$, then the sigmoid $p_i = \sigma(z_i) = \frac{1}{1 + e^{-z_i}}$ (<a data-lesson="2.3"></a>). Here $\sigma$ is the sigmoid, not the standard deviation. Each object is a toss of its own coin, which lands heads with probability $p_i$.</p>
+  <p>The probability of the observed answer is $p_i$ if $y_i = 1$ and $1 - p_i$ if $y_i = 0$. Both lines are written by one formula: $p_i^{y_i}(1 - p_i)^{1 - y_i}$. Take the mean negative logarithm:</p>
+  <div class="eq" id="eq-logloss">$$L(w, b) = -\frac1n\sum_{i=1}^n \big[\,y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\,\big].$$</div>
+  <p>This is <span class="term">log-loss</span>, also called binary cross-entropy. It punishes confident mistakes: if the model gave the correct answer the probability $0.9$, the loss is $0.105$; if $0.5$, it is $0.693$; if $0.01$, it is $4.605$.</p>
+  <div class="env thm" data-name="gradient of the log-loss of logistic regression">
+    <p>For the model $p_i = \sigma(wx_i + b)$</p>
+    <div class="eq" id="eq-grad">$$\frac{\partial L}{\partial w} = \frac1n\sum_{i=1}^n (p_i - y_i)\,x_i, \qquad \frac{\partial L}{\partial b} = \frac1n\sum_{i=1}^n (p_i - y_i).$$</div>
+    <p>The function $L(w, b)$ is convex, so every point where the gradient is zero is its global minimum.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Write the loss of one object through $z$. Since $\ln p = \ln\frac{e^z}{1 + e^z} = z - \ln(1 + e^z)$ and $\ln(1 - p) = -\ln(1 + e^z)$, we get</p>
+      <div class="eq nonum">$$-y\ln p - (1 - y)\ln(1 - p) = \ln(1 + e^z) - yz.$$</div>
+      <p>The derivative with respect to $z$ is $\frac{e^z}{1 + e^z} - y = \sigma(z) - y = p - y$. By the chain rule multiply by $\frac{\partial z}{\partial w} = x$ and $\frac{\partial z}{\partial b} = 1$ and average over the objects.</p>
+      <p>Convexity. The second derivative of $\ln(1 + e^z) - yz$ in $z$ is $\sigma(z)(1 - \sigma(z)) &gt; 0$, so the loss of one object is convex in $z$. The quantity $z = wx + b$ is linear in $(w, b)$, a convex function of a linear one is convex, and a sum of convex functions is convex. More on this in <a data-lesson="6.2" data-case="prep"></a>.</p>
+    </div>
+  </details>
+  <p>The gradient has a simple structure: “prediction minus answer” times the feature. For MSE with a linear model the gradient in $w$ is $\frac2n\sum(\hat y_i - y_i)x_i$, which has the same form. This is no accident: in both cases the loss is a negative log-likelihood, and the output of the model is matched to the distribution of the answer.</p>
+
+  <div data-widget="logit-fit">
+    <p class="figcaption">The stick at each object is the probability the model gave to the correct answer: for the blue class $1$ it runs from below up to the curve, for the orange class $0$ from above down to the curve. Move $w$ and $b$ yourself or press “Descent step” ($\eta = 1$). Then choose “Separable” and press “100 steps” several times: the weight does not stop. Turn on the $L_2$ penalty and repeat. With the penalty on, $\partial L/\partial w$ is shown together with the derivative of the penalty, and the log-loss without it.</p>
+  </div>
+  <p>The equation “gradient equals zero” has no closed-form solution here, so the minimum is found numerically. The same eight objects in code:</p>
+  <pre><code class="language-python">import numpy as np
+x = np.array([-3, -2, -1.5, -0.5, 0.5, 1, 2, 3])
+y = np.array([0, 0, 1, 0, 0, 1, 1, 1])
+w, b = 0.0, 0.0
+for step in range(200):
+    p = 1 / (1 + np.exp(-(w * x + b)))
+    w -= np.mean((p - y) * x)          # η = 1
+    b -= np.mean(p - y)
+z = w * x + b
+loss = np.mean(np.logaddexp(0, z) - y * z)
+print(round(float(w), 4), round(float(b), 4), round(float(loss), 4))
+# 0.8775 0.067 0.4738</code></pre>
+  <h3>Several classes</h3>
+  <p>Let there be $K$ classes and let the model output numbers $z_1, \ldots, z_K$. Softmax turns them into probabilities $p_k = \frac{e^{z_k}}{e^{z_1} + \ldots + e^{z_K}}$. The likelihood of one object with the correct class $c$ is $p_c$, and the loss is $-\ln p_c$. If the answer is written as a vector $\mathbf{y}$ with $1$ in position $c$ and zeros elsewhere, then $-\ln p_c = -\sum_k y_k \ln p_k$. This is cross-entropy. For example, for $\mathbf{z} = (2, 1, 0)$ the probabilities are approximately $(0.665, 0.245, 0.090)$, and if the first class is correct, the loss is $-\ln 0.665 \approx 0.408$. The gradient is again $\mathbf{p} - \mathbf{y}$; it is derived in <a data-lesson="8.3" data-case="prep"></a>.</p>
+</section>
+
+<section id="kl">
+  <h2>The same minimum from another side: cross-entropy and KL</h2>
+  <p>What does the negative log-likelihood actually measure? Let $p$ be the true distribution over finitely many outcomes and $q$ the one the model offers, with $q_i &gt; 0$ wherever $p_i &gt; 0$. Terms with $p_i = 0$ are counted as zero.</p>
+  <div class="env def" data-name="entropy, cross-entropy, Kullback–Leibler divergence">
+    <div class="eq" id="eq-kl">$$\begin{gathered} H(p) = -\sum_i p_i \ln p_i, \qquad H(p, q) = -\sum_i p_i \ln q_i, \\[6pt] \mathrm{KL}(p \,\|\, q) = \sum_i p_i \ln\frac{p_i}{q_i} = H(p, q) - H(p). \end{gathered}$$</div>
+  </div>
+  <p>The quantity $-\ln q_i$ can be read as the model’s surprise at outcome $i$: the smaller the probability it gave, the greater the surprise. Then $H(p, q)$ is the mean surprise when outcomes come from $p$, and $H(p)$ is the mean surprise of someone who knows $p$ exactly. KL is the price of a wrong model.</p>
+  <div class="env thm" data-name="Gibbs’ inequality">
+    <p>$\mathrm{KL}(p \,\|\, q) \ge 0$, with equality only for $q = p$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>For all $t &gt; 0$ we have $\ln t \le t - 1$, with equality only at $t = 1$: the function $t - 1 - \ln t$ has derivative $1 - \frac1t$, decreases up to $t = 1$, then increases, and its minimum is zero. Substitute $t = q_i/p_i$ and add over all $i$ with $p_i &gt; 0$:</p>
+      <div class="eq nonum">$$-\mathrm{KL}(p \,\|\, q) = \sum_{p_i &gt; 0} p_i \ln\frac{q_i}{p_i} \le \sum_{p_i &gt; 0} p_i\left(\frac{q_i}{p_i} - 1\right) = \sum_{p_i &gt; 0} q_i - 1 \le 0.$$</div>
+      <p>If there is equality throughout, then $q_i = p_i$ for all $i$ with $p_i &gt; 0$. These $q_i$ then add up to $1$, and the remaining $q_i$ are zero, just like $p_i$. Hence $q = p$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="two models of the weather">
+    <p>Let $p = (0.7, 0.2, 0.1)$ be the shares of sunny, cloudy and rainy days, while the model says $q = (0.5, 0.3, 0.2)$. Then $H(p) \approx 0.8018$, $H(p, q) \approx 0.8869$ and $\mathrm{KL}(p \,\|\, q) \approx 0.0851$. In the other direction $\mathrm{KL}(q \,\|\, p) \approx 0.0920$: KL is not symmetric, so it is not a distance.</p>
+  </div>
+  <p>Now connect this with likelihood. Let $\hat p$ be the shares of outcomes in the sample: outcome $j$ occurred $n_j$ times, $\hat p_j = n_j/n$. Group equal terms:</p>
+  <div class="eq" id="eq-nll-kl">$$\begin{gathered} -\frac1n\,\ell(\theta) = -\sum_j \hat p_j \ln q_j(\theta) = H\big(\hat p, q(\theta)\big), \\[6pt] H\big(\hat p, q(\theta)\big) = H(\hat p) + \mathrm{KL}\big(\hat p \,\|\, q(\theta)\big). \end{gathered}$$</div>
+  <p>The entropy of the data $H(\hat p)$ does not depend on the parameters. So three problems are one and the same: maximize the likelihood, minimize the cross-entropy with the data, minimize the KL from the data to the model. For the coin, where $\hat p = (0.7, 0.3)$, the best mean negative logarithm is $H(\hat p) \approx 0.6109$. For the fair coin it is $\ln 2 \approx 0.6931$; the difference $0.0823$ is the KL, and $e^{10 \cdot 0.0823} \approx 2.28$ is the very ratio of likelihoods from the start of the lesson.</p>
+  <div class="env note">
+    <p>This also explains why the training log-loss cannot always be driven to zero. If the same features come with different answers, the data have an entropy of their own, and the mean loss will not go below it.</p>
+  </div>
+</section>
+
+<section id="map">
+  <h2>Little data: MAP and regularization</h2>
+  <p>A coin was tossed three times and landed heads all three times. The maximum likelihood estimate is $\hat p = 3/3 = 1$: tails is impossible. The model believed three tosses completely. This is overfitting in its purest form: the maximum of the likelihood takes only the data into account and does not know that coins with $p = 1$ are rare.</p>
+  <p>To bring in such knowledge, recall Bayes’ formula. Let $f(\theta)$ be the density of the parameter before the experiment, the <span class="term">prior</span>. After the experiment</p>
+  <div class="eq" id="eq-post">$$f(\theta \mid D) = \frac{P(D \mid \theta)\,f(\theta)}{P(D)}.$$</div>
+  <div class="env def" data-name="MAP estimate">
+    <p>The <strong>maximum a posteriori estimate</strong> (MAP) is the point of maximum of the posterior density $f(\theta \mid D)$. The denominator does not depend on $\theta$, so the estimate minimizes $-\ln P(D \mid \theta) - \ln f(\theta)$: the usual loss plus a penalty.</p>
+  </div>
+  <div class="env example" data-name="three heads out of three">
+    <p>Take the prior density $f(p) = 6p(1-p)$: it is zero at the ends and largest at $p = 0.5$. The posterior is proportional to $p^{k}(1-p)^{n-k} \cdot p(1-p) = p^{k+1}(1-p)^{n-k+1}$. By the theorem on the estimate of a success probability its maximum is $\frac{k+1}{n+2}$. For three heads out of three we get $\frac45$, not $1$. For $700$ heads out of $1000$ it is $\frac{701}{1002} \approx 0.6996$: when there are many data, prior knowledge hardly matters.</p>
+  </div>
+  <div class="env thm" data-name="the L₂ penalty as a prior on the weights">
+    <p>Let the noise in the regression be normal, $\varepsilon_i \sim \mathcal N(0, \sigma^2)$, and let the weights $w_1, \ldots, w_d$ be independent and distributed as $\mathcal N(0, \tau^2)$ before the experiment. Then the MAP estimate of the weights minimizes</p>
+    <div class="eq" id="eq-ridge">$$\sum_{i=1}^n (y_i - \hat y_i)^2 + \lambda\sum_{j=1}^d w_j^2, \qquad \lambda = \frac{\sigma^2}{\tau^2}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The negative log-likelihood is formula <a class="eq-ref" href="#eq-mse"></a>, the negative logarithm of the prior density of the weights is $\frac{1}{2\tau^2}\sum w_j^2$ plus a constant. Add them and drop the constants:</p>
+      <div class="eq nonum">$$\frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \hat y_i)^2 + \frac{1}{2\tau^2}\sum_{j=1}^d w_j^2.$$</div>
+      <p>Multiplying by $2\sigma^2 &gt; 0$ does not change the point of minimum and gives <a class="eq-ref" href="#eq-ridge"></a>.</p>
+    </div>
+  </details>
+  <p>The coefficient $\lambda$ has acquired a meaning: it is large when the noise is strong ($\sigma$ is large) or when the weights are expected to be small in advance ($\tau$ is small). If the mean of squares is used instead of the sum, the whole formula is divided by $n$, and the coefficient of the penalty becomes $\lambda/n$. If the weights are given the Laplace distribution with density $\frac{1}{2c}e^{-|w|/c}$, the same argument yields the $L_1$ penalty $\sum|w_j|$.</p>
+  <p>The separable classes in Figure 4 are another example of too little data. If $b = 0$, any increase of the weight makes the correct answers more probable, the likelihood does not attain a largest value, and the maximum likelihood estimate does not exist: after $100$ descent steps $w \approx 4.4$, after $10\,000$ it is $12.9$. With the penalty $\frac{\lambda}{2}w^2$ and $\lambda = 0.1$ there is a minimum: $w \approx 1.35$.</p>
+</section>
+
+<section id="ml">
+  <h2>A dictionary: assumption and loss</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>what the answer is like</th><th>model output</th><th>negative log-likelihood</th><th>name</th></tr></thead>
+    <tbody>
+      <tr><td>normal noise, a single $\sigma$</td><td>$\hat y$</td><td>$(y - \hat y)^2$</td><td>MSE</td></tr>
+      <tr><td>Laplace noise</td><td>$\hat y$</td><td>$|y - \hat y|$</td><td>MAE</td></tr>
+      <tr><td>yes or no</td><td>$p = \sigma(z)$</td><td>$-y\ln p - (1-y)\ln(1-p)$</td><td>log-loss</td></tr>
+      <tr><td>one of $K$ classes</td><td>$\mathbf{p} = \mathrm{softmax}(\mathbf{z})$</td><td>$-\ln p_c$</td><td>cross-entropy</td></tr>
+      <tr><td>normal weights before the experiment</td><td>—</td><td>$\lambda\sum w_j^2$</td><td>$L_2$ penalty</td></tr>
+    </tbody>
+  </table></div>
+  <p>The third column omits constant terms and factors that do not depend on the parameters.</p>
+  <p>A language model is trained by the same scheme. It predicts the distribution of the next token, and the loss is the mean negative logarithm of the probability of the token that actually stood in the text. The exponential of this mean is called perplexity.</p>
+  <p>You can practise computing all these losses and their gradients in the trainer <a href="../../trainers/loss/index.html">“Loss functions”</a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Calling likelihood the probability of the parameter">
+    <p>$\mathcal L(0.7) = 0.0022$ is the probability of the data for $p = 0.7$, not the probability that $p = 0.7$. The latter needs a prior density and Bayes’ formula.</p>
+  </div>
+  <div class="env warn" data-label="Being alarmed by a small likelihood">
+    <p>The value $\mathcal L$ by itself says almost nothing: for ten tosses it is of order $10^{-3}$, for a thousand $10^{-265}$, even if the model is right. Compare the likelihoods of different parameters on the same data.</p>
+  </div>
+  <div class="env warn" data-label="Looking for a bug behind a negative loss">
+    <p>For probabilities $-\ln p \ge 0$. But a density can exceed $1$, and then the negative log-likelihood is below zero: this is not a bug in the code.</p>
+  </div>
+  <div class="env warn" data-label="Feeding classification answers with a sigmoid into MSE">
+    <p>It can be computed, but it is no longer the likelihood of a coin. The gradient gets an extra factor $p(1-p)$: at a confident mistake, say $p = 0.001$ and $y = 1$, it is almost zero, and the model does not learn exactly where it was most wrong. For log-loss the derivative in $z$ at this point is $p - y \approx -1$.</p>
+  </div>
+  <div class="env warn" data-label="Thinking that maximum likelihood is always the best answer">
+    <p>It is the best for these data inside the chosen model. With little data it overfits, it underestimates the variance, and in separable classification it does not exist at all.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="twenty tosses">
+    <p>A coin landed heads $6$ times out of $20$. Find the maximum likelihood estimate and how many times more likely it is than a fair coin.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\hat p = 6/20 = 0.3$. The ratio: $\dfrac{0.3^{6} \cdot 0.7^{14}}{0.5^{20}} \approx 5.18$.</p>
+      <p>This does not mean that the odds of the coin being unfair are $5.18$ to $1$: the estimate has an advantage, it was fitted to the data. A fair coin deviates at least this much, in either direction, in about $11.5\,\%$ of series.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="log-loss by hand">
+    <p>The answers of three objects are $1, 0, 1$. The model gave class $1$ the probabilities $0.9,\ 0.2,\ 0.6$. Find the likelihood and the mean log-loss.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The probabilities of the correct answers are $0.9$, $1 - 0.2 = 0.8$ and $0.6$. The likelihood is $0.9 \cdot 0.8 \cdot 0.6 = 0.432$.</p>
+      <p>Log-loss: $-\frac13 \ln 0.432 \approx 0.280$. Back again: $e^{-0.280 \cdot 3} \approx 0.432$, so the mean log-loss is the same likelihood written more conveniently.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="waiting time">
+    <p>The time until the next request to a server has density $f(x \mid \lambda) = \lambda e^{-\lambda x}$ for $x \ge 0$, where $\lambda &gt; 0$. The observations are independent: $2$, $3$, $7$ seconds. Find the estimate of $\lambda$, in general form first.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\ell(\lambda) = n\ln\lambda - \lambda\sum x_i$. The derivative $\frac n\lambda - \sum x_i$ is positive for $\lambda &lt; n/\sum x_i$ and negative beyond, so there is one maximum: $\hat\lambda = \frac{n}{\sum x_i} = \frac{1}{\bar x}$.</p>
+      <p>Here $\bar x = 4$ s, $\hat\lambda = 0.25$ requests per second.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="when the derivative does not help">
+    <p>The variables are independent and uniform on $[0, \theta]$, $\theta$ is unknown. We observed $2$, $5$, $3$. Find the maximum likelihood estimate. Why is it too small on average?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The density is $\frac1\theta$ on $[0, \theta]$ and zero outside. If $\theta &lt; 5$, the observation $5$ is impossible and $\mathcal L(\theta) = 0$. If $\theta \ge 5$, then $\mathcal L(\theta) = \theta^{-3}$, a decreasing function. The maximum is at the very boundary: $\hat\theta = 5$, the largest observation. The derivative $\ell'(\theta) = -3/\theta$ is nowhere zero.</p>
+      <p>The largest observation never exceeds $\theta$ and with probability $1$ is strictly smaller, so $\mathbb{E}[\hat\theta] &lt; \theta$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the penalty and the weight">
+    <p>The model $\hat y = wx$ without a bias, the data: $(1, 3)$ and $(2, 5)$. Find the least squares weight and the MAP estimate if $\sigma^2 = 1$ and before the experiment $w \sim \mathcal N(0,\ 0.2)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Without a penalty: $w = \dfrac{\sum x_i y_i}{\sum x_i^2} = \dfrac{3 + 10}{1 + 4} = 2.6$.</p>
+      <p>With the penalty we minimize $\sum(y_i - wx_i)^2 + \lambda w^2$, where $\lambda = 1/0.2 = 5$. The derivative: $-2\sum x_i(y_i - wx_i) + 2\lambda w = 0$, hence $w = \dfrac{\sum x_iy_i}{\sum x_i^2 + \lambda} = \dfrac{13}{10} = 1.3$. The weight shrank to half: two points are too few to outweigh such a narrow prior.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="one step of logistic regression">
+    <p>An object $x = 2$, $y = 1$, parameters $w = 0.5$, $b = 0$. Find $p$, the loss and the gradient, and make a descent step with $\eta = 1$. Did the loss decrease?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$z = 1$, $p = \sigma(1) \approx 0.7311$, the loss is $-\ln p \approx 0.3133$. The gradient: $p - y \approx -0.2689$, so $\frac{\partial L}{\partial w} \approx -0.2689 \cdot 2 = -0.5379$ and $\frac{\partial L}{\partial b} \approx -0.2689$.</p>
+      <p>A step against the gradient: $w \approx 1.0379$, $b \approx 0.2689$. Now $z \approx 2.3447$, $p \approx 0.9125$, the loss is $\approx 0.0916$: it decreased.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="scales of different precision">
+    <p>One weight $\mu$ was measured on different scales: $x_i \sim \mathcal N(\mu, \sigma_i^2)$, the measurements are independent, all $\sigma_i$ are known. Derive $\hat\mu$. Compute it for $x_1 = 250$ g, $\sigma_1 = 1$ g and $x_2 = 253$ g, $\sigma_2 = 2$ g. Which loss does this correspond to in regression?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The negative log-likelihood up to a constant: $\sum \frac{(x_i - \mu)^2}{2\sigma_i^2}$. This is a convex parabola in $\mu$; its derivative $-\sum\frac{x_i - \mu}{\sigma_i^2}$ is zero at</p>
+      <div class="eq nonum">$$\hat\mu = \frac{\sum x_i/\sigma_i^2}{\sum 1/\sigma_i^2}.$$</div>
+      <p>The numbers: $\hat\mu = \dfrac{250 + 253/4}{1 + 1/4} = \dfrac{313.25}{1.25} = 250.6$ g. The precise scales got four times the weight.</p>
+      <p>In regression this is weighted MSE: $\sum v_i(y_i - \hat y_i)^2$ with $v_i = 1/\sigma_i^2$. Ordinary MSE assumes that the noise is the same for all objects.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The likelihood $\mathcal L(\theta) = P(D \mid \theta)$ is the probability (or density) of the data as a function of the parameter. Over the parameter it does not have to add up to $1$, and it is not the probability of the parameter.</li>
+      <li>Maximum likelihood chooses the $\hat\theta$ with the largest $\mathcal L$. Instead of the product one maximizes the sum of logarithms $\ell(\theta)$.</li>
+      <li>The coin: $\hat p = k/n$. The normal distribution: $\hat\mu = \bar x$, $\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2$; on average this estimate of the variance is $\frac{n-1}{n}$ of the true one.</li>
+      <li>Normal noise leads to MSE, Laplace noise to MAE, a yes-or-no answer to log-loss, a choice among $K$ classes to cross-entropy.</li>
+      <li>The gradient of the log-loss of logistic regression is the mean of $(p_i - y_i)x_i$; the function is convex.</li>
+      <li>The maximum of the likelihood is the minimum of the cross-entropy with the data and the minimum of $\mathrm{KL}(\hat p \,\|\, q)$; $\mathrm{KL} \ge 0$.</li>
+      <li>The prior $\mathcal N(0, \tau^2)$ on the weights adds the penalty $\lambda\sum w_j^2$ with $\lambda = \sigma^2/\tau^2$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What varies and what is fixed when we speak of the likelihood function?", "options": ["The data vary, the parameter is fixed", "The parameter varies, the data are fixed", "Both the data and the parameter vary", "Everything is fixed: it is a single number"], "answer": 1, "explain": "The same formula $P(D \\mid \\theta)$ read along the data is a distribution, read along the parameter it is the likelihood."},
+  {"q": "A coin was tossed $4$ times with no heads. What is the maximum likelihood estimate of the probability of heads?", "options": ["$0.5$", "$\\frac16$", "It does not exist", "$0$"], "answer": 3, "explain": "$\\mathcal L(p) = (1-p)^4$ decreases on $[0, 1]$, the maximum is at $p = 0 = k/n$. The answer $\\frac16$ would come from the MAP estimate with the prior density $6p(1-p)$."},
+  {"q": "Why maximize $\\ln \\mathcal L$ instead of $\\mathcal L$?", "options": ["The point of maximum is the same, and the product becomes a sum that does not underflow to zero", "The maximum of the logarithm is closer to the true parameter", "The logarithm makes any function convex", "This turns the likelihood into a probability"], "answer": 0, "explain": "The logarithm is strictly increasing, so the order of values is preserved. The quality of the estimate does not change, and the logarithm does not guarantee convexity."},
+  {"q": "Which assumption about the noise leads to minimizing the sum of absolute errors?", "options": ["Normal noise with the same $\\sigma$", "Uniform noise on an interval", "Laplace noise with the same scale", "Noise with zero mean, nothing else is needed"], "answer": 2, "explain": "The negative logarithm of the density $\\frac{1}{2c}e^{-|\\varepsilon|/c}$ is $\\frac{|\\varepsilon|}{c}$ plus a constant."},
+  {"q": "The model gave the correct class probability $0.5$ on one object and $0.125$ on another. What is the mean log-loss?", "options": ["$2\\ln 2$", "$\\ln 2$", "$4\\ln 2$", "$-\\ln 0.3125$"], "answer": 0, "explain": "$\\frac12(\\ln 2 + \\ln 8) = \\frac12(\\ln 2 + 3\\ln 2) = 2\\ln 2$. The last option averages the probabilities, but it is the logarithms that must be averaged."},
+  {"q": "What is the derivative of the log-loss of one object with respect to $z$ if $p = \\sigma(z)$?", "options": ["$p(1 - p)$", "$(p - y)\\,p(1 - p)$", "$y - p$", "$p - y$"], "answer": 3, "explain": "The loss is $\\ln(1 + e^z) - yz$, its derivative is $\\sigma(z) - y$. The factor $p(1-p)$ would appear for the squared error with a sigmoid."},
+  {"q": "$\\mathrm{KL}(p \\,\\|\\, q) = 0$. What does it mean?", "options": ["$p$ and $q$ are independent", "$q = p$", "the entropy of $p$ is zero", "$q$ is the uniform distribution"], "answer": 1, "explain": "KL is non-negative and vanishes only when the distributions coincide. The cross-entropy then equals the entropy of $p$, which need not be zero."},
+  {"q": "There are ten times more data, while $\\sigma^2$ and $\\tau^2$ are the same. How does the role of the penalty $\\lambda\\sum w_j^2$ next to the sum of squared errors change?", "options": ["The penalty becomes ten times more important", "The role does not change: $\\lambda$ is the same", "The penalty matters less: the sum of errors grows, the penalty does not", "The penalty has to be removed"], "answer": 2, "explain": "$\\lambda = \\sigma^2/\\tau^2$ does not depend on $n$, while the sum of squares gains terms. The more data there are, the closer MAP is to the maximum likelihood estimate."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

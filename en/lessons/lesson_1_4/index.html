@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-lesson="1.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.4 The exponential function and the logarithm — Math, bone by bone</title>
+  <meta name="description" content="The exponential function and the logarithm bone by bone: powers with rational and real exponents, compound interest and the number e, the logarithm as an inverse function, its laws with proofs, doubling time, the logarithmic scale, the sigmoid, the logit and sums of log-probabilities.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why we need this</h2>
+  <p class="lead">Many quantities grow not “by so much” but “so many times”: a deposit, a population, the number of infected people, the error of a diverging training run. The exponential function describes them. The reverse question — how many steps it takes to grow by a given factor — is answered by the logarithm.</p>
+  <p>The whole lesson rests on one example. A deposit of $1000$ earns $10\,\%$ a year, so every year the amount is multiplied by $1.1$. After $t$ years the account holds</p>
+  <div class="eq" id="eq-deposit">$$S(t) = 1000 \cdot 1.1^{\,t}.$$</div>
+  <p>For whole $t$ everything is clear: $1000$, $1100$, $1210$, $1331$, … But three questions arise at once.</p>
+  <ul>
+    <li>What does $1.1^{\,t}$ mean for $t = 0.5$ or $t = \sqrt2$? You cannot multiply a number by itself “half a time”.</li>
+    <li>After how many years does the amount double? Here the unknown sits in the exponent.</li>
+    <li>What happens if interest is added every month, every day, continuously?</li>
+  </ul>
+  <p>The answers are powers with a real exponent, the logarithm and the number $e$. In machine learning they are everywhere: the sigmoid and softmax are built on $e^x$, and classification losses on the logarithm.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuition: adding or multiplying</h2>
+  <p>Compare two ways of growing. With <em>simple</em> interest the same $100$ is added every year: $1000 + 100t$. With <em>compound</em> interest earlier interest earns interest too, that is, the amount is multiplied by $1.1$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Year $t$</th><th>Simple: $1000 + 100t$</th><th>Compound: $1000 \cdot 1.1^{\,t}$</th><th>Compound increase over the year</th></tr></thead>
+    <tbody>
+      <tr><td>$0$</td><td>$1000$</td><td>$1000$</td><td>—</td></tr>
+      <tr><td>$1$</td><td>$1100$</td><td>$1100$</td><td>$100$</td></tr>
+      <tr><td>$2$</td><td>$1200$</td><td>$1210$</td><td>$110$</td></tr>
+      <tr><td>$3$</td><td>$1300$</td><td>$1331$</td><td>$121$</td></tr>
+      <tr><td>$5$</td><td>$1500$</td><td>$1610.51$</td><td>$146.41$</td></tr>
+      <tr><td>$20$</td><td>$3000$</td><td>$6727.50$</td><td>$611.59$</td></tr>
+      <tr><td>$50$</td><td>$6000$</td><td>$117\,390.85$</td><td>$10\,671.90$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env intuition">
+    <p>For a linear function equal steps in $t$ give equal <strong>additions</strong>; for an exponential function they give equal <strong>ratios</strong>. The increase of an exponential function is proportional to what has already accumulated: each year it is exactly $10\,\%$ of the current amount.</p>
+  </div>
+  <p>This gives the main rule: over $t + s$ years the amount is multiplied first by what $t$ years give and then by what $s$ years give. Adding time turns into multiplying factors:</p>
+  <div class="eq" id="eq-sum">$$a^{t+s} = a^t \cdot a^s.$$</div>
+</section>
+
+<section id="power">
+  <h2>Powers with any exponent</h2>
+  <p>We start with $a^n = a \cdot a \cdots a$ ($n$ factors) for a natural $n$ and extend the definition so that rule <a class="eq-ref" href="#eq-sum"></a> survives. That leaves no choice: every next value is forced.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Zero exponent: $a^0 = 1$</summary>
+      <div class="bone-body"><p>From $a^{n+0} = a^n \cdot a^0$ and $a^n \ne 0$ it follows that $a^0 = 1$. Over zero years the amount is multiplied by one.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Negative exponent: $a^{-n} = 1/a^n$</summary>
+      <div class="bone-body"><p>$a^{n} \cdot a^{-n} = a^0 = 1$, so $a^{-n}$ is the reciprocal of $a^n$. For example, $2^{-3} = \frac18$. A year ago the account held $1000 \cdot 1.1^{-1} \approx 909.09$.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Fractional exponent: $a^{m/n} = \sqrt[n]{a^m}$</summary>
+      <div class="bone-body">
+        <p>The number $a^{1/n}$ multiplied by itself $n$ times must give $a^{1/n + \ldots + 1/n} = a^1 = a$. Hence $a^{1/n} = \sqrt[n]{a}$ — the positive number whose $n$-th power is $a$. Such a number exists and is unique; existence relies on the completeness of the real numbers (<a data-lesson="1.1"></a>).</p>
+        <p>Over half a year the deposit is multiplied by $1.1^{1/2} = \sqrt{1.1} \approx 1.0488$: the account holds $1048.81$, slightly less than “half of the $100$” would give.</p>
+        <p>The value does not depend on how the fraction is written: $\sqrt[kn]{a^{km}} = \sqrt[n]{a^m}$, because both sides are positive and their $kn$-th powers equal $a^{km}$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Irrational exponent: squeeze it between fractions</summary>
+      <div class="bone-body">
+        <p>What is $2^{\sqrt2}$? The number $\sqrt2 = 1.41421\ldots$ lies between rational numbers, and powers with rational exponents are already defined and grow with the exponent. So $2^{\sqrt2}$ has to lie between them:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Bounds for $\sqrt2$</th><th>From below</th><th>From above</th></tr></thead>
+          <tbody>
+            <tr><td>$1.4 &lt; \sqrt2 &lt; 1.5$</td><td>$2^{1.4} \approx 2.63902$</td><td>$2^{1.5} \approx 2.82843$</td></tr>
+            <tr><td>$1.41 &lt; \sqrt2 &lt; 1.42$</td><td>$2^{1.41} \approx 2.65737$</td><td>$2^{1.42} \approx 2.67586$</td></tr>
+            <tr><td>$1.414 &lt; \sqrt2 &lt; 1.415$</td><td>$2^{1.414} \approx 2.66475$</td><td>$2^{1.415} \approx 2.66660$</td></tr>
+            <tr><td>$1.4142 &lt; \sqrt2 &lt; 1.4143$</td><td>$2^{1.4142} \approx 2.66512$</td><td>$2^{1.4143} \approx 2.66530$</td></tr>
+          </tbody>
+        </table></div>
+        <p>The bounds close in on a single number, $2^{\sqrt2} \approx 2.66514$. That number is taken as the definition.</p>
+      </div>
+    </details>
+  </div>
+  <div class="env def" data-name="exponential function">
+    <p>Let $a &gt; 1$. For a real $x$ we set</p>
+    <div class="eq" id="eq-pow-def">$$a^x = \sup\{a^r : r \in \mathbb{Q},\ r &lt; x\},$$</div>
+    <p>that is, the smallest number that is not less than any $a^r$ with rational $r &lt; x$. For $0 &lt; a &lt; 1$ we set $a^x = (1/a)^{-x}$, and $1^x = 1$. The function $f(x) = a^x$ with $a &gt; 0$, $a \ne 1$ is called the <strong>exponential function</strong> with <strong>base</strong> $a$.</p>
+  </div>
+  <p>The supremum exists by the completeness axiom: the set is non-empty and bounded above by $a^s$ for any rational $s &gt; x$. For rational $x$ the new definition gives the old value — this also follows from the proof below.</p>
+  <p>All estimates in this lesson rest on one simple inequality.</p>
+  <div class="env thm" data-name="Bernoulli’s inequality">
+    <p>For $u \ge -1$ and a natural $n$</p>
+    <div class="eq" id="eq-bern">$$(1 + u)^n \ge 1 + nu,$$</div>
+    <p>and for $n \ge 2$ and $u \ne 0$ the inequality is strict.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Induction on $n$. For $n = 1$ it is an equality. Let $(1 + u)^n \ge 1 + nu$. Multiply by $1 + u \ge 0$: $(1 + u)^{n+1} \ge (1 + nu)(1 + u) = 1 + (n+1)u + nu^2 \ge 1 + (n+1)u$. The term $nu^2$ is positive for $u \ne 0$, so from $n = 2$ on the inequality is strict.</p>
+    </div>
+  </details>
+  <p>Two consequences for $a &gt; 1$ follow at once. The powers $a^n \ge 1 + n(a - 1)$ exceed any number. And the roots $a^{1/n}$ come as close to one as we like: if $a^{1/n} \ge 1 + \varepsilon$ held for all $n$ with the same $\varepsilon &gt; 0$, then $a \ge (1 + \varepsilon)^n \ge 1 + n\varepsilon$ for all $n$, which is impossible.</p>
+  <div class="env thm" data-name="laws of exponents">
+    <p>Let $a, b &gt; 0$ and let $x, y$ be any real numbers. Then $a^x &gt; 0$ and</p>
+    <div class="eq" id="eq-laws">$$\begin{gathered} a^{x+y} = a^x a^y, \qquad a^{x-y} = \frac{a^x}{a^y}, \\[4pt] (a^x)^y = a^{xy}, \qquad (ab)^x = a^x b^x. \end{gathered}$$</div>
+    <p>For $a &gt; 1$ the function $a^x$ is strictly increasing, for $0 &lt; a &lt; 1$ strictly decreasing.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>For rational exponents the laws follow from the properties of roots: bring the exponents to a common denominator $n$ and raise both sides to the power $n$. For example, $\big(a^{k/n} a^{m/n}\big)^n = a^k a^m = a^{k+m} = \big(a^{(k+m)/n}\big)^n$. If $a &gt; 1$ and $r &lt; s$ are rational, then $a^{s-r}$ is a root of a number greater than one, so $a^{s-r} &gt; 1$ and $a^r &lt; a^s$. Now let $a &gt; 1$ and let the exponents be arbitrary.</p>
+      <p><strong>Key step: $a^x$ is the only number $c$ with $a^r \le c \le a^s$ for all rational $r &lt; x &lt; s$.</strong> The number $a^x$ itself has this property: it is not less than any $a^r$ and not greater than any upper bound $a^s$. If there were two such numbers, $c &lt; c'$, then $c'/c \le a^{s}/a^{r} = a^{s-r}$ for all $r &lt; x &lt; s$. Take $s - r &lt; 1/n$: then $a^{1/n} \ge c'/c &gt; 1$ for all $n$, which is impossible by the consequence of Theorem 1. For rational $x$ the old value $a^x$ satisfies the same inequalities, so it is the new one.</p>
+      <p><strong>Monotonicity.</strong> For $x &lt; y$ take rational $r, s$ with $x &lt; r &lt; s &lt; y$: $a^x \le a^r &lt; a^s \le a^y$. Positivity: $a^x \ge a^r &gt; 0$.</p>
+      <p><strong>Sum of exponents.</strong> Let $r &lt; x &lt; s$ and $p &lt; y &lt; q$ be rational. Both numbers $a^{x+y}$ and $a^x a^y$ lie between $a^{r+p}$ and $a^{s+q}$. So their ratio is at most $a^{(s-r)+(q-p)}$, and this factor can be made as close to one as we like. Hence the numbers are equal. Difference: $a^{x-y} \cdot a^y = a^x$.</p>
+      <p><strong>Power of a power.</strong> For an integer $y$ the equality follows from the sum law, for $y = m/n$ from $\big(a^{xm/n}\big)^n = a^{xm} = (a^x)^m$. For any $y$ and $x &gt; 0$ take rational $p &lt; y &lt; q$: $(a^x)^p = a^{xp} &lt; a^{xy} &lt; a^{xq} = (a^x)^q$. By the key step for the base $a^x &gt; 1$ we get $a^{xy} = (a^x)^y$. For $x = 0$ both sides equal $1$; for $x &lt; 0$, by definition, $(a^x)^y = (a^{-x})^{-y} = a^{xy}$.</p>
+      <p><strong>Product of bases.</strong> If $a, b &gt; 1$, then $(ab)^x$ and $a^x b^x$ lie between $a^r b^r$ and $a^s b^s$, and again the ratio of the bounds $(ab)^{s-r}$ is close to one. The other cases reduce to this one: bases less than one are replaced by their reciprocals, and $a = \frac{a}{b} \cdot b$.</p>
+      <p>For $0 &lt; a &lt; 1$ everything follows from the formula $a^x = (1/a)^{-x}$; changing the sign of the exponent turns growth into decay.</p>
+    </div>
+  </details>
+
+  <div data-widget="exp-step">
+    <p class="figcaption">Drag the point along the graph: a step of $1$ to the right multiplies the height by the same number $a$ every time, although the increase itself varies. Change the base: for $a &gt; 1$ the function grows, for $a &lt; 1$ it decreases. Switch on “graph of $(1/a)^x$” — it is the reflection in the $y$-axis, because $(1/a)^x = a^{-x}$.</p>
+  </div>
+  <p>What the graph shows and what we have proved: the function is defined for all $x$, takes only positive values, its graph passes through $(0, 1)$ and never crosses the $x$-axis. It takes every positive value exactly once — we will prove this when we get to the logarithm.</p>
+  <details class="deeper">
+    <summary>The exponential function overtakes any power</summary>
+    <div class="deeper-body">
+      <p>For any $a &gt; 1$ and any $k$ the quantity $a^n$ sooner or later exceeds $n^k$. First take $k = 1$ and write $\sqrt a = 1 + v$, $v &gt; 0$. Then $a^n = (1+v)^{2n} \ge (1 + nv)^2 &gt; n^2 v^2$, so $a^n / n &gt; n v^2$ — the ratio exceeds any number. For an arbitrary $k$ apply this to the base $a^{1/k}$ and raise to the power $k$: $\big((a^{1/k})^n / n\big)^k = a^n / n^k$ also exceeds any number.</p>
+      <p>“Sooner or later” can be late: $1.1^n$ overtakes $n^2$ for good only from $n = 96$.</p>
+    </div>
+  </details>
+</section>
+
+<section id="euler">
+  <h2>Compound interest and the number $e$</h2>
+  <p>Now the third question. To make the numbers easier to see, take $1$ at $100\,\%$ a year. If interest is added once, at the end of the year, we get $2$. If twice, $50\,\%$ each time, we get $1.5^2 = 2.25$: in the second half-year interest is earned on interest. If $n$ times, $\frac{100}{n}\,\%$ each, we get $\left(1 + \frac1n\right)^n$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$n$</th><th>How often</th><th>$x_n = \left(1 + \frac1n\right)^n$</th><th>$y_n = \left(1 + \frac1n\right)^{n+1}$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>once a year</td><td>$2$</td><td>$4$</td></tr>
+      <tr><td>$2$</td><td>every half-year</td><td>$2.25$</td><td>$3.375$</td></tr>
+      <tr><td>$4$</td><td>every quarter</td><td>$2.4414$</td><td>$3.0518$</td></tr>
+      <tr><td>$12$</td><td>every month</td><td>$2.6130$</td><td>$2.8308$</td></tr>
+      <tr><td>$365$</td><td>every day</td><td>$2.7146$</td><td>$2.7220$</td></tr>
+      <tr><td>$10\,000$</td><td>more than once an hour</td><td>$2.71815$</td><td>$2.71842$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Adding interest more often gives more, but the gain melts away: in the limit a definite number remains. The column $y_n$ is auxiliary: it props that number up from above.</p>
+  <div class="env thm" data-name="on the number e">
+    <p>The sequence $x_n = \left(1 + \frac1n\right)^n$ is strictly increasing, the sequence $y_n = \left(1 + \frac1n\right)^{n+1}$ is strictly decreasing, and $x_n &lt; y_m$ for all $n$ and $m$. The difference $y_n - x_n$ is less than $\frac3n$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><strong>$x_n$ increases.</strong> Note that $\dfrac{1 + \frac{1}{n+1}}{1 + \frac1n} = \dfrac{n(n+2)}{(n+1)^2} = 1 - \dfrac{1}{(n+1)^2}$. Therefore, by the strict Bernoulli inequality,</p>
+      <div class="eq nonum">$$\begin{aligned} \frac{x_{n+1}}{x_n} &= \left(1 - \frac{1}{(n+1)^2}\right)^{n+1}\!\left(1 + \frac1n\right) \\ &&gt; \left(1 - \frac{1}{n+1}\right)\left(1 + \frac1n\right) \\ &= \frac{n}{n+1} \cdot \frac{n+1}{n} = 1. \end{aligned}$$</div>
+      <p><strong>$y_n$ decreases.</strong> Similarly, for $n \ge 2$</p>
+      <div class="eq nonum">$$\begin{aligned} \frac{y_{n-1}}{y_n} &= \left(\frac{n^2}{n^2 - 1}\right)^{n+1}\!\frac{n-1}{n} \\ &= \left(1 + \frac{1}{n^2 - 1}\right)^{n+1}\!\frac{n-1}{n} \\ &&gt; \left(1 + \frac{1}{n-1}\right)\frac{n-1}{n} \\ &= 1. \end{aligned}$$</div>
+      <p><strong>Comparison.</strong> $y_n = x_n\left(1 + \frac1n\right) &gt; x_n$. For different indices let $k$ be the larger of $n$ and $m$: $x_n \le x_k &lt; y_k \le y_m$.</p>
+      <p><strong>Difference.</strong> $x_n &lt; y_5 = 1.2^6 = 2.985984 &lt; 3$, so $y_n - x_n = \frac{x_n}{n} &lt; \frac3n$.</p>
+    </div>
+  </details>
+  <p>The set of numbers $x_n$ is bounded above, so it has a supremum.</p>
+  <div class="env def" data-name="the number e">
+    <p>$e = \sup\left\{\left(1 + \frac1n\right)^n : n \in \mathbb{N}\right\}$. For every $n$ we have $\left(1 + \frac1n\right)^n &lt; e &lt; \left(1 + \frac1n\right)^{n+1}$, and both bounds come as close to $e$ as we like, since the distance between them is less than $\frac3n$. We write</p>
+    <div class="eq" id="eq-e">$$e = \lim_{n \to \infty}\left(1 + \frac1n\right)^n = 2.718281828\ldots$$</div>
+  </div>
+  <p>The sign $\lim$ (limit) means exactly this here: the difference between $e$ and a term of the sequence becomes and stays less than any given number. The rigorous definition is in <a data-lesson="2.1"></a>. The number $e$ is irrational; the proof is easier with a series that will appear in <a data-lesson="2.7"></a>.</p>
+
+  <div data-widget="compound">
+    <p class="figcaption">The blue broken line is the account with $n$ compoundings a year: within a period the amount grows along a straight line, at the nodes the interest joins it. The teal curve is continuous growth $e^t$. Move the slider “Compoundings per year”: the broken line presses against the curve, and the orange upper bound comes down to the number $e$.</p>
+  </div>
+  <p>Why is $e$ better than other bases, say, $2$ or $10$? Because near $x = 0$ the function $e^x$ almost coincides with the simplest function $1 + x$, and it is never below it.</p>
+  <div class="env thm" data-name="the main inequality for the exponential">
+    <p>For all real $x$</p>
+    <div class="eq" id="eq-main">$$e^x \ge 1 + x.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>For $x \le -1$ the right side is at most zero, while the left side is positive. For $x = 0$ it is an equality.</p>
+      <p><strong>Rational $x = \frac pq &gt; 0$.</strong> From $\left(1 + \frac1q\right)^q &lt; e$ it follows that $e^{1/q} &gt; 1 + \frac1q$. By Bernoulli’s inequality $e^{p/q} &gt; \left(1 + \frac1q\right)^p \ge 1 + \frac pq$.</p>
+      <p><strong>Rational $x = -\frac pq$, $0 &lt; p &lt; q$.</strong> Take $n = q - 1$ in the inequality $e &lt; \left(1 + \frac1n\right)^{n+1} = \left(\frac{q}{q-1}\right)^q$. Hence $e^{-1/q} &gt; \frac{q-1}{q} = 1 - \frac1q$, and again by Bernoulli $e^{-p/q} &gt; \left(1 - \frac1q\right)^p \ge 1 - \frac pq$.</p>
+      <p><strong>Any real $x$.</strong> Suppose $e^x &lt; 1 + x$. A rational $s &gt; x$ can be taken so close to $x$ that $e^s = e^x e^{s-x}$ stays less than $1 + x$. But then $e^s &lt; 1 + x &lt; 1 + s$, which is false for a rational $s$.</p>
+    </div>
+  </details>
+  <p>Geometrically, the line $y = 1 + x$ lies below the graph of $e^x$ and touches it at the point $(0, 1)$: the slope of the exponential at zero is one. That is why the derivative of $e^x$ is the function itself — this is proved in <a data-lesson="2.3"></a>. Inequality <a class="eq-ref" href="#eq-main"></a> will be useful many more times: it yields bounds for the logarithm and, in probability theory, bounds on errors.</p>
+</section>
+
+<section id="log">
+  <h2>The logarithm is the inverse function</h2>
+  <p>Back to the question about the deposit: when is $1.1^{\,t} = 2$? We need an operation that finds the exponent from the value of the power. First let us make sure that the exponent always exists and is unique.</p>
+  <div class="env thm" data-name="existence of the logarithm">
+    <p>Let $a &gt; 0$, $a \ne 1$. For every $b &gt; 0$ there is exactly one real $x$ with $a^x = b$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Uniqueness follows from strict monotonicity. We prove existence for $a &gt; 1$; the case $a &lt; 1$ reduces to it by replacing $x$ with $-x$.</p>
+      <p>Consider the set $S = \{x : a^x \le b\}$. The powers $a^n$ exceed any number, so $a^n &gt; b$ for some $n$, and $S$ is bounded above by $n$. For the same reason $a^m &gt; 1/b$ for some $m$, then $a^{-m} &lt; b$ and $S$ is non-empty. Let $c = \sup S$.</p>
+      <p>If $a^c &lt; b$, choose $n$ so that $a^{1/n} &lt; b / a^c$: the roots come as close to one as we like. Then $a^{c + 1/n} &lt; b$, that is, $c + \frac1n \in S$, and $c$ is not an upper bound. If $a^c &gt; b$, choose $n$ with $a^{1/n} &lt; a^c / b$. Then $a^{c - 1/n} &gt; b$, all elements of $S$ are less than $c - \frac1n$, and $c$ is not the least upper bound. The only option left is $a^c = b$.</p>
+    </div>
+  </details>
+  <div class="env def" data-name="logarithm">
+    <p>Let $a &gt; 0$, $a \ne 1$, $b &gt; 0$. The <strong>logarithm</strong> of $b$ to the base $a$ is the exponent to which $a$ must be raised to get $b$:</p>
+    <div class="eq" id="eq-log-def">$$\log_a b = x \iff a^x = b.$$</div>
+    <p>The logarithm to the base $e$ is called <strong>natural</strong> and denoted by $\ln b$; to the base $10$ it is the common logarithm $\lg b$.</p>
+  </div>
+  <p>In other words, $\log_a$ is the function inverse to $a^x$ (<a data-lesson="1.2"></a>): $a^{\log_a b} = b$ and $\log_a a^x = x$. The domain of the logarithm is $(0, +\infty)$, its range is all real numbers. When you read $\log_2 8$, ask: “to what power must $2$ be raised to get $8$?” The answer is $3$.</p>
+
+  <div data-widget="log-inverse">
+    <p class="figcaption">Drag the blue point $(u, a^u)$: the orange point $(a^u, u)$ is its reflection in the line $y = x$. Change the “Base”: for $e$ and $10$ the logarithm grows more slowly, for $1/2$ it decreases. The graph of the logarithm lies entirely to the right of the $y$-axis — negative numbers and zero have no logarithm.</p>
+  </div>
+  <div class="env thm" data-name="laws of logarithms">
+    <p>Let $a &gt; 0$, $a \ne 1$, $x, y &gt; 0$, and let $p$ be any real number. Then</p>
+    <div class="eq" id="eq-log-laws">$$\begin{gathered} \log_a(xy) = \log_a x + \log_a y, \\[4pt] \log_a \frac xy = \log_a x - \log_a y, \\[4pt] \log_a x^p = p\log_a x, \end{gathered}$$</div>
+    <p>and for any other base $c &gt; 0$, $c \ne 1$</p>
+    <div class="eq" id="eq-base">$$\begin{gathered} \log_a x = \frac{\log_c x}{\log_c a}, \\[4pt] \text{in particular} \quad \log_a x = \frac{\ln x}{\ln a}, \\[4pt] a^x = e^{x \ln a}. \end{gathered}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $u = \log_a x$, $v = \log_a y$, that is, $x = a^u$, $y = a^v$. Each law of logarithms is a law of exponents from Theorem 2 read backwards.</p>
+      <p>$xy = a^u a^v = a^{u+v}$, so $\log_a(xy) = u + v$. In the same way $\frac xy = a^{u-v}$ and $x^p = (a^u)^p = a^{pu}$.</p>
+      <p>Change of base: take the logarithm of $x = a^u$ to the base $c$. By the third law $\log_c x = u \log_c a$. The number $\log_c a \ne 0$ since $a \ne 1$; divide by it. The last equality: $e^{x\ln a} = (e^{\ln a})^x = a^x$.</p>
+    </div>
+  </details>
+  <p>The first law is the main one: <strong>the logarithm turns multiplication into addition</strong>. The last one says that a single exponential function is enough: the graph of $a^x$ is the graph of $e^x$ compressed along the $x$-axis by a factor of $|\ln a|$ (for $|\ln a| &lt; 1$ this is a stretch) and, for $a &lt; 1$, also reflected in the $y$-axis.</p>
+  <h3>Bone by bone: when the deposit doubles</h3>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Isolate the power</summary>
+      <div class="bone-body"><p>$1000 \cdot 1.1^{\,t} = 2000 \iff 1.1^{\,t} = 2$. The initial amount cancelled: the doubling time does not depend on how much was deposited.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Take the logarithm of both sides</summary>
+      <div class="bone-body"><p>Both sides are positive, so $\ln 1.1^{\,t} = \ln 2$. By the third law the exponent moves to the front: $t \ln 1.1 = \ln 2$. The unknown has come down from the exponent and become an ordinary factor.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Compute and check</summary>
+      <div class="bone-body"><p>$t = \dfrac{\ln 2}{\ln 1.1} \approx \dfrac{0.69315}{0.09531} \approx 7.27$ years. Check with the neighbouring years: $1.1^7 \approx 1.949$, $1.1^8 \approx 2.144$ — two lies between them.</p></div>
+    </details>
+  </div>
+  <p>The same reasoning gives a general formula. If a quantity is multiplied by $q$ per unit of time, then the <span class="term">doubling time</span> (for $q &gt; 1$) and the <span class="term">half-life</span> (for $0 &lt; q &lt; 1$) are</p>
+  <div class="eq" id="eq-double">$$T_2 = \frac{\ln 2}{\ln q}, \qquad T_{1/2} = \frac{\ln 2}{-\ln q}.$$</div>
+</section>
+
+<section id="continuous">
+  <h2>Continuous compounding</h2>
+  <p>Let us apply the main inequality to the logarithm and find out what happens to the $10\,\%$ deposit when interest is added more and more often.</p>
+  <div class="env thm" data-name="bounds for the logarithm and continuous growth">
+    <p>For all $x &gt; -1$</p>
+    <div class="eq" id="eq-ln-bound">$$\frac{x}{1 + x} \le \ln(1 + x) \le x.$$</div>
+    <p>Therefore, for any real $r$</p>
+    <div class="eq" id="eq-cont">$$\left(1 + \frac rn\right)^n \to e^r \quad \text{as } n \to \infty.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>From $1 + x \le e^x$ and the monotonicity of the logarithm we get $\ln(1 + x) \le x$. Apply this to the number $-\frac{x}{1+x}$; it is greater than $-1$, and $1 - \frac{x}{1+x} = \frac{1}{1+x}$. We get $-\ln(1+x) = \ln\frac{1}{1+x} \le -\frac{x}{1+x}$, which is the left bound.</p>
+      <p>Put $x = \frac rn$ for $n &gt; |r|$ and multiply by $n$:</p>
+      <div class="eq nonum">$$\frac{r}{1 + \frac rn} \le n\ln\left(1 + \frac rn\right) \le r.$$</div>
+      <p>As $n$ grows, the left bound comes as close to $r$ as we like, and hence the quantity in the middle approaches $r$ too. Then $\left(1 + \frac rn\right)^n = e^{\,n\ln(1 + r/n)}$ differs from $e^r$ by a factor $e^\delta$ with $\delta$ as close to zero as we like, that is, by a factor as close to one as we like.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="ten percent, continuously">
+    <p>For $r = 0.1$: a single compounding gives $1100$, monthly compounding gives $1000\left(1 + \frac{0.1}{12}\right)^{12} \approx 1104.71$, continuous compounding gives $1000 \cdot e^{0.1} \approx 1105.17$. Compounding more often than monthly is almost useless: the difference is $0.46$ per thousand.</p>
+    <p>Conversely, our deposit with yearly compounding grows like a deposit with the continuous rate $\ln 1.1 \approx 9.53\,\%$, because $1.1^{\,t} = e^{t\ln 1.1}$.</p>
+  </div>
+  <p>Any exponential growth can be written as $C e^{kt}$; the number $k = \ln q$ is called the continuous growth rate. The sign of $k$ tells growth from decay, and the doubling time is $\ln 2 / k$.</p>
+  <div class="env note" data-label="The rule of 70">
+    <p>For a small rate of $p\,\%$ inequality <a class="eq-ref" href="#eq-ln-bound"></a> gives $\ln\left(1 + \frac{p}{100}\right) \approx \frac{p}{100}$, so $T_2 \approx \frac{69.3}{p}$, and for mental arithmetic $\frac{70}{p}$. For $2\,\%$ this is $35$ years (exactly $35.00$), for $7\,\%$ — $10$ years (exactly $10.24$), for $10\,\%$ — $7$ years (exactly $7.27$).</p>
+  </div>
+</section>
+
+<section id="scale">
+  <h2>The logarithmic scale</h2>
+  <p>Graphs of growth are hard to read on an ordinary axis: the last values take all the space and the beginning merges with zero. So the logarithm of the quantity is often plotted vertically. Such an axis is called a <span class="term">logarithmic scale</span> (log scale).</p>
+  <p>Take the logarithm of our deposit:</p>
+  <div class="eq" id="eq-line">$$\begin{aligned} \lg S(t) &= \lg 1000 + t \lg 1.1 \\ &= 3 + 0.0414\,t. \end{aligned}$$</div>
+  <p>We got a linear function. <strong>On a logarithmic scale exponential growth is a straight line, and its slope is the logarithm of the factor per step.</strong> The converse is also true: if $\lg S(t) = \alpha + \beta t$, then $S(t) = 10^\alpha \cdot (10^\beta)^t$. This is how one checks whether growth is exponential: plot the logarithm and see whether the points line up.</p>
+
+  <div data-widget="log-scale">
+    <p class="figcaption">Three deposits of $1000$. Switch “Linear” to “Logarithmic”: compound interest turns into straight lines, while simple interest bends — its growth is not exponential. The blue points mark the doublings of the $10\,\%$ deposit: on a logarithmic scale they climb in steps of equal height.</p>
+  </div>
+  <p>Training curves of models are drawn on the same kind of scale. If the loss is multiplied by the same number $q &lt; 1$ every epoch, a logarithmic scale shows a straight line going down; when it flattens out, training no longer brings the same gain. This is exactly how the error of gradient descent decreases in <a data-lesson="6.3"></a>.</p>
+</section>
+
+<section id="ml">
+  <h2>In machine learning</h2>
+  <h3>The sigmoid and the logit</h3>
+  <p>A model computes $z = wx + b$ — any real number. To answer “spam or not” we need a probability $p$ between $0$ and $1$. We connect them in two steps. The ratio $\frac{p}{1-p}$ is called the <span class="term">odds</span>: for $p = 0.8$ the odds are $4$, that is, four to one. The odds take any positive value, and their logarithm any real value.</p>
+  <div class="env def" data-name="logit and sigmoid">
+    <p>The <strong>logit</strong> of a probability $p \in (0, 1)$ is the logarithm of the odds, and the <strong>sigmoid</strong> is its inverse function:</p>
+    <div class="eq" id="eq-sigma">$$\begin{gathered} z = \ln\frac{p}{1-p} \iff p = \sigma(z), \\[4pt] \sigma(z) = \frac{1}{1 + e^{-z}}. \end{gathered}$$</div>
+  </div>
+  <p>Let us check the equivalence: $\frac{p}{1-p} = e^z \iff p = e^z - p\,e^z \iff p = \frac{e^z}{1 + e^z} = \frac{1}{1 + e^{-z}}$. The denominator is greater than one and finite, so $0 &lt; \sigma(z) &lt; 1$ for every $z$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$z$</th><th>$-2$</th><th>$-1$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th></tr></thead>
+    <tbody>
+      <tr><td>odds $e^z$</td><td>$0.135$</td><td>$0.368$</td><td>$1$</td><td>$2.718$</td><td>$7.389$</td><td>$20.086$</td></tr>
+      <tr><td>$p = \sigma(z)$</td><td>$0.119$</td><td>$0.269$</td><td>$0.5$</td><td>$0.731$</td><td>$0.881$</td><td>$0.953$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Adding $1$ to $z$ means multiplying the odds by $e \approx 2.72$. This is how the weights of logistic regression are read: if a feature grows by one, the odds are multiplied by $e^w$. The table also shows the symmetry $\sigma(-z) = 1 - \sigma(z)$.</p>
+  <h3>A sum of logarithms instead of a product of probabilities</h3>
+  <p>On four independent objects the model gave the correct answers the probabilities $0.9$, $0.5$, $0.2$, $0.8$. The probability that all four answers are exactly these is the product $0.072$. The logarithm turns it into a sum:</p>
+  <div class="eq nonum">$$\ln 0.072 = -0.105 - 0.693 - 1.609 - 0.223 \approx -2.631.$$</div>
+  <p>The logarithm is increasing, so the product and the sum of logarithms are largest at the same model parameters. The sum is easier to work with for two reasons: the derivative of a sum is the sum of derivatives, and a sum does not vanish in computer memory. The quantity $-\ln p$ is the loss on one object: it is zero for $p = 1$ and grows without bound when the correct answer was given a probability close to zero ($-\ln 0.01 \approx 4.61$). Why exactly this loss — in <a data-lesson="5.4"></a>.</p>
+  <h3>The logarithm of a sum of exponentials</h3>
+  <p>Softmax and many losses contain the expression $\operatorname{LSE}(x_1, \ldots, x_n) = \ln\left(e^{x_1} + \ldots + e^{x_n}\right)$ — log-sum-exp. It must not be computed directly: $e^{1000}$ does not fit into a floating-point number. Factor out the largest exponential. Let $m = \max x_i$, then</p>
+  <div class="eq" id="eq-lse">$$\begin{aligned} \ln \sum_{i=1}^n e^{x_i} &= \ln\left(e^m \sum_{i=1}^n e^{x_i - m}\right) \\ &= m + \ln \sum_{i=1}^n e^{x_i - m}. \end{aligned}$$</div>
+  <p>Now all exponents are at most zero. We also see that this is a “soft maximum”: in the last sum one term equals $1$ and the others lie between $0$ and $1$, so $m &lt; \operatorname{LSE} \le m + \ln n$ for $n \ge 2$.</p>
+  <pre><code class="language-python">import numpy as np
+
+p = np.full(2000, 0.4)          # 2000 objects, each given probability 0.4
+print(np.prod(p))               # 0.0 — the product is lost
+print(np.sum(np.log(p)))        # -1832.58...
+
+def logsumexp(x):
+    m = x.max()
+    return m + np.log(np.sum(np.exp(x - m)))
+
+x = np.array([1000.0, 1001.0, 1002.0])
+print(np.log(np.sum(np.exp(x))))  # inf — overflow
+print(logsumexp(x))               # 1002.4076...</code></pre>
+  <p>The true product is about $10^{-796}$, while the smallest positive double-precision number is about $4.9 \cdot 10^{-324}$: anything below half of it is rounded to zero.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="The logarithm of a sum is not the sum of logarithms">
+    <p>$\ln(x + y) \ne \ln x + \ln y$. The right side is $\ln(xy)$. For example, $\ln(1 + 1) = \ln 2$, while $\ln 1 + \ln 1 = 0$. There is no simple formula for the logarithm of a sum, which is why trick <a class="eq-ref" href="#eq-lse"></a> is needed.</p>
+  </div>
+  <div class="env warn" data-label="A negative exponent is not a negative number">
+    <p>$2^{-3} = \frac18$, not $-8$. The exponential function is positive for all $x$; a negative exponent makes it small.</p>
+  </div>
+  <div class="env warn" data-label="Adding percentages">
+    <p>A rise of $10\,\%$ followed by a fall of $10\,\%$ does not bring you back: $1.1 \cdot 0.9 = 0.99$. It is the logarithms of the factors that add up: $\ln 1.1 + \ln 0.9 \approx 0.0953 - 0.1054 = -0.0101 \ne 0$.</p>
+  </div>
+  <div class="env warn" data-label="Losing the absolute value">
+    <p>$\ln x^2 = 2\ln|x|$. The formula $\ln x^2 = 2\ln x$ holds only for $x &gt; 0$: for $x = -3$ the left side equals $\ln 9$ and the right side is undefined.</p>
+  </div>
+  <div class="env warn" data-label="Mixing up the order of powers">
+    <p>$(2^3)^2 = 2^6 = 64$, but $2^{3^2} = 2^9 = 512$. Without brackets a tower is read from the top down, and its exponents must not be multiplied.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="powers and logarithms">
+    <p>Compute without a calculator: $16^{3/4}$, $\log_2 \frac{1}{32}$, $\ln\sqrt{e}$, $\log_9 27$, $e^{2\ln 3}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$16^{3/4} = (\sqrt[4]{16})^3 = 2^3 = 8$. $\frac{1}{32} = 2^{-5}$, so $\log_2\frac{1}{32} = -5$. $\ln\sqrt e = \ln e^{1/2} = \frac12$.</p>
+      <p>$\log_9 27 = \dfrac{\log_3 27}{\log_3 9} = \dfrac32$. $e^{2\ln 3} = (e^{\ln 3})^2 = 9$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="an equation with logarithms">
+    <p>Solve the equation $\log_2 x + \log_2(x - 2) = 3$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Both logarithms are defined only for $x &gt; 2$. There $\log_2\big(x(x-2)\big) = 3$, that is, $x^2 - 2x = 8$, with roots $x = 4$ and $x = -2$.</p>
+      <p>The number $-2$ is not in the domain $x &gt; 2$. Answer: $x = 4$. Check: $\log_2 4 + \log_2 2 = 2 + 1 = 3$. The extraneous root appeared because the product $x(x-2)$ is also positive for $x &lt; 0$, where the logarithms themselves do not exist.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="when the deposit reaches 5000">
+    <p>The deposit is $1000 \cdot 1.1^{\,t}$. After how many full years does the amount first reach at least $5000$? How many times longer is this than doubling?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$1.1^{\,t} \ge 5 \iff t \ge \dfrac{\ln 5}{\ln 1.1} \approx 16.89$, so after $17$ full years ($1000 \cdot 1.1^{17} \approx 5054$).</p>
+      <p>The ratio of the exact times is $\dfrac{\ln 5}{\ln 2} = \log_2 5 \approx 2.32$. Growing $5$ times takes about $2.32$ doublings at any rate.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="learning rate decay">
+    <p>The learning rate is multiplied by $0.95$ after every epoch. After how many epochs is it halved? Reduced a hundredfold? By what number must it be multiplied to halve in exactly $10$ epochs?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>By formula <a class="eq-ref" href="#eq-double"></a> $T_{1/2} = \dfrac{\ln 2}{-\ln 0.95} \approx 13.5$ epochs. For a hundredfold: $\dfrac{\ln 100}{-\ln 0.95} \approx 89.8$, that is, after $90$ epochs.</p>
+      <p>We need $q^{10} = \frac12$, hence $q = 2^{-1/10} \approx 0.933$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="logits of a classifier">
+    <p>Logistic regression gave a letter $z = 1.5$. Find the odds and the probability of spam. What threshold on $z$ makes a letter count as spam when $p \ge 0.9$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The odds are $e^{1.5} \approx 4.48$, the probability is $\sigma(1.5) = \dfrac{4.48}{5.48} \approx 0.818$.</p>
+      <p>The sigmoid is increasing, so $p \ge 0.9 \iff z \ge \ln\dfrac{0.9}{0.1} = \ln 9 \approx 2.197$. The letter with $z = 1.5$ will not be marked as spam.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a logarithm that is irrational">
+    <p>Prove that $\log_2 3$ is irrational.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Since $3 &gt; 1$, the logarithm is positive. Suppose $\log_2 3 = \frac mn$ with natural $m$ and $n$. Then $2^{m/n} = 3$, that is, $2^m = 3^n$. The left side is even and the right side is odd — a contradiction.</p>
+      <p>So $\log_2 3 = 1.58496\ldots$ cannot be written as a fraction, although the logarithm itself is defined by a condition on whole numbers.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="which is larger: e to the power π or π to the power e">
+    <p>Without computing the powers, prove that $e^\pi &gt; \pi^e$. Hint: substitute $x = \frac{\pi}{e} - 1$ into the main inequality $e^x \ge 1 + x$. You may use the fact that it is strict for $x \ne 0$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>For $x = \frac\pi e - 1 \ne 0$ we get $e^{\pi/e - 1} &gt; \frac{\pi}{e}$. Multiply by $e$: $e^{\pi/e} &gt; \pi$. Both sides are positive, and raising to the power $e &gt; 0$ preserves the inequality: $e^\pi &gt; \pi^e$.</p>
+      <p>The numbers are close: $e^\pi \approx 23.14$, $\pi^e \approx 22.46$. The same argument gives $e^t &gt; t^e$ for every positive $t \ne e$.</p>
+      <p>Strictness for $x \ne 0$: $e^x = (e^{x/2})^2$. If $x &gt; -2$, then $e^{x/2} \ge 1 + \frac x2 &gt; 0$ and $e^x \ge 1 + x + \frac{x^2}{4} &gt; 1 + x$. If $x \le -2$, the right side $1 + x$ is negative.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The exponential function $a^x$ ($a &gt; 0$, $a \ne 1$) is multiplied by $a$ for every unit step; its values for all exponents are forced by the rule $a^{x+y} = a^x a^y$.</li>
+      <li>$e = \lim\left(1 + \frac1n\right)^n \approx 2.71828$ is the result of compounding $100\,\%$ continuously; with a rate $r$ the factor per unit of time is $e^r$.</li>
+      <li>For all $x$ we have $e^x \ge 1 + x$, and for $x &gt; -1$ — $\ln(1 + x) \le x$.</li>
+      <li>$\log_a b$ is the exponent to which $a$ must be raised to get $b$; it is defined only for $b &gt; 0$.</li>
+      <li>The logarithm turns multiplication into addition and a power into a factor: this is how an unknown exponent is found. Doubling takes $\ln 2 / \ln q$ steps.</li>
+      <li>On a logarithmic scale exponential growth is a straight line.</li>
+      <li>The sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$ is inverse to the logit $\ln\frac{p}{1-p}$; products of probabilities are computed as sums of logarithms, and a sum of exponentials by factoring out the maximum.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "A quantity is multiplied by $3$ every hour. How many times does it grow in half an hour?", "options": ["$1.5$ times", "$2$ times", "$\\sqrt3 \\approx 1.73$ times", "$\\ln 3 \\approx 1.10$ times"], "answer": 2, "explain": "The half-hour factor applied twice gives $3$: $q^2 = 3$, $q = 3^{1/2} = \\sqrt3$. The answer $1.5$ is half of three — that is the logic of additions."},
+  {"q": "What is $\\ln(e^2 \\cdot 5)$?", "options": ["$2 + \\ln 5$", "$2\\ln 5$", "$10$", "$\\ln 5 + e^2$"], "answer": 0, "explain": "The logarithm of a product is the sum of logarithms: $\\ln e^2 + \\ln 5 = 2 + \\ln 5$."},
+  {"q": "What can be said about the sequence $\\left(1 + \\frac1n\\right)^n$?", "options": ["it grows without bound: the power keeps increasing", "it tends to $1$: the base approaches one", "it increases and stays below $e$", "it decreases to $e$"], "answer": 2, "explain": "The base tends to $1$, the exponent grows, and neither cause wins: the sequence increases and its supremum is $e$. The one that decreases to $e$ is a different sequence, with the exponent $n + 1$."},
+  {"q": "On a logarithmic scale the model’s loss against the epoch number is a straight line going down. What does it mean?", "options": ["the loss decreases by the same number every epoch", "the loss is multiplied by the same number less than $1$ every epoch", "the loss will soon become negative", "the model has stopped learning"], "answer": 1, "explain": "A linear function $\\ln L = \\alpha + \\beta t$ with $\\beta &lt; 0$ means $L = e^\\alpha (e^\\beta)^t$. A decrease by the same number would give a straight line on an ordinary scale."},
+  {"q": "For which $x$ is $\\ln x^2 = 2\\ln x$ true?", "options": ["for all $x$", "for all $x \\ne 0$", "for none", "for $x &gt; 0$"], "answer": 3, "explain": "The right side is defined only for $x &gt; 0$, and there the equality holds. For $x \\ne 0$ the version with the absolute value is correct: $\\ln x^2 = 2\\ln|x|$."},
+  {"q": "The logit went from $0$ to $2$. What happened to the odds and the probability?", "options": ["the odds grew $e^2 \\approx 7.39$ times, the probability went from $0.5$ to $0.881$", "both the odds and the probability grew $e^2$ times", "the probability grew by $2$", "the probability doubled"], "answer": 0, "explain": "An addition to the logit multiplies the odds: they were $1$ and became $e^2$. The probability $\\sigma(2) = 1/(1 + e^{-2}) \\approx 0.881$ and cannot exceed one."},
+  {"q": "Roughly how many years does it take for prices to double at an inflation rate of $5\\,\\%$ a year?", "options": ["$20$", "$14$", "$10$", "$40$"], "answer": 1, "explain": "$\\ln 2 / \\ln 1.05 \\approx 14.2$; the rule of 70 gives $70/5 = 14$. The answer $20$ comes from adding percentages without compounding them."},
+  {"q": "Why does a loss function add logarithms of probabilities instead of multiplying the probabilities themselves?", "options": ["logarithms are larger than the probabilities", "the sum of logarithms has a different, better optimum of the parameters", "the optimum is the same, and the sum does not round to zero and is convenient for derivatives", "probabilities must not be multiplied"], "answer": 2, "explain": "The logarithm is increasing, so the best parameters do not change. What changes is convenience: a product of thousands of numbers below $1$ becomes zero in a computer, while the sum stays accurate."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

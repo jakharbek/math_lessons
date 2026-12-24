@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="uz" data-lesson="5.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.4 Haqiqatga o‘xshashlik — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Haqiqatga o‘xshashlik mayda detallarigacha: uning ehtimollikdan farqi, tanga va normal taqsimot uchun maksimal haqiqatga o‘xshashlik usuli, MSE, MAE, log-loss va kross-entropiyani keltirib chiqarish, Kulbak — Leybler uzoqlashuvi, MAP va L2-regulyarizatsiya.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Mashinaviy o‘qitishda regressiya xatoning o‘rtacha kvadrati bo‘yicha, tasniflash esa log-loss bo‘yicha o‘qitiladi. Nega aynan shunday? Axir xato modulini, to‘rtinchi darajani yoki noto‘g‘ri javoblar ulushini olish ham mumkin-ku. Ma’lum bo‘lishicha, yo‘qotish funksiyasini o‘ylab topish shart emas: u ma’lumotlar qanday paydo bo‘lgani haqidagi farazdan kelib chiqadi.</p>
+  <p>Faraz bilan yo‘qotish funksiyasi orasidagi vositachi — haqiqatga o‘xshashlik. G‘oya bitta jumlaga sig‘adi: <strong>ko‘rilgan ma’lumotlar eng ehtimolli bo‘ladigan parametrlarni tanlang</strong>. Dars oxirida siz undan MSE, MAE, log-loss va kross-entropiyani keltirib chiqarasiz, $L_2$-regulyarizatsiya esa vaznlar haqidagi yana bitta qo‘shimcha farazning natijasi bo‘lib chiqadi.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: buni qaysi tanga qildi</h2>
+  <p>Qutida ikki xil tanga bor. Halol tangada gerb $0{,}5$ ehtimollik bilan, egilganida $0{,}7$ ehtimollik bilan tushadi. Kimdir tanga oldi, uni $10$ marta tashladi va yozib qo‘ydi: G G R G G G R G R G (G — gerb, R — raqam). Yettita gerb, uchta raqam. U qaysi tangani ushlagan edi?</p>
+  <p>Aynan shu yozuv har bir tangada qanchalik ehtimolli ekanini hisoblaymiz. Tashlashlar mustaqil, ehtimolliklar ko‘paytiriladi:</p>
+  <ul>
+    <li>halol: $0{,}5^{7} \cdot 0{,}5^{3} = 0{,}5^{10} \approx 0{,}000977$;</li>
+    <li>egilgan: $0{,}7^{7} \cdot 0{,}3^{3} \approx 0{,}002224$.</li>
+  </ul>
+  <p>Ikkala son ham juda kichik va bu odatiy: o‘nta tashlashning istalgan aniq yozuvi kam ehtimolli. Muhimi — solishtirish. Egilgan tanga yozuvni $2{,}28$ marta yaxshiroq tushuntiradi.</p>
+  <div class="env intuition">
+    <p>Tergovchi aynan shunday dalillar to‘plamining ehtimolligi kattami, deb so‘ramaydi. U voqealarning qaysi talqinida bu dalillar to‘plami eng kam ajablanarli ekanini so‘raydi. Ma’lumotlar allaqachon bor va o‘zgarmaydi, talqinlar esa o‘zgaradi.</p>
+  </div>
+  <p>Endi gerb ehtimolligi $p$ $0$ dan $1$ gacha istalgan son bo‘lishi mumkin bo‘lsin. Har bir $p$ uchun yozuvning o‘z ehtimolligi bor: $p^7(1-p)^3$. Uni eng katta qiladigan $p$ ni topish qoldi.</p>
+</section>
+
+<section id="definition">
+  <h2>Ta’rif</h2>
+  <div class="env def" data-name="haqiqatga o‘xshashlik">
+    <p>$\theta$ parametrli model $D = (x_1, \ldots, x_n)$ ma’lumotlar to‘plamiga $P(D \mid \theta)$ ehtimollikni, miqdorlar uzluksiz bo‘lsa, $f(D \mid \theta)$ birgalikdagi zichlikni bersin. Parametrning <strong>haqiqatga o‘xshashligi</strong> (likelihood) deb ma’lumotlar qotirilib, parametr o‘zgargandagi shu miqdorning o‘ziga aytiladi:</p>
+    <div class="eq" id="eq-lik">$$\mathcal L(\theta) = P(D \mid \theta) \qquad \text{yoki} \qquad \mathcal L(\theta) = f(D \mid \theta).$$</div>
+    <p>Agar kuzatuvlar mustaqil va bir xil taqsimlangan bo‘lsa, $\mathcal L(\theta) = \prod_{i=1}^{n} f(x_i \mid \theta).$</p>
+  </div>
+  <dl class="legend">
+    <dt>$D$</dt><dd>allaqachon kuzatilgan narsa; bu formulada — o‘zgarmas</dd>
+    <dt>$\theta$</dt><dd>bitta yoki bir nechta parametr: tangada $p$, normal taqsimotda $(\mu; \sigma)$ juftlik, neyron tarmoqda vaznlar</dd>
+    <dt>$f(x \mid \theta)$</dt><dd>$\theta$ parametrli modelda $x$ qiymatning ehtimolligi yoki zichligi</dd>
+  </dl>
+  <div class="env def" data-name="maksimal haqiqatga o‘xshashlik bahosi">
+    <p><strong>Maksimal haqiqatga o‘xshashlik bahosi</strong> (maximum likelihood estimate, MLE) deb haqiqatga o‘xshashlik eng katta qiymatiga erishadigan $\hat\theta$ qiymatga aytiladi: barcha joiz $\theta$ lar uchun $\mathcal L(\hat\theta) \ge \mathcal L(\theta)$.</p>
+  </div>
+  <p>Bunday baho bo‘lmasligi ham (eng katta qiymatga erishilmaydi), yagona bo‘lmasligi ham mumkin. Ikkala hol ham hali uchraydi.</p>
+</section>
+
+<section id="not-probability">
+  <h2>Haqiqatga o‘xshashlik parametr ehtimolligi emas</h2>
+  <p>Formula bitta, uni esa ikki yo‘nalishda o‘qish mumkin. $n$ ta tashlashda $k$ ta gerb tushish ehtimolligini olamiz: $C_n^k\,p^k(1-p)^{n-k}$, bunda $C_n^k$ — $k$ ta gerbni $n$ ta joyga qo‘yish usullari soni.</p>
+  <ul>
+    <li>$p$ ni qotirib, $k$ ni o‘zgartiramiz. Bu ehtimolliklar taqsimoti: barcha $k = 0, 1, \ldots, n$ natijalar bo‘yicha yig‘indi $1$ ga teng.</li>
+    <li>$k$ ni qotirib, $p$ ni o‘zgartiramiz. Bu haqiqatga o‘xshashlik. U yig‘ilib bir bo‘lishi shart emas: egri chiziq ostidagi yuza $\int_0^1 C_n^k\,p^k(1-p)^{n-k}\,dp = \frac{1}{n+1}$, $n = 10$ da atigi $\frac{1}{11}$ (bo‘laklab integrallash bilan isbotlanadi).</li>
+  </ul>
+
+  <div data-widget="like-coin">
+    <p class="figcaption">«$p$ o‘zgaradi / $k$ o‘zgaradi» tugmasi bitta formulani ikki o‘q bo‘ylab ko‘rsatadi. To‘q sariq qiymat ikkala ko‘rinishda bir xil: bu bitta son. Yashil nuqta — haqiqatga o‘xshashlik maksimumi. Gerblar ulushini saqlab, $n$ ni oshiring: cho‘qqi torayadi, ya’ni ma’lumotlar parametrlarni bir-biridan borgan sari ishonchliroq ajratadi.</p>
+  </div>
+
+  <p>Shuning uchun «$p = 0{,}7$ bo‘lish ehtimolligi $0{,}0022$ ga teng» degan jumla noto‘g‘ri. To‘g‘risi: «$p = 0{,}7$ da ko‘rilgan yozuvning ehtimolligi $0{,}0022$». Parametr ehtimolliklari haqida gapirish uchun tajribagacha qaysi parametrlar ehtimolli bo‘lganini ham bilish kerak — bu <a data-lesson="5.1" data-case="gen"></a> darsidagi Bayes formulasi, unga <a href="#map">MAP haqidagi bo‘limda</a> qaytamiz.</p>
+  <div class="env note">
+    <p>Tashlashlarning tartibli yozuvi uchun haqiqatga o‘xshashlik $p^7(1-p)^3$ ga, faqat gerblar soni ma’lum bo‘lsa, $C_{10}^{7}\,p^7(1-p)^3 = 120\,p^7(1-p)^3$ ga teng. $120$ ko‘paytuvchi $p$ ga bog‘liq emas: u na maksimum o‘rnini, na haqiqatga o‘xshashliklar nisbatini o‘zgartiradi. Shuning uchun parametrsiz ko‘paytuvchilarni tashlab yuborish mumkin.</p>
+  </div>
+</section>
+
+<section id="coin">
+  <h2>Tanga: maksimum va logarifm</h2>
+  <p>Ko‘paytmaning maksimumini izlash noqulay, shuning uchun logarifm olinadi. U qat’iy o‘suvchi, ya’ni katta haqiqatga o‘xshashlikka katta logarifm mos keladi va maksimum nuqtasi surilmaydi, ko‘paytma esa yig‘indiga aylanadi:</p>
+  <div class="eq" id="eq-ll">$$\ell(\theta) = \ln \mathcal L(\theta) = \sum_{i=1}^{n} \ln f(x_i \mid \theta).$$</div>
+  <p>$\ell$ funksiya <span class="term">haqiqatga o‘xshashlik logarifmi</span> (log-likelihood) deb ataladi. $\mathcal L(\theta) = 0$ bo‘lgan joyda $\ell(\theta) = -\infty$ deb hisoblaymiz.</p>
+  <div class="env thm" data-name="muvaffaqiyat ehtimolligi bahosi">
+    <p>Muvaffaqiyat ehtimolligi $p \in [0; 1]$ bo‘lgan $n \ge 1$ ta mustaqil sinovda $k$ ta muvaffaqiyat yuz bergan bo‘lsin. U holda $\mathcal L(p) = p^k(1-p)^{n-k}$ haqiqatga o‘xshashlik yagona maksimumga ega:</p>
+    <div class="eq" id="eq-phat">$$\hat p = \frac{k}{n}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$0 &lt; k &lt; n$ bo‘lsin. U holda $\mathcal L(0) = \mathcal L(1) = 0$, kesma ichida esa $\mathcal L &gt; 0$ va logarifm olish mumkin: $\ell(p) = k\ln p + (n-k)\ln(1-p)$. Uning hosilasi</p>
+      <div class="eq nonum">$$\ell'(p) = \frac{k}{p} - \frac{n-k}{1-p} = \frac{k - np}{p(1-p)}$$</div>
+      <p>$p &lt; k/n$ da musbat, $p &gt; k/n$ da manfiy. Demak, $\ell$ avval o‘sadi, keyin kamayadi va $p = k/n$ — yagona maksimum nuqtasi.</p>
+      <p>Chetki hollar. $k = n$ da $\mathcal L(p) = p^n$ funksiya $[0; 1]$ da o‘sadi, maksimum $p = 1 = k/n$ da. $k = 0$ da $(1-p)^n$ funksiya kamayadi, maksimum $p = 0 = k/n$ da.</p>
+    </div>
+  </details>
+  <p>Bizning yozuv uchun $\hat p = 7/10$. Javob sog‘lom fikr aytadigan narsa — gerblar ulushi bilan mos tushdi. Usulning qadri shundaki, u bunday ishora yo‘q joyda ham ishlaydi.</p>
+  <h3>Kompyuterga logarifm nega kerak</h3>
+  <p>Ikkinchi sabab ham bor. Model $1000$ ta obyektning har biriga $0{,}4$ ehtimollik bergan bo‘lsin. Ularning ko‘paytmasi $0{,}4^{1000} \approx 10^{-398}$ ikkilangan aniqlikdagi eng kichik musbat sondan ham kichik va kompyuter nol yozadi. $1000 \ln 0{,}4 \approx -916{,}29$ logarifmlar yig‘indisi esa oddiy son. Bunday yig‘indilarni yo‘qotishsiz hisoblash haqida — <a data-lesson="1.4" data-case="prep"></a> darsida.</p>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: retsept</h2>
+  <p>Keyingi barcha xulosalar bir xil bajariladi, faqat birinchi qadam o‘zgaradi.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Ma’lumotlar qanday paydo bo‘lishini faraz qilish</summary>
+      <div class="bone-body">
+        <p>Bitta kuzatuvning taqsimoti va uning parametrlarini aytish. Tanga: gerb $p$ ehtimollik bilan. Bu mazmunli faraz va u muvaffaqiyatsiz bo‘lishi ham mumkin. Usul tanlangan model ichidagi eng yaxshi parametrni topadi, lekin modelning o‘zi yomonligini aytmaydi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Haqiqatga o‘xshashlikni yozish</summary>
+      <div class="bone-body">
+        <p>Kuzatuvlarning ehtimolliklarini yoki zichliklarini ko‘paytirish. Mustaqillik shu yerda ishlatiladi.</p>
+        <details class="bone">
+          <summary>Agar kuzatuvlar bog‘liq bo‘lsa-chi</summary>
+          <div class="bone-body"><p>U holda ko‘paytma noto‘g‘ri va birgalikdagi ehtimollik kerak. Ketma-ketlik uchun u ko‘paytirish qoidasi bo‘yicha yoyiladi: $P(x_1)\,P(x_2 \mid x_1)\,P(x_3 \mid x_1, x_2)\cdots$ Til modellarida matnning haqiqatga o‘xshashligi aynan shunday yoziladi.</p></div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Logarifm olish va ishorani almashtirish</summary>
+      <div class="bone-body">
+        <p>$\ell$ ning maksimumi — $-\ell$ ning minimumi. $-\frac1n \ell(\theta)$ miqdor, ya’ni haqiqatga o‘xshashlikning o‘rtacha minus-logarifmi (negative log-likelihood, NLL), yo‘qotish funksiyasi deb ataladi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Parametrga bog‘liq bo‘lmagan narsani tashlab yuborish</summary>
+      <div class="bone-body">
+        <p>O‘zgarmas qo‘shiluvchilar va musbat ko‘paytuvchilar minimum nuqtasini o‘zgartirmaydi. Shu qadamdan keyin formulalar odatda tanish ko‘rinishga keladi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Minimumni topish</summary>
+      <div class="bone-body">
+        <p>Yo hosilani nolga tenglab, bu rostdan ham haqiqatga o‘xshashlikning eng katta qiymati ekanini tekshirish, yo tenglama yechilmasa, gradiyent tushishni ishga tushirish.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="normal">
+  <h2>Normal taqsimot: o‘rtacha va tarqoqlik</h2>
+  <p><a data-lesson="5.3" data-case="gen"></a> darsidagi qahva qutilariga qaytamiz. Beshtasi tortildi: $246$, $249$, $250$, $253$, $257$ g. Massalarni mustaqil va $\mathcal N(\mu, \sigma^2)$ bo‘yicha taqsimlangan deb hisoblaymiz, ikkala parametr noma’lum. Ma’lumotlarni qaysi qo‘ng‘iroq eng yaxshi tushuntiradi?</p>
+  <div class="env thm" data-name="normal taqsimot uchun baholar">
+    <p>$x_1, \ldots, x_n$ — $\mathcal N(\mu, \sigma^2)$ dan olingan mustaqil kuzatuvlar bo‘lsin va ular orasida turlilari bo‘lsin. U holda haqiqatga o‘xshashlik $\mu$ va $\sigma &gt; 0$ bo‘yicha yagona maksimumga ega:</p>
+    <div class="eq" id="eq-normal">$$\hat\mu = \bar x = \frac1n\sum_{i=1}^n x_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n (x_i - \bar x)^2.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\mathcal N(\mu, \sigma^2)$ zichligining $x_i$ nuqtadagi logarifmi $-\ln(\sigma\sqrt{2\pi}) - \frac{(x_i-\mu)^2}{2\sigma^2}$ ga teng, shuning uchun</p>
+      <div class="eq" id="eq-nll-normal">$$\ell(\mu, \sigma) = -n\ln\!\big(\sigma\sqrt{2\pi}\big) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2.$$</div>
+      <p><strong>$\mu$ bo‘yicha.</strong> Istalgan $\sigma$ da eng katta qiymat kvadratlar yig‘indisi eng kichik bo‘lgan joyda chiqadi. $S = \sum (x_i - \bar x)^2$ deb belgilaymiz. $\sum(x_i - \bar x) = 0$ bo‘lgani uchun $\sum(x_i - \mu)^2 = S + n(\bar x - \mu)^2$. Bu ifodaning minimumi $\mu = \bar x$ da va faqat o‘sha yerda.</p>
+      <p><strong>$\sigma$ bo‘yicha.</strong> $\mu = \bar x$ ni qo‘yamiz: $g(\sigma) = -n\ln\sigma - \frac{S}{2\sigma^2} + \text{const}$ funksiya qoldi. Uning hosilasi $g'(\sigma) = -\frac{n}{\sigma} + \frac{S}{\sigma^3} = \frac{S - n\sigma^2}{\sigma^3}$ ifoda $\sigma^2 &lt; S/n$ da musbat, $\sigma^2 &gt; S/n$ da manfiy. Kuzatuvlar orasida turlilari bor, shuning uchun $S &gt; 0$ va maksimumga $\sigma^2 = S/n$ da erishiladi.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="beshta quti">
+    <p>$\hat\mu = 1255/5 = 251$. Chetlanishlar: $-5, -2, -1, 2, 6$, kvadratlar yig‘indisi $25 + 4 + 1 + 4 + 36 = 70$. Shuning uchun $\hat\sigma^2 = 70/5 = 14$ va $\hat\sigma \approx 3{,}74$ g.</p>
+    <p>Eng katta qiymat $\ell(251; 3{,}74) \approx -13{,}692$. Taqqoslash uchun, haqiqiy $\mu = 250$, $\sigma = 4$ li qo‘ng‘iroq $-13{,}870$ beradi. Baho o‘z tanlanmasiga doim haqiqiy parametrlardan yomon mos kelmaydi: maksimum degani shu.</p>
+  </div>
+
+  <div data-widget="fit-normal">
+    <p class="figcaption">Har bir ko‘k tayoqchaning balandligi — o‘lchov nuqtasidagi zichlik; haqiqatga o‘xshashlik — beshta balandlikning ko‘paytmasi. $\mu$ va $\sigma$ ni suring va $\ell(\mu, \sigma)$ ni kuzating. Juda keng qo‘ng‘iroq hamma joyda past, juda tor qo‘ng‘iroq chetki nuqtalarga yetmaydi. «$\ell(\mu, \sigma)$ xaritasi» ko‘rinishida sath chiziqlari ko‘rsatilgan: to‘q sariq nuqta — sizning parametrlaringiz, yashil — maksimum.</p>
+  </div>
+
+  <h3>Dispersiya bahosi siljigan</h3>
+  <p><a data-lesson="5.2" data-case="prep"></a> darsida dispersiyaning siljimagan bahosi o‘sha yig‘indini $n - 1$ ga bo‘lar edi, bu yerda esa $n$ turibdi. O‘sha yerda $\mathbb{E}\big[\sum (X_i - \bar X)^2\big] = (n-1)\sigma^2$ ekani ham isbotlangan. Demak,</p>
+  <div class="eq" id="eq-bias">$$\mathbb{E}\big[\hat\sigma^2\big] = \frac{n-1}{n}\,\sigma^2 &lt; \sigma^2.$$</div>
+  <p>Maksimal haqiqatga o‘xshashlik usuli dispersiyani o‘rtacha hisobda kamaytirib ko‘rsatadi: $\bar x$ markaz o‘sha nuqtalarning o‘ziga moslangan va undan chetlanishlar haqiqiy $\mu$ dan chetlanishlarga qaraganda kichik. $n = 5$ da beshdan bir qismi yo‘qoladi (qutilarimiz uchun $14$, $70/4 = 17{,}5$ o‘rniga), $n = 1000$ da mingdan biri. Maksimal haqiqatga o‘xshashlik siljimaganlikni va’da qilmaydi. Lekin $n$ o‘sganda va model odatdagi silliqlik shartlarini qanoatlantirganda baho haqiqiy parametrga yaqinlashadi.</p>
+</section>
+
+<section id="regression">
+  <h2>MSE va MAE qayerdan keladi</h2>
+  <p>Endi har bir obyektning $x_i$ belgisi va $y_i$ javobi bor, model esa $\hat y_i = wx_i + b$ ni bashorat qiladi. Javob — bashorat plyus shovqin deb faraz qilamiz: $y_i = wx_i + b + \varepsilon_i$. Hammasini qaysi shovqinni tanlaganimiz hal qiladi.</p>
+  <div class="env thm" data-name="yo‘qotish funksiyasini shovqin belgilaydi">
+    <p>$y_i = \hat y_i + \varepsilon_i$ bo‘lsin, bunda $\varepsilon_i$ shovqinlar mustaqil, shovqin masshtabi esa barcha obyektlar uchun bir xil.</p>
+    <ol>
+      <li>Agar $\varepsilon_i \sim \mathcal N(0, \sigma^2)$ bo‘lsa, istalgan $\sigma &gt; 0$ da haqiqatga o‘xshashlikning $w$ va $b$ bo‘yicha maksimumiga MSE, ya’ni $\frac1n\sum(y_i - \hat y_i)^2$ eng kichik bo‘lgan joyda erishiladi.</li>
+      <li>Agar $\varepsilon_i$ zichligi $\frac{1}{2c}e^{-|\varepsilon|/c}$ bo‘lgan Laplas taqsimotiga ega bo‘lsa, istalgan $c &gt; 0$ da — MAE, ya’ni $\frac1n\sum|y_i - \hat y_i|$ eng kichik bo‘lgan joyda.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$x_i$ berilganda $y_i$ javobning zichligi — shovqinning $y_i - \hat y_i$ nuqtadagi zichligi. Ko‘paytma logarifmini olib, ishorani almashtiramiz:</p>
+      <div class="eq" id="eq-mse">$$-\ell(w, b) = n\ln\!\big(\sigma\sqrt{2\pi}\big) + \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \hat y_i)^2,$$</div>
+      <div class="eq" id="eq-mae">$$-\ell(w, b) = n\ln(2c) + \frac1c\sum_{i=1}^n |y_i - \hat y_i|.$$</div>
+      <p>Birinchi qo‘shiluvchilar $w$ va $b$ ga bog‘liq emas, $\frac{1}{2\sigma^2}$ va $\frac1c$ ko‘paytuvchilar esa musbat. Shuning uchun $-\ell$ ning minimum nuqtalari birinchi holda kvadratlar yig‘indisining, ikkinchisida modullar yig‘indisining minimum nuqtalari bilan ustma-ust tushadi.</p>
+    </div>
+  </details>
+  <p>Isbotda modelning chiziqliligi haqida bir og‘iz ham so‘z yo‘q: $\hat y_i$ ni neyron tarmoq ham berishi mumkin. Normal qo‘ng‘iroq daraja ko‘rsatkichida kvadrat turadi, yo‘qotish ham shuning uchun kvadratik. Logarifm bu yerda eksponentani olib tashlaydi.</p>
+  <h3>Ikki javob nimasi bilan farq qiladi</h3>
+  <p>Laplas taqsimotining dumi qalinroq: uzoq chetlanishlar unga normal taqsimotdagi kabi ajablanarli emas. Shuning uchun MAE chetga chiqqan nuqtalarga xotirjamroq qaraydi. Bu eng sodda modelda — barcha javoblar uchun bitta $m$ sonida ham ko‘rinadi. Kvadratlar yig‘indisining minimumi o‘rtachani beradi (yuqorida isbotlangan), modullar yig‘indisi esa medianaga olib keladi.</p>
+  <details class="deeper">
+    <summary>Nega modullar yig‘indisi medianaga olib keladi</summary>
+    <div class="deeper-body">
+      <p>$F(m) = \sum |y_i - m|$ bo‘lsin. Bu funksiya uzluksiz va qo‘shni $y_i$ lar orasida chiziqli. Agar $m$ hech bir javob bilan ustma-ust tushmasa, $F$ ning qiyaligi $m$ dan chapdagi javoblar soni minus $m$ dan o‘ngdagi javoblar soniga teng: $y_i &lt; m$ li qo‘shiluvchi $1$ qiyalik bilan o‘sadi, $y_i &gt; m$ lisi $-1$ qiyalik bilan kamayadi.</p>
+      <p>$m$ dan chapda javoblarning yarmidan kami turgan paytda $F$ kamayadi; chapda yarmidan ko‘pi bo‘lishi bilan o‘sadi. $n$ toq va javoblar har xil bo‘lsa, minimum aynan tartib bo‘yicha o‘rtadagi javobda. $n$ juft bo‘lsa, ikki o‘rta javob orasidagi qiyalik nolga teng va ular orasidagi har bir nuqta minimum: haqiqatga o‘xshashlik maksimumi yagona emas.</p>
+      <p>Beshta quti uchun o‘rtacha $251$, mediana $250$. Agar oxirgi $257$ massa xato bilan $357$ deb yozilsa, o‘rtacha $271$ bo‘ladi, mediana esa $250$ ligicha qoladi.</p>
+    </div>
+  </details>
+
+  <div data-widget="noise-fit">
+    <p class="figcaption">Oltita obyekt va ikkita to‘g‘ri chiziq: ko‘gi kvadratlar yig‘indisini (normal shovqin), to‘q sarig‘i modullar yig‘indisini (Laplas shovqini) minimallashtiradi. «Chetga chiqarish» ni bosing yoki nuqtani sichqoncha bilan torting; klaviaturada nuqta strelkalar bilan suriladi. Ko‘k chiziqning qiyaligi $1{,}13$ dan $2{,}56$ ga o‘zgaradi, to‘q sarig‘i esa $y = x + 0{,}5$ ligicha qoladi.</p>
+  </div>
+  <p>Bundan MAE yaxshiroq degan xulosa chiqmaydi. Agar shovqin rostdan ham normal bo‘lsa, kvadrat ma’lumotlardan aniqroq foydalanadi. MSE normallikka ishonmasdan ham minimallashtiriladi: unda model berilgan $x$ dagi javobning o‘rtacha qiymatini bashorat qilishni o‘rganadi. Teorema boshqa narsa haqida: har bir tanlovga shovqin haqidagi qaysi faraz mos keladi.</p>
+</section>
+
+<section id="classification">
+  <h2>Log-loss qayerdan keladi</h2>
+  <p>$y_i$ javob $0$ yoki $1$ ga teng. Model $1$-sinf ehtimolligini beradi: avval $z_i = wx_i + b$ soni, keyin sigmoida $p_i = \sigma(z_i) = \frac{1}{1 + e^{-z_i}}$ (<a data-lesson="2.3"></a>). Bu yerda $\sigma$ — sigmoida, standart chetlanish emas. Har bir obyekt — gerbi $p_i$ ehtimollik bilan tushadigan o‘z tangasini tashlash.</p>
+  <p>Ko‘rilgan javobning ehtimolligi $y_i = 1$ bo‘lsa $p_i$, $y_i = 0$ bo‘lsa $1 - p_i$ ga teng. Ikkala satr bitta formula bilan yoziladi: $p_i^{y_i}(1 - p_i)^{1 - y_i}$. O‘rtacha minus-logarifmni olamiz:</p>
+  <div class="eq" id="eq-logloss">$$L(w, b) = -\frac1n\sum_{i=1}^n \big[\,y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\,\big].$$</div>
+  <p>Bu — <span class="term">log-loss</span>, u ikkilik kross-entropiya deb ham ataladi. U ishonchli xatolarni jazolaydi: model to‘g‘ri javobga $0{,}9$ ehtimollik bergan bo‘lsa, yo‘qotish $0{,}105$, $0{,}5$ bo‘lsa — $0{,}693$, $0{,}01$ bo‘lsa — $4{,}605$.</p>
+  <div class="env thm" data-name="logistik regressiya log-loss funksiyasining gradiyenti">
+    <p>$p_i = \sigma(wx_i + b)$ model uchun</p>
+    <div class="eq" id="eq-grad">$$\frac{\partial L}{\partial w} = \frac1n\sum_{i=1}^n (p_i - y_i)\,x_i, \qquad \frac{\partial L}{\partial b} = \frac1n\sum_{i=1}^n (p_i - y_i).$$</div>
+    <p>$L(w, b)$ funksiya qavariq, shuning uchun gradiyent nolga teng bo‘lgan har qanday nuqta — uning global minimumi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Bitta obyekt yo‘qotishini $z$ orqali yozamiz. $\ln p = \ln\frac{e^z}{1 + e^z} = z - \ln(1 + e^z)$ va $\ln(1 - p) = -\ln(1 + e^z)$ bo‘lgani uchun</p>
+      <div class="eq nonum">$$-y\ln p - (1 - y)\ln(1 - p) = \ln(1 + e^z) - yz.$$</div>
+      <p>$z$ bo‘yicha hosila $\frac{e^z}{1 + e^z} - y = \sigma(z) - y = p - y$. Zanjir qoidasi bo‘yicha $\frac{\partial z}{\partial w} = x$ va $\frac{\partial z}{\partial b} = 1$ ga ko‘paytiramiz va obyektlar bo‘yicha o‘rtachalaymiz.</p>
+      <p>Qavariqlik. $\ln(1 + e^z) - yz$ ning $z$ bo‘yicha ikkinchi hosilasi $\sigma(z)(1 - \sigma(z)) &gt; 0$, ya’ni bitta obyekt yo‘qotishi $z$ bo‘yicha qavariq. $z = wx + b$ miqdor $(w; b)$ bo‘yicha chiziqli, chiziqli funksiyaning qavariq funksiyasi qavariq, qavariqlar yig‘indisi ham qavariq. Batafsil — <a data-lesson="6.2" data-case="prep"></a> darsida.</p>
+    </div>
+  </details>
+  <p>Gradiyent sodda tuzilgan: «bashorat minus javob» ko‘paytirilgan belgi. Chiziqli modelli MSE da $w$ bo‘yicha gradiyent $\frac2n\sum(\hat y_i - y_i)x_i$ — ko‘rinishi xuddi shunday. Bu tasodif emas: ikkala holda ham yo‘qotish — haqiqatga o‘xshashlikning minus-logarifmi, model chiqishi esa javob taqsimotiga moslab tanlangan.</p>
+
+  <div data-widget="logit-fit">
+    <p class="figcaption">Har bir obyektdagi tayoqcha — model to‘g‘ri javobga bergan ehtimollik: ko‘k $1$-sinfda u pastdan egri chiziqqacha, to‘q sariq $0$-sinfda yuqoridan egri chiziqqacha boradi. $w$ va $b$ ni o‘zingiz suring yoki «Tushish qadami» ni ($\eta = 1$) bosing. Keyin «Ajraladi» ni tanlab, «100 qadam» ni bir necha marta bosing: vazn to‘xtamaydi. $L_2$ jarimasini yoqib, takrorlang. Jarima yoqilganda $\partial L/\partial w$ jarima hosilasi bilan birga, log-loss esa jarimasiz ko‘rsatiladi.</p>
+  </div>
+  <p>«Gradiyent nolga teng» tenglamasi bu yerda oshkor ko‘rinishda yechilmaydi, shuning uchun minimum sonli usulda izlanadi. O‘sha sakkizta obyekt kodda:</p>
+  <pre><code class="language-python">import numpy as np
+x = np.array([-3, -2, -1.5, -0.5, 0.5, 1, 2, 3])
+y = np.array([0, 0, 1, 0, 0, 1, 1, 1])
+w, b = 0.0, 0.0
+for step in range(200):
+    p = 1 / (1 + np.exp(-(w * x + b)))
+    w -= np.mean((p - y) * x)          # η = 1
+    b -= np.mean(p - y)
+z = w * x + b
+loss = np.mean(np.logaddexp(0, z) - y * z)
+print(round(float(w), 4), round(float(b), 4), round(float(loss), 4))
+# 0.8775 0.067 0.4738</code></pre>
+  <h3>Bir nechta sinf</h3>
+  <p>Sinflar $K$ ta bo‘lsin va model $z_1, \ldots, z_K$ sonlarni bersin. Softmax ularni $p_k = \frac{e^{z_k}}{e^{z_1} + \ldots + e^{z_K}}$ ehtimolliklarga aylantiradi. To‘g‘ri sinfi $c$ bo‘lgan bitta obyektning haqiqatga o‘xshashligi $p_c$, yo‘qotishi esa $-\ln p_c$ ga teng. Agar javob $c$ o‘rnida $1$, qolgan joylarida nollar turgan $\mathbf{y}$ vektor bilan yozilsa, $-\ln p_c = -\sum_k y_k \ln p_k$. Bu — kross-entropiya. Masalan, $\mathbf{z} = (2; 1; 0)$ da ehtimolliklar taxminan $(0{,}665; 0{,}245; 0{,}090)$ va birinchi sinf to‘g‘ri bo‘lsa, yo‘qotish $-\ln 0{,}665 \approx 0{,}408$. Gradiyent yana $\mathbf{p} - \mathbf{y}$ — xulosasi <a data-lesson="8.3" data-case="prep"></a> darsida.</p>
+</section>
+
+<section id="kl">
+  <h2>O‘sha minimum boshqa tomondan: kross-entropiya va KL</h2>
+  <p>Haqiqatga o‘xshashlikning minus-logarifmi aslida nimani o‘lchaydi? $p$ — chekli sondagi natijalar bo‘yicha haqiqiy taqsimot, $q$ — model taklif qiladigan taqsimot bo‘lsin, bunda $p_i &gt; 0$ bo‘lgan hamma joyda $q_i &gt; 0$. $p_i = 0$ li qo‘shiluvchilarni nolga teng deb olamiz.</p>
+  <div class="env def" data-name="entropiya, kross-entropiya, Kulbak — Leybler uzoqlashuvi">
+    <div class="eq" id="eq-kl">$$\begin{gathered} H(p) = -\sum_i p_i \ln p_i, \qquad H(p, q) = -\sum_i p_i \ln q_i, \\[6pt] \mathrm{KL}(p \,\|\, q) = \sum_i p_i \ln\frac{p_i}{q_i} = H(p, q) - H(p). \end{gathered}$$</div>
+  </div>
+  <p>$-\ln q_i$ miqdorni modelning $i$ natijadan ajablanishi deb tushunish mumkin: unga qanchalik kichik ehtimollik bergan bo‘lsa, ajablanish shunchalik katta. U holda $H(p, q)$ — natijalar $p$ dan kelgandagi o‘rtacha ajablanish, $H(p)$ esa $p$ ni aniq biladigan kishining o‘rtacha ajablanishi. KL — noto‘g‘ri modelning narxi.</p>
+  <div class="env thm" data-name="Gibbs tengsizligi">
+    <p>$\mathrm{KL}(p \,\|\, q) \ge 0$, bunda tenglik faqat $q = p$ da o‘rinli.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Barcha $t &gt; 0$ uchun $\ln t \le t - 1$, tenglik esa faqat $t = 1$ da: $t - 1 - \ln t$ funksiyaning hosilasi $1 - \frac1t$, u $t = 1$ gacha kamayadi, keyin o‘sadi va minimumi nolga teng. $t = q_i/p_i$ ni qo‘yib, $p_i &gt; 0$ bo‘lgan barcha $i$ lar bo‘yicha qo‘shamiz:</p>
+      <div class="eq nonum">$$-\mathrm{KL}(p \,\|\, q) = \sum_{p_i &gt; 0} p_i \ln\frac{q_i}{p_i} \le \sum_{p_i &gt; 0} p_i\left(\frac{q_i}{p_i} - 1\right) = \sum_{p_i &gt; 0} q_i - 1 \le 0.$$</div>
+      <p>Agar hamma joyda tenglik bo‘lsa, $p_i &gt; 0$ bo‘lgan barcha $i$ larda $q_i = p_i$. U holda bu $q_i$ lar yig‘indisi $1$, qolgan $q_i$ lar esa $p_i$ kabi nolga teng. Demak, $q = p$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="ob-havoning ikki modeli">
+    <p>$p = (0{,}7; 0{,}2; 0{,}1)$ — quyoshli, bulutli va yomg‘irli kunlar ulushi bo‘lsin, model esa $q = (0{,}5; 0{,}3; 0{,}2)$ deydi. U holda $H(p) \approx 0{,}8018$, $H(p, q) \approx 0{,}8869$ va $\mathrm{KL}(p \,\|\, q) \approx 0{,}0851$. Teskari yo‘nalishda $\mathrm{KL}(q \,\|\, p) \approx 0{,}0920$: KL simmetrik emas, shuning uchun u masofa emas.</p>
+  </div>
+  <p>Endi buni haqiqatga o‘xshashlik bilan bog‘laymiz. $\hat p$ — natijalarning tanlanmadagi ulushlari bo‘lsin: $j$ natija $n_j$ marta uchragan, $\hat p_j = n_j/n$. Bir xil qo‘shiluvchilarni guruhlaymiz:</p>
+  <div class="eq" id="eq-nll-kl">$$\begin{gathered} -\frac1n\,\ell(\theta) = -\sum_j \hat p_j \ln q_j(\theta) = H\big(\hat p, q(\theta)\big), \\[6pt] H\big(\hat p, q(\theta)\big) = H(\hat p) + \mathrm{KL}\big(\hat p \,\|\, q(\theta)\big). \end{gathered}$$</div>
+  <p>Ma’lumotlar entropiyasi $H(\hat p)$ parametrlarga bog‘liq emas. Shuning uchun uch masala aslida bitta: haqiqatga o‘xshashlikni maksimallashtirish, ma’lumotlar bilan kross-entropiyani minimallashtirish, ma’lumotlardan modelgacha KL ni minimallashtirish. $\hat p = (0{,}7; 0{,}3)$ bo‘lgan tanga uchun eng yaxshi o‘rtacha minus-logarifm $H(\hat p) \approx 0{,}6109$ ga teng. Halol tangada u $\ln 2 \approx 0{,}6931$, farq $0{,}0823$ — bu KL, va $e^{10 \cdot 0{,}0823} \approx 2{,}28$ — dars boshidagi o‘sha haqiqatga o‘xshashliklar nisbati.</p>
+  <div class="env note">
+    <p>O‘qitishda log-loss ni nega har doim ham nolga tushirib bo‘lmasligi ham shundan tushunarli. Agar bir xil belgilarda javoblar har xil bo‘lsa, ma’lumotlarning o‘z entropiyasi bor va o‘rtacha yo‘qotish undan pastga tushmaydi.</p>
+  </div>
+</section>
+
+<section id="map">
+  <h2>Ma’lumot kam: MAP va regulyarizatsiya</h2>
+  <p>Tanga uch marta tashlandi va uchalasida ham gerb tushdi. Maksimal haqiqatga o‘xshashlik bahosi $\hat p = 3/3 = 1$: raqam tushishi mumkin emas. Model uchta tashlashga to‘liq ishondi. Bu — ortiqcha moslashuvning eng sof ko‘rinishi: haqiqatga o‘xshashlik maksimumi faqat ma’lumotlarni hisobga oladi va $p = 1$ li tangalar kamyob ekanini bilmaydi.</p>
+  <p>Bunday bilimni kiritish uchun Bayes formulasini eslaymiz. $f(\theta)$ — parametrning tajribagacha bo‘lgan, ya’ni <span class="term">aprior</span> (prior) zichligi bo‘lsin. Tajribadan keyin</p>
+  <div class="eq" id="eq-post">$$f(\theta \mid D) = \frac{P(D \mid \theta)\,f(\theta)}{P(D)}.$$</div>
+  <div class="env def" data-name="MAP-baho">
+    <p><strong>Aposterior maksimum bahosi</strong> (maximum a posteriori, MAP) deb $f(\theta \mid D)$ aposterior zichlikning maksimum nuqtasiga aytiladi. Maxraj $\theta$ ga bog‘liq emas, shuning uchun u $-\ln P(D \mid \theta) - \ln f(\theta)$ ni minimallashtiradi: odatdagi yo‘qotish plyus jarima.</p>
+  </div>
+  <div class="env example" data-name="uchtadan uchta gerb">
+    <p>$f(p) = 6p(1-p)$ aprior zichlikni olamiz: u uchlarda nolga teng va $p = 0{,}5$ da eng katta. Aposterior zichlik $p^{k}(1-p)^{n-k} \cdot p(1-p) = p^{k+1}(1-p)^{n-k+1}$ ga proporsional. Muvaffaqiyat ehtimolligi bahosi haqidagi teorema bo‘yicha uning maksimumi — $\frac{k+1}{n+2}$. Uchtadan uchta gerb uchun $1$ emas, $\frac45$ chiqadi. $1000$ tadan $700$ ta gerb uchun esa $\frac{701}{1002} \approx 0{,}6996$: ma’lumot ko‘p bo‘lsa, aprior bilim deyarli ta’sir qilmaydi.</p>
+  </div>
+  <div class="env thm" data-name="L₂-jarima vaznlarning aprior taqsimoti sifatida">
+    <p>Regressiyadagi shovqin normal, $\varepsilon_i \sim \mathcal N(0, \sigma^2)$, $w_1, \ldots, w_d$ vaznlar esa mustaqil va tajribagacha $\mathcal N(0, \tau^2)$ bo‘yicha taqsimlangan bo‘lsin. U holda vaznlarning MAP-bahosi quyidagini minimallashtiradi:</p>
+    <div class="eq" id="eq-ridge">$$\sum_{i=1}^n (y_i - \hat y_i)^2 + \lambda\sum_{j=1}^d w_j^2, \qquad \lambda = \frac{\sigma^2}{\tau^2}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Haqiqatga o‘xshashlikning minus-logarifmi — <a class="eq-ref" href="#eq-mse"></a> formula, vaznlar aprior zichligining minus-logarifmi — $\frac{1}{2\tau^2}\sum w_j^2$ plyus o‘zgarmas. Qo‘shamiz va o‘zgarmaslarni tashlab yuboramiz:</p>
+      <div class="eq nonum">$$\frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \hat y_i)^2 + \frac{1}{2\tau^2}\sum_{j=1}^d w_j^2.$$</div>
+      <p>$2\sigma^2 &gt; 0$ ga ko‘paytirish minimum nuqtasini o‘zgartirmaydi va <a class="eq-ref" href="#eq-ridge"></a> ni beradi.</p>
+    </div>
+  </details>
+  <p>$\lambda$ koeffitsiyent ma’no kasb etdi: shovqin kuchli bo‘lsa ($\sigma$ katta) yoki vaznlar oldindan kichik kutilsa ($\tau$ kichik), u katta. Agar kvadratlar yig‘indisi o‘rnida o‘rtacha tursa, butun formula $n$ ga bo‘linadi va jarima oldidagi koeffitsiyent $\lambda/n$ bo‘ladi. Agar vaznlar uchun zichligi $\frac{1}{2c}e^{-|w|/c}$ bo‘lgan Laplas taqsimoti olinsa, xuddi shu mulohaza $L_1$-jarima $\sum|w_j|$ ni beradi.</p>
+  <p>4-rasmdagi ajraladigan sinflar — ma’lumot kamligining yana bir misoli. Agar $b = 0$ bo‘lsa, vaznni har qanday oshirish to‘g‘ri javoblarni ehtimolliroq qiladi, haqiqatga o‘xshashlik eng katta qiymatiga erishmaydi va maksimal haqiqatga o‘xshashlik bahosi mavjud emas: $100$ tushish qadamida $w \approx 4{,}4$, $10\,000$ tasida — $12{,}9$. $\frac{\lambda}{2}w^2$ jarima bilan $\lambda = 0{,}1$ da minimum bor: $w \approx 1{,}35$.</p>
+</section>
+
+<section id="ml">
+  <h2>Lug‘at: faraz va yo‘qotish funksiyasi</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>javob qanday tuzilgan</th><th>model chiqishi</th><th>haqiqatga o‘xshashlikning minus-logarifmi</th><th>nomi</th></tr></thead>
+    <tbody>
+      <tr><td>normal shovqin, $\sigma$ bitta</td><td>$\hat y$</td><td>$(y - \hat y)^2$</td><td>MSE</td></tr>
+      <tr><td>Laplas shovqini</td><td>$\hat y$</td><td>$|y - \hat y|$</td><td>MAE</td></tr>
+      <tr><td>ha yoki yo‘q</td><td>$p = \sigma(z)$</td><td>$-y\ln p - (1-y)\ln(1-p)$</td><td>log-loss</td></tr>
+      <tr><td>$K$ sinfdan biri</td><td>$\mathbf{p} = \mathrm{softmax}(\mathbf{z})$</td><td>$-\ln p_c$</td><td>kross-entropiya</td></tr>
+      <tr><td>tajribagacha normal vaznlar</td><td>—</td><td>$\lambda\sum w_j^2$</td><td>$L_2$-jarima</td></tr>
+    </tbody>
+  </table></div>
+  <p>Uchinchi ustunda parametrlarga bog‘liq bo‘lmagan o‘zgarmas qo‘shiluvchilar va ko‘paytuvchilar tushirib qoldirilgan.</p>
+  <p>Til modeli ham shu sxema bo‘yicha o‘qitiladi. U keyingi token taqsimotini bashorat qiladi, yo‘qotish esa — matnda aslida turgan token ehtimolligining o‘rtacha minus-logarifmi. Bu o‘rtachaning eksponentasi perpleksiya deb ataladi.</p>
+  <p>Bu yo‘qotishlarning barchasini va ularning gradiyentlarini hisoblashni <a href="../../trainers/loss/index.html">«Yo‘qotish funksiyalari»</a> trenajyorida mashq qilish mumkin.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Haqiqatga o‘xshashlikni parametr ehtimolligi deb atash">
+    <p>$\mathcal L(0{,}7) = 0{,}0022$ — $p = 0{,}7$ dagi ma’lumotlar ehtimolligi, $p = 0{,}7$ bo‘lish ehtimolligi emas. Ikkinchisi uchun aprior zichlik va Bayes formulasi kerak.</p>
+  </div>
+  <div class="env warn" data-label="Kichik haqiqatga o‘xshashlikdan cho‘chish">
+    <p>$\mathcal L$ ning o‘zi deyarli hech narsa aytmaydi: o‘nta tashlashda u $10^{-3}$ tartibida, mingtasida — $10^{-265}$, model to‘g‘ri bo‘lsa ham. Bir xil ma’lumotlarda turli parametrlarning haqiqatga o‘xshashliklarini solishtiring.</p>
+  </div>
+  <div class="env warn" data-label="Manfiy yo‘qotishda xato izlash">
+    <p>Ehtimolliklar uchun $-\ln p \ge 0$. Lekin zichlik $1$ dan katta bo‘lishi mumkin va unda haqiqatga o‘xshashlikning minus-logarifmi manfiy bo‘ladi: bu koddagi xato emas.</p>
+  </div>
+  <div class="env warn" data-label="Sigmoidali tasniflash javoblarini MSE ga qo‘yish">
+    <p>Hisoblash mumkin, lekin bu endi tanganing haqiqatga o‘xshashligi emas. Gradiyentga ortiqcha $p(1-p)$ ko‘paytuvchi qo‘shiladi: ishonchli xatoda, masalan $p = 0{,}001$ va $y = 1$ bo‘lganda, u deyarli nol va model aynan eng ko‘p adashgan joyida o‘rganmaydi. Log-loss da bu nuqtada $z$ bo‘yicha hosila $p - y \approx -1$ ga teng.</p>
+  </div>
+  <div class="env warn" data-label="Maksimal haqiqatga o‘xshashlik doim eng yaxshi javob deb o‘ylash">
+    <p>U shu ma’lumotlar uchun tanlangan model ichida eng yaxshisi. Ma’lumot kam bo‘lsa, u ortiqcha moslashadi, dispersiyani kamaytirib ko‘rsatadi, ajraladigan tasniflashda esa umuman mavjud emas.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="yigirma tashlash">
+    <p>Tanga $20$ martadan $6$ marta gerb tushdi. Maksimal haqiqatga o‘xshashlik bahosini va u halol tangadan necha marta haqiqatga yaqinroq ekanini toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\hat p = 6/20 = 0{,}3$. Nisbat: $\dfrac{0{,}3^{6} \cdot 0{,}7^{14}}{0{,}5^{20}} \approx 5{,}18$.</p>
+      <p>Bu tanga nohalol degan imkoniyat $5{,}18$ ga $1$ degani emas: bahoning ustunligi bor, u ma’lumotlarga moslab tanlangan. Halol tanga ikkala tomonga kamida shuncha chetlanishni seriyalarning taxminan $11{,}5\,\%$ ida beradi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="log-loss qo‘lda">
+    <p>Uchta obyekt javoblari: $1, 0, 1$. Model $1$-sinfga bergan ehtimolliklar: $0{,}9;\ 0{,}2;\ 0{,}6$. Haqiqatga o‘xshashlik va o‘rtacha log-loss ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>To‘g‘ri javoblar ehtimolliklari: $0{,}9$, $1 - 0{,}2 = 0{,}8$ va $0{,}6$. Haqiqatga o‘xshashlik $0{,}9 \cdot 0{,}8 \cdot 0{,}6 = 0{,}432$.</p>
+      <p>Log-loss: $-\frac13 \ln 0{,}432 \approx 0{,}280$. Teskarisiga: $e^{-0{,}280 \cdot 3} \approx 0{,}432$, ya’ni o‘rtacha log-loss — o‘sha haqiqatga o‘xshashlikning qulayroq yozuvi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="kutish vaqti">
+    <p>Serverga keyingi so‘rovgacha bo‘lgan vaqt $x \ge 0$ da $f(x \mid \lambda) = \lambda e^{-\lambda x}$ zichlikka ega, bunda $\lambda &gt; 0$. Kuzatuvlar mustaqil: $2$, $3$, $7$ sekund. $\lambda$ bahosini toping — avval umumiy ko‘rinishda.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\ell(\lambda) = n\ln\lambda - \lambda\sum x_i$. Hosila $\frac n\lambda - \sum x_i$ ifoda $\lambda &lt; n/\sum x_i$ da musbat, undan keyin manfiy, shuning uchun maksimum bitta: $\hat\lambda = \frac{n}{\sum x_i} = \frac{1}{\bar x}$.</p>
+      <p>Bu yerda $\bar x = 4$ s, $\hat\lambda = 0{,}25$ so‘rov sekundiga.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="hosila yordam bermaganda">
+    <p>Miqdorlar mustaqil va $[0; \theta]$ da tekis taqsimlangan, $\theta$ noma’lum. $2$, $5$, $3$ kuzatildi. Maksimal haqiqatga o‘xshashlik bahosini toping. Nega u o‘rtacha hisobda kichik chiqadi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Zichlik $[0; \theta]$ da $\frac1\theta$ ga, kesmadan tashqarida nolga teng. Agar $\theta &lt; 5$ bo‘lsa, $5$ kuzatuvi mumkin emas va $\mathcal L(\theta) = 0$. Agar $\theta \ge 5$ bo‘lsa, $\mathcal L(\theta) = \theta^{-3}$ — kamayuvchi funksiya. Maksimum chegaraning o‘zida: $\hat\theta = 5$, eng katta kuzatuv. $\ell'(\theta) = -3/\theta$ hosila hech qayerda nolga aylanmaydi.</p>
+      <p>Eng katta kuzatuv hech qachon $\theta$ dan oshmaydi va $1$ ehtimollik bilan undan qat’iy kichik, shuning uchun $\mathbb{E}[\hat\theta] &lt; \theta$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="jarima va vazn">
+    <p>Siljishsiz $\hat y = wx$ model, ma’lumotlar: $(1; 3)$ va $(2; 5)$. Eng kichik kvadratlar usuli bo‘yicha vaznni va $\sigma^2 = 1$, tajribagacha $w \sim \mathcal N(0;\ 0{,}2)$ bo‘lgandagi MAP-bahoni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Jarimasiz: $w = \dfrac{\sum x_i y_i}{\sum x_i^2} = \dfrac{3 + 10}{1 + 4} = 2{,}6$.</p>
+      <p>Jarima bilan $\sum(y_i - wx_i)^2 + \lambda w^2$ ni minimallashtiramiz, bunda $\lambda = 1/0{,}2 = 5$. Hosila: $-2\sum x_i(y_i - wx_i) + 2\lambda w = 0$, bundan $w = \dfrac{\sum x_iy_i}{\sum x_i^2 + \lambda} = \dfrac{13}{10} = 1{,}3$. Vazn nolga qarab ikki marta siqildi: bunday tor aprior taqsimotni yengish uchun ikkita nuqta kam.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="logistik regressiyaning bitta qadami">
+    <p>Obyekt $x = 2$, $y = 1$, parametrlar $w = 0{,}5$, $b = 0$. $p$ ni, yo‘qotishni, gradiyentni toping va $\eta = 1$ bilan tushish qadamini bajaring. Yo‘qotish kamaydimi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$z = 1$, $p = \sigma(1) \approx 0{,}7311$, yo‘qotish $-\ln p \approx 0{,}3133$. Gradiyent: $p - y \approx -0{,}2689$, shuning uchun $\frac{\partial L}{\partial w} \approx -0{,}2689 \cdot 2 = -0{,}5379$ va $\frac{\partial L}{\partial b} \approx -0{,}2689$.</p>
+      <p>Gradiyentga qarshi qadam: $w \approx 1{,}0379$, $b \approx 0{,}2689$. Endi $z \approx 2{,}3447$, $p \approx 0{,}9125$, yo‘qotish $\approx 0{,}0916$ — kamaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="turli aniqlikdagi tarozilar">
+    <p>Bitta $\mu$ massa turli tarozilarda o‘lchandi: $x_i \sim \mathcal N(\mu, \sigma_i^2)$, o‘lchovlar mustaqil, barcha $\sigma_i$ lar ma’lum. $\hat\mu$ ni keltirib chiqaring. $x_1 = 250$ g, $\sigma_1 = 1$ g va $x_2 = 253$ g, $\sigma_2 = 2$ g uchun hisoblang. Regressiyada bu qaysi yo‘qotish funksiyasiga mos keladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Haqiqatga o‘xshashlikning minus-logarifmi o‘zgarmasgacha aniqlikda: $\sum \frac{(x_i - \mu)^2}{2\sigma_i^2}$. Bu $\mu$ bo‘yicha qavariq parabola, uning hosilasi $-\sum\frac{x_i - \mu}{\sigma_i^2}$ quyidagi nuqtada nolga teng:</p>
+      <div class="eq nonum">$$\hat\mu = \frac{\sum x_i/\sigma_i^2}{\sum 1/\sigma_i^2}.$$</div>
+      <p>Sonlar: $\hat\mu = \dfrac{250 + 253/4}{1 + 1/4} = \dfrac{313{,}25}{1{,}25} = 250{,}6$ g. Aniq tarozi to‘rt marta katta vazn oldi.</p>
+      <p>Regressiyada bu vaznli MSE: $v_i = 1/\sigma_i^2$ bo‘lgan $\sum v_i(y_i - \hat y_i)^2$. Oddiy MSE shovqin barcha obyektlarda bir xil deb faraz qiladi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Haqiqatga o‘xshashlik $\mathcal L(\theta) = P(D \mid \theta)$ — ma’lumotlar ehtimolligi (yoki zichligi) parametrning funksiyasi sifatida. Parametr bo‘yicha u yig‘ilib $1$ berishi shart emas va parametr ehtimolligi emas.</li>
+      <li>Maksimal haqiqatga o‘xshashlik usuli $\mathcal L$ eng katta bo‘lgan $\hat\theta$ ni tanlaydi. Ko‘paytma o‘rniga logarifmlar yig‘indisi $\ell(\theta)$ maksimallashtiriladi.</li>
+      <li>Tanga: $\hat p = k/n$. Normal taqsimot: $\hat\mu = \bar x$, $\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2$; dispersiyaning bu bahosi o‘rtacha hisobda haqiqiysining $\frac{n-1}{n}$ qismiga teng.</li>
+      <li>Normal shovqin MSE ga, Laplas shovqini MAE ga, «ha yoki yo‘q» javobi log-loss ga, $K$ sinfdan tanlash kross-entropiyaga olib keladi.</li>
+      <li>Logistik regressiya log-loss gradiyenti — $(p_i - y_i)x_i$ larning o‘rtachasi; funksiya qavariq.</li>
+      <li>Haqiqatga o‘xshashlik maksimumi — ma’lumotlar bilan kross-entropiya minimumi va $\mathrm{KL}(\hat p \,\|\, q)$ minimumi; $\mathrm{KL} \ge 0$.</li>
+      <li>Vaznlarning $\mathcal N(0, \tau^2)$ aprior taqsimoti $\lambda = \sigma^2/\tau^2$ bo‘lgan $\lambda\sum w_j^2$ jarimani qo‘shadi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Haqiqatga o‘xshashlik funksiyasi haqida gapirganda nima o‘zgaradi, nima qotirilgan?", "options": ["Ma’lumotlar o‘zgaradi, parametr qotirilgan", "Parametr o‘zgaradi, ma’lumotlar qotirilgan", "Ma’lumotlar ham, parametr ham o‘zgaradi", "Hammasi qotirilgan: bu bitta son"], "answer": 1, "explain": "O‘sha $P(D \\mid \\theta)$ formula ma’lumotlar bo‘yicha o‘qilsa — taqsimot, parametr bo‘yicha o‘qilsa — haqiqatga o‘xshashlik."},
+  {"q": "Tanga $4$ marta tashlandi, gerb tushmadi. Gerb ehtimolligi uchun maksimal haqiqatga o‘xshashlik bahosi nechaga teng?", "options": ["$0{,}5$", "$\\frac16$", "U mavjud emas", "$0$"], "answer": 3, "explain": "$\\mathcal L(p) = (1-p)^4$ funksiya $[0; 1]$ da kamayadi, maksimum $p = 0 = k/n$ da. $\\frac16$ javobini $6p(1-p)$ aprior zichlikli MAP-baho bergan bo‘lar edi."},
+  {"q": "Nega $\\mathcal L$ o‘rniga $\\ln \\mathcal L$ maksimallashtiriladi?", "options": ["Maksimum nuqtasi o‘sha, ko‘paytma esa yig‘indiga aylanadi va mashina noliga tushib qolmaydi", "Logarifm maksimumi haqiqiy parametrga yaqinroq", "Logarifm istalgan funksiyani qavariq qiladi", "Shunda haqiqatga o‘xshashlik ehtimollikka aylanadi"], "answer": 0, "explain": "Logarifm qat’iy o‘suvchi, shuning uchun qiymatlar tartibi saqlanadi. Bahoning sifati bundan o‘zgarmaydi, qavariqlikni esa logarifm kafolatlamaydi."},
+  {"q": "Shovqin haqidagi qaysi faraz xatolar modullari yig‘indisini minimallashtirishga olib keladi?", "options": ["$\\sigma$ si bir xil normal shovqin", "Kesmada tekis taqsimlangan shovqin", "Masshtabi bir xil Laplas shovqini", "O‘rtachasi nol shovqin, boshqa hech narsa kerak emas"], "answer": 2, "explain": "$\\frac{1}{2c}e^{-|\\varepsilon|/c}$ zichlikning minus-logarifmi — $\\frac{|\\varepsilon|}{c}$ plyus o‘zgarmas."},
+  {"q": "Model to‘g‘ri sinfga bitta obyektda $0{,}5$, boshqasida $0{,}125$ ehtimollik berdi. O‘rtacha log-loss nechaga teng?", "options": ["$2\\ln 2$", "$\\ln 2$", "$4\\ln 2$", "$-\\ln 0{,}3125$"], "answer": 0, "explain": "$\\frac12(\\ln 2 + \\ln 8) = \\frac12(\\ln 2 + 3\\ln 2) = 2\\ln 2$. Oxirgi variant ehtimolliklarni o‘rtachalaydi, o‘rtachalash kerak bo‘lgani esa logarifmlar."},
+  {"q": "$p = \\sigma(z)$ bo‘lsa, bitta obyekt log-loss funksiyasining $z$ bo‘yicha hosilasi nechaga teng?", "options": ["$p(1 - p)$", "$(p - y)\\,p(1 - p)$", "$y - p$", "$p - y$"], "answer": 3, "explain": "Yo‘qotish $\\ln(1 + e^z) - yz$ ga, hosila $\\sigma(z) - y$ ga teng. $p(1-p)$ ko‘paytuvchi sigmoidali kvadratik xatoda paydo bo‘lar edi."},
+  {"q": "$\\mathrm{KL}(p \\,\\|\\, q) = 0$. Bu nimani bildiradi?", "options": ["$p$ va $q$ mustaqil", "$q = p$", "$p$ ning entropiyasi nolga teng", "$q$ — tekis taqsimot"], "answer": 1, "explain": "KL manfiy emas va faqat taqsimotlar ustma-ust tushganda nolga aylanadi. Unda kross-entropiya $p$ ning entropiyasiga teng, lekin nol bo‘lishi shart emas."},
+  {"q": "Ma’lumotlar o‘n marta ko‘paydi, $\\sigma^2$ va $\\tau^2$ esa avvalgidek. Xatolar kvadratlari yig‘indisi yonidagi $\\lambda\\sum w_j^2$ jarimaning roli qanday o‘zgaradi?", "options": ["Jarima o‘n marta muhimroq bo‘ladi", "Roli o‘zgarmaydi: $\\lambda$ o‘sha", "Jarimaning ahamiyati kamayadi: xatolar yig‘indisi o‘sadi, u esa yo‘q", "Jarimani olib tashlash kerak bo‘ladi"], "answer": 2, "explain": "$\\lambda = \\sigma^2/\\tau^2$ $n$ ga bog‘liq emas, kvadratlar yig‘indisiga esa yangi qo‘shiluvchilar qo‘shiladi. Ma’lumot qanchalik ko‘p bo‘lsa, MAP maksimal haqiqatga o‘xshashlik bahosiga shunchalik yaqin."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

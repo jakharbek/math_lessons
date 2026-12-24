@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="uz" data-lesson="4.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>4.1 Egri chiziq ostidagi yuza — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Aniq integral mayda detallarigacha: Riman yig‘indilari, integral ta’rifi, kvadratlar yig‘indisi orqali parabola ostidagi yuza, monoton funksiyaning integrallanuvchanligi, xossalar, ishorali yuza, o‘rtacha qiymat, to‘rtburchaklar va trapetsiyalar xatosi, Monte-Karlo usuli, ehtimollik yuza sifatida va ROC AUC.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_4_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Hosila «qanchalik tez» degan savolga javob beradi. Integral esa «qancha to‘plandi» degan savolga javob beradi. U butunni shu butun o‘sgan tezlik bo‘yicha tiklaydi va geometrik jihatdan grafik ostidagi yuza bo‘lib chiqadi.</p>
+  <p>Robot tezlasha boshlasin va uning $t$ paytdagi tezligi sekundiga $v(t) = t^2$ metr bo‘lsin. Birinchi sekundda u qancha yo‘l bosadi? Tezlik o‘zgarmas bo‘lsa, javob oddiy: yo‘l tezlik bilan vaqt ko‘paytmasiga teng. Bu yerda tezlik doim o‘zgaradi — $0$ dan $1$ m/s gacha, va ko‘paytirish uchun bitta son yo‘q.</p>
+  <p>O‘zgarmas tezlik grafigida «tezlik karra vaqt» ko‘paytmasi — to‘g‘ri to‘rtburchak yuzasi. Demak, o‘zgaruvchan tezlik uchun $[0; 1]$ kesmada $y = x^2$ egri chizig‘i ostidagi yuzani izlash tabiiy. Bu darsning boshidan oxirigacha boradigan misol. Dars o‘rtasida yuza roppa-rosa $\frac{1}{3}$ ga tengligini isbotlaymiz: robot metrning uchdan birini bosib o‘tadi.</p>
+  <p>Mashinaviy o‘qitishda yuzalar doim uchraydi, faqat boshqa nomlar bilan:</p>
+  <ul>
+    <li>miqdorning oraliqqa tushish ehtimolligi — zichlik egri chizig‘i ostidagi yuza (<a data-lesson="5.2"></a>);</li>
+    <li>barcha mumkin bo‘lgan obyektlar bo‘yicha o‘rtacha yo‘qotish — yo‘qotishning integrali, tanlanma bo‘yicha yo‘qotish esa — uning taqribiy qiymati;</li>
+    <li>klassifikator sifati ROC AUC — so‘zma-so‘z «egri chiziq ostidagi yuza» (area under the curve).</li>
+  </ul>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: yo‘laklarga kesamiz</h2>
+  <p>To‘g‘ri to‘rtburchak yuzasini bilamiz, parabola ostidagi yuzani bilmaymiz. Shuning uchun notanish shaklni tanishlari bilan almashtiramiz: $[0; 1]$ kesmani $4$ ta teng qismga bo‘lamiz va har birining ustiga to‘rtburchak quramiz.</p>
+  <div class="env intuition">
+    <p>Robotning spidometri tezlikni sekundiga to‘rt marta yozib boradi. Yozuvlar orasida tezlikni o‘zgarmas deb olamiz va chorak sekundlardagi yo‘llarni qo‘shamiz. Yozuvlar qancha tez-tez bo‘lsa, ular orasida tezlik shuncha kam o‘zgaradi va yig‘indi shuncha aniq bo‘ladi.</p>
+  </div>
+  <p>To‘rtburchak balandligini qanday olish kerak? Yo‘lak ichida funksiya o‘zgaradi, masalan, uning chap yoki o‘ng chekkadagi qiymatini tanlash mumkin:</p>
+  <div class="eq nonum">$$\begin{aligned} L_4 &amp;= \tfrac14\Big(0 + \tfrac1{16} + \tfrac4{16} + \tfrac9{16}\Big) = \tfrac{7}{32} = 0{,}21875, \\[4pt] R_4 &amp;= \tfrac14\Big(\tfrac1{16} + \tfrac4{16} + \tfrac9{16} + 1\Big) = \tfrac{15}{32} = 0{,}46875. \end{aligned}$$</div>
+  <p>$x^2$ funksiya $[0; 1]$ da o‘sadi, shuning uchun chap to‘rtburchaklar butunlay grafik ostida yotadi, o‘nglari esa uni butunlay qoplaydi. Izlanayotgan $S$ yuza qisilib qoldi: $0{,}21875 &lt; S &lt; 0{,}46875$. Bu qo‘pol, lekin allaqachon kafolat. $n = 100$ ta yo‘lakda chegaralar $0{,}32835$ va $0{,}33835$ gacha yaqinlashadi.</p>
+
+  <div data-widget="riemann">
+    <p class="figcaption">Ko‘k to‘rtburchaklar — yig‘indining qo‘shiluvchilari, yuqori tomondagi nuqta — balandlik olingan joy. «Yo‘laklar $n$» slayderini suring va usullarni solishtiring. O‘suvchi $x^2$ funksiya uchun «chap chekka» yuzani kamaytiradi, kamayuvchi $e^{-x}$ uchun — oshiradi. «Tasodifiy nuqta» asosiy narsani ko‘rsatadi: yo‘lakning qaysi nuqtasini olmaylik, katta $n$ da yig‘indi bir xil songa keladi.</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Integral ta’rifi</h2>
+  <p>Jarayonni tasodifiy tanlovlarga bog‘liq bo‘lmaydigan qilib tasvirlaymiz: yo‘laklar eni har xil bo‘lishi, balandlik esa yo‘lakning istalgan nuqtasida olinishi mumkin.</p>
+  <p>$[a; b]$, $a &lt; b$, kesmaning <span class="term">bo‘linishi</span> — $a = x_0 &lt; x_1 &lt; \ldots &lt; x_n = b$ nuqtalar to‘plami. $i$-yo‘lak eni $\Delta x_i = x_i - x_{i-1}$, eng katta en $\lambda = \max \Delta x_i$ esa bo‘linish maydaligi deyiladi. Har bir yo‘lakda biror $\xi_i \in [x_{i-1}; x_i]$ nuqtani belgilaymiz.</p>
+  <div class="env def" data-name="integral yig‘indi">
+    <p>$f$ funksiyaning berilgan bo‘linish va berilgan belgilangan nuqtalar uchun <strong>integral yig‘indisi</strong> (Riman yig‘indisi, Riemann sum) deb quyidagiga aytiladi:</p>
+    <div class="eq" id="eq-sum">$$\sigma = \sum_{i=1}^{n} f(\xi_i)\,\Delta x_i = f(\xi_1)\,\Delta x_1 + f(\xi_2)\,\Delta x_2 + \ldots + f(\xi_n)\,\Delta x_n.$$</div>
+  </div>
+  <div class="env def" data-name="aniq integral">
+    <p>Agar istalgan $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ topilsaki, maydaligi $\lambda &lt; \delta$ bo‘lgan har qanday bo‘linish va belgilangan nuqtalarning har qanday tanlovi uchun $|\sigma - I| &lt; \varepsilon$ bo‘lsa, $I$ soni $f$ funksiyaning $[a; b]$ kesma bo‘yicha <strong>aniq integrali</strong> deyiladi. Bunday yoziladi:</p>
+    <div class="eq" id="eq-int">$$I = \int_a^b f(x)\,dx = \lim_{\lambda \to 0} \sum_{i=1}^{n} f(\xi_i)\,\Delta x_i.$$</div>
+    <p>Bunday son mavjud bo‘lsa, funksiya $[a; b]$ da (Riman ma’nosida) <strong>integrallanuvchi</strong> deyiladi.</p>
+  </div>
+  <p>Bunday son bittadan ko‘p bo‘lmaydi: agar $I_1 \ne I_2$ ikkalasi ham to‘g‘ri kelganda, $\varepsilon = \frac{|I_1 - I_2|}{2}$ da bitta yig‘indi ikkalasiga ham $\varepsilon$ dan yaqin yotishi kerak bo‘lardi, bu esa mumkin emas. Manfiy bo‘lmagan integrallanuvchi funksiya uchun integral uning grafigi ostidagi <strong>yuzaning ta’rifi</strong> deb qabul qilinadi. Shu paytgacha egri chetli shakl uchun «yuza» so‘zi faqat va’da edi.</p>
+  <dl class="legend">
+    <dt>$\int$</dt><dd>integral belgisi — cho‘zilgan S harfi, lotincha summa so‘zidan</dd>
+    <dt>$a$, $b$</dt><dd>integrallashning quyi va yuqori chegaralari: qayerdan qayergacha qo‘shamiz</dd>
+    <dt>$f(x)$</dt><dd>integral ostidagi funksiya — yo‘lak balandligi</dd>
+    <dt>$dx$</dt><dd>yo‘lak eni $\Delta x$ haqida va qaysi o‘zgaruvchi bo‘yicha kesayotganimiz haqida eslatma</dd>
+  </dl>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha tahlil</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Nega limitda $n \to \infty$ emas, $\lambda \to 0$ turadi</summary>
+      <div class="bone-body">
+        <p>Yo‘laklar istalgancha ko‘p bo‘lib, ulardan biri keng qolishi mumkin. Chap yarim $[0; \frac12]$ ni million qismga bo‘lamiz, o‘ng yarmiga tegmaymiz: $n$ juda katta, lekin o‘ng yarmida balandlik bor-yo‘g‘i bir marta olingan. $\lambda \to 0$ sharti barcha yo‘laklar birdan torayishini talab qiladi. Qismlar teng bo‘lsa, $\lambda = \frac{b-a}{n}$, va u holda $\lambda \to 0$ bilan $n \to \infty$ bir xil narsa.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Nega $\xi_i$ nuqta istalgan</summary>
+      <div class="bone-body">
+        <p>Integral bizning didimizga emas, funksiyaga bog‘liq bo‘lishi kerak. Shuning uchun ta’rif chap, o‘ng, o‘rta va tasodifiy nuqtalar bitta songa olib kelishini talab qiladi. Bu kuchli talab, unga har qanday funksiya ham dosh berolmaydi.</p>
+        <details class="bone">
+          <summary>Integrali yo‘q funksiya</summary>
+          <div class="bone-body">
+            <p>Dirixle funksiyasi: $x$ ratsional bo‘lsa, $D(x) = 1$, irratsional bo‘lsa, $D(x) = 0$. Har qanday tor yo‘lakda ham ratsional, ham irratsional sonlar bor (<a data-lesson="1.1"></a>). Barcha $\xi_i$ ni ratsional olamiz — $[0; 1]$ dagi yig‘indi $1$ ga teng. Hammasini irratsional olamiz — yig‘indi $0$ ga teng. Hech bir son ikkala yig‘indiga ham yaqin emas, demak, $D$ Riman bo‘yicha integrallanuvchi emas. (Umumiyroq Lebeg integrali bor, uning uchun $\int_0^1 D\,dx = 0$; kursda u kerak emas.)</p>
+          </div>
+        </details>
+        <details class="bone">
+          <summary>Chegaralanmagan funksiya integrallanuvchi emas</summary>
+          <div class="bone-body">
+            <p>Agar $f$ funksiya $[a; b]$ da chegaralanmagan bo‘lsa, har qanday bo‘linishda u kamida bitta yo‘lakda chegaralanmagan. Qolgan yo‘laklardagi nuqtalarni mahkamlaymiz, bu yo‘lakda esa $\xi_i$ ni $|f(\xi_i)|$ istalgancha katta bo‘ladigan qilib tanlaymiz: yig‘indi har qanday $I$ sondan istalgancha uzoqqa ketadi. Shuning uchun integrallanuvchanlik uchun <strong>chegaralanganlik zarur</strong>. Lekin u yetarli emas: Dirixle funksiyasi chegaralangan, integrali esa yo‘q.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Integral ostidagi harf hech narsani anglatmaydi</summary>
+      <div class="bone-body">
+        <p>$\int_0^1 x^2\,dx = \int_0^1 t^2\,dt$: bu bitta sonning o‘zi. Integrallash o‘zgaruvchisi faqat yozuv ichida kerak, xuddi $\sum_{i=1}^{n}$ yig‘indidagi $i$ sanagich kabi. $a$ va $b$ chegaralarga esa integral bog‘liq.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>O‘lchov birligi qanday</summary>
+      <div class="bone-body">
+        <p>Integral $f$ birligi bilan $x$ birligi ko‘paytmasida o‘lchanadi. m/s dagi tezlikni sekundga ko‘paytirsak, metr — yo‘l chiqadi. Quvvatni vaqt bo‘yicha integrallasak, energiya hosil bo‘ladi. Birliklarni tekshirish aynan nimani hisoblaganingizni tushunishga yordam beradi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="parabola">
+  <h2>Parabola ostidagi yuzani hisoblaymiz</h2>
+  <p>$\int_0^1 x^2\,dx$ ni ta’rif bo‘yicha hisoblaymiz. $[0; 1]$ ni $n$ ta teng qismga bo‘lib, o‘ng chekkalarni olamiz: $\Delta x_i = \frac1n$, $\xi_i = \frac{i}{n}$. U holda</p>
+  <div class="eq" id="eq-rn">$$R_n = \sum_{i=1}^{n} \Big(\frac{i}{n}\Big)^2 \cdot \frac1n = \frac{1}{n^3}\sum_{i=1}^{n} i^2.$$</div>
+  <p>Kvadratlar yig‘indisini topish qoldi.</p>
+  <div class="env thm" data-name="kvadratlar yig‘indisi">
+    <p>Istalgan natural $n$ uchun</p>
+    <div class="eq" id="eq-squares">$$1^2 + 2^2 + \ldots + n^2 = \frac{n(n+1)(2n+1)}{6}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$(i+1)^3 - i^3 = 3i^2 + 3i + 1$ ayniyatdan boshlaymiz va uni $i = 1, 2, \ldots, n$ uchun qo‘shib chiqamiz. Chapda qo‘shni kublar qisqaradi, oxirgisi va birinchisi qoladi: $(n+1)^3 - 1$. O‘ngda $3Q + 3\cdot\frac{n(n+1)}{2} + n$, bu yerda $Q$ — izlanayotgan yig‘indi, $1 + 2 + \ldots + n = \frac{n(n+1)}{2}$. Shuning uchun</p>
+      <div class="eq nonum">$$3Q = (n+1)^3 - (n+1) - \frac{3n(n+1)}{2} = (n+1)\Big(n^2 + 2n - \frac{3n}{2}\Big) = (n+1)\Big(n^2 + \frac n2\Big) = \frac{n(n+1)(2n+1)}{2}.$$</div>
+      <p>$3$ ga bo‘lib, formulani olamiz.</p>
+    </div>
+  </details>
+  <p><a class="eq-ref" href="#eq-squares"></a> ni <a class="eq-ref" href="#eq-rn"></a> ga qo‘yamiz:</p>
+  <div class="eq" id="eq-third">$$R_n = \frac{(n+1)(2n+1)}{6n^2} = \frac13 + \frac{1}{2n} + \frac{1}{6n^2} \;\longrightarrow\; \frac13 \quad (n \to \infty).$$</div>
+  <p>Chap yig‘indi o‘ngidan faqat chekka qo‘shiluvchilar bilan farq qiladi: unda $f(0) = 0$ bor, $f(1) = 1$ yo‘q. Shuning uchun $L_n = R_n - \frac1n = \frac13 - \frac1{2n} + \frac1{6n^2}$, va u ham o‘sha songa intiladi. Yuza $L_n$ va $R_n$ orasida qisilgan, barcha $n$ da ular orasida yotadigan yagona son esa — $\frac13$.</p>
+  <p>Yoniga yana ikki usulni qo‘yamiz. <span class="term">O‘rta nuqtalar qoidasi</span> $M_n$ balandlikni yo‘lak o‘rtasida oladi, <span class="term">trapetsiyalar qoidasi</span> $T_n = \frac{L_n + R_n}{2}$ grafikning qo‘shni nuqtalarini kesmalar bilan tutashtiradi.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$n$</th><th>chap $L_n$</th><th>o‘ng $R_n$</th><th>o‘rta $M_n$</th><th>trapetsiyalar $T_n$</th></tr></thead>
+      <tbody>
+        <tr><td>$4$</td><td>$0{,}21875$</td><td>$0{,}46875$</td><td>$0{,}328125$</td><td>$0{,}34375$</td></tr>
+        <tr><td>$10$</td><td>$0{,}285$</td><td>$0{,}385$</td><td>$0{,}3325$</td><td>$0{,}335$</td></tr>
+        <tr><td>$100$</td><td>$0{,}32835$</td><td>$0{,}33835$</td><td>$0{,}333325$</td><td>$0{,}33335$</td></tr>
+        <tr><td>$1000$</td><td>$0{,}3328335$</td><td>$0{,}3338335$</td><td>$0{,}33333325$</td><td>$0{,}3333335$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Oxirgi ikki ustun sezilarli darajada aniqroq. Buning sababini xato haqidagi bo‘limda ko‘ramiz.</p>
+  <div class="env example" data-name="noldan b gacha kesma">
+    <p>$[0; b]$ kesma uchun o‘ng nuqtalar $\xi_i = \frac{ib}{n}$, en $\frac bn$. $b^3$ ko‘paytuvchi tashqariga chiqadi, avvalgi yig‘indi qoladi: $b^3 R_n \to \frac{b^3}{3}$. Demak, $\int_0^b x^2\,dx = \frac{b^3}{3}$. Bu javobni eslab qoling: <a data-lesson="4.2"></a> darsida nega $\frac{b^3}{3}$ ning $b$ bo‘yicha hosilasi aynan $b^2$ ga teng ekani ma’lum bo‘ladi.</p>
+  </div>
+  <div class="env note">
+    <p>Biz faqat chap va o‘ng nuqtali teng yo‘laklarni tekshirdik. Ta’rif esa har qanday bo‘linish va har qanday nuqtalarni talab qiladi. Bu bo‘shliqni keyingi teorema yopadi: u $x^2$ ning integrali borligini kafolatlaydi, integral bor bo‘lsa, uni eng qulay yig‘indilar ketma-ketligi bo‘yicha hisoblash mumkin.</p>
+  </div>
+</section>
+
+<section id="integrable">
+  <h2>Integral qachon mavjud</h2>
+  <p>Asosiy misolimizda yuza ikki xil yig‘indi orasida qisilgan edi. Shu usul istalgan monoton funksiya uchun, hatto unda sakrashlar bo‘lsa ham, ishlaydi.</p>
+  <div class="env thm" data-name="monoton funksiyaning integrallanuvchanligi">
+    <p>$[a; b]$ kesmada monoton funksiya unda integrallanuvchi. Bunda maydaligi $\lambda$ bo‘lgan har qanday bo‘linish va istalgan belgilangan nuqtalar uchun</p>
+    <div class="eq" id="eq-mono">$$\Big|\sigma - \int_a^b f(x)\,dx\Big| \le \lambda\,|f(b) - f(a)|.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$f$ kamaymaydigan bo‘lsin (o‘smaydigan funksiya uchun $-f$ ni qaraymiz: barcha yig‘indilar ishorasi almashadi). $[x_{i-1}; x_i]$ yo‘lakda eng kichik qiymat — chapda, eng kattasi — o‘ngda. $P$ bo‘linish uchun quyi va yuqori yig‘indilarni tuzamiz:</p>
+      <div class="eq nonum">$$s(P) = \sum_{i=1}^{n} f(x_{i-1})\,\Delta x_i, \qquad S(P) = \sum_{i=1}^{n} f(x_i)\,\Delta x_i, \qquad s(P) \le \sigma \le S(P).$$</div>
+      <p><em>1-qadam. Yangi bo‘lish nuqtalari yig‘indilarni yaqinlashtiradi.</em> Eng kichik qiymati $m$ bo‘lgan yo‘lakni ikkiga bo‘lsak, har bir qismda eng kichik qiymat $m$ dan kichik bo‘lmaydi, shuning uchun quyi yig‘indi kamaymaydi. Xuddi shunday, yuqori yig‘indi oshmaydi.</p>
+      <p><em>2-qadam. Har qanday quyi yig‘indi har qanday yuqori yig‘indidan katta emas.</em> $P$ va $Q$ bo‘linishlarni olib, ularning bo‘lish nuqtalarini $R$ bo‘linishga birlashtiramiz. 1-qadamga ko‘ra $s(P) \le s(R) \le S(R) \le S(Q)$.</p>
+      <p><em>3-qadam. Umumiy son.</em> Barcha quyi yig‘indilar to‘plami bo‘sh emas va yuqoridan istalgan yuqori yig‘indi bilan chegaralangan. Haqiqiy sonlarning to‘liqlik xossasiga ko‘ra (<a data-lesson="1.1"></a>) uning aniq yuqori chegarasi $I$ bor. U har bir quyi yig‘indidan kichik emas va har bir yuqorisidan katta emas: har qanday $P$ uchun $s(P) \le I \le S(P)$.</p>
+      <p><em>4-qadam. Tirqish kichik.</em> $\sigma$ va $I$ sonlari bitta $[s(P); S(P)]$ kesmada yotadi, shuning uchun</p>
+      <div class="eq nonum">$$|\sigma - I| \le S(P) - s(P) = \sum_{i=1}^{n}\big(f(x_i) - f(x_{i-1})\big)\Delta x_i \le \lambda \sum_{i=1}^{n}\big(f(x_i) - f(x_{i-1})\big) = \lambda\,\big(f(b) - f(a)\big).$$</div>
+      <p>Oxirgi yig‘indida qo‘shni qo‘shiluvchilar qisqardi. O‘ng tomon $\lambda$ bilan birga nolga intiladi: berilgan $\varepsilon$ uchun $\delta\,(f(b) - f(a)) \le \varepsilon$ bo‘lgan istalgan $\delta$ yaraydi. Demak, $I$ — $f$ ning integrali, va baho isbotlandi.</p>
+    </div>
+  </details>
+  <p>4-qadamni ko‘rish oson: yuqori va quyi to‘rtburchaklar orasidagi tirqishlarni bitta ustunga surib yig‘ish mumkin.</p>
+
+  <div data-widget="squeeze">
+    <p class="figcaption">Ko‘k — quyi yig‘indi, to‘q sariq — yuqorisigacha bo‘lgan tirqish. «Tirqishlarni surish» slayderi to‘q sariq to‘rtburchaklarni o‘ng tomonda yig‘adi. Ular orasida bo‘shliq qolmaydi, chunki birining ustki tomoni — keyingisining ostki tomoni. Ustun balandligi $f(1) - f(0)$ $n$ ga bog‘liq emas, eni esa nolga intiladi. Funksiyani «sakrashli» ga almashtiring: mulohaza o‘zgarmaydi.</p>
+  </div>
+  <p>$[0; 1]$ da $x^2$ va $n$ ta teng yo‘lak uchun <a class="eq-ref" href="#eq-mono"></a> baho $|\sigma - \frac13| \le \frac1n$ ni beradi. Endi $\frac13$ natija to‘liq isbotlandi.</p>
+  <div class="env thm" data-name="uzluksiz funksiyaning integrallanuvchanligi">
+    <p>$[a; b]$ kesmada uzluksiz funksiya unda integrallanuvchi. $[a; b]$ da uzilish nuqtalari soni chekli bo‘lgan chegaralangan funksiya ham integrallanuvchi.</p>
+  </div>
+  <p>Ikkinchi qismni isbotsiz qabul qilamiz, birinchisining isboti quyida, Kantorning bir teoremasiga tayanib berilgan. Uzluksizlik va monotonlik — yetarli shartlar, lekin zarur emas: sakrashli funksiya uzluksiz emas, $[0; 2\pi]$ dagi $\sin x$ to‘lqini monoton emas, integrallari esa ikkalasida ham bor.</p>
+  <details class="deeper">
+    <summary>Chuqurroq: nega uzluksiz funksiya integrallanuvchi</summary>
+    <div class="deeper-body">
+      <p>Isbot o‘sha, faqat 4-qadam o‘zgaradi. Kesmada uzluksiz funksiya har bir yo‘lakda eng kichik $m_i$ va eng katta $M_i$ qiymatiga erishadi (Veyershtrass teoremasi). $s(P) = \sum m_i \Delta x_i$ va $S(P) = \sum M_i \Delta x_i$ ni olamiz; 1–3-qadamlar so‘zma-so‘z takrorlanadi.</p>
+      <p>Tirqishni endi Kantor teoremasi baholaydi (isbotsiz qabul qilamiz): kesmada uzluksiz funksiya <em>tekis</em> uzluksiz. Bu shuni anglatadiki, istalgan $\varepsilon &gt; 0$ uchun butun kesmaga bitta $\delta &gt; 0$ topiladi va $|u - v| &lt; \delta$ da $|f(u) - f(v)| &lt; \frac{\varepsilon}{b-a}$ bo‘ladi. Agar $\lambda &lt; \delta$ bo‘lsa, har bir yo‘lakda $M_i - m_i &lt; \frac{\varepsilon}{b-a}$, va $S(P) - s(P) &lt; \frac{\varepsilon}{b-a}\sum \Delta x_i = \varepsilon$.</p>
+    </div>
+  </details>
+</section>
+
+<section id="properties">
+  <h2>Integral xossalari va ishorali yuza</h2>
+  <p>Integral yig‘indida $f(\xi_i)$ balandlik manfiy bo‘lishi mumkin. U holda qo‘shiluvchi ham manfiy: o‘q ostidagi yo‘lak ayriladi. Shuning uchun integral <strong>o‘qdan yuqoridagi yuza minus o‘qdan pastdagi yuza</strong>ga teng.</p>
+
+  <div data-widget="signed">
+    <p class="figcaption">Ko‘k yuza integralga plyus ishorasi bilan, to‘q sariq — minus ishorasi bilan kiradi. $a$ va $b$ nuqtalarni o‘q bo‘ylab torting yoki slayderlarni suring. $[0; 2\pi]$ da $\sin x$ va simmetrik kesmada $x^3$ uchun qismlar muvozanatlashadi. $a$ ni $b$ dan o‘ngga qo‘ying va ishora nima bo‘lishini ko‘ring. «O‘rtacha qiymat» bayroqchasi (ishorali) yuzasi integralga teng to‘rtburchakni qo‘shadi.</p>
+  </div>
+  <p>Ikki belgilash haqida kelishib olamiz: $\int_a^a f\,dx = 0$ va $\int_b^a f\,dx = -\int_a^b f\,dx$. Ikkinchisi yig‘indilarga mos: o‘ngdan chapga harakatda barcha $\Delta x_i$ manfiy.</p>
+  <div class="env thm" data-name="chiziqlilik, taqqoslash, additivlik">
+    <p>$f$ va $g$ funksiyalar $[a; b]$, $a &lt; b$, da integrallanuvchi, $\alpha$ va $\beta$ — sonlar bo‘lsin.</p>
+    <ol>
+      <li>Chiziqlilik: $\alpha f + \beta g$ integrallanuvchi va $\int_a^b (\alpha f + \beta g)\,dx = \alpha\int_a^b f\,dx + \beta\int_a^b g\,dx$.</li>
+      <li>Taqqoslash: $[a; b]$ da $f(x) \le g(x)$ bo‘lsa, $\int_a^b f\,dx \le \int_a^b g\,dx$. Xususan, $m \le f(x) \le M$ dan $m(b-a) \le \int_a^b f\,dx \le M(b-a)$ kelib chiqadi.</li>
+      <li>Additivlik: $a &lt; c &lt; b$ bo‘lib, $f$ funksiya $[a; c]$ va $[c; b]$ da ham integrallanuvchi bo‘lsa, $\int_a^b f\,dx = \int_a^c f\,dx + \int_c^b f\,dx$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><em>1.</em> Bitta bo‘linish va bir xil nuqtalar uchun $\sum (\alpha f(\xi_i) + \beta g(\xi_i))\Delta x_i = \alpha\sum f(\xi_i)\Delta x_i + \beta \sum g(\xi_i)\Delta x_i$. $\lambda \to 0$ da o‘ng tomon limit xossalariga ko‘ra (<a data-lesson="2.1"></a>) $\alpha\int_a^b f\,dx + \beta\int_a^b g\,dx$ ga intiladi, demak, chap tomon ham shu songa intiladi. Bu $\alpha f + \beta g$ integrallanuvchi ekanini bildiradi.</p>
+      <p><em>2.</em> Har bir qo‘shiluvchi uchun $f(\xi_i)\Delta x_i \le g(\xi_i)\Delta x_i$, shuning uchun tengsizlik yig‘indilar uchun to‘g‘ri, qat’iy bo‘lmagan tengsizlik esa limitda saqlanadi. O‘zgarmaslar uchun $\int_a^b m\,dx = m(b-a)$: har qanday yig‘indi $m\sum\Delta x_i = m(b-a)$ ga teng.</p>
+      <p><em>3.</em> $c$ bo‘lish nuqtasi bo‘lgan bo‘linishlarni olamiz. U holda $[a; b]$ bo‘yicha yig‘indi $[a; c]$ va $[c; b]$ bo‘yicha yig‘indilarga ajraladi. $\lambda \to 0$ da uchalasining har biri o‘z integraliga intiladi, yig‘indining limiti esa limitlar yig‘indisiga teng.</p>
+    </div>
+  </details>
+  <p>«Qismlarda ham integrallanuvchi» sharti o‘z-o‘zidan bajariladi: $[a; b]$ dagi integrallanuvchanlikdan istalgan kichikroq kesmadagi integrallanuvchanlik kelib chiqadi. Buni isbotlamaymiz, lekin monoton va uzluksiz funksiyalar uchun bu darhol ko‘rinadi. Ishora haqidagi kelishuv bilan additivlik formulasi $a$, $b$, $c$ nuqtalarning istalgan tartibida to‘g‘ri.</p>
+  <div class="env example" data-name="1 va 2 orasida parabola ostidagi yuza">
+    <p>Additivlikka ko‘ra $\int_1^2 x^2\,dx = \int_0^2 x^2\,dx - \int_0^1 x^2\,dx = \frac83 - \frac13 = \frac73$. Chiziqlilikka ko‘ra esa $\int_0^1 (6x^2 - 1)\,dx = 6\cdot\frac13 - 1 = 1$.</p>
+  </div>
+  <p>Grafik va o‘q orasidagi oddiy geometrik yuza kerak bo‘lsa, modul integrallanadi: $\int_a^b |f(x)|\,dx$. $-|f| \le f \le |f|$ va taqqoslashdan foydali baho kelib chiqadi:</p>
+  <div class="eq" id="eq-abs">$$\Big|\int_a^b f(x)\,dx\Big| \le \int_a^b |f(x)|\,dx.$$</div>
+
+  <h3>Funksiyaning o‘rtacha qiymati</h3>
+  <p>$n$ ta sonning o‘rtachasi — ular yig‘indisining $n$ ga bo‘linmasi. Kesmadagi cheksiz ko‘p $f(x)$ qiymatlarning o‘rtachasi-chi? Bir xil oraliqdagi $n$ ta nuqta olamiz. $\Delta x = \frac{b-a}{n}$ bo‘lgani uchun</p>
+  <div class="eq nonum">$$\frac{f(\xi_1) + \ldots + f(\xi_n)}{n} = \frac{1}{b-a}\sum_{i=1}^{n} f(\xi_i)\,\Delta x \;\longrightarrow\; \frac{1}{b-a}\int_a^b f(x)\,dx.$$</div>
+  <div class="env def" data-name="funksiyaning o‘rtacha qiymati">
+    <p>Integrallanuvchi $f$ funksiyaning $[a; b]$ dagi <strong>o‘rtacha qiymati</strong> deb quyidagi songa aytiladi:</p>
+    <div class="eq" id="eq-mean">$$\bar f = \frac{1}{b-a}\int_a^b f(x)\,dx.$$</div>
+  </div>
+  <p>Geometrik jihatdan $\bar f$ — asosi $[a; b]$ bo‘lib, yuzasi integralga teng to‘rtburchakning balandligi. $x^2$ ning $[0; 1]$ dagi o‘rtachasi $\frac13$ ga teng. Bu $\frac12$ ham (chekkalardagi qiymatlar o‘rtachasi), $\frac14$ ham (o‘rtadagi qiymat) emas: grafik uzoq vaqt pastda boradi va faqat oxirida ko‘tariladi. Robotning birinchi sekunddagi o‘rtacha tezligi — $\frac13$ m/s.</p>
+</section>
+
+<section id="error">
+  <h2>Nechta yo‘lak kerak: xato tartibi</h2>
+  <p>Jadvalda $x^2$ uchun barcha xatolar aniq ma’lum. <a class="eq-ref" href="#eq-third"></a> formuladan va yo‘lak o‘rtalari uchun xuddi shunday hisobdan:</p>
+  <div class="eq nonum">$$L_n - \tfrac13 = -\frac1{2n} + \frac1{6n^2}, \qquad T_n - \tfrac13 = \frac{1}{6n^2}, \qquad M_n - \tfrac13 = -\frac{1}{12n^2}.$$</div>
+  <p>Chap to‘rtburchaklar xatosi $\frac1n$ kabi, o‘rta nuqtalar va trapetsiyalarniki $\frac1{n^2}$ kabi kamayadi. Nuqtalarni $10$ marta ko‘p oldik — xato $10$ yoki $100$ marta kichraydi. Sababi shuki, yo‘lak o‘rtasi bir yarmidagi kamomadni ikkinchi yarmidagi ortiqcha bilan muvozanatlaydi.</p>
+  <div class="env thm" data-name="o‘rta nuqtalar qoidasining xatosi">
+    <p>$f$ funksiya $[a; b]$ da ikki marta differensiallanuvchi va barcha $x \in [a; b]$ uchun $|f''(x)| \le K$ bo‘lsin. U holda eni $h = \frac{b-a}{n}$ bo‘lgan $n$ ta teng yo‘lak uchun</p>
+    <div class="eq" id="eq-mid">$$\Big|M_n - \int_a^b f(x)\,dx\Big| \le \frac{K(b-a)}{24}\,h^2 = \frac{K(b-a)^3}{24\,n^2}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>O‘rtasi $c$ bo‘lgan bitta $[c - \frac h2; c + \frac h2]$ yo‘lakni qaraymiz. Qoldiq hadi Lagranj ko‘rinishidagi Teylor formulasiga ko‘ra (<a data-lesson="2.7"></a>) yo‘lakdagi har bir $x$ uchun</p>
+      <div class="eq nonum">$$f(x) = f(c) + f'(c)(x - c) + r(x), \qquad |r(x)| \le \frac K2 (x-c)^2.$$</div>
+      <p>Yo‘lak bo‘yicha integrallaymiz. Birinchi qo‘shiluvchi $f(c)\,h$ ni beradi — bu aynan $M_n$ dagi to‘rtburchak. Ikkinchisi nol beradi: $x - c$ funksiya simmetrik yarmlarda qarama-qarshi qiymatlar oladi, ular ostidagi yuzalar yo‘qoladi. Uchinchisini <a class="eq-ref" href="#eq-abs"></a> va kvadratning topilgan integrali orqali baholaymiz (grafikni surish yuzani o‘zgartirmaydi):</p>
+      <div class="eq nonum">$$\Big|\int r(x)\,dx\Big| \le \frac K2\int_{-h/2}^{h/2} t^2\,dt = \frac K2 \cdot 2\cdot\frac{(h/2)^3}{3} = \frac{K h^3}{24}.$$</div>
+      <p>Yo‘laklar $n$ ta, xatolar qo‘shiladi: ko‘pi bilan $n\cdot\frac{Kh^3}{24} = \frac{K(b-a)h^2}{24}$, chunki $nh = b - a$.</p>
+    </div>
+  </details>
+  <p>$[0; 1]$ da $x^2$ uchun $f'' = 2$, va teorema ko‘pi bilan $\frac{2}{24n^2} = \frac{1}{12n^2}$ ni beradi — haqiqatda ham xuddi shuncha. Bahoni yaxshilab bo‘lmaydi. Trapetsiyalar uchun shunga o‘xshash, ikki marta katta $\frac{K(b-a)h^2}{12}$ chegara to‘g‘ri; uni isbotsiz qabul qilamiz.</p>
+
+  <div data-widget="error-order">
+    <p class="figcaption">Ikkala shkala logarifmik: gorizontal bo‘yicha bir qadam — $10$ marta ko‘p nuqta, vertikal bo‘yicha bir qadam — $100$ marta kichik xato. $\frac{1}{n^p}$ darajali bog‘lanish bunday shkalada qiyaligi $p$ ga proporsional to‘g‘ri chiziq bo‘ladi. «Nuqtalar $n$» ni suring va xato necha marta tushishini solishtiring. $\sqrt x$ uchun teorema sharti buzilgan, $f''$ nol yaqinida chegaralanmagan, shuning uchun o‘rta nuqtalar va trapetsiyalar ustunligining bir qismini yo‘qotadi. To‘q sariq nuqtalar — Monte-Karloning bitta ishga tushirilishi, punktir — uning odatiy xatosi.</p>
+  </div>
+</section>
+
+<section id="monte-carlo">
+  <h2>Monte-Karlo usuli</h2>
+  <p>Integralning kesma uzunligiga nisbati — funksiyaning o‘rtacha qiymati. O‘rtachani esa tasodifiy tanlanma bo‘yicha baholash mumkin, xuddi o‘rtacha maoshni so‘rovnoma bo‘yicha baholagandek. $[a; b]$ ga $n$ ta $X_1, \ldots, X_n$ tasodifiy nuqtani tekis tashlaymiz va quyidagini olamiz:</p>
+  <div class="eq" id="eq-mc">$$\int_a^b f(x)\,dx \approx (b-a)\cdot\frac{f(X_1) + \ldots + f(X_n)}{n}.$$</div>
+  <p>Bu <span class="term">Monte-Karlo usuli</span> (Monte Carlo). Odatiy xato faqat $\frac{1}{\sqrt n}$ kabi kamayadi: $10$ marta kam adashish uchun $100$ marta ko‘p nuqta kerak. Ildiz qayerdan chiqishini <a data-lesson="5.2"></a> darsi tushuntiradi; $[0; 1]$ da $x^2$ uchun odatiy xato taxminan $\frac{0{,}298}{\sqrt n}$. To‘rtala usulni tekshiramiz:</p>
+  <pre><code class="language-python">import numpy as np
+
+f = lambda x: x**2
+rng = np.random.default_rng(0)
+
+for n in (10, 100, 1000, 10000):
+    h = 1 / n
+    x = np.linspace(0, 1, n + 1)          # n + 1 ta tugun: x[0] = 0, x[n] = 1
+    left = h * f(x[:-1]).sum()            # yo‘lakning chap chekkasidagi balandlik
+    mid = h * f(x[:-1] + h / 2).sum()     # o‘rtadagi balandlik
+    trap = h * (f(x[:-1]) + f(x[1:])).sum() / 2
+    mc = f(rng.random(n)).mean()          # tasodifiy nuqtalardagi o‘rtacha
+    print(n, *[f"{abs(s - 1/3):.1e}" for s in (left, mid, trap, mc)])
+
+# 10 4.8e-02 8.3e-04 1.7e-03 7.1e-02
+# 100 5.0e-03 8.3e-06 1.7e-05 5.6e-02
+# 1000 5.0e-04 8.3e-08 1.7e-07 3.7e-03
+# 10000 5.0e-05 8.3e-10 1.7e-09 1.8e-03</code></pre>
+  <p>Kesmada tasodif yutqazadi. Lekin uning $\frac{1}{\sqrt n}$ xatosi o‘zgaruvchilar soniga bog‘liq emas. O‘zgaruvchilar $d$ ta bo‘lib, har biri bo‘yicha $10$ ta bo‘linma olinsa, to‘rda $10^d$ tugun bo‘ladi: $d = 10$ da bu o‘n milliard. Shuning uchun ko‘p o‘lchovli ma’lumotlar bo‘yicha o‘rtachalar tasodifiy tanlanmalar bo‘yicha hisoblanadi. Mini-paket gradiyenti ham shunday: ma’lumotlar bo‘yicha to‘liq o‘rtacha tasodifiy bir hovuch obyekt bo‘yicha o‘rtacha bilan almashtiriladi (<a data-lesson="6.4"></a>).</p>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitishdagi yuzalar</h2>
+  <h3>Ehtimollik yuza sifatida</h3>
+  <p>$X$ tasodifiy son $0$ ga qaraganda $1$ ga yaqinroq joyga ko‘proq tushsin va $[0; 1]$ da $p(x) = 2x$ zichlik bilan tasvirlansin. Oraliqqa tushish ehtimolligi — shu oraliq ustida zichlik ostidagi yuza. Butun $\int_0^1 2x\,dx$ yuza — asosi $1$, balandligi $2$ bo‘lgan uchburchak, ya’ni $1$: nimadir albatta tushadi. $X \le \frac12$ ehtimolligi — asosi $\frac12$, balandligi $1$ bo‘lgan uchburchak, yuzasi $\frac14$. Zichlikning aniq ta’rifi — <a data-lesson="5.2"></a> darsida.</p>
+  <h3>ROC AUC</h3>
+  <p>Klassifikator har bir obyektga baho qo‘yadi, bo‘sag‘a esa kimni musbat deb atashni hal qiladi. Bo‘sag‘ani pasaytirib, haqiqiy musbatlarni tobora ko‘proq tutamiz, lekin manfiylarni ham. <span class="term">ROC egri chizig‘i</span> shu savdoni ko‘rsatadi: gorizontal bo‘yicha — musbat deb atalgan manfiylar ulushi (FPR), vertikal bo‘yicha — topilgan musbatlar ulushi (TPR). ROC AUC — uning ostidagi yuza.</p>
+  <div class="env example" data-name="yo‘laklar bo‘yicha AUC">
+    <p>Bahosi kamayish tartibida oltita obyekt:</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>baho</th><th>$0{,}9$</th><th>$0{,}8$</th><th>$0{,}7$</th><th>$0{,}4$</th><th>$0{,}3$</th><th>$0{,}2$</th></tr></thead>
+        <tbody>
+          <tr><td>sinf</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$0$</td><td>$0$</td></tr>
+          <tr><td>obyektdan keyin TPR</td><td>$\frac13$</td><td>$\frac13$</td><td>$\frac23$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+          <tr><td>obyektdan keyin FPR</td><td>$0$</td><td>$\frac13$</td><td>$\frac13$</td><td>$\frac13$</td><td>$\frac23$</td><td>$1$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Musbat obyekt egri chiziqni $\frac13$ ga ko‘taradi, manfiysi uni $\frac13$ ga o‘ngga suradi. Yo‘laklar uchta — har bir manfiy obyektga bittadan, balandliklari $\frac13$, $1$, $1$:</p>
+    <div class="eq nonum">$$\text{AUC} = \tfrac13\cdot\tfrac13 + \tfrac13\cdot 1 + \tfrac13\cdot 1 = \tfrac79 \approx 0{,}778.$$</div>
+  </div>
+  <p>Bu yuzaning ma’nosi bor. Manfiy obyekt yo‘lagining balandligi — undan yuqori baholangan musbatlar ulushi. Bu ulushlarning barcha manfiylar bo‘yicha o‘rtachasi — model to‘g‘ri tartiblagan «musbat, manfiy» juftlar ulushi. Bu yerda $3 \cdot 3 = 9$ ta juft bor, $7$ tasi to‘g‘ri tartiblangan. Shuning uchun <strong>AUC — tasodifiy musbat obyekt tasodifiy manfiysidan yuqori baho olish ehtimolligi</strong> (teng baholar bo‘lmasa).</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Integralni oddiy yuza deb hisoblash">
+    <p>$\int_0^{2\pi}\sin x\,dx = 0$, garchi o‘q ostida ham, ustida ham bo‘yalgan sohalar bo‘lsa-da. Integral yuzalarni ishorasi bilan qo‘shadi; geometrik yuza — $\int_0^{2\pi}|\sin x|\,dx$.</p>
+  </div>
+  <div class="env warn" data-label="Yo‘lak enini yo‘qotish">
+    <p>$\Delta x$ ko‘paytuvchisiz $f(\xi_1) + \ldots + f(\xi_n)$ balandliklar yig‘indisi $n$ bilan birga o‘sadi va foydali hech narsaga yaqinlashmaydi. Kodda bu <code>f(x).sum() * h</code> o‘rniga <code>f(x).sum()</code>.</p>
+  </div>
+  <div class="env warn" data-label="Chap yig‘indi doim kamaytiradi deb o‘ylash">
+    <p>O‘suvchi funksiyada shunday. Kamayuvchi $e^{-x}$ da chap chekka balandroq, chap yig‘indi oshirib yuboradi. Monoton bo‘lmagan funksiyada xato ishorasi oldindan ma’lum emas.</p>
+  </div>
+  <div class="env warn" data-label="Chekkalardagi qiymatlar o‘rtachasini funksiya o‘rtachasi deb olish">
+    <p>$x^2$ ning $[0; 1]$ dagi o‘rtachasi — $\frac13$, $\frac{0 + 1}{2} = \frac12$ emas. Chekkalar o‘rtachasi chiziqli funksiyada funksiya o‘rtachasiga teng, umumiy holda esa yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Tugunlar sonida adashish">
+    <p>$n$ ta yo‘lakning $n + 1$ ta chegarasi bor. Funksiyani barcha $n + 1$ tugunda qo‘shib chiqsak, bitta qo‘shiluvchi ortiqcha bo‘ladi: $x^2$ uchun $n = 10$ da $0{,}385$, ya’ni o‘ng yig‘indi, $e^{-x}$ uchun esa chap ham, o‘ng ham bo‘lmagan son chiqadi.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="yig‘indilar qo‘lda">
+    <p>$n = 4$ ta teng yo‘lak uchun $\int_0^2 x^2\,dx$ ning chap va o‘ng yig‘indilarini toping. Aniq qiymat bilan solishtiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>En $h = 0{,}5$, $0; 0{,}5; 1; 1{,}5; 2$ tugunlardagi qiymatlar $0; 0{,}25; 1; 2{,}25; 4$.</p>
+      <p>$L_4 = 0{,}5\,(0 + 0{,}25 + 1 + 2{,}25) = 1{,}75$, $R_4 = 0{,}5\,(0{,}25 + 1 + 2{,}25 + 4) = 3{,}75$. Aniq qiymat $\frac{2^3}{3} = \frac83 \approx 2{,}667$ ular orasida yotadi. $R_4 - L_4 = 2 = h\,(f(2) - f(0))$ ayirma — 2-rasmdagi o‘sha ustun.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="geometriyadan integral">
+    <p>Limitlarni hisoblamay, $\int_{-1}^{3}(2 - x)\,dx$, $\int_{-1}^{3}|2 - x|\,dx$ va $\int_{-2}^{2}\sqrt{4 - x^2}\,dx$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$y = 2 - x$ to‘g‘ri chiziq o‘qni $x = 2$ da kesadi. O‘qdan yuqorida — katetlari $3$ va $3$ bo‘lgan uchburchak, yuzasi $4{,}5$. O‘qdan pastda — katetlari $1$ va $1$ bo‘lgan uchburchak, yuzasi $0{,}5$. Birinchi integral $4{,}5 - 0{,}5 = 4$, ikkinchisi $4{,}5 + 0{,}5 = 5$.</p>
+      <p>$y = \sqrt{4 - x^2}$ grafigi — radiusi $2$ bo‘lgan aylananing yuqori yarmi, shuning uchun uchinchi integral doira yuzasining yarmiga teng: $\frac{4\pi}{2} = 2\pi \approx 6{,}283$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="kub ta’rif bo‘yicha">
+    <p>$\int_0^1 x^3\,dx$ ni ta’rif bo‘yicha toping. Kublar yig‘indisi: $1^3 + 2^3 + \ldots + n^3 = \left(\frac{n(n+1)}{2}\right)^2$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$x^3$ funksiya o‘sadi, demak, integrallanuvchi, va istalgan qulay yig‘indilar ketma-ketligini olish mumkin. O‘ng chekkalar uchun</p>
+      <div class="eq nonum">$$R_n = \sum_{i=1}^{n}\Big(\frac in\Big)^3\frac1n = \frac{1}{n^4}\cdot\frac{n^2(n+1)^2}{4} = \frac14\Big(1 + \frac1n\Big)^2 \to \frac14.$$</div>
+      <p>Tekshiruv: $n = 10$ da $R_{10} = 0{,}3025$, <a class="eq-ref" href="#eq-mono"></a> baho esa $0{,}25$ dan farq ko‘pi bilan $0{,}1$ bo‘lishini va’da qiladi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="hisoblamasdan baholash">
+    <p>Kesmani teng ikkiga bo‘lib, $1{,}14 &lt; \int_0^1 e^{x^2}dx &lt; 2{,}01$ ekanini isbotlang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$e^{x^2}$ funksiya $[0; 1]$ da o‘sadi. $[0; \frac12]$ da u $1$ va $e^{1/4}$ orasida, $[\frac12; 1]$ da $e^{1/4}$ va $e$ orasida. Har bir yarmida taqqoslash xossasi va additivlikka ko‘ra</p>
+      <div class="eq nonum">$$\frac{1 + e^{1/4}}{2} \le \int_0^1 e^{x^2}dx \le \frac{e^{1/4} + e}{2}.$$</div>
+      <p>Chap tomon $\approx 1{,}142$, o‘ng tomon $\approx 2{,}001$. Aniqroq hisob $1{,}46265$ ni beradi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="aniqlik narxi">
+    <p>$\int_0^1 x^2\,dx$ ni ko‘pi bilan $10^{-4}$ xato bilan topish uchun chap chekkalar bo‘yicha va o‘rta nuqtalar bo‘yicha nechta yo‘lak kerak? Monte-Karloning odatiy xatosi $\frac{0{,}298}{\sqrt n}$ bo‘lsa, unga nechta tasodifiy nuqta kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Chap chekkalar: xato moduli $\frac{1}{2n} - \frac{1}{6n^2}$. $n = 5000$ da bu $10^{-4}$ dan sal kichik, $n = 4999$ da — $1{,}00013\cdot10^{-4}$, allaqachon katta. $5000$ ta yo‘lak kerak.</p>
+      <p>O‘rta nuqtalar: $n^2 \ge 833{,}3$, ya’ni $n \ge 29$ da $\frac{1}{12n^2} \le 10^{-4}$. $29$ ta yo‘lak yetadi.</p>
+      <p>Monte-Karlo: $\sqrt n \ge 2980$, $n \approx 8{,}9$ million. Bu ham faqat odatiy xato, kafolat emas.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="AUC va baholar tartibi">
+    <p>Model musbat obyektlarga $0{,}8;\ 0{,}6;\ 0{,}35$, manfiylarga — $0{,}7;\ 0{,}3;\ 0{,}2;\ 0{,}1$ baho berdi. ROC AUC ni toping. Barcha baholar kvadratga oshirilsa, u qanday o‘zgaradi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Yo‘laklar to‘rtta, har birining eni $\frac14$. Bahosi $0{,}7$ bo‘lgan obyektdan yuqorida uchta musbatdan bittasi, qolgan manfiylardan yuqorida uchalasi turadi. Shuning uchun $\text{AUC} = \frac14\left(\frac13 + 1 + 1 + 1\right) = \frac{10}{12} = \frac56 \approx 0{,}833$. Juftlar orqali ham shu: $12$ juftdan $10$ tasi to‘g‘ri tartiblangan.</p>
+      <p>Musbat sonlarda kvadratga oshirish tartibni saqlaydi, yuza esa faqat tartibga bog‘liq. AUC o‘zgarmaydi. Metrikaning cheklovi ham shundan: u ehtimolliklarning o‘zi to‘g‘rimi-yo‘qmi, ko‘rmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="bitta nuqta hech narsani o‘zgartirmaydi">
+    <p>$g$ funksiya $x = \frac12$ nuqtada $1$ ga, $[0; 1]$ ning qolgan nuqtalarida $0$ ga teng. $\int_0^1 g(x)\,dx = 0$ ekanini ta’rif bo‘yicha isbotlang. Bu funksiyaning alohida nuqtadagi qiymati haqida nima deydi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\frac12$ nuqta bitta yo‘lakka yoki, chegara bo‘lsa, ikkita qo‘shni yo‘lakka tegishli. Shuning uchun har qanday yig‘indida ko‘pi bilan ikkita noldan farqli qo‘shiluvchi bor, har biri $\lambda$ dan katta emas: $0 \le \sigma \le 2\lambda$. Berilgan $\varepsilon$ uchun $\delta = \frac\varepsilon2$ olamiz, $\lambda &lt; \delta$ da $|\sigma - 0| &lt; \varepsilon$ bo‘ladi.</p>
+      <p>Chiziqlilikka ko‘ra istalgan integrallanuvchi funksiyaga $c\cdot g$ ni qo‘shish uning integralini o‘zgartirmaydi. Bitta nuqtadagi, demak, chekli sondagi nuqtalardagi qiymat integralga ta’sir qilmaydi. Shuning uchun uzluksiz miqdorda bitta aniq qiymatning ehtimolligi nolga teng.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="Simpson qoidasi">
+    <p>$x^2$ uchun o‘rta nuqtalar va trapetsiyalar xatolari har xil ishorali va ikki marta farq qiladi. $M_n$ va $T_n$ ning istalgan $n$ da aniq $\frac13$ beradigan kombinatsiyasini toping. Uni $n = 1$ da $\int_0^1 x^3\,dx$ uchun tekshiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$M_n = \frac13 - \frac{1}{12n^2}$, $T_n = \frac13 + \frac{1}{6n^2}$. Tuzatmalar qisqarishi uchun $M_n$ ning vazni ikki marta katta bo‘lishi kerak:</p>
+      <div class="eq nonum">$$S_n = \frac{2M_n + T_n}{3} = \frac13 + \frac13\Big(-\frac{2}{12n^2} + \frac{1}{6n^2}\Big) = \frac13.$$</div>
+      <p>$n = 1$ da $x^3$ uchun: $M_1 = \left(\frac12\right)^3 = \frac18$, $T_1 = \frac{0 + 1}{2} = \frac12$, $S_1 = \frac13\left(\frac14 + \frac12\right) = \frac14$ — bitta yo‘lak bilan aniq javob. Bu Simpson qoidasi, silliq funksiyalar uchun uning xatosi $\frac{1}{n^4}$ kabi kamayadi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\sum f(\xi_i)\,\Delta x_i$ integral yig‘indi «balandlik karra en» yo‘laklar yuzalarini qo‘shadi.</li>
+      <li>Aniq integral — eng keng yo‘lak nolga qisqarganda bunday yig‘indilarning limiti; limit bo‘linishga va $\xi_i$ nuqtalarga bog‘liq bo‘lmasligi shart.</li>
+      <li>$\int_0^1 x^2\,dx = \frac13$: yuza chap va o‘ng yig‘indilar orasida qisilgan, ular orasidagi tirqish $\frac1n$ ga teng.</li>
+      <li>Monoton funksiya integrallanuvchi, uzluksiz funksiya ham. Chegaralanganlik zarur, lekin yetarli emas: Dirixle funksiyasining integrali yo‘q.</li>
+      <li>Integral — ishorali yuza. U chiziqli, tengsizliklarni saqlaydi va kesmalar bo‘yicha qo‘shiladi. O‘rtacha qiymat $\bar f = \frac{1}{b-a}\int_a^b f\,dx$.</li>
+      <li>Chap to‘rtburchaklar xatosi $\frac1n$ kabi, ikkinchi hosilasi chegaralangan funksiyalar uchun o‘rta nuqtalar va trapetsiyalarniki $\frac1{n^2}$ kabi, Monte-Karloniki esa o‘zgaruvchilar soni qancha bo‘lmasin $\frac{1}{\sqrt n}$ kabi kamayadi.</li>
+      <li>ROC AUC — egri chiziq ostidagi yuza va to‘g‘ri tartiblangan juftlar ulushi. Ehtimollik — zichlik ostidagi yuza.</li>
+    </ul>
+  </div>
+  <p>Har bir funksiya uchun yig‘indilar limitini qaytadan hisoblash zerikarli. <a data-lesson="4.2"></a> darsi qisqa yo‘lni ko‘rsatadi: hosilasi integral ostidagi funksiyaga teng funksiyani topish yetarli.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Ikkita teng yo‘lakda $\\int_0^2 x\\,dx$ ning o‘ng yig‘indisi qancha?", "options": ["$2$", "$3$", "$1$", "$1{,}5$"], "answer": 1, "explain": "Yo‘lak eni $1$, o‘ng chekkalar $1$ va $2$: yig‘indi $1\\cdot1 + 2\\cdot1 = 3$. Aniq qiymat $2$, chap yig‘indi $1$."},
+  {"q": "Funksiya $[a; b]$ da kamayadi. Uning chap yig‘indisi integralga nisbatan", "options": ["undan katta emas", "doim unga teng", "undan kichik emas", "katta ham, kichik ham bo‘lishi mumkin"], "answer": 2, "explain": "Kamayuvchi funksiyaning yo‘lakdagi eng katta qiymati chapda. To‘rtburchaklar grafikni qoplaydi, shuning uchun yig‘indi integraldan kichik emas."},
+  {"q": "$\\int_{-1}^{1} x^3\\,dx = 0$. Nega?", "options": ["o‘qdan yuqoridagi va pastdagi yuzalar teng va har xil ishora bilan kiradi", "$x^3$ funksiya $[-1; 1]$ da integrallanuvchi emas", "grafik ostida hech qanday yuza yo‘q", "funksiyaning o‘rtacha qiymati doim nolga teng"], "answer": 0, "explain": "Grafik koordinatalar boshiga nisbatan simmetrik: o‘ngda $\\frac14$ yuza, chapda o‘q ostida xuddi shuncha. Geometrik yuza $\\frac12$ ga, integral $0$ ga teng."},
+  {"q": "Funksiya $[a; b]$ da integrallanuvchi bo‘lishi uchun qaysi shart yetarli?", "options": ["chegaralanganlik", "monotonlik", "har bir nuqtada aniqlanganlik", "teng yo‘laklarda chap chekkali integral yig‘indilarning limiti borligi"], "answer": 1, "explain": "Monotonlik yetarli — bu darsdagi teorema. Dirixle funksiyasi chegaralangan va hamma joyda aniqlangan, lekin integrallanuvchi emas. Uning $[0; 1]$ dagi teng yo‘laklar bo‘yicha chap yig‘indilari hammasi $1$ ga teng: limit bor, integral yo‘q."},
+  {"q": "$\\int_0^1 f\\,dx = 2$ va $\\int_0^3 f\\,dx = 5$. $\\int_3^1 f\\,dx$ nimaga teng?", "options": ["$3$", "$7$", "$-7$", "$-3$"], "answer": 3, "explain": "$\\int_1^3 f\\,dx = 5 - 2 = 3$, chegaralar almashtirilganda ishora o‘zgaradi: $-3$."},
+  {"q": "O‘rta nuqtalar qoidasida yo‘laklar soni $4$ marta oshirildi (funksiya silliq). Xato taxminan", "options": ["$4$ marta kamayadi", "$2$ marta kamayadi", "$16$ marta kamayadi", "o‘zgarmaydi"], "answer": 2, "explain": "Xato $h^2$ ga proporsional, $h$ esa $4$ marta kichraydi: $4^2 = 16$. Chap to‘rtburchaklar xatosi $4$ marta, Monte-Karloniki $2$ marta kamaygan bo‘lardi."},
+  {"q": "$f(x) = x^2$ ning $[0; 3]$ kesmadagi o‘rtacha qiymati", "options": ["$4{,}5$", "$9$", "$2{,}25$", "$3$"], "answer": 3, "explain": "$\\int_0^3 x^2\\,dx = \\frac{27}{3} = 9$ — bu integral. O‘rtacha — $\\frac{9}{3} = 3$. Chekkalar o‘rtachasi $4{,}5$ va o‘rtadagi qiymat $2{,}25$ — boshqa sonlar."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

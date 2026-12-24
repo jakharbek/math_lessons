@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" data-lesson="5.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.3 The normal distribution — Math, bone by bone</title>
+  <meta name="description" content="The normal distribution bone by bone: the density and the role of every factor, μ and σ, standardization, the 68–95–99.7 rule, sums of normal variables, the central limit theorem with its conditions and limits, the Cauchy distribution, confidence intervals and weight initialization.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">The mean and the spread describe a random variable with two numbers, but on their own they do not tell how frequent large deviations are. If the variable is a sum of many small independent causes, the shape of its distribution is almost settled in advance: it is the Gaussian bell. Then two numbers are enough to compute any probability.</p>
+  <p>The whole lesson rests on one example. A machine fills packs with coffee. The mean weight of a pack is $\mu = 250$ g, the standard deviation is $\sigma = 4$ g (the mean, the variance $\sigma^2$ and its root $\sigma$ were introduced in <a data-lesson="5.2"></a>). A pack lighter than $242$ g is a reject. How often does that happen?</p>
+  <p>The weight $242$ g is $8$ g away from the mean, that is, $2\sigma$. Chebyshev’s inequality only says that at most $1/2^2 = 25\,\%$ of the packs fall outside $\mu \pm 2\sigma$, both sides together. This bound holds for every distribution with a finite variance, which is why it is rough. If the weight is normally distributed, the answer is exact: $2.28\,\%$ of the packs are lighter than $242$ g. By the end of the lesson you will be able to get this number yourself, understand why the assumption of normality is plausible here, and see cases where it fails.</p>
+  <div class="env note" data-label="One letter, two meanings">
+    <p>In this lesson $\sigma$ is the standard deviation, a number with the same unit as the variable itself. The sigmoid $\sigma(z)$ of neural networks is denoted by the same letter by tradition; it does not appear in this lesson.</p>
+  </div>
+</section>
+
+<section id="idea">
+  <h2>Intuition: many small causes</h2>
+  <p>Why does the weight of a pack vary at all? The beans settled a little differently, the shutter trembled, the humidity changed, the scale lagged by a fraction of a second. Each cause pushes the weight slightly up or down, the causes are almost unrelated, and their contributions add up.</p>
+  <div class="env intuition">
+    <p>For a large deviation, almost all the small causes have to push the same way. There are few such coincidences. For a deviation near zero it is enough that “up” and “down” roughly balance, and that happens in an enormous number of ways. So the middle is high and the edges quickly fade away.</p>
+  </div>
+  <p>Dice show the same thing. For one die all outcomes are equally likely. The sum of two is already most often $7$: it comes from $6$ pairs out of $36$, while the sum $2$ comes from one. The sum of ten dice has a distribution almost indistinguishable from a bell, although a single die looks nothing like one. This phenomenon is called the central limit theorem, and we will reach it in <a href="#clt">its own section</a>. First, the bell itself.</p>
+</section>
+
+<section id="definition">
+  <h2>Definition</h2>
+  <div class="env def" data-name="normal distribution">
+    <p>Let $\mu$ be any number and $\sigma &gt; 0$. A random variable $X$ is said to have the <strong>normal</strong> (or Gaussian) <strong>distribution</strong> with parameters $\mu$ and $\sigma^2$, written $X \sim \mathcal N(\mu, \sigma^2)$, if its density is</p>
+    <div class="eq" id="eq-pdf">$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}}, \qquad -\infty &lt; x &lt; \infty.$$</div>
+    <p>For $\mu = 0$, $\sigma = 1$ the distribution is called <strong>standard normal</strong>. A variable with this distribution is denoted by $Z$, its density by $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\mu$</dt><dd>the centre of the bell; we prove below that it is the expected value $\mathbb{E}[X]$</dd>
+    <dt>$\sigma$</dt><dd>the width of the bell; we prove below that $\sigma^2 = \mathrm{Var}(X)$</dd>
+    <dt>$\mathcal N(\mu, \sigma^2)$</dt><dd>the second parameter is the variance: the pack weight is $X \sim \mathcal N(250, 16)$, because $4^2 = 16$</dd>
+  </dl>
+  <p>Recall what a density means: probability is the area under its graph, $P(a \le X \le b) = \int_a^b f(x)\,dx$. The number $f(x)$ itself is not a probability. For example, for $\sigma = 0.1$ the height at the centre is $\frac{1}{0.1\sqrt{2\pi}} \approx 3.99$ — more than one, while the area under the whole graph is still $1$.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: what every symbol of the formula does</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>$x - \mu$: how far from the centre</summary>
+      <div class="bone-body">
+        <p>Only the deviation from $\mu$ enters the formula. Change $\mu$, and the graph moves along the axis without changing its shape. For the pack $x = 242$ the deviation is $-8$ g.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Division by $\sigma$: the deviation in “sigmas”</summary>
+      <div class="bone-body">
+        <p>The exponent can be written as $-\frac12\left(\frac{x-\mu}{\sigma}\right)^2$. The fraction $z = \frac{x-\mu}{\sigma}$ tells how many standard deviations fit between $x$ and the centre. The grams cancel, $z$ is a dimensionless number. For $x = 242$ we get $z = -8/4 = -2$.</p>
+        <details class="bone">
+          <summary>Why this is the main quantity of the lesson</summary>
+          <div class="bone-body"><p>Is eight grams a lot? For $\sigma = 4$ g it is two standard deviations, a noticeable rarity. For $\sigma = 20$ g it is less than half of one, an everyday event. The number $z$ answers the question with no remarks about units.</p></div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The square: symmetry and a fast decay</summary>
+      <div class="bone-body">
+        <p>$z^2$ is the same for $z$ and $-z$, so the bell is symmetric. The square grows faster and faster, and relative to the centre the height falls like this: $e^{-1/2} \approx 0.607$ at $z = 1$, $e^{-2} \approx 0.135$ at $z = 2$, $e^{-4.5} \approx 0.011$ at $z = 3$. Each next step costs more than the previous one — hence the thin “tails”.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The factor $\frac12$: so that the spread is exactly $\sigma$</summary>
+      <div class="bone-body">
+        <p>Without the half the formula would still give a bell, but its variance would be $\sigma^2/2$. With the half the letter $\sigma$ honestly means the standard deviation.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>The factor $\frac{1}{\sigma\sqrt{2\pi}}$: the area under the graph is $1$</summary>
+      <div class="bone-body">
+        <p>The area under the curve $e^{-z^2/2}$ is $\sqrt{2\pi} \approx 2.507$ — this is proved below. Stretching by a factor of $\sigma$ horizontally multiplies the area by $\sigma$. To make the total probability $1$, we divide by both numbers. The inverse link comes from here too: the wider the bell, the lower it is.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="properties">
+  <h2>The bell: properties of the density</h2>
+  <div class="env thm" data-name="properties of the normal density">
+    <p>Let $f$ be the density <a class="eq-ref" href="#eq-pdf"></a> of the distribution $\mathcal N(\mu, \sigma^2)$. Then:</p>
+    <ol>
+      <li>the graph is symmetric about the line $x = \mu$, its only maximum is at $\mu$, with height $\frac{1}{\sigma\sqrt{2\pi}} \approx \frac{0.3989}{\sigma}$;</li>
+      <li>the inflection points are exactly $\mu - \sigma$ and $\mu + \sigma$;</li>
+      <li>$\int_{-\infty}^{\infty} f(x)\,dx = 1$;</li>
+      <li>$\mathbb{E}[X] = \mu$ and $\mathrm{Var}(X) = \sigma^2$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof of items 1, 2 and 4</summary>
+    <div class="proof-body">
+      <p><strong>Items 1 and 2.</strong> Symmetry follows from the fact that $x$ enters only through $(x-\mu)^2$. By the chain rule</p>
+      <div class="eq nonum">$$f'(x) = -\frac{x-\mu}{\sigma^2}\, f(x), \qquad f''(x) = \frac{(x-\mu)^2 - \sigma^2}{\sigma^4}\, f(x).$$</div>
+      <p>Since $f &gt; 0$, the derivative is positive to the left of $\mu$ and negative to the right: $\mu$ is the only maximum. The second derivative changes sign exactly where $(x-\mu)^2 = \sigma^2$, that is, at the points $\mu \pm \sigma$. So $\sigma$ can be seen on the graph by eye: it is the distance from the centre to the place where the graph changes the direction of its bend — the rounded top turns into a flattening slope.</p>
+      <p><strong>Item 4.</strong> First for the standard variable $Z$. The function $z\varphi(z)$ is odd and $\int_{0}^{\infty} z\varphi(z)\,dz = \big[-\varphi(z)\big]_0^\infty = \varphi(0)$ is a finite number, so the two halves of the integral cancel and $\mathbb{E}[Z] = 0$. For the variance, note that $\varphi'(z) = -z\varphi(z)$ and integrate by parts (<a data-lesson="4.2"></a>):</p>
+      <div class="eq nonum">$$\mathrm{Var}(Z) = \int_{-\infty}^{\infty} z \cdot z\varphi(z)\,dz = \big[-z\varphi(z)\big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} \varphi(z)\,dz = 0 + 1 = 1.$$</div>
+      <p>The last step uses item 3. The general case follows by the substitution $x = \mu + \sigma z$: $\mathbb{E}[X] = \mu + \sigma\,\mathbb{E}[Z] = \mu$ and $\mathrm{Var}(X) = \sigma^2\,\mathrm{Var}(Z) = \sigma^2$.</p>
+    </div>
+  </details>
+  <details class="deeper">
+    <summary>Why the area under the bell is the square root of 2π (item 3)</summary>
+    <div class="deeper-body">
+      <p>The antiderivative of $e^{-z^2/2}$ cannot be expressed through elementary functions, so the Newton–Leibniz formula does not help directly. A second dimension does. Let $I = \int_{-\infty}^{\infty} e^{-z^2/2}\,dz$ (the integral converges: for $|z| \ge 1$ the function is at most $e^{-|z|/2}$) and square it:</p>
+      <div class="eq nonum">$$I^2 = \int_{-\infty}^{\infty} e^{-x^2/2}\,dx \cdot \int_{-\infty}^{\infty} e^{-y^2/2}\,dy = \iint_{\mathbb{R}^2} e^{-(x^2+y^2)/2}\,dx\,dy.$$</div>
+      <p>On the right is the volume under a surface whose height depends only on the distance $r = \sqrt{x^2+y^2}$ to the origin. Such a volume is convenient to cut into thin rings — this is exactly the passage to polar coordinates. The ring between the radii $r$ and $r + dr$ has area $2\pi r\,dr$ (up to second-order terms), the height above it is $e^{-r^2/2}$. Adding up the rings:</p>
+      <div class="eq nonum">$$I^2 = \int_0^{\infty} e^{-r^2/2}\cdot 2\pi r\,dr = 2\pi\big[-e^{-r^2/2}\big]_0^{\infty} = 2\pi.$$</div>
+      <p>The factor $r$, which came from the length of a circle, made the integral computable. Since $I &gt; 0$, we get $I = \sqrt{2\pi}$. That is where the number $\pi$ in the formula of the bell comes from: from the circle around which the two-dimensional picture is assembled. For $\mathcal N(\mu, \sigma^2)$ the substitution $x = \mu + \sigma z$ gives the area $\frac{1}{\sigma\sqrt{2\pi}}\cdot\sigma\sqrt{2\pi} = 1$.</p>
+    </div>
+  </details>
+
+  <div data-widget="bell">
+    <p class="figcaption">The density of the pack weight. The blue area is the probability of the interval. Drag the blue points on the axis (or move them with the ← and → keys), change $\mu$ and $\sigma$; the pale dashed curve is the original bell $\mathcal N(250, 16)$. The buttons “$\mu \pm \sigma$”, “$\mu \pm 2\sigma$”, “$\mu \pm 3\sigma$” tie the interval to the parameters: whatever $\mu$ and $\sigma$ are, the area stays the same.</p>
+  </div>
+</section>
+
+<section id="standard">
+  <h2>Standardization: all bells are one bell</h2>
+  <p>Figure 1 suggests that the probability of an interval depends only on how many “sigmas” separate its ends from the centre. Let us prove it.</p>
+  <div class="env thm" data-name="linear transformation">
+    <p>If $X \sim \mathcal N(\mu, \sigma^2)$ and $a \ne 0$, then $aX + b \sim \mathcal N(a\mu + b,\; a^2\sigma^2)$. In particular,</p>
+    <div class="eq" id="eq-z">$$Z = \frac{X - \mu}{\sigma} \sim \mathcal N(0, 1).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $a &gt; 0$, $Y = aX + b$, and let $F_X$ be the distribution function of $X$. Then $P(Y \le y) = P\!\left(X \le \frac{y-b}{a}\right) = F_X\!\left(\frac{y-b}{a}\right)$. The derivative of the distribution function is the density, so by the chain rule</p>
+      <div class="eq nonum">$$f_Y(y) = \frac1a f\!\left(\frac{y-b}{a}\right) = \frac{1}{a\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(y - b - a\mu)^2}{2a^2\sigma^2}\right).$$</div>
+      <p>This is the density of $\mathcal N(a\mu + b, a^2\sigma^2)$. For $a &lt; 0$ the inequality flips: $P(Y \le y) = 1 - F_X\!\left(\frac{y-b}{a}\right)$, and after differentiation $\frac1a$ is replaced by $-\frac1a = \frac{1}{|a|}$, the rest is unchanged. Formula <a class="eq-ref" href="#eq-z"></a> is the case $a = \frac1\sigma$, $b = -\frac\mu\sigma$.</p>
+    </div>
+  </details>
+  <p>So one table is enough — the one for the standard distribution. Its distribution function is denoted by $\Phi$:</p>
+  <div class="eq" id="eq-Phi">$$\begin{gathered}\Phi(z) = P(Z \le z) = \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}}\,e^{-t^2/2}\,dt, \\[6pt] P(a \le X \le b) = \Phi\!\left(\frac{b-\mu}{\sigma}\right) - \Phi\!\left(\frac{a-\mu}{\sigma}\right).\end{gathered}$$</div>
+  <p>$\Phi$ cannot be written through elementary functions; its values are computed numerically. The symmetry of the bell gives $\Phi(-z) = 1 - \Phi(z)$, so a table only needs $z \ge 0$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$z$</th><th class="num">$0$</th><th class="num">$0.5$</th><th class="num">$1$</th><th class="num">$1.5$</th><th class="num">$1.645$</th><th class="num">$1.96$</th><th class="num">$2$</th><th class="num">$2.576$</th><th class="num">$3$</th></tr></thead>
+    <tbody><tr><td>$\Phi(z)$</td><td class="num">$0.5$</td><td class="num">$0.6915$</td><td class="num">$0.8413$</td><td class="num">$0.9332$</td><td class="num">$0.9500$</td><td class="num">$0.9750$</td><td class="num">$0.9772$</td><td class="num">$0.9950$</td><td class="num">$0.9987$</td></tr></tbody>
+  </table></div>
+  <div class="env example" data-name="the share of rejects">
+    <p>The pack weight is $X \sim \mathcal N(250, 16)$. The share of packs lighter than $242$ g:</p>
+    <div class="eq nonum">$$P(X &lt; 242) = \Phi\!\left(\frac{242 - 250}{4}\right) = \Phi(-2) = 1 - 0.9772 = 0.0228.$$</div>
+    <p>Out of a thousand packs about $23$ will be rejects on average. The strict inequality makes no difference here: for a variable with a density the probability of each single value is zero.</p>
+  </div>
+  <h3>The 68–95–99.7 rule</h3>
+  <p>Put the interval $\mu \pm k\sigma$ into <a class="eq-ref" href="#eq-Phi"></a>: the probability is $\Phi(k) - \Phi(-k) = 2\Phi(k) - 1$ and depends on neither $\mu$ nor $\sigma$. Next to it is the guarantee of Chebyshev’s inequality, $1 - 1/k^2$, for any distribution with a finite variance.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>interval</th><th>for the packs, g</th><th class="num">normal distribution</th><th class="num">at least, by Chebyshev</th></tr></thead>
+    <tbody>
+      <tr><td>$\mu \pm \sigma$</td><td>from $246$ to $254$</td><td class="num">$68.27\,\%$</td><td class="num">$0\,\%$</td></tr>
+      <tr><td>$\mu \pm 2\sigma$</td><td>from $242$ to $258$</td><td class="num">$95.45\,\%$</td><td class="num">$75\,\%$</td></tr>
+      <tr><td>$\mu \pm 3\sigma$</td><td>from $238$ to $262$</td><td class="num">$99.73\,\%$</td><td class="num">$88.89\,\%$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Exactly $95\,\%$ lies within $\mu \pm 1.96\sigma$ — we will need the number $1.96$ for the confidence interval.</p>
+</section>
+
+<section id="plane">
+  <h2>Two variables at once</h2>
+  <p>Let $Z_1$ and $Z_2$ be independent standard normal variables. The joint density of independent variables is the product of their densities, and the exponents add up:</p>
+  <div class="eq" id="eq-2d">$$\varphi(u)\,\varphi(v) = \frac{1}{2\pi}\,e^{-(u^2+v^2)/2}.$$</div>
+  <p>The density depends only on the distance $\sqrt{u^2+v^2}$ to the origin. Its level curves are circles, and the picture does not change under a rotation. From this property we will now obtain the theorem on sums.</p>
+  <details class="deeper">
+    <summary>The general bivariate normal distribution</summary>
+    <div class="deeper-body">
+      <p>A vector $\mathbf{X} = (X_1, X_2)$ has a (non-degenerate) bivariate normal distribution with mean $\boldsymbol\mu$ and covariance matrix $\Sigma$ if its density is</p>
+      <div class="eq nonum">$$\begin{gathered}f(\mathbf{x}) = \frac{1}{2\pi\sqrt{\det\Sigma}}\,\exp\!\left(-\tfrac12(\mathbf{x}-\boldsymbol\mu)^\top \Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\right), \\[8pt] \Sigma = \begin{pmatrix}\sigma_1^2 &amp; \rho\sigma_1\sigma_2\\ \rho\sigma_1\sigma_2 &amp; \sigma_2^2\end{pmatrix},\end{gathered}$$</div>
+      <p>where $\rho$ is the correlation, $|\rho| &lt; 1$. The determinant and the inverse matrix are the topic of <a data-lesson="3.4"></a>. The level curves are ellipses whose axes point along the eigenvectors of $\Sigma$ (<a data-lesson="3.5"></a>). A check: for $\sigma_1 = \sigma_2 = 1$, $\rho = 0$, $\boldsymbol\mu = \mathbf{0}$ we get <a class="eq-ref" href="#eq-2d"></a>.</p>
+      <p>For $\rho = 0$ the matrix is diagonal and the density splits into a product: for <em>jointly</em> normal variables, zero correlation implies independence. For variables that are normal only one at a time this is false — see the counterexample in problem 7.</p>
+    </div>
+  </details>
+</section>
+
+<section id="sum">
+  <h2>A sum of normal variables</h2>
+  <div class="env thm" data-name="sum of independent normal variables">
+    <p>If $X_1 \sim \mathcal N(\mu_1, \sigma_1^2)$ and $X_2 \sim \mathcal N(\mu_2, \sigma_2^2)$ are <em>independent</em>, then</p>
+    <div class="eq" id="eq-sum">$$X_1 + X_2 \sim \mathcal N(\mu_1 + \mu_2,\; \sigma_1^2 + \sigma_2^2).$$</div>
+  </div>
+  <p>That means add up, and for independent variables variances add up too, is known from <a data-lesson="5.2"></a> for any distributions. Only one thing is new here: the sum is normal again. Usually addition changes the shape — remember the two dice.</p>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Write $X_i = \mu_i + \sigma_i Z_i$, where $Z_1, Z_2$ are independent and standard normal. Let $s = \sqrt{\sigma_1^2 + \sigma_2^2}$. The squares of the numbers $\sigma_1/s$ and $\sigma_2/s$ add up to $1$, so there is an angle $\alpha$ with $\sigma_1/s = \cos\alpha$, $\sigma_2/s = \sin\alpha$, and</p>
+      <div class="eq nonum">$$X_1 + X_2 = \mu_1 + \mu_2 + s\,(Z_1\cos\alpha + Z_2\sin\alpha).$$</div>
+      <p>It remains to show that $T = Z_1\cos\alpha + Z_2\sin\alpha$ is a standard normal variable. The event $T \le t$ means that the point $(Z_1, Z_2)$ fell into the half-plane $u\cos\alpha + v\sin\alpha \le t$. Its boundary is perpendicular to the unit vector $(\cos\alpha, \sin\alpha)$ and lies at distance $|t|$ from the origin. Rotate the plane by the angle $-\alpha$. This vector goes to $(1, 0)$, the half-plane to $u \le t$. A rotation preserves areas and distances to the centre, and the density <a class="eq-ref" href="#eq-2d"></a> depends only on that distance, so the probability does not change:</p>
+      <div class="eq nonum">$$P(T \le t) = P(Z_1 \le t) = \Phi(t).$$</div>
+      <p>So $T \sim \mathcal N(0, 1)$, and by the theorem on linear transformations $X_1 + X_2 \sim \mathcal N(\mu_1 + \mu_2, s^2)$.</p>
+    </div>
+  </details>
+  <p>By induction the theorem holds for any number of independent terms. For the mean $\bar X = \frac1n(X_1 + \ldots + X_n)$ of independent variables $X_i \sim \mathcal N(\mu, \sigma^2)$ it gives</p>
+  <div class="eq" id="eq-mean">$$\bar X \sim \mathcal N\!\left(\mu,\; \frac{\sigma^2}{n}\right).$$</div>
+  <div class="env example" data-name="a box of 16 packs">
+    <p>The weight of coffee in a box is the sum of $16$ independent weights: $S \sim \mathcal N(16 \cdot 250,\; 16 \cdot 16) = \mathcal N(4000, 256)$, its standard deviation is $\sqrt{256} = 16$ g. The variance grew $16$ times, the standard deviation only $4$ times: the deviations of individual packs partly cancel each other.</p>
+    <p>The mean weight of a pack in the box is $\bar X \sim \mathcal N(250, 1)$: the standard deviation is $4/\sqrt{16} = 1$ g. A single pack lighter than $248$ g occurs with probability $\Phi(-0.5) = 0.3085$, while a box whose <em>mean</em> weight is that low occurs with probability $\Phi(-2) = 0.0228$.</p>
+  </div>
+</section>
+
+<section id="clt">
+  <h2>The central limit theorem</h2>
+  <p>A sum of normal variables is exactly normal. The most important fact of this lesson is that a sum of <em>any</em> independent terms with a finite variance is approximately normal. To compare sums with different numbers of terms with one and the same bell, we standardize them: subtract the mean $n\mu$ and divide by the standard deviation $\sigma\sqrt n$.</p>
+  <div class="env thm" data-name="central limit theorem">
+    <p>Let $X_1, X_2, \ldots$ be independent and identically distributed, with finite mean $\mu$ and variance $\sigma^2$, where $0 &lt; \sigma^2 &lt; \infty$. Put</p>
+    <div class="eq" id="eq-clt">$$Z_n = \frac{X_1 + \ldots + X_n - n\mu}{\sigma\sqrt n} = \frac{\bar X - \mu}{\sigma/\sqrt n}.$$</div>
+    <p>Then for every number $z$ we have $P(Z_n \le z) \to \Phi(z)$ as $n \to \infty$.</p>
+  </div>
+  <details class="proof">
+    <summary>Sketch of the proof</summary>
+    <div class="proof-body">
+      <p>This is a sketch: we make an extra assumption and refer to one theorem without proof. Let $Y_i = (X_i - \mu)/\sigma$, then $\mathbb{E}[Y_i] = 0$, $\mathbb{E}[Y_i^2] = 1$ and $Z_n = (Y_1 + \ldots + Y_n)/\sqrt n$. Consider the function $M(t) = \mathbb{E}[e^{tY_1}]$ and assume it is finite for $t$ near zero (this is the extra condition).</p>
+      <p><strong>Step 1.</strong> Expand the exponential into a series (<a data-lesson="2.7"></a>) and average term by term: $M(t) = 1 + t\,\mathbb{E}[Y_1] + \frac{t^2}{2}\mathbb{E}[Y_1^2] + o(t^2) = 1 + \frac{t^2}{2} + o(t^2)$. All that is left of the distribution of the terms is the pair of numbers $0$ and $1$ — that is why the limit is the same for all.</p>
+      <p><strong>Step 2.</strong> The terms are independent, so the mean of a product is the product of the means:</p>
+      <div class="eq nonum">$$\mathbb{E}\big[e^{tZ_n}\big] = \left(M\!\left(\tfrac{t}{\sqrt n}\right)\right)^n = \left(1 + \frac{t^2}{2n} + o\!\left(\tfrac1n\right)\right)^n \;\longrightarrow\; e^{t^2/2}.$$</div>
+      <p><strong>Step 3.</strong> The standard normal variable has the same function: completing the square, $tz - \frac{z^2}{2} = \frac{t^2}{2} - \frac{(z-t)^2}{2}$, we get $\mathbb{E}[e^{tZ}] = e^{t^2/2}\int_{-\infty}^{\infty}\varphi(z - t)\,dz = e^{t^2/2}$.</p>
+      <p><strong>What is missing.</strong> Convergence of these functions implies convergence of the distribution functions — this is a separate (continuity) theorem, which we do not prove. The extra assumption about $M(t)$ is removed by replacing $e^{tY}$ with $e^{itY}$: every random variable has such a characteristic function. The full proof is in textbooks on probability theory.</p>
+    </div>
+  </details>
+
+  <div data-widget="clt">
+    <p class="figcaption">In blue, the exact distribution of the standardized sum $Z_n$ (for the die and the rare event the area of a bar is a probability); the curve in the text colour is the bell $\varphi.$ Start with $n = 1$ and add terms. “Rare event” is a variable equal to $1$ with probability $0.1$ and to $0$ with probability $0.9$; “Exponential” is the density $e^{-x}$ for $x \ge 0$. Compare how many terms each source needs.</p>
+  </div>
+
+  <h3>How fast</h3>
+  <p>The theorem speaks about a limit and does not say whether the bell is good at $n = 16$. The <span class="term">Berry–Esseen inequality</span> answers that: if $\rho = \mathbb{E}|X_1 - \mu|^3$ is finite, then</p>
+  <div class="eq" id="eq-be">$$\max_z\,\big|P(Z_n \le z) - \Phi(z)\big| \;\le\; \frac{C\rho}{\sigma^3\sqrt n}, \qquad C &lt; 0.5.$$</div>
+  <p>We state it without proof. The bound decreases like $1/\sqrt n$: halving it takes four times as many terms. The exact gaps from figure 2 confirm this:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>term</th><th class="num">$n = 1$</th><th class="num">$n = 4$</th><th class="num">$n = 16$</th><th class="num">$n = 64$</th></tr></thead>
+    <tbody>
+      <tr><td>die</td><td class="num">$0.1434$</td><td class="num">$0.0588$</td><td class="num">$0.0293$</td><td class="num">$0.0146$</td></tr>
+      <tr><td>exponential</td><td class="num">$0.1587$</td><td class="num">$0.0667$</td><td class="num">$0.0333$</td><td class="num">$0.0166$</td></tr>
+      <tr><td>rare event, $p = 0.1$</td><td class="num">$0.5306$</td><td class="num">$0.4036$</td><td class="num">$0.2062$</td><td class="num">$0.1052$</td></tr>
+    </tbody>
+  </table></div>
+  <p>The rule “for $n \ge 30$ the sum is normal” is a handy habit, not a theorem. A die needs fewer terms, while for the rare event even $64$ are not enough: the mean number of successes is only $6.4$.</p>
+  <div class="env note">
+    <p>The terms do not have to be identically distributed: there are generalizations (the Lindeberg and Lyapunov conditions) where it is enough that no single term contributes a noticeable share of the total variance. That is exactly the picture — many small causes of different nature — we saw with the coffee machine.</p>
+  </div>
+</section>
+
+<section id="cauchy">
+  <h2>When the theorem does not work</h2>
+  <p>The condition $\sigma^2 &lt; \infty$ is essential. The classical counterexample is the <span class="term">Cauchy distribution</span> with the density $\frac{1}{\pi(1 + x^2)}$. Its graph also looks like a bell, and the area under it is $1$. But the tails decrease only like $1/x^2$: $P(|X| &gt; 10) = 1 - \frac2\pi\arctan 10 \approx 0.063$. For a standard normal variable this probability is less than $10^{-22}$.</p>
+  <p>The Cauchy distribution does not even have an expected value: $\int_0^{b} \frac{x\,dx}{\pi(1+x^2)} = \frac{1}{2\pi}\ln(1 + b^2) \to \infty$ as $b \to \infty$. With no $\mu$ and $\sigma^2$ there is nothing to apply the theorem to. Moreover, the mean of $n$ independent Cauchy variables has <em>the very same</em> Cauchy distribution as a single one (this is proved with the characteristic function $e^{-|t|}$; here we accept it without proof). Averaging does not help at all.</p>
+
+  <div data-widget="running-mean">
+    <p class="figcaption">The mean of the first $n$ observations in one random series; the scale of $n$ is logarithmic. The blue curve is a standard normal variable, it stays between the dashed lines $\pm 1.96/\sqrt n$ almost all the time. The orange one is a Cauchy variable: the mean calms down, and then a single outlier throws it off again. “New series” takes other random numbers.</p>
+  </div>
+  <p>In the first series of the figure there is one observation of about $2186$ among a thousand Cauchy ones. Divided by $1000$, it alone adds $2.19$ to the mean. In practice insurance claims, network delays and page popularity behave in a similar way: before averaging, look at the largest values.</p>
+</section>
+
+<section id="ci">
+  <h2>A confidence interval for the mean</h2>
+  <p>So far $\mu$ was known. Usually it is the other way round: there is a sample, and $\mu$ has to be estimated. Suppose the centre of the machine might have drifted. We weighed $n = 16$ packs and got the mean $\bar x = 251.3$ g. Has it drifted?</p>
+  <p>By formula <a class="eq-ref" href="#eq-mean"></a> the variable $(\bar X - \mu)/(\sigma/\sqrt n)$ is standard normal, so with probability $0.95$ it lies between $-1.96$ and $1.96$. Solve this double inequality for $\mu$:</p>
+  <div class="eq" id="eq-ci">$$P\!\left(\bar X - 1.96\,\frac{\sigma}{\sqrt n} \;\le\; \mu \;\le\; \bar X + 1.96\,\frac{\sigma}{\sqrt n}\right) = 0.95.$$</div>
+  <div class="env def" data-name="confidence interval">
+    <p>A <strong>confidence interval</strong> of level $95\,\%$ for an unknown $\mu$ is an interval whose ends are computed from the sample and which covers $\mu$ with probability at least $0.95$, whatever its value is. For normal data with a known $\sigma$ it is $\bar X \pm 1.96\,\sigma/\sqrt n$, and the coverage probability equals $0.95$.</p>
+  </div>
+  <div class="env example" data-name="has the machine drifted">
+    <p>$\sigma/\sqrt n = 4/\sqrt{16} = 1$, the interval is $251.3 \pm 1.96$, that is, $[249.34, 253.26]$. The number $250$ is inside: a deviation of the mean by $1.3$ g is easily explained by chance, and the data do not prove that the machine has drifted. They do not prove the opposite either — a centre of $252$ is compatible with them as well.</p>
+  </div>
+  <p>What exactly is random in <a class="eq-ref" href="#eq-ci"></a>? The ends of the interval: they depend on the sample. The number $\mu$ is unknown but constant. So $95\,\%$ is a property of the <em>method</em>: if samples are repeated, on average $95$ intervals out of $100$ cover $\mu$.</p>
+
+  <div data-widget="ci-series">
+    <p class="figcaption">Each row is its own sample of $n$ packs, with its mean and interval. The true centre is $\mu = 250$ (the vertical line). The blue intervals cover it, the orange ones miss. Press “New series”: the share of coverage varies from series to series, while the accumulated one approaches the chosen level. The larger $n$, the narrower the intervals, but the share of misses does not depend on $n$.</p>
+  </div>
+  <h3>If $\sigma$ is unknown</h3>
+  <p>$\sigma$ is replaced by the sample estimate $s$ with the divisor $n - 1$ (<a data-lesson="5.2"></a>). For large $n$ the replacement is almost unnoticeable. For small $n$ the interval with the factor $1.96$ is too narrow, because $s$ is itself random. For normal data the exact factor comes from Student’s distribution: $2.776$ for $n = 5$, $2.131$ for $n = 16$ and $1.984$ for $n = 100$.</p>
+  <p>If the data are not normal, but $n$ is large and the variance is finite, formula <a class="eq-ref" href="#eq-ci"></a> holds approximately — by the central limit theorem.</p>
+</section>
+
+<section id="ml">
+  <h2>The normal distribution in machine learning</h2>
+  <h3>Standardizing features</h3>
+  <p>The transformation <a class="eq-ref" href="#eq-z"></a> is applied to every feature before training: subtract the mean over the training set and divide by the standard deviation. After that “age” and “income in dollars” are measured in the same units, and gradient descent suffers less from elongated level curves (<a data-lesson="6.3"></a>). The mean becomes $0$, the variance $1$. The feature does not become normal: a shift and a stretch do not change the shape.</p>
+  <h3>Weight initialization</h3>
+  <p>A neuron computes $z = w_1x_1 + \ldots + w_nx_n$. Let the inputs $x_i$ be given and the weights random: independent, with mean $0$ and variance $s^2$. Then $z$ has mean $0$ and variance $s^2(x_1^2 + \ldots + x_n^2)$. If the weights are normal, $z$ is exactly normal — by the theorem on sums. If they are not, but there are many inputs and none dominates, $z$ is approximately normal — by the central limit theorem for non-identical terms. With $s^2 = 1/n$ the variance of $z$ equals the mean square of the input, so it does not depend on the width of the layer. This is Xavier initialization, discussed in detail in <a data-lesson="8.4"></a>. Let us check it on weights that are distributed <em>uniformly</em>:</p>
+  <pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(0)
+n = 256                              # inputs of the neuron
+x = rng.uniform(-1, 1, n)            # one object
+a = np.sqrt(3 / n)                   # uniform on [-a, a]: variance a²/3 = 1/n
+W = rng.uniform(-a, a, (20000, n))   # 20000 neurons
+z = W @ x
+s = np.sqrt((x**2).sum() / n)        # standard deviation of z by the formula
+print(z.std().round(3), s.round(3))  # 0.602 0.603
+print([float(np.mean(np.abs(z) &lt;= k * s).round(4)) for k in (1, 2, 3)])
+# [0.6829, 0.9528, 0.997]  — the 68–95–99.7 rule</code></pre>
+  <h3>Test accuracy of a model</h3>
+  <p>The share of correct answers on $n$ test objects is a mean of variables equal to $0$ or $1$. If the model is right with probability $p$, the variance of one term is $p(1-p)$, and by the central limit theorem an approximate $95$ percent interval is $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}$. An accuracy of $0.90$ on a thousand objects is known with an error of about $\pm 0.019$. If another model showed $0.91$ on a thousand objects of its own, that alone is not enough to call it better with confidence.</p>
+  <h3>Noise in the data</h3>
+  <p>If the answer is “a regularity plus a sum of small unaccounted causes”, it is natural to treat the noise as normal. This single assumption implies that one should train with the squared error — the derivation is in <a data-lesson="5.4"></a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Taking a density for a probability">
+    <p>$f(250) \approx 0.0997$ does not mean that $10\,\%$ of the packs weigh exactly $250$ g. The probability of an exact value is zero. The probability of falling into a short interval of length $h$ around $x$ is approximately $f(x)\,h$: about $0.0995$ of all packs weigh from $249.5$ to $250.5$ g.</p>
+  </div>
+  <div class="env warn" data-label="Taking the variance for the standard deviation">
+    <p>$\mathcal N(250, 16)$ means $\sigma = 4$, not $16$. In software it is often the other way round: <code>np.random.normal(250, 4)</code> takes the standard deviation.</p>
+  </div>
+  <div class="env warn" data-label="Adding standard deviations">
+    <p>For a sum of independent variables it is the variances that add up. For two packs the standard deviation of the sum is $\sqrt{16 + 16} \approx 5.66$ g, not $8$. For the difference $X_1 - X_2$ the variances also add up, they are not subtracted.</p>
+  </div>
+  <div class="env warn" data-label="“There is a lot of data, so it is normal”">
+    <p>The central limit theorem speaks about a sum or a mean, not about individual observations. The incomes of a million people are as asymmetric as the incomes of a thousand. What approaches a bell is the distribution of the sample <em>mean</em>.</p>
+  </div>
+  <div class="env warn" data-label="Reading a confidence interval as a probability of the parameter">
+    <p>About the computed interval $[249.34, 253.26]$ it is wrong to say “$\mu$ lies in it with probability $95\,\%$”. There is no randomness left: $\mu$ is either inside or outside. What is right: the interval was obtained by a method that fails in $5\,\%$ of cases.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="shares of packs">
+    <p>The pack weight is $X \sim \mathcal N(250, 16)$. Find the share of packs heavier than $256$ g and the share of packs from $246$ to $258$ g.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>For $256$: $z = 6/4 = 1.5$, so $P(X &gt; 256) = 1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$.</p>
+      <p>For the interval: $z$ from $-1$ to $2$, $\Phi(2) - \Phi(-1) = 0.9772 - (1 - 0.8413) = 0.8186$ (with more digits; the rounded table values give $0.8185$).</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="the inverse problem">
+    <p>What weight should be printed on the pack so that only $1\,\%$ of the packs are lighter? It is known that $\Phi(2.326) \approx 0.99$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>We need $c$ with $P(X &lt; c) = 0.01$. By symmetry $\Phi(-2.326) = 0.01$, so $\frac{c - 250}{4} = -2.326$ and $c = 250 - 9.304 \approx 240.7$ g.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a sum and a multiple">
+    <p>A box holds $16$ independent packs. What is the probability that it contains less than $3984$ g? Why is it wrong to take the weight of the box as $16X$, where $X$ is the weight of one pack?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$S \sim \mathcal N(4000, 256)$, $z = -16/16 = -1$, $P(S &lt; 3984) = \Phi(-1) = 0.1587$.</p>
+      <p>The variable $16X$ would describe a box of sixteen <em>identical</em> copies of one pack: its variance is $16^2 \cdot 16 = 4096$, its standard deviation $64$ g instead of $16$. Independent deviations partly cancel, while copies of one and the same deviation do not.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="two machines">
+    <p>The first machine gives the weight $X \sim \mathcal N(250, 16)$, the second $Y \sim \mathcal N(252, 9)$, the variables are independent. What is the probability that a pack of the first machine is heavier than a pack of the second? $\Phi(0.4) \approx 0.6554$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$-Y \sim \mathcal N(-252, 9)$ by the theorem on linear transformations, so $X - Y \sim \mathcal N(-2,\; 16 + 9) = \mathcal N(-2, 25)$. The variances added up.</p>
+      <p>$P(X - Y &gt; 0) = 1 - \Phi\!\left(\frac{0 + 2}{5}\right) = 1 - \Phi(0.4) = 0.3446$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a hundred coin tosses">
+    <p>Use the central limit theorem to estimate the probability of at least $60$ heads in $100$ tosses of a fair coin. The exact answer is $0.0284$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The number of heads is a sum of $100$ variables with $\mu = 0.5$ and $\sigma^2 = 0.25$: mean $50$, standard deviation $\sqrt{25} = 5$. Direct substitution $z = (60 - 50)/5 = 2$ gives $1 - \Phi(2) = 0.0228$ — noticeably less than the exact value.</p>
+      <p>The number of heads is an integer, and the event “at least $60$” is the same as “more than $59.5$”. The bar above $60$ occupies the interval $[59.5, 60.5]$, so the area should be taken from $59.5$: $z = 1.9$, $1 - \Phi(1.9) = 0.0287$. This <em>continuity correction</em> is worth making whenever a discrete variable is replaced by a continuous one.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the size of a test set">
+    <p>A model classified $900$ objects out of $1000$ correctly. Build a $95$ percent interval for its accuracy. How many test objects are needed for an error of $\pm 0.01$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\hat p = 0.9$, $\sqrt{0.9 \cdot 0.1/1000} \approx 0.00949$, the half-width is $1.96 \cdot 0.00949 \approx 0.0186$. The interval is approximately $[0.881, 0.919]$.</p>
+      <p>We need $1.96\sqrt{0.09/n} \le 0.01$, hence $n \ge \frac{1.96^2 \cdot 0.09}{0.01^2} \approx 3457.4$, that is, $3458$ objects. The error became about $1.86$ times smaller — and this took $1.86^2 \approx 3.46$ times more objects.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="normal, but not together">
+    <p>Let $X \sim \mathcal N(0, 1)$, and let $S$ be independent of $X$ and equal to $1$ or $-1$ with probability $\frac12$. Put $Y = SX$. Prove that $Y$ is normal, that $X$ and $Y$ are uncorrelated but dependent, and that $X + Y$ is not normal. Why does this not contradict the theorem on sums?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p><strong>$Y$ is normal.</strong> By the law of total probability $P(Y \le y) = \frac12P(X \le y) + \frac12P(-X \le y)$. By symmetry $-X \sim \mathcal N(0, 1)$, so both probabilities equal $\Phi(y)$ and $P(Y \le y) = \Phi(y)$.</p>
+      <p><strong>Uncorrelated.</strong> $\mathbb{E}[XY] = \mathbb{E}[S X^2] = \mathbb{E}[S]\,\mathbb{E}[X^2] = 0 \cdot 1 = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$.</p>
+      <p><strong>Dependent.</strong> Always $|Y| = |X|$. For example, $P(|X| \le 1,\ |Y| &gt; 1) = 0$, although the product of the probabilities $0.6827 \cdot 0.3173$ is not zero.</p>
+      <p><strong>The sum.</strong> For $S = -1$ we get $X + Y = 0$, so $P(X + Y = 0) = \frac12$. For a normal variable with $\sigma &gt; 0$ the probability of each value is zero, and the sum is not identically zero either. The theorem on sums requires independence, and here it is violated.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The density of $\mathcal N(\mu, \sigma^2)$: $f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$; $\mu$ is the mean and the centre, $\sigma$ the standard deviation and the distance from the centre to the inflection points.</li>
+      <li>$Z = (X - \mu)/\sigma$ is a standard normal variable; any probability reduces to $\Phi$.</li>
+      <li>Within $\sigma$, $2\sigma$, $3\sigma$ of the centre lie $68.27\,\%$, $95.45\,\%$, $99.73\,\%$ of the probability. The share of packs lighter than $242$ g is $\Phi(-2) = 0.0228$.</li>
+      <li>A sum of independent normal variables is normal; the means and the variances add up. For the mean of $n$ observations the standard deviation is $\sigma/\sqrt n$.</li>
+      <li>The central limit theorem: the standardized sum of independent identically distributed variables with a finite non-zero variance tends to $\mathcal N(0, 1)$; the error is of order $1/\sqrt n$. The theorem does not apply to the Cauchy distribution.</li>
+      <li>$\bar x \pm 1.96\,\sigma/\sqrt n$ is an interval that covers $\mu$ in $95\,\%$ of samples.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "The variable $X \\sim \\mathcal N(100, 25)$. What share of its values lies between $90$ and $110$?", "options": ["about $31\\,\\%$", "about $68\\,\\%$", "about $95\\,\\%$", "about $99.7\\,\\%$"], "answer": 2, "explain": "The second parameter is the variance, so $\\sigma = 5$ and the interval is $\\mu \\pm 2\\sigma$: $95.45\\,\\%$. The answer $31\\,\\%$ comes from taking $25$ for the standard deviation."},
+  {"q": "The density at a point is $f(3) = 1.6$. What does it mean?", "options": ["Near $3$, an interval of small length $h$ carries a probability of about $1.6h$", "There is a mistake: a density cannot exceed $1$", "The value $3$ occurs with probability $1.6$", "The mean of the variable is $1.6$"], "answer": 0, "explain": "Probability is the area under the graph. A narrow bell can be as high as you like: for $\\sigma = 0.1$ the height at the centre is about $3.99$."},
+  {"q": "$X \\sim \\mathcal N(5, 9)$ and $Y \\sim \\mathcal N(1, 16)$ are independent. What is the standard deviation of $X - Y$?", "options": ["$1$", "$\\sqrt{7}$", "$7$", "$5$"], "answer": 3, "explain": "Variances add up for a difference too: $9 + 16 = 25$, the root is $5$. Variances must not be subtracted: subtracting a variable adds its uncertainty."},
+  {"q": "What does the central limit theorem state?", "options": ["A large sample is always normally distributed", "The distribution of the standardized sum of independent identically distributed variables with a finite non-zero variance approaches $\\mathcal N(0, 1)$", "The sample mean tends to $\\mu$", "The sum of any random variables is normal for $n \\ge 30$"], "answer": 1, "explain": "It is about a sum or a mean, not about individual observations. That the mean tends to $\\mu$ is the law of large numbers, a different statement. The number $30$ is not in the theorem, while conditions on the terms are."},
+  {"q": "The sample size grew from $25$ to $100$. How does the width of the $95$ percent interval for the mean change when $\\sigma$ is known?", "options": ["it becomes $4$ times smaller", "it does not change", "it becomes $2$ times smaller", "it becomes $16$ times smaller"], "answer": 2, "explain": "The width is proportional to $1/\\sqrt n$, and $\\sqrt{100/25} = 2$."},
+  {"q": "Which statement about a $95$ percent confidence interval is true?", "options": ["$95\\,\\%$ of the observations lie inside it", "The method by which it is built covers the unknown $\\mu$ in $95\\,\\%$ of samples", "Once computed, it contains $\\mu$ with probability $0.95$", "The mean of the next sample falls into it with probability $0.95$"], "answer": 1, "explain": "The ends of the interval are random, while $\\mu$ is a constant number. Individual observations are spread much wider: their standard deviation is $\\sigma$, not $\\sigma/\\sqrt n$."},
+  {"q": "We average independent variables with the Cauchy distribution. What happens to the mean as $n$ grows?", "options": ["The spread of the mean does not decrease: it is distributed like a single variable", "It tends to zero, only slowly", "It becomes normal for large enough $n$", "Its spread decreases like $1/\\sqrt n$"], "answer": 0, "explain": "The Cauchy distribution has neither a mean nor a variance, so the law of large numbers and the central limit theorem do not apply. The mean of $n$ Cauchy variables is again a Cauchy variable."},
+  {"q": "A feature was standardized: the mean was subtracted and the result divided by the standard deviation. What is its distribution now?", "options": ["Standard normal", "Normal, if there are more than $30$ objects", "Uniform on $[-1, 1]$", "The same shape as before, but with mean $0$ and variance $1$"], "answer": 3, "explain": "A linear transformation shifts and stretches the graph of the density but does not change its shape. The result is normal only if the original feature was."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

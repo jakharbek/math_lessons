@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="uz" data-lesson="5.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.1 Ehtimollik — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Ehtimollik mayda detallarigacha: natijalar va hodisalar, Kolmogorov aksiomalari va ularning natijalari, shartli ehtimollik, to‘la ehtimollik va Bayes formulasi, tibbiy test, Monti Xoll, bog‘liqsizlik, chastota va katta sonlar qonuni, sodda Bayes spam filtri.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+<h2>Bu nima uchun kerak</h2>
+<p class="lead">Klassifikator «spam, 0,75» deb yozadi. Bu xat allaqachon yo spam, yo spam emas. Unda 0,75 soni nima haqida, u qayerdan kelgan va xatda yana bitta shubhali so‘z topilsa, u qanday o‘zgaradi? Bu savollarga ehtimolliklar nazariyasi javob beradi.</p>
+<p>Butun dars bitta jadvalga tayanadi. Pochta qutisida $1000$ ta xat bor, ulardan $200$ tasi — spam. «Sovrin» so‘zi $120$ ta spam xatda va $40$ ta oddiy xatda uchradi.</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th></th><th>«sovrin» bor</th><th>«sovrin» yo‘q</th><th>jami</th></tr></thead>
+  <tbody>
+    <tr><td>spam</td><td>$120$</td><td>$80$</td><td>$200$</td></tr>
+    <tr><td>oddiy</td><td>$40$</td><td>$760$</td><td>$800$</td></tr>
+    <tr><td>jami</td><td>$160$</td><td>$840$</td><td>$1000$</td></tr>
+  </tbody>
+</table></div>
+<p>Tavakkal olingan xat $0{,}2$ ehtimollik bilan spam. Ammo unda «sovrin» so‘zi borligi ma’lum bo‘lsa, tanlov faqat birinchi ustundagi $160$ ta xat orasidan bo‘ladi, ulardagi spam ulushi esa $120/160 = 0{,}75$. Axborot imkoniyatlar doirasini toraytirdi — ehtimollik o‘zgardi. Dars oxirigacha bunday qayta hisoblashni istalgan sondagi so‘zlar uchun bajarishni o‘rganamiz va undan haqiqiy spam filtrini yig‘amiz.</p>
+</section>
+
+<section id="intuition">
+<h2>Intuitsiya: uzun seriyadagi chastota</h2>
+<p>Tangani $10$ marta tashlang. Gerb $5$ marta ham, $3$ yoki $8$ marta ham tushishi mumkin. $10\,000$ marta tashlang — va gerblar ulushi deyarli aniq $0{,}48$ bilan $0{,}52$ orasida bo‘ladi. Alohida tashlashni oldindan aytib bo‘lmaydi, uzun seriyadagi ulush esa barqaror. Ulush atrofida turadigan sonni ehtimollik deb atagimiz keladi.</p>
+<div class="env def" data-name="chastota">
+<p>Agar $n$ ta sinovda hodisa $k$ marta ro‘y bergan bo‘lsa, $k/n$ soni uning shu seriyadagi <strong>chastotasi</strong> (relative frequency) deyiladi.</p>
+</div>
+
+<div data-widget="freq">
+<p class="figcaption">Ko‘k chiziq — bitta seriyadagi chastota, kulranglar — o‘sha tajribaning yana to‘rtta seriyasi. Sinovlar shkalasi logarifmik: har bir bo‘linma — $10$ marta ko‘proq sinov. Firuza chiziq — $p$ ehtimollik, uning atrofidagi tasma — $p \pm 2\sqrt{p(1-p)/n}$: $n$ katta bo‘lganda chastota taxminan $95\%$ seriyada unga tushadi. Tasma qayerdan kelganini 5.2- va 5.3-darslar tushuntiradi. $n$ ni suring va tablodagi ikki sonni solishtiring: $k$ soni qanchaga va $k/n$ chastota qanchaga adashadi.</p>
+</div>
+<p>Ehtimollikni «chastotaning limiti» deb ta’riflab bo‘lmaydi: chastota — tasodifiy tajriba natijasi, uning qanday ma’noda songa intilishini ehtimollikning o‘zisiz aytib bo‘lmaydi. Shuning uchun Andrey Kolmogorov 1933-yilda geometriyadagidek yo‘l tutdi: ehtimollik ega bo‘lishi shart xossalarni sanab berdi, qolgan hammasini ulardan keltirib chiqardi. Chastotalarning barqarorligi teoremaga aylanadi.</p>
+<p>Xossalarni chastotalarning o‘zi aytib turibdi. Chastota manfiy bo‘lmaydi; doim ro‘y beradigan hodisaning chastotasi $1$ ga teng; ikki hodisa birga ro‘y bera olmasa, ularning chastotalari qo‘shiladi: «$1$ yoki $2$» necha marta tushgani — $1$ tushgan va $2$ tushgan sonlarning yig‘indisi.</p>
+</section>
+
+<section id="events">
+<h2>Natijalar va hodisalar</h2>
+<div class="env def" data-name="natijalar fazosi, hodisa">
+<p><strong>Natijalar fazosi</strong> (sample space) $\Omega$ — tajribaning barcha mumkin bo‘lgan natijalari to‘plami; har bir tajribada aynan bitta $\omega \in \Omega$ natija ro‘y beradi. <strong>Hodisa</strong> (event) — $A \subset \Omega$ qism to‘plam. Agar $\omega \in A$ bo‘lsa, $A$ hodisa <em>ro‘y berdi</em> deyiladi.</p>
+</div>
+<div class="env example" data-name="ikkita o‘yin soqqasi">
+<p>Qizil va ko‘k soqqani tashlaymiz. Natija — $(i; j)$ juftlik, bu yerda $i, j \in \{1, \ldots, 6\}$, shuning uchun $\Omega$ da aynan $6 \cdot 6 = 36$ ta natija bor. «Yig‘indi $8$ ga teng» hodisasi — beshta natijadan iborat $\{(2; 6), (3; 5), (4; 4), (5; 3), (6; 2)\}$ to‘plam. $(3; 5)$ va $(5; 3)$ natijalar har xil: birinchisida uchlik qizil soqqada, ikkinchisida — ko‘kda.</p>
+</div>
+<p>Hodisalar to‘plamlar ekan, ular ustidagi amallar <a data-lesson="1.1"></a> darsidan ma’lum:</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Yozuv</th><th>To‘plamlar tilida</th><th>Hodisalar tilida</th></tr></thead>
+  <tbody>
+    <tr><td>$A \cup B$</td><td>birlashma</td><td>$A$ yoki $B$ ro‘y berdi (yoki ikkalasi)</td></tr>
+    <tr><td>$A \cap B$</td><td>kesishma</td><td>$A$ ham, $B$ ham ro‘y berdi</td></tr>
+    <tr><td>$\overline{A} = \Omega \setminus A$</td><td>to‘ldiruvchi</td><td>$A$ ro‘y bermadi</td></tr>
+    <tr><td>$A \cap B = \varnothing$</td><td>kesishmaydi</td><td>birgalikda emas: birga ro‘y bermaydi</td></tr>
+  </tbody>
+</table></div>
+<div class="env note">
+<p>Agar $\Omega$ chekli bo‘lsa yoki elementlarini raqamlab chiqish mumkin bo‘lsa, istalgan qism to‘plam hodisa hisoblanadi. Natija kesmaning nuqtasi bo‘lganda, barcha qism to‘plamlarga birdaniga oqilona ehtimollik berib bo‘lmaydi, shuning uchun hamma to‘plamlar emas, oraliqlardan to‘ldirish va sanoqli birlashtirish orqali olinadiganlari hodisa deyiladi (bunday majmua $\sigma$-algebra deyiladi). Kursda uchraydigan barcha to‘plamlar shu ma’noda hodisalardir.</p>
+</div>
+</section>
+
+<section id="axioms">
+<h2>Ta’rif: Kolmogorov aksiomalari</h2>
+<div class="env def" data-name="ehtimollik">
+<p><strong>Ehtimollik</strong> (probability) — har bir $A \subset \Omega$ hodisaga $P(A)$ sonni mos qo‘yadigan va uchta aksiomani qanoatlantiradigan $P$ funksiya:</p>
+  <ol>
+<li><strong>nomanfiylik:</strong> istalgan $A$ hodisa uchun $P(A) \ge 0$;</li>
+<li><strong>normalash:</strong> $P(\Omega) = 1$;</li>
+<li><strong>sanoqli additivlik:</strong> agar $A_1, A_2, \ldots$ hodisalar juft-jufti bilan birgalikda bo‘lmasa,</li>
+  </ol>
+  <div class="eq" id="eq-additive">$$P(A_1 \cup A_2 \cup \ldots) = P(A_1) + P(A_2) + \ldots$$</div>
+</div>
+<p>Chekli fazoda bunday funksiyani qurish oson. Har bir $\omega$ natijaga nomanfiy $p_\omega$ vazn beramiz, barcha vaznlar yig‘indisi $1$ bo‘lsin, va $P(A)$ ni $A$ dagi natijalar vaznlarining yig‘indisi deb olamiz. Aksiomalar bajariladi: vaznlar nomanfiy, umumiy yig‘indisi $1$, kesishmaydigan to‘plamlar birlashtirilganda vaznlar qo‘shiladi. Agar barcha $|\Omega|$ ta natija teng imkoniyatli bo‘lsa, har bir vazn $1/|\Omega|$ ga teng va <span class="term">klassik formula</span> hosil bo‘ladi:</p>
+<div class="eq" id="eq-classic">$$P(A) = \frac{|A|}{|\Omega|}.$$</div>
+<dl class="legend">
+  <dt>$|A|$</dt><dd>$A$ hodisadagi natijalar soni</dd>
+  <dt>$|\Omega|$</dt><dd>barcha natijalar soni; formula faqat ular teng imkoniyatli bo‘lganda to‘g‘ri</dd>
+</dl>
+<p>Ikki soqqa uchun $P(\text{yig‘indi } 8) = 5/36 \approx 0{,}139$. Qutidan tavakkal olingan xat uchun $P(S) = 200/1000 = 0{,}2$ ($S$ hodisa — «spam») va $P(W) = 160/1000 = 0{,}16$ ($W$ hodisa — «sovrin» so‘zi bor).</p>
+<div class="env warn" data-label="Teng imkoniyatlilik — faraz">
+<p>Ikki soqqa yig‘indisi $2$ dan $12$ gacha $11$ ta qiymat oladi, lekin $P(\text{yig‘indi } 8) \ne 1/11$: yig‘indilar teng imkoniyatli emas. Juftliklar teng imkoniyatli, demak juftliklarni sanash kerak.</p>
+</div>
+</section>
+
+<section id="consequences">
+<h2>Aksiomalardan nima kelib chiqadi</h2>
+<p>Aksiomalarda $P(\varnothing) = 0$ ham, $P(A) \le 1$ ham yo‘q. Ularga hojat ham yo‘q: bularning hammasi isbotlanadi.</p>
+<div class="env thm" data-name="ehtimollik xossalari">
+<p>Istalgan $A$ va $B$ hodisalar uchun:</p>
+  <ol>
+<li>$P(\varnothing) = 0$, va chekli sondagi juft-jufti bilan birgalikda bo‘lmagan hodisalar uchun $P(A_1 \cup \ldots \cup A_n) = P(A_1) + \ldots + P(A_n)$;</li>
+<li>$P(\overline{A}) = 1 - P(A)$;</li>
+<li>agar $A \subset B$ bo‘lsa, $P(B \setminus A) = P(B) - P(A)$ va shuning uchun $P(A) \le P(B)$; xususan, $P(A) \le 1$;</li>
+<li>$P(A \cup B) = P(A) + P(B) - P(A \cap B)$, shuning uchun $P(A \cup B) \le P(A) + P(B)$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> $\varnothing, \varnothing, \ldots$ hodisalar juft-jufti bilan birgalikda emas, birlashmasi esa $\varnothing$. Uchinchi aksiomaga ko‘ra $P(\varnothing) = P(\varnothing) + P(\varnothing) + \ldots$ Cheksiz ko‘p bir xil nomanfiy qo‘shiluvchilar yig‘indisi faqat har biri nol bo‘lganda chekli. Demak, $P(\varnothing) = 0$. Endi chekli $A_1, \ldots, A_n$ to‘plamni $A_{n+1} = A_{n+2} = \ldots = \varnothing$ bo‘sh hodisalar bilan to‘ldiramiz: uchinchi aksioma $P(A_1) + \ldots + P(A_n) + 0 + 0 + \ldots$ yig‘indini beradi.</p>
+<p><strong>2.</strong> $A$ va $\overline{A}$ birgalikda emas, birlashmasi — $\Omega$. 1-band va ikkinchi aksiomaga ko‘ra $P(A) + P(\overline{A}) = P(\Omega) = 1$.</p>
+<p><strong>3.</strong> $A \subset B$ bo‘lganda $B$ hodisa birgalikda bo‘lmagan $A$ va $B \setminus A$ qismlarga ajraladi, shuning uchun $P(B) = P(A) + P(B \setminus A)$. Oxirgi qo‘shiluvchi nomanfiy, demak $P(B) \ge P(A)$. $B = \Omega$ uchun $P(A) \le 1$ ni olamiz.</p>
+<p><strong>4.</strong> Birlashma birgalikda bo‘lmagan $A$ va $B \setminus (A \cap B)$ qismlarga ajraladi. 1- va 3-bandlarga ko‘ra $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Tengsizlik $P(A \cap B) \ge 0$ dan kelib chiqadi.</p>
+  </div>
+</details>
+<div class="env example" data-name="kamida bitta oltilik">
+<p>Ikki soqqada kamida bitta oltilik tushish ehtimolligi qancha? $A$ — qizil soqqada oltilik, $B$ — ko‘kida: $P(A) = P(B) = 6/36$, $P(A \cap B) = 1/36$. 4-bandga ko‘ra $P(A \cup B) = \frac{6 + 6 - 1}{36} = \frac{11}{36} \approx 0{,}306$. To‘ldiruvchi orqali tekshiruv: «birorta ham oltilik yo‘q» — $5 \cdot 5 = 25$ ta natija, $1 - \frac{25}{36} = \frac{11}{36}$. $\frac16 + \frac16 = \frac13$ deb qo‘shib bo‘lmaydi: $(6; 6)$ natija ikki marta sanaladi.</p>
+</div>
+<details class="deeper">
+<summary>Chuqurroq: ehtimollikning uzluksizligi va nol ehtimollikli hodisalar</summary>
+  <div class="deeper-body">
+<p>Nega additivlik chekli emas, <em>sanoqli</em>? U limitga o‘tishga imkon beradi. $A_1 \subset A_2 \subset A_3 \subset \ldots$ va $A$ — barcha $A_n$ larning birlashmasi bo‘lsin. U holda $P(A_n) \to P(A)$. Haqiqatan, $A$ ni birgalikda bo‘lmagan «halqalar»ga ajratamiz: $B_1 = A_1$, $B_k = A_k \setminus A_{k-1}$. Uchinchi aksiomaga ko‘ra $P(A)$ — $P(B_1) + P(B_2) + \ldots$ qator yig‘indisi, uning $n$-qismiy yig‘indisi esa $P(B_1) + \ldots + P(B_n) = P(A_n)$.</p>
+<p>Kamayuvchi $A_1 \supset A_2 \supset \ldots$ hodisalar va ularning $A$ kesishmasi uchun ham xuddi shunday: to‘ldiruvchilarga o‘ting, ular o‘sadi.</p>
+<p>$[0; 1]$ kesmadan nuqtani shunday tanlaymizki, oraliqqa tushish ehtimolligi uning uzunligiga teng. Aynan $0{,}5$ nuqtaga tushish ehtimolligi istalgan kichik $\varepsilon \gt 0$ uchun $P([0{,}5 - \varepsilon;\ 0{,}5 + \varepsilon]) = 2\varepsilon$ dan katta emas, ya’ni nolga teng. Lekin har safar qandaydir nuqta tushadi-ku. Shuning uchun «nol ehtimollik» va «mumkin emas» — turli tasdiqlar: $A = \varnothing$ dan $P(A) = 0$ kelib chiqadi, aksi esa noto‘g‘ri.</p>
+  </div>
+</details>
+</section>
+
+<section id="counting">
+<h2>Natijalarni qanday sanash kerak</h2>
+<p><a class="eq-ref" href="#eq-classic"></a> klassik formula ehtimollikni sanashga keltiradi. Deyarli har doim uchta usul yetadi.</p>
+<ul>
+<li><strong>Ko‘paytirish qoidasi.</strong> Agar birinchi tanlovni $m$ usulda, undan keyin ikkinchisini $k$ usulda qilish mumkin bo‘lsa, juftliklar jami $mk$ ta. Tanganing besh tashlanishida $2^5 = 32$ ta natija bor.</li>
+<li><strong>O‘rin almashtirishlar.</strong> $n$ ta turli narsani tartib bilan $n! = n(n-1)\cdots 2 \cdot 1$ usulda joylashtirish mumkin: birinchi o‘ringa $n$ ta variant, ikkinchisiga $n - 1$ ta va hokazo.</li>
+<li><strong>Guruhlashlar.</strong> $n$ ta narsadan $k$ tasini tartibni hisobga olmay tanlash usullari soni:</li>
+</ul>
+<div class="eq" id="eq-comb">$$C_n^k = \frac{n!}{k!\,(n-k)!}$$</div>
+<p>(«$n$ tadan $k$ ta» deb o‘qiladi; boshqa yozuvi — $\binom{n}{k}$). Izoh: tartiblangan tanlovlar $n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}$ ta, va $k$ ta narsadan iborat har bir to‘plam ular orasida $k!$ marta — har bir tartib uchun bir martadan — uchraydi.</p>
+<div class="env example" data-name="aynan ikkita gerb">
+<p>Tanga $5$ marta tashlandi. Natija — «GRRGR» ko‘rinishidagi zanjir, barcha $32$ ta zanjir teng imkoniyatli. Ikkita gerbli zanjirlar soni beshta o‘rindan ikkitasini tanlash usullari soniga teng: $C_5^2 = \frac{5 \cdot 4}{2} = 10$. Shuning uchun $P(\text{aynan ikkita gerb}) = \frac{10}{32} = 0{,}3125$.</p>
+</div>
+</section>
+
+<section id="conditional">
+<h2>Shartli ehtimollik</h2>
+<p>Pochtaga qaytamiz. Xatda «sovrin» borligini bilgach, ikkinchi ustundagi $840$ ta xatni chiqarib tashladik va qolgan $160$ tasi orasida spam ulushini qayta hisobladik. $\frac{120}{160}$ kasrning surat va maxrajini $1000$ ga bo‘lamiz: $\frac{P(S \cap W)}{P(W)} = \frac{0{,}12}{0{,}16}$ hosil bo‘ladi. Bu yozuvni ta’rif sifatida olish mumkin: u teng imkoniyatli natijalarni ham, jadvalni ham talab qilmaydi.</p>
+<div class="env def" data-name="shartli ehtimollik">
+<p>$P(B) \gt 0$ bo‘lsin. $A$ hodisaning $B$ shart ostidagi <strong>shartli ehtimolligi</strong> deb ushbu songa aytiladi:</p>
+  <div class="eq" id="eq-cond">$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$</div>
+</div>
+<p>$B$ hodisa yangi natijalar fazosiga aylanadi: $A$ dan $B$ ichidagi qismi qoladi, $P(B)$ ga bo‘lish esa to‘liq ehtimollikni yana birga tenglashtiradi. $B$ mahkamlanganda $A \mapsto P(A \mid B)$ funksiya uchala aksiomani qanoatlantiradi, shuning uchun unga 1-teoremaning barcha xossalari qo‘llanadi, masalan $P(\overline{A} \mid B) = 1 - P(A \mid B)$.</p>
+<p><a class="eq-ref" href="#eq-cond"></a> ni $P(B)$ ga ko‘paytirib, <span class="term">ko‘paytirish qoidasi</span>ni olamiz: ikkala hodisa ro‘y berishi uchun $B$, so‘ng $B$ shart ostida $A$ ro‘y berishi kerak.</p>
+<div class="eq" id="eq-mult">$$P(A \cap B) = P(B)\, P(A \mid B).$$</div>
+<p>Jadvaldan tartib muhimligi darhol ko‘rinadi: $P(S \mid W) = \frac{120}{160} = 0{,}75$ — «sovrin»li xatlar orasidagi spam ulushi, $P(W \mid S) = \frac{120}{200} = 0{,}6$ esa — spam orasidagi «sovrin»li xatlar ulushi. Surat bitta, maxrajlar har xil.</p>
+</section>
+
+<section id="bayes">
+<h2>To‘la ehtimollik va Bayes formulasi</h2>
+<p>Odatda «to‘g‘ri» ehtimollik ma’lum: so‘z spamda qanchalik tez-tez uchraydi, test kasalda qanchalik tez-tez musbat chiqadi. Kerakligi esa teskarisi: oqibat kuzatilgandan keyin sababning ehtimolligi. Shartni ag‘darishga ikki teorema yordam beradi.</p>
+<div class="env thm" data-name="to‘la ehtimollik formulasi">
+<p>$H_1, \ldots, H_n$ hodisalar juft-jufti bilan birgalikda bo‘lmasin, birlashmasi $\Omega$ ga teng va barcha $P(H_i) \gt 0$ bo‘lsin. U holda istalgan $E$ hodisa uchun</p>
+  <div class="eq" id="eq-total">$$P(E) = P(H_1)P(E \mid H_1) + \ldots + P(H_n)P(E \mid H_n).$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>$E \cap H_1, \ldots, E \cap H_n$ hodisalar juft-jufti bilan birgalikda emas, birlashmasi esa $E$, chunki har bir natija aynan bitta $H_i$ da yotadi. Additivlikka ko‘ra $P(E) = P(E \cap H_1) + \ldots + P(E \cap H_n)$. Har bir qo‘shiluvchiga <a class="eq-ref" href="#eq-mult"></a> ko‘paytirish qoidasini qo‘llaymiz.</p>
+  </div>
+</details>
+<div class="env thm" data-name="Bayes formulasi">
+<p>Oldingi teorema shartlarida, agar $P(E) \gt 0$ bo‘lsa,</p>
+  <div class="eq" id="eq-bayes">$$P(H_i \mid E) = \frac{P(H_i)\, P(E \mid H_i)}{\sum_{j=1}^{n} P(H_j)P(E \mid H_j)}.$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>Ta’rifga ko‘ra $P(H_i \mid E) = \frac{P(H_i \cap E)}{P(E)}$. Surat ko‘paytirish qoidasi bo‘yicha $P(H_i)P(E \mid H_i)$ ga teng, maxraj — <a class="eq-ref" href="#eq-total"></a> to‘la ehtimollik formulasi.</p>
+  </div>
+</details>
+<dl class="legend">
+  <dt>$H_i$</dt><dd>gipotezalar — mumkin bo‘lgan sabablar: «spam» va «oddiy xat»</dd>
+  <dt>$P(H_i)$</dt><dd>aprior ehtimollik (prior) — kuzatuvgacha</dd>
+  <dt>$P(E \mid H_i)$</dt><dd>haqiqatga o‘xshashlik (likelihood) — gipoteza $E$ kuzatuvni qanchalik yaxshi tushuntiradi; batafsil — <a data-lesson="5.4"></a> darsida</dd>
+  <dt>$P(H_i \mid E)$</dt><dd>aposterior ehtimollik (posterior) — kuzatuvdan keyin</dd>
+</dl>
+<p>Pochta uchun: $P(W) = 0{,}2 \cdot 0{,}6 + 0{,}8 \cdot 0{,}05 = 0{,}12 + 0{,}04 = 0{,}16$ va $P(S \mid W) = 0{,}12/0{,}16 = 0{,}75$ — jadvaldagi bilan bir xil. Qayta hisoblash uchun uchta son yetdi: spam ulushi va so‘zning ikki chastotasi.</p>
+
+<div data-widget="bayes-square">
+<p class="figcaption">Kvadrat — butun natijalar fazosi, yuzi $1$. Eni $P(H)$ bo‘lgan chap ustun — gipoteza to‘g‘ri bo‘lgan holatlar; har bir ustunning bo‘yalgan qismi — $E$ hodisa ro‘y bergan holatlar. To‘la ehtimollik $P(E)$ — butun bo‘yalgan yuza, $P(H \mid E)$ — undagi ko‘kning ulushi. Kvadrat tomonlaridagi uchta nuqtani yoki slayderlarni torting. «Tibbiy test»ni tanlang: ko‘k ustun deyarli tepasigacha bo‘yalgan, lekin u shunchalik torki, o‘ngda bo‘yalgan yuza ko‘proq.</p>
+</div>
+
+<div class="env example" data-name="tibbiy test">
+<p>Kasallik odamlarning $1\%$ ida bor. Test kasallarning $95\%$ ida musbat, sog‘lomlarning $5\%$ ida esa xato ravishda musbat chiqadi. Tasodifiy tanlangan odamning testi musbat. Uning kasal bo‘lish ehtimolligi qancha?</p>
+<p>$10\,000$ kishini tasavvur qilamiz. $100$ tasi kasal, ulardan $95$ tasida test musbat. $9900$ tasi sog‘lom, ularning $5\%$ ida — $495$ tasida — test ham musbat. Jami musbatlar $590$ ta, ulardan $95$ tasi kasal:</p>
+  <div class="eq nonum">$$P(\text{kasal} \mid +) = \frac{0{,}01 \cdot 0{,}95}{0{,}01 \cdot 0{,}95 + 0{,}99 \cdot 0{,}05} = \frac{95}{590} \approx 0{,}161.$$</div>
+<p>Test foydasiz emas: u ehtimollikni $1\%$ dan $16\%$ ga ko‘tardi. Lekin sog‘lomlar $99$ marta ko‘p, va ulardagi kamdan-kam xatolar ham butun kasallikdan ko‘proq musbat natija beradi.</p>
+</div>
+</section>
+
+<section id="bones">
+<h2>Mayda detallarigacha: imkoniyatlar orqali qayta hisoblash</h2>
+<p>Bayes formulasi maxraji tufayli katta ko‘rinadi. Uni qismlarga ajratamiz va qayta hisoblash bitta ko‘paytirish ekanini ko‘ramiz.</p>
+<div class="bones">
+  <details class="bone" open>
+<summary>Maxraj barcha gipotezalar uchun umumiy</summary>
+    <div class="bone-body">
+<p>$P(E)$ soni $i$ ga bog‘liq emas. Shuning uchun kuzatuvdan keyin gipotezalar ehtimolliklari $P(H_i)P(E \mid H_i)$ ko‘paytmalarga proporsional, $P(E)$ ga bo‘lish esa faqat ularning yig‘indisini birga tenglashtiradi. «Sovrin» so‘zli xat uchun ko‘paytmalar $0{,}12$ (spam) va $0{,}04$ (oddiy): nisbat $3 : 1$, ehtimolliklar $0{,}75$ va $0{,}25$.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Ehtimollik o‘rniga imkoniyatlar</summary>
+    <div class="bone-body">
+<p>Ehtimolligi $p$ bo‘lgan hodisaning <span class="term">imkoniyatlari</span> (odds) — $\frac{p}{1-p}$ nisbat. Imkoniyatlar $3$ bo‘lsa, bu «uchga bir», ya’ni $p = \frac{3}{3+1} = 0{,}75$. Teskarisi: $p = \frac{\text{imkoniyatlar}}{1 + \text{imkoniyatlar}}$.</p>
+      <details class="bone">
+<summary>Maxraj qisqaradi</summary>
+        <div class="bone-body">
+<p>$H$ uchun Bayes formulasini $\overline{H}$ uchun o‘sha formulaga bo‘lamiz. Umumiy $P(E)$ maxraj yo‘qoladi:</p>
+          <div class="eq" id="eq-odds">$$\underbrace{\frac{P(H \mid E)}{P(\overline{H} \mid E)}}_{\text{keyingi imkoniyatlar}} = \underbrace{\frac{P(H)}{P(\overline{H})}}_{\text{oldingi imkoniyatlar}} \cdot \underbrace{\frac{P(E \mid H)}{P(E \mid \overline{H})}}_{\text{kuzatuv kuchi}}.$$</div>
+        </div>
+      </details>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Kuzatuv kuchi — haqiqatga o‘xshashliklar nisbati</summary>
+    <div class="bone-body">
+<p>«Sovrin» so‘zi spamda oddiy pochtadagiga qaraganda $0{,}6/0{,}05 = 12$ marta tez-tez uchraydi. So‘zgacha spam imkoniyatlari $0{,}2/0{,}8 = 0{,}25$, keyin — $0{,}25 \cdot 12 = 3$, ya’ni ehtimollik $0{,}75$. Agar nisbat $1$ ga teng bo‘lganda, so‘z qancha uchramasin, hech narsani o‘zgartirmas edi.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Ikkinchi kuzatuv yana ko‘paytiradi</summary>
+    <div class="bone-body">
+<p>Tibbiy testning kuchi $0{,}95/0{,}05 = 19$. Kasallik imkoniyatlari testgacha $1/99$, bitta musbat natijadan keyin — $19/99 \approx 0{,}19$ (ehtimollik $0{,}161$). Takroriy test birinchisidan bog‘liqsiz adashsin. U holda ikkinchi musbatdan keyin imkoniyatlar $19 \cdot 19/99 \approx 3{,}65$, ehtimollik $\approx 0{,}785$. Birinchi testdan keyingi javob ikkinchisi uchun aprior ehtimollik bo‘ldi.</p>
+    </div>
+  </details>
+</div>
+</section>
+
+<section id="monty">
+<h2>Misol: Monti Xoll paradoksi</h2>
+<p>Uchta eshikdan birining orqasida sovrin bor, qolgan ikkitasi bo‘sh. Siz 1-eshikni tanladingiz. Sovrin qayerdaligini <em>biladigan</em> boshlovchi orqasi bo‘sh boshqa eshikni — aytaylik, 3-eshikni — ochadi va tanlovni 2-eshikka almashtirishni taklif qiladi. Almashtirish kerakmi?</p>
+<p>Go‘yo ikki eshik qoldi va imkoniyatlar teng. Bayes bo‘yicha tekshiramiz. $C_i$ gipoteza — sovrin $i$-eshik orqasida, $P(C_i) = \frac13$. $E$ kuzatuv — boshlovchi 3-eshikni ochdi.</p>
+<ul>
+<li>Sovrin 1-eshik orqasida: boshlovchiga 2-eshik ham, 3-eshik ham to‘g‘ri keladi, u tavakkal tanlaydi, $P(E \mid C_1) = \frac12$.</li>
+<li>Sovrin 2-eshik orqasida: faqat 3-eshikni ochish mumkin, $P(E \mid C_2) = 1$.</li>
+<li>Sovrin 3-eshik orqasida: uni ochib bo‘lmaydi, $P(E \mid C_3) = 0$.</li>
+</ul>
+<div class="eq nonum">$$P(C_2 \mid E) = \frac{\frac13 \cdot 1}{\frac13 \cdot \frac12 + \frac13 \cdot 1 + \frac13 \cdot 0} = \frac23, \qquad P(C_1 \mid E) = \frac13.$$</div>
+<p>Almashtirish ikki baravar foydali. Oddiy sababi: birinchi tanlov o‘yinlarning uchdan birida to‘g‘ri, almashtirish faqat shu o‘yinlarda yutqazadi.</p>
+<p>Endi boshlovchi sovrin qayerdaligini unutgan, 3-eshikni tavakkal ochgan va u bo‘sh <em>chiqqan</em> bo‘lsin. U holda $P(E \mid C_1) = P(E \mid C_2) = \frac12$, $P(E \mid C_3) = 0$, va qolgan ikki eshik teng kuchli: har biri $\frac12$. Manzara o‘sha, ehtimolliklar esa boshqa. Shart — nafaqat nima kuzatilgani, balki kuzatuv qanday olingani hamdir.</p>
+
+<div data-widget="monty">
+<p class="figcaption">Eshikni tanlang, boshlovchining ishorasini kuting va qaror qiling: «Qolish» yoki «Almashtirish». Keyin «1000 marta o‘ynash»ni bosing — grafikda seriya davomida ikkala strategiyaning yutuqlar ulushi, punktir bilan — nazariy $\frac13$ va $\frac23$. Boshlovchini «tavakkal ochadi»ga o‘tkazing: u tasodifan sovrinni ochgan o‘yinlar hisobga olinmaydi, qolganlarida strategiyalar tenglashadi.</p>
+</div>
+</section>
+
+<section id="independence">
+<h2>Bog‘liqsizlik</h2>
+<p>Ba’zan shart hech narsani o‘zgartirmaydi: qizil soqqa natijasi ko‘ki haqida gapirmaydi. U holda $P(A \mid B) = P(A)$, va ko‘paytirish qoidasi $P(A \cap B) = P(A)P(B)$ gacha soddalashadi. Aynan shu tenglik ta’rif qilib olinadi: u simmetrik va $P(B) \gt 0$ ni talab qilmaydi.</p>
+<div class="env def" data-name="bog‘liqsiz hodisalar">
+<p>Agar $P(A \cap B) = P(A)\,P(B)$ bo‘lsa, $A$ va $B$ hodisalar <strong>bog‘liqsiz</strong> (independent) deyiladi. $A_1, \ldots, A_n$ hodisalardan istalgan ikki yoki undan ko‘pi uchun kesishma ehtimolligi ehtimolliklar ko‘paytmasiga teng bo‘lsa, ular <strong>birgalikda bog‘liqsiz</strong> deyiladi.</p>
+</div>
+<div class="env thm" data-name="bog‘liqsizlik va to‘ldiruvchilar">
+<p>Agar $A$ va $B$ bog‘liqsiz bo‘lsa, $A$ va $\overline{B}$, $\overline{A}$ va $B$, $\overline{A}$ va $\overline{B}$ juftliklar ham bog‘liqsiz.</p>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>$A$ hodisa birgalikda bo‘lmagan $A \cap B$ va $A \cap \overline{B}$ qismlarga ajraladi, shuning uchun</p>
+    <div class="eq nonum">$$\begin{aligned} P(A \cap \overline{B}) &= P(A) - P(A \cap B) = P(A) - P(A)P(B) \\ &= P(A)\big(1 - P(B)\big) = P(A)P(\overline{B}). \end{aligned}$$</div>
+<p>Demak, $A$ va $\overline{B}$ bog‘liqsiz. Ta’rif simmetrik, shuning uchun $\overline{A}$ va $B$ uchun ham shunday. Isbotlanganni bog‘liqsiz $\overline{A}$ va $B$ juftlikka qo‘llab, $B$ ni $\overline{B}$ ga almashtiramiz va oxirgi juftlikni olamiz.</p>
+  </div>
+</details>
+<div class="env example" data-name="juft-jufti bilan, lekin birgalikda emas">
+<p>Ikkita tanga tashlaymiz. $A$ — birinchisida gerb, $B$ — ikkinchisida gerb, $C$ — tangalar bir xil tushdi. Har bir hodisaning ehtimolligi $\frac12$, istalgan ikkitasi birga esa to‘rtta natijadan aynan bittasi («ikkalasi gerb»), $\frac14 = \frac12 \cdot \frac12$. Hodisalar juft-jufti bilan bog‘liqsiz. Lekin $P(A \cap B \cap C) = \frac14 \ne \frac18$: $A$ va $B$ ni bilsak, $C$ ni aniq bilamiz. Shuning uchun birgalikda bog‘liqsizlik kuchliroq shart, barcha to‘plamlarni tekshirish kerak.</p>
+</div>
+<p>Pochtada spam va «sovrin» so‘zi bog‘liq: $P(S \cap W) = 0{,}12$, ko‘paytma esa $0{,}2 \cdot 0{,}16 = 0{,}032$. Filtr uchun bu yaxshi xabar: bog‘liqsiz so‘z hech qanday axborot bermagan bo‘lardi.</p>
+</section>
+
+<section id="lln">
+<h2>Katta sonlar qonuni</h2>
+<p>Endi 1-rasm nimani ko‘rsatganini aniq aytish mumkin. Tajribani $n$ marta bog‘liqsiz takrorlaymiz, har birida hodisa bir xil $p$ ehtimollik bilan ro‘y beradi; $k$ — u necha marta ro‘y bergani.</p>
+<div class="env thm" data-name="Bernullining katta sonlar qonuni">
+<p>Istalgan $\varepsilon \gt 0$ uchun</p>
+  <div class="eq" id="eq-lln">$$P\left(\left|\frac{k}{n} - p\right| \ge \varepsilon\right) \le \frac{p(1-p)}{n\varepsilon^2} \to 0 \quad (n \to \infty).$$</div>
+</div>
+<p>Isbot qisqa, lekin dispersiyadan foydalanadi, shuning uchun u <a data-lesson="5.2"></a> darsida. Hozircha teorema nima va’da qilishini ko‘ramiz. Tanga va $\varepsilon = 0{,}05$ uchun $n = 10\,000$ da o‘ngdagi baho $\frac{0{,}25}{10\,000 \cdot 0{,}0025} = 0{,}01$: chastota $0{,}5$ dan $0{,}05$ yoki undan ko‘pga yuztadan ko‘pi bilan bitta seriyada chetlanadi. Aslida bu ancha kam uchraydi — baho qo‘pol, ammo har doim to‘g‘ri.</p>
+<div class="env note">
+<p>Qonun chetlanishlar <em>qoplanadi</em> demaydi. Ketma-ket beshta gerbdan keyin ham raqam tushish ehtimolligi $\frac12$: tanganing xotirasi yo‘q. O‘tgan og‘ish tuzatilmaydi, yangi tashlashlar bilan suyultiriladi. 1-rasm tablosida bu ko‘rinadi: $n$ o‘sishi bilan $k - np$ ayirma odatda o‘sadi, $k/n - p$ esa kamayadi.</p>
+</div>
+<p>Qonun boshidan beri qilayotgan ishimizni oqlaydi: noma’lum ehtimolliklar o‘rniga $1000$ ta xat bo‘yicha chastotalarni oldik. U javoblarni modellashtirish bilan tekshirishga ham imkon beradi. Tibbiy test NumPy da:</p>
+<pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 1_000_000
+sick = rng.random(n) &lt; 0.01
+positive = rng.random(n) &lt; np.where(sick, 0.95, 0.05)
+print(positive.mean(), sick[positive].mean())
+# 0.059086 0.16039332498392175</code></pre>
+<p>Aniq javoblar — $0{,}059$ va $0{,}161$. Koddagi shartli ehtimollik — tom ma’noda saralash: <code>sick[positive]</code> faqat testi musbat odamlarni qoldiradi.</p>
+</section>
+
+<section id="ml">
+<h2>Sodda Bayes klassifikatori</h2>
+<p>Va’da qilingan filtrni yig‘amiz. $w_1, \ldots, w_m$ so‘zlar tekshirilsin, $E_j$ hodisa — $w_j$ so‘z haqida bilganimiz: u xatda bormi yoki yo‘qmi. <a class="eq-ref" href="#eq-odds"></a> formulaga $P(E_1 \cap \ldots \cap E_m \mid S)$ va oddiy pochta uchun xuddi shunday ehtimollik kerak. Ularni bevosita baholab bo‘lmaydi: $30$ ta so‘z uchun kombinatsiyalar milliarddan ko‘p, deyarli barchasi biror marta ham uchramaydi.</p>
+<p>Sodda faraz: <em>har bir sinf ichida</em> so‘zlar birgalikda bog‘liqsiz, ya’ni kesishmaning shartli ehtimolligi shartli ehtimolliklar ko‘paytmasiga teng. Bu — <span class="term">shartli bog‘liqsizlik</span>. U formulani ko‘paytirishlar zanjiriga aylantiradi:</p>
+<div class="eq" id="eq-nb">$$\frac{P(S \mid E_1 \cap \ldots \cap E_m)}{P(\overline{S} \mid E_1 \cap \ldots \cap E_m)} = \frac{P(S)}{P(\overline{S})} \cdot \frac{P(E_1 \mid S)}{P(E_1 \mid \overline{S})} \cdots \frac{P(E_m \mid S)}{P(E_m \mid \overline{S})}.$$</div>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>So‘z</th><th>$P(E \mid S)$</th><th>$P(E \mid \overline{S})$</th><th>so‘z bor</th><th>so‘z yo‘q</th></tr></thead>
+  <tbody>
+    <tr><td>«sovrin»</td><td>$0{,}6$</td><td>$0{,}05$</td><td>$\times 12$</td><td>$\times \frac{0{,}4}{0{,}95} \approx 0{,}421$</td></tr>
+    <tr><td>«bepul»</td><td>$0{,}4$</td><td>$0{,}1$</td><td>$\times 4$</td><td>$\times \frac{0{,}6}{0{,}9} \approx 0{,}667$</td></tr>
+    <tr><td>«uchrashuv»</td><td>$0{,}04$</td><td>$0{,}2$</td><td>$\times 0{,}2$</td><td>$\times \frac{0{,}96}{0{,}8} = 1{,}2$</td></tr>
+  </tbody>
+</table></div>
+<div class="env example" data-name="uchta so‘z">
+<p>Xatda «sovrin» va «bepul» bor, «uchrashuv» so‘zi esa yo‘q. Spam imkoniyatlari: $0{,}25 \cdot 12 \cdot 4 \cdot 1{,}2 = 14{,}4$, ehtimollik $\frac{14{,}4}{15{,}4} \approx 0{,}935$. Agar «uchrashuv» ham bor bo‘lsa: $0{,}25 \cdot 12 \cdot 4 \cdot 0{,}2 = 2{,}4$, ehtimollik $\frac{2{,}4}{3{,}4} \approx 0{,}706$. So‘zning yo‘qligi ham kuzatuvdir.</p>
+</div>
+<p>Kompyuterda yuzlab ko‘paytuvchilarni ko‘paytirish xavfli: ko‘paytma protsessor saqlay oladigan eng kichik sondan ham kichik bo‘lib ketadi. Shuning uchun logarifm olinadi (<a data-lesson="1.4"></a>) va ko‘paytma yig‘indiga aylanadi:</p>
+<div class="eq" id="eq-logodds">$$\begin{gathered} z = \ln\frac{P(S)}{P(\overline{S})} + \sum_{j=1}^{m} \ln\frac{P(E_j \mid S)}{P(E_j \mid \overline{S})}, \\[6pt] P(S \mid E_1 \cap \ldots \cap E_m) = \frac{e^z}{1 + e^z} = \sigma(z). \end{gathered}$$</div>
+<p>Har bir so‘z $z$ ga o‘z qo‘shiluvchisini qo‘shadi, $\sigma$ sigmoida esa yig‘indini yana ehtimollikka aylantiradi. Logistik regressiya ham xuddi shunday tuzilgan — belgilar hissalari yig‘indisi va sigmoida, — lekin vaznlarni chastotalardan hisoblamay, o‘qitish orqali tanlaydi; bu haqda — <a data-lesson="5.4"></a>.</p>
+
+<div data-widget="naive-bayes">
+<p class="figcaption">Strelkalar — $z$ yig‘indining yuqoridan pastga qo‘shiluvchilari: avval so‘zlargacha imkoniyatlar logarifmi, $\ln 0{,}25 \approx -1{,}39$, keyin har bir so‘zning hissasi. Ko‘klar spamga, to‘q sariqlar oddiy xatga tortadi. Har bir so‘z uchun «bor», «yo‘q» yoki «qaralmagan»ni tanlang. Faqat «sovrin»ni qoldirib, boshqalarini «qaralmagan» qiling: dars boshidagi $0{,}75$ chiqadi.</p>
+</div>
+<p>Soddalik qanchaga tushadi? Aytaylik, «sovrin» so‘zi xato bilan belgilarga ikki marta yozilgan. Ikkinchi nusxa yangi narsa bildirmaydi, lekin filtr imkoniyatlarni yana $12$ ga ko‘paytiradi: $0{,}25 \cdot 144 = 36$, ehtimollik $0{,}75$ o‘rniga $0{,}973$. Juft bo‘lib yuradigan so‘zlar ham shunday ta’sir qiladi. Shuning uchun sodda Bayes sonlari ko‘pincha haddan tashqari ishonchli, garchi «$\frac12$ dan katta yoki kichik» degan qaror odatda to‘g‘ri bo‘lsa ham.</p>
+<div class="env note" data-label="Nol chastota">
+<p>«Kredit» so‘zi $200$ ta spam xatdan $3$ tasida uchradi, $800$ ta oddiy xatning birortasida ham uchramadi. $P(E \mid \overline{S}) = 0$ baho qolgan so‘zlar qanday bo‘lmasin, bunday xatni spamga aylantiradi: bitta nol butun ko‘paytmani yo‘q qiladi. Lekin $800$ ta xat bu mumkin emasligini isbotlamaydi. <span class="term">Laplas silliqlashi</span> yordam beradi: $\frac{k}{n}$ o‘rniga $\frac{k + 1}{n + 2}$ olinadi. Baholar $\frac{4}{202} \approx 0{,}0198$ va $\frac{1}{802} \approx 0{,}00125$ bo‘ladi, so‘z esa taxminan $15{,}9$ ko‘paytuvchi beradi — kuchli, ammo cheksiz emas.</p>
+</div>
+</section>
+
+<section id="mistakes">
+<h2>Ko‘p uchraydigan xatolar</h2>
+<div class="env warn" data-label="P(A | B) va P(B | A) ni chalkashtirish">
+<p>«Test kasallarning $95\%$ ini topadi» — bu $P(+ \mid \text{kasal})$. Test musbat bo‘lganda kasallik ehtimolligi $P(\text{kasal} \mid +)$ misolimizda $16\%$. Foizdan foydalanishdan oldin so‘rang: bu kimlarning foizi?</p>
+</div>
+<div class="env warn" data-label="Birgalikda bo‘ladigan hodisalar ehtimolliklarini qo‘shish">
+<p>$P(A \cup B) = P(A) + P(B)$ faqat birgalikda bo‘lmagan hodisalar uchun to‘g‘ri. Aks holda kesishma ikki marta sanaladi va yig‘indi $1$ dan oshib ketishi mumkin: soqqaning olti tashlanishida oltilik ehtimolliklari yig‘indisi $6 \cdot \frac16 = 1$, kamida bitta oltilik esa $1 - \left(\frac56\right)^6 \approx 0{,}665$ ehtimollik bilan tushadi.</p>
+</div>
+<div class="env warn" data-label="Birgalikda bo‘lmagan hodisalarni bog‘liqsiz deyish">
+<p>Aslida aksincha. Agar $A$ va $B$ birgalikda bo‘lmasa va ikkala ehtimollik musbat bo‘lsa, $P(A \cap B) = 0 \ne P(A)P(B)$. $A$ ro‘y berganini bilsak, $B$ ro‘y bermaganini aniq bilamiz — bundan kuchli bog‘liqlik bo‘lmaydi.</p>
+</div>
+<div class="env warn" data-label="Sinf ulushini unutish">
+<p>Model xatlarning yarmi spam bo‘lgan tanlanmada o‘qitilgan va tekshirilgan. Kuchi $12$ bo‘lgan so‘z uchun u yerda spam ehtimolligi $\frac{12}{13} \approx 0{,}92$, spami $20\%$ bo‘lgan qutida esa — $0{,}75$. Sinflar ichidagi so‘z chastotalari o‘sha, aprior ehtimollik o‘zgardi, model javoblarini qayta hisoblash kerak.</p>
+</div>
+<div class="env warn" data-label="Seriya «tekislanadi» deb kutish">
+<p>Ruletkada ketma-ket o‘nta qoradan keyin qizil ehtimolliroq bo‘lib qolmaydi. Katta sonlar qonuni uzun seriyadagi chastota haqida, keyingi sinov haqida emas.</p>
+</div>
+</section>
+
+<section id="tasks">
+<h2>Masalalar</h2>
+<div class="exercise" data-stars="1" data-name="soqqalar yig‘indisi">
+<p>Ikkita soqqa tashlandi. Yig‘indi $10$ dan kichik bo‘lmasligi ehtimolligini toping. Qizil soqqada $5$ tushgani ma’lum bo‘lsa, u qanday o‘zgaradi?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>Yig‘indi $10$ — uchta natija, $11$ — ikkita, $12$ — bitta: $P = \frac{6}{36} = \frac16 \approx 0{,}167$.</p>
+<p>«Qizilida $5$» sharti ostida $6$ ta natija qoladi, $(5; 5)$ va $(5; 6)$ mos keladi: $\frac{2}{6} = \frac13$. Shart ehtimollikni ikki baravar oshirdi, demak hodisalar bog‘liq.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="ikki server">
+<p>Birinchi server so‘rovlarning $70\%$ ini bajaradi va $1\%$ holatda xato qiladi, ikkinchisi $30\%$ ini bajaradi va $4\%$ holatda xato qiladi. Barcha so‘rovlar orasida xatolar ulushi qancha? Xato bo‘lgan so‘rov ikkinchi serverga tushgan bo‘lish ehtimolligi qancha?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>To‘la ehtimollik: $P(E) = 0{,}7 \cdot 0{,}01 + 0{,}3 \cdot 0{,}04 = 0{,}007 + 0{,}012 = 0{,}019$.</p>
+<p>Bayes: $P(H_2 \mid E) = \frac{0{,}012}{0{,}019} \approx 0{,}632$. Ikkinchi server so‘rovlarning uchdan biridan kamini oladi, lekin xatolarning yarmidan ko‘pini beradi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="kamida bitta xato">
+<p>Model $20$ belgidan iborat raqamni o‘qiydi va har bir belgini boshqalaridan bog‘liqsiz ravishda $0{,}95$ ehtimollik bilan to‘g‘ri taniydi. Raqam xatosiz o‘qilish ehtimolligi qancha? Bu ehtimollik $0{,}9$ dan kam bo‘lmasligi uchun har bir belgiga qanday aniqlik kerak?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>Barcha $20$ ta hodisa birgalikda bog‘liqsiz: $0{,}95^{20} \approx 0{,}358$. Deyarli har uch raqamdan ikkitasida kamida bitta xato bo‘ladi: $1 - 0{,}358 = 0{,}642$.</p>
+<p>$q^{20} \ge 0{,}9$, ya’ni $q \ge 0{,}9^{1/20} \approx 0{,}9947$ kerak: taxminan $190$ ta belgiga ko‘pi bilan bitta xato.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="aniqlik va to‘liqlik">
+<p>Klassifikator $1000$ ta obyektda tekshirildi: to‘g‘ri topilgan musbatlar $80$ ta, yolg‘on ishga tushishlar $20$ ta, o‘tkazib yuborilgan musbatlar $40$ ta, to‘g‘ri rad etilganlar $860$ ta. Aniqlik (precision, ishga tushganlar orasida to‘g‘rilar ulushi) va to‘liqlikni (recall, musbatlar orasida topilganlar ulushi) shartli ehtimollik sifatida yozing va hisoblang. Oqimda musbat obyektlar $12\%$ emas, $1{,}2\%$ bo‘lsa, precision qanday bo‘ladi?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$H$ — obyekt musbat, $+$ — klassifikator ishga tushdi. Aniqlik $P(H \mid +) = \frac{80}{100} = 0{,}8$, to‘liqlik $P(+ \mid H) = \frac{80}{120} \approx 0{,}667$. Manfiylardagi yolg‘on ishga tushishlar: $P(+ \mid \overline{H}) = \frac{20}{880} \approx 0{,}0227$.</p>
+<p>To‘liqlik va yolg‘on ishga tushishlar ulushi — klassifikatorning sinflar ichidagi xossalari, ular o‘zgarmadi. Bayes bo‘yicha $P(H) = 0{,}012$ da</p>
+      <div class="eq nonum">$$P(H \mid +) = \frac{0{,}012 \cdot \frac{80}{120}}{0{,}012 \cdot \frac{80}{120} + 0{,}988 \cdot \frac{20}{880}} \approx \frac{0{,}008}{0{,}03045} \approx 0{,}263.$$</div>
+<p>Klassifikator o‘sha, lekin endi har to‘rt ishga tushishdan uchtasi yolg‘on.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="hodisa va uning o‘zi">
+<p>$A$ hodisa o‘zidan bog‘liqsiz. $P(A)$ ni toping.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>Ta’rifga ko‘ra $P(A \cap A) = P(A)P(A)$, bunda $A \cap A = A$. Demak $p = p^2$, ya’ni $p(1 - p) = 0$: $P(A) = 0$ yoki $P(A) = 1$. $A$ ro‘y bergan-bermaganini bilish faqat javob oldindan (nol ehtimollik aniqligida) hal bo‘lganda hech narsa qo‘shmaydi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="tug‘ilgan kunlar va xeshlar">
+<p>Guruhda $n$ kishi bor, tug‘ilgan kunlar bog‘liqsiz va $N = 365$ kun orasida teng ehtimolli. Kamida ikki kishining kuni bir xil bo‘lish ehtimolligini toping. Qaysi eng kichik $n$ da u $\frac12$ dan katta? To‘qnashuv bo‘lmasligidan ko‘ra bo‘lishi ehtimolliroq bo‘lishi uchun nechta tasodifiy $32$ bitli xesh ($N = 2^{32}$) kerakligini baholang.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>To‘ldiruvchini hisoblaymiz. Barcha kunlar har xil: ikkinchi kishida $N$ dan $N - 1$ ta variant, uchinchisida $N - 2$ ta va hokazo, shuning uchun</p>
+      <div class="eq nonum">$$P(\text{mos kelish bor}) = 1 - \frac{N-1}{N} \cdot \frac{N-2}{N} \cdots \frac{N-n+1}{N}.$$</div>
+<p>$n = 22$ da $0{,}476$, $n = 23$ da $0{,}507$ chiqadi. $23$ kishi yetadi: $C_{23}^2 = 253$ juftlikning istalgani mos kelishi mumkin.</p>
+<p>Kichik $x$ larda $1 - x \approx e^{-x}$, shuning uchun $1 - \frac{i}{N}$ ko‘paytuvchilar ko‘paytmasi taxminan $e^{-(1 + 2 + \ldots + (n-1))/N} = e^{-n(n-1)/(2N)}$ ga teng. U $n \approx \sqrt{2N\ln 2} \approx 1{,}18\sqrt{N}$ da $\frac12$ ga teng. $N = 2^{32}$ uchun bu $1{,}1774 \cdot 65\,536 \approx 77\,163$: qiymatlar to‘rt milliarddan ko‘p bo‘lsa ham, $77$ mingta xeshda to‘qnashuv ehtimolli bo‘lib qoladi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="n eshikli Monti Xoll">
+<p>Eshiklar $n \ge 3$ ta, sovrin bitta. Siz eshikni tanladingiz, sovrin qayerdaligini biladigan boshlovchi qolganlaridan bitta bo‘shini ochdi. Qolganda va tavakkal tanlangan boshqa yopiq eshikka o‘tganda yutish ehtimolligini toping. Almashtirish qachon foydali?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>Birinchi tanlov $\frac1n$ ehtimollik bilan to‘g‘ri. Boshlovchi har doim bo‘sh eshik ocha oladi, shuning uchun ochishning o‘zi bu tanlov haqida hech narsa bildirmaydi: qolish — $\frac1n$.</p>
+<p>Birinchi tanlov noto‘g‘ri bo‘lsa (ehtimolligi $\frac{n-1}{n}$) va qolgan $n - 2$ ta yopiq eshikdan keraklisi topilsa (shartli ehtimollik $\frac{1}{n-2}$), almashtirish yutadi. Ko‘paytirish qoidasi bo‘yicha</p>
+      <div class="eq nonum">$$P(\text{almashtirish}) = \frac{n-1}{n(n-2)} \gt \frac{n-2}{n(n-2)} = \frac1n.$$</div>
+<p>Almashtirish istalgan $n \ge 3$ da foydali. $n = 3$ da $\frac23$, $n = 4$ da $\frac14$ ga qarshi $\frac38$; $n$ o‘sishi bilan ustunlik so‘nadi.</p>
+  </div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+<h2>Xulosa</h2>
+<div class="takeaway">
+  <ul>
+<li>Hodisa — natijalar to‘plami. Ehtimollik — hodisalar funksiyasi, uning uchun $P(A) \ge 0$, $P(\Omega) = 1$ va birgalikda bo‘lmagan hodisalar ehtimolliklari qo‘shiladi; qolgan xossalar shu uchtasidan chiqadi.</li>
+<li>$P(A \cup B) = P(A) + P(B) - P(A \cap B)$. «Kamida bitta»ni to‘ldiruvchi orqali hisoblash qulay.</li>
+<li>Shartli ehtimollik $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ — $A$ ning $B$ ichidagi ulushi; $P(A \mid B)$ va $P(B \mid A)$ — turli sonlar.</li>
+<li>Bayes formulasi imkoniyatlarda: keyingi imkoniyatlar = oldingi imkoniyatlar × haqiqatga o‘xshashliklar nisbati. Kamyob kasallikda aniqligi $95\%$ bo‘lgan testning musbat natijasi bor-yo‘g‘i $16\%$ beradi.</li>
+<li>Bog‘liqsizlik: $P(A \cap B) = P(A)P(B)$. Musbat ehtimollikli, birgalikda bo‘lmagan hodisalar bog‘liq.</li>
+<li>Bog‘liqsiz sinovlarda $n$ o‘sishi bilan $k/n$ chastota $p$ ga yaqin bo‘lish ehtimolligi ortib boradi: chetlanish tuzatilmaydi, $n$ ga bo‘linadi.</li>
+<li>Sodda Bayes so‘zlarning haqiqatga o‘xshashliklar nisbati logarifmlarini qo‘shadi, sigmoida esa yig‘indini ehtimollikka aylantiradi.</li>
+  </ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+<h2>O‘zingizni tekshiring</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "$P(A) = 0{,}5$, $P(B) = 0{,}4$, $P(A \\cap B) = 0{,}2$. $P(A \\cup B)$ nechaga teng?", "options": ["$0{,}9$", "$0{,}7$", "$0{,}2$", "$0{,}5$"], "answer": 1, "explain": "$0{,}5 + 0{,}4 - 0{,}2 = 0{,}7$: kesishma yig‘indiga ikki marta kirgan, bir marta ayiramiz."},
+{"q": "Oldingi savoldagi $A$ va $B$ hodisalar ($0{,}5$; $0{,}4$; kesishma $0{,}2$) —", "options": ["birgalikda emas va bog‘liqsiz", "birgalikda emas, lekin bog‘liq", "birgalikda bo‘la oladi va bog‘liqsiz", "birgalikda bo‘la oladi va bog‘liq"], "answer": 2, "explain": "$P(A \\cap B) = 0{,}2 \\gt 0$, demak ular birga ro‘y berishi mumkin; $0{,}5 \\cdot 0{,}4 = 0{,}2$ — bog‘liqsizlik ta’rifidagi tenglik bajarilgan."},
+{"q": "So‘z spam xatlarning $30\\%$ ida, oddiy pochtaning $3\\%$ ida uchraydi. So‘zgacha spam imkoniyatlari $1 : 5$ edi. So‘z topilsa, ular qanday bo‘ladi?", "options": ["$2 : 1$", "$10 : 1$", "$3 : 10$", "$1 : 50$"], "answer": 0, "explain": "Haqiqatga o‘xshashliklar nisbati $0{,}3/0{,}03 = 10$; $\\frac15 \\cdot 10 = 2$. Spam ehtimolligi $\\frac23$."},
+{"q": "Test kasallarning $95\\%$ ida va sog‘lomlarning $5\\%$ ida musbat. Test musbat bo‘lganda kasallik ehtimolligini topish uchun yana nimani bilish kerak?", "options": ["Hech narsani: javob $95\\%$", "Kasallardagi manfiy testlar ulushini", "Test topshirganlar sonini", "Tekshirilayotganlar orasidagi kasallar ulushini"], "answer": 3, "explain": "Bayes formulasiga aprior ehtimollik kerak. Kasallar ulushi $1\\%$ bo‘lsa javob $0{,}161$, $10\\%$ bo‘lsa — $0{,}679$. Kasallardagi manfiylar ulushi ma’lum: $5\\%$."},
+{"q": "Tangada ketma-ket $8$ marta gerb tushdi. Tanga to‘g‘ri, tashlashlar bog‘liqsiz. To‘qqizinchi tashlashda gerb ehtimolligi —", "options": ["$\\frac12$ dan kichik: raqam «yetib olishi» kerak", "$\\left(\\frac12\\right)^9$", "$\\frac12$", "$\\frac12$ dan katta: seriyaning inersiyasi bor"], "answer": 2, "explain": "Tashlashlar bog‘liqsiz, shuning uchun «sakkizta gerb» sharti hech narsani o‘zgartirmaydi. $\\left(\\frac12\\right)^9$ — to‘qqizta gerbdan iborat butun seriyaning boshlanishidan oldingi ehtimolligi."},
+{"q": "Monti Xoll boshlovchisi sovrin qayerdaligini bilmay, bo‘sh eshikni tavakkal ochdi. Eshikni almashtirish nima beradi?", "options": ["Har doimgidek $\\frac23$ yutish ehtimolligi", "$\\frac12$ ehtimollik — almashtirmagandagidek", "$\\frac13$ ehtimollik", "Aniq yutuq"], "answer": 1, "explain": "$P(E \\mid C_1) = P(E \\mid C_2) = \\frac12$, shuning uchun qolgan eshiklar teng kuchli. Almashtirish ustunligini boshlovchining bilimi yaratadi."},
+{"q": "Sodda Bayes so‘zlarni qanday bog‘liqsiz deb faraz qiladi?", "options": ["xat sinfi berilganda", "butun pochtada, shartsiz", "xat sinfidan bog‘liqsiz", "juft-jufti bilan, uchtalari esa bog‘liq bo‘lishi mumkin"], "answer": 0, "explain": "Spam ichida va oddiy pochta ichida shartli bog‘liqsizlik kerak. Butun pochtada spam so‘zlari aynan bog‘liq: biri ikkinchisining ehtimolligini oshiradi. Sinfdan bog‘liqsiz so‘z esa foydasiz."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

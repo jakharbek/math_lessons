@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru" data-lesson="3.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.3 Умножение матриц — Математика по косточкам</title>
+  <meta name="description" content="Умножение матриц по косточкам: композиция преобразований, вывод правила «строка на столбец», размеры, почему AB ≠ BA, четыре взгляда на произведение, ассоциативность и (AB)ᵀ = BᵀAᵀ с доказательствами, пакет объектов в слое нейросети, цена порядка скобок.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="../../assets/js/timeline.js,lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">Матрица переводит вектор в вектор. На практике одной матрицы почти всегда мало: картинку поворачивают, а потом перекашивают; вход нейросети проходит через первый слой, потом через второй, потом через третий. Возникает вопрос: можно ли два таких действия подряд заменить одним?</p>
+  <p>Возьмём две матрицы из <a data-lesson="3.2" data-case="gen"></a>: поворот на $90^\circ$ и сдвиг,</p>
+  <div class="eq nonum">$$R = \begin{pmatrix} 0 &amp; -1 \\ 1 &amp; \phantom{-}0 \end{pmatrix}, \qquad S = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}.$$</div>
+  <p>Проведём через них точку $\mathbf{v} = (1; 2)$: сначала поворот, потом сдвиг. Получим $R\mathbf{v} = (-2; 1)$ и $S(R\mathbf{v}) = (-1; 1)$. В другом порядке, сначала сдвиг, потом поворот: $S\mathbf{v} = (3; 2)$ и $R(S\mathbf{v}) = (-2; 3)$. Точка одна, действия те же, а результаты разные.</p>
+  <p>К концу урока два действия подряд превратятся в одну матрицу. Правило «строка на столбец», которое обычно дают без объяснений, мы выведем. Станет понятно, почему порядок множителей важен, а расстановка скобок на ответ не влияет — зато меняет цену вычисления в сотни раз. Этими же правилами устроен слой нейросети, который считает сразу целый пакет объектов.</p>
+</section>
+
+<section id="compose">
+  <h2>Два преобразования подряд</h2>
+  <div class="env intuition">
+    <p>Матрица — это станок: вошёл вектор, вышел вектор. Два станка в линию снаружи выглядят как один. Если каждый из них работает «линейно», то и линия целиком линейна, а значит, у неё есть своя матрица. Осталось её найти.</p>
+  </div>
+  <p>Проверим, что линия линейна. Пусть сначала действует матрица $B$, потом $A$. Для любых векторов $\mathbf{u}, \mathbf{v}$ и числа $c$</p>
+  <div class="eq nonum">$$A\big(B(\mathbf{u} + \mathbf{v})\big) = A(B\mathbf{u} + B\mathbf{v}) = A(B\mathbf{u}) + A(B\mathbf{v}), \qquad A\big(B(c\,\mathbf{v})\big) = A(c\,B\mathbf{v}) = c\,A(B\mathbf{v}).$$</div>
+  <p>Мы дважды воспользовались линейностью: сначала для $B$, потом для $A$. Матрицу линейного преобразования мы уже умеем находить (<a data-lesson="3.2"></a>): смотрим, куда ушли базисные векторы, и записываем их образы столбцами. Сделаем это для «сначала $R$, потом $S$»:</p>
+  <div class="eq nonum">$$\mathbf{e}_1 \xrightarrow{\;R\;} (0; 1) \xrightarrow{\;S\;} (1; 1), \qquad \mathbf{e}_2 \xrightarrow{\;R\;} (-1; 0) \xrightarrow{\;S\;} (-1; 0).$$</div>
+  <p>Столбцы готовы. Матрицу двух действий подряд называют <em>произведением</em> и записывают $SR$; для другого порядка так же находится $RS$:</p>
+  <div class="eq" id="eq-sr">$$SR = \begin{pmatrix} 1 &amp; -1 \\ 1 &amp; \phantom{-}0 \end{pmatrix}, \qquad RS = \begin{pmatrix} 0 &amp; -1 \\ 1 &amp; \phantom{-}1 \end{pmatrix}.$$</div>
+  <p>Проверка на той же точке: $SR\,\mathbf{v} = (1 - 2;\; 1) = (-1; 1)$ и $RS\,\mathbf{v} = (-2;\; 1 + 2) = (-2; 3)$. Совпало с тем, что получилось в два шага.</p>
+  <p><strong>Порядок чтения.</strong> В записи $SR\,\mathbf{v}$ вектор стоит справа, поэтому первой на него действует ближайшая матрица, $R$. Произведения читают справа налево, как $f(g(x))$: сначала $g$, потом $f$.</p>
+
+  <div data-widget="mul-compose">
+    <p class="figcaption">Буква F проходит через $B$, затем через $A$. Стрелки $\mathbf{e}_1$ и $\mathbf{e}_2$ заканчивают путь в столбцах $AB$. Нажмите «Поменять местами»: итог другой. Теперь выберите пару с одинаковым итогом: дважды «Поворот 90°» или «Растяжение» и «Проекция». Проверьте «Отражение» и «Поворот 90°» — совпадёт ли?</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Определение и правило «строка на столбец»</h2>
+  <p>До сих пор матрицы были $2 \times 2$. В слоях нейросетей они прямоугольные, поэтому сразу дадим общее определение. Матрица $A$ размера $m \times n$ — таблица из $m$ строк и $n$ столбцов; число в строке $i$ и столбце $j$ обозначают $a_{ij}$ или $(A)_{ij}$. Она действует на вектор $\mathbf{x} \in \mathbb{R}^n$ так же, как матрица $2 \times 2$: складывает свои столбцы $\mathbf{a}_1, \ldots, \mathbf{a}_n$ с коэффициентами из $\mathbf{x}$,</p>
+  <div class="eq" id="eq-ax">$$A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \ldots + x_n\mathbf{a}_n, \qquad (A\mathbf{x})_i = \sum_{k=1}^{n} a_{ik}x_k.$$</div>
+  <p>Вошло $n$ чисел, вышло $m$: матрица $m \times n$ задаёт линейное преобразование $\mathbb{R}^n \to \mathbb{R}^m$. В частности, $A\mathbf{e}_j = \mathbf{a}_j$, где у вектора $\mathbf{e}_j$ на месте $j$ стоит единица, а на остальных — нули.</p>
+  <div class="env def" data-name="произведение матриц">
+    <p>Пусть $A$ — матрица $m \times n$, $B$ — матрица $n \times p$. Их <strong>произведением</strong> (matrix product) называется матрица $AB$ размера $m \times p$, для которой</p>
+    <div class="eq" id="eq-def">$$(AB)\,\mathbf{x} = A(B\mathbf{x}) \quad \text{для всех } \mathbf{x} \in \mathbb{R}^p.$$</div>
+  </div>
+  <p>Размеры здесь неслучайны. Матрица $B$ выдаёт вектор из $n$ чисел, и $A$ должна принимать ровно $n$ чисел. Поэтому у соседних множителей внутренние размеры обязаны совпасть, а внешние дают размер ответа: $(m \times \underline{n})(\underline{n} \times p) = m \times p$. Если внутренние размеры разные, произведения нет.</p>
+  <div class="env thm" data-name="строка на столбец">
+    <p>Матрица из определения существует и единственна. Её столбцы — образы столбцов $\mathbf{b}_1, \ldots, \mathbf{b}_p$ матрицы $B$, а элементы — скалярные произведения строк $A$ на столбцы $B$:</p>
+    <div class="eq" id="eq-rowcol">$$AB = \big(A\mathbf{b}_1 \;\big|\; A\mathbf{b}_2 \;\big|\; \ldots \;\big|\; A\mathbf{b}_p\big), \qquad (AB)_{ij} = \sum_{k=1}^{n} a_{ik}\,b_{kj}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p><strong>Единственность.</strong> Подставим в определение $\mathbf{x} = \mathbf{e}_j$. Слева стоит $j$-й столбец матрицы $AB$, справа — $A(B\mathbf{e}_j) = A\mathbf{b}_j$. Значит, каждый столбец определён однозначно. Его $i$-я координата по формуле <a class="eq-ref" href="#eq-ax"></a> равна $\sum_k a_{ik} b_{kj}$.</p>
+      <p><strong>Существование.</strong> Составим матрицу из столбцов $A\mathbf{b}_j$ и проверим равенство для любого $\mathbf{x}$. Из линейности</p>
+      <div class="eq nonum">$$A(B\mathbf{x}) = A(x_1\mathbf{b}_1 + \ldots + x_p\mathbf{b}_p) = x_1 A\mathbf{b}_1 + \ldots + x_p A\mathbf{b}_p,$$</div>
+      <p>а справа по <a class="eq-ref" href="#eq-ax"></a> стоит как раз матрица со столбцами $A\mathbf{b}_j$, умноженная на $\mathbf{x}$.</p>
+    </div>
+  </details>
+  <p>Правило «строка на столбец» оказалось следствием. Его не выбирали: только при таких числах одна матрица делает то же, что две подряд.</p>
+</section>
+
+<section id="bones">
+  <h2>Разбор по косточкам: считаем произведение</h2>
+  <p>Возьмём прямоугольные матрицы, к которым будем возвращаться до конца урока:</p>
+  <div class="eq" id="eq-ex">$$A = \begin{pmatrix} 1 &amp; 2 &amp; 0 \\ 3 &amp; -1 &amp; 2 \end{pmatrix}, \qquad B = \begin{pmatrix} 2 &amp; 1 \\ 0 &amp; 3 \\ 1 &amp; -1 \end{pmatrix}.$$</div>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Сверить размеры</summary>
+      <div class="bone-body">
+        <p>$A$ размера $2 \times 3$, $B$ размера $3 \times 2$. Внутренние размеры $3$ и $3$ совпали, ответ будет $2 \times 2$: четыре числа.</p>
+        <details class="bone">
+          <summary>А в другом порядке?</summary>
+          <div class="bone-body">
+            <p>$(3 \times 2)(2 \times 3) = 3 \times 3$: произведение $BA$ тоже есть, но в нём девять чисел. Уже по размерам видно, что $AB \ne BA$. А произведения $AA$ нет: $(2 \times 3)(2 \times 3)$, внутренние размеры $3$ и $2$ различны.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Посчитать одну клетку</summary>
+      <div class="bone-body">
+        <p>Клетка в строке $1$ и столбце $2$ — это первая строка $A$ на второй столбец $B$:</p>
+        <div class="eq nonum">$$(AB)_{12} = 1 \cdot 1 + 2 \cdot 3 + 0 \cdot (-1) = 7.$$</div>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Заполнить остальные</summary>
+      <div class="bone-body">
+        <div class="eq" id="eq-ab">$$AB = \begin{pmatrix} 1\cdot2+2\cdot0+0\cdot1 &amp; 1\cdot1+2\cdot3+0\cdot(-1) \\ 3\cdot2-1\cdot0+2\cdot1 &amp; 3\cdot1-1\cdot3+2\cdot(-1) \end{pmatrix} = \begin{pmatrix} 2 &amp; 7 \\ 8 &amp; -2 \end{pmatrix}.$$</div>
+        <details class="bone">
+          <summary>Проверить на векторе</summary>
+          <div class="bone-body">
+            <p>Берём $\mathbf{x} = (1; 1)$. В два шага: $B\mathbf{x} = (3; 3; 0)$, затем $A(B\mathbf{x}) = (3 + 6;\; 9 - 3) = (9; 6)$. В один: $AB\,\mathbf{x} = (2 + 7;\; 8 - 2) = (9; 6)$. Вектор из единиц складывает числа в каждой строке, поэтому такая проверка почти ничего не стоит.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="views">
+  <h2>Четыре взгляда на произведение</h2>
+  <p>Формула <a class="eq-ref" href="#eq-rowcol"></a> одна, но сгруппировать сложение можно по-разному. Каждый способ отвечает на свой вопрос, и дальше в курсе понадобятся все четыре.</p>
+  <ol>
+    <li><strong>Клетка: строка на столбец.</strong> $(AB)_{ij}$ — скалярное произведение $i$-й строки $A$ и $j$-го столбца $B$. Число показывает, насколько строка и столбец похожи (<a data-lesson="3.1"></a>).</li>
+    <li><strong>Столбец: комбинация столбцов $A$.</strong> $j$-й столбец $AB$ равен $A\mathbf{b}_j$, то есть сумме столбцов $A$ с коэффициентами из $\mathbf{b}_j$.</li>
+    <li><strong>Строка: комбинация строк $B$.</strong> $i$-я строка $AB$ — сумма строк $B$ с коэффициентами из $i$-й строки $A$.</li>
+    <li><strong>Слой: столбец на строку.</strong> Всё произведение — сумма $n$ матриц, где $k$-я составлена из $k$-го столбца $A$ и $k$-й строки $B$.</li>
+  </ol>
+  <p>Для наших матриц первый столбец произведения и первая строка получаются так:</p>
+  <div class="eq nonum">$$2\begin{pmatrix} 1 \\ 3 \end{pmatrix} + 0\begin{pmatrix} 2 \\ -1 \end{pmatrix} + 1\begin{pmatrix} 0 \\ 2 \end{pmatrix} = \begin{pmatrix} 2 \\ 8 \end{pmatrix}, \qquad 1\,\begin{pmatrix} 2 &amp; 1 \end{pmatrix} + 2\,\begin{pmatrix} 0 &amp; 3 \end{pmatrix} + 0\,\begin{pmatrix} 1 &amp; -1 \end{pmatrix} = \begin{pmatrix} 2 &amp; 7 \end{pmatrix}.$$</div>
+  <p>Четвёртый взгляд непривычнее остальных. Столбец из $m$ чисел умножается на строку из $p$ чисел: $(m \times 1)(1 \times p) = m \times p$, получается целая таблица, в клетке $(i, j)$ которой стоит $u_i v_j$. Её называют <span class="term">внешним произведением</span> (outer product).</p>
+  <div class="eq" id="eq-layers">$$AB = \underbrace{\begin{pmatrix} 1 \\ 3 \end{pmatrix}\begin{pmatrix} 2 &amp; 1 \end{pmatrix}}_{\begin{pmatrix} 2 &amp; 1 \\ 6 &amp; 3 \end{pmatrix}} + \underbrace{\begin{pmatrix} 2 \\ -1 \end{pmatrix}\begin{pmatrix} 0 &amp; 3 \end{pmatrix}}_{\begin{pmatrix} 0 &amp; 6 \\ 0 &amp; -3 \end{pmatrix}} + \underbrace{\begin{pmatrix} 0 \\ 2 \end{pmatrix}\begin{pmatrix} 1 &amp; -1 \end{pmatrix}}_{\begin{pmatrix} 0 &amp; 0 \\ 2 &amp; -2 \end{pmatrix}} = \begin{pmatrix} 2 &amp; 7 \\ 8 &amp; -2 \end{pmatrix}.$$</div>
+  <p>Почему сумма слоёв даёт $AB$: в клетке $(i, j)$ слоя $k$ стоит $a_{ik}b_{kj}$, а сумма этих чисел по $k$ и есть формула <a class="eq-ref" href="#eq-rowcol"></a>.</p>
+
+  <div data-widget="mul-views">
+    <p class="figcaption">Матрица $B$ стоит над ответом, $A$ — слева от него, поэтому каждая клетка $AB$ лежит на пересечении своей строки и своего столбца. Переключайте «Клетка», «Столбец», «Строка», «Слой» и идите кнопками «Назад» и «Дальше» или стрелками ← →. По клетке ответа можно щёлкнуть. В режиме «Слой» следите, как три таблицы складываются в $AB$.</p>
+  </div>
+</section>
+
+<section id="order">
+  <h2>Почему порядок важен</h2>
+  <p>У чисел $ab = ba$. У матриц это равенство нарушается уже на <a class="eq-ref" href="#eq-sr"></a>: $SR \ne RS$. Причина в смысле действия. Сдвиг перекашивает плоскость вдоль оси $x$. Если до него фигуру повернули, вдоль оси $x$ оказалась другая её сторона, и перекосится она иначе.</p>
+  <p>Если для двух матриц всё-таки $AB = BA$, говорят, что они <span class="term">перестановочны</span>, или коммутируют (commute). Такие пары есть, и они полезны.</p>
+  <ul>
+    <li><strong>Повороты плоскости.</strong> Поворот на $\alpha$, потом на $\beta$ — это поворот на $\alpha + \beta$, и порядок не важен.</li>
+    <li><strong>Растяжения вдоль осей.</strong> У диагональных матриц одного размера числа на диагонали просто перемножаются, а числа переставлять можно.</li>
+    <li><strong>Степени одной матрицы.</strong> $A^2A = AA^2 = A^3$ — следствие ассоциативности из следующего раздела.</li>
+  </ul>
+  <div class="env example" data-name="тригонометрия из матриц">
+    <p>Равенство $R_\alpha R_\beta = R_{\alpha + \beta}$ верно по смыслу поворота. Перемножим матрицы и сравним первые столбцы:</p>
+    <div class="eq nonum">$$\begin{pmatrix} \cos\alpha &amp; -\sin\alpha \\ \sin\alpha &amp; \phantom{-}\cos\alpha \end{pmatrix}\begin{pmatrix} \cos\beta \\ \sin\beta \end{pmatrix} = \begin{pmatrix} \cos\alpha\cos\beta-\sin\alpha\sin\beta \\ \sin\alpha\cos\beta+\cos\alpha\sin\beta \end{pmatrix} = \begin{pmatrix} \cos(\alpha+\beta) \\ \sin(\alpha+\beta) \end{pmatrix}.$$</div>
+    <p>Это формулы косинуса и синуса суммы. Их не нужно запоминать: достаточно помнить матрицу поворота.</p>
+  </div>
+</section>
+
+<section id="laws">
+  <h2>Какие законы остаются</h2>
+  <p>Матрицы одного размера складывают поэлементно и так же умножают на число: $(A + B)_{ij} = a_{ij} + b_{ij}$, $(cA)_{ij} = c\,a_{ij}$. Роль единицы играет <span class="term">единичная матрица</span> (identity matrix) $I$: квадратная, с единицами на диагонали и нулями в остальных клетках. Её столбцы — это $\mathbf{e}_1, \ldots, \mathbf{e}_n$, поэтому $I\mathbf{x} = \mathbf{x}$: преобразование, которое ничего не меняет.</p>
+  <div class="env thm" data-name="законы умножения матриц">
+    <p>Если размеры позволяют выполнить действия, то</p>
+    <ol>
+      <li>$(AB)C = A(BC)$ — ассоциативность;</li>
+      <li>$A(B + C) = AB + AC$ и $(A + B)C = AC + BC$ — дистрибутивность;</li>
+      <li>$c\,(AB) = (cA)B = A(cB)$ для любого числа $c$;</li>
+      <li>$IA = A$ и $AI = A$ (единичные матрицы подходящих размеров).</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p><strong>1.</strong> Пусть $\mathbf{x}$ — любой вектор. По определению <a class="eq-ref" href="#eq-def"></a></p>
+      <div class="eq nonum">$$\big((AB)C\big)\mathbf{x} = (AB)(C\mathbf{x}) = A\big(B(C\mathbf{x})\big), \qquad \big(A(BC)\big)\mathbf{x} = A\big((BC)\mathbf{x}\big) = A\big(B(C\mathbf{x})\big).$$</div>
+      <p>Обе матрицы переводят каждый вектор в один и тот же. Подставив $\mathbf{x} = \mathbf{e}_j$, видим, что совпадают все столбцы. Словами: «сначала $C$, потом $B$, потом $A$» — одно и то же действие, как ни объединяй соседей.</p>
+      <p>То же через суммы. Элемент $(i, j)$ в обоих случаях равен $\sum_{k}\sum_{l} a_{ik}b_{kl}c_{lj}$: слева сначала складывают по $k$, справа — по $l$, а конечную сумму можно складывать в любом порядке.</p>
+      <p><strong>2.</strong> $\sum_k a_{ik}(b_{kj} + c_{kj}) = \sum_k a_{ik}b_{kj} + \sum_k a_{ik}c_{kj}$; вторая формула проверяется так же.</p>
+      <p><strong>3.</strong> Множитель $c$ стоит в каждом слагаемом $c\,a_{ik}b_{kj}$, и его можно вынести за сумму или отнести к любому из сомножителей.</p>
+      <p><strong>4.</strong> $(IA)\mathbf{x} = I(A\mathbf{x}) = A\mathbf{x}$ и $(AI)\mathbf{x} = A(I\mathbf{x}) = A\mathbf{x}$ для всех $\mathbf{x}$.</p>
+    </div>
+  </details>
+  <p>Благодаря первому закону скобки в $ABC$ можно не писать, а степень $A^k$ для квадратной матрицы определена однозначно. А вот привычные правила для чисел, которые держатся на перестановке или на делении, приходится проверять заново.</p>
+  <div class="env note" data-label="Чего нет у матриц">
+    <ul>
+      <li><strong>Произведение ненулевых матриц бывает нулевым.</strong> $\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}\begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 1 \end{pmatrix} = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$: сначала всё проецируется на ось $y$, потом — на ось $x$, и остаётся начало координат.</li>
+      <li><strong>Сокращать нельзя.</strong> Из $AB = AC$ и $A \ne 0$ не следует $B = C$. Для $A = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$ матрицы $\begin{pmatrix} 1 &amp; 2 \\ 3 &amp; 4 \end{pmatrix}$ и $\begin{pmatrix} 1 &amp; 2 \\ 5 &amp; 6 \end{pmatrix}$ дают одно и то же произведение $\begin{pmatrix} 1 &amp; 2 \\ 0 &amp; 0 \end{pmatrix}$. Когда на квадратную матрицу можно сократить, решает определитель (<a data-lesson="3.4"></a>).</li>
+      <li><strong>Квадрат суммы длиннее.</strong> $(A + B)^2 = A^2 + AB + BA + B^2$. Средние слагаемые складываются в $2AB$, только если $AB = BA$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="transpose">
+  <h2>Транспонирование</h2>
+  <p>Иногда строки и столбцы нужно поменять ролями: например, превратить вектор-столбец в строку.</p>
+  <div class="env def" data-name="транспонированная матрица">
+    <p>Матрицу $A^\top$ называют <strong>транспонированной</strong> (transpose) к матрице $A$, если её строки — столбцы $A$: $(A^\top)_{ij} = a_{ji}$. Из матрицы $m \times n$ получается матрица $n \times m$. Если $A^\top = A$, матрица называется <strong>симметричной</strong>.</p>
+  </div>
+  <p>Ясно, что $(A^\top)^\top = A$ и $(A + B)^\top = A^\top + B^\top$. Вектор считаем столбцом $n \times 1$, тогда $\mathbf{a}^\top$ — строка $1 \times n$, и скалярное произведение становится матричным:</p>
+  <div class="eq" id="eq-dotT">$$\mathbf{a} \cdot \mathbf{b} = \mathbf{a}^\top\mathbf{b}.$$</div>
+  <p>Порядок решает и здесь: $\mathbf{a}^\top\mathbf{b}$ — число $1 \times 1$, а $\mathbf{a}\mathbf{b}^\top$ — внешнее произведение, таблица $n \times n$.</p>
+  <div class="env thm" data-name="транспонирование произведения">
+    <p>Для матриц $A$ ($m \times n$) и $B$ ($n \times p$), векторов $\mathbf{x} \in \mathbb{R}^n$ и $\mathbf{y} \in \mathbb{R}^m$</p>
+    <div class="eq" id="eq-abt">$$(AB)^\top = B^\top A^\top, \qquad (A\mathbf{x}) \cdot \mathbf{y} = \mathbf{x} \cdot (A^\top\mathbf{y}).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Сравним элементы в строке $i$ и столбце $j$:</p>
+      <div class="eq nonum">$$\big((AB)^\top\big)_{ij} = (AB)_{ji} = \sum_{k} a_{jk}\,b_{ki} = \sum_{k} (B^\top)_{ik}\,(A^\top)_{kj} = (B^\top A^\top)_{ij}.$$</div>
+      <p>Второе равенство — первое вместе с <a class="eq-ref" href="#eq-dotT"></a>: $(A\mathbf{x}) \cdot \mathbf{y} = (A\mathbf{x})^\top\mathbf{y} = (\mathbf{x}^\top A^\top)\mathbf{y} = \mathbf{x}^\top(A^\top\mathbf{y}) = \mathbf{x} \cdot (A^\top\mathbf{y})$. В середине помогла ассоциативность.</p>
+    </div>
+  </details>
+  <p>Порядок множителей перевернулся, иначе не сойдутся размеры: $(AB)^\top$ — матрица $p \times m$, как и $B^\top A^\top = (p \times n)(n \times m)$, а $A^\top B^\top = (n \times m)(p \times n)$ при $m \ne p$ даже не существует.</p>
+  <div class="env example" data-name="перенос матрицы на другой вектор">
+    <p>Возьмём $A$ из <a class="eq-ref" href="#eq-ex"></a>, $\mathbf{x} = (1; 0; 1)$ и $\mathbf{y} = (2; 1)$. Слева: $A\mathbf{x} = (1; 5)$, $(A\mathbf{x}) \cdot \mathbf{y} = 2 + 5 = 7$. Справа: $A^\top\mathbf{y} = (5; 3; 2)$, $\mathbf{x} \cdot (A^\top\mathbf{y}) = 5 + 2 = 7$.</p>
+    <p>Этот перенос — основа обратного прохода: слой $\mathbf{z} = W\mathbf{x}$ возвращает ошибку ко входу матрицей $W^\top$ (<a data-lesson="8.2"></a>).</p>
+  </div>
+  <p>Ещё одна матрица, которую встретите постоянно, — $X^\top X$. Её элемент $(i, j)$ — скалярное произведение $i$-го и $j$-го столбцов $X$. Она всегда симметрична: $(X^\top X)^\top = X^\top(X^\top)^\top = X^\top X$. На ней стоят линейная регрессия и метод главных компонент.</p>
+</section>
+
+<section id="cost">
+  <h2>Цена умножения и порядок скобок</h2>
+  <p>В произведении $(m \times n)(n \times p)$ всего $mp$ клеток, и на каждую уходит $n$ умножений. Итого</p>
+  <div class="eq" id="eq-cost">$$m \cdot n \cdot p \;\text{ умножений}.$$</div>
+  <p>Ассоциативность обещает, что скобки не меняют ответа. О цене она молчит, а цена бывает разной. Пусть $A$ и $B$ — матрицы $1000 \times 1000$, $\mathbf{x}$ — вектор:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>порядок</th><th>первое действие</th><th>второе действие</th><th class="num">всего</th></tr></thead>
+      <tbody>
+        <tr><td>$(AB)\mathbf{x}$</td><td>матрица на матрицу: $10^9$</td><td>матрица на вектор: $10^6$</td><td class="num">$1\,001\,000\,000$</td></tr>
+        <tr><td>$A(B\mathbf{x})$</td><td>матрица на вектор: $10^6$</td><td>матрица на вектор: $10^6$</td><td class="num">$2\,000\,000$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Разница примерно в $500$ раз при одном и том же ответе. Правило простое: старайтесь, чтобы по цепочке шёл вектор, а матрицы между собой не перемножались.</p>
+
+  <div data-widget="mul-cost">
+    <p class="figcaption">Полосы — число умножений при двух расстановках скобок в $ABC$, где $A$ размера $m \times n$, $B$ размера $n \times p$, $C$ размера $p \times q$. «Вектор справа» — таблица выше. «Узкое место»: $10 \times 1000$, $1000 \times 10$, $10 \times 1000$ — теперь выгоднее начинать слева, и разница стократная. Подберите размеры, при которых обе расстановки стоят поровну, но не все размеры равны.</p>
+  </div>
+
+  <p>На этом держатся две важные идеи машинного обучения.</p>
+  <ul>
+    <li><strong>Обратное распространение ошибки.</strong> Производная сети — произведение матриц, а слева в нём стоит строка (градиент потерь). Умножать начинают с неё, и по цепочке идёт вектор (<a data-lesson="8.1"></a>).</li>
+    <li><strong>Матрицы малого ранга.</strong> Матрица $W = UV$, где $U$ размера $1000 \times 10$, а $V$ размера $10 \times 1000$, хранится в $20\,000$ чисел вместо миллиона, и считать $U(V\mathbf{x})$ в $50$ раз дешевле, чем $W\mathbf{x}$. Так устроена дообучающая добавка LoRA в больших языковых моделях.</li>
+  </ul>
+  <p>Формула <a class="eq-ref" href="#eq-cost"></a> описывает умножение по определению. Для больших квадратных матриц известны способы с меньшим числом умножений: алгоритм Штрассена обходится примерно $n^{2{,}81}$ вместо $n^3$. Здесь мы это не доказываем.</p>
+</section>
+
+<section id="ml">
+  <h2>Слой нейросети и пакет объектов</h2>
+  <p>Слой получает вектор признаков $\mathbf{x} \in \mathbb{R}^n$ и выдаёт $\mathbf{z} = W\mathbf{x} + \mathbf{b}$, где $W$ — матрица $m \times n$. В строке $i$ стоят веса нейрона $i$. На деле через слой пропускают сразу пакет (batch) объектов. По традиции объекты кладут в <em>строки</em> таблицы: $X$ — матрица $N \times n$, где $N$ — число объектов. Как записать слой для всего пакета?</p>
+  <p>Для одного объекта, записанного строкой, транспонируем: $(W\mathbf{x})^\top = \mathbf{x}^\top W^\top$. Строки пакета обрабатываются независимо (третий взгляд), поэтому</p>
+  <div class="eq" id="eq-batch">$$Z = X W^\top + \mathbf{1}\,\mathbf{b}^\top, \qquad (N \times n)(n \times m) = N \times m.$$</div>
+  <dl class="legend">
+    <dt>$Z$</dt><dd>ответы слоя: строка — объект, столбец — нейрон</dd>
+    <dt>$\mathbf{1}$</dt><dd>столбец из $N$ единиц; $\mathbf{1}\,\mathbf{b}^\top$ — матрица, в каждой строке которой стоит $\mathbf{b}^\top$</dd>
+  </dl>
+  <p>В некоторых библиотеках веса сразу хранят в виде $n \times m$, и тогда пишут $XW$ без транспонирования. Матрица та же, просто записана по столбцам, поэтому перед умножением смотрите на размеры.</p>
+  <div class="env example" data-name="два объекта, два нейрона">
+    <p>Пусть $W$ — матрица $A$ из <a class="eq-ref" href="#eq-ex"></a>, сдвигов нет, а в пакете объекты $(1; 0; 1)$ и $(2; 1; 0)$. Тогда</p>
+    <div class="eq nonum">$$XW^\top = \begin{pmatrix} 1 &amp; 0 &amp; 1 \\ 2 &amp; 1 &amp; 0 \end{pmatrix}\begin{pmatrix} 1 &amp; 3 \\ 2 &amp; -1 \\ 0 &amp; 2 \end{pmatrix} = \begin{pmatrix} 1 &amp; 5 \\ 4 &amp; 5 \end{pmatrix}.$$</div>
+    <p>Первая строка — уже знакомое $A\mathbf{x} = (1; 5)$, вторая — ответ для второго объекта.</p>
+  </div>
+  <div class="env thm" data-name="слои без активации склеиваются">
+    <p>Два слоя подряд без функции активации между ними равны одному слою:</p>
+    <div class="eq" id="eq-collapse">$$W_2(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = (W_2W_1)\,\mathbf{x} + (W_2\mathbf{b}_1 + \mathbf{b}_2).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Раскрываем скобки по дистрибутивности и пользуемся ассоциативностью: $W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}$. То, что осталось, от $\mathbf{x}$ не зависит — это новый сдвиг.</p>
+    </div>
+  </details>
+  <p>Значит, сколько линейных слоёв ни поставь, получится одно умножение на матрицу. Нелинейная активация между слоями мешает склеить их: например, для $\varphi(t) = \max(0, t)$ имеем $\varphi(1) + \varphi(-1) = 1$, а $\varphi(1 - 1) = 0$, и линейности нет. Поэтому активация и нужна глубокой сети.</p>
+  <p>Проверим всё сразу в NumPy. Оператор <code>@</code> — матричное произведение:</p>
+  <pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2, 0], [3, -1, 2]])      # 2 x 3
+B = np.array([[2, 1], [0, 3], [1, -1]])    # 3 x 2
+print(A @ B)
+# [[ 2  7]
+#  [ 8 -2]]
+print((B @ A).shape, np.array_equal((A @ B).T, B.T @ A.T))
+# (3, 3) True
+
+X = np.array([[1, 0, 1], [2, 1, 0]])       # объекты в строках
+print(X @ A.T)                             # слой с весами A
+# [[1 5]
+#  [4 5]]
+
+rng = np.random.default_rng(0)
+W1, b1 = rng.normal(size=(4, 3)), rng.normal(size=4)
+W2, b2 = rng.normal(size=(2, 4)), rng.normal(size=2)
+x = rng.normal(size=3)
+two = W2 @ (W1 @ x + b1) + b2              # два слоя
+one = (W2 @ W1) @ x + (W2 @ b1 + b2)       # один слой
+print(np.allclose(two, one))
+# True</code></pre>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Читать произведение слева направо">
+    <p>«Сначала поворот $R$, потом сдвиг $S$» — это $SR$. Первой действует матрица, которая стоит ближе к вектору.</p>
+  </div>
+  <div class="env warn" data-label="Умножать поэлементно">
+    <p>$\begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}\begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix} = \begin{pmatrix} 1 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$, а поэлементно вышло бы $\begin{pmatrix} 0 &amp; -1 \\ 0 &amp; 0 \end{pmatrix}$. Поэлементное умножение тоже бывает нужно, но это другое действие; в NumPy его записывают <code>A * B</code>.</p>
+  </div>
+  <div class="env warn" data-label="Транспонировать, не переворачивая порядок">
+    <p>$(AB)^\top = B^\top A^\top$. Если размеры квадратные, ошибка $A^\top B^\top$ не выдаст себя несовпадением: ответ просто будет неверным. $A^\top B^\top = (BA)^\top$.</p>
+  </div>
+  <div class="env warn" data-label="Переносить на матрицы сокращение и формулы сокращённого умножения">
+    <p>Из $AB = AC$ не следует $B = C$, из $AB = 0$ не следует, что один из множителей нулевой, а $(A - B)(A + B) = A^2 + AB - BA - B^2$ равно $A^2 - B^2$ только для перестановочных матриц.</p>
+  </div>
+  <div class="env warn" data-label="Не проверять, где объекты, а где признаки">
+    <p>Если в пакете столько же объектов, сколько признаков, $XW^\top$ и $X^\top W^\top$ оба существуют, и программа не сообщит об ошибке. Подписывайте размеры: $(N \times n)(n \times m)$.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Задачи</h2>
+  <div class="exercise" data-stars="1" data-name="два порядка">
+    <p>Даны $A = \begin{pmatrix} 1 &amp; 2 \\ 3 &amp; 4 \end{pmatrix}$ и $B = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 1 \end{pmatrix}$. Найдите $AB$ и $BA$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <div class="eq nonum">$$AB = \begin{pmatrix} 0+2 &amp; 1+2 \\ 0+4 &amp; 3+4 \end{pmatrix} = \begin{pmatrix} 2 &amp; 3 \\ 4 &amp; 7 \end{pmatrix}, \qquad BA = \begin{pmatrix} 0+3 &amp; 0+4 \\ 1+3 &amp; 2+4 \end{pmatrix} = \begin{pmatrix} 3 &amp; 4 \\ 4 &amp; 6 \end{pmatrix}.$$</div>
+      <p>Матрицы разные, порядок важен.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="размеры">
+    <p>Размеры: у $A$ это $2 \times 3$, у $B$ это $3 \times 4$, у $C$ это $4 \times 1$. Какие из произведений существуют и какого они размера: $ABC$, $CB$, $B^\top A^\top$, $A^\top B$, $CC^\top$?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$ABC$ размера $2 \times 1$. $CB$ не существует: $(4 \times 1)(3 \times 4)$. $B^\top A^\top$ размера $(4 \times 3)(3 \times 2) = 4 \times 2$, это $(AB)^\top$. $A^\top B$ не существует: $(3 \times 2)(3 \times 4)$. $CC^\top$ размера $(4 \times 1)(1 \times 4) = 4 \times 4$, внешнее произведение.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="поворот и отражение">
+    <p>$F = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}$ — отражение в прямой $y = x$, $R = \begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$ — поворот на $90^\circ$. Найдите $FR$ и $RF$ и скажите, какие это преобразования.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <div class="eq nonum">$$FR = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; -1 \end{pmatrix}, \qquad RF = \begin{pmatrix} -1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}.$$</div>
+      <p>$FR$ (сначала поворот) переводит $(x; y)$ в $(x; -y)$: отражение относительно оси $x$. $RF$ (сначала отражение) переводит $(x; y)$ в $(-x; y)$: отражение относительно оси $y$. Оба ответа — отражения, но разные.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="сотая степень">
+    <p>Докажите, что $S^k = \begin{pmatrix} 1 &amp; k \\ 0 &amp; 1 \end{pmatrix}$ для сдвига $S = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}$. Затем найдите $M^{100}$ для $M = SR = \begin{pmatrix} 1 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$, посчитав $M^2$ и $M^3$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>При $k = 1$ верно. Если верно для $k$, то $S^{k+1} = S^kS = \begin{pmatrix} 1 &amp; k \\ 0 &amp; 1 \end{pmatrix}\begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix} = \begin{pmatrix} 1 &amp; 1+k \\ 0 &amp; 1 \end{pmatrix}$. По индукции верно для всех $k$: сдвиги складываются.</p>
+      <div class="eq nonum">$$M^2 = \begin{pmatrix} 0 &amp; -1 \\ 1 &amp; -1 \end{pmatrix}, \qquad M^3 = M^2M = \begin{pmatrix} -1 &amp; 0 \\ 0 &amp; -1 \end{pmatrix} = -I.$$</div>
+      <p>Тогда $M^6 = (-I)^2 = I$. Так как $100 = 6 \cdot 16 + 4$, имеем $M^{100} = M^4 = M^3M = -M = \begin{pmatrix} -1 &amp; 1 \\ -1 &amp; 0 \end{pmatrix}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="сеть без активации">
+    <p>В сети два слоя: $784 \to 128 \to 10$, со сдвигами, но без функции активации. Сколько в ней параметров? Сколько параметров у одного слоя, который считает то же самое? Во что обходится каждый вариант для одного объекта (число умножений)?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Первый слой: $784 \cdot 128 + 128 = 100\,480$, второй: $128 \cdot 10 + 10 = 1290$, всего $101\,770$. По формуле <a class="eq-ref" href="#eq-collapse"></a> сеть равна слою $784 \to 10$ с $784 \cdot 10 + 10 = 7850$ параметрами.</p>
+      <p>Умножений: $784 \cdot 128 + 128 \cdot 10 = 101\,632$ против $7840$. Лишние девяносто с лишним тысяч параметров ничего не добавляют к тому, что сеть умеет выразить.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="добавка малого ранга">
+    <p>К слою с матрицей $1000 \times 1000$ добавили $UV$, где $U$ размера $1000 \times 8$, $V$ размера $8 \times 1000$. Сколько умножений нужно, чтобы посчитать $UV\mathbf{x}$ при каждой расстановке скобок? Сколько чисел хранит добавка?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$(UV)\mathbf{x}$: $1000 \cdot 8 \cdot 1000 + 1000 \cdot 1000 = 9\,000\,000$. $U(V\mathbf{x})$: $8 \cdot 1000 + 1000 \cdot 8 = 16\,000$, в $562{,}5$ раза меньше.</p>
+      <p>Хранится $8000 + 8000 = 16\,000$ чисел, $1{,}6\,\%$ от миллиона.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="кто перестановочен со всеми">
+    <p>Матрица $X = \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}$ перестановочна с каждой матрицей $2 \times 2$. Докажите, что $X = aI$. Верно ли обратное?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Достаточно двух удачных матриц. Возьмём $P = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$:</p>
+      <div class="eq nonum">$$XP = \begin{pmatrix} a &amp; 0 \\ c &amp; 0 \end{pmatrix}, \qquad PX = \begin{pmatrix} a &amp; b \\ 0 &amp; 0 \end{pmatrix}.$$</div>
+      <p>Равенство даёт $b = 0$ и $c = 0$. Теперь возьмём $N = \begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$ и диагональную $X$:</p>
+      <div class="eq nonum">$$XN = \begin{pmatrix} 0 &amp; a \\ 0 &amp; 0 \end{pmatrix}, \qquad NX = \begin{pmatrix} 0 &amp; d \\ 0 &amp; 0 \end{pmatrix}.$$</div>
+      <p>Значит, $a = d$ и $X = aI$. Обратное верно: $(aI)Y = aY = Y(aI)$ для любой $Y$ по третьему и четвёртому законам. Со всеми преобразованиями плоскости перестановочно только растяжение в одно и то же число раз по всем направлениям (при $a &lt; 0$ — вместе с отражением относительно начала координат).</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$AB$ — матрица действия «сначала $B$, потом $A$»: $(AB)\mathbf{x} = A(B\mathbf{x})$. Читаем справа налево.</li>
+      <li>Отсюда правило «строка на столбец»: $(AB)_{ij} = \sum_k a_{ik}b_{kj}$, и размеры $(m \times n)(n \times p) = m \times p$.</li>
+      <li>Одно произведение можно собирать по клеткам, по столбцам, по строкам и по слоям «столбец на строку».</li>
+      <li>$AB \ne BA$, как правило. Ассоциативность и дистрибутивность сохраняются, сокращение — нет.</li>
+      <li>$(AB)^\top = B^\top A^\top$, $\;\mathbf{a} \cdot \mathbf{b} = \mathbf{a}^\top\mathbf{b}$, $\;(A\mathbf{x}) \cdot \mathbf{y} = \mathbf{x} \cdot (A^\top\mathbf{y})$.</li>
+      <li>Умножение стоит $mnp$ умножений; скобки не меняют ответа, но меняют цену, иногда в сотни раз.</li>
+      <li>Слой для пакета объектов в строках: $Z = XW^\top + \mathbf{1}\,\mathbf{b}^\top$. Линейные слои без активации склеиваются в один.</li>
+    </ul>
+  </div>
+  <p>Две матрицы мы научились заменять одной. Дальше — обратный вопрос: можно ли действие матрицы отменить? Об этом <a data-lesson="3.4"></a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$A$ — матрица $3 \\times 5$, $B$ — матрица $5 \\times 2$. Какого размера $AB$?", "options": ["$5 \\times 5$", "$2 \\times 3$", "$3 \\times 2$", "Произведение не существует"], "answer": 2, "explain": "Внутренние размеры $5$ и $5$ совпали, внешние дают $3 \\times 2$. Не существует произведение $BA$: $(5 \\times 2)(3 \\times 5)$."},
+  {"q": "На вектор действуют сначала $B$, потом $A$, потом $C$. Какая это матрица?", "options": ["$BAC$", "$CAB$", "$ABC$", "$CBA$"], "answer": 1, "explain": "$C(A(B\\mathbf{x})) = (CAB)\\mathbf{x}$: первая по времени матрица стоит ближе всех к вектору, то есть правее всех."},
+  {"q": "$A = \\begin{pmatrix} 1 &amp; 2 \\\\ 3 &amp; 4 \\end{pmatrix}$, $B = \\begin{pmatrix} 5 &amp; 6 \\\\ 7 &amp; 8 \\end{pmatrix}$. Чему равен элемент $(AB)_{21}$?", "options": ["$43$", "$22$", "$21$", "$50$"], "answer": 0, "explain": "Вторая строка $A$ на первый столбец $B$: $3 \\cdot 5 + 4 \\cdot 7 = 43$. Ответ $22$ — это $(AB)_{12}$, индексы перепутаны; $21$ — поэлементное произведение $3 \\cdot 7$."},
+  {"q": "Чему равно $(ABC)^\\top$?", "options": ["$A^\\top B^\\top C^\\top$", "$B^\\top A^\\top C^\\top$", "$C^\\top A^\\top B^\\top$", "$C^\\top B^\\top A^\\top$"], "answer": 3, "explain": "$((AB)C)^\\top = C^\\top(AB)^\\top = C^\\top B^\\top A^\\top$: порядок переворачивается целиком."},
+  {"q": "Что стоит в третьем столбце матрицы $AB$?", "options": ["Третий столбец $A$, умноженный на третий столбец $B$", "Комбинация строк $B$ с коэффициентами из третьей строки $A$", "Комбинация столбцов $A$ с коэффициентами из третьего столбца $B$", "Комбинация столбцов $B$ с коэффициентами из третьего столбца $A$"], "answer": 2, "explain": "Третий столбец $AB$ — это $A\\mathbf{b}_3$, а матрица на вектор — комбинация столбцов матрицы. Комбинация строк $B$ даёт третью строку ответа."},
+  {"q": "Известно, что $AB = 0$. Что из этого следует обязательно?", "options": ["Каждый столбец $B$ матрица $A$ переводит в нулевой вектор", "$A = 0$ или $B = 0$", "$BA = 0$", "Матрицы $A$ и $B$ квадратные"], "answer": 0, "explain": "Столбцы $AB$ — это $A\\mathbf{b}_j$. Остальное может нарушиться: для $A = \\begin{pmatrix} 1 &amp; 0 \\\\ 0 &amp; 0 \\end{pmatrix}$, $B = \\begin{pmatrix} 0 &amp; 0 \\\\ 1 &amp; 0 \\end{pmatrix}$ имеем $AB = 0$, а $BA = B \\ne 0$."},
+  {"q": "Нужно один раз посчитать $W_2W_1\\mathbf{x}$ для больших квадратных матриц и одного вектора. Как дешевле?", "options": ["Сначала $W_2W_1$, потом умножить на $\\mathbf{x}$", "Сначала $W_1\\mathbf{x}$, потом умножить на $W_2$", "Всё равно: умножение ассоциативно", "Сначала $W_2\\mathbf{x}$, потом умножить на $W_1$"], "answer": 1, "explain": "Два умножения на вектор — $2n^2$ умножений, а $W_2W_1$ стоит $n^3$. Ассоциативность обещает одинаковый ответ, но не одинаковую цену. В последнем варианте неверен и ответ: это $W_1W_2\\mathbf{x}$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

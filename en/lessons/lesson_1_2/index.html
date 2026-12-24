@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-lesson="1.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.2 Functions — Math, bone by bone</title>
+  <meta name="description" content="Functions bone by bone: the definition, domain and range, the graph and the vertical line test, monotonicity and parity, composition and order, the inverse function, a machine learning model as a function with parameters.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_1/kit.js,../../../lessons/lesson_1_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">Every machine learning model is a function: features go in, an answer comes out. To train a model is to choose one function out of many. To speak about this precisely we need answers to simple questions: what can be fed in, what can come out, what happens if the answer of one function is fed into another, and whether the input can be recovered from the answer.</p>
+  <p>The whole lesson follows one example. A courier spends $10$ minutes packing an order and $4$ minutes on every kilometer. For a delivery longer than $30$ minutes the shop pays a penalty: one unit for every minute of delay. The delivery zone reaches $10$ km.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>distance $x$, km</th><th>$0$</th><th>$2$</th><th>$5$</th><th>$7$</th><th>$10$</th></tr></thead>
+    <tbody>
+      <tr><td>time, min</td><td>$10$</td><td>$18$</td><td>$30$</td><td>$38$</td><td>$50$</td></tr>
+      <tr><td>penalty</td><td>$0$</td><td>$0$</td><td>$0$</td><td>$8$</td><td>$20$</td></tr>
+    </tbody>
+  </table></div>
+  <p>The second row can also be read backwards: the delivery took $38$ minutes, so the trip was $7$ km. The third cannot: a penalty of $0$ occurs at two kilometers and at five. By the end of the lesson you will be able to explain what makes these two rows different, and you will see that the third one is a neuron with the ReLU activation.</p>
+</section>
+
+<section id="definition">
+  <h2>What a function is</h2>
+  <div class="env intuition">
+    <p>A function is a machine: it receives an input and returns an answer. To the same input the machine always gives the same answer. It is allowed to give equal answers to different inputs.</p>
+  </div>
+  <div class="env def" data-name="function">
+    <p>A <strong>function</strong> $f$ from a set $X$ to a set $Y$ is a rule that assigns to every element $x \in X$ exactly one element $y \in Y$. We write $f: X \to Y$ and $y = f(x)$. The set $X$ is called the <strong>domain</strong> and is denoted by $D(f)$.</p>
+  </div>
+  <p>What matters here is seen part by part.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>“to every $x \in X$” — no gaps</summary>
+      <div class="bone-body"><p>If there is no answer for some $x$, that $x$ is not in the domain. The rule $\frac1x$ is a function on the set of nonzero numbers, but it is not a function from $\mathbb{R}$.</p></div>
+    </details>
+    <details class="bone">
+      <summary>“exactly one $y$” — never two answers</summary>
+      <div class="bone-body"><p>The rule “a number whose square is $x$” is not a function: for $x = 4$ both $2$ and $-2$ fit. To obtain a function, people agreed to take the nonnegative answer; that is what the sign $\sqrt{x}$ denotes. So $\sqrt4 = 2$, and not $\pm2$.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$f$ and $f(x)$ are different things</summary>
+      <div class="bone-body"><p>$f$ is the rule itself, $f(x)$ is its answer to the input $x$, that is, a number. The letter of the input means nothing: $f(x) = 4x + 10$ and $f(t) = 4t + 10$ are one and the same function.</p></div>
+    </details>
+    <details class="bone">
+      <summary>“a rule” does not have to be a formula</summary>
+      <div class="bone-body"><p>A function is given by a formula, a table, a graph or a program. The only thing that matters is which answer each input gets: the programs $2(x + 1)$ and $2x + 2$ define one function on the numbers of $\mathbb{R}$. The input and the output need not be numbers: an email classifier turns a text into the label “spam” or “not spam”.</p></div>
+    </details>
+  </div>
+  <p>In our example the time is the function</p>
+  <div class="eq" id="eq-f">$$f(x) = 4x + 10, \qquad D(f) = [0, 10],$$</div>
+  <p>and the penalty is a function of the time $t$, defined for every $t$:</p>
+  <div class="eq" id="eq-p">$$p(t) = \max(0,\, t - 30) = \begin{cases} 0, &amp; t \le 30, \\ t - 30, &amp; t &gt; 30. \end{cases}$$</div>
+  <p>Two lines inside the brace still make one function: for each $t$ exactly one of them works.</p>
+  <details class="deeper">
+    <summary>A rigorous definition without the word “rule”</summary>
+    <div class="deeper-body">
+      <p>We have not explained the word “rule”. In set theory a function is the set of pairs $(x, y)$ itself, in which every $x \in X$ appears as the first element exactly once. Two functions are equal if these sets are equal, that is, if the domains coincide and so do the answers at every input. More on this in <a data-lesson="7.9"></a>.</p>
+    </div>
+  </details>
+</section>
+
+<section id="domain">
+  <h2>What can go in and what can come out</h2>
+  <div class="env def" data-name="range">
+    <p>The <strong>range</strong> of a function $f$ is the set of all answers it actually produces: $E(f) = \{f(x) : x \in D(f)\}$.</p>
+  </div>
+  <p>If a function is given by a single formula and nothing is said about the domain, we take all numbers for which the formula can be computed. On real numbers there are few prohibitions: you cannot divide by zero, take the square root of a negative number or take the logarithm of a nonpositive number (for logarithms see <a data-lesson="1.4"></a>).</p>
+  <div class="env example" data-name="domain and range">
+    <p>1) $g(x) = \sqrt{6 - 2x}$. We need $6 - 2x \ge 0$, that is, $x \le 3$: $D(g) = (-\infty, 3]$. Any nonnegative number can stand under the root, so $E(g) = [0, +\infty)$.</p>
+    <p>2) Delivery time. The formula $4x + 10$ works for every $x$, but the meaning of the problem leaves $D(f) = [0, 10]$. From $0 \le x \le 10$ it follows that $10 \le 4x + 10 \le 50$. Conversely, for every $y \in [10, 50]$ the number $x = \frac{y - 10}{4}$ lies in $[0, 10]$ and gives $f(x) = y$. Hence $E(f) = [10, 50]$.</p>
+  </div>
+  <p>The second item proves two things: the answers never leave the segment, and every number of the segment is attained. The first alone is not enough: it only gives $E(f) \subset [10, 50]$.</p>
+  <p>The domain is part of the function. The function $x^2$ on $\mathbb{R}$ and the function $x^2$ on $[0, +\infty)$ are different functions, and below we will see that they behave differently. For a model the domain also marks the limits of trust: if it was trained on apartments from $30$ to $100$ m², the formula will return an answer for $500$ m², but there are no grounds to believe it.</p>
+</section>
+
+<section id="graph">
+  <h2>The graph and the vertical line</h2>
+  <div class="env def" data-name="graph">
+    <p>The <strong>graph</strong> of a function $f$ is the set of points of the plane $(x, f(x))$, where $x \in D(f)$.</p>
+  </div>
+  <p>The graph shows the whole function at once. Its projection onto the horizontal axis is the domain, onto the vertical axis the range. But not every curve is a graph.</p>
+  <div class="env thm" data-name="vertical line test">
+    <p>A set of points of the plane is the graph of some function if and only if every vertical line meets it in at most one point.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><strong>Necessity.</strong> The vertical line $x = x_0$ consists of the points $(x_0, y)$ with different $y$. Of these only $(x_0, f(x_0))$ belongs to the graph, and if $x_0 \notin D(f)$, none does.</p>
+      <p><strong>Sufficiency.</strong> Let $X$ be the set of all $x_0$ for which the line $x = x_0$ meets the set. The meeting point is unique; call its second coordinate $f(x_0)$. Exactly one number corresponds to each element of $X$, so this is a function, and its graph is the given set.</p>
+    </div>
+  </details>
+
+  <div data-widget="vertical">
+    <p class="figcaption">Move the vertical line with the mouse, the slider or the arrow keys. Orange points are two answers to one input. A circle is not a graph, while its upper half is the graph of the function $\sqrt{4 - x^2}$ with the domain $[-2, 2]$.</p>
+  </div>
+  <p>We read the same fact in two ways: “there are two answers for $x_0$” and “the line met the curve twice”. Translating from formulas to pictures and back will be needed throughout the course.</p>
+</section>
+
+<section id="linear">
+  <h2>The linear function: a constant increment</h2>
+  <p>The most common function in machine learning is $f(x) = wx + b$. The number $w$ is called the <span class="term">slope</span>, and in models the weight; the number $b$ is the bias, the answer at $x = 0$. For the delivery $w = 4$ and $b = 10$.</p>
+  <div class="env thm" data-name="what singles out a linear function">
+    <p>1) If $f(x) = wx + b$, then shifting the input by $h$ changes the answer by $wh$, wherever we are: $f(x + h) - f(x) = wh$. 2) Through two points $(x_1, y_1)$ and $(x_2, y_2)$ with $x_1 \ne x_2$ passes the graph of exactly one such function, and its slope is</p>
+    <div class="eq" id="eq-slope">$$w = \frac{y_2 - y_1}{x_2 - x_1}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1) $w(x + h) + b - (wx + b) = wh$.</p>
+      <p>2) If the graph passes through both points, then $y_1 = wx_1 + b$ and $y_2 = wx_2 + b$. Subtract: $y_2 - y_1 = w(x_2 - x_1)$, which determines $w$ uniquely, and then $b = y_1 - wx_1$. With these numbers both points lie on the graph, as substitution shows.</p>
+    </div>
+  </details>
+  <p>For other functions the increment depends on the place. For $x^2$ and $h = 1$ it equals $(x + 1)^2 - x^2 = 2x + 1$: from $0$ to $1$ the answer grew by $1$, from $5$ to $6$ by $11$. Measuring such a changing rate is the job of the derivative (<a data-lesson="2.2"></a>).</p>
+</section>
+
+<section id="shape">
+  <h2>Growth, decrease, symmetry</h2>
+  <div class="env def" data-name="monotonicity">
+    <p>A function $f$ is <strong>increasing</strong> on a set $A \subset D(f)$ if for any $x_1, x_2 \in A$ the inequality $x_1 &lt; x_2$ implies $f(x_1) &lt; f(x_2)$, and <strong>decreasing</strong> if it implies $f(x_1) &gt; f(x_2)$. In both cases the function is <strong>strictly monotone</strong> on $A$. If the strict inequality for the answers is replaced by $\le$ or $\ge$, we say “nondecreasing” and “nonincreasing”.</p>
+  </div>
+  <p>The time $f$ is increasing: for $x_1 &lt; x_2$ the difference $f(x_2) - f(x_1) = 4(x_2 - x_1) &gt; 0$. The penalty $p$ is only nondecreasing: up to $30$ minutes it stays at zero. The function $x^2$ decreases on $(-\infty, 0]$ and increases on $[0, +\infty)$, and on the whole line it is not monotone.</p>
+  <div class="env def" data-name="parity">
+    <p>Suppose that together with every $x$ the domain also contains $-x$. A function is <strong>even</strong> if always $f(-x) = f(x)$, and <strong>odd</strong> if always $f(-x) = -f(x)$.</p>
+  </div>
+  <p>The graph of an even function is symmetric about the vertical axis: together with the point $(x, y)$ it contains $(-x, y)$. The graph of an odd function maps to itself under a rotation by $180°$ about the origin: together with $(x, y)$ it contains $(-x, -y)$. The functions $x^2$ and $|x|$ are even, $x$ and $x^3$ are odd. Most functions are neither: for $x + 1$ the numbers $f(1) = 2$ and $f(-1) = 0$ are neither equal nor opposite.</p>
+  <details class="deeper">
+    <summary>Every function is the sum of an even and an odd one</summary>
+    <div class="deeper-body">
+      <p>Let the domain of $f$ be symmetric. Put $u(x) = \frac{f(x) + f(-x)}{2}$ and $v(x) = \frac{f(x) - f(-x)}{2}$. Then $u(-x) = u(x)$, $v(-x) = -v(x)$ and $u + v = f$.</p>
+      <p>The decomposition is unique. If $f = u + v$ with an even $u$ and an odd $v$, then $f(-x) = u(x) - v(x)$; adding this equality to $f(x) = u(x) + v(x)$ and subtracting it, we get the same formulas. For example, ReLU decomposes as $\max(0, x) = \frac{|x|}{2} + \frac{x}{2}$.</p>
+    </div>
+  </details>
+</section>
+
+<section id="composition">
+  <h2>Composition: the answer of one function is the input of another</h2>
+  <p>The penalty depends on the time, and the time depends on the distance. To get the penalty from the distance we make two steps in a row. For $x = 7$: first $f(7) = 38$, then $p(38) = 8$.</p>
+  <div class="env def" data-name="composition">
+    <p>Let $E(f) \subset D(g)$. The <strong>composition</strong> of the functions $g$ and $f$ is the function</p>
+    <div class="eq" id="eq-comp">$$(g \circ f)(x) = g(f(x)), \qquad D(g \circ f) = D(f).$$</div>
+    <p>The function $f$ is called inner, $g$ outer.</p>
+  </div>
+  <p>The notation is read from right to left: the function closest to $x$ works first. If $E(f)$ does not fit into $D(g)$ entirely, we keep only those $x$ for which $f(x) \in D(g)$. For example, in $\sqrt{6 - 2x}$ the inner function $6 - 2x$ is defined everywhere, while the composition is defined only for $x \le 3$.</p>
+  <p>Let us compute the penalty by one formula. We substitute $4x + 10$ for $t$ in <a class="eq-ref" href="#eq-p"></a>:</p>
+  <div class="eq" id="eq-neuron">$$p(f(x)) = \max(0,\ 4x + 10 - 30) = \max(0,\ 4x - 20).$$</div>
+  <p>There is no penalty up to $5$ km, and beyond that it grows by $4$ per kilometer. This is the promised neuron: first a linear function $wx + b$ with $w = 4$, $b = -20$, then $\mathrm{ReLU}(z) = \max(0, z)$.</p>
+
+  <div data-widget="compose">
+    <p class="figcaption">The top scale is the input, the middle one is the answer of the inner function, the bottom one is the answer of the outer function. Gray lines start at the inputs $0, 1, \ldots, 10$. Compare the two orders: $p(f(x))$ and $f(p(x))$. In the third option $h(t) = \frac{t}{60}$ converts minutes to hours.</p>
+  </div>
+
+  <div class="env example" data-name="order matters">
+    <p>For the numbers $x \in [0, 10]$ we have $p(x) = 0$, so $f(p(x)) = f(0) = 10$ is a constant that has nothing to do with the penalty. Another example: $f(x) = 2x$ and $g(x) = x + 3$ give $g(f(x)) = 2x + 3$, but $f(g(x)) = 2(x + 3) = 2x + 6$. Functions in a composition cannot be swapped.</p>
+  </div>
+  <p>Let us check the table from the beginning of the lesson on a computer; a composition is written as a nested call:</p>
+  <pre><code class="language-python">import numpy as np
+
+f = lambda x: 4 * x + 10             # time, min
+p = lambda t: np.maximum(0, t - 30)  # penalty
+x = np.array([0, 2, 5, 7, 10])
+print(f(x))     # [10 18 30 38 50]
+print(p(f(x)))  # [ 0  0  0  8 20]
+print(f(p(x)))  # [10 10 10 10 10]
+</code></pre>
+  <div class="env thm" data-name="properties of composition">
+    <p>1) If all the compositions are defined, then $h \circ (g \circ f) = (h \circ g) \circ f$. 2) A composition of linear functions is linear: if $f(x) = w_1 x + b_1$ and $g(z) = w_2 z + b_2$, then</p>
+    <div class="eq" id="eq-twolin">$$g(f(x)) = w_2 w_1\, x + (w_2 b_1 + b_2).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1) At any $x$ both sides give $h(g(f(x)))$: on the left $g \circ f$ is applied to $x$, giving $g(f(x))$, which is passed to $h$; on the right $h \circ g$ is applied to $f(x)$. This is why the parentheses are not written.</p>
+      <p>2) $g(f(x)) = w_2(w_1 x + b_1) + b_2$; expand the parentheses.</p>
+    </div>
+  </details>
+  <p>The second item explains why a neural network needs activations. A layer is a function, a network is a composition of layers. If all layers are linear, then however many you stack, you get a single linear function. A nonlinear activation between them fixes this, see problem 5. How to untangle compositions when computing a derivative is explained in <a data-lesson="2.4"></a>.</p>
+</section>
+
+<section id="inverse">
+  <h2>The inverse function: from the answer to the input</h2>
+  <p>The delivery took $30$ minutes. How many kilometers was it? We solve $4x + 10 = 30$ and get $x = 5$. For an arbitrary time $y$ we get $x = \frac{y - 10}{4}$, a new function that converts minutes to kilometers. This does not work for the penalty: the answer $0$ is given by all distances from $0$ to $5$. The reason is that the penalty glues different inputs together.</p>
+  <div class="env def" data-name="injectivity">
+    <p>A function $f$ is <strong>injective</strong> (one-to-one) if different inputs give different answers: $f(x_1) = f(x_2)$ implies $x_1 = x_2$.</p>
+  </div>
+  <p>On the graph this is the <span class="term">horizontal line test</span>: every horizontal line $y = y_0$ meets the graph in at most one point. A function may not have two points on a vertical line; an injective one may not have two on a horizontal line either.</p>
+  <div class="env thm" data-name="monotonicity and injectivity">
+    <p>A strictly monotone function is injective.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $x_1 \ne x_2$; call the smaller of them $x_1$. For an increasing function $f(x_1) &lt; f(x_2)$, for a decreasing one $f(x_1) &gt; f(x_2)$. In both cases $f(x_1) \ne f(x_2)$.</p>
+    </div>
+  </details>
+  <p>The converse is false in general: the function $\frac1x$ is injective, but on its whole domain $x \ne 0$ it is not monotone: $f(-1) = -1 &lt; f(1) = 1$, although $f(1) &gt; f(2)$. For a function continuous on an interval the converse is true; we accept this fact from analysis without proof.</p>
+  <div class="env def" data-name="inverse function">
+    <p>Let $f$ be injective. The <strong>inverse function</strong> $f^{-1}$ is defined on $E(f)$ and assigns to every $y \in E(f)$ the unique $x \in D(f)$ for which $f(x) = y$:</p>
+    <div class="eq" id="eq-inv">$$f^{-1}(y) = x \iff f(x) = y.$$</div>
+  </div>
+  <div class="env thm" data-name="properties of the inverse function">
+    <p>Let $f$ be injective. Then:</p>
+    <ol>
+      <li>$D(f^{-1}) = E(f)$ and $E(f^{-1}) = D(f)$;</li>
+      <li>$f^{-1}(f(x)) = x$ for all $x \in D(f)$ and $f(f^{-1}(y)) = y$ for all $y \in E(f)$;</li>
+      <li>the graph of $f^{-1}$ is the reflection of the graph of $f$ in the line $y = x$ (with equal scales on the axes);</li>
+      <li>if $f$ is increasing, so is $f^{-1}$; if it is decreasing, the inverse is decreasing too.</li>
+    </ol>
+    <p>If $f$ is not injective, there is no function that recovers $x$ from $f(x)$ for every $x$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1) The first follows from the definition. Every $x \in D(f)$ is obtained as $f^{-1}(f(x))$, and $f^{-1}$ has no other values.</p>
+      <p>2) Both formulas are <a class="eq-ref" href="#eq-inv"></a> read from left to right and from right to left.</p>
+      <p>3) The point $(a, b)$ lies on the graph of $f$ if $b = f(a)$, that is, $a = f^{-1}(b)$, which means that $(b, a)$ lies on the graph of $f^{-1}$. The points $(a, b)$ and $(b, a)$ are symmetric about the line $y = x$: the midpoint $\left(\frac{a + b}{2}, \frac{a + b}{2}\right)$ of the segment between them lies on this line, and the segment itself has the slope $\frac{a - b}{b - a} = -1$ and is therefore perpendicular to it (for $a = b$ the points coincide and lie on the line).</p>
+      <p>4) Let $f$ be increasing, $y_1 &lt; y_2$, $x_i = f^{-1}(y_i)$. If we had $x_1 \ge x_2$, then $y_1 = f(x_1) \ge f(x_2) = y_2$, a contradiction. For a decreasing function the argument is the same.</p>
+      <p>The last claim: if $f(x_1) = f(x_2)$ with $x_1 \ne x_2$, then the required function at the input $f(x_1)$ must return both $x_1$ and $x_2$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="finding the inverse">
+    <p>$f(x) = 4x + 10$, $D(f) = [0, 10]$. We express $x$ from $y = 4x + 10$ and get $f^{-1}(y) = \frac{y - 10}{4}$ on $[10, 50]$. Check: $f^{-1}(38) = 7$, $f(7) = 38$.</p>
+    <p>$g(x) = x^2$ on $\mathbb{R}$ has no inverse: $g(-2) = g(2) = 4$. Restrict the domain to $[0, +\infty)$, and the function becomes increasing, with $g^{-1}(y) = \sqrt y$. The root sign, introduced by agreement, is the inverse of the restricted square.</p>
+  </div>
+
+  <div data-widget="inverse">
+    <p class="figcaption">The uncolored curve is $f$, the orange one is its reflection in $y = x$. Move the level $y_0$ and watch how many solutions the equation $f(x) = y_0$ has. The reflection of $x^2$ is dashed as a reminder that it is not the graph of a function. The option “$x^2,\ x \ge 0$” keeps half of the parabola, and the reflection becomes a graph.</p>
+  </div>
+  <div class="env thm" data-name="inverse of a composition">
+    <p>If $f$ and $g$ are injective and $E(f) \subset D(g)$, then $g \circ f$ is injective and $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$ on $E(g \circ f)$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $g(f(x)) = z$. The number $f(x)$ is determined by $z$ uniquely: $f(x) = g^{-1}(z)$. It in turn uniquely determines $x = f^{-1}(g^{-1}(z))$. Hence different $x$ correspond to different $z$, and the formula for the inverse is obtained.</p>
+    </div>
+  </details>
+  <p>The order is reversed, as with socks and shoes: socks go on first and shoes second, so the shoes come off first. In practice this is how a model’s answer is returned to the original units: if before training the price was turned into its logarithm and then the mean was subtracted, then for a prediction we first add the mean and then take the exponential.</p>
+</section>
+
+<section id="model">
+  <h2>A model is a function with parameters</h2>
+  <p>So far the numbers $4$ and $10$ were known. In practice there are only measurements: four deliveries with the distance $x$ and the time $y$.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$x$, km</th><th>$1$</th><th>$3$</th><th>$5$</th><th>$8$</th></tr></thead>
+    <tbody>
+      <tr><td>$y$, min</td><td>$15$</td><td>$21$</td><td>$31$</td><td>$41$</td></tr>
+      <tr><td>$\hat y = 4x + 10$</td><td>$14$</td><td>$22$</td><td>$30$</td><td>$42$</td></tr>
+      <tr><td>error $\hat y - y$</td><td>$-1$</td><td>$1$</td><td>$-1$</td><td>$1$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env def" data-name="model and parameters">
+    <p>A <strong>model</strong> is a family of functions $f_{w, b}(x) = wx + b$, one for each pair of numbers $w, b$. These numbers are the <strong>parameters</strong>: within one function they are fixed while $x$ varies. The answer of the model is denoted by $\hat y$ (“y hat”), so as not to confuse it with the measured $y$.</p>
+  </div>
+  <p>How good a pair $(w, b)$ is, is measured by a <span class="term">loss function</span>. We take the mean of the squared errors:</p>
+  <div class="eq" id="eq-loss">$$L(w, b) = \frac14 \sum_{i=1}^{4} (w x_i + b - y_i)^2.$$</div>
+  <dl class="legend"><dt>$(x_i, y_i)$</dt><dd>the measurements from the table, known numbers</dd><dt>$w, b$</dt><dd>the inputs of the function $L$: now they vary</dd></dl>
+  <p>Here the roles have switched. In $f_{w,b}(x)$ the input is $x$, while $w$ and $b$ are fixed. In $L(w, b)$ the input is the pair $(w, b)$, while the data are fixed. For $w = 4$, $b = 10$ all errors equal $\pm1$, so $L(4, 10) = 1$. For $w = 5$, $b = 10$ the errors are $0, 4, 4, 9$ and $L(5, 10) = \frac{0 + 16 + 16 + 81}{4} = 28.25$.</p>
+
+  <div data-widget="model">
+    <p class="figcaption">On the left the input is $x$; on the right the input is the pair $(w, b)$, and gray lines join pairs with equal loss. Every point of the right plane corresponds to its own line on the left. Choose the parameters so that the loss becomes less than $1.5$.</p>
+  </div>
+  <p>The smallest loss is given by $w \approx 3.81$ and $b \approx 10.79$: $L \approx 0.77$, slightly better than the “round” $4$ and $10$. Training is the search for this point: the domain of $L$ is the parameter plane, and we descend over it to the minimum. How to do this without trying everything is explained in <a data-lesson="6.1"></a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Reading a composition from left to right">
+    <p>In $(g \circ f)(x) = g(f(x))$ the function $f$ works first. For $f(x) = 2x$, $g(x) = x + 3$ and $x = 1$ the correct answer is $5$; if you start with $g$, you get $8$.</p>
+  </div>
+  <div class="env warn" data-label="Confusing the inverse function with 1/f">
+    <p>$f^{-1}(y)$ is the input at which $f$ gives $y$. For $f(x) = 4x + 10$ the inverse at the input $30$ equals $5$, while $\frac{1}{f(30)} = \frac{1}{130}$. The exponent $-1$ here means “inverse with respect to composition”.</p>
+  </div>
+  <div class="env warn" data-label="“A function cannot give equal answers to different inputs”">
+    <p>It can: $p(10) = p(30) = 0$. What is forbidden is two answers to one input. The requirement “different inputs, different answers” is injectivity, an additional property.</p>
+  </div>
+  <div class="env warn" data-label="Losing the domain when simplifying">
+    <p>$\frac{x^2 - 4}{x - 2} = x + 2$ only for $x \ne 2$. The left function is undefined at the point $2$, the right one equals $4$ there: these are different functions. The notion of a limit rests on exactly this difference (<a data-lesson="2.1"></a>).</p>
+  </div>
+  <div class="env warn" data-label="“Decreases on (−∞, 0) and on (0, +∞), so it decreases”">
+    <p>The function $\frac1x$ decreases on each of the two rays, but it does not decrease on their union: $-1 &lt; 1$, while $f(-1) = -1 &lt; 1 = f(1)$. The definition of monotonicity compares any two points of the set.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="domains">
+    <p>Find the domain: a) $\sqrt{2x + 5}$; b) $\frac{1}{x^2 - 9}$; c) $\frac{\sqrt{4 - x}}{x - 1}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) $2x + 5 \ge 0$, that is, $\left[-\frac52, +\infty\right)$. b) $x^2 \ne 9$: all numbers except $-3$ and $3$. c) We need both $x \le 4$ and $x \ne 1$: $(-\infty, 1) \cup (1, 4]$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="function or not">
+    <p>Which rules define a function, and which of the functions are injective? a) To a person, their year of birth. b) To a year, the person born in that year. c) To a number $x \in \mathbb{R}$, the number $3 - 2x$. d) To an image, the label a trained network gives it (“cat” or “dog”).</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) A function; not injective: many people share a year of birth. b) Not a function: different people were born in the same year. c) A function; injective, since it is decreasing. d) A function: one image, one answer (if the network adds no randomness in its computation). Not injective: there are many images and two labels, so an image cannot be recovered from its label.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="two orders">
+    <p>$f(x) = 2x - 3$, $g(x) = x^2$. Write down $f(g(x))$ and $g(f(x))$. For which $x$ do they coincide?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f(g(x)) = 2x^2 - 3$, $g(f(x)) = (2x - 3)^2 = 4x^2 - 12x + 9$. Set them equal: $2x^2 - 12x + 12 = 0$, that is, $x^2 - 6x + 6 = 0$ and $x = 3 \pm \sqrt3$. At these two points the answers are equal, but the functions are different: at the point $0$ we get $-3$ and $9$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="inverse of a fraction">
+    <p>Find the inverse of $f(x) = \frac{2x + 1}{x - 3}$ and its domain. Check it at $x = 4$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>For $x \ne 3$ the equality $y = \frac{2x + 1}{x - 3}$ is equivalent to $y(x - 3) = 2x + 1$, that is, $x(y - 2) = 3y + 1$. For $y = 2$ this reads $0 = 7$, so there are no solutions. For $y \ne 2$ there is one solution: $x = \frac{3y + 1}{y - 2}$, and it is not equal to $3$ (otherwise $3y + 1 = 3y - 6$). Hence $f$ is injective, $E(f)$ is all numbers except $2$, and $f^{-1}(y) = \frac{3y + 1}{y - 2}$.</p>
+      <p>Check: $f(4) = 9$, $f^{-1}(9) = \frac{28}{7} = 4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="two layers with and without activation">
+    <p>The first layer: $z = 3x - 1$. The second: $\hat y = -2a + 5$. a) Find $\hat y(x)$ if $a = z$. b) Find $\hat y(-1)$, $\hat y(0)$, $\hat y(1)$ if $a = \max(0, z)$, and prove that this function does not coincide with any $wx + b$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) $\hat y = -2(3x - 1) + 5 = -6x + 7$: two layers are replaced by one with $w = -6$, $b = 7$.</p>
+      <p>b) For $x = -1$ and $x = 0$ we have $z = -4$ and $z = -1$, so $a = 0$ and $\hat y = 5$. For $x = 1$: $z = 2$, $a = 2$, $\hat y = 1$. From $-1$ to $0$ the answer changed by $0$, from $0$ to $1$ by $-4$. A linear function has equal increments on equal steps, so this function is not linear.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="which of the two is injective">
+    <p>Let $g \circ f$ be injective and $E(f) \subset D(g)$. Prove that $f$ is injective. Must $g$ be injective?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Let $f(x_1) = f(x_2)$. Apply $g$: $g(f(x_1)) = g(f(x_2))$. The composition is injective, so $x_1 = x_2$.</p>
+      <p>The function $g$ need not be: take $f(x) = x$ on $[0, +\infty)$ and $g(t) = t^2$ on $\mathbb{R}$. The composition $x^2$ on $[0, +\infty)$ is injective, while $g$ is not. It is only important that $g$ does not glue together values from $E(f)$. The conclusion for networks: what the first layer has glued together, the next layers cannot tell apart.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the minimum does not move">
+    <p>Let $L$ be a loss function of the parameter $w$, and let the function $g$ be increasing on $E(L)$. Prove: $L$ attains its smallest value at the point $w^*$ if and only if $g \circ L$ attains its smallest value at this point. Why can we minimize the mean squared error (MSE) instead of its square root (RMSE)?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Let $L(w^*) \le L(w)$ for all $w$. An increasing function preserves a nonstrict inequality: $g(L(w^*)) \le g(L(w))$. Conversely, let $g(L(w^*)) \le g(L(w))$ for all $w$. If there were a $w$ with $L(w) &lt; L(w^*)$, we would have $g(L(w)) &lt; g(L(w^*))$, a contradiction.</p>
+      <p>$\mathrm{RMSE} = \sqrt{\mathrm{MSE}}$, and $\sqrt{t}$ is increasing on $[0, +\infty)$, so the best parameters are the same. The values themselves differ: in our example for $w = 5$, $b = 10$ we have $\mathrm{MSE} = 28.25$ and $\mathrm{RMSE} \approx 5.32$ min. For the same reason the logarithm of a product of probabilities is maximized instead of the product (<a data-lesson="5.4"></a>).</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A function assigns exactly one answer to every input from $D(f)$. The domain is part of the function.</li>
+      <li>$E(f)$ is the set of all answers that are attained. A curve is the graph of a function if any vertical line meets it at most once.</li>
+      <li>For $wx + b$ the increment over a step $h$ is the same everywhere: $wh$.</li>
+      <li>$(g \circ f)(x) = g(f(x))$: the inner $f$ works first, and the order matters. A composition of linear functions is linear.</li>
+      <li>Injective functions have an inverse: $f^{-1}(y) = x \iff f(x) = y$; strict monotonicity is sufficient for this. The graph is reflected in $y = x$.</li>
+      <li>$(g \circ f)^{-1} = f^{-1} \circ g^{-1}$: the order is reversed.</li>
+      <li>The model $\hat y = wx + b$ is a function of $x$ with $w, b$ fixed; the loss $L(w, b)$ is a function of $w, b$ with the data fixed.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Which rule does NOT define a function on the given set?", "options": ["to a number $x \\in \\mathbb{R}$, the number $7$", "to a number $x \\ge 0$, a number $y$ for which $y^2 = x$", "to a number $x \\in \\mathbb{R}$, the number $|x|$", "to an email, the label “spam” or “not spam”"], "answer": 1, "explain": "For $x = 9$ both $3$ and $-3$ fit: two answers. The constant $7$ is a function: exactly one answer to each input, even if it is always the same."},
+  {"q": "$f(x) = x^2 + 1$, $D(f) = [-1, 2]$. What is $E(f)$?", "options": ["$[2, 5]$", "$[0, 5]$", "$[1, +\\infty)$", "$[1, 5]$"], "answer": 3, "explain": "On $[-1, 2]$ the function $x^2$ takes all values from $0$ (at $x = 0$) to $4$. Substituting only the endpoints is not enough: $f(-1) = 2$ is not the smallest value."},
+  {"q": "$f(x) = x - 1$, $g(x) = x^2$. What is $(g \\circ f)(3)$?", "options": ["$4$", "$8$", "$18$", "$6$"], "answer": 0, "explain": "The function $f$ works first: $f(3) = 2$, then $g(2) = 4$. The number $8$ would be $f(g(3))$, and $18$ is the product $g(3) \\cdot f(3)$."},
+  {"q": "$f(x) = 3x + 6$. What is $f^{-1}(12)$?", "options": ["$42$", "$\\frac{1}{42}$", "$2$", "$6$"], "answer": 2, "explain": "We look for the input at which $3x + 6 = 12$: $x = 2$. The number $42 = f(12)$, and $\\frac{1}{42} = \\frac{1}{f(12)}$ is not the inverse function."},
+  {"q": "Every horizontal line meets the graph of $f$ at most once. What follows from this?", "options": ["$f$ is increasing", "$E(f) = \\mathbb{R}$", "$f$ has an inverse function on $E(f)$", "$f$ is a linear function"], "answer": 2, "explain": "This is injectivity, which is equivalent to the existence of an inverse. Monotonicity does not follow: $\\frac1x$ passes the test but is not monotone on its whole domain."},
+  {"q": "A network of ten layers of the form $w_k z + b_k$ without activations is equivalent to", "options": ["one linear function $wx + b$", "a polynomial of degree $10$", "a piecewise linear function with kinks", "any function: there are enough layers"], "answer": 0, "explain": "A composition of two linear functions is linear, and this is applied nine times. The degree does not grow: $x$ is multiplied by numbers, not by itself."},
+  {"q": "How does $f(x) = x^2$ on $[0, +\\infty)$ differ from $g(x) = x^2$ on $\\mathbb{R}$?", "options": ["it does not: the formula is the same", "in the range", "$f$ has no graph", "$f$ is injective, $g$ is not"], "answer": 3, "explain": "The domain is part of the function. Both have the range $[0, +\\infty)$, but $g(-2) = g(2)$, while $f$ gives different answers to different inputs."},
+  {"q": "In the loss function $L(w, b) = \\frac1n \\sum (w x_i + b - y_i)^2$ the variables are", "options": ["$x_i$ and $y_i$", "$w$ and $b$", "$w$, $b$, $x_i$ and $y_i$ together", "only $w$: $b$ is a constant"], "answer": 1, "explain": "The data $x_i, y_i$ have been collected and are fixed; training changes $w$ and $b$. In the model $\\hat y = wx + b$ itself it is the other way round: the input is $x$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

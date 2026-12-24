@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="uz" data-lesson="6.5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.5 Nyuton usuli — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Nyuton usuli mayda detallarigacha: ikkinchi tartibli parabola uchiga qadam, urinmalar bo‘yicha ildizlar, kvadratik funksiya uchun bitta qadam, isbotli kvadratik yaqinlashish, sikllar, uzoqlashish va egarlar, qadamni Armiho bo‘yicha qisqartirish, o‘lchov birliklariga bog‘liq emaslik, gessian narxi, logistik regressiya, ikkinchi tartibli gradiyent busting, Gauss — Nyuton va BFGS usullari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_5/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Gradiyent qayerga borishni aytadi, lekin qancha uzoqqa borishni aytmaydi. Shuning uchun gradiyent tushishda qadam uzunligini tanlashga to‘g‘ri keladi. Yetishmayotgan narsa ikkinchi hosilada: u qiyalik qanchalik tez o‘zgarishini, demak, qayerda nol bo‘lishini ko‘rsatadi.</p>
+  <p>Yaqinlashish tezligi darsida (<a data-lesson="6.3" data-case="prep"></a>) tushish tezligi shartlanganlik soni $\kappa = \frac L\mu$ ga taqalgan edi: sath chiziqlari qanchalik cho‘zilgan bo‘lsa, qadamlar shuncha ko‘p. Nyuton usuli egrilikni to‘liq hisobga oladi va minimum yonida $\kappa$ ga bog‘liq emas. $10^{-2}$ xato bir qadamda taxminan $10^{-4}$ ga, keyingisida $10^{-8}$ ga aylanadi.</p>
+  <p>Buning narxi ham bor: ikkinchi hosilalar matritsasi qimmat turadi, minimumdan uzoqda esa usul noto‘g‘ri tomonga ketishi mumkin. Biz u qachon tezligini isbotlaymiz, qayerda buzilishini ko‘ramiz va uni tuzatamiz. Oxirida Nyuton qadamini logistik regressiya va gradiyent busting ichidan topamiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: parabola uchiga tushish</h2>
+  <div class="env intuition">
+    <p>Siz $20$ m/s tezlikda ketyapsiz va shunday tormoz beryapsizki, har soniyada tezlik $5$ m/s ga kamayadi. Qachon to‘xtaysiz? $20 / 5 = 4$ soniyadan keyin. Javob uchun tezlik ham, uning o‘zgarish tezligi ham kerak bo‘ldi.</p>
+  </div>
+  <p>Bu yerda ham shunday. $f'(x)$ qiyalikni nolga yetkazish kerak. U $f''(x)$ tezlik bilan o‘zgaradi. Bu tezlik o‘zgarmas bo‘lganda, qiyalik $-\frac{f'(x)}{f''(x)}$ siljishdan keyin nol bo‘lardi.</p>
+  <p>O‘sha songa boshqacha qarash. Funksiyani $x$ nuqta yonida qiymati, qiyaligi va egriligi bir xil parabola bilan almashtiramiz va uning uchiga o‘tamiz. Gradiyent tushish ham parabola uchiga boradi, lekin egrilikni hammaga bitta qilib oladi: $\frac1\eta$. Nyuton usuli haqiqiysini o‘lchaydi.</p>
+</section>
+
+<section id="definition">
+  <h2>Nyuton qadami</h2>
+  <p>$f$ funksiyaning ikkinchi hosilalari uzluksiz bo‘lsin. Ikkinchi tartibli Teylor formulasi $x$ nuqta yonida shunday modelni beradi:</p>
+  <div class="eq" id="eq-model">$$f(x + s) \approx m(s) = f(x) + \nabla f(x)^\top s + \frac12\, s^\top \nabla^2 f(x)\, s.$$</div>
+  <p>Bu yerda $\nabla^2 f(x)$ — gessian, qavariqlik darsidagi (<a data-lesson="6.2" data-case="gen"></a>) ikkinchi hosilalar matritsasi. Modelning $s$ bo‘yicha gradiyenti $\nabla f(x) + \nabla^2 f(x)\, s$ ga teng. Gessian musbat aniqlangan bo‘lsa, model kuchli qavariq va uning yagona minimumi shu gradiyent nol bo‘lgan joyda.</p>
+  <div class="env def" data-name="Nyuton usuli">
+    <p>$\nabla^2 f(x_t)$ matritsa teskarilanuvchi bo‘lsin. <strong>Nyuton qadami</strong> (Newton’s step) — chiziqli sistemaning $s_t$ yechimi, <strong>Nyuton usuli</strong> esa har qadamda uni nuqtaga qo‘shadi:</p>
+    <div class="eq" id="eq-newton">$$\nabla^2 f(x_t)\, s_t = -\nabla f(x_t), \qquad x_{t+1} = x_t + s_t.$$</div>
+    <p>Bitta o‘zgaruvchi uchun $x_{t+1} = x_t - \dfrac{f'(x_t)}{f''(x_t)}$.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\nabla f(x_t)$</dt><dd>gradiyent, $n$ ta sondan iborat ustun</dd>
+    <dt>$\nabla^2 f(x_t)$</dt><dd>gessian, $n\times n$ simmetrik matritsa; keyin qisqacha $H_t$</dd>
+    <dt>$s_t$</dt><dd>siljish; formal ravishda $s_t = -H_t^{-1}\nabla f(x_t)$</dd>
+  </dl>
+  <p>Ta’rifda «minimum» so‘zi yo‘q. Usul gradiyent nolga teng nuqtani qidiradi, bu esa maksimum ham, egar ham bo‘lishi mumkin. Bu haqda — buzilishlar bo‘limida.</p>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: bitta qadam</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Gradiyent va gessianni hisoblash</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Gradiyent: $n$ ta son</summary><div class="bone-body"><p>Har bir koordinata bo‘yicha qiyalik. To‘xtashni ham u tekshiradi: kichik bo‘lsa, biz statsionar nuqta yonidamiz.</p></div></details>
+        <details class="bone"><summary>Gessian: $\frac{n(n+1)}{2}$ ta turli son</summary><div class="bone-body"><p>Diagonalda — o‘qlar bo‘ylab egrilik, diagonaldan tashqarida — bir koordinata bo‘yicha qiyalik boshqasi surilganda qanday o‘zgarishi. Matritsa simmetrik, shuning uchun yarmini hisoblamasa ham bo‘ladi.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>$H s = -\nabla f$ sistemani yechish</summary>
+      <div class="bone-body"><p>Teskari matritsa qurilmaydi: sistemani yechish taxminan uch marta arzon va aniqroq. Musbat aniqlangan $H$ uchun Xoleskiy yoyilmasi olinadi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$\eta$ uzunlikni tanlash</summary>
+      <div class="bone-body"><p>Minimum yonida $\eta = 1$: model aniq, to‘g‘ridan to‘g‘ri uning uchiga qadam kerak. Minimumdan uzoqda funksiya yetarlicha kamaymaguncha qadam qisqartiriladi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>To‘xtashni tekshirish</summary>
+      <div class="bone-body"><p>Model $m(0) - m(s) = \frac12\nabla f^\top H^{-1}\nabla f$ kamayishni va’da qiladi. Bu son kerakli aniqlikdan kichik bo‘lganda to‘xtaladi. Bu $f(x) - f^*$ ning bahosi, minimum yonida juda aniq.</p></div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Yetakchi misol: kuryer tezligi</h2>
+  <p>Kuryer buyurtmalari orasidagi vaqt $x e^{-xy}$, $y \ge 0$ zichlik bilan tasvirlanadi: $x$ — u o‘rtacha soatiga nechta buyurtma bajarishi. Kuzatuvlarda o‘rtacha oraliq $1$ soat. Bitta buyurtmaga to‘g‘ri keladigan haqiqatga o‘xshashlikning manfiy logarifmi:</p>
+  <div class="eq" id="eq-rate">$$f(x) = x - \ln x, \quad f'(x) = 1 - \frac1x, \quad f''(x) = \frac{1}{x^2}, \quad x &gt; 0.$$</div>
+  <p>Minimum $x^* = 1$ da: soatiga bitta buyurtma. Nyuton qadami: $x_{t+1} = x_t - \big(1 - \frac{1}{x_t}\big)x_t^2 = 2x_t - x_t^2$. Bundan $1 - x_{t+1} = (1 - x_t)^2$: <strong>xato kvadratga ko‘tariladi</strong>.</p>
+  <div class="env example" data-name="Nyuton gradiyent tushishga qarshi">
+    <p>Boshlanish $x_0 = 0{,}5$. $[0{,}5;\, 1]$ kesmada egrilik $4$ dan katta emas, shuning uchun gradiyent tushishga nazariya aytganidek $\eta = \frac14$ qadam beramiz.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>$t$ qadam</th><th class="num">Nyuton: $x_t$</th><th class="num">xato</th><th class="num">gradiyent: xato</th></tr></thead>
+      <tbody>
+        <tr><td>$0$</td><td class="num">$0{,}5$</td><td class="num">$0{,}5$</td><td class="num">$0{,}5$</td></tr>
+        <tr><td>$1$</td><td class="num">$0{,}75$</td><td class="num">$0{,}25$</td><td class="num">$0{,}25$</td></tr>
+        <tr><td>$2$</td><td class="num">$0{,}9375$</td><td class="num">$0{,}0625$</td><td class="num">$0{,}1667$</td></tr>
+        <tr><td>$3$</td><td class="num">$0{,}99609$</td><td class="num">$0{,}0039$</td><td class="num">$0{,}1167$</td></tr>
+        <tr><td>$4$</td><td class="num">$0{,}99998$</td><td class="num">$1{,}5\cdot 10^{-5}$</td><td class="num">$0{,}0836$</td></tr>
+        <tr><td>$5$</td><td class="num">$1{,}00000$</td><td class="num">$2{,}3\cdot 10^{-10}$</td><td class="num">$0{,}0608$</td></tr>
+      </tbody>
+    </table></div>
+    <p>$10^{-10}$ xatogacha Nyutonga $6$ qadam, gradiyent tushishga $76$ qadam kerak. Birinchi qadamlari bir xil: $x = 0{,}5$ da $\frac{1}{f''} = \frac14$ soni $\eta$ bilan ustma-ust tushdi.</p>
+  </div>
+  <p>O‘sha formula xavfdan ham ogohlantiradi. $|1 - x_0| \ge 1$ bo‘lsa, kvadrat xatoni kamaytirmaydi. $x_0 = 2$ dan $0$ ga tushamiz, u yerda funksiya yo‘q.</p>
+  <div class="env thm" data-name="kvadratik funksiya">
+    <p>$f(x) = \frac12x^\top Ax - b^\top x$ bo‘lsin, $A$ matritsa simmetrik va musbat aniqlangan. U holda Nyuton usuli istalgan nuqtadan minimumga bitta qadamda keladi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\nabla f(x) = Ax - b$, $\nabla^2 f(x) = A$. $A$ ning xos qiymatlari musbat, shuning uchun $A$ teskarilanuvchi, $f$ esa yagona $x^* = A^{-1}b$ minimumli kuchli qavariq funksiya. Istalgan nuqtadan qadam: $x - A^{-1}(Ax - b) = A^{-1}b = x^*$.</p>
+    </div>
+  </details>
+  <p>Gradiyent tushish o‘sha funksiyada $\kappa$ tartibida qadam qo‘yadi. Nyuton usuli funksiya o‘z parabolasiga qanchalik o‘xshasa, shunchalik tez.</p>
+</section>
+
+<section id="roots">
+  <h2>Tenglamalar uchun ham shu: funksiya o‘rniga urinma</h2>
+  <p>Minimumni qidirish — $f'(x) = 0$ tenglamani yechish demak. Usul istalgan $g(x) = 0$ tenglamaga yaraydi: $g$ ni urinma bilan almashtiramiz va u o‘qni qayerda kesishini topamiz. $g(x_t) + g'(x_t)(x - x_t) = 0$ dan shu kelib chiqadi:</p>
+  <div class="eq" id="eq-root">$$x_{t+1} = x_t - \frac{g(x_t)}{g'(x_t)}.$$</div>
+  <p>$g = f'$ da bu yana Nyuton qadami. Hosila grafigiga urinma va funksiya grafigiga parabola bir xil nuqtani beradi.</p>
+  <div class="env example" data-name="kvadrat ildiz">
+    <p>$g(x) = x^2 - a$ uchun qadam $x_{t+1} = \frac12\big(x_t + \frac{a}{x_t}\big)$: son va bo‘linmaning o‘rtachasi. $a = 2$, $x_0 = 1$ uchun $1{,}5$; $1{,}4167$; $1{,}414216$ hosil bo‘ladi; keyingi son $\sqrt2$ dan $1{,}6\cdot 10^{-12}$ ga farq qiladi. Bu qoidani Iskandariyalik Geron tasvirlab ketgan.</p>
+  </div>
+  <div data-widget="nt-tangent">
+    <p class="figcaption">Asosiy egri chiziq — $g$, ko‘k kesmalar — urinmalar, firuza nuqtalar — ildizlar. Boshlanishni sudrash mumkin. $x^2 - 2$ uchun qadam qo‘shing va xatoni kuzating: u tobora tez kamayadi. $(x - 1)^2$ ning ildizi karrali, xato faqat $2$ ga bo‘linadi. $x^3 - 2x + 2$ uchun $x_0 = 0$ boshlanishda urinmalar $0$ va $1$ orasida aylanadi; boshlanishni $-1$ dan chapga suring, usul ildizni topadi.</p>
+  </div>
+</section>
+
+<section id="rate">
+  <h2>Kvadratik yaqinlashish</h2>
+  <p>Misolda xato aniq kvadratga ko‘tarilgan edi. Umumiy holda bu ko‘paytuvchi aniqligida va faqat minimum yonida to‘g‘ri. Buni bitta o‘zgaruvchi uchun ifodalaymiz.</p>
+  <div class="env thm" data-name="kvadratik yaqinlashish">
+    <p>$f'(x^*) = 0$, $r &gt; 0$ bo‘lsin va $I = [x^* - r;\, x^* + r]$ kesmada ikkinchi hosila ikki shartni qanoatlantirsin: $f''(x) \ge m &gt; 0$ va $|f''(x) - f''(y)| \le M|x - y|$, bu yerda $M &gt; 0$. Agar $x_0 \in I$ va $|x_0 - x^*| &lt; \frac{2m}{M}$ bo‘lsa, Nyuton usulining barcha nuqtalari $I$ da yotadi va</p>
+    <div class="eq" id="eq-quad">$$|x_{t+1} - x^*| \le \frac{M}{2m}\,|x_t - x^*|^2.$$</div>
+    <p>Agar $q = \frac{M}{2m}|x_0 - x^*|$ bo‘lsa, $q &lt; 1$ va $|x_t - x^*| \le \frac{2m}{M}\,q^{2^t}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>Bitta qadam.</b> $x \in I$, $e = x - x^*$ bo‘lsin. Nyuton — Leybnits formulasi va $f'(x^*) = 0$ ga ko‘ra</p>
+      <div class="eq nonum">$$f'(x) = f'(x) - f'(x^*) = e\int_0^1 f''(x^* + ue)\,du.$$</div>
+      <p>Yangi xato quyidagiga teng:</p>
+      <div class="eq nonum">$$e - \frac{f'(x)}{f''(x)} = \frac{e}{f''(x)}\int_0^1\big(f''(x) - f''(x^* + ue)\big)\,du.$$</div>
+      <p>$x$ va $x^* + ue$ nuqtalar $I$ da $(1 - u)|e|$ masofada yotadi, shuning uchun integral ostidagi ifoda moduli $M(1 - u)|e|$ dan, integral esa $\frac{M|e|}{2}$ dan katta emas. $f''(x) \ge m$ bilan $\frac{M}{2m}e^2$ hosil bo‘ladi.</p>
+      <p><b>Barcha qadamlar.</b> $a_t = \frac{M}{2m}|x_t - x^*|$ deb belgilaymiz. <a class="eq-ref" href="#eq-quad"></a> tengsizlik $\frac{M}{2m}$ ga ko‘paytirilgach $a_{t+1} \le a_t^2$ ga aylanadi. $a_0 = q &lt; 1$ bo‘lgani uchun $a_1 \le q^2 &lt; q$: xato kamaydi, nuqta $I$ da qoldi va mulohazani takrorlash mumkin. Induksiyaga ko‘ra $a_t \le q^{2^t}$.</p>
+    </div>
+  </details>
+  <p>Bu teoremada uch narsa muhim.</p>
+  <ul>
+    <li><strong>Minimumga yaqin boshlanish.</strong> $|x_0 - x^*| &lt; \frac{2m}{M}$ shartini tashlab bo‘lmaydi: quyida usul usiz uzoqlashadigan misollar bor.</li>
+    <li><strong>$f''(x^*) &gt; 0$.</strong> $f(x) = x^4$ uchun minimumda ikkinchi hosila nol va xato bir qadamda faqat $\frac23$ ga ko‘payadi (3-masala).</li>
+    <li><strong>Raqamlar ikki barobar ortadi.</strong> Ko‘paytuvchi $1$ atrofida bo‘lsa, $k$ ta to‘g‘ri raqam $2k$ ga aylanadi. Chiziqli yaqinlashishda har qadamda bir xil sondagi raqam qo‘shiladi.</li>
+  </ul>
+  <p>$n$ ta o‘zgaruvchi uchun teorema va isbot o‘sha: $m$ — $x^*$ atrofidagi sharda gessian xos qiymatlarining quyi chegarasi, $|f''(x) - f''(y)|$ o‘rnida esa $\|\nabla^2 f(x) - \nabla^2 f(y)\|$ norma, ya’ni vektorning shu matritsa bilan eng katta cho‘zilishi turadi.</p>
+</section>
+
+<section id="breaks">
+  <h2>Usul qayerda buziladi</h2>
+  <p>Barcha buzilishlarning tabiati bitta: parabola funksiyaga faqat urinish nuqtasi yonida o‘xshaydi, uning uchiga qadam esa uzun bo‘lishi mumkin.</p>
+  <h3>Qavariq funksiyada sikl va uzoqlashish</h3>
+  <p>$f(x) = \ln\operatorname{ch}x$ ni, silliqlangan modulni olamiz. Uning uchun $f'(x) = \operatorname{th}x$, $f''(x) = \frac{1}{\operatorname{ch}^2x} &gt; 0$: funksiya qavariq va silliq, minimumi nolda. Nyuton qadami:</p>
+  <div class="eq" id="eq-ch">$$x_{t+1} = x_t - \operatorname{sh}x_t\operatorname{ch}x_t = x_t - \tfrac12\operatorname{sh}2x_t.$$</div>
+  <p>$x_0 = 1$ dan $-0{,}8134$; $0{,}4094$; $-0{,}0473$; $0{,}00007$ hosil bo‘ladi. $x_0 = 1{,}2$ dan esa $-1{,}533$; $3{,}820$; $-516{,}6$. Chegara $x_c \approx 1{,}0887$: undan usul $x_c$ va $-x_c$ orasida sakraydi (6-masala). Noldan uzoqda grafik deyarli to‘g‘ri, egrilik kichik va unga bo‘lish ulkan qadam beradi. Logistik yo‘qotishning chetlari ham shunday.</p>
+  <h3>Maksimum va egar</h3>
+  <p>$\frac{x^4}{4} - \frac{x^2}{2}$ funksiyaning minimumlari $\pm1$ da, maksimumi nolda. Qadam $x_{t+1} = \frac{2x_t^3}{3x_t^2 - 1}$. $x_0 = 0{,}4$ dan $-0{,}2462$; $0{,}0365$; $-0{,}0001$ hosil bo‘ladi: usul maksimumga yaqinlashdi. U yerda $f'' &lt; 0$, parabola teskari, uning uchi eng yuqori nuqta.</p>
+  <p>Ko‘p o‘zgaruvchida egarlarda ham shu hol yuz beradi. $f(x, y) = x^2 - y^2$ uchun usul istalgan nuqtadan $(0;\, 0)$ egarga bitta qadamda keladi. Gradiyent tushish deyarli istalgan boshlanishdan undan uzoqlashardi.</p>
+  <div data-widget="nt-model">
+    <p class="figcaption">Asosiy egri chiziq — funksiya, ko‘k — joriy nuqtadagi ikkinchi tartibli parabola, bo‘sh doiracha — uning uchi. Boshlanishni suring va qadam qo‘shing. $\ln\operatorname{ch}x$ uchun $x_0 = 1$ va $x_0 = 1{,}2$ ni solishtiring, keyin «Qadamni Armiho bo‘yicha qisqartirish» ni yoqing: uzoqlashish yo‘qoladi. $\frac{x^4}{4} - \frac{x^2}{2}$ uchun $x_0 = 0{,}4$ ni qo‘ying: parabola teskari, bu yerda qisqartirish qutqarmaydi. $x - \ln x$ uchun $2$ dan o‘ngdagi boshlanish aniqlanish sohasidan chiqarib yuboradi.</p>
+  </div>
+</section>
+
+<section id="damping">
+  <h2>Tuzatish: qadamni qisqartirish va gessianga qo‘shimcha</h2>
+  <p>$H$ musbat aniqlangan va $\nabla f(x) \ne 0$ bo‘lsa, Nyuton yo‘nalishi kamayish yo‘nalishidir. Haqiqatan, $\nabla f = -Hs$, shuning uchun</p>
+  <div class="eq" id="eq-desc">$$\nabla f(x)^\top s = -s^\top Hs &lt; 0.$$</div>
+  <p>Demak, $s$ bo‘ylab qisqa qadam funksiyani kamaytiradi. <span class="term">Qadami qisqartiriladigan Nyuton usuli</span> (damped Newton) Armiho sharti bajarilmaguncha $\eta = 1, \beta, \beta^2, \ldots$ ni sinaydi, xuddi yaqinlashish tezligi darsidagidek (<a data-lesson="6.3" data-case="prep"></a>), faqat yo‘nalish boshqa:</p>
+  <div class="eq" id="eq-armijo">$$f(x + \eta s) \le f(x) + c\,\eta\,\nabla f(x)^\top s, \qquad 0 &lt; c &lt; \tfrac12, \quad 0 &lt; \beta &lt; 1.$$</div>
+  <div class="env thm" data-name="istalgan nuqtadan yaqinlashish">
+    <p>$f$ ikki marta uzluksiz differensiallanuvchi, $L$-silliq va $\mu$-kuchli qavariq bo‘lsin. U holda qadami qisqartiriladigan Nyuton usuli istalgan $x_0$ nuqtadan minimumga yaqinlashadi, bunda</p>
+    <div class="eq" id="eq-damped">$$f(x_{t+1}) - f^* \le \Big(1 - \frac{2c\beta}{\kappa^2}\Big)\big(f(x_t) - f^*\big), \qquad \kappa = \frac L\mu.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\delta^2 = s^\top Hs = -\nabla f(x)^\top s$ deb belgilaymiz. $H$ ning xos qiymatlari $\mu$ va $L$ orasida yotadi, shuning uchun $\delta^2 \ge \mu\|s\|^2$.</p>
+      <p><b>Qaysi qadam qabul qilinadi.</b> 6.3-darsdagi tushish lemmasiga ko‘ra $f(x + \eta s) \le f(x) - \eta\delta^2 + \frac{L\eta^2}{2}\|s\|^2 \le f(x) - \eta\delta^2\big(1 - \frac{L\eta}{2\mu}\big)$. $\eta \le \frac{\mu}{L}$ da qavs $\frac12 &gt; c$ dan kichik emas va <a class="eq-ref" href="#eq-armijo"></a> shart bajariladi. Demak, yo $1$ qadam qabul qilingan, yo oldingi $\frac\eta\beta$ sinov $\frac\mu L$ dan katta bo‘lgan. Ikkala holda $\eta \ge \frac{\beta\mu}{L} = \frac\beta\kappa$.</p>
+      <p><b>Qancha kamaydi.</b> Armiho shartiga ko‘ra $f(x_{t+1}) \le f(x_t) - c\eta\delta^2$. So‘ng $\delta^2 = \nabla f^\top H^{-1}\nabla f \ge \frac1L\|\nabla f\|^2$, chunki $H^{-1}$ ning xos qiymatlari $\frac1L$ dan kichik emas. Polyak — Loyasevich tengsizligiga ko‘ra $\|\nabla f\|^2 \ge 2\mu(f(x_t) - f^*)$. Birgalikda: kamayish $c\cdot\frac\beta\kappa\cdot\frac1L\cdot2\mu\big(f(x_t) - f^*\big) = \frac{2c\beta}{\kappa^2}\big(f(x_t) - f^*\big)$ dan kichik emas.</p>
+      <p>Ko‘paytuvchi $[0;\, 1)$ da yotadi, shuning uchun $f(x_t) \to f^*$, kuchli qavariqlikdan esa $\|x_t - x^*\|^2 \le \frac2\mu(f(x_t) - f^*) \to 0$.</p>
+    </div>
+  </details>
+  <p>Baho pessimistik: unga qaraganda usul gradiyent tushishdan yomonroq ko‘rinadi. U faqat minimum atrofiga yetib kelishni kafolatlaydi. Gessian qo‘shimcha ravishda Lipshits shartini qanoatlantirsa, $c &lt; \frac12$ da biror qadamdan boshlab Armiho sharti doim $\eta = 1$ ni qabul qiladi va kvadratik yaqinlashish boshlanadi. Bu faktni isbotlamaymiz; isboti Boyd va Vandenberge kitobida bor («Convex Optimization», § 9.5.3).</p>
+  <p>Gessian musbat aniqlanmagan bo‘lsa, qisqartirishdan foyda yo‘q: yo‘nalish yuqoriga olib borishi mumkin. U holda $H$ o‘rniga $H + \tau I$ olinadi, $\tau$ eng manfiy xos qiymat modulidan katta. Katta $\tau$ da qadam $-\frac1\tau\nabla f$ ga, ya’ni gradiyent qadamiga, kichigida Nyuton qadamiga yaqin. Levenberg — Markvardt usuli va ishonch sohasi usullari (trust region) shunday qurilgan.</p>
+</section>
+
+<section id="units">
+  <h2>O‘lchov birliklariga bog‘liq emaslik</h2>
+  <p>Kvartira maydonini kvadrat santimetrda o‘lchaylik. Bu belgi oldidagi vazn $10\,000$ marta kichrayadi, u bo‘yicha gradiyent esa $10\,000$ marta kattalashadi. Gradiyent tushish bunday ma’lumotlarda uzoq vaqt qotib qoladi. Nyuton usuli almashtirishni sezmaydi.</p>
+  <div class="env thm" data-name="affin invariantlik">
+    <p>$\varphi(u) = f(Au + b)$ bo‘lsin, $A$ matritsa teskarilanuvchi va $x_0 = Au_0 + b$. Agar $f$ uchun Nyuton usuli $x_0$ dan $x_t$ nuqtalarni bersa, $\varphi$ uchun $u_0$ dan $x_t = Au_t + b$ bo‘ladigan $u_t$ nuqtalarni beradi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Zanjir qoidasiga ko‘ra $\nabla\varphi(u) = A^\top\nabla f(x)$ va $\nabla^2\varphi(u) = A^\top\nabla^2 f(x)A$, bu yerda $x = Au + b$. Teskarilanuvchi matritsalar ko‘paytmasi teskarilanuvchi va $\varphi$ uchun qadam quyidagiga teng:</p>
+      <div class="eq nonum">$$-\big(A^\top HA\big)^{-1}A^\top\nabla f = -A^{-1}H^{-1}(A^\top)^{-1}A^\top\nabla f = A^{-1}s,$$</div>
+      <p>bu yerda $s = -H^{-1}\nabla f$ — $f$ uchun qadam. Yangi nuqta: $A(u + A^{-1}s) + b = x + s$. Keyin — induksiya bo‘yicha.</p>
+    </div>
+  </details>
+  <p>Qadam qisqartirilganda ham invariantlik saqlanadi: <a class="eq-ref" href="#eq-armijo"></a> shartga faqat funksiya qiymatlari va $\nabla f^\top s$ soni kiradi, ular yangi o‘zgaruvchilarda ham o‘sha. Gradiyent tushishning avvalgi o‘zgaruvchilardagi qadami $-\eta AA^\top\nabla f$: u $A$ ga bog‘liq. Shuning uchun gradiyent tushishdan oldin belgilar normallashtiriladi.</p>
+  <div data-widget="nt-scale">
+    <p class="figcaption">$f(x, y) = e^{x + sy - 0{,}1} + e^{x - sy - 0{,}1} + e^{-x - 0{,}1}$ funksiya; almashtirgich $s$ ni, ya’ni $y$ birligi necha marta yirikligini belgilaydi. Rasm avvalgi birliklarda chizilgan, shuning uchun sath chiziqlari joyida turadi. Ko‘k yo‘l — Nyuton, to‘q sariq — gradiyent tushish, ikkalasi ham qadamni qisqartiradi, $f - f^* \le 10^{-6}$ gacha. $s$ ni o‘zgartiring: ko‘k yo‘l siljimaydi, to‘q sarig‘i u yoqdan bu yoqqa tashlana boshlaydi. Boshlanishni sudrash mumkin.</p>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>Bu qancha turadi</h2>
+  <p>Gessian $n^2$ ta sonni saqlaydi, sistemani Xoleskiy yoyilmasi bilan yechish esa taxminan $\frac{n^3}{3}$ ta ko‘paytirish va qo‘shish talab qiladi. $8$ baytli sonlar va soniyasiga $10^{11}$ ta shunday amal bajaradigan kompyuter uchun hisoblaymiz.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$n$ parametr</th><th class="num">$H$ uchun xotira</th><th class="num">sistemani bir marta yechish</th></tr></thead>
+    <tbody>
+      <tr><td>$100$</td><td class="num">$80$ KB</td><td class="num">$3$ mks</td></tr>
+      <tr><td>$10^4$</td><td class="num">$800$ MB</td><td class="num">$3{,}3$ s</td></tr>
+      <tr><td>$10^6$</td><td class="num">$8$ TB</td><td class="num">$39$ sutka</td></tr>
+    </tbody>
+  </table></div>
+  <p>Qo‘llanish sohasi shundan: bir necha ming parametrgacha Nyuton usuli ko‘pincha eng yaxshi tanlov, neyron tarmoqlar uchun esa sof holda imkonsiz. Ikkinchi sabab ham bor. To‘plamcha bo‘yicha gessian shovqin bilan baholanadi, matritsani teskarilash esa bu shovqinni kuchaytiradi. Shuning uchun stoxastik tushish darsida (<a data-lesson="6.4" data-case="prep"></a>) biz gradiyentlar bilan kifoyalangan edik.</p>
+  <h3>Arzonroq egrilik</h3>
+  <ul>
+    <li><strong>Gauss — Nyuton usuli.</strong> $f(x) = \frac12\sum_i r_i(x)^2$ uchun gessian $J^\top J + \sum_i r_i\nabla^2 r_i$ ga teng, bu yerda $J$ — $\frac{\partial r_i}{\partial x_j}$ hosilalar matritsasi. Ikkinchi qo‘shiluvchi tashlab yuboriladi: yaxshi modelda $r_i$ qoldiqlar kichik. Faqat birinchi hosilalar kerak, $J^\top J$ ning esa hech qachon manfiy xos qiymati bo‘lmaydi.</li>
+    <li><strong>BFGS.</strong> $B \approx H$ matritsa tushish davomida gradiyentlar ayirmalaridan quriladi. $B_{t+1}(x_{t+1} - x_t) = \nabla f(x_{t+1}) - \nabla f(x_t)$ talab qilinadi; bitta o‘zgaruvchi uchun bu $f'' \approx \frac{\Delta f'}{\Delta x}$, ya’ni kesuvchilar usuli. Qadam $n^2$ tartibidagi amal turadi. L-BFGS varianti matritsa o‘rniga oxirgi $10$–$20$ juft ayirmani saqlaydi.</li>
+    <li><strong>Diagonal.</strong> $H$ dan faqat diagonal qoldirilsa, qadam har bir koordinata egriligiga alohida bo‘linadi. Adam dagi bo‘lish shaklan o‘xshash, lekin u yerda ikkinchi hosila emas, gradiyentning o‘rtacha kvadratidan ildiz turadi.</li>
+  </ul>
+</section>
+
+<section id="logreg">
+  <h2>Logistik regressiya: ichida Nyuton</h2>
+  <p>$X$ — belgilar matritsasi, $y_i \in \{0, 1\}$, $p_i = \sigma\big((Xw)_i\big)$ bo‘lsin. Logistik yo‘qotishlar yig‘indisi uchun</p>
+  <div class="eq" id="eq-logreg">$$\begin{gathered} \nabla f(w) = X^\top(p - y), \qquad \nabla^2 f(w) = X^\top DX, \\[2pt] D = \operatorname{diag}\big(p_i(1 - p_i)\big). \end{gathered}$$</div>
+  <p>Barcha $p_i(1 - p_i) &gt; 0$, shuning uchun $X$ ustunlari chiziqli erkli bo‘lishi bilan gessian musbat aniqlangan. Uni Nyuton qadamiga qo‘yamiz va $(X^\top DX)^{-1}$ ni qavsdan chiqaramiz:</p>
+  <div class="eq" id="eq-irls">$$w_{t+1} = (X^\top DX)^{-1}X^\top Dz, \qquad z = Xw_t + D^{-1}(y - p).$$</div>
+  <p>Bu vaznlari $p_i(1 - p_i)$, javoblari $z$ bo‘lgan vaznli eng kichik kvadratlar masalasining yechimi. Har qadamda vaznlar yangi, nomi shundan: <span class="term">vaznlari qayta hisoblanadigan eng kichik kvadratlar</span> (IRLS, iteratively reweighted least squares). Statistik paketlar logistik regressiyani shunday o‘qitadi.</p>
+  <div class="env example" data-name="to‘rttadan uchta xarid">
+    <p>Bitta $w$ siljishdan iborat model: to‘rt tashrif buyuruvchidan uchtasi xarid qildi. $f'(w) = 4\sigma(w) - 3$, $f''(w) = 4\sigma(w)(1 - \sigma(w))$. Minimum $\sigma(w) = 0{,}75$ bo‘lgan joyda, ya’ni $w^* = \ln 3 = 1{,}098612$.</p>
+    <p>$w_0 = 0$ dan: $f' = -1$, $f'' = 1$, $w_1 = 1$. Keyin $w_2 = 1{,}0963$, $w_3 = 1{,}098611$. Uch qadamda verguldan keyin beshta to‘g‘ri raqam.</p>
+  </div>
+  <div class="env warn" data-label="Ajraladigan sinflar">
+    <p>Sinflarni gipertekislik bilan xatosiz ajratish mumkin bo‘lsa, minimum yo‘q: vaznlar cheksizlikka o‘sgan sari yo‘qotish kamayadi. Gessian bunda nolga intiladi va sistema maxsus bo‘lib qoladi. $\frac\lambda2\|w\|^2$ jarima yordam beradi: u gessianga $\lambda I$ ni qo‘shadi.</p>
+  </div>
+</section>
+
+<section id="boosting">
+  <h2>Ikkinchi tartibli gradiyent busting</h2>
+  <p>XGBoost va LightGBM daraxtlarni shu g‘oya bilan quradi. $i$ obyekt uchun yo‘qotishning joriy bashorat bo‘yicha hosilalari ma’lum bo‘lsin: birinchisi $g_i$ va ikkinchisi $h_i$. Yangi daraxt bargdagi barcha obyektlarga bitta $w$ sonni qo‘shadi. $\frac\lambda2w^2$ jarimali ikkinchi tartibli model barg uchun shuni beradi:</p>
+  <div class="eq" id="eq-leaf">$$\begin{gathered} Gw + \frac12(H + \lambda)w^2, \qquad G = \sum g_i, \quad H = \sum h_i, \\[2pt] w^* = -\frac{G}{H + \lambda}. \end{gathered}$$</div>
+  <p>$\lambda = 0$ da bu barg obyektlarining umumiy siljishi uchun aynan Nyuton qadami. Eng kichik qiymatida model $-\frac{G^2}{2(H + \lambda)}$ ga teng va daraxt bo‘linishlari shu son bo‘yicha solishtiriladi.</p>
+  <div class="env example" data-name="to‘rt obyektli barg">
+    <p>O‘sha to‘rt tashrif buyuruvchi, joriy bashorat $0$, ya’ni $p = 0{,}5$. $g_i = p - y_i$: uch marta $-0{,}5$ va bir marta $0{,}5$, $G = -1$. $h_i = p(1 - p) = 0{,}25$, $H = 1$. Jarimasiz $w = 1$, yuqoridagi birinchi qadam kabi. $\lambda = 1$ da $w = 0{,}5$ hosil bo‘ladi: jarima qadamni ikki marta qisqartirdi.</p>
+  </div>
+  <p>XGBoost dagi min_child_weight parametrining ma’nosi shundan: u $H$ ni quyidan cheklaydi. Model allaqachon ishonch hosil qilgan bargda $h_i = p_i(1 - p_i)$ kichik va undagi $-\frac GH$ qadam ishonchsiz bo‘lardi.</p>
+</section>
+
+<section id="code">
+  <h2>Kodda</h2>
+  <p>Logistik regressiya, $1000$ obyekt, ikki belgi, ikkinchisi birinchisidan $30$ marta yirik.</p>
+  <pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 1000
+X = np.c_[np.ones(n), rng.normal(size=(n, 2)) * [1, 30]]
+p_true = 1 / (1 + np.exp(-X @ [0.5, 2, -0.05]))
+y = (rng.random(n) &lt; p_true).astype(float)
+f = lambda w: np.mean(np.logaddexp(0, X @ w) - y * (X @ w))
+
+def newton(w, tol=1e-10):
+    while True:
+        p = 1 / (1 + np.exp(-X @ w))
+        g = X.T @ (p - y) / n
+        H = (X.T * (p * (1 - p))) @ X / n
+        s = -np.linalg.solve(H, g)          # teskari matritsa emas, sistema
+        if -g @ s / 2 &lt; tol:                # va’da qilingan kamayish
+            return w
+        eta = 1.0
+        while f(w + eta * s) &gt; f(w) + 0.25 * eta * (g @ s):
+            eta /= 2
+        w = w + eta * s
+        print(f"{eta:g}  {f(w):.8f}")
+
+w = newton(np.zeros(3))
+# 1  0.45059577
+# 1  0.41719140
+# 1  0.41346359
+# 1  0.41339058
+# 1  0.41339054
+print(np.round(w, 3))                       # [ 0.507  1.894 -0.045]</code></pre>
+  <p>Besh qadam, biror marta ham qisqartirishga to‘g‘ri kelmadi. $\frac1L$ qadamli gradiyent tushishga o‘sha ma’lumotlarda bu qiymatga $10^{-8}$ gacha yaqinlashish uchun $27\,967$ qadam kerak. Farqning deyarli hammasi ikkinchi belgi masshtabi tufayli.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Nyuton usuli minimumni qidiradi»">
+    <p>U $\nabla f = 0$ bo‘lgan nuqtani qidiradi. Gessian musbat aniqlanganini tekshiring: masalan, boshqa matritsa uchun Xoleskiy yoyilmasi qurilmaydi.</p>
+  </div>
+  <div class="env warn" data-label="Uzoq nuqtadan to‘liq qadam">
+    <p>Kvadratik yaqinlashish faqat minimum yaqinida isbotlangan. Hatto qavariqlik ham qutqarmaydi: masalan, $x_0 = 1{,}2$ dan $\ln\operatorname{ch}x$. Qadamni qisqartirmasdan usul ishonchsiz.</p>
+  </div>
+  <div class="env warn" data-label="Matritsani teskarilash">
+    <p>$H^{-1}\nabla f$ yozuvi — sistema yechimining belgisi. Kodda inv emas, solve yozing: tezroq va aniqroq.</p>
+  </div>
+  <div class="env warn" data-label="Kvadratik funksiya bilan kvadratik yaqinlashishni adashtirish">
+    <p>Kvadratik funksiyaga bitta qadam yetadi. Kvadratik yaqinlashish esa umumiy ko‘rinishdagi funksiyalar uchun $|e_{t+1}| \le C|e_t|^2$. Xato har safar o‘zgarmas songa bo‘linmaydi, kvadratga ko‘tariladi.</p>
+  </div>
+  <div class="env warn" data-label="Qadamlarni sanab, narxini unutish">
+    <p>$n = 10^4$ da Nyutonning besh qadami minglab gradiyent qadamlaridan qimmatga tushishi mumkin. Qadamlar sonini emas, vaqtni solishtiring.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="kub ildiz">
+    <p>$x^3 = 10$ tenglama uchun Nyuton qadamini yozing va $x_0 = 2$ dan ikki qadam qo‘ying. $\sqrt[3]{10} = 2{,}154435$ bilan solishtiring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$g(x) = x^3 - 10$, $g'(x) = 3x^2$, $x_{t+1} = x_t - \frac{x_t^3 - 10}{3x_t^2} = \frac13\Big(2x_t + \frac{10}{x_t^2}\Big)$.</p>
+      <p>$x_1 = \frac13(4 + 2{,}5) = 2{,}1667$, $x_2 = \frac13\Big(4{,}3333 + \frac{10}{4{,}6944}\Big) = 2{,}154504$. Xatolar: $0{,}154$; $0{,}0122$; $0{,}00007$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="bitta qadamda ikki o‘zgaruvchi">
+    <p>$f(x, y) = x^2 + xy + 2y^2 - 4x - 2y$. $(0;\, 0)$ dan Nyuton qadamini qo‘ying. Nega javob aniq minimum?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\nabla f = (2x + y - 4;\; x + 4y - 2)$, nolda bu $(-4;\, -2)$. Gessian $H = \begin{pmatrix}2 &amp; 1\\ 1 &amp; 4\end{pmatrix}$. $2s_1 + s_2 = 4$, $s_1 + 4s_2 = 2$ sistema $s = (2;\, 0)$ ni beradi. Yangi nuqta $(2;\, 0)$, undagi gradiyent nol.</p>
+      <p>Funksiya kvadratik, $\det H = 7 &gt; 0$ va izi $6 &gt; 0$, shuning uchun ikkala xos qiymat musbat va 1-teoremaga ko‘ra bitta qadam yetadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="yassi minimum">
+    <p>$f(x) = x^4$ uchun Nyuton qadamini toping. U qanday tezlikda yaqinlashadi? 2-teoremaning qaysi sharti buzilgan? Qadam $3$ ga ko‘paytirilsa, nima bo‘ladi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$x_{t+1} = x_t - \frac{4x_t^3}{12x_t^2} = \frac23x_t$. Yaqinlashish chiziqli, ko‘paytuvchisi $\frac23$: har bir to‘g‘ri raqamga deyarli $6$ qadam ketadi, chunki $\big(\frac23\big)^{5{,}7} \approx 0{,}1$.</p>
+      <p>$f''(0) = 0$, shuning uchun minimum yonida $f'' \ge m$ bo‘ladigan $m &gt; 0$ yo‘q. $3$ ko‘paytuvchi bilan $x_t - 3\cdot\frac{x_t}{3} = 0$: minimum bitta qadamda. Lekin buning uchun minimum shunday yassi ekanini oldindan bilish kerak.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="busting bargi">
+    <p>Yo‘qotish $\frac12(\hat y - y)^2$. Bargda uchta obyekt, $y - \hat y$ qoldiqlar $3$, $-1$, $4$ ga teng. $\lambda = 0$ va $\lambda = 1$ da barg vaznini toping. Qoldiqlari shunday obyektlar $100$ marta ko‘p bo‘lsa, jarima nimani o‘zgartiradi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$g_i = \hat y_i - y_i$, $h_i = 1$. $G = -6$, $H = 3$. $\lambda = 0$ da vazn $2$ ga, ya’ni o‘rtacha qoldiqqa teng. $\lambda = 1$ da vazn $\frac64 = 1{,}5$.</p>
+      <p>$300$ obyekt uchun $G = -600$, $H = 300$: $\frac{600}{301} \approx 1{,}993$. Jarima deyarli sezilmaydi: u ma’lumoti kam barglarni tiyib turadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="o‘ta ishonchli boshlanish">
+    <p>To‘rttadan uchta xarid, $f'(w) = 4\sigma(w) - 3$, $f''(w) = 4\sigma(w)(1 - \sigma(w))$. $w_0 = 4$ dan Nyuton qadamini qo‘ying (bu yerda $\sigma(4) \approx 0{,}98201$). Keyingi qadamda nima bo‘ladi va buni qanday tuzatish mumkin?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$w_1 = 4 - \frac{0{,}98201 - 0{,}75}{0{,}98201\cdot0{,}01799} \approx 4 - 13{,}14 = -9{,}14$. Nuqta $1{,}0986$ minimumdan o‘tib ketdi va avvalgidan uzoqroqqa tushdi.</p>
+      <p>U yerda $\sigma \approx 0{,}00011$, egrilik yana $160$ marta kichik va keyingi qadam $w \approx 6950$ ga olib boradi. Kompyuter $\sigma = 1$ ni va nolga bo‘lishni oladi. Davolari: $w = 0$ dan boshlash, qadamni Armiho bo‘yicha qisqartirish, egrilikni $\lambda$ dan pastga tushirmaydigan $\frac\lambda2w^2$ jarima.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="yaqinlashish chegarasi">
+    <p>$f(x) = \ln\operatorname{ch}x$ uchun isbotlang: $\operatorname{sh}2x_c = 4x_c$ bo‘ladigan yagona $x_c &gt; 0$ mavjud. $|x_0| &lt; x_c$ da Nyuton usuli nolga yaqinlashadi, $|x_0| = x_c$ da siklga tushadi, $|x_0| &gt; x_c$ da uzoqlashadi. Ko‘rsatma: $\frac{\operatorname{sh}u}{u}$ funksiya $u &gt; 0$ da o‘sadi.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\frac{\operatorname{sh}u}{u} = 1 + \frac{u^2}{3!} + \frac{u^4}{5!} + \ldots$ uzluksiz, $1$ dan $\infty$ gacha o‘sadi va shuning uchun aniq bir marta $2$ ga teng. $u = 2x$ da bu aynan $\operatorname{sh}2x_c = 4x_c$ sharti; son jihatdan $x_c \approx 1{,}0887$.</p>
+      <p>$N(x) = x - \frac12\operatorname{sh}2x$ akslantirish toq, $x &gt; 0$ yetarli. $\operatorname{sh}2x &gt; 2x$ bo‘lgani uchun $N(x) &lt; 0$ va $|N(x)| = \frac12\operatorname{sh}2x - x$. $x$ bilan solishtiramiz: $|N(x)| &lt; x$ tengsizlik $\operatorname{sh}2x &lt; 4x$ ga, ya’ni $x &lt; x_c$ ga teng kuchli. $x = x_c$ da $N(x_c) = -x_c$ va $N(-x_c) = x_c$: sikl.</p>
+      <p>Agar $0 &lt; |x_0| &lt; x_c$ bo‘lsa, $|x_t|$ sonlar kamayadi va $\ell \in [0;\, x_c)$ limitga ega. Uzluksizlikka ko‘ra $|N(\ell)| = \ell$, bu oraliqda esa bunday faqat $\ell = 0$ da bo‘ladi. Agar $|x_0| &gt; x_c$ bo‘lsa, $|x_t|$ sonlar o‘sadi. Chekli $\ell &gt; x_c$ limit yana $|N(\ell)| = \ell$ ni berardi, bu mumkin emas, shuning uchun $|x_t| \to \infty$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="yaqin boshlanishsiz yaqinlashish">
+    <p>$f$ butun to‘g‘ri chiziqda uch marta differensiallanuvchi, $f'' &gt; 0$, $f''' \ge 0$ va $f'(x^*) = 0$ bo‘lsin. Nyuton usuli istalgan nuqtadan $x^*$ ga yaqinlashishini isbotlang. Bundan $\sqrt a$ ni hisoblash istalgan $x_0 &gt; 0$ dan yaqinlashishi qanday kelib chiqadi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$f'$ funksiya qavariq, chunki uning ikkinchi hosilasi $f''' \ge 0$. Demak, $f'$ grafigi urinmadan past emas: $0 = f'(x^*) \ge f'(x_t) + f''(x_t)(x^* - x_t)$. $f''(x_t) &gt; 0$ ga bo‘lamiz: $x^* \le x_t - \frac{f'(x_t)}{f''(x_t)} = x_{t+1}$. Birinchi qadamdan keyinoq nuqta $x^*$ dan chapda emas.</p>
+      <p>Keyin, $x_t \ge x^*$ da $f'(x_t) \ge 0$ va $x_{t+1} \le x_t$. Ketma-ketlik kamayadi va quyidan $x^*$ bilan chegaralangan, shuning uchun $\ell$ limitga ega. Qadam formulasida limitga o‘tamiz: $\ell = \ell - \frac{f'(\ell)}{f''(\ell)}$, bundan $f'(\ell) = 0$. $f'$ hosila qat’iy o‘sadi, demak, $\ell = x^*$.</p>
+      <p>Ildiz uchun $f'$ vazifasini $x &gt; 0$ dagi $g(x) = x^2 - a$ bajaradi: $g' = 2x &gt; 0$, $g'' = 2 \ge 0$. Nuqtalar musbat qolsa, mulohaza o‘tadi, bu esa shunday: $x_1 \ge \sqrt a &gt; 0$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Nyuton qadami — ikkinchi tartibli parabola uchiga o‘tish: $\nabla^2 f(x_t)\,s_t = -\nabla f(x_t)$, $x_{t+1} = x_t + s_t$. $g(x) = 0$ tenglama uchun bu urinmaning ildizi.</li>
+      <li>Musbat aniqlangan matritsali kvadratik funksiyaga bitta qadam yetadi. Umuman, $f'' &gt; 0$ bo‘lgan minimum yonida xato kvadratga ko‘tariladi: $|e_{t+1}| \le \frac{M}{2m}|e_t|^2$.</li>
+      <li>Minimumdan uzoqda to‘liq qadam siklga tushishi, uzoqlashishi, maksimum yoki egarga ketishi mumkin. Qadamni Armiho bo‘yicha qisqartirish va $H + \tau I$ qo‘shimchasi yordam beradi.</li>
+      <li>Usul parametrlarning o‘lchov birliklariga bog‘liq emas, gradiyent tushish bog‘liq.</li>
+      <li>Qadam narxi — $n^2$ xotira va $\frac{n^3}{3}$ tartibidagi amal. Katta $n$ uchun taqribiy usullar olinadi: Gauss — Nyuton, L-BFGS, diagonal.</li>
+      <li>IRLS orqali logistik regressiya va bustingdagi $-\frac{G}{H + \lambda}$ barg vazni — Nyuton qadamlari.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$x = 5$ nuqtada $f'(5) = 6$, $f''(5) = 2$ ma’lum. Nyuton qadami qayerga olib boradi?", "options": ["$x = 8$ ga", "$x = -7$ ga", "$x = 2$ ga", "$x = -1$ ga"], "answer": 2, "explain": "$5 - \\frac62 = 2$. Ikkinchi hosilaga ko‘paytirilsa $-7$, ishorada adashilsa $8$ chiqadi."},
+  {"q": "Minimum yonida Nyuton usulining xatosi $10^{-3}$, ko‘paytuvchi $\\frac{M}{2m} \\approx 1$. Ikki qadamdan keyin u qanday bo‘ladi?", "options": ["$10^{-12}$ tartibida", "$10^{-9}$ tartibida", "$10^{-6}$ tartibida", "$2{,}5\\cdot 10^{-4}$ tartibida"], "answer": 0, "explain": "Bir qadamda xato kvadratga ko‘tariladi: $10^{-3} \\to 10^{-6} \\to 10^{-12}$."},
+  {"q": "Nyuton usuli $x$ nuqtaga yaqinlashdi. Nimani tasdiqlash mumkin?", "options": ["bu global minimum", "bu lokal minimum", "funksiya qavariq", "$\\nabla f(x) = 0$, qolganini tekshirish kerak"], "answer": 3, "explain": "Usul $\\nabla f = 0$ tenglamani yechadi. $\\frac{x^4}{4} - \\frac{x^2}{2}$ funksiya $x_0 = 0{,}4$ dan uni maksimumga olib boradi."},
+  {"q": "Belgi metrdan millimetrga o‘tkazildi. Berilgan yo‘qotishgacha qadamlar sonida nima o‘zgaradi?", "options": ["ikkala usulda ham o‘sadi", "Nyutonda o‘zgarmaydi, gradiyent tushishda o‘zgaradi", "gradiyent tushishda o‘zgarmaydi, Nyutonda o‘zgaradi", "hech birida o‘zgarmaydi"], "answer": 1, "explain": "Nyuton usuli o‘zgaruvchilarni teskarilanuvchi chiziqli almashtirishga invariant. Gradiyent tushishda belgi masshtabi shartlanganlik sonini o‘zgartiradi."},
+  {"q": "Funksiya qavariq va silliq. Bu to‘liq qadamli Nyuton usuli yaqinlashishini kafolatlaydimi?", "options": ["ha, istalgan nuqtadan", "ha, minimum yagona bo‘lsa", "yo‘q: masalan, $x_0 = 1{,}2$ dan $\\ln\\operatorname{ch}x$", "yo‘q, u qavariq funksiyalarda umuman yaqinlashmaydi"], "answer": 2, "explain": "$\\ln\\operatorname{ch}x$ ning chetlarida egrilik kichik va qadamlar o‘sadi. Minimum yonida yaqinlashish bor, uzoqdan esa qisqartirish kerak."},
+  {"q": "Busting bargida $G = -6$, $H = 2$, $\\lambda = 1$. Barg vazni nechaga teng?", "options": ["$2$", "$3$", "$-2$", "$-3$"], "answer": 0, "explain": "$-\\frac{G}{H + \\lambda} = \\frac{6}{3} = 2$. Jarima unutilsa, $3$ chiqadi."},
+  {"q": "Nega neyron tarmoqlar sof Nyuton usuli bilan o‘qitilmaydi?", "options": ["ularning yo‘qotishida ikkinchi hosila yo‘q", "gessian xotiraga sig‘maydi, sistemani yechish esa $n^3$ tartibida turadi", "usul qavariq funksiya talab qiladi va boshqalari uchun aniqlanmagan", "u minimum yonida gradiyent tushishdan sekinroq yaqinlashadi"], "answer": 1, "explain": "$n = 10^6$ da gessian $8$ TB egallardi. Qavariq emaslik ham xalaqit beradi, lekin uni $H + \\tau I$ qo‘shimchasi davolaydi, narxni esa yo‘q."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

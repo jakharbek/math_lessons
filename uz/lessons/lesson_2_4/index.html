@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="uz" data-lesson="2.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.4 Zanjir qoidasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Zanjir qoidasi mayda detallarigacha: murakkab funksiya hosilasi nolga bo‘lmaydigan qat’iy isbot bilan, uzun zanjirlar, bir necha yo‘l bo‘yicha to‘liq hosila hamda kichik graf va sigmoidali neyronda teskari o‘tish.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_2_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+<p class="lead">Neyron tarmoq — funksiya ichidagi funksiya ichidagi funksiya. Uni o‘qitish uchun eng oxirdagi yo‘qotish eng boshdagi vaznga qanday javob berishini bilish kerak. Bu savolga bitta qoida javob beradi va u qisqa: zanjir bo‘ylab hosilalar ko‘paytiriladi.</p>
+<p><a data-lesson="2.3"></a> darsida yig‘indi, ko‘paytma va bo‘linmani differensiallashni o‘rgandik. Bitta amal qoldi — ichma-ich qo‘yish: $\sin(x^2)$, $e^{-3x}$, $\sigma(wx + b)$. Hali ko‘p marta uchraydigan eng sodda holdan boshlaymiz. Model $\hat y = 3w - 1$, yo‘qotish $L = \hat y^2$, ya’ni</p>
+<div class="eq" id="eq-run">$$L(w) = (3w - 1)^2.$$</div>
+<p>Bu yerda eski qoidalar yetadi: qavsni ochamiz, $L = 9w^2 - 6w + 1$, va $L' = 18w - 6 = 6(3w - 1)$. $w = 1$ da bu $12$. Lekin $(3w - 1)^{100}$ yoki $\sigma(3w - 1)$ uchun qavs ochish yordam bermaydi. Ichma-ichlik bilan bevosita ishlaydigan usul kerak, $12$ javobi esa uning birinchi sinovi bo‘ladi.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: qadam bo‘g‘inlardan o‘tadi</h2>
+<p>Ichki qismga nom beramiz: $u = 3w - 1$. Unda $L = u^2$, va bitta murakkab funksiya o‘rniga ikkita oddiy funksiyadan iborat zanjir hosil bo‘ladi:</p>
+<div class="eq nonum">$$w \;\longrightarrow\; u = 3w - 1 \;\longrightarrow\; L = u^2.$$</div>
+<p>$w$ ni kichik qadamga siljitamiz. Birinchi bo‘g‘in uni uch marta, ikkinchisi yana $2u$ marta kattalashtiradi. Umumiy kattalashtirish — kattalashtirishlar ko‘paytmasi.</p>
+<div class="env intuition">
+<p>Uchta tishli g‘ildirak: birinchisi ikkinchisini o‘zidan $3$ marta tez aylantiradi, ikkinchisi uchinchisini o‘zidan $4$ marta tez. Uchinchisi birinchisidan $12$ marta tez aylanadi: tezliklar qo‘shilmadi, ko‘paytirildi.</p>
+</div>
+<p>Sonlarda tekshiramiz. $w = 1$ da $u = 2$ va $L = 4$. $w$ ni $h$ ga siljitib, $\Delta u$ va $\Delta L$ orttirmalarni kuzatamiz:</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$h$</th><th class="num">$\Delta u$</th><th class="num">$\Delta L$</th><th class="num">$\Delta u / h$</th><th class="num">$\Delta L / \Delta u$</th><th class="num">$\Delta L / h$</th></tr></thead>
+<tbody>
+<tr><td>$0{,}1$</td><td class="num">$0{,}3$</td><td class="num">$1{,}29$</td><td class="num">$3$</td><td class="num">$4{,}3$</td><td class="num">$12{,}9$</td></tr>
+<tr><td>$0{,}01$</td><td class="num">$0{,}03$</td><td class="num">$0{,}1209$</td><td class="num">$3$</td><td class="num">$4{,}03$</td><td class="num">$12{,}09$</td></tr>
+<tr><td>$0{,}001$</td><td class="num">$0{,}003$</td><td class="num">$0{,}012009$</td><td class="num">$3$</td><td class="num">$4{,}003$</td><td class="num">$12{,}009$</td></tr>
+<tr class="hl"><td>$h \to 0$</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$3$</td><td class="num">$4$</td><td class="num">$12$</td></tr>
+</tbody>
+</table>
+</div>
+<p>$\Delta L / \Delta u$ nisbat ikkinchi bo‘g‘in hosilasi $2u$ ning $u = 2$ nuqtadagi qiymatiga, ya’ni $4$ ga intiladi. $3 \cdot 4 = 12$ — o‘sha javobning o‘zi.</p>
+<div data-widget="relay">
+<p class="figcaption">Uchta sonlar o‘qi: kirish $x$, oraliq kattalik $u = g(x)$ va chiqish $y = f(u)$. Ko‘k kesma — $h$ qadam, to‘q sariq — u birinchi bo‘g‘indan keyin nimaga aylangani, firuza — ikkinchisidan keyin. Nuqta va qadamni suring: ikki bo‘g‘inning cho‘zishlari ko‘paytiriladi. $\sin(x^2)$ funksiyada birinchi bo‘g‘in qadamni deyarli nolgacha siqadigan nuqtani toping.</p>
+</div>
+</section>
+
+<section id="theorem">
+  <h2>Qoida va uning isboti</h2>
+<div class="env def" data-name="murakkab funksiya">
+<p>$g$ va $f$ funksiyalarning <strong>murakkab funksiyasi</strong> (kompozitsiyasi, composite function) deb $y(x) = f(g(x))$ funksiyaga aytiladi: avval $u = g(x)$, keyin $f(u)$ hisoblanadi. $g$ ichki, $f$ tashqi funksiya deyiladi.</p>
+</div>
+<div class="env thm" data-name="zanjir qoidasi">
+<p>$g$ funksiya $x_0$ nuqtada, $f$ esa $u_0 = g(x_0)$ nuqtada differensiallanuvchi bo‘lsin. Unda $f(g(x))$ murakkab funksiya $x_0$ nuqtada differensiallanuvchi va</p>
+<div class="eq" id="eq-chain">$$\big(f(g(x))\big)'\Big|_{x = x_0} = f'(g(x_0)) \cdot g'(x_0).$$</div>
+<p>Leybnits belgilashida: $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dx}$.</p>
+</div>
+<p>Leybnits belgilashi «isbot»ni taklif qiladi: $du$ qisqaradi. Orttirmalar uchun $\frac{\Delta y}{h} = \frac{\Delta y}{\Delta u} \cdot \frac{\Delta u}{h}$ tenglik o‘z-o‘zidan so‘raladi. Lekin istalgancha kichik $h \ne 0$ da $\Delta u$ nolga teng bo‘lib qolishi mumkin. O‘zgarmas $g$ shunday tutadi, nozikroq misollar ham bor: $g(x) = x^2 \sin\frac1x$, $g(0) = 0$ funksiyaning noldagi orttirmasi barcha $h = \frac{1}{\pi n}$ da nolga aylanadi, holbuki $g$ differensiallanuvchi. Bunday $\Delta u$ ga bo‘lib bo‘lmaydi. Isbot bu joyni aylanib o‘tadi.</p>
+<details class="proof">
+<summary>Isbot</summary>
+<div class="proof-body">
+<p>$\frac{\Delta y}{\Delta u}$ nisbatni $\Delta u = 0$ da ham aniqlangan funksiya bilan almashtiramiz:</p>
+<div class="eq nonum">$$\varphi(u) = \begin{cases} \dfrac{f(u) - f(u_0)}{u - u_0}, &amp; u \ne u_0, \\[2mm] f'(u_0), &amp; u = u_0. \end{cases}$$</div>
+<p>$\varphi$ funksiya $u_0$ nuqtada uzluksiz: $u \to u_0$ da kasrning limiti hosila ta’rifiga ko‘ra $f'(u_0)$ ga teng, bu esa $\varphi(u_0)$ ning o‘zi. Bundan tashqari, $f$ ning aniqlanish sohasidagi <em>barcha</em> $u$ uchun</p>
+<div class="eq nonum">$$f(u) - f(u_0) = \varphi(u)\,(u - u_0).$$</div>
+<p>$u \ne u_0$ da bu $\varphi$ ning ta’rifi, $u = u_0$ da esa ikkala tomon ham nolga teng. Endi $u - u_0$ ga bo‘lish kerak emas. $u = g(x_0 + h)$ ni qo‘yib, $h \ne 0$ ga bo‘lamiz:</p>
+<div class="eq nonum">$$\frac{f(g(x_0 + h)) - f(g(x_0))}{h} = \varphi\big(g(x_0 + h)\big) \cdot \frac{g(x_0 + h) - g(x_0)}{h}.$$</div>
+<p>$h \to 0$ da ikkinchi ko‘paytuvchi $g'(x_0)$ ga intiladi. $g$ funksiya differensiallanuvchi, demak, $x_0$ da uzluksiz (<a data-lesson="2.2"></a>) va $g(x_0 + h) \to u_0$; $\varphi$ ning uzluksizligiga ko‘ra birinchi ko‘paytuvchi $\varphi(u_0) = f'(u_0)$ ga intiladi. Ko‘paytmaning limiti $f'(u_0)\,g'(x_0)$ ga teng.</p>
+</div>
+</details>
+<p><a class="eq-ref" href="#eq-chain"></a> formulada eng muhimi — nuqta. Tashqi hosila $g(x_0)$ nuqtada, ichkisi $x_0$ nuqtada olinadi. Har bir bo‘g‘in faqat o‘zining kirish sonini biladi.</p>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha</h2>
+<p>$y = e^{-x^2/2}$ ni differensiallaymiz — ko‘paytuvchini hisobga olmaganda bu <a data-lesson="5.3"></a> darsidagi normal taqsimot zichligi.</p>
+<div class="bones">
+<details class="bone">
+<summary>Qaysi amal oxirgi</summary>
+<div class="bone-body">
+<p>$x = 1$ sonini qo‘yamiz: avval $1^2$, keyin $-\frac12$, keyin eksponenta. Oxirgisi — eksponenta, u tashqi funksiya: $f(u) = e^u$, $u = -\frac{x^2}{2}$.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Har bir bo‘g‘inning o‘z kirishi bo‘yicha hosilasi</summary>
+<div class="bone-body">
+<p>$\frac{dy}{du} = e^u$ va $\frac{du}{dx} = -x$. Hozircha har bir bo‘g‘in — jadvalning alohida qatori.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Ko‘paytirish</summary>
+<div class="bone-body">
+<p>$\frac{dy}{dx} = e^u \cdot (-x)$.</p>
+</div>
+</details>
+<details class="bone">
+<summary>$u$ o‘rniga $x$ ni qaytarish</summary>
+<div class="bone-body">
+<p>$\frac{dy}{dx} = -x\,e^{-x^2/2}$. $u$ harfi bizniki edi; javobda u qolmasligi kerak.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Tekshirish</summary>
+<div class="bone-body">
+<p>$x = 1$ da formula $-e^{-1/2} \approx -0{,}6065$ ni beradi. Ishora mantiqli: noldan o‘ngda «qo‘ng‘iroq» pasayadi. Nolda hosila $0$ — cho‘qqi.</p>
+</div>
+</details>
+</div>
+</section>
+
+<section id="table">
+  <h2>Jadvalning yangi qatorlari</h2>
+<p>Zanjir qoidasi <a data-lesson="2.3"></a> darsidan keyin qolgan bo‘shliqlarni darhol to‘ldiradi.</p>
+<div class="env thm" data-name="ko‘rsatkichli va darajali funksiyalar">
+<p>$a &gt; 0$ va istalgan $x$ uchun, shuningdek $x &gt; 0$ va istalgan haqiqiy $\alpha$ uchun</p>
+<div class="eq" id="eq-pow">$$(a^x)' = a^x \ln a, \qquad (x^\alpha)' = \alpha\,x^{\alpha - 1}.$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+<div class="proof-body">
+<p>Ikkala funksiyani eksponenta orqali yozamiz: $a^x = e^{x \ln a}$ va $x^\alpha = e^{\alpha \ln x}$. Birinchisida ichki bo‘g‘in $u = x \ln a$ ning hosilasi $\ln a$, ikkinchisida $u = \alpha \ln x$ ning hosilasi $\frac{\alpha}{x}$. Zanjir qoidasiga ko‘ra</p>
+<div class="eq nonum">$$\begin{aligned} (a^x)' &amp;= e^{x \ln a} \cdot \ln a = a^x \ln a, \\ (x^\alpha)' &amp;= e^{\alpha \ln x} \cdot \frac{\alpha}{x} = x^\alpha \cdot \frac{\alpha}{x} = \alpha\,x^{\alpha - 1}. \end{aligned}$$</div>
+</div>
+</details>
+<div class="env example" data-name="sigmoida va softplus">
+<p><strong>Sigmoida.</strong> $\sigma(x) = (1 + e^{-x})^{-1}$: tashqarida $u^{-1}$, ichida $u = 1 + e^{-x}$, uning ichida yana bitta ichma-ichlik bor — $e^{-x}$, hosilasi $-e^{-x}$. Natijada</p>
+<div class="eq nonum">$$\sigma'(x) = -\frac{1}{(1 + e^{-x})^2} \cdot (-e^{-x}) = \frac{1}{1 + e^{-x}} \cdot \frac{e^{-x}}{1 + e^{-x}} = \sigma(x)\,\big(1 - \sigma(x)\big).$$</div>
+<p>Bu 2.3-darsda bo‘linma qoidasi bilan olingan javobning o‘zi: turli yo‘llar bitta hosilaga olib kelishi shart.</p>
+<p><strong>Softplus.</strong> $s(x) = \ln(1 + e^x)$ — ReLU ning silliqlangan ko‘rinishi. Tashqarida logarifm, ichkarida $1 + e^x$:</p>
+<div class="eq" id="eq-soft">$$s'(x) = \frac{1}{1 + e^x} \cdot e^x = \sigma(x).$$</div>
+</div>
+<p>Yana bir tayyor formula: $g(x) &gt; 0$ da $(\ln g(x))' = \frac{g'(x)}{g(x)}$. Bu <span class="term">logarifmik hosila</span> (logarithmic derivative) — qiymatning o‘ziga nisbatan o‘sish tezligi.</p>
+</section>
+
+<section id="long">
+  <h2>Uzun zanjirlar</h2>
+<p>Bo‘g‘inlar ikkitadan ko‘p bo‘lsa, qoida bir necha marta qo‘llanadi.</p>
+<div class="env thm" data-name="$n$ bo‘g‘inli zanjir">
+<p>$u_0 = x$, $k = 1, \dots, n$ uchun $u_k = f_k(u_{k-1})$ bo‘lsin va har bir $f_k$ to‘g‘ri hisoblashda olingan $u_{k-1}$ nuqtada differensiallanuvchi bo‘lsin. Unda</p>
+<div class="eq" id="eq-long">$$\frac{du_n}{dx} = f_n'(u_{n-1}) \cdot f_{n-1}'(u_{n-2}) \cdots f_1'(u_0).$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+<div class="proof-body">
+<p>$n$ bo‘yicha induksiya. $n = 1$ da tasdiq ravshan. U $n - 1$ bo‘g‘in uchun to‘g‘ri bo‘lsin: $u_{n-1}$ funksiya $x$ bo‘yicha differensiallanuvchi, hosilasi esa dastlabki $n - 1$ ko‘paytuvchining ko‘paytmasi. $u_n = f_n(u_{n-1}(x))$ murakkab funksiya, <a class="eq-ref" href="#eq-chain"></a> ga ko‘ra uning hosilasi $f_n'(u_{n-1}) \cdot \frac{du_{n-1}}{dx}$ ga teng. Bu esa $n$ uchun formulaning o‘zi.</p>
+</div>
+</details>
+<div class="env example" data-name="sigmoidali neyron">
+<p>Neyron $x$ kirishni oladi, $z = wx + b$ ni, keyin $a = \sigma(z)$ ni hisoblaydi. Javob $y$ bo‘lishi kerak, yo‘qotish $L = \frac12(a - y)^2$. $x = 2$, $y = 1$, $w = 0{,}6$, $b = -0{,}2$ ni olamiz. $L$ ning $w$ vaznga qanday bog‘liqligi qiziqtiradi; qolgan sonlar qotirilgan.</p>
+<p><strong>To‘g‘ri o‘tish</strong> (forward pass) — qiymatlarni chapdan o‘ngga hisoblaymiz: $z = 0{,}6 \cdot 2 - 0{,}2 = 1$, $a = \sigma(1) \approx 0{,}7311$, $L = \frac12 \cdot (-0{,}2689)^2 \approx 0{,}0362$.</p>
+<p><strong>Mahalliy hosilalar</strong> — har bir bo‘g‘inning o‘z kirishi bo‘yicha:</p>
+<div class="eq nonum">$$\frac{dL}{da} = a - y \approx -0{,}2689, \quad \frac{da}{dz} = a(1 - a) \approx 0{,}1966, \quad \frac{\partial z}{\partial w} = x = 2.$$</div>
+<p><strong>Ko‘paytma:</strong></p>
+<div class="eq" id="eq-neuron">$$\frac{\partial L}{\partial w} = (a - y) \cdot a(1 - a) \cdot x \approx -0{,}2689 \cdot 0{,}1966 \cdot 2 \approx -0{,}1058.$$</div>
+<p>Siljish uchun faqat oxirgi bo‘g‘in farq qiladi, $\frac{\partial z}{\partial b} = 1$, shuning uchun $\frac{\partial L}{\partial b} \approx -0{,}0529$. Ikkala hosila manfiy: yo‘qotishni kamaytirish uchun $w$ va $b$ ni oshirish kerak. $\eta = 1$ o‘rganish tezligi bilan bir tushish qadami $w \approx 0{,}7058$, $b \approx -0{,}1471$ ni beradi va yo‘qotish $0{,}0362$ dan $0{,}0242$ gacha kamayadi.</p>
+</div>
+<p><a class="eq-ref" href="#eq-neuron"></a> formulada $d$ o‘rniga $\partial$ belgisi bejiz emas: $z$ ning bir necha o‘zgaruvchisi bor — $w$, $b$, $x$. Endi shuni ko‘rib chiqamiz.</p>
+</section>
+
+<section id="paths">
+  <h2>Bir necha yo‘l: hissalar qo‘shiladi</h2>
+<div class="env def" data-name="xususiy hosila">
+<p>$F(w, b)$ ikki o‘zgaruvchili funksiya bo‘lsin. Uning $(w_0; b_0)$ nuqtada $w$ bo‘yicha <strong>xususiy hosilasi</strong> (partial derivative) deb $w \mapsto F(w, b_0)$ bir o‘zgaruvchili funksiyaning $w_0$ nuqtadagi oddiy hosilasiga aytiladi: ikkinchi o‘zgaruvchini qotirdik. Belgilash: $\frac{\partial F}{\partial w}$. $\frac{\partial F}{\partial b}$ ham xuddi shunday ta’riflanadi.</p>
+</div>
+<p>Xususiy hosilalar haqida batafsil — <a data-lesson="2.5"></a> da; bu yerda «qolgan harflar — sonlar» qoidasi yetadi. $F(w, b) = (3w + b - 2)^2$ yo‘qotish uchun $\frac{\partial F}{\partial w} = 2(3w + b - 2) \cdot 3$ va $\frac{\partial F}{\partial b} = 2(3w + b - 2) \cdot 1$.</p>
+<p>Endi $w$ va $b$ ning o‘zi o‘qitish vaqti $t$ bilan o‘zgarsin. Unda $t$ yo‘qotishga birdaniga ikki yo‘l bilan ta’sir qiladi: $w$ orqali va $b$ orqali.</p>
+<div class="env thm" data-name="to‘liq hosila">
+<p>$w(t)$ va $b(t)$ funksiyalar $t_0$ nuqtada differensiallanuvchi, $F(w, b)$ esa $(w(t_0); b(t_0))$ nuqta atrofida xususiy hosilalarga ega bo‘lib, ular shu nuqtaning o‘zida uzluksiz bo‘lsin. Unda $F(w(t), b(t))$ funksiya $t_0$ da differensiallanuvchi va</p>
+<div class="eq" id="eq-total">$$\frac{dF}{dt} = \frac{\partial F}{\partial w} \cdot \frac{dw}{dt} + \frac{\partial F}{\partial b} \cdot \frac{db}{dt}.$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+<div class="proof-body">
+<p>$w_0 = w(t_0)$, $b_0 = b(t_0)$ deb, $t$ bo‘yicha $h$ qadamdagi orttirmalarni $\Delta w$, $\Delta b$ bilan belgilaymiz. Eski nuqtadan yangisiga to‘g‘ri to‘rtburchakning ikki tomoni bo‘ylab o‘tamiz: avval $b$ ni, keyin $w$ ni o‘zgartiramiz.</p>
+<div class="eq nonum">$$\begin{aligned} \Delta F &amp;= \big[F(w_0 + \Delta w,\, b_0 + \Delta b) - F(w_0,\, b_0 + \Delta b)\big] \\ &amp;\quad + \big[F(w_0,\, b_0 + \Delta b) - F(w_0,\, b_0)\big]. \end{aligned}$$</div>
+<p>Har bir qavsda faqat bitta o‘zgaruvchi o‘zgaradi va <a data-lesson="2.3"></a> darsidagi Lagranj teoremasi ishlaydi: $w_0$ va $w_0 + \Delta w$ orasida $\xi$, $b_0$ va $b_0 + \Delta b$ orasida $\zeta$ topiladiki,</p>
+<div class="eq nonum">$$\Delta F = \frac{\partial F}{\partial w}(\xi,\, b_0 + \Delta b)\,\Delta w + \frac{\partial F}{\partial b}(w_0,\, \zeta)\,\Delta b.$$</div>
+<p>$\Delta w = 0$ yoki $\Delta b = 0$ bo‘lsa, tegishli qavs nolga teng va tenglik $\xi = w_0$ yoki $\zeta = b_0$ da to‘g‘ri. $h$ ga bo‘lamiz. $h \to 0$ da orttirmalar nolga intiladi (differensiallanuvchi funksiyalar uzluksiz), $(\xi; b_0 + \Delta b)$ va $(w_0; \zeta)$ nuqtalar $(w_0; b_0)$ ga intiladi va xususiy hosilalarning uzluksizligiga ko‘ra koeffitsientlar ularning $(w_0; b_0)$ dagi qiymatlariga intiladi. $\frac{\Delta w}{h} \to w'(t_0)$ va $\frac{\Delta b}{h} \to b'(t_0)$. <a class="eq-ref" href="#eq-total"></a> hosil bo‘ladi.</p>
+</div>
+</details>
+<p>$n$ ta oraliq o‘zgaruvchi uchun mulohaza o‘sha: $n$ ta qirra bo‘ylab yurib, $n$ ta qo‘shiluvchi olamiz.</p>
+<div class="env example" data-name="trayektoriya bo‘ylab yo‘qotish">
+<p>$F = (3w + b - 2)^2$, $w(t) = t^2$, $b(t) = 1 - t$ bo‘lsin. $t = 1$ da: $w = 1$, $b = 0$, $3w + b - 2 = 1$. Xususiy hosilalar $6$ va $2$, tezliklar $w' = 2t = 2$, $b' = -1$:</p>
+<div class="eq nonum">$$\frac{dF}{dt} = 6 \cdot 2 + 2 \cdot (-1) = 10.$$</div>
+<p>O‘rniga qo‘yib tekshiramiz: $F = (3t^2 - t - 1)^2$, oddiy zanjir qoidasiga ko‘ra $F' = 2(3t^2 - t - 1)(6t - 1) = 2 \cdot 1 \cdot 5 = 10$.</p>
+</div>
+<div data-widget="paths">
+<p class="figcaption">Yuqorida — vaznlar tekisligi: kulrang chiziqlar — $F = (3w + b - 2)^2$ yo‘qotish teng bo‘lgan chiziqlar, punktir — $F = 0$ bo‘lgan tub, matn rangidagi egri chiziq — $(t^2; 1 - t)$ yo‘l. Ko‘k va to‘q sariq kesmalar — $w'$ va $b'$ tezliklar. Pastda — yo‘l bo‘ylab yo‘qotish va $dF/dt$ qiyalikli urinma. Nuqtani suring va $t \approx 0{,}17$ da to‘xtang: ikki hissa bir-birini yo‘q qiladi, yo‘l teng yo‘qotish chizig‘i bo‘ylab ketadi.</p>
+</div>
+<p>Bitta o‘zgaruvchi hech qanday vaqtsiz ham ikki yo‘ldan borishi mumkin. Ko‘paytma qoidasi — <a class="eq-ref" href="#eq-total"></a> ning xususiy holi: $F(u, v) = uv$ da $\frac{\partial F}{\partial u} = v$, $\frac{\partial F}{\partial v} = u$ va $(uv)' = v\,u' + u\,v'$. $x^x$ funksiyada esa $x$ harfi ham asosda, ham ko‘rsatkichda turadi. $p = q = x &gt; 0$ da $F(p, q) = p^q$ uchun <a class="eq-ref" href="#eq-pow"></a> dagi ikki hissani qo‘shamiz:</p>
+<div class="eq nonum">$$(x^x)' = \underbrace{x \cdot x^{x-1}}_{\text{asos orqali}} + \underbrace{x^x \ln x}_{\text{ko‘rsatkich orqali}} = x^x\,(1 + \ln x).$$</div>
+<p><strong>Yo‘l bo‘ylab ko‘paytiramiz, turli yo‘llar bo‘yicha qo‘shamiz.</strong> Zanjir qoidasida bundan boshqa narsa yo‘q.</p>
+</section>
+
+<section id="backward">
+  <h2>Kichik grafda teskari o‘tish</h2>
+<p>Yo‘qotishni hisoblashni graf ko‘rinishida yozamiz: tugun — kattalik, strelka — «...da ishlatiladi». Katta vazn uchun jarimali (L2-regulyarizatsiya) $\hat y = wx$ modelni olamiz:</p>
+<div class="eq" id="eq-ridge">$$L = \tfrac12(wx - y)^2 + \lambda w^2, \qquad x = 2,\quad y = 3,\quad \lambda = 0{,}5,\quad w = 1.$$</div>
+<p>Vazn $L$ ga ikki marta kiradi, ya’ni $w$ dan $L$ ga ikki yo‘l boradi. Harf ustidagi chiziqcha yakuniy natijaning shu kattalik bo‘yicha hosilasini bildiradi: $\bar p = \frac{\partial L}{\partial p}$. Oxiridan boshiga boramiz; har bir kattalik uni ishlatganlarning hammasidan hissa yig‘adi.</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>Kattalik</th><th>To‘g‘ri o‘tish</th><th>Teskari o‘tish</th></tr></thead>
+<tbody>
+<tr><td>$L = A + R$</td><td>$0{,}5 + 0{,}5 = 1$</td><td>$\bar L = 1$</td></tr>
+<tr><td>$R = \lambda s$</td><td>$0{,}5 \cdot 1 = 0{,}5$</td><td>$\bar R = \bar L \cdot 1 = 1$</td></tr>
+<tr><td>$A = \frac12(p - y)^2$</td><td>$\frac12 \cdot (-1)^2 = 0{,}5$</td><td>$\bar A = \bar L \cdot 1 = 1$</td></tr>
+<tr><td>$s = w^2$</td><td>$1^2 = 1$</td><td>$\bar s = \bar R \cdot \lambda = 0{,}5$</td></tr>
+<tr><td>$p = wx$</td><td>$1 \cdot 2 = 2$</td><td>$\bar p = \bar A \cdot (p - y) = -1$</td></tr>
+<tr class="hl"><td>$w$</td><td>$1$</td><td>$\bar w = \bar p \cdot x + \bar s \cdot 2w = -2 + 1 = -1$</td></tr>
+</tbody>
+</table>
+</div>
+<p>Oxirgi qatorda qoidaning ikkala qismi bor: har bir yo‘l bo‘ylab ko‘paytma, ayri nuqtasida yig‘indi. Formula bilan tekshirish: $L'(w) = (wx - y)x + 2\lambda w = -2 + 1 = -1$. Xato vaznni yuqoriga, jarima pastga tortadi; hozircha xato kuchliroq.</p>
+<div data-widget="backward">
+<p class="figcaption">To‘g‘ri o‘tish qiymatlarni to‘ldiradi, keyin hosilalar $L$ dan kirishlarga qarab orqaga yuradi. Strelkalarda — mahalliy hosilalar, qiymat ostida — $\partial L/\partial$ tugun. Qadamlarni varaqlang va vaznni o‘zgartiring. «Jarimali» misolda $w$ dan ikkita strelka chiqadi va $\bar w$ ikki hissadan yig‘iladi; «neyron» — yuqoridagi misoldagi zanjir.</p>
+</div>
+<p>Bitta teskari o‘tishda barcha kirishlar bo‘yicha hosilalar birdaniga olindi va har bir bo‘g‘in bittagina ko‘paytirish bajardi. Xatoni teskari tarqatish (backpropagation) millionlab vaznlar uchun aynan shuni takrorlaydi; to‘liq hikoya — <a data-lesson="8.1"></a> da, zanjir qoidasining matritsali ko‘rinishi — <a data-lesson="8.2"></a> da. Ikki qatlamli tarmoqdagi barcha «nima nima bo‘yicha» juftliklari <a href="../../articles/what-by-what/index.html">«Nimani nima bo‘yicha differensiallash»</a> maqolasida ko‘rib chiqilgan.</p>
+</section>
+
+<section id="ml">
+  <h2>Koddagi neyron va so‘nish</h2>
+<p>Neyronning to‘g‘ri va teskari o‘tishi bir necha qatorni egallaydi. Oxirgi qator hosilani ayirmali nisbat bilan solishtiradi — kutubxona mualliflari ham bu tekshiruvni tashlab ketmaydi.</p>
+<pre><code class="language-python">import numpy as np
+
+def loss(w, b, x=2.0, y=1.0):
+    z = w * x + b                    # to‘g‘ri o‘tish
+    a = 1 / (1 + np.exp(-z))
+    L = 0.5 * (a - y) ** 2
+    dz = (a - y) * a * (1 - a)       # dL/da * da/dz
+    return L, dz * x, dz             # L, dL/dw, dL/db
+
+L, gw, gb = loss(0.6, -0.2)
+print(f"{L:.4f} {gw:.4f} {gb:.4f}")
+# 0.0362 -0.1058 -0.0529
+
+h = 1e-5                             # ayirma bilan tekshirish
+print(f"{(loss(0.6 + h, -0.2)[0] - loss(0.6 - h, -0.2)[0]) / (2 * h):.4f}")
+# -0.1058
+</code></pre>
+<p>Ko‘paytmadan chuqur tarmoqlarning zaif joyi ham kelib chiqadi. Ketma-ket $n$ ta sigmoida tursa, <a class="eq-ref" href="#eq-long"></a> ga ko‘ra hosilada $n$ ta $\sigma'(u) \le \frac14$ ko‘paytuvchi bor. Beshta sigmoida uni kamida $4^5 = 1024$ marta, o‘ntasi $4^{10} \approx 10^6$ marta kamaytiradi, agar ular orasidagi vaznlar moduli birdan oshmasa. Birinchi qatlamlar deyarli o‘rganmay qo‘yadi: bu <span class="term">gradiyent so‘nishi</span> (vanishing gradient), chuqur tarmoqlarda sigmoida o‘rnini musbat yarmida hosilasi $1$ bo‘lgan ReLU egallashining sabablaridan biri.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+<div class="env warn" data-label="Ichki funksiya hosilasini unutish">
+<p>$(e^{-3x})' \ne e^{-3x}$. Ichkarida $-3x$ turibdi va $-3$ ko‘paytuvchi shart: $(e^{-3x})' = -3\,e^{-3x}$. Usiz hatto ishora ham yo‘qoladi.</p>
+</div>
+<div class="env warn" data-label="Tashqi hosilani boshqa nuqtada olish">
+<p>$(\sin(x^2))' = \cos(x^2) \cdot 2x$, $\cos x \cdot 2x$ emas. Tashqi funksiya kirishda $x^2$ ni oldi, hosilasi ham o‘sha yerda hisoblanadi.</p>
+</div>
+<div class="env warn" data-label="$\sin(x^2)$ va $\sin^2 x$ ni adashtirish">
+<p>$\sin^2 x = (\sin x)^2$ da oxirgi amal — kvadrat, shuning uchun $(\sin^2 x)' = 2\sin x \cos x$. Bo‘g‘inlar tartibi javobni belgilaydi.</p>
+</div>
+<div class="env warn" data-label="Yo‘lni yo‘qotib qo‘yish">
+<p><a class="eq-ref" href="#eq-ridge"></a> da vazn ham xato orqali, ham jarima orqali ta’sir qiladi. Faqat xatoni hisobga olish $-1$ o‘rniga $-2$ beradi. Hisoblashdan oldin formulada o‘zgaruvchi turgan barcha joylarni toping.</p>
+</div>
+<div class="env warn" data-label="«$du$ qisqaradi» ni isbot deb bilish">
+<p>$\frac{dy}{du}$ — limit, kasr emas. Eslab qolish usuli qulay, lekin bir necha yo‘lda u aldaydi: $\frac{\partial F}{\partial w}\frac{dw}{dt} + \frac{\partial F}{\partial b}\frac{db}{dt}$ da «qisqartirish» $2\frac{dF}{dt}$ ni bergan bo‘lardi.</p>
+</div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+<p>Har bir bo‘g‘ini tekshiriladigan istalgancha misol — <a href="../../trainers/chain-rule/index.html">«Zanjir qoidasi» trenajyorida</a>.</p>
+<div class="exercise" data-stars="1" data-name="to‘rtta zanjir">
+<p>Hosilalarni toping: $(5x - 2)^4$; $e^{-3x}$; $\ln(x^2 + 1)$; $\sqrt{1 + x^2}$.</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>$4(5x - 2)^3 \cdot 5 = 20(5x - 2)^3$; $e^{-3x} \cdot (-3) = -3e^{-3x}$; $\frac{1}{x^2 + 1} \cdot 2x = \frac{2x}{x^2 + 1}$; $\frac{1}{2\sqrt{1 + x^2}} \cdot 2x = \frac{x}{\sqrt{1 + x^2}}$. To‘rttala formula istalgan $x$ da to‘g‘ri: logarifm va ildiz ostidagi ifodalar musbat.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="aylana bo‘ylab yo‘qotish">
+<p>$F(w, b) = wb$, $w = \cos t$, $b = \sin t$ bo‘lsin. $\frac{dF}{dt}$ ni to‘liq hosila formulasi bilan toping va o‘rniga qo‘yib tekshiring.</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>$\frac{\partial F}{\partial w} = b$, $\frac{\partial F}{\partial b} = w$, shuning uchun $\frac{dF}{dt} = \sin t \cdot (-\sin t) + \cos t \cdot \cos t = \cos^2 t - \sin^2 t = \cos 2t$. O‘rniga qo‘yish: $F = \cos t \sin t = \frac12 \sin 2t$, zanjir qoidasi esa $\frac12 \cos 2t \cdot 2 = \cos 2t$ ni beradi.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="qo‘ng‘iroqning eng tik yonbag‘ri">
+<p>$f(x) = e^{-x^2/2}$ grafigi qayerda eng tik va u yerda qiyalik moduli nechaga teng?</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>$f'(x) = -x e^{-x^2/2}$. Qiyalik $f'$ ekstremal bo‘lgan joyda ekstremal, shuning uchun $f''$ ning nollarini izlaymiz. Ko‘paytma va zanjir qoidalariga ko‘ra</p>
+<div class="eq nonum">$$f''(x) = -e^{-x^2/2} + x^2 e^{-x^2/2} = (x^2 - 1)\,e^{-x^2/2}.$$</div>
+<p>Nollar — $x = \pm 1$, $f''$ ularda ishorasini o‘zgartiradi. $(-\infty; -1)$ va $(1; +\infty)$ da $f'$ o‘sadi, $(-1; 1)$ da kamayadi, $x \to \pm\infty$ da esa nolga intiladi. Demak, $f'(-1) = e^{-1/2}$ — eng katta, $f'(1) = -e^{-1/2}$ — eng kichik qiymat. Grafik $\pm 1$ nuqtalarda eng tik, qiyalik moduli $e^{-1/2} \approx 0{,}6065$. Normal taqsimot uchun bu bitta standart og‘ish masofasi.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="nega klassifikator logarifm bilan o‘qitiladi">
+<p>$y = 1$ bo‘lgan obyektda $a = \sigma(z)$, $z = wx + b$ neyron qattiq xato qildi: $z = -5$. $L_1 = \frac12(a - 1)^2$ va $L_2 = -\ln a$ yo‘qotishlar uchun $\frac{\partial L}{\partial z}$ ni solishtiring.</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>$a = \sigma(-5) \approx 0{,}0067$. Kvadratik yo‘qotish uchun $\frac{\partial L_1}{\partial z} = (a - 1) \cdot a(1 - a) \approx -0{,}0066$. Logarifmik yo‘qotishda tashqi hosila $-\frac1a$ ga teng va $a$ ko‘paytuvchi qisqaradi:</p>
+<div class="eq nonum">$$\frac{\partial L_2}{\partial z} = -\frac{1}{a} \cdot a(1 - a) = -(1 - a) \approx -0{,}9933.$$</div>
+<p>Signal $150$ martadan ko‘proq kuchli. Qo‘pol xatoda sigmoida to‘yingan va kvadratik yo‘qotish vaznni deyarli siljitmaydi, logarifm esa to‘yinishni qoplaydi. Shuning uchun klassifikatorlar kross-entropiya bilan o‘qitiladi.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="ikki qatlamda bitta vazn">
+<p>Tarmoq bitta vaznni ikki marta ishlatadi: $h = wx$, $\hat y = wh$, $L = \frac12(\hat y - y)^2$. Rekurrent tarmoqlar shunday tuzilgan. $x = 2$, $w = 3$, $y = 10$ da $\frac{dL}{dw}$ ni yo‘llar bo‘yicha toping va to‘g‘ridan-to‘g‘ri formula bilan tekshiring.</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>To‘g‘ri o‘tish: $h = 6$, $\hat y = 18$, $\hat y - y = 8$. $w$ dan $\hat y$ ga ikki yo‘l boradi. To‘g‘ridan-to‘g‘ri: $h$ qotirilganda $\frac{\partial \hat y}{\partial w} = h = 6$. $h$ orqali: $\frac{\partial \hat y}{\partial h} \cdot \frac{dh}{dw} = w \cdot x = 6$. Yig‘indi $12$ va $\frac{dL}{dw} = 8 \cdot 12 = 96$.</p>
+<p>To‘g‘ridan-to‘g‘ri formula: $\hat y = w^2 x = 2w^2$, $\frac{d\hat y}{dw} = 4w = 12$ — o‘sha natija. Bitta yo‘l $48$ ni, ya’ni ikki baravar kam berardi.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="gradiyent qachon so‘nadi va qachon portlaydi">
+<p>Har qatlamida bitta neyron bo‘lgan chuqur tarmoq: $u_k = \varphi(w\,u_{k-1})$, $k = 1, \dots, n$. (a) $\varphi = \sigma$ uchun $\left|\frac{du_n}{du_0}\right| \le \left(\frac{|w|}{4}\right)^n$ ekanini isbotlang. (b) $w &gt; 0$ va $u_0 &gt; 0$ bo‘lsa, $\varphi = \mathrm{ReLU}$ uchun $\frac{du_n}{du_0}$ ni toping. $n = 20$ va $w = 1{,}5$ da nima bo‘ladi?</p>
+<details><summary>Yechim</summary><div class="sol">
+<p>(a) Bitta bo‘g‘in: $\frac{du_k}{du_{k-1}} = \sigma'(w u_{k-1}) \cdot w$, $0 &lt; \sigma' \le \frac14$ (<a data-lesson="2.3"></a>). Har bir ko‘paytuvchi moduli $\frac{|w|}{4}$ dan oshmaydi, ko‘paytuvchilar $n$ ta — ko‘paytiramiz.</p>
+<p>(b) Barcha $w u_{k-1}$ musbat, u yerda ReLU — hosilasi $1$ bo‘lgan ayniy funksiya. Har bir bo‘g‘in $w$ ko‘paytuvchi beradi va $\frac{du_n}{du_0} = w^n$. $w = 1{,}5$ va $n = 20$ da bu $1{,}5^{20} \approx 3325$: hosila portlaydi (exploding gradient). $w = 0{,}5$ da $0{,}5^{20} \approx 10^{-6}$ bo‘lardi. Ko‘paytmani bir atrofida ushlab turish — boshlang‘ich vaznlar, normallashtirish va qoldiq bog‘lanishlar vazifasi.</p>
+</div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+<div class="takeaway">
+<ul>
+<li>Murakkab funksiya: $\big(f(g(x))\big)' = f'(g(x)) \cdot g'(x)$. Tashqi hosila $g(x)$ nuqtada olinadi.</li>
+<li>Isbot $\Delta u$ ga bo‘lmasdan amalga oshadi: kasr o‘rnida $\varphi(u_0) = f'(u_0)$ bo‘lgan uzluksiz $\varphi$ funksiya.</li>
+<li>Uzun zanjir: barcha bo‘g‘inlarning hosilalari ko‘paytiriladi, har biri o‘z nuqtasida.</li>
+<li>Bir necha yo‘l: $\frac{dF}{dt} = \frac{\partial F}{\partial w}\frac{dw}{dt} + \frac{\partial F}{\partial b}\frac{db}{dt}$. Yo‘l bo‘ylab ko‘paytiramiz, turli yo‘llar bo‘yicha qo‘shamiz.</li>
+<li>Yangi formulalar: $(a^x)' = a^x \ln a$, $x &gt; 0$ da $(x^\alpha)' = \alpha x^{\alpha - 1}$, $(\ln(1 + e^x))' = \sigma(x)$.</li>
+<li>Neyron: $\frac{\partial L}{\partial w} = (a - y) \cdot a(1 - a) \cdot x$. Teskari o‘tish bunday ko‘paytmalarni oxiridan boshiga yig‘adi va barcha hosilalarni birdaniga beradi.</li>
+</ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "$(1 - 2x)^3$ ning hosilasi nimaga teng?", "options": ["$3(1 - 2x)^2$", "$6(1 - 2x)^2$", "$-6(1 - 2x)^2$", "$-2(1 - 2x)^3$"], "answer": 2, "explain": "Tashqi hosila $3u^2$, ichkisi $-2$: $3(1 - 2x)^2 \\cdot (-2)$. Birinchi variantda ichki hosila unutilgan, ikkinchisida ishora yo‘qolgan."},
+{"q": "$g(1) = 4$, $g'(1) = 3$, $f'(1) = 7$, $f'(4) = 2$ ma’lum. $f(g(x))$ ning $1$ nuqtadagi hosilasi nechaga teng?", "options": ["$6$", "$21$", "$8$", "$14$"], "answer": 0, "explain": "$f'(g(1)) \\cdot g'(1) = f'(4) \\cdot 3 = 6$. $f'$ ni $1$ nuqtada olsak, $21$ chiqadi."},
+{"q": "Nega $\\frac{\\Delta y}{h} = \\frac{\\Delta y}{\\Delta u} \\cdot \\frac{\\Delta u}{h}$ tenglik zanjir qoidasini hali isbotlamaydi?", "options": ["Ko‘paytma limiti limitlar ko‘paytmasiga teng emas", "$f$ funksiya $u_0$ nuqtada uzilishli bo‘lishi mumkin", "$\\Delta y$ nolga intilmasligi mumkin", "Istalgancha kichik $h$ da $\\Delta u$ nolga teng bo‘lishi mumkin"], "answer": 3, "explain": "Nolga bo‘lib bo‘lmaydi, $\\Delta u = 0$ esa mumkin, masalan, o‘zgarmas $g$ da yoki nol atrofida $x^2 \\sin\\frac1x$ da. Qolgan uch xavotirni differensiallanuvchanlik bartaraf etadi."},
+{"q": "$2^{x}$ ning $0$ nuqtadagi hosilasi nechaga teng?", "options": ["$0$", "$\\ln 2$", "$1$", "$2$"], "answer": 1, "explain": "$(2^x)' = 2^x \\ln 2$, $x = 0$ da bu $\\ln 2 \\approx 0{,}693$. Hosilasi funksiya qiymatiga teng bo‘lish faqat $e^x$ va uning karralilariga xos."},
+{"q": "Biror paytda $F(w, b)$ uchun $\\frac{\\partial F}{\\partial w} = 4$, $\\frac{\\partial F}{\\partial b} = -1$, vaznlar esa $w' = -2$, $b' = 3$ tezlik bilan o‘zgaradi. $\\frac{dF}{dt}$ nechaga teng?", "options": ["$-5$", "$24$", "$-11$", "$4$"], "answer": 2, "explain": "$4 \\cdot (-2) + (-1) \\cdot 3 = -11$: yo‘qotish kamayadi. $-5$ ikkinchi qo‘shiluvchida ishora xatosidan, $24$ barcha sonlarni ko‘paytirishdan chiqadi."},
+{"q": "$s$ kattalikni grafning ikkita tuguni ishlatadi. Teskari o‘tishda $\\bar s = \\frac{\\partial L}{\\partial s}$ qanday topiladi?", "options": ["Ikkala tugun hissalarini ko‘paytirish", "Ikkala tugun hissalarini qo‘shish", "Hissalarning kattasini olish", "$L$ ga eng yaqin tugun hissasini olish"], "answer": 1, "explain": "$s$ dan $L$ ga ikki yo‘l boradi. Har biri bo‘ylab hosilalar ko‘paytiriladi, yo‘llar natijalari esa qo‘shiladi."},
+{"q": "$a = \\sigma(z)$ neyron to‘g‘ri javob $y = 1$ bo‘lganda $a = 0{,}5$ berdi, yo‘qotish $\\frac12(a - y)^2$, kirish $x = 4$. $\\frac{\\partial L}{\\partial w}$ nechaga teng?", "options": ["$-0{,}125$", "$-2$", "$0{,}5$", "$-0{,}5$"], "answer": 3, "explain": "$(a - y) \\cdot a(1 - a) \\cdot x = -0{,}5 \\cdot 0{,}25 \\cdot 4 = -0{,}5$. $x$ ko‘paytuvchisiz $-0{,}125$ chiqardi — bu $b$ siljish bo‘yicha hosila."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

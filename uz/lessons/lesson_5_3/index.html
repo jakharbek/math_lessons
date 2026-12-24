@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="uz" data-lesson="5.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.3 Normal taqsimot — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Normal taqsimot mayda detallarigacha: zichlik va har bir ko‘paytuvchining ma’nosi, μ va σ, standartlashtirish, 68–95–99,7 qoidasi, normal miqdorlar yig‘indisi, shartlari va chegaralari bilan markaziy limit teoremasi, Koshi taqsimoti, ishonch intervali va vaznlar initsializatsiyasi.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">O‘rtacha va tarqoqlik tasodifiy miqdorni ikkita son bilan tasvirlaydi, lekin faqat ularga qarab katta chetlanishlar qanchalik tez-tez uchrashini aytib bo‘lmaydi. Agar miqdor ko‘plab mayda mustaqil sabablardan yig‘ilsa, uning taqsimot shakli deyarli oldindan ma’lum: bu Gauss qo‘ng‘irog‘i. Shunda istalgan ehtimollikni hisoblash uchun ikki son yetarli.</p>
+  <p>Butun dars bitta misolga tayanadi. Avtomat qutilarga qahva soladi. Qutining o‘rtacha massasi $\mu = 250$ g, standart chetlanish $\sigma = 4$ g (o‘rtacha, $\sigma^2$ dispersiya va uning ildizi $\sigma$ <a data-lesson="5.2"></a> darsida kiritilgan). Massasi $242$ g dan kam quti — brak. U qanchalik tez-tez uchraydi?</p>
+  <p>$242$ g massa o‘rtachadan $8$ g ga, ya’ni $2\sigma$ ga uzoq. Chebishev tengsizligi faqat shuni aytadiki, $\mu \pm 2\sigma$ chegaralaridan ikkala tomonga birgalikda qutilarning ko‘pi bilan $1/2^2 = 25\,\%$ i chiqadi. Bu chegara dispersiyasi chekli bo‘lgan har qanday taqsimot uchun to‘g‘ri, shuning uchun u qo‘pol. Agar massa normal taqsimlangan bo‘lsa, javob aniq: qutilarning $2{,}28\,\%$ i $242$ g dan yengil bo‘ladi. Dars oxirida siz bu sonni o‘zingiz topa olasiz, normallik haqidagi faraz bu yerda nega o‘rinli ekanini tushunasiz va u pand beradigan hollarni ko‘rasiz.</p>
+  <div class="env note" data-label="Bitta harf, ikki ma’no">
+    <p>Bu darsda $\sigma$ — standart chetlanish, miqdorning o‘zi bilan bir xil o‘lchov birligiga ega son. Neyron tarmoqlardagi $\sigma(z)$ sigmoida ham an’anaga ko‘ra shu harf bilan belgilanadi; bu darsda u uchramaydi.</p>
+  </div>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: ko‘plab mayda sabablar</h2>
+  <p>Quti massasi umuman nega o‘zgarib turadi? Donlar biroz boshqacha joylashdi, to‘sqich titradi, namlik o‘zgardi, tarozi soniyaning bir ulushiga kechikdi. Har bir sabab massani ozgina yuqoriga yoki pastga suradi, sabablar bir-biriga deyarli bog‘liq emas, ularning hissalari esa qo‘shiladi.</p>
+  <div class="env intuition">
+    <p>Chetlanish katta chiqishi uchun mayda sabablarning deyarli hammasi bir tomonga ishlashi kerak. Bunday mos kelishlar kam. Chetlanish nol atrofida bo‘lishi uchun esa «yuqoriga» va «pastga» taxminan tenglashsa bas — bu juda ko‘p usulda sodir bo‘ladi. Shuning uchun o‘rtasi baland, chetlari esa tez so‘nadi.</p>
+  </div>
+  <p>Xuddi shuni o‘yin kubiklarida ham ko‘rish mumkin. Bitta kubikda barcha natijalar teng ehtimolli. Ikkitasining yig‘indisi esa ko‘pincha $7$ ga teng: uni $36$ juftdan $6$ tasi beradi, $2$ yig‘indini esa — bittasi. O‘nta kubik yig‘indisining taqsimoti qo‘ng‘iroqdan deyarli farq qilmaydi, garchi kubikning o‘zi qo‘ng‘iroqqa o‘xshamasa ham. Bu hodisa markaziy limit teoremasi deb ataladi, unga <a href="#clt">alohida bo‘limda</a> yetib boramiz. Avval — qo‘ng‘iroqning o‘zi.</p>
+</section>
+
+<section id="definition">
+  <h2>Ta’rif</h2>
+  <div class="env def" data-name="normal taqsimot">
+    <p>$\mu$ — istalgan son va $\sigma &gt; 0$ bo‘lsin. $X$ tasodifiy miqdor $\mu$ va $\sigma^2$ parametrli <strong>normal taqsimotga</strong> (normal yoki Gaussian distribution) ega deyiladi va $X \sim \mathcal N(\mu, \sigma^2)$ deb yoziladi, agar uning zichligi quyidagiga teng bo‘lsa:</p>
+    <div class="eq" id="eq-pdf">$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}}, \qquad -\infty &lt; x &lt; \infty.$$</div>
+    <p>$\mu = 0$, $\sigma = 1$ bo‘lganda taqsimot <strong>standart normal</strong> deyiladi. Bunday taqsimotli miqdor $Z$ bilan, uning zichligi $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$ bilan belgilanadi.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\mu$</dt><dd>qo‘ng‘iroq markazi; quyida bu $\mathbb{E}[X]$ matematik kutilma ekani isbotlanadi</dd>
+    <dt>$\sigma$</dt><dd>qo‘ng‘iroq kengligi; quyida $\sigma^2 = \mathrm{Var}(X)$ ekani isbotlanadi</dd>
+    <dt>$\mathcal N(\mu, \sigma^2)$</dt><dd>ikkinchi parametr sifatida dispersiya yoziladi: quti massasi $X \sim \mathcal N(250, 16)$, chunki $4^2 = 16$</dd>
+  </dl>
+  <p>Zichlikning ma’nosini eslaymiz: ehtimollik — uning grafigi ostidagi yuza, $P(a \le X \le b) = \int_a^b f(x)\,dx$. $f(x)$ sonning o‘zi ehtimollik emas. Masalan, $\sigma = 0{,}1$ da markazdagi balandlik $\frac{1}{0{,}1\sqrt{2\pi}} \approx 3{,}99$ — birdan katta, butun grafik ostidagi yuza esa baribir $1$.</p>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: formulaning har bir belgisi nima qiladi</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>$x - \mu$: markazdan qanchalik uzoq</summary>
+      <div class="bone-body">
+        <p>Formulaga faqat $\mu$ dan chetlanish kiradi. $\mu$ ni almashtirsangiz, grafik shaklini o‘zgartirmay o‘q bo‘ylab suriladi. $x = 242$ quti uchun chetlanish $-8$ g.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>$\sigma$ ga bo‘lish: «sigma»lardagi chetlanish</summary>
+      <div class="bone-body">
+        <p>Daraja ko‘rsatkichini $-\frac12\left(\frac{x-\mu}{\sigma}\right)^2$ ko‘rinishida yozish mumkin. $z = \frac{x-\mu}{\sigma}$ kasr $x$ bilan markaz orasiga nechta standart chetlanish sig‘ishini aytadi. Grammlar qisqaradi, $z$ — o‘lchamsiz son. $x = 242$ uchun $z = -8/4 = -2$.</p>
+        <details class="bone">
+          <summary>Nega bu darsning bosh miqdori</summary>
+          <div class="bone-body"><p>Sakkiz gramm — ko‘pmi yoki kam? $\sigma = 4$ g da bu ikki standart chetlanish, sezilarli darajada kam uchraydigan hol. $\sigma = 20$ g da — yarmidan ham kam, oddiy ish. $z$ soni savolga o‘lchov birliklari haqida izohsiz javob beradi.</p></div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Kvadrat: simmetriya va tez pasayish</summary>
+      <div class="bone-body">
+        <p>$z^2$ qiymati $z$ va $-z$ uchun bir xil, shuning uchun qo‘ng‘iroq simmetrik. Kvadrat borgan sari tezroq o‘sadi va markazga nisbatan balandlik shunday kamayadi: $z = 1$ da $e^{-1/2} \approx 0{,}607$, $z = 2$ da $e^{-2} \approx 0{,}135$, $z = 3$ da $e^{-4{,}5} \approx 0{,}011$. Har bir keyingi qadam avvalgisidan qimmatroqqa tushadi — ingichka «dumlar» shundan.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>$\frac12$ ko‘paytuvchi: tarqoqlik aynan $\sigma$ chiqishi uchun</summary>
+      <div class="bone-body">
+        <p>Yarimsiz ham formula qo‘ng‘iroq bergan bo‘lardi, lekin uning dispersiyasi $\sigma^2/2$ bo‘lar edi. Yarim bilan $\sigma$ harfi rostdan ham standart chetlanishni bildiradi.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>$\frac{1}{\sigma\sqrt{2\pi}}$ ko‘paytuvchi: grafik ostidagi yuza $1$ ga teng</summary>
+      <div class="bone-body">
+        <p>$e^{-z^2/2}$ egri chiziq ostidagi yuza $\sqrt{2\pi} \approx 2{,}507$ — bu quyida isbotlangan. Gorizontal bo‘yicha $\sigma$ marta cho‘zish yuzani $\sigma$ marta oshiradi. To‘liq ehtimollik $1$ bo‘lishi uchun ikkala songa bo‘lamiz. Teskari bog‘lanish ham shundan: qo‘ng‘iroq qanchalik keng bo‘lsa, shunchalik past.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="properties">
+  <h2>Qo‘ng‘iroq: zichlikning xossalari</h2>
+  <div class="env thm" data-name="normal zichlikning xossalari">
+    <p>$f$ — $\mathcal N(\mu, \sigma^2)$ taqsimotning <a class="eq-ref" href="#eq-pdf"></a> zichligi bo‘lsin. U holda:</p>
+    <ol>
+      <li>grafik $x = \mu$ to‘g‘ri chiziqqa nisbatan simmetrik, yagona maksimum $\mu$ da, uning balandligi $\frac{1}{\sigma\sqrt{2\pi}} \approx \frac{0{,}3989}{\sigma}$;</li>
+      <li>egilish nuqtalari — aynan $\mu - \sigma$ va $\mu + \sigma$;</li>
+      <li>$\int_{-\infty}^{\infty} f(x)\,dx = 1$;</li>
+      <li>$\mathbb{E}[X] = \mu$ va $\mathrm{Var}(X) = \sigma^2$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>1, 2 va 4-bandlarning isboti</summary>
+    <div class="proof-body">
+      <p><strong>1 va 2-bandlar.</strong> Simmetriya $x$ faqat $(x-\mu)^2$ orqali kirishidan kelib chiqadi. Zanjir qoidasi bo‘yicha</p>
+      <div class="eq nonum">$$f'(x) = -\frac{x-\mu}{\sigma^2}\, f(x), \qquad f''(x) = \frac{(x-\mu)^2 - \sigma^2}{\sigma^4}\, f(x).$$</div>
+      <p>$f &gt; 0$ bo‘lgani uchun hosila $\mu$ dan chapda musbat, o‘ngda manfiy: $\mu$ — yagona maksimum. Ikkinchi hosila ishorasini aynan $(x-\mu)^2 = \sigma^2$ bo‘lgan joyda, ya’ni $\mu \pm \sigma$ nuqtalarda almashtiradi. Shuning uchun $\sigma$ ni grafikda ko‘z bilan ko‘rish mumkin: bu markazdan grafik egilish yo‘nalishini almashtiradigan joygacha — yumaloq cho‘qqi yotiqlashib boradigan qiyalikka o‘tadigan joygacha bo‘lgan masofa.</p>
+      <p><strong>4-band.</strong> Avval standart $Z$ miqdor uchun. $z\varphi(z)$ funksiya toq va $\int_{0}^{\infty} z\varphi(z)\,dz = \big[-\varphi(z)\big]_0^\infty = \varphi(0)$ — chekli son, shuning uchun integralning ikki yarmi bir-birini yo‘q qiladi va $\mathbb{E}[Z] = 0$. Dispersiya uchun $\varphi'(z) = -z\varphi(z)$ ekanini payqab, bo‘laklab integrallaymiz (<a data-lesson="4.2"></a>):</p>
+      <div class="eq nonum">$$\mathrm{Var}(Z) = \int_{-\infty}^{\infty} z \cdot z\varphi(z)\,dz = \big[-z\varphi(z)\big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} \varphi(z)\,dz = 0 + 1 = 1.$$</div>
+      <p>Oxirgi qadamda 3-banddan foydalanildi. Umumiy hol $x = \mu + \sigma z$ almashtirish bilan hosil bo‘ladi: $\mathbb{E}[X] = \mu + \sigma\,\mathbb{E}[Z] = \mu$ va $\mathrm{Var}(X) = \sigma^2\,\mathrm{Var}(Z) = \sigma^2$.</p>
+    </div>
+  </details>
+  <details class="deeper">
+    <summary>Nega qo‘ng‘iroq ostidagi yuza — 2π ning ildizi (3-band)</summary>
+    <div class="deeper-body">
+      <p>$e^{-z^2/2}$ funksiyaning boshlang‘ich funksiyasi elementar funksiyalar orqali ifodalanmaydi, shuning uchun Nyuton — Leybnits formulasi to‘g‘ridan-to‘g‘ri yordam bermaydi. Ikkinchi o‘lchov yordam beradi. $I = \int_{-\infty}^{\infty} e^{-z^2/2}\,dz$ deb belgilaymiz (integral yaqinlashadi: $|z| \ge 1$ da funksiya $e^{-|z|/2}$ dan katta emas) va kvadratga oshiramiz:</p>
+      <div class="eq nonum">$$I^2 = \int_{-\infty}^{\infty} e^{-x^2/2}\,dx \cdot \int_{-\infty}^{\infty} e^{-y^2/2}\,dy = \iint_{\mathbb{R}^2} e^{-(x^2+y^2)/2}\,dx\,dy.$$</div>
+      <p>O‘ngda — balandligi faqat koordinatalar boshigacha bo‘lgan $r = \sqrt{x^2+y^2}$ masofaga bog‘liq sirt ostidagi hajm. Bunday hajmni ingichka halqalarga kesish qulay — qutb koordinatalariga o‘tish aynan shu. $r$ va $r + dr$ radiuslar orasidagi halqaning yuzasi $2\pi r\,dr$ (ikkinchi tartibli kichik miqdorlargacha aniqlikda), uning ustidagi balandlik $e^{-r^2/2}$. Halqalarni qo‘shamiz:</p>
+      <div class="eq nonum">$$I^2 = \int_0^{\infty} e^{-r^2/2}\cdot 2\pi r\,dr = 2\pi\big[-e^{-r^2/2}\big]_0^{\infty} = 2\pi.$$</div>
+      <p>Aylana uzunligidan kelgan $r$ ko‘paytuvchi integralni hisoblanadigan qildi. $I &gt; 0$ bo‘lgani uchun $I = \sqrt{2\pi}$. Qo‘ng‘iroq formulasidagi $\pi$ soni shu yerdan: ikki o‘lchovli manzara yig‘ilgan doiradan. $\mathcal N(\mu, \sigma^2)$ uchun $x = \mu + \sigma z$ almashtirish $\frac{1}{\sigma\sqrt{2\pi}}\cdot\sigma\sqrt{2\pi} = 1$ yuzani beradi.</p>
+    </div>
+  </details>
+
+  <div data-widget="bell">
+    <p class="figcaption">Quti massasining zichligi. Ko‘k yuza — kesma ehtimolligi. O‘qdagi ko‘k nuqtalarni torting (yoki ← va → tugmalari bilan suring), $\mu$ va $\sigma$ ni o‘zgartiring; xira punktir — dastlabki $\mathcal N(250, 16)$ qo‘ng‘iroq. «$\mu \pm \sigma$», «$\mu \pm 2\sigma$», «$\mu \pm 3\sigma$» tugmalari kesmani parametrlarga bog‘laydi: $\mu$ va $\sigma$ qanday bo‘lmasin, yuza o‘zgarmaydi.</p>
+  </div>
+</section>
+
+<section id="standard">
+  <h2>Standartlashtirish: barcha qo‘ng‘iroqlar — bitta qo‘ng‘iroq</h2>
+  <p>1-rasm shuni ko‘rsatadi: kesma ehtimolligi faqat uning uchlarini markazdan nechta «sigma» ajratib turishiga bog‘liq. Buni isbotlaymiz.</p>
+  <div class="env thm" data-name="chiziqli almashtirish">
+    <p>Agar $X \sim \mathcal N(\mu, \sigma^2)$ va $a \ne 0$ bo‘lsa, u holda $aX + b \sim \mathcal N(a\mu + b,\; a^2\sigma^2)$. Xususan,</p>
+    <div class="eq" id="eq-z">$$Z = \frac{X - \mu}{\sigma} \sim \mathcal N(0, 1).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$a &gt; 0$, $Y = aX + b$ va $F_X$ — $X$ ning taqsimot funksiyasi bo‘lsin. U holda $P(Y \le y) = P\!\left(X \le \frac{y-b}{a}\right) = F_X\!\left(\frac{y-b}{a}\right)$. Taqsimot funksiyasining hosilasi — zichlik, shuning uchun zanjir qoidasi bo‘yicha</p>
+      <div class="eq nonum">$$f_Y(y) = \frac1a f\!\left(\frac{y-b}{a}\right) = \frac{1}{a\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(y - b - a\mu)^2}{2a^2\sigma^2}\right).$$</div>
+      <p>Bu $\mathcal N(a\mu + b, a^2\sigma^2)$ ning zichligi. $a &lt; 0$ da tengsizlik ag‘dariladi: $P(Y \le y) = 1 - F_X\!\left(\frac{y-b}{a}\right)$, va differensiallagandan keyin $\frac1a$ o‘rnida $-\frac1a = \frac{1}{|a|}$ hosil bo‘ladi, qolgani o‘zgarmaydi. <a class="eq-ref" href="#eq-z"></a> formula — $a = \frac1\sigma$, $b = -\frac\mu\sigma$ bo‘lgan hol.</p>
+    </div>
+  </details>
+  <p>Demak, bitta jadval — standart taqsimot jadvali yetarli. Uning taqsimot funksiyasi $\Phi$ bilan belgilanadi:</p>
+  <div class="eq" id="eq-Phi">$$\begin{gathered}\Phi(z) = P(Z \le z) = \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}}\,e^{-t^2/2}\,dt, \\[6pt] P(a \le X \le b) = \Phi\!\left(\frac{b-\mu}{\sigma}\right) - \Phi\!\left(\frac{a-\mu}{\sigma}\right).\end{gathered}$$</div>
+  <p>$\Phi$ elementar funksiyalar orqali yozilmaydi; qiymatlari sonli usulda hisoblanadi. Qo‘ng‘iroq simmetriyasidan $\Phi(-z) = 1 - \Phi(z)$ kelib chiqadi, shuning uchun jadvalga $z \ge 0$ kifoya.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$z$</th><th class="num">$0$</th><th class="num">$0{,}5$</th><th class="num">$1$</th><th class="num">$1{,}5$</th><th class="num">$1{,}645$</th><th class="num">$1{,}96$</th><th class="num">$2$</th><th class="num">$2{,}576$</th><th class="num">$3$</th></tr></thead>
+    <tbody><tr><td>$\Phi(z)$</td><td class="num">$0{,}5$</td><td class="num">$0{,}6915$</td><td class="num">$0{,}8413$</td><td class="num">$0{,}9332$</td><td class="num">$0{,}9500$</td><td class="num">$0{,}9750$</td><td class="num">$0{,}9772$</td><td class="num">$0{,}9950$</td><td class="num">$0{,}9987$</td></tr></tbody>
+  </table></div>
+  <div class="env example" data-name="brak ulushi">
+    <p>Quti massasi $X \sim \mathcal N(250, 16)$. $242$ g dan yengil qutilar ulushi:</p>
+    <div class="eq nonum">$$P(X &lt; 242) = \Phi\!\left(\frac{242 - 250}{4}\right) = \Phi(-2) = 1 - 0{,}9772 = 0{,}0228.$$</div>
+    <p>Mingta qutidan o‘rtacha $23$ tasi brak bo‘ladi. Qat’iy tengsizlik bu yerda hech narsani o‘zgartirmaydi: zichlikka ega miqdorda har bir alohida qiymatning ehtimolligi nolga teng.</p>
+  </div>
+  <h3>68–95–99,7 qoidasi</h3>
+  <p><a class="eq-ref" href="#eq-Phi"></a> ga $\mu \pm k\sigma$ kesmani qo‘yamiz: ehtimollik $\Phi(k) - \Phi(-k) = 2\Phi(k) - 1$ ga teng va na $\mu$ ga, na $\sigma$ ga bog‘liq. Yonida — dispersiyasi chekli har qanday taqsimot uchun Chebishev tengsizligi beradigan $1 - 1/k^2$ kafolat.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>kesma</th><th>qutilar uchun, g</th><th class="num">normal taqsimot</th><th class="num">kamida, Chebishev bo‘yicha</th></tr></thead>
+    <tbody>
+      <tr><td>$\mu \pm \sigma$</td><td>$246$ dan $254$ gacha</td><td class="num">$68{,}27\,\%$</td><td class="num">$0\,\%$</td></tr>
+      <tr><td>$\mu \pm 2\sigma$</td><td>$242$ dan $258$ gacha</td><td class="num">$95{,}45\,\%$</td><td class="num">$75\,\%$</td></tr>
+      <tr><td>$\mu \pm 3\sigma$</td><td>$238$ dan $262$ gacha</td><td class="num">$99{,}73\,\%$</td><td class="num">$88{,}89\,\%$</td></tr>
+    </tbody>
+  </table></div>
+  <p>Aynan $95\,\%$ esa $\mu \pm 1{,}96\sigma$ chegaralarida yotadi — $1{,}96$ soni ishonch intervali uchun kerak bo‘ladi.</p>
+</section>
+
+<section id="plane">
+  <h2>Birdaniga ikki miqdor</h2>
+  <p>$Z_1$ va $Z_2$ — mustaqil standart normal miqdorlar bo‘lsin. Mustaqil miqdorlarning birgalikdagi zichligi — zichliklar ko‘paytmasi, daraja ko‘rsatkichlari esa qo‘shiladi:</p>
+  <div class="eq" id="eq-2d">$$\varphi(u)\,\varphi(v) = \frac{1}{2\pi}\,e^{-(u^2+v^2)/2}.$$</div>
+  <p>Zichlik faqat koordinatalar boshigacha bo‘lgan $\sqrt{u^2+v^2}$ masofaga bog‘liq. Uning sath chiziqlari — aylanalar, va burishda manzara o‘zgarmaydi. Hozir shu xossadan yig‘indi haqidagi teoremani hosil qilamiz.</p>
+  <details class="deeper">
+    <summary>Umumiy ikki o‘lchovli normal taqsimot</summary>
+    <div class="deeper-body">
+      <p>$\mathbf{X} = (X_1; X_2)$ vektor o‘rtachasi $\boldsymbol\mu$ va kovariatsiya matritsasi $\Sigma$ bo‘lgan (aynimagan) ikki o‘lchovli normal taqsimotga ega deyiladi, agar uning zichligi</p>
+      <div class="eq nonum">$$\begin{gathered}f(\mathbf{x}) = \frac{1}{2\pi\sqrt{\det\Sigma}}\,\exp\!\left(-\tfrac12(\mathbf{x}-\boldsymbol\mu)^\top \Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\right), \\[8pt] \Sigma = \begin{pmatrix}\sigma_1^2 &amp; \rho\sigma_1\sigma_2\\ \rho\sigma_1\sigma_2 &amp; \sigma_2^2\end{pmatrix}\end{gathered}$$</div>
+      <p>bo‘lsa, bunda $\rho$ — korrelyatsiya, $|\rho| &lt; 1$. Determinant va teskari matritsa — <a data-lesson="3.4"></a> darsining mavzusi. Sath chiziqlari — ellipslar, ularning o‘qlari $\Sigma$ ning xos vektorlari bo‘ylab yo‘nalgan (<a data-lesson="3.5"></a>). Tekshiruv: $\sigma_1 = \sigma_2 = 1$, $\rho = 0$, $\boldsymbol\mu = \mathbf{0}$ da <a class="eq-ref" href="#eq-2d"></a> hosil bo‘ladi.</p>
+      <p>$\rho = 0$ da matritsa diagonal va zichlik ko‘paytmaga ajraladi: <em>birgalikda</em> normal miqdorlar uchun korrelyatsiyaning yo‘qligidan mustaqillik kelib chiqadi. Faqat alohida-alohida normal bo‘lgan miqdorlar uchun bu noto‘g‘ri — qarshi misol 7-masalada.</p>
+    </div>
+  </details>
+</section>
+
+<section id="sum">
+  <h2>Normal miqdorlar yig‘indisi</h2>
+  <div class="env thm" data-name="mustaqil normal miqdorlar yig‘indisi">
+    <p>Agar $X_1 \sim \mathcal N(\mu_1, \sigma_1^2)$ va $X_2 \sim \mathcal N(\mu_2, \sigma_2^2)$ <em>mustaqil</em> bo‘lsa, u holda</p>
+    <div class="eq" id="eq-sum">$$X_1 + X_2 \sim \mathcal N(\mu_1 + \mu_2,\; \sigma_1^2 + \sigma_2^2).$$</div>
+  </div>
+  <p>O‘rtachalar qo‘shilishi, mustaqil miqdorlarda esa dispersiyalar ham qo‘shilishi istalgan taqsimotlar uchun <a data-lesson="5.2"></a> darsidan ma’lum. Bu yerda yangilik bitta: yig‘indi yana normal. Odatda qo‘shganda shakl o‘zgaradi — ikki kubikni eslang.</p>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$X_i = \mu_i + \sigma_i Z_i$ deb yozamiz, bunda $Z_1, Z_2$ mustaqil va standart normal. $s = \sqrt{\sigma_1^2 + \sigma_2^2}$ bo‘lsin. $\sigma_1/s$ va $\sigma_2/s$ sonlar kvadratlarining yig‘indisi $1$, shuning uchun $\sigma_1/s = \cos\alpha$, $\sigma_2/s = \sin\alpha$ bo‘ladigan $\alpha$ burchak topiladi va</p>
+      <div class="eq nonum">$$X_1 + X_2 = \mu_1 + \mu_2 + s\,(Z_1\cos\alpha + Z_2\sin\alpha).$$</div>
+      <p>$T = Z_1\cos\alpha + Z_2\sin\alpha$ standart normal miqdor ekanini ko‘rsatish qoldi. $T \le t$ hodisa $(Z_1; Z_2)$ nuqta $u\cos\alpha + v\sin\alpha \le t$ yarim tekislikka tushganini bildiradi. Uning chegarasi $(\cos\alpha; \sin\alpha)$ birlik vektorga perpendikulyar va koordinatalar boshidan $|t|$ masofada. Tekislikni $-\alpha$ burchakka buramiz. Bu vektor $(1; 0)$ ga, yarim tekislik $u \le t$ ga o‘tadi. Burish yuzalarni va markazgacha masofalarni saqlaydi, <a class="eq-ref" href="#eq-2d"></a> zichlik esa faqat shu masofaga bog‘liq, shuning uchun ehtimollik o‘zgarmaydi:</p>
+      <div class="eq nonum">$$P(T \le t) = P(Z_1 \le t) = \Phi(t).$$</div>
+      <p>Shunday qilib, $T \sim \mathcal N(0, 1)$, va chiziqli almashtirish haqidagi teorema bo‘yicha $X_1 + X_2 \sim \mathcal N(\mu_1 + \mu_2, s^2)$.</p>
+    </div>
+  </details>
+  <p>Induksiya bo‘yicha teorema istalgan sondagi mustaqil qo‘shiluvchilar uchun to‘g‘ri. Mustaqil $X_i \sim \mathcal N(\mu, \sigma^2)$ miqdorlarning $\bar X = \frac1n(X_1 + \ldots + X_n)$ o‘rtachasi uchun u quyidagini beradi:</p>
+  <div class="eq" id="eq-mean">$$\bar X \sim \mathcal N\!\left(\mu,\; \frac{\sigma^2}{n}\right).$$</div>
+  <div class="env example" data-name="16 qutili yashik">
+    <p>Yashikdagi qahva massasi — $16$ ta mustaqil massaning yig‘indisi: $S \sim \mathcal N(16 \cdot 250,\; 16 \cdot 16) = \mathcal N(4000, 256)$, uning standart chetlanishi $\sqrt{256} = 16$ g. Dispersiya $16$ marta, standart chetlanish esa atigi $4$ marta oshdi: alohida qutilarning chetlanishlari bir-birini qisman yo‘qotadi.</p>
+    <p>Yashikdagi qutining o‘rtacha massasi $\bar X \sim \mathcal N(250, 1)$: standart chetlanish $4/\sqrt{16} = 1$ g. $248$ g dan yengil alohida quti $\Phi(-0{,}5) = 0{,}3085$ ehtimollik bilan uchraydi, <em>o‘rtacha</em> massasi shunday bo‘lgan yashik esa — $\Phi(-2) = 0{,}0228$ ehtimollik bilan.</p>
+  </div>
+</section>
+
+<section id="clt">
+  <h2>Markaziy limit teoremasi</h2>
+  <p>Normal miqdorlar yig‘indisi aniq normal. Bu darsdagi eng muhim fakt — dispersiyasi chekli <em>istalgan</em> mustaqil qo‘shiluvchilar yig‘indisi taqriban normal. Turli sondagi qo‘shiluvchilar yig‘indilarini bitta qo‘ng‘iroq bilan solishtirish uchun ularni standartlashtiramiz: $n\mu$ o‘rtachani ayirib, $\sigma\sqrt n$ standart chetlanishga bo‘lamiz.</p>
+  <div class="env thm" data-name="markaziy limit teoremasi">
+    <p>$X_1, X_2, \ldots$ mustaqil, bir xil taqsimlangan, chekli $\mu$ o‘rtachaga va $\sigma^2$ dispersiyaga ega bo‘lsin, bunda $0 &lt; \sigma^2 &lt; \infty$. Belgilaymiz:</p>
+    <div class="eq" id="eq-clt">$$Z_n = \frac{X_1 + \ldots + X_n - n\mu}{\sigma\sqrt n} = \frac{\bar X - \mu}{\sigma/\sqrt n}.$$</div>
+    <p>U holda har bir $z$ son uchun $n \to \infty$ da $P(Z_n \le z) \to \Phi(z)$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbotning xomaki ko‘rinishi</summary>
+    <div class="proof-body">
+      <p>Bu to‘liq isbot emas, uning rejasi: bitta ortiqcha faraz qilamiz va bitta teoremaga isbotsiz tayanamiz. $Y_i = (X_i - \mu)/\sigma$ bo‘lsin, u holda $\mathbb{E}[Y_i] = 0$, $\mathbb{E}[Y_i^2] = 1$ va $Z_n = (Y_1 + \ldots + Y_n)/\sqrt n$. $M(t) = \mathbb{E}[e^{tY_1}]$ funksiyani qaraymiz va u nol atrofidagi $t$ larda chekli deb faraz qilamiz (ortiqcha shart ana shu).</p>
+      <p><strong>1-qadam.</strong> Eksponentani qatorga yoyamiz (<a data-lesson="2.7"></a>) va hadma-had o‘rtachasini olamiz: $M(t) = 1 + t\,\mathbb{E}[Y_1] + \frac{t^2}{2}\mathbb{E}[Y_1^2] + o(t^2) = 1 + \frac{t^2}{2} + o(t^2)$. Qo‘shiluvchilar taqsimotidan faqat $0$ va $1$ sonlar jufti qoldi — limit hamma uchun bitta ekanining sababi shu.</p>
+      <p><strong>2-qadam.</strong> Qo‘shiluvchilar mustaqil, shuning uchun ko‘paytmaning o‘rtachasi o‘rtachalar ko‘paytmasiga teng:</p>
+      <div class="eq nonum">$$\mathbb{E}\big[e^{tZ_n}\big] = \left(M\!\left(\tfrac{t}{\sqrt n}\right)\right)^n = \left(1 + \frac{t^2}{2n} + o\!\left(\tfrac1n\right)\right)^n \;\longrightarrow\; e^{t^2/2}.$$</div>
+      <p><strong>3-qadam.</strong> Standart normal miqdorning funksiyasi ham shunday: to‘liq kvadrat ajratib, $tz - \frac{z^2}{2} = \frac{t^2}{2} - \frac{(z-t)^2}{2}$, quyidagini olamiz: $\mathbb{E}[e^{tZ}] = e^{t^2/2}\int_{-\infty}^{\infty}\varphi(z - t)\,dz = e^{t^2/2}$.</p>
+      <p><strong>Nima yetishmaydi.</strong> Bu funksiyalarning yaqinlashishidan taqsimot funksiyalarining yaqinlashishi kelib chiqadi — bu alohida (uzluksizlik haqidagi) teorema, uni isbotlamaymiz. $M(t)$ haqidagi ortiqcha farazni $e^{tY}$ ni $e^{itY}$ ga almashtirib olib tashlashadi: bunday xarakteristik funksiya har qanday tasodifiy miqdorda bor. To‘liq isbot — ehtimollar nazariyasi darsliklarida.</p>
+    </div>
+  </details>
+
+  <div data-widget="clt">
+    <p class="figcaption">Ko‘k rangda — normallangan $Z_n$ yig‘indining aniq taqsimoti (kubik va kam uchraydigan hodisa uchun ustun yuzasi ehtimollikka teng), matn rangidagi egri chiziq — qo‘ng‘iroq $\varphi.$ $n = 1$ dan boshlang va qo‘shiluvchilar qo‘shing. «Kam uchraydigan hodisa» — $0{,}1$ ehtimollik bilan $1$ ga, $0{,}9$ ehtimollik bilan $0$ ga teng miqdor; «Ko‘rsatkichli» — $x \ge 0$ da $e^{-x}$ zichlik. Har bir manbaga nechta qo‘shiluvchi yetishini solishtiring.</p>
+  </div>
+
+  <h3>Qanchalik tez</h3>
+  <p>Teorema limit haqida gapiradi va $n = 16$ da qo‘ng‘iroq yaxshimi-yo‘qmi aytmaydi. Bunga <span class="term">Berri — Esseen tengsizligi</span> javob beradi: agar $\rho = \mathbb{E}|X_1 - \mu|^3$ chekli bo‘lsa,</p>
+  <div class="eq" id="eq-be">$$\max_z\,\big|P(Z_n \le z) - \Phi(z)\big| \;\le\; \frac{C\rho}{\sigma^3\sqrt n}, \qquad C &lt; 0{,}5.$$</div>
+  <p>Uni isbotsiz keltiramiz. Chegara $1/\sqrt n$ kabi kamayadi: uni ikki marta kamaytirish uchun to‘rt marta ko‘p qo‘shiluvchi kerak. 2-rasmdagi aniq farqlar buni tasdiqlaydi:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>qo‘shiluvchi</th><th class="num">$n = 1$</th><th class="num">$n = 4$</th><th class="num">$n = 16$</th><th class="num">$n = 64$</th></tr></thead>
+    <tbody>
+      <tr><td>kubik</td><td class="num">$0{,}1434$</td><td class="num">$0{,}0588$</td><td class="num">$0{,}0293$</td><td class="num">$0{,}0146$</td></tr>
+      <tr><td>ko‘rsatkichli</td><td class="num">$0{,}1587$</td><td class="num">$0{,}0667$</td><td class="num">$0{,}0333$</td><td class="num">$0{,}0166$</td></tr>
+      <tr><td>kam uchraydigan hodisa, $p = 0{,}1$</td><td class="num">$0{,}5306$</td><td class="num">$0{,}4036$</td><td class="num">$0{,}2062$</td><td class="num">$0{,}1052$</td></tr>
+    </tbody>
+  </table></div>
+  <p>«$n \ge 30$ da yig‘indi normal» degan qoida — qulay odat, teorema emas. Kubikka undan kami ham yetadi, kam uchraydigan hodisaga esa $64$ ta qo‘shiluvchi ham oz: muvaffaqiyatlarning o‘rtacha soni atigi $6{,}4$.</p>
+  <div class="env note">
+    <p>Qo‘shiluvchilar bir xil taqsimlangan bo‘lishi shart emas: umumlashmalar (Lindeberg va Lyapunov shartlari) bor, ularda hech bir qo‘shiluvchi umumiy dispersiyaning sezilarli ulushini bermasligi yetarli. Aynan shunday manzarani — turli tabiatli ko‘plab mayda sabablarni — qahva avtomatida ko‘rgan edik.</p>
+  </div>
+</section>
+
+<section id="cauchy">
+  <h2>Teorema qachon ishlamaydi</h2>
+  <p>$\sigma^2 &lt; \infty$ sharti muhim. Klassik qarshi misol — zichligi $\frac{1}{\pi(1 + x^2)}$ bo‘lgan <span class="term">Koshi taqsimoti</span>. Uning grafigi ham qo‘ng‘iroqqa o‘xshaydi va ostidagi yuza $1$ ga teng. Lekin dumlari atigi $1/x^2$ kabi kamayadi: $P(|X| &gt; 10) = 1 - \frac2\pi\operatorname{arctg} 10 \approx 0{,}063$. Standart normal miqdorda bunday ehtimollik $10^{-22}$ dan kichik.</p>
+  <p>Koshi taqsimotining hatto matematik kutilmasi ham yo‘q: $b \to \infty$ da $\int_0^{b} \frac{x\,dx}{\pi(1+x^2)} = \frac{1}{2\pi}\ln(1 + b^2) \to \infty$. $\mu$ va $\sigma^2$ bo‘lmagach, teoremani qo‘llaydigan narsa yo‘q. Bundan tashqari, $n$ ta mustaqil Koshi miqdorining o‘rtachasi bitta miqdor bilan <em>aynan bir xil</em> Koshi taqsimotiga ega (buni $e^{-|t|}$ xarakteristik funksiya orqali isbotlashadi, bu yerda isbotsiz qabul qilamiz). O‘rtachalash umuman yordam bermaydi.</p>
+
+  <div data-widget="running-mean">
+    <p class="figcaption">Bitta tasodifiy seriyada birinchi $n$ ta kuzatuvning o‘rtachasi; $n$ shkalasi logarifmik. Ko‘k egri chiziq — standart normal miqdor, u deyarli doim $\pm 1{,}96/\sqrt n$ punktirlar orasida qoladi. To‘q sariq — Koshi miqdori: o‘rtacha tinchlanadi, keyin bitta sakrash uni yana uloqtirib yuboradi. «Yangi seriya» boshqa tasodifiy sonlarni oladi.</p>
+  </div>
+  <p>Rasmning birinchi seriyasida Koshining mingta kuzatuvi orasida taxminan $2186$ ga teng bittasi bor. $1000$ ga bo‘linib, uning o‘zi o‘rtachaga $2{,}19$ qo‘shadi. Amaliyotda sug‘urta to‘lovlari hajmi, tarmoqdagi kechikishlar, sahifalar ommabopligi shunga o‘xshash tutadi: o‘rtachalashdan oldin eng katta qiymatlarga qarang.</p>
+</section>
+
+<section id="ci">
+  <h2>O‘rtacha uchun ishonch intervali</h2>
+  <p>Shu paytgacha $\mu$ ma’lum edi. Odatda aksincha: tanlanma bor, $\mu$ ni esa baholash kerak. Aytaylik, avtomat markazi siljigan bo‘lishi mumkin. $n = 16$ ta qutini tortdik va $\bar x = 251{,}3$ g o‘rtachani oldik. Avtomat siljiganmi?</p>
+  <p><a class="eq-ref" href="#eq-mean"></a> formula bo‘yicha $(\bar X - \mu)/(\sigma/\sqrt n)$ miqdor standart normal, shuning uchun $0{,}95$ ehtimollik bilan u $-1{,}96$ va $1{,}96$ orasida yotadi. Bu qo‘sh tengsizlikni $\mu$ ga nisbatan yechamiz:</p>
+  <div class="eq" id="eq-ci">$$P\!\left(\bar X - 1{,}96\,\frac{\sigma}{\sqrt n} \;\le\; \mu \;\le\; \bar X + 1{,}96\,\frac{\sigma}{\sqrt n}\right) = 0{,}95.$$</div>
+  <div class="env def" data-name="ishonch intervali">
+    <p>Noma’lum $\mu$ uchun $95\,\%$ darajali <strong>ishonch intervali</strong> (confidence interval) deb uchlari tanlanma bo‘yicha hisoblanadigan va $\mu$ ni, u qanday bo‘lishidan qat’i nazar, kamida $0{,}95$ ehtimollik bilan qoplaydigan intervalga aytiladi. $\sigma$ si ma’lum normal ma’lumotlar uchun bu $\bar X \pm 1{,}96\,\sigma/\sqrt n$, va qoplash ehtimolligi $0{,}95$ ga teng.</p>
+  </div>
+  <div class="env example" data-name="avtomat siljiganmi">
+    <p>$\sigma/\sqrt n = 4/\sqrt{16} = 1$, interval $251{,}3 \pm 1{,}96$, ya’ni $[249{,}34; 253{,}26]$. $250$ soni ichkarida: o‘rtachaning $1{,}3$ g ga chetlanishini tasodif bilan bemalol tushuntirsa bo‘ladi, va ma’lumotlar avtomat siljiganini isbotlamaydi. Ular aksini ham isbotlamaydi — $252$ markaz ham ularga mos keladi.</p>
+  </div>
+  <p><a class="eq-ref" href="#eq-ci"></a> da aynan nima tasodifiy? Intervalning uchlari: ular tanlanmaga bog‘liq. $\mu$ soni noma’lum, lekin o‘zgarmas. Shuning uchun $95\,\%$ — <em>usulning</em> xossasi: tanlanmalar takrorlansa, $100$ intervaldan o‘rtacha $95$ tasi $\mu$ ni qoplaydi.</p>
+
+  <div data-widget="ci-series">
+    <p class="figcaption">Har bir qator — $n$ ta qutidan iborat alohida tanlanma, uning o‘rtachasi va intervali. Haqiqiy markaz $\mu = 250$ (vertikal chiziq). Ko‘k intervallar uni qopladi, to‘q sariqlari xato ketdi. «Yangi seriya» ni bosing: qoplash ulushi seriyadan seriyaga tebranadi, to‘plangani esa tanlangan darajaga yaqinlashadi. $n$ qanchalik katta bo‘lsa, intervallar shunchalik tor, lekin xatolar ulushi $n$ ga bog‘liq emas.</p>
+  </div>
+  <h3>Agar $\sigma$ noma’lum bo‘lsa</h3>
+  <p>$\sigma$ o‘rniga bo‘luvchisi $n - 1$ bo‘lgan $s$ tanlanma bahosi qo‘yiladi (<a data-lesson="5.2"></a>). Katta $n$ da almashtirish deyarli sezilmaydi. Kichik $n$ da $1{,}96$ ko‘paytuvchili interval haddan tashqari tor, chunki $s$ ning o‘zi tasodifiy. Normal ma’lumotlar uchun aniq ko‘paytuvchini Styudent taqsimoti beradi: $n = 5$ da $2{,}776$, $n = 16$ da $2{,}131$ va $n = 100$ da $1{,}984$.</p>
+  <p>Agar ma’lumotlar normal bo‘lmasa, lekin $n$ katta va dispersiya chekli bo‘lsa, <a class="eq-ref" href="#eq-ci"></a> formula taqriban to‘g‘ri — markaziy limit teoremasi bo‘yicha.</p>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitishda normal taqsimot</h2>
+  <h3>Belgilarni standartlashtirish</h3>
+  <p><a class="eq-ref" href="#eq-z"></a> almashtirish o‘qitishdan oldin har bir belgiga qo‘llanadi: o‘qitish tanlanmasi bo‘yicha o‘rtacha ayriladi va standart chetlanishga bo‘linadi. Shundan keyin «yosh» va «so‘mdagi daromad» bir xil birliklarda o‘lchanadi, gradiyent tushish esa cho‘zilgan sath chiziqlaridan kamroq qiynaladi (<a data-lesson="6.3"></a>). O‘rtacha $0$, dispersiya $1$ bo‘ladi. Belgi bundan normal bo‘lib qolmaydi: siljitish va cho‘zish shaklni o‘zgartirmaydi.</p>
+  <h3>Vaznlar initsializatsiyasi</h3>
+  <p>Neyron $z = w_1x_1 + \ldots + w_nx_n$ ni hisoblaydi. $x_i$ kirishlar berilgan, vaznlar esa tasodifiy bo‘lsin: mustaqil, o‘rtachasi $0$ va dispersiyasi $s^2$. U holda $z$ ning o‘rtachasi $0$, dispersiyasi $s^2(x_1^2 + \ldots + x_n^2)$. Agar vaznlar normal bo‘lsa, $z$ aniq normal — yig‘indi haqidagi teorema bo‘yicha. Agar normal bo‘lmasa, lekin kirishlar ko‘p va hech biri ustun bo‘lmasa, $z$ taqriban normal — har xil qo‘shiluvchilar uchun markaziy limit teoremasi bo‘yicha. $s^2 = 1/n$ da $z$ ning dispersiyasi kirish kvadratining o‘rtachasiga teng, ya’ni qatlam kengligiga bog‘liq emas. Bu Ksavye initsializatsiyasi, u <a data-lesson="8.4"></a> darsida batafsil ko‘rilgan. <em>Tekis</em> taqsimlangan vaznlarda tekshiramiz:</p>
+  <pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(0)
+n = 256                              # neyronning kirishlari
+x = rng.uniform(-1, 1, n)            # bitta obyekt
+a = np.sqrt(3 / n)                   # [-a, a] da tekis: dispersiya a²/3 = 1/n
+W = rng.uniform(-a, a, (20000, n))   # 20000 neyron
+z = W @ x
+s = np.sqrt((x**2).sum() / n)        # z ning formula bo‘yicha standart chetlanishi
+print(z.std().round(3), s.round(3))  # 0.602 0.603
+print([float(np.mean(np.abs(z) &lt;= k * s).round(4)) for k in (1, 2, 3)])
+# [0.6829, 0.9528, 0.997]  — 68–95–99,7 qoidasi</code></pre>
+  <h3>Modelning testdagi aniqligi</h3>
+  <p>$n$ ta test obyektidagi to‘g‘ri javoblar ulushi — $0$ yoki $1$ ga teng miqdorlarning o‘rtachasi. Agar model $p$ ehtimollik bilan to‘g‘ri javob bersa, bitta qo‘shiluvchining dispersiyasi $p(1-p)$, va markaziy limit teoremasi bo‘yicha taqribiy $95$ foizli interval — $\hat p \pm 1{,}96\sqrt{\hat p(1-\hat p)/n}$. Mingta obyektdagi $0{,}90$ aniqlik taxminan $\pm 0{,}019$ xatolik bilan ma’lum. Agar boshqa model o‘zining mingta obyektida $0{,}91$ ko‘rsatgan bo‘lsa, uni ishonch bilan yaxshiroq deyish uchun buning o‘zi kam.</p>
+  <h3>Ma’lumotlardagi shovqin</h3>
+  <p>Agar javob «qonuniyat plyus mayda hisobga olinmagan sabablar yig‘indisi» bo‘lsa, shovqinni normal deb hisoblash tabiiy. Aynan shu bitta farazdan kvadratik xato bo‘yicha o‘qitish kerakligi kelib chiqadi — xulosa <a data-lesson="5.4"></a> darsida.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Zichlikni ehtimollik deb qabul qilish">
+    <p>$f(250) \approx 0{,}0997$ qutilarning $10\,\%$ i roppa-rosa $250$ g ekanini bildirmaydi. Aniq qiymatning ehtimolligi nolga teng. $x$ atrofidagi uzunligi $h$ bo‘lgan qisqa kesmaga tushish ehtimolligi taxminan $f(x)\,h$: $249{,}5$ dan $250{,}5$ g gacha barcha qutilarning taxminan $0{,}0995$ qismi keladi.</p>
+  </div>
+  <div class="env warn" data-label="Dispersiyani standart chetlanish deb olish">
+    <p>$\mathcal N(250, 16)$ — bu $\sigma = 4$, $16$ emas. Dasturlarda ko‘pincha aksincha: <code>np.random.normal(250, 4)</code> standart chetlanishni qabul qiladi.</p>
+  </div>
+  <div class="env warn" data-label="Standart chetlanishlarni qo‘shish">
+    <p>Mustaqil miqdorlar yig‘indisida dispersiyalar qo‘shiladi. Ikki quti uchun yig‘indining standart chetlanishi $\sqrt{16 + 16} \approx 5{,}66$ g, $8$ emas. $X_1 - X_2$ ayirmada ham dispersiyalar ayrilmaydi, qo‘shiladi.</p>
+  </div>
+  <div class="env warn" data-label="«Ma’lumot ko‘p, demak u normal»">
+    <p>Markaziy limit teoremasi alohida kuzatuvlar haqida emas, yig‘indi yoki o‘rtacha haqida gapiradi. Million kishining daromadlari mingta kishiniki kabi nosimmetrik taqsimlangan. Qo‘ng‘iroqqa tanlanma <em>o‘rtachasining</em> taqsimoti yaqinlashadi.</p>
+  </div>
+  <div class="env warn" data-label="Ishonch intervalini parametr ehtimolligi deb o‘qish">
+    <p>Hisoblangan $[249{,}34; 253{,}26]$ interval haqida «$\mu$ unda $95\,\%$ ehtimollik bilan yotadi» deyish noto‘g‘ri. Bu yerda tasodif qolmagan: $\mu$ yo ichkarida, yo tashqarida. To‘g‘risi: interval $5\,\%$ hollarda xato qiladigan usul bilan olingan.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="qutilar ulushi">
+    <p>Quti massasi $X \sim \mathcal N(250, 16)$. $256$ g dan og‘ir qutilar ulushini va $246$ dan $258$ g gacha bo‘lgan qutilar ulushini toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$256$ uchun: $z = 6/4 = 1{,}5$, shuning uchun $P(X &gt; 256) = 1 - \Phi(1{,}5) = 1 - 0{,}9332 = 0{,}0668$.</p>
+      <p>Kesma uchun: $z$ qiymati $-1$ dan $2$ gacha, $\Phi(2) - \Phi(-1) = 0{,}9772 - (1 - 0{,}8413) = 0{,}8186$ (ko‘proq xona bilan; jadvalning yaxlitlangan qiymatlari $0{,}8185$ beradi).</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="teskari masala">
+    <p>Qutilarning faqat $1\,\%$ i undan yengil bo‘lishi uchun quti ustiga qanday massa yozish kerak? $\Phi(2{,}326) \approx 0{,}99$ ekani ma’lum.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$P(X &lt; c) = 0{,}01$ bo‘ladigan $c$ kerak. Simmetriya bo‘yicha $\Phi(-2{,}326) = 0{,}01$, demak $\frac{c - 250}{4} = -2{,}326$ va $c = 250 - 9{,}304 \approx 240{,}7$ g.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="yig‘indi va ko‘paytirish">
+    <p>Yashikda $16$ ta mustaqil quti bor. Unda $3984$ g dan kam qahva bo‘lish ehtimolligi qancha? Nega yashik massasini $16X$ deb olish mumkin emas, bunda $X$ — bitta quti massasi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$S \sim \mathcal N(4000, 256)$, $z = -16/16 = -1$, $P(S &lt; 3984) = \Phi(-1) = 0{,}1587$.</p>
+      <p>$16X$ miqdor bitta qutining o‘n oltita <em>bir xil</em> nusxasidan iborat yashikni tasvirlagan bo‘lardi: uning dispersiyasi $16^2 \cdot 16 = 4096$, standart chetlanishi $16$ emas, $64$ g. Mustaqil chetlanishlar bir-birini qisman yo‘qotadi, bitta chetlanishning nusxalari esa — yo‘q.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikki avtomat">
+    <p>Birinchi avtomat $X \sim \mathcal N(250, 16)$, ikkinchisi $Y \sim \mathcal N(252, 9)$ massa beradi, miqdorlar mustaqil. Birinchi avtomat qutisi ikkinchisinikidan og‘ir bo‘lish ehtimolligi qancha? $\Phi(0{,}4) \approx 0{,}6554$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Chiziqli almashtirish haqidagi teorema bo‘yicha $-Y \sim \mathcal N(-252, 9)$, shuning uchun $X - Y \sim \mathcal N(-2,\; 16 + 9) = \mathcal N(-2, 25)$. Dispersiyalar qo‘shildi.</p>
+      <p>$P(X - Y &gt; 0) = 1 - \Phi\!\left(\frac{0 + 2}{5}\right) = 1 - \Phi(0{,}4) = 0{,}3446$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="tangani yuz marta tashlash">
+    <p>Halol tanga $100$ marta tashlanganda kamida $60$ marta gerb tushish ehtimolligini markaziy limit teoremasi yordamida baholang. Aniq javob — $0{,}0284$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Gerblar soni — $\mu = 0{,}5$ va $\sigma^2 = 0{,}25$ bo‘lgan $100$ ta miqdor yig‘indisi: o‘rtachasi $50$, standart chetlanishi $\sqrt{25} = 5$. $z = (60 - 50)/5 = 2$ ni to‘g‘ridan-to‘g‘ri qo‘yish $1 - \Phi(2) = 0{,}0228$ beradi — aniq javobdan sezilarli kam.</p>
+      <p>Gerblar soni butun, va «kamida $60$» hodisasi «$59{,}5$ dan ko‘p» bilan bir xil. $60$ ustidagi ustun $[59{,}5; 60{,}5]$ kesmani egallaydi, shuning uchun yuzani $59{,}5$ dan boshlab olish kerak: $z = 1{,}9$, $1 - \Phi(1{,}9) = 0{,}0287$. Bu <em>uzluksizlik tuzatmasini</em> diskret miqdor uzluksizi bilan almashtirilganda doim qilish foydali.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="test hajmi">
+    <p>Model $1000$ obyektdan $900$ tasini to‘g‘ri tasniflagan. Uning aniqligi uchun $95$ foizli interval tuzing. Xatolik $\pm 0{,}01$ bo‘lishi uchun nechta test obyekti kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\hat p = 0{,}9$, $\sqrt{0{,}9 \cdot 0{,}1/1000} \approx 0{,}00949$, yarim kenglik $1{,}96 \cdot 0{,}00949 \approx 0{,}0186$. Interval taxminan $[0{,}881; 0{,}919]$.</p>
+      <p>$1{,}96\sqrt{0{,}09/n} \le 0{,}01$ kerak, bundan $n \ge \frac{1{,}96^2 \cdot 0{,}09}{0{,}01^2} \approx 3457{,}4$, ya’ni $3458$ obyekt. Xatolik taxminan $1{,}86$ marta kamaydi — buning uchun $1{,}86^2 \approx 3{,}46$ marta ko‘p obyekt kerak bo‘ldi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="normal, lekin birgalikda emas">
+    <p>$X \sim \mathcal N(0, 1)$ bo‘lsin, $S$ esa $X$ ga bog‘liq emas va $\frac12$ ehtimollik bilan $1$ yoki $-1$ ga teng. $Y = SX$ deb olamiz. $Y$ normal ekanini, $X$ va $Y$ korrelyatsiyalanmagan, lekin bog‘liq ekanini va $X + Y$ normal emasligini isbotlang. Nega bu yig‘indi haqidagi teoremaga zid emas?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><strong>$Y$ normal.</strong> To‘la ehtimollik formulasi bo‘yicha $P(Y \le y) = \frac12P(X \le y) + \frac12P(-X \le y)$. Simmetriya bo‘yicha $-X \sim \mathcal N(0, 1)$, shuning uchun ikkala ehtimollik $\Phi(y)$ ga teng va $P(Y \le y) = \Phi(y)$.</p>
+      <p><strong>Korrelyatsiyalanmagan.</strong> $\mathbb{E}[XY] = \mathbb{E}[S X^2] = \mathbb{E}[S]\,\mathbb{E}[X^2] = 0 \cdot 1 = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$.</p>
+      <p><strong>Bog‘liq.</strong> Doim $|Y| = |X|$. Masalan, $P(|X| \le 1,\ |Y| &gt; 1) = 0$, garchi ehtimolliklar ko‘paytmasi $0{,}6827 \cdot 0{,}3173$ nolga teng bo‘lmasa ham.</p>
+      <p><strong>Yig‘indi.</strong> $S = -1$ da $X + Y = 0$ bo‘ladi, demak $P(X + Y = 0) = \frac12$. $\sigma &gt; 0$ bo‘lgan normal miqdorda har bir qiymatning ehtimolligi nol, yig‘indi esa aynan nol ham emas. Yig‘indi haqidagi teorema mustaqillikni talab qiladi, bu yerda esa u buzilgan.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathcal N(\mu, \sigma^2)$ zichligi: $f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$; $\mu$ — o‘rtacha va markaz, $\sigma$ — standart chetlanish va markazdan egilish nuqtalarigacha masofa.</li>
+      <li>$Z = (X - \mu)/\sigma$ — standart normal miqdor; istalgan ehtimollik $\Phi$ ga keltiriladi.</li>
+      <li>Markazdan $\sigma$, $2\sigma$, $3\sigma$ chegarasida ehtimollikning $68{,}27\,\%$, $95{,}45\,\%$, $99{,}73\,\%$ i yotadi. $242$ g dan yengil qutilar ulushi — $\Phi(-2) = 0{,}0228$.</li>
+      <li>Mustaqil normal miqdorlar yig‘indisi normal; o‘rtachalar va dispersiyalar qo‘shiladi. $n$ ta kuzatuv o‘rtachasining standart chetlanishi $\sigma/\sqrt n$.</li>
+      <li>Markaziy limit teoremasi: dispersiyasi chekli va noldan farqli, mustaqil, bir xil taqsimlangan miqdorlarning normallangan yig‘indisi $\mathcal N(0, 1)$ ga intiladi; xato $1/\sqrt n$ tartibida. Koshi taqsimotiga teorema qo‘llanmaydi.</li>
+      <li>$\bar x \pm 1{,}96\,\sigma/\sqrt n$ — tanlanmalarning $95\,\%$ ida $\mu$ ni qoplaydigan interval.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$X \\sim \\mathcal N(100, 25)$ miqdor. Qiymatlarning qancha ulushi $90$ va $110$ orasida yotadi?", "options": ["taxminan $31\\,\\%$", "taxminan $68\\,\\%$", "taxminan $95\\,\\%$", "taxminan $99{,}7\\,\\%$"], "answer": 2, "explain": "Ikkinchi parametr — dispersiya, shuning uchun $\\sigma = 5$, kesma esa $\\mu \\pm 2\\sigma$: $95{,}45\\,\\%$. $25$ ni standart chetlanish deb olsangiz, $31\\,\\%$ javobi chiqadi."},
+  {"q": "Nuqtadagi zichlik $f(3) = 1{,}6$. Bu nimani bildiradi?", "options": ["$3$ yaqinidagi kichik $h$ uzunlikdagi kesmaga taxminan $1{,}6h$ ehtimollik to‘g‘ri keladi", "Formulada xato bor: zichlik $1$ dan katta bo‘la olmaydi", "$3$ qiymati $1{,}6$ ehtimollik bilan tushadi", "Miqdorning o‘rtachasi $1{,}6$ ga teng"], "answer": 0, "explain": "Ehtimollik — grafik ostidagi yuza. Tor qo‘ng‘iroq istalgancha baland bo‘lishi mumkin: $\\sigma = 0{,}1$ da markazdagi balandlik taxminan $3{,}99$."},
+  {"q": "$X \\sim \\mathcal N(5, 9)$ va $Y \\sim \\mathcal N(1, 16)$ mustaqil. $X - Y$ ning standart chetlanishi nechaga teng?", "options": ["$1$", "$\\sqrt{7}$", "$7$", "$5$"], "answer": 3, "explain": "Dispersiyalar ayirma uchun ham qo‘shiladi: $9 + 16 = 25$, ildizi $5$. Dispersiyalarni ayirish mumkin emas: miqdorni ayirish uning noaniqligini qo‘shadi."},
+  {"q": "Markaziy limit teoremasi nimani tasdiqlaydi?", "options": ["Katta tanlanma doim normal taqsimlangan", "Dispersiyasi chekli va noldan farqli, mustaqil, bir xil taqsimlangan miqdorlar normallangan yig‘indisining taqsimoti $\\mathcal N(0, 1)$ ga yaqinlashadi", "Tanlanma o‘rtachasi $\\mu$ ga intiladi", "$n \\ge 30$ da istalgan tasodifiy miqdorlar yig‘indisi normal"], "answer": 1, "explain": "Gap alohida kuzatuvlar haqida emas, yig‘indi yoki o‘rtacha haqida. O‘rtachaning $\\mu$ ga intilishi — katta sonlar qonuni, boshqa tasdiq. Teoremada $30$ soni yo‘q, qo‘shiluvchilarga shartlar esa bor."},
+  {"q": "Tanlanma hajmi $25$ dan $100$ ga oshirildi. $\\sigma$ ma’lum bo‘lganda o‘rtacha uchun $95$ foizli interval kengligi qanday o‘zgaradi?", "options": ["$4$ marta kamayadi", "o‘zgarmaydi", "$2$ marta kamayadi", "$16$ marta kamayadi"], "answer": 2, "explain": "Kenglik $1/\\sqrt n$ ga proporsional, $\\sqrt{100/25} = 2$."},
+  {"q": "$95$ foizli ishonch intervali haqidagi qaysi tasdiq to‘g‘ri?", "options": ["Kuzatuvlarning $95\\,\\%$ i uning ichida yotadi", "U qurilgan usul noma’lum $\\mu$ ni tanlanmalarning $95\\,\\%$ ida qoplaydi", "Hisoblangandan keyin $\\mu$ unda $0{,}95$ ehtimollik bilan yotadi", "Keyingi tanlanma o‘rtachasi unga $0{,}95$ ehtimollik bilan tushadi"], "answer": 1, "explain": "Interval uchlari tasodifiy, $\\mu$ esa o‘zgarmas son. Alohida kuzatuvlar ancha keng tarqalgan: ularning standart chetlanishi $\\sigma/\\sqrt n$ emas, $\\sigma$."},
+  {"q": "Koshi taqsimotli mustaqil miqdorlarni o‘rtachalaymiz. $n$ o‘sganda o‘rtacha bilan nima bo‘ladi?", "options": ["O‘rtachaning tarqoqligi kamaymaydi: u bitta miqdor kabi taqsimlangan", "U nolga intiladi, lekin sekin", "$n$ yetarlicha katta bo‘lganda u normal bo‘ladi", "Uning tarqoqligi $1/\\sqrt n$ kabi kamayadi"], "answer": 0, "explain": "Koshi taqsimotining na o‘rtachasi, na dispersiyasi bor, shuning uchun katta sonlar qonuni ham, markaziy limit teoremasi ham unga qo‘llanmaydi. $n$ ta Koshi miqdorining o‘rtachasi — yana Koshi miqdori."},
+  {"q": "Belgi standartlashtirildi: o‘rtacha ayrildi va standart chetlanishga bo‘lindi. Uning taqsimoti qanday bo‘ldi?", "options": ["Standart normal", "Obyektlar $30$ tadan ko‘p bo‘lsa, normal", "$[-1; 1]$ da tekis", "Avvalgi shaklda, lekin o‘rtachasi $0$ va dispersiyasi $1$"], "answer": 3, "explain": "Chiziqli almashtirish zichlik grafigini siljitadi va cho‘zadi, lekin shaklini o‘zgartirmaydi. Natija faqat dastlabki belgi normal bo‘lgandagina normal bo‘ladi."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

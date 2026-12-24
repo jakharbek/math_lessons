@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="uz" data-lesson="5.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.2 Tasodifiy miqdor — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Tasodifiy miqdor mayda detallarigacha: taqsimot, taqsimot funksiyasi va zichlik, matematik kutilma va uning chiziqliligi, dispersiya, kovariatsiya va korrelyatsiya, Chebishev tengsizligi va katta sonlar qonuni isbotlari bilan, siljimagan dispersiya, empirik risk.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+<h2>Bu nima uchun kerak</h2>
+<p class="lead">Avvalgi klassifikator xatlarning $80\%$ ini to‘g‘ri topar edi. Yangisi $100$ ta xatda tekshirildi va $84$ tasini to‘g‘ri topdi. U yaxshiroqmi yoki aynan shu yuzta xatda omadi keldimi?</p>
+<p>Boshqa yuzta xat olsak, boshqa son chiqadi. To‘g‘ri javoblar ulushining o‘zi tasodifiy, qaror uchun esa u nima atrofida va qanchalik kuchli tebranishini bilish kerak. Alohida hodisalar ehtimolliklari (<a data-lesson="5.1"></a>) bu yerda yetmaydi: tasodifiy <em>sonlar</em> uchun til kerak. Uning asosiy so‘zlari — taqsimot, o‘rtacha va dispersiya.</p>
+<p>Modellarni o‘qitish ham shu tilda gapiradi. Tasodifiy obyektdagi yo‘qotish — tasodifiy son, yo‘qotish funksiyasi esa uning o‘rtachasi. Tasodifiy mini-paket bo‘yicha gradiyent ham tasodifiy miqdor. Dars oxirigacha $84$ ta xat haqidagi savolga javob beramiz va ishonchli javob uchun nechta xat kerakligini aniqlaymiz.</p>
+</section>
+
+<section id="intuition">
+<h2>Intuitsiya: har bir natijada bitta son</h2>
+<p>Uchta xat keldi. Har biri boshqalardan bog‘liqsiz holda $0{,}2$ ehtimollik bilan spam. Natijani uchlik ko‘rinishida yozamiz: $1$ — spam, $0$ — oddiy xat. Natijalar sakkizta, lekin ko‘pincha butun natija emas, bitta son muhim: nechta spam keldi. Uni $X$ deb belgilaymiz.</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Natijalar</th><th>$X$</th><th>Bittasining ehtimolligi</th><th>$P(X = k)$</th></tr></thead>
+  <tbody>
+    <tr><td>000</td><td>$0$</td><td>$0{,}8^3 = 0{,}512$</td><td>$0{,}512$</td></tr>
+    <tr><td>100, 010, 001</td><td>$1$</td><td>$0{,}2 \cdot 0{,}8^2 = 0{,}128$</td><td>$3 \cdot 0{,}128 = 0{,}384$</td></tr>
+    <tr><td>110, 101, 011</td><td>$2$</td><td>$0{,}2^2 \cdot 0{,}8 = 0{,}032$</td><td>$3 \cdot 0{,}032 = 0{,}096$</td></tr>
+    <tr><td>111</td><td>$3$</td><td>$0{,}2^3 = 0{,}008$</td><td>$0{,}008$</td></tr>
+  </tbody>
+</table></div>
+<p>Oxirgi ustun — $X$ haqida bilish kerak bo‘lgan hamma narsa: qanday qiymatlar bo‘ladi va qanchalik tez-tez. Uning yig‘indisi $1$ ga teng, chunki har bir natija roppa-rosa bitta satrga tushdi. Bu jadvalga butun dars davomida qaytamiz.</p>
+</section>
+
+<section id="definition">
+<h2>Ta’rif: miqdor va uning taqsimoti</h2>
+<div class="env def" data-name="tasodifiy miqdor">
+<p><strong>Tasodifiy miqdor</strong> (random variable) — tajribaning har bir natijasiga son mos qo‘yadigan $X: \Omega \to \mathbb{R}$ funksiya. Bunda istalgan $x$ uchun $\{X \le x\}$ natijalar to‘plami hodisa bo‘lishi, ya’ni ehtimollikka ega bo‘lishi kerak.</p>
+</div>
+<p>Tasodifiy bo‘lgani — natija, $X$ funksiyaning o‘zi esa qat’iy berilgan. Bosh harf bilan miqdor, kichigi bilan uning mumkin bo‘lgan qiymati yoziladi: $P(X = x)$ «$X$ miqdor $x$ qiymatni qabul qilish ehtimolligi» deb o‘qiladi.</p>
+<div class="env def" data-name="diskret miqdor">
+<p>Agar miqdorning qiymatlarini sanab chiqish mumkin bo‘lsa, ya’ni $x_1, x_2, \ldots$ — chekli yoki cheksiz ro‘yxat bo‘lsa, u <strong>diskret</strong> (discrete) deyiladi. Uning <strong>taqsimoti</strong> — $p_i = P(X = x_i)$ ehtimolliklar; barcha $p_i \ge 0$, yig‘indisi esa $1$ ga teng.</p>
+</div>
+<p>Eng sodda miqdor ikkita qiymat oladi: $p$ ehtimollik bilan $1$ va $1 - p$ ehtimollik bilan $0$. Bu — <span class="term">Bernulli taqsimoti</span> (Bernoulli). «Ha yoki yo‘q» degan har qanday savolning javobi shunday: xat spammi, klassifikator to‘g‘ri javob berdimi. $A$ hodisa ro‘y berganda $1$ ga, aks holda $0$ ga teng miqdor $A$ hodisaning <span class="term">indikatori</span> deyiladi.</p>
+<p>Muvaffaqiyat ehtimolligi $p$ bo‘lgan $n$ ta bog‘liqsiz sinovdagi muvaffaqiyatlar soni <span class="term">binomial taqsimot</span>ga (binomial) ega. Mulohaza jadvaldagidek. $k$ ta muvaffaqiyatli bitta zanjirning ehtimolligi $p^k(1-p)^{n-k}$, bunday zanjirlar esa $C_n^k$ ta — muvaffaqiyatlar o‘rnini tanlash usullari soni:</p>
+<div class="eq" id="eq-binom">$$P(X = k) = C_n^k\, p^k (1 - p)^{n-k}, \qquad k = 0, 1, \ldots, n.$$</div>
+</section>
+
+<section id="cdf">
+<h2>Taqsimot funksiyasi va zichlik</h2>
+<p>Server javobigacha bo‘lgan vaqt istalgan musbat son bo‘lishi mumkin. Uning qiymatlarini sanab bo‘lmaydi va har bir alohida qiymatning ehtimolligi nolga teng. Lekin «miqdor $x$ dan katta bo‘lmasligi ehtimolligi qancha?» degan savol har doim ma’noga ega.</p>
+<div class="env def" data-name="taqsimot funksiyasi">
+<p>$X$ miqdorning <strong>taqsimot funksiyasi</strong> (cumulative distribution function, CDF) — barcha $x \in \mathbb{R}$ da aniqlangan $F(x) = P(X \le x)$ funksiya.</p>
+</div>
+<div class="env thm" data-name="taqsimot funksiyasining xossalari">
+  <ol>
+<li>$a \lt b$ bo‘lganda $P(a \lt X \le b) = F(b) - F(a)$; xususan, $F$ kamaymaydi.</li>
+<li>$x \to -\infty$ da $F(x) \to 0$ va $x \to +\infty$ da $F(x) \to 1$.</li>
+<li>$F$ ning $x$ nuqtadagi sakrashi $P(X = x)$ ga teng.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> $\{X \le b\}$ hodisa birgalikda bo‘lmagan $\{X \le a\}$ va $\{a \lt X \le b\}$ hodisalarga ajraladi. Shuning uchun $F(b) = F(a) + P(a \lt X \le b)$, ehtimollik esa nomanfiy.</p>
+<p><strong>2.</strong> $n = 1, 2, \ldots$ da $\{X \le n\}$ hodisalar o‘sadi va ularning birlashmasi — butun $\Omega$: har bir $X(\omega)$ son qandaydir $n$ dan kichik. Ehtimollikning uzluksizligiga ko‘ra (<a data-lesson="5.1"></a>, «Chuqurroq» bloki) $F(n) \to P(\Omega) = 1$, $F$ kamaymagani uchun $F(x) \to 1$ ham. $\{X \le -n\}$ hodisalar kamayadi, kesishmasi bo‘sh, shuning uchun $F(-n) \to 0$.</p>
+<p><strong>3.</strong> 1-bandga ko‘ra $F(x) - F\left(x - \frac1n\right) = P\left(x - \frac1n \lt X \le x\right)$. Bu hodisalar kamayadi, kesishmasi — $\{X = x\}$, va o‘sha uzluksizlikka ko‘ra ayirma $P(X = x)$ ga intiladi. O‘ngda sakrash yo‘q: $\left\{x \lt X \le x + \frac1n\right\}$ hodisalar bo‘sh to‘plamga kamayadi, shuning uchun $F\left(x + \frac1n\right) \to F(x)$.</p>
+  </div>
+</details>
+<p>Diskret miqdorda $F$ — zinapoya: butun ehtimollik sakrashlarda. Boshqa chekka hol — sakrashlar yo‘q, ehtimollik esa oraliq bo‘ylab yoyilgan.</p>
+<div class="env def" data-name="uzluksiz miqdor, zichlik">
+<p>Agar shunday $f(x) \ge 0$ funksiya mavjud bo‘lib, barcha $a \le b$ uchun</p>
+  <div class="eq" id="eq-density">$$P(a \le X \le b) = \int_a^b f(x)\,dx.$$</div>
+<p>bo‘lsa, miqdor <strong>uzluksiz</strong> (continuous) deyiladi. $f$ funksiya <strong>zichlik</strong> (probability density) deb ataladi. Uning ostidagi butun yuza $1$ ga teng.</p>
+</div>
+<p>Ehtimollik yuzaga aylandi (<a data-lesson="4.1"></a>). $a = b$ da yuza nolga teng, shuning uchun $P(X = a) = 0$ va tengsizliklar qat’iymi yoki yo‘qmi — farqi yo‘q. Taqsimot funksiyasi yuzani to‘playdi, $F(x) = \int_{-\infty}^x f(t)\,dt$, $f$ uzluksiz bo‘lgan joyda esa $F'(x) = f(x)$ — bu analiz asosiy teoremasining birinchi qismi (<a data-lesson="4.2"></a>).</p>
+<div class="env warn" data-label="Zichlik — ehtimollik emas">
+<p>$[0; 0{,}5]$ da tekis taqsimlangan miqdorning zichligi $2$ ga teng. Ziddiyat yo‘q: ehtimollik — bu yuza, $2 \cdot 0{,}5 = 1$. Zichlik «uzunlik birligiga to‘g‘ri keladigan ehtimollik»da o‘lchanadi: $x$ nuqta yaqinidagi uzunligi $\Delta x$ bo‘lgan qisqa oraliqqa tushish ehtimolligi taxminan $f(x)\,\Delta x$.</p>
+</div>
+<p>Ikkita uzluksiz taqsimot darhol kerak bo‘ladi. $[a; b]$ dagi <span class="term">tekis</span> (uniform) taqsimot: kesma ichida $f(x) = \frac{1}{b-a}$, tashqarisida $0$. $\lambda \gt 0$ parametrli <span class="term">ko‘rsatkichli</span> (exponential) taqsimot: $x \ge 0$ da $f(x) = \lambda e^{-\lambda x}$, $x \lt 0$ da $0$. U kutish vaqtini tasvirlaydi: $x \ge 0$ da $P(X \gt x) = e^{-\lambda x}$.</p>
+
+<div data-widget="dist">
+<p class="figcaption">Yuqorida — taqsimot, pastda — $F$. «10 tadan spam» — $n = 10$, $p = 0{,}2$ li binomial; «tekis» — $[2; 8]$ da; «ko‘rsatkichli» — $\lambda = 0{,}5$ bilan. Pastki grafikdagi nuqtani yoki slayderni torting. Yuqoridagi ko‘k — $x$ dan chapda to‘plangan qism, xuddi shu son — $F$ ning balandligi. Birinchi misolda nuqtani butun son ustidan o‘tkazing: $F$ aynan ustuncha balandligiga sakraydi.</p>
+</div>
+<p>Aralash miqdorlar ham bor. $Z$ nol atrofida zichlikka ega bo‘lsa, ReLU chiqishi $\max(0, Z)$ nolda sakrashga, undan o‘ngda zichlikka ega: u diskret ham, uzluksiz ham emas. Taqsimot funksiyasi uni ham tasvirlaydi.</p>
+</section>
+
+<section id="mean">
+<h2>Matematik kutilma</h2>
+<p>Xatlar uchligi $1000$ marta kelgan bo‘lsin. Taxminan $512$ tasida spam yo‘q, $384$ tasida bitta, $96$ tasida ikkita, $8$ tasida uchta spam bor. Jami spam $384 + 2 \cdot 96 + 3 \cdot 8 = 600$ ga yaqin, ya’ni bitta uchlikka $0{,}6$. $1000$ ga bo‘lish sanoqlarni ehtimolliklarga aylantirdi: $0 \cdot 0{,}512 + 1 \cdot 0{,}384 + 2 \cdot 0{,}096 + 3 \cdot 0{,}008 = 0{,}6$.</p>
+<div class="env def" data-name="matematik kutilma">
+<p>$X$ miqdorning <strong>matematik kutilmasi</strong> yoki <strong>o‘rtachasi</strong> (expected value, mean) — quyidagi son:</p>
+  <div class="eq" id="eq-mean">$$\mathbb{E}[X] = \sum_i x_i\, p_i \quad \text{yoki} \quad \mathbb{E}[X] = \int_{-\infty}^{+\infty} x f(x)\,dx$$</div>
+<p>(diskret va uzluksiz miqdor uchun). Bunda $\sum |x_i|\, p_i$ yig‘indi ($|x| f(x)$ ning integrali) chekli bo‘lishi talab qilinadi; aks holda kutilma mavjud emas deyiladi.</p>
+</div>
+<p>Kutilma ko‘pincha $\mu$ bilan belgilanadi. $0{,}6$ ta xat olib bo‘lmaydi: o‘rtacha — taqsimot markazi, eng ehtimolli qiymat ham, bitta tajriba prognozi ham emas. Mexanik ma’nosi aniq: richagning $x_i$ nuqtalariga $p_i$ yuklar qo‘yilsa, u $\mu$ nuqtadagi tayanchda muvozanatlashadi, chunki $\sum (x_i - \mu)\, p_i = \mu - \mu = 0$.</p>
+
+<div data-widget="balance">
+<p class="figcaption">Ustunchalar — $0, 1, \ldots, 6$ qiymatlar ehtimolliklari, uchburchak — $\mathbb{E}[X]$ nuqtadagi tayanch, to‘q sariq kesma — $\mathbb{E}[X] \pm \sigma$ ($\sigma$ haqida — keyingi bo‘limda). Ustuncha uchini torting: yig‘indi $1$ bo‘lib qolishi uchun qolgan ehtimolliklar proporsional o‘zgaradi. «Soqqa» va «ikki chekka»ni solishtiring: ikkinchisi bir marta ham tushmaydigan butun $3$ o‘rtachani va eng katta tarqoqlikni beradi.</p>
+</div>
+<p>Miqdorning funksiyasidan o‘rtacha yangi taqsimotsiz hisoblanadi: $g(x_i)$ qiymatlar o‘sha $p_i$ ehtimolliklar bilan uchraydi.</p>
+<div class="eq" id="eq-lotus">$$\mathbb{E}[g(X)] = \sum_i g(x_i)\, p_i \quad \text{yoki} \quad \mathbb{E}[g(X)] = \int_{-\infty}^{+\infty} g(x) f(x)\,dx.$$</div>
+<p>Masalan, $\mathbb{E}[X^2] = 1 \cdot 0{,}384 + 4 \cdot 0{,}096 + 9 \cdot 0{,}008 = 0{,}84$. Bu $0{,}6^2 = 0{,}36$ emas: o‘rtacha kvadrat va o‘rtachaning kvadrati — turli sonlar.</p>
+<div class="env thm" data-name="kutilmaning chiziqliligi">
+<p>Agar $X$ va $Y$ ning kutilmalari mavjud bo‘lsa, istalgan $a$, $b$ sonlar uchun</p>
+  <div class="eq" id="eq-linear">$$\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y], \qquad \mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b.$$</div>
+<p>$X$ va $Y$ ning bog‘liqsizligi talab qilinmaydi. Bundan tashqari, har bir natijada $X \le Y$ bo‘lsa, $\mathbb{E}[X] \le \mathbb{E}[Y]$.</p>
+</div>
+<details class="proof">
+<summary>Diskret natijalar fazosi uchun isbot</summary>
+  <div class="proof-body">
+<p>$\omega$ natijalarni sanab chiqish mumkin va natija ehtimolligi $P(\omega)$ bo‘lsin. Natijalarni uchta xat jadvalidagidek $X$ qiymati bo‘yicha guruhlaymiz: $\{X = x_i\}$ guruhning hissasi $x_i p_i$. Demak, kutilma — natijalar bo‘yicha yig‘indi:</p>
+    <div class="eq" id="eq-omega">$$\mathbb{E}[X] = \sum_{\omega} X(\omega)\, P(\omega).$$</div>
+<p>Cheksiz yig‘indi absolyut yaqinlashgani uchun hadlarini guruhlash va o‘rnini almashtirish mumkin. Xuddi shu guruhlash <a class="eq-ref" href="#eq-lotus"></a> ni isbotlaydi. Endi hammasi yig‘indilar xossalaridan kelib chiqadi:</p>
+    $$\sum_{\omega} \big(X(\omega) + Y(\omega)\big) P(\omega) = \sum_{\omega} X(\omega) P(\omega) + \sum_{\omega} Y(\omega) P(\omega).$$
+<p>$X$ va $Y$ o‘zaro qanday bog‘langani haqida gap bo‘lmadi: har bir natijada alohida qo‘shamiz. $a$ ko‘paytuvchi yig‘indidan tashqariga chiqadi, $\sum b P(\omega) = b$. Agar barcha $\omega$ da $X(\omega) \le Y(\omega)$ bo‘lsa, nomanfiy vaznli yig‘indilar uchun ham shu tengsizlik to‘g‘ri.</p>
+<p>Teorema zichlikka ega miqdorlar uchun ham to‘g‘ri, lekin umumiy holda u Lebeg integrali orqali isbotlanadi; bu yerda buni isbotsiz qabul qilamiz. Keyingi isbotlarda kutilmaning faqat shu xossalari ishlatiladi.</p>
+  </div>
+</details>
+<div class="env example" data-name="binomial o‘rtachasi yig‘indisiz">
+<p>$X_i$ — $i$-sinovdagi muvaffaqiyat indikatori bo‘lsin. U holda $\mathbb{E}[X_i] = 1 \cdot p + 0 \cdot (1 - p) = p$, muvaffaqiyatlar soni esa $X = X_1 + \ldots + X_n$. Chiziqlilikka ko‘ra $\mathbb{E}[X] = np$. Uchta xat uchun $3 \cdot 0{,}2 = 0{,}6$ — jadvaldagi sonning o‘zi. Xatlar bir-biriga bog‘liq bo‘lganda ham o‘rtacha shunday qolardi, garchi <a class="eq-ref" href="#eq-binom"></a> taqsimot endi yaramasa ham.</p>
+</div>
+<details class="deeper">
+<summary>Chuqurroq: kutilmasi yo‘q miqdor</summary>
+  <div class="deeper-body">
+<p>Tanga birinchi gerbgacha tashlanadi. Gerb $k$-tashlashda tushsa, yutuq $2^k$ ga teng. Buning ehtimolligi $2^{-k}$, har bir qo‘shiluvchi $2^k \cdot 2^{-k} = 1$, shuning uchun yig‘indi cheksiz: kutilma yo‘q. Bu — <em>Peterburg paradoksi</em>. O‘yinlarning uzun seriyasidagi o‘rtacha yutuq biror son atrofida tinchlanmaydi va bu darsdagi katta sonlar qonuni unga qo‘llanmaydi.</p>
+  </div>
+</details>
+</section>
+
+<section id="variance">
+<h2>Dispersiya</h2>
+<p>Ikki model o‘rtacha nolga adashadi. Birinchisining xatolari teng ulushda $-1$ va $1$, ikkinchisiniki $-10$ va $10$. O‘rtacha ularni farqlamaydi, tarqoqlik o‘lchovi kerak. O‘rtacha chetlanish $\mathbb{E}[X - \mu]$ foydasiz: chiziqlilikka ko‘ra u har doim nolga teng. Shuning uchun chetlanishlar kvadratga oshiriladi.</p>
+<div class="env def" data-name="dispersiya, standart chetlanish">
+<p>$\mu = \mathbb{E}[X]$ va $\mathbb{E}[X^2]$ kutilma chekli bo‘lsin. $X$ miqdorning <strong>dispersiyasi</strong> (variance) — o‘rtachadan chetlanishning o‘rtacha kvadrati:</p>
+  <div class="eq" id="eq-var">$$\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big].$$</div>
+<p><strong>Standart chetlanish</strong> (standard deviation) — $\sigma = \sqrt{\mathrm{Var}(X)}$. U $X$ bilan bir xil birliklarda o‘lchanadi.</p>
+</div>
+<div class="env note" data-label="Bitta harf, ikki ma’no">
+<p>Kursning bu qismida $\sigma$ — son, standart chetlanish. Sigmoida ham shu harf bilan belgilanadi, lekin har doim argumenti bilan: $\sigma(z)$.</p>
+</div>
+<div class="env thm" data-name="dispersiya xossalari">
+<p>Istalgan $a$, $b$, $c$ sonlar uchun:</p>
+  <ol>
+<li>$\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$;</li>
+<li>$\mathrm{Var}(aX + b) = a^2\, \mathrm{Var}(X)$;</li>
+<li>$\mathbb{E}\big[(X - c)^2\big] = \mathrm{Var}(X) + (\mu - c)^2$, shuning uchun o‘rtacha kvadratik xato $c = \mu$ da eng kichik.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p><strong>3.</strong> $X - c = (X - \mu) + (\mu - c)$ deb yozamiz; ikkinchi qo‘shiluvchi — son. Kvadratni ochamiz va kutilma olamiz: $\mathbb{E}[(X - c)^2] = \mathbb{E}[(X - \mu)^2] + 2(\mu - c)\,\mathbb{E}[X - \mu] + (\mu - c)^2$. O‘rtadagi had nolga teng, chunki $\mathbb{E}[X - \mu] = 0$.</p>
+<p><strong>1.</strong> Bu $c = 0$ dagi 3-band: $\mathbb{E}[X^2] = \mathrm{Var}(X) + \mu^2$.</p>
+<p><strong>2.</strong> $aX + b$ miqdorning o‘rtachasi $a\mu + b$, shuning uchun uning chetlanishi — $a(X - \mu)$: $b$ siljish yo‘qoldi. Chetlanish kvadrati — $a^2 (X - \mu)^2$, $a^2$ ko‘paytuvchi kutilmadan tashqariga chiqadi.</p>
+  </div>
+</details>
+<p>3-band o‘qitish uchun muhim. Agar model faqat bitta $c$ son bilan javob bera olsa, jarima esa xato kvadrati bo‘lsa, eng yaxshi javob — o‘rtacha, eng kichik yo‘qotish esa dispersiyaga teng.</p>
+</section>
+
+<section id="bones">
+<h2>Mayda detallarigacha: uchta xat</h2>
+<p>Uchta xat orasidagi spamlar soni dispersiyasini ikki yo‘l bilan hisoblab, solishtiramiz.</p>
+<div class="bones">
+  <details class="bone" open>
+<summary>Ta’rif bo‘yicha: chetlanishlar, kvadratlar, ehtimolliklar</summary>
+    <div class="bone-body">
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>$x$</th><th>$x - 0{,}6$</th><th>$(x - 0{,}6)^2$</th><th>$P(X = x)$</th><th>ko‘paytma</th></tr></thead>
+  <tbody>
+    <tr><td>$0$</td><td>$-0{,}6$</td><td>$0{,}36$</td><td>$0{,}512$</td><td>$0{,}18432$</td></tr>
+    <tr><td>$1$</td><td>$0{,}4$</td><td>$0{,}16$</td><td>$0{,}384$</td><td>$0{,}06144$</td></tr>
+    <tr><td>$2$</td><td>$1{,}4$</td><td>$1{,}96$</td><td>$0{,}096$</td><td>$0{,}18816$</td></tr>
+    <tr><td>$3$</td><td>$2{,}4$</td><td>$5{,}76$</td><td>$0{,}008$</td><td>$0{,}04608$</td></tr>
+  </tbody>
+</table></div>
+<p>Oxirgi ustun yig‘indisi: $\mathrm{Var}(X) = 0{,}48$, $\sigma = \sqrt{0{,}48} \approx 0{,}69$ ta xat. $3$ qiymati $2$ dan $12$ marta kam uchraydi, lekin uning hissasining deyarli to‘rtdan birini beradi: kvadrat uzoq chetlanishlarni kuchaytiradi.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>O‘rtacha kvadrat orqali</summary>
+    <div class="bone-body">
+<p>$\mathbb{E}[X^2] = 0{,}84$ allaqachon topilgan, shuning uchun $\mathrm{Var}(X) = 0{,}84 - 0{,}6^2 = 0{,}84 - 0{,}36 = 0{,}48$. Qo‘lda hisoblashga shunisi tezroq.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Bitta xat orqali</summary>
+    <div class="bone-body">
+<p>Bitta xat indikatori $X_1$ faqat $0$ va $1$ qiymatlarni oladi, shuning uchun $X_1^2 = X_1$ va $\mathrm{Var}(X_1) = p - p^2 = p(1 - p) = 0{,}16$. Uchta xat dispersiyasi — $0{,}48 = 3 \cdot 0{,}16$. Dispersiyalar qo‘shildi, ammo dispersiyalar uchun bu umumiy qoida emas: u bog‘liqsizlikka tayanadi.</p>
+      <details class="bone">
+<summary>Chekka holatda tekshirish</summary>
+        <div class="bone-body">
+<p>Uchala xat bittasining nusxasi bo‘lsin: yo hammasi spam, yo hech biri. U holda $X = 3X_1$, o‘rtacha avvalgidek $0{,}6$, $\mathrm{Var}(3X_1) = 9 \cdot 0{,}16 = 1{,}44$ esa $0{,}48$ dan uch baravar katta.</p>
+        </div>
+      </details>
+    </div>
+  </details>
+</div>
+</section>
+
+<section id="joint">
+<h2>Ikki miqdor: bog‘liqsizlik va kovariatsiya</h2>
+<div class="env def" data-name="bog‘liqsiz miqdorlar">
+<p>Agar istalgan $x$, $y$ da $\{X \le x\}$ va $\{Y \le y\}$ hodisalar bog‘liqsiz bo‘lsa, $X$ va $Y$ miqdorlar <strong>bog‘liqsiz</strong> (independent) deyiladi. Diskret miqdorlar uchun bu barcha qiymatlar juftlari uchun $P(X = x_i,\ Y = y_j) = P(X = x_i)\,P(Y = y_j)$ bo‘lishiga teng kuchli.</p>
+</div>
+<div class="env def" data-name="kovariatsiya">
+<p>O‘rtachalari $\mu_X$, $\mu_Y$ va dispersiyalari chekli miqdorlarning <strong>kovariatsiyasi</strong> (covariance) — chetlanishlar ko‘paytmasining o‘rtachasi:</p>
+  <div class="eq" id="eq-cov">$$\mathrm{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb{E}[XY] - \mu_X \mu_Y.$$</div>
+</div>
+<p>Ikkinchi tenglik qavslarni ochish va chiziqlilikdan chiqadi: $\mathbb{E}[XY] - \mu_X\mu_Y - \mu_Y\mu_X + \mu_X\mu_Y$. Kovariatsiya ishorasi miqdorlar odatda bir tomonga chetlanishini yoki yo‘qligini aytadi. Miqdorning o‘zi bilan kovariatsiyasi — uning dispersiyasi.</p>
+<div class="env thm" data-name="yig‘indi dispersiyasi">
+  <ol>
+<li>$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)$.</li>
+<li>Agar $X$ va $Y$ bog‘liqsiz bo‘lsa, $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$, kovariatsiya nolga teng va dispersiyalar qo‘shiladi.</li>
+<li>Juft-jufti bilan bog‘liqsiz $X_1, \ldots, X_n$ uchun: $\mathrm{Var}(X_1 + \ldots + X_n) = \mathrm{Var}(X_1) + \ldots + \mathrm{Var}(X_n)$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> Chetlanishlarni $U = X - \mu_X$, $V = Y - \mu_Y$ deb belgilaymiz. Yig‘indining o‘z o‘rtachasidan chetlanishi — $U + V$, va $\mathbb{E}[(U + V)^2] = \mathbb{E}[U^2] + \mathbb{E}[V^2] + 2\,\mathbb{E}[UV]$. Bu formulaning uchta qo‘shiluvchisi.</p>
+<p><strong>2.</strong> Diskret miqdorlar uchun natijalarni qiymatlar juftlari bo‘yicha guruhlaymiz va bog‘liqsizlikni qo‘yamiz:</p>
+    $$\begin{aligned} \mathbb{E}[XY] &= \sum_{i,j} x_i y_j\, P(X = x_i)\, P(Y = y_j) \\ &= \sum_i x_i\, P(X = x_i) \cdot \sum_j y_j\, P(Y = y_j) = \mathbb{E}[X]\,\mathbb{E}[Y]. \end{aligned}$$
+<p>Shuning uchun $\mathrm{Cov}(X, Y) = \mathbb{E}[XY] - \mu_X\mu_Y = 0$. Zichlikka ega miqdorlarda yig‘indilar o‘rnida integrallar turadi.</p>
+<p><strong>3.</strong> Chetlanishlar yig‘indisining kvadrati $(U_1 + \ldots + U_n)^2$ kvadratlar $U_i^2$ va juft ko‘paytmalar $U_i U_j$ dan iborat. Kvadratlar kutilmalari — dispersiyalar, $i \ne j$ dagi ko‘paytmalar kutilmalari — kovariatsiyalar, ya’ni nollar.</p>
+  </div>
+</details>
+<p>Kovariatsiya birliklarga bog‘liq: santimetr o‘rniga metr uni $100$ marta kamaytiradi. Bog‘lanishning o‘zini o‘lchash uchun u ikkala standart chetlanishga bo‘linadi.</p>
+<div class="env thm" data-name="korrelyatsiya chegaralari">
+<p>$\sigma_X, \sigma_Y \gt 0$ bo‘lsin. <strong>Korrelyatsiya koeffitsiyenti</strong> (correlation) uchun</p>
+  <div class="eq" id="eq-rho">$$\rho = \frac{\mathrm{Cov}(X, Y)}{\sigma_X \sigma_Y}$$</div>
+<p>$-1 \le \rho \le 1$ o‘rinli. $|\rho| = 1$ tenglik faqat qandaydir $a \ne 0$ va $b$ sonlar uchun $1$ ehtimollik bilan $Y = aX + b$ bo‘lgandagina mumkin.</p>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>Miqdorlarni standartlashtiramiz: $\tilde X = \frac{X - \mu_X}{\sigma_X}$, $\tilde Y = \frac{Y - \mu_Y}{\sigma_Y}$. Ularning o‘rtachalari nol, dispersiyalari bir, $\mathrm{Cov}(\tilde X, \tilde Y) = \rho$ esa. Dispersiya manfiy bo‘lmaydi:</p>
+    $$0 \le \mathrm{Var}(\tilde X + \tilde Y) = 2 + 2\rho, \qquad 0 \le \mathrm{Var}(\tilde X - \tilde Y) = 2 - 2\rho.$$
+<p>Bundan $\rho \ge -1$ va $\rho \le 1$. Agar $\rho = 1$ bo‘lsa, $\mathrm{Var}(\tilde X - \tilde Y) = 0$. Nol dispersiya miqdor $1$ ehtimollik bilan o‘z o‘rtachasiga, bu yerda nolga tengligini bildiradi: aks holda o‘rtacha kvadrat musbat bo‘lardi. Demak, $\tilde Y = \tilde X$, ya’ni $Y$ — $X$ ning $\sigma_Y / \sigma_X$ qiyalikli chiziqli funksiyasi. $\rho = -1$ da xuddi shunday $\tilde Y = -\tilde X$ ni olamiz.</p>
+  </div>
+</details>
+<p>Korrelyatsiya faqat to‘g‘ri chiziqli bog‘lanishni o‘lchaydi. $X$ miqdor $-1, 0, 1$ qiymatlarni $\frac13$ ehtimollikdan olsin, $Y = X^2$ bo‘lsin. U holda $\mathbb{E}[X] = 0$ va $\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$, demak kovariatsiya nolga teng. Lekin $Y$ butunlay $X$ bilan aniqlanadi: $P(Y = 1) = \frac23$, $P(Y = 1 \mid X = 1) = 1$ esa. Bog‘liqsizlikdan nol kovariatsiya kelib chiqadi, aksi noto‘g‘ri.</p>
+
+<div data-widget="cov">
+<p class="figcaption">Nuqtalar — $(X; Y)$ juftning $80$ ta kuzatuvi, punktir — o‘rtachalar. Ko‘k nuqtalar kovariatsiyaga musbat $(X - \mu_X)(Y - \mu_Y)$ hissa qo‘shadi, to‘q sariqlar — manfiy. $\rho$ ni suring va qaysi rang ustunligini kuzating. Keyin «parabola» va «halqa»ni tanlang: bog‘liqlik ko‘zga ko‘rinib tursa ham, hissalar bir-birini aniq yo‘qotadi.</p>
+</div>
+</section>
+
+<section id="laws">
+<h2>Eng ko‘p uchraydigan to‘rtta taqsimot</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Taqsimot</th><th>$\mathbb{E}[X]$</th><th>$\mathrm{Var}(X)$</th><th>Nimani tasvirlaydi</th></tr></thead>
+  <tbody>
+    <tr><td>Bernulli, $p$</td><td>$p$</td><td>$p(1-p)$</td><td>bitta «ha» yoki «yo‘q» javobi</td></tr>
+    <tr><td>binomial, $n$, $p$</td><td>$np$</td><td>$np(1-p)$</td><td>$n$ tadan to‘g‘ri javoblar soni</td></tr>
+    <tr><td>$[a; b]$ da tekis</td><td>$\frac{a+b}{2}$</td><td>$\frac{(b-a)^2}{12}$</td><td>kesmaning tasodifiy nuqtasi</td></tr>
+    <tr><td>ko‘rsatkichli, $\lambda$</td><td>$\frac{1}{\lambda}$</td><td>$\frac{1}{\lambda^2}$</td><td>hodisagacha bo‘lgan vaqt</td></tr>
+  </tbody>
+</table></div>
+<details class="proof">
+<summary>Bu formulalar qayerdan</summary>
+  <div class="proof-body">
+<p><strong>Bernulli va binomial.</strong> Indikator dispersiyasi $p(1-p)$ uchta xatni tahlil qilganda topilgan. Muvaffaqiyatlar soni — $n$ ta bog‘liqsiz indikator yig‘indisi, shuning uchun o‘rtachalar ham, dispersiyalar ham qo‘shiladi.</p>
+<p><strong>Tekis.</strong> $[0; 1]$ da $\mathbb{E}[U] = \int_0^1 u\,du = \frac12$, $\mathbb{E}[U^2] = \frac13$, $\mathrm{Var}(U) = \frac13 - \frac14 = \frac{1}{12}$. $a + (b - a)U$ miqdor $[a; b]$ da tekis taqsimlangan; o‘rtachasi $a + \frac{b-a}{2} = \frac{a+b}{2}$, dispersiyasi $\frac{(b-a)^2}{12}$.</p>
+<p><strong>Ko‘rsatkichli.</strong> Avval $\lambda = 1$. Bo‘laklab integrallaymiz (<a data-lesson="4.2"></a>): $\int_0^\infty x e^{-x}dx = \left[-x e^{-x}\right]_0^\infty + \int_0^\infty e^{-x}dx = 0 + 1 = 1$. Yana bir marta: $\int_0^\infty x^2 e^{-x}dx = 2\int_0^\infty x e^{-x}dx = 2$. O‘rtacha $1$, dispersiya $2 - 1^2 = 1$. Agar $T$ parametri $1$ bo‘lgan ko‘rsatkichli miqdor bo‘lsa, $x \ge 0$ da $P\left(\frac{T}{\lambda} \gt x\right) = P(T \gt \lambda x) = e^{-\lambda x}$, ya’ni $\frac{T}{\lambda}$ ning parametri $\lambda$. Uning o‘rtachasi $\frac1\lambda$, dispersiyasi $\frac{1}{\lambda^2}$.</p>
+  </div>
+</details>
+<p>Beshinchi, eng mashhur taqsimot — normal taqsimotga alohida dars bag‘ishlangan: <a data-lesson="5.3"></a>.</p>
+</section>
+
+<section id="lln">
+<h2>Ko‘p kuzatuvlar o‘rtachasi</h2>
+<p>$X_1, \ldots, X_n$ bog‘liqsiz va bir xil taqsimlangan, har birining o‘rtachasi $\mu$, dispersiyasi $\sigma^2$ bo‘lsin. <span class="term">Tanlanma o‘rtachasi</span> $\overline{X} = \frac{X_1 + \ldots + X_n}{n}$ — bu ham tasodifiy miqdor. Chiziqlilikka ko‘ra uning o‘rtachasi $\frac{n\mu}{n} = \mu$. Bog‘liqsizlarning dispersiyalari qo‘shiladi, $\frac1n$ ko‘paytuvchi esa kvadrat bilan chiqadi:</p>
+<div class="eq" id="eq-se">$$\mathbb{E}[\overline{X}] = \mu, \qquad \mathrm{Var}(\overline{X}) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}, \qquad \sigma_{\overline{X}} = \frac{\sigma}{\sqrt n}.$$</div>
+<p>Ildiz mana shu yerdan: yig‘indi $\sqrt n$ kabi tarqaladi, biz esa $n$ ga bo‘lamiz. O‘rtacha xatosi ikki baravar kamayishi uchun to‘rt baravar ko‘p ma’lumot kerak.</p>
+<div class="env example" data-name="100 tadan 84 ta xat">
+<p>Bitta javobning to‘g‘riligi — $p = 0{,}8$ li indikator, dispersiyasi $0{,}16$. $100$ ta javobdagi to‘g‘rilari ulushi uchun standart chetlanish $\sqrt{0{,}16/100} = 0{,}04$. $0{,}84$ natija $0{,}8$ dan bitta standart chetlanish uzoqda. Avvalgi klassifikator $84$ ta yoki undan ko‘p xatni $0{,}192$ ehtimollik bilan to‘g‘ri topgan bo‘lardi (<a class="eq-ref" href="#eq-binom"></a> formula bo‘yicha yig‘indi), ya’ni taxminan har beshinchi tekshiruvda. Yaxshilanish haqida gapirishga erta. $1600$ ta xatda standart chetlanish $0{,}01$ bo‘lardi va o‘sha $0{,}84$ ulush endi to‘rtta standart chetlanish uzoqda turardi.</p>
+</div>
+<p>Dispersiyani chetlanish ehtimolligi bilan bog‘lash qoldi. Buni ikkita qisqa tengsizlik bajaradi.</p>
+<div class="env thm" data-name="Markov va Chebishev tengsizliklari">
+  <ol>
+<li>Agar $Y \ge 0$ va $\mathbb{E}[Y]$ kutilma mavjud bo‘lsa, istalgan $a \gt 0$ da $P(Y \ge a) \le \dfrac{\mathbb{E}[Y]}{a}$.</li>
+<li>Agar $X$ dispersiyasi chekli bo‘lsa, istalgan $\varepsilon \gt 0$ da $P(|X - \mu| \ge \varepsilon) \le \dfrac{\mathrm{Var}(X)}{\varepsilon^2}$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> $I$ — $\{Y \ge a\}$ hodisaning indikatori bo‘lsin. Har bir natijada $a I \le Y$: hodisa ro‘y bergan bo‘lsa, chapda $a$, $Y \ge a$ esa; ro‘y bermagan bo‘lsa, chapda $0$, $Y \ge 0$ esa. Kutilmalarni olamiz: $a\,\mathbb{E}[I] \le \mathbb{E}[Y]$, bunda $\mathbb{E}[I] = P(Y \ge a)$.</p>
+<p><strong>2.</strong> 1-bandni $Y = (X - \mu)^2$ miqdorga va $a = \varepsilon^2$ songa qo‘llaymiz. $\{(X - \mu)^2 \ge \varepsilon^2\}$ va $\{|X - \mu| \ge \varepsilon\}$ hodisalar ustma-ust tushadi, $\mathbb{E}[Y] = \mathrm{Var}(X)$ esa.</p>
+  </div>
+</details>
+<p>$\varepsilon = k\sigma$ da Chebishev (Chebyshev) tengsizligi $P(|X - \mu| \ge k\sigma) \le \frac{1}{k^2}$ ni beradi: ikki standart chetlanishdan narida ehtimollikning to‘rtdan biridan ko‘pi, to‘rttadan narida $\frac{1}{16}$ dan ko‘pi yotmaydi. Bu dispersiyasi chekli istalgan taqsimot uchun to‘g‘ri.</p>
+<div class="env thm" data-name="katta sonlar qonuni">
+<p>$X_1, X_2, \ldots$ bog‘liqsiz, bir xil taqsimlangan, o‘rtachasi $\mu$ va dispersiyasi chekli $\sigma^2$ bo‘lsin. U holda istalgan $\varepsilon \gt 0$ uchun</p>
+  <div class="eq" id="eq-lln">$$P\big(|\overline{X} - \mu| \ge \varepsilon\big) \le \frac{\sigma^2}{n\varepsilon^2} \to 0 \quad (n \to \infty).$$</div>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>Bu $\overline{X}$ miqdor uchun Chebishev tengsizligi: <a class="eq-ref" href="#eq-se"></a> ga ko‘ra uning o‘rtachasi $\mu$, dispersiyasi $\frac{\sigma^2}{n}$.</p>
+  </div>
+</details>
+<p>Agar $X_i$ — muvaffaqiyat indikatorlari bo‘lsa, $\overline{X} = \frac kn$ — chastota, $\mu = p$, $\sigma^2 = p(1-p)$, va isboti keyinga qoldirilgan Bernulli qonuni chiqadi (<a data-lesson="5.1"></a>). O‘sha yerda $p \pm 2\sqrt{p(1-p)/n}$ tasma ham chizilgan edi. Endi ravshanki, bu o‘rtacha plyus-minus chastotaning ikkita standart chetlanishi. Chebishev uning tashqarisida seriyalarning $25\%$ idan ko‘pi yotmasligini kafolatlaydi; aslida ular taxminan $5\%$ ekanini <a data-lesson="5.3"></a> tushuntiradi.</p>
+
+<div data-widget="sample-mean">
+<p class="figcaption">Tajriba: $n$ ta kuzatuv olib, ularning o‘rtachasini topish. Rasm tajribani $2000$ marta takrorlaydi va qanday o‘rtachalar chiqqanini ko‘rsatadi. Firuza chiziq — $\mu$, o‘q ostidagi kesma — $\mu \pm \sigma/\sqrt n$, to‘q sariq ustunchalar — $\varepsilon$ chegara va undan ortiq chetlanishlar. $n = 1$ dan boshlang, keyin $n$ ni to‘rt baravardan oshiring: kesma har safar ikki baravar qisqaradi. Katta chetlanishlar ulushini Chebishev bahosi bilan solishtiring: baho to‘g‘ri, lekin qo‘pol.</p>
+</div>
+</section>
+
+<section id="sample">
+<h2>Tanlanma bo‘yicha dispersiya: nega n − 1 ga bo‘linadi</h2>
+<p>Odatda $\mu$ va $\sigma^2$ noma’lum, faqat kuzatuvlar bor. O‘rtacha $\overline{X}$ orqali baholanadi. Dispersiya uchun $\overline{X}$ dan chetlanishlarning o‘rtacha kvadrati o‘zini taklif qiladi, lekin u muntazam ravishda kichik chiqadi. Sababi dispersiya haqidagi teoremaning tanlanmaning o‘ziga qo‘llangan 3-bandidan ko‘rinadi: $\sum (X_i - c)^2$ kvadratlar yig‘indisi aynan $c = \overline{X}$ da eng kichik. Haqiqiy $\mu$ dan chetlanishlar kvadratlari yig‘indisi bundan kichik emas.</p>
+<div class="env thm" data-name="siljimagan tanlanma dispersiyasi">
+<p>$X_1, \ldots, X_n$ bog‘liqsiz, bir xil taqsimlangan, dispersiyasi $\sigma^2$ va $n \ge 2$ bo‘lsin. U holda</p>
+  <div class="eq" id="eq-s2">$$s^2 = \frac{1}{n-1} \sum_{i=1}^n (X_i - \overline{X})^2$$</div>
+<p>uchun $\mathbb{E}[s^2] = \sigma^2$ o‘rinli. $n - 1$ o‘rniga $n$ bo‘luvchi o‘rtacha $\frac{n-1}{n}\sigma^2$ beradi.</p>
+</div>
+<details class="proof">
+<summary>Isbot</summary>
+  <div class="proof-body">
+<p>Istalgan $X_1, \ldots, X_n$ va $\mu$ sonlar uchun quyidagi ayniyat o‘rinli:</p>
+    $$\sum_{i=1}^n (X_i - \mu)^2 = \sum_{i=1}^n (X_i - \overline{X})^2 + n(\overline{X} - \mu)^2.$$
+<p>U $X_i - \mu = (X_i - \overline{X}) + (\overline{X} - \mu)$ ni qo‘yib olinadi: ikkilangan ko‘paytma $2(\overline{X} - \mu)\sum (X_i - \overline{X}) = 0$ beradi, chunki $\sum X_i = n\overline{X}$.</p>
+<p>$\mu$ ni haqiqiy o‘rtacha deb, kutilmalarni olamiz. Chapda $n\sigma^2$. O‘ngdagi oxirgi qo‘shiluvchi — $n\,\mathrm{Var}(\overline{X}) = n \cdot \frac{\sigma^2}{n} = \sigma^2$. Kvadratlar yig‘indisiga $(n - 1)\sigma^2$ qoladi. $n - 1$ ga bo‘lish tasdiqni beradi.</p>
+  </div>
+</details>
+<p>O‘rtachasi baholanayotgan songa teng baho <span class="term">siljimagan</span> (unbiased) deyiladi. $2, 4, 9$ kuzatuvlar uchun: $\overline{X} = 5$, kvadratlar yig‘indisi $9 + 1 + 16 = 26$, $s^2 = \frac{26}{2} = 13$; $3$ ga bo‘lish $8{,}67$ bergan bo‘lardi. Teoremani sanab chiqish bilan tekshiramiz. Tanga, $n = 2$, $\sigma^2 = 0{,}25$. 00 va 11 natijalarda kvadratlar yig‘indisi $0$ ga, 01 va 10 da $0{,}5$ ga teng, o‘rtacha $0{,}25$. $n - 1 = 1$ ga bo‘lish aynan $\sigma^2$ ni, $2$ ga bo‘lish uning yarmini beradi.</p>
+<p>Ikkala natija ham modellashtirishda ko‘rinadi. Chiqishning birinchi satri — $100$ ta xatdagi to‘g‘ri javoblar ulushining o‘rtachasi va tarqoqligi; ikkinchisi — beshta tekis taqsimlangan sonning $n$ va $n - 1$ bo‘luvchili o‘rtacha tanlanma dispersiyasi (haqiqiysi $\frac{1}{12} \approx 0{,}0833$).</p>
+<pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+acc = (rng.random((100_000, 100)) &lt; 0.8).mean(axis=1)
+print(acc.mean(), acc.std())
+# 0.8001655 0.04008021469191501
+
+x = rng.random((100_000, 5))
+print(x.var(axis=1).mean(), x.var(axis=1, ddof=1).mean())
+# 0.06653316707966529 0.08316645884958161</code></pre>
+<p>NumPy sukut bo‘yicha $n$ ga bo‘ladi; $n - 1$ bo‘luvchini <code>ddof=1</code> yoqadi. $n$ katta bo‘lganda farq yo‘qoladi. Eslatma: $s$ ildiz baribir o‘rtacha $\sigma$ dan biroz kichik chiqadi, ildiz olganda siljimaganlik saqlanmaydi.</p>
+</section>
+
+<section id="ml">
+<h2>Yo‘qotish matematik kutilma sifatida</h2>
+<p>$x$ obyekt va $y$ javob qandaydir taqsimotdan tasodifiy kelsin, $f$ model esa ularda $\ell(f(x), y)$ yo‘qotishni olsin. Modelning kelajakdagi ma’lumotlardagi sifati — <span class="term">kutilayotgan yo‘qotish</span> yoki risk (risk). Taqsimot noma’lum, shuning uchun u $n$ ta obyekt bo‘yicha o‘rtacha — <span class="term">empirik risk</span> (empirical risk) bilan almashtiriladi:</p>
+<div class="eq" id="eq-risk">$$R(f) = \mathbb{E}\big[\ell(f(x), y)\big], \qquad \hat R(f) = \frac1n \sum_{i=1}^n \ell(f(x_i), y_i).$$</div>
+<p>Agar obyektlar bog‘liqsiz, model esa biz ularni ko‘rishdan <em>oldin</em> tanlangan bo‘lsa, $\hat R(f)$ — tanlanma o‘rtachasi. U siljimagan, xatosi esa taxminan $\frac{\sigma}{\sqrt n}$, bunda $\sigma$ — bitta obyektdagi yo‘qotish tarqoqligi.</p>
+<div class="env warn" data-label="O‘quv tanlanmada baho past chiqadi">
+<p>Bir nechta modeldan $\hat R$ si eng kichik $\hat f$ tanlangan va aynan uning yo‘qotishi e’lon qilinayotgan bo‘lsin. Istalgan tayin $f$ model uchun har bir natijada $\hat R(\hat f) \le \hat R(f)$, shuning uchun $\mathbb{E}[\hat R(\hat f)] \le R(f)$. Demak, tanlanmadagi eng kichik yo‘qotish o‘rtacha eng yaxshi modelning riskidan, tanlanganining haqiqiy riskidan esa hatto undan ham katta emas. Baho halol bo‘lishi uchun tanlashda qatnashmagan ma’lumotlar — test tanlanmasi kerak.</p>
+</div>
+<p><strong>Mini-paket.</strong> To‘liq yo‘qotish gradiyenti — barcha obyektlar gradiyentlarining o‘rtachasi. $B$ ta obyekt bog‘liqsiz va tavakkal olinsa, ularning o‘rtacha gradiyenti $g$ — tanlanma o‘rtachasi: har bir koordinata o‘rtacha to‘g‘ri, dispersiyasi esa $\frac{\sigma^2}{B}$, bunda $\sigma^2$ — shu koordinataning obyektlar bo‘yicha dispersiyasi. $4$ marta katta paket $4$ marta qimmat, shovqinni esa atigi ikki baravar kamaytiradi. Stoxastik tushish shunga qurilgan (<a data-lesson="6.4"></a>).</p>
+<p><strong>Boshlang‘ich vaznlar.</strong> Neyron $z = w_1 x_1 + \ldots + w_n x_n$ ni hisoblaydi. Vaznlar tasodifiy, o‘rtachasi $0$ va dispersiyasi bir xil $\mathrm{Var}(w)$, bir-biridan va kirishlardan bog‘liqsiz tanlansin. U holda $\mathbb{E}[w_j x_j] = 0$ va $\mathrm{Var}(w_j x_j) = \mathbb{E}[w_j^2]\,\mathbb{E}[x_j^2]$. Qo‘shiluvchilar korrelyatsiyalanmagan ($i \ne j$ da $w_i w_j$ o‘rtacha nolga teng), shuning uchun</p>
+<div class="eq" id="eq-init">$$\mathrm{Var}(z) = \mathrm{Var}(w) \sum_{j=1}^{n} \mathbb{E}[x_j^2].$$</div>
+<p>$\mathbb{E}[x_j^2] = 1$ bo‘lgan $100$ ta kirish va $\mathrm{Var}(w) = 1$ da $\mathrm{Var}(z) = 100$ chiqadi: bir necha qatlamdan keyin sonlar portlaydi. Masshtabni saqlash uchun $\mathrm{Var}(w) = \frac1n = 0{,}01$, ya’ni vaznlarning standart chetlanishi $0{,}1$ olinadi. ReLU uchun tuzatma va teskari o‘tish — <a data-lesson="8.4"></a> darsida.</p>
+</section>
+
+<section id="mistakes">
+<h2>Ko‘p uchraydigan xatolar</h2>
+<div class="env warn" data-label="Standart chetlanishlarni qo‘shish">
+<p>Bog‘liqsiz xatolarda dispersiyalar qo‘shiladi. Agar $\sigma_X = 3$ va $\sigma_Y = 4$ bo‘lsa, yig‘indida $\sigma = \sqrt{9 + 16} = 5$, $7$ emas. Yetti faqat $\rho = 1$ da chiqadi.</p>
+</div>
+<div class="env warn" data-label="Dispersiyalarni ayirish">
+<p>Bog‘liqsiz miqdorlar uchun $\mathrm{Var}(X - Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)$: $-1$ ko‘paytuvchi kvadratga oshiriladi. Ikki o‘lchash ayirmasi ularning har biridan shovqinliroq.</p>
+</div>
+<div class="env warn" data-label="O‘rtachani funksiya ichiga qo‘yish">
+<p>$\mathbb{E}[g(X)] = g(\mathbb{E}[X])$ chiziqli $g$ uchun to‘g‘ri, umumiy holda esa yo‘q. $20$ yoki $60$ km/soat tezlik teng ehtimolli, o‘rtacha $40$. $120$ km yo‘l $6$ yoki $2$ soat oladi, o‘rtacha $4$ soat, $120/40 = 3$ emas.</p>
+</div>
+<div class="env warn" data-label="Nol korrelyatsiyani bog‘liqsizlik deb bilish">
+<p>3-rasmdagi parabola va halqada aniq bog‘liqlik bo‘lsa ham $\rho = 0$. Aksincha, katta korrelyatsiya bog‘lanish haqida gapiradi, sabab haqida emas: muzqaymoq savdosi va cho‘milayotganlar soni issiq tufayli birga o‘sadi.</p>
+</div>
+<div class="env warn" data-label="σ va σ/√n ni chalkashtirish">
+<p>$\sigma$ alohida kuzatuvlar tarqoqligini tasvirlaydi va $n$ o‘sishi bilan kamaymaydi. $\frac{\sigma}{\sqrt n}$ o‘rtachaning xatosini tasvirlaydi. «$250 \pm 4$» degan hisobot $\pm$ belgisidan keyin ikkalasidan qaysi biri turgani aytilmaguncha hech narsani anglatmaydi.</p>
+</div>
+</section>
+
+<section id="tasks">
+<h2>Masalalar</h2>
+<div class="exercise" data-stars="1" data-name="bitta va ikkita soqqa">
+<p>Bitta soqqadagi ochkolar sonining o‘rtachasi va dispersiyasini, keyin ikkita soqqa yig‘indisinikini toping.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$\mathbb{E}[X] = \frac{1 + 2 + \ldots + 6}{6} = 3{,}5$; $\mathbb{E}[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}$; $\mathrm{Var}(X) = \frac{91}{6} - \frac{49}{4} = \frac{35}{12} \approx 2{,}92$.</p>
+<p>Soqqalar bog‘liqsiz, shuning uchun yig‘indining o‘rtachasi $7$, dispersiyasi $\frac{35}{6} \approx 5{,}83$. Bitta soqqa ochkosining ikkilanganida ham o‘rtacha $7$, dispersiya esa $4 \cdot \frac{35}{12} \approx 11{,}67$: $X_1 + X_2$ va $2X_1$ — turli miqdorlar.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="graduslar">
+<p>Selsiy graduslaridagi $X$ haroratning o‘rtachasi $20$, dispersiyasi $9$. Farengeyt graduslaridagi $Y = 1{,}8X + 32$ haroratning o‘rtachasi, dispersiyasi va standart chetlanishini toping.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$\mathbb{E}[Y] = 1{,}8 \cdot 20 + 32 = 68$, $\mathrm{Var}(Y) = 1{,}8^2 \cdot 9 = 29{,}16$, $\sigma_Y = 1{,}8 \cdot 3 = 5{,}4$. $32$ ga siljish tarqoqlikni o‘zgartirmadi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="2x zichlik">
+<p>Miqdorning zichligi $[0; 1]$ da $f(x) = 2x$, kesmadan tashqarida nol. Bu zichlik ekanini tekshiring, $F$, $P(X \gt 0{,}5)$, o‘rtacha va dispersiyani toping.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$f \ge 0$ va $\int_0^1 2x\,dx = 1$. Kesmada $F(x) = x^2$, chapda $0$, o‘ngda $1$. $P(X \gt 0{,}5) = 1 - 0{,}25 = 0{,}75$.</p>
+<p>$\mathbb{E}[X] = \int_0^1 x \cdot 2x\,dx = \frac23$, $\mathbb{E}[X^2] = \int_0^1 2x^3\,dx = \frac12$, $\mathrm{Var}(X) = \frac12 - \frac49 = \frac{1}{18} \approx 0{,}056$.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="xotirasiz kutish">
+<p>Server javob vaqti o‘rtachasi $2$ s bo‘lgan ko‘rsatkichli taqsimotga ega. $4$ s dan ko‘p kutish ehtimolligi qancha? Siz allaqachon $3$ s kutdingiz, javob yo‘q. Yana $4$ s dan ko‘p kutish ehtimolligi qancha?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>O‘rtacha $\frac1\lambda = 2$, shuning uchun $\lambda = 0{,}5$ va $P(X \gt 4) = e^{-0{,}5 \cdot 4} = e^{-2} \approx 0{,}135$.</p>
+<p>Shartli ehtimollik ta’rifiga ko‘ra $P(X \gt 7 \mid X \gt 3) = \frac{P(X \gt 7)}{P(X \gt 3)} = \frac{e^{-3{,}5}}{e^{-1{,}5}} = e^{-2}$ — xuddi shuncha. Ko‘rsatkichli taqsimot qancha vaqt o‘tganini eslamaydi. Haqiqiy serverlar har doim ham bunday emas: uzoq sukut ko‘pincha nosozlikni bildiradi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="test tanlanmasi hajmi">
+<p>Klassifikator aniqligi $p$ noma’lum. O‘lchangan aniqlikning standart chetlanishi istalgan $p$ da $0{,}01$ dan oshmasligi uchun test tanlanmasida nechta bog‘liqsiz obyekt kerak? Chebishev bo‘yicha $0{,}02$ va undan katta xato ehtimolligi $0{,}05$ dan oshmasligi uchun-chi?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$p(1 - p) = \frac14 - \left(p - \frac12\right)^2 \le \frac14$. $\sqrt{\frac{0{,}25}{n}} \le 0{,}01$ shart $n \ge \frac{0{,}25}{0{,}0001} = 2500$ ni beradi.</p>
+<p><a class="eq-ref" href="#eq-lln"></a> ga ko‘ra $\frac{0{,}25}{n \cdot 0{,}0004} \le 0{,}05$, ya’ni $n \ge 12\,500$ yetarli. Chebishev bahosi qo‘pol; normal yaqinlashish taxminan $2400$ ni beradi (<a data-lesson="5.3"></a>).</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="modellar ansambli">
+<p>$M$ ta model xatolarining o‘rtachasi $0$, dispersiyasi $\sigma^2$, istalgan ikkitasining korrelyatsiyasi $\rho$. O‘rtachalangan javob xatosining dispersiyasini toping. Uni $\sigma^2 = 4$, $\rho = 0{,}5$, $M = 10$ da hisoblang. $M \to \infty$ da nima bo‘ladi?</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>Yig‘indi dispersiyasi — $M$ ta dispersiya va $M(M-1)$ ta $\rho\sigma^2$ kovariatsiya (har bir juft ikki marta kiradi). $M^2$ ga bo‘lamiz:</p>
+    $$\frac{M\sigma^2 + M(M-1)\rho\sigma^2}{M^2} = \rho\sigma^2 + \frac{1 - \rho}{M}\,\sigma^2.$$
+<p>Berilgan sonlarda $4$ o‘rniga $2 + \frac{0{,}5 \cdot 4}{10} = 2{,}2$. $M \to \infty$ da $\rho\sigma^2 = 2$ qoladi: o‘rtachalash xatolarning faqat bog‘liqsiz qismini yo‘qotadi. Shuning uchun tasodifiy o‘rmonda daraxtlar turli qism tanlanmalar va belgilarda o‘qitilib, ataylab bir-biriga kamroq o‘xshash qilinadi.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="adashtirilgan xatlar">
+<p>$n$ ta xat $n$ ta manzilli konvertga tasodifiy solindi, barcha $n!$ joylashuv teng imkoniyatli, $n \ge 2$. O‘z konvertiga tushgan xatlar sonining o‘rtachasi va dispersiyasini toping.</p>
+  <details><summary>Yechim</summary><div class="sol">
+<p>$I_i$ — $i$-xat o‘z joyida ekanining indikatori bo‘lsin; $P(I_i = 1) = \frac1n$. Chiziqlilikka ko‘ra istalgan $n$ da $\mathbb{E}[X] = n \cdot \frac1n = 1$, garchi indikatorlar bog‘liq bo‘lsa ham.</p>
+<p>Ikkita xat $\frac{1}{n(n-1)}$ ehtimollik bilan o‘z joyida, shuning uchun $\mathrm{Cov}(I_i, I_j) = \frac{1}{n(n-1)} - \frac{1}{n^2} = \frac{1}{n^2(n-1)}$. $n$ ta dispersiya va $n(n-1)$ ta kovariatsiyani qo‘shamiz:</p>
+    $$\mathrm{Var}(X) = n \cdot \frac1n\left(1 - \frac1n\right) + n(n-1) \cdot \frac{1}{n^2(n-1)} = 1 - \frac1n + \frac1n = 1.$$
+  </div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+<h2>Xulosa</h2>
+<div class="takeaway">
+  <ul>
+<li>Tasodifiy miqdor — natijaning funksiyasi. Uning taqsimotini $P(X = x_i)$ ehtimolliklar, $f$ zichlik yoki har qanday holda $F(x) = P(X \le x)$ funksiya beradi.</li>
+<li>Uzluksiz miqdorning ehtimolligi — zichlik ostidagi yuza; zichlikning o‘zi $1$ dan katta bo‘lishi mumkin.</li>
+<li>O‘rtachalar mavjud bo‘lsa, $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$ har doim; bog‘liqsizlik kerak emas.</li>
+<li>$\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$, $\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)$. Dispersiyalar kovariatsiya nol bo‘lganda, xususan bog‘liqsiz miqdorlarda qo‘shiladi.</li>
+<li>O‘rtacha o‘rtacha kvadratik xatoni minimallashtiradi, eng kichik qiymat esa dispersiyaga teng.</li>
+<li>$n$ ta bog‘liqsiz kuzatuv o‘rtachasining xatosi — $\frac{\sigma}{\sqrt n}$; Chebishev bo‘yicha bundan katta sonlar qonuni kelib chiqadi.</li>
+<li>$n - 1$ bo‘luvchili tanlanma dispersiyasi siljimagan. Testdagi yo‘qotish riskni halol baholaydi, model tanlangan ma’lumotlardagi yo‘qotish esa uni kamaytirib ko‘rsatadi.</li>
+  </ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+<h2>O‘zingizni tekshiring</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "$X$ — uchta xat orasidagi spamlar soni, qiymatlar ehtimolliklari $0{,}512$, $0{,}384$, $0{,}096$, $0{,}008$. $F(1{,}5)$ nimaga teng?", "options": ["$0$: $1{,}5$ qiymat bo‘lmaydi", "$0{,}896$", "$0{,}384$", "$0{,}44$"], "answer": 1, "explain": "$F(1{,}5) = P(X \\le 1{,}5) = P(X = 0) + P(X = 1) = 0{,}896$. Taqsimot funksiyasi faqat $X$ ning qiymatlarida emas, barcha $x$ da aniqlangan."},
+{"q": "Miqdorning $x = 1$ nuqtadagi zichligi $3$ ga teng. Bu nimani bildiradi?", "options": ["Xato: zichlik $1$ dan katta bo‘lmaydi", "$P(X = 1) = 3$", "$X$ boshqa nuqtalarga qaraganda $1$ nuqtaga uch marta ko‘p tushadi", "$P(1 \\le X \\le 1{,}01) \\approx 0{,}03$, agar $f$ $1$ yaqinida uzluksiz bo‘lsa"], "answer": 3, "explain": "Zichlik — uzunlik birligiga ehtimollik: uni $0{,}01$ uzunlikka ko‘paytiramiz. O‘zi $1$ dan katta bo‘lishi mumkin, $P(X = 1) = 0$ esa."},
+{"q": "$\\mathrm{Var}(X) = 5$. $\\mathrm{Var}(3 - 2X)$ nimaga teng?", "options": ["$-7$", "$-10$", "$20$", "$23$"], "answer": 2, "explain": "$3$ siljish ta’sir qilmaydi, $-2$ ko‘paytuvchi kvadratga oshiriladi: $4 \\cdot 5 = 20$. Dispersiya manfiy bo‘la olmaydi."},
+{"q": "$\\mathbb{E}[X] = 2$, $\\mathbb{E}[Y] = 3$, miqdorlar kuchli bog‘liq. $\\mathbb{E}[X + Y]$ va $\\mathbb{E}[XY]$ haqida nima deyish mumkin?", "options": ["$\\mathbb{E}[X + Y] = 5$, $\\mathbb{E}[XY]$ ni esa bu ma’lumotlardan topib bo‘lmaydi", "$\\mathbb{E}[X + Y] = 5$ va $\\mathbb{E}[XY] = 6$", "Juftning taqsimotisiz unisini ham, bunisini ham topib bo‘lmaydi", "$\\mathbb{E}[XY] = 6$, $\\mathbb{E}[X + Y]$ esa kovariatsiyaga bog‘liq"], "answer": 0, "explain": "Chiziqlilik bog‘liqsizlikni talab qilmaydi. $\\mathbb{E}[XY] = 6 + \\mathrm{Cov}(X, Y)$ esa, kovariatsiya noma’lum."},
+{"q": "$\\mathrm{Cov}(X, Y) = 0$. Bundan nima kelib chiqadi?", "options": ["$X$ va $Y$ bog‘liqsiz", "$\\mathbb{E}[XY] = 0$", "$\\mathrm{Var}(X + Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y)$", "$X$ ni bilsak, $Y$ haqida hech narsa bilmaymiz"], "answer": 2, "explain": "Yig‘indi dispersiyasi formulasida faqat $2\\,\\mathrm{Cov}(X, Y)$ qo‘shiluvchi yo‘qoladi. Bog‘liqlik bo‘lishi mumkin: simmetrik $X$ da $Y = X^2$. $\\mathbb{E}[XY]$ esa o‘rtachalar ko‘paytmasiga teng, nol bo‘lishi shart emas."},
+{"q": "Test tanlanmasi $100$ tadan $400$ ta bog‘liqsiz obyektga oshirildi. O‘lchangan aniqlikning standart chetlanishi", "options": ["$4$ marta kamaydi", "$2$ marta kamaydi", "o‘zgarmadi: $\\sigma$ $n$ ga bog‘liq emas", "$16$ marta kamaydi"], "answer": 1, "explain": "$\\frac{\\sigma}{\\sqrt n}$: $4$ ning ildizi $2$. $4$ marta kamaygani — dispersiya. Bitta javobning $\\sigma$ si $n$ ga bog‘liq emas."},
+{"q": "Nega $\\overline{X}$ dan chetlanishlar kvadratlari yig‘indisi $n$ ga emas, $n - 1$ ga bo‘linadi?", "options": ["Bitta kuzatuv ishonchsiz, u tashlab yuboriladi", "$n \\lt 30$ uchun shunday qabul qilingan", "$s$ aniq $\\sigma$ ga teng bo‘lishi uchun", "$\\overline{X}$ dan chetlanishlar o‘rtacha $\\mu$ dan chetlanishlardan kichik, $n$ bo‘luvchi bahoni kamaytirib yuborardi"], "answer": 3, "explain": "Kvadratlar yig‘indisining kutilmasi $(n-1)\\sigma^2$ ga teng. $n - 1$ bo‘luvchi istalgan $n \\ge 2$ da to‘g‘ri va $s^2$ ning har bir qiymatini emas, o‘rtachasini to‘g‘ri qiladi."},
+{"q": "$50$ ta modeldan tekshirish tanlanmasida xatosi eng kam bo‘lgani tanlandi. Uning shu tanlanmadagi xatolar ulushi", "options": ["o‘rtacha haqiqiysidan kichik", "siljimagan: bu oddiy o‘rtacha", "o‘rtacha haqiqiysidan katta", "modellar yetarlicha ko‘p bo‘lsa, haqiqiysiga teng"], "answer": 0, "explain": "Minimumni tanlab, omadni ham tanlaymiz. Halol baho uchun tanlashda qatnashmagan yangi ma’lumotlar kerak."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

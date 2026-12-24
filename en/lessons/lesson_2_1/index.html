@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-lesson="2.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.1 Limits — Math, bone by bone</title>
+  <meta name="description" content="Limits bone by bone: the ε–δ definition, one-sided and infinite limits, limits of sequences, the arithmetic of limits with proofs, the limit of sin x / x, continuity and the intermediate value theorem.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_2_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why we need this</h2>
+  <p class="lead">Speed at a given instant is the distance covered in zero time divided by zero. You cannot substitute zero, yet the speed exists. A limit finds such numbers: it looks at where the values near a point are heading and does not need a value at the point itself.</p>
+  <p>The whole lesson rests on one function:</p>
+  <div class="eq" id="eq-f">$$f(x) = \frac{x^3 - 1}{x - 1}.$$</div>
+  <p>At $x = 1$ we get $\frac00$, and there is no value. But at $x = 1.001$ it equals $3.003001$, and at $x = 0.999$ it equals $2.997001$. The number $3$ suggests itself. What exactly do we claim when we say “the function tends to $3$”, and how do we prove it?</p>
+  <p>Everything that follows rests on limits: the derivative is defined as a limit (<a data-lesson="2.2"></a>), “training has converged” means that the sequence of loss values has a limit, and the promise “for a small step the loss will decrease” is a statement about sufficiently small neighbourhoods.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuition: where the values are heading</h2>
+  <p>Let us approach the point $1$ from both sides and write down the values of $f$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>From the left: $x$</th><th>$f(x)$</th><th>From the right: $x$</th><th>$f(x)$</th></tr></thead>
+      <tbody>
+        <tr><td>$0.5$</td><td>$1.75$</td><td>$1.5$</td><td>$4.75$</td></tr>
+        <tr><td>$0.9$</td><td>$2.71$</td><td>$1.1$</td><td>$3.31$</td></tr>
+        <tr><td>$0.99$</td><td>$2.9701$</td><td>$1.01$</td><td>$3.0301$</td></tr>
+        <tr><td>$0.999$</td><td>$2.997001$</td><td>$1.001$</td><td>$3.003001$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Both columns approach $3$. The reason is visible from factoring: $x^3 - 1 = (x-1)(x^2 + x + 1)$, so for $x \ne 1$</p>
+  <div class="eq" id="eq-cancel">$$f(x) = x^2 + x + 1.$$</div>
+  <p>The graph is a parabola with the point $(1,\, 3)$ removed. We may cancel $x - 1$ because the point $x = 1$ itself is not considered.</p>
+  <div class="env intuition">
+    <p>A limit is an agreement about precision. You name a tolerance around the number $3$, as small as you like. I answer how close to the point $1$ one has to be for the values to fall within the tolerance. If I can answer every tolerance of yours, the limit equals $3$.</p>
+  </div>
+  <p>The table suggests the answer but does not prove it: it has finitely many rows, while there are infinitely many numbers near the point $1$. That is why we need a definition.</p>
+</section>
+
+<section id="definition">
+  <h2>The definition through $\varepsilon$ and $\delta$</h2>
+  <p>Recall that $|x - a|$ is the distance between two numbers, and the condition $0 &lt; |x - a| &lt; \delta$ describes a punctured neighbourhood of $a$: the points closer than $\delta$, except $a$ itself (<a data-lesson="1.1"></a>).</p>
+  <div class="env def" data-name="limit of a function at a point">
+    <p>Let $f$ be defined in some punctured neighbourhood of the point $a$. The number $L$ is called the <strong>limit</strong> of $f$ at $a$ if for every $\varepsilon &gt; 0$ there is a $\delta &gt; 0$ such that</p>
+    <div class="eq" id="eq-def">$$0 &lt; |x - a| &lt; \delta \implies |f(x) - L| &lt; \varepsilon.$$</div>
+    <p>We write $\lim\limits_{x \to a} f(x) = L$ or $f(x) \to L$ as $x \to a$.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\varepsilon$</dt><dd>the tolerance for the value: the horizontal band $(L - \varepsilon,\, L + \varepsilon)$</dd>
+    <dt>$\delta$</dt><dd>the answer to that tolerance: how close $x$ has to be; $\delta$ depends on $\varepsilon$</dd>
+    <dt>$0 &lt; |x - a|$</dt><dd>the point itself is excluded: the value $f(a)$ does not affect the limit and may not even exist</dd>
+  </dl>
+  <h3>Bone by bone: proving that the limit equals $3$</h3>
+  <div class="bones">
+    <details class="bone" open><summary>Write down the deviation and factor out $|x - 1|$</summary><div class="bone-body">
+      <p>For $x \ne 1$, by formula <a class="eq-ref" href="#eq-cancel"></a>,</p>
+      <div class="eq nonum">$$|f(x) - 3| = |x^2 + x - 2| = |x - 1| \cdot |x + 2|.$$</div>
+      <p>We control the first factor: it is less than $\delta$. The second one remains to be bounded.</p>
+    </div></details>
+    <details class="bone"><summary>Bound the second factor</summary><div class="bone-body">
+      <p>Let us agree at once that $\delta \le 1$. Then $0 &lt; x &lt; 2$ and $|x + 2| &lt; 4$. Hence $|f(x) - 3| &lt; 4\,|x - 1|$.</p>
+      <details class="bone"><summary>Why may we require $\delta \le 1$?</summary><div class="bone-body"><p>A suitable $\delta$ can always be made smaller: the condition $0 &lt; |x - a| &lt; \delta$ becomes stricter and the conclusion survives. So an upper bound on it does no harm.</p></div></details>
+    </div></details>
+    <details class="bone"><summary>Choose $\delta$ for the given $\varepsilon$</summary><div class="bone-body">
+      <p>We want $4\,|x - 1| \le \varepsilon$, that is, $|x - 1| \le \frac{\varepsilon}{4}$. Take</p>
+      <div class="eq" id="eq-delta">$$\delta = \min\left(1,\ \frac{\varepsilon}{4}\right).$$</div>
+    </div></details>
+    <details class="bone"><summary>Check from start to finish</summary><div class="bone-body">
+      <p>Let $\varepsilon &gt; 0$ be arbitrary, let $\delta$ be taken from <a class="eq-ref" href="#eq-delta"></a>, and let $0 &lt; |x - 1| &lt; \delta$. Then $|x + 2| &lt; 4$ and</p>
+      <div class="eq nonum">$$|f(x) - 3| = |x-1| \cdot |x+2| &lt; \frac{\varepsilon}{4} \cdot 4 = \varepsilon.$$</div>
+      <p>The definition is satisfied: $\lim\limits_{x \to 1} \frac{x^3 - 1}{x - 1} = 3$. For $\varepsilon = 0.1$ the answer is $\delta = 0.025$.</p>
+    </div></details>
+  </div>
+  <p>There is no need to look for the largest $\delta$: any suitable one will do. For $\varepsilon = 0.1$ the largest is about $0.033$, while our $0.025$ came from a rough estimate, with no quadratic inequality to solve.</p>
+  <div data-widget="eps-delta"><p class="figcaption">Set the “Tolerance $\varepsilon$” and choose the “Neighbourhood $\delta$” so that no piece of the graph turns orange. The button “Take δ = ε/4” sets the $\delta$ from the proof. When the band gets narrow, increase the “Zoom”. Then switch the “Function”: for the “jump” and for $\sin\frac{1}{x-1}$ there is no suitable $\delta$ when $\varepsilon$ is small.</p></div>
+  <p>The figure also shows the negation of the definition. The number $L$ is <strong>not</strong> the limit if there is at least one “bad” tolerance $\varepsilon$: whatever $\delta$ we take, the punctured $\delta$-neighbourhood contains an $x$ with $|f(x) - L| \ge \varepsilon$. For $\sin\frac{1}{x-1}$ and any $L$ the tolerance $\varepsilon = 1$ is bad: arbitrarily close to the point $1$ there occur the values $1$ and $-1$, the distance between them is $2$, and they cannot both be closer than $1$ to the same number.</p>
+  <div class="env thm" data-name="uniqueness of the limit">
+    <p>A function cannot have two different limits at a point.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>Suppose $f(x) \to L$ and $f(x) \to M$ as $x \to a$, with $L \ne M$. Take $\varepsilon = \frac{|L - M|}{2} &gt; 0$. For this tolerance there are $\delta_1$ (for $L$) and $\delta_2$ (for $M$). Choose an $x$ with $0 &lt; |x - a| &lt; \min(\delta_1, \delta_2)$. By the triangle inequality</p>
+    <div class="eq nonum">$$|L - M| \le |L - f(x)| + |f(x) - M| &lt; 2\varepsilon = |L - M|.$$</div>
+    <p>The number turned out to be less than itself — a contradiction.</p>
+  </div></details>
+</section>
+
+<section id="sides">
+  <h2>From one side and to infinity</h2>
+  <p>Sometimes a function behaves differently to the left and to the right of a point, and the sides have to be considered separately.</p>
+  <div class="env def" data-name="one-sided limits">
+    <p>The number $L$ is the <strong>right-hand limit</strong>, $\lim\limits_{x \to a^+} f(x) = L$, if for every $\varepsilon &gt; 0$ there is a $\delta &gt; 0$ such that $|f(x) - L| &lt; \varepsilon$ for $a &lt; x &lt; a + \delta$. The <strong>left-hand limit</strong> $\lim\limits_{x \to a^-} f(x)$ is defined in the same way, but for $a - \delta &lt; x &lt; a$.</p>
+  </div>
+  <div class="env thm" data-name="the limit and the two sides">
+    <p>The limit $\lim\limits_{x \to a} f(x)$ exists and equals $L$ if and only if both one-sided limits exist and equal $L$.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>If the limit equals $L$, then the $\delta$ from the definition works for each side, since a side is part of the punctured neighbourhood. Conversely, suppose that for a given $\varepsilon$ the right side is served by $\delta_1$ and the left by $\delta_2$. Take $\delta = \min(\delta_1, \delta_2)$. A point with $0 &lt; |x - a| &lt; \delta$ lies either to the right or to the left of $a$, and in both cases $|f(x) - L| &lt; \varepsilon$.</p>
+  </div></details>
+  <div class="env example" data-name="a step">
+    <p>Let $H(x) = 0$ for $x &lt; 0$ and $H(x) = 1$ for $x \ge 0$. This is how a threshold works: “fired — did not fire”. Here $\lim\limits_{x \to 0^-} H(x) = 0$, $\lim\limits_{x \to 0^+} H(x) = 1$. The sides disagree, so there is no limit at zero, although the value $H(0) = 1$ exists.</p>
+  </div>
+  <p>The words “arbitrarily far” and “arbitrarily large” translate into inequalities in the same way.</p>
+  <div class="env def" data-name="limits and infinity">
+    <p>$\lim\limits_{x \to +\infty} f(x) = L$: for every $\varepsilon &gt; 0$ there is a number $A$ such that $|f(x) - L| &lt; \varepsilon$ for all $x &gt; A$.</p>
+    <p>$\lim\limits_{x \to a} f(x) = +\infty$: for every number $M$ there is a $\delta &gt; 0$ such that $f(x) &gt; M$ for $0 &lt; |x - a| &lt; \delta$.</p>
+    <p>For $x \to -\infty$ the condition $x &gt; A$ is replaced with $x &lt; A$; for the limit $-\infty$ the condition $f(x) &gt; M$ is replaced with $f(x) &lt; M$.</p>
+  </div>
+  <div class="env example" data-name="approaching a horizontal line">
+    <p>Let us show that $\lim\limits_{x \to +\infty} \frac{2x+1}{x+3} = 2$. The deviation for $x &gt; 0$ is</p>
+    <div class="eq nonum">$$\left|\frac{2x+1}{x+3} - 2\right| = \frac{5}{x+3} &lt; \frac5x.$$</div>
+    <p>The right-hand side is at most $\varepsilon$ when $x \ge \frac5\varepsilon$, so $A = \frac5\varepsilon$ works. In numbers: at $x = 10$ the fraction equals $1.615$, at $x = 100$ it is $1.951$, at $x = 1000$ it is $1.995$.</p>
+  </div>
+  <div class="env note">
+    <p>The notation $\lim f(x) = +\infty$ describes behaviour: the values exceed any number. Such a function has no numerical limit, and the theorems on the arithmetic of limits do not apply to it: the symbol $\infty$ must not be treated as a number.</p>
+  </div>
+</section>
+
+<section id="sequences">
+  <h2>The limit of a sequence</h2>
+  <p>A sequence $x_1, x_2, x_3, \dots$ is a function of the index $n$. There is no “final” index to approach; the index can only grow. This is how the number $e$ appeared in <a data-lesson="1.4"></a>; now we give the precise definition.</p>
+  <div class="env def" data-name="limit of a sequence">
+    <p>The number $L$ is the limit of the sequence $(x_n)$, $\lim\limits_{n \to \infty} x_n = L$, if for every $\varepsilon &gt; 0$ there is an index $N$ such that</p>
+    <div class="eq" id="eq-seq">$$n \ge N \implies |x_n - L| &lt; \varepsilon.$$</div>
+    <p>A sequence that has a numerical limit is called <strong>convergent</strong>.</p>
+  </div>
+  <p>In other words, only finitely many terms lie outside any band around $L$. The simplest example is $\frac1n \to 0$: for $\varepsilon &gt; 0$ any index $N &gt; \frac1\varepsilon$ works.</p>
+  <div data-widget="seq-limit"><p class="figcaption">The points are the terms of the sequence, the band is the tolerance. Decrease the “Tolerance $\varepsilon$”: the index $N$ grows but is found every time. Switch the “Sequence” to $(-1)^n$ or $\sqrt n$: these have no limit.</p></div>
+  <p>The sequence $\sqrt n$ in the figure is a warning. Its neighbouring terms get closer, $\sqrt{n+1} - \sqrt n \to 0$, while the sequence itself passes every bound. Small steps do not yet mean convergence.</p>
+  <p>The limit of a function can be described entirely through sequences.</p>
+  <div class="env thm" data-name="Heine">
+    <p>Let $f$ be defined in a punctured neighbourhood $U$ of the point $a$. The equality $\lim\limits_{x \to a} f(x) = L$ holds if and only if $f(x_n) \to L$ for <strong>every</strong> sequence of points $x_n \in U$ with $x_n \to a$.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p><strong>Necessity.</strong> Let the limit equal $L$ and let $x_n \to a$, $x_n \ne a$. Given $\varepsilon &gt; 0$, find $\delta$ from the definition of the limit of a function. For this $\delta$ there is an index $N$ such that $0 &lt; |x_n - a| &lt; \delta$ for $n \ge N$. Hence $|f(x_n) - L| &lt; \varepsilon$ for $n \ge N$.</p>
+    <p><strong>Sufficiency.</strong> Suppose $L$ is not the limit of the function. Then there is an $\varepsilon &gt; 0$ for which no $\delta$ works, in particular $\delta = \frac1n$ does not. So for every $n$ we can choose a point $x_n \in U$ with $0 &lt; |x_n - a| &lt; \frac1n$ and $|f(x_n) - L| \ge \varepsilon$. The sequence built this way converges to $a$, while $f(x_n)$ does not converge to $L$. This contradicts the condition.</p>
+  </div></details>
+  <p>The theorem is useful in both directions. To prove that there is <em>no</em> limit, two sequences with different answers are enough. For $\sin\frac1x$ at zero take $x_n = \frac{1}{2\pi n}$ and $x'_n = \frac{1}{2\pi n + \pi/2}$: both tend to zero, but along the first the values equal $0$, and along the second $1$. And all theorems about limits of functions hold for sequences as well: the proofs are the same, only “$0 &lt; |x - a| &lt; \delta$” is replaced with “$n \ge N$”, and the smaller of two $\delta$ with the larger of two indices.</p>
+</section>
+
+<section id="arithmetic">
+  <h2>The arithmetic of limits</h2>
+  <p>Finding a $\delta$ every time is tedious. We do it once, in a proof, and then calculate by rules.</p>
+  <div class="env thm" data-name="arithmetic of limits">
+    <p>Let $\lim\limits_{x \to a} f(x) = L$ and $\lim\limits_{x \to a} g(x) = M$ be numbers. Then</p>
+    <div class="eq" id="eq-arith">$$\begin{gathered} \lim_{x \to a} \bigl(f(x) + g(x)\bigr) = L + M, \\[4pt] \lim_{x \to a} f(x)\,g(x) = LM, \\[4pt] \lim_{x \to a} \frac{f(x)}{g(x)} = \frac LM \quad (M \ne 0). \end{gathered}$$</div>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p><strong>Sum.</strong> Given $\varepsilon &gt; 0$, take the tolerance $\frac\varepsilon2$ for each function and the smaller of the two $\delta$. In that neighbourhood</p>
+    <div class="eq nonum">$$|f + g - L - M| \le |f - L| + |g - M| &lt; \frac\varepsilon2 + \frac\varepsilon2 = \varepsilon.$$</div>
+    <p><strong>Product.</strong> Add and subtract $L\,g(x)$:</p>
+    <div class="eq nonum">$$|fg - LM| \le |f - L| \cdot |g| + |L| \cdot |g - M|.$$</div>
+    <p>Near $a$ the function $g$ is bounded: for the tolerance $1$ there is a neighbourhood where $|g| &lt; |M| + 1$. Let also, for a still smaller $\delta$, $|f - L| &lt; \frac{\varepsilon}{2(|M| + 1)}$ and $|g - M| &lt; \frac{\varepsilon}{2(|L| + 1)}$ hold there. Then the first term is less than $\frac\varepsilon2$, so is the second, and the sum is less than $\varepsilon$.</p>
+    <p><strong>Quotient.</strong> It is enough to prove that $\frac1g \to \frac1M$: the product rule does the rest. For the tolerance $\frac{|M|}{2}$ there is a neighbourhood where $|g - M| &lt; \frac{|M|}{2}$, hence $|g| &gt; \frac{|M|}{2} &gt; 0$, and we may divide. In it</p>
+    <div class="eq nonum">$$\left|\frac1g - \frac1M\right| = \frac{|g - M|}{|g| \cdot |M|} \le \frac{2}{M^2}\,|g - M|.$$</div>
+    <p>Shrink the neighbourhood so that $|g - M| &lt; \frac{M^2 \varepsilon}{2}$, and the right-hand side becomes less than $\varepsilon$.</p>
+  </div></details>
+  <p>The definition shows at once that $\lim\limits_{x \to a} c = c$ and $\lim\limits_{x \to a} x = a$. Together with Theorem 4 this gives the limits of all polynomials, and of fractions with a non-zero denominator, by plain substitution. Our function: $\lim\limits_{x \to 1}(x^2 + x + 1) = 1 + 1 + 1 = 3$ — without a single $\delta$.</p>
+  <h3>What to do with $\frac00$</h3>
+  <p>If $M = 0$, the quotient rule is silent. For $L \ne 0$ the fraction, where it is defined, grows without bound in absolute value, and for $L = 0$ anything is possible:</p>
+  <div class="eq nonum">$$\lim_{x \to 0} \frac{3x}{x} = 3, \qquad \lim_{x \to 0} \frac{x^2}{x} = 0, \qquad \lim_{x \to 0} \frac{x}{x^3} = +\infty.$$</div>
+  <p>That is why $\frac00$ is called an <strong>indeterminate form</strong>: the notation only says that substitution alone is not enough. The expression has to be transformed, as we did in <a class="eq-ref" href="#eq-cancel"></a>: factor, cancel, multiply by the conjugate. Other indeterminate forms are $\frac\infty\infty$, $\infty - \infty$, $0 \cdot \infty$, $1^\infty$. For hard cases there are derivatives: L’Hôpital’s rule is covered in <a data-lesson="2.3"></a>.</p>
+  <p>Each technique can be practised separately in the <a href="../../trainers/limit/index.html">“Limits” trainer</a>: it checks every step.</p>
+  <h3>Squeezing from both sides</h3>
+  <div class="env thm" data-name="the squeeze theorem">
+    <p>Let $g(x) \le f(x) \le h(x)$ in a punctured neighbourhood of the point $a$.</p>
+    <p>(a) If $\lim\limits_{x \to a} g(x) = \lim\limits_{x \to a} h(x) = L$, then $\lim\limits_{x \to a} f(x) = L$ as well.</p>
+    <p>(b) If $f(x) \le M$ in a punctured neighbourhood and $f(x) \to L$, then $L \le M$. The same holds with the inequality $\ge$.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>(a) Given $\varepsilon &gt; 0$, find a neighbourhood where $g(x) &gt; L - \varepsilon$ and $h(x) &lt; L + \varepsilon$. Then $L - \varepsilon &lt; g(x) \le f(x) \le h(x) &lt; L + \varepsilon$, that is, $|f(x) - L| &lt; \varepsilon$.</p>
+    <p>(b) Suppose $L &gt; M$. For $\varepsilon = L - M$ there is a neighbourhood where $f(x) &gt; L - \varepsilon = M$. This contradicts the condition $f(x) \le M$.</p>
+  </div></details>
+  <p>A strict inequality may become non-strict in the limit: $\frac1n &gt; 0$ for all $n$, while the limit equals $0$.</p>
+</section>
+
+<section id="sine">
+  <h2>The limit of $\frac{\sin x}{x}$</h2>
+  <p>This is $\frac00$ again, but there is nothing to cancel. Geometry and squeezing help.</p>
+  <div class="env thm" data-name="the limit of sin x / x">
+    <p>If the angle $x$ is measured in radians, then</p>
+    <div class="eq" id="eq-sin">$$\lim_{x \to 0} \frac{\sin x}{x} = 1.$$</div>
+  </div>
+  <div data-widget="sin-arc"><p class="figcaption">The unit circle. The orange segment is the sine, the blue arc of length $x$ is the angle in radians, the teal segment is the tangent. Drag the point along the circle or move “Angle $x$, radians” towards zero and watch the ratio $\frac{\sin x}{x}$.</p></div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>Let $0 &lt; x &lt; \frac\pi2$. The figure shows three shapes nested in one another: a triangle with height $\sin x$, a sector and a right triangle with a leg $\tan x$. The base of the triangles is the radius $1$, and the sector makes up the fraction $\frac{x}{2\pi}$ of a disc of area $\pi$, so the areas are $\frac{\sin x}{2}$, $\frac x2$ and $\frac{\tan x}{2}$. Hence</p>
+    <div class="eq" id="eq-chain">$$\sin x &lt; x &lt; \tan x = \frac{\sin x}{\cos x}.$$</div>
+    <p>The left inequality gives $\frac{\sin x}{x} &lt; 1$, the right one $\frac{\sin x}{x} &gt; \cos x$. So $\cos x &lt; \frac{\sin x}{x} &lt; 1$. Both functions are even, so the inequality also holds for $-\frac\pi2 &lt; x &lt; 0$.</p>
+    <p>It remains to show that $\cos x \to 1$. From <a class="eq-ref" href="#eq-chain"></a> it follows that $|\sin x| \le |x|$, and</p>
+    <div class="eq nonum">$$0 \le 1 - \cos x = 2\sin^2\frac x2 \le 2 \cdot \frac{x^2}{4} = \frac{x^2}{2} \to 0.$$</div>
+    <p>By Theorem 5 the fraction squeezed between $\cos x$ and $1$ tends to $1$.</p>
+  </div></details>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$x$</th><th>$\cos x$</th><th>$\frac{\sin x}{x}$</th></tr></thead>
+      <tbody>
+        <tr><td>$1$</td><td>$0.54030$</td><td>$0.84147$</td></tr>
+        <tr><td>$0.5$</td><td>$0.87758$</td><td>$0.95885$</td></tr>
+        <tr><td>$0.1$</td><td>$0.99500$</td><td>$0.99833$</td></tr>
+        <tr><td>$0.01$</td><td>$0.99995$</td><td>$0.99998$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The meaning: for small angles $\sin x \approx x$. Radians are essential here. If the angle $t$ is in degrees, then $\sin t^\circ = \sin\frac{\pi t}{180}$ and the limit of $\frac{\sin t^\circ}{t}$ equals $\frac{\pi}{180} \approx 0.01745$.</p>
+</section>
+
+<section id="continuity">
+  <h2>Continuity</h2>
+  <p>For well-behaved functions the limit is found by substitution. This property has a name.</p>
+  <div class="env def" data-name="continuity">
+    <p>A function $f$ defined in a neighbourhood of the point $a$ is <strong>continuous</strong> at this point if</p>
+    <div class="eq" id="eq-cont">$$\lim_{x \to a} f(x) = f(a).$$</div>
+    <p>A function is continuous on the interval $[a,\, b]$ if it is continuous at every interior point and at the ends its values coincide with the one-sided limits: from the right at $a$ and from the left at $b$.</p>
+  </div>
+  <p>The equality contains three requirements: the value $f(a)$ exists, the limit exists, they are equal. If at least one fails, the function has a <strong>discontinuity</strong> at the point.</p>
+  <ul>
+    <li><strong>Removable:</strong> the limit exists, but the value is missing or different. Such is the function <a class="eq-ref" href="#eq-f"></a>; set $f(1) = 3$ and the discontinuity disappears.</li>
+    <li><strong>Jump:</strong> the one-sided limits exist but differ. Such is the step $H$.</li>
+    <li><strong>Of the second kind:</strong> at least one of the one-sided limits does not exist as a finite number, as for $\frac{1}{x^2}$ and $\sin\frac1x$ at zero.</li>
+  </ul>
+  <div class="env thm" data-name="how to build continuous functions">
+    <p>(a) If $f$ and $g$ are continuous at the point $a$, then so are $f + g$, $fg$ and, for $g(a) \ne 0$, $\frac fg$.</p>
+    <p>(b) If $g(x) \to b$ as $x \to a$ and $f$ is continuous at the point $b$, then $f(g(x)) \to f(b)$. In particular, a composition of continuous functions is continuous.</p>
+    <p>(c) Polynomials, $\sin x$, $\cos x$ and $e^x$ are continuous for all $x$, and $\ln x$ is continuous for $x &gt; 0$.</p>
+  </div>
+  <details class="proof"><summary>Proof</summary><div class="proof-body">
+    <p>(a) This is Theorem 4 with $L = f(a)$, $M = g(a)$.</p>
+    <p>(b) Given $\varepsilon$, find $\eta &gt; 0$ such that $|y - b| &lt; \eta$ implies $|f(y) - f(b)| &lt; \varepsilon$. For $y = b$ this is also true: in the definition of continuity the point itself need not be excluded. Given $\eta$, find $\delta$ such that $0 &lt; |x - a| &lt; \delta$ implies $|g(x) - b| &lt; \eta$. Combining, $|f(g(x)) - f(b)| &lt; \varepsilon$.</p>
+    <p>(c) Polynomials are built from constants and $x$ by addition and multiplication. For the sine use $|\cos t| \le 1$ and $|\sin t| \le |t|$:</p>
+    <div class="eq nonum">$$|\sin x - \sin a| = 2\left|\sin\frac{x-a}{2} \cos\frac{x+a}{2}\right| \le |x - a|.$$</div>
+    <p>The cosine is a composition: $\cos x = \sin\left(\frac\pi2 - x\right)$. For the exponential take the inequality $e^t \ge 1 + t$ from <a data-lesson="1.4"></a>. Replacing $t$ with $-t$, we get $e^{-t} \ge 1 - t$, and for $t &lt; 1$, $e^t \le \frac{1}{1-t}$. So $1 + t \le e^t \le \frac{1}{1-t}$, and by Theorem 5 $e^t \to 1$ as $t \to 0$. Then $e^x = e^a e^{x-a} \to e^a$. For the logarithm the same lesson proves $\frac{u}{1+u} \le \ln(1+u) \le u$ for $u &gt; -1$, hence $\ln(1+u) \to 0$ as $u \to 0$. It remains to write $\ln x = \ln a + \ln\left(1 + \frac{x-a}{a}\right) \to \ln a$.</p>
+  </div></details>
+  <p>So the limit of any formula built from these functions, at a point where it is defined, is found by substitution. The work begins where substitution is impossible.</p>
+</section>
+
+<section id="ivt">
+  <h2>The intermediate value theorem</h2>
+  <p>If it was $-5^\circ$ in the morning and $+3^\circ$ in the afternoon, then at some moment it was exactly zero. This is so because temperature changes continuously.</p>
+  <div class="env thm" data-name="intermediate value theorem">
+    <p>Let $f$ be continuous on the interval $[a,\, b]$, and let the number $y$ lie between $f(a)$ and $f(b)$. Then there is a $c \in [a,\, b]$ for which $f(c) = y$. In particular, if the values at the ends of the interval have different signs, there is a root inside.</p>
+  </div>
+  <details class="proof"><summary>Proof by halving</summary><div class="proof-body">
+    <p>Replacing $f$ with $f - y$ and changing the sign if necessary, we reduce everything to the case $f(a) \le 0 \le f(b)$ and look for a root. Set $a_0 = a$, $b_0 = b$. At each step take the midpoint $m = \frac{a_k + b_k}{2}$. If $f(m) &lt; 0$, the next interval is $[m,\, b_k]$, otherwise it is $[a_k,\, m]$. We always have $f(a_k) \le 0 \le f(b_k)$, and the length is</p>
+    <div class="eq" id="eq-half">$$b_k - a_k = \frac{b - a}{2^k}.$$</div>
+    <p>The numbers $a_k$ do not decrease and do not exceed $b$. By the completeness of the line (<a data-lesson="1.1"></a>) they have a least upper bound $c$. Every $b_k$ is not less than any $a_n$, so $a_k \le c \le b_k$. Hence $|a_k - c|$ and $|b_k - c|$ are at most $\frac{b-a}{2^k}$. Since $2^k \ge 1 + k$, this quantity tends to zero, and $a_k \to c$, $b_k \to c$.</p>
+    <p>By continuity $f(a_k) \to f(c)$ and $f(b_k) \to f(c)$. By Theorem 5 (b), $f(a_k) \le 0$ implies $f(c) \le 0$, and $f(b_k) \ge 0$ implies $f(c) \ge 0$. Therefore $f(c) = 0$.</p>
+  </div></details>
+  <p>The proof gives a ready algorithm — <strong>bisection</strong>. Let us use it to find $\sqrt[3]{2}$, the root of the function $x^3 - 2$ on $[1,\, 2]$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Step</th><th>Midpoint $m$</th><th>$m^3 - 2$</th><th>New interval</th></tr></thead>
+      <tbody>
+        <tr><td>$1$</td><td>$1.5$</td><td>$1.375$</td><td>$[1,\, 1.5]$</td></tr>
+        <tr><td>$2$</td><td>$1.25$</td><td>$-0.0469$</td><td>$[1.25,\, 1.5]$</td></tr>
+        <tr><td>$3$</td><td>$1.375$</td><td>$0.5996$</td><td>$[1.25,\, 1.375]$</td></tr>
+        <tr><td>$4$</td><td>$1.3125$</td><td>$0.2610$</td><td>$[1.25,\, 1.3125]$</td></tr>
+        <tr><td>$5$</td><td>$1.28125$</td><td>$0.1033$</td><td>$[1.25,\, 1.28125]$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each step halves the uncertainty. In ten steps it falls by a factor of $2^{10} = 1024$. The exact value $\sqrt[3]2 = 1.259921\ldots$ lies in each of the intervals.</p>
+  <div data-widget="bisect"><p class="figcaption">Press “Next step”: nested intervals pile up below the graph, and the root stays inside each of them. “Start over” returns the original interval. Choose “Function: step”: the signs at the ends differ, yet there is no root, because the function is discontinuous.</p></div>
+</section>
+
+<section id="ml">
+  <h2>In machine learning</h2>
+  <h3>A limit in a formula and a limit in a computer</h3>
+  <p>The limit of <a class="eq-ref" href="#eq-f"></a> with $x = 1 + h$ is $\lim\limits_{h \to 0} \frac{(1+h)^3 - 1}{h}$, that is, the derivative of $x^3$ at the point $1$. By the definition, the smaller $h$ is, the closer we are to $3$. Let us check this with double-precision numbers.</p>
+<pre><code class="language-python">for k in (1, 3, 5, 8, 11, 13, 15, 16):
+    h = 10.0 ** -k
+    print(k, ((1 + h) ** 3 - 1) / h)
+
+# 1 3.310000000000004
+# 3 3.0030009999997276
+# 5 3.000030000110953
+# 8 3.0000000039720476
+# 11 3.000000248221113
+# 13 2.9976021664879227
+# 15 3.330669073875469
+# 16 0.0</code></pre>
+  <p>Down to $h = 10^{-8}$ the precision improves, then it deteriorates, and at $h = 10^{-16}$ we get zero: the number $1 + h$ was rounded to $1$. The numerator is a difference of nearly equal numbers, and after division by a tiny $h$ the rounding error becomes huge. A limit is a property of real numbers; in a computer one has to choose an $h$ that is not too small. How this is done when checking gradients is explained in <a data-lesson="8.4"></a>.</p>
+  <h3>Temperature: from a smooth function to a threshold</h3>
+  <p>The sigmoid with temperature $T &gt; 0$ is $\sigma\left(\frac zT\right) = \frac{1}{1 + e^{-z/T}}$. Fix $z$ and let $T$ tend to zero from the right.</p>
+  <div class="eq" id="eq-temp">$$\lim_{T \to 0^+} \sigma\left(\frac zT\right) = \begin{cases} 1, &amp; z &gt; 0, \\ \frac12, &amp; z = 0, \\ 0, &amp; z &lt; 0. \end{cases}$$</div>
+  <p>For $z = 1$: $\sigma = 0.7311$ at $T = 1$ and $0.99995$ at $T = 0.1$. On the other hand, as $T \to +\infty$ the exponent $\frac zT \to 0$ and $\sigma \to \frac12$ for any $z$: the model stops distinguishing its inputs. Every function $\sigma\left(\frac zT\right)$ is continuous in $z$, but the limit is discontinuous at zero. A threshold is convenient for making a decision, but its derivative is zero everywhere except at zero; that is why the smooth sigmoid is the one being trained.</p>
+  <h3>“Training has converged”</h3>
+  <p>Strictly, this is a statement about a limit: the loss $L_t$ or the parameters $w_t$ have a limit as $t \to \infty$. We see only finitely many steps, and a small change $|L_{t+1} - L_t|$ per step does not prove convergence — remember $\sqrt n$. It can be proved by an estimate of the form $|w_t - w^*| \le C q^t$ with $0 &lt; q &lt; 1$: the right-hand side tends to zero, and Theorem 5 applies. Such estimates are derived in <a data-lesson="6.3"></a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="The limit equals the value at the point"><p>This is true only for continuous functions. $\frac{x^3-1}{x-1}$ has no value at the point $1$, but it has a limit. If we define $f(1) = 100$, the limit will still be $3$.</p></div>
+  <div class="env warn" data-label="Zero over zero means no limit"><p>$\frac00$ is a signal to transform the expression. The answer may be any number, infinity, or the absence of a limit.</p></div>
+  <div class="env warn" data-label="Delta first, epsilon second"><p>The order matters: first $\varepsilon$ is named, then a $\delta$ is found for it. If a single $\delta$ were required for all $\varepsilon$, only functions that are constant near the point would satisfy the condition.</p></div>
+  <div class="env warn" data-label="The sum rule without a check"><p>The limits of the terms must exist as numbers. $\lim\limits_{x \to +\infty}\bigl((x + 1) - x\bigr) = 1$, although one is tempted to read “$\infty - \infty$” as zero.</p></div>
+  <div class="env warn" data-label="One sequence is enough"><p>For $\sin\frac1x$ the sequence $x_n = \frac{1}{2\pi n}$ gives the limit $0$, but the function has no limit. Heine’s theorem needs <em>all</em> sequences. A single one can only serve to refute.</p></div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="substitute or transform">
+    <p>Find the limits: (a) $\lim\limits_{x \to 3} \frac{x^2 - 2x}{x + 1}$; (b) $\lim\limits_{x \to 2} \frac{x^2 - 5x + 6}{x^2 - 4}$; (c) $\lim\limits_{x \to +\infty} \frac{3x^2 - 5}{2x^2 + x + 1}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>(a) The denominator at the point $3$ equals $4 \ne 0$, so we substitute: $\frac{9 - 6}{4} = \frac34$.</p>
+      <p>(b) Substitution gives $\frac00$. Factor: $\frac{(x-2)(x-3)}{(x-2)(x+2)} = \frac{x-3}{x+2}$ for $x \ne 2$. The limit equals $-\frac14$.</p>
+      <p>(c) Divide the numerator and the denominator by $x^2$: $\frac{3 - 5/x^2}{2 + 1/x + 1/x^2} \to \frac32$, because $\frac1x \to 0$ and $\frac{1}{x^2} \to 0$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="prove by the definition">
+    <p>Prove by the definition that $\lim\limits_{x \to 3}(x^2 - 2x) = 3$. What $\delta$ does your proof give for $\varepsilon = 0.1$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The deviation: $|x^2 - 2x - 3| = |x - 3| \cdot |x + 1|$. Let $\delta \le 1$, then $2 &lt; x &lt; 4$ and $|x + 1| &lt; 5$. Take $\delta = \min\left(1, \frac\varepsilon5\right)$. For $0 &lt; |x - 3| &lt; \delta$ the deviation is less than $\frac\varepsilon5 \cdot 5 = \varepsilon$. For $\varepsilon = 0.1$ we get $\delta = 0.02$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="two sides">
+    <p>(a) Does $\frac{x^2 - 4}{|x - 2|}$ have a limit at the point $2$? (b) For which $k$ is the function $g(x) = kx + 1$ for $x &lt; 2$, $g(x) = x^2 - k$ for $x \ge 2$ continuous at the point $2$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>(a) For $x &gt; 2$ the fraction equals $x + 2 \to 4$. For $x &lt; 2$ the absolute value equals $-(x - 2)$, and the fraction equals $-(x + 2) \to -4$. The one-sided limits differ, so there is no limit.</p>
+      <p>(b) The limit from the left is $2k + 1$, the limit from the right and the value are $4 - k$. The condition $2k + 1 = 4 - k$ gives $k = 1$; then both sides equal $3$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the limit of sin x / x">
+    <p>Find $\lim\limits_{x \to 0} \frac{\sin 5x}{3x}$ and $\lim\limits_{x \to 0} \frac{1 - \cos x}{x^2}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Rewrite: $\frac{\sin 5x}{3x} = \frac53 \cdot \frac{\sin 5x}{5x}$. As $x \to 0$ we also have $t = 5x \to 0$, with $t \ne 0$, so the second factor tends to $1$. The answer is $\frac53$.</p>
+      <p>In the second limit $1 - \cos x = 2\sin^2\frac x2$, so the fraction equals $\frac12\left(\frac{\sin(x/2)}{x/2}\right)^2 \to \frac12$. A check: at $x = 0.1$ we get $0.49958$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="softmax with a temperature">
+    <p>A model gave three classes the scores $2$, $1$, $1$. The probability of the first class at temperature $T &gt; 0$ is $p_1 = \frac{e^{2/T}}{e^{2/T} + e^{1/T} + e^{1/T}}$. Find $p_1$ for $T = 1$ and $T = 0.5$, and also the limits as $T \to 0^+$ and $T \to +\infty$. What happens to the limit at zero if the scores are $2$, $2$, $1$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Divide the numerator and the denominator by $e^{2/T}$: $p_1 = \frac{1}{1 + 2e^{-1/T}}$. For $T = 1$ this is $0.576$, for $T = 0.5$ it is $0.787$.</p>
+      <p>As $T \to 0^+$ the quantity $\frac1T \to +\infty$, $e^{-1/T} \to 0$ and $p_1 \to 1$: softmax turns into choosing the largest score. As $T \to +\infty$ we have $e^{-1/T} \to 1$ and $p_1 \to \frac13$: all classes are equally likely.</p>
+      <p>For the scores $2, 2, 1$: $p_1 = \frac{1}{2 + e^{-1/T}} \to \frac12$. The two leaders share the probability equally.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="slope of the exponential at zero">
+    <p>From the inequality $e^x \ge 1 + x$ derive that $\lim\limits_{x \to 0} \frac{e^x - 1}{x} = 1$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The proof of Theorem 7 gives $1 + x \le e^x \le \frac{1}{1 - x}$ for $x &lt; 1$. Subtract $1$: $x \le e^x - 1 \le \frac{x}{1-x}$.</p>
+      <p>For $0 &lt; x &lt; 1$ divide by $x$: $1 \le \frac{e^x - 1}{x} \le \frac{1}{1-x}$. For $x &lt; 0$ division reverses the inequalities: $\frac{1}{1-x} \le \frac{e^x - 1}{x} \le 1$. In both cases the fraction is squeezed between $1$ and $\frac{1}{1-x} \to 1$. By Theorem 5 the one-sided limits equal $1$, hence the limit equals $1$.</p>
+      <p>This is the derivative of $e^x$ at zero.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a fixed point">
+    <p>The function $f$ is continuous on $[0,\, 1]$, and all its values lie in $[0,\, 1]$. Prove that there is a $c$ with $f(c) = c$. How many halving steps are needed for the length of the interval containing the root of $\cos x = x$ to become at most $10^{-6}$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The function $g(x) = f(x) - x$ is continuous, $g(0) = f(0) \ge 0$, $g(1) = f(1) - 1 \le 0$. The number $0$ lies between $g(1)$ and $g(0)$, and by Theorem 8 there is a $c$ with $g(c) = 0$, that is, $f(c) = c$.</p>
+      <p>On $[0,\, 1]$ the cosine takes values from $\cos 1 \approx 0.540$ to $1$, so the theorem applies. By formula <a class="eq-ref" href="#eq-half"></a> we need $2^{-k} \le 10^{-6}$, that is, $k \ge \log_2 10^6 \approx 19.93$. So $20$ steps are enough. The root is $c \approx 0.739085$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\lim\limits_{x \to a} f(x) = L$: for every $\varepsilon &gt; 0$ there is a $\delta &gt; 0$ such that $0 &lt; |x - a| &lt; \delta$ implies $|f(x) - L| &lt; \varepsilon$. The value at the point itself plays no role.</li>
+      <li>The limit is unique. It exists exactly when the limits from the left and from the right coincide.</li>
+      <li>For a sequence, $\delta$ is replaced with an index $N$. The limit of a function equals $L$ if $f(x_n) \to L$ for all sequences $x_n \to a$, $x_n \ne a$.</li>
+      <li>The limit of a sum, a product or a quotient is computed part by part if the limits of the parts are numbers and the denominator does not tend to zero.</li>
+      <li>$\frac00$ is a signal to transform: factor, cancel, squeeze. This is how $\frac{\sin x}{x} \to 1$ is obtained.</li>
+      <li>Continuity: the limit equals the value. A function continuous on an interval takes all intermediate values, and its root can be found by halving.</li>
+    </ul>
+  </div>
+  <p>Now we have everything needed to define the rate of change strictly: <a data-lesson="2.2"></a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "The definition of a limit contains the condition $0 &lt; |x - a|$. What changes if we drop it?", "options": ["Nothing, the condition is decorative", "The definition will require the value $f(a)$ to exist and to equal $L$", "The limit will no longer be unique", "The limit will become one-sided"], "answer": 1, "explain": "Without this condition $x = a$ also gets into the inequality $|f(x) - L| &lt; \\varepsilon$. It must hold for every $\\varepsilon$, so $f(a) = L$. We obtain the definition of continuity."},
+  {"q": "For $\\varepsilon = 0.1$ the value $\\delta = 0.02$ works. Which $\\delta$ certainly works for this $\\varepsilon$ too?", "options": ["$\\delta = 0.04$", "Only $0.02$", "$\\delta = 0.01$", "$\\delta = 0.1$"], "answer": 2, "explain": "A smaller $\\delta$ leaves fewer points, and the condition has already been checked for them. Nothing can be said about a larger $\\delta$."},
+  {"q": "What is $\\lim\\limits_{x \\to 3} \\frac{x^2 - 9}{x - 3}$?", "options": ["$6$", "$0$", "It does not exist, because we get $\\frac00$", "$3$"], "answer": 0, "explain": "For $x \\ne 3$ the fraction equals $x + 3$, and the limit equals $6$."},
+  {"q": "$\\lim\\limits_{x \\to 0^-} f(x) = 2$, $\\lim\\limits_{x \\to 0^+} f(x) = 2$, $f(0) = 5$. Which is true?", "options": ["The limit equals $5$", "There is no limit, because $f(0) \\ne 2$", "The function is continuous at zero", "The limit equals $2$, the discontinuity is removable"], "answer": 3, "explain": "The sides agree, the limit equals $2$. It differs from the value, so the function is discontinuous; if we set $f(0) = 2$, the discontinuity disappears."},
+  {"q": "The loss changes less and less per step: $|L_{t+1} - L_t| \\to 0$. Does it follow that $L_t$ converges?", "options": ["Yes, this is the definition of convergence", "Yes, if the loss is positive", "No: $\\sqrt t$ has the same property and goes to infinity", "No, but $L_t$ is certainly bounded"], "answer": 2, "explain": "$\\sqrt{t+1} - \\sqrt t \\to 0$, although $\\sqrt t \\to +\\infty$. A small step guarantees neither convergence nor boundedness."},
+  {"q": "$f(x_n) \\to 4$ for one sequence $x_n \\to a$, $x_n \\ne a$. What can we conclude?", "options": ["If $f$ has a limit at the point $a$, it equals $4$", "The limit of $f$ at the point $a$ equals $4$", "$f(a) = 4$", "$f$ has no limit"], "answer": 0, "explain": "By Heine’s theorem, when the limit exists, all sequences give its value. But existence itself cannot be proved from a single sequence."},
+  {"q": "What is $\\lim\\limits_{x \\to 0} \\frac{\\sin 2x}{x}$?", "options": ["$1$", "$2$", "$\\frac12$", "$0$"], "answer": 1, "explain": "$\\frac{\\sin 2x}{x} = 2 \\cdot \\frac{\\sin 2x}{2x} \\to 2$."},
+  {"q": "$f(0) = -1$, $f(1) = 1$. When is there certainly a root on $[0,\\, 1]$?", "options": ["Always", "When $f$ is increasing", "When $f$ is defined at all points of the interval", "When $f$ is continuous on the interval"], "answer": 3, "explain": "The intermediate value theorem requires continuity. An increasing function with a jump can leap over zero."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>
