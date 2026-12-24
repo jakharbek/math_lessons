@@ -148,6 +148,10 @@
   const WRONG = split({
     limParse: ['Введите число, выражение (например, 1/3 или e^2), +∞, −∞ или «нет».', 'Enter a number, an expression (for example 1/3 or e^2), +∞, −∞ or “none”.', 'Son, ifoda (masalan, 1/3 yoki e^2), +∞, −∞ yoki «yo‘q» yozing.'],
     limExists: ['Сравните, что происходит с разных сторон: есть ли одно число, к которому идут все значения?', 'Compare what happens on different sides: is there one number that all the values go to?', 'Turli tomonlarda nima bo‘lishini solishtiring: barcha qiymatlar boradigan bitta son bormi?'],
+    limIsInf: ['Значения уходят в бесконечность с одним знаком: запишите её со знаком, +∞ или −∞.', 'The values go to infinity with one sign: write it with the sign, +∞ or −∞.', 'Qiymatlar bitta ishora bilan cheksizlikka ketadi: uni ishorasi bilan yozing, +∞ yoki −∞.'],
+    numOnly: ['В этом поле ответ — число. Кнопки ∞ и «нет» стоят только там, где такой ответ возможен.', 'The answer in this box is a number. The buttons ∞ and “none” are only where such an answer is possible.', 'Bu maydonda javob — son. ∞ va «yo‘q» tugmalari faqat shunday javob mumkin bo‘lgan joyda turadi.'],
+    exParen: ['Скобки не сходятся: у каждой открывающей должна быть закрывающая.', 'The parentheses do not match: every opening one needs a closing one.', 'Qavslar mos emas: har bir ochilgan qavsga yopiladigani kerak.'],
+    tooRough: ['Округлено слишком сильно. Запишите не меньше четырёх значащих цифр: по дальним знакам и видно, куда идут значения.', 'Rounded too much. Write at least four significant digits: it is the far digits that show where the values go.', 'Juda qattiq yaxlitlangan. Kamida to‘rtta qiymatli raqam yozing: qiymatlar qayoqqa ketayotgani aynan uzoq raqamlardan ko‘rinadi.'],
     limNone: ['Предел здесь есть. Посмотрите, к чему подходят значения рядом с точкой.', 'There is a limit here. Look at what the values near the point come close to.', 'Bu yerda limit bor. Nuqta yaqinidagi qiymatlar nimaga yaqinlashishiga qarang.'],
     limNotInf: ['Значения растут без границы, поэтому никакое число не подходит.', 'The values grow without a bound, so no number fits.', 'Qiymatlar chegarasiz o‘sadi, shuning uchun hech bir son mos kelmaydi.'],
     limInfSign: ['Бесконечность есть, но знак другой: проверьте знаки верха и низа рядом с точкой.', 'It is infinity, but with the other sign: check the signs of the top and the bottom near the point.', 'Cheksizlik bor, lekin ishorasi boshqa: nuqta yaqinida surat va maxraj ishoralarini tekshiring.'],
@@ -216,7 +220,7 @@
   const CATS = ['form', 'sides', 'algebra', 'lead', 'exp', 'rule', 'def', 'round'];
   const CAT_OF = {};
   const cat = (c, s) => s.split(' ').forEach((k) => { CAT_OF[k] = c; });
-  cat('form', 'isNum isInd formBad zeroOver oneOver limNotInf limInf limInfSign');
+  cat('form', 'isNum isInd formBad zeroOver oneOver limNotInf limInf limIsInf limInfSign');
   cat('sides', 'otherSide noA valueNot average limExists limNone typeCont typeRem typeJump typeSecond limNotVal onePath');
   cat('algebra', 'notDivided divideMore conjSame notCancelled flip kIsLim moveSign fhPlus secant bIsF sign');
   cat('lead', 'rootDeg rootSign rootCoef degDiffer degFlip degSame halfLost eqCoef eqPower');

@@ -214,7 +214,7 @@
       causes: { none: 'ошибки нет', sign: 'перепутан знак', path: 'на развилке вклады не сложены (= вместо +=)', local: 'пропущена местная производная нелинейного узла' },
       yes: 'да', no: 'нет',
       ok: 'Верно.', approx: (v) => 'Верно с точностью до округления; точно: ' + v + '.', carried: 'Верно для ваших округлённых чисел выше.', coarse: 'Округлено слишком грубо: число маленькое, и осталось меньше двух значащих цифр. Запишите точнее — например, 0,0042, а не 0,004.',
-      wrong: 'Неверно.', empty: 'Впишите ответ.', needNum: 'Нужно число: например, 0,25, −3, 1/6 или sigma(1).',
+      wrong: 'Неверно.', empty: 'Впишите ответ.', needNum: 'Нужно число: например, 0,25, −3, 1/6 или sqrt(2).',
       relOk: 'Верно: расхождение того же порядка, что погрешность центральной разности.',
       // шаги
       st: {
@@ -252,7 +252,7 @@
       causes: { none: 'no bug', sign: 'the sign is flipped', path: 'contributions at a fork are not added (= instead of +=)', local: 'the local derivative of a nonlinear node is missing' },
       yes: 'yes', no: 'no',
       ok: 'Correct.', approx: (v) => 'Correct up to rounding; exactly: ' + v + '.', carried: 'Correct for your rounded numbers above.', coarse: 'Rounded too coarsely: the number is small, and fewer than two significant digits are left. Write it more precisely — for example, 0.0042 rather than 0.004.',
-      wrong: 'Not correct.', empty: 'Enter an answer.', needNum: 'A number is needed: for example 0.25, −3, 1/6 or sigma(1).',
+      wrong: 'Not correct.', empty: 'Enter an answer.', needNum: 'A number is needed: for example 0.25, −3, 1/6 or sqrt(2).',
       relOk: 'Correct: the gap is of the same order as the error of the central difference.',
       st: {
         fw: 'Forward pass', bwNode: (v) => 'Node $' + v + '$: the adjoint $\\bar ' + v + '$', grad: 'The gradient with respect to the inputs',
@@ -289,7 +289,7 @@
       causes: { none: 'xato yo‘q', sign: 'ishora adashtirilgan', path: 'tarmoqlanishda hissalar qo‘shilmagan (+= o‘rniga =)', local: 'chiziqli bo‘lmagan tugunning mahalliy hosilasi tushib qolgan' },
       yes: 'ha', no: 'yo‘q',
       ok: 'To‘g‘ri.', approx: (v) => 'Yaxlitlash aniqligida to‘g‘ri; aniq qiymat: ' + v + '.', carried: 'Yuqoridagi yaxlitlangan sonlaringiz uchun to‘g‘ri.', coarse: 'Juda qo‘pol yaxlitlangan: son kichik, unda ikkitadan kam qiymatli raqam qolgan. Aniqroq yozing — masalan, 0,004 emas, 0,0042.',
-      wrong: 'Noto‘g‘ri.', empty: 'Javobni yozing.', needNum: 'Son kerak: masalan, 0,25, −3, 1/6 yoki sigma(1).',
+      wrong: 'Noto‘g‘ri.', empty: 'Javobni yozing.', needNum: 'Son kerak: masalan, 0,25, −3, 1/6 yoki sqrt(2).',
       relOk: 'To‘g‘ri: farq markaziy ayirma xatoligi bilan bir tartibda.',
       st: {
         fw: 'To‘g‘ri o‘tish', bwNode: (v) => '$' + v + '$ tugun: $\\bar ' + v + '$ qo‘shma', grad: 'Kirishlar bo‘yicha gradiyent',
@@ -891,7 +891,7 @@
     return finite(x) && finite(y) && y !== 0 && dec >= 2 && Math.abs(x) < 10 * Math.pow(10, -dec) && Math.abs(x - y) <= 0.5 * Math.pow(10, -dec) + 1e-12;
   }
   /** Ввод ученика: запятая — десятичный знак; «·», «×» — умножение; «−» — минус. */
-  const norm = (src) => String(src == null ? '' : src).trim().replace(/(\d),(\d)/g, '$1.$2').replace(/[·×]/g, '*').replace(/−/g, '-');
+  const norm = (src) => String(src == null ? '' : src).trim().replace(/(\d),(\d)/g, '$1.$2').replace(/[·×]/g, '*').replace(/−/g, '-').replace(/[еЕхХ]/g, (c) => (/[еЕ]/.test(c) ? 'e' : 'x')); // кириллические е и х неотличимы от латинских
 
   /* ------------------- имена в ответе: выражение через числа задачи ------------------- */
   const GREEK_ALIAS = { eta: 'η' };
@@ -1014,19 +1014,19 @@
       unknown: (w, list) => 'Имя «' + w + '» здесь неизвестно. ' + (list ? 'Можно: ' + list + '.' : 'Здесь нужно число.'),
       pending: (list) => 'Нет числа в поле ' + list + ' выше — выражение считается через него.',
       undef: 'Выражение не определено при этих числах (деление на ноль, логарифм отрицательного…).',
-      parse: 'Не получилось разобрать запись. Пишите число (0,25, −3, 1/6, sigma(1)) или выражение через имена.',
+      parse: 'Не получилось разобрать запись. Пишите число (0,25, −3, 1/6, sqrt(2)) или выражение через имена.',
     },
     en: {
       unknown: (w, list) => 'The name “' + w + '” is unknown here. ' + (list ? 'You can use: ' + list + '.' : 'A number is needed here.'),
       pending: (list) => 'The box ' + list + ' above has no number yet — the expression is computed from it.',
       undef: 'The expression is undefined for these numbers (division by zero, logarithm of a negative…).',
-      parse: 'Could not read the entry. Write a number (0.25, −3, 1/6, sigma(1)) or an expression in the names.',
+      parse: 'Could not read the entry. Write a number (0.25, −3, 1/6, sqrt(2)) or an expression in the names.',
     },
     uz: {
       unknown: (w, list) => '«' + w + '» nomi bu yerda noma’lum. ' + (list ? 'Ishlatish mumkin: ' + list + '.' : 'Bu yerda son kerak.'),
       pending: (list) => 'Yuqoridagi ' + list + ' maydonida hali son yo‘q — ifoda shu orqali hisoblanadi.',
       undef: 'Bu sonlarda ifoda aniqlanmagan (nolga bo‘lish, manfiy sonning logarifmi…).',
-      parse: 'Yozuvni o‘qib bo‘lmadi. Son (0,25, −3, 1/6, sigma(1)) yoki nomlar orqali ifoda yozing.',
+      parse: 'Yozuvni o‘qib bo‘lmadi. Son (0,25, −3, 1/6, sqrt(2)) yoki nomlar orqali ifoda yozing.',
     },
   };
   function evalMessage(r, lang = 'ru') {
@@ -1324,7 +1324,7 @@
 
   /**
    * Проверить ответы шага: inputs — {fieldKey: строка}. {ok, fields: {key: {status, msg, exact?}}};
-   * status: correct | approx | coarse (верно, но округлено слишком грубо; ошибкой не считается) | wrong | empty | parse. st — ход задачи (для чисел ученика из прошлых шагов).
+   * status: correct | approx | coarse (верно, но округлено слишком грубо; ошибкой не считается) | rough (округление прячет смысл числа: просим знаки) | wrong | empty | parse. st — ход задачи (для чисел ученика из прошлых шагов).
    */
   function check(p, stepKey, inputs, lang = 'ru', mode = 'guided', st = null) {
     const L = S(lang);
@@ -1352,7 +1352,16 @@
       }
       if (f.type === 'text') {
         const m = D.byName[f.name].match(src);
+        if (m && m.unread) { // запись не прочиталась — это не ошибка в ответе
+          res[f.key] = { status: 'parse', msg: W[m.unread] || L.empty };
+          continue;
+        }
         res[f.key] = m === true ? { status: 'correct', msg: L.ok } : { status: 'wrong', msg: L.wrong + ' ' + ((m && W[m]) || nudge(f, lang)), code: m && WRONG.ru[m] ? m : undefined };
+        continue;
+      }
+      const un = D.byName[f.name].unread && D.byName[f.name].unread(src);
+      if (un) {
+        res[f.key] = { status: 'parse', msg: W[un] };
         continue;
       }
       const ev = evalField(p, stepKey, f.key, src, inputs, cm);
@@ -1403,7 +1412,9 @@
         res[f.key] = { status: 'coarse', msg: L.coarse, exact: f.value };
         continue;
       }
-      res[f.key] = { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code: whyKey(p, f, x, src) };
+      const code = whyKey(p, f, x, src);
+      // округление, скрывшее смысл числа (CFG-плагин, wrongs → tooRough): просим знаки, ошибкой не считаем
+      res[f.key] = code === 'tooRough' ? { status: 'rough', msg: W.tooRough } : { status: 'wrong', msg: whyWrong(p, f, x, src, lang) || wrong, code };
     }
     const ok = step.fields.every((f) => res[f.key] && (res[f.key].status === 'correct' || res[f.key].status === 'approx'));
     return { ok, fields: res };

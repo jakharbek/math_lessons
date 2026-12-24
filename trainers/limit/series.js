@@ -228,8 +228,11 @@
   }
 
   /* ------------------------------------ точка ------------------------------------ */
+  /** Ввод ученика: русская раскладка (х, у, е…), X вместо x, ε, «корень» — читаем как задумано. */
+  const HOMO = { х: 'x', Х: 'x', у: 'y', е: 'e', к: 'k', т: 't', М: 'M', X: 'x' };
+  const typed = (s) => String(s == null ? '' : s).trim().replace(/корень|ildiz/gi, 'sqrt').replace(/ε|ϵ/g, 'eps').replace(/[хХуектМX]/g, (c) => HOMO[c]);
   function at(src) {
-    let s = String(src == null ? '' : src).trim().replace(/−/g, '-').replace(/∞|infinity|infty/gi, 'inf').replace(/\s+/g, '');
+    let s = String(src == null ? '' : src).trim().replace(/−/g, '-').replace(/∞|infinity|infty|бесконечность|cheksizlik/gi, 'inf').replace(/\s+/g, '');
     if (/^\+?inf$/i.test(s)) return { v: INF, inf: true, side: 0, tex: '+\\infty', src: 'inf' };
     if (/^-inf$/i.test(s)) return { v: -INF, inf: true, side: 0, tex: '-\\infty', src: '-inf' };
     let side = 0;
@@ -391,5 +394,5 @@
     return null;
   }
 
-  MC.limSeries = { at, germ, limit, side, lead: leadOf, form, exact, frac, numeric, same, peel, constOf };
+  MC.limSeries = { at, typed, germ, limit, side, lead: leadOf, form, exact, frac, numeric, same, peel, constOf };
 })(typeof window !== 'undefined' ? window : globalThis);

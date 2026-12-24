@@ -113,7 +113,7 @@
 
   function analyse(fs, as, lang) {
     const T = TX(lang);
-    const src = String(fs || '').trim();
+    const src = S.typed(fs || '');
     const c = X.compile(src, ['x', 'n']);
     if (!src || src.length > 200 || !c.ok) return { ok: false, err: T.noF };
     const vars = [...X.varsOf(c.ast)];

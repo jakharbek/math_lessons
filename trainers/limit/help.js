@@ -83,9 +83,9 @@
     },
     chk: {
       rule: R`f(x_0) \approx L`, exIn: R`$f(x) = \frac{\sin x}{x},\ x_0 = 0{,}01$`, ex: [R`f(0{,}01) \approx 0{,}99998`],
-      ru: ['Проверка числом', 'Настоящее значение функции рядом с точкой. Оно должно быть близко к найденному пределу.', ['Подставьте указанный аргумент в исходную функцию.', 'Угол синуса и косинуса — в радианах.', 'Запишите 4–5 значащих цифр.'], 'Калькулятор в режиме градусов даст неверное число.', 'Проверьте режим радиан и число знаков.'],
-      en: ['A numerical check', 'The real value of the function near the point. It must be close to the limit you have found.', ['Put the given argument into the original function.', 'The angle of the sine and the cosine is in radians.', 'Write 4–5 significant digits.'], 'A calculator in the degree mode gives a wrong number.', 'Check the radian mode and the number of digits.'],
-      uz: ['Son bilan tekshirish', 'Nuqta yaqinidagi funksiyaning haqiqiy qiymati. U topilgan limitga yaqin bo‘lishi kerak.', ['Berilgan argumentni dastlabki funksiyaga qo‘ying.', 'Sinus va kosinus burchagi — radianda.', '4–5 qiymatli raqam yozing.'], 'Gradus rejimidagi kalkulyator noto‘g‘ri son beradi.', 'Radian rejimini va raqamlar sonini tekshiring.'],
+      ru: ['Проверка числом', 'Настоящее значение функции рядом с точкой. Оно должно быть близко к найденному пределу.', ['Подставьте указанный аргумент в исходную функцию.', 'Угол синуса и косинуса — в радианах.', 'Запишите 4–5 значащих цифр.'], 'Калькулятор в режиме градусов даст неверное число.', 'Проверьте аргумент и число знаков; у синуса и косинуса — режим радиан.'],
+      en: ['A numerical check', 'The real value of the function near the point. It must be close to the limit you have found.', ['Put the given argument into the original function.', 'The angle of the sine and the cosine is in radians.', 'Write 4–5 significant digits.'], 'A calculator in the degree mode gives a wrong number.', 'Check the argument and the number of digits; for a sine or a cosine, the radian mode.'],
+      uz: ['Son bilan tekshirish', 'Nuqta yaqinidagi funksiyaning haqiqiy qiymati. U topilgan limitga yaqin bo‘lishi kerak.', ['Berilgan argumentni dastlabki funksiyaga qo‘ying.', 'Sinus va kosinus burchagi — radianda.', '4–5 qiymatli raqam yozing.'], 'Gradus rejimidagi kalkulyator noto‘g‘ri son beradi.', 'Argumentni va raqamlar sonini tekshiring; sinus va kosinusda — radian rejimini.'],
     },
     withK: {
       rule: R`\lim_{x \to a} (kx + c) = ka + c`, exIn: R`$kx + 1,\ a = 2$`, ex: [R`2k + 1`],

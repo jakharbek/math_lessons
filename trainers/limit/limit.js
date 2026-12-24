@@ -124,6 +124,22 @@
   const src = (ast) => X.toText(ast);
   const comp = (s, vars) => X.compile(String(s == null ? '' : s), vars);
   const inp = (s) => String(s == null ? '' : s).trim();
+  const own = (s, vars) => comp(S.typed(s), vars);
+  const unread = (c) => ({ unread: c.error && /paren/i.test(c.error.code) ? 'exParen' : 'exParse' });
+  /** Дельта: число, выражение или min{…; …} — так, как её пишут в определении. */
+  function readDelta(s, at) {
+    const one = (q) => own(q, ['eps', 'M']);
+    const pack = (parts) => ({ ok: true, parts, eval: (q) => Math.min(...parts.map((z) => z.eval(q))) });
+    const m = /^min\s*[({](.+)[)}]$/i.exec(inp(s));
+    if (!m) { const c = one(s); return c.ok ? pack([c]) : { ok: false, error: c.error }; }
+    // запятая бывает и разделителем, и десятичным знаком: берём разбиение, где обе части читаются и положительны
+    const cuts = [...m[1]].map((c, i) => (c === ';' || c === ',' ? i : -1)).filter((i) => i > 0).sort((a, b) => (m[1][a] === ';' ? 0 : 1) - (m[1][b] === ';' ? 0 : 1));
+    for (const i of cuts) {
+      const c = [one(m[1].slice(0, i)), one(m[1].slice(i + 1))];
+      if (c.every((q) => q.ok && q.eval(at) > 0)) return pack(c);
+    }
+    return { ok: false, error: { code: 'char' } };
+  }
   const NONE = /^(нет|не существует|none|no|dne|does not exist|yo[‘'’ʻ]?q|mavjud emas|∄)\.?$/i;
   /** Ввод предела: число, выражение, ±∞ или «нет». */
   function readLim(s) {
@@ -132,7 +148,7 @@
     if (NONE.test(t)) return { kind: 'none' };
     const m = /^([+-]?)\s*(?:∞|inf(?:inity|ty)?|\\infty|oo|бесконечность|cheksiz(?:lik)?)$/i.exec(t);
     if (m) return { kind: m[1] === '-' ? '-inf' : 'inf' };
-    const c = comp(t, []);
+    const c = own(t, []);
     if (!c.ok) return null;
     const v = c.eval({});
     return Number.isFinite(v) ? { kind: 'num', v, ast: c.ast } : null;
@@ -192,6 +208,9 @@
     const tx = (ast, names) => X.toTeX(ast, DEC(lg), names ? { names } : undefined);
     const num = (name, lhs, value, o = {}) => {
       const q = Object.assign(KIT.Q(name, lhs, value, o), { deps: o.deps || [] });
+      q.unread = (s) => { const z = readLim(s); return z && z.kind !== 'num' ? 'numOnly' : null; };
+      // значение рядом с точкой: грубое округление прячет как раз то, ради чего его считают (2,5 вместо 2,49 ядро принимает)
+      if (o.fine) q.wrongs = [1, 2].map((d) => +value.toPrecision(d)).filter((v) => v !== 0 && !(/\./.test(v) && String(v).replace(/[^0-9]/g, '').replace(/^0+/, '').length > 1)).map((v) => ({ v, why: 'tooRough' })).concat(q.wrongs || []);
       q.wrongs = (q.wrongs || []).filter((w) => Number.isFinite(w.v) && Math.abs(w.v - value) > 1e-6 * Math.max(1, Math.abs(value)));
       return q;
     };
@@ -202,12 +221,12 @@
       preview: (s) => { const q = readLim(s); return !q ? null : q.kind === 'num' ? tx(q.ast) + (/^-?[\d.,]+$/.test(inp(s)) || /\{,\}|\d\.\d/.test(tx(q.ast)) ? '' : R` \approx ` + dec(q.v, lg)) : limTex(q, lg); },
       match: (s) => {
         const q = readLim(s);
-        if (!q) return 'limParse';
+        if (!q) return { unread: 'limParse' };
         if (q.kind === r.kind && (r.kind !== 'num' || close(q.v, r.v, inp(s)))) return true;
         const w = (o.wrongs || []).find((z) => (typeof z.v === 'string' ? q.kind === z.v : q.kind === 'num' && Math.abs(q.v - z.v) < 1e-6 * Math.max(1, Math.abs(z.v))));
         if (w) return w.why;
         if (r.kind === 'none') return 'limExists';
-        if (q.kind === 'none') return 'limNone';
+        if (q.kind === 'none') return r.kind === 'num' ? 'limNone' : 'limIsInf';
         if (r.kind !== 'num') return q.kind === 'num' ? 'limNotInf' : 'limInfSign';
         if (q.kind !== 'num') return 'limInf';
         return r.v !== 0 && close(-q.v, r.v, inp(s)) ? 'sign' : '';
@@ -218,10 +237,10 @@
       const ref = (q) => ev(ast, q);
       return {
         key: name, name, lhs, type: 'text', role: 'expr', value: src(ast), show: tx(ast), ast, help: o.help, deps: o.deps || [], tex: o.tex, guided: o.guided, ph: null, wrongs: [], vars, rel: o.rel,
-        preview: (s) => { const c = comp(s, vars); return c.ok ? X.toTeX(c.ast, DEC(lg)) : null; },
+        preview: (s) => { const c = own(s, vars); return c.ok ? X.toTeX(c.ast, DEC(lg)) : null; },
         match: (s) => {
-          const c = comp(s, vars);
-          if (!c.ok) return 'exParse';
+          const c = own(s, vars);
+          if (!c.ok) return unread(c);
           const f = (q) => ev(c.ast, q);
           if (o.also && o.also.some((g) => sameFn(f, (q) => ev(g, q), vars, range))) return true;
           if (sameFn(f, ref, vars, range)) {
@@ -272,7 +291,7 @@
       const nm = k + (i + 1);
       const arg = bin(sgn < 0 ? 'sub' : 'add', V1('a'), V1('h' + (i + 1)));
       const v = ev(f, { x: pt.v + sgn * h });
-      return num(nm, 'f(a ' + (sgn < 0 ? '-' : '+') + ' h_{' + (i + 1) + '})', v, { help: 'near', guided: i === 1, src: subName(f, 'x', wrap(arg)), tex: tx(plugAt(f, 'x', wrap(arg)), { h1: 'h_{1}', h2: 'h_{2}', h3: 'h_{3}' }), wrongs: [{ v: ev(f, { x: pt.v - sgn * h }), why: 'otherSide' }, { v: ev(f, { x: sgn * h }), why: 'noA' }] });
+      return num(nm, 'f(a ' + (sgn < 0 ? '-' : '+') + ' h_{' + (i + 1) + '})', v, { help: 'near', fine: true, guided: i === 1, src: subName(f, 'x', wrap(arg)), tex: tx(plugAt(f, 'x', wrap(arg)), { h1: 'h_{1}', h2: 'h_{2}', h3: 'h_{3}' }), wrongs: [{ v: ev(f, { x: pt.v - sgn * h }), why: 'otherSide' }, { v: ev(f, { x: sgn * h }), why: 'noA' }] });
     });
     step('l', 'look.l', 'B', side('l', -1));
     step('r', 'look.r', 'B', side('r', 1));
@@ -347,7 +366,7 @@
     const h = 0.01;
     step('e', 'alg.e', 'C', [
       num('L', limArrow(pt) + ' f(x)', L.v, { help: 'gval', deps: ['g'], src: gs, tex: 'g(a) = ' + tx(plugAt(G.g, 'x', V1('a'))), wrongs: [{ v: 0, why: 'zeroOver' }, { v: 1, why: 'oneOver' }, { v: 1 / L.v, why: 'flip' }] }),
-      num('C', 'f(a + ' + dec(h, p.lg) + ')', ev(f, { x: a + h }), { help: 'chk', guided: true, src: src(plugAt(f, 'x', wrap(bin('add', V1('a'), N(h))))), tex: tx(plugAt(f, 'x', wrap(bin('add', V1('a'), N(h))))) })]);
+      num('C', 'f(a + ' + dec(h, p.lg) + ')', ev(f, { x: a + h }), { help: 'chk', fine: true, guided: true, src: src(plugAt(f, 'x', wrap(bin('add', V1('a'), N(h))))), tex: tx(plugAt(f, 'x', wrap(bin('add', V1('a'), N(h))))) })]);
   }
 
   /* ================================= sides ================================= */
@@ -454,7 +473,7 @@
     const [d, C] = [G.A.d - G.B.d, G.A.C / G.B.C];
     step('e', 'inf.e', 'C', [
       lim('L', limArrow(pt) + ' f(x)', L, { help: 'limInf', deps: ['p', 'q', 'A', 'B'], tex: R`\lim \frac{A}{B}\,x^{p - q}`, wrongs: Math.abs(d) > 1e-9 ? [{ v: C, why: 'degDiffer' }, { v: d > 0 ? 0 : 'inf', why: 'degFlip' }] : [{ v: 1 / C, why: 'flip' }, { v: 0, why: 'degSame' }, { v: 'inf', why: 'degSame' }, { v: -C, why: pt.v < 0 ? 'rootSign' : 'sign' }] }),
-      num('C', 'f(' + X1 + ')', ev(f, { x: X1 }), { help: 'chk', guided: true, src: src(plugAt(f, 'x', X1 < 0 ? { t: 'paren', a: { t: 'neg', a: N(100) } } : N(100))), tex: tx(plugAt(f, 'x', X1 < 0 ? { t: 'paren', a: { t: 'neg', a: N(100) } } : N(100))) })]);
+      num('C', 'f(' + X1 + ')', ev(f, { x: X1 }), { help: 'chk', fine: true, guided: true, src: src(plugAt(f, 'x', X1 < 0 ? { t: 'paren', a: { t: 'neg', a: N(100) } } : N(100))), tex: tx(plugAt(f, 'x', X1 < 0 ? { t: 'paren', a: { t: 'neg', a: N(100) } } : N(100))) })]);
   }
 
   /* ================================= trig ================================= */
@@ -501,7 +520,7 @@
     step('m', 'trig.m', 'B', [expr('m', 'f(x)', G.eq, ['x'], [0.2, 2], { help: 'eqAll', rel: '∼', deps: G.q.map((_, i) => 'q' + (i + 1)), codes: [{ ast: monoAst(1 / G.c, G.d), why: 'flip' }, { ast: monoAst(1, G.d), why: 'eqCoef' }] })]);
     step('e', 'trig.e', 'C', [
       lim('L', limArrow(ZERO) + ' f(x)', L, { deps: ['m'], wrongs: [{ v: 1 / G.c, why: 'flip' }].concat(L.kind === 'num' && L.v !== 1 ? [{ v: 1, why: 'eqCoef' }] : []) }),
-      num('C', 'f(' + dec(0.01, p.lg) + ')', ev(f, { x: 0.01 }), { help: 'chk', guided: true, src: src(plugAt(f, 'x', N(0.01))), tex: tx(plugAt(f, 'x', N(0.01))) })]);
+      num('C', 'f(' + dec(0.01, p.lg) + ')', ev(f, { x: 0.01 }), { help: 'chk', fine: true, guided: true, src: src(plugAt(f, 'x', N(0.01))), tex: tx(plugAt(f, 'x', N(0.01))) })]);
   }
 
   /* ================================= expo ================================= */
@@ -529,7 +548,7 @@
     const xn = x1 < 0 ? { t: 'paren', a: { t: 'neg', a: N(-x1) } } : N(x1);
     step('e', 'expo.e', 'C', [
       num('L', limArrow(pt) + ' f(x)', G.L.v, { help: 'ec', src: 'exp(c)', tex: 'e^{c}', wrongs: [{ v: 1, why: 'oneInf' }, { v: G.c.v, why: 'noExp' }, { v: Math.E, why: 'justE' }, { v: 1 / G.L.v, why: 'expSign' }] }),
-      num('C', 'f(' + dec(x1, p.lg) + ')', ev(f, { x: x1 }), { help: 'chk', guided: true, src: src(plugAt(f, 'x', xn)), tex: tx(plugAt(f, 'x', xn)) })]);
+      num('C', 'f(' + dec(x1, p.lg) + ')', ev(f, { x: x1 }), { help: 'chk', fine: true, guided: true, src: src(plugAt(f, 'x', xn)), tex: tx(plugAt(f, 'x', xn)) })]);
   }
 
   /* ================================= lhop ================================= */
@@ -598,7 +617,7 @@
     step('e', 'lh.e', 'B', [
       formQ('Fe', m ? R`\frac{P` + pr(m) + '}{Q' + pr(m) + '}' : R`\frac{P}{Q}`, G.form, { deps: prev, why: { '0/0': 'lhStop', 'inf/inf': 'lhStop', any: 'formBad' } }),
       lim('L', limArrow(pt) + ' f(x)', L, { deps: prev.concat('Fe'), wrongs: trap })]
-      .concat(Number.isFinite(cv) && Math.abs(cv) < 1e6 && Math.abs(cv) > 1e-6 ? [num('C', 'f(' + dec(+x1.toFixed(6), p.lg) + ')', cv, { help: 'chk', guided: true, src: src(plugAt(f, 'x', xn)), tex: tx(plugAt(f, 'x', xn)) })] : []));
+      .concat(Number.isFinite(cv) && Math.abs(cv) < 1e6 && Math.abs(cv) > 1e-6 ? [num('C', 'f(' + dec(+x1.toFixed(6), p.lg) + ')', cv, { help: 'chk', fine: true, guided: true, src: src(plugAt(f, 'x', xn)), tex: tx(plugAt(f, 'x', xn)) })] : []));
   }
 
   /* ================================= eps ================================= */
@@ -633,8 +652,8 @@
       num('M', 'M', G.M, { help: G.lin ? 'Mlin' : 'Mq', deps: ['g'], src: null, tex: null, wrongs: [{ v: Math.abs(pVal(G.g, G.a)), why: 'mCentre' }, { v: Math.min(Math.abs(pVal(G.g, G.a - 1)), Math.abs(pVal(G.g, G.a + 1))), why: 'mSmall' }] }),
       {
         key: 'dl', name: 'dl', lhs: R`\delta`, type: 'text', role: 'delta', value: G.lin ? 'eps/M' : G.e / G.M < 1 ? 'eps/M' : '1', show: dtex + ' = ' + limTex({ kind: 'num', v: G.d }, p.lg), help: 'delta', deps: ['M', 'eps'], tex: dtex, wrongs: [], ph: null, vars: ['eps', 'M'],
-        preview: (s) => { const c = comp(s, ['eps', 'M']); if (!c.ok) return null; const v = c.eval({ eps: G.e, M: G.M }); return X.toTeX(c.ast, DEC(p.lg), { names: { eps: R`\varepsilon` } }) + (Number.isFinite(v) && X.varsOf(c.ast).size && !/M/.test(s) ? ' = ' + dec(v, p.lg) : ''); },
-        match: (s) => { const c = comp(s, ['eps', 'M']); if (!c.ok) return 'exParse'; const v = c.eval({ eps: G.e, M: G.M }); if (!(v > 0)) return 'deltaNeg'; return v <= G.dmax * (1 + 1e-9) ? true : Math.abs(v - G.e) < 1e-12 ? 'deltaEps' : 'deltaBig'; },
+        preview: (s) => { const c = readDelta(s, { eps: G.e, M: G.M }); if (!c.ok) return null; const v = c.eval({ eps: G.e, M: G.M }); const t = c.parts.map((q) => X.toTeX(q.ast, DEC(p.lg), { names: { eps: R`\varepsilon` } })); return (t.length > 1 ? R`\min\left\{` + t.join(p.lg === 'en' ? ',\\ ' : ';\\ ') + R`\right\}` : t[0]) + (Number.isFinite(v) && c.parts.some((q) => X.varsOf(q.ast).size) && !/M/.test(s) ? ' = ' + dec(v, p.lg) : ''); },
+        match: (s) => { const c = readDelta(s, { eps: G.e, M: G.M }); if (!c.ok) return unread(c); const v = c.eval({ eps: G.e, M: G.M }); if (!(v > 0)) return 'deltaNeg'; return v <= G.dmax * (1 + 1e-9) ? true : Math.abs(v - G.e) < 1e-12 ? 'deltaEps' : 'deltaBig'; },
       }]);
     step('e', 'eps.m', 'C', [
       num('dl1', R`\delta_{1}`, G.dl, { help: 'dside', guided: true, src: null, tex: 'a - x_{1}', wrongs: [{ v: G.x1, why: 'pointNot' }] }),
@@ -676,7 +695,7 @@
     const { tx, num, lim, step, given } = kit(p, D, KIT);
     if (G.L.kind === 'num') given('eps', R`\varepsilon`, G.eps);
     D.lm = { kind: 'seq', f: G.f, pt: INFP, L: G.L, v: 'n', final: 'e', plan: G };
-    const at = (k) => num('t' + k, 'a_{' + k + '}', G.a(k), { help: 'term', guided: k === 2, src: src(plugAt(G.f, 'n', N(k))), tex: tx(plugAt(G.f, 'n', N(k))), wrongs: [{ v: G.a(k - 1), why: 'offOne' }, { v: -G.a(k), why: 'sign' }] });
+    const at = (k) => num('t' + k, 'a_{' + k + '}', G.a(k), { help: 'term', fine: true, guided: k === 2, src: src(plugAt(G.f, 'n', N(k))), tex: tx(plugAt(G.f, 'n', N(k))), wrongs: [{ v: G.a(k - 1), why: 'offOne' }, { v: -G.a(k), why: 'sign' }] });
     step('t', 'seq.t', 'A', [1, 2, 3, G.far].map(at));
     if (G.alt) step('s', 'seq.s', 'B', [
       lim('Le', R`\lim_{k \to \infty} a_{2k}`, G.e, { help: 'subl', wrongs: [{ v: G.o.kind === 'num' ? G.o.v : G.o.kind, why: 'otherSub' }] }),
@@ -737,7 +756,7 @@
     const nm = (i) => R`D(h_{` + (i + 1) + '})';
     step('n', 'dq.n', 'B', HH.map((h, i) => {
       const e = bin('add', V1('a'), V1('h' + (i + 1)));
-      return num('w' + (i + 1), nm(i), (ev(G.f, { x: G.a + h }) - G.fa) / h, { help: 'dqn', guided: true, src: '((' + src(plugAt(G.f, 'x', wrap(e))) + ') - fa)/h' + (i + 1), tex: R`\frac{f(a + h_{` + (i + 1) + '}) - f(a)}{h_{' + (i + 1) + '}}', deps: ['fa'] });
+      return num('w' + (i + 1), nm(i), (ev(G.f, { x: G.a + h }) - G.fa) / h, { help: 'dqn', fine: true, guided: true, src: '((' + src(plugAt(G.f, 'x', wrap(e))) + ') - fa)/h' + (i + 1), tex: R`\frac{f(a + h_{` + (i + 1) + '}) - f(a)}{h_{' + (i + 1) + '}}', deps: ['fa'] });
     }));
     step('e', 'dq.e', 'C', [
       num('K', "f'(a)", G.K, { help: 'deriv', deps: ['q'], src: subName(G.q, 'h', N(0)), tex: R`\lim_{h \to 0} ` + (G.q.t === 'add' || G.q.t === 'sub' ? R`\left(` + tx(G.q) + R`\right)` : tx(G.q)), wrongs: [{ v: 0, why: 'zeroOver' }, { v: G.fa, why: 'valueNot' }, { v: (ev(G.f, { x: G.a + 0.1 }) - G.fa) / 0.1, why: 'secant' }] }),
@@ -834,7 +853,7 @@
     step('e', 'sq.e', 'C', [
       lim('A', limArrow(pt) + R` \ell(x)`, { kind: 'num', v: 0 }, { help: 'limB', deps: ['l'], guided: true }), lim('B', limArrow(pt) + ' u(x)', { kind: 'num', v: 0 }, { help: 'limB', deps: ['u'], guided: true }),
       lim('L', limArrow(pt) + ' f(x)', G.L, { deps: ['l', 'u'], wrongs: [{ v: 'none', why: 'sqNone' }] }),
-      num('C', 'f(' + dec(+x1.toFixed(6), p.lg) + ')', ev(G.f, { x: x1 }), { help: 'chk', guided: true, src: src(plugAt(G.f, 'x', xn)), tex: tx(plugAt(G.f, 'x', xn)) })]);
+      num('C', 'f(' + dec(+x1.toFixed(6), p.lg) + ')', ev(G.f, { x: x1 }), { help: 'chk', fine: true, guided: true, src: src(plugAt(G.f, 'x', xn)), tex: tx(plugAt(G.f, 'x', xn)) })]);
   }
 
   /* ================================= общий плагин ================================= */
