@@ -66,7 +66,7 @@
       b.addEventListener('click', () => play(i, 0));
       return H('li', null, b);
     }));
-    const card = H('section', { class: 'vx-card', 'aria-label': T.bar }, H('div', { class: 'vx-row' }, big, H('p', null, H('b', null, T.min(Math.round(total / 60)) + ' · ' + track.voice), H('span', null, T.about))), H('details', { class: 'vx-det' }, H('summary', null, T.plan), plan));
+    const card = H('section', { class: 'vx-card', 'aria-label': T.bar }, H('div', { class: 'vx-row' }, big, H('p', null, H('b', null, T.min(Math.round(total / 60)) + ' · ' + track.voice), H('span', null, T.about))), MC.presentations ? MC.presentations.deckRow(N.id) : null, H('details', { class: 'vx-det' }, H('summary', null, T.plan), plan));
     main.prepend(card);
 
     /* ---- кнопки у разделов ---- */

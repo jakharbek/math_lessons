@@ -17,7 +17,8 @@
 1. Озвучьте каждый `texts.ru[i].t` (сейчас ElevenLabs, модель `eleven_v4`, голос Ivan – The Educator, `1ikyXz7KIkVIgmGOM6QM`): один
    фрагмент — один файл `audio/<дорожка>/aNN.mp3`. Формулы в тексте уже записаны словами, знаков ударения нет.
 2. Впишите длительности в `tracks[].d`: `ffprobe -v error -show_entries format=duration -of csv=p=0 aNN.mp3`.
-3. `node tools/presentation_subs.mjs`, затем `node --test tests/js/growth.test.js`.
+3. `node tools/presentation_subs.mjs`, `node tools/presentation_times.mjs` (время предложений для презентации, нужен ffmpeg), затем
+   `node --test tests/js/growth.test.js tests/js/growth-deck.test.js`.
 
 Если изменилась одна фраза, перезаписывайте только её фрагмент.
 
