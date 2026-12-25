@@ -413,7 +413,7 @@
       summary: 'Разбор учебника Л. Я. Куликова «Алгебра и теория чисел»: отношения, операции и алгебры — строго, с доказательствами и десятками примеров.',
       lessons: [
         {
-          id: '7.1', status: 'ready', ruOnly: true, book: { id: 'kulikov', front: 'Предисловие' }, title: 'Предисловие', short: 'Предисловие: как устроена книга',
+          id: '7.1', status: 'ready', ruOnly: true, langs: ['uz'], book: { id: 'kulikov', front: 'Предисловие' }, title: 'Предисловие', short: 'Предисловие: как устроена книга',
           subtitle: 'Куликов, предисловие: цель курса, три части книги, порядок глав и система ссылок «теорема 4.2» и «теорема 4.2.6» — каждое предложение с разбором',
           summary: 'Предисловие учебника Куликова построчно: зачем единый курс алгебры и теории чисел, три части книги (логика, множества, алгебры и числовые системы; линейная алгебра; группы, теория чисел, кольца и полиномы) и уроки курса по каждой главе, почему системы уравнений идут раньше определителей, как расшифровать ссылки «теорема 4.2» и «теорема 4.2.6».',
           minutes: 30, level: 1,
@@ -2485,7 +2485,18 @@
         '7.80': { title: 'Maydonning sodda algebraik kengaytmasi', summary: 'Maydonning sodda algebraik kengaytmasi — Kulikov, 17-bob, 2-§.' },
         '7.81': { title: 'Maydonning murakkab algebraik kengaytmasi', summary: 'Maydonning murakkab algebraik kengaytmasi — Kulikov, 17-bob, 3-§.' },
         '7.82': { title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', summary: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Kulikov, 17-bob, 4-§.' },
-        '7.1': { title: 'So‘zboshi', summary: 'Kulikov darsligining so‘zboshisi: kitobning uch qismi, boblar tartibi va «4.2.6-teorema» kabi havolalarning raqamlanishi.' },
+        '7.1': {
+          title: 'So‘zboshi', short: 'So‘zboshi: kitob qanday tuzilgan',
+          subtitle: 'Kulikov, so‘zboshi: kursning maqsadi, kitobning uch qismi, boblar tartibi va «4.2-teorema», «4.2.6-teorema» havolalari tizimi — har bir jumla tahlili bilan',
+          summary: 'Kulikov darsligining so‘zboshisi jumlama-jumla: algebra va sonlar nazariyasining yagona kursi nima uchun kerak, kitobning uch qismi (mantiq, to‘plamlar, algebralar va son sistemalari; chiziqli algebra; gruppalar, sonlar nazariyasi, halqalar va polinomlar) va har bir bob bo‘yicha kurs darslari, nega tenglamalar sistemalari determinantlardan oldin keladi, «4.2-teorema» va «4.2.6-teorema» havolalarining ma’nosini qanday ochish kerak.',
+          objectives: [
+            'Kulikov darsligining tuzilishini tavsiflash: uch qism, o‘n yetti bob va ularning har biri bo‘yicha kursning 7.2–7.82-darslari',
+            'kitobdagi havolalarning ma’nosini ochish: bob ichidagi «4.2-teorema» hamda «4.2.6-teorema» — bob, paragraf, raqam — va kerakli darsni topish',
+            'nega kitobda chiziqli tenglamalar sistemalari determinantlardan oldin o‘rganilishini va chiziqli dasturlash haqida qayerda o‘qishni tushuntirish',
+            'boblarni o‘qish tartibini ularning bog‘liqligi bo‘yicha tanlash: gruppalar, halqalar va polinomlar haqidagi boblarni tushunish uchun avval nimani o‘qish kerak',
+          ],
+          keywords: ['kulikov', 'so‘zboshi', 'algebra va sonlar nazariyasi', 'kitob tuzilishi', 'mundarija', 'teoremalarni raqamlash', 'teoremalarga havolalar', 'chiziqli algebra', 'chiziqli dasturlash', 'maydonlar nazariyasi', 'pedagogika instituti', 'Bredixin', 'Gluxov'],
+        },
         '7.83': { title: 'Adabiyotlar', summary: 'Kulikov darsligining adabiyotlar ro‘yxati: mantiq, chiziqli algebra, algebra va sonlar nazariyasi bo‘yicha 28 ta kitob — mualliflari, mazmuni va qaysi boblarga o‘qish kerakligi.' },
         '7.84': { title: 'Predmet ko‘rsatkichi', summary: 'Kulikov darsligining predmet ko‘rsatkichi: 441 ta maqola — har bir tushuncha kitobning qayerida, tire va bet oraliqlarini qanday o‘qish kerak va ko‘rsatkichning qaysi havolalari xato.' },
         '8.1': {
@@ -2542,13 +2553,17 @@
   const LANG = MC.lang || 'ru';
   const tr = TR[LANG] || null;
 
+  /** Есть ли страница урока на языке L. */
+  const hasLang = (l, L) => L === 'ru' || !l.ruOnly || (l.langs || []).includes(L);
+
   const lessons = [];
   for (const p of parts) {
     if (tr && tr.parts[p.id]) Object.assign(p, tr.parts[p.id]);
     for (const l of p.lessons) {
       if (tr && tr.lessons[l.id]) Object.assign(l, tr.lessons[l.id]);
-      // ruOnly: русский текст готов, переводов ещё нет — на en/uz урок показывается как «скоро»
-      if (tr && l.ruOnly) l.status = 'soon';
+      // ruOnly: русский текст готов, переводов ещё нет — на en/uz урок показывается как «скоро»;
+      // langs: ['uz'] рядом с ruOnly — перевод на эти языки уже есть
+      if (tr && !hasLang(l, LANG)) l.status = 'soon';
       l.part = p.id;
       l.status = l.status || 'soon';
       l.folder = 'lesson_' + l.id.replace('.', '_');
@@ -2563,6 +2578,131 @@
   const ready = () => lessons.filter((l) => l.status === 'ready');
 
   /** Учебники, которые курс разбирает построчно (уроки-чтения, CLAUDE.md «Цитирование учебников»). */
+  /* Оглавление Куликова на других языках: [параграф, …подпараграфы] в порядке books.kulikov.toc. */
+  const TOC_TR = {
+    uz: {
+      kulikov: {
+        cite: 'Kulikov L. Ya. Algebra va sonlar nazariyasi (Куликов Л. Я. Алгебра и теория чисел; rus tilida). — Moskva: Visshaya shkola, 1979',
+        front: ['So‘zboshi'], back: ['Adabiyotlar', 'Predmet ko‘rsatkichi'],
+        chapters: [
+          { name: 'Birinchi bob', title: 'Mantiq elementlari', paragraphs: [
+            ['Mulohazalar mantiqi', 'Mulohazalar', 'Mulohazalar ustida mantiqiy amallar', 'Mulohazalar mantiqi formulalari', 'Mantiq qonunlari', 'Mashqlar'],
+            ['Mantiqiy natija', 'Asosiy ta’riflar', 'Isbot sxemalari', 'Bilvosita isbot', 'Mashqlar'],
+            ['Predikatlar', 'Erkin o‘zgaruvchilar', 'Predikatlar', 'Predikatlar ustida amallar', 'Mantiqiy natija. Teng kuchli predikatlar', 'Mashqlar'],
+            ['Kvantorlar', 'Umumiylik kvantori', 'Mavjudlik kvantori', 'Mulohazalarni predikatlar mantiqi tilida yozish', 'Mashqlar'],
+            ['Predikat formulalar. Mantiq qonunlari', 'Elementar formulalar', 'Predikat formulalar', 'Predikatlar mantiqi qonunlari', 'Mashqlar'],
+          ] },
+          { name: 'Ikkinchi bob', title: 'To‘plamlar va munosabatlar', paragraphs: [
+            ['To‘plamlar', 'To‘plam tushunchasi', 'Qism to‘plamlar', 'Bo‘sh to‘plam', 'To‘plamlar ustida amallar', 'To‘plamlar ustidagi amallarning asosiy xossalari', 'Universal to‘plam. To‘plamning to‘ldiruvchisi', 'Eyler — Venn diagrammalari', 'Mashqlar'],
+            ['Binar munosabatlar', 'To‘plamlarning to‘g‘ri ko‘paytmasi', 'Binar munosabatlar', 'n o‘rinli munosabatlar', 'Binar munosabatlarni graflar bilan tasvirlash', 'Mashqlar'],
+            ['Funksiyalar', 'Funksiya (akslantirish) tushunchasi', 'Funksiyalar kompozitsiyasi', 'Inyektiv funksiyalar', 'Teskarilanuvchi funksiyalar', 'Funksiyaning toraymasi', 'Mashqlar'],
+            ['Ekvivalentlik munosabati', 'Binar munosabatlarning ba’zi turlari', 'Ekvivalentlik munosabati', 'Faktor-to‘plam', 'Akslantirishning tengobrazlilik munosabati', 'Mashqlar'],
+            ['Tartib munosabatlari', 'Tartib munosabatlari', 'Chiziqli tartib', 'Tartiblangan to‘plam', 'Mashqlar'],
+          ] },
+          { name: 'Uchinchi bob', title: 'Algebralar va algebraik sistemalar', paragraphs: [
+            ['Binar amallar', 'Binar va n o‘rinli amallar', 'Binar amallarning turlari', 'Neytral elementlar', 'Regulyar elementlar', 'Simmetrik elementlar', 'Amallarga nisbatan yopiq qism to‘plamlar', 'Yozuvning additiv va multiplikativ shakllari', 'Kongruensiya', 'Mashqlar'],
+            ['Algebralar', 'Algebra tushunchasi', 'Algebra gomomorfizmlari', 'Qism algebralar', 'Faktor-algebra', 'Mashqlar'],
+            ['Gruppalar', 'Gruppa tushunchasi', 'Gruppalarga misollar', 'Gruppaning eng sodda xossalari', 'Gruppalar gomomorfizmlari', 'Qism gruppalar', 'Mashqlar'],
+            ['Halqalar', 'Halqa tushunchasi', 'Halqaning eng sodda xossalari', 'Halqalar gomomorfizmi', 'Qism halqalar', 'Mashqlar'],
+            ['Algebraik sistemalar', 'Algebraik sistema tushunchasi', 'Algebraik sistemalar izomorfizmlari', 'Qism sistemalar', 'Mashqlar'],
+          ] },
+          { name: 'To‘rtinchi bob', title: 'Asosiy son sistemalari', paragraphs: [
+            ['Natural sonlar sistemasi', 'Alifbo va so‘zlar', 'Bir harfli alifbodagi so‘zlar', 'Natural sonlar sistemasi', 'Matematik induksiya prinsipi', 'Mashqlar'],
+            ['Natural sonlarni qo‘shish va ko‘paytirish xossalari', 'Qo‘shish xossalari', 'Ko‘paytirish xossalari', 'Mashqlar'],
+            ['Natural sonlar to‘plamida tartib munosabati', 'Tartib munosabati', 'Natural sonlar to‘plamining to‘la tartiblanganligi', 'Mashqlar'],
+            ['Butun sonlar halqasi', 'Butun sonlarning additiv gruppasi', 'Butun sonlarning additiv gruppasida tabiiy ko‘paytirish', 'Butun sonlar halqasi', 'Qoldiqli bo‘lish haqidagi teorema', 'Butun sonlar halqasida bo‘linish munosabati', 'Mashqlar'],
+            ['Maydonlar. Ratsional sonlar maydoni', 'Maydon tushunchasi', 'Maydonning eng sodda xossalari', 'Ratsional sonlar maydoni', 'Mashqlar'],
+            ['Haqiqiy sonlar sistemasi', 'Tartiblangan maydonlar', 'Haqiqiy sonlar sistemasi', 'Haqiqiy sonlar sistemasini qurish', 'Mashqlar'],
+            ['Kompleks sonlar maydoni', 'Maydonning kompleks kengaytmasi', 'Kompleks sonlar maydoni', 'Qo‘shma kompleks sonlar', 'Kompleks sonning moduli', 'Kompleks sonlarning geometrik tasviri', 'Mashqlar'],
+            ['Kompleks sonning trigonometrik shakli. Kompleks sonlardan ildiz chiqarish', 'Kompleks sonning trigonometrik shakli', 'Birning n-darajali ildizlari', 'Ixtiyoriy kompleks sonning n-darajali ildizlari', 'Mashqlar'],
+          ] },
+          { name: 'Beshinchi bob', title: 'Arifmetik vektor fazolar va chiziqli tenglamalar sistemalari', paragraphs: [
+            ['Arifmetik vektor fazolar', 'n o‘lchamli arifmetik vektor fazo', 'Vektorlar sistemasining chiziqli bog‘liqligi va erkliligi', 'Vektorlarning ekvivalent sistemalari', 'Vektorlar chekli sistemasining bazisi', 'Vektorlar chekli sistemasining rangi', 'Mashqlar'],
+            ['Chiziqli tenglamalar sistemalari', 'Chiziqli tenglamalar sistemasining natijalari', 'Teng kuchli chiziqli tenglamalar sistemalari va sistemaning elementar almashtirishlari', 'Matritsaning satr va ustun ranglari tengligi', 'Chiziqli tenglamalar sistemasining birgalikdalik mezoni', 'Bir jinsli bo‘lmagan chiziqli sistema yechimlari bilan unga assotsiatsiyalangan bir jinsli sistema yechimlari orasidagi bog‘lanish', 'Chiziqli tenglamalar sistemasining natijalari haqidagi teoremalar', 'Mashqlar'],
+            ['Pog‘onali matritsalar va chiziqli tenglamalar sistemalari', 'Pog‘onali matritsalar', 'Keltirilgan pog‘onali matritsalar', 'Bir jinsli chiziqli tenglamalar sistemalari', 'Yechimlarning fundamental sistemasi', 'Chiziqli tenglamalar sistemasini o‘zgaruvchilarni ketma-ket yo‘qotish usuli bilan yechish', 'Mashqlar'],
+          ] },
+          { name: 'Oltinchi bob', title: 'Matritsalar va determinantlar', paragraphs: [
+            ['Matritsalar ustida amallar va ularning xossalari', 'Matritsalar ustida amallar', 'Matritsalar ko‘paytmasini transponirlash', 'Mashqlar'],
+            ['Teskarilanuvchi matritsalar', 'Teskarilanuvchi matritsalar', 'Elementar matritsalar', 'Matritsaning teskarilanuvchanlik shartlari', 'Teskari matritsani hisoblash', 'n o‘zgaruvchili n ta chiziqli tenglama sistemasini matritsa shaklida yozish va yechish', 'Mashqlar'],
+            ['O‘rniga qo‘yishlar', 'O‘rniga qo‘yishlar. O‘rniga qo‘yishlar gruppasi', 'Juft va toq o‘rniga qo‘yishlar', 'O‘rniga qo‘yishning ishorasi', 'Mashqlar'],
+            ['Determinantlar', 'Kvadrat matritsaning determinanti', 'Determinantlarning asosiy xossalari', 'Mashqlar'],
+            ['Minorlar va algebraik to‘ldiruvchilar. Determinantlar haqidagi teoremalar', 'Minorlar va algebraik to‘ldiruvchilar', 'Determinantni satr yoki ustun bo‘yicha yoyish', 'Matritsalar ko‘paytmasining determinanti', 'Determinant nolga teng bo‘lishining zarur va yetarli shartlari', 'Mashqlar'],
+            ['Matritsalar haqidagi teoremalar. Kramer qoidasi', 'Matritsa rangi haqidagi teorema', 'Teskari matritsa', 'Kramer qoidasi', 'n o‘zgaruvchili n ta chiziqli bir jinsli tenglama sistemasi nolmas yechimlarga ega bo‘lish shartlari', 'Mashqlar'],
+          ] },
+          { name: 'Yettinchi bob', title: 'Vektor fazolar', paragraphs: [
+            ['Vektor fazolar', 'Vektor fazo tushunchasi', 'Vektor fazolarning eng sodda xossalari', 'Vektorlar sistemasining chiziqli bog‘liqligi va erkliligi', 'Mashqlar'],
+            ['Vektor fazoning qism fazolari', 'Qism fazo', 'Vektorlar to‘plamining chiziqli qobig‘i', 'Qism fazolar yig‘indisi', 'Chiziqli ko‘pxilliklar', 'Mashqlar'],
+            ['Vektor fazoning bazisi va o‘lchami', 'Vektor fazoning bazisi', 'Vektorlarning erkli sistemasini bazisgacha to‘ldirish', 'Vektor fazoning o‘lchami', 'Mashqlar'],
+            ['Vektor fazolar izomorfizmlari', 'Vektorning berilgan bazisga nisbatan koordinatalar satri', 'Vektor fazolar izomorfizmi', 'Mashqlar'],
+            ['Skalyar ko‘paytmali vektor fazolar', 'Vektor fazoda skalyar ko‘paytirish', 'Vektorlarning ortogonal sistemasi', 'Ortogonallashtirish jarayoni', 'Qism fazoning ortogonal to‘ldiruvchisi', 'Mashqlar'],
+            ['Yevklid vektor fazolari', 'Yevklid vektor fazosi', 'Vektor normasi', 'Yevklid fazosining ortonormal bazisi', 'Yevklid fazolari izomorfizmlari', 'Mashqlar'],
+          ] },
+          { name: 'Sakkizinchi bob', title: 'Chiziqli operatorlar', paragraphs: [
+            ['Chiziqli akslantirishlar', 'Chiziqli akslantirishlar va operatorlar', 'Chiziqli operatorning yadrosi va obrazi', 'Chiziqli akslantirishlar ustida amallar', 'Mashqlar'],
+            ['Chiziqli operatorlarni matritsalar bilan ifodalash', 'Chiziqli operatorning matritsasi', 'x va φ(x) vektorlarning koordinatalar ustunlari orasidagi bog‘lanish', 'Chiziqli operatorning rangi', 'Vektorning turli bazislarga nisbatan koordinatalar ustunlari orasidagi bog‘lanish', 'Chiziqli operatorning turli bazislarga nisbatan matritsalari orasidagi bog‘lanish', 'Mashqlar'],
+            ['Chiziqli algebralar', 'Chiziqli algebra', 'Vektor fazoning chiziqli operatorlari algebrasi', 'Chiziqli operatorlar algebrasi bilan to‘la matritsalar algebrasining izomorfizmi', 'Mashqlar'],
+            ['Teskarilanuvchi operatorlar', 'Teskarilanuvchi operatorlar', 'To‘la chiziqli gruppa', 'Mashqlar'],
+            ['Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar', 'Xos vektorlar va xos qiymatlar', 'Chiziqli operatorning xos vektorlarini topish', 'Xarakteristik tenglama', 'Oddiy spektrli chiziqli operatorlar', 'Matritsa diagonal matritsaga o‘xshash bo‘lish shartlari', 'Mashqlar'],
+          ] },
+          { name: 'To‘qqizinchi bob', title: 'Chiziqli tengsizliklar sistemalari', paragraphs: [
+            ['Chiziqli tengsizliklar sistemalari', 'Asosiy tushunchalar', 'Bir jinsli chiziqli tengsizliklar sistemalari va qavariq konuslar', 'Bir jinsli chiziqli tengsizliklar sistemasining natijalari', 'Minkovskiy teoremasi', 'Chiziqli tengsizliklar sistemasining birgalikda emaslik mezoni', 'Chiziqli tenglamalar sistemasi va chiziqli tengsizliklar sistemasining nomanfiy yechimlari', 'Mashqlar'],
+            ['Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari', 'Standart va kanonik masalalar', 'Joiz va optimal vektorlar', 'Standart masalalar uchun ikkilanganlik teoremalari', 'Kanonik masalalar uchun ikkilanganlik teoremasi', 'Muvozanat teoremasi', 'Mashqlar'],
+            ['Simpleks usul', 'Simpleks usul', 'Mashqlar'],
+          ] },
+          { name: 'O‘ninchi bob', title: 'Gruppalar', paragraphs: [
+            ['Yarimgruppalar va monoidlar', 'Yarimgruppalar', 'Monoidlar', 'Umumlashgan assotsiativlik qonuni', 'Mashqlar'],
+            ['Qism gruppalar va qo‘shni sinflar', 'Qism gruppalar', 'Qo‘shni sinflar', 'Lagranj teoremasi', 'Mashqlar'],
+            ['Siklik gruppalar', 'Gruppa elementining tartibi', 'Siklik gruppalar', 'Siklik gruppaning qism gruppalari', 'Mashqlar'],
+            ['Normal bo‘luvchilar va faktor-gruppalar', 'Gruppaning normal bo‘luvchilari', 'Faktor-gruppa', 'Gomomorfizm yadrosi', 'Gomomorfizmlar haqidagi teorema', 'Mashqlar'],
+          ] },
+          { name: 'O‘n birinchi bob', title: 'Butun sonlar halqasida bo‘linish nazariyasi', paragraphs: [
+            ['Butun sonlarni tub ko‘paytuvchilarga ajratish', 'Butun sonlar halqasining ideallari', 'Tub sonlar', 'Butun sonlarni tub ko‘paytuvchilarga ajratish', 'Butun sonning bo‘luvchilari', 'Son natural bo‘luvchilarining soni va yig‘indisi', 'Tub sonlar to‘plamining cheksizligi', 'Eratosfen g‘alviri', 'Mashqlar'],
+            ['Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali', 'Eng katta umumiy bo‘luvchi', 'O‘zaro tub sonlar', 'Eng kichik umumiy karrali', 'Mashqlar'],
+            ['Yevklid algoritmi va chekli zanjir kasrlar', 'Yevklid algoritmi', 'Chekli zanjir kasrlar', 'Munosib kasrlar', 'Mashqlar'],
+            ['Butun pozitsion sonlar', 'Butun pozitsion sonlar', 'Butun pozitsion sonlar ustida arifmetik amallar', 'Sonlarni bir sanoq sistemasidan boshqasiga o‘tkazish', 'Mashqlar'],
+            ['Tub sonlarning taqsimlanishi', 'Tub sonlarning taqsimlanishi', 'T (x) va Λ (x) funksiyalar', 'T (x) funksiya uchun tengsizliklar', 'Chebishev tengsizliklari', 'Arifmetik progressiyalardagi tub sonlar', 'Mashqlar'],
+          ] },
+          { name: 'O‘n ikkinchi bob', title: 'Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari', paragraphs: [
+            ['Taqqoslamalar va ularning xossalari', 'Butun sonlar halqasida taqqoslamalar', 'Taqqoslamalarning eng sodda xossalari', 'Mashqlar'],
+            ['Chegirmalarning to‘la sistemasi', 'Chegirmalarning to‘la sistemasi', 'Chegirmalar sinflarining additiv gruppasi', 'Chegirmalar sinflari halqasi', 'Mashqlar'],
+            ['Chegirmalarning keltirilgan sistemasi', 'Chegirmalarning keltirilgan sistemasi', 'Modul bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasi', 'Eyler funksiyasi', 'Eyler va Ferma teoremalari', 'Mashqlar'],
+            ['Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar', 'Taqqoslamaning darajasi va yechimlari soni', 'Birinchi darajali taqqoslamalar', 'Tub modul bo‘yicha yuqori darajali taqqoslamalar', 'Mashqlar'],
+            ['Boshlang‘ich ildizlar va indekslar', 'Sonning va chegirmalar sinfining modul bo‘yicha tartibi', 'Tub modul bo‘yicha boshlang‘ich ildizlar', 'Tub modul bo‘yicha indekslar', 'Ikki hadli taqqoslamalar', 'Mashqlar'],
+            ['Oddiy kasrni pozitsion kasrga aylantirish va pozitsion kasr davrining uzunligini aniqlash', 'Mashqlar'],
+          ] },
+          { name: 'O‘n uchinchi bob', title: 'Halqalar', paragraphs: [
+            ['Halqa ideallari. Faktor-halqa', 'Halqa ideallari', 'Ideal bo‘yicha taqqoslamalar va chegirmalar sinflari', 'Faktor-halqa', 'Halqalar epimorfizmlari haqidagi teorema', 'Halqa xarakteristikasi', 'Halqaning eng kichik qism halqasi', 'Mashqlar'],
+            ['Butunlik sohasining nisbatlar maydoni', 'Butunlik sohasining nisbatlar maydoni', 'Nisbatlar maydonlarining izomorfizmi', 'Mashqlar'],
+            ['Bosh ideallar halqalari', 'Kommutativ halqada bo‘linishning eng sodda xossalari', 'Butunlik sohasining tub va murakkab elementlari', 'Bosh ideallar halqalari', 'Bosh ideallar halqasining faktorialligi', 'Yevklid halqalari', 'Mashqlar'],
+            ['Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali', 'Eng katta umumiy bo‘luvchi', 'Eng kichik umumiy karrali', 'Mashqlar'],
+          ] },
+          { name: 'O‘n to‘rtinchi bob', title: 'Bir o‘zgaruvchili polinomlar', paragraphs: [
+            ['Polinomlar halqasi', 'Halqaning sodda transsendent kengaytmasi', 'Kommutativ halqaning sodda transsendent kengaytmasi mavjudligi haqidagi teorema', 'Polinom darajasi', 'Polinomni ikkihadga bo‘lish va polinom ildizlari', 'Butunlik sohasida polinom ildizlarining eng katta mumkin bo‘lgan soni haqidagi teorema', 'Polinomlarning algebraik va funksional tengligi', 'Mashqlar'],
+            ['Maydon ustidagi polinomlar', 'Qoldiqli bo‘lish haqidagi teorema', 'Yevklid algoritmi', 'Berilgan maydon ustida keltirilmaydigan polinomlar', 'Polinomni normalangan keltirilmaydigan ko‘paytuvchilar ko‘paytmasiga yoyish', 'Mashqlar'],
+            ['Faktorial halqa ustidagi polinomlar halqasining faktorialligi', 'Primitiv polinomlar', 'Polinomlar halqasining faktorialligi', 'Mashqlar'],
+            ['Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar', 'Polinomning formal hosilasi', 'Polinomni x—c ayirma darajalari bo‘yicha yoyish', 'Polinomning keltirilmaydigan karrali ko‘paytuvchilari', 'Polinomning karrali ildizlari', 'Mashqlar'],
+          ] },
+          { name: 'O‘n beshinchi bob', title: 'Bir nechta o‘zgaruvchili polinomlar', paragraphs: [
+            ['Bir nechta o‘zgaruvchili polinomlar halqasi', 'Halqaning karrali kengaytmasi', 'Bir nechta o‘zgaruvchili polinomlar halqasi', 'Polinomlar halqalarining izomorfizmi', 'Polinomning normal tasviri va polinom darajasi', 'Polinomlar halqasining faktorialligi', 'Mashqlar'],
+            ['Simmetrik polinomlar', 'Polinom hadlarini leksikografik tartiblash', 'Ikki polinom ko‘paytmasining yuqori hadi haqidagi lemma', 'Simmetrik polinomlar', 'Simmetrik polinomlar haqidagi lemmalar', 'Simmetrik polinomlar haqidagi asosiy teorema', 'Mashqlar'],
+            ['Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish', 'Ikki polinomning rezultanti', 'O‘zgaruvchilarni yo‘qotish', 'Mashqlar'],
+          ] },
+          { name: 'O‘n oltinchi bob', title: 'Kompleks sonlar maydoni va haqiqiy sonlar maydoni ustidagi polinomlar', paragraphs: [
+            ['Kompleks sonlar maydonining algebraik yopiqligi', 'Polinom modulining o‘sishi haqidagi teorema', 'Polinom modulining uzluksizligi', 'Polinom modulining eng kichik qiymati', 'D’Alamber lemmasi', 'Kompleks sonlar maydonining algebraik yopiqligi', 'Viyet formulalari', 'Mashqlar'],
+            ['Haqiqiy sonlar maydoni ustidagi polinomlar', 'Haqiqiy koeffitsiyentli polinom mavhum ildizlarining qo‘shmaligi', 'Haqiqiy sonlar maydoni ustida keltirilmaydigan polinomlar', 'Mashqlar'],
+            ['Uchinchi va to‘rtinchi darajali tenglamalar', 'Uchinchi darajali tenglamalar', 'Haqiqiy koeffitsiyentli uchinchi darajali tenglama ildizlarini tekshirish', 'To‘rtinchi darajali tenglamalar', 'Mashqlar'],
+            ['Polinomning haqiqiy ildizlarini ajratish', 'Shturm polinomlari sistemasi', 'Shturm teoremasi', 'Mashqlar'],
+          ] },
+          { name: 'O‘n yettinchi bob', title: 'Ratsional sonlar maydoni ustidagi polinomlar va algebraik sonlar', paragraphs: [
+            ['Polinomning butun va ratsional ildizlari. Keltirilmaslik mezoni', 'Polinomning butun va ratsional ildizlari', 'Eyzenshteynning keltirilmaslik mezoni', 'Mashqlar'],
+            ['Maydonning sodda algebraik kengaytmasi', 'Maydonning sodda kengaytmasi', 'Algebraik elementning minimal polinomi', 'Maydon sodda algebraik kengaytmasining tuzilishi', 'Kasr maxrajini algebraik irratsionallikdan qutqarish', 'Mashqlar'],
+            ['Maydonning murakkab algebraik kengaytmasi', 'Maydonning chekli kengaytmasi', 'Maydonning murakkab algebraik kengaytmasi', 'Maydon murakkab algebraik kengaytmasining soddaligi', 'Algebraik sonlar maydoni', 'Algebraik sonlar maydonining algebraik yopiqligi', 'Mashqlar'],
+            ['Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', 'Tenglamaning kvadrat radikallarda yechiluvchanligi tushunchasi', 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', 'Kvadrat radikallarda yechilmaydigan masalalarga misollar', 'Mashqlar'],
+          ] },
+        ],
+      },
+    },
+  };
   const books = {
     kulikov: {
       author: 'Куликов Л. Я.',
@@ -2694,6 +2834,29 @@
 
   /* Тренажёры — страницы-приложения с ИИ: trainers/<folder>/index.html (en/, uz/ — переводы; скрипт общий).
    * lesson — урок, к теме которого тренажёр (на главной показан строкой под ним). */
+  /* Перевод оглавления: названия — из TOC_TR, исходное название раздела вне глав остаётся в key (по нему привязан урок). */
+  for (const [id, t] of Object.entries(TOC_TR[LANG] || {})) {
+    const b = books[id];
+    b.cite = t.cite;
+    b.localized = true;
+    for (const side of ['front', 'back']) b.toc[side].forEach((x, i) => { x.key = x.title; x.title = t[side][i]; });
+    b.toc.chapters.forEach((c, i) => {
+      const d = t.chapters[i];
+      c.name = d.name;
+      c.title = d.title;
+      c.paragraphs.forEach((p, j) => {
+        const [title, ...subs] = d.paragraphs[j];
+        p.title = title;
+        p.subs.forEach((s, k) => { s.title = subs[k]; });
+      });
+    });
+    for (const l of lessons) {
+      if (!l.book || l.book.id !== id) continue;
+      const side = l.book.front ? 'front' : l.book.back ? 'back' : '';
+      if (side) l.book.label = b.toc[side].find((x) => x.key === l.book[side]).title;
+    }
+  }
+
   const TRAINERS = [
     {
       id: 'chain-rule', folder: 'chain-rule', lesson: '2.4',
@@ -3085,8 +3248,11 @@
     articleHref: (id, rootPath = '', lang) => rootPath + langPrefix(lang) + 'articles/' + articles.find((a) => a.id === id).folder + '/index.html',
     /** Переводы программы (для тестов полноты; на странице уже применены). */
     translations: TR,
+    /** Переводы оглавлений учебников (для теста полноты). */
+    tocTranslations: TOC_TR,
     byId,
     ready,
+    hasLang,
     /**
      * Оглавление учебника с привязкой уроков: каждый параграф получает lesson (урок по всему параграфу,
      * book: {chapter, paragraph}) и extras (уроки по подпараграфу, book.sub).
@@ -3098,7 +3264,7 @@
       // предисловие, литература, указатель: урок по такому разделу — book: {id, front: '<раздел до глав>'}
       // или book: {id, back: '<раздел после глав>'}
       const plain = (items, side) => (items || []).map((x) => Object.assign({}, x, {
-        lesson: lessons.find((l) => l.book && l.book.id === bookId && l.book[side] === x.title) || null,
+        lesson: lessons.find((l) => l.book && l.book.id === bookId && l.book[side] === (x.key || x.title)) || null,
       }));
       return {
         book: b,
@@ -3127,7 +3293,7 @@
         if (l.book.front) return [0, 0, 0];
         if (l.book.back) {
           const b = books[l.book.id];
-          const i = b && b.toc ? (b.toc.back || []).findIndex((x) => x.title === l.book.back) : -1;
+          const i = b && b.toc ? (b.toc.back || []).findIndex((x) => (x.key || x.title) === l.book.back) : -1;
           return [1e6, Math.max(i, 0), 0];
         }
         return [l.book.chapter, l.book.paragraph, l.book.sub ? 1 : 0];
