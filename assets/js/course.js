@@ -2395,7 +2395,7 @@
         },
         '7.7': {
           title: 'To‘plamlar', short: 'To‘plam',
-          subtitle: 'Kulikov, ikkinchi bob, 1-§: to‘plam va kirish munosabati, ajratib olish prinsipi, bo‘sh to‘plam, amallar va ularning qonunlari, to‘ldiruvchi va de Morgan qonunlari, Eyler — Venn diagrammalari',
+          subtitle: 'Kulikov, ikkinchi bobning 1-§: to‘plam va kirish munosabati, ajratib olish prinsipi, bo‘sh to‘plam, amallar va ularning qonunlari, to‘ldiruvchi va de Morgan qonunlari, Eyler — Venn diagrammalari',
           summary: 'Kulikov kitobi 1-§ ining jumlama-jumla tahlili: to‘plamlar tengligi va kirish munosabati, ajratib olish prinsipi, bo‘sh to‘plam, birlashma, kesishma, ayirma, 1.3-teorema qonunlari, to‘ldiruvchi va de Morgan qonunlari — ikkita Eyler — Venn rasmi va paragrafdagi barcha 8 ta mashqning yechimlari bilan.',
           objectives: [
             'to‘plamlar tengligini ikki kirish orqali isbotlash: $A = B \\leftrightarrow A \\subset B \\wedge B \\subset A$, hamda $\\in$ ni $\\subset$ dan farqlash',
@@ -2419,7 +2419,7 @@
         },
         '7.9': {
           title: 'Funksiyalar', short: 'Funksiyalar',
-          subtitle: 'Kulikov, ikkinchi bobning 3-§ i: funksiya munosabat sifatida, obraz va proobraz, kompozitsiya, inyeksiyalar, teskari funksiyalar, torayma',
+          subtitle: 'Kulikov, ikkinchi bobning 3-§: funksiya munosabat sifatida, obraz va proobraz, kompozitsiya, inyeksiyalar, teskari funksiyalar, torayma',
           summary: 'Funksiya «tarmoqlanishsiz» munosabat sifatida — Kulikov bo‘yicha gapma-gap: obraz va proobraz, kompozitsiya, inyeksiyalar va o‘rniga qo‘yishlar, chap, o‘ng va ikki tomonlama teskarilar, torayma. 3.1–3.24-teoremalarning hammasi isbotlari bilan va barcha 20 ta mashqning yechimlari.',
           objectives: [
             'funksiya, $A$ ni $B$ ga akslantirish va $A$ ni $B$ ning ustiga akslantirishni farqlash hamda $\\mathrm{Dom}\\,f$, $\\mathrm{Im}\\,f$, $f(C)$ obraz va $f^{\\smile}(M)$ proobrazni topish',
@@ -2431,7 +2431,7 @@
         },
         '7.10': {
           title: 'Ekvivalentlik munosabati', short: 'Ekvivalentlik',
-          subtitle: 'Kulikov, ikkinchi bobning 4-§ i: munosabatlarning xossalari, ekvivalentlik sinflari, faktor-to‘plam va bo‘laklashlar',
+          subtitle: 'Kulikov, ikkinchi bobning 4-§: munosabatlarning xossalari, ekvivalentlik sinflari, faktor-to‘plam va bo‘laklashlar',
           summary: 'Binar munosabatlarning olti turi va ularning mezonlari; ekvivalentlik, a/R sinflar, A/R faktor-to‘plam va bo‘laklashlar; ekvivalentliklar, bo‘laklashlar va akslantirishlar orasidagi bog‘lanish haqidagi 4.1-, 4.3-, 4.4-teoremalar — paragrafning barcha mashqlari yechimlari bilan.',
           objectives: [
             'munosabatning refleksivligi, antirefleksivligi, simmetrikligi, antisimmetrikligi, tranzitivligi va bog‘langanligini ta’rif bo‘yicha hamda $i_A \\subset R$, $R^{\\smile} = R$, $R \\cdot R \\subset R$, $R \\cap R^{\\smile} \\subset i_A$ mezonlari bo‘yicha tekshirish',
@@ -2443,7 +2443,7 @@
         },
         '7.11': {
           title: 'Tartib munosabatlari', short: 'Tartib',
-          subtitle: 'Kulikov, ikkinchi bobning 5-§ i: qat’iy va qat’iy bo‘lmagan tartib, oldtartib, chiziqli va qisman tartib, eng kichik va minimal elementlar, to‘la tartiblangan to‘plamlar',
+          subtitle: 'Kulikov, ikkinchi bobning 5-§: qat’iy va qat’iy bo‘lmagan tartib, oldtartib, chiziqli va qisman tartib, eng kichik va minimal elementlar, to‘la tartiblangan to‘plamlar',
           summary: 'Paragrafning jumlama-jumla tahlili: tartib tranzitiv antisimmetrik munosabat sifatida, uning turlari, eng kichik va minimal elementlar, to‘la tartiblangan to‘plamlar — isbotlar, Xasse diagrammalari va barcha 15 ta mashqning yechimlari bilan.',
           objectives: [
             'munosabat tartib (qat’iy, qat’iy bo‘lmagan, chiziqli) yoki faqat oldtartib ekanini tekshirish va xossani buzadigan juftni topish',
@@ -2455,7 +2455,7 @@
         },
         '7.12': {
           title: 'Binar amallar', short: 'Amallar',
-          subtitle: 'Kulikov, uchinchi bobning 1-§ i: n o‘rinli va qisman amallar, kommutativlik, assotsiativlik, distributivlik, neytral, regulyar va simmetrik elementlar, yopiq qism to‘plamlar',
+          subtitle: 'Kulikov, uchinchi bobning 1-§: n o‘rinli va qisman amallar, kommutativlik, assotsiativlik, distributivlik, neytral, regulyar va simmetrik elementlar, yopiq qism to‘plamlar',
           summary: 'Amal A × A → A akslantirish sifatida va uning xossalari: kommutativlik, assotsiativlik, distributivlik. Neytral, regulyar va simmetrik elementlar — 1.1–1.7-teoremalar isbotlari bilan, Keli jadvallari va paragrafdagi barcha mashqlarning yechimlari.',
           objectives: [
             'qoida to‘plamdagi binar (n o‘rinli, qisman) amal bo‘lish-bo‘lmasligini tekshirish va agar bo‘lmasa, kontrmisol topish',
@@ -2479,7 +2479,7 @@
         },
         '7.14': {
           title: 'Algebralar', short: 'Algebralar',
-          subtitle: 'Kulikov, uchinchi bobning 2-§ i: algebralar, gomomorfizmlar, qism algebralar va faktor-algebralar — har bir jumla tahlili bilan',
+          subtitle: 'Kulikov, uchinchi bobning 2-§: algebralar, gomomorfizmlar, qism algebralar va faktor-algebralar — har bir jumla tahlili bilan',
           summary: 'Algebra — amallari bilan birga olingan to‘plam, tip va monoid; gomomorfizmlar, izomorfizmlar va 2.1–2.5-teoremalar; qism algebralar, yopiq to‘plamlar va to‘plam yasagan qism algebralar; algebradagi kongruensiya, faktor-algebra va tabiiy gomomorfizm; barcha 11 ta mashqning yechimlari.',
           objectives: [
             '$\\mathscr{A} = \\langle A, \\Omega\\rangle$ algebrani va uning tipini aniqlash, ikki algebra bir tipli ekanini tekshirish; monoidni tanish',
@@ -2491,7 +2491,7 @@
         },
         '7.15': {
           title: 'Gruppalar', short: 'Gruppalar',
-          subtitle: 'Kulikov, uchinchi bobning 3-§ i: gruppa aksiomalari, misollar, eng sodda xossalar, gomomorfizmlar va qism gruppalar — har bir jumla tahlili bilan',
+          subtitle: 'Kulikov, uchinchi bobning 3-§: gruppa aksiomalari, misollar, eng sodda xossalar, gomomorfizmlar va qism gruppalar — har bir jumla tahlili bilan',
           summary: 'Gruppa $(2, 1)$ tipli algebra sifatida: Kulikovning uchta aksiomasi, $\\mathbf{Q}$ dan muntazam jismlarning aylantirishlarigacha bo‘lgan to‘qqizta misol, 3.1–3.9-xossalar, gomomorfizmlar va izomorfizmlar (logarifm), qism gruppalar va siklik gruppalar; o‘n beshta mashqning barchasi yechimi bilan.',
           objectives: [
             '$\\langle G, \\cdot, {}^{-1}\\rangle$ algebra gruppa bo‘lish-bo‘lmasligini uchta aksioma (assotsiativlik, o‘ng birlik, o‘ng teskarilar) bo‘yicha tekshirish va ulardan 3.1–3.9-xossalarni keltirib chiqarish',
@@ -2503,7 +2503,7 @@
         },
         '7.16': {
           title: 'Halqalar', short: 'Halqalar',
-          subtitle: 'Kulikov, uchinchi bobning 4-§ i: halqalar, butunlik sohalari va nolning bo‘luvchilari, matritsalar halqasi, eng sodda xossalar, gomomorfizmlar va qism halqalar',
+          subtitle: 'Kulikov, uchinchi bobning 4-§: halqalar, butunlik sohalari va nolning bo‘luvchilari, matritsalar halqasi, eng sodda xossalar, gomomorfizmlar va qism halqalar',
           summary: 'Kulikov uchinchi bobining «Halqalar» nomli 4-§ i jumlama-jumla: halqa ta’rifi, nol va birlik, kommutativ halqalar va butunlik sohalari, nolning bo‘luvchilari, 2×2 matritsalar halqasi, ishoralar haqidagi 4.1-teorema, halqalarning gomomorfizmlari, izomorfizmlari va avtomorfizmlari, qism halqalar — misollar, kontrmisollar va barcha mashqlarning yechimlari bilan.',
           objectives: [
             '$\\langle K, +, -, \\cdot, 1\\rangle$ algebra halqa, butunlik sohasi bo‘lish-bo‘lmasligini tekshirish, nolning bo‘luvchilarini topish (masalan, $\\mathbf{Z}_n$ da va $2 \\times 2$ matritsalar halqasida)',
@@ -2515,7 +2515,7 @@
         },
         '7.17': {
           title: 'Algebraik sistemalar', short: 'Sistemalar',
-          subtitle: 'Kulikov, uchinchi bobning 5-§ i: algebraik sistemalar, ularning izomorfizmlari, gomomorfizmlari va qism sistemalari',
+          subtitle: 'Kulikov, uchinchi bobning 5-§: algebraik sistemalar, ularning izomorfizmlari, gomomorfizmlari va qism sistemalari',
           summary: 'Kulikov uchinchi bobining 5-§ ining jumlama-jumla tahlili: sistema — amallar va munosabatlarga ega to‘plam, tip va bir tiplilik, sistemalarning izomorfizmi, monomorfizmi va gomomorfizmi (munosabatlar — ikkala tomonga yoki faqat «oldinga»), qism sistemalar va munosabat toraymasi, barcha mashqlarning yechimlari.',
           objectives: [
             '$\\langle A, \\Omega, \\Omega_0\\rangle$ algebraik sistemani yozish, uning tipini topish va bir tiplilikni tekshirish',
@@ -2527,7 +2527,7 @@
         },
         '7.2': {
           title: 'Mulohazalar mantiqi', short: 'Mulohazalar',
-          subtitle: 'Kulikov, birinchi bob, 1-§: mulohazalar, mantiqiy amallar, formulalar va mantiq qonunlari',
+          subtitle: 'Kulikov, birinchi bobning 1-§: mulohazalar, mantiqiy amallar, formulalar va mantiq qonunlari',
           summary: '«Mulohazalar mantiqi» paragrafi jumlama-jumla: inkor, konyunksiya, dizyunksiya, implikatsiya va ekvivalensiya, formulalar va belgilarning kattalik tartibi, tavtologiyalar va ziddiyatlar, barcha mantiq qonunlari bilan 1.1–1.3-teoremalar va barcha mashqlarning yechimlari.',
           objectives: [
             'murakkab mulohazalarning qiymatlarini besh amalning rostlik jadvallari bo‘yicha hisoblash: $\\urcorner$, $\\wedge$, $\\vee$, $\\rightarrow$, $\\leftrightarrow$',
@@ -2539,7 +2539,7 @@
         },
         '7.3': {
           title: 'Mantiqiy natija', short: 'Natija',
-          subtitle: 'Kulikov, birinchi bob, 2-§: mantiqiy natija, teng kuchlilik, isbot sxemalari va teskarisini faraz qilib isbotlash',
+          subtitle: 'Kulikov, birinchi bobning 2-§: mantiqiy natija, teng kuchlilik, isbot sxemalari va teskarisini faraz qilib isbotlash',
           summary: 'Kulikov birinchi bobi 2-§ ining jumlama-jumla tahlili: mantiqiy natija $A_1, \\ldots, A_m \\models B$ va formulalarning teng kuchliligi, 2.1–2.6-teoremalar, isbot sxemalari (qoidalari), bilvosita isbot va hollarni ko‘rib chiqish, barcha mashqlarning yechimlari.',
           objectives: [
             '$A_1, \\ldots, A_m \\models B$ mantiqiy natijani va $A \\equiv B$ teng kuchlilikni rostlik jadvali bo‘yicha tekshirish hamda kontrmisol satrini topish',
@@ -2587,7 +2587,7 @@
         },
         '7.18': {
           title: 'Natural sonlar sistemasi', short: 'Natural sonlar',
-          subtitle: 'Kulikov, to‘rtinchi bobning 1-§ i: alifbo va so‘zlar, tayoqchalardan so‘zlar, Peano aksiomalari va matematik induksiya prinsipi',
+          subtitle: 'Kulikov, to‘rtinchi bobning 1-§: alifbo va so‘zlar, tayoqchalardan so‘zlar, Peano aksiomalari va matematik induksiya prinsipi',
           summary: 'Kulikov to‘rtinchi bobining 1-§ ining jumlama-jumla tahlili: so‘zlar va ularning ulanmasi, tayoqchalardan tuzilgan so‘zlarni qo‘shish va ko‘paytirish, natural sonlar sistemasi — I–VII Peano aksiomalariga ega algebra sifatida, N* modeli va 1.1-teorema — matematik induksiya prinsipi; barcha sakkiz mashqning yechimlari.',
           objectives: [
             'alifbodagi so‘zlar bilan ishlash: so‘zlarning ulanmasi (kompozitsiyasi), bo‘sh so‘z, grafik tenglik, teskari yozuv, qism so‘zlar',
@@ -2599,7 +2599,7 @@
         },
         '7.19': {
           title: 'Natural sonlarni qo‘shish va ko‘paytirish xossalari', short: 'Qo‘shish va ko‘paytirish',
-          subtitle: 'Kulikov, to‘rtinchi bobning 2-§ i: qo‘shish va ko‘paytirish aksiomalari, assotsiativlik, kommutativlik, distributivlik va qisqartirish qonunlari — har bir jumla tahlili bilan',
+          subtitle: 'Kulikov, to‘rtinchi bobning 2-§: qo‘shish va ko‘paytirish aksiomalari, assotsiativlik, kommutativlik, distributivlik va qisqartirish qonunlari — har bir jumla tahlili bilan',
           summary: 'Kulikov to‘rtinchi bobining 2-§ ining jumlama-jumla tahlili: Peanoning rekursiv aksiomalaridan induksiya bilan qo‘shishning assotsiativligi va kommutativligi, qisqartirish qonuni, uch hol haqidagi teorema (trixotomiya), natural sonlar ayirmasi, distributivlik, ko‘paytirishning kommutativligi va assotsiativligi, nolning bo‘luvchilari yo‘qligi va noldan farqli ko‘paytuvchiga qisqartirish keltirib chiqariladi; barcha mashqlarning yechimlari (darajalar yig‘indilari, kombinatsiyalar, binom).',
           objectives: [
             '$m + n$ va $m \\cdot n$ ni $m + (n + 1) = (m + n) + 1$ va $m(n + 1) = mn + m$ rekursiv aksiomalar bo‘yicha hisoblash',
@@ -2611,7 +2611,7 @@
         },
         '7.20': {
           title: 'Natural sonlar to‘plamida tartib munosabati', short: 'N dagi tartib',
-          subtitle: 'Kulikov, to‘rtinchi bobning 3-§ i: qo‘shish orqali N dagi tartib, trixotomiya, monotonlik va to‘la tartiblanganlik',
+          subtitle: 'Kulikov, to‘rtinchi bobning 3-§: qo‘shish orqali N dagi tartib, trixotomiya, monotonlik va to‘la tartiblanganlik',
           summary: 'Kulikov to‘rtinchi bobining 3-§ ining jumlama-jumla tahlili: $a < b$ ning $a + k = b$, $k \\ne 0$ orqali ta’rifi, trixotomiya qonuni, tranzitivlik, qat’iy va qat’iy bo‘lmagan chiziqli tartib, qo‘shish va ko‘paytirishning monotonligi, $\\mathbf{N}$ ning to‘la tartiblanganligi va barcha kichik sonlar bo‘yicha induksiya, barcha mashqlarning yechimlari.',
           objectives: [
             '$a < b$ va $a \\leqslant b$ ni $\\mathbf{N}$ da qo‘shish orqali aniqlash hamda ta’rifdan $a < b \\Rightarrow a + 1 \\leqslant b$ diskretligini keltirib chiqarish',
@@ -2623,7 +2623,7 @@
         },
         '7.21': {
           title: 'Butun sonlar halqasi', short: 'Butun sonlar',
-          subtitle: 'Kulikov, to‘rtinchi bobning 4-§ i: butun sonlar natural sonlar juftlarining sinflari sifatida, butun sonlar halqasi, qoldiqli bo‘lish va bo‘linish',
+          subtitle: 'Kulikov, to‘rtinchi bobning 4-§: butun sonlar natural sonlar juftlarining sinflari sifatida, butun sonlar halqasi, qoldiqli bo‘lish va bo‘linish',
           summary: 'Kulikov to‘rtinchi bobi 4-§ ining jumlama-jumla tahlili: natural sonlar juftlaridan butun sonlarning additiv gruppasini qurish (4.1-teorema), tabiiy ko‘paytirish va butun sonlar halqasi (4.2-teorema), Z dagi tartib (4.3-teorema), qoldiqli bo‘lish haqidagi teorema (4.4), bo‘linish xossalari (4.5–4.8), barcha 23 mashqning yechimlari.',
           objectives: [
             'butun sonlarni natural sonlar juftlarining $[m, n]$ sinflari sifatida qurish va $\\langle m, n\\rangle \\sim \\langle r, s\\rangle \\iff m + s = r + n$ qo‘shishga nisbatan kongruensiya ekanini tekshirish',
@@ -2635,7 +2635,7 @@
         },
         '7.22': {
           title: 'Maydonlar. Ratsional sonlar maydoni', short: 'Ratsional sonlar',
-          subtitle: 'Kulikov, to‘rtinchi bobning 5-§ i: teskarilanuvchi elementlar, maydon va qism maydon, kasrlarning xossalari, nisbatlar maydoni, ratsional sonlar va ularning tartibi',
+          subtitle: 'Kulikov, to‘rtinchi bobning 5-§: teskarilanuvchi elementlar, maydon va qism maydon, kasrlarning xossalari, nisbatlar maydoni, ratsional sonlar va ularning tartibi',
           summary: 'Maydon — noldan farqli har bir elementga bo‘lish mumkin bo‘lgan kommutativ halqa. 5.1-teorema kasrlar ustida amallar qoidalarini maydon aksiomalaridan keltirib chiqaradi, 5.2-teorema butunlik sohasining nisbatlar maydonini beradi, ratsional sonlar maydoni esa — $p/q < r/s \\Leftrightarrow ps < qr$ tartibga ega butun sonlar halqasining nisbatlar maydoni. Paragrafning barcha jumlalari to‘liq tarjimada, tahlili bilan, hamda 24 mashqning yechimlari.',
           objectives: [
             'halqa maydon yoki qism maydon bo‘lish-bo‘lmasligini tekshirish va teskari elementlarni topish (masalan, $\\mathbf{Z}_p$ va $\\mathbf{Q}(\\sqrt{2})$ da)',
@@ -2647,7 +2647,7 @@
         },
         '7.23': {
           title: 'Haqiqiy sonlar sistemasi', short: 'Haqiqiy sonlar',
-          subtitle: 'Kulikov, to‘rtinchi bobning 6-§ i: tartiblangan maydonlar, absolyut qiymat, arximedlik, limit va fundamental ketma-ketliklar, to‘lalik, qoldiqli bo‘lish va arifmetik ildiz, haqiqiy sonlarni Kantor bo‘yicha qurish',
+          subtitle: 'Kulikov, to‘rtinchi bobning 6-§: tartiblangan maydonlar, absolyut qiymat, arximedlik, limit va fundamental ketma-ketliklar, to‘lalik, qoldiqli bo‘lish va arifmetik ildiz, haqiqiy sonlarni Kantor bo‘yicha qurish',
           summary: 'Kulikov to‘rtinchi bobining «Haqiqiy sonlar sistemasi» nomli 6-§ ining jumlama-jumla tahlili: tartiblangan maydonlar hamda tengsizliklar va modul haqidagi 6.1–6.2-teoremalar, arximedlik, limit, fundamental ketma-ketliklar va to‘lalik, 6.3- (qoldiqli bo‘lish) va 6.4-teoremalar (n-darajali ildiz), ℝ ni ratsional sonlar fundamental ketma-ketliklarining faktor-halqasi sifatida qurish — ikkita rasm va barcha 16 mashqning yechimlari bilan.',
           objectives: [
             'tartiblangan maydon aksiomalaridan tengsizliklar va modul bilan ishlash qoidalarini keltirib chiqarish (6.1-, 6.2-teoremalar): $a < b \\Leftrightarrow b - a > 0$, $a \\ne 0$ bo‘lganda $a^2 > 0$, $|a + b| \\leqslant |a| + |b|$',
@@ -2659,7 +2659,7 @@
         },
         '7.24': {
           title: 'Kompleks sonlar maydoni', short: 'Kompleks sonlar',
-          subtitle: 'Kulikov, to‘rtinchi bobning 7-§ i: maydonning kompleks kengaytmasi, kompleks sonlar maydoni, qo‘shma sonlar, modul va kompleks tekislik',
+          subtitle: 'Kulikov, to‘rtinchi bobning 7-§: maydonning kompleks kengaytmasi, kompleks sonlar maydoni, qo‘shma sonlar, modul va kompleks tekislik',
           summary: 'Kulikov to‘rtinchi bobining «Kompleks sonlar maydoni» nomli 7-§ ining jumlama-jumla tahlili: a + bt chiziqli ko‘phadlar, kompleks kengaytmaning mavjudligi va yagonaligi haqidagi 7.1–7.4-teoremalar, algebraik shakl, qo‘shma sonlar, modul va uchburchak tengsizligi, geometrik tasvir — misollar, kontrmisollar va barcha mashqlarning yechimlari bilan.',
           objectives: [
             'kompleks sonlar maydonini $a + bt$ chiziqli ko‘phadlardan qurish va «$-1$ kvadrat emas» sharti nima uchun kerakligini tushuntirish',
@@ -2671,7 +2671,7 @@
         },
         '7.25': {
           title: 'Kompleks sonning trigonometrik shakli. Kompleks sonlardan ildiz chiqarish', short: 'Kompleks sonlar ildizlari',
-          subtitle: 'Kulikov, to‘rtinchi bobning 8-§ i: kompleks sonning trigonometrik shakli, Muavr formulalari, birning va ixtiyoriy kompleks sonning n-darajali ildizlari',
+          subtitle: 'Kulikov, to‘rtinchi bobning 8-§: kompleks sonning trigonometrik shakli, Muavr formulalari, birning va ixtiyoriy kompleks sonning n-darajali ildizlari',
           summary: 'Kulikov to‘rtinchi bobining 8-§ ining jumlama-jumla tahlili: trigonometrik shakl haqidagi 8.1-tasdiq va 8.2–8.3-teoremalar, trigonometrik shaklda ko‘paytirish va bo‘lish hamda Muavr formulalari (8.4-teorema), birning n-darajali ildizlari va muntazam n-burchak (8.5-teorema, 8.6-natija), boshlang‘ich ildizlar, kompleks sondan ildiz chiqarish (8.7-teorema) — ikkita interaktiv rasm va paragrafdagi barcha 18 ta mashqning yechimlari bilan.',
           objectives: [
             'Noldan farqli kompleks sonni $z = r(\\cos\\varphi + i\\sin\\varphi)$ trigonometrik shaklda yozish va $r > 0$, $0 \\leqslant \\varphi < 2\\pi$ juftining yagonaligini isbotlash',
@@ -2683,7 +2683,7 @@
         },
         '7.26': {
           title: 'Arifmetik vektor fazolar', short: 'Vektor fazolar',
-          subtitle: 'Kulikov, beshinchi bobning 1-§ i: $F^n$ fazo, chiziqli bog‘liqlik, ekvivalent sistemalar, vektorlar chekli sistemasining bazisi va rangi',
+          subtitle: 'Kulikov, beshinchi bobning 1-§: $F^n$ fazo, chiziqli bog‘liqlik, ekvivalent sistemalar, vektorlar chekli sistemasining bazisi va rangi',
           summary: 'Kulikov paragrafi jumlama-jumla: maydon ustidagi $F^n$ arifmetik fazo, chiziqli kombinatsiyalar va qobiqlar, chiziqli bog‘liqlik va uning 1.1–1.5-xossalari, $m$ ta vektor qobig‘idagi $m + 1$ ta vektor haqidagi 1.2-teorema, ekvivalent sistemalar va elementar almashtirishlar, bazis va rang; barcha 14 ta mashqning yechimlari.',
           objectives: [
             'Vektorlar sistemasining chiziqli bog‘liqligi yoki erkliligini ta’rif bo‘yicha va 1.3-xossa mezoni (vektor — oldingilarining kombinatsiyasi) orqali, tekislikning ikki vektori uchun esa $\\alpha\\delta - \\beta\\gamma = 0$ bo‘yicha tekshirish',
@@ -2695,7 +2695,7 @@
         },
         '7.27': {
           title: 'Chiziqli tenglamalar sistemalari', short: 'Chiziqli sistemalar',
-          subtitle: 'Kulikov, beshinchi bob, 2-§: sistemalarning teng kuchliligi va elementar almashtirishlari, satr va ustun ranglarining tengligi, Kroneker — Kapelli teoremasi',
+          subtitle: 'Kulikov, beshinchi bobning 2-§: sistemalarning teng kuchliligi va elementar almashtirishlari, satr va ustun ranglarining tengligi, Kroneker — Kapelli teoremasi',
           summary: 'Kulikov darsligi paragrafining jumlama-jumla tahlili: natijalar va teng kuchli sistemalar, elementar almashtirishlar, matritsaning satrlar va ustunlar bo‘yicha rangi, birgalikdalik mezoni, umumiy yechim xususiy yechim plyus bir jinsli sistema yechimlari sifatida, natijalar haqidagi teoremalar va barcha o‘n uchta mashqning yechimlari.',
           objectives: [
             'Sistema (tenglama) natija yoki teng kuchli sistema ekanini tekshirish hamda (α), (β), (γ) elementar almashtirishlarni 2.5-teorema bilan asoslash',
@@ -2707,7 +2707,7 @@
         },
         '7.28': {
           title: 'Pog‘onali matritsalar va chiziqli tenglamalar sistemalari', short: 'Pog‘onali matritsalar',
-          subtitle: 'Kulikov, beshinchi bobning 3-§ i: pog‘onali matritsalar, satr rangi, yechimlarning fundamental sistemasi va o‘zgaruvchilarni ketma-ket yo‘qotish usuli',
+          subtitle: 'Kulikov, beshinchi bobning 3-§: pog‘onali matritsalar, satr rangi, yechimlarning fundamental sistemasi va o‘zgaruvchilarni ketma-ket yo‘qotish usuli',
           summary: 'Kulikov beshinchi bobining 3-§ ining jumlama-jumla o‘qilishi: pog‘onali va keltirilgan pog‘onali matritsalar, satrlarni elementar almashtirish bilan rangni hisoblash, bir jinsli sistemalar va yechimlarning fundamental sistemasi, umumiy yechim va Gauss usuli — har bir jumlaning tahlili va barcha yetti mashqning yechimlari bilan.',
           objectives: [
             'matritsani satrlarni elementar almashtirish bilan pog‘onali va keltirilgan pog‘onali ko‘rinishga keltirish hamda uning rangini nolmas satrlar soni sifatida topish',
@@ -2719,7 +2719,7 @@
         },
         '7.29': {
           title: 'Matritsalar ustida amallar va ularning xossalari', short: 'Matritsalar ustida amallar',
-          subtitle: 'Kulikov, oltinchi bob, 1-§: maydon ustidagi matritsalar, yig‘indi, skalyarga ko‘paytma, matritsalarning «satrni ustunga» ko‘paytmasi, uning assotsiativligi va distributivligi, ko‘paytmani transponirlash',
+          subtitle: 'Kulikov, oltinchi bobning 1-§: maydon ustidagi matritsalar, yig‘indi, skalyarga ko‘paytma, matritsalarning «satrni ustunga» ko‘paytmasi, uning assotsiativligi va distributivligi, ko‘paytmani transponirlash',
           summary: 'Kulikov darsligi oltinchi bobining 1-§ ini jumlama-jumla o‘qish: skalyarlar maydoni ustidagi matritsalar, tenglik, yig‘indi va skalyarga ko‘paytma, matritsalarning «satrni ustunga» ko‘paytmasi, assotsiativlik va amallar xossalari haqidagi teoremalar, transponirlangan matritsa va ${}^t(AB) = {}^tB \\cdot {}^tA$ formula — har bir jumla tahlili va barcha yetti mashqning yechimlari bilan.',
           objectives: [
             'Matritsalarni qo‘shish, skalyarga ko‘paytirish va o‘lchamlar mosligini $(m \\times n)(n \\times p) = m \\times p$ tekshirgan holda «satrni ustunga» qoidasi $(AB)_{ik} = \\sum_{j} \\alpha_{ij}\\beta_{jk}$ bo‘yicha bir-biriga ko‘paytirish',
@@ -2731,7 +2731,7 @@
         },
         '7.30': {
           title: 'Teskarilanuvchi matritsalar', short: 'Teskarilanuvchi matritsalar',
-          subtitle: 'Kulikov, oltinchi bobning 2-§ i: teskarilanuvchi matritsalar, GL(n, F) gruppa, elementar matritsalar, teskarilanuvchanlik shartlari, teskari matritsani hisoblash va n ta tenglama sistemasining matritsaviy shakli',
+          subtitle: 'Kulikov, oltinchi bobning 2-§: teskarilanuvchi matritsalar, GL(n, F) gruppa, elementar matritsalar, teskarilanuvchanlik shartlari, teskari matritsani hisoblash va n ta tenglama sistemasining matritsaviy shakli',
           summary: 'Kulikov oltinchi bobining 2-§ ini jumlama-jumla o‘qish: teskarilanuvchi va teskari matritsa (2.1-tasdiq), to‘la chiziqli gruppa $GL(n, \\mathscr{F})$ (2.2-teorema), elementar matritsalar va ularning 2.1–2.4-xossalari, teskarilanuvchanlik mezoni (2.8-teorema), teskari matritsani $(A \\mid E) \\to (E \\mid A^{-1})$ sxemasi bo‘yicha hisoblash (2.9-teorema), $\\mathscr{X} = A^{-1}b$ yechim (2.10-teorema) — har bir jumlaning tahlili, ikkita rasm va barcha yetti mashqning yechimlari bilan.',
           objectives: [
             '$A$ va $B$ matritsalar o‘zaro teskari ekanini ($AB = E = BA$) ta’rif bo‘yicha tekshirish, teskari matritsaning yagonaligini va $(AB)^{-1} = B^{-1}A^{-1}$ formulani isbotlash',
@@ -2743,7 +2743,7 @@
         },
         '7.31': {
           title: 'O‘rniga qo‘yishlar', short: 'O‘rniga qo‘yishlar',
-          subtitle: 'Kulikov, oltinchi bobning 3-§ i: o‘rniga qo‘yishlar, simmetrik gruppa, inversiyalar, o‘rniga qo‘yishning juft-toqligi va ishorasi',
+          subtitle: 'Kulikov, oltinchi bobning 3-§: o‘rniga qo‘yishlar, simmetrik gruppa, inversiyalar, o‘rniga qo‘yishning juft-toqligi va ishorasi',
           summary: 'Kulikov oltinchi bobining 3-§ ini jumlama-jumla o‘qish: o‘rniga qo‘yish — {1, …, n} ni o‘zining ustiga inyektiv akslantirish va uning ikki satrli yozuvi, o‘rniga qo‘yishlarni ko‘paytirish va n-darajali simmetrik gruppa, inversiyalar, juft va toq o‘rniga qo‘yishlar, transpozitsiyalar va sgn ishorasi — har bir jumla tahlili va barcha beshta mashqning yechimlari bilan.',
           objectives: [
             'o‘rniga qo‘yishni ikki satrli jadval bilan yozish, o‘rniga qo‘yishlarni akslantirishlar kompozitsiyasi sifatida ko‘paytirish ($\\varphi\\psi(i) = \\varphi(\\psi(i))$) va teskarisini topish',
@@ -2755,7 +2755,7 @@
         },
         '7.32': {
           title: 'Determinantlar', short: 'Determinantlar',
-          subtitle: 'Kulikov, oltinchi bobning 4-§ i: determinant o‘rniga qo‘yishlar bo‘yicha yig‘indi sifatida va determinantlarning asosiy xossalari',
+          subtitle: 'Kulikov, oltinchi bobning 4-§: determinant o‘rniga qo‘yishlar bo‘yicha yig‘indi sifatida va determinantlarning asosiy xossalari',
           summary: 'Kulikov oltinchi bobining 4-§ ini jumlama-jumla o‘qish: kvadrat matritsaning determinanti o‘rniga qo‘yishlar ishoralari bilan olingan n! ta ko‘paytmaning yig‘indisi sifatida, 1-, 2-, 3-tartiblar uchun formulalar, diagonal va uchburchakli matritsalarning determinantlari, yettita asosiy xossa (transponirlash, ustunlar o‘rnini almashtirish, bir xil va proporsional satrlar, satr bo‘yicha chiziqlilik, boshqa satrning karralisini qo‘shish) — har bir jumla tahlili va barcha o‘n ikkita mashqning yechimlari bilan.',
           objectives: [
             'determinantni $|A| = \\sum_{\\tau \\in S_n} \\operatorname{sgn}(\\tau)\\, a_{1\\tau(1)} \\cdots a_{n\\tau(n)}$ ta’rif bo‘yicha hamda 2- va 3-tartiblar uchun formulalar bo‘yicha hisoblash, har bir qo‘shiluvchining ishorasini tushuntirish',
@@ -2767,7 +2767,7 @@
         },
         '7.33': {
           title: 'Minorlar va algebraik to‘ldiruvchilar. Determinantlar haqidagi teoremalar', short: 'Minorlar va to‘ldiruvchilar',
-          subtitle: 'Kulikov, oltinchi bobning 5-§ i: qism matritsalar va minorlar, algebraik to‘ldiruvchilar, determinantni satr va ustun bo‘yicha yoyish, matritsalar ko‘paytmasining determinanti, determinantning nolga tenglik shartlari',
+          subtitle: 'Kulikov, oltinchi bobning 5-§: qism matritsalar va minorlar, algebraik to‘ldiruvchilar, determinantni satr va ustun bo‘yicha yoyish, matritsalar ko‘paytmasining determinanti, determinantning nolga tenglik shartlari',
           summary: 'Kulikov oltinchi bobining 5-§ ini jumlama-jumla o‘qish: qism matritsalar, k-tartibli minorlar, elementlarning minorlari va algebraik to‘ldiruvchilari, qatorning «yolg‘iz» elementi haqidagi lemmalar, determinantni satr yoki ustun bo‘yicha yoyish va «begona» to‘ldiruvchilar haqidagi teorema, elementar matritsalar orqali |AB| = |A||B|, |A| = 0 mezoni va aynimaganlikning to‘rtta teng kuchli sharti — har bir jumla tahlili va barcha oltita mashqning yechimlari bilan.',
           objectives: [
             '$k$-tartibli minorlarni, $M_{ik}$ minorni va $A_{ik} = (-1)^{i+k}M_{ik}$ algebraik to‘ldiruvchini topish hamda $k$-tartibli qism matritsalar sonini hisoblash',
@@ -2779,7 +2779,7 @@
         },
         '7.34': {
           title: 'Matritsalar haqidagi teoremalar. Kramer qoidasi', short: 'Kramer qoidasi',
-          subtitle: 'Kulikov, oltinchi bobning 6-§ i: matritsaning rangi minorlar orqali, biriktirilgan va teskari matritsa, Kramer qoidasi va bir jinsli sistemaning nolmas yechimlari',
+          subtitle: 'Kulikov, oltinchi bobning 6-§: matritsaning rangi minorlar orqali, biriktirilgan va teskari matritsa, Kramer qoidasi va bir jinsli sistemaning nolmas yechimlari',
           summary: 'Kulikov oltinchi bobining 6-§ ini jumlama-jumla o‘qish: nolmas minorning eng katta tartibi sifatidagi rang haqidagi teorema, biriktirilgan matritsa va $A^{-1} = |A|^{-1}A^*$ formulasi, Kramer qoidasi $x_k = |A(k)|/|A|$, bir jinsli sistema nolmas yechimlarining $|A| = 0$ mezoni — har bir jumla tahlili, ikkita qadamli rasm va barcha 23 ta mashqning yechimlari bilan.',
           objectives: [
             'matritsaning rangini nolmas minorning eng katta tartibi sifatida topish va tartibi $r(A)$ dan katta barcha minorlar nega nolga tengligini tushuntirish',
@@ -2791,7 +2791,7 @@
         },
         '7.35': {
           title: 'Vektor fazolar', short: 'Vektor fazolar',
-          subtitle: 'Kulikov, yettinchi bobning 1-§ i: skalyarlar maydoni, skalyarga ko‘paytirish unar amallar oilasi sifatida, vektor fazo aksiomalari, eng sodda xossalar haqidagi 7.1-teorema, chiziqli bog‘liqlik va erklilik',
+          subtitle: 'Kulikov, yettinchi bobning 1-§: skalyarlar maydoni, skalyarga ko‘paytirish unar amallar oilasi sifatida, vektor fazo aksiomalari, eng sodda xossalar haqidagi 7.1-teorema, chiziqli bog‘liqlik va erklilik',
           summary: 'Kulikov yettinchi bobining 1-§ ini jumlama-jumla o‘qish: (1)–(5) aksiomali $\\langle V, +, \\{\\omega_\\lambda \\mid \\lambda \\in F\\}\\rangle$ algebra sifatidagi vektor fazo, misollar (satrlar, matritsalar, funksiyalar, $\\mathscr{R}$ ustidagi $\\mathbf{C}$, $\\mathscr{Q}$ ustidagi $\\mathbf{R}$), nol va qisqartirish xossalari haqidagi 7.1-teorema, ixtiyoriy fazodagi chiziqli bog‘liqlik — har bir jumla tahlili, ikkita interaktiv rasm va barcha 19 ta mashqning yechimlari bilan.',
           objectives: [
             '$\\mathscr{F}$ maydon ustidagi vektor fazo ta’rifini ifodalash va satrlar, matritsalar, funksiyalar va sonlar uchun (1)–(5) aksiomalarni tekshirish, aksioma buzilganda kontrmisol topish',
@@ -2803,7 +2803,7 @@
         },
         '7.36': {
           title: 'Vektor fazoning qism fazolari', short: 'Qism fazolar',
-          subtitle: 'Kulikov, yettinchi bobning 2-§ i: qism fazo qism algebra sifatida, qism fazolar kesishmasi, chiziqli qobiq, qism fazolarning yig‘indisi va to‘g‘ri yig‘indisi, chiziqli ko‘pxilliklar',
+          subtitle: 'Kulikov, yettinchi bobning 2-§: qism fazo qism algebra sifatida, qism fazolar kesishmasi, chiziqli qobiq, qism fazolarning yig‘indisi va to‘g‘ri yig‘indisi, chiziqli ko‘pxilliklar',
           summary: 'Kulikov yettinchi bobining 2-§ ini jumlama-jumla o‘qish: yopiq to‘plamlar va qism fazolar, qism fazolar kesishmasi, vektorlar to‘plamining chiziqli qobig‘i, qism fazolar yig‘indisi va to‘g‘ri yig‘indi (2.1- va 2.2-teoremalar), qism fazo bo‘yicha taqqoslama munosabati va a + L chiziqli ko‘pxilliklar (2.7–2.13-xossalar) — har bir jumla tahlili, ikkita rasm va barcha 17 ta mashqning yechimlari bilan.',
           objectives: [
             'qism to‘plam qism fazo ekanini tekshirish: $\\mathbf{0} \\in U$, qo‘shish va skalyarlarga ko‘paytirishga nisbatan yopiqlik, — va nega qism fazolar kesishmasi qism fazo bo‘lishini, birlashmasi esa odatda bo‘lmasligini tushuntirish',
@@ -2815,7 +2815,7 @@
         },
         '7.37': {
           title: 'Vektor fazoning bazisi va o‘lchami', short: 'Bazis va o‘lcham',
-          subtitle: 'Kulikov, yettinchi bobning 3-§ i: chekli o‘lchamli fazolar, bazis, erkli sistemani bazisgacha to‘ldirish, o‘lcham va qism fazolar yig‘indisining o‘lchami formulasi',
+          subtitle: 'Kulikov, yettinchi bobning 3-§: chekli o‘lchamli fazolar, bazis, erkli sistemani bazisgacha to‘ldirish, o‘lcham va qism fazolar yig‘indisining o‘lchami formulasi',
           summary: 'Kulikov yettinchi bobining 3-§ ini jumlama-jumla o‘qish: chekli o‘lchamli fazoning bazisi va uning mavjudligi, bazislarning teng sonliligi, chiziqli erkli sistemani bazisgacha to‘ldirish va qism fazoning to‘g‘ri to‘ldiruvchisi, $\\dim\\mathscr{V}$ o‘lcham va $\\dim(\\mathscr{U} + \\mathscr{L}) + \\dim(\\mathscr{U} \\cap \\mathscr{L}) = \\dim\\mathscr{U} + \\dim\\mathscr{L}$ formulasi — har bir jumla tahlili, ikkita rasm va barcha 24 ta mashqning yechimlari bilan.',
           objectives: [
             'vektorlar sistemasi chekli o‘lchamli fazoning bazisi ekan-emasligini tekshirish va nega barcha bazislarda vektorlar soni bir xil ekanini tushuntirish',
@@ -2827,7 +2827,7 @@
         },
         '7.38': {
           title: 'Vektor fazolar izomorfizmlari', short: 'Fazolar izomorfizmlari',
-          subtitle: 'Kulikov, yettinchi bobning 4-§ i: vektorning bazisga nisbatan koordinatalar satri, vektor fazolar izomorfizmi, n o‘lchamli fazo bilan F^n ning izomorfizmi, o‘lcham orqali izomorflik mezoni',
+          subtitle: 'Kulikov, yettinchi bobning 4-§: vektorning bazisga nisbatan koordinatalar satri, vektor fazolar izomorfizmi, n o‘lchamli fazo bilan F^n ning izomorfizmi, o‘lcham orqali izomorflik mezoni',
           summary: 'Kulikov yettinchi bobining 4-§ ini jumlama-jumla o‘qish: bazis bo‘yicha yoyilmaning yagonaligi va vektorning koordinatalar satri, vektor fazolar izomorfizmi, n o‘lchamli fazoning koordinatalar orqali $\\mathscr{F}^n$ ga izomorfligi haqidagi teoremalar, vektorlar sistemasining bog‘liqligi va rangi koordinatalar satrlari bo‘yicha, izomorfizmlarning xossalari va $\\mathscr{U} \\cong \\mathscr{V} \\iff \\dim\\mathscr{U} = \\dim\\mathscr{V}$ mezoni — har bir jumla tahlili, ikkita rasm va barcha beshta mashqning yechimlari bilan.',
           objectives: [
             'vektorning tayinlangan bazisga nisbatan koordinatalari va koordinatalar satrini topish hamda $\\boldsymbol{a} = \\alpha_1\\boldsymbol{b}_1 + \\ldots + \\alpha_n\\boldsymbol{b}_n$ yoyilma nega yagona ekanini tushuntirish',
@@ -2839,7 +2839,7 @@
         },
         '7.39': {
           title: 'Skalyar ko‘paytmali vektor fazolar', short: 'Skalyar ko‘paytirish',
-          subtitle: 'Kulikov, yettinchi bobning 5-§ i: skalyar ko‘paytirish, ortogonal sistemalar, ortogonallashtirish jarayoni va qism fazoning ortogonal to‘ldiruvchisi',
+          subtitle: 'Kulikov, yettinchi bobning 5-§: skalyar ko‘paytirish, ortogonal sistemalar, ortogonallashtirish jarayoni va qism fazoning ortogonal to‘ldiruvchisi',
           summary: 'Kulikov yettinchi bobining 5-§ ini jumlama-jumla o‘qish: skalyar ko‘paytirish va aynimaganlik ($\\boldsymbol{a} \\ne \\mathbf{0}$ bo‘lganda $\\boldsymbol{a} \\cdot \\boldsymbol{a} \\ne 0$), nolmas vektorlar ortogonal sistemasining chiziqli erkliligi, ortogonallashtirish jarayoni va ortogonal bazisning mavjudligi, ortogonal to‘ldiruvchi va $\\mathscr{V} = \\mathscr{L} \\oplus \\mathscr{L}^\\perp$ yoyilma — har bir jumla tahlili, ikkita interaktiv rasm va barcha to‘qqizta mashqning yechimlari bilan.',
           objectives: [
             '$V \\times V \\to F$ akslantirish skalyar ko‘paytirish bo‘lish-bo‘lmasligini tekshirish va Kulikov ma’nosidagi aynimagan ko‘paytirishni ($\\boldsymbol{a} \\ne \\mathbf{0}$ bo‘lganda $\\boldsymbol{a} \\cdot \\boldsymbol{a} \\ne 0$) aynigan va nol ko‘paytirishdan farqlash',
@@ -2851,7 +2851,7 @@
         },
         '7.40': {
           title: 'Yevklid vektor fazolari', short: 'Yevklid fazolari',
-          subtitle: 'Kulikov, yettinchi bobning 6-§ i: Yevklid fazosi, norma, Koshi — Bunyakovskiy va uchburchak tengsizliklari, ortonormal bazis va Yevklid fazolari izomorfizmlari',
+          subtitle: 'Kulikov, yettinchi bobning 6-§: Yevklid fazosi, norma, Koshi — Bunyakovskiy va uchburchak tengsizliklari, ortonormal bazis va Yevklid fazolari izomorfizmlari',
           summary: 'Kulikov yettinchi bobining 6-§ ini jumlama-jumla o‘qish: musbat aniqlangan skalyar ko‘paytirish va $\\mathscr{E}_n$ fazo, $\\|\\boldsymbol{a}\\| = \\sqrt{\\boldsymbol{aa}}$ norma va 6.2-teorema (Koshi — Bunyakovskiy, uchburchak tengsizligi), ortonormal bazis va $\\alpha_i = \\boldsymbol{ae}_i$ koordinata-proyeksiyalar, $\\mathscr{V} = \\mathscr{L} \\oplus \\mathscr{L}^\\perp$ yoyilma, istalgan $n$ o‘lchamli Yevklid fazosining $\\mathscr{E}_n$ bilan izomorfizmi — har bir jumla tahlili, ikkita interaktiv rasm va barcha 12 ta mashqning yechimlari bilan.',
           objectives: [
             'skalyar ko‘paytirishning musbat aniqlanganligini tekshirish va Yevklid fazosini boshqa maydon ustidagi yoki $\\alpha_1\\beta_1 - \\alpha_2\\beta_2$ kabi ko‘paytirishli fazodan farqlash',
@@ -2863,7 +2863,7 @@
         },
         '7.41': {
           title: 'Chiziqli akslantirishlar', short: 'Chiziqli akslantirishlar',
-          subtitle: 'Kulikov, sakkizinchi bobning 1-§ i: chiziqli akslantirishlar va operatorlar, akslantirishni bazis obrazlari bilan berish, yadro va obraz, rang va defekt, akslantirishlar yig‘indisi va skalyarga ko‘paytirish',
+          subtitle: 'Kulikov, sakkizinchi bobning 1-§: chiziqli akslantirishlar va operatorlar, akslantirishni bazis obrazlari bilan berish, yadro va obraz, rang va defekt, akslantirishlar yig‘indisi va skalyarga ko‘paytirish',
           summary: 'Kulikov sakkizinchi bobining 1-§ ini jumlama-jumla o‘qish: chiziqli akslantirish (gomomorfizm) va chiziqli operator, ayniy operator, gomotetiya, proyeksiyalash, differensiallash va matritsaga ko‘paytirish, akslantirishni bazis obrazlari bilan berish haqidagi 1.1-teorema, $\\mathscr{K}er\\,\\varphi$ yadro va $\\mathscr{I}m\\,\\varphi$ obraz, «rang + defekt = $\\dim\\mathscr{V}$» haqidagi 1.4-teorema, akslantirishlar yig‘indisi va skalyarga ko‘paytirish — har bir jumlaning tahlili, ikkita interaktiv rasm va barcha 16 mashqning yechimlari bilan.',
           objectives: [
             'akslantirishning chiziqliligini ikki shart va $\\varphi(\\sum\\lambda_i\\boldsymbol{a}_i) = \\sum\\lambda_i\\varphi(\\boldsymbol{a}_i)$ formula bo‘yicha tekshirish hamda chiziqli akslantirishni affin akslantirishdan farqlash',
@@ -2875,7 +2875,7 @@
         },
         '7.42': {
           title: 'Chiziqli operatorlarni matritsalar bilan ifodalash', short: 'Operator matritsasi',
-          subtitle: 'Kulikov, sakkizinchi bobning 2-§ i: operator matritsasi, rang, o‘tish matritsasi va o‘xshash matritsalar',
+          subtitle: 'Kulikov, sakkizinchi bobning 2-§: operator matritsasi, rang, o‘tish matritsasi va o‘xshash matritsalar',
           summary: 'Operator bazisda matritsaga aylanadi: uning ustunlari — bazis vektorlarining obrazlari, operatorni qo‘llash — koordinatalar ustuniga ko‘paytirish, operatorning rangi — matritsaning rangi. Bazis almashtirilganda koordinatalar $M\'(\\boldsymbol{x}) = T^{-1}M(\\boldsymbol{x})$ qoida bo‘yicha, operatorning matritsasi esa $M\'(\\varphi) = T^{-1}M(\\varphi)T$ qoida bo‘yicha o‘zgaradi: bitta operatorning matritsalari o‘xshash.',
           objectives: [
             'chiziqli operatorning bazisdagi $M(\\varphi)$ matritsasini tuzish (ustunlari — $\\varphi(\\boldsymbol{e}_k)$ ning koordinatalari) va $M(\\varphi(\\boldsymbol{x})) = M(\\varphi)M(\\boldsymbol{x})$ ni hisoblash',
@@ -2887,7 +2887,7 @@
         },
         '7.43': {
           title: 'Chiziqli algebralar', short: 'Chiziqli algebralar',
-          subtitle: 'Kulikov, sakkizinchi bobning 3-§ i: chiziqli algebra va uning rangi, to‘la matritsalar algebrasi, kvaternionlar, End 𝒱 chiziqli operatorlar algebrasi va uning matritsalar algebrasiga izomorfizmi',
+          subtitle: 'Kulikov, sakkizinchi bobning 3-§: chiziqli algebra va uning rangi, to‘la matritsalar algebrasi, kvaternionlar, End 𝒱 chiziqli operatorlar algebrasi va uning matritsalar algebrasiga izomorfizmi',
           summary: 'Kulikov sakkizinchi bobining 3-§ ini jumlama-jumla o‘qish: chiziqli algebra — bichiziqli ko‘paytirishga ega vektor fazo, uning rangi, $\\mathbf{C}$, $\\mathfrak{M}(n, \\mathscr{F})$ misollari hamda qo‘shma va normaga ega kvaternionlar algebrasi, operatorlar ko‘paytmasi kompozitsiya sifatida, $\\mathrm{End}\\,\\mathscr{V}$ algebrasi (3.2-teorema) va $M(\\varphi\\psi) = M(\\varphi)M(\\psi)$ bo‘lgan $\\varphi \\mapsto M(\\varphi)$ ning $\\mathfrak{M}(n, \\mathscr{F})$ ustiga izomorfizmi (3.3-teorema) — har bir jumlaning tahlili, ikkita interaktiv rasm va barcha 13 mashqning yechimlari bilan.',
           objectives: [
             'vektorlarni ko‘paytirish berilgan fazo chiziqli algebra bo‘lish-bo‘lmasligini tekshirish (bichiziqlilik) va uning rangini topish: $\\mathscr{R}$ ustidagi $\\mathbf{C}$ — $2$, $\\mathfrak{M}(n, \\mathscr{F})$ — $n^2$, kvaternionlar — $4$',
@@ -2899,7 +2899,7 @@
         },
         '7.44': {
           title: 'Teskarilanuvchi operatorlar', short: 'Teskarilanuvchi operatorlar',
-          subtitle: 'Kulikov, sakkizinchi bobning 4-§ i: teskarilanuvchi operator, oltita teng kuchli shart haqidagi teorema, to‘la chiziqli gruppa',
+          subtitle: 'Kulikov, sakkizinchi bobning 4-§: teskarilanuvchi operator, oltita teng kuchli shart haqidagi teorema, to‘la chiziqli gruppa',
           summary: '4-§ «Teskarilanuvchi operatorlar»ning har bir jumlasi — aniq tarjimada va tahlili bilan: teskarilanuvchi va teskari operator, 4.1-teorema (teskarilanuvchanlik ⇔ inyektivlik ⇔ nol yadro ⇔ to‘la rang ⇔ matritsaning teskarilanuvchanligi), Aut V avtomorfizmlar gruppasi, GL(n, F) to‘la chiziqli gruppa va ularning izomorfizmi, barcha to‘qqizta mashqning yechimlari.',
           objectives: [
             'chiziqli operatorning teskarilanuvchanligini 4.1-teoremaning oltita shartidan istalgani bo‘yicha tekshirish va $\\varphi^{-1}$ ni teskari matritsa orqali topish',
@@ -2911,7 +2911,7 @@
         },
         '7.45': {
           title: 'Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar', short: 'Xos vektorlar',
-          subtitle: 'Kulikov, sakkizinchi bobning 5-§ i: xos vektorlar va xos qiymatlar, xarakteristik tenglama, oddiy spektr va diagonal matritsaga o‘xshashlik',
+          subtitle: 'Kulikov, sakkizinchi bobning 5-§: xos vektorlar va xos qiymatlar, xarakteristik tenglama, oddiy spektr va diagonal matritsaga o‘xshashlik',
           summary: 'Xos vektor va xos qiymat, λε − φ ning yadrosi va bir jinsli (λE − A)X = 0 sistema, |λE − A| = 0 xarakteristik tenglama va uning o‘xshashlikda invariantligi, turli qiymatli xos vektorlarning chiziqli erkliligi, oddiy spektr va diagonal matritsaga o‘xshashlik mezoni.',
           objectives: [
             'xos qiymatlarni $|\\lambda E - A| = 0$ xarakteristik tenglamaning ildizlari sifatida, xos vektorlarni esa $(\\lambda E - A)X = \\mathbf{0}$ ning noldan farqli yechimlari sifatida topish',
@@ -2923,7 +2923,7 @@
         },
         '7.46': {
           title: 'Chiziqli tengsizliklar sistemalari', short: 'Tengsizliklar sistemalari',
-          subtitle: 'Kulikov, to‘qqizinchi bob, 1-§: chiziqli tengsizliklar sistemalari, qavariq konuslar, Minkovskiy teoremasi va birgalikda emaslik mezoni',
+          subtitle: 'Kulikov, to‘qqizinchi bobning 1-§: chiziqli tengsizliklar sistemalari, qavariq konuslar, Minkovskiy teoremasi va birgalikda emaslik mezoni',
           summary: 'Kulikov darsligi to‘qqizinchi bobining 1-§ ini jumlama-jumla o‘qish: chiziqli tengsizliklar sistemasining yechimlari, birgalikdaligi va natijalari, tengsizliklarning nomanfiy kombinatsiyalari (1.1-tasdiq), qavariq konuslar va $L^+(\\boldsymbol{a}_1, \\ldots, \\boldsymbol{a}_m)$, 1.4- va 1.6-lemmalar, Minkovskiy teoremasi (Farkash lemmasi), 1.8-teorema — birgalikda emaslik mezoni va nomanfiy yechimlar haqidagi 1.9–1.12-teoremalar — har bir jumla tahlili, ikkita interaktiv rasm va barcha to‘rt mashqning yechimlari bilan.',
           objectives: [
             'Chiziqli tengsizliklar sistemasini vektor va matritsa shaklida $A\\boldsymbol{x} \\leqslant \\boldsymbol{c}$ yozish hamda vektor uning yechimi, tengsizlik esa uning natijasi ekanini tekshirish',
@@ -2935,7 +2935,7 @@
         },
         '7.47': {
           title: 'Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari', short: 'Ikkilanganlik',
-          subtitle: 'Kulikov, to‘qqizinchi bob, 2-§: standart va kanonik masalalar, joiz va optimal vektorlar, ikkilanganlik teoremalari va muvozanat teoremasi',
+          subtitle: 'Kulikov, to‘qqizinchi bobning 2-§: standart va kanonik masalalar, joiz va optimal vektorlar, ikkilanganlik teoremalari va muvozanat teoremasi',
           summary: 'Kulikov paragrafi jumlama-jumla: C, C*, K, K* masalalar va ikkilanma masalani qurish qoidalari, kuchsiz ikkilanganlik va optimallik mezoni, 2.7- va 2.8-ikkilanganlik teoremalari (isboti 1.12-teorema orqali), x_k y_k = 0 muvozanat teoremasi va uchta mashqning yechimlari.',
           objectives: [
             'Chiziqli dasturlashning standart va kanonik masalalarini koordinatalarda va matritsa shaklida ($A\\boldsymbol{y} + \\boldsymbol{b} \\leqslant \\mathbf{0}$, ${}^tA\\boldsymbol{z} + \\boldsymbol{c} \\geqslant \\mathbf{0}$) yozish hamda ularga ikkilanma masalalarni qurish',
@@ -2947,7 +2947,7 @@
         },
         '7.48': {
           title: 'Simpleks usul', short: 'Simpleks usul',
-          subtitle: 'Kulikov, to‘qqizinchi bobning 3-§ i: simpleks jadvallar, o‘q almashtirish va ikki ikkilanma masalani bir vaqtda yechish',
+          subtitle: 'Kulikov, to‘qqizinchi bobning 3-§: simpleks jadvallar, o‘q almashtirish va ikki ikkilanma masalani bir vaqtda yechish',
           summary: 'Kulikov bo‘yicha (Xoll izidan) simpleks usul: satrlari bo‘yicha kanonik K masalani, ustunlari bo‘yicha esa ikkilanma K* masalani beradigan jadval; yetakchi elementli o‘q almashtirish, erkin o‘zgaruvchilarni yo‘qotish, yetakchi elementni tanlash qoidasi, optimallik va joizsizlik belgilari hamda to‘liq tahlil qilingan sonli misol.',
           objectives: [
             'O‘zaro ikkilanma kanonik masalalar juftini bitta jadval bilan yozish va uni satrlar hamda ustunlar bo‘yicha o‘qish',
@@ -2959,7 +2959,7 @@
         },
         '7.49': {
           title: 'Yarimgruppalar va monoidlar', short: 'Yarimgruppalar va monoidlar',
-          subtitle: 'Kulikov, o‘ninchi bobning 1-§ i: assotsiativlik, yarimgruppalar, neytral element, monoidlar va umumlashgan assotsiativlik qonuni',
+          subtitle: 'Kulikov, o‘ninchi bobning 1-§: assotsiativlik, yarimgruppalar, neytral element, monoidlar va umumlashgan assotsiativlik qonuni',
           summary: 'Kulikov bo‘yicha yarimgruppalar va monoidlar: assotsiativ va kommutativ amallar, yarimgruppalar va qism yarimgruppalar, neytral element, natural sonlar, akslantirishlar va halqa monoidlari, chapdan yig‘ish sifatidagi ketma-ketlik kompozitsiyasi, qavslarning joylashuvi haqidagi 1.1-teorema, darajalar va karralilar hamda barcha oltita mashqning yechimlari.',
           objectives: [
             'assotsiativlik $a*(b*c) = (a*b)*c$ ni kommutativlik $a*b = b*a$ dan farqlash va ularni Keli jadvali bo‘yicha tekshirish',
@@ -2971,7 +2971,7 @@
         },
         '7.50': {
           title: 'Qism gruppalar va qo‘shni sinflar', short: 'Qism gruppalar va qo‘shni sinflar',
-          subtitle: 'Kulikov, o‘ninchi bobning 2-§ i: simmetrik gruppa, Keli teoremasi, qo‘shni sinflar va Lagranj teoremasi',
+          subtitle: 'Kulikov, o‘ninchi bobning 2-§: simmetrik gruppa, Keli teoremasi, qo‘shni sinflar va Lagranj teoremasi',
           summary: 'O‘rniga qo‘yishlarning simmetrik gruppasi, chap translatsiyalar va Keli teoremasi (istalgan gruppa — o‘rniga qo‘yishlar gruppasi), qism gruppa bo‘yicha taqqoslama munosabati, o‘ng va chap qo‘shni sinflar, ularning xossalari, Lagranj teoremasi va uning natijalari; oltita mashqning yechimlari, jumladan noaniq 6-mashqning tahlili.',
           objectives: [
             'to‘plamning o‘rniga qo‘yishlari $\\mathscr{S}_M$ gruppani tashkil etishini isbotlash va gruppa bo‘yicha uning $t_a(x) = ax$ chap translatsiyalarini qurish',
@@ -2983,7 +2983,7 @@
         },
         '7.51': {
           title: 'Siklik gruppalar', short: 'Siklik gruppalar',
-          subtitle: 'Kulikov, o‘ninchi bobning 3-§ i: element tartibi, siklik gruppalar, ularning tasnifi va qism gruppalari',
+          subtitle: 'Kulikov, o‘ninchi bobning 3-§: element tartibi, siklik gruppalar, ularning tasnifi va qism gruppalari',
           summary: 'Gruppa elementining tartibi va «$a^n = e$ tenglik shunda va faqat shunda o‘rinli, qachonki tartib $n$ ni bo‘lsa» teoremasi; siklik gruppalar va yasovchi elementlar; tasnif: istalgan siklik gruppa butun sonlarning $\\mathscr{Z}$ gruppasiga yoki chegirmalar sinflarining $\\mathscr{Z}_m$ gruppasiga izomorf; siklik gruppaning har qanday qism gruppasi siklik; to‘qqizta mashqning yechimlari.',
           objectives: [
             'gruppa elementining tartibini topish va 3.1-teoremadan foydalanish: $a^n = e \\iff \\mathscr{O}(a) \\mid n$, $a^r = a^s \\iff \\mathscr{O}(a) \\mid r - s$',
@@ -2995,7 +2995,7 @@
         },
         '7.52': {
           title: 'Normal bo‘luvchilar va faktor-gruppalar', short: 'Normal bo‘luvchilar',
-          subtitle: 'Kulikov, o‘ninchi bobning 4-§ i: normal bo‘luvchilar, faktor-gruppa, gomomorfizm yadrosi, gomomorfizmlar haqidagi teorema',
+          subtitle: 'Kulikov, o‘ninchi bobning 4-§: normal bo‘luvchilar, faktor-gruppa, gomomorfizm yadrosi, gomomorfizmlar haqidagi teorema',
           summary: 'Kulikov darsligining paragrafi jumlama-jumla: normal bo‘luvchi va uning xossalari, qo‘shni sinflar ko‘paytmasi va faktor-gruppa, gomomorfizm yadrosi va gomomorfizmlar haqidagi teorema $\\mathscr{G}/\\mathscr{K}er\\,f \\cong \\mathscr{G}\'$; barcha o‘n bitta mashqning yechimlari.',
           objectives: [
             'qism gruppa normal bo‘luvchi ekan-emasligini $g^{-1}hg \\in H$ sharti va $Hg = gH$ sinflarning ustma-ust tushishi bo‘yicha tekshirish',
@@ -3067,7 +3067,7 @@
         },
         '7.58': {
           title: 'Taqqoslamalar va ularning xossalari', short: 'Taqqoslamalar',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 1-§ i: m modul bo‘yicha taqqoslamalar, chegirmalar sinflari va taqqoslamalar ustida amallar',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 1-§: m modul bo‘yicha taqqoslamalar, chegirmalar sinflari va taqqoslamalar ustida amallar',
           summary: 'Agar m ikki sonning ayirmasini bo‘lsa, ular m modul bo‘yicha taqqoslanadi: taqqoslanuvchanlik — ekvivalentlik, uning sinflari — a + mZ chegirmalar sinflari, taqqoslanuvchi sonlar esa bir xil qoldiq beradi. Taqqoslamalarni qo‘shish, ayirish va ko‘paytirish, modul bilan o‘zaro tub ko‘paytuvchiga esa bo‘lish mumkin; bundan bo‘linish alomatlari va hisoblashlarni to‘qqiz bilan tekshirish kelib chiqadi.',
           objectives: [
             '$a \\equiv b\\,(\\mathrm{mod}\\,m)$ taqqoslanuvchanlikni ta’rif va qoldiqlar bo‘yicha tekshirish hamda $a + m\\mathbf{Z}$ chegirmalar sinfini tavsiflash',
@@ -3079,7 +3079,7 @@
         },
         '7.59': {
           title: 'Chegirmalarning to‘la sistemasi', short: 'Chegirmalarning to‘la sistemasi',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 2-§ i: chegirmalar sinflari va ularning vakillari, chegirmalarning to‘la sistemasi, Z/mZ chegirmalar sinflarining additiv gruppasi va halqasi',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 2-§: chegirmalar sinflari va ularning vakillari, chegirmalarning to‘la sistemasi, Z/mZ chegirmalar sinflarining additiv gruppasi va halqasi',
           summary: 'Kulikov darsligining paragrafi jumlama-jumla: $a \\bmod m = a + m\\mathbf{Z}$ chegirmalar sinfi va uning vakillari, chegirmalarning to‘la sistemasi va eng kichik nomanfiy chegirmalar sistemasi, to‘la sistema alomati (2.1-tasdiq) va $(a, m) = 1$ bo‘lgandagi $x \\mapsto ax + b$ akslantirish (2.2-tasdiq), $\\mathbf{Z}/m\\mathbf{Z}$ chegirmalar sinflarining additiv gruppasi va halqasi; to‘rtta mashqning yechimlari.',
           objectives: [
             '$a \\bmod m$ ni son emas, $\\{a + km \\mid k \\in \\mathbf{Z}\\}$ sinf deb tushunish va sinf vakillarini topish',
@@ -3091,7 +3091,7 @@
         },
         '7.60': {
           title: 'Chegirmalarning keltirilgan sistemasi', short: 'Keltirilgan sistema',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 3-§ i: chegirmalarning keltirilgan sistemasi, sinflarning multiplikativ gruppasi, Eyler funksiyasi, Eyler va Ferma teoremalari',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 3-§: chegirmalarning keltirilgan sistemasi, sinflarning multiplikativ gruppasi, Eyler funksiyasi, Eyler va Ferma teoremalari',
           summary: 'Kulikov darsligining paragrafi jumlama-jumla: modul bilan o‘zaro tub chegirmalar sinflari, chegirmalarning keltirilgan sistemasi, $\\mathscr{G}_m$ gruppa va $\\mathbf{Z}/p\\mathbf{Z}$ maydon, zanjir kasr orqali modul bo‘yicha teskari element, Eyler funksiyasi $\\varphi(n) = n\\prod_{p \\mid n}(1 - 1/p)$, $\\sum_{d \\mid n}\\varphi(d) = n$ ayniyat, Eyler va Ferma teoremalari; oltita mashqning yechimlari.',
           objectives: [
             '$m$ modul bo‘yicha chegirmalarning keltirilgan sistemasini tuzish va uning alomatini tekshirish: $m$ bilan o‘zaro tub va juft-jufti bilan taqqoslanmaydigan $\\varphi(m)$ ta son',
@@ -3103,7 +3103,7 @@
         },
         '7.61': {
           title: 'Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar', short: 'Birinchi darajali taqqoslamalar',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 4-§ i: taqqoslamaning darajasi va yechimlari soni, $ax \\equiv b \\pmod m$ taqqoslama, tub modul bo‘yicha ko‘pi bilan $n$ ta ildiz, Vilson teoremasi',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 4-§: taqqoslamaning darajasi va yechimlari soni, $ax \\equiv b \\pmod m$ taqqoslama, tub modul bo‘yicha ko‘pi bilan $n$ ta ildiz, Vilson teoremasi',
           summary: 'Taqqoslamaning darajasi va yechimlari soni; $ax \\equiv b \\pmod m$ shunda va faqat shunda yechiluvchanki, qachonki $(a, m) \\mid b$ bo‘lsa, va u holda $(a, m)$ ta yechimga ega; tub modul bo‘yicha $n$ darajali taqqoslama ko‘pi bilan $n$ ta yechimga ega; Vilson teoremasi $(p - 1)! \\equiv -1 \\pmod p$ va $d \\mid p - 1$ bo‘lgandagi $x^d \\equiv 1 \\pmod p$ taqqoslama.',
           objectives: [
             '$m$ modul bo‘yicha algebraik taqqoslamaning darajasi va yechimlari sonini topish',
@@ -3115,7 +3115,7 @@
         },
         '7.62': {
           title: 'Boshlang‘ich ildizlar va indekslar', short: 'Boshlang‘ich ildizlar',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 5-§ i: sonning modul bo‘yicha tartibi, boshlang‘ich ildizlar, indekslar va ikki hadli taqqoslamalar',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 5-§: sonning modul bo‘yicha tartibi, boshlang‘ich ildizlar, indekslar va ikki hadli taqqoslamalar',
           summary: 'Kulikov darsligining paragrafi jumlama-jumla: son va chegirmalar sinfining $\\mathscr{O}(a \\bmod m)$ tartibi va uning xossalari, tub modul bo‘yicha $d$ tartibli $\\varphi(d)$ ta elementning va $\\varphi(p - 1)$ ta boshlang‘ich ildizning mavjudligi, indekslar (diskret logarifmlar) va indekslar jadvallari, $\\mathbf{Z}_p^{*} \\cong \\mathbf{Z}_{p-1}$ izomorfizm, $ax^n \\equiv b \\pmod{p}$ ikki hadli taqqoslamalar va $k$-darajali chegirmalar; barcha to‘qqizta mashqning yechimlari.',
           objectives: [
             'sonning modul bo‘yicha tartibini topish va uning xossalarini qo‘llash: $a^n \\equiv 1 \\iff \\mathscr{O}(a) \\mid n$, $\\mathscr{O}(a) \\mid \\varphi(m)$, $\\mathscr{O}(a^k) = \\mathscr{O}(a)/(k, \\mathscr{O}(a))$',
@@ -3127,7 +3127,7 @@
         },
         '7.63': {
           title: 'Oddiy kasrni pozitsion kasrga aylantirish va pozitsion kasr davrining uzunligini aniqlash', short: 'Kasr davri',
-          subtitle: 'Kulikov, o‘n ikkinchi bobning 6-§ i: m asosli davriy kasrlar, sonning m-ko‘rinishi va davr uzunligi — asosning maxraj moduli bo‘yicha tartibi',
+          subtitle: 'Kulikov, o‘n ikkinchi bobning 6-§: m asosli davriy kasrlar, sonning m-ko‘rinishi va davr uzunligi — asosning maxraj moduli bo‘yicha tartibi',
           summary: 'Kulikov o‘n ikkinchi bobi 6-§ ining har bir jumlasi — to‘liq va aniq tarjimada va tahlili bilan: davriy kasrning m^h(b₁…b_l, a₁…a_k) yozuvi, davr va davrdan oldingi qism, normalangan yoyilma, a = m^h·c/n m-ko‘rinish, sof davriylik mezoni va davr uzunligi 𝒪(m mod n); barcha yettita mashqning yechimlari.',
           objectives: [
             '$m^h(b_1 \\ldots b_l,\\ \\overline{a_1 \\ldots a_k})$ yozuvni o‘qish, davr va davrdan oldingi qismni farqlash hamda kasr normalangan yoki normalanmaganini tekshirish',
@@ -3139,7 +3139,7 @@
         },
         '7.64': {
           title: 'Halqa ideallari. Faktor-halqa', short: 'Ideallar va faktor-halqa',
-          subtitle: 'Kulikov, o‘n uchinchi bobning 1-§ i: halqa ideallari va ular ustida amallar, ideal bo‘yicha taqqoslamalar, faktor-halqa, halqalar epimorfizmlari haqidagi teorema, xarakteristika va eng kichik qism halqa',
+          subtitle: 'Kulikov, o‘n uchinchi bobning 1-§: halqa ideallari va ular ustida amallar, ideal bo‘yicha taqqoslamalar, faktor-halqa, halqalar epimorfizmlari haqidagi teorema, xarakteristika va eng kichik qism halqa',
           summary: 'Kulikov o‘n uchinchi bobi 1-§ ining har bir jumlasi — to‘liq va aniq tarjimada va tahlili bilan: o‘ng, chap va ikki tomonlama ideallar, bosh ideallar, ideallarning kesishmasi, yig‘indisi va ko‘paytmasi, ideal bo‘yicha taqqoslamalar va chegirmalar sinflari, 𝒦/I faktor-halqa, gomomorfizm yadrosi va 𝒦/Ker f ≅ 𝒦′ izomorfizm, halqa xarakteristikasi hamda ℨ yoki ℨ/(m) ga izomorf eng kichik qism halqa; barcha o‘n yettita mashqning yechimlari.',
           objectives: [
             'halqaning qism to‘plami o‘ng, chap yoki ikki tomonlama ideal bo‘lish-bo‘lmasligini tekshirish hamda bosh ideallarni, ideallarning kesishmasi, yig‘indisi va ko‘paytmasini topish ($\\mathfrak{Z}$ da: $(a) + (b) = (\\text{EKUB})$, $(a) \\cap (b) = (\\text{EKUK})$)',
@@ -3151,7 +3151,7 @@
         },
         '7.65': {
           title: 'Butunlik sohasining nisbatlar maydoni', short: 'Nisbatlar maydoni',
-          subtitle: 'Kulikov, o‘n uchinchi bobning 2-§ i: butunlik sohasining nisbatlar maydoni — kasrlar ⟨a, b⟩ juftlar sinflari sifatida, mavjudlik haqidagi 2.1-teorema va izomorfizm aniqligida yagonalik haqidagi 2.2-teorema',
+          subtitle: 'Kulikov, o‘n uchinchi bobning 2-§: butunlik sohasining nisbatlar maydoni — kasrlar ⟨a, b⟩ juftlar sinflari sifatida, mavjudlik haqidagi 2.1-teorema va izomorfizm aniqligida yagonalik haqidagi 2.2-teorema',
           summary: 'Kulikov o‘n uchinchi bobi 2-§ ining har bir jumlasi — to‘liq va aniq tarjimada va tahlili bilan: nisbatlar maydonining ta’rifi, ⟨a, b⟩ juftlardagi ad = bc taqqoslama munosabati, juftlar ustidagi amallar va kongruensiyani tekshirish, [a, b] sinflar maydoni va halqani unga joylash, nisbatlar maydonining izomorfizm aniqligida yagonaligi; barcha to‘rtta mashqning yechimlari.',
           objectives: [
             '(α) va (β) shartlar bo‘yicha $\\mathscr{F}$ maydon $\\mathscr{K}$ butunlik sohasining nisbatlar maydoni ekanini tekshirish va kontrmisollar keltirish ($\\mathfrak{Z}$ uchun $\\mathscr{R}$, $\\mathbf{Z}_6$ halqa)',
@@ -3163,7 +3163,7 @@
         },
         '7.66': {
           title: 'Bosh ideallar halqalari', short: 'Bosh ideallar halqalari',
-          subtitle: 'Kulikov, o‘n uchinchi bobning 3-§ i: halqada bo‘linish, tub elementlar, bosh ideallar halqalari, faktoriallik va Yevklid halqalari',
+          subtitle: 'Kulikov, o‘n uchinchi bobning 3-§: halqada bo‘linish, tub elementlar, bosh ideallar halqalari, faktoriallik va Yevklid halqalari',
           summary: 'Bo‘linish, teskarilanuvchi va assotsiatsiyalangan elementlar, butunlik sohasining tub va murakkab elementlari; bo‘linish — bosh ideallarning kirish munosabati sifatida; bosh ideallar halqalari, Yevklid lemmasi va o‘suvchi zanjirlarning uzilishi; bosh ideallar halqasining faktorialligi; Yevklid halqalari va butun Gauss sonlari halqasi — Kulikov matni to‘liq va aniq tarjimada, har bir jumlaning tahlili va mashqlarning yechimlari bilan.',
           objectives: [
             'Bo‘luvchilarni, teskarilanuvchi va assotsiatsiyalangan elementlarni, butunlik sohasining tub va murakkab elementlarini farqlash hamda bo‘linishni ideallar tiliga o‘girish: $b \\mid a \\iff (a) \\subset (b)$',
@@ -3175,7 +3175,7 @@
         },
         '7.67': {
           title: 'Eng katta umumiy bo‘luvchi. Eng kichik umumiy karrali', short: 'Halqalarda EKUB va EKUK',
-          subtitle: 'Kulikov, o‘n uchinchi bobning 4-§ i: halqada eng katta umumiy bo‘luvchi va eng kichik umumiy karrali',
+          subtitle: 'Kulikov, o‘n uchinchi bobning 4-§: halqada eng katta umumiy bo‘luvchi va eng kichik umumiy karrali',
           summary: 'O‘n uchinchi bob «Halqalar»ning butun 4-§ i to‘liq va aniq tarjimada, jumlama-jumla tahlil bilan: kommutativ halqada bo‘linish orqali EKUB va EKUK, ularning mavjudligi va bosh ideallar halqasida EKUBning chiziqli ifodasi, EKUK — ideallar kesishmasining yasovchi elementi sifatida, EKUK ∼ ab/EKUB formulasi hamda faktorial halqada yoyilmalar bo‘yicha EKUB va EKUKni hisoblash.',
           objectives: [
             '$\\mathfrak{Z}$, $\\mathbf{Q}[x]$, $\\mathfrak{Z}[i]$ halqalarda eng katta umumiy bo‘luvchi va eng kichik umumiy karralini assotsiatsiyalanganlik aniqligida topish hamda ular mavjud bo‘lmagan halqaga misol keltirish',
@@ -3187,7 +3187,7 @@
         },
         '7.68': {
           title: 'Polinomlar halqasi', short: 'Polinomlar halqasi',
-          subtitle: 'Kulikov, o‘n to‘rtinchi bobning 1-§ i: halqaning sodda transsendent kengaytmasi, polinom darajasi, Bezu teoremasi va ildizlar',
+          subtitle: 'Kulikov, o‘n to‘rtinchi bobning 1-§: halqaning sodda transsendent kengaytmasi, polinom darajasi, Bezu teoremasi va ildizlar',
           summary: 'O‘n to‘rtinchi bob «Bir o‘zgaruvchili polinomlar»ning butun 1-§ i to‘liq va aniq tarjimada, jumlama-jumla tahlili bilan: halqaning sodda va sodda transsendent kengaytmasi, polinom yozuvining yagonaligi, polinomlar halqalarining izomorfizmi, polinomlar halqasini psevdocheksiz ketma-ketliklardan qurish (ko‘paytirish — svyortka), polinom darajasi, Bezu teoremasi, ildizlar, butunlik sohasida ko‘pi bilan n ta ildiz, polinomlarning algebraik va funksional tengligi.',
           objectives: [
             'sodda $\\mathscr{K}[u]$ kengaytmani sodda transsendent kengaytmadan farqlash va polinomning $a_0 + a_1x + \\ldots + a_nx^n$ yozuvi nega yagona ekanini tushuntirish',
@@ -3199,7 +3199,7 @@
         },
         '7.69': {
           title: 'Maydon ustidagi polinomlar', short: 'Maydon ustidagi polinomlar',
-          subtitle: 'Kulikov, o‘n to‘rtinchi bobning 2-§ i: qoldiqli bo‘lish, Yevklid algoritmi va maydon ustida keltirilmaydigan polinomlar',
+          subtitle: 'Kulikov, o‘n to‘rtinchi bobning 2-§: qoldiqli bo‘lish, Yevklid algoritmi va maydon ustida keltirilmaydigan polinomlar',
           summary: 'O‘n to‘rtinchi bob «Bir o‘zgaruvchili polinomlar»ning butun 2-§ i to‘liq va aniq tarjimada, jumlama-jumla tahlili bilan: maydon ustida polinomlarni qoldiqli bo‘lish, F[x] — Yevklid halqasi, bosh ideallar halqasi va faktorial halqa, polinomlar uchun Yevklid algoritmi, keltirilmaydigan polinomlar, R[x]/(x²+1) ≅ C, F[x]/(p) maydoni va normalangan keltirilmaydigan ko‘paytuvchilarga kanonik yoyilma.',
           objectives: [
             'maydon ustida polinomni nolmas polinomga qoldiqli bo‘lish hamda bo‘linma va qoldiqning mavjudligi va yagonaligini isbotlash: $f = hq + r$, $\\deg r < \\deg h$ yoki $r = 0$',
@@ -3235,7 +3235,7 @@
         },
         '7.72': {
           title: 'Bir nechta o‘zgaruvchili polinomlar halqasi', short: 'Bir nechta o‘zgaruvchili polinomlar',
-          subtitle: 'Kulikov, o‘n beshinchi bobning 1-§ i: halqaning karrali kengaytmasi, algebraik erklilik, bir nechta o‘zgaruvchili polinomlar halqasi, normal tasvir, daraja va faktoriallik',
+          subtitle: 'Kulikov, o‘n beshinchi bobning 1-§: halqaning karrali kengaytmasi, algebraik erklilik, bir nechta o‘zgaruvchili polinomlar halqasi, normal tasvir, daraja va faktoriallik',
           summary: 'Bir nechta o‘zgaruvchili polinomlar sodda transsendent kengaytmalar minorasi sifatida: $\\mathscr{K}[x_1, \\ldots, x_m] = \\mathscr{K}[x_1]\\ldots[x_m]$, algebraik erklilik, polinomlar halqasining mavjudligi va yagonaligi, normal tasvir va $\\deg f$ daraja, bir jinsli polinomlar, $\\mathscr{K}[x_1, \\ldots, x_n]$ ning faktorialligi — butun paragraf to‘liq va aniq tarjimada, har bir jumlasi tahlil qilingan.',
           objectives: [
             'halqa va elementlar yasagan $\\mathscr{K}[x_1, \\ldots, x_m]$ qism halqani qurish hamda $\\mathscr{K}[x_1, \\ldots, x_m] = \\mathscr{K}[x_1][x_2]\\ldots[x_m]$ tenglikni isbotlash',
@@ -3247,7 +3247,7 @@
         },
         '7.73': {
           title: 'Simmetrik polinomlar', short: 'Simmetrik polinomlar',
-          subtitle: 'Kulikov, o‘n beshinchi bobning 2-§ i: leksikografik tartib, yuqori had, simmetrik polinomlar va ular haqidagi asosiy teorema',
+          subtitle: 'Kulikov, o‘n beshinchi bobning 2-§: leksikografik tartib, yuqori had, simmetrik polinomlar va ular haqidagi asosiy teorema',
           summary: 'Hadlarni leksikografik tartiblash va polinomning yuqori hadi, ko‘paytmaning yuqori hadi haqidagi lemma, $\\sigma_1, \\ldots, \\sigma_m$ elementar simmetrik polinomlar, yuqori hadni pasaytirish algoritmli asosiy teorema va Viyet formulalari — butun paragraf to‘liq va aniq tarjimada, har bir jumlasi tahlil qilingan.',
           objectives: [
             'bir nechta o‘zgaruvchili polinom hadlarini leksikografik tartibda taqqoslash, yuqori hadni va ko‘paytmaning yuqori hadini topish: $\\mathrm{LT}(fg) = \\mathrm{LT}(f)\\,\\mathrm{LT}(g)$',
@@ -3259,7 +3259,7 @@
         },
         '7.74': {
           title: 'Polinomlar rezultanti va o‘zgaruvchilarni yo‘qotish', short: 'Rezultant',
-          subtitle: 'Kulikov, o‘n beshinchi bobning 3-§ i: ikki polinomning rezultanti, Silvestr determinanti va ikki tenglama sistemasidan o‘zgaruvchilarni yo‘qotish',
+          subtitle: 'Kulikov, o‘n beshinchi bobning 3-§: ikki polinomning rezultanti, Silvestr determinanti va ikki tenglama sistemasidan o‘zgaruvchilarni yo‘qotish',
           summary: 'Ikki polinom qachon musbat darajali umumiy bo‘luvchiga ega bo‘ladi: $\\deg c < m$, $\\deg d < n$ bo‘lgan $fc = gd$ shart, bir jinsli chiziqli sistema va Silvestr determinanti — $R(f, g)$ rezultant; $R = 0 \\iff$ umumiy bo‘luvchi bor degan teorema, $f(x, y) = 0$, $g(x, y) = 0$ sistemadan $x$ ni yo‘qotish va tahlil qilingan misol — butun paragraf to‘liq va aniq tarjimada, har bir jumlasi tahlil qilingan.',
           objectives: [
             '$f$ va $g$ polinomlarning umumiy bo‘luvchisi haqidagi savolni $fc = gd$, $\\deg c \\leqslant m - 1$, $\\deg d \\leqslant n - 1$ shartga va bir jinsli chiziqli sistemaga keltirish (3.1-teorema)',
@@ -3295,8 +3295,8 @@
         },
         '7.77': {
           title: 'Uchinchi va to‘rtinchi darajali tenglamalar', short: '3- va 4-darajali tenglamalar',
-          subtitle: 'Kulikov, o‘n oltinchi bobning 3-§ i: Kardano formulasi, Δ ishorasi bo‘yicha kubik tenglamaning haqiqiy ildizlari soni va Ferrari usuli',
-          summary: 'Kulikov, o‘n oltinchi bobning 3-§ i: x = u + v o‘rniga qo‘yish va hal qiluvchi tenglama, Kardano formulasi (3.1-teorema, 3.2-natija), ildizlarni Δ = q²/4 + p³/27 ishorasi bo‘yicha tekshirish va keltirilmaydigan hol (3.3-teorema), kubik rezolventali Ferrari usuli — jumlama-jumla, barcha mashqlarning yechimlari bilan.',
+          subtitle: 'Kulikov, o‘n oltinchi bobning 3-§: Kardano formulasi, Δ ishorasi bo‘yicha kubik tenglamaning haqiqiy ildizlari soni va Ferrari usuli',
+          summary: 'Kulikov, o‘n oltinchi bobning 3-§: x = u + v o‘rniga qo‘yish va hal qiluvchi tenglama, Kardano formulasi (3.1-teorema, 3.2-natija), ildizlarni Δ = q²/4 + p³/27 ishorasi bo‘yicha tekshirish va keltirilmaydigan hol (3.3-teorema), kubik rezolventali Ferrari usuli — jumlama-jumla, barcha mashqlarning yechimlari bilan.',
           objectives: [
             '$x^3 + px + q = 0$ to‘liqsiz kubik tenglamani Kardano formulasi bo‘yicha yechish: $z^2 + qz - p^3/27 = 0$ hal qiluvchi tenglama, $uv = -p/3$ shart bilan moslashtirilgan $u$, $v$ va $u\\varepsilon + v\\varepsilon^2$ ildizlar',
             '$\\Delta = \\frac{q^2}{4} + \\frac{p^3}{27}$ ishorasi bo‘yicha haqiqiy koeffitsiyentli tenglamaning haqiqiy ildizlari sonini aniqlash va keltirilmaydigan $\\Delta < 0$ holni tushuntirish',
@@ -3307,7 +3307,7 @@
         },
         '7.78': {
           title: 'Polinomning haqiqiy ildizlarini ajratish', short: 'Ildizlarni ajratish, Shturm teoremasi',
-          subtitle: 'Kulikov, o‘n oltinchi bobning 4-§ i: ishora almashinuvlari, Shturm polinomlari sistemasi, Shturm teoremasi va haqiqiy ildizlarni ajratish',
+          subtitle: 'Kulikov, o‘n oltinchi bobning 4-§: ishora almashinuvlari, Shturm polinomlari sistemasi, Shturm teoremasi va haqiqiy ildizlarni ajratish',
           summary: 'Polinomning oraliqdagi haqiqiy ildizlarini hisoblamasdan qanday sanash mumkin: sonlar qatoridagi ishora almashinuvlari, Shturm sistemasi $f_0 = f$, $f_1 = f\'$, $f_{k+1} = -$qoldiq, uning 4.1- va 4.2-xossalari, «$(a, b)$ dagi ildizlar soni $w(a) - w(b)$ ga teng» degan Shturm teoremasi isboti bilan, $x \\to \\pm\\infty$ dagi ishoralar bosh koeffitsiyentlar bo‘yicha, ildizlarni ajratish va tahlil qilingan $x^4 - 4x^2 + x + 1$ misoli — butun paragraf to‘liq tarjimada, har bir jumlaning tahlili bilan.',
           objectives: [
             'sonlar qatoridagi ishora almashinuvlari sonini nollarni tashlab yuborib sanash va polinomlar sistemasi uchun $w(c)$ ni hisoblash',
@@ -3343,7 +3343,7 @@
         },
         '7.81': {
           title: 'Maydonning murakkab algebraik kengaytmasi', short: 'Murakkab kengaytma, algebraik sonlar',
-          subtitle: 'Kulikov, o‘n yettinchi bobning 3-§ i: chekli kengaytma, minora haqidagi teorema, primitiv element va algebraik sonlar maydoni',
+          subtitle: 'Kulikov, o‘n yettinchi bobning 3-§: chekli kengaytma, minora haqidagi teorema, primitiv element va algebraik sonlar maydoni',
           summary: 'Kengaytmaning [𝓕 : 𝓟] darajasi, chekli kengaytmaning algebraikligi, minora haqidagi [𝓕 : 𝓟] = [𝓕 : 𝓛]·[𝓛 : 𝓟] teorema, murakkab algebraik kengaytma, γ = α + cβ primitiv element haqidagi teorema, algebraik sonlar maydoni va uning algebraik yopiqligi.',
           objectives: [
             'kengaytmaning $[\\mathscr{F} : \\mathscr{P}]$ darajasini o‘lcham sifatida va minimal polinomning darajasi sifatida topish (3.1-tasdiq)',
@@ -3355,7 +3355,7 @@
         },
         '7.82': {
           title: 'Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari', short: 'Kvadrat radikallar va yasashlar',
-          subtitle: 'Kulikov, o‘n yettinchi bobning 4-§ i: kvadratik kengaytmalar, kubik tenglama haqidagi 4.1-teorema, kubni ikkilantirish, burchak triseksiyasi, muntazam yettiburchak va Gauss — Vansel teoremasi — har bir jumla tahlili bilan',
+          subtitle: 'Kulikov, o‘n yettinchi bobning 4-§: kvadratik kengaytmalar, kubik tenglama haqidagi 4.1-teorema, kubni ikkilantirish, burchak triseksiyasi, muntazam yettiburchak va Gauss — Vansel teoremasi — har bir jumla tahlili bilan',
           summary: 'Kvadratik kengaytma va tenglamaning kvadrat (va istalgan) radikallarda yechiluvchanligi; 4.1-teorema: ratsional koeffitsiyentli kubik tenglama kvadrat radikallarda shunda va faqat shunda yechiladi, qachonki uning ratsional ildizi bo‘lsa; kubni ikkilantirish, burchak triseksiyasi va muntazam yettiburchakni yasash mumkin emasligi; Gauss — Vansel bo‘yicha muntazam n-burchaklar; barcha 6 ta mashqning yechimlari.',
           objectives: [
             '$\\mathscr{P}(\\alpha)$ kengaytma kvadratik ekanini ($\\alpha \\notin P$, $\\alpha^2 \\in P$) tekshirish va tenglama ildizlari uchun kvadratik kengaytmalar minorasini qurish',
