@@ -76,7 +76,7 @@
       no: 'yo‘q',
       noRefl: (x) => '⟨' + x + ', ' + x + '⟩ juft yo‘q',
       noIrr: (x) => '⟨' + x + ', ' + x + '⟩ sirtmoq bor',
-      noAnti: (x, y) => x + ' ≠ ' + y + ' bo‘lgani holda ⟨' + x + ', ' + y + '⟩ va ⟨' + y + ', ' + x + '⟩',
+      noAnti: (x, y) => x + ' ≠ ' + y + ' bo‘lgani holda ⟨' + x + ', ' + y + '⟩ va ⟨' + y + ', ' + x + '⟩ bor',
       noTrans: (x, y, z) => '⟨' + x + ', ' + y + '⟩, ⟨' + y + ', ' + z + '⟩ bor, ammo ⟨' + x + ', ' + z + '⟩ yo‘q',
       noConn: (x, y) => x + ' va ' + y + ' taqqoslanmaydi',
       vNonstrictLin: 'Qat’iy bo‘lmagan chiziqli tartib: tranzitiv, antisimmetrik, refleksiv va bog‘langan.',

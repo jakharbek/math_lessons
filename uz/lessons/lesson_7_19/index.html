@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.19">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.19 Natural sonlarni qo‘shish va ko‘paytirish xossalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi to‘rtinchi bobining «Natural sonlarni qo‘shish va ko‘paytirish xossalari» nomli 2-paragrafi jumlama-jumla: qo‘shish va ko‘paytirish aksiomalari, qo‘shishning assotsiativligi va kommutativligi, qisqartirish qonuni, uch hol haqidagi 2.9-teorema, ayirma, distributivlik, ko‘paytirishning kommutativligi va assotsiativligi, ko‘paytirish uchun qisqartirish qonuni — induksiyaning har bir qadami tahlili va barcha mashqlarning yechimlari bilan.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_19/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">«$2 + 3 = 3 + 2$» va «$(2 + 3) + 4 = 2 + (3 + 4)$» maktabda isbotsiz qabul qilinadi. Bu paragrafda ular <em>isbotlanadi</em> — faqat bir narsani: songa nolni qanday qo‘shish va «keyingi» sonni qanday qo‘shishni aytadigan bir necha aksiomadan. Qolgan hammasi — <span class="term">assotsiativlik</span> (associativity), <span class="term">kommutativlik</span> (commutativity), <span class="term">qisqartirish qonuni</span> (cancellation law), <span class="term">distributivlik</span> (distributivity) — bitta vosita: <span class="term">matematik induksiya</span> (mathematical induction) bilan keltirib chiqariladi.</p>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) to‘rtinchi bobi «Asosiy son sistemalari»ning 2-§ «Natural sonlarni qo‘shish va ko‘paytirish xossalari» paragrafi bo‘yicha boradi, 122–131-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbotning har bir qadami asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, har bir ta’rifga — kontrmisol, har bir mashqqa — to‘liq yechim.</p>
+  <p>Paragraf <a data-lesson="7.18"></a> ni davom ettiradi: u yerda natural sonlar I–VII aksiomali (Peano aksiomalari) $\langle \mathbf{N}, +, \cdot, 0, 1\rangle$ algebra sifatida, induksiya prinsipi esa VII aksioma sifatida kiritilgan. «Algebra», «monoid», «assotsiativ va kommutativ amal», «neytral va regulyar element» so‘zlari uchinchi bobdan kelgan: <a data-lesson="7.12"></a>, <a data-lesson="7.14"></a>, <a data-lesson="7.15"></a>. Isbot sxemalari va kvantorlar — <a data-lesson="7.3"></a> va <a data-lesson="7.5"></a> dan. Keyingi paragraf — <a data-lesson="7.20"></a> — shu darsdagi ayirmaga tayanib, «kichik» munosabatini quradi.</p>
+  <p>Bu darslikdan tashqarida qayerda uchraydi:</p>
+  <ul>
+    <li><strong>dasturlash:</strong> <code>add(m, 0) = m</code>, <code>add(m, n + 1) = add(m, n) + 1</code> rekursiv ta’rifi — so‘zma-so‘z qo‘shish aksiomalari; isbot tillarida (Lean, Coq, Agda) bu paragraf teoremalari — darsliklarning birinchi mashqlari va ular o‘sha induksiyaning o‘zi bilan isbotlanadi;</li>
+    <li><strong>parallel hisoblashlar:</strong> qo‘shishning assotsiativligi va kommutativligi massivni GPUning minglab oqimlarida bo‘laklab, istalgan tartibda yig‘ishga ruxsat beradi — butun sonlar uchun bu shu paragrafning qat’iy teoremasi (suzuvchi nuqtali sonlarda assotsiativlik buziladi);</li>
+    <li><strong>mashinaviy o‘qitish:</strong> qisqartirish qonuni va «nolning bo‘luvchilari yo‘q» (2.4, 2.15, 2.16-teoremalar) — tenglamalar yechimini bir qiymatli qiladigan narsa; modul bo‘yicha arifmetikada (xeshlar, kriptografiya, vaznlarni kvantlash) ular endi bajarilmasligi mumkin.</li>
+  </ul>
+  <div class="env note" data-label="Kulikovning belgilashlari">
+    <p>$\mathbf{N}$ (qalin) — natural sonlar to‘plami, Kulikovda u <strong>noldan boshlanadi</strong>: $\mathbf{N} = \{0, 1, 2, \ldots\}$. 1-§ aksiomalari (119-bet): I — $n + 1 \ne 0$; II — $m + 1 = n + 1$ dan $m = n$ kelib chiqadi; III — $m + 0 = m$; IV — $m + (n + 1) = (m + n) + 1$; V — $m \cdot 0 = 0$; VI — $m \cdot (n + 1) = m \cdot n + m$; VII — induksiya prinsipi. Bu paragraf isbotlaridagi havolalar aynan shu raqamlash bo‘yicha boradi (garchi 122-betdagi ro‘yxatda qo‘shish aksiomalari IV va V raqamlari bilan bosilgan bo‘lsa ham — tahlilga qarang). $\rightarrow$ belgisi — «agar …, u holda» implikatsiyasi, $\vee$ — «yoki», $\exists$ — «mavjud», $\square$ — isbot oxiri. Kitobning ruscha matnida «yo» harfi nuqtalarsiz, «ye» kabi bosiladi: «trex», «vedet», «Provedem».</p>
+  </div>
+</section>
+
+<section id="addition">
+  <h2>Qo‘shish xossalari</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. NATURAL SONLARNI QO‘SHISH VA KO‘PAYTIRISH XOSSALARI</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="122">Natural sonlarni qo‘shish quyidagi shartlarni (aksiomalarni) qanoatlantiradi:</summary>
+      <div class="sent-body">
+        <p>Paragraf eslatma bilan ochiladi: natural sonlar sistemasida qo‘shish «maktabdan ma’lum» emas, balki 1-§ (<a data-lesson="7.18"></a>) aksiomalari bilan berilgan. $+$ haqida biladiganimizning hammasi quyidagi ikki shartdan (hamda bir va induksiya haqidagi umumiy I, II, VII aksiomalardan) keltirib chiqarilishi kerak.</p>
+        <p>«Shartlarni (aksiomalarni)» iborasi ikki xil rolni ta’kidlaydi: berilgan $\langle \mathbf{N}, +, \cdot, 0, 1\rangle$ algebra uchun bular — tekshiriladigan <em>shartlar</em>; natural sonlar nazariyasi uchun — teoremalar keltirib chiqariladigan <em>aksiomalar</em>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="122">IV. $\mathbf{N}$ dan olingan har bir $m$ uchun $m + 0 = m$.</summary>
+      <div class="sent-body">
+        <p>Qo‘shishning birinchi aksiomasi: <strong>nolni qo‘shish — hech narsani o‘zgartirmaslik</strong>. Uchinchi bob tilida: $0$ — $+$ uchun <em>o‘ng</em> neytral element (<a data-lesson="7.12"></a>). $0$ ning chap neytral ham ekani ($0 + m = m$) bu yerda aytilmagan — uni isbotlashga to‘g‘ri keladi (2.3-teoremaning isbotida).</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\mathbf{N}$ dan olingan har bir $m$ uchun» — umumiylik kvantori</summary><div class="bone-body">
+            <p>Belgilarda: $\forall m \in \mathbf{N}\ (m + 0 = m)$. Butun cheksiz to‘plamga bitta tenglik.</p>
+          </div></details>
+          <details class="bone" open><summary>«$m + 0$» — nol o‘ngda</summary><div class="bone-body">
+            <p>Tartib muhim: aksioma $0 + m$ haqida emas, $m + 0$ haqida gapiradi. Kommutativlik isbotlanmaguncha bular turli ifodalar.</p>
+          </div></details>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato: aksioma raqami">
+          <p>1-§ da (119-bet) bu shart <strong>III</strong> raqamiga, keyingisi esa <strong>IV</strong> raqamiga ega; V va VI raqamlari u yerda ko‘paytirish aksiomalariniki, 128-betda ham ko‘paytirish yana «V» va «VI» aksiomalar bilan beriladi. Demak, bu yerda to‘g‘risi «III. $\mathbf{N}$ dan olingan har bir $m$ uchun $m + 0 = m$» va «IV. $\mathbf{N}$ dan olingan istalgan $m$ va $n$ uchun $m + (n + 1) = (m + n) + 1$». Quyidagi isbotlardagi barcha «IV aksiomaga ko‘ra» havolalari $m + (n + 1) = (m + n) + 1$ qoidasiga — 1-§ raqamlashiga tegishli.</p>
+        </div>
+        <div class="env example" data-name="nol aksiomasi">
+          <p><b>(a) Sonlarda.</b> $7 + 0 = 7$, $0 + 0 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Kassachaga nolta tanga solinsa, undagi summa o‘zgarmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Rekursiya bazasi: <code>def add(m, n): return m if n == 0 else add(m, n - 1) + 1</code> — <code>n == 0</code> tarmog‘i aynan shu aksiomadir.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="122">V. $\mathbf{N}$ dan olingan istalgan $m$ va $n$ uchun $m + (n + 1) = (m + n) + 1$.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi aksioma: <strong>«keyingi» sonni qo‘shish — sonning o‘zini va so‘ng yana birni qo‘shish demakdir</strong>. Bu rekursiya qadami: $n + 1$ bilan yig‘indi $n$ bilan yig‘indi orqali ifodalanadi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$n + 1$» — $n$ dan keyingisi</summary><div class="bone-body">
+            <p>Kulikov sistemasida birni qo‘shish «keyingisi funksiyasi» (successor) rolini o‘ynaydi: $n \mapsto n + 1$. I, II aksiomalar bu funksiya $0$ ga tushmasligini va inyektiv ekanini aytadi.</p>
+          </div></details>
+          <details class="bone" open><summary>qavslar — mazmun nimada</summary><div class="bone-body">
+            <p>Chapda avval $n + 1$ hisoblanadi, so‘ng $m$ ga qo‘shiladi; o‘ngda — avval $m + n$, so‘ng $+1$. Bu $a + (b + c) = (a + b) + c$ assotsiativlikning $c = 1$ bo‘lgandagi xususiy holi — Kulikov 1-§ da bu shartni «assotsiativlikning kuchsiz shakli» deb ataydi. To‘la assotsiativlikni 2.1-teorema isbotlaydi.</p>
+          </div></details>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato: aksioma raqami">
+          <p>1-§ raqamlashiga ko‘ra bu <strong>IV</strong> aksioma (oldingi aksioma tahliliga qarang). Quyidagi isbotlarda unga shunday havola qilinadi: «IV aksiomaga ko‘ra».</p>
+        </div>
+        <div class="env example" data-name="rekursiya qadami">
+          <p><b>(a) Sonlarda.</b> $4 + 3 = 4 + (2 + 1) = (4 + 2) + 1$: $3$ ni qo‘shish uchun $4 + 2$ ni bilish yetarli.</p>
+          <p><b>(b) Hayotdan.</b> Uydan $n + 1$ qadam yurish — $n$ qadam yurib, so‘ng yana bitta qadam tashlash bilan bir xil.</p>
+          <p><b>(c) Dasturlashda.</b> <code>else: return add(m, n - 1) + 1</code> tarmog‘i. Har bir chaqiruv ikkinchi argumentni kamaytiradi, shuning uchun rekursiya <code>n == 0</code> da tugaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="122">Bu shartlar istalgan tayinlangan $m$ natural son uchun $m + n$ yig‘indining qiymatini $n$ ning $0, 1, 2, \ldots$ ga teng qiymatlari uchun ketma-ket hisoblash imkonini beradi.</summary>
+      <div class="sent-body">
+        <p>Ikki aksioma birgalikda qanday ishlaydi: tayinlangan $m$ da birinchisi $m + 0$ ni beradi, ikkinchisi $m + 0$ dan $m + 1$ ni, $m + 1$ dan $m + 2$ ni beradi va hokazo. Bu $n \mapsto m + n$ funksiyaning <strong>rekursiv (induktiv) ta’rifi</strong>: $0$ dagi qiymat berilgan, $n + 1$ dagi qiymat $n$ dagi qiymat orqali ifodalangan.</p>
+        <p>Quyidagi 1-rasm aynan shuni qiladi — aksiomaning har bir qo‘llanishiga bittadan qadam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="122">Demak, bu shartlar istalgan $m$ va $n$ natural sonlar uchun $m + n$ yig‘indining qiymatini topishga imkon beradi.</summary>
+      <div class="sent-body">
+        <p>Nega «istalgan … uchun»: $m + n$ yig‘indisi topib bo‘lingan $n$ sonlar to‘plami $0$ ni va har bir $n$ bilan birga $n + 1$ ni ham o‘z ichiga oladi. VII induksiya aksiomasiga ko‘ra bunday to‘plam butun $\mathbf{N}$ bilan ustma-ust tushadi.</p>
+        <div class="env note" data-label="Nozik jihat">
+          <p>IV va V aksiomalar (1-§ bo‘yicha III va IV) qo‘shishni o‘z-o‘zidan <em>aniqlamaydi</em>: Kulikovda $+$ — algebra bilan birga berilgan amal, aksiomalar esa uni tavsiflaydi. Lekin ular uni <em>bir qiymatli</em> aniqlaydi: ikkala aksiomani qanoatlantiradigan ikki amal ustma-ust tushadi ($n$ bo‘yicha induksiya bilan). «Demak» so‘zi aynan shuni ifodalaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123">Masalan, $m = 5$ va $n = 3$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Muallif misoli: $5 + 3$ ni faqat aksiomalardan foydalanib hisoblaymiz — javob $8$ ekani haqidagi «maktab» bilimisiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123">III, IV va V shartlardan foydalanib, quyidagi tengliklar zanjirini yozish mumkin: $$5 + 0 = 5; 5 + 1 = 6; 5 + 2 = 5 + (1 + 1) = (5 + 1) + 1 = 6 + 1 = 7;$$ $5 + 3 = 5 + (2 + 1) = (5 + 2) + 1 = 7 + 1 = 8$; shunday qilib, $5 + 3 = 8$.</summary>
+      <div class="sent-body">
+        <p>Har bir bo‘g‘inni tahlil qilamiz.</p>
+        <ul>
+          <li>$5 + 0 = 5$ — $m + 0 = m$ aksiomasi.</li>
+          <li>$5 + 1 = 6$ — aksioma emas, <em>belgilash</em>: 1-§ da raqamlar $1 + 1 = 2$, $(1 + 1) + 1 = 3$, … sonlarining nomlari sifatida kiritilgan; demak, $6$ — bu ta’rifga ko‘ra $5 + 1$.</li>
+          <li>$5 + 2 = 5 + (1 + 1)$ — chunki $2$ bu $1 + 1$; $= (5 + 1) + 1$ — $m = 5$, $n = 1$ bo‘lgandagi $m + (n + 1) = (m + n) + 1$ aksiomasi; $= 6 + 1 = 7$ — yana belgilashlar.</li>
+          <li>$5 + 3 = 5 + (2 + 1) = (5 + 2) + 1$ — $n = 2$ bo‘lgandagi o‘sha aksioma; $= 7 + 1$ — topib bo‘lingan $5 + 2 = 7$ ga ko‘ra; $= 8$ — belgilash.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«III, IV va V shartlar» hech bir raqamlashga mos kelmaydi: 1-§ bo‘yicha zanjirda III ($m + 0 = m$) va IV ($m + (n + 1) = (m + n) + 1$) aksiomalar hamda 1-§ dagi o‘nlik belgilashlar ishlatilgan, 122-betdagi ro‘yxat bo‘yicha esa — «IV va V». 1-§ ning V aksiomasi ($m \cdot 0 = 0$) bu yerda kerak emas.</p>
+        </div>
+        <p>Muhimi, har bir keyingi bo‘g‘in <em>oldingisidan</em> foydalanadi ($5 + 2 = 7$ tengligi $5 + 3$ uchun kerak). Yuqoridagi jumlada aytilgan «ketma-ket» shudir.</p>
+      </div>
+    </details>
+
+    <div data-widget="peano-calc" data-config='{"fig": 1, "op": "add", "m": 5, "n": 3}'>
+      <p class="figcaption">Aksiomalar bo‘yicha $m + n$ yig‘indi. «Qadam» bitta aksiomani qo‘llaydi: avval $m + 0 = m$ (1-§ bo‘yicha III), so‘ng $m + (k + 1) = (m + k) + 1$ (1-§ bo‘yicha IV) — nuqtalar qatoriga bitta ko‘k nuqta qo‘shiladi. «Hammasi birdan» butun zanjirni ko‘rsatadi, «Boshidan» — qaytadan boshlaydi. $m = 5$, $n = 3$ bo‘lganda Kulikov misolidagi zanjir hosil bo‘ladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teorema">2.1-TEOREMA. <em>Natural sonlarni qo‘shish assotsiativ, ya’ni istalgan natural $a$, $b$, $c$ uchun</em> $$\text{(1)}\quad a + (b + c) = (a + b) + c.$$</summary>
+      <div class="sent-body">
+        <p>Paragrafning birinchi haqiqiy teoremasi: <strong>uch son yig‘indisida qavslarni istalgancha qo‘yish mumkin</strong>.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«assotsiativ» — uchinchi bobdagi ta’rif</summary><div class="bone-body">
+            <p>$\top$ amal, agar istalgan $a, b, c$ uchun $a \mathbin{\top} (b \mathbin{\top} c) = (a \mathbin{\top} b) \mathbin{\top} c$ bo‘lsa, assotsiativ (<a data-lesson="7.12"></a>). (1) formula — $\top = +$ uchun shu ta’rifning o‘zi.</p>
+          </div></details>
+          <details class="bone" open><summary>«istalgan natural $a$, $b$, $c$ uchun» — uch kvantor</summary><div class="bone-body">
+            <p>$\forall a\,\forall b\,\forall c\ (a + (b + c) = (a + b) + c)$. Isbot faqat bitta $c$ o‘zgaruvchi bo‘yicha induksiya bilan boradi, $a$, $b$ esa «muzlatib qo‘yiladi».</p>
+          </div></details>
+          <details class="bone" open><summary>IV aksiomadan nimasi bilan farq qiladi</summary><div class="bone-body">
+            <p>Aksioma — bu faqat $c = 1$ bo‘lgandagi (1). Teorema uni barcha $c$ ga yoyadi: induksiya xususiy holni «ko‘paytiradi».</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="qo‘shishning assotsiativligi">
+          <p><b>(a) Sonlarda.</b> $2 + (3 + 4) = 2 + 7 = 9$ va $(2 + 3) + 4 = 5 + 4 = 9$.</p>
+          <p><b>(b) Hayotdan.</b> Yanvar va fevral xarajatlarini qo‘shib, so‘ng martnikini qo‘shish — yanvarga fevral va mart yig‘indisini qo‘shish bilan bir xil.</p>
+          <p><b>(c) Dasturlashda va MLda.</b> Mini-to‘plamchalar (mini-batch) bo‘yicha gradiyentlar yig‘indisi: <code>reduce(add, chunks)</code> ni ko‘p oqimlarda daraxt ko‘rinishida hisoblash mumkin, chunki qavslar muhim emas. Butun sonlar uchun buni 2.1-teorema kafolatlaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol: assotsiativlik yo‘q joy">
+          <p>Suzuvchi nuqtali sonlarni qo‘shish: <code>double</code> tipida <code>(0.1 + 0.2) + 0.3</code> natijasi <code>0.6000000000000001</code>, <code>0.1 + (0.2 + 0.3)</code> niki esa — <code>0.6</code>; yanada ko‘rgazmaliroq: $(10^{16} + 1) + 1 = 10^{16}$ (har bir birlik yaxlitlashda yo‘qoladi), holbuki $10^{16} + (1 + 1) = 10^{16} + 2$. Natural sonlarni ayirish ham assotsiativ emas: $(5 - 3) - 1 = 1$, lekin $5 - (3 - 1) = 3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti"><span class="sp">Isbot</span>. Ixtiyoriy $a$ va $b$ natural sonlarni tayinlaymiz.</summary>
+      <div class="sent-body">
+        <p>«Tayinlash» usuli: $a$ va $b$ — istalgan, lekin bundan keyin o‘zgarmaydi. Induksiya faqat $c$ bo‘yicha boradi. Oxirida (isbotning so‘nggi jumlasida) $a$, $b$ ixtiyoriy bo‘lganini eslaymiz va barcha uchliklar uchun tasdiqni olamiz — bu mantiqdagi umumlashtirish qoidasi (<a data-lesson="7.5"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">U holda (1) formula bitta $c$ erkin o‘zgaruvchili predikatni aniqlaydi, uni $A(c)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Tayinlangan $a$, $b$ da $a + (b + c) = (a + b) + c$ tenglik $c$ ga bog‘liq predikatga aylanadi (<a data-lesson="7.4"></a>): u $c$ ning ba’zi qiymatlarida rost, boshqalarida yolg‘on bo‘lishi mumkin. Masalan, $a = 2$, $b = 3$ bo‘lganda: $A(c)$ — «$2 + (3 + c) = 5 + c$». Maqsad — $\forall c\, A(c)$ ni isbotlash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Isbot $c$ natural o‘zgaruvchi bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Induksiya prinsipi bo‘yicha reja (1-§, <a data-lesson="7.18"></a>): (1) <strong>bazis</strong> — $A(0)$ ni isbotlash; (2) <strong>qadam</strong> — istalgan $n$ uchun $A(n)$ dan $A(n + 1)$ kelib chiqishini isbotlash. U holda $\{c : A(c)\}$ to‘plam $0$ ni o‘z ichiga oladi, $+1$ ga nisbatan yopiq va VII aksiomaga ko‘ra $\mathbf{N}$ ga teng.</p>
+        <p>Nega induksiya aynan $c$ bo‘yicha: qo‘shish aksiomalari ikkinchi qo‘shiluvchini ($m + (n + 1)$) «ochadi», (1) da esa $c$ o‘zgaruvchi ikkala qismda ham ikkinchi qo‘shiluvchi bo‘lib turibdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Induksiya bazisi: $A(0)$ rost, chunki $a + (b + 0) = (a + b) + 0$ tenglik to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bu tenglikni nol aksiomasi bilan ikki marta tekshiramiz: chapda $b + 0 = b$, demak, $a + (b + 0) = a + b$; o‘ngda $(a + b) + 0 = a + b$ ($m = a + b$ bo‘lgandagi o‘sha aksioma). Ikkala qism ham $a + b$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Induksiya qadami. Biror natural $n$ uchun $A(n)$ rost, ya’ni quyidagi formula to‘g‘ri deb faraz qilamiz: $$a + (b + n) = (a + b) + n,$$ va u holda $A(n + 1)$ rost, ya’ni quyidagi formula to‘g‘ri ekanini isbotlaymiz: $$a + (b + (n + 1)) = (a + b) + (n + 1).$$</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami — $A(n) \rightarrow A(n + 1)$ implikatsiya. U odatdagi yo‘l bilan isbotlanadi: $A(n)$ rost deb hisoblanadi (<span class="term">induktiv faraz</span>, inductive hypothesis) va $A(n + 1)$ keltirib chiqariladi. Ikkala formula ham — shunchaki $c = n$ va $c = n + 1$ bo‘lgandagi (1).</p>
+        <div class="env warn" data-label="Adashtirmang">
+          <p>Biz isbotlanayotgan narsaning o‘zini faraz <em>qilmayapmiz</em>: $A(n)$ — bitta, allaqachon «o‘tilgan» $n$ uchun, xulosa esa — keyingi son haqida. $\forall c\, A(c)$ ni faraz qilganimizda edi, mantiqiy aylana bo‘lardi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Haqiqatan ham, $$\begin{aligned} a + (b + (n + 1)) &amp;= a + ((b + n) + 1) &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= (a + (b + n)) + 1 &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= ((a + b) + n) + 1 &amp;&amp; \text{(induktiv farazga ko‘ra)};\\ &amp;= (a + b) + (n + 1) &amp;&amp; \text{(IV aksiomaga ko‘ra)}. \end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Har bir satr — $m + (k + 1) = (m + k) + 1$ qoidasining (1-§ bo‘yicha IV aksioma) yoki farazning bir marta qo‘llanishi.</p>
+        <ol>
+          <li>Qavs ichida: $b + (n + 1) = (b + n) + 1$ — $m = b$, $k = n$ bo‘lgandagi aksioma.</li>
+          <li>$a + ((b + n) + 1) = (a + (b + n)) + 1$ — $m = a$, $k = b + n$ bo‘lgandagi o‘sha aksioma: «bir qavsdan tashqariga chiqariladi».</li>
+          <li>$a + (b + n)$ ni $(a + b) + n$ ga almashtiramiz — bu $A(n)$.</li>
+          <li>$((a + b) + n) + 1 = (a + b) + (n + 1)$ — $m = a + b$, $k = n$ bo‘lganda o‘ngdan chapga o‘qilgan aksioma.</li>
+        </ol>
+        <p>$A(n + 1)$ ni oldik. Qadam isbotlandi.</p>
+        <div class="env note" data-label="Aksioma raqami">
+          <p>«IV aksiomaga ko‘ra» havolalari 1-§ raqamlashi bo‘yicha to‘g‘ri ($m + (n + 1) = (m + n) + 1$); 122-betdagi ro‘yxat bo‘yicha bu «V aksioma» bo‘lar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(c)$ predikat istalgan natural $c$ uchun rost.</summary>
+      <div class="sent-body">
+        <p>Bazis va qadam isbotlandi — VII aksiomaga ko‘ra $A(c)$ barcha $c$ da to‘g‘ri. E’tibor bering: bu hozircha <em>tayinlangan</em> $a$, $b$ uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.1-teoremaning isboti">Isbotda ixtiyoriy $a$ va $b$ tayinlangani sababli (1) formula istalgan natural $a$ va $b$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>Umumlashtirish: $a$ va $b$ haqida natural ekanidan boshqa hech narsa ishlatilmadi, demak, mulohaza istalganlari uchun yaraydi. Yakun: $\forall a\,\forall b\,\forall c\ (a + (b + c) = (a + b) + c)$. $\square$ belgisi — isbot oxiri.</p>
+        <p>Amaliy natija: $a + b + c$ yig‘indida qavslarni yozmasa ham bo‘ladi. To‘rt va undan ortiq qo‘shiluvchi uchun ham bu to‘g‘ri (umumiy assotsiativlik qonuni, qarang: <a data-lesson="7.12"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="Ta’rif (natural sonlarning additiv monoidi)">TA’RIF. $\langle \mathbf{N}, +, 0\rangle$ algebra <em>natural sonlarning additiv monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Qo‘shish haqida allaqachon biladiganimizga berilgan nom: amal assotsiativ (2.1-teorema) va $0$ neytral element bor.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\langle \mathbf{N}, +, 0\rangle$ algebra»</summary><div class="bone-body">
+            <p>$+$ binar amalga va «$0$ ni ajratish» nol o‘rinli amaliga ega $\mathbf{N}$ to‘plam — $(2, 0)$ tipli algebra (<a data-lesson="7.14"></a>).</p>
+          </div></details>
+          <details class="bone" open><summary>«monoidi»</summary><div class="bone-body">
+            <p>Monoid — assotsiativ amalga va neytral elementga ega to‘plam. Assotsiativlik — 2.1-teorema. $0$ ning neytralligi: o‘ngdan — $m + 0 = m$ aksiomasi, chapdan — $0 + m = m$ esa 2.3-teoremada isbotlanadi; qat’iy aytganda, to‘la neytrallik faqat o‘sha yerda o‘rnatiladi.</p>
+          </div></details>
+          <details class="bone" open><summary>«additiv»</summary><div class="bone-body">
+            <p>Amal qo‘shish ko‘rinishida yozilgan (uchinchi bob 1-§ dagi additiv yozuv shakli). Quyida «multiplikativ» monoid $\langle \mathbf{N}, \cdot, 1\rangle$ ham bo‘ladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="monoidlar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{N}, +, 0\rangle$; yana $\langle \mathbf{N}, \max, 0\rangle$ — $\max$ assotsiativ, $\max(0, a) = a$.</p>
+          <p><b>(b) Hayotdan.</b> Yo‘l bo‘laklarini ulash: «hech qayerga» yo‘li — neytral element.</p>
+          <p><b>(c) Dasturlashda.</b> Konkatenatsiya va bo‘sh <code>""</code> satrga ega satrlar — monoid; boshlang‘ich qiymatli <code>reduce</code> funksiyasiga aynan shu kerak.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N} \setminus \{0\}, +\rangle$ (nolsiz) — assotsiativ, lekin neytral elementi yo‘q: monoid emas. $\langle \mathbf{Z}, -, 0\rangle$ da $0$ faqat o‘ng neytral va ayirish assotsiativ emas.</p>
+        </div>
+        <p>$\langle \mathbf{N}, +, 0\rangle$ gruppa emas: $1$ ning $\mathbf{N}$ da qarama-qarshisi yo‘q (I aksioma va kommutativlikka ko‘ra $1 + x = 0$ mumkin emas). Buni butun sonlarga o‘tish tuzatadi (<a data-lesson="7.21"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.2-lemma">2.2-LEMMA. <em>Istalgan natural $a$</em> va <em>$b$ uchun</em> $$\text{(1)}\quad (a + 1) + b = a + (b + 1).$$</summary>
+      <div class="sent-body">
+        <p>Kommutativlik uchun yordamchi tasdiq: <strong>birni bir qo‘shiluvchidan ikkinchisiga o‘tkazish mumkin</strong>.</p>
+        <div class="bones">
+          <details class="bone" open><summary>IV aksiomadan nimasi bilan farq qiladi</summary><div class="bone-body">
+            <p>Aksioma: $a + (b + 1) = (a + b) + 1$ — bir ikkinchi qo‘shiluvchidan «chiqadi». Lemma: bir <em>birinchi</em> qo‘shiluvchidan ikkinchisiga o‘tadi. Birinchi qo‘shiluvchi haqida aksiomalar hech narsa demaydi — shuning uchun induksiya kerak.</p>
+          </div></details>
+          <details class="bone" open><summary>nima uchun kerak</summary><div class="bone-body">
+            <p>U 2.3-teoremada ikki marta ishlatiladi: $(n + 1) + 0 = n + (0 + 1)$ va $n + (a + 1) = (n + 1) + a$.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="birni o‘tkazish">
+          <p><b>(a) Sonlarda.</b> $(4 + 1) + 2 = 7 = 4 + (2 + 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki taxlam kitob, birida $a + 1$ ta, ikkinchisida $b$ ta: bitta kitob ikkinchi taxlamga olib qo‘yilsa, umumiy son o‘zgarmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Siklni optimallashtirish: <code>add(succ(a), b) == add(a, succ(b))</code> — Coq’da bu standart kutubxonadagi <code>plus_n_Sm</code>/<code>plus_Sn_m</code> lemmasi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol: kommutativ amalsiz ishlamaydi">
+          <p>Satrlarni ulashda «belgini o‘tkazish» to‘g‘ri emas: $(\texttt{ab}\,\texttt{x})\,\texttt{c} = \texttt{abxc}$, lekin $\texttt{ab}\,(\texttt{c}\,\texttt{x}) = \texttt{abcx}$. Lemma — istalgan monoidning emas, natural sonlarning o‘ziga xos xossasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.2-lemmaning isboti"><span class="sp">Isbot</span>. Isbotni $b$ bo‘yicha induksiya bilan o‘tkazamiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya $b$ bo‘yicha — aksiomalar «ocha oladigan» ikkinchi qo‘shiluvchi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="123" data-role="2.2-lemmaning isboti">Ixtiyoriy $a$ natural sonni tayinlaymiz.</summary>
+      <div class="sent-body">
+        <p>2.1-teoremadagi kabi: $a$ tayinlangan, o‘zgaruvchi bo‘lib faqat $b$ qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">(1) formula aniqlaydigan predikatni $B(b)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$B(b)$: tayinlangan $a$ da «$(a + 1) + b = a + (b + 1)$». $B$ harfi 2.1-teoremadagi $A(c)$ bilan adashtirmaslik uchun tanlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Bu lemmada va bundan keyin shunga o‘xshash hollarda $B(b)$ tegishli formulaning belgisi ham bo‘ladi deb kelishib olamiz.</summary>
+      <div class="sent-body">
+        <p>Til haqidagi kelishuv: qat’iy aytganda, predikat (R/Y qiymatli funksiya) va formula (yozuv) — turli narsalar (<a data-lesson="7.6"></a>). Bundan keyin Kulikov o‘ziga «$n$ da $B$ predikat rost» o‘rniga «$B(n)$ formula to‘g‘ri» deb yozishga ruxsat beradi. Bu ma’noga ta’sir qilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Quyidagi formula to‘g‘ri ekanini ko‘rish oson: $$B(0)\colon\ (a + 1) + 0 = a + (0 + 1).$$</summary>
+      <div class="sent-body">
+        <p>«Ko‘rish oson» — tekshiramiz: chapda $(a + 1) + 0 = a + 1$ (nol aksiomasi). O‘ngda $a + (0 + 1) = (a + 0) + 1 = a + 1$ ($n = 0$ bo‘lgandagi IV aksioma, so‘ng nol aksiomasi). Ikkala qism ham $a + 1$ ga teng.</p>
+        <p>Qisqaroq yo‘l bormi: $0 + 1 = 1$? Bu aksioma emas (nol chapda!), shuning uchun yuqoridagidek IV aksioma orqali borish halolroq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Biror $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$B(n)\colon\ (a + 1) + n = a + (n + 1),$$ va $B(n + 1)$ formula to‘g‘ri ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz $B(n)$ va maqsad $B(n + 1)$: $(a + 1) + (n + 1) = a + ((n + 1) + 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Haqiqatan ham, $$\begin{aligned} (a + 1) + (n + 1) &amp;= ((a + 1) + n) + 1 &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= (a + (n + 1)) + 1 &amp;&amp; \text{(induktiv farazga ko‘ra)};\\ &amp;= a + ((n + 1) + 1) &amp;&amp; \text{(IV aksiomaga ko‘ra)}. \end{aligned}$$</summary>
+      <div class="sent-body">
+        <ol>
+          <li>$(a + 1) + (n + 1) = ((a + 1) + n) + 1$ — $m = a + 1$, $k = n$ bo‘lgandagi $m + (k + 1) = (m + k) + 1$ aksiomasi.</li>
+          <li>$(a + 1) + n$ ni $B(n)$ ga ko‘ra $a + (n + 1)$ ga almashtiramiz.</li>
+          <li>$(a + (n + 1)) + 1 = a + ((n + 1) + 1)$ — $m = a$, $k = n + 1$ bo‘lganda o‘ngdan chapga o‘qilgan o‘sha aksioma.</li>
+        </ol>
+        <p>Bu $B(n + 1)$ ning o‘zi. IV aksioma — 1-§ raqamlashi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Induksiya prinsipiga ko‘ra $B(b)$ formula istalgan natural $b$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$B(0)$ bazis va $B(n) \rightarrow B(n + 1)$ qadam bor — VII aksiomaga ko‘ra $B(b)$ barcha $b$ uchun to‘g‘ri (tayinlangan $a$ da).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.2-lemmaning isboti">Isbotda $a$ ning ixtiyoriy qiymati tayinlangani uchun (1) formula istalgan natural $a$ va $b$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>2.1-teorema oxiridagi kabi $a$ bo‘yicha umumlashtirish. Lemma isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teorema">2.3-TEOREMA. <em>Natural sonlarni qo‘shish kommutativ, ya’ni istalgan natural $a$, $b$ uchun</em> $$\text{(1)}\quad a + b = b + a.$$</summary>
+      <div class="sent-body">
+        <p><strong>Qo‘shiluvchilar o‘rni almashsa, yig‘indi o‘zgarmaydi</strong> — endi teorema sifatida.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«kommutativ» — ta’rif</summary><div class="bone-body">
+            <p>$\top$ amal, agar istalgan $a$, $b$ uchun $a \mathbin{\top} b = b \mathbin{\top} a$ bo‘lsa, kommutativ (<a data-lesson="7.12"></a>).</p>
+          </div></details>
+          <details class="bone" open><summary>nega bu ravshan emas</summary><div class="bone-body">
+            <p>Aksiomalar simmetrik emas: ular faqat ikkinchi qo‘shiluvchini «ochadi». Ulardan hatto $0 + a = a$ ham darhol ko‘rinmaydi — shuning uchun isbot ikki bosqichli: avval $a + 0 = 0 + a$ ($a$ bo‘yicha induksiya), keyin umumiy hol ($b$ bo‘yicha induksiya).</p>
+          </div></details>
+          <details class="bone" open><summary>2.1-teorema bilan birga nima beradi</summary><div class="bone-body">
+            <p>Assotsiativlik + kommutativlik = istalgan chekli majmuaning yig‘indisini istalgan tartibda va qavslarning istalgan joylashuvida hisoblash mumkin (7-mashq — to‘rt qo‘shiluvchi uchun).</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="qo‘shishning kommutativligi">
+          <p><b>(a) Sonlarda.</b> $3 + 5 = 8 = 5 + 3$; $0 + 7 = 7 + 0 = 7$.</p>
+          <p><b>(b) Hayotdan.</b> Xaridlarni savatga qaysi tartibda solish muhim emas — umumiy summa bitta.</p>
+          <p><b>(c) Dasturlashda va MLda.</b> Turli mashinalardan ixtiyoriy tartibda keladigan gradiyentlarni kelishiga qarab qo‘shaverish mumkin (asinxron all-reduce) — butun hisoblagichlar uchun natija doim bir xil.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Kommutativ emas: ayirish ($5 - 3 \ne 3 - 5$), satrlarni ulash ($\texttt{ab} + \texttt{c} \ne \texttt{c} + \texttt{ab}$), to‘plamlar nazariyasidagi tartib sonlarni «qo‘shish» ($1 + \omega = \omega \ne \omega + 1$) — oxirgisi kommutativlik aynan natural sonlar aksiomalariga tayanishini ko‘rsatadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti"><span class="sp">Isbot</span> $b$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Tashqi induksiya — $b$ bo‘yicha (tayinlangan $a$ da, bu keyinroq aytiladi). Lekin bazisning o‘zi ham alohida, ichki induksiyani talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti">Avval quyidagi formula to‘g‘ri ekanini isbotlaymiz: $$A(0)\colon\ a + 0 = 0 + a.$$</summary>
+      <div class="sent-body">
+        <p>Tashqi induksiya bazisi: $b = 0$ bo‘lgandagi (1). Chap qism aksiomaga ko‘ra $a$ ga teng, shuning uchun mohiyatan $0 + a = a$ ni — nol chapdan ham neytral ekanini isbotlash kerak. Bu tasdiq endi <em>barcha</em> $a$ haqida, shuning uchun uning o‘zi induksiyani talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti">$a$ bo‘yicha induksiya o‘tkazamiz.</summary>
+      <div class="sent-body">
+        <p>Ichki induksiya: o‘zgaruvchi endi $a$. $a + 0 = 0 + a$ formulani $a$ ga bog‘liq predikat deb qaraymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti">Ravshanki, formula $a = 0$ bo‘lganda to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$a = 0$ bo‘lganda formula — $0 + 0 = 0 + 0$, ya’ni ayniyat. Ichki induksiyaning bazisi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobning ruscha matnida «Ochevidno» («Ravshanki») so‘zidan keyin nuqta bosilgan, davomida «formula» kichik harf bilan yozilgan; vergul bo‘lishi kerak: «Ravshanki, formula $a = 0$ bo‘lganda to‘g‘ri». Bu kirish so‘z quyida, 2.6-teoremaning isbotida ham vergul bilan turibdi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «verna» («to‘g‘ri») so‘zida birinchi harf to‘liq bosilmagan va «ye» harfiga o‘xshaydi; bu yerda to‘g‘ri harf — «v», tarjimaga bu ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti">So‘ngra, agar biror $n$ natural son uchun quyidagi tenglik bajarilsa: $$n + 0 = 0 + n,$$ u holda $$\begin{aligned} (n + 1) + 0 &amp;= n + (0 + 1) &amp;&amp; \text{(2.2-lemmaga ko‘ra)};\\ &amp;= (n + 0) + 1 &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= (0 + n) + 1 &amp;&amp; \text{(induktiv farazga ko‘ra)};\\ &amp;= 0 + (n + 1) &amp;&amp; \text{(IV aksiomaga ko‘ra)}. \end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Ichki induksiya qadami: $n + 0 = 0 + n$ dan $(n + 1) + 0 = 0 + (n + 1)$ ni keltirib chiqarish.</p>
+        <ol>
+          <li>$(n + 1) + 0 = n + (0 + 1)$ — $a = n$, $b = 0$ bo‘lgandagi 2.2-lemma: bir birinchi qo‘shiluvchidan ikkinchisiga o‘tadi.</li>
+          <li>$n + (0 + 1) = (n + 0) + 1$ — $m = n$, $k = 0$ bo‘lgandagi $m + (k + 1) = (m + k) + 1$ aksiomasi.</li>
+          <li>$n + 0$ ni $0 + n$ ga almashtiramiz — induktiv faraz.</li>
+          <li>$(0 + n) + 1 = 0 + (n + 1)$ — $m = 0$, $k = n$ bo‘lganda o‘ngdan chapga o‘qilgan o‘sha aksioma.</li>
+        </ol>
+        <p>$(n + 1) + 0 = 0 + (n + 1)$ ni oldik. IV aksioma — 1-§ raqamlashi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="124" data-role="2.3-teoremaning isboti">Demak, induksiya prinsipiga ko‘ra $A(0)$ formula istalgan $a$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Ichki induksiya tugadi: barcha $a$ da $a + 0 = 0 + a$, ya’ni $0 + a = a$ — <strong>nol ikkala tomondan neytral</strong>. Endi $\langle \mathbf{N}, +, 0\rangle$ — to‘la ma’nodagi monoid. Bu tashqi induksiyaning bazisi hamdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.3-teoremaning isboti">Ixtiyoriy $a$ ni tayinlaymiz.</summary>
+      <div class="sent-body">
+        <p>$b$ bo‘yicha tashqi induksiyaga qaytamiz; endi $a$ tayinlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.3-teoremaning isboti">(1) formula aniqlaydigan predikatni $A(b)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$A(b)$: «$a + b = b + a$». Uning $A(0)$ xususiy holi hozirgina isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.3-teoremaning isboti">Biror $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ a + n = n + a;$$ u holda $$\begin{aligned} a + (n + 1) &amp;= (a + n) + 1 &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= (n + a) + 1 &amp;&amp; \text{(induktiv farazga ko‘ra)};\\ &amp;= n + (a + 1) &amp;&amp; \text{(IV aksiomaga ko‘ra)};\\ &amp;= (n + 1) + a &amp;&amp; \text{(2.2-lemmaga ko‘ra)}, \end{aligned}$$ ya’ni $A(n + 1)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <ol>
+          <li>$a + (n + 1) = (a + n) + 1$ — $m = a$, $k = n$ bo‘lgandagi aksioma.</li>
+          <li>$a + n = n + a$ — $A(n)$ induktiv farazi.</li>
+          <li>$(n + a) + 1 = n + (a + 1)$ — $m = n$, $k = a$ bo‘lganda o‘ngdan chapga o‘qilgan aksioma.</li>
+          <li>$n + (a + 1) = (n + 1) + a$ — «$a$» $= n$, «$b$» $= a$ bo‘lganda o‘ngdan chapga o‘qilgan 2.2-lemma.</li>
+        </ol>
+        <p>Yakun: $a + (n + 1) = (n + 1) + a$, bu $A(n + 1)$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Hisoblashning oxirgi satridagi «$=(n + 1) + a$» da chap qavs to‘liq bosilmagan, keyingi satrdagi «$A(n + 1)$» da esa $A$ harfi «4» raqamiga o‘xshaydi; iqtibosda nazarda tutilgani berilgan: $(n + 1) + a$ va $A(n + 1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.3-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(b)$ formula istalgan $b$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bazis (ichki induksiya) va qadam bor — VII aksiomaga ko‘ra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.3-teoremaning isboti">$a$ ning ixtiyoriy qiymati tayinlangani sababli (1) formula istalgan natural $a$ va $b$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$ bo‘yicha umumlashtirish. Kommutativlik isbotlandi. Tuzilishini qayd etamiz: <em>induksiya bazisi ichidagi induksiya</em> — ikki o‘zgaruvchili tasdiqlar uchun tez-tez qo‘llanadigan usul.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teorema">2.4-TEOREMA (QO‘SHISH UCHUN QISQARTIRISH QONUNI). <em>Istalgan natural $a$, $b$, $c$ uchun</em> $$\text{(1)}\quad \textit{agar } a + c = b + c, \text{ u holda } a = b.$$</summary>
+      <div class="sent-body">
+        <p><strong>Bir xil qo‘shiluvchini «qisqartirish» mumkin</strong>: yig‘indilar teng va ikkinchi qo‘shiluvchilar bir xil bo‘lsa, birinchilari ham teng.</p>
+        <div class="bones">
+          <details class="bone" open><summary>uchinchi bob tilida</summary><div class="bone-body">
+            <p>Har bir $c$ element qo‘shishga nisbatan <em>regulyar</em> (<a data-lesson="7.12"></a>): $a + c = b + c$ dan $a = b$ kelib chiqadi; kommutativlik hisobga olinsa — $c + a = c + b$ dan ham.</p>
+          </div></details>
+          <details class="bone" open><summary>nega «$c$ ni ayiramiz» emas</summary><div class="bone-body">
+            <p>$\mathbf{N}$ da hozircha ayirish yo‘q (ayirma quyida ta’riflanadi va har doim ham mavjud emas). Qisqartirish qonuni ayirish o‘rnini bosadi va aynan ayirmaning yagonaligini isbotlash uchun kerak bo‘ladi.</p>
+          </div></details>
+          <details class="bone" open><summary>qayerdan kelib chiqadi</summary><div class="bone-body">
+            <p>II aksiomadan ($m + 1 = n + 1 \Rightarrow m = n$) — bu $c = 1$ uchun qisqartirish qonuni. $c$ bo‘yicha induksiya uni barcha $c$ ga yoyadi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="qisqartirish qonuni">
+          <p><b>(a) Sonlarda.</b> Agar $x + 4 = 9 + 4$ bo‘lsa, $x = 9$.</p>
+          <p><b>(b) Hayotdan.</b> Vazni bir xil ikki posilkaning har biriga bir xil yuk qo‘shildi — vaznlar tengligicha qoldi; va aksincha: bir xil yuk qo‘shilgandan keyin vaznlar teng bo‘lsa, avval ham teng bo‘lgan.</p>
+          <p><b>(c) Dasturlashda.</b> Surilgan hisoblagichlarni taqqoslash: <code>a + k == b + k</code> ni <code>a == b</code> ga almashtirish mumkin — cheklanmagan butun sonlar uchun (Pythonda) bu to‘g‘ri, «to‘yinuvchi» <code>min(a + k, MAX)</code> qo‘shishli xesh-jadval esa bunday qisqartirishga endi yo‘l qo‘ymaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\{0, \ldots, 10\}$ dagi «to‘yinuvchi» $a \oplus c = \min(a + c, 10)$ arifmetikada: $3 \oplus 9 = 10 = 5 \oplus 9$, holbuki $3 \ne 5$. $\max$ uchun: $\max(1, 7) = \max(2, 7)$, lekin $1 \ne 2$ — qisqartirish qonuni buzilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti"><span class="sp">Isbot</span> ($c$ bo‘yicha induksiya bilan olib boriladi; bunda $a$ va $b$ ning ixtiyoriy qiymatlari tayinlanadi).</summary>
+      <div class="sent-body">
+        <p>Reja: $a$, $b$ tayinlangan, induksiya $c$ bo‘yicha — qisqartirilayotgan qo‘shiluvchining o‘zi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">Quyidagi formulani qaraymiz: $$A(c)\colon\ (a + c = b + c) \rightarrow (a = b).$$</summary>
+      <div class="sent-body">
+        <p>Induksiya predikati — implikatsiya. Bu muhim: induksiya qadamida $A(n)$ faraz ham tenglik emas, implikatsiya bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">$a + 0 = a$ va $b + 0 = b$ bo‘lgani uchun quyidagi to‘g‘ri: $$(a + 0 = b + 0) \rightarrow (a = b),$$ ya’ni $A(0)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bazis: nol aksiomasiga ko‘ra implikatsiyaning $a + 0 = b + 0$ asosi — $a = b$ bilan bir xil mulohaza. «$P \rightarrow P$» implikatsiya doim rost.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">Biror $n$ natural son uchun faraz qilamiz: $$A(n)\colon\ (a + n = b + n) \rightarrow (a = b),$$ va u holda $A(n + 1)$ formula to‘g‘ri ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz: $n$ ga qisqartirish qonuniy. Maqsad: $n + 1$ ga qisqartirish qonuniy.</p>
+        <div class="env note" data-label="Kitobda so‘z tushib qolgan">
+          <p>«Biror $n$ natural son uchun» so‘zlaridan keyin ma’no bo‘yicha «formula to‘g‘ri» so‘zlari tushib qolgan (qo‘shni isbotlarda ular bor); bu ma’noga ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">IV aksiomaga ko‘ra, $$\text{(2)}\quad a + (n + 1) = (a + n) + 1, \quad b + (n + 1) = (b + n) + 1.$$</summary>
+      <div class="sent-body">
+        <p>$A(n + 1)$ implikatsiyaning asosidagi ikkala yig‘indini «$+1$» tashqarida turadigan qilib qayta yozamiz. IV aksioma — 1-§ bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">So‘ngra, II aksiomaga ko‘ra, $$\text{(3)}\quad ((a + n) + 1 = (b + n) + 1) \rightarrow (a + n = b + n).$$</summary>
+      <div class="sent-body">
+        <p>$m = a + n$, $n := b + n$ bo‘lgandagi II aksioma: «birga qisqartirish». Birni qo‘shishning inyektivligi aynan shu yerda ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="125" data-role="2.4-teoremaning isboti">$A(n)$ va (3) to‘g‘ri formulalar ekanidan quyidagi formula to‘g‘ri ekani kelib chiqadi: $$\text{(4)}\quad ((a + n) + 1 = (b + n) + 1) \rightarrow (a = b).$$</summary>
+      <div class="sent-body">
+        <p>Implikatsiyalar zanjiri (sillogizm qonuni, <a data-lesson="7.3"></a>): $P \rightarrow Q$ (bu (3)) va $Q \rightarrow R$ (bu $A(n)$) dan $P \rightarrow R$ (bu (4)) kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.4-teoremaning isboti">(2) va (4) ga asoslanib, quyidagi formula to‘g‘ri degan xulosaga kelamiz: $$A(n + 1)\colon\ (a + (n + 1) = b + (n + 1)) \rightarrow (a = b).$$</summary>
+      <div class="sent-body">
+        <p>(2) ga ko‘ra «$a + (n + 1) = b + (n + 1)$» asosi — «$(a + n) + 1 = (b + n) + 1$» bilan ayni bir tenglik. (4) ga qo‘yib, $A(n + 1)$ ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.4-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(c)$ formula istalgan natural $c$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>VII aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.4-teoremaning isboti">$a$ va $b$ ixtiyoriy tayinlangani uchun (1) tasdiq istalgan natural $a$, $b$, $c$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$, $b$ bo‘yicha umumlashtirish. Qisqartirish qonuni isbotlandi. Kommutativlik hisobga olinsa, chapdan ham qisqartirish mumkin: $c + a = c + b \Rightarrow a = b$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.5-natija">2.5-NATIJA. <em>Istalgan natural $a$ va $b$ uchun, agar $b \ne 0$ bo‘lsa, u holda $a \ne a + b$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Noldan farqli sonni qo‘shish sonni o‘zgartiradi.</strong> Kitob isbotni keltirmaydi — to‘ldiramiz.</p>
+        <div class="env note" data-label="Isbot (kitobda keltirilmagan)">
+          <p>$a = a + b$ bo‘lsin. $a = a + 0$ (nol aksiomasi) bo‘lgani uchun $0 + a = a + 0 = a + b = b + a$ (kommutativlik), ya’ni $0 + a = b + a$. Qisqartirish qonuniga ko‘ra (2.4-teorema) $0 = b$. Shunday qilib, $a = a + b$ dan $b = 0$ kelib chiqadi; kontrapozitsiya bo‘yicha $b \ne 0$ dan $a \ne a + b$ kelib chiqadi.</p>
+        </div>
+        <div class="bones">
+          <details class="bone" open><summary>«natija» — nimadan</summary><div class="bone-body">
+            <p>2.4 (qisqartirish) va 2.3 (kommutativlik) teoremalardan, yuqorida ko‘rsatilganidek.</p>
+          </div></details>
+          <details class="bone" open><summary>ma’nosi</summary><div class="bone-body">
+            <p>$0$ — hech bo‘lmaganda bitta songa qo‘shilganda «hech narsa qilmaydigan» yagona element. Xususan, «sikllar» yo‘q: $a + b$ hech qachon $a$ ga qaytmaydi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="2.5-natija">
+          <p><b>(a) Sonlarda.</b> $5 + 2 = 7 \ne 5$.</p>
+          <p><b>(b) Hayotdan.</b> Hisobga pul (nol emas) kelib tushgan bo‘lsa, qoldiq o‘zgargan.</p>
+          <p><b>(c) Dasturlashda.</b> <code>step &gt; 0</code> bo‘lgan <code>while i != target: i += step</code> sikli cheklanmagan butun sonlarda hech qachon eski qiymatga qaytmaydi — sikllar tugashining isbotlari shunga tayanadi.</p>
+        </div>
+        <div class="env note" data-label="$\mathbf{N}$ dan tashqaridagi kontrmisol">
+          <p>$\{0, \ldots, 10\}$ dagi «to‘yinuvchi» $a \oplus b = \min(a + b, 10)$ qo‘shish uchun: $3 \ne 0$ bo‘lganda $10 \oplus 3 = 10$ — natija bajarilmaydi (u keltirib chiqarilgan qisqartirish qonuni ham u yerda bajarilmaydi). $12$ modul bo‘yicha soatda ($\{0, \ldots, 11\}$): $5 + 12$ ni yozib bo‘lmaydi, lekin $7 + 5 \equiv 0$ — bunda endi 2.8-natija buzilgan.</p>
+        </div>
+        <p>Bu natija 2.9 va 2.16-teoremalarda ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teorema">2.6-TEOREMA. <em>Istalgan $a$ natural son uchun yo $a = 0$, yo shunday $b$ natural son mavjudki, $a = b + 1$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Noldan farqli har bir natural sonning o‘zidan oldingisi</strong> (predecessor) bor: $a = b + 1$ bo‘ladigan $b$ son.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«yo … yo …»</summary><div class="bone-body">
+            <p>Ikki holning dizyunksiyasi: $a = 0$ yoki $\exists b\,(a = b + 1)$. Ular bir vaqtda bajarilmaydi (I aksioma: $b + 1 \ne 0$), shuning uchun bu yerda «yo … yo» hatto istisno qiluvchi ma’noda.</p>
+          </div></details>
+          <details class="bone" open><summary>oldingi sonning yagonaligi</summary><div class="bone-body">
+            <p>Teorema faqat $b$ ning mavjudligi haqida gapiradi. Yagonalik — II aksiomadan: $b + 1 = b' + 1 \Rightarrow b = b'$.</p>
+          </div></details>
+          <details class="bone" open><summary>nima uchun kerak</summary><div class="bone-body">
+            <p>U noldan farqli sonni $b + 1$ ga «ajratish» va «$+1$» bilan ishlaydigan aksiomalarni qo‘llash imkonini beradi (2.7-natija, 2.15-teorema). Usiz noldan yetib bo‘lmaydigan «ortiqcha» elementlar topilishi mumkin edi — ularni induksiya aksiomasi istisno qiladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="oldingi son">
+          <p><b>(a) Sonlarda.</b> $7 = 6 + 1$; $1 = 0 + 1$; $0$ ning oldingisi yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Birinchidan boshqa istalgan qavatning bevosita ostida qavat bor.</p>
+          <p><b>(c) Dasturlashda.</b> Haskellda namuna bilan solishtirish: <code>f 0 = …; f n = … (n - 1) …</code> — 2.6-teoremaning ikki holi barcha natural sonlarni qamrab oladi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol: induksiyasiz «oldingi son»">
+          <p>$0$ sonining oldingisi yo‘q — shuning uchun teoremada «yo $a = 0$» turibdi. Induksiya aksiomasisiz esa mana nima bo‘ladi. $\mathbf{N}$ ga yangi $\omega$ element qo‘shamiz va $\omega + 1 = \omega$ deb olamiz. «$+1$» uchun I va II aksiomalar avvalgidek to‘g‘ri ($\omega + 1 \ne 0$; $m + 1 = n + 1$ dan $m = n$ kelib chiqishi $\omega$ qatnashgan juftlar uchun ham bajariladi). 2.6-teorema formal ravishda bajariladi ($\omega = \omega + 1$), lekin $\omega$ ning «oldingisi» — uning o‘zi va $\omega, \omega, \omega, \ldots$ tushish hech qachon nolga yetmaydi. VII aksioma buzilgan: $\mathbf{N}$ qism to‘plam $0$ ni o‘z ichiga oladi, $+1$ ga nisbatan yopiq, lekin butun to‘plam bilan ustma-ust tushmaydi. Har bir son $0$ dan chekli sondagi «$+1$» qadamlar bilan hosil bo‘lishini aynan VII aksioma kafolatlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti"><span class="sp">Isbot</span>. Quyidagi formulani qaraymiz: $$A(a)\colon\ (a = 0) \vee \exists b\,(a = b + 1).$$</summary>
+      <div class="sent-body">
+        <p>Induksiyani qo‘llash uchun tasdiqni $a$ ga bog‘liq predikat sifatida yozamiz. Erkin o‘zgaruvchi — $a$; $b$ esa $\exists$ kvantori bilan bog‘langan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Bu formulaning isboti $a$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Odatdagi sxema: $A(0)$ bazis, $A(n) \rightarrow A(n + 1)$ qadam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Ravshanki, formula $a = 0$ bo‘lganda to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$a = 0$ bo‘lganda dizyunksiyaning birinchi hadi rost ($0 = 0$), demak, butun dizyunksiya rost.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Biror $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ (n = 0) \vee \exists b\,(n = b + 1).$$</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz. Qizig‘i shundaki, u kerak bo‘lmaydi: qadam usiz isbotlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Quyidagi formula to‘g‘ri ekanini ko‘rsatish kerak: $$A(n + 1)\colon\ (n + 1 = 0) \vee \exists b\,(n + 1 = b + 1).$$</summary>
+      <div class="sent-body">
+        <p>Qadamning maqsadi. Dizyunksiyaning birinchi hadi I aksiomaga ko‘ra yolg‘on, shuning uchun hamma narsa ikkinchisiga tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Bu formula haqiqatan ham to‘g‘ri, chunki dizyunksiyaning ikkinchi hadi — rost formula ($b = n$ bo‘lganda $n + 1 = b + 1$).</summary>
+      <div class="sent-body">
+        <p>Mavjudlik guvohi — $n$ ning o‘zi: $b = n$ bo‘lganda $n + 1 = b + 1$ tenglik ravshan. Demak, $\exists b\,(n + 1 = b + 1)$ rost va dizyunksiya ham rost.</p>
+        <div class="env note" data-label="Kuzatuv">
+          <p>$A(n)$ faraz ishlatilmadi. Bunday induksiya mohiyatan — «$a = 0$» va «$a$ — bu $n + 1$» hollarini ko‘rib chiqish; induksiya aksiomasi boshqa hollar yo‘qligini kafolatlash uchun kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.6-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(a)$ formula istalgan natural $a$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>VII aksioma. 2.6-teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.7-natija">2.7-NATIJA. <em>Istalgan natural $a$ va $b$ uchun, agar $a \ne 0$ yoki $b \ne 0$ bo‘lsa, u holda $a + b \ne 0$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Yig‘indi faqat ikkala qo‘shiluvchi nol bo‘lgandagina nolga teng</strong> (ekvivalent shaklda — 2.8-natija). $\mathbf{N}$ da musbat qo‘shiluvchining o‘rnini qoplay oladigan «manfiylar» yo‘q.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$a \ne 0$ yoki $b \ne 0$»</summary><div class="bone-body">
+            <p>Kamida bitta qo‘shiluvchi noldan farqli. $b \ne 0$ holini ko‘rib chiqish yetarli: ikkinchisi unga kommutativlik bilan keltiriladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="2.7-natija">
+          <p><b>(a) Sonlarda.</b> $0 + 3 = 3 \ne 0$.</p>
+          <p><b>(b) Hayotdan.</b> Kamida bitta yashikda biror narsa bo‘lsa, ombor jami bo‘sh emas.</p>
+          <p><b>(c) MLda.</b> Manfiymas jarimalar (regulyarizatorlar) yig‘indisi faqat ularning har biri nolga teng bo‘lgandagina nolga teng.</p>
+        </div>
+        <div class="env note" data-label="$\mathbf{N}$ dan tashqaridagi kontrmisol">
+          <p>$\mathbf{Z}$ da: $3 \ne 0$ bo‘lsa ham $3 + (-3) = 0$. $5$ modul bo‘yicha: $2 + 3 \equiv 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.7-natijaning isboti"><span class="sp">Isbot</span>. $b \ne 0$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Bitta holni ko‘ramiz. $a \ne 0$ holini Kulikov yozmaydi: $a + b = b + a$ (2.3-teorema) bo‘lgani uchun u shu holga keltiriladi — harflarni almashtirish kifoya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.7-natijaning isboti">U holda 2.6-teoremaga ko‘ra shunday natural $c$ mavjudki, $b = c + 1$.</summary>
+      <div class="sent-body">
+        <p>$b \ne 0$, demak, 2.6-teoremaga ko‘ra $b$ ning oldingisi $c$ bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.7-natijaning isboti">IV aksiomaga ko‘ra $$a + b = a + (c + 1) = (a + c) + 1.$$</summary>
+      <div class="sent-body">
+        <p>$b = c + 1$ ni o‘rniga qo‘ydik va $m + (n + 1) = (m + n) + 1$ aksiomasi (1-§ bo‘yicha IV) bilan «birni tashqariga chiqardik».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.7-natijaning isboti">I aksiomaga ko‘ra $(a + c) + 1 \ne 0$; demak, $a + b \ne 0$. $\square$</summary>
+      <div class="sent-body">
+        <p>I aksioma: $n + 1$ ko‘rinishidagi hech bir son nolga teng emas; bu yerda $n = a + c$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.8-natija">2.8-NATIJA. <em>Istalgan natural $a$ va $b$ uchun, agar $a + b = 0$ bo‘lsa, u holda $a = 0$ va $b = 0$.</em></summary>
+      <div class="sent-body">
+        <p>2.7-natijaning kontrapozitsiyasi: «agar $a \ne 0$ yoki $b \ne 0$ bo‘lsa, u holda $a + b \ne 0$» tasdig‘i «agar $a + b = 0$ bo‘lsa, u holda $a = 0$ va $b = 0$» ga teng kuchli (de Morgan qonuni: «yoki»ning inkori — «va», <a data-lesson="7.2"></a>). Shuning uchun kitobda isbot yo‘q.</p>
+        <div class="env example" data-name="2.8-natija">
+          <p><b>(a) Sonlarda.</b> $\mathbf{N}$ da $x + y = 0$ tenglamaning yechimlari: faqat $x = y = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki hisobda birgalikda nol bo‘lsa va qarz bo‘lmasa, har birida nol.</p>
+          <p><b>(c) Dasturlashda.</b> <code>len(a) + len(b) == 0</code> ⇔ ikkala ro‘yxat bo‘sh.</p>
+        </div>
+        <div class="env note" data-label="$\mathbf{N}$ dan tashqaridagi kontrmisol">
+          <p>$\mathbf{Z}$ da: $2 + (-2) = 0$, lekin $2 \ne 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.9-teorema">2.9-TEOREMA. <em>Istalgan natural $a$ va $b$ uchun quyidagi uch shartdan bittasi va faqat bittasi bajariladi:</em> ($\alpha$) $a = b$; ($\beta$) $a + k = b$ <em>(biror $k \in \mathbf{N} \setminus \{0\}$ uchun);</em> ($\gamma$) $a = b + m$ <em>(biror $m \in \mathbf{N} \setminus \{0\}$ uchun).</em></summary>
+      <div class="sent-body">
+        <p><strong>Trixotomiya qonuni</strong> (trichotomy): ikki natural son yo teng, yo birinchisi «kichik» (ikkinchisini olish uchun unga noldan farqli $k$ ni qo‘shish kerak), yo «katta». «Kichik/katta» so‘zlari hali yo‘q — ularni 3-§ (<a data-lesson="7.20"></a>) aynan ($\beta$) va ($\gamma$) orqali kiritadi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«bittasi va faqat bittasi» — ikki qism</summary><div class="bone-body">
+            <p>«Kamida bittasi» (mavjudlik) va «ko‘pi bilan bittasi» (bir-birini istisno qilish). Isbot ham shunday bo‘linadi.</p>
+          </div></details>
+          <details class="bone" open><summary>«$k \in \mathbf{N} \setminus \{0\}$»</summary><div class="bone-body">
+            <p>Noldan farqli natural son. $k \ne 0$ sharti bo‘lmasa, ($\alpha$) va ($\beta$) shartlar kesishar edi ($k = 0$).</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="uch hol">
+          <p><b>(a) Sonlarda.</b> $a = 3$, $b = 7$: $k = 4$ bilan ($\beta$). $a = 7$, $b = 3$: $m = 4$ bilan ($\gamma$). $a = b = 5$: ($\alpha$).</p>
+          <p><b>(b) Hayotdan.</b> Ikki navbat: uzunliklari teng yoki tenglashish uchun birinchisiga, yoxud ikkinchisiga odam qo‘shish kerak.</p>
+          <p><b>(c) Dasturlashda.</b> <code>cmp(a, b)</code> taqqoslash funksiyasi $-1$, $0$, $1$ dan roppa-rosa bittasini qaytaradi — saralash algoritmlari sonlar uchun bu to‘g‘ri aniqlanganiga tayanadi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol: trixotomiya yo‘q joy">
+          <p>Komponentlar bo‘yicha qo‘shiladigan sonlar juftlari uchun: $a = (1, 0)$, $b = (0, 1)$ — $\mathbf{N}^2$ dagi $k, m$ lar bilan na $a = b$, na $a + k = b$, na $a = b + m$ bajariladi. Kirish munosabati bo‘yicha to‘plamlar ham trixotomik emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="126" data-role="2.9-teoremaning isboti"><span class="sp">Isbot</span>. 2.5-natijadan uch shartning bittadan ortig‘i bajarila olmasligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism — «ko‘pi bilan bittasi». Uning asosi — keyingi uch jumla, har bir juft shartga bittadan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Haqiqatan ham, agar ($\alpha$) va ($\beta$) shartlar bajarilganida edi, $a = a + k$ va $k \ne 0$ bo‘lar edi, bu esa 2.5-natijaga ko‘ra mumkin emas.</summary>
+      <div class="sent-body">
+        <p>$a = b$ va $a + k = b$ dan $a + k = a$ ni olamiz — 2.5-natijaga zid ($k \ne 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar ($\alpha$) va ($\gamma$) shartlar bajarilganida edi, $b = b + m$ va $m \ne 0$ bo‘lar edi, bu esa mumkin emas.</summary>
+      <div class="sent-body">
+        <p>$a = b$ va $a = b + m$ dan $m \ne 0$ bo‘lgan $b = b + m$ ni olamiz — yana 2.5-natija.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar ($\beta$) va ($\gamma$) shartlar bajarilganida edi, $a = a + (k + m)$ va $k + m \ne 0$ bo‘lar edi, bu ham 2.5-natijaga zid.</summary>
+      <div class="sent-body">
+        <p>$b = a + k$ ni $a = b + m$ ga qo‘yamiz: $a = (a + k) + m = a + (k + m)$ — assotsiativlik (2.1-teorema). $k \ne 0$ bo‘lgani uchun esa 2.7-natijaga ko‘ra $k + m \ne 0$. 2.5-natijaga zidlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Endi ($\alpha$), ($\beta$), ($\gamma$) shartlardan kamida bittasi bajarilishini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — mavjudlik. U induksiyani talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Ixtiyoriy $a$ natural sonni tayinlaymiz va ($\alpha$), ($\beta$), ($\gamma$) shartlarning dizyunksiyasini $A(b)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$A(b)$: «$a = b$, yoki biror $k \ne 0$ da $a + k = b$, yoki biror $m \ne 0$ da $a = b + m$». Induksiya $b$ bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">$A(b)$ formulaning to‘g‘riligini $b$ bo‘yicha induksiya bilan isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bazis — $b = 0$, qadam — $n$ dan $n + 1$ ga.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">$A(0)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bazis tasdig‘i; asoslanishi — keyingi uch jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Haqiqatan ham, agar $b = 0$ bo‘lsa, u holda yo $a = 0$, yo $a \ne 0$.</summary>
+      <div class="sent-body">
+        <p>Uchinchisi istisno qonuni: ikki holni ko‘rib chiqish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar $a \ne 0$ bo‘lsa, u holda $a = 0 + m$, bunda $m = a \ne 0$.</summary>
+      <div class="sent-body">
+        <p>$0 + a = a$ — nolning 2.3-teorema ichida isbotlangan chap neytralligi. Demak, $m = a$ bilan ($\gamma$) bajariladi. ($a = 0$ holi — bu ($\alpha$).)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Demak, $b = 0$ bo‘lganda ($\alpha$) shart yoki ($\gamma$) shart bajariladi.</summary>
+      <div class="sent-body">
+        <p>Bazis isbotlandi. $b = 0$ bo‘lganda ($\beta$) mumkin emasligini qayd etamiz — bu 2.8-natija.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Biror $n$ son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ (a = n) \vee (a + k = n \text{ biror } k \in \mathbf{N} \setminus \{0\} \text{ uchun } \vee (a = n + m \text{ biror } m \in \mathbf{N} \setminus \{0\} \text{ uchun}),$$ va u holda $A(n + 1)$ formula to‘g‘ri ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz — $b = n$ uchun uch holning dizyunksiyasi. Qadam shu uch holni ko‘rib chiqishdan iborat bo‘ladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Qavslar muvozanatda emas: ikkinchi haddagi «$\mathbf{N} \setminus \{0\}$» dan keyin qavs yopilmagan. To‘g‘risi: $(a = n) \vee (a + k = n \text{ biror } k \in \mathbf{N} \setminus \{0\} \text{ uchun}) \vee (a = n + m \text{ biror } m \in \mathbf{N} \setminus \{0\} \text{ uchun})$. «$=$» belgisi kitobda satr ko‘chirilganda takrorlangan — rus tipografikasida shunday qabul qilingan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Haqiqatan ham, agar $a = n$ bo‘lsa, u holda $a + 1 = b + 1$, — ($\beta$) shart bajariladi.</summary>
+      <div class="sent-body">
+        <p>$n$ uchun ($\alpha$) holi: $a = n$, u holda $a + 1 = n + 1$, ya’ni $b = n + 1$ uchun $k = 1 \ne 0$ bilan ($\beta$) bajariladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a + 1 = b + 1$» deb bosilgan; «$a + 1 = n + 1$» bo‘lishi kerak (bu yerda $b$ — bu $n + 1$ va $a + 1 = (n + 1) + 1$ tenglik noto‘g‘ri bo‘lar edi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar $a + k = n$ bo‘lsa, $a + (k + 1) = n + 1$, ($\beta$) shart bajariladi.</summary>
+      <div class="sent-body">
+        <p>$n$ uchun ($\beta$) holi: $a + k = n$ dan IV aksiomaga ko‘ra $a + (k + 1) = (a + k) + 1 = n + 1$. Demak, $n + 1$ uchun $k + 1 \ne 0$ (I aksioma) bilan ($\beta$) bajariladi. Kitobning ruscha matnida «u holda» so‘zi tushirib qoldirilgan: «agar $a + k = n$ bo‘lsa, u holda $a + (k + 1) = n + 1$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar $a = n + m$ bo‘lsa, u holda $a + 1 = (n + 1) + m$ va $m \in \mathbf{N} \setminus \{0\}$.</summary>
+      <div class="sent-body">
+        <p>$n$ uchun ($\gamma$) holi. $a + 1 = (n + m) + 1 = n + (m + 1) = (n + 1) + m$ — IV aksioma va 2.2-lemma. Lekin maqsad — $a$ ni ($a + 1$ ni emas) $n + 1$ bilan taqqoslash: $m = 1$ va $m \ne 1$ hollarini alohida ko‘rish shundan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Bu holda, agar $m = 1$ bo‘lsa, $a + 1 = (n + 1) + 1$ va II aksiomaga ko‘ra $a = n + 1$, — ($\alpha$) shart bajariladi.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ bo‘lganda: $a + 1 = (n + 1) + 1$, II aksioma birni qisqartiradi: $a = n + 1 = b$. Bu ($\alpha$). (Kitobda «$=$» belgisi satr ko‘chirilganda takrorlangan: «$a + 1 = {}$ / $= (n + 1) + 1$».)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">$m \ne 0$ bo‘lgani uchun, 2.6-teoremaga ko‘ra, shunday $k \ne 0$ mavjudki, $m = k + 1$.</summary>
+      <div class="sent-body">
+        <p>2.6-teorema: $m \ne 0$, demak, biror $k$ uchun $m = k + 1$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>2.6-teorema «$k \ne 0$» ni emas, shunchaki $k$ ni beradi: $m = 1$ bo‘lganda $k = 0$ chiqadi. To‘g‘risi: «shunday $k$ mavjudki, $m = k + 1$». $m \ne 1$ bo‘lganda $k \ne 0$ ekani keyingi jumlada aytilgan — kerakli narsa ham shu.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Agar $m \ne 1$ bo‘lsa, u holda $k \ne 0$ va $a + 1 = (n + 1) + (k + 1) = ((n + 1) + k) + 1$ tenglikdan II aksiomaga ko‘ra $a = (n + 1) + k$, $k \ne 0$ ni olamiz, — ($\gamma$) shart bajariladi.</summary>
+      <div class="sent-body">
+        <p>$m \ne 1$ va $m = k + 1$ dan $k \ne 0$ kelib chiqadi (aks holda $m = 0 + 1 = 1$). So‘ngra: $a + 1 = (n + 1) + (k + 1) = ((n + 1) + k) + 1$ — IV aksioma; II aksioma birni qisqartiradi: $k \ne 0$ bo‘lgan $a = (n + 1) + k$. Bu $b = n + 1$ uchun ($\gamma$) ($m$ rolini $k$ o‘ynaydi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Shunday qilib, istalgan holda $A(n + 1)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$A(n)$ ning uchala tarmog‘i ko‘rib chiqildi — induksiya qadami isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(b)$ formula istalgan natural $b$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>VII aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="2.9-teoremaning isboti">$a$ ixtiyoriy tayinlangani sababli teorema tasdig‘i istalgan natural $a$ va $b$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$ bo‘yicha umumlashtirish. Trixotomiya isbotlandi: «kamida bittasi» — induksiya bilan, «ko‘pi bilan bittasi» — 2.5-natija bilan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127" data-role="Ta’rif (natural sonlarning ayirmasi)">TA’RIF. <em>$a$ va $b$ ikki natural sonning ayirmasi</em> deb shunday $k$ natural songa aytiladiki, $b + k = a$.</summary>
+      <div class="sent-body">
+        <p>Ayirish qo‘shish orqali ta’riflanadi: <strong>$a - b$ — bu $a$ ni olish uchun $b$ ga qo‘shish kerak bo‘lgan son</strong>.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$k$ natural son»</summary><div class="bone-body">
+            <p>Ayirma faqat $\mathbf{N}$ dan qidiriladi. Shuning uchun u har doim ham mavjud emas: $a = 3$, $b = 5$ uchun $5 + k = 3$ tenglamaning $\mathbf{N}$ da yechimi yo‘q.</p>
+          </div></details>
+          <details class="bone" open><summary>«$b + k = a$» — harflar tartibi</summary><div class="bone-body">
+            <p>Kamayuvchi $a$, ayriluvchi $b$, ayirma $k$. $b + k = a$ tengligi — boshlang‘ich maktabdagi «ayirishni qo‘shish bilan tekshirish».</p>
+          </div></details>
+          <details class="bone" open><summary>«shunday … ki» — hozircha yagonaliksiz</summary><div class="bone-body">
+            <p>Ta’rif $k$ bitta ekanini tasdiqlamaydi; yagonalikni quyidagi ikki jumla isbotlaydi va faqat shundan keyin $a - b$ deb yozish qonuniy bo‘ladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="ayirma">
+          <p><b>(a) Sonlarda.</b> $9$ va $4$ ning ayirmasi — $5$ soni, chunki $4 + 5 = 9$; $6$ va $6$ ning ayirmasi — $0$.</p>
+          <p><b>(b) Hayotdan.</b> Qaytim: to‘langan summani olish uchun narxga qancha qo‘shish kerak.</p>
+          <p><b>(c) Dasturlashda.</b> Ishorasiz butun sonlar: C tilida <code>uint 3 - 5</code> «xato»ni emas, $2^{32} - 2$ ni beradi — aynan $\mathbf{N}$ da ayirma yo‘qligi va kompyuter modul bo‘yicha hisoblagani uchun.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$a = 2$, $b = 7$ uchun ayirma yo‘q: $7 + k = 2$ mumkin emas — $2, 7$ juft uchun 2.9-teoremaning ($\beta$) sharti bajariladi ($2 + 5 = 7$), demak, ($\gamma$) va ($\alpha$) istisno qilingan. $k = 5$ soni — $2$ va $7$ ning ayirmasi <em>emas</em> (bu $7$ va $2$ ning ayirmasi): $7 + 5 = 12 \ne 2$. «Modulli ayirma» $(2 - 7) \bmod 10 = 5$ ham ta’rif ma’nosidagi ayirma emas: $\mathbf{N}$ da $7 + 5 \ne 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127">2.9-teoremadan $a$ va $b$ ikki natural sonning ayirmasi ($\alpha$) shart (bunda $k = 0$) yoki ($\gamma$) shart bajarilgan holda mavjud bo‘lishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Trixotomiya bo‘yicha: ($\alpha$) $a = b$ — u holda $b + 0 = a$, ayirma $0$; ($\gamma$) $a = b + m$ — ayirma $m$. ($\alpha$) va ($\gamma$) hollari birgalikda — keyingi dars tilida «$a \geqslant b$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127">($\beta$) shart bajarilgan holda $a$ va $b$ sonlarning ayirmasi mavjud emas.</summary>
+      <div class="sent-body">
+        <p>Agar $k \ne 0$ bo‘lgan $a + k = b$ va bunda $b + x = a$ bo‘lsa, u holda $a = (a + k) + x = a + (k + x)$, $k + x \ne 0$ esa (2.7-natija) — 2.5-natijaga zidlik. Bu «$a &lt; b$» holi: kichikdan katta ayrilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127">Agar $a$ va $b$ sonlarning ayirmasi mavjud bo‘lsa, u yagona ekanini ko‘rsatish oson.</summary>
+      <div class="sent-body">
+        <p>Asoslanishi keyingi jumla bo‘lgan tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="127">Haqiqatan ham, agar $b + k = a$ va $b + m = a$ bo‘lsa, u holda $b + k = b + m$, bundan qo‘shish uchun qisqartirish qonuniga ko‘ra $k = m$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Ikki $k$ va $m$ ayirma $b + k = b + m$ ni beradi. Qisqartirish qonuni (2.4-teorema) o‘ng qo‘shiluvchi uchun ifodalangan: $a + c = b + c \Rightarrow a = b$. Bu yerda umumiy qo‘shiluvchi chapda, shuning uchun avval kommutativlik: $k + b = m + b$, so‘ng qisqartirish: $k = m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">$a$ va $b$ sonlarning ayirmasi bo‘lgan yagona natural son $a - b$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash faqat yagonalik isbotlangandan keyin qonuniy: $a - b$ yozuvi <em>bitta</em> sonni atashi kerak. Va faqat ayirma mavjud bo‘lganda: $3 - 5$ yozuvi $\mathbf{N}$ da aniqlanmagan — ayirish bu yerda <em>qisman</em> amal (<a data-lesson="7.12"></a>).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="multiplication">
+  <h2>Ko‘paytirish xossalari</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">$\mathbf{N}$ — barcha natural sonlar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kontekstni eslatish: gap avvalgidek 1-§ dagi natural sonlar sistemasi haqida, qo‘shishining xossalari isbotlab bo‘lingan $\mathbf{N} = \{0, 1, 2, \ldots\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">Natural sonlarni ko‘paytirish quyidagi shartlar (aksiomalar) bilan aniqlanadi:</summary>
+      <div class="sent-body">
+        <p>Qo‘shish kabi ko‘paytirish ham ikkinchi argument bo‘yicha rekursiya bilan beriladi: $0$ dagi qiymat va $n$ dan $n + 1$ ga o‘tish. Farq — qadamda: «$+1$» o‘rniga $m$ qo‘shiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">V. $\mathbf{N}$ dan olingan har bir $m$ uchun $m \cdot 0 = 0$.</summary>
+      <div class="sent-body">
+        <p><strong>Nolga ko‘paytirish — nolni olish demakdir.</strong> Rekursiya bazasi. V raqami 1-§ bilan (119-bet) mos keladi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>nol o‘ngda</summary><div class="bone-body">
+            <p>Aksioma $m \cdot 0$ haqida gapiradi; $0 \cdot m = 0$ tengligi — endi teorema (u 2.12-teoremada kerak va induksiya bilan isbotlanadi: $0 \cdot (n + 1) = 0 \cdot n + 0 = 0$).</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="nolga ko‘paytirish">
+          <p><b>(a) Sonlarda.</b> $7 \cdot 0 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Har birida $7$ ta konfet bo‘lgan nolta quti — nolta konfet.</p>
+          <p><b>(c) Dasturlashda.</b> <code>def mul(m, n): return 0 if n == 0 else mul(m, n - 1) + m</code> — <code>n == 0</code> tarmog‘i.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">VI. $\mathbf{N}$ dan olingan istalgan $m$, $n$ uchun $m(n + 1) = m \cdot n + m$.</summary>
+      <div class="sent-body">
+        <p><strong>$n + 1$ ga ko‘paytirish — $n$ ga ko‘paytirib, yana bitta $m$ ni qo‘shish demakdir.</strong> Rekursiya qadami; distributivlikning xususiy holi: $m(n + 1) = mn + m \cdot 1$, Kulikov 1-§ da uni «distributivlikning kuchsiz shakli» deb ataydi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>$m(n + 1)$ va $m \cdot n$ yozuvlari</summary><div class="bone-body">
+            <p>Ko‘paytirish nuqtasini tushirib qoldirish mumkin: $m(n + 1)$ — $m \cdot (n + 1)$ bilan bir xil. Ko‘paytirish qo‘shishdan oldin bajariladi: $m \cdot n + m$ yozuvi $(m \cdot n) + m$ ni bildiradi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="ko‘paytirish qadami">
+          <p><b>(a) Sonlarda.</b> $4 \cdot 3 = 4 \cdot 2 + 4 = 8 + 4 = 12$.</p>
+          <p><b>(b) Hayotdan.</b> Har birida $m$ ta o‘rindiq bo‘lgan $n + 1$ ta qator — bu $n$ ta qator va yana bitta qator.</p>
+          <p><b>(c) Dasturlashda.</b> <code>else: return mul(m, n - 1) + m</code> tarmog‘i; quyidagi 2-rasm bu rekursiyani qadamma-qadam bajaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">Bu shartlardan quyidagilar kelib chiqadi: $$\begin{aligned} &amp;m \cdot 1 = m,\\ &amp;m \cdot 2 = m(1 + 1) = m + m,\\ &amp;m \cdot 3 = m(2 + 1) = m \cdot 2 + m = (m + m) + m = m + m + m \text{ va hokazo.} \end{aligned}$$</summary>
+      <div class="sent-body">
+        <ul>
+          <li>$m \cdot 1 = m(0 + 1) = m \cdot 0 + m = 0 + m = m$ — VI, V aksiomalar va nolning chap neytralligi (2.3-teoremadan). Kitobda birinchi satr hisoblashsiz berilgan.</li>
+          <li>$m \cdot 2 = m(1 + 1) = m \cdot 1 + m = m + m$ — VI aksioma va oldingi satr.</li>
+          <li>$m \cdot 3 = m(2 + 1) = m \cdot 2 + m = (m + m) + m$; assotsiativlikka ko‘ra (2.1-teorema) qavslarni tushirib qoldirish mumkin.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128">Shunday qilib, ko‘paytirish sonni o‘ziga takroriy qo‘shishdir.</summary>
+      <div class="sent-body">
+        <p>$m \cdot n = \underbrace{m + m + \ldots + m}_{n}$ ($n \geqslant 1$ bo‘lganda) — 1-§ da so‘zlar uchun ko‘paytirish shunday ta’riflangan edi. Qat’iy aytganda, bu tasdiq — $n$ bo‘yicha induksiya, yuqoridagi «va hokazo» esa uni faqat tasvirlaydi.</p>
+      </div>
+    </details>
+
+    <div data-widget="peano-calc" data-config='{"fig": 2, "op": "mul", "m": 4, "n": 3}'>
+      <p class="figcaption">Aksiomalar bo‘yicha $m \cdot n$ ko‘paytma. «Qadam» bitta aksiomani qo‘llaydi: avval $m \cdot 0 = 0$ (V), so‘ng $m \cdot (k + 1) = m \cdot k + m$ (VI) — to‘rda $m$ ta nuqtadan iborat yangi qator paydo bo‘ladi. «Hammasi birdan» butun zanjirni ko‘rsatadi, «Boshidan» qaytadan boshlaydi. Aksiomalarning qo‘llanish soni — $n + 1$, nuqtalar soni esa — $m \cdot n$.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teorema">2.10-TEOREMA (KO‘PAYTIRISHNING QO‘SHISHGA NISBATAN O‘NG DISTRIBUTIVLIK QONUNI). <em>Istalgan natural $a$, $b$</em> va <em>$c$ uchun</em> $$\text{(1)}\quad (a + b) \cdot c = a \cdot c + b \cdot c.$$</summary>
+      <div class="sent-body">
+        <p><strong>Yig‘indini hadma-had ko‘paytirish mumkin</strong> — ko‘paytuvchi o‘ngda turadi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«ko‘paytirishning qo‘shishga nisbatan distributivligi»</summary><div class="bone-body">
+            <p>Uchinchi bobdagi ta’rifga ko‘ra (<a data-lesson="7.12"></a>): $(a + b) c = ac + bc$ va $c(a + b) = ca + cb$ bo‘lsa, $\cdot$ amal $+$ ga nisbatan distributiv. Bular ikki xil tenglik; birinchisi — «o‘ng qonun» (ko‘paytuvchi o‘ngda), ikkinchisi — «chap» (2.13-teorema).</p>
+          </div></details>
+          <details class="bone" open><summary>nega avval o‘ng qonun</summary><div class="bone-body">
+            <p>VI aksioma ikkinchi ko‘paytuvchini ochadi; (1) da $c$ o‘zgaruvchi har bir ko‘paytmada ikkinchi ko‘paytuvchi, shuning uchun $c$ bo‘yicha induksiya to‘g‘ridan-to‘g‘ri o‘tadi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="o‘ng distributivlik">
+          <p><b>(a) Sonlarda.</b> $(2 + 3) \cdot 4 = 20 = 8 + 12$.</p>
+          <p><b>(b) Hayotdan.</b> Kilogrammi $c$ narxda: $a$ kg olma va $b$ kg nok $(a + b)c$ turadi — alohida-alohida olingandagi kabi.</p>
+          <p><b>(c) MLda.</b> Chiziqlilik: $(x_1 + x_2) w = x_1 w + x_2 w$ — shuning uchun to‘plamcha (batch) bo‘yicha yo‘qotishlar yig‘indisining gradiyenti gradiyentlar yig‘indisiga teng.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Qo‘shish ko‘paytirishga nisbatan distributiv emas: $(2 \cdot 3) + 4 = 10$, holbuki $(2 + 4)(3 + 4) = 42$. Darajaga ko‘tarish qo‘shishga nisbatan distributiv emas: $(1 + 1)^2 = 4 \ne 1^2 + 1^2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti"><span class="sp">Isbot</span>. $a$ va $b$ ning ixtiyoriy qiymatlarini tayinlaymiz.</summary>
+      <div class="sent-body">
+        <p>2.1-teoremadagi sxemaning o‘zi: $a$, $b$ tayinlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">Bunda (1) formula aniqlaydigan predikatni $A(c)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$A(c)$: «$(a + b) c = ac + bc$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">Isbot $c$ natural o‘zgaruvchi bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Bazis $c = 0$, qadam $n$ dan $n + 1$ ga.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">V aksiomaga ko‘ra quyidagi formula o‘rinli: $$A(0)\colon\ (a + b) \cdot 0 = a \cdot 0 + b \cdot 0.$$</summary>
+      <div class="sent-body">
+        <p>Chapda $(a + b) \cdot 0 = 0$, o‘ngda $0 + 0 = 0$ — uch marta V aksioma va qo‘shish uchun nol aksiomasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">Qandaydir $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ (a + b) \cdot n = a \cdot n + b \cdot n.$$</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">U holda quyidagiga egamiz: $$\begin{aligned} (a + b) \cdot (n + 1) &amp;= (a + b) \cdot n + (a + b) &amp;&amp; \text{(VI aksiomaga ko‘ra)};\\ &amp;= (a \cdot n + b \cdot n) + (a + b) &amp;&amp; \text{(induktiv farazga ko‘ra)};\\ &amp;= (a \cdot n + a) + (b \cdot n + b) &amp;&amp; \text{(qo‘shishning assotsiativligi va kommutativligiga ko‘ra)};\\ &amp;= a(n + 1) + b(n + 1) &amp;&amp; \text{(VI aksiomaga ko‘ra)}, \end{aligned}$$ ya’ni $A(n + 1)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <ol>
+          <li>$m = a + b$ bo‘lgandagi VI aksioma.</li>
+          <li>$A(n)$ ni qo‘llash.</li>
+          <li>To‘rt qo‘shiluvchining o‘rnini almashtirish $an + bn + a + b \to an + a + bn + b$: 2.1 va 2.3-teoremalar bunga ruxsat beradi (batafsil — 7-mashq).</li>
+          <li>Ikki marta o‘ngdan chapga o‘qilgan VI aksioma: $an + a = a(n + 1)$, $bn + b = b(n + 1)$.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128" data-role="2.10-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(c)$ istalgan natural $c$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>VII aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="128–129" data-role="2.10-teoremaning isboti">$a$ va $b$ ning ixtiyoriy qiymatlari tayinlangani sababli (1) formula istalgan natural $a$, $b$ va $c$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$, $b$ bo‘yicha umumlashtirish. O‘ng distributivlik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemma">2.11-LEMMA. <em>Istalgan $a$ natural son uchun $1 \cdot a = a$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Bir chapdan neytral</strong>. O‘ngdan ($a \cdot 1 = a$) bu yuqorida ko‘rsatilgan; chapdan esa, qo‘shishdagi nol singari, induksiya kerak.</p>
+        <div class="env example" data-name="chapdagi bir">
+          <p><b>(a) Sonlarda.</b> $1 \cdot 9 = 9$.</p>
+          <p><b>(b) Hayotdan.</b> $9$ ta konfetli bitta quti — $9$ ta konfet («bittadan konfetli $9$ ta quti» esa — $9 \cdot 1$, o‘ng neytrallik).</p>
+          <p><b>(c) Dasturlashda.</b> Birlik matritsaga chapdan ko‘paytirish $IA = A$ — matritsalarda chap va o‘ng neytrallik bu yerdagi kabi alohida-alohida isbotlanadi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Darajaga ko‘tarish uchun $1$ o‘ngdan neytral ($a^1 = a$), lekin chapdan emas ($a \ne 1$ bo‘lganda $1^a = 1 \ne a$). Demak, o‘ng neytrallikdan chap neytrallik kelib chiqmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemmaning isboti"><span class="sp">Isbot</span> ($a$ bo‘yicha induksiya bilan olib boriladi).</summary>
+      <div class="sent-body">
+        <p>Induksiya $a$ bo‘yicha — $1 \cdot a$ da ikkinchi ko‘paytuvchida turgan o‘zgaruvchi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemmaning isboti">V aksiomaga ko‘ra $1 \cdot 0 = 0$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>Bazis: $m = 1$ bo‘lgandagi $m \cdot 0 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemmaning isboti">Qandaydir $n$ natural son uchun $1 \cdot n = n$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemmaning isboti">U holda $1 \cdot (n + 1) = 1 \cdot n + 1 = n + 1$, ya’ni $1 \cdot (n + 1) = n + 1$.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ bo‘lgandagi VI aksioma: $1 \cdot (n + 1) = 1 \cdot n + 1$; so‘ng $1 \cdot n = n$ faraz. (Kitobda «$=$» belgisi satr ko‘chirilganda takrorlangan.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.11-lemmaning isboti">Induksiya prinsipiga ko‘ra $1 \cdot a = a$ formula istalgan $a$ natural son uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>VII aksioma. $a \cdot 1 = a$ bilan birga: bir — ko‘paytirishning neytral elementi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teorema">2.12-TEOREMA. <em>Natural sonlarni ko‘paytirish kommutativ, ya’ni istalgan natural $a$ va $b$ uchun</em> $$\text{(1)}\quad a \cdot b = b \cdot a.$$</summary>
+      <div class="sent-body">
+        <p><strong>Ko‘paytuvchilar o‘rni almashsa, ko‘paytma o‘zgarmaydi.</strong></p>
+        <div class="bones">
+          <details class="bone" open><summary>nimalar ishlatiladi</summary><div class="bone-body">
+            <p>V, VI aksiomalar, 2.11-lemma ($1 \cdot a = a$) va o‘ng distributivlik (2.10-teorema) — $na + 1 \cdot a$ ni $(n + 1) a$ ga «yig‘ish» uchun.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="ko‘paytirishning kommutativligi">
+          <p><b>(a) Sonlarda.</b> $3 \cdot 4 = 12 = 4 \cdot 3$.</p>
+          <p><b>(b) Hayotdan.</b> $90°$ ga burilgan $3 \times 4$ katakli to‘g‘ri to‘rtburchak — bu $4 \times 3$: kataklar soni o‘shancha.</p>
+          <p><b>(c) Dasturlashda.</b> Massiv o‘lchami <code>rows * cols == cols * rows</code> — transponirlash elementlar sonini o‘zgartirmaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Matritsalarni ko‘paytirish: $\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}\begin{pmatrix}0&amp;0\\1&amp;0\end{pmatrix} = \begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}$, teskari tartibda esa — $\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}$. Funksiyalar kompozitsiyasi ham kommutativ emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti"><span class="sp">Isbot</span>. $a$ bo‘yicha induksiyadan foydalanib, istalgan $a$ uchun quyidagi formula to‘g‘ri ekanini ko‘rsatamiz: $$A(0)\colon\ a \cdot 0 = 0 \cdot a.$$</summary>
+      <div class="sent-body">
+        <p>$b$ bo‘yicha bo‘lajak induksiyaning bazisi: $a \cdot 0 = 0 \cdot a$. Chap qism $0$ ga teng (V aksioma), demak, barcha $a$ uchun $0 \cdot a = 0$ kerak.</p>
+        <div class="env note" data-label="Kitobda tushirib qoldirilgan">
+          <p>Bu yerda $a$ bo‘yicha induksiya faqat e’lon qilingan, lekin o‘tkazilmagan. To‘ldiramiz: $a = 0$ bo‘lganda $0 \cdot 0 = 0 \cdot 0$ tenglik trivial. Agar $n \cdot 0 = 0 \cdot n$, ya’ni $0 \cdot n = 0$ bo‘lsa, u holda $0 \cdot (n + 1) = 0 \cdot n + 0 = 0 + 0 = 0 = (n + 1) \cdot 0$ — VI, V aksiomalar va qo‘shish uchun nol aksiomasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">(1) formulada $a$ ning ixtiyoriy qiymatini tayinlaymiz.</summary>
+      <div class="sent-body">
+        <p>Endi asosiy induksiya — tayinlangan $a$ da $b$ bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">(1) tenglik aniqlaydigan predikatni $A(b)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$A(b)$: «$a \cdot b = b \cdot a$». $A(0)$ bazis yuqorida isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">Qandaydir $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ a \cdot n = n \cdot a.$$</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">U holda quyidagiga egamiz: $$\begin{aligned} a \cdot (n + 1) &amp;= a \cdot n + a &amp;&amp; \text{(VI aksiomaga ko‘ra)};\\ &amp;= n \cdot a + a &amp;&amp; \text{(induksiya faraziga ko‘ra)};\\ &amp;= n \cdot a + 1 \cdot a &amp;&amp; \text{(2.11-lemmaga ko‘ra)};\\ &amp;= (n + 1) \cdot a &amp;&amp; \text{(ko‘paytirishning qo‘shishga nisbatan distributivligiga ko‘ra)}, \end{aligned}$$ ya’ni $A(n + 1)$ formula bajariladi.</summary>
+      <div class="sent-body">
+        <ol>
+          <li>$m = a$ bo‘lgandagi VI aksioma.</li>
+          <li>$a \cdot n = n \cdot a$ — faraz.</li>
+          <li>$a = 1 \cdot a$ — 2.11-lemma (o‘ngdan chapga).</li>
+          <li>$n a + 1 a = (n + 1) a$ — <em>o‘ng</em> distributivlik, o‘ngdan chapga o‘qilgan 2.10-teorema. Chap distributivlik bu yerda hali yo‘q — u kommutativlikdan keltirib chiqariladi.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(b)$ istalgan natural $b$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>VII aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.12-teoremaning isboti">$a$ ning ixtiyoriy qiymati tayinlangani sababli (1) formula istalgan natural $a$ va $b$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$ bo‘yicha umumlashtirish. Ko‘paytirishning kommutativligi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129">2.10 va 2.12-teoremalardan quyidagi teorema kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Keltirib chiqarish: $c(a + b) = (a + b) c$ (2.12) $= ac + bc$ (2.10) $= ca + cb$ (ikki marta 2.12). 2.13-teoremaning isboti ham shu — u qisqa, shuning uchun oldindan berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.13-teorema">2.13-TEOREMA (KO‘PAYTIRISHNING QO‘SHISHGA NISBATAN CHAP DISTRIBUTIVLIK QONUNI). <em>Istalgan natural $a$, $b$, va $c$ uchun $c(a + b) = c \cdot a + c \cdot b$ tenglik bajariladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Chapdagi ko‘paytuvchini ham hadma-had ochish mumkin.</strong> 2.10-teorema bilan birga — ko‘paytirishning qo‘shishga nisbatan to‘la distributivligi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«va» oldidagi ortiqcha vergul: «$a$, $b$, va $c$»; to‘g‘risi «$a$, $b$ va $c$».</p>
+        </div>
+        <div class="env example" data-name="chap distributivlik">
+          <p><b>(a) Sonlarda.</b> $4 \cdot (2 + 3) = 20 = 8 + 12$.</p>
+          <p><b>(b) Hayotdan.</b> $4$ ta sovg‘a to‘plami, har birida $2$ ta olma va $3$ ta nok: $4 \cdot 2$ ta olma va $4 \cdot 3$ ta nok.</p>
+          <p><b>(c) MLda.</b> $W(x_1 + x_2) = W x_1 + W x_2$ — chiziqli qatlam; matritsalarni ko‘paytirish kommutativ emas, shuning uchun u yerda chap va o‘ng distributivlik alohida-alohida isbotlanadi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol: chap va o‘ng — turli xossalar">
+          <p>$a \mathbin{\top} b = a$ (chap proyeksiya) amali uchun: $(a + b) \mathbin{\top} c = a + b = (a \mathbin{\top} c) + (b \mathbin{\top} c)$ — $+$ ga nisbatan o‘ng distributivlik bor, $c \ne 0$ bo‘lganda esa $c \mathbin{\top} (a + b) = c \ne c + c = (c \mathbin{\top} a) + (c \mathbin{\top} b)$ — chap distributivlik yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="129" data-role="2.14-teorema">2.14-TEOREMA. <em>Natural sonlarni ko‘paytirish assotsiativ, ya’ni istalgan natural $a$, $b$ va $c$ uchun</em> $$\text{(1)}\quad a(bc) = (ab)c.$$</summary>
+      <div class="sent-body">
+        <p><strong>Uch son ko‘paytmasida qavslar muhim emas.</strong></p>
+        <div class="bones">
+          <details class="bone" open><summary>nimalar ishlatiladi</summary><div class="bone-body">
+            <p>V, VI aksiomalar va chap distributivlik (2.13) — $a(bn + b)$ ni ochish uchun.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="ko‘paytirishning assotsiativligi">
+          <p><b>(a) Sonlarda.</b> $2(3 \cdot 4) = 24 = (2 \cdot 3) 4$.</p>
+          <p><b>(b) Hayotdan.</b> $2 \times 3 \times 4$ kubikli qutining hajmi: $3 \cdot 4$ talik qatlamlar bilan sanaymizmi yoki $2 \cdot 3$ talik ustunchalar bilanmi — baribir $24$.</p>
+          <p><b>(c) Dasturlashda va MLda.</b> Matritsalar zanjirining ko‘paytmasi $A(BC) = (AB)C$ (matritsalarni ko‘paytirish ham assotsiativ), qavslar tartibi esa tezlik uchun tanlanadi — «matrix chain multiplication» masalasi; sonlar uchun bir xil natijani 2.14-teorema kafolatlaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Darajaga ko‘tarish: $2^{(3^2)} = 512$, holbuki $(2^3)^2 = 64$. $\mathbf{Q}$ dagi $\frac{a + b}{2}$ o‘rtacha qiymat ham assotsiativ emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti"><span class="sp">Isbot</span> ($c$ bo‘yicha induksiya bilan olib boriladi).</summary>
+      <div class="sent-body">
+        <p>$c$ — $bc$ va $(ab)c$ dagi ikkinchi ko‘paytuvchi; VI aksioma aynan uni ochadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">$A(c)$ — $a$ va $b$ ning tayinlangan qiymatlarida (1) formula aniqlaydigan predikatning belgisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$A(c)$: tayinlangan $a$, $b$ da «$a(bc) = (ab)c$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">V aksiomaga ko‘ra quyidagilarga egamiz: $b \cdot 0 = 0$ va $(a \cdot b) \cdot 0 = 0$.</summary>
+      <div class="sent-body">
+        <p>$m = b$ va $m = ab$ bo‘lgandagi V aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">Demak, quyidagi formula to‘g‘ri: $$A(0)\colon\ a(b \cdot 0) = (a \cdot b) \cdot 0.$$</summary>
+      <div class="sent-body">
+        <p>Chapda $a(b \cdot 0) = a \cdot 0 = 0$ (V aksiomaning kitobda eslatilmagan yana bir qo‘llanishi), o‘ngda $0$. Bazis isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">Qandaydir $n$ natural son uchun quyidagi formula to‘g‘ri deb faraz qilamiz: $$A(n)\colon\ a(b \cdot n) = (a \cdot b) \cdot n.$$</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">U holda quyidagiga egamiz: $$\begin{aligned} a \cdot (b \cdot (n + 1)) &amp;= a \cdot (b \cdot n + b) &amp;&amp; \text{(VI aksiomaga ko‘ra)};\\ &amp;= a \cdot (b \cdot n) + a \cdot b &amp;&amp; \text{(2.13-teoremaga ko‘ra)};\\ &amp;= (a \cdot b) \cdot n + a \cdot b &amp;&amp; \text{(induksiya faraziga ko‘ra)};\\ &amp;= (a \cdot b) \cdot n + (a \cdot b) \cdot 1 &amp;&amp; \text{(V aksiomaga ko‘ra)};\\ &amp;= (a \cdot b)(n + 1) &amp;&amp; \text{(2.13-teoremaga ko‘ra)}, \end{aligned}$$ ya’ni $A(n + 1)$ formula to‘g‘ri.</summary>
+      <div class="sent-body">
+        <ol>
+          <li>$b(n + 1) = bn + b$ — VI aksioma.</li>
+          <li>$a(bn + b) = a(bn) + ab$ — chap distributivlik (2.13).</li>
+          <li>$a(bn) = (ab)n$ — $A(n)$ faraz.</li>
+          <li>$ab = (ab) \cdot 1$ — birning o‘ng neytralligi.</li>
+          <li>$(ab) n + (ab) \cdot 1 = (ab)(n + 1)$ — yana o‘ngdan chapga o‘qilgan chap distributivlik.</li>
+        </ol>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>To‘rtinchi satrdagi «V aksiomaga ko‘ra» havolasi aniq emas: $m \cdot 1 = m$ — V aksioma ($m \cdot 0 = 0$) emas, uning VI aksioma bilan birgalikdagi natijasi, u 128-betda keltirib chiqarilgan («Bu shartlardan quyidagilar kelib chiqadi: $m \cdot 1 = m$»). Oxirgi satrni bevosita VI aksioma bilan ham asoslash mumkin: $(ab) n + ab = (ab)(n + 1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">Induksiya prinsipiga ko‘ra $A(c)$ formula istalgan natural $c$ da to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>VII aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.14-teoremaning isboti">$a$ va $b$ ning ixtiyoriy qiymatlari tayinlangani sababli (1) formula istalgan natural $a$, $b$ va $c$ uchun to‘g‘ri. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$, $b$ bo‘yicha umumlashtirish. Ko‘paytirishning assotsiativligi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="Ta’rif (natural sonlarning multiplikativ monoidi)">TA’RIF. $\langle \mathbf{N}, \cdot, 1\rangle$ <em>a</em>lgebra <em>natural sonlarning multiplikativ monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>O‘sha to‘plamdagi ikkinchi monoid strukturasi: assotsiativ $\cdot$ amal (2.14) va $1$ neytral element ($a \cdot 1 = a$ va 2.11-lemma).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «Algebra» so‘zining birinchi harfi kursiv bilan bosilgan (qolgan harflari tik) — kursiv shriftdan tasodifan tushgan litera; iqtibosda kitobdagidek saqlangan. Bu ma’noni o‘zgartirmaydi: bu yerda kursiv bilan faqat kiritilayotgan «natural sonlarning multiplikativ monoidi» atamasi ajratilgan.</p>
+        </div>
+        <div class="bones">
+          <details class="bone" open><summary>«multiplikativ»</summary><div class="bone-body">
+            <p>Multiplikativ yozuv: amal — $\cdot$, neytral element — $1$ (<a data-lesson="7.12"></a>).</p>
+          </div></details>
+          <details class="bone" open><summary>monoid, lekin gruppa emas</summary><div class="bone-body">
+            <p>$2$ ga teskari element yo‘q: $2x = 1$ tenglama $\mathbf{N}$ da yechilmaydi. Faqat $1$ teskarilanuvchi. Nol esa «yutadi»: $0 \cdot a = 0$.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="multiplikativ monoid">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{N}, \cdot, 1\rangle$; yana $\langle \{1, 2, 4, 8, \ldots\}, \cdot, 1\rangle$ — o‘sha birlik elementli yopiq qism to‘plam.</p>
+          <p><b>(b) Hayotdan.</b> Narxni ketma-ket bir necha marta o‘zgartirish ($k$ marta oshirish): «o‘zgartirmaslik» — $1$ ko‘paytuvchisi.</p>
+          <p><b>(c) Dasturlashda.</b> Boshlang‘ich qiymati $1$ bo‘lgan <code>math.prod(xs)</code> — shu monoiddagi yig‘ma amal (fold); <code>prod([]) == 1</code>.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N}, \cdot, 0\rangle$ — monoid emas: $0$ neytral emas ($0 \cdot 5 = 0 \ne 5$). $\langle \mathbf{N} \setminus \{1\}, \cdot\rangle$ yopiq, assotsiativ, lekin neytral elementsiz.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teorema">2.15-TEOREMA. <em>Istalgan $a$ va $b$ natural sonlar uchun, agar $a \ne b$ va $b \ne 0$ bo‘lsa, u holda $ab \ne 0$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Noldan farqli sonlarning ko‘paytmasi noldan farqli</strong> — $\mathbf{N}$ da nolning bo‘luvchilari yo‘q.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a \ne b$» deb bosilgan, «$a \ne 0$» bo‘lishi kerak: isbot «$a \ne 0$ va $b \ne 0$ deb faraz qilaylik» so‘zlari bilan boshlanadi. «$a \ne b$» bilan tasdiq yolg‘on: $a = 0$, $b = 5$ — $a \ne b$, $b \ne 0$, lekin $ab = 0$. To‘g‘risi: <em>agar $a \ne 0$ va $b \ne 0$ bo‘lsa, u holda $ab \ne 0$</em>.</p>
+        </div>
+        <div class="bones">
+          <details class="bone" open><summary>ekvivalent shakl</summary><div class="bone-body">
+            <p>Agar $ab = 0$ bo‘lsa, u holda $a = 0$ yoki $b = 0$ (kontrapozitsiya). $(x - 2)(x - 3) = 0$ kabi tenglamalarni yechishda u aynan shu ko‘rinishda qo‘llanadi — to‘g‘ri, endi butun sonlar halqasida.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="nolning bo‘luvchilari yo‘q">
+          <p><b>(a) Sonlarda.</b> $3 \cdot 7 = 21 \ne 0$.</p>
+          <p><b>(b) Hayotdan.</b> Kamida bitta quti bo‘lsa va har birida kamida bitta buyum bo‘lsa — buyumlar soni nol emas.</p>
+          <p><b>(c) Dasturlashda.</b> $2^{32}$ modul bo‘yicha arifmetikada nolning bo‘luvchilari bor: $65536 \cdot 65536 \equiv 0$. Xeshlar va indekslardagi klassik to‘lib ketish (overflow) xatolari shundan.</p>
+        </div>
+        <div class="env note" data-label="$\mathbf{N}$ dan tashqaridagi kontrmisol">
+          <p>$6$ modul bo‘yicha: $2 \cdot 3 \equiv 0$, holbuki $2 \not\equiv 0$ va $3 \not\equiv 0$. Matritsalarda: $\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}^2 = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teoremaning isboti"><span class="sp">Isbot</span>. $a \ne 0$ va $b \ne 0$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Isbot to‘g‘ri $a \ne 0$, $b \ne 0$ shartga asoslanadi (teorema ifodasidagi bosma xatoga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teoremaning isboti">2.6-teoremaga ko‘ra shunday $m$ va $n$ natural sonlar mavjudki, $a = m + 1$ va $b = n + 1$.</summary>
+      <div class="sent-body">
+        <p>Ikkalasi ham noldan farqli — ikkalasining ham oldingisi bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teoremaning isboti">VI va IV aksiomalarga ko‘ra quyidagiga egamiz: $$a \cdot b = a \cdot (n + 1) = a \cdot n + a = a \cdot n + (m + 1) = (a \cdot n + m) + 1.$$</summary>
+      <div class="sent-body">
+        <p>$a(n + 1) = an + a$ — VI aksioma; $a = m + 1$ ni o‘rniga qo‘ydik; $an + (m + 1) = (an + m) + 1$ — IV aksioma (1-§ bo‘yicha). Ko‘paytma «nimadir $+1$» ko‘rinishidagi son bo‘lib chiqdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teoremaning isboti">I aksiomaga ko‘ra $(a \cdot n + m) + 1 \ne 0$.</summary>
+      <div class="sent-body">
+        <p>$x + 1$ ko‘rinishidagi son nolga teng emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.15-teoremaning isboti">Demak, $a \cdot b \ne 0$. $\square$</summary>
+      <div class="sent-body">
+        <p>Teorema isbotlandi (tuzatilgan ifodasida).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.16-teorema">2.16-TEOREMA (KO‘PAYTIRISH UCHUN QISQARTIRISH QONUNI). <em>Istalgan natural $a$, $b$, $c$ uchun, agar $ac = bc$ va $c \ne 0$ bo‘lsa, u holda $a = b$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Noldan farqli ko‘paytuvchiga qisqartirish mumkin.</strong> Istalgan $c \ne 0$ ko‘paytirishga nisbatan regulyar.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$c \ne 0$» — majburiy</summary><div class="bone-body">
+            <p>$2 \cdot 0 = 5 \cdot 0$, lekin $2 \ne 5$: nolga qisqartirib bo‘lmaydi.</p>
+          </div></details>
+          <details class="bone" open><summary>nega «$c$ ga bo‘lamiz» emas</summary><div class="bone-body">
+            <p>$\mathbf{N}$ da bo‘lish yo‘q; 2.4-teorema ayirish o‘rnini bosganidek, qisqartirish qonuni bo‘lish o‘rnini bosadi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="ko‘paytuvchini qisqartirish">
+          <p><b>(a) Sonlarda.</b> $x \cdot 6 = 4 \cdot 6 \Rightarrow x = 4$.</p>
+          <p><b>(b) Hayotdan.</b> Agar $c$ ta bir xil dastadagi varaqlar soni $c$ ta boshqa bir xil dastadagi varaqlar soniga teng bo‘lsa, dastalarda varaqlar teng.</p>
+          <p><b>(c) Dasturlashda.</b> Masshtablash: to‘lib ketishsiz butun sonlarda <code>scale != 0</code> bo‘lgan <code>a * scale == b * scale</code> dan <code>a == b</code> kelib chiqadi; $2^{32}$ modul bo‘yicha esa juft <code>scale</code> uchun bu noto‘g‘ri.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$6$ modul bo‘yicha: $1 \cdot 2 \equiv 4 \cdot 2$ ($2 \equiv 8$), $2 \not\equiv 0$, lekin $1 \not\equiv 4$. Nolning bo‘luvchisiga qisqartirib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.16-teoremaning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra, $$\text{(1)}\quad ac = bc,\ c \ne 0.$$</summary>
+      <div class="sent-body">
+        <p>Berilganlarni yozamiz. Isbot — teskarisini faraz qilish bilan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.16-teoremaning isboti">$a \ne b$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish (<a data-lesson="7.3"></a>): maqsad — ziddiyatga kelish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130" data-role="2.16-teoremaning isboti">2.8-teoremaga ko‘ra, yo shunday $k$ mavjudki, $a + k = b$ va $k \ne 0$, yo shunday $m$ mavjudki, $a = b + m$ va $m \ne 0$.</summary>
+      <div class="sent-body">
+        <p>Trixotomiya: $a \ne b$ bo‘lganda ($\beta$) va ($\gamma$) hollari qoladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«2.8-teoremaga ko‘ra» deb bosilgan; bu <strong>2.9</strong>-teorema (trixotomiya). Paragrafda 2.8 raqami ostida — nolga teng yig‘indi haqidagi natija.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="130–131" data-role="2.16-teoremaning isboti">Birinchi holda $bc = ac + kc$ va (1) ga ko‘ra $bc = bc + kc$, bu esa (2.5-natijaga ko‘ra) mumkin emas, chunki $k \ne 0$, $c \ne 0$ va (2.15-teoremaga ko‘ra) $kc \ne 0$.</summary>
+      <div class="sent-body">
+        <p>$bc = (a + k)c = ac + kc$ — o‘ng distributivlik (2.10). (1) ga ko‘ra $ac = bc$, shuning uchun $bc = bc + kc$. Lekin $kc \ne 0$ (tuzatilgan ko‘rinishdagi 2.15-teorema: $k \ne 0$, $c \ne 0$), 2.5-natijaga ko‘ra esa noldan farqli sonni qo‘shish sonni o‘zgartiradi. Ziddiyat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="2.16-teoremaning isboti">Ikkinchi holda shunga o‘xshash mulohazalar $a \ne b$ degan faraz ziddiyatga olib kelishini ko‘rsatadi. $\square$</summary>
+      <div class="sent-body">
+        <p>To‘ldiramiz: $a = b + m$, $m \ne 0$ — u holda $ac = bc + mc$, (1) ga ko‘ra $ac = ac + mc$, $mc \ne 0$ — 2.5-natijaga zidlik. Demak, $a = b$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq"><strong>1.</strong> Quyidagi formulalarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Yig‘indilar uchun besh ayniyat — hammasi $n$ bo‘yicha induksiya bilan bitta sxemada isbotlanadi: bazisni tekshirish, so‘ng $n$ uchun formulaning ikkala qismiga keyingi qo‘shiluvchini qo‘shib, o‘ng qismni $n + 1$ uchun formulaga keltirish. «$/6$», «$/3$» bo‘lishlari shunday tushuniladi: o‘ng qism — $6$ ga ($3$ ga) ko‘paytirilganda suratdagi ko‘paytmani beradigan natural son; shuning uchun maxrajga ko‘paytirilgan formulalarni isbotlash qulay. Beshala formula ham $n = 0, \ldots, 11$ uchun hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq (a)">(a) $1 + 3 + 5 + \ldots + (2n + 1) = (n + 1)^2$;</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Dastlabki $n + 1$ ta toq sonning yig‘indisi — kvadrat: $1 = 1^2$, $1 + 3 = 2^2$, $1 + 3 + 5 = 3^2$.</p>
+        <p><strong>Bazis</strong> $n = 0$: chapda bitta $1$ qo‘shiluvchi, o‘ngda $(0 + 1)^2 = 1$.</p>
+        <p><strong>Qadam.</strong> $1 + 3 + \ldots + (2n + 1) = (n + 1)^2$ bo‘lsin. Keyingi toq $2(n + 1) + 1 = 2n + 3$ sonni qo‘shamiz: $(n + 1)^2 + 2n + 3 = n^2 + 4n + 4 = (n + 2)^2$ — bu $n + 1$ uchun formula. $\square$</p>
+        <p><strong>Rasm.</strong> Nuqtalardan tuzilgan $(n + 1) \times (n + 1)$ kvadrat $2n + 3$ ta nuqtadan iborat «burchak» bilan $(n + 2) \times (n + 2)$ gacha to‘ldiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq (b)">(b) $1^2 + 2^2 + \ldots + n^2 = n(n + 1)(2n + 1)/6$;</summary>
+      <div class="sent-body">
+        <p><strong>Bazis</strong> $n = 1$: $1 = 1 \cdot 2 \cdot 3 / 6$. (Bo‘sh yig‘indi nol deb hisoblansa, $n = 0$ bo‘lganda ikkala qism $0$ ga teng.)</p>
+        <p><strong>Qadam.</strong> $6(1^2 + \ldots + n^2) = n(n + 1)(2n + 1)$ ni isbotlaymiz. $6(n + 1)^2$ ni qo‘shamiz: $n(n + 1)(2n + 1) + 6(n + 1)^2 = (n + 1)(2n^2 + n + 6n + 6) = (n + 1)(2n^2 + 7n + 6) = (n + 1)(n + 2)(2n + 3)$ — bu $n + 1$ uchun formula, chunki $2(n + 1) + 1 = 2n + 3$. $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 4$: $1 + 4 + 9 + 16 = 30 = 4 \cdot 5 \cdot 9 / 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq (c)">(c) $n &gt; 1$ uchun $1 \cdot 2 + 2 \cdot 3 + \ldots + (n - 1)n = (n - 1)n(n + 1)/3$;</summary>
+      <div class="sent-body">
+        <p><strong>Bazis</strong> $n = 2$: chapda $1 \cdot 2 = 2$, o‘ngda $1 \cdot 2 \cdot 3 / 3 = 2$. $n &gt; 1$ sharti yig‘indida kamida bitta qo‘shiluvchi bo‘lishi uchun kerak ($n = 1$ bo‘lganda chapdagi yig‘indi bo‘sh).</p>
+        <p><strong>Qadam.</strong> Keyingi $n(n + 1)$ qo‘shiluvchini qo‘shamiz: $\frac{(n - 1)n(n + 1)}{3} + n(n + 1) = \frac{n(n + 1)(n - 1 + 3)}{3} = \frac{n(n + 1)(n + 2)}{3}$ — bu $n + 1$ uchun formula. $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 4$: $2 + 6 + 12 = 20 = 3 \cdot 4 \cdot 5 / 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq (d)">(d) $(1 + 2 + \ldots + n)^2 = 1^3 + 2^3 + \ldots + n^3$;</summary>
+      <div class="sent-body">
+        <p>$S_n = 1 + 2 + \ldots + n = n(n + 1)/2$ deb belgilaymiz (1-§ ning 1-mashqi, <a data-lesson="7.18"></a>).</p>
+        <p><strong>Bazis</strong> $n = 1$: $1^2 = 1^3$.</p>
+        <p><strong>Qadam.</strong> $S_{n + 1}^2 = (S_n + (n + 1))^2 = S_n^2 + 2 S_n (n + 1) + (n + 1)^2 = S_n^2 + n(n + 1)^2 + (n + 1)^2 = S_n^2 + (n + 1)^3$. Farazga ko‘ra $S_n^2 = 1^3 + \ldots + n^3$, demak, $S_{n + 1}^2 = 1^3 + \ldots + (n + 1)^3$. $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 4$: $(1 + 2 + 3 + 4)^2 = 100 = 1 + 8 + 27 + 64$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="1-mashq (e)">(e) $1^2 + 3^2 + \ldots + (2n - 1)^2 = n(2n - 1)(2n + 1)/3$.</summary>
+      <div class="sent-body">
+        <p><strong>Bazis</strong> $n = 1$: $1 = 1 \cdot 1 \cdot 3 / 3$.</p>
+        <p><strong>Qadam.</strong> $(2n + 1)^2$ ni qo‘shamiz: $\frac{n(2n - 1)(2n + 1)}{3} + (2n + 1)^2 = \frac{(2n + 1)(2n^2 - n + 6n + 3)}{3} = \frac{(2n + 1)(2n^2 + 5n + 3)}{3} = \frac{(n + 1)(2n + 1)(2n + 3)}{3}$, bu esa $\frac{(n + 1)(2(n + 1) - 1)(2(n + 1) + 1)}{3}$. $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 3$: $1 + 9 + 25 = 35 = 3 \cdot 5 \cdot 7 / 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="2-mashq"><strong>2.</strong> $n$ elementli to‘plamning $k$ elementli $(1 \leqslant k \leqslant n)$ qism to‘plamlari soni $C_n^k$ quyidagi formula bilan ifodalanishini isbotlang: $$C_n^k = \frac{n(n - 1) \ldots (n - k + 1)}{1 \cdot 2 \ldots k}.$$</summary>
+      <div class="sent-body">
+        <p>$C_n^k$ — <span class="term">kombinatsiyalar soni</span> (binomial coefficient, $\binom{n}{k}$).</p>
+        <p><strong>Yechim.</strong> $n$ elementli $M$ to‘plamning $k$ ta <em>har xil</em> elementidan tuzilgan tartiblangan $\langle x_1, \ldots, x_k\rangle$ majmualar soni $P$ ni ikki usulda sanaymiz.</p>
+        <ol>
+          <li>Bevosita: $x_1$ ni $n$ usulda, $x_2$ ni $n - 1$ usulda, …, $x_k$ ni $n - k + 1$ usulda tanlash mumkin. Qat’iy: bunday majmua — $\{1, \ldots, k\} \to M$ inyeksiya va ularning soni $n(n - 1) \ldots (n - k + 1)$ (1-§ ning 3 (a)-mashqi, <a data-lesson="7.18"></a>).</li>
+          <li>Qism to‘plamlar orqali: har bir $k$ elementli qism to‘plam $k(k - 1) \ldots 1 = 1 \cdot 2 \ldots k$ usulda tartiblanadi ($n = k$ bo‘lgandagi o‘sha mashq), turli qism to‘plamlar esa turli majmualarni beradi. Demak, $P = C_n^k \cdot (1 \cdot 2 \ldots k)$.</li>
+        </ol>
+        <p>Tenglashtirib, formulani olamiz. $\square$ Misol: $C_5^2 = \frac{5 \cdot 4}{1 \cdot 2} = 10$ — $\{1, 2, 3, 4, 5\}$ ning ikki elementli qism to‘plamlari o‘nta.</p>
+        <p>Boshqa yo‘l — 3-mashq yordamida $n$ bo‘yicha induksiya bilan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="3-mashq"><strong>3.</strong> $n \geqslant k &gt; 1$ uchun $C_{n+1}^k = C_n^k + C_n^{k-1}$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Kombinatorik.</strong> $M$ — $n + 1$ elementli to‘plam, $x \in M$ bo‘lsin. $M$ ning $k$ elementli qism to‘plamlari ikki kesishmaydigan sinfga bo‘linadi: $x$ ni o‘z ichiga olmaydiganlari — bular $M \setminus \{x\}$ ning $k$ elementli qism to‘plamlari, ularning soni $C_n^k$; $x$ ni o‘z ichiga oladiganlari — ular $M \setminus \{x\}$ ning $(k - 1)$ elementli qism to‘plamlariga o‘zaro bir qiymatli mos keladi ($x$ ni chiqarib tashlash), ularning soni $C_n^{k - 1}$. $n \geqslant k &gt; 1$ sharti ikkala son 2-mashq formulasi bilan aniqlanganini kafolatlaydi ($1 \leqslant k - 1$, $k \leqslant n$). $\square$</p>
+        <p><strong>Algebraik</strong> (2-mashq formulasi bo‘yicha): $C_n^k + C_n^{k - 1} = \frac{n!}{k!(n - k)!} + \frac{n!}{(k - 1)!(n - k + 1)!} = \frac{n!\,(n - k + 1 + k)}{k!\,(n - k + 1)!} = C_{n + 1}^k$.</p>
+        <p><strong>Tekshirish.</strong> $C_5^2 = 10 = C_4^2 + C_4^1 = 6 + 4$. Bu — Paskal uchburchagi qoidasi. ($C_n^0 = 1$ deb olinsa, tenglik $k = 1$ bo‘lganda ham to‘g‘ri.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="4-mashq"><strong>4.</strong> Istalgan natural $n &gt; 1$ uchun quyidagini isbotlang: $$(x + 1)^n = x^n + C_n^1 x^{n-1} + C_n^2 x^{n-2} + \ldots + C_n^n.$$</summary>
+      <div class="sent-body">
+        <p>$y = 1$ bo‘lgandagi Nyuton binomi (binomial theorem).</p>
+        <p><strong>Bazis</strong> $n = 2$: $(x + 1)^2 = x^2 + 2x + 1$, bunda $C_2^1 = 2$, $C_2^2 = 1$.</p>
+        <p><strong>Qadam.</strong> Formula $n$ uchun to‘g‘ri bo‘lsin. U holda $(x + 1)^{n + 1} = (x + 1)^n x + (x + 1)^n$. $x^{n + 1 - k}$ ($1 \leqslant k \leqslant n$) oldidagi koeffitsiyent birinchi qo‘shiluvchida — $C_n^k$, ikkinchisida — $C_n^{k - 1}$ ($k = 1$ bo‘lganda bu $x^n$ oldidagi $1$ koeffitsiyenti); yig‘indida — 3-mashqqa ko‘ra $C_{n + 1}^k$ ($k = 1$ uchun: $C_n^1 + 1 = n + 1 = C_{n + 1}^1$). Bosh koeffitsiyent $1$, ozod had $C_n^n = 1 = C_{n + 1}^{n + 1}$. $\square$</p>
+        <p><strong>Kombinatorik.</strong> $n$ ta $(x + 1)$ qavs ko‘paytmasida $x^{n - k}$ hadi $k$ ta qavsdan bir olinganda hosil bo‘ladi; shu $k$ ta qavsni tanlash usullari soni — $C_n^k$.</p>
+        <p>$n &gt; 1$ sharti majburiy emas: $n = 1$ bo‘lganda ham $(x + 1)^1 = x + C_1^1$ formula to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="5-mashq"><strong>5.</strong> Quyidagini isbotlang: $$1 + C_n^1 + C_n^2 + \ldots + C_n^n = 2^n.$$</summary>
+      <div class="sent-body">
+        <p><strong>1-yechim.</strong> 4-mashqqa $x = 1$ ni qo‘yamiz: $2^n = 1 + C_n^1 + \ldots + C_n^n$ ($n = 1$ uchun: $1 + 1 = 2$).</p>
+        <p><strong>2-yechim (sanash).</strong> Chapda — $n$ elementli to‘plamning elementlar soni bo‘yicha ajratilgan barcha qism to‘plamlari soni: $1$ ta bo‘sh, $C_n^1$ ta bir elementli, …, $C_n^n = 1$ — butun to‘plam. O‘ngda — o‘sha son (1-§ ning 2-mashqi: $n$ elementli to‘plamning $2^n$ ta qism to‘plami bor). $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 4$: $1 + 4 + 6 + 4 + 1 = 16$. MLda: belgilarning $2^n$ ta qism to‘plami bor — shuning uchun ularning hammasini birma-bir ko‘rib chiqish $n = 40$ bo‘lgandayoq imkonsiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="6-mashq"><strong>6.</strong> $\displaystyle\sum_{k=0}^{n} (C_n^k)^2 = C_{2n}^n$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>Vandermond ayniyatining (Vandermonde’s identity) xususiy holi. $k = 0$ bo‘lgan qo‘shiluvchi $C_n^0 = 1$ kelishuvini talab qiladi (bitta bo‘sh qism to‘plam) — 2-mashq uni qamrab olmaydi ($k \geqslant 1$).</p>
+        <p><strong>Yechim.</strong> $M = A \cup B$, $A \cap B = \varnothing$, $|A| = |B| = n$ bo‘lsin. $M$ ning $n$ elementli qism to‘plamlari soni $C_{2n}^n$ ga teng. Ularni $A$ dan olingan elementlar soni $k$ bo‘yicha ajratamiz: u holda $B$ dan $n - k$ ta olingan va bunday qism to‘plamlar $C_n^k \cdot C_n^{n - k}$ ta. $C_n^{n - k} = C_n^k$ ($n - k$ ta elementni tanlash — tanlanmagan $k$ tasini tanlash bilan bir xil) bo‘lgani uchun $C_{2n}^n = \sum_{k = 0}^{n} (C_n^k)^2$ ni olamiz. $\square$</p>
+        <p><strong>Tekshirish.</strong> $n = 2$: $1 + 4 + 1 = 6 = C_4^2$; $n = 3$: $1 + 9 + 9 + 1 = 20 = C_6^3$ ($n \leqslant 11$ uchun ham tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="131" data-role="7-mashq"><strong>7.</strong> Istalgan $a$, $b$, $c$ va $d$ natural sonlar uchun $a + b + c + d$ yig‘indi qo‘shiluvchilar tartibiga bog‘liq emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>$a + b + c + d$ deganda $((a + b) + c) + d$ tushuniladi; assotsiativlikka ko‘ra (2.1-teorema) qavslarning istalgan joylashuvi o‘sha sonni beradi. Qo‘shiluvchilar tartiblari soni $4! = 24$.</p>
+        <p><strong>Lemma.</strong> Ikki <em>qo‘shni</em> qo‘shiluvchining o‘rnini almashtirish yig‘indini o‘zgartirmaydi. Dastlabki ikkitasi uchun: $(a + b) + \ldots = (b + a) + \ldots$ — kommutativlik. O‘rtadagi yoki oxiridagi ikki qo‘shni uchun: $(x + y) + z = x + (y + z) = x + (z + y) = (x + z) + y$ — assotsiativlik, kommutativlik, assotsiativlik; bu yerda $x$ — oldingilarning hammasi yig‘indisi.</p>
+        <p><strong>Xulosa.</strong> Qo‘shiluvchilarning istalgan tartibi $a, b, c, d$ dan qo‘shnilarning o‘rnini ketma-ket almashtirish bilan hosil bo‘ladi (pufakchali saralashdagi kabi: ko‘pi bilan $6$ ta almashtirish). Har bir qadamda yig‘indi o‘zgarmaydi, demak, barcha $24$ ta yig‘indi teng. $\square$</p>
+        <p><strong>Misol.</strong> $d + c + b + a$: $abcd \to bacd \to bcad \to bcda \to cbda \to cdba \to dcba$ — qo‘shnilarning oltita almashinuvi. $n$ ta qo‘shiluvchi uchun ham o‘sha dalil — $n$ bo‘yicha induksiya bilan; dasturlashda bu butun sonlarning <code>sum</code> yig‘indisi elementlar tartibiga bog‘liq emasligini kafolatlaydi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Hali isbotlanmagan narsadan foydalanish">
+    <p>Paragraf isbotlarida $0 + a = a$ yoki $1 \cdot a = a$ ekanini «shunchaki bilish» mumkin emas: aksiomalar faqat $a + 0 = a$ va $a \cdot 0 = 0$ ni beradi. Chap variantlar — alohida natijalar (2.3-teorema, 2.11-lemma). Teoremalar tartibi muhim: qo‘shishning kommutativligi 2.2-lemmaga, ko‘paytirishning kommutativligi esa 2.10 o‘ng distributivlikka tayanadi.</p>
+  </div>
+  <div class="env warn" data-label="Induksiyani «boshqa» o‘zgaruvchi bo‘yicha olib borish">
+    <p>Aksiomalar <em>ikkinchi</em> argumentni ochadi: $m + (n + 1)$, $m(n + 1)$. $a + (b + c) = (a + b) + c$ da birinchi argument bo‘yicha induksiya aksiomalar jim turadigan $(a + 1) + \ldots$ ga borib taqaladi. Ikkinchi argument bo‘lib turgan o‘zgaruvchini tanlang.</p>
+  </div>
+  <div class="env warn" data-label="Isbotlanayotgan narsani faraz qilish">
+    <p>Induktiv faraz — $\forall c\, A(c)$ emas, bitta $n$ uchun $A(n)$. Qadamda $A(n + 1)$ ni shunchaki qo‘yish emas, aksiomalarni qo‘llab <em>keltirib chiqarish</em> kerak.</p>
+  </div>
+  <div class="env warn" data-label="Nolga qisqartirish">
+    <p>Ko‘paytirish uchun qisqartirish qonuni $c \ne 0$ ni talab qiladi: $2 \cdot 0 = 5 \cdot 0$ dan $2 = 5$ kelib chiqmaydi. Qo‘shish uchun cheklov yo‘q — istalgan $c$ ga qisqartirish mumkin.</p>
+  </div>
+  <div class="env warn" data-label="«Har doimgidek» ayirish">
+    <p>$\mathbf{N}$ da $a - b$ faqat 2.9-teoremaning ($\alpha$) yoki ($\gamma$) holida, ya’ni $b$ soni $a$ dan «katta bo‘lmaganda» aniqlangan. $\mathbf{N}$ da $3 - 5$ yozuvi ma’nosiz, dasturlardagi ishorasiz tiplar esa indamay to‘lib ketadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobdagi raqamlarga tekshirmasdan ishonish">
+    <p>Bu paragrafda bir necha bosma xato bor: 122-betdagi qo‘shish aksiomalari IV va V deb raqamlangan (1-§ bo‘yicha — III va IV), 2.15-teoremada «$a \ne 0$» o‘rniga «$a \ne b$», 2.16-teoremada 2.9 o‘rniga «2.8-teorema»ga havola. Har bir havolani u ko‘rsatayotgan formula bilan solishtiring.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Aksiomalar</strong> (1-§ bo‘yicha): III $m + 0 = m$, IV $m + (n + 1) = (m + n) + 1$, V $m \cdot 0 = 0$, VI $m(n + 1) = mn + m$ — ikkinchi argument bo‘yicha rekursiya; I, II («$+1$» haqida) va VII (induksiya) bilan birga ular qo‘shish va ko‘paytirishni bir qiymatli beradi.</li>
+      <li><strong>Qo‘shish</strong>: assotsiativ (2.1), kommutativ (2.3, birni o‘tkazish haqidagi 2.2-lemma orqali), $0$ — neytral element; $\langle \mathbf{N}, +, 0\rangle$ — additiv monoid. Qisqartirish qonuni $a + c = b + c \Rightarrow a = b$ (2.4).</li>
+      <li><strong>Nol va oldingi son</strong>: $b \ne 0$ bo‘lganda $a + b \ne a$ (2.5); har bir $a \ne 0$ — bu $b + 1$ (2.6); faqat $a = b = 0$ bo‘lganda $a + b = 0$ (2.7, 2.8).</li>
+      <li><strong>Trixotomiya</strong> (2.9): $a = b$, $a + k = b$, $a = b + m$ ($k, m \ne 0$) dan roppa-rosa bittasi. <strong>Ayirma</strong> $a - b$ — $b + k = a$ bo‘ladigan yagona $k$; faqat $a = b$ yoki $a = b + m$ bo‘lganda mavjud.</li>
+      <li><strong>Ko‘paytirish</strong>: $m \cdot 1 = m$ va $1 \cdot m = m$ (2.11), o‘ngdan (2.10) va chapdan (2.13) distributiv, kommutativ (2.12), assotsiativ (2.14); $\langle \mathbf{N}, \cdot, 1\rangle$ — multiplikativ monoid. Nolning bo‘luvchilari yo‘q (2.15, kitobda bosma xato bor), $c \ne 0$ ga qisqartirish (2.16).</li>
+      <li>Usul bitta: ortiqcha o‘zgaruvchilarni <strong>tayinlash</strong>, aksiomalar ochadigan argument bo‘yicha <strong>induksiya</strong> olib borish va oxirida <strong>umumlashtirish</strong>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Kulikovda qaysi tenglik natural sonlar sistemasining (teoremasi emas) aksiomasi hisoblanadi?", "options": ["$0 + m = m$", "$m + 0 = m$", "$1 \\cdot m = m$", "$m + n = n + m$"], "answer": 1, "explain": "III aksioma (1-§ bo‘yicha): $m + 0 = m$. Chap neytrallik $0 + m = m$ 2.3-teorema ichida isbotlanadi, $1 \\cdot m = m$ — 2.11-lemma, kommutativlik — 2.3-teorema."},
+      {"q": "$a + (b + c) = (a + b) + c$ assotsiativlikni isbotlashda induksiya qaysi o‘zgaruvchi bo‘yicha olib boriladi?", "options": ["$a$ bo‘yicha", "$b$ bo‘yicha", "$c$ bo‘yicha", "birdaniga uchalasi bo‘yicha"], "answer": 2, "explain": "$a$ va $b$ tayinlanadi, induksiya $c$ bo‘yicha: $m + (n + 1) = (m + n) + 1$ aksiomasi aynan ikkinchi qo‘shiluvchini ochadi, $c$ esa ikkala qismda ham ikkinchi bo‘lib turadi."},
+      {"q": "2.2-lemma $(a + 1) + b = a + (b + 1)$ nima uchun kerak?", "options": ["qo‘shishning assotsiativligi uchun", "qo‘shishning kommutativligi uchun", "qisqartirish qonuni uchun", "ayirma ta’rifi uchun"], "answer": 1, "explain": "U 2.3-teoremada ikki marta ishlatiladi: $(n + 1) + 0 = n + (0 + 1)$ va $n + (a + 1) = (n + 1) + a$."},
+      {"q": "Qo‘shish uchun qisqartirish qonunining (2.4-teorema) kaliti qaysi aksioma?", "options": ["I: $n + 1 \\ne 0$", "II: $m + 1 = n + 1$ dan $m = n$ kelib chiqadi", "V: $m \\cdot 0 = 0$", "VI: $m(n + 1) = mn + m$"], "answer": 1, "explain": "II aksioma — bu $1$ ga qisqartirish qonuni; $c$ bo‘yicha induksiya uni istalgan $c$ ga yoyadi (isbotning (3) va (4) formulalari)."},
+      {"q": "$\\mathbf{N}$ da qanday $a$, $b$ uchun $a - b$ ayirma mavjud?", "options": ["istalganlari uchun", "faqat $a = b$ bo‘lganda", "$a = b$ yoki $a = b + m$ ($m \\ne 0$) bo‘lganda", "$a + k = b$ ($k \\ne 0$) bo‘lganda"], "answer": 2, "explain": "Bular 2.9-teoremaning ($\\alpha$) va ($\\gamma$) shartlari. ($\\beta$) holida $b + k = a$ tenglamaning $\\mathbf{N}$ da yechimi yo‘q."},
+      {"q": "Nega natural sonlarning ayirmasi, agar mavjud bo‘lsa, yagona?", "options": ["I aksiomaga ko‘ra", "qo‘shish uchun qisqartirish qonuniga ko‘ra", "2.6-teoremaga ko‘ra", "distributivlikka ko‘ra"], "answer": 1, "explain": "$b + k = a$ va $b + m = a$ dan $b + k = b + m$ kelib chiqadi, qisqartirish qonuniga ko‘ra esa (kommutativlik bilan) $k = m$."},
+      {"q": "$4 \\cdot 3$ ni rekursiya bo‘yicha hisoblashda (2-rasm) V–VI aksiomalar necha marta qo‘llanadi?", "options": ["3", "4", "7", "12"], "answer": 1, "explain": "Bir marta V ($4 \\cdot 0 = 0$) va uch marta VI ($4 \\cdot 1$, $4 \\cdot 2$, $4 \\cdot 3$): jami $n + 1 = 4$ marta."},
+      {"q": "2.15-teorema ifodasida qanday bosma xato bor?", "options": ["bosma xato yo‘q", "«$a \\ne 0$» o‘rniga «$a \\ne b$»", "«$ab = 0$» o‘rniga «$ab \\ne 0$»", "«$b = 0$» o‘rniga «$b \\ne 0$»"], "answer": 1, "explain": "«$a \\ne b$» bilan tasdiq yolg‘on ($a = 0$, $b = 5$). Isbot $a \\ne 0$ va $b \\ne 0$ dan boshlanadi."},
+      {"q": "$\\langle \\mathbf{N}, \\cdot, 1\\rangle$ haqidagi qaysi tasdiq to‘g‘ri?", "options": ["bu gruppa", "bu monoid va noldan farqli har bir element teskarilanuvchi", "bu istalgan $c \\ne 0$ ga qisqartirish mumkin bo‘lgan monoid", "unda nolning bo‘luvchilari bor"], "answer": 2, "explain": "Assotsiativlik (2.14) va neytral bir uni monoid qiladi; $c \\ne 0$ ga qisqartirish — 2.16-teorema. Faqat $1$ teskarilanuvchi, nolning bo‘luvchilari yo‘q (2.15)."},
+      {"q": "$\\sum_{k=0}^{3} (C_3^k)^2$ nimaga teng (6-mashq)?", "options": ["$8$", "$16$", "$20$", "$64$"], "answer": 2, "explain": "$1 + 9 + 9 + 1 = 20 = C_6^3$."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

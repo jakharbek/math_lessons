@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.28">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.28 Pog‘onali matritsalar va chiziqli tenglamalar sistemalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi beshinchi bobining «Pog‘onali matritsalar va chiziqli tenglamalar sistemalari» nomli 3-§ i jumlama-jumla: pog‘onali va keltirilgan pog‘onali matritsalar, satr rangi, bir jinsli sistemalar, yechimlarning fundamental sistemasi, o‘zgaruvchilarni ketma-ket yo‘qotish usuli (Gauss usuli) va barcha yetti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_28/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Oldingi ikki paragrafda vektorlar sistemasining rangi, matritsaning rangi va chiziqli tenglamalar sistemasining birgalikdalik mezoni paydo bo‘ldi. Lekin amalda $5 \times 7$ matritsaning rangini yoki o‘nta tenglamadan iborat sistemaning barcha yechimlarini <em>qanday</em> topish mumkin? Bu paragrafning javobi — <span class="term">pog‘onali matritsalar</span> (row echelon form) va <span class="term">o‘zgaruvchilarni ketma-ket yo‘qotish usuli</span> (Gaussian elimination, Gauss usuli): satrlarni elementar almashtirish orqali istalgan matritsa «zinapoya» ko‘rinishiga keltiriladi, zinapoyada esa rang ham, yechimlar ham darhol ko‘rinadi.</p>
+  <p>Beshinchi bobga tayanamiz: $F^n$ arifmetik fazo, chiziqli bog‘liqlik, vektorlarning ekvivalent sistemalari, bazis va rang — <a data-lesson="7.26"></a>; chiziqli tenglamalar sistemalari, teng kuchlilik, sistemalarning elementar almashtirishlari, satr va ustun ranglari, Kroneker — Kapelli teoremasi hamda bir jinsli bo‘lmagan sistemaning bir jinsli sistema bilan bog‘lanishi — <a data-lesson="7.27"></a>. Maydon — <a data-lesson="7.22" data-case="gen"></a> dan, ekvivalentlik munosabati — <a data-lesson="7.10" data-case="gen"></a> dan.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>chiziqli sistemalarni yechish</strong> — <code>numpy.linalg.solve</code> va uning ichidagi LU-yoyilma — bu yetakchi elementni tanlashli Gauss usuli;</li>
+    <li><strong>belgilar matritsasining rangi</strong>: agar rang belgilar sonidan kichik bo‘lsa, belgilar chiziqli bog‘liq (multikollinearlik) va chiziqli regressiya vaznlari bir qiymatli aniqlanmaydi;</li>
+    <li>matritsaning <strong>yadrosi (null space)</strong> — bir jinsli sistema yechimlari to‘plami; uning bazisi — shu paragrafdagi yechimlarning fundamental sistemasi; model uchun «ko‘rinmas» yo‘nalishlar yadro orqali tavsiflanadi;</li>
+    <li><strong>umumiy yechim = xususiy yechim + bir jinsli sistema yechimi</strong>: yetarlicha aniqlanmagan sistemaning barcha yechimlari shunday tuzilgan (masalan, oz sonli misolga ideal moslangan cheksiz ko‘p vaznlar).</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) beshinchi bobi «Arifmetik vektor fazolar va chiziqli tenglamalar sistemalari»ning «Pog‘onali matritsalar va chiziqli tenglamalar sistemalari» nomli 3-§ i bo‘yicha boradi, 198–209-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa — kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari tahlilda qayd etilgan: formulalardagi bosma xatolar kitobda qanday bo‘lsa, shunday qoldirilgan (bosilmay qolgan belgilar tiklangan). Ikkita interaktiv rasm matritsani pog‘onali ko‘rinishga qadam-baqadam keltirishni va ikki tenglamali sistemalarning tekislikdagi yechimlarini ko‘rsatadi. Oxirida — barcha yetti mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — maydon, $F$ — uning asosiy to‘plami, $F^n$ — $(\xi_1, \ldots, \xi_n)$ satrlarning $n$ o‘lchamli arifmetik fazosi (<a data-lesson="7.26"></a>). $\|\gamma_{ik}\|$ matritsa — elementlari $\gamma_{ik}$ bo‘lgan matritsa ($i$ — satr raqami, $k$ — ustun raqami); $A_i$ — $A$ matritsaning $i$-satri, $A^k$ — uning $k$-ustuni. $r(A)$ — satr rangi (<a data-lesson="7.27"></a>); 2.9-teoremaga ko‘ra u ustun rangiga teng, shuning uchun bundan keyin oddiygina «rang» deyiladi. $L(C_1, \ldots, C_s)$ — chiziqli qobiq. Qalin harfli $\boldsymbol{a}$, $\boldsymbol{d}$, $\mathbf{0}$ — vektorlar. Matritsalar orasidagi $\sim$ belgisi — satr bo‘yicha ekvivalentlik. $\square$ — isbotning oxiri.</p>
+    <p>Kulikovda vektorlar sistemasining <strong>elementar almashtirishlari</strong> (1.8-teoremadan oldingi ta’rif, 181-bet) — bular: (α) vektorni nolmas skalyarga ko‘paytirish, (β) vektorga sistemaning skalyarga ko‘paytirilgan boshqa vektorini qo‘shish, (γ) nol vektorni chiqarib tashlash yoki kiritish; (α) va (β) <em>maxsus bo‘lmagan</em>, (γ) esa <em>maxsus</em> almashtirish deb ataladi. Bu ro‘yxatda satrlar o‘rnini almashtirish yo‘q, nol satrni o‘chirish esa bor — bu muhim: Kulikovda satr bo‘yicha ekvivalent matritsalarning satrlari soni <em>har xil</em> bo‘lishi mumkin.</p>
+  </div>
+</section>
+
+<section id="steps">
+  <h2>Pog‘onali matritsalar</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. POG‘ONALI MATRITSALAR VA CHIZIQLI TENGLAMALAR SISTEMALARI</p>
+    <p class="reader-h">Pog‘onali matritsalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198">$$A = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n}\\ \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}$$ — $\mathscr{F}$ maydon ustidagi $m \times n$ matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning boshlang‘ich ma’lumotlari: $m$ ta satr va $n$ ta ustundan iborat to‘g‘ri to‘rtburchakli jadval, uning $\alpha_{ik}$ elementlari — $\mathscr{F}$ maydonning skalyarlari (masalan, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ yoki $\mathbf{Z}_p$). Birinchi indeks — satr raqami, ikkinchisi — ustun raqami: $\alpha_{23}$ ikkinchi satr va uchinchi ustunda turadi.</p>
+        <p>O‘rtadagi nuqtalar satri «va hokazo» degani: satrlar istalgancha bo‘lishi mumkin. Har bir $A_i = (\alpha_{i1}, \ldots, \alpha_{in})$ satr — $F^n$ dagi vektor, har bir ustun — $F^m$ dagi (vertikal yozilgan) vektor. Shuning uchun 1-§ dan vektorlar sistemalari haqida ma’lum bo‘lgan hamma narsa (<a data-lesson="7.26"></a>) matritsaning satrlari va ustunlariga qo‘llanadi.</p>
+        <div class="env example" data-name="2 × 3 matritsa">
+          <p>$\begin{bmatrix} 1 &amp; 0 &amp; -2\\ 3 &amp; 5 &amp; 7\end{bmatrix}$ — $\mathbf{Q}$ ustidagi $2 \times 3$ matritsa: $\alpha_{13} = -2$, $\alpha_{22} = 5$; satrlari — $\mathbf{Q}^3$ fazoning $(1, 0, -2)$ va $(3, 5, 7)$ vektorlari. NumPy’da bu <code>np.array([[1, 0, -2], [3, 5, 7]])</code>, <code>A[1, 2]</code> esa — $\alpha_{23} = 7$ element (indekslar noldan boshlanadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="Ta’rif (satrning yetakchi elementi)"><em>Matritsa satrining yetakchi elementi</em> deb satrning (chapdan o‘ngga sanaganda) birinchi nolmas elementiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Satrning» — bitta $A_i$ satrning; «(chapdan o‘ngga sanaganda) birinchi» — ustun raqami eng kichik bo‘lgan; «nolmas» — maydonning nolidan farqli. Agar $(\alpha_{i1}, \ldots, \alpha_{in})$ satrda avval nollar kelib, $k$-o‘rinda birinchi nolmas element tursa, yetakchi element — $\alpha_{ik}$, $k$ esa — uning ustuni raqami. Nol satrning yetakchi elementi yo‘q.</p>
+        <div class="env example" data-name="yetakchi elementlar">
+          <p><b>(a) Sonlarda.</b> $(0, 0, 3, 0, 5)$ satrning yetakchi elementi — uchinchi ustundagi $3$; $(-1, 2, 0)$ niki — birinchi ustundagi $-1$; $(0, 0, 0)$ ning yetakchi elementi yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Satr — hafta kunlari bo‘yicha jadval, unda $0$ — «dars yo‘q»: yetakchi element — dars bor bo‘lgan birinchi kun.</p>
+          <p><b>(c) Dasturlashda.</b> <code>next((k for k, v in enumerate(row) if v != 0), None)</code> — yetakchi element ustunining raqami (nol satr uchun esa <code>None</code>). Sonli hisoblarda «nolmas» deganda «moduli chegaradan katta» tushuniladi, aks holda $10^{-17}$ yaxlitlash xatosi yetakchi element deb hisoblanib qoladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(0, 2, 7)$ satrning yetakchi elementi $7$ ham (eng kattasi), $0$ ham (umuman birinchisi) emas, balki $2$ — birinchi <em>nolmas</em> elementdir. «Yetakchi» degani «kattaligi bo‘yicha eng muhim» degani emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="Ta’rif (asosiy ustun)">Agar matritsaning ustunida matritsaning biror satrining yetakchi elementi bo‘lsa, bu ustun <em>asosiy</em> ustun deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Biror satrining» — kamida bitta satrning. Asosiy ustun — qaysidir satr «boshlanadigan» ustun. Pog‘onali matritsada asosiy ustunlar — «pog‘onalar» joylashgan o‘rinlar; keyinroq asosiy ustunlarga mos o‘zgaruvchilar <em>bosh</em>, qolganlari <em>erkin</em> o‘zgaruvchilar bo‘ladi.</p>
+        <div class="env example" data-name="asosiy ustunlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix} 1 &amp; 2 &amp; 0 &amp; 4\\ 0 &amp; 0 &amp; 3 &amp; 1\end{bmatrix}$ da yetakchi elementlar $1$ (1-ustun) va $3$ (3-ustun) — asosiy ustunlar 1- va 3-ustunlar; 2- va 4-ustunlar asosiy emas.</p>
+          <p><b>(b) Hayotdan.</b> Agar satrlar — xodimlar, ustunlar — kunlar bo‘lsa, asosiy ustunlar — kimdir ishni <em>boshlagan</em> kunlar.</p>
+          <p><b>(c) Dasturlashda.</b> SymPy: <code>Matrix(A).rref()</code> juftlikni qaytaradi — keltirilgan matritsa va asosiy ustunlar (pivot columns) raqamlari korteji.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nolmas elementlari bor ustun asosiy bo‘lishi shart emas: $\begin{bmatrix}1 &amp; 5\\ 2 &amp; 6\end{bmatrix}$ da ikkala satr ham 1-ustunda boshlanadi va 2-ustun, unda $5$ va $6$ bo‘lsa ham, asosiy emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="Ta’rif (pog‘onali matritsa)">TA’RIF. Agar $A$ matritsa quyidagi shartlarni qanoatlantirsa, u <em>pog‘onali</em> matritsa deb ataladi:<br>(1) matritsaning nol satrlari (agar ular mavjud bo‘lsa) barcha nolmas satrlardan pastda joylashgan;<br>(2) agar $\alpha_{1k_1}, \alpha_{2k_2}, \ldots, \alpha_{rk_r}$ — matritsaning nolmas satrlarining yetakchi elementlari bo‘lsa, u holda $k_1 &lt; k_2 &lt; \ldots &lt; k_r$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (1) shart: barcha nol satrlar — pastda; demak, nolmas satrlar — birinchi $r$ ta satr $A_1, \ldots, A_r$ (yetakchi elementlar shu sababli $\alpha_{1k_1}, \ldots, \alpha_{rk_r}$ deb belgilangan: birinchi indeks — satr raqami). (2) shart: $k_i$ — $i$-satr yetakchi elementi ustunining raqami, va bu raqamlar yuqoridan pastga <em>qat’iy</em> o‘sadi — har bir keyingi satr oldingisidan o‘ngroqda boshlanadi. «Pog‘onalar» shundan: har bir yetakchi elementning ostida faqat nollar turadi.</p>
+        <p>Nega $\alpha_{ik_i}$ yetakchi elementning ostida nollar turadi: $j &gt; i$ satrning yetakchi elementi $k_j &gt; k_i$ ustunda, demak, uning $k_j$ dan chapdagi barcha elementlari, jumladan $k_i$-ustundagisi ham, nol.</p>
+        <div class="env example" data-name="pog‘onali matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix} 2 &amp; 1 &amp; 0 &amp; 3\\ 0 &amp; 0 &amp; 5 &amp; 1\\ 0 &amp; 0 &amp; 0 &amp; 0\end{bmatrix}$: $r = 2$, $k_1 = 1 &lt; k_2 = 3$, nol satr pastda — pog‘onali.</p>
+          <p><b>(b) Hayotdan.</b> Zinapoya: har bir keyingi pog‘ona oldingisidan o‘ngroqda va pastroqda boshlanadi; «bo‘sh» qavatlar (nol satrlar) — faqat pastda.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gauss usulidan so‘ng belgilar matritsasi pog‘onali bo‘ladi; undagi nolmas satrlar soni — rang (quyidagi 3.3-teorema). Belgilar bir-birini takrorlamasligi shunday tekshiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ (1) shartni buzadi: nol satr nolmas satrdan yuqorida. $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ (2) shartni buzadi: $k_1 = 2 &gt; k_2 = 1$. $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ ham (2) shartni buzadi: $k_1 = k_2 = 1$ — tengsizlik qat’iy bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="Misol">Pog‘onali matritsalarga <span class="sp">misollar</span>: 1) nol matritsa, 2) bir satrli matritsa, 3) birlik matritsa, 4) yuqori uchburchakli matritsa $$\begin{bmatrix}\alpha_{11} &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1n}\\ 0 &amp; \alpha_{22} &amp; \ldots &amp; \alpha_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; \ldots &amp; \alpha_{nn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>1) Nol matritsada nolmas satrlar yo‘q ($r = 0$): (1) shart bajarilgan, (2) da esa tekshiradigan narsa yo‘q. 2) Bir satrli matritsada bitta satr bor: agar u nol bo‘lsa — 1) ga qarang, nolmas bo‘lsa — $r = 1$, yagona $k_1$ dan iborat tengsizlikni tekshirish kerak emas. 3) $E$ birlik matritsaning yetakchi elementlari — diagonaldagi birlar, $k_i = i$, va $1 &lt; 2 &lt; \ldots &lt; n$.</p>
+        <p>4) Yuqori uchburchakli matritsa, <strong>agar</strong> barcha $\alpha_{11}, \ldots, \alpha_{nn}$ diagonal elementlari noldan farqli bo‘lsa, pog‘onali bo‘ladi: u holda $i$-satrning yetakchi elementi — $\alpha_{ii}$, $k_i = i$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$\alpha_{ii} \ne 0$ shartisiz yuqori uchburchakli matritsa pog‘onali bo‘lmasligi mumkin: $\begin{bmatrix}1 &amp; 1 &amp; 1\\ 0 &amp; 0 &amp; 1\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ yuqori uchburchakli, ammo 2- va 3-satrlarning yetakchi elementlari ikkalasi ham 3-ustunda ($k_2 = k_3 = 3$). 3.5-teoremaning isbotida aynan shunday — diagonali nolmas bo‘lgan — matritsa paydo bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198">Berilgan matritsaning satr-vektorlari (ustun-vektorlari) sistemasi ustida elementar almashtirishlar bajarish mumkin.</summary>
+      <div class="sent-body">
+        <p>Matritsaning satrlari — $F^n$ dagi vektorlarning chekli sistemasi, vektorlar sistemalari uchun esa (α), (β), (γ) elementar almashtirishlar 1-§ da aniqlangan (1.8-teoremadan oldingi ta’rif, <a data-lesson="7.26"></a>). $F^m$ dagi vektorlar sifatidagi ustunlar uchun ham xuddi shunday. Satrlarga qo‘llanganda ular 2-§ dagi (<a data-lesson="7.27"></a>) tenglamalar sistemasining elementar almashtirishlarini aynan takrorlaydi: tenglamani nolmas skalyarga ko‘paytirish, tenglamaga skalyarga ko‘paytirilgan boshqa tenglamani qo‘shish, $0 = 0$ tenglamani tashlab yuborish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="Ta’rif (matritsaning elementar almashtirishlari)">TA’RIF. Matritsaning satrlari (ustunlari) sistemasi ustidagi elementar almashtirishlar <em>matritsaning elementar almashtirishlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yangi amallar kiritilmaydi — faqat nom beriladi. Satrlar ustidagi elementar almashtirishlar: (α) satrni $\lambda \ne 0$ skalyarga ko‘paytirish; (β) satrga istalgan skalyarga ko‘paytirilgan boshqa satrni qo‘shish; (γ) nol satrni o‘chirish yoki yangi nol satr yozib qo‘yish. Ustunlar ustidagilar — ustunlar bilan xuddi shuning o‘zi.</p>
+        <div class="env example" data-name="elementar almashtirishlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 4\\ 1 &amp; 3\end{bmatrix} \xrightarrow{(\alpha):\ A_1 \cdot \frac12} \begin{bmatrix}1 &amp; 2\\ 1 &amp; 3\end{bmatrix} \xrightarrow{(\beta):\ A_2 - A_1} \begin{bmatrix}1 &amp; 2\\ 0 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni so‘mdan tiyinga o‘tkazish — satrni $100$ ga ko‘paytirish (α); ikki hisobni bittaga qo‘shish — (β).</p>
+          <p><b>(c) Dasturlashda.</b> <code>A[1] -= 3 * A[0]</code> — (β) almashtirish; <code>A[0] *= 0.5</code> — (α); <code>A = A[np.any(A != 0, axis=1)]</code> — birdaniga bir nechta (γ) almashtirish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrni $0$ ga ko‘paytirish elementar almashtirish emas: uni ortga qaytarib bo‘lmaydi va u axborotni yo‘qotadi ($\begin{bmatrix}1 &amp; 2\end{bmatrix} \to \begin{bmatrix}0 &amp; 0\end{bmatrix}$, rang $1$ dan $0$ ga tushdi). Elementlarni kvadratga ko‘tarish ham elementar almashtirish emas: bu satrlar ustidagi chiziqli amal emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198–199" data-role="Ta’rif (satr bo‘yicha ekvivalent matritsalar)">Agar ikki matritsaning biri ikkinchisidan satrlar ustidagi elementar almashtirishlar zanjiri yordamida hosil qilinsa, ular <em>satr bo‘yicha ekvivalent</em> matritsalar deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Zanjir» — almashtirishlarning chekli ketma-ketligi, har biri oldingisining natijasiga qo‘llanadi; bo‘sh zanjir ham mumkin (u holda matritsalar teng). «Satrlar ustidagi» — ustunlarga tegish mumkin emas. Belgilanishi: $A \sim B$.</p>
+        <div class="env example" data-name="satr bo‘yicha ekvivalentlik">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix} \sim \begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix} \sim \begin{bmatrix}1 &amp; 2\end{bmatrix}$ — ikkinchisi (β) $A_2 - 2A_1$ bo‘yicha, uchinchisi (γ) bo‘yicha. (γ) tufayli har xil o‘lchamli matritsalar ham satr bo‘yicha ekvivalent bo‘lishi mumkin.</p>
+          <p><b>(b) Hayotdan.</b> Bitta talablar sistemasining ikki xil yozuvi: qayta ta’riflash, kombinatsiyalash, bo‘sh bandlarni o‘chirish mohiyatni o‘zgartirmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Satr bo‘yicha ekvivalent matritsalar satrlarning ayni bir chiziqli qobig‘ini (1.8- va 1.6-teoremalar), ya’ni chiziqli cheklovlarning bir xil majmuasini beradi; shuning uchun yozuv o‘zgaradi, yechimlar to‘plami esa o‘zgarmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 0\end{bmatrix}$ va $\begin{bmatrix}0 &amp; 1\end{bmatrix}$ satr bo‘yicha ekvivalent emas: bitta satrning (α), (β), (γ) almashtirishlari faqat uning nolmas karralilarini (va yonida nol satrlarni) beradi, $(0, 1)$ esa $(1, 0)$ ga karrali emas. <em>Ustunlar</em> o‘rnini almashtirish birini ikkinchisiga aylantirgan bo‘lardi, lekin bu satrlar ustidagi almashtirish emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199">Satr bo‘yicha ekvivalentlik munosabati refleksiv, simmetrik va tranzitiv, ya’ni u ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>Uchta xossani tekshiramiz (<a data-lesson="7.10"></a>). <b>Refleksivlik:</b> $A \sim A$ — bo‘sh zanjir. <b>Simmetriklik:</b> har bir elementar almashtirishning teskarisi ham elementar: $\lambda$ li (α) niki — $\lambda^{-1}$ li (α); «$\lambda A_k$ ni qo‘shish» (β) niki — «$-\lambda A_k$ ni qo‘shish» (bunda $A_k$ satr o‘zgarmagan edi); nol satrni o‘chirishniki — uni qayta yozib qo‘yish. Zanjirni teskari tartibda teskari qadamlar bilan o‘tib, $B \sim A$ ni olamiz. <b>Tranzitivlik:</b> $A \to B$ zanjirni $B \to C$ zanjir bilan davom ettiramiz.</p>
+        <p>Demak, $\mathscr{F}$ ustidagi barcha matritsalar satr bo‘yicha ekvivalent matritsalar sinflariga bo‘linadi; 3.4-teorema va 1-mashq nolmas matritsalarning har bir sinfida roppa-rosa bitta keltirilgan pog‘onali matritsa — sinfning «pasporti» borligini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="Ta’rif (matritsaning satr rangi)">TA’RIF. <em>Matritsaning satr rangi</em> deb uning satrlari sistemasining rangiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A_1, \ldots, A_m$ satrlar — $F^n$ dagi vektorlarning chekli sistemasi; uning rangi — uning istalgan bazisidagi vektorlar soni (1-§ dagi ta’rif, 183-bet). Bu 2-§ dagi (189-bet, <a data-lesson="7.27"></a>) ta’rifning o‘zi, faqat qisqaroq; belgilanishi $r(A)$.</p>
+        <div class="env example" data-name="satr rangi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\end{bmatrix}$: ikkinchi satr birinchisidan ikki baravar katta, bazis — $\{A_1\}$, rang $1$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta retsept: «2 ta tuxum + 1 stakan sut», «4 ta tuxum + 2 stakan», «1 ta tuxum + 3 stakan». Erkli «nisbatlar» ikkita — rang $2$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>np.linalg.matrix_rank(X)</code> — «obyektlar × belgilar» matritsasining rangi; agar jadvalda «bo‘y, sm» va «bo‘y, dyuym» belgilarining ikkalasi ham bo‘lsa, ustun rangi ustunlar sonidan kichik.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Rang — nolmas satrlar soni emas: $\begin{bmatrix}1 &amp; 1\\ 2 &amp; 2\end{bmatrix}$ da ikkita nolmas satr bor, rangi esa $1$. Nolmas satrlar soni rangga teng bo‘lishi faqat <em>pog‘onali</em> matritsada kafolatlangan (3.3-teorema).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="Ta’rif (matritsaning ustun rangi)"><em>Matritsaning ustun rangi</em> deb uning ustunlari sistemasining rangiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $F^m$ dagi vektorlar — $A^1, \ldots, A^n$ ustunlar uchun ham xuddi shunday; 2-§ da u $\rho(A)$ deb belgilangan. 2.9-teoremaga ko‘ra satr va ustun ranglari teng — bu o‘z-o‘zidan ravshan emas ($2 \times 100$ matritsada satrlar atigi ikkita, ustunlar esa yuzta, lekin ular orasida erklilari baribir ko‘pi bilan ikkita).</p>
+        <div class="env example" data-name="ustun rangi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\end{bmatrix}$ ning $(1, 2)$, $(2, 4)$, $(3, 6)$ ustunlari proporsional — ustun rangi, satr rangi kabi, $1$.</p>
+          <p><b>(b) Hayotdan.</b> «Tovar × do‘kon» jadvali: agar barcha do‘konlardagi narxlar ustamaga ko‘paytirilgan bitta narxnoma bo‘lsa, ustun rangi $1$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X$ belgilar matritsasining ustun rangi — chinakam erkli belgilar soni; $\operatorname{rank} X &lt;$ belgilar soni bo‘lganda $X^{\mathsf T}X$ matritsa teskarilanmaydi va eng kichik kvadratlar usuli cheksiz ko‘p yechimga ega.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ustun rangi nolmas ustunlar soniga teng emas: $\begin{bmatrix}1 &amp; 2\\ 1 &amp; 2\end{bmatrix}$ ning ikkala ustuni ham nolmas, rangi esa $1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199">Bu ta’rifdan 1.8-teoremaga ko‘ra 3.1-tasdiq kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Asoslash ta’riflashdan <em>oldin</em> keladi. 1.8-teorema (1-§): agar vektorlarning bir chekli sistemasi ikkinchisidan elementar almashtirishlar zanjiri bilan hosil qilinsa, bu sistemalar ekvivalent (har biri ikkinchisi orqali chiziqli ifodalanadi). Ekvivalent sistemalarning rangi bir xil — bu 1.12-tasdiq. Matritsalarning satrlari — vektorlar sistemalari, 3.1-tasdiq shundan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Agar bir matritsa ikkinchisidan satrlar ustidagi elementar almashtirishlar zanjiri natijasida hosil qilinsa, u holda bu matritsalarning satr ranglari teng.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Qisqacha: $A \sim B \Rightarrow r(A) = r(B)$ — satr rangi satr bo‘yicha ekvivalentlikning <em>invarianti</em>. Butun usul shunga tayanadi: matritsani rangi ko‘rinib qolguncha almashtiramiz, u esa boshlang‘ich matritsaning rangiga teng.</p>
+        <div class="env example" data-name="rang o‘zgarmaydi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 6\end{bmatrix} \xrightarrow{A_2 - 3A_1} \begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix}$: ikkala rang ham $1$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> Talablar sistemasini boshqa so‘zlar bilan qayta yozganda erkli talablar soni o‘zgarmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Test: istalgan teskarilanuvchi <code>E</code> — elementar matritsalar ko‘paytmasi — uchun <code>matrix_rank(A) == matrix_rank(E @ A)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p>Ranglarning tengligidan satr bo‘yicha ekvivalentlik kelib chiqmaydi: $\begin{bmatrix}1 &amp; 0\end{bmatrix}$ va $\begin{bmatrix}0 &amp; 1\end{bmatrix}$ ning ikkalasi ham $1$ rangli, lekin ekvivalent emas. Satrlar chiziqli qobiqlarining faqat o‘lchamlari emas, balki o‘zlari ustma-ust tushishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teorema">3.2-TEOREMA. <em>Istalgan $m \times n$ matritsa pog‘onali $m \times n$ matritsaga satr bo‘yicha ekvivalent.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan» — istalgan maydon ustidagi, jumladan nol matritsa ham. «Pog‘onali $m \times n$ matritsaga» — o‘sha o‘lchamdagi matritsaga: isbotda maxsus bo‘lmagan (α), (β) almashtirishlar (va ularga keltiriladigan satrlar o‘rnini almashtirishlar) bilan, nol satrlarni o‘chirmasdan kifoyalaniladi. Pog‘onali matritsa, umuman aytganda, yagona emas: $\begin{bmatrix}2 &amp; 4\end{bmatrix} \sim \begin{bmatrix}1 &amp; 2\end{bmatrix}$, ikkalasi ham pog‘onali.</p>
+        <div class="env example" data-name="pog‘onali ko‘rinishga keltirish">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix} \xrightarrow{A_2 - 2A_1,\ A_3 - A_1} \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 0 &amp; 0\\ 0 &amp; -2 &amp; -2\end{bmatrix} \xrightarrow{\text{o‘rin almashtirish: } A_2, A_3} \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; -2 &amp; -2\\ 0 &amp; 0 &amp; 0\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Sistemani qo‘lda yechar ekanmiz, $x$ ni birinchisidan boshqa barcha tenglamalardan, keyin $y$ ni ikkinchisidan boshqa barchasidan yo‘qotamiz… Pog‘onali ko‘rinishga keltirish aynan shu.</p>
+          <p><b>(c) Dasturlashda.</b> Bu $O(mn\min(m, n))$ ta amal bajaradigan algoritm — LU-yoyilmaning (<code>scipy.linalg.lu</code>) asosi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti"><span class="sp">Isbot</span> (matritsaning satrlari soni bo‘yicha induksiya bilan olib boriladi).</summary>
+      <div class="sent-body">
+        <p>Reja: $m$ bo‘yicha induksiya (<a data-lesson="7.18"></a>). Baza — $m = 1$; qadam — $m - 1$ ta satrli matritsalardan $m$ ta satrli matritsalarga o‘tish. Ustunlar soni $n$ ixtiyoriy va induksiyada qatnashmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Agar matritsaning satrlari soni birga teng bo‘lsa, matritsa pog‘onali.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi: bir satrli matritsa pog‘onali (yuqoridagi 2) misol) va u o‘z-o‘ziga ekvivalent (bo‘sh zanjir).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Teorema $m - 1$ ta satrli matritsalar uchun to‘g‘ri deb faraz qilib, u holda u $m$ ta satrli matritsalar uchun ham to‘g‘ri ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi: $m - 1$ ta satrdan iborat (ustunlari soni istalgancha bo‘lgan) <em>istalgan</em> matritsa o‘sha o‘lchamdagi pog‘onali matritsaga satr bo‘yicha ekvivalent. U birinchi satrni o‘chirishdan hosil bo‘lgan matritsaga qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">$A$ — $m$ satrli matritsa bo‘lsin: $$A = \begin{bmatrix}\alpha_{11} &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1n}\\ \alpha_{21} &amp; \alpha_{22} &amp; \ldots &amp; \alpha_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \alpha_{m2} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$m$ ta satrli ixtiyoriy matritsa. Keyin ikki hol ko‘rib chiqiladi: birinchi ustunda nolmas element bor (asosiy qism) yoki birinchi ustun nol (nol ustunlarni o‘chirish bilan birinchi holga keltiriladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Agar matritsaning birinchi ustunida noldan farqli element bo‘lsa, shu nolmas elementli satrning o‘rnini birinchi satr bilan almashtirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Maqsad — yuqori chap burchakka nolmas element qo‘yish: u birinchi satrning yetakchi elementi va ustunning qolgan qismini nolga aylantirish uchun «tayanch» bo‘ladi. Sonli usullarda moduli bo‘yicha eng katta element tanlanadi (yetakchi elementni qisman tanlash, partial pivoting) — shunda yaxlitlash xatolari kichikroq bo‘ladi; aniq arifmetikada istalgan nolmas element yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Satrlar o‘rnini almashtirish satrlar ustidagi elementar almashtirishlar zanjirining natijasi ekanini ko‘rsatish oson.</summary>
+      <div class="sent-body">
+        <p>(α)–(γ) orasida satrlar o‘rnini almashtirish yo‘q, shuning uchun uni ular orqali ifodalash kerak. $A_1$, $A_2$ satrlarda ko‘rsatamiz (qolganlariga tegmaymiz):</p>
+        <p>$(A_1, A_2) \xrightarrow{(\beta)} (A_1 + A_2, A_2) \xrightarrow{(\beta)} (A_1 + A_2, -A_1) \xrightarrow{(\beta)} (A_2, -A_1) \xrightarrow{(\alpha),\ \lambda = -1} (A_2, A_1)$.</p>
+        <p>Ikkinchi qadam — ikkinchi satrdan birinchisini ayirish: $A_2 - (A_1 + A_2) = -A_1$; uchinchisi — birinchi satrga ikkinchisini qo‘shish: $(A_1 + A_2) + (-A_1) = A_2$. Hammasi — maxsus bo‘lmagan almashtirishlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Shuning uchun $\alpha_{11} \ne 0$ deb hisoblaymiz.</summary>
+      <div class="sent-body">
+        <p>Bu qonuniy, chunki satrlar o‘rnini almashtirish satr bo‘yicha ekvivalent matritsani beradi, ekvivalentlik esa tranzitiv: agar yangi matritsa pog‘onali matritsaga ekvivalent bo‘lsa, boshlang‘ichi ham shunday.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">$A$ matritsani elementar almashtirishlar zanjiri yordamida $B$ matritsaga aylantirish mumkin: $$B = \begin{bmatrix}1 &amp; \beta_{12} &amp; \ldots &amp; \beta_{1n}\\ 0 &amp; \beta_{22} &amp; \ldots &amp; \beta_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; \beta_{m2} &amp; \ldots &amp; \beta_{mn}\end{bmatrix}$$</summary>
+      <div class="sent-body">
+        <p>Qadamning maqsadi: birinchi ustunda — yuqorida $1$, uning ostida nollar. $\beta_{ik}$ sonlar — qanday chiqsa, shunday; ularning qiymatlari muhim emas. Aynan qanday qilinishi — keyingi ikki jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">Buning uchun $A$ matritsaning birinchi satrini $\alpha_{11}^{-1}$ ga ko‘paytirish kerak.</summary>
+      <div class="sent-body">
+        <p>(α) almashtirish: $\alpha_{11}^{-1}$ mavjud, chunki $\alpha_{11} \ne 0$ va $\mathscr{F}$ — maydon (<a data-lesson="7.22"></a>), va u nolmas. Yangi birinchi satr — $(1, \beta_{12}, \ldots, \beta_{1n})$, bunda $\beta_{1k} = \alpha_{11}^{-1}\alpha_{1k}$. $\mathbf{Z}$ halqa ustida bu qadam mumkin bo‘lmas edi ($2^{-1} \notin \mathbf{Z}$) — maydon aynan shu yerda kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199" data-role="3.2-teoremaning isboti">So‘ngra hosil bo‘lgan birinchi satrni $(-\alpha_{ik})$ ga ko‘paytirib, $i = 2, \ldots, m$ uchun $i$-satrga qo‘shish kerak.</summary>
+      <div class="sent-body">
+        <p>$m - 1$ marta qo‘llangan (β) almashtirish. $i$-satrning birinchi ustunida $\alpha_{i1}$ bor edi; $(-\alpha_{i1}) \cdot (1, \beta_{12}, \ldots)$ ni qo‘shgandan keyin u yerda $\alpha_{i1} - \alpha_{i1} \cdot 1 = 0$, $k$-ustunda esa $\beta_{ik} = \alpha_{ik} - \alpha_{i1}\beta_{1k}$ turadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(-\alpha_{ik})$ bosilgan; $(-\alpha_{i1})$ bo‘lishi kerak: ko‘paytuvchi — $i$-satrning <em>birinchi</em> ustunidagi, nolga aylantirilishi kerak bo‘lgan element. $\alpha_{ik}$ bilan ($k \ne 1$ bo‘lganda) birinchi ustunda $\alpha_{i1} - \alpha_{ik}$ hosil bo‘lar edi, bu esa, umuman aytganda, nol emas.</p>
+        </div>
+        <div class="env example" data-name="qadam sonlarda">
+          <p>$A = \begin{bmatrix}2 &amp; 4\\ 3 &amp; 1\end{bmatrix}$: $A_1 \cdot \frac12 = (1, 2)$; $A_2 + (-3)(1, 2) = (0, -5)$; $B = \begin{bmatrix}1 &amp; 2\\ 0 &amp; -5\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="199–200" data-role="3.2-teoremaning isboti">$B$ matritsadan birinchi satrni o‘chirish bilan hosil qilingan matritsa $m - 1$ ta satrga ega va induksiya faraziga ko‘ra biror pog‘onali $(m - 1) \times n$ matritsa $C^*$ ga satr bo‘yicha ekvivalent: $$\begin{bmatrix}0 &amp; \beta_{22} &amp; \ldots &amp; \beta_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; \beta_{m2} &amp; \ldots &amp; \beta_{mn}\end{bmatrix} \sim C^* = \begin{bmatrix}0 &amp; \gamma_{22} &amp; \ldots &amp; \gamma_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; \gamma_{m2} &amp; \ldots &amp; \gamma_{mn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi $m - 1$ ta satrli matritsaga qo‘llanadi. Nega $C^*$ ning birinchi ustuni ham nol: satrlarning (α), (β) almashtirishlari nol ustundan nol ustun beradi (nollarning kombinatsiyasi — nol). Kitobda $\times$ belgisi satrdan satrga ko‘chirishda takrorlangan: «$(m - 1)\times$ / $\times n$»; iqtibosda u bir marta berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">Shu hamda $A$ va $B$ matritsalarning satr bo‘yicha ekvivalentligi asosida $A$ matritsa $C$ pog‘onali matritsaga satr bo‘yicha ekvivalent degan xulosaga kelamiz: $$C = \begin{bmatrix}1 &amp; \beta_{12} &amp; \ldots &amp; \beta_{1n}\\ 0 &amp; \gamma_{22} &amp; \ldots &amp; \gamma_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; \gamma_{m2} &amp; \ldots &amp; \gamma_{mn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$B$ ning pastki $m - 1$ ta satrini $C^*$ ga o‘tkazuvchi zanjirni birinchi satrga tegmasdan $B$ ning butuniga qo‘llaymiz: $2, \ldots, m$-satrlar ustidagi (α) va (β) faqat shu satrlardan foydalanadi. $B \sim C$ ni olamiz, $A \sim B$ bilan birga esa tranzitivlikka ko‘ra $A \sim C$ ni.</p>
+        <div class="env note" data-label="Nozik joyi">
+          <p>Agar $C^*$ zanjirida satrlar o‘rnini almashtirish uchragan bo‘lsa, u ham faqat pastki satrlarga tegishli. (γ) almashtirishlar kerak emas: isbotdagi qurilishga ko‘ra (induksiya) zanjir (α), (β) va o‘rin almashtirishlar bilan kifoyalanadi, shuning uchun o‘lcham saqlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">$C$ matritsa pog‘onali, chunki $C^*$ matritsa pog‘onali.</summary>
+      <div class="sent-body">
+        <p>Ikkala shartni tekshiramiz. $C$ ning birinchi satri nolmas, uning yetakchi elementi — $k_1 = 1$ ustundagi $1$. $C$ ning nol satrlari — $C^*$ ning nol satrlari, ular esa $C^*$ uchun (1) shartga ko‘ra pastda. Qolgan satrlarning yetakchi elementlari — $C^*$ satrlarining yetakchi elementlari; ularning ustunlari o‘sadi ($C^*$ uchun (2) shart) va barchasi $\ge 2$, chunki $C^*$ ning birinchi ustuni nol; demak, $1 = k_1 &lt; k_2 &lt; \ldots$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">Agar $A$ matritsaning birinchi ustuni yoki bir nechta birinchi ustunlari nol bo‘lsa, shu ustunlarni o‘chirish natijasida hosil bo‘ladigan matritsani qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi hol. <em>Chapdan ketma-ket</em> kelgan barcha nol ustunlarni birinchi nolmas ustungacha o‘chiramiz. (Agar butun matritsa nol bo‘lsa, o‘chirishda to‘xtaydigan nolmas ustun yo‘q — lekin nol matritsa allaqachon pog‘onali, 1) misol; kitob bu holni alohida aytmaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">Bu matritsaning birinchi ustunida nolmas element bor.</summary>
+      <div class="sent-body">
+        <p>Uning birinchi ustuni — $A$ ning birinchi nolmas ustuni. Bu aynan isbot birinchi qismining sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">Shuning uchun isbotning birinchi qismidan uning pog‘onali matritsaga satr bo‘yicha ekvivalent ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism istalgan sondagi ustunlar uchun isbotlangan, shuning uchun u qisqartirilgan matritsaga ham qo‘llanadi (unda satrlar avvalgidek $m$ ta).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.2-teoremaning isboti">Bu pog‘onali matritsaga chapdan ilgari o‘chirilgan nol ustunlarni yozib qo‘yib, boshlang‘ich $A$ matritsaga satr bo‘yicha ekvivalent matritsani olishimizni ko‘rish oson. $\square$</summary>
+      <div class="sent-body">
+        <p>Satrlar ustidagi almashtirishlar har bir ustunga alohida ta’sir qiladi va nol ustunni nolligicha qoldiradi. Shuning uchun $A$ ga qo‘llangan o‘sha zanjir «nol ustunlar + pog‘onali matritsa»ni beradi. Bu matritsa pog‘onali: chapdan nollar yozib qo‘yish nol satrlar tartibini o‘zgartirmaydi va barcha $k_i$ larni bir xil songa suradi — tengsizliklar saqlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.3-teorema">3.3-TEOREMA. <em>Pog‘onali matritsaning satr rangi uning nolmas satrlari soniga teng.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Pog‘onali matritsaning nolmas satrlari chiziqli erkli, shuning uchun ularning o‘zi — satrlar sistemasining bazisi (nol satrlar bazisga kirmaydi). Rang «ko‘z bilan» sanaladi.</p>
+        <div class="env example" data-name="pog‘onali matritsaning rangi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 0 &amp; 4\\ 0 &amp; 0 &amp; 0\end{bmatrix}$ — rangi $2$.</p>
+          <p><b>(b) Hayotdan.</b> Agar har bir keyingi talab oldingilarida bo‘lmagan «yangi» bandga tegishli bo‘lsa, birortasini ham boshqalaridan keltirib chiqarib bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Keltirishdan keyin <code>rank = sum(any(abs(x) &gt; eps for x in row) for row in C)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Pog‘onali bo‘lmagan matritsa uchun tasdiq noto‘g‘ri: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ da ikkita nolmas satr bor, rangi esa $1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.3-teoremaning isboti"><span class="sp">Isbot</span>. Teorema nol matritsa uchun, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Nol matritsaning nolmas satrlari soni $0$, nol vektorlar sistemasining rangi esa ta’rifga ko‘ra $0$ ga teng (1-§, 183-bet).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.3-teoremaning isboti">$A$ — $r$ ta nolmas satrli pog‘onali matritsa deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $r \ge 1$. (1) shartga ko‘ra bular — $A_1, \ldots, A_r$ satrlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200" data-role="3.3-teoremaning isboti">Yozuv qulay bo‘lishi uchun $A$ matritsaning yetakchi elementlari birinchi $r$ ta ustunda joylashgan deb hisoblaymiz, ya’ni $$A = \begin{bmatrix}\alpha_{11} &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1r} &amp; \ldots\\ 0 &amp; \alpha_{22} &amp; \ldots &amp; \alpha_{2r} &amp; \ldots\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; \ldots &amp; \alpha_{rr} &amp; \ldots\\ 0 &amp; 0 &amp; \ldots &amp; 0 &amp; \ldots\end{bmatrix},$$ bunda $i = 1, \ldots, r$ uchun $\alpha_{ii} \ne 0$.</summary>
+      <div class="sent-body">
+        <p>$k_i = i$ xususiy hol. $i$-satrning yetakchi elementi — $\alpha_{ii} \ne 0$, undan chapda satrda nollar. Oxirgi nollar satri — nol satrlar (agar bo‘lsa). O‘ngdagi ko‘p nuqta — boshqa ustunlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="200–201" data-role="3.3-teoremaning isboti">Shunday qilib, $A$ matritsaning birinchi $r$ ta satri $A_1, \ldots, A_r$ nolmas, qolganlari (agar ular mavjud bo‘lsa) nol.</summary>
+      <div class="sent-body">
+        <p>Nol satrlar rangga ta’sir qilmaydi: nol vektor hech bir bazisga kirmaydi, (γ) almashtirishga ko‘ra esa ularni rangni o‘zgartirmasdan tashlab yuborish mumkin (3.1-tasdiq). $A_1, \ldots, A_r$ sistemaning rangi $r$ ga tengligini, ya’ni uning chiziqli erkli ekanini isbotlash qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">$A_1, \ldots, A_r$ satrlar chiziqli erkli ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Agar shunday bo‘lsa, $A_1, \ldots, A_r$ — barcha satrlar sistemasining bazisi (qolgan satrlar nol va ular orqali nol koeffitsiyentlar bilan ifodalanadi), rang esa $= r$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">Istalgan $\lambda_1, \ldots, \lambda_r$ skalyarlar uchun $$\text{(1)}\quad \lambda_1A_1 + \ldots + \lambda_rA_r = \mathbf{0}$$ tenglikdan quyidagi tengliklar kelib chiqishini ko‘rsatish kerak: $$\text{(2)}\quad \lambda_1 = 0, \ldots, \lambda_r = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bu chiziqli erklilik ta’rifi (1-§): faqat trivial chiziqli kombinatsiya $\mathbf{0} \in F^n$ nol vektorga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">$$\lambda_1A_1 + \ldots + \lambda_rA_r = (\lambda_1\alpha_{11}, \lambda_1\alpha_{12} + \lambda_2\alpha_{22}, \ldots, \lambda_1\alpha_{1r} + \ldots + \lambda_r\alpha_{rr}, \ldots),$$ bo‘lgani uchun (1) dan quyidagi tengliklar kelib chiqadi: $$\text{(3)}\quad \begin{aligned} &amp;\lambda_1\alpha_{11} = 0,\\ &amp;\lambda_1\alpha_{12} + \lambda_2\alpha_{22} = 0,\\ &amp;\cdots\cdots\cdots\cdots\\ &amp;\lambda_1\alpha_{1r} + \ldots + \lambda_r\alpha_{rr} = 0.\end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Chiziqli kombinatsiyaning koordinatalari komponentlab hisoblanadi. $j$-ustunda ($j \le r$) faqat $\alpha_{1j}, \ldots, \alpha_{jj}$ nolmas bo‘lishi mumkin (diagonaldan pastda nollar), $j$-koordinata $\lambda_1\alpha_{1j} + \ldots + \lambda_j\alpha_{jj}$ ekani shundan. Vektorlar tengligi — barcha koordinatalar tengligi; birinchi $r$ tasini olamiz. Kitobda $=$ belgisi satrdan satrga ko‘chirishda takrorlangan; iqtibosda u bitta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">$i = 1, \ldots, r$ bo‘lganda $\alpha_{ii} \ne 0$ bo‘lgani uchun (3) dan (2) tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(3) sistema «uchburchakli», u yuqoridan pastga yechiladi. $\lambda_1\alpha_{11} = 0$ va $\alpha_{11} \ne 0$ dan $\lambda_1 = 0$ ni olamiz (maydonda nolning bo‘luvchilari yo‘q). Ikkinchisiga qo‘yib: $\lambda_2\alpha_{22} = 0$, $\lambda_2 = 0$. Va hokazo: agar $\lambda_1 = \ldots = \lambda_{j-1} = 0$ bo‘lsa, $j$-tenglik $\lambda_j\alpha_{jj} = 0$ ni beradi, $\lambda_j = 0$ ($j$ bo‘yicha induksiya).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">Shunday qilib, $A$ matritsaning nolmas satrlari sistemasi $A_1, \ldots, A_r$ chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Istalgan skalyarlar uchun (1) dan (2) kelib chiqadi — chiziqli erklilik ta’rifi aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">Demak, $A$ matritsaning satr rangi $r$ ga teng.</summary>
+      <div class="sent-body">
+        <p>Barcha satrlar u orqali ifodalanadigan chiziqli erkli qism sistema — satrlar sistemasining bazisi, rang esa — bazisdagi vektorlar soni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.3-teoremaning isboti">Umumiy holda isbot shunga o‘xshash olib boriladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Umumiy holda yetakchi elementlar $k_1 &lt; \ldots &lt; k_r$ ustunlarda turadi. Kombinatsiyaning $k_1, \ldots, k_r$ koordinatalariga qaraymiz: $k_j$ ustunda nolmas elementlar faqat $1, \ldots, j$-satrlarda bo‘lishi mumkin (pastroqdagi satrlarning yetakchi elementi o‘ngroqda), $j$-satrda esa u yerda $\alpha_{jk_j} \ne 0$. Xuddi o‘sha uchburchakli sistema hosil bo‘ladi va yana $\lambda_1 = \ldots = \lambda_r = 0$. Boshqacha: asosiy ustunlarni birinchi qo‘yib, ustunlar o‘rnini xayolan almashtirish mumkin — satrlarning erkliligi koordinatalar tartibiga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201">3.3-teorema asosida matritsa rangini hisoblashning quyidagi qoidasiga kelamiz.</summary>
+      <div class="sent-body">
+        <p>Uch natijaning birikmasi: 3.2-teorema (pog‘onali ko‘rinishga keltirish mumkin), 3.1-tasdiq (bunda rang o‘zgarmaydi) va 3.3-teorema (pog‘onali matritsada rang ko‘rinib turadi). Qoida kursiv bilan terilgan — bu kichik paragrafning asosiy amaliy xulosasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201"><em>$A$ matritsaning satr rangini hisoblash uchun uni satrlar ustidagi elementar almashtirishlar zanjiri yordamida $C$ pog‘onali ko‘rinishga keltirish kerak.</em></summary>
+      <div class="sent-body">
+        <p>Qoidaning 1-qadami. Misol (3.2-teoremadagining o‘zi): $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix} \sim \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; -2 &amp; -2\\ 0 &amp; 0 &amp; 0\end{bmatrix} = C$. Quyidagi 1-rasm shu qadamlarni boshqa uchta matritsada bajaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201"><em>$C$ matritsaning nolmas satrlari soni $A$ matritsaning satr rangiga teng.</em></summary>
+      <div class="sent-body">
+        <p>2-qadam: $r(A) = r(C)$ (3.1-tasdiq) $=$ $C$ ning nolmas satrlari soni (3.3-teorema). Misolda $r(A) = 2$. Mustaqil usul bilan tekshirish: $A_2 = 2A_1$, $A_1$ va $A_3$ esa proporsional emas, demak, rang roppa-rosa $2$.</p>
+        <div class="env warn" data-label="Yaxlitlashda ehtiyot bo‘ling">
+          <p>Suzuvchi nuqtali arifmetikada «nol» satr $(0, 3\cdot10^{-17}, 0)$ kabi ko‘rinadi. Shuning uchun <code>np.linalg.matrix_rank</code> rangni Gauss usuli bilan emas, chegara qo‘yilgan singulyar sonlar orqali hisoblaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="echelon-steps" data-config='{"fig": 1, "preset": "a"}'>
+      <p class="figcaption">Matritsani tanlang va «Qadam» tugmasini bosing: rasm 3.2-teorema isbotidagi algoritmni bajaradi (nolmas elementli satrni yuqoriga chiqarish, yetakchi elementga bo‘lish, uning ostidagi ustunni nolga aylantirish), so‘ngra — 3.4-teorema isbotidagi algoritmni (yetakchi elementlar ustini nolga aylantirish va nol satrlarni o‘chirish). Yetakchi elementlar aylantirilgan, asosiy ustunlar ajratib ko‘rsatilgan; tablo nolmas satrlar sonini — matritsa pog‘onali bo‘lgach, satr rangini — ko‘rsatadi. «Orqaga» va «Boshidan» qadamlarni qaytaradi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reduced">
+  <h2>Keltirilgan pog‘onali matritsalar</h2>
+  <div class="reader">
+    <p class="reader-h">Keltirilgan pog‘onali matritsalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201">Chiziqli tenglamalar sistemasini yechish va tekshirishda keltirilgan pog‘onali matritsalar muhim rol o‘ynaydi.</summary>
+      <div class="sent-body">
+        <p>E’lon. Pog‘onali matritsada rang ko‘rinadi, <em>keltirilgan</em> pog‘onali matritsada esa — yechimlar ham: mos sistemada har bir bosh o‘zgaruvchi roppa-rosa bitta tenglamada uchraydi va darhol erkin o‘zgaruvchilar orqali ifodalanadi (quyidagi «Chiziqli tenglamalar sistemasini o‘zgaruvchilarni ketma-ket yo‘qotish usuli bilan yechish» bo‘limi). Ingliz tilidagi adabiyotda — reduced row echelon form, RREF.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="Ta’rif (keltirilgan pog‘onali matritsa)">TA’RIF. Agar pog‘onali matritsaning barcha asosiy ustunlaridan tuzilgan matritsa birlik matritsa bo‘lsa, bu pog‘onali matritsa <em>keltirilgan</em> matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Pog‘onali matritsani olamiz va uning barcha asosiy ustunlari $A^{k_1}, \ldots, A^{k_r}$ ni (avvalgi tartibda) ketma-ket yozib chiqamiz — $m \times r$ matritsa hosil bo‘ladi. Bu matritsa $E$ birlik matritsa — diagonalida birlar, undan tashqarida nollar turgan kvadrat matritsa — bo‘lishi talab qilinadi. Demak: (a) $m = r$ — satrlar asosiy ustunlar qancha bo‘lsa, shuncha, ya’ni nol satrlar yo‘q; (b) har bir yetakchi element $1$ ga teng; (c) yetakchi element ustunidagi qolgan barcha elementlar — nollar (uning ustida ham, ostida ham).</p>
+        <div class="env example" data-name="keltirilgan pog‘onali matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 0 &amp; 2\\ 0 &amp; 1 &amp; 3\end{bmatrix}$ (1-, 2-asosiy ustunlar $E_2$ ni beradi); $\begin{bmatrix}1 &amp; 5 &amp; 0 &amp; 7\\ 0 &amp; 0 &amp; 1 &amp; -1\end{bmatrix}$ (asosiy ustunlar — 1-, 3-); $E_n$; bir satrli $(0, 1, 4)$.</p>
+          <p><b>(b) Hayotdan.</b> «Tayyor javob»: har bir tenglamada $1$ koeffitsiyentli bitta bosh noma’lum bor va u boshqa hech qayerda uchramaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Matrix([[2, 4], [1, 3]]).rref()</code> <code>(Matrix([[1, 0], [0, 1]]), (0, 1))</code> ni qaytaradi — keltirilgan matritsa va asosiy ustunlar raqamlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ — pog‘onali, lekin asosiy ustunlari $E$ ni emas, matritsaning o‘zini beradi (yetakchi element $3 \ne 1$, uning ustida $2 \ne 0$). $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$ Kulikov bo‘yicha keltirilgan <em>emas</em>: asosiy ustun bitta, undan tuzilgan $\begin{bmatrix}1\\ 0\end{bmatrix}$ matritsa birlik matritsa emas. Ko‘pchilik zamonaviy darsliklarda RREF pastda nol satrlar bo‘lishiga yo‘l qo‘yadi — Kulikovda ular (γ) almashtirish bilan o‘chiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201">Keltirilgan pog‘onali matritsaning nol satrlari yo‘q va uning satrlarining barcha yetakchi elementlari birga teng.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning natijalari — yuqoridagi tahlilning (a) va (b) bandlari. Nol satrlar yo‘q: agar satrlar $m$ ta, nolmaslari esa $r$ ta bo‘lsa, asosiy ustunlardan tuzilgan matritsaning o‘lchami $m \times r$, birlik matritsa esa — kvadrat, shuning uchun $m = r$. Yetakchi elementlar $1$ ga teng: $i$-satrning yetakchi elementi asosiy ustunda, birlik matritsaning $(i, i)$ o‘rnida turadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.4-teorema">3.4-TEOREMA. <em>Istalgan nolmas matritsa keltirilgan pog‘onali matritsaga satr bo‘yicha ekvivalent.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Nolmas» — chunki nol matritsaning nol satrlarini o‘chirsak, bo‘sh matritsa qoladi, keltirilgan matritsada esa kamida bitta satr bo‘lishi kerak. «Satr bo‘yicha ekvivalent» — (γ) ni hisobga olgan holda: agar rang satrlar sonidan kichik bo‘lsa, o‘lcham kichrayishi mumkin. Keltirilgan matritsaning yagonaligi — 1-mashq.</p>
+        <div class="env example" data-name="keltirish">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix} \sim \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; -2 &amp; -2\end{bmatrix} \xrightarrow{A_2 \cdot (-\frac12)} \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 1 &amp; 1\end{bmatrix} \xrightarrow{A_1 - 2A_2} \begin{bmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Bir jinsli talablarning istalgan ziddiyatsiz sistemasini «kanonik» ko‘rinishda qayta yozish mumkin: unda har bir bosh kattalik erkinlari orqali ifodalangan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilar matritsasining RREF shakli qaysi belgilar boshqalarining chiziqli kombinatsiyasi ekanini ko‘rsatadi: asosiy bo‘lmagan ustunlar asosiylari orqali o‘z ustunlaridagi koeffitsiyentlar bilan ifodalanadi. Misolda uchinchi ustun $= 1 \cdot$ birinchi $+ 1 \cdot$ ikkinchi: $(3, 6, 1) = (1, 2, 1) + (2, 4, 0)$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nol matritsa uchun teorema noto‘g‘ri: nol matritsa faqat nol matritsalarga ekvivalent (almashtirishlar nolmas elementlarni yaratmaydi), keltirilgan matritsa esa nolmas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.4-teoremaning isboti"><span class="sp">Isbot</span>. $A$ — $r$ rangli nolmas matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Rang — satr rangi; $r \ge 1$, chunki nolmas satrning o‘zi yolg‘iz chiziqli erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.4-teoremaning isboti">3.2- va 3.3-teoremalarga ko‘ra u pog‘onali matritsaga, masalan, $r$ ta nolmas satrdan iborat $B$ matritsaga satr bo‘yicha ekvivalent.</summary>
+      <div class="sent-body">
+        <p>3.2-teoremaga ko‘ra $A \sim$ o‘sha o‘lchamdagi pog‘onali $B'$; 3.1-tasdiq va 3.3-teoremaga ko‘ra $B'$ da roppa-rosa $r$ ta nolmas satr bor. $B'$ ning nol satrlarini (ular pastda) (γ) almashtirish bilan o‘chiramiz — $r$ ta satrdan iborat, hamon pog‘onali $B$ ni olamiz. «Masalan» — chunki $B$ yagona emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201" data-role="3.4-teoremaning isboti">$B$ matritsaning har bir satrini uning yetakchi elementiga bo‘lamiz.</summary>
+      <div class="sent-body">
+        <p>$\lambda = \beta_{ik_i}^{-1}$ li (α) almashtirishlar — yetakchi element nolmas, maydonda bo‘lish mumkin. Yetakchi elementdan chapdagi nollar nolligicha qoladi, shuning uchun $k_i$ raqamlar o‘zgarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="201–202" data-role="3.4-teoremaning isboti">Natijada satrlarining barcha yetakchi elementlari birga teng bo‘lgan $C$ pog‘onali matritsani olamiz.</summary>
+      <div class="sent-body">
+        <p>Pog‘onalilik saqlandi (o‘sha $k_1 &lt; \ldots &lt; k_r$, nol satrlar yo‘q), yetakchi elementlar $\beta_{ik_i}\beta_{ik_i}^{-1} = 1$ ga teng bo‘ldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.4-teoremaning isboti">So‘ngra $C$ matritsa satrlari ustidagi elementar almashtirishlar zanjiri yordamida yetakchi elementlar ustida joylashgan barcha nolmas elementlarni nolga aylantiramiz.</summary>
+      <div class="sent-body">
+        <p>Qanday: agar $i$-satrdagi ($k_i$ ustundagi) yetakchi birning ustida $j &lt; i$ satrda $c$ tursa, $j$-satrga $-c$ ga ko‘paytirilgan $i$-satrni qo‘shamiz ((β) almashtirish). Bu pog‘onalilikni buzmaydi: $i$-satrda $k_i$ dan chapda nollar turadi, $k_i &gt; k_j$ esa, shuning uchun $j$-satrning boshi (yetakchi elementigacha, uni ham qo‘shganda) o‘zgarmaydi. Pastdan yuqoriga borish qulay: oxirgi yetakchi birdan birinchisiga. Yetakchi elementlar ostida nollar allaqachon bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.4-teoremaning isboti">Natijada asosiy ustunlari birlik matritsani tashkil qiladigan $D$ matritsani olamiz.</summary>
+      <div class="sent-body">
+        <p>Endi $k_i$ asosiy ustunda: $i$-satrda $1$, yuqorida (hozirgina nolga aylantirdik) va pastda (pog‘onalilik) nollar. Bu — $E_r$ birlik matritsaning $i$-ustuni; asosiy ustunlar jami $r$ ta, satrlar ham $r$ ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.4-teoremaning isboti">Demak, $D$ — boshlang‘ich $A$ matritsaga satr bo‘yicha ekvivalent bo‘lgan, izlangan keltirilgan pog‘onali matritsa. $\square$</summary>
+      <div class="sent-body">
+        <p>$D$ pog‘onali va keltirilgan matritsa ta’rifini qanoatlantiradi; $A \sim B \sim C \sim D$, tranzitivlikka ko‘ra esa $A \sim D$. Yuqoridagi 1-rasm pog‘onali ko‘rinishdan keyin aynan shu qadamlarni bajaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teorema">3.5-TEOREMA. <em>Satrlari chiziqli erkli bo‘lgan har qanday kvadrat $n \times n$ matritsa birlik $n \times n$ matritsa $E$ ga satr bo‘yicha ekvivalent.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Kvadrat» va «$n \times n$» — ayni bir narsa, ravshanlik uchun takrorlangan. «Satrlari chiziqli erkli» — rangi $n$ ga teng (aynimagan, teskarilanuvchi matritsa; 6-bobda — determinanti nolmas). Xulosa: satrlarni elementar almashtirish bilan uni $E$ ga aylantirish mumkin, shu bilan birga — isbot ko‘rsatganidek — faqat maxsus bo‘lmagan (α), (β) almashtirishlar bilan, hech narsani o‘chirmasdan.</p>
+        <div class="env example" data-name="birlik matritsaga keltirish">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix} \xrightarrow{A_2 - 2A_1} \begin{bmatrix}2 &amp; 1\\ 0 &amp; 1\end{bmatrix} \xrightarrow{A_1 \cdot \frac12} \begin{bmatrix}1 &amp; \frac12\\ 0 &amp; 1\end{bmatrix} \xrightarrow{A_1 - \frac12 A_2} \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Agar $n$ ta noma’lumli $n$ ta tenglama erkli bo‘lsa, ularning $x_1 = \ldots$, $x_2 = \ldots$ gacha «chigalini yechish» mumkin — har bir noma’lumga bittadan javob.</p>
+          <p><b>(c) Dasturlashda.</b> Teskari matritsa uchun Gauss — Jordan usuli: $[A \mid E]$ ga qo‘llangan o‘sha almashtirishlar $[E \mid A^{-1}]$ ni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlar erkli bo‘lmasa, noto‘g‘ri: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ ning rangi $1$, $E_2$ ning rangi esa $2$; 3.1-tasdiqqa ko‘ra ular ekvivalent emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti"><span class="sp">Isbot</span>. $A$ — satrlari chiziqli erkli bo‘lgan $n \times n$ matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Uning rangi $r(A) = n$: $n$ ta erkli satrning o‘zi bazis tashkil qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">Satrlar ustidagi maxsus bo‘lmagan elementar almashtirishlar zanjiri yordamida uni biror pog‘onali $n \times n$ matritsa $C = \|\gamma_{ik}\|$ ga keltirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Bu — 3.2-teorema: uning isboti faqat (α), (β) dan (va ularga keltiriladigan o‘rin almashtirishlardan) foydalanadi, shuning uchun $n \times n$ o‘lcham saqlanadi. $\|\gamma_{ik}\|$ yozuvi — «elementlari $\gamma_{ik}$ bo‘lgan matritsa».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">$\gamma_{1k_1}, \gamma_{2k_2}, \ldots, \gamma_{nk_n}$ — $C$ matritsaning yetakchi elementlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Nega yetakchi elementlar roppa-rosa $n$ ta (barcha satrlar nolmas): 3.1-tasdiqqa ko‘ra $r(C) = r(A) = n$, 3.3-teoremaga ko‘ra esa $r(C)$ — $C$ ning nolmas satrlari soni. Demak, barcha $n$ ta satr nolmas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">U holda $$\text{(1)}\quad \gamma_{1k_1} \ne 0, \ldots, \gamma_{nk_n} \ne 0,$$ $$\text{(2)}\quad 1 \leqslant k_1 &lt; k_2 &lt; \ldots &lt; k_n \leqslant n.$$</summary>
+      <div class="sent-body">
+        <p>(1) — yetakchi elementlar ta’rifga ko‘ra nolmas; (2) — pog‘onalilikning (2) sharti va ustun raqamlari $1$ dan $n$ gacha bo‘lishi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">(2) tengsizliklardan $k_1 = 1, k_2 = 2, \ldots, k_n = n$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$1$ dan $n$ gacha bo‘lgan, qat’iy o‘sish tartibida kelgan $n$ ta har xil butun son — bu $1, 2, \ldots, n$. Formal: $k_i \ge i$ (har bir qadam kamida $1$ qo‘shadi) va $k_i \le n - (n - i) = i$ ($k_n \le n$ gacha yana $n - i$ ta qadam bor), demak, $k_i = i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">Shuning uchun $C$ matritsa $$C = \begin{bmatrix}\gamma_{11} &amp; \gamma_{12} &amp; \ldots &amp; \gamma_{1n}\\ 0 &amp; \gamma_{22} &amp; \ldots &amp; \gamma_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; \ldots &amp; \gamma_{nn}\end{bmatrix},$$ ko‘rinishga ega, ya’ni bosh diagonalida nolmas elementlar turgan yuqori uchburchakli matritsadir.</summary>
+      <div class="sent-body">
+        <p>$i$-satrning yetakchi elementi diagonalda, undan chapda nollar — $\gamma_{ii} \ne 0$ bo‘lgan yuqori uchburchak hosil bo‘ladi (yuqori uchburchakli matritsaning aynan chindan ham pog‘onali bo‘ladigan turi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">Matritsaning birinchi satrini $\gamma_{11}^{-1}$ ga, ikkinchisini $\gamma_{22}^{-1}$ ga va hokazo ko‘paytiramiz.</summary>
+      <div class="sent-body">
+        <p>(α) almashtirishlar; teskari elementlar mavjud, chunki $\gamma_{ii} \ne 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">Natijada satr bo‘yicha ekvivalent bo‘lgan quyidagi matritsani olamiz: $$C' = \begin{bmatrix}1 &amp; \gamma'_{12} &amp; \ldots &amp; \gamma'_{1n}\\ 0 &amp; 1 &amp; \ldots &amp; \gamma'_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; \ldots &amp; 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$\gamma'_{ik} = \gamma_{ii}^{-1}\gamma_{ik}$ — diagonal ustidagi yangi elementlar; shtrix ularni eskilaridan ajratib turadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">$C'$ matritsa birlik $n \times n$ matritsa $E$ ga satr bo‘yicha ekvivalent ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Diagonal ustidagi elementlarni pastdan yuqoriga nolga aylantiramiz: har bir $j &lt; n$ satrdan $\gamma'_{jn}$ ga ko‘paytirilgan $n$-satrni ayiramiz — oxirgi ustun $(0, \ldots, 0, 1)$ bo‘ladi; so‘ngra $(n-1)$-satr va $n - 1$-ustun bilan ham shunday qilamiz va hokazo. Bu — 3.4-teorema isboti ikkinchi yarmining xususiy holi: $C'$ — yetakchi elementlari birga teng pog‘onali matritsa, uning keltirilgan shakli — $E$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="202" data-role="3.5-teoremaning isboti">Shunday qilib, $A$ matritsani $E$ birlik matritsaga o‘tkazuvchi, satrlar ustidagi (maxsus bo‘lmagan) elementar almashtirishlar zanjiri mavjud. $\square$</summary>
+      <div class="sent-body">
+        <p>Barcha qadamlar — (α) va (β): birorta ham satr o‘chirilmadi, chunki nol satrlar paydo bo‘lmadi. Keyinroq (6-bob) bundan quyidagi chiqadi: har bir aynimagan matritsa — elementar matritsalar ko‘paytmasi, $A^{-1}$ esa $E$ ga qo‘llangan o‘sha zanjir bilan hosil qilinadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="homogeneous">
+  <h2>Bir jinsli chiziqli tenglamalar sistemalari</h2>
+  <div class="reader">
+    <p class="reader-h">Bir jinsli chiziqli tenglamalar sistemalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203">$\mathscr{F}$ maydon ustidagi bir jinsli tenglamalar sistemasini qaraymiz: $$\text{(1)}\quad \begin{aligned} \alpha_{11}x_1 + \ldots + \alpha_{1n}x_n &amp;= 0,\\ \cdots\cdots\cdots\cdots &amp;\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n &amp;= 0.\end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Bir jinsli — barcha ozod hadlar nol. Bunday sistema doimo birgalikda: $(0, \ldots, 0)$ nol vektor — yechim (trivial yechim). Asosiy savol — boshqa yechimlar bormi va ularning hammasini qanday tavsiflash mumkin. Kitobda (1), (2)… formulalarning raqamlanishi har bir kichik paragrafda alohida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="Ta’rif (sistemaning asosiy matritsasi)">$$A = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n}\\ \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}$$ — o‘zgaruvchilar oldidagi koeffitsiyentlardan tuzilgan va (1) sistemaning asosiy <em>matritsasi</em> deb ataladigan matritsa, $A^1, \ldots, A^n$ esa — bu matritsaning ustunlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Matritsaning $i$-satri — $i$-tenglamaning koeffitsiyentlari, $k$-ustuni — barcha tenglamalarda $x_k$ o‘zgaruvchi oldidagi koeffitsiyentlar. «Sistemaning (asosiy) matritsasi» termini 2-§ da ham bor edi (189-bet, <a data-lesson="7.27"></a>).</p>
+        <div class="env note" data-label="Terishdagi o‘ziga xoslik">
+          <p>Ruscha matnda kursiv bilan faqat «matritsey sistemi» («sistemaning matritsasi») so‘zlari terilgan, «osnovnoy» («asosiy») esa — tik shriftda (207-betda shu terminning o‘zi butunlay kursiv bilan terilgan). Termin bitta: «sistemaning asosiy matritsasi».</p>
+        </div>
+        <div class="env example" data-name="sistemaning matritsasi">
+          <p><b>(a) Sonlarda.</b> $x_1 + 2x_2 - x_3 = 0$, $3x_1 - x_3 = 0$ uchun: $A = \begin{bmatrix}1 &amp; 2 &amp; -1\\ 3 &amp; 0 &amp; -1\end{bmatrix}$; qatnashmayotgan o‘zgaruvchi — $0$ koeffitsiyent.</p>
+          <p><b>(b) Hayotdan.</b> «Retsept × masalliq» jadvali: satrlar — taomlar, ustunlar — mahsulotlar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X$ belgilar matritsasi: satrlar — obyektlar, ustunlar — belgilar; $Xw = 0$ shart — $w$ vaznlar uchun bir jinsli sistema.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Duch kelgancha» (turli satrlarda o‘zgaruvchilarning turli tartibida) yozib chiqilgan koeffitsiyentlardan tuzilgan matritsa — sistemaning matritsasi emas: $k$-ustun barcha satrlarda ayni bir $x_k$ o‘zgaruvchiga mos kelishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="Ta’rif (tenglamalar sistemasini yozishning vektor shakli)">($\mathscr{F}$ ustidagi) $$\text{(2)}\quad x_1A^1 + \ldots + x_nA^n = \mathbf{0},$$ tenglama, bunda $\mathbf{0}$ — nol vektor-ustun, (1) <em>tenglamalar sistemasini yozishning vektor shakli</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Noma’lumlar endi — ustunlar chiziqli kombinatsiyasining koeffitsiyentlari. Ustunlar tengligi komponentlab: $i$-komponent $x_1\alpha_{i1} + \ldots + x_n\alpha_{in} = 0$ — bu aynan (1) sistemaning $i$-tenglamasi. Shuning uchun «sistemani yechish» = «ustunlarning nolga teng barcha chiziqli kombinatsiyalarini topish».</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Rus tilidagi matnda «Uravneniye (nad $\mathscr{F}$)» («($\mathscr{F}$ ustidagi) tenglama») so‘zlaridan keyin nuqta bosilgan, holbuki jumla (2) formula va «gde … nazivayetsya …» («bunda … deb ataladi») so‘zlari bilan davom etadi. Nuqta ortiqcha; tarjimada to‘g‘ri o‘qilishi berilgan: (2) tenglama, bunda $\mathbf{0}$ — nol vektor-ustun, sistemani yozishning vektor shakli deb ataladi.</p>
+        </div>
+        <div class="env example" data-name="vektor shakl">
+          <p><b>(a) Sonlarda.</b> $x_1 + 2x_2 = 0$, $3x_1 + 6x_2 = 0$ sistema vektor shaklda: $x_1\begin{bmatrix}1\\3\end{bmatrix} + x_2\begin{bmatrix}2\\6\end{bmatrix} = \begin{bmatrix}0\\0\end{bmatrix}$; $(2, -1)$ yechim: $2(1, 3) - (2, 6) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Ustunlar — tovarlarning balansga qo‘shgan «hissalari»; yakun nol bo‘lishi uchun ularni qancha miqdorda olish kerakligini izlaymiz.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $Xw = w_1X^1 + \ldots + w_nX^n$ — bashorat belgi-ustunlarning kombinatsiyasidir; $w \ne 0$ bo‘lganda $Xw = 0$ belgilar chiziqli bog‘liq ekanini bildiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203">2.11-natijaga ko‘ra (1) bir jinsli tenglamalar sistemasi (2) tenglamaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>2.11-natija (2-§, <a data-lesson="7.27"></a>): $\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0$ ($i = 1, \ldots, m$) bir jinsli sistema $x_1A^1 + \ldots + x_nA^n = \mathbf{0}$ tenglamaga teng kuchli — ularning yechimlari ayni bir xil (yuqoridagi tahlildagi komponentlab yozish aynan shu).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.6-tasdiq">3.6-TASDIQ. <em>Agar bir jinsli (1) tenglamalar sistemasining $A$ matritsasi $r &gt; 0$ rangga ega va $A_1, \ldots, A_r$ uning satrlari sistemasining bazisi bo‘lsa, u holda (1) sistema</em> (1) <em>sistemaning birinchi $r$ ta tenglamasidan iborat $$\text{(3)}\quad \begin{aligned} \alpha_{11}x_1 + \ldots + \alpha_{1n}x_n &amp;= 0,\\ \cdots\cdots\cdots\cdots &amp;\\ \alpha_{r1}x_1 + \ldots + \alpha_{rn}x_n &amp;= 0,\end{aligned}$$ sistemaga teng kuchli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A_i$ satrlar — tenglamalar. Agar birinchi $r$ ta satr satrlar sistemasining bazisi bo‘lsa, qolgan tenglamalar — ularning chiziqli kombinatsiyalari, ya’ni «ortiqcha»: ularni yechimlar to‘plamini o‘zgartirmasdan tashlab yuborish mumkin. Agar bazisni boshqa satrlar tashkil qilsa, avval tenglamalarning o‘rni almashtiriladi (tenglamalar tartibi yechimlarga ta’sir qilmaydi) — kitob bazisni $A_1, \ldots, A_r$ deb yozganda shuni nazarda tutadi.</p>
+        <div class="env example" data-name="ortiqcha tenglamalar">
+          <p><b>(a) Sonlarda.</b> $x + y - z = 0$, $2x + 2y - 2z = 0$, $x - y = 0$: rang $2$, bazis — birinchi va uchinchi satrlar; ikkinchisini tashlab yuborish mumkin.</p>
+          <p><b>(b) Hayotdan.</b> «O‘sha narsaning ikki baravari» degan talab dastlabki talabga hech narsa qo‘shmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Optimallashtirish masalasidagi takrorlanuvchi cheklovlar (biri — boshqalarining yig‘indisi) presolve bosqichida olib tashlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Istalgan $r$ ta tenglamani qoldirib bo‘lmaydi: yuqoridagi misolda birinchi ikki tenglama ($r = 2$) bog‘liq va ulardan tuzilgan sistema — aslida bitta $x + y - z = 0$ tenglama, uning $(1, 0, 1)$ yechimi $x - y = 0$ ni qanoatlantirmaydi. Aynan satrlari bazis tashkil qiladigan tenglamalar kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.6-tasdiqning isboti"><span class="sp">Isbot</span>. $A$ matritsaning birinchi $r$ ta satri shu matritsa satrlari sistemasining bazisini tashkil qilgani uchun (1) sistemaning har bir tenglamasi (3) tenglamalarning chiziqli kombinatsiyasidir.</summary>
+      <div class="sent-body">
+        <p>Har bir $A_i$ satr — $\lambda_1A_1 + \ldots + \lambda_rA_r$ kombinatsiya; o‘ng tomonlar nol bo‘lgani uchun $i$-tenglama — (3) tenglamalarning o‘sha kombinatsiyasi (tenglamalarning chiziqli kombinatsiyasi ta’rifi, 2-§). 2.1-tasdiqqa ko‘ra tenglamalarning chiziqli kombinatsiyasi — sistemaning natijasi; demak, (1) — (3) ning natijasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.6-tasdiqning isboti">Bundan tashqari, (3) sistema (1) sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>Ravshan: (3) tenglamalar — (1) tenglamalarning bir qismi va (1) ning istalgan yechimi ularning har birini qanoatlantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.6-tasdiqning isboti">Demak, (1) va (3) sistemalar teng kuchli. $\square$</summary>
+      <div class="sent-body">
+        <p>Har biri — ikkinchisining natijasi; 2.2-tasdiqqa ko‘ra (<a data-lesson="7.27"></a>) teng kuchlilik aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.7-tasdiq">3.7-TASDIQ. <em>Matritsasi $A$ bo‘lgan bir jinsli chiziqli tenglamalar sistemasi shunda va faqat shunda nolmas yechimlarga ega bo‘ladiki, qachonki $A$ matritsaning ustunlari chiziqli bog‘liq bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Nolmas yechim» — kamida bitta koordinatasi $\ne 0$. «Ustunlar chiziqli bog‘liq» — ustunlarning $\mathbf{0}$ ga teng notrivial kombinatsiyasi mavjud. (2) vektor shaklga ko‘ra bu ayni bir narsa.</p>
+        <div class="env example" data-name="nolmas yechimlar">
+          <p><b>(a) Sonlarda.</b> $x_1 + 2x_2 = 0$, $3x_1 + 6x_2 = 0$: $(1, 3)$, $(2, 6)$ ustunlar proporsional — $(2, -1) \ne 0$ yechim bor. $x_1 + x_2 = 0$, $x_1 - x_2 = 0$ da esa $(1, 1)$, $(1, -1)$ ustunlar erkli — faqat nol yechim.</p>
+          <p><b>(b) Hayotdan.</b> Agar mavjud toshlardan (ustunlardan) «nol balans»ni notrivial yo‘l bilan tuzish mumkin bo‘lsa, demak, toshlardan biri boshqalari orqali ifodalanadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Yadroning nolmas $Xw = 0$ vektori — vaznlarni bashoratlarni o‘zgartirmasdan o‘zgartirish mumkin bo‘lgan yo‘nalish: multikollinearlik shunday namoyon bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.7-tasdiqning isboti">Bu tasdiq 2.11-natijadan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.11-natijaga ko‘ra $(\xi_1, \ldots, \xi_n)$ shunda va faqat shunda yechim bo‘ladiki, qachonki $\xi_1A^1 + \ldots + \xi_nA^n = \mathbf{0}$ bo‘lsa. Nolmas yechim bor $\iff$ ustunlarning nolga teng notrivial kombinatsiyasi bor $\iff$ ustunlar chiziqli bog‘liq (1-§ dagi ta’rif).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="203" data-role="3.8-natija">3.8-NATIJA. <em>$n$ ta o‘zgaruvchili bir jinsli chiziqli tenglamalar sistemasi shunda va faqat shunda nolmas yechimlarga ega bo‘ladiki, qachonki sistema matritsasining rangi $n$ dan kichik bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> Ustunlar $n$ ta. Ular chiziqli bog‘liq $\iff$ ularning rangi $n$ dan kichik (agar rang $= n$ bo‘lsa, bazis — barcha $n$ ta ustun, sistema erkli; agar rang $&lt; n$ bo‘lsa, u erkli bo‘la olmaydi, aks holda o‘zining bazisi bo‘lar edi). Ustun rangi satr rangiga — «matritsaning rangi»ga — teng (2.9-teorema). 3.7-tasdiqni qo‘llash qoladi.</p>
+        <div class="env example" data-name="rang orqali mezon">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 0$, $x - y = 0$: rang $2 &lt; 3$ — $(1, 1, -2)$ nolmas yechim bor. $x = 0$, $y = 0$: rang $2 = n$ — faqat nol yechim.</p>
+          <p><b>(b) Hayotdan.</b> Agar erkli cheklovlar noma’lumlardan kam bo‘lsa, «erkinlik darajasi» qoladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.linalg.matrix_rank(A) &lt; A.shape[1]</code> — $Ax = 0$ ning notrivial yechimlari borligini (yadro nolmasligini) tekshirish.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.9-natija">3.9-NATIJA. <em>Agar bir jinsli chiziqli tenglamalar sistemasidagi tenglamalar soni o‘zgaruvchilar sonidan kichik bo‘lsa, u holda sistema nolmas yechimlarga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> Rang satrlar sonidan katta emas: $r(A) \le m &lt; n$, va 3.8-natija ishlaydi. Bu yetarli shart, zaruriy emas: $x + y = 0$, $2x + 2y = 0$ sistemada $m = n = 2$, shunga qaramay $(1, -1)$ nolmas yechim bor.</p>
+        <div class="env example" data-name="tenglamalar noma’lumlardan kam">
+          <p><b>(a) Sonlarda.</b> Uch noma’lumli bitta $2x - 3y + z = 0$ tenglama: nolmas yechim $(3, 2, 0)$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta kattalikka qo‘yilgan ikkita shart ularning hammasini nolga «qisib» qo‘ya olmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilar obyektlardan ko‘p ($n &gt; m$): $Xw = 0$ ning nolmas yechimlari bor, shuning uchun ideal mos keladigan vaznlar, agar ular mavjud bo‘lsa, cheksiz ko‘p — regulyarizatsiya kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.10-tasdiq">3.10-TASDIQ. <em>Bir jinsli sistemaning barcha yechimlari to‘plami qo‘shish, ayirish va skalyarlarga ko‘paytirishga nisbatan yopiq.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Amalga nisbatan yopiq» — yechimlar ustidagi amalning natijasi yana yechim (<a data-lesson="7.12"></a>). Agar $\boldsymbol{u}$, $\boldsymbol{v}$ yechimlar bo‘lsa, $\boldsymbol{u} + \boldsymbol{v}$, $\boldsymbol{u} - \boldsymbol{v}$, $\lambda\boldsymbol{u}$ ham yechimlardir. Boshqacha aytganda, yechimlar to‘plami — $F^n$ ning qism fazosi.</p>
+        <div class="env example" data-name="yopiqlik">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 0$ uchun: $(1, -1, 0)$ va $(0, 1, -1)$ — yechimlar, ularning yig‘indisi $(1, 0, -1)$ ham, $5 \cdot (1, -1, 0)$ ham — yechimlar.</p>
+          <p><b>(b) Hayotdan.</b> Budjetga kiritilgan ikkita «muvozanatlangan» tuzatish (o‘zgarishlar yig‘indisi — nol) birgalikda ham muvozanatlangan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Matritsaning yadrosi — qism fazo: vaznlarga yadro vektorlarining istalgan kombinatsiyasini $Xw$ bashoratlarni o‘zgartirmasdan qo‘shish mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bir jinsli bo‘lmagan sistema uchun noto‘g‘ri: $(1, 0)$ va $(0, 1)$ — $x + y = 1$ ning yechimlari, ularning yig‘indisi $(1, 1)$ esa — yo‘q ($1 + 1 = 2$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.10-tasdiq"><em>Bir jinsli tenglamalar sistemasi yechimlarining istalgan chiziqli kombinatsiyasi shu sistemaning yechimidir.</em></summary>
+      <div class="sent-body">
+        <p>Ta’riflashning ikkinchi jumlasi — birinchisining natijasi: $\lambda_1\boldsymbol{u}_1 + \ldots + \lambda_k\boldsymbol{u}_k$ skalyarlarga ko‘paytirish va qo‘shishlar bilan hosil qilinadi ($k$ bo‘yicha induksiya). Bo‘sh kombinatsiya — nol vektor, u ham yechim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.10-tasdiqning isboti">3.10-tasdiqning isboti o‘quvchiga havola etiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Isbot.</strong> $\boldsymbol{u} = (u_1, \ldots, u_n)$, $\boldsymbol{v} = (v_1, \ldots, v_n)$ — yechimlar bo‘lsin: barcha $i$ uchun $\sum_k \alpha_{ik}u_k = 0$ va $\sum_k \alpha_{ik}v_k = 0$. U holda maydondagi distributivlik, kommutativlik va assotsiativlikka ko‘ra $\sum_k \alpha_{ik}(u_k \pm v_k) = \sum_k \alpha_{ik}u_k \pm \sum_k \alpha_{ik}v_k = 0 \pm 0 = 0$ va $\sum_k \alpha_{ik}(\lambda u_k) = \lambda \sum_k \alpha_{ik}u_k = \lambda \cdot 0 = 0$. Qisqaroq, vektor shaklda: $\sum_k (u_k + v_k)A^k = \sum_k u_kA^k + \sum_k v_kA^k = \mathbf{0} + \mathbf{0} = \mathbf{0}$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="fundamental">
+  <h2>Yechimlarning fundamental sistemasi</h2>
+  <div class="reader">
+    <p class="reader-h">Yechimlarning fundamental sistemasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204">$$\text{(1)}\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m)$$ — $\mathscr{F}$ maydon ustidagi bir jinsli chiziqli tenglamalar sistemasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>O‘sha bir jinsli sistema, ixcham yozilgan: $i$ parametrli bitta satr $m$ ta satrning o‘rnini bosadi. 3.10-tasdiqqa ko‘ra uning yechimlari to‘plami chiziqli kombinatsiyalarga nisbatan yopiq — $F^n$ ning qism fazosi. Kichik paragrafning savoli: (cheksiz maydon ustida) cheksiz bo‘lgan bu to‘plamni vektorlarning chekli majmuasi bilan qanday berish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="Ta’rif (yechimlarning fundamental sistemasi)">TA’RIF. (1) <em>tenglamalar sistemasi yechimlarining fundamental sistemasi</em> deb uning yechimlarining bo‘sh bo‘lmagan, chiziqli qobig‘i (1) sistemaning barcha yechimlari to‘plami bilan ustma-ust tushadigan chiziqli erkli sistemasiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_s$ vektorlarning chekli sistemasiga uchta talab: (a) <em>bo‘sh emas</em> — $s \ge 1$; (b) har bir $\boldsymbol{c}_j$ — (1) sistemaning <em>yechimi</em> va ular <em>chiziqli erkli</em>; (c) $L(\boldsymbol{c}_1, \ldots, \boldsymbol{c}_s)$ = barcha yechimlar to‘plami: har bir yechim — ularning chiziqli kombinatsiyasi va (3.10-tasdiqqa ko‘ra) har bir kombinatsiya — yechim. Boshqacha: yechimlarning fundamental sistemasi (YFS) — yechimlar fazosining <em>bazisi</em>. Rus tilidagi adabiyotda FSR qisqartmasi umum qabul qilingan; biz YFS deb yozamiz.</p>
+        <div class="env example" data-name="YFS">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ ustida $x_1 + x_2 + x_3 = 0$: YFS $\boldsymbol{c}_1 = (-1, 1, 0)$, $\boldsymbol{c}_2 = (-1, 0, 1)$. $x_1 = -x_2 - x_3$ bo‘lgan istalgan $(x_1, x_2, x_3)$ yechim $x_2\boldsymbol{c}_1 + x_3\boldsymbol{c}_2$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> Uchta hisob orasida pulni «muvozanatlangan» ko‘chirishlarning hammasi (o‘zgarishlar yig‘indisi $0$) ikkita asosiysidan hosil qilinadi: «1-hisobdan 2-hisobga o‘tkazish» va «1-hisobdan 3-hisobga o‘tkazish».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>scipy.linalg.null_space(A)</code> yadroning ortonormal bazisini — ($\mathbf{R}$ ustidagi) YFSlardan birini qaytaradi; undagi vektorlar soni $n - \operatorname{rank} A$ (3.12-teorema).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$x_1 + x_2 + x_3 = 0$ uchun: $\{(-1, 1, 0)\}$ erkli, lekin uning qobig‘i — barcha yechimlar emas ($(-1, 0, 1)$ unga karrali emas); $\{(-1, 1, 0), (-1, 0, 1), (-2, 1, 1)\}$ barcha yechimlarni hosil qiladi, lekin bog‘liq (uchinchisi — birinchi ikkitasining yig‘indisi); $\{(1, 1, 1), \ldots\}$ — umuman yechimlar emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204">Shuni qayd etamizki, faqat nol yechimga ega bo‘lgan bir jinsli chiziqli tenglamalar sistemasi yechimlarning fundamental sistemasiga ega emas.</summary>
+      <div class="sent-body">
+        <p>Yagona yechim — nol vektor, $\{\mathbf{0}\}$ sistema esa chiziqli bog‘liq ($1 \cdot \mathbf{0} = \mathbf{0}$). Yechimlarning bo‘sh bo‘lmagan erkli sistemasi yo‘q. (Bo‘sh sistema nol fazoning «bazisi» bo‘lar edi, lekin ta’rif bo‘sh bo‘lmaslikni talab qiladi.) Misol: $x_1 = 0$, $x_2 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.11-tasdiq">3.11-TASDIQ. <em>Bir jinsli chiziqli tenglamalar sistemasi yechimlarining istalgan ikki fundamental sistemasi bir xil sondagi yechimlardan iborat.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> YFS yagona emas, lekin undagi vektorlar soni doim bir xil; bu — yechimlar fazosining o‘lchami.</p>
+        <div class="env example" data-name="turli YFSlar">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + x_3 = 0$ uchun $\{(-1, 1, 0), (-1, 0, 1)\}$ ham, $\{(1, -1, 0), (0, 1, -1)\}$ ham YFS; ikkalasida ham ikkitadan vektor.</p>
+          <p><b>(b) Hayotdan.</b> Budjet bilan bajariladigan, barcha muvozanatlangan operatsiyalar ular orqali ifodalanadigan «asosiy operatsiyalar»ning turli majmualari doimo bir xil sondagi operatsiyalardan iborat — bu erkinlik darajalari soni.</p>
+          <p><b>(c) Dasturlashda.</b> SymPy’dagi <code>nullspace()</code> va SciPy’dagi <code>null_space()</code> yadroning turli, lekin uzunligi bir xil bazislarini beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.11-tasdiqning isboti"><span class="sp">Isbot</span>. Haqiqatan ham, bir jinsli (1) tenglamalar sistemasi yechimlarining istalgan ikki fundamental sistemasi ekvivalent va chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Ekvivalent: ikkalasining ham chiziqli qobig‘i — barcha yechimlar to‘plami, ya’ni ayni bir to‘plam; 1.6-teoremaga ko‘ra (1-§) qobiqlari teng sistemalar ekvivalent (har biri ikkinchisi orqali ifodalanadi). Erkli — YFS ta’rifiga ko‘ra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.11-tasdiqning isboti">Shuning uchun 1.12-tasdiqqa ko‘ra ularning ranglari teng.</summary>
+      <div class="sent-body">
+        <p>1.12-tasdiq: vektorlarning ekvivalent chekli sistemalari bir xil rangga ega. (1.7-teoremaga ham tayanish mumkin: ekvivalent erkli sistemalar bir xil sondagi vektorlardan iborat.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.11-tasdiqning isboti">Demak, bir fundamental sistemaga kiruvchi yechimlar soni yechimlarning istalgan boshqa fundamental sistemasiga kiruvchi yechimlar soniga teng. $\square$</summary>
+      <div class="sent-body">
+        <p>Chiziqli erkli sistemaning rangi undagi vektorlar soniga teng (u o‘zining bazisidir). Ranglar teng — vektorlar soni ham teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204">Agar bir jinsli (1) tenglamalar sistemasining asosiy matritsasi $A$ nol bo‘lsa, u holda $F^n$ dagi istalgan vektor (1) sistemaning yechimidir; bu holda $F^n$ dagi $n$ ta chiziqli erkli vektorning istalgan majmuasi yechimlarning fundamental sistemasidir.</summary>
+      <div class="sent-body">
+        <p>$r = 0$ chekka hol: barcha tenglamalar $0 = 0$ ko‘rinishida. Yechimlar to‘plami — butun $F^n$, $F^n$ dagi $n$ ta erkli vektor esa $F^n$ ni yasaydi (1.13-tasdiqqa ko‘ra $F^n$ dagi vektorlar sistemasining rangi $n$ dan katta emas, shuning uchun istalgan vektorni qo‘shish sistemani bog‘liq qiladi va u berilgan vektorlar orqali ifodalanadi). YFS vektorlari soni $n = n - 0$ — 3.12-teoremaga mos. Misol: $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ birlik vektorlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204">Agar $A$ matritsaning ustun rangi $n$ ga teng bo‘lsa, u holda (1) sistema faqat bitta — nol — yechimga ega; demak, bu holda (1) tenglamalar sistemasi yechimlarning fundamental sistemasiga ega emas.</summary>
+      <div class="sent-body">
+        <p>Boshqa chekka hol $r = n$: ustunlar chiziqli erkli, 3.7-tasdiqqa ko‘ra nolmas yechimlar yo‘q va YFS ham yo‘q (yuqoridagi izohga qarang). Shuning uchun quyidagi 3.12-teorema $r &lt; n$ ni talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="204" data-role="3.12-teorema">3.12-TEOREMA. <em>Agar bir jinsli</em> (1) <em>chiziqli tenglamalar sistemasi asosiy matritsasining rangi $r$ o‘zgaruvchilar soni $n$ dan kichik bo‘lsa, u holda</em> (1) <em>sistema yechimlarning $n - r$ ta yechimdan iborat fundamental sistemasiga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Agar $r &lt; n$ bo‘lsa, YFS mavjud va unda (3.11-tasdiqqa ko‘ra — istalganida) roppa-rosa $n - r$ ta vektor bor. $n - r$ soni — <em>erkin</em> o‘zgaruvchilar soni: «noma’lumlar minus erkli tenglamalar». Zamonaviy terminlarda: $\dim \ker A = n - \operatorname{rank} A$ (rang va defekt haqidagi teorema, rank–nullity).</p>
+        <div class="env example" data-name="YFSning o‘lchami">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + x_3 = 0$: $n = 3$, $r = 1$, YFS $2$ ta vektordan iborat. $x_1 + x_2 = 0$, $x_2 + x_3 = 0$ sistema: $r = 2$, YFS bitta $(1, -1, 1)$ vektordan iborat.</p>
+          <p><b>(b) Hayotdan.</b> 10 ta noma’lum, 7 ta erkli shart — erkin buraladigan 3 ta «dastak» qoladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $47$ rangli $100 \times 50$ belgilar matritsasi: yadro uch o‘lchamli va bashoratlar o‘zgarmagan holda vaznlar o‘zgaradigan uchta erkli yo‘nalish bor.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$r = n$ bo‘lganda xulosa noto‘g‘ri: ta’rifga ko‘ra «$0$ ta yechimdan iborat YFS» bo‘lmaydi (ta’rif bo‘sh bo‘lmaslikni talab qiladi) — YFS shunchaki yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti"><span class="sp">Isbot</span>. Agar bir jinsli (1) sistema asosiy matritsasi $A$ ning rangi nolga yoki $n$ ga teng bo‘lsa, teorema to‘g‘ri ekani yuqorida ko‘rsatilgan edi.</summary>
+      <div class="sent-body">
+        <p>$r = 0$ hol yuqorida ko‘rib chiqilgan (YFS $n = n - 0$ ta vektordan iborat). $r = n$ hol teorema shartiga ($r &lt; n$) kirmaydi; u to‘liqlik uchun tilga olingan — unda YFS yo‘q va teorema hech narsa da’vo qilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Shuning uchun quyida $0 &lt; r(A) &lt; n$ deb faraz qilinadi.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol: kamida bitta mazmunli tenglama va kamida bitta erkin o‘zgaruvchi bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">$r = r(A)$ deb olib, $A$ matritsaning birinchi $r$ ta ustuni chiziqli erkli deb hisoblaymiz.</summary>
+      <div class="sent-body">
+        <p>Ustunlar orasida $r$ ta ustundan iborat bazis bor (2.9-teoremaga ko‘ra ustun rangi $= r$). O‘zgaruvchilarni shu ustunlar birinchi bo‘ladigan qilib qayta raqamlaymiz: o‘zgaruvchilar o‘rnini almashtirish sistemaning mohiyatini o‘zgartirmaydi — yechimlar koordinatalar o‘rnini almashtirish bilan bir-biriga o‘tadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Bu holda $A$ matritsa keltirilgan pog‘onali matritsaga satr bo‘yicha ekvivalent, (1) sistema esa quyidagi keltirilgan pog‘onali tenglamalar sistemasiga teng kuchli: $$\text{(2)}\quad \begin{aligned} x_1 - \qquad\quad \ldots - \gamma_{11}x_{r+1} - \ldots - \gamma_{1,\,n-r}x_n &amp;= 0,\\ x_2 - \ldots - \gamma_{21}x_{r+1} - \ldots - \gamma_{2,\,n-r}x_n &amp;= 0,\\ \cdots\cdots\cdots\cdots\cdots\cdots\cdots\cdots &amp;\\ x_r - \gamma_{r1}x_{r+1} - \ldots - \gamma_{r,\,n-r}x_n &amp;= 0.\end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>3.4-teoremaga ko‘ra $A \sim D$ — $r$ ta satrli keltirilgan pog‘onali matritsa. Uning asosiy ustunlari — birinchi $r$ tasi: satrlar ustidagi almashtirishlar ustunlar orasidagi chiziqli bog‘lanishlarni saqlaydi (ustunlar kombinatsiyasi nolga teng $\iff$ mos vektor — sistemaning yechimi, yechimlar esa o‘zgarmaydi), shuning uchun $D$ ning birinchi $r$ ta ustuni erkli va yetakchi elementlar $1, \ldots, r$-ustunlarda turadi. Matritsasi $D$ bo‘lgan sistema 2.5-teoremaga ko‘ra (1) ga teng kuchli (satrlarni elementar almashtirish — bu tenglamalarni elementar almashtirish). Uning $i$-tenglamasida bosh o‘zgaruvchilardan faqat $1$ koeffitsiyentli $x_i$ bor; erkin o‘zgaruvchilar oldidagi koeffitsiyentlarni Kulikov keyinchalik $x_i = \gamma_{i1}x_{r+1} + \ldots$ bo‘lishi uchun $-\gamma_{ij}$ deb yozadi. $x_1$ va $\gamma_{11}x_{r+1}$ orasidagi ko‘p nuqtalar — tushirib qoldirilgan (nol) hadlar.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Oxirgi satrda $=$ belgisi pastki chizig‘i ostida ortiqcha chiziqcha bilan bosilgan (bo‘yoq dog‘i); ma’nosiga va qolgan satrlarga ko‘ra — tenglik.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Matritsada $\gamma_{21}$ indeksining ikkinchi raqami kertiksiz ingichka chiziqcha bo‘lib bosilgan va «ι» ga yoki kursiv «l» ga o‘xshaydi. Ma’nosiga (2-satr, 1-ustun) va qolgan elementlarga ko‘ra bu $1$; iqtibosda — $\gamma_{21}$. Bu joyni qog‘oz kitob bo‘yicha solishtirib ko‘rish kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">(2) sistemaning $x_{r+1}, \ldots, x_n$ erkin o‘zgaruvchilari qiymatlarining istalgan sistemasiga (2) sistemaning va, demak, (1) sistemaning bitta va faqat bitta yechimi mos kelishini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Erkin o‘zgaruvchilar — $x_{r+1}, \ldots, x_n$ (termin 208-betda ta’riflanadi; bu yerda u oldindan ishlatilgan). Ularning qiymatlarini berib, (2) ning $i$-tenglamasidan $x_i = \gamma_{i1}x_{r+1} + \ldots + \gamma_{i,\,n-r}x_n$ ni bir qiymatli topamiz — tenglamani qanoatlantirishning boshqa yo‘li yo‘q. (2) va (1) teng kuchli bo‘lgani uchun bu (1) ning ham yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Xususan, $x_{r+1} = 0, \ldots, x_n = 0$ nol qiymatlar sistemasiga (2) sistemaning va (1) sistemaning faqat nol yechimi mos keladi.</summary>
+      <div class="sent-body">
+        <p>Erkin o‘zgaruvchilar nol bo‘lganda barcha $x_i = 0$. Isbotning oxiri uchun hal qiluvchi fakt: barcha erkin koordinatalari nol bo‘lgan yechimning o‘zi nol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">(2) sistemada erkin o‘zgaruvchilardan biriga 1 ga teng qiymat, qolgan o‘zgaruvchilarga esa nol qiymatlar beramiz.</summary>
+      <div class="sent-body">
+        <p>«Qolganlariga» — qolgan <em>erkin</em> o‘zgaruvchilarga; bosh o‘zgaruvchilar keyin hisoblanadi. Bunday majmualar $n - r$ ta: har bir erkin o‘zgaruvchiga bittadan. Ruscha matnda «odnomu iz svobodnix peremennix» deyilgan — kitobda shunday (eski terminologiyada «peremennoye» — «o‘zgaruvchi» — o‘rta jinsdagi ot edi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Natijada (2) tenglamalar sistemasining $n - r$ ta yechimini olamiz, ularni quyidagi $C$ matritsaning satrlari ko‘rinishida yozamiz: $$C = \begin{bmatrix}\gamma_{11} &amp; \gamma_{21} &amp; \ldots\ \gamma_{r1} &amp; 1\ \ 0\ \ldots\ 0\\ \gamma_{12} &amp; \gamma_{22} &amp; \ldots\ \gamma_{r2} &amp; 0\ \ 1\ \ldots\ 0\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \gamma_{1n}\ {}_r &amp; \gamma_{2n-r} &amp; \ldots\ \gamma_{r.n-r} &amp; 0\,0\ \ldots\ 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$C_j$ satr ($j = 1, \ldots, n - r$) — $x_{r+j} = 1$, boshqa erkin o‘zgaruvchilar $0$ bo‘lgandagi yechim: bosh o‘zgaruvchilar $x_i = \gamma_{ij}$, shuning uchun $C_j = (\gamma_{1j}, \ldots, \gamma_{rj}, 0, \ldots, 1, \ldots, 0)$, bunda bir $r + j$-o‘rinda turadi. Chapda — koeffitsiyentlarning «transponirlangan» bloki, o‘ngda — $n - r$-tartibli birlik matritsa.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi satr buzilgan holda terilgan: «$\gamma_{1n}\ {}_r\gamma_{2n-r} \ldots \gamma_{r.n-r}$». $\gamma_{1,\,n-r},\ \gamma_{2,\,n-r},\ \ldots,\ \gamma_{r,\,n-r}$ bo‘lishi kerak: birinchi elementda «$n - r$» indeksi parchalanib ketgan (minus bosilmagan, $r$ esa qo‘shni elementga surilgan), oxirgisida vergul o‘rnida nuqta turibdi.</p>
+        </div>
+        <div class="env example" data-name="C matritsa">
+          <p>$x_1 + x_2 + x_3 = 0$ ($r = 1$) uchun: (2) — bu $x_1 - (-1)x_2 - (-1)x_3 = 0$, $\gamma_{11} = \gamma_{12} = -1$; $C = \begin{bmatrix}-1 &amp; 1 &amp; 0\\ -1 &amp; 0 &amp; 1\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Bu matritsaning $C_1, \ldots, C_{n-r}$ satrlari sistemasi chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>YFSga qo‘yilgan ikki talabning birinchisi (ularning yechim ekani allaqachon ma’lum). Sababi — o‘ngdagi birlik blok.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">Haqiqatan ham, istalgan $\lambda_1, \ldots, \lambda_{n-r}$ skalyarlar uchun $$\lambda_1C_1 + \ldots + \lambda_{n-r}C_{n-r} = (0, 0, \ldots, 0)$$ tenglikdan $$(\ldots, \lambda_1, \lambda_2, \ldots, \lambda_{n-r}) = (0, 0, \ldots, 0)$$ tenglik va, demak, quyidagi tengliklar kelib chiqadi: $$\lambda_1 = 0, \lambda_2 = 0, \ldots, \lambda_{n-r} = 0.$$</summary>
+      <div class="sent-body">
+        <p>Kombinatsiyaning oxirgi $n - r$ ta koordinatasi — bu aynan $\lambda_1, \ldots, \lambda_{n-r}$ ($(r + j)$-koordinatada bir faqat $C_j$ da bor). Boshidagi ko‘p nuqta — birinchi $r$ ta koordinata, ular kerak emas. Vektorlar tengligi oxirgi koordinatalarning nolga tengligini beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="205" data-role="3.12-teoremaning isboti">$C$ matritsa satrlari sistemasining chiziqli qobig‘i (1) sistemaning barcha yechimlari to‘plami bilan ustma-ust tushishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi talab. «Qobiq $\subseteq$ yechimlar» kirish munosabati — 3.10-tasdiqqa ko‘ra (yechimlarning kombinatsiyalari — yechimlar). Teskarisi qoladi: har bir yechim — $C_j$ larning kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.12-teoremaning isboti">$$\boldsymbol{a} = (\alpha_1, \ldots, \alpha_r, \alpha_{r+1}, \ldots, \alpha_n)$$ — (1) sistemaning ixtiyoriy yechimi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bu yerda bitta indeksli $\alpha_k$ — sistemaning $\alpha_{ik}$ koeffitsiyentlari emas, yechimning koordinatalari (harf o‘sha, indekslar kamroq).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\alpha_{r+1}$ indeksidagi $r$ harfi to‘liq bosilmagan (vergul kabi ko‘rinadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.12-teoremaning isboti">U holda $$\boldsymbol{d} = \boldsymbol{a} - (\alpha_{r+1}C_1 + \alpha_{r+2}C_2 + \ldots + \alpha_nC_{n-r})$$ vektor ham (1) sistemaning yechimidir, shu bilan birga $$\boldsymbol{d} = (\delta_1, \ldots, \delta_r, 0, 0, \ldots, 0);$$ bu yechim $x_{r+1}, \ldots, x_n$ erkin o‘zgaruvchilarning nol qiymatlariga mos keladi.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{d}$ — $\boldsymbol{a}, C_1, \ldots, C_{n-r}$ yechimlarning chiziqli kombinatsiyasi, demak, yechim (3.10-tasdiq). Uning $(r + j)$-koordinatasi: $\alpha_{r+j} - \alpha_{r+j} \cdot 1 = 0$ — koeffitsiyentlar aynan shuning uchun $\boldsymbol{a}$ ning erkin koordinatalariga teng qilib olingan. Birinchi $r$ ta koordinata $\delta_1, \ldots, \delta_r$ hozircha noma’lum.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.12-teoremaning isboti">Shuning uchun $\boldsymbol{d}$ — (2) sistemaning va (1) sistemaning nol yechimi; demak, $$\boldsymbol{a} = \alpha_{r+1}C_1 + \ldots + \alpha_nC_{n-r} \in L(C_1, \ldots, C_{n-r}).$$</summary>
+      <div class="sent-body">
+        <p>Yuqoridagi «xususan»ga ko‘ra: erkin koordinatalari nol bo‘lgan yechim — nol yechim, $\boldsymbol{d} = \mathbf{0}$, $\delta_1 = \ldots = \delta_r = 0$. Qavsni boshqa tomonga o‘tkazamiz: $\boldsymbol{a}$ — $C_1, \ldots, C_{n-r}$ ning chiziqli kombinatsiyasi, koeffitsiyentlari esa — uning o‘z erkin koordinatalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.12-teoremaning isboti">Shunday qilib, (1) sistemaning barcha yechimlari to‘plami $C_1, \ldots, C_{n-r}$ vektorlar sistemasining chiziqli qobig‘i bilan ustma-ust tushishi isbotlandi.</summary>
+      <div class="sent-body">
+        <p>Ikkala kirish munosabati ham bor: har bir yechim — qobiqda, qobiqning har bir elementi — yechim.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$C_{n-r}$ indeksidagi minus bosilmagan («$C_n\ {}_r$»); 3.13-natijada ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.12-teoremaning isboti">Demak, $n - r$ ta vektordan iborat bu sistema (1) tenglamalar sistemasi yechimlarining fundamental sistemasidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Bo‘sh emas ($n - r \ge 1$), yechimlardan iborat, chiziqli erkli, qobig‘i — barcha yechimlar: YFS ta’rifining hamma bandlari bajarilgan. Bu qurilish — tayyor algoritm: keltirilgan ko‘rinishga keltirish, har bir erkin o‘zgaruvchi uchun «uning o‘rnida 1, boshlari o‘rnida $\gamma$ lar» vektorini yozib chiqish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.13-natija">3.13-NATIJA. <em>$\boldsymbol{d}$ — ($\mathscr{F}$ maydon ustidagi) quyidagi bir jinsli bo‘lmagan chiziqli tenglamalar sistemasining yechimi:</em> $$\text{(I)}\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = \beta_i \quad (i = 1, \ldots, m)$$ <em>$C_1, \ldots, C_{n-r}$ esa — quyidagi bir jinsli tenglamalar sistemasi yechimlarining fundamental sistemasi bo‘lsin:</em> $$\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shartlar: $\boldsymbol{d}$ — bir jinsli bo‘lmagan (I) sistemaning bitta (xususiy) yechimi; $C_1, \ldots, C_{n-r}$ — <em>assotsiatsiyalangan</em> bir jinsli sistemaning YFSi (o‘sha koeffitsiyentlar, o‘ngda nollar; 2-§, <a data-lesson="7.27"></a>). (I) raqami rimcha — yuqoridagi (1) bilan adashtirmaslik uchun. Bu yerda $\boldsymbol{d}$ — 3.12-teorema isbotidagi emas, boshqa vektor.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$C_{n-r}$» da indeksdagi minus bosilmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206" data-role="3.13-natija"><em>U holda $$\{\boldsymbol{d} + \lambda_1C_1 + \ldots + \lambda_{n-r}C_{n-r} \mid \lambda_1, \lambda_2, \ldots, \lambda_{n-r} \in F\}$$ to‘plam</em> (I) <em>sistemaning barcha yechimlari to‘plamidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Nega (kitob isbotni keltirmaydi).</strong> 2.17-teoremaga ko‘ra (2-§): bir jinsli bo‘lmagan sistemaning yechimlari to‘plami — bu $\boldsymbol{d} + L$, bunda $L$ — bir jinsli sistemaning yechimlari to‘plami. YFS ta’rifiga ko‘ra $L = L(C_1, \ldots, C_{n-r}) = \{\lambda_1C_1 + \ldots + \lambda_{n-r}C_{n-r}\}$. O‘rniga qo‘yamiz.</p>
+        <div class="env example" data-name="bir jinsli bo‘lmagan sistemaning umumiy yechimi">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + x_3 = 3$: xususiy yechim $\boldsymbol{d} = (1, 1, 1)$, bir jinsli sistemaning YFSi $(-1, 1, 0)$, $(-1, 0, 1)$; barcha yechimlar $(1 - \lambda_1 - \lambda_2,\ 1 + \lambda_1,\ 1 + \lambda_2)$. Tekshirish: yig‘indi $3$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta xaridga roppa-rosa 3 000 so‘m sarflashning barcha usullari = bitta aniq usul + xaridlar orasida pulni istalgan «muvozanatlangan» ko‘chirish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar $Xw = y$ ning yechimlari bo‘lsa va $X$ ning yadrosi nolmas bo‘lsa, yechimlar cheksiz ko‘p: $w_0 + \ker X$. Psevdoteskari matritsa ulardan normasi eng kichik yechimni tanlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bir jinsli bo‘lmagan sistemaning o‘zining YFSini olib bo‘lmaydi: uning yechimlari qism fazo tashkil qilmaydi (3.10-tasdiq u uchun noto‘g‘ri) va «yechimlar qobig‘i» ortiqchasini beradi: $x = 1$ uchun $(1)$ yechimning qobig‘i — butun to‘g‘ri chiziq, yechim esa bitta.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="gauss">
+  <h2>Chiziqli tenglamalar sistemasini o‘zgaruvchilarni ketma-ket yo‘qotish usuli bilan yechish</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli tenglamalar sistemasini o‘zgaruvchilarni ketma-ket yo‘qotish usuli bilan yechish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206">($\mathscr{F}$ maydon ustidagi) chiziqli tenglamalar sistemasi berilgan bo‘lsin: $$\text{(1)}\quad \begin{aligned} \alpha_{11}x_1 + \ldots + \alpha_{1n}x_n &amp;= \beta_1,\\ \cdots\cdots\cdots\cdots &amp;\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n &amp;= \beta_m.\end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Endi sistema ixtiyoriy — $\beta_i$ ozod hadlar istalgancha. O‘zgaruvchilarni ketma-ket yo‘qotish usuli — odatda Gauss usuli deb ataladigan usul: $x_1$ ni bittasidan boshqa barcha tenglamalardan yo‘qotamiz, keyin navbatdagi o‘zgaruvchini va hokazo. Bu bo‘limning boshidan oxirigacha boradigan misol:</p>
+        <div class="eq nonum plain">$$x_1 + x_2 + x_3 = 6,\quad x_1 + 2x_2 + 3x_3 = 14,\quad 2x_1 + 3x_2 + 4x_3 = 20.$$</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="206">Quyidagi matritsalar berilgan bo‘lsin: $$A = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n}\\ \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}, \quad B = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n}\beta_1\\ \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \ldots &amp; \alpha_{mn}\beta_m\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$B$ — bu o‘ng tomoniga ozod hadlar ustuni yozib qo‘yilgan $A$ (kitobda $\beta_i$ lar $\alpha_{in}$ larga taqalib, alohida ustun bo‘lib turadi). Ko‘pincha u chiziq bilan ajratiladi: $[A \mid \boldsymbol\beta]$. Misolda $A = \begin{bmatrix}1 &amp; 1 &amp; 1\\ 1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 4\end{bmatrix}$, $B = \left[\begin{array}{ccc|c}1 &amp; 1 &amp; 1 &amp; 6\\ 1 &amp; 2 &amp; 3 &amp; 14\\ 2 &amp; 3 &amp; 4 &amp; 20\end{array}\right]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207" data-role="Ta’rif (sistemaning asosiy matritsasi, sistemaning kengaytirilgan matritsasi)">$A$ matritsa (1) <em>sistemaning asosiy matritsasi</em>, $B$ matritsa esa (1) <em>sistemaning kengaytirilgan matritsasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Asosiy matritsa — faqat o‘zgaruvchilar oldidagi koeffitsiyentlar ($m \times n$), kengaytirilgani — yana ozod hadlar ham ($m \times (n + 1)$). Kengaytirilgan matritsaning satrlari — tenglamalarning to‘liq yozuvlari; shuning uchun tenglamalarni elementar almashtirish — bu $B$ ning satrlarini elementar almashtirish.</p>
+        <div class="env example" data-name="asosiy va kengaytirilgan">
+          <p><b>(a) Sonlarda.</b> $2x - y = 1$, $x + 3y = 4$: $A = \begin{bmatrix}2 &amp; -1\\ 1 &amp; 3\end{bmatrix}$, $B = \begin{bmatrix}2 &amp; -1 &amp; 1\\ 1 &amp; 3 &amp; 4\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Asosiy matritsa — xaridlarning «tarkibi», kengaytirilgani — yana cheklarning yakuniy summalari ham.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $[X \mid y]$ — maqsad ustuni qo‘shilgan belgilar jadvali; $r([X \mid y]) = r(X)$ tenglik shunda va faqat shunda bajariladiki, qachonki $y$ chiziqli model bilan xatosiz, aniq ifodalansa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar tenglamani $2x - 1 = y$ deb qayta yozib, $\begin{bmatrix}2 &amp; -1\end{bmatrix}$ «matritsa»ni olsak, bu sistemaning asosiy matritsasi bo‘lmaydi: o‘zgaruvchilar chapda, ozod had o‘ngda, ustunlar esa $x$, $y$ o‘zgaruvchilar bo‘yicha bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207" data-role="Ta’rif (pog‘onali sistema)">Agar chiziqli tenglamalar sistemasining kengaytirilgan matritsasi nol satrlarsiz pog‘onali matritsa bo‘lsa, bu sistema <em>pog‘onali</em> sistema deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Har bir keyingi tenglama oldingisinikidan o‘ngroqdagi o‘zgaruvchidan boshlanadi; $0 = 0$ tenglamalar yo‘q. $\beta \ne 0$ bo‘lgan $(0, \ldots, 0, \beta)$ satrga yo‘l qo‘yiladi — bu $0 = \beta$ tenglama, sistema birgalikda emasligining belgisi.</p>
+        <div class="env example" data-name="pog‘onali sistemalar">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + x_3 = 6$, $x_2 + 2x_3 = 8$ — pog‘onali.</p>
+          <p><b>(b) Hayotdan.</b> Pastdan yuqoriga yechiladigan (teskari yo‘l) «uchburchak» sistema.</p>
+          <p><b>(c) Dasturlashda.</b> LU-yoyilmaning to‘g‘ri yo‘lidan so‘ng yuqori uchburchakli $Ux = c$ sistema hosil bo‘ladi — u pog‘onali.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x_2 = 1$, $x_1 + x_2 = 3$ — pog‘onali emas (ikkinchi tenglama birinchisidan chaproqda boshlanadi), garchi tenglamalar o‘rnini almashtirgandan keyin pog‘onali bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207" data-role="Ta’rif (keltirilgan pog‘onali sistema)">Agar chiziqli tenglamalar sistemasining kengaytirilgan matritsasi keltirilgan pog‘onali matritsa bo‘lsa, bu sistema <em>keltirilgan pog‘onali</em> sistema deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Har bir bosh o‘zgaruvchi — $1$ koeffitsiyent bilan va faqat o‘z tenglamasida. Nol satrlar o‘z-o‘zidan yo‘q.</p>
+        <div class="env example" data-name="keltirilgan sistemalar">
+          <p><b>(a) Sonlarda.</b> $x_1 - x_3 = -2$, $x_2 + 2x_3 = 8$ — keltirilgan (asosiy ustunlar — 1-, 2-). Darhol ko‘rinadi: $x_1 = -2 + x_3$, $x_2 = 8 - 2x_3$.</p>
+          <p><b>(b) Hayotdan.</b> «Parametrlar orqali ifodalangan javob».</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.linsolve</code> yechimni aynan shu shaklda beradi — bosh o‘zgaruvchilar erkinlari orqali.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x = 0$, $0 = 1$ sistema: kengaytirilgan matritsa $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix} = E$ — keltirilgan pog‘onali! Oxirgi ustun (ozod hadlar) asosiy bo‘lib chiqdi va sistema birgalikda emas. Shuning uchun birgalikdagi keltirilgan sistema — kengaytirilgan matritsasining asosiy ustunlari asosiy matritsada yotadigan sistema.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">Agar $B$ nol matritsa bo‘lsa, u holda $F^n$ dagi istalgan $n$ o‘lchamli vektor (1) sistemaning yechimidir.</summary>
+      <div class="sent-body">
+        <p>Barcha tenglamalar — $0 \cdot x_1 + \ldots + 0 \cdot x_n = 0$, ularni istalgan vektor qanoatlantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">Agar $A$ nol matritsa, $B$ esa nolmas matritsa bo‘lsa, u holda (1) tenglamalar sistemasi birgalikda emas.</summary>
+      <div class="sent-body">
+        <p>Qaysidir $\beta_i \ne 0$, va $i$-tenglama $0 = \beta_i$ istalgan $x$ da yolg‘on. Bu Kroneker — Kapelli teoremasiga mos keladi: $r(A) = 0 &lt; 1 = r(B)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">$A$ matritsa nolmas deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol. Keyin — algoritm.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">U holda (1) tenglamalar sistemasini elementar almashtirishlar yordamida pog‘onali sistemaga, so‘ngra esa keltirilgan pog‘onali sistemaga keltirish mumkin, shu bilan birga bu sistemalar boshlang‘ich (1) sistemaga teng kuchli bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Bu — kengaytirilgan $B$ matritsaga qo‘llangan 3.2- va 3.4-teoremalar (uning satrlarini elementar almashtirish — tenglamalarni elementar almashtirish) hamda 2.5-teorema: elementar almashtirishlar teng kuchli sistemani beradi. Misolda (nol satrni o‘chirib):</p>
+        <div class="eq nonum plain">$$\left[\begin{array}{ccc|c}1 &amp; 1 &amp; 1 &amp; 6\\ 1 &amp; 2 &amp; 3 &amp; 14\\ 2 &amp; 3 &amp; 4 &amp; 20\end{array}\right] \to \left[\begin{array}{ccc|c}1 &amp; 1 &amp; 1 &amp; 6\\ 0 &amp; 1 &amp; 2 &amp; 8\\ 0 &amp; 1 &amp; 2 &amp; 8\end{array}\right] \to \left[\begin{array}{ccc|c}1 &amp; 1 &amp; 1 &amp; 6\\ 0 &amp; 1 &amp; 2 &amp; 8\end{array}\right] \to \left[\begin{array}{ccc|c}1 &amp; 0 &amp; -1 &amp; -2\\ 0 &amp; 1 &amp; 2 &amp; 8\end{array}\right].$$</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">$A^1, \ldots, A^r$ ustunlar $A$ matritsaning ustunlari sistemasining bazisini tashkil qiladi deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>3.12-teorema isbotidagi kabi: o‘zgaruvchilarni qayta raqamlab, birinchi $r$ ta ustunni bazis ustunlari deb hisoblaymiz, $r = r(A)$. Amalda qayta raqamlash kerak emas: bazis ustunlari — pog‘onali shaklning asosiy ustunlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">Elementar almashtirishlar zanjiri yordamida (1) tenglamalar sistemasini nol satrlarsiz pog‘onali ko‘rinishga keltiramiz.</summary>
+      <div class="sent-body">
+        <p>Gauss usulining to‘g‘ri yo‘li; nol satrlarni ($0 = 0$ tenglamalarni) (γ) almashtirish bilan o‘chiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">Agar hosil qilingan pog‘onali sistemaning oxirgi tenglamasi $$0 \cdot x_1 + \ldots + 0 \cdot x_n = \beta, \text{ bunda } \beta \ne 0,$$ ko‘rinishga ega bo‘lsa, u holda hosil qilingan pog‘onali tenglamalar sistemasi birgalikda emas va, demak, unga teng kuchli bo‘lgan boshlang‘ich (1) tenglamalar sistemasi ham birgalikda emas.</summary>
+      <div class="sent-body">
+        <p>$\beta \ne 0$ bo‘lganda $0 = \beta$ tenglamaning yechimlari yo‘q, demak, butun sistemaning ham; teng kuchli sistemalarning yechimlari to‘plamlari bir xil (bu yerda — bo‘sh). Misol: boshidan oxirigacha boradigan misolda $20$ ni $21$ ga almashtiring — ayirishlardan keyin uchinchi satr $(0, 0, 0 \mid 1)$ bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">Agar hosil qilingan pog‘onali sistema oxirgi tenglamasining chap tomonida noldan farqli koeffitsiyentlar bo‘lsa, u holda hosil qilingan pog‘onali sistema $$\text{(2)}\quad \begin{aligned} \alpha'_{11}x_1 + \alpha'_{12}x_2 + \ldots + \alpha'_{1r}x_r + \ldots + \alpha'_{1n}x_n &amp;= \beta'_1,\\ \alpha'_{22}x_2 + \ldots + \alpha'_{2r}x_r + \ldots + \alpha'_{2n}x_n &amp;= \beta'_2,\\ \cdots\cdots\cdots\cdots\cdots\cdots &amp;\\ \alpha'_{rr}x_r + \ldots + \alpha'_{rn}x_n &amp;= \beta'_r,\end{aligned}$$ ko‘rinishga ega, bunda $\alpha'_{11}, \alpha'_{22}, \ldots, \alpha'_{rr}$ koeffitsiyentlar noldan farqli.</summary>
+      <div class="sent-body">
+        <p>Kengaytirilgan matritsa pog‘onali, nol satrlarsiz, oxirgi ustun asosiy emas. Tenglamalar roppa-rosa $r$ ta: pog‘onali $[A' \mid \beta']$ ning nolmas satrlari soni uning rangiga teng, u esa $r(A') = r(A) = r$ ga teng, chunki yetakchi elementlarning hammasi asosiy qismda. $\alpha'_{ii}$ yetakchi elementlar — «diagonal»da, chunki asosiy ustunlar birinchi $r$ tasi bo‘ldi (ular — bazis ustunlari).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi satrda $\alpha'_{1r}$ indeksi noaniq bosilgan («$\alpha'_{1,}$» kabi ko‘rinadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">(2) sistema birgalikda va boshlang‘ich (1) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Teng kuchli — 2.5-teoremaga ko‘ra. Birgalikda — chunki uni yechish mumkin: quyidagi teskari yo‘l yechimlarni beradi (yoki: $r(A') = r(B') = r$ va Kroneker — Kapelli teoremasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="207">(2) pog‘onali sistemadan elementar almashtirishlar zanjiri yordamida $$\text{(3)}\quad \begin{aligned} x_1 \qquad\quad - \gamma_{1r+1}x_{r+1} - \ldots - \gamma_{1n}x_n &amp;= \delta_1,\\ x_2 \qquad - \gamma_{2r+1}x_{r+1} - \ldots - \gamma_{2n}x_n &amp;= \delta_2,\\ \cdots\cdots\cdots\cdots\cdots\cdots &amp;\\ x_r - \gamma_{rr+1}x_{r+1} - \ldots - \gamma_{rn}x_n &amp;= \delta_r.\end{aligned}$$ pog‘onali tenglamalar sistemasiga o‘tamiz.</summary>
+      <div class="sent-body">
+        <p>Teskari yo‘l: tenglamalarni $\alpha'_{ii}$ ga bo‘lamiz va $x_i$ ni yuqoridagi tenglamalardan yo‘qotamiz (3.4-teorema isbotidagi kabi). Keltirilgan pog‘onali sistema hosil bo‘ladi. $\gamma_{1r+1}$ indekslari $\gamma_{1,\,r+1}$ deb o‘qiladi. Misolda $r = 2$, $n = 3$: $x_1 - x_3 = -2$, $x_2 + 2x_3 = 8$, ya’ni $\gamma_{13} = 1$, $\delta_1 = -2$, $\gamma_{23} = -2$, $\delta_2 = 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">(3) sistema birgalikda va boshlang‘ich (1) tenglamalar sistemasiga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Sabablar o‘sha: elementar almashtirishlar teng kuchlilikni saqlaydi, birgalikdalik esa — yechimlar to‘plamining xossasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">Agar bunda $r = n$ bo‘lsa, u holda (3) tenglamalar sistemasi (va (1) sistema) yagona $(\delta_1, \delta_2, \ldots, \delta_n)$ yechimga ega.</summary>
+      <div class="sent-body">
+        <p>Erkin o‘zgaruvchilar yo‘q, (3) — bu $x_1 = \delta_1, \ldots, x_n = \delta_n$. Misol: $x + y = 3$, $x - y = 1$ $\to$ $x = 2$, $y = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">Agar $r(A) = r(B) &lt; n$ bo‘lsa, u holda (3) sistema $$\text{(4)}\quad \begin{aligned} x_1 &amp;= \gamma_{1r+1}x_{r+1} + \ldots + \gamma_{1n}x_n + \delta_1,\\ x_2 &amp;= \gamma_{2r+1}x_{r+1} + \ldots + \gamma_{2n}x_n + \delta_2,\\ &amp;\cdots\cdots\cdots\cdots\cdots\cdots\\ x_r &amp;= \gamma_{rr+1}x_{r+1} + \ldots + \gamma_{rn}x_n + \delta_r.\end{aligned}$$ sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Erkin o‘zgaruvchili hadlarni o‘ng tomonga o‘tkazish — har bir tenglamani teng kuchli almashtirish. $r(A) = r(B)$ shart — birgalikdalik (Kroneker — Kapelli teoremasi, <a data-lesson="7.27"></a>). Misol: $x_1 = x_3 - 2$, $x_2 = -2x_3 + 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208" data-role="Ta’rif (bosh o‘zgaruvchilar, erkin o‘zgaruvchilar)">(4) sistemaning tenglamalari <em>bosh</em> o‘zgaruvchilar deb ataladigan $x_1, \ldots, x_r$ o‘zgaruvchilarning <em>erkin</em> o‘zgaruvchilar deb ataladigan $x_{r+1}, \ldots, x_n$ o‘zgaruvchilar orqali oshkor ifodasini beradi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bosh o‘zgaruvchilar — asosiy (bazis) ustunlarga mos keladiganlari, ular $r$ ta; erkinlari — qolgan $n - r$ tasi. Tanlov yagona emas: $x_1 + x_2 = 1$ da $x_1$ ni ham, $x_2$ ni ham bosh o‘zgaruvchi qilish mumkin; Gauss usuli «eng chapdagilarini» tanlaydi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «glavnimi» («bosh») so‘zida «v» harfi noaniq bosilgan; so‘z bir qiymatli o‘qiladi.</p>
+        </div>
+        <div class="env example" data-name="bosh va erkin">
+          <p><b>(a) Sonlarda.</b> Misolda bosh o‘zgaruvchilar $x_1$, $x_2$, erkin o‘zgaruvchi $x_3$.</p>
+          <p><b>(b) Hayotdan.</b> Erkinlari — o‘zimiz tanlaydiganlar (kinoga qancha sarflash), boshlari — aniqlanib qoladiganlar (ovqatga qancha qolishi).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Erkin o‘zgaruvchilar soni $n - r$ — yetarlicha aniqlanmagan masalada ideal moslangan vaznlar to‘plamining o‘lchami.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ustunlari bog‘liq bo‘lgan o‘zgaruvchilarni bosh deb e’lon qilib bo‘lmaydi: $x_1 + 2x_2 + x_3 = 0$, $2x_1 + 4x_2 + x_3 = 0$ da $x_1$, $x_2$ juftni bosh qilib bo‘lmaydi — $(1, 2)$ va $(2, 4)$ ustunlar proporsional, va $x_1$, $x_2$ ni $x_3$ orqali ifodalab bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">(4) tenglamalarda erkin o‘zgaruvchilarga skalyarlar maydonidan istalgan qiymatlarni berib, bosh o‘zgaruvchilarning mos qiymatlarini topamiz.</summary>
+      <div class="sent-body">
+        <p>Misol: $x_3 = 0 \Rightarrow (-2, 8, 0)$; $x_3 = 1 \Rightarrow (-1, 6, 1)$; $x_3 = 4 \Rightarrow (2, 0, 4)$. Oxirgisini tekshirish: $2 + 0 + 4 = 6$, $2 + 0 + 12 = 14$, $4 + 0 + 16 = 20$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">Shu yo‘l bilan boshlang‘ich (1) tenglamalar sistemasining istalgan xususiy yechimini olish mumkin, chunki u (4) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>(1) ning istalgan yechimi — (4) ning yechimi; uning erkin koordinatalari — qandaydir qiymatlar, bosh koordinatalari esa ular orqali bir qiymatli aniqlangan. Demak, erkin o‘zgaruvchilar qiymatlarini birma-bir ko‘rib chiqish <em>barcha</em> yechimlarni beradi, har birini roppa-rosa bir marta. «Xususiy yechim» — bitta aniq yechim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208" data-role="Ta’rif (tenglamalar sistemasining umumiy yechimi)">Shuning uchun $$\text{(5)}\quad (\gamma_{1r+1}x_{r+1} + \ldots + \gamma_{1n}x_n + \delta_1, \ldots, \gamma_{rr+1}x_{r+1} + \ldots + \gamma_{1n}x_n + \delta_r, x_{r+1}, \ldots, x_n)$$ vektor (1) <em>tenglamalar sistemasining umumiy yechimi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Umumiy yechim — $x_{r+1}, \ldots, x_n$ parametrli vektor-«formula»: parametrlarning qiymatlarini qo‘yib, barcha xususiy yechimlarni olamiz. Misolda: $(x_3 - 2,\ -2x_3 + 8,\ x_3)$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$r$-koordinatada $\ldots + \gamma_{1n}x_n + \delta_r$ bosilgan; $\gamma_{rn}x_n$ bo‘lishi kerak ((4) ning oxirgi tenglamasidagi kabi). Bundan tashqari, kitobda ko‘p nuqta satrdan satrga ko‘chirishda takrorlangan («$+ \ldots$ / $\ldots +$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env example" data-name="umumiy yechim">
+          <p><b>(b) Hayotdan.</b> «$t$ kg olma oling, u holda nok $8 - 2t$ kg, olxo‘ri $t - 2$ kg» — barcha mumkin bo‘lgan xaridlarni birdaniga tavsiflash.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.linsolve([...], x1, x2, x3)</code> <code>{(x3 - 2, 8 - 2*x3, x3)}</code> ni qaytaradi — parametrli umumiy yechim.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bitta $(-2, 8, 0)$ yechim — xususiy, umumiy emas: u qolganlarini tavsiflamaydi. $x_3 \in \{0, 1\}$ cheklovli $(x_3 - 2, 8 - 2x_3, x_3)$ vektor ham umumiy yechim emas: hammasini bermaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">(5) vektorni $$\text{(6)}\quad x_{r+1}C_{r+1} + \ldots + x_nC_n + \delta,$$ ko‘rinishda yozish mumkin, bunda $C_{r+1}, \ldots, C_n \in F^n$ va $\delta = (\delta_1, \ldots, \delta_r, 0, \ldots, 0)$ — (1) sistemaning xususiy yechimi.</summary>
+      <div class="sent-body">
+        <p>Erkin o‘zgaruvchilar bo‘yicha guruhlaymiz: $C_j = (\gamma_{1j}, \ldots, \gamma_{rj}, 0, \ldots, 1, \ldots, 0)$ — bir $j$-o‘rinda; $\delta$ — erkin o‘zgaruvchilar nol bo‘lganda (5) ning qiymati. Misolda: $(x_3 - 2, -2x_3 + 8, x_3) = x_3(1, -2, 1) + (-2, 8, 0)$. Bu yerda $C_j$ lar erkin o‘zgaruvchining raqami bo‘yicha raqamlanadi ($C_{r+1}, \ldots, C_n$), 3.12-teoremada esa — birdan boshlab ($C_1, \ldots, C_{n-r}$); bular o‘sha vektorlarning o‘zi. $\delta$ harfi bu yerda — vektor, garchi qalin harf bilan terilmagan bo‘lsa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208" data-role="Ta’rif (sistemaning umumiy yechimi)">(6) vektor ham (1) <em>sistemaning umumiy yechimi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> O‘sha yozuvning o‘zi, faqat vektor ko‘rinishida: «xususiy yechim va YFS vektorlarining ixtiyoriy koeffitsiyentli chiziqli kombinatsiyasi yig‘indisi». Bu — 3.13-natijaning shakli.</p>
+        <div class="env example" data-name="vektor shakldagi umumiy yechim">
+          <p><b>(a) Sonlarda.</b> $t(1, -2, 1) + (-2, 8, 0)$, $t \in \mathbf{R}$ — $\mathbf{R}^3$ dagi $(-2, 8, 0)$ orqali $(1, -2, 1)$ yo‘nalishda o‘tuvchi to‘g‘ri chiziq.</p>
+          <p><b>(b) Hayotdan.</b> «Boshlang‘ich nuqta + ruxsat etilgan siljishlar».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $w = w_0 + Nz$, bunda $N$ ning ustunlari — yadro bazisi: chiziqli cheklovli masalalarda qo‘llaniladigan, barcha yechimlarni parametrlash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$t(1, -2, 1) + (0, 0, 0)$ — umumiy yechim emas: $(0, 0, 0)$ bir jinsli bo‘lmagan sistemaning yechimi emas va butun «to‘g‘ri chiziq» yechimlardan iborat emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">$C_{r+1}, \ldots, C_n$ vektorlar (1) sistema bilan assotsiatsiyalangan bir jinsli tenglamalar sistemasi yechimlarining fundamental sistemasini tashkil qilishini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Assotsiatsiyalangan bir jinsli sistema o‘sha almashtirishlardan keyin $\delta_i = 0$ bo‘lgan (3) ga keltiriladi — bu 3.12-teorema isbotidagi (2) sistema, $C_j$ lar esa — aynan o‘sha yerdagi $C$ matritsaning satrlari. 3.12-teoremaga ko‘ra ular YFS tashkil qiladi. Misolda bir jinsli sistemaning YFSi — $\{(1, -2, 1)\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">$\{x_{r+1}C_{r+1} + \ldots + x_nC_n + \delta \mid x_{r+1}, \ldots, x_n \in F\}$ to‘plam (1) tenglamalar sistemasining barcha yechimlari to‘plamidir.</summary>
+      <div class="sent-body">
+        <p>$\delta$ xususiy yechim va $C_{r+1}, \ldots, C_n$ YFS uchun 3.13-natija. $k$ ta elementli chekli maydon ustida bu to‘plamda $k^{n-r}$ ta vektor bor (4-mashq); $\mathbf{R}$ ustida — $r &lt; n$ bo‘lganda cheksiz ko‘p.</p>
+      </div>
+    </details>
+
+    <div data-widget="lines-2d" data-config='{"fig": 2, "preset": "b"}'>
+      <p class="figcaption">Tekislikda ikki noma’lumli ikki tenglama sistemasi: har bir tenglama — to‘g‘ri chiziq, yechimlar — umumiy nuqtalar. Sistemalarni almashtirib ko‘ring: bitta nuqta ($r = n = 2$), yechimlar to‘g‘ri chizig‘i ($r(A) = r(B) = 1 &lt; n$), bo‘sh to‘plam ($r(A) = 1 &lt; r(B) = 2$). «Erkin o‘zgaruvchi $t$» surgichi umumiy yechimning $\delta + tC$ nuqtasini suradi (ko‘k to‘g‘ri chiziq); «bir jinsli sistema» bayroqchasi assotsiatsiyalangan bir jinsli sistema yechimlarining koordinatalar boshidan o‘tuvchi parallel to‘g‘ri chizig‘ini (punktir) ko‘rsatadi — 3.13-natija.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">Berilgan (1) chiziqli tenglamalar sistemasining birgalikdaligini tekshirish uchun sistemaning kengaytirilgan $B$ matritsasini satrlar ustidagi elementar almashtirishlar zanjiri yordamida $B'$ pog‘onali matritsaga keltirish kerak.</summary>
+      <div class="sent-body">
+        <p>Amaliy qoida. To‘g‘ri yo‘lning o‘zi yetarli; teskari yo‘l faqat yechimlarni yozib chiqish uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">Kengaytirilgan matritsasi $B'$ bo‘lgan (1′) chiziqli tenglamalar sistemasi boshlang‘ich (1) tenglamalar sistemasiga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>2.5-teorema: kengaytirilgan matritsa satrlari ustidagi almashtirishlar — sistemaning elementar almashtirishlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="208">(1′) tenglamalar sistemasi shunda va faqat shunda birgalikda bo‘lmaydiki, qachonki uning asosiy $A'$ matritsasining satr rangi kengaytirilgan $B'$ matritsaning satr rangidan kichik bo‘lsa, ya’ni $B'$ pog‘onali matritsaning oxirgi satrida oxirgisidan boshqa barcha elementlar nolga teng bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Birinchi qismi — Kroneker — Kapelli teoremasi (boshqa imkoniyat yo‘q: doimo $r(A') \le r(B')$). Ikkinchisi — buni qanday ko‘rish: (nol satrlarsiz) pog‘onali $B'$ da $r(B')$ = satrlar soni; $A'$ oxirgi ustunni tashlab yuborish bilan hosil qilinadi va u ham pog‘onali; uning rangi roppa-rosa oxirgi satr nol satrga aylanganda, ya’ni $(0, \ldots, 0, \beta)$, $\beta \ne 0$ ko‘rinishda bo‘lganda (yetakchi element ozod hadlar ustunida) $1$ ga kichik bo‘ladi. Agar $B'$ ning nol satrlari o‘chirilmagan bo‘lsa, «oxirgi» — oxirgi <em>nolmas</em> satr.</p>
+        <div class="env example" data-name="birgalikdalikni tekshirish">
+          <p>Boshidan oxirigacha boradigan misolda o‘ng tomon $20$ bo‘lganda: $B' = \left[\begin{array}{ccc|c}1 &amp; 1 &amp; 1 &amp; 6\\ 0 &amp; 1 &amp; 2 &amp; 8\end{array}\right]$, $r(A') = r(B') = 2$ — birgalikda. $21$ bo‘lganda: $(0, 0, 0 \mid 1)$ satr paydo bo‘ladi, $r(A') = 2 &lt; 3 = r(B')$ — birgalikda emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="1-mashq"><strong>1.</strong> Nolmas matritsa bitta va faqat bitta keltirilgan pog‘onali matritsaga satr bo‘yicha ekvivalent ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <em>Mavjudlik</em> — 3.4-teorema. <em>Yagonalik.</em> $A \sim D$ va $A \sim D'$ bo‘lsin, bunda $D$, $D'$ — keltirilgan pog‘onali matritsalar; u holda $D \sim D'$. 1.8-teoremaga ko‘ra $D$ va $D'$ ning satrlari sistemalari ekvivalent, demak (1.6-teorema), ularning chiziqli qobiqlari ustma-ust tushadi: $L(D_1, \ldots, D_r) = L(D'_1, \ldots, D'_s) = W$. Har bir matritsaning satrlari chiziqli erkli (3.3-teorema: nol satrlar yo‘q) va $W$ ni hosil qiladi, shuning uchun $r = s$ (1.7-teorema).</p>
+        <p><b>Asosiy ustunlar bir xil.</b> $k_1 &lt; \ldots &lt; k_r$ — $D$ ning asosiy ustunlari bo‘lsin. Nolmas $\boldsymbol{w} = \lambda_1D_1 + \ldots + \lambda_rD_r \in W$ uchun $\lambda_i \ne 0$ bo‘lgan eng kichik $i$ ni olamiz: $k_i$ dan chapda barcha qo‘shiluvchilar nol ($j \ge i$ bo‘lgan $D_j$ satrlar $k_i$ dan chaproqda boshlanmaydi), $k_i$ ustunda esa $\lambda_i \ne 0$ turadi. Demak, $\{$nolmas $\boldsymbol{w} \in W\}$ ning birinchi nolmas koordinatasi raqami to‘plami $\{k_1, \ldots, k_r\}$ ga teng. U faqat $W$ ga bog‘liq, shuning uchun $D'$ ning asosiy ustunlari ham o‘sha.</p>
+        <p><b>Satrlar bir xil.</b> $D'_i \in W$, demak, $D'_i = \mu_1D_1 + \ldots + \mu_rD_r$. Bu yig‘indining $k_j$ ustundagi koordinatasi $\mu_j$ ga teng ($D$ ning asosiy ustuni — birlik ustun). $D'_i$ ning $k_j$ ustunida $j = i$ bo‘lganda $1$, $j \ne i$ bo‘lganda $0$ turadi (o‘sha asosiy ustunlar, ular ham birlik ustunlar). Demak, $\mu_i = 1$, qolgan $\mu_j = 0$ va $D'_i = D_i$. Shunday qilib, $D' = D$.</p>
+        <p><b>Misol.</b> $\begin{bmatrix}2 &amp; 4\\ 1 &amp; 3\end{bmatrix}$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ning ikkalasi ham $E_2$ ga keltiriladi — demak, ular ekvivalent. Amaliy test ham hosil bo‘ldi: $A \sim B$ $\iff$ ularning keltirilgan shakli ayni bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="2-mashq"><strong>2.</strong> $m \times n$ o‘lchamli $A$ matritsa shunda va faqat shunda birlik $n \times n$ matritsaga satr bo‘yicha ekvivalent bo‘lishini isbotlangki, qachonki $A$ matritsaning rangi $n$ ga teng bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ($\Rightarrow$) Agar $A \sim E_n$ bo‘lsa, 3.1-tasdiqqa ko‘ra $r(A) = r(E_n) = n$. ($\Leftarrow$) $r(A) = n$ bo‘lsin; u holda $A \ne 0$ va 3.4-teoremaga ko‘ra $A \sim D$ — keltirilgan pog‘onali matritsa. $D$ da roppa-rosa $n$ ta satr ($r(D) = n$ va nol satrlar yo‘q) hamda mavjud $n$ ta ustundan $n$ tasi asosiy. Demak, barcha ustunlar asosiy va $D$ o‘z asosiy ustunlaridan tuzilgan matritsa bilan ustma-ust tushadi, ya’ni $D = E_n$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ ($3 \times 2$, rangi $2$): $A_3 - A_1 - A_2 = (0, 0)$, nol satrni o‘chiramiz (γ) — $E_2$ ni olamiz.</p>
+        <div class="env note" data-label="Nozik joyi">
+          <p>Tasdiq (γ) almashtirish tufayli to‘g‘ri: $3 \times 2$ matritsa $2 \times 2$ matritsaga ekvivalent. Agar faqat (α), (β) va o‘rin almashtirishlarni elementar deb hisoblasak, o‘lcham saqlanadi va $m \ne n$ bo‘lganda $m \times n$ matritsa $E_n$ ga ekvivalent bo‘la olmaydi. Yo‘l-yo‘lakay: rang $n$ faqat $m \ge n$ bo‘lganda mumkin.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «matritsa» so‘zida «ts» harfi dumchasiz bosilgan va so‘z «matripa» kabi ko‘rinadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="3-mashq"><strong>3.</strong> $\mathscr{F}$ maydon ustidagi $x_1, \ldots, x_n$ o‘zgaruvchili ikki bir jinsli chiziqli sistema shunda va faqat shunda teng kuchli bo‘lishini ko‘rsatingki, qachonki bu sistemalarning asosiy matritsalari satr bo‘yicha ekvivalent bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ($\Leftarrow$) Bir jinsli sistemaning asosiy matritsasi satrlari ustidagi almashtirishlar zanjiri — sistemaning elementar almashtirishlari zanjiri (o‘ng tomonlar nol va nolligicha qoladi); 2.5-teoremaga ko‘ra sistemalar teng kuchli.</p>
+        <p>($\Rightarrow$) Matritsalari $A$, $A'$ bo‘lgan $S$ va $S'$ sistemalar teng kuchli bo‘lsin. $S'$ ning har bir tenglamasi — $S$ ning natijasi, 2.20-teoremaga ko‘ra esa (2-§, <a data-lesson="7.27"></a>) bir jinsli sistemaning natijasi bo‘lgan chiziqli tenglama — uning tenglamalarining chiziqli kombinatsiyasi. Demak, $A'$ ning har bir satri $L(A_1, \ldots, A_m)$ da yotadi va aksincha: satrlar qobiqlari ustma-ust tushadi. Agar ular nol bo‘lsa, $A$ va $A'$ — nol matritsalar va ular (γ) bo‘yicha ekvivalent (nol satrlarni o‘chiramiz va yozib qo‘yamiz). Aks holda 1-mashqqa ko‘ra keltirilgan shakl satrlar qobig‘i bilan aniqlanadi (uning yechimida faqat $W$ dan foydalanilgan edi), shuning uchun $A \sim D \sim A'$. (Bu — 2-§ dagi 2.21-teorema.)</p>
+        <p><b>Misol.</b> $x_1 + x_2 = 0$ va $2x_1 + 2x_2 = 0$, $3x_1 + 3x_2 = 0$ sistema teng kuchli; $\begin{bmatrix}1 &amp; 1\end{bmatrix}$ va $\begin{bmatrix}2 &amp; 2\\ 3 &amp; 3\end{bmatrix}$ matritsalarning ikkalasi ham $\begin{bmatrix}1 &amp; 1\end{bmatrix}$ ga keltiriladi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «lineyniye» («chiziqli») so‘zining oxirgi harfi noaniq bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="4-mashq"><strong>4.</strong> $\mathscr{F}$ — $k$ ta elementdan iborat chekli maydon bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Chekli maydonga misol — tub $p$ uchun $\mathbf{Z}_p$ (<a data-lesson="7.22"></a>): $k = p$. ($p^s$ ta elementli maydonlar ham bo‘ladi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="4-mashq">$\mathscr{F}$ maydon ustidagi $n$ ta o‘zgaruvchili berilgan bir jinsli chiziqli tenglamalar sistemasi $k^{n-r}$ ta yechimga ega ekanini ko‘rsating, bunda $r$ — berilgan tenglamalar sistemasi asosiy matritsasining rangi.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $r = n$ bo‘lsa, yechim bitta — nol yechim (3.8-natija), va $k^0 = 1$. Agar $r &lt; n$ bo‘lsa, 3.12-teoremaga ko‘ra $C_1, \ldots, C_{n-r}$ YFS mavjud va yechimlar to‘plami — $\{\lambda_1C_1 + \ldots + \lambda_{n-r}C_{n-r} \mid \lambda_j \in F\}$. Turli $(\lambda_1, \ldots, \lambda_{n-r})$ majmualarga turli yechimlar mos keladi: agar ikki kombinatsiya teng bo‘lsa, ularning ayirmasi — nolga teng kombinatsiya, va erklilikka ko‘ra koeffitsiyentlarning barcha ayirmalari nol. Majmualar $k^{n-r}$ ta — $n - r$ ta o‘rinning har biriga $k$ tadan variant. (Boshqacha: erkin o‘zgaruvchilar ixtiyoriy tanlanadi, boshlari bir qiymatli aniqlanadi.)</p>
+        <p><b>Tekshirish.</b> $\mathbf{Z}_2$ ustida $x_1 + x_2 + x_3 = 0$: $r = 1$, $n = 3$, yechimlar $2^2 = 4$ ta — bular $000$, $110$, $101$, $011$ (barcha $8$ ta vektorni birma-bir ko‘rib chiqish buni tasdiqlaydi). $\mathbf{Z}_3$ ustida $x_1 + x_2 = 0$: $3^1 = 3$ ta yechim $(0, 0)$, $(1, 2)$, $(2, 1)$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$k^{n-r}$ dagi daraja ko‘rsatkichi xira bosilgan, ruscha «dannoy» («berilgan») so‘zida (jumla oxirida) esa «o» harfi noaniq; ikkala joy ham bir qiymatli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="5-mashq"><strong>5.</strong> Asosiy matritsasi nolmas bo‘lgan, birgalikdagi chiziqli tenglamalar sistemasi bitta va faqat bitta keltirilgan pog‘onali chiziqli tenglamalar sistemasiga teng kuchli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <em>Mavjudlik.</em> $B \ne 0$ (chunki $A \ne 0$); 3.4-teoremaga ko‘ra $B \sim D$ — keltirilgan pog‘onali matritsa va kengaytirilgan matritsasi $D$ bo‘lgan sistema boshlang‘ich sistemaga teng kuchli (2.5-teorema). <em>Yagonalik.</em> Boshlang‘ich sistema matritsalari $D$ va $D'$ bo‘lgan keltirilgan sistemalarga teng kuchli bo‘lsin. U holda bu ikki sistema o‘zaro teng kuchli va (boshlang‘ichi kabi) birgalikda. 7-mashqqa ko‘ra $D \sim D'$, 1-mashqqa ko‘ra esa $D = D'$ — bu ayni bir sistema.</p>
+        <p>Birgalikdalik nega kerak: $x_1, x_2$ o‘zgaruvchili, birgalikda bo‘lmagan $\{x_1 = 0,\ 0 = 1\}$ va $\{x_2 = 0,\ 0 = 1\}$ sistemalar (kengaytirilgan matritsalari $\begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ va $\begin{bmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$, asosiy matritsalari nolmas) — ikkalasi ham keltirilgan va teng kuchli (birortasining ham yechimi yo‘q), lekin har xil. Nolmas asosiy matritsa nega kerak: $A = 0$ bo‘lganda birgalikdagi sistema — bu $0 = 0$ tenglamalar, $B = 0$, va keltirilgan sistema umuman yo‘q.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «s» («bilan») predlogi, «prive-dennoy» («keltirilgan») so‘zidagi «v» harfi va «uravneniy» («tenglamalar») so‘zining oxirgi «y» harfi to‘liq bosilmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="6-mashq"><strong>6.</strong> Agar birgalikdagi ikki chiziqli tenglamalar sistemasi teng kuchli bo‘lsa, u holda ular bilan assotsiatsiyalangan bir jinsli chiziqli tenglamalar sistemalari ham teng kuchli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{c}$ — birinchi sistemaning yechimi bo‘lsin; u ikkinchisining ham yechimi (sistemalar teng kuchli). 2.17-teoremaga ko‘ra sistemalarning yechimlari to‘plamlari — $\boldsymbol{c} + L_1$ va $\boldsymbol{c} + L_2$, bunda $L_1$, $L_2$ — assotsiatsiyalangan bir jinsli sistemalarning yechimlari to‘plamlari. $\boldsymbol{c} + L_1 = \boldsymbol{c} + L_2$ dan $\boldsymbol{c}$ ni ayirib, $L_1 = L_2$ ni olamiz: bir jinsli sistemalar teng kuchli. (Bu — 2-§ dagi 2.19-natija.)</p>
+        <p>Birgalikdalik kerak: $x = 1$, $x = 2$ (birgalikda emas) va $y = 1$, $y = 2$ (bu ham) — teng kuchli, ularning ($x, y$ o‘zgaruvchili) bir jinsli $x = 0$ va $y = 0$ sistemalari esa — yo‘q: $(0, 5)$ birinchisining yechimi, lekin ikkinchisiniki emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «sovmestniye» («birgalikdagi»), «assotsiirovanniye» («assotsiatsiyalangan»), «odnorodniye» («bir jinsli»), «sistemi» («sistemalar»), «uravneniy» («tenglamalar») so‘zlaridagi harflar to‘liq bosilmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="209" data-role="7-mashq"><strong>7.</strong> $\mathscr{F}$ maydon ustidagi $x_1, \ldots, x_n$ o‘zgaruvchili birgalikdagi ikki chiziqli tenglamalar sistemasi shunda va faqat shunda teng kuchli bo‘lishini isbotlangki, qachonki bu sistemalarning kengaytirilgan matritsalari satr bo‘yicha ekvivalent bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ($\Leftarrow$) 2.5-teorema. ($\Rightarrow$) $S$ (matritsasi $B$) va $S'$ (matritsasi $B'$) birgalikda va teng kuchli, $\boldsymbol{c}$ — ularning ikkalasiga ham tegishli yechim bo‘lsin. $S'$ dan $\boldsymbol{a}\cdot x = b$ tenglamani olamiz. U — $S$ ning natijasi. Uning bir jinsli qismi $\boldsymbol{a} \cdot x = 0$ — bir jinsli $S_0$ sistemaning natijasi (2.17-teoremaga ko‘ra $S$ ning yechimlari — bu $\boldsymbol{c} + L_0$, va $\boldsymbol{v} \in L_0$ uchun: $\boldsymbol{a}\cdot\boldsymbol{v} = \boldsymbol{a}\cdot(\boldsymbol{c} + \boldsymbol{v}) - \boldsymbol{a}\cdot\boldsymbol{c} = b - b = 0$). 2.20-teoremaga ko‘ra $\boldsymbol{a} = \sum \lambda_iA_i$. U holda $b = \boldsymbol{a}\cdot\boldsymbol{c} = \sum \lambda_i (A_i \cdot \boldsymbol{c}) = \sum \lambda_i\beta_i$. Demak, $B'$ matritsaning $(\boldsymbol{a}, b)$ satri — $B$ satrlarining o‘sha kombinatsiyasi. Aksinchasi — simmetrik ravishda; $B$ va $B'$ satrlarining qobiqlari ustma-ust tushadi va 3-mashqdagi kabi (1-mashqqa ko‘ra) $B \sim B'$.</p>
+        <p>Birgalikdalik kerak: $\{x = 0,\ x = 1\}$ va $\{0x = 1\}$ sistemalarning ikkalasi ham birgalikda emas, demak, ular teng kuchli, lekin kengaytirilgan $\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$ (rangi $2$) va $\begin{bmatrix}0 &amp; 1\end{bmatrix}$ (rangi $1$) matritsalar ekvivalent emas.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Rang — bu nolmas satrlar soni»">
+    <p>Bu faqat pog‘onali matritsa uchun kafolatlangan. $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ da ikkita nolmas satr bor, rangi esa $1$. Avval pog‘onali ko‘rinishga keltiring.</p>
+  </div>
+  <div class="env warn" data-label="Sistemani yechishda ustunlar ustidagi almashtirishlar">
+    <p>Satrlar — tenglamalar, ularni kombinatsiyalash mumkin. Ustunlar — o‘zgaruvchilar: ustunlarni qo‘shsangiz, o‘zgaruvchilarni almashtirgan bo‘lasiz va boshlang‘ich sistemaning yechimlari yo‘qoladi. Ustunlar ustidagi almashtirishlar rangni saqlaydi, yechimlarni esa — yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Satrni nolga ko‘paytirish">
+    <p>Elementar almashtirish emas: satr «yo‘qoladi», rang tushishi mumkin, sistema teng kuchli bo‘lmay qoladi.</p>
+  </div>
+  <div class="env warn" data-label="Unutilgan ozod hadlar ustuni">
+    <p>Sistemani almashtirganda amallarni <em>kengaytirilgan</em> matritsaning satrlariga, o‘ng tomoni bilan birga qo‘llang. Aks holda $x + y = 2$, $x - y = 0$ sistema $2x = 2$ o‘rniga $2x = 0$ ga «aylanadi».</p>
+  </div>
+  <div class="env warn" data-label="«Yuqori uchburchakli — demak, pog‘onali»">
+    <p>$\alpha_{ii} \ne 0$ bo‘lishi kerak: $\begin{bmatrix}1 &amp; 1 &amp; 1\\ 0 &amp; 0 &amp; 1\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ yuqori uchburchakli, lekin pog‘onali emas.</p>
+  </div>
+  <div class="env warn" data-label="Xususiy yechimsiz umumiy yechim">
+    <p>Bir jinsli bo‘lmagan sistema uchun $\lambda_1C_1 + \ldots$ — faqat bir jinsli sistemaning yechimlari; ularga $\boldsymbol{d}$ xususiy yechimni qo‘shish kerak. Va aksincha: YFS <em>bir jinsli</em> sistema uchun izlanadi.</p>
+  </div>
+  <div class="env warn" data-label="«Tenglamalar noma’lumlardan kam — yechimlar cheksiz ko‘p»">
+    <p>Bir jinsli sistema uchun — ha (3.9-natija, cheksiz maydon ustida). Bir jinsli bo‘lmagan sistema uchun — yo‘q: $x + y = 1$, $x + y = 2$ birgalikda emas.</p>
+  </div>
+  <div class="env warn" data-label="Bu paragrafda kitobdagi bosma xatolar">
+    <p>3.2-teoremaning isbotida $(-\alpha_{i1})$ o‘rniga $(-\alpha_{ik})$; $C$ matritsaning oxirgi satrida indekslarning buzilishi (3.12-teorema); (5) umumiy yechimda $\gamma_{rn}$ o‘rniga $\gamma_{1n}$; «Uravneniye (nad $\mathscr{F}$)» («(maydon ustidagi) tenglama») so‘zlaridan keyingi ortiqcha nuqta.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Pog‘onali matritsa:</strong> nol satrlar pastda, nolmas satrlarning yetakchi elementlari qat’iy o‘ngga siljib boradi ($k_1 &lt; \ldots &lt; k_r$). Satrlarning elementar almashtirishlari — (α) $\lambda \ne 0$ ga ko‘paytirish, (β) boshqa satrning karralisini qo‘shish, (γ) nol satrni o‘chirish/yozib qo‘yish; satr bo‘yicha ekvivalentlik — ekvivalentlik munosabati.</li>
+      <li><strong>Rang:</strong> satr rangi elementar almashtirishlarda o‘zgarmaydi (3.1-tasdiq); istalgan matritsa pog‘onali matritsaga ekvivalent (3.2-teorema); pog‘onali matritsaning rangi — nolmas satrlari soni (3.3-teorema). Rangni hisoblash qoidasi shundan.</li>
+      <li><strong>Keltirilgan pog‘onali matritsa</strong> (Kulikovda — nol satrlarsiz): asosiy ustunlari $E$ ni tashkil qiladi. Istalgan nolmas matritsa bunday yagona matritsaga ekvivalent (3.4-teorema, 1-mashq); aynimagan $n \times n$ matritsa esa $E$ ga ekvivalent (3.5-teorema).</li>
+      <li><strong>Bir jinsli sistema</strong> $x_1A^1 + \ldots + x_nA^n = \mathbf{0}$ nolmas yechimlarga ega $\iff$ ustunlar bog‘liq $\iff$ $r &lt; n$ (3.7-tasdiq, 3.8-natija); $m &lt; n$ bo‘lganda — doimo (3.9-natija); yechimlar chiziqli kombinatsiyalarga nisbatan yopiq (3.10-tasdiq).</li>
+      <li><strong>YFS</strong> — bir jinsli sistema yechimlari fazosining bazisi; barcha YFSlarda vektorlar soni bir xil (3.11), $r &lt; n$ bo‘lganda $n - r$ ta yechimdan iborat YFS mavjud (3.12-teorema): «erkin o‘zgaruvchi o‘rnida 1, boshlari o‘rnida $\gamma$ lar».</li>
+      <li><strong>Bir jinsli bo‘lmagan sistema:</strong> barcha yechimlar $= \boldsymbol{d} + \lambda_1C_1 + \ldots + \lambda_{n-r}C_{n-r}$ (3.13-natija). Ketma-ket yo‘qotish usuli: to‘g‘ri yo‘l → pog‘onali sistema (agar $0 = \beta \ne 0$ bo‘lsa, birgalikda emas) → teskari yo‘l → bosh o‘zgaruvchilar erkinlari orqali → umumiy yechim $x_{r+1}C_{r+1} + \ldots + x_nC_n + \delta$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi matritsa pog‘onali?", "options": ["$\\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 0 & 0\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}2 & 1 & 0\\\\ 0 & 0 & 5\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 3 & 4\\end{bmatrix}$"], "answer": 2, "explain": "Yetakchi elementlar $1 &lt; 3$-ustunlarda, nol satrlar yo‘q. Qolganlarida: $k_1 &gt; k_2$; nol satr nolmas satrdan yuqorida; $k_1 = k_2$."},
+      {"q": "Satrlarning qaysi almashtirishi elementar EMAS?", "options": ["satrni $-3$ ga ko‘paytirish", "satrga $0{,}5$ ga ko‘paytirilgan boshqa satrni qo‘shish", "satrni $0$ ga ko‘paytirish", "nol satrni o‘chirish"], "answer": 2, "explain": "Nolga ko‘paytirishni ortga qaytarib bo‘lmaydi va u rangni kamaytirishi mumkin; (α) da skalyar nolmas bo‘lishi kerak."},
+      {"q": "$\\begin{bmatrix}1 & 2 & 3\\\\ 2 & 4 & 6\\\\ 1 & 0 & 1\\end{bmatrix}$ matritsaning rangi nechaga teng?", "options": ["$1$", "$2$", "$3$", "$0$"], "answer": 1, "explain": "Pog‘onali ko‘rinishi $\\begin{bmatrix}1 & 2 & 3\\\\ 0 & -2 & -2\\\\ 0 & 0 & 0\\end{bmatrix}$ — ikkita nolmas satr."},
+      {"q": "Matritsalarning qaysi biri Kulikov bo‘yicha keltirilgan pog‘onali?", "options": ["$\\begin{bmatrix}1 & 0\\\\ 0 & 0\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}1 & 5 & 0\\\\ 0 & 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}2 & 0\\\\ 0 & 1\\end{bmatrix}$"], "answer": 2, "explain": "1- va 3-asosiy ustunlar $E_2$ ni tashkil qiladi. Birinchisida nol satr bor (asosiy ustunlardan tuzilgan matritsa — birlik matritsa emas), ikkinchisida yetakchi $3$ ustida $2$ turibdi, to‘rtinchisida yetakchi element $2 \\ne 1$."},
+      {"q": "5 ta noma’lumli 3 ta tenglamadan iborat bir jinsli sistema, matritsasining rangi 3. YFSda nechta vektor bor?", "options": ["$3$", "$5$", "$2$", "YFS yo‘q"], "answer": 2, "explain": "3.12-teoremaga ko‘ra — $n - r = 5 - 3 = 2$."},
+      {"q": "Kvadrat $n \\times n$ matritsasining rangi $n$ bo‘lgan bir jinsli sistema. Qaysi biri to‘g‘ri?", "options": ["nolmas yechimlar bor", "yagona yechim — nol yechim, YFS yo‘q", "yechimlar yo‘q", "YFS $n$ ta vektordan iborat"], "answer": 1, "explain": "Ustunlar erkli — 3.7-tasdiqqa ko‘ra nolmas yechimlar yo‘q, YFS esa ta’rifga ko‘ra bo‘sh emas."},
+      {"q": "Sistemaning pog‘onali kengaytirilgan matritsasi $\\left[\\begin{array}{cc|c}1 & 2 & 3\\\\ 0 & 0 & 4\\end{array}\\right]$. Sistema…", "options": ["yagona yechimga ega", "cheksiz ko‘p yechimga ega", "birgalikda emas", "bir jinsli"], "answer": 2, "explain": "Oxirgi satr — $0 = 4$ tenglama: $r(A') = 1 &lt; 2 = r(B')$."},
+      {"q": "$x_1 + x_2 + x_3 = 6$, $x_1 + 2x_2 + 3x_3 = 14$ sistemaning umumiy yechimi:", "options": ["$(-2, 8, 0)$", "$x_3(1, -2, 1) + (-2, 8, 0)$", "$x_3(1, -2, 1)$", "$(x_3, x_3, x_3)$"], "answer": 1, "explain": "Keltirilgan ko‘rinishi: $x_1 = x_3 - 2$, $x_2 = 8 - 2x_3$. Birinchi variant — faqat xususiy yechim, uchinchisi — bir jinsli sistemaning yechimlari."},
+      {"q": "$\\mathbf{Z}_3$ maydon ustidagi $4$ noma’lumli, rangi $2$ bo‘lgan bir jinsli sistemaning nechta yechimi bor?", "options": ["$6$", "$9$", "$81$", "$12$"], "answer": 1, "explain": "4-mashq: $k^{n-r} = 3^{4-2} = 9$."},
+      {"q": "Kitobning qayerida $(-\\alpha_{i1})$ o‘rniga $(-\\alpha_{ik})$ bosma xatosi bor?", "options": ["3.2-teoremaning isbotida", "3.5-teoremada", "YFS ta’rifida", "3.13-natijada"], "answer": 0, "explain": "$i$-satrning birinchi ustunini nolga aylantirish uchun unga (boshida bir turgan) birinchi satrni $-\\alpha_{i1}$ ga ko‘paytirib qo‘shishadi."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

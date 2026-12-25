@@ -216,7 +216,7 @@
       run: 'Tekshirish',
       only: 'Faqat asoslar rost bo‘lgan satrlar',
       T: 'R',
-      F: 'Yo',
+      F: 'Y',
       rows: 'satrlar soni',
       good: 'asoslar rost',
       bad: 'kontrmisollar',

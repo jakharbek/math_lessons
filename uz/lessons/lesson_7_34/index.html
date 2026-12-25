@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.34">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.34 Matritsalar haqidagi teoremalar. Kramer qoidasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi oltinchi bobining 6-§ «Matritsalar haqidagi teoremalar. Kramer qoidasi» paragrafi jumlama-jumla: matritsaning rangi minorlar orqali, biriktirilgan va teskari matritsa, Kramer qoidasi, bir jinsli sistemaning nolmas yechimlari sharti va barcha 23 ta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_34/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Bu paragraf butun bobga yakun yasaydi: 4–5-§ larda qurilgan determinant matritsalar va tenglamalar sistemalari uchun ishlay boshlaydi. Determinantlar orqali <span class="term">matritsaning rangi</span> (rank) — nolmas minorning eng katta tartibi, <span class="term">teskari matritsa</span> (inverse matrix) — <span class="term">biriktirilgan matritsa</span> (adjugate) $A^*$ orqali $A^{-1} = |A|^{-1}A^*$ va kvadrat sistemaning yechimi — <span class="term">Kramer qoidasi</span> (Cramer’s rule) $x_k = |A(k)|/|A|$ ifodalanadi. Nihoyat, $n$ noma’lumli $n$ ta tenglamaning bir jinsli sistemasi roppa-rosa $|A| = 0$ bo‘lganda nolmas yechimlarga ega.</p>
+  <p>Oltinchi bobga tayanamiz: matritsalar ustidagi amallar va elementar matritsalar — <a data-lesson="7.29"></a>; teskarilanuvchi matritsalar va 2.8-teorema (satrlari chiziqli erkli matritsa — elementar matritsalar ko‘paytmasi) — <a data-lesson="7.30"></a>; determinant va uning xossalari — <a data-lesson="7.32"></a>; minorlar, algebraik to‘ldiruvchilar, satr bo‘yicha yoyish (5.3- va 5.4-teoremalar), ko‘paytmaning determinanti va $|A| = 0$ shartlari (5.9- va 5.10-teoremalar) — <a data-lesson="7.33"></a>. Rang, chiziqli bog‘liqlik va chiziqli tenglamalar sistemalari — <a data-lesson="7.26" data-case="gen"></a>, <a data-lesson="7.27" data-case="gen"></a> va <a data-lesson="7.28" data-case="gen"></a> dan.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>teskari matritsa va sistemalarni yechish</strong> — <code>numpy.linalg.inv</code> va <code>numpy.linalg.solve</code>; chiziqli regressiyaning $w = (X^{\mathsf T}X)^{-1}X^{\mathsf T}y$ normal tenglamalarida $X^{\mathsf T}X$ ning teskarilanuvchiligi — bu $|X^{\mathsf T}X| \ne 0$ sharti, ridge-regressiya esa determinant nolmas bo‘lishi uchun $\lambda E$ ni qo‘shadi;</li>
+    <li><strong>minorlar orqali rang</strong> — multikollinearlikning amaliy belgisi: agar belgilar matritsasining barcha $k$-tartibli minorlari nolga teng bo‘lsa, istalgan $k$ ta belgi orasida chiziqli bog‘liqlik bor;</li>
+    <li><strong>biriktirilgan matritsa</strong> — determinantning hosilasida (Yakobi formulasi $d|A| = \operatorname{tr}(A^*\,dA)$) va buning natijasi sifatida gauss modellari uchun $\log|A|$ ning gradiyentida;</li>
+    <li><strong>Kramer qoidasi</strong> — yechimning oshkor formulasi; u $2 \times 2$ va $3 \times 3$ uchun qulay (geometriya, kompyuter grafikasi), lekin katta $n$ da qo‘llanmaydi: Gauss usuli (<a data-lesson="7.28"></a>) ancha tez.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) oltinchi bobi «Matritsalar va determinantlar»ning 6-§ «Matritsalar haqidagi teoremalar. Kramer qoidasi» paragrafi bo‘yicha boradi, 239–244-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlar qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm biriktirilgan va teskari matritsani katakma-katak qurishni hamda Kramer qoidasini qadam-baqadam ko‘rsatadi. Oxirida — barcha 23 ta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — maydon, $F$ — uning asosiy to‘plami; $F^{m \times n}$ — $\mathscr{F}$ ustidagi $m \times n$-matritsalar to‘plami. $\|\alpha_{ik}\|$ matritsa — elementlari $\alpha_{ik}$ bo‘lgan matritsa ($i$ — satr raqami, $k$ — ustun raqami); $A_i$ — $A$ matritsaning $i$-satri, $A^k$ — uning $k$-ustuni (<a data-lesson="7.29"></a>). $|A|$ — $A$ kvadrat matritsaning determinanti; $A_{ik}$ — $\alpha_{ik}$ elementning algebraik to‘ldiruvchisi, $M_{ik}$ — uning minori, $A_{ik} = (-1)^{i+k}M_{ik}$ (<a data-lesson="7.33"></a>). Matritsaning <em>$k$-tartibli minori</em> — uning $k \times k$ kvadrat qism matritsasining determinanti (qandaydir $k$ ta satr va $k$ ta ustun kesishmasida). $r(A)$ — matritsaning rangi, $E$ — birlik matritsa, ${}^tA$ — transponirlangan matritsa. Qo‘lyozma $\mathscr{X}$, $\mathscr{Y}$ — izlanayotgan matritsalar (matritsali tenglamalarning noma’lumlari).</p>
+    <p><em>Aynigan</em> (maxsus) kvadrat matritsa — determinanti nolga teng matritsa, <em>aynimagan</em> — determinanti nolmas matritsa; 5.10-teoremaga ko‘ra aynimagan matritsa teskarilanuvchi matritsaning o‘zi va satrlari (ustunlari) chiziqli erkli matritsaning o‘zidir.</p>
+  </div>
+</section>
+
+<section id="rank">
+  <h2>Matritsa rangi haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">6-§. MATRITSALAR HAQIDAGI TEOREMALAR. KRAMER QOIDASI</p>
+    <p class="reader-h">Matritsa rangi haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="239">Matritsa rangining uning nolmas minorlari tartiblari bilan bog‘lanishini ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dasturi. $A$ matritsaning rangi beshinchi bobda (<a data-lesson="7.27"></a>) allaqachon ta’riflangan — chiziqli erkli satrlarning maksimal soni (satr rangi) sifatida; u chiziqli erkli ustunlarning maksimal soniga teng (5-bob, 2.9-teorema). Minorlar — kvadrat qism matritsalarning determinantlari (<a data-lesson="7.33"></a>). Endi bu ikki tushuncha bog‘lanadi: rangni chiziqli bog‘liqlik masalalarini yechmasdan, determinantlarni hisoblab topish mumkin.</p>
+        <div class="env example" data-name="2 × 3 matritsaning minorlari">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\end{bmatrix}$ ning birinchi tartibli minorlari — elementlarning o‘zi (ular oltita), ikkinchi tartibli minorlari — uchta determinant: $\begin{vmatrix}1 &amp; 2\\ 2 &amp; 4\end{vmatrix} = 0$, $\begin{vmatrix}1 &amp; 3\\ 2 &amp; 6\end{vmatrix} = 0$, $\begin{vmatrix}2 &amp; 3\\ 4 &amp; 6\end{vmatrix} = 0$. Uchinchi tartibli minorlar yo‘q. Nolmas minorlar faqat birinchi tartibli — va, hozir isbotlaymizki, $r(A) = 1$ (ikkinchi satr — ikkilangan birinchi satr).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="239" data-role="6.1-teorema">6.1-TEOREMA. <em>Nolmas matritsaning rangi matritsa nolmas minorlari tartiblarining eng kattasiga teng.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«Nolmas matritsaning rangi»</summary><div class="bone-body">
+            <p>$r(A)$ — satrlar sistemasi bazisidagi chiziqli erkli satrlar soni (= chiziqli erkli ustunlar soni). «Nolmas» — kamida bitta elementi nolga teng emas; nol matritsada nolmas minorlar umuman yo‘q va «tartiblarning eng kattasi» aniqlanmagan, shuning uchun u istisno qilinadi (uning rangi $0$).</p>
+          </div></details>
+          <details class="bone" open><summary>«nolmas minorlari tartiblarining eng kattasiga»</summary><div class="bone-body">
+            <p>Barcha $k \times k$ kvadrat qism matritsalarni ($1 \le k \le \min(m, n)$) birma-bir ko‘rib chiqamiz, ularning determinantlarini hisoblaymiz va kamida bitta determinant nolga teng bo‘lmaydigan eng katta $k$ ni olamiz. Tasdiq ikki tomonlama: (1) $r = r(A)$ tartibli nolmas minor bor; (2) $k &gt; r(A)$ tartibli barcha minorlar nolga teng. Ikkala band quyida isbotlanadi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="minorlar orqali rang">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix}$: $|A| = 1 \cdot 4 - 2 \cdot (-4) + 3 \cdot (-4) = 0$, 1- va 3-satrlar hamda 1- va 2-ustunlardagi minor esa $\begin{vmatrix}1 &amp; 2\\ 1 &amp; 0\end{vmatrix} = -2 \ne 0$ ga teng. Demak, $r(A) = 2$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta mahsulot va uchta do‘kondagi narxlar; agar ikkinchi do‘kondagi narxlar birinchisidagidan roppa-rosa ikki marta yuqori bo‘lsa, «mustaqil axborot» faqat ikki satrda — va butun jadvalning determinanti nolga aylanadi, qandaydir $2 \times 2$ bo‘lagining determinanti esa nolga aylanmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.linalg.matrix_rank</code> rangni minorlarni birma-bir ko‘rib chiqish bilan emas (ular haddan tashqari ko‘p: $\binom{m}{k}\binom{n}{k}$), singulyar yoyilma orqali — chegaradan katta singulyar sonlarning soni sifatida hisoblaydi. 6.1-teorema — algoritm emas, aniq ta’rif.</p>
+        </div>
+        <div class="env warn" data-label="Shoshma-shosharlik bilan chiqarilgan xulosaga kontrmisol">
+          <p>Bitta nol $k$-tartibli minor rang haqida hech narsa demaydi: $E_2 = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ ning birinchi tartibli minori $\alpha_{12} = 0$, lekin $r(E_2) = 2$. $r(A) &lt; k$ deb tasdiqlash uchun $k$-tartibli minorlarning <em>barchasi</em> nolga teng bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="239" data-role="6.1-teoremaning isboti"><span class="sp">Isbot.</span> $A$ — nolmas matritsa va $A \in F^{m \times n}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Berilganlarni qayd etamiz: $\mathscr{F}$ maydon ustidagi $m$ ta satr va $n$ ta ustundan iborat ixtiyoriy nolmas to‘g‘ri to‘rtburchakli matritsa. Kvadrat bo‘lishi talab qilinmaydi — minorlar har qanday matritsada bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="239" data-role="6.1-teoremaning isboti">U holda uning rangi $r = r(A) &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>Nolmas matritsaning nolmas satri bor, bitta nolmas vektor esa — chiziqli erkli sistema (<a data-lesson="7.26"></a>). Demak, rang kamida $1$. $r$ belgilash qisqalik uchun kiritiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="239–240" data-role="6.1-teoremaning isboti">$A$ matritsaning kamida bitta $r$-tartibli nolmas minori borligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Teoremaning birinchi yarmi: $r$ tartibga «erishiladi». Ikkinchi yarmi (kattaroq tartibli minorlar nolga teng) — <a href="#s12">№&nbsp;12</a>–<a href="#s15">15</a> da. Ular birgalikda quyidagini beradi: nolmas minorning eng katta tartibi $r$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">$r = r(A) &gt; 0$ bo‘lgani uchun $A$ matritsaning $r$ ta chiziqli erkli satri bor.</summary>
+      <div class="sent-body">
+        <p>Bu satr rangining ta’rifi: satrlar sistemasining rangi — uning bazisidagi (maksimal chiziqli erkli qism sistemasidagi) vektorlar soni, <a data-lesson="7.26"></a>, <a data-lesson="7.27"></a>. <a href="#s2">№&nbsp;2</a> dagi misolda bu, masalan, 1- va 3-satrlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">$B$ — $A$ matritsaning shu $A$ matritsaga tegishli $r$ ta chiziqli erkli satrdan iborat qism matritsasi, ya’ni $B \in F^{r \times n}$, $r(B) = r$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Qolgan satrlarni o‘chiramiz. $B$ da uzunligi $n$ bo‘lgan $r$ ta satr bor, ular chiziqli erkli, shuning uchun uning rangi satrlar soniga teng: $r(B) = r$.</p>
+        <p>Misolda: $B = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 0 &amp; 1\end{bmatrix}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\in$ belgisi kitobda satr oxirida turadi va keyingi satr boshida takrorlangan («$B \in$ / $\in F^{r \times n}$») — o‘sha yillarning terish qoidalari bo‘yicha; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">$r(B) = r$ tenglikdan $B$ matritsaning $r$ ta chiziqli erkli ustuni borligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Hal qiluvchi qadam: satr rangi ustun rangiga teng (beshinchi bobning 2.9-teoremasi, <a data-lesson="7.27"></a>). Demak, $B$ matritsaning $n$ ta ustuni orasida (har biri — $F^r$ dagi vektor) $r$ ta chiziqli erklisi topiladi. Ular $r$ tadan ko‘p bo‘lishi ham mumkin emas: $F^r$ da istalgan $r + 1$ ta vektor bog‘liq.</p>
+        <p>Misolda: $B$ ning ustunlari — $(1; 1)$, $(2; 0)$, $(3; 1)$; dastlabki ikkitasi erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">$C$ — $B$ matritsaning shu $B$ matritsaga tegishli $r$ ta chiziqli erkli ustundan iborat qism matritsasi bo‘lsin, u holda $C \in F^{r \times r}$, $r(C) = r$.</summary>
+      <div class="sent-body">
+        <p>Endi ortiqcha ustunlarni o‘chiramiz. <em>Kvadrat</em> $r \times r$-matritsa hosil bo‘ladi, uning $r$ ta ustuni erkli va rangi $r$ ga teng. $C$ — $A$ ning o‘zining ham qism matritsasi: u tanlangan satrlar va tanlangan ustunlar kesishmasida turadi.</p>
+        <p>Misolda: $C = \begin{bmatrix}1 &amp; 2\\ 1 &amp; 0\end{bmatrix}$ ($A$ matritsaning 1- va 3-satrlari hamda 1- va 2-ustunlari).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">5.10-teoremaga ko‘ra, $|C| \ne 0$, chunki $C$ matritsaning ustunlari chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>5.10-teorema (<a data-lesson="7.33"></a>): kvadrat matritsa uchun quyidagilar teng kuchli: (a) $|C| \ne 0$, (b) satrlar (ustunlar) chiziqli erkli, (c) $C$ teskarilanuvchi, (d) $C$ — elementar matritsalar ko‘paytmasi. Bu yerda (b) $\Rightarrow$ (a) ishlatiladi. Misolda $|C| = 1 \cdot 0 - 2 \cdot 1 = -2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">Shunday qilib, $|C|$ — $A$ matritsaning $r$-tartibli nolmas minoridir.</summary>
+      <div class="sent-body">
+        <p>Kvadrat $r \times r$ qism matritsaning determinanti — $r$-tartibli minorning o‘zi. Birinchi yarmi isbotlandi. E’tibor bering: isbot bunday minorni topish usulini ham beradi — satrlar bazisini, so‘ngra hosil bo‘lgan qism matritsada ustunlar bazisini tanlash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">$k &gt; r(A)$ bo‘lganda $A$ matritsaning istalgan $k$-tartibli minori nolga teng ekanligini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Teoremaning ikkinchi yarmi: tartibi $r$ dan katta nolmas minorlar yo‘q. U holda $r$ — haqiqatan ham nolmas minorning <em>eng katta</em> tartibi. Tekshirish — keyingi uchta jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">Haqiqatan ham, $k &gt; r(A)$ bo‘lganda $A$ matritsaning istalgan $k$ ta satri chiziqli bog‘liq.</summary>
+      <div class="sent-body">
+        <p>Agar qandaydir $k$ ta satr erkli bo‘lganida, satrlar sistemasining rangi $k &gt; r(A)$ dan kichik bo‘lmas edi — bu rangning erkli satrlarning <em>maksimal</em> soni sifatidagi ta’rifiga zid.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">Shuning uchun $A$ matritsaning istalgan $k \times k$ kvadrat qism matritsasining satrlari chiziqli bog‘liq.</summary>
+      <div class="sent-body">
+        <p>$k \times k$ qism matritsaning satrlari — $A$ matritsaning «qisqartirilgan» $k$ ta satri (faqat $k$ ta koordinata qoldirilgan). Agar hammasi ham nol bo‘lmagan $\lambda$ lar bilan $\lambda_1A_{i_1} + \ldots + \lambda_kA_{i_k} = \mathbf{0}$ bo‘lsa, xuddi shu tenglik har bir koordinatada, xususan qoldirilganlarida ham to‘g‘ri. Demak, qisqartirilgan satrlar o‘sha koeffitsiyentlar bilan bog‘liq.</p>
+        <div class="env warn" data-label="Teskarisi noto‘g‘ri">
+          <p>Qisqartirish avval bo‘lmagan bog‘liqlikni yuzaga keltirishi mumkin: $(1, 0)$ va $(1, 1)$ satrlar erkli, ularning birinchi koordinatalari $(1)$ va $(1)$ esa bog‘liq. Shuning uchun isbotning birinchi yarmida ustunlarni maxsus tanlashga to‘g‘ri keldi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="6.1-teoremaning isboti">Demak, 5.9-teoremaga ko‘ra, $A$ matritsaning istalgan $k$-tartibli minori nolga teng. $\square$</summary>
+      <div class="sent-body">
+        <p>5.9-teorema: kvadrat matritsaning determinanti shunda va faqat shundagina nolga teng bo‘ladi, qachonki uning satrlari (ustunlari) chiziqli bog‘liq bo‘lsa. Istalgan $k \times k$ qism matritsaning satrlari bog‘liq, demak, uning determinanti — $k$-tartibli minor — nolga teng. 6.1-teorema isbotlandi.</p>
+        <p><a href="#s2">№&nbsp;2</a> dagi misolda: yagona uchinchi tartibli minor — $|A| = 0$; rang — $2$.</p>
+        <details class="deeper"><summary>Kompyuterda tekshirish</summary><div class="deeper-body">
+          <p>Python’da minorlarni birma-bir ko‘rib chiqish: <code>max(k for k in range(1, min(m, n) + 1) for R in combinations(range(m), k) for C in combinations(range(n), k) if Matrix(A).extract(list(R), list(C)).det() != 0)</code> — <a href="#s2">№&nbsp;2</a> dagi $A$ uchun $2$ ni beradi, <code>Matrix(A).rank()</code> ham shuni beradi. $10 \times 10$ matritsa uchun bunday minorlar soni $\sum_k \binom{10}{k}^2 = \binom{20}{10} - 1 = 184\,755$ — shuning uchun amalda rang Gauss usuli bilan topiladi.</p>
+        </div></details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="inverse">
+  <h2>Teskari matritsa</h2>
+  <div class="reader">
+    <p class="reader-h">Teskari matritsa.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="Ta’rif (biriktirilgan matritsa)">$A \in F^{n \times n}$, $$A = \begin{bmatrix}\alpha_{11} &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1n}\\ \alpha_{21} &amp; \alpha_{22} &amp; \ldots &amp; \alpha_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \alpha_{n1} &amp; \alpha_{n2} &amp; \ldots &amp; \alpha_{nn}\end{bmatrix}$$ va $A_{ik}$ — $\alpha_{ik}$ elementning algebraik to‘ldiruvchisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning boshlang‘ich ma’lumotlari: $n$-tartibli kvadrat matritsa. Algebraik to‘ldiruvchi (<a data-lesson="7.33"></a>) — $(-1)^{i+k}$ ishora bilan olingan $M_{ik}$ minor ($i$-satr va $k$-ustunni o‘chirish bilan hosil qilingan matritsaning determinanti): $A_{ik} = (-1)^{i+k}M_{ik}$. Ishoralar «shaxmat taxtasi» tartibida keladi: $\begin{smallmatrix}+ &amp; - &amp; +\\ - &amp; + &amp; -\\ + &amp; - &amp; +\end{smallmatrix}$.</p>
+        <div class="env example" data-name="algebraik to‘ldiruvchilar">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 0\\ 0 &amp; 1 &amp; 1\\ 1 &amp; 0 &amp; 1\end{bmatrix}$ uchun: $A_{11} = +\begin{vmatrix}1 &amp; 1\\ 0 &amp; 1\end{vmatrix} = 1$, $A_{12} = -\begin{vmatrix}0 &amp; 1\\ 1 &amp; 1\end{vmatrix} = 1$, $A_{21} = -\begin{vmatrix}2 &amp; 0\\ 0 &amp; 1\end{vmatrix} = -2$. Bu matritsa bizning boshdan oxir davom etadigan misolimiz bo‘ladi; $|A| = 1 \cdot A_{11} + 2 \cdot A_{12} + 0 \cdot A_{13} = 1 + 2 = 3$ (birinchi satr bo‘yicha yoyish).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240" data-role="Ta’rif (biriktirilgan matritsa)">$A$ <em>matritsaga biriktirilgan matritsa</em> deb quyidagi matritsaga aytiladi: $$A^* = \begin{bmatrix}A_{11} &amp; A_{21} &amp; \ldots &amp; A_{n1}\\ A_{12} &amp; A_{22} &amp; \ldots &amp; A_{n2}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ A_{1n} &amp; A_{2n} &amp; \ldots &amp; A_{nn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Algebraik to‘ldiruvchilar matritsasi $\|A_{ik}\|$ ni olamiz (har bir element o‘z to‘ldiruvchisi bilan almashtirilgan) va uni <em>transponirlaymiz</em>: $A$ matritsaning $i$-<em>satri</em> elementlarining to‘ldiruvchilari $A^*$ matritsaning $i$-<em>ustuniga</em> yoziladi. Boshqacha aytganda: $A^*$ da $(i, k)$ o‘rinda $A_{ki}$ turadi — indekslar o‘rin almashgan. Yulduzcha — Kulikovning belgilashi; ingliz tilidagi adabiyotda $\operatorname{adj}A$ (adjugate) deb yoziladi, «biriktirilgan» atamasi esa ba’zan boshqa narsani (qo‘shma-transponirlangan matritsani) bildiradi — adashtirmang.</p>
+        <div class="env example" data-name="biriktirilgan matritsa">
+          <p><b>(a) Sonlarda.</b> $2 \times 2$ uchun: $A = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$, $A_{11} = d$, $A_{12} = -c$, $A_{21} = -b$, $A_{22} = a$ va $A^* = \begin{bmatrix}d &amp; -b\\ -c &amp; a\end{bmatrix}$ — diagonal elementlari o‘rin almashgan, yon diagonal elementlari ishorasini o‘zgartirgan. Davomiy misolimiz uchun $A^* = \begin{bmatrix}1 &amp; -2 &amp; 2\\ 1 &amp; 1 &amp; -1\\ -1 &amp; 2 &amp; 1\end{bmatrix}$ (hisoblab tekshirilgan; 1-rasmga qarang).</p>
+          <p><b>(b) Hayotdan.</b> $A_{ik}$ to‘ldiruvchi determinantning $\alpha_{ik}$ elementni qanchalik «sezishini» o‘lchaydi: $\alpha_{ik}$ ga $t$ qo‘shilsa, determinantga roppa-rosa $t \cdot A_{ik}$ qo‘shiladi ($i$-satr bo‘yicha yoyilma $\alpha_{ik}$ ga nisbatan chiziqli). $A^*$ — shu «sezgirliklar»ning transponirlab yozilgan jadvali.</p>
+          <p><b>(c) Dasturlashda.</b> SymPy: <code>Matrix(A).adjugate()</code>. Mashinaviy o‘qitishda bu — Yakobi formulasi: $\dfrac{\partial |A|}{\partial \alpha_{ik}} = A_{ik}$, ya’ni determinantning matritsa bo‘yicha gradiyenti — ${}^t(A^*)$; bundan $\log|A|$ ning gradiyenti ${}^t(A^{-1})$ ga teng (gauss modellarini o‘qitishda ishlatiladi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Transponirlan<em>magan</em> to‘ldiruvchilar matritsasi $A^*$ emas: $A = \begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ uchun u $\begin{bmatrix}4 &amp; -3\\ -2 &amp; 1\end{bmatrix}$ ga teng va $A \cdot \begin{bmatrix}4 &amp; -3\\ -2 &amp; 1\end{bmatrix} = \begin{bmatrix}0 &amp; -1\\ 4 &amp; -5\end{bmatrix} \ne |A|E$; $A^* = \begin{bmatrix}4 &amp; -2\\ -3 &amp; 1\end{bmatrix}$ esa $AA^* = \begin{bmatrix}-2 &amp; 0\\ 0 &amp; -2\end{bmatrix} = -2E$ ni beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="240">5.3- va 5.4-teoremalarga ko‘ra $$A_i(A^*)^k = (\alpha_{i1}, \ldots, \alpha_{in})\begin{bmatrix}A_{k1}\\ \vdots\\ A_{kn}\end{bmatrix} = \alpha_{i1}A_{k1} + \ldots + \alpha_{in}A_{kn} = \begin{cases}|A|, \text{ agar } i = k \text{ bo‘lsa},\\ 0, \text{ agar } i \ne k \text{ bo‘lsa},\end{cases}$$ shuning uchun $$AA^* = \begin{vmatrix}|A| &amp; 0 &amp; \ldots &amp; 0\\ 0 &amp; |A| &amp; \ldots &amp; 0\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; &amp; |A|\end{vmatrix} = |A|E$$ ($E$ — birlik matritsa); $$(1)\quad A(|A|^{-1}A^*) = E, \text{ agar } |A| \ne 0 \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+        <p><b>1-qadam.</b> $AA^*$ ko‘paytmaning $(i, k)$ o‘rindagi elementi — $(A^*)^k$ ustunga ko‘paytirilgan $A_i$ satr (<a data-lesson="7.29"></a>). $A^*$ ning ta’rifiga ko‘ra uning $k$-ustuni $A$ matritsaning $k$-<em>satri</em> elementlarining to‘ldiruvchilaridan iborat: $A_{k1}, \ldots, A_{kn}$.</p>
+        <p><b>2-qadam.</b> $\alpha_{i1}A_{k1} + \ldots + \alpha_{in}A_{kn}$ yig‘indi hosil bo‘ladi. $i = k$ bo‘lganda bu $|A|$ ning $i$-satr bo‘yicha yoyilmasi — 5.3-teorema, (2) formula. $i \ne k$ bo‘lganda — bir satr elementlari bilan <em>boshqa</em> satr to‘ldiruvchilari («begona» to‘ldiruvchilar) ko‘paytmalarining yig‘indisi — 5.4-teorema, (4) formula: u nolga teng, chunki bu $k$-satri $i$-satr bilan almashtirilgan matritsa determinantining yoyilmasidir, ikkita bir xil satrli matritsaning determinanti esa nolga teng.</p>
+        <p><b>3-qadam.</b> Demak, $AA^*$ — diagonalida $|A|$ turgan diagonal matritsa, ya’ni $|A|E$. Agar $|A| \ne 0$ bo‘lsa, $|A|^{-1}$ skalyarga ko‘paytiramiz (u maydonda bor): $A(|A|^{-1}A^*) = |A|^{-1}(AA^*) = |A|^{-1}|A|E = E$.</p>
+        <p>Davomiy misolda tekshirish: $AA^* = 3E$ — masalan, $(1, 2, 0) \cdot (1, 1, -1) = 3$, $(1, 2, 0) \cdot (-2, 1, 2) = 0$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$AA^*$ matritsa kitobda determinantdagidek tik to‘g‘ri chiziqlar orasiga olingan. Kvadrat qavslar bo‘lishi kerak: $AA^* = \begin{bmatrix}|A| &amp; 0 &amp; \ldots &amp; 0\\ 0 &amp; |A| &amp; \ldots &amp; 0\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ 0 &amp; 0 &amp; \ldots &amp; |A|\end{bmatrix}$ — bu son emas, matritsa (bu jadvalning determinanti $|A|^n$ bo‘lar edi). Bundan tashqari, oxirgi satrda ikkinchi nol bilan $|A|$ orasidagi ko‘p nuqta tushib qolgan (terishning o‘ziga xosligi).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Figurali qavsgacha bo‘lgan formula kitobda bir satrga sig‘magan: $=$ belgisi satr oxirida turadi va keyingi satr boshida takrorlangan. Iqtibosda formula bir satrda, belgi esa bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241">Shunga o‘xshash hisoblashlar quyidagi tengliklarga olib keladi: $$A^*A = |A|E,$$ $$(2)\quad (|A|^{-1}A^*)A = E, \text{ agar } |A| \ne 0 \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+        <p>Endi $A^*A$ ko‘paytmaning $(i, k)$ elementi — $(A^*)_i = (A_{1i}, \ldots, A_{ni})$ satrning $A^k = (\alpha_{1k}, \ldots, \alpha_{nk})$ ustunga ko‘paytmasi: $A_{1i}\alpha_{1k} + \ldots + A_{ni}\alpha_{nk}$. Bu $i = k$ bo‘lganda $i$-<em>ustun</em> bo‘yicha yoyilma (5.3-teorema, (1) formula), $i \ne k$ bo‘lganda esa ustunning «begona» to‘ldiruvchilari bilan yig‘indi (5.4-teorema, (3) formula). Alohida tekshirish kerak: matritsalarni ko‘paytirish kommutativ emas va $AB = E$ dan $BA = E$ ekanligi ravshan emas (teskari matritsaning ta’rifi ikkala tenglikni talab qiladi, <a data-lesson="7.30"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241">(1) va (2) tengliklar $A$ va $|A|^{-1}A^*$ matritsalar o‘zaro teskari ekanligini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>2-§ dagi ta’rifga ko‘ra (<a data-lesson="7.30"></a>), agar $AB = E$ va $BA = E$ bo‘lsa, $B$ matritsa $A$ ga teskari. Bu yerda $B = |A|^{-1}A^*$ va ikkala tenglik — (1) va (2) ning o‘zi. Teskari matritsa yagona (2.1-tasdiq), shuning uchun $A^{-1}$ — aynan shu matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241">Shunday qilib quyidagi teorema isbotlandi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: yuqoridagi hisoblashning o‘zi isbot edi; 6.2-teorema uning yakunini ifodalaydi, xolos. (Kitobda ruscha «Takim obrazom» («Shunday qilib») dan keyin bu yerda vergul yo‘q — iqtibosda ham shunday.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241" data-role="6.2-teorema">6.2-TEOREMA. <em>Agar</em> $A$ <em>kvadrat matritsaning determinanti noldan farqli bo‘lsa,</em> $A$ <em>matritsa teskarilanuvchi va</em> $A^{-1} = |A|^{-1}A^*$.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«Agar … determinanti noldan farqli bo‘lsa»</summary><div class="bone-body">
+            <p>Shart $|A|^{-1}$ skalyar mavjud bo‘lishi uchun kerak. Teskarisi ham to‘g‘ri (5.10-teorema): agar $A$ teskarilanuvchi bo‘lsa, $|A| \cdot |A^{-1}| = |AA^{-1}| = |E| = 1$ va $|A| \ne 0$. Shunday qilib, $A$ teskarilanuvchi $\iff |A| \ne 0$.</p>
+          </div></details>
+          <details class="bone" open><summary>«$A^{-1} = |A|^{-1}A^*$»</summary><div class="bone-body">
+            <p>Oshkor formula: teskari matritsaning har bir elementi — algebraik to‘ldiruvchining determinantga nisbati, $(A^{-1})_{ik} = A_{ki}/|A|$.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="formula bo‘yicha teskari matritsa">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$, $|A| = 6 - 5 = 1$, $A^{-1} = A^* = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$; tekshirish: $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}\begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$. Davomiy misol uchun $A^{-1} = \frac{1}{3}\begin{bmatrix}1 &amp; -2 &amp; 2\\ 1 &amp; 1 &amp; -1\\ -1 &amp; 2 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Hill shifri: matn $\mathbf{Z}_{26}$ ustidagi $A$ matritsaga ko‘paytirish bilan shifrlanadi; uni faqat $|A|$ $26$ moduli bo‘yicha teskarilanuvchi bo‘lgandagina ochish mumkin va ochish kaliti — $|A|^{-1}A^*$ (teorema istalgan maydon ustida to‘g‘ri, halqalar uchun esa — $|A|$ teskarilanuvchi bo‘lganda).</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.linalg.inv</code> $|A|^{-1}A^*$ formuladan foydalanmaydi — u $n - 1$-tartibli $n^2$ ta determinantni talab qiladi va yaxlitlashlarga nisbatan noturg‘un; teskari matritsa Gauss — Jordan usuli (LU-yoyilma) bilan hisoblanadi. Formula esa nazariya uchun va $2 \times 2$, $3 \times 3$ uchun kerak.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$|A| = 0$ bo‘lganda teskari matritsa yo‘q: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $A^* = \begin{bmatrix}4 &amp; -2\\ -2 &amp; 1\end{bmatrix}$ mavjud, lekin $AA^* = 0$ — $|A| = 0$ ga bo‘lib bo‘lmaydi. $\mathbf{Z}$ halqa ustida esa determinanti $|A| = 2 \ne 0$ bo‘lgan $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ matritsa butun sonli matritsalar orasida teskarilanuvchi emas: $\frac{1}{2}$ kasr kerak (20-mashqqa qarang).</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="adjugate" data-config='{"fig": 1, "preset": "a"}'>
+      <p class="figcaption">Biriktirilgan matritsa katakma-katak. Matritsani tanlang va «Qadam» tugmasini bosing: $A^*$ matritsaning navbatdagi $(i, k)$ katagi uchun $A$ da $k$-satr va $i$-ustun o‘chiriladi, $M_{ki}$ minor va $A_{ki} = (-1)^{k+i}M_{ki}$ to‘ldiruvchi hisoblanadi. $A^*$ to‘ldirilgach, rasm $AA^* = |A|E$ ni va ($|A| \ne 0$ bo‘lsa) $|A|^{-1}A^*$ teskari matritsani ko‘rsatadi. «Orqaga» va «Boshidan» oldingi qadamlarga qaytaradi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cramer">
+  <h2>Kramer qoidasi</h2>
+  <div class="reader">
+    <p class="reader-h">Kramer qoidasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241">$\mathscr{F}$ maydon ustidagi $n$ o‘zgaruvchili $n$ ta chiziqli tenglamaning quyidagi sistemasini ko‘rib chiqamiz: $$(1)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = \beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{n1}x_1 + \ldots + \alpha_{nn}x_n = \beta_n\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Kvadrat sistema: tenglamalar soni noma’lumlar soniga teng. Aynan shunday sistemada koeffitsiyentlar matritsasi kvadrat bo‘ladi va uning determinanti bor. Umumiy ko‘rinishdagi sistemalar beshinchi bobda ko‘rib chiqilgan (<a data-lesson="7.27"></a>, <a data-lesson="7.28"></a>).</p>
+        <div class="env example" data-name="kvadrat sistema">
+          <p>$2x_1 + x_2 = 5$, $x_1 - x_2 = 1$ — $\mathbf{Q}$ ustidagi ikki o‘zgaruvchili ikki tenglama sistemasi; $\beta_1 = 5$, $\beta_2 = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241">Bu sistemaning asosiy matritsasini $A$ orqali belgilaymiz: $A = \|\alpha_{ik}\|$.</summary>
+      <div class="sent-body">
+        <p>Asosiy matritsa — noma’lumlar oldidagi koeffitsiyentlar matritsasi, ozod hadlar ustunisiz (<a data-lesson="7.27"></a>). Misolda $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; -1\end{bmatrix}$, $|A| = -2 - 1 = -3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241" data-role="6.3-teorema">6.3-TEOREMA. <em>Agar</em> $|A| \ne 0$ <em>bo‘lsa,</em> (1) <em>chiziqli tenglamalar sistemasi quyidagi formulalar bilan ifodalanadigan yagona yechimga ega:</em> $$(2)\quad x_1 = |A|^{-1}(\beta_1A_{11} + \ldots + \beta_nA_{n1}), \ldots, x_n = |A|^{-1}(\beta_1A_{1n} + \ldots + \beta_nA_{nn}).$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«Agar $|A| \ne 0$ bo‘lsa»</summary><div class="bone-body">
+            <p>Yagonalikning faqat yetarli sharti. $|A| = 0$ bo‘lganda teorema hech narsa tasdiqlamaydi; aslida cheksiz maydon ustida bu holda yechimlar yo yo‘q, yo cheksiz ko‘p (6.5-teorema va <a data-lesson="7.28"></a>).</p>
+          </div></details>
+          <details class="bone" open><summary>«yagona yechimga»</summary><div class="bone-body">
+            <p>Ikki tasdiq: yechim mavjud va boshqasi yo‘q.</p>
+          </div></details>
+          <details class="bone" open><summary>«$x_k = |A|^{-1}(\beta_1A_{1k} + \ldots + \beta_nA_{nk})$»</summary><div class="bone-body">
+            <p>$k$-noma’lum uchun $k$-<em>ustun</em> elementlarining ozod hadlarga ko‘paytirilgan to‘ldiruvchilari olinadi. Keyinroq (<a href="#s32">№&nbsp;32</a>) qavs — $k$-ustuni $\beta$ bilan almashtirilgan $A$ matritsaning determinanti ekanligi ma’lum bo‘ladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="(2) formulalar bo‘yicha">
+          <p><b>(a) Sonlarda.</b> $2x_1 + x_2 = 5$, $x_1 - x_2 = 1$ uchun: $A_{11} = -1$, $A_{21} = -1$, $A_{12} = -1$, $A_{22} = 2$. $x_1 = (-3)^{-1}(5 \cdot (-1) + 1 \cdot (-1)) = 2$, $x_2 = (-3)^{-1}(5 \cdot (-1) + 1 \cdot 2) = 1$. Tekshirish: $4 + 1 = 5$, $2 - 1 = 1$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki mahsulot, ikki xil xaridning umumiy narxi ma’lum — agar «xaridlar proporsional bo‘lmasa» (determinant nolmas bo‘lsa), narxlar bir qiymatli tiklanadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.linalg.solve(A, b)</code> o‘sha yechimni beradi, lekin Gauss usuli bilan; $|A| = 0$ bo‘lganda u <code>LinAlgError: Singular matrix</code> xatosini chiqaradi — bu teorema shartining o‘zi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$x_1$ va $x_n$ formulalari orasidagi ko‘p nuqta kitobda satr oxirida turadi va keyingi satr boshida takrorlangan («$\ldots$ / $\ldots, x_n = \ldots$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241" data-role="6.3-teoremaning isboti"><span class="sp">Isbot.</span> Quyidagicha belgilab: $$\mathscr{X} = \begin{bmatrix}x_1\\ \vdots\\ x_n\end{bmatrix}, \quad b = \begin{bmatrix}\beta_1\\ \vdots\\ \beta_n\end{bmatrix},$$ (1) sistemani quyidagi matritsali tenglama ko‘rinishida yozamiz: $$(3)\quad A\mathscr{X} = b,$$ u (1) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>$A\mathscr{X}$ ko‘paytma — $i$-elementi $\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n$ bo‘lgan ustun (satrni ustunga ko‘paytirish). Ustunlarning $A\mathscr{X} = b$ tengligi — aynan (1) sistemaning $n$ ta tengligi. Shuning uchun $(\xi_1, \ldots, \xi_n)$ majmua shunda va faqat shundagina sistemaning yechimi bo‘ladi, qachonki bu sonlardan tuzilgan ustun (3) tenglamaning yechimi bo‘lsa.</p>
+        <p>Misolda: $\begin{bmatrix}2 &amp; 1\\ 1 &amp; -1\end{bmatrix}\begin{bmatrix}x_1\\ x_2\end{bmatrix} = \begin{bmatrix}5\\ 1\end{bmatrix}$. NumPy’da — <code>A @ x == b</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241" data-role="6.3-teoremaning isboti">5.9-teoremaga ko‘ra, $|A| \ne 0$ shartidan $A$ matritsaning satrlari chiziqli erkli ekanligi hamda (3) va (1) sistemalar yagona $\mathscr{X} = A^{-1}b$ yechimga ega ekanligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>5.9-teorema: $|A| = 0 \iff$ satrlar bog‘liq; demak, $|A| \ne 0$ bo‘lganda satrlar erkli va (6.2-teorema) $A$ teskarilanuvchi. U holda: <em>mavjudlik</em> — $A(A^{-1}b) = (AA^{-1})b = Eb = b$; <em>yagonalik</em> — agar $A\mathscr{X} = b$ bo‘lsa, chapdan $A^{-1}$ ga ko‘paytirib, $\mathscr{X} = A^{-1}A\mathscr{X} = A^{-1}b$ ni hosil qilamiz. (Satrlarning erkliligi o‘z-o‘zicha bu yerda ishlatilmaydi — mohiyatan $A$ ning teskarilanuvchiligi ishlaydi.)</p>
+        <p>Misolda: $A^{-1} = \frac{1}{-3}\begin{bmatrix}-1 &amp; -1\\ -1 &amp; 2\end{bmatrix}$, $A^{-1}b = \frac{1}{-3}\begin{bmatrix}-6\\ -3\end{bmatrix} = \begin{bmatrix}2\\ 1\end{bmatrix}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\mathscr{X} = A^{-1}b$» dagi $=$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="241–242" data-role="6.3-teoremaning isboti">Bundan, (6.2-teoremaga ko‘ra) $A^{-1} = |A|^{-1}A^*$ bo‘lgani uchun, quyidagilarni hosil qilamiz: $$A^{-1}b = |A|^{-1}\begin{bmatrix}A_{11} &amp; \ldots &amp; A_{n1}\\ \cdots &amp; \cdots &amp; \cdots\\ A_{1n} &amp; \ldots &amp; A_{nn}\end{bmatrix}\begin{bmatrix}\beta_1\\ \vdots\\ \beta_n\end{bmatrix} = |A|^{-1}\begin{bmatrix}\beta_1A_{11} + \ldots + \beta_nA_{n1}\\ \cdots\cdots\cdots\cdots\\ \beta_1A_{1n} + \ldots + \beta_nA_{nn}\end{bmatrix}$$ va $$\begin{bmatrix}x_1\\ \vdots\\ x_n\end{bmatrix} = \begin{bmatrix}|A|^{-1}(\beta_1A_{11} + \ldots + \beta_nA_{n1})\\ \cdots\cdots\cdots\cdots\\ |A|^{-1}(\beta_1A_{1n} + \ldots + \beta_nA_{nn})\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Teskari matritsaning oshkor formulasini o‘rniga qo‘yamiz. $A^*$ ning $k$-satri — $(A_{1k}, \ldots, A_{nk})$; uni $b$ ustunga ko‘paytirib, $\beta_1A_{1k} + \ldots + \beta_nA_{nk}$ ni hosil qilamiz. $|A|^{-1}$ skalyarni ustunning har bir elementiga kiritamiz. Oxirgi tenglik — $\mathscr{X} = A^{-1}b$ ning komponentalar bo‘yicha yozuvi.</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Birinchi alohida satrdagi formulaning chap tomonida ko‘rsatkichdagi minus belgisi bosilmay qolgan: «$A\ {}^1b$» ko‘rinadi. $A^{-1}b$ bo‘lishi kerak — iqtibosda ham shunday.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikkinchi matritsa oldidagi $=$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda formula bir satrda, belgi esa bir marta berilgan. Jumla 241-betda boshlanib, 242-betda («va» so‘zi hamda oxirgi tenglik bilan) tugaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.3-teoremaning isboti">Oxirgi tenglikdan (2) formulalar kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikki ustun mos elementlari teng bo‘lganda teng: bu (2) dagi $n$ ta formulaning o‘zi. Yechimning yagonaligi <a href="#s27">№&nbsp;27</a> da isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="Ta’rif (Kramer formulalari, Kramer qoidasi)">(2) formulalar odatda <em>Kramer formulalari</em>, 6.3-teorema esa <em>Kramer qoidasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Kramer formulalari» — $x_k$ ning ozod hadlar va to‘ldiruvchilar orqali ifodalarining o‘zi; «Kramer qoidasi» — butun tasdiq: $|A| \ne 0$ bo‘lganda yechim yagona va shu formulalar bilan beriladi. Shveytsariyalik matematik Gabriel Kramer (1750) nomi bilan atalgan.</p>
+        <div class="env example" data-name="qayerda qo‘llanadi">
+          <p><b>(a) Sonlarda.</b> <a href="#s23">№&nbsp;23</a> dagi sistema: $x_1 = 2$, $x_2 = 1$ — Kramer formulalari bo‘yicha.</p>
+          <p><b>(b) Hayotdan.</b> Tekislikda ikki to‘g‘ri chiziqning kesishishi, ikki chek bo‘yicha ikki mahsulotning narxi — «ikki tenglama — ikki noma’lum» turidagi istalgan masalani aynan shunday yechish qulay: javob — ikkita $2 \times 2$ determinantning nisbati.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter grafikasida nurning uchburchak bilan kesishishi (Myoller — Trumbor algoritmi) $3 \times 3$ sistemani Kramer qoidasi bo‘yicha yechadi: bu umumiy usuldan tezroq.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$|A| = 0$ bo‘lganda, hatto yechimlar mavjud bo‘lsa ham, «Kramer formulalari»ni qo‘llab bo‘lmaydi: $x + y = 2$, $2x + 2y = 4$ ning yechimlari cheksiz ko‘p, formulalar esa $\frac{0}{0}$ ni beradi. Kvadrat bo‘lmagan sistemada ($x + y = 1$ — bitta tenglama, ikkita noma’lum) esa $|A|$ umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242">$A$ matritsadan $k$-ustunni (1) sistemaning ozod hadlari ustuni bilan almashtirish natijasida hosil bo‘ladigan matritsani $A(k)$ orqali belgilaymiz: $$A(1) = \begin{bmatrix}\beta_1 &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \beta_n &amp; \alpha_{n2} &amp; \ldots &amp; \alpha_{nn}\end{bmatrix}, \ldots, A(n) = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n-1} &amp; \beta_1\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \alpha_{n1} &amp; \ldots &amp; \alpha_{n\,n-1} &amp; \beta_n\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Qolgan barcha ustunlar o‘z joyida qoladi; faqat $k$-ustun o‘zgaradi. Misolda $A(1) = \begin{bmatrix}5 &amp; 1\\ 1 &amp; -1\end{bmatrix}$, $A(2) = \begin{bmatrix}2 &amp; 5\\ 1 &amp; 1\end{bmatrix}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\alpha_{1n-1}$ va $\alpha_{n\,n-1}$ dagi indekslar kitobda satr raqami bilan ustun raqami orasida vergulsiz terilgan: «$1n{-}1$» «$1$-satr, $n - 1$-ustun» deb o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242">$A(k)$ matritsaning determinantini $k$-ustun bo‘yicha yoyib, quyidagini hosil qilamiz: $$|A(k)| = \beta_1A_{1k} + \ldots + \beta_nA_{nk} \quad (k = 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p>5.3-teorema, (1) formula: determinant $k$-ustun elementlari bilan ularning to‘ldiruvchilari ko‘paytmalari yig‘indisiga teng. $A(k)$ ning $k$-ustuni elementlari — $\beta_1, \ldots, \beta_n$. $k$-ustun elementlarining to‘ldiruvchilari esa $A(k)$ da ham, $A$ da ham bir xil: $k$-ustun o‘chirilganda matritsalar orasidagi farq yo‘qoladi. Shuning uchun yig‘indida dastlabki matritsaning $A_{ik}$ lari turadi.</p>
+        <p>Misolda: $|A(1)| = 5 \cdot (-1) - 1 \cdot 1 = -6$, $|A(2)| = 2 \cdot 1 - 5 \cdot 1 = -3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242">Bu tengliklar 6.3-teoremani quyidagicha qayta ifodalashga imkon beradi.</summary>
+      <div class="sent-body">
+        <p>6.3-teoremaning (2) formulalaridagi qavslar — aynan $|A(k)|$. O‘rniga qo‘yib, esda qoladigan shaklni hosil qilamiz: «ustuni almashtirilgan determinantning sistema determinantiga nisbati».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.4-teorema">6.4-TEOREMA. <em>Agar</em> $|A| \ne 0$ <em>bo‘lsa,</em> (1) <em>chiziqli tenglamalar sistemasi quyidagi formulalar bilan ifodalanadigan yagona yechimga ega:</em> $$(2)\quad x_1 = \frac{|A(1)|}{|A|}, \ldots, x_n = \frac{|A(n)|}{|A|}.$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$x_k = |A(k)|/|A|$»</summary><div class="bone-body">
+            <p>Har bir noma’lum uchun suratda o‘z determinanti va umumiy maxraj $|A|$. Hammasi bo‘lib $n$-tartibli $n + 1$ ta determinant kerak.</p>
+          </div></details>
+          <details class="bone" open><summary>Nega to‘g‘ri</summary><div class="bone-body">
+            <p>Bu — <a href="#s32">№&nbsp;32</a> dagi tengliklar o‘rniga qo‘yilgan 6.3-teorema: $|A|^{-1}(\beta_1A_{1k} + \ldots + \beta_nA_{nk}) = |A|^{-1}|A(k)|$.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="Kramer qoidasi">
+          <p><b>(a) Sonlarda, $2 \times 2$.</b> $x_1 = \frac{-6}{-3} = 2$, $x_2 = \frac{-3}{-3} = 1$.</p>
+          <p><b>(a′) Sonlarda, $3 \times 3$.</b> $x_1 + x_2 + x_3 = 6$, $2x_2 + 5x_3 = -4$, $2x_1 + 5x_2 - x_3 = 27$: $|A| = -21$, $|A(1)| = -105$, $|A(2)| = -63$, $|A(3)| = 42$, bundan $x_1 = 5$, $x_2 = 3$, $x_3 = -2$ (hisoblab tekshirilgan; 2-rasmga qarang).</p>
+          <p><b>(b) Hayotdan.</b> Ikki qotishma aralashmasi: $x + y = 10$ kg, $0{,}2x + 0{,}5y = 3{,}5$ kg mis. $|A| = 0{,}5 - 0{,}2 = 0{,}3$, $|A(1)| = 5 - 3{,}5 = 1{,}5$, $|A(2)| = 3{,}5 - 2 = 1{,}5$: $x = y = 5$ kg.</p>
+          <p><b>(c) Dasturlashda.</b> Hisoblash narxi: $n \times n$ determinantni Gauss usuli bilan hisoblash — taxminan $n^3/3$ ta amal, demak, Kramer qoidasi $n^4/3$ tartibidagi amallarni talab qiladi, Gauss usulining bir marta qo‘llanishi esa — $n^3/3$. $n = 100$ bo‘lgandayoq farq yuz barobar.</p>
+        </div>
+        <div class="env note" data-label="Formulalarning raqamlanishi">
+          <p>6.4-teorema formulalaridagi (2) raqami 6.3-teorema formulalarining raqamini takrorlaydi — bu bosma xato emas: formulalar o‘sha-o‘sha, faqat boshqacha yozilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="cramer" data-config='{"fig": 2, "preset": "b"}'>
+      <p class="figcaption">Kramer qoidasi qadam-baqadam. Sistemani tanlang va «Qadam» tugmasini bosing: avval $|A|$ hisoblanadi, so‘ngra har bir $k$ uchun $k$-ustun ozod hadlar ustuni bilan almashtiriladi (ajratib ko‘rsatilgan) va $|A(k)|$ hisoblanadi; oxirida — $x_k = |A(k)|/|A|$ yechim va o‘rniga qo‘yib tekshirish. $|A| = 0$ bo‘lgan sistemada rasm to‘xtaydi: Kramer qoidasi qo‘llanmaydi. «Orqaga» va «Boshidan» oldingi qadamlarga qaytaradi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="homogeneous">
+  <h2>n o‘zgaruvchili n ta chiziqli bir jinsli tenglama sistemasi nolmas yechimlarga ega bo‘lish shartlari</h2>
+  <div class="reader">
+    <p class="reader-h"><em>n</em> o‘zgaruvchili <em>n</em> ta chiziqli bir jinsli tenglama sistemasi nolmas yechimlarga ega bo‘lish shartlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.5-teorema">6.5-TEOREMA. <em>$n$ o‘zgaruvchili $n$ ta chiziqli bir jinsli tenglama sistemasi shunda va faqat shundagina nolmas yechimlarga ega bo‘ladi, qachonki sistema matritsasining determinanti nolga teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«bir jinsli»</summary><div class="bone-body">
+            <p>Barcha ozod hadlar nolga teng. Bunday sistemaning har doim nol yechimi $(0, \ldots, 0)$ bor; savol — boshqalari bormi.</p>
+          </div></details>
+          <details class="bone" open><summary>«shunda va faqat shundagina»</summary><div class="bone-body">
+            <p>Ikki yo‘nalish: $|A| = 0 \Rightarrow$ nolmas yechim bor; nolmas yechim bor $\Rightarrow |A| = 0$. Ikkinchisi — Kramer qoidasining kontrapozitsiyasi: $|A| \ne 0$ bo‘lganda yechim yagona, nol yechim esa allaqachon bor.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="nolmas yechimlar">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 0$, $2x + 4y = 0$: $|A| = 4 - 4 = 0$ va $(-2; 1)$ — nolmas yechim. $x + 2y = 0$, $x - y = 0$ ning determinanti esa $-3 \ne 0$, yechimi faqat nol.</p>
+          <p><b>(b) Hayotdan.</b> Fazoning uch vektori shunda va faqat shundagina bir tekislikda yotadi (ularning hammasi ham nol bo‘lmagan koeffitsiyentli kombinatsiyasi nolga teng bo‘ladi), qachonki ularning koordinatalaridan tuzilgan determinant nolga teng bo‘lsa: masalan, bir nuqtaga qo‘yilgan uchta kuch nolmas kattaliklar bilan bir-birini faqat komplanar bo‘lgandagina muvozanatlashi mumkin.</p>
+          <p><b>(c) Dasturlashda va ML’da.</b> Xos vektorlar: $A\boldsymbol{v} = \lambda\boldsymbol{v}$ — bir jinsli $(A - \lambda E)\boldsymbol{v} = \mathbf{0}$ sistema; nolmas $\boldsymbol{v}$ mavjud $\iff |A - \lambda E| = 0$. Bosh komponentalar usulining (PCA) asosi bo‘lgan xos sonlar shunday topiladi.</p>
+        </div>
+        <div class="env warn" data-label="Umumlashtirishga kontrmisol">
+          <p>Shart <em>kvadrat</em> sistema haqida. $m \ne n$ bo‘lganda determinant yo‘q; $x + y + z = 0$, $x - y = 0$ sistema (2 ta tenglama, 3 ta noma’lum) har doim nolmas yechimlarga ega (5-bob, 3.9-natija), masalan $(1; 1; -2)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.5-teoremaning isboti"><span class="sp">Isbot.</span> Quyidagi chiziqli bir jinsli tenglamalar sistemasi berilgan bo‘lsin: $$(1)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{n1}x_1 + \ldots + \alpha_{nn}x_n = 0\end{array}$$ va $A = \|\alpha_{ik}\|$ — bu sistemaning matritsasi.</summary>
+      <div class="sent-body">
+        <p>Berilganlarni qayd etamiz. (1) raqami bu yerda yangi — u «Kramer qoidasi» kichik paragrafidagi sistemaga emas, shu sistemaga tegishli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.5-teoremaning isboti">(1) sistema shunda va faqat shu holdagina nolmas yechimlarga ega bo‘ladi, qachonki $A$ matritsaning ustunlari chiziqli bog‘liq bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>(1) sistemani $x_1A^1 + \ldots + x_nA^n = \mathbf{0}$ — koeffitsiyentlari $x_k$ bo‘lgan ustunlarning chiziqli kombinatsiyasi — ko‘rinishida yozish mumkin. Nolmas yechim — bu nolga teng trivial bo‘lmagan kombinatsiya, ya’ni ustunlarning chiziqli bog‘liqligi. Bu — beshinchi bobning 3.7-tasdig‘i (<a data-lesson="7.28"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="242" data-role="6.5-teoremaning isboti">$A$ matritsaning ustunlari shunda va faqat shundagina chiziqli bog‘liq bo‘ladi, qachonki $|A| = 0$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>5.9-teoremaning «ustunlar» varianti (<a data-lesson="7.33"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="6.5-teoremaning isboti">Demak, (1) sistema shunda va faqat shu holdagina nolmas yechimlarga ega bo‘ladi, qachonki $|A| = 0$ bo‘lsa. $\square$</summary>
+      <div class="sent-body">
+        <p>Teng kuchliliklar zanjirining tranzitivligi: nolmas yechimlar $\iff$ ustunlar bog‘liq $\iff |A| = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="6.6-natija">6.6-NATIJA. $A\mathscr{X} = \begin{bmatrix}0\\ \vdots\\ 0\end{bmatrix}$ <em>matritsali tenglama, bu yerda</em> $A \in F^{n \times n}$, $\mathscr{X} = \begin{bmatrix}x_1\\ \vdots\\ x_n\end{bmatrix}$<em>, shunda va faqat shundagina nolmas yechimlarga ega bo‘ladi, qachonki</em> $|A| = 0$ <em>bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> O‘sha 6.5-teoremaning matritsali yozuvi: $A\mathscr{X} = 0$ tenglama — bu (1) sistema (<a href="#s26">№&nbsp;26</a> dagidek). «Nolmas yechimlar» — $\mathscr{X} \ne 0$ ustunlar. Kitob alohida isbot bermaydi: isbot — teoremani matritsalar tiliga o‘girishdir.</p>
+        <div class="env example" data-name="matritsaning yadrosi">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $|A| = 0$, yechim $\mathscr{X} = \begin{bmatrix}-2\\ 1\end{bmatrix}$. $A = E$ uchun ($|E| = 1$) yechim faqat nol.</p>
+          <p><b>(b) Hayotdan.</b> Agar uchta datchik chiziqli bog‘liq ko‘rsatkichlar bersa, datchiklarning har doim nolni ko‘rsatadigan nolmas «kombinatsiyasi» topiladi — bu ortiqchalik belgisi.</p>
+          <p><b>(c) ML’da.</b> Agar $X^{\mathsf T}X$ matritsa (chiziqli regressiya belgilari) uchun $|X^{\mathsf T}X| = 0$ bo‘lsa, $X^{\mathsf T}X\boldsymbol{v} = \mathbf{0}$ bo‘ladigan $\boldsymbol{v} \ne \mathbf{0}$ bor va $w$ hamda $w + t\boldsymbol{v}$ vaznlar bir xil xatolik beradi — yechim yagona emas (multikollinearlik).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="1-mashq"><strong>1.</strong> Matritsalar ko‘paytmasining rangi har bir ko‘paytuvchining rangidan oshmasligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A \in F^{m \times n}$, $B \in F^{n \times p}$ bo‘lsin. $(AB)_i = \alpha_{i1}B_1 + \ldots + \alpha_{in}B_n$ satr — $B$ satrlarining chiziqli kombinatsiyasi (<a data-lesson="7.29"></a>). Demak, $AB$ ning satrlar sistemasi $B$ ning satrlari orqali chiziqli ifodalanadi va uning rangi $B$ satrlarining rangidan katta emas: $r(AB) \le r(B)$ (chiziqli ifodalanadigan sistemaning rangi haqidagi teorema, <a data-lesson="7.26"></a>). Shunga o‘xshash, $(AB)^k = \beta_{1k}A^1 + \ldots + \beta_{nk}A^n$ ustun — $A$ ustunlarining kombinatsiyasi, shuning uchun $AB$ ning ustun rangi $A$ ning ustun rangidan katta emas, ustun rangi esa rangga teng (5-bob, 2.9-teorema): $r(AB) \le r(A)$. Shunday qilib, $r(AB) \le \min(r(A), r(B))$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $B = \begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix}$: $r(A) = r(B) = 1$, lekin $AB = 0$, $r(AB) = 0$ — rang kuchliroq kamayishi ham mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="2-mashq"><strong>2.</strong> $A$, $B$ — $n$-tartibli kvadrat matritsalar bo‘lsin. $B$ matritsaning rangi $A$ matritsaning rangidan katta bo‘lganda $A\mathscr{X} = B$ va $\mathscr{X}A = B$ tenglamalar (bu yerda $\mathscr{X}$ — izlanayotgan matritsa) yechimga ega emasligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $A\mathscr{X}_0 = B$ bo‘lsa, 1-mashqqa ko‘ra $r(B) = r(A\mathscr{X}_0) \le r(A)$. Xuddi shunday, $\mathscr{X}_0A = B$ dan $r(B) \le r(A)$ kelib chiqadi. Demak, $r(B) &gt; r(A)$ bo‘lganda yechimlar yo‘q.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $B = E$: $r(B) = 2 &gt; 1$ va haqiqatan ham $A\mathscr{X}$ ning ikkinchi satri har doim nol, $A\mathscr{X} \ne E$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="3-mashq"><strong>3.</strong> $A$, $B$ — satrlari soni bir xil bo‘lgan to‘g‘ri to‘rtburchakli matritsalar va $C$ — $A$ matritsaga o‘ngdan $B$ matritsani yonma-yon yozish bilan hosil qilinadigan matritsa bo‘lsin. $A\mathscr{X} = B$ matritsali tenglama (bu yerda $\mathscr{X}$ — izlanayotgan matritsa) shunda va faqat shundagina yechimga ega bo‘lishini, qachonki $A$ matritsaning rangi $C$ matritsaning rangiga teng bo‘lsa, isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A \in F^{m \times n}$, $B \in F^{m \times p}$, $C = (A \mid B)$ bo‘lsin. $A\mathscr{X} = B$ tenglama ($\mathscr{X} \in F^{n \times p}$) ustunlar bo‘yicha $p$ ta $A\mathscr{X}^j = B^j$ sistemaga ajraladi. $A\mathscr{X}^j = B^j$ sistema birgalikda $\iff$ $B^j$ — $A$ ustunlarining chiziqli kombinatsiyasi (Kroneker — Kapelli teoremasi, <a data-lesson="7.27"></a>).</p>
+        <p>($\Rightarrow$) Agar barcha $B^j$ lar $A$ ning ustunlari orqali ifodalansa, $A$ va $C$ ning ustunlar sistemalari ekvivalent (har biri ikkinchisi orqali ifodalanadi), ularning ranglari teng: $r(C) = r(A)$. ($\Leftarrow$) $r(C) = r(A) = r$ bo‘lsin. $A$ ustunlari sistemasining ($r$ ta vektordan iborat) bazisi — $C$ ustunlarining $r = r(C)$ ta vektordan iborat chiziqli erkli qism sistemasi, ya’ni $C$ ustunlarining bazisi. Demak, har bir $B^j$ shu bazis orqali, ya’ni $A$ ning ustunlari orqali ifodalanadi va barcha sistemalar birgalikda.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $B = \begin{bmatrix}3\\ 6\end{bmatrix}$: $r(C) = 1 = r(A)$, yechim $\mathscr{X} = \begin{bmatrix}3\\ 0\end{bmatrix}$. $B = \begin{bmatrix}3\\ 5\end{bmatrix}$ bo‘lganda $r(C) = 2 \ne 1$ — yechimlar yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="4-mashq"><strong>4.</strong> $A\mathscr{X} = B$ — matritsali tenglama, bu yerda $\mathscr{X}$ — izlanayotgan matritsa, va $\mathscr{X}_0$ — uning biror yechimi bo‘lsin. Matritsali tenglamaning har bir yechimini $\mathscr{X}_0 + \mathscr{Y}$ ko‘rinishida (bu yerda $\mathscr{Y}$ — bir jinsli $A\mathscr{Y} = 0$ tenglamaning yechimi) yozish mumkinligini va buning aksini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $A\mathscr{X} = B$ bo‘lsa, $\mathscr{Y} = \mathscr{X} - \mathscr{X}_0$ deb olamiz; distributivlikka ko‘ra $A\mathscr{Y} = A\mathscr{X} - A\mathscr{X}_0 = B - B = 0$ va $\mathscr{X} = \mathscr{X}_0 + \mathscr{Y}$. Aksincha, agar $A\mathscr{Y} = 0$ bo‘lsa, $A(\mathscr{X}_0 + \mathscr{Y}) = B + 0 = B$. Bu — «umumiy yechim = xususiy yechim + bir jinslining umumiy yechimi» teoremasining matritsali shakli (<a data-lesson="7.27"></a>, <a data-lesson="7.28"></a>).</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 2\end{bmatrix}$, $B = \begin{bmatrix}4\end{bmatrix}$: $\mathscr{X}_0 = \begin{bmatrix}4\\ 0\end{bmatrix}$, bir jinslining yechimlari — $t\begin{bmatrix}-2\\ 1\end{bmatrix}$, barcha yechimlar — $\begin{bmatrix}4 - 2t\\ t\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="5-mashq"><strong>5.</strong> Kvadrati nol matritsaga teng bo‘lgan barcha kompleks matritsalarni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (ikkinchi tartibli matritsalar uchun).</strong> $\mathscr{X} = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$, $\mathscr{X}^2 = \begin{bmatrix}a^2 + bc &amp; b(a + d)\\ c(a + d) &amp; d^2 + bc\end{bmatrix}$. $a^2 + bc = 0 = d^2 + bc$ dan $a^2 = d^2$, $d = \pm a$ ni hosil qilamiz. Agar $a + d \ne 0$ bo‘lsa, $b = c = 0$ va $a^2 = 0$, $a = 0$, $d = 0$ — bu $a + d \ne 0$ ga zid. Demak, $d = -a$ va bunda $a^2 + bc = 0$ sharti qoladi. <b>Javob:</b> $\mathscr{X}^2 = 0 \iff \mathscr{X} = \begin{bmatrix}a &amp; b\\ c &amp; -a\end{bmatrix}$, $a^2 + bc = 0$ ($a, b, c \in \mathbf{C}$). Masalan, $\begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$, $\begin{bmatrix}2 &amp; -4\\ 1 &amp; -2\end{bmatrix}$, $\begin{bmatrix}i &amp; 1\\ 1 &amp; -i\end{bmatrix}$ ($i^2 + 1 = 0$).</p>
+        <p><b>$n$-tartib.</b> $\mathscr{X}^2 = 0$ degani — $\mathscr{X}$ ning har bir ustuni bir jinsli $\mathscr{X}\mathscr{Y} = 0$ tenglamaning yechimi; bu tenglama yechimlari fazosining esa $n - r(\mathscr{X})$ ta ustundan iborat bazisi bor (YFS, <a data-lesson="7.28"></a>); shuning uchun $r(\mathscr{X}) \le n - r(\mathscr{X})$, ya’ni $r(\mathscr{X}) \le n/2$; bunday matritsalar cheksiz ko‘p va ular jordan shakli orqali tavsiflanadi (bu bob doirasidan tashqarida).</p>
+        <div class="env note" data-label="Matritsalarning tartibi">
+          <p>Shartda matritsalarning tartibi ko‘rsatilmagan (6- va 7-mashqlarda u ochiq aytilgan — «ikkinchi tartibli»), demak, rasman gap istalgan tartibli matritsalar haqida. Shuning uchun yuqorida ikkinchi tartib uchun to‘liq javob berilgan va umumiy hol tavsiflangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="6-mashq"><strong>6.</strong> $\mathscr{X}A = 0$ tenglamani tadqiq qiling, bu yerda $A$ — berilgan va $\mathscr{X}$ — izlanayotgan ikkinchi tartibli matritsalar.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Satrlar: $\mathscr{X}A = 0 \iff$ $\mathscr{X}$ matritsaning har bir $\boldsymbol{x}$ satri $\boldsymbol{x}A = \mathbf{0}$ ni, ya’ni $x_1A_1 + x_2A_2 = \mathbf{0}$ ni qanoatlantiradi — $A$ satrlarining kombinatsiyasi nolga teng. Uch hol.</p>
+        <ul>
+          <li>$|A| \ne 0$ ($r(A) = 2$): $A$ ning satrlari erkli, $\boldsymbol{x} = \mathbf{0}$; yagona yechim $\mathscr{X} = 0$ (yoki: o‘ngdan $A^{-1}$ ga ko‘paytirish).</li>
+          <li>$r(A) = 1$: $\boldsymbol{x}A = \mathbf{0}$ ning yechimlari $\{t\boldsymbol{\ell}\}$ to‘g‘ri chiziqni tashkil qiladi, $\boldsymbol{\ell} \ne \mathbf{0}$ ($2 - 1 = 1$ ta vektordan iborat YFS); $\mathscr{X} = \begin{bmatrix}s\boldsymbol{\ell}\\ t\boldsymbol{\ell}\end{bmatrix}$, $s, t$ — ixtiyoriy. Misol: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $\boldsymbol{\ell} = (2, -1)$, $\mathscr{X} = \begin{bmatrix}2s &amp; -s\\ 2t &amp; -t\end{bmatrix}$.</li>
+          <li>$A = 0$: istalgan $\mathscr{X}$ mos keladi.</li>
+        </ul>
+        <p>Barcha hollarda nol yechim bor; nolmas yechimlar bor $\iff |A| = 0$ — 6.5-teoremaning o‘xshashi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="7-mashq"><strong>7.</strong> Kvadrati birlik matritsaga teng bo‘lgan barcha ikkinchi tartibli kompleks matritsalarni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 5-mashqdagi $\mathscr{X}^2$ formulasiga ko‘ra $a^2 + bc = 1 = d^2 + bc$, $b(a + d) = 0 = c(a + d)$ bo‘lishi kerak. Agar $a + d \ne 0$ bo‘lsa, $b = c = 0$, $a^2 = d^2 = 1$ va $a + d \ne 0$ bo‘lganda $a = d = \pm 1$ hosil bo‘ladi: $\mathscr{X} = \pm E$. Agar $a + d = 0$ bo‘lsa, bitta $a^2 + bc = 1$ sharti qoladi. <b>Javob:</b> $\mathscr{X} = E$, $\mathscr{X} = -E$ va $a^2 + bc = 1$ bo‘lgan barcha $\begin{bmatrix}a &amp; b\\ c &amp; -a\end{bmatrix}$. Masalan, $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ (koordinatalar o‘rnini almashtirish), $\begin{bmatrix}1 &amp; 0\\ 0 &amp; -1\end{bmatrix}$ (o‘qqa nisbatan simmetriya), $\begin{bmatrix}2 &amp; 3\\ -1 &amp; -2\end{bmatrix}$ ($4 - 3 = 1$; hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="8-mashq"><strong>8.</strong> $A$ va $B$ — $m \times n$-matritsalar bo‘lsin. $r(A + B) \leqslant r(A) + r(B)$<sup>*)</sup> ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A$ satrlari sistemasining $P_1, \ldots, P_r$ bazisini ($r = r(A)$) va $B$ satrlari sistemasining $Q_1, \ldots, Q_s$ bazisini ($s = r(B)$) olamiz. $(A + B)_i = A_i + B_i$ satr — $P_1, \ldots, P_r, Q_1, \ldots, Q_s$ vektorlarning kombinatsiyasi. $A + B$ ning satrlar sistemasi $r + s$ ta vektor orqali chiziqli ifodalanadi, demak, uning rangi $r + s$ dan katta emas.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $B = \begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix}$: $r(A + B) = r(E) = 2 = 1 + 1$ — tenglik. $B = -A$: $r(0) = 0 &lt; 2$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\leqslant$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan. Yulduzcha — 243-bet pastidagi izohga havola (darsning keyingi jumlasi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243"><sup>*)</sup> Bu yerda $r(A)$ — $A$ matritsaning rangi,</summary>
+      <div class="sent-body">
+        <p>Kitobning 8-mashqqa bergan sahifa osti izohi. $r(A)$ belgilashi 6.1-teorema isbotida allaqachon ishlatilgan (va beshinchi bobda kiritilgan, <a data-lesson="7.27"></a>); izoh uni faqat eslatadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Izoh vergul bilan tugaydi (skanda belgi vergul kabi satrdan pastga tushadi va nuqtadan ikki marta baland), holbuki jumla tugallangan: nuqta bo‘lishi kerak — «Bu yerda $r(A)$ — $A$ matritsaning rangi.».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="9-mashq"><strong>9.</strong> $A$ va $B$ — satrlari soni bir xil bo‘lgan matritsalar va $C$ — $A$ ga $B$ matritsaning barcha ustunlarini yonma-yon yozish bilan hosil bo‘ladigan matritsa bo‘lsin. $r(C) \leqslant r(A) + r(B)$ ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Ustunlar bilan ishlaymiz (rang ustun rangiga teng). $C$ ning ustunlari — $A$ ning ustunlari va $B$ ning ustunlari. Ularning har biri $A$ ustunlari bazisi ($r(A)$ ta vektor) bilan $B$ ustunlari bazisining ($r(B)$ ta vektor) birlashmasi orqali ifodalanadi. Demak, $r(C) \le r(A) + r(B)$. Shu bilan birga $r(C) \ge \max(r(A), r(B))$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1\\ 0\end{bmatrix}$, $B = \begin{bmatrix}0\\ 1\end{bmatrix}$: $C = E$, $r(C) = 2 = 1 + 1$; $B = A$ bo‘lganda $r(C) = 1 &lt; 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="10-mashq"><strong>10.</strong> Agar $AB$ ko‘paytma aynimagan matritsa bo‘lsa, $A$ va $B$ matritsalar ham aynimagan ekanligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> ($n$-tartibli kvadrat $A$, $B$ uchun — aynish haqida faqat ular uchun gapiriladi). Ko‘paytmaning determinanti determinantlar ko‘paytmasiga teng (5-§, <a data-lesson="7.33"></a>): $0 \ne |AB| = |A| \cdot |B|$, shuning uchun $|A| \ne 0$ va $|B| \ne 0$ (maydonda nolning bo‘luvchilari yo‘q). Boshqa yo‘l — rang orqali: $n = r(AB) \le r(A) \le n$ (1-mashq).</p>
+        <div class="env warn" data-label="To‘g‘ri to‘rtburchakli matritsalar uchun noto‘g‘ri">
+          <p>$A = \begin{bmatrix}1 &amp; 0\end{bmatrix}$ ($1 \times 2$), $B = \begin{bmatrix}1\\ 0\end{bmatrix}$ ($2 \times 1$): $AB = (1)$ aynimagan, $A$ va $B$ esa hatto kvadrat ham emas; bunda $BA = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$ — aynigan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="11-mashq"><strong>11.</strong> $A$ — $n$-tartibli aynimagan kvadrat matritsa bo‘lsin. $n$-tartibli istalgan $B$ kvadrat matritsa uchun $AB$, $B$ va $BA$ matritsalarning rangi bir xil ekanligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 1-mashqqa ko‘ra $r(AB) \le r(B)$. Ikkinchi tomondan, $A$ teskarilanuvchi, $B = A^{-1}(AB)$ va yana 1-mashqqa ko‘ra $r(B) \le r(AB)$. Demak, $r(AB) = r(B)$. Xuddi shunday, $r(BA) \le r(B)$ va $B = (BA)A^{-1}$ dan $r(BA) = r(B)$ kelib chiqadi.</p>
+        <p><b>Ma’nosi.</b> Teskarilanuvchi matritsaga ko‘paytirish — elementar almashtirishlar zanjiri (2.8-teorema, <a data-lesson="7.30"></a>): chapdan — satrlarning, o‘ngdan — ustunlarning; ular rangni o‘zgartirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="12-mashq"><strong>12.</strong> $A$, $B$ — ranglari mos ravishda $r$ va $s$ bo‘lgan $n \times n$-matritsalar bo‘lsin. $r(AB) \leqslant r + s - n$ ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu ko‘rinishda tasdiq noto‘g‘ri. Kontrmisol: $n = 2$, $A = B = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $r = s = 1$, $AB = A$, $r(AB) = 1$, lekin $r + s - n = 0$; $1 \le 0$ tengsizlik yolg‘on. Teskari tengsizlik (<b>Silvestr tengsizligi</b>) to‘g‘ri: $r(AB) \geqslant r + s - n$. Kitobda belgi teskari qo‘yilgan.</p>
+        </div>
+        <p><strong>Yechim (tuzatilgan tasdiqniki).</strong> $N(M)$ — bir jinsli $M\mathscr{X} = 0$ tenglama yechimlarining to‘plami bo‘lsin, $\mathscr{X} \in F^{n \times 1}$; YFS haqidagi teoremaga ko‘ra (5-bob, <a data-lesson="7.28"></a>) unda $n - r(M)$ ta vektordan iborat bazis bor. E’tibor beramiz: $\mathscr{X} \in N(AB) \iff B\mathscr{X} \in N(A)$ va $N(B) \subset N(AB)$. $B\mathscr{X} = 0$ tenglamaning $C_1, \ldots, C_p$ YFSini ($p = n - s$) olamiz va uni $N(AB)$ to‘plamning $C_1, \ldots, C_p, D_1, \ldots, D_q$ bazisigacha to‘ldiramiz ($p + q = n - r(AB)$). $BD_1, \ldots, BD_q$ vektorlar $N(A)$ da yotadi va chiziqli erkli: agar $\sum \lambda_jBD_j = \mathbf{0}$ bo‘lsa, $\sum \lambda_jD_j \in N(B)$, ya’ni $\sum \lambda_jD_j = \sum \mu_iC_i$, va bazisning erkliligiga ko‘ra barcha $\lambda_j = 0$. $N(A)$ da erkli vektorlar $n - r$ tadan ko‘p emas, shuning uchun $q \le n - r$. Shunday qilib, $n - r(AB) = p + q \le (n - s) + (n - r)$, bundan $r(AB) \ge r + s - n$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$, $B = A$: $r = s = 1$, $AB = 0$, $0 \ge 0$ — tenglik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="243" data-role="13-mashq"><strong>13.</strong> $\begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$ matritsa shunda va faqat shundagina teskarilanuvchi bo‘lishini, qachonki $ad - bc \ne 0$ bo‘lsa, isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $ad - bc$ — bu matritsaning determinanti. ($\Leftarrow$) 6.2-teorema. ($\Rightarrow$) Agar $AA^{-1} = E$ bo‘lsa, $|A| \cdot |A^{-1}| = |E| = 1$ va $|A| \ne 0$. (Ikkala tomoni ham — 5.10-teoremaning xususiy holi.)</p>
+        <p><b>Misol.</b> $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 6\end{bmatrix}$: $6 - 6 = 0$ — teskarilanuvchi emas (ikkinchi satr — uch karra olingan birinchi satr); $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 5\end{bmatrix}$: $5 - 6 = -1$ — teskarilanuvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="14-mashq"><strong>14.</strong> Agar $A = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$ matritsa teskarilanuvchi bo‘lsa, $A^{-1} = (ad - bc)^{-1} \cdot \begin{bmatrix}d &amp; -b\\ -c &amp; a\end{bmatrix}$ ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 13-mashqqa ko‘ra $|A| = ad - bc \ne 0$. To‘ldiruvchilar: $A_{11} = d$, $A_{12} = -c$, $A_{21} = -b$, $A_{22} = a$, shuning uchun $A^* = \begin{bmatrix}A_{11} &amp; A_{21}\\ A_{12} &amp; A_{22}\end{bmatrix} = \begin{bmatrix}d &amp; -b\\ -c &amp; a\end{bmatrix}$ va 6.2-teoremaga ko‘ra $A^{-1} = |A|^{-1}A^*$. Bevosita tekshirish: $\begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}\begin{bmatrix}d &amp; -b\\ -c &amp; a\end{bmatrix} = \begin{bmatrix}ad - bc &amp; 0\\ 0 &amp; ad - bc\end{bmatrix}$.</p>
+        <p><b>Misol.</b> $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 5\end{bmatrix}^{-1} = (-1)^{-1}\begin{bmatrix}5 &amp; -2\\ -3 &amp; 1\end{bmatrix} = \begin{bmatrix}-5 &amp; 2\\ 3 &amp; -1\end{bmatrix}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$A^{-1}$ dan keyingi $=$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan. «$bc$» dagi $c$ harfi dog‘ bilan bosilgan, lekin bir qiymatli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="15-mashq"><strong>15.</strong> Bosh diagonalida nolmas elementlar turgan har bir ($\mathscr{F}$ maydon ustidagi) uchburchakli $A$ matritsa teskarilanuvchi va $A^{-1}$ matritsa uchburchakli ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Uchburchakli matritsaning determinanti bosh diagonal elementlarining ko‘paytmasiga teng (5-§ ning 5-mashqi, <a data-lesson="7.33"></a>), shuning uchun $|A| = \alpha_{11} \cdots \alpha_{nn} \ne 0$ va $A$ teskarilanuvchi (6.2-teorema). $A$ pastki uchburchakli bo‘lsin. $A^{-1}$ ning $k$-ustuni — $A\mathscr{X} = E^k$ sistemaning yechimi ($E^k$ — $E$ ning $k$-ustuni). Birinchi tenglama: $k &gt; 1$ bo‘lganda $\alpha_{11}x_1 = 0$, demak, $x_1 = 0$; ikkinchisi: $\alpha_{21}x_1 + \alpha_{22}x_2 = 0$, demak, $x_2 = 0$; … va hokazo, $x_{k-1} = 0$ gacha. Shunday qilib, $A^{-1}$ ning diagonalidan yuqorida nollar turadi — u ham pastki uchburchakli (yuqori uchburchakli matritsa uchun — transponirlash orqali). $A^{-1}$ ning diagonalida $\alpha_{ii}^{-1}$ lar turadi.</p>
+        <p><b>Misol.</b> $\begin{bmatrix}2 &amp; 0 &amp; 0\\ 1 &amp; 3 &amp; 0\\ 4 &amp; 5 &amp; 6\end{bmatrix}^{-1} = \begin{bmatrix}\frac12 &amp; 0 &amp; 0\\ -\frac16 &amp; \frac13 &amp; 0\\ -\frac{7}{36} &amp; -\frac{5}{18} &amp; \frac16\end{bmatrix}$ (hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="16-mashq"><strong>16.</strong> $A$, $B$ — $\mathscr{F}$ maydon ustidagi aynimagan $n \times n$-matritsalar bo‘lsin. $AB = BA$, $AB^{-1} = B^{-1}A$, $A^{-1}B = BA^{-1}$, $A^{-1}B^{-1} = B^{-1}A^{-1}$ tengliklar o‘zaro teng kuchli ekanligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> (1) $\Rightarrow$ (2): $AB = BA$ ni chapdan va o‘ngdan $B^{-1}$ ga ko‘paytiramiz: $B^{-1}(AB)B^{-1} = B^{-1}(BA)B^{-1}$, ya’ni $B^{-1}A = AB^{-1}$. (2) $\Rightarrow$ (1): $AB^{-1} = B^{-1}A$ ni chapdan va o‘ngdan $B$ ga ko‘paytiramiz: $BA = AB$. (1) $\Leftrightarrow$ (3) — xuddi shu, $B^{-1}$ o‘rniga $A^{-1}$ bilan. (1) $\Leftrightarrow$ (4): $(AB)^{-1} = B^{-1}A^{-1}$ va $(BA)^{-1} = A^{-1}B^{-1}$ (<a data-lesson="7.30"></a>); teskari matritsalar shunda va faqat shundagina teng bo‘ladi, qachonki matritsalarning o‘zlari teng bo‘lsa.</p>
+        <p><b>Ma’nosi.</b> $A$ va $B$ o‘rin almashinuvchi $\iff$ ularning teskarilari (va aralash juftlar) o‘rin almashinuvchi. Misol: $A = \begin{bmatrix}2 &amp; 0\\ 0 &amp; 3\end{bmatrix}$, $B = \begin{bmatrix}5 &amp; 0\\ 0 &amp; 7\end{bmatrix}$ — to‘rtala tenglik ham to‘g‘ri; $B = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ uchun to‘rtalasi ham noto‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Oxirgi tenglikdagi $=$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="17-mashq"><strong>17.</strong> $A$ — $\mathscr{F}$ maydon ustidagi $m \times n$-matritsa bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Gap to‘g‘ri to‘rtburchakli matritsaning bir tomonlama teskarilari haqida: chap ($\mathscr{X}A = E$) va o‘ng ($A\mathscr{Y} = E$). ML’da psevdoteskari matritsalar shunday tuzilgan: $r(A) = n$ bo‘lganda chap teskari — $(A^{\mathsf T}A)^{-1}A^{\mathsf T}$ (eng kichik kvadratlar usuli).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="17-mashq (a)">(a) $\mathscr{X}A = E$ bo‘ladigan $n \times m$-matritsa $\mathscr{X}$ (bu yerda $E$ — birlik $n \times n$-matritsa) shunda va faqat shundagina mavjud bo‘ladi, qachonki $A$ ning rangi $n$ ga teng bo‘lsa;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ($\Rightarrow$) $n = r(E) = r(\mathscr{X}A) \le r(A) \le n$ (1-mashq; $A$ da atigi $n$ ta ustun bor). ($\Leftarrow$) $r(A) = n$ bo‘lsin. U holda $A$ da raqamlari $i_1 &lt; \ldots &lt; i_n$ bo‘lgan $n$ ta chiziqli erkli satr bor; ulardan tuzilgan $n \times n$-matritsa $C$ aynimagan (5.10-teorema). $\mathscr{X}$ deb $i_1, \ldots, i_n$ raqamli ustunlarida $C^{-1}$ ning ustunlari turgan, qolgan ustunlari esa nol bo‘lgan $n \times m$ matritsani olamiz. U holda $\mathscr{X}A = C^{-1}C = E$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1\\ 2\end{bmatrix}$ ($m = 2$, $n = 1$, rang 1): $\mathscr{X} = (1, 0)$ $\mathscr{X}A = (1)$ ni beradi; $(\frac15, \frac25)$ ham mos keladi — chap teskari matritsa yagona emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="17-mashq (b)">(b) $A\mathscr{Y} = E$ bo‘ladigan $n \times m$-matritsa (bu yerda $E$ — birlik $m \times m$-matritsa) shunda va faqat shundagina mavjud bo‘ladi, qachonki $A$ ning rangi $m$ ga teng bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Transponirlaymiz: $A\mathscr{Y} = E_m \iff {}^t\mathscr{Y}\,{}^tA = E_m$, va $r({}^tA) = r(A)$. $n \times m$-matritsa ${}^tA$ uchun (a) bandga ko‘ra bu mumkin $\iff r({}^tA) = m$. Bevosita ham mumkin: $\mathscr{Y}^j$ ustun — $A\mathscr{Y}^j = E^j$ sistemaning yechimi; bunday sistemalarning barchasi birgalikda $\iff$ $A$ ning ustunlari butun $F^m$ ni hosil qiladi $\iff r(A) = m$.</p>
+        <p><b>Misol.</b> $A = (1, 2)$: $\mathscr{Y} = \begin{bmatrix}1\\ 0\end{bmatrix}$ — o‘ng teskari. $A = (0, 0)$ ning (rangi $0 \ne 1$) o‘ng teskarisi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="18-mashq"><strong>18.</strong> $A$ — bosh diagonalidagi barcha elementlari birga teng bo‘lgan ($\mathscr{F}$ maydon ustidagi) uchburchakli $n \times n$-matritsa bo‘lsin. $B = A - E$ bo‘lsin, bu yerda $E$ — birlik $n \times n$-matritsa. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>$B$ — diagonalida nollar turgan uchburchakli matritsa («qat’iy uchburchakli»). Aniqlik uchun $A$ pastki uchburchakli: $i \le j$ bo‘lganda $\beta_{ij} = 0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$B = A - E$» dagi $=$ belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="18-mashq (a)">(a) $B^{n+1} = 0$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $k$ bo‘yicha induksiya: $i - j &lt; k$ bo‘lganda $B^k$ ning $(i, j)$ elementi nolga teng. $k = 1$ bo‘lganda bu — qat’iy uchburchaklilik. Qadam: $(B^{k+1})_{ij} = \sum_t (B^k)_{it}\beta_{tj}$; nolmas qo‘shiluvchi uchun $i - t \ge k$ va $t - j \ge 1$, ya’ni $i - j \ge k + 1$ kerak. $i - j \le n - 1$ bo‘lgani uchun $B^n = 0$ ning o‘ziyoq o‘rinli, $B^{n+1} = B^n B = 0$ esa undan ham ravshan.</p>
+        <p><b>Misol</b> ($n = 3$). $B = \begin{bmatrix}0 &amp; 0 &amp; 0\\ 2 &amp; 0 &amp; 0\\ 3 &amp; 4 &amp; 0\end{bmatrix}$: $B^2 = \begin{bmatrix}0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0\\ 8 &amp; 0 &amp; 0\end{bmatrix}$, $B^3 = 0$. Kitob haqiqatda to‘g‘ri bo‘lganidan biroz kamroq narsani tasdiqlaydi: $B^n = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="18-mashq (b)">(b) $A$ matritsa teskarilanuvchi va $A^{-1} = (E + B)^{-1} = E - B + B^2 - \ldots + (-1)^n B^n$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A = E + B$. Ko‘paytiramiz: $(E + B)(E - B + B^2 - \ldots + (-1)^nB^n)$ — qo‘shiluvchilar «teleskop» kabi qisqaradi va (a) ga ko‘ra $E + (-1)^nB^{n+1} = E$ qoladi. Boshqa tartibdagi ko‘paytma ham shuni beradi ($E$ va $B$ o‘rin almashinuvchi). Demak, $A$ teskarilanuvchi va teskarisi — shu yig‘indi. (Teskarilanuvchilik $|A| = 1$ dan ham kelib chiqadi.)</p>
+        <p><b>Misol.</b> (a) dagi $B$ uchun: $A^{-1} = E - B + B^2 = \begin{bmatrix}1 &amp; 0 &amp; 0\\ -2 &amp; 1 &amp; 0\\ 5 &amp; -4 &amp; 1\end{bmatrix}$ — <code>inv(A)</code> bilan mos tushadi (hisoblab tekshirilgan). Bu — $\frac{1}{1 + x} = 1 - x + x^2 - \ldots$ qatorining chekli o‘xshashi; ML’da kichik $B$ uchun $(E + B)^{-1}$ shunday yoyiladi (Neyman qatori).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Yig‘indidagi ko‘p nuqta kitobda satr ko‘chirilgan joyda takrorlangan («$B^2 - \ldots$ / $\ldots + (-1)^n B^n$»); iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="18-mashq (c)">(c) $(E - B)^{-1} = E + B + B^2 + \ldots + B^n$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $(E - B)(E + B + \ldots + B^n) = E - B^{n+1} = E$, boshqa tartibda ham xuddi shunday. ($E - B$ ham — diagonalida birlar turgan uchburchakli matritsa.)</p>
+        <p><b>Misol.</b> O‘sha $B$ uchun: $(E - B)^{-1} = E + B + B^2 = \begin{bmatrix}1 &amp; 0 &amp; 0\\ 2 &amp; 1 &amp; 0\\ 11 &amp; 4 &amp; 1\end{bmatrix}$ (hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="19-mashq"><strong>19.</strong> $A$ — bosh diagonalida nolmas elementlar turgan (maydon ustidagi) uchburchakli matritsa bo‘lsin. $A$ matritsa teskarilanuvchi ekanligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|A| = \alpha_{11} \cdots \alpha_{nn} \ne 0$ (maydonning nolmas elementlari ko‘paytmasi) va 6.2-teoremaga ko‘ra $A$ teskarilanuvchi. Bu — 15-mashqning birinchi yarmi; determinantlarsiz ham mumkin — $A\mathscr{X} = b$ sistema yuqoridan pastga o‘rniga qo‘yish bilan bir qiymatli yechiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="20-mashq"><strong>20.</strong> Teskari matritsaning barcha elementlari butun bo‘lishi uchun butun elementli kvadrat matritsa qanoatlantirishi kerak bo‘lgan shartlarni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $|A| = \pm 1$. ($\Rightarrow$) $|A| \cdot |A^{-1}| = |E| = 1$ va ikkala determinant ham butun son (butun sonli matritsaning determinanti butun); ikki butun sonning ko‘paytmasi faqat $\pm 1$ uchun $1$ ga teng. ($\Leftarrow$) Butun sonli matritsaning algebraik to‘ldiruvchilari butun, shuning uchun $A^{-1} = |A|^{-1}A^* = \pm A^*$ butun sonli.</p>
+        <p><b>Misol.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$, $|A| = 1$, $A^{-1} = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$; $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 1\end{bmatrix}$, $|A| = 2$, $A^{-1}$ da $\frac12$ bor. Bunday matritsalar ($|A| = \pm 1$) unimodulyar deb ataladi; ular butun sonli panjarani o‘ziga o‘tkazadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq"><strong>21.</strong> $A$ — kvadrat $n \times n$-matritsa va $A^*$ — $A$ ga biriktirilgan matritsa bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Biriktirilgan matritsaning oltita xossasi. Quyida hamma joyda asosiy ayniyat — $AA^* = A^*A = |A|E$ (<a href="#s18">№&nbsp;18</a>, <a href="#s19">19</a>). $n \ge 2$ deb hisoblaymiz: $n = 1$ uchun yagona elementning to‘ldiruvchisi — bo‘sh matritsaning determinanti, u kelishuvga ko‘ra $1$, va istalgan $A$ da $A^* = (1)$ (bu holda (c) band $A = (0)$ bo‘lganda buziladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (a)">(a) agar $A$ aynigan matritsa bo‘lsa, $AA^*$ matritsa nol matritsadir;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AA^* = |A|E = 0 \cdot E = 0$. Misol: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $A^* = \begin{bmatrix}4 &amp; -2\\ -2 &amp; 1\end{bmatrix}$, $AA^* = \begin{bmatrix}0 &amp; 0\\ 0 &amp; 0\end{bmatrix}$. $A^*$ ning ustunlari — bir jinsli $A\mathscr{X} = 0$ sistemaning yechimlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (b)">(b) $A^* = |A|A^{-1}$, agar $A$ teskarilanuvchi matritsa bo‘lsa;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Teskarilanuvchi $\Rightarrow |A| \ne 0$ va 6.2-teoremaga ko‘ra $A^{-1} = |A|^{-1}A^*$; $|A|$ ga ko‘paytiramiz. Misol: <a href="#s16">№&nbsp;16</a> dagi davomiy misol matritsasi uchun $|A| = 3$, $A^* = 3A^{-1}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (c)">(c) $A^*$ shunda va faqat shundagina aynigan matritsa bo‘ladi, qachonki $A$ matritsa aynigan bo‘lsa;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $A$ aynimagan bo‘lsa, (b) ga ko‘ra $A^* = |A|A^{-1}$ — nolmas skalyarning teskarilanuvchi matritsaga ko‘paytmasi, ya’ni aynimagan. Agar $A$ aynigan bo‘lsa, $AA^* = 0$. $A^*$ aynimagan deb faraz qilaylik; u holda $A = (AA^*)(A^*)^{-1} = 0$, lekin $n \ge 2$ bo‘lganda nol matritsaning barcha $n - 1$-tartibli minorlari nol va $A^* = 0$ — ziddiyat. Demak, $A^*$ aynigan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (d)">(d) $|A^*| = |A|^{n-1}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AA^* = |A|E$ dan: $|A| \cdot |A^*| = \bigl||A|E\bigr| = |A|^n$ (skalyar $n$ ta satrning har biridan tashqariga chiqariladi). Agar $|A| \ne 0$ bo‘lsa, $|A|$ ga bo‘lamiz. Agar $|A| = 0$ bo‘lsa, (c) ga ko‘ra $|A^*| = 0 = |A|^{n-1}$ ($n \ge 2$ bo‘lganda). Misol: davomiy misol matritsasi, $|A^*| = 3^2 = 9$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (e)">(e) agar $A$ matritsa simmetrik yoki qiyshiq simmetrik bo‘lsa, $A^*$ ham simmetrik yoki qiyshiq simmetrikdir;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ${}^tA$ ning $(i, k)$ elementi minori $A$ ning $(k, i)$ elementi minoriga teng (transponirlangan qism matritsaning determinanti o‘sha), shuning uchun $({}^tA)^* = {}^t(A^*)$. Bundan tashqari, $(\lambda A)^* = \lambda^{n-1}A^*$ (har bir to‘ldiruvchi — $n - 1$-tartibli determinant). <em>Simmetrik</em> $A = {}^tA$: ${}^t(A^*) = ({}^tA)^* = A^*$ — simmetrik. <em>Qiyshiq simmetrik</em> ${}^tA = -A$: ${}^t(A^*) = (-A)^* = (-1)^{n-1}A^*$ — juft $n$ da $A^*$ qiyshiq simmetrik, toq bo‘lganda — simmetrik.</p>
+        <p><b>Misollar</b> (hisoblab tekshirilgan). $n = 2$: $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}^* = \begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ — qiyshiq simmetrik. $n = 3$: $\begin{bmatrix}0 &amp; 1 &amp; 2\\ -1 &amp; 0 &amp; 3\\ -2 &amp; -3 &amp; 0\end{bmatrix}^* = \begin{bmatrix}9 &amp; -6 &amp; 3\\ -6 &amp; 4 &amp; -2\\ 3 &amp; -2 &amp; 1\end{bmatrix}$ — simmetrik.</p>
+        <div class="env note" data-label="Nozik jihat">
+          <p>«Simmetrik yoki qiyshiq simmetrik» ifodasini «xuddi shu turdagi» deb o‘qib bo‘lmaydi: toq tartibli qiyshiq simmetrik matritsaning biriktirilgan matritsasi — simmetrik (yuqoridagi misol).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="21-mashq (f)">(f) agar $A$ uchburchakli matritsa bo‘lsa, $A^*$ ham uchburchaklidir.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A$ pastki uchburchakli bo‘lsin. $i &lt; k$ bo‘lganda $(A^*)_{ik} = A_{ki} = 0$ ekanligini ko‘rsatish kerak. $A$ dan $k$-satr va $i$-ustunni o‘chiramiz ($i &lt; k$). Hosil bo‘lgan $(n - 1) \times (n - 1)$-matritsa yana pastki uchburchakli, uning diagonalidagi $t = i, \ldots, k - 1$ o‘rinlarda esa $\alpha_{t,\,t+1}$ elementlar turadi — ular $A$ ning diagonalidan yuqorida, ya’ni nollar. Uchburchakli matritsaning determinanti — diagonal elementlarining ko‘paytmasi, u nolga teng. Demak, $A^*$ pastki uchburchakli (va $A$ bilan bir xil turdagi). Aynimagan $A$ uchun bu (b) dan va 15-mashqdan ham ko‘rinadi.</p>
+        <p><b>Misol.</b> Aynigan $A = \begin{bmatrix}1 &amp; 0 &amp; 0\\ 2 &amp; 0 &amp; 0\\ 3 &amp; 4 &amp; 5\end{bmatrix}$: $A^* = \begin{bmatrix}0 &amp; 0 &amp; 0\\ -10 &amp; 5 &amp; 0\\ 8 &amp; -4 &amp; 0\end{bmatrix}$ — pastki uchburchakli (hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="22-mashq"><strong>22.</strong> $A^*$ — $n \times n$-matritsa $A$ ga biriktirilgan matritsa bo‘lsin, Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Biriktirilgan matritsaning rangi $A$ ning rangi bilan aniqlanadi: $n$, $1$ yoki $0$ ($n \ge 2$ bo‘lganda).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda (ruscha matnda) $A$ dan keyin vergul bosilgan, holbuki keyingi so‘z («Dokajite» — «Isbotlang») yangi jumlani boshlaydi: nuqta bo‘lishi kerak — «…$n \times n$-matritsa $A$ ga biriktirilgan matritsa bo‘lsin. Quyidagilarni isbotlang:».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="22-mashq (a)">(a) agar rang $A &lt; n - 1$ bo‘lsa, $A^*$ nol matritsadir;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 6.1-teoremaga ko‘ra $k &gt; r(A)$ tartibli barcha minorlar nolga teng; $n - 1 &gt; r(A)$, shuning uchun barcha $n - 1$-tartibli minorlar, ular bilan birga barcha to‘ldiruvchilar ham nolga teng: $A^* = 0$. Misol: $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 3 &amp; 6 &amp; 9\end{bmatrix}$ (rangi $1 &lt; 2$) — $A^* = 0$ (hisoblab tekshirilgan).</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Skanda «$n - 1$» dagi tire bilan bir orasida tire uchiga tegib turgan ingichka qiya chiziqcha («$n -.1$») ko‘rinadi — bu belgi emas, bosma izi: shu betdagi haqiqiy nuqtalar dumaloq va yirikroq. Iqtibosda u yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="22-mashq (b)">(b) agar $A$ ning rangi $n - 1$ bo‘lsa, $A^*$ ning rangi $1$ ga teng;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 6.1-teoremaga ko‘ra $n - 1$-tartibli nolmas minor bor, demak, $A^* \ne 0$ va $r(A^*) \ge 1$. Ikkinchi tomondan, $|A| = 0$ (rang $n$ dan kichik), $AA^* = 0$: $A^*$ ning barcha ustunlari — bir jinsli $A\mathscr{X} = 0$ sistemaning yechimlari, uning yechimlar fazosi esa $n - (n - 1) = 1$ ta vektordan iborat bazisga ega (YFS, <a data-lesson="7.28"></a>). Barcha ustunlar bitta vektorga proporsional: $r(A^*) \le 1$. Shunday qilib, $r(A^*) = 1$.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\\ 7 &amp; 8 &amp; 9\end{bmatrix}$ (rangi 2): $A^* = \begin{bmatrix}-3 &amp; 6 &amp; -3\\ 6 &amp; -12 &amp; 6\\ -3 &amp; 6 &amp; -3\end{bmatrix}$ — barcha ustunlar $(1; -2; 1)$ ga karrali, rang $1$ (hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="22-mashq (c)">(c) agar $A$ ning rangi $n$ bo‘lsa, $A^*$ ning rangi $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Rang $n$ $\Rightarrow |A| \ne 0$ (5.10-teorema) $\Rightarrow |A^*| = |A|^{n-1} \ne 0$ (21-mashq (d)) $\Rightarrow r(A^*) = n$. Misol: davomiy misol matritsasi, $|A^*| = 9$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="244" data-role="23-mashq"><strong>23.</strong> $A$ — $\mathscr{F}$ maydon ustidagi uchburchakli $n \times n$-matritsa bo‘lsin. $A$ matritsa shunda va faqat shundagina teskarilanuvchi bo‘lishini, qachonki $A$ matritsaning bosh diagonalida joylashgan barcha elementlari noldan farqli bo‘lsa, isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Kitobning ruscha matnidagi «ot nulya» («noldan») so‘zlarida «t» harfi ustki chizig‘ining chap uchi (kertigi bilan) bosilmay qolgan va harf ruscha «g» harfiga o‘xshab qolgan: «og nulya». Lekin bu «t»: tik chizig‘i «otlichni» («farqli») so‘zidagi «t» niki bilan bir xil joyda turadi (oldingi «o» dan bir xil masofada) va ustki chiziq tik chiziqdan chaproqqa chiqadi, xuddi shu satrdagi «togda» so‘zining «g» harfida esa tik chiziq chap chetga taqalgan. Iqtibosda — to‘g‘ri o‘qilishi bo‘yicha: «noldan».</p>
+        </div>
+        <p><strong>Yechim.</strong> $|A| = \alpha_{11} \cdots \alpha_{nn}$. Maydonda ko‘paytma nolga teng $\iff$ ko‘paytuvchilardan biri nol. Demak, $|A| \ne 0 \iff$ barcha $\alpha_{ii} \ne 0$, va $|A| \ne 0 \iff A$ teskarilanuvchi (6.2- va 5.10-teoremalar). 15- va 19-mashqlar — bu tasdiqning yarmi.</p>
+        <p><b>Misol.</b> $\begin{bmatrix}1 &amp; 5\\ 0 &amp; 0\end{bmatrix}$ — diagonalda nol bor, $|A| = 0$, teskarilanuvchi emas; $\begin{bmatrix}1 &amp; 5\\ 0 &amp; 2\end{bmatrix}$ teskarilanuvchi, $A^{-1} = \begin{bmatrix}1 &amp; -\frac52\\ 0 &amp; \frac12\end{bmatrix}$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Transponirlashni unutish">
+    <p>$A^*$ da $(i, k)$ o‘rinda $A_{ik}$ emas, $A_{ki}$ turadi. To‘ldiruvchilarning transponirlanmagan matritsasi $AA^* = |A|E$ ni bermaydi (kontrmisol — <a href="#s17">№&nbsp;17</a> da).</p>
+  </div>
+  <div class="env warn" data-label="To‘ldiruvchining ishorasi">
+    <p>$A_{ik} = (-1)^{i+k}M_{ik}$: $i + k$ toq bo‘lganda minor va to‘ldiruvchi ishorasi bilan farq qiladi. $2 \times 2$ uchun: $A^* = \begin{bmatrix}d &amp; -b\\ -c &amp; a\end{bmatrix}$, $\begin{bmatrix}d &amp; b\\ c &amp; a\end{bmatrix}$ emas.</p>
+  </div>
+  <div class="env warn" data-label="«$|A| = 0$ — demak, yechimlar yo‘q»">
+    <p>Yo‘q: $|A| = 0$ bo‘lganda Kramer qoidasi qo‘llanmaydi, yechimlar esa cheksiz ko‘p ($x + y = 2$, $2x + 2y = 4$) yoki bitta ham bo‘lmasligi ($x + y = 2$, $2x + 2y = 5$) mumkin. Buni Gauss usuli bilan yoki Kroneker — Kapelli teoremasi bo‘yicha aniqlash kerak.</p>
+  </div>
+  <div class="env warn" data-label="Boshqa ustun">
+    <p>$A(k)$ da ozod hadlar ustuni bilan satr emas, $k$-<em>ustun</em> almashtiriladi, va aynan $k$-ustun — $x_k$ uchun.</p>
+  </div>
+  <div class="env warn" data-label="Bitta minor bo‘yicha rang">
+    <p>Bitta nol $k$-tartibli minor $r(A) &lt; k$ ni isbotlamaydi — <em>barchasi</em> kerak. Aksincha, bitta nolmas $k$-tartibli minor $r(A) \ge k$ ni isbotlaydi.</p>
+  </div>
+  <div class="env warn" data-label="Katta sistemalar uchun Kramer qoidasi">
+    <p>$n \gg 3$ uchun Kramer formulalari samarasiz va son jihatdan noturg‘un; amalda — Gauss usuli (<a data-lesson="7.28"></a>), <code>numpy.linalg.solve</code>.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning bu paragrafdagi bosma xatolari va noaniqliklari">
+    <p>$AA^*$ matritsa determinant chiziqlari orasida bosilgan (<a href="#s18">№&nbsp;18</a>); «$A\ {}^1b$» da minus bosilmay qolgan (<a href="#s28">№&nbsp;28</a>); 12-mashqda tengsizlik belgisi teskari qo‘yilgan — to‘g‘risi $r(AB) \ge r + s - n$; 22-mashq shartida va 8-mashqqa berilgan izoh oxirida nuqta o‘rniga vergul. 23-mashqning ruscha matnida to‘liq bosilmagan «t» («og nulya») iqtibosda tiklangan.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>6.1-teorema:</strong> nolmas matritsaning rangi uning nolmas minorining eng katta tartibiga teng: $r(A)$-tartibli nolmas minor bor, undan katta tartibli barcha minorlar esa nolga teng.</li>
+      <li><strong>Biriktirilgan matritsa</strong> $A^*$: $(i, k)$ o‘rinda — $A_{ki}$ to‘ldiruvchi. 5.3- va 5.4-teoremalarga ko‘ra $AA^* = A^*A = |A|E$.</li>
+      <li><strong>6.2-teorema:</strong> $|A| \ne 0$ bo‘lganda matritsa teskarilanuvchi va $A^{-1} = |A|^{-1}A^*$; 5.10-teorema bilan birga: $A$ teskarilanuvchi $\iff |A| \ne 0$.</li>
+      <li><strong>Kramer qoidasi (6.3- va 6.4-teoremalar):</strong> $|A| \ne 0$ bo‘lgan kvadrat $A\mathscr{X} = b$ sistema yagona $x_k = |A(k)|/|A|$ yechimga ega, bu yerda $A(k)$ — $k$-ustuni ozod hadlar ustuni bilan almashtirilgan $A$.</li>
+      <li><strong>6.5-teorema va 6.6-natija:</strong> $n$ noma’lumli $n$ ta tenglamaning bir jinsli sistemasi nolmas yechimlarga ega $\iff |A| = 0$.</li>
+      <li><strong>Mashqlar:</strong> $r(AB) \le \min(r(A), r(B))$, $r(A + B) \le r(A) + r(B)$, Silvestr tengsizligi $r(AB) \ge r(A) + r(B) - n$ (kitobda belgi teskari qo‘yilgan), $2 \times 2$ va uchburchakli matritsalarning teskarisi, butun sonli teskari matritsa $\iff |A| = \pm 1$, $A^*$ ning xossalari: $|A^*| = |A|^{n-1}$, $r(A^*) \in \{n, 1, 0\}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "6.1-teoremaga ko‘ra $\\begin{bmatrix}1 & 2 & 3\\\\ 2 & 4 & 6\\\\ 1 & 0 & 1\\end{bmatrix}$ matritsaning rangi nimaga teng?", "options": ["$1$", "$2$", "$3$", "$0$"], "answer": 1, "explain": "Yagona uchinchi tartibli minor $|A| = 0$, 1- va 3-satrlar hamda 1- va 2-ustunlardagi minor esa $-2 \\ne 0$."},
+      {"q": "$A^*$ biriktirilgan matritsada $(1, 2)$ o‘rinda nima turadi?", "options": ["$A_{12}$", "$A_{21}$", "$M_{12}$", "$\\alpha_{21}$"], "answer": 1, "explain": "$A^*$ — to‘ldiruvchilarning transponirlangan matritsasi: $(i, k)$ o‘rinda $A_{ki}$ turadi."},
+      {"q": "$\\begin{bmatrix}a & b\\\\ c & d\\end{bmatrix}$ ga biriktirilgan matritsa:", "options": ["$\\begin{bmatrix}d & -c\\\\ -b & a\\end{bmatrix}$", "$\\begin{bmatrix}d & -b\\\\ -c & a\\end{bmatrix}$", "$\\begin{bmatrix}a & -b\\\\ -c & d\\end{bmatrix}$", "$\\begin{bmatrix}d & b\\\\ c & a\\end{bmatrix}$"], "answer": 1, "explain": "$A_{11} = d$, $A_{12} = -c$, $A_{21} = -b$, $A_{22} = a$; transponirlaymiz — yon diagonal elementlari ishorasini o‘zgartiradi, bosh diagonal elementlari o‘rin almashadi."},
+      {"q": "$AA^*$ nimaga teng?", "options": ["$E$", "$|A|E$", "$|A|^{n-1}E$", "$A^{-1}$"], "answer": 1, "explain": "5.3- va 5.4-teoremalarga ko‘ra: diagonalda — $|A|$ ning yoyilmasi, diagonaldan tashqarida — begona to‘ldiruvchilar bilan nolga teng yig‘indilar."},
+      {"q": "$\\begin{bmatrix}2 & 1\\\\ 5 & 3\\end{bmatrix}$ ga teskari matritsa:", "options": ["$\\begin{bmatrix}3 & -1\\\\ -5 & 2\\end{bmatrix}$", "$\\begin{bmatrix}3 & 1\\\\ 5 & 2\\end{bmatrix}$", "$\\begin{bmatrix}-3 & 1\\\\ 5 & -2\\end{bmatrix}$", "mavjud emas"], "answer": 0, "explain": "$|A| = 6 - 5 = 1$, $A^{-1} = A^* = \\begin{bmatrix}3 & -1\\\\ -5 & 2\\end{bmatrix}$."},
+      {"q": "$2x_1 + x_2 = 5$, $x_1 - x_2 = 1$ sistema. $|A(1)|$ va $x_1$ nimaga teng?", "options": ["$|A(1)| = -6$, $x_1 = 2$", "$|A(1)| = -3$, $x_1 = 1$", "$|A(1)| = 6$, $x_1 = -2$", "$|A(1)| = 3$, $x_1 = 1$"], "answer": 0, "explain": "$A(1) = \\begin{bmatrix}5 & 1\\\\ 1 & -1\\end{bmatrix}$, $|A(1)| = -6$; $|A| = -3$; $x_1 = 2$."},
+      {"q": "Kvadrat sistemada $|A| = 0$. Nima deyish mumkin?", "options": ["yechimlar yo‘q", "yechim yagona", "yechimlar yo‘q yoki ular cheksiz ko‘p (cheksiz maydon ustida)", "yechim nol"], "answer": 2, "explain": "Kramer qoidasi qo‘llanmaydi; masalan, $x + y = 2$, $2x + 2y = 4$ — yechimlar cheksiz ko‘p, o‘ng tomoni $5$ bo‘lganda esa — bitta ham yo‘q."},
+      {"q": "$a$ ning qanday qiymatida bir jinsli $x + ay = 0$, $2x + 4y = 0$ sistema nolmas yechimlarga ega?", "options": ["$a = 1$", "$a = 2$", "$a = 4$", "hech qanday qiymatida"], "answer": 1, "explain": "6.5-teorema: $\\begin{vmatrix}1 & a\\\\ 2 & 4\\end{vmatrix} = 4 - 2a = 0$, $a = 2$."},
+      {"q": "$3 \\times 3$-matritsa $A$ ning rangi $2$ ga teng. $A^*$ ning rangi nimaga teng?", "options": ["$0$", "$1$", "$2$", "$3$"], "answer": 1, "explain": "22-mashq (b): $2$-tartibli nolmas minor bor, $A^*$ ning ustunlari esa — $A\\mathscr{X} = 0$ ning yechimlari, ularning fazosi bir o‘lchamli."},
+      {"q": "$n \\times n$-matritsalar ko‘paytmasining rangi haqidagi qaysi tengsizlik to‘g‘ri (tuzatilgan ko‘rinishdagi 12-mashq)?", "options": ["$r(AB) \\le r(A) + r(B) - n$", "$r(AB) \\ge r(A) + r(B) - n$", "$r(AB) = r(A) r(B)$", "$r(AB) \\ge \\max(r(A), r(B))$"], "answer": 1, "explain": "Silvestr tengsizligi. Kitobdagi belgiga kontrmisol: $A = B = \\mathrm{diag}(1, 0)$, $r(AB) = 1 &gt; 0$."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

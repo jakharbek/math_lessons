@@ -63,7 +63,7 @@
       t1: '$3 \\times 3$ determinant $S_3$ o‘rniga qo‘yishlar bo‘yicha yig‘indi sifatida',
       t2: '$2 \\times 2$ determinant ishorali yuz sifatida',
       aria1: '3 ga 3 matritsa: joriy o‘rniga qo‘yish tanlagan kataklar ajratilgan',
-      aria2: 'Matritsa ustun-vektorlari va ularga tortilgan parallelogramm',
+      aria2: 'Matritsa ustun-vektorlari va ularga qurilgan parallelogramm',
       preset: 'Matritsa',
       ex: (k) => k + '-misol',
       back: 'Orqaga', next: 'Keyingi', reset: 'Boshidan',

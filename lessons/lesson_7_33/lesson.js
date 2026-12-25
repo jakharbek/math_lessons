@@ -56,7 +56,7 @@
     uz: {
       fig: (n) => n + '-rasm',
       t1: 'Determinantni satr yoki ustun bo‘yicha yoyish',
-      t2: 'Ko‘paytma determinanti yuza sifatida',
+      t2: 'Ko‘paytma determinanti yuz sifatida',
       aria1: 'Matritsa: tanlangan qator ajratilgan, joriy elementning satri va ustuni o‘chirilgan, minor qoladi',
       aria2: 'Birlik kvadrat, B ustunlari parallelogrammi va AB ustunlari parallelogrammi',
       preset: 'Matritsa', ex: (k) => k + '-misol',
@@ -69,10 +69,10 @@
       zero: 'Nol elementlarni hisoblash shart emas: ularning qo‘shiluvchilari nolga teng, shuning uchun nollari ko‘p qator bo‘yicha yoyish qulay.',
       single: 'Bu qatorda bitta nolmas katak — 5.2-lemmaga ko‘ra determinant bitta qo‘shiluvchiga teng.',
       pB: '$B$ matritsa',
-      bE: 'E', bS: 'siljish', bD: 'cho‘zish',
+      bE: 'E', bS: 'siljitish', bD: 'cho‘zish',
       detA: '$|A|$', detB: '$|B|$', detAB: '$|AB|$', prod: '$|A|\\cdot|B|$',
       noteAr: (a, b, ab) => 'To‘q sariq parallelogramm (AB ustunlari) yuzi = |' + ab + '|, ko‘k (B ustunlari) yuzi = |' + b + '|: nisbat |det A| = |' + a + '| ga teng.',
-      orient: '|AB| manfiy: A akslantirish orientatsiyani o‘zgartiradi (uchlar soat mili bo‘yicha aylanadi).',
+      orient: '|AB| manfiy: A akslantirish oriyentatsiyani o‘zgartiradi (uchlar soat mili bo‘yicha aylanadi).',
       degen: 'det A = 0: A satrlari proporsional, AB parallelogrammi kesma yoki nuqtaga aylandi — 5.9-teorema.',
     },
   });
