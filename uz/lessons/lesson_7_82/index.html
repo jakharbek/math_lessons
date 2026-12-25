@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.82">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.82 Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n yettinchi bobining 4-§ «Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari» paragrafi jumlama-jumla: kvadratik kengaytmalar, kvadrat radikallarda yechiluvchanlik, kubik tenglama haqidagi 4.1-teorema isboti bilan, kubni ikkilantirish, burchak triseksiyasi, muntazam yettiburchak, Gauss — Vansel teoremasi va barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_82/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Sirkul va chizg‘ich bilan kubni ikkilantirish, istalgan burchakni teng uch qismga bo‘lish, muntazam yettiburchak yasash mumkinmi? Geometrlar bu yasashlarni ikki ming yil izladi — va topa olmadi. «Mumkin emas» degan javobni algebra berdi: sirkul va chizg‘ich faqat qo‘shish, ayirish, ko‘paytirish, bo‘lish va <span class="term">kvadrat ildiz</span> chiqarishni biladi, shuning uchun faqat $\mathscr{Q}$ maydonning <span class="term">kvadratik kengaytmalar minorasi</span>da (tower of quadratic extensions) yotgan sonlarnigina yasash mumkin. Ratsional koeffitsiyentli kubik tenglama uchun Kulikov sodda mezonni isbotlaydi: ildizlar <span class="term">kvadrat radikallar</span> (solvable by square roots) bilan shunda va faqat shunda ifodalanadi, qachonki tenglamaning ratsional ildizi bo‘lsa. Uchta klassik yasashning mumkin emasligi va muntazam $n$-burchaklar haqidagi Gauss — Vansel javobi shundan kelib chiqadi.</p>
+  <p>Oldingi darslarga tayanamiz: ratsional sonlar maydoni — <a data-lesson="7.22"></a>; kompleks sonlar, trigonometrik shakl va birning ildizlari — <a data-lesson="7.24"></a>; Bezu teoremasi — <a data-lesson="7.68"></a>; maydon ustida keltirilmaydigan polinomlar — <a data-lesson="7.69"></a>, Gauss lemmasi — <a data-lesson="7.70"></a>; Viyet formulalari — <a data-lesson="7.73"></a>; algebraning asosiy teoremasi — <a data-lesson="7.75"></a>; Kardano formulasi — <a data-lesson="7.77"></a>; ratsional ildizlar va Eyzenshteyn mezoni — <a data-lesson="7.79"></a>; $\mathscr{F}(\alpha)$ sodda kengaytma, minimal polinom va kengaytma darajasi — <a data-lesson="7.80"></a>; minora haqidagi teorema va murakkab kengaytmalar — <a data-lesson="7.81"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.minimal_polynomial</code>, <code>sympy.roots(..., filter='Q')</code>, <code>sympy.factor_list</code> paragrafning savollariga javob beradi — sonning $\mathbf{Q}$ ustidagi darajasi qancha, ratsional ildiz bormi, polinom keltiriladimi; $\mathbf{Q}(\sqrt{d})$ maydonlardagi aniq arifmetika sonlarni $(p, q)$ juftlar ko‘rinishida saqlaydi;</li>
+    <li><strong>geometrik dasturlar va ALT (CAD)</strong>: dinamik geometriya sistemalari (GeoGebra) va geometrik cheklovlarni yechuvchi dasturlar nuqta kvadrat radikallar bilan ifodalanish-ifodalanmasligini tekshiradi — ifodalansa, uni to‘g‘ri chiziqlar va aylanalar kesishishlarining ketma-ketligi bilan aniq hisoblash mumkin;</li>
+    <li><strong>sonli usullar va ML</strong>: aniq formula bo‘lmaganda («keltirilmaydigan hol»dagi ratsional ildizsiz kubik tenglama, yuqori darajali tenglamalar) ildizlar iteratsiyalar bilan izlanadi — Nyuton usuli, <code>numpy.roots</code> dagi yo‘ldosh matritsaning xos qiymatlari; 4.1 kabi teoremalar sonli usullarsiz nega iloj yo‘qligini tushuntiradi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n yettinchi bobi «Ratsional sonlar maydoni ustidagi polinomlar va algebraik sonlar»ning 4-§ «Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari» paragrafi bo‘yicha boradi, 538–543-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar; mashqlarga — to‘liq yechimlar. Kitobning bosma xatolari, noaniqliklari va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm kubik tenglamaning ratsional ildizini qadamma-qadam izlashni (1-rasm) va sirkul hamda chizg‘ich bilan yasaladigan va yasalmaydigan muntazam $n$-burchaklarni (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Qo‘lyozma $\mathscr{F}$, $\mathscr{P}$ — maydonlar, oddiy kursiv $F$, $P$ — ularning asosiy to‘plamlari; paragrafda belgilashlar aralashib ketadi (zanjirning ayni bir maydoni — goh $\mathscr{F}_i$, goh $F_i$). $\mathscr{Q}$, $\mathscr{R}$ — ratsional va haqiqiy sonlar maydonlari; yarim qalin $\mathbf{Q}$, $\mathbf{N}$ — ratsional va natural sonlar to‘plamlari, bunda Kulikovda $\mathbf{N}$ to‘plam $0$ ni o‘z ichiga oladi. $\mathscr{A} \mathrel{-\!\!\!\prec} \mathscr{B}$ — «$\mathscr{A}$ — $\mathscr{B}$ ning qism maydoni (qism algebrasi)». $\mathscr{P}(\alpha)$ — sodda kengaytma (<a data-lesson="7.80"></a>). (1), (2), … formulalar raqamlari ta’rifda, 4.1-teoremada va uchta masalaning har birida yangidan boshlanadi. Formulalardagi minus belgisi ba’zi joylarda uzun chiziqcha bilan terilgan; iqtiboslarda — oddiy minus.</p>
+  </div>
+</section>
+
+<section id="concept">
+  <h2>Tenglamaning kvadrat radikallarda yechiluvchanligi tushunchasi</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. UCHINCHI DARAJALI TENGLAMANING KVADRAT RADIKALLARDA YECHILISH SHARTLARI</p>
+    <p class="reader-h">Tenglamaning kvadrat radikallarda yechiluvchanligi tushunchasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="Ta’rif (maydonning kvadratik kengaytmasi)">TA’RIF. $\mathscr{F}$ maydon <em>$\mathscr{P}$ maydonning kvadratik kengaytmasi</em> deb ataladi, agar shunday $\alpha$ element mavjud bo‘lsaki, $F = P(\alpha)$, $\alpha \notin P$, $\alpha^2 \in P$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><b>$\mathscr{F}$ maydon</b> va <b>$\mathscr{P}$ maydon</b> — son maydonlari ($\mathscr{C}$ ning qism maydonlari); Kulikovda qo‘lyozma harf — algebra sifatidagi maydon, oddiy kursiv $F$, $P$ — uning asosiy to‘plami. Shuning uchun iboraning ikkinchi yarmida $F$ va $P$ turibdi: gap sonlar to‘plamlari haqida.</li>
+          <li><b>$F = P(\alpha)$</b> — $\mathscr{F}$ maydon $\mathscr{P}$ ning $\alpha$ element bilan hosil qilingan sodda kengaytmasi: $P$ va $\alpha$ ni o‘z ichiga olgan eng kichik maydon (<a data-lesson="7.80"></a>).</li>
+          <li><b>$\alpha \notin P$</b> — kengaytma haqiqatan ham kengaytiradi: $\mathscr{F} \neq \mathscr{P}$.</li>
+          <li><b>$\alpha^2 \in P$</b> — $\alpha$ element $P$ dagi elementning «kvadrat ildizi»dir: $\alpha$ — $P$ ustidagi $x^2 - \alpha^2$ ikkihadning ildizi. Bu ikkihad $P$ ustida keltirilmaydi (uning ildizlari $\pm\alpha \notin P$), shuning uchun u $\alpha$ ning minimal polinomi va $[\mathscr{F} : \mathscr{P}] = 2$, $\mathscr{F}$ ning har bir elementi esa $p + q\alpha$, $p, q \in P$ ko‘rinishida bir qiymatli yoziladi (<a data-lesson="7.80"></a>).</li>
+        </ul>
+        <p>Aksincha, son maydonining $2$-darajali istalgan kengaytmasi kvadratikdir: agar $[\mathscr{F} : \mathscr{P}] = 2$ va $\beta \in F \setminus P$ bo‘lsa, u holda $1, \beta, \beta^2$ elementlar $P$ ustida chiziqli bog‘liq: $\beta^2 + b\beta + c = 0$, bu yerda $b, c \in P$, va $\alpha = \beta + \frac{b}{2}$ uchun $\alpha^2 = \frac{b^2}{4} - c \in P$, $F = P(\alpha)$ («to‘la kvadrat ajratish»).</p>
+        <p>Misollar: (a) $\mathscr{Q}$ ustidagi $\mathscr{Q}(\sqrt{5})$: $\alpha = \sqrt{5}$, $\alpha^2 = 5$; (b) hayotdan — «ratsional sonlarga bitta yangi kattalikni — birlik kvadratning diagonali $\sqrt{2}$ ni — va undan arifmetika bilan hosil bo‘ladigan hamma narsani qo‘shish»; (c) dasturlashda — $p + q\sqrt{d}$ ko‘rinishidagi sonlar <code>(p, q)</code> juft bilan saqlanadi, ko‘paytirish — $(p + q\sqrt{d})(r + s\sqrt{d}) = (pr + dqs) + (ps + qr)\sqrt{d}$ — <code>sympy</code> dagi aniq hisoblashlar shunday tuzilgan (<code>QQ.algebraic_field(sqrt(5))</code>).</p>
+        <p><b>Kontrmisollar.</b> $\mathscr{Q}(\sqrt{4})$ — $\mathscr{Q}$ ning kvadratik kengaytmasi emas: $\sqrt{4} = 2 \in \mathbf{Q}$, ya’ni $\alpha \notin P$ shart buzilgan. $\mathscr{Q}(\sqrt[3]{2})$ — kvadratik emas (3-misol, <a href="#s4">№&nbsp;4</a>). $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ maydon $\mathscr{Q}$ ustida kvadratik emas: darajasi $4$ (<a data-lesson="7.81"></a>), ammo u $\mathscr{Q}(\sqrt{2})$ ustida kvadratik.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="1-misol"><span class="sp">Misollar.</span> 1. $\mathscr{Q}(2^{1/2})$ maydon $\mathscr{Q}$ maydonning kvadratik kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p>$2^{1/2} = \sqrt{2}$. Uchta shartni $\alpha = \sqrt{2}$, $\mathscr{P} = \mathscr{Q}$ uchun tekshiramiz: $\mathscr{Q}(\sqrt{2}) = \mathscr{Q}(\alpha)$ — ta’rifga ko‘ra; $\sqrt{2} \notin \mathbf{Q}$ — klassik isbot: qisqarmas $p/q$ kasr uchun $p^2 = 2q^2$ dan $p$ va $q$ ning ikkalasi ham juft ekani kelib chiqadi (<a data-lesson="7.79"></a>: $x^2 - 2$ ning ratsional ildizi $2$ ning butun bo‘luvchisi bo‘lar edi, lekin $(\pm 1)^2, (\pm 2)^2 \neq 2$); $\alpha^2 = 2 \in \mathbf{Q}$.</p>
+        <p>Elementlar: $p + q\sqrt{2}$, bu yerda $p, q \in \mathbf{Q}$; $1 + \sqrt{2}$ ning teskarisi — $\frac{1 - \sqrt{2}}{(1 + \sqrt{2})(1 - \sqrt{2})} = \sqrt{2} - 1$.</p>
+        <div class="env note" data-label="Belgilashlar">
+          <p>$\mathscr{Q}$ — qo‘lyozma harf, ratsional sonlar maydoni (16–17-boblardagi kabi); $2^{1/2}$ — $\sqrt{2}$ ning o‘zi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="2-misol">2. $\mathscr{R}(i)$ maydon $\mathscr{R}$ maydonning kvadratik kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p>$\alpha = i$: $i \notin \mathbf{R}$, $i^2 = -1 \in \mathbf{R}$ va $\mathscr{R}(i) = \mathscr{C}$ — kompleks sonlar maydoni (<a data-lesson="7.24"></a>): har bir kompleks son $p + qi$ ko‘rinishida, bu yerda $p, q \in \mathbf{R}$. $\mathscr{R}$ ning kvadratik kengaytmasi mohiyatan yagona: $\mathscr{R}$ ning darajasi $&gt; 1$ bo‘lgan istalgan chekli kengaytmasi $\mathscr{C}$ ga izomorf (<a data-lesson="7.76"></a>).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="3-misol">3. $\mathscr{Q}(2^{1/3})$ maydon $\mathscr{Q}$ maydonning kvadratik kengaytmasi emas.</summary>
+      <div class="sent-body">
+        <p>Nega $\mathscr{Q}(\sqrt[3]{2})$ kvadratik emas? $\sqrt[3]{2}$ ning $\mathscr{Q}$ ustidagi minimal polinomi — $x^3 - 2$: u keltirilmaydi (ratsional ildizlari yo‘q — nomzodlar $\pm1, \pm2$, <a data-lesson="7.79"></a>; kubik polinomning ildizi bo‘lmasa, yoyilmasi ham yo‘q), shuning uchun $[\mathscr{Q}(\sqrt[3]{2}) : \mathscr{Q}] = 3$ (<a data-lesson="7.80"></a>). Kvadratik kengaytmaning darajasi esa $2$. Demak, $\alpha^2 \in \mathbf{Q}$ bo‘lgan hech bir $\alpha$ bu maydonni yasamaydi: $3 \neq 2$.</p>
+        <p>Muhimi: «boshqa $\alpha$ tanlab ko‘rish» ham yordam bermaydi — kengaytma darajasi yasovchi elementning tanlanishiga bog‘liq emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$2^{1/3}$ ko‘rsatkichidagi bir raqami ingichka va yuqori chizig‘isiz bosilgan, «l» ga o‘xshaydi; ma’nosi va 1-misolga ($2^{1/2}$) ko‘ra bu — $1$.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="Ta’rif (kvadrat radikallarda yechiladigan tenglama)">$$\text{(1)}\quad x^n + a_1x^{n-1} + \ldots + a_{n-1}x + a_n = 0 \qquad (a_i \in \mathbf{Q})$$ tenglama kvadrat radikallarda yechiladi deyiladi, agar uning ildizlarini quyidagi ikki hadli kvadrat tenglamalar zanjirining ildizlari orqali ratsional (ya’ni qo‘shish, ayirish, ko‘paytirish va bo‘lish amallari yordamida) ifodalash mumkin bo‘lsa: $$\begin{array}{l} x^2 - \alpha_0 = 0,\quad \alpha_0 \in \mathbf{Q} = F_0;\\ x^2 - \alpha_1 = 0,\quad \alpha_1 \in F_1 = F_0(\sqrt{\alpha_0});\\ x^2 - \alpha_2 = 0,\quad \alpha_2 \in F_2 = F_1(\sqrt{\alpha_1});\\ .\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\\ x^2 - \alpha_{k-1} = 0,\quad \alpha_{k-1} \in F_{k-1} = F_{k-2}(\sqrt{\alpha_{k-2}}). \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi markaziy tushuncha. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><b>(1) tenglama</b> — $a_i$ ratsional koeffitsiyentli, $n$-darajali keltirilgan (bosh koeffitsiyenti $1$ bo‘lgan) tenglama.</li>
+          <li><b>«ratsional ifodalash»</b> — berilgan sonlardan arifmetikaning to‘rt amali bilan hosil qilish; kitob buni shu yerning o‘zida tushuntiradi.</li>
+          <li><b>Ikki hadli kvadrat tenglamalar zanjiri</b>: $F_0 = \mathbf{Q}$ maydondan boshlaymiz, $\alpha_0 \in F_0$ ni olamiz va $\sqrt{\alpha_0}$ ildizni qo‘shamiz — $F_1 = F_0(\sqrt{\alpha_0})$ hosil bo‘ladi; $\alpha_1$ ni endi $F_1$ dan olamiz (unda $\sqrt{\alpha_0}$ qatnashishi mumkin!), $\sqrt{\alpha_1}$ ni qo‘shamiz va shu tariqa $k$ qadam.</li>
+          <li>Yakun: (1) ning ildizlari $k$ ta «kvadrat ildiz chiqarish» bilan hosil qilingan $F_k$ maydonda yotadi. Bu — maktabda «ildizlarni ichma-ich kvadrat radikallar orqali ifodalash» deyiladigan narsaning ayni o‘zi.</li>
+        </ul>
+        <p>Misollar: (a) $x^2 - x - 1 = 0$: ildizlari $\frac{1 \pm \sqrt{5}}{2}$, zanjir bitta $x^2 - 5 = 0$ tenglamadan iborat ($k = 1$); (b) $x^4 - 10x^2 + 1 = 0$: ildizlari $\pm\sqrt{2} \pm \sqrt{3}$, zanjir $x^2 - 2 = 0$, $x^2 - 3 = 0$ ($\alpha_1 = 3 \in F_1$); (c) $\cos\frac{\pi}{8} = \frac{1}{2}\sqrt{2 + \sqrt{2}}$ — $x^4 - x^2 + \frac{1}{8} = 0$ ning ildizi: zanjir $x^2 - 2 = 0$, keyin $x^2 - (2 + \sqrt{2}) = 0$, bu yerda $\alpha_1 = 2 + \sqrt{2} \in F_1$ — «radikal ostidagi» radikal. Dasturlashdan: <code>sympy.solve</code> bunday tenglamalar uchun javobni ichma-ich <code>sqrt</code> lar ko‘rinishida qaytaradi.</p>
+        <p><b>Kontrmisollar.</b> $x^3 - 2 = 0$ — uning $\sqrt[3]{2}$ ildizi kub ildizni talab qiladi; kvadrat ildizlar bilan kifoyalanib bo‘lmasligini 4.1-teorema isbotlaydi (<a href="#s10">№&nbsp;10</a>). $x^5 - x - 1 = 0$ tenglama esa hech qanday radikallarda yechilmaydi (Galua nazariyasi).</p>
+        <div class="env note" data-label="Belgilashlar va bosma nuqsoni">
+          <p>Bu yerda zanjir maydonlari oddiy kursiv $F_i$ bilan (to‘plamlar), keyingi jumlada esa qo‘lyozma $\mathscr{F}_i$ bilan belgilangan; gap ayni bir narsa haqida. Satrlar orasidagi 19 ta nuqtadan iborat qator «va hokazo» degani. $(a_i \in \mathbf{Q})$ dagi indeksning nuqtasi harf tanasiga qo‘shilib bosilgan va «l» ga o‘xshaydi; ma’nosiga ko‘ra — $i$.</p>
+        </div>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob $\sqrt{\alpha_j} \notin F_j$ ni talab qilmaydi: ildizi allaqachon maydonda yotgan qadam hech narsa qo‘shmaydi ($F_{j+1} = F_j$), uni tashlab yuborish mumkin. Bunday qadamlar tashlab yuborilgach, har bir qadam — kvadratik kengaytma va «boshqacha aytganda» ifodasi hosil bo‘ladi (<a href="#s7">№&nbsp;7</a>).</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539">Shunday qilib, (1) tenglamaning barcha ildizlari $\sqrt{\alpha_0}$, $\sqrt{\alpha_1}$, $\cdots$, $\sqrt{\alpha_{k-1}}$ sonlar orqali ratsional ifodalanadi va $\mathscr{F}_k = \mathscr{F}_{k-1}(\sqrt{\alpha_{k-1}})$ maydonga tegishli bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifdan xulosa: har bir $\alpha_j$ soni $F_j$ da, har bir $\sqrt{\alpha_j}$ ildiz esa $F_{j+1}$ da yotadi, zanjirning barcha maydonlari $\mathbf{Q}$ dan va $\sqrt{\alpha_0}, \ldots, \sqrt{\alpha_{k-1}}$ sonlardan quriladi; shuning uchun $F_k$ ning har bir elementi — demak, (1) ning har bir ildizi ham — shu ildizlarning ratsional ifodasi. Zanjirning oxirgi maydoni — $\mathscr{F}_k = \mathscr{F}_{k-1}(\sqrt{\alpha_{k-1}})$; barcha ildizlar unda yotadi.</p>
+        <p>Misol: $\cos\frac{\pi}{8}$ uchun (<a href="#s5">№&nbsp;5</a>) $F_2 = \mathbf{Q}(\sqrt{2}, \sqrt{2 + \sqrt{2}})$ va $\cos\frac{\pi}{8} = \frac{1}{2}\sqrt{2 + \sqrt{2}} \in F_2$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda «$\cdots$» ko‘p nuqtasi satr o‘rtasida terilgan, $\sqrt{\alpha_1}$ dan va ko‘p nuqtadan keyingi vergullar esa ko‘tarilgan; iqtibosda ham shunday: $\cdots$.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="Ta’rif (kvadrat radikallarda yechiladigan tenglama)">Boshqacha aytganda, agar son maydonlarining shunday o‘suvchi $$\mathscr{Q} = \mathscr{F}_0 \mathrel{-\!\!\!\prec} \mathscr{F}_1 \mathrel{-\!\!\!\prec} \ldots \mathrel{-\!\!\!\prec} \mathscr{F}_{k-1} \mathrel{-\!\!\!\prec} \mathscr{F}_k$$ zanjiri mavjud bo‘lsaki, zanjirning har bir $\mathscr{F}_i$ maydoni oldingi $\mathscr{F}_{i-1}$ maydonning kvadratik kengaytmasi bo‘lsa va $\mathscr{F}_k$ maydon (1) tenglamaning barcha ildizlarini o‘z ichiga olsa, (1) tenglama kvadrat radikallarda yechiladi.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu fikr maydonlar tilida: har bir qavati oldingisining kvadratik kengaytmasi (<a href="#s1">№&nbsp;1</a>) bo‘lgan $\mathscr{Q} = \mathscr{F}_0 \subset \mathscr{F}_1 \subset \ldots \subset \mathscr{F}_k$ <b>kvadratik kengaytmalar minorasi</b>, yuqori qavati esa barcha ildizlarni o‘z ichiga oladi. Bu ta’rif birinchisiga (<a href="#s5">№&nbsp;5</a>) teng kuchli: tenglamalar zanjiri bo‘yicha minora quriladi (bo‘sh qadamlar tashlab yuboriladi), minora bo‘yicha esa — zanjir: $\alpha^2 \in F_{i-1}$ bo‘lgan $\mathscr{F}_i = \mathscr{F}_{i-1}(\alpha)$ qavat $x^2 - \alpha^2 = 0$ tenglamani beradi.</p>
+        <p><b>Muhim natija</b> (minora haqidagi teorema, <a data-lesson="7.81"></a>): $[\mathscr{F}_k : \mathscr{Q}] = 2^k$. Agar $\beta$ soni $\mathscr{F}_k$ da yotsa, u holda $[\mathscr{Q}(\beta) : \mathscr{Q}]$ daraja $2^k$ ni bo‘ladi — $\beta$ ning minimal polinomi darajasi ikkining darajasidir. Bundan keltirilmaydigan kubik polinomning ildizi (darajasi $3$) bunday minorada yotmasligi darhol ko‘rinadi. Kitob buni boshqacha, elementar yo‘l bilan isbotlaydi (<a href="#s10">№&nbsp;10</a>).</p>
+        <p>Misollar: (a) $\mathscr{Q} \subset \mathscr{Q}(\sqrt{2}) \subset \mathscr{Q}(\sqrt{2}, \sqrt{3})$ — $x^4 - 10x^2 + 1$ uchun minora; (b) hayotdan — «sirkul va chizg‘ich bilan bajarilgan har bir qadam ko‘pi bilan bitta kvadrat ildiz qo‘shadi»; (c) dasturlashdan — <code>sympy.minimal_polynomial(sqrt(2) + sqrt(3), x)</code> natijasi <code>x**4 - 10*x**2 + 1</code>, daraja $4 = 2^2$.</p>
+        <p><b>Kontrmisol.</b> $\mathscr{Q} \subset \mathscr{Q}(\sqrt[3]{2})$ minora o‘suvchi, ammo uning qavati kvadratik emas — u yaramaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Maydonlar orasidagi belgi — Kulikovning «qism algebra bo‘lish» (bu yerda — «qism maydon bo‘lish») maxsus belgisi $\mathscr{A} \mathrel{-\!\!\!\prec} \mathscr{B}$, u <a data-lesson="7.14" data-case="prep"></a> da kiritilgan; kitobda u ilgakchalar bilan bosilgan. 4.1-teorema isbotida (<a href="#s14">№&nbsp;14</a>) xuddi shu zanjir $F_i$ to‘plamlar uchun odatdagi $\subset$ qism to‘plam belgilari bilan yozilgan.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="Ta’rif (radikallarda yechiladigan tenglama)">TA’RIF. (1) <em>tenglama</em> <em>radikallarda yechiladi</em> deyiladi, agar uning ildizlarini quyidagi ikki hadli tenglamalar zanjirining ildizlari orqali ratsional ifodalash mumkin bo‘lsa: $$\begin{array}{l} x^{n_0} - \alpha_0 = 0,\quad \alpha \in \mathbf{Q} = F_0;\\ x^{n_1} - \alpha_1 = 0,\quad \alpha_1 \in F_1 = F_0\left(\sqrt[n_0]{\alpha_0}\right);\\ x^{n_2} - \alpha_2 = 0,\quad \alpha_2 \in F_2 = F_1\left(\sqrt[n_1]{\alpha_1}\right);\\ .\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\;.\\ x^{n_{k-1}} - \alpha_{k-1} = 0,\quad \alpha_{k-1} \in F_{k-1} = F_{k-2}\left(\sqrt[n_{k-2}]{\alpha_{k-2}}\right). \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Umumlashtirish: (istalgan darajali) <b>radikallarda</b> yechiluvchanlik. Endi $j$-qadamda $n_j$-darajali ildiz qo‘shiladi: $F_{j+1} = F_j(\sqrt[n_j]{\alpha_j})$. Kvadrat radikallarda yechiluvchanlik — $n_0 = n_1 = \ldots = 2$ bo‘lgan xususiy hol.</p>
+        <p>Misollar: (a) $x^3 - 2 = 0$ tenglama radikallarda yechiladi (ildizi $\sqrt[3]{2}$, mavhum ildizlari esa $\sqrt[3]{2}\,\varepsilon$, bu yerda $\varepsilon = \frac{-1 + \sqrt{-3}}{2}$ — yana $\sqrt{-3}$ kerak bo‘ladi), ammo kvadrat radikallarda yechilmaydi; (b) darajasi $\leqslant 4$ bo‘lgan istalgan tenglama radikallarda yechiladi — Kardano va Ferrari formulalari (<a data-lesson="7.77"></a>); (c) tarix va dasturlashdan — $x^5 - x - 1 = 0$ tenglama radikallarda yechilmaydi (Abel — Ruffini, Galua), shuning uchun <code>sympy.solve</code> formulalar bilan emas, <code>CRootOf</code> obyektlari bilan javob beradi.</p>
+        <p>Tushunchalarni aralashtirishga <b>kontrmisol</b>: «radikallarda yechiladi» degani «kvadrat radikallarda yechiladi» degani emas — (a) misol.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Zanjirning birinchi satrida indekssiz «$\alpha \in \mathbf{Q} = F_0$» bosilgan; boshqa satrlardagi va kvadrat tenglamalar zanjiridagi (<a href="#s5">№&nbsp;5</a>) kabi $\alpha_0 \in \mathbf{Q} = F_0$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Oxirgi satrda $F_{k-2}$ dagi indeks «$k\cdot2$» ko‘rinishida bosilgan: minus belgisi qisqa nuqta bo‘lib chiqqan. Ma’nosiga va yonidagi $\alpha_{k-2}$ ga ko‘ra — $F_{k-2}$. Satrlar orasidagi nuqtalar qatori — 20 ta nuqta.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539">Shunday qilib, (1) tenglamaning barcha ildizlari $\sqrt[n_0]{\alpha_0}$, $\ldots$, $\sqrt[n_{k-1}]{\alpha_{k-1}}$ sonlar orqali ratsional ifodalanadi va $\mathscr{F}_k = \mathscr{F}_{k-1}\left(\sqrt[n_{k-1}]{\alpha_{k-1}}\right)$ maydonga tegishli bo‘ladi.</summary>
+      <div class="sent-body">
+        <p><a href="#s6">№&nbsp;6</a> ning o‘xshashi: (1) ning ildizlari — $\sqrt[n_0]{\alpha_0}, \ldots, \sqrt[n_{k-1}]{\alpha_{k-1}}$ radikallarning ratsional ifodalari va $\mathscr{F}_k$ da yotadi. Paragraf bundan keyin faqat kvadrat radikallar bilan shug‘ullanadi; umumiy ta’rif taqqoslash uchun berilgan — uni Galua nazariyasi o‘rganadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="cubic">
+  <h2>Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari</h2>
+  <div class="reader">
+    <p class="reader-h">Uchinchi darajali tenglamaning kvadrat radikallarda yechilish shartlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="4.1-teorema">4.1-TEOREMA. <em>Ratsional koeffitsiyentli uchinchi darajali</em> $$\text{(1)}\quad x^3 + ax^2 + bx + c = 0$$ <em>tenglama kvadrat radikallarda shunda va faqat shunda yechiladi, qachonki uning hech bo‘lmaganda bitta ratsional ildizi bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh natijasi. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><b>Uchinchi darajali tenglama</b> (1) — keltirilgan kubik tenglama: $a, b, c \in \mathbf{Q}$ (umumiy $a_0x^3 + \ldots$ ni $a_0$ ga bo‘lamiz).</li>
+          <li><b>kvadrat radikallarda yechiladi</b> — <a href="#s5">№&nbsp;5</a> ma’nosida: uchala ildiz $\mathbf{Q}$ ning kvadratik kengaytmalari biror minorasida yotadi.</li>
+          <li><b>shunda va faqat shunda, qachonki</b> — ikkita implikatsiya: «ratsional ildiz bor $\Rightarrow$ yechiladi» (osoni) va «yechiladi $\Rightarrow$ ratsional ildiz bor» (asosiysi).</li>
+          <li><b>hech bo‘lmaganda bitta ratsional ildiz</b> — chekli saralash bilan tekshiriladi: butun koeffitsiyentlarga keltirilgandan keyin $m/q$ ratsional ildizda $m \mid$ ozod had, $q \mid$ bosh koeffitsiyent (<a data-lesson="7.79"></a>).</li>
+        </ul>
+        <p>Shu tariqa qiyin savol («ildizlarni ichma-ich $\sqrt{\ }$ lar bilan ifodalash mumkinmi?») nomzodlarning chekli ro‘yxatini saralashga keltiriladi — quyidagi 1-rasm aynan shuni bajaradi.</p>
+        <p>Misollar: (a) $x^3 - 3x + 2 = (x - 1)^2(x + 2)$ — ildizi $1$, yechiladi; (b) $x^3 - 2 = 0$ — $\pm1, \pm2$ nomzodlar ildiz emas, yechilmaydi (<a href="#s32">№&nbsp;32</a>); (c) dasturlashdan — <code>sympy.roots(x**3 - 3*x - 1, filter='Q')</code> natijasi <code>{}</code>: ratsional ildizlar yo‘q, demak, $2\cos 20^\circ$, $2\cos 140^\circ$, $2\cos 260^\circ$ ildizlar kvadrat radikallar bilan ifodalanmaydi.</p>
+        <p>«Koeffitsiyentlar ratsional» shartini zaiflashtirishga <b>kontrmisol</b>: $x^3 - \sqrt{2}\,x^2 - 2x + 2\sqrt{2} = (x - \sqrt{2})(x^2 - 2)$ ning ratsional ildizlari yo‘q (ildizlari $\sqrt{2}, \sqrt{2}, -\sqrt{2}$), ammo barcha ildizlari — kvadrat radikallar. Koeffitsiyentlar $\mathscr{P}$ maydondan olinganda teorema $\mathbf{Q}$ ni $P$ ga almashtirish bilan to‘g‘ri bo‘ladi: «shunda va faqat shunda yechiladi, qachonki $P$ da ildiz bo‘lsa».</p>
+        <div class="env note" data-label="Belgilashlar">
+          <p>Formulalarning (1)–(10) raqamlari teorema va uning isboti ichida amal qiladi; bu yerda (1) raqami — <a href="#s5">№&nbsp;5</a> dagi $n$-darajali tenglama emas, balki endi kubik tenglama.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(1) formuladagi birinchi «$+$» belgisining tik chizig‘i uzilib-uzilib bosilgan; bir ma’noli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="4.1-teoremaning isboti"><span class="sp">Isbot.</span> Agar $f = x^3 + ax^2 + bx + c$ polinomning hech bo‘lmaganda bitta ratsional ildizi, masalan $d$, bo‘lsa, u holda polinomni $$f = (x - d)(x^2 + ex + g),$$ ko‘rinishda tasvirlash mumkin, bu yerda $e$, $g \in \mathbf{Q}$.</summary>
+      <div class="sent-body">
+        <p>Oson yarmi: «ratsional ildiz bor $\Rightarrow$ yechiladi». Agar $d \in \mathbf{Q}$ — ildiz bo‘lsa, Bezu teoremasiga ko‘ra $f$ polinom $x - d$ ga bo‘linadi (<a data-lesson="7.68"></a>), bo‘linma esa — keltirilgan kvadrat uchhad; uning $e = a + d$, $g = b + ad + d^2$ koeffitsiyentlari ratsional (bo‘lish $\mathbf{Q}[x]$ da bajariladi; formulalar qavslarni ochish bilan tekshiriladi: $(x - d)(x^2 + ex + g) = x^3 + (e - d)x^2 + (g - de)x - dg$).</p>
+        <p>Misol: $x^3 - 3x + 2$, $d = 1$: $e = 1$, $g = -2$, $x^3 - 3x + 2 = (x - 1)(x^2 + x - 2)$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="4.1-teoremaning isboti">Shuning uchun (1) tenglama kvadrat radikallarda yechiladi.</summary>
+      <div class="sent-body">
+        <p>Ildizlar: $d \in \mathbf{Q}$ va $x^2 + ex + g$ ning ildizlari: $\frac{-e \pm \sqrt{e^2 - 4g}}{2}$. Zanjir $\alpha_0 = e^2 - 4g \in \mathbf{Q}$ bo‘lgan bitta $x^2 - \alpha_0 = 0$ tenglamadan iborat (<a href="#s5">№&nbsp;5</a>). Agar $e^2 - 4g$ — ratsional sonning kvadrati bo‘lsa, $k = 0$ ham kifoya.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539" data-role="4.1-teoremaning isboti">(1) tenglama kvadrat radikallarda yechiladi va ratsional ildizlarga ega emas deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Qiyin yarmi — <b>teskarisidan faraz qilib</b>: tenglama kvadrat radikallarda yechiladi, ammo ratsional ildizi yo‘q deb faraz qilamiz va ziddiyatga kelamiz.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="539–540" data-role="4.1-teoremaning isboti">U holda kvadratik kengaytmalarning shunday $$\text{(2)}\quad \mathbf{Q} = F_0 \subset F_1 \subset \ldots \subset F_{k-1} \subset F_k,$$ zanjiri mavjudki, (1) tenglamaning $x_1$, $x_2$, $x_3$ ildizlaridan hech bo‘lmaganda bittasi $F_k \setminus F_{k-1}$ da yotadi, masalan, $$\text{(3)}\quad x_1 \in F_k \setminus F_{k-1},$$ va (1) tenglamaning $x_1$, $x_2$, $x_3$ ildizlaridan birortasi ham $F_{k-1}$ da yotmaydi, $$\text{(4)}\quad \{x_1,\ x_2,\ x_3\} \cap F_{k-1} = \varnothing.$$</summary>
+      <div class="sent-body">
+        <p>Minoraning «to‘g‘ri» qavatini tanlash. Bunday zanjir nega mavjud: ta’rifdagi (<a href="#s7">№&nbsp;7</a>), yuqori maydonida barcha ildizlar yotgan $\mathbf{Q} = F_0 \subset \ldots \subset F_K$ minorani olamiz; $k$ — $F_k$ hech bo‘lmaganda bitta ildizni o‘z ichiga oladigan <b>eng kichik</b> raqam bo‘lsin. U holda $k \geqslant 1$ (farazga ko‘ra $F_0 = \mathbf{Q}$ da ildiz yo‘q), $F_{k-1}$ da birorta ham ildiz yo‘q — bu (4), — qandaydir ildiz esa, uni $x_1$ deb ataymiz, $F_k \setminus F_{k-1}$ da yotadi — bu (3). Zanjirni $F_k$ da uzamiz.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob $k$ ning tanlanishini tushuntirmaydi — «eng kichik raqamni olamiz» qadami tushirib qoldirilgan; usiz (3) va (4) shartlar ta’rifdan kelib chiqmaydi. $x_1, x_2, x_3$ — (1) ning $\mathbf{C}$ dagi, karraliligi hisobga olingan ildizlari (<a data-lesson="7.75"></a>).</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">$\mathscr{F}_k$ maydon $F_{k-1}$ maydonning kvadratik kengaytmasidir, ya’ni shunday $\alpha \in F_k \setminus F_{k-1}$ element mavjudki, $$\text{(5)}\quad F_k = F_{k-1}(\alpha),\ \alpha \notin F_{k-1},\ \alpha^2 \in F_{k-1}.$$</summary>
+      <div class="sent-body">
+        <p>Minoraning qurilishiga ko‘ra har bir qavat — oldingisining kvadratik kengaytmasi (<a href="#s1">№&nbsp;1</a>), shuning uchun $F_k = F_{k-1}(\alpha)$, $\alpha \notin F_{k-1}$, $\alpha^2 \in F_{k-1}$ — ta’rifning $F_{k-1} \subset F_k$ juft uchun yozilgan shartlari. Ravshanki, $\alpha \in F_k \setminus F_{k-1}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi va bosma nuqsoni">
+          <p>Bir jumlaning o‘zida maydon goh qo‘lyozma $\mathscr{F}_k$ bilan, goh oddiy $F_{k-1}$ bilan belgilangan — kitob maydon va uning to‘plami belgilashlarini aralashtiradi; iqtibosda — bosilganidek. Ikkinchi satr oxiridagi ruscha «chto» («-ki») so‘zidagi «o» harfi bo‘yoqqa to‘lib qolgan, shu satrdagi $F_{k-1}$ indeksining minusi esa uzilib bosilgan («$k\cdot{-}1$» ga o‘xshaydi); bir ma’noli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">(3) va (5) ga asoslanib quyidagi xulosaga kelamiz: $$\text{(6)}\quad x_1 = p + q\alpha,\ \text{bu yerda}\ p,\ q \in F_{k-1},\ q \neq 0.$$</summary>
+      <div class="sent-body">
+        <p>$F_{k-1}(\alpha)$ ning har bir elementi $p, q \in F_{k-1}$ bo‘lgan $p + q\alpha$ ko‘rinishga ega: $\alpha$ ning $F_{k-1}$ ustidagi minimal polinomi — $2$-darajali $x^2 - \alpha^2$, bazis — $1, \alpha$ (<a data-lesson="7.80"></a>). Demak, $x_1 = p + q\alpha$. Va $q \neq 0$: aks holda $x_1 = p \in F_{k-1}$ bo‘lar edi, bu (3) ga zid.</p>
+        <p>Misol: $\mathbf{Q}(\sqrt{2})$ da $\frac{1}{1 + \sqrt{2}} = -1 + 1\cdot\sqrt{2}$ son: $p = -1$, $q = 1$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Bevosita tekshirish $p - q\alpha$ ham $f$ polinomning ildizi ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Asosiy g‘oya: $\alpha \mapsto -\alpha$ <b>«qo‘shmalash»</b>. $-\alpha$ soni — o‘sha $x^2 - \alpha^2$ ning ikkinchi ildizi va $\alpha$ ni $-\alpha$ ga almashtirish $F_{k-1}$ dan olingan koeffitsiyentli barcha munosabatlarni saqlaydi (bu — $F_k$ maydonning $F_{k-1}$ ustidagi avtomorfizmi). Shuning uchun $p + q\alpha$ bilan birga $p - q\alpha$ ham ildiz bo‘ladi — xuddi ratsional koeffitsiyentli kvadrat tenglamada $1 + \sqrt{2}$ bilan birga $1 - \sqrt{2}$ ham ildiz bo‘lgani kabi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Haqiqatan ham, $$\text{(7)}\quad f(p + q\alpha) = (p + q\alpha)^3 + a(p + q\alpha)^2 + b(p + q\alpha) + c = A + B\alpha,$$ bu yerda $$\text{(8)}\quad \begin{array}{l} A = f(p) + 3pq^2\alpha^2 + aq^2\alpha^2,\\ B = 3p^2q + q^3\alpha^2 + 2apq + bq. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>$\alpha^2 \in F_{k-1}$ — bu «son», $\alpha^3 = \alpha^2\cdot\alpha$ ekanidan foydalanib, qavslarni ochamiz:</p>
+        <div class="table-wrap"><table class="data">
+        <tbody>
+        <tr><td>$(p + q\alpha)^3$</td><td>$= p^3 + 3pq^2\alpha^2 + (3p^2q + q^3\alpha^2)\alpha$</td></tr>
+        <tr><td>$a(p + q\alpha)^2$</td><td>$= ap^2 + aq^2\alpha^2 + 2apq\,\alpha$</td></tr>
+        <tr><td>$b(p + q\alpha)$</td><td>$= bp + bq\,\alpha$</td></tr>
+        <tr><td>$c$</td><td>$= c$</td></tr>
+        </tbody></table></div>
+        <p>Yig‘amiz: $\alpha$ qatnashmagan qism — $p^3 + ap^2 + bp + c + 3pq^2\alpha^2 + aq^2\alpha^2 = f(p) + 3pq^2\alpha^2 + aq^2\alpha^2 = A$; $\alpha$ oldidagi qism — $3p^2q + q^3\alpha^2 + 2apq + bq = B$. (8) formulalar to‘g‘ri (<code>sympy.expand</code> bilan tekshirilgan). Muhimi: $A, B \in F_{k-1}$ — ular $p, q, a, b, c, \alpha^2 \in F_{k-1}$ lardan tuzilgan va ularga $\alpha$ faqat juft darajada kiradi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $A + B\alpha$ oldidagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan, formula — bir satrda.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">$A$, $B \in F_{k-1}$ va $\alpha \notin F_{k-1}$ bo‘lgani uchun $$\text{(9)}\quad f(p + q\alpha) = A + B\alpha = 0$$ dan $$\text{(10)}\quad A = B = 0.$$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>«$A + B\alpha = 0$ dan $A = B = 0$ kelib chiqadi» qadami — $1$ va $\alpha$ ning $F_{k-1}$ ustida chiziqli erkliligi. Tushirib qoldirilgan mulohaza: agar $B \neq 0$ bo‘lsa, u holda $\alpha = -A/B \in F_{k-1}$ — bu $\alpha \notin F_{k-1}$ ga zid; demak, $B = 0$, u holda $A = 0$ ham. (9) tenglik — bu $f(x_1) = 0$.</p>
+        <p>$\alpha \notin F_{k-1}$ shartsiz bu qadamga kontrmisol: $\alpha = 2 \in \mathbf{Q}$ bo‘lganda $2 + (-1)\cdot\alpha = 0$ tenglik to‘g‘ri, ammo $A = 2 \neq 0$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">(7), (8), (9) va (10) ga asoslanib, $$f(p - q\alpha) = A - B\alpha = 0.$$ degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu (7) hisob, faqat $q$ o‘rnida $-q$: $A$ ga $q$ kattalik juft darajalarda ($q^2$), $B$ ga esa toq darajalarda ($q$, $q^3$) kiradi. Shuning uchun $f(p - q\alpha) = A - B\alpha$, bu esa (10) ga ko‘ra $0 - 0 = 0$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Shunday qilib, $p - q\alpha$ ham $f$ polinomning ildizidir.</summary>
+      <div class="sent-body">
+        <p><a href="#s17">№&nbsp;17</a>–<a href="#s20">№&nbsp;20</a> qadamlarining yakuni: qo‘shma $p - q\alpha$ son ham $f$ ning ildizi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">$x_2 = p - q\alpha$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi ildizga nom beramiz. Bu yana $x_1$ emas, haqiqatan ham <i>boshqa</i> ildiz ekaniga ishonch hosil qilish kerak — bu keyingi jumlada.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">U holda (6) ga ko‘ra $x_1 - x_2 = 2q\alpha \neq 0$ va, demak, $x_1 \neq x_2$.</summary>
+      <div class="sent-body">
+        <p>$x_1 - x_2 = (p + q\alpha) - (p - q\alpha) = 2q\alpha$; bu yerda (6) ga ko‘ra $q \neq 0$ va $\alpha \neq 0$ (aks holda $\alpha \in F_{k-1}$ bo‘lar edi). Maydonning noldan farqli elementlari ko‘paytmasi nol emas, demak, $x_1 \neq x_2$ va $x_2$ — qolgan ikki ildizdan biri; uchinchi ildiz — $x_3$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Viyet formulalariga ko‘ra $x_1 + x_2 + x_3 = -a$.</summary>
+      <div class="sent-body">
+        <p>Kubik tenglama uchun Viyet formulasi: agar $x^3 + ax^2 + bx + c = (x - x_1)(x - x_2)(x - x_3)$ bo‘lsa, $x^2$ oldidagi koeffitsiyentlarni taqqoslab, $x_1 + x_2 + x_3 = -a$ ni hosil qilamiz (<a data-lesson="7.73"></a>). Ildizlar karraliligi bilan olinadi; $x_1 \neq x_2$ bo‘lgani uchun $x_3$ ildiz bir qiymatli aniqlangan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda va keyingi formulalarda «$= -a$» dagi minus uzun chiziqcha bilan terilgan; iqtibosda — oddiy minus.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Bundan tashqari, (6) ga ko‘ra $x_1 + x_2 = 2p \in F_{k-1}$.</summary>
+      <div class="sent-body">
+        <p>$x_1 + x_2 = (p + q\alpha) + (p - q\alpha) = 2p$, bunda (6) ga ko‘ra $p \in F_{k-1}$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540" data-role="4.1-teoremaning isboti">Shuning uchun $x_3 = -a - 2p \in F_{k-1}$, bu esa (4) farazga zid. $\square$</summary>
+      <div class="sent-body">
+        <p>$x_3 = -a - (x_1 + x_2) = -a - 2p$; $a \in \mathbf{Q} \subset F_{k-1}$, $p \in F_{k-1}$, maydon qo‘shishga nisbatan yopiq — demak, $x_3 \in F_{k-1}$. Ammo (4) ga ko‘ra $F_{k-1}$ da birorta ham ildiz yotmaydi. Ziddiyat qiyin yarmini isbotlaydi. $\square$</p>
+        <p>Mohiyati bir jumlada: <b>ildizlar kvadrat radikallar minorasiga qo‘shma juftlar bo‘lib «keladi»</b>, kubik tenglamaning ildizlari soni esa toq — ulardan biri bir qavat pastda bo‘lib qolishi shart va shu tariqa $\mathbf{Q}$ gacha tushamiz.</p>
+        <div class="env note" data-label="Boshqa yo‘l">
+          <p>Darajalar orqali: agar keltirilmaydigan kubik $f$ ning $x_1$ ildizi $2^k$ darajali minorada yotsa, u holda $3 = [\mathbf{Q}(x_1) : \mathbf{Q}]$ soni $2^k$ ni bo‘ladi — bu mumkin emas (<a data-lesson="7.81"></a>). Ratsional ildizsiz kubik polinom esa keltirilmaydi (4.2-natija, <a href="#s27">№&nbsp;27</a>).</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="540–541" data-role="4.2-natija">4.2-NATIJA. <em>Ratsional koeffitsiyentli</em> (1) <em>tenglama kvadrat radikallarda shunda va faqat shunda yechiladi, qachonki $x^3 + ax^2 + bx + c$ polinom</em> $\mathscr{Q}[x]$ <em>halqada keltirilmaydigan bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>4.1-teoremaning yoyiluvchanlik tilidagi qayta ifodasi. Maydon ustidagi kubik polinomning musbat darajali ko‘paytuvchilarga yoyilishi — bu «$1 + 2$» yoki «$1 + 1 + 1$», ya’ni har doim $d \in \mathbf{Q}$ bo‘lgan $x - d$ chiziqli ko‘paytuvchi, ya’ni ratsional ildiz bor (2-mashq, <a href="#s63">№&nbsp;63</a>). Demak: <b>ratsional ildiz bor $\Leftrightarrow$ polinom $\mathscr{Q}[x]$ da keltiriladi</b> va 4.1-teoremaga ko‘ra tenglama kvadrat radikallarda shunda va faqat shunda yechiladi, qachonki polinom <b>keltiriladigan</b> bo‘lsa.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «shunda va faqat shunda, qachonki $x^3 + ax^2 + bx + c$ polinom $\mathscr{Q}[x]$ halqada <i>keltirilmaydigan</i> bo‘lsa» deb bosilgan (skan kesmasida ruscha «ne-» aniq ko‘rinadi: to‘g‘ri «privodim» («keltiriladigan») so‘zi bor bo‘lgani holda noto‘g‘ri so‘z); iqtibosda — bosilganidek. Bu 4.1-teoremaga qarama-qarshi. Kontrmisol: $x^3 - 2$ polinom $\mathscr{Q}[x]$ da keltirilmaydi, $x^3 - 2 = 0$ tenglama esa kvadrat radikallarda yechilmaydi (<a href="#s32">№&nbsp;32</a>); $x^3 - x = x(x - 1)(x + 1)$ keltiriladi, tenglama esa yechiladi (ildizlari ratsional). To‘g‘ri ifoda: <em>kvadrat radikallarda shunda va faqat shunda yechiladi, qachonki $x^3 + ax^2 + bx + c$ polinom $\mathscr{Q}[x]$ halqada keltiriladigan bo‘lsa</em> (teng kuchli ravishda: shunda va faqat shunda yechilmaydi, qachonki keltirilmaydigan bo‘lsa).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «neprivodim» («keltirilmaydigan») so‘zidagi «o» harfi chap tomonidan uzilib bosilgan va teskari «e» ga o‘xshaydi; bir ma’noli o‘qiladi.</p>
+        </div>
+        <p>Misollar: (a) $x^3 - 7x + 6 = (x - 1)(x - 2)(x + 3)$ — keltiriladi, yechiladi; (b) $x^3 + x + 1$ — $\pm 1$ nomzodlar $3$ va $-1$ ni beradi, ildiz yo‘q, keltirilmaydi, yechilmaydi; (c) <code>sympy.factor_list(x**3 - 2)</code> natijasi <code>(1, [(x**3 - 2, 1)])</code> — bitta ko‘paytuvchi, polinom keltirilmaydi.</p>
+      </div>
+    </details>
+    <div data-widget="ratroots" data-config='{"fig": 1, "poly": 0}'>
+      <p class="figcaption">1-rasm. Kubik tenglamaning ratsional ildizi bormi? «tenglama» almashtirgichi: paragrafning tenglamalari — $x^3 - 2$ (kubni ikkilantirish), $8x^3 - 6x - 1$ ($\pi/3$ burchak triseksiyasi), $t^3 + t^2 - 2t - 1$ (yettiburchak), $4x^3 - 3x$ ($\pi/2$ burchak), $8x^3 - 6x + 1$ (6-mashq) va $x^3 - 7x + 6$. Yuqorida — polinom grafigi (matn rangida) va uning haqiqiy ildizlari (ko‘k nuqtalar); gorizontal o‘qda ($x$ o‘qi, yettiburchak tenglamasida — $t$ o‘qi) $\pm m/q$ nomzodlar belgilangan, bu yerda $m$ ozod hadni, $q$ esa bosh koeffitsiyentni bo‘ladi (ozod had $0$ ga teng bo‘lsa, nomzod bitta — $0$). «Qadam» tugmasi navbatdagi nomzodni tekshiradi: undagi qiymat jadvalda paydo bo‘ladi, tekshirilgan nomzod o‘qda to‘q sariq rangga kiradi, topilgan ildiz esa ko‘k kvadrat bo‘ladi; «Qaytadan» tugmasi boshiga qaytaradi. Tabloda — tekshirilgan nomzodlar soni va 4.1-teorema bo‘yicha xulosa: «yechiladi» (ratsional ildiz topildi) yoki «yechilmaydi» (nomzodlar tugadi).</p>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <h2>Kvadrat radikallarda yechilmaydigan masalalarga misollar</h2>
+  <div class="reader">
+    <p class="reader-h">Kvadrat radikallarda yechilmaydigan masalalarga misollar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="541">Geometriyada isbotlanadiki, ratsional koeffitsiyentli $x^3 + ax^2 + bx + c = 0$ tenglamaning ildizlarini sirkul va chizg‘ich bilan shunda va faqat shunda yasash mumkin, qachonki bu tenglama kvadrat radikallarda yechilsa, ya’ni bu tenglamani yechish kvadrat tenglamalar zanjirini yechishga keltirilsa.</summary>
+      <div class="sent-body">
+        <p>Algebradan geometriyaga ko‘prik. Kitob yasashlar bilan bog‘lanishni isbotsiz qabul qiladi («geometriyada isbotlanadi»).</p>
+        <ul>
+          <li>Sirkul va chizg‘ich bilan yasashlar birlik kesmadan ($\mathbf{C}$ tekislikdagi $0$ va $1$ nuqtalardan) boshlanadi. Yangi nuqtalar — allaqachon yasalgan nuqtalar orqali o‘tkazilgan to‘g‘ri chiziqlar va aylanalarning kesishish nuqtalari. Ikki to‘g‘ri chiziqning kesishishi koordinatalarning ratsional ifodalarini, aylana bilan kesishish esa kvadrat tenglamaning yechimini beradi. Shuning uchun har bir yasalgan nuqta $\mathbf{Q}$ ning kvadratik kengaytmalari minorasida yotadi.</li>
+          <li>Aksincha, uzunliklarni qo‘shish, ayirish, ko‘paytirish, bo‘lish va uzunlikdan kvadrat ildiz chiqarish sirkul va chizg‘ich bilan bajariladi.</li>
+        </ul>
+        <p>Yakun (umumiy shakl): <b>kompleks son sirkul va chizg‘ich bilan shunda va faqat shunda yasaladi, qachonki u $\mathscr{Q}$ ning kvadratik kengaytmalari minorasidagi biror $\mathscr{F}_k$ maydonda yotsa</b>. Ratsional koeffitsiyentli kubik tenglama uchun bu 4.1-teoremaga ko‘ra ratsional ildiz borligiga teng kuchli. Kitob keyin buni qadimning uchta klassik masalasiga qo‘llaydi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob faktni faqat kubik tenglamalar uchun ifodalaydi, yettiburchak haqidagi masalada (<a href="#s57">№&nbsp;57</a>) esa uni oltinchi darajali tenglamaga qo‘llaydi — buning uchun yuqorida keltirilgan umumiy shakl kerak.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol"><span class="sp">Kubni ikkilantirish haqidagi masala.</span> <em>Hajmi berilgan kub hajmidan ikki marta katta bo‘lgan kubning qirrasini yasang.</em></summary>
+      <div class="sent-body">
+        <p>Uchta «qadimgi masala»ning birinchisi (Delos masalasi, miloddan avvalgi V asr). Shart: kub berilgan, <i>hajmi</i> ikki marta katta bo‘lgan kubning qirrasini yasash kerak — qirrasi ikki marta katta bo‘lganini emas! Ikki marta katta qirra $8$ marta katta hajm bergan bo‘lar edi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Bizga faqat kesma — berilgan kubning qirrasi berilgan; bu kesmani birlik kesma deb qabul qilamiz.</summary>
+      <div class="sent-body">
+        <p>Uzunlik birligini tanlash: berilgan kubning qirrasi $= 1$, hajmi $= 1$. U holda «sirkul va chizg‘ich bilan» degani: $0$ va $1$ nuqtalardan boshlab.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">U holda izlanayotgan kub qirrasining $x$ uzunligi quyidagi tenglamani qanoatlantiradi: $$\text{(1)}\quad x^3 - 2 = 0.$$</summary>
+      <div class="sent-body">
+        <p>Izlanayotgan hajm $2$, demak, $x^3 = 2$, $x = \sqrt[3]{2} \approx 1{,}2599$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Bu tenglama kvadrat radikallarda yechilmaydi, chunki ratsional ildizlarga ega emas.</summary>
+      <div class="sent-body">
+        <p>$x^3 - 2$ ning ratsional ildizi $2$ ning bo‘luvchisi: nomzodlar $\pm1$, $\pm2$; $1 - 2 = -1$, $-1 - 2 = -3$, $8 - 2 = 6$, $-8 - 2 = -10$ — birortasi ham nol emas. 4.1-teoremaga ko‘ra (<a href="#s10">№&nbsp;10</a>) tenglama kvadrat radikallarda yechilmaydi. Teng kuchli ravishda: $[\mathscr{Q}(\sqrt[3]{2}) : \mathscr{Q}] = 3$ — ikkining darajasi emas.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Demak, (1) tenglamaning ildizlarini <em>sirkul va chizg‘ich bilan yasab bo‘lmaydi.</em></summary>
+      <div class="sent-body">
+        <p><a href="#s28">№&nbsp;28</a> dagi geometrik faktga ko‘ra $\sqrt[3]{2}$ sonini yasab bo‘lmaydi — sirkul va chizg‘ich bilan kubni ikkilantirish mumkin emas (P. Vansel, 1837). Bu <i>aniq</i> yasash mumkin emasligi haqidagi tasdiq: taqriban — istalgancha aniqlik bilan — yasash mumkin, boshqa asboblar (nevsis, konus kesimlar) bilan ham.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol"><span class="sp">Burchak triseksiyasi haqidagi masala.</span> <em>Berilgan burchakni teng uch qismga bo‘ling.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi qadimgi masala: <b>burchak triseksiyasi</b>. «Berilgan» so‘zi muhim: <i>istalgan</i> burchak uchun umumiy usul talab qilinadi. Ba’zi burchaklar uchga oson bo‘linadi ($90^\circ$ uchun $30^\circ$ ni yasash kifoya), shuning uchun mumkin emasligini isbotlashga bo‘linmaydigan <i>bitta</i> burchakni ko‘rsatish yetarli — kitob $60^\circ$ ni oladi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">$O$ nuqtadan chiqqan va $\varphi$ burchak hosil qilgan ikkita nur berilgan deb hisoblashimiz mumkin.</summary>
+      <div class="sent-body">
+        <p>Burchak umumiy $O$ uchli ikki nur bilan berilgan; burchak kattaligini $\varphi$ bilan belgilaymiz.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Birlik radiusli doira yoyini o‘tkazamiz.</summary>
+      <div class="sent-body">
+        <p>Markazi $O$, radiusi $1$ bo‘lgan aylana (birlik kesma berilgan) nurlarni $P_0$ va $P$ nuqtalarda — «birlik doira»ning nuqtalarida — kesadi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Shunday $A$ nuqta yasaymizki, $OA$ kesmaning uzunligi $a = \cos\varphi$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$A$ — $P$ nuqtaning birinchi nurdagi proyeksiyasi (perpendikulyar sirkul va chizg‘ich bilan yasaladi); $OA = \cos\varphi$ (o‘tmas burchakda — nurning davomida, ishorasini hisobga olgan holda). Shu tariqa burchak haqidagi masala $a = \cos\varphi$ son haqidagi masalaga aylanadi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Aksincha: uzunligi $\cos\varphi$ bo‘lgan $OA$ kesmani bilgan holda, burchakni sirkul va chizg‘ich bilan yasash oson.</summary>
+      <div class="sent-body">
+        <p>Teskari o‘tish: $\cos\varphi$ uzunlikdagi kesma bo‘yicha $A$ nuqtadan birlik aylana bilan kesishguncha perpendikulyar chiqaramiz — $P$ nuqta va $\varphi$ burchak hosil bo‘ladi. Demak, «$\psi$ burchakni yasash» $\Leftrightarrow$ «$\cos\psi$ sonini yasash».</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">Shuning uchun izlanayotgani $x = \cos\frac{\varphi}{3}$ burchak deb hisoblashimiz mumkin.</summary>
+      <div class="sent-body">
+        <p>Burchakni uchga bo‘lish — $\varphi/3$ burchakni, ya’ni <a href="#s38">№&nbsp;38</a> ga ko‘ra $x = \cos\frac{\varphi}{3}$ sonini yasash demakdir.</p>
+        <div class="env note" data-label="Izoh">
+          <p>«Izlanayotgani $x = \cos\frac{\varphi}{3}$ <i>burchak</i>» — qisqa yozuv: $x$ burchak emas, izlanayotgan $\frac{\varphi}{3}$ burchakning kosinusi (kesma uzunligi); kitob burchak va uning kosinusini oldingi jumlaga (<a href="#s38">№&nbsp;38</a>) asoslanib bir narsa deb qaraydi. Aniqrog‘i: «izlanayotgani $x = \cos\frac{\varphi}{3}$ soni».</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="541" data-role="Misol">$$\cos\varphi + i\sin\varphi = \left(\cos\tfrac{\varphi}{3} + i\sin\tfrac{\varphi}{3}\right)^3 = \cos^3\tfrac{\varphi}{3} - 3\cos\tfrac{\varphi}{3}\sin^2\tfrac{\varphi}{3} + i\left(3\cos^2\tfrac{\varphi}{3}\sin\tfrac{\varphi}{3} - \sin^3\tfrac{\varphi}{3}\right),$$ bo‘lgani uchun $$\cos\varphi = \cos^3\tfrac{\varphi}{3} - 3\cos\tfrac{\varphi}{3}\sin^2\tfrac{\varphi}{3} = \cos^3\tfrac{\varphi}{3} - 3\cos\tfrac{\varphi}{3}\left(1 - \cos^2\tfrac{\varphi}{3}\right)$$ va $$4\cos^3\tfrac{\varphi}{3} - 3\cos\tfrac{\varphi}{3} - \cos\varphi = 0.$$</summary>
+      <div class="sent-body">
+        <p>Muavr formulasi (<a data-lesson="7.24"></a>) orqali uchlangan burchak formulasi: $\theta = \frac{\varphi}{3}$ da $(\cos\theta + i\sin\theta)^3 = \cos 3\theta + i\sin 3\theta$. Kubni binom bo‘yicha ochamiz: $(c + is)^3 = c^3 + 3c^2(is) + 3c(is)^2 + (is)^3 = (c^3 - 3cs^2) + i(3c^2s - s^3)$. Haqiqiy qismlarni taqqoslaymiz: $\cos\varphi = c^3 - 3cs^2$; $s^2 = 1 - c^2$ ni qo‘yamiz: $\cos\varphi = c^3 - 3c + 3c^3 = 4c^3 - 3c$. Yakun — mashhur $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$ formula.</p>
+        <p>Sonlarda tekshirish: $\theta = 20^\circ$: $4\cos^3 20^\circ - 3\cos 20^\circ \approx 4\cdot 0{,}82977 - 2{,}81908 = 3{,}31908 - 2{,}81908 = 0{,}50000 = \cos 60^\circ$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikki hisobdagi «$=$» belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda har biri bir marta berilgan, har bir hisob — bir satrda. Hisoblardagi $\frac{\varphi}{3}$ kasrlar mayda terilgan ($\tfrac{\varphi}{3}$ kabi), $\varphi$ harfi — tik, kirill «f» harfi shaklida.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">$x = \cos\frac{\varphi}{3}$ bo‘lgani uchun $$\text{(1)}\quad 4x^3 - 3x - a = 0.$$</summary>
+      <div class="sent-body">
+        <p>$x = \cos\frac{\varphi}{3}$ va $a = \cos\varphi$ ni qo‘yamiz (<a href="#s37">№&nbsp;37</a>): $4x^3 - 3x - a = 0$. Bu tenglamaning ildizlari: $\cos\frac{\varphi}{3}$, $\cos\frac{\varphi + 2\pi}{3}$, $\cos\frac{\varphi + 4\pi}{3}$ — burchaklari bir-biridan aylanishning uchdan biriga farq qiladigan uchta kosinus.</p>
+        <div class="env warn" data-label="Diqqat">
+          <p>4.1-teorema ratsional koeffitsiyentlar haqida gapiradi; $a = \cos\varphi$ esa har doim ham ratsional emas. Shuning uchun kitob $\cos\varphi$ ratsional bo‘lgan aniq burchaklarni oladi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">$\varphi = \frac{\pi}{2}$ da $a = 0$ va shuning uchun (1) tenglama kvadrat radikallarda yechiladi.</summary>
+      <div class="sent-body">
+        <p>$\varphi = 90^\circ$ da: $4x^3 - 3x = x(4x^2 - 3) = 0$ — ratsional ildiz $0$, yechiladi; ildizlari $0$, $\pm\frac{\sqrt{3}}{2}$ va $\cos 30^\circ = \frac{\sqrt{3}}{2}$ — to‘g‘ri burchak uchga bo‘linadi ($30^\circ$ ni yasash oson).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\varphi = \frac{\pi}{2}$» bilan «$a = 0$» orasida vergul yo‘q — ikki formula bo‘sh joy orqali yonma-yon turibdi; bunday o‘qiladi: «$\varphi = \frac{\pi}{2}$ da $a = 0$ ga egamiz».</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">Agar $\varphi = \frac{\pi}{3}$ bo‘lsa, u holda $a = \cos\frac{\pi}{3} = \frac{1}{2}$ va biz quyidagi tenglamani hosil qilamiz: $$\text{(2)}\quad 8x^3 - 6x - 1 = 0.$$</summary>
+      <div class="sent-body">
+        <p>$\varphi = 60^\circ$ da: $a = \frac{1}{2}$, $4x^3 - 3x - \frac{1}{2} = 0$; $2$ ga ko‘paytiramiz — koeffitsiyentlar butun: $8x^3 - 6x - 1 = 0$. Uning ildizi $\cos 20^\circ \approx 0{,}9397$ (<code>sympy.minimal_polynomial(cos(pi/9), x)</code> → <code>8*x**3 - 6*x - 1</code>).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">Unda $y = 2x$ deb olib, quyidagini hosil qilamiz: $$\text{(3)}\quad y^3 - 3y - 1 = 0.$$</summary>
+      <div class="sent-body">
+        <p>$y = 2x$ almashtirish tenglamani keltirilgan holga keltiradi: $8x^3 = (2x)^3 = y^3$, $6x = 3y$. $y = 2\cos 20^\circ \approx 1{,}8794$ ildizli $y^3 - 3y - 1 = 0$ hosil bo‘ladi; qolgan ildizlar $\approx -0{,}3473$ va $\approx -1{,}5321$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">(3) tenglama va, demak, (2) ham kvadrat radikallarda yechilmaydi, chunki ratsional ildizlarga ega emas.</summary>
+      <div class="sent-body">
+        <p>Keltirilgan $y^3 - 3y - 1$ ning ratsional ildizi — $1$ ning butun bo‘luvchisi: $y = \pm1$; $1 - 3 - 1 = -3$, $-1 + 3 - 1 = 1$ — ildiz emas. 4.1-teoremaga ko‘ra (3) yechilmaydi. (2) tenglamaning ildizlari — o‘sha ildizlarning $2$ ga bo‘lingani ($x = y/2$) va ildizlar yasagan maydonlar ham o‘sha — shuning uchun (2) ham yechilmaydi.</p>
+        <div class="env note" data-label="Kardano formulasi bilan bog‘lanish">
+          <p>$y^3 - 3y - 1$ ning uchta haqiqiy ildizi bor, Kardano formulasi (<a data-lesson="7.77"></a>) esa ularni kompleks sonlardan olingan kub ildizlar orqali ifodalaydi: $y = \sqrt[3]{\frac{1 + \sqrt{-3}}{2}} + \sqrt[3]{\frac{1 - \sqrt{-3}}{2}}$ — «keltirilmaydigan hol». 4.1-teorema kub ildizlarsiz nega iloj yo‘qligini tushuntiradi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">Demak, bu tenglamalarning ildizlarini sirkul va chizg‘ich bilan yasash mumkin emas.</summary>
+      <div class="sent-body">
+        <p><a href="#s28">№&nbsp;28</a> dagi faktga ko‘ra $\cos 20^\circ$ sonini yasab bo‘lmaydi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">Shunday qilib, $\pi/3$ burchakni <em>sirkul va chizg‘ich bilan teng uch qismga bo‘lish mumkin emas.</em></summary>
+      <div class="sent-body">
+        <p>Agar $60^\circ$ burchak uchga bo‘linganida, $20^\circ$ burchak va <a href="#s38">№&nbsp;38</a> ga ko‘ra $\cos 20^\circ$ kesma hosil bo‘lar edi — ziddiyat. $60^\circ$ burchakning o‘zi yasaladi (teng tomonli uchburchak), shuning uchun <b>triseksiyaning umumiy usuli yo‘q</b>: u shu burchakning o‘zidayoq uddasidan chiqa olmaydi. Shu bilan birga ba’zi burchaklar ($90^\circ$, $180^\circ$, $45^\circ$) bo‘linadi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol"><span class="sp">Muntazam yettiburchakni yasash haqidagi masala.</span> <em>Birlik doiraga ichki chizilgan muntazam yettiburchakni yasang.</em></summary>
+      <div class="sent-body">
+        <p>Uchinchi masala: <b>muntazam yettiburchak</b>. Birlik doiraga ichki chizilgan degani — uchlari markazi koordinatalar boshida bo‘lgan $1$ radiusli aylanada yotadi; uchlaridan biri — $1$ nuqta.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">$z^7 - 1 = 0$ tenglamaning ildizlari tekislikda birlik doiraga ichki chizilgan muntazam yettiburchakning uchlari bilan tasvirlanadi.</summary>
+      <div class="sent-body">
+        <p>$z^7 = 1$ ning ildizlari — $\varepsilon_j = \cos\frac{2\pi j}{7} + i\sin\frac{2\pi j}{7}$ sonlar, $j = 0, \ldots, 6$ (<a data-lesson="7.24"></a>): moduli $1$, argumentlari $\frac{2\pi}{7}$ qadam bilan — muntazam yettiburchakning uchlari. Yettiburchakni yasash $\Leftrightarrow$ $\varepsilon_1$ nuqtani yasash.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">Bu tenglamaning ildizlaridan biri birga teng, qolganlari esa quyidagi tenglamani qanoatlantiradi: $$\text{(1)}\quad z^6 + z^5 + z^4 + z^3 + z^2 + z + 1 = 0.$$</summary>
+      <div class="sent-body">
+        <p>$z^7 - 1 = (z - 1)(z^6 + z^5 + z^4 + z^3 + z^2 + z + 1)$ — $z - 1$ ga bo‘lish (geometrik progressiya yig‘indisi). $1$ dan boshqa oltita uch — ikkinchi ko‘paytuvchining ($\Phi_7$ doiraviy polinomning; u siljitishdan keyin Eyzenshteyn bo‘yicha keltirilmaydi, <a data-lesson="7.79"></a>) ildizlari.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">(1) tenglama kvadrat radikallarda yechilmasligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: tenglama oltinchi darajali — 4.1-teorema unga to‘g‘ridan to‘g‘ri qo‘llanmaydi, shuning uchun u kubik tenglamaga keltiriladi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">(1) tenglamaning ikkala qismini $z^3$ ga bo‘lib va qo‘shiluvchilarni guruhlab, quyidagini hosil qilamiz: $$\left(z + \tfrac{1}{z}\right)^3 - 3\left(z + \tfrac{1}{z}\right) + \left(z + \tfrac{1}{z}\right)^2 + \left(z + \tfrac{1}{z}\right) - 1 = 0.$$</summary>
+      <div class="sent-body">
+        <p>$z^3 \neq 0$ ga bo‘lamiz: $z^3 + z^2 + z + 1 + z^{-1} + z^{-2} + z^{-3} = 0$. Simmetrik juftlarni guruhlaymiz: $z^3 + z^{-3}$, $z^2 + z^{-2}$, $z + z^{-1}$. $t = z + \frac{1}{z}$ orqali ifodalaymiz: $t^2 = z^2 + 2 + z^{-2}$, $t^3 = z^3 + 3z + 3z^{-1} + z^{-3}$, shuning uchun $z^2 + z^{-2} = t^2 - 2$, $z^3 + z^{-3} = t^3 - 3t$. O‘rniga qo‘yamiz: $(t^3 - 3t) + (t^2 - 2) + t + 1 = 0$. Kitob $-2 + 1 = -1$ ni guruhlab, xuddi shuni yozadi (tekshirilgan: kitobdagi tenglikni $z^3$ ga ko‘paytirish yana $z^6 + \ldots + 1$ ni beradi).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">$$\text{(2)}\quad t = z + \tfrac{1}{z},$$ deb olib, quyidagini hosil qilamiz: $$\text{(3)}\quad t^3 + t^2 - 2t - 1 = 0.$$</summary>
+      <div class="sent-body">
+        <p>Yakun: $t^3 - 3t + t^2 + t - 1 = t^3 + t^2 - 2t - 1$. $\varepsilon_1$ uch uchun: $t = \varepsilon_1 + \overline{\varepsilon_1} = 2\cos\frac{2\pi}{7} \approx 1{,}2470$; (3) ning qolgan ildizlari — $2\cos\frac{4\pi}{7} \approx -0{,}4450$ va $2\cos\frac{6\pi}{7} \approx -1{,}8019$ (<code>sympy.minimal_polynomial(2*cos(2*pi/7), x)</code> → <code>x**3 + x**2 - 2*x - 1</code>).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">(3) tenglama kvadrat radikallarda yechilmaydi, chunki ratsional ildizlarga ega emas.</summary>
+      <div class="sent-body">
+        <p>Nomzodlar $t = \pm 1$: $1 + 1 - 2 - 1 = -1$, $-1 + 1 + 2 - 1 = 1$ — ildiz emas. 4.1-teoremaga ko‘ra (3) yechilmaydi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542" data-role="Misol">(1) tenglama kvadrat radikallarda yechilmaydi.</summary>
+      <div class="sent-body">
+        <p>Keyingi jumlada isbotlanadigan tasdiq: (3) ning yechilmasligidan (1) ning yechilmasligi keltirib chiqariladi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="542–543" data-role="Misol">Haqiqatan ham, agar (1) tenglama kvadrat radikallarda yechilganida, (2) ga ko‘ra (3) tenglama ham kvadrat radikallarda yechilgan bo‘lar edi.</summary>
+      <div class="sent-body">
+        <p>Nega: agar (1) ning barcha ildizlari kvadratik kengaytmalar minorasining $\mathscr{F}_k$ maydonida yotsa, u holda har bir $z$ ildiz bilan birga u yerda $\frac{1}{z}$ ham, demak, (2) ga ko‘ra $t = z + \frac{1}{z}$ ham yotadi. (3) ning har bir ildizi (1) ning mos ildizidan shu tariqa hosil bo‘ladi ($2\cos\frac{2\pi j}{7} = \varepsilon_j + \varepsilon_j^{-1}$), demak, (3) ning barcha ildizlari $\mathscr{F}_k$ da yotadi — (3) yechiladigan bo‘lar edi. Bu <a href="#s54">№&nbsp;54</a> ga zid.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="Misol">Demak, (1) tenglamaning ildizlarini sirkul va chizg‘ich bilan yasash mumkin emas.</summary>
+      <div class="sent-body">
+        <p><a href="#s28">№&nbsp;28</a> dagi faktning umumiy shakliga ko‘ra (aynan kvadratik kengaytmalar minoralaridagi sonlar yasaladi) $z^6 + \ldots + 1 = 0$ ning ildizlarini yasab bo‘lmaydi. Bundan ham soddasi: agar $\varepsilon_1$ uch yasalgan bo‘lsa, $2\cos\frac{2\pi}{7}$ (ikkilangan abssissa) ham yasalgan bo‘ladi — u esa ratsional ildizsiz kubik (3) ning ildizi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="Misol">Bundan <em>muntazam yettiburchakni sirkul va chizg‘ich bilan yasash mumkin emasligi</em> kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Uchinchi masalaning yakuni: muntazam $7$-burchak yasalmaydi. Darajalar orqali: $[\mathscr{Q}(\cos\frac{2\pi}{7}) : \mathscr{Q}] = 3$ — ikkining darajasi emas.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543">Qaysi natural $n$ $(n > 2)$ sonlar uchun muntazam $n$-burchakni sirkul va chizg‘ich yordamida yasash mumkin?</summary>
+      <div class="sent-body">
+        <p>Umumiy savol: qaysi $n$ uchun muntazam $n$-burchak yasaladi? $n \geqslant 3$ — ko‘pburchakning kamida uchta uchi bor. Biz bilamiz: $3, 4, 5, 6$ — ha (maktabdagi yasashlar, $5$ — 5-mashq), $7$ — yo‘q (<a href="#s58">№&nbsp;58</a>), $9$ — yo‘q (6-mashq). 2-rasm $3$ dan $30$ gacha bo‘lgan $n$ uchun javobni ko‘rsatadi.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543">Bu savol 1796-yilda Gauss tomonidan to‘liq hal qilingan.</summary>
+      <div class="sent-body">
+        <p>1796-yil 30-martda o‘n sakkiz yoshli Gauss muntazam $17$-burchakni yasash usulini topdi — bu Yevklid davridan beri muntazam ko‘pburchakning birinchi yangi yasalishi edi. Umumiy nazariyani u «Arifmetik tadqiqotlar» (Disquisitiones Arithmeticae, 1801) asarida e’lon qilgan.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«1796-yilda … to‘liq hal qilingan» — noaniq. 1796-yilda Gauss $17$-burchakni yasagan; yetarli shart (agar $n$ kerakli ko‘rinishda bo‘lsa, yasash mumkin) 1801-yilgi «Arifmetik tadqiqotlar»da isbotlangan. Zarurligini (boshqa $n$ lar yasalmaydi) Gauss isbotsiz aytgan; uni 1837-yilda P. Vansel isbotlagan. Shuning uchun teorema <b>Gauss — Vansel</b> teoremasi deb ataladi.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543">Gauss isbotlaganki, yasash shunda va faqat shunda mumkin, qachonki $n$ ni $$n = 2^kp_1p_2 \ldots p_m,$$ ko‘rinishda ifodalash mumkin bo‘lsa, bu yerda $k$ — natural son, $p_1$, $\ldots$, $p_m$ esa — $2^m + 1$ ko‘rinishidagi har xil tub sonlar $(m \in \mathbf{N} \setminus \{0\})$.</summary>
+      <div class="sent-body">
+        <p>Kitobdagi ifoda va standart <b>Gauss — Vansel teoremasi</b>: <em>muntazam $n$-burchak ($n \geqslant 3$) sirkul va chizg‘ich bilan shunda va faqat shunda yasaladi, qachonki $n = 2^k p_1 \cdots p_s$ bo‘lsa, bu yerda $k \geqslant 0$, $p_1, \ldots, p_s$ ($s \geqslant 0$) esa — juft-jufti bilan har xil $F_r = 2^{2^r} + 1$ Ferma tub sonlari</em>. Teng kuchli ravishda: Eyler funksiyasining $\varphi(n)$ qiymati — ikkining darajasi. Beshta Ferma tub soni ma’lum: $3, 5, 17, 257, 65537$. Kitob bilan bandma-band solishtirish:</p>
+        <div class="table-wrap"><table class="data">
+        <thead><tr><th>Band</th><th>Kitob</th><th>Gauss — Vansel</th><th>Xulosa</th></tr></thead>
+        <tbody>
+        <tr><td>tub ko‘paytuvchilar</td><td>$2^m + 1$, $m \in \mathbf{N}\setminus\{0\}$ ko‘rinishidagi tub sonlar</td><td>$2^{2^r} + 1$, $r \geqslant 0$ Ferma tub sonlari</td><td>teng kuchli: agar $2^m + 1$ tub bo‘lsa, u holda $m$ — ikkining darajasi (toq $u &gt; 1$ bilan $m = 2^r u$ bo‘lganda $2^{2^r} + 1$ soni $2^m + 1$ ni bo‘ladi; masalan, $2^6 + 1 = 65 = 5\cdot 13$). Saralash bilan tekshirilgan: $m \leqslant 39$ da $2^m + 1$ faqat $m = 1, 2, 4, 8, 16$ bo‘lganda tub. Kitob buni tushuntirmaydi, ammo uning ifodasi to‘g‘ri: «$2^m + 1$ ko‘rinishidagi tub sonlar» — aynan Ferma tub sonlari.</td></tr>
+        <tr><td>$k$ ko‘rsatkich</td><td>«natural son»</td><td>$k \geqslant 0$</td><td>mos keladi: Kulikovda $\mathbf{N}$ to‘plam $0$ ni o‘z ichiga oladi (<a data-lesson="7.18"></a>; shu jumlaning o‘zida u nolni chiqarib tashlash uchun $\mathbf{N}\setminus\{0\}$ deb yozadi). $\mathbf{N} = \{1, 2, \ldots\}$ bo‘lganda formula $n = 3, 5, 15, 17$ ni yo‘qotgan bo‘lar edi — boshqa an’anaga o‘rgangan o‘quvchi $k = 0$ ga ruxsat berilganini yodda tutishi kerak.</td></tr>
+        <tr><td>tub sonlar miqdori</td><td>$p_1p_2 \ldots p_m$</td><td>$s \geqslant 0$</td><td>toq tub sonlarsiz hol ($n = 4, 8, 16$) kitob yozuvida bo‘sh ko‘paytma sifatida nazarda tutiladi; bundan tashqari, $m$ harfi ikki marta band qilingan — ko‘paytuvchilar soni va $2^m + 1$ dagi ko‘rsatkich. <b>Belgilashlardagi noaniqlik.</b></td></tr>
+        <tr><td>«har xil»</td><td>bor</td><td>bor</td><td>mos keladi: $9 = 3^2$ yasalmaydi (6-mashq), $25$ ham.</td></tr>
+        <tr><td>«shunda va faqat shunda»</td><td>«Gauss isbotlagan»</td><td>yetarliligi — Gauss (1801), zarurligi — Vansel (1837)</td><td>«shunda va faqat shunda» ifodasining o‘zi to‘g‘ri; zarurlik isbotini Gaussga nisbat berish — <b>noaniqlik</b> (<a href="#s60">№&nbsp;60</a>).</td></tr>
+        <tr><td>$n &gt; 2$</td><td>bor</td><td>$n \geqslant 3$</td><td>mos keladi.</td></tr>
+        </tbody></table></div>
+        <p>Yakun: matematik jihatdan kitobning ifodasi to‘g‘ri ($\mathbf{N} \ni 0$ va bo‘sh ko‘paytma bilan), ammo unda «Ferma» so‘zi yo‘q, $m$ ikki ma’noda ishlatilgan va zarurlikning muallifi noto‘g‘ri ko‘rsatilgan. $3 \leqslant n \leqslant 30$ uchun yasaladi: 3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20, 24, 30; yasalmaydi: 7, 9, 11, 13, 14, 18, 19, 21, 22, 23, 25, 26, 27, 28, 29 (yoyilmalarni va $\varphi(n)$ ni saralash bilan tekshirilgan).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$m$ harfi birdaniga tub ko‘paytuvchilar sonini ($p_1, \ldots, p_m$) va $2^m + 1$ dagi ko‘rsatkichni bildiradi; aniqrog‘i: «$p_1, \ldots, p_s$ — $2^m + 1$ ko‘rinishidagi har xil tub sonlar». $n = 2^k$ hol ($k \geqslant 2$) rasman bo‘sh ko‘paytmani talab qiladi. Bundan tashqari, «Gauss isbotlaganki, yasash shunda va faqat shunda mumkin» — Gauss yetarliligini isbotlagan, zarurligini esa 1837-yilda P. Vansel isbotlagan (<a href="#s60">№&nbsp;60</a>).</p>
+        </div>
+      </div>
+    </details>
+    <div data-widget="ngon" data-config='{"fig": 2, "n": 7}'>
+      <p class="figcaption">2-rasm. Birlik doiraga ichki chizilgan muntazam $n$-burchaklar. «$n$» slayderi — uchlar soni, $3$ dan $30$ gacha. Sirkul va chizg‘ich bilan yasaladigan ko‘pburchak ko‘k rangda, yasalmaydigani to‘q sariq punktir bilan chizilgan; uchlari — $z^n = 1$ ning ildizlari. Chizma ostida — $3$ dan $30$ gacha bo‘lgan barcha $n$ lar tasmasi: ko‘k kataklar — yasaladiganlari, to‘q sariqlari — yasalmaydiganlari, joriy $n$ hoshiyalangan. Tabloda — $n$ ning tub ko‘paytuvchilarga yoyilmasi, Eyler funksiyasining $\varphi(n)$ qiymati (ikkining darajasi — yasaluvchanlik alomati) va Gauss — Vansel teoremasi bo‘yicha xulosa, qaysi ko‘paytuvchi xalaqit berishining izohi bilan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="1-mashq"><strong>1.</strong> $x^6 + x^3 + 1$ polinomning ratsional sonlar maydoni ustida keltirilmasligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Bu — $\Phi_9(x) = \frac{x^9 - 1}{x^3 - 1}$ doiraviy polinom. $x \mapsto x + 1$ siljitish (keltirilmaslik saqlanadi: $f(x) = g(x)h(x)$ yoyilma $f(x + 1) = g(x + 1)h(x + 1)$ yoyilmani beradi va aksincha):</p>
+        <div class="eq nonum plain">$$(x + 1)^6 + (x + 1)^3 + 1 = x^6 + 6x^5 + 15x^4 + 21x^3 + 18x^2 + 9x + 3.$$</div>
+        <p>Bosh koeffitsiyentdan boshqa barcha koeffitsiyentlar $3$ ga bo‘linadi, $3$ ozod had $9$ ga bo‘linmaydi — $p = 3$ bilan Eyzenshteyn mezoni (<a data-lesson="7.79"></a>): polinom $\mathbf{Q}$ ustida keltirilmaydi. (<code>sympy.expand</code> va <code>factor_list</code> bilan tekshirilgan.)</p>
+        <p>Paragraf bilan bog‘lanish: $x^6 + x^3 + 1$ ning ildizlari — birning $9$-darajali boshlang‘ich ildizlari, $[\mathscr{Q}(\varepsilon) : \mathscr{Q}] = 6$ — ikkining darajasi emas, shunday qilib, bu yo‘l bilan ham ko‘rinadiki, muntazam $9$-burchak yasalmaydi (6-mashq).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="2-mashq"><strong>2.</strong> Maydon ustidagi uchinchi darajali polinom yo keltirilmaydigan ekanini, yo shu maydonda ildizga ega ekanini ko‘rsating. $x^5 - 5x^2 + 1$ polinom ratsional sonlar maydoni ustida keltirilmaydigan bo‘ladimi?</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> (1) $\deg f = 3$ va $f$ polinom $\mathscr{P}$ maydon ustida keltiriladigan bo‘lsin: $f = gh$, $\deg g, \deg h \geqslant 1$. $\deg g + \deg h = 3$ bo‘lgani uchun ko‘paytuvchilardan birining, aytaylik $g$ ning darajasi $1$: $g = ux + v$, $u \neq 0$. U holda $-v/u \in P$ — $f$ ning ildizi. Aksincha, $d \in P$ ildiz $x - d$ ko‘paytuvchini beradi (Bezu). Demak, kubik polinom yo keltirilmaydi, yo maydonda ildizga ega ($2$-daraja uchun ham shunday; $4$-daraja uchun esa endi noto‘g‘ri: $\mathbf{Q}$ ustidagi $(x^2 + 1)^2$).</p>
+        <p>(2) $f = x^5 - 5x^2 + 1$ polinom $\mathbf{Q}$ ustida <b>keltirilmaydi</b>. Ratsional ildizlar faqat $\pm1$ bo‘lishi mumkin: $f(1) = -3$, $f(-1) = -5$; chiziqli ko‘paytuvchilar yo‘q. Ammo daraja $5$ va «$2 + 3$» yoyilma ham bo‘lishi mumkin, shuning uchun (1) banddagi mulohaza yetarli emas. $2$ moduli bo‘yicha keltiramiz: $\mathbb{Z}_2$ ustida $\bar f = x^5 + x^2 + 1$. $\mathbb{Z}_2$ da ildiz yo‘q ($\bar f(0) = \bar f(1) = 1$); $\mathbb{Z}_2$ ustidagi yagona keltirilmaydigan kvadrat uchhad — $x^2 + x + 1$, bunda $x^5 + x^2 + 1 = (x^2 + x + 1)(x^3 + x^2) + 1$ — qoldiq $1$. Demak, $\bar f$ polinom $\mathbb{Z}_2$ ustida keltirilmaydi. Agar $\mathbf{Z}$ ustida $f = gh$ bo‘lganida (Gauss lemmasiga ko‘ra bosh koeffitsiyentlari $1$ bo‘lgan butun koeffitsiyentli ko‘paytuvchilarni olish mumkin, <a data-lesson="7.70"></a>), darajalari o‘sha bo‘lgan $\bar f = \bar g\bar h$ o‘rinli bo‘lar edi — ziddiyat. (<code>sympy.factor_list(..., modulus=2)</code> bilan tekshirilgan.)</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$x^5 - 5x^2 + 1$ dagi minus belgisi satr ko‘chirilgan joyda turibdi va keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Izoh">
+          <p>Ikkinchi savol beshinchi darajali polinom haqida, mashqning birinchi tasdig‘i unga qo‘llanmaydi: ratsional ildizlarning yo‘qligi kamlik qiladi. Alohida dalil kerak (yuqorida — $2$ moduli bo‘yicha keltirish).</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="3-mashq"><strong>3.</strong> Ikki o‘zgaruvchili $x^2 + y^2 - 1$ polinomning ratsional sonlar maydoni ustida keltirilmasligini ko‘rsating. U kompleks sonlar maydoni ustida keltiriladimi?</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $f = x^2 + (y^2 - 1)$ ni $K[y]$ halqa ustidagi $x$ ning polinomi sifatida qaraymiz, bu yerda $K = \mathbf{Q}$ yoki $\mathbf{C}$. U $x$ bo‘yicha normalangan, shuning uchun musbat darajali ko‘paytuvchilarga yoyilma — yo $x$ bo‘yicha $0$-darajali ko‘paytuvchi, ya’ni barcha koeffitsiyentlarni ($1$ va $y^2 - 1$ ni) bo‘ladigan $h(y)$, — u holda $h$ — o‘zgarmas, teskarilanuvchi element; yo $x$ bo‘yicha $1$-darajali ikkita ko‘paytuvchi: $f = (x - u(y))(x + u(y))$ — $x$ oldidagi koeffitsiyent $0$ ga teng, demak, $u^2 = -(y^2 - 1) = 1 - y^2$. Ammo $1 - y^2 = (1 - y)(1 + y)$ — $K[y]$ da kvadrat emas: kvadratning har bir ildizi karrali, $1 - y^2$ ning $\pm 1$ ildizlari esa oddiy. Demak, $x^2 + y^2 - 1$ polinom <b>$\mathbf{Q}$ ustida ham, $\mathbf{C}$ ustida ham keltirilmaydi</b>.</p>
+        <p>Savolga javob: yo‘q, kompleks sonlar maydoni ustida ham u keltirilmaydi (<code>factor(x**2 + y**2 - 1, extension=I)</code> yoymaydi). Taqqoslang: $x^2 + y^2 = (x + iy)(x - iy)$ polinom $\mathbf{C}$ ustida keltiriladi — aynan «$-1$» xalaqit beradi. Geometrik jihatdan: aylana — keltirilmaydigan egri chiziq, $\mathbf{C}$ ustidagi $x^2 + y^2 = 0$ esa — to‘g‘ri chiziqlar jufti.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="4-mashq"><strong>4.</strong> $x^5 - 1 = 0$ tenglama kvadrat radikallarda yechilishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $x^5 - 1 = (x - 1)(x^4 + x^3 + x^2 + x + 1)$. $1$ ildiz ratsional. Qolganlari: $x^4 + x^3 + x^2 + x + 1 = 0$ ni $x^2$ ga bo‘lamiz va $t = x + \frac{1}{x}$ deb olamiz (<a href="#s52">№&nbsp;52</a> dagi kabi): $t^2 + t - 1 = 0$, $t = \frac{-1 \pm \sqrt{5}}{2}$. So‘ngra $x^2 - tx + 1 = 0$, $x = \frac{t \pm \sqrt{t^2 - 4}}{2}$.</p>
+        <p>Minora: $F_0 = \mathbf{Q}$, $F_1 = \mathbf{Q}(\sqrt{5})$ ($\alpha_0 = 5$), $F_2 = F_1(\sqrt{\alpha_1})$, bu yerda $\alpha_1 = t_1^2 - 4 = -\frac{5 + \sqrt{5}}{2} \in F_1$, $t_1 = \frac{-1 + \sqrt{5}}{2}$. Ikkinchi $t_2 = \frac{-1 - \sqrt{5}}{2}$ qiymat uchun: $t_2^2 - 4 = \frac{-5 + \sqrt{5}}{2}$ va $(t_1^2 - 4)(t_2^2 - 4) = 5$, shuning uchun $\sqrt{t_2^2 - 4} = \pm\frac{\sqrt{5}}{\sqrt{t_1^2 - 4}} \in F_2$. Beshala ildiz $F_2$ da yotadi, $[F_2 : \mathbf{Q}] = 4$ — tenglama kvadrat radikallarda yechiladi (<a href="#s5">№&nbsp;5</a>). Oshkor ko‘rinishda: $\cos\frac{2\pi}{5} = \frac{\sqrt{5} - 1}{4} \approx 0{,}3090$, $\sin\frac{2\pi}{5} = \sqrt{\frac{5 + \sqrt{5}}{8}} \approx 0{,}9511$ (sonli tekshirilgan: $\varepsilon^5 = 1$).</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="5-mashq"><strong>5.</strong> Muntazam beshburchakni sirkul va chizg‘ich bilan yasash mumkinligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Birlik doiraga ichki chizilgan muntazam beshburchakning uchlari — $z^5 = 1$ ning ildizlari; 4-mashqqa ko‘ra ular kvadratik kengaytmalar minorasida yotadi va shuning uchun yasaladi (<a href="#s28">№&nbsp;28</a>, umumiy shakl). Oshkor yasash: $\cos 72^\circ = \frac{\sqrt{5} - 1}{4}$ ni yasash kifoya: $\sqrt{5}$ — katetlari $1$ va $2$ bo‘lgan to‘g‘ri burchakli uchburchakning gipotenuzasi; $1$ ni ayiramiz, $4$ ga bo‘lamiz (kesmani teng ikkiga bo‘lishni bilamiz). Radiusga $\cos 72^\circ$ kesmani qo‘yib va aylanagacha perpendikulyar chiqarib, uchni hosil qilamiz; keyin vatarni sirkul bilan qo‘yib chiqamiz. Gauss — Vansel bo‘yicha: $5 = 2^{2^1} + 1$ — Ferma tub soni.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="543" data-role="6-mashq"><strong>6.</strong> Muntazam to‘qqizburchakni sirkul va chizg‘ich bilan yasash mumkin emasligini isbotlang,</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> To‘qqizburchakning markaziy burchagi $\frac{2\pi}{9} = 40^\circ$. Agar to‘qqizburchak yasalgan bo‘lsa, $40^\circ$ burchak va (<a href="#s38">№&nbsp;38</a>) $x = \cos 40^\circ$ soni ham yasalgan. Uchlangan burchak formulasiga ko‘ra (<a href="#s40">№&nbsp;40</a>) $4x^3 - 3x = \cos 120^\circ = -\frac{1}{2}$, ya’ni $8x^3 - 6x + 1 = 0$. Ratsional ildizlar $\pm1, \pm\frac12, \pm\frac14, \pm\frac18$ orasida: o‘rniga qo‘yish $3, -1, -1, 3, -\frac{3}{8}, \frac{19}{8}, \frac{17}{64}, \frac{111}{64}$ ni beradi — nollar yo‘q. 4.1-teoremaga ko‘ra tenglama kvadrat radikallarda yechilmaydi, <a href="#s28">№&nbsp;28</a> ga ko‘ra uning ildizlari yasalmaydi — ziddiyat. (<code>sympy.minimal_polynomial(cos(2*pi/9), x)</code> → <code>8*x**3 - 6*x + 1</code>.) Boshqacha: $120^\circ$ burchak yasaladi, uning uchdan biri $40^\circ$ esa — yo‘q; yoki Gauss — Vansel bo‘yicha: $9 = 3^2$, ya’ni $3$ tub ko‘paytuvchi takrorlanadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bobning va kitobning oxirgi jumlasi bo‘lgan 6-mashqning sharti nuqta o‘rniga vergul bilan tugaydi: ruscha matnda «sirkul va chizg‘ich bilan» so‘zlaridan keyin «,» turibdi. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Ratsional ildiz yo‘q — demak, formula ham yo‘q»">
+    <p>4.1-teorema faqat <em>kvadrat</em> radikallarni taqiqlaydi. Kub ildizlarni hech kim taqiqlamagan: $x^3 - 2 = 0$ tenglama $\sqrt[3]{2}$ formula bilan, istalgan kubik tenglama esa Kardano formulasi bilan yechiladi (<a data-lesson="7.77"></a>).</p>
+  </div>
+  <div class="env warn" data-label="4.1-teoremani irratsional koeffitsiyentlarga qo‘llash">
+    <p>$a, b, c \in \mathbf{Q}$ shart muhim. $4x^3 - 3x - \cos\varphi = 0$ tenglamani teorema bilan faqat $\cos\varphi$ ratsional bo‘lganda tekshirish mumkin; $(x - \sqrt{2})(x^2 - 2)$ ning ratsional ildizlari yo‘q, ammo barcha ildizlari — kvadrat radikallar.</p>
+  </div>
+  <div class="env warn" data-label="4.2-natijada «keltiriladigan» bilan «keltirilmaydigan»ni adashtirish">
+    <p>Kvadrat radikallarda yechiladi $\Leftrightarrow$ ratsional ildiz bor $\Leftrightarrow$ kubik polinom $\mathbf{Q}$ ustida <strong>keltiriladi</strong> (kitobda bosma xato — «keltirilmaydigan», <a href="#s27">№&nbsp;27</a>).</p>
+  </div>
+  <div class="env warn" data-label="«Triseksiya barcha burchaklar uchun mumkin emas»">
+    <p><em>Umumiy</em> usul mumkin emas; ayrim burchaklar ($90^\circ$, $180^\circ$, $45^\circ$) uchga bo‘linadi. Mumkin emasligi bitta burchak — $60^\circ$ bilan isbotlanadi.</p>
+  </div>
+  <div class="env warn" data-label="Qirrani ikkilantirib, hajmni ikkilantirish">
+    <p>$2$ qirra $8$ hajmni beradi; $\sqrt[3]{2} \approx 1{,}26$ qirra kerak.</p>
+  </div>
+  <div class="env warn" data-label="Istalgan $m$ uchun $2^m + 1$ ko‘rinishidagi tub sonlar va $k \geqslant 1$">
+    <p>$2^m + 1$ faqat $m = 2^r$ bo‘lganda tub bo‘lishi mumkin — bular $3, 5, 17, 257, 65537$ Ferma tub sonlari; $n = 2^k p_1 \cdots p_s$ dagi $k$ ko‘rsatkich nol bo‘lishi mumkin ($n = 3, 5, 15, 17$), tub ko‘paytuvchilar esa takrorlanmaydi ($9$, $25$ yasalmaydi).</p>
+  </div>
+  <div class="env warn" data-label="Shu paragrafda kitobning bosma xatolari, noaniqliklari va nuqsonlari">
+    <p>Bosma xatolar: $\alpha_0$ o‘rniga «$\alpha \in \mathbf{Q} = F_0$» (<a href="#s8">№&nbsp;8</a>); 6-mashq oxirida nuqta o‘rniga vergul (<a href="#s67">№&nbsp;67</a>); 4.2-natijada «keltiriladigan» o‘rniga «keltirilmaydigan» (<a href="#s27">№&nbsp;27</a>). Noaniqliklar: «1796-yilda Gauss tomonidan to‘liq hal qilingan» va «Gauss isbotlaganki, … shunda va faqat shunda mumkin» — zarurligini Vansel 1837-yilda isbotlagan (<a href="#s60">№&nbsp;60</a>, <a href="#s61">№&nbsp;61</a>); Gauss ifodasida $m$ harfi ikki marta band qilingan (<a href="#s61">№&nbsp;61</a>). Izohlar: kvadrat radikallarda yechiluvchanlik ta’rifida $\sqrt{\alpha_j} \notin F_j$ talab qilinmaydi — «boshqacha aytganda» ifodasini hosil qilish uchun zanjirning «bo‘sh» qadamlarini tashlab yuborish kerak (<a href="#s5">№&nbsp;5</a>); «izlanayotgani $x = \cos\frac{\varphi}{3}$ burchak» — $x$ burchak emas, uning kosinusi (<a href="#s39">№&nbsp;39</a>); geometrik fakt kubik tenglamalar uchun ifodalangan, ammo oltinchi darajali tenglamaga qo‘llangan (<a href="#s28">№&nbsp;28</a>); 4.1-teorema isbotida eng kichik $k$ ni tanlash tushirib qoldirilgan (<a href="#s14">№&nbsp;14</a>); 2-mashqdagi ikkinchi savol beshinchi darajali polinom haqida, birinchi tasdiq unga qo‘llanmaydi (<a href="#s63">№&nbsp;63</a>). Bosma nuqsonlari: $2^{1/3}$ dagi ingichka bir raqami (<a href="#s4">№&nbsp;4</a>); 4.1-teorema formulasida chizig‘i uzilgan «$+$» (<a href="#s10">№&nbsp;10</a>); nuqtasi qo‘shilib ketgan $a_i$ indeksi (<a href="#s5">№&nbsp;5</a>); minusi yaxshi bosilmagan «$F_{k\cdot2}$» (<a href="#s8">№&nbsp;8</a>); ruscha «chto» so‘zidagi bo‘yoqqa to‘lgan «o» va $F_{k-1}$ dagi uzilgan minus (<a href="#s15">№&nbsp;15</a>); ruscha «neprivodim» so‘zidagi uzilgan «o» (<a href="#s27">№&nbsp;27</a>). Terishning o‘ziga xosliklari: satr o‘rtasidagi $\cdots$ ko‘p nuqtasi (<a href="#s6">№&nbsp;6</a>), qism maydon belgisi $\mathrel{-\!\!\!\prec}$ (<a href="#s7">№&nbsp;7</a>), $\mathscr{F}_k$ va $F_k$ ning aralashtirilishi (<a href="#s15">№&nbsp;15</a>), satr ko‘chirilganda takrorlangan «$=$» va «$-$» (<a href="#s18">№&nbsp;18</a>, <a href="#s40">№&nbsp;40</a>, <a href="#s63">№&nbsp;63</a>), «$= -a$» dagi uzun chiziqchali minus (<a href="#s24">№&nbsp;24</a>), $\varphi = \frac{\pi}{2}$ bilan $a = 0$ orasida vergul yo‘qligi (<a href="#s42">№&nbsp;42</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Kvadratik kengaytma</strong> $\mathscr{P}(\alpha)$: $\alpha \notin P$, $\alpha^2 \in P$; uning darajasi $2$, elementlari $p + q\alpha$. $\mathscr{Q}(\sqrt{2})$ va $\mathscr{R}(i) = \mathscr{C}$ — kvadratik, $\mathscr{Q}(\sqrt[3]{2})$ — yo‘q.</li>
+      <li><strong>Kvadrat radikallarda yechiluvchanlik</strong>: ildizlar har bir qavati oldingisi ustida kvadratik bo‘lgan $\mathscr{Q} = \mathscr{F}_0 \subset \ldots \subset \mathscr{F}_k$ minorada yotadi; minoraning darajasi $2^k$. Radikallarda — istalgan darajali ildizlar bilan xuddi shu narsa.</li>
+      <li><strong>4.1-teorema</strong>: $a, b, c \in \mathbf{Q}$ koeffitsiyentli $x^3 + ax^2 + bx + c = 0$ tenglama kvadrat radikallarda yechiladi $\Leftrightarrow$ ratsional ildizi bor. Isbot: ildizlar minoraga qo‘shma $p \pm q\alpha$ juftlar bo‘lib keladi, uchinchi $-a - 2p$ ildiz esa bir qavat pastga tushadi.</li>
+      <li><strong>4.2-natija</strong> (tuzatilgan): yechiladi $\Leftrightarrow$ polinom $\mathscr{Q}[x]$ da <em>keltiriladi</em>.</li>
+      <li>Sirkul va chizg‘ich bilan yasaladi $\Leftrightarrow$ kvadratik kengaytmalar minorasida yotadi. Shuning uchun mumkin emas: kubni ikkilantirish ($x^3 - 2$), $60^\circ$ burchak triseksiyasi ($8x^3 - 6x - 1$), muntazam yettiburchak ($t^3 + t^2 - 2t - 1$, $t = z + 1/z$).</li>
+      <li><strong>Gauss — Vansel teoremasi</strong>: muntazam $n$-burchak yasaladi $\Leftrightarrow$ $n = 2^k p_1 \cdots p_s$, $k \geqslant 0$, $p_i$ — har xil $2^{2^r} + 1$ Ferma tub sonlari $\Leftrightarrow$ $\varphi(n)$ — ikkining darajasi. $3 \ldots 30$ orasida: 3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20, 24, 30.</li>
+      <li>Mashqlarning javoblari: 1 — $x \mapsto x + 1$ siljitishdan keyin $p = 3$ bilan Eyzenshteyn; 2 — ha, keltirilmaydi ($2$ moduli bo‘yicha); 3 — $\mathbf{Q}$ ustida ham, $\mathbf{C}$ ustida ham keltirilmaydi; 4 — $\mathbf{Q} \subset \mathbf{Q}(\sqrt{5}) \subset \mathbf{Q}(\sqrt{5}, \sqrt{-(5 + \sqrt{5})/2})$ minora; 5 — $\cos 72^\circ = \frac{\sqrt{5} - 1}{4}$; 6 — $\cos 40^\circ$ — ratsional ildizlari yo‘q $8x^3 - 6x + 1$ ning ildizi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Kengaytmalarning qaysi biri $\\mathscr{Q}$ ustida kvadratik?", "options": ["$\\mathscr{Q}(\\sqrt[3]{2})$", "$\\mathscr{Q}(\\sqrt{7})$", "$\\mathscr{Q}(\\sqrt{9})$", "$\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})$"], "answer": 1, "explain": "$\\alpha = \\sqrt{7} \\notin \\mathbf{Q}$, $\\alpha^2 = 7 \\in \\mathbf{Q}$. $\\sqrt{9} = 3$ ratsional, $\\mathscr{Q}(\\sqrt[3]{2})$ ning darajasi $3$, $\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})$ niki — $4$."},
+      {"q": "$k$ ta kvadratik kengaytmadan iborat minora uchun $[\\mathscr{F}_k : \\mathscr{Q}]$ daraja qancha?", "options": ["$k$", "$2k$", "$2^k$", "$k^2$"], "answer": 2, "explain": "Minora haqidagi teoremaga ko‘ra darajalar ko‘paytiriladi: $2 \\cdot 2 \\cdots 2 = 2^k$."},
+      {"q": "Qaysi tenglama kvadrat radikallarda yechiladi?", "options": ["$x^3 - 2 = 0$", "$x^3 - 3x - 1 = 0$", "$x^3 - 7x + 6 = 0$", "$x^3 + x + 1 = 0$"], "answer": 2, "explain": "$x^3 - 7x + 6 = (x - 1)(x - 2)(x + 3)$ — ratsional ildiz bor. Qolganlarining ratsional ildizlari yo‘q: $x^3 - 2$ uchun $\\pm1, \\pm2$ nomzodlar va qolgan ikkitasi uchun $\\pm1$ — ildiz emas."},
+      {"q": "4.1-teorema isbotida $x_1 = p + q\\alpha$. Yana qaysi son ildiz bo‘lib chiqadi?", "options": ["$q + p\\alpha$", "$p - q\\alpha$", "$-p - q\\alpha$", "$p + q\\alpha^2$"], "answer": 1, "explain": "$f(p + q\\alpha) = A + B\\alpha$, bu yerda $A$, $B$ ga $\\alpha$ faqat juft darajada kiradi, shuning uchun $f(p - q\\alpha) = A - B\\alpha = 0$."},
+      {"q": "Isbotda ziddiyat qanday hosil bo‘ladi?", "options": ["$x_1 = x_2$", "$x_3 = -a - 2p \\in F_{k-1}$, ammo $F_{k-1}$ da ildiz yo‘q", "$\\alpha^2 \\notin F_{k-1}$", "$q = 0$"], "answer": 1, "explain": "Viyet bo‘yicha $x_3 = -a - (x_1 + x_2) = -a - 2p \\in F_{k-1}$ — bu (4) ga zid."},
+      {"q": "4.2-natija qanday to‘g‘ri ifodalanadi?", "options": ["yechiladi $\\Leftrightarrow$ polinom $\\mathscr{Q}[x]$ da keltirilmaydi", "yechiladi $\\Leftrightarrow$ polinom $\\mathscr{Q}[x]$ da keltiriladi", "har doim yechiladi", "yechiladi $\\Leftrightarrow$ barcha ildizlar haqiqiy"], "answer": 1, "explain": "Kubik polinom $\\mathbf{Q}$ ustida aynan ratsional ildiz bo‘lganda keltiriladi; kitobda «keltirilmaydigan» deb bosilgan — bu bosma xato."},
+      {"q": "$x = \\cos 20^\\circ$ qaysi tenglamani qanoatlantiradi?", "options": ["$4x^3 - 3x = 0$", "$8x^3 - 6x - 1 = 0$", "$8x^3 - 6x + 1 = 0$", "$x^3 - 2 = 0$"], "answer": 1, "explain": "$\\cos 60^\\circ = 4\\cos^3 20^\\circ - 3\\cos 20^\\circ = \\frac12$, $2$ ga ko‘paytiramiz."},
+      {"q": "Yettiburchak haqidagi masalada kitob qanday almashtirish qiladi?", "options": ["$t = z^2$", "$t = z + \\frac{1}{z}$", "$t = z - 1$", "$t = 2z$"], "answer": 1, "explain": "$z^3$ ga bo‘lgandan keyin $t = z + \\frac{1}{z} = 2\\cos\\frac{2\\pi j}{7}$ bilan $t^3 + t^2 - 2t - 1 = 0$ hosil bo‘ladi."},
+      {"q": "Qaysi muntazam ko‘pburchak sirkul va chizg‘ich bilan yasaladi?", "options": ["$9$-burchak", "$14$-burchak", "$15$-burchak", "$25$-burchak"], "answer": 2, "explain": "$15 = 3 \\cdot 5$ — har xil Ferma tub sonlari; $9 = 3^2$ va $25 = 5^2$ — takror, $14 = 2 \\cdot 7$ da esa $7$ — Ferma tub soni emas."},
+      {"q": "$2^m + 1$ ($m \\geqslant 1$) ko‘rinishidagi tub sonlar — bular:", "options": ["barcha toq tub sonlar", "$2^{2^r} + 1$ Ferma tub sonlari", "Mersenn tub sonlari", "$4k + 1$ ko‘rinishidagi tub sonlar"], "answer": 1, "explain": "Agar $m$ ning toq $u &gt; 1$ bo‘luvchisi bo‘lsa, u holda $2^{m/u} + 1$ soni $2^m + 1$ ni bo‘ladi; shuning uchun $m = 2^r$. Masalan, $2^6 + 1 = 65 = 5 \\cdot 13$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

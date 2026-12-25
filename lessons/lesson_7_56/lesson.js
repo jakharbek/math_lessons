@@ -88,7 +88,7 @@
       borrow: 'qarz',
       start1: (op) => 'Boshlang‘ich ma’lumot: ikki son biri ikkinchisi ostiga yozilgan, xonalar o‘ng chetdan tekislangan. «Qadam»ni bosing — avval birlar ' + (op === '+' ? 'qo‘shiladi' : 'ayiriladi') + ', keyin keyingi xona.',
       addStep: (k, x, y, c, s, g, d, nc) => k + '-xona: ' + x + ' + ' + y + (c ? ' + o‘tkazish ' + c : '') + ' = ' + s + (s >= g ? ' ≥ ' + g + ' — ' + s + ' − ' + g + ' = ' + d + ' yoziladi, keyingi xonaga 1 o‘tkaziladi.' : ' < ' + g + ' — ' + d + ' yoziladi, o‘tkazish yo‘q.'),
-      addLast: (c) => c ? ' Xonalar tugadi, o‘tkazilgan 1 yangi katta raqam bo‘ladi.' : '',
+      addLast: (c) => c ? ' Xonalar tugadi, o‘tkazilgan 1 yangi eng katta xona raqami bo‘ladi.' : '',
       subStep: (k, x, b, y, g, d, nb) => k + '-xona: ' + x + (b ? ' − qarz 1' : '') + ' − ' + y + (nb ? ' < 0 — katta xonadan bir birlik qarz olinadi (bu xonada u ' + g + ' ga teng): ' + (x - b) + ' + ' + g + ' − ' + y + ' = ' + d + '.' : ' = ' + d + ', qarz kerak emas.'),
       finish: (a, b, op, r) => ' Tayyor. O‘nlik sistemada tekshirish: ' + a + ' ' + op + ' ' + b + ' = ' + r + '.',
       start2: (a, g) => 'Boshlang‘ich ma’lumot: ' + a + ' soni va ' + g + ' asos. «Qadam»ni bosing — ' + a + ' ni ' + g + ' ga qoldiqli bo‘lamiz.',

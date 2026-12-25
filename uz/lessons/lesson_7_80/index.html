@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.80">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.80 Maydonning sodda algebraik kengaytmasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n yettinchi bobining 2-§ «Maydonning sodda algebraik kengaytmasi» paragrafi jumlama-jumla: 𝒫(α) sodda kengaytma, 𝒫[α] halqa, o‘rniga qo‘yish gomomorfizmi f ↦ f(α), algebraik elementning minimal polinomi va darajasi, 𝒫[x]/(g) ≅ 𝒫(α), 1, α, …, αⁿ⁻¹ bazis, kasr maxrajini irratsionallikdan qutqarish va barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_80/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$\sqrt{2}$ soni ratsional emas, lekin u bilan «aniq» hisoblash mumkin: $(1 + \sqrt{2})(3 - \sqrt{2}) = 1 + 2\sqrt{2}$, $\frac{1}{1 + \sqrt{2}} = \sqrt{2} - 1$ esa. $a$, $b$ ratsional bo‘lgan barcha shunday $a + b\sqrt{2}$ sonlar maydon hosil qiladi — bu $\mathbf{Q}$ va $\sqrt{2}$ ni o‘z ichiga olgan eng kichik maydon. Bu paragrafda Kulikov shunday maydonlarni umumiy ko‘rinishda quradi: $\mathscr{P}$ maydonning $\alpha$ element yordamidagi <span class="term">sodda kengaytmasi</span> (simple extension) $\mathscr{P}(\alpha)$. Agar $\alpha$ polinomning ildizi bo‘lsa (<span class="term">algebraik element</span>, algebraic element), uning yagona <span class="term">minimal polinomi</span> (minimal polynomial) $g$ bor; u keltirilmaydi, $\mathscr{P}(\alpha) \cong \mathscr{P}[x]/(g)$ va $\mathscr{P}(\alpha)$ ning har bir elementi yagona usulda $c_0 + c_1\alpha + \ldots + c_{n-1}\alpha^{n-1}$ ko‘rinishda yoziladi, bunda $n = \deg g$. Yevklid algoritmi yordamida «maxrajni irratsionallikdan qutqarish» usuli shundan kelib chiqadi.</p>
+  <p>O‘tgan darslarga tayanamiz: qism halqa, qism maydon, eng kichik qism algebra — <a data-lesson="7.14"></a>–<a data-lesson="7.17"></a>; vektor fazo, bazis, o‘lcham — <a data-lesson="7.35"></a>, <a data-lesson="7.37"></a>; ideallar, faktor-halqa, gomomorfizm yadrosi va gomomorfizm haqidagi teorema (13.1.6-teorema) — <a data-lesson="7.64"></a>; bosh ideallar halqalari — <a data-lesson="7.66"></a>; polinomlar halqasi, transsendent element — <a data-lesson="7.68"></a>; qoldiqli bo‘lish, EKUB, maydon ustidagi keltirilmaydigan polinomlar, $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$ — <a data-lesson="7.69"></a>; ratsional ildizlar va Eyzenshteyn mezoni — <a data-lesson="7.79"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.minimal_polynomial(sqrt(2) + sqrt(3), x)</code> ifoda <code>x**4 - 10*x**2 + 1</code> ni, <code>sympy.radsimp(1/(1 + sqrt(2)))</code> esa <code>-1 + sqrt(2)</code> ni qaytaradi; ildizlar bilan aniq arifmetika aynan shu paragrafdagidek tuzilgan: son $1, \alpha, \ldots, \alpha^{n-1}$ bazisdagi koeffitsiyentlar vektori sifatida saqlanadi;</li>
+    <li><strong>kriptografiya va kodlar</strong>: AES hamda Rid — Solomon kodlaridagi $\mathrm{GF}(2^8)$ chekli maydonlar darajasi $8$ bo‘lgan keltirilmaydigan $g$ bilan $\mathbf{Z}_2[x]/(g)$ ko‘rinishida quriladi — bu o‘sha $\mathscr{P}[x]/(g)$ konstruksiyaning o‘zi; teskari element, xuddi irratsionallikdan qutqarishdagidek, kengaytirilgan Yevklid algoritmi bilan hisoblanadi;</li>
+    <li><strong>chiziqli algebra</strong>: $\beta \in \mathscr{P}(\alpha)$ elementga ko‘paytirish — $n$ o‘lchamli fazodagi chiziqli operator, uning matritsasi bor ($\beta = \alpha$ bo‘lganda — yo‘ldosh matritsa, companion matrix); teskari element — chiziqli sistemaning yechimi (1-rasm);</li>
+    <li><strong>sonli usullar</strong>: maxrajni «ratsionallashtirish» yaqin sonlar ayirmasidan qutultiradi: $\sqrt{x + 1} - \sqrt{x} = \frac{1}{\sqrt{x + 1} + \sqrt{x}}$ — katta $x$ larda turg‘un formula.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n yettinchi bobi «Ratsional sonlar maydoni ustidagi polinomlar va algebraik sonlar»ning 2-§ «Maydonning sodda algebraik kengaytmasi» paragrafi bo‘yicha boradi, 528–532-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobning bosma xatolari bosilganicha qoldirilgan, bosma nuqsonlari (bosilmay qolgan va chaplangan belgilar, begona chiziq) esa iqtibosda tuzatilgan; ikkalasi ham tahlilda qayd etilgan. Ikkita interaktiv rasm $\mathscr{Q}(\alpha)$ elementlarini vektorlar sifatida va teskari elementni (1-rasm) hamda Yevklid algoritmi bilan irratsionallikdan qadamma-qadam qutqarishni (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$, $\mathscr{P}$ (qo‘lyozma harflar) — maydonlar, $F$, $P$ (kursiv) — ularning asosiy to‘plamlari; xuddi shunday, $\mathscr{P}[x]$ — polinomlar halqasi, $P[x]$ — polinomlar to‘plami. $\mathscr{P} \mathrel{-\!\!\!\prec} \mathscr{F}$ belgisi — «$\mathscr{P}$ — $\mathscr{F}$ maydonning qism maydoni» (kitobda u <a data-lesson="7.16"></a>dagi kabi «dumchali» «$&lt;$» ga o‘xshaydi). $\mathscr{P}(\alpha)$ va $P(\alpha)$ — sodda kengaytma va uning to‘plami; $\mathscr{P}[\alpha]$ va $P[\alpha]$ — polinomlarning $\alpha$ nuqtadagi qiymatlari halqasi va uning to‘plami. $\mathrm{Ker}\,\psi$ — gomomorfizm yadrosi, $(g)$ — $g$ yasagan bosh ideal ($g$ ning barcha karralilari), $\overline{\mathscr{P}}$ — $\mathscr{P}[x]/(g)$ faktor-halqa, $\bar{f}$ — $f$ polinomning chegirmalar sinfi (qo‘shni sinfi). Kulikovda $\subset$ belgisi — tenglikka ham yo‘l qo‘yadigan kirish. $\mathscr{R}$, $\mathscr{C}$, $\mathscr{Q}$ (qo‘lyozma harflar) — haqiqiy, kompleks va ratsional sonlar maydonlari, $\mathbf{Q}$ (yarim qalin) — ratsional sonlar to‘plami. «13.1.6-teorema» — 13-bob 1-§ ning 1.6-teoremasi (halqalar gomomorfizmi haqidagi teorema, <a data-lesson="7.64"></a>). (1), (2), … formulalar raqamlari 2.5-teorema isbotida va irratsionallikdan qutqarish haqidagi kichik paragrafda yangidan boshlanadi.</p>
+  </div>
+</section>
+
+<section id="simple-extension">
+  <h2>Maydonning sodda kengaytmasi</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. MAYDONNING SODDA ALGEBRAIK KENGAYTMASI</p>
+    <p class="reader-h">Maydonning sodda kengaytmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528" data-role="Ta’rif (algebraik element)">$\mathscr{P}[x]$ — $\mathscr{P}$ maydon ustidagi $x$ ning polinomlari halqasi bo‘lsin, bunda $\mathscr{P}$ — $\mathscr{F}$ maydonning qism maydoni.</summary>
+      <div class="sent-body">
+        <p><a href="#s2">№&nbsp;2</a> dagi ta’rifning dastlabki sharti: busiz u yerda $\mathscr{F}$, $\mathscr{P}$ va $\mathscr{P}[x]$ aniqlanmagan bo‘lardi (keyinroq kitob bu belgilashlarni yangidan — <a href="#s3">№&nbsp;3</a> va <a href="#s6">№&nbsp;6</a> da — kiritadi). Bu butun paragrafning umumiy sharoiti hamdir: «katta» $\mathscr{F}$ maydon va uning $\mathscr{P}$ qism maydoni — xuddi shu amallarga nisbatan o‘zi ham maydon bo‘lgan qism to‘plami — bor. Polinomlarning koeffitsiyentlari kichik $\mathscr{P}$ maydondan olinadi, ildizlari esa katta $\mathscr{F}$ maydondan izlanadi.</p>
+        <p>Odatiy juftliklar: $\mathscr{P} = \mathscr{Q}$, $\mathscr{F} = \mathscr{R}$ (ratsional koeffitsiyentlar, $\sqrt{2}$ kabi haqiqiy ildizlar); $\mathscr{P} = \mathscr{Q}$, $\mathscr{F} = \mathscr{C}$ ($i$, $\sqrt[3]{2}$, $\frac{-1 + i\sqrt{3}}{2}$ kabi ildizlar); $\mathscr{P} = \mathscr{R}$, $\mathscr{F} = \mathscr{C}$. Maydon ustidagi polinomlar halqasi va uning xossalari (qoldiqli bo‘lish, EKUB, keltirilmaslik) — <a data-lesson="7.68"></a>, <a data-lesson="7.69"></a>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528" data-role="Ta’rif (algebraik element)">Eslatamiz: agar $\alpha$ element $\mathscr{P}[x]$ dagi biror musbat darajali polinomning ildizi bo‘lsa, $\mathscr{F}$ maydonning $\alpha$ elementi <em>$\mathscr{P}$ maydon ustida algebraik</em> element deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\mathscr{F}$ maydonning $\alpha$ elementi» — $\alpha$ katta maydondan olinadi, uning $\mathscr{P}$ dan bo‘lishi shart emas;</li>
+          <li>«$\mathscr{P}$ maydon ustida algebraik» — bu xossa $\mathscr{P}$ ga bog‘liq: bitta sonning o‘zi bir maydon ustida algebraik bo‘lib, boshqasi ustida algebraik bo‘lmasligi mumkin;</li>
+          <li>«polinomning … ildizi» — $f(\alpha) = 0$ bo‘ladigan $f = a_0 + a_1x + \ldots + a_mx^m \in P[x]$ topiladi;</li>
+          <li>«musbat darajali» — bu shartsiz nol polinom ham yaragan bo‘lardi: istalgan element uning ildizi. Nolmas konstantalarning esa umuman ildizi yo‘q.</li>
+        </ul>
+        <p>Algebraik bo‘lmagan element $\mathscr{P}$ ustida <em>transsendent</em> element deb ataladi: uning uchun $a_0 + a_1\alpha + \ldots + a_m\alpha^m = 0$ dan barcha $a_i = 0$ ekani kelib chiqadi (<a data-lesson="7.68"></a>).</p>
+        <p><strong>Misollar.</strong> (a) $\sqrt{2}$ — $\mathscr{Q}$ ustida algebraik ($x^2 - 2$ ning ildizi), $i$ — $x^2 + 1$ ning ildizi, $\sqrt[3]{2} + 1$ — $(x - 1)^3 - 2 = x^3 - 3x^2 + 3x - 3$ ning ildizi; har qanday $a \in P$ element algebraik ($x - a$ ning ildizi). (b) Hayotdan: «butun koeffitsiyentli chekli tenglama bilan berish mumkin bo‘lgan son» — birlik kvadratning diagonali $\sqrt{2}$, oltin kesim $\frac{1 + \sqrt{5}}{2}$ ($x^2 - x - 1$ ning ildizi). (c) Dasturlashda: kompyuter algebrasi tizimlarida algebraik son «polinom + ildizni tanlash» jufti ko‘rinishida saqlanadi — masalan, sympy da <code>CRootOf(x**5 - x + 1, 0)</code>.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\pi$ va $e$ — $\mathscr{Q}$ ustida transsendent (Lindeman va Ermit teoremalari): ratsional koeffitsiyentli hech qanday nolmas polinom ularda nolga aylanmaydi. Lekin $\mathscr{R}$ maydon ustida $\pi$ soni algebraik — u $x - \pi \in \mathscr{R}[x]$ ning ildizi. Demak, maydon ko‘rsatilmasa, «algebraiklik» ma’noga ega emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528" data-role="Ta’rif (maydonning sodda kengaytmasi)">TA’RIF. $\mathscr{P} \mathrel{-\!\!\!\prec} \mathscr{F}$ va $\alpha \in F$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning dastlabki sharti: $\mathscr{P}$ — $\mathscr{F}$ maydonning qism maydoni ($\mathrel{-\!\!\!\prec}$ belgisi — «qism algebra bo‘lish», bu yerda — qism maydon bo‘lish, <a data-lesson="7.16"></a> ga qarang), $\alpha$ — katta maydonning istalgan elementi. E’tibor bering: $\alpha \in \mathscr{F}$ emas, $\alpha \in F$ — Kulikov maydon (algebra) bilan uning asosiy to‘plamini farqlaydi.</p>
+        <p>Bu yerda $\alpha$ ning algebraik bo‘lishi talab <em>qilinmaydi</em>: sodda kengaytma istalgan $\alpha$ uchun — algebraik uchun ham, transsendent uchun ham — aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528" data-role="Ta’rif (maydonning sodda kengaytmasi)">$\mathscr{F}$ maydonning $P$ to‘plamni va $\alpha$ elementni o‘z ichiga olgan eng kichik qism maydoni <em>$\mathscr{P}$ maydonning $\alpha$ element yordamidagi sodda kengaytmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\mathscr{F}$ maydonning $P$ to‘plamni va $\alpha$ elementni o‘z ichiga olgan qism maydoni» — $\mathscr{F}$ ichidagi shunday maydonki, unda $\mathscr{P}$ ning barcha elementlari va yana $\alpha$ bor;</li>
+          <li>«eng kichik» — boshqa har qanday shunday qism maydonning ichida yotadigan. U mavjud: $P \cup \{\alpha\}$ ni o‘z ichiga olgan barcha qism maydonlarning kesishmasi o‘zi ham qism maydon (qism algebralarning kesishmasi — qism algebra, <a data-lesson="7.16"></a>) va ularning har birida yotadi;</li>
+          <li>«sodda» — <em>bitta</em> element qo‘shilgan; 3-§ da (<a data-lesson="7.81"></a>) bir nechta element qo‘shiladi — «murakkab» kengaytma.</li>
+        </ul>
+        <p>Bu qism maydonda nimalar yotadi? Maydon $\alpha$ bilan birga $P$ elementlari va $\alpha$ ning barcha yig‘indi, ko‘paytma, ayirma va nisbatlarini, ya’ni barcha $\frac{f(\alpha)}{h(\alpha)}$ kasrlarni ham o‘z ichiga olishi shart, bunda $f, h \in P[x]$, $h(\alpha) \neq 0$. Bunday kasrlarning o‘zi maydon hosil qiladi — demak, $\mathscr{P}(\alpha)$ aynan shu kasrlar to‘plamidir.</p>
+        <p><strong>Misollar.</strong> (a) $\mathscr{Q}(\sqrt{2}) = \{a + b\sqrt{2} \mid a, b \in \mathbf{Q}\}$; $\mathscr{R}(i) = \mathscr{C}$; $\mathscr{Q}(\frac{1}{2}) = \mathscr{Q}$ — maydonning o‘z elementini qo‘shish foydasiz. (b) Hayotdan: ratsional sonlar va bitta yangi son bilan barcha hisob-kitoblarni bajarishga yetadigan «eng kichik asboblar to‘plami» — ortiqchasi ham, kami ham yo‘q. (c) Dasturlashda: to‘plamning amallarga nisbatan yopilmasi — bazaviy tiplar va konstruktorlar yasagan tiplar to‘plami kabi; $+, -, \cdot, :$ amallariga nisbatan yopiq bo‘lib, $\mathbf{Q}$ va $\sqrt{2}$ ni o‘z ichiga olgan eng kichik to‘plam.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\mathscr{R}$ maydon $\mathbf{Q}$ va $\sqrt{2}$ ni o‘z ichiga oladi, lekin u $\mathscr{Q}$ ning $\sqrt{2}$ yordamidagi sodda kengaytmasi emas: u eng kichik emas ($\sqrt{3} \notin \mathscr{Q}(\sqrt{2})$). $\{a + b\sqrt{2} \mid a, b \in \mathbf{Z}\}$ to‘plam $\sqrt{2}$ ni o‘z ichiga oladi, lekin $P = \mathbf{Q}$ ni o‘z ichiga olmaydi va maydon emas: unda $\frac{1}{2}$ yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528" data-role="Ta’rif (maydonning sodda kengaytmasi)">$\mathscr{P}$ ning $\alpha$ yordamidagi sodda kengaytmasi $\mathscr{P}(\alpha)$ orqali belgilanadi, $\mathscr{P}(\alpha)$ maydonning asosiy to‘plami $P(\alpha)$ orqali belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Oddiy qavslar — «yasalgan maydon»: $\mathscr{P}(\alpha)$ — algebra (amallari bilan birga maydon), $P(\alpha)$ — uning to‘plami. Tez orada kvadrat qavslar $P[\alpha]$ paydo bo‘ladi — «yasalgan halqa», ya’ni faqat polinomlarning qiymatlari. Paragrafning asosiy natijasi (2.4-teorema (e)): algebraik $\alpha$ uchun bu qavslar bir xil narsani bildiradi: $P[\alpha] = P(\alpha)$.</p>
+        <p>Misol: $\mathscr{Q}(i) = \{a + bi \mid a, b \in \mathbf{Q}\}$ — «ratsional Gauss sonlari»; $P(i)$ — o‘sha to‘plam, amallarsiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="528">Quyidagicha bo‘lsin: $\alpha \in F$, $\mathscr{P}[x]$ — $x$ ning polinomlari halqasi va $$P[\alpha] = \{f(\alpha) \mid f \in P[x]\},$$ ya’ni $P[\alpha]$ — $a_0 + a_1\alpha + \ldots + a_n\alpha^n$ ko‘rinishidagi barcha ifodalar to‘plami, bunda $a_0, a_1, \ldots, a_n \in P$ va $n$ — istalgan natural son.</summary>
+      <div class="sent-body">
+        <p>$P[\alpha]$ — koeffitsiyentlari $P$ dan olingan polinomlarning $\alpha$ nuqtadagi <em>qiymatlari</em> to‘plami. Bu yerda bo‘lish yo‘q: faqat $P$ elementlari va $\alpha$ darajalarini qo‘shish hamda ko‘paytirish bor.</p>
+        <p>Misollar: (a) $P = \mathbf{Q}$, $\alpha = \sqrt{2}$: $\sqrt{2}^2 = 2$ bo‘lgani uchun istalgan $a_0 + a_1\sqrt{2} + a_2 \cdot 2 + a_3 \cdot 2\sqrt{2} + \ldots$ ifoda $a + b\sqrt{2}$ ga keltiriladi va $P[\sqrt{2}] = \{a + b\sqrt{2}\}$; (b) $\alpha = \pi$: $P[\pi]$ — «$\pi$ ning polinomlari», ular orasida $\frac{1}{\pi}$ yo‘q (aks holda $\pi f(\pi) - 1 = 0$ bo‘lardi — transsendentlikka zid); (c) dasturlashda $P[\alpha]$ — $P$ sonlari va $\alpha$ dan faqat Gorner sxemasi bilan, bo‘lishsiz hisoblash mumkin bo‘lgan hamma narsa.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$a_0 + a_1\alpha + \ldots + a_n\alpha^n$» dagi ko‘p nuqta ikki marta — satr oxirida va keyingi satr boshida — bosilgan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529">$\mathscr{P}(\alpha)$ maydonning qism halqasi bo‘lgan $\langle P[\alpha], +, -, \cdot, 1\rangle$ algebra halqa ekanini ko‘rish oson; bu halqa $\mathscr{P}[\alpha]$ simvoli bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Nega «ko‘rish oson»:</p>
+        <ul>
+          <li>$P[\alpha] \subset P(\alpha)$: $\mathscr{P}(\alpha)$ maydon $P$ va $\alpha$ ni, demak, barcha yig‘indi va ko‘paytmalarni, ya’ni barcha $f(\alpha)$ larni ham o‘z ichiga oladi;</li>
+          <li>$P[\alpha]$ amallarga nisbatan yopiq: $f(\alpha) + g(\alpha) = (f + g)(\alpha)$, $-f(\alpha) = (-f)(\alpha)$, $f(\alpha)g(\alpha) = (fg)(\alpha)$ va $1 = 1(\alpha)$ — o‘zgarmas polinomning qiymati;</li>
+          <li>halqaning $+, -, \cdot$ ga nisbatan yopiq va $1$ ni o‘z ichiga olgan qism to‘plami — qism halqa (<a data-lesson="7.16"></a>), qism halqa esa o‘zi ham halqa (maydon ichida bo‘lgani uchun — kommutativ).</li>
+        </ul>
+        <p>$\langle \ldots, +, -, \cdot, 1\rangle$ signatura — Kulikovda halqalar uchun har doimgidek: qo‘shish, unar minus, ko‘paytirish, birlik element. Misollar: $\mathscr{Q}[\sqrt{2}] = \mathscr{Q}(\sqrt{2})$ ($a + b\sqrt{2} \neq 0$ ga teskari element $\frac{a - b\sqrt{2}}{a^2 - 2b^2}$ ga teng — yana «$\sqrt{2}$ ning polinomi»), $\mathscr{Q}[\pi] \neq \mathscr{Q}(\pi)$ esa ($\mathscr{Q}[\pi]$ da $\frac{1}{\pi}$ yo‘q). $\mathscr{Q}[\pi]$ halqa — maydonning qism halqasi, lekin o‘zi maydon emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teorema">2.1-TEOREMA. <em>$\mathscr{P}[x]$ — $\mathscr{P}$ ustidagi $x$ ning polinomlari halqasi va $\mathscr{P}(\alpha)$ — $\mathscr{P}$ maydonning sodda kengaytmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: paragrafning odatdagi sharoiti. $\alpha$ element — istalgan (algebraik yoki transsendent).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teorema"><em>$\psi$ — $P[x]$ ning $P[\alpha]$ ustiga shunday akslantirishi bo‘lsinki, $P[x]$ dagi istalgan $f$ uchun $\psi(f) = f(\alpha)$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>$\psi$ — <span class="term">o‘rniga qo‘yish</span> (evaluation map): polinomga uning $\alpha$ nuqtadagi qiymati mos qo‘yiladi. «Ustiga» — akslantirish syuryektiv: $P[\alpha]$ ning har bir elementi, ta’rifga ko‘ra, biror $f$ uchun $f(\alpha)$ ga teng.</p>
+        <p>Misollar: $\alpha = \sqrt{2}$ bo‘lganda: $\psi(x^2 - 2) = 0$, $\psi(x^3 + x) = 2\sqrt{2} + \sqrt{2} = 3\sqrt{2}$, $\psi(5) = 5$. Dasturlashda — <code>evaluate(poly, alpha)</code> funksiyasi; numpy da — <code>np.polyval</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teorema"><em>U holda:</em><br>(a) <em>$P$ dagi istalgan $a$ uchun $\psi(a) = a$;</em><br>(b) $\psi(x) = \alpha$;<br>(c) $\psi$ — $\mathscr{P}[x]$ halqaning $\mathscr{P}[\alpha]$ halqa ustiga gomomorfizmi;<br>(d) $\mathrm{Ker}\,\psi = \{f \in P[x] \mid f(\alpha) = 0\}$;<br>(e) $\mathscr{P}[x]/\mathrm{Ker}\,\psi$ faktor-halqa $\mathscr{P}[\alpha]$ halqaga izomorf.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(a) o‘zgarmas polinom $a$ o‘ziga o‘tadi: $\psi$ koeffitsiyentlarga «tegmaydi»;</li>
+          <li>(b) $x$ o‘zgaruvchi $\alpha$ ga o‘tadi — «$\alpha$ ni qo‘yish» aynan shuni bildiradi;</li>
+          <li>(c) $\psi$ yig‘indi, minus, ko‘paytma va birlik elementni saqlaydi hamda syuryektiv — bu <em>ustiga</em> gomomorfizm (epimorfizm);</li>
+          <li>(d) yadro — $\alpha$ nuqtada nolga aylanadigan, ya’ni $\alpha$ ildizga ega bo‘lgan polinomlar. Yadro — ideal (13.1.4-teorema, <a data-lesson="7.64"></a>);</li>
+          <li>(e) gomomorfizm haqidagi teorema: $\mathscr{P}[\alpha]$ — polinomlar halqasining yadro bo‘yicha faktor-halqasining «nusxasi».</li>
+        </ul>
+        <p><strong>Misollar.</strong> (a) $\mathscr{P} = \mathscr{R}$, $\alpha = i$: yadro — $x^2 + 1$ ning karralilari va (e) dan $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{R}[i] = \mathscr{C}$ hosil bo‘ladi — bu 14.2.9-teorema (<a data-lesson="7.69"></a>). (b) $\mathscr{P} = \mathscr{Q}$, $\alpha = 2$: yadro — $x - 2$ ning karralilari, $\mathscr{Q}[x]/(x - 2) \cong \mathscr{Q}$ ($x - 2$ ga bo‘lgandagi qoldiq — $2$ nuqtadagi qiymat, Bezu teoremasi). (c) Dasturlashda: $f(\alpha)$ ni $g$ ga bo‘lgandagi qoldiqlar bilan ishlab hisoblash mumkin — qiymat sinf vakilining tanlanishiga bog‘liq emas; $\mathrm{GF}(2^8)$ dagi arifmetika shunday tuzilgan.</p>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Teorema ifodasida shartlar, «U holda:» va (a) band kursivda terilgan; (c), (d) va (e) bandlar to‘g‘ri shriftda bosilgan, (b) esa bitta formuladan iborat. Iqtibosda kursiv aynan kitobdagidek.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(c) banddagi «gomomorfizmom» («gomomorfizmi») so‘zida ruscha «r» harfining yuqori qismi bosilmay qolgan; iqtibosda so‘z to‘g‘ri berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti"><span class="sp">Isbot.</span> (a) va (b) tasdiqlar $\psi$ ning ta’rifidan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>O‘zgarmas polinom $a$ ning $\alpha$ nuqtadagi qiymati $a$ ga teng; $x$ polinomning $\alpha$ nuqtadagi qiymati $\alpha$ ga teng. Boshqa hech narsani tekshirish kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti">$\psi$ akslantirish $\mathscr{P}[x]$ halqaning bosh amallarini saqlaydi, chunki $P[x]$ dagi istalgan $f$ va $g$ uchun $$\psi(f + g) = f(\alpha) + g(\alpha),\ \psi(fg) = f(\alpha)g(\alpha),\ \psi(1) = 1.$$</summary>
+      <div class="sent-body">
+        <p>O‘ng tomonlar — $\psi(f) + \psi(g)$ va $\psi(f)\psi(g)$: polinomlar yig‘indisining qiymati qiymatlar yig‘indisiga, ko‘paytmasining qiymati qiymatlar ko‘paytmasiga teng. Buning sababi: polinomlarni qo‘shish va ko‘paytirish kommutativ halqaning «qoidalari bo‘yicha» aniqlangan va kommutativ $\mathscr{F}$ maydonda o‘rniga qo‘yilganda qavslar xuddi shunday ochiladi (o‘rniga qo‘yish — gomomorfizm, <a data-lesson="7.68"></a>).</p>
+        <p>Misol: $f = x + 1$, $g = x - 1$, $\alpha = \sqrt{2}$: $\psi(fg) = \psi(x^2 - 1) = 1$ va $f(\alpha)g(\alpha) = (\sqrt{2} + 1)(\sqrt{2} - 1) = 1$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kulikovda halqaning bosh amallari — $+$, unar $-$, $\cdot$ va $1$. Minusning saqlanishi kitobda yozilmagan; u yig‘indining saqlanishidan kelib chiqadi ($\psi(-f) + \psi(f) = \psi(0) = 0$) yoki xuddi shunday tekshiriladi: $(-f)(\alpha) = -f(\alpha)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti">So‘ngra, shartga ko‘ra, $\psi$ — $P[x]$ ning $P[\alpha]$ ustiga akslantirishi.</summary>
+      <div class="sent-body">
+        <p>Syuryektivlik teorema shartidan olingan (u ravshan ham: $P[\alpha]$, ta’rifga ko‘ra, $f(\alpha)$ qiymatlardan iborat). Bu gomomorfizm aynan $\mathscr{P}[\alpha]$ ning «ustiga» bo‘lishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti">Demak, $\psi$ — $\mathscr{P}[x]$ halqaning $\mathscr{P}[\alpha]$ halqa ustiga gomomorfizmi.</summary>
+      <div class="sent-body">
+        <p>Amallarni saqlaydi + syuryektiv = ustiga gomomorfizm (epimorfizm). (c) tasdiq isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti">(d) tasdiq $\psi$ akslantirishning ta’rifidan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Gomomorfizm yadrosi — nolning proobrazi: $\mathrm{Ker}\,\psi = \{f \mid \psi(f) = 0\}$, $\psi(f) = f(\alpha)$ esa. Misol: $\alpha = \sqrt[3]{2}$ bo‘lganda yadroda $x^3 - 2$, $x^4 - 2x$, $(x^3 - 2)(x + 7)$ yotadi, lekin $x^2 - 2$ yotmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.1-teoremaning isboti">$\psi$ — $\mathscr{P}[x]$ halqaning $\mathscr{P}[\alpha]$ ustiga gomomorfizmi bo‘lgani uchun, 13.1.6-teoremaga ko‘ra, $\mathscr{P}[x]/\mathrm{Ker}\,\psi$ faktor-halqa $\mathscr{P}[\alpha]$ halqaga izomorf. □</summary>
+      <div class="sent-body">
+        <p>13.1.6-teorema (<a data-lesson="7.64"></a>): agar $\mathscr{K}$ halqaning $\mathscr{K}'$ ustiga epimorfizmi $I$ yadroga ega bo‘lsa, $\mathscr{K}/I \cong \mathscr{K}'$; bu yerda izomorfizm — $\bar{f} \mapsto \psi(f)$, polinomning sinfi uning qiymatiga o‘tadi. U korrekt aniqlangan: bitta sinfdagi polinomlar bir-biridan yadro elementiga farq qiladi, ya’ni $\alpha$ da ularning qiymatlari bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natija">2.2-NATIJA. <em>$\alpha$ — $\mathscr{P}$ maydon ustida transsendent element bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Transsendent — $\mathscr{P}[x]$ dagi hech qanday nolmas polinomning ildizi emas. Misol: $\mathscr{Q}$ ustida $\pi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natija"><em>U holda $\mathscr{P}[x]$ polinomlar halqasi $\mathscr{P}[\alpha]$ halqaga izomorf.</em></summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Transsendent element bilan «harf bilan ishlagandek» hisoblanadi: $\mathscr{Q}[\pi]$ aynan $\mathscr{Q}[x]$ kabi tuzilgan — turli polinomlar turli sonlarni beradi. Xususan, $\mathscr{P}[\alpha]$ — maydon emas ($\mathscr{P}[x]$ da $x$ teskarilanmaydi) va transsendent $\alpha$ uchun $\mathscr{P}[\alpha]$ halqa $\mathscr{P}(\alpha)$ maydondan kichik: $\frac{1}{\pi} \in \mathscr{Q}(\pi) \setminus \mathscr{Q}[\pi]$.</p>
+        <p>Misollar: (a) $\mathscr{Q}[e] \cong \mathscr{Q}[x]$; (b) hayotdan — biz birorta ham algebraik munosabatini bilmaydigan «noma’lum miqdor»: u bilan faqat qavslarni formal ochish mumkin; (c) dasturlashda — <code>x = sympy.Symbol('x')</code> simvolli o‘zgaruvchisi: u qatnashgan ifodalar polinomlar kabi taqqoslanadi.</p>
+        <div class="env note" data-label="Kontrmisol: transsendentliksiz">
+          <p>Algebraik $\alpha$ uchun izomorfizm yo‘q: $\mathscr{Q}[\sqrt{2}]$ — maydon, $\mathscr{Q}[x]$ esa — yo‘q; $\mathscr{Q}[\sqrt{2}]$ da $\sqrt{2}^2$ va $2$ elementlar teng, $x^2$ va $2$ polinomlar esa har xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natijaning isboti"><span class="sp">Isbot.</span> $\alpha$ — $\mathscr{P}$ ustida transsendent bo‘lgani uchun $\mathrm{Ker}\,\psi = \{0\}$.</summary>
+      <div class="sent-body">
+        <p>2.1-teorema (d) ga ko‘ra, yadro — ildizi $\alpha$ bo‘lgan polinomlar. Ularning nolmasi yo‘q (transsendentlik aynan shuni bildiradi), nol polinom esa yadroda doim bor.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerda $\psi$ — 2.1-teoremadagi o‘sha $f \mapsto f(\alpha)$ o‘rniga qo‘yish akslantirishi; natija ifodasida u nomlanmagan. Kitobda «$\mathscr{P}$ ustida $\mathrm{Ker}\,\psi$» degan ikki yozuv ketma-ket, orasida tinish belgisisiz kelgan; tarjimada ularni so‘zlar ajratib turadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natijaning isboti">Shuning uchun, 13.1.6-teoremaga ko‘ra, $\mathscr{P}[x]/\{0\} \cong \mathscr{P}[\alpha]$.</summary>
+      <div class="sent-body">
+        <p>Bu — yadrosi $\{0\}$ bo‘lgan 2.1-teorema (e). $\cong$ — «izomorf».</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\cong$ belgisi satr ko‘chirilgan joyda turgani uchun ikki marta — satr oxirida va keyingi satr boshida — bosilgan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natijaning isboti">Bundan tashqari, $\mathscr{P}[x]$ halqaning nol ideal bo‘yicha faktor-halqasi $\mathscr{P}[x]$ ga izomorf.</summary>
+      <div class="sent-body">
+        <p>Nol ideal bo‘yicha har bir sinf bitta polinomdan iborat: $\bar{f} = f + \{0\} = \{f\}$. $f \mapsto \{f\}$ akslantirish — izomorfizm. Nol idealga bo‘lish hech narsani «yopishtirmaydi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="2.2-natijaning isboti">Demak, $\mathscr{P}[x] \cong \mathscr{P}[\alpha]$. □</summary>
+      <div class="sent-body">
+        <p>Ikki izomorfizmning kompozitsiyasi — izomorfizm: $\mathscr{P}[x] \cong \mathscr{P}[x]/\{0\} \cong \mathscr{P}[\alpha]$. Yakuniy izomorfizm — $f \mapsto f(\alpha)$ o‘rniga qo‘yishning o‘zi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\cong$ belgisi satr ko‘chirilgan joyda yana ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="minimal-polynomial">
+  <h2>Algebraik elementning minimal polinomi</h2>
+  <div class="reader">
+    <p class="reader-h">Algebraik elementning minimal polinomi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529">$\mathscr{P}[x]$ — $\mathscr{P}$ maydon ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharoiti o‘sha: $\mathscr{P}$ — $\mathscr{F}$ maydonning qism maydoni, polinomlarning koeffitsiyentlari $\mathscr{P}$ dan. Endi faqat algebraik $\alpha$ larni o‘rganamiz: ular uchun o‘rniga qo‘yishning $\mathrm{Ker}\,\psi$ yadrosi nolmas va unda «eng kichik» polinom bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="Ta’rif (minimal polinom, elementning darajasi)">TA’RIF. $\alpha$ — $\mathscr{P}$ maydon ustida algebraik element bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ikki ta’rifning dastlabki sharti: $\alpha$ — $\mathscr{P}[x]$ dagi kamida bitta musbat darajali polinomning ildizi. Transsendent $\alpha$ uchun minimal polinom yo‘q — umuman birorta ham mos polinom yo‘q.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«OPREDELENIYE» («TA’RIF») so‘zida ruscha «P» harfining o‘ng ustunchasining o‘rtasi bosilmay qolgan va harf «I!» ga o‘xshab qolgan; iqtibosda so‘z to‘g‘ri berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="Ta’rif (minimal polinom)">$\mathscr{P}[x]$ dagi, ildizi $\alpha$ bo‘lgan eng kichik darajali normalangan polinom <em>$\alpha$ elementning $\mathscr{P}$ ustidagi minimal polinomi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«normalangan» — bosh koeffitsiyenti $1$ ga teng (monic). Bu shartsiz minimal polinomlar ko‘p bo‘lardi: $x^2 - 2$, $2x^2 - 4$, $-\frac{1}{3}x^2 + \frac{2}{3}$ — hammasining ildizi $\sqrt{2}$;</li>
+          <li>«$\mathscr{P}[x]$ dagi» — koeffitsiyentlari $\mathscr{P}$ maydondan; maydon almashsa, minimal polinom ham o‘zgaradi;</li>
+          <li>«eng kichik darajali» — $\mathscr{P}[x]$ dagi ildizi $\alpha$ bo‘lgan <em>barcha</em> musbat darajali polinomlar orasida buning darajasi eng kichik;</li>
+          <li>«ildizi $\alpha$ bo‘lgan» — $g(\alpha) = 0$.</li>
+        </ul>
+        <p><strong>Misollar.</strong> (a) $\mathscr{Q}$ ustida $\sqrt{2}$: $x^2 - 2$ ($a \in \mathbf{Q}$ bo‘lgan chiziqli $x - a$ polinom yaramaydi — $\sqrt{2}$ irratsional); $\mathscr{R}$ ustida $i$: $x^2 + 1$; $\mathscr{Q}$ ustida $\sqrt{2} + \sqrt{3}$: $x^4 - 10x^2 + 1$ (<code>sympy.minimal_polynomial</code> bilan tekshirilgan). (b) Hayotdan: son bo‘ysunadigan «eng qisqa qoida» — masalan, oltin kesim $\varphi$ «o‘zi haqida» faqat $\varphi^2 = \varphi + 1$ ni «biladi», qolgan hammasi shundan keltirib chiqariladi. (c) Dasturlashda: <code>sympy.minimal_polynomial(2**(1/S(3)) + 1, x)</code> ifoda <code>x**3 - 3*x**2 + 3*x - 3</code> ni qaytaradi; chiziqli algebrada — matritsaning minimal ko‘phadi, ya’ni $p(A) = 0$ bo‘lgan eng kichik darajali normalangan ko‘phad.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\mathscr{Q}$ ustida $\sqrt{2}$ uchun quyidagilar minimal emas: $2x^2 - 4$ (normalanmagan), $x^4 - 4 = (x^2 - 2)(x^2 + 2)$ (darajasi eng kichik emas), $x - \sqrt{2}$ (koeffitsiyentlari $\mathscr{Q}$ dan emas). $\mathscr{R}$ ustida esa $\sqrt{2}$ ning minimal polinomi — aynan $x - \sqrt{2}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="529" data-role="Ta’rif (elementning darajasi)">Minimal polinomning darajasi <em>$\alpha$ elementning $\mathscr{P}$ ustidagi darajasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Elementning darajasi — $n = \deg g \geqslant 1$ soni. U maydonga bog‘liq: $\sqrt{2}$ ning darajasi $\mathscr{Q}$ ustida $2$ ga, $\mathscr{R}$ ustida esa $1$ ga teng. $1$ daraja faqat $P$ ning o‘z elementlarida bo‘ladi ($g = x - a$).</p>
+        <p><strong>Misollar.</strong> (a) $\mathscr{Q}$ ustida: $\sqrt{2}$ ning darajasi — $2$, $\sqrt[3]{2}$ niki — $3$, $\sqrt[4]{2}$ niki — $4$ ($x^4 - 2$ Eyzenshteyn mezoniga ko‘ra keltirilmaydi, <a data-lesson="7.79"></a>), $\frac{1}{2}$ niki — $1$, $\cos\frac{2\pi}{7}$ niki — $3$ (minimal polinomi — $8x^3 + 4x^2 - 4x - 1$, normalangani — $x^3 + \frac{1}{2}x^2 - \frac{1}{2}x - \frac{1}{8}$). (b) Hayotdan: $\mathscr{P}(\alpha)$ ning istalgan elementini tasvirlash uchun «nechta erkli sonni saqlash kerak» — 2.5-teoremaga ko‘ra, roppa-rosa $n$ ta. (c) Dasturlashda: <code>sympy.degree(sympy.minimal_polynomial(a, x), x)</code>; 4-§ da (<a data-lesson="7.82"></a>) sonni sirkul va chizg‘ich bilan yasash mumkinmi, degan savolga daraja javob beradi ($2^k$ daraja kerak).</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Elementning darajasi «son yozuvidagi eng katta ko‘rsatkich» emas: $\alpha = \sqrt{2}^{\,3} = 2\sqrt{2}$ ning darajasi — $2$ ($x^2 - 8$ ning ildizi), oltinchi darajali ildiz bo‘lsa ham, $\alpha = \sqrt[6]{8} = \sqrt{2}$ ning darajasi ham — $2$. $\pi$ ning $\mathscr{Q}$ ustida esa umuman darajasi yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530">$\mathscr{P}$ ustida algebraik bo‘lgan har qanday $\alpha$ element uchun minimal polinom mavjudligini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Nega: ildizi $\alpha$ bo‘lgan musbat darajali polinomlarning darajalari to‘plami bo‘sh emas (algebraiklik aynan shuni bildiradi) va natural sonlardan iborat — unda eng kichik $n$ soni bor. $f(\alpha) = 0$ bo‘lgan $n$-darajali $f$ polinomni olib, uni $a_n \neq 0$ bosh koeffitsiyentga bo‘lamiz (bu mumkin, $\mathscr{P}$ — maydon): $\frac{1}{a_n}f$ normalangan, darajasi ham, ildizi ham o‘sha.</p>
+        <p>Misol: $\alpha = \sqrt{2}$ — $3x^2 - 6$ ning ildizi; $3$ ga bo‘lamiz: $x^2 - 2$. $\mathbf{Z}$ halqa ustida bunday qilib bo‘lmaydi — ta’rif shuning uchun ham maydon ustida berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.3-tasdiq">2.3-TASDIQ. <em>Agar $\alpha$ — $\mathscr{P}$ maydon ustida algebraik element, $g$ va $\varphi$ esa uning $\mathscr{P}$ ustidagi minimal polinomlari bo‘lsa, u holda $g = \varphi$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Minimal polinom yagona — shuning uchun «<em>o‘sha</em> minimal polinom» deyiladi va inglizchada u aniq artikl bilan yoziladi (the minimal polynomial). Oldingi jumla bilan birga: algebraik elementning minimal polinomi mavjud va yagona.</p>
+        <p><strong>Misollar.</strong> (a) $\mathscr{Q}$ ustida $\sqrt{2}$ uchun ildizi $\sqrt{2}$ bo‘lgan boshqa $2$-darajali normalangan polinom yo‘q: agar ratsional $p, q$ li $x^2 + px + q$ polinom $\sqrt{2}$ da nolga aylansa, $2 + q + p\sqrt{2} = 0$, ya’ni $p = 0$, $q = -2$. (b) Hayotdan: har bir sonning bitta «pasporti» (minimal polinomi) bor; bitta sonning ikki xil «pasporti» — xato. (c) Dasturlashda: minimal polinom algebraik sonlarni taqqoslash uchun kalit bo‘la oladi (ildiz raqami bilan birga) — aynan yagona bo‘lgani uchun.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Normalanganliksiz yagonalik yo‘q ($x^2 - 2$ va $5x^2 - 10$), «eng kichik daraja»siz ham yo‘q ($x^2 - 2$ va $x^4 - 4$ — ikkalasi ham normalangan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.3-tasdiqning isboti"><span class="sp">Isbot.</span> $g$ va $\varphi$ minimal polinomlarning darajalari bir xil.</summary>
+      <div class="sent-body">
+        <p>Ikkalasi ham ildizi $\alpha$ bo‘lgan polinomlar orasida <em>eng kichik</em> darajaga ega, to‘plamning eng kichik soni esa bitta. Bu darajani $n$ bilan belgilaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.3-tasdiqning isboti">Agar $g \neq \varphi$ bo‘lsa, ($\mathscr{P}$ ustida $n$-darajali) $\alpha$ element darajasi $\varphi$ polinomning darajasidan kichik ($n$ dan kichik) bo‘lgan $g - \varphi$ polinomning ildizi bo‘ladi, bu esa mumkin emas.</summary>
+      <div class="sent-body">
+        <p>Qadamlar: $(g - \varphi)(\alpha) = g(\alpha) - \varphi(\alpha) = 0 - 0 = 0$. $g$ va $\varphi$ ning $x^n$ yuqori hadlari bir xil (ikkalasi ham normalangan), ular qisqaradi va $\deg(g - \varphi) &lt; n$. $g \neq \varphi$ bo‘lgani uchun ayirma — nolmas polinom. Agar uning darajasi musbat bo‘lsa, ildizi $\alpha$ bo‘lgan, darajasi $n$ dan kichik polinom hosil bo‘ladi — minimallikka zid; agar darajasi $0$ bo‘lsa, $g - \varphi$ — nolmas konstanta, uning esa umuman ildizi yo‘q — bu ham ziddiyat.</p>
+        <p>Misol: agar $g = x^2 - 2$ va $\varphi = x^2 + x - 2$ ning ikkalasi ham $\sqrt{2}$ ildizga ega bo‘lganida, $\sqrt{2}$ — $g - \varphi = -x$ ning ildizi bo‘lardi, ya’ni $\sqrt{2} = 0$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob ikkita mayda qadamni tashlab ketgan: $g - \varphi$ ayirma normalangan bo‘lishi shart emas, shuning uchun ta’rifga zidlikka kelish uchun uni bosh koeffitsiyentga bo‘lish (yoki $n$ — ildizi $\alpha$ bo‘lgan <em>istalgan</em> nolmas polinomning eng kichik darajasi ekaniga tayanish) kerak; va $g - \varphi$ nolmas konstanta bo‘lgan hol.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.3-tasdiqning isboti">Demak, $g = \varphi$. □</summary>
+      <div class="sent-body">
+        <p>$g \neq \varphi$ degan faraz ziddiyatga olib keldi — demak, $g = \varphi$. Teskarisini faraz qilish yo‘li bilan isbot.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teorema">2.4-TEOREMA. <em>$\alpha$ — $\mathscr{P}$ maydon ustida $n$-darajali algebraik element $(\alpha \notin P)$</em> va <em>$g$ — uning $\mathscr{P}$ ustidagi minimal polinomi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $\alpha$ — $n$-darajali algebraik element, $g$ — uning minimal polinomi, $\deg g = n$. $\alpha \notin P$ degan izoh $n \geqslant 2$ ekanini bildiradi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>$\alpha \notin P$ sharti teorema uchun kerak emas: $\alpha \in P$ bo‘lganda $g = x - \alpha$ va (a)–(e) tasdiqlarning hammasi to‘g‘ri ($\mathscr{P}[x]/(x - \alpha) \cong \mathscr{P} = \mathscr{P}[\alpha] = \mathscr{P}(\alpha)$). Bu muhim, chunki 2.5-teorema 2.4-teoremaga istalgan $n \geqslant 1$ da tayanadi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>«$g$ — uning minimal polinomi» oldidagi «va» bog‘lovchisi to‘g‘ri shriftda, shartning qolgan qismi kursivda terilgan; iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teorema"><em>U holda:</em><br>(a) <em>$g$ polinom $\mathscr{P}[x]$ halqada keltirilmaydi;</em><br>(b) <em>agar $f \in P[x]$ uchun $f(\alpha) = 0$ bo‘lsa, $g$ polinom $f$ ni bo‘ladi;</em><br>(c) <em>$\mathscr{P}[x]/(g)$ faktor-halqa $\mathscr{P}[\alpha]$ halqaga izomorf;</em><br>(d) <em>$\mathscr{P}[x]/(g)$ — maydon;</em><br>(e) <em>$\mathscr{P}[\alpha]$ halqa $\mathscr{P}(\alpha)$ maydon bilan ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(a) minimal polinom keltirilmaydi — $\mathscr{P}[x]$ dagi kichikroq musbat darajali polinomlarning ko‘paytmasiga yoyilmaydi;</li>
+          <li>(b) $g$ ildizi $\alpha$ bo‘lgan <em>har bir</em> polinomni bo‘ladi: $\mathrm{Ker}\,\psi = (g)$ — o‘rniga qo‘yishning yadrosi $g$ yasagan bosh idealdir;</li>
+          <li>(c) 2.1-teorema (e) ga ko‘ra $\mathscr{P}[x]/(g) \cong \mathscr{P}[\alpha]$ ni olamiz: $\mathscr{P}[\alpha]$ elementlari — bu «$g$ modul bo‘yicha polinomlar»;</li>
+          <li>(d) keltirilmaydigan polinom bo‘yicha faktor-halqa — maydon;</li>
+          <li>(e) shuning uchun bo‘lish «hech qanday yangilik qo‘shmaydi»: har bir $\frac{f(\alpha)}{h(\alpha)}$ kasr biror polinomning $\alpha$ dagi qiymatiga teng.</li>
+        </ul>
+        <p><strong>Misollar.</strong> (a) $\alpha = \sqrt[3]{2}$, $g = x^3 - 2$: $\mathscr{Q}[x]/(x^3 - 2) \cong \mathscr{Q}(\sqrt[3]{2})$ va $\frac{1}{1 + \sqrt[3]{2} + \sqrt[3]{4}} = \sqrt[3]{2} - 1$ — $\sqrt[3]{2}$ ning polinomi (chunki $(x - 1)(x^2 + x + 1) = x^3 - 1$, $\sqrt[3]{2}^3 - 1 = 1$ esa). (b) $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$ — kompleks sonlarni «osmondan olingan mavhum birlik»siz shunday ta’riflash mumkin. (c) Dasturlashda: AES shifridagi $\mathrm{GF}(2^8) = \mathbf{Z}_2[x]/(x^8 + x^4 + x^3 + x + 1)$ — chekli $\mathbf{Z}_2$ maydon ustidagi o‘sha (d) tasdiqning o‘zi.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Keltiriladigan polinom bo‘yicha maydon hosil bo‘lmaydi: $\mathscr{Q}[x]/(x^2 - 1)$ da $\overline{x - 1}$ va $\overline{x + 1}$ sinflar nolmas, ularning ko‘paytmasi esa $\overline{x^2 - 1} = \bar{0}$ — nolning bo‘luvchilari bor. Shuning uchun minimal polinomning keltirilmasligi muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti"><span class="sp">Isbot.</span> Faraz qilaylik, $g$ polinom $\mathscr{P}[x]$ halqada keltiriladi, ya’ni $P[x]$ da shunday $\varphi$ va $h$ polinomlar mavjudki, $$g = \varphi h,\quad 1 \leqslant \deg\varphi,\ \deg h &lt; \deg g = n.$$</summary>
+      <div class="sent-body">
+        <p>(a) ning teskarisini faraz qilish yo‘li bilan isboti. Keltiriluvchanlik: $g$ — kichikroq darajali ikki polinomning ko‘paytmasi. «$1 \leqslant \deg\varphi, \deg h &lt; \deg g = n$» yozuvi har bir ko‘paytuvchi uchun qo‘sh tengsizlik deb o‘qiladi: $1 \leqslant \deg\varphi &lt; n$ va $1 \leqslant \deg h &lt; n$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu qisqa yozuv: ikkala tengsizlik ham ikkala ko‘paytuvchiga tegishli. Agar so‘zma-so‘z «$1 \leqslant \deg\varphi$» va «$\deg h &lt; n$» deb o‘qilsa, $\deg\varphi &lt; n$ (u $\deg h \geqslant 1$ ga teng kuchli) yetishmaydi — yoyilmaning trivial emasligi esa aynan shu ($g = g \cdot 1$ yoyilma hisoblanmaydi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">U holda $g(\alpha) = \varphi(\alpha)h(\alpha) = 0$.</summary>
+      <div class="sent-body">
+        <p>$x = \alpha$ ni qo‘yish ko‘paytmani saqlaydi (2.1-teorema (c)), $g(\alpha) = 0$ esa, chunki $\alpha$ — minimal polinomning ildizi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$\mathscr{P}(\alpha)$ — maydon bo‘lgani uchun $\varphi(\alpha) = 0$ yoki $h(\alpha) = 0$, bu esa mumkin emas, chunki, shartga ko‘ra, $\alpha$ elementning $\mathscr{P}$ ustidagi darajasi $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p>Maydonda nolning bo‘luvchilari yo‘q: ko‘paytma faqat ko‘paytuvchilardan biri nol bo‘lgandagina nolga teng. Lekin $\varphi$ va $h$ ning darajalari $1$ dan $n - 1$ gacha, ulardan birortasining $\alpha$ ildizga ega bo‘lishi esa ildizi $\alpha$ bo‘lgan polinomning eng kichik darajasi $n$ ga teng ekaniga zid bo‘lardi. Demak, $g$ keltirilmaydi — (a) isbotlandi.</p>
+        <p>Misol: $x^4 - 2$ — $\sqrt[4]{2}$ ning minimal polinomi; $\mathscr{R}$ ustida u yoyiladi: $(x^2 - \sqrt{2})(x^2 + \sqrt{2})$, lekin bu (a) ga zid emas: ko‘paytuvchilar $\mathscr{Q}[x]$ dan emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">Faraz qilaylik, $f \in P[x]$ va $f(\alpha) = 0$.</summary>
+      <div class="sent-body">
+        <p>(b) ning isboti: ildizi $\alpha$ bo‘lgan ixtiyoriy polinomni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">Shartga ko‘ra, $g(\alpha) = 0$.</summary>
+      <div class="sent-body">
+        <p>$g$ — $\alpha$ elementning minimal polinomi, demak, $\alpha$ — uning ildizi. Shunday qilib, $f$ va $g$ umumiy $\alpha$ ildizga ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">Demak, $f$ va $g$ o‘zaro tub bo‘la olmaydi.</summary>
+      <div class="sent-body">
+        <p>Agar $f$ va $g$ o‘zaro tub bo‘lganida, $uf + vg = 1$ bo‘ladigan $u, v \in P[x]$ topilardi (EKUBning chiziqli ifodasi, <a data-lesson="7.69"></a>). $x = \alpha$ ni qo‘yamiz: $u(\alpha) \cdot 0 + v(\alpha) \cdot 0 = 1$, ya’ni $0 = 1$ — ziddiyat.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu qadam ($uf + vg = 1$ tenglikka $\alpha$ ni qo‘yish) kitobda tashlab ketilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$g$ polinom keltirilmaydigan bo‘lgani uchun $g$ polinom $f$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>14.2.7-tasdiq (<a data-lesson="7.69"></a>): keltirilmaydigan $p$ yo $a$ ni bo‘ladi, yo $a$ bilan o‘zaro tub. Ikkinchisi istisno qilingan — birinchisi qoladi. (b) isbotlandi.</p>
+        <p>Misol: $f = x^4 - 4$ ning ildizi — $\sqrt{2}$, va haqiqatan ham $x^4 - 4 = (x^2 - 2)(x^2 + 2)$; $f = x^3 - 2x$ ham shunday: $x^3 - 2x = x(x^2 - 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$\psi$ — $\mathscr{P}[x]$ halqaning $\mathscr{P}[\alpha]$ halqa ustiga 2.1-teoremada qaralgan gomomorfizmi bo‘lsin ($P[x]$ dagi har qanday $f$ uchun $\psi(f) = f(\alpha)$).</summary>
+      <div class="sent-body">
+        <p>(c) ning isboti: $\psi$ o‘rniga qo‘yishga qaytamiz va uning yadrosini tasvirlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">(b) ga ko‘ra, $\psi$ gomomorfizmning yadrosi $g$ polinomning karralilaridan iborat, ya’ni $\mathrm{Ker}\,\psi = (g)$.</summary>
+      <div class="sent-body">
+        <p>Ikki kirish: agar $f(\alpha) = 0$ bo‘lsa, (b) ga ko‘ra $g \mid f$, ya’ni $f \in (g)$; aksincha, agar $f = gq$ bo‘lsa, $f(\alpha) = g(\alpha)q(\alpha) = 0$. Demak, yadro — $(g) = \{gq \mid q \in P[x]\}$ bosh ideal. Bu $\mathscr{P}[x]$ bosh ideallar halqasi ekanining (<a data-lesson="7.66"></a>, <a data-lesson="7.69"></a>) xususiy holi, yadroni yasovchi element esa aynan undagi eng kichik darajali polinomdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">Demak, 13.1.6-teoremaga ko‘ra, $\overline{\mathscr{P}} = \mathscr{P}[x]/(g)$ faktor-halqa $\mathscr{P}[\alpha]$ halqaga izomorf.</summary>
+      <div class="sent-body">
+        <p>Bu — $\mathrm{Ker}\,\psi = (g)$ bo‘lgandagi 2.1-teorema (e); (c) isbotlandi. $\overline{\mathscr{P}}$ belgilash qisqalik uchun kiritilgan — bundan keyin (d) isbotlanadi.</p>
+        <p>Misol: $\mathscr{Q}[x]/(x^2 - 2)$ da $\bar{x}$ sinf $\sqrt{2}$ ga, $\overline{x^3 + 1} = \overline{2x + 1}$ sinf esa $2\sqrt{2} + 1$ soniga mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$P[\alpha] \subset P(\alpha)$ bo‘lgani uchun $\mathscr{P}[\alpha]$ — butunlik sohasi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}[\alpha]$ — $\mathscr{P}(\alpha)$ maydonning (o‘sha $1 \neq 0$ birlik elementli) qism halqasi; maydonda nolning bo‘luvchilari yo‘q, demak, qism halqada ham yo‘q. $1 \neq 0$ bo‘lgan, nolning bo‘luvchilari bo‘lmagan kommutativ halqa — butunlik sohasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$\overline{\mathscr{P}} \cong \mathscr{P}[\alpha]$ bo‘lgani uchun $\overline{\mathscr{P}}$ faktor-halqa ham butunlik sohasidir.</summary>
+      <div class="sent-body">
+        <p>Izomorfizm barcha algebraik xossalarni ko‘chiradi: agar $\overline{\mathscr{P}}$ da $\bar{a}, \bar{b} \neq \bar{0}$ bo‘lganda $\bar{a}\bar{b} = \bar{0}$ bo‘lsa, ularning obrazlari ham $\mathscr{P}[\alpha]$ da nolning bo‘luvchilari bo‘lardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$\overline{\mathscr{P}}$ dagi istalgan nolmas $\bar{f}$ element $\overline{\mathscr{P}}$ da teskarilanuvchi ekanini ko‘rsatishimiz kerak.</summary>
+      <div class="sent-body">
+        <p>Maydon — har bir nolmas elementi teskarilanuvchi bo‘lgan kommutativ halqa. Kommutativlik va $\bar{1} \neq \bar{0}$ allaqachon bor (butunlik sohasi), teskarilanuvchanlik qoldi — bu (d) ning isboti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530" data-role="2.4-teoremaning isboti">$f$ — $\bar{f}$ qo‘shni sinfning elementi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Vakil tanlaymiz: $\bar{f} = f + (g)$. Misol: $\mathscr{Q}[x]/(x^2 - 2)$ dagi $\overline{x^3}$ sinfda $x^3$, $2x$, $x^3 + x^2 - 2$ bor — istalgani yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="530–531" data-role="2.4-teoremaning isboti">$\bar{f} \neq \bar{0}$ bo‘lgani uchun $f(\alpha) \neq 0$; shuning uchun $g$ polinom $f$ polinomni bo‘lmaydi.</summary>
+      <div class="sent-body">
+        <p>$\bar{f} \neq \bar{0}$ degani $f \notin (g)$, ya’ni $g \nmid f$ deganidir. Kitob $f(\alpha)$ orqali boradi: $f \notin (g) = \mathrm{Ker}\,\psi$, shuning uchun $f(\alpha) \neq 0$; agar $g \mid f$ bo‘lganida, $f(\alpha) = 0$ bo‘lardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">$g$ polinom keltirilmaydigan bo‘lgani uchun bundan $f$ va $g$ polinomlar o‘zaro tub ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Yana 14.2.7-tasdiq: keltirilmaydigan $g$ yo $f$ ni bo‘ladi, yo u bilan o‘zaro tub. $g$ ning keltirilmasligi — (a) tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Demak, $P[x]$ da shunday $u$ va $v$ polinomlar mavjudki, $uf + vg = 1$.</summary>
+      <div class="sent-body">
+        <p>EKUBning chiziqli ifodasi (Yevklid algoritmi, <a data-lesson="7.69"></a>): o‘zaro tub polinomlarning EKUBi $1$ ga teng va ular orqali ifodalanadi. Misol: $f = x + 1$, $g = x^2 - 2$: $(x - 1)(x + 1) - 1 \cdot (x^2 - 2) = 1$, ya’ni $u = x - 1$, $v = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Bundan $\bar{f}$ element $\overline{\mathscr{P}}$ halqada teskarilanuvchi ekanini ko‘rsatuvchi $\bar{u}\bar{f} = \bar{1}$ tenglik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Sinflarga o‘tamiz: $\overline{uf + vg} = \bar{u}\bar{f} + \bar{v}\bar{g} = \bar{1}$, $\bar{g} = \bar{0}$ esa ($g$ ning o‘zi $(g)$ idealda yotadi). $\bar{u}\bar{f} = \bar{1}$ qoladi: $\bar{u}$ — $\bar{f}$ ga teskari element. Misolda: $\overline{x - 1}$ — $\overline{x + 1}$ ga teskari element, ya’ni $\frac{1}{\sqrt{2} + 1} = \sqrt{2} - 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Shunday qilib, $\overline{\mathscr{P}}$ faktor-halqa maydon ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p>(d) isbotlandi. E’tibor bering, teskari element <em>algoritmik</em> tarzda — kengaytirilgan Yevklid algoritmi bilan qurildi; oxirgi kichik paragrafda shu usulning o‘zi irratsionallikdan qutqarish yo‘lini beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">(c) va (d) ga ko‘ra $\mathscr{P}[\alpha]$ — maydon va shuning uchun $P(\alpha) \subset P[\alpha]$.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}[\alpha] \cong \overline{\mathscr{P}}$, maydonga izomorf bo‘lgan halqa esa — maydon. Demak, $\mathscr{P}[\alpha]$ — $\mathscr{F}$ ning $P$ va $\alpha$ ni o‘z ichiga olgan qism maydoni. $\mathscr{P}(\alpha)$ esa <em>eng kichik</em> shunday qism maydon, shuning uchun $P(\alpha) \subset P[\alpha]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Bundan tashqari, ravshanki, $P[\alpha] \subset P(\alpha)$.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}(\alpha)$ maydon $P$ va $\alpha$ ni o‘z ichiga oladi hamda qo‘shish va ko‘paytirishga nisbatan yopiq — demak, barcha $f(\alpha)$ larni ham o‘z ichiga oladi (<a href="#s7">№&nbsp;7</a> ga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Demak, $P[\alpha] = P(\alpha)$.</summary>
+      <div class="sent-body">
+        <p>Ikki kirish to‘plamlar tengligini beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.4-teoremaning isboti">Demak, $\mathscr{P}[\alpha]$ halqa $\mathscr{P}(\alpha)$ maydon bilan ustma-ust tushadi. □</summary>
+      <div class="sent-body">
+        <p>To‘plamlar teng va amallar bir xil ($\mathscr{F}$ maydonning amallari), demak, algebralar ham teng. (e) isbotlandi. Transsendent $\alpha$ uchun bu noto‘g‘ri (2.2-natija): $\mathscr{Q}[\pi] \neq \mathscr{Q}(\pi)$.</p>
+      </div>
+    </details>
+
+    <div data-widget="ext-vector" data-config='{"fig": 1, "field": 2, "c": [1, 1, 0, 0]}'>
+      <p class="figcaption">1-rasm. $\mathscr{Q}(\alpha)$ elementlari vektorlar sifatida. «maydon» almashtirgichi $\alpha$ ni tanlaydi: $\sqrt{2}$, $\frac{1 + \sqrt{5}}{2}$, $\sqrt[3]{2}$ yoki $\sqrt[4]{2}$; $c_0, \ldots, c_{n-1}$ surgichlari ($-3$ dan $3$ gacha butun sonlar) $\beta = c_0 + c_1\alpha + \ldots + c_{n-1}\alpha^{n-1}$ elementni beradi — 2.5-teoremaga ko‘ra, maydonning istalgan elementi shunday yoziladi. Yuqorida — $g$ minimal polinomning (matn rangida) va $c_0 + c_1x + \ldots + c_{n-1}x^{n-1}$ polinomning (ko‘k) grafiklari: $x = \alpha$ vertikalidagi ichi bo‘sh $(\alpha; 0)$ nuqta — $g$ ning ildizi, ko‘k nuqta — $\beta$ ning qiymati. Jadval — $\beta$ ga ko‘paytirish matritsasi: $\beta \cdot \alpha^{j}$ ustunida shu ko‘paytmaning $1, \alpha, \ldots, \alpha^{n-1}$ bazisdagi koordinatalari turadi ($\alpha^{n}$ va undan yuqori darajalar $g(\alpha) = 0$ tenglik bo‘yicha almashtirilgan). Pastda — aniq kasrlardagi $\beta^{-1}$ teskari element: shu matritsali sistemaning yechimi (2.4-teorema (e): $\beta^{-1}$ yana $\mathscr{Q}[\alpha]$ da yotadi). «2-mashq» va «3-mashq» tugmalari 2- va 3-mashqlarning maxrajlarini qo‘yadi. Tabloda — $n$ daraja hamda $\beta$ va $\beta^{-1}$ ning taqribiy qiymatlari (ularning ko‘paytmasi $1$ ga teng).</p>
+    </div>
+  </div>
+</section>
+
+<section id="structure">
+  <h2>Maydon sodda algebraik kengaytmasining tuzilishi</h2>
+  <div class="reader">
+    <p class="reader-h">Maydon sodda algebraik kengaytmasining tuzilishi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teorema">2.5-TEOREMA. <em>$\alpha$ — $\mathscr{P}$ maydon ustida algebraik bo‘lgan musbat $n$-darajali element bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $\alpha$ — $\mathscr{P}$ ustida algebraik, darajasi $n \geqslant 1$ (algebraik elementning darajasi doim musbat — «musbat» so‘zi buni faqat eslatib turadi).</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerda $n = 1$, ya’ni $\alpha \in P$ bo‘lishiga yo‘l qo‘yiladi, isbot esa $\alpha \notin P$ sharti bilan ifodalangan 2.4-teoremaga tayanadi. Ziddiyat yo‘q: $\alpha \in P$ bo‘lganda hammasi trivial ($\mathscr{P}(\alpha) = \mathscr{P}$, bazis — birgina birlik element), 2.4-teorema esa $\alpha \notin P$ shartisiz ham to‘g‘ri (<a href="#s32">№&nbsp;32</a> ga qarang).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teorema"><em>U holda $\mathscr{P}(\alpha)$ maydonning istalgan elementi $1, \alpha, \ldots, \alpha^{n-1}$ dan iborat $n$ ta elementning koeffitsiyentlari $P$ dan olingan chiziqli kombinatsiyasi ko‘rinishida bir qiymatli ifodalanadi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«ifodalanadi» — har bir $\beta \in P(\alpha)$ biror $c_i \in P$ lar uchun $c_0 + c_1\alpha + \ldots + c_{n-1}\alpha^{n-1}$ ga teng;</li>
+          <li>«bir qiymatli» — $c_i$ koeffitsiyentlar yagona usulda aniqlanadi;</li>
+          <li>chiziqli algebra tilida (<a data-lesson="7.35"></a>, <a data-lesson="7.37"></a>): $\mathscr{P}(\alpha)$ — $\mathscr{P}$ ustidagi vektor fazo, $1, \alpha, \ldots, \alpha^{n-1}$ — uning bazisi, o‘lchami $n$ ga — elementning darajasiga — teng. 3-§ da bu o‘lcham kengaytmaning darajasi $[\mathscr{P}(\alpha) : \mathscr{P}] = n$ deb ataladi (<a data-lesson="7.81"></a>).</li>
+        </ul>
+        <p><strong>Misollar.</strong> (a) $\mathscr{Q}(\sqrt[3]{2}) = \{a + b\sqrt[3]{2} + c\sqrt[3]{4} \mid a, b, c \in \mathbf{Q}\}$: $\frac{1}{\sqrt[3]{2}} = \frac{1}{2}\sqrt[3]{4}$ — koordinatalari $(0, 0, \frac{1}{2})$; $\sqrt[3]{2}^{\,5} = 2\sqrt[3]{4}$ — $(0, 0, 2)$. (b) Hayotdan: $a + bi$ kompleks son ikkita haqiqiy son bilan beriladi — bu bazisi $1, i$ bo‘lgan $\mathscr{R}(i)$, $n = 2$. (c) Dasturlashda: maydon elementi $n$ ta koeffitsiyentdan iborat massiv ko‘rinishida saqlanadi, ko‘paytirish esa — massivlar svyortkasi va so‘ng $g$ ga bo‘lgandagi qoldiq (1-rasm).</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Transsendent $\alpha$ uchun chekli bazis yo‘q: $1, \pi, \pi^2, \ldots$ istalgan uzunlikda $\mathscr{Q}$ ustida chiziqli erkli. Uch elementli $1, \sqrt[4]{2}, \sqrt[4]{2}^{\,2}$ sistema esa $\mathscr{Q}(\sqrt[4]{2})$ ning bazisi emas: u orqali $\sqrt[4]{8}$ ni ifodalab bo‘lmaydi — roppa-rosa $n = 4$ ta element kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti"><span class="sp">Isbot.</span> $\beta$ — $\mathscr{P}(\alpha)$ maydonning istalgan elementi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Avval ifodaning mavjudligini, keyin yagonaligini isbotlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">2.4-teoremaga ko‘ra, $P(\alpha) = P[\alpha]$; demak, $P[x]$ da shunday $f$ polinom mavjudki, $$\text{(1)}\quad \beta = f(\alpha).$$</summary>
+      <div class="sent-body">
+        <p>2.4-teorema (e): maydon elementlari — polinomlarning $\alpha$ dagi qiymatlari. Misol: $\mathscr{Q}(\sqrt{2})$ dagi $\beta = \frac{1}{1 + \sqrt{2}}$; $f = x - 1$, $\beta = f(\sqrt{2})$. Lekin $f$ yagona emas: $x^3 - x - 1$ ham $2\sqrt{2} - \sqrt{2} - 1 = \sqrt{2} - 1$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">$g$ — $\alpha$ ning $\mathscr{P}$ ustidagi minimal polinomi bo‘lsin; teorema shartiga ko‘ra, uning darajasi $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p>Elementning darajasi, ta’rifga ko‘ra, — minimal polinomning darajasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">Qoldiqli bo‘lish haqidagi teoremaga ko‘ra, $P[x]$ da shunday $h$ va $r$ polinomlar mavjudki, $$\text{(2)}\quad f = gh + r, \text{ bunda } r = 0 \text{ yoki } \deg r &lt; \deg g = n, \text{ ya’ni}$$ $$r = c_0 + c_1x + \ldots + c_{n-1}x^{n-1} \qquad (c_i \in P).$$</summary>
+      <div class="sent-body">
+        <p>14.2.1-teorema (<a data-lesson="7.69"></a>): maydon ustida istalgan polinomni nolmas polinomga qoldiqli bo‘lish mumkin. Darajasi $n$ dan kichik qoldiq $n$ ta $c_0, \ldots, c_{n-1}$ koeffitsiyent bilan yoziladi (ba’zilari nol bo‘lishi mumkin; $r = 0$ — hammasi nol).</p>
+        <p>Misol: $f = x^3 - x - 1$, $g = x^2 - 2$: $x^3 - x - 1 = (x^2 - 2)\cdot x + (x - 1)$, $r = -1 + 1 \cdot x$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$(c_i \in P)$» dagi (va <a href="#s65">№&nbsp;65</a> dagi «$(d_i \in P)$» dagi) $i$ indeksi nuqtasiz bosilgan va $l$ ga o‘xshaydi; iqtibosda — $c_i$, $d_i$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">(2) da $x = \alpha$ deb olib va (1) tenglikni hisobga olib, quyidagiga egamiz: $$\text{(3)}\quad \beta = c_0 + c_1\alpha + \ldots + c_{n-1}\alpha^{n-1}.$$</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yamiz: $f(\alpha) = g(\alpha)h(\alpha) + r(\alpha) = 0 \cdot h(\alpha) + r(\alpha)$. Demak, $\beta = r(\alpha)$ — mavjudlik isbotlandi. G‘oya: «darajalar $n$ dan kichik bo‘lguncha $\alpha^n$ ni $g(\alpha) = 0$ tenglik bo‘yicha almashtirish» — bu $g$ ga bo‘lgandagi qoldiqni olishning o‘zi. Misolda: $\beta = \sqrt{2} - 1$, koordinatalari $(-1, 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">$\beta$ element $1, \alpha, \ldots, \alpha^{n-1}$ elementlarning chiziqli kombinatsiyasi ko‘rinishida bir qiymatli ifodalanishini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: yagonalik. Bu aynan $1, \alpha, \ldots, \alpha^{n-1}$ ning $\mathscr{P}$ ustida chiziqli erkliligidir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">$$\text{(4)}\quad \beta = d_0 + d_1\alpha + \ldots + d_{n-1}\alpha^{n-1} \qquad (d_i \in P)$$ — istalgan shunday ifoda bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy (4) ifodani topilgan (3) bilan taqqoslab, ular bir xil ekanini isbotlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">$\varphi$ polinomni qaraymiz: $$\varphi = (c_0 - d_0) + (c_1 - d_{\mathrm{i}})x + \ldots + (c_{n-1} - d_{n-1})x^{n-1}.$$</summary>
+      <div class="sent-body">
+        <p>$\varphi$ — darajasi $n - 1$ dan oshmaydigan ikki polinomning ayirmasi; koeffitsiyentlari — mos $c_k$ va $d_k$ larning ayirmalari.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi qo‘shiluvchida $d$ ning indeksi «i» (nuqtali tik harf) bosilgan, aslida $1$ kerak: $(c_1 - d_1)x$. Iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">$\varphi$ ning darajasi $n$ dan kichik bo‘lgan hol mumkin emas, chunki (3) va (4) ga ko‘ra $\varphi(\alpha) = 0$ va $\varphi$ ning darajasi $g$ ning darajasidan kichik.</summary>
+      <div class="sent-body">
+        <p>(3) va (4) dan: $\varphi(\alpha) = \beta - \beta = 0$. Agar $\varphi \neq 0$ bo‘lsa, bu ildizi $\alpha$ bo‘lgan, darajasi $0$ dan $n - 1$ gacha polinom: daraja $0$ bo‘lganda — nolmas konstanta, ildizi yo‘q; daraja $1$ dan $n - 1$ gacha bo‘lganda — $g$ ning minimalligiga zid (yoki, 2.4-teorema (b) ga ko‘ra, $g$ polinom $\varphi$ ni bo‘lardi, bu esa $\deg\varphi &lt; \deg g$ bo‘lganda mumkin emas).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Nolmas $\varphi$ ning darajasi <em>doim</em> $n$ dan kichik — bu uning yozuvidan ko‘rinadi. Shuning uchun «$\varphi$ ning darajasi $n$ dan kichik bo‘lgan hol»ni «$\varphi \neq 0$ bo‘lgan hol» deb o‘qish kerak: aynan nolmas $\varphi$ mumkin emas. So‘zma-so‘z olganda (nol polinomning darajasi $n$ dan kichik deb hisoblansa), bu ibora keyingi jumlada yagona mumkin bo‘lgan hol deb atalgan $\varphi = 0$ ni ham istisno qilgan bo‘lardi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">Faqat $\varphi = 0$, ya’ni $c_0 = d_0, \ldots, c_{n-1} = d_{n-1}$ bo‘lgan holgina mumkin.</summary>
+      <div class="sent-body">
+        <p>Polinomning barcha koeffitsiyentlari nol bo‘lgandagina u nolga teng: barcha $k$ lar uchun $c_k - d_k = 0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$c_{n-1} = d_{n-1}$» dagi $=$ belgisi satr ko‘chirilgan joyda turgani uchun ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="531" data-role="2.5-teoremaning isboti">Demak, $\beta$ element $1, \alpha, \ldots, \alpha^{n-1}$ elementlarning chiziqli kombinatsiyasi ko‘rinishida bir qiymatli ifodalanadi. □</summary>
+      <div class="sent-body">
+        <p>Mavjudlik va yagonalik isbotlandi: $1, \alpha, \ldots, \alpha^{n-1}$ — $\mathscr{P}(\alpha)$ ning $\mathscr{P}$ ustidagi bazisi, $\dim = n$. Bundan, masalan: agar $\mathscr{P}$ chekli bo‘lib, $q$ ta elementi bo‘lsa, $\mathscr{P}(\alpha)$ da roppa-rosa $q^n$ ta element bor ($\mathrm{GF}(2^8)$ — $256$ ta bayt).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Nuqta oldidagi oxirgi «$\alpha^{n-1}$» daraja ko‘rsatkichida 1 raqamining asosidan begona ingichka chiziq o‘tgan; iqtibosda — $\alpha^{n-1}$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="denominator">
+  <h2>Kasr maxrajini algebraik irratsionallikdan qutqarish</h2>
+  <div class="reader">
+    <p class="reader-h">Kasr maxrajini algebraik irratsionallikdan qutqarish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">Kasr maxrajini algebraik irratsionallikdan qutqarish masalasi quyidagidan iborat.</summary>
+      <div class="sent-body">
+        <p>Maktabdagi «maxrajdagi ildizdan qutulish» masalasi ($\frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}$, $\frac{1}{\sqrt{3} - 1} = \frac{\sqrt{3} + 1}{2}$) — xususiy hol. Bu yerda u «qo‘shma ko‘paytuvchi» yetarli bo‘ladigan kvadrat ildizlar uchungina emas, istalgan algebraik maxraj uchun yechiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">$\alpha$ — $\mathscr{P}$ maydon ustida darajasi $n &gt; 1$ bo‘lgan algebraik element; $f$ va $h$ — $\mathscr{P}[x]$ polinomlar halqasidagi polinomlar va $h(\alpha) \neq 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n &gt; 1$ — $\alpha$ haqiqatan ham $\mathscr{P}$ ustida «irratsional» ($n = 1$ bo‘lganda masala bo‘sh). $f(\alpha)$ surat va $h(\alpha)$ maxraj — «$\alpha$ ning polinomlari», maxraj nol emas. Misol: $\alpha = \sqrt[3]{2}$, $f = 1$, $h = x^2 - 2x - 1$ — 2-mashq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">$\frac{f(\alpha)}{h(\alpha)} \in P(\alpha)$ elementni $\alpha$ element darajalarining chiziqli kombinatsiyasi ko‘rinishida, ya’ni $\varphi \in P[x]$ bo‘lgan $\varphi(\alpha)$ ko‘rinishida ifodalash talab qilinadi.</summary>
+      <div class="sent-body">
+        <p>2.4-teorema (e) ga ko‘ra, bunday $\varphi$ mavjud; masala — uni topish. Agar yana $\varphi$ ning $g$ modul bo‘yicha qoldig‘i olinsa, $1, \alpha, \ldots, \alpha^{n-1}$ bazisdagi yozuv hosil bo‘ladi (2.5-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">Bu masala quyidagicha yechiladi.</summary>
+      <div class="sent-body">
+        <p>Keyingisi — 2.4-teorema (d) isbotidagi algoritmning o‘zi: $\mathscr{P}[x]/(g)$ da $\overline{h}$ ga teskari elementni kengaytirilgan Yevklid algoritmi bilan topish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">$g$ — $\alpha$ ning $\mathscr{P}$ ustidagi minimal polinomi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi qadam — minimal polinomni bilish. $\sqrt[3]{2}$ uchun bu $x^3 - 2$, $\sqrt[4]{2}$ uchun — $x^4 - 2$ (keltirilmasligi — Eyzenshteyn mezoniga ko‘ra, <a data-lesson="7.79"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">2.4-teoremaga ko‘ra, polinom $\mathscr{P}$ ustida keltirilmaydigan va $h(\alpha) \neq 0$ bo‘lgani uchun $g$ polinom $h$ ni bo‘lmaydi va, demak, $h$ va $g$ polinomlar o‘zaro tub.</summary>
+      <div class="sent-body">
+        <p>Agar $g \mid h$ bo‘lganida, $h(\alpha) = 0$ bo‘lardi. $h$ ni bo‘lmaydigan keltirilmaydigan $g$ u bilan o‘zaro tub (14.2.7-tasdiq, <a data-lesson="7.69"></a>).</p>
+        <div class="env note" data-label="Izoh">
+          <p>«polinom $\mathscr{P}$ ustida keltirilmaydigan» iborasida harf tushib qolgan: $g$ polinom nazarda tutilgan (2.4-teorema (a)).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">Shuning uchun $P[x]$ da shunday $u$ va $v$ polinomlar mavjudki, $$\text{(1)}\ uh + vg = 1.$$</summary>
+      <div class="sent-body">
+        <p>$u$ va $v$ kengaytirilgan Yevklid algoritmi bilan topiladi: nolmas konstanta hosil bo‘lguncha $g$ ni $h$ ga, $h$ ni qoldiqqa va hokazo bo‘lamiz, so‘ng konstantani $g$ va $h$ orqali ifodalaymiz (2-rasm). Misol: $g = x^2 - 2$, $h = x + 1$: $x^2 - 2 = (x + 1)(x - 1) - 1$, bundan $(x - 1)h - g = 1$, ya’ni $u = x - 1$, $v = -1$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerdagi (1) raqami — kichik paragrafning yangi raqamlashi; 2.5-teoremadagi (1) formula — boshqa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">$g(\alpha) = 0$ bo‘lgani uchun (1) dan quyidagi kelib chiqadi: $$u(\alpha)h(\alpha) = 1,\quad \frac{1}{h(\alpha)} = u(\alpha).$$</summary>
+      <div class="sent-body">
+        <p>(1) ga $x = \alpha$ ni qo‘yamiz: $u(\alpha)h(\alpha) + v(\alpha) \cdot 0 = 1$. $h(\alpha) \neq 0$ ga bo‘lamiz. Misolda: $\frac{1}{\sqrt{2} + 1} = \sqrt{2} - 1$; tekshirish: $(\sqrt{2} + 1)(\sqrt{2} - 1) = 2 - 1 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">Demak, $f(\alpha)/h(\alpha) = f(\alpha)u(\alpha)$, shu bilan birga $f$, $u \in P[x]$ va $f(\alpha)u(\alpha) \in P[\alpha]$.</summary>
+      <div class="sent-body">
+        <p>$h(\alpha)$ ga bo‘lish $u(\alpha)$ ga ko‘paytirish bilan almashtirildi; izlangan polinom — $\varphi = fu$ (yana uning $g$ modul bo‘yicha qoldig‘ini olish mumkin). Misol: $\frac{3 + \sqrt{2}}{1 + \sqrt{2}} = (3 + \sqrt{2})(\sqrt{2} - 1) = 3\sqrt{2} - 3 + 2 - \sqrt{2} = 2\sqrt{2} - 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi formula oxiridagi «$u(\alpha)$» da $\alpha$ harfining chap qismi bosilmay qolgan va u $x$ ga o‘xshab qolgan; iqtibosda — $\alpha$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">Shunday qilib, $\frac{f(\alpha)}{h(\alpha)}$ kasrning maxrajini irratsionallikdan qutqardik.</summary>
+      <div class="sent-body">
+        <p>Natija: $\frac{f(\alpha)}{h(\alpha)} = \varphi(\alpha)$, $\varphi = fu \bmod g$. Misol: $\frac{1}{1 + \sqrt[3]{2} + \sqrt[3]{4}}$; $g = x^3 - 2$, $h = x^2 + x + 1$; $x^3 - 2 = (x^2 + x + 1)(x - 1) - 1$, demak, $u = x - 1$ va $\frac{1}{1 + \sqrt[3]{2} + \sqrt[3]{4}} = \sqrt[3]{2} - 1 \approx 0{,}259921$. Dasturlashda — <code>sympy.radsimp</code>, chekli maydonlarda ham teskari element xuddi shunday hisoblanadi.</p>
+      </div>
+    </details>
+
+    <div data-widget="euclid-free" data-config='{"fig": 2, "problem": 0}'>
+      <p class="figcaption">2-rasm. Kengaytirilgan Yevklid algoritmi bilan irratsionallikdan qutqarish. «kasr» almashtirgichi: $\frac{1}{1 + \sqrt{2}}$, $\frac{1}{1 + \sqrt[3]{2} + \sqrt[3]{4}}$ hamda 2- va 3-mashqlarning maxrajlari («2», «3» tugmalari). Jadval ustida — $g$ (matn rangida) va $h$ (ko‘k) ning, oxirgi qadamdan keyin esa $u$ (to‘q sariq) ning ham grafiklari; $x = \alpha$ vertikalidagi ichi bo‘sh $(\alpha; 0)$ nuqta — $g$ ning ildizi, ko‘k nuqta — $h(\alpha)$, to‘q sariq nuqta — $u(\alpha) = \frac{1}{h(\alpha)}$; pastda $g$ va $h$ yozilgan. «Qadam» tugmasi jadvalga satr qo‘shadi: oldingi qoldiqni oxirgisiga bo‘lish va $g$ hamda $h$ orqali ifodalangan yangi qoldiq; «Qaytadan» boshiga qaytaradi. Qoldiq nolmas songa aylanganda, oxirgi «Qadam» unga bo‘ladi va $uh + vg = 1$ bo‘ladigan $u$ ni hamda $\frac{1}{h(\alpha)} = u(\alpha)$ javobni chiqaradi. Tabloda — taqribiy $h(\alpha)$, $u(\alpha)$ va ularning ko‘paytmasi ($1$ ga teng).</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq"><strong>1.</strong> $\alpha$ ning $\mathscr{P}$ maydon ustidagi minimal polinomini toping, agar:</summary>
+      <div class="sent-body">
+        <p>Har bir band uchun reja: ildizi $\alpha$ bo‘lgan normalangan polinomni topish va kichikroq darajali polinom yo‘qligini isbotlash (odatda — keltirilmaslik yoki $\alpha \notin P$ orqali). Barcha javoblar <code>sympy.minimal_polynomial</code> bilan tekshirilgan; $\mathscr{R}$, $\mathscr{C}$, $\mathscr{Q}$ — haqiqiy, kompleks, ratsional sonlar maydonlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq (a)">(a) $\alpha = -i$, $\mathscr{P} = \mathscr{R}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $(-i)^2 + 1 = -1 + 1 = 0$, shuning uchun $-i$ — $x^2 + 1$ ning ildizi. $\mathscr{R}$ ustida ildizi $-i$ bo‘lgan $1$-darajali polinom yo‘q: haqiqiy $a$ li $x - a$ polinomning ildizi haqiqiy. <b>Javob:</b> $x^2 + 1$, darajasi $2$. ($i$ niki bilan bir xil polinom: qo‘shma sonlar — bitta minimal polinomning ildizlari.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq (b)">(b) $\alpha = i\sqrt{2}$, $\mathscr{P} = \mathscr{C}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $i\sqrt{2} \in \mathbf{C}$, shuning uchun birinchi darajali $x - i\sqrt{2} \in \mathscr{C}[x]$ polinom yaraydi; bundan kichik musbat daraja bo‘lmaydi. <b>Javob:</b> $x - i\sqrt{2}$, darajasi $1$. Tuzoq: $x^2 + 2$ ning ham $i\sqrt{2}$ ildizi bor, lekin $\mathscr{C}$ ustida u keltiriladi: $(x - i\sqrt{2})(x + i\sqrt{2})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq (c)">(c) $\alpha = i\sqrt{2}$; $\mathscr{P} = \mathscr{Q}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $(i\sqrt{2})^2 = -2$, demak, $\alpha$ — $x^2 + 2$ ning ildizi. Daraja $1$ bo‘lishi mumkin emas: $i\sqrt{2} \notin \mathbf{Q}$. <b>Javob:</b> $x^2 + 2$, darajasi $2$ (keltirilmasligi $p = 2$ uchun Eyzenshteyn mezonidan ham ko‘rinadi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\alpha = i\sqrt{2}$» dan keyin nuqtali vergul bosilgan, aslida boshqa bandlardagidek vergul bo‘lishi kerak: «(c) $\alpha = i\sqrt{2}$, $\mathscr{P} = \mathscr{Q}$;». Iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq (d)">(d) $\alpha = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$, $\mathscr{P} = \mathscr{Q}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\alpha = \cos\frac{2\pi}{3} + i\sin\frac{2\pi}{3}$ — birning uchinchi darajali mavhum ildizi: $\alpha^3 = 1$, $\alpha \neq 1$. $x^3 - 1 = (x - 1)(x^2 + x + 1)$, $\alpha - 1 \neq 0$ esa, shuning uchun $\alpha^2 + \alpha + 1 = 0$. Bevosita tekshirish: $\alpha^2 = \frac{1}{4} - \frac{3}{4} - i\frac{\sqrt{3}}{2} = -\frac{1}{2} - i\frac{\sqrt{3}}{2}$ va $\alpha^2 + \alpha + 1 = -\frac{1}{2} - \frac{1}{2} + 1 = 0$. Daraja $1$ emas: $\alpha \notin \mathbf{Q}$. <b>Javob:</b> $x^2 + x + 1$, darajasi $2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="1-mashq (e)">(e) $\alpha = \sqrt[4]{2}$, $\mathscr{P} = \mathscr{Q}$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\alpha^4 = 2$, ya’ni son $x^4 - 2$ ning ildizi. Bu polinom $\mathscr{Q}$ ustida $p = 2$ uchun Eyzenshteyn mezoniga ko‘ra keltirilmaydi: $2 \mid -2$, $2 \mid 0$, $4 \nmid -2$, $2 \nmid 1$ (<a data-lesson="7.79"></a>). Ildizi $\alpha$ bo‘lgan keltirilmaydigan normalangan polinom — minimal: minimal $g$ uni bo‘ladi (2.4-teorema (b)), keltirilmaydigan polinomning bo‘luvchilari esa — konstantalar va uning o‘zi. <b>Javob:</b> $x^4 - 2$, darajasi $4$. Tuzoq: $x^2 - \sqrt{2}$ ning darajasi kichikroq, lekin koeffitsiyentlari ratsional emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\alpha$ dan keyingi $=$ belgisi qalin, chaplangan dog‘ bo‘lib bosilgan; iqtibosda — oddiy tenglik belgisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="2-mashq"><strong>2.</strong> $\frac{1}{\sqrt[3]{4} - 2\sqrt[3]{2} - 1}$ kasrning maxrajini algebraik irratsionallikdan qutqaring.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\alpha = \sqrt[3]{2}$, $g = x^3 - 2$, maxraj — $h = x^2 - 2x - 1$ bo‘lgandagi $h(\alpha)$ (chunki $\sqrt[3]{4} = \alpha^2$). Yevklid algoritmi:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x^3 - 2 = (x^2 - 2x - 1)(x + 2) + 5x,\qquad x^2 - 2x - 1 = 5x\cdot\tfrac{x - 2}{5} - 1.$$</div></div>
+        <p>Teskari yurish: $-1 = h - \frac{x - 2}{5}\cdot 5x = h - \frac{x - 2}{5}\bigl(g - (x + 2)h\bigr) = \frac{x^2 + 1}{5}\,h - \frac{x - 2}{5}\,g$. $-1$ ga ko‘paytiramiz: $u = -\frac{x^2 + 1}{5}$, $v = \frac{x - 2}{5}$, $uh + vg = 1$. Tekshirish: $(x^2 - 2x - 1)(x^2 + 1) = x^4 - 2x^3 - 2x - 1$, $x = \alpha$ bo‘lganda esa ($\alpha^3 = 2$, $\alpha^4 = 2\alpha$) bu $2\alpha - 4 - 2\alpha - 1 = -5$.</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$\frac{1}{\sqrt[3]{4} - 2\sqrt[3]{2} - 1} = -\frac{1 + \sqrt[3]{4}}{5} \approx -0{,}517480.$$</div></div>
+        <p>Sonli hisob: maxraj $\approx 1{,}587401 - 2{,}519842 - 1 = -1{,}932441$ va $1/(-1{,}932441) \approx -0{,}517480$. <code>sympy</code> bilan ham, 1- va 2-rasmlar bilan ham («2-mashq» va «2» tugmalari) mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532" data-role="3-mashq"><strong>3.</strong> $\frac{1}{\sqrt{2} + 2\sqrt[4]{2} - 1}$ kasrning maxrajini irratsionallikdan qutqaring.</summary>
+      <div class="sent-body">
+        <p><b>1-yechim (kitob bo‘yicha).</b> $\alpha = \sqrt[4]{2}$, $\sqrt{2} = \alpha^2$, $g = x^4 - 2$, $h = x^2 + 2x - 1$. Yevklid algoritmi:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x^4 - 2 = (x^2 + 2x - 1)(x^2 - 2x + 5) + (3 - 12x),\qquad x^2 + 2x - 1 = (3 - 12x)\Bigl(-\frac{x}{12} - \frac{3}{16}\Bigr) - \frac{7}{16}.$$</div></div>
+        <p>Teskari yurish $u = \frac{4x^3 + x^2 + 2x - 3}{21}$, $v = -\frac{4x + 9}{21}$, $uh + vg = 1$ ni beradi (<code>sympy.gcdex</code> bilan tekshirilgan).</p>
+        <p><b>2-yechim (qo‘shma ko‘paytuvchilar bilan).</b> $D = (\sqrt{2} - 1) + 2\sqrt[4]{2}$ maxrajni $(\sqrt{2} - 1) - 2\sqrt[4]{2}$ ga ko‘paytiramiz: $(\sqrt{2} - 1)^2 - 4\sqrt{2} = 3 - 6\sqrt{2}$. So‘ng $3 + 6\sqrt{2}$ ga: $9 - 72 = -63$. Demak, $\frac{1}{D} = -\frac{(\sqrt{2} - 1 - 2\sqrt[4]{2})(3 + 6\sqrt{2})}{63} = \frac{-9 + 3\sqrt{2} + 6\sqrt[4]{2} + 12\sqrt[4]{8}}{63}$.</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$\frac{1}{\sqrt{2} + 2\sqrt[4]{2} - 1} = \frac{4\sqrt[4]{8} + \sqrt{2} + 2\sqrt[4]{2} - 3}{21} \approx 0{,}358086.$$</div></div>
+        <p>Ikkala usul ham bir xil natija beradi (yagonalik haqidagi 2.5-teoremaga ko‘ra shunday bo‘lishi ham kerak). $-63$ soni — 1-rasmdagi maxrajga ko‘paytirish matritsasining determinanti («3-mashq» tugmasi). Sonli hisob: maxraj $\approx 1{,}414214 + 2{,}378414 - 1 = 2{,}792628$, $1/2{,}792628 \approx 0{,}358086$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Qaysi maydon ustida ekanini unutish">
+    <p>Minimal polinom ham, daraja ham maydonga bog‘liq: $i\sqrt{2}$ uchun $\mathscr{Q}$ ustida u $x^2 + 2$, $\mathscr{C}$ ustida esa — $x - i\sqrt{2}$ (1-mashq (b), (c)).</p>
+  </div>
+  <div class="env warn" data-label="Ildizi $\alpha$ bo‘lgan istalgan polinomni olish">
+    <p>$x^4 - 4$ ning ildizi $\sqrt{2}$, lekin minimal polinom — $x^2 - 2$: u normalangan, eng kichik darajali va, buning natijasida, keltirilmaydigan bo‘lishi kerak. Keltirilmasligini tekshiring (ratsional ildizlar, Eyzenshteyn mezoni — <a data-lesson="7.79"></a>).</p>
+  </div>
+  <div class="env warn" data-label="$\mathscr{P}[\alpha]$ bilan $\mathscr{P}(\alpha)$ ni chalkashtirish">
+    <p>Algebraik $\alpha$ uchun ular ustma-ust tushadi (2.4-teorema (e)), transsendent uchun esa — yo‘q: $\frac{1}{\pi} \in \mathscr{Q}(\pi)$, lekin $\frac{1}{\pi} \notin \mathscr{Q}[\pi]$.</p>
+  </div>
+  <div class="env warn" data-label="Ildiz ko‘rsatkichini elementning darajasi deb hisoblash">
+    <p>$\sqrt[6]{8} = \sqrt{2}$ ning darajasi $6$ emas, $2$; $\sqrt[4]{4}$ ham — $\sqrt{2}$. Daraja — minimal polinomning $\deg$ i.</p>
+  </div>
+  <div class="env warn" data-label="Keltiriladigan polinom bo‘yicha faktor-halqa olish">
+    <p>$\mathscr{Q}[x]/(x^2 - 1)$ — maydon emas (nolning bo‘luvchilari bor). Maydon faqat keltirilmaydigan polinom bo‘yicha hosil bo‘ladi.</p>
+  </div>
+  <div class="env warn" data-label="Kub ildizlar uchun «qo‘shma»ni izlash">
+    <p>$\sqrt[3]{\;}$ uchun bitta qo‘shma ko‘paytuvchi yetarli emas; ishonchli usul — $h$ va $g$ uchun kengaytirilgan Yevklid algoritmi (2-mashq, 2-rasm).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, noaniqliklar va nuqsonlar">
+    <p>Kitobdagi bosma xatolar: $(c_1 - d_1)x$ da $1$ o‘rniga «i» indeksi (<a href="#s66">№&nbsp;66</a>); 1 (c) mashqda vergul o‘rniga nuqtali vergul (<a href="#s83">№&nbsp;83</a>). Kitobdagi noaniqlik: «$\varphi \neq 0$ bo‘lgan hol» o‘rniga «$\varphi$ ning darajasi $n$ dan kichik bo‘lgan hol» (<a href="#s67">№&nbsp;67</a>). Izohlar (qisqa yozuvlar va tashlab ketilgan qadamlar): o‘rniga qo‘yishda minusning saqlanishi yozilmagan (<a href="#s12">№&nbsp;12</a>); 2.2-natija isbotidagi $\psi$ — 2.1-teoremadagi akslantirish (<a href="#s19">№&nbsp;19</a>); 2.3-tasdiq isbotida ayirmani normalash va konstanta bo‘lgan hol ko‘rib chiqilmagan (<a href="#s30">№&nbsp;30</a>); 2.4-teoremadagi ortiqcha $\alpha \notin P$ sharti (<a href="#s32">№&nbsp;32</a>) va 2.5-teoremada $n = 1$ bo‘lganda unga tayanish (<a href="#s57">№&nbsp;57</a>); «$1 \leqslant \deg\varphi, \deg h &lt; \deg g$» qisqa yozuvi (<a href="#s34">№&nbsp;34</a>); «$uf + vg = 1$ ga $\alpha$ ni qo‘yamiz» qadami tashlab ketilgan (<a href="#s39">№&nbsp;39</a>); «polinom keltirilmaydigan» iborasida $g$ harfi tushib qolgan (<a href="#s75">№&nbsp;75</a>); formulalarning (1) dan boshlanadigan yangi raqamlanishi (<a href="#s76">№&nbsp;76</a>). Bosma nuqsonlar: «gomomorfizmom» («gomomorfizmi») so‘zida chala bosilgan ruscha «r» (<a href="#s10">№&nbsp;10</a>); «OPREDELENIYE» («TA’RIF») so‘zida chala bosilgan ruscha «P» (<a href="#s24">№&nbsp;24</a>); oxirgi $\alpha^{n-1}$ ning daraja ko‘rsatkichidagi begona chiziq (<a href="#s69">№&nbsp;69</a>); $u(\alpha)$ da chala bosilgan $\alpha$ (<a href="#s78">№&nbsp;78</a>); 1 (e) mashqda chaplangan $=$ belgisi (<a href="#s85">№&nbsp;85</a>). Terishning o‘ziga xosliklari: satr ko‘chirilganda takrorlangan ko‘p nuqta hamda $\cong$, $=$ belgilari (<a href="#s6">№&nbsp;6</a>, <a href="#s20">№&nbsp;20</a>, <a href="#s22">№&nbsp;22</a>, <a href="#s68">№&nbsp;68</a>); $c_i$, $d_i$ dagi nuqtasiz $i$ indeksi (<a href="#s62">№&nbsp;62</a>, <a href="#s65">№&nbsp;65</a>). Kitobdagi kursiv: 2.1-teoremaning (c)–(e) bandlari (<a href="#s10">№&nbsp;10</a>) va 2.4-teoremadagi «va» bog‘lovchisi (<a href="#s32">№&nbsp;32</a>) to‘g‘ri shriftda.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{P}$ ustidagi <strong>algebraik element</strong> — $\mathscr{P}[x]$ dagi musbat darajali polinomning ildizi; aks holda element — transsendent. Bu xossa maydonga bog‘liq.</li>
+      <li><strong>Sodda kengaytma</strong> $\mathscr{P}(\alpha)$ — $P$ va $\alpha$ ni o‘z ichiga olgan eng kichik qism maydon; $\mathscr{P}[\alpha]$ — $f \in P[x]$ uchun $f(\alpha)$ qiymatlar halqasi.</li>
+      <li><strong>2.1-teorema</strong>: $\psi(f) = f(\alpha)$ o‘rniga qo‘yish — $\mathscr{P}[x]$ ning $\mathscr{P}[\alpha]$ ustiga gomomorfizmi, $\mathscr{P}[x]/\mathrm{Ker}\,\psi \cong \mathscr{P}[\alpha]$. <strong>2.2-natija</strong>: transsendent $\alpha$ uchun $\mathscr{P}[\alpha] \cong \mathscr{P}[x]$.</li>
+      <li><strong>Minimal polinom</strong> — ildizi $\alpha$ bo‘lgan eng kichik darajali normalangan polinom; u mavjud va yagona (<strong>2.3-tasdiq</strong>); uning darajasi — <strong>elementning darajasi</strong>.</li>
+      <li><strong>2.4-teorema</strong>: $g$ keltirilmaydi va ildizi $\alpha$ bo‘lgan har bir polinomni bo‘ladi, $\mathrm{Ker}\,\psi = (g)$, $\mathscr{P}[x]/(g) \cong \mathscr{P}[\alpha]$ — maydon va $\mathscr{P}[\alpha] = \mathscr{P}(\alpha)$.</li>
+      <li><strong>2.5-teorema</strong>: $1, \alpha, \ldots, \alpha^{n-1}$ — $\mathscr{P}(\alpha)$ ning $\mathscr{P}$ ustidagi bazisi; elementning koordinatalari — $g$ ga bo‘lgandagi qoldiqning koeffitsiyentlari.</li>
+      <li><strong>Irratsionallikdan qutqarish</strong>: $uh + vg = 1$ dan (Yevklid algoritmi) $\frac{f(\alpha)}{h(\alpha)} = f(\alpha)u(\alpha)$.</li>
+      <li>Mashqlarning javoblari: 1 (a) $x^2 + 1$; (b) $x - i\sqrt{2}$; (c) $x^2 + 2$; (d) $x^2 + x + 1$; (e) $x^4 - 2$; 2 — $-\frac{1 + \sqrt[3]{4}}{5}$; 3 — $\frac{4\sqrt[4]{8} + \sqrt{2} + 2\sqrt[4]{2} - 3}{21}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Polinomlarning qaysi biri — $\\sqrt{2}$ ning $\\mathscr{Q}$ ustidagi minimal polinomi?", "options": ["$2x^2 - 4$", "$x^4 - 4$", "$x^2 - 2$", "$x - \\sqrt{2}$"], "answer": 2, "explain": "Normalangan, ratsional koeffitsiyentli, eng kichik darajali: $x^2 - 2$. $x - \\sqrt{2}$ esa $\\mathscr{Q}$ ustida emas, $\\mathscr{R}$ ustida minimal."},
+      {"q": "$\\sqrt[4]{2}$ elementning $\\mathscr{Q}$ ustidagi darajasi nechaga teng?", "options": ["$1$", "$2$", "$3$", "$4$"], "answer": 3, "explain": "$x^4 - 2$ polinom Eyzenshteyn mezoniga ko‘ra ($p = 2$) $\\mathscr{Q}$ ustida keltirilmaydi, demak, u minimal."},
+      {"q": "$i\\sqrt{2}$ ning $\\mathscr{C}$ ustidagi minimal polinomi:", "options": ["$x^2 + 2$", "$x - i\\sqrt{2}$", "$x^2 - 2$", "$x^4 - 4$"], "answer": 1, "explain": "$i\\sqrt{2} \\in \\mathbf{C}$ — daraja $1$ ga teng."},
+      {"q": "Minimal polinomi $g$ bo‘lgan algebraik $\\alpha$ uchun $\\psi(f) = f(\\alpha)$ o‘rniga qo‘yishning yadrosi nimaga teng?", "options": ["$\\{0\\}$", "$(g)$ — $g$ ning barcha karralilari", "barcha polinomlar", "$(x - \\alpha)$"], "answer": 1, "explain": "2.4-teorema (b): $g$ ildizi $\\alpha$ bo‘lgan har bir polinomni bo‘ladi, shuning uchun $\\mathrm{Ker}\\,\\psi = (g)$."},
+      {"q": "Qaysi $\\alpha$ uchun $\\mathscr{Q}[\\alpha]$ halqa $\\mathscr{Q}(\\alpha)$ maydon bilan ustma-ust tushmaydi?", "options": ["$\\alpha = \\sqrt{2}$", "$\\alpha = \\sqrt[3]{2}$", "$\\alpha = \\pi$", "$\\alpha = i$"], "answer": 2, "explain": "$\\pi$ transsendent, $\\mathscr{Q}[\\pi] \\cong \\mathscr{Q}[x]$ — maydon emas: $\\frac{1}{\\pi} \\notin \\mathscr{Q}[\\pi]$."},
+      {"q": "Faktor-halqalarning qaysi biri — maydon?", "options": ["$\\mathscr{Q}[x]/(x^2 - 1)$", "$\\mathscr{Q}[x]/(x^2 - 4)$", "$\\mathscr{Q}[x]/(x^2 + 1)$", "$\\mathscr{R}[x]/(x^2 - 2)$"], "answer": 2, "explain": "Maydon keltirilmaydigan polinom bo‘yicha hosil bo‘ladi: $x^2 + 1$ polinom $\\mathscr{Q}$ ustida keltirilmaydi; qolganlari o‘z maydonlari ustida chiziqli ko‘paytuvchilarga yoyiladi."},
+      {"q": "$\\mathscr{Q}(\\sqrt[3]{2})$ ning $\\mathscr{Q}$ ustidagi bazisida nechta element bor?", "options": ["$2$", "$3$", "$6$", "cheksiz ko‘p"], "answer": 1, "explain": "2.5-teorema: $1, \\sqrt[3]{2}, \\sqrt[3]{4}$ — elementning darajasi $3$ ga teng."},
+      {"q": "$\\frac{1}{1 + \\sqrt[3]{2} + \\sqrt[3]{4}}$ nimaga teng?", "options": ["$\\sqrt[3]{2} - 1$", "$1 - \\sqrt[3]{2}$", "$\\frac{\\sqrt[3]{4} - 1}{3}$", "$\\sqrt[3]{4} - \\sqrt[3]{2}$"], "answer": 0, "explain": "$(\\sqrt[3]{2} - 1)(1 + \\sqrt[3]{2} + \\sqrt[3]{4}) = \\sqrt[3]{2}^{\\,3} - 1 = 1$."},
+      {"q": "Kitobdagi algoritmda $\\frac{1}{h(\\alpha)}$ qanday topiladi?", "options": ["qo‘shma songa ko‘paytiriladi", "$uh + vg = 1$ bo‘ladigan $u$, $v$ topiladi va $u(\\alpha)$ olinadi", "$h$ ni $g$ ga bo‘lib, bo‘linma olinadi", "taqriban hisoblanadi"], "answer": 1, "explain": "$uh + vg = 1$ va $g(\\alpha) = 0$ dan $u(\\alpha)h(\\alpha) = 1$ kelib chiqadi."},
+      {"q": "2-mashqning javobi: $\\frac{1}{\\sqrt[3]{4} - 2\\sqrt[3]{2} - 1} =$", "options": ["$\\frac{1 + \\sqrt[3]{4}}{5}$", "$-\\frac{1 + \\sqrt[3]{4}}{5}$", "$-\\frac{1 + \\sqrt[3]{2}}{5}$", "$\\frac{\\sqrt[3]{2} - 2}{5}$"], "answer": 1, "explain": "$\\alpha^3 = 2$ bo‘lganda $(\\alpha^2 - 2\\alpha - 1)(\\alpha^2 + 1) = -5$, demak, $\\frac{1}{h(\\alpha)} = -\\frac{\\alpha^2 + 1}{5}$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

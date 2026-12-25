@@ -64,7 +64,7 @@
       l1: '$\\lambda_1$', l2: '$\\lambda_2$', x1: '$X_1$', x2: '$X_2$', dm: '$T^{-1}AT$',
       none: 'haqiqiylari yo‘q',
       hit: (l) => 'x — xos vektor: Ax = ' + l + '·x — obraz o‘sha to‘g‘ri chiziqda yotadi.',
-      miss: 'Ax x ning to‘g‘ri chizig‘ida emas — vektor xos emas. Ikki strelka bir to‘g‘ri chiziqqa tushguncha x ni buring.',
+      miss: 'Ax vektor x ning to‘g‘ri chizig‘ida yotmaydi — x xos vektor emas. Ikki strelka bir to‘g‘ri chiziqqa tushguncha x ni buring.',
       rotNote: '90° ga burish: hech bir nolmas vektor o‘z to‘g‘ri chizig‘ida qolmaydi — haqiqiy xos qiymatlar yo‘q (kitobning 3-misoli).',
       homNote: 'Gomotetiya: har bir nolmas vektor xos, λ = 1,5 (kitobning 1-misoli).',
       shearNote: 'Siljitish: λ = 1 ikki karrali, xos vektorlar faqat x₁ o‘qida; xos vektorlardan bazis yo‘q (21-mashq).',

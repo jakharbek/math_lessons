@@ -57,8 +57,8 @@
       fig: (n) => n + '-rasm',
       t1: 'Operatorlar ko‘paytmasi — matritsalar ko‘paytmasi',
       t2: 'Kvaternionlarni ko‘paytirish',
-      aria1: 'Birlik kvadrat, uning ψ operator va φψ ko‘paytma ostidagi obrazi; bazis vektorlar obrazlari',
-      aria2: 'e, i, j, k bazis kvaternionlarning ko‘paytirish jadvali',
+      aria1: 'Birlik kvadrat, uning ψ operatordagi va φψ ko‘paytmadagi obrazlari; bazis vektorlarining obrazlari',
+      aria2: 'e, i, j, k bazis kvaternionlarining ko‘paytirish jadvali',
       ops: { rot: 'burish', refl: 'aks ettirish', shear: 'siljitish', proj: 'proyeksiya', scale: 'cho‘zish' },
       phi: '$\\varphi$ operator', psi: '$\\psi$ operator',
       showRev: '$\\psi\\varphi$ ni ko‘rsatish',
@@ -69,10 +69,10 @@
       neEnd: '$ — boshqa matritsa, $\\mathrm{End}\\,\\mathscr{V}$ algebra kommutativ emas.',
       a: '$\\boldsymbol{a}$ kvaternion', b: '$\\boldsymbol{b}$ kvaternion',
       ab: '$\\boldsymbol{ab}$', ba: '$\\boldsymbol{ba}$', na: '$N(\\boldsymbol{a})$', nb: '$N(\\boldsymbol{b})$', nab: '$N(\\boldsymbol{ab})$',
-      cellAria: (x, y) => 'Ko‘paytma ' + x + ' · ' + y,
+      cellAria: (x, y) => x + ' · ' + y + ' ko‘paytma',
       same: ' Bu yerda ab = ba.',
       diff: ' Bu yerda ab ≠ ba: kvaternionlarni ko‘paytirish kommutativ emas.',
-      normNote: (na, nb, nab) => 'N(a)·N(b) = ' + na + ' · ' + nb + ' = ' + nab + ' = N(ab) (3 (b)-mashq).',
+      normNote: (na, nb, nab) => 'N(a)·N(b) = ' + na + ' · ' + nb + ' = ' + nab + ' = N(ab) (3 (b) mashq).',
     },
   });
 

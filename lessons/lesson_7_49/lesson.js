@@ -73,7 +73,7 @@
       tableAria: 'Amalning Keli jadvali', cellAria: (a, b) => a + ', ' + b + ' katagi',
       assoc: 'assotsiativ', comm: 'kommutativ', neutral: 'neytral', verdict: 'xulosa',
       yes: 'ha', no: 'yo‘q', none: 'yo‘q',
-      monoid: 'monoid', semi: 'yarimgruppa', notSemi: 'yarimgruppa emas',
+      monoid: 'monoid', semi: 'yarimgruppa', notSemi: 'hech biri',
       avg: 'o‘rtacha',
       assocYes: (n) => 'Assotsiativ: barcha ' + n + ' ta (a, b, c) uchlik tekshirildi. ',
       assocNo: (a, b, c, l, r) => 'Assotsiativ emas: ' + a + ' * (' + b + ' * ' + c + ') = ' + l + ', lekin (' + a + ' * ' + b + ') * ' + c + ' = ' + r + '. ',

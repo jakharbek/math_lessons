@@ -42,7 +42,7 @@
     uz: {
       fig: (n) => n + '-rasm',
       t1: 'Polinom modulining o‘sishi: 1.1-teoremadagi doira',
-      t2: 'Dalamber lemmasining qadami: $|f|$ bo‘yicha tushish',
+      t2: 'D’Alamber lemmasining qadami: $|f|$ bo‘yicha tushish',
       aria1: 'Kompleks tekislikda polinom moduli sath chiziqlari, ikki aylana va ildizlar',
       aria2: 'Polinom moduli sath chiziqlari, a nuqta, d yo‘nalish va tushish kesmasi',
       poly: '$f$ polinom', M: '$M$ sath',
@@ -50,7 +50,7 @@
       fa: '$|f(a)|$', m: '$m$', d: '$d$', B: '$B$', lam: '$\\lambda$ chegarasi', fc: 'eng yaxshi nuqtada $|f|$',
       step: 'Qadam', reset: 'Qaytadan',
       n1: (M, rk, rt, mn) => '$M = ' + M + '$ da: ko‘k aylana $|z| = ' + rk + '$ — isbotdagi radius; unda va undan tashqarida $|f(z)| \\geqslant M$ (aylanadagi eng kichik qiymat $' + mn + '$). To‘q sariq aylana $|z| = ' + rt + '$ — shunday radiuslarning eng kichigi: kitob bahosi qo‘polroq, lekin isbot uchun uning to‘g‘riligi yetarli.',
-      n2: (fa, fc, k) => k + '-qadam: $a$ dan $d$ bo‘ylab modul $' + fa + '$ dan $' + fc + '$ gacha kamayadi — Dalamber lemmasiga ko‘ra $f(a) \\neq 0$ bo‘lsa, doim tushish mumkin.',
+      n2: (fa, fc, k) => k + '-qadam: $a$ dan $d$ bo‘ylab modul $' + fa + '$ dan $' + fc + '$ gacha kamayadi — D’Alamber lemmasiga ko‘ra $f(a) \\neq 0$ bo‘lsa, doim tushish mumkin.',
       n2start: (fa) => '$|f(a)| = ' + fa + ' \\neq 0$: qalin kesma — lemmaga ko‘ra $|f| < |f(a)|$ bo‘lgan $a + \\lambda d$ nuqtalar. «Qadam» tugmasini bosing yoki $a$ ni suring.',
       n2root: (k) => '$|f(a)| \\approx 0$ (qadamlar: ' + k + '): $a$ nuqta — ildiz. Lemma endi qo‘llanmaydi: $f(a) = 0$.',
     },

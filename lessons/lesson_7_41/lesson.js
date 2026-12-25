@@ -91,7 +91,7 @@
       n1: (s) => 'Rang 1: yadro — to‘g‘ri chiziq, obraz — to‘g‘ri chiziq; 1 + 1 = 2 = dim V (1.4-teorema).' + s,
       n0: 'Rang 0: nol operator, yadro — butun tekislik, obraz — {0}; 2 + 0 = 2 = dim V.',
       inKer: ' x vektor yadroda yotadi: φ(x) = 0.',
-      fibNote: ' Punktir to‘g‘ri chiziq x + Ker φ dagi barcha vektorlar o‘sha φ(x) ga o‘tadi (3-mashq).',
+      fibNote: ' x + Ker φ punktir to‘g‘ri chiziqdagi barcha vektorlar o‘sha φ(x) ga o‘tadi (3-mashq).',
     },
   });
 

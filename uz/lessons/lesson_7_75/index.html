@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.75">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.75 Kompleks sonlar maydonining algebraik yopiqligi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n oltinchi bobining 1-§ «Kompleks sonlar maydonining algebraik yopiqligi» paragrafi jumlama-jumla: polinom modulining o‘sishi, uning uzluksizligi, doiradagi va tekislikdagi eng kichik qiymati, D’Alamber lemmasi, algebraning asosiy teoremasi, chiziqli ko‘paytuvchilarga yoyish, ildizning karraliligi, Viyet formulalari va barcha sakkizta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_75/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$x^2 + 1 = 0$ tenglamaning haqiqiy ildizlari yo‘q va uning uchun $i$ soni o‘ylab topilgan. Lekin $x^5 + ix - 3 = 0$ tenglama uchun undan ham yangiroq sonlarni o‘ylab topishga to‘g‘ri kelmaydimi? Yo‘q: <span class="term">algebraning asosiy teoremasi</span> (fundamental theorem of algebra) kompleks koeffitsiyentli, darajasi musbat bo‘lgan istalgan polinomning kompleks ildizi borligini tasdiqlaydi — $\mathbf{C}$ maydon <span class="term">algebraik yopiq</span> (algebraically closed). Bundan istalgan polinomning $c(z - \alpha_1)\cdots(z - \alpha_n)$ chiziqli ko‘paytuvchilarga yoyilishi, karralilikni hisobga olganda roppa-rosa $n$ ta ildiz va Viyet formulalari kelib chiqadi. Kulikovning isboti — analitik va ko‘rgazmali: polinomning $|f(z)|$ moduli — kompleks tekislik ustidagi «relyef»; u cheksizlikda o‘sadi, shuning uchun uning eng past nuqtasi bor, D’Alamber lemmasi esa $f \neq 0$ bo‘lgan nuqtada relyef bo‘yicha yana pastga tushish mumkinligini ko‘rsatadi. Demak, eng past nuqta — ildiz.</p>
+  <p>Oldingi darslarga tayanamiz: kompleks sonlar maydoni, modul va uning xossalari (4.7.8-teorema) — <a data-lesson="7.24"></a>; trigonometrik shakl va $m$-darajali ildizlar — <a data-lesson="7.25"></a>; ketma-ketliklarning limiti va yaqinlashishi, haqiqiy sonlar maydonining to‘laligi — <a data-lesson="7.23"></a>; polinomlar halqasi va Bezu teoremasi (14.1.11-teorema) — <a data-lesson="7.68"></a>; keltirilmaydigan polinomlar va keltirilmaydigan ko‘paytuvchilarga yoyish (14.2.11-teorema) — <a data-lesson="7.69"></a>; $x - c$ darajalari bo‘yicha yoyish va karrali ildizlar — <a data-lesson="7.71"></a>; simmetrik polinomlar va umumiy ko‘rinishdagi Viyet formulalari — <a data-lesson="7.73"></a>. Davomi — $\mathbf{R}$ ustidagi polinomlar: <a data-lesson="7.76"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>sonli usullar</strong>: <code>numpy.roots</code> darajasi $n$ bo‘lgan polinomning har doim roppa-rosa $n$ ta kompleks ildizini qaytaradi — yo‘ldosh matritsaning xos qiymatlari sifatida; ular $n$ ta bo‘lishining kafolati — 1.10-natija;</li>
+    <li><strong>chiziqli algebra</strong>: istalgan kvadrat matritsaning xos qiymatlari (xarakteristik polinomning ildizlari) bor, ularning yig‘indisi — iz, ko‘paytmasi — determinant (Viyet formulalari); PCA, spektral klasterlash, rekurrent tarmoqlar turg‘unligining tahlili shunga tayanadi;</li>
+    <li><strong>optimallashtirish</strong>: isbot — bu $|f(z)|$ funksiyaning minimumi haqidagi mulohaza: cheksizlikda o‘suvchi uzluksiz funksiya minimumining mavjudligi va «yomon» lokal minimumlarning yo‘qligi — o‘qitish nazariyasidagi g‘oyalarning o‘zi;</li>
+    <li><strong>signallarni qayta ishlash</strong>: filtrlar uzatish funksiyalarining qutblari va nollari — kompleks tekislikdagi polinomlarning ildizlari; $z^n = 1$ ning ildizlari (3-mashq) — diskret Furye almashtirishining asosi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n oltinchi bobi «Kompleks sonlar maydoni va haqiqiy sonlar maydoni ustidagi polinomlar»ning 1-§ «Kompleks sonlar maydonining algebraik yopiqligi» paragrafi bo‘yicha boradi, 505–513-betlar (paragrafning 4–8-mashqlari — 513-betda). Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’rif va teoremalarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm polinom modulining o‘sishi va 1.1-teoremadagi doirani (1-rasm) hamda D’Alamber lemmasining qadamini — $|f|$ bo‘yicha ildizga tushishni (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{C}$ (qo‘lyozma shaklidagi) — algebra sifatidagi kompleks sonlar maydoni, $\mathbf{C}$ (yarim qalin, to‘g‘ri) — kompleks sonlar to‘plami; xuddi shunday, $\mathscr{C}[z]$ — polinomlar halqasi, $\mathbf{C}[z]$ — uning elementlari to‘plami; $\mathscr{R}$ — haqiqiy sonlar maydoni, $\mathbf{R}$ — ularning to‘plami, $\mathbf{N}$ — natural sonlar. $\mathscr{F}$ — ixtiyoriy maydon, $F$ — uning asosiy to‘plami. $\langle z_n\rangle$ — $z_1, z_2, \ldots$ ketma-ketlik; $\inf$ — aniq quyi chegara. Kvantorli formulalar: $(\forall z \in \mathbf{C})(\ldots \rightarrow \ldots)$ — «$\mathbf{C}$ dan olingan har qanday $z$ uchun, agar … bo‘lsa, u holda …». «4.7.8-teorema» havolasi — 4-bob, 7-§ dagi 7.8-teorema, «14.1.11-teorema» — 14-bob, 1-§ dagi 1.11-teorema. Formulalarning (1), (2), … raqamlari har bir isbotda qaytadan boshlanadi. □ — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="growth">
+  <h2>Polinom modulining o‘sishi haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. KOMPLEKS SONLAR MAYDONINING ALGEBRAIK YOPIQLIGI</p>
+    <p class="reader-h">Polinom modulining o‘sishi haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505">$\mathscr{C}[z]$ — $\mathscr{C}$ kompleks sonlar maydoni ustidagi polinomlar halqasi va $\mathbf{C}[z]$ — uning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Butun paragrafning sharti — belgilashlar haqidagi kelishuv. $\mathscr{C}$ (qo‘lyozma shaklidagi harf) — $+$, $-$, $\cdot$ amallari va birlik elementi bo‘lgan algebra sifatidagi kompleks sonlar maydoni; $\mathbf{C}$ (yarim qalin, to‘g‘ri) — kompleks sonlar to‘plami (<a data-lesson="7.24"></a>). $\mathscr{C}[z]$ halqa va uning elementlari to‘plami $\mathbf{C}[z]$ — kompleks koeffitsiyentli barcha $a_0 + a_1z + \ldots + a_nz^n$ polinomlar to‘plami — ham shunday farqlanadi (<a data-lesson="7.68"></a>). Kompleks argument uchun odat bo‘lganidek, o‘zgaruvchi $z$ deb atalgan.</p>
+<p>$\mathbf{C}[z]$ elementlariga misollar: $z^2 + 1$, $iz^3 - (2 + i)z$, $5$ soni (nolinchi darajali polinom), $0$ nol polinom.</p>
+<p>Butun paragraf — bitta faktning isboti: <strong>kompleks koeffitsiyentli, darajasi musbat bo‘lgan istalgan polinomning kompleks ildizi bor</strong> (1.7-teorema, «algebraning asosiy teoremasi»). Yo‘l shunday: $|z| \to \infty$ da $|f(z)|$ modul o‘sadi (1.1-teorema) → u uzluksiz (1.2-, 1.3-teoremalar) → doirada eng kichik qiymatiga erishadi (1.4-teorema), demak, butun tekislikda ham (1.5-teorema) → $f \neq 0$ bo‘lgan nuqtada modulni kamaytirish mumkin (1.6 D’Alamber lemmasi) → demak, eng kichik qiymat nolga teng.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Bobning «O‘n oltinchi bob. Kompleks sonlar maydoni va haqiqiy sonlar maydoni ustidagi polinomlar» sarlavhasi va paragraf sarlavhasi bosh harflar bilan terilgan; ular iqtibos emas, sarlavha — matn ustida keltirilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teorema">1.1-TEOREMA. <em>$f$ — $\mathbf{C}[z]$ dan olingan, darajasi musbat bo‘lgan polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+<p>1.1-teoremaning sharti. <strong>Mayda detallarigacha:</strong> $f \in \mathbf{C}[z]$ — kompleks koeffitsiyentli polinom; «darajasi musbat» — $\deg f \geqslant 1$, ya’ni $f$ konstanta emas. $f = 5$ konstanta uchun teoremaning tasdig‘i noto‘g‘ri: $|f(z)| = 5$ hech qachon $M = 10$ dan katta bo‘lmaydi. Shart mana shuning uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teorema"><em>Har qanday haqiqiy $M &gt; 0$ soni uchun shunday haqiqiy $r &gt; 0$ soni mavjudki, istalgan kompleks $z$ soni uchun $|z| \geqslant r$ bo‘lishi bilanoq $|f(z)| \geqslant M$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+<p>Teoremaning xulosasi: <strong>$z$ noldan uzoqlashganda polinomning moduli cheksiz o‘sadi</strong>. Kvantorlar tilida: $(\forall M &gt; 0)(\exists r &gt; 0)(\forall z \in \mathbf{C})(|z| \geqslant r \rightarrow |f(z)| \geqslant M)$, qisqacha — $|z| \to \infty$ da $|f(z)| \to \infty$.</p>
+<ul>
+<li>$M$ — istalgan «sath», xohlagancha katta;</li>
+<li>$r$ — doira radiusi: doiradan tashqarida (va uning chegarasida) $|f(z)|$ endi $M$ dan kichik emas; $r$ radius $M$ ga va $f$ ga bog‘liq;</li>
+<li>$|z| \geqslant r$ — $z$ nuqta markazi $0$ va radiusi $r$ bo‘lgan ochiq doiradan tashqarida yotadi — bir yo‘la <em>barcha</em> yo‘nalishlarda.</li>
+</ul>
+<p><b>Misollar.</b> (a) $f = z^2 + 1$, $M = 10$: $|z| \geqslant \sqrt{11} \approx 3{,}32$ bo‘lganda $|z^2 + 1| \geqslant |z|^2 - 1 \geqslant 10$; $r = \sqrt{11}$ yaraydi. (b) Hayotdan: yuqori had «g‘alaba qiladi» — $z^3 + 100z$ xarajatlar funksiyasida katta hajmlarda hammasini $z^3$ hal qiladi. (c) Dasturlashda: ildizlarni topishning iteratsion usullari (masalan, Dyuran — Kerner usuli) boshlang‘ich nuqtalarni $|z| \leqslant r$ doiradan tanlaydi — undan tashqarida ildizlar yo‘q, chunki u yerda $|f| \geqslant M &gt; 0$; bunday doirani 1.1-teorema beradi (aniqroq bahoni esa Koshi chegarasi, qarang: <a href="#s12">№&nbsp;12</a>).</p>
+<p>Polinom bo‘lish shartisiz <b>kontrmisol</b>: $f(z) = e^{z}$ — polinom emas; $z = -t$, $t \to +\infty$ bo‘lganda $|e^{-t}| \to 0$, shuning uchun $M = 1$ uchun hech qanday $r$ yo‘q. Polinomda esa yuqori $a_nz^n$ had barcha yo‘nalishlarda «yuqoriga tortadi».</p>
+<p>Quyidagi 1-rasm $|f(z)|$ ning sath chiziqlarini va isbotdagi $r$ radiusli doirani ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti"><span class="sp">Isbot.</span> $$f(z) = a_0 + a_1z + \ldots + a_nz^n \in \mathbf{C}[z],\ a_n \neq 0,\ n \geqslant 1.$$ bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Polinomning <em>o‘suvchi</em> darajalar bo‘yicha yozuvi; $a_n$ — bosh koeffitsiyent, u nol emas, chunki $\deg f = n$; $n \geqslant 1$ — bu «darajasi musbat» sharti. Misol: $f = 2z^3 - z + 5$: $a_0 = 5$, $a_1 = -1$, $a_2 = 0$, $a_3 = 2$, $n = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti">Modulning xossalariga ko‘ra (4.7.8-teorema) $$\begin{gathered}|a_nz^n + a_{n-1}z^{n-1} + \ldots + a_0| \geqslant |a_nz^n| - |a_0 + a_1z + \ldots + a_{n-1}z^{n-1}|,\\ |a_0 + a_1z + \ldots + a_{n-1}z^{n-1}| \leqslant |a_0| + |a_1||z| + \ldots + |a_{n-1}||z|^{n-1}.\end{gathered}$$</summary>
+      <div class="sent-body">
+<p>Modulning ikki bahosi. 4.7.8-teorema — bu 4-bobning 7.8-teoremasi (<a data-lesson="7.24"></a>): $|zu| = |z||u|$, $|z + u| \leqslant |z| + |u|$ (uchburchak tengsizligi) va $|z| - |u| \leqslant |z + u|$.</p>
+<ul>
+<li>Birinchi satr: $f(z) = a_nz^n + u$, bunda $u = a_0 + \ldots + a_{n-1}z^{n-1}$ — «kichik darajali qism». $w = a_nz^n$ bo‘lgandagi $|w| - |u| \leqslant |w + u|$ xossaga ko‘ra: yig‘indining moduli yuqori had modulidan kichik darajali qismning modulini ayirganidan kichik emas.</li>
+<li>Ikkinchi satr: $n$ ta qo‘shiluvchi uchun uchburchak tengsizligi va $|a_kz^k| = |a_k||z|^k$.</li>
+</ul>
+<p>Misol: $f = z^2 + 1$, $z = 3$: $|10| \geqslant 9 - 1 = 8$. Ma’nosi: yuqori had modulni yuqoriga «tortadi», kichik darajali hadlar esa ko‘pi bilan o‘z modullari yig‘indisini tortib olishi mumkin.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Birinchi satrda $a_{n-1}$ ning indeksida ($z^{n-1}|$ oldida) minus belgisi qisqargan va biroz ko‘tarilgan holda, defisga o‘xshab bosilgan; bu — odatdagi $n - 1$ indeks.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti">Demak, $z \neq 0$ bo‘lganda $$\text{(1)}\quad |f(z)| \geqslant |a_n||z|^n\left[1 - \left(\frac{|a_0|}{|a_n||z|^n} + \ldots + \frac{|a_{n-1}|}{|a_n||z|}\right)\right].$$</summary>
+      <div class="sent-body">
+<p>Ikki bahoni birlashtiramiz: $|f(z)| \geqslant |a_n||z|^n - (|a_0| + |a_1||z| + \ldots + |a_{n-1}||z|^{n-1})$ va $|a_n||z|^n$ ni qavsdan tashqariga chiqaramiz ($z \neq 0$ aynan shuning uchun kerak — $|z|^n$ ga bo‘lamiz). $|a_k||z|^k$ qo‘shiluvchi bo‘lishdan keyin $\dfrac{|a_k|}{|a_n||z|^{n-k}}$ ni beradi: $a_0$ da maxraj $|z|^n$, $a_{n-1}$ da — $|z|$.</p>
+<p>Misol: $f = 2z^3 - z + 5$, $|z| = 10$: o‘ng tomon $2 \cdot 1000\,[1 - (\frac{5}{2000} + \frac{1}{200} + 0)] = 2000 \cdot 0{,}9925 = 1985$, $|f(10)| = 1995$ esa — baho to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti">$$\text{(2)}\quad b = \max\left\{\frac{|a_0|}{|a_n|}, \ldots, \frac{|a_{n-1}|}{|a_n|}\right\}.$$ deb olamiz.</summary>
+      <div class="sent-body">
+<p>$b$ — kichik koeffitsiyentlar modullarining bosh koeffitsiyent moduliga nisbatlaridan eng kattasi: «kichik koeffitsiyentlar bosh koeffitsiyentga qaraganda qanchalik katta». $b \geqslant 0$; faqat $f = a_nz^n$ bo‘lgandagina $b = 0$.</p>
+<p>Misol: $f = 2z^3 - z + 5$: nisbatlar $\frac{5}{2}, \frac{1}{2}, 0$, demak, $b = 2{,}5$. $f = z^2 + 1$ uchun: $b = \max\{1, 0\} = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti">Ta’kidlaymizki, $k \geqslant 1$ va $|z| \geqslant 1$ bo‘lganda $|z|^k \geqslant |z|$ va $$\text{(3)}\quad \frac{1}{|z|^k} \leqslant \frac{1}{|z|}.$$ tengsizliklar bajariladi.</summary>
+      <div class="sent-body">
+<p>Agar $t = |z| \geqslant 1$ bo‘lsa, u holda $t^k = t \cdot t^{k-1} \geqslant t \cdot 1$; teskari kattaliklarga o‘tib (ikkalasi ham musbat), $\frac{1}{t^k} \leqslant \frac{1}{t}$ ni olamiz. Misol: $t = 2$, $k = 3$: $\frac{1}{8} \leqslant \frac{1}{2}$. $t &lt; 1$ bo‘lganda tengsizlik teskari ($0{,}5^3 &lt; 0{,}5$) — shuning uchun yakuniy $r$ da $1$ paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="505" data-role="1.1-teoremaning isboti">(1) — (3) asosida $$\text{(4)}\quad |f(z)| \geqslant |a_n||z|^n\left(1 - \frac{nb}{|z|}\right).$$ ni olamiz.</summary>
+      <div class="sent-body">
+<p>(1) dagi qavsda $\dfrac{|a_k|}{|a_n|} \cdot \dfrac{1}{|z|^{n-k}}$ ko‘rinishidagi $n$ ta qo‘shiluvchi bor. Ularning har biri $b \cdot \dfrac{1}{|z|}$ dan katta emas: birinchi ko‘paytuvchi (2) ga ko‘ra $\leqslant b$, ikkinchisi (3) ga ko‘ra $\leqslant \frac{1}{|z|}$ (ko‘rsatkich $n - k \geqslant 1$). Yig‘indi $\frac{nb}{|z|}$ dan katta emas va kvadrat qavslardagi ayriluvchini kattarog‘iga almashtirish mumkin — bunda o‘ng tomon faqat kamayadi.</p>
+<p>So‘zsiz $|z| \geqslant 1$ deb faraz qilinadi (aks holda (3) noto‘g‘ri) — aynan shu shart $r$ ga kiradi ham. Misol: $f = 2z^3 - z + 5$, $|z| = 10$: $2000\,(1 - \frac{3 \cdot 2{,}5}{10}) = 500 \leqslant 1995$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.1-teoremaning isboti">Osongina ko‘rish mumkinki, $$\text{(5)}\quad \left(1 - \frac{nb}{|z|}\right) \geqslant \frac{1}{2},\ \text{agar } |z| \geqslant 2nb \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+<p>Agar $|z| \geqslant 2nb$ (va $|z| &gt; 0$) bo‘lsa, u holda $\frac{nb}{|z|} \leqslant \frac{1}{2}$, bundan $1 - \frac{nb}{|z|} \geqslant \frac{1}{2}$. Unda (4) dan: $|f(z)| \geqslant \frac{1}{2}|a_n||z|^n$ — polinomning moduli yuqori had modulining yarmidan kichik emas. Misol: $n = 3$, $b = 2{,}5$: $|z| \geqslant 15$ bo‘lganda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.1-teoremaning isboti">So‘ngra, quyidagiga egamiz: $$\text{(6)}\quad \frac{|a_n||z|^n}{2} \geqslant M,\quad \text{agar}\quad |z| \geqslant \left(\frac{2M}{|a_n|}\right)^{1/n} \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+<p>$\frac{|a_n|}{2}t^n \geqslant M$ tengsizlikni $t = |z| \geqslant 0$ ga nisbatan yechamiz: $t^n \geqslant \frac{2M}{|a_n|}$, $t \mapsto t^n$ funksiya $[0; +\infty)$ da o‘sgani uchun esa bu $t \geqslant \left(\frac{2M}{|a_n|}\right)^{1/n}$ bo‘lganda to‘g‘ri. Misol: $M = 100$, $a_n = 2$, $n = 3$: $(100)^{1/3} \approx 4{,}64$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.1-teoremaning isboti">(4) — (6) asosida xulosa qilamizki, $$|f(z)| \geqslant M,\ \text{agar } |z| \geqslant r \text{ bo‘lsa},$$ bunda $r = \max\left\{1,\ 2nb,\ \left(\frac{2M}{|a_n|}\right)^{1/n}\right\}$. □</summary>
+      <div class="sent-body">
+<p>Yig‘ish: agar $|z| \geqslant r$ bo‘lsa, u holda bir vaqtda $|z| \geqslant 1$ ((3) ishlaydi, demak, (4) ham), $|z| \geqslant 2nb$ ((5) ishlaydi) va $|z| \geqslant (2M/|a_n|)^{1/n}$ ((6) ishlaydi). Zanjir: $|f(z)| \geqslant |a_n||z|^n(1 - \frac{nb}{|z|}) \geqslant \frac{|a_n||z|^n}{2} \geqslant M$. Uch sonning maksimumi uchala shartni birdaniga ta’minlaydi.</p>
+<p><b>Sonlarda tekshirish.</b> $f = z^2 + 1$, $M = 10$: $b = 1$, $r = \max\{1, 4, \sqrt{20}\} = \sqrt{20} \approx 4{,}47$. $|z| = 4{,}47$ bo‘lganda: $|z^2 + 1| \geqslant 20 - 1 = 19 \geqslant 10$. Baho qo‘pol ($\sqrt{11} \approx 3{,}32$ ham yetardi), lekin isbot uchun $r$ ning faqat <em>mavjudligi</em> kerak. $f = 2z^3 - z + 5$, $M = 100$: $r = \max\{1;\ 15;\ 4{,}64\} = 15$.</p>
+<p>Dasturlashda shunga o‘xshash baho ildizlar qidiriladigan sohani cheklash uchun ishlatiladi: barcha ildizlar $|z| &lt; 1 + \max_k |a_k|/|a_n|$ doirada yotadi (Koshi chegarasi).</p>
+      </div>
+    </details>
+
+    <div data-widget="modulus" data-config='{"fig": 1, "poly": 1}'>
+      <p class="figcaption">1-rasm. Tanlangan polinom uchun kompleks tekislikda ($z = x + iy$) $|f(z)|$ ning sath chiziqlari: noldan qancha uzoq bo‘lsa, sath shuncha yuqori. «$M$ sath» surgichi 1.1-teoremadagi $M$ sonini beradi; ko‘k aylana — radiusi isbotdagi $r = \max\{1, 2nb, (2M/|a_n|)^{1/n}\}$ bo‘lgan doira, to‘q sariq (punktir) aylana — undan tashqarida $|f(z)| \geqslant M$ bo‘ladigan eng kichik radius. Matn rangidagi nuqtalar — $f$ ning ildizlari (u yerda $|f| = 0$). Tablo $b$ ni, ikkala radiusni va ko‘k aylanadagi eng kichik $|f|$ qiymatni ko‘rsatadi.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="continuity">
+  <h2>Polinom modulining uzluksizligi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinom modulining uzluksizligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="Ta’rif (polinom moduli)">$f$ — kompleks sonlar maydoni ustidagi $z$ o‘zgaruvchili polinom bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Ta’rifning dastlabki sharti: keyin shu $f$ bilan bog‘liq tushuncha kiritiladi. $f \in \mathbf{C}[z]$ — istalgan polinom, jumladan konstanta yoki nol polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="Ta’rif (polinom moduli)">Barcha kompleks sonlar to‘plami $\mathbf{C}$ da aniqlangan $z \longmapsto |f(z)|$ akslantirish kompleks o‘zgaruvchining haqiqiy funksiyasidir.</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> $z \longmapsto |f(z)|$ — qoida: $z$ kompleks songa haqiqiy $|f(z)| \geqslant 0$ soni — polinomning $z$ nuqtadagi qiymatining moduli (kompleks tekislikda $f(z)$ dan nolgacha bo‘lgan masofa) mos qo‘yiladi. «Kompleks o‘zgaruvchining haqiqiy funksiyasi»: argument kompleks, qiymat haqiqiy. Uning grafigi — $(x, y)$ tekislik ustidagi sirt, $z = x + iy$, ya’ni «relyef»; unda $f$ ning ildizlari — balandligi nol bo‘lgan nuqtalar.</p>
+<p>Misol: $f = z^2 + 1$: $|f(i)| = 0$, $|f(1)| = 2$, $|f(1 + i)| = |1 + 2i| = \sqrt{5}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="Ta’rif (polinom moduli)">Uni $f$ <em>polinomning moduli</em> deb ataymiz va $|f|$ belgi bilan belgilaymiz.</summary>
+      <div class="sent-body">
+<p>Ta’rif: $|f|$ <strong>polinom moduli</strong> — $\mathbf{C} \to \mathbf{R}$ funksiya, $z \mapsto |f(z)|$. Bu son ham, polinom ham emas, <em>funksiya</em>: $|f|$ ni polinomlar bilan halqa qoidalari bo‘yicha qo‘shib bo‘lmaydi.</p>
+<p><b>Misollar.</b> (a) $f = z - 2$: $|f|(z) = |z - 2|$ — $z$ nuqtadan $2$ nuqtagacha bo‘lgan masofa; sath chiziqlari — markazi $2$ bo‘lgan aylanalar. (b) Hayotdan: xarita ustidagi «relyef balandligi» — polinom moduli shunday relyefni beradi, ildizlar — dengiz sathigacha tushgan chuqurliklar. (c) Dasturlash va ML da: $|f(z)|^2$ — nomanfiy «yo‘qotish funksiyasi», uning $0$ global minimumiga aynan ildizlarda erishiladi; ildizni topish — minimallashtirish masalasi (quyidagi 2-rasm shunday tushishni ko‘rsatadi).</p>
+<p>Tushunchalarni aralashtirishga <b>kontrmisol</b>: polinom moduli — polinom emas. Masalan, $|z|^2 = z\bar{z}$ — $z$ ning kompleks koeffitsiyentli polinomi emas ($\bar{z}$ qo‘shma son $z$ orqali qo‘shish va ko‘paytirish bilan ifodalanmaydi), shuning uchun $f = z$ bo‘lganda $|f|$ — $\mathbf{C}[z]$ halqadan tashqaridagi funksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teorema">1.2-TEOREMA. <em>$f$ — $\mathbf{C}[z]$ dan olingan istalgan polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+<p>Shart: $f$ — istalgan, konstantalar va nol ham kiradi (ular uchun tasdiq trivial, qarang: <a href="#s19">№&nbsp;19</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teorema"><em>$f$ polinomning moduli $\mathbf{C}$ to‘plamda uzluksiz funksiyadir.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> $|f|$ ning $a$ nuqtadagi uzluksizligi: har qanday $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ topiladiki, $|z - a| &lt; \delta$ dan $||f(z)| - |f(a)|| &lt; \varepsilon$ kelib chiqadi. «$\mathbf{C}$ da uzluksiz» — har bir $a$ nuqtada uzluksiz. Kompleks sonlar orasidagi masofa — ayirmaning moduli, shuning uchun $|z - a| &lt; \delta$ — bu $a$ atrofidagi $\delta$ radiusli ochiq doira.</p>
+<p><b>Misollar.</b> (a) $f = z^2$, $a = 1$, $\varepsilon = 0{,}1$: isbot $\delta = 0{,}025$ ni beradi; tekshirish: $|z - 1| &lt; 0{,}025$ bo‘lganda $|z^2 - 1| = |z - 1||z + 1| &lt; 0{,}025 \cdot 2{,}025 \approx 0{,}051 &lt; 0{,}1$. (b) Hayotdan: xaritadagi nuqtaning kichik siljishi relyef balandligini kam o‘zgartiradi — jarliklar yo‘q. (c) Sonli usullarda uzluksizlik $|f(z)|$ ni yaxlitlangan, suzuvchi nuqtali sonlarda hisoblashga imkon beradi: $z$ dagi kichik xato $|f(z)|$ da kichik xato beradi.</p>
+<p><b>Kontrmisol</b> (kompleks argumentli funksiya, polinom moduli emas): $z \neq 0$ bo‘lganda $g(z) = 1$, $g(0) = 0$ — nolda uzilishga ega: $\varepsilon = \frac{1}{2}$ bo‘lganda hech qanday $\delta$ yaramaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti"><span class="sp">Isbot.</span> Har qanday musbat $\varepsilon$ uchun shunday musbat $\delta$ topilishini ko‘rsatamizki, har qanday kompleks $z$ soni uchun, agar $|z - a| &lt; \delta$ bo‘lsa, u holda $||f(z)| - |f(a)|| &lt; \varepsilon$ bo‘ladi.</summary>
+      <div class="sent-body">
+<p>Isbot rejasi — $a$ nuqtadagi uzluksizlik ta’rifining yoyib yozilgani. $||f(z)| - |f(a)||$ dagi tashqi vertikal chiziqlar — ikki haqiqiy son ayirmasining moduli.</p>
+<div class="env note" data-label="Kitobdagi noaniqlik">
+<p>$a$ nuqta hech qayerda kiritilmagan. «$a$ — ixtiyoriy kompleks son bo‘lsin» deb tushuniladi; ixtiyoriy $a$ nuqtadagi uzluksizlikni isbotlab, butun $\mathbf{C}$ dagi uzluksizlikni olamiz.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">Agar $f$ polinom nol polinom bo‘lsa yoki nolinchi darajaga ega bo‘lsa, teorema, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+<p>Agar $f$ — $c$ konstanta (nol polinom yoki nolinchi darajali polinom) bo‘lsa, u holda istalgan $\delta$ da $||f(z)| - |f(a)|| = ||c| - |c|| = 0 &lt; \varepsilon$. Bu hol alohida ajratiladi, chunki keyin $n \geqslant 1$ va $c_n \neq 0$ kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">$f$ polinom musbat $n$ darajaga ega deb faraz qilaylik.</summary>
+      <div class="sent-body">
+<p>Asosiy hol: $\deg f = n \geqslant 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">$f$ ni $z - a$ ayirma darajalari bo‘yicha yoyamiz: $$f(z) = c_0 + c_1(z - a) + \ldots + c_n(z - a)^n\qquad (c_n \neq 0).$$</summary>
+      <div class="sent-body">
+<p>Darajasi $n$ bo‘lgan istalgan polinomni $z - a$ darajalari bo‘yicha yozish mumkin (ayirma darajalari bo‘yicha yoyish, Teylor formulasi — <a data-lesson="7.71"></a>): $z = a + t$ ni qo‘yib, qavslarni ochamiz. Bosh koeffitsiyent o‘zgarmaydi: $c_n = a_n \neq 0$. Koeffitsiyentlar: $c_k = \frac{f^{(k)}(a)}{k!}$.</p>
+<p>Misol: $f = z^2$, $a = 1$: $z^2 = 1 + 2(z - 1) + (z - 1)^2$, demak, $c_0 = 1$, $c_1 = 2$, $c_2 = 1$. Tekshirish: $1 + 2z - 2 + z^2 - 2z + 1 = z^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">$f(a) = c_0$ bo‘lgani uchun $$f(z) - f(a) = c_1(z - a) + \ldots + c_n(z - a)^n$$ va 4.7.8-teoremaga ko‘ra quyidagi tengsizlikni olamiz: $$\text{(1)}\quad |f(z) - f(a)| \leqslant |c_1||z - a| + \ldots + |c_n||z - a|^n.$$</summary>
+      <div class="sent-body">
+<p>$z = a$ bo‘lganda $(z - a)$ li barcha qo‘shiluvchilar nolga aylanadi, shuning uchun $f(a) = c_0$. Ayiramiz — ozod had yo‘qoladi. So‘ngra uchburchak tengsizligi $|u_1 + \ldots + u_n| \leqslant |u_1| + \ldots + |u_n|$ va $|c_k(z - a)^k| = |c_k||z - a|^k$ (4.7.8-teorema, <a data-lesson="7.24"></a>).</p>
+<p>Misol: $f = z^2$, $a = 1$: $|z^2 - 1| \leqslant 2|z - 1| + |z - 1|^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">$$b = \max\{|c_1|, \ldots, |c_n|\};$$ deb olamiz; $c_n \neq 0$ bo‘lgani uchun $b \neq 0$.</summary>
+      <div class="sent-body">
+<p>$b$ — $k \geqslant 1$ bo‘lganda $(z - a)^k$ oldidagi koeffitsiyentlar modullarining eng kattasi. $b &gt; 0$, chunki bu sonlar orasida $|c_n| &gt; 0$ bor; bu $nb$ ga bo‘lish uchun kerak (<a href="#s26">№&nbsp;26</a>). Misol: $f = z^2$, $a = 1$: $b = \max\{2, 1\} = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="506" data-role="1.2-teoremaning isboti">Osongina ko‘rish mumkinki, $k \geqslant 1$ bo‘lganda $$\text{(2)}\quad |z - a|^k \leqslant |z - a|,\ \text{agar } |z - a| \leqslant 1 \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+<p>$t = |z - a| \in [0; 1]$ soni uchun: $t^k = t \cdot t^{k-1} \leqslant t \cdot 1$. Misol: $t = 0{,}1$: $t^3 = 0{,}001 \leqslant 0{,}1$. 1.1-teorema isbotidagi (3) ga qarama-qarshilikka e’tibor bering: u yerda $|z| \geqslant 1$ va katta darajalar kattaroq, bu yerda $|z - a| \leqslant 1$ va katta darajalar kichikroq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.2-teoremaning isboti">(1) va (2) ga ko‘ra $$|f(z) - f(a)| \leqslant nb|z - a|.$$</summary>
+      <div class="sent-body">
+<p>$|z - a| \leqslant 1$ bo‘lganda (1) dagi $n$ ta qo‘shiluvchining har biri $b|z - a|$ dan katta emas: $|c_k| \leqslant b$ va $|z - a|^k \leqslant |z - a|$. Shunday $n$ ta qo‘shiluvchining yig‘indisi $nb|z - a|$ dan katta emas. Bu — <em>Lipshits bahosi</em>: $a$ yaqinida $f$ ning qiymatlari siljishning $nb$ ga ko‘paytmasidan tezroq o‘zgarmaydi.</p>
+<p>Misol: $f = z^2$, $a = 1$, $|z - 1| \leqslant 1$: $|z^2 - 1| \leqslant 4|z - 1|$. $z = 1{,}5$ bo‘lganda tekshirish: $1{,}25 \leqslant 2$.</p>
+<p>Bu yerda $|z - a| \leqslant 1$ sharti nazarda tutiladi (u (2) da bor); shuning uchun $\delta$ da $1$ paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.2-teoremaning isboti">Bundan tashqari, istalgan $\varepsilon &gt; 0$ uchun $$nb|z - a| &lt; \varepsilon,\ \text{agar } |z - a| &lt; \varepsilon/nb \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+<p>$|z - a| &lt; \frac{\varepsilon}{nb}$ tengsizlikni musbat $nb$ ga ko‘paytiramiz. $\varepsilon/nb$ yozuvi $\varepsilon/(nb)$ ni anglatadi. Misol: $\varepsilon = 0{,}1$, $nb = 4$: $|z - 1| &lt; 0{,}025$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.2-teoremaning isboti">Har bir $\varepsilon$ songa musbat $\delta = \min\left\{\frac{\varepsilon}{nb},\ 1\right\}$ sonini mos qo‘yamiz; u holda, agar $|z - a| &lt; \delta$ bo‘lsa, $|f(z) - f(a)| &lt; \varepsilon$ bo‘ladi.</summary>
+      <div class="sent-body">
+<p>$\delta$ — ikki sonning kichigi, shuning uchun $|z - a| &lt; \delta$ dan ikkala shart ham kelib chiqadi: $|z - a| &lt; 1$ ($|f(z) - f(a)| \leqslant nb|z - a|$ baho ishlaydi) va $|z - a| &lt; \varepsilon/nb$ (u holda $nb|z - a| &lt; \varepsilon$). Misol: $f = z^2$, $a = 1$, $\varepsilon = 0{,}1$: $\delta = \min\{0{,}025;\ 1\} = 0{,}025$; $\varepsilon = 10$ bo‘lganda: $\delta = \min\{2{,}5;\ 1\} = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.2-teoremaning isboti">Bundan tashqari, istalgan kompleks $z$ soni uchun $$||f(z)| - |f(a)|| \leqslant |f(z) - f(a)|.$$</summary>
+      <div class="sent-body">
+<p>«Teskari uchburchak tengsizligi»: $||w| - |u|| \leqslant |w - u|$ — 4.7.8-teoremaning (7) xossasi ($||z| - |u|| \leqslant |z + u|$), unda $u$ o‘rniga $-u$ qo‘yilgan. Ma’nosi: ikki sonning modullari orasidagi farq sonlarning o‘zlari orasidagi farqdan katta emas. Misol: $w = 3$, $u = 4i$: $|3 - 4| = 1 \leqslant |3 - 4i| = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.2-teoremaning isboti">Demak, istalgan $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ ni topish mumkinki, $\mathbf{C}$ dan olingan har qanday $z$ uchun $$||f(z)| - |f(a)|| &lt; \varepsilon,\ \text{agar } |z - a| &lt; \delta \text{ bo‘lsa}.$$ □</summary>
+      <div class="sent-body">
+<p>Zanjir: $|z - a| &lt; \delta = \min\{\varepsilon/nb, 1\}$ bo‘lganda $||f(z)| - |f(a)|| \leqslant |f(z) - f(a)| &lt; \varepsilon$. Bu $|f|$ ning $a$ nuqtadagi uzluksizligining o‘zi, $a$ ixtiyoriy bo‘lgani uchun esa — butun $\mathbf{C}$ dagi uzluksizligi. Yo‘l-yo‘lakay $f$ polinomning o‘zining uzluksizligi ham isbotlandi ($|f(z) - f(a)| &lt; \varepsilon$ baho).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teorema">1.3-TEOREMA. <em>$f$ — $\mathbf{C}[z]$ dan olingan polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+<p>1.3-teoremaning sharti — 1.2-teoremadagining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teorema"><em>Agar $\langle z_n\rangle$ ketma-ketlik kompleks $a$ soniga yaqinlashsa, u holda $\langle |f(z_n)|\rangle$ ketma-ketlik $|f(a)|$ soniga yaqinlashadi.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> $\langle z_n\rangle$ — kompleks sonlarning $z_1, z_2, \ldots$ ketma-ketligi; «$a$ ga yaqinlashadi» — $|z_n - a| \to 0$: istalgan $\delta &gt; 0$ uchun biror nomerdan boshlab $|z_n - a| &lt; \delta$. Tasdiq — <em>Geyne bo‘yicha uzluksizlik</em>: polinom moduli yaqinlashuvchi ketma-ketliklarni yaqinlashuvchi ketma-ketliklarga o‘tkazadi, $\lim |f(z_n)| = |f(\lim z_n)|$.</p>
+<p><b>Misollar.</b> (a) $f = z^2 + 1$, $z_n = i + \frac{1}{n}$: $z_n \to i$, $|f(z_n)| = |\frac{2i}{n} + \frac{1}{n^2}| \to 0 = |f(i)|$. (b) Hayotdan: agar GPS-koordinatalar aniqlashib, biror nuqtaga yaqinlashsa, balandlik o‘lchagichning ko‘rsatkichlari shu nuqtadagi balandlikka yaqinlashadi. (c) Iterativ usullarda (Nyuton, gradiyent tushish) biz $z_n \to a$ ketma-ketlikni olamiz va $|f(a)|$ haqida $|f(z_n)|$ qiymatlarga qarab hukm chiqaramiz — bu aynan 1.3-teoremaga ko‘ra qonuniy.</p>
+<p>Uzilishga ega funksiya uchun <b>kontrmisol</b>: $z \neq 0$ bo‘lganda $g(z) = 1$, $g(0) = 0$; $z_n = \frac{1}{n} \to 0$, lekin $g(z_n) = 1 \not\to g(0) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teoremaning isboti"><span class="sp">Isbot.</span> 1.2-teoremaga ko‘ra, $$\text{(1)}\quad (\forall \varepsilon &gt; 0)(\exists \delta &gt; 0)(\forall z \in \mathbf{C})(|z - a| &lt; \delta \rightarrow ||f(z)| - |f(a)|| &lt; \varepsilon).$$</summary>
+      <div class="sent-body">
+<p>$|f|$ ning $a$ nuqtadagi uzluksizligi (1.2-teorema), kvantorlar bilan yozilgan: «har bir $\varepsilon$ uchun shunday $\delta$ borki, barcha $z$ uchun $|z - a| &lt; \delta$ dan $||f(z)| - |f(a)|| &lt; \varepsilon$ kelib chiqadi». $\rightarrow$ strelka — implikatsiya.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>(1) formula $\rightarrow$ strelkasida ikki satrga bo‘lingan va strelka ikkinchi satr boshida takrorlangan. Iqtibosda u bir marta berilgan, formula — bitta satrda.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teoremaning isboti">Shartga ko‘ra, $\langle z_n\rangle$ ketma-ketlik $a$ soniga yaqinlashadi.</summary>
+      <div class="sent-body">
+<p>Teoremaning shartini eslaymiz — u (1) bilan birga kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teoremaning isboti">Demak, istalgan $\delta &gt; 0$ uchun shunday natural $n_0$ soni mavjudki, har qanday $n &gt; n_0$ uchun $|z_n - a| &lt; \delta$ bo‘ladi.</summary>
+      <div class="sent-body">
+<p>Yaqinlashishning $\delta$ harfi bilan yozilgan ta’rifi (odatda $\varepsilon$ yoziladi; harf muhim emas). Misol: $z_n = i + \frac{1}{n}$, $\delta = 0{,}01$: $n &gt; 100$ bo‘lganda $|z_n - i| = \frac{1}{n} &lt; 0{,}01$, $n_0 = 100$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teoremaning isboti">Bundan (1) ga ko‘ra $$(\forall \varepsilon &gt; 0)(\exists n_0 \in \mathbf{N})(\forall n \in \mathbf{N})(n &gt; n_0 \rightarrow ||f(z_n)| - |f(a)|| &lt; \varepsilon).$$ kelib chiqadi.</summary>
+      <div class="sent-body">
+<p>Ikki qadamni ulash: $\varepsilon$ bo‘yicha (1) dan $\delta$ ni olamiz, shu $\delta$ bo‘yicha — $z_n \to a$ yaqinlashishdan $n_0$ nomerni; $n &gt; n_0$ bo‘lganda $|z_n - a| &lt; \delta$, va $z = z_n$ bo‘lganda (1) $||f(z_n)| - |f(a)|| &lt; \varepsilon$ ni beradi. Hosil bo‘lgan formula — $|f(z_n)| \to |f(a)|$ ekanining ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.3-teoremaning isboti">Shunday qilib, $\langle |f(z_n)|\rangle$ ketma-ketlik $|f(a)|$ soniga yaqinlashadi. □</summary>
+      <div class="sent-body">
+<p>Xulosa — yuqoridagi formula kvantorlar bilan yozgan narsaning so‘z bilan ifodasi. 1.3-teorema 1.4-teoremaning isbotida kerak: nuqtalar qism ketma-ketligining limiti $|f|$ ning qiymatlariga ko‘chiriladi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="minimum">
+  <h2>Polinom modulining eng kichik qiymati</h2>
+  <div class="reader">
+    <p class="reader-h">Polinom modulining eng kichik qiymati.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="Teorema">Quyida analizdan ma’lum bo‘lgan Bolsano — Veyershtrass teoremasi kerak bo‘ladi: $|z| \leqslant r$ doira ($r$ — tayinlangan musbat haqiqiy son) nuqtalarining har qanday cheksiz $\langle z_n\rangle$ ketma-ketligi shu doiraning biror nuqtasiga yaqinlashuvchi qism ketma-ketlikka ega.</summary>
+      <div class="sent-body">
+<p>Matematik analizdan olingan teorema; kitob uni isbotlamaydi, balki undan foydalanadi. <strong>Mayda detallarigacha.</strong></p>
+<ul>
+<li>$|z| \leqslant r$ doira — yopiq (chegarasi bilan) va chegaralangan: bunday to‘plamlar <em>kompakt</em> deb ataladi.</li>
+<li>Qism ketma-ketlik — nomerlari o‘suvchi ($n_1 &lt; n_2 &lt; \ldots$) bo‘lgan $z_{n_1}, z_{n_2}, \ldots$ ketma-ketlik («tartibni saqlagan holda cheksiz ko‘p had tanlab olish»).</li>
+<li>Limit <em>o‘sha</em> doirada yotadi — chunki doira yopiq: $|z_{n_k}| \leqslant r$ tengsizlik limitda saqlanadi.</li>
+</ul>
+<p><b>Misollar.</b> (a) $z_n = i^n$ ($|z| = 1$ aylanadagi $i, -1, -i, 1, i, \ldots$ nuqtalar) yaqinlashmaydi, lekin $z_4, z_8, z_{12}, \ldots$ qism ketma-ketlik o‘zgarmas va $1$ ga teng. (b) Hayotdan: nishonga darts nayzasi cheksiz ko‘p marta otiladi — nishonning qayeridadir shunday nuqta topiladiki, uning yaqiniga nayzalar xohlagancha zich tushadi. (c) Optimallashtirishda: agar algoritm iteratsiyalari chegaralangan yopiq sohada qolsa, ularning yaqinlashuvchi qism ketma-ketligi bor — minimum mavjudligi shunday isbotlanadi.</p>
+<p><b>Kontrmisollar.</b> Chegaralanganliksiz: $z_n = n$ — birorta ham qism ketma-ketlik yaqinlashmaydi. Yopiqliksiz ($|z| &lt; 1$ ochiq doira): $z_n = 1 - \frac{1}{n}$ ketma-ketlik $1$ ga yaqinlashadi, lekin $1$ ochiq doirada yotmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.4-teorema">1.4-TEOREMA. <em>$f$ — $\mathbf{C}[z]$ dan olingan polinom, $r$ — musbat haqiqiy son va $m = \inf|f(z)|$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+<p>1.4-teoremaning sharti. $\inf$ — sonlar to‘plamining <em>aniq quyi chegarasi</em> (infimumi): to‘plamning barcha elementlaridan katta bo‘lmagan sonlarning eng kattasi. $\{|f(z)| : |z| \leqslant r\}$ qiymatlar to‘plami bo‘sh emas va quyidan nol bilan chegaralangan, shuning uchun $m$ mavjud (haqiqiy sonlar maydonining to‘laligiga ko‘ra, <a data-lesson="7.23"></a>) va $m \geqslant 0$. Infimumga erishilmasligi ham mumkin: $1/n \neq 0$ bo‘lsa-da, $\inf\{1/n\} = 0$. Teorema doirada $|f|$ uchun unga <em>erishilishini</em> tasdiqlaydi.</p>
+<p>Misol: $f = z - 2$, $r = 1$: $|z - 2|$ — $2$ nuqtagacha bo‘lgan masofa, $|z| \leqslant 1$ doirada eng kichik masofa $m = 1$ ($z = 1$ nuqtada).</p>
+<div class="env note" data-label="Kitobdagi noaniqlik">
+<p>Teorema bayonida $m = \inf|f(z)|$ deb yozilgan, lekin quyi chegara qaysi $z$ lar bo‘yicha olinishi ko‘rsatilmagan. Isbotga ko‘ra (<a href="#s41">№&nbsp;41</a>) — doira bo‘yicha: $m = \inf\limits_{|z| \leqslant r}|f(z)|$. Bu aniqlashtirishsiz teoremadagi $r$ hech narsaga ta’sir qilmagan bo‘lar edi.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.4-teorema"><em>U holda shunday kompleks $a$ soni mavjudki, $|f(a)| = m$ va $|a| \leqslant r$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+<p><strong>Xulosa:</strong> yopiq doirada polinom moduli o‘zining quyi chegarasiga <em>erishadi</em> — doiraning biror $a$ nuqtasida $|f(a)| = m$, ya’ni doiraning barcha $z$ nuqtalari uchun $|f(a)| \leqslant |f(z)|$. Bu — Veyershtrass teoremasining xususiy holi: kompakt to‘plamda uzluksiz funksiya eng kichik qiymatiga erishadi.</p>
+<p><b>Misollar.</b> (a) $f = z^2 + 1$, $r = 2$: $m = 0$, $a = i$ yoki $a = -i$. (b) $f = z - 2$, $r = 1$: $m = 1$, $a = 1$ — doira chegarasidagi nuqta. (c) Mashinaviy o‘qitishda optimal parametrlarning mavjudligi shunday asoslanadi: uzluksiz yo‘qotish funksiyasi parametrlarning yopiq chegaralangan to‘plamida (masalan, $\|w\| \leqslant r$ cheklovi ostida) minimumiga erishadi.</p>
+<p>Ochiq doira uchun <b>kontrmisol</b>: $|z - 2|$ ning $|z| &lt; 1$ dagi infimumi $1$, lekin unga erishilmaydi ($1$ nuqta ochiq doiraga kirmaydi).</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$|f(a)| = m$ dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="507" data-role="1.4-teoremaning isboti"><span class="sp">Isbot.</span> $\langle \varepsilon_n\rangle$ — nolga yaqinlashuvchi musbat haqiqiy sonlar ketma-ketligi bo‘lsin.</summary>
+      <div class="sent-body">
+<p>«Yo‘l qo‘yiladigan xatolar»ning yordamchi ketma-ketligi. Masalan, $\varepsilon_n = \frac{1}{n}$: $1, \frac{1}{2}, \frac{1}{3}, \ldots \to 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">$m = \inf\limits_{|z| \leqslant r}|f(z)|$ bo‘lgani uchun ketma-ketlikning har bir $\varepsilon_n$ hadi uchun shunday $z_n$ mavjudki, $$\text{(1)}\quad m \leqslant |f(z_n)| \leqslant m + \varepsilon_n,\ |z_n| \leqslant r.$$</summary>
+      <div class="sent-body">
+<p>Bu yerda $\inf$ ostidagi indeks aniqlashtiradi: quyi chegara doira nuqtalari bo‘yicha olinadi. Infimumning xossasi: $m$ — quyi chegara (shuning uchun $m \leqslant |f(z_n)|$), $m + \varepsilon_n$ esa endi quyi chegara <em>emas</em> (aks holda $m$ eng katta quyi chegara bo‘lmas edi), shuning uchun doiraning $|f(z_n)| &lt; m + \varepsilon_n$ bo‘lgan $z_n$ nuqtasi topiladi — $\leqslant$ esa ayniqsa o‘rinli. Nuqtalarning «minimallashtiruvchi ketma-ketligi» shunday quriladi.</p>
+<p>Misol: $f = z - 2$, $r = 1$, $m = 1$, $\varepsilon_n = \frac{1}{n}$: $z_n = 1 - \frac{1}{n}$ yaraydi, $|f(z_n)| = 1 + \frac{1}{n}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">Shuning uchun $\langle |f(z_n)|\rangle$ ketma-ketlik $m$ ga yaqinlashadi: $$\text{(2)}\quad \lim_{n\to\infty}|f(z_n)| = m.$$</summary>
+      <div class="sent-body">
+<p>(1) dan: $0 \leqslant |f(z_n)| - m \leqslant \varepsilon_n \to 0$ — «ikki mirshab haqidagi teorema». Qiymatlar $m$ ga yaqinlashadi, lekin $z_n$ nuqtalarning o‘zi yaqinlashishi shart emas — ular ikki ildiz orasida sakrab yurishi mumkin. Shuning uchun keyin qism ketma-ketlik kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">(1) ga ko‘ra $\langle z_n\rangle$ ketma-ketlikning barcha elementlari $|z| \leqslant r$ doiraga tegishli.</summary>
+      <div class="sent-body">
+<p>Bu (1) ning ikkinchi qismi: $|z_n| \leqslant r$. U Bolsano — Veyershtrass teoremasini (<a href="#s37">№&nbsp;37</a>) qo‘llash uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">Bolsano — Veyershtrass teoremasiga ko‘ra, bu ketma-ketlik $|z| \leqslant r$ doiraning biror $a$ nuqtasiga yaqinlashuvchi $\langle x_n\rangle$ qism ketma-ketlikka ega, ya’ni $$\text{(3)}\quad \lim_{n\to\infty}x_n = a,\ |a| \leqslant r.$$</summary>
+      <div class="sent-body">
+<p>Qism ketma-ketlik yangi harf bilan belgilangan: $x_n = z_{k_n}$, bunda $k_1 &lt; k_2 &lt; \ldots$ — tanlangan nomerlar. Bu yerda $x_n$ — polinomning o‘zgaruvchisi emas, kompleks sonlar. $a$ nuqta — minimum nuqtasiga nomzod.</p>
+<p>Misol: $f = z^2 + 1$, $r = 2$, $z_n = (-1)^n i\,(1 + \frac{1}{n})$ — $i$ va $-i$ atroflari orasida sakraydi, $|f(z_n)| \to 0 = m$; juft nomerli hadlarning qism ketma-ketligi $x_n = z_{2n} = i\,(1 + \frac{1}{2n}) \to i = a$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">1.3-teoremaga ko‘ra, (3) dan $$\text{(4)}\quad \lim_{n\to\infty}|f(x_n)| = |f(a)|.$$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+<p>Polinom modulining uzluksizligi (1.3-teorema, <a href="#s31">№&nbsp;31</a>) $x_n \to a$ ketma-ketlikka qo‘llandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">$\langle |f(x_n)|\rangle$ ketma-ketlik $m$ ga yaqinlashuvchi $\langle f(z_n)\rangle$ ketma-ketlikning qism ketma-ketligi bo‘lgani uchun $$\text{(5)}\quad \lim_{n\to\infty}|f(x_n)| = m.$$</summary>
+      <div class="sent-body">
+<p>Yaqinlashuvchi ketma-ketlikning istalgan qism ketma-ketligi o‘sha limitga yaqinlashadi. $\langle |f(x_n)|\rangle$ — $\langle |f(z_n)|\rangle$ ning qism ketma-ketligi, u esa (2) ga ko‘ra $m$ ga yaqinlashadi.</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>$\langle f(z_n)\rangle$ deb bosilgan — modul belgisisiz. $m$ ga modullar ketma-ketligi $\langle |f(z_n)|\rangle$ yaqinlashadi ((2) formula); $f(z_n)$ qiymatlarning o‘zi — kompleks sonlar va ular $m$ ga yaqinlashishi shart emas. «$\langle |f(z_n)|\rangle$ ketma-ketlikning qism ketma-ketligi» bo‘lishi kerak.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.4-teoremaning isboti">(3), (4) va (5) asosida $|f(a)| = m$ va $|a| \leqslant r$ deb xulosa qilamiz. □</summary>
+      <div class="sent-body">
+<p>Ketma-ketlikning limiti yagona, shuning uchun (4) va (5) dan $|f(a)| = m$; (3) dan $|a| \leqslant r$. Minimum nuqtasi topildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teorema">1.5-TEOREMA. <em>$\mathbf{C}[z]$ dan olingan istalgan $f$ polinomning moduli $\mathbf{C}$ to‘plamda o‘zining eng kichik qiymatiga erishadi.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Shunday $a \in \mathbf{C}$ nuqta mavjudki, <em>barcha</em> $z \in \mathbf{C}$ uchun $|f(a)| \leqslant |f(z)|$. 1.4-teoremadan farqi: u yerda doira (kompakt to‘plam), bu yerda butun tekislik — chegaralanmagan to‘plam, unda Veyershtrass teoremasi o‘z-o‘zidan ishlamaydi. Modulning o‘sishi (1.1-teorema) yordam beradi: noldan uzoqda qiymatlar katta va minimumni doirada izlash kerak.</p>
+<p><b>Misollar.</b> (a) $f = z^2 + 1$: $\pm i$ nuqtalarda minimum $0$. (b) $f = z - 2$: $2$ nuqtada minimum $0$. (c) Hayotdan: chetlari har tomonga ko‘tariladigan «kosa»ning eng past nuqtasi bor. ML da bu <em>koersitivlik</em> deb ataladi: agar yo‘qotishlar cheksizlikda o‘ssa ($\|w\| \to \infty$ da $L(w) \to \infty$) va uzluksiz bo‘lsa, global minimum mavjud — masalan, regulyarlashtirilgan $L(w) + \lambda\|w\|^2$ funksiyada.</p>
+<p>O‘sish shartisiz <b>kontrmisol</b>: $\mathbf{C}$ da $|e^{z}|$ — quyi chegara $0$ ($z = -t$, $t \to +\infty$ bo‘lganda), lekin hamma joyda $e^{z} \neq 0$: eng kichik qiymatga erishilmaydi. Haqiqiy funksiya uchun: $\frac{1}{1 + x^2}$ funksiya $\mathbf{R}$ da $0$ quyi chegarasiga erishmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti"><span class="sp">Isbot.</span> Agar $\deg f = 0$ yoki $f(0) = 0$ bo‘lsa, teorema, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+<p>Agar $f$ — noldan farqli konstanta bo‘lsa, $|f|$ o‘zgarmas, eng kichik qiymatga istalgan nuqtada erishiladi. Agar $f(0) = 0$ bo‘lsa, u holda $|f(0)| = 0$ — bundan kichik bo‘lishi mumkin emas, minimum $0$ nuqtada. (Darajasi aniqlanmagan nol polinom ham ikkinchi holga tushadi: $f(0) = 0$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">Shuning uchun $\deg f \geqslant 1$ va $f(0) \neq 0$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+<p>Asosiy hol; $\deg f \geqslant 1$ 1.1-teorema uchun, $f(0) \neq 0$ esa $M = |f(0)| &gt; 0$ bo‘lishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">$M = |f(0)|$ deb olamiz.</summary>
+      <div class="sent-body">
+<p>$M$ — $|f|$ ning «sinov» nuqtasi $0$ dagi qiymati. Eng kichik qiymat $M$ dan katta emas, shuning uchun $|f| \geqslant M$ bo‘lgan nuqtalarni qarash kerak emas. Misol: $f = z^2 - 2z + 5$: $M = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">1.1-teoremaga ko‘ra, $$\text{(1)}\quad (\exists r &gt; 0)(\forall z \in \mathbf{C})(|z| \geqslant r \rightarrow |f(z)| \geqslant M.$$</summary>
+      <div class="sent-body">
+<p>$M = |f(0)| &gt; 0$ bo‘lgandagi 1.1-teorema: $r$ radiusli doiradan tashqarida modul noldagi qiymatdan kichik emas. Misol: $f = z^2 - 2z + 5$, $M = 5$: $b = \max\{5, 2\} = 5$, $r = \max\{1, 20, \sqrt{10}\} = 20$ (kitobdagi baho qo‘pol: u kafolat beradi, lekin eng kichik radiusni izlamaydi).</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>(1) formulada $M$ dan keyin qavs yopilmagan: «$(|z| \geqslant r \rightarrow \ldots$» ochilgan, nuqta oldida esa yopuvchi «$)$» yo‘q. $(\exists r &gt; 0)(\forall z \in \mathbf{C})(|z| \geqslant r \rightarrow |f(z)| \geqslant M)$ bo‘lishi kerak.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">$K = \{z \in \mathbf{C} \mid |z| \leqslant r\}$ bo‘lsin.</summary>
+      <div class="sent-body">
+<p>$K$ — markazi $0$ va radiusi $r$ bo‘lgan yopiq doira. O‘rtadagi vertikal chiziq — «shundayki».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">1.4-teoremaga ko‘ra, $|f|$ o‘zining eng kichik qiymatiga $K$ doirada erishadi, ya’ni shunday $a$ soni mavjudki, $$\text{(2)}\quad |f(a)| \leqslant |f(z)|,\ \text{agar } |z| \leqslant r \text{ bo‘lsa},\ \text{xususan}$$ $$\text{(3)}\quad |f(a)| \leqslant |f(0)| = M.$$</summary>
+      <div class="sent-body">
+<p>1.4-teorema doiraning $|f(a)| = m = \inf_K |f|$ bo‘lgan $a$ nuqtasini beradi, bu esa (2) ning o‘zi. $0$ nuqta $K$ da yotadi, shuning uchun (2) da $z = 0$ deb olib, (3) ni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">(1) va (3) asosida xulosa qilamizki, $$\text{(4)}\quad |f(a)| \leqslant |f(z)|,\ \text{agar } |z| \geqslant r \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+<p>$|z| \geqslant r$ bo‘lganda: $|f(a)| \leqslant M \leqslant |f(z)|$ — birinchisi (3) ga ko‘ra, ikkinchisi (1) ga ko‘ra. Doiradan tashqarida qiymatlar $M$ dan kichik emas, $a$ nuqtada esa — $M$ dan katta emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">(2) va (4) ga ko‘ra $(\forall z \in \mathbf{C})(|f(a)| \leqslant |f(z)|)$ ga egamiz.</summary>
+      <div class="sent-body">
+<p>Istalgan $z$ yoki $|z| \leqslant r$ ni (u holda (2) ishlaydi), yoki $|z| \geqslant r$ ni ((4) ishlaydi) qanoatlantiradi — bu hollar butun tekislikni qoplaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="508" data-role="1.5-teoremaning isboti">Shunday qilib, $|f|$ o‘zining $\mathbf{C}$ to‘plamdagi eng kichik qiymatiga $a$ nuqtada erishadi. □</summary>
+      <div class="sent-body">
+<p>Yakun: polinom modulining global minimumi mavjud. Uning nolga tengligini isbotlash qoldi — buning uchun D’Alamber lemmasi kerak.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="dalembert">
+  <h2>D’Alamber lemmasi</h2>
+  <div class="reader">
+    <p class="reader-h">D’Alamber lemmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509">1.7-teoremaning isboti ko‘p jihatdan D’Alamber lemmasi deb ataladigan quyidagi lemmaga asoslangan.</summary>
+      <div class="sent-body">
+<p>Bog‘lovchi jumla: 1.7-teorema (algebraik yopiqlik) ikki faktdan isbotlanadi — $|f|$ ning minimumi mavjud (1.5-teorema) va $f \neq 0$ bo‘lgan nuqtada minimum bo‘lishi mumkin emas (D’Alamber lemmasi). Jan Leron D’Alamber (1717–1783) 1746-yilda algebra asosiy teoremasining birinchi (to‘liq bo‘lmagan) isbotini e’lon qilgan; lemma uning nomi bilan ataladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemma">1.6-LEMMA. <em>$f(x)$ — kompleks sonlar maydoni ustidagi, darajasi musbat bo‘lgan polinom va $a \in \mathbf{C}$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+<p>Lemmaning sharti. O‘zgaruvchi endi $x$ deb atalgan — shunday qulayroq: $z$ harfi siljitilgan $z = x - a$ o‘zgaruvchi uchun kerak bo‘ladi. $a$ — tekislikning ixtiyoriy nuqtasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemma"><em>Agar $f(a) \neq 0$ bo‘lsa, u holda $|f(c)| &lt; |f(a)|$ bo‘ladigan kompleks $c$ soni mavjud.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Agar $a$ nuqta ildiz bo‘lmasa, moduli kichikroq bo‘lgan $c$ nuqta bor. Lemma faqat «mavjud» deydi, lekin isbot ko‘prog‘ini beradi: xohlagancha kichik $\lambda &gt; 0$ bo‘lganda $c = a + \lambda d$, ya’ni bunday nuqta $a$ ga xohlagancha yaqin joyda bor. Boshqacha aytganda: <em>polinom moduli musbat bo‘lgan nuqtada lokal minimumga ega bo‘la olmaydi</em>. $|f|$ relyefining chuqurliklari hammasi nolgacha boradi.</p>
+<p><b>Misollar.</b> (a) $f = x^2 + 1$, $a = 0$, $|f(0)| = 1$: $c = \frac{i}{2}$, $|f(c)| = |1 - \frac{1}{4}| = \frac{3}{4} &lt; 1$. (b) $f = x^2 + x + 1$, $a = 0$: $c = -\frac{1}{2}$, $|f(c)| = \frac{3}{4} &lt; 1$. (c) Optimallashtirishda: lemma $|f|^2$ ning «yomon» lokal minimumlari yo‘qligini aytadi — istalgan lokal minimum global ($|f| = 0$). Shuning uchun $|f|$ bo‘yicha tushish (2-rasm) $f \neq 0$ bo‘lgan «chuqurlik»da tiqilib qola olmaydi: istalgan bunday nuqtada lemma pastga qadam beradi.</p>
+<p>$\mathbf{R}$ ustida <b>kontrmisol</b>: $f = x^2 + 1$, $a = 0$: barcha <em>haqiqiy</em> $c$ uchun $|f(c)| = 1 + c^2 \geqslant 1 = |f(0)|$ — kamaytirib bo‘lmaydi. $\mathbf{R}$ ustida lemma noto‘g‘ri; to‘g‘ri chiziqda bo‘lmagan $c = \lambda i$ yo‘nalishi kerak. Isbotning kaliti — kompleks sondan $m$-darajali ildiz chiqarish (<a data-lesson="7.25"></a>).</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$f(a) \neq 0$ dagi $\neq$ belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti"><span class="sp">Isbot.</span> $f(x) = a_0 + \ldots + a_nx^n$ — darajasi $n &gt; 0$ bo‘lgan polinom va $f(a) \neq 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Belgilashlarni tayinlaymiz; $a_0, \ldots, a_n$ koeffitsiyentlar (indekssiz $a$ nuqta bilan adashtirmang) keyin kerak bo‘lmaydi — ularning o‘rnini $x - a$ darajalari bo‘yicha yoyilmaning koeffitsiyentlari egallaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">$f$ ni $x - a$ ayirma darajalari bo‘yicha yoyamiz: $$\text{(1)}\quad f(x) = c_0 + c_1(x - a) + \ldots + c_n(x - a)^n,\ \text{bunda } c_i \in \mathbf{C},\ c_0 = f(a) \neq 0,\ c_n \neq 0.$$</summary>
+      <div class="sent-body">
+<p><a href="#s21">№&nbsp;21</a> dagi kabi: Teylor formulasi (<a data-lesson="7.71"></a>), $c_k = f^{(k)}(a)/k!$. $c_0 = f(a)$ — $x = a$ ni qo‘yish; $c_0 \neq 0$ shartga ko‘ra; $c_n = a_n \neq 0$.</p>
+<p>Misol: $f = x^3 - 2x + 2$, $a = 1$: $f(1) = 1$, $f'(1) = 1$, $f''(1)/2 = 3$, $c_3 = 1$: $f = 1 + (x - 1) + 3(x - 1)^2 + (x - 1)^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">$z = x - a$ va $$\text{(2)}\quad g(z) = c_0 + c_1z + \ldots + c_nz^n.$$ deb olamiz.</summary>
+      <div class="sent-body">
+<p>Koordinatalar boshini $a$ nuqtaga siljitish: $g(z) = f(a + z)$. «$a$ yaqinida $|f|$ kichikroq bo‘lgan nuqtani topish» masalasi «$|g(z)| &lt; |g(0)| = |c_0|$ bo‘ladigan kichik $z$ ni topish» masalasiga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">$c_m$ — $g$ polinomning eng kichik musbat indeksli $(0 &lt; m \leqslant n)$ noldan farqli koeffitsiyenti bo‘lsin; u holda $$\text{(3)}\quad f(a + z) = g(z) = c_0 + c_mz^m + c_{m+1}z^{m+1} + \ldots + c_nz^n.$$</summary>
+      <div class="sent-body">
+<p>$c_1, \ldots, c_{m-1}$ nolga teng, $c_m \neq 0$. $c_n \neq 0$ bo‘lgani uchun bunday $m$ mavjud. $z = 0$ yaqinida asosiy rolni $c_0$ va birinchi noldan farqli $c_mz^m$ had o‘ynaydi: qolganlari tartibi bo‘yicha kichikroq ($z^{m+1}$ va undan yuqori).</p>
+<p>Misollar: $f = x^2 + 1$, $a = 0$: $c_1 = 0$, $c_2 = 1$, $m = 2$. $f = x^2 + x + 1$, $a = 0$: $m = 1$. $f = x^3 - 2x + 2$, $a = 1$ uchun: $m = 1$, $c_1 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">$h(z)$ ni aniqlaymiz: $$\text{(4)}\quad h(z) = \begin{cases} c_{m+1} + \ldots + c_nz^{n-m-1}, &amp; \text{agar } m &lt; n \text{ bo‘lsa},\\ 0, &amp; \text{agar } m = n \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+<p>$h$ — $z^{m+1}$ ga bo‘lingan «dum»: $c_{m+1}z^{m+1} + \ldots + c_nz^n = z^{m+1}(c_{m+1} + c_{m+2}z + \ldots + c_nz^{n-m-1})$. Agar $m = n$ bo‘lsa, dum yo‘q. Misol: $f = x^3 - 2x + 2$, $a = 1$, $m = 1$: $h(z) = 3 + z$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">U holda (3) tenglikni quyidagi ko‘rinishda yozish mumkin: $$\text{(5)}\quad g(z) = c_0 + c_mz^m + z^{m+1}h(z).$$</summary>
+      <div class="sent-body">
+<p>Bevosita tekshirish: $z^{m+1}h(z)$ — (3) dagi dumning o‘zi. Misol: $g(z) = 1 + z + z^2(3 + z) = 1 + z + 3z^2 + z^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">(1) ga ko‘ra $\frac{c_0}{c_m} \neq 0$.</summary>
+      <div class="sent-body">
+<p>(1) ga ko‘ra $c_0 \neq 0$, $m$ ning tanlanishiga ko‘ra $c_m \neq 0$; maydonning ikki noldan farqli elementi bo‘linmasi — nol emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">$(-c_0/c_m)$ sonining $m$-darajali ildizlaridan birini $d$ bilan belgilaymiz: $$\text{(6)}\quad d^m = -c_0/c_m.$$</summary>
+      <div class="sent-body">
+<p><strong>Hal qiluvchi qadam.</strong> Istalgan noldan farqli kompleks sonning $m$-darajali ildizi mavjud (ular roppa-rosa $m$ ta) — Muavr formulasiga ko‘ra: agar $w = \rho(\cos\varphi + i\sin\varphi)$ bo‘lsa, u holda $\sqrt[m]{\rho}\,(\cos\frac{\varphi + 2\pi k}{m} + i\sin\frac{\varphi + 2\pi k}{m})$ (<a data-lesson="7.25"></a>). Aynan kompleks sonlar kerak bo‘ladigan joy shu: $\mathbf{R}$ da $-1$ ning ildizi yo‘q. $d^m \neq 0$ bo‘lgani uchun $d \neq 0$.</p>
+<p>Ma’nosi: $d$ — <em>tushish yo‘nalishi</em>. $z = \lambda d$ bo‘lganda $c_mz^m = c_m\lambda^md^m = -c_0\lambda^m$ had $c_0$ ga to‘ppa-to‘g‘ri qarshi yo‘nalgan va yig‘indining modulini kamaytiradi.</p>
+<p>Misollar: $f = x^2 + 1$, $a = 0$: $d^2 = -1$, $d = i$. $f = x^2 + x + 1$, $a = 0$: $d = -1$. $f = x^3 - 2x + 2$, $a = 1$: $d = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">(5) da $z$ ning quyidagi ko‘rinishdagi qiymatlarini qaraymiz: $$\text{(7)}\quad z = \lambda d,\ \text{bunda } 0 &lt; \lambda &lt; 1,\ \lambda \in \mathbf{R}.$$</summary>
+      <div class="sent-body">
+<p>$a$ dan $d$ yo‘nalishidagi nur bo‘ylab harakatlanamiz; $\lambda$ — haqiqiy «qadam» (gradiyent tushishdagi o‘rganish tezligi kabi). $0 &lt; \lambda &lt; 1$ bo‘lgandagi $a + \lambda d$ nuqtalar — $a$ dan $a + d$ gacha bo‘lgan, uchlari kirmaydigan kesma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509" data-role="1.6-lemmaning isboti">(5) va (6) ga ko‘ra quyidagi tengliklarni olamiz: $$\text{(8)}\quad \begin{array}{l} g(\lambda d) = c_0 - c_0\lambda^m + \lambda^{m+1}d^{m+1}h(\lambda d),\\ g(\lambda d) = c_0[1 - \lambda^m + \lambda^{m+1}c_0^{-1}d^{m+1}h(\lambda d)].\end{array}$$</summary>
+      <div class="sent-body">
+<p>(5) ga $z = \lambda d$ ni qo‘yamiz: (6) ga ko‘ra $c_m(\lambda d)^m = c_m\lambda^m d^m = c_m\lambda^m(-c_0/c_m) = -c_0\lambda^m$; $(\lambda d)^{m+1} = \lambda^{m+1}d^{m+1}$. Ikkinchi satr — $c_0$ ni qavsdan tashqariga chiqarish.</p>
+<p>Ma’nosi: $g(\lambda d) = c_0 \cdot [\text{haqiqiy } 1 - \lambda^m] + \text{tartibi } \lambda^{m+1} \text{ bo‘lgan kichik tuzatma}$. Misol: $f = x^2 + 1$, $a = 0$, $d = i$, $m = n = 2$, $h = 0$: $g(\lambda i) = 1 - \lambda^2$ — aynan $c_0(1 - \lambda^m)$.</p>
+<div class="env note" data-label="Bosma nuqsoni">
+<p>(8) ning ikkinchi satrida $c_0^{-1}$ dagi $-1$ ko‘rsatkich to‘liq bosilmagan: bir raqami ingichka chiziqcha kabi ko‘rinadi. Ma’nosi ($c_0$ ni qavsdan chiqardik) va keyingi formula bo‘yicha bu — $c_0^{-1}$.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="509–510" data-role="1.6-lemmaning isboti">(4) asosida xulosa qilamizki, $$d^{m+1}h(\lambda d) = c_{m+1}d^{m+1} + \ldots + c_nd^n\lambda^{n-m-1}\ (m &lt; n);$$ va $$|c_0^{-1}d^{m+1}h(\lambda d)| \leqslant |c_0|^{-1}[|c_{m+1}d^{m+1}| + \ldots + |c_nd^n|]\ (m &lt; n).$$</summary>
+      <div class="sent-body">
+<p>Birinchi formula: $d^{m+1}h(\lambda d) = d^{m+1}(c_{m+1} + c_{m+2}\lambda d + \ldots + c_n\lambda^{n-m-1}d^{n-m-1}) = c_{m+1}d^{m+1} + c_{m+2}\lambda d^{m+2} + \ldots + c_nd^n\lambda^{n-m-1}$ — kitob birinchi va oxirgi qo‘shiluvchilarni yozgan (oradagilarida ham $\lambda^j$ ko‘paytuvchilar bor).</p>
+<p>Ikkinchisi — uchburchak tengsizligi va $0 &lt; \lambda &lt; 1$ bo‘lganda $|\lambda^j| = \lambda^j \leqslant 1$: $\lambda^j$ ko‘paytuvchilarni tashlab yuborish mumkin, bunda baho faqat kattalashadi. Muhimi: o‘ng tomon <em>$\lambda$ ga bog‘liq emas</em>.</p>
+<p>Misol: $f = x^3 - 2x + 2$, $a = 1$, $m = 1$, $d = -1$, $c_0 = 1$, $c_2 = 3$, $c_3 = 1$: $|d^2h(\lambda d)| = |3 - \lambda| \leqslant 3 + 1 = 4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.6-lemmaning isboti">Endi quyidagicha olamiz: $$\text{(9)}\quad B = \begin{cases}|c_0|^{-1}[|c_{m+1}d^{m+1}| + \ldots + |c_nd^n|], &amp; \text{agar } m &lt; n \text{ bo‘lsa},\\ 0, &amp; \text{agar } m = n \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+<p>$B$ — tuzatmani chegaralovchi o‘zgarmas: $0 &lt; \lambda &lt; 1$ bo‘lganda $|c_0^{-1}d^{m+1}h(\lambda d)| \leqslant B$. $x^3 - 2x + 2$, $a = 1$ misolida: $B = 1^{-1}(|3 \cdot 1| + |1 \cdot (-1)|) = 4$. $x^2 + x + 1$, $a = 0$ uchun: $m = 1$, $d = -1$, $B = |c_2d^2| = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.6-lemmaning isboti">Ta’kidlaymizki, $c_n$ va $d$ noldan farqli bo‘lgani uchun $m &lt; n$ bo‘lganda $B &gt; 0$.</summary>
+      <div class="sent-body">
+<p>Yig‘indida $|c_nd^n| &gt; 0$ qo‘shiluvchi bor, qolganlari esa nomanfiy. Shuning uchun keyin $B^{-1}$ ni yozish mumkin. Kitobdagi yozuvda «$m &lt; n$» va «$B &gt; 0$» — vergulsiz ketma-ket kelgan ikki shart: «agar $m &lt; n$ bo‘lsa, u holda $B &gt; 0$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.6-lemmaning isboti">(8) va (9) dan $$|g(\lambda d)| \leqslant |c_0|[1 - \lambda^m + \lambda^{m+1}B] = |c_0|[1 - \lambda^m(1 - \lambda B)].$$ tengsizlik kelib chiqadi.</summary>
+      <div class="sent-body">
+<p>(8) ning ikkinchi satridan: $|g(\lambda d)| = |c_0| \cdot |(1 - \lambda^m) + \lambda^{m+1}c_0^{-1}d^{m+1}h(\lambda d)| \leqslant |c_0|\,[(1 - \lambda^m) + \lambda^{m+1}B]$ — uchburchak tengsizligi; $|1 - \lambda^m| = 1 - \lambda^m$, chunki $0 &lt; \lambda &lt; 1$; ikkinchi qo‘shiluvchi (9) bo‘yicha baholangan ($m = n$ bo‘lganda u nolga teng). O‘ngda — $\lambda^m$ ni qavsdan chiqarish.</p>
+<p>Misol: $x^2 + x + 1$, $a = 0$, $B = 1$: $|g(-\lambda)| = |1 - \lambda + \lambda^2| \leqslant 1 - \lambda(1 - \lambda)$ — bu yerda hatto tenglik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.6-lemmaning isboti">Agar $\lambda$ ushbu $0 &lt; \lambda &lt; 1$, $\lambda B &lt; 1$ shartlarni qanoatlantirsa, u holda $|g(\lambda d)| &lt; |c_0|$.</summary>
+      <div class="sent-body">
+<p>Bunday $\lambda$ da: $\lambda^m &gt; 0$ va $1 - \lambda B &gt; 0$, demak, $\lambda^m(1 - \lambda B) &gt; 0$ va $1 - \lambda^m(1 - \lambda B) &lt; 1$. $|c_0| &gt; 0$ ga ko‘paytiramiz. Misol: $x^3 - 2x + 2$, $a = 1$, $B = 4$: $\lambda &lt; \frac{1}{4}$ yaraydi, masalan, $\lambda = 0{,}2$: $g(-0{,}2) = 1 - 0{,}2 + 0{,}12 - 0{,}008 = 0{,}912 &lt; 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.6-lemmaning isboti">$c_0 = f(a)$ va (3) ga ko‘ra $g(\lambda d) = f(a + \lambda d)$ bo‘lgani uchun esa $$|f(a + \lambda d)| &lt; |f(a)|,\ \text{agar } \begin{cases} 0 &lt; \lambda &lt; \min\{1,\ B^{-1}\}\\ \hspace{6em}\text{(} m &lt; n \text{ bo‘lganda)},\\ 0 &lt; \lambda &lt; 1\ \text{(} m = n \text{ bo‘lganda)}.\ \square\end{cases} \text{ bo‘lsa}$$</summary>
+      <div class="sent-body">
+<p>$g$ dan $f$ ga qaytamiz: $c = a + \lambda d$ — izlangan nuqta. $B &gt; 0$ bo‘lganda $\lambda B &lt; 1$ shart $\lambda &lt; B^{-1}$ ga teng kuchli; $m = n$ bo‘lganda $B = 0$ va cheklov yo‘q. Lemma isbotlandi: $f(a) \neq 0$ bo‘lgan istalgan $a$ nuqta uchun moduli kichikroq nuqta bor.</p>
+<p><b>Tekshirish (hisoblangan):</b> $f = x^3 - 2x + 2$, $a = 1$: $d = -1$, $B = 4$, $\lambda = 0{,}2$, $c = 0{,}8$: $f(0{,}8) = 0{,}512 - 1{,}6 + 2 = 0{,}912 &lt; 1 = f(1)$. 2-rasmda bu surish mumkin bo‘lgan istalgan $a$ nuqta uchun ko‘rsatilgan.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$g(\lambda d) = f(a + \lambda d)$ dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan. Katta qavs satrlari kitobdagidek joylashtirilgan: «$m &lt; n$ bo‘lganda» sharti o‘ngdagi alohida satrga chiqarilgan, □ belgisi qavsning oxirgi satrida turibdi.</p>
+</div>
+      </div>
+    </details>
+
+    <div data-widget="dalembert" data-config='{"fig": 2, "poly": 0}'>
+      <p class="figcaption">2-rasm. D’Alamber lemmasining qadami. $|f(z)|$ ning sath chiziqlari va suriladigan ko‘k $a$ nuqta. To‘q sariq punktir strelka — (6) dagi $d$ vektor, $d^m = -c_0/c_m$; qalin ko‘k kesma — $0 &lt; \lambda &lt; \min\{1, B^{-1}\}$ bo‘lgandagi $a + \lambda d$ nuqtalar, ularda lemmaga ko‘ra $|f| &lt; |f(a)|$; doiracha — shu kesmaning $|f|$ eng kichik bo‘lgan nuqtasi. «Qadam» tugmasi $a$ ni shu nuqtaga ko‘chiradi, «Qaytadan» boshlang‘ich nuqtani qaytaradi. Qadamlar takrorlansa, nuqta ildizga tushadi. Tablo: $|f(a)|$, $m$, $d$, $B$, $\lambda$ ning chegarasi va eng yaxshi nuqtadagi $|f|$.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="closure">
+  <h2>Kompleks sonlar maydonining algebraik yopiqligi</h2>
+  <div class="reader">
+    <p class="reader-h">Kompleks sonlar maydonining algebraik yopiqligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510">$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi $x$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Ta’rif oldidagi shart: $\mathscr{F}$ — ixtiyoriy maydon ($\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$, $\mathbf{Z}_p$, …), $\mathscr{F}[x]$ — uning ustidagi polinomlar halqasi (<a data-lesson="7.68"></a>), $F$ — maydonning asosiy to‘plami, $F[x]$ — polinomlar to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="Ta’rif (algebraik yopiq maydon)">TA’RIF. Agar $\mathscr{F}[x]$ dan olingan, darajasi musbat bo‘lgan istalgan polinom $\mathscr{F}$ maydonda kamida bitta ildizga ega bo‘lsa, $\mathscr{F}$ maydon <em>algebraik yopiq</em> deb ataladi.</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong></p>
+<ul>
+<li>«Darajasi musbat bo‘lgan istalgan polinom» — $\deg f \geqslant 1$; konstantalar hisobga kirmaydi (noldan farqli konstantaning hech qanday maydonda ildizi yo‘q).</li>
+<li>«$\mathscr{F}$ maydonda ildizga ega» — $f(c) = 0$ bo‘ladigan $c \in F$ mavjud; ildiz koeffitsiyentlar olingan maydonning o‘zida yotishi kerak.</li>
+<li>«Yopiq»: polinomial tenglamalarni yechganda biz maydondan tashqariga chiqmaymiz — amalga nisbatan yopiq to‘plam kabi.</li>
+</ul>
+<p><b>Misollar.</b> (a) $\mathbf{C}$ — algebraik yopiq (quyidagi 1.7-teorema). (b) Tarixdan va hayotdan: sonlar tenglamalarni yechish uchun kengaytirib borilgan — $x + 3 = 1$ manfiy sonlarni, $2x = 1$ kasrlarni, $x^2 = 2$ irratsional sonlarni, $x^2 = -1$ mavhum sonlarni talab qiladi; $\mathbf{C}$ da bu jarayon to‘xtaydi: istalgan polinomial tenglama endi yechiladi. (c) Dasturlashda: <code>numpy.roots</code> har doim roppa-rosa $n$ ta kompleks ildizni qaytaradi (yo‘ldosh matritsaning xos qiymatlari sifatida) va istalgan kompleks kvadrat matritsaning xos qiymati bor — bular $\mathbf{C}$ ning algebraik yopiqligining boshqacha ifodalari.</p>
+<p><b>Kontrmisollar.</b> $\mathbf{R}$ algebraik yopiq emas: $x^2 + 1$ ning haqiqiy ildizlari yo‘q. $\mathbf{Q}$: $x^2 - 2$. Chekli $\mathbf{Z}_p$ maydon hech qachon algebraik yopiq emas: $x^p - x + 1$ polinomning ildizlari yo‘q, chunki barcha $c \in \mathbf{Z}_p$ uchun $c^p = c$ (Fermaning kichik teoremasi, <a data-lesson="7.60"></a>) va $c^p - c + 1 = 1 \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teorema">1.7-TEOREMA. <em>Kompleks sonlar maydoni algebraik yopiq.</em></summary>
+      <div class="sent-body">
+<p><strong>Algebraning asosiy teoremasi</strong> (fundamental theorem of algebra): $n \geqslant 1$, $a_n \neq 0$ bo‘lgan istalgan kompleks koeffitsiyentli $a_0 + a_1x + \ldots + a_nx^n$ polinomning kompleks ildizi bor. Muhimi: koeffitsiyentlar ham kompleks bo‘lishi mumkin, ildiz ham $\mathbf{C}$ dan izlanadi — maydonni yana kengaytirish kerak emas.</p>
+<p><b>Misollar.</b> (a) $x^2 + 1$: ildizlari $\pm i$. (b) $x^2 + x + 1 + i$: ildizlari $-i$ va $-1 + i$ (1 (a) mashq). (c) $x^5 - x - 1$ radikallarda yechilmaydi, lekin 1.7-teoremaga ko‘ra ildizlari bor — ular sonli usulda topiladi (<code>numpy.roots([1, 0, 0, 0, -1, -1])</code> bitta haqiqiy $\approx 1{,}1673$ ildizni va ikki juft qo‘shma ildizni beradi). ML da: istalgan vaznlar matritsasi xarakteristik polinomining ildizlari $\mathbf{C}$ da bor — xos qiymatlar har doim mavjud, rekurrent tarmoqlar turg‘unligining tahlili va spektral usullar shunga tayanadi.</p>
+<p>$\mathbf{R}$ ustidagi o‘xshash tasdiqqa <b>kontrmisol</b>: haqiqiy ildizlari yo‘q $x^2 + 1$ — 1.7-teorema aynan $\mathbf{C}$ haqida gapiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti"><span class="sp">Isbot.</span> $f$ — $F[x]$ dan olingan, darajasi musbat bo‘lgan ixtiyoriy polinom bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Isbotlash kerak: $f$ ning $\mathbf{C}$ da ildizi bor.</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>$F[x]$ deb bosilgan — kitobda ixtiyoriy $\mathscr{F}$ maydon ustidagi polinomlar to‘plami shunday belgilanadi (yuqoridagi ta’rifdan). Bu yerda gap kompleks sonlar maydoni haqida: $\mathbf{C}[x]$ (yoki «$\mathscr{C}[x]$ halqadan») bo‘lishi kerak.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">Agar $f(0) = 0$ bo‘lsa, u holda nol $f$ polinomning ildizidir.</summary>
+      <div class="sent-body">
+<p>Trivial hol — ildiz darhol topildi. Misol: $f = x^3 + 2x$: $f(0) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">$f(0) \neq 0$ deb faraz qilamiz va $M = |f(0)|$ deb olamiz.</summary>
+      <div class="sent-body">
+<p>1.5-teorema isbotidagi kabi (<a href="#s51">№&nbsp;51</a>): $M &gt; 0$ — $|f|$ ning sinov nuqtasidagi qiymati.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">$r$ — shunday musbat son bo‘lsinki, $$\text{(1)}\quad (\forall z \in \mathbf{C})(|z| \leqslant r \rightarrow M \leqslant |f(z)|).$$</summary>
+      <div class="sent-body">
+<p>Undan tashqarida $|f| \geqslant M$ bo‘ladigan doira kerak.</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>$|z| \leqslant r$ deb bosilgan, $|z| \geqslant r$ bo‘lishi kerak: 1.1-teorema (keyingi jumla unga havola qiladi) $|f(z)| \geqslant M$ ni faqat doiradan <em>tashqarida</em> beradi; doira ichida $|f|$ qiymat $M$ dan kichik ham bo‘lishi mumkin — masalan, polinomning ildizida ($f = z - 1$ da $M = |f(0)| = 1$; $r \geqslant 1$ bo‘lganda doiraga $|f(1)| = 0 &lt; M$ bo‘lgan $1$ nuqta tushadi). Shuning uchun 1.1-teoremaga havolani faqat $\geqslant$ belgisi oqlaydi. To‘g‘risi: $(\forall z \in \mathbf{C})(|z| \geqslant r \rightarrow M \leqslant |f(z)|)$.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">1.1-teoremaga ko‘ra, bunday $r$ mavjud.</summary>
+      <div class="sent-body">
+<p>1.1-teoremani qo‘llash mumkin: $\deg f \geqslant 1$, $M &gt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">$K = \{z \in \mathbf{C} \mid |z| \leqslant r\}$ bo‘lsin.</summary>
+      <div class="sent-body">
+<p><a href="#s53">№&nbsp;53</a> dagi kabi $r$ radiusli yopiq doira.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="510" data-role="1.7-teoremaning isboti">1.5-teoremaga ko‘ra, $|f|$ funksiya $K$ to‘plamda eng kichik qiymatiga erishadi, ya’ni shunday $a \in K$ soni mavjudki, $$\text{(2)}\quad |f(a)| \leqslant |f(z)|\ \text{har qanday } z \in K\ (|z| \leqslant r_0) \text{ uchun},$$ xususan, $$\text{(3)}\quad |f(a)| \leqslant |f(0)| = M.$$</summary>
+      <div class="sent-body">
+<p>Doirada $|f|$ minimumining mavjudligi va $z = 0 \in K$ ni qo‘yish — 1.5-teorema isbotidagi kabi (<a href="#s54">№&nbsp;54</a>).</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>Ikkita bosma xato. (1) «1.5-teoremaga ko‘ra» havolasi: $K$ <em>doiradagi</em> eng kichik qiymatni 1.4-teorema beradi; 1.5-teorema — butun $\mathbf{C}$ dagi eng kichik qiymat haqida (u bilan isbot qisqaroq bo‘lar edi: darhol (5)). (2) $K$ doira $r$ radius bilan berilgan bo‘lsa-da, $(|z| \leqslant r_0)$ qavsida $r_0$ turibdi; $|z| \leqslant r$ bo‘lishi kerak.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.7-teoremaning isboti">(1) va (3) dan $$\text{(4)}\quad (\forall z \in \mathbf{C})(|z| \leqslant r_0 \rightarrow |f(a)| \leqslant |f(z)|).$$ ni olamiz.</summary>
+      <div class="sent-body">
+<p>Doiradan tashqaridagi $z$ uchun: (3) va (1) ga ko‘ra (tuzatilgan ko‘rinishda) $|f(a)| \leqslant M \leqslant |f(z)|$.</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>$|z| \geqslant r$ bo‘lishi kerak: (4) — doiradan <em>tashqaridagi</em> baho, u $|z| \geqslant r$ li (1) dan kelib chiqadi. $|z| \leqslant r_0$ deb bosilgan — (1) va (2) dagi o‘sha ikki bosma xato. 1.5-teorema isbotidagi to‘g‘ri (4) formula bilan solishtiring: «agar $|z| \geqslant r$ bo‘lsa, $|f(a)| \leqslant |f(z)|$» (<a href="#s55">№&nbsp;55</a>).</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.7-teoremaning isboti">(2) va (4) asosida xulosa qilamizki, $$\text{(5)}\quad (\forall z \in \mathbf{C})(|f(a)| \leqslant |f(z)|).$$</summary>
+      <div class="sent-body">
+<p>Doira va uning tashqi qismi tekislikni qoplaydi: $a$ — $|f|$ ning global minimum nuqtasi (1.5-teoremaning o‘zi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.7-teoremaning isboti">Agar $f(a) \neq 0$ bo‘lsa, u holda, D’Alamber lemmasiga ko‘ra, shunday kompleks $c$ soni mavjudki, $$|f(c)| &lt; |f(a)|\qquad (c \in \mathbf{C}).$$</summary>
+      <div class="sent-body">
+<p>1.6-lemmani qo‘llash mumkin: $\deg f &gt; 0$, $a \in \mathbf{C}$, $f(a) \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.7-teoremaning isboti">Biroq oxirgi tengsizlik (5) ga zid, shuning uchun $f(a) \neq 0$ bo‘lgan hol mumkin emas.</summary>
+      <div class="sent-body">
+<p>(5) ga ko‘ra $z = c$ bo‘lganda: $|f(a)| \leqslant |f(c)|$, lemma esa $|f(c)| &lt; |f(a)|$ ni beradi — ziddiyat. Sxema: <em>teskarisini faraz qilish yo‘li bilan isbotlash</em>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.7-teoremaning isboti">Demak, $f(a) = 0$, ya’ni kompleks $a$ soni $f$ polinomning ildizidir. □</summary>
+      <div class="sent-body">
+<p>Ildiz — $|f|$ ning global minimum nuqtasi. E’tibor bering: isbot ildizni oshkor <em>qurmaydi</em>, balki uning mavjudligini isbotlaydi. Amalda ildizlar sonli usulda izlanadi; 2-rasm lemma g‘oyasini takrorlovchi $|f|$ bo‘yicha tushishni ko‘rsatadi.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$f(a) = 0$ dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natija">1.8-NATIJA. <em>$\mathscr{C}[x]$ halqadan olingan, darajasi birdan katta bo‘lgan har qanday polinom $\mathscr{C}[x]$ halqada keltiriladi.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Keltiriladigan polinom — darajalari musbat bo‘lgan ikki polinomning ko‘paytmasi (<a data-lesson="7.69"></a>). Natija: $\mathscr{C}[x]$ da faqat birinchi darajali polinomlar keltirilmaydi.</p>
+<p><b>Misollar.</b> (a) $x^2 + 1 = (x - i)(x + i)$ — $\mathbf{R}$ ustida keltirilmaydi, $\mathbf{C}$ ustida keltiriladi. (b) $x^3 - 1 = (x - 1)(x^2 + x + 1)$. (c) Kompyuter algebrasida: <code>sympy.factor(x**2 + 1, extension=I)</code> buyrug‘i <code>(x - I)*(x + I)</code> ni beradi, kengaytmasiz esa $x^2 + 1$ ni shundayligicha qoldiradi — yoyilma maydonga bog‘liq.</p>
+<p>Daraja $1$ uchun <b>kontrmisol</b>: $x - 5$ polinom $\mathscr{C}[x]$ da ham keltirilmaydi — natijada «birdan katta» deyilgani shundan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natijaning isboti"><span class="sp">Isbot.</span> $f \in \mathscr{C}[x]$ va $\deg f &gt; 1$ bo‘lsin.</summary>
+      <div class="sent-body">
+<p>Darajasi $2$ dan kichik bo‘lmagan ixtiyoriy polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natijaning isboti">1.7-teoremaga ko‘ra, $f(a) = 0$ bo‘ladigan $a \in \mathbf{C}$ mavjud.</summary>
+      <div class="sent-body">
+<p>Algebraning asosiy teoremasi ildizni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natijaning isboti">U holda, 14.1.11-teoremaga ko‘ra, $(x - a)$ ikkihad $f$ ni bo‘ladi, ya’ni $\mathscr{C}[x]$ da shunday $g$ polinom mavjudki, $f = (x - a)\cdot g$.</summary>
+      <div class="sent-body">
+<p>14.1.11-teorema — 14-bobning 1.11-teoremasi (Bezu teoremasining natijasi, <a data-lesson="7.68"></a>): $x - c$ ikkihad $f$ ni bo‘lsa, shunda va faqat shunda $c$ — $f$ ning ildizi. Misol: $f = x^3 - 1$, $a = 1$: $g = x^2 + x + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natijaning isboti">Bunda $\deg f &gt; 1$ bo‘lgani uchun $\deg g &gt; 0$.</summary>
+      <div class="sent-body">
+<p>Maydon ustida ko‘paytmaning darajasi darajalar yig‘indisiga teng: $\deg g = \deg f - 1 \geqslant 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.8-natijaning isboti">Shunday qilib, $f$ polinom $\mathscr{C}[x]$ halqada keltiriladi.</summary>
+      <div class="sent-body">
+<p>$f = (x - a)g$ — darajalari musbat bo‘lgan ikki polinomning ko‘paytmasi.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Kitobda bu jumladan keyin isbot oxirining □ belgisi bosilmagan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.9-natija">1.9-NATIJA. <em>$\mathscr{C}[x]$ halqadan olingan, darajasi musbat bo‘lgan istalgan $f$ polinomni yagona usulda kompleks son va normalangan chiziqli ko‘paytuvchilar ko‘paytmasi ko‘rinishida, ya’ni quyidagi ko‘rinishda ifodalash mumkin:</em> $$\text{(1)}\quad f = c(x - \alpha_1)\ldots(x - \alpha_n),$$ <em>bunda $\alpha_1, \ldots, \alpha_n$ — $f$ polinomning</em> ($\mathbf{C}$ dagi) <em>ildizlari va $c$ — polinomning bosh koeffitsiyenti.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> «Normalangan» — bosh koeffitsiyenti $1$ bo‘lgan: $x - \alpha$. Ko‘paytuvchilar $n = \deg f$ ta; $\alpha_i$ lar takrorlanishi mumkin. «Yagona usulda» — ko‘paytuvchilar tartibi aniqligida. $c$ soni — $f$ ning bosh koeffitsiyenti (qavslar ochilganda yuqori had $cx^n$).</p>
+<p><b>Misollar.</b> (a) $2x^2 + 2 = 2(x - i)(x + i)$. (b) $x^3 - 1 = (x - 1)(x - \varepsilon)(x - \bar\varepsilon)$, $\varepsilon = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$. (c) Dasturlashda: <code>numpy.poly(roots)</code> normalangan polinomni ildizlari bo‘yicha tiklaydi, <code>c * numpy.poly(numpy.roots(p))</code> esa dastlabki $p$ ni qaytaradi — bu (1) ning o‘zi.</p>
+<p>$\mathbf{R}$ ustida <b>kontrmisol</b>: $x^2 + 1$ haqiqiy chiziqli ko‘paytuvchilarga yoyilmaydi — $\mathbf{R}$ ustida kvadrat ko‘paytuvchilar paydo bo‘ladi (<a data-lesson="7.76"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="1.9-natijaning isboti">Bu tasdiq 1.8-natijadan va maydon ustidagi polinomning normalangan keltirilmaydigan ko‘paytuvchilar ko‘paytmasiga yoyilishi haqidagi 14.2.11-teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+<p>14.2.11-teorema (<a data-lesson="7.69"></a>): maydon ustidagi, darajasi musbat bo‘lgan istalgan polinom yagona usulda maydon elementi va normalangan keltirilmaydigan polinomlar ko‘paytmasiga teng. 1.8-natijaga ko‘ra $\mathscr{C}[x]$ da faqat chiziqli polinomlar keltirilmaydi, ularning normalanganlari — $x - \alpha$. Ildizlar: $f(\alpha_i) = 0$, chunki $x - \alpha_i$ ko‘paytuvchi nolga aylanadi; boshqa ildizlar yo‘q — maydonda noldan farqli sonlar ko‘paytmasi nol emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511">Agar (1) yoyilmada $\alpha_1, \ldots, \alpha_m$ — $f$ polinomning $\mathbf{C}$ dagi barcha turli ildizlari bo‘lsa, u holda bu yoyilmani quyidagi ko‘rinishda ifodalash mumkin: $$\text{(2)}\quad f = c(x - \alpha_1)^{k_1}\ \ldots\ (x - \alpha_m)^{k_m},\ k_1 + \ldots + k_m = n.$$</summary>
+      <div class="sent-body">
+<p>Bir xil ko‘paytuvchilarni darajalarga yig‘amiz: $k_s$ — $x - \alpha_s$ ning (1) da necha marta uchrashi. Ko‘rsatkichlar yig‘indisi barcha ko‘paytuvchilar soni $n$ ga teng. Ruscha matndagi «sut» — eskicha so‘z, ma’nosi «bo‘lib hisoblanadi».</p>
+<p>Misol (2-mashq): $z^4 + 3z^3 + 4z^2 + 3z + 1 = (z + 1)^2(z - \varepsilon)(z - \bar\varepsilon)$, $\varepsilon = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$: $k_1 = 2$, $k_2 = k_3 = 1$, $2 + 1 + 1 = 4$.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Ikkinchi ko‘paytuvchida $k_m$ ko‘rsatkich shunday terilganki, $m$ indeks $k$ yonida deyarli asosiy kegl bilan bosilgan («$^{k}m$»); ma’nosi bo‘yicha va birinchi $(x - \alpha_1)^{k_1}$ ko‘paytuvchiga qaraganda bu — $k_m$.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="Ta’rif (polinomning kanonik yoyilmasi)">(2) yoyilma <em>$f$ polinomning keltirilmaydigan ko‘paytuvchilarga kanonik yoyilmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Kanonik — standart, yagona (tartib aniqligida) ifoda: bosh koeffitsiyent, turli ildizlar, ularning ko‘rsatkichlari. Istalgan maydon uchun shu tushunchaning o‘zi <a data-lesson="7.69"></a> da bo‘lgan; $\mathbf{C}$ ustida barcha keltirilmaydigan ko‘paytuvchilar chiziqli.</p>
+<p><b>Misollar.</b> (a) $x^3 - 3x + 2 = (x - 1)^2(x + 2)$. (b) Hayotdan: sonni tub ko‘paytuvchilarga yoyish kabi — $360 = 2^3 \cdot 3^2 \cdot 5$; bu yerda «tub sonlar» — $x - \alpha$ lar. (c) Dasturlashda: <code>sympy.roots(x**3 - 3*x + 2)</code> ushbu <code>{-2: 1, 1: 2}</code> lug‘atni — ildizlar va kanonik yoyilma ko‘rsatkichlarini — qaytaradi.</p>
+<p><b>Kontrmisol</b>: $(x - 1)(x - 1)(x + 2)$ — yoyilma, lekin kanonik emas (bir xil ko‘paytuvchilar yig‘ilmagan); $2(x - \frac{1}{2})$ va $(2x - 1)$ — bir narsa, lekin kanonik shakli — birinchisi (ko‘paytuvchilar normalangan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511" data-role="Ta’rif (ildizning karralilik ko‘rsatkichi)">$k_s$ soni <em>$\alpha_s$ ildizning karralilik ko‘rsatkichi</em> deb ataladi.</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> $k_s$ — $x - \alpha_s$ ning $f$ ni bo‘ladigan eng katta darajasi; bu <a data-lesson="7.71"></a> dagi ildiz karraliligi (karraliligi $k$ bo‘lgan ildiz: $(x - \alpha)^k \mid f$, $(x - \alpha)^{k+1} \nmid f$). Oddiy ildiz — $k_s = 1$.</p>
+<p><b>Misollar.</b> (a) $(x - 1)^2(x + 2)$: $1$ ning ko‘rsatkichi $2$, $-2$ niki — $1$. (b) Hayotdan: ikki karrali ildiz — grafik o‘qqa uni kesib o‘tmasdan urinadigan nuqta (noldagi $x^2$). (c) Sonli usullarda karrali ildizlar — qiyin hol: Nyuton usuli ularga sekin yaqinlashadi, <code>numpy.roots</code> esa $(x - 1)^3$ uchun bir-biriga yaqin, lekin har xil uchta sonni qaytaradi (xatolar $10^{-5}$ tartibida).</p>
+<p><b>Kontrmisol</b>: ko‘rsatkich — $\alpha_s$ ning polinom yozuvida necha marta uchrashi emas: $x^2 - 1$ ning $1$ ildizi oddiy, garchi yozuvda «1» uchrasa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="511–512" data-role="1.10-natija">1.10-NATIJA. <em>Agar har bir ildiz karraliligi qancha bo‘lsa, shuncha marta hisoblansa, $\mathscr{C}[x]$ dan olingan, darajasi musbat $n$ bo‘lgan har qanday $f$ polinom roppa-rosa $n$ ta kompleks ildizga ega.</em></summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> (2) dan: $k_1 + \ldots + k_m = n$ — karraliliklar yig‘indisi darajaga teng. «Roppa-rosa $n$ ta» — karralilikni hisobga olganda; turli ildizlar kamroq bo‘lishi mumkin.</p>
+<p><b>Misollar.</b> (a) $x^3 - 3x + 2$: ildizlari $1, 1, -2$ — karralilikni hisobga olganda uchta. (b) $x^4 - 1$: $1, -1, i, -i$. (c) ML da: $n \times n$ matritsaning algebraik karralilikni hisobga olganda roppa-rosa $n$ ta xos qiymati bor — chunki xarakteristik polinomning darajasi $n$; <code>numpy.linalg.eigvals</code> har doim uzunligi $n$ bo‘lgan massivni qaytaradi.</p>
+<p>$\mathbf{R}$ ustida <b>kontrmisol</b>: $x^3 - 1$ ning darajasi $3$, lekin haqiqiy ildizi faqat bitta.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="vieta">
+  <h2>Viyet formulalari</h2>
+  <div class="reader">
+    <p class="reader-h">Viyet formulalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512">Polinomning ildizlari va koeffitsiyentlari orasidagi bog‘lanishni aniqlaymiz.</summary>
+      <div class="sent-body">
+<p>Bog‘lovchi jumla: chiziqli ko‘paytuvchilarga yoyishdan koeffitsiyentlar ildizlarning simmetrik funksiyalari ekani kelib chiqadi. Shu formulalarning umumiy ko‘rinishi (halqa uchun, elementar simmetrik polinomlar orqali) <a data-lesson="7.73"></a> da bo‘lgan; bu yerda — yoyilma har doim mavjud bo‘lgan $\mathbf{C}$ maydon uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1.11-teorema">1.11-TEOREMA (Viyet). <em>$f = z^n + c_1z^{n-1} + \ldots + c_{n-1}z + c_n$ — kompleks sonlar maydoni ustidagi polinom va $\alpha_1, \ldots, \alpha_n$ — uning ildizlari bo‘lsin; u holda</em> $$\begin{array}{ll} &amp; c_1 = -(\alpha_1 + \alpha_2 + \ldots + \alpha_n);\\ &amp; c_2 = \alpha_1\alpha_2 + \alpha_1\alpha_3 + \ldots + \alpha_{n-1}\alpha_n;\\ \text{(1)} &amp; c_3 = -(\alpha_1\alpha_2\alpha_3 + \ldots + \alpha_{n-2}\alpha_{n-1}\alpha_n);\\ &amp; \text{. . . . . . . . . . . . . . . . . . . .}\\ &amp; c_n = (-1)^n\alpha_1\alpha_2\ \ldots\ \alpha_n.\end{array}$$</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Polinom <em>normalangan</em> (bosh koeffitsiyenti $1$), koeffitsiyentlar yuqoridan raqamlangan: $c_k$ koeffitsiyent $z^{n-k}$ oldida turadi. $\alpha_1, \ldots, \alpha_n$ — karralilikni hisobga olgan barcha ildizlar (1.10-natija). U holda $c_k = (-1)^k\sigma_k(\alpha_1, \ldots, \alpha_n)$, bunda $\sigma_k$ — $k$ ta turli nomerli ildiz barcha ko‘paytmalarining yig‘indisi (elementar simmetrik polinom, <a data-lesson="7.73"></a>). Ishoralar almashib keladi: $-, +, -, \ldots$; nuqtalar qatori — $c_4, \ldots, c_{n-1}$ uchun tushirib qoldirilgan satrlar.</p>
+<p><b>Misollar (hisoblab tekshirilgan).</b> (a) $(z - 1)(z - 2)(z - 3) = z^3 - 6z^2 + 11z - 6$: $c_1 = -6 = -(1 + 2 + 3)$, $c_2 = 11 = 1\cdot2 + 1\cdot3 + 2\cdot3$, $c_3 = -6 = -1\cdot2\cdot3$. (b) $z^2 + pz + q$ kvadrat tenglama: $\alpha_1 + \alpha_2 = -p$, $\alpha_1\alpha_2 = q$ — maktabdagi Viyet teoremasi. (c) Chiziqli algebra va ML da: matritsaning izi xos qiymatlar yig‘indisiga, determinanti — ularning ko‘paytmasiga teng (ishora aniqligida bular $\det(zI - A)$ xarakteristik polinomning $c_1$ va $c_n$ koeffitsiyentlari: $c_1 = -\operatorname{tr}A$, $c_n = (-1)^n\det A$).</p>
+<p>Normalamasdan qo‘llashga <b>kontrmisol</b>: $2z^2 - 6z + 4$ da (ildizlari $1$ va $2$) $c_1 = -6 \neq -(1 + 2)$ — avval bosh koeffitsiyentga bo‘lish kerak (1.12-natija).</p>
+<div class="env note" data-label="Bosma nuqsoni">
+<p>$c_3$ uchun satrda tenglik belgisi ingichka oq vertikal chiziq bilan bo‘linib qolgan va bir qarashda «$==$» ga o‘xshaydi. Lekin kengligi bo‘yicha (skanda 34 piksel) u $c_1$ va $c_2$ uchun satrlardagi bitta «$=$» belgisi bilan bir xil — bu ikkita emas, bitta chala bosilgan belgi. Iqtibosda — $c_3 = -(\alpha_1\alpha_2\alpha_3 + \ldots + \alpha_{n-2}\alpha_{n-1}\alpha_n)$.</p>
+</div>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$f$ yozuvidagi ko‘p nuqta satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan. Nuqtalar qatori (kitobda 20 ta nuqta) xuddi shuncha nuqta bilan berilgan; (1) raqami kitobdagidek o‘rta satr yonida turadi.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1.11-teoremaning isboti"><span class="sp">Isbot.</span> $\alpha_1, \ldots, \alpha_n$ — $f$ polinomning ildizlari bo‘lgani uchun, 1.9-natijaga ko‘ra, $$z^n + c_1z^{n-1} + \ldots + c_{n-1}z + c_n = (z - \alpha_1)(z - \alpha_2)\ \ldots\ (z - \alpha_n).$$</summary>
+      <div class="sent-body">
+<p>1.9-natijaning bosh koeffitsiyenti $c = 1$ bo‘lgandagi (1) yoyilmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1.11-teoremaning isboti">Tenglikning o‘ng tomonidagi chiziqli ko‘paytuvchilarni o‘zaro ko‘paytirib, quyidagini olamiz: $$z^n + c_1z^{n-1} + \ldots + c_{n-1}z + c_n = z^n - (\alpha_1 + \ldots + \alpha_n)z^{n-1} + \ldots + (-1)^n\alpha_1\alpha_2\ \ldots\ \alpha_n.$$</summary>
+      <div class="sent-body">
+<p>$(z - \alpha_1)\cdots(z - \alpha_n)$ qavslarni ochganda har bir qavsdan yo $z$ ni, yo $-\alpha_i$ ni olamiz. $z^{n-k}$ li had $k$ ta qavsdan $-\alpha_i$ lar olinganda hosil bo‘ladi: koeffitsiyent $(-1)^k\sum \alpha_{i_1}\cdots\alpha_{i_k}$. $n = 2$ uchun misol: $(z - \alpha_1)(z - \alpha_2) = z^2 - (\alpha_1 + \alpha_2)z + \alpha_1\alpha_2$.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Formula ikki satrga bo‘lingan, ko‘p nuqta ikkinchi satr boshida takrorlangan; iqtibosda — bitta satrda, ko‘p nuqta bir marta.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1.11-teoremaning isboti">$z$ ning ikki polinomi tengligidan $z$ ning bir xil darajalari oldidagi koeffitsiyentlarning tengligi kelib chiqadi; $z$ ning bir xil darajalari oldidagi koeffitsiyentlarni tenglashtirib, (1) formulalarni olamiz. □</summary>
+      <div class="sent-body">
+<p>Polinomlarning tengligi — bu ularning koeffitsiyentlari tengligi (polinomlar halqasining ta’rifi, <a data-lesson="7.68"></a>). $z^{n-k}$ oldidagi koeffitsiyentlarni tenglashtiramiz: $c_k = (-1)^k\sigma_k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="Ta’rif (Viyet formulalari)">(1) formulalar <em>Viyet formulalari</em> deb ataladi.</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Viyet formulalari — normalangan polinom koeffitsiyentlarini uning ildizlari orqali ifodalovchi (1) sistema. Fransua Viyet (1540–1603) — harfiy belgilashlarni kiritgan fransuz matematigi.</p>
+<p><b>Misollar.</b> (a) $z^2 - 5z + 6$ ning ildizlari: yig‘indisi $5$, ko‘paytmasi $6$ — demak, $2$ va $3$. (b) Hayotdan: ikki sonning yig‘indisi va ko‘paytmasi ma’lum bo‘lsa, ular kvadrat tenglamani yechib topiladi. (c) Dasturlashda: <code>numpy.poly([1, 2, 3])</code> ushbu <code>[1, -6, 11, -6]</code> ni — Viyet formulalari bo‘yicha koeffitsiyentlarni — qaytaradi.</p>
+<p>Ko‘p uchraydigan xatoga <b>kontrmisol</b>: Viyet formulalari $c_k = \sigma_k$ demaydi — $(-1)^k$ ishora majburiy: $z^2 - 5z + 6$ da ildizlar yig‘indisi $5 = -c_1$, $c_1$ emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1.12-natija">1.12-NATIJA. <em>Agar $\alpha_1, \ldots, \alpha_n$ — $C[z]$ dan olingan, darajasi $n$ bo‘lgan $c_0z^n + c_1z^{n-1} + \ldots + c_{n-1}z + c_n$ polinomning ildizlari bo‘lsa, u holda</em> $$\begin{array}{l} \dfrac{c_1}{c_0} = -(\alpha_1 + \ldots + \alpha_n);\\[2mm] \dfrac{c_2}{c_0} = \alpha_1\alpha_2 + \alpha_1\alpha_3 + \ldots + \alpha_{n-1}\alpha_n;\\ \text{. . . . . . . . . . . . . . . . .}\\ \dfrac{c_n}{c_0} = (-1)^n\alpha_1\alpha_2\ \ldots\ \alpha_n.\end{array}$$</summary>
+      <div class="sent-body">
+<p><strong>Mayda detallarigacha.</strong> Normalanmagan polinom uchun (daraja $n$ bo‘lgani sababli $c_0 \neq 0$) $c_0$ ga bo‘lamiz — ildizlar o‘zgarmaydi, koeffitsiyentlar $c_k/c_0$ bo‘ladi — va 1.11-teoremani qo‘llaymiz.</p>
+<p><b>Misollar (tekshirilgan).</b> (a) $2z^2 - 6z + 4$, ildizlari $1$, $2$: $\frac{-6}{2} = -3 = -(1 + 2)$, $\frac{4}{2} = 2 = 1 \cdot 2$. (b) 4-mashq: $2x^3 - x^2 - 7x + \lambda$ da ildizlar yig‘indisi $\frac{1}{2}$. (c) Dasturlashda: <code>p = numpy.array([2, -6, 4]); -p[1]/p[0]</code> ildizlarni izlamasdan ularning yig‘indisi $3$ ni beradi.</p>
+<p><b>Kontrmisol</b>: $c_0 = 0$ bo‘lganda (daraja $n$ dan kichik) formulalar ma’nosini yo‘qotadi — nolga bo‘lib bo‘lmaydi.</p>
+<div class="env note" data-label="Kitobdagi bosma xato">
+<p>«$C[z]$ dan» yozuvida $C$ harfi butun paragrafdagi ($\mathbf{C}[z]$ polinomlar to‘plami) yarim qalin to‘g‘ri $\mathbf{C}$ bilan emas, oddiy kursiv bilan bosilgan. Iqtibosda — qanday bosilgan bo‘lsa, shunday.</p>
+</div>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>Nuqtalar qatori (kitobda 17 ta nuqta) xuddi shuncha nuqta bilan berilgan.</p>
+</div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1-mashq"><strong>1.</strong> $\mathscr{C}[z]$ halqada quyidagi polinomlarni chiziqli ko‘paytuvchilarga yoying:</summary>
+      <div class="sent-body">
+<p>Umumiy sxema: ildizlarni topish (formulalar bilan yoki tanlab), $f = c(z - \alpha_1)\cdots(z - \alpha_n)$ ni yozish (1.9-natija) va qavslarni ochib tekshirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1-mashq (a)">(a) $z^2 + z + 1 + i$;</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> $z^2 + z + (1 + i) = 0$ kvadrat tenglama: diskriminant $D = 1 - 4(1 + i) = -3 - 4i$. $-3 - 4i$ ning kvadrat ildizi: $(u + vi)^2 = u^2 - v^2 + 2uvi = -3 - 4i$ ni izlaymiz, ya’ni $u^2 - v^2 = -3$, $uv = -2$; yechim $u = 1$, $v = -2$: $(1 - 2i)^2 = 1 - 4i - 4 = -3 - 4i$. Ildizlar $z = \frac{-1 \pm (1 - 2i)}{2}$: $z_1 = -i$, $z_2 = -1 + i$.</p>
+<p><b>Javob:</b> $z^2 + z + 1 + i = (z + i)(z + 1 - i)$. Tekshirish: $(z + i)(z + 1 - i) = z^2 + z - iz + iz + i - i^2 = z^2 + z + 1 + i$; Viyet bo‘yicha: $-i + (-1 + i) = -1$, $(-i)(-1 + i) = i + 1$. (sympy: <code>factor(z**2+z+1+I, extension=I)</code> → <code>(z + I)*(z + 1 - I)</code>.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="1-mashq (b)">(b) $z^4 + z^3 - z - 1$.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> Guruhlash: $z^4 + z^3 - z - 1 = z^3(z + 1) - (z + 1) = (z + 1)(z^3 - 1) = (z + 1)(z - 1)(z^2 + z + 1)$. $z^2 + z + 1$ ning ildizlari: $\frac{-1 \pm i\sqrt{3}}{2}$, ya’ni $\varepsilon = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$ va $\bar\varepsilon$ (birning kub ildizlari).</p>
+<p><b>Javob:</b> $(z - 1)(z + 1)\left(z + \frac{1}{2} - \frac{\sqrt{3}}{2}i\right)\left(z + \frac{1}{2} + \frac{\sqrt{3}}{2}i\right)$. sympy bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="2-mashq"><strong>2.</strong> $z^4 + 3z^3 + 4z^2 + 3z + 1$ polinomni $\mathscr{C}[z]$ da va $\mathscr{R}[z]$ da keltirilmaydigan ko‘paytuvchilarga yoying.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> Polinom qaytma ($1, 3, 4, 3, 1$ koeffitsiyentlar simmetrik joylashgan). $z = -1$ — ildiz: $1 - 3 + 4 - 3 + 1 = 0$. Bo‘lish: $z^4 + 3z^3 + 4z^2 + 3z + 1 = (z + 1)(z^3 + 2z^2 + 2z + 1)$, va yana $z = -1$: $z^3 + 2z^2 + 2z + 1 = (z + 1)(z^2 + z + 1)$. Demak, $(z + 1)^2(z^2 + z + 1)$; tekshirish: $(z^2 + 2z + 1)(z^2 + z + 1) = z^4 + 3z^3 + 4z^2 + 3z + 1$.</p>
+<p><b>Javob.</b> $\mathscr{R}[z]$ da: $(z + 1)^2(z^2 + z + 1)$ — kvadrat ko‘paytuvchi $\mathbf{R}$ ustida keltirilmaydi (diskriminant $-3 &lt; 0$). $\mathscr{C}[z]$ da: $(z + 1)^2\left(z + \frac{1}{2} - \frac{\sqrt{3}}{2}i\right)\left(z + \frac{1}{2} + \frac{\sqrt{3}}{2}i\right)$ — ko‘rsatkichlari $2, 1, 1$ bo‘lgan kanonik yoyilma. sympy bilan tekshirilgan.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$3z^3$ dan keyingi «$+$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan. $\mathscr{R}[z]$ halqa — haqiqiy sonlar maydoni ustidagi polinomlar (qo‘lyozma shaklidagi $\mathscr{R}$).</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="512" data-role="3-mashq"><strong>3.</strong> $n$ — 0 va 1 dan farqli natural son bo‘lganda $z^n - 1$ polinomni $\mathscr{C}[z]$ da chiziqli ko‘paytuvchilarga yoying.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> $z^n = 1$ ning ildizlari — birning $n$-darajali ildizlari (<a data-lesson="7.25"></a>): $\varepsilon_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}$, $k = 0, 1, \ldots, n - 1$. Ular juft-jufti bilan har xil ($[0; 2\pi)$ dagi argumentlari turlicha), ular $n$ ta, polinomning darajasi esa $n$, shuning uchun boshqa ildizlar yo‘q va 1.9-natijaga ko‘ra (bosh koeffitsiyent $1$):</p>
+<div class="eq nonum plain">$$z^n - 1 = \prod_{k=0}^{n-1}\left(z - \cos\frac{2\pi k}{n} - i\sin\frac{2\pi k}{n}\right).$$</div>
+<p>Misollar: $n = 2$: $(z - 1)(z + 1)$; $n = 4$: $(z - 1)(z + 1)(z - i)(z + i)$; $n = 3$: $(z - 1)(z - \varepsilon)(z - \bar\varepsilon)$. Viyet orqali tekshirish: ildizlar yig‘indisi $0$ ga teng ($n \geqslant 2$ bo‘lganda $c_1 = 0$), ko‘paytmasi $(-1)^n c_n = (-1)^{n+1}$ — $n = 4$ uchun: $1 \cdot (-1) \cdot i \cdot (-i) = -1$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="4-mashq"><strong>4.</strong> $2x^3 - x^2 - 7x + \lambda = 0$ tenglamaning ikki ildizi yig‘indisi 1 ga teng. $\lambda$ ni toping.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> 1.12-natijaga ko‘ra uchala ildizning yig‘indisi $\alpha_1 + \alpha_2 + \alpha_3 = -\frac{-1}{2} = \frac{1}{2}$. Agar $\alpha_1 + \alpha_2 = 1$ bo‘lsa, u holda $\alpha_3 = \frac{1}{2} - 1 = -\frac{1}{2}$. Ildizni qo‘yamiz: $2 \cdot (-\frac{1}{8}) - \frac{1}{4} + \frac{7}{2} + \lambda = 0$, $-\frac{1}{4} - \frac{1}{4} + \frac{7}{2} + \lambda = 3 + \lambda = 0$.</p>
+<p><b>Javob:</b> $\lambda = -3$. Tekshirish: $2x^3 - x^2 - 7x - 3 = (2x + 1)(x^2 - x - 3)$, ildizlari $-\frac{1}{2}$ va $\frac{1 \pm \sqrt{13}}{2}$; oxirgi ikkitasining yig‘indisi $1$ ✓ (sympy va <code>numpy.roots</code>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="5-mashq"><strong>5.</strong> $\lambda$ ni shunday aniqlangki, $x^3 - 7x + \lambda = 0$ tenglama ildizlaridan biri boshqasining ikkilanganiga teng bo‘lsin.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> Ildizlar $\alpha$, $2\alpha$, $\beta$. $x^3 + 0x^2 - 7x + \lambda$ uchun Viyet formulalari: $\alpha + 2\alpha + \beta = 0$, $\alpha \cdot 2\alpha + \alpha\beta + 2\alpha\beta = -7$, $\alpha \cdot 2\alpha \cdot \beta = -\lambda$. Birinchisidan $\beta = -3\alpha$; ikkinchisi: $2\alpha^2 - 3\alpha^2 - 6\alpha^2 = -7\alpha^2 = -7$, $\alpha = \pm 1$; uchinchisi: $\lambda = -2\alpha^2\beta = 6\alpha^3 = \pm 6$.</p>
+<p><b>Javob:</b> $\lambda = 6$ (ildizlari $1, 2, -3$: $x^3 - 7x + 6 = (x - 1)(x - 2)(x + 3)$) yoki $\lambda = -6$ (ildizlari $-1, -2, 3$). $\alpha = 0$ hol mumkin emas: unda $2\alpha = \alpha$ — «boshqa» ildiz birinchisi bilan ustma-ust tushar, ikkinchi tenglama esa $0 = -7$ ni berar edi. <code>numpy.roots</code> bilan saralab tekshirilgan.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$x^3 - 7x + \lambda$ dagi «$+$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="6-mashq"><strong>6.</strong> $a_{n-1}, \ldots, a_0$ — kompleks sonlar bo‘lgan $z^n + a_{n-1}z^{n-1} + \ldots + a_1z + a_0$ polinomning ildizlari $\alpha_1, \ldots, \alpha_n$ ekanini bilgan holda $(\alpha_1 + 1)(\alpha_2 + 1)\ \ldots\ (\alpha_n + 1)$ ko‘paytmani hisoblang.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> 1.9-natijaga ko‘ra $f(z) = (z - \alpha_1)\cdots(z - \alpha_n)$. $z = -1$ ni qo‘yamiz: $f(-1) = \prod(-1 - \alpha_i) = (-1)^n\prod(\alpha_i + 1)$. Demak,</p>
+<div class="eq nonum plain">$$\prod_{i=1}^{n}(\alpha_i + 1) = (-1)^nf(-1) = 1 - a_{n-1} + a_{n-2} - \ldots + (-1)^na_0.$$</div>
+<p>($a_k$ koeffitsiyent $(-1)^{n-k}$ ishora bilan kiradi.) Tekshirish: $n = 4$, $z^4 + 2z^3 + 3z^2 + 4z + 5$: formula $1 - 2 + 3 - 4 + 5 = 3$ ni beradi, <code>numpy.prod(numpy.roots([1,2,3,4,5]) + 1)</code> ham $= 3$ ✓. $z^2 - 3z + 2$ uchun (ildizlari $1$, $2$): $2 \cdot 3 = 6 = 1 + 3 + 2$ ✓.</p>
+<div class="env note" data-label="Terishning o‘ziga xosligi">
+<p>$a_{n-1}, \ldots, a_0$ ro‘yxatidagi ko‘p nuqta satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda bir marta berilgan.</p>
+</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="7-mashq"><strong>7.</strong> $a$, $b$, $c$ — haqiqiy sonlar va $b^2 &lt; 4ac$ bo‘lsin. $\mathscr{R}[z]/(az^2 + bz + c)$ faktor-halqa kompleks sonlar maydoniga izomorf ekanini isbotlang.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> $b^2 &lt; 4ac$ dan $a \neq 0$ kelib chiqadi (aks holda $b^2 &lt; 0$). $az^2 + bz + c$ ning ildizlari: $\gamma = \frac{-b + i\sqrt{4ac - b^2}}{2a}$ va $\bar\gamma$, ikkalasi ham mavhum ($\operatorname{Im}\gamma \neq 0$). $\varphi: \mathscr{R}[z] \to \mathscr{C}$, $\varphi(p) = p(\gamma)$ o‘rniga qo‘yish gomomorfizmini qaraymiz.</p>
+<ul>
+<li><em>Syuryektivlik</em>: $\varphi(u + vz) = u + v\gamma$; $\gamma = s + ti$, $t \neq 0$ bo‘lgani uchun istalgan $x + yi$ ushbu $v = y/t$, $u = x - vs$ qiymatlarda hosil bo‘ladi.</li>
+<li><em>Yadro</em>: $p(\gamma) = 0$. Qoldiqli bo‘lamiz: $p = q\cdot(az^2 + bz + c) + (u + vz)$; $p(\gamma) = u + v\gamma = 0$ dan $vt = 0$, $v = 0$, $u = 0$ kelib chiqadi. Demak, yadro — $(az^2 + bz + c)$ ideal.</li>
+</ul>
+<p>Halqalar gomomorfizmlari haqidagi teoremaga ko‘ra $\mathscr{R}[z]/(az^2 + bz + c) \cong \mathscr{C}$. Bu 14.2.9-teoremaning — $z^2 + 1$ holining — umumlashmasi (<a data-lesson="7.69"></a>). Misol: $z^2 + z + 1$ ($1 &lt; 4$), $\gamma = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$: $z$ ning sinfi $\gamma$ ga o‘tadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="8-mashq"><strong>8.</strong> Viyet teoremasiga (1.11-teorema) teskari tasdiqni isbotlang: agar Viyet formulalari ((1) formulalar) o‘rinli bo‘lsa, u holda $\alpha_1, \ldots, \alpha_n$ kompleks sonlar $\mathscr{C}$ maydon ustidagi $f = z^n + c_1z^{n-1} + \ldots + c_n$ polinomning ildizlaridir.</summary>
+      <div class="sent-body">
+<p><b>Yechim.</b> $g = (z - \alpha_1)\cdots(z - \alpha_n)$ da qavslarni ochamiz: 1.11-teorema isbotidagi kabi, $g = z^n - \sigma_1z^{n-1} + \sigma_2z^{n-2} - \ldots + (-1)^n\sigma_n$, bunda $\sigma_k$ — turli nomerli $k$ ta $\alpha_i$ ko‘paytmalarining yig‘indisi. (1) formulalar barcha $k$ uchun $c_k = (-1)^k\sigma_k$ ekanini aytadi, demak, $f$ va $g$ ning koeffitsiyentlari bir xil: $f = g$. U holda $f(\alpha_j) = g(\alpha_j) = 0$ — $\alpha_j - \alpha_j = 0$ ko‘paytuvchi bor. □</p>
+<p>Misol: $1, 2, 3$ sonlari va $c_1 = -6$, $c_2 = 11$, $c_3 = -6$ (1) ni qanoatlantiradi, shuning uchun $1, 2, 3$ — $z^3 - 6z^2 + 11z - 6$ ning ildizlari. Qo‘llanishi: berilgan ildizlarga ega tenglama tuzish; <code>numpy.poly</code> aynan shunday ishlaydi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Koeffitsiyentlar va ildiz — bitta maydondan">
+    <p>$\mathbf{C}$ ning algebraik yopiqligi <em>kompleks</em> koeffitsiyentli polinomlar va $\mathbf{C}$ dagi ildizlar haqida gapiradi. $\mathbf{R}$ ustida ildiz bo‘lmasligi mumkin ($x^2 + 1$), $\mathbf{Q}$ ustida ham ($x^2 - 2$), chekli $\mathbf{Z}_p$ maydon esa hech qachon yopiq emas ($x^p - x + 1$).</p>
+  </div>
+  <div class="env warn" data-label="1.1-teorema — barcha yo‘nalishlarda">
+    <p>$|z| \geqslant r$ bo‘lganda $|f(z)| \geqslant M$ — faqat haqiqiy o‘qda emas, balki doiradan tashqaridagi <em>barcha</em> nuqtalar uchun. Bu — polinomlarning xossasi: $z \to -\infty$ bo‘lganda $e^{z}$ ning moduli nolga intiladi.</p>
+  </div>
+  <div class="env warn" data-label="Quyi chegaraga har doim ham erishilavermaydi">
+    <p>$|z| \leqslant r$ doirada $|f|$ ning minimumi bor (1.4-teorema), ochiq doirada yoki chegaralanmagan to‘plamda esa ixtiyoriy funksiyaning minimumi bo‘lmasligi mumkin. Butun tekislikda $|f|$ ning minimumi faqat cheksizlikdagi o‘sish tufayli mavjud (1.5-teorema).</p>
+  </div>
+  <div class="env warn" data-label="D’Alamber lemmasi $\mathbf{C}$ da kerak">
+    <p>Tushish yo‘nalishi $d$ — $-c_0/c_m$ ning $m$-darajali ildizi; haqiqiy to‘g‘ri chiziqda u bo‘lmasligi mumkin: $x^2 + 1$ ning $\mathbf{R}$ dagi $0$ nuqtada minimumi $1$, modulni esa faqat $\lambda i$ qadam bilan kamaytirish mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Viyet formulalaridagi ishoralar">
+    <p><em>Normalangan</em> polinom uchun $c_k = (-1)^k\sigma_k$: ildizlar yig‘indisi $-c_1$ ga teng, $c_1$ ga emas; bosh koeffitsiyenti $c_0$ bo‘lgan polinomni avval $c_0$ ga bo‘lamiz (1.12-natija).</p>
+  </div>
+  <div class="env warn" data-label="Roppa-rosa $n$ ta ildiz — karralilikni hisobga olganda">
+    <p>$(z - 1)^2(z + 2)$ ning turli ildizlari ikkita, «karralilikni hisobga olganda» esa — uchta: $1, 1, -2$. Viyet formulalarida karrali ildiz karraliligi qancha bo‘lsa, shuncha marta takrorlanadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, noaniqliklar va nuqsonlar">
+    <p>Bosma xatolar: $\langle |f(z_n)|\rangle$ o‘rniga $\langle f(z_n)\rangle$ (<a href="#s46">№&nbsp;46</a>); 1.5-teorema isbotidagi (1) formulada qavs yopilmagan (<a href="#s52">№&nbsp;52</a>); 1.7-teorema isbotida — $\mathbf{C}[x]$ o‘rniga $F[x]$ (<a href="#s80">№&nbsp;80</a>), (1) da $|z| \geqslant r$ o‘rniga $|z| \leqslant r$ (<a href="#s83">№&nbsp;83</a>), 1.4-teorema o‘rniga 1.5-teoremaga havola va (2) da $r$ o‘rniga $r_0$ (<a href="#s86">№&nbsp;86</a>), (4) da $|z| \geqslant r$ o‘rniga $|z| \leqslant r_0$ (<a href="#s87">№&nbsp;87</a>); 1.12-natijada yarim qalin $\mathbf{C}$ o‘rniga oddiy $C$ (<a href="#s110">№&nbsp;110</a>). Noaniqliklar: 1.2-teorema isbotida $a$ nuqta kiritilmagan (<a href="#s18">№&nbsp;18</a>); 1.4-teoremada $\inf$ qaysi $z$ lar bo‘yicha olinishi ko‘rsatilmagan (<a href="#s38">№&nbsp;38</a>). Bosma nuqsonlari: $c_0^{-1}$ dagi chala bosilgan $-1$ ko‘rsatkich (<a href="#s70">№&nbsp;70</a>); $c_3$ uchun formuladagi bo‘linib qolgan, «$==$» ga o‘xshab qolgan «$=$» belgisi (<a href="#s105">№&nbsp;105</a>). Terishning o‘ziga xosliklari: bob va paragraf sarlavhalari bosh harflar bilan terilgan va iqtiboslarga kirmaydi (<a href="#s1">№&nbsp;1</a>); $a_{n-1}$ indeksidagi qisqargan minus (<a href="#s5">№&nbsp;5</a>); satr ko‘chirilgan joyda takrorlangan belgilar — iqtiboslarda bir marta berilgan (<a href="#s32">№&nbsp;32</a>, <a href="#s39">№&nbsp;39</a>, <a href="#s60">№&nbsp;60</a>, <a href="#s76">№&nbsp;76</a>, <a href="#s91">№&nbsp;91</a>, <a href="#s105">№&nbsp;105</a>, <a href="#s107">№&nbsp;107</a>, <a href="#s114">№&nbsp;114</a>, <a href="#s117">№&nbsp;117</a>, <a href="#s118">№&nbsp;118</a>); 1.8-natija isbotidan keyin □ belgisi yo‘q (<a href="#s97">№&nbsp;97</a>); $k_m$ ko‘rsatkichdagi $m$ indeks deyarli asosiy kegl bilan bosilgan (<a href="#s100">№&nbsp;100</a>); 20 va 17 nuqtali qatorlar xuddi shuncha nuqta bilan berilgan (<a href="#s105">№&nbsp;105</a>, <a href="#s110">№&nbsp;110</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>1.1-teorema</strong>: darajasi musbat bo‘lgan polinom uchun $|z| \geqslant r$ bo‘lganda $|f(z)| \geqslant M$, bunda $r = \max\{1, 2nb, (2M/|a_n|)^{1/n}\}$, $b = \max_k |a_k|/|a_n|$ deb olish mumkin.</li>
+      <li><strong>Polinom moduli</strong> $|f|: z \mapsto |f(z)|$ — kompleks o‘zgaruvchining haqiqiy funksiyasi; u uzluksiz (1.2-, 1.3-teoremalar): $|z - a| \leqslant 1$ bo‘lganda $|f(z) - f(a)| \leqslant nb|z - a|$.</li>
+      <li><strong>1.4-, 1.5-teoremalar</strong>: $|z| \leqslant r$ doirada (Bolsano — Veyershtrass) va butun tekislikda (o‘sish tufayli) $|f|$ eng kichik qiymatiga erishadi.</li>
+      <li><strong>1.6 D’Alamber lemmasi</strong>: agar $f(a) \neq 0$ bo‘lsa, u holda $d^m = -c_0/c_m$ va kichik $\lambda &gt; 0$ ($\lambda &lt; \min\{1, B^{-1}\}$) uchun $|f(a + \lambda d)| &lt; |f(a)|$.</li>
+      <li><strong>1.7-teorema</strong>: kompleks sonlar maydoni algebraik yopiq — $\mathscr{C}[x]$ dan olingan, darajasi musbat bo‘lgan istalgan polinomning $\mathbf{C}$ da ildizi bor.</li>
+      <li><strong>1.8–1.10-natijalar</strong>: $\mathscr{C}[x]$ da faqat chiziqli polinomlar keltirilmaydi; $f = c(x - \alpha_1)^{k_1}\cdots(x - \alpha_m)^{k_m}$ (kanonik yoyilma, $k_s$ — karralilik ko‘rsatkichlari); karralilikni hisobga olganda ildizlar roppa-rosa $n$ ta.</li>
+      <li><strong>Viyet formulalari</strong> (1.11-teorema, 1.12-natija): $c_k/c_0 = (-1)^k\sigma_k(\alpha_1, \ldots, \alpha_n)$.</li>
+      <li>Mashqlarning javoblari: 1 (a) $(z + i)(z + 1 - i)$; (b) $(z - 1)(z + 1)(z - \varepsilon)(z - \bar\varepsilon)$, $\varepsilon = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$; 2 — $\mathbf{R}$ ustida $(z + 1)^2(z^2 + z + 1)$ va $\mathbf{C}$ ustida $(z + 1)^2(z - \varepsilon)(z - \bar\varepsilon)$; 3 — $\prod_{k=0}^{n-1}(z - \varepsilon_k)$, $\varepsilon_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}$; 4 — $\lambda = -3$; 5 — $\lambda = \pm 6$; 6 — $(-1)^nf(-1) = 1 - a_{n-1} + a_{n-2} - \ldots + (-1)^na_0$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi maydon algebraik yopiq?", "options": ["$\\mathbf{Q}$", "$\\mathbf{R}$", "$\\mathbf{C}$", "$\\mathbf{Z}_5$"], "answer": 2, "explain": "1.7-teorema. $x^2 - 2$ ning $\\mathbf{Q}$ da, $x^2 + 1$ ning $\\mathbf{R}$ da, $x^5 - x + 1$ ning $\\mathbf{Z}_5$ da ildizlari yo‘q."},
+      {"q": "$f = z^2 + 1$ va $M = 10$ uchun 1.1-teoremaning isboti $r = \\max\\{1, 2nb, (2M/|a_n|)^{1/n}\\}$ ni beradi. U nechaga teng?", "options": ["$4$", "$\\sqrt{20} \\approx 4{,}47$", "$\\sqrt{11} \\approx 3{,}32$", "$10$"], "answer": 1, "explain": "$n = 2$, $b = 1$, $2nb = 4$, $(20)^{1/2} \\approx 4{,}47$ — maksimum $\\sqrt{20}$. Yaraydigan eng kichik radius $\\sqrt{11}$ undan kichik: kitobdagi baho qo‘pol, lekin to‘g‘ri."},
+      {"q": "Nega $|e^{z}|$ ning $\\mathbf{C}$ da eng kichik qiymati yo‘q, istalgan polinomning modulida esa u bor?", "options": ["$e^{z}$ uzilishga ega", "$|e^{z}|$ barcha yo‘nalishlarda o‘smaydi: $z = -t$, $t \\to +\\infty$ bo‘lganda modul $0$ ga intiladi", "$e^{z}$ ning ildizlari bor", "$e^{z}$ ushbu $\\mathbf{C}$ to‘plamda aniqlanmagan"], "answer": 1, "explain": "1.5-teorema modulning cheksizlikda o‘sishiga tayanadi (1.1-teorema); $e^{z}$ da bunday o‘sish yo‘q va $0$ quyi chegaraga erishilmaydi."},
+      {"q": "1.4-teoremaning isboti analizning qaysi teoremasidan foydalanadi?", "options": ["Bolsano — Veyershtrass", "oraliq qiymat haqidagi", "Roll", "Lagranj"], "answer": 0, "explain": "Doira nuqtalarining minimallashtiruvchi ketma-ketligidan yaqinlashuvchi qism ketma-ketlik tanlab olinadi."},
+      {"q": "$a = 0$ nuqtada $f = x^2 + 1$ uchun D’Alamber lemmasi: qaysi $d$ yo‘nalish $|f|$ ni kamaytiradi?", "options": ["$d = 1$", "$d = -1$", "$d = i$", "bunday yo‘nalish yo‘q"], "answer": 2, "explain": "$c_0 = 1$, $c_1 = 0$, $c_2 = 1$, $m = 2$, $d^2 = -1$, $d = i$: $f(\\lambda i) = 1 - \\lambda^2 &lt; 1$. Haqiqiy o‘q bo‘ylab modul faqat o‘sadi."},
+      {"q": "$(z - 1)^2(z^2 + 1)$ ning karralilikni hisobga olganda nechta ildizi bor?", "options": ["$2$", "$3$", "$4$", "$1$"], "answer": 2, "explain": "Daraja $4$ (1.10-natija): $1, 1, i, -i$."},
+      {"q": "$2z^3 - z^2 - 7z - 3$ polinom ildizlarining yig‘indisi nechaga teng?", "options": ["$1$", "$\\frac{1}{2}$", "$-\\frac{1}{2}$", "$7$"], "answer": 1, "explain": "1.12-natija: $-c_1/c_0 = -(-1)/2 = \\frac{1}{2}$. Ildizlar $-\\frac{1}{2}$ va $\\frac{1 \\pm \\sqrt{13}}{2}$."},
+      {"q": "$\\mathscr{C}[x]$ da qaysi polinomlar keltirilmaydi?", "options": ["darajasi $2$ dan yuqori bo‘lmagan barcha polinomlar", "faqat darajasi $1$ bo‘lganlar", "diskriminanti manfiy bo‘lganlar", "hech qaysi"], "answer": 1, "explain": "1.8-natija: darajasi $1$ dan katta polinomlar keltiriladi; birinchi darajali polinomlar keltirilmaydi."},
+      {"q": "$z^2 - 3z + 2$ ning ildizlari uchun $(\\alpha_1 + 1)(\\alpha_2 + 1)$ nechaga teng?", "options": ["$2$", "$6$", "$-6$", "$0$"], "answer": 1, "explain": "6-mashq: $(-1)^2f(-1) = 1 + 3 + 2 = 6$; ildizlari $1$, $2$: $2 \\cdot 3 = 6$."},
+      {"q": "Kitobdagi 1.7-teorema isbotining (1) formulasida qanday xatoga yo‘l qo‘yilgan?", "options": ["$|z| \\geqslant r$ o‘rniga $|z| \\leqslant r$", "$m$ o‘rniga $M$", "kvantor tushib qolgan", "xato yo‘q"], "answer": 0, "explain": "1.1-teoremaga ko‘ra $|f(z)| \\geqslant M$ doiradan tashqarida, ya’ni $|z| \\geqslant r$ bo‘lganda bajariladi."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
