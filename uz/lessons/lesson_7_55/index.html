@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.55">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.55 Yevklid algoritmi va chekli zanjir kasrlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n birinchi bobining 3-§ i «Yevklid algoritmi va chekli zanjir kasrlar» jumlama-jumla: Yevklid algoritmi va ekub, chekli zanjir kasrlar, munosib kasrlar hamda ularning suratlari va maxrajlari, rekurrent formulalar, P_{k−1}Q_k − Q_{k−1}P_k = (−1)^k tenglik va barcha oltita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_55/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$64\,994$ va $12\,606$ sonlarning eng katta umumiy bo‘luvchisini ularni tub ko‘paytuvchilarga ajratmasdan qanday topish mumkin? Yevklid (miloddan avvalgi 300-yillar) shuni payqagan: $(a, b)$ juftning umumiy bo‘luvchilari $(b, r)$ juftnikining o‘zi, bu yerda $r$ — $a$ ni $b$ ga bo‘lishdagi qoldiq. Sonlar tez kichrayadi va bir necha bo‘lishdan keyin qoldiq nolga aylanadi; oxirgi noldan farqli qoldiq — $\text{ekub}$ ning o‘zi. Bu — <span class="term">Yevklid algoritmi</span> (Euclidean algorithm), hozirgacha qo‘llanib kelinayotgan eng qadimiy algoritmlardan biri. U yo‘l-yo‘lakay beradigan to‘liqsiz bo‘linmalar «qavat-qavat» yozilsa, <span class="term">zanjir kasr</span> (continued fraction) $\frac{a}{b} = a_0 + \cfrac{1}{a_1 + \cfrac{1}{a_2 + \ldots}}$ hosil bo‘ladi, uning uzib olingan boshlang‘ich qismlari — <span class="term">munosib kasrlar</span> (convergents) $P_k/Q_k$ — esa sonning maxraji kichik kasrlar bilan eng yaxshi yaqinlashishlaridir: $\pi \approx \frac{22}{7} \approx \frac{355}{113}$.</p>
+  <p>Shu bobning 2-§ iga tayanamiz: eng katta umumiy bo‘luvchi $\text{EKUB}$ (ishora aniqligida) va musbat $\text{ekub}$, EKUB ning chiziqli ifodasi, o‘zaro tub sonlar — <a data-lesson="7.54"></a>. To‘rtinchi bobdan: qoldiqli bo‘lish $a = bq + r$, $0 \leqslant r &lt; b$ (4.4-teorema) va bo‘linish — <a data-lesson="7.21"></a>; natural sonlar va induksiya — <a data-lesson="7.18"></a>, $\mathbf{N}$ dagi tartib (natural sonlarning bo‘sh bo‘lmagan to‘plamida eng kichigi bor) — <a data-lesson="7.20"></a>; ratsional sonlar $a/b$ kasrlar sifatida — <a data-lesson="7.22"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>har bir standart kutubxonadagi $\gcd$</strong>: Python dagi <code>math.gcd</code>, C++ dagi <code>std::gcd</code>, <code>numpy.gcd</code> — bu Yevklid algoritmi (yoki uning ikkilik varianti); <code>fractions.Fraction</code> da kasrlarni qisqartirish shu orqali bajariladi;</li>
+    <li><strong>kriptografiya</strong>: RSA da teskari element $e^{-1} \bmod \varphi(n)$ kengaytirilgan Yevklid algoritmi bilan — mohiyatan munosib kasrlar va shu paragrafdagi $P_{k-1}Q_k - Q_{k-1}P_k = (-1)^k$ tenglik orqali — topiladi;</li>
+    <li><strong>ratsional yaqinlashishlar</strong>: <code>Fraction(x).limit_denominator(N)</code> maxraji $\leqslant N$ bo‘lgan eng yaqin kasrni zanjir kasrning munosib kasrlari bo‘yicha izlaydi; tishli g‘ildiraklarning uzatish sonlari, taymerlar chastotalari, ekran tomonlarining nisbati, svyortkalarning tayl o‘lchamlari va qadamlari (stride) shunday tanlanadi;</li>
+    <li><strong>taqvimlar va musiqa</strong>: yil $\approx 365{,}2422$ sutka $= |365;\ 4, 7, 1, 3, \ldots|$, kabisa yillarining «4 yilda bir marta» va «33 yilda 8 marta» qoidalari shundan; $\log_2\frac{3}{2} = |0;\ 1, 1, 2, 2, 3, \ldots|$ esa $\frac{7}{12}$ ni beradi — shuning uchun oktavada 12 ta yarim ton bor.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n birinchi bobi «Butun sonlar halqasida bo‘linish nazariyasi»ning 3-§ i «Yevklid algoritmi va chekli zanjir kasrlar» bo‘yicha boradi, 379–385-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va bosma nuqsonlari bosilganidek qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm Yevklid algoritmini to‘g‘ri to‘rtburchakni kvadratlarga kesish sifatida hamda songa navbat bilan goh pastdan, goh yuqoridan yaqinlashadigan munosib kasrlarni ko‘rsatadi. Oxirida — barcha oltita mashqning yechimlari, har biri hisoblash bilan tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\text{EKUB}(a, b)$ — istalgan eng katta umumiy bo‘luvchi (ular ikkita, $d$ va $-d$), $\text{ekub}(a, b)$ — musbat eng katta umumiy bo‘luvchi (2-§, 372-bet; dasturlashda bu — $\gcd(a, b)$). $b \mid a$ — «$b$ soni $a$ ni bo‘ladi». Yevklid algoritmida Kulikov to‘liqsiz bo‘linmalarni $a_0, a_1, \ldots, a_n$ bilan ($q_1, q_2, \ldots$ bilan emas), qoldiqlarni $r_1, r_2, \ldots$ bilan belgilaydi. Chekli zanjir kasr $|a_0;\ a_1, \ldots, a_n|$ ko‘rinishida yoziladi — zamonaviy adabiyotda $[a_0;\ a_1, \ldots, a_n]$. $A_k$ — $k$-munosib kasr, $P_k$ va $Q_k$ — uning surati va maxraji. Kulikovda natural sonlar noldan boshlanadi. $\leqslant$, $\geqslant$ belgilar — $\le$, $\ge$ ning o‘zi. (1), (2) formulalarning raqamlari har bir kichik paragrafda o‘zicha: «(1)» «Yevklid algoritmi»da — qoldiqli bo‘lish, «Chekli zanjir kasrlar» va «Munosib kasrlar»da esa — zanjir kasr.</p>
+  </div>
+</section>
+
+<section id="euclid">
+  <h2>Yevklid algoritmi</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. YEVKLID ALGORITMI VA CHEKLI ZANJIR KASRLAR</p>
+    <p class="reader-h">Yevklid algoritmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379">Ikki butun sonning eng katta umumiy bo‘luvchisini topishning eng sodda usulini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Paragrafga kirish. 2-§ da (<a data-lesson="7.54"></a>) eng katta umumiy bo‘luvchi ikki usulda topilgan edi: kanonik yoyilmalar orqali (2.3-tasdiq: $d = \prod p^{\min(\alpha_p, \beta_p)}$) va ideallar orqali (2.4-teorema: $(a, b) = (d)$). Birinchisi sonlarni tub ko‘paytuvchilarga ajratishni talab qiladi — katta sonlar uchun bu juda qiyin; ikkinchisi mavjudlikni isbotlaydi, ammo $d$ ni qanday hisoblashni aytmaydi. Yevklid algoritmi faqat qoldiqli bo‘lishdan foydalanadi va shuning uchun «eng sodda».</p>
+        <p>U qanchalik tezroq? Yuzlab raqamli sonlar uchun ko‘paytuvchilarga ajratish — RSA ning bardoshliligi tayanadigan masala, Yevklid algoritmi esa kichik sonning har bir o‘nli raqamiga ko‘pi bilan $\approx 5$ ta bo‘lish bajaradi (Lame teoremasi). Shuning uchun <code>math.gcd</code> ming xonali sonlar bilan ham bir zumda ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Aytaylik, $a$ va $b$ — ikkita butun son,</em> $b \neq 0$ <em>va</em> $$\text{(1)}\quad a = bq + r \qquad (0 \leqslant r &lt; |b|).$$</summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti. Mayda detallarigacha:</p>
+        <ul>
+          <li>$a$, $b$ — istalgan butun sonlar, jumladan manfiylari ham; faqat $b \neq 0$ kerak, aks holda $b$ ga bo‘lib bo‘lmaydi;</li>
+          <li>(1) — $a$ ni $b$ ga qoldiqli bo‘lish: $q$ — to‘liqsiz bo‘linma, $r$ — qoldiq. $0 \leqslant r &lt; |b|$ shart $(q, r)$ juftni yagona qiladi. $b > 0$ uchun bu — <a data-lesson="7.21"></a> dagi 4.4-teorema; $b &lt; 0$ uchun $a$ ni $|b| = -b$ ga bo‘lamiz: $a = (-b)q' + r$, u holda $a = b\,(-q') + r$, qoldiq o‘sha $r$.</li>
+        </ul>
+        <p>Misollar: $1071 = 462 \cdot 2 + 147$; $-84 = 36 \cdot (-3) + 24$ (qoldiq nomanfiy, shuning uchun bo‘linma $-2$ emas, balki $-3$); $84 = (-36)(-2) + 12$.</p>
+        <div class="env warn" data-label="Dasturlash tillarida qoldiq">
+          <p>Python da <code>divmod(-84, 36) == (-3, 24)</code> — Kulikovdagidek, ammo <code>divmod(84, -36) == (-3, -24)</code>: u yerda qoldiqning ishorasi bo‘luvchining ishorasi bilan bir xil. C, Java, JavaScript da <code>-84 % 36 == -12</code> — ishora bo‘linuvchinikidek. Yevklid algoritmi uchun bu muhim emas (qoldiqlar modul bo‘yicha baribir kamayadi), lekin kodni ko‘chirayotganda $0 \leqslant r &lt; |b|$ shartli (1) formulani esda tutish kerak.</p>
+        </div>
+        <p>(1) formula — bo‘lim raqamisiz: Kulikov har bir kichik paragrafda formulalarni qaytadan raqamlaydi va keyinroq «(1)» zanjir kasrni bildiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3.1-tasdiq"><em>U holda</em> $\text{ekub}(a,\ b) = \text{ekub}(b,\ r)$.</summary>
+      <div class="sent-body">
+        <p>Butun algoritm tayanadigan bosh tasdiq: $(a, b)$ juftni $(b, r)$ juft bilan almashtirish eng katta umumiy bo‘luvchini o‘zgartirmaydi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$\text{ekub}$ — musbat eng katta umumiy bo‘luvchi (2-§, 372-bet). U sonlardan kamida bittasi nol bo‘lmasa aniqlangan; bu yerda $b \neq 0$, shuning uchun ikkala qism ham ma’noga ega;</li>
+          <li>$(b, r)$ juft $(a, b)$ juftdan «kichikroq»: $|r| = r &lt; |b|$. Qadamni takrorlab, ikkinchi sonni u nolga aylanguncha kichraytirib boramiz;</li>
+          <li>$r = 0$ ga ruxsat bor: u holda o‘ngda $\text{ekub}(b, 0) = |b|$ — nolning bo‘luvchisi istalgan sondir.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $1071 = 462 \cdot 2 + 147$, shuning uchun $\text{ekub}(1071, 462) = \text{ekub}(462, 147)$; so‘ngra $462 = 147 \cdot 3 + 21$, $147 = 21 \cdot 7 + 0$ va $\text{ekub} = \text{ekub}(21, 0) = 21$. Tekshirish: $1071 = 3^2 \cdot 7 \cdot 17$, $462 = 2 \cdot 3 \cdot 7 \cdot 11$, umumiy qismi $3 \cdot 7 = 21$.</li>
+          <li><strong>Hayotdan.</strong> $1071 \times 462$ sm li polga bir xil kvadrat plitkalarni kesmasdan yotqizmoqchimiz. Plitkaning tomoni ikkala tomonni ham bo‘lishi kerak, eng yirik plitka esa — $\text{ekub} = 21$ sm. 3.1-tasdiq shuni aytadi: poldan $462 \times 462$ kvadratlarni qirqib olish mumkin (ulardan $2$ ta sig‘adi) va masala qolgan $462 \times 147$ qismga keltiriladi — javob o‘sha. Quyidagi 1-rasm aynan shuni ko‘rsatadi.</li>
+          <li><strong>Dasturlashdan.</strong> <code>gcd(a, b) = a if b == 0 else gcd(b, a % b)</code> rekursiyasi — 3.1-tasdiq va $r = 0$ holning aynan yozuvi. $1920 \times 1080$ ekran tomonlarining nisbati: $1920 = 1080 + 840$, $1080 = 840 + 240$, $840 = 240 \cdot 3 + 120$, $240 = 120 \cdot 2$, $\text{ekub} = 120$ va $1920 : 1080 = 16 : 9$. Mashinaviy o‘qitishda tasvirning ikkala o‘lchamini ham bo‘ladigan umumiy qadam (stride) yoki tayl o‘lchami shunday tanlanadi.</li>
+        </ol>
+        <p>Noto‘g‘ri «kuchaytirish»ga kontrmisol: $\text{ekub}(a, b) = \text{ekub}(b, r)$ tenglik $q$ butun bo‘lgan <em>istalgan</em> $a = bq + r$ ifodalash uchun to‘g‘ri, hatto $r$ qoldiq bo‘lmasa ham: $1071 = 462 \cdot 1 + 609$ va $\text{ekub}(462, 609) = 21$. Lekin unda $609 > 462$ — juft kichraymadi va algoritm oldinga siljimagan bo‘lardi. $0 \leqslant r &lt; |b|$ shart tenglik uchun emas, balki jarayon tugashi uchun kerak. Bo‘linmani esa qoldiq o‘rniga qo‘yish <em>mumkin emas</em>: $\text{ekub}(1071, 462) = 21 \neq \text{ekub}(462, 2) = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3.1-tasdiqning isboti"><span class="sp">Isbot.</span> (1) dan $a$ va $b$ sonlarning istalgan umumiy bo‘luvchisi $r = a - bq$ sonning bo‘luvchisi ekani hamda $b$ va $r$ sonlarning istalgan umumiy bo‘luvchisi $a$ sonning bo‘luvchisi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bitta jumlada ikkita kirish munosabati. Ikkalasi ham bo‘linishning bitta xossasiga tayanadi: agar $c \mid x$ va $c \mid y$ bo‘lsa, istalgan butun $k$, $l$ uchun $c \mid kx + ly$ (<a data-lesson="7.21"></a>).</p>
+        <ul>
+          <li>$c \mid a$ va $c \mid b$ bo‘lsin: $a = cs$, $b = ct$. U holda $r = a - bq = c(s - tq)$, ya’ni $c \mid r$.</li>
+          <li>$c \mid b$ va $c \mid r$ bo‘lsin: $b = ct$, $r = cu$. U holda $a = bq + r = c(tq + u)$, ya’ni $c \mid a$.</li>
+        </ul>
+        <p>Bu yerda faqat $q$ ning butunligi muhim; $0 \leqslant r &lt; |b|$ shartdan foydalanilmaydi. Misol: $1071$ va $462$ sonlarning bo‘luvchisi bo‘lgan $7$ soni $147 = 1071 - 2 \cdot 462$ ni ham bo‘ladi; $462$ va $147$ sonlarning bo‘luvchisi bo‘lgan $21$ soni $1071 = 2 \cdot 462 + 147$ ni ham bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3.1-tasdiqning isboti">Shuning uchun $a$ va $b$ sonlarning barcha umumiy bo‘luvchilari to‘plami $b$ va $r$ sonlarning barcha umumiy bo‘luvchilari to‘plami bilan ustma-ust tushadi.</summary>
+      <div class="sent-body">
+        <p>Oldingi jumladan: $a$ va $b$ ning umumiy bo‘luvchisi $b$ ni (ravshan) va $r$ ni bo‘ladi — demak, u $b$ va $r$ ning umumiy bo‘luvchisi; aksincha, $b$ va $r$ ning umumiy bo‘luvchisi $b$ va $a$ ni bo‘ladi. To‘plamlarning ikki tomonlama kirishi tenglikni beradi (<a data-lesson="7.7"></a>).</p>
+        <p>Misol: $1071$ va $462$ ning umumiy bo‘luvchilari — $\pm 1, \pm 3, \pm 7, \pm 21$; $462$ va $147$ ning umumiy bo‘luvchilari — o‘sha sakkizta son. Bu $\text{ekub}$ lar tengligidan kuchliroq: faqat eng kattasi emas, <em>barcha</em> umumiy bo‘luvchilar ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3.1-tasdiqning isboti">Bundan $a$ va $b$ sonlarning musbat umumiy bo‘luvchisi $b$ va $r$ sonlarning musbat umumiy bo‘luvchisi bilan ustma-ust tushishi, ya’ni $\text{ekub}(a,\ b) = \text{ekub}(b,\ r)$ ekani kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Eng katta umumiy bo‘luvchi faqat umumiy bo‘luvchilar to‘plami orqali aniqlanadi (2-§: istalgan umumiy bo‘luvchiga bo‘linadigan umumiy bo‘luvchi). To‘plamlar bir xil — demak, ularning eng katta umumiy bo‘luvchilari ham bir xil, ikkita EKUB ($d$ va $-d$) orasidagi musbati ham bitta va o‘sha.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Musbat umumiy bo‘luvchi» — bitta son emas: $1071$ va $462$ da ular to‘rtta ($1, 3, 7, 21$). Musbat <em>eng katta</em> umumiy bo‘luvchi, ya’ni $\text{ekub}$ nazarda tutilgan; xulosa ham shunday yozilgan: «ya’ni $\text{ekub}(a, b) = \text{ekub}(b, r)$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379">Agar $b \mid a$, bunda $b \geqslant 1$, bo‘lsa, u holda ravshanki, $\text{ekub}(a,\ b) = b$.</summary>
+      <div class="sent-body">
+        <p>Nega ravshan: $b$ — umumiy bo‘luvchi ($b \mid a$ shartga ko‘ra, $b \mid b$) va istalgan $c$ umumiy bo‘luvchi $b$ ni bo‘ladi. Demak, $b$ — eng katta umumiy bo‘luvchi va u musbat. Bu — algoritmning «tubi»: 3.1-tasdiqning $r = 0$ holi.</p>
+        <p>Misol: $\text{ekub}(147, 21) = 21$, chunki $147 = 21 \cdot 7$. $b \geqslant 1$ shart ishora uchun kerak: $\text{ekub}(147, -21) = 21 = |b|$, $-21$ emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="Ta’rif (Yevklid algoritmi)">Ikki butun sonning ekub ini topish uchun <em>Yevklid algoritmi</em> deb ataladigan «<em>ketma-ket bo‘lish</em>» usuli qo‘llanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Yevklid algoritmi</strong> — ketma-ket qoldiqli bo‘lish: $a$ ni $b$ ga, so‘ng $b$ ni $r_1$ qoldiqqa, so‘ng $r_1$ ni $r_2$ ga bo‘lamiz va hokazo, qoldiq nolga aylanguncha. Mayda detallarigacha:</p>
+        <ul>
+          <li>«ketma-ket» — har bir qadam oldingi qadamning bo‘luvchisi va qoldig‘ini oladi: $(a, b) \to (b, r_1) \to (r_1, r_2) \to \ldots$;</li>
+          <li>«bo‘lish» — aniq bo‘lish emas, balki qoldiqli bo‘lish (1);</li>
+          <li>natija — $\text{ekub}$, oxirgi noldan farqli qoldiq (bu quyida isbotlanadi, <a href="#s15">№&nbsp;15</a>–<a href="#s16">16</a>).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $\text{ekub}(549, 387)$ (1a-mashq): $549 = 387 \cdot 1 + 162$, $387 = 162 \cdot 2 + 63$, $162 = 63 \cdot 2 + 36$, $63 = 36 \cdot 1 + 27$, $36 = 27 \cdot 1 + 9$, $27 = 9 \cdot 3$. Javob $9$.</li>
+          <li><strong>Hayotdan:</strong> $36$ va $27$ tishli ikkita tishli g‘ildirak. Birinchisi necha marta aylangandan keyin belgilar yana birga turadi? Birinchi g‘ildirakning $27/\text{ekub}(36, 27) = 27/9 = 3$ aylanishidan keyin (ikkinchisining $= 4$ aylanishi); $\text{ekub}$ ikki bo‘lishda topiladi: $36 = 27 + 9$, $27 = 9 \cdot 3$.</li>
+          <li><strong>Dasturlashdan:</strong> <code>while b: a, b = b, a % b</code> sikli; undan keyin <code>abs(a)</code> — $\text{ekub}$. Ikki karra xeshlashda probalash qadami jadval o‘lchami bilan o‘zaro tub qilib tanlanadi — <code>gcd(step, size) == 1</code> tekshiruvi shu sikl bilan bajariladi.</li>
+        </ol>
+        <p>Kontrmisol: «ayirish» usuli $\text{ekub}(a, b) = \text{ekub}(a - b, b)$ — bu ham to‘g‘ri (bu (1) ning $q = 1$ holi), lekin «ketma-ket bo‘lish» emas: $(10^6, 1)$ juft uchun u bitta bo‘lish o‘rniga million marta ayirish bajaradi. «Qoldiqsiz bo‘lish» esa — masalan, $\text{ekub}(a, b) = \text{ekub}(a/b, b)$ — umuman noto‘g‘ri: $\text{ekub}(12, 6) = 6$, ammo $\text{ekub}(2, 6) = 2$.</p>
+        <div class="env history" data-label="Tarixdan">
+          <p>Algoritm Yevklid «Negizlar»ining VII kitobida (1–2-tasdiqlar) «navbatma-navbat ayirish» (ἀνθυφαίρεσις) sifatida tavsiflangan — kattaroq sondan kichigi mumkin bo‘lguncha ayiriladi; qoldiqli bo‘lish — ketma-ket ko‘p ayirishlarning ixcham yozuvi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379–380">Bu usulning mohiyati shundaki, yuqorida isbotlangan tasdiqqa ko‘ra $a$ va $b$ sonlarning ekub ini topish masalasi $b$ va $r$ sonlarning ekub ini topishdan iborat soddaroq masalaga keltiriladi, bu yerda $0 \leqslant r &lt; |b|$.</summary>
+      <div class="sent-body">
+        <p>«Soddaroq» — chunki ikkinchi son modul bo‘yicha kichraydi: $r &lt; |b|$. Bu — «kichikroq masalaga keltirish» (rekursiya) usuli: $(a, b)$ masala ikkinchi argumenti kichikroq bo‘lgan teng kuchli $(b, r)$ masala bilan almashtiriladi. «Yuqorida isbotlangan tasdiq» — 3.1-tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Agar $r = 0$ bo‘lsa, u holda $\text{ekub}(a,\ b) = b$.</summary>
+      <div class="sent-body">
+        <p>$r = 0$ da (1) dan $a = bq$, ya’ni $b \mid a$ kelib chiqadi va <a href="#s7">№&nbsp;7</a> dagi mulohaza ishlaydi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>3.1-tasdiqda $b$ manfiy bo‘lishi mumkin, $\text{ekub}$ esa musbat, shuning uchun to‘g‘risi — $\text{ekub}(a, b) = |b|$. Misol: $a = 84$, $b = -42$: $84 = (-42)(-2) + 0$, lekin $\text{ekub}(84, -42) = 42 = |b|$. <a href="#s7">№&nbsp;7</a> da $b \geqslant 1$ shart bor edi, bu yerda u yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Agar $r \neq 0$ bo‘lsa, $b$ va $r$ dan boshlab mulohazalarni takrorlaymiz.</summary>
+      <div class="sent-body">
+        <p>Mulohazalarni takrorlash — 3.1-tasdiqni $(b, r)$ juftga qo‘llash demakdir: $r \neq 0$, shuning uchun $r$ ga bo‘lish mumkin: $b = rq' + r'$, $0 \leqslant r' &lt; r$ va $\text{ekub}(b, r) = \text{ekub}(r, r')$. Shu qadamdan boshlab barcha sonlar nomanfiy: $r > 0$, $r' \geqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Natijada quyidagi tengliklar zanjirini hosil qilamiz: $$\text{(2)}\quad\begin{array}{ll} a = ba_0 + r_1, &amp; 0 &lt; r_1 &lt; |b|,\\ b = r_1a_1 + r_2 &amp; 0 &lt; r_2 &lt; r_1,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot &amp; \\ r_{n-2} = r_{n-1}a_{n-1} + r_n, &amp; 0 &lt; r_n &lt; r_{n-1},\\ r_{n-1} = r_na_n + r_{n+1}. &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Bu — butun algoritm jadval ko‘rinishida. Mayda detallarigacha:</p>
+        <ul>
+          <li>$a_0, a_1, \ldots, a_n$ — to‘liqsiz bo‘linmalar (Kulikovda ular $a$ harfi bilan belgilanadi — keyinroq ular zanjir kasrning elementlariga aylanadi); $r_1, r_2, \ldots$ — qoldiqlar;</li>
+          <li>har bir satr — oldingi bo‘luvchini oldingi qoldiqqa bo‘lish: $k$-satrda bo‘linuvchi $r_{k-2}$, bo‘luvchi $r_{k-1}$ ($r_{-1} = a$, $r_0 = b$ deb olinganda);</li>
+          <li>o‘ngda — qoldiqlarga qo‘yilgan shartlar. Bo‘lishni davom ettirayotgan ekanmiz, qoldiqlar qat’iy musbat: satrlar faqat oldingi qoldiq nol bo‘lmasa yoziladi. Oxirgi qoldiq $r_{n+1}$ ga shart qo‘yilmagan — quyida uning nol ekani ma’lum bo‘ladi.</li>
+        </ul>
+        <p>Misol ($a = 1071$, $b = 462$): $1071 = 462 \cdot 2 + 147$, $462 = 147 \cdot 3 + 21$, $147 = 21 \cdot 7 + 0$. Bu yerda $a_0 = 2$, $a_1 = 3$, $a_2 = 7$, $r_1 = 147$, $r_2 = 21$, $r_3 = 0$, ya’ni $n = 2$.</p>
+        <div class="env warn" data-label="Chekka hol">
+          <p>(2) zanjir $r_1 \neq 0$ ni nazarda tutadi ($0 &lt; r_1$ shart). Agar $b \mid a$ bo‘lsa, $r_1 = 0$, satrlar umuman yo‘q va javobni <a href="#s10">№&nbsp;10</a> bergan: $\text{ekub}(a, b) = |b|$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi satrda $b = r_1a_1 + r_2$ dan keyin vergul tushib qolgan (qolgan satrlarda u bor). Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$r_{n-2}$, $r_{n-1}$, $a_{n-1}$ indekslarida minuslar xira, nuqtaga o‘xshab bosilgan; oxiridan ikkinchi satrning o‘ng qismidagi $r_{n-1}$ da minus umuman bosilmagan («$r_{n\ 1}$» ko‘rinadi). Iqtibosda — to‘g‘ri $n-2$, $n-1$ indekslar.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Nuqtalardan iborat satr — kitobdagidek yigirmata nuqta; (2) raqami chapda, shu satr balandligida turibdi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Biz kamayuvchi natural sonlar ketma-ketligini hosil qildik: $$r_1 &gt; r_2 &gt; \ldots &gt; r_n &gt; \ldots \geqslant 0,$$ u cheksiz bo‘la olmaydi.</summary>
+      <div class="sent-body">
+        <p>Nega cheksiz bo‘la olmaydi: natural sonlarning qat’iy kamayuvchi ketma-ketligi (Kulikovda $0 \in \mathbf{N}$) hadlari to‘plami bo‘sh emas va eng kichik elementga ega (<a data-lesson="7.20"></a>); undan keyin hech qanday had bo‘lishi mumkin emas. Soddaroq: $r_1 &lt; |b|$ va har bir keyingi qoldiq kamida $1$ ga kichik, shuning uchun hadlar soni ko‘pi bilan $|b|$.</p>
+        <p>Bu — yuqoridan baho, aslida qadamlar ancha kam: qoldiq ikki qadamda ikki baravardan ko‘proq kamayadi ($r_{k+2} &lt; r_k/2$), shuning uchun bo‘lishlar soni ko‘pi bilan $2\log_2|b| + 1$. Eng «sekin» juftlar — qo‘shni Fibonachchi sonlari: $(89, 55)$ uchun oxirgisidan boshqa barcha bo‘linmalar $1$ ga teng, bo‘lishlar soni esa $9$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Shuning uchun nolga teng qoldiq mavjud; $r_{n+1} = 0$, $r_n \neq 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Jarayon faqat nol qoldiqda to‘xtaydi (noldan farqli bo‘lsa, bo‘lishni davom ettirish mumkin), cheksiz esa bo‘la olmaydi — demak, nol qoldiq albatta paydo bo‘ladi. $n$ raqami shunday tanlanganki, $r_{n+1}$ — birinchi nol qoldiq, $r_n$ esa — oxirgi noldan farqli qoldiq. (2) ning oxirgi satri $r_{n-1} = r_na_n$ ga aylanadi: $r_n$ soni $r_{n-1}$ ni bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">3.1-tasdiq asosida (2) tengliklardan $\text{ekub}\ (a,\ b) = \text{ekub}\ (b,\ r_1) = \text{ekub}\ (r_1,\ r_2) = \ldots = \text{ekub}\ (r_{n-1}, r_n) = \text{ekub}(r_n,\ 0) = r_n$, ya’ni $r_n = \text{ekub}(a,\ b)$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>3.1-tasdiq (2) ning har bir satriga qo‘llanadi: $r_{k-2} = r_{k-1}a_{k-1} + r_k$ satr $\text{ekub}(r_{k-2}, r_{k-1}) = \text{ekub}(r_{k-1}, r_k)$ ni beradi. Oxirgi satr $r_{n-1} = r_na_n + 0$ esa $\text{ekub}(r_{n-1}, r_n) = \text{ekub}(r_n, 0) = r_n$ ni beradi (<a href="#s7">№&nbsp;7</a>: $r_n \geqslant 1$ soni $r_{n-1}$ ni bo‘ladi).</p>
+        <p>Misol: $\text{ekub}(1071, 462) = \text{ekub}(462, 147) = \text{ekub}(147, 21) = \text{ekub}(21, 0) = 21$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Tengliklar zanjiri «$\text{ekub}\ (r_{n-1},r_n) =$» dan keyin yangi satrga ko‘chirilgan va $=$ belgisi keyingi satr boshida takrorlangan (ko‘chirish qoidasi); iqtibosda u bir marta berilgan. Birinchi satrda «ekub» bilan qavs orasida bo‘sh joy borligi, ikkinchisida yo‘qligi — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Shunday qilib, biz quyidagi xulosaga kelamiz: agar $b \neq 0$ bo‘lgan $a$, $b$ butun sonlarga Yevklid algoritmi qo‘llansa, bu algoritmdagi oxirgi noldan farqli qoldiq ekub $(a,\ b)$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning xulosasi — amalda qo‘llanadigan qoida. U $\text{ekub}$ mavjudligining ideallarga bog‘liq bo‘lmagan isbotini ham beradi: $r_n$ son oshkor qurilgan.</p>
+        <p>Uchta misol hisoblash bilan tekshirilgan (ular — 1-mashqning o‘zi):</p>
+        <div class="eq nonum plain">$$\begin{array}{l} 589 = 343 \cdot 1 + 246,\quad 343 = 246 \cdot 1 + 97,\quad 246 = 97 \cdot 2 + 52,\\ 97 = 52 \cdot 1 + 45,\quad 52 = 45 \cdot 1 + 7,\quad 45 = 7 \cdot 6 + 3,\\ 7 = 3 \cdot 2 + 1,\quad 3 = 1 \cdot 3; \end{array}$$</div>
+        <p>oxirgi noldan farqli qoldiq $1$, demak, $589$ va $343$ o‘zaro tub (ikkalasi ham murakkab bo‘lsa-da: $589 = 19 \cdot 31$, $343 = 7^3$).</p>
+        <div class="env warn" data-label="Chekka hol">
+          <p>Agar birinchi qadamdayoq $r_1 = 0$ bo‘lsa ($b \mid a$), noldan farqli qoldiqlar yo‘q; u holda «oxirgi noldan farqli qoldiq» rolini $b$ bo‘luvchi, aniqrog‘i $|b|$ o‘ynaydi (<a href="#s10">№&nbsp;10</a>). <code>while b: a, b = b, a % b</code> kodida javob <code>abs(a)</code> bo‘ladi — bu $a, b, r_1, r_2, \ldots$ ketma-ketlikning oxirgi noldan farqli hadining o‘zi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="euclid-squares" data-config='{"fig": 1, "a": 1071, "b": 462}'>
+      <p class="figcaption">1-rasm. $a \times b$ to‘g‘ri to‘rtburchak kvadratlarga kesiladi: har qadamda qolgan to‘g‘ri to‘rtburchakdan (punktir bilan o‘ralgan) tomoni uning qisqa tomoniga teng $a_k$ ta kvadrat kesib olinadi — bu (2) zanjirning bitta satri, $r_{k-2} = r_{k-1}a_{k-1} + r_k$. Turli qadamlarning kvadratlari navbat bilan ko‘k va to‘q sariq rangga bo‘yalgan, tomoni qadamning birinchi kvadratida yozilgan (agar u yetarlicha katta bo‘lsa). «Qadam» tugmasi bitta bo‘lishni bajaradi, «Qaytadan» boshlang‘ich to‘g‘ri to‘rtburchakni qaytaradi; sonlar jufti almashtirgichda tanlanadi. Qoldiqsiz joylashadigan oxirgi kvadratning tomoni $\text{ekub}(a, b)$ ga teng. Tablo: oxirgi tenglik, topilgan $a_0, a_1, \ldots$ bo‘linmalar va $\text{ekub}$.</p>
+    </div>
+  </div>
+</section>
+<section id="finite-cf">
+  <h2>Chekli zanjir kasrlar</h2>
+  <div class="reader">
+    <p class="reader-h">Chekli zanjir kasrlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">Istalgan ratsional sonni $a/b$ ko‘rinishida ifodalash mumkin, bu yerda $a$ va $b$ — butun sonlar va $b \geqslant 1$.</summary>
+      <div class="sent-body">
+        <p>Ratsional son — $m$ va $n \neq 0$ butun bo‘lgan $\frac{m}{n}$ kasr (<a data-lesson="7.22"></a>). Agar $n &lt; 0$ bo‘lsa, surat va maxrajni $-1$ ga ko‘paytiramiz: $\frac{5}{-3} = \frac{-5}{3}$. Shuning uchun maxrajni musbat, $b \geqslant 1$ deb hisoblash mumkin; kasr qisqarmas bo‘lishi shart emas.</p>
+        <p>$b \geqslant 1$ nima uchun kerak: shunda Yevklid algoritmidagi barcha qoldiqlar nomanfiy, birinchi bo‘linma $a_0$ esa — «butun qism» $\lfloor a/b \rfloor$ ($a/b$ dan oshmaydigan eng katta butun son): $-\frac{7}{3} = -3 + \frac{2}{3}$, $a_0 = -3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380">$a$ va $b$ ga Yevklid algoritmini qo‘llab, quyidagi tengliklar zanjirini hosil qilamiz: $$\begin{array}{l} a = ba_0 + r_1,\\ b = r_1a_1 + r_2,\\ r_1 = r_2a_2 + r_3,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ r_{n-3} = r_{n-2}a_{n-2} + r_{n-1},\\ r_{n-2} = r_{n-1}a_{n-1} + r_n,\\ r_{n-1} = r_na_n, \end{array}$$ bu yerda $b &gt; r_1 &gt; r_2 \ldots &gt; r_{n-1} &gt; r_n &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>O‘sha (2) zanjir, faqat endi oxiri ma’lum: oxirgi satr qoldiqsiz ($r_{n+1} = 0$), $|b| = b$ esa $b \geqslant 1$ bo‘lgani uchun. To‘liqsiz bo‘linmalar $a_1, \ldots, a_n$ musbat: $a_k = \lfloor r_{k-1}/r_k \rfloor \geqslant 1$, chunki $r_{k-1} > r_k$ ($k = 1$ da bo‘linuvchi $b > r_1$). Faqat $a_0$ nol yoki manfiy bo‘lishi mumkin.</p>
+        <p>Misol ($a = 126$, $b = 37$ — kitobning quyidagi misoli): $126 = 37 \cdot 3 + 15$, $37 = 15 \cdot 2 + 7$, $15 = 7 \cdot 2 + 1$, $7 = 1 \cdot 7$. Bu yerda $n = 3$, $a_0 = 3$, $a_1 = 2$, $a_2 = 2$, $a_3 = 7$ va $37 > 15 > 7 > 1 > 0$.</p>
+        <div class="env warn" data-label="Chekka hol">
+          <p>Zanjir $r_1 \neq 0$ ni, ya’ni $a/b$ butun son emasligini nazarda tutadi. Agar $b \mid a$ bo‘lsa, $a/b = a_0$ — bitta elementli «zanjir kasr» ($n = 0$).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$b > r_1 > r_2 \ldots > r_{n-1}$» tengsizlikda $r_2$ dan keyin $>$ belgisi tushib qolgan: $r_2 > \ldots > r_{n-1}$ bo‘lishi kerak. Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Uchinchi satrdagi $a_2$ ning indeksi chaplanib ketgan, $r_{n-3}$, $r_{n-2}$, $r_{n-1}$ dagi minuslar ba’zi joylarda xira bosilgan; ular bir qiymatli o‘qiladi. Nuqtalardan iborat satr — o‘n bitta nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="380–381">Bu tengliklar zanjirini quyidagi ko‘rinishda yozish mumkin: $$\begin{array}{l} \dfrac{a}{b} = a_0 + \dfrac{r_1}{b},\\[14pt] \dfrac{b}{r_1} = a_1 + \dfrac{r_2}{r_1},\\[14pt] \dfrac{r_1}{r_2} = a_2 + \dfrac{r_3}{r_2},\\[10pt] \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\[10pt] \dfrac{r_{n-2}}{r_{n-1}} = a_{n-1} + \dfrac{r_n}{r_{n-1}},\\[14pt] \dfrac{r_{n-1}}{r_n} = a_n. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Zanjirning har bir tengligi o‘z bo‘luvchisiga bo‘lingan: $a = ba_0 + r_1$ ni $b$ ga, $b = r_1a_1 + r_2$ ni $r_1$ ga bo‘lamiz va hokazo. Ma’nosi: $a_k$ — $r_{k-1}/r_k$ kasrning butun qismi, $r_{k+1}/r_k$ esa — uning kasr qismi, $[0; 1)$ dagi son.</p>
+        <p>Misol: $\frac{126}{37} = 3 + \frac{15}{37}$, $\frac{37}{15} = 2 + \frac{7}{15}$, $\frac{15}{7} = 2 + \frac{1}{7}$, $\frac{7}{1} = 7$.</p>
+        <p>Yevklid algoritmi kasrlar tiliga shunday ko‘chiriladi: «butun qismini ol, kasr qoldig‘ini ag‘dar, takrorla». Bu shaklda u istalgan haqiqiy songa qo‘llanadi (4- va 5-mashqlar): <code>a = floor(x); x = 1/(x - a)</code>.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Oxirgi satrda surat «$r_{n\ 1}$» ko‘rinishida bosilgan — indeksdagi minus chiqmagan; iqtibosda $r_{n-1}$. Nuqtalardan iborat satr — to‘qqizta nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="381">Bu tengliklardan foydalanib, $a/b$ ni $a_0$, $a_1$, $\ldots$, $a_n$ sonlar orqali ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Maqsad: $r_k$ qoldiqlar — yordamchi, ularni yo‘qotish mumkin va shunda $a/b$ faqat to‘liqsiz bo‘linmalar orqali ifodalanadi. Har bir tenglik $r_{k-1}/r_k$ kasrni $a_k$ va keyingi (ag‘darilgan) $r_k/r_{k+1}$ kasr orqali ifodalaydi — o‘rniga qo‘yishlar bir-birining «ichiga joylashadi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="381">Haqiqatan ham, birinchi tenglikni $$\frac{a}{b} = a_0 + \cfrac{1}{\cfrac{b}{r_1}};$$ ko‘rinishida yozamiz; bu yerda $b/r_1$ ni uning ikkinchi tenglikdagi ifodasi bilan almashtirib, $$\frac{a}{b} = a_0 + \cfrac{1}{a_1 + \cfrac{r_2}{r_1}} = a_0 + \cfrac{1}{a_1 + \cfrac{1}{\cfrac{r_1}{r_2}}}$$ ga ega bo‘lamiz va hokazo.</summary>
+      <div class="sent-body">
+        <p>Takrorlanadigan ikki usul:</p>
+        <ol>
+          <li><strong>ag‘darish:</strong> $\frac{r_1}{b} = \cfrac{1}{b/r_1}$ (mumkin, chunki $r_1 \neq 0$);</li>
+          <li><strong>o‘rniga qo‘yish:</strong> $\frac{b}{r_1}$ ikkinchi tenglikdagi $a_1 + \frac{r_2}{r_1}$ bilan almashtiriladi, so‘ng $\frac{r_2}{r_1}$ ag‘darilib, $\cfrac{1}{r_1/r_2}$ ga aylanadi va navbatdagi safar uchinchi tenglik qo‘yiladi.</li>
+        </ol>
+        <p>Misol: $\frac{126}{37} = 3 + \cfrac{1}{37/15} = 3 + \cfrac{1}{2 + \frac{7}{15}} = 3 + \cfrac{1}{2 + \cfrac{1}{15/7}}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="381">Natijada quyidagini hosil qilamiz: $$\frac{a}{b} = a_0 + \cfrac{1}{a_1 + \cfrac{1}{\begin{array}{l} a_2 + \\ \quad\ddots \\ \qquad + \dfrac{1}{a_n}. \end{array}}}.$$</summary>
+      <div class="sent-body">
+        <p>$n$ marta o‘rniga qo‘yishdan keyin oxirgi tenglik $\frac{r_{n-1}}{r_n} = a_n$ jarayonni uzadi: qoldiqlar qolmadi. Ko‘p qavatli kasr yuqoridan pastga o‘qiladi: $a_0$ plyus bir bo‘lingan $a_1$ plyus bir bo‘lingan $a_2$ plyus … plyus $\frac{1}{a_n}$. $\ddots$ ko‘p nuqta tushirib qoldirilgan $a_3, \ldots, a_{n-1}$ «qavatlar» o‘rnida turibdi.</p>
+        <p>Qat’iy qilib bu $n$ (bo‘lishlar soni) bo‘yicha induksiya bilan isbotlanadi: agar $(b, r_1)$ juft uchun $\frac{b}{r_1} = a_1 + \cfrac{1}{a_2 + \ldots}$ allaqachon isbotlangan bo‘lsa (uning Yevklid algoritmi — birinchi satrsiz o‘sha zanjir), $\frac{a}{b} = a_0 + \cfrac{1}{b/r_1}$ tenglik $(a, b)$ uchun kerakli natijani beradi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formula oxiridagi nuqta ikki marta turibdi — kasrning bosh chizig‘i balandligida va pastki «qavat»dagi $\frac{1}{a_n}$ dan keyin; iqtibosda — kitobdagidek. Quyidagi ta’rifda ham xuddi shunday ikkita vergul turibdi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="381" data-role="Ta’rif (zanjir kasr)">Bu tenglikning o‘ng tomonida turgan ifoda chekli <em>zanjir kasr</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Terminning birinchi, «ishchi» kiritilishi: Yevklid algoritmidan hosil bo‘lgan $a_0 + \cfrac{1}{a_1 + \ldots}$ ifoda. «Chekli» — chunki qavatlar soni chekli ($n + 1$ ta element $a_0, \ldots, a_n$); irratsional sonlarning zanjir kasrlari cheksiz (4-, 5-mashqlar). Kursivda faqat «zanjir kasr» ajratilgan. Aniq ta’rif — keyingi jumlada. Misollar va kontrmisollar ham o‘sha yerda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="381–382" data-role="Ta’rif (chekli zanjir kasr)">TA’RIF. <em>Chekli zanjir kasr</em> deb $$\text{(1)}\quad a_0 + \cfrac{1}{a_1 + \cfrac{1}{\begin{array}{l} a_2 + \\ \quad\ddots \\ \qquad + \dfrac{1}{a_n}, \end{array}}},$$ ko‘rinishidagi ifodaga aytiladi, bu yerda $a_0$ — butun son, $a_1$, $\ldots$, $a_n$ — musbat butun sonlar va $a_n &gt; 1$.</summary>
+      <div class="sent-body">
+        <p>Endi zanjir kasr o‘z-o‘zicha, Yevklid algoritmisiz ta’riflangan: kerakli shartlarni qanoatlantiradigan istalgan sonlar majmuasi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>(1) ko‘rinishidagi ifoda</strong> — $n + 1$ ta $a_0, a_1, \ldots, a_n$ «element»li ($n \geqslant 0$) formal yozuv; uning qiymati — qavatlarni pastdan yuqoriga hisoblaganda chiqadigan ratsional son: avval $a_{n-1} + \frac{1}{a_n}$, so‘ng $a_{n-2} + \frac{1}{\ldots}$ va shu tarzda $a_0$ gacha;</li>
+          <li><strong>$a_0$ — butun</strong> — manfiy yoki nol bo‘lishi mumkin: bu sonning butun qismi;</li>
+          <li><strong>$a_1, \ldots, a_n$ — musbat butun sonlar</strong>: shunda har bir $a_k + \frac{1}{\ldots}$ «dum» $1$ dan katta ($k \geqslant 1$ da) va birorta maxraj ham nolga aylanmaydi;</li>
+          <li><strong>$a_n &gt; 1$</strong> — yagonalik uchun kerak: $\frac{1}{a_n} = \cfrac{1}{(a_n - 1) + \frac{1}{1}}$, shuning uchun bu shartsiz $|3;\ 2, 2, 7| = |3;\ 2, 2, 6, 1|$ — bitta sonning ikkita yozuvi bo‘lib qolardi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $1 + \cfrac{1}{2 + \cfrac{1}{3 + \cfrac{1}{4}}} = |1;\ 2, 3, 4| = \frac{43}{30}$ (pastdan yuqoriga: $3 + \frac{1}{4} = \frac{13}{4}$, $2 + \frac{4}{13} = \frac{30}{13}$, $1 + \frac{13}{30} = \frac{43}{30}$). Manfiy $a_0$ bilan: $-\frac{7}{3} = -3 + \cfrac{1}{1 + \cfrac{1}{2}} = |-3;\ 1, 2|$.</li>
+          <li><strong>Hayotdan:</strong> o‘rtacha quyosh yili $\approx 365{,}2422 = |365;\ 4, 7, 1, 3, 4, 1, 1, 1, 2|$ sutka. Kasrni uzib, taqvimlarni hosil qilamiz: $365 + \frac{1}{4}$ — Yulian taqvimi (kabisa yili 4 yilda bir marta), $365 + \frac{8}{33}$ — 33 yilda 8 ta kabisa yili (Eron taqvimi), $365 + \frac{31}{128}$ — yanada aniqroq.</li>
+          <li><strong>Dasturlash va ML dan:</strong> zanjir kasr — ratsional sonning ixcham «kodi»: $\frac{43}{30} \leftrightarrow [1, 2, 3, 4]$. <code>Fraction(x).limit_denominator(N)</code> funksiyasi $x$ ning zanjir kasrini quradi va uni uzadi; suzuvchi nuqtali $0{,}1$ son aniq $\frac{1}{10}$ kasrga, o‘qitish natijasida topilgan koeffitsiyentlar (masalan, $1{,}7778 \approx \frac{16}{9}$ nisbat) esa «chiroyli» ratsional sonlarga shunday aylantiriladi.</li>
+        </ol>
+        <p>Kontrmisollar (ta’rif ma’nosida chekli zanjir kasr emas):</p>
+        <ul>
+          <li>$2 + \cfrac{1}{0 + \cfrac{1}{3}}$ — $a_1 = 0$ element musbat emas ($5$ qiymat $|5|$ ko‘rinishida yoziladi);</li>
+          <li>$|3;\ 2, 2, 6, 1|$ — $a_n &gt; 1$ buzilgan;</li>
+          <li>$1 + \cfrac{1}{\sqrt{2}}$ va $1 + \cfrac{1}{1{,}5}$ — elementlar butun emas;</li>
+          <li>$\sqrt{2} = 1 + \cfrac{1}{2 + \cfrac{1}{2 + \ldots}} = |1;\ 2, 2, 2, \ldots|$ — cheksiz zanjir kasr, chekli emas.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$a_n &gt; 1$ shart faqat $n \geqslant 1$ da yaraydi. $n = 0$ da (1) kasr — bitta $a_0$ sonning o‘zi, $a_0 &gt; 1$ talabi esa $1, 0, -1, -2, \ldots$ butun sonlarni istisno qilgan bo‘lardi, vaholanki ular ratsional va Yevklid algoritmi ular uchun $a/b = a_0$ ni beradi. To‘g‘risi: «$n \geqslant 1$ da $a_n &gt; 1$».</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(1) formuladan keyingi vergul ikki marta turibdi — kasr bosh chizig‘ining oxirida va $\frac{1}{a_n}$ dan keyin; iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">(1) zanjir kasr odatda qisqacha quyidagi ko‘rinishda yoziladi: $$|a_0;\ a_1,\ a_2,\ \ldots,\ a_n|.$$</summary>
+      <div class="sent-body">
+        <p>Qisqa yozuv: nuqtali vergul $a_0$ butun qismni ajratadi, undan keyin vergullar bilan qolgan elementlar keladi. Misol: $|1;\ 2, 3, 4| = \frac{43}{30}$, $|-3;\ 1, 2| = -\frac{7}{3}$, $|0;\ 1, 1, 2, 1, 1, 6, 2| = \frac{99}{170}$ (2b-mashq).</p>
+        <p>Zamonaviy adabiyotda kvadrat qavslar yoziladi: $[a_0;\ a_1, \ldots, a_n]$. Kodda bu oddiygina <code>[a0, a1, ..., an]</code> ro‘yxat. Bu yerdagi vertikal chiziqlar sonning moduli emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">Yuqorida keltirilgan mulohazalar istalgan ratsional sonni chekli zanjir kasr ko‘rinishida ifodalash mumkinligini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Xulosa: $\frac{a}{b}$ uchun ($b \geqslant 1$) Yevklid algoritmi ta’rifni qanoatlantiradigan elementlarni beradi: $a_0$ butun, $a_1, \ldots, a_n \geqslant 1$ (<a href="#s18">№&nbsp;18</a>) va $a_n = r_{n-1}/r_n > 1$, chunki $r_{n-1} > r_n$ ($n \geqslant 1$ da). Ifodaning o‘zi — <a href="#s22">№&nbsp;22</a> dagi tenglik.</p>
+        <p>Aksincha, istalgan chekli zanjir kasrning qiymati ratsional: qavatlar pastdan yuqoriga butun sonlarni qo‘shish va bo‘lish orqali hisoblanadi. Demak, chekli zanjir kasrlar aynan ratsional sonlarni tavsiflaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382" data-role="Misol"><span class="sp">Misol.</span> $\frac{126}{37}$ sonni zanjir kasrga yoyamiz.</summary>
+      <div class="sent-body">
+        <p>«Zanjir kasrga yoyish» — $a_0, \ldots, a_n$ elementlarni topish, ya’ni $a = 126$, $b = 37$ uchun Yevklid algoritmini bajarish. Kasr qisqarmas ($\text{ekub}(126, 37) = 1$), lekin bu shart emas: $\frac{252}{74}$ ning zanjir kasri ham xuddi shu, chunki $a$ va $b$ bitta songa ko‘paytirilganda bo‘linmalar o‘zgarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382" data-role="Misol">Yevklid algoritmi yordamida quyidagini topamiz: $$\frac{126}{37} = 3 + \frac{15}{37} = 3 + \cfrac{1}{\cfrac{37}{15}} = 3 + \cfrac{1}{2 + \cfrac{1}{\cfrac{15}{7}}} = 3 + \cfrac{1}{2 + \cfrac{1}{2 + \cfrac{1}{7}}},$$ yoki $$\frac{126}{37} = |3;\ 2,\ 2,\ 7|.$$</summary>
+      <div class="sent-body">
+        <p>Bo‘lishlar: $126 = 37 \cdot 3 + 15$, $37 = 15 \cdot 2 + 7$, $15 = 7 \cdot 2 + 1$, $7 = 1 \cdot 7$. $3, 2, 2, 7$ bo‘linmalar — kasrning elementlari; ta’rif talab qilganidek, $a_3 = 7 > 1$.</p>
+        <p>Pastdan yuqoriga tekshirish: $2 + \frac{1}{7} = \frac{15}{7}$; $2 + \frac{7}{15} = \frac{37}{15}$; $3 + \frac{15}{37} = \frac{126}{37}$ ✓. Python da:</p>
+        <pre><code class="language-python">def cf(a, b):            # b &gt;= 1
+    out = []
+    while b:
+        q, r = divmod(a, b)
+        out.append(q)
+        a, b = b, r
+    return out
+cf(126, 37)              # [3, 2, 2, 7]</code></pre>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">Har qanday ratsional sonning chekli zanjir kasr ko‘rinishidagi ifodasi yagona ekanini ko‘rsatish mumkin.</summary>
+      <div class="sent-body">
+        <p>Kitob isbotni o‘quvchiga qoldiradi. Mavjudlik allaqachon bor (<a href="#s26">№&nbsp;26</a>); yagonalik elementlar qiymat bo‘yicha bir qiymatli tiklanishidan kelib chiqadi.</p>
+        <details class="deeper">
+          <summary>Yagonalikning isboti</summary>
+          <div class="deeper-body">
+            <p>$x = |a_0;\ a_1, \ldots, a_n|$ va $n \geqslant 1$ bo‘lsin. $y = |a_1;\ a_2, \ldots, a_n|$ dum $1$ dan katta: $n = 1$ da bu — $a_1 = a_n > 1$; $n \geqslant 2$ da bu — $a_1 + \frac{1}{(\ldots)} > a_1 \geqslant 1$. Shuning uchun $0 &lt; \frac{1}{y} &lt; 1$ va $a_0 = \lfloor x \rfloor$ — $x$ ning butun qismi, $x$ esa butun emas. $n = 0$ da $x = a_0$ soni butun.</p>
+            <p>Shunday qilib, $x$ qiymat bo‘yicha uning butunligi (u holda $n = 0$) va $a_0 = \lfloor x \rfloor$ bir qiymatli aniqlanadi; so‘ng $y = \frac{1}{x - a_0}$ bir qiymatli aniqlangan va o‘sha shartlarni qanoatlantiradigan $|a_1;\ \ldots, a_n|$ zanjir kasr bo‘ladi. $n$ bo‘yicha (uzunlik bo‘yicha) induksiya barcha elementlarning yagonaligini beradi.</p>
+            <p>$a_n > 1$ shartsiz yagonalik yo‘qolgan bo‘lardi: $|3;\ 2, 2, 7| = |3;\ 2, 2, 6, 1|$.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="convergents">
+  <h2>Munosib kasrlar</h2>
+  <div class="reader">
+    <p class="reader-h">Munosib kasrlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">Aytaylik, $$\text{(1)}\quad a_0 + \cfrac{1}{\begin{array}{l} a_1 + \\ \quad\ddots \end{array}} = |a_0;\ a_1,\ \ldots,\ a_n|$$ chekli zanjir kasr bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning umumiy sharti: bundan keyin elementlari $a_0, a_1, \ldots, a_n$ bo‘lgan bitta (1) zanjir kasr tayinlangan va barcha ta’rif hamda teoremalar — shu kasr haqida. Chapdagi ko‘p qavatli yozuv ikki qavat va $\ddots$ ko‘p nuqtagacha qisqartirilgan: to‘liq shaklini ta’rifda qarang (<a href="#s24">№&nbsp;24</a>).</p>
+        <p>Kichik paragraf bo‘ylab o‘tadigan misollar — kitobdagi $|2;\ 5, 7, 3| = \frac{248}{113}$ kasr (<a href="#s49">№&nbsp;49</a> dagi misol) va bizning $|1;\ 2, 3, 4| = \frac{43}{30}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382" data-role="Ta’rif (k-munosib kasr)">$$\text{(2)}\quad A_k = |a_0;\ a_1,\ \ldots,\ a_k|,$$ zanjir kasr, bu yerda $k \in \{0, 1, \ldots, n\}$, (1) kasrning <em>$k$-munosib kasri</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>$k$-munosib kasr</strong> — (1) zanjir kasrning $a_k$ elementgacha (uning o‘zi ham kiradi) bo‘lgan boshi, qolgan elementlar tashlab yuborilgan. Mayda detallarigacha:</p>
+        <ul>
+          <li>$A_k$ — «kesilgan» zanjir kasrning o‘zi ham, uning qiymati (ratsional son) ham;</li>
+          <li>$k$ indeks $0, 1, \ldots, n$ qiymatlarni qabul qiladi: munosib kasrlar $n + 1$ ta, oxirgisi — (1) kasrning o‘zi: $A_n = |a_0;\ a_1, \ldots, a_n|$;</li>
+          <li>«munosib» (inglizcha convergent — «yaqinlashuvchi») — chunki $A_0, A_1, \ldots$ (1) ning qiymatiga navbat bilan turli tomondan tobora yaqinlashib boradi (2-rasm).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $|1;\ 2, 3, 4| = \frac{43}{30} \approx 1{,}4333$ uchun: $A_0 = 1$, $A_1 = 1 + \frac{1}{2} = \frac{3}{2} = 1{,}5$, $A_2 = 1 + \cfrac{1}{2 + \frac{1}{3}} = \frac{10}{7} \approx 1{,}4286$, $A_3 = \frac{43}{30}$. Qiymatlar: kichik, katta, kichik, teng.</li>
+          <li><strong>Hayotdan:</strong> yil uchun $|365;\ 4, 7, 1, 3, \ldots|$ ning munosib kasrlari — $365$, $365\frac{1}{4}$, $365\frac{7}{29}$, $365\frac{8}{33}$, $365\frac{31}{128}$: har bir keyingi taqvim aniqroq. Musiqa: $\log_2\frac{3}{2} \approx 0{,}58496 = |0;\ 1, 1, 2, 2, 3, \ldots|$, munosib kasrlari $0, 1, \frac{1}{2}, \frac{3}{5}, \frac{7}{12}, \frac{24}{41}, \frac{31}{53}$; $\frac{7}{12}$ kasr 12 yarim tondan 7 tasi kvintani deyarli aniq berishini anglatadi — 12 pog‘onali musiqa tizimi shundan.</li>
+          <li><strong>Dasturlashdan:</strong> <code>Fraction(math.pi)</code> uchun <code>limit_denominator(1000)</code> chaqiruvi <code>Fraction(355, 113)</code> ni qaytaradi — bu $\pi$ sonining $A_3$ munosib kasri (4-mashq). Koeffitsiyentlarni kvantlashda (filtrlar, uzatish sonlari, tasvirlarni ratsional qadam bilan masshtablash) munosib kasrlar kichik maxrajli eng yaxshi yaqinlashishlarni beradi.</li>
+        </ol>
+        <p>Kontrmisol: $\frac{14}{10} = 1{,}4$ — $\frac{43}{30}$ ga yaxshi yaqinlashish, lekin munosib kasr emas: munosib kasrlar bor-yo‘g‘i to‘rtta ($1, \frac{3}{2}, \frac{10}{7}, \frac{43}{30}$). «Yo‘lning o‘rtasi» $|1;\ 2, 3|$ — munosib kasr, $|1;\ 2, 4|$ esa (element almashtirilgan) — yo‘q.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$A_k$ zanjir kasr» <a href="#s24">№&nbsp;24</a> dagi ta’rifni har doim ham qanoatlantirmaydi: uning oxirgi $a_k$ elementi $1$ ga teng bo‘lishi mumkin ($|2;\ 1, 3|$ da $A_1 = |2;\ 1|$ munosib kasr), $k = 0$ da esa $|a_0;|$ yozuvda nuqtali verguldan keyin hech narsa yo‘q. Shuning uchun keyingi jumla $A_0$ ni alohida ta’riflaydi, $A_k$ ni esa $a_0 + \cfrac{1}{a_1 + \ldots + \frac{1}{a_k}}$ ifodaning qiymati deb tushunish to‘g‘ri bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382" data-role="Ta’rif (nolinchi munosib kasr)">Ta’rifga ko‘ra, (1) kasrning <em>nolinchi munosib kasri</em> deb $A_0 = a_0$ songa aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Nolinchi munosib kasr</strong> — shunchaki $a_0$ butun qism: $k = 0$ da «qavatlar» yo‘q. Alohida ta’rif kerak, chunki (2) yozuv $k = 0$ da — $|a_0;|$ — (1) ko‘rinishiga ega emas.</p>
+        <p>Misollar: $\frac{126}{37}$ da — $A_0 = 3$; $\frac{99}{170}$ da — $A_0 = 0$; $-\frac{7}{3}$ da — $A_0 = -3$ ($-2$ emas: $a_0$ — «pastga» olingan butun qism). Hayotdan: $\pi$ haqida «taxminan 3» deyish — nolinchi munosib kasr. Kodda: <code>math.floor(x)</code>.</p>
+        <p>Kontrmisol: $-\frac{7}{3} \approx -2$ yaxlitlash (eng yaqin butun songacha yoki <code>int(-7/3)</code> kabi kasr qismini tashlab) — nolinchi munosib kasr emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">Shuni qayd etamizki, $(k+1)$-munosib kasr $A_{k+1}$ ni $k$-munosib kasr $A_k$ dan $a_k$ elementni $a_k + \frac{1}{a_{k+1}}$ bilan almashtirish natijasida hosil qilish mumkin.</summary>
+      <div class="sent-body">
+        <p>3.2-teorema isbotining kaliti. $A_k$ ning eng pastki «qavati» — $\frac{1}{a_k}$; agar $a_k$ o‘rniga $a_k + \frac{1}{a_{k+1}}$ qo‘yilsa, yana bitta qavat paydo bo‘ladi va $A_{k+1}$ hosil bo‘ladi.</p>
+        <p>Misol: $A_1 = |1;\ 2| = 1 + \frac{1}{2}$; $2$ ni $2 + \frac{1}{3}$ bilan almashtiramiz: $1 + \cfrac{1}{2 + \frac{1}{3}} = \frac{10}{7} = A_2$.</p>
+        <div class="env warn" data-label="Nozik joy">
+          <p>Almashtirishdan keyin $a_k + \frac{1}{a_{k+1}}$ element endi butun son emas. Demak, keyinchalik oxirgi elementi butun bo‘lmagan «zanjir kasrlar»ni qarashga va formulalar ular uchun ham to‘g‘ri qolishini tekshirishga to‘g‘ri keladi. Kitob buni indamay bajaradi (qarang: <a href="#s42">№&nbsp;42</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="382">$P_k$ va $Q_k$ sonlarni ($k \in \{0, 1, \ldots, n\}$) quyidagi formulalar yordamida induktiv aniqlaymiz: $$\text{(3)}\quad\begin{array}{ll} P_0 = a_0, &amp; Q_0 = 1,\\ P_1 = a_0a_1 + 1, &amp; Q_1 = a_1,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot &amp; \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ P_k = P_{k-1}a_k + P_{k-2}, &amp; Q_k = Q_{k-1}a_k + Q_{k-2}\\ &amp; \qquad (k \in \{2, 3, \ldots, n\}). \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Rekurrent (induktiv) formulalar: dastlabki ikkita qiymat oshkor berilgan, har bir keyingisi — xuddi Fibonachchi sonlaridagidek — oldingi ikkitasi orqali. Mayda detallarigacha:</p>
+        <ul>
+          <li>$P_k$ va $Q_k$ bitta qoida bo‘yicha quriladi: «oldingisini $a_k$ ga ko‘paytir va undan oldingisini qo‘sh»; faqat boshlang‘ich qiymatlar farq qiladi;</li>
+          <li>$Q_k \geqslant 1$ va ular o‘sadi: $Q_0 = 1$, $Q_1 = a_1 \geqslant 1$, $k \geqslant 2$ da $Q_k = Q_{k-1}a_k + Q_{k-2} > Q_{k-1}$ — $Q_k$ ga har doim bo‘lish mumkin;</li>
+          <li>«minus birinchi» ustun $P_{-1} = 1$, $Q_{-1} = 0$ ni qo‘shib olish qulay: shunda $P_1 = P_0a_1 + P_{-1} = a_0a_1 + 1$, $Q_1 = Q_0a_1 + Q_{-1} = a_1$ ham umumiy formulaga bo‘ysunadi (<a href="#s48">№&nbsp;48</a> dagi sxema shunday tuzilgan).</li>
+        </ul>
+        <p>$|1;\ 2, 3, 4|$ uchun misol: $P_0 = 1$, $Q_0 = 1$; $P_1 = 1 \cdot 2 + 1 = 3$, $Q_1 = 2$; $P_2 = 3 \cdot 3 + 1 = 10$, $Q_2 = 2 \cdot 3 + 1 = 7$; $P_3 = 10 \cdot 4 + 3 = 43$, $Q_3 = 7 \cdot 4 + 2 = 30$. Bular — $1, \frac{3}{2}, \frac{10}{7}, \frac{43}{30}$ munosib kasrlarning suratlari va maxrajlari (quyidagi 3.2-teorema). Kodda — bitta sikl:</p>
+        <pre><code class="language-python">P, Pp, Q, Qp = a[0], 1, 1, 0      # P_0, P_{-1}, Q_0, Q_{-1}
+for ak in a[1:]:
+    P, Pp = P * ak + Pp, P
+    Q, Qp = Q * ak + Qp, Q</code></pre>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Nuqtalardan iborat satrlar — kitobdagidek $P$ formulalari ostida sakkizta nuqta va $Q$ formulalari ostida beshta nuqta; $(k \in \{2, 3, \ldots, n\})$ shart o‘ngda alohida satrga chiqarilgan; (3) raqami chapda turibdi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teorema">3.2-TEOREMA. <em>Ushbu zanjir kasrning</em> (1) <em>istalgan $A_k$ munosib kasri uchun quyidagi tenglik o‘rinli:</em> $$\text{(4)}\quad A_k = \frac{P_k}{Q_k} \qquad (k = 0, 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning bosh teoremasi: «ko‘p qavatli» $A_k$ kasrning qiymati $P_k/Q_k$ ga teng, bunda $P_k$, $Q_k$ oddiy rekurrent formulalar (3) bo‘yicha hisoblanadi — qavatlarni pastdan yuqoriga hisoblashsiz. Mayda detallarigacha:</p>
+        <ul>
+          <li>chap tomon — $|a_0;\ a_1, \ldots, a_k|$ zanjir kasrning qiymati (<a href="#s31">№&nbsp;31</a>–<a href="#s32">32</a> dagi ta’rif);</li>
+          <li>o‘ng tomon — (3) formulalar bilan aniqlangan sonlarning nisbati (<a href="#s34">№&nbsp;34</a>);</li>
+          <li>«istalgan» va $(k = 0, 1, \ldots, n)$ — $n + 1$ ta munosib kasrning har biri uchun; $k = n$ da (1) kasrning o‘z qiymatini olamiz: $|a_0;\ a_1, \ldots, a_n| = P_n/Q_n$.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $|1;\ 2, 3, 4|$: $P_3/Q_3 = 43/30$, qavatlarni pastdan yuqoriga hisoblash (<a href="#s24">№&nbsp;24</a>) ham xuddi shu $\frac{43}{30}$ ni bergan edi. $|3;\ 2, 2, 7|$ uchun: $P = 3, 7, 17, 126$, $Q = 1, 2, 5, 37$ va $A_3 = \frac{126}{37}$ — dastlabki kasr.</li>
+          <li><strong>Hayotdan:</strong> uzatish soni $\approx \pi$ bo‘lgan, har birida ko‘pi bilan $120$ ta tish bor ikkita tishli g‘ildirak kerak. $\pi$ ning elementlari: $3, 7, 15, 1, \ldots$; (3) bo‘yicha darhol $\frac{P_k}{Q_k} = \frac{3}{1}, \frac{22}{7}, \frac{333}{106}, \frac{355}{113}$ ni olamiz. $333$ va $355$ suratlar $120$ dan katta, shuning uchun munosib kasrlardan $\frac{22}{7}$ yaraydi — masalan, $110$ va $35$ tishli g‘ildiraklar ($\frac{110}{35} = \frac{22}{7}$). 3.2-teorema qavatlarni hisoblashdan xalos qiladi: har bir keyingi kasr — ikkita ko‘paytirish.</li>
+          <li><strong>Dasturlashdan:</strong> <a href="#s34">№&nbsp;34</a> dagi sikl zanjir kasrning qiymatini chapdan o‘ngga, birorta ham bo‘lish bajarmasdan, butun sonli arifmetikaning $n$ qadamida hisoblaydi — <code>limit_denominator</code> shunday ishlaydi, kriptotahlilda (RSA ga maxfiy ko‘rsatkichi kichik bo‘lgandagi Viner hujumi) $e/N$ ning munosib kasrlari shunday ko‘rib chiqiladi.</li>
+        </ol>
+        <p>«Tabiiy» xatoga kontrmisol: formulalarga boshlang‘ich qiymatlarni noto‘g‘ri qo‘yish, masalan, $P_1 = a_0a_1$ ($+1$ siz): $|1;\ 2|$ uchun bu $\frac{3}{2}$ o‘rniga $\frac{2}{2} = 1$ ni bergan bo‘lardi. Boshqa xato — $P_k/Q_k$ ni $\frac{P_{k-1} + P_{k-2}}{Q_{k-1} + Q_{k-2}} \cdot a_k$ deb hisoblash: $a_k$ ga faqat birinchi qo‘shiluvchi ko‘paytiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti"><span class="sp">Isbot.</span> (4) formula $k$ bo‘yicha induksiya bilan isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Reja: baza — kichik $k$ lar uchun tekshirish (kitob $k = 0, 1, 2$ ni tekshiradi), qadam — $k = m$ uchun to‘g‘riligidan $k = m + 1$ uchun to‘g‘riligini keltirib chiqarish. Matematik induksiya prinsipi — <a data-lesson="7.18"></a>. Bu yerda induksiya «ikki qadamli»: $P_{m+1}$ soni $P_m$ va $P_{m-1}$ orqali ifodalanadi, lekin qadam isbotida faqat $P_{m+1}$ uchun (3) formula va $A_m$ uchun farazdan foydalaniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">(3) formulalardan bevosita $$\begin{array}{l} A_0 = \dfrac{a_0}{1} = \dfrac{P_0}{Q_0},\\[8pt] A_1 = a_0 + \dfrac{1}{a_1} = \dfrac{a_0a_1 + 1}{a_1} = \dfrac{P_1}{Q_1}, \end{array}$$ tengliklar kelib chiqadi, ya’ni teorema tasdig‘i $k = 0$ va $k = 1$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi. $A_0 = a_0$ ta’rifga ko‘ra (<a href="#s32">№&nbsp;32</a>) va $P_0 = a_0$, $Q_0 = 1$. $A_1 = |a_0;\ a_1| = a_0 + \frac{1}{a_1}$; umumiy maxrajga keltirish $\frac{a_0a_1 + 1}{a_1}$ ni beradi — bu aynan (3) dagi $P_1/Q_1$.</p>
+        <p>Misol: $|1;\ 2|$: $1 + \frac{1}{2} = \frac{3}{2}$, $P_1 = 1 \cdot 2 + 1 = 3$, $Q_1 = 2$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(Ikkinchi satrdagi) $P_1$ ning indeksi ustida bo‘yoq dog‘i bor, indeks «$\dot 1$» ga o‘xshaydi; iqtibosda — $P_1$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «ya’ni» qisqartmasi «t, ye.» ko‘rinishida bosilgan: «t» dan keyin nuqta emas, vergul turibdi (shu betdagi vergullarnikidek dumchali); «t. ye.» bo‘lishi kerak. Tarjimada — «ya’ni».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">So‘ngra, $$A_2 = a_0 + \cfrac{1}{a_1 + \cfrac{1}{a_2}} = \frac{(a_0a_1 + 1)\,a_2 + a_0}{a_1a_2 + 1} = \frac{P_1a_2 + P_0}{Q_1a_2 + Q_0},$$ demak, teorema tasdig‘i $k = 2$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Hisoblab tekshirish: $a_1 + \frac{1}{a_2} = \frac{a_1a_2 + 1}{a_2}$, shuning uchun $A_2 = a_0 + \frac{a_2}{a_1a_2 + 1} = \frac{a_0a_1a_2 + a_0 + a_2}{a_1a_2 + 1}$. Surat $a_0a_1a_2 + a_2 + a_0 = (a_0a_1 + 1)\,a_2 + a_0 = P_1a_2 + P_0 = P_2$, maxraj $a_1a_2 + 1 = Q_1a_2 + Q_0 = Q_2$.</p>
+        <p>Misol: $|1;\ 2, 3|$: $\frac{(1 \cdot 2 + 1) \cdot 3 + 1}{2 \cdot 3 + 1} = \frac{10}{7}$ ✓. $k = 2$ hol induksiya uchun majburiy emas (<a href="#s39">№&nbsp;39</a>–<a href="#s43">43</a> dagi qadam $m = 1$ da ham ishlaydi), lekin u umumiy formula qanday paydo bo‘lishini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">Teorema tasdig‘i $m$-munosib kasr uchun to‘g‘ri, bu yerda $2 \leqslant m &lt; n$, ya’ni $$\text{(5)}\quad A_m = \frac{P_m}{Q_m},$$ deb faraz qilamiz va teorema tasdig‘i $(m + 1)$-munosib kasr uchun to‘g‘ri ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami: induksiya farazi (5) va maqsad — $A_{m+1} = P_{m+1}/Q_{m+1}$. $m &lt; n$ shart $(m+1)$-munosib kasr mavjud bo‘lishi uchun ($m + 1 \leqslant n$), $m \geqslant 2$ shart esa (3) da $P_m$ uchun $P_{m-2}$ qatnashgan umumiy formula ishlashi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">(3) formulalar asosida (5) tenglikni quyidagi ko‘rinishda yozish mumkin: $$\text{(6)}\quad A_m = \frac{P_{m-1}a_m + P_{m-2}}{Q_{m-1}a_m + Q_{m-2}}.$$</summary>
+      <div class="sent-body">
+        <p>(5) ga (3) dagi $P_m = P_{m-1}a_m + P_{m-2}$ va $Q_m = Q_{m-1}a_m + Q_{m-2}$ qo‘yilgan. Yozuvning ma’nosi: o‘ng tomonda $a_m$ element oshkor ajratilgan, $P_{m-1}, P_{m-2}, Q_{m-1}, Q_{m-2}$ esa faqat $a_0, \ldots, a_{m-1}$ ga bog‘liq — $a_m$ ga bog‘liq emas. Keyingi qadamda $a_m$ ni «almashtirib qo‘yish»ga aynan shu imkon beradi.</p>
+        <p>Misol ($|1;\ 2, 3|$, $m = 2$): $A_2 = \frac{3 \cdot 3 + 1}{2 \cdot 3 + 1} = \frac{10}{7}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">(6) tenglikning ikkala tomonida $a_m$ elementni $a_m + \frac{1}{a_{m+1}}$ bilan almashtiramiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s33">№&nbsp;33</a> dagi almashtirish. Chap tomonda u $A_m$ ni $A_{m+1}$ ga aylantiradi, o‘ng tomonda esa faqat oshkor yozilgan $a_m$ larni o‘zgartiradi (qolgan harflar $a_m$ ga bog‘liq emas, <a href="#s40">№&nbsp;40</a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$a_m + \frac{1}{a_{m+1}}$ formula $+$ belgisidan keyin yangi satrga ko‘chirilgan va bu belgi keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">Bu almashtirish $A_m$ ni $A_{m+1}$ ga o‘tkazadi va shuning uchun (6) dan quyidagini hosil qilamiz: $$A_{m+1} = \frac{P_{m-1}\left(a_m + \dfrac{1}{a_{m+1}}\right) + P_{m-2}}{Q_{m-1}\left(a_m + \dfrac{1}{a_{m+1}}\right) + Q_{m-2}} = \frac{(P_{m-1}a_m + P_{m-2})\,a_{m+1} + P_{m-1}}{(Q_{m-1}a_m + Q_{m-2})\,a_{m+1} + Q_{m-1}}.$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi tenglik — surat va maxrajni $a_{m+1}$ ga ko‘paytirish: $P_{m-1}\left(a_m + \frac{1}{a_{m+1}}\right) a_{m+1} = P_{m-1}a_ma_{m+1} + P_{m-1}$ va $P_{m-2}a_{m+1}$; guruhlasak, $(P_{m-1}a_m + P_{m-2})\,a_{m+1} + P_{m-1}$. Maxrajda ham xuddi shunday.</p>
+        <p>Misol ($|1;\ 2, 3, 4|$, $m = 2$): $A_2 = \frac{3a_2 + 1}{2a_2 + 1}$ da $a_2 = 3 + \frac{1}{4} = \frac{13}{4}$ ni qo‘yamiz: $\frac{3 \cdot \frac{13}{4} + 1}{2 \cdot \frac{13}{4} + 1} = \frac{43/4}{30/4} = \frac{43}{30} = A_3$ ✓.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>(5) induksiya farazi elementlari <em>butun</em> bo‘lgan munosib kasr haqida, lekin oxirgi elementi butun bo‘lmagan $a_m + \frac{1}{a_{m+1}}$ ifodaga qo‘llanadi. Mulohaza qat’iy bo‘lishi uchun tasdiqni kuchliroq shaklda isbotlash kerak: istalgan $a_0, a_1, \ldots, a_m$ sonlar uchun (haqiqiy, $a_1, \ldots, a_m > 0$) $a_0 + \cfrac{1}{a_1 + \ldots + \frac{1}{a_m}}$ ning qiymati $\frac{P_m}{Q_m}$ ga teng, bunda $P_m$, $Q_m$ — $a_0, \ldots, a_m$ ga nisbatan o‘sha (3) ko‘phadlar. Kitobdagi isbot so‘zma-so‘z aynan shu kuchli tasdiqni isbotlaydi: $a_m \to a_m + \frac{1}{a_{m+1}}$ almashtirish qonuniy, chunki (6) — $a_m$ ga nisbatan ayniyat.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Zanjir birinchi $=$ belgisidan keyin yangi satrga ko‘chirilgan va bu belgi keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="383" data-role="3.2-teoremaning isboti">Bundan (3) ga ko‘ra $$A_{m+1} = \frac{P_ma_{m+1} + P_{m-1}}{Q_ma_{m+1} + Q_{m-1}} = \frac{P_{m+1}}{Q_{m+1}}.$$</summary>
+      <div class="sent-body">
+        <p>(3) ga ikkita havola: avval teskari yo‘nalishda — $P_{m-1}a_m + P_{m-2} = P_m$, $Q_{m-1}a_m + Q_{m-2} = Q_m$ (qavslarni yig‘ishtirdik), so‘ng to‘g‘ri yo‘nalishda — $P_ma_{m+1} + P_{m-1} = P_{m+1}$, $Q_ma_{m+1} + Q_{m-1} = Q_{m+1}$ ($k = m + 1 \leqslant n$ dagi (3) formula).</p>
+        <p>Misol: $\frac{10 \cdot 4 + 3}{7 \cdot 4 + 2} = \frac{43}{30}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi suratda $a_{m+1}$ ning indeksi noaniq bosilgan (plyus nuqtaga o‘xshaydi); iqtibosda — $a_{m+1}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.2-teoremaning isboti">Shunday qilib, (4) formulaning $k = m$ uchun to‘g‘riligidan bu formulaning $k = m + 1$ uchun to‘g‘riligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadamining xulosasi (<a href="#s39">№&nbsp;39</a>–<a href="#s43">43</a>): (5) dan $A_{m+1} = P_{m+1}/Q_{m+1}$ keltirib chiqarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.2-teoremaning isboti">Shuning uchun (4) formula barcha $k \in \{0, 1, \ldots, n\}$ larda to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Induksiya prinsipi bo‘yicha xulosa: $k = 0, 1, 2$ baza (<a href="#s37">№&nbsp;37</a>–<a href="#s38">38</a>) va $2 \leqslant m &lt; n$ dagi $m \to m + 1$ qadam $0$ dan $n$ gacha bo‘lgan barcha $k$ larni qamrab oladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>3.2-teoremaning isboti shu yerda tugasa-da, kitobda bu jumladan keyin isbot oxiri belgisi □ yo‘q (3.3-teorema va 3.4-natijada u bor).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="Ta’rif (k-munosib kasrning surati, k-munosib kasrning maxraji)">(3) formulalar bilan aniqlanadigan $P_k$ va $Q_k$ sonlar mos ravishda <em>$k$-munosib kasrning surati va maxraji</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>$k$-munosib kasrning surati va maxraji</strong> — aynan (3) dagi $P_k$, $Q_k$ sonlar, $A_k$ ga teng kasrning istalgan surati va maxraji emas. Bu muhim: $\frac{3}{2} = \frac{6}{4}$, lekin $|1;\ 2|$ uchun $A_1$ ning surati $6$ emas, $3$. Quyidagi 3.4-natija $P_k/Q_k$ qisqarmas yozuv ekanini ko‘rsatadi, shuning uchun bu nomlar odatdagilariga mos keladi.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $|2;\ 5, 7, 3|$ da suratlar $2, 11, 79, 248$, maxrajlar $1, 5, 36, 113$ (<a href="#s49">№&nbsp;49</a> dagi misol).</li>
+          <li><strong>Hayotdan:</strong> yil uchun $|365;\ 4, 7, 1, \ldots|$ da $1, 4, 29, 33, 128$ maxrajlar — taqvim sikllarining yillardagi uzunligi, $365, 1461, 10\,592, 12\,053, 46\,751$ suratlar esa — sikldagi sutkalar soni.</li>
+          <li><strong>Dasturlashdan:</strong> kengaytirilgan Yevklid algoritmida $Q_k$ maxrajlar va $P_k$ suratlar (ishoralari bilan) — <code>s</code>, <code>t</code> o‘zgaruvchilarda saqlanadigan Bezu koeffitsiyentlarining o‘zi; RSA uchun oxirgi $Q_{n-1}$ yoki $P_{n-1}$ kerak (6-mashq).</li>
+        </ol>
+        <p>Kontrmisol: $|0;\ 2, 2|$ uchun qiymat $A_2 = \frac{2}{5}$, $P_2 = 2$, $Q_2 = 5$; $\frac{4}{10}$ kasr $A_2$ ga teng, lekin $4$ va $10$ — munosib kasrning surati va maxraji emas.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$k$-munosib kasrning surati va maxraji» termini butunlay, «va» bog‘lovchisi bilan birga, kursivda ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384">(3) formulalar munosib kasrlarning $P_k$ suratlari va $Q_k$ maxrajlarini ketma-ket hisoblashning qulay usulini beradi.</summary>
+      <div class="sent-body">
+        <p>Qulayligi: har bir keyingi son — bitta ko‘paytirish va bitta qo‘shish, buning uchun faqat oldingi ikkita qiymat kerak. Qavatlarni «pastdan yuqoriga» esa har bir munosib kasr uchun qaytadan hisoblashga to‘g‘ri kelardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384">Bunda hisoblashni quyidagi sxema bo‘yicha olib borish qulay: $$\begin{array}{|c|c|c|c|c|c|c|c|} \hline a_k &amp; &amp; a_0 &amp; a_1 &amp; a_2 &amp; a_3 &amp; \ldots &amp; a_n\\ \hline P_k &amp; 1 &amp; a_0 &amp; P_1 &amp; P_2 &amp; P_3 &amp; \ldots &amp; P_n\\ \hline Q_k &amp; 0 &amp; 1 &amp; Q_1 &amp; Q_2 &amp; Q_3 &amp; \ldots &amp; Q_n\\ \hline \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Sxema qanday to‘ldiriladi:</p>
+        <ul>
+          <li>yuqori satrda — $a_0, a_1, \ldots, a_n$ elementlar, ulardan oldin bo‘sh katak;</li>
+          <li>ikkinchi ustun ($1$ va $0$) — $P_{-1} = 1$, $Q_{-1} = 0$ (<a href="#s34">№&nbsp;34</a>); uchinchisi — $P_0 = a_0$, $Q_0 = 1$;</li>
+          <li>har bir keyingi katak: <em>ustidagi son</em> ($a_k$) $\times$ <em>chapdagi qo‘shnisi</em> $+$ <em>chapdan ikkinchisi</em>. Masalan, $P_1 = a_1 \cdot a_0 + 1$, $Q_1 = a_1 \cdot 1 + 0$.</li>
+        </ul>
+        <p>Sxema — <a href="#s34">№&nbsp;34</a> dagi siklning o‘zi, faqat qog‘ozga yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="Misol"><span class="sp">Misol.</span> $|2;\ 5,\ 7,\ 3|$ zanjir kasrning munosib kasrlarini topamiz: $$\begin{array}{|c|c|c|c|c|c|} \hline a_k &amp; &amp; 2 &amp; 5 &amp; 7 &amp; 3\\ \hline P_k &amp; 1 &amp; 2 &amp; 11 &amp; 79 &amp; 248\\ \hline Q_k &amp; 0 &amp; 1 &amp; 5 &amp; 36 &amp; 113\\ \hline \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Har bir katakni «ustidagisi $\times$ chapdagisi $+$ chapdan ikkinchisi» qoidasi bo‘yicha tekshirish:</p>
+        <ul>
+          <li>$P$: $P_0 = a_0 = 2$; $P_1 = 5 \cdot 2 + 1 = 11$; $P_2 = 7 \cdot 11 + 2 = 79$; $P_3 = 3 \cdot 79 + 11 = 248$;</li>
+          <li>$Q$: $Q_0 = 1$; $Q_1 = 5 \cdot 1 + 0 = 5$; $Q_2 = 7 \cdot 5 + 1 = 36$; $Q_3 = 3 \cdot 36 + 5 = 113$.</li>
+        </ul>
+        <p>Pastdan yuqoriga tekshirish: $7 + \frac{1}{3} = \frac{22}{3}$, $5 + \frac{3}{22} = \frac{113}{22}$, $2 + \frac{22}{113} = \frac{248}{113}$ ✓ (barcha sonlar skript bilan tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="Misol">Shunday qilib, $|2;\ 5,\ 7,\ 3|$ zanjir kasrning munosib kasrlari quyidagi kasrlardir: $$A_0 = \frac{P_0}{Q_0} = \frac{2}{1},\ \ A_1 = \frac{P_1}{Q_1} = \frac{11}{5},\ \ A_2 = \frac{P_2}{Q_2} = \frac{79}{36},\ \ A_3 = \frac{P_3}{Q_3} = \frac{248}{113}.$$</summary>
+      <div class="sent-body">
+        <p>O‘nli qiymatlar: $A_0 = 2$, $A_1 = 2{,}2$, $A_2 \approx 2{,}19444$, $A_3 \approx 2{,}19469$. Ko‘rinib turibdiki, munosib kasrlar navbat bilan yakuniy sondan kichik va katta ($A_0 &lt; A_2 &lt; A_3 &lt; A_1$), masofalar esa tez kamayadi: $|A_1 - A_3| \approx 0{,}0053$, $|A_2 - A_3| = \frac{1}{36 \cdot 113} \approx 0{,}00025$ — bu quyidagi 3.5-natija.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$113$ maxrajda birinchi bir raqami uzilish bilan bosilgan («:» ga o‘xshaydi); iqtibosda — jadvaldagidek $113$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.3-teorema">3.3-TEOREMA. <em>Quyidagi tenglik</em> $k \in \{1, \ldots, n\}$ <em>uchun bajariladi:</em> $$\text{(7)}\quad P_{k-1}Q_k - Q_{k-1}P_k = (-\,1)^k.$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shni surat va maxrajlarning «xoch ayirmasi» har doim $\pm 1$ ga teng, ishoralar navbatlashadi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$P_{k-1}Q_k - Q_{k-1}P_k$ — <a href="#s48">№&nbsp;48</a> dagi sxemaning ikki qo‘shni ustunidan tuzilgan $\begin{vmatrix} P_{k-1} &amp; P_k\\ Q_{k-1} &amp; Q_k \end{vmatrix}$ determinant;</li>
+          <li>$(-1)^k$: toq $k$ da $-1$ ga, juftida $+1$ ga teng;</li>
+          <li>$k$ indeks $1$ dan $n$ gacha — $P_{k-1}$ mavjud bo‘lishi uchun ($P_{-1} = 1$, $Q_{-1} = 0$ ustun bilan esa $k = 0$ da ham to‘g‘ri: $1 \cdot 1 - 0 \cdot a_0 = 1 = (-1)^0$).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $|2;\ 5, 7, 3|$: $k = 1$: $2 \cdot 5 - 1 \cdot 11 = -1$; $k = 2$: $11 \cdot 36 - 5 \cdot 79 = 396 - 395 = 1$; $k = 3$: $79 \cdot 113 - 36 \cdot 248 = 8927 - 8928 = -1$ ✓.</li>
+          <li><strong>Hayotdan:</strong> yil uchun $|365;\ 4, 7, 1, \ldots|$ ning qo‘shni taqvim qoidalari — «29 yilda 7 ta kabisa yili» va «33 yilda 8 tasi»: $7 \cdot 33 - 29 \cdot 8 = 231 - 232 = -1$. Shuning uchun yilning $365\frac{7}{29}$ va $365\frac{8}{33}$ o‘rtacha uzunliklari roppa-rosa $\frac{1}{29 \cdot 33} = \frac{1}{957}$ sutkaga farq qiladi.</li>
+          <li><strong>Dasturlashdan:</strong> (7) tenglik $k = n$ da — EKUB ning chiziqli ifodasi: $\frac{P_n}{Q_n} = \frac{a}{b}$ (qisqarmas) bo‘lganda $P_{n-1}Q_n - Q_{n-1}P_n = (-1)^n$ tenglik $a\,(-Q_{n-1}) + b\,P_{n-1} = (-1)^n$ ni beradi. Bu — kengaytirilgan Yevklid algoritmi: RSA dagi $b^{-1} \bmod a$ teskari element $\pm P_{n-1}$ ga teng (6-mashqqa qarang).</li>
+        </ol>
+        <p>Kontrmisol: qo‘shni bo‘lmagan munosib kasrlar uchun ayirma $\pm 1$ bo‘lmasligi mumkin: $|2;\ 5, 7, 3|$ da $P_0Q_2 - Q_0P_2 = 2 \cdot 36 - 1 \cdot 79 = -7 = -a_2$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(7) formulaning $(-\,1)^k$ ifodasida minus bilan bir orasida bo‘sh joy bor; quyida, isbot oxirida, xuddi shu daraja minus o‘rniga uzun «—» belgisi bilan bosilgan (3.5-natijada ham shunday). Iqtiboslarda — kitobdagidek, minus belgisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.3-teoremaning isboti"><span class="sp">Isbot.</span> $\Delta_k = P_{k-1}Q_k - Q_{k-1}P_k$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>(7) ning chap tomoni uchun belgilash — $k$ o‘sganda uning qanday o‘zgarishini kuzatish uchun. Quyida $\Delta_1 = -1$ va $\Delta_k = -\Delta_{k-1}$ ekani, ya’ni $\Delta_k$ har qadamda ishorasini o‘zgartirib, modul bo‘yicha $1$ ga tengligicha qolishi ko‘rsatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.3-teoremaning isboti">(3) formulalar asosida (7) tenglik $k = 1$ da bajariladi: $$\text{(8)}\quad \Delta_1 = P_0Q_1 - Q_0P_1 = a_0a_1 - 1\ (a_0a_1 + 1) = -\,1.$$</summary>
+      <div class="sent-body">
+        <p>Baza: $P_0 = a_0$, $Q_1 = a_1$, $Q_0 = 1$, $P_1 = a_0a_1 + 1$ qo‘yilgan. «$1\ (a_0a_1 + 1)$» yozuvi — ko‘paytirish belgisisiz yozilgan $Q_0 \cdot P_1 = 1 \cdot (a_0a_1 + 1)$ ko‘paytma.</p>
+        <p>Misol ($|2;\ 5, \ldots|$): $\Delta_1 = 2 \cdot 5 - 1 \cdot 11 = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="384" data-role="3.3-teoremaning isboti">Bundan tashqari, (3) ga ko‘ra, $$\Delta_k = P_{k-1}Q_k - Q_{k-1}P_k = P_{k-1}\,(Q_{k-1}a_k + Q_{k-2}) - Q_{k-1}\,(P_{k-1}a_k + P_{k-2}) = P_{k-1}Q_{k-2} - Q_{k-1}P_{k-2} = -\,\Delta_{k-1} \qquad (k \in \{2,\ \ldots,\ n\}).$$</summary>
+      <div class="sent-body">
+        <p>Qadam. (3) dagi $Q_k$ va $P_k$ ni qo‘yamiz ($k \geqslant 2$ da) va qavslarni ochamiz: $P_{k-1}Q_{k-1}a_k + P_{k-1}Q_{k-2} - Q_{k-1}P_{k-1}a_k - Q_{k-1}P_{k-2}$. $a_k$ li qo‘shiluvchilar o‘zaro yo‘qoladi, $P_{k-1}Q_{k-2} - Q_{k-1}P_{k-2}$ qoladi — bu teskari ishora bilan olingan $\Delta_{k-1} = P_{k-2}Q_{k-1} - Q_{k-2}P_{k-1}$.</p>
+        <p>Matritsalar tilida: $\begin{pmatrix} P_k &amp; P_{k-1}\\ Q_k &amp; Q_{k-1}\end{pmatrix} = \begin{pmatrix} P_{k-1} &amp; P_{k-2}\\ Q_{k-1} &amp; Q_{k-2}\end{pmatrix}\begin{pmatrix} a_k &amp; 1\\ 1 &amp; 0\end{pmatrix}$, oxirgi matritsaning determinanti esa $-1$; matritsalar ko‘paytmasining determinanti determinantlar ko‘paytmasiga teng (5.8-teorema, <a data-lesson="7.33"></a>) va ishora har qadamda almashadi.</p>
+        <p>Misol: $\Delta_2 = 11 \cdot 36 - 5 \cdot 79 = 1 = -\Delta_1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formula $-$ belgisidan keyin yangi satrga ko‘chirilgan va bu belgi ikkinchi satr boshida takrorlangan; $(k \in \{2, \ldots, n\})$ shart o‘ngda alohida satrda turibdi. Iqtibosda — bitta satrda, belgi bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3.3-teoremaning isboti">(8) ga ko‘ra bundan $$k \in \{1,\ 2,\ \ldots,\ n\} \quad \text{uchun} \quad \Delta_k = (-1)^k,$$ ya’ni (7) tenglik bajarilishi kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>$k$ bo‘yicha induksiya: $\Delta_1 = -1 = (-1)^1$; agar $\Delta_{k-1} = (-1)^{k-1}$ bo‘lsa, $\Delta_k = -\Delta_{k-1} = (-1)^k$. Qisqaroq: $\Delta_k = (-1)^{k-1}\Delta_1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3.4-natija">3.4-NATIJA. <em>$P_k$ va $Q_k$ sonlar o‘zaro tub va, demak, har bir $P_k/Q_k$ kasr qisqarmasdir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: «o‘zaro tub» — $\text{ekub}(P_k, Q_k) = 1$ (2-§, <a data-lesson="7.54"></a>); «qisqarmas» — surat va maxrajni umumiy $> 1$ songa bo‘lib bo‘lmaydi. 3.2-teorema bilan birga: $P_k/Q_k$ — $A_k$ munosib kasrning qisqarmas yozuvi; xususan, $k = n$ da zanjir kasrlar algoritmi $\frac{a}{b}$ kasrni qisqartiradi (3-mashq).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $\frac{2}{1}, \frac{11}{5}, \frac{79}{36}, \frac{248}{113}$ — hammasi qisqarmas. $\frac{7857}{9153}$ kasrning zanjir kasri esa $|0;\ 1, 6, 16|$ va $P_3/Q_3 = \frac{97}{113}$ — qisqarmas shakli.</li>
+          <li><strong>Hayotdan:</strong> «33 yilda 8 ta kabisa yili» taqvim siklini xuddi shu o‘rtachali qisqaroq siklga «siqib» bo‘lmaydi: $\text{ekub}(8, 33) = 1$.</li>
+          <li><strong>Dasturlashdan:</strong> <code>Fraction</code> kasrlarni qisqarmas holda saqlaydi; agar kasr $P_n$, $Q_n$ orqali qurilsa, qisqartirish kerak emas — <code>gcd</code> chaqirilmaydi.</li>
+        </ol>
+        <p>Kontrmisol: (3) formulalar bo‘yicha olinmagan sonlarning umumiy bo‘luvchisi bo‘lishi mumkin: $|1;\ 2|$ dagi $A_1$ ning qiymatini $\frac{6}{4}$ deb yozish mumkin, lekin $6$ va $4$ o‘zaro tub emas — ular $P_1$, $Q_1$ ham emas.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda butun ta’kid, jumladan «va» bog‘lovchilari va ikkala vergul ham, kursivda terilgan (vergullarning shakli to‘g‘ri shriftdagi dumaloq boshli emas, kursivdagi ponasimon).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3.4-natijaning isboti"><span class="sp">Isbot.</span> (7) ga ko‘ra $P_k$ va $Q_k$ ning istalgan umumiy ko‘paytuvchisi birning bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>«Umumiy ko‘paytuvchi» — umumiy bo‘luvchi. Agar $c \mid P_k$ va $c \mid Q_k$ bo‘lsa, $c$ soni (7) ning chap tomoni $P_{k-1}Q_k - Q_{k-1}P_k$ ni, ya’ni $c \mid (-1)^k = \pm 1$ ni bo‘ladi. Birning bo‘luvchilari — $\pm 1$.</p>
+        <p>$k = 0$ uchun (7) ifodalanmagan, lekin $k = 1$ dagi (7) da $P_0$, $Q_0$ ham qatnashadi: $c \mid P_0$, $c \mid Q_0$ $\Rightarrow$ $c \mid P_0Q_1 - Q_0P_1 = -1$. (Yoki sodda qilib: $Q_0 = 1$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3.4-natijaning isboti">Shuning uchun $P_k$, $Q_k$ sonlar o‘zaro tub va $P_k/Q_k$ kasr qisqarmasdir. □</summary>
+      <div class="sent-body">
+        <p>Eng katta umumiy bo‘luvchi ham umumiy bo‘luvchi, demak, u $\pm 1$ va $\text{ekub}(P_k, Q_k) = 1$ — o‘zaro tublikning ta’rifi (2-§). 2.9-tasdiq (<a data-lesson="7.54"></a>) ham xuddi shuni beradi: bir — $P_k$ va $Q_k$ ning $\mp Q_{k-1}$, $\pm P_{k-1}$ koeffitsiyentli butun chiziqli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385">Ikki ketma-ket munosib kasr orasida (7) dan kelib chiqadigan muhim munosabat mavjud.</summary>
+      <div class="sent-body">
+        <p>3.5-natijaga o‘tish: (7) tenglik $Q_{k-1}Q_k$ ga bo‘linsa, qo‘shni munosib kasrlar ayirmasi uchun formulaga aylanadi. Kitobda 3.5-natijaning isboti yo‘q — mana o‘sha bo‘lish: $\frac{P_{k-1}}{Q_{k-1}} - \frac{P_k}{Q_k} = \frac{P_{k-1}Q_k - Q_{k-1}P_k}{Q_{k-1}Q_k} = \frac{(-1)^k}{Q_{k-1}Q_k}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3.5-natija">3.5-NATIJA. <em>Quyidagi tenglik</em> $k \in \{1, \ldots, n\}$ <em>uchun bajariladi:</em> $$\frac{P_k}{Q_k} - \frac{P_{k-1}}{Q_{k-1}} = \frac{(-1)^k}{Q_{k-1}Q_k}.$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shni munosib kasrlar roppa-rosa $\frac{1}{Q_{k-1}Q_k}$ ga farq qiladi — bu juda oz, chunki maxrajlar Fibonachchi sonlaridan sekin o‘smaydi. Mayda detallarigacha: chapda — $A_k - A_{k-1}$ ayirma (3.2-teorema), o‘ngda — surati $\pm 1$, maxraji esa qo‘shni maxrajlar ko‘paytmasi bo‘lgan kasr.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Daraja ko‘rsatkichida $k - 1$ o‘rniga $k$ bosilgan: to‘g‘ri formula (7) dan bevosita kelib chiqadi (kitobning o‘zi munosabat «(7) dan kelib chiqadi» deydi) va ishora faqat bosilgan ko‘rsatkichda xato. (7) dan: $\frac{P_k}{Q_k} - \frac{P_{k-1}}{Q_{k-1}} = \frac{P_kQ_{k-1} - P_{k-1}Q_k}{Q_{k-1}Q_k} = \frac{-(-1)^k}{Q_{k-1}Q_k} = \frac{(-1)^{k-1}}{Q_{k-1}Q_k}$. Kitob formulasiga kontrmisol — uning o‘z misoli $|2;\ 5, 7, 3|$, $k = 1$ da: $\frac{11}{5} - \frac{2}{1} = +\frac{1}{5}$, kitob bo‘yicha esa $\frac{(-1)^1}{1 \cdot 5} = -\frac{1}{5}$ chiqqan bo‘lardi. To‘g‘risi: $\dfrac{P_k}{Q_k} - \dfrac{P_{k-1}}{Q_{k-1}} = \dfrac{(-1)^{k-1}}{Q_{k-1}Q_k}$ (yoki <a href="#s59">№&nbsp;59</a> dagidek, $\frac{P_{k-1}}{Q_{k-1}} - \frac{P_k}{Q_k} = \frac{(-1)^k}{Q_{k-1}Q_k}$). $k = 1, 2, 3$ uchun tekshirilgan: $+\frac{1}{5}$, $-\frac{1}{180}$, $+\frac{1}{4068}$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi suratning indeksida minus bosilmagan («$P_{k\ 1}$» ko‘rinadi); iqtibosda — $P_{k-1}$.</p>
+        </div>
+        <p>Uchta misol (ishorasi tuzatilgan holda).</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $\frac{79}{36} - \frac{11}{5} = \frac{395 - 396}{180} = -\frac{1}{180}$; $\frac{248}{113} - \frac{79}{36} = \frac{8928 - 8927}{4068} = \frac{1}{4068}$.</li>
+          <li><strong>Hayotdan:</strong> $\frac{355}{113} - \frac{333}{106} = \frac{1}{11\,978}$: $\pi$ ning ketma-ket ikki kasri $10^{-4}$ dan kamroqqa farq qiladi, $\pi$ esa ular orasida yotadi — shuning uchun $\frac{355}{113}$ ning $\pi$ dan farqi $\frac{1}{11\,978}$ dan kichik (aslida $2{,}7 \cdot 10^{-7}$).</li>
+          <li><strong>Dasturlashdan:</strong> $|x - \frac{P_k}{Q_k}| \leqslant \frac{1}{Q_kQ_{k+1}} \leqslant \frac{1}{Q_k^2}$ baho ($x$ soni $A_k$ bilan $A_{k+1}$ orasida yotadi) — <code>limit_denominator</code> dagi to‘xtash mezoni va Viner hujumining asosi: agar $d$ maxfiy son kichik bo‘lsa, $\frac{k}{d}$ — $\frac{e}{N}$ ning munosib kasri.</li>
+        </ol>
+        <p>Natijadan natija: ishoralarning navbatlashishi juft raqamli munosib kasrlar o‘sishini, toq raqamlilari kamayishini va yakuniy son istalgan ikki qo‘shni munosib kasr orasida yotishini anglatadi (2-rasm).</p>
+      </div>
+    </details>
+
+    <div data-widget="convergents" data-config='{"fig": 2, "x": "248/113"}'>
+      <p class="figcaption">2-rasm. Almashtirgichda sonni tanlang: kitobdagi $\frac{126}{37}$ va $\frac{248}{113}$ kasrlar, bizning $\frac{43}{30}$ va $\frac{7857}{9153}$ yoki 4- va 5-mashqlardagi $\pi$ va $\mathrm{e}$ (ularning cheksiz zanjir kasrining boshi ko‘rsatilgan). Rasm ostidagi jadval — Kulikov sxemasi: $a_k$ elementlar, $P_k$ suratlar va $Q_k$ maxrajlar, ulardan oldin $1$, $0$ ustuni. Grafikda gorizontal bo‘yicha — $k$ raqami, vertikal bo‘yicha — munosib kasrning $x$ sondan $A_k - x$ chetlanishi, $Q_kQ_{k+1}$ ga ko‘paytirilgan: 3.5-natijaga ko‘ra u modul bo‘yicha ko‘pi bilan $1$ ($\pm 1$ punktirlar; roppa-rosa $\pm 1$ — faqat ratsional sonning oxiridan ikkinchi munosib kasrida). Ko‘k nuqtalar (juft $k$) noldan pastda, to‘q sariqlari (toq) yuqorida yotadi; ratsional sonda oxirgi nuqta — nolda. «$k$ gacha ko‘rsatish» slayderi munosib kasrlarni bittadan qo‘shadi. Tablo: oxirgi ko‘rsatilgan $P_k/Q_k$ kasr, uning ko‘paytuvchisiz $A_k - x$ chetlanishi va $1/(Q_kQ_{k+1})$ baho.</p>
+    </div>
+  </div>
+</section>
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="1-mashq"><strong>1.</strong> Yevklid algoritmi yordamida toping:</summary>
+      <div class="sent-body">
+        <p>Usul — (2) zanjir: qoldiq nolga aylanguncha qoldiqli bo‘lamiz; javob — oxirgi noldan farqli qoldiq (<a href="#s16">№&nbsp;16</a>). Bu yerda «EKUB», 2-§ dagidek, bosh harflarda: musbatini, ya’ni $\text{ekub}$ ni topish yetarli (ikkinchisi — minus bilan). Barcha zanjirlar skript bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="1-mashq (a)">a) EKUB $(549,\ 387)$;</summary>
+      <div class="sent-body">
+        <div class="eq nonum plain">$$\begin{array}{l} 549 = 387 \cdot 1 + 162,\\ 387 = 162 \cdot 2 + 63,\\ 162 = 63 \cdot 2 + 36,\\ 63 = 36 \cdot 1 + 27,\\ 36 = 27 \cdot 1 + 9,\\ 27 = 9 \cdot 3. \end{array}$$</div>
+        <p><strong>Javob:</strong> $\text{EKUB}(549, 387) = \pm 9$, $\text{ekub} = 9$. Yoyilmalar bilan tekshirish: $549 = 3^2 \cdot 61$, $387 = 3^2 \cdot 43$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="1-mashq (b)">b) EKUB $(589,\ 343)$;</summary>
+      <div class="sent-body">
+        <div class="eq nonum plain">$$\begin{array}{l} 589 = 343 \cdot 1 + 246,\\ 343 = 246 \cdot 1 + 97,\\ 246 = 97 \cdot 2 + 52,\\ 97 = 52 \cdot 1 + 45,\\ 52 = 45 \cdot 1 + 7,\\ 45 = 7 \cdot 6 + 3,\\ 7 = 3 \cdot 2 + 1,\\ 3 = 1 \cdot 3. \end{array}$$</div>
+        <p><strong>Javob:</strong> $\text{ekub}(589, 343) = 1$ — sonlar o‘zaro tub. Tekshirish: $589 = 19 \cdot 31$, $343 = 7^3$, umumiy tub ko‘paytuvchilar yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="1-mashq (c)">c) EKUB $(12\,606,\ 64\,994)$.</summary>
+      <div class="sent-body">
+        <p>Birinchi son ikkinchisidan kichik, shuning uchun algoritmning birinchi qadami shunchaki ularning o‘rnini almashtiradi: $12\,606 = 64\,994 \cdot 0 + 12\,606$. So‘ngra:</p>
+        <div class="eq nonum plain">$$\begin{array}{l} 64\,994 = 12\,606 \cdot 5 + 1964,\\ 12\,606 = 1964 \cdot 6 + 822,\\ 1964 = 822 \cdot 2 + 320,\\ 822 = 320 \cdot 2 + 182,\\ 320 = 182 \cdot 1 + 138,\\ 182 = 138 \cdot 1 + 44,\\ 138 = 44 \cdot 3 + 6,\\ 44 = 6 \cdot 7 + 2,\\ 6 = 2 \cdot 3. \end{array}$$</div>
+        <p><strong>Javob:</strong> $\text{ekub}(12\,606, 64\,994) = 2$. Tekshirish: $12\,606 = 2 \cdot 3 \cdot 11 \cdot 191$, $64\,994 = 2 \cdot 32\,497$ va $32\,497$ soni $3$ ga ham, $11$ ga ham, $191$ ga ham bo‘linmaydi ($191 \cdot 170 = 32\,470$, qoldiq $27$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="2-mashq"><strong>2.</strong> Quyidagi oddiy kasrlarni zanjir kasrga yoying:</summary>
+      <div class="sent-body">
+        <p>Usul — <a href="#s28">№&nbsp;28</a> dagi kitob misoli: surat va maxraj uchun Yevklid algoritmi, to‘liqsiz bo‘linmalar — $|a_0;\ a_1, \ldots, a_n|$ ning elementlari. Tekshirish uchun munosib kasrlarni <a href="#s48">№&nbsp;48</a> dagi sxema bo‘yicha hisoblash foydali: oxirgisi dastlabki kasr bilan bir xil chiqishi kerak (3.2-teorema).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>a) band — oddiy kasr emas, $2{,}3547$ o‘nli kasr; avval uni oddiy kasr ko‘rinishida yozish kerak: $2{,}3547 = \frac{23\,547}{10\,000}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="2-mashq (a)">a) $2{,}3547$;</summary>
+      <div class="sent-body">
+        <p>$2{,}3547 = \frac{23\,547}{10\,000}$. Yevklid algoritmi:</p>
+        <div class="eq nonum plain">$$\begin{array}{l} 23\,547 = 10\,000 \cdot 2 + 3547,\\ 10\,000 = 3547 \cdot 2 + 2906,\\ 3547 = 2906 \cdot 1 + 641,\\ 2906 = 641 \cdot 4 + 342,\\ 641 = 342 \cdot 1 + 299,\\ 342 = 299 \cdot 1 + 43,\\ 299 = 43 \cdot 6 + 41,\\ 43 = 41 \cdot 1 + 2,\\ 41 = 2 \cdot 20 + 1,\\ 2 = 1 \cdot 2. \end{array}$$</div>
+        <p><strong>Javob:</strong> $2{,}3547 = |2;\ 2, 1, 4, 1, 1, 6, 1, 20, 2|$. Sxema bo‘yicha tekshirish:</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>$a_k$</th><td></td><td>2</td><td>2</td><td>1</td><td>4</td><td>1</td><td>1</td><td>6</td><td>1</td><td>20</td><td>2</td></tr>
+            <tr><th>$P_k$</th><td>1</td><td>2</td><td>5</td><td>7</td><td>33</td><td>40</td><td>73</td><td>478</td><td>551</td><td>11 498</td><td>23 547</td></tr>
+            <tr><th>$Q_k$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>14</td><td>17</td><td>31</td><td>203</td><td>234</td><td>4883</td><td>10 000</td></tr>
+          </table>
+        </div>
+        <p>Oxirgi munosib kasr $\frac{23\,547}{10\,000}$ ✓. Yo‘l-yo‘lakay ko‘rinadiki, $2{,}3547 \approx \frac{7}{3} \approx \frac{33}{14} \approx \frac{551}{234}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="2-mashq (b)">b) $\dfrac{99}{170}$.</summary>
+      <div class="sent-body">
+        <div class="eq nonum plain">$$\begin{array}{l} 99 = 170 \cdot 0 + 99,\\ 170 = 99 \cdot 1 + 71,\\ 99 = 71 \cdot 1 + 28,\\ 71 = 28 \cdot 2 + 15,\\ 28 = 15 \cdot 1 + 13,\\ 15 = 13 \cdot 1 + 2,\\ 13 = 2 \cdot 6 + 1,\\ 2 = 1 \cdot 2. \end{array}$$</div>
+        <p><strong>Javob:</strong> $\frac{99}{170} = |0;\ 1, 1, 2, 1, 1, 6, 2|$; $a_0 = 0$, chunki kasr birdan kichik. Munosib kasrlar: $0, 1, \frac{1}{2}, \frac{3}{5}, \frac{4}{7}, \frac{7}{12}, \frac{46}{79}, \frac{99}{170}$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="3-mashq"><strong>3.</strong> $\alpha = \dfrac{7857}{9153}$ ni zanjir kasrga yoyish yordamida qisqartiring.</summary>
+      <div class="sent-body">
+        <p>G‘oya: 3.4-natijaga ko‘ra oxirgi $P_n/Q_n$ munosib kasr qisqarmas, 3.2-teoremaga ko‘ra esa u $\alpha$ ga teng. Demak, $\alpha$ ni zanjir kasrga yoyib, $P_n$, $Q_n$ ni hisoblash yetarli.</p>
+        <div class="eq nonum plain">$$\begin{array}{l} 7857 = 9153 \cdot 0 + 7857,\\ 9153 = 7857 \cdot 1 + 1296,\\ 7857 = 1296 \cdot 6 + 81,\\ 1296 = 81 \cdot 16. \end{array}$$</div>
+        <p>$\alpha = |0;\ 1, 6, 16|$. Sxema: $P_k$: $0, 1, 6, 97$; $Q_k$: $1, 1, 7, 113$ ($P_2 = 6 \cdot 1 + 0$, $P_3 = 16 \cdot 6 + 1 = 97$; $Q_2 = 6 \cdot 1 + 1 = 7$, $Q_3 = 16 \cdot 7 + 1 = 113$).</p>
+        <p><strong>Javob:</strong> $\alpha = \frac{97}{113}$. Tekshirish: $97 \cdot 81 = 7857$, $113 \cdot 81 = 9153$; oxirgi noldan farqli qoldiq $81 = \text{ekub}(7857, 9153)$ — aynan shunga qisqartirdik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="4-mashq"><strong>4.</strong> $3{,}141592653 &lt; \pi &lt; 3{,}141592654$ ekanini bilgan holda, $\pi$ sonining dastlabki to‘rtta munosib kasrini toping.</summary>
+      <div class="sent-body">
+        <p>$\pi$ irratsional va uning zanjir kasri cheksiz; «$\pi$ sonining munosib kasrlari» — shu cheksiz kasrning munosib kasrlari, uning elementlari <a href="#s19">№&nbsp;19</a> dagi qoidaning o‘zi bilan olinadi: $a_k$ — butun qism, so‘ng kasr qismini ag‘daramiz. $\pi$ ning aniq qiymati ma’lum emas, shuning uchun hisoblashni birdaniga ikkala chegara uchun olib boramiz: agar ularning butun qismlari bir xil bo‘lsa, $\pi$ niki ham xuddi shunday.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>qadam</th><th>quyi chegara</th><th>yuqori chegara</th><th>$a_k$</th></tr>
+            <tr><td>$x_0$</td><td>$3{,}141592653$</td><td>$3{,}141592654$</td><td>$3$</td></tr>
+            <tr><td>$x_1 = \frac{1}{x_0 - 3}$</td><td>$7{,}0625132854\ldots$</td><td>$7{,}0625133353\ldots$</td><td>$7$</td></tr>
+            <tr><td>$x_2 = \frac{1}{x_1 - 7}$</td><td>$15{,}99658687\ldots$</td><td>$15{,}99659964\ldots$</td><td>$15$</td></tr>
+            <tr><td>$x_3 = \frac{1}{x_2 - 15}$</td><td>$1{,}00341195\ldots$</td><td>$1{,}00342481\ldots$</td><td>$1$</td></tr>
+            <tr><td>$x_4 = \frac{1}{x_3 - 1}$</td><td>$291{,}98\ldots$</td><td>$293{,}08\ldots$</td><td>?</td></tr>
+          </table>
+        </div>
+        <p>($t \mapsto \frac{1}{t - a}$ funksiya kamayuvchi, shuning uchun har qadamda chegaralar o‘rin almashadi; jadvalda ular tartiblangan.) Dastlabki to‘rtta $3, 7, 15, 1$ element bir qiymatli aniqlangan, beshinchisi bu ma’lumotlar bo‘yicha — $291$, $292$ yoki $293$ (aslida $292$). Sxema:</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>$a_k$</th><td></td><td>3</td><td>7</td><td>15</td><td>1</td></tr>
+            <tr><th>$P_k$</th><td>1</td><td>3</td><td>22</td><td>333</td><td>355</td></tr>
+            <tr><th>$Q_k$</th><td>0</td><td>1</td><td>7</td><td>106</td><td>113</td></tr>
+          </table>
+        </div>
+        <p><strong>Javob:</strong> $3$, $\frac{22}{7}$, $\frac{333}{106}$, $\frac{355}{113}$. Aniqlik: $\frac{22}{7} - \pi \approx 0{,}00126$ (Arximed yaqinlashishi), $\pi - \frac{355}{113} \approx -2{,}67 \cdot 10^{-7}$ (Szu Chunchji yaqinlashishi, V asr): maxraj $113$ bo‘lganda verguldan keyin oltita to‘g‘ri raqam — chunki keyingi element $292$ katta.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\pi$ harfi (bu mashqda ikki marta) to‘g‘ri shriftda bosilgan. Kursda to‘g‘ri $\pi$ ni terishning qabul qilingan usuli yo‘q, shuning uchun iqtibosda — odatdagi $\pi$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="5-mashq"><strong>5.</strong> $\mathrm{e} = 2{,}71828182845\ldots$ ekanini bilgan holda, $\mathrm{e}$ sonining dastlabki to‘rtta munosib kasrini toping.</summary>
+      <div class="sent-body">
+        <p>4-mashqdagi usulning o‘zi, chegaralar $2{,}71828182845 &lt; \mathrm{e} &lt; 2{,}71828182846$ (ko‘p nuqta keyingi raqamlarni bildiradi):</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>qadam</th><th>quyi chegara</th><th>yuqori chegara</th><th>$a_k$</th></tr>
+            <tr><td>$x_0$</td><td>$2{,}71828182845$</td><td>$2{,}71828182846$</td><td>$2$</td></tr>
+            <tr><td>$x_1 = \frac{1}{x_0 - 2}$</td><td>$1{,}392211191175\ldots$</td><td>$1{,}392211191194\ldots$</td><td>$1$</td></tr>
+            <tr><td>$x_2 = \frac{1}{x_1 - 1}$</td><td>$2{,}5496467781\ldots$</td><td>$2{,}5496467783\ldots$</td><td>$2$</td></tr>
+            <tr><td>$x_3 = \frac{1}{x_2 - 2}$</td><td>$1{,}8193502435\ldots$</td><td>$1{,}8193502439\ldots$</td><td>$1$</td></tr>
+          </table>
+        </div>
+        <p>Elementlar $2, 1, 2, 1$; sxema: $P_k$: $2, 3, 8, 11$; $Q_k$: $1, 1, 3, 4$.</p>
+        <p><strong>Javob:</strong> $2$, $3$, $\frac{8}{3}$, $\frac{11}{4}$. Tekshirish: $\frac{8}{3} \approx 2{,}667$, $\frac{11}{4} = 2{,}75$ va navbatlashish talab qilganidek, $\mathrm{e}$ ular orasida. Ma’lumotlar bundan ancha ko‘piga yetadi: chegaralar bir xil $|2;\ 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, 1, 1, 10, \ldots|$ elementlarni beradi — bu Eyler kashf etgan qonuniyat: $\mathrm{e} = |2;\ 1, 2, 1, 1, 4, 1, 1, 6, \ldots|$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="6-mashq"><strong>6.</strong> Quyidagi tenglamalarni butun sonlarda yeching:</summary>
+      <div class="sent-body">
+        <p>$ax + by = c$ tenglamani (chiziqli diofant tenglamasini) zanjir kasrlar yordamida yechishning umumiy usuli:</p>
+        <ol>
+          <li>agar $d = \text{ekub}(a, b)$ soni $c$ ni bo‘lmasa, yechim yo‘q (chap tomon $d$ ga bo‘linadi); aks holda hammasini $d$ ga bo‘lamiz va $\text{ekub}(a, b) = 1$ deb hisoblaymiz;</li>
+          <li>$\frac{|a|}{|b|}$ ni zanjir kasrga yoyamiz; uning oxirgi munosib kasri $\frac{P_n}{Q_n} = \frac{|a|}{|b|}$ (qisqarmas!), 3.3-teorema esa $k = n$ da $P_{n-1}|b| - Q_{n-1}|a| = (-1)^n$ ni beradi — bu $|a|x + |b|y = \pm 1$ tenglamaning xususiy yechimi;</li>
+          <li>uni $\pm c$ ga ko‘paytiramiz va ishoralarni qo‘yib chiqamiz — $(x_0, y_0)$ xususiy yechimni olamiz;</li>
+          <li>barcha yechimlar: $x = x_0 + bt$, $y = y_0 - at$, $t \in \mathbf{Z}$. Nega hammasi shu: agar $ax + by = c = ax_0 + by_0$ bo‘lsa, $a(x - x_0) = -b(y - y_0)$; $\text{ekub}(a, b) = 1$ bo‘lgani uchun 2.11-teoremaga (<a data-lesson="7.54"></a>) ko‘ra $b \mid x - x_0$, ya’ni $x - x_0 = bt$, u holda $y - y_0 = -at$.</li>
+        </ol>
+        <p>Javoblar $t$ ning $-50$ dan $49$ gacha qiymatlarida o‘rniga qo‘yib tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="6-mashq (a)">a) $5x + 4y = 3$;</summary>
+      <div class="sent-body">
+        <p>$\text{ekub}(5, 4) = 1$. $\frac{5}{4} = |1;\ 4|$: $P_0 = 1$, $Q_0 = 1$, $P_1 = 5$, $Q_1 = 4$. $k = 1$ da (7) ga ko‘ra: $P_0Q_1 - Q_0P_1 = 1 \cdot 4 - 1 \cdot 5 = -1$, ya’ni $5 \cdot 1 + 4 \cdot (-1) = 1$. $3$ ga ko‘paytiramiz: $5 \cdot 3 + 4 \cdot (-3) = 3$.</p>
+        <p><strong>Javob:</strong> $x = 3 + 4t$, $y = -3 - 5t$, $t \in \mathbf{Z}$ (xuddi shu to‘plam: $s = t + 1$ da $x = -1 + 4s$, $y = 2 - 5s$). Tekshirish: $5(3 + 4t) + 4(-3 - 5t) = 15 - 12 = 3$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="6-mashq (b)">b) $7x - 19y = 5$;</summary>
+      <div class="sent-body">
+        <p>$\text{ekub}(7, 19) = 1$. $\frac{19}{7} = |2;\ 1, 2, 2|$ ($19 = 7 \cdot 2 + 5$, $7 = 5 \cdot 1 + 2$, $5 = 2 \cdot 2 + 1$, $2 = 1 \cdot 2$). Sxema: $P_k$: $2, 3, 8, 19$; $Q_k$: $1, 1, 3, 7$. $k = 3$ da (7) ga ko‘ra: $P_2Q_3 - Q_2P_3 = 8 \cdot 7 - 3 \cdot 19 = 56 - 57 = -1$, ya’ni $7 \cdot 8 - 19 \cdot 3 = -1$ yoki $7 \cdot (-8) - 19 \cdot (-3) = 1$. $5$ ga ko‘paytiramiz: $x_0 = -40$, $y_0 = -15$.</p>
+        <p><strong>Javob:</strong> $x = -40 + 19t$, $y = -15 + 7t$; $t = 2 + s$ da — qisqaroq: $x = -2 + 19s$, $y = -1 + 7s$, $s \in \mathbf{Z}$. Tekshirish: $7 \cdot (-2) - 19 \cdot (-1) = -14 + 19 = 5$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="6-mashq (c)">c) $12x - 7y = 15$.</summary>
+      <div class="sent-body">
+        <p>$\text{ekub}(12, 7) = 1$. $\frac{12}{7} = |1;\ 1, 2, 2|$ ($12 = 7 + 5$, $7 = 5 + 2$, $5 = 2 \cdot 2 + 1$, $2 = 1 \cdot 2$). Sxema: $P_k$: $1, 2, 5, 12$; $Q_k$: $1, 1, 3, 7$. $k = 3$ da (7) ga ko‘ra: $5 \cdot 7 - 3 \cdot 12 = -1$, ya’ni $12 \cdot 3 - 7 \cdot 5 = 1$. $15$ ga ko‘paytiramiz: $x_0 = 45$, $y_0 = 75$.</p>
+        <p><strong>Javob:</strong> $x = 45 + 7t$, $y = 75 + 12t$; $t = s - 6$ da: $x = 3 + 7s$, $y = 3 + 12s$, $s \in \mathbf{Z}$. Tekshirish: $12 \cdot 3 - 7 \cdot 3 = 36 - 21 = 15$ ✓.</p>
+        <div class="env note" data-label="Dasturlash bilan bog‘liqlik">
+          <p>Bu — kengaytirilgan Yevklid algoritmining o‘zi: Python dagi <code>pow(12, -1, 7) == 3</code> ($12 \cdot 3 \equiv 1 \pmod 7$) — $12x - 7y = 1$ tenglamaning o‘sha $x = 3$ xususiy yechimi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Yevklid algoritmining javobi — oxirgi bo‘linma">
+    <p>Yo‘q: oxirgi noldan farqli <em>qoldiq</em>. $(549, 387)$ uchun zanjirda oxirgi bo‘linma $3$, $\text{ekub} = 9$ esa — oxiridan ikkinchi satrning qoldig‘i.</p>
+  </div>
+  <div class="env warn" data-label="Qoldiq manfiy bo‘lishi mumkin">
+    <p>(1) formulada $0 \leqslant r &lt; |b|$: $-84 = 36 \cdot (-3) + 24$, $36 \cdot (-2) - 12$ emas. C va Java dagi <code>%</code> amali manfiy bo‘linuvchi uchun manfiy qoldiq beradi.</p>
+  </div>
+  <div class="env warn" data-label="$b \mid a$ bo‘lsa, $\text{ekub}(a, b) = b$">
+    <p>Faqat $b \geqslant 1$ da; umumiy holda $\text{ekub}(a, b) = |b|$: $\text{ekub}(84, -42) = 42$. Kitob <a href="#s10">№&nbsp;10</a> da bu modulni tushirib qoldiradi.</p>
+  </div>
+  <div class="env warn" data-label="Zanjir kasrning oxirgi elementi 1 bo‘lishi mumkin">
+    <p>Ta’rifga ko‘ra $a_n &gt; 1$ ($n \geqslant 1$ da): aks holda yozuv bir qiymatli emas, $|3;\ 2, 2, 7| = |3;\ 2, 2, 6, 1|$. Yevklid algoritmining o‘zi $a_n \geqslant 2$ ni beradi.</p>
+  </div>
+  <div class="env warn" data-label="$a_0$ — sonni yaxlitlash">
+    <p>$a_0 = \lfloor x \rfloor$ — «pastga» olingan butun qism: $-\frac{7}{3}$ uchun bu $-3$ va $-\frac{7}{3} = |-3;\ 1, 2|$. Qolgan elementlar har doim musbat.</p>
+  </div>
+  <div class="env warn" data-label="Sxemaning boshlang‘ich qiymatlari">
+    <p>$P_0 = a_0$, $Q_0 = 1$ dan oldin $1$, $0$ ustuni turadi ($0$, $1$ emas): $P_1 = a_1a_0 + 1$, $Q_1 = a_1 \cdot 1 + 0$. Adashtirilgan ustun noto‘g‘ri kasrlarni beradi.</p>
+  </div>
+  <div class="env warn" data-label="3.5-natijadagi ishora">
+    <p>Kitobning $\frac{P_k}{Q_k} - \frac{P_{k-1}}{Q_{k-1}} = \frac{(-1)^k}{Q_{k-1}Q_k}$ formulasida daraja ko‘rsatkichida bosma xato bor, ishora noto‘g‘ri: $\frac{11}{5} - \frac{2}{1} = +\frac{1}{5}$. To‘g‘risi $\frac{(-1)^{k-1}}{Q_{k-1}Q_k}$: toq raqamli munosib kasrlar sondan katta, juftlari — kichik.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: (2) zanjirning ikkinchi satrida tushib qolgan vergul (<a href="#s12">№&nbsp;12</a>); «$r_2 \ldots > r_{n-1}$» da tushib qolgan $>$ belgisi (<a href="#s18">№&nbsp;18</a>); «t. ye.» o‘rniga «t, ye.» (<a href="#s37">№&nbsp;37</a>); 3.5-natijada $(-1)^{k-1}$ o‘rniga $(-1)^k$ ko‘rsatkich (<a href="#s60">№&nbsp;60</a>). Noaniqliklar: musbat eng katta umumiy bo‘luvchi o‘rniga «musbat umumiy bo‘luvchi» (<a href="#s6">№&nbsp;6</a>); $|b|$ o‘rniga $\text{ekub}(a, b) = b$ (<a href="#s10">№&nbsp;10</a>); $n \geqslant 1$ izohisiz $a_n &gt; 1$ shart (<a href="#s24">№&nbsp;24</a>); $A_k$ har doim ham ta’rif ma’nosidagi zanjir kasr emas (<a href="#s31">№&nbsp;31</a>); induksiya farazi butun bo‘lmagan elementga qo‘llanadi (<a href="#s42">№&nbsp;42</a>); o‘nli kasr oddiy kasr deb atalgan (2-mashq). Bosma nuqsonlari: indekslarda bosilmagan minuslar (<a href="#s12">№&nbsp;12</a>, <a href="#s19">19</a>, <a href="#s60">60</a>), $P_1$ dagi dog‘ (<a href="#s37">№&nbsp;37</a>), $a_{m+1}$ (<a href="#s43">№&nbsp;43</a>), «$113$» (<a href="#s50">№&nbsp;50</a>). 3.2-teorema isbotidan keyin □ belgisi yo‘q (<a href="#s45">№&nbsp;45</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>3.1-tasdiq:</strong> agar $a = bq + r$, $0 \leqslant r &lt; |b|$ bo‘lsa, $\text{ekub}(a, b) = \text{ekub}(b, r)$ — $(a, b)$ va $(b, r)$ juftlarning umumiy bo‘luvchilari bir xil.</li>
+      <li><strong>Yevklid algoritmi</strong> — ketma-ket qoldiqli bo‘lish $(a, b) \to (b, r_1) \to (r_1, r_2) \to \ldots$; qoldiqlar kamayadi, jarayon chekli, oxirgi noldan farqli qoldiq $r_n = \text{ekub}(a, b)$.</li>
+      <li><strong>Chekli zanjir kasr</strong> $|a_0;\ a_1, \ldots, a_n| = a_0 + \cfrac{1}{a_1 + \cfrac{1}{\ddots + \frac{1}{a_n}}}$: $a_0 \in \mathbf{Z}$, $a_1, \ldots, a_n \geqslant 1$, $a_n &gt; 1$ ($n \geqslant 1$ da). $\frac{a}{b}$ uchun uning elementlari — Yevklid algoritmining to‘liqsiz bo‘linmalari; har bir ratsional son zanjir kasr ko‘rinishida ifodalanadi va bu ifoda yagona: $\frac{126}{37} = |3;\ 2, 2, 7|$.</li>
+      <li><strong>Munosib kasrlar</strong> $A_k = |a_0;\ a_1, \ldots, a_k|$, $A_0 = a_0$. <strong>3.2-teorema:</strong> $A_k = \frac{P_k}{Q_k}$, bu yerda $P_k = P_{k-1}a_k + P_{k-2}$, $Q_k = Q_{k-1}a_k + Q_{k-2}$ ($P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = a_0$, $Q_0 = 1$) — uch satrli sxema.</li>
+      <li><strong>3.3-teorema:</strong> $P_{k-1}Q_k - Q_{k-1}P_k = (-1)^k$; bundan <strong>3.4-natija</strong> — $P_k/Q_k$ kasrlar qisqarmas va <strong>3.5-natija</strong> ($(-1)^{k-1}$ ishora bilan) — qo‘shni munosib kasrlar $\frac{1}{Q_{k-1}Q_k}$ ga farq qiladi va sonning turli tomonlarida yotadi.</li>
+      <li><strong>Qo‘llanishi:</strong> kasrlarni qisqartirish ($\frac{7857}{9153} = \frac{97}{113}$), eng yaxshi ratsional yaqinlashishlar ($\pi \approx \frac{355}{113}$, $\mathrm{e} \approx \frac{11}{4}$), $ax + by = c$ tenglamalarni butun sonlarda yechish va modul bo‘yicha teskari elementlar (kengaytirilgan Yevklid algoritmi, RSA).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Yevklid algoritmi qaysi tenglikka asoslanadi ($a = bq + r$, $0 \\leqslant r &lt; |b|$)?", "options": ["$\\text{ekub}(a, b) = \\text{ekub}(b, q)$", "$\\text{ekub}(a, b) = \\text{ekub}(b, r)$", "$\\text{ekub}(a, b) = \\text{ekub}(q, r)$", "$\\text{ekub}(a, b) = r$"], "answer": 1, "explain": "3.1-tasdiq: $(a, b)$ va $(b, r)$ juftlarning umumiy bo‘luvchilari ustma-ust tushadi."},
+      {"q": "$\\text{ekub}(549, 387)$ nimaga teng?", "options": ["$3$", "$9$", "$27$", "$1$"], "answer": 1, "explain": "Qoldiqlar: $162, 63, 36, 27, 9, 0$; oxirgi noldan farqlisi — $9$."},
+      {"q": "$(1071, 462)$ uchun Yevklid algoritmi $147, 21, 0$ qoldiqlarni beradi. Javob qanday?", "options": ["$0$", "$7$ — oxirgi bo‘linma", "$21$ — oxirgi noldan farqli qoldiq", "$147$"], "answer": 2, "explain": "$\\text{ekub} = r_n$, oxirgi noldan farqli qoldiq: $21$."},
+      {"q": "$\\frac{126}{37}$ sonning zanjir kasri:", "options": ["$|3;\\ 2, 2, 7|$", "$|3;\\ 2, 7, 2|$", "$|3;\\ 15, 37|$", "$|3;\\ 2, 2, 6, 1|$"], "answer": 0, "explain": "$126 = 37 \\cdot 3 + 15$, $37 = 15 \\cdot 2 + 7$, $15 = 7 \\cdot 2 + 1$, $7 = 1 \\cdot 7$. $|3;\\ 2, 2, 6, 1|$ yozuv o‘sha songa teng, lekin $a_n &gt; 1$ shartni buzadi."},
+      {"q": "Qaysi ifoda — Kulikov ta’rifi ma’nosida chekli zanjir kasr?", "options": ["$|2;\\ 0, 3|$", "$|-3;\\ 1, 2|$", "$|1;\\ 2, 1|$", "$|1;\\ 2{,}5|$"], "answer": 1, "explain": "$a_0$ manfiy bo‘lishi mumkin; $a_1, \\ldots, a_n$ — musbat butun sonlar, $a_n &gt; 1$. $|-3;\\ 1, 2| = -\\frac{7}{3}$ qiymat."},
+      {"q": "$|2;\\ 5, 7, 3|$ uchun sxema bo‘yicha $P_2$ va $Q_2$ nimaga teng?", "options": ["$79$ va $36$", "$77$ va $35$", "$11$ va $5$", "$248$ va $113$"], "answer": 0, "explain": "$P_2 = 7 \\cdot 11 + 2 = 79$, $Q_2 = 7 \\cdot 5 + 1 = 36$."},
+      {"q": "$P_{k-1}Q_k - Q_{k-1}P_k$ nimaga teng?", "options": ["$0$", "$1$", "$(-1)^k$", "$a_k$"], "answer": 2, "explain": "3.3-teorema: $\\Delta_1 = -1$ va $\\Delta_k = -\\Delta_{k-1}$."},
+      {"q": "$|2;\\ 5, 7, 3|$ ning qo‘shni munosib kasrlari ayirmasi $\\frac{11}{5} - \\frac{2}{1}$ nimaga teng?", "options": ["$-\\frac{1}{5}$, kitob formulasidagidek", "$k = 1$ da $+\\frac{1}{5} = \\frac{(-1)^{k-1}}{Q_{k-1}Q_k}$", "$\\frac{1}{11}$", "$0$"], "answer": 1, "explain": "Kitobning 3.5-natijasida ishora noto‘g‘ri: to‘g‘risi $\\frac{P_k}{Q_k} - \\frac{P_{k-1}}{Q_{k-1}} = \\frac{(-1)^{k-1}}{Q_{k-1}Q_k}$."},
+      {"q": "$\\frac{7857}{9153}$ ni zanjir kasr yordamida qanday qisqartirish mumkin?", "options": ["mumkin emas, ko‘paytuvchilarga ajratish kerak", "$|0;\\ 1, 6, 16|$, oxirgi munosib kasri $\\frac{97}{113}$", "$\\frac{7857}{9153}$ allaqachon qisqarmas", "$\\frac{873}{1017}$"], "answer": 1, "explain": "3.4-natijaga ko‘ra $P_n/Q_n$ qisqarmas, 3.2-teoremaga ko‘ra u dastlabki kasrga teng; $\\text{ekub} = 81$ ga qisqartirildi."},
+      {"q": "$\\pi$ ning dastlabki to‘rtta munosib kasri:", "options": ["$3, \\frac{22}{7}, \\frac{333}{106}, \\frac{355}{113}$", "$3, \\frac{31}{10}, \\frac{157}{50}, \\frac{355}{113}$", "$3, \\frac{22}{7}, \\frac{355}{113}, \\frac{103\\,993}{33\\,102}$", "$3, \\frac{7}{1}, \\frac{15}{1}, \\frac{1}{1}$"], "answer": 0, "explain": "$\\pi = |3;\\ 7, 15, 1, 292, \\ldots|$; sxema bo‘yicha $P$: $3, 22, 333, 355$, $Q$: $1, 7, 106, 113$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -47,20 +47,20 @@
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: 'Polinomlarni ko‘paytirish — koeffitsiyentlar ketma-ketliklarining o‘rami',
+      t1: 'Polinomlarni ko‘paytirish — koeffitsiyentlar ketma-ketliklarining svyortkasi',
       t2: '$x - c$ ga Gorner sxemasi bo‘yicha bo‘lish: qoldiq $f(c)$ ga teng',
-      aria1: 'Ko‘paytma koeffitsiyentlari c_k: ustun balandligi — c_k qiymati',
+      aria1: 'Ko‘paytma koeffitsiyentlari c_k: ustuncha balandligi — c_k qiymati',
       aria2: 'f polinom grafigi va abssissasi c bo‘lgan nuqta',
-      ring: 'koeffitsiyentlar halqasi', pair: '$a$, $b$ juftlik', k: '$k$ raqam', poly: 'polinom', c: '$c$',
+      ring: 'koeffitsiyentlar halqasi', pair: '$a$, $b$ jufti', k: '$k$ nomeri', poly: 'polinom', c: '$c$',
       step: 'Qadam', reset: 'Qaytadan',
       dega: '$\\deg a$', degb: '$\\deg b$', degab: '$\\deg(ab)$', ck: '$c_k$',
       fc: '$f(c)$', q: '$q$ bo‘linma', stepN: 'qadam',
       top: '$f$ koeffitsiyentlari', bottom: 'Gorner sxemasi', first: 'bosh koeffitsiyent pastga tushiriladi:',
       convNote: (k, terms, ck, prod, mod, dab, sum) => '$c_{' + k + '} = ' + terms + ' = ' + ck + '$' + (mod ? ' (' + mod + ' modul bo‘yicha)' : '') + '. Ko‘paytma: $ab = ' + prod + '$. '
-        + (dab === sum ? '$\\deg(ab) = ' + dab + ' = \\deg a + \\deg b$.' : '$\\mathfrak{Z}_{' + mod + '}$ da bosh koeffitsiyent $a_mb_n$ nolga teng: $\\deg(ab) = ' + dab + ' &lt; ' + sum + ' = \\deg a + \\deg b$ — halqada nolning bo‘luvchilari bor (1.6-taklif), 1.7-taklif esa butunlik sohasini talab qiladi.'),
-      hStart: (f, c) => '$f = ' + f + '$ ni $' + xc(c) + '$ ga bo‘lamiz. Yuqori qator — $f$ koeffitsiyentlari kattasidan kichigiga. «Qadam» tugmasini bosing.',
+        + (dab === sum ? '$\\deg(ab) = ' + dab + ' = \\deg a + \\deg b$.' : '$\\mathfrak{Z}_{' + mod + '}$ da $a_mb_n$ bosh koeffitsiyent nolga teng: $\\deg(ab) = ' + dab + ' &lt; ' + sum + ' = \\deg a + \\deg b$ — halqada nolning bo‘luvchilari bor (1.6-tasdiq), 1.7-tasdiq esa butunlik sohasini talab qiladi.'),
+      hStart: (f, c) => '$f = ' + f + '$ polinomni $' + xc(c) + '$ ga bo‘lamiz. Yuqori satr — $f$ ning bosh koeffitsiyentdan ozod hadgacha tartibda yozilgan koeffitsiyentlari. «Qadam» tugmasini bosing.',
       hStep: (k, a, c, prev, b) => 'Yangi katak: ' + (prev === null ? T.first + ' $' + a + '$.' : '$' + a + ' + (' + c + ') \\cdot (' + prev + ') = ' + b + '$.'),
-      hDone: (f, c, q, r) => 'Tayyor: $' + f + ' = (' + xc(c) + ')(' + q + ') + (' + r + ')$, qoldiq $' + r + ' = f(' + c + ')$ (Bezu teoremasi). ' + (r === '0' ? 'Qoldiq nol: $' + c + '$ — $f$ ning ildizi, $' + xc(c) + '$ esa $f$ ni bo‘ladi (1.11-teorema).' : 'Qoldiq noldan farqli: $' + c + '$ — $f$ ning ildizi emas.'),
+      hDone: (f, c, q, r) => 'Tayyor: $' + f + ' = (' + xc(c) + ')(' + q + ') + (' + r + ')$, qoldiq $' + r + ' = f(' + c + ')$ (Bezu teoremasi). ' + (r === '0' ? 'Qoldiq nol: $' + c + '$ — $f$ ning ildizi, $' + xc(c) + '$ ikkihad esa $f$ ni bo‘ladi (1.11-teorema).' : 'Qoldiq nolmas: $' + c + '$ — $f$ ning ildizi emas.'),
     },
   });
 

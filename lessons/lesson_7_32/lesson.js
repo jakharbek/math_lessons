@@ -77,7 +77,7 @@
       dbl: '$A^1$ ni 2 ga ko‘paytirish',
       lam: '$A^1$ ga $\\lambda A^2$ qo‘shish',
       det: '$\\det$', area: 'yuz', orient: 'yo‘nalish',
-      pos: 'soat miliga teskari', neg: 'soat mili bo‘yicha', zero: 'vektorlar kollinear',
+      pos: 'soatga teskari', neg: 'soat bo‘yicha', zero: 'vektorlar kollinear',
       note: (d, sw, db, l) => 'det = ' + d + '. ' + (sw ? 'Ustunlar almashtirildi — ishora o‘zgardi (4.2-xossa). ' : '') + (db ? 'Birinchi ustun 2 ga ko‘paytirildi — determinant ikki barobar oshdi (4.4-xossa). ' : '') + (l !== 0 ? 'Birinchi ustunga λA² qo‘shish parallelogrammni A² bo‘ylab siljitadi, lekin determinantni o‘zgartirmaydi (4.6-xossa). ' : ''),
       noteZero: 'Ustunlar kollinear (chiziqli bog‘liq), parallelogramm aynigan: determinant 0 ga teng (4.7-xossa).',
     },

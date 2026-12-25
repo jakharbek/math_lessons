@@ -71,7 +71,7 @@
     uz: {
       fig: (n) => (n + '-rasm'),
       t1: '$g$ asosli sistemada «ustun» usulida qo‘shish va ayirish',
-      t2: 'Sonni qoldiqli bo‘lish yordamida $g$ lik sistemaga o‘tkazish',
+      t2: 'Sonni qoldiqli bo‘lish yordamida $g$ asosli sistemaga o‘tkazish',
       example: 'Misol',
       step: 'Qadam',
       reset: 'Qaytadan',
@@ -86,7 +86,7 @@
       aria2: 'Qoldiqli bo‘lishlar jadvali',
       carry: 'o‘tkazish',
       borrow: 'qarz',
-      start1: (op) => 'Boshlang‘ich ma’lumot: ikki son biri ostiga yozilgan, xonalar o‘ng tomondan tekislangan. «Qadam»ni bosing — avval birliklar ' + (op === '+' ? 'qo‘shiladi' : 'ayriladi') + ', keyin keyingi xona.',
+      start1: (op) => 'Boshlang‘ich ma’lumot: ikki son biri ikkinchisi ostiga yozilgan, xonalar o‘ng chetdan tekislangan. «Qadam»ni bosing — avval birlar ' + (op === '+' ? 'qo‘shiladi' : 'ayiriladi') + ', keyin keyingi xona.',
       addStep: (k, x, y, c, s, g, d, nc) => k + '-xona: ' + x + ' + ' + y + (c ? ' + o‘tkazish ' + c : '') + ' = ' + s + (s >= g ? ' ≥ ' + g + ' — ' + s + ' − ' + g + ' = ' + d + ' yoziladi, keyingi xonaga 1 o‘tkaziladi.' : ' < ' + g + ' — ' + d + ' yoziladi, o‘tkazish yo‘q.'),
       addLast: (c) => c ? ' Xonalar tugadi, o‘tkazilgan 1 yangi katta raqam bo‘ladi.' : '',
       subStep: (k, x, b, y, g, d, nb) => k + '-xona: ' + x + (b ? ' − qarz 1' : '') + ' − ' + y + (nb ? ' < 0 — katta xonadan bir birlik qarz olinadi (bu xonada u ' + g + ' ga teng): ' + (x - b) + ' + ' + g + ' − ' + y + ' = ' + d + '.' : ' = ' + d + ', qarz kerak emas.'),
@@ -95,7 +95,7 @@
       divStep: (q, g, q2, r, k) => q + ' = ' + g + ' · ' + q2 + ' + ' + r + ': ' + r + ' qoldiq — ' + k + '-xona raqami ($g^' + k + '$ koeffitsiyenti). ',
       next: (q) => 'Endi ' + q + ' bo‘linmani bo‘lamiz.',
       stop: (a, g, w) => 'Bo‘linma 0 ga teng — jarayon tugadi. Raqamlar pastdan yuqoriga o‘qiladi: ' + a + ' = (' + w + ')_' + g + '. To‘xtash nol bo‘linmada, nol qoldiqda emas: nol qoldiq oldinroq ham uchrashi mumkin.',
-      zeroEarly: ' Qoldiq 0, lekin bo‘linma hali 0 emas — to‘xtashga erta.',
+      zeroEarly: ' Qoldiq 0, lekin bo‘linma hali 0 emas — to‘xtashga erta (№ 39 tahliliga qarang).',
       letters: ' To‘qqizdan katta raqamlar harflar bilan yozilgan: A = 10, B = 11, …, F = 15.',
     },
   });

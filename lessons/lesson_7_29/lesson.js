@@ -56,8 +56,8 @@
       sum: (name, i, k, terms, v) => '(' + name + ')' + sub(i, k) + ' = ' + terms + ' = ' + v + ' — chap ko‘paytuvchining ' + i + '-satri o‘ng ko‘paytuvchining ' + k + '-ustuniga.',
       mode: 'Rejim',
       mT: '${}^tA$', mProd: '${}^t(AB) = {}^tB \\cdot {}^tA$', mWrong: '${}^tA \\cdot {}^tB$',
-      noteT: (i, k, v) => 'A ning (' + i + '; ' + k + ') o‘rindagi elementi ' + v + ', ᵗA da u (' + k + '; ' + i + ') o‘rinda: satrlar ustunlarga aylandi.',
-      noteProd: (i, k, terms, v) => 'c′' + sub(i, k) + ' = (ᵗB ning ' + i + '-satri) · (ᵗA ning ' + k + '-ustuni) = ' + terms + ' = ' + v + '. Bu AB ning (' + k + '; ' + i + ') o‘rindagi elementi: A ning ' + k + '-satri B ning ' + i + '-ustuniga.',
+      noteT: (i, k, v) => 'A ning (' + i + ', ' + k + ') o‘rindagi elementi ' + v + ', ᵗA da u (' + k + ', ' + i + ') o‘rinda: satrlar ustunlarga aylandi.',
+      noteProd: (i, k, terms, v) => 'c′' + sub(i, k) + ' = (ᵗB ning ' + i + '-satri) · (ᵗA ning ' + k + '-ustuni) = ' + terms + ' = ' + v + '. Bu AB ning (' + k + ', ' + i + ') o‘rindagi elementi: A ning ' + k + '-satri B ning ' + i + '-ustuniga.',
       noteWrong: 'ᵗA · ᵗB — bu (3 × 2)(2 × 3) = 3 × 3, ᵗ(AB) esa 2 × 2: «tabiiy» tartib boshqa matritsa beradi. To‘g‘risi: ᵗ(AB) = ᵗB · ᵗA.',
     },
   });

@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.68">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.68 Polinomlar halqasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n to‘rtinchi bobining 1-§ «Polinomlar halqasi» paragrafi jumlama-jumla: halqaning sodda va sodda transsendent kengaytmasi, polinomlar halqasi, polinom yozuvining yagonaligi, polinomlar halqalarining izomorfizmi, polinomlar halqasini psevdocheksiz ketma-ketliklardan qurish, polinom darajasi, Bezu teoremasi, ildizlar, butunlik sohasida ko‘pi bilan n ta ildiz, polinomlarning algebraik va funksional tengligi hamda barcha yetti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_68/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Maktabda ko‘phad — bu «iks qatnashgan ifoda», iks esa — «qandaydir son». Kulikov <span class="term">polinomlarni</span> (polynomials) boshqacha quradi: $x$ — bu $\mathscr{K}$ halqaga shunday biriktirilgan yangi elementki, uning darajalari orasida hech qanday «tasodifiy» munosabat yo‘q. Bunday kengaytma <em>sodda transsendent</em> kengaytma, uning elementlari esa polinomlar deb ataladi. Bunday qarashda polinom funksiya emas, balki o‘z koeffitsiyentlari bilan bir qiymatli aniqlanadigan $a_0 + a_1x + \ldots + a_nx^n$ formal yozuvdir. So‘ng paragraf polinomlar halqasi istalgan nolmas kommutativ halqa uchun mavjudligini isbotlaydi (uning elementlari — koeffitsiyentlarning «deyarli nol» ketma-ketliklari, ko‘paytirish esa — svyortka), daraja, polinomning qiymati va ildizlar tushunchalarini kiritadi, Bezu teoremasini hamda butunlik sohasi ustida $n$ darajali polinomning ildizlari $n$ tadan ko‘p emasligini isbotlaydi. Oxirgi kichik paragraf nega polinom bilan funksiya har xil narsa ekanini tushuntiradi: $\mathfrak{Z}_2$ ustida $x + x^2$ va $0$ polinomlar har xil, ularning funksiyalari esa bir xil.</p>
+  <p>Tayanamiz: halqalar, qism halqalar, butunlik sohalari — <a data-lesson="7.16"></a>; algebralar izomorfizmlari — <a data-lesson="7.14"></a>; natural sonlar va induksiya (Kulikovda $0 \in \mathbf{N}$) — <a data-lesson="7.18"></a>; chiziqli erklilik — <a data-lesson="7.26"></a>; $\mathfrak{Z}_m$ chegirmalar sinflari halqasi — <a data-lesson="7.59"></a>, Ferma teoremasi — <a data-lesson="7.60"></a>; nisbatlar maydoni va xuddi shunday «qism halqani almashtirish» usuli — <a data-lesson="7.65"></a>; ideallar va bosh ideallar — <a data-lesson="7.64"></a>, <a data-lesson="7.66"></a>. Keyingi paragraf — maydon ustidagi polinomlar, qoldiqli bo‘lish va Yevklid algoritmi — <a data-lesson="7.69"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>polinomlarni saqlash</strong>: <code>numpy.polynomial.Polynomial([5, -2, 0, 1])</code> va <code>sympy.Poly</code> polinomni koeffitsiyentlar ro‘yxati sifatida saqlaydi — bu aynan Kulikovning faqat nolmas hadlari yozib chiqilgan «psevdocheksiz ketma-ketligi»;</li>
+    <li><strong>ko‘paytirish — svyortka</strong>: ko‘paytmaning $c_k = \sum_{i + j = k} a_ib_j$ koeffitsiyentlari — bu <code>numpy.convolve(a, b)</code>; katta sonlarni TFA (tez Furye almashtirishi) orqali tez ko‘paytirish va neyron tarmoqlarning svyortkali qatlamlari ham shunga asoslangan;</li>
+    <li><strong>Gorner sxemasi bo‘yicha hisoblash</strong>: $f(c)$ va $x - c$ ga bo‘lishdagi bo‘linma $n$ ta ko‘paytirish bilan topiladi (Bezu teoremasi) — kutubxonalar va mikrokontrollerlarda polinomlar shunday hisoblanadi;</li>
+    <li><strong>kriptografiya va kodlar</strong>: $\mathfrak{Z}_p$ chekli maydonlar ustidagi polinomlar — Rid — Solomon kodlari, CRC va Shamirning sirni bo‘lib berish sxemasi asosi; aynan u yerda polinom o‘z funksiyasiga teng emasligi muhim: $\mathfrak{Z}_p$ ustida $x^p - x$ polinom nolmas, uning funksiyasi esa aynan nolga teng.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n to‘rtinchi bobi «Bir o‘zgaruvchili polinomlar»ning 1-§ «Polinomlar halqasi» paragrafi bo‘yicha boradi, 459–469-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan harf tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm polinomlarni ko‘paytirishni koeffitsiyentlar ketma-ketliklarining svyortkasi sifatida (1-rasm) hamda $x - c$ ikkihadga Gorner sxemasi bo‘yicha $f(c)$ qoldiq bilan bo‘lishni (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa, $K$ — uning asosiy to‘plami ($\mathscr{L}$ va $L$ ham xuddi shunday). $\mathscr{K}[u]$ — halqa, $K[u]$ — uning asosiy to‘plami. «Qism halqa» — barcha $+$, $-$, $\cdot$ bosh amallarga nisbatan yopiq va $1$ ni o‘z ichiga olgan qism algebra. Polinomlar halqasini qurishda (1.4-teorema): $\oplus$, $\ominus$, $\odot$ — ketma-ketliklar ustidagi amallar, $\bar{0} = (0, 0, \ldots)$, $\bar{1} = (1, 0, 0, \ldots)$; qalin $\boldsymbol{+}$, $\boldsymbol{-}$ — yangi $\mathscr{L}$ halqaning amallari. $\deg a$ — $a$ polinomning darajasi. $f(c_0)$ — polinomning $x = c_0$ dagi qiymati, $f^*$ — polinom beradigan funksiya. $\mathfrak{Z}$ — butun sonlar halqasi, $\mathbf{Z}$ — butun sonlar to‘plami, $\mathfrak{Z}_2 = \mathfrak{Z}/2\mathfrak{Z}$ — $2$ modul bo‘yicha chegirmalar halqasi (maydoni), $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$ — ratsional, haqiqiy, kompleks sonlar maydonlari. Kulikovda natural sonlar noldan boshlanadi. «13.2.1-teorema» havolasi — 13-bob, 2-§, 2.1-teorema (<a data-lesson="7.65"></a>).</p>
+  </div>
+</section>
+
+<section id="extension">
+  <h2>Halqaning sodda transsendent kengaytmasi</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. POLINOMLAR HALQASI</p>
+    <p class="reader-h">Halqaning sodda transsendent kengaytmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459">$\mathscr{K}$ va $\mathscr{L}$ — asosiy to‘plamlari mos ravishda $K$ va $L$ bo‘lgan kommutativ halqalar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti: ikkita birlik elementli kommutativ halqa; $\mathscr{K}$ — «kichigi», $\mathscr{L}$ — uni o‘z ichiga oluvchi «kattasi». Qo‘lyozma harf — halqaning o‘zi (to‘plam amallari bilan birga), oddiy harf — uning asosiy to‘plami: $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ (<a data-lesson="7.16"></a>).</p>
+        <p>Kommutativlik $\alpha_iu^i$ ko‘paytma ko‘paytuvchilar tartibiga bog‘liq bo‘lmasligi va $\alpha_0 + \alpha_1u + \ldots + \alpha_nu^n$ yozuv bir qiymatli ma’noga ega bo‘lishi uchun kerak. Odatiy juftlik: $\mathscr{K} = \mathfrak{Z}$, $\mathscr{L} = \mathscr{R}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="Ta’rif (halqaning sodda kengaytmasi)">TA’RIF. $\mathscr{L}$ halqa <em>$\mathscr{K}$ halqaning $u$ element yordamidagi sodda kengaytmasi</em> deb ataladi, agar quyidagi shartlar bajarilsa:<br>(1) $\mathscr{K}$ — $\mathscr{L}$ halqaning qism halqasi;<br>(2) $L$ dan olingan istalgan $a$ elementni $a = \alpha_0 + \alpha_1u + \ldots + \alpha_nu^n$ ko‘rinishda ifodalash mumkin, bunda $\alpha_0, \alpha_1, \ldots, \alpha_n \in K$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Kengaytma»</strong> — $\mathscr{L}$ halqa $\mathscr{K}$ ni qism halqa sifatida o‘z ichiga oladi: $K \subset L$, $\mathscr{L}$ ning amallari $K$ elementlarida $\mathscr{K}$ ning amallari bilan ustma-ust tushadi, birlik element umumiy ((1) shart).</li>
+          <li><strong>«$u$ element yordamidagi»</strong> — $u \in L$; $\mathscr{K}$ ga bitta yangi element «biriktirilgan».</li>
+          <li><strong>«Sodda»</strong> — <em>bitta</em> element biriktirilgan va $\mathscr{L}$ da boshqa hech narsa yo‘q: har bir element $u$ va $K$ ning elementlari orqali qo‘shish va ko‘paytirish bilan ifodalanadi, ya’ni $\alpha_0 + \alpha_1u + \ldots + \alpha_nu^n$ ko‘rinishga ega ((2) shart). $n$ soni har bir elementda o‘ziniki.</li>
+          <li><strong>$\alpha_0, \ldots, \alpha_n \in K$</strong> — koeffitsiyentlar faqat kichik halqadan olinadi. Ta’rif yozuvning yagona bo‘lishini talab qilmaydi.</li>
+        </ul>
+        <p>Boshqacha aytganda, $\mathscr{L}$ — $K$ va $u$ ni o‘z ichiga olgan eng kichik qism halqa: $\sum\alpha_iu^i$ ko‘rinishdagi ifodalarning yig‘indi va ko‘paytmalari yana shu ko‘rinishda bo‘ladi.</p>
+        <div class="env example" data-name="sodda kengaytmalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[\sqrt{2}] = \{m + n\sqrt{2} \mid m, n \in \mathbf{Z}\}$ — $\mathfrak{Z}$ ning $u = \sqrt{2}$ yordamidagi sodda kengaytmasi: istalgan $\alpha_0 + \alpha_1\sqrt{2} + \alpha_2(\sqrt{2})^2 + \ldots$ ifoda $m + n\sqrt{2}$ ga keltiriladi, chunki $(\sqrt{2})^2 = 2 \in \mathbf{Z}$. Butun Gauss sonlari halqasi $\mathbf{Z}[i]$ — $\mathfrak{Z}$ ning $i$ yordamidagi sodda kengaytmasi. $\mathscr{K}$ ning o‘zi ham $\mathscr{K}$ ning $u = 0$ (yoki istalgan $u \in K$) yordamidagi sodda kengaytmasidir.</p>
+          <p><b>(b) Hayotdan.</b> Faqat butun so‘mlar va kursi ma’lum bitta «shartli birlik» $u$ ishlatiladigan do‘kondagi narxlar: istalgan summa — $\alpha_0 + \alpha_1u$ ko‘rinishidagi kombinatsiya; agar $u^2$ «kvadratlar»ga ham ruxsat berilsa, $u$ ning ko‘phadlari hosil bo‘ladi. To‘lash mumkin bo‘lgan hamma narsa so‘mlar va bitta yangi belgidan quriladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy</code> da <code>QQ.algebraic_field(sqrt(2))</code> — $\mathbf{Q}$ maydonning $\sqrt{2}$ yordamidagi sodda kengaytmasi, elementlari $(\alpha_0, \alpha_1)$ koeffitsiyentlar juftlari sifatida saqlanadi; <code>QQ[x]</code> — $x$ simvol yordamidagi sodda kengaytma, elementlari — istalgan uzunlikdagi koeffitsiyentlar ro‘yxatlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}$ hech qanday $u$ element yordamida $\mathscr{Q}$ ning sodda kengaytmasi bo‘la olmaydi: $\alpha_i$ lari ratsional bo‘lgan $\alpha_0 + \ldots + \alpha_nu^n$ ifodalar to‘plami sanoqli, $\mathbf{R}$ esa sanoqsiz. Boshqa misol: $\{p + q\sqrt{2} \mid p, q \in \mathbf{Q}\}$ maydon — $\mathfrak{Z}$ halqaning $\sqrt{2}$ yordamidagi sodda kengaytmasi emas: uning $\frac{1}{2}$ elementi $\alpha_i$ lari butun bo‘lgan $\alpha_0 + \alpha_1\sqrt{2} + \ldots$ ko‘rinishda yozilmaydi (bunday ifodalar $m$, $n$ butun bo‘lgan $m + n\sqrt{2}$ ga keltiriladi). Koeffitsiyentlar $K$ da yotishi shart.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459">$\mathscr{L} = \mathscr{K}[u]$ yozuvi $\mathscr{L}$ halqa $\mathscr{K}$ halqaning $u$ element yordamidagi sodda kengaytmasi ekanini anglatadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash: kvadrat qavslar — «$\mathscr{K}$ ga $u$ ni biriktirish». Masalan, $\mathbf{Z}[\sqrt{2}]$, $\mathfrak{Z}[i]$. Yozuv qulay: qaysi halqa qaysi element bilan kengaytirilgani darhol ko‘rinadi.</p>
+        <p>Muhimi: $\mathscr{K}[u]$ qaysi $u$ element olingani va u qaysi halqada yotishiga bog‘liq. $\mathfrak{Z}[\sqrt{2}]$ va $\mathfrak{Z}[\sqrt{3}]$ — har xil halqalar, ammo $\mathfrak{Z}[1 + \sqrt{2}] = \mathfrak{Z}[\sqrt{2}]$, chunki $\sqrt{2}$ va $1 + \sqrt{2}$ elementlarning har biri ikkinchisi orqali butun koeffitsiyentlar bilan ifodalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459">Bu holda $\mathscr{L}$ halqaning asosiy to‘plami $K[u]$ bilan ham belgilanadi, $L = K[u]$.</summary>
+      <div class="sent-body">
+        <p>Umuman halqalar uchun qabul qilingan kelishuvning o‘zi: qo‘lyozma harf — halqa, oddiy harf — to‘plam. $\mathscr{K}[u]$ — halqa, $K[u]$ — uning elementlari to‘plami. Paragrafda bundan keyin ikkala yozuv ham uchraydi: «$a \in K[x]$» (to‘plam elementi) va «$\mathscr{K}[x]$ halqada bo‘ladi» (halqa amallari).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="Ta’rif (sodda transsendent kengaytma)">TA’RIF. $\mathscr{L} = \mathscr{K}[u]$ halqa <em>$\mathscr{K}$ halqaning sodda transsendent kengaytmasi</em> deb ataladi, agar quyidagi shart bajarilsa:<br>(3) $K$ to‘plamning istalgan $\alpha_0, \alpha_1, \ldots, \alpha_n$ elementlari uchun $\alpha_0 + \alpha_1u + \ldots + \alpha_nu^n = 0$ tenglikdan $\alpha_0 = 0, \alpha_1 = 0, \ldots, \alpha_n = 0$ tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning asosiy ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{L} = \mathscr{K}[u]$ halqa»</strong> — bu allaqachon sodda kengaytma ((1), (2) shartlar).</li>
+          <li><strong>(3) shart</strong> — $u$ koeffitsiyentlari $K$ dan olingan hech qanday nolmas «ko‘phad»ning ildizi emas: $1, u, u^2, \ldots, u^n$ darajalarning nolga teng yagona chiziqli kombinatsiyasi — trivial kombinatsiya. Bu — $1, u, \ldots, u^n$ sistemaning har bir $n$ da $\mathscr{K}$ ustida <em>chiziqli erkliligi</em> (<a data-lesson="7.26"></a>).</li>
+          <li><strong>«Transsendent»</strong> (lot. <em>transcendere</em> — «chegaradan chiqish») — $u$ element $\mathscr{K}$ ustidagi algebraik munosabatlar «chegarasidan chiqadi». Uning aksi — trivial bo‘lmagan tenglamani qanoatlantiruvchi <em>algebraik</em> element; bunday elementlarga 17-bob bag‘ishlangan.</li>
+        </ul>
+        <p>Element yozuvini $u$ ning darajalari orqali yagona qiladigan narsa aynan (3) shartdir (1.1-tasdiq, <a href="#s8">№&nbsp;8</a>): bitta elementning ikki ifodasi bir-biridan nol kombinatsiyaga farq qiladi, u esa trivial.</p>
+        <div class="env example" data-name="sodda transsendent kengaytmalar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[\pi] \subset \mathscr{R}$ — $\mathfrak{Z}$ ning sodda transsendent kengaytmasi: $\pi$ soni transsendent (Lindeman teoremasi, 1882), butun koeffitsiyentli hech qanday nolmas ko‘phad $x = \pi$ da nolga aylanmaydi. $\mathscr{Q}[e]$ ham shunday. Abstrakt misol — 1.4-teorema quradigan $\mathfrak{Z}[x]$ polinomlar halqasi.</p>
+          <p><b>(b) Hayotdan.</b> Agar retseptda «chimdim» birligi hech qanday gramm orqali ifodalanmasa, «$2$ g $+ 3$ chimdim» yozuvini soddalashtirib ham, boshqasi bilan adashtirib ham bo‘lmaydi: koeffitsiyentlarning har xil majmualari — har xil miqdorlar. Transsendentlik — bu «yangi o‘lchov birligining mustaqilligi».</p>
+          <p><b>(c) Dasturlashda.</b> <code>x = sympy.Symbol('x')</code> simvoli o‘zini transsendent elementdek tutadi: <code>sympy.expand(2 + 3*x - 3*x - 2)</code> faqat barcha koeffitsiyentlar qisqarganida <code>0</code> beradi; biz o‘zimiz qo‘ymagunimizcha, simvolda $x^2 = 2$ ko‘rinishidagi hech qanday munosabat yo‘q.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\sqrt{2}]$ — $\mathfrak{Z}$ ning sodda, ammo transsendent bo‘lmagan kengaytmasi: $\alpha_0 = -2$, $\alpha_1 = 0$, $\alpha_2 = 1$ da $-2 + 0 \cdot \sqrt{2} + 1 \cdot (\sqrt{2})^2 = 0$ ni olamiz, holbuki koeffitsiyentlarning hammasi ham nol emas. $\mathfrak{Z}[i]$ ham shunday: $1 + i^2 = 0$. $\mathscr{K} = \mathscr{K}[0]$ ning o‘zi ham: $u = 0$ da $0 + 1 \cdot u = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="Ta’rif (transsendent element)">Agar $\mathscr{L} = \mathscr{K}[u]$ — $\mathscr{K}$ halqaning $u$ yordamidagi sodda kengaytmasi bo‘lib, $u$ (3) shartlarni qanoatlantirsa, u holda $u$ element <em>$\mathscr{K}$ ga nisbatan transsendent</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>O‘sha (3) shartning o‘zi, lekin kengaytmaning emas, <em>elementning</em> xossasi sifatida: $u$ element $\mathscr{K}$ ga nisbatan transsendent $\iff$ $\mathscr{K}[u]$ — sodda transsendent kengaytma. «$\mathscr{K}$ ga nisbatan» so‘zlari muhim: $\pi$ soni $\mathfrak{Z}$ va $\mathscr{Q}$ ga nisbatan transsendent, $\mathscr{R}$ ga nisbatan esa — yo‘q, chunki $u = \pi$ va $-\pi \in \mathbf{R}$ koeffitsiyentda $-\pi + 1 \cdot u = 0$.</p>
+        <p>Misollar: $\pi$, $e$ — $\mathfrak{Z}$ ga nisbatan transsendent; $\sqrt{2}$, $i$, $\frac{1}{2}$ esa — yo‘q ($u = \frac{1}{2}$ da $2u - 1 = 0$). Dasturlashda: <code>sympy.Symbol('t')</code> simvoli <code>QQ</code> ga nisbatan transsendent, <code>sympy.sqrt(2)</code> esa — yo‘q, uning <code>minimal_polynomial(sqrt(2), x)</code> minimal ko‘phadi $x^2 - 2$ ga teng.</p>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{Q}$ halqaning $u = 2$ elementi $\mathfrak{Z}$ ga nisbatan transsendent emas: $-2 + 1 \cdot u = 0$. Umuman, $K$ halqaning o‘zidagi istalgan element $\mathscr{K}$ ga nisbatan transsendent emas (agar $1 \neq 0$ bo‘lsa).</p>
+        </div>
+        <div class="env note">
+          <p>«(3) shartlarni» — ko‘plikda, vaholanki shart bitta; ma’nosiga ko‘ra — «(3) shartni».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="Ta’rif (polinomlar halqasi, polinom)">Agar $\mathscr{K}[u]$ — $\mathscr{K}$ halqaning $u$ yordamidagi sodda transsendent kengaytmasi bo‘lsa, u holda $\mathscr{K}[u]$ halqa <em>$\mathscr{K}$ ustidagi $u$ ning polinomlari halqasi</em> deb, $\mathscr{K}[u]$ halqaning elementlari esa <em>$\mathscr{K}$ ustidagi $u$ ning polinomlari</em> yoki <em>$\mathscr{K}$ ustidagi polinomlar</em> deb ham ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Polinom»</strong> (yun. <em>poly</em> — ko‘p, lot. <em>nomen</em> — nom; o‘zbekchada «ko‘phad» ham deyiladi) — sodda transsendent kengaytmaning elementi, ya’ni koeffitsiyentlari <em>bir qiymatli aniqlangan</em> $a_0 + a_1u + \ldots + a_nu^n$ ifoda.</li>
+          <li><strong>«$u$ ning»</strong> — $u$ o‘zgaruvchi rolini o‘ynaydi; odatda u $x$ bilan belgilanadi va shunda $\mathscr{K}[x]$ deb yoziladi.</li>
+          <li><strong>«$\mathscr{K}$ ustidagi»</strong> — koeffitsiyentlar $K$ dan olinadi.</li>
+        </ul>
+        <p>Bu yerda polinom — funksiya emas, halqa elementi. Bu farq oxirgi kichik paragrafda muhim bo‘ladi (<a href="#s140">№&nbsp;140</a>).</p>
+        <div class="env example" data-name="polinomlar halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[x]$: $3 - x + 2x^2$; $\mathscr{Q}[x]$: $\frac{1}{2}x - 7$; $\mathfrak{Z}_2[x]$: $1 + x + x^3$ (koeffitsiyentlar — $2$ modul bo‘yicha chegirmalar sinflari). $\mathfrak{Z}[\pi]$ ham — $\mathfrak{Z}$ ustidagi $\pi$ ning polinomlari halqasi, u $\mathfrak{Z}[x]$ ga «izomorf» (1.2-teorema).</p>
+          <p><b>(b) Hayotdan.</b> Pozitsion sistemada yozilgan $3 \cdot 10^2 + 0 \cdot 10 + 7$ soni $10$ ning polinomiga o‘xshaydi, lekin $10$ transsendent emas: $10 \cdot 10^0 - 1 \cdot 10^1 = 0$, shuning uchun «xonadan xonaga o‘tkazish» mumkin. Polinomda bunday o‘tkazishlar yo‘q: $x^2$ hech qachon $x$ va $1$ orqali ifodalanmaydi.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Polinomial regressiya $\hat{y} = w_0 + w_1x + \ldots + w_nx^n$ aynan koeffitsiyentlarni o‘rgatadi; <code>sklearn.preprocessing</code> dagi <code>PolynomialFeatures</code> sinfi $1, x, x^2, \ldots$ belgilarni quradi. Saqlash: <code>numpy.polynomial.Polynomial([3, -1, 2])</code> — $3 - x + 2x^2$ polinom.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\sqrt{2}]$ — $\mathfrak{Z}$ ustidagi $\sqrt{2}$ ning polinomlari halqasi emas: uning elementlarida yagona yozuv yo‘q, $2 = 0 + 0\sqrt{2} + 1 \cdot (\sqrt{2})^2$. Shuning uchun u yerda $2$ elementning «darajasi»ni aniqlab bo‘lmaydi: $0$ mi yoki $2$ mi?</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="1.1-tasdiq">1.1-TASDIQ. <em>$\mathscr{K}[u]$ — $\mathscr{K}$ halqaning $u$ yordamidagi sodda transsendent kengaytmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.1-tasdiqning dastlabki sharti: polinomlar halqasida ishlaymiz. Transsendentliksiz tasdiq noto‘g‘ri — № 9 ga berilgan kontrmisolga qarang.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="459" data-role="1.1-tasdiq"><em>U holda $\mathscr{K}[u]$ halqaning istalgan $a$ elementi uchun, agar $a = a_0 + a_1u + \ldots + a_nu^n$ va $a = a'_0 + a'_1u + \ldots + a'_nu^n$ bo‘lib, bunda $a_i, a'_i \in K$ bo‘lsa, u holda $i = 1, \ldots, n$ uchun $a_i = a'_i$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Polinom yozuvining yagonaligi.</b> Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>Bitta $a$ elementning ikki yozuvi</strong> — $n$ bir xil. Agar yozuvlarning uzunligi har xil bo‘lsa, qisqasi nol koeffitsiyentlar bilan to‘ldiriladi: $a_0 + a_1u = a_0 + a_1u + 0u^2$.</li>
+          <li><strong>Xulosa</strong> — bir xil darajalar oldidagi koeffitsiyentlar ustma-ust tushadi. Demak, polinom — o‘z koeffitsiyentlari majmuasining o‘zi va koeffitsiyentlarni polinomdan «o‘qib olish» mumkin: $a_i$ — «$u^i$ oldidagi koeffitsiyent».</li>
+        </ul>
+        <div class="env example" data-name="koeffitsiyentlarning yagonaligi">
+          <p><b>(a) Sonlarda.</b> Agar $\mathfrak{Z}[x]$ da $(x + 1)^2$ polinom ham $1 + 2x + x^2$, ham $a_0 + a_1x + a_2x^2$ ko‘rinishda yozilgan bo‘lsa, u holda $a_0 = 1$, $a_1 = 2$, $a_2 = 1$ — noma’lum koeffitsiyentlar usuli shunga asoslangan: $(x + 1)(px + q) = 3x^2 + 5x + 2$ dan $p = 3$, $p + q = 5$, $q = 2$ ni olamiz.</p>
+          <p><b>(b) Hayotdan.</b> Agar nominallar bir-biridan mustaqil bo‘lsa, «$100$ lik $3$ ta qog‘oz pul va $10$ lik $2$ ta tanga» qaytimi bir qiymatli; «transsendent» nominallarda bir kombinatsiyani boshqasiga maydalab bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Ikki obyekt — <code>Polynomial([1, 2, 1])</code> va <code>Polynomial([1, 2, 1, 0])</code> — teng (<code>trim()</code> dan keyin <code>==</code> amali <code>True</code> beradi): polinomlarni solishtirish — koeffitsiyentlar ro‘yxatlarini oxiridagi nollarsiz solishtirish demakdir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: transsendentliksiz">
+          <p>$\mathbf{Z}[\sqrt{2}]$ da (transsendent bo‘lmagan kengaytma) $2$ element $u = \sqrt{2}$ bo‘lganda ham $2 + 0u + 0u^2$, ham $0 + 0u + 1 \cdot u^2$ ko‘rinishda yoziladi: koeffitsiyentlar har xil. $u = 2$ bo‘lganda $\mathfrak{Z}_5[u]$ deb qaraladigan $\mathfrak{Z}_5$ da: $1 = 1 + 0u = 2 + 2u$ ($2 + 4 = 6 \equiv 1$).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$i = 1, \ldots, n$ uchun» deb bosilgan, aslida «$i = 0, 1, \ldots, n$ uchun» bo‘lishi kerak: ozod hadlar ham ustma-ust tushadi, $a_0 = a'_0$. Isbot oxirida ham shunday deyilgan (<a href="#s12">№&nbsp;12</a>).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$a = a'_0 + \ldots$ yozuvida $a'_0$ ning $0$ indeksi bo‘yoq bilan to‘lib qolgan va $\theta$ ga o‘xshaydi; ma’nosiga va isbotga ko‘ra — $a'_0$.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$a_0 + a_1u + \ldots + a_nu^n$ dagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan ($+ \ldots$ / $\ldots +$); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.1-tasdiqning isboti"><span class="sp">Isbot.</span> Agar quyidagi tenglik o‘rinli bo‘lsa: $$a = a_0 + a_1u + \ldots + a_nu^n = a'_0 + a'_1u + \ldots + a'_nu^n \quad (a_i, a'_i \in K),$$ u holda $$\text{(1)}\quad a_0 - a'_0 + (a_1 - a'_1)u + \ldots + (a_n - a'_n)u^n = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bir yozuvdan ikkinchisini ayiramiz: $a - a = 0$. Bu o‘tish halqa aksiomalariga ko‘ra qonuniy: qo‘shish kommutativ va assotsiativ, ko‘paytirish distributiv, shuning uchun $a_iu^i - a'_iu^i = (a_i - a'_i)u^i$ va qo‘shiluvchilarni darajalar bo‘yicha guruhlash mumkin. Koeffitsiyentlari $a_i - a'_i \in K$ bo‘lgan ($K$ ayirishga nisbatan yopiq) $1, u, \ldots, u^n$ ning nolga teng chiziqli kombinatsiyasi hosil bo‘ldi.</p>
+        <p>Misol: $1 + 2u + u^2 = a'_0 + a'_1u + a'_2u^2$ dan $(1 - a'_0) + (2 - a'_1)u + (1 - a'_2)u^2 = 0$ kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.1-tasdiqning isboti">Shartga ko‘ra, $u$ element $\mathscr{K}$ ga nisbatan transsendentdir.</summary>
+      <div class="sent-body">
+        <p>Dastlabki shartni eslatish: $\mathscr{K}[u]$ — sodda transsendent kengaytma, ya’ni $u$ uchun (3) shart bajarilgan (<a href="#s5">№&nbsp;5</a>, <a href="#s6">№&nbsp;6</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.1-tasdiqning isboti">Shuning uchun (1) dan $i = 0, 1, \ldots, n$ uchun $a_i - a'_i = 0$ va $a_i = a'_i$ tengliklar kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>(3) shart $\alpha_i = a_i - a'_i$ koeffitsiyentlarga qo‘llaniladi: ularning hammasi nol. $a_i - a'_i = 0$ ning ikkala tomoniga $a'_i$ ni qo‘shib, $a_i = a'_i$ ni olamiz. Bu yerda diapazon to‘g‘ri: $i = 0, 1, \ldots, n$ (tasdiq ifodasida esa bosma xato — «$i = 1$»).</p>
+        <p>Xulosa: polinomlar halqasida «element sifatida teng» = «koeffitsiyentma-koeffitsiyent teng». Teskarisi ravshan. Bu — polinomlarning <em>algebraik tengligi</em>; paragraf oxirida u funksional tenglik bilan solishtiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teorema">1.2-TEOREMA. <em>$\mathscr{K}$ va $\mathscr{L}$ — kommutativ halqalar, $\varphi$ — $\mathscr{K}$ ning $\mathscr{L}$ ustiga izomorfizmi, $\mathscr{K}[x]$ va $\mathscr{L}[y]$ esa — mos ravishda $\mathscr{K}$ va $\mathscr{L}$ halqalarning sodda transsendent kengaytmalari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.2-teoremaning dastlabki shartlari. Bu yerda $\mathscr{L}$ endi $\mathscr{K}$ ning kengaytmasi emas, balki unga izomorf bo‘lgan boshqa halqa: $\varphi\colon K \to L$ — qo‘shish, qarama-qarshi element, ko‘paytirish va birlik elementni saqlaydigan biyeksiya (<a data-lesson="7.14"></a>). Masalan, $\mathscr{K} = \mathscr{L} = \mathscr{C}$ va $\varphi(z) = \bar{z}$ (qo‘shmasiga o‘tish) yoki $\mathscr{K} = \mathfrak{Z}$, $\mathscr{L} = \{(n, n) \mid n \in \mathbf{Z}\}$ — komponentalab amallar kiritilgan $\mathbf{Z} \times \mathbf{Z}$ halqaning «diagonali», $\varphi(n) = (n, n)$.</p>
+        <p>$x$ element $\mathscr{K}$ ustida, $y$ esa $\mathscr{L}$ ustida transsendent; harflar har xil, chunki bular har xil halqalarning elementlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teorema"><em>U holda $\mathscr{K}[x] \cong \mathscr{L}[y]$, shu bilan birga $\mathscr{K}[x]$ halqaning $\mathscr{L}[y]$ halqa ustiga $x$ ni $y$ ga o‘tkazuvchi va $\mathscr{K}$ halqaning $\mathscr{L}$ ustiga $\varphi$ izomorfizmini davom ettiruvchi yagona izomorfizmi mavjud.</em></summary>
+      <div class="sent-body">
+        <p><b>Polinomlar halqasi izomorfizm aniqligida yagonadir.</b> Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\mathscr{K}[x] \cong \mathscr{L}[y]$</strong> — halqalar izomorf: ular bir xil tuzilgan, faqat elementlarining «nomlari» bilan farq qiladi.</li>
+          <li><strong>«$x$ ni $y$ ga o‘tkazuvchi va $\varphi$ ni davom ettiruvchi»</strong> — $\psi$ izomorfizm shunday ta’sir qiladi: $a \in K$ uchun $\psi(a) = \varphi(a)$, $\psi(x) = y$. Bu holda albatta $\psi(a_0 + \ldots + a_mx^m) = \varphi(a_0) + \ldots + \varphi(a_m)y^m$ — «koeffitsiyentlarga $\varphi$ ni qo‘llash va $x$ ni $y$ ga almashtirish».</li>
+          <li><strong>«Yagona»</strong> — shu ikki xossaga ega boshqa izomorfizm yo‘q: $K$ dagi va $x$ dagi qiymatlar hamma narsani aniqlaydi.</li>
+        </ul>
+        <div class="env example" data-name="polinomlar halqalarining izomorfizmi">
+          <p><b>(a) Sonlarda.</b> Qo‘shmasiga o‘tish $\varphi(z) = \bar{z}$ — $\mathscr{C}$ ning avtomorfizmi. Teorema $\mathscr{C}[x]$ ning avtomorfizmini beradi: $\psi((1 + i) + 2ix^2) = (1 - i) - 2ix^2$. Yana: $\mathfrak{Z}[x] \cong \mathfrak{Z}[\pi]$, $x \mapsto \pi$ — ikkalasi ham $\mathfrak{Z}$ ustidagi polinomlar halqasi (natija, <a href="#s24">№&nbsp;24</a>).</p>
+          <p><b>(b) Hayotdan.</b> «$x$ chimdim» yozilgan retsept va uning boshqa tilga «$y$ pinches» deb o‘girilgan nusxasi — ayni bir retsept: so‘zlarning ($\varphi$) va birlikning ($x \mapsto y$) tarjimasi butun matnni bir qiymatli tarjima qiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>Poly(expr, x).subs(x, y)</code> va koeffitsiyentlar turini almashtirish (masalan, <code>ZZ</code> dan butun sonlarning izomorf realizatsiyasiga o‘tish) algebrani o‘zgartirmaydi: <code>sympy.Poly(1 + 2*x, x)</code> va <code>sympy.Poly(1 + 2*y, y)</code> bir xil qo‘shiladi va ko‘paytiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: transsendentliksiz">
+          <p>$\mathfrak{Z}[\sqrt{2}]$ va $\mathfrak{Z}[\pi]$ — bitta $\mathfrak{Z}$ halqaning sodda kengaytmalari, ammo ular izomorf emas: birinchisida $u^2 = 2$ bo‘ladigan $u$ element bor, ikkinchisida esa $u^2 = 2$ tenglama yechimga ega emas ($(a_0 + a_1\pi + \ldots)^2$ polinomning $a_n^2\pi^{2n}$ yuqori hadi $n \geqslant 1$ da yo‘qolmaydi). Transsendentlik ikkala kengaytmaga ham kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{K}[x]$ halqaning $\mathscr{L}[y]$ halqaga quyidagicha aniqlanadigan akslantirishini $\psi$ bilan belgilaymiz: $K[x]$ dan olingan istalgan $a = a_0 + \ldots + a_mx^m$ uchun $$\psi(a_0 + \ldots + a_mx^m) = \varphi(a_0) + \ldots + \varphi(a_m)y^m.$$</summary>
+      <div class="sent-body">
+        <p>Izomorfizmga nomzod: koeffitsiyentlarga $\varphi$ ni qo‘llash, $x$ ni $y$ ga almashtirish. Ta’rif 1.1-tasdiq tufayli to‘g‘ri aniqlangan (qiymat $a$ ning yozuviga bog‘liq emas): $a$ ning $x$ darajalari orqali yozuvi yagona (nol bosh koeffitsiyentlar aniqligida, ular esa $\varphi(0)y^k = 0$ ni beradi). Bu yerda $x$ ning transsendentligi ishlaydi.</p>
+        <p>Misol: $\mathscr{K} = \mathscr{L} = \mathscr{C}$, $\varphi(z) = \bar{z}$, $a = 3 + ix$: $\psi(a) = 3 - iy$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">$\psi$ quyidagi shartlarni qanoatlantirishini ko‘rish qiyin emas: $K$ dan olingan istalgan $a_0$ uchun $\psi(a_0) = \varphi(a_0)$, $\psi(x) = y$ va $\operatorname{Im}\psi = L[y]$.</summary>
+      <div class="sent-body">
+        <ul>
+          <li>$\psi(a_0) = \varphi(a_0)$: $a_0 \in K$ elementning yozuvi bitta ozod haddan iborat ($m = 0$).</li>
+          <li>$\psi(x) = y$: $x = 0 + 1 \cdot x$, $\psi(x) = \varphi(0) + \varphi(1)y = 0 + 1 \cdot y = y$ — izomorfizm $0$ ni $0$ ga va $1$ ni $1$ ga o‘tkazadi.</li>
+          <li>$\operatorname{Im}\psi = L[y]$ — $\psi$ akslantirish «ustiga»: istalgan $b_0 + \ldots + b_my^m \in L[y]$ — $\varphi^{-1}(b_0) + \ldots + \varphi^{-1}(b_m)x^m$ ning obrazi, chunki $\varphi$ — $K$ ning $L$ ustiga biyeksiyasi.</li>
+        </ul>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$\psi(a_0) = \varphi(a_0)$ dagi «$=$» belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">Bundan tashqari, $\psi$ akslantirish $\mathscr{K}[x]$ halqaning bosh amallarini saqlaydi.</summary>
+      <div class="sent-body">
+        <p>Reja: $\psi(a + b) = \psi(a) + \psi(b)$ (keyingi jumla), $\psi(-a) = -\psi(a)$, $\psi(ab) = \psi(a)\psi(b)$, $\psi(1) = 1$ ni tekshirish (<a href="#s19">№&nbsp;19</a>). Kulikovda halqaning «bosh amallari» — signaturadagi $+$, $-$, $\cdot$, $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">Haqiqatan ham, agar $a = a_0 + \ldots + a_mx^m$ va $b = b_0 + \ldots + b_nx^n$ $(m \leqslant n)$, $a, b \in K[x]$ bo‘lsa, u holda $$\psi(a + b) = \psi((a_0 + b_0) + \ldots + (a_m + b_m)x^m + b_{m+1}x^{m+1} + \ldots + b_{n-1}x^{n-1} + b_nx^n) = \varphi(a_0 + b_0) + \ldots + \varphi(a_m + b_m)y^m + \varphi(b_{m+1})y^{m+1} + \ldots + \varphi(b_{n-1})y^{n-1} + \varphi(b_n)y^n = (\varphi(a_0) + \ldots + \varphi(a_m)y^m) + (\varphi(b_0) + \ldots + \varphi(b_n)y^n) = \psi(a) + \psi(b).$$</summary>
+      <div class="sent-body">
+        <p>Tengliklar zanjiri qadamma-qadam:</p>
+        <ol>
+          <li>$a + b$ yig‘indi $x$ ning darajalari bo‘yicha yoziladi: $x^i$ oldidagi koeffitsiyentlar qo‘shiladi (distributivlik $a_ix^i + b_ix^i = (a_i + b_i)x^i$); $i &gt; m$ da $a$ ning koeffitsiyentlari yo‘q — $b_i$ lar qoladi.</li>
+          <li>$\psi$ ning ta’rifi: har bir koeffitsiyentga $\varphi$ ni qo‘llaymiz, $x \to y$.</li>
+          <li>$\varphi$ — izomorfizm: $\varphi(a_i + b_i) = \varphi(a_i) + \varphi(b_i)$; so‘ng $\mathscr{L}[y]$ da qavslarni ochamiz va qo‘shiluvchilarni guruhlaymiz.</li>
+          <li>Ta’rifga ko‘ra $\psi(a)$ va $\psi(b)$ hosil bo‘ldi.</li>
+        </ol>
+        <p>Misol ($\varphi(z) = \bar{z}$): $a = i + x$, $b = 1 + ix^2$; $\psi(a + b) = \psi((1 + i) + x + ix^2) = (1 - i) + y - iy^2 = (-i + y) + (1 - iy^2)$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda formula bir necha satrga bo‘lingan; $b = b_0 + \ldots + b_nx^n$ yozuvidagi ko‘p nuqta, «$=$» va «$+$» belgilari satr ko‘chirilgan joylarda takrorlangan. Iqtibosda formula bitta satrda, har bir belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">Xuddi shunga o‘xshash, quyidagilarni ko‘rsatish mumkin: $$\psi(-a) = -\psi(a),\quad \psi(ab) = \psi(a)\psi(b),\quad \psi(1_{\mathscr{K}}) = 1_{\mathscr{L}}.$$</summary>
+      <div class="sent-body">
+        <p>Eng mazmunlisini — ko‘paytirishni tekshiramiz. $ab$ ko‘paytmaning $x^k$ oldidagi koeffitsiyenti — $\sum_{i+j=k} a_ib_j$, shuning uchun</p>
+        <div class="eq nonum plain">$$\psi(ab) = \sum_k \varphi\Bigl(\sum_{i+j=k} a_ib_j\Bigr)y^k = \sum_k \Bigl(\sum_{i+j=k} \varphi(a_i)\varphi(b_j)\Bigr)y^k = \psi(a)\psi(b),$$</div>
+        <p>chunki $\varphi$ yig‘indi va ko‘paytmani saqlaydi, $\mathscr{L}[y]$ da esa $\psi(a)\psi(b)$ ko‘paytma xuddi shu formula bo‘yicha ochiladi. Qarama-qarshi element: $\psi(-a) = \sum \varphi(-a_i)y^i = -\sum\varphi(a_i)y^i$. Birlik element: $\psi(1_{\mathscr{K}}) = \varphi(1_{\mathscr{K}}) = 1_{\mathscr{L}}$.</p>
+        <p>Bu yerda $1_{\mathscr{L}}$ — $\mathscr{L}$ halqaning birligi, u $\mathscr{L}[y]$ ning ham birligidir (qism halqaning birligi xuddi shu).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">Demak, $\psi$ — $\mathscr{K}[x]$ ning $\mathscr{L}[y]$ ustiga $x$ ni $y$ ga o‘tkazuvchi va $\varphi$ izomorfizmni davom ettiruvchi izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>Izomorfizm = biyektiv gomomorfizm. Amallarning saqlanishi isbotlandi, «ustiga» — bu $\operatorname{Im}\psi = L[y]$. Kitobda aytib o‘tilmagan inyektivlik qoladi: agar $\psi(a) = \varphi(a_0) + \ldots + \varphi(a_m)y^m = 0$ bo‘lsa, $y$ ning transsendentligiga ko‘ra barcha $\varphi(a_i) = 0$, $\varphi$ inyektiv bo‘lgani uchun esa barcha $a_i = 0$, ya’ni $a = 0$. Yadro nol — gomomorfizm inyektiv.</p>
+        <div class="env note">
+          <p>$\psi$ ning inyektivligi kitobda oshkora isbotlanmagan; u $y$ ning $\mathscr{L}$ ustida transsendentligidan kelib chiqadi (yuqoridagi mulohaza). Dastlabki shartning ikkinchi yarmi — $\mathscr{L}[y]$ ning <em>transsendent</em> kengaytma ekani — aynan shu yerda ishlatiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460" data-role="1.2-teoremaning isboti">Ko‘rsatilgan xossalarga ega yagona izomorfizm mavjudligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik isbotlandi; yagonalik qoldi. Standart usul: yana bir shunday $\psi_1$ izomorfizmni olib, u har bir elementda $\psi$ bilan ustma-ust tushishini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="460–461" data-role="1.2-teoremaning isboti">Faraz qilaylik, $\psi_1$ — $\mathscr{K}[x]$ halqaning $\mathscr{L}[y]$ halqa ustiga shunday boshqa izomorfizmiki, $K$ dan olingan istalgan $a_0$ uchun $\psi_1(a_0) = \varphi(a_0)$ va $\psi_1(x) = y$.</summary>
+      <div class="sent-body">
+        <p>«Boshqa» — «yana qandaydir» ma’nosida; uning $\psi$ dan farq qilish-qilmasligi hozircha noma’lum. Uning faqat ikki xossasi kerak: $K$ da $\varphi$ bilan ustma-ust tushadi va $x$ ni $y$ ga o‘tkazadi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$\psi_1(a_0) = \varphi(a_0)$ dagi «$=$» belgisi 460-betdan 461-betga ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461" data-role="1.2-teoremaning isboti">U holda $K[x]$ dan olingan istalgan $a = a_0 + \ldots + a_mx^m$ uchun $$\psi_1(a) = \psi_1(a_0) + \ldots + \psi_1(a_m)\psi_1(x^m) = \varphi(a_0) + \varphi(a_1)y + \ldots + \varphi(a_m)y^m = \psi(a);$$ shunday qilib, $\psi_1 = \psi$. □</summary>
+      <div class="sent-body">
+        <p>Qadamlar: $\psi_1$ — gomomorfizm, shuning uchun yig‘indi va ko‘paytmalarni saqlaydi: $\psi_1(a_ix^i) = \psi_1(a_i)\psi_1(x)^i$; so‘ng $\psi_1(a_i) = \varphi(a_i)$ va $\psi_1(x)^i = y^i$. $\psi$ uchun olingan formulaning o‘zi hosil bo‘ldi. Demak, polinomlar halqasining gomomorfizmi koeffitsiyentlardagi va $x$ dagi qiymatlari bilan aniqlanadi — bu asosiy amaliy xulosa.</p>
+        <p>Yagonalik uchun $\psi_1$ ning inyektivligi kerak emas: $K$ da va $x$ da xuddi shu qiymatlarga ega istalgan <em>gomomorfizm</em> ham $\psi$ bilan ustma-ust tushadi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$\varphi(a_m)y^m$ oldidagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461" data-role="Natija">NATIJA. <em>$\mathscr{K}[x]$ va $\mathscr{K}[y]$ — kommutativ $\mathscr{K}$ halqaning ikkita sodda transsendent kengaytmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.2-teoremaning xususiy holi: $\mathscr{L} = \mathscr{K}$ va $\varphi = \mathrm{id}_K$ — ayniy akslantirish (halqaning o‘ziga izomorfizmi). Ikki transsendent $x$, $y$ element har xil halqalarda ham, bitta halqada ham yotishi mumkin (masalan, $\mathfrak{Z}$ ustida transsendent $\pi$ va $e$ — ikkalasi ham $\mathscr{R}$ da).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461" data-role="Natija"><em>U holda $\mathscr{K}[x] \cong \mathscr{K}[y]$, shu bilan birga $\mathscr{K}[x]$ halqaning $\mathscr{K}[y]$ halqa ustiga $x$ ni $y$ ga o‘tkazuvchi va $K$ da ayniy akslantirishni indutsirlovchi yagona izomorfizmi mavjud.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: «$K$ da ayniy akslantirishni indutsirlovchi» — izomorfizmning $K$ ga toraymasi $\mathrm{id}_K$ ga teng, ya’ni koeffitsiyentlar o‘zgarmaydi, faqat harf o‘zgaradi: $a_0 + \ldots + a_mx^m \mapsto a_0 + \ldots + a_my^m$.</p>
+        <p>Ma’nosi: $\mathscr{K}$ ustidagi polinomlar halqasi o‘zgaruvchining nomini almashtirish aniqligida <em>bitta</em>. Shuning uchun u aynan qanday qurilganini aniqlashtirmasdan «$\mathscr{K}[x]$ polinomlar halqasi» haqida gapirish mumkin (1.4-teorema uni qurishning bir usulini beradi).</p>
+        <div class="env example" data-name="o‘zgaruvchini qayta nomlash">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[\pi] \cong \mathfrak{Z}[e]$: $3 - \pi^2 \mapsto 3 - e^2$ (ikkala son ham $\mathfrak{Z}$ ustida transsendent). Demak, $\pi$ uchun to‘g‘ri bo‘lgan butun koeffitsiyentli hech qanday polinomial ayniyat uni $e$ dan farqlamaydi.</p>
+          <p><b>(b) Hayotdan.</b> Kvadrat yuzining $s^2$ va $a^2$ formulalari — ayni bir formula; o‘zgaruvchining nomi algebraga ta’sir qilmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Poly(3 - x**2, x).as_expr().subs(x, y)</code> — $y$ ning o‘sha polinomi; kodda o‘zgaruvchini qayta nomlash (refaktoring) dasturning ishlashini o‘zgartirmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Elementlardan biri transsendent bo‘lmasa, izomorfizm yo‘q: $\mathfrak{Z}[\pi] \not\cong \mathfrak{Z}[i]$, chunki $\mathfrak{Z}[i]$ da kvadrati $-1$ ga teng element bor, $\mathfrak{Z}[\pi]$ da esa ($\mathfrak{Z}[x]$ da ham) bunday element yo‘q: $n \geqslant 1$ da $(a_0 + \ldots + a_n\pi^n)^2$ ning bosh koeffitsiyenti $a_n^2 \neq 0$, $n = 0$ da esa $a_0^2 \geqslant 0$ hosil bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="existence">
+  <h2>Kommutativ halqaning sodda transsendent kengaytmasi mavjudligi haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">Kommutativ halqaning sodda transsendent kengaytmasi mavjudligi haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">$\mathscr{K}$ — nolmas kommutativ halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti. «Nolmas» — $1 \neq 0$: $\{0\}$ nol halqada yagona $(0, 0, \ldots)$ ketma-ketlik bor, barcha «polinomlar» ustma-ust tushadi va quradigan narsaning o‘zi yo‘q. Shu paytgacha polinomlar halqasi <em>ta’riflangan</em> edi, ammo uning mavjudligi ma’lum emas edi. Kichik paragraf uni oshkor quradi.</p>
+        <p>Qurish rejasi: (1) nolmas hadlari soni chekli bo‘lgan $(a_0, a_1, \ldots)$ koeffitsiyentlar ketma-ketliklarini olish; (2) qo‘shishni komponentalab, ko‘paytirishni svyortka bilan berish — kommutativ $\mathscr{L}_1$ halqa hosil bo‘ladi (1.3-lemma); (3) $x = (0, 1, 0, \ldots)$ ketma-ketlik transsendent bo‘lib chiqadi; (4) $\mathscr{K}$ haqiqiy qism halqaga aylanishi uchun $(a_0, 0, 0, \ldots)$ konstantalarni $a_0 \in K$ elementlar bilan «yopishtirish» (1.4-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461" data-role="Ta’rif (psevdocheksiz ketma-ketlik)">$K$ elementlarining chekli sondagi hadlaridan boshqa barcha $a_i$ hadlari nolga teng bo‘lgan cheksiz $a = (a_0, a_1, \ldots, )$ ketma-ketligi <em>$\mathscr{K}$ ustidagi psevdocheksiz ketma-ketlik</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$K$ elementlarining cheksiz ketma-ketligi»</strong> — $\mathbf{N} \to K$ akslantirish, $i \mapsto a_i$ (nomerlar noldan boshlanadi).</li>
+          <li><strong>«Chekli sondagi hadlaridan boshqa barcha hadlari nolga teng»</strong> — nolmas hadlar soni chekli (bitta ham bo‘lmasligi mumkin). Ketma-ketlik «deyarli butunlay nollardan iborat».</li>
+          <li><strong>«Psevdocheksiz»</strong> — shaklan cheksiz, mohiyatan esa chekli: biror joydan boshlab faqat nollar keladi. Bu — faqat koeffitsiyentlari bilan yozilgan bo‘lajak $a_0 + a_1x + a_2x^2 + \ldots$ polinomning o‘zi.</li>
+        </ul>
+        <div class="env example" data-name="psevdocheksiz ketma-ketliklar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ ustidagi $(5, -2, 0, 1, 0, 0, \ldots)$ — bo‘lajak $5 - 2x + x^3$ polinom; $(0, 0, \ldots)$ — nol polinom; $\mathscr{Q}$ ustidagi $(\frac{1}{2}, 0, 0, \ldots)$ — $\frac{1}{2}$ konstanta.</p>
+          <p><b>(b) Hayotdan.</b> Do‘kon cheki: katalogdagi cheksiz tovarlar ro‘yxatining har biri bo‘yicha miqdor ko‘rsatilgan, ammo sotib olingan tovarlar soni chekli, qolganlari — nollar.</p>
+          <p><b>(c) Dasturlashda.</b> Siyrak massiv: <code>{0: 5, 1: -2, 3: 1}</code> — «nomer → nolmas koeffitsiyent» lug‘ati; <code>sympy</code> polinomlarni (<code>Poly.as_dict()</code>), mashinaviy o‘qitish esa belgilarning siyrak vektorlarini (<code>scipy.sparse</code>) shunday saqlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 1, 1, \ldots)$ — psevdocheksiz emas: nolmas hadlari cheksiz ko‘p. Bu — $1 + x + x^2 + \ldots$ «darajali qator»; bunday ketma-ketliklar boshqa halqani — $1 - x$ teskarilanuvchi bo‘lgan formal darajali qatorlar halqasini hosil qiladi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(a_0, a_1, \ldots, )$ yozuvida ko‘p nuqtadan keyin ortiqcha vergul bosilgan; kitob keyinroq yozganidek (<a href="#s30">№&nbsp;30</a>), $(a_0, a_1, \ldots)$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">Har qanday psevdocheksiz $a$ ketma-ketlik uchun shunday $n$ natural son mavjudki, barcha $i \geqslant n$ uchun $a_i = 0$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning boshqacha ifodasi: agar nolmas hadlarning nomerlari $i_1 &lt; \ldots &lt; i_k$ bo‘lsa, $n = i_k + 1$ mos keladi; nolmas hadlar bo‘lmasa — $n = 0$ (Kulikovda $0$ — natural son). Masalan, $(5, -2, 0, 1, 0, \ldots)$ uchun $n = 4$ (va undan katta istalgan son) mos keladi.</p>
+        <p>Aksincha, agar $i \geqslant n$ da $a_i = 0$ bo‘lsa, nolmas hadlar soni $n$ dan ko‘p emas. Demak, bu hisoblash uchun qulay teng kuchli ta’rif: $\sum a_ib_j$ ko‘rinishidagi yig‘indilar bundan keyin chekli bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">$\mathscr{K}$ ustidagi barcha psevdocheksiz ketma-ketliklar to‘plamini $L_1$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$L_1$ — bo‘lajak $\mathscr{L}_1$ halqaning asosiy to‘plami. $1$ indeksi — oxirida «tuzatilgan» $L$ to‘plam qurilishi uchun (<a href="#s70">№&nbsp;70</a>): unda konstantalar $K$ elementlari bilan almashtirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">$L_1$ to‘plamda tenglik munosabatini kiritamiz: $(a_0, a_1, \ldots) = (b_0, b_1, \ldots)$ shunda va faqat shunda o‘rinli deb hisoblaymiz, qachonki istalgan $i$ natural son uchun $a_i = b_i$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Bir xil nomerli barcha hadlari teng bo‘lganda ketma-ketliklar teng — bu $\mathbf{N} \to K$ funksiyalarning odatdagi tengligi. Keyinchalik aynan shu narsa polinom yozuvining yagonaligiga aylanadi: $(1, 2, 1, 0, \ldots) \neq (1, 2, 0, 1, 0, \ldots)$, ya’ni $1 + 2x + x^2 \neq 1 + 2x + x^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">Istalgan ikki $a = (a_0, a_1, \ldots)$ va $b = (b_0, b_1, \ldots)$ elementning yig‘indisi quyidagi tenglik bilan aniqlanadi: $$a \oplus b = (a_0 + b_0, a_1 + b_1, \ldots).$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shish komponentalab bajariladi — vektorlarni qo‘shish kabi. $\oplus$ belgisi ketma-ketliklar ustidagi yangi amalni $K$ dagi $+$ qo‘shishdan farqlaydi. Natija yana psevdocheksiz: agar $i \geqslant n$ da $a_i = 0$ va $i \geqslant m$ da $b_i = 0$ bo‘lsa, u holda $i \geqslant \max(n, m)$ da $a_i + b_i = 0$ bo‘ladi.</p>
+        <p>$\mathfrak{Z}$ ustida misol: $(1, 2, 0, \ldots) \oplus (3, -2, 5, 0, \ldots) = (4, 0, 5, 0, \ldots)$ — bu $(1 + 2x) + (3 - 2x + 5x^2) = 4 + 5x^2$. <code>numpy</code> da: <code>np.polynomial.polynomial.polyadd([1, 2], [3, -2, 5])</code>.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$b = (b_0, b_1, \ldots)$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">Quyida $a + b$ yig‘indining $i$-komponentasini $(a \oplus b)_i$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Belgilash: $(a \oplus b)_i = a_i + b_i$. U distributivlikni isbotlashda kerak bo‘ladi (<a href="#s48">№&nbsp;48</a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a + b$ yig‘indi» deb bosilgan — oddiy plyus bilan; kitobning belgilashlariga ko‘ra $a \oplus b$ (ketma-ketliklar yig‘indisi) bo‘lishi kerak. 1-§ da amal belgilari muntazam almashib qolgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s48">№&nbsp;48</a>, <a href="#s55">№&nbsp;55</a>, <a href="#s65">№&nbsp;65</a>): iqtibosda — bosilganidek. Ma’nosi bir qiymatli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">$K$ dan olingan $\lambda$ elementning $L_1$ dan olingan $a$ elementga ko‘paytmasi $\lambda a = (\lambda a_0, \lambda a_1, \ldots)$ formula bilan aniqlanadi.</summary>
+      <div class="sent-body">
+        <p>«Songa» (skalyarga) ko‘paytirish — vektorlardagidek komponentalab. Bu hali ikki ketma-ketlikni ko‘paytirish emas, balki yordamchi amal: uning yordamida istalgan ketma-ketlik $a_0u_0 \oplus a_1u_1 \oplus \ldots$ ko‘rinishda yoziladi (<a href="#s53">№&nbsp;53</a>). Misol: $3 \cdot (1, -2, 0, \ldots) = (3, -6, 0, \ldots)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">Xususan, $\ominus a = (-1)a = (-a_0, -a_1, \ldots)$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>Qarama-qarshi element — $-1$ ga ko‘paytirish: barcha hadlar ishorasini o‘zgartiradi. Masalan, $\ominus(1, -2, 0, \ldots) = (-1, 2, 0, \ldots)$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$(-a_0, -a_1, \ldots)$ da $a_1$ oldidagi minus to‘liq bosilmagan (chiziqchaning bir bo‘lagi ko‘rinadi); ma’nosiga ko‘ra — $-a_1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">$L_1$ da qo‘shish kommutativ, assotsiativ, $\bar{0} = (0, 0, \ldots)$ neytral elementga ega va $L_1$ dan olingan har bir $a$ uchun $\ominus a$ element qarama-qarshi element bo‘ladi, ya’ni $a \oplus (\ominus a) = \bar{0}$.</summary>
+      <div class="sent-body">
+        <p>To‘rtala xossa ham komponentalab tekshiriladi va $K$ da qo‘shishning xuddi shu xossalaridan kelib chiqadi:</p>
+        <ul>
+          <li>$(a \oplus b)_i = a_i + b_i = b_i + a_i = (b \oplus a)_i$;</li>
+          <li>$((a \oplus b) \oplus c)_i = (a_i + b_i) + c_i = a_i + (b_i + c_i) = (a \oplus (b \oplus c))_i$;</li>
+          <li>$(a \oplus \bar{0})_i = a_i + 0 = a_i$;</li>
+          <li>$(a \oplus (\ominus a))_i = a_i + (-a_i) = 0$.</li>
+        </ul>
+        <p>Ketma-ketliklarning tengligi — barcha komponentalarning tengligi (<a href="#s30">№&nbsp;30</a>).</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$a \oplus (\ominus a) = \bar{0}$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$(0, 0, \ldots)$ dagi birinchi nolning konturi uzilib bosilgan; ma’nosiga ko‘ra — $0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461">Demak, $\langle L_1, \oplus, \ominus\rangle$ algebra kommutativ gruppadir.</summary>
+      <div class="sent-body">
+        <p>$\langle G, +, -\rangle$ signaturadagi kommutativ (abel) gruppaning ta’rifi — aynan tekshirilgan to‘rtta xossa (<a data-lesson="7.15"></a>). Kulikovda $\bar{0}$ neytral element gruppa signaturasiga kirmaydi, balki ifodalanadi: $\bar{0} = a \oplus (\ominus a)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="461–462">$L_1$ dan olingan istalgan ikki $a = (a_0, a_1, \ldots)$ va $b = (b_0, b_1, \ldots)$ elementning ko‘paytmasi quyidagi formula bilan aniqlanadi: $$(a_0, a_1, \ldots) \odot (b_0, b_1, \ldots) = (c_0, c_1, \ldots),$$ bunda istalgan $k$ natural son uchun $c_k \sum\limits_{i+j=k} a_ib_j$.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirish — <b>svyortka</b> (convolution): ko‘paytmaning $k$-hadi — $i + j = k$ bo‘lgan barcha $a_ib_j$ ko‘paytmalarning yig‘indisi:</p>
+        <div class="eq nonum plain">$$c_0 = a_0b_0,\quad c_1 = a_0b_1 + a_1b_0,\quad c_2 = a_0b_2 + a_1b_1 + a_2b_0,\ \ldots$$</div>
+        <p>Bu — $(a_0 + a_1x + \ldots)(b_0 + b_1x + \ldots)$ uchun «qavslarni ochib, o‘xshash hadlarni ixchamlash» qoidasi, chunki $x^ix^j = x^{i+j}$. Yig‘indi chekli: $i + j = k$ bo‘lgan $(i, j)$ juftlar roppa-rosa $k + 1$ ta. Natija psevdocheksiz: agar $i \geqslant n$ da $a_i = 0$ va $j \geqslant m$ da $b_j = 0$ bo‘lsa, u holda $k \geqslant n + m - 1$ da har bir qo‘shiluvchida $i \geqslant n$ yoki $j \geqslant m$ bo‘ladi va $c_k = 0$.</p>
+        <p>$\mathfrak{Z}$ ustida misol (<code>numpy.convolve</code> bilan tekshirilgan): $(1, 2, 3, 0, \ldots) \odot (4, 5, 0, \ldots) = (4, 13, 22, 15, 0, \ldots)$: $c_0 = 4$, $c_1 = 1 \cdot 5 + 2 \cdot 4 = 13$, $c_2 = 2 \cdot 5 + 3 \cdot 4 = 22$, $c_3 = 3 \cdot 5 = 15$. Bu — $(1 + 2x + 3x^2)(4 + 5x) = 4 + 13x + 22x^2 + 15x^3$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Tenglik belgisi tushib qolgan: «$c_k \sum_{i+j=k} a_ib_j$» deb bosilgan, aslida $c_k = \sum_{i+j=k} a_ib_j$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462">Quyida $ab$ ko‘paytmaning $k$-komponentasini $(a \odot b)_k$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Ya’ni $(a \odot b)_k = c_k = \sum_{i+j=k} a_ib_j$. Yig‘indidagi kabi, «$ab$» bu yerda $a \odot b$ ni anglatadi. Quyidagi 1-rasm bu formulani jadval bilan ko‘rsatadi: $c_k$ — $k$-antidiagonal bo‘yicha yig‘indi.</p>
+        <div class="env note">
+          <p>«$ab$ ko‘paytma» — $\odot$ belgisi bosilmagan, ko‘paytma shunchaki yonma-yon turgan harflar bilan yozilgan. Bu bosma xato emas, balki halqalar uchun odatdagi qisqa ko‘paytirish yozuvi: kitob $x^2 = u_2$, $x^n$ darajalarni ham shunday yozadi (<a href="#s57">№&nbsp;57</a>) — bular $\odot$ ga nisbatan darajalar. Iqtibosda — bosilganidek. Noto‘g‘ri belgi bosilgani esa boshqa gap ($\oplus$ o‘rniga $+$, $\odot$ o‘rniga $\cdot$): bunday joylar bosma xato deb qayd etilgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="poly-product" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Psevdocheksiz ketma-ketliklarni ko‘paytirish — svyortka. Jadval satrlari — $a_i$ koeffitsiyentlar, ustunlari — $b_j$, katakda — $a_ib_j$; $c_k$ — $i + j = k$ antidiagonal kataklarining yig‘indisi («$k$ nomeri» slayderi uni ko‘k rangda ajratadi); jadval ostida — $c_0, c_1, \ldots$ satri va balandligi $c_k$ bo‘lgan ustunchalar. «$a$, $b$ jufti» almashtirgichi ko‘paytuvchilarni tanlaydi, «koeffitsiyentlar halqasi» almashtirgichi $\mathfrak{Z}$ ni $\mathfrak{Z}_4$ yoki $\mathfrak{Z}_6$ ga o‘zgartiradi: u yerda ko‘paytmaning bosh koeffitsiyenti nolga aylanishi mumkin va ko‘paytma darajasi darajalar yig‘indisidan kichik bo‘lib qoladi (1.6- va 1.7-tasdiqlar).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462">Shunday qilib, $L_1$ to‘plamda ikkita binar amal ($\oplus$ qo‘shish va $\odot$ ko‘paytirish) hamda $L_1$ dan olingan har bir $a$ ga qarama-qarshi $\ominus a$ elementni mos qo‘yuvchi $\ominus$ unar amal aniqlangan.</summary>
+      <div class="sent-body">
+        <p>Ta’riflar yakuni: $\langle L_1, \oplus, \ominus, \odot\rangle$ algebra. Faqat ajratilgan birlik element yetishmaydi — uni keyingi jumla beradi. Signatura $\mathscr{K}$ halqaniki bilan bir xil: $\langle K, +, -, \cdot, 1\rangle$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462">Bundan keyin hamma joyda $1$ — $\mathscr{K}$ halqaning birligi, $1 = 1_{\mathscr{K}}$ va $\bar{1} = (1, 0, 0, \ldots)$.</summary>
+      <div class="sent-body">
+        <p>$\bar{1}$ — «$1$ konstantasi» ketma-ketligi. U $\odot$ ko‘paytirishning birligi bo‘ladi: $(\bar{1} \odot b)_k = \sum_{i+j=k} \bar{1}_ib_j = 1 \cdot b_k = b_k$, chunki $i \geqslant 1$ da $\bar{1}_i = 0$. Ustidagi chiziq $L_1$ elementini $1 \in K$ elementdan farqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemma">1.3-LEMMA. <em>$\mathscr{L}_1 = \langle L_1, \oplus, \ominus, \odot, \bar{1}\rangle$ algebra kommutativ halqadir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: kommutativ halqa aksiomalarini tekshirish kerak (<a data-lesson="7.16"></a>): $\langle L_1, \oplus, \ominus\rangle$ — abel gruppasi (bu bor, <a href="#s36">№&nbsp;36</a>); $\odot$ kommutativ, assotsiativ va $\oplus$ ga nisbatan distributiv; $\bar{1}$ — ko‘paytirishning neytral elementi.</p>
+        <div class="env example" data-name="ketma-ketliklar halqasi">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ ustida: $(1, 1, 0, \ldots) \odot (1, -1, 0, \ldots) = (1, 0, -1, 0, \ldots)$ — bu $(1 + x)(1 - x) = 1 - x^2$. $\mathfrak{Z}_2$ ustida: $(1, 1, 0, \ldots) \odot (1, 1, 0, \ldots) = (1, 0, 1, 0, \ldots)$, chunki $1 + 1 = 0$, — $(1 + x)^2 = 1 + x^2$.</p>
+          <p><b>(b) Hayotdan.</b> Svyortka — «summani necha usulda yig‘ish mumkin» degani: agar $a_i$ — bir hamyondagi $i$ turidagi tangalar soni, $b_j$ esa — ikkinchisidagi shunday son bo‘lsa, $c_k$ — nominallari yig‘indisi $k$ bo‘ladigan qilib har bir hamyondan bittadan tanga olish usullari soni.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> <code>numpy.convolve</code> kommutativ va assotsiativ — bu $\mathscr{K} = \mathfrak{Z}$ yoki $\mathscr{R}$ uchun aynan 1.3-lemma; neyron tarmoqlarning bir o‘lchamli svyortkali qatlamlari ham o‘sha $\sum_{i+j=k} a_ib_j$ yig‘indini hisoblaydi (yadroni teskari o‘girish aniqligida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar komponentalab, $(a \cdot b)_k = a_kb_k$ ko‘paytirilsa, bunday ko‘paytirishning birligi $(1, 1, 1, \ldots)$ bo‘lar edi, u esa psevdocheksiz emas, shuning uchun $L_1$ da birlik elementli halqa hosil bo‘lmaydi; eng muhimi, bu polinomlar halqasi emas: $(0, 1, 0, \ldots)^2 = (0, 1, 0, \ldots)$, «$x^2 = x$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti"><span class="sp">Isbot.</span> Yuqorida $\langle L_1, \oplus, \ominus\rangle$ algebra abel gruppasi ekani aniqlangan edi.</summary>
+      <div class="sent-body">
+        <p><a href="#s35">№&nbsp;35</a>–<a href="#s36">№&nbsp;36</a> ga havola. «Abel» = «kommutativ». Ko‘paytirishning xossalarini tekshirish qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">$L_1$ da ko‘paytirishning ta’rifidan uning kommutativ ekani bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$(a \odot b)_k = \sum_{i+j=k} a_ib_j = \sum_{j+i=k} b_ja_i = (b \odot a)_k$: $i + j = k$ bo‘lgan $(i, j)$ juftlar to‘plami simmetrik, $K$ da ko‘paytirish esa kommutativ. Bu yerda $\mathscr{K}$ ning kommutativligi ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">$L_1$ da ko‘paytirish assotsiativ.</summary>
+      <div class="sent-body">
+        <p>Tasdiq; asoslanishi — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Haqiqatan ham, $L_1$ dan olingan istalgan $a$, $b$, $c$ uchun $$(a \odot (b \odot c))_i = \sum_{j+s=i} a_j(b \cdot c)_s = \sum_{j+s=i} a_j\Bigl(\sum_{k+l=s} b_kc_l\Bigr) = \sum_{j+k+l=i} a_jb_kc_l,$$ $$((a \odot b) \odot c)_i = \sum_{t+l=i} (ab)_tc_l = \sum_{t+l=i}\Bigl(\sum_{j+k=t} a_jb_k\Bigr)c_l = \sum_{j+k+l=i} a_jb_kc_l.$$</summary>
+      <div class="sent-body">
+        <p>Ikkala tomon ham bitta simmetrik yig‘indiga — $j + k + l = i$ bo‘lgan barcha natural sonlar $(j, k, l)$ uchliklari bo‘yicha yig‘indiga — keltiriladi:</p>
+        <ul>
+          <li>birinchi satr: ichki $(b \odot c)_s$ svyortkani ochamiz, $a_j$ ni yig‘indi belgisi ostiga kiritamiz ($K$ da distributivlik) va $j + s = i$, $k + l = s$ bo‘yicha qo‘sh yig‘indini $j + k + l = i$ bo‘yicha bitta yig‘indiga birlashtiramiz;</li>
+          <li>ikkinchisi — xuddi shunday, faqat guruhlash $t = j + k$; $K$ da ko‘paytirishning assotsiativligi $(a_jb_k)c_l = a_j(b_kc_l)$ ni beradi.</li>
+        </ul>
+        <p>Sonlarda tekshirish: $a = (1, 1, 0, \ldots)$, $b = (2, 0, \ldots)$, $c = (0, 3, 0, \ldots)$: ikkala tomon $(0, 6, 6, 0, \ldots)$ ga teng, ya’ni $(1 + x) \cdot 2 \cdot 3x = 6x + 6x^2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(b \cdot c)_s$ bosilgan — oddiy nuqta ($K$ dagi ko‘paytirish) bilan; kitobning belgilashlariga ko‘ra $(b \odot c)_s$ bo‘lishi kerak. 1-§ da amal belgilari muntazam almashib qolgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s48">№&nbsp;48</a>, <a href="#s55">№&nbsp;55</a>, <a href="#s65">№&nbsp;65</a>): iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note">
+          <p>$(ab)_t$ da $\odot$ belgisi shunchaki bosilmagan — bu <a href="#s38">№&nbsp;38</a> dagi «$ab$ ko‘paytma» kabi ko‘paytmaning qisqa yozuvi; bosma xato emas. Ma’nosiga ko‘ra $(ab)_t = (a \odot b)_t$.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>«$=$» belgisi satr ko‘chirilgan joylarda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Demak, $a \odot (b \odot c) = (a \odot b) \odot c$.</summary>
+      <div class="sent-body">
+        <p>Istalgan $i$ nomerli komponentalar ustma-ust tushdi — demak, ketma-ketliklar teng (tenglik ta’rifi, <a href="#s30">№&nbsp;30</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">$L_1$ da ko‘paytirish qo‘shishga nisbatan distributiv.</summary>
+      <div class="sent-body">
+        <p>O‘ng distributivlik $(a \oplus b) \odot c = a \odot c \oplus b \odot c$ yetarli: chap distributivlik undan va ko‘paytirishning kommutativligidan kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Haqiqatan ham, $L_1$ dan olingan istalgan $a$, $b$, $c$ uchun $$((a \oplus b) \odot c)_i = \sum_{j+k=i} (a \oplus b)_jc_k = \sum_{j+k=i} (a_jc_k + b_jc_k),$$ $$(a \odot c \oplus b \odot c)_i = (a \odot c)_i \oplus (b \odot c)_i = \sum_{j+k=i} a_jc_k + \sum_{j+k=i} b_jc_k = \sum_{j+k=i} (a_jc_k + b_jc_k).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi satr: svyortka ta’rifi, $(a \oplus b)_j = a_j + b_j$ va $K$ da distributivlik. Ikkinchisi: yig‘indining komponentasi — komponentalar yig‘indisi, so‘ng ayni o‘sha $(j, k)$ juftlar bo‘yicha ikki chekli yig‘indi bittaga birlashtiriladi ($K$ da qo‘shishning kommutativligi va assotsiativligi).</p>
+        <p>Sonlar: $a = (1, 0, \ldots)$, $b = (0, 1, 0, \ldots)$, $c = (2, 3, 0, \ldots)$: $(a \oplus b) \odot c = (1, 1, 0, \ldots) \odot (2, 3, 0, \ldots) = (2, 5, 3, 0, \ldots)$ va $a \odot c \oplus b \odot c = (2, 3, 0, \ldots) \oplus (0, 2, 3, 0, \ldots) = (2, 5, 3, 0, \ldots)$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(a \odot c)_i \oplus (b \odot c)_i$ bosilgan, lekin $(a \odot c)_i$ va $(b \odot c)_i$ — $K$ ning elementlari va ularni oddiy $+$ bilan qo‘shish kerak: $(a \odot c)_i + (b \odot c)_i$ bo‘lishi lozim. Bu yerda almashish teskari — $+$ o‘rniga $\oplus$. 1-§ da amal belgilari muntazam almashib qolgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s48">№&nbsp;48</a>, <a href="#s55">№&nbsp;55</a>, <a href="#s65">№&nbsp;65</a>): iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>«$+$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Uchun» ma’nosidagi ruscha «dlya» so‘zining oxirgi harfi ustida bo‘yoq dog‘i bor; so‘z bir qiymatli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Demak, $(a \oplus b) \odot c = a \odot c \oplus b \odot c$.</summary>
+      <div class="sent-body">
+        <p>Odatdagidek, $\odot$ amali $\oplus$ dan kuchliroq bog‘laydi: o‘ng tomon — $(a \odot c) \oplus (b \odot c)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Bundan tashqari, $\bar{1}$ element $L_1$ da ko‘paytirishga nisbatan neytral elementdir.</summary>
+      <div class="sent-body">
+        <p>$(\bar{1} \odot b)_k = \sum_{i+j=k} \bar{1}_ib_j$; $\bar{1}$ ning nolmas hadi faqat $i = 0$ da, shuning uchun yig‘indi $1 \cdot b_k = b_k$ ga teng. Kommutativlikka ko‘ra — $b \odot \bar{1} = b$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="462" data-role="1.3-lemmaning isboti">Shunday qilib, $\mathscr{L}_1$ algebra kommutativ halqa ekani aniqlandi. □</summary>
+      <div class="sent-body">
+        <p>Barcha aksiomalar tekshirildi. $\mathscr{L}_1$ nolmas ekanini qayd etamiz: $\bar{1} \neq \bar{0}$, chunki $\mathscr{K}$ da $1 \neq 0$ — «$\mathscr{K}$ nolmas» degan dastlabki shart aynan shu yerda kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">Quyidagicha belgilaymiz: $$u_0 = (1, 0, 0, \ldots),\ u_1 = (0, 1, 0, 0, \ldots),\ \ldots,\ u_k = (\underbrace{0, \ldots, 0}_{k \text{ ta nol}}, 1, 0, \ldots).$$</summary>
+      <div class="sent-body">
+        <p>$u_k$ — $k$ nomerli o‘rnida bir turgan ketma-ketlik (nomerlash noldan): «bazis vektorlar». $u_0 = \bar{1}$. Bular — o‘zgaruvchining bo‘lajak darajalari: $u_k$ keyin $x^k$ ga aylanadi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$u_k$ dan keyingi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">$L_1$ dan olingan har qanday $a = (a_0, a_1, \ldots)$ elementni quyidagi ko‘rinishda yozish mumkin: $$a = a_0(1, 0, 0, \ldots) \oplus a_1(0, 1, 0, \ldots) \oplus \ldots \oplus a_n(0, \ldots, 0, 1, 0, \ldots) = a_0u_0 \oplus a_1u_1 \oplus \ldots \oplus a_nu_n,$$ ya’ni $$a = a_0u_0 \oplus a_1u_1 \oplus \ldots \oplus a_nu_n,$$ bunda $n$ — shunday natural sonki, har qanday $i &gt; n$ uchun $a_i = 0$.</summary>
+      <div class="sent-body">
+        <p>«Bazis» bo‘yicha yoyish: $a_ku_k$ — $k$-o‘rnida $a_k$, qolgan o‘rinlarida nollar turgan ketma-ketlik (skalyarga ko‘paytirish, <a href="#s33">№&nbsp;33</a>); ularning yig‘indisi komponentalab $a$ ni beradi. $i &gt; n$ dagi quyruq nollardan iborat, shuning uchun qo‘shiluvchilar soni chekli.</p>
+        <p>Misol: $(5, -2, 0, 1, 0, \ldots) = 5u_0 \oplus (-2)u_1 \oplus 0u_2 \oplus 1u_3$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Satr ko‘chirilgan joyda ko‘p nuqta takrorlangan ($\oplus \ldots$ / $\ldots \oplus$); iqtibosda u bir marta berilgan. Bu yerda shart «$i &gt; n$ uchun $a_i = 0$», № 28 da esa — «$i \geqslant n$ uchun»: ikki joydagi $n$ sonlari birga farq qiladi, bular har xil, lekin teng huquqli kelishuvlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">Istalgan natural $n$ uchun $u_0, u_1, \ldots, u_n$ elementlar sistemasi $\mathscr{K}$ ustida chiziqli erkli, ya’ni $K$ to‘plamning istalgan $\lambda_0, \lambda_1, \ldots, \lambda_n$ elementlari uchun $$\text{(1)}\quad \lambda_0u_0 \oplus \lambda_1u_1 \oplus \ldots \oplus \lambda_nu_n = \bar{0}$$ tenglikdan $\lambda_0 = 0, \lambda_1 = 0, \ldots, \lambda_n = 0$ tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Chiziqli erklilik (<a data-lesson="7.26"></a>) — keyinchalik $x$ ning transsendentligiga aylanadigan narsaning aynan o‘zi: $u^k$ o‘rniga $u_k$ qo‘yilgan <a href="#s5">№&nbsp;5</a> dagi (3) shart. (Maydon emas,) halqa ustida ham ta’rif o‘sha: nolga teng kombinatsiya faqat trivial kombinatsiyadir.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>«$u_0, u_1, \ldots, u_n$» dagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">Haqiqatan ham, (1) dan quyidagi tenglik kelib chiqadi: $$\lambda_0u_0 + \lambda_1u_1 + \ldots + \lambda_nu_n = (\lambda_0, \lambda_1, \ldots, \lambda_n, 0, 0, \ldots) = (0, 0, 0, \ldots),$$ shuning uchun $\lambda_0 = 0, \lambda_1 = 0, \ldots, \lambda_n = 0$.</summary>
+      <div class="sent-body">
+        <p>$\lambda_0u_0 \oplus \ldots \oplus \lambda_nu_n$ kombinatsiya — bu shunchaki $(\lambda_0, \ldots, \lambda_n, 0, \ldots)$ ketma-ketlik; uning $\bar{0}$ ga tengligi barcha hadlari nol ekanini bildiradi (tenglik ta’rifi). Bundan qisqasi bo‘lmaydi: «birlik» ketma-ketliklarning erkliligi ravshan.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Chap tomonda oddiy $+$ plyuslar bosilgan; kitobning belgilashlariga ko‘ra, (1) formuladagidek, $\lambda_0u_0 \oplus \lambda_1u_1 \oplus \ldots \oplus \lambda_nu_n$ bo‘lishi kerak. 1-§ da amal belgilari muntazam almashib qolgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s48">№&nbsp;48</a>, <a href="#s55">№&nbsp;55</a>, <a href="#s65">№&nbsp;65</a>): iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$(\lambda_0, \lambda_1, \ldots, \lambda_n, 0, 0, \ldots)$ dan keyingi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">$x = u_1 = (0, 1, 0, 0, \ldots)$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>Mana bo‘lajak transsendent element: «o‘zgaruvchi» — bu shunchaki $(0, 1, 0, \ldots)$ ketma-ketlik, $0 + 1 \cdot x$ polinom. «$x$ o‘zi nima» degan jumboqdan asar ham qolmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">$L_1$ da ko‘paytirishning ta’rifidan quyidagilar kelib chiqadi: $$x^2 = u_2,\ x^3 = u_2 \odot u_1 = u_3,\ \ldots,\ x^n = u_{n-1} \odot u_1 = u_n.$$</summary>
+      <div class="sent-body">
+        <p>$(u_k \odot u_1)_m = \sum_{i+j=m} (u_k)_i(u_1)_j$; yagona nolmas qo‘shiluvchi — $i = k$, $j = 1$ da, ya’ni $m = k + 1$ da. Shuning uchun $u_k \odot u_1 = u_{k+1}$ va induksiyaga ko‘ra $x^n = u_n$ (daraja — $\odot$ ko‘paytirish ma’nosida). Tekshirish: $(0, 1, 0, \ldots) \odot (0, 1, 0, \ldots) = (0, 0, 1, 0, \ldots)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463">Demak, $L_1$ dan olingan va istalgan $i &gt; n$ da $a_i = 0$ bo‘lgan har qanday $a$ elementni quyidagi ko‘rinishda ifodalash mumkin: $$a = a_0u_0 \oplus a_1u_1 \oplus \ldots \oplus a_nu_n = a_0u_0 \oplus a_1x \oplus \ldots \oplus a_nx^n.$$</summary>
+      <div class="sent-body">
+        <p>Koeffitsiyentlar ketma-ketligi polinomning odatdagi yozuviga «aylandi». Bitta noqulaylik qoldi: $a_i$ koeffitsiyentlar — $K$ ning elementlari, $a_0u_0$ esa — $L_1$ ning elementi; $\mathscr{K}$ halqa hozircha $\mathscr{L}_1$ ning qism halqasi emas, faqat $\{a_0u_0\}$ qism halqaga izomorf. Buni 1.4-teoremaning isboti tuzatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463" data-role="1.4-teorema">1.4-TEOREMA. <em>Har bir nolmas kommutativ $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ halqa uchun sodda transsendent kengaytma mavjud.</em></summary>
+      <div class="sent-body">
+        <p><b>Polinomlar halqasi mavjud.</b> Mayda detallarigacha: $1 \neq 0$ bo‘lgan istalgan $\mathscr{K}$ uchun <a href="#s2">№&nbsp;2</a>, <a href="#s5">№&nbsp;5</a> dagi (1)–(3) shartlarni qanoatlantiruvchi $\mathscr{L} \supset \mathscr{K}$ halqa va $x \in L$ element bor. 1.2-teorema bilan birga bu shuni anglatadi: $\mathscr{K}[x]$ polinomlar halqasi mavjud va $K$ da ayniy bo‘lgan izomorfizm aniqligida yagona.</p>
+        <div class="env example" data-name="polinomlar halqasining mavjudligi">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}_6$ uchun «qo‘l ostida» transsendent element yo‘q (uni sonlar orasidan topib bo‘lmaydi), ammo $\mathfrak{Z}_6[x]$ halqa baribir mavjud — uni qurish usuli beradi. $\mathfrak{Z}$ uchun tayyor $\pi$ ham, qurilgan $x$ ham yaraydi: 1.2-teoremaga ko‘ra natijalar izomorf.</p>
+          <p><b>(b) Hayotdan.</b> Agar tilda yangi tushuncha uchun so‘z bo‘lmasa, u formal ravishda — foydalanish qoidalari berilgan simvollar satri sifatida — kiritiladi. Kulikov ham shunday quradi: $x$ — $(0, 1, 0, \ldots)$ degan «yangi so‘z».</p>
+          <p><b>(c) Dasturlashda.</b> <code>coeffs</code> maydoni hamda <code>__add__</code> (komponentalab) va <code>__mul__</code> (svyortka) metodlari bo‘lgan <code>Polynomial</code> klassi — bu 1.4-teorema isbotining koddagi ko‘rinishi; <code>sympy.Poly(..., modulus=6)</code> esa $\mathfrak{Z}_6[x]$ ni amalga oshiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: nol halqa">
+          <p>$\mathscr{K} = \{0\}$ uchun bu qurish usuli ma’nosini yo‘qotadi: $\{0\}$ ni qism halqa sifatida o‘z ichiga olgan istalgan halqada birlik element $0$ ga teng, halqaning o‘zi nol halqa, $L = \{0\}$ va $u = 0$ bo‘ladi. Shunda (3) shart faqat formal bajariladi (barcha koeffitsiyentlar shundoq ham $0$ ga teng), «polinomlar halqasi» esa bitta elementdan iborat bo‘ladi; shuning uchun Kulikov nol halqani istisno qiladi. Kamtarroq misol: $\mathbf{Z}_6$ sonlarining o‘zida $\mathfrak{Z}_6$ ustida transsendent element yo‘q — uni qurishga to‘g‘ri keladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463" data-role="1.4-teoremaning isboti"><span class="sp">Isbot.</span> $L_1$ — $\mathscr{K}$ ustidagi barcha psevdocheksiz ketma-ketliklar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yuqorida qurilgan to‘plamdan boshlaymiz (<a href="#s29">№&nbsp;29</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="463–464" data-role="1.4-teoremaning isboti">1.3-lemmaga ko‘ra, $$\mathscr{L}_1 = \langle L_1, \oplus, \ominus, \odot, \bar{1}\rangle$$ algebra kommutativ halqadir.</summary>
+      <div class="sent-body">
+        <p>1.3-lemmaga havola (<a href="#s41">№&nbsp;41</a>). $\mathscr{L}_1$ halqaning birligi — $\bar{1} = (1, 0, 0, \ldots)$ ketma-ketlik.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda $\bar{1}$ ustidagi chiziq raqamga taqab bosilgan va uning yuqori kertik chizig‘i bilan qo‘shilib ketgan, shuning uchun $\bar{1}$ ni chiziqsiz $1$ deb o‘ylash oson; kattalashtirilgan lavhada chiziq ko‘rinadi — uning uzunligi 1.3-lemmadagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Quyidagi to‘plam $$K_1 = \{a_0u_0 \mid a_0 \in K\},\ \text{bunda } a_0u_0 = \{a_0, 0, 0, \ldots\},$$ $\mathscr{L}_1$ halqada yopiq va bo‘sh emas.</summary>
+      <div class="sent-body">
+        <p>$K_1$ — $(a_0, 0, 0, \ldots)$ «konstantalar». Yopiqlik: $a_0u_0 \oplus b_0u_0 = (a_0 + b_0)u_0$, $\ominus a_0u_0 = (-a_0)u_0$, $a_0u_0 \odot b_0u_0 = (a_0b_0)u_0$ (svyortkaning yagona nolmas qo‘shiluvchisi — $c_0 = a_0b_0$), $\bar{1} = 1u_0 \in K_1$. Bo‘sh emas: $\bar{0} = 0u_0 \in K_1$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\{a_0, 0, 0, \ldots\}$ figurali qavslar bilan bosilgan; kitobda ketma-ketlik hamma joyda dumaloq qavslarda yoziladi: $(a_0, 0, 0, \ldots)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Demak, $$\mathscr{K}_1 = \langle K, \oplus, \ominus, \odot, \bar{1}\rangle$$ algebra $\mathscr{L}_1$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>Barcha bosh amallarga nisbatan yopiq bo‘sh bo‘lmagan qism to‘plam — qism algebraning, ya’ni qism halqaning asosiy to‘plamidir (<a data-lesson="7.16"></a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Qism halqaning asosiy to‘plami $K_1$ bo‘lishi kerak, bosilgani esa $K$: aslida $\mathscr{K}_1 = \langle K_1, \oplus, \ominus, \odot, \bar{1}\rangle$ bo‘lishi lozim.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Bu signaturadagi $\ominus$ belgisi chiziqchasining o‘rtasida bo‘yoq dog‘i bilan bosilgan (nuqtali doirachaga o‘xshaydi); ma’nosiga va 1.3-lemmaga ko‘ra — $\ominus$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Ravshanki, $h_1\colon K_1 \to K$ akslantirish, bunda $$K \text{ dan olingan har bir } a_0 \text{ uchun } h_1(a_0u_0) = a_0,$$ $K_1$ to‘plamning $K$ ustiga inyektiv akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>$h_1$ konstantani ketma-ketlikdan «yechib oladi»: $(a_0, 0, 0, \ldots) \mapsto a_0$. Inyektiv: har xil $(a_0, 0, \ldots) \neq (b_0, 0, \ldots)$ ketma-ketliklarda $a_0 \neq b_0$. $K$ «ustiga»: har bir $a_0$ — $a_0u_0$ ning obrazi. Demak, $h_1$ — biyeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Bundan tashqari, $h_1$ akslantirish $\mathscr{K}_1$ halqaning bosh amallarini saqlaydi, chunki $K$ dan olingan istalgan $a_0$, $b_0$ uchun $$\begin{array}{l} h_1(a_0u_0 \oplus b_0u_0) = a_0 + b_0,\\ h_1(\ominus a_0u_0) = -a_0,\\ h_1(a_0u_0 \odot b_0u_0) = a_0 \cdot b_0,\\ h_1(1 \odot u_0) = 1 \quad (\text{ya’ni } h_1(\bar{1}) = 1_{\mathscr{K}}).\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Har bir satr — № 62 dagi hisoblash: $a_0u_0 \oplus b_0u_0 = (a_0 + b_0)u_0$, shuning uchun $h_1$ akslantirish $a_0 + b_0 = h_1(a_0u_0) + h_1(b_0u_0)$ ni beradi; $\ominus$ va $\odot$ uchun ham shunday. Oxirgi satr: $\bar{1} = 1u_0$, $h_1(\bar{1}) = 1$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$h_1(1 \odot u_0)$ bosilgan: $\odot$ belgisi $1 \in K$ element bilan $u_0$ ketma-ketlik orasida turibdi, holbuki $\odot$ faqat ikkita ketma-ketlik uchun aniqlangan. Kitobning belgilashlariga ko‘ra $h_1(1u_0)$ bo‘lishi kerak ($K$ ning elementiga ko‘paytirish, <a href="#s33">№&nbsp;33</a>); $1u_0 = \bar{1}$, bu qavs ichida ham aniqlashtirilgan. 1-§ da amal belgilari muntazam almashib qolgan (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s48">№&nbsp;48</a>, <a href="#s55">№&nbsp;55</a>, <a href="#s65">№&nbsp;65</a>): iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Demak, $h_1$ — $\mathscr{K}_1$ halqaning $\mathscr{K}$ ustiga izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>Bosh amallarni saqlaydigan biyeksiya — izomorfizm (<a data-lesson="7.14"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Shunday qilib, $\mathscr{L}_1$ halqa $\mathscr{K}$ halqaga izomorf $\mathscr{K}_1$ qism halqani o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>Deyarli hammasi tayyor: $\mathscr{L}_1$ da $\mathscr{K}$ ning «nusxasi» va $x = u_1$ element bor; nusxa shu element yordamida butun halqani yasaydi (<a href="#s58">№&nbsp;58</a>), bunda erklilik ham o‘rinli (<a href="#s54">№&nbsp;54</a>). Ammo ta’rifga ko‘ra qism halqa nusxa emas, $\mathscr{K}$ ning o‘zi bo‘lishi kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Biz $\mathscr{L}_1$ halqadan foydalanib, $\mathscr{L}_1$ ga izomorf bo‘lgan va $\mathscr{K}$ qism halqani o‘z ichiga olgan yangi halqa qurishimiz kerak.</summary>
+      <div class="sent-body">
+        <p>Bu — nisbatlar maydonini (<a data-lesson="7.65"></a>), undan oldin esa butun va ratsional sonlarni qurishdagi usulning o‘zi: «nusxani qirqib olib, o‘rniga aslini yopishtirish».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">Buning uchun $L_1$ to‘plamda $K_1$ dan olingan har bir $a_0u_0$ elementni $K$ dan olingan $a_0$ element bilan almashtiramiz (ya’ni $a_0u_0$ ni $h_1(a_0u_0)$ element bilan almashtiramiz), $L_1$ to‘plamning qolgan barcha elementlarini esa o‘zgarishsiz qoldiramiz.</summary>
+      <div class="sent-body">
+        <p>$\mathfrak{Z}$ ustida misol: $(5, 0, 0, \ldots)$ ketma-ketlik $5$ soni bilan almashtiriladi, $(5, 1, 0, \ldots)$ esa ketma-ketlikligicha qoladi. Nozik joyi (kitob uni muhokama qilmaydi): $K$ ning elementlari $L_1 \setminus K_1$ dagi qandaydir ketma-ketliklar bilan tasodifan ustma-ust tushmasligi kerak; aks holda avval $K$ teng quvvatli nusxasi bilan almashtiriladi. O‘quv bayonida bu sukut bilan faraz qilinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">$$L = (L_1 \setminus K_1) \cup K$$ deb olamiz va $h\colon L_1 \to L$ akslantirishni quyidagicha aniqlaymiz: $$h(a) = \begin{cases} h_1(a), &amp; \text{agar } a \in K_1 \text{ bo‘lsa},\\ a, &amp; \text{agar } a \in L_1 \setminus K_1 \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p>$L$ — yangi asosiy to‘plam: barcha «konstanta bo‘lmagan» ketma-ketliklar va $K$ elementlarining o‘zi. $h$ — «yopishtiruvchi» akslantirish: konstantalarda — $h_1$, qolganlarida — ayniy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">$h$ akslantirish $L_1$ to‘plamning $L$ ustiga $h_1$ akslantirishni davom ettiruvchi inyektiv akslantirishi ekanini, ya’ni $h_1 \subset h$ ekanini ko‘rish qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik: akslantirish $K_1$ da ham, $L_1 \setminus K_1$ da ham inyektiv, bu qismlarning obrazlari ($K$ va $L_1 \setminus K_1$) esa kesishmaydi (o‘sha sukut bilan qabul qilingan faraz). «Ustiga»: $L$ — obrazlarning birlashmasi. «$h_1 \subset h$» — grafiklar orqali yozuv: akslantirish — juftlar to‘plami, $h_1$ ning grafigi esa $h$ grafigining qismi (<a data-lesson="7.9"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="464" data-role="1.4-teoremaning isboti">$L$ to‘plamda $\boldsymbol{+}$, $\boldsymbol{-}$, $\cdot$, $1$ amallarni quyidagi formulalar bilan aniqlaymiz: $$\begin{array}{ll} &amp; \alpha \boldsymbol{+} \beta = h(h^{-1}(\alpha) \oplus h^{-1}(\beta)) \quad (\alpha, \beta \in L);\\ \text{(I)} &amp; \boldsymbol{-}\alpha = h(\ominus h^{-1}(\alpha));\\ &amp; \alpha \cdot \beta = h(h^{-1}(\alpha) \odot h^{-1}(\beta));\\ &amp; 1 = h(\bar{1}) = 1_{\mathscr{K}}.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Tuzilmani biyeksiya bo‘yicha ko‘chirish: $L$ da $\alpha$ va $\beta$ ni qo‘shish uchun $L_1$ ga qaytamiz ($h^{-1}$), o‘sha yerda qo‘shamiz va natijani orqaga ko‘chiramiz ($h$). Qalin $\boldsymbol{+}$, $\boldsymbol{-}$ — yangi amallar; ular $K$ da eski $+$, $-$ bilan ustma-ust tushishi hali isbotlanmagan. Shunday aniqlangan amallar $h$ ni o‘z-o‘zidan izomorfizmga aylantiradi.</p>
+        <p>$\mathfrak{Z}$ ustida misol: $3 \boldsymbol{+} (0, 1, 0, \ldots) = h((3, 0, \ldots) \oplus (0, 1, 0, \ldots)) = h((3, 1, 0, \ldots)) = (3, 1, 0, \ldots)$ — «$3 + x$ polinom».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">$\mathscr{L} = \langle L, \boldsymbol{+}, \boldsymbol{-}, \cdot, 1\rangle$ algebrani qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Izlanayotgan kengaytmaga nomzod. Uning asosiy to‘plami $K$ ni o‘z ichiga oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">(I) formulalardan quyidagi formulalar kelib chiqadi: $$\begin{array}{ll} &amp; h^{-1}(\alpha \boldsymbol{+} \beta) = h^{-1}(\alpha) \oplus h^{-1}(\beta);\\ \text{(II)} &amp; h^{-1}(\boldsymbol{-}\alpha) = \ominus h^{-1}(\alpha);\\ &amp; h^{-1}(\alpha \cdot \beta) = h^{-1}(\alpha) \odot h^{-1}(\beta);\\ &amp; h^{-1}(1) = \bar{1}\end{array}$$</summary>
+      <div class="sent-body">
+        <p>(I) formulalarning ikkala tomoniga $h^{-1}$ ni qo‘llaymiz: $h^{-1}(h(z)) = z$. Masalan, $h^{-1}(\alpha \boldsymbol{+} \beta) = h^{-1}(h(h^{-1}(\alpha) \oplus h^{-1}(\beta))) = h^{-1}(\alpha) \oplus h^{-1}(\beta)$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(II) sistemadan keyin nuqta tushib qolgan (464-betdagi (I) sistema nuqta bilan tugaydi); keyingi jumla bosh harf bilan boshlanadi. Iqtibosda — bosilganidek, nuqtasiz.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">(II) formulalar $h^{-1}$ akslantirish $\mathscr{L}$ algebraning $\mathscr{L}_1$ halqa ustiga izomorfizmi ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>$h^{-1}$ — biyeksiya ($h$ biyeksiyaga teskari) va barcha (II) bosh amallarni saqlaydi — bu bir xil signaturali algebralar izomorfizmining ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Bundan $\mathscr{L}$ algebra $\mathscr{L}_1$ halqaga izomorf kommutativ halqa ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Kommutativ halqaga izomorf algebraning o‘zi ham kommutativ halqadir: har bir aksioma (ayniyat) izomorfizm bilan ko‘chiriladi. Masalan, $h^{-1}(\alpha \cdot \beta) = h^{-1}(\alpha) \odot h^{-1}(\beta) = h^{-1}(\beta) \odot h^{-1}(\alpha) = h^{-1}(\beta \cdot \alpha)$, $h^{-1}$ ning inyektivligiga ko‘ra esa $\alpha \cdot \beta = \beta \cdot \alpha$ ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">$\mathscr{L}$ halqadagi bosh amallar $\mathscr{K}$ halqadagi mos amallarning davomlaridir.</summary>
+      <div class="sent-body">
+        <p>Ya’ni $K$ elementlarida qalin yozilgan amallar dastlabki amallar bilan ustma-ust tushadi: $\alpha \boldsymbol{+} \beta = \alpha + \beta$ va hokazo. $K \subset L$ va umumiy birlik element bilan birga bu $\mathscr{K}$ — $\mathscr{L}$ ning qism halqasi ekanini anglatadi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Amallar» ma’nosidagi ruscha «operatsii» so‘zining oxirgi harfi to‘liq bosilmagan: «i» harfining og‘ma chizig‘idan bir bo‘lak qolgan va u «n» ga o‘xshaydi. Ma’nosiga ko‘ra — «operatsii».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Haqiqatan ham, (I) ga ko‘ra, $K$ dan olingan istalgan $\alpha$ va $\beta$ uchun quyidagilarga egamiz: $$\alpha \boldsymbol{+} \beta = h(h^{-1}(\alpha) \oplus h^{-1}(\beta)) = h(\alpha u_0 \oplus \beta u_0) = h(\alpha u_0) + h(\beta u_0) = h_1(\alpha u_0) + h_1(\beta u_0) = \alpha + \beta;$$ $$\boldsymbol{-}\alpha = h(\ominus h^{-1}(\alpha)) = h(\ominus \alpha u_0) = -h(\alpha u_0) = -h_1(\alpha u_0) = -\alpha;$$ $$\alpha \cdot \beta = h(h^{-1}(\alpha) \odot h^{-1}(\beta)) = h(\alpha u_0 \odot \beta u_0) = h(\alpha u_0) \cdot h(\beta u_0) = h_1(\alpha u_0) \cdot h_1(\beta u_0) = \alpha\beta.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi satrdagi qadamlar: $\alpha \in K$ ning proobrazi $h^{-1}(\alpha) = \alpha u_0$; $\alpha u_0 \oplus \beta u_0 = (\alpha + \beta)u_0$ element $K_1$ da yotadi, $K_1$ da esa $h$ akslantirish $h_1$ bilan ustma-ust tushadi; $h_1$ qo‘shishni saqlaydi (<a href="#s65">№&nbsp;65</a>), shuning uchun $h(\alpha u_0 \oplus \beta u_0) = h_1(\alpha u_0) + h_1(\beta u_0) = \alpha + \beta$ — bu yerda $+$ — $K$ dagi odatdagi qo‘shish, chunki $h(\alpha u_0) = \alpha$ va $h(\beta u_0) = \beta$ — $K$ ning elementlari. Qolgan satrlar shunga o‘xshash. Bu zanjirda qalin $\boldsymbol{+}$ ni ishlatib bo‘lmas edi: $\alpha \boldsymbol{+} \beta = \alpha + \beta$ tenglik — isbotlanayotgan narsaning xuddi o‘zi.</p>
+        <p>Qisqasi: $\alpha u_0 \oplus \beta u_0 = (\alpha + \beta)u_0$ va $h((\alpha + \beta)u_0) = \alpha + \beta$.</p>
+        <div class="env note">
+          <p>$h(\alpha u_0) + h(\beta u_0)$, $h_1(\alpha u_0) + h_1(\beta u_0)$, $-h(\alpha u_0)$ va $-h_1(\alpha u_0)$ da kitob ingichka $+$ va $-$ ni bosgan — skanga ko‘ra bular aynan ingichka belgilar (plyuslarning eni 36–38 px, shu betdagi boshqa ingichka plyuslarniki kabi, qalinlariniki esa 43–45 px; minuslar yupqa, 464-betdagi ingichka minus kabi). Shunday bo‘lishi ham kerak: $h(\alpha u_0) = \alpha$ va $h(\beta u_0) = \beta$ — $K$ ning elementlari va bu yerda $\mathscr{K}$ halqaning amallari turibdi. Qalin belgilar faqat chapda, $\alpha \boldsymbol{+} \beta$ va $\boldsymbol{-}\alpha$ da. Bosma xato yo‘q.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>«$=$» belgilari satr ko‘chirilgan joylarda takrorlangan; iqtibosda ular bir martadan berilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$h(\ominus h^{-1}(\alpha))$ dagi $\ominus$ belgisi doiracha ichida bo‘yoq dog‘i bilan bosilgan; ma’nosiga va qo‘shni $h(\ominus \alpha u_0)$ ga ko‘ra — $\ominus$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Demak, $\mathscr{K}$ — $\mathscr{L}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>$K \subset L$, $\mathscr{L}$ ning amallari $K$ da $\mathscr{K}$ ning amallari bilan ustma-ust tushadi, birlik element umumiy ($1 = h(\bar{1}) = 1_{\mathscr{K}}$). Sodda kengaytma ta’rifining (1) sharti bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">$\mathscr{L}$ dan olingan istalgan elementni koeffitsiyentlari $K$ dan olingan $1, x, x^2, \ldots$ elementlarning chiziqli kombinatsiyasi ko‘rinishida ifodalash mumkin, chunki $$h(a_0u_0 \oplus \ldots \oplus a_nu_n) = a_0 \boldsymbol{+} a_1u_1 \boldsymbol{+} \ldots \boldsymbol{+} a_nu_n = a_0 \boldsymbol{+} a_1x \boldsymbol{+} \ldots \boldsymbol{+} a_nx^n \quad (a_i \in K).$$</summary>
+      <div class="sent-body">
+        <p>$L$ ning har bir elementi — biror $a = a_0u_0 \oplus \ldots \oplus a_nu_n \in L_1$ ning $h(a)$ obrazi (<a href="#s53">№&nbsp;53</a>). $h$ izomorfizm yig‘indini yig‘indiga, $a_0u_0$ ni $a_0$ ga, $k \geqslant 1$ da esa $a_ku_k$ ni $a_k \cdot u_k = a_k \cdot x^k$ ga o‘tkazadi ($u_k \notin K_1$, ularda $h$ ayniy; $u_k = x^k$, № 57). Bu — ta’rifning (2) sharti.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>«$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Formulaning ikkinchi satridagi ($= a_0 \boldsymbol{+} a_1x \boldsymbol{+} \ldots \boldsymbol{+} a_nx^n$) qalin plyuslarning gorizontal chizig‘i uzilib bosilgan; o‘lchamiga ko‘ra (43–45 px, qolgan qalin plyuslar kabi) bu — $\boldsymbol{+}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Demak, $\mathscr{L} = \mathscr{K}[x]$.</summary>
+      <div class="sent-body">
+        <p>(1) va (2) shartlar bajarildi: $\mathscr{L}$ — $\mathscr{K}$ ning $x = (0, 1, 0, \ldots)$ yordamidagi sodda kengaytmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">$x$ element $\mathscr{K}$ ga nisbatan transsendentdir.</summary>
+      <div class="sent-body">
+        <p>(3) shart qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Haqiqatan ham, $$a_0 \boldsymbol{+} a_1x \boldsymbol{+} \ldots \boldsymbol{+} a_nx^n = 0$$ tenglikdan quyidagi tenglik kelib chiqadi: $$h^{-1}(a_0 \boldsymbol{+} a_1x \boldsymbol{+} \ldots \boldsymbol{+} a_nx^n) = a_0u_0 \oplus a_1u_1 \oplus \ldots \oplus a_nu_n = \bar{0}.$$</summary>
+      <div class="sent-body">
+        <p>$h^{-1}$ izomorfizmni qo‘llaymiz: u yig‘indini yig‘indiga, $a_k x^k$ ni $a_ku_k$ ga, $0$ ni esa $\mathscr{L}_1$ halqaning $\bar{0}$ nol elementiga o‘tkazadi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi formuladagi ($a_0 \boldsymbol{+} a_1x \boldsymbol{+} \ldots$) ikkinchi plyusning chizig‘i uzilib bosilgan; o‘lchamiga ko‘ra bu ham qolganlari kabi qalin $\boldsymbol{+}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">$u_0, \ldots, u_n$ elementlar $\mathscr{K}_1$ ustida chiziqli erkli bo‘lgani uchun bundan $a_0 = 0, a_1 = 0, \ldots, a_n = 0$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Chiziqli erklilik <a href="#s54">№&nbsp;54</a>–<a href="#s55">№&nbsp;55</a> da isbotlangan (koeffitsiyentlar — $K$ ning elementlari, skalyarga ko‘paytirish).</p>
+        <div class="env note">
+          <p>«$\mathscr{K}_1$ ustida» — <a href="#s54">№&nbsp;54</a> da esa erklilik «$\mathscr{K}$ ustida» isbotlangan (koeffitsiyentlar $\lambda_i \in K$). Bu yerda xato yo‘q: $\lambda$ skalyarga ko‘paytirish $\mathscr{L}_1$ da $\mathscr{K}_1$ qism halqaning $\lambda u_0$ elementiga ko‘paytirish bilan ustma-ust tushadi, $\lambda u_k = (\lambda u_0) \odot u_k$, shuning uchun $\mathscr{K}$ ustida erklilik bilan $\mathscr{K}_1$ ustida erklilik — bir narsa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465" data-role="1.4-teoremaning isboti">Demak, $x$ — $\mathscr{K}$ ga nisbatan transsendent element, $\mathscr{L} = \mathscr{K}[x]$ halqa esa $\mathscr{K}$ halqaning $x$ yordamidagi transsendent kengaytmasidir. □</summary>
+      <div class="sent-body">
+        <p>Uchala shart ham bajarildi — sodda transsendent kengaytma qurildi. Qurish natijasi dasturlash tilida: polinom — bu koeffitsiyentlar ro‘yxati; qo‘shish — komponentalab; ko‘paytirish — svyortka; $x$ — $[0, 1]$ ro‘yxati; $a$ konstantasi — $a$ elementning o‘zi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="degree">
+  <h2>Polinom darajasi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinom darajasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="465–466">$\mathscr{K}$ — nolmas kommutativ halqa va $\mathscr{K}[x]$ — $x$ ning polinomlari halqasi, ya’ni $\mathscr{K}$ ning $x$ yordamidagi sodda transsendent kengaytmasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti. 1.2- va 1.4-teoremalardan keyin «$\mathscr{K}[x]$ polinomlar halqasi» haqida aniq obyekt sifatida gapirish mumkin: u mavjud va izomorfizm aniqligida yagona.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">$K[x]$ dan olingan istalgan nolmas $a$ elementni koeffitsiyentlari $K$ dan olingan $x$ darajalarining chiziqli kombinatsiyasi ko‘rinishida yagona usulda ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Bu — (2) shart va 1.1-tasdiq, bitta izoh bilan: «yagona usulda» — agar nol bosh koeffitsiyentlar yozilmasa, ya’ni $a_n \neq 0$ talab qilinsa. Aks holda $1 + x = 1 + x + 0x^2$. Nolmas elementning kamida bitta nolmas koeffitsiyenti bor va ularning eng yuqorisi $n$ ni — darajani — aniqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="Ta’rif (polinom darajasi)">TA’RIF. $a$ — $K[x]$ dan olingan polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Daraja ta’rifining dastlabki sharti: $a$ — biror polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="Ta’rif (polinom darajasi)">Agar $a = a_0 + a_1x + \ldots + a_nx^n$ bo‘lib, bunda $a_n \neq 0$ bo‘lsa, $n$ natural son <em>$a$ polinomning darajasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$n$ natural son»</strong> — Kulikovda $0 \in \mathbf{N}$, shuning uchun daraja nol ham bo‘lishi mumkin.</li>
+          <li><strong>$a = a_0 + \ldots + a_nx^n$, $a_n \neq 0$</strong> — $n$ — nolmas koeffitsiyentning eng katta nomeri. 1.1-tasdiqqa ko‘ra bunday $n$ bitta.</li>
+          <li>Nol polinom ta’rifga to‘g‘ri kelmaydi: birorta ham $a_n \neq 0$ yo‘q.</li>
+        </ul>
+        <div class="env example" data-name="polinomlar darajalari">
+          <p><b>(a) Sonlarda.</b> $\deg(3 - x + 2x^2) = 2$; $\deg(7) = 0$; $\deg(0 + 0x + 5x^3) = 3$. $\mathfrak{Z}_2$ ustida: $\deg(1 + x + x^3) = 3$, «$2x^4 + x$» esa $= x$ — darajasi $1$, chunki $\mathfrak{Z}_2$ da $2 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Daraja — kimdir yashaydigan «eng yuqori qavat»: bo‘sh yuqori qavatlar (nol koeffitsiyentlar) hisobga olinmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.polynomial.Polynomial([3, -1, 2]).degree()</code> natijasi $2$; <code>sympy.degree(0, x)</code> esa <code>-oo</code> ni qaytaradi — kutubxonalar nol polinom darajasi aniqlanmaganini har xil yo‘l bilan chetlab o‘tadi. Polinomial regressiyada daraja — modelning giperparametri.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$a = 1 + 2x + 0x^5$: $a$ shunday yozilgan bo‘lsa ham, $5$ soni daraja emas, chunki $a_5 = 0$. Daraja $1$ ga teng.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="Ta’rif (polinom koeffitsiyentlari, bosh koeffitsiyent)">Bunda $a_0, a_1, \ldots, a_n$ lar <em>polinomning koeffitsiyentlari</em>, $a_n$ element esa <em>bosh koeffitsiyent</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Koeffitsiyentlar — $x$ darajalari oldidagi $K$ elementlari; bosh koeffitsiyent — $x^{\deg a}$ oldidagisi, u har doim nolmas. $a_0$ koeffitsiyent ozod had deb ataladi (kitob bu so‘zni 7-mashqda ishlatadi).</p>
+        <p>Misollar: $3 - x + 2x^2$ ning koeffitsiyentlari $3, -1, 2$, bosh koeffitsiyenti $2$, ozod hadi $3$. Hayotdan: «$x$ so‘mdan $2$ quti va $3$ so‘m qaytim» narxida koeffitsiyentlar — $3$ va $2$. Kodda: <code>Poly(3 - x + 2*x**2).LC()</code> — bosh koeffitsiyent $2$ (leading coefficient).</p>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nol polinomda bosh koeffitsiyent yo‘q: bosh koeffitsiyent nolmas bo‘lishi shart.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="Ta’rif (normalangan polinom)">Agar $a$ polinomning bosh koeffitsiyenti $\mathscr{K}$ halqaning birligiga teng bo‘lsa, u <em>normalangan</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Normalangan (monic) polinom: $x^n + a_{n-1}x^{n-1} + \ldots + a_0$. Misollar: $x^2 - 3x + 2$, $x$, $1$ (darajasi $0$, bosh koeffitsiyenti $1$). Hayotdan: «normalangan» — tovarning «bir birligi uchun» narxi kabi. Kodda: <code>sympy.monic(2*x**2 + 4)</code> natijasi $x^2 + 2$ (maydon ustida bosh koeffitsiyentga bo‘lamiz); <code>sympy.gcd</code> normalangan EKUB ni qaytaradi. 2-§ da ko‘paytuvchilarga yoyish aynan normalangan ko‘paytuvchilar uchun yagona bo‘ladi (<a data-lesson="7.69"></a>).</p>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}$ ustida $2x + 1$ normalangan emas va uni $\mathfrak{Z}[x]$ da normalab ham bo‘lmaydi: $x + \frac{1}{2} \notin \mathfrak{Z}[x]$. $\mathfrak{Z}_3$ ustida esa mumkin: $2^{-1} = 2$, $2(2x + 1) = x + 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">$a$ polinomning darajasini $\deg a$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\deg$ — inglizcha <em>degree</em> so‘zidan. $\deg a$ yoki $\deg(a)$ deb yoziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">Shunday qilib, daraja nol polinomdan boshqa barcha polinomlar uchun aniqlangan; nol polinomning darajasi aniqlanmaydi.</summary>
+      <div class="sent-body">
+        <p>Shuning uchun quyidagi daraja haqidagi barcha tasdiqlarda «nolmas» so‘zi bor. Keng tarqalgan $\deg 0 = -\infty$ kelishuvi $\deg(ab) = \deg a + \deg b$ va $\deg(a + b) \leqslant \max(\deg a, \deg b)$ formulalarni (butunlik sohasi ustida) hech qanday izohsiz to‘g‘ri qiladi; Kulikov bu kelishuvni kiritmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">$a_0$ — $\mathscr{K}$ halqaning nolmas elementi bo‘lganda, $a_0$ polinomning darajasi nolga teng.</summary>
+      <div class="sent-body">
+        <p>Nolmas konstantalar — $0$ darajali polinomlar: $a_0 = a_0x^0$. Masalan, $\deg 5 = 0$, $\deg 0$ esa aniqlanmagan. $0$ darajaga konstantalar va faqat ular ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">Polinom darajasining ba’zi xossalarini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: bundan keyin yig‘indi va ko‘paytma darajasi haqida uchta tasdiq keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.5-tasdiq">1.5-TASDIQ. <em>Ikki nolmas polinom yig‘indisining darajasi qo‘shiluvchilarning maksimal darajasidan katta emas,</em> ya’ni $\deg(a + b) \leqslant \max(\deg a, \deg b)$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: agar $\deg a = m$, $\deg b = n$ bo‘lsa, $a + b$ ning nomerlari $\max(m, n)$ dan katta barcha koeffitsiyentlari — nollar yig‘indisi. Tengsizlik qat’iy bo‘lishi mumkin: bosh koeffitsiyentlar qisqarib ketadi.</p>
+        <div class="env example" data-name="yig‘indining darajasi">
+          <p><b>(a) Sonlarda.</b> $(x^2 + 3x) + (-x^2 + 1) = 3x + 1$: daraja $1 &lt; 2$. $(x^2) + (x^3) = x^2 + x^3$: daraja $3 = \max(2, 3)$. Agar darajalar har xil bo‘lsa, har doim tenglik o‘rinli.</p>
+          <p><b>(b) Hayotdan.</b> Ikki yo‘lakli umumiy uyning eng yuqori qavati yo‘laklarning eng balandidan yuqori emas; agar yuqori qavatlar «ko‘chib ketgan» (qisqargan) bo‘lsa, u pastroq bo‘lib qolishi mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> <code>(Polynomial([0, 3, 1]) + Polynomial([1, 0, -1])).trim().degree()</code> natijasi $1$: <code>trim()</code> siz numpy nolga teng bosh koeffitsiyentni ham saqlaydi — ko‘p uchraydigan tuzoq.</p>
+        </div>
+        <div class="env warn" data-label="Kuchsizlantirilgan ifodaga kontrmisol">
+          <p>$\deg(a + b) = \max(\deg a, \deg b)$ deb ta’kidlab bo‘lmaydi: $(x^2 + 1) + (1 - x^2) = 2$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Yana $a + b \neq 0$ ham kerak: $b = -a$ da yig‘indi — darajasi bo‘lmagan nol polinom va tengsizlikning chap tomoni aniqlanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.6-tasdiq">1.6-TASDIQ. <em>Ikki nolmas polinom ko‘paytmasining darajasi ko‘paytuvchilar darajalarining yig‘indisidan katta emas,</em> ya’ni $ab \neq 0$ da $\deg(ab) \leqslant \deg a + \deg b$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: ko‘paytmaning $x^k$ oldidagi koeffitsiyenti — $c_k = \sum_{i+j=k} a_ib_j$; $k &gt; m + n$ da har bir qo‘shiluvchida $i &gt; m$ yoki $j &gt; n$, demak, $c_k = 0$. Agar $\mathscr{K}$ da nolning bo‘luvchilari bo‘lsa, $c_{m+n} = a_mb_n$ koeffitsiyent nol bo‘lib chiqishi mumkin. Bu yerda «$ab \neq 0$» sharti bor — nolning bo‘luvchilariga ega halqa ustida nolmas polinomlar ko‘paytmasi nol bo‘lishi ham mumkin: $\mathfrak{Z}_6$ da $2 \cdot 3 = 0$.</p>
+        <div class="env example" data-name="ko‘paytmaning darajasi">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}_6$ ustida: $(2x + 1)(3x + 1) = 6x^2 + 5x + 1 = 5x + 1$ — daraja $1 &lt; 1 + 1$ (<code>modulus=6</code> bilan <code>sympy</code> da tekshirilgan). $\mathfrak{Z}_4$ ustida: $(2x + 1)^2 = 4x^2 + 4x + 1 = 1$ — daraja $0 &lt; 2$: $2x + 1$ polinom teskarilanuvchi, u o‘ziga o‘zi teskari!</p>
+          <p><b>(b) Hayotdan.</b> Agar «eng katta» hissalar bir-birini yo‘q qilsa (uzunligi $6$ bo‘lgan sikl boshiga qaytaradigan $6$ modul bo‘yicha arifmetikadagi $2 \cdot 3$ kabi), natija «kutilganidan past» chiqadi.</p>
+          <p><b>(c) Dasturlashda.</b> Protsessordagi $2^{32}$ modul bo‘yicha arifmetika — nolning bo‘luvchilari bor halqa: $2^{16} \cdot 2^{16} = 0$. <code>uint32</code> koeffitsiyentli polinomlar o‘zini $\mathfrak{Z}_{2^{32}}$ ustidagidek tutadi va ko‘paytmaning darajasi pasayishi mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$ab \neq 0$ shartisiz: $\mathfrak{Z}_6$ ustida $(2x) \cdot (3x) = 0$ — ikkala ko‘paytuvchi nolmas bo‘lsa ham, daraja aniqlanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="Tasdiqning isboti">1.5- va 1.6-tasdiqlarning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Ikkala isbot — yuqoridagi tahlillarda va 1-mashqning yechimida (<a href="#s156">№&nbsp;156</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.7-tasdiq">1.7-TASDIQ. <em>Agar $\mathscr{K}$ — butunlik sohasi bo‘lsa, u holda ikki nolmas polinom ko‘paytmasining darajasi ko‘paytuvchilar darajalarining yig‘indisiga teng,</em> ya’ni $\deg(ab) = \deg a + \deg b$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: «butunlik sohasi» — $1 \neq 0$ bo‘lgan, nolning bo‘luvchilari yo‘q kommutativ halqa (<a data-lesson="7.16"></a>): $\alpha\beta = 0 \Rightarrow \alpha = 0$ yoki $\beta = 0$. Bu holda ko‘paytmaning bosh koeffitsiyenti $a_mb_n \neq 0$ va daraja roppa-rosa $m + n$.</p>
+        <div class="env example" data-name="butunlik sohasida ko‘paytmaning darajasi">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ ustida: $(2x + 1)(3x + 1) = 6x^2 + 5x + 1$, daraja $2 = 1 + 1$. $\mathfrak{Z}_5$ (maydon) ustida: $(2x + 1)(3x + 1) = x^2 + 1$ — bosh koeffitsiyent $6 = 1 \neq 0$.</p>
+          <p><b>(b) Hayotdan.</b> Tomonlari $t$ masshtabning $1$ va $1$ darajali ko‘phadlari bo‘lgan to‘g‘ri to‘rtburchakning yuzi $t^2$ kabi o‘sadi: darajalar qo‘shiladi.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> <code>PolynomialFeatures</code> da $p$ va $q$ darajali belgilarning ko‘paytmasi — $p + q$ darajali belgi; <code>np.convolve(a, b)</code> natijasining o‘lchami <code>len(a) + len(b) - 1</code> ga teng — bu ($\mathbf{R}$ ustida) koeffitsiyentlarning aynan $\deg a + \deg b + 1$ ta ekanidir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Butunlik sohasi» shartisiz — № 97 tahlilidagi $\mathfrak{Z}_6$ va $\mathfrak{Z}_4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.7-tasdiqning isboti"><span class="sp">Isbot.</span> $a = a_0 + \ldots + a_mx^m$, $b = b_0 + \ldots + b_nx^n$ — $\mathscr{K}$ butunlik sohasi ustidagi polinomlar va $a_m \neq 0$, $b_n \neq 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Polinomlarni darajalari orqali yozamiz: $\deg a = m$, $\deg b = n$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$b = b_0 + \ldots$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.7-tasdiqning isboti">U holda $ab = a_0b_0 + (a_0b_1 + a_1b_0)x + \ldots + a_mb_nx^{m+n}$.</summary>
+      <div class="sent-body">
+        <p>Qavslarni ochish — <a href="#s37">№&nbsp;37</a> dagi svyortka formulasi: $x^{m+n}$ oldidagi koeffitsiyent bitta — $a_mb_n$, chunki $i \leqslant m$, $j \leqslant n$, $i + j = m + n$ bo‘lgan $(i, j)$ juft bitta: $(m, n)$; $x^{m+n}$ dan yuqori hadlar yo‘q.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$(a_0b_1 + a_1b_0)x + \ldots + a_mb_nx^{m+n}$ dagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.7-tasdiqning isboti">$\mathscr{K}$ butunlik sohasi bo‘lgani uchun $a_mb_n \neq 0$.</summary>
+      <div class="sent-body">
+        <p>Butunlik sohasining ikki nolmas elementi ko‘paytmasi nolmas — bu nolning bo‘luvchilari yo‘qligining ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.7-tasdiqning isboti">Demak, $\deg(ab) = m + n = \deg a + \deg b$. □</summary>
+      <div class="sent-body">
+        <p>Eng yuqori nolmas koeffitsiyent — $x^{m+n}$ oldidagisi; daraja ta’rifiga ko‘ra $\deg(ab) = m + n$. Yo‘l-yo‘lakay $ab \neq 0$ ekani ham isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.8-teorema">1.8-TEOREMA. <em>Agar $\mathscr{K}$ — butunlik sohasi bo‘lsa, u holda $\mathscr{K}[x]$ polinomlar halqasi ham butunlik sohasidir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: $\mathscr{K}[x]$ kommutativ, $1 \neq 0$ (chunki $\mathscr{K}$ da $1 \neq 0$) va nolmas polinomlarning ko‘paytmasi nolmas (uning bosh koeffitsiyenti $a_mb_n \neq 0$).</p>
+        <div class="env example" data-name="polinomlarning butunlik sohalari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[x]$, $\mathscr{Q}[x]$, $\mathscr{R}[x]$ va tub $p$ da $\mathfrak{Z}_p[x]$ — butunlik sohalari. Induksiyaga ko‘ra $\mathfrak{Z}[x][y]$ ham (ikki o‘zgaruvchili polinomlar, 15-bob).</p>
+          <p><b>(b) Hayotdan.</b> «Agar ko‘paytma nolga teng bo‘lsa, ko‘paytuvchilardan biri nol» — $(x - 1)(x + 2) = 0$ ko‘rinishidagi tenglamalarni yechishning maktabdagi qoidasi halqa elementlari sifatidagi ko‘phadlarning o‘zi uchun ham ishlaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Agar $\mathbf{Q}$ ustida <code>sympy.expand(p*q) == 0</code> bo‘lsa, <code>p == 0</code> yoki <code>q == 0</code> bo‘ladi; <code>sympy.cancel</code> da umumiy ko‘paytuvchilarni qisqartirishning to‘g‘riligi shunga asoslangan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}_6[x]$ — butunlik sohasi emas: $(2x)(3x) = 0$ — chunki $\mathfrak{Z}_6$ ning o‘zi butunlik sohasi emas. Aksincha, agar $\mathscr{K}[x]$ butunlik sohasi bo‘lsa, (uning qism halqasi) $\mathscr{K}$ ham butunlik sohasidir.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.8-teoremaning isboti">Bu teorema 1.7-tasdiqdan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Agar $a \neq 0$, $b \neq 0$ bo‘lsa, $\deg(ab) = \deg a + \deg b$ aniqlangan, demak, $ab \neq 0$. Butunlik sohasining qolgan xossalari (kommutativlik, $1 \neq 0$) bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">1.8- va 13.2.1-teoremalardan quyidagi natija kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>13.2.1-teorema (13-bob, 2-§, 2.1-teorema): istalgan butunlik sohasi uchun nisbatlar maydoni mavjud (<a data-lesson="7.65"></a>). Raqam 7.65-dars bilan solishtirib tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466" data-role="1.9-natija">1.9-NATIJA. <em>$\mathscr{K}$ butunlik sohasi ustidagi $\mathscr{K}[x]$ polinomlar halqasi uchun nisbatlar maydoni mavjud.</em></summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}[x]$ ning nisbatlar maydoni — odatdagi $\frac{f}{g} = \frac{f_1}{g_1} \iff fg_1 = f_1g$ qoidalarga ega $\frac{f}{g}$, $g \neq 0$ <em>ratsional funksiyalar</em> (kasrlar) maydoni.</p>
+        <div class="env example" data-name="ratsional kasrlar maydoni">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ ning nisbatlar maydonida $\frac{x^2 - 1}{x - 1} = \frac{x + 1}{1}$, chunki $(x^2 - 1) \cdot 1 = (x + 1)(x - 1)$. $\mathfrak{Z}[x]$ ning nisbatlar maydoni $\mathscr{Q}[x]$ ning nisbatlar maydoni bilan ustma-ust tushadi (izomorf).</p>
+          <p><b>(b) Hayotdan.</b> Elektrotexnikadagi $\frac{1}{RCs + 1}$ uzatish funksiyalari — $s$ ning polinomlari halqasi nisbatlar maydonining elementlari.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.cancel((x**2 - 1)/(x - 1))</code> natijasi <code>x + 1</code>; <code>sympy.polys.fields</code> turi ratsional funksiyalar maydonini amalga oshiradi; sonli usullardagi Pade approksimatsiyalari ham — uning elementlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}_6[x]$ uchun nisbatlar maydoni yo‘q: nolning bo‘luvchilari bor halqa hech qanday maydonga joylanmaydi (maydonda $2 \cdot 3 = 0$ ekani $2 = 0$ yoki $3 = 0$ ni bildirar edi).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="division">
+  <h2>Polinomni ikkihadga bo‘lish va polinom ildizlari</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomni ikkihadga bo‘lish va polinom ildizlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466">$\mathscr{K}[x]$ — nolmas kommutativ $\mathscr{K}$ halqa ustidagi $x$ ning polinomlari halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti: hozircha «butunlik sohasi» shartisiz — Bezu teoremasi va 1.11-teorema istalgan nolmas kommutativ halqa ustida to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="466–467" data-role="Ta’rif (polinomning qiymati)">Agar $f = a_0 + a_1x + \ldots + a_nx^n \in K[x]$ va $c_0 \in K$ bo‘lsa, $a_0 + a_1c_0 + \ldots + a_nc_0^n$ yig‘indini $f(c_0)$ bilan belgilaymiz va <em>polinomning $c_0$ argumentdagi qiymati</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$c_0 \in K$</strong> — koeffitsiyentlar olingan halqaning o‘zidagi elementni qo‘yamiz.</li>
+          <li><strong>$a_0 + a_1c_0 + \ldots + a_nc_0^n$</strong> — $\mathscr{K}$ dagi hisoblash: $x$ o‘rniga $c_0$ qo‘yiladi. Qiymat to‘g‘ri aniqlangan, chunki $f$ ning yozuvi yagona (1.1-tasdiq).</li>
+          <li>$f \mapsto f(c_0)$ o‘rniga qo‘yish — $\mathscr{K}[x] \to \mathscr{K}$ halqalar gomomorfizmi (1.2-teorema isbotidagidek: $(f + g)(c_0) = f(c_0) + g(c_0)$, $(fg)(c_0) = f(c_0)g(c_0)$; ko‘paytirish uchun kommutativlik kerak).</li>
+        </ul>
+        <div class="env example" data-name="polinomning qiymatlari">
+          <p><b>(a) Sonlarda.</b> $f = x^3 - 2x + 5$: $f(2) = 8 - 4 + 5 = 9$, $f(0) = 5$ — noldagi qiymat ozod haddir. $\mathfrak{Z}_2$ ustida: $f = x + x^2$, $f(0) = 0$, $f(1) = 1 + 1 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Mashinaga o‘tirish $50$ so‘m, har bir kilometr $20$ so‘m» tarifi — $50 + 20x$ polinom; $x = 7$ dagi qiymati — safar narxi, $190$ so‘m.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> <code>numpy.polyval</code>, <code>Polynomial(c)(2)</code>, <code>sympy.Poly(f).eval(2)</code>; polinomial regressiyaning bashorati — o‘qitilgan polinomning $x$ nuqtadagi qiymati.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bu ta’rif $K$ dan <em>tashqaridagi</em> elementlarni qo‘yishga ruxsat bermaydi: $f \in \mathfrak{Z}[x]$ uchun $f(\frac{1}{2})$ — $\mathfrak{Z}$ dagi emas, kattaroq $\mathscr{Q}$ halqadagi qiymat. Kommutativ bo‘lmagan halqada esa o‘rniga qo‘yish gomomorfizm emas: matritsalar uchun, agar qavslar o‘rniga qo‘yishdan oldin ochilsa, $x = C$ da $(x - A)(x - B)$ ifoda $(C - A)(C - B)$ ga teng bo‘lishi shart emas.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f \in K[x]$ dagi «$\in$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.10-teorema">1.10-TEOREMA (Bezu). <em>$f$ — $\mathscr{K}$ halqa ustidagi polinom va $c_0 \in K$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Bezu teoremasining dastlabki sharti (Etyen Bezu — XVIII asr fransuz matematigi): $\mathscr{K}$ ga kommutativlikdan boshqa, $f$ ga esa umuman hech qanday cheklov qo‘yilmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.10-teorema"><em>$\mathscr{K}[x]$ halqada shunday $q$ polinom mavjudki, $f = (x - c_0)q + a(c_0)$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Bezu teoremasi.</b> Mayda detallarigacha: $f$ polinom $x - c_0$ ga qoldiqli bo‘linadi va qoldiq — $f(c_0)$ konstanta. $q$ — to‘liqsiz bo‘linma, $\deg f \geqslant 1$ da $\deg q = \deg f - 1$ ($x - c_0$ ning bosh koeffitsiyenti $1$ ga teng, shuning uchun istalgan halqa ustida darajalar qo‘shiladi). <em>Normalangan</em> ikkihadga koeffitsiyentlarni bo‘lmasdan ham bo‘lish mumkin — «maydon» sharti talab qilinmasligi shundan.</p>
+        <div class="env example" data-name="Bezu teoremasi">
+          <p><b>(a) Sonlarda.</b> $x^3 - 2x + 5 = (x - 2)(x^2 + 2x + 2) + 9$ va $f(2) = 9$. $2x^3 - 3x^2 + 4 = (x - 1)(2x^2 - x - 1) + 3$, $f(1) = 3$ (<code>sympy.div</code> bilan tekshirilgan). $\mathfrak{Z}_6$ ustida: $x^2 + 1 = (x - 2)(x + 2) + 5$, $f(2) = 5$.</p>
+          <p><b>(b) Hayotdan.</b> Sonni $9$ ga bo‘lgandagi qoldiq raqamlari yig‘indisini shunga bo‘lgandagi qoldiqqa teng: $f = \sum d_ix^i$ da son $\overline{d_n \ldots d_0} = f(10)$, $10 \equiv 1 \pmod 9$ bo‘lgani uchun esa $f(10) \equiv f(1)$ — «$9$ modul bo‘yicha Bezu teoremasi».</p>
+          <p><b>(c) Dasturlashda.</b> Gorner sxemasi (2-rasm) bir o‘tishda $q$ ning koeffitsiyentlarini ham, $f(c_0)$ qoldiqni ham beradi; <code>numpy.polydiv(f, [1, -c])</code>, <code>sympy.div(f, x - c)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>(Normalanmagan) $2x - 1$ bo‘luvchi $\mathfrak{Z}$ ustida bunday ishlamaydi: $q \in \mathfrak{Z}[x]$, $r \in \mathbf{Z}$ bo‘lgan $x = (2x - 1)q + r$ tenglik mumkin emas — $x$ oldidagi koeffitsiyentdan $2q_0 = 1$ kelib chiqar edi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$+ a(c_0)$» deb bosilgan, aslida isbotdagidek (<a href="#s113">№&nbsp;113</a>) va teoremaning boshqacha ifodasidagidek (<a href="#s114">№&nbsp;114</a>) $+ f(c_0)$ — $f$ polinomning qiymati — bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.10-teoremaning isboti"><span class="sp">Isbot.</span> Agar $f$ — nol polinom bo‘lsa, teorema to‘g‘ri; bu holda $f(c_0) = 0$ va $q = 0$ deb olish mumkin.</summary>
+      <div class="sent-body">
+        <p>Alohida hol: nol polinomning darajasi yo‘q va quyidagi umumiy formula kerak emas: $0 = (x - c_0) \cdot 0 + 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.10-teoremaning isboti">$f = a_0 + a_1x_1 + \ldots + a_nx^n$ — nolmas polinom bo‘lsin, u holda $$f - f(c_0) = a_1(x - c_0) + a_2(x^2 - c_0^2) + \ldots + a_n(x^n - c_0^n) = (x - c_0)\bigl[a_1 + a_2(x + c_0) + \ldots + a_n(x^{n-1} + c_0x^{n-2} + \ldots + c_0^{n-1})\bigr];$$ demak, $f = (x - c_0)q + f(c_0)$, bunda $$q = a_1 + a_2(x + c_0) + \ldots + a_n(x^{n-1} + \ldots + c_0^{n-1}) \in K[x].$$ □</summary>
+      <div class="sent-body">
+        <p>Qadamlar:</p>
+        <ol>
+          <li>$f - f(c_0) = \sum_{k=0}^n a_k(x^k - c_0^k)$; $k = 0$ bo‘lgan qo‘shiluvchi $a_0 - a_0 = 0$ ga teng.</li>
+          <li>Darajalar ayirmasi formulasi (istalgan kommutativ halqada to‘g‘ri, qavslarni ochib tekshiriladi): $x^k - c_0^k = (x - c_0)(x^{k-1} + c_0x^{k-2} + \ldots + c_0^{k-1})$.</li>
+          <li>Umumiy $x - c_0$ ko‘paytuvchini qavsdan tashqariga chiqaramiz (distributivlik); kvadrat qavslar ichida — koeffitsiyentlari $K$ dan bo‘lgan $q$ polinom.</li>
+          <li>$f(c_0)$ ni o‘ng tomonga o‘tkazamiz.</li>
+        </ol>
+        <p>Tekshirish: $f = x^3 - 2x + 5$, $c_0 = 2$: $q = -2 + 1 \cdot (x^2 + 2x + 4) = x^2 + 2x + 2$ — bo‘lish ham xuddi shuni beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a_1x_1$» — $x$ da ortiqcha indeks: $a_1x$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$a_n(x^n - c_0^n)$ dan keyingi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="horner" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. $f$ ni $x - c$ ga Gorner sxemasi bo‘yicha bo‘lish. Jadvalning yuqori satri — $f$ ning bosh koeffitsiyentdan ozod hadgacha tartibda yozilgan koeffitsiyentlari, quyi satri chapdan o‘ngga quriladi: $b_k = a_k + c \cdot b_{k+1}$. «Qadam» tugmasi bitta katak qo‘shadi, «Qaytadan» boshiga qaytaradi; quyi satrning oxirgi soni (to‘q sariq) — $f(c)$ qoldiq, qolganlari — $q$ bo‘linmaning koeffitsiyentlari (Bezu teoremasi). Grafikda — $f$ (matn rangida); bo‘lish tugamaguncha o‘qda $c$ ichi bo‘sh doiracha bilan, oxirgi qadamdan keyin esa $(c, f(c))$ nuqta (ko‘k) belgilanadi; agar qoldiq nolga teng bo‘lsa, $c$ — ildiz (1.11-teorema). «$c$» slayderi va «polinom» almashtirgichi ma’lumotlarni o‘zgartiradi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467">Bezu teoremasi ko‘pincha quyidagicha ifodalanadi: <em>$\mathscr{K}$ — kommutativ halqa bo‘lganda, $K[x]$ dan olingan $f$ polinomni $(x - c_0)$ ikkihadga $(c_0 \in K)$ bo‘lishdagi qoldiq $f(c_0)$ ga teng</em>.</summary>
+      <div class="sent-body">
+        <p>Maktabdagi ifoda. «Qoldiq» so‘zi ma’noga ega, chunki $r$ konstanta bo‘lgan $f = (x - c_0)q + r$ yoyilma yagona: agar $(x - c_0)q + r = (x - c_0)q' + r'$ bo‘lsa, u holda $(x - c_0)(q - q') = r' - r$; $q \neq q'$ bo‘lganda chap tomonda darajasi $\geqslant 1$ bo‘lgan polinom ($x - c_0$ ning bosh koeffitsiyenti $1$ ga teng), o‘ng tomonda esa konstanta turadi, demak, $q = q'$ va $r = r'$. $x = c_0$ ni qo‘yib, $r = f(c_0)$ ni olamiz.</p>
+        <p>Misol: $x^{100} - 1$ ni $x + 1$ ga bo‘lishdagi qoldiq — bo‘lishni bajarmasdan — $(-1)^{100} - 1 = 0$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467">$f$ — $\mathscr{K}$ halqa ustidagi polinom va $c_0 \in K$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ta’rif va 1.11-teoremaning dastlabki sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="Ta’rif (polinom ildizi)">TA’RIF. Agar $f(c_0) = 0$ bo‘lsa, $\mathscr{K}$ halqaning $c_0$ elementi <em>$\mathscr{K}$ halqa ustidagi $f$ polinomning ildizi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: ildiz — $K$ ning polinom qiymati nolga teng bo‘ladigan elementi. «$\mathscr{K}$ halqa ustida» — ildizlar $K$ dan izlanadi; halqa kengaytirilganda ular ko‘payishi mumkin.</p>
+        <div class="env example" data-name="polinomlarning ildizlari">
+          <p><b>(a) Sonlarda.</b> $x^3 - 6x^2 + 11x - 6 = (x - 1)(x - 2)(x - 3)$: $\mathfrak{Z}$ ustida ildizlari $1, 2, 3$. $x^2 + 1$: $\mathscr{R}$ ustida ildizi yo‘q, $\mathscr{C}$ ustida — $\pm i$, $\mathfrak{Z}_5$ ustida — $2$ va $3$ ($4 + 1 = 5$, $9 + 1 = 10$). $\mathfrak{Z}_8$ ustida $x^2 - 1$ ning to‘rtta ildizi bor: $1, 3, 5, 7$.</p>
+          <p><b>(b) Hayotdan.</b> Agar otilgan to‘pning balandligi $h(t) = 20t - 5t^2$ polinom bo‘lsa, $t = 0$ va $t = 4$ ildizlar — to‘p yerda bo‘lgan paytlar.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> <code>numpy.roots([1, -6, 11, -6])</code> natijasi $3, 2, 1$; yo‘qotish funksiyasining kritik nuqtalari — uning hosilasining ildizlari; ildizlarni Nyuton usuli bilan izlash — ko‘plab optimizatorlarning asosi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}$ ustida $\frac{1}{2}$ — $2x - 1$ ning ildizi emas: $\frac{1}{2} \notin \mathbf{Z}$; $\mathfrak{Z}$ ustida $2x - 1$ ning ildizlari yo‘q, $\mathscr{Q}$ ustida esa bor. Nolmas konstantaning ildizlari umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teorema">1.11-TEOREMA. <em>$f$ — $\mathscr{K}$ halqa ustidagi polinom va $c_0 \in K$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki shartlar Bezu teoremasidagi bilan bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teorema"><em>$c_0$ element $f$ polinomning ildizi bo‘ladi shunda va faqat shunda, qachonki $\mathscr{K}[x]$ halqada $x - c_0$ ikkihad $f$ polinomni bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><b>Ildiz = chiziqli bo‘luvchi.</b> Mayda detallarigacha: «$\mathscr{K}[x]$ da $x - c_0$ ikkihad $f$ ni bo‘ladi» — $f = (x - c_0)g$, bunda $g$ <em>o‘sha $\mathscr{K}[x]$ halqaning o‘zidan</em> (<a data-lesson="7.66"></a>). Ikki yo‘nalish: ildiz $\Rightarrow$ bo‘linadi (Bezu teoremasiga ko‘ra qoldiq nol) va bo‘linadi $\Rightarrow$ ildiz (o‘rniga qo‘yish).</p>
+        <div class="env example" data-name="ildizlar va bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $1$ — $x^4 - 1$ ning ildizi va $x^4 - 1 = (x - 1)(x^3 + x^2 + x + 1)$. $\mathfrak{Z}_6$ ustida: $3$ — $x^2 - x$ ning ildizi ($9 - 3 = 6 = 0$) va $\mathfrak{Z}_6[x]$ da $x^2 - x = (x - 3)(x + 2)$ ($x^2 - x - 6 = x^2 - x$).</p>
+          <p><b>(b) Hayotdan.</b> Agar to‘p yerga tegadigan $t_0$ payt ma’lum bo‘lsa, balandlik formulasini $(t - t_0) \cdot (\ldots)$ ko‘rinishida yozish mumkin — harakatni tahlil qilishda u shunday «yoyiladi».</p>
+          <p><b>(c) Dasturlashda.</b> Polinomni ildizlari bo‘yicha tiklash: <code>numpy.poly([1, 2, 3])</code> ifoda $(x - 1)(x - 2)(x - 3)$ ning koeffitsiyentlarini beradi; sonli usullardagi «deflyatsiya» — ildiz topilgach, $x - c_0$ ga bo‘lish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}$ ustida $2$ soni $x^2 + 1$ ning ildizi emas ($f(2) = 5$) va $x - 2$ ikkihad $x^2 + 1$ ni bo‘lmaydi: qoldiq $5$. Bo‘linishni $\mathscr{K}[x]$ da tushunish kerak: $\mathscr{Q}[x]$ da $x - \frac{1}{2}$ ikkihad $2x - 1$ ni bo‘ladi, $\mathfrak{Z}[x]$ da esa bunday bo‘luvchining o‘zi yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teoremaning isboti"><span class="sp">Isbot.</span> $c_0$ — $f$ polinomning ildizi, $f(c_0) = 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Zaruriylik: $c_0$ — ildiz deb faraz qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teoremaning isboti">Bezu teoremasiga ko‘ra, $f = (x - c_0)q$, bunda $q \in K[x]$.</summary>
+      <div class="sent-body">
+        <p>$f = (x - c_0)q + f(c_0)$, bunda $f(c_0) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teoremaning isboti">Demak, $\mathscr{K}[x]$ da $x - c_0$ ikkihad $f$ polinomni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Bo‘linish ta’rifi: $q \in K[x]$ bo‘lgan $f = (x - c_0) \cdot q$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teoremaning isboti">Endi $\mathscr{K}[x]$ da $x - c_0$ ikkihad $f$ polinomni bo‘ladi, ya’ni $f = (x - c_0)g$, bunda $g \in K[x]$, deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Yetarlilik: teskari yo‘nalish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.11-teoremaning isboti">U holda $f(c_0) = (c_0 - c_0)g(c_0) = 0$. □</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish — gomomorfizm: ko‘paytmaning qiymati — qiymatlar ko‘paytmasi (bu yerda $\mathscr{K}$ ning kommutativligi kerak). $(c_0 - c_0) = 0$, istalgan halqada esa $0 \cdot g(c_0) = 0$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f(c_0) = (c_0 - c_0)g(c_0)$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="roots">
+  <h2>Butunlik sohasida polinom ildizlarining eng katta mumkin bo‘lgan soni haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">Butunlik sohasida polinom ildizlarining eng katta mumkin bo‘lgan soni haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467">$\mathscr{K}[x]$ — $\mathscr{K}$ halqa ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti; qo‘shimcha «butunlik sohasi» sharti teoremada paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teorema">1.12-TEOREMA. <em>$\mathscr{K}$ — butunlik sohasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Asosiy dastlabki shart: nolning bo‘luvchilari yo‘q. Busiz teorema noto‘g‘ri (№ 126 ga berilgan kontrmisol).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teorema"><em>$K[x]$ dan olingan $n$ darajali istalgan polinom $\mathscr{K}$ da ko‘pi bilan $n$ ta har xil ildizga ega.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: «$n$ darajali» — nolmas polinom; «har xil» — ildizlarni karraliligisiz sanaymiz; «$\mathscr{K}$ da» — faqat $K$ dan olingan ildizlar.</p>
+        <div class="env example" data-name="ildizlar soni">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ ustida $x^3 - 6x^2 + 11x - 6$ — roppa-rosa $3$ ta ildiz; $\mathscr{R}$ ustida $x^2 + 1$ — $0 \leqslant 2$; $\mathfrak{Z}_p$ ustida $x^p - x$ — roppa-rosa $p$ ta ildiz (barcha elementlar, Ferma teoremasi, <a data-lesson="7.60"></a>) va bu maksimum. Xuddi shu teorema $\mathfrak{Z}_p$ uchun — taqqoslamalar haqidagi Lagranj teoremasi (<a data-lesson="7.61"></a>).</p>
+          <p><b>(b) Hayotdan.</b> $y = ax^2 + bx + c$ parabola $y = 0$ to‘g‘ri chiziqni ko‘pi bilan ikki nuqtada, kubik ko‘phadning grafigi esa ko‘pi bilan uch nuqtada kesib o‘tadi.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Interpolyatsiya: $x$ lari har xil $n + 1$ ta nuqta orqali darajasi $\leqslant n$ bo‘lgan ko‘pi bilan bitta polinom o‘tadi — aks holda ikkita shunday polinomning ayirmasi $n + 1$ ta ildizga ega bo‘lar edi. Bu daraja $n$ va nuqtalar $n + 1$ ta bo‘lganda <code>numpy.polyfit</code> natijasining, shuningdek Shamir sxemasining yagonaligini kafolatlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>(Nolning bo‘luvchilari bor: $2 \cdot 4 = 0$) $\mathfrak{Z}_8$ ustida $2$ darajali $x^2 - 1$ polinom $4$ ta ildizga ega: $1, 3, 5, 7$. $\mathfrak{Z}_6$ ustida $x^2 - x$ ning ildizlari — $0, 1, 3, 4$ (birma-bir sinab tekshirilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">Isbot $n$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>$n \in \mathbf{N}$ daraja bo‘yicha $n = 0$ dan boshlanadigan induksiya (<a data-lesson="7.18"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">Agar $\deg f = 0$, ya’ni $f = a_0$, bunda $a_0 \in K$ va $a_0 \neq 0$ bo‘lsa, u holda $f$ polinomning ildizlari soni nolga teng.</summary>
+      <div class="sent-body">
+        <p>Baza: nolmas konstanta hech qaysi nuqtada nolga aylanmaydi, $f(c) = a_0 \neq 0$. Nolta ildiz $\leqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">Faraz qilaylik, $K[x]$ dan olingan $n$ darajali istalgan polinom ko‘pi bilan $n$ ta ildizga ega.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi (har xil ildizlar uchun).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">$f \in K[x]$ va $\deg f = n + 1$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami: $n + 1$ daraja uchun isbotlaymiz.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f \in K[x]$ dagi «$\in$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">Agar $f$ ning $\mathscr{K}$ da ildizlari bo‘lmasa, teorema to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$0 \leqslant n + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467" data-role="1.12-teoremaning isboti">Agar $f$ ning $\mathscr{K}$ da ildizlari bo‘lsa, u holda $K$ ning biror $c_0$ elementi uchun $f(c_0) = 0$.</summary>
+      <div class="sent-body">
+        <p>Ildizlardan birini olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="467–468" data-role="1.12-teoremaning isboti">Bezu teoremasiga ko‘ra, $f = (x - c_0)g$, bunda $g \in K[x]$; shu bilan birga, $\mathscr{K}$ butunlik sohasi bo‘lgani uchun, 1.7-tasdiqqa ko‘ra $g$ polinomning darajasi $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p>$g \neq 0$ (aks holda $f = 0$) va $n + 1 = \deg f = \deg(x - c_0) + \deg g = 1 + \deg g$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f = (x - c_0)g$ dagi «$=$» belgisi 467-betdan 468-betga ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.12-teoremaning isboti">$\mathscr{K}$ halqaning $c_0$ dan farqli $b_0$ elementi $f$ polinomning ildizi bo‘ladi shunda va faqat shunda, qachonki $f(b_0) = (b_0 - c_0)g(b_0) = 0$ bo‘lsa, ya’ni, $\mathscr{K}$ butunlik sohasi bo‘lgani uchun, $g(b_0) = 0$ bo‘lganda.</summary>
+      <div class="sent-body">
+        <p>Nolning bo‘luvchilari yo‘qligi kerak bo‘lgan hal qiluvchi joy: $(b_0 - c_0)g(b_0) = 0$ va $b_0 - c_0 \neq 0$ dan $g(b_0) = 0$ kelib chiqadi. $\mathfrak{Z}_8$ da bu buziladi: $f = x^2 - 1 = (x - 1)(x + 1)$, $b_0 = 3$: $(3 - 1)(3 + 1) = 8 = 0$, ammo $g(3) = 4 \neq 0$.</p>
+        <p>Xulosa: $f$ ning ildizlari — bu $c_0$ va $g$ ning ildizlari.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f(b_0) = (b_0 - c_0)g(b_0)$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.12-teoremaning isboti">$g$ ning darajasi $n$ ga teng bo‘lgani uchun, induksiya faraziga ko‘ra, $g$ polinom $\mathscr{K}$ da ko‘pi bilan $n$ ta har xil ildizga ega.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazini $g$ ga qo‘llaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.12-teoremaning isboti">Demak, $n + 1$ darajali $f$ polinom $\mathscr{K}$ da ko‘pi bilan $n + 1$ ta har xil ildizga ega. □</summary>
+      <div class="sent-body">
+        <p>$f$ ning ildizlari — $c_0$ va $g$ ning ko‘pi bilan $n$ ta ildizi: hammasi bo‘lib ko‘pi bilan $n + 1$ ta. Induksiya yakunlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.13-natija">1.13-NATIJA. <em>Agar $f = a_0 + \ldots + a_nx^n \in K[x]$ polinom $\mathscr{K}$ butunlik sohasida $n$ tadan ortiq har xil ildizga ega bo‘lsa, u holda $f$ — nol polinomdir.</em></summary>
+      <div class="sent-body">
+        <p>1.12-teoremaning kontrapozitsiyasi: agar $f \neq 0$ bo‘lsa, u holda $\deg f \leqslant n$ va ildizlar soni $\deg f \leqslant n$ dan ko‘p emas. Bu yerda $n$ — albatta daraja bo‘lishi shart emas, shunchaki «yozuv uzunligi».</p>
+        <div class="env example" data-name="ildizlari ko‘p polinom — nol polinom">
+          <p><b>(a) Sonlarda.</b> Agar $\mathscr{R}$ ustida $a + bx + cx^2$ polinom $x = 0, 1, 2$ da nolga aylansa, u holda $a = b = c = 0$: $a = 0$, $b + c = 0$, $2b + 4c = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Agar darajasi $2$ dan yuqori bo‘lmagan «formula» uchta har xil nuqtada nol bersa, bu — formula emas, aynan nol.</p>
+          <p><b>(c) Dasturlashda.</b> Ayniyatlarni testlash: darajasi $\leqslant n$ bo‘lgan va $n + 1$ ta nuqtada ustma-ust tushgan ikki polinom teng — polinomial ayniyatlar qiymatlar bo‘yicha shunday tekshiriladi (Shvars — Zippel lemmasi buni tasodifiy nuqtalarga umumlashtiradi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}_6$ ustida $3x^2 + 3x$ polinom nolmas, ildizlari esa — oltala elementning hammasi ($3c(c + 1)$ soni $6$ ga bo‘linadi).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="equality">
+  <h2>Polinomlarning algebraik va funksional tengligi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomlarning algebraik va funksional tengligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468">$\mathscr{K}[x]$ — $\mathscr{K}$ butunlik sohasi ustidagi polinomlar halqasi va $f = a_0 + a_1x + \ldots + a_nx^n \in K[x]$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468">$f^*$ bilan quyidagi funksiyani belgilaymiz: $$\{\langle \lambda, a_0 + a_1\lambda + \ldots + a_n\lambda^n\rangle \mid \lambda \in K\},$$ u $K$ dan olingan har bir $\lambda$ ga $f(\lambda) = a_0 + a_1\lambda + \ldots + a_n\lambda^n$ elementni, ya’ni $f$ polinomning $\lambda$ argumentdagi qiymatini mos qo‘yadi.</summary>
+      <div class="sent-body">
+        <p>$f^*\colon K \to K$ — $\langle$argument, qiymat$\rangle$ juftlar to‘plami sifatida berilgan <em>polinomial funksiya</em> (Kulikovda funksiya — juftlar to‘plami, <a data-lesson="7.9"></a>). $f$ — halqa elementi, $f^*$ — funksiya. Yulduzcha bular har xil obyektlar ekanini ta’kidlaydi.</p>
+        <p>Misol: $\mathfrak{Z}_3$ ustida $f = x^2$: $f^* = \{\langle 0, 0\rangle, \langle 1, 1\rangle, \langle 2, 1\rangle\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468">Ba’zi $\mathscr{K}$ halqalar uchun har xil polinomlar ayni bir funksiyani aniqlashi mumkin.</summary>
+      <div class="sent-body">
+        <p>$f \mapsto f^*$ akslantirish inyektiv bo‘lmasligi mumkin. Agar $K$ chekli bo‘lsa, bu muqarrar: $K \to K$ funksiyalar soni chekli ($|K|^{|K|}$), polinomlar esa cheksiz ko‘p.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468">Masalan, agar $\mathfrak{Z}_2 = \mathfrak{Z}/2\mathfrak{Z}$ va $\mathfrak{Z}_2[x]$ — $\mathfrak{Z}_2$ maydon ustidagi polinomlar halqasi bo‘lsa, u holda $x + x^2$, $x - x^2$ va $0$ polinomlar ayni bir funksiyani aniqlaydi.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: $0 + 0 = 0$, $1 + 1 = 0$; $0 - 0 = 0$, $1 - 1 = 0$. Uchala funksiya ham — nol funksiya. $x + x^2$ va $x - x^2$ — $\mathfrak{Z}_2$ ustida ayni bir polinom ($-1 = 1$), lekin u nol polinomdan farqli (koeffitsiyentlari $(0, 1, 1, 0, \ldots) \neq \bar{0}$). Umumlashtirish: istalgan tub $p$ uchun $\mathfrak{Z}_p$ ustidagi $x^p - x$ polinom nolmas, uning funksiyasi esa nol (Ferma teoremasi, <a data-lesson="7.60"></a>).</p>
+        <p>$\mathfrak{Z}/2\mathfrak{Z}$ — $\mathfrak{Z}$ ning $2\mathfrak{Z}$ ideal bo‘yicha faktor-halqasi (<a data-lesson="7.64"></a>), u — maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teorema">1.14-TEOREMA. <em>$\mathscr{K}[x]$ — cheksiz $\mathscr{K}$ butunlik sohasi ustidagi polinomlar halqasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ikki shart: «cheksiz» va «butunlik sohasi». Birinchisi $\mathfrak{Z}_p$ ni, ikkinchisi esa $\mathbf{Z} \times \mathfrak{Z}_2$ kabi nolning bo‘luvchilari bor cheksiz halqalarni istisno qiladi (kontrmisol — <a href="#s143">№&nbsp;143</a> da).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teorema"><em>$K[x]$ dan olingan $f$ va $g$ polinomlar teng bo‘ladi shunda va faqat shunda, qachonki ular aniqlaydigan $f^*$ va $g^*$ funksiyalar teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Cheksiz butunlik sohasi ustida <b>algebraik tenglik = funksional tenglik</b>. Mayda detallarigacha: «$f = g$» — halqa elementlarining, ya’ni barcha koeffitsiyentlarning tengligi (algebraik); «$f^* = g^*$» — barcha $\lambda \in K$ da $f(\lambda) = g(\lambda)$ (funksional). $\mathfrak{Z}$, $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$ ustida polinom bilan polinomial funksiyani farqlamaslik mumkin — analizda shunday qilinadi ham.</p>
+        <div class="env example" data-name="polinomlar va funksiyalar tengligi">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}$ ustida barcha $x$ uchun o‘rinli $(x + 1)^2 - (x - 1)^2 = 4x$ dan polinomlarning tengligi kelib chiqadi — koeffitsiyentlar ustma-ust tushadi. $\mathfrak{Z}_3$ ustida esa $x^3$ va $x$ bitta funksiyani beradi ($0, 1, 8 \equiv 2$), ammo polinom sifatida ular har xil.</p>
+          <p><b>(b) Hayotdan.</b> Tovarning istalgan miqdori uchun bir xil natija beradigan ikki narx formulasi — agar miqdor istalgancha (cheksiz to‘plamdan) bo‘la olsa — ayni bir formula. Agar mavjud tovar faqat $0$ yoki $1$ dona bo‘lsa, $n$ va $n^2$ formulalar «ustma-ust tushadi».</p>
+          <p><b>(c) Dasturlashda.</b> $p$ modul bo‘yicha hisoblashlarda (kriptografiya, xeshlar) polinomlar tengligini $\mathbf{Z}_p$ ning barcha nuqtalaridagi qiymatlar bo‘yicha tekshirib bo‘lmaydi — bu faqat funksiyalar tengligini tekshiradi; koeffitsiyentlarni solishtirish kerak: <code>Poly(x**3, x, modulus=3) == Poly(x, x, modulus=3)</code> natijasi <code>False</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheksizliksiz: $\mathfrak{Z}_2$ va $x + x^2 \neq 0$ (<a href="#s141">№&nbsp;141</a>). Butunlik sohasi shartisiz: cheksiz $\mathbf{Z} \times \mathfrak{Z}_2$ halqada (komponentalab amallar kiritilgan juftlar) $(0, 1)(x^2 + x)$ polinom nolmas, ammo istalgan $\lambda = (m, r)$ dagi qiymati $(0, 1)\lambda(\lambda + 1) = (0, r(r + 1)) = (0, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti"><span class="sp">Isbot.</span> $f$ va $g$ — $K[x]$ dan olingan polinomlar, $f^*$, $g^*$ esa — ular aniqlaydigan funksiyalar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlarni tayinlaymiz. Bundan keyin ikki yo‘nalish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">Faraz qilaylik, $f = g$.</summary>
+      <div class="sent-body">
+        <p>Oson yo‘nalish: teng polinomlar teng funksiyalarni beradi (bu istalgan halqa ustida to‘g‘ri).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">Agar $f$ va $g$ — nol polinomlar bo‘lsa, u holda $f^* = g^*$.</summary>
+      <div class="sent-body">
+        <p>Ikkala funksiya ham nol. Alohida hol faqat nolning darajasi yo‘qligi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">Faraz qilaylik, $f$ va $g$ — $n$ darajali nolmas polinomlar: $$f = a_0 + a_1x + \ldots + a_nx^n,\ g(x) = b_0 + b_1x + \ldots + b_nx^n.$$</summary>
+      <div class="sent-body">
+        <p>Modomiki $f = g$ ekan, ularning darajalari bir xil.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$b_1$ ning $1$ indeksi to‘liq bosilmagan (chiziqchali nuqtaga o‘xshash bo‘lagi ko‘rinadi); ma’nosiga ko‘ra — $b_1$.</p>
+        </div>
+        <div class="env note">
+          <p>$g$ polinom $g(x)$ deb, $f$ esa argumentsiz yozilgan; bu ayni bir narsa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">$f = g$ bo‘lgani uchun $$\text{(1)}\quad a_0 = b_0,\ \ldots,\ a_n = b_n.$$</summary>
+      <div class="sent-body">
+        <p>1.1-tasdiq: teng polinomlarning koeffitsiyentlari teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">$K$ dan olingan istalgan $\lambda$ uchun quyidagilarga egamiz: $$f^*(\lambda) = a_0 + a_1\lambda + \ldots + a_n\lambda^n,\ g^*(\lambda) = b_0 + b_1\lambda + \ldots + b_n\lambda^n.$$</summary>
+      <div class="sent-body">
+        <p>$f^*$ funksiyaning ta’rifi (<a href="#s139">№&nbsp;139</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">Demak, (1) ga ko‘ra $f^* = g^*$.</summary>
+      <div class="sent-body">
+        <p>Bir xil koeffitsiyentlar har bir nuqtada bir xil qiymatlarni beradi; funksiyalar juftlar to‘plami sifatida teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="468" data-role="1.14-teoremaning isboti">Endi $f^* = g^*$, ya’ni $K$ dan olingan istalgan $\lambda$ uchun quyidagi tenglik o‘rinli deb faraz qilamiz: $$f(\lambda) = a_0 + a_1\lambda + \ldots + a_n\lambda^n = g(\lambda) = b_0 + b_1\lambda + \ldots + b_n\lambda^n.$$</summary>
+      <div class="sent-body">
+        <p>Qiyin yo‘nalish. Bu yerda $f$ va $g$ yozuvlarining uzunligi bir xil, $n$ — darajalari har xil bo‘lishi mumkin, ammo qisqa yozuvni har doim nol koeffitsiyentlar bilan to‘ldirish mumkin.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$a_i$, $b_i$ belgilashlari va umumiy $n$ oldingi qismdan olingan, u yerda $f = g$ deb faraz qilingan edi; bu yerda $f$ va $g$ ixtiyoriy va $n$ — darajalarning umumiy yuqori chegarasi ekanini (ortiqcha bosh koeffitsiyentlar — nollar) aytib o‘tish kerak. Bu isbotga ta’sir qilmaydi: bundan keyin faqat $h = f - g$ ishlatiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="1.14-teoremaning isboti">U holda $h = f - g$ polinom uchun quyidagi shart bajariladi: $$\text{(2)}\quad K \text{ dan olingan har qanday } \lambda \text{ uchun } h(\lambda) = 0.$$</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish ayirishni saqlaydi: $h(\lambda) = f(\lambda) - g(\lambda) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="1.14-teoremaning isboti">$K$ to‘plam cheksiz bo‘lgani uchun, (2) shart $h$ polinomning har xil ildizlari to‘plami cheksiz ekanini anglatadi.</summary>
+      <div class="sent-body">
+        <p>$K$ ning har bir elementi — $h$ ning ildizi; ular cheksiz ko‘p — istalgan $n$ dan ko‘p.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="1.14-teoremaning isboti">1.13-natijaga ko‘ra, $h$ — nol polinom, ya’ni $f - g = 0$ va $f = g$.</summary>
+      <div class="sent-body">
+        <p>1.13-natija (<a href="#s137">№&nbsp;137</a>): butunlik sohasida ildizlari $n$ tadan ortiq polinom — nol polinom. Bu yerda teoremaning ikkala dastlabki sharti ham ishlatiladi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$f - g$ dagi minus chizig‘i satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="1.14-teoremaning isboti">Shunday qilib, $f^* = g^*$ dan $f = g$ kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Ikkala yo‘nalish ham isbotlandi. Kichik paragraf yakuni: cheksiz butunlik sohasi ustida polinomni funksiya bilan aynanlashtirish mumkin; chekli maydonlar ustida — mumkin emas.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="1-mashq"><strong>1.</strong> 1.5- va 1.6-tasdiqlarni isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $a = \sum_{i=0}^m a_ix^i$, $b = \sum_{j=0}^n b_jx^j$, $a_m \neq 0$, $b_n \neq 0$ va $N = \max(m, n)$ bo‘lsin.</p>
+        <p><i>1.5-tasdiq.</i> Yozuvlarni $N$ uzunlikkacha nollar bilan to‘ldiramiz: $a + b = \sum_{k=0}^N (a_k + b_k)x^k$ (komponentalab qo‘shish, <a href="#s31">№&nbsp;31</a>). Nomerlari $N$ dan katta koeffitsiyentlar nol, shuning uchun, agar $a + b \neq 0$ bo‘lsa, uning eng yuqori nolmas koeffitsiyentining nomeri $\leqslant N$ bo‘ladi, ya’ni $\deg(a + b) \leqslant \max(\deg a, \deg b)$. Agar $m \neq n$, masalan $m &lt; n$ bo‘lsa, $x^n$ oldidagi koeffitsiyent $b_n \neq 0$ ga teng va tenglik bajariladi. ($a + b \neq 0$ sharti zarur: $b = -a$.)</p>
+        <p><i>1.6-tasdiq.</i> $ab = \sum_k c_kx^k$, $c_k = \sum_{i+j=k} a_ib_j$ (<a href="#s37">№&nbsp;37</a>). $k &gt; m + n$ da har bir $i + j = k$ juftda yo $i &gt; m$ ($a_i = 0$), yo $j &gt; n$ ($b_j = 0$), demak, $c_k = 0$. Shuning uchun, agar $ab \neq 0$ bo‘lsa, u holda $\deg(ab) \leqslant m + n$. Bunda $c_{m+n} = a_mb_n$, butunlik sohasida esa u nolmas — bu 1.7-tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2-mashq"><strong>2.</strong> $\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $I$ — $F[x]$ dan olingan, ayirishga nisbatan yopiq va quyidagi shartlarni qanoatlantiruvchi bo‘sh bo‘lmagan to‘plam bo‘lsin: agar $f \in I$ bo‘lsa, u holda $x \cdot f \in I$ va $F$ dan olingan istalgan $\lambda$ uchun $\lambda f \in I$. $I$ to‘plam $\mathscr{F}[x]$ halqaning ideali ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Ideal — ayirishga va halqaning istalgan elementiga ko‘paytirishga nisbatan yopiq bo‘sh bo‘lmagan qism to‘plam (<a data-lesson="7.64"></a>). Birinchisi berilgan; ikkinchisini tekshiramiz.</p>
+        <ol>
+          <li>$I$ — qo‘shish bo‘yicha qism gruppa: $f \in I \Rightarrow 0 = f - f \in I$, $-g = 0 - g \in I$, $f + g = f - (-g) \in I$.</li>
+          <li>Induksiyaga ko‘ra $x^kf \in I$: $x^0f = f$, $x^{k+1}f = x \cdot (x^kf)$.</li>
+          <li>$g = \sum_{k=0}^n c_kx^k \in F[x]$ uchun: $c_k(x^kf) \in I$ ($\lambda = c_k$ ga ko‘paytirish) va $I$ elementlarining chekli yig‘indisi sifatida $gf = \sum c_k(x^kf) \in I$.</li>
+        </ol>
+        <p>Kommutativlikka ko‘ra $fg = gf \in I$ ham. Demak, $I$ — ideal. Misol: $I = \{f \mid f(2) = 0\}$ shartlarni qanoatlantiradi ($x = 2$ da $x \cdot f$ va $\lambda f$ nolga aylanadi) va $(x - 2)$ ideal bilan ustma-ust tushadi (1.11-teorema).</p>
+        <div class="env note">
+          <p>Bu yerda maydon kerak emas: $\lambda \in K$ bo‘lganda xuddi shu mulohaza istalgan kommutativ $\mathscr{K}$ halqa ustida ham o‘tadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="3-mashq"><strong>3.</strong> $\mathfrak{Z}[x]$ polinomlar halqasining barcha avtomorfizmlarini toping.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $f(x) \mapsto f(\pm x + b)$, $b \in \mathbf{Z}$ akslantirishlar — ya’ni $x \mapsto x + b$ va $x \mapsto -x + b$.</p>
+        <p><b>Yechim.</b></p>
+        <ol>
+          <li>$\sigma$ avtomorfizm $1$ ni, demak, barcha butun $n = 1 + \ldots + 1$, $-n$ sonlarni ham saqlaydi: $\sigma$ akslantirish $\mathbf{Z}$ da ayniy.</li>
+          <li>1.2-teoremaga ko‘ra (yagonalik) $\sigma$ avtomorfizm $p = \sigma(x)$ obraz bilan aniqlanadi: $\sigma(f) = f(p)$.</li>
+          <li>$\sigma$ syuryektiv: biror $q$ uchun $x = \sigma(q) = q(p)$. Butunlik sohasi ustida $\deg q(p) = \deg q \cdot \deg p$ (agar $\deg p \geqslant 1$ bo‘lsa, 1.7-tasdiq; agar $p$ konstanta bo‘lsa, $q(p)$ ham konstanta), demak, $\deg q = \deg p = 1$: $p = ax + b$, $q = cx + d$.</li>
+          <li>$x = c(ax + b) + d$ dan $\mathbf{Z}$ da $ca = 1$, ya’ni $a = \pm 1$ kelib chiqadi.</li>
+          <li>Aksincha, $x \mapsto \pm x + b$ — avtomorfizm: teskarisi — $x \mapsto \pm(x - b)$; gomomorfizm ekani — 1.2-teoremaga ko‘ra (aniqrog‘i, o‘rniga qo‘yish haqidagi o‘sha mulohazaga ko‘ra).</li>
+        </ol>
+        <p>Tekshirish: $\sigma\colon x \mapsto -x + 3$, $\sigma(\sigma(x)) = -(-x + 3) + 3 = x$ — involyutsiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="4-mashq"><strong>4.</strong> $\mathscr{Q}[x]$ polinomlar halqasining barcha avtomorfizmlarini toping.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $f(x) \mapsto f(ax + b)$, $a, b \in \mathbf{Q}$, $a \neq 0$.</p>
+        <p><b>Yechim.</b> 3-mashqdagidek: $\sigma$ akslantirish $\mathbf{Z}$ da, demak, $\mathbf{Q}$ da ham ayniy: $n \cdot \frac{m}{n} = m$ dan $\sigma(n)\sigma(\frac{m}{n}) = m$, $\sigma(\frac{m}{n}) = \frac{m}{n}$ kelib chiqadi. So‘ng $\sigma(x) = ax + b$ va $x = c(ax + b) + d$ dan: $ca = 1$ — istalgan $a \neq 0$ yaraydi, teskari avtomorfizm $x \mapsto \frac{x - b}{a}$. Misol: $x \mapsto 2x - 1$, $\sigma(x^2 + 1) = 4x^2 - 4x + 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="5-mashq"><strong>5.</strong> $\mathscr{R}[x]$ polinomlar halqasining barcha avtomorfizmlarini toping.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $f(x) \mapsto f(ax + b)$, $a, b \in \mathbf{R}$, $a \neq 0$.</p>
+        <p><b>Yechim.</b> $\mathscr{Q}$ ga nisbatan yangiligi: $\sigma$ akslantirish $\mathbf{R}$ da ayniy ekanini isbotlash kerak.</p>
+        <ol>
+          <li>$\mathscr{R}[x]$ ning teskarilanuvchi elementlari — nolmas konstantalar ($fg = 1$ va 1.7-tasdiqdan $\deg f = 0$). Avtomorfizm teskarilanuvchi elementlarni teskarilanuvchi elementlarga, $0$ ni $0$ ga o‘tkazadi, shuning uchun $\sigma(\mathbf{R}) = \mathbf{R}$ va $\tau = \sigma|_{\mathbf{R}}$ — $\mathscr{R}$ maydonning avtomorfizmi.</li>
+          <li>$\mathscr{R}$ ning yagona avtomorfizmi — ayniy avtomorfizm: $\tau$ kvadratlarni kvadratlarga o‘tkazadi, ya’ni $t \geqslant 0 \Rightarrow \tau(t) \geqslant 0$, demak, tartibni saqlaydi; $\mathbf{Q}$ da u ayniy, tartibni saqlaydigan va $\mathbf{Q}$ da ayniy funksiya esa $\mathbf{R}$ da ham ayniy (istalgan ikki haqiqiy son orasida ratsional son bor).</li>
+          <li>Keyin — 4-mashqdagidek.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="6-mashq"><strong>6.</strong> Kompleks sonlar $\mathscr{C}$ maydoni ustidagi $\mathscr{C}[x]$ polinomlar halqasining barcha avtomorfizmlarini toping.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $\sum c_kx^k \mapsto \sum \tau(c_k)(ax + b)^k$, bunda $\tau$ — $\mathscr{C}$ maydonning avtomorfizmi, $a, b \in \mathbf{C}$, $a \neq 0$.</p>
+        <p><b>Yechim.</b> 5-mashqdagidek, $\sigma$ avtomorfizm $\mathbf{C}$ ni o‘ziga o‘tkazadi, $\tau = \sigma|_{\mathbf{C}}$ — $\mathscr{C}$ ning avtomorfizmi; 1.2-teoremaga ko‘ra ($\varphi = \tau$ bo‘lganda) $\sigma$ avtomorfizm $\tau$ va $p = \sigma(x)$ bilan aniqlanadi, $p = ax + b$, $a \neq 0$ ekani esa avvalgidek darajalardan kelib chiqadi. Aksincha, har qanday shunday juft avtomorfizm beradi (1.2-teorema va teskari almashtirish).</p>
+        <p>$\mathscr{C}$ ning avtomorfizmlari: ayniy avtomorfizm va qo‘shmasiga o‘tish $z \mapsto \bar{z}$ — yagona <em>uzluksiz</em> avtomorfizmlar ($\mathbf{R}$ ni joyida qoldiradiganlari ham faqat shular); tanlash aksiomasi bilan $\mathscr{C}$ ning boshqa, «yovvoyi» avtomorfizmlari ham mavjud, ular cheksiz ko‘p. Agar konstantalar joyida qolishi talab qilinsa ($\mathscr{C}$ ustidagi avtomorfizmlar), javob — $x \mapsto ax + b$. Misol: $\tau(z) = \bar{z}$, $x \mapsto ix$: $(1 + i)x^2 + 3 \mapsto (1 - i)(ix)^2 + 3 = (i - 1)x^2 + 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="7-mashq"><strong>7.</strong> $\mathfrak{Z}[x]$ — butun sonlar $\mathfrak{Z}$ halqasi ustidagi polinomlar halqasi bo‘lsin. $\mathbf{Z}[x]$ dan olingan, ozod hadlari juft bo‘lgan barcha polinomlar to‘plami $\mathfrak{Z}[x]$ halqaning bosh ideal bo‘lmagan ideali ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $I = \{f \in \mathbf{Z}[x] \mid f(0) \text{ juft}\}$.</p>
+        <ol>
+          <li><i>Ideal.</i> $f \mapsto f(0) \bmod 2$ — $\mathfrak{Z}[x] \to \mathfrak{Z}_2$ gomomorfizm ($0$ ni qo‘yish va $2$ modul bo‘yicha reduksiya), $I$ — uning yadrosi, gomomorfizm yadrosi esa — ideal (<a data-lesson="7.64"></a>). Bevosita: ayirmaning ozod hadi — juft sonlar ayirmasi, $gf$ ning ozod hadi $g(0)f(0)$ ga teng — juft.</li>
+          <li><i>$I = (2, x)$</i>: $f = f(0) + x \cdot (\ldots)$, $f(0) = 2k$.</li>
+          <li><i>Bosh ideal emas.</i> $I = (d)$ bo‘lsin. $2 \in I$ bo‘lgani uchun $2 = dq$; 1.7-tasdiqqa ko‘ra $\deg d = 0$, $d$ — $2$ ni bo‘ladigan butun son: $d \in \{\pm 1, \pm 2\}$. $x \in I$ bo‘lgani uchun $x = dq'$ va $d \mid 1$ ($x$ oldidagi koeffitsiyent): $d = \pm 1$. Ammo u holda $1 \in I$, holbuki $1$ ning ozod hadi toq — ziddiyat.</li>
+        </ol>
+        <p>Demak, $\mathfrak{Z}$ bosh ideallar halqasi bo‘lsa ham, $\mathfrak{Z}[x]$ — bosh ideallar halqasi emas. 2-§ da maydon ustidagi polinomlar halqasi bosh ideallar halqasi ekani ko‘rinadi (<a data-lesson="7.69"></a>), $\mathfrak{Z}[x]$ esa baribir faktorial (3-§, <a data-lesson="7.70"></a>).</p>
+        <div class="env note">
+          <p>Bu yerda bitta jumlada ham qo‘lyozma $\mathfrak{Z}$ (halqa), ham qalin $\mathbf{Z}$ (to‘plam) uchraydi: «$\mathbf{Z}[x]$ dan» — elementlar, «$\mathfrak{Z}[x]$ halqaning ideali» — halqa.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi jumladagi ruscha «polinomov» («polinomlarning») so‘zida oxiridan bitta oldingi «o» harfi konturining chap qismi bosilmagan va u teskari «e» harfiga o‘xshab qolgan («polinomev»); unday harfdagi o‘rta chiziqcha esa yo‘q. Ma’nosiga va shakliga ko‘ra — «o».</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Polinom — funksiya emas">
+    <p>Polinom — koeffitsiyentlari bilan bir qiymatli berilgan halqa elementi. $\mathfrak{Z}_2$ ustida $x + x^2$ va $0$ polinomlar har xil, holbuki ularning funksiyalari ustma-ust tushadi; $\mathfrak{Z}_p$ ustida $x^p - x$ polinom nolmas. Polinomni funksiya bilan faqat cheksiz butunlik sohasi ustida aynanlashtirish mumkin (1.14-teorema).</p>
+  </div>
+  <div class="env warn" data-label="$\deg(ab) = \deg a + \deg b$ — faqat nolning bo‘luvchilari bo‘lmaganda">
+    <p>$\mathfrak{Z}_6$ ustida: $(2x + 1)(3x + 1) = 5x + 1$; $\mathfrak{Z}_4$ ustida: $(2x + 1)^2 = 1$. Umumiy kommutativ halqada faqat $\deg(ab) \leqslant \deg a + \deg b$ to‘g‘ri (1.6-tasdiq).</p>
+  </div>
+  <div class="env warn" data-label="Nol polinomning darajasi aniqlanmagan">
+    <p>Na $0$, na $-1$: kitobda u umuman yo‘q. Shuning uchun daraja haqidagi tasdiqlarda «nolmas» so‘zi turadi, 1.5-tasdiqda esa yana $a + b \neq 0$ ham kerak.</p>
+  </div>
+  <div class="env warn" data-label="«Ko‘pi bilan $n$ ta ildiz» — faqat butunlik sohasida">
+    <p>$\mathfrak{Z}_8$ ustida $x^2 - 1$ ning to‘rtta ildizi bor. 1.12-teorema isbotining hal qiluvchi qadami — «$(b_0 - c_0)g(b_0) = 0 \Rightarrow g(b_0) = 0$» — nolning bo‘luvchilari bo‘lmasligini talab qiladi.</p>
+  </div>
+  <div class="env warn" data-label="Bezu teoremasi — normalangan ikkihadga bo‘lish">
+    <p>$f(c_0)$ qoldiq $2x - 1$ ga ham, $x^2 - c$ ga ham emas, $x - c_0$ ga bo‘lganda hosil bo‘ladi. $x + 3$ ga bo‘lganda qoldiq $f(3)$ emas, $f(-3)$ bo‘ladi.</p>
+  </div>
+  <div class="env warn" data-label="Sodda kengaytma ≠ sodda transsendent kengaytma">
+    <p>$\mathbf{Z}[\sqrt{2}]$ va $\mathbf{Z}[i]$ — $\mathfrak{Z}$ ning sodda kengaytmalari, ammo polinomlar halqalari emas: $(\sqrt{2})^2 - 2 = 0$, $i^2 + 1 = 0$, elementlarning yozuvi yagona emas.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: 1.1-tasdiqda $i = 0, 1, \ldots, n$ o‘rniga «$i = 1, \ldots, n$» (<a href="#s9">№&nbsp;9</a>); $(a_0, a_1, \ldots, )$ dagi ortiqcha vergul (<a href="#s27">№&nbsp;27</a>); $c_k = \sum a_ib_j$ da «$=$» belgisi tushib qolgan (<a href="#s37">№&nbsp;37</a>); $\{a_0, 0, 0, \ldots\}$ dagi figurali qavslar (<a href="#s62">№&nbsp;62</a>); $\mathscr{K}_1$ da $K_1$ o‘rniga $K$ (<a href="#s63">№&nbsp;63</a>); (II) sistemadan keyin nuqta yo‘q (<a href="#s74">№&nbsp;74</a>); Bezu teoremasida $f(c_0)$ o‘rniga $a(c_0)$ (<a href="#s111">№&nbsp;111</a>); $a_1x$ o‘rniga $a_1x_1$ (<a href="#s113">№&nbsp;113</a>); amal belgilarining muntazam almashib qolishi — $\oplus$, $\odot$ o‘rniga oddiy $+$, $\cdot$ (<a href="#s32">№&nbsp;32</a>, <a href="#s45">№&nbsp;45</a>, <a href="#s55">№&nbsp;55</a>), $+$ o‘rniga $\oplus$ (<a href="#s48">№&nbsp;48</a>), $K$ elementi bilan ketma-ketlik orasida $\odot$ (<a href="#s65">№&nbsp;65</a>). Noaniqliklar: 1.5-tasdiqda $a + b \neq 0$ aytib o‘tilmagan (<a href="#s96">№&nbsp;96</a>); 1.14-teorema isbotining ikkinchi qismida $f$ va $g$ uchun umumiy $n$ (<a href="#s151">№&nbsp;151</a>). Mulohazadagi tushib qolgan joy: 1.2-teoremada $\psi$ ning inyektivligi aytib o‘tilmagan (<a href="#s20">№&nbsp;20</a>). Bosma xato emas: $a \odot b$ o‘rniga belgisiz $ab$, $(ab)_t$ ko‘paytma — qisqa yozuv (<a href="#s38">№&nbsp;38</a>, <a href="#s45">№&nbsp;45</a>); 1.4-teorema isbotidagi tengliklar zanjirida ingichka $+$, $-$ — $\mathscr{K}$ halqaning to‘g‘ri amallari (<a href="#s78">№&nbsp;78</a>). Bosma nuqsonlari: $a'_\theta$ ga o‘xshab qolgan $a'_0$ (<a href="#s9">№&nbsp;9</a>); $-a_1$ dagi minus (<a href="#s34">№&nbsp;34</a>); $(0, 0, \ldots)$ dagi nol (<a href="#s35">№&nbsp;35</a>); bo‘yoq dog‘lari (<a href="#s48">№&nbsp;48</a>, <a href="#s63">№&nbsp;63</a>); ruscha «operatsii» («amallar») so‘zidagi «i» harfi (<a href="#s77">№&nbsp;77</a>); $\ominus$ dagi bo‘yoq dog‘i (<a href="#s78">№&nbsp;78</a>); uzilib bosilgan qalin plyuslar (<a href="#s80">№&nbsp;80</a>, <a href="#s83">№&nbsp;83</a>); $b_1$ ning indeksi (<a href="#s147">№&nbsp;147</a>); «polinomev» (<a href="#s162">№&nbsp;162</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Sodda kengaytma</strong> $\mathscr{K}[u]$: $\mathscr{K}$ — qism halqa, har bir element — $\alpha_0 + \alpha_1u + \ldots + \alpha_nu^n$, $\alpha_i \in K$. <strong>Transsendent kengaytma</strong>: $\sum\alpha_iu^i = 0$ dan barcha $\alpha_i = 0$ kelib chiqadi. Uning elementlari — <strong>polinomlar</strong> va polinomning yozuvi yagona (1.1-tasdiq).</li>
+      <li>Polinomlar halqasi izomorfizm aniqligida yagona: $\varphi\colon \mathscr{K} \to \mathscr{L}$ izomorfizm $x \mapsto y$ bo‘lgan $\mathscr{K}[x] \to \mathscr{L}[y]$ izomorfizmgacha bir qiymatli davom ettiriladi (1.2-teorema, natija).</li>
+      <li>Polinomlar halqasi mavjud (1.4-teorema): psevdocheksiz $(a_0, a_1, \ldots)$ ketma-ketliklar, komponentalab qo‘shish, ko‘paytirish — $c_k = \sum_{i+j=k} a_ib_j$ svyortka, $x = (0, 1, 0, \ldots)$; konstantalar $K$ ning elementlari bilan aynanlashtiriladi.</li>
+      <li><strong>Daraja</strong> — eng yuqori nolmas koeffitsiyentning nomeri; $\deg(a + b) \leqslant \max(\deg a, \deg b)$, $\deg(ab) \leqslant \deg a + \deg b$, butunlik sohasida esa $\deg(ab) = \deg a + \deg b$, shuning uchun $\mathscr{K}[x]$ — butunlik sohasi va nisbatlar maydoniga ega (1.5–1.9).</li>
+      <li><strong>Bezu teoremasi</strong>: $f = (x - c_0)q + f(c_0)$; $c_0$ — ildiz $\iff$ $(x - c_0) \mid f$ (1.10, 1.11). Butunlik sohasi ustida $n$ darajali polinomning har xil ildizlari ko‘pi bilan $n$ ta (1.12, 1.13).</li>
+      <li>Cheksiz butunlik sohasi ustida polinomlar teng $\iff$ ularning funksiyalari teng (1.14); $\mathfrak{Z}_p$ ustida esa — yo‘q: $x^p - x \neq 0$, ammo $(x^p - x)^* = 0$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Halqalardan qaysi biri — $\\mathfrak{Z}$ halqaning sodda transsendent kengaytmasi?", "options": ["$\\mathbf{Z}[\\sqrt{2}]$", "$\\mathbf{Z}[i]$", "$\\mathbf{Z}[\\pi]$", "$\\mathbf{Z}[\\tfrac{1}{2}]$"], "answer": 2, "explain": "$\\pi$ transsendent: butun koeffitsiyentli hech qanday nolmas polinom $x = \\pi$ da nolga aylanmaydi. $\\sqrt{2}$, $i$, $\\tfrac{1}{2}$ esa — $x^2 - 2$, $x^2 + 1$, $2x - 1$ ning ildizlari."},
+      {"q": "1.1-tasdiq nimani kafolatlaydi?", "options": ["$\\mathscr{K}[u]$ ning har bir elementi — polinom", "polinomning $u$ darajalari orqali yozuvi yagona", "$\\mathscr{K}[u]$ — butunlik sohasi", "polinomning ildizi bor"], "answer": 1, "explain": "Bitta elementning ikki yozuvi $u$ darajalarining nol kombinatsiyasiga farq qiladi, transsendentlikka ko‘ra esa uning koeffitsiyentlari nol."},
+      {"q": "$\\mathfrak{Z}$ ustidagi psevdocheksiz ketma-ketliklarning $(1, 2, 3, 0, \\ldots) \\odot (4, 5, 0, \\ldots)$ ko‘paytmasi nimaga teng?", "options": ["$(4, 10, 0, \\ldots)$", "$(4, 13, 22, 15, 0, \\ldots)$", "$(5, 7, 3, 0, \\ldots)$", "$(4, 13, 15, 0, \\ldots)$"], "answer": 1, "explain": "Svyortka: $c_0 = 4$, $c_1 = 5 + 8 = 13$, $c_2 = 10 + 12 = 22$, $c_3 = 15$; bu — $(1 + 2x + 3x^2)(4 + 5x)$."},
+      {"q": "1.4-teoremada $\\mathscr{L}_1$ halqaning qaysi elementi $x$ o‘zgaruvchi rolini o‘ynaydi?", "options": ["$(1, 0, 0, \\ldots)$", "$(0, 1, 0, 0, \\ldots)$", "$(1, 1, 1, \\ldots)$", "$(0, 0, \\ldots)$"], "answer": 1, "explain": "$x = u_1 = (0, 1, 0, \\ldots)$ va $x^k = u_k$ — $k$-o‘rindagi bir."},
+      {"q": "$\\mathfrak{Z}_6[x]$ da $(2x + 1)(3x + 1)$ ning darajasi nimaga teng?", "options": ["$2$", "$1$", "$0$", "aniqlanmagan"], "answer": 1, "explain": "$\\mathfrak{Z}_6$ da $6x^2 + 5x + 1 = 5x + 1$: bosh koeffitsiyent $2 \\cdot 3 = 0$. 1.7-tasdiq butunlik sohasini talab qiladi."},
+      {"q": "$x^3 - 2x + 5$ ni $x - 2$ ga bo‘lishdagi qoldiq nimaga teng?", "options": ["$5$", "$9$", "$1$", "$-3$"], "answer": 1, "explain": "Bezu teoremasiga ko‘ra qoldiq $f(2) = 8 - 4 + 5 = 9$; bo‘linma $x^2 + 2x + 2$."},
+      {"q": "Qaysi tasdiq istalgan nolmas kommutativ $\\mathscr{K}$ halqa uchun to‘g‘ri?", "options": ["$n$ darajali polinom ko‘pi bilan $n$ ta ildizga ega", "$c_0$ — $f$ ning ildizi $\\iff$ $\\mathscr{K}[x]$ da $(x - c_0) \\mid f$", "$\\deg(ab) = \\deg a + \\deg b$", "$\\mathscr{K}[x]$ — butunlik sohasi"], "answer": 1, "explain": "1.11-teorema faqat Bezu teoremasiga tayanadi. Qolganlari butunlik sohasini talab qiladi: $\\mathfrak{Z}_8$ ustida $x^2 - 1$ ning to‘rtta ildizi bor."},
+      {"q": "$\\mathfrak{Z}_8$ da $x^2 - 1$ ning nechta ildizi bor?", "options": ["$2$", "$4$", "$1$", "$8$"], "answer": 1, "explain": "$1, 3, 5, 7$: $1, 9, 25, 49 \\equiv 1 \\pmod 8$. 1.12-teorema bilan ziddiyat yo‘q — $\\mathfrak{Z}_8$ butunlik sohasi emas."},
+      {"q": "Qaysi halqa ustida har xil polinomlar ayni bir funksiyani berishi mumkin?", "options": ["$\\mathfrak{Z}$", "$\\mathscr{R}$", "$\\mathfrak{Z}_3$", "$\\mathscr{C}$"], "answer": 2, "explain": "$\\mathfrak{Z}_3$ ustida $x^3$ va $x$ bitta funksiyani beradi ($0 \\mapsto 0$, $1 \\mapsto 1$, $2 \\mapsto 2$). Cheksiz butunlik sohalari ustida bu mumkin emas (1.14-teorema)."},
+      {"q": "Nega $\\mathfrak{Z}[x]$ dagi ozod hadlari juft bo‘lgan polinomlar ideali bosh ideal emas?", "options": ["u ko‘paytirishga nisbatan yopiq emas", "uning yasovchisi $2$ ni ham, $x$ ni ham bo‘lar, ya’ni $\\pm 1$ bo‘lar edi, $1$ esa idealga kirmaydi", "$\\mathfrak{Z}[x]$ da bosh ideallar yo‘q", "u butun halqa bilan ustma-ust tushadi"], "answer": 1, "explain": "Bu — $(2, x)$ ideal; $\\mathfrak{Z}[x]$ da $2$ va $x$ ning umumiy bo‘luvchisi — faqat $\\pm 1$ (7-mashq)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -101,7 +101,7 @@
       step: 'Qadam', back: 'Orqaga', reset: 'Boshidan',
       rA: '$r(A)$', rB: '$r(B)$', nVars: 'o‘zgaruvchilar $n$', verdict: 'xulosa',
       start: 'Boshlang‘ich sistema. Keyingi barcha sistemalar unga teng kuchli (2.5-teorema).',
-      swap: (i, j) => i + ' va ' + j + '-satrlar o‘rni almashtirildi ((α) va (β) almashtirishlar zanjiri).',
+      swap: (i, j) => i + '- va ' + j + '-satrlar o‘rni almashtirildi ((α) va (β) almashtirishlar zanjiri).',
       scale: (i, c) => '(α): ' + i + '-satr ' + c + ' ga ko‘paytirildi.',
       add: (i, c, j) => '(β): ' + i + '-satrga ' + c + ' ga ko‘paytirilgan ' + j + '-satr qo‘shildi.',
       drop: (i) => '(γ): 0 = 0 nol tenglama chiqarib tashlandi (' + i + '-satr).',

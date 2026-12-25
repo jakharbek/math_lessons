@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.69">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.69 Maydon ustidagi polinomlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n to‘rtinchi bobining 2-§ «Maydon ustidagi polinomlar» paragrafi jumlama-jumla: maydon ustida polinomlarni qoldiqli bo‘lish va uning yagonaligi, F[x] — Yevklid halqasi, bosh ideallar halqasi va faktorial halqa, polinomlar uchun Yevklid algoritmi, EKUB maydonning kengaytirilishiga bog‘liq emas, keltirilmaydigan polinomlar, R[x]/(x²+1) ≅ C, F[x]/(p) — maydon, normalangan keltirilmaydigan ko‘paytuvchilarga kanonik yoyilma va barcha o‘n uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_69/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Butun sonlarni qoldiqli bo‘lish mumkin: $17 = 5 \cdot 3 + 2$, qoldiq esa bo‘luvchidan kichik. O‘n birinchi bobda shu bitta faktdan hammasi o‘sib chiqqan edi: Yevklid algoritmi, EKUBning chiziqli ifodasi, tub ko‘paytuvchilarga yoyish. 2-§ da Kulikov koeffitsiyentlari <em>maydondan</em> olingan polinomlar ham xuddi shunday qoldiqli bo‘linishini ko‘rsatadi — faqat «kichik» endi «darajasi kichik» degani: $x^4 + x^3 + 2x^2 + x + 1 = (x^3 - 1)(x + 1) + (2x^2 + 2x + 2)$. Shuning uchun maydon ustidagi polinomlar halqasi — <span class="term">Yevklid halqasi</span> (Euclidean domain) va unga o‘n uchinchi bobning barcha teoremalari darhol ko‘chadi: har bir ideal bosh ideal, EKUB Yevklid algoritmi bilan topiladi va berilgan polinomlar orqali chiziqli ifodalanadi, istalgan polinom esa yagona usulda <span class="term">keltirilmaydigan</span> (irreducible) ko‘paytuvchilarga — polinomlar dunyosining «tub sonlari»ga yoyiladi.</p>
+  <p>Shu bobning 1-§ iga tayanamiz: $\mathscr{K}[x]$ polinomlar halqasi, polinomning darajasi va uning butunlik sohasidagi xossalari, bosh koeffitsiyent, polinomning ildizlari — <a data-lesson="7.68"></a>. O‘n uchinchi bobdan: ideallar, $(a)$ bosh ideal, faktor-halqa va halqalarning epimorfizmlari haqidagi teorema (13.1.6-teorema) — <a data-lesson="7.64"></a>; assotsiatsiyalangan va teskarilanuvchi elementlar, trivial bo‘luvchilar, tub (keltirilmaydigan) elementlar, bosh ideallar halqalari, 13.3.9- va 13.3.11-tasdiqlar, Yevklid halqalari va faktorial halqalar — <a data-lesson="7.66"></a>; halqadagi EKUB, o‘zaro tub elementlar, EKUBning chiziqli ifodasi (13.4.4-teorema), EKUK — <a data-lesson="7.67"></a>. O‘n birinchi bobdan: butun sonlar uchun Yevklid algoritmi — <a data-lesson="7.55"></a>. Kompleks sonlar maydoni — <a data-lesson="7.24"></a>; maydonlar — <a data-lesson="7.22"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>CRC nazorat yig‘indilari</strong>: xabar — $\mathbf{Z}_2$ maydon ustidagi polinom, nazorat bitlari — uni yasovchi polinomga bo‘lishdagi <em>qoldiq</em> (2.1-teorema). Xabar $1101$, yasovchi polinom $x^3 + x + 1$ bo‘lsin: $x^6 + x^5 + x^3$ ni $x^3 + x + 1$ ga bo‘lishdagi qoldiq $1$ ga teng, uzatiladigani — $1101\,001$;</li>
+    <li><strong>kriptografiya</strong>: AES $256$ ta elementli maydonda hisoblaydi — bu $\mathbf{Z}_2[x]/(x^8 + x^4 + x^3 + x + 1)$ faktor-halqa, uning maydon bo‘lishiga sabab esa — polinom $\mathbf{Z}_2$ ustida keltirilmaydigan (2.10-teorema);</li>
+    <li><strong>Rid — Solomon kodlari</strong> (QR-kodlar, disklar, sun’iy yo‘ldoshlar bilan aloqa): dekoder «kalit tenglama»ni polinomlar uchun kengaytirilgan Yevklid algoritmi bilan yechadi (2.5-lemma va 471-betdagi xulosa);</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.div</code>, <code>sympy.gcd</code>, <code>sympy.factor_list</code> — aynan 2.1-teorema, Yevklid algoritmi va (I) kanonik yoyilma; kompleks sonlarning $i^2 = -1$ qoidali $(a, b)$ juftlar sifatida berilishi — bu 2.9-teorema: $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n to‘rtinchi bobi «Bir o‘zgaruvchili polinomlar»ning 2-§ «Maydon ustidagi polinomlar» paragrafi bo‘yicha boradi, 469–474-betlar (kitob mundarijasida — 469–475-betlar; 475-betda 3-§ boshlanadi). Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va noaniqliklar tahlilda qayd etilgan. Ikkita interaktiv rasm 2.1-teorema isbotining qadamlari bo‘yicha qoldiqli bo‘lishni (1-rasm) va polinomlar uchun Yevklid algoritmini EKUBning chiziqli ifodasi bilan birga (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Qo‘lyozma harflar — algebralar: $\mathscr{F}$ va $\mathscr{P}$ — asosiy to‘plamlari $F$ va $P$ bo‘lgan maydonlar; $\mathscr{K}$ — kommutativ halqa; $\mathscr{F}[x]$ — $\mathscr{F}$ ustidagi $x$ ning polinomlari halqasi, $F[x]$ — uning asosiy to‘plami (polinomlar to‘plami). $\mathscr{R}$, $\mathscr{C}$, $\mathscr{Q}$ — haqiqiy, kompleks va ratsional sonlar maydonlari; yarim qalin $\mathbf{R}$ va $\mathbf{C}$ — ularning asosiy to‘plamlari, $\mathbf{R}[x]$ — haqiqiy koeffitsiyentli polinomlar to‘plami. $\deg f$ — $f$ polinomning darajasi (nol polinomning darajasi yo‘q); bosh koeffitsiyenti $1$ ga teng polinom <em>normalangan</em> deyiladi. $b \mid a$ — «$b$ element $a$ ni bo‘ladi»; $a \sim b$ — «$a$ va $b$ assotsiatsiyalangan» ($\mathscr{F}[x]$ da: $a = ub$, $u \in F$, $u \neq 0$); $\text{EKUB}(a, b)$ — eng katta umumiy bo‘luvchi, $(a)$ — bosh ideal, $(p, a)$ — $p$ va $a$ dan hosil qilingan ideal. «13.4.4-teorema» — 13-bobning 4-§ idagi 4.4-teorema. Formulalarning (1), (2), … nomerlari har bir isbotda o‘ziniki.</p>
+  </div>
+  <div class="env note" data-label="Terish xususiyati">
+    <p>Qo‘lyozma $\mathscr{F}$ kitobda ikki xil shrift bilan bosilgan (gajakli va gajaksiz, masalan, 2.2- va 2.6-natijalarda); bu ayni bir harf — $\mathscr{F}$ maydon, iqtiboslarda u hamma joyda $\mathscr{F}$. 474-betdagi kanonik yoyilma formulasining nomeri — rimcha (I), (1) emas.</p>
+  </div>
+</section>
+
+<section id="division">
+  <h2>Qoldiqli bo‘lish haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. MAYDON USTIDAGI POLINOMLAR</p>
+    <p class="reader-h">Qoldiqli bo‘lish haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469">$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $F[x]$ — uning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning dastlabki sharti. Ikki yozuv — ikki daraja: $\mathscr{F}[x]$ — algebra (polinomlar $+$, $-$, $\cdot$ amallari va birlik bilan birga), $F[x]$ esa — koeffitsiyentlari $a_i \in F$ bo‘lgan $a_0 + a_1x + \ldots + a_nx^n$ polinomlarning shunchaki to‘plami. Kulikov butun kitobda halqa va uning asosiy to‘plamini shunday farqlaydi: «$F[x]$ dan olingan polinom», lekin «$\mathscr{F}[x]$ halqaning ideali».</p>
+        <p>Asosiy so‘z — <strong>maydon</strong>. 1-§ da (<a data-lesson="7.68"></a>) polinomlar halqasi istalgan kommutativ halqa ustida qurilgan edi; endi koeffitsiyentlarni <em>bo‘lish</em> mumkin: har bir nolmas $b \in F$ uchun $b^{-1}$ mavjud. Aynan shu narsa 2.1-teorema isbotida kerak bo‘ladi — $b_m^{-1}$ ko‘paytuvchi (<a href="#s10">№&nbsp;10</a>). Maydonlarga misollar: $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$, $p$ tub bo‘lganda $\mathbf{Z}_p$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teorema">2.1-TEOREMA. <em>$h$ — $F[x]$ dan olingan nolmas polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ta’kidning birinchi yarmi — bo‘luvchiga qo‘yilgan shart. $h \neq 0$ bo‘lishi shart: $0$ soniga bo‘lib bo‘lmaganidek, nol polinomga ham bo‘lib bo‘lmaydi — $f = 0 \cdot q + r$ tenglik istalgan $q$ da $r = f$ ni beradi, shunda na «bo‘luvchidan kichik» qoldiq, na $q$ ning yagonaligi hosil bo‘ladi.</p>
+        <p>$h$ ga boshqa shartlar qo‘yilmagan: u nolmas o‘zgarmas ($0$-darajali) ham bo‘lishi mumkin — unda qoldiq doim $0$, chunki maydonda nolmas o‘zgarmasga hamma narsa bo‘linadi: $f = c \cdot (c^{-1}f) + 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teorema"><em>$F[x]$ dan olingan har bir $f$ polinom uchun $F[x]$ da shunday yagona $q$ va $r$ polinomlar jufti mavjudki,</em> $$\text{(1)}\quad f = h \cdot q + r \quad \text{va} \quad \deg r &lt; \deg h \quad \text{yoki} \quad r = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bu <span class="term">qoldiqli bo‘lish</span>ning (division with remainder) o‘zi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Har bir $f$ polinom uchun»</strong> — bo‘linuvchi istalgan, jumladan $0$ va darajasi $h$ nikidan kichik polinomlar ham.</li>
+          <li><strong>«$F[x]$ da mavjud»</strong> — $q$ bo‘linma va $r$ qoldiq yana koeffitsiyentlari o‘sha maydondan olingan polinomlardir.</li>
+          <li><strong>«Yagona juft»</strong> — $q$ va $r$ bir qiymatli aniqlangan; shuning uchun «<em>o‘sha</em> bo‘linma» va «<em>o‘sha</em> qoldiq» deb gapirish mumkin.</li>
+          <li><strong>$\deg r &lt; \deg h$ yoki $r = 0$</strong> — qoldiq daraja bo‘yicha bo‘luvchidan «kichik». «Yoki $r = 0$» kerak, chunki nol polinomning darajasi yo‘q (1-§); agar $h$ — o‘zgarmas bo‘lsa, qoldiq faqat nol bo‘lishi mumkin.</li>
+        </ul>
+        <div class="env example" data-name="qoldiqli bo‘lish">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ da: $x^4 + x^3 + 2x^2 + x + 1 = (x^3 - 1)(x + 1) + (2x^2 + 2x + 2)$ — bo‘linma $x + 1$, qoldiqning darajasi $2 &lt; 3$. Kasrlar bilan: $2x^3 + 3x^2 - x + 5 = (2x - 1)\bigl(x^2 + 2x + \tfrac{1}{2}\bigr) + \tfrac{11}{2}$. $x - c$ ga bo‘lishdagi qoldiq — son va u $f(c)$ ga teng (1-§ dagi Bezu teoremasi): bu yerda $f\bigl(\tfrac12\bigr) = \tfrac{11}{2}$. <code>sympy.div</code> bilan tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> Vazifalarning uzun navbatini $h$ tadan bog‘lamlarga ajratamiz: «nechta to‘la bog‘lam» — bo‘linma, «sig‘may qolgani» — qoldiq, va qoldiq doim bog‘lamdan kichik. Polinomlarda «o‘lcham» — daraja.</p>
+          <p><b>(c) Dasturlashda.</b> CRC nazorat yig‘indisi — xabar polinomini $\mathbf{Z}_2$ ustida yasovchi polinomga bo‘lishdagi qoldiq: <code>sympy.div(Poly(x**6+x**5+x**3, x, modulus=2), Poly(x**3+x+1, x, modulus=2))</code> bo‘linma $x^3 + x^2 + x + 1$ va qoldiq $1$ ni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: maydonsiz qoldiqli bo‘lish yo‘q">
+          <p>Butun koeffitsiyentli polinomlarning $\mathfrak{Z}[x]$ halqasida $x^2$ ni $h = 2x$ ga qoldiqli bo‘lib bo‘lmaydi: $x^2 = 2x \cdot q + r$ da $r$ qoldiq o‘zgarmas bo‘lishi kerak, unda bosh koeffitsiyentlar $1 = 2 \cdot (q \text{ ning bosh koeffitsiyenti})$ ni beradi — $\mathbf{Z}$ da yechim yo‘q. $\mathscr{Q}$ ustida hammasi chiqadi: $x^2 = 2x \cdot \tfrac{1}{2}x + 0$. Agar bo‘luvchining bosh koeffitsiyenti teskarilanuvchi bo‘lsa (masalan, $h$ normalangan bo‘lsa), istalgan kommutativ halqa ustida bo‘lish mumkin — quyidagi isbot faqat $b_m^{-1}$ dan foydalanadi.</p>
+        </div>
+        <p>Quyidagi 1-rasm bo‘lishni aynan isbot qanday qurilgan bo‘lsa, shunday bajaradi: bo‘linuvchidan qadam-baqadam $a_nb_m^{-1}x^{n-m}h$ ni ayiradi (<a href="#s11">№&nbsp;11</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti"><span class="sp">Isbot.</span> Avval $f$ polinomning $n$ darajasi bo‘yicha induksiya bilan (1) shartlarni qanoatlantiruvchi $q$ va $r$ polinomlarning mavjudligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: isbot ikki qismdan iborat — <strong>mavjudlik</strong> (<a href="#s4">№&nbsp;4</a>–<a href="#s14">№&nbsp;14</a>) va <strong>yagonalik</strong> (<a href="#s15">№&nbsp;15</a>–<a href="#s19">№&nbsp;19</a>). Mavjudlik — $n = \deg f$ bo‘yicha «kuchli» shakldagi induksiya bilan: tasdiqni darajasi $n$ dan kichik barcha polinomlar uchun to‘g‘ri deb olamiz va uni $n$ daraja uchun keltirib chiqaramiz (induksiya prinsipi — <a data-lesson="7.18"></a>). Bunda $h$ bo‘luvchi tayinlangan.</p>
+        <p>Daraja bo‘yicha induksiya — tabiiy yo‘l: bitta ayirish bo‘linuvchining darajasini pasaytiradi va chekli sondagi qadamlardan so‘ng bo‘linuvchi qoldiqqa «sig‘adi». $\mathbf{Z}$ da qoldiqli bo‘lish ham shunday isbotlanadi — u yerda induksiya bo‘linuvchining kattaligi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">Quyidagicha bo‘lsin: $$\deg h = m, \quad h = b_0 + \ldots + b_mx^m \quad (b_m \neq 0).$$</summary>
+      <div class="sent-body">
+        <p>Bo‘luvchi uchun belgilashlar: $m$ — daraja, $b_0, \ldots, b_m$ — koeffitsiyentlar, $b_m$ — bosh koeffitsiyent. $b_m \neq 0$ sharti — bu «$\deg h = m$» ning o‘zi: daraja — eng katta nomerli <em>nolmas</em> koeffitsiyentning nomeri. $h \neq 0$ bo‘lgani uchun (teorema sharti) daraja mavjud, $m \geqslant 0$.</p>
+        <p>Aynan shu yerda «maydon» sharti ishlaydi: $b_m \neq 0$ ekan, $F$ da $b_m^{-1}$ mavjud. Masalan, $\mathscr{Q}$ ustidagi $h = 2x - 1$ uchun: $m = 1$, $b_1 = 2$, $b_1^{-1} = \tfrac12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">Shuni qayd etamizki, agar $f$ — nol polinom yoki $\deg f &lt; m$ bo‘lsa, u holda $f = h \cdot 0 + f$ va, demak, $q = 0$ va $r = f$ deb olish mumkin.</summary>
+      <div class="sent-body">
+        <p>Trivial hol: bo‘linuvchi allaqachon bo‘luvchidan «kichik». Unda bo‘linma $0$, qoldiq — $f$ ning o‘zi, va (1) shartlar bajarilgan: agar $f = 0$ bo‘lsa, $r = 0$; agar $\deg f &lt; m$ bo‘lsa, $\deg r = \deg f &lt; \deg h$.</p>
+        <p>Misol: $3x + 2$ ni $x^2 + 1$ ga bo‘lish $q = 0$, $r = 3x + 2$ ni beradi — sonlardagi $3 = 5 \cdot 0 + 3$ kabi. Bu hol induksiya bazasi vazifasini o‘taydi: darajasi $m$ dan kichik barcha $f$ uchun (va $f = 0$ uchun) tasdiq allaqachon isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">Shuning uchun bizga $\deg f \geqslant m$ bo‘lgan holni qarash qoladi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: qolgan barcha polinomlar — darajasi $m$ dan kichik bo‘lmagan nolmas polinomlar. Induksiya qadami ular uchun bajariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">Teorema darajasi $n$ dan kichik istalgan $f$ polinom uchun to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi — kuchli shaklda: darajasi $0, 1, \ldots, n - 1$ bo‘lgan <em>barcha</em> bo‘linuvchilar uchun (va nol polinom uchun) bo‘linma va qoldiq mavjud. Bu yerda $f$ harfi — «istalgan polinom», hozir bo‘linadigan $f$ emas; uni boshqacha nomlash aniqroq bo‘lardi, ammo ma’nosi tushunarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">$\deg f = n \geqslant m$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n$ darajali bo‘linuvchini olamiz; uning koeffitsiyentlarini $a_0, \ldots, a_n$ bilan belgilaymiz, bosh koeffitsiyenti — $a_n \neq 0$. $a_n$ belgilash kitobda oshkora kiritilmagan, u nazarda tutiladi: $f = a_0 + a_1x + \ldots + a_nx^n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469" data-role="2.1-teoremaning isboti">Bu holda $f$ va $a_nb_m^{-1}x^{n-m}h$ polinomlar bir xil bosh koeffitsiyentlarga ega.</summary>
+      <div class="sent-body">
+        <p>Asosiy usul — «burchak» usulida bo‘lishdagi «bo‘linmaning birinchi raqami». $a_nb_m^{-1}x^{n-m}$ ko‘paytuvchini tahlil qilamiz:</p>
+        <ul>
+          <li>$x^{n-m}$ — $h$ ni $n$ darajagacha suradi: $\deg(x^{n-m}h) = (n - m) + m = n$; $n - m \geqslant 0$, chunki $n \geqslant m$ — <a href="#s6">№&nbsp;6</a> dagi alohida hol mana nima uchun kerak edi;</li>
+          <li>$b_m^{-1}$ — bosh koeffitsiyentni $1$ ga tenglashtiradi: $b_m^{-1}x^{n-m}h$ ning bosh hadi $b_m^{-1}b_mx^n = x^n$; bu yerda $\mathscr{F}$ ning maydon bo‘lishi kerak;</li>
+          <li>$a_n$ — uni $a_n$ ga tenglashtiradi: $a_nb_m^{-1}x^{n-m}h$ ning bosh hadi, $f$ niki kabi, $a_nx^n$ ga teng.</li>
+        </ul>
+        <p>Misol: $f = 2x^3 + 3x^2 - x + 5$, $h = 2x - 1$: $a_3 = 2$, $b_1 = 2$, ko‘paytuvchi $2 \cdot \tfrac12 \cdot x^{2} = x^2$, va $x^2h = 2x^3 - x^2$ — bosh hadi, $f$ niki kabi, $2x^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="469–470" data-role="2.1-teoremaning isboti">Demak, $$\text{(2)}\quad g = f - a_nb_m^{-1}x^{n-m} \cdot h$$ polinom yo nolinchi darajali, yo uning darajasi $n$ dan kichik.</summary>
+      <div class="sent-body">
+        <p>Ayirishda $a_nx^n$ bosh hadlar qisqaradi, ikkala polinomning qolgan barcha hadlari darajasi esa $n$ dan kichik. Demak, $g$ da $n$ va undan yuqori darajali had yo‘q: yo $g = 0$, yo $\deg g &lt; n$. Misolda: $g = (2x^3 + 3x^2 - x + 5) - (2x^3 - x^2) = 4x^2 - x + 5$, darajasi $2 &lt; 3$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Yo nolinchi darajali» ni «yo nol» deb o‘qish kerak: $g = 0$ nol polinom nazarda tutilgan — keyingi jumla aynan «$g = 0$» va «$\deg g &lt; n$» hollarini ko‘rib chiqadi. Nolinchi darajali polinom (nolmas o‘zgarmas) $n \geqslant 1$ bo‘lsa, baribir ikkinchi holga tushadi; $n = 0$ da (unda $m = 0$ ham) aynan $g = 0$ hosil bo‘ladi. Iqtibos — bosilganidek.</p>
+        </div>
+        <p>Bu «burchak» usulida bo‘lishning bitta qadami. Uni takrorlab, butun bo‘linmani olamiz: $x^2$, so‘ng $2x$ ($4x^2 - x + 5$ dan $2x \cdot h = 4x^2 - 2x$ ni ayiramiz, $x + 5$ qoladi), so‘ng $\tfrac12$ ($\tfrac{11}{2}$ qoladi). 1-rasm shu qadamlarni ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Agar $g = 0$ bo‘lsa, u holda $f = a_nb_m^{-1}x^{n-m}h + 0$ va $q = a_nb_m^{-1}x^{n-m}$ hamda $r = 0$ deb olish mumkin.</summary>
+      <div class="sent-body">
+        <p>Birinchi ichki hol: ayirish nolni berdi, ya’ni $f$ — bu $h$ ning birhadga ko‘paytmasi. Unda bo‘lish qoldiqsiz: bo‘linma — shu birhad, qoldiq $0$, (1) dagi «$r = 0$» shart bajarilgan. Misol: $f = 6x^3 - 3x^2 = 3x^2(2x - 1)$, $h = 2x - 1$: $g = 0$, $q = 3x^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Agar $\deg g &lt; n$ bo‘lsa, u holda induksiya faraziga ko‘ra $F[x]$ da shunday $\bar{q}$ va $r$ polinomlar mavjudki, $$\text{(3)}\quad g = h\bar{q} + r \quad \text{va} \quad \deg r &lt; \deg h, \quad \text{yoki} \quad r = 0.$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi ichki hol: $g \neq 0$ va $\deg g &lt; n$. Induksiya farazini (<a href="#s8">№&nbsp;8</a>) $g$ ga qo‘llash mumkin — uning darajasi $n$ dan kichik, — va u o‘sha $h$ ga bo‘lishdagi $\bar{q}$ bo‘linma va $r$ qoldiqni beradi. $q$ ustidagi chiziqcha — shunchaki boshqa nom: $\bar{q}$ — $f$ uchun emas, $g$ uchun bo‘linma.</p>
+        <p>Agar $\deg g &lt; m$ bo‘lsa, <a href="#s6">№&nbsp;6</a> ga ko‘ra $\bar{q} = 0$, $r = g$; agar $m \leqslant \deg g &lt; n$ bo‘lsa — induksiyaning o‘zi ishlaydi. Misolda: $g = 4x^2 - x + 5 = (2x - 1)\bigl(2x + \tfrac12\bigr) + \tfrac{11}{2}$, $\bar{q} = 2x + \tfrac12$, $r = \tfrac{11}{2}$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>(3) da $\deg h$ dan keyin vergul turibdi, (1), (4) va (5) da esa u yo‘q; ma’nosi bir xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">(2) va (3) ga ko‘ra $f = h(\bar{q} + a_nb_m^{-1}x^{n-m}) + r$, yoki agar $q = \bar{q} + a_nb_m^{-1}x^{n-m}$ deb olsak, $$\text{(4)}\quad f = h \cdot q + r \quad \text{va} \quad r = 0 \quad \text{yoki} \quad \deg r &lt; \deg h.$$</summary>
+      <div class="sent-body">
+        <p>Birlashtiramiz: (2) dan $f = g + a_nb_m^{-1}x^{n-m}h$, (3) ni o‘rniga qo‘yamiz: $f = h\bar{q} + r + a_nb_m^{-1}x^{n-m}h = h(\bar{q} + a_nb_m^{-1}x^{n-m}) + r$ — $\mathscr{F}[x]$ halqaning distributivligi va kommutativligi. $f$ uchun bo‘linma — «birinchi raqam» va $g$ uchun bo‘linmaning yig‘indisi; qoldiq o‘sha-o‘sha va u daraja shartini allaqachon qanoatlantiradi.</p>
+        <p>Misolda: $q = \bigl(2x + \tfrac12\bigr) + x^2 = x^2 + 2x + \tfrac12$, $r = \tfrac{11}{2}$. Mavjudlik isbotlandi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(4) formulada $h \cdot q$ va $r$ orasidagi $+$ belgisining vertikal chizig‘i quyi uchi yon tomonga egilgan — litera deformatsiyalangan (chala bosilmagan va boshqa belgi bilan almashtirilmagan: gorizontal chiziq va vertikal chiziqning yuqori qismi joyida). Bu o‘sha «$+$» belgisining o‘zi, iqtibosda — «$+$». Bu izoh kitob bilan solishtirayotgan o‘quvchi egilgan chiziqni boshqa belgi deb o‘ylamasligi uchun qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Berilgan $f$ va $h$ polinomlar uchun (4) dagi $q$ «to‘liqsiz bo‘linma» va $r$ «qoldiq» bir qiymatli aniqlanishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — yagonalik. Yo‘l-yo‘lakay nomlar ham kiritiladi: $q$ — <span class="term">to‘liqsiz bo‘linma</span> (incomplete quotient; «to‘liqsiz», chunki umumiy holda $f/h$ polinom emas), $r$ — <span class="term">qoldiq</span> (remainder). Qo‘shtirnoqlar bular sonlardan ko‘chirilgan odatiy «maktab» so‘zlari ekanini ko‘rsatadi.</p>
+        <p>Yagonalik nima uchun kerak: usiz «$f$ ni $h$ ga bo‘lishdagi qoldiq» deb gapirib bo‘lmaydi va, masalan, bo‘linishni qoldiq bo‘yicha tekshirib bo‘lmaydi ($h \mid f \iff r = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Haqiqatan ham, quyidagicha deb faraz qilaylik: $$\text{(5)}\quad f = hq_1 + r_1 \quad \text{va} \quad r_1 = 0 \quad \text{yoki} \quad \deg r_1 &lt; \deg h \quad (r_1,\ q_1 \in F[x]).$$</summary>
+      <div class="sent-body">
+        <p>Yagonalikni isbotlashning standart usuli: xuddi shu xossalarga ega <em>istalgan</em> boshqa $q_1$, $r_1$ juftni olamiz va u $q$, $r$ bilan ustma-ust tushishini ko‘rsatamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">U holda (4) va (5) ga ko‘ra quyidagilarga egamiz: $$\text{(6)}\quad r_1 - r = h(q - q_1), \quad r_1 - r = 0 \quad \text{yoki} \quad \deg(r_1 - r) &lt; \deg h.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi tenglik: $hq + r = f = hq_1 + r_1$, bundan $r_1 - r = hq - hq_1 = h(q - q_1)$.</p>
+        <p>Ikkinchisi: har biri nol yoki darajasi $m$ dan kichik bo‘lgan ikki polinomning ayirmasi o‘zi ham nol yoki darajasi $m$ dan kichik — unda $m$ va undan yuqori darajali hadlar yo‘q (ayirmaning darajasi darajalarning eng kattasidan katta emas, 1-§).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Agar $r_1 - r \neq 0$ bo‘lsa, u holda $q - q_1 \neq 0$ va quyidagi o‘rinli: $$\deg(r_1 - r) = \deg h + \deg(q - q_1) \geqslant \deg h,$$ bu esa (6) shartlarga zid.</summary>
+      <div class="sent-body">
+        <p>Nega $q - q_1 \neq 0$: agar $q = q_1$ bo‘lganda edi, $r_1 - r = h \cdot 0 = 0$ bo‘lardi.</p>
+        <p>Nega $\deg(h(q - q_1)) = \deg h + \deg(q - q_1)$: maydon — butunlik sohasi, butunlik sohasida esa ko‘paytmaning bosh koeffitsiyenti — bosh koeffitsiyentlar ko‘paytmasi, u nol emas; darajalar qo‘shiladi (1-§, <a data-lesson="7.68"></a>). Koeffitsiyentlar maydondan ekani muhim bo‘lgan ikkinchi joy shu (butunlik sohasidan bo‘lsa, yetarli). Demak, chap tomonning darajasi $\deg h$ dan kichik emas — (6) ga zidlik.</p>
+        <p>Nolning bo‘luvchilari bor halqa ustida bu buziladi: $\mathbf{Z}_4[x]$ da $(2x) \cdot (2x) = 4x^2 = 0$, darajalar qo‘shilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.1-teoremaning isboti">Agar $r_1 - r = 0$ bo‘lsa, u holda $q - q_1 = 0$ va, demak, $q = q_1$. $\square$</summary>
+      <div class="sent-body">
+        <p>$r_1 = r$ hol qoldi. Unda $h(q - q_1) = 0$, $h \neq 0$ va $\mathscr{F}[x]$ da nolning bo‘luvchilari yo‘q (butunlik sohasi, 1-§) bo‘lgani uchun $q - q_1 = 0$. Shunday qilib, $r_1 = r$ va $q_1 = q$ — juft yagona. $\square$ belgisi 2.1-teorema isbotini yakunlaydi.</p>
+      </div>
+    </details>
+
+    <div data-widget="poly-division" data-config='{"fig": 1, "pair": 0}'>
+      <p class="figcaption">2.1-teorema isbotining qadamlari bo‘yicha qoldiqli bo‘lish. Tugmalar bilan $\mathscr{Q}$ maydon ustidagi «$f$ bo‘linuvchi, $h$ bo‘luvchi» juftini tanlang. «Qadam» joriy $g$ polinomdan (boshida $g = f$) bo‘linmaning $a_nb_m^{-1}x^{n-m}$ birhadi va $h$ ning ko‘paytmasini ayiradi — bosh hadlar qisqaradi va $g$ ning darajasi pasayadi ((2) formula). Jadvalda — qadam nomeri, bo‘linma birhadi va yangi $g$; grafikda matn rangida — $f$, to‘q sariq punktir bilan — yig‘ilgan $q$ bo‘linma uchun $h \cdot q$, ko‘k rangda — joriy $g = f - hq$. $\deg g &lt; \deg h$ (yoki $g = 0$) bo‘lganda bo‘lish tugagan: $g$ — $r$ qoldiq, tablo $q$ va $r$ ni ko‘rsatadi. «Qaytadan» boshiga qaytaradi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.2-natija">2.2-NATIJA. <em>Agar $\mathscr{F}$ — maydon bo‘lsa, u holda $\mathscr{F}[x]$ polinomlar halqasi Yevklid halqasidir.</em></summary>
+      <div class="sent-body">
+        <p>Kitob bu natijani isbotlamaydi — u 2.1-teoremadan va 13-bob 3-§ dagi Yevklid halqasi ta’rifidan (<a data-lesson="7.66"></a>) bevosita kelib chiqadi: $\mathscr{K}$ butunlik sohasi Yevklid halqasi bo‘ladi, agar shunday $h\colon K \to \mathbf{N}$ akslantirish mavjud bo‘lsaki, u quyidagi shartlarni qanoatlantirsa: ($\alpha$) istalgan $a$, $b \neq 0$ uchun $a = bq + r$ va $h(r) &lt; h(b)$ bo‘ladigan $q$, $r$ mavjud; ($\beta$) $h(a) = 0 \iff a = 0$.</p>
+        <p>$\mathscr{F}[x]$ uchun $h(0) = 0$ va $f \neq 0$ bo‘lganda $h(f) = \deg f + 1$ deb olamiz. ($\beta$) shart qurilishiga ko‘ra bajarilgan. ($\alpha$) shart — 2.1-teorema: agar $r = 0$ bo‘lsa, $h(r) = 0 &lt; h(b)$; agar $\deg r &lt; \deg b$ bo‘lsa, $h(r) &lt; h(b)$. «$+1$» ($\beta$) shart tufayli kerak: nolmas o‘zgarmaslarning darajasi $0$, $h$ esa faqat nolda nolga aylanishi mumkin. Bundan tashqari, $\mathscr{F}[x]$ — butunlik sohasi (1-§).</p>
+        <div class="env example" data-name="polinomlarning Yevklid halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$, $\mathscr{R}[x]$, $\mathscr{C}[x]$ va tub $p$ da $\mathbf{Z}_p[x]$ — Yevklid halqalari; har birida Yevklid algoritmi ishlaydi. $h(x^3 - 1) = 4$, $h(7) = 1$, $h(0) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Bo‘lishning har bir qadamida qat’iy kamayadigan «o‘lcham mezoni» — bo‘laklarga kesilayotgan tasmaning qolgan uzunligi kabi: jarayon albatta tugaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>divmod</code> amali va «qoldiq nol» tekshiruvi bilan yozilgan ayni bir <code>euclid(a, b)</code> funksiya butun sonlar uchun ham, maydon ustidagi polinomlar uchun ham yaraydi — to‘xtash uchun faqat «mezon» (absolyut qiymat yoki daraja) kerak.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}[x]$ Yevklid halqasi emas: u bosh ideallar halqasi emas ($(2, x)$ ideal — 1-§ ning 7-mashqi), Yevklid halqasi esa — bosh ideallar halqasi (13.3.14-teorema). «Daraja» funksiyasi bilan ($\alpha$) shart $a = x^2$, $b = 2x$ uchunoq buziladi (<a href="#s3">№&nbsp;3</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.3-natija">2.3-NATIJA. <em>$\mathscr{F}$ maydon ustidagi $\mathscr{F}[x]$ polinomlar halqasi bosh ideallar halqasidir.</em></summary>
+      <div class="sent-body">
+        <p>2.2-natijadan va «Yevklid halqasi bosh ideallar halqasidir» degan 13.3.14-teoremadan. Bevosita isboti: nolmas $I$ idealda darajasi eng kichik bo‘lgan nolmas $d$ polinomni olamiz; $f \in I$ uchun bo‘lamiz: $f = dq + r$, va $r = f - dq \in I$ — darajasi $d$ nikidan kichik, demak, $r = 0$ va $I = (d)$.</p>
+        <div class="env example" data-name="bosh ideallar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ da barcha $u(x^2 - 1) + v(x^2 - 3x + 2)$ kombinatsiyalarning $(x^2 - 1, x^2 - 3x + 2)$ ideali $(x - 1)$ ga teng: $x - 1$ — EKUB, va $x - 1 = \tfrac13\bigl((x^2 - 1) - (x^2 - 3x + 2)\bigr)$ — ayirma $3x - 3$ ga teng. $2$ ildizi bo‘lgan polinomlar ideali $(x - 2)$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> Ikki qoidaning barcha «ruxsat etilgan» kombinatsiyalari bitta namuna qoidaga keltiriladi: idealning istalgan polinomi — bitta $d$ ning karralisi.</p>
+          <p><b>(c) Dasturlashda.</b> Matritsaning yoki chiziqli rekurrentlikning minimal polinomi (Berlekemp — Messi algoritmi) — annulyatsiyalovchi polinomlar idealining yasovchisi; u aynan $\mathscr{F}[x]$ ning ideallari bosh ideallar bo‘lgani uchun mavjud.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}[x]$ da $(2, x)$ ideal (ozod hadi juft polinomlar) bosh ideal emas (1-§ ning 7-mashqi); $\mathscr{F}[x, y]$ da (ikki o‘zgaruvchi) — $(x, y)$ ideal.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.4-natija">2.4-NATIJA. <em>Agar $\mathscr{F}$ — maydon bo‘lsa, u holda $\mathscr{F}[x]$ polinomlar halqasi faktorialdir.</em></summary>
+      <div class="sent-body">
+        <p>2.2-natijadan va «istalgan Yevklid halqasi faktorialdir» degan 13.3.15-natijadan. Faktoriallik (<a data-lesson="7.66"></a>): har bir nolmas teskarilanmaydigan element — tub elementlar ko‘paytmasi va yoyilma ko‘paytuvchilar tartibi hamda assotsiatsiyalanganlik aniqligida yagona. $\mathscr{F}[x]$ da teskarilanmaydigan nolmas elementlar — musbat darajali polinomlar (<a href="#s46">№&nbsp;46</a>), demak, bu — polinomlar uchun «arifmetikaning asosiy teoremasi»; aniqlashtirilgan shakli — 2.11-teorema.</p>
+        <div class="env example" data-name="keltirilmaydigan ko‘paytuvchilarga yoyilmalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ va $\mathscr{R}[x]$ da $x^4 - 1 = (x - 1)(x + 1)(x^2 + 1)$, $\mathscr{C}[x]$ da esa — $(x - 1)(x + 1)(x - i)(x + i)$. $\mathbf{Z}_2[x]$ da: $x^2 + 1 = (x + 1)^2$. Turli yozuvlar, masalan, $(2x - 2) \cdot \tfrac12(x + 1)(x^2 + 1)$, faqat ko‘paytuvchilarning assotsiatsiyalanganligi bilan farq qiladi.</p>
+          <p><b>(b) Hayotdan.</b> Konstruktor detallari to‘plami kabi: agar rangi (o‘zgarmas ko‘paytuvchilar) farqlanmasa, buyum «bo‘linmas» detallardan bitta usulda yig‘iladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(x**4 - 1)</code> buyrug‘i $(1, [(x - 1, 1), (x + 1, 1), (x^2 + 1, 1)])$ ni qaytaradi; <code>modulus=2</code> bilan — $\mathbf{Z}_2$ ustidagi yoyilmani.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: maydonsiz yagonalik buziladi">
+          <p>$\mathbf{Z}_4[x]$ da (koeffitsiyentlar $4$ modul bo‘yicha — maydon emas) $x \cdot x = x^2 = (x + 2)(x + 2)$, chunki $(x + 2)^2 = x^2 + 4x + 4 = x^2$, $x + 2$ esa $x$ bilan assotsiatsiyalanmagan. Xuddi shu yerda $2x + 1$ teskarilanuvchi: $(2x + 1)^2 = 1$ — musbat darajali polinom birning bo‘luvchisi bo‘lib chiqdi (hisoblab tekshirilgan).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="euclid">
+  <h2>Yevklid algoritmi</h2>
+  <div class="reader">
+    <p class="reader-h">Yevklid algoritmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470">$\mathscr{K}$ — kommutativ halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>2.5-lemmaning dastlabki sharti: u faqat polinomlar halqasida emas, <em>istalgan</em> kommutativ halqada to‘g‘ri. Bu yerda na maydon, na nolning bo‘luvchilari yo‘qligi kerak — faqat bo‘linish (<a data-lesson="7.66"></a>) va EKUB ta’rifi (<a data-lesson="7.67"></a>) ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemma">2.5-LEMMA. <em>$\mathscr{K}$ kommutativ halqada $a$, $b$, $q$ va $r$ elementlar uchun quyidagi tenglik bajarilsin:</em> $$\text{(1)}\quad a = bq + r;$$ u holda $$\text{(2)}\quad \text{EKUB}(a, b) \sim \text{EKUB}(b, r).$$</summary>
+      <div class="sent-body">
+        <p>Yevklid algoritmining harakatlantiruvchi kuchi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$a = bq + r$</strong> — istalgan shunday tenglik, qoldiqli bo‘lish bo‘lishi shart emas: $q$ va $r$ ixtiyoriy. Masalan, $12 = 5 \cdot 1 + 7$ ham to‘g‘ri keladi.</li>
+          <li><strong>$\text{EKUB}(a, b) \sim \text{EKUB}(b, r)$</strong> — $a, b$ va $b, r$ juftlarning eng katta umumiy bo‘luvchilari assotsiatsiyalangan. $=$ emas, $\sim$ belgisi, chunki EKUB faqat assotsiatsiyalanganlik aniqligida aniqlangan (13.4.2-tasdiq).</li>
+        </ul>
+        <p>Mohiyati: $(a, b)$ va $(b, r)$ juftlarning umumiy bo‘luvchilari ayni bir xil — agar $c \mid b$ va $c \mid r$ bo‘lsa, $c \mid bq + r = a$; agar $c \mid a$ va $c \mid b$ bo‘lsa, $c \mid a - bq = r$.</p>
+        <div class="env example" data-name="juftni almashtirish">
+          <p><b>(a) Sonlarda.</b> $1071 = 462 \cdot 2 + 147$: $\text{EKUB}(1071, 462) = 21 = \text{EKUB}(462, 147)$. Polinomlar uchun: $x^4 + x^3 + 2x^2 + x + 1 = (x^3 - 1)(x + 1) + (2x^2 + 2x + 2)$, va ikkala juft uchun $\text{EKUB}$ — $x^2 + x + 1$ (o‘zgarmas ko‘paytuvchi aniqligida).</p>
+          <p><b>(b) Hayotdan.</b> $a$ va $b$ devorlar uchun plitkaning umumiy o‘lchami $b$ va $a - bq$ devorlar uchun ham xuddi shunday: uzun devordan uzunligi $b$ bo‘lgan $q$ ta kesmani qirqib olib, ikkalasiga qaysi plitkalar mos kelishini o‘zgartirmaymiz.</p>
+          <p><b>(c) Dasturlashda.</b> <code>while b: a, b = b, a % b</code> siklining invarianti: <code>gcd(a, b)</code> qiymati iteratsiyadan iteratsiyaga o‘zgarmaydi — bu 2.5-lemmaning o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Lemma nimani tasdiqlamaydi">
+          <p>U EKUB mavjudligini kafolatlamaydi: EKUBsiz halqada (masalan, $\mathbf{Z}[\sqrt{-5}]$, <a data-lesson="7.67"></a>) lemma faqat, agar ikkala EKUB mavjud bo‘lsa, ular assotsiatsiyalangan, deydi. Aniqrog‘i, isbotdan ko‘rinadi: juftlarning umumiy bo‘luvchilari to‘plamlari ustma-ust tushadi, shuning uchun bir juftning EKUBi mavjud bo‘ladi shunda va faqat shunda, qachonki boshqasining EKUBi mavjud bo‘lsa. Maydon ustidagi polinomlar halqasida EKUB doim mavjud (2.3-natija va 13.4.3-tasdiq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemmaning isboti"><span class="sp">Isbot.</span> $d = \text{EKUB}(a, b)$, $d' = \text{EKUB}(b, r)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Har bir EKUBdan bittadan vakil tayinlaymiz. $d = \text{EKUB}(a, b)$ yozuvi «$d$ — $a$ va $b$ ning eng katta umumiy bo‘luvchilaridan biri» degani (13-bobda ham shunday kelishilgan). Ikkalasi ham mavjud deb oshkora aytmasdan faraz qilinadi (lemma tahliliga qarang).</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda $d' = \text{EKUB}(b, r)$ yozuvi satr boshida takrorlangan $=$ belgisi bilan keyingi satrga ko‘chirilgan; iqtibosda bu belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemmaning isboti">$d \mid a$, $d \mid b$ bo‘lgani uchun (1) ga ko‘ra $d \mid r$.</summary>
+      <div class="sent-body">
+        <p>(1) dan $r = a - bq$. Agar $a = dx$ va $b = dy$ bo‘lsa, u holda $r = dx - dyq = d(x - yq)$, ya’ni $d \mid r$. Faqat distributivlik va kommutativlik ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemmaning isboti">$d$ — $b$ va $r$ ning umumiy bo‘luvchisi bo‘lgani uchun $d \mid d'$.</summary>
+      <div class="sent-body">
+        <p>$d \mid b$ ($d$ ning tanlanishiga ko‘ra) va $d \mid r$ (oldingi qadam), demak, $d$ — $b, r$ juftning umumiy bo‘luvchisi. $d'$ esa — ularning EKUBi va ta’rifga ko‘ra ularning istalgan umumiy bo‘luvchisiga bo‘linadi. Bundan $d \mid d'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemmaning isboti">Xuddi shunga o‘xshash, $d' \mid d$ ekaniga ishonch hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Simmetrik mulohaza: $d' \mid b$, $d' \mid r$, demak, $d' \mid bq + r = a$; shunday qilib, $d'$ — $a$ va $b$ ning umumiy bo‘luvchisi va shuning uchun ularning $d$ EKUBini bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470" data-role="2.5-lemmaning isboti">Demak, $d \sim d'$. $\square$</summary>
+      <div class="sent-body">
+        <p>$d \mid d'$ va $d' \mid d$ — bu assotsiatsiyalanganlik ta’rifi (<a data-lesson="7.66"></a>). Lemma isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="470–471" data-role="Ta’rif (Yevklid algoritmi)">$\mathscr{F}[x]$ polinomlar halqasining (yoki istalgan Yevklid halqasining) ikki elementi EKUBini topish uchun <em>Yevklid algoritmi</em> deb ataladigan «ketma-ket bo‘lish» usuli qo‘llanadi.</summary>
+      <div class="sent-body">
+        <p>Nom kursiv bilan, «deb ataladigan» orqali kiritilmoqda — bu <span class="term">Yevklid algoritmi</span> (Euclidean algorithm) terminining ta’rifi. «Ketma-ket bo‘lish» — qoldiqli bo‘lishlar zanjiri, unda har bir qadamda bo‘luvchi bo‘linuvchiga, qoldiq esa bo‘luvchiga aylanadi.</p>
+        <p>«Yoki istalgan Yevklid halqasining» — Yevklid halqasida qoldiqli bo‘lish ta’rifga ko‘ra bor, $h$ «mezon» esa qat’iy kamayadi, shuning uchun algoritm xuddi shunday ishlaydi: $\mathfrak{Z}$ da (<a data-lesson="7.55"></a>), $\mathfrak{Z}[i]$ da (<a data-lesson="7.67"></a> darsining 2-rasmi), $\mathscr{F}[x]$ da.</p>
+        <div class="env example" data-name="Yevklid algoritmi">
+          <p><b>(a) Sonlarda.</b> $1071 = 462 \cdot 2 + 147$, $462 = 147 \cdot 3 + 21$, $147 = 21 \cdot 7 + 0$: EKUB $= 21$. Polinomlar uchun: $x^4 + x^3 + 2x^2 + x + 1 = (x^3 - 1)(x + 1) + (2x^2 + 2x + 2)$, $x^3 - 1 = (2x^2 + 2x + 2) \cdot \tfrac12(x - 1) + 0$: EKUB $\sim 2x^2 + 2x + 2 \sim x^2 + x + 1$.</p>
+          <p><b>(b) Hayotdan.</b> $a \times b$ to‘g‘ri to‘rtburchakdan mumkin bo‘lguncha tomoni $b$ bo‘lgan kvadratlarni qirqib olamiz, so‘ng qolgani bilan takrorlaymiz — oxirgi kvadrat tomonlarning «umumiy o‘lchovi»dir.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.gcd(x**4 + x**3 + 2*x**2 + x + 1, x**3 - 1)</code> buyrug‘i $x^2 + x + 1$ ni qaytaradi; ichida — o‘sha algoritm (koeffitsiyentlarning o‘sishiga qarshi yaxshilanishlar bilan).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}[x]$ da «ketma-ket bo‘lish» aniqlanmagan: $x^2$ polinom $2x$ ga qoldiqli bo‘linmaydi (<a href="#s3">№&nbsp;3</a>). Shuning uchun $\mathfrak{Z}[x]$ da EKUB $\mathscr{Q}[x]$ va polinomning mazmuni orqali izlanadi (3-§, <a data-lesson="7.70"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Bu usulning ma’nosi $F[x]$ dan olingan berilgan $a$, $b$ polinomlarning EKUBini hisoblashni darajalari kichikroq $b$ va $r$ polinomlarning EKUBini hisoblashga keltirishdan iborat.</summary>
+      <div class="sent-body">
+        <p>G‘oya bir jumlada: 2.5-lemmaga ko‘ra $a = bq + r$ bo‘lganda $(a, b)$ juftni $(b, r)$ juft bilan almashtirish mumkin, $r$ ning darajasi esa $b$ nikidan kichik. Masala «kichrayadi» va chekli sondagi qadamlardan so‘ng trivial bo‘lib qoladi: $\text{EKUB}(b_k, 0) = b_k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">$a$, $b$ polinomlarning hech biri ($\mathscr{F}[x]$ da) ikkinchisiga bo‘linmaydi deb faraz qilaylik va $b = b_1$ deb olaylik; u holda $$\begin{aligned} &amp;a = b_1q_1 + b_2; \quad \deg b_1 > \deg b_2, \\ &amp;b_1 = b_2q_2 + b_3, \quad \deg b_2 > \deg b_3. \\ &amp;\cdots\cdots\cdots\cdots\cdots\cdots \end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Birinchi qadamlarning yozuvi. Har bir satr — 2.1-teorema bo‘yicha qoldiqli bo‘lish: $a$ polinom $b_1$ ga bo‘linadi, $q_1$ bo‘linma va $b_2$ qoldiq hosil bo‘ladi; so‘ng $b_1$ polinom $b_2$ ga bo‘linadi va hokazo. Qoldiqlar $b_1 = b$, $b_2$, $b_3$, … qatorini davom ettirib nomerlanadi, shuning uchun formulalar bir turda.</p>
+        <p>«Hech biri ikkinchisiga bo‘linmaydi» sharti birinchi qoldiq $b_2 \neq 0$ bo‘lishini (aks holda $b \mid a$) hamda $a$, $b$ nolmas ekanini kafolatlaydi. Agar $b \mid a$ bo‘lsa, darhol $\text{EKUB}(a, b) \sim b$, agar $a \mid b$ bo‘lsa — $\text{EKUB} \sim a$; algoritm kerak emas. $\deg b_1 > \deg b_2$, $\deg b_2 > \deg b_3$ tengsizliklar — 2.1-teoremaning (1) dagi qoldiqqa qo‘yilgan sharti (qoldiqlar nolmas ekan).</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Birinchi satrda $b_2$ dan keyin — nuqtali vergul, ikkinchisida $b_3$ dan keyin — vergul; $18$ ta nuqtadan iborat satr «va hokazo» degani. Iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Bu jarayonni bo‘lishda nol qoldiq hosil bo‘lguncha davom ettiramiz: $$\begin{aligned} &amp;b_{k-2} = b_{k-1}q_{k-1} + b_k, \quad \deg b_{k-1} > \deg b_k, \\ &amp;b_{k-1} = b_kq_k + 0. \end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Oxirgi ikki qadam: $b_k$ — oxirgi nolmas qoldiq, keyingi bo‘lish esa — qoldiqsiz. To‘xtash muqarrar: nega ekani — <a href="#s35">№&nbsp;35</a>–<a href="#s36">№&nbsp;36</a> da.</p>
+        <p>Misol (3-mashq): $a = x^4 - 4x^3 + 1$, $b = x^3 - 3x^2 + 1$. Qoldiqlar: $b_2 = -3x^2 - x + 2$, $b_3 = \tfrac{16}{9}x - \tfrac{11}{9}$, $b_4 = -\tfrac{27}{256}$, $b_5 = 0$. Darajalar $3 > 2 > 1 > 0$; oxirgi nolmas qoldiq — o‘zgarmas, demak, polinomlar o‘zaro tub (<code>sympy</code> bilan tekshirilgan, 2-rasm).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471" data-role="Ta’rif (Yevklid algoritmi)">Bu ketma-ket bo‘lish jarayoni <em>Yevklid algoritmi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning takrori (<a href="#s30">№&nbsp;30</a>), endi tengliklarning oshkora zanjiri bilan: Yevklid algoritmi — bu nol qoldiqqacha bajariladigan $b_{j-1} = b_jq_j + b_{j+1}$ bo‘lishlar ketma-ketligi ($b_0 = a$, $b_1 = b$).</p>
+        <p>Yevklid (mil. av. III asr) uni kesmalar va sonlar uchun bayon qilgan; ko‘phadlarga uni XVI asrda Simon Stevin qo‘llagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Shuni qayd etamizki, $\deg b_1$, $\deg b_2$, $\ldots$ ketma-ketlik natural sonlarning kamayuvchi ketma-ketligidir.</summary>
+      <div class="sent-body">
+        <p>Qoldiqlar nolmas ekan, har bir keyingisining darajasi kichikroq: 2.1-teoremaga ko‘ra $\deg b_{j+1} &lt; \deg b_j$. Darajalar — natural sonlar (Kulikovda $0 \in \mathbf{N}$, <a data-lesson="7.18"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Shuning uchun u chekli sondagi qadamlardan so‘ng uziladi.</summary>
+      <div class="sent-body">
+        <p>Natural sonlarning qat’iy kamayuvchi ketma-ketligi chekli: uning uzunligi $\deg b_1 + 1$ dan katta emas (eng kichik son prinsipi, <a data-lesson="7.20"></a>). Demak, qaysidir qadamda qoldiq nol bo‘ladi — uning «darajasi yo‘q», va ketma-ketlik uziladi. Polinomlar uchun Yevklid algoritmida bo‘lishlar soni $\deg b + 1$ dan katta emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">$b_k \neq 0$ va $b_{k+1} = 0$ deb faraz qilaylik; u holda $$\deg b_1 > \deg b_2 > \deg b_3 > \ldots > \deg b_{k-1} > \deg b_k.$$</summary>
+      <div class="sent-body">
+        <p>Oxirgi nolmas qoldiqning nomerini $k$ bilan belgilaymiz; <a href="#s33">№&nbsp;33</a> yozuvida bu $b_{k-1} = b_kq_k + 0$ tenglik, ya’ni $b_{k+1} = 0$. Tengsizliklar zanjiri — <a href="#s35">№&nbsp;35</a> ning yakuni. 3-mashq misolida: $k = 4$, $3 > 2 > 1 > 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">2.5-lemmaga asosan yuqorida yozilgan tengliklardan quyidagi kelib chiqadi: $$\text{EKUB}(a, b_1) \sim \text{EKUB}(b_1, b_2) \sim \ldots \sim \text{EKUB}(b_{k-1}, b_k) \sim \text{EKUB}(b_k, 0) = b_k.$$</summary>
+      <div class="sent-body">
+        <p>2.5-lemma zanjirning har bir tengligiga qo‘llanadi: $a = b_1q_1 + b_2$ tenglik $\text{EKUB}(a, b_1) \sim \text{EKUB}(b_1, b_2)$ ni beradi va hokazo; oxirgi $b_{k-1} = b_kq_k + 0$ tenglik $\text{EKUB}(b_{k-1}, b_k) \sim \text{EKUB}(b_k, 0)$ ni beradi. $\text{EKUB}(b_k, 0) = b_k$ esa quyidagidan: $b_k$ o‘zini ham, $0$ ni ham bo‘ladi, $b_k$ va $0$ ning istalgan umumiy bo‘luvchisi esa $b_k$ ni bo‘ladi. Assotsiatsiyalanganlik tranzitiv (bu ekvivalentlik), shuning uchun chetki hadlar assotsiatsiyalangan.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda formula satr boshida takrorlangan $\sim$ belgisi bilan keyingi satrga ko‘chirilgan; iqtibosda bu belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Shunday qilib, $\text{EKUB}(a, b) \sim b_k$ va $b_k$ — bu $\text{EKUB}(a, b)$.</summary>
+      <div class="sent-body">
+        <p>Bitta xulosaning ikki shakli: $b_k$ EKUB bilan assotsiatsiyalangan, EKUB bilan assotsiatsiyalangan hamma narsa esa o‘zi ham EKUB (13.4.2-tasdiq). «Kanonik» vakilni olish uchun $b_k$ ni uning bosh koeffitsiyentiga bo‘lishadi — <em>normalangan</em> EKUB hosil bo‘ladi (u 2.6-natijada kerak bo‘ladi). Misol: $b_2 = 2x^2 + 2x + 2$ normalangan $x^2 + x + 1$ EKUBni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">Biz quyidagi xulosaga keldik.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: bundan keyin yakun — eslab qolish qulay bo‘lgan ta’kid keladi (kitob uni kursiv bilan ajratadi, lekin nomerlamaydi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471"><em>Agar $\mathscr{F}[x]$ halqaning $a$ va $b$ polinomlariga Yevklid algoritmi qo‘llansa, u holda bunda hosil bo‘ladigan oxirgi nolmas qoldiq $a$ va $b$ polinomlarning</em> EKUBi <em>bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning yakuni: maydon ustidagi ikki polinomning EKUBi chekli sondagi bo‘lishlar bilan <em>hisoblanadi</em>. «Oxirgi nolmas qoldiq» — $b_k$. Izoh: algoritm $a$, $b$ ning hech biri ikkinchisiga bo‘linmasligi shartida bayon qilingan; agar $b \mid a$ bo‘lsa, «oxirgi nolmas qoldiq» — $b$ ning o‘zi ($b_1 = b$ deb hisoblaymiz), va xulosa to‘g‘riligicha qoladi.</p>
+        <p>Agar zanjirni teskari yo‘nalishda o‘tsak, $b_k = \lambda_1a + \lambda_2b$ chiziqli ifoda hosil bo‘ladi (13.4.4-teorema) — bu <em>kengaytirilgan</em> Yevklid algoritmi, uni 2-rasm ko‘rsatadi. Misol (2-mashq): $x^2 + x + 1 = -\tfrac{x + 1}{2}(x^3 - 1) + \tfrac12(x^4 + x^3 + 2x^2 + x + 1)$.</p>
+      </div>
+    </details>
+
+    <div data-widget="poly-euclid" data-config='{"fig": 2, "pair": 0}'>
+      <p class="figcaption">$\mathscr{Q}$ maydon ustidagi polinomlar uchun Yevklid algoritmi. Tugmalar bilan $a$, $b$ juftini tanlang (dastlabki ikkitasi — 2- va 3-mashqlardan). «Qadam» bitta $b_{j-1} = b_jq_j + b_{j+1}$ qoldiqli bo‘lishni bajaradi (bunda $b_0 = a$, $b_1 = b$) va jadvalga satr qo‘shadi. Grafikda gorizontal bo‘yicha — $j$ nomer, vertikal bo‘yicha — $\deg b_j$: to‘q sariq nuqtalar — $a$ va $b$ ning darajalari, ko‘k nuqtalar — qoldiqlarning darajalari; birgalikda ular qat’iy kamayuvchi zinapoya hosil qiladi, shuning uchun algoritm to‘xtaydi (quyi chiziqdagi xoch — nol qoldiq). Qoldiq nol bo‘lganda tablo normalangan EKUBni, izoh esa uning $\lambda_1a + \lambda_2b$ chiziqli ifodasini ko‘rsatadi. «Qaytadan» dastlabki juftga qaytaradi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471" data-role="2.6-natija">2.6-NATIJA. <em>$\mathscr{F}$ — $\mathscr{P}$ maydonning qism maydoni, $\mathscr{F}[x]$ va $\mathscr{P}[x]$ — mos ravishda $\mathscr{F}$ va $\mathscr{P}$ ustidagi polinomlar halqalari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Natijaning dastlabki sharti: ikki maydon, biri ikkinchisining ichida (qism maydon — <a data-lesson="7.22"></a>), masalan, $\mathscr{Q} \subset \mathscr{R} \subset \mathscr{C}$. Unda $F[x] \subset P[x]$: koeffitsiyentlari $F$ dan olingan polinom — ayni vaqtda koeffitsiyentlari $P$ dan olingan polinom. Natijaning savoli: EKUB uni qaysi halqada izlashga bog‘liqmi?</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471" data-role="2.6-natija"><em>$a$ va $b$ — $\mathscr{F}[x]$ dan olingan, bir vaqtda nolga teng bo‘lmagan polinomlar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>«Ikkalasi birdan nol emas» sharti EKUB nolmas bo‘lishi va uni normalash mumkin bo‘lishi uchun kerak: $\text{EKUB}(0, 0) = 0$, nolning esa bosh koeffitsiyenti yo‘q. «$\mathscr{F}[x]$ dan» — kitob asosiy to‘plam $F[x]$ nazarda tutilgan joyda halqani yozadi; ma’nosi tushunarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471" data-role="2.6-natija"><em>Agar $d$ va $d'$ — $a$ va $b$ polinomlarning mos ravishda $\mathscr{F}[x]$ va $\mathscr{P}[x]$ dagi normalangan eng katta umumiy bo‘luvchilari bo‘lsa, u holda $d = d'$.</em></summary>
+      <div class="sent-body">
+        <p>Maydon kengaytirilganda EKUB o‘zgarmaydi. Kitobda isbot keltirilmagan; u Yevklid algoritmidan kelib chiqadi. $\mathscr{F}[x]$ da qoldiqli bo‘lish — ayni vaqtda $\mathscr{P}[x]$ da ham qoldiqli bo‘lish: $\deg r &lt; \deg b$ bo‘lgan $a = bq + r$ tenglik saqlanadi, yagonalikka ko‘ra ($\mathscr{P}[x]$ dagi 2.1-teorema) esa bu $\mathscr{P}[x]$ dagi bo‘linma va qoldiqning o‘zidir. Demak, Yevklid algoritmi ikkala halqada ayni bir zanjirni va bitta oxirgi nolmas $b_k \in F[x]$ qoldiqni beradi; uni normalab ($F$ dan olingan bosh koeffitsiyentga bo‘lib), bitta polinomni olamiz. Normalangan EKUB yagona: ikki normalangan assotsiatsiyalangan polinom teng ($d' = ud$, bosh koeffitsiyentlarni solishtiramiz: $u = 1$). Agar $a$, $b$ dan biri nol bo‘lsa, EKUB — normalangan ikkinchisi va u ikkala halqada bir xil.</p>
+        <div class="env example" data-name="maydon kengaytirilganda EKUB">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ da $a = x^2 - 2$, $b = x^3 - 2x$: EKUB $= x^2 - 2$. $\mathscr{R}[x]$ da ikkalasi ham yoyiladi: $x^2 - 2 = (x - \sqrt2)(x + \sqrt2)$, $x^3 - 2x = x(x - \sqrt2)(x + \sqrt2)$, — ammo EKUB o‘sha-o‘sha $x^2 - 2$. $x^2 + 1$ va $x^2 - 1$ esa $\mathscr{Q}[x]$ da ham, $\mathscr{C}[x]$ da ham o‘zaro tub.</p>
+          <p><b>(b) Hayotdan.</b> Ikki retseptning umumiy qismi mahsulotlar qaysi do‘kondan (katta yoki kichik) olinishiga bog‘liq emas: agar umumiy masalliq bo‘lsa, u kichik assortimentda ham topiladi.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter algebrasi tizimlari butun koeffitsiyentli polinomlarning EKUBini $\mathscr{R}$ va $\mathscr{C}$ ga o‘tmasdan, $\mathscr{Q}$ ustida (yoki tub sonlar moduli bo‘yicha) hisoblaydi: javob o‘sha, aniq arifmetika esa soddaroq. Bundan yana: ratsional koeffitsiyentli polinomlarning umumiy kompleks ildizi mavjud shunda va faqat shunda, qachonki ularning $\mathscr{Q}$ ustidagi EKUBi musbat darajali bo‘lsa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: keltirilmaslik maydonga bog‘liq">
+          <p>EKUBdan farqli ravishda, keltirilmaslik o‘zgaradi: $x^2 - 2$ polinom $\mathscr{Q}$ ustida keltirilmaydi, $\mathscr{R}$ ustida esa keltiriladi. «Normalangan» so‘zisiz tenglik ham noto‘g‘ri: $2x - 2$ va $x - 1$ — ikkalasi ham $x^2 - 1$ va $x - 1$ polinomlarning EKUBi, lekin teng emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="irreducible">
+  <h2>Berilgan maydon ustida keltirilmaydigan polinomlar</h2>
+  <div class="reader">
+    <p class="reader-h">Berilgan maydon ustida keltirilmaydigan polinomlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti: koeffitsiyentlar yana maydondan. Bundan keyin — $\mathscr{F}[x]$ halqaning «tub sonlari». 13-bobda (<a data-lesson="7.66"></a>) tub (keltirilmaydigan) elementlar istalgan butunlik sohasi uchun ta’riflangan edi; bu yerda ta’rif darajalar tilida qayta bayon qilinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471">$\mathscr{F}[x]$ halqada faqat nolinchi darajali polinomlar ($\mathscr{F}$ maydon birining bo‘luvchilari), ya’ni $\mathscr{F}$ maydonning nolmas elementlari teskarilanuvchidir.</summary>
+      <div class="sent-body">
+        <p>Nega: agar $fg = 1$ bo‘lsa, u holda $f, g \neq 0$ va $\deg f + \deg g = \deg 1 = 0$ (butunlik sohasida darajalar qo‘shiladi, 1-§), demak, $\deg f = 0$ — $f$ nolmas o‘zgarmas. Aksincha, nolmas $c$ o‘zgarmas teskarilanuvchi: $c \cdot c^{-1} = 1$, chunki $\mathscr{F}$ — maydon. Qavs ichida — boshqa nomi: maydon birining bo‘luvchilari, ya’ni uning teskarilanuvchi elementlari, maydonda esa bular — barcha nolmas elementlar.</p>
+        <p>Misollar: $\mathscr{Q}[x]$ da $5$, $-\tfrac23$ teskarilanuvchi; $0$ va $x$ teskarilanuvchi emas. $\mathbf{Z}_2[x]$ da faqat $1$ teskarilanuvchi. Taqqoslash uchun: $\mathfrak{Z}[x]$ da faqat $\pm 1$ teskarilanuvchi — $2$ u yerda teskarilanmaydi, chunki $\mathbf{Z}$ maydon emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="471–472">Demak, $F[x]$ dan olingan musbat darajali istalgan polinom $\mathscr{F}[x]$ halqada teskarilanmaydi.</summary>
+      <div class="sent-body">
+        <p>Oldingi jumlaning boshqacha ifodasi: $\mathscr{F}[x]$ halqaning elementlari uch turga bo‘linadi — nol polinom, teskarilanuvchilar (nolmas o‘zgarmaslar) va musbat darajali polinomlar (teskarilanmaydigan nolmaslar). Faqat uchinchi tur tub yoki murakkab bo‘lishi mumkin — xuddi $\mathfrak{Z}$ da $0$ va $\pm1$ dan farqli sonlar tub va murakkab bo‘lgani kabi.</p>
+        <p>Nolning bo‘luvchilari bor halqa ustida bu noto‘g‘ri: $\mathbf{Z}_4[x]$ da $(2x + 1)^2 = 1$ (<a href="#s22">№&nbsp;22</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="Ta’rif (keltiriladigan polinom, murakkab polinom)">Agar $F[x]$ dan olingan polinomni $F[x]$ dan olingan musbat darajali ikki polinomning ko‘paytmasi ko‘rinishida ifodalash mumkin bo‘lsa, u $\mathscr{F}[x]$ halqada <em>keltiriladigan, yoki murakkab</em>, yoxud $\mathscr{F}$ maydon ustida keltiriladigan polinomdir.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Keltiriladigan, yoki murakkab»</strong> — ikki sinonim (reducible, composite); terminlar kursiv bilan ajratilgan.</li>
+          <li><strong>«$\mathscr{F}[x]$ halqada yoxud … $\mathscr{F}$ maydon ustida»</strong> — xuddi shuni aytishning yana ikki teng huquqli usuli: «$\mathscr{Q}[x]$ da keltiriladi» = «$\mathscr{Q}$ ustida keltiriladi». Maydonni ko‘rsatish shart — javob unga bog‘liq.</li>
+          <li><strong>«Musbat darajali ikki polinomning ko‘paytmasi»</strong> — $f = gh$, $\deg g \geqslant 1$, $\deg h \geqslant 1$. Bundan $\deg g, \deg h &lt; \deg f$: ikkala ko‘paytuvchi ham «kichikroq». O‘zgarmas ko‘paytuvchi hisobga olinmaydi: $2x + 2 = 2(x + 1)$ — yoyilma emas.</li>
+        </ul>
+        <p>Bu 13-bob 3-§ dagi butunlik sohasining murakkab elementi ta’rifining («ikki teskarilanmaydigan element ko‘paytmasi») xususiy holi: $\mathscr{F}[x]$ da teskarilanmaydigan nolmas elementlar — aynan musbat darajali polinomlar (<a href="#s47">№&nbsp;47</a>).</p>
+        <div class="env example" data-name="keltiriladigan polinomlar">
+          <p><b>(a) Sonlarda.</b> $x^2 - 1 = (x - 1)(x + 1)$ polinom $\mathscr{Q}$ ustida keltiriladi; $x^2 - 2$ polinom $\mathscr{Q}$ ustida keltirilmaydi, $\mathscr{R}$ ustida esa keltiriladi: $(x - \sqrt2)(x + \sqrt2)$; $x^2 + 1$ polinom $\mathscr{C}$ ustida ham, $\mathbf{Z}_2$ ustida ham keltiriladi: $(x - i)(x + i)$, $(x + 1)^2$. $x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$, garchi ratsional ildizlari bo‘lmasa ham, $\mathscr{Q}$ ustida keltiriladi (<code>sympy.factor</code> bilan tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Murakkab son $12 = 3 \cdot 4$ — kichikroq sonlardan «yig‘iladi»; murakkab polinom ham kichikroq darajali polinomlardan shunday yig‘iladi. Yer maydonining yuzi $x^2 + 5x + 6 = (x + 2)(x + 3)$ — tomonlari ko‘phad bo‘lgan to‘g‘ri to‘rtburchak.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(x**2 - 2)</code> — bitta ko‘paytuvchi ($\mathscr{Q}$ ustida keltirilmaydi), <code>extension=sqrt(2)</code> bilan esa — ikkita. Yoyilmani izlash — ratsional funksiyalarni simvolik integrallashning asosi (eng sodda kasrlarga yoyish).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$3x + 6 = 3(x + 2)$ keltirilmaydi: $3$ ning darajasi $0$. Nolmas o‘zgarmaslar va nol polinom keltiriladigan ham, keltirilmaydigan ham emas — ular ikkala ta’rifdan tashqarida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="Ta’rif (keltiriladigan polinom)">Boshqacha aytganda, agar polinom musbat darajali bo‘lib, notrivial bo‘luvchilarga ega bo‘lsa, u $\mathscr{F}[x]$ da keltiriladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning bo‘luvchilar tilidagi bayoni. $f$ ning trivial bo‘luvchilari (<a data-lesson="7.66"></a>) — teskarilanuvchilar (nolmas o‘zgarmaslar) va $f$ bilan assotsiatsiyalanganlar ($cf$, $c \neq 0$). Notrivial bo‘luvchi — darajasi $1 \leqslant \deg g &lt; \deg f$ bo‘lgan $g \mid f$ polinom.</p>
+        <p>Nega bu ayni bir narsa: agar $\deg g, \deg h \geqslant 1$ bo‘lgan $f = gh$ o‘rinli bo‘lsa, u holda $g$ — darajasi $\deg f$ dan kichik va musbat bo‘lgan, ya’ni notrivial bo‘luvchi. Aksincha, notrivial $g$ bo‘luvchi $\deg h = \deg f - \deg g \geqslant 1$ bo‘lgan $f = gh$ ni beradi. «Musbat daraja»ni ham talab qilishga to‘g‘ri keladi: aks holda nolmas o‘zgarmaslar ham qaralayotganlar qatoriga tushib qolardi.</p>
+        <p>Misol: $x^2 - 1$ ning notrivial bo‘luvchilari — $c(x - 1)$ va $c(x + 1)$, $c \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="Ta’rif (keltirilmaydigan polinom, tub polinom)">Agar $F[x]$ dan olingan polinom musbat darajali bo‘lib, faqat trivial bo‘luvchilarga ega bo‘lsa, ya’ni polinomning istalgan bo‘luvchisi yo u bilan, yo bir bilan assotsiatsiyalangan bo‘lsa, u $\mathscr{F}[x]$ halqada <em>keltirilmaydigan, yoki tub</em>, yoxud $\mathscr{F}$ maydon ustida keltirilmaydigan polinomdir.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Keltirilmaydigan, yoki tub»</strong> (irreducible, prime) — $\mathscr{F}[x]$ halqaning «tub sonlari».</li>
+          <li><strong>«Musbat darajali»</strong> — $0$ va o‘zgarmaslarni istisno qiladi ($1$ tub son bo‘lmagani kabi).</li>
+          <li><strong>«Faqat trivial bo‘luvchilarga»</strong> — «ya’ni» dan keyingi izoh: $p$ polinomning $g$ bo‘luvchisi yo $g \sim p$ ($g = cp$), yo $g \sim 1$ ($g$ — nolmas o‘zgarmas).</li>
+        </ul>
+        <div class="env example" data-name="keltirilmaydigan polinomlar">
+          <p><b>(a) Sonlarda.</b> Istalgan maydon ustida birinchi darajali polinomlar keltirilmaydi (1-misol, <a href="#s52">№&nbsp;52</a>). $\mathscr{Q}$ ustida: $x^2 - 2$, $x^2 + 1$, $x^4 - 2x + 3$ (9-mashq). $\mathscr{R}$ ustida: $x^2 + x + 1$ (diskriminanti $-3 &lt; 0$). $\mathbf{Z}_2$ ustida: $x^2 + x + 1$ ($0$ va $1$ dagi qiymatlari $1$ ga teng), $x^8 + x^4 + x^3 + x + 1$ (AES polinomi; <code>factor_list(..., modulus=2)</code> bilan tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Keltirilmaydigan polinom — tub son kabi: kichikroqlaridan yig‘ib bo‘lmaydigan «atom». Kattaroq maydon ustida atomlar maydaroq: $\mathscr{C}$ ustida barcha atomlar chiziqli (16-bob).</p>
+          <p><b>(c) Dasturlashda.</b> $p^n$ ta elementli chekli maydon $n$ darajali keltirilmaydigan $f$ bilan $\mathbf{Z}_p[x]/(f)$ sifatida quriladi (2.10-teorema); <code>galois.irreducible_poly(2, 8)</code> va shunga o‘xshash vositalar bunday $f$ larni izlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x^2 + 1$ polinom $\mathscr{R}$ ustida keltirilmaydi, lekin $\mathscr{C}$ va $\mathbf{Z}_2$ ustida keltiriladi; maydon ko‘rsatilmasa, «keltirilmaydigan» so‘zi ma’noga ega emas. $5$ o‘zgarmas, garchi «boshqa bo‘luvchilari» bo‘lmasa ham, keltirilmaydigan emas (darajasi $0$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="Ta’rif (keltirilmaydigan polinom)">Boshqacha aytganda, agar $a$ polinom musbat darajali bo‘lib, $b, c \in F[x]$ bo‘lgan $a = bc$ ko‘rinishidagi istalgan yoyilmada ko‘paytuvchilardan biri ($b$ yoki $c$) maydonning biri bilan, ikkinchisi esa $a$ bilan assotsiatsiyalangan bo‘lsa, u $\mathscr{F}[x]$ halqada keltirilmaydi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning foydalanish qulay bo‘lgan ish shakli: keltirilmaslikni tekshirish — har bir $a = bc$ yoyilmada bir ko‘paytuvchi o‘zgarmas ekanini tekshirish demakdir. Unda ikkinchisi o‘z-o‘zidan $a$ bilan assotsiatsiyalangan: agar $b = u \in F$, $u \neq 0$ bo‘lsa, u holda $c = u^{-1}a$.</p>
+        <p>Qulay baho: $\deg a = 2$ yoki $3$ bo‘lganda yoyilmada birinchi darajali ko‘paytuvchi, ya’ni ildiz albatta bor. Shuning uchun <em>2 yoki 3-darajali polinom $\mathscr{F}$ ustida keltirilmaydi shunda va faqat shunda, qachonki uning $F$ da ildizlari bo‘lmasa</em>. $4$-daraja uchun bu endi noto‘g‘ri: $(x^2 + 1)^2$ ning $\mathscr{R}$ ustida ildizlari yo‘q, lekin u keltiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="1-misol"><span class="sp">Misollar.</span> 1. Agar $\mathscr{F}$ — maydon bo‘lsa, u holda $\mathscr{F}[x]$ polinomlar halqasida birinchi darajali istalgan polinom keltirilmaydi.</summary>
+      <div class="sent-body">
+        <p>Isbot: agar $a = bc$ va $\deg a = 1$ bo‘lsa, u holda $\deg b + \deg c = 1$ — darajalardan biri $0$, bu ko‘paytuvchi — nolmas o‘zgarmas, ya’ni bir bilan assotsiatsiyalangan. $a$ ning darajasi musbat.</p>
+        <p>Misollar: $\mathscr{Q}$ ustida $x - 3$, $2x + 1$; $\mathscr{C}$ ustida $x - i$; $\mathbf{Z}_2$ ustida $x + 1$. Keltirilmaydigan polinom «ildizsiz» bo‘lishi shart emas: $x - 3$ ning ildizi $3$. Darajasi $\geqslant 2$ bo‘lgan keltirilmaydigan polinomning esa $F$ da ildizlari yo‘q — aks holda Bezu teoremasiga ko‘ra undan $x - c$ ko‘paytuvchi ajralib chiqardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2-misol">2. $\mathscr{R}$ — haqiqiy sonlar maydoni bo‘lgan $\mathscr{R}[x]$ polinomlar halqasida ikkinchi darajali polinom keltirilmaydi shunda va faqat shunda, qachonki uning haqiqiy ildizlari bo‘lmasa.</summary>
+      <div class="sent-body">
+        <p>Isbot: agar $\alpha, \gamma \neq 0$ bo‘lgan $ax^2 + bx + c = (\alpha x + \beta)(\gamma x + \delta)$ o‘rinli bo‘lsa, u holda $-\beta/\alpha$ — haqiqiy ildiz. Aksincha, $x_0$ ildiz Bezu teoremasiga ko‘ra $\deg g = 1$ bo‘lgan $f = (x - x_0)g$ ni beradi. Kvadrat uchhad uchun «haqiqiy ildizlari yo‘q» — diskriminant $b^2 - 4ac &lt; 0$ degani bilan bir xil.</p>
+        <p>Misollar: $x^2 + 1$, $x^2 + x + 1$, $x^2 - 2x + 5$ (diskriminantlari $-4$, $-3$, $-16$) $\mathscr{R}$ ustida keltirilmaydi; $x^2 - 3x + 2 = (x - 1)(x - 2)$ va $x^2 - 2$ keltiriladi. 16-bobda isbotlanadi: $\mathscr{R}$ ustida faqat birinchi darajali polinomlar va shunday kvadrat uchhadlar keltirilmaydi.</p>
+        <div class="env warn" data-label="Faqat 2 (va 3)-daraja uchun">
+          <p>$x^4 + 2x^2 + 1 = (x^2 + 1)^2$ ning haqiqiy ildizlari yo‘q, lekin u $\mathscr{R}$ ustida keltiriladi. $\mathscr{Q}$ uchun ham shunday: $x^4 + 4$ ning ratsional ildizlari yo‘q, lekin $x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiq">2.7-TASDIQ. <em>$p$ — $\mathscr{F}[x]$ halqaning keltirilmaydigan, $a$ esa — istalgan polinomi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki shart: $p$ keltirilmaydi (xususan, musbat darajali), $a$ ixtiyoriy, jumladan $0$ va o‘zgarmaslar ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiq"><em>U holda yo $p$ polinom $a$ ni bo‘ladi, yo $p$ va $a$ — o‘zaro tub.</em></summary>
+      <div class="sent-body">
+        <p>Tub sonlardan tanish dixotomiya: $p$ tub son yo $a$ ni bo‘ladi, yo $\text{EKUB}(p, a) = 1$. Sababi — $p$ ning trivial bo‘luvchilardan boshqa bo‘luvchisi yo‘q: $\text{EKUB}(p, a)$ $p$ ni bo‘ladi, demak, bu o‘zgarmas (unda ular o‘zaro tub) yoki $cp$ (unda $p \mid a$). «Yo … yo» bu yerda istisno qiluvchi: agar $p \mid a$ bo‘lsa, u holda $p$ — darajasi $\geqslant 1$ bo‘lgan umumiy bo‘luvchi va o‘zaro tublik yo‘q.</p>
+        <div class="env example" data-name="bo‘ladi yoki o‘zaro tub">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}$ ustida $p = x^2 + 1$: $a = x^3 + x = x(x^2 + 1)$ — bo‘linadi; $a = x + 1$ — o‘zaro tub, va $1 = \tfrac12(x^2 + 1) - \tfrac12(x - 1)(x + 1)$. $a = 0$ polinom $p$ ga bo‘linadi.</p>
+          <p><b>(b) Hayotdan.</b> Bo‘linmas detal yo buyum tarkibiga kiradi, yo u bilan hech qanday umumiyligi yo‘q — «qisman kirishi» mumkin emas.</p>
+          <p><b>(c) Dasturlashda.</b> $\mathbf{Z}_2[x]/(p)$ chekli maydondagi tekshiruv: nolmas $a \bmod p$ qoldiq doim $p$ bilan o‘zaro tub, shuning uchun uning teskarisi bor (kengaytirilgan Yevklid algoritmi) — AES baytning teskarisini shunday topadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: p keltiriladi">
+          <p>$p = x^2 - 1$, $a = x - 1$: $p \nmid a$, lekin $\text{EKUB}(p, a) = x - 1$ — o‘zaro tub emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiqning isboti"><span class="sp">Isbot.</span> Biz $\mathscr{F}$ — maydon deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki shartini eslatish (<a href="#s45">№&nbsp;45</a>): bundan keyin 2.3-natija va 13-bobning bosh ideallar halqalari haqidagi teoremalari ishlatiladi, ular esa faqat maydon ustida to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiqning isboti">2.3-natijaga ko‘ra $\mathscr{F}[x]$ bosh ideallar halqasidir.</summary>
+      <div class="sent-body">
+        <p>Umumiy nazariyaga o‘tish: 13-bobda bosh ideallar halqalari uchun isbotlangan hamma narsani endi $\mathscr{F}[x]$ ga qo‘llash mumkin. Keltirilmaydigan polinom — bu halqaning tub elementi (ta’riflar bir xil, <a href="#s50">№&nbsp;50</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiqning isboti">Demak, 13.3.9 ga ko‘ra, agar $p$ polinom $a$ ni bo‘lmasa, u holda $(p, a) = (1)$.</summary>
+      <div class="sent-body">
+        <p>13-bob 3-§ dagi 9-tasdiqqa havola (<a data-lesson="7.66"></a>): «$p$ — bosh ideallarning $\mathscr{K}$ halqasidagi tub element va $a \in K$ bo‘lsin. Agar $p$ element $a$ ni bo‘lmasa, u holda $(p, a) = (1)$». G‘oya: $(p, a) = (d)$, $d \mid p$, shuning uchun $d \sim 1$ yoki $d \sim p$; ikkinchisi mumkin emas, chunki unda $p \mid a$. $(1)$ ideal — butun halqa.</p>
+        <p>Misol: $\mathscr{Q}[x]$ da $(x^2 + 1, x + 1) = (1)$ — kombinatsiya bilan $1$ hosil bo‘ladi (<a href="#s55">№&nbsp;55</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiqning isboti">Shuning uchun $F$ dan olingan biror $\lambda_1$, $\lambda_2$ lar uchun $\lambda_1p + \lambda_2a = 1$.</summary>
+      <div class="sent-body">
+        <p>$1 \in (1) = (p, a)$, $(p, a)$ ideal esa $\lambda_1p + \lambda_2a$ kombinatsiyalardan iborat (<a data-lesson="7.64"></a>).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$F$ dan» deb bosilgan, «$F[x]$ dan» bo‘lishi kerak: $\lambda_1$, $\lambda_2$ koeffitsiyentlar — $\mathscr{F}[x]$ halqaning elementlari, ya’ni maydon elementlari emas, polinomlar (misolda $\lambda_2 = -\tfrac12(x - 1)$). Bosilgan holida tasdiq noto‘g‘ri: $\mathscr{Q}$ ustida keltirilmaydigan $p = x^2 + 1$ polinom va $a = x + 1$ uchun $\lambda_1, \lambda_2 \in \mathbf{Q}$ bo‘lgan $\lambda_1(x^2 + 1) + \lambda_2(x + 1) = 1$ tenglik mumkin emas: $x^2$ oldidagi koeffitsiyent $\lambda_1 = 0$ ni, $x$ oldidagisi $\lambda_2 = 0$ ni beradi va $0 = 1$ qoladi. Bu bitta noto‘g‘ri harf emas, balki boshqa to‘plam ($F$ — maydon), shuning uchun izoh «Bosma xato» emas, «Noaniqlik» deb nomlangan. Iqtibos — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.7-tasdiqning isboti">Demak, 13.4.4-teoremaga ko‘ra $p$ va $a$ ning eng katta umumiy bo‘luvchisi 1 ga teng, ya’ni $p$ va $a$ polinomlar — o‘zaro tub. $\square$</summary>
+      <div class="sent-body">
+        <p>13-bobning 4.4-teoremasi (<a data-lesson="7.67"></a>): bosh ideallar halqasi elementlarining $d$ umumiy bo‘luvchisi ularning EKUBi bo‘ladi shunda va faqat shunda, qachonki $d = \lambda_1a_1 + \ldots + \lambda_na_n$ bo‘lsa. Bu yerda $d = 1$ — hamma narsaning umumiy bo‘luvchisi — va u kombinatsiya bilan ifodalangan, demak, $1$ — bu $\text{EKUB}(p, a)$; o‘zaro tublikning ta’rifi ham shu. «1 ga teng» — assotsiatsiyalanganlik aniqligida: istalgan nolmas o‘zgarmas ham EKUBdir. $\square$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.8-tasdiq">2.8-TASDIQ. <em>$p$ — $\mathscr{F}[x]$ halqada keltirilmaydigan polinom va $a_1, \ldots, a_n \in F[x]$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki shart: keltirilmaydigan $p$ va (istalgan) polinomlarning chekli $a_1, \ldots, a_n$ to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.8-tasdiq"><em>Agar $p$ polinom $a_1$, $a_2 \ldots a_n$ ko‘paytmani bo‘lsa, u holda $p$ polinom $a_1, a_2, \ldots, a_n$ polinomlarning kamida bittasini bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Sonlar uchun «Yevklid lemmasi»ning analogi: ko‘paytmani bo‘ladigan tub son ko‘paytuvchilardan birini bo‘ladi. Keltirilmaydigan ko‘paytuvchilarga yoyilmani yagona qiladigan xossa ham shu.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a_1$, $a_2 \ldots a_n$ ko‘paytmani» — $a_1$ dan keyin ortiqcha vergul: ko‘paytma $a_1a_2 \ldots a_n$ (13.3.11-tasdiqdagi kabi). Iqtibos — bosilganidek.</p>
+        </div>
+        <div class="env example" data-name="keltirilmaydigan polinom ko‘paytmani bo‘ladi">
+          <p><b>(a) Sonlarda.</b> $p = x - 2$ polinom $(x^2 - 4)(x + 5)$ ni bo‘ladi va $x^2 - 4$ ko‘paytuvchini ham bo‘ladi. $\mathscr{R}$ ustida $p = x^2 + 1$ polinom $(x^3 + x)(x - 7)$ ni bo‘ladi va $x^3 + x$ ni ham bo‘ladi.</p>
+          <p><b>(b) Hayotdan.</b> Agar bo‘linmas detal bloklardan yig‘ilgan konstruksiyada topilsa, u to‘lig‘icha bitta blokning ichida bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘paytmaning ildizini izlash: $c$ — $a_1 \ldots a_n$ ning ildizi ⇔ $x - c$ ko‘paytmani bo‘ladi ⇔ $c$ — ko‘paytuvchilardan birining ildizi; shuning uchun ko‘paytmaning <code>numpy.roots</code> natijasi — ko‘paytuvchilar ildizlarining birlashmasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: p keltiriladi">
+          <p>$p = x^2 - 1$ polinom $(x - 1)(x + 1)$ ni bo‘ladi, lekin na $x - 1$ ni, na $x + 1$ ni bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.8-tasdiqning isboti">Bu tasdiq 2.3-natija va 13.3.11-tasdiqdan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>13-bobning 3.11-tasdig‘i (<a data-lesson="7.66"></a>) — istalgan bosh ideallar halqasining tub elementi uchun xuddi shu tasdiq; 2.3-natija $\mathscr{F}[x]$ ana shunday halqa ekanini aytadi. 2.7-tasdiqdan induksiya bilan bevosita ham chiqarish mumkin: agar $p \nmid a_1$ bo‘lsa, u holda $p$ va $a_1$ o‘zaro tub, va 13.4.7-teoremaga ko‘ra $p \mid a_1(a_2 \ldots a_n)$ dan $p \mid a_2 \ldots a_n$ kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.9-teorema">2.9-TEOREMA. <em>$\mathscr{R}[x]$ — haqiqiy sonlar $\mathscr{R}$ maydoni ustidagi polinomlar halqasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki shart: haqiqiy koeffitsiyentli polinomlar. Bu halqada $x^2 + 1$ keltirilmaydi (2-misol: haqiqiy ildizlari yo‘q).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="472" data-role="2.9-teorema"><em>$\mathscr{R}[x]/(x^2 + 1)$ faktor-halqa kompleks sonlar maydoniga izomorf.</em></summary>
+      <div class="sent-body">
+        <p>Kompleks sonlarning yana bir qurilishi — polinom «moduli bo‘yicha». $\mathscr{R}[x]/(x^2 + 1)$ faktor-halqa (<a data-lesson="7.64"></a>): elementlari — $x^2 + 1$ modul bo‘yicha taqqoslanadigan polinomlar sinflari; har bir sinfda aynan bitta $a + bx$ polinom bor ($x^2 + 1$ ga bo‘lishdagi qoldiq, 2.1-teorema). Qoldiqlarni $x^2$ ni $-1$ bilan almashtirib qo‘shamiz va ko‘paytiramiz — bu aynan $i^2 = -1$ qoidasi. $x$ sinfi $i$ vazifasini bajaradi.</p>
+        <div class="env example" data-name="kompleks sonlar — qoldiqlar sifatida">
+          <p><b>(a) Sonlarda.</b> $(1 + x)(2 + 3x) = 2 + 5x + 3x^2 \equiv 2 + 5x - 3 = -1 + 5x$, va $(1 + i)(2 + 3i) = -1 + 5i$ (<code>sympy</code> bilan tekshirilgan). $x^2 \equiv -1$: $x$ sinfi — «mavhum birlik».</p>
+          <p><b>(b) Hayotdan.</b> Soat kabi: siferblatda $13 \equiv 1$, chunki $12$ modul bo‘yicha hisoblaymiz; bu yerda $x^2 + 1$ «modul bo‘yicha» hisoblaymiz va $x^2$ sinfi $-1$ sinfiga aylanadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>complex</code> turi $(a, b)$ juftni saqlaydi va $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$ qoida bo‘yicha ko‘paytiradi — bu $a + bx$ va $c + dx$ qoldiqlarni $x^2 + 1$ modul bo‘yicha ko‘paytirishdir. AES dagi $\mathbf{F}_{2^8}$ va elliptik egri chiziqlardagi kriptografiyadagi $\mathbf{F}_{p^2}$ maydonlar ham shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}[x]/(x^2 - 1)$ — maydon emas: $x^2 - 1$ keltiriladi va $x - 1, x + 1 \not\equiv 0$ bo‘lgani holda $(x - 1)(x + 1) \equiv 0$ — nolning bo‘luvchilari (2.10-teorema bilan solishtiring).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.9-teoremaning isboti"><span class="sp">Isbot.</span> $\mathbf{C}$ — kompleks sonlar $\mathscr{C}$ maydonining asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: $\mathscr{C}$ — maydon (amallari bilan), $\mathbf{C}$ — kompleks sonlar to‘plami (<a data-lesson="7.24"></a>).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Asosiy» ma’nosidagi ruscha «osnovnoye» so‘zida birinchi «o» harfi to‘liq bosilmagan: ovalning o‘ng tomoni qo‘shni «o» larnikidan ingichka va o‘rtasida uzilgan, shuning uchun harf ruscha «s» ga o‘xshaydi. Ammo bu «s» literasi emas: bu shriftdagi «s» ning (so‘zning ikkinchi harfi) o‘ng yuqorisida tomchisimon yo‘g‘onlashuv bor, o‘ng tomoni esa butun o‘rtasi bo‘ylab ochiq; birinchi harfda yo‘g‘onlashuv yo‘q, uzilish — bor-yo‘g‘i bir necha piksel satri, o‘ng yoy esa «o» dagi kabi deyarli o‘rtasigacha pastga davom etadi. Iqtibosda — «asosiy».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.9-teoremaning isboti">$h$ — $\mathbf{R}[x]$ to‘plamning $\mathbf{C}$ ga shunday akslantirishi bo‘lsinki, $$\mathbf{R}[x] \text{ dan olingan istalgan } f \text{ uchun} \quad h(f) = f(i).$$</summary>
+      <div class="sent-body">
+        <p>$h$ — «$x = i$ o‘rniga qo‘yish»: $a_0 + a_1x + \ldots + a_nx^n$ polinomga $a_0 + a_1i + \ldots + a_ni^n$ kompleks son mos qo‘yiladi. Polinomning kattaroq halqa elementidagi qiymati 1-§ da aniqlangan (<a data-lesson="7.68"></a>), chunki $\mathscr{R}$ — $\mathscr{C}$ ning qism maydoni. Misol: $h(x^3 + 2x + 5) = -i + 2i + 5 = 5 + i$.</p>
+        <p>Bu yerda $h$ harfi — 2.1-teoremadagi bo‘luvchi polinom emas, akslantirish: har bir isbotda belgilashlar o‘ziniki.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.9-teoremaning isboti">Bevosita tekshirish $h$ akslantirish $\mathscr{R}[x]$ halqaning kompleks sonlar $\mathscr{C}$ maydoni ustiga yadrosi $(x^2 + 1)$ bo‘lgan epimorfizmi ekanini, ya’ni $\mathrm{Ker}\, h = (x^2 + 1)$ ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>«Bevosita tekshirish» — uch band.</p>
+        <ul>
+          <li><strong>Gomomorfizm:</strong> $(f + g)(i) = f(i) + g(i)$, $(fg)(i) = f(i)g(i)$, $h(1) = 1$ — o‘rniga qo‘yish amallarni saqlaydi, chunki $\mathbf{C}$ kommutativ (1-§).</li>
+          <li><strong>«Ustiga» (epimorfizm):</strong> istalgan $a + bi$ son $h(a + bx)$ ga teng.</li>
+          <li><strong>Yadro:</strong> $h(x^2 + 1) = i^2 + 1 = 0$, demak, $(x^2 + 1) \subset \mathrm{Ker}\, h$. Aksincha, $f(i) = 0$ bo‘lsin; bo‘lamiz: $f = (x^2 + 1)q + (a + bx)$ (2.1-teorema), u holda $0 = f(i) = a + bi$, bundan $a = b = 0$ va $f \in (x^2 + 1)$.</li>
+        </ul>
+        <p>$\mathrm{Ker}\, h$ — gomomorfizmning yadrosi, $0$ ga o‘tadigan elementlar to‘plami (<a data-lesson="7.64"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.9-teoremaning isboti">Demak, halqalarning epimorfizmlari haqidagi 13.1.6-teoremaga ko‘ra $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$ ni olamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>13-bobning 1.6-teoremasi (<a data-lesson="7.64"></a>): agar $f$ — $\mathscr{K}$ halqaning $\mathscr{K}'$ ustiga yadrosi $I$ bo‘lgan epimorfizmi bo‘lsa, u holda $\mathscr{K}/I \cong \mathscr{K}'$. Bu yerda $\mathscr{K} = \mathscr{R}[x]$, $\mathscr{K}' = \mathscr{C}$, $I = (x^2 + 1)$. Izomorfizm: $a + bx + (x^2 + 1) \mapsto a + bi$ sinfi. $\square$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.10-teorema">2.10-TEOREMA. <em>$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $p$ — $\mathscr{F}[x]$ da keltirilmaydigan polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki shart — 2.9-teoremaning umumlashmasi: $\mathscr{R}$ va $x^2 + 1$ o‘rniga — istalgan maydon va uning ustida keltirilmaydigan istalgan polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.10-teorema"><em>U holda $\mathscr{F}[x]/(p)$ faktor-halqa maydondir.</em></summary>
+      <div class="sent-body">
+        <p>Yangi maydonlar qurishning asosiy usuli. $\mathscr{F}[x]/(p)$ ning elementlari — $p$ ga bo‘lishdagi qoldiqlar, ya’ni darajasi $\deg p$ dan kichik polinomlar (va $0$); amallar — $p$ modul bo‘yicha.</p>
+        <div class="env example" data-name="keltirilmaydigan polinomlardan olingan maydonlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_2[x]/(x^2 + x + 1)$ — $0, 1, x, x + 1$ dan iborat $4$ ta elementli maydon; unda $x \cdot (x + 1) = x^2 + x \equiv 1$. $\mathscr{Q}[x]/(x^2 - 2)$ — $a, b \in \mathbf{Q}$ bo‘lgan $a + b\sqrt2$ sonlar maydoni ($x$ sinfi $\sqrt2$ vazifasini bajaradi). $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$ (2.9-teorema).</p>
+          <p><b>(b) Hayotdan.</b> Bo‘linmas qoida «moduli bo‘yicha» arifmetika yopiq va bo‘lishga imkon beradi — $7$ tub soni moduli bo‘yicha arifmetika kabi: har bir nolmas qoldiq teskarilanuvchi.</p>
+          <p><b>(c) Dasturlashda.</b> AES: $256$ ta elementli $\mathbf{Z}_2[x]/(x^8 + x^4 + x^3 + x + 1)$ maydon, bayt — darajasi $&lt; 8$ bo‘lgan polinom; AES ning S-bloki — shu maydonda teskari elementni olish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: p keltiriladi">
+          <p>$\mathbf{Z}_2[x]/(x^2 + 1)$ — maydon emas: $x^2 + 1 = (x + 1)^2$, va $x + 1 \not\equiv 0$ bo‘lsa ham, $(x + 1)(x + 1) \equiv 0$ (nolning bo‘luvchisi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.10-teoremaning isboti">Bu teoremaning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbot (u ayni vaqtda — 13-mashqning yechimi). $\mathscr{F}[x]/(p)$ — birlik elementli kommutativ halqa (<a data-lesson="7.64"></a>). Birlik nolga teng emas: $1 \notin (p)$, chunki $\deg p \geqslant 1$ va $p \nmid 1$. Nolmas $a + (p)$ sinfning, ya’ni $p \nmid a$ bo‘lgan holda, teskarisini topish qoldi. 2.7-tasdiqqa ko‘ra $p$ va $a$ o‘zaro tub, 13.4.4-teoremaga ko‘ra esa biror $\lambda_1, \lambda_2 \in F[x]$ uchun $\lambda_1p + \lambda_2a = 1$. Unda $\lambda_2a \equiv 1 \pmod p$: $\lambda_2 + (p)$ sinf $a + (p)$ ga teskari. $\square$</p>
+        <p>Misol: $\mathscr{Q}[x]/(x^2 + 1)$ da $x + 1$ sinfga teskarisi — $1 = \tfrac12(x^2 + 1) - \tfrac12(x - 1)(x + 1)$ tenglikdan: bu $-\tfrac12(x - 1) = \tfrac{1 - x}{2}$, xuddi $\frac{1}{1 + i} = \frac{1 - i}{2}$ kabi.</p>
+        <p>Aksinchasi ham to‘g‘ri: agar $\mathscr{F}[x]/(p)$ — maydon bo‘lsa ($\deg p \geqslant 1$ bo‘lganda), u holda $p$ keltirilmaydi — aks holda $p = gh$, yuqoridagi kontrmisollardagi kabi, nolning bo‘luvchilarini beradi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="factorization">
+  <h2>Polinomni normalangan keltirilmaydigan ko‘paytuvchilar ko‘paytmasiga yoyish</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomni normalangan keltirilmaydigan ko‘paytuvchilar ko‘paytmasiga yoyish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473">$\mathscr{F}$ — maydon, $\mathscr{F}[x]$ esa — $\mathscr{F}$ ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Oxirgi kichik paragrafning dastlabki sharti. Maqsad — keltirilmaydigan ko‘paytuvchilarga yoyilmani faqat «assotsiatsiyalanganlik aniqligida» emas (2.4-natija), balki aynan so‘zma-so‘z yagona qilish; buning uchun assotsiatsiyalangan polinomlarning har bir sinfidan bitta vakil — normalangani tanlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teorema">2.11-TEOREMA. <em>$F[x]$ dan olingan musbat darajali istalgan polinomni $\mathscr{F}$ maydon elementining va $\mathscr{F}[x]$ halqada keltirilmaydigan normalangan polinomlarning ko‘paytmasi ko‘rinishida yagona usulda ifodalash mumkin.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Musbat darajali»</strong> — nol va o‘zgarmaslar yoyilmaydi (o‘zgarmas — ko‘paytuvchilarsiz «maydon elementi»ning o‘zi).</li>
+          <li><strong>«Maydon elementining»</strong> — bitta o‘zgarmas $u$ ko‘paytuvchi; u polinomning bosh koeffitsiyentiga teng.</li>
+          <li><strong>«Keltirilmaydigan normalangan»</strong> — har bir keltirilmaydigan ko‘paytuvchining bosh koeffitsiyenti $1$. Assotsiatsiyalangan polinomlarning har bir $\{cp : c \neq 0\}$ sinfida normalangani aynan bitta, shuning uchun ko‘paytuvchilarni o‘zgarmaslar bilan «qayta bo‘yash»larning hammasi $u$ ga yig‘ilgan.</li>
+          <li><strong>«Yagona usulda»</strong> — ko‘paytuvchilar tartibi aniqligida: $u$ va normalangan keltirilmaydigan polinomlar to‘plami (takrorlari bilan) bir qiymatli aniqlangan.</li>
+        </ul>
+        <div class="env example" data-name="normalangan ko‘paytuvchilarga yoyilma">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}$ ustida: $2x^3 - 2 = 2(x - 1)(x^2 + x + 1)$; $\mathscr{C}$ ustida: $2(x - 1)\bigl(x + \tfrac12 - \tfrac{\sqrt3}{2}i\bigr)\bigl(x + \tfrac12 + \tfrac{\sqrt3}{2}i\bigr)$. $(3x - 3)(x + 1)$ emas, $3x^2 - 3 = 3(x - 1)(x + 1)$ — birinchi yozuvda ko‘paytuvchi normalanmagan.</p>
+          <p><b>(b) Hayotdan.</b> Tovar narxini «kurs × bazaviy valyutadagi summa» deb yozish mumkin: $u$ o‘zgarmas — «masshtab», normalangan ko‘paytuvchilar esa — masshtabga bog‘liq bo‘lmagan «sof shakl».</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(2*x**3 - 2)</code> buyrug‘i <code>(2, [(x - 1, 1), (x**2 + x + 1, 1)])</code> ni qaytaradi — bu 2.11-teoremadagi «maydon elementi, normalangan keltirilmaydigan polinomlar ro‘yxati» juftining aynan o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Normalashsiz yagonalik yo‘q: $x^2 - 1 = (x - 1)(x + 1) = (2x - 2) \cdot \tfrac12(x + 1)$. Maydon bo‘lmagan halqa ustida normalab bo‘lmaydi: $\mathfrak{Z}[x]$ da $2x + 2$ polinom $2 \cdot (x + 1)$ kabi «keltiriladi» va $2$ u yerda teskarilanmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti"><span class="sp">Isbot.</span> $a$ — $F[x]$ dan olingan musbat darajali polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Mavjudlik» qismining boshi. $a$ nolmas va teskarilanmaydi (<a href="#s47">№&nbsp;47</a>) — unga faktoriallikni qo‘llash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">$\mathscr{F}[x]$ halqa faktorial bo‘lgani uchun $a$ polinomni $\mathscr{F}[x]$ halqada keltirilmaydigan $q_1, \ldots, q_s$ polinomlarning $a = q_1 \ldots q_s$ ko‘paytmasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>2.4-natija: faktorial halqaning nolmas teskarilanmaydigan elementi — tub elementlar ko‘paytmasi. $s \geqslant 1$, $q_k$ ko‘paytuvchilar — keltirilmaydigan, hozircha normalanmagan. Misol: $a = 2x^3 - 2 = (2x - 2)(x^2 + x + 1)$, $q_1 = 2x - 2$, $q_2 = x^2 + x + 1$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda $a = q_1 \ldots q_s$ formula satr boshida takrorlangan $=$ belgisi bilan keyingi satrga ko‘chirilgan; iqtibosda bu belgi bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Belgilashlar">
+          <p>Bu yerda $q_k$ — 2.1-teoremadagi bo‘linmalar emas, keltirilmaydigan ko‘paytuvchilar; har bir isbotda harflar o‘ziniki.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">$u_k$ — $q_k$ polinomning bosh koeffitsiyenti bo‘lsin, $u_k \in F$.</summary>
+      <div class="sent-body">
+        <p>$u_k \neq 0$ (nolmas polinomning bosh koeffitsiyenti nolmas) va shuning uchun maydonda teskarilanuvchi. Misolda $u_1 = 2$, $u_2 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">U holda $q_k = u_kp_k$, bunda $p_k$ — $\mathscr{F}[x]$ da keltirilmaydigan normalangan polinom.</summary>
+      <div class="sent-body">
+        <p>$p_k = u_k^{-1}q_k$ — uning bosh koeffitsiyenti $u_k^{-1}u_k = 1$. $p_k$ polinom $q_k$ bilan assotsiatsiyalangan (teskarilanuvchi ko‘paytuvchi bilan farq qiladi), keltirilmaydigan bilan assotsiatsiyalangan polinom esa keltirilmaydi: ularning bo‘luvchilari ayni bir xil. Misolda $p_1 = x - 1$, $p_2 = x^2 + x + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">Demak, $$\text{(1)}\quad a = up_1 \ldots p_s, \quad \text{bunda } u = u_1 \ldots u_s \in F.$$</summary>
+      <div class="sent-body">
+        <p>$q_k = u_kp_k$ larni ko‘paytiramiz va o‘zgarmaslarni oldinga yig‘amiz (halqa kommutativ). Mavjudlik isbotlandi. Misolda: $a = 2(x - 1)(x^2 + x + 1)$, $u = 2 \cdot 1 = 2$. E’tibor bering: $u$ — $a$ ning bosh koeffitsiyenti, chunki normalangan ko‘paytuvchilarning bosh koeffitsiyentlari $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">Yoyilmaning yagonaligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism. Faktoriallikdagi yagonalik ko‘paytuvchilarning faqat assotsiatsiyalanganlik aniqligida ustma-ust tushishini beradi; normalash uni aynan tenglikka aylantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">$$\text{(2)}\quad a = vp_1^* \ldots p_s^*, \quad v \in F,$$ — ixtiyoriy yoyilma bo‘lsin, unda $p_1^*, \ldots, p_s^*$ — $\mathscr{F}[x]$ halqada keltirilmaydigan normalangan polinomlar.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu ko‘rinishdagi ikkinchi yoyilma. Yulduzcha — shunchaki «boshqa» yoyilmaning belgisi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Ikkinchi yoyilmadagi ko‘paytuvchilar soni oldindan ma’lum emas, uni boshqa harf bilan belgilash kerak edi, masalan, $a = vp_1^* \ldots p_t^*$; $t = s$ ekani — faktoriallik tasdig‘ining bir qismi (yoyilmaning yagonaligi ko‘paytuvchilar sonining tengligini ham o‘z ichiga oladi). Kitob xulosani oldindan ko‘zlab, darhol $s$ deb yozadi. Iqtibos — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">$\mathscr{F}[x]$ halqa faktorial bo‘lgani uchun: 1) $u = v$, chunki $u$, $v$ — ayni bir $a$ polinomning bosh koeffitsiyentlari; 2) mos nomerlashda $p_i$ va $p_i^*$ polinomlar assotsiatsiyalangan.</summary>
+      <div class="sent-body">
+        <p>Asoslari turlicha bo‘lgan ikki xulosa.</p>
+        <ul>
+          <li>1) $u = v$ — faktoriallikdan emas, bevosita bosh koeffitsiyentlardan: ko‘paytmaning bosh koeffitsiyenti bosh koeffitsiyentlar ko‘paytmasiga teng, normalanganlarda ular $1$, shuning uchun $a$ ning bosh koeffitsiyenti $u$ ga ham, $v$ ga ham teng.</li>
+          <li>2) Faktoriallikdan (tartib va assotsiatsiyalanganlik aniqligidagi yagonalik): $up_1 \ldots p_s$ va $vp_1^* \ldots p_s^*$ — tub elementlarga ikki yoyilma ($u$, $v$ o‘zgarmaslar teskarilanuvchi va istalgan ko‘paytuvchiga «yopishtiriladi»), shuning uchun qayta nomerlangandan so‘ng $p_i \sim p_i^*$.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="473" data-role="2.11-teoremaning isboti">$p_i$, $p_i^*$ — normalangan polinomlar bo‘lgani uchun ularning assotsiatsiyalanganligidan $i = 1, \ldots, s$ uchun $p_i = p_i^*$ ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>$c \in F$, $c \neq 0$ bo‘lgan $p_i^* = cp_i$ ($\mathscr{F}[x]$ da assotsiatsiyalanganlar nolmas o‘zgarmas bilan farq qiladi); bosh koeffitsiyentlarni solishtirib, $1 = c \cdot 1$ ni, ya’ni $c = 1$ ni olamiz. Shunday qilib, yoyilma ko‘paytuvchilar tartibi aniqligida yagona. $\square$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474">$a \in F[x]$ va $$\text{(1)}\quad a = up_1 \ldots p_s, \quad \text{bunda } u \in F,$$ — $a$ polinomning $\mathscr{F}[x]$ da keltirilmaydigan normalangan ko‘paytuvchilar ko‘paytmasiga yoyilmasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rif oldidagi dastlabki shart: 2.11-teoremadagi yoyilmani olamiz (shuning uchun $\deg a \geqslant 1$ nazarda tutiladi). $p_1, \ldots, p_s$ orasida bir xillari bo‘lishi mumkin — masalan, $x^2(x - 1)^2$: $p_1 = p_2 = x$, $p_3 = p_4 = x - 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474">$p_1, \ldots, p_k$ — $a$ polinomning barcha har xil normalangan keltirilmaydigan ko‘paytuvchilari va $\alpha_1, \ldots, \alpha_k$ — ularning (1) yoyilmada uchrash karraliklari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bir xil ko‘paytuvchilarni darajalarga yig‘amiz. $\alpha_j$ <span class="term">karralik</span> (multiplicity) — (1) da $p_j$ necha marta uchrashi; $\alpha_1 + \ldots + \alpha_k = s$. $p_1, \ldots, p_k$ harflari qayta ishlatilgan — endi bular <em>har xil</em> ko‘paytuvchilar. $x^2(x - 1)^2$ misolida: $p_1 = x$, $p_2 = x - 1$, $\alpha_1 = \alpha_2 = 2$.</p>
+        <p>Keltirilmaydigan $x - c$ ko‘paytuvchining karraligi — bu $c$ ildizning karraligi; u haqda — shu bobning 4-§ ida (<a data-lesson="7.71"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474">U holda quyidagi yoyilma o‘rinli: $$\text{(I)}\quad a = up_1^{\alpha_1} \ldots p_k^{\alpha_k} \quad (u \in F).$$</summary>
+      <div class="sent-body">
+        <p>Darajalari yig‘ilgan (1) yozuvi — sonning kanonik yoyilmasi $360 = 2^3 \cdot 3^2 \cdot 5$ kabi (<a data-lesson="7.53"></a>). Misol: $2x^4 - 4x^3 + 2x^2 = 2 \cdot x^2 \cdot (x - 1)^2$ (<code>sympy.factor_list</code> bilan tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="Ta’rif (polinomning kanonik yoyilmasi)">TA’RIF. (I) yoyilma $\mathscr{F}$ ustida keltirilmaydigan (normalangan) ko‘paytuvchilarga <em>$\mathscr{F}[x]$ dan olingan $a$ polinomning kanonik yoyilmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Kanonik»</strong> (canonical factorization) — bir qiymatli aniqlangan: 2.11-teoremaga ko‘ra $u$, $p_j$ ko‘paytuvchilar va $\alpha_j$ karraliklar yagona (ko‘paytuvchilar tartibi aniqligida).</li>
+          <li><strong>«$\mathscr{F}$ ustida keltirilmaydigan»</strong> — kanonik yoyilma maydonga bog‘liq.</li>
+          <li><strong>«(normalangan)»</strong> — $p_j$ ko‘paytuvchilarning bosh koeffitsiyenti $1$ ekanini, barcha o‘zgarmaslar esa $u$ ga yig‘ilganini eslatadi.</li>
+        </ul>
+        <div class="env example" data-name="kanonik yoyilmalar">
+          <p><b>(a) Sonlarda.</b> $x^4 - 1$: $\mathscr{Q}$ va $\mathscr{R}$ ustida — $1 \cdot (x - 1)(x + 1)(x^2 + 1)$, $\mathscr{C}$ ustida — $(x - 1)(x + 1)(x - i)(x + i)$. $3x^3 - 6x^2 + 3x = 3x(x - 1)^2$. $\mathbf{Z}_5$ ustida: $x^4 - 2x + 3 = (x - 2)^2(x^2 - x + 2)$ (<code>factor_list(..., modulus=5)</code> bilan tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Polinomning «pasporti»: kanonik yoyilmalarni bilsak, EKUB va EKUKni (minimal va maksimal ko‘rsatkichlar), bo‘luvchilar sonini (12-mashq), ildizlarni va ularning karraliklarini darhol ko‘ramiz.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(3*x**3 - 6*x**2 + 3*x)</code> → <code>(3, [(x, 1), (x - 1, 2)])</code>: $u$ o‘zgarmas va $(p_j, \alpha_j)$ juftlar — ma’lumotlar ko‘rinishidagi kanonik yoyilma.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(3x - 3)(x - 1)x$ — keltirilmaydigan ko‘paytuvchilarga yoyilma, lekin kanonik emas: $3x - 3$ ko‘paytuvchi normalanmagan va bir xil ko‘paytuvchilar yig‘ilmagan. Kanonigi: $3x(x - 1)^2$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="1-mashq"><strong>1.</strong> $\lambda$ ning qanday qiymatida $x^3 - 2\lambda x + \lambda^3$ va $x^3 + \lambda^2 - 2$ polinomlar kompleks sonlar maydonida umumiy ildizga ega bo‘lishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $f = x^3 - 2\lambda x + \lambda^3$, $g = x^3 + \lambda^2 - 2$ va $x_0$ — umumiy ildiz bo‘lsin. U holda $x_0$ — $f - g = -2\lambda x + \lambda^3 - \lambda^2 + 2$ ayirmaning ham ildizi (Yevklid algoritmining birinchi qadami: $f = g \cdot 1 + (f - g)$).</p>
+        <ul>
+          <li>$\lambda = 0$ bo‘lganda ayirma $2$ ga teng va ildizlari yo‘q — umumiy ildiz yo‘q.</li>
+          <li>$\lambda \neq 0$ bo‘lganda ayirmaning yagona ildizi — $x_0 = \dfrac{\lambda^3 - \lambda^2 + 2}{2\lambda}$. U umumiy ildiz bo‘ladi shunda va faqat shunda, qachonki $g(x_0) = 0$, ya’ni $x_0^3 = 2 - \lambda^2$ yoki $(\lambda^3 - \lambda^2 + 2)^3 = 8\lambda^3(2 - \lambda^2)$ bo‘lsa.</li>
+        </ul>
+        <p>Qavslarni ochib, to‘qqizinchi darajali tenglamani olamiz (bu $f$ va $g$ ning $x$ bo‘yicha rezultanti, 15-bob):</p>
+        <div class="eq nonum plain">$$\lambda^9 - 3\lambda^8 + 3\lambda^7 + 5\lambda^6 - 4\lambda^5 + 6\lambda^4 - 4\lambda^3 - 12\lambda^2 + 8 = (\lambda - 1)\,P(\lambda) = 0,$$</div>
+        <p>bunda $P(\lambda) = \lambda^8 - 2\lambda^7 + \lambda^6 + 6\lambda^5 + 2\lambda^4 + 8\lambda^3 + 4\lambda^2 - 8\lambda - 8$.</p>
+        <p><strong>Javob.</strong> To‘qqizta qiymat: $\lambda = 1$ va $P$ polinomning sakkizta ildizi (ikkitasi haqiqiy, $\lambda \approx -1{,}2884$ va $\lambda \approx 0{,}9274$, oltitasi mavhum). Yagona ratsional (va «yaxshi») qiymat — $\lambda = 1$: unda $f = x^3 - 2x + 1 = (x - 1)(x^2 + x - 1)$, $g = x^3 - 1 = (x - 1)(x^2 + x + 1)$, umumiy ildiz $x = 1$, $\text{EKUB}(f, g) = x - 1$ esa.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob «qanday qiymatida» deb birlikda so‘raydi; javoblar bir nechta bo‘lganda ham shunday so‘rashadi, shartda yolg‘on tasdiq yo‘q. Ammo qiymat bitta emas: kompleks sonlar maydonida to‘qqizta qiymat bor: $\lambda = 1$ va $\mathscr{Q}$ ustida keltirilmaydigan $P$ polinomning sakkizta ildizi (ratsional ildizlari yo‘q: $\pm1, \pm2, \pm4, \pm8$ to‘g‘ri kelmaydi). Ulardan ikkitasi haqiqiy: $\lambda \approx -1{,}2884$ (umumiy ildiz $x_0 \approx 0{,}6980$) va $\lambda \approx 0{,}9274$ ($x_0 \approx 1{,}0446$), qolgan oltitasi — mavhum. Har biri uchun $x_0$ ni $f$ va $g$ ga qo‘yish nol beradi (<code>sympy.resultant</code>, <code>factor</code>, <code>nroots</code> bilan tekshirilgan). Ehtimol, kutilgan javob — $\lambda = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="2-mashq"><strong>2.</strong> $x^3 - 1$ va $x^4 + x^3 + 2x^2 + x + 1$ polinomlarning eng katta umumiy bo‘luvchisini va uning shu polinomlar orqali chiziqli ifodasini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $a = x^4 + x^3 + 2x^2 + x + 1$, $b = x^3 - 1$ bo‘lsin. Yevklid algoritmi:</p>
+        <div class="eq nonum plain">$$\begin{aligned} a &amp;= b \cdot (x + 1) + (2x^2 + 2x + 2), \\ b &amp;= (2x^2 + 2x + 2) \cdot \tfrac12(x - 1) + 0. \end{aligned}$$</div>
+        <p>Oxirgi nolmas qoldiq — $2x^2 + 2x + 2$, normalangan EKUB — $x^2 + x + 1$.</p>
+        <p>Chiziqli ifoda — birinchi tenglikdan: $2x^2 + 2x + 2 = a - (x + 1)b$, $2$ ga bo‘lamiz:</p>
+        <div class="eq nonum plain">$$x^2 + x + 1 = -\frac{x + 1}{2}\,(x^3 - 1) + \frac12\,(x^4 + x^3 + 2x^2 + x + 1).$$</div>
+        <p>Tekshirish: $-\tfrac12(x^4 + x^3 - x - 1) + \tfrac12(x^4 + x^3 + 2x^2 + x + 1) = \tfrac12(2x^2 + 2x + 2)$ (va <code>sympy.gcdex</code>). EKUBning ildizlari — $\omega = -\tfrac12 \pm \tfrac{\sqrt3}{2}i$, $1$ ning mavhum kub ildizlari, ikkala polinomning umumiy ildizlari. Ifoda yagona emas: agar $d = \lambda_1a + \lambda_2b$ bo‘lsa, istalgan $t \in F[x]$ da $d = (\lambda_1 + t\,b/d)\,a + (\lambda_2 - t\,a/d)\,b$ ham o‘rinli (7-mashq). Bu juftni 2-rasm ko‘rsatadi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda ikkinchi polinom $x^4$ dan keyin satr boshida takrorlangan $+$ belgisi bilan keyingi satrga ko‘chirilgan; iqtibosda bu belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="3-mashq"><strong>3.</strong> $x^4 - 4x^3 + 1$ va $x^3 - 3x^2 + 1$ polinomlarning eng katta umumiy bo‘luvchisini va eng kichik umumiy karralisini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathscr{Q}[x]$ da Yevklid algoritmi ($a = x^4 - 4x^3 + 1$, $b = x^3 - 3x^2 + 1$):</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$\begin{aligned} x^4 - 4x^3 + 1 &amp;= (x^3 - 3x^2 + 1)(x - 1) + (-3x^2 - x + 2), \\ x^3 - 3x^2 + 1 &amp;= (-3x^2 - x + 2)\Bigl(-\tfrac13x + \tfrac{10}{9}\Bigr) + \Bigl(\tfrac{16}{9}x - \tfrac{11}{9}\Bigr), \\ -3x^2 - x + 2 &amp;= \Bigl(\tfrac{16}{9}x - \tfrac{11}{9}\Bigr)\Bigl(-\tfrac{27}{16}x - \tfrac{441}{256}\Bigr) - \tfrac{27}{256}, \\ \tfrac{16}{9}x - \tfrac{11}{9} &amp;= -\tfrac{27}{256} \cdot \Bigl(-\tfrac{4096}{243}x + \tfrac{2816}{243}\Bigr) + 0. \end{aligned}$$</div></div>
+        <p>Oxirgi nolmas qoldiq — $-\tfrac{27}{256}$ o‘zgarmas, shuning uchun $\text{EKUB} \sim 1$: polinomlar o‘zaro tub. Chiziqli ifoda: $1 = \bigl(-\tfrac{16}{3}x^2 + \tfrac{37}{3}x + \tfrac{26}{3}\bigr)a + \bigl(\tfrac{16}{3}x^3 - \tfrac{53}{3}x^2 - \tfrac{37}{3}x - \tfrac{23}{3}\bigr)b$.</p>
+        <p>O‘zaro tub polinomlarning EKUKi — ularning ko‘paytmasi (13.4.13-, 13.4.14-tasdiqlar):</p>
+        <div class="eq nonum plain">$$\text{EKUK} = (x^4 - 4x^3 + 1)(x^3 - 3x^2 + 1) = x^7 - 7x^6 + 12x^5 + x^4 - 3x^3 - 3x^2 + 1.$$</div>
+        <p>Barcha sonlar <code>sympy.div</code>, <code>gcdex</code>, <code>lcm</code> bilan tekshirilgan. Zanjirni 2-rasm ko‘rsatadi (ikkinchi juft).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="4-mashq"><strong>4.</strong> $x^{33} - 1$ va $x^{18} - 1$ polinomlarning eng kichik umumiy karralisini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Avval EKUB. «Bloklar» bilan bo‘lish qulay: $x^{33} - 1 = (x^{18} - 1)x^{15} + (x^{15} - 1)$, $x^{18} - 1 = (x^{15} - 1)x^3 + (x^3 - 1)$, $x^{15} - 1 = (x^3 - 1)(x^{12} + x^9 + x^6 + x^3 + 1) + 0$. Ko‘rsatkichlar $33$ va $18$ uchun Yevklid algoritmini takrorlaydi: $33 \to 18 \to 15 \to 3$, va $\text{EKUB}(x^{33} - 1, x^{18} - 1) = x^3 - 1 = x^{\text{EKUB}(33, 18)} - 1$.</p>
+        <p>13.4.14-tasdiqqa ko‘ra $\text{EKUK} \sim \dfrac{(x^{33} - 1)(x^{18} - 1)}{x^3 - 1}$, bunda $\dfrac{x^{18} - 1}{x^3 - 1} = x^{15} + x^{12} + x^9 + x^6 + x^3 + 1$. Normalangan javob:</p>
+        <div class="eq nonum plain">$$\text{EKUK}(x^{33} - 1, x^{18} - 1) = (x^{33} - 1)(x^{15} + x^{12} + x^9 + x^6 + x^3 + 1),$$</div>
+        <p>darajasi $48$. <code>sympy.lcm</code> bilan tekshirilgan; $\mathscr{Q}$ ustidagi kanonik yoyilmaga $x - 1$, $x + 1$, $x^2 \pm x + 1$, $x^6 \pm x^3 + 1$ hamda darajalari $10$ va $20$ bo‘lgan ikki ko‘paytuvchi kiradi ($d \mid 18$ yoki $d \mid 33$ uchun $\Phi_d$ doiraviy polinomlar).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="5-mashq"><strong>5.</strong> $\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $a$, $b$, $c$ — $F[x]$ dan olingan polinomlar bo‘lsin. $F[x]$ da shu polinomlarning hammasini o‘z ichiga olgan eng kichik idealni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $a$, $b$, $c$ ni o‘z ichiga olgan eng kichik ideal — ulardan hosil qilingan $(a, b, c) = \{\lambda_1a + \lambda_2b + \lambda_3c\}$ ideal (<a data-lesson="7.64"></a>): u ularni o‘z ichiga oladi ($a = 1 \cdot a + 0 \cdot b + 0 \cdot c$) va $a$, $b$, $c$ ni o‘z ichiga olgan istalgan idealning ichida yotadi (ideal qo‘shishga va halqa elementlariga ko‘paytirishga nisbatan yopiq).</p>
+        <p>$\mathscr{F}[x]$ — bosh ideallar halqasi (2.3-natija) bo‘lgani uchun $(a, b, c) = (d)$, bunda $d = \text{EKUB}(a, b, c)$ (13.4.3-tasdiq). <strong>Javob:</strong> $(d)$ — normalangan EKUBning barcha karralilari to‘plami; agar $a = b = c = 0$ bo‘lsa, bu nol ideal. Misol: $a = x^2 - 1$, $b = x^2 - 3x + 2$, $c = x^3 - x$: $d = x - 1$, javob $(x - 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="6-mashq"><strong>6.</strong> $\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi bo‘lsin. $F[x]$ dan olingan, berilgan ikki $f$ va $g$ polinomning barcha umumiy karralilari to‘plami $\mathscr{F}[x]$ halqaning ideali ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $M = \{m : f \mid m \text{ va } g \mid m\} = (f) \cap (g)$ bo‘lsin. Ideal ta’rifini tekshiramiz (<a data-lesson="7.64"></a>):</p>
+        <ul>
+          <li>$M \neq \varnothing$: $0 \in M$ (va $fg \in M$).</li>
+          <li>Ayirishga nisbatan yopiqlik: agar $m_1 = fs_1 = gt_1$ va $m_2 = fs_2 = gt_2$ bo‘lsa, u holda $m_1 - m_2 = f(s_1 - s_2) = g(t_1 - t_2) \in M$.</li>
+          <li>Ko‘paytirishga nisbatan turg‘unlik: istalgan $k \in F[x]$ uchun $km_1 = f(ks_1) = g(kt_1) \in M$.</li>
+        </ul>
+        <p>Demak, $M$ — ideal (bu ikki idealning $(f) \cap (g)$ kesishmasi hamdir). Bundan tashqari, 13.4.10-tasdiqqa ko‘ra $M = (m)$, bunda $m = \text{EKUK}(f, g)$: umumiy karralilar — aynan EKUKning karralilari. Misol: $f = x^2 - 1$, $g = x^2 - 3x + 2$: $M = \bigl((x - 1)(x + 1)(x - 2)\bigr)$. Bu yerda maydon kerak emas — istalgan kommutativ halqa uchun $M$ idealdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="7-mashq"><strong>7.</strong> $x_0$ va $y_0$ — $F[x]$ dan olingan, $a, b, c \in F[x]$ bo‘lgan $ax_0 + by_0 = c$ tenglikni qanoatlantiruvchi polinomlar bo‘lsin. $F[x]$ da $ax + by = c$ tenglamaning barcha yechimlari to‘plamini toping.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Noma’lum polinomlar $x$ va $y$ bilan belgilangan, holbuki $x$ — $F[x]$ halqaning o‘zgaruvchisi. Chalkashmaslik uchun quyida noma’lumlar — $X$, $Y$: xususiy yechimi $X = x_0$, $Y = y_0$ bo‘lgan $aX + bY = c$ tenglama. Iqtibos — bosilganidek.</p>
+        </div>
+        <p><strong>Yechim.</strong> Agar $a = b = 0$ bo‘lsa, u holda $c = 0$ va istalgan juft yechim bo‘ladi. $a$, $b$ ning ikkalasi birdan nol bo‘lmasin, $d = \text{EKUB}(a, b) \neq 0$, $a = da'$, $b = db'$ bo‘lsin; $a'$ va $b'$ o‘zaro tub (13.4.6-tasdiq).</p>
+        <p><strong>Javob:</strong> $X = x_0 + b't$, $Y = y_0 - a't$, bunda $t$ — $F[x]$ dan olingan istalgan polinom.</p>
+        <p>Bular yechimlardir: $a(x_0 + b't) + b(y_0 - a't) = c + da'b't - db'a't = c$. Boshqalari yo‘q: agar $aX + bY = c$ bo‘lsa, u holda $a(X - x_0) = -b(Y - y_0)$; $d \neq 0$ ga qisqartirib (butunlik sohasi), $a'(X - x_0) = -b'(Y - y_0)$ ni olamiz. Agar $b' \neq 0$ bo‘lsa: $b' \mid a'(X - x_0)$ va $b'$ polinom $a'$ bilan o‘zaro tub, demak, $b' \mid X - x_0$ (13.4.7-teorema), $X - x_0 = b't$; o‘rniga qo‘yib va $b'$ ga qisqartirib, $Y - y_0 = -a't$ ni olamiz. Agar $b' = 0$ (ya’ni $b = 0$) bo‘lsa, u holda $a' \sim 1$, $X = x_0$, $Y$ esa istalgan — formula ham xuddi shuni beradi, chunki $a'$ teskarilanuvchi.</p>
+        <p>Misol: $a = x$, $b = x + 1$, $c = 1$, xususiy yechim $x_0 = -1$, $y_0 = 1$: $x \cdot (-1) + (x + 1) \cdot 1 = 1$. Barcha yechimlar: $X = -1 + (x + 1)t$, $Y = 1 - xt$. Tuzilishi chiziqli tenglamanikidek: xususiy yechim va bir jinsli $aX + bY = 0$ tenglamaning barcha yechimlari yig‘indisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="8-mashq"><strong>8.</strong> Agar $h$ polinom $f$ va $g$ polinomlar bilan o‘zaro tub bo‘lsa, u holda $h$ ning $f \cdot g$ bilan o‘zaro tub ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 13.4.4-teoremaga ko‘ra (bosh ideallar halqasi — 2.3-natija) $\lambda_1h + \lambda_2f = 1$ va $\mu_1h + \mu_2g = 1$. Ko‘paytiramiz:</p>
+        <div class="eq nonum plain">$$1 = (\lambda_1h + \lambda_2f)(\mu_1h + \mu_2g) = h\,(\lambda_1\mu_1h + \lambda_1\mu_2g + \lambda_2\mu_1f) + (\lambda_2\mu_2)\,fg.$$</div>
+        <p>$1$ — $h$ va $fg$ ning ularning chiziqli kombinatsiyasi bilan ifodalangan umumiy bo‘luvchisi, demak, 13.4.4-teoremaga ko‘ra $1$ — bu $\text{EKUB}(h, fg)$. Boshqa isbot: agar keltirilmaydigan $p$ polinom $h$ va $fg$ ni bo‘lsa, u holda 2.8-tasdiqqa ko‘ra $p \mid f$ yoki $p \mid g$ — o‘zaro tublikka zidlik; musbat darajali umumiy bo‘luvchining esa keltirilmaydigan ko‘paytuvchisi bo‘lardi. Misol: $h = x$, $f = x + 1$, $g = x - 1$: $\text{EKUB}(x, x^2 - 1) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="9-mashq"><strong>9.</strong> $x^4 - 2x + 3$ polinomning $\mathscr{Q}$ maydon ustida keltirilmasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $4$-darajali polinom, agar uning $1$- yoki $2$-darajali ko‘paytuvchisi bo‘lsa, keltiriladi.</p>
+        <p><em>Birinchi darajali ko‘paytuvchilari yo‘q</em> — ratsional ildizlari yo‘q. Agar $\frac{p}{q}$ — qisqarmas ko‘rinishdagi ildiz bo‘lsa, u holda $p^4 - 2pq^3 + 3q^4 = 0$, bundan $q \mid p^4$, ya’ni $q = \pm1$, va $p \mid 3$. Nomzodlar $\pm1$, $\pm3$: qiymatlar $2$, $6$, $78$, $90$ — nol emas.</p>
+        <p><em>Ikki kvadrat ko‘paytuvchiga yoyilmasi yo‘q.</em> Ularni normalangan deb hisoblash mumkin: $x^4 - 2x + 3 = (x^2 + \alpha x + \beta)(x^2 + \gamma x + \delta)$, $\alpha, \beta, \gamma, \delta \in \mathbf{Q}$. Koeffitsiyentlarni solishtiramiz: $\gamma = -\alpha$, $\beta + \delta = \alpha^2$, $\alpha(\delta - \beta) = -2$, $\beta\delta = 3$. Demak, $\alpha \neq 0$, $\delta - \beta = -\frac{2}{\alpha}$, va $(\beta + \delta)^2 - (\delta - \beta)^2 = 4\beta\delta$ tenglik $\alpha^4 - \frac{4}{\alpha^2} = 12$ ni beradi, ya’ni $t = \alpha^2$ — $t^3 - 12t - 4 = 0$ tenglamaning ratsional ildizi. Xuddi shu mulohazaga ko‘ra u butun va $4$ ni bo‘ladi; ammo $t = \pm1, \pm2, \pm4$ da qiymatlar $-15$, $7$, $-20$, $12$, $12$, $-20$ — nol emas. Zidlik.</p>
+        <p>Shunday qilib, $x^4 - 2x + 3$ polinom $\mathscr{Q}$ ustida keltirilmaydi (<code>sympy.factor_list</code> bilan tekshirilgan). $\mathbf{Z}_5$ ustida u keltiriladi: $(x - 2)^2(x^2 - x + 2)$, $\mathbf{Z}_7$ ustida — keltirilmaydi; $\mathscr{R}$ ustida keltiriladi (16-bob: faqat $1$- va $2$-darajalilar keltirilmaydigan bo‘ladi). Gauss lemmasi va $7$ modul bo‘yicha keltirilmaslik orqali qisqaroq isboti — 3-§ da (<a data-lesson="7.70"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="10-mashq"><strong>10.</strong> $p$ — $F[x]$ dan olingan shunday polinom bo‘lsinki, $F[x]$ dan olingan istalgan boshqa polinom yo $p$ bilan o‘zaro tub, yo $p$ ga bo‘linadi. $p$ polinomning $\mathscr{F}$ maydon ustida keltirilmasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> ($\deg p \geqslant 1$ bo‘lganda). $p$ keltiriladi deylik: $p = gh$, $\deg g, \deg h \geqslant 1$. U holda $0 &lt; \deg g &lt; \deg p$. $g$ polinom $p$ ga bo‘linmaydi (kichikroq darajali nolmas polinom $p$ ga karrali emas) va $p$ bilan o‘zaro tub emas ($g$ — ularning musbat darajali umumiy bo‘luvchisi). Shartga zidlik. Demak, $p$ keltirilmaydi. Bu 2.7-tasdiqning teskarisi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$p$ musbat darajali» sharti kerak. Kontrmisol: $p = 1$ (yoki istalgan nolmas o‘zgarmas) — istalgan polinom $p$ bilan o‘zaro tub va unga bo‘linadi, shart bajarilgan, ammo o‘zgarmas keltirilmaydigan emas (keltirilmaydiganlar ta’rifga ko‘ra musbat darajali). Nol $p$ shartni qanoatlantirmaydi: $x$ polinom $0$ ga bo‘linmaydi va $0$ bilan o‘zaro tub emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="11-mashq"><strong>11.</strong> $\mathscr{F}[x]$ — $\mathscr{F}$ sonli maydon ustidagi polinomlar halqasi bo‘lsin. $c$ — $\mathscr{F}$ ustida keltirilmaydigan polinomning darajasi, $a, b \in F[x]$ va $c$ polinom $ab$ ni bo‘lsin. Biror $k$ natural son uchun $c$ polinom $a$ ni yoki $c$ polinom $b^k$ ni bo‘lishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $c = p^m$ bo‘lsin, bunda $p$ keltirilmaydi, $m \geqslant 1$ («daraja» bu yerda — polinomning darajasi emas, natural ko‘rsatkichli daraja).</p>
+        <ul>
+          <li>Agar $p \mid b$ bo‘lsa, u holda $b = pb_1$ va $b^m = p^mb_1^m$, ya’ni $k = m$ bo‘lganda $c \mid b^k$.</li>
+          <li>Agar $p \nmid b$ bo‘lsa, u holda 2.7-tasdiqqa ko‘ra $p$ va $b$ o‘zaro tub, 8-mashqqa ko‘ra esa (induksiya bilan) $p^m$ va $b$ ham o‘zaro tub. U holda $p^m \mid ab$ dan 13.4.7-teoremaga ko‘ra $p^m \mid a$, ya’ni $c \mid a$.</li>
+        </ul>
+        <p>Misol: $c = x^2$ ($p = x$), $a = x + 1$, $b = x^3$: $x^2 \mid ab$, $x^2 \nmid a$, lekin $x^2 \mid b^1$. «Sonli maydon» sharti ortiqcha — isbot istalgan maydon ustida ishlaydi. $\mathbf{Z}$ halqada bu — «primar» $p^m$ sonlarning xossasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="12-mashq"><strong>12.</strong> $f = p_1^{n_1}p_2^{n_2} \ldots p_k^{n_k}$ — $f$ polinomning $\mathscr{F}$ maydon ustidagi kanonik yoyilmasi bo‘lsin. $f$ polinomning koeffitsiyentlari $F$ dan olingan nechta normalangan bo‘luvchisi bor?</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $f$ polinomning normalangan $d$ bo‘luvchisi $0 \leqslant e_j \leqslant n_j$ bo‘lgan $d = p_1^{e_1} \ldots p_k^{e_k}$ ko‘rinishga ega. Haqiqatan ham, agar $f = dg$ bo‘lsa, u holda $d$ va $g$ ning kanonik yoyilmalari birgalikda $f$ ning yoyilmasini beradi va yagonalikka ko‘ra (2.11-teorema) $d$ ning keltirilmaydigan ko‘paytuvchilari — $p_j$ lar orasida, ko‘rsatkichlari $n_j$ dan katta emas; aksincha, har bir shunday $d$ polinom $f$ ni bo‘ladi. Har xil $(e_1, \ldots, e_k)$ to‘plamlar har xil $d$ larni beradi (yana yagonalik). <strong>Javob:</strong> $(n_1 + 1)(n_2 + 1) \ldots (n_k + 1)$ — natural sonning bo‘luvchilari soni kabi.</p>
+        <p>Misol: $\mathscr{Q}$ ustida $f = x^2(x - 1)^2$: $3 \cdot 3 = 9$ ta normalangan bo‘luvchi: $1, x, x^2, x - 1, x(x - 1), \ldots, x^2(x - 1)^2$ (birma-bir sanab tekshirilgan). Barcha bo‘luvchilar cheksiz ko‘p (cheksiz maydon ustida) — istalgan $c \neq 0$ da $cd$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$n_1$, $n_2$, $n_k$ ko‘rsatkichlar g‘ayrioddiy terilgan: $n$ harfi asosdan baland ko‘tarilgan, uning indeksi esa o‘ngda, pastroqda — oddiy ko‘rsatkich balandligida turibdi; $p_1^{n_1}$ deb o‘qiladi. (I) kanonik yoyilmada yana $u \in F$ ko‘paytuvchi bor — bu yerda u yo‘q, ya’ni $f$ normalangan (normalangan bo‘luvchilar soniga $u$ ta’sir qilmaydi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="474" data-role="13-mashq"><strong>13.</strong> $\mathscr{F}[x]$ — $\mathscr{F}$ sonli maydon ustidagi polinomlar halqasi, $p$ — $\mathscr{F}$ ustida keltirilmaydigan polinom va $I$ — $p$ polinomdan hosil qilingan ideal bo‘lsin. $\mathscr{F}[x]/I$ faktor-halqa maydon ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $I = (p)$, va bu aynan 2.10-teorema; uning isboti <a href="#s72">№&nbsp;72</a> tahlilida keltirilgan: $1 \notin (p)$, $a \notin (p)$ uchun esa 2.7-tasdiq va 13.4.4-teoremaga ko‘ra $\lambda_1p + \lambda_2a = 1$, shuning uchun $\lambda_2 + I$ — $a + I$ ga teskari. «Sonli» sharti kerak emas: istalgan maydon yaraydi.</p>
+        <p>Misol: $\mathscr{Q}[x]/(x^2 - 2)$ — $\{a + b\sqrt2\}$ maydon; $1 + x$ sinfga teskarisi — $x - 1$ sinf, chunki $(1 + x)(x - 1) = x^2 - 1 \equiv 1$; bu $\frac{1}{1 + \sqrt2} = \sqrt2 - 1$ tenglikdir.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Qoldiqli bo‘lish faqat maydon ustida (yoki normalangan bo‘luvchiga) mumkin">
+    <p>$\mathfrak{Z}[x]$ da $x^2$ ni $2x$ ga $0$-darajali qoldiq bilan bo‘lib bo‘lmaydi. 2.1-teorema bo‘luvchi bosh koeffitsiyentining teskarilanuvchi bo‘lishini talab qiladi — maydonda bu istalgan nolmas polinom uchun to‘g‘ri.</p>
+  </div>
+  <div class="env warn" data-label="Qoldiq koeffitsiyentlarining kattaligi bo‘yicha emas, darajasi bo‘yicha «kichik»">
+    <p>$\deg r &lt; \deg h$ shart: $x - 2$ ga bo‘lishdagi qoldiq — son ($f(2)$), kvadrat uchhadga bo‘lishdagi qoldiq — darajasi $1$ dan yuqori bo‘lmagan polinom. Qoldiqning koeffitsiyentlari istalgancha katta bo‘lishi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Polinomlarning EKUBi — o‘zgarmas ko‘paytuvchi aniqligida">
+    <p>$2x^2 + 2x + 2$ va $x^2 + x + 1$ — ikkalasi ham 2-mashqdagi polinomlarning EKUBi. Faqat <em>normalangan</em> EKUB bir qiymatli (2.6-natija). O‘zgarmas EKUB o‘zaro tublikni anglatadi: 3-mashqda oxirgi qoldiq $-\tfrac{27}{256}$, polinomlar o‘zaro tub.</p>
+  </div>
+  <div class="env warn" data-label="Keltirilmaslik maydonga bog‘liq">
+    <p>$x^2 - 2$ polinom $\mathscr{Q}$ ustida keltirilmaydi, $\mathscr{R}$ ustida keltiriladi; $x^2 + 1$ polinom $\mathscr{R}$ ustida keltirilmaydi, $\mathscr{C}$ va $\mathbf{Z}_2$ ustida keltiriladi. EKUB esa maydonning kengaytirilishiga bog‘liq emas (2.6-natija).</p>
+  </div>
+  <div class="env warn" data-label="«Ildizlari yo‘q» ⇒ «keltirilmaydi» — faqat 2 va 3-darajalar uchun">
+    <p>$\mathscr{R}$ ustida $(x^2 + 1)^2$ va $\mathscr{Q}$ ustida $x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$ ildizlarga ega emas, lekin keltiriladi. Aksincha, $x - 3$, garchi ildizi bo‘lsa ham, keltirilmaydi.</p>
+  </div>
+  <div class="env warn" data-label="O‘zgarmaslar — keltirilmaydigan ham, keltiriladigan ham emas">
+    <p>Nolmas o‘zgarmaslar $\mathscr{F}[x]$ da teskarilanuvchi va keltirilmaydigan ko‘paytuvchilarga yoyilmaga faqat umumiy $u$ ko‘paytuvchi sifatida kiradi. $2(x + 1)$ — $2x + 2$ ning musbat darajali ikki ko‘paytuvchiga yoyilmasi emas.</p>
+  </div>
+  <div class="env warn" data-label="Keltiriladigan polinom bo‘yicha faktor-halqa — maydon emas">
+    <p>$\mathbf{Z}_2[x]/(x^2 + 1)$ va $\mathscr{R}[x]/(x^2 - 1)$ da nolning bo‘luvchilari bor. $\mathscr{F}[x]/(p)$ maydon bo‘ladi shunda va faqat shunda, qachonki $p$ keltirilmaydigan bo‘lsa (2.10-teorema va uning teskarisi).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xato: 2.8-tasdiqdagi «$a_1$, $a_2 \ldots a_n$ ko‘paytmani» da ortiqcha vergul (<a href="#s62">№&nbsp;62</a>). Noaniqliklar: 2.1-teorema isbotida «yo nol» o‘rniga «yo nolinchi darajali» (<a href="#s11">№&nbsp;11</a>); 2.7-tasdiq isbotida $\lambda_1$, $\lambda_2$ uchun «$F[x]$ dan» o‘rniga «$F$ dan» (<a href="#s59">№&nbsp;59</a>); 2.11-teorema isbotida ikkinchi yoyilmadagi ko‘paytuvchilar soni uchun ham o‘sha $s$ harfi (<a href="#s81">№&nbsp;81</a>); 7-mashqda $x$, $y$ noma’lumlar $F[x]$ halqaning o‘zgaruvchisi bilan bir xil belgilangan (<a href="#s94">№&nbsp;94</a>); 10-mashqda «$p$ musbat darajali» sharti aytilmagan (<a href="#s97">№&nbsp;97</a>). Bosma nuqsonlari: (4) formuladagi deformatsiyalangan «$+$» (<a href="#s14">№&nbsp;14</a>); «asosiy» ma’nosidagi ruscha «osnovnoye» so‘zidagi chala bosilgan «o» (<a href="#s66">№&nbsp;66</a>). Xato emas, lekin muhim: 1-mashqda mos $\lambda$ qiymatlari bitta emas, to‘qqizta (<a href="#s88">№&nbsp;88</a> dagi izoh).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Qoldiqli bo‘lish</strong> (2.1-teorema): maydon ustida $h \neq 0$ uchun $f = hq + r$, $\deg r &lt; \deg h$ yoki $r = 0$ bo‘ladigan yagona $q$, $r$ mavjud. Bo‘lish qadami — $a_nb_m^{-1}x^{n-m}h$ ni ayirish; yagonalik — $\deg(h(q - q_1)) = \deg h + \deg(q - q_1)$ dan.</li>
+      <li>Shuning uchun $\mathscr{F}[x]$ — <strong>Yevklid halqasi</strong> (mezoni $\deg f + 1$), <strong>bosh ideallar halqasi</strong> va <strong>faktorial</strong> halqa (2.2–2.4-natijalar).</li>
+      <li><strong>Yevklid algoritmi</strong>: 2.5-lemmaga ko‘ra $a = bq + r$ bo‘lganda $\text{EKUB}(a, b) \sim \text{EKUB}(b, r)$; qoldiqlarning darajalari qat’iy kamayadi va oxirgi nolmas qoldiq — EKUB. Teskari yurish chiziqli ifodani beradi. Normalangan EKUB maydonning kengaytirilishiga bog‘liq emas (2.6-natija).</li>
+      <li>$\mathscr{F}[x]$ da faqat nolmas o‘zgarmaslar teskarilanuvchi. <strong>Keltiriladigan</strong> polinom — musbat darajali ikki polinomning ko‘paytmasi; <strong>keltirilmaydigan</strong> — faqat trivial bo‘luvchilarga ega musbat darajali polinom. $1$-darajalilar — doim keltirilmaydi; $2$- va $3$-darajalilar — keltirilmaydi $\iff$ maydonda ildizlari yo‘q.</li>
+      <li>Keltirilmaydigan $p$ yo $a$ ni bo‘ladi, yo u bilan o‘zaro tub (2.7), ko‘paytmani bo‘lsa — ko‘paytuvchini ham bo‘ladi (2.8). $\mathscr{R}[x]/(x^2 + 1) \cong \mathscr{C}$ (2.9); keltirilmaydigan $p$ uchun $\mathscr{F}[x]/(p)$ — maydon (2.10).</li>
+      <li><strong>Kanonik yoyilma</strong> (2.11-teorema, (I) formula): $a = up_1^{\alpha_1} \ldots p_k^{\alpha_k}$, $u$ — bosh koeffitsiyent, $p_j$ — har xil normalangan keltirilmaydigan polinomlar, $\alpha_j$ — karraliklar; u yagona. Normalangan bo‘luvchilar soni — $(\alpha_1 + 1) \ldots (\alpha_k + 1)$ (12-mashq).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathscr{Q}[x]$ da $x^4 + x^3 + 2x^2 + x + 1$ ni $x^3 - 1$ ga bo‘lishdagi to‘liqsiz bo‘linma va qoldiq nimaga teng?", "options": ["$q = x + 1$, $r = 2x^2 + 2x + 2$", "$q = x$, $r = x^3 + 2x^2 + 2x + 1$", "$q = x + 1$, $r = 0$", "$q = x^2 + x + 1$, $r = 2$"], "answer": 0, "explain": "$(x^3 - 1)(x + 1) = x^4 + x^3 - x - 1$, $2x^2 + 2x + 2$ ayirmaning darajasi $2 &lt; 3$. $q = x$ varianti yaramaydi: darajasi $3$ bo‘lgan qoldiq bo‘luvchining darajasidan kichik emas."},
+      {"q": "Nega $\\mathfrak{Z}[x]$ da $x^2$ ni $2x$ ga qoldiqli bo‘lib bo‘lmaydi?", "options": ["$2x$ — nolning bo‘luvchisi", "$2$ bosh koeffitsiyent $\\mathbf{Z}$ da teskarilanmaydi", "$x^2$ keltirilmaydi", "$x^2$ ning darajasi $2x$ nikidan katta"], "answer": 1, "explain": "Bo‘lish qadami $a_nb_m^{-1}$ ko‘paytuvchini, ya’ni $\\frac12$ ni talab qiladi — u $\\mathbf{Z}$ da yo‘q. $\\mathscr{Q}$ ustida: $x^2 = 2x \\cdot \\frac12x + 0$."},
+      {"q": "$\\mathscr{F}[x]$ Kulikovdagi Yevklid halqasi ta’rifini ($h(a) = 0 \\iff a = 0$ sharti bilan) qanoatlantirishi uchun qaysi funksiyani olish mumkin?", "options": ["$h(f) = \\deg f$", "$f \\neq 0$ bo‘lganda $h(f) = \\deg f + 1$, $h(0) = 0$", "$h(f) = $ bosh koeffitsiyent", "$h(f) = $ nolmas koeffitsiyentlar soni"], "answer": 1, "explain": "Nolmas o‘zgarmaslarning darajasi $0$, $h$ esa faqat nol polinomda nolga aylanishi kerak — $+1$ shundan; $h(r) &lt; h(b)$ shartni 2.1-teorema beradi."},
+      {"q": "$a = bq + r$ bo‘lganda 2.5-lemma nimani tasdiqlaydi?", "options": ["$\\text{EKUB}(a, b) \\sim \\text{EKUB}(b, r)$", "$\\text{EKUB}(a, b) = r$", "$\\text{EKUB}(a, b) \\sim q$", "$\\text{EKUB}(a, r) \\sim b$"], "answer": 0, "explain": "$(a, b)$ va $(b, r)$ juftlarning umumiy bo‘luvchilari ayni bir xil: $r = a - bq$, $a = bq + r$. Yevklid algoritmi shunga tayanadi."},
+      {"q": "$x^4 - 4x^3 + 1$ va $x^3 - 3x^2 + 1$ uchun Yevklid algoritmidagi oxirgi nolmas qoldiq — $-\\frac{27}{256}$ o‘zgarmas. Bu nimani anglatadi?", "options": ["EKUB $-\\frac{27}{256}$ ga teng va polinomlar o‘zaro tub emas", "polinomlar o‘zaro tub", "algoritm xato qildi: qoldiq polinom bo‘lishi kerak", "polinomlarning umumiy ildizi bor"], "answer": 1, "explain": "Nolmas o‘zgarmas $1$ bilan assotsiatsiyalangan, shuning uchun normalangan EKUB $1$ ga teng (3-mashq); EKUK — ko‘paytma."},
+      {"q": "$\\mathscr{Q}[x]$ da $x^2 - 2$ va $x^3 - 2x$ polinomlarning EKUBi — $x^2 - 2$. Ularning $\\mathscr{R}[x]$ dagi normalangan EKUBi qanday?", "options": ["$x - \\sqrt2$", "$x^2 - 2$", "$1$", "$x(x^2 - 2)$"], "answer": 1, "explain": "2.6-natija: maydon kengaytirilganda normalangan EKUB o‘zgarmaydi — Yevklid algoritmi bir xil o‘tadi."},
+      {"q": "Qaysi polinom $\\mathscr{R}$ ustida keltirilmaydi?", "options": ["$x^2 - 2$", "$x^4 + 2x^2 + 1$", "$x^2 + x + 1$", "$x^3 + 1$"], "answer": 2, "explain": "Diskriminant $-3 &lt; 0$, ildizlari yo‘q, darajasi $2$ (2-misol). $x^4 + 2x^2 + 1 = (x^2 + 1)^2$ ning ildizlari yo‘q, lekin u keltiriladi; $x^3 + 1$ ning $-1$ ildizi bor."},
+      {"q": "Qaysi faktor-halqa maydon bo‘ladi?", "options": ["$\\mathbf{Z}_2[x]/(x^2 + 1)$", "$\\mathscr{R}[x]/(x^2 - 1)$", "$\\mathbf{Z}_2[x]/(x^2 + x + 1)$", "$\\mathscr{Q}[x]/(x^2)$"], "answer": 2, "explain": "$x^2 + x + 1$ polinom $\\mathbf{Z}_2$ ustida keltirilmaydi ($0$, $1$ ildizlari yo‘q), shuning uchun 2.10-teoremaga ko‘ra $4$ ta elementli maydon hosil bo‘ladi. Qolgan polinomlar keltiriladi va faktor-halqalarda nolning bo‘luvchilari bor."},
+      {"q": "$\\mathscr{Q}$ ustida $3x^3 - 6x^2 + 3x$ ning kanonik yoyilmasi qanday?", "options": ["$(3x - 3)(x - 1)x$", "$3x(x - 1)^2$", "$x(3x^2 - 6x + 3)$", "$3(x - 1)^2$"], "answer": 1, "explain": "O‘zgarmas — bosh koeffitsiyent $3$, normalangan keltirilmaydigan ko‘paytuvchilar — karraliklari $1$ va $2$ bo‘lgan $x$ va $x - 1$. Birinchi yozuv — yoyilma, lekin $3x - 3$ ko‘paytuvchi normalanmagan."},
+      {"q": "$\\mathscr{Q}$ ustida $x^2(x - 1)^2(x + 1)$ ning nechta normalangan bo‘luvchisi bor?", "options": ["$5$", "$12$", "$18$", "$8$"], "answer": 2, "explain": "12-mashq: $(2 + 1)(2 + 1)(1 + 1) = 18$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

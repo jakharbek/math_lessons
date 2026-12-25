@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.72">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.72 Bir nechta o‘zgaruvchili polinomlar halqasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n beshinchi bobining 1-§ «Bir nechta o‘zgaruvchili polinomlar halqasi» paragrafi jumlama-jumla: halqa va elementlar yasagan qism halqa, K[x1]…[xm] karrali kengaytma, algebraik erklilik, karrali transsendent kengaytma va K[x1, …, xm] polinomlar halqasi, polinomlar halqalarining izomorfizmi, polinomning normal tasviri va darajasi, bir jinsli polinomlar, K[x1, …, xn] ning faktorialligi va mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_72/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Bir o‘zgaruvchili ko‘phadni Kulikov o‘n to‘rtinchi bobda sodda transsendent kengaytma $\mathscr{K}[x]$ sifatida qurgan edi: halqaga bitta «erkli» $x$ element biriktirildi. Bir nechta o‘zgaruvchili ko‘phadlar — $3x^2y - xy + 5x + 2y - 7$, $x^2 + y^2 - 1$ — xuddi shu usulni bir necha marta takrorlash bilan hosil qilinadi: $\mathscr{K}[x_1, \ldots, x_m] = \mathscr{K}[x_1][x_2]\ldots[x_m]$. Ikki o‘zgaruvchili polinom — bu $y$ ning polinomi, uning koeffitsiyentlari esa $x$ ning polinomlari. Paragraf bunday kengaytmalar minorasi nega biz odatda $m$ ta o‘zgaruvchili ko‘phad deb ataydigan narsani berishini qat’iy tushuntiradi: $x_1, \ldots, x_m$ elementlar <span class="term">algebraik erkli</span> (algebraically independent), polinomning $a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$ birhadlar yig‘indisi ko‘rinishidagi yozuvi yagona (<span class="term">normal tasvir</span>), daraja — ko‘rsatkichlarning eng katta yig‘indisi, faktorial halqa (masalan, $\mathbf{Z}$ yoki maydon) ustida esa keltirilmaydigan ko‘paytuvchilarga yoyilma yana bir qiymatli.</p>
+  <p>O‘n to‘rtinchi bobga tayanamiz: sodda transsendent kengaytma, $\mathscr{K}[x]$ polinomlar halqasi, izomorfizm haqidagi 14.1.2-teorema, mavjudlik haqidagi 14.1.4-teorema, butunlik sohasi haqidagi 14.1.8-teorema, polinom darajasi — <a data-lesson="7.68"></a>; maydon ustida keltirilmaydigan polinomlar — <a data-lesson="7.69"></a>; $\mathscr{K}[x]$ ning faktorialligi (14.3.7-teorema) — <a data-lesson="7.70"></a>. O‘n uchinchi bobdan: ideallar, faktor-halqa va epimorfizmlar haqidagi teorema — <a data-lesson="7.64"></a>; bosh ideallar halqalari va faktorial halqalar — <a data-lesson="7.66"></a>. Halqalar, qism halqalar va izomorfizmlar — <a data-lesson="7.16"></a>, <a data-lesson="7.14"></a>; natural sonlar va induksiya (Kulikovda $0 \in \mathbf{N}$) — <a data-lesson="7.18"></a>. Bobning keyingi paragraflari — simmetrik polinomlar (<a data-lesson="7.73"></a>) va rezultant (<a data-lesson="7.74"></a>).</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>polinomial belgilar</strong>: <code>sklearn.preprocessing</code> dagi <code>PolynomialFeatures(degree=2)</code> sinfi $x_1, x_2$ belgilar uchun $1, x_1, x_2, x_1^2, x_1x_2, x_2^2$ birhadlarni tuzadi — bular aynan normal tasvirning darajasi $2$ dan oshmaydigan hadlari; ularning soni $\binom{m + d}{d}$ taxminan $m^d$ kabi o‘sadi;</li>
+    <li><strong>ko‘phadlarni saqlash</strong>: <code>sympy.Poly(f, x, y).as_dict()</code> ushbu $\{(i_1, \ldots, i_m) \mapsto a_{(i)}\}$ lug‘atni qaytaradi — xuddi shu paragrafdagidek «koeffitsiyentlari bilan berilgan chekli $M \subset \mathbf{N}^m$ qism to‘plam»; <code>total_degree()</code> — barcha o‘zgaruvchilar bo‘yicha umumiy daraja;</li>
+    <li><strong>kvadratik formalar va yadrolar</strong>: ikkinchi darajali bir jinsli $x^{\mathsf T}Ax$ polinom — eng kichik kvadratlar usuli yo‘qotish funksiyasining kvadratik qismi $w^{\mathsf T}X^{\mathsf T}Xw$; SVM dagi $k(x, z) = (x^{\mathsf T}z)^2$ yadro — $x$ koordinatalarining ($z$ tayinlanganda) $2$-darajali bir jinsli polinomi;</li>
+    <li><strong>kompyuter algebrasi</strong>: bir nechta o‘zgaruvchili ko‘phadlarni ko‘paytuvchilarga yoyish (<code>sympy.factor</code>) $\mathbf{Q}[x_1, \ldots, x_m]$ ning faktorialligiga — shu paragrafning 1.8-teoremasiga — tayanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n beshinchi bobi «Bir nechta o‘zgaruvchili polinomlar»ning 1-§ «Bir nechta o‘zgaruvchili polinomlar halqasi» paragrafi bo‘yicha boradi, 485–493-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va nuqsonlar qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan belgi tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm ikki o‘zgaruvchili polinom hadlarini ko‘rsatkichlar panjarasida va darajani diagonal raqami sifatida (1-rasm) hamda $\mathbf{Z}$, $\mathbf{Z}_4$, $\mathbf{Z}_6$ ustida ko‘paytma darajasini (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa, $K$ — uning asosiy to‘plami (xuddi shunday $\mathscr{L}$ va $L$; $\mathscr{F}$ va $F$ — maydon). $\mathscr{K}[x_1, \ldots, x_m]$ — halqa, $K[x_1, \ldots, x_m]$ — uning elementlari to‘plami. $\mathscr{K}[x_1][x_2]\ldots[x_m]$ — karrali kengaytma: $\mathscr{K}$ ga navbat bilan avval $x_1$, so‘ng $x_2$ va hokazo biriktiriladi. $\mathbf{N} = \{0, 1, 2, \ldots\}$ — natural sonlar (nol bilan), $\mathbf{N}^m$ — natural koordinatali $m$ o‘lchamli vektorlar. $(i) = (i_1, \ldots, i_m)$ — multiindeks, $a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$ — koeffitsiyenti $a_{(i)}$ bo‘lgan birhad (had). $S_k$ — koordinatalari yig‘indisi $k$ bo‘lgan vektorlar. $\deg f$ — polinom darajasi. «14.1.2-teorema», «14.3.7-teorema» havolalari 14-bobning 1-§ va 3-§ iga (<a data-lesson="7.68"></a>, <a data-lesson="7.70"></a>) tegishli; bob raqamisiz «1.1-teorema» — shu paragrafga. $[x_1]\ldots[x_m]$ qavslar orasidagi $\ldots$ ko‘p nuqta tushirib qoldirilgan oraliq biriktirishlarni bildiradi.</p>
+  </div>
+</section>
+
+<section id="multiple-extension">
+  <h2>Halqaning karrali kengaytmasi</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. BIR NECHTA O‘ZGARUVCHILI POLINOMLAR HALQASI</p>
+    <p class="reader-h">Halqaning karrali kengaytmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485">$\mathscr{K}$ — kommutativ $\mathscr{L}$ halqaning nolmas qism halqasi va $x_1, \ldots, x_m$ — $\mathscr{L}$ halqaning elementlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti: «katta» kommutativ $\mathscr{L}$ halqa, uning ichida «kichik» $\mathscr{K}$ qism halqa (birligi o‘sha, $+$, $-$, $\cdot$ ga nisbatan yopiq — <a data-lesson="7.16"></a>) va katta halqa elementlarining chekli $x_1, \ldots, x_m$ majmuasi. «Nolmas» — $1 \neq 0$, ya’ni halqa yolg‘iz noldan iborat bo‘lmasin.</p>
+        <p>Tipik manzara: $\mathscr{L} = \mathbf{R}$, $\mathscr{K} = \mathbf{Z}$, $x_1 = \sqrt{2}$, $x_2 = \sqrt{3}$. Yoki $\mathscr{L}$ — $\mathbf{R}^2 \to \mathbf{R}$ funksiyalar halqasi, $\mathscr{K}$ — o‘zgarmas funksiyalar, $x_1, x_2$ — $(u, v) \mapsto u$ va $(u, v) \mapsto v$ koordinata funksiyalari.</p>
+        <p>Jumla rolsiz: bu — keyin keladigan ta’rif va tasdiq uchun umumiy shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="Ta’rif (halqa va elementlar yasagan qism halqa)">TA’RIF. $\mathscr{L}$ halqaning qism halqasi bo‘lgan va $L$ dan olingan $x_1, \ldots, x_m$ elementlarni o‘z ichiga olgan, $\mathscr{K}$ halqaning minimal kengaytmasi $\mathscr{K}$ halqa va $x_1, \ldots, x_m$ elementlar yasagan, <em>$\mathscr{L}$ halqaning qism halqasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{K}$ halqaning kengaytmasi»</strong> — $\mathscr{K}$ ni qism halqa sifatida o‘z ichiga olgan halqa.</li>
+          <li><strong>«$\mathscr{L}$ halqaning qism halqasi bo‘lgan»</strong> — uni $\mathscr{L}$ ning ichida, $\mathscr{L}$ ning amallari bilan izlaymiz.</li>
+          <li><strong>«$x_1, \ldots, x_m$ elementlarni o‘z ichiga olgan»</strong> — biriktirilayotgan barcha elementlar unda yotishi kerak.</li>
+          <li><strong>«Minimal»</strong> — bunday qism halqalarning barchasi orasida kirish munosabati bo‘yicha eng kichigi: u $\mathscr{L}$ ning $K$ va $x_1, \ldots, x_m$ ni o‘z ichiga olgan istalgan qism halqasida yotadi. Bunday eng kichik qism halqaning mavjudligini keyingi jumla (kesishma) ta’minlaydi.</li>
+        </ul>
+        <p>Aslida uning elementlari — $K$ elementlari va $x_1, \ldots, x_m$ darajalari ko‘paytmalarining barcha mumkin bo‘lgan yig‘indilari: bunday ifodalar $K$ va $x_i$ ni o‘z ichiga olgan istalgan qism halqada yotishi shart, o‘zlari esa qism halqa hosil qiladi ($+$, $-$, $\cdot$ ga nisbatan yopiq).</p>
+        <div class="env example" data-name="yasalgan qism halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ da $\mathbf{Z}$ hamda $\sqrt{2}$, $\sqrt{3}$ yasagan qism halqa — bu $\{a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6} \mid a, b, c, d \in \mathbf{Z}\}$: $\sqrt{2}\cdot\sqrt{3} = \sqrt{6}$ ko‘paytma kirishi shart, kvadratlar $2$, $3$ esa shundoq ham butun sonlar. $\mathbf{C}$ da $\mathbf{Z}$ va $i$ yasagan qism halqa — $\mathbf{Z}[i]$ Gauss butun sonlari.</p>
+          <p><b>(b) Hayotdan.</b> Agar kassada faqat butun so‘mlar va ikkita «shartli birlik» $u$, $v$ bo‘lsa, qo‘shish, ayirish va ko‘paytirish orqali ifodalash mumkin bo‘lgan narsalarning hammasi yasalgan qism halqaning o‘zidir: na ortiq (ortiqchasini hosil qila olmaymiz), na kam (har bir bunday yig‘indiga erishiladi).</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy</code> da butun sonlar va <code>x</code>, <code>y</code> simvollardan <code>+</code>, <code>-</code>, <code>*</code> amallari bilan (bo‘lishsiz) hosil bo‘ladigan ifodalar — barcha ifodalar halqasida $\mathbf{Z}$ hamda $x$, $y$ yasagan qism halqa; bo‘lish (<code>1/x</code>) undan tashqariga olib chiqadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Q}$ to‘plam $\mathbf{Z}$ ni ham, $x_1 = \frac{1}{2}$ ni ham o‘z ichiga oladi, lekin $\mathbf{Z}$ va $\frac{1}{2}$ yasagan qism halqa emas: u qism halqa — $\frac{a}{2^k}$ kasrlar, unda $\frac{1}{3}$ yo‘q. Minimal emas — demak, yasalgan emas. Boshqa misol: butun $\mathbf{R}$ ham $\mathbf{Z}$ va $\sqrt{2}$ ni o‘z ichiga oladi, lekin yasalgan qism halqa — faqat $\mathbf{Z}[\sqrt{2}] = \{a + b\sqrt{2}\}$.</p>
+        </div>
+        <p>Kitobda kursiv faqat ruscha «podkolsom kolsa $\mathscr{L}$» (ma’nosi — «halqaning qism halqasi») so‘zlarida; terminning davomi («$\mathscr{K}$ halqa va … elementlar yasagan») tik harflar bilan terilgan. Iqtibos kitob terilishini takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485">Bu halqa $\mathscr{K}[x_1, \ldots, x_m]$ bilan, uning asosiy to‘plami esa $K[x_1, \ldots, x_m]$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash: kvadrat qavslar — «vergul bilan sanab o‘tilgan elementlarni $\mathscr{K}$ ga biriktirish». Qo‘lyozma harf — halqa (amallari bilan birga to‘plam), oddiy harf — uning elementlari to‘plami, 14-bobdagi $\mathscr{K}[u]$ va $K[u]$ kabi (<a data-lesson="7.68"></a>).</p>
+        <p>Misol: $\mathbf{Z}[\sqrt{2}, \sqrt{3}]$ — oldingi misoldagi halqa; $\mathbf{Z}[i, \sqrt{2}]$ — $\mathbf{C}$ ning $\mathbf{Z}$, $i$ va $\sqrt{2}$ yasagan qism halqasi. Muhimi: yozuvning ma’nosi $x_i$ lar yotgan $\mathscr{L}$ halqaga bog‘liq — o‘zaro munosabatlari bor elementlar ($\sqrt{2}^2 = 2$) «kichik» halqa beradi, erkli o‘zgaruvchilar esa polinomlar halqasini.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485">Ravshanki, $\mathscr{K}[x_1, \ldots, x_m]$ halqa $\mathscr{L}$ halqaning $x_1, \ldots, x_m$ elementlarni va qism halqa sifatida $\mathscr{K}$ halqani o‘z ichiga olgan barcha qism halqalari kesishmasidir.</summary>
+      <div class="sent-body">
+        <p>Nega «ravshanki»: $\mathscr{L}$ qism halqalarining istalgan majmuasi kesishmasi $\mathscr{P}$ — yana qism halqa (agar $a$, $b$ hammasida yotsa, $a + b$, $a - b$, $ab$ va $1$ ham hammasida yotadi). Agar majmuadagi har bir qism halqa $K$ va $x_1, \ldots, x_m$ ni o‘z ichiga olsa, $\mathscr{P}$ ham ularni o‘z ichiga oladi. Va $\mathscr{P}$ har bir bunday qism halqada yotadi — demak, u minimal. Aksincha, minimal qism halqaning o‘zi ham majmuaga kiradi, shuning uchun kesishma undan na kichik, na katta.</p>
+        <p>Bu — «eng kichik obyekt = barcha mos obyektlarning kesishmasi» degan standart usul: to‘plam yasagan qism gruppa, elementlar yasagan ideal (<a data-lesson="7.64"></a>), vektorlarning chiziqli qobig‘i ham shunday aniqlanadi.</p>
+        <p>Misol: $\mathbf{R}$ ning $\mathbf{Z}$ va $\sqrt{2}$ ni o‘z ichiga olgan qism halqalari: $\mathbf{Z}[\sqrt{2}]$, $\mathbf{Q}(\sqrt{2})$, $\mathbf{R}$, …; ularning kesishmasi — $\mathbf{Z}[\sqrt{2}]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="Ta’rif (halqaning m karrali kengaytmasi)">TA’RIF. $\mathscr{K}[x_1]\ldots[x_m]$ bilan belgilanadigan va $$\begin{aligned}&amp;\mathscr{K}[x_1][x_2] = (\mathscr{K}[x_1])[x_2],\\ &amp;\mathscr{K}[x_1][x_2]\ldots[x_m] = (\mathscr{K}[x_1][x_2]\ldots[x_{m-1}])[x_m],\end{aligned}$$ formulalar bilan induktiv aniqlanadigan halqa <em>$\mathscr{K}$ halqaning $m$ karrali kengaytmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\mathscr{K}[x_1]$</strong> — sodda kengaytma: $\mathscr{L}$ ning $\mathscr{K}$ va bitta $x_1$ element yasagan qism halqasi (14-bob, 1-§).</li>
+          <li><strong>$(\mathscr{K}[x_1])[x_2]$</strong> — xuddi shuning o‘zi, faqat boshlang‘ich halqa endi $\mathscr{K}[x_1]$: tayyor halqaga $x_2$ ni biriktiramiz. Qavslar tartibni ko‘rsatadi: avval $x_1$, keyin $x_2$.</li>
+          <li><strong>«Induktiv»</strong> — $m$ karrali kengaytma $(m - 1)$ karrali kengaytmaning sodda kengaytmasidir; $m = 1$ da bu shunchaki $\mathscr{K}[x_1]$.</li>
+          <li><strong>«$m$ karrali»</strong> — $m$ ta biriktirish qadami bajarilgan.</li>
+        </ul>
+        <div class="env example" data-name="karrali kengaytmalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[\sqrt{2}][\sqrt{3}]$: avval $\mathbf{Z}[\sqrt{2}] = \{a + b\sqrt{2}\}$, so‘ng unga $\sqrt{3}$ ni biriktirib, $\{\alpha + \beta\sqrt{3} \mid \alpha, \beta \in \mathbf{Z}[\sqrt{2}]\} = \{a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}\}$ ni hosil qilamiz — bu $\mathbf{Z}[\sqrt{2}, \sqrt{3}]$ bilan bir xil halqa (quyidagi 1.1-teorema).</p>
+          <p><b>(b) Hayotdan.</b> Uyni qavatma-qavat qurish: avval $\mathscr{K}$ poydevor, uning ustiga birinchi qavat $x_1$, qurilgan uy ustiga ikkinchi qavat $x_2$ va hokazo. Har bir yangi qavat avval qurilganlarning hammasiga tayanadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy</code> da <code>ZZ[x][y]</code> halqa — koeffitsiyentlari $x$ ning ko‘phadlari bo‘lgan, $y$ ga nisbatan ko‘phadlar (<code>ZZ[x][y]</code> va <code>ZZ[x, y]</code> — bir xil elementli turli obyektlar); koeffitsiyentlarning ichma-ich ro‘yxatlari <code>[[1, 0, 2], [0, 3]]</code> — «koeffitsiyentlari $x$ ning polinomlari bo‘lgan, $y$ ga nisbatan polinom» degan o‘sha qarash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(\mathbf{Z}[\sqrt{2}])[\sqrt{2}]$ — rasman ikki karrali kengaytma, lekin u $\mathbf{Z}[\sqrt{2}]$ bilan ustma-ust tushadi: ikkinchi qadam hech narsa qo‘shmadi. Ta’rif har bir qadam nimadir qo‘shishini talab qilmaydi; «karralilik» — «kattalik» emas, qadamlar soni. «Har bir qadam transsendent» degan talab keyinroq — $m$ karrali <em>transsendent</em> kengaytma ta’rifida (<a href="#s44">№&nbsp;44</a>) paydo bo‘ladi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\mathscr{K}[x_1]\ldots$ satr oxirida turibdi, keyingi satrda esa ko‘p nuqta takrorlangan: «$\ldots[x_m]$». Iqtibosda ko‘p nuqta bir marta berilgan. Ikkita induktiv formula kitobda bir-birining ostida, chapda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="1.1-teorema">1.1-TEOREMA. <em>$\mathscr{K}$ — kommutativ $\mathscr{L}$ halqaning qism halqasi va $x_1, \ldots, x_m \in L$ bo‘lsin; u holda</em> $$\text{(1)}\quad \mathscr{K}[x_1, x_2, \ldots, x_m] = \mathscr{K}[x_1][x_2]\ldots[x_m].$$</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: chapda — $\mathscr{K}$ va <em>barcha</em> elementlar birdaniga yasagan qism halqa; o‘ngda — ularni navbat bilan biriktirish natijasi. Teorema shuni aytadi: «birdaniga yoki bittadan» farqi muhim emas, $\mathscr{L}$ ning ayni bir qism halqasi hosil bo‘ladi. Aytgancha, bundan biriktirish tartibiga bog‘liq emaslik ham kelib chiqadi: $\mathscr{K}[x_1][x_2] = \mathscr{K}[x_1, x_2] = \mathscr{K}[x_2, x_1] = \mathscr{K}[x_2][x_1]$, chunki (1) ning chap qismi sanab o‘tish tartibiga bog‘liq emas.</p>
+        <div class="env example" data-name="1.1-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[\sqrt{2}][\sqrt{3}] = \mathbf{Z}[\sqrt{2}, \sqrt{3}] = \mathbf{Z}[\sqrt{3}][\sqrt{2}]$ — bularning hammasi $\{a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}\}$.</p>
+          <p><b>(b) Hayotdan.</b> Asosiy mahsulotlar va ikkita ziravordan tayyorlash mumkin bo‘lgan taomlar majmuasi ziravorlar birdaniga yoki bittadan olib kelinganiga bog‘liq emas: muhimi — oxirida hammasi bor.</p>
+          <p><b>(c) Dasturlashda.</b> <code>3*x**2*y - x*y + 5*x</code> polinomni <code>Poly(f, x, y)</code> ko‘rinishida (birdaniga ikki o‘zgaruvchili) yoki koeffitsiyentlari <code>ZZ[x]</code> dan olingan <code>Poly(f, y)</code> ko‘rinishida — <code>Poly(f, y, domain='ZZ[x]')</code> — saqlash mumkin; bu ayni bir ko‘phadlar to‘plami.</p>
+        </div>
+        <div class="env warn" data-label="Umumlashtirishga kontrmisol">
+          <p>$\mathscr{L}$ ning kommutativligi elementlarni qulay yozish uchun muhim: matritsalarning nokommutativ halqasida ikki $A$, $B$ matritsa yasagan qism halqa $AB$ ni ham, $BA \neq AB$ ni ham o‘z ichiga oladi, $ABA$ ko‘rinishidagi ifodalar esa $\sum a_{ij}A^iB^j$ «ko‘phadlar»ga keltirilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="1.1-teoremaning isboti"><span class="sp">Isbot.</span> Ravshanki, teorema $m = 1$ da to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Elementlar soni $m$ bo‘yicha induksiya bazasi (<a data-lesson="7.18"></a>). $m = 1$ da (1) ning ikkala qismi — ayni bir $\mathscr{K}[x_1]$ halqa: $\mathscr{K}$ va bitta $x_1$ yasagan qism halqa. $m = 1$ da o‘ng qism — keyingi qavslarsiz, shunchaki $\mathscr{K}[x_1]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="1.1-teoremaning isboti">Teorema $\mathscr{K}$ halqaga $m - 1$ ta element biriktirilgan holda to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi: istalgan $m - 1$ ta element uchun $\mathscr{K}[x_1, \ldots, x_{m-1}] = \mathscr{K}[x_1]\ldots[x_{m-1}]$. Induksiya qadami: (1) ni $m$ ta element uchun keltirib chiqarish. Reja: avval ikki kirish munosabati (2) va (3) orqali $\mathscr{K}[x_1, \ldots, x_m] = (\mathscr{K}[x_1, \ldots, x_{m-1}])[x_m]$ ni isbotlash, so‘ng farazni qo‘llash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="485" data-role="1.1-teoremaning isboti">Ta’rifdan quyidagi kelib chiqadi: $$K[x_1, \ldots, x_{m-1}] \subset K[x_1, \ldots, x_m] \text{ va } x_m \in K[x_1, \ldots, x_m],$$ shuning uchun $$\text{(2)}\quad (K[x_1, \ldots, x_{m-1}])[x_m] \subset K[x_1, \ldots, x_m].$$</summary>
+      <div class="sent-body">
+        <p>Birinchi kirish munosabati: $K[x_1, \ldots, x_m]$ — $K$ va $x_1, \ldots, x_{m-1}$ ni o‘z ichiga olgan qism halqa, $K[x_1, \ldots, x_{m-1}]$ esa — bunday qism halqalarning <em>eng kichigi</em>, shuning uchun u istalgan shunday qism halqada yotadi. Ikkinchisi: $x_m$ ta’rifga ko‘ra $K[x_1, \ldots, x_m]$ da yotadi.</p>
+        <p>(2) ni keltirib chiqarish: $(K[x_1, \ldots, x_{m-1}])[x_m]$ — $K[x_1, \ldots, x_{m-1}]$ va $x_m$ ni o‘z ichiga olgan eng kichik qism halqa; $K[x_1, \ldots, x_m]$ halqa ikkalasini ham o‘z ichiga oladi, demak, eng kichigini ham. Ikkala bosqich — minimallikning ayni bir xossasi.</p>
+        <p>Bu yerda kvadrat qavslar oddiy $K$ harfi yonida turibdi — gap elementlar to‘plamlari haqida, shuning uchun $\subset$ kirish belgisi ishlatilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486" data-role="1.1-teoremaning isboti">Ikkinchi tomondan, $x_1, \ldots, x_m \in (K[x_1, \ldots, x_m])[x_m]$ bo‘lgani uchun $$\text{(3)}\quad K[x_1, \ldots, x_m] \subset (K[x_1, \ldots, x_{m-1}])[x_m].$$</summary>
+      <div class="sent-body">
+        <p>Teskari kirish munosabati. $(K[x_1, \ldots, x_{m-1}])[x_m]$ halqa $K$ ni o‘z ichiga oladi (u $K[x_1, \ldots, x_{m-1}]$ da yotadi), $x_1, \ldots, x_{m-1}$ ni o‘z ichiga oladi (xuddi shu sababga ko‘ra) va $x_m$ ni o‘z ichiga oladi (u biriktirilgan). Demak, bu — $K$ va barcha $x_1, \ldots, x_m$ ni o‘z ichiga olgan qism halqalardan biri, $K[x_1, \ldots, x_m]$ esa ularning eng kichigi, bundan (3) kelib chiqadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$x_1, \ldots, x_m \in (K[x_1, \ldots, x_m])[x_m]$ deb bosilgan — qavs ichidagi oxirgi element $x_m$. $x_1, \ldots, x_m \in (K[x_1, \ldots, x_{m-1}])[x_m]$ bo‘lishi kerak: gap aynan (3) ning o‘ng qismidagi halqa haqida. Ichki qavslarda $x_m$ tursa, tasdiq trivial bo‘lib, (3) uchun hech narsa bermaydi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Satr ko‘chirilgan joyda ko‘p nuqta takrorlangan (satr oxirida «$x_1, \ldots$» va keyingi satr boshida «$\ldots, x_m$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486" data-role="1.1-teoremaning isboti">(2) va (3) ga ko‘ra $$\text{(4)}\quad K[x_1, \ldots, x_{m-1}, x_m] = K[x_1, \ldots, x_{m-1}][x_m].$$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>O‘zaro ikki kirish munosabati to‘plamlar tengligini beradi: $A \subset B$ va $B \subset A$ $\Rightarrow$ $A = B$ (<a data-lesson="7.7"></a>). O‘ngda $K[x_1, \ldots, x_{m-1}]$ atrofidagi qavslar tushirib qoldirilgan — karrali kengaytma ta’rifiga ko‘ra $K[\ldots][x_m]$ yozuvining o‘zi allaqachon qurilgan halqaga $x_m$ ni biriktirishni bildiradi.</p>
+        <p>(4) ning ma’nosi: «$m$ ta elementni birdaniga biriktirish» = «$m - 1$ ta elementni, so‘ng oxirgisini biriktirish».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486" data-role="1.1-teoremaning isboti">Induksiya faraziga ko‘ra, $$\text{(5)}\quad K[x_1, \ldots, x_{m-1}] = K[x_1]\ldots[x_{m-1}].$$</summary>
+      <div class="sent-body">
+        <p>Induksiya farazini (<a href="#s8">№&nbsp;8</a>) $m - 1$ ta $x_1, \ldots, x_{m-1}$ elementga qo‘llaymiz: birdaniga biriktirish navbat bilan biriktirish bilan ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486" data-role="1.1-teoremaning isboti">(4) va (5) tengliklar asosida quyidagi xulosaga kelamiz: $$K[x_1, x_2, \ldots, x_m] = K[x_1][x_2]\ldots[x_m].$$</summary>
+      <div class="sent-body">
+        <p>(5) ni (4) ning o‘ng qismiga qo‘yamiz: $K[x_1, \ldots, x_m] = (K[x_1]\ldots[x_{m-1}])[x_m]$, bu esa induktiv ta’rifga (<a href="#s5">№&nbsp;5</a>) ko‘ra $K[x_1][x_2]\ldots[x_m]$ ning o‘zidir. Bir xil halqalar teng — ayni bir $x_m$ elementni ayni bir halqaga biriktiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486" data-role="1.1-teoremaning isboti">Demak, (1) formula to‘g‘ri. □</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami bajarildi, teorema barcha $m \geqslant 1$ uchun to‘g‘ri. Rasman (1) $\mathscr{K}[\ldots]$ halqalar uchun yozilgan, isbotlangani esa $K[\ldots]$ asosiy to‘plamlar tengligi; ikkala halqaning amallari bir xil — $\mathscr{L}$ ning amallari, shuning uchun to‘plamlar tengligi qism halqalar tengligining o‘zidir.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="polynomial-ring">
+  <h2>Bir nechta o‘zgaruvchili polinomlar halqasi</h2>
+  <div class="reader">
+    <p class="reader-h">Bir nechta o‘zgaruvchili polinomlar halqasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">$m$ — butun musbat son va $\mathbf{N}$ — barcha natural sonlar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti. $m \geqslant 1$ — o‘zgaruvchilar soni. Kulikovda $\mathbf{N}$ noldan boshlanadi: $\mathbf{N} = \{0, 1, 2, \ldots\}$ (<a data-lesson="7.18"></a>) — bu muhim, chunki natural sonlar daraja ko‘rsatkichlari bo‘ladi, $0$ ko‘rsatkich esa «bu o‘zgaruvchi birhadda yo‘q» degani.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">$\mathbf{N}^1 = \mathbf{N}$ va $m &gt; 1$ da quyidagicha bo‘lsin: $$\mathbf{N}^m = \{(i_1, \ldots, i_m) \mid i_1, \ldots, i_m \in \mathbf{N}\},$$ bu yerda $(i_1, \ldots, i_m)$ — $m$ o‘lchamli vektor.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{N}^m$ — dekart daraja: $m$ ta natural sonning barcha tartiblangan majmualari (<a data-lesson="7.8"></a>). $(i_1, \ldots, i_m)$ majmua $x_1^{i_1}\ldots x_m^{i_m}$ birhadning «manzili» bo‘ladi: $(2, 1) \leftrightarrow x_1^2x_2$, $(0, 0) \leftrightarrow 1$, $(0, 3) \leftrightarrow x_2^3$.</p>
+        <p>Misollar: $(2, 0, 5) \in \mathbf{N}^3$; $(1, -1) \notin \mathbf{N}^2$ (koordinata manfiy); $(\frac{1}{2}, 1) \notin \mathbf{N}^2$. Dasturlashda — ko‘rsatkichlar korteji, <code>Poly.as_dict()</code> lug‘atining kaliti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">1.1-teoremaga ko‘ra, $\mathscr{K}[x_1, x_2] = (\mathscr{K}[x_1])[x_2]$.</summary>
+      <div class="sent-body">
+        <p>(1) ning $m = 2$ dagi xususiy holi. U $\mathscr{K}[x_1, x_2]$ elementlarini tavsiflash imkonini beradi: bular $\mathscr{K}[x_1]$ halqaning $x_2$ element yordamidagi sodda kengaytmasining elementlari, ya’ni «koeffitsiyentlari $\mathscr{K}[x_1]$ dan olingan, $x_2$ ga nisbatan ko‘phadlar».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">Shuning uchun $\mathscr{K}[x_1, x_2]$ halqaning elementlari quyidagi ko‘rinishdagi yig‘indilardir: $$\alpha_0 + \alpha_1x_2 + \ldots + \alpha_nx_2^n,$$ bu yerda $\alpha_i = a_{i0} + a_{i1}x_1 + \ldots + a_{im}x_1^m$ $(a_{ik} \in K)$, $m$ esa — $\alpha_0, \alpha_1, \ldots, \alpha_n$ polinomlar darajalarining eng kattasi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{A}[x_2]$ sodda kengaytmaning (bu yerda $\mathscr{A} = \mathscr{K}[x_1]$) har bir elementi $\alpha_i \in A$ bo‘lgan $\alpha_0 + \alpha_1x_2 + \ldots + \alpha_nx_2^n$ ko‘rinishiga ega (sodda kengaytma ta’rifi, <a data-lesson="7.68"></a>). Har bir $\alpha_i$ ham, o‘z navbatida, $\mathscr{K}[x_1]$ ning elementi, ya’ni koeffitsiyentlari $K$ dan olingan $a_{i0} + a_{i1}x_1 + \ldots$. Barcha $\alpha_i$ larni bir xil uzunlikda yozish uchun eng katta uzunlik olinadi va yetishmayotgan koeffitsiyentlar nollar bilan to‘ldiriladi.</p>
+        <p>Misol: $3x_1^2x_2 - x_1x_2 + 5x_1 + 2x_2 - 7 = (5x_1 - 7) + (3x_1^2 - x_1 + 2)x_2$. Bu yerda $n = 1$, $\alpha_0 = -7 + 5x_1 + 0 \cdot x_1^2$, $\alpha_1 = 2 - x_1 + 3x_1^2$, eng katta daraja — $2$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$m$ harfi allaqachon band: <a href="#s15">№&nbsp;15</a> da u o‘zgaruvchilar soni. Bu yerda, ikki o‘zgaruvchi holida, xuddi shu harf bilan $\alpha_i$ koeffitsiyentlarning eng katta darajasi belgilangan; uni «biror $m'$ son» deb o‘qish kerak. «$\alpha_i$ polinomning darajasi» so‘zlari ham izoh talab qiladi: nol $\alpha_i$ ning darajasi yo‘q, bunday koeffitsiyentlar shunchaki nollar bilan yoziladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">Demak, $\mathscr{K}[x_1, x_2]$ halqaning elementlarini quyidagi ko‘rinishda yozish mumkin: $$\sum_{(i_1, i_2) \in M} a_{i_1i_2}x_1^{i_1}x_2^{i_2} \qquad (a_{i_1i_2} \in K),$$ bu yerda $M$ — $\mathbf{N}^2 = \mathbf{N} \times \mathbf{N}$ to‘plamning bo‘sh bo‘lmagan chekli qism to‘plami.</summary>
+      <div class="sent-body">
+        <p>Qavslarni ochamiz: $\alpha_ix_2^i = a_{i0}x_2^i + a_{i1}x_1x_2^i + \ldots$ — har bir qo‘shiluvchi $K$ dan olingan koeffitsiyent bilan $x_1^{i_1}x_2^{i_2}$ birhadning ko‘paytmasi. Ko‘rsatkichlarning $(i_1, i_2)$ majmuasi chekli $M$ to‘plamning barcha qiymatlarini qabul qiladi (bizda $M = \{0, \ldots, m\} \times \{0, \ldots, n\}$ yoki uning bir qismi). Kommutativlik ko‘paytuvchilar tartibi haqida o‘ylamay $x_1^{i_1}x_2^{i_2}$ deb yozish imkonini beradi.</p>
+        <p>Misol: $3x_1^2x_2 - x_1x_2 + 5x_1 + 2x_2 - 7$ — $M = \{(2, 1), (1, 1), (1, 0), (0, 1), (0, 0)\}$, $a_{21} = 3$, $a_{11} = -1$, $a_{10} = 5$, $a_{01} = 2$, $a_{00} = -7$. «Bo‘sh bo‘lmagan» — nol ham yig‘indi ko‘rinishida yozilishi uchun (masalan, $0 = 0 \cdot x_1^0x_2^0$). Bu yerda yozuv hali yagona emas: nol koeffitsiyentli had qo‘shish mumkin.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\mathbf{N}^2 = \mathbf{N} \times \mathbf{N}$ dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">1.1-teorema asosida, shuningdek, $\mathscr{K}[x_1, \ldots, x_m]$ halqaning elementlari quyidagi ko‘rinishdagi yig‘indilar ekan degan xulosaga kelamiz: $$\sum_{(i_1, \ldots, i_m) \in M} a_{i_1\ldots i_m}x_1^{i_1}\ldots x_m^{i_m},$$ bu yerda $M$ — $\mathbf{N}^m$ to‘plamning bo‘sh bo‘lmagan chekli qism to‘plami va $a_{i_1\ldots i_m} \in K$.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu mulohaza $m - 1$ marta takrorlangan ($m$ bo‘yicha induksiya): $\mathscr{K}[x_1, \ldots, x_m] = (\mathscr{K}[x_1, \ldots, x_{m-1}])[x_m]$, elementlari — koeffitsiyentlari $x_1, \ldots, x_{m-1}$ ning ko‘phadlari bo‘lgan, $x_m$ ga nisbatan ko‘phadlar; qavslarni ochib, koeffitsiyentlari $K$ dan olingan $x_1^{i_1}\ldots x_m^{i_m}$ birhadlar yig‘indisini hosil qilamiz.</p>
+        <p>$m = 3$ dagi misol: $x^2z - 4xyz + y^3 + 1$ — $M = \{(2, 0, 1), (1, 1, 1), (0, 3, 0), (0, 0, 0)\}$. <code>sympy</code> da: <code>Poly(x**2*z - 4*x*y*z + y**3 + 1, x, y, z).as_dict()</code> ushbuni beradi: <code>{(0, 0, 0): 1, (0, 3, 0): 1, (1, 1, 1): -4, (2, 0, 1): 1}</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="486">Bunday yig‘indini qisqacha quyidagi ko‘rinishda yozamiz: $$\sum_{(i) \in M} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}, \text{ bu yerda } (i) = (i_1, \ldots, i_m).$$</summary>
+      <div class="sent-body">
+        <p>Qisqartma: koeffitsiyent indeksida uzun $i_1, \ldots, i_m$ majmua o‘rniga $(i)$ multiindeks. Mashinaviy o‘qitish va analizda yanada qisqaroq yoziladi: $x^{\alpha} = x_1^{\alpha_1}\ldots x_m^{\alpha_m}$, $\alpha \in \mathbf{N}^m$. Paragrafda bundan keyin barcha polinomlar shunday yoziladi.</p>
+        <p>Quyidagi 1-rasm $m = 2$ da bunday yig‘indini ko‘rsatadi: har bir $(i) = (i, j) \in M$ ga $\mathbf{N}^2$ panjaraning koeffitsiyenti yozib qo‘yilgan nuqtasi mos keladi.</p>
+      </div>
+    </details>
+
+    <div data-widget="exp-lattice" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Ikki o‘zgaruvchili polinomning $a \cdot x^iy^j$ hadi — $\mathbf{N}^2$ panjaraning koeffitsiyenti yozib qo‘yilgan $(i, j)$ nuqtasi; bo‘sh doirachalar — nol koeffitsiyentli tugunlar. Punktir kesmalar — $i + j = k$ diagonallar, ya’ni normal tasvir haqidagi kichik paragrafdagi $S_k$ to‘plamlar; ko‘k chiziq — surgich bilan tanlangan diagonal (uning hadlari ham ko‘k), to‘q sariq uzuq chiziq — nolmas hadi bor eng uzoq diagonal, uning raqami — polinom darajasi. Tugunni bosish koeffitsiyentni o‘zgartiradi ($0 \to 1 \to -1 \to 2 \to 0$), «Qaytadan» tugmasi tanlangan polinomni qaytaradi; tablo daraja, hadlar soni va bir jinslilikni ko‘rsatadi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="Ta’rif (transsendent element)">Eslatib o‘tamiz: agar $\mathscr{K}$ halqaning istalgan $a_1, \ldots, a_n$ elementlari uchun $\sum\limits_{i=1}^{n} a_ix_1^i = 0$ tenglikdan $a_1 = 0, \ldots, a_n = 0$ tengliklar kelib chiqsa, $\mathscr{K}[x_1]$ halqaning $x_1$ elementi <em>$\mathscr{K}$ ustida transsendent</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: $x_1$ element $\mathscr{K}$ ustida transsendent, agar uning darajalarining koeffitsiyentlari $K$ dan olingan hech qanday notrivial kombinatsiyasi nolga teng bo‘lmasa — $x_1$ koeffitsiyentlari $K$ dan olingan hech bir nolmas ko‘phadning «ildizi emas». 14-bobda bu — sodda transsendent kengaytmaning (3) sharti (<a data-lesson="7.68"></a>), u yerda «$\mathscr{K}$ ga nisbatan transsendent» deyilgan edi.</p>
+        <div class="env example" data-name="transsendent elementlar">
+          <p><b>(a) Sonlarda.</b> $\pi$ soni $\mathbf{Z}$ ustida ham, $\mathbf{Q}$ ustida ham transsendent (Lindeman teoremasi); $\mathbf{Z}[x]$ polinomlar halqasining $x$ o‘zgaruvchisi $\mathbf{Z}$ ustida transsendent — qurilishiga ko‘ra.</p>
+          <p><b>(b) Hayotdan.</b> Eskilari orqali hech qanday formula bilan ifodalab bo‘lmaydigan yangi o‘lchov birligi: «$2 + 3u$» va «$5$» yozuvlari hech qachon ustma-ust tushmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Symbol('t')</code> simvoli <code>QQ</code> ustida transsendent: <code>expand(sum(a_i*t**i))</code> faqat koeffitsiyentlar nol bo‘lgandagina nolga teng.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\sqrt{2}$ soni $\mathbf{Z}$ ustida transsendent emas: $a_1 = -2$, $a_2 = 0$, $a_3 = 1$ da $-2\sqrt{2} + 1 \cdot (\sqrt{2})^3 = 0$. $\frac{1}{2} \in \mathbf{Q}$ element ham: $-1 \cdot \frac{1}{2} + 2 \cdot (\frac{1}{2})^2 = 0$.</p>
+        </div>
+        <div class="env note" data-label="14-bob bilan taqqoslash">
+          <p>Bu yerda yig‘indi $a_0$ ozod hadsiz, $i = 1$ dan boshlanadi, 14-bobda esa $i = 0$ dan. Ta’riflar teng kuchli. Agar $\sum_{i=0}^{n} a_ix_1^i = 0$ dan hamisha $a_i = 0$ kelib chiqsa, $a_0 = 0$ bo‘lganda ham albatta shunday. Aksincha, kitobdagi shart va $\sum_{i=0}^{n} a_ix_1^i = 0$ o‘rinli bo‘lsin; $x_1$ ga ko‘paytiramiz: $\sum_{i=0}^{n} a_ix_1^{i+1} = 0$ — ozod hadsiz yig‘indi, $x_1^1, \ldots, x_1^{n+1}$ oldidagi koeffitsiyentlar $a_0, \ldots, a_n$ ga teng, demak, ularning hammasi nol.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$a_1, \ldots, a_n$» dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487">Bu tushunchaning umumlashmasi $x_1, \ldots, x_m$ elementlar majmuasining $\mathscr{K}$ ustida algebraik erkliligi tushunchasidir.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: transsendentlik — bitta elementning xossasi, algebraik erklilik — majmuaning xossasi. Majmuaning har bir elementi transsendent bo‘lib, majmuaning o‘zi bog‘liq bo‘lishi mumkin: $\pi$ va $2\pi$ sonlari $\mathbf{Q}$ ustida transsendent, lekin $x_1 = \pi$, $x_2 = 2\pi$ da $2 \cdot x_1 - x_2 = 0$ — ular orasida munosabat bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487">$\mathscr{K}$ — kommutativ $\mathscr{L}$ halqaning qism halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ochiq «TA’RIF» oldidagi shart (shuning uchun rolsiz): $x_1, \ldots, x_m$ elementlar katta $\mathscr{L}$ halqadan, koeffitsiyentlar esa $\mathscr{K}$ qism halqadan olinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="Ta’rif (algebraik erkli elementlar)">TA’RIF. Agar $\mathscr{K}$ halqaning istalgan $a_{(i)}$ elementlari uchun $$\text{(I)}\quad \sum_{(i) \in M} a_{(i)}x_1^{i_1}\ldots x_m^{i_m} = 0, \text{ bu yerda } M \subset \mathbf{N}^n,$$ tenglikdan barcha $a_{(i)}$ koeffitsiyentlarning nolga tengligi kelib chiqsa, $\mathscr{L}$ halqaning $x_1, \ldots, x_m$ elementlari <em>$\mathscr{K}$ halqa ustida algebraik erkli</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\sum_{(i) \in M} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$</strong> — «$m$ ta o‘zgaruvchili ko‘phadning» $(x_1, \ldots, x_m)$ nuqtadagi, $\mathscr{L}$ da hisoblangan «qiymati»; $M$ — ko‘rsatkichlar majmualarining chekli to‘plami (yig‘indi chekli).</li>
+          <li><strong>«$= 0 \Rightarrow$ barcha $a_{(i)} = 0$»</strong> — $x_1, \ldots, x_m$ orasida koeffitsiyentlari $K$ dan olingan birorta ham notrivial polinomial munosabat yo‘q.</li>
+          <li><strong>«Algebraik»</strong> — chiziqli erklilikdan (<a data-lesson="7.26"></a>) farqli ravishda, faqat chiziqli emas, balki istalgan polinomial munosabatlar taqiqlangan: $x_1^2 - x_2 = 0$, $x_1x_2 - 1 = 0$ va shu kabilar.</li>
+        </ul>
+        <div class="env example" data-name="algebraik erkli elementlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}[x, y]$ halqaning (u 1.3-teoremada quriladi) $x$, $y$ o‘zgaruvchilari $\mathbf{Q}$ ustida erkli. Sonlar orasida: $\pi$ va $e^{\pi}$ sonlari $\mathbf{Q}$ ustida algebraik erkli (Nesterenko teoremasi, 1996); $\pi$ va $e$ haqida esa bu hozirgacha noma’lum.</p>
+          <p><b>(b) Hayotdan.</b> Ikki erkli «o‘lchov birligi» — metr va sekund: «metr va sekundning ko‘phadi $= 0$» ko‘rinishidagi hech qanday formula ularni bog‘lamaydi, shuning uchun «$3\,\text{m}^2\text{s} + 5\,\text{m}$» yozuvi bir qiymatli.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $x_1$, $x_2$ belgilar o‘zgaruvchilar sifatida erkli, lekin $x_1$, $x_2$, $x_1 + x_2$ belgilar bog‘liq ($z_1 + z_2 - z_3 = 0$), $x_1$, $x_1^2$ esa nochiziqli bog‘liq ($z_1^2 - z_2 = 0$) — aynan shuning uchun polinomial belgilar erkli o‘zgaruvchilardan tuziladi va birhadlar takrorlanmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Q}[t]$ da $x_1 = t$, $x_2 = t^2$ elementlarning har biri $\mathbf{Q}$ ustida transsendent, lekin birgalikda ular bog‘liq: $x_1^2 - x_2 = 0$ — $a_{(2, 0)} = 1$, $a_{(0, 1)} = -1$ koeffitsiyentlar nolmas. $\sqrt{2}$, $\sqrt{3}$ sonlari esa alohida-alohida olinganda ham bog‘liq: $x_1^2 - 2 = 0$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$M \subset \mathbf{N}^n$ deb bosilgan; $M \subset \mathbf{N}^m$ bo‘lishi kerak — ko‘rsatkichlar majmualarida $x_1, \ldots, x_m$ elementlar soniga mos $m$ ta koordinata bor (ta’rifda $n$ harfi yo‘q). Shuningdek, $M$ chekli deb tushuniladi — aks holda yig‘indi ma’noga ega emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487">$m = 1$ da biz $\mathscr{K}$ ustida algebraik erkli element ta’rifini hosil qilamiz, u $\mathscr{K}$ ustida transsendent element ta’rifi bilan ustma-ust tushadi.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ da (I) shart — $\sum_{i \in M} a_ix_1^i = 0 \Rightarrow a_i = 0$, aynan transsendentlik (<a href="#s22">№&nbsp;22</a>; ozod haddagi farq ahamiyatsiz, o‘sha yerga qarang). Shunday qilib, «algebraik erkli» — majmualar uchun «transsendent» demakdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teorema">1.2-TEOREMA. <em>$\mathscr{K}$ — kommutativ $\mathscr{L}$ halqaning qism halqasi va $x_1, \ldots, x_m \in L$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti — ta’rifdagining o‘zi. Tasdiq — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teorema"><em>$x_1, \ldots, x_m$ elementlar $\mathscr{K}$ ustida shunda va faqat shunda algebraik erkli bo‘ladiki, qachonki har bir $s \in \{1, \ldots, m\}$ uchun $x_s$ element $\mathscr{K}[x_1, \ldots, x_{s-1}]$ ustida transsendent bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: majmuaning erkliligi «har bir keyingi element undan oldingi barcha elementlar yasagan halqa ustida transsendent» shartlari zanjiriga teng kuchli. $s = 1$ da $\mathscr{K}[x_1, \ldots, x_0]$ halqa — $\mathscr{K}$ ning o‘zi: $x_1$ element $\mathscr{K}$ ustida transsendent; $s = 2$ da $x_2$ element $\mathscr{K}[x_1]$ ustida transsendent va hokazo.</p>
+        <div class="env example" data-name="1.2-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}[t]$ dagi $x = t$, $y = t^2$: $t$ element $\mathbf{Q}$ ustida transsendent, lekin $t^2$ element $\mathbf{Q}[t]$ ustida transsendent emas ($-t^2 \in \mathbf{Q}[t]$ koeffitsiyentli $-t^2 + 1 \cdot y = 0$). Teorema tasdiqlaydi: majmua bog‘liq.</p>
+          <p><b>(b) Hayotdan.</b> Yangi «birlik»ning erkliligini boshlang‘ich sonlarga nisbatan emas, balki allaqachon qurilganlarning hammasiga nisbatan tekshirish kerak: yangi valyuta na so‘mlar orqali, na so‘mlar va avval kiritilgan valyutalar orqali ifodalanishi lozim.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter algebrasi tizimlaridagi «minoralar» shunday tuzilgan: <code>QQ[x][y][z]</code> — har bir keyingi o‘zgaruvchi oldingilarining halqasi ustida transsendent; natija — <code>QQ[x, y, z]</code> bilan bir xil.</p>
+        </div>
+        <div class="env warn" data-label="Kuchsizlantirilgan variantga kontrmisol">
+          <p>Shartni «har bir $x_s$ element $\mathscr{K}$ ustida transsendent» bilan almashtirib bo‘lmaydi: $x_1 = \pi$, $x_2 = \pi^2$ — ikkalasi ham $\mathbf{Q}$ ustida transsendent, lekin $x_1^2 - x_2 = 0$. Transsendentlik $\mathscr{K}[x_1, \ldots, x_{s-1}]$ halqa ustida kerak, uning ustida esa $x_2 = \pi^2$ — $y - \pi^2$ ko‘phadning ildizi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teoremaning isboti"><span class="sp">Isbot.</span> $x_1, \ldots, x_m$ elementlar $\mathscr{K}$ halqa ustida algebraik erkli deb faraz qilamiz va har bir $s \in \{1, \ldots, m\}$ uchun $x_s$ element $\mathscr{K}[x_1, \ldots, x_{s-1}]$ halqa ustida transsendent ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi yarmi: zarurlik («faqat shunda»). $s$ ni tayinlaymiz va $\mathscr{K}[x_1, \ldots, x_{s-1}]$ halqa ustida $x_s$ uchun transsendentlik ta’rifini tekshiramiz.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$x_1, \ldots, x_m$» dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teoremaning isboti">Quyidagi o‘rinli bo‘lsin: $$\text{(II)}\quad A_0 + A_1x_s + \ldots + A_lx_s^l = 0, \text{ bu yerda } A_k \in K[x_1, \ldots, x_{s-1}].$$</summary>
+      <div class="sent-body">
+        <p>$x_s$ uchun koeffitsiyentlari oldingi elementlar halqasidan olingan ixtiyoriy munosabatni olamiz. Maqsad — $A_0 = \ldots = A_l = 0$ ekanini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teoremaning isboti">$A_kx_s^k$ qo‘shiluvchilarni quyidagi ko‘rinishda yozish mumkin: $$A_kx_s^k = \sum_{(i) \in M_k} a_{(i)}x_1^{i_1}\ldots x_{s-1}^{i_{s-1}}x_s^kx_{s+1}^0\ldots x_m^0, \text{ bu yerda } M_k \subset \mathbf{N}^m, \quad k = 0, \ldots, l.$$</summary>
+      <div class="sent-body">
+        <p>Har bir $A_k$ — $K[x_1, \ldots, x_{s-1}]$ ning elementi, ya’ni $x_1, \ldots, x_{s-1}$ dan tuzilgan, koeffitsiyentlari $K$ dan olingan birhadlar yig‘indisi (<a href="#s20">№&nbsp;20</a>). «Barcha $m$ ta o‘zgaruvchining» birhadlarini hosil qilish uchun $x_s^k$ ga ko‘paytiramiz va yetishmayotgan o‘zgaruvchilarni nolinchi darajada yozib qo‘yamiz. $M_k$ dan olingan $(i)$ majmuada $i_s = k$ koordinata, $i_{s+1}, \ldots, i_m$ koordinatalar esa nol.</p>
+        <p>Misol ($m = 3$, $s = 2$): $A_1 = 2 - x_1^3$ dan $A_1x_2 = 2x_1^0x_2^1x_3^0 - x_1^3x_2^1x_3^0$ hosil bo‘ladi, $M_1 = \{(0, 1, 0), (3, 1, 0)\}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$x_m^0$ ko‘paytuvchida $0$ ko‘rsatkich to‘liq bosilmagan (faqat «$)$» yoki «$9$» ga o‘xshash o‘ng yoyi ko‘rinadi); ma’nosiga va qo‘shni $x_{s+1}^0$ ga ko‘ra — bu $0$, iqtibosda ham shu tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487" data-role="1.2-teoremaning isboti">U holda (II) tenglikni quyidagicha yozish mumkin: $$\text{(3)}\quad \sum_{(i) \in \bigcup M_k} a_{(i)}x_1^{i_1}\ldots x_s^{i_s}x_{s+1}^0\ldots x_m^0 = 0.$$</summary>
+      <div class="sent-body">
+        <p>Barcha $l + 1$ ta yig‘indini qo‘shamiz. $M_k$ to‘plamlar juft-jufti bilan kesishmaydi ($M_k$ dagi majmualarda $i_s = k$ koordinata), shuning uchun umumiy yig‘indi — birlashma bo‘yicha o‘xshash hadlarsiz bitta yig‘indi; $x_s$ ning ko‘rsatkichi endi $i_s$ deb yoziladi.</p>
+        <p>(3) raqami — mahalliy: kitobda isbot ichida formulalar raqamlanishi yangidan boshlanadi va bu (3) 1.1-teorema isbotidagi (3) emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="487–488" data-role="1.2-teoremaning isboti">$x_1, \ldots, x_m$ elementlar $\mathscr{K}$ halqa ustida algebraik erkli bo‘lgani uchun (3) dan $(i) \in \bigcup M_k$ lar uchun barcha $a_{(i)}$ koeffitsiyentlarning nolga tengligi kelib chiqadi, shuning uchun $k = 0, 1, \ldots, l$ uchun $A_k = 0$.</summary>
+      <div class="sent-body">
+        <p>(3) — $x_1, \ldots, x_m$ orasidagi, koeffitsiyentlari $K$ dan olingan (I) ko‘rinishidagi munosabat, shartga ko‘ra uning barcha koeffitsiyentlari nol. U holda har bir $A_kx_s^k$ — nol koeffitsiyentli yig‘indi, $A_k = \sum_{(i) \in M_k} a_{(i)}x_1^{i_1}\ldots x_{s-1}^{i_{s-1}} = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Demak, har bir $s \in \{1, \ldots, m\}$ uchun $x_s$ element $\mathscr{K}[x_1, \ldots, x_{s-1}]$ ustida transsendentdir.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy (II) munosabat trivial bo‘lib chiqdi — bu $x_s$ ning $\mathscr{K}[x_1, \ldots, x_{s-1}]$ ustida transsendentligi ta’rifining o‘zi (14-bobdagi, $A_0$ ozod hadli variantda). Birinchi yarmi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Har bir $s \in \{1, \ldots, m\}$ uchun $x_s$ element $\mathscr{K}[x_1, \ldots, x_{s-1}]$ ustida transsendent deb faraz qilamiz va (I) dan barcha $a_{(i)}$ koeffitsiyentlarning nolga tengligi kelib chiqishini $m$ bo‘yicha induksiya bilan isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: yetarlilik («shunda»). Elementlar soni bo‘yicha induksiya: oxirgi $x_m$ elementni ajratib olish qulay.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">$m = 1$ uchun tasdiq, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ da shart — «$x_1$ element $\mathscr{K}$ ustida transsendent», (I) esa — bitta $x_1$ uchun munosabat; bular bir narsaning o‘zi (<a href="#s26">№&nbsp;26</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Tasdiq $x_1, \ldots, x_{m-1}$ elementlar majmuasi uchun to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazini qo‘llash mumkin: teoremaning $x_1, \ldots, x_{m-1}$ uchun sharti (har biri oldingilarining halqasi ustida transsendent) — $x_1, \ldots, x_m$ uchun shartning bir qismi. Demak, $x_1, \ldots, x_{m-1}$ elementlar $\mathscr{K}$ ustida algebraik erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">(I) tenglikni quyidagi ko‘rinishda yozamiz: $$\text{(4)}\quad A_0 + A_1x_m + A_2x_m^2 + \ldots + A_rx_m^r = 0,$$ bu yerda $$A_kx_m^k = \sum_{(i) \in M_k} a_{(i)}x_1^{i_1}\ldots x_{m-1}^{i_{m-1}}x_m^k, \quad A_k \in K[x_1, \ldots, x_{m-1}], \quad M = \bigcup_k M_k.$$</summary>
+      <div class="sent-body">
+        <p>(I) ning hadlarini $x_m$ ning darajasi bo‘yicha guruhlaymiz: $M_k$ — $M$ dagi oxirgi koordinatasi $i_m = k$ bo‘lgan majmualar, $A_k$ — mos hadlarning $x_m^k$ ko‘paytuvchisiz yig‘indisi. $r$ — $M$ dagi eng katta $i_m$ ko‘rsatkich. Bu — <a href="#s31">№&nbsp;31</a> ga teskari harakat: $m$ ta o‘zgaruvchili ko‘phad — koeffitsiyentlari $K[x_1, \ldots, x_{m-1}]$ dan olingan, $x_m$ ga nisbatan ko‘phad (1.1-teorema).</p>
+        <p>Misol: $x_1^2x_2 + 3x_2 - x_1 + 4 = (4 - x_1) + (x_1^2 + 3)x_2$: $A_0 = 4 - x_1$, $A_1 = x_1^2 + 3$, $r = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Shartga ko‘ra, $x_m$ element $\mathscr{K}[x_1, \ldots, x_{m-1}]$ ustida transsendent, shuning uchun (4) dan $A_0 = 0, A_1 = 0, \ldots, A_r = 0$ tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(4) — $x_m$ uchun koeffitsiyentlari $K[x_1, \ldots, x_{m-1}]$ halqadan olingan $A_k$ lar bo‘lgan munosabat; $x_m$ ning bu halqa ustida transsendentligi ($s = m$ dagi shart) barcha $A_k$ larni nolga aylanishga majbur qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Induksiya faraziga ko‘ra, bundan quyidagi tengliklar kelib chiqadi: $$(i) \in \bigcup M_k = M \quad \text{uchun} \quad a_{(i)} = 0.$$</summary>
+      <div class="sent-body">
+        <p>$A_k = \sum_{(i) \in M_k} a_{(i)}x_1^{i_1}\ldots x_{m-1}^{i_{m-1}} = 0$ — $m - 1$ ta element uchun (I) ko‘rinishidagi munosabat, bu elementlar esa induksiya faraziga ko‘ra erkli. Demak, $(i) \in M_k$ bo‘lgan barcha $a_{(i)}$ lar nolga teng — har bir $k$ uchun, ya’ni barcha $(i) \in M$ uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.2-teoremaning isboti">Demak, $x_1, \ldots, x_m$ elementlar $\mathscr{K}$ ustida algebraik erkli. □</summary>
+      <div class="sent-body">
+        <p>Istalgan (I) munosabat trivial — erklilik ta’rifi bajarilgan. Ikkala yarmi isbotlandi: majmuaning erkliligi $\iff$ transsendent qadamlar «minorasi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488">$\mathscr{K}$ — nolmas kommutativ halqa va $\mathscr{K}[x_1]\ldots[x_m]$ — $\mathscr{K}$ halqaning $x_1, \ldots, x_m$ elementlar yordamidagi $k$ karrali kengaytmasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Karrali transsendent kengaytma ta’rifi oldidagi shart. Endi katta $\mathscr{L}$ halqa tilga olinmaydi: karrali kengaytmaning o‘zi $\mathscr{K}$ ni va $x_1, \ldots, x_m$ elementlarni o‘z ichiga olgan halqa ($\mathscr{L}$ rolini ham u o‘ynaydi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$k$ karrali» deb bosilgan; «$m$ karrali» bo‘lishi kerak: $m$ ta $x_1, \ldots, x_m$ element biriktirilgan, kontekstda $k$ harfi yo‘q. Xuddi shu bosma xato keyingi jumlada ham bor.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\mathscr{K}[x_1]\ldots[x_m]$» va «$x_1, \ldots, x_m$» dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488">1.1-teoremaga ko‘ra, $\mathscr{K}[x_1\ldots x_m] = \mathscr{K}[x_1]\ldots[x_m]$ va, demak, $\mathscr{K}[x_1, \ldots, x_m]$ halqa ham $\mathscr{K}$ halqaning $k$ karrali kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p>1.1-teorema katta $\mathscr{L} = \mathscr{K}[x_1]\ldots[x_m]$ halqaga qo‘llanadi: $\mathscr{K}$ va $x_1, \ldots, x_m$ yasagan qism halqa u bilan ustma-ust tushadi. Shuning uchun bundan keyin qisqaroq yozish mumkin: $\mathscr{K}[x_1, \ldots, x_m]$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Yana «$m$ karrali» o‘rniga «$k$ karrali».</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi $\mathscr{K}[x_1\ldots x_m]$ yozuvida $x_1$, ko‘p nuqta va $x_m$ orasidagi vergullar tushib qolgan; jumla oxiridagidek $\mathscr{K}[x_1, \ldots, x_m]$ bo‘lishi kerak. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="Ta’rif (m karrali transsendent kengaytma)">TA’RIF. Agar istalgan $s \in \{1, \ldots, m\}$ uchun $\mathscr{K}[x_1, \ldots, x_s]$ halqa $\mathscr{K}[x_1, \ldots, x_{s-1}]$ halqaning $x_s$ yordamidagi sodda transsendent kengaytmasi bo‘lsa, $\mathscr{K}[x_1, \ldots, x_m]$ halqa <em>$\mathscr{K}$ halqaning $m$ karrali transsendent kengaytmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: $\mathscr{K} \subset \mathscr{K}[x_1] \subset \mathscr{K}[x_1, x_2] \subset \ldots \subset \mathscr{K}[x_1, \ldots, x_m]$ minoraning har bir qadami — sodda transsendent kengaytma (14-bob, 1-§): yangi $x_s$ element oldingi qadamda qurilgan halqa ustida transsendent. 1.2-teoremaga ko‘ra bu $x_1, \ldots, x_m$ ning $\mathscr{K}$ ustida algebraik erkliligiga teng kuchli.</p>
+        <div class="env example" data-name="karrali transsendent kengaytmalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[x, y]$ — $\mathbf{Z}$ ning ikki karrali transsendent kengaytmasi; $\mathbf{Q}[\pi, e^{\pi}] \subset \mathbf{R}$ ham ratsional sonlar maydoni uchun shunday (Nesterenko teoremasiga ko‘ra).</p>
+          <p><b>(b) Hayotdan.</b> $m$ ta erkli «dastak»li pult — ular darajalarining barcha kombinatsiyalari turlicha, hech bir dastak qolganlari orqali ifodalanmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>R, x, y = sympy.ring('x, y', sympy.ZZ)</code> buyrug‘i $\mathbf{Z}[x, y]$ ni yaratadi: elementlari — multiindekslar lug‘atlari, ikki element shunda va faqat shunda tengki, qachonki lug‘atlari ustma-ust tushsa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\sqrt{2}, \pi]$ — $\mathbf{Z}$ ning ikki karrali kengaytmasi, lekin transsendent emas: birinchi qadam $\mathbf{Z}[\sqrt{2}]$ ning o‘ziyoq transsendent emas ($x_1^2 - 2 = 0$). $\mathbf{Q}[t][t^2]$ ham emas: ikkinchi qadam hech narsa qo‘shmaydi, $t^2$ — $\mathbf{Q}[t]$ ustidagi $y - t^2$ ning ildizi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488">$m = 1$ da $\mathscr{K}$ halqaning $m$ karrali transsendent kengaytmasi $\mathscr{K}$ halqaning sodda transsendent kengaytmasi ekanini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ da shart faqat bitta ($s = 1$): $\mathscr{K}[x_1]$ — $\mathscr{K}$ ning sodda transsendent kengaytmasi. Yangi tushuncha eskisini umumlashtiradi, bir o‘zgaruvchili polinomlar halqasi (<a data-lesson="7.68"></a>) — xususiy hol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.3-teorema">1.3-TEOREMA. <em>$\mathscr{K}$ — nolmas kommutativ halqa bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: oldindan hech qanday katta $\mathscr{L}$ halqa yo‘q — uni qurish kerak. Nolmaslik — sodda transsendent kengaytmaning mavjudligi haqidagi 14.1.4-teoremadagi kabi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.3-teorema"><em>Noldan farqli istalgan natural $m$ uchun $\mathscr{K}$ halqaning $m$ karrali transsendent kengaytmasi mavjud.</em></summary>
+      <div class="sent-body">
+        <p>Mavjudlik: har bir $m \geqslant 1$ uchun $\mathscr{K}$ ni va algebraik erkli $x_1, \ldots, x_m$ elementlarni o‘z ichiga olgan halqa topiladi. Bu teoremasiz $m$ ta o‘zgaruvchili polinomlar halqasining ta’rifi bo‘sh tushunchani tavsiflayotgan bo‘lishi mumkin edi. Misol: $\mathbf{Z}[x_1, x_2, x_3]$ mavjud, holbuki $\mathbf{Q}$ ustida algebraik erkli uchta haqiqiy sonni oshkor ko‘rsatish — chuqur teorema (masalan, $\pi$, $e^{\pi}$ va $\Gamma(\frac{1}{4})$ — Yu. V. Nesterenko, 1996); 1.3-teorema esa halqani bunday sonlarni izlamasdan quradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="488" data-role="1.3-teorema"><em>Bunda agar $\mathscr{K}$ butunlik sohasi bo‘lsa, bu halqaning $m$ karrali transsendent kengaytmasi ham butunlik sohasi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}$ da nolning bo‘luvchilari bo‘lmasa, ular $\mathscr{K}[x_1, \ldots, x_m]$ da ham yo‘q. Misol: $\mathbf{Z}[x, y]$ da $fg = 0$ dan $f = 0$ yoki $g = 0$ kelib chiqadi. Shart bajarilmagandagi kontrmisol: $\mathbf{Z}_6[x, y]$ da $(2x)(3y) = 6xy = 0$. Bu xossa 1.7-teoremaning (3) bandida kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.3-teoremaning isboti"><span class="sp">Isbot.</span> Halqaning sodda transsendent kengaytmasi mavjudligi haqidagi 14.1.2-teorema asosida quyidagi halqalarni ketma-ket qurish mumkin: $$\begin{array}{l}\mathscr{K}[x_1],\\ (\mathscr{K}[x_1])[x_2],\\ .\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\\ (\mathscr{K}[x_1]\ldots[x_{m-1}])[x_m],\end{array}$$ bu yerda $\mathscr{K}[x_1]$ — $\mathscr{K}$ halqaning $x_1$ yordamidagi sodda transsendent kengaytmasi, $(\mathscr{K}[x_1])[x_2]$ — $\mathscr{K}[x_1]$ halqaning $x_2$ yordamidagi sodda transsendent kengaytmasi va hokazo.</summary>
+      <div class="sent-body">
+        <p>Minora quramiz: mavjudlik haqidagi teorema $\mathscr{K}$ ga qo‘llanadi va $\mathscr{K}[x_1]$ ni beradi; so‘ng nolmas kommutativ $\mathscr{K}[x_1]$ halqaga qo‘llanadi va $(\mathscr{K}[x_1])[x_2]$ ni beradi va hokazo, $m$ marta. Qurilgan har bir halqa kommutativ va nolmas, shuning uchun teoremani yana qo‘llash mumkin.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Sodda transsendent kengaytmaning mavjudligi haqidagi teorema — bu 14.1.2-teorema emas, balki 14.1.4-teorema (14-bob, 1-§, <a data-lesson="7.68"></a>): 14.1.2-teorema sodda transsendent kengaytmalarning izomorfizmi haqida (kitob uni 1.4-teorema isbotida to‘g‘ri keltiradi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.3-teoremaning isboti">Nihoyat, $(\mathscr{K}[x_1]\ldots[x_{m-1}])[x_m]$ — $\mathscr{K}[x_1]\ldots[x_{m-1}]$ halqaning $x_m$ yordamidagi sodda transsendent kengaytmasi.</summary>
+      <div class="sent-body">
+        <p>Oxirgi, $m$-qadam. Minoraning har bir halqasi — keyingisining qism halqasi, shuning uchun barcha $x_1, \ldots, x_m$ lar oxirgi halqada yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.3-teoremaning isboti">Teoremadan oldingi ta’rifga ko‘ra, oxirgi halqa $\mathscr{K}$ halqaning $m$ karrali transsendent kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p>Ta’rifni tekshirish (<a href="#s44">№&nbsp;44</a>): 1.1-teoremaga ko‘ra har bir $s$ uchun $\mathscr{K}[x_1, \ldots, x_s] = \mathscr{K}[x_1]\ldots[x_s]$ va qurilishiga ko‘ra har bir qadam — oldingi halqaning $x_s$ yordamidagi sodda transsendent kengaytmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.3-teoremaning isboti">Bunda, 14.1.6-teoremaga ko‘ra, agar $\mathscr{K}$ butunlik sohasi bo‘lsa, yuqorida qurilgan barcha halqalar butunlik sohalaridir. □</summary>
+      <div class="sent-body">
+        <p>Qavatlar bo‘yicha induksiya: agar halqa butunlik sohasi bo‘lsa, uning sodda transsendent kengaytmasi ham butunlik sohasi (bosh koeffitsiyentlar ko‘paytmasi nolmas). Buni $m$ marta qo‘llaymiz.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>14-bobning kerakli teoremasi — 14.1.6 emas, 14.1.8-teorema («Agar $\mathscr{K}$ butunlik sohasi bo‘lsa, $\mathscr{K}[x]$ polinomlar halqasi ham butunlik sohasidir», <a data-lesson="7.68"></a>): 14-bobning 1-§ ida 1.6 raqami ko‘paytma darajasi haqidagi tasdiqqa tegishli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="Ta’rif (bir nechta o‘zgaruvchili polinomlar halqasi)">TA’RIF. Nolmas kommutativ $\mathscr{K}$ halqaning $m$ karrali transsendent kengaytmasi bo‘lgan $\mathscr{K}[x_1, \ldots, x_m]$ halqa <em>$\mathscr{K}$ ustidagi, $x_1, \ldots, x_m$ ga nisbatan polinomlar halqasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{K}$ ustidagi»</strong> — koeffitsiyentlar $\mathscr{K}$ dan olinadi.</li>
+          <li><strong>«$x_1, \ldots, x_m$ ga nisbatan»</strong> — o‘zgaruvchilar; bular sonlar emas, algebraik erkli elementlar.</li>
+          <li><strong>«$m$ karrali transsendent kengaytma»</strong> — barcha elementlar $a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$ birhadlar yig‘indilaridir (<a href="#s20">№&nbsp;20</a>), bunday yig‘indining nolga tengligi esa barcha koeffitsiyentlarning nolga tengligini bildiradi (1.2-teorema). Halqaning elementlari $m$ ta o‘zgaruvchili <em>polinomlar</em> (ko‘phadlar) deb ataladi.</li>
+        </ul>
+        <div class="env example" data-name="polinomlar halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[x, y]$, $\mathbf{Q}[x, y, z]$, $\mathbf{Z}_2[x_1, \ldots, x_{10}]$; elementlari — $x^2 + y^2 - 1$, $xyz - 4$, $x_1x_2 + x_3$.</p>
+          <p><b>(b) Hayotdan.</b> Mahsulot tannarxi — bir nechta narxga bog‘liq ko‘phad: narxlar qo‘yilmaguncha $3p_1^2p_2 + 5p_1$ — son emas, formula.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ikki belgili $2$-darajali polinomial regressiya modeli — $\mathbf{R}[x_1, x_2]$ ning elementi: $w_0 + w_1x_1 + w_2x_2 + w_3x_1^2 + w_4x_1x_2 + w_5x_2^2$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\sqrt{2}, \sqrt{3}]$ — yasalgan qism halqa, lekin ikki o‘zgaruvchili polinomlar halqasi emas: $\sqrt{2}$, $\sqrt{3}$ bog‘liq. $\mathbf{Z}_2^2 \to \mathbf{Z}_2$ funksiyalar halqasi ham emas: unda $x^2 = x$ (funksiyalar ustma-ust tushadi), $\mathbf{Z}_2[x, y]$ da esa $x^2$ va $x$ polinomlar turlicha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489">Ba’zan, zarur bo‘lganda, bu halqaning $f$, $g$ va hokazo elementlarini $f(x_1, \ldots, x_m)$, $g(x_1, \ldots, x_m)$ va hokazo bilan ham belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>O‘zgaruvchilari sanab o‘tilgan belgilash — polinom qaysi o‘zgaruvchilarga bog‘liqligi ko‘rinib turishi va keyinroq qiymatlar qo‘yish mumkin bo‘lishi uchun: $f(c_1, \ldots, c_m)$. $f(x_1, \ldots, x_m)$ ning o‘zi — halqaning o‘sha elementi, «funksiya» emas: $\mathbf{Z}_2$ ustida $x^2y$ va $xy$ polinomlar turlicha, garchi barcha nuqtalardagi qiymatlari ustma-ust tushsa ham (<a data-lesson="7.68"></a>, algebraik va funksional tengliklar haqidagi kichik paragraf).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="isomorphism">
+  <h2>Polinomlar halqalarining izomorfizmi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomlar halqalarining izomorfizmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489">$\mathscr{K}$ va $\mathscr{L}$ — nolmas kommutativ halqalar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti. Endi $\mathscr{L}$ — «katta halqa» emas, balki ikkinchi, alohida koeffitsiyentlar halqasi; $\mathscr{K}$ ustidagi va $\mathscr{L}$ ustidagi polinomlar halqalari taqqoslanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.4-teorema">1.4-TEOREMA. <em>$\mathscr{K}$ va $\mathscr{L}$ — izomorf halqalar, $\varphi$ — $\mathscr{K}$ ning $\mathscr{L}$ ustiga izomorfizmi, $\mathscr{K}[x_1, \ldots, x_n]$, $\mathscr{L}[y_1, \ldots, y_n]$ esa — polinomlar halqalari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: koeffitsiyentlar halqalarining izomorfizmi ($+$, $-$, $\cdot$, $1$ ni saqlaydigan biyeksiya — <a data-lesson="7.14"></a>) va o‘zgaruvchilari soni bir xil $n$ bo‘lgan ikki polinomlar halqasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.4-teorema"><em>U holda $\mathscr{K}[x_1, \ldots, x_n]$ halqaning $\mathscr{L}[y_1, \ldots, y_n]$ halqa ustiga shunday izomorfizmi mavjudki, u $x_1, \ldots, x_n$ larni mos ravishda $y_1, \ldots, y_n$ larga o‘tkazadi va $\varphi$ izomorfizmni davom ettiradi.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: polinomlar halqalarining $\psi(x_s) = y_s$ va $a \in K$ uchun $\psi(a) = \varphi(a)$ bo‘lgan ($\varphi$ ni «davom ettiradigan») $\psi$ izomorfizmi. Oshkor ko‘rinishi: $\psi\bigl(\sum a_{(i)}x_1^{i_1}\ldots x_n^{i_n}\bigr) = \sum \varphi(a_{(i)})y_1^{i_1}\ldots y_n^{i_n}$ — o‘zgaruvchilarni almashtirish va koeffitsiyentlarga $\varphi$ ni qo‘llash.</p>
+        <div class="env example" data-name="1.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\varphi\colon \mathbf{C} \to \mathbf{C}$, $\varphi(z) = \bar{z}$ — izomorfizm; uning $\mathbf{C}[x, y]$ dagi davomi $(1 + i)x^2y - 3ix$ ni $(1 - i)x^2y + 3ix$ ga o‘tkazadi. $\mathbf{Z}_6 \to \mathbf{Z}_2 \times \mathbf{Z}_3$ izomorfizm $\mathbf{Z}_6[x, y] \cong (\mathbf{Z}_2 \times \mathbf{Z}_3)[u, v]$ izomorfizmgacha davom ettiriladi.</p>
+          <p><b>(b) Hayotdan.</b> Formulani bir «til»dan boshqasiga tarjima qilish: o‘zgaruvchilar nomini o‘zgartirdik va koeffitsiyentlarni bir valyutadan boshqasiga kurs bo‘yicha hisoblab o‘tkazdik — formula mohiyatan o‘sha.</p>
+          <p><b>(c) Dasturlashda.</b> Simvollar nomini o‘zgartirishda <code>f.subs({x: u, y: v})</code> va koeffitsiyentlar sohasini (izomorfiga) almashtirishda <code>Poly.set_domain</code> polinomning tuzilishini o‘zgartirmaydi: qo‘shish va ko‘paytirish ko‘chadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘zgaruvchilar soni muhim: agar $\mathscr{K}$ maydon bo‘lsa, $\mathscr{K}[x]$ va $\mathscr{K}[y_1, y_2]$ izomorf emas: $\mathscr{K}[x]$ da barcha ideallar bosh, $\mathscr{K}[y_1, y_2]$ da esa $(y_1, y_2)$ ideal bosh emas (2-mashq). Koeffitsiyentlar izomorfizmisiz «$x_s \mapsto y_s$» akslantirish ham izomorfizm bo‘lmasligi mumkin: $\mathbf{Z}[x] \to \mathbf{Z}_2[y]$, $a \mapsto a \bmod 2$, — gomomorfizm, lekin inyeksiya emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.4-teoremaning isboti"><span class="sp">Isbotni</span> $n$ bo‘yicha induksiya bilan olib boramiz.</summary>
+      <div class="sent-body">
+        <p>O‘zgaruvchilar soni bo‘yicha induksiya, har bir qadamda — bitta o‘zgaruvchi uchun 14.1.2-teorema (<a data-lesson="7.68"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.4-teoremaning isboti">Agar $n = 1$ bo‘lsa, 14.1.2-teoremaga ko‘ra $\mathscr{K}[x_1]$ halqaning $\mathscr{L}[y_1]$ halqa ustiga shunday $\varphi_1$ izomorfizmi mavjudki, $\varphi_1(x_1) = y_1$ va $K$ dan olingan har qanday $a$ element uchun $\varphi_1(a) = \varphi(a)$.</summary>
+      <div class="sent-body">
+        <p>Baza: 14.1.2-teorema — aynan shu hol: koeffitsiyentlar izomorfizmi $x$ ni $y$ ga o‘tkazadigan, sodda transsendent kengaytmalar izomorfizmigacha (yagona usulda) davom ettiriladi. Uning shartlari bajarilgan: $\mathscr{K}[x_1]$, $\mathscr{L}[y_1]$ — sodda transsendent kengaytmalar ($n = 1$ dagi polinomlar halqalari).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489" data-role="1.4-teoremaning isboti">$\mathscr{K}[x_1, \ldots, x_n]$ halqaning $\mathscr{L}[y_1, \ldots, y_n]$ halqa ustiga $x_1, \ldots, x_n$ larni mos ravishda $y_1, \ldots, y_n$ larga o‘tkazadigan va $\varphi$ izomorfizmni davom ettiradigan $\varphi_n$ izomorfizmi mavjud deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>$n$ ta o‘zgaruvchi uchun induksiya farazi. Qadam — $n + 1$ ta o‘zgaruvchi uchun $\varphi_{n+1}$ ni qurish.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$x_1, \ldots, x_n$» dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="489–490" data-role="1.4-teoremaning isboti">U holda, 14.1.2-teoremaga ko‘ra, $(\mathscr{K}[x_1\ldots x_n])[x_{n+1}]$ halqaning $(\mathscr{L}[y_1, \ldots, y_n])[y_{n+1}]$ halqa ustiga $x_{n+1}$ ni $y_{n+1}$ ga o‘tkazadigan va $\varphi_n$ izomorfizmni davom ettiradigan $\varphi_{n+1}$ izomorfizmi mavjud.</summary>
+      <div class="sent-body">
+        <p>14.1.2-teoremani $\mathscr{K}[x_1, \ldots, x_n]$ va $\mathscr{L}[y_1, \ldots, y_n]$ koeffitsiyentlar halqalariga $\varphi_n$ izomorfizm bilan qo‘llaymiz. Uning sharti — $x_{n+1}$ element $\mathscr{K}[x_1, \ldots, x_n]$ ustida, $y_{n+1}$ element esa $\mathscr{L}[y_1, \ldots, y_n]$ ustida transsendent bo‘lishi — polinomlar halqasining ta’rifiga ko‘ra bajarilgan ($(n + 1)$ karrali transsendent kengaytma, <a href="#s44">№&nbsp;44</a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(\mathscr{K}[x_1\ldots x_n])$ da vergullar tushib qolgan; yonidagi $(\mathscr{L}[y_1, \ldots, y_n])$ kabi $(\mathscr{K}[x_1, \ldots, x_n])$ bo‘lishi kerak. Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$(\mathscr{L}[y_1, \ldots, y_n])$ dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.4-teoremaning isboti">1.1-teoremaga ko‘ra quyidagi tengliklar o‘rinli ekanini hisobga olib: $$(\mathscr{K}[x_1, \ldots, x_n])[x_{n+1}] = \mathscr{K}[x_1, \ldots, x_{n+1}] \text{ va } (\mathscr{L}[y_1, \ldots, y_n])[y_{n+1}] = \mathscr{L}[y_1, \ldots, y_{n+1}],$$ $\varphi_{n+1}$ — $\mathscr{K}[x_1, \ldots, x_{n+1}]$ ning $\mathscr{L}[y_1, \ldots, y_{n+1}]$ ustiga $x_1, \ldots, x_{n+1}$ elementlarni mos ravishda $y_1, \ldots, y_{n+1}$ larga o‘tkazadigan va $\varphi$ izomorfizmni davom ettiradigan izomorfizmi ekanini hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>1.1-teoremaga ko‘ra oldingi qadamdagi halqalar — $n + 1$ ta o‘zgaruvchili polinomlar halqalarining o‘zi. $\varphi_{n+1}$ izomorfizm $\varphi_n$ ni davom ettiradi, shuning uchun $s \leqslant n$ da $\varphi_{n+1}(x_s) = \varphi_n(x_s) = y_s$ va $a \in K$ da $\varphi_{n+1}(a) = \varphi_n(a) = \varphi(a)$; bundan tashqari, $\varphi_{n+1}(x_{n+1}) = y_{n+1}$.</p>
+        <p>Kitobda ikki tenglik ikki satrda terilgan (ikkinchisi — o‘ngda); bular ikki turli formula, satrga bo‘lib terish matnni o‘zgartirmaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla oxiridagi «$y_1, \ldots, y_{n+1}$» ning ko‘p nuqtasi satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.4-teoremaning isboti">Shunday qilib, teoremaning tasdig‘i istalgan natural $n$ son uchun to‘g‘ri. □</summary>
+      <div class="sent-body">
+        <p>Induksiya prinsipiga ko‘ra — barcha $n \geqslant 1$ uchun ($n = 0$ da polinomlar halqalari halqalarning o‘zi bilan ustma-ust tushadi va teorema shartga aylanadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.5-natija">1.5-NATIJA. <em>$\mathscr{K}[x_1, \ldots, x_n]$ va $\mathscr{K}[y_1, \ldots, y_n]$ — $\mathscr{K}$ halqa ustidagi polinomlar halqalari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.4-teoremaning xususiy holi: koeffitsiyentlar halqasi bitta, $\varphi = \operatorname{id}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.5-natija"><em>U holda $\mathscr{K}[x_1, \ldots, x_n]$ halqaning $\mathscr{K}[y_1, \ldots, y_n]$ halqa ustiga shunday $\varphi$ izomorfizmi mavjudki, u $x_1, \ldots, x_n$ larni mos ravishda $y_1, \ldots, y_n$ larga o‘tkazadi va $\mathscr{K}$ halqaning istalgan elementi uchun $\varphi(a) = a$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Ma’nosi: $\mathscr{K}$ ustidagi $n$ ta o‘zgaruvchili polinomlar halqasi o‘zgaruvchilar nomini almashtirish aniqligida yagona. Uni qanday qurganimiz (erkli elementlar qaysi katta halqada topilgani) muhim emas — tuzilishi bo‘yicha u bitta.</p>
+        <div class="env example" data-name="1.5-natija">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[x, y] \cong \mathbf{Z}[u, v]$, $x^2y - 3 \mapsto u^2v - 3$. Muhim xususiy hol — o‘zgaruvchilar o‘rnini almashtirish: $y_1 = x_2$, $y_2 = x_1$ olinsa, $\mathbf{Z}[x_1, x_2]$ ning $x_1^2x_2$ ni $x_2^2x_1$ ga o‘tkazadigan avtomorfizmi hosil bo‘ladi; simmetrik polinomlar shunga asoslangan (<a data-lesson="7.73"></a>).</p>
+          <p><b>(b) Hayotdan.</b> To‘g‘ri to‘rtburchak yuzining $ab$ va $hw$ formulalari — o‘zgaruvchilari turlicha nomlangan bitta formula.</p>
+          <p><b>(c) Dasturlashda.</b> <code>f.subs({x: y, y: x}, simultaneous=True)</code> — o‘rin almashtirish avtomorfizmi; modeldagi belgilar nomini o‘zgartirish uning algebrasini o‘zgartirmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\varphi(a) = a$ talab qilinmasa, izomorfizm koeffitsiyentlarni «hurmat qilishi» shart emas: $\mathbf{C}[x]$ da $x \mapsto x$, $a \mapsto \bar{a}$ izomorfizm bor. Natija $\varphi(a) = a$ bo‘lgan izomorfizmning mavjudligini kafolatlaydi, lekin istalgan izomorfizm shunday deb tasdiqlamaydi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="normal-form">
+  <h2>Polinomning normal tasviri va polinom darajasi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomning normal tasviri va polinom darajasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490">$\mathbf{N}$ — barcha natural sonlar to‘plami va $m$ — noldan farqli tayinlangan natural son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti: $m$ — o‘zgaruvchilar soni, bundan keyin $\mathscr{K}[x_1, \ldots, x_m]$ halqada ishlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490">Istalgan natural $k$ son uchun $S_k$ to‘plamni aniqlaymiz: $$S_k = \{(i_1, \ldots, i_m) \in \mathbf{N}^k \mid i_1 + \ldots + i_m = k\}.$$</summary>
+      <div class="sent-body">
+        <p>$S_k$ — yig‘indisi $k$ bo‘lgan ko‘rsatkichlar majmualari, ya’ni $k$-darajali birhadlar. $m = 2$ da: $S_0 = \{(0, 0)\}$, $S_1 = \{(1, 0), (0, 1)\}$, $S_2 = \{(2, 0), (1, 1), (0, 2)\}$; 1-rasmda bular — panjaraning diagonallari. Umumiy holda $|S_k| = \binom{k + m - 1}{m - 1}$ ($k$ ta birni $m$ ta qutiga joylash usullari soni): $m = 3$, $k = 2$ da — $6$ ta birhad: $x^2, y^2, z^2, xy, xz, yz$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$(i_1, \ldots, i_m) \in \mathbf{N}^k$ deb bosilgan; $\mathbf{N}^m$ bo‘lishi kerak: majmuada $m$ ta koordinata bor, $k$ esa — koordinatalar yig‘indisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490">Quyidagini qayd etamiz: $$\text{(1)}\quad l \neq k \quad \text{da} \quad S_l \cap S_k = \varnothing.$$</summary>
+      <div class="sent-body">
+        <p>Har bir majmuaning koordinatalari yig‘indisi bitta, shuning uchun u aynan bitta $S_k$ da yotadi: $S_0, S_1, S_2, \ldots$ to‘plamlar $\mathbf{N}^m$ ni bo‘laklaydi (<a data-lesson="7.10"></a>). Panjarada: turli diagonallar kesishmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="Ta’rif (nol polinom)">Agar $\sum\limits_{(i) \in M} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$ polinomning barcha $a_{(i)}$ koeffitsiyentlari nolga teng bo‘lsa, u <em>nol</em> polinom deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: birhadlar yig‘indisi ko‘rinishida yozilgan polinom yozuvining barcha koeffitsiyentlari nol bo‘lganda nol polinomdir. Polinomlar halqasida bu «halqa elementi sifatida nolga teng» degan narsaning o‘zi: algebraik erklilikka ko‘ra $\sum a_{(i)}x^{(i)} = 0$ dan $a_{(i)} = 0$ kelib chiqadi (agar yozuvda o‘xshash hadlar bo‘lmasa), va aksincha.</p>
+        <p>Misollar: $0 \cdot x^2y + 0 \cdot 1$ — nol polinom; $x - x$ o‘xshash hadlar ixchamlangach — nol polinom; dasturlashda <code>Poly(0, x, y).is_zero</code> — <code>True</code>. Kontrmisol: $\mathbf{Z}_4$ ustida $2xy$ nol polinom emas ($2 \neq 0$), garchi $2 \cdot (2xy) = 0$ bo‘lsa ham — polinomni nol polinom qiladigan narsa nol karralilari emas, nol koeffitsiyentlaridir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.6-teorema">1.6-TEOREMA. <em>$f$ — $\mathscr{K}[x_1, \ldots, x_m]$ polinomlar halqasidan olingan nolmas polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Normal tasvir haqidagi teoremaning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.6-teorema"><em>$f$ polinom uchun shunday natural $n$ son va shunday</em> $$\text{(2)}\quad f = \sum_{k=0}^{n}\left(\sum_{(i) \in S_k} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}\right), \text{ bu yerda } a_{(i)} \in K,$$ <em>tasvir mavjudki, kamida bitta nolmas $a_{(i)}$ koeffitsiyent uchun $i_1 + \ldots + i_m = n$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: polinom <em>bir jinsli komponentalarga</em> ajratiladi — ichki yig‘indi $k$-darajali barcha birhadlarni yig‘adi ($S_k$ ning barcha majmualari bo‘yicha, ba’zi koeffitsiyentlar nol bo‘lishi mumkin), tashqisi esa $0, 1, \ldots, n$-darajali komponentalarni. $n$ soni — nolmas hadi bor eng katta daraja.</p>
+        <div class="env example" data-name="normal tasvir">
+          <p><b>(a) Sonlarda.</b> $f = 3x^2y - xy + 5x + 2y - 7 = (-7) + (5x + 2y) + (-xy + 0 \cdot x^2 + 0 \cdot y^2) + (3x^2y + 0 \cdot x^3 + 0 \cdot xy^2 + 0 \cdot y^3)$, $n = 3$.</p>
+          <p><b>(b) Hayotdan.</b> Xarajatlarni «tartiblar» bo‘yicha ajratish: o‘zgarmas qism, hajmga nisbatan chiziqli qism, kvadratik qism… — har bir yig‘indi o‘z qavsiga to‘plangan.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Poly(f, x, y).terms()</code> va <code>sum(monom)</code> bo‘yicha guruhlash xuddi shu qavslarni beradi; <code>PolynomialFeatures</code> birhadlarni darajasining o‘sishi tartibida sanab chiqadi — aynan (2) dagi tartib.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nol polinom uchun bunday $n$ yo‘q: birorta ham nolmas koeffitsiyenti yo‘q. Shuning uchun teorema $f \neq 0$ ni talab qiladi, nol polinomning darajasi esa aniqlanmaydi (<a href="#s89">№&nbsp;89</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="490" data-role="1.6-teorema"><em>Bu tasvir shu ma’noda yagonaki, agar</em> $$\text{(3)}\quad f = \sum_{k=0}^{s}\left(\sum_{(i) \in S_k} b_{(i)}x_1^{i_1}\ldots x_m^{i_m}\right), \text{ bu yerda } b_{(i)} \in K,$$ <em>— shunday boshqa tasvir bo‘lsa, u holda</em> $s = n$ va $k = 0, 1, \ldots, n$ da $S_k$ dan olingan <em>barcha</em> $(i)$ lar uchun $a_{(i)} = b_{(i)}$.</summary>
+      <div class="sent-body">
+        <p>Yagonalik: $n$ soni va barcha koeffitsiyentlar polinom orqali bir qiymatli aniqlanadi. Aynan shu «$x^2y$ oldidagi koeffitsiyent» va polinom darajasi haqida gapirishga imkon beradi. Bu $x_1, \ldots, x_m$ ning algebraik erkliligi tufayli ishlaydi.</p>
+        <p>Polinomlar halqasidan tashqaridagi kontrmisol: $\mathbf{Z}[\sqrt{2}, \sqrt{3}]$ da $x_1^2 - 2$ «polinom» $x_1 = \sqrt{2}$ bo‘lganda $0 = 0 \cdot 1$ ga teng — bitta element uchun koeffitsiyentlarning ikki turli majmuasi.</p>
+        <p>Kitobdagi kursiv: ruscha «to» («u holda») va «dlya vsex» («barcha … uchun») — kursivda, «i» («va»), «iz» («dan»), «pri» («da») hamda formulalardagi «gde» («bu yerda») — tik harflarda; iqtibos buni takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti"><span class="sp">Isbot.</span> Quyidagi tenglik o‘rinli bo‘lsin: $$\text{(4)}\quad f = \sum_{(i) \in M} a_{(i)}x_1^{i_1}\ldots x_m^{i_m} \qquad (a_{(i)} \in K),$$ bu yerda $M$ — $\mathbf{N}^m$ to‘plamning chekli qism to‘plami.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik. Polinomlar halqasining istalgan elementi shunday yoziladi (<a href="#s20">№&nbsp;20</a>); o‘xshash hadlar yo‘q deb hisoblash mumkin — har bir $(i)$ majmua $M$ da bir marta uchraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">Bu yig‘indida o‘xshash hadlar yo‘q va $f$ nolmas ko‘phad bo‘lgani uchun (4) yig‘indida nolmas koeffitsiyentlar bor.</summary>
+      <div class="sent-body">
+        <p>Agar (4) ning barcha koeffitsiyentlari nol bo‘lganda, $f$ nol polinom bo‘lar edi (<a href="#s69">№&nbsp;69</a>). «Ko‘phad» — «polinom»ning sinonimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">$M$ to‘plam chekli bo‘lgani uchun quyidagi shartlarni qanoatlantiradigan natural $n$ son mavjud: $$a_{i_1\ldots i_m} \neq 0, \quad i_1 + \ldots + i_n = n$$ va $$\text{agar } a_{k_1\ldots k_m} \neq 0 \text{ bo‘lsa}, \text{ har qanday } (k_1, \ldots, k_m) \in M \text{ uchun } k_1 + \ldots + k_m \leqslant n.$$</summary>
+      <div class="sent-body">
+        <p>$n$ — nolmas hadlar bo‘yicha ko‘rsatkichlar yig‘indilarining maksimumi; natural sonlarning chekli bo‘sh bo‘lmagan to‘plamining maksimumi mavjud. Birinchi shart — maksimumga biror nolmas hadda erishiladi; ikkinchisi — barcha nolmas hadlarning darajasi $n$ dan oshmaydi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$i_1 + \ldots + i_n = n$ deb bosilgan; $i_1 + \ldots + i_m = n$ bo‘lishi kerak — chapdagi $a_{i_1\ldots i_m}$ kabi $m$ ta ko‘rsatkichning yig‘indisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">$M^* = \bigcup\limits_{k=0}^{n} S_k$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$M^*$ — darajasi $n$ dan oshmaydigan barcha majmualar ($m = 2$ da $i + j \leqslant n$ uchburchak). U chekli va darajasi $n$ dan katta nol hadlar (agar (4) da shundaylari bo‘lgan bo‘lsa) olib tashlangach, $M \subset M^*$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">Quyidagicha olamiz: $$(i) \in M^* \setminus M \quad \text{uchun} \quad a_{(i)} = 0.$$</summary>
+      <div class="sent-body">
+        <p>Darajasi $\leqslant n$ bo‘lgan yetishmayotgan birhadlarni nol koeffitsiyentlar bilan yozib qo‘yamiz — yig‘indining qiymati o‘zgarmaydi. Bu (2) dagi ichki yig‘indilar butun $S_k$ bo‘yicha olinishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">(4) asosida quyidagi xulosaga kelamiz: $$\text{(5)}\quad f = \sum_{(i) \in M^*} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}.$$</summary>
+      <div class="sent-body">
+        <p>(4) yig‘indi va nol qo‘shiluvchilar. (Qat’iy aytganda, (4) ning $n$ dan katta darajali hadlari — agar ular yozilgan bo‘lsa — nol koeffitsiyentlarga ega va ular ham yig‘indini o‘zgartirmaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">$M^* = \bigcup\limits_{k=0}^{n} S_k$ va $l \neq k$ da $S_l \cap S_k = \varnothing$ bo‘lgani uchun (5) dan (2) tasvir kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Kesishmaydigan to‘plamlar birlashmasi bo‘yicha yig‘indini ularning har biri bo‘yicha yig‘indilarga ajratish mumkin (qo‘shishning assotsiativligi va kommutativligi): $\sum_{M^*} = \sum_{k=0}^{n}\sum_{S_k}$. «Kamida bitta $n$-darajali nolmas had» sharti $n$ ning tanlanishiga ko‘ra bajarilgan. Mavjudlik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">(2) tasvirdan tashqari (3) tasvir ham mavjud deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Yagonalik: bitta $f$ ning ikki tasvirini taqqoslaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">Agar $m &lt; n$ bo‘lsa, (2) tenglikdan (3) tenglikni ayirib, quyidagini hosil qilamiz: $$\text{(6)}\quad \sum_{(i) \in S_n} a_{(i)}x_1^{i_1}\ldots x_m^{i_m} + \ldots + \sum_{k=0}^{m}\left(\sum_{(j) \in S_k}(a_{(j)} - b_{(j)})x_1^{j_1}\ldots x_m^{j_m}\right) = 0.$$</summary>
+      <div class="sent-body">
+        <p>Agar (3) tasvir qisqaroq bo‘lsa ($s &lt; n$), $0 = f - f$ ayirmada $s + 1$ dan $n$ gacha darajali hadlar faqat (2) dan, $0, \ldots, s$-darajali hadlar esa $a_{(j)} - b_{(j)}$ koeffitsiyentlar bilan olinadi. Ko‘p nuqta — (2) dagi $n - 1, \ldots, s + 1$-darajali komponentalar.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu yerda (ikki marta) va <a href="#s83">№&nbsp;83</a> da $s$ ((3) dagi yuqori chegara) o‘rniga $m$ bosilgan: «Agar $m &lt; n$ bo‘lsa», «$\sum_{k=0}^{m}$», «$n &lt; m$, shuning uchun $m = n$». $m$ harfi band — bu o‘zgaruvchilar soni; ma’nosiga ko‘ra hamma joyda $s$: «agar $s &lt; n$ bo‘lsa», «$\sum_{k=0}^{s}$», «$n &lt; s$, shuning uchun $s = n$».</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Satr oxiridagi «$+ \ldots$» va keyingi satr boshidagi «$\ldots +$» belgilari — bitta ko‘chirish; iqtibosda «$+ \ldots +$» bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">$x_1, \ldots, x_m$ elementlarning algebraik erkliligiga ko‘ra (6) dagi barcha koeffitsiyentlar nolga teng, xususan, $$\text{barcha} \quad (i) \in S_n \quad \text{uchun} \quad a_{(i)} = 0,$$ bu esa teoremaning shartiga zid.</summary>
+      <div class="sent-body">
+        <p>(6) — o‘xshash hadlarsiz (I) ko‘rinishidagi munosabat (turli $S_k$ lar kesishmaydi), shuning uchun uning barcha koeffitsiyentlari, jumladan, eng yuqori komponentaning koeffitsiyentlari ham nol. Lekin $n$ ning tanlanishiga ko‘ra ular orasida nolmasi bor — ziddiyat.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$x_1, \ldots, x_m$» dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="491" data-role="1.6-teoremaning isboti">Xuddi shunday, $n &lt; m$ tengsizlik ham mumkin emasligiga ishonch hosil qilamiz, shuning uchun $m = n$.</summary>
+      <div class="sent-body">
+        <p>Simmetrik holat: agar (2) tasvir (3) dan qisqaroq bo‘lsa, ziddiyatni (3) dagi $s$-darajali nolmas koeffitsiyent beradi («<em>shunday</em> boshqa tasvir» shartiga ko‘ra (3) da ham eng yuqori darajali nolmas had bor). Demak, $s = n$ (kitobda — $m = n$, <a href="#s81">№&nbsp;81</a> ga berilgan izohga qarang).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$s$ o‘rniga yana $m$ bosilgan (qarang: <a href="#s81">№&nbsp;81</a>): «$n &lt; s$, shuning uchun $s = n$» bo‘lishi kerak. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.6-teoremaning isboti">Shunday qilib, (6) tenglikni quyidagi ko‘rinishda yozish mumkin: $$\text{(7)}\quad \sum_{k=0}^{n}\left(\sum_{(j) \in S_k}(a_{(j)} - b_{(j)})x_1^{i_1}\ldots x_m^{i_m} = 0.\right.$$</summary>
+      <div class="sent-body">
+        <p>$s = n$ da (2) va (3) ning ayirmasi faqat $a_{(j)} - b_{(j)}$ koeffitsiyentli hadlardan iborat.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(7) da yopuvchi katta qavs bosilmagan, ko‘rsatkichlar esa — $i_1, \ldots, i_m$, garchi yig‘indi $(j)$ bo‘yicha olinsa ham. (6) dagidek $\sum_{k=0}^{n}\bigl(\sum_{(j) \in S_k}(a_{(j)} - b_{(j)})x_1^{j_1}\ldots x_m^{j_m}\bigr) = 0$ bo‘lishi kerak. Iqtibosda qavs yopilmagan holda qoldirilgan (shunday bosilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.6-teoremaning isboti">$x_1, \ldots, x_m$ ning algebraik erkliligiga ko‘ra (7) dan barcha $(j) \in S_k$ lar uchun $a_{(j)} = b_{(j)}$ ekani kelib chiqadi, bu yerda $k = \{0, 1, \ldots, n\}$. □</summary>
+      <div class="sent-body">
+        <p>Barcha $a_{(j)} - b_{(j)}$ koeffitsiyentlar nolga teng. Yagonalik isbotlandi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$k = \{0, 1, \ldots, n\}$ deb bosilgan — tegishlilik belgisi o‘rnida tenglik belgisi; $k \in \{0, 1, \ldots, n\}$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\{0, 1, \ldots, n\}$ dagi ko‘p nuqta satr ko‘chirilgan joyda ikki marta bosilgan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="Ta’rif (polinomning normal tasviri)">1.6-teoremaning (2) tasviri <em>polinomning normal tasviri</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Normal tasvir — polinomning darajasi o‘sib boradigan bir jinsli komponentalar bo‘yicha, o‘xshash hadlarsiz, bir qiymatli koeffitsiyentli yozuvi. «Normal» — kanonik, berilgan polinom uchun bitta.</p>
+        <p>Misollar: (a) $x^2 + 2xy + y^2 + x - 1 = (-1) + (x + 0 \cdot y) + (x^2 + 2xy + y^2)$; (b) hayotdan — formulaning «ixchamlangan ko‘rinishi», ikki formulaning tengligi shu ko‘rinish bo‘yicha tekshiriladi; (c) <code>sympy.expand</code> va <code>Poly</code> ifodani shunday ko‘rinishga keltiradi, shuning uchun <code>Poly(f) == Poly(g)</code> algebraik tenglikni tekshiradi.</p>
+        <p>Kontrmisol: $(x + y)^2 - 2xy$ — polinomning yozuvi, lekin normal emas (qavslar va o‘xshash hadlar bor); uning normal tasviri $0 + (0 \cdot x + 0 \cdot y) + (x^2 + 0 \cdot xy + y^2)$, ya’ni $x^2 + y^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="Ta’rif (birhadning darajasi)">TA’RIF. $a_{(i)}$ koeffitsiyenti nolmas bo‘lgan $a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$ <em>birhadning darajasi</em> deb $i_1 + \ldots + i_m$ yig‘indiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Birhadning darajasi — barcha o‘zgaruvchilar ko‘rsatkichlarining yig‘indisi («barcha o‘zgaruvchilar bo‘yicha umumiy daraja»). Koeffitsiyent nolmas bo‘lishi kerak, aks holda birhad amalda yo‘q.</p>
+        <p>Misollar: $3x^2y$ ning darajasi — $3$; $-7$ niki — $0$; $5x_1x_2x_3$ niki — $3$. Hayotdan: $abc$ hajm — uchinchi daraja, $ab$ yuz — ikkinchi (o‘lchamlik). ML da: <code>PolynomialFeatures</code> dagi $x_1x_2$ belgining darajasi $2$, $x_1^2$ niki ham.</p>
+        <p>Kontrmisol: $x^2y$ ning darajasi $2$ emas (bu faqat $x$ bo‘yicha daraja) va «$(2, 1)$ juft» ham emas — daraja bitta $3$ soni. $0 \cdot x^5$ ning darajasi aniqlanmaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$i_1 + \ldots + i_m$ yig‘indidagi satr ko‘chirilgan joydagi «$+ \ldots$» va «$\ldots +$» belgilari — bitta ko‘chirish; iqtibosda bir marta berilgan. Kitobda kursiv bilan faqat ruscha «Stepenyu odnochlena» («birhadning darajasi») so‘zlari ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="Ta’rif (polinomning darajasi)">TA’RIF. $f$, $f \in K[x_1, \ldots, x_m]$, <em>nolmas polinomning darajasi</em> deb $f$ polinomning normal tasviriga kiruvchi nolmas birhadlar darajalarining eng kattasiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Polinomning darajasi — 1.6-teoremadagi $n$ soni; to‘g‘ri aniqlanganlik (yozuvga bog‘liq emaslik) normal tasvirning yagonaligi bilan ta’minlanadi.</p>
+        <p>Misollar: $\deg(3x^2y - xy + 5x + 2y - 7) = 3$; $\deg(x^2 + y^2 - 1) = 2$; $\deg 5 = 0$. Hayotdan: formulaning «tartibi» — eng murakkab qo‘shiluvchisi bo‘yicha. <code>sympy</code> da: <code>Poly(f, x, y).total_degree()</code>.</p>
+        <p>Kontrmisol: $x^3 + xy^4$ ning darajasi — $5$; u $3$ ham ($x$ bo‘yicha eng katta daraja), $4$ ham ($y$ bo‘yicha) emas: barcha o‘zgaruvchilar bo‘yicha umumiy daraja va alohida o‘zgaruvchi bo‘yicha daraja — turli narsalar. 1-rasmda bu — eng uzoq diagonalning raqami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492">Nol polinomning darajasi aniqlanmaydi.</summary>
+      <div class="sent-body">
+        <p>Nol polinomda nolmas birhadlar yo‘q, «eng katta daraja» ham yo‘q. 14-bobdagi kabi: bu nolmas $f$, $g$, $f + g$, $fg$ ni talab qilib, 1.7-teoremani istisnolarsiz ifodalashga imkon beradi. (Ba’zi adabiyotlarda $\deg 0 = -\infty$ deb olinadi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492">$f$ polinomning darajasi $\deg f$ simvoli bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Inglizcha <em>degree</em> (lotincha <em>gradus</em>) — «daraja» so‘zidan. Bir o‘zgaruvchili polinomlardagi simvolning o‘zi; $m = 1$ da yangi ta’rif eskisi bilan ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="Ta’rif (bir jinsli polinom)">TA’RIF. $n$-darajali $f$ polinom <em>bir jinsli</em> deb ataladi, agar quyidagi tenglik o‘rinli bo‘lsa: $$f = \sum_{i_1 + \ldots + i_m = n} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}.$$</summary>
+      <div class="sent-body">
+        <p>Bir jinsli (homogeneous) polinom — barcha nolmas hadlari bir xil $n$-darajali polinom; normal tasvirida faqat bitta qavs bor. Asosiy xossasi: $f(tx_1, \ldots, tx_m) = t^nf(x_1, \ldots, x_m)$.</p>
+        <div class="env example" data-name="bir jinsli polinomlar">
+          <p><b>(a) Sonlarda.</b> $x^2 + 2xy + y^2$ (darajasi $2$), $x^3 - 3xy^2$ (darajasi $3$), $5$ (darajasi $0$).</p>
+          <p><b>(b) Hayotdan.</b> Yuzni o‘lchamlar orqali ifodalaydigan formula — $2$-darajali bir jinsli: barcha o‘lchamlar ikki marta kattalashtirilsa, yuz to‘rt marta ortadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $x^{\mathsf T}Ax = \sum a_{ij}x_ix_j$ kvadratik forma va $(x^{\mathsf T}z)^2$ yadro ($z$ tayinlanganda $x$ ning koordinatalariga nisbatan) — $2$-darajali bir jinsli polinomlar; $\|w\|^2 = w_1^2 + \ldots + w_m^2$ L2-regulyarizator ham shunday.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x^2 + y$ bir jinsli emas: hadlarining darajalari $2$ va $1$. $x^2 + y^2 - 1$ ham emas (ozod hadining darajasi $0$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="Ta’rif (chiziqli polinom)">Birinchi darajali bir jinsli polinom <em>chiziqli polinom</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Chiziqli polinom — $a_1x_1 + \ldots + a_mx_m$, $a_i$ larning hammasi ham nol emas, ozod hadsiz. Misollar: $2x - 3y$; $x_1 + x_2 + x_3$; ML da — siljishsiz chiziqli model $w^{\mathsf T}x$; hayotdan — narxlar tayinlanganda savatning qiymati $\sum p_iq_i$.</p>
+        <p>Kontrmisol: $x + y + 1$ — bu ma’noda chiziqli emas (bir jinsli emas), garchi maktabda bunday funksiya chiziqli deb atalsa ham; $xy$ — bir jinsli, lekin ikkinchi darajali.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492">Polinom darajasining eng sodda xossalarini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>1.7-teoremaga o‘tish — bu teorema bitta o‘zgaruvchi uchun 14.1.5-, 14.1.6- va 14.1.7-tasdiqlarning analogi (<a data-lesson="7.68"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.7-teorema">1.7-TEOREMA. <em>$f$ va $g$ — $\mathscr{K}[x_1, \ldots, x_m]$ polinomlar halqasining istalgan nolmas polinomlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: ikkita nolmas polinom, ularning darajalari aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.7-teorema"><em>U holda:</em><br>(1) <em>agar</em> $f + g \neq 0$ <em>bo‘lsa,</em> $\deg(f + g) \leqslant \max\{\deg f, \deg g\}$;<br>(2) <em>agar $f \cdot g$ nolmas polinom bo‘lsa,</em> $\deg(fg) \leqslant \deg f + \deg g$;<br>(3) <em>agar $\mathscr{K}$ butunlik sohasi bo‘lsa,</em> $\deg(fg) = \deg f + \deg g$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>(1)</strong> Qo‘shishda yangi birhadlar paydo bo‘lmaydi, yuqori hadlar esa qisqarib ketishi mumkin. Misol: $f = x^2 + y$, $g = -x^2 + 1$: $f + g = y + 1$, $\deg = 1 &lt; 2$.</li>
+          <li><strong>(2)</strong> $p$- va $q$-darajali birhadlarning ko‘paytmasi — $p + q$-darajali birhad; $\deg f + \deg g$ dan kattasi hosil bo‘lmaydi, lekin yuqori hadlar qisqarib ketishi yoki nolga aylanishi mumkin. $\mathbf{Z}_6$ ustida: $(2xy + 1)(3x + 1) = 6x^2y + 2xy + 3x + 1 = 2xy + 3x + 1$, darajasi $2 &lt; 3$.</li>
+          <li><strong>(3)</strong> Butunlik sohasi ustida — tenglik. $\mathbf{Z}$ ustidagi misol: $(x^2 + y)(x - y) = x^3 - x^2y + xy - y^2$, $\deg = 3 = 2 + 1$.</li>
+        </ul>
+        <p>Hayotdan: kattaliklar ko‘paytmasining o‘lchamligi — o‘lchamliklar yig‘indisi. Dasturlashda: <code>ZZ</code> va <code>QQ</code> ustida <code>(f*g).total_degree() == f.total_degree() + g.total_degree()</code>; <code>GF(4)</code> ustida ham shunday (maydon), lekin $\mathbf{Z}_4$ ustida endi unday emas (2-rasm).</p>
+        <div class="env warn" data-label="(3) ga butunlik sohasisiz kontrmisol">
+          <p>$\mathbf{Z}_4$: $(2x + 1)(2y + 1) = 4xy + 2x + 2y + 1 = 2x + 2y + 1$, darajasi $1 &lt; 2$. $(2x^2)(2y) = 4x^2y = 0$ da esa ko‘paytma nol va (2) ni qo‘llab bo‘lmaydi («$f \cdot g$ — nolmas» sharti muhim).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(3) bandda $\deg f + \deg g$ dagi «$+$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan. (1)–(3) bandlar kitobda, iqtibosdagi kabi, yangi satrdan boshlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.7-teoremaning isboti">1.7-teoremaning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbot. $\deg f = p$, $\deg g = q$ bo‘lsin, $f = f_0 + \ldots + f_p$, $g = g_0 + \ldots + g_q$ — normal tasvirlar, $f_k$, $g_k$ — $k$-darajali bir jinsli komponentalar, $f_p \neq 0$, $g_q \neq 0$ bo‘lsin.</p>
+        <p>(1) $f + g = \sum_k (f_k + g_k)$, darajasi $\max\{p, q\}$ dan katta komponentalar yo‘q; $f + g \neq 0$ bo‘lgani uchun uning darajasi — $f_k + g_k \neq 0$ bo‘lgan eng katta $k$, bu esa $k \leqslant \max\{p, q\}$.</p>
+        <p>(2) $fg = \sum_{k, l} f_kg_l$ va $f_kg_l$ — $k + l \leqslant p + q$-darajali birhadlar yig‘indisi (birhadlar ko‘paytmasi $a_{(i)}x^{(i)} \cdot b_{(j)}x^{(j)} = a_{(i)}b_{(j)}x^{(i) + (j)}$). Demak, $fg$ ning barcha nolmas hadlari darajasi $\leqslant p + q$.</p>
+        <p>(3) $fg$ ning $p + q$-darajali komponentasi $f_pg_q$ ga teng. Butunlik sohasi ustidagi $\mathscr{K}[x_1, \ldots, x_m]$ halqa — butunlik sohasi (1.3-teorema), shuning uchun $f_pg_q \neq 0$; bu — $p + q$-darajali bir jinsli polinom, demak, $\deg(fg) = p + q$.</p>
+      </div>
+    </details>
+
+    <div data-widget="product-degree" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. $f$, $g$ juftligini va $\mathbf{Z}$, $\mathbf{Z}_4$ yoki $\mathbf{Z}_6$ koeffitsiyentlar halqasini tanlang. Ko‘k nuqtalar — $f$ ning hadlari, to‘q sariq nuqtalar — $g$ ning hadlari, koeffitsiyenti yozib qo‘yilgan matn rangidagi nuqtalar — $fg$ ko‘paytmaning hadlari; bo‘sh doiracha — ko‘paytmaning koeffitsiyenti $4$ yoki $6$ modul bo‘yicha nolga aylangan hadi. To‘q sariq uzuq kesma — $i + j = \deg f + \deg g$ diagonal. $\mathbf{Z}$ ustida unda hamisha $fg$ ning hadi bor (1.7-teorema (3)); $\mathbf{Z}_4$ va $\mathbf{Z}_6$ ustida yuqori hadlar yo‘qolishi va $\deg(fg) &lt; \deg f + \deg g$ bo‘lishi mumkin, oxirgi juftlik uchun esa $\mathbf{Z}_4$ ustida ko‘paytma nol.</p>
+    </div>
+  </div>
+</section>
+
+<section id="factorial">
+  <h2>Polinomlar halqasining faktorialligi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomlar halqasining faktorialligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492">14.3.7-teoremaga o‘xshash teoremani isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>14.3.7-teorema (<a data-lesson="7.70"></a>): agar $\mathscr{K}$ halqa faktorial bo‘lsa, $\mathscr{K}[x]$ faktorial. Faktorial halqa — har bir nolmas teskarilanuvchi bo‘lmagan elementi tub elementlar ko‘paytmasiga tartib va assotsiatsiyalanganlik aniqligida bir qiymatli yoyiladigan butunlik sohasi (<a data-lesson="7.66"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.8-teorema">1.8-TEOREMA. <em>$\mathscr{K}$ — faktorial halqa bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart. Faktorial halqalarga misollar: $\mathbf{Z}$, istalgan maydon, $\mathbf{Z}[i]$, $\mathbf{Q}[t]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.8-teorema"><em>U holda $\mathscr{K}$ ustidagi, $x_1, \ldots, x_n$ ga nisbatan $\mathscr{K}[x_1, \ldots, x_n]$ polinomlar halqasi ham faktorial bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>$n$ ta o‘zgaruvchili har bir nolmas teskarilanuvchi bo‘lmagan polinom keltirilmaydigan (tub) ko‘paytuvchilarga tartib va birning bo‘luvchilari bo‘lgan ko‘paytuvchilar aniqligida bir qiymatli yoyiladi.</p>
+        <div class="env example" data-name="1.8-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[x, y]$ da: $2x^2 - 2y^2 = 2(x - y)(x + y)$, boshqa yoyilma yo‘q (o‘rin almashtirishlar va ishoralarni hisobga olmaganda). $x^2y + xy^2 = xy(x + y)$.</p>
+          <p><b>(b) Hayotdan.</b> Sonni tub ko‘paytuvchilarga yoyish kabi: polinomning bo‘linmas g‘ishtchalardan tuzilgan «retsepti» yagona.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(2*x**2 - 2*y**2)</code> ushbuni qaytaradi: <code>(2, [(x - y, 1), (x + y, 1)])</code>; algoritm yoyilmaning yagonaligiga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Faktorial bo‘lmagan $\mathbf{Z}[\sqrt{-5}]$ ustidagi $\mathbf{Z}[\sqrt{-5}][x, y]$ halqa faktorial emas: $6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$ konstantaning o‘ziyoq ikki usulda yoyiladi. Faktoriallik «bosh ideallar halqasi» degani ham emas: $\mathbf{Q}[x, y]$ faktorial, lekin $(x, y)$ ideal bosh emas (2-mashq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.8-teoremaning isboti"><span class="sp">Isbot.</span> Teorema $n$ bo‘yicha induksiya bilan isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Reja: $n$ ta o‘zgaruvchili halqa — $n - 1$ ta o‘zgaruvchili halqa ustidagi bir $x_n$ o‘zgaruvchili polinomlar halqasi; har bir qadamda — 14.3.7-teorema.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492" data-role="1.8-teoremaning isboti">$n = 1$ uchun tasdiq 14.3.7-teoremaga ko‘ra to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Baza: $\mathscr{K}[x_1]$ — faktorial halqa ustidagi bir o‘zgaruvchili polinomlar halqasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="492–493" data-role="1.8-teoremaning isboti">$\mathscr{K}$ ustidagi, $x_1, \ldots, x_{n-1}$ ga nisbatan $\mathscr{K}[x_1, \ldots, x_{n-1}]$ polinomlar halqasi faktorial deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.8-teoremaning isboti">U holda $\mathscr{K}[x_1, \ldots, x_n]$ halqa ham faktorial ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.8-teoremaning isboti">1.1-teoremaga ko‘ra, $$\mathscr{K}[x_1, \ldots, x_n] = \mathscr{K}[x_1]\ldots[x_n] = (\mathscr{K}[x_1]\ldots[x_{n-1}])[x_n] = (\mathscr{K}[x_1, \ldots, x_{n-1}])[x_n].$$</summary>
+      <div class="sent-body">
+        <p>Birinchi va uchinchi tengliklar — $n$ va $n - 1$ ta element uchun 1.1-teorema, ikkinchisi — karrali kengaytma ta’rifi. Natija: $n$ ta o‘zgaruvchili halqa = $\mathscr{K}[x_1, \ldots, x_{n-1}]$ ustidagi, $x_n$ ga nisbatan polinomlar halqasi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$=$» belgisi satr ko‘chirilgan joyda ikki marta bosilgan (satr oxirida va keyingi satr boshida); iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.8-teoremaning isboti">Induksiya faraziga ko‘ra, $\mathscr{K}[x_1, \ldots, x_{n-1}]$ halqa faktorial.</summary>
+      <div class="sent-body">
+        <p>Qadamdagi koeffitsiyentlar halqasi faktorial.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.8-teoremaning isboti">Demak, 14.3.7-teoremaga ko‘ra uning $\mathscr{K}[x_1, \ldots, x_{n-1}]$ halqa ustida transsendent bo‘lgan $x_n$ element yordamidagi $(\mathscr{K}[x_1, \ldots, x_{n-1}])[x_n]$ kengaytmasi ham faktorial.</summary>
+      <div class="sent-body">
+        <p>$x_n$ ning oldingi o‘zgaruvchilar halqasi ustida transsendentligi — polinomlar halqasining ta’rifi (<a href="#s44">№&nbsp;44</a>, <a href="#s53">№&nbsp;53</a>); demak, bu — faktorial halqa ustidagi bir o‘zgaruvchili polinomlar halqasi va 14.3.7-teoremani qo‘llash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.8-teoremaning isboti">Shunday qilib, $\mathscr{K}[x_1, \ldots, x_n]$ polinomlar halqasi istalgan natural $n$ uchun faktorialdir. □</summary>
+      <div class="sent-body">
+        <p>Induksiya yakunlandi (barcha $n \geqslant 1$ uchun).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1.9-natija">1.9-NATIJA. <em>$\mathscr{F}$ maydon ustidagi $\mathscr{F}[x_1, \ldots, x_n]$ polinomlar halqasi faktorial.</em></summary>
+      <div class="sent-body">
+        <p>Maydon faktorial: unda nolmas teskarilanuvchi bo‘lmagan elementlar yo‘q, yoyilma sharti trivial bajariladi (<a data-lesson="7.66"></a>). 1.8-teoremaga ko‘ra $\mathscr{F}[x_1, \ldots, x_n]$ ham faktorial.</p>
+        <p>Misollar: $\mathbf{Q}[x, y]$ da $x^2 - y^2 = (x - y)(x + y)$ yoyilma bir qiymatli; $\mathbf{C}[x, y]$ da $x^2 + y^2 = (x + iy)(x - iy)$, $\mathbf{Q}$ ustida esa o‘sha polinom keltirilmaydi — keltirilmaslik maydonga bog‘liq, yoyilmaning yagonaligi esa yo‘q. Umumlashtirishga kontrmisol: $\mathbf{Q}[x, y]/(x^2 - y^3)$ — polinomlar halqasi emas va faktorial ham emas ($x \cdot x = y \cdot y \cdot y$).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1-mashq"><strong>1.</strong> Ikki o‘zgaruvchili quyidagi polinomlar ratsional sonlar maydoni ustida keltirilmasligini ko‘rsating:</summary>
+      <div class="sent-body">
+        <p>Keltirilmaydigan polinom — ikkita teskarilanuvchi bo‘lmagan polinom ko‘paytmasi ko‘rinishida yozib bo‘lmaydigan nolmas, teskarilanuvchi bo‘lmagan polinom (<a data-lesson="7.69"></a>). $\mathbf{Q}[x, y]$ ning teskarilanuvchi elementlari — nolmas konstantalar (1.7-teorema (3) ga ko‘ra: $fg = 1 \Rightarrow \deg f + \deg g = 0$). Demak, keltiriladiganlik — musbat darajali ikki ko‘paytuvchiga yoyilishdir. Yechimlar — (a), (b) bandlarda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1-mashq (a)">(a) $3x^2 - y$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $f = 3x^2 - y$ ga $\mathbf{Q}[x]$ ustidagi, $y$ ga nisbatan polinom sifatida qaraymiz (1.1-teorema): $f = 3x^2 + (-1) \cdot y$, $y$ bo‘yicha darajasi $1$ ga teng. $f = gh$ bo‘lsin. $y$ bo‘yicha darajalar qo‘shiladi ($\mathbf{Q}[x]$ — butunlik sohasi, 14.1.7-tasdiq), shuning uchun ko‘paytuvchilardan birining, aytaylik, $g$ ning $y$ bo‘yicha darajasi $0$, ya’ni $g \in \mathbf{Q}[x]$. U holda $g$ ikkala koeffitsiyentni ham bo‘ladi: $3x^2$ ni ham, $-1$ ni ham. $\mathbf{Q}[x]$ da $-1$ ning bo‘luvchisi — nolmas konstanta, demak, $g$ teskarilanuvchi. Shunday qilib, $f$ polinom $\mathbf{Q}$ ustida keltirilmaydi.</p>
+        <p>Xuddi shu mulohaza so‘zma-so‘z $\mathbf{C}$ ustida ham o‘tadi: <b>$3x^2 - y$ kompleks sonlar maydoni ustida ham keltirilmaydi</b>. Tekshirilgan: <code>sympy.factor_list(3*x**2 - y, extension=I)</code> ko‘paytuvchilarni topmaydi. Geometrik jihatdan: $y = 3x^2$ — bitta parabola, bir juft egri chiziq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1-mashq (b)">(b) $x^2 + y^2 - 1$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Darhol $\mathbf{C}$ ustida isbotlaymiz (bundan $\mathbf{Q}$ ustida ham kelib chiqadi: $\mathbf{Q}$ ustidagi yoyilma $\mathbf{C}$ ustidagi yoyilma ham bo‘lar edi). Daraja $2$; agar teskarilanuvchi bo‘lmagan $g$, $h$ uchun $f = gh$ bo‘lsa, 1.7-teorema (3) ga ko‘ra $\deg g = \deg h = 1$: $g = ax + by + c$, $h = a'x + b'y + c'$. Koeffitsiyentlarni taqqoslaymiz: $aa' = 1$, $bb' = 1$, $ab' + a'b = 0$ ($xy$ oldida), $cc' = -1$, $ac' + a'c = 0$ ($x$ oldida), $bc' + b'c = 0$ ($y$ oldida). $g$ ni $a'$ ga, $h$ ni esa $a$ ga ko‘paytirib, $a = a' = 1$ deb hisoblash mumkin. U holda $b' = 1/b$ va $1/b + b = 0$, ya’ni $b^2 = -1$; $c' = -1/c$ va $-1/c + c = 0$, ya’ni $c^2 = 1$. Oxirgi shart: $bc' + b'c = -\frac{b}{c} + \frac{c}{b} = \frac{c^2 - b^2}{bc} = \frac{1 - (-1)}{bc} = \frac{2}{bc} \neq 0$ — ziddiyat. Demak, $x^2 + y^2 - 1$ <b>$\mathbf{Q}$ ustida ham, $\mathbf{C}$ ustida ham keltirilmaydi</b>.</p>
+        <p>Taqqoslang: $x^2 + y^2 = (x + iy)(x - iy)$ yoyilma $\mathbf{C}$ ustida bor, ya’ni bu polinom keltiriladi — bunga aynan $-1$ ozod had xalaqit beradi. <code>sympy.factor_list(x**2 + y**2 - 1, extension=I)</code> bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="1-mashq">Bu polinomlar kompleks sonlar maydoni ustida keltiriladimi?</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> yo‘q, ikkalasi ham $\mathbf{C}$ ustida keltirilmaydigan bo‘lib qoladi (isbotlari — (a) va (b) bandlarda). Bir o‘zgaruvchili holdan farqli ravishda, algebraik yopiq maydon ustida ikki o‘zgaruvchili polinomlar istalgan darajada keltirilmaydigan bo‘lishi mumkin: (a) dagi mulohazaning o‘zi bilan $x^n - y$ istalgan $n$ da keltirilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="2-mashq"><strong>2.</strong> $\mathscr{F}$ maydon ustidagi ikki o‘zgaruvchili $\mathscr{F}[x, y]$ polinomlar halqasi bosh ideallar halqasi emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $I = (x, y)$ idealni — ozod hadsiz polinomlarni — qaraymiz. $I = (d)$ bo‘lsin. U holda $d \mid x$ va $d \mid y$. $x = dq$ dan 1.7-teorema (3) ga ko‘ra $\deg d \leqslant 1$. Agar $\deg d = 1$ bo‘lsa, $q$ — konstanta, $d = cx$ ($c \neq 0$), lekin $cx \nmid y$: $cx \cdot r$ ning har bir hadida $x$ bor, $y$ da esa yo‘q. Demak, $\deg d = 0$, $d$ — nolmas konstanta, $I = (d)$ — butun halqa, $1 \in I$: $1 = xu + yv$. $x = y = 0$ ni qo‘yamiz (ozod hadlarni taqqoslaymiz): chapda $1$, o‘ngda $0$ — ziddiyat. Shunday qilib, $(x, y)$ bosh ideal emas, $\mathscr{F}[x, y]$ — bosh ideallar halqasi emas (garchi u 1.9-natijaga ko‘ra faktorial bo‘lsa ham).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="3-mashq"><strong>3.</strong> $\mathscr{F}[x, y]$ — $\mathscr{F}$ maydon ustidagi ikki o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Mashqning sharti; topshiriq — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="3-mashq">$\mathscr{F}[x, y]/(x - y)$ faktor-halqa $\mathscr{F}[x]$ halqaga izomorf ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\psi\colon \mathscr{F}[x, y] \to \mathscr{F}[x]$, $\psi(f(x, y)) = f(x, x)$ akslantirish ($y$ o‘rniga $x$ ni qo‘yish) — halqalar gomomorfizmi (o‘rniga qo‘yish yig‘indi va ko‘paytmani saqlaydi) hamda epimorfizm: faqat $x$ ga bog‘liq polinomlar uchun $\psi(g(x)) = g(x)$.</p>
+        <p>Yadro. $f$ ni $\mathscr{F}[x]$ ustidagi, $y$ ga nisbatan polinom sifatida yozamiz (1.1-teorema) va $y - x$ ga bo‘lamiz — bosh koeffitsiyenti $1$, qoldiqli bo‘lish mumkin: $f = (y - x)q + r$, bu yerda $r \in \mathscr{F}[x]$. $y = x$ o‘rniga qo‘yish $\psi(f) = r$ ni beradi. Shuning uchun $\psi(f) = 0 \iff r = 0 \iff (x - y) \mid f$, ya’ni $\operatorname{Ker}\psi = (x - y)$.</p>
+        <p>Halqalar epimorfizmlari haqidagi teoremaga ko‘ra (13.1.6-teorema, <a data-lesson="7.64"></a>) $\mathscr{F}[x, y]/(x - y) \cong \mathscr{F}[x]$. Misol: $x^2 - y^2 + y$ sinfi $x^2 - x^2 + x = x$ ga o‘tadi; haqiqatan ham, $x^2 - y^2 + y - x = (x - y)(x + y - 1)$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Umumiy daraja — bitta o‘zgaruvchi bo‘yicha daraja emas">
+    <p>$\deg(x^3 + xy^4) = 5$: birhadning darajasi — barcha ko‘rsatkichlar yig‘indisi. $x$ bo‘yicha ($3$) va $y$ bo‘yicha ($4$) darajalar — boshqa sonlar.</p>
+  </div>
+  <div class="env warn" data-label="Har bir element transsendent — bu hali erklilik emas">
+    <p>$\pi$ va $\pi^2$ sonlari $\mathbf{Q}$ ustida transsendent, lekin $x_1^2 - x_2 = 0$. 1.2-teoremaga ko‘ra $x_s$ ning $\mathscr{K}$ ustida emas, balki $\mathscr{K}[x_1, \ldots, x_{s-1}]$ halqa ustida transsendentligi kerak.</p>
+  </div>
+  <div class="env warn" data-label="deg(fg) = deg f + deg g — faqat butunlik sohasi ustida">
+    <p>$\mathbf{Z}_6$ ustida: $(2xy + 1)(3x + 1) = 2xy + 3x + 1$, darajasi $2 &lt; 3$. Umumiy holda faqat 1.7-teorema (2) dagi tengsizlik to‘g‘ri, nolmas polinomlarning ko‘paytmasi esa nol bo‘lishi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Faktoriallik — «bosh ideallar» emas">
+    <p>$\mathbf{Q}[x, y]$ faktorial (1.9-natija), lekin $(x, y)$ ideal bosh emas (2-mashq). Maydon ustida bitta o‘zgaruvchi uchun bular ustma-ust tushardi, ikkita uchun — yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="C ustida ikki o‘zgaruvchili polinomning keltirilmasligi">
+    <p>$\mathbf{C}$ ustida darajasi $1$ dan katta bir o‘zgaruvchili polinom hamisha keltiriladi, ikki o‘zgaruvchilisi esa — yo‘q: $x^2 + y^2 - 1$ polinom $\mathbf{C}$ ustida keltirilmaydi (1 (b)-mashq), garchi $x^2 + y^2 = (x + iy)(x - iy)$ bo‘lsa ham.</p>
+  </div>
+  <div class="env warn" data-label="Bir jinsli ≠ maktabdagi ma’noda «chiziqli»">
+    <p>Kulikovda chiziqli polinom — birinchi darajali bir jinsli polinom: $2x - 3y$. $x + y + 1$ polinom bir jinsli emas va chiziqli polinom deb atalmaydi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: $(K[x_1, \ldots, x_{m-1}])[x_m]$ o‘rniga $(K[x_1, \ldots, x_m])[x_m]$ (<a href="#s10">№&nbsp;10</a>); $\mathbf{N}^m$ o‘rniga $M \subset \mathbf{N}^n$ (<a href="#s25">№&nbsp;25</a>); «$m$ karrali» o‘rniga «$k$ karrali» (<a href="#s42">№&nbsp;42</a>, <a href="#s43">№&nbsp;43</a>); 14.1.4 o‘rniga 14.1.2-teoremaga (<a href="#s49">№&nbsp;49</a>) va 14.1.8 o‘rniga 14.1.6-teoremaga (<a href="#s52">№&nbsp;52</a>) havola; $S_k$ ta’rifida $\mathbf{N}^m$ o‘rniga $\mathbf{N}^k$ (<a href="#s67">№&nbsp;67</a>); $i_1 + \ldots + i_m$ o‘rniga $i_1 + \ldots + i_n$ (<a href="#s75">№&nbsp;75</a>); $s$ o‘rniga $m$ (<a href="#s81">№&nbsp;81</a>, <a href="#s83">№&nbsp;83</a>); (7) da yopilmagan qavs va $j$ o‘rniga $i$ ko‘rsatkichlar (<a href="#s84">№&nbsp;84</a>); $\mathscr{K}[x_1\ldots x_m]$ va $\mathscr{K}[x_1\ldots x_n]$ da tushib qolgan vergullar (<a href="#s43">№&nbsp;43</a>, <a href="#s61">№&nbsp;61</a>); $k \in \{\ldots\}$ o‘rniga $k = \{0, 1, \ldots, n\}$ (<a href="#s85">№&nbsp;85</a>). Noaniqlik: $m$ harfi band, lekin koeffitsiyentlarning eng katta darajasi uchun ham ishlatilgan (<a href="#s18">№&nbsp;18</a>). Bosma nuqsoni: $x_m^0$ dagi $0$ ko‘rsatkich (<a href="#s31">№&nbsp;31</a>). Transsendent element ta’rifidagi $\sum_{i=1}^{n}$ yig‘indi $0$ dan emas, $1$ dan boshlanadi — ta’riflar teng kuchli (<a href="#s22">№&nbsp;22</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{K}$ va $x_1, \ldots, x_m$ <strong>yasagan qism halqa</strong> — ularni o‘z ichiga olgan eng kichik qism halqa; $\mathscr{K}[x_1, \ldots, x_m]$. <strong>1.1-teorema</strong>: $\mathscr{K}[x_1, \ldots, x_m] = \mathscr{K}[x_1][x_2]\ldots[x_m]$.</li>
+      <li><strong>Algebraik erklilik</strong>: $\sum a_{(i)}x_1^{i_1}\ldots x_m^{i_m} = 0 \Rightarrow$ barcha $a_{(i)} = 0$. <strong>1.2-teorema</strong>: erklilik $\iff$ har bir $x_s$ element $\mathscr{K}[x_1, \ldots, x_{s-1}]$ ustida transsendent.</li>
+      <li>$\mathscr{K}[x_1, \ldots, x_m]$ <strong>polinomlar halqasi</strong> — $m$ karrali transsendent kengaytma; istalgan nolmas kommutativ $\mathscr{K}$ uchun mavjud va $\mathscr{K}$ butunlik sohasi bo‘lsa, u ham butunlik sohasidir (<strong>1.3-teorema</strong>); izomorfizm aniqligida yagona (<strong>1.4-teorema</strong>, <strong>1.5-natija</strong>).</li>
+      <li><strong>Normal tasvir</strong> (1.6-teorema): $f = \sum_{k=0}^{n}\sum_{(i) \in S_k} a_{(i)}x_1^{i_1}\ldots x_m^{i_m}$, yagona. Birhadning <strong>darajasi</strong> — $i_1 + \ldots + i_m$, polinomniki — nolmas hadlar darajalarining eng kattasi; <strong>bir jinsli</strong> polinom — barcha hadlari bir xil darajali, <strong>chiziqli</strong> — birinchi darajali bir jinsli.</li>
+      <li><strong>1.7-teorema</strong>: $\deg(f + g) \leqslant \max\{\deg f, \deg g\}$, $\deg(fg) \leqslant \deg f + \deg g$, butunlik sohasi ustida — tenglik.</li>
+      <li><strong>1.8-teorema</strong>: faktorial $\mathscr{K}$ ustida $\mathscr{K}[x_1, \ldots, x_n]$ halqa faktorial; <strong>1.9-natija</strong>: maydon ustidagi $\mathscr{F}[x_1, \ldots, x_n]$ faktorial (lekin $n \geqslant 2$ da bosh ideallar halqasi emas).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "1.1-teorema nimani tasdiqlaydi?", "options": ["$\\mathscr{K}[x_1, \\ldots, x_m] = \\mathscr{K}[x_1][x_2]\\ldots[x_m]$ — elementlarni birdaniga yoki bittadan biriktirish mumkin", "$\\mathscr{K}[x_1, \\ldots, x_m]$ — butunlik sohasi", "$x_1, \\ldots, x_m$ elementlar algebraik erkli", "$\\mathscr{K}[x_1, \\ldots, x_m]$ faktorial"], "answer": 0, "explain": "$\\mathscr{K}$ va barcha $x_i$ lar birdaniga yasagan qism halqa navbat bilan biriktirish natijasi bilan ustma-ust tushadi; isboti — $m$ bo‘yicha induksiya va ikki kirish munosabati bilan."},
+      {"q": "$\\mathbf{Q}[t]$ halqaning $x_1 = t$ va $x_2 = t^2$ elementlari:", "options": ["$\\mathbf{Q}$ ustida algebraik erkli", "algebraik bog‘liq: $x_1^2 - x_2 = 0$", "$\\mathbf{Q}$ ustida transsendent emas", "ikki o‘zgaruvchili polinomlar halqasini yasaydi"], "answer": 1, "explain": "Ularning har biri $\\mathbf{Q}$ ustida transsendent, lekin majmua bog‘liq; $t^2$ element $\\mathbf{Q}[t]$ ustida transsendent emas (1.2-teorema)."},
+      {"q": "$x^3 + xy^4 - 2$ polinomning darajasi qancha?", "options": ["$3$", "$4$", "$5$", "$7$"], "answer": 2, "explain": "$xy^4$ birhadning darajasi — $1 + 4 = 5$, bu nolmas hadlar darajalarining eng kattasi."},
+      {"q": "$m = 3$ da $S_2$ nechta elementdan iborat?", "options": ["$3$", "$4$", "$6$", "$9$"], "answer": 2, "explain": "$|S_k| = \\binom{k + m - 1}{m - 1} = \\binom{4}{2} = 6$: $x^2, y^2, z^2, xy, xz, yz$."},
+      {"q": "Polinomlardan qaysi biri bir jinsli?", "options": ["$x^2 + y$", "$x^2 + y^2 - 1$", "$x^3 - 3xy^2$", "$x + y + 1$"], "answer": 2, "explain": "$x^3$ va $-3xy^2$ hadlarning ikkalasi ham $3$-darajali; qolganlarida turli darajali hadlar bor."},
+      {"q": "$\\mathbf{Z}_6$ ustida: $f = 2xy + 1$, $g = 3x + 1$. $\\deg(fg)$ nimaga teng?", "options": ["$3$", "$2$", "$1$", "aniqlanmagan"], "answer": 1, "explain": "$\\mathbf{Z}_6$ da $fg = 6x^2y + 2xy + 3x + 1 = 2xy + 3x + 1$, darajasi $2 &lt; \\deg f + \\deg g = 3$: $\\mathbf{Z}_6$ butunlik sohasi emas."},
+      {"q": "Nega $\\mathscr{K}$ butunlik sohasi ustida $\\deg(fg) = \\deg f + \\deg g$?", "options": ["chunki eng yuqori $f_p$, $g_q$ bir jinsli komponentalar nolmas va $\\mathscr{K}[x_1, \\ldots, x_m]$ — butunlik sohasi", "chunki $\\mathscr{K}$ — maydon", "chunki polinomlar bir jinsli", "bu istalgan halqa ustida to‘g‘ri"], "answer": 0, "explain": "$fg$ ning $p + q$-darajali komponentasi 1.3-teoremaga ko‘ra $f_pg_q \\neq 0$."},
+      {"q": "1.9-natija nimani tasdiqlaydi?", "options": ["$\\mathscr{F}[x_1, \\ldots, x_n]$ — bosh ideallar halqasi", "$\\mathscr{F}[x_1, \\ldots, x_n]$ faktorial", "$\\mathscr{F}$ ustidagi barcha polinomlar keltirilmaydi", "$\\mathscr{F}[x_1, \\ldots, x_n]$ — maydon"], "answer": 1, "explain": "Maydon faktorial va 1.8-teoremaga ko‘ra polinomlar halqasi ham faktorial. $n \\geqslant 2$ da u bosh ideallar halqasi emas: $(x, y)$ ideal bosh emas."},
+      {"q": "$x^2 + y^2 - 1$ polinom $\\mathbf{C}$ ustida keltiriladimi?", "options": ["ha, $(x + iy)(x - iy) - 1$", "ha, ikki chiziqli ko‘paytuvchiga", "yo‘q, u $\\mathbf{Q}$ ustida ham, $\\mathbf{C}$ ustida ham keltirilmaydi", "faqat $\\mathbf{R}$ ustida keltiriladi"], "answer": 2, "explain": "Chiziqli ko‘paytuvchilarga yoyish $b^2 = -1$, $c^2 = 1$ va $\\frac{2}{bc} = 0$ shartlarga olib keladi — ziddiyat (1 (b)-mashq)."},
+      {"q": "$\\mathscr{F}[x, y]/(x - y)$ nimaga izomorf?", "options": ["$\\mathscr{F}$", "$\\mathscr{F}[x]$", "$\\mathscr{F}[x, y]$", "$\\mathscr{F}[x]/(x)$"], "answer": 1, "explain": "$y \\mapsto x$ o‘rniga qo‘yish — $\\mathscr{F}[x]$ ustiga yadrosi $(x - y)$ bo‘lgan epimorfizm; epimorfizmlar haqidagi teoremaga ko‘ra faktor-halqa $\\mathscr{F}[x]$ ga izomorf (3-mashq)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

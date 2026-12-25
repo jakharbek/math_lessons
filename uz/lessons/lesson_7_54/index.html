@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.54">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.54 Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n birinchi bobining 2-§ «Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali» paragrafi jumlama-jumla: EKUB va EKUK bo‘linish orqali, kanonik yoyilmalar orqali va ideallar orqali, EKUB ning chiziqli ifodasi, o‘zaro tub sonlar, ko‘paytmani bo‘lish haqidagi teorema va beshta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_54/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead"><span class="term">Eng katta umumiy bo‘luvchi</span> (greatest common divisor, gcd) va <span class="term">eng kichik umumiy karrali</span> (least common multiple, lcm) maktabdan tanish: $\frac{12}{18} = \frac{2}{3}$ kasrni qisqartirish — surat va maxrajni ularning EKUB i $6$ ga bo‘lish; $\frac{1}{4} + \frac{1}{6}$ ni umumiy maxrajga keltirish — EKUK $12$ ni olish. Kulikov ularni «katta» va «kichik» orqali emas, balki <em>bo‘linish</em> orqali ta’riflaydi: EKUB — barcha umumiy bo‘luvchilarga bo‘linadigan umumiy bo‘luvchi. Bunday ta’rif bo‘linish tushunchasi bor istalgan halqada ishlaydi va ishorani darhol tushuntiradi: $12$ va $18$ sonlarining ikkita EKUB i bor — $6$ va $-6$. Paragrafning bosh natijasi — <span class="term">EKUB ning chiziqli ifodasi</span> (Bézout’s identity): $a_1, \ldots, a_n$ sonlarining EKUB i butun $k_i$ lar bilan $k_1a_1 + \ldots + k_na_n$ ko‘rinishida yoziladi. Undan <span class="term">o‘zaro tub</span> (coprime) sonlarning barcha xossalari kelib chiqadi, jumladan quyidagi teorema: agar $a \mid bc$ va $a$ soni $b$ bilan o‘zaro tub bo‘lsa, u holda $a \mid c$.</p>
+  <p>Oldingi darslarga tayanamiz. Bo‘linish $b \mid a$, uning xossalari, assotsiatsiyalangan sonlar ($a \mid b$ va $b \mid a$ ⇔ $a = \pm b$, to‘rtinchi bobning 4.8-teoremasi) va qoldiqli bo‘lish — <a data-lesson="7.21"></a>. Butun sonlar halqasining ideallari, $(n) = n\mathbf{Z}$ bosh ideal, «$\mathfrak{Z}$ halqaning har bir ideali bosh» degan 1.1-teorema, tub sonlar, kanonik yoyilma va son bo‘luvchilarining tavsifi (1.7-tasdiq) — oldingi paragraf, <a data-lesson="7.53"></a>. Halqalar — <a data-lesson="7.16"></a>; $\mathfrak{Z}$ gruppaning $m\mathbf{Z}$ qism gruppalari — <a data-lesson="7.51"></a>. Keyingi paragraf, <a data-lesson="7.55"></a>, EKUB ni va uning chiziqli ifodasini topishning tez usulini — Yevklid algoritmini beradi.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kasrlar va ratsional arifmetika:</strong> <code>fractions.Fraction(8, 12)</code> o‘zida $\frac{2}{3}$ ni saqlaydi — <code>math.gcd(8, 12) = 4</code> ga bo‘ladi; simvolli matematikadagi (sympy) aniq hisoblashlar kasrlarni doimo qisqartirib boradi;</li>
+    <li><strong>kriptografiya:</strong> RSA da ochiq eksponenta $e$ soni $\varphi(n)$ bilan o‘zaro tub bo‘lishi kerak, maxfiy $d$ esa — $1 = de + k\varphi(n)$ chiziqli ifodaning koeffitsiyenti (kengaytirilgan Yevklid algoritmi, Python da <code>pow(e, -1, phi)</code>);</li>
+    <li><strong>davrlar va jadvallar:</strong> har $4$ va har $6$ kunda takrorlanadigan vazifalar har $[4, 6] = 12$ kunda ustma-ust tushadi; tovushni $44\,100$ Hz dan $48\,000$ Hz ga qayta diskretlash EKUB $300$ orqali bajariladi: chastotani $160$ ga ko‘paytirib, $147$ ga bo‘lish kerak (<code>scipy.signal.resample_poly</code>);</li>
+    <li><strong>qo‘shimcha xotirasiz aralashtirish:</strong> $i \mapsto ki \bmod n$ akslantirish aynan $\text{ekub}(k, n) = 1$ bo‘lgandagina $0, \ldots, n-1$ indekslarning o‘rnini almashtiradi; ikkilamchi xeshlash va to‘la davrli chiziqli kongruent generatorlar shunga asoslangan.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n birinchi bobi «Butun sonlar halqasida bo‘linish nazariyasi»ning 2-§ «Eng katta umumiy bo‘luvchi va eng kichik umumiy karrali» paragrafi bo‘yicha boradi, 372–379-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va noaniqliklar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm EKUB va EKUK ni kanonik yoyilmalarda hamda $(a, b)$ idealni son o‘qida ko‘rsatadi. Oxirida — barcha beshta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathbf{Z}$ (yarim qalin) — butun sonlar to‘plami; $\mathfrak{Z}$ (gotik) — butun sonlar halqasi $\langle \mathbf{Z}, +, -, \cdot, 1\rangle$. $b \mid a$ — «$b$ soni $a$ ni bo‘ladi», ya’ni biror butun $q$ uchun $a = bq$; u holda $a$ soni $b$ ga karrali, «$a$ soni $b$ ga bo‘linadi». $\sim$ belgisi — <em>assotsiatsiyalanganlik</em>: $x \mid y$ va $y \mid x$ bo‘lsa, $x \sim y$ deb yoziladi, bu $\mathfrak{Z}$ da $x = \pm y$ ga teng kuchli (<a data-lesson="7.21"></a>). $(n) = n\mathbf{Z} = \{nx \mid x \in \mathbf{Z}\}$ yozuvi $n$ soni yasagan bosh idealni bildiradi; $(a_1, \ldots, a_n)$ esa $a_1, \ldots, a_n$ sonlari yasagan idealni (<a href="#s16">№&nbsp;16</a> da kiritiladi). EKUB va EKUK — <em>istalgan</em> eng katta umumiy bo‘luvchi va <em>istalgan</em> eng kichik umumiy karrali (ular ikkitadan bo‘lib, ishorasi bilan farq qiladi); kichik harfli «ekub» — musbat EKUB, kvadrat qavslar $[a_1, \ldots, a_n]$ — musbat EKUK. $\prod_{p \mid a}$ ko‘paytma $a$ sonining musbat tub $p$ bo‘luvchilari bo‘yicha olinadi. «$(— d)$» yozuvidagi minus belgisi uzun tire bilan terilgan — iqtiboslarda u oddiy minus bilan ko‘rsatilgan. Bob ko‘rsatilmagan raqamlar («1.7-tasdiq», «2.5-teorema») — shu bobning tasdiqlari: 1.x — 1-§ (<a data-lesson="7.53"></a>), 2.x — ushbu paragraf. $\square$ — isbot oxiri.</p>
+  </div>
+</section>
+
+<section id="gcd">
+  <h2>Eng katta umumiy bo‘luvchi</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. ENG KATTA UMUMIY BO‘LUVCHI VA ENG KICHIK UMUMIY KARRALI</p>
+    <p class="reader-h">Eng katta umumiy bo‘luvchi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="Ta’rif (umumiy bo‘luvchi)">Agar butun $c$ soni $a_1, \ldots, a_n$ sonlarining har birining bo‘luvchisi bo‘lsa, $c$ soni <em>shu butun sonlarning umumiy bo‘luvchisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning birinchi tushunchasi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Bo‘luvchi»</strong> — to‘rtinchi bobdagi ma’noda (<a data-lesson="7.21"></a>): biror butun $q$ uchun $a = cq$ bo‘lsa, $c \mid a$. Bo‘luvchilar manfiy ham bo‘lishi mumkin: $6$ ning bo‘luvchilari — $\pm 1, \pm 2, \pm 3, \pm 6$.</li>
+          <li><strong>«Har birining»</strong> — bir vaqtda $c \mid a_1$, $c \mid a_2$, …, $c \mid a_n$. $n$ soni istalgancha, $n \geqslant 1$.</li>
+          <li><strong>Chekka hollar.</strong> $\pm 1$ — istalgan sonlarning umumiy bo‘luvchisi. Nol hamma narsaga bo‘linadi ($0 = c \cdot 0$), shuning uchun ro‘yxatdagi nollar hech narsani o‘zgartirmaydi: $12$, $0$ ning umumiy bo‘luvchilari — $12$ ning bo‘luvchilari. $0$ sonining o‘zi esa faqat nollardan iborat majmuaning umumiy bo‘luvchisi bo‘ladi ($0 \mid a$ faqat $a = 0$ da o‘rinli).</li>
+        </ul>
+        <div class="env example" data-name="umumiy bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $12$ ning bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 4, \pm 6, \pm 12$; $18$ ning bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 6, \pm 9, \pm 18$. $12$ va $18$ ning umumiy bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 6$. $12$, $18$, $27$ ning umumiy bo‘luvchilari: $\pm 1, \pm 3$.</p>
+          <p><b>(b) Hayotdan.</b> Tomoni $c$ sm bo‘lgan kvadrat plitkalar $120 \times 90$ sm polni kesmasdan qoplashi uchun $c$ soni $120$ va $90$ ning umumiy (musbat) bo‘luvchisi bo‘lishi zarur va yetarli.</p>
+          <p><b>(c) Dasturlashda.</b> $1920 \times 1080$ tasvir (vision transformer dagidek) kvadrat patchlarga qoldiqsiz bo‘linadi, agar patch tomoni $1920$ va $1080$ ning umumiy bo‘luvchisi bo‘lsa; masalan, $120$ bilan $16 \times 9$ to‘r hosil bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$4$ soni $12$ ning bo‘luvchisi, lekin $18$ ning bo‘luvchisi emas, shuning uchun $4$ soni $12$ va $18$ ning umumiy bo‘luvchisi emas. $0$ ham $12$ va $18$ ning umumiy bo‘luvchisi emas: $0 \nmid 12$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="Ta’rif (eng katta umumiy bo‘luvchi)">TA’RIF. <em>Butun $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi</em> deb ularning shunday umumiy bo‘luvchisiga aytiladiki, u bu sonlarning istalgan umumiy bo‘luvchisiga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. U odatdagidek emas: bu yerda «eng katta» kattaligi bo‘yicha emas, balki <em>bo‘linish bo‘yicha eng katta</em> degani.</p>
+        <ul>
+          <li><strong>«Ularning shunday umumiy bo‘luvchisi»</strong> — $d$ ning o‘zi umumiy bo‘luvchi bo‘lishi kerak: barcha $i$ uchun $d \mid a_i$.</li>
+          <li><strong>«Istalgan umumiy bo‘luvchisiga bo‘linadi»</strong> — har bir umumiy bo‘luvchi $c$ uchun $c \mid d$ bajariladi. Demak, bo‘linish munosabatida $d$ barcha umumiy bo‘luvchilardan «yuqorida turadi».</li>
+          <li><strong>Nega «kattaligi bo‘yicha eng katta» emas.</strong> Musbat $d$ uchun $c \mid d$ dan $|c| \leqslant d$ kelib chiqadi, ya’ni musbat EKUB haqiqatan ham kattaligi bo‘yicha ham eng katta. Ammo bo‘linish orqali berilgan ta’rif ko‘proq narsa beradi: u faqat nollardan iborat majmua uchun ham ma’noga ega (EKUB — $0$ soni, holbuki nollarning kattaligi bo‘yicha «eng katta» umumiy bo‘luvchisi yo‘q — nol hamma narsaga bo‘linadi) va tartibi yo‘q istalgan halqalarga ko‘chiriladi (bosh ideallar halqalari — 13-bob, polinomlar — 14-bob).</li>
+          <li><strong>Ular nechta.</strong> Agar $d$ — EKUB bo‘lsa, $-d$ ham — EKUB (quyidagi 2.2-natija): EKUB ishora aniqligida topiladi. Mavjudligi 2.4-teoremada isbotlanadi.</li>
+        </ul>
+        <div class="env example" data-name="EKUB">
+          <p><b>(a) Sonlarda.</b> $12$ va $18$ ning umumiy bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 6$. Ularning har biri $6$ ni ham, $-6$ ni ham bo‘ladi; shuning uchun EKUB$(12, 18)$ — bu $6$ va $-6$. $0$ va $0$ uchun istalgan butun son umumiy bo‘luvchi, ularning hammasi $0$ ni bo‘ladi: EKUB$(0, 0) = 0$. $12$ va $0$ uchun EKUB — $\pm 12$.</p>
+          <p><b>(b) Hayotdan.</b> $120 \times 90$ sm pol uchun eng yirik kvadrat plitkaning tomoni $30$ sm; mos keladigan har qanday boshqa plitka (tomoni $1, 2, 3, 5, 6, 10, 15$ sm) esa katta plitkaning tomoni bo‘ylab butun son marta joylashadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.gcd(12, 18) == 6</code>, <code>math.gcd(0, 0) == 0</code> — Python nomanfiy EKUB ni qaytaradi, bu aynan Kulikovning «ekub» i (<a href="#s4">№&nbsp;4</a> ga qarang), qo‘shimcha kelishuv esa $\text{ekub}(0, 0) = 0$. Kasrni qisqartirish: <code>Fraction(12, 18)</code> → <code>2/3</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$3$ soni $12$ va $18$ ning umumiy bo‘luvchisi, lekin EKUB emas: umumiy bo‘luvchi $2$ soni $3$ ni bo‘lmaydi. $12$ esa $12$ va $18$ sonlarining EKUB i emas, garchi $2$, $3$, $6$ sonlari $12$ ni bo‘lsa ham: $12$ ning o‘zi $18$ ni bo‘lmaydi, ya’ni umumiy bo‘luvchi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="Ta’rif (o‘zaro tub sonlar)">Agar butun $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi birga teng bo‘lsa, ular <em>o‘zaro tub</em> sonlar deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rif kitobda oldingisi bilan bitta xatboshida («TA’RIF» xatboshisining davomi) berilgan, lekin bu mustaqil jumla.</p>
+        <ul>
+          <li><strong>«Eng katta umumiy bo‘luvchisi birga teng»</strong> — EKUB ishora aniqligida topilgani uchun «$1$ ularning EKUB i» deyish aniqroq (u holda $-1$ ham — EKUB). Teng kuchlisi: umumiy bo‘luvchilar — faqat $\pm 1$.</li>
+          <li><strong>Majmuaning o‘zaro tubligi</strong> («birgalikda») <em>juft-juft</em> o‘zaro tublikdan kuchsizroq: $6$, $10$, $15$ sonlari o‘zaro tub (umumiy bo‘luvchisi faqat $\pm 1$), lekin ulardan hech qaysi ikkitasi o‘zaro tub emas: $\text{ekub}(6, 10) = 2$, $\text{ekub}(10, 15) = 5$, $\text{ekub}(6, 15) = 3$.</li>
+          <li>Sonlarning o‘zi tub bo‘lishi shart emas: $8$ va $15$ — murakkab, lekin o‘zaro tub.</li>
+        </ul>
+        <div class="env example" data-name="o‘zaro tub sonlar">
+          <p><b>(a) Sonlarda.</b> $8$ va $15$; $1$ va istalgan son; $6$, $10$, $15$; qo‘shni $n$ va $n + 1$ sonlari (umumiy bo‘luvchi ayirmani, ya’ni $1$ ni bo‘ladi).</p>
+          <p><b>(b) Hayotdan.</b> $8$ va $15$ tishli ikkita shesternya: ayni bir juft tish faqat $8 \cdot 15 = 120$ marta tishlashishdan keyin yana uchrashadi — yeyilish bir tekis taqsimlanadi. Shuning uchun uzatmalarda tishlar sonini o‘zaro tub qilishga harakat qilinadi.</p>
+          <p><b>(c) Dasturlashda.</b> O‘lchami $n$ bo‘lgan xesh-jadvalda ikkilamchi xeshlashning sinash qadami $k$ soni $n$ bilan o‘zaro tub qilib olinadi: u holda $h, h + k, h + 2k, \ldots \pmod n$ ketma-ketlik barcha kataklarni aylanib chiqadi. Masalan, $i \mapsto 7i \bmod 10$ — $\{0, \ldots, 9\}$ to‘plamning o‘rin almashtirishi, $i \mapsto 4i \bmod 10$ esa faqat juft kataklarga tushadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$6$ va $9$ o‘zaro tub emas: ularning umumiy bo‘luvchisi $3 \ne \pm 1$. $0$, $0$ majmua o‘zaro tub emas: uning EKUB i — $0$. $0$ va $1$ esa o‘zaro tub: EKUB$(0, 1) = \pm 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372">$a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi $\text{EKUB}(a_1, \ldots, a_n)$ bilan, bu sonlarning musbat eng katta umumiy bo‘luvchisi esa $\text{ekub}(a_1, \ldots, a_n)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Ikki belgilash — bosh harflar va kichik harflar bilan.</p>
+        <ul>
+          <li><strong>$\text{EKUB}(a_1, \ldots, a_n)$</strong> — ikkita EKUB dan <em>istalgan biri</em>, $d$ yoki $-d$. Shuning uchun kitob EKUB qatnashgan tengliklarni $\sim$ orqali yozadi («assotsiatsiyalangan», ya’ni ishora aniqligida teng): $\text{EKUB}(ac, bc) \sim c \cdot \text{EKUB}(a, b)$ (2.8-tasdiq). «$\text{EKUB}(12, 18) = 6$» yozuvi «$6$ — EKUB» deb tushuniladi.</li>
+          <li><strong>$\text{ekub}(a_1, \ldots, a_n)$</strong> — ikkitadan musbati; u bir qiymatli. $a_i$ larning hammasi bir vaqtda nolga teng bo‘lmaganda mavjud (u holda EKUB $\ne 0$). Nollardan iborat majmua uchun musbat EKUB yo‘q: EKUB$(0, \ldots, 0) = 0$.</li>
+        </ul>
+        <div class="env example" data-name="belgilashlar">
+          <p><b>(a) Sonlarda.</b> $\text{EKUB}(12, -18) \sim 6$, $\text{ekub}(12, -18) = 6$; $\text{ekub}(7, 0) = 7$; $\text{ekub}(0, 0)$ aniqlanmagan.</p>
+          <p><b>(b) Hayotdan.</b> «Plitka o‘lchami» — musbat son, shuning uchun plitka haqidagi masalalarda aynan $\text{ekub}$ kerak.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.gcd(-12, 18) == 6</code> — funksiya ekub ni qaytaradi; <code>numpy.gcd</code> massivlar bilan elementma-element ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$-6$ soni $12$ va $18$ sonlarining EKUB i, lekin $\text{ekub}(12, 18)$ emas: ekub musbat. Inglizcha kitoblarda $\gcd$ odatda darhol nomanfiy deb olinadi — bu Kulikovning «EKUB» i emas, «ekub» i.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="2.1-natija">2.1-NATIJA. <em>Agar $d$ soni butun $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi bo‘lsa, u holda bu sonlarning barcha umumiy bo‘luvchilari to‘plami $d$ sonining barcha bo‘luvchilari to‘plami bilan ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p>Natija bevosita ta’rifdan chiqadi; kitob isbotini bermaydi — uni tiklaymiz.</p>
+        <ul>
+          <li><strong>Har bir umumiy bo‘luvchi $c$ soni $d$ ning bo‘luvchisi:</strong> bu EKUB ta’rifining ikkinchi qismi.</li>
+          <li><strong>$d$ sonining har bir $c$ bo‘luvchisi — umumiy bo‘luvchi:</strong> $c \mid d$ va $d \mid a_i$, bo‘linishning tranzitivligiga ko‘ra (to‘rtinchi bobning 4.5-teoremasi) barcha $i$ uchun $c \mid a_i$.</li>
+        </ul>
+        <p>Demak, $\{c : c \mid a_1, \ldots, c \mid a_n\} = \{c : c \mid d\}$. Umumiy bo‘luvchilar haqidagi butun ma’lumot bitta $d$ soniga «siqilgan».</p>
+        <div class="env example" data-name="2.1-natija">
+          <p><b>(a) Sonlarda.</b> EKUB$(12, 18) = 6$; $6$ ning bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 6$ — bu <a href="#s1">№&nbsp;1</a> dagi $12$ va $18$ ning aynan umumiy bo‘luvchilari.</p>
+          <p><b>(b) Hayotdan.</b> $120 \times 90$ pol uchun kvadrat plitkaning barcha o‘lchamlari — $30$ ning bo‘luvchilari: $1, 2, 3, 5, 6, 10, 15, 30$ sm. $120$ va $90$ ni alohida-alohida tekshirish shart emas.</p>
+          <p><b>(c) Dasturlashda.</b> Ikki sonning barcha umumiy bo‘luvchilari <code>g = math.gcd(a, b)</code> da <code>[c for c in range(1, g + 1) if g % c == 0]</code> ko‘rinishida izlanadi: $\min(a, b)$ gacha emas, $g$ gacha ko‘rib chiqiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>EKUB bo‘lmagan umumiy bo‘luvchi uchun tasdiq noto‘g‘ri: $3$ soni $12$ va $18$ ning umumiy bo‘luvchisi, lekin $3$ ning bo‘luvchilari ($\pm 1, \pm 3$) — barcha umumiy bo‘luvchilar emas: $2$ tushib qolgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="2.2-natija">2.2-NATIJA. <em>Butun $a_1, \ldots, a_n$ sonlarining istalgan ikkita eng katta umumiy bo‘luvchisi assotsiatsiyalangan, ya’ni faqat ishorasi bilan farq qilishi mumkin.</em></summary>
+      <div class="sent-body">
+        <p>2.2-natijaning birinchi qismi. Isboti (kitobda yo‘q): $d$ va $d'$ — ikkita EKUB bo‘lsin. $d'$ — umumiy bo‘luvchi, $d$ esa istalgan umumiy bo‘luvchiga bo‘linadi, demak, $d' \mid d$. Simmetrik ravishda $d \mid d'$. Bir-birini bo‘ladigan sonlar assotsiatsiyalangan, $\mathfrak{Z}$ da esa assotsiatsiyalangan sonlar ishora aniqligida teng: $d' = \pm d$ (to‘rtinchi bobning 4.8-teoremasi, <a data-lesson="7.21"></a>).</p>
+        <ul>
+          <li><strong>«Assotsiatsiyalangan»</strong> — $d \mid d'$ va $d' \mid d$; belgilanishi $d \sim d'$.</li>
+          <li><strong>«Faqat ishorasi bilan farq qilishi mumkin»</strong> — $d' = d$ yoki $d' = -d$. $d = 0$ da ikkala variant ustma-ust tushadi: EKUB yagona.</li>
+        </ul>
+        <div class="env example" data-name="2.2-natija">
+          <p><b>(a) Sonlarda.</b> EKUB$(12, 18)$: $6$ va $-6$, boshqasi yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Uzunlik musbat deb kelishib olinsa, «eng yirik plitka» bir qiymatli aniqlangan: yo‘nalish (ishora) — yagona erkinlik.</p>
+          <p><b>(c) Dasturlashda.</b> Turli kutubxonalar EKUB ni turli ishora bilan qaytarishi mumkin (masalan, polinomlarning EKUB i — ko‘paytuvchi aniqligida); shuning uchun testlarda assotsiatsiyalanganlik aniqligida taqqoslanadi: <code>abs(g1) == abs(g2)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>EKUB bo‘lmagan ikkita umumiy bo‘luvchi assotsiatsiyalangan bo‘lishi shart emas: $2$ va $3$ sonlari $12$ va $18$ ning umumiy bo‘luvchilari, lekin $2 \ne \pm 3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="2.2-natija"><em>Agar $d$ soni $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi bo‘lsa, u holda $(-d)$ soni ham bu sonlarning eng katta umumiy bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p>2.2-natijaning ikkinchi qismi — birinchisiga teskarisi: ishorani haqiqatan ham o‘zgartirish mumkin. Isboti: $d \mid a_i$ ⇒ $-d \mid a_i$ ($a_i = dq = (-d)(-q)$); agar $c \mid d$ bo‘lsa, u holda $c \mid -d$. Demak, $-d$ — barcha umumiy bo‘luvchilarga bo‘linadigan umumiy bo‘luvchi.</p>
+        <p>Birgalikda: majmuaning barcha EKUB lari to‘plami — aynan $\{d, -d\}$. Bundan $d \ne 0$ bo‘lganda musbat EKUB (ekub) mavjud va yagona ekani kelib chiqadi.</p>
+        <div class="env example" data-name="ishorani almashtirish">
+          <p><b>(a) Sonlarda.</b> $6$ soni $12$ va $18$ ning EKUB i, demak, $-6$ ham — EKUB. EKUB$(0, 0) = 0$ uchun $-0 = 0$ ni olamiz — o‘sha sonning o‘zi.</p>
+          <p><b>(b) Hayotdan.</b> O‘ngga $30$ sm qadam va chapga $30$ sm qadam poldagi belgilarning ayni bir «panjarasi»ni beradi.</p>
+          <p><b>(c) Dasturlashda.</b> $(6) = 6\mathbf{Z}$ ideal va $(-6)$ ideal — ayni bir to‘plam; kodda idealning yasovchisi <code>abs(g)</code> ko‘rinishida normallashtiriladi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$(-d)$» dagi minus kitobda uzun tire bilan terilgan: «(— d)»; iqtibosda — oddiy minus.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="2.3-tasdiq">2.3-TASDIQ. <em>Agar $a = \prod\limits_{p \mid a} p^{\alpha_p}$ va $b = \prod\limits_{p \mid b} p^{\beta_p}$ — butun musbat $a$ va $b$ sonlarining kanonik yoyilmalari bo‘lsa, u holda quyidagi $d$ soni</em> $$d = \prod_{\substack{p \mid a\\ p \mid b}} p^{\min(\alpha_p;\, \beta_p)}$$ <em>$a$ va $b$ sonlarining eng katta umumiy bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p>EKUB ni topishning birinchi usuli — tub ko‘paytuvchilarga yoyilmalar orqali (<a data-lesson="7.53"></a>). Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$a = \prod_{p \mid a} p^{\alpha_p}$</strong> — $a$ ni bo‘ladigan barcha musbat tub $p$ lar bo‘yicha ko‘paytma; $\alpha_p \geqslant 1$ esa $p$ ning $a$ ga kirish ko‘rsatkichi. Bu kanonik yoyilma (1.5-teoremaga ko‘ra yagona).</li>
+          <li><strong>$\prod_{p \mid a,\ p \mid b}$</strong> — ko‘paytma belgisi ostida ikki satr: faqat $a$ ni <em>ham</em>, $b$ ni <em>ham</em> bo‘ladigan tub sonlar (umumiy tub bo‘luvchilar) olinadi.</li>
+          <li><strong>$\min(\alpha_p; \beta_p)$</strong> — ikki ko‘rsatkichning kichigi: umumiy tub son «ikkala sonda ham necha marta bo‘lsa, shuncha marta» olinadi.</li>
+          <li><strong>Agar umumiy tub sonlar bo‘lmasa</strong>, ko‘paytma bo‘sh va $d = 1$: sonlar o‘zaro tub.</li>
+          <li>Tasdiq faqat <strong>musbat</strong> $a$, $b$ uchun: $0$ va manfiy sonlarning bu ko‘rinishdagi kanonik yoyilmasi yo‘q (ishora $\varepsilon = \pm 1$ ko‘paytuvchi qilib ajratiladi, 1.6-natija).</li>
+        </ul>
+        <div class="env example" data-name="yoyilmalar bo‘yicha EKUB">
+          <p><b>(a) Sonlarda.</b> $360 = 2^3 \cdot 3^2 \cdot 5$, $84 = 2^2 \cdot 3 \cdot 7$. Umumiy tub sonlar — $2$ va $3$: $d = 2^{\min(3, 2)} \cdot 3^{\min(2, 1)} = 2^2 \cdot 3 = 12$. Tekshirish: <code>math.gcd(360, 84) == 12</code>.</p>
+          <p><b>(b) Hayotdan.</b> $360$ g lik masalliq va $84$ g lik masalliqni vazni butun son bo‘lgan bir xil porsiyalarga bo‘lmoqchimiz: eng yirik porsiya — $12$ g; bu ikkala sonning «umumiy g‘ishtchalari» $2 \cdot 2 \cdot 3$.</p>
+          <p><b>(c) Dasturlashda.</b> Agar yoyilmalar allaqachon ma’lum bo‘lsa (<code>sympy.factorint</code> dagidek <code>{p: ko‘rsatkich}</code> lug‘ati), EKUB bir o‘tishda hisoblanadi: <code>prod(p**min(fa[p], fb[p]) for p in fa.keys() &amp; fb.keys())</code>. Katta sonlar uchun bunday qilinmaydi: ko‘paytuvchilarga ajratish qiyin, Yevklid algoritmi esa tez (<a data-lesson="7.55"></a>).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\min$ o‘rniga $\max$ olinsa, EKUB chiqmaydi: $2^3 \cdot 3^2 = 72$ soni $84$ ni bo‘lmaydi. (EKUK ni $a$ ni yoki $b$ ni bo‘ladigan <em>barcha</em> tub sonlar bo‘yicha $\max$ beradi, — 2.15-tasdiq: $[360, 84] = 2^3 \cdot 3^2 \cdot 5 \cdot 7 = 2520$.) Agar «$p \mid b$» sharti unutilib, $a$ ning barcha tub sonlari $\alpha_p$ ko‘rsatkich bilan olinsa, $a$ ning o‘zi hosil bo‘ladi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\min(\alpha_p; \beta_p)$ ko‘rsatkichda argumentlar nuqtali vergul bilan ajratilgan (kattalashtirilgan skan bo‘yicha solishtirilgan), 2.15-tasdiqdagi $\max(\alpha_1, \beta_1)$ da esa — vergul bilan. Ma’nosi bir xil: ikki sonning minimumi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372" data-role="2.3-tasdiqning isboti"><span class="sp">Isbot</span>. 1.7-tasdiqqa ko‘ra $d$ soni $a$ sonining ham, $b$ sonining ham bo‘luvchisidir, ya’ni $d$ soni $a$ va $b$ ning umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>1-qadam: $d$ — umumiy bo‘luvchi. 1.7-tasdiq (<a data-lesson="7.53"></a>) $n = p_1^{\alpha_1} \cdots p_s^{\alpha_s}$ sonining natural bo‘luvchilarini tavsiflaydi: bu aynan $0 \leqslant \delta_i \leqslant \alpha_i$ bo‘lgan $p_1^{\delta_1} \cdots p_s^{\delta_s}$ sonlari. $d$ da har bir tub $p$ soni $\min(\alpha_p, \beta_p) \leqslant \alpha_p$ ko‘rsatkich bilan qatnashadi ($b$ ni bo‘lmaydigan tub sonlar — $0$ ko‘rsatkich bilan), demak, $d \mid a$; xuddi shuningdek $\min(\alpha_p, \beta_p) \leqslant \beta_p$ dan $d \mid b$ kelib chiqadi.</p>
+        <p>Misol: $d = 12 = 2^2 \cdot 3$; $360 = 2^3 \cdot 3^2 \cdot 5$ da ko‘rsatkichlar $2 \leqslant 3$, $1 \leqslant 2$ — bo‘luvchi; $84 = 2^2 \cdot 3 \cdot 7$ da — $2 \leqslant 2$, $1 \leqslant 1$ — bo‘luvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="372–373" data-role="2.3-tasdiqning isboti">So‘ngra, agar $c$ soni $a$ va $b$ ning istalgan musbat umumiy bo‘luvchisi bo‘lsa, u holda 1.7-tasdiqqa ko‘ra $$c = \prod_{\substack{p \mid a\\ p \mid b}} p^{\gamma_p},$$ bunda $a$ va $b$ ning har bir bo‘luvchisi uchun $\gamma_p \leqslant \alpha_p$, $\gamma_p \leqslant \beta_p$ tengsizliklar bajariladi.</summary>
+      <div class="sent-body">
+        <p>2-qadam: ixtiyoriy umumiy bo‘luvchining tuzilishi. $a$ ga qo‘llangan 1.7-tasdiqqa ko‘ra $a$ sonining musbat $c$ bo‘luvchisi — $a$ ning tub bo‘luvchilari $\gamma_p \leqslant \alpha_p$ ko‘rsatkichli darajalarining ko‘paytmasi; $b$ ga qo‘llanganiga ko‘ra — $b$ ning tub bo‘luvchilari $\gamma_p \leqslant \beta_p$ ko‘rsatkichli darajalarining ko‘paytmasi. Yoyilma yagona bo‘lgani uchun bu $c$ ning ayni bir yoyilmasi, shuning uchun $c$ ga faqat $a$ ni ham, $b$ ni ham bo‘ladigan tub sonlar kiradi va ko‘rsatkichlar ikkala tengsizlikni ham qanoatlantiradi ($\gamma_p = 0$ ko‘rsatkichga ruxsat bor).</p>
+        <ul>
+          <li><strong>«$a$ va $b$ ning har bir bo‘luvchisi uchun»</strong> — bu yerda umuman har bir bo‘luvchi emas, balki $a$ va $b$ sonlarining har bir <em>tub</em> umumiy bo‘luvchisi $p$ (ko‘paytma indeksi) nazarda tutilgan; ibora qisqartirib aytilgan.</li>
+          <li><strong>Nega musbat $c$ lar yetarli.</strong> Agar $c &lt; 0$ — umumiy bo‘luvchi bo‘lsa, $-c &gt; 0$ ham — umumiy bo‘luvchi; $-c \mid d$ dan $c \mid d$ kelib chiqadi. Kitobda bu aytilmagan.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.3-tasdiqning isboti">Shuning uchun $c \mid d$.</summary>
+      <div class="sent-body">
+        <p>3-qadam. $\gamma_p \leqslant \alpha_p$ va $\gamma_p \leqslant \beta_p$ dan $\gamma_p \leqslant \min(\alpha_p, \beta_p)$ kelib chiqadi — bu $p$ ning $d$ dagi ko‘rsatkichi. Yana 1.7-tasdiqqa ko‘ra (endi $d$ soni uchun) $c$ soni $d$ ning bo‘luvchisidir. Masalan, $360$ va $84$ sonlarining umumiy bo‘luvchisi $c = 6 = 2 \cdot 3$ soni $d = 2^2 \cdot 3 = 12$ ni bo‘ladi: $1 \leqslant 2$, $1 \leqslant 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.3-tasdiqning isboti">Demak, $d$ soni $a$ va $b$ sonlarining eng katta umumiy bo‘luvchisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Xulosa: $d$ — umumiy bo‘luvchi (1-qadam) va har bir umumiy bo‘luvchi uni bo‘ladi (2–3-qadamlar, manfiylari — yuqoridagi izohga ko‘ra). Bu aynan EKUB ta’rifi (<a href="#s2">№&nbsp;2</a>); $d &gt; 0$, demak, $d = \text{ekub}(a, b)$. E’tibor bering: yo‘l-yo‘lakay musbat sonlar uchun EKUB ning mavjudligi ham isbotlandi — lekin arifmetikaning asosiy teoremasiga tayanib. 2.4-teorema mavjudlikni yoyilmalarsiz, ideallar orqali beradi.</p>
+      </div>
+    </details>
+
+    <div data-widget="gcd-lcm-bars" data-config='{"fig": 1, "a": 360, "b": 84}'>
+      <p class="figcaption">1-rasm. Yoyilmalar, EKUB va EKUK. $a$ va $b$ surgichlari $1$ dan $400$ gacha sonlarni beradi. $a$ ni yoki $b$ ni bo‘ladigan har bir tub $p$ uchun kataklardan ikkita ustun chizilgan: chapdagisining ($a$ yozuvli) balandligi $\alpha_p$ ($p$ ning $a$ dagi ko‘rsatkichi), o‘ngdagisining ($b$ yozuvli) balandligi $\beta_p$; ustun tepasida — uning balandligi. Ikkala ustunning pastki $\min(\alpha_p, \beta_p)$ ta katagi ko‘k — ular ekub$(a, b)$ ni beradi (2.3-tasdiq); undan yuqoridagi kataklar — to‘q sariq, ko‘k va to‘q sariq birgalikda — $\max(\alpha_p, \beta_p)$, ya’ni $[a, b]$ ning ko‘rsatkichlari (2.15-tasdiq). Tablo ekub$(a, b)$ ni, $[a, b]$ ni, $ab$ ni va ekub $\cdot\, [a, b]$ ko‘paytmani ko‘rsatadi — u hamisha $ab$ ga teng (2.20-tasdiq).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373">$a_1, \ldots, a_n$ — istalgan butun sonlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi, asosiy yondashuv — ideallar orqali — boshlanadi. Shart keyingi bir necha jumla (<a href="#s14">№&nbsp;14</a>–<a href="#s16">№&nbsp;16</a>) uchun umumiy. «Istalgan» — endi ishoraga cheklov yo‘q: manfiy sonlar va nollarga, jumladan hammasi bir vaqtda nol bo‘lishiga ham ruxsat bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373">$a_1, \ldots, a_n$ sonlarining barcha butun koeffitsiyentli chiziqli kombinatsiyalarining $$\text{(1)}\quad I = \{k_1a_1 + \ldots + k_na_n \mid k_1, \ldots, k_n \in \mathbf{Z}\}$$ to‘plamini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>(1) formula — paragrafning asosiy obyekti.</p>
+        <ul>
+          <li>$a_1, \ldots, a_n$ sonlarining <strong>chiziqli kombinatsiyasi</strong> — $k_1a_1 + \ldots + k_na_n$ yig‘indi; <strong>butun koeffitsiyentli</strong> — $k_i$ koeffitsiyentlari butun (chiziqli algebradagidek, faqat skalyarlar — butun sonlar, <a data-lesson="7.35"></a>).</li>
+          <li><strong>$I$</strong> — barcha mumkin bo‘lgan $k_1, \ldots, k_n$ majmualardagi shunday yig‘indilarning hammasidan iborat to‘plam.</li>
+        </ul>
+        <p>Misol: $a_1 = 12$, $a_2 = 18$. Kombinatsiyalar: $12 \cdot 1 + 18 \cdot 0 = 12$, $12 \cdot (-1) + 18 \cdot 1 = 6$, $12 \cdot 3 + 18 \cdot (-2) = 0$, $12 \cdot 2 + 18 \cdot 1 = 42$… Ularning hammasi $6$ ga karrali, $6$ ning o‘zi ham ular orasida bor, — demak, $I = 6\mathbf{Z}$. Aynan shuni umumiy ko‘rinishda isbotlash kerak. Quyidagi 2-rasm shunday kombinatsiyalarni son o‘qida ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373">Bu to‘plam $\mathfrak{Z}$ halqada ideal ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>1-§ dagi (<a data-lesson="7.53"></a>) ideal ta’rifi bo‘yicha tekshiramiz: butun sonlarning qo‘shishga va istalgan butun sonlarga ko‘paytirishga nisbatan yopiq bo‘lgan bo‘sh bo‘lmagan to‘plami.</p>
+        <ul>
+          <li><strong>Bo‘sh emas:</strong> $0 = 0 \cdot a_1 + \ldots + 0 \cdot a_n \in I$.</li>
+          <li><strong>Qo‘shish:</strong> $(k_1a_1 + \ldots + k_na_n) + (l_1a_1 + \ldots + l_na_n) = (k_1 + l_1)a_1 + \ldots + (k_n + l_n)a_n \in I$ — koeffitsiyentlar qo‘shiladi.</li>
+          <li><strong>$m \in \mathbf{Z}$ ga ko‘paytirish:</strong> $m(k_1a_1 + \ldots + k_na_n) = (mk_1)a_1 + \ldots + (mk_n)a_n \in I$.</li>
+        </ul>
+        <p>Faqat $\mathfrak{Z}$ dagi distributivlik, assotsiativlik va kommutativlikdan foydalanildi (<a data-lesson="7.21"></a>). Bundan tashqari, $I$ — barcha $a_i$ larni o‘z ichiga olgan eng kichik ideal: $a_1, \ldots, a_n$ ni o‘z ichiga olgan istalgan ideal ularning karralilarini ham, karralilar yig‘indilarini ham o‘z ichiga oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="Ta’rif (sonlar yasagan ideal)">Bu ideal $a_1, \ldots, a_n$ <em>sonlari yasagan ideal</em> deb ataladi va $(a_1, \ldots, a_n)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Termin va belgilash. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Sonlari yasagan»</strong> — $a_1, \ldots, a_n$ sonlaridan idealning barcha amallari yordamida qurilgan; bu ularni o‘z ichiga olgan eng kichik ideal (<a href="#s15">№&nbsp;15</a> tahliliga qarang).</li>
+          <li><strong>$(a_1, \ldots, a_n)$</strong> — oddiy qavslar. $n = 1$ da 1-§ dagi $(a) = \{ka \mid k \in \mathbf{Z}\} = a\mathbf{Z}$ bosh ideal hosil bo‘ladi.</li>
+          <li><strong>Ehtiyot bo‘ling:</strong> maktabda «$(a, b)$» ko‘pincha EKUB$(a, b)$ o‘rniga, dasturlashda esa juftlik uchun yoziladi. Bu yerda esa bu — sonlar <em>to‘plami</em>. 2.4-teorema bog‘lanishni ko‘rsatadi: $(a_1, \ldots, a_n)$ ideal $(d)$ ga teng, bunda $d$ — EKUB.</li>
+        </ul>
+        <div class="env example" data-name="sonlar yasagan ideal">
+          <p><b>(a) Sonlarda.</b> $(12, 18) = 6\mathbf{Z} = \{\ldots, -12, -6, 0, 6, 12, \ldots\}$; $(4, 6, 9) = \mathbf{Z}$, chunki $1 = 4 - 2 \cdot 6 + 9$ idealda yotadi; $(0, 0) = \{0\}$.</p>
+          <p><b>(b) Hayotdan.</b> $12$ g va $18$ g lik toshlar bor, ularni tarozining ikkala pallasiga ham qo‘yish mumkin. Muvozanatlash mumkin bo‘lgan vaznlar farqlari — aynan $(12, 18)$: $6$ g ga karralilar.</p>
+          <p><b>(c) Dasturlashda.</b> $500$ va $2000$ lik kupyurali bankomat (qaytimni shu kupyuralarda olish mumkin) aynan $(500, 2000) = (500)$ idealdagi summalarni beradi. Butun <code>k, l</code> uchun <code>k*a + l*b</code> ning barcha qiymatlari to‘plami — to‘g‘ri chiziqdagi panjara (lattice); ko‘p o‘lchamli holda $\{k_1\mathbf{v}_1 + \ldots + k_n\mathbf{v}_n\}$ panjaralar postkvant kriptografiya asosida yotadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\{12k + 18l \mid k, l \geqslant 0\}$ to‘plam (faqat nomanfiy koeffitsiyentlar) — ideal emas: unda $-12$ ham, $6$ ham yo‘q. Yasalgan ideal istalgan ishorali <em>butun</em> koeffitsiyentlarni talab qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teorema">2.4-TEOREMA. <em>Butun $a_1, \ldots, a_n$ sonlarning istalgan majmuasi uchun eng katta umumiy bo‘luvchi mavjud.</em></summary>
+      <div class="sent-body">
+        <p>2.4-teoremaning birinchi qismi — EKUB ning mavjudligi. Hozirgacha u faqat ikkita musbat son uchun (2.3-tasdiq) va tub ko‘paytuvchilarga yoyilmaga tayanib isbotlangan edi.</p>
+        <ul>
+          <li><strong>«Istalgan majmua uchun»</strong> — istalgan chekli $n \geqslant 1$, istalgan ishoralar, nollarga ham ruxsat bor.</li>
+          <li>EKUB ta’rifining (<a href="#s2">№&nbsp;2</a>) o‘zi mavjudlikni kafolatlamaydi: ba’zi halqalarda EKUB mavjud bo‘lmasligi mumkin (masalan, $\mathbf{Z}[\sqrt{-5}]$ halqada $6$ va $2(1 + \sqrt{-5})$ sonlarining EKUB i yo‘q). $\mathfrak{Z}$ da u bor, chunki barcha ideallar bosh.</li>
+        </ul>
+        <div class="env example" data-name="EKUB ning mavjudligi">
+          <p><b>(a) Sonlarda.</b> $\text{EKUB}(12, 18, 27) \sim 3$; $\text{EKUB}(-8, 0) \sim 8$; $\text{EKUB}(0, 0, 0) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Taxtalarning istalgan uzunliklari (butun santimetrlarda) uchun har bir taxtani qoldiqsiz o‘lchab chiqadigan eng uzun o‘lchov mavjud.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.gcd(*nums)</code> istalgan sondagi argumentlarni qabul qiladi (Python 3.9+), argumentsiz <code>math.gcd()</code> esa $0$ ni qaytaradi — bo‘sh majmuaning EKUB i.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheksiz majmua uchun bunday shakldagi tasdiq isbot bilan qamrab olinmagan: ideal chekli majmua tomonidan yasaladi. (Cheksiz majmuaning EKUB i baribir mavjud — u yasagan ideal bosh, — lekin bu boshqa teorema.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teorema"><em>$d$ soni shunda va faqat shunda $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi bo‘ladi, qachonki $(a_1, \ldots, a_n)$ ideal $(d)$ idealga teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>2.4-teoremaning ikkinchi qismi — EKUB ning ideallar orqali tavsifi:</p>
+        <div class="eq nonum plain">$$d \text{ — EKUB}(a_1, \ldots, a_n) \iff (a_1, \ldots, a_n) = (d).$$</div>
+        <ul>
+          <li><strong>«Shunda va faqat shunda»</strong> — ikki yo‘nalish: EKUB barcha chiziqli kombinatsiyalar idealini yasaydi va aksincha, bu idealning istalgan yasovchisi — EKUB.</li>
+          <li><strong>$(d) = d\mathbf{Z}$</strong> — $d$ ning barcha karralilari. Demak, $a_i$ sonlarining chiziqli kombinatsiyalari — aynan ular EKUB ining karralilari.</li>
+        </ul>
+        <div class="env example" data-name="EKUB va ideal">
+          <p><b>(a) Sonlarda.</b> $(12, 18) = (6) = (-6)$: $6$ ham, $-6$ ham — EKUB; $(12, 18) \ne (3)$: $3 \notin (12, 18)$ — va $3$ EKUB emas.</p>
+          <p><b>(b) Hayotdan.</b> $12$ g va $18$ g lik toshlar bilan (ikkala pallaga qo‘yib) aynan $6$ g ga karrali yuklarni muvozanatlash mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> $12x + 18y = c$ diofant tenglamasi aynan $6 \mid c$ bo‘lgandagina butun sonlarda yechiladi — bu $c \in (12, 18) = (6)$ ni tekshirish: <code>c % math.gcd(12, 18) == 0</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Shunda va faqat shunda» bo‘lmasa, xato qilish oson: $(12, 18) \subset (3)$ (har bir kombinatsiya $3$ ga karrali), lekin $(12, 18) \ne (3)$, va $3$ EKUB emas. Aynan ideallar tengligi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti"><span class="sp">Isbot</span>. Agar barcha $a_1, \ldots, a_n$ sonlari nolga teng bo‘lsa, bu sonlarning yagona eng katta umumiy bo‘luvchisi nol sonidir.</summary>
+      <div class="sent-body">
+        <p>1-hol — barcha sonlar nol. $0, \ldots, 0$ majmuaning umumiy bo‘luvchilari — barcha butun sonlar. EKUB har bir butun songa bo‘linishi kerak, barcha sonlarga esa faqat $0$ bo‘linadi (masalan, $d$ soni $2|d| + 1$ ga bo‘linishi kerak, bu esa $d \ne 0$ da mumkin emas). $0$ esa mos keladi: $0$ — nollarning umumiy bo‘luvchisi, va istalgan $c$ uchun $c \mid 0$. Ideallar ustma-ust tushadi: $(0, \ldots, 0) = \{0\} = (0)$. Bu holda teoremaning ikkala qismi ham to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$a_1, \ldots, a_n$ sonlaridan hech bo‘lmasa bittasi noldan farqli deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>2-hol — asosiysi. Shart $I$ ideal noldan farqli bo‘lishi va 1.1-teoremada eng kichik musbat son paydo bo‘lishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$a_1, \ldots, a_n$ sonlarining barcha butun koeffitsiyentli chiziqli kombinatsiyalarining $I$ to‘plamini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Bu <a href="#s14">№&nbsp;14</a> dagi (1) to‘plam. Isbot mustaqil bo‘lishi uchun teorema oldidagi mulohazani takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$I$ to‘plam $a_s$, $s = 1, \ldots, n$ sonlarini o‘z ichiga oladi, chunki $a_s = k_1a_1 + \ldots + k_na_n$, bunda $k_s = 1$ va $i \ne s$ uchun $k_i = 0$.</summary>
+      <div class="sent-body">
+        <p>Berilgan har bir son — ham kombinatsiya: uning oldida $1$ koeffitsiyent, qolganlari oldida $0$. Masalan, $18 = 0 \cdot 12 + 1 \cdot 18 \in (12, 18)$. Demak, $a_1, \ldots, a_n \in I$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$k_1a_1 + \ldots + k_na_n$» dagi ko‘p nuqta satr ko‘chirilganda bo‘linib, yangi satr boshida takrorlangan («$+ \ldots$ / $\ldots +$»); iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">Shuning uchun $I$ to‘plam noldan farqli sonlarni o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>$a_s$ lardan biri noldan farqli (<a href="#s20">№&nbsp;20</a>) va $I$ da yotadi (<a href="#s22">№&nbsp;22</a>). Demak, $I$ — <em>noldan farqli</em> ideal; bu 1.1-teoremaning ikkinchi qismini qo‘llash uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$I$ to‘plam butun sonlar halqasining $a_1, \ldots, a_n$ sonlari yasagan idealidir; $I = (a_1, \ldots, a_n)$.</summary>
+      <div class="sent-body">
+        <p>Bu <a href="#s15">№&nbsp;15</a> da tekshirilgan va <a href="#s16">№&nbsp;16</a> da nomlangan. Nuqtali vergul shu faktning belgilashlardagi yozuvini ajratib turadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">4.4-teoremaga ko‘ra, $\mathfrak{Z}$ halqaning har bir ideali bosh va, demak, biror butun $d$ sonining karralilaridan iborat, $I = dZ$.</summary>
+      <div class="sent-body">
+        <p>Hal qiluvchi qadam: $I$ ideal bosh, $I = d\mathbf{Z} = (d)$. 1.1-teoremaga ko‘ra (<a data-lesson="7.53"></a>) $d$ sifatida $I$ dagi eng kichik musbat sonni olish mumkin; 1.1-teoremaning isboti qoldiqli bo‘lishga tayanadi: agar $c \in I$ va $c = dq + r$, $0 \leqslant r &lt; d$ bo‘lsa, u holda $r = c - dq \in I$, $d$ ning minimalligidan esa $r = 0$ kelib chiqadi.</p>
+        <p>Misol: $I = (12, 18)$ dagi eng kichik musbat son $6$ ($= -12 + 18$); $42 = 6 \cdot 7 + 0$ — qoldiq nol, $I$ ning istalgan elementi uchun ham shunday.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«4.4-teoremaga» degan havola noto‘g‘ri: bu bobda 4.4-teorema yo‘q (4-§ — pozitsion sonlar haqida), to‘rtinchi bobning 4.4-teoremasi esa — qoldiqli bo‘lish (<a data-lesson="7.21"></a>). «$\mathfrak{Z}$ halqaning har bir ideali bosh» degan tasdiq — shu bobning 1.1-teoremasi (364-bet, <a data-lesson="7.53"></a>). «1.1-teoremaga ko‘ra» bo‘lishi kerak. Xuddi shu havola 2.16-teoremaning isbotida takrorlangan (<a href="#s97">№&nbsp;97</a>).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$I = dZ$» yozuvida $Z$ harfi butun sonlar to‘plami belgilanadigan yarim qalin to‘g‘ri $\mathbf{Z}$ bilan emas (shu betdagi (1) formulada va 1.1-teoremada u «$I = d\mathbf{Z}$» ko‘rinishida), balki qalin bo‘lmagan kursiv bilan bosilgan (kattalashtirilgan skan bo‘yicha solishtirilgan). $I = d\mathbf{Z}$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$d$ soni $\text{EKUB}(a_1, \ldots, a_n)$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: EKUB ta’rifining ikki shartini tekshirish — (a) $d$ — umumiy bo‘luvchi; (b) har bir umumiy bo‘luvchi $d$ ni bo‘ladi. Bu — <a href="#s27">№&nbsp;27</a> va <a href="#s28">№&nbsp;28</a>–<a href="#s29">№&nbsp;29</a>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">$I$ to‘plamning har bir elementi $d$ ga bo‘lingani uchun $i = 1, \ldots, n$ da $d \mid a_i$, ya’ni $d$ soni $a_1, \ldots, a_n$ sonlarining umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>(a) shart. $I = d\mathbf{Z}$ — barcha elementlar $d$ ga karrali; $a_i$ sonlari $I$ da yotadi (<a href="#s22">№&nbsp;22</a>), demak, $d \mid a_i$. $(12, 18) = 6\mathbf{Z}$ uchun: $6 \mid 12$, $6 \mid 18$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$d \mid a_i$» dagi indeks nuqtasiz kursiv $i$ bilan bosilgan (bu shrift $i$ indeksini butun bobda shunday teradi), yonida esa «$i = 1, \ldots, n$ uchun» turibdi. Satrdagi «t» va «. e.» («ya’ni») orasida ortiqcha chiziqcha ko‘rinadi — bosma nuqsoni; iqtibosda — «ya’ni».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">So‘ngra, $d \in I$ bo‘lgani uchun (1) ga ko‘ra shunday butun $k_1, \ldots, k_n$ sonlari mavjudki, $$d = k_1a_1 + \ldots + k_na_n.$$</summary>
+      <div class="sent-body">
+        <p>$d$ soni $I$ ni yasaydi, shuning uchun $d = d \cdot 1 \in I$; $I$ to‘plamning (1) ta’rifiga ko‘ra $d$ soni $a_i$ sonlarining qandaydir butun koeffitsiyentli kombinatsiyasidir. Bu — <strong>EKUB ning chiziqli ifodasi</strong>ning o‘zi (Bezu munosabati). $12$ va $18$ uchun: $6 = (-1) \cdot 12 + 1 \cdot 18$. Koeffitsiyentlar yagona emas: $6 = 2 \cdot 12 + (-1) \cdot 18$ ham to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">Bundan $a_1, \ldots, a_n$ sonlarining istalgan umumiy bo‘luvchisi $c$ ayni paytda $d$ sonining ham bo‘luvchisi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(b) shart. Agar barcha $i$ uchun $c \mid a_i$ bo‘lsa, u holda $c$ har bir $k_ia_i$ qo‘shiluvchini va, demak, ularning yig‘indisi $d$ ni bo‘ladi (butun songa ko‘paytirganda va qo‘shganda bo‘linish saqlanadi, to‘rtinchi bobning 4.5-teoremasi). Misol: $12$, $18$ sonlarining umumiy bo‘luvchisi $2$ soni $(-1) \cdot 12 + 18 = 6$ ni bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">Shunday qilib, $I = (a_1, \ldots, a_n)$ idealni yasaydigan istalgan $d$ element $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>Teorema ikkinchi qismining «⇐» yo‘nalishi isbotlandi: agar $(a_1, \ldots, a_n) = (d)$ bo‘lsa, u holda $d$ — EKUB. «Istalgan» so‘zi muhim: $I$ ning yasovchi elementlari ikkita, $d$ va $-d$ ($d\mathbf{Z} = (-d)\mathbf{Z}$), va mulohaza ularning har biri uchun yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="373" data-role="2.4-teoremaning isboti">Isbotlanganlardan, xususan, $a_1, \ldots, a_n$ sonlarining istalgan chekli majmuasi eng katta umumiy bo‘luvchiga ega ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Teoremaning birinchi qismi (mavjudlik) isbotlandi: 1-holda EKUB — $0$, 2-holda — $I$ idealning yasovchi elementi, u 1.1-teoremaga ko‘ra mavjud. E’tibor bering: tub ko‘paytuvchilarga yoyilma kerak bo‘lmadi — faqat qoldiqli bo‘lish yetarli bo‘ldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.4-teoremaning isboti">$d'$ soni $a_1, \ldots, a_n$ sonlarining istalgan eng katta umumiy bo‘luvchisi, $d$ esa — avvalgidek, $I$ idealni yasaydigan son bo‘lsin; $(a_1, \ldots, a_n) = (d')$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>«⇒» yo‘nalish qoldi: istalgan EKUB $d'$ soni $I$ idealni yasaydi. Biz bitta EKUB ni — yasovchi $d$ ni bilamiz; ixtiyoriysiga o‘tish kerak. (1-hol uchun ham bu to‘g‘ri: $d' = 0$, $(0, \ldots, 0) = (0)$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.4-teoremaning isboti">$a_1, \ldots, a_n$ sonlarining istalgan ikkita EKUB i assotsiatsiyalangan, ya’ni faqat ishorasi bilan farq qilishi mumkin.</summary>
+      <div class="sent-body">
+        <p>Bu — ikkita EKUB: $d'$ va $d$ ga qo‘llangan 2.2-natija (<a href="#s6">№&nbsp;6</a>); ulardan ikkinchisi <a href="#s30">№&nbsp;30</a> ga ko‘ra EKUB.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.4-teoremaning isboti">Shunga ko‘ra $d' = \pm d$.</summary>
+      <div class="sent-body">
+        <p>Assotsiatsiyalangan butun sonlar faqat ishorasi bilan farq qiladi (to‘rtinchi bobning 4.8-teoremasi). $12$, $18$ uchun: $d = 6$, $d' \in \{6, -6\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.4-teoremaning isboti">Shuning uchun $(d')$ ideal $(d)$ ideal bilan ustma-ust tushadi.</summary>
+      <div class="sent-body">
+        <p>$-d$ ning karralilari — $d$ ning karralilari bo‘lgan sonlarning o‘zi: $(-d)x = d(-x)$. Demak, $(-d) = (d)$, $d' = d$ da esa ustma-ust tushishi ravshan. Masalan, $(-6) = (6) = \{\ldots, -6, 0, 6, \ldots\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.4-teoremaning isboti">Demak, $(a_1, \ldots, a_n) = (d')$. $\square$</summary>
+      <div class="sent-body">
+        <p>$(a_1, \ldots, a_n) = I = (d) = (d')$. 2.4-teorema to‘liq isbotlandi: EKUB mavjud, va $d$ aynan $d$ soni $(a_1, \ldots, a_n)$ idealni yasagandagina EKUB bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374">Oldingi teorema isbotining tahlili quyidagi teoremani ham ifodalash imkonini beradi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. 2.5-teorema yangi isbot talab qilmaydi: kerakli hamma narsa 2.4-teorema isbotining ichida (<a href="#s25">№&nbsp;25</a>, <a href="#s28">№&nbsp;28</a>) va 1.1-teoremada olingan. Shuning uchun kitobda 2.5-teoremadan keyin «Isbot» so‘zi yo‘q — uning har bir qismi qayerdan olingani quyida, tahlilda ko‘rsatilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.5-teorema">2.5-TEOREMA. <em>Butun $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi $d$ bu sonlarning butun koeffitsiyentli chiziqli kombinatsiyasi ko‘rinishida, ya’ni butun $k_1, \ldots, k_n$ lar bilan $d = k_1a_1 + \ldots + k_na_n$ shaklida ifodalanadi.</em></summary>
+      <div class="sent-body">
+        <p>EKUB ning chiziqli ifodasi (Bezu munosabati, Bézout’s identity) — paragrafning bosh quroli: 2.6–2.12-tasdiqlar, 2.11-teorema va mashqlar unga tayanadi.</p>
+        <ul>
+          <li><strong>Nega to‘g‘ri.</strong> 2.4-teoremaga ko‘ra $(a_1, \ldots, a_n) = (d)$, demak, $d \in (a_1, \ldots, a_n)$, bu idealning elementlari esa — aynan $k_1a_1 + \ldots + k_na_n$ kombinatsiyalar.</li>
+          <li><strong>«Butun $k_1, \ldots, k_n$ lar bilan»</strong> — koeffitsiyentlar butun va, odatda, turli ishorali; ular yagona emas.</li>
+          <li><strong>Koeffitsiyentlarni qanday topish mumkin</strong> — kengaytirilgan Yevklid algoritmi (<a data-lesson="7.55"></a>); quyidagi 2-rasm ularni tugma yordamida tanlab beradi.</li>
+        </ul>
+        <div class="env example" data-name="EKUB ning chiziqli ifodasi">
+          <p><b>(a) Sonlarda.</b> $6 = (-1) \cdot 12 + 1 \cdot 18$; $2 = (-9) \cdot 240 + 47 \cdot 46$; $1 = 2 \cdot 8 + (-1) \cdot 15$; $3 = (-2) \cdot 12 + 0 \cdot 18 + 1 \cdot 27$ — uch sonning EKUB i. Barcha tengliklar skript bilan tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> $12$ l va $18$ l lik ko‘zalar (idishdan idishga quyish, to‘ldirish va to‘kish mumkin): aynan $6$ l ga karrali hajmlarni o‘lchab olish mumkin, $6$ l ham o‘lchanadi — $18$ l quyib, undan bir marta $12$ l to‘kib olinadi.</p>
+          <p><b>(c) Dasturlashda.</b> Modul bo‘yicha teskari element: agar $\text{ekub}(e, m) = 1$ bo‘lsa, u holda $1 = ke + lm$, va $k \bmod m$ soni $m$ modul bo‘yicha $e$ ga teskari. Python da: <code>pow(e, -1, m)</code>; RSA ning maxfiy kaliti shunday hisoblanadi. Misol: $1 = 2 \cdot 8 - 15$, demak, $8^{-1} \equiv 2 \pmod{15}$ ($8 \cdot 2 = 16 \equiv 1$).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>EKUB bo‘lmagan umumiy bo‘luvchi chiziqli ifodalanmaydi: $3$ soni $12$ va $18$ ning umumiy bo‘luvchisi, lekin $12k + 18l$ hamisha $6$ ga karrali va $3$ ga teng bo‘la olmaydi. (Bu 2.6-tasdiqning «teskari tomondan» ko‘rinishi.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.5-teorema"><em>Bunda agar $a_1, \ldots, a_n$ sonlarining hammasi bir vaqtda nolga teng bo‘lmasa, u holda $|d|$ — shu shaklda ifodalanadigan eng kichik butun musbat sondir.</em></summary>
+      <div class="sent-body">
+        <p>2.5-teoremaning ikkinchi qismi — ekstremal xossa: barcha musbat chiziqli kombinatsiyalar orasida ekub — eng kichigi.</p>
+        <ul>
+          <li><strong>Nega.</strong> Barcha kombinatsiyalar — $d$ ning karralilari ($(d)$ ideal), $d \ne 0$ ning eng kichik musbat karralisi esa — $|d|$; $|d|$ ning o‘zi ham — kombinatsiya ($-d$ barcha $k_i$ larning ishorasini almashtirib hosil qilinadi). Bu aynan 1.1-teoremadagi $d$ ning tanlanishi.</li>
+          <li><strong>«Hammasi bir vaqtda nolga teng bo‘lmasa» sharti</strong> kerak: nollarning musbat kombinatsiyalari umuman yo‘q.</li>
+          <li><strong>$|d|$</strong> — modul olinadi, chunki $d$ — ikkita EKUB dan istalgan biri; $|d| = \text{ekub}(a_1, \ldots, a_n)$.</li>
+        </ul>
+        <div class="env example" data-name="eng kichik musbat kombinatsiya">
+          <p><b>(a) Sonlarda.</b> $12k + 18l$ ifoda $|k|, |l| \leqslant 3$ da $6, 12, 18, 24, \ldots$ musbat qiymatlarni qabul qiladi — eng kichigi $6$.</p>
+          <p><b>(b) Hayotdan.</b> $3$ va $5$ so‘mlik tangalar (qaytimni shu tangalarda berish mumkin): berish mumkin bo‘lgan eng kichik musbat summa — $1$ so‘m: $2 \cdot 3 - 5$.</p>
+          <p><b>(c) Dasturlashda.</b> Bu xossa isbot-algoritm beradi: kichik $|k|, |l|$ larni birma-bir ko‘rib chiqish eng kichik musbat kombinatsiyani, demak, ekub ni ham topadi ($k$, $l$ qo‘lda tanlanganda 2-rasm shunday ishlaydi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p><em>Nomanfiy</em> koeffitsiyentli eng kichik musbat kombinatsiya ekub dan katta bo‘lishi mumkin: $3$ va $5$ uchun u $1$ emas, balki $3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.5-teorema"><em>Shu shaklda ifodalanadigan barcha sonlar, ya’ni $(a_1, \ldots, a_n)$ idealning barcha sonlari $d$ soniga karralidir.</em></summary>
+      <div class="sent-body">
+        <p>Uchinchi qism: $k_1a_1 + \ldots + k_na_n$ ning qiymatlari to‘plami $d\mathbf{Z}$ ning ichida yotadi (2.4-teoremaga ko‘ra esa u bilan ustma-ust tushadi). Isboti bir satrda: $d \mid a_i$ ⇒ $d \mid k_1a_1 + \ldots + k_na_n$.</p>
+        <div class="env example" data-name="kombinatsiyalarning qiymatlari">
+          <p><b>(a) Sonlarda.</b> $12k + 18l \in \{\ldots, -12, -6, 0, 6, 12, \ldots\}$; $12x + 18y = 10$ tenglamaning butun sonlarda yechimi yo‘q: $6 \nmid 10$.</p>
+          <p><b>(b) Hayotdan.</b> Oldinga va orqaga $12$ va $18$ sm lik qadamlar bilan boshlang‘ich nuqtadan $10$ sm masofaga kelib bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>i = (i + step) % n</code> sikli boshlang‘ich joydan aynan $\text{ekub}(\text{step}, n)$ ga karrali o‘rinlargagina tushadi: <code>step = 4, n = 10</code> da — $10$ o‘rindan faqat $5$ tasiga.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarisi — «$d$ ning har bir karralisi — kombinatsiya» — ham to‘g‘ri ($(d)$ ideal), lekin koeffitsiyentlar cheklansa, masalan, $|k_i| \leqslant 1$ bo‘lsa, — endi yo‘q: $|k|, |l| \leqslant 1$ da $12k + 18l$ ifoda $36$ ni bermaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="ideal-line" data-config='{"fig": 2, "a": 12, "b": 18}'>
+      <p class="figcaption">2-rasm. $(a, b)$ ideal son o‘qida. $a$ va $b$ surgichlari ($1$ dan $40$ gacha) sonlarni, $k$ va $l$ surgichlari ($-20$ dan $20$ gacha) — kombinatsiya koeffitsiyentlarini beradi. O‘qning $-2\max(a, b)$ dan $2\max(a, b)$ gacha qismidagi nuqtalar (yoki ular ko‘p bo‘lsa, chiziqchalar) — $(a, b) = (d)$ idealning sonlari, ya’ni $d = \text{ekub}(a, b)$ ga karralilar; o‘q ustida $a$ va $b$, o‘q ostida ko‘k rangda $d$ yozilgan. Katta ko‘k nuqta — $ka + lb$ ning qiymati; agar u o‘qdan tashqarida bo‘lsa, chetda strelka chiziladi. «$k$, $l$ ni topish» tugmasi kengaytirilgan Yevklid algoritmining $ka + lb = d$ bo‘ladigan koeffitsiyentlarini qo‘yadi (2.5-teorema). Tablo $ka + lb$ ni, ekub$(a, b)$ ni va «ekub ga karrali» tekshiruvini ko‘rsatadi — istalgan $k$, $l$ da javob «ha».</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.6-tasdiq">2.6-TASDIQ. <em>Agar butun $a_1, \ldots, a_n$ sonlarining umumiy bo‘luvchisi $d$ bu sonlarning butun koeffitsiyentli chiziqli kombinatsiyasi ko‘rinishida ifodalansa, u holda $d$ soni $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p>2.5-teoremaning teskarisi — EKUB ning qulay <em>alomati</em>: $d$ ning EKUB ekanini isbotlash uchun (1) $d$ ning umumiy bo‘luvchi ekanini tekshirish va (2) koeffitsiyentlarni ko‘rsatish yetarli.</p>
+        <ul>
+          <li><strong>Ikkala shart ham kerak.</strong> «Umumiy bo‘luvchi» bo‘lmagan kombinatsiya — shunchaki idealning elementi (masalan, $12 = 1 \cdot 12 + 0 \cdot 18$, lekin $12 \nmid 18$). Kombinatsiya bo‘lmagan umumiy bo‘luvchi esa EKUB bo‘lishi shart emas ($12$, $18$ uchun $3$).</li>
+          <li>Bu alomatdan 2.7-, 2.8-, 2.9-, 2.12-tasdiqlarning isbotlari foydalanadi.</li>
+        </ul>
+        <div class="env example" data-name="EKUB alomati">
+          <p><b>(a) Sonlarda.</b> $6 \mid 12$, $6 \mid 18$ va $6 = -12 + 18$ — demak, $6$ — EKUB$(12, 18)$, bo‘luvchilarni birma-bir ko‘rib chiqmasdan. $1 = 2 \cdot 8 - 15$ — demak, $8$ va $15$ o‘zaro tub.</p>
+          <p><b>(b) Hayotdan.</b> Agar $6$ sm lik o‘lchov ikkala taxtaga ham ($12$ va $18$ sm) butun son marta joylashsa va uning o‘zi taxtalardan «yig‘ilsa» ($18$ ni qo‘yib, $12$ ni ayirish), u holda $6$ dan yirikroq umumiy o‘lchovni izlash behuda: istalgan umumiy o‘lchov $6$ ni bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> To‘g‘rilik sertifikati: kengaytirilgan Yevklid algoritmi $(d, k, l)$ uchlikni qaytaradi, $d$ ning to‘g‘riligi esa arzon tekshiriladi — <code>a % d == 0 and b % d == 0 and k*a + l*b == d</code>, EKUB ni qayta hisoblamasdan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$12 = 1 \cdot 12 + 0 \cdot 18$ ifodalanadi, lekin $12$ va $18$ ning umumiy bo‘luvchisi emas — va EKUB ham emas. Tasdiqdagi «umumiy bo‘luvchi» sharti muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.6-tasdiqning isboti"><span class="sp">Isbot</span>. $a_1, \ldots, a_n$ sonlarining umumiy bo‘luvchisi $d$ quyidagi ko‘rinishda ifodalanadi deb faraz qilaylik: $$d = k_1a_1 + \cdots + k_na_n,$$ bunda $k_1, \ldots, k_n$ — butun sonlar.</summary>
+      <div class="sent-body">
+        <p>Shartni yozib olamiz. $d$ allaqachon umumiy bo‘luvchi — EKUB ta’rifining birinchi sharti bajarilgan; ikkinchisi qoldi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda ko‘p nuqta satrning o‘rta chizig‘ida bosilgan ($\cdots$), paragrafning boshqa formulalarida esa — satr pastida ($\ldots$); iqtibosda kitobdagidek saqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.6-tasdiqning isboti">U holda $a_1, \ldots, a_n$ sonlarining istalgan umumiy bo‘luvchisi $k_1a_1 + \ldots + k_na_n$ yig‘indini va, demak, $d$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Agar barcha $i$ uchun $c \mid a_i$ bo‘lsa, u holda $c \mid k_ia_i$ va $c \mid \sum k_ia_i = d$ (to‘rtinchi bobning 4.5-teoremasi: ko‘paytirish va qo‘shishda bo‘linish saqlanadi). Bu <a href="#s29">№&nbsp;29</a> dagi qadamning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.6-tasdiqning isboti">Shunday qilib, $d$ soni $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>EKUB ta’rifining ikkala sharti ham bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiq">2.7-TASDIQ. <em>Istalgan butun $a$, $b$, $c$ sonlari uchun</em> $$\text{EKUB}(a, b, c) \sim \text{EKUB}(\text{EKUB}(a, b), c).$$</summary>
+      <div class="sent-body">
+        <p>Uch sonning EKUB ini «navbat bilan» hisoblash mumkin: avval ikkitasi uchun, keyin uchinchisi bilan.</p>
+        <ul>
+          <li><strong>$\sim$</strong> — assotsiatsiyalanganlik: chap va o‘ng qismlar — ishora aniqligida topiladigan EKUB lar, shuning uchun tenglik ham «ishora aniqligida» yoziladi.</li>
+          <li><strong>Induksiya bilan</strong> xuddi shu narsa istalgan $n$ uchun ham to‘g‘ri: $\text{EKUB}(a_1, \ldots, a_n) \sim \text{EKUB}(\text{EKUB}(a_1, \ldots, a_{n-1}), a_n)$ (isboti so‘zma-so‘z o‘sha).</li>
+          <li>Bundan kelib chiqadiki, EKUB «assotsiativ» va «kommutativ» — guruhlash tartibi ham, sonlar tartibi ham muhim emas.</li>
+        </ul>
+        <div class="env example" data-name="uch sonning EKUB i">
+          <p><b>(a) Sonlarda.</b> $\text{EKUB}(12, 18, 27)$: $\text{EKUB}(12, 18) \sim 6$, $\text{EKUB}(6, 27) \sim 3$; natija $\pm 3$. Tekshirish: <code>math.gcd(12, 18, 27) == 3</code>.</p>
+          <p><b>(b) Hayotdan.</b> Uchta taxtaning umumiy o‘lchovi: avval dastlabki ikkitasining umumiy o‘lchovini, keyin esa uning uchinchi taxta bilan umumiy o‘lchovini topish.</p>
+          <p><b>(c) Dasturlashda.</b> Ro‘yxatning EKUB i — yig‘ish (fold): <code>functools.reduce(math.gcd, nums)</code>; bunday yig‘ishning to‘g‘riligi — aynan 2.7-tasdiq. Uni parallellashtirish mumkin (map-reduce), chunki guruhlash muhim emas.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bunday xossaga ega bo‘lmagan «juft-juft» amalda yig‘ish buziladi. Masalan, $\text{ekub}(a, b) \cdot \text{ekub}(b, c)$ — uchta sonning EKUB i emas: $6$, $10$, $15$ uchun $2 \cdot 5 = 10$ hosil bo‘ladi, holbuki $\text{ekub}(6, 10, 15) = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti"><span class="sp">Isbot</span>. $d_1$ soni $\text{EKUB}(a, b)$ va $d$ soni $\text{EKUB}(d_1, c)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: $d_1$ — ichki EKUB, $d$ — o‘ng qism. Ular 2.4-teoremaga ko‘ra mavjud. $d$ ning EKUB$(a, b, c)$ ekanini isbotlash kerak; u holda 2.2-natijaga ko‘ra istalgan EKUB$(a, b, c)$ soni $d$ bilan assotsiatsiyalangan. Misol: $12$, $18$, $27$ uchun $d_1 = 6$, $d = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti">U holda $d$ soni $d_1$ va $c$ sonlarining umumiy bo‘luvchisi, $d_1$ soni esa $a$ va $b$ sonlarining umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>EKUB ta’rifiga ko‘ra har bir EKUB — o‘z sonlarining umumiy bo‘luvchisi: $d \mid d_1$, $d \mid c$; $d_1 \mid a$, $d_1 \mid b$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti">Shuning uchun $d$ soni $a$, $b$ va $c$ sonlarining umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>Bo‘linishning tranzitivligi: $d \mid d_1$ va $d_1 \mid a$ ⇒ $d \mid a$; xuddi shuningdek $d \mid b$; $d \mid c$ esa allaqachon bor. EKUB$(a, b, c)$ ta’rifining birinchi sharti bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti">2.5-teoremaga ko‘ra $d$ va $d_1$ sonlarini quyidagi ko‘rinishda ifodalash mumkin: $$d = kd_1 + k_3c,\ d_1 = k_1a + k_2b,$$ bunda $k$, $k_1$, $k_2$, $k_3$ — butun sonlar; shuning uchun $d = kk_1a + kk_2b + k_3c$.</summary>
+      <div class="sent-body">
+        <p>Ikkita chiziqli yozuv ($d_1, c$ juft va $a, b$ juft uchun 2.5-teorema) hamda ikkinchisini birinchisiga qo‘yish: $d = k(k_1a + k_2b) + k_3c = (kk_1)a + (kk_2)b + k_3c$ — $a$, $b$, $c$ ning butun koeffitsiyentli kombinatsiyasi.</p>
+        <p>Misol: $3 = 5 \cdot 6 + (-1) \cdot 27$ va $6 = (-1) \cdot 12 + 1 \cdot 18$; o‘rniga qo‘yamiz: $3 = (-5) \cdot 12 + 5 \cdot 18 + (-1) \cdot 27 = -60 + 90 - 27$. To‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$kk_2b + {} + k_3c$» dagi «$+$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti">Shunday qilib, $a$, $b$, $c$ sonlarining umumiy bo‘luvchisi $d$ ni shu sonlar orqali chiziqli ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>2.6-tasdiqning ikkala sharti yig‘ildi: $d$ — umumiy bo‘luvchi (<a href="#s48">№&nbsp;48</a>) va chiziqli kombinatsiya (<a href="#s49">№&nbsp;49</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="374" data-role="2.7-tasdiqning isboti">Demak, 2.6-tasdiqqa ko‘ra $d$ soni bu sonlarning eng katta bo‘luvchisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>2.6-alomatga ko‘ra $d$ — EKUB$(a, b, c)$, demak, $\text{EKUB}(a, b, c) \sim d = \text{EKUB}(\text{EKUB}(a, b), c)$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Umumiy» so‘zi tushib qolgan: «$d$ soni bu sonlarning eng katta <em>umumiy</em> bo‘luvchisidir» bo‘lishi kerak. Sonning «eng katta bo‘luvchisi» — butunlay boshqa tushuncha ($12$ ning eng katta bo‘luvchisi — $12$ ning o‘zi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375">Bu tasdiq bir nechta sonning eng katta umumiy bo‘luvchisini topishni ikki sonning eng katta umumiy bo‘luvchisini topishga keltirish imkonini beradi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: 2.7-tasdiqdan amaliy xulosa. Induksiyaga ko‘ra $\text{EKUB}(a_1, \ldots, a_n) \sim \text{EKUB}(\ldots\text{EKUB}(\text{EKUB}(a_1, a_2), a_3) \ldots, a_n)$ — ikki sonning EKUB ini $n - 1$ marta hisoblash, har biri — Yevklid algoritmi bilan (<a data-lesson="7.55"></a>). Misol: $\text{ekub}(84, 360, 1000) = \text{ekub}(\text{ekub}(84, 360), 1000) = \text{ekub}(12, 1000) = 4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.8-tasdiq">2.8-TASDIQ. <em>Istalgan butun $a$, $b$</em> va $c$ sonlari uchun $$\text{EKUB}(ac, bc) \sim c \cdot \text{EKUB}(a, b).$$</summary>
+      <div class="sent-body">
+        <p>Umumiy ko‘paytuvchi EKUB belgisidan tashqariga chiqariladi.</p>
+        <ul>
+          <li><strong>$c$ istalgancha</strong>, jumladan manfiy va nol ham bo‘lishi mumkin: $c = 0$ da ikkala qism — $0$; $c &lt; 0$ da o‘ng qism manfiy, lekin $\sim$ ishorani almashtirishga ruxsat beradi. Musbatlari uchun: $\text{ekub}(ac, bc) = |c| \cdot \text{ekub}(a, b)$.</li>
+          <li>Bu — EKUB ning «bir jinsliligi»; 3-mashq — xuddi shuning uch son uchun ko‘rinishi.</li>
+        </ul>
+        <div class="env example" data-name="ko‘paytuvchini chiqarish">
+          <p><b>(a) Sonlarda.</b> $\text{EKUB}(60, 90) = \text{EKUB}(12 \cdot 5, 18 \cdot 5) \sim 5 \cdot 6 = 30$; $\text{EKUB}(-60, -90) \sim (-5) \cdot 6 = -30 \sim 30$.</p>
+          <p><b>(b) Hayotdan.</b> Metrdan santimetrga o‘tish barcha uzunliklarni $100$ ga ko‘paytiradi — umumiy o‘lchov ham $100$ ga ko‘payadi: $\text{ekub}(1{,}2\text{ m}, 1{,}8\text{ m}) = 0{,}6$ m, $\text{ekub}(120, 180) = 60$ esa sm da.</p>
+          <p><b>(c) Dasturlashda.</b> Katta sonlarning EKUB ini izlashda avval ikkining umumiy darajalari chiqariladi: $\text{ekub}(2^k a', 2^k b') = 2^k \text{ekub}(a', b')$ — Steynning binar algoritmi qadami (<code>(a | b) &amp; -(a | b)</code> — ikkining umumiy darajasi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘paytuvchi faqat umumiy bo‘lsagina chiqariladi: $\text{ekub}(2 \cdot 3, 5) = 1 \ne 2 \cdot \text{ekub}(3, 5) = 2$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha ifodada $c$ oldidagi «i» («va») bog‘lovchisi kursiv bilan emas, to‘g‘ri shriftda bosilgan (kattalashtirilgan skan bo‘yicha solishtirilgan); iqtibosda ham u to‘g‘ri shriftda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.8-tasdiqning isboti"><span class="sp">Isbot</span>. $d$ soni $\text{EKUB}(a, b)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Maqsad — $cd$ ning EKUB$(ac, bc)$ ekanini ko‘rsatish; u holda istalgan EKUB$(ac, bc)$ soni $cd$ bilan assotsiatsiyalangan (2.2-natija). Reja — 2.6-alomat: umumiy bo‘luvchi + chiziqli ifoda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.8-tasdiqning isboti">U holda 2.5-teoremaga ko‘ra $d$ ni quyidagi ko‘rinishda ifodalash mumkin: $$d = k_1a + k_2b,$$ bunda $k_1$ va $k_2$ — butun sonlar, shuning uchun $cd = k_1ac + k_2bc$.</summary>
+      <div class="sent-body">
+        <p>$d$ ning chiziqli ifodasini $c$ ga ko‘paytiramiz (distributivlik): $cd$ soni $ac$ va $bc$ sonlarining o‘sha koeffitsiyentli kombinatsiyasi. Misol: $6 = -12 + 18$ ⇒ $30 = -60 + 90$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.8-tasdiqning isboti">Bundan tashqari, $d$ soni $a$ va $b$ ning umumiy bo‘luvchisi bo‘lgani uchun $cd$ soni $ac$ va $bc$ ning umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>$a = dq$ ⇒ $ac = (cd)q$, ya’ni $cd \mid ac$; xuddi shuningdek $cd \mid bc$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.8-tasdiqning isboti">Demak, 2.6-tasdiqqa ko‘ra $cd$ soni $ac$ va $bc$ sonlarining eng katta umumiy bo‘luvchisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>2.6-alomat qo‘llandi. $cd = c \cdot \text{EKUB}(a, b)$ bo‘lgani uchun $\text{EKUB}(ac, bc) \sim c \cdot \text{EKUB}(a, b)$ ni olamiz. $c = 0$ holi ham qamrab olingan: $0$ — nollarning umumiy bo‘luvchisi va $0 = k_1 \cdot 0 + k_2 \cdot 0$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="coprime">
+  <h2>O‘zaro tub sonlar</h2>
+  <div class="reader">
+    <p class="reader-h">O‘zaro tub sonlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375">O‘zaro tub sonlarning xossalarini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi sarlavha-jumla. O‘zaro tub sonlar ta’rifi <a href="#s3">№&nbsp;3</a> da berilgan: ularning EKUB i $\pm 1$ ga teng. Bundan keyin — to‘rtta tasdiq: chiziqli kombinatsiya orqali mezon (2.9), tub bo‘luvchilar orqali mezon (2.10), ko‘paytmani bo‘lish haqidagi bosh 2.11-teorema va EKUB bilan bog‘lanish (2.12).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.9-tasdiq">2.9-TASDIQ. <em>Butun $a_1, \ldots, a_n$ sonlari shunda va faqat shunda o‘zaro tub bo‘ladi, qachonki bir soni bu sonlarning butun koeffitsiyentli chiziqli kombinatsiyasi ko‘rinishida ifodalansa.</em></summary>
+      <div class="sent-body">
+        <p>O‘zaro tublik mezoni:</p>
+        <div class="eq nonum plain">$$\text{ekub}(a_1, \ldots, a_n) = 1 \iff \exists\, k_1, \ldots, k_n \in \mathbf{Z}:\ k_1a_1 + \ldots + k_na_n = 1.$$</div>
+        <ul>
+          <li><strong>«Shunda va faqat shunda»</strong> — 2.5-teorema va 2.6-tasdiqning $d = 1$ dagi xususiy holi.</li>
+          <li>Ideallar tilida: sonlar o‘zaro tub ⇔ $(a_1, \ldots, a_n) = (1) = \mathbf{Z}$ — butun halqani yasaydi.</li>
+        </ul>
+        <div class="env example" data-name="o‘zaro tublik mezoni">
+          <p><b>(a) Sonlarda.</b> $1 = 2 \cdot 8 + (-1) \cdot 15$ — demak, $8$ va $15$ o‘zaro tub. $1 = 6 + 10 - 15$ — demak, $6$, $10$, $15$ o‘zaro tub (juft-juft esa — yo‘q). $6$ va $9$ uchun barcha kombinatsiyalar $3$ ga karrali — birni hosil qilib bo‘lmaydi.</p>
+          <p><b>(b) Hayotdan.</b> $3$ va $5$ kg lik toshlar bilan ikki pallada istalgan butun yukni tortish mumkin: $1 = 2 \cdot 3 - 5$, demak, $m = 2m \cdot 3 - m \cdot 5$ ham.</p>
+          <p><b>(c) Dasturlashda.</b> Modul bo‘yicha teskarilanuvchanlik: $e$ element $\mathbf{Z}_m$ da teskarilanuvchi ⇔ $\text{ekub}(e, m) = 1$ ⇔ biror $k$, $l$ uchun $ke + lm = 1$; u holda $e^{-1} \equiv k$. Shuning uchun Python da <code>pow(6, -1, 9)</code> «base is not invertible» xatosini beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p><em>Ikki</em> sonining ifodalanishi «EKUB 2 ga teng» degani emas: $2 = 2 \cdot 3 + (-1) \cdot 4$, lekin $\text{ekub}(3, 4) = 1$. Mezon bir soni uchun (umuman esa umumiy bo‘luvchi uchun — 2.6-tasdiq) ishlaydi, chunki $1$ — istalgan sonlarning umumiy bo‘luvchisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.9-tasdiqning isboti"><span class="sp">Isbot</span>. Agar $a_1, \ldots, a_n$ sonlari o‘zaro tub bo‘lsa, u holda ularning eng katta umumiy bo‘luvchisi bo‘lgan bir soni 2.5-teoremaga ko‘ra bu sonlarning butun koeffitsiyentli chiziqli kombinatsiyasi ko‘rinishida ifodalanadi.</summary>
+      <div class="sent-body">
+        <p>«⇒» yo‘nalish: EKUB $1$ ga teng, istalgan EKUB esa chiziqli ifodalanadi (2.5-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.9-tasdiqning isboti">Aksincha: agar bir soni $a_1, \ldots, a_n$ sonlarining butun koeffitsiyentli chiziqli kombinatsiyasi ko‘rinishida ifodalansa, u holda 2.6-tasdiqqa ko‘ra bir soni bu sonlarning eng katta umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>«⇐» yo‘nalish. 2.6-tasdiq $1$ ning <em>umumiy bo‘luvchi</em> bo‘lishini talab qiladi — shunday ham: $1$ istalgan butun sonni bo‘ladi. Qolgani — berilgan kombinatsiya. Bu yerda «umumiy bo‘luvchi» sharti o‘z-o‘zidan bajariladi, shuning uchun mezon ham faqat kombinatsiya orqali ifodalangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.9-tasdiqning isboti">Shuning uchun $a_1, \ldots, a_n$ sonlari o‘zaro tub. $\square$</summary>
+      <div class="sent-body">
+        <p><a href="#s3">№&nbsp;3</a> dagi ta’rifga ko‘ra: EKUB birga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.10-tasdiq">2.10-TASDIQ. <em>Butun $a_1, \ldots, a_n$ sonlari shunda va faqat shunda o‘zaro tub bo‘ladi, qachonki ularning umumiy tub bo‘luvchisi bo‘lmasa.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi mezon — tub sonlar orqali. «Tub bo‘luvchi» — har bir $a_i$ ni bo‘ladigan tub $p$ soni (Kulikovda tub sonlar manfiy ham bo‘lishi mumkin, $\pm p$; bu xalaqit bermaydi).</p>
+        <div class="env example" data-name="umumiy tub bo‘luvchi">
+          <p><b>(a) Sonlarda.</b> $8 = 2^3$, $15 = 3 \cdot 5$ — umumiy tub sonlar yo‘q, o‘zaro tub. $6$, $10$, $15$: $2 \nmid 15$, $3 \nmid 10$, $5 \nmid 6$ — umumiy tub son yo‘q, o‘zaro tub. $6$ va $9$: umumiy tub son $3$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki kasrni maxrajlari o‘zaro tub bo‘lganda qo‘shish qulay — ularda umumiy «tub g‘ishtchalar» yo‘q va umumiy maxraj — ko‘paytma.</p>
+          <p><b>(c) Dasturlashda.</b> Tez saralash: agar ikkala son ham juft bo‘lsa, ular aniq o‘zaro tub emas (<code>(a | b) &amp; 1 == 0</code>). Ikki tasodifiy sonning o‘zaro tub bo‘lish ehtimoli $6/\pi^2 \approx 0{,}61$ ga teng — har bir tub $p$ soni $1/p^2$ ehtimol bilan «xalaqit beradi».</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Umumiy <em>murakkab</em> bo‘luvchisi yo‘q» degan shart yetarli emas: $6$ va $9$ ning umumiy murakkab bo‘luvchilari yo‘q, lekin ular o‘zaro tub emas (umumiy tub bo‘luvchisi $3$). Nollar tasdiqqa mos keladi: $0$, $0$ majmuaning umumiy tub bo‘luvchisi bor (istalgan $p$) va bu majmua o‘zaro tub emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.10-tasdiqning isboti">Isbot o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbotni tiklaymiz.</p>
+        <ul>
+          <li><strong>⇒.</strong> Agar $p$ — umumiy tub bo‘luvchi bo‘lsa, u holda $p$ soni $\pm 1$ dan farqli umumiy bo‘luvchi va $1$ ni bo‘lmaydi; demak, $1$ EKUB emas — sonlar o‘zaro tub emas. Ziddiyat.</li>
+          <li><strong>⇐.</strong> Umumiy tub bo‘luvchi yo‘q bo‘lsin. $d = \text{EKUB}$ ni olamiz. Agar $d \ne \pm 1$ bo‘lsa, u holda: $d = 0$ da barcha $a_i = 0$, va $2$ — umumiy tub bo‘luvchi; $|d| &gt; 1$ da $|d|$ ning tub bo‘luvchisi $p$ bor (1.5-teorema, <a data-lesson="7.53"></a>), va $p \mid d \mid a_i$ — umumiy tub bo‘luvchi. Ziddiyat; demak, $d = \pm 1$.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teorema">2.11-TEOREMA. <em>Agar butun son ikki butun son ko‘paytmasini bo‘lsa va ko‘paytuvchilardan biri bilan o‘zaro tub bo‘lsa, u holda u ikkinchi ko‘paytuvchini bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Paragrafning eng ko‘p qo‘llanadigan teoremasi (kitoblarda uni ba’zan Yevklid lemmasi yoki Gauss lemmasi deb atashadi):</p>
+        <div class="eq nonum plain">$$a \mid bc,\ \ \text{ekub}(a, b) = 1 \ \Longrightarrow\ a \mid c.$$</div>
+        <ul>
+          <li><strong>«Ko‘paytmasini bo‘lsa»</strong> — $a \mid bc$.</li>
+          <li><strong>«Ko‘paytuvchilardan biri bilan o‘zaro tub»</strong> — $b$ bilan.</li>
+          <li><strong>«Ikkinchi ko‘paytuvchini bo‘ladi»</strong> — $a \mid c$.</li>
+          <li>Xususiy hol: $a = p$ tub va $p \nmid b$ ⇒ $\text{ekub}(p, b) = 1$ ⇒ $p \mid bc$ dan $p \mid c$ kelib chiqadi — yoyilmaning yagonaligi tayanadigan tub sonlar xossasi (1.4-teorema).</li>
+        </ul>
+        <div class="env example" data-name="ko‘paytmani bo‘lish">
+          <p><b>(a) Sonlarda.</b> $4 \mid 3 \cdot 8 = 24$, $\text{ekub}(4, 3) = 1$ ⇒ $4 \mid 8$. $9 \mid 10 \cdot 18$, $\text{ekub}(9, 10) = 1$ ⇒ $9 \mid 18$.</p>
+          <p><b>(b) Hayotdan.</b> Agar har birida $c$ ta konfet bor $7$ ta bir xil to‘plamni $5$ bolaga teng bo‘lib berish mumkin bo‘lgan bo‘lsa ($5 \mid 7c$), u holda bitta to‘plam ham $5$ bolaga teng bo‘linadi: $5 \mid c$.</p>
+          <p><b>(c) Dasturlashda.</b> Taqqoslamalarda qisqartirish: $\text{ekub}(k, m) = 1$ bo‘lganda $ka \equiv kb \pmod m$ dan $a \equiv b \pmod m$ kelib chiqadi ($m \mid k(a - b)$ ⇒ $m \mid a - b$). Xeshlar va kriptografiyada modul bo‘yicha bo‘lishning to‘g‘riligi shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘zaro tubliksiz noto‘g‘ri: $6 \mid 4 \cdot 9 = 36$, lekin $6 \nmid 4$ va $6 \nmid 9$ ($\text{ekub}(6, 4) = 2$, $\text{ekub}(6, 9) = 3$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti"><span class="sp">Isbot</span>. $a$ va $b$ sonlari o‘zaro tub va $a$ soni $bc$ ni bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ifodadagi so‘zlarni belgilashlarga o‘tkazamiz: $a$ — «butun son», $b$, $c$ — ko‘paytuvchilar, $\text{ekub}(a, b) = 1$, $a \mid bc$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti">$a$ soni $c$ ni bo‘lishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Maqsad. G‘oya: $c$ ni har biri $a$ ga bo‘linadigan ikki sonning kombinatsiyasi qilib yozish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti">$a$ va $b$ sonlari o‘zaro tub bo‘lgani uchun shunday butun $k_1$ va $k_2$ sonlari mavjudki, $$k_1a + k_2b = 1.$$</summary>
+      <div class="sent-body">
+        <p>2.9-tasdiq («⇒» yo‘nalish). $a = 4$, $b = 3$ uchun: $1 \cdot 4 + (-1) \cdot 3 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti">Tenglikning ikkala qismini $c$ ga ko‘paytirib, $k_1ac + k_2bc = c$ ni olamiz.</summary>
+      <div class="sent-body">
+        <p>Asosiy usul: $c = c \cdot 1 = c(k_1a + k_2b)$. $c = 8$ misoli uchun: $1 \cdot 4 \cdot 8 + (-1) \cdot 3 \cdot 8 = 32 - 24 = 8$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$k_2bc$» dagi $2$ indeksi to‘liq bosilmagan (xira va qisman chiqqan); u kattalashtirilgan skan va ma’no bo‘yicha o‘qiladi (oldingi satrdagi $k_2$ ning o‘zi). Iqtibosda — to‘g‘ri $2$ raqami.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti">Bundan tashqari, $a$ soni $bc$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Shartni eslatish: ikkinchi qo‘shiluvchi $k_2bc$ soni $a$ ga karrali. Birinchi qo‘shiluvchi $k_1ac$ ning $a$ ga karraliligi ravshan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="375" data-role="2.11-teoremaning isboti">Shuning uchun $a$ soni $k_1ac + k_2bc$ ni bo‘ladi, ya’ni $a$ soni $c$ ni bo‘ladi. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$ ga karralilar yig‘indisi $a$ ga karrali (to‘rtinchi bobning 4.5-teoremasi), yig‘indi esa $c$ ga teng. Misolda: $4 \mid 32$ va $4 \mid 24$, demak, $4 \mid 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiq">2.12-TASDIQ. <em>Bir vaqtda nolga teng bo‘lmagan butun $a_1, \ldots, a_n$ sonlarining umumiy bo‘luvchisi $d$ shunda va faqat shunda ularning eng katta umumiy bo‘luvchisi bo‘ladi, qachonki $a_1/d, \ldots, a_n/d$ sonlari o‘zaro tub bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>EKUB ga bo‘lingandan keyin «umumiy» narsa qolmaydi — va aksincha.</p>
+        <ul>
+          <li><strong>«Bir vaqtda nolga teng bo‘lmagan»</strong> — $d \ne 0$ bo‘lishi va $a_i/d$ kasrlar ma’noga ega bo‘lishi uchun kerak (agar barcha $a_i = 0$ bo‘lsa, EKUB — $0$, nolga esa bo‘lib bo‘lmaydi).</li>
+          <li><strong>$a_i/d$</strong> — butun sonlar, chunki $d$ — umumiy bo‘luvchi.</li>
+          <li>Kasr qisqarmas kasrga shunday keltiriladi: $d = \text{ekub}(a, b)$ bo‘lganda $\frac{a}{b} = \frac{a/d}{b/d}$, va $\text{ekub}(a/d, b/d) = 1$.</li>
+        </ul>
+        <div class="env example" data-name="EKUB ga bo‘lish">
+          <p><b>(a) Sonlarda.</b> $12$, $18$, $d = 6$: $2$ va $3$ o‘zaro tub — $6$ soni EKUB. $d = 3$: $4$ va $6$ o‘zaro tub emas — $3$ EKUB emas. $d = -6$: $-2$ va $-3$ o‘zaro tub — $-6$ ham EKUB.</p>
+          <p><b>(b) Hayotdan.</b> Ekran tomonlarining nisbati $1920 \times 1080$: ekub $120$ ga bo‘lamiz va $16 : 9$ ni olamiz — bundan keyin qisqarmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>Fraction(1920, 1080)</code> o‘zida <code>16/9</code> ni saqlaydi: surat va maxraj EKUB ga bo‘lingandan keyin o‘zaro tub — bu klass invarianti, kasrlarning tengligi shu bo‘yicha taqqoslanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $d$ — umumiy bo‘luvchi bo‘lmasa, tasdiq ma’nosini yo‘qotadi: $12/5$ butun emas. Agar barcha sonlar nol bo‘lsa — bo‘lish mumkin bo‘lgan umumiy bo‘luvchi yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra $a_1, \ldots, a_n$ sonlarining hammasi bir vaqtda nolga teng bo‘lmagani uchun $d \ne 0$.</summary>
+      <div class="sent-body">
+        <p>Agar $d = 0$ — umumiy bo‘luvchi bo‘lsa, u holda $0 \mid a_i$, ya’ni barcha $i$ uchun $a_i = 0 \cdot q = 0$, — shartga zid. Demak, $d$ ga bo‘lish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">Agar $d$ soni $a_1, \ldots, a_n$ sonlarining eng katta umumiy bo‘luvchisi bo‘lsa, u holda 2.5-teoremaga ko‘ra uni $a_1, \ldots, a_n$ orqali chiziqli ifodalash mumkin: $$\text{(1)}\quad k_1a_1 + \ldots + k_na_n = d,$$ bunda $k_1, \ldots, k_n$ — butun sonlar.</summary>
+      <div class="sent-body">
+        <p>«⇒» yo‘nalish, 1-qadam: EKUB ning chiziqli ifodasi. $12$, $18$ uchun: $(-1) \cdot 12 + 1 \cdot 18 = 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">Tenglikning ikkala qismini $d$ ga bo‘lib, quyidagini olamiz: $$\text{(2)}\quad k_1\tfrac{a_1}{d} + \ldots + k_n\tfrac{a_n}{d} = 1.$$</summary>
+      <div class="sent-body">
+        <p>Bo‘lish qonuniy: $d \ne 0$ (<a href="#s73">№&nbsp;73</a>), va har bir $a_i/d$ — butun; (1) tenglik $\mathbf{Q}$ da $d$ ga hadma-had bo‘linadi, natija esa butun sonlardan iborat. Misol: $(-1) \cdot 2 + 1 \cdot 3 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">Bundan 2.9-tasdiqqa ko‘ra $a_1/d, \ldots, a_n/d$ sonlari o‘zaro tub ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bir — $a_i/d$ sonlarining butun koeffitsiyentli kombinatsiyasi, demak, ular o‘zaro tub (2.9, «⇐»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">Aksincha: agar $a_1/d, \ldots, a_n/d$ sonlari o‘zaro tub bo‘lsa, u holda 2.9-tasdiqqa ko‘ra shunday butun $k_1, \ldots, k_n$ sonlari mavjudki, (2) tenglik bajariladi.</summary>
+      <div class="sent-body">
+        <p>«⇐» yo‘nalish: endi $d$ — qandaydir umumiy bo‘luvchi, bo‘linmalarning o‘zaro tubligi esa berilgan; 2.9 ga («⇒») ko‘ra (2) dagi koeffitsiyentlarni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">Bu tenglikning ikkala qismini $d$ ga ko‘paytirib, (1) tenglikni olamiz.</summary>
+      <div class="sent-body">
+        <p>$d \cdot k_i \frac{a_i}{d} = k_ia_i$: $d$ ning o‘zining chiziqli yozuviga qaytamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.12-tasdiqning isboti">$a_1, \ldots, a_n$ sonlarining umumiy bo‘luvchisi $d$ bu sonlarning chiziqli kombinatsiyasi ko‘rinishida ifodalangani uchun 2.6-tasdiqqa ko‘ra $d$ soni $a_1, \ldots, a_n$ sonlarining eng katta bo‘luvchisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>2.6-alomat: umumiy bo‘luvchi + chiziqli kombinatsiya ⇒ EKUB.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>2.7-tasdiqning isbotidagidek (<a href="#s51">№&nbsp;51</a>), «umumiy» so‘zi tushib qolgan: «$d$ soni $a_1, \ldots, a_n$ sonlarining eng katta <em>umumiy</em> bo‘luvchisidir» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="lcm">
+  <h2>Eng kichik umumiy karrali</h2>
+  <div class="reader">
+    <p class="reader-h">Eng kichik umumiy karrali.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="Ta’rif (umumiy karrali)">Agar butun $c$ soni $a_1, \ldots, a_n$ sonlarining har biriga bo‘linsa, u <em>shu butun sonlarning umumiy karralisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Umumiy bo‘luvchiga (<a href="#s1">№&nbsp;1</a>) ikkilanma tushuncha: u yerda barcha $i$ uchun $c \mid a_i$, bu yerda esa $a_i \mid c$.</p>
+        <ul>
+          <li><strong>«Har biriga bo‘linsa»</strong> — butun $q_i$ lar bilan $c = a_iq_i$.</li>
+          <li><strong>$0$ — istalgan sonlarning umumiy karralisi</strong>: $0 = a_i \cdot 0$. Shuning uchun umumiy karralilar hamisha bor; masala faqat «eng kichigi»da.</li>
+          <li>Agar $a_i$ lar orasida $0$ bo‘lsa, umumiy karrali faqat $0$ bo‘ladi ($0 \mid c$ ⇒ $c = 0$).</li>
+          <li>$a_1a_2 \cdots a_n$ ko‘paytma — hamisha umumiy karrali, lekin odatda eng kichigi emas.</li>
+        </ul>
+        <div class="env example" data-name="umumiy karralilar">
+          <p><b>(a) Sonlarda.</b> $4$ va $6$ ning umumiy karralilari: $0, \pm 12, \pm 24, \pm 36, \ldots$; $24 = 4 \cdot 6$ ular orasida bor, lekin $12$ ham bor.</p>
+          <p><b>(b) Hayotdan.</b> Avtobuslar har $4$ va har $6$ daqiqada jo‘naydi, $0{:}00$ da — bir vaqtda. Ular yana bir vaqtda $4$ va $6$ ning umumiy karralisi bo‘lgan daqiqadan keyin jo‘naydi: $12$, $24$, $36$ daqiqadan keyin…</p>
+          <p><b>(c) Dasturlashda.</b> Davrlari $4$ va $6$ kun bo‘lgan ikki davriy vazifa (cron) raqami ikkala davrga ham karrali kunlarda bir kunda ishga tushadi. O‘qitishda: gradiyentni $4$ qadam bo‘yicha to‘plash va har $6$ qadamda jurnalga yozish $12, 24, \ldots$ qadamlarda ustma-ust tushadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$18$ soni $6$ ga karrali, lekin $4$ ga emas; shuning uchun $4$ va $6$ ning umumiy karralisi emas. $2$ soni esa $4$ va $6$ ning umumiy karralisi emas, balki umumiy <em>bo‘luvchisi</em>: bo‘linish yo‘nalishini almashtirib yuborish — ko‘p uchraydigan xato.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="Ta’rif (eng kichik umumiy karrali)">TA’RIF. <em>Butun $a_1, \ldots, a_n$ sonlarining eng kichik umumiy karralisi</em> deb ularning shunday umumiy karralisiga aytiladiki, u bu sonlarning istalgan umumiy karralisini bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>EKUB ta’rifiga (<a href="#s2">№&nbsp;2</a>) ikkilanma: «eng kichik» — bo‘linish bo‘yicha.</p>
+        <ul>
+          <li><strong>«Ularning shunday umumiy karralisi»</strong> — barcha $i$ uchun $a_i \mid m$.</li>
+          <li><strong>«Istalgan umumiy karralisini bo‘ladi»</strong> — har bir umumiy karrali $m'$ uchun $m \mid m'$.</li>
+          <li><strong>Nega «kattaligi bo‘yicha eng kichik» emas.</strong> Kattaligi bo‘yicha eng kichik nomanfiy umumiy karrali — hamisha $0$, istalgancha kichik manfiylari esa cheksiz ko‘p: kattalik bu yerda foyda bermaydi. Bo‘linish esa $4$ va $6$ uchun aynan $\pm 12$ ni tanlaydi. Musbat $m$ uchun $m \mid m'$, $m' &gt; 0$ dan $m \leqslant m'$ kelib chiqadi — ya’ni musbat EKUK haqiqatan ham <em>musbat</em> umumiy karralilar orasida eng kichigi.</li>
+          <li>Mavjudligi — 2.16-teorema; ishora aniqligida yagonaligi — 2.13-natija.</li>
+        </ul>
+        <div class="env example" data-name="EKUK">
+          <p><b>(a) Sonlarda.</b> EKUK$(4, 6)$ ikkita: $12$ va $-12$; har bir umumiy karrali $0, \pm 12, \pm 24, \ldots$ soni $12$ ga bo‘linadi. EKUK$(5, 0) = 0$: yagona umumiy karrali — $0$.</p>
+          <p><b>(b) Hayotdan.</b> <a href="#s80">№&nbsp;80</a> dagi avtobuslar har $12$ daqiqada uchrashadi va uchrashuvning istalgan payti — $12$ ga karrali.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.lcm(4, 6) == 12</code> (Python 3.9+), <code>math.lcm(5, 0) == 0</code>. Kasrlarning umumiy maxraji: <code>Fraction(1, 4) + Fraction(1, 6) == Fraction(5, 12)</code> — maxraj $12 = [4, 6]$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$24$ soni $4$ va $6$ ning umumiy karralisi, lekin EKUK emas: $24 \nmid 12$, $12$ esa — umumiy karrali. $0$ — umumiy karrali, lekin EKUK$(4, 6)$ emas: $0 \nmid 12$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376">Butun $a_1, \ldots, a_n$ sonlarining eng kichik umumiy karralisi $\text{EKUK}(a_1, \ldots, a_n)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>EKUB kabi, EKUK belgilanishi ham — ikki assotsiatsiyalangan qiymatdan istalgan biri; EKUK qatnashgan tengliklarni kitob $\sim$ orqali yozadi (2.18-natija, 2.20-tasdiq, 2.21-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376">Noldan farqli $a_1, \ldots, a_n$ sonlarining musbat eng kichik umumiy karralisi $[a_1, \ldots, a_n]$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Kvadrat qavslar — musbat EKUK; karralilar uchun «ekub»ning o‘xshashi.</p>
+        <ul>
+          <li><strong>«Noldan farqli»</strong> — barcha $a_i \ne 0$; aks holda EKUK $= 0$ va musbati yo‘q.</li>
+          <li>«ekub — $[\ ]$» juftlik: EKUB uchun — kichik harflar, EKUK uchun — qavslar. Adabiyotda boshqachasi ham uchraydi: $(a, b)$ — EKUB, $[a, b]$ — EKUK. Kulikovda esa $(a, b)$ — ideal!</li>
+        </ul>
+        <div class="env example" data-name="musbat EKUK">
+          <p><b>(a) Sonlarda.</b> $[4, 6] = 12$, $[-4, 6] = 12$, $[8, 15] = 120$; $[4, 0]$ yozuvi aniqlanmagan.</p>
+          <p><b>(b) Hayotdan.</b> Jadvalning takrorlanish davri — hamisha musbat sondagi daqiqalar: $[4, 6] = 12$.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.lcm(-4, 6) == 12</code> — Python nomanfiy EKUK ni, ya’ni Kulikovning $[\ ]$ ini qaytaradi (nol argument bo‘lsa — $0$ ni).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$-12$ — EKUK$(4, 6)$, lekin $[4, 6]$ emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376">$\text{EKUK}(a_1, \ldots, a_n)$ ta’rifidan bevosita quyidagi natijalar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. 2.13-, 2.14-natijalar — EKUB uchun 2.2 va 2.1 ning aniq o‘xshashlari; kitob ularni isbotlamaydi, isbotlar — tahlillarda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.13-natija">2.13-NATIJA. <em>Butun $a_1, \ldots, a_n$ sonlarining istalgan ikkita eng kichik umumiy karralisi $\mathfrak{Z}$ da assotsiatsiyalangan, ya’ni faqat ishorasi bilan farq qilishi mumkin.</em></summary>
+      <div class="sent-body">
+        <p>Isbot: agar $m$ va $m'$ — ikkita EKUK bo‘lsa, u holda $m'$ — umumiy karrali, demak, $m \mid m'$; simmetrik ravishda $m' \mid m$. Bir-birini bo‘ladigan butun sonlar assotsiatsiyalangan va ishora aniqligida teng (to‘rtinchi bobning 4.8-teoremasi).</p>
+        <div class="env example" data-name="2.13-natija">
+          <p><b>(a) Sonlarda.</b> EKUK$(4, 6)$: faqat $12$ va $-12$.</p>
+          <p><b>(b) Hayotdan.</b> Vaqt oldinga qarab hisoblansa, avtobuslarning uchrashish davri bir qiymatli aniqlangan.</p>
+          <p><b>(c) Dasturlashda.</b> Test: <code>abs(lcm1) == abs(lcm2)</code> — EKUK ning ikki amalga oshirilishini to‘g‘ri taqqoslash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>EKUK bo‘lmagan ikkita umumiy karrali assotsiatsiyalangan bo‘lishi shart emas: $24$ va $36$ sonlari $4$ va $6$ ning umumiy karralilari.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.13-natija"><em>Agar $m$ soni</em> $\text{EKUK}(a_1, \ldots, a_n)$ <em>bo‘lsa, u holda $(-m)$ soni ham</em> $\text{EKUK}(a_1, \ldots, a_n)$ dir.</summary>
+      <div class="sent-body">
+        <p>$a_i \mid m$ ⇒ $a_i \mid -m$; $m \mid m'$ ⇒ $-m \mid m'$. Demak, $-m$ ham — barcha umumiy karralilarni bo‘ladigan umumiy karrali. Birinchi qism bilan birgalikda: EKUK lar to‘plami — aynan $\{m, -m\}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha matnda kursiv ifoda ichidagi «NOK» («EKUK») belgilashi to‘g‘ri shriftda bosilgan; «(— $m$)» dagi minus — uzun tire bilan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="376" data-role="2.14-natija">2.14-NATIJA. <em>Agar $m$ soni $a_1, \ldots, a_n$ sonlarining eng kichik umumiy karralisi bo‘lsa, u holda bu sonlarning barcha umumiy karralilari to‘plami $m$ sonining barcha karralilari to‘plami bilan ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p>2.1-natijaga ikkilanma. Isbot: umumiy karrali $m$ ga bo‘linadi — EKUK ta’rifiga ko‘ra; aksincha, $m$ ning karralisi har bir $a_i$ ga bo‘linadi, chunki $a_i \mid m$ (tranzitivlik). Ideallar tilida: $\{\text{umumiy karralilar}\} = (m) = m\mathbf{Z}$.</p>
+        <div class="env example" data-name="2.14-natija">
+          <p><b>(a) Sonlarda.</b> $4$ va $6$ ning umumiy karralilari — bu $12\mathbf{Z} = \{\ldots, -24, -12, 0, 12, 24, \ldots\}$.</p>
+          <p><b>(b) Hayotdan.</b> Avtobuslar bir vaqtda jo‘naydigan barcha paytlar — $12$ daqiqaga karrali paytlar; ro‘yxatni alohida-alohida tuzish shart emas.</p>
+          <p><b>(c) Dasturlashda.</b> «$t$ qadam bir nechta davriy hodisa uchun umumiy» ekanini tekshirish bitta amalga keltiriladi: <code>t % math.lcm(*periods) == 0</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>EKUK bo‘lmagan umumiy karrali uchun noto‘g‘ri: $24$ ning karralilari $4$ va $6$ ning umumiy karralilarini to‘liq qamrab olmaydi — $12$ tushib qolgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.15-tasdiq">2.15-TASDIQ. <em>$a = p_1^{\alpha_1} \ldots p_s^{\alpha_s}$ va $b = p_1^{\beta_1} \ldots p_s^{\beta_s}$ bo‘lsin, bunda $p_1, \ldots, p_s$ — juft-jufti bilan har xil musbat tub sonlar, $\alpha_i$, $\beta_i$ esa — butun nomanfiy sonlar.</em></summary>
+      <div class="sent-body">
+        <p>2.15-tasdiqning sharti (ifodaning birinchi jumlasi).</p>
+        <ul>
+          <li>$a$ va $b$ uchun <strong>tub sonlarning umumiy ro‘yxati</strong> $p_1, \ldots, p_s$ — ularning tub bo‘luvchilari birlashmasi. Shuning uchun ko‘rsatkichlar <strong>nomanfiy</strong>: agar $p_i$ soni $a$ ni bo‘lmasa, u holda $\alpha_i = 0$ ($p^0 = 1$). Bu qat’iy ma’nodagi kanonik yoyilma emas (unda ko‘rsatkichlar $\geqslant 1$), balki qulay «tekislangan» yozuv.</li>
+          <li>$a$ va $b$ — musbat (musbat tub sonlar ko‘paytmalari).</li>
+        </ul>
+        <p>Misol: $360 = 2^3 \cdot 3^2 \cdot 5^1 \cdot 7^0$, $84 = 2^2 \cdot 3^1 \cdot 5^0 \cdot 7^1$; $p_1, \ldots, p_4 = 2, 3, 5, 7$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$b =$» satr oxirida turibdi va «$=$» belgisi keyingi satr boshida takrorlangan; iqtibosda — bir marta. $\alpha_i$, $\beta_i$ indekslari butun bobdagidek nuqtasiz kursiv $i$ bilan terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.15-tasdiq"><em>U holda</em> $$[a, b] = p^{\max(\alpha_1, \beta_1)} \ldots p_s^{\max(\alpha_s, \beta_s)}.$$</summary>
+      <div class="sent-body">
+        <p>Yoyilmalar bo‘yicha EKUK: har bir tub son ikki ko‘rsatkichning <em>eng kattasi</em> bilan olinadi (EKUB uchun — eng kichigi bilan, 2.3-tasdiq). Birgalikda: $\min + \max = \alpha + \beta$, bundan $\text{ekub}(a, b) \cdot [a, b] = ab$ (2.20-tasdiq).</p>
+        <div class="env example" data-name="yoyilmalar bo‘yicha EKUK">
+          <p><b>(a) Sonlarda.</b> $[360, 84] = 2^{\max(3, 2)} \cdot 3^{\max(2, 1)} \cdot 5^{\max(1, 0)} \cdot 7^{\max(0, 1)} = 8 \cdot 9 \cdot 5 \cdot 7 = 2520$; <code>math.lcm(360, 84) == 2520</code>. Va $12 \cdot 2520 = 30\,240 = 360 \cdot 84$.</p>
+          <p><b>(b) Hayotdan.</b> Tomoni $4$ bo‘lgan kubchalar ham, tomoni $6$ bo‘lgan kubchalar ham tirqishsiz joylashadigan kub shaklidagi eng kichik qutining (butun sm larda) tomoni — $12 = 2^2 \cdot 3$: ikkilar $4$ da nechta bo‘lsa, shuncha, uchlar $6$ da nechta bo‘lsa, shuncha.</p>
+          <p><b>(c) Dasturlashda.</b> $\frac{1}{360} + \frac{1}{84}$ dagi kasrlarning eng kichik umumiy maxraji — $2520$: <code>Fraction(1, 360) + Fraction(1, 84) == Fraction(37, 2520)</code>. 1-rasm $\max$ ko‘rsatkichlarni ko‘k va to‘q sariq kataklar bilan birgalikda ko‘rsatadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘rsatkichlarni qo‘shish EKUK ni emas, $ab$ ni beradi: $2^{3+2} \cdot 3^{2+1} \cdots = 30\,240 \ne 2520$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi ko‘paytuvchining indeksi tushib qolgan: $p^{\max(\alpha_1, \beta_1)}$ deb bosilgan (kattalashtirilgan skan bo‘yicha solishtirilgan), $p_1^{\max(\alpha_1, \beta_1)}$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.15-tasdiqning isboti">Bu tasdiqning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbotni tiklaymiz. $m = p_1^{\mu_1} \cdots p_s^{\mu_s}$, $\mu_i = \max(\alpha_i, \beta_i)$ deb olamiz.</p>
+        <ul>
+          <li><strong>$m$ — umumiy karrali.</strong> 1.7-tasdiqqa ko‘ra $\alpha_i \leqslant \mu_i$ ⇒ $a \mid m$; xuddi shuningdek $b \mid m$.</li>
+          <li><strong>$m$ soni istalgan umumiy karrali $m'$ ni bo‘ladi.</strong> $m' = 0$ da — ravshan. $m' \ne 0$ bo‘lsin; $m' &gt; 0$ deb hisoblash mumkin. $p_i^{\alpha_i} \mid a \mid m'$ va $p_i^{\beta_i} \mid m'$ dan $m'$ ning kanonik yoyilmasida $p_i$ ning ko‘rsatkichi $\alpha_i$ dan kichik emasligi va $\beta_i$ dan kichik emasligi ($m'$ sonining $p_i^{\alpha_i}$ bo‘luvchisi uchun 1.7-tasdiq), ya’ni $\mu_i$ dan kichik emasligi kelib chiqadi. Demak, $m \mid m'$ (yana 1.7).</li>
+        </ul>
+        <p>Shunday qilib, $m$ — EKUK va $m &gt; 0$: $m = [a, b]$. Barcha $1 \leqslant a, b &lt; 200$ uchun skript bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teorema">2.16-TEOREMA. <em>Butun $a_1, \ldots, a_n$ sonlarning istalgan majmuasi uchun eng kichik umumiy karrali mavjud.</em></summary>
+      <div class="sent-body">
+        <p>EKUK ning mavjudligi — yoyilmalarsiz, ideallar orqali (EKUB uchun 2.4-teorema kabi).</p>
+        <div class="env example" data-name="EKUK ning mavjudligi">
+          <p><b>(a) Sonlarda.</b> $\text{EKUK}(4, 6, 10) \sim 60$; $\text{EKUK}(4, 0) = 0$; $\text{EKUK}(-3, 5) \sim 15$.</p>
+          <p><b>(b) Hayotdan.</b> Davrlarning (butun daqiqalarda) istalgan majmuasi uchun umumiy davr — barcha hodisalar yana ustma-ust tushadigan payt mavjud.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.lcm(*periods)</code> istalgan sondagi argumentlar uchun aniqlangan; argumentsiz <code>math.lcm()</code> esa $1$ ni qaytaradi — bo‘sh majmuaning EKUK i.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheksiz majmuada noldan farqli umumiy karrali bo‘lmasligi mumkin: $1, 2, 3, 4, \ldots$ ning umumiy karralisi faqat $0$. U holda EKUK — $0$, lekin teorema faqat chekli majmualar haqida gapiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teorema"><em>Butun $m$ soni shunda va faqat shunda</em> $\text{EKUK}(a_1, \ldots, a_n)$ <em>bo‘ladi, qachonki $(a_1) \cap \ldots \cap (a_n) = (m)$ bo‘lsa, bunda $(a_i)$ ideal $a_i$ soni yasagan idealdir.</em></summary>
+      <div class="sent-body">
+        <p>EKUK ning ideallar orqali tavsifi — 2.4-teoremaga ikkilanma: u yerda ideallar <em>yig‘indisi</em> (chiziqli kombinatsiyalar), bu yerda <em>kesishmasi</em>.</p>
+        <ul>
+          <li><strong>$(a_i) = a_i\mathbf{Z}$</strong> — $a_i$ ning barcha karralilari.</li>
+          <li><strong>$(a_1) \cap \ldots \cap (a_n)$</strong> — har bir $a_i$ ga karrali sonlar, ya’ni barcha umumiy karralilar.</li>
+          <li><strong>$= (m)$</strong> — umumiy karralilar aynan $m$ ning karralilaridir (2.14-natija bilan taqqoslang).</li>
+        </ul>
+        <div class="env example" data-name="ideallar kesishmasi">
+          <p><b>(a) Sonlarda.</b> $(4) \cap (6) = \{\ldots, -12, 0, 12, 24, \ldots\} = (12)$; $(4) \cap (6) \cap (10) = (60)$.</p>
+          <p><b>(b) Hayotdan.</b> Ikkala avtobus ham jo‘naydigan paytlar to‘plami — ikki jadvalning kesishmasi, uning o‘zi ham — «davri $12$ bo‘lgan jadval».</p>
+          <p><b>(c) Dasturlashda.</b> <code>set(range(0, 200, 4)) &amp; set(range(0, 200, 6)) == set(range(0, 200, 12))</code> — noldan boshlanadigan arifmetik progressiyalarning kesishmasi qadami EKUK bo‘lgan progressiyadir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ideallar birlashmasi — ideal emas: $(4) \cup (6)$ da $4$ ham, $6$ ham bor, lekin $10 = 4 + 6$ yo‘q. Shuning uchun EKUK kesishma bilan tavsiflanadi, EKUB esa — birlashma bilan emas, balki $(a) + (b) = (a, b)$ yig‘indi bilan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha matnda kursiv ifoda ichidagi «NOK» («EKUK») — to‘g‘ri shriftda. Kitobda kesishma belgisi — baland $\cap$; $\cap$ kabi terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti"><span class="sp">Isbot</span>. Quyidagi to‘plamni qaraymiz: $$\text{(1)}\quad I = (a_1) \cap \ldots \cap (a_n).$$</summary>
+      <div class="sent-body">
+        <p>Nomzod — bosh ideallar kesishmasi, barcha umumiy karralilar to‘plami. Bu yangi (1) — kitobda formulalar har bir isbotda alohida raqamlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">$(a_1), \ldots, (a_n)$ to‘plamlar qo‘shishga va butun sonlarga ko‘paytirishga nisbatan yopiq bo‘lgani uchun ularning $I$ kesishmasi ham qo‘shishga va butun sonlarga ko‘paytirishga nisbatan yopiq ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: agar $x, y \in I$ bo‘lsa, u holda har bir $i$ uchun $x, y \in (a_i)$, demak, har bir $i$ uchun $x + y \in (a_i)$ va $tx \in (a_i)$ ($t \in \mathbf{Z}$), ya’ni $x + y, tx \in I$. Istalgan sondagi ideallar kesishmasi — ideal (agar bo‘sh bo‘lmasa).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Bundan tashqari, bu to‘plam bo‘sh emas, chunki u nolni o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>Barcha $i$ uchun $0 = a_i \cdot 0 \in (a_i)$. Bo‘sh emaslik ideal ta’rifiga kiradi (<a data-lesson="7.53"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Shuning uchun $I$ — butun sonlar halqasining ideali.</summary>
+      <div class="sent-body">
+        <p>Ideal ta’rifining barcha shartlari bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">4.4-teoremaga ko‘ra, butun sonlar halqasining istalgan ideali bosh, ya’ni shunday butun $m$ soni mavjudki, $I$ dagi har bir son $m$ ga karrali, $I = (m)$.</summary>
+      <div class="sent-body">
+        <p>2.4-teoremadagi kabi hal qiluvchi fakt — $\mathfrak{Z}$ ideallarining boshligi: $I = (m)$, bunda $m$ — $I$ dagi eng kichik musbat son (agar $I \ne \{0\}$ bo‘lsa) yoki $0$. $(4) \cap (6)$ uchun: eng kichik musbati — $12$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Yana «1.1-teoremaga» o‘rniga «4.4-teoremaga» (<a href="#s25">№&nbsp;25</a> ga qarang): butun sonlar halqasi ideallarining boshligi — shu bobning 1.1-teoremasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">$m$ soni $\text{EKUK}(a_1, \ldots, a_n)$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: (a) $m$ — umumiy karrali (<a href="#s99">№&nbsp;99</a>); (b) $m$ istalgan umumiy karralini bo‘ladi (<a href="#s100">№&nbsp;100</a>–<a href="#s101">№&nbsp;101</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">$m \in I$ bo‘lgani uchun (1) ga ko‘ra $i = 1, \ldots, m$ da $m \in (a_i)$, ya’ni $m$ soni $a_1, \ldots, a_n$ sonlarining umumiy karralisidir.</summary>
+      <div class="sent-body">
+        <p>$m = m \cdot 1 \in (m) = I$; (1) ga ko‘ra $m$ har bir $(a_i)$ da yotadi, ya’ni $a_i \mid m$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$i = 1, \ldots, m$ uchun» deb bosilgan; indeks sonlarning raqamlari bo‘yicha o‘zgaradi, «$i = 1, \ldots, n$ uchun» bo‘lishi kerak. $m$ harfi bu yerda allaqachon band — u EKUK ning o‘zi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Bundan tashqari, agar $m'$ soni $a_1, \ldots, a_n$ sonlarining istalgan umumiy karralisi bo‘lsa, u holda $m' \in (a_1), \ldots, m' \in (a_n)$.</summary>
+      <div class="sent-body">
+        <p>«$a_i \mid m'$» va «$m' \in (a_i)$» — ayni bir narsa. Misol: $m' = 36$ — $4$ va $6$ ning umumiy karralisi; $36 \in (4)$, $36 \in (6)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$m' \in (a_1)$» dagi «$\in$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Demak, $m' \in I = (a_1) \cap \ldots \cap (a_m) = (m)$ va shuning uchun $m'$ soni $m$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$m'$ har bir $(a_i)$ da, demak, $I = (m)$ kesishmada yotadi, ya’ni $m \mid m'$. Misolda: $36 \in (12)$, $12 \mid 36$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi ideal $(a_m)$ deb bosilgan; $(a_n)$ bo‘lishi kerak — <a href="#s99">№&nbsp;99</a> dagi kabi $m$ va $n$ yana almashib ketgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ko‘p nuqta satr ko‘chirilganda bo‘lingan («$\cap \ldots$ / $\ldots \cap$»); iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Shunday qilib, $m$ soni $a_1, \ldots, a_n$ sonlarining eng kichik umumiy karralisidir.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning ikkala sharti bajarildi — EKUK ning mavjudligi (teoremaning birinchi qismi) isbotlandi, shu bilan birga ikkinchi qismning «⇐» yo‘nalishi ham: $(a_1) \cap \ldots \cap (a_n)$ idealning yasovchisi $m$ — EKUK. Istalgan yasovchi: $m$ ham, $-m$ ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Endi $m_1$ soni $a_1, \ldots, a_n$ sonlarining eng kichik umumiy karralisi deb faraz qilamiz va $(m_1) = (a_1) \cap \ldots \cap (a_n)$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>«⇒» yo‘nalish: ixtiyoriy EKUK $m_1$ soni kesishmani yasaydi. Sxemasi — EKUB uchun <a href="#s32">№&nbsp;32</a>–<a href="#s36">№&nbsp;36</a> dagidek.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ko‘p nuqta satr ko‘chirilganda bo‘lingan va takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">$m_1$ va $m$ sonlari ayni bir $a_1, \ldots, a_n$ sonlar majmuasining eng kichik umumiy karralilari bo‘lgani uchun ular $\mathfrak{Z}$ da assotsiatsiyalangan, ya’ni $m_1 = \pm m$.</summary>
+      <div class="sent-body">
+        <p>Ikkita EKUK: $m_1$ va $m$ uchun 2.13-natija (<a href="#s85">№&nbsp;85</a>) ($m$ soni <a href="#s102">№&nbsp;102</a> ga ko‘ra EKUK).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.16-teoremaning isboti">Demak, $(m_1) = (m)$ va shuning uchun $(a_1) \cap \ldots \cap (a_n) = (m_1)$. $\square$</summary>
+      <div class="sent-body">
+        <p>$(-m) = (m)$, shuning uchun $(m_1) = (m) = I$. 2.16-teorema isbotlandi. E’tibor bering: $a_i$ nol bo‘lganda ham hammasi to‘g‘ri: $(0) = \{0\}$, kesishma $\{0\}$, EKUK — $0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.17-tasdiq">2.17-TASDIQ. <em>Noldan farqli istalgan butun $a$, $b$ va $c$ sonlari uchun $c &gt; 0$ bo‘lganda quyidagi o‘rinli</em>: $[ac, bc] = c[a, b]$.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytuvchini EKUK dan chiqarish — 2.8-tasdiqqa ikkilanma.</p>
+        <ul>
+          <li><strong>«Noldan farqli»</strong> — kvadrat qavslar (musbat EKUK) ma’noga ega bo‘lishi uchun.</li>
+          <li><strong>$c &gt; 0$</strong> — o‘ng qism ham chap qism kabi musbat bo‘lishi uchun; manfiy $c$ uchun — $\sim$ belgili 2.18-natija.</li>
+        </ul>
+        <div class="env example" data-name="ko‘paytuvchini EKUK dan chiqarish">
+          <p><b>(a) Sonlarda.</b> $[12, 18] = [4 \cdot 3, 6 \cdot 3] = 3 \cdot [4, 6] = 36$; tekshirish: <code>math.lcm(12, 18) == 36</code>.</p>
+          <p><b>(b) Hayotdan.</b> Agar avtobuslar har $4$ va $6$ «besh daqiqalik»da ($20$ va $30$ daqiqada) qatnasa, ular har $12$ besh daqiqalikda — $60$ daqiqada uchrashadi: $[20, 30] = 5[4, 6]$.</p>
+          <p><b>(c) Dasturlashda.</b> Vaqt birliklarini almashtirish (qadamlar → epoxalar, taktlar → millisekundlar) ustma-ust tushishlar tuzilishini o‘zgartirmaydi: ustma-ust tushish davri shunchaki o‘sha ko‘paytuvchiga ko‘payadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$c &lt; 0$ da kvadrat qavsli tenglik noto‘g‘ri: $[4 \cdot (-3), 6 \cdot (-3)] = [-12, -18] = 36$, holbuki $c[a, b] = -36$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377" data-role="2.17-tasdiqning isboti"><span class="sp">Isbot</span>. $m = [a, b]$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Maqsad — $cm$ ning $ac$ va $bc$ sonlarining musbat EKUK i ekanini ko‘rsatish. Misol: $a = 4$, $b = 6$, $c = 3$, $m = 12$, $cm = 36$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="377–378" data-role="2.17-tasdiqning isboti">$m$ soni $a$ va $b$ sonlarining umumiy karralisi bo‘lgani uchun $cm$ soni $ac$ va $bc$ sonlarining umumiy karralisidir.</summary>
+      <div class="sent-body">
+        <p>$m = ax$ ⇒ $cm = (ac)x$; $b$ uchun ham xuddi shunday. EKUK ta’rifining birinchi sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.17-tasdiqning isboti">$m'$ soni $ac$ va $bc$ sonlarining istalgan umumiy karralisi bo‘lsin, ya’ni $$m' = kac = sbc,$$ bunda $k$ va $s$ — butun sonlar.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart: $cm \mid m'$ ni ko‘rsatish kerak. $m'$ ning $ac$ ga ham, $bc$ ga ham karrali ekanini yozamiz. Misol: $m' = 72 = 6 \cdot 12 = 4 \cdot 18$, $k = 6$, $s = 4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.17-tasdiqning isboti">$c \ne 0$ bo‘lgani uchun $ka = sb$.</summary>
+      <div class="sent-body">
+        <p>Noldan farqli ko‘paytuvchiga qisqartirish: $kac = sbc$ ⇒ $(ka - sb)c = 0$, $\mathfrak{Z}$ da esa nolning bo‘luvchilari yo‘q (butunlik sohasi, <a data-lesson="7.21"></a>), demak, $ka - sb = 0$. Misol: $6 \cdot 4 = 4 \cdot 6 = 24$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.17-tasdiqning isboti">Shuning uchun $ka$ soni $m$ ga bo‘linadi va, demak, $m'$ soni $mc$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$ka = sb$ soni $a$ ga ham, $b$ ga ham karrali — umumiy karrali, demak, u EKUK $m$ ga bo‘linadi (EKUK ta’rifi): $ka = mt$. U holda $m' = kac = mtc$, ya’ni $mc \mid m'$. Misol: $24 = 12 \cdot 2$, $72 = 36 \cdot 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.17-tasdiqning isboti">Shunday qilib, $cm$ soni $ac$ va $bc$ sonlarining eng kichik umumiy karralisidir.</summary>
+      <div class="sent-body">
+        <p>Istalgan umumiy karralini bo‘ladigan (<a href="#s111">№&nbsp;111</a>) umumiy karrali (<a href="#s108">№&nbsp;108</a>) ta’rifga ko‘ra EKUK dir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.17-tasdiqning isboti">Bundan tashqari, $cm &gt; 0$; shuning uchun $[ac, bc] = cm = c[a, b]$. $\square$</summary>
+      <div class="sent-body">
+        <p>$c &gt; 0$ va $m = [a, b] &gt; 0$, demak, $cm$ — <em>musbat</em> EKUK, ya’ni $[ac, bc]$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$cm = c[a, b]$» dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.18-natija">2.18-NATIJA. <em>Noldan farqli istalgan butun $a$, $b$ va $c$ sonlari uchun</em> $\text{EKUK}(ac, bc) \sim c \cdot \text{EKUK}(a, b)$.</summary>
+      <div class="sent-body">
+        <p>$c$ ning istalgan ishorasi uchun xuddi shu narsa, lekin ishora aniqligida. Isboti (kitobda yo‘q): $c &gt; 0$ da — 2.17-tasdiq, chunki $\text{EKUK} \sim [\ ]$. $c &lt; 0$ da: $x$ va $-x$ sonlarining umumiy karralilari bir xil, shuning uchun $[ac, bc] = [(-a)(-c), (-b)(-c)] = (-c)[-a, -b] = (-c)[a, b] \sim c[a, b]$.</p>
+        <div class="env example" data-name="2.18-natija">
+          <p><b>(a) Sonlarda.</b> $\text{EKUK}(-12, -18) \sim (-3) \cdot 12 = -36 \sim 36$.</p>
+          <p><b>(b) Hayotdan.</b> Vaqtni hisoblash yo‘nalishi (oldinga yoki orqaga) ustma-ust tushish davrini o‘zgartirmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.lcm(-12, -18) == 36</code>: funksiya ishorani normallashtiradi, tenglik modul bo‘yicha bajariladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$c &lt; 0$ da «$=$» belgili va kvadrat qavsli yozuv noto‘g‘ri: $[-12, -18] = 36 \ne -3 \cdot 12$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiq">2.19-TASDIQ. <em>Agar butun $a$ va $b$ sonlari o‘zaro tub bo‘lsa, u holda $ab$ soni $a$ va $b$ sonlarining eng kichik umumiy karralisidir.</em></summary>
+      <div class="sent-body">
+        <p>O‘zaro tub sonlar uchun EKUK — shunchaki ko‘paytma.</p>
+        <div class="env example" data-name="o‘zaro tub sonlarning EKUK i">
+          <p><b>(a) Sonlarda.</b> $[8, 15] = 120 = 8 \cdot 15$; $[4, 9] = 36$. $4$ va $6$ uchun (o‘zaro tub emas) $4 \cdot 6 = 24 \ne 12$.</p>
+          <p><b>(b) Hayotdan.</b> $8$ va $15$ tishli shesternyalar $120$ marta tishlashishdan keyin bir vaqtda dastlabki holatiga qaytadi.</p>
+          <p><b>(c) Dasturlashda.</b> Qoldiqlar haqidagi Xitoy teoremasi: modullar $m_1$, $m_2$ o‘zaro tub bo‘lganda ular bo‘yicha qoldiqlar $m_1m_2 = [m_1, m_2]$ modul bo‘yicha qoldiqni bir qiymatli aniqlaydi — RSA shunday tezlashtiriladi (CRT optimallashtirish).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘zaro tubliksiz noto‘g‘ri: $4 \cdot 6 = 24$ soni $4$ va $6$ ning umumiy karralisi, lekin EKUK emas ($24 \nmid 12$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti"><span class="sp">Isbot</span>. $ab$ soni $a$ va $b$ sonlarining umumiy karralisidir.</summary>
+      <div class="sent-body">
+        <p>$ab = a \cdot b = b \cdot a$ — ikkalasiga ham karrali. EKUK ta’rifining birinchi sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti">Shuning uchun $a$ va $b$ sonlarining istalgan umumiy karralisi $m$ soni $ab$ ga bo‘linishini isbotlash yetarli.</summary>
+      <div class="sent-body">
+        <p>EKUK ta’rifining ikkinchi sharti qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti">$m$ soni $b$ ga karrali, ya’ni $m = bc$, bunda $c$ — butun son, va $a \mid bc$.</summary>
+      <div class="sent-body">
+        <p>$m$ ni $b$ orqali yozamiz; $m$ soni $a$ ga ham karrali bo‘lgani uchun $a \mid m = bc$. Misol: $a = 8$, $b = 15$, $m = 240 = 15 \cdot 16$, $8 \mid 240$. Bu yerda $c$ harfi — yangi yordamchi son, u oldingi tasdiqlardagi $c$ bilan bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti">Shartga ko‘ra $a$ va $b$ o‘zaro tub bo‘lgani uchun bundan 2.11-teoremaga ko‘ra $a$ soni $c$ ni bo‘lishi kelib chiqadi, $c = ad$.</summary>
+      <div class="sent-body">
+        <p>2.11-teorema: $a \mid bc$ va $\text{ekub}(a, b) = 1$ ⇒ $a \mid c$. Misol: $8 \mid 15 \cdot 16$ ⇒ $8 \mid 16$, $16 = 8 \cdot 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti">Demak, $m = abd$, ya’ni $m$ soni $ab$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$m = bc = b(ad) = (ab)d$. Misol: $240 = 120 \cdot 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.19-tasdiqning isboti">Shunday qilib, $ab$ soni $a$ va $b$ sonlarining eng kichik umumiy karralisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>EKUK ta’rifining ikkala sharti bajarildi. (Agar $a$ yoki $b$ soni $0$ ga teng bo‘lsa, o‘zaro tublikdan ikkinchisi — $\pm 1$ ekani kelib chiqadi va $ab = 0$ — haqiqatan ham EKUK.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiq">2.20-TASDIQ. <em>Agar butun $a$ va $b$ sonlari noldan farqli bo‘lsa, u holda</em> $$\text{(1)}\quad \text{EKUK}(a, b) \sim \tfrac{ab}{\text{EKUB}(a, b)}.$$</summary>
+      <div class="sent-body">
+        <p>Ikki sonning EKUK i va EKUB i orasidagi bog‘lanish; musbatlari uchun: $\text{ekub}(a, b) \cdot [a, b] = ab$.</p>
+        <ul>
+          <li><strong>$\sim$</strong> — EKUB va EKUK ishora aniqligida topiladi, $ab$ esa manfiy bo‘lishi mumkin.</li>
+          <li><strong>«Noldan farqli»</strong> — $\text{EKUB} \ne 0$ bo‘lishi va kasr ma’noga ega bo‘lishi uchun.</li>
+          <li><strong>Faqat ikki son uchun!</strong> Uchtasi uchun noto‘g‘ri: $\text{ekub}(2, 2, 2) \cdot [2, 2, 2] = 4 \ne 8$.</li>
+        </ul>
+        <div class="env example" data-name="EKUB orqali EKUK">
+          <p><b>(a) Sonlarda.</b> $[12, 18] = \frac{12 \cdot 18}{6} = 36$; $[360, 84] = \frac{30\,240}{12} = 2520$; $\text{EKUK}(-4, 6) \sim \frac{-24}{2} = -12 \sim 12$.</p>
+          <p><b>(b) Hayotdan.</b> $44\,100$ va $48\,000$ Hz tovush chastotalari: $\text{ekub} = 300$, $[44\,100, 48\,000] = 44\,100 \cdot 48\,000 / 300 = 7\,056\,000$ — ikkala signalning sanoqlari ustma-ust tushadigan chastota.</p>
+          <p><b>(c) Dasturlashda.</b> Standart amalga oshirish: <code>lcm = a // gcd(a, b) * b</code> — uzunligi cheklangan butun sonlar to‘lib ketmasligi uchun (C, NumPy int64) bo‘lish ko‘paytirishdan <em>oldin</em> bajariladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Noldan farqli» sharti zaxira bilan olingan: $a = 0$, $b \ne 0$ da formula hali to‘g‘ri — $\text{EKUB}(0, b) \sim b$, $\frac{0 \cdot b}{b} = 0$ va $\text{EKUK}(0, b) = 0$. Lekin $a = b = 0$ da maxraj $\text{EKUB}(0, 0) = 0$, va kasr aniqlanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti"><span class="sp">Isbot</span>. $d$ soni $a$ va $b$ sonlarining eng katta umumiy bo‘luvchisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>G‘oya: $d$ ni EKUK dan tashqariga chiqarish (2.18-natija), bo‘linmalarga esa 2.19 ni qo‘llash (ular 2.12 ga ko‘ra o‘zaro tub).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti">$a$ va $b$ sonlari noldan farqli bo‘lgani uchun $d \ne 0$.</summary>
+      <div class="sent-body">
+        <p><a href="#s73">№&nbsp;73</a> dagidek: nol umumiy bo‘luvchi faqat nollarda bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti">2.18-natijaga ko‘ra, $$\text{(2)}\quad \text{EKUK}(a, b) \sim d\,\text{EKUK}(a/d, b/d).$$</summary>
+      <div class="sent-body">
+        <p>$c = d$ ko‘paytuvchi va $a/d$, $b/d$ sonlari (butun, noldan farqli) uchun 2.18-natija: $\text{EKUK}\bigl((a/d)d, (b/d)d\bigr) \sim d \cdot \text{EKUK}(a/d, b/d)$. Misol: $\text{EKUK}(12, 18) \sim 6 \cdot \text{EKUK}(2, 3)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti">So‘ngra, 2.12-tasdiqqa ko‘ra $\text{EKUB}(a/d, b/d) = 1$.</summary>
+      <div class="sent-body">
+        <p>$d$ — EKUB, sonlarning ikkalasi ham nol emas, demak, bo‘linmalar o‘zaro tub. «$= 1$» yozuvi «$1$ — EKUB» deb tushuniladi. Misol: $\text{ekub}(2, 3) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti">Bundan 2.19-tasdiqqa ko‘ra $$\text{(3)}\quad \text{EKUK}\left(\tfrac{a}{d}, \tfrac{b}{d}\right) \sim \tfrac{a}{d} \cdot \tfrac{b}{d}.$$</summary>
+      <div class="sent-body">
+        <p>O‘zaro tub sonlar uchun EKUK — ko‘paytma. Misol: $\text{EKUK}(2, 3) \sim 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.20-tasdiqning isboti">(2) va (3) ga asosan (1) munosabat bajariladi degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>$\text{EKUK}(a, b) \sim d \cdot \frac{a}{d} \cdot \frac{b}{d} = \frac{ab}{d}$, bunda $d = \text{EKUB}(a, b)$. Misol: $6 \cdot 6 = 36 = \frac{216}{6}$. ($\sim$ belgisi tranzitiv: agar $x \sim y$ va $y \sim z$ bo‘lsa, u holda $x \sim z$, $d$ ga ko‘paytirish esa uni saqlaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.21-teorema">2.21-TEOREMA. <em>Istalgan butun $a$, $b$ va $c$ sonlari uchun</em> $$\text{(1)}\quad \text{EKUK}(a, b, c) \sim \text{EKUK}(\text{EKUK}(a, b), c).$$</summary>
+      <div class="sent-body">
+        <p>2.7-tasdiqqa ikkilanma: bir nechta sonning EKUK i navbat bilan hisoblanadi. Induksiyaga ko‘ra — istalgan $n$ uchun.</p>
+        <div class="env example" data-name="uch sonning EKUK i">
+          <p><b>(a) Sonlarda.</b> $\text{EKUK}(4, 6, 10)$: $[4, 6] = 12$, $[12, 10] = 60$; natija $\pm 60$. <code>math.lcm(4, 6, 10) == 60</code>.</p>
+          <p><b>(b) Hayotdan.</b> Sikllari $4$, $6$ va $10$ daqiqa bo‘lgan uchta svetofor $60$ daqiqadan keyin yana bir vaqtda yashil chiroqni yoqadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>functools.reduce(math.lcm, periods)</code>; o‘rganish tezligining bir nechta siklik jadvallari (cyclic learning rate) uchun birgalikdagi davr — ular uzunliklarining EKUK i.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Juft-juft olingan EKUK larni ko‘paytirib bo‘lmaydi: $[4, 6] \cdot [6, 10] = 12 \cdot 30 = 360 \ne 60$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378" data-role="2.21-teoremaning isboti"><span class="sp">Isbot</span>. $m = \text{EKUK}(a, b, c)$, $m_1 = \text{EKUK}(a, b)$ va $m' = \text{EKUK}(m_1, c)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar; uchalasi ham 2.16-teoremaga ko‘ra mavjud. $m \sim m'$ ni, ya’ni $(m) = (m')$ ni isbotlash kerak.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$m_1 =$» dagi «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="378–379" data-role="2.21-teoremaning isboti">2.16-teoremaga ko‘ra, $$\text{(2)}\quad (m) = (a) \cap (b) \cap (c),\quad (m_1) = (a) \cap (b),\quad (m') = (m_1) \cap (c);$$ shuning uchun $$\text{(3)}\quad (m') = ((a) \cap (b)) \cap (c) = (a) \cap (b) \cap (c).$$</summary>
+      <div class="sent-body">
+        <p>Har bir EKUK bosh ideallar kesishmasini yasaydi (2.16-teorema, «⇒»). $(m')$ ifodasiga $(m_1)$ ni qo‘yamiz va to‘plamlar kesishmasining assotsiativligidan foydalanamiz (<a data-lesson="7.7"></a>). Misol: $(12) = (4) \cap (6)$, $(60) = (12) \cap (10) = (4) \cap (6) \cap (10)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="2.21-teoremaning isboti">(2) va (3) dan $(m) = (m')$ ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala ideal ham $(a) \cap (b) \cap (c)$ ga teng. $(m) = (m')$ dan: $m \in (m')$ va $m' \in (m)$, ya’ni $m' \mid m$ va $m \mid m'$ — $m \sim m'$. Bu (1) ning o‘zi. (Boshqacha ham mumkin: $m'$ soni 2.16-teoremaning «⇐» yo‘nalishiga ko‘ra EKUK$(a, b, c)$ dir, chunki u kesishmani yasaydi.)</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="1-mashq"><strong>1.</strong> $a$ va $b$ — o‘zaro tub butun musbat sonlar bo‘lsin. $\dfrac{1}{a} + \dfrac{1}{a + b}$ yig‘indi umumiy maxrajga keltirilgandan keyin qisqarmas kasr bo‘lishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\dfrac{1}{a} + \dfrac{1}{a + b} = \dfrac{2a + b}{a(a + b)}$. $\text{ekub}(2a + b,\ a(a + b)) = 1$ ni isbotlash kerak. 2.10-tasdiqqa ko‘ra surat va maxrajning umumiy tub bo‘luvchisi yo‘qligini ko‘rsatish yetarli. Tub $p$ soni $2a + b$ ni va $a(a + b)$ ni bo‘lsin. 2.11-teoremaga ko‘ra (tub $p$ uchun: agar $p \nmid a$ bo‘lsa, u holda $\text{ekub}(p, a) = 1$) $p \mid a$ yoki $p \mid a + b$.</p>
+        <ul>
+          <li>Agar $p \mid a$ bo‘lsa, u holda $p \mid (2a + b) - 2a = b$ soni $a$ va $b$ ning umumiy tub bo‘luvchisi, ziddiyat.</li>
+          <li>Agar $p \mid a + b$ bo‘lsa, u holda $p \mid (2a + b) - (a + b) = a$ va $p \mid (a + b) - a = b$ — yana ziddiyat.</li>
+        </ul>
+        <p>Demak, kasr qisqarmaydi. Boshqacha, chiziqli kombinatsiyalar orqali: $\text{ekub}(2a + b, a) = \text{ekub}(b, a) = 1$ va $\text{ekub}(2a + b, a + b) = \text{ekub}(a, a + b) = \text{ekub}(a, b) = 1$, ko‘paytuvchilarning har biri bilan o‘zaro tub bo‘lgan son esa ko‘paytma bilan ham o‘zaro tub.</p>
+        <p>Misol: $a = 3$, $b = 5$: $\frac{1}{3} + \frac{1}{8} = \frac{11}{24}$, $\text{ekub}(11, 24) = 1$. Barcha o‘zaro tub $1 \leqslant a, b &lt; 80$ uchun skript bilan tekshirilgan. Shart muhim: $a = 2$, $b = 4$ da $\frac{8}{12}$ hosil bo‘ladi — u qisqaradi.</p>
+        <p>«Pokajite» («Ko‘rsating») so‘zi va shartning ikkinchi jumlasi — o‘sha iqtibosning ichida: bu bitta mashqning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="2-mashq"><strong>2.</strong> $d$ shunda va faqat shunda butun $a$, $b$, $c$ sonlarining eng katta umumiy bo‘luvchisi bo‘lishini, qachonki $a/d$, $b/d$, $c/d$ — butun o‘zaro tub sonlar bo‘lsa, isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> ($a$, $b$, $c$ larning hammasi bir vaqtda nolga teng emas degan shart bilan).</p>
+        <ul>
+          <li><strong>⇒.</strong> $d$ — EKUB, demak, umumiy bo‘luvchi: $a/d$, $b/d$, $c/d$ — butun (<a href="#s73">№&nbsp;73</a> dagidek, $d \ne 0$). 2.5-teoremaga ko‘ra $d = k_1a + k_2b + k_3c$; $d$ ga bo‘lish $1 = k_1\frac{a}{d} + k_2\frac{b}{d} + k_3\frac{c}{d}$ ni beradi va 2.9-tasdiqqa ko‘ra bo‘linmalar o‘zaro tub.</li>
+          <li><strong>⇐.</strong> Bo‘linmalar butun — demak, $d$ — umumiy bo‘luvchi. Ular o‘zaro tub — 2.9 ga ko‘ra $k_1\frac{a}{d} + k_2\frac{b}{d} + k_3\frac{c}{d} = 1$ bo‘ladigan $k_i$ lar bor; $d$ ga ko‘paytirib, $d = k_1a + k_2b + k_3c$ ni olamiz. 2.6-tasdiqqa ko‘ra $d$ — EKUB.</li>
+        </ul>
+        <p>Bu — $n = 3$ dagi 2.12-tasdiq. Misol: $a = 12$, $b = 18$, $c = 27$, $d = 3$: $4$, $6$, $9$ o‘zaro tub (juft-juft esa — yo‘q). Hammasi bir vaqtda nol bo‘lmagan barcha $|a|, |b|, |c| \leqslant 8$ uchun birma-bir ko‘rib chiqib tekshirilgan.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$a$, $b$, $c$ larning hammasi bir vaqtda nolga teng emas» degan shart yo‘q (2.12-tasdiqda u bor). $a = b = c = 0$ da eng katta umumiy bo‘luvchi — $d = 0$, $a/d$ bo‘linmalar esa aniqlanmagan, shuning uchun «faqat shunda» buziladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="3-mashq"><strong>3.</strong> Istalgan butun $a$, $b$, $c$, $k$ sonlari uchun $\text{EKUB}(ka, kb, kc) \sim k\,\text{EKUB}(a, b, c)$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>1-yechim (2.6-tasdiq orqali).</strong> $d = \text{EKUB}(a, b, c)$ bo‘lsin, 2.5-teoremaga ko‘ra $d = k_1a + k_2b + k_3c$. U holda $kd$ soni $ka$, $kb$, $kc$ ning umumiy bo‘luvchisi ($a = dq$ dan $ka = (kd)q$ kelib chiqadi) va $kd = k_1(ka) + k_2(kb) + k_3(kc)$. 2.6-tasdiqqa ko‘ra $kd$ — EKUB$(ka, kb, kc)$, istalgan boshqa EKUB esa u bilan assotsiatsiyalangan (2.2-natija).</p>
+        <p><strong>2-yechim (2.7 va 2.8 orqali).</strong> $\text{EKUB}(ka, kb, kc) \sim \text{EKUB}(\text{EKUB}(ka, kb), kc) \sim \text{EKUB}(k\,\text{EKUB}(a, b), kc) \sim k\,\text{EKUB}(\text{EKUB}(a, b), c) \sim k\,\text{EKUB}(a, b, c)$.</p>
+        <p>Misol: $k = 5$: $\text{ekub}(60, 90, 135) = 15 = 5 \cdot \text{ekub}(12, 18, 27) = 5 \cdot 3$. $k = 0$ holi: ikkala qism $0$. Skript $\text{ekub}(ka, kb, kc) = |k| \cdot \text{ekub}(a, b, c)$ tenglikni barcha $a, b, c, k \in [-6; 6]$ uchun tekshirdi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha matnda formula «$k$» dan keyin darhol, tinish belgisisiz turibdi — kitobdagidek; 2.7, 2.8 ning ifodalarida ham kitob formulani sonlar sanab o‘tilgandan keyin shunday yozadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="4-mashq"><strong>4.</strong> Butun $a$, $b$, $c$ sonlarining umumiy karralisi $m$ shunda va faqat shunda eng kichik umumiy karrali bo‘lishini, qachonki $m/a$, $m/b$, $m/c$ sonlari o‘zaro tub bo‘lsa, isbotlang ($a, b, c \ne 0$).</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $L = [a, b, c]$ bo‘lsin (2.16-teoremaga ko‘ra mavjud, noldan farqli $a$, $b$, $c$ uchun $L &gt; 0$). Istalgan umumiy karrali — butun $t$ bilan $m = tL$ (2.14-natija), va $\frac{m}{a} = t\frac{L}{a}$, $\frac{m}{b} = t\frac{L}{b}$, $\frac{m}{c} = t\frac{L}{c}$.</p>
+        <ol>
+          <li><em>$L$ uchun bo‘linmalar o‘zaro tub.</em> Tub $p$ soni $\frac{L}{a}$, $\frac{L}{b}$, $\frac{L}{c}$ ni bo‘lsin. U holda $\frac{L}{p}$ — butun va umumiy karrali: $\frac{L}{p} = a \cdot \frac{L/a}{p}$ va hokazo. Demak, $L \mid \frac{L}{p}$, bu esa $p &gt; 1$ va $L \ne 0$ da mumkin emas. 2.10-tasdiqqa ko‘ra $\text{ekub}\left(\frac{L}{a}, \frac{L}{b}, \frac{L}{c}\right) = 1$.</li>
+          <li><em>Umumiy hol.</em> 3-mashqqa ko‘ra $\text{EKUB}\left(\frac{m}{a}, \frac{m}{b}, \frac{m}{c}\right) \sim t \cdot 1 = t$. Bo‘linmalar o‘zaro tub ⇔ $t = \pm 1$ ⇔ $m = \pm L$ ⇔ $m$ — EKUK (2.13-natija).</li>
+        </ol>
+        <p>Misol: $a = 4$, $b = 6$, $c = 10$, $L = 60$: $15$, $10$, $6$ — o‘zaro tub. $m = 120$: $30$, $20$, $12$ — umumiy bo‘luvchisi $2$, va $120$ EKUK emas. $m = 0$ (umumiy karrali): $0, 0, 0$ bo‘linmalar o‘zaro tub emas, $0$ ham EKUK emas — mos keladi. Skript tasdiqni barcha $1 \leqslant a, b, c \leqslant 12$ va $m = L, 2L, 3L, 4L$ uchun tekshirdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="379" data-role="5-mashq"><strong>5.</strong> $a = m/n$ bo‘lsin, bunda $m$, $n$ — butun o‘zaro tub sonlar, $m \ne 0$ va $n &gt; 0$. Agar $a = r/s$ bo‘lib, bunda $r$, $s$ — butun va $s &gt; 0$ bo‘lsa, u holda $r = tm$ va $s = tn$ bo‘ladigan natural $t$ soni mavjud. Bunda $t$ soni $r$ va $s$ sonlarining eng katta umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>Ratsional sonning qisqarmas yozuvi haqidagi mashq: kasrning maxraji musbat bo‘lgan istalgan yozuvi qisqarmasidan surat va maxrajni bitta natural $t$ ga ko‘paytirib hosil qilinadi.</p>
+        <p><strong>Yechim.</strong> $\frac{m}{n} = \frac{r}{s}$ dan $ms = nr$ kelib chiqadi (kasrlar tengligi, <a data-lesson="7.22"></a>).</p>
+        <ol>
+          <li>$n \mid ms$ va $\text{ekub}(n, m) = 1$ ⇒ $n \mid s$ (2.11-teorema): $s = tn$, $t$ — butun. $s &gt; 0$ va $n &gt; 0$ bo‘lgani uchun $t &gt; 0$ — natural.</li>
+          <li>$ms = m \cdot tn = nr$ ⇒ $n(tm - r) = 0$ ⇒ $r = tm$ ($n \ne 0$, $\mathfrak{Z}$ da qisqartirish).</li>
+          <li>$\text{EKUB}(r, s) = \text{EKUB}(tm, tn) \sim t \cdot \text{EKUB}(m, n) \sim t$ (2.8-tasdiq), va $t &gt; 0$: $t = \text{ekub}(r, s)$.</li>
+        </ol>
+        <p>Misol: $\frac{2}{3} = \frac{8}{12}$: $t = 4 = \text{ekub}(8, 12)$, $8 = 4 \cdot 2$, $12 = 4 \cdot 3$. Bundan qisqarmas yozuvning yagonaligi kelib chiqadi: agar $\frac{r}{s}$ ham qisqarmas bo‘lsa, u holda $t = \text{ekub}(r, s) = 1$ va $r = m$, $s = n$.</p>
+        <p>$m \ne 0$ shartidan foydalanilmaydi: $m = 0$ da o‘zaro tublik $n = 1$, $r = 0$ ni beradi va $t = s$ bilan hammasi to‘g‘ri. Mashq — «Dokajite» («Isbotlang») so‘zi yozilmagan tasdiq; shartning uch jumlasi — bitta mashqning sharti sifatida bitta iqtibos.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Eng katta» — kattaligi bo‘yicha eng katta degani">
+    <p>Kulikovda «eng katta» va «eng kichik» — bo‘linish bo‘yicha: EKUB barcha umumiy bo‘luvchilarga bo‘linadi, EKUK barcha umumiy karralilarni bo‘ladi. Shuning uchun $-6$ ham — EKUB$(12, 18)$; EKUB$(0, 0) = 0$.</p>
+  </div>
+  <div class="env warn" data-label="EKUB bir qiymatli aniqlangan">
+    <p>EKUB va EKUK ishora aniqligida topiladi (2.2-, 2.13-natijalar); faqat ekub va $[\ ]$ bir qiymatli. Shuning uchun tengliklar $\sim$ orqali yoziladi.</p>
+  </div>
+  <div class="env warn" data-label="$(a, b)$ — bu EKUB">
+    <p>Kulikovda $(a_1, \ldots, a_n)$ — <em>ideal</em>, barcha chiziqli kombinatsiyalar to‘plami; EKUB — uning yasovchi elementi: $(a_1, \ldots, a_n) = (d)$.</p>
+  </div>
+  <div class="env warn" data-label="Birgalikda o‘zaro tub bo‘lsa — juft-juft ham o‘zaro tub">
+    <p>$6$, $10$, $15$ o‘zaro tub, lekin juft-juft — yo‘q. EKUK uchun bu muhim: $[6, 10, 15] = 30 \ne 6 \cdot 10 \cdot 15$.</p>
+  </div>
+  <div class="env warn" data-label="$a \mid bc$ dan $a \mid b$ yoki $a \mid c$ kelib chiqadi">
+    <p>Faqat tub $a$ uchun yoki $\text{ekub}(a, b) = 1$ bo‘lganda (2.11-teorema): $6 \mid 4 \cdot 9$, lekin $6 \nmid 4$, $6 \nmid 9$.</p>
+  </div>
+  <div class="env warn" data-label="Istalgan sondagi argumentlar uchun $\text{ekub} \cdot \text{EKUK} = $ ko‘paytma">
+    <p>Faqat ikki son uchun (2.20-tasdiq): $\text{ekub}(2, 2, 2) \cdot [2, 2, 2] = 4 \ne 8$.</p>
+  </div>
+  <div class="env warn" data-label="Sonlarni bo‘ladigan istalgan chiziqli kombinatsiya — EKUB; istalgan kombinatsiya — EKUB">
+    <p>2.6-tasdiqning ikkala sharti ham kerak: umumiy bo‘luvchi <em>va</em> kombinatsiya. $12 = 1 \cdot 12 + 0 \cdot 18$ — kombinatsiya, lekin umumiy bo‘luvchi emas; $3$ — umumiy bo‘luvchi, lekin kombinatsiya emas.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>«1.1-teoremaga» o‘rniga «4.4-teoremaga» (ikki marta: 2.4- va 2.16-teoremalar isbotida); «$I = dZ$» da $\mathbf{Z}$ o‘rniga qalin bo‘lmagan kursiv $Z$; «eng katta bo‘luvchi» deyilib, «umumiy» so‘zi tushib qolgan (2.7 va 2.12 ning isbotlari); $1$ indeksisiz $p^{\max(\alpha_1, \beta_1)}$ (2.15-tasdiq); $n$ o‘rniga boshqa harf bosilgan «$i = 1, \ldots, m$» va «$(a_m)$» (2.16-teorema isboti); 2-mashqda «sonlarning hammasi bir vaqtda nolga teng emas» degan shart yo‘q.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$a_1, \ldots, a_n$ sonlarining <strong>EKUB</strong> i — barcha umumiy bo‘luvchilarga bo‘linadigan umumiy bo‘luvchi; <strong>EKUK</strong> i — barcha umumiy karralilarni bo‘ladigan umumiy karrali. Ikkalasi ham ishora aniqligida topiladi; ekub va $[a_1, \ldots, a_n]$ — musbatlari.</li>
+      <li><strong>Yoyilmalar orqali</strong> (2.3, 2.15): ekub — tub sonlar $\min(\alpha_p, \beta_p)$ ko‘rsatkichlar bilan, $[a, b]$ — $\max(\alpha_p, \beta_p)$ ko‘rsatkichlar bilan.</li>
+      <li><strong>Ideallar orqali</strong> (2.4-, 2.16-teoremalar): $(a_1, \ldots, a_n) = (d)$ ⇔ $d$ — EKUB; $(a_1) \cap \ldots \cap (a_n) = (m)$ ⇔ $m$ — EKUK. Ikkalasining mavjudligi $\mathfrak{Z}$ ideallarining boshligidan kelib chiqadi (1.1-teorema).</li>
+      <li><strong>Chiziqli ifoda</strong> (2.5): $d = k_1a_1 + \ldots + k_na_n$; $|d|$ — eng kichik musbat kombinatsiya. Aksincha (2.6): kombinatsiya bo‘lgan umumiy bo‘luvchi — EKUB.</li>
+      <li><strong>O‘zaro tub sonlar</strong>: $\text{ekub} = 1$ ⇔ $1$ — kombinatsiya (2.9) ⇔ umumiy tub bo‘luvchi yo‘q (2.10). <strong>2.11-teorema</strong>: $a \mid bc$, $\text{ekub}(a, b) = 1$ ⇒ $a \mid c$. EKUB ga bo‘lingandan keyin sonlar o‘zaro tub (2.12).</li>
+      <li><strong>Hisoblash qoidalari</strong>: $\text{EKUB}(a, b, c) \sim \text{EKUB}(\text{EKUB}(a, b), c)$, $\text{EKUK}(a, b, c) \sim \text{EKUK}(\text{EKUK}(a, b), c)$; ko‘paytuvchi chiqariladi: $\text{EKUB}(ac, bc) \sim c\,\text{EKUB}(a, b)$, $[ac, bc] = c[a, b]$; $\text{EKUK}(a, b) \sim ab/\text{EKUB}(a, b)$, o‘zaro tub sonlar uchun $[a, b] = |ab|$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Kulikov ta’rifiga ko‘ra qaysi sonlar $12$ va $18$ ning eng katta umumiy bo‘luvchilari?", "options": ["faqat $6$", "$6$ va $-6$", "$1$, $2$, $3$, $6$", "$36$"], "answer": 1, "explain": "EKUB — barcha $\\pm 1, \\pm 2, \\pm 3, \\pm 6$ umumiy bo‘luvchilarga bo‘linadigan umumiy bo‘luvchi; buni $6$ va $-6$ qanoatlantiradi (2.2-natija)."},
+      {"q": "EKUB$(0, 0)$ nimaga teng?", "options": ["mavjud emas", "$1$", "$0$", "istalgan butun son"], "answer": 2, "explain": "Nollarning umumiy bo‘luvchilari — barcha butun sonlar; ularning har biriga faqat $0$ bo‘linadi (2.4-teorema isbotining birinchi qadami)."},
+      {"q": "$360 = 2^3 \\cdot 3^2 \\cdot 5$, $84 = 2^2 \\cdot 3 \\cdot 7$ yoyilmalar bo‘yicha ekub$(360, 84)$ ni toping.", "options": ["$6$", "$12$", "$24$", "$2520$"], "answer": 1, "explain": "Umumiy tub sonlar $2$ va $3$, ko‘rsatkichlari $\\min(3, 2) = 2$ va $\\min(2, 1) = 1$: $2^2 \\cdot 3 = 12$ (2.3-tasdiq). $2520$ — bu $[360, 84]$."},
+      {"q": "$(12, 18)$ ideal qanday to‘plam?", "options": ["$\\{12, 18\\}$", "$3$ ning barcha karralilari", "$6$ ning barcha karralilari", "$36$ ning barcha karralilari"], "answer": 2, "explain": "$(12, 18)$ — barcha $12k + 18l$ kombinatsiyalar; 2.4-teoremaga ko‘ra bu $(6) = 6\\mathbf{Z}$."},
+      {"q": "Sonlardan qaysi birini butun $k$, $l$ bilan $12k + 18l$ ko‘rinishida ifodalab bo‘lmaydi?", "options": ["$6$", "$-30$", "$0$", "$9$"], "answer": 3, "explain": "Barcha kombinatsiyalar ekub $= 6$ ga karrali (2.5-teorema), $9$ esa $6$ ga bo‘linmaydi."},
+      {"q": "$a$, $b$ sonlarining umumiy bo‘luvchisi $d$ soni $5a - 3b$ ga teng. Nimani tasdiqlash mumkin?", "options": ["hech narsani", "$d$ — EKUB$(a, b)$", "$a$ va $b$ o‘zaro tub", "$d = 1$"], "answer": 1, "explain": "2.6-tasdiq: chiziqli kombinatsiya ko‘rinishida ifodalanadigan umumiy bo‘luvchi — eng katta umumiy bo‘luvchi."},
+      {"q": "Ma’lumki, $8 \\mid 15c$. Bundan nima kelib chiqadi?", "options": ["$8 \\mid 15$", "$8 \\mid c$", "$c = 8$", "hech narsani"], "answer": 1, "explain": "2.11-teorema: $\\text{ekub}(8, 15) = 1$, shuning uchun $8$ ikkinchi ko‘paytuvchi $c$ ni bo‘ladi."},
+      {"q": "$6$, $10$, $15$ sonlari…", "options": ["juft-juft o‘zaro tub", "o‘zaro tub, lekin juft-juft emas", "o‘zaro tub emas", "umumiy tub bo‘luvchisi $5$ bor"], "answer": 1, "explain": "$1 = 6 + 10 - 15$ (2.9-tasdiq), lekin $\\text{ekub}(6, 10) = 2$, $\\text{ekub}(10, 15) = 5$, $\\text{ekub}(6, 15) = 3$."},
+      {"q": "$[12, 18]$ nimaga teng?", "options": ["$6$", "$36$", "$72$", "$216$"], "answer": 1, "explain": "2.20-tasdiq: $12 \\cdot 18 / 6 = 36$; yoki $[12, 18] = 3[4, 6] = 36$ (2.17-tasdiq)."},
+      {"q": "$(4) \\cap (6) \\cap (10)$ qaysi idealga teng?", "options": ["$(2)$", "$(60)$", "$(240)$", "$(120)$"], "answer": 1, "explain": "2.16-teorema: bosh ideallar kesishmasini EKUK yasaydi, $[4, 6, 10] = [[4, 6], 10] = [12, 10] = 60$ (2.21-teorema)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

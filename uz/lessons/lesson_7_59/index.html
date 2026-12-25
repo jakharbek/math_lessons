@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.59">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.59 Chegirmalarning to‘la sistemasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n ikkinchi bobining 2-§ «Chegirmalarning to‘la sistemasi» paragrafi jumlama-jumla: a mod m chegirmalar sinfi va uning vakillari, chegirmalarning to‘la sistemasi va eng kichik nomanfiy chegirmalar sistemasi, 2.1- va 2.2-tasdiqlar (x → ax + b), Z/mZ chegirmalar sinflarining additiv gruppasi va halqasi hamda barcha to‘rtta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_59/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Soat «necha soat o‘tgani»ni emas, $12$ ga bo‘lishdagi qoldiqni ko‘rsatadi: tush paytidan $14$ soat o‘tgach, mil $2$ da turadi. $m$ ga bo‘lganda bir xil qoldiq beradigan barcha butun sonlar bitta <span class="term">chegirmalar sinfi</span>ga (residue class) yopishadi va sinflar roppa-rosa $m$ ta bo‘ladi. Sinflar bilan ishlash uchun har biridan bittadan son — «vakil» olinadi va <span class="term">chegirmalarning to‘la sistemasi</span> (complete residue system) hosil bo‘ladi, masalan, $0, 1, \ldots, m - 1$. Sinflarni sonlar kabi qo‘shish va ko‘paytirish mumkin — shunda $m$ ta elementdan iborat $\mathbf{Z}/m\mathbf{Z}$ halqa (ring of integers modulo $m$) hosil bo‘ladi. Kompyuter arifmetikasi ham, bobning davomidagi butun taqqoslamalar nazariyasi ham shu halqada yashaydi.</p>
+  <p>Shu bobning 1-§ iga — $a \equiv b\,(\mathrm{mod}\,m)$ taqqoslamalarga, chegirmalar sinflariga va 1.1–1.8-xossalarga (<a data-lesson="7.58"></a>) tayanamiz. Oldingi boblardan: ekvivalentlik munosabati va sinflarga bo‘laklash — <a data-lesson="7.10"></a>; kongruensiya va faktor-algebra — <a data-lesson="7.13"></a>, <a data-lesson="7.14"></a>; gruppalar — <a data-lesson="7.15"></a>, halqalar — <a data-lesson="7.16"></a>; qoldiqli bo‘lish (4.4-teorema) — <a data-lesson="7.21"></a>, $\mathbf{Z}_n$ halqa va u qachon maydon bo‘lishi — <a data-lesson="7.22"></a>; qo‘shni sinflar — <a data-lesson="7.50"></a>; $\mathfrak{Z}_m$ gruppa — <a data-lesson="7.51"></a>; $\mathfrak{Z}/m\mathfrak{Z}$ faktor-gruppa — <a data-lesson="7.52"></a>; o‘zaro tub sonlar — <a data-lesson="7.54"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>mashina butun sonlari</strong>: <code>uint8</code> — bu $\mathbf{Z}/256\mathbf{Z}$ halqa, <code>uint32</code> esa — $\mathbf{Z}/2^{32}\mathbf{Z}$; $200 + 100 = 44$ «to‘lib ketish» — chegirmalar sinflarini $256$ modul bo‘yicha oddiy qo‘shish;</li>
+    <li><strong>xesh-jadvallar</strong>: katak raqami $h(x) = (ax + b) \bmod m$; agar $(a, m) = 1$ bo‘lsa, chegirmalarning to‘la sistemasidan olingan turli kalitlar turli kataklarga tushadi — bu 2.2-tasdiq;</li>
+    <li><strong>psevdotasodifiy sonlar generatorlari</strong>: chiziqli kongruent generator $x_{k+1} = (ax_k + c) \bmod m$ $\mathbf{Z}/m\mathbf{Z}$ halqada ishlaydi; batch indekslarini takrorlarsiz aralashtirish $i \mapsto (ai + b) \bmod n$ — yana 2.2-tasdiq;</li>
+    <li><strong>siklik belgilar</strong>: sutkaning soati, hafta kuni, oy raqami — $\mathbf{Z}/24\mathbf{Z}$, $\mathbf{Z}/7\mathbf{Z}$, $\mathbf{Z}/12\mathbf{Z}$ ning elementlari; $\sin\frac{2\pi k}{m}$, $\cos\frac{2\pi k}{m}$ orqali kodlash sinflarni aylanaga joylashtiradi — xuddi 1-rasmdagidek.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n ikkinchi bobi «Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari»ning (397-betda, bob matnida shunday; kitob mundarijasida esa «prilojeniyami» — «tatbiqlari» o‘rniga «polojeniyami» — «qoidalari» degan bosma xato bor) 2-§ «Chegirmalarning to‘la sistemasi» paragrafi bo‘yicha boradi, 399–402-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm $x \mapsto ax + b$ akslantirish chegirmalar sinflarini qayerga o‘tkazishini hamda sinflarni qo‘shish va ko‘paytirish jadvallarini ko‘rsatadi. Oxirida — barcha to‘rtta mashqning yechimlari, har biri hisoblab tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$a \equiv b\,(\mathrm{mod}\,m)$ — «$a$ soni $b$ bilan $m$ modul bo‘yicha taqqoslanadi», ya’ni $m \mid a - b$ (1-§). $a \bmod m$ — $a$ ni o‘z ichiga olgan chegirmalar <em>sinfi</em>, ya’ni $\{a + km \mid k \in \mathbf{Z}\}$ to‘plam bo‘lib, u dasturlashdagi <code>a % m</code> kabi qoldiq-son emas (boshqa kitoblarda sinf $\bar{a}$ yoki $[a]_m$ deb yoziladi). $\mathbf{Z}$ (qalin harf) — butun sonlar to‘plami, $\mathfrak{Z}$ (gotik harf) — butun sonlarning halqasi yoki additiv gruppasi; $m\mathbf{Z}$ — $m$ ga karrali sonlar to‘plami. $\mathbf{Z}/m\mathbf{Z}$ — $m$ modul bo‘yicha barcha chegirmalar sinflari to‘plami. $(a, m)$ — eng katta umumiy bo‘luvchi (natural son, 11-bobning 2-§ i; dasturlashda $\gcd(a, m)$). Bu paragrafda $m$ — natural son, $m \geqslant 1$: gap «$m$ ta son majmuasi» haqida boradi.</p>
+  </div>
+</section>
+
+<section id="residues">
+  <h2>Chegirmalarning to‘la sistemasi</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. CHEGIRMALARNING TO‘LA SISTEMASI</p>
+    <p class="reader-h">Chegirmalarning to‘la sistemasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="399">1.1-xossaga ko‘ra, $m$ modul bo‘yicha har bir chegirmalar sinfi o‘ziga tegishli istalgan $a$ son bilan bir qiymatli aniqlanadi; bu sinf $a + km$ ko‘rinishdagi barcha sonlar to‘plamidir, ya’ni quyidagi to‘plamdir: $$\{a + km \mid k \in \mathbf{Z}\} = a + m\mathbf{Z}.$$</summary>
+      <div class="sent-body">
+        <p>Paragrafning boshi — 1-§ yakunlarini eslatish (<a data-lesson="7.58"></a>). Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$m$ modul bo‘yicha chegirmalar sinfi</strong> — $a \equiv b\,(\mathrm{mod}\,m)$ taqqoslanuvchanlik munosabatining ekvivalentlik sinfi (<a data-lesson="7.10"></a>): berilgan son bilan taqqoslanadigan barcha butun sonlar;</li>
+          <li><strong>«o‘ziga tegishli istalgan son bilan bir qiymatli aniqlanadi»</strong> — sinflar yo ustma-ust tushadi, yo kesishmaydi (1.1-xossa), shuning uchun $a$ soni roppa-rosa bitta sinfda yotadi; sinfning istalgan sonini aytib, butun sinfni aytgan bo‘lamiz;</li>
+          <li><strong>$a + km$</strong> — $a$ dan $m$ ning karralisiga farq qiladigan sonlar: aynan ular $a$ bilan taqqoslanadi, chunki $(a + km) - a = km$ soni $m$ ga bo‘linadi;</li>
+          <li><strong>$a + m\mathbf{Z}$</strong> — o‘sha to‘plamning qisqa yozuvi: $a$ ga $m\mathbf{Z} = \{\ldots, -2m, -m, 0, m, 2m, \ldots\}$ ning barcha elementlari qo‘shilgan. Bu $\mathfrak{Z}$ gruppadagi $m\mathfrak{Z}$ qism gruppaning qo‘shni sinfi (<a data-lesson="7.50"></a>).</li>
+        </ul>
+        <p>Misol: $m = 5$ bo‘lganda $3$ sonining sinfi — $3 + 5\mathbf{Z} = \{\ldots, -7, -2, 3, 8, 13, \ldots\}$; ayni shu sinfni $-2$ yoki $13$ soni ham aniqlaydi: $-2 + 5\mathbf{Z} = 13 + 5\mathbf{Z}$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«1.1-xossaga ko‘ra» havolasi jumlaning faqat birinchi qismini asoslaydi: 1.1-xossaga ko‘ra sinflar yo ustma-ust tushadi, yo kesishmaydi, shuning uchun $a$ soni roppa-rosa bitta sinfda yotadi va bu sinfni bir qiymatli aniqlaydi. Ikkinchi qism — sinf $a + m\mathbf{Z} = \{a + km \mid k \in \mathbf{Z}\}$ ga teng ekani — o‘sha 1-§ ning 1.3-xossasi (<a data-lesson="7.58"></a>): «Agar $A$ — $m$ modul bo‘yicha chegirmalar sinfi va $a$ — $A$ ning istalgan elementi bo‘lsa, u holda $A = a + m\mathbf{Z}$». To‘liq havola — «1.1- va 1.3-xossalarga ko‘ra». «1.1-xossaga ko‘ra» kirish iborasi ikkinchi qismdan nuqtali vergul bilan ajratilgan birinchi qism oldida turibdi va u uchun havola to‘g‘ri; 1.1 raqami xato emas, shuning uchun bu bosma xato emas (skan bo‘yicha uni 1.3 ga almashtirish asossiz), balki to‘liqsiz havola.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="399">$a$ sonini o‘z ichiga olgan $m$ modul bo‘yicha chegirmalar sinfi, ya’ni $b \equiv a\,(\mathrm{mod}\,m)$ bo‘ladigan barcha $b$ butun sonlar majmuasi, oddiygina $a \bmod m$ bilan belgilanadi: $$a \bmod m = \{a + km \mid k \in \mathbf{Z}\}.$$</summary>
+      <div class="sent-body">
+        <p>Sinfning belgilanishi kiritiladi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$b \equiv a\,(\mathrm{mod}\,m)$ ⇔ $m \mid b - a$ ⇔ biror butun $k$ uchun $b = a + km$ — shuning uchun «barcha $b$ lar majmuasi» va $\{a + km \mid k \in \mathbf{Z}\}$ — ayni bir to‘plam;</li>
+          <li>$a \bmod m$ — son emas, <em>to‘plam</em>. $a \bmod m = b \bmod m$ tenglik sinflarning tengligini, ya’ni $a \equiv b\,(\mathrm{mod}\,m)$ ekanini bildiradi: $3 \bmod 5 = 13 \bmod 5 = (-2) \bmod 5$.</li>
+        </ul>
+        <div class="env warn" data-label="Kitobda va kodda mod">
+          <p>Python dagi <code>13 % 5</code> va ko‘pchilik tillardagi <code>13 mod 5</code> — <em>son</em>: $3$, eng kichik nomanfiy qoldiq. Kulikovda $13 \bmod 5$ — $\{\ldots, -2, 3, 8, 13, \ldots\}$ <em>sinfi</em>. Bog‘lanish sodda: <code>a % m</code> (Python da, $m &gt; 0$ bo‘lganda) — $a \bmod m$ sinfning bitta alohida vakili. C va Java da <code>-7 % 5 == -2</code> — bu ham o‘sha sinfning vakili, ammo boshqasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="399" data-role="Ta’rif (chegirmalar sinfining vakili)">$a \bmod m$ chegirmalar sinfiga tegishli istalgan son <em>shu sinfning vakili</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rif. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«istalgan son»</strong> — sinfning vakillari cheksiz ko‘p va hammasi teng huquqli; $a$ ning o‘zi — ulardan faqat biri;</li>
+          <li><strong>$a \bmod m$ sinfga tegishli</strong> ⇔ $a$ bilan $m$ modul bo‘yicha taqqoslanadi. Demak, $b$ soni $a \bmod m$ sinfning vakili bo‘ladi shunda va faqat shunda, qachonki $b \bmod m = a \bmod m$ bo‘lsa.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $2 \bmod 7$ sinfning vakillari: $2$, $9$, $-5$, $100$ ($100 = 2 + 14 \cdot 7$). Vakil emas: $10$ ($10 - 2 = 8$ soni $7$ ga bo‘linmaydi).</li>
+          <li><strong>Hayotdan.</strong> «Seshanba» — raqamlari $7$ modul bo‘yicha taqqoslanadigan kunlar sinfi; aniq bir seshanba (masalan, 2024-yil 3-dekabr) — uning vakili. Hafta kunini ko‘rsatish uchun seshanbaga to‘g‘ri keladigan istalgan sanani aytish kifoya.</li>
+          <li><strong>Dasturlashdan.</strong> Graduslardagi burilish burchagi: $30^\circ$, $390^\circ$, $-330^\circ$ bitta holatni beradi — ular $30 \bmod 360$ sinfning vakillari. <code>angle % 360</code> ifodasi sinfdan bitta «kanonik» vakilni tanlaydi.</li>
+        </ol>
+        <p>Kontrmisol: $7$ soni $2 \bmod 7$ sinfning vakili emas — u $0 \bmod 7$ sinfda yotadi. «Vakil» esa sinf emas, son: «$2 \bmod 7$ sinf — vakil» deyish noto‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha matnda bu jumladagi «vichetov» («chegirmalar») so‘zi qo‘shni so‘zlardan sezilarli qalinroq va biroz kengroq bosilgan (terilgan matnni tuzatishda qo‘yilgan bo‘lakka o‘xshaydi). Ammo harflarining shakli odatdagi oddiy shriftniki bilan bir xil, chiziqlari esa «Chegirmalarning to‘la sistemasi.» degan qalin sarlavhachanikidan ingichkaroq: bu qalin shrift bilan ajratish emas, shuning uchun iqtibosda so‘z oddiy shriftda berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="399–400" data-role="Ta’rif (m modul bo‘yicha chegirmalarning to‘la sistemasi)">TA’RIF. $m$ modul bo‘yicha har bir chegirmalar sinfidan roppa-rosa bittadan vakilni o‘z ichiga olgan $m$ ta butun son majmuasi <em>$m$ modul bo‘yicha chegirmalarning to‘la sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$m$ ta butun son majmuasi</strong> — roppa-rosa $m$ ta son. $m$ modul bo‘yicha chegirmalar sinflari ham roppa-rosa $m$ ta ($0, 1, \ldots, m - 1$ qoldiqlar roppa-rosa $m$ ta, qarang: <a href="#s5">№&nbsp;5</a>);</li>
+          <li><strong>har bir sinfdan roppa-rosa bittadan vakil</strong> — birdaniga ikkita shart: har bir sinfdan son bor (birorta ham sinf qolib ketmagan) va hech bir sinfdan ikkita son yo‘q (takrorlar yo‘q);</li>
+          <li>boshqacha: majmuadan $\mathbf{Z}/m\mathbf{Z}$ ga «son ↦ uning sinfi» akslantirishi — biyeksiya.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $5$ modul bo‘yicha: $\{0, 1, 2, 3, 4\}$; $\{10, 6, -3, 23, 4\}$ (qoldiqlar $0, 1, 2, 3, 4$); $\{-2, -1, 0, 1, 2\}$ — absolyut eng kichik chegirmalar.</li>
+          <li><strong>Hayotdan.</strong> Haftaning yetti kuni bir martadan to‘g‘ri keladigan yettita sana (masalan, ketma-ket istalgan yetti kun) — $7$ modul bo‘yicha chegirmalarning to‘la sistemasi.</li>
+          <li><strong>Dasturlashdan.</strong> $m$ katakli xesh-jadval va <code>key % m</code> funksiya bilan kolliziyasiz joylashtirilgan $m$ ta kalit: kalitlar $m$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etadi — har bir katakda roppa-rosa bitta kalit.</li>
+        </ol>
+        <p>$5$ modul bo‘yicha kontrmisollar: $\{0, 1, 2, 3, 5\}$ — beshta son, ammo $0$ va $5$ bitta sinfdan, $4 \bmod 5$ sinf esa qolib ketgan; $\{0, 1, 2, 3\}$ — takrorlar yo‘q, ammo sonlar to‘rtta, $4 \bmod 5$ sinfning vakili yo‘q; $\{0, 1, 2, 3, 4, 5\}$ — barcha sinflar bor, ammo sonlar oltita.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400">$m$ modul bo‘yicha har bir chegirmalar sinfi $m$ ga bo‘lishda hosil bo‘lishi mumkin bo‘lgan barcha qoldiqlar, aynan $0,\ 1,\ 2,\ \ldots,\ m - 1$ sonlari majmuasidan roppa-rosa bittasini o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>Nega shunday: qoldiqli bo‘lish haqidagi 4.4-teoremaga ko‘ra (<a data-lesson="7.21"></a>) istalgan $a$ soni $a = qm + r$, $0 \leqslant r &lt; m$ ko‘rinishda yoziladi va $r$ — $a$ sonining sinfidan (axir $a - r = qm$). $\{0, \ldots, m - 1\}$ dan olingan ikki xil $r \neq r'$ qoldiq taqqoslanmaydi: $0 &lt; |r - r'| &lt; m$ va $m$ soni $r - r'$ ni bo‘lmaydi (bu 1-§ ning 1.1-tasdig‘i: sonlar shunda va faqat shunda taqqoslanadi, qachonki ular bir xil qoldiq bersa).</p>
+        <p>Natija: chegirmalar sinflari roppa-rosa $m$ ta va $0, 1, \ldots, m - 1$ sonlari — chegirmalarning to‘la sistemasi. Misol: $-17 = 5 \cdot (-4) + 3$, shuning uchun $-17$ soni $3 \bmod 5$ sinfda yotadi; Python da <code>-17 % 5 == 3</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="Ta’rif (m modul bo‘yicha eng kichik nomanfiy chegirmalar sistemasi)">TA’RIF. $0,\ 1,\ 2,\ \ldots,\ m - 1$ sonlari majmuasi <em>$m$ modul bo‘yicha eng kichik nomanfiy chegirmalar sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Eng ko‘p qo‘llanadigan to‘la sistemaning ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>nomanfiy</strong> — har bir sinfda nomanfiy sonlar bor: $r, r + m, r + 2m, \ldots$;</li>
+          <li><strong>eng kichik</strong> — ulardan eng kichigi olinadi; bu $m$ ga bo‘lishdagi $r$ qoldiqning o‘zi;</li>
+          <li><strong>chegirma</strong> — bu yerda «sinf vakili»ning sinonimi; so‘z «chegirish», ya’ni ayirishdan qolgan: $r = a - qm$ soni $a$ dan $m$ ning karralisini ayirib hosil qilinadi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $7$ modul bo‘yicha: $0, 1, 2, 3, 4, 5, 6$; $-10$ sonining eng kichik nomanfiy chegirmasi — $4$ ($-10 = 7 \cdot (-2) + 4$).</li>
+          <li><strong>Hayotdan.</strong> 24 soatlik soat siferblati $24$ modul bo‘yicha eng kichik nomanfiy chegirmalarni ko‘rsatadi: $0, 1, \ldots, 23$; «soat 20:00 dan 30 soat o‘tgach» — bu $50 \bmod 24$, tabloda $2$.</li>
+          <li><strong>Dasturlashdan.</strong> Uzunligi $m$ bo‘lgan massivning indekslari — roppa-rosa $0, 1, \ldots, m - 1$; halqasimon bufer $k$ raqamli yozuvni <code>k % m</code> katakda — eng kichik nomanfiy chegirmada saqlaydi.</li>
+        </ol>
+        <p>Kontrmisol: $1, 2, \ldots, m$ — bu ham chegirmalarning to‘la sistemasi ($m$ soni $0 \bmod m$ sinfning vakili), ammo <em>eng kichik nomanfiy</em> chegirmalar sistemasi emas: nol sinfining eng kichik nomanfiy chegirmasi — $m$ emas, $0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda «$m - 1$» dagi minus uzun tire bilan terilgan («$m$—$1$»), oldingi jumlada esa — odatdagi minus belgisi bilan; ma’nosi bir xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400">Quyida hamma joyda $(a,\ m) = 1$ yozuvi $a$ va $m$ sonlari o‘zaro tub ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>Belgilash haqida kelishuv. $(a, m)$ — musbat eng katta umumiy bo‘luvchi (11-bobda u $\text{EKUB}(a, m)$ deb yozilgan, <a data-lesson="7.54"></a>); $(a, m) = 1$ — $a$ va $m$ ning $\pm 1$ dan boshqa umumiy bo‘luvchilari yo‘q. Misol: $(3, 7) = 1$, $(4, 6) = 2$; $(0, m) = m$, shuning uchun $(0, m) = 1$ faqat $m = 1$ bo‘lganda o‘rinli.</p>
+        <p>$(a, m)$ qavslari tartiblangan juftga ham, «(mod $m$)» ga ham o‘xshaydi; nima nazarda tutilgani doim ma’nodan tushunarli. Python da bu — <code>math.gcd(a, m) == 1</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.1-tasdiq">2.1-TASDIQ. <em>$m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydigan istalgan $m$ ta son</em> $(m &gt; 1)$ <em>majmuasi $m$ modul bo‘yicha chegirmalarning to‘la sistemasidir.</em></summary>
+      <div class="sent-body">
+        <p>To‘la sistemaning qulay alomati: faqat «takrorlar yo‘q» va «sonlar roppa-rosa $m$ ta» ekanini tekshirish kifoya — «birorta ham sinf qolib ketmagan»i o‘z-o‘zidan kelib chiqadi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>juft-jufti bilan taqqoslanmaydigan</strong> — majmuaning istalgan ikki soni turli sinflarda yotadi: $i \neq j$ bo‘lganda $x_i \not\equiv x_j\,(\mathrm{mod}\,m)$;</li>
+          <li><strong>$m$ ta son</strong> — sinflar qancha bo‘lsa, roppa-rosa shuncha; bu Dirixle prinsipi («$m$ ta katakda $m$ ta quyon bor va hech bir katakda ikkitasi yo‘q — demak, har bir katakda bittadan quyon»).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $5$ modul bo‘yicha $\{0, 7, 14, 21, 28\}$: juft-juft ayirmalar $7, 14, 21, 28, 7, \ldots$ $5$ ga bo‘linmaydi ($0, 2, 4, 1, 3$ qoldiqlar har xil) — demak, bu chegirmalarning to‘la sistemasi.</li>
+          <li><strong>Hayotdan.</strong> Seminarda $7$ ta ma’ruza bor va hech qaysi ikkitasi haftaning bir xil kuniga to‘g‘ri kelmaydi. U holda haftaning barcha kunlari band — «chorshanbada ma’ruza bormi» deb tekshirish shart emas.</li>
+          <li><strong>Dasturlashdan.</strong> Agar $m$ ta kalit xesh-jadvalning $m$ ta katagiga kolliziyasiz joylashgan bo‘lsa, jadval to‘liq band. «Funksiya — $\{0, \ldots, m - 1\}$ ning o‘rin almashtirishimi» degan test <code>len(set(f(x) % m for x in range(m))) == m</code> ga keltiriladi.</li>
+        </ol>
+        <p>Kontrmisollar: sonlar $m$ tadan kam bo‘lsa — $\{0, 1, 2, 3\}$ sonlari $5$ modul bo‘yicha juft-jufti bilan taqqoslanmaydi, ammo to‘la sistema emas; juft-jufti bilan taqqoslanmaslik sharti buzilsa — $\{0, 1, 2, 3, 5\}$.</p>
+        <div class="env note" data-label="m &gt; 1 sharti">
+          <p>$m &gt; 1$ sharti ortiqcha: $m = 1$ bo‘lganda sinf bitta ($\mathbf{Z}$), istalgan bitta son — chegirmalarning to‘la sistemasi va tasdiq bu holda ham to‘g‘ri (bitta son uchun «juft-jufti bilan taqqoslanmaydi» sharti o‘z-o‘zidan bajariladi — tekshiriladigan juft yo‘q). Quyidagi isbot undan foydalanmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.1-tasdiqning isboti"><span class="sp">Isbot.</span> $M$ — $m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydigan $m$ ta son majmuasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: berilgan majmuani $M$ harfi bilan belgiladik. $M$ da har bir sinfdan roppa-rosa bittadan vakil borligini isbotlash kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.1-tasdiqning isboti">U holda bu sonlar turli chegirmalar sinflariga tegishli.</summary>
+      <div class="sent-body">
+        <p>$x$ va $y$ sonlari bitta sinfda yotadi ⇔ $x \equiv y\,(\mathrm{mod}\,m)$ (1-§ ning 1.2-xossasi: $x$ va $y$ ni o‘z ichiga olgan sinflar shunda va faqat shunda ustma-ust tushadi, qachonki $x \equiv y$ bo‘lsa). Bu yerda istalgan ikki son taqqoslanmaydi — demak, ularning sinflari har xil. Qadam yakuni: har bir sinfda $M$ dan ko‘pi bilan bitta son bor (takrorlar yo‘q).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.1-tasdiqning isboti">Bundan tashqari, $M$ da $m$ ta son bor.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart. Oldingi qadam bilan birga: $m$ ta son $m$ ta <em>turli</em> sinfni egallaydi. Sinflar esa hammasi bo‘lib roppa-rosa $m$ ta (<a href="#s5">№&nbsp;5</a>). Demak, barcha sinflar band — bo‘shi qolmadi. Kitob bu hisobni o‘quvchiga qoldiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.1-tasdiqning isboti">Demak, $M$ to‘plam $m$ modul bo‘yicha har bir chegirmalar sinfidan bittadan vakilni o‘z ichiga oladi. □</summary>
+      <div class="sent-body">
+        <p>Bu aynan chegirmalarning to‘la sistemasi ta’rifi (<a href="#s4">№&nbsp;4</a>): har biridan (kam emas — <a href="#s11">№&nbsp;11</a> dagi hisob) bittadan (ortiq emas — <a href="#s10">№&nbsp;10</a> qadam). □ — isbotning oxiri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiq">2.2-TASDIQ. <em>$a$, $b$ — butun sonlar va</em> $(a,\ m) = 1$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti: ikkita butun parametr; $b$ ga hech qanday shart qo‘yilmagan, $a$ esa modul bilan o‘zaro tub bo‘lishi kerak. Misol: $m = 7$ bo‘lganda $7$ ga karrali bo‘lmagan istalgan $a$ yaraydi; $m = 12$ bo‘lganda — faqat $a \in \{\ldots, 1, 5, 7, 11, 13, \ldots\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiq"><em>Agar $x$ $m$ modul bo‘yicha chegirmalarning to‘la sistemasidagi barcha qiymatlarni qabul qilsa, u holda $ax + b$ ham $m$ modul bo‘yicha chegirmalarning to‘la sistemasidagi barcha qiymatlarni qabul qiladi.</em></summary>
+      <div class="sent-body">
+        <p>Agar $(a, m) = 1$ bo‘lsa, $x \mapsto ax + b$ chiziqli funksiya chegirmalar sinflarining o‘rnini almashtiradi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$x$ to‘la sistemadagi barcha qiymatlarni qabul qiladi»</strong> — $x$ biror to‘la sistemaning $m$ ta $x_1, \ldots, x_m$ qiymatining hammasini navbat bilan qabul qiladi;</li>
+          <li><strong>«$ax + b$ ham to‘la sistemadagi barcha qiymatlarni qabul qiladi»</strong> — $ax_1 + b, \ldots, ax_m + b$ sonlarining o‘zi chegirmalarning to‘la sistemasini tashkil etadi;</li>
+          <li>$b$ ni qo‘shish — «siferblatni» $b$ bo‘linmaga «burish», $(a, m) = 1$ bo‘lganda $a$ ga ko‘paytirish ham — bo‘linmalarning o‘rnini almashtirish; $(a, m) = 1$ sharti faqat ko‘paytirish uchun kerak.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $m = 7$, $a = 3$, $b = 2$, $x = 0, 1, \ldots, 6$: $ax + b = 2, 5, 8, 11, 14, 17, 20$, qoldiqlar $2, 5, 1, 4, 0, 3, 6$ — yettalasi ham, bittadan.</li>
+          <li><strong>Hayotdan.</strong> $12$ mehmonni davra stoliga «har birini aylana bo‘ylab $5k + 1$-o‘ringa» o‘tqazish: $(5, 12) = 1$ bo‘lgani uchun hech kim band stulga tushmaydi va barcha o‘rinlar to‘ladi.</li>
+          <li><strong>Dasturlash va ML dan.</strong> $0, \ldots, n - 1$ indekslarni o‘rin almashtirishni saqlamasdan aralashtirish: $\gcd(a, n) = 1$ bo‘lgan $i \mapsto (ai + b) \bmod n$ — ma’lumotlarni oqimli yuklovchilarda va shardlarni «aralashtirishda» shunday qilinadi. $\gcd(a, m) = 1$ bo‘lganda $h(x) = (ax + b) \bmod m$ xeshlash kalitlarning to‘la sistemasida kolliziya hosil qilmaydi.</li>
+        </ol>
+        <p>$(a, m) = 1$ shartisiz kontrmisol: $m = 6$, $a = 2$, $b = 1$: $1, 3, 5, 7, 9, 11$ qiymatlar $1, 3, 5, 1, 3, 5$ qoldiqlarni beradi — $0, 2, 4$ sinflar qolib ketgan, qolganlariga ikki martadan tushilgan. Buni 1-rasmda ko‘ring.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiqning isboti"><span class="sp">Isbot.</span> $M$ — chegirmalarning to‘la sistemasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$x$ qabul qiladigan qiymatlarning to‘la sistemasini $M$ bilan belgiladik (shartdagidek, $m$ modul bo‘yicha). Reja: $M_1 = \{ax + b\}$ uchun 2.1-tasdiqning ikkala shartini — sonlar $m$ ta ekanini va juft-jufti bilan taqqoslanmasligini tekshirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiqning isboti">U holda $M_1 = \{ax + b \mid x \in M\}$ to‘plam, xuddi $M$ kabi, $m$ ta elementga ega.</summary>
+      <div class="sent-body">
+        <p>Nega elementlar kam emas, roppa-rosa $m$ ta: agar $a \neq 0$ bo‘lsa, turli $x_1 \neq x_2$ sonlar turli $ax_1 + b \neq ax_2 + b$ sonlarni beradi. $m &gt; 1$ bo‘lganda bu $(a, m) = 1$ dan kelib chiqadi: $(0, m) = m \neq 1$. ($m = 1$ bo‘lganda $a = 0$ bo‘lishi mumkin, ammo unda $M$ ham bitta sondan iborat.) Qat’iyrog‘i, bu keyingi qadamdan ham kelib chiqadi: taqqoslanmaydigan sonlar har xil bo‘lishi turgan gap.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiqning isboti">Agar $x_1 \not\equiv x_2\,(\mathrm{mod}\,m)$ bo‘lsa, $M$ dagi istalgan ikki $ax_1 + b$ va $ax_2 + b$ son taqqoslanmaydi.</summary>
+      <div class="sent-body">
+        <p>Bosh qadam, kitob uni yoyib yozmagan. Teskarisini faraz qilamiz: $ax_1 + b \equiv ax_2 + b\,(\mathrm{mod}\,m)$ bo‘lsin. $b \equiv b$ taqqoslamani ayiramiz (1.4-xossa): $ax_1 \equiv ax_2\,(\mathrm{mod}\,m)$. Ikkala tomonning modul bilan o‘zaro tub umumiy $a$ ko‘paytuvchisi bor — 1.6-xossaga ko‘ra unga bo‘lish mumkin: $x_1 \equiv x_2\,(\mathrm{mod}\,m)$. Ziddiyat. $(a, m) = 1$ shartidan shu yerda va faqat shu yerda foydalaniladi.</p>
+        <p>$M$ ning elementlari juft-jufti bilan taqqoslanmaydi ($M$ — to‘la sistema), shuning uchun $M$ dan olingan $x_1 \neq x_2$ uchun $x_1 \not\equiv x_2$ sharti bajariladi va $ax_1 + b$, $ax_2 + b$ sonlari taqqoslanmaydi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$M$ dagi» deb bosilgan, «$M_1$ dagi» bo‘lishi kerak: $ax_1 + b$ va $ax_2 + b$ sonlari $M_1$ ga tegishli, $M$ dan esa $x_1$, $x_2$ olingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400" data-role="2.2-tasdiqning isboti">Demak, $M_1$ to‘plam $m$ modul bo‘yicha chegirmalarning to‘la sistemasidir. □</summary>
+      <div class="sent-body">
+        <p>$M_1$ — juft-jufti bilan taqqoslanmaydigan $m$ ta son majmuasi va 2.1-tasdiqqa ko‘ra (<a href="#s8">№&nbsp;8</a>) bu chegirmalarning to‘la sistemasi. (2.1-tasdiqning $m &gt; 1$ sharti xalaqit bermaydi: $m = 1$ bo‘lganda tasdiq ravshan.)</p>
+      </div>
+    </details>
+
+    <div data-widget="affine-residues" data-config='{"fig": 1, "m": 7, "a": 3, "b": 2}'>
+      <p class="figcaption">1-rasm. Aylanadagi nuqtalar — $m$ ta chegirmalar sinfi $0 \bmod m, \ldots, (m - 1) \bmod m$. Almashtirgich $x$ qiymatlarini qabul qiladigan to‘la sistemani tanlaydi: «$0, 1, \ldots, m - 1$» yoki «absolyut eng kichik» ($m = 5$ bo‘lganda $-2, \ldots, 2$; $m = 6$ bo‘lganda $-2, \ldots, 3$). Strelka $x$ sinfdan $ax + b$ sinfga olib boradi (o‘ziga o‘tadigan sinfda strelka yo‘q). Ko‘k nuqta — sinfga bir marta tushilgan, «×2», «×3»… belgili to‘q sariq nuqta — bir necha marta tushilgan, bo‘sh doiracha — tushilmagan. $m$, $a$, $b$ slayderlari yordamida 2.2-tasdiqni tekshiring: $(a, m) = 1$ bo‘lganda barcha nuqtalar ko‘k, $(a, m) = d &gt; 1$ bo‘lganda faqat $m/d$ ta sinfga tushilgan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="additive">
+  <h2>Chegirmalar sinflarining additiv gruppasi</h2>
+  <div class="reader">
+    <p class="reader-h">Chegirmalar sinflarining additiv gruppasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400">$m$ modul bo‘yicha barcha chegirmalar sinflari to‘plamini $\mathbf{Z}/m\mathbf{Z}$ bilan belgilaymiz: $$\mathbf{Z}/m\mathbf{Z} = \{0 \bmod m,\ 1 \bmod m,\ \ldots,\ (m - 1) \bmod m\}.$$</summary>
+      <div class="sent-body">
+        <p>Elementlari sinflar (sonlarning cheksiz to‘plamlari) bo‘lgan yangi to‘plam. Mayda detallarigacha:</p>
+        <ul>
+          <li>$\mathbf{Z}/m\mathbf{Z}$ yozuvi «zet em zet bo‘yicha» deb o‘qiladi: qiya chiziq — $\mathbf{Z}$ to‘plamning taqqoslanuvchanlik munosabati bo‘yicha «faktor-to‘plami» (<a data-lesson="7.10"></a>), $m\mathbf{Z}$ esa sinflar $a + m\mathbf{Z}$ siljishlar ekanini eslatadi;</li>
+          <li>o‘ngdagi ro‘yxat har bir sinfdan eng kichik nomanfiy chegirmani oladi (<a href="#s6">№&nbsp;6</a>), shuning uchun unda roppa-rosa $m$ ta har xil element bor.</li>
+        </ul>
+        <p>Misol: $\mathbf{Z}/3\mathbf{Z} = \{0 \bmod 3,\ 1 \bmod 3,\ 2 \bmod 3\}$, bunda $0 \bmod 3 = \{\ldots, -3, 0, 3, \ldots\}$, $1 \bmod 3 = \{\ldots, -2, 1, 4, \ldots\}$, $2 \bmod 3 = \{\ldots, -1, 2, 5, \ldots\}$. 10-bobda o‘sha to‘plam $\mathbf{Z}_m = \{\bar{0}, \bar{1}, \ldots, \overline{m - 1}\}$, $\bar{k} = k + m\mathbf{Z}$ (<a data-lesson="7.51"></a>, 3-misol) va $\mathbf{Z}/m\mathbf{Z}$ (<a data-lesson="7.52"></a>, 1-misol) bilan belgilangan; <a data-lesson="7.22"></a> rasmida — $\mathbf{Z}_n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400">Chegirmalar sinflari to‘plamida $+$, $-$ amallarni quyidagicha aniqlaymiz: $$a \bmod m + b \bmod m = (a + b) \bmod m,$$ $$-(a \bmod m) = (-a) \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shish va qarama-qarshi sinfga o‘tish «vakillar orqali» aniqlanadi: sinflardan bittadan son olish, sonlarni qo‘shish (yoki ishorasini almashtirish) va natijaning sinfini olish. Mayda detallarigacha:</p>
+        <ul>
+          <li>chapdagi $+$ — sinflar ustidagi yangi amal, o‘ngdagi $a + b$ — butun sonlarni odatdagi qo‘shish;</li>
+          <li>$-$ — bir o‘rinli amal: har bir sinfga qarama-qarshi sonning sinfi mos qo‘yiladi.</li>
+        </ul>
+        <p>Misol: $4 \bmod 7 + 5 \bmod 7 = 9 \bmod 7 = 2 \bmod 7$; $-(3 \bmod 7) = (-3) \bmod 7 = 4 \bmod 7$. Soatda: $9 \bmod 12 + 5 \bmod 12 = 14 \bmod 12 = 2 \bmod 12$ — «soat 9 ga 5 soat qo‘shilsa — soat 2».</p>
+        <div class="env warn" data-label="Ta’rifning to‘g‘riligi o‘z-o‘zidan ta’minlanmaydi">
+          <p>O‘ng tomon sinflardan qaysi $a$ va $b$ olinganiga bog‘liq. Natija bu tanlovga bog‘liq emasligi isbotlanmaguncha, «amal» aniqlangan emas. Keyingi ikki jumla aynan shuni tekshiradi. Taqqoslash uchun: $5$ modul bo‘yicha «$a^b$ sinfi» $b$ ning sinfi bilan <em>aniqlanmaydi</em>: $1 \equiv 6\,(\mathrm{mod}\,5)$ bo‘lsa ham, $2^1 = 2$, $2^6 = 64 \equiv 4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400">Taqqoslamalarning 1.4- va 1.5-xossalariga ko‘ra, $\mathbf{Z}$ to‘plamdagi taqqoslanuvchanlik munosabati $\mathbf{Z}$ dagi qo‘shish amallariga va qarama-qarshi elementga o‘tish amallariga nisbatan kongruensiyadir.</summary>
+      <div class="sent-body">
+        <p>Kongruensiya — amallar bilan muvofiqlashgan ekvivalentlik (<a data-lesson="7.13"></a>, <a data-lesson="7.14"></a>): $a \equiv a'$ va $b \equiv b'$ dan $a + b \equiv a' + b'$, $a \equiv a'$ dan esa $-a \equiv -a'$ kelib chiqadi.</p>
+        <ul>
+          <li>Qo‘shish — 1.4-xossa (taqqoslamalarni hadma-had qo‘shish mumkin).</li>
+          <li>Qarama-qarshi element — 1.5-xossa: taqqoslamaning ikkala tomonini ayni bir songa, bu yerda $-1$ ga ko‘paytirish mumkin. (Usiz ham mumkin: $m \mid a - a'$ ⇒ $m \mid (-a) - (-a')$.)</li>
+        </ul>
+        <p>Misol: $3 \equiv 10$ va $5 \equiv -2\,(\mathrm{mod}\,7)$, u holda $8 \equiv 8$ — ha, $3 + 5 = 8$ va $10 + (-2) = 8$; $-3 \equiv -10\,(\mathrm{mod}\,7)$, ayirma $7$.</p>
+        <p>«Amallariga» ko‘plik shaklida — kitobda shunday; ikki amal — qo‘shish va qarama-qarshi elementga o‘tish nazarda tutilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="400–401">Shunday qilib, istalgan ikki $a \bmod m$ va $b \bmod m$ sinfga, ularda $a$, $b$ vakillar qanday tanlanganidan qat’i nazar, ularning yig‘indisi bo‘lgan $(a + b) \bmod m$ sinf bir qiymatli mos keladi.</summary>
+      <div class="sent-body">
+        <p>Qo‘shishning to‘g‘ri aniqlanganligi. Agar $a'$ — $a \bmod m$ sinfning boshqa vakili va $b'$ — $b \bmod m$ ning boshqa vakili bo‘lsa, u holda $a' \equiv a$, $b' \equiv b$, 1.4-xossaga ko‘ra $a' + b' \equiv a + b$, ya’ni $(a' + b') \bmod m = (a + b) \bmod m$.</p>
+        <p>$7$ modul bo‘yicha misol: $4 \bmod 7$ va $5 \bmod 7$ sinflardan $11$ va $-2$ ni olamiz: $11 + (-2) = 9 \equiv 2$ — $4 + 5$ niki bilan bir xil $2 \bmod 7$ sinf. Dasturlashda bu xossa qoldiqni «yo‘l-yo‘lakay» olishga imkon beradi: <code>(a + b) % m == (a % m + b % m) % m</code> — juda katta sonlarning modul bo‘yicha yig‘indisi to‘lib ketishsiz hisoblanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">Xuddi shunday, $-(a \bmod m)$ sinf $a$ vakilning tanlanishiga bog‘liq emas.</summary>
+      <div class="sent-body">
+        <p>Agar $a' \equiv a$ bo‘lsa, u holda $-a' \equiv -a$ ($-1$ ga ko‘paytirish, 1.5-xossa), shuning uchun $(-a') \bmod m = (-a) \bmod m$. Misol: $3 \bmod 7$ sinfning vakili $10$ soni ham; $(-3) \bmod 7 = (-10) \bmod 7 = 4 \bmod 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">Butun sonlarni qo‘shish kommutativ va assotsiativ bo‘lgani uchun chegirmalar sinflarini qo‘shish ham kommutativ va assotsiativ, ya’ni istalgan $a$, $b$, $c \in \mathbf{Z}$ uchun $$a \bmod m + b \bmod m = b \bmod m + a \bmod m,$$ $$(a \bmod m + b \bmod m) + c \bmod m = a \bmod m + (b \bmod m + c \bmod m).$$</summary>
+      <div class="sent-body">
+        <p>Qonunlar sonlardan sinflarga ta’rif orqali o‘tadi. Kommutativlik: $a \bmod m + b \bmod m = (a + b) \bmod m = (b + a) \bmod m = b \bmod m + a \bmod m$ — o‘rtada $\mathbf{Z}$ dagi qo‘shishning kommutativligi. Assotsiativlik: ikkala tomon $(a + b + c) \bmod m$ ga teng:</p>
+        <div class="eq nonum plain">$$(a \bmod m + b \bmod m) + c \bmod m = (a + b) \bmod m + c \bmod m = ((a + b) + c) \bmod m,$$</div>
+        <p>o‘ng tomonda xuddi shu tarzda $(a + (b + c)) \bmod m$ hosil bo‘ladi, $\mathbf{Z}$ da esa $(a + b) + c = a + (b + c)$. $5$ modul bo‘yicha misol: $(3 + 4) + 2 = 9 \equiv 4$ va $3 + (4 + 2) = 9 \equiv 4$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikkinchi formula kitobda bir satrga sig‘magan: «$a \bmod m$» dan keyingi $+$ belgisi satr ko‘chirishda qabul qilinganidek keyingi satr boshida takrorlangan. Iqtibosda formula bitta satrda, belgi — bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">$0 \bmod m$ chegirmalar sinfi qo‘shishga nisbatan neytral, ya’ni istalgan $a \bmod m$ chegirmalar sinfi uchun $$a \bmod m + 0 \bmod m = a \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>Bir satrlik tekshiruv: $a \bmod m + 0 \bmod m = (a + 0) \bmod m = a \bmod m$. Nol sinf $0 \bmod m = m\mathbf{Z}$ — $m$ ning barcha karralilari. Misol: vaqtga $24$ soat qo‘shilsa, millar o‘rnidan siljimaydi: $24 \bmod 24 = 0 \bmod 24$. <code>uint8</code> da $256$ ni qo‘shish hech narsani o‘zgartirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">So‘ngra, $a \bmod m$ va $(-a) \bmod m$ sinflar o‘zaro qarama-qarshi, ya’ni $$a \bmod m + (-a) \bmod m = 0 \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>$a \bmod m + (-a) \bmod m = (a - a) \bmod m = 0 \bmod m$. Eng kichik nomanfiy chegirmalarda $r \neq 0$ ga qarama-qarshisi — $m - r$: $3 + 4 = 7 \equiv 0\,(\mathrm{mod}\,7)$. <code>uint8</code> da $-x$ soni $256 - x$ ko‘rinishida saqlanadi, shuning uchun $-1$ soni $255$ bo‘lib ko‘rinadi (qo‘shimcha kod).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">Shunday qilib, quyidagi teorema o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: $\langle G, +, -\rangle$ gruppaning barcha aksiomalari (<a data-lesson="7.15"></a>) tekshirildi — amallar to‘g‘ri aniqlangan, qo‘shish assotsiativ, $0 \bmod m$ neytral element bor, har bir elementning qarama-qarshisi bor. Kommutativlik — qo‘shimcha yutuq: gruppa — abel gruppasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401" data-role="2.3-teorema">2.3-TEOREMA. <em>$\langle \mathbf{Z}/m\mathbf{Z},\ +,\ -\rangle$ algebra gruppadir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\langle \mathbf{Z}/m\mathbf{Z}, +, -\rangle$ algebra</strong> — ikki o‘rinli $+$ va bir o‘rinli $-$ amalli sinflar to‘plami (<a data-lesson="7.14"></a>);</li>
+          <li><strong>gruppadir</strong> — qo‘shish assotsiativ, $0 \bmod m$ neytral, $-$ qarama-qarshi elementni beradi (<a data-lesson="7.15"></a>); <a href="#s24">№&nbsp;24</a>–<a href="#s26">26</a> jumlalarda isbotlangan. Gruppa chekli, tartibi $m$ va kommutativ.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathbf{Z}/4\mathbf{Z}$: $2 + 3 = 1$, $-1 = 3$, $2 + 2 = 0$ ($2$ sinf o‘ziga qarama-qarshi). Qo‘shish jadvali — 2-rasmda.</li>
+          <li><strong>Hayotdan.</strong> Soat milini butun sondagi soatga burishlar $\mathbf{Z}/12\mathbf{Z}$ gruppada qo‘shiladi; «$-3$ soatga» burish — «$9$ soatga» burishning o‘zi.</li>
+          <li><strong>Dasturlashdan.</strong> Qo‘shish amali bilan <code>uint32</code> ishorasiz butun sonlari — $\mathbf{Z}/2^{32}\mathbf{Z}$ gruppa. Baytlarning $256$ modul bo‘yicha yig‘indisidan olingan nazorat yig‘indisi baytlarning istalgan tartibi va guruhlanishida to‘g‘ri — bu kommutativlik va assotsiativlik.</li>
+        </ol>
+        <p>Kontrmisol: $\mathbf{Z}/m\mathbf{Z}$ da ko‘paytirish gruppa hosil qilmaydi — $m &gt; 1$ bo‘lganda $0 \bmod m$ ning teskarisi yo‘q, $m$ murakkab bo‘lganda esa boshqa sinflarning ham ($2 \bmod 4$) teskarisi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401" data-role="2.3-teorema"><em>Bu gruppa $\mathfrak{Z}$ gruppaning $m\mathfrak{Z}$ qism gruppa bo‘yicha faktor-gruppasidir.</em></summary>
+      <div class="sent-body">
+        <p>10-bob bilan bog‘lanish. Mayda detallarigacha:</p>
+        <ul>
+          <li>$\mathfrak{Z} = \langle \mathbf{Z}, +, -\rangle$ — butun sonlarning additiv gruppasi; $m\mathfrak{Z}$ — uning $m$ ga karrali sonlardan iborat qism gruppasi;</li>
+          <li>$a + m\mathbf{Z}$ qo‘shni sinflar — aynan $a \bmod m$ chegirmalar sinflari (<a href="#s1">№&nbsp;1</a>, <a data-lesson="7.50"></a>);</li>
+          <li>$\mathfrak{Z}$ kommutativ, shuning uchun istalgan qism gruppasi — normal bo‘luvchi va $\mathfrak{Z}/m\mathfrak{Z}$ faktor-gruppa aniqlangan; uning amallari — $(a + m\mathbf{Z}) + (b + m\mathbf{Z}) = (a + b) + m\mathbf{Z}$, $-(a + m\mathbf{Z}) = -a + m\mathbf{Z}$ (<a data-lesson="7.52"></a>, 1-misol) — <a href="#s20">№&nbsp;20</a> dagi amallarning o‘zi.</li>
+        </ul>
+        <p>Demak, 2.3-teoremadagi gruppa faktor-gruppa bilan bir xil. Misol: $\mathfrak{Z}/3\mathfrak{Z}$ uchta $3\mathbf{Z}$, $1 + 3\mathbf{Z}$, $2 + 3\mathbf{Z}$ qo‘shni sinfdan iborat. 10-bobning 4.5-teoremasiga ko‘ra u $\mathfrak{Z} \to$ «$120^\circ$ ga karrali burishlar», $k \mapsto$ «$120^\circ \cdot k$ burchakka burish» gomomorfizmining obraziga izomorf, bu gomomorfizmning yadrosi — $3\mathfrak{Z}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401" data-role="Ta’rif (m modul bo‘yicha chegirmalar sinflarining additiv gruppasi)">TA’RIF. $\langle \mathbf{Z}/m\mathbf{Z},\ +,\ -\rangle$ gruppa <em>$m$ modul bo‘yicha chegirmalar sinflarining additiv gruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>2.3-teoremadagi gruppaning nomi. Mayda detallarigacha: «additiv» — amal qo‘shish sifatida yoziladi; «chegirmalar sinflarining» — gruppaning elementlari sinflar; «$m$ modul bo‘yicha» — qaysi sonlar yopishtirilgani $m$ ga bog‘liq. 10-bobda ayni shu atama $\mathfrak{Z}_m$ uchun allaqachon uchragan (<a data-lesson="7.51"></a>, 3-misoldan keyingi ta’rif, 356-bet; undan 3.6-teorema va uning isbotida foydalaniladi) — bu ayni bir gruppa.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $5$ modul bo‘yicha chegirmalar sinflarining additiv gruppasi — $5$ tartibli siklik gruppa, uni noldan farqli istalgan sinf yasaydi: $2, 4, 1, 3, 0$ — $2 \bmod 5$ sinfning karralilari.</li>
+          <li><strong>Hayotdan.</strong> «$k$ kunga siljish» amali bilan hafta kunlari — $7$ modul bo‘yicha chegirmalar sinflarining additiv gruppasi: «$10$ kundan keyin» = «$3$ kundan keyin».</li>
+          <li><strong>ML dan.</strong> «Sutkaning soati» siklik belgisi $24$ modul bo‘yicha additiv gruppada yashaydi; unda soatlarning $23 - 1$ ayirmasi $22 \equiv -2$ ga teng, shuning uchun 23:00 bilan 01:00 orasidagi «masofa» $22$ soat emas, $2$ soat. $(\cos\frac{2\pi h}{24}, \sin\frac{2\pi h}{24})$ kodlash bu gruppadagi qo‘shishni aylanani burishlarga o‘tkazadi.</li>
+        </ol>
+        <p>Kontrmisol: $\langle \mathbf{Z}/m\mathbf{Z}, \cdot\rangle$ — chegirmalar sinflarining additiv gruppasi emas ($m &gt; 1$ bo‘lganda umuman gruppa emas); sonlarni odatdagi qo‘shish bilan $\langle \{0, 1, \ldots, m - 1\}, +\rangle$ ham gruppa emas: $1 + (m - 1) = m$ to‘plamda yotmaydi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="ring">
+  <h2>Chegirmalar sinflari halqasi</h2>
+  <div class="reader">
+    <p class="reader-h">Chegirmalar sinflari halqasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">$m$ modul bo‘yicha chegirmalar sinflari to‘plamida ko‘paytirish amalini quyidagicha aniqlaymiz: $$(a \bmod m) \cdot (b \bmod m) = ab \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>Sinflarni ko‘paytirish — yana vakillar orqali: sonlarni ko‘paytirib, ko‘paytmaning sinfini olish. Chapdagi $\cdot$ — sinflar ustidagi amal, o‘ngdagi $ab$ — butun sonlarning ko‘paytmasi. Misol: $(3 \bmod 7) \cdot (5 \bmod 7) = 15 \bmod 7 = 1 \bmod 7$; $(2 \bmod 6) \cdot (3 \bmod 6) = 6 \bmod 6 = 0 \bmod 6$ — noldan farqli sinflarning ko‘paytmasi nol bo‘lishi mumkin.</p>
+        <p>Qo‘shishdagi kabi, to‘g‘ri aniqlanganlikni tekshirish kerak — bu keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">Taqqoslamalarning 1.5-xossasiga ko‘ra, $\mathbf{Z}$ da $m$ modul bo‘yicha taqqoslanuvchanlik munosabati $\mathbf{Z}$ ustidagi ko‘paytirish amaliga nisbatan kongruensiyadir.</summary>
+      <div class="sent-body">
+        <p>1.5-xossa: agar $a \equiv a'$ va $b \equiv b'$ bo‘lsa, u holda $ab \equiv a'b'$. 1-§ dagi isbot: $ab - a'b' = (a - a')b + a'(b - b')$ — $m$ ga karrali sonlarning yig‘indisi. $7$ modul bo‘yicha misol: $3 \equiv 10$, $5 \equiv -2$ va $15 \equiv -20$ — ayirma $35 = 5 \cdot 7$.</p>
+        <p>«$\mathbf{Z}$ ustidagi ko‘paytirish» — $\mathbf{Z}$ <em>dagi</em>, ya’ni butun sonlar to‘plamidagi ko‘paytirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401">Shunday qilib, har ikki $a \bmod m$ va $b \bmod m$ chegirmalar sinfiga, ularda $a$, $b$ vakillar qanday tanlanganidan qat’i nazar, ularning ko‘paytmasi bo‘lgan $ab \bmod m$ chegirmalar sinfi bir qiymatli mos qo‘yiladi.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirishning to‘g‘ri aniqlanganligi kongruensiyadan bevosita kelib chiqadi: vakillarni boshqacha tanlash — $a'$, $b'$ — $a'b' \equiv ab$ ni, ya’ni o‘sha sinfning o‘zini beradi. Misol: $3 \bmod 7$ va $5 \bmod 7$ sinflardan $-4$ va $12$ ni olamiz: $-48 = 7 \cdot (-7) + 1$, yana $1 \bmod 7$ sinf.</p>
+        <p>Dasturlashda juda katta $n$ uchun $a^n \bmod m$ shunday hisoblanadi (Python dagi <code>pow(a, n, m)</code> funksiyasi, RSA): har bir ko‘paytirishdan keyin qoldiq olinadi, sonlar kichikligicha qoladi, natijaning sinfi esa o‘zgarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="401–402">Chegirmalar sinflarini qo‘shish va ko‘paytirish amallarining ta’rifi chegirmalar sinflaridan olingan sonlar ustidagi mos amallarga keltirilgani uchun bunda bu amallarning qo‘shish va ko‘paytirish qonunlari, xususan kommutativlik, assotsiativlik va distributivlik qonunlari saqlanadi: $$(a \bmod m)(b \bmod m) = (b \bmod m)(a \bmod m),$$ $$(a \bmod m)[(b \bmod m)(c \bmod m)] = [(a \bmod m)(b \bmod m)](c \bmod m),$$ $$(a \bmod m)[(b \bmod m) + (c \bmod m)] = (a \bmod m)(b \bmod m) + (a \bmod m)(c \bmod m).$$</summary>
+      <div class="sent-body">
+        <p>Har bir qonun bir xil tekshiriladi: ikkala tomon ayni bir butun sonning sinfiga keltiriladi, $\mathbf{Z}$ da esa qonun to‘g‘ri. Masalan, distributivlik:</p>
+        <div class="eq nonum plain">$$(a \bmod m)[(b + c) \bmod m] = a(b + c) \bmod m,$$</div>
+        <div class="eq nonum plain">$$a(b + c) \bmod m = (ab + ac) \bmod m = ab \bmod m + ac \bmod m.$$</div>
+        <p>Birinchi satrda qavs ichidagi sinflar yig‘indisi $(b + c) \bmod m$ sinf bilan almashtirilgan, ikkinchisida $\mathbf{Z}$ dagi distributivlik va sinflarni qo‘shish ta’rifidan foydalanilgan — qonunning o‘ng tomoni hosil bo‘ldi.</p>
+        <p>Kommutativlik: ikkala tomon $ab \bmod m = ba \bmod m$ ga teng; assotsiativlik: ikkala tomon $abc \bmod m$ ga teng. $6$ modul bo‘yicha misol: (sinflarda) $4 \cdot (3 + 5) = 4 \cdot 2 = 8 \equiv 2$ va $4 \cdot 3 + 4 \cdot 5 = 0 + 2 = 2$.</p>
+        <p>«Bu amallarning qo‘shish va ko‘paytirish qonunlari» — kitobda shunday; ma’nosi: sonlarni qo‘shish va ko‘paytirish bo‘ysunadigan qonunlar sinflar ustidagi amallar uchun ham bajariladi. Bu yerda ko‘paytirish qonunlari yozilgan; qo‘shish qonunlari — <a href="#s24">№&nbsp;24</a> da.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikkinchi va uchinchi formulalar kitobda keyingi satrga ko‘chirilgan: (ikkinchisida) $=$ va (uchinchisida) $+$ belgisi keyingi satr boshida takrorlangan. Iqtibosda har bir formula bitta satrda, belgi — bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402">Bundan tashqari, $1 \bmod m$ chegirmalar sinfi ko‘paytirishga nisbatan neytral elementdir: $$(a \bmod m)(1 \bmod m) = a \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>$(a \bmod m)(1 \bmod m) = (a \cdot 1) \bmod m = a \bmod m$; kommutativlikka ko‘ra $(1 \bmod m)(a \bmod m) = a \bmod m$ ham o‘rinli. Birlik sinf: $1 \bmod m = \{\ldots, 1 - m, 1, 1 + m, \ldots\}$. Misol: $10$ modul bo‘yicha $11$ soni — birning vakili: $11$ ga ko‘paytirish oxirgi raqamni o‘zgartirmaydi.</p>
+        <p>$m = 1$ bo‘lganda $0 \bmod 1$ va $1 \bmod 1$ sinflar ustma-ust tushadi (sinf bitta, $\mathbf{Z}$) — nol halqa hosil bo‘ladi (<a data-lesson="7.16"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402">Shunday qilib, quyidagi teorema to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: birlik elementli kommutativ halqaning barcha aksiomalari (<a data-lesson="7.16"></a>) to‘plandi — qo‘shishga nisbatan gruppa (2.3-teorema) va qo‘shishning kommutativligi, ko‘paytirish assotsiativ va kommutativ, distributivlik, $1 \bmod m$ birlik element.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="2.4-teorema">2.4-TEOREMA. <em>$\langle \mathbf{Z}/m\mathbf{Z},\ +,\ -,\ \cdot,\ 1 \bmod m\rangle$ algebra kommutativ halqadir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\langle \mathbf{Z}/m\mathbf{Z}, +, -, \cdot, 1 \bmod m\rangle$ signatura</strong> — 3-bobdagi halqaniki kabi: qo‘shish, qarama-qarshi element, ko‘paytirish va ajratilgan birlik element (<a data-lesson="7.16"></a>);</li>
+          <li><strong>kommutativ halqa</strong> — qo‘shishga nisbatan abel gruppasi, ko‘paytirish assotsiativ, kommutativ, qo‘shishga nisbatan distributiv, $1 \bmod m$ — birlik element. Bularning hammasi <a href="#s24">№&nbsp;24</a>–<a href="#s26">26</a> va <a href="#s34">№&nbsp;34</a>–<a href="#s35">35</a> jumlalarda tekshirilgan.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathbf{Z}/6\mathbf{Z}$: $5 \cdot 5 = 1$ ($5$ sinf teskarilanuvchi), $2 \cdot 3 = 0$ (nolning bo‘luvchilari). $\mathbf{Z}/7\mathbf{Z}$ — maydon: noldan farqli har bir sinf teskarilanuvchi ($3 \cdot 5 = 1$, $2 \cdot 4 = 1$, $6 \cdot 6 = 1$).</li>
+          <li><strong>Hayotdan.</strong> «To‘qqiz» bilan tekshirish: $\mathbf{Z} \to \mathbf{Z}/9\mathbf{Z}$ qo‘shish va ko‘paytirishni saqlaydi, shuning uchun $123 \cdot 45 = 5535$ ko‘paytirishdagi xato raqamlar yig‘indilaridan ko‘rinadi: $6 \cdot 0 = 0$, $5535$ ning raqamlari yig‘indisi esa $18 \equiv 0$ — mos keladi.</li>
+          <li><strong>Dasturlashdan.</strong> <code>+</code>, unar <code>-</code>, <code>*</code> amallari va <code>1</code> birligi bilan <code>uint64</code> — $\mathbf{Z}/2^{64}\mathbf{Z}$ halqa; shuning uchun kompilyator ishorasiz arifmetikada hatto «to‘lib ketish» yuz berganda ham qavslarni ochishga va joyini o‘zgartirishga haqli. Kriptografiyada va neyron tarmoqlarni butun sonli kvantlashda (int8 hisoblashlari) arifmetika shunday halqalarda bajariladi.</li>
+        </ol>
+        <p>Kontrmisol: $\mathbf{Z}/m\mathbf{Z}$ halqa butunlik sohasi bo‘lishi shart emas — murakkab $m = rs$ uchun ($1 &lt; r, s &lt; m$) $(r \bmod m)(s \bmod m) = 0 \bmod m$. U faqat tub $m$ uchun maydon bo‘ladi (<a data-lesson="7.22"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="Ta’rif (m modul bo‘yicha chegirmalar sinflari halqasi)">TA’RIF. $\langle \mathbf{Z}/m\mathbf{Z},\ +,\ -,\ \cdot,\ 1 \bmod m\rangle$ halqa <em>$m$ modul bo‘yicha chegirmalar sinflari halqasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>2.4-teoremadagi halqaning nomi. Mayda detallarigacha: elementlari — chegirmalar sinflari, amallari — vakillarni qo‘shish va ko‘paytirish, birligi — $1$ sonining sinfi. Bu $\mathfrak{Z}$ halqaning $m\mathfrak{Z}$ ideal bo‘yicha faktor-halqasi (taqqoslanuvchanlik kongruensiyasi bo‘yicha faktor-algebra, <a data-lesson="7.14"></a>), $a \mapsto a \bmod m$ akslantirish esa — $\mathfrak{Z}$ ning uning ustiga gomomorfizmi (3-bobning 2.11-teoremasi).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $4$ modul bo‘yicha chegirmalar sinflari halqasi: $\{0, 1, 2, 3\}$ (sinflar), $3 + 3 = 2$, $3 \cdot 3 = 1$, $2 \cdot 2 = 0$.</li>
+          <li><strong>Hayotdan.</strong> Sonning oxirgi raqami — uning $10$ modul bo‘yicha halqadagi sinfi: $7^{2} = 49$ ning oxirgi raqami — $9$, $7^{4} = 2401$ niki esa — $9 \cdot 9 = 81 \to 1$.</li>
+          <li><strong>ML dan.</strong> Belgilarni xeshlash (feature hashing) belgini $h(x) \bmod m$ katakka yuboradi; satrning $\sum c_i p^i \bmod m$ polinomial xeshi $m$ modul bo‘yicha chegirmalar sinflari halqasida Gorner sxemasi bo‘yicha hisoblanadi — har qadamda qoldiq olishning to‘g‘riligi aynan 2.4-teoremadir.</li>
+        </ol>
+        <p>Kontrmisol: sonlarni odatdagi qo‘shish va ko‘paytirish bilan $\{0, 1, \ldots, m - 1\}$ to‘plam — halqa emas (amallar undan tashqariga chiqarib yuboradi); uni faqat «qoldiq olib qo‘shish va ko‘paytirish», ya’ni sinflarga o‘tish halqaga aylantiradi.</p>
+      </div>
+    </details>
+
+    <div data-widget="zm-table" data-config='{"fig": 2, "m": 6, "op": "add"}'>
+      <p class="figcaption">2-rasm. $\mathbf{Z}/m\mathbf{Z}$ dagi amal jadvali: $a$ satr va $b$ ustun kesishmasida — $a \bmod m + b \bmod m$ («Qo‘shish») yoki $(a \bmod m)(b \bmod m)$ («Ko‘paytirish») sinfning eng kichik nomanfiy chegirmasi. Neytral sinf (qo‘shishda $0$, ko‘paytirishda $1$) ko‘k rangda ajratilgan. Katakni bosing: izoh o‘sha sinflarning boshqa vakillari ($a + m$ va $b - m$) ham xuddi shu natijani berishini ko‘rsatadi. Qo‘shishda har bir satrda barcha sinflar bor — bu gruppa (2.3-teorema); ko‘paytirishda noldan farqli sinflar ko‘paytmalaridagi nollar bo‘yalgan — bular murakkab $m$ uchun nolning bo‘luvchilari.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="1-mashq"><strong>1.</strong> $30$ modul bo‘yicha chegirmalarning to‘la sistemasini va absolyut eng kichik chegirmalarning to‘la sistemasini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Chegirmalarning to‘la sistemasi.</strong> Istalgani yaraydi, eng soddasi — eng kichik nomanfiy chegirmalar sistemasi $0, 1, 2, \ldots, 29$ (<a href="#s6">№&nbsp;6</a>). Boshqa misol — $1, 2, \ldots, 30$ yoki $30, 31, \ldots, 59$.</p>
+        <p><strong>Absolyut eng kichik chegirmalar.</strong> Atama paragrafda ta’riflanmagan; umumiy qabul qilingan ma’nosi: sinfning absolyut eng kichik chegirmasi — uning absolyut qiymati eng kichik bo‘lgan vakili. $r$ qoldiqli sinf uchun nomzodlar — $r$ va $r - 30$; $r &lt; 15$ bo‘lganda $r$ ni, $r &gt; 15$ bo‘lganda $r - 30$ ni olamiz. Natijada $0, \pm 1, \pm 2, \ldots, \pm 14$ — $29$ ta sinf hosil bo‘ladi. $15 \bmod 30$ sinfning moduli $15$ bo‘lgan ikkita vakili bor: $15$ va $-15$; istalganini olish mumkin.</p>
+        <div class="eq nonum plain">$$-14, -13, \ldots, -1, 0, 1, \ldots, 14, 15 \quad\text{yoki}\quad -15, -14, \ldots, 14.$$</div>
+        <p>Tekshiruv: sonlar $30$ ta, hammasi $30$ modul bo‘yicha juft-jufti bilan taqqoslanmaydi (istalgan ikkitasining farqi $30$ dan kichik) — 2.1-tasdiqqa ko‘ra bu to‘la sistema. Juft modul uchun absolyut eng kichik chegirmalar $\pm\frac{m}{2}$ ni tanlash aniqligida bir qiymatli aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="2-mashq"><strong>2.</strong> $19$ modul bo‘yicha absolyut eng kichik chegirmalarning to‘la sistemasini toping.</summary>
+      <div class="sent-body">
+        <p>Modul toq, shuning uchun tanlov bir qiymatli: $r \leqslant 9$ qoldiqli sinfning vakili — $r$ soni, $r \geqslant 10$ qoldiqli sinfniki — $r - 19 \in \{-9, \ldots, -1\}$ soni.</p>
+        <div class="eq nonum plain">$$-9, -8, \ldots, -1, 0, 1, \ldots, 8, 9.$$</div>
+        <p>Bu $19$ ta son, istalgan ikkitasi ayirmasining moduli $18 &lt; 19$ dan katta emas, shuning uchun ular juft-jufti bilan taqqoslanmaydi — to‘la sistema (2.1-tasdiq). Har birining absolyut qiymati $\leqslant 9 &lt; \frac{19}{2}$, o‘z sinfidagi ikkinchi nomzodning ($r - 19$ yoki $r + 19$) moduli esa $\geqslant 10$ — demak, aynan eng kichiklari tanlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="3-mashq"><strong>3.</strong> $2^0,\ 2^1,\ 2^2,\ \ldots,\ 2^{10}$ darajalar $0$ soni bilan birga $11$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etadimi?</summary>
+      <div class="sent-body">
+        <p>Ikkining darajalarining $11$ modul bo‘yicha qoldiqlarini hisoblaymiz (har bir keyingisi — oldingisining ikkilangani):</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>$k$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th><th>$10$</th></tr></thead>
+            <tbody><tr><td>$2^k \bmod 11$</td><td>$1$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$5$</td><td>$10$</td><td>$9$</td><td>$7$</td><td>$3$</td><td>$6$</td><td>$1$</td></tr></tbody>
+          </table>
+        </div>
+        <p><strong>So‘zma-so‘z javob: yo‘q.</strong> Sonlar $12$ ta ($0$ va o‘n bitta $2^0, \ldots, 2^{10}$ daraja), $11$ modul bo‘yicha to‘la sistema esa $11$ ta sondan iborat; haqiqatan ham, $2^0 = 1$ va $2^{10} = 1024 = 93 \cdot 11 + 1$ bitta $1 \bmod 11$ sinfda yotadi.</p>
+        <p><strong>Bitta ortiqcha darajasiz — ha.</strong> $0, 2^1, 2^2, \ldots, 2^{10}$ (yoki $0, 2^0, \ldots, 2^9$) sonlari — to‘la sistema: $2^1, \ldots, 2^{10}$ darajalarning qoldiqlari — $2, 4, 8, 5, 10, 9, 7, 3, 6, 1$, ya’ni noldan farqli barcha sinflar bir martadan, $0$ esa nol sinfni beradi. Bunday bo‘lishining sababi: $2$ — $11$ modul bo‘yicha boshlang‘ich ildiz (<a data-lesson="7.62"></a>): uning darajalari noldan farqli barcha sinflarni aylanib chiqadi, $2^{10} \equiv 1$ esa — Fermaning kichik teoremasi (<a data-lesson="7.60"></a>).</p>
+        <div class="env note" data-label="Shart haqida">
+          <p>Shart shunday bosilgan: $2^0$ dan $2^{10}$ gacha darajalar va $0$ soni — jami $12$ ta son. Savol to‘g‘ri qo‘yilgan, uning javobi — «yo‘q». Ehtimol, muallif $2^1, \ldots, 2^{10}$ (yoki $2^0, \ldots, 2^9$) darajalarni nazarda tutgandir: ular bilan javob «ha»; kitob matnidan buni aniqlab bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="4-mashq"><strong>4.</strong> $3x + 7y$ ifodaga $x = 0, 1, 2, 3, 4, 5, 6$ va $y = 0,\ 1,\ 2$ qiymatlarni qo‘yib, natijada $21$ modul bo‘yicha chegirmalarning to‘la sistemasi hosil bo‘lishini tekshiring.</summary>
+      <div class="sent-body">
+        <p><strong>Hisoblash.</strong> Jami $7 \cdot 3 = 21$ ta qiymat (satrlar — $y$, ustunlar — $x$; qavs ichida — $21$ modul bo‘yicha eng kichik nomanfiy chegirma, agar u farq qilsa):</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th></th><th>$x = 0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th></tr></thead>
+            <tbody>
+              <tr><td>$y = 0$</td><td>$0$</td><td>$3$</td><td>$6$</td><td>$9$</td><td>$12$</td><td>$15$</td><td>$18$</td></tr>
+              <tr><td>$y = 1$</td><td>$7$</td><td>$10$</td><td>$13$</td><td>$16$</td><td>$19$</td><td>$22\ (1)$</td><td>$25\ (4)$</td></tr>
+              <tr><td>$y = 2$</td><td>$14$</td><td>$17$</td><td>$20$</td><td>$23\ (2)$</td><td>$26\ (5)$</td><td>$29\ (8)$</td><td>$32\ (11)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Satrlar bo‘yicha chegirmalar: $0, 3, 6, 9, 12, 15, 18$; $7, 10, 13, 16, 19, 1, 4$; $14, 17, 20, 2, 5, 8, 11$ — $0$ dan $20$ gacha barcha sonlar bir martadan. Demak, $21$ ta qiymat $21$ modul bo‘yicha juft-jufti bilan taqqoslanmaydi va 2.1-tasdiqqa ko‘ra chegirmalarning to‘la sistemasini tashkil etadi.</p>
+        <p><strong>Nega shunday (birma-bir hisoblamasdan).</strong> $3x + 7y \equiv 3x' + 7y'\,(\mathrm{mod}\,21)$ bo‘lsin. U holda taqqoslama $21$ ning bo‘luvchilari bo‘lgan $7$ va $3$ modullar bo‘yicha ham to‘g‘ri (1.8-xossa). $7$ modul bo‘yicha: $3x \equiv 3x'$, $(3, 7) = 1$ bo‘lgani uchun esa $x \equiv x'\,(\mathrm{mod}\,7)$ (1.6-xossa), $0 \leqslant x, x' \leqslant 6$ bo‘lganda bu $x = x'$ ekanini bildiradi. $3$ modul bo‘yicha: $7y \equiv 7y'$, $(7, 3) = 1$, $y \equiv y'\,(\mathrm{mod}\,3)$, ya’ni $y = y'$. Shunday qilib, turli $(x, y)$ juftlar taqqoslanmaydigan qiymatlar beradi. Umumiy fakt: agar $(m_1, m_2) = 1$ bo‘lib, $x$ $m_1$ modul bo‘yicha, $y$ esa $m_2$ modul bo‘yicha to‘la sistemadagi barcha qiymatlarni qabul qilsa, u holda $m_2x + m_1y$ $m_1m_2$ modul bo‘yicha to‘la sistemadagi barcha qiymatlarni qabul qiladi; bu yerda $m_1 = 7$, $m_2 = 3$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="$a \bmod m$ — bu son">
+    <p>Kulikovda $a \bmod m$ — sinf, cheksiz $\{a + km\}$ to‘plam. Qoldiq-son — uning vakillaridan faqat biri. $13 \neq -2$ bo‘lsa ham, $13 \bmod 5 = (-2) \bmod 5$ tenglik to‘g‘ri (sinf bitta).</p>
+  </div>
+  <div class="env warn" data-label="To‘la sistema — bu $0, 1, \ldots, m - 1$">
+    <p>Bu to‘la sistemalardan faqat biri (eng kichik nomanfiy chegirmalar). To‘la sistema — har bir sinfdan bittadan olingan istalgan $m$ ta son: $5$ modul bo‘yicha $\{10, 6, -3, 23, 4\}$ ham to‘la.</p>
+  </div>
+  <div class="env warn" data-label="Barcha sinflarning vakili bo‘lishi kifoya">
+    <p>Yana sonlar roppa-rosa $m$ ta bo‘lishi, sinflar takrorlanmasligi kerak: $5$ modul bo‘yicha $\{0, 1, 2, 3, 4, 5\}$ — to‘la sistema emas. Aksincha ham: juft-jufti bilan taqqoslanmaydigan sonlar roppa-rosa $m$ ta bo‘lishi kerak (2.1-tasdiq).</p>
+  </div>
+  <div class="env warn" data-label="$ax + b$ doim to‘la sistemadagi barcha qiymatlarni qabul qiladi">
+    <p>Faqat $(a, m) = 1$ bo‘lganda. $m = 6$, $a = 2$ bo‘lganda $2x + 1$ qiymatlar faqat $1, 3, 5$ sinflarni beradi. $b$ ga shart kerak emas.</p>
+  </div>
+  <div class="env warn" data-label="Sinflar ustidagi amallar «ravshan» aniqlangan">
+    <p>Vakillar orqali berilgan ta’rifning to‘g‘riligini tekshirish kerak — bu 1.4-, 1.5-xossalar (kongruensiya). Ko‘rsatkichi sinf bo‘lgan darajaga ko‘tarish to‘g‘ri aniqlanmagan: $1 \equiv 6$ bo‘lsa ham, $2^1 \not\equiv 2^6\,(\mathrm{mod}\,5)$.</p>
+  </div>
+  <div class="env warn" data-label="$\mathbf{Z}/m\mathbf{Z}$ — doim maydon">
+    <p>Chegirmalar sinflari halqasi — kommutativ halqa, ammo $m$ murakkab bo‘lganda unda nolning bo‘luvchilari bor: $\mathbf{Z}/6\mathbf{Z}$ da $2 \cdot 3 = 0$. U faqat tub $m$ uchun maydondir.</p>
+  </div>
+  <div class="env warn" data-label="Bu paragrafda kitobdagi bosma xatolar va noaniqliklar">
+    <p>Bosma xato: 2.2-tasdiq isbotida «$M_1$ dagi» o‘rniga «$M$ dagi» (<a href="#s17">№&nbsp;17</a>). Noaniqliklar: faqat 1.1-xossaga havola qilingan, holbuki jumlaning ikkinchi qismi — 1.3-xossa (<a href="#s1">№&nbsp;1</a>); 2.1-tasdiqdagi ortiqcha $m &gt; 1$ sharti (<a href="#s8">№&nbsp;8</a>); 1-, 2-mashqlardagi «absolyut eng kichik chegirmalar» atamasi ta’riflanmagan (<a href="#s39">№&nbsp;39</a>). 3-mashqning sharti haqida: undagi darajalar to‘la sistema uchun kerak bo‘lganidan bitta ortiq, shuning uchun javob «yo‘q» (<a href="#s41">№&nbsp;41</a>). Terishning o‘ziga xosliklari: formulalarning belgi takrorlangan holda ko‘chirilishi (<a href="#s24">№&nbsp;24</a>, <a href="#s34">34</a>), uzun tire ko‘rinishidagi minus (<a href="#s6">№&nbsp;6</a>), qo‘shni so‘zlardan qalinroq bosilgan so‘z (<a href="#s3">№&nbsp;3</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Chegirmalar sinfi</strong> $a \bmod m = \{a + km \mid k \in \mathbf{Z}\} = a + m\mathbf{Z}$ — $a$ bilan taqqoslanadigan barcha sonlar; uning istalgan soni — sinfning <strong>vakili</strong>. Sinflar roppa-rosa $m$ ta.</li>
+      <li><strong>$m$ modul bo‘yicha chegirmalarning to‘la sistemasi</strong> — har bir sinfdan bittadan olingan $m$ ta son; standarti — <strong>eng kichik nomanfiy chegirmalar</strong> $0, 1, \ldots, m - 1$; yana biri — absolyut eng kichik chegirmalar ($m = 19$ bo‘lganda $-9, \ldots, 9$).</li>
+      <li><strong>2.1-tasdiq:</strong> $m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydigan istalgan $m$ ta son — to‘la sistema.</li>
+      <li><strong>2.2-tasdiq:</strong> agar $(a, m) = 1$ bo‘lib, $x$ to‘la sistemadagi barcha qiymatlarni qabul qilsa, u holda $ax + b$ ham to‘la sistemadagi barcha qiymatlarni qabul qiladi (kaliti — $a$ ga qisqartirish, 1.6-xossa).</li>
+      <li><strong>2.3-teorema:</strong> $\langle \mathbf{Z}/m\mathbf{Z}, +, -\rangle$, bunda $a \bmod m + b \bmod m = (a + b) \bmod m$, — $m$ tartibli kommutativ gruppa, $\mathfrak{Z}/m\mathfrak{Z}$ faktor-gruppa (<strong>chegirmalar sinflarining additiv gruppasi</strong>).</li>
+      <li><strong>2.4-teorema:</strong> $(a \bmod m)(b \bmod m) = ab \bmod m$ ko‘paytirish va $1 \bmod m$ birligi bilan kommutativ halqa — <strong>$m$ modul bo‘yicha chegirmalar sinflari halqasi</strong> hosil bo‘ladi. Amallarning to‘g‘ri aniqlanganligi — kongruensiya (1.4-, 1.5-xossalar); murakkab $m$ uchun nolning bo‘luvchilari bor.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Kulikov belgilashlarida $7 \\bmod 5$ nima?", "options": ["$2$ soni", "$\\{\\ldots, -3, 2, 7, 12, \\ldots\\}$ sinf", "$1$ soni (bo‘linma)", "$(1, 2)$ juft"], "answer": 1, "explain": "$a \\bmod m = \\{a + km \\mid k \\in \\mathbf{Z}\\}$ — chegirmalar sinfi; $7 \\bmod 5 = 2 \\bmod 5$."},
+      {"q": "Qaysi majmua — $5$ modul bo‘yicha chegirmalarning to‘la sistemasi?", "options": ["$\\{0, 1, 2, 3, 5\\}$", "$\\{1, 2, 3, 4\\}$", "$\\{10, 6, -3, 23, 4\\}$", "$\\{0, 1, 2, 3, 4, 5\\}$"], "answer": 2, "explain": "$0, 1, 2, 3, 4$ qoldiqlar — har bir sinfdan bittadan, jami $5$ ta son."},
+      {"q": "$m$ ta son $m$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etishi uchun nimani tekshirish kifoya?", "options": ["ular orasida $0$ borligini", "ular $m$ modul bo‘yicha juft-jufti bilan taqqoslanmasligini", "ularning hammasi $m$ dan kichikligini", "ularning yig‘indisi $m$ ga bo‘linishini"], "answer": 1, "explain": "2.1-tasdiq: juft-jufti bilan taqqoslanmaydigan $m$ ta son $m$ ta turli sinfda yotadi — demak, hamma sinflarda."},
+      {"q": "Qaysi $a$ uchun $ax + 1$, $x = 0, 1, \\ldots, 11$ sonlari $12$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etadi?", "options": ["$a = 2$", "$a = 3$", "$a = 5$", "$a = 6$"], "answer": 2, "explain": "$(a, 12) = 1$ bo‘lishi kerak (2.2-tasdiq); variantlardan bu faqat $a = 5$."},
+      {"q": "$4 \\bmod 7 + 5 \\bmod 7$ nimaga teng?", "options": ["$9 \\bmod 7$, ya’ni $2 \\bmod 7$", "$1 \\bmod 7$", "$20 \\bmod 7$", "aniqlanmagan"], "answer": 0, "explain": "$a \\bmod m + b \\bmod m = (a + b) \\bmod m$; $9 \\equiv 2\\,(\\mathrm{mod}\\,7)$."},
+      {"q": "Nega sinflarni qo‘shish vakillarning tanlanishiga bog‘liq emas?", "options": ["shunday kelishilgan", "taqqoslanuvchanlik munosabati qo‘shishga nisbatan kongruensiya (1.4-xossa)", "chunki sinflar soni chekli", "chunki $m$ — tub"], "answer": 1, "explain": "$a \\equiv a'$, $b \\equiv b'$ dan $a + b \\equiv a' + b'$ kelib chiqadi."},
+      {"q": "$3 \\bmod 8$ ga qaysi sinf qarama-qarshi?", "options": ["$3 \\bmod 8$", "$5 \\bmod 8$", "$-5 \\bmod 8$", "$0 \\bmod 8$"], "answer": 1, "explain": "$-(3 \\bmod 8) = (-3) \\bmod 8 = 5 \\bmod 8$: $3 + 5 = 8 \\equiv 0$."},
+      {"q": "$\\langle \\mathbf{Z}/m\\mathbf{Z}, +, -\\rangle$ gruppa qaysi gruppaning qaysi qism gruppa bo‘yicha faktor-gruppasi?", "options": ["$\\mathfrak{Z}$ ning $m\\mathfrak{Z}$ bo‘yicha", "$m\\mathfrak{Z}$ ning $\\mathfrak{Z}$ bo‘yicha", "$\\mathbf{Z}_m$ ning $\\{0\\}$ bo‘yicha", "$\\mathfrak{Z}$ ning $\\{0, m\\}$ bo‘yicha"], "answer": 0, "explain": "2.3-teorema: $a + m\\mathbf{Z}$ sinflar — $\\mathfrak{Z}$ dagi $m\\mathfrak{Z}$ qism gruppaning qo‘shni sinflari."},
+      {"q": "$6$ modul bo‘yicha chegirmalar sinflari halqasi uchun nima to‘g‘ri?", "options": ["bu maydon", "unda nolning bo‘luvchilari yo‘q", "$(2 \\bmod 6)(3 \\bmod 6) = 0 \\bmod 6$", "$1 \\bmod 6 = 0 \\bmod 6$"], "answer": 2, "explain": "2.4-teorema kommutativ halqani beradi, ammo $m$ murakkab bo‘lganda nolning bo‘luvchilari bor: $2 \\cdot 3 = 6 \\equiv 0$."},
+      {"q": "$0, 2^0, 2^1, \\ldots, 2^{10}$ sonlari $11$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etadimi?", "options": ["ha", "yo‘q: sonlar $12$ ta, $2^0 \\equiv 2^{10} \\equiv 1$ esa bir sinfdan", "yo‘q: $2^5$ soni $11$ ga bo‘linadi", "ha, agar $0$ olib tashlansa"], "answer": 1, "explain": "$2^{10} = 1024 = 93 \\cdot 11 + 1$. $2^0$ siz (yoki $2^{10}$ siz) to‘la sistema hosil bo‘ladi."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

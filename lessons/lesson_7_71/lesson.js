@@ -50,10 +50,10 @@
       step: 'Qadam', reset: 'Qaytadan',
       k: 'qadam', r: 'qoldiq', check: 'tekshirish',
       g: '$\\text{EKUB}(f, f\')$', roots: '$f$ ildizlari (karralilik)', none: 'haqiqiy ildiz yo‘q',
-      hStart: (f, c) => 'Boshlang‘ich koeffitsiyentlar $f = ' + f + '$ (yuqori qator), $c = ' + c + '$. «Qadam» tugmasini bosing: Gorner sxemasining qatori polinomni $x ' + (c[0] === '-' ? '+ ' + c.slice(1) : '- ' + c) + '$ ga bo‘ladi.',
-      hStep: (k, r) => k + '-qator: ' + (k === 1 ? '$f$' : '$q_{' + (k - 1) + '}$ bo‘linma') + 'ni $x - c$ ga bo‘lish; oxirgi katak — $r_{' + (k - 1) + '} = ' + r + '$ qoldiq (ko‘k), qolganlari — keyingi bo‘linma koeffitsiyentlari.',
+      hStart: (f, c) => 'Boshlang‘ich koeffitsiyentlar $f = ' + f + '$ (yuqori satr), $c = ' + c + '$. «Qadam» tugmasini bosing: Gorner sxemasining satri polinomni $x ' + (c[0] === '-' ? '+ ' + c.slice(1) : '- ' + c) + '$ ga bo‘ladi.',
+      hStep: (k, r) => k + '-satr: ' + (k === 1 ? '$f$ ' : '$q_{' + (k - 1) + '}$ bo‘linma') + 'ni $x - c$ ga bo‘lish; oxirgi katak — $r_{' + (k - 1) + '} = ' + r + '$ qoldiq (ko‘k), qolganlari — keyingi bo‘linma koeffitsiyentlari.',
       hDone: (exp, chk) => 'Tayyor: $f = ' + exp + '$. Teylor formulasi bilan tekshirish: ' + chk + '.',
-      rNote: (mult, g, two) => (mult ? (two ? 'Karrali ildizlar (halqalar): ' + mult + ' — $f$ va $f\'$ ning umumiy ildizlari' : 'Karrali ildiz (halqa): ' + mult + ' — $f$ va $f\'$ ning umumiy ildizi') + ', shuning uchun $\\text{EKUB}(f, f\') = ' + g + '$ (4.4-natija, 4.5-taklif). Karrali ildizda grafik o‘qqa urinadi.' : '$f$ va $f\'$ ning umumiy ildizi yo‘q: $\\text{EKUB}(f, f\') = 1$, barcha ildizlar oddiy — grafik o‘qni kesib o‘tadi. $f$ ning ildizi $f\'$ ning ildiziga tushadigan $s$ ni toping.'),
+      rNote: (mult, g, two) => (mult ? (two ? 'Karrali ildizlar (aylanachalar): ' + mult + ' — $f$ va $f\'$ ning umumiy ildizlari' : 'Karrali ildiz (aylanacha): ' + mult + ' — $f$ va $f\'$ ning umumiy ildizi') + ', shuning uchun $\\text{EKUB}(f, f\') = ' + g + '$ (4.4-natija, 4.5-tasdiq). Karrali ildizda grafik o‘qqa urinadi.' : '$f$ va $f\'$ ning umumiy ildizi yo‘q: $\\text{EKUB}(f, f\') = 1$, barcha ildizlar oddiy — grafik o‘qni kesib o‘tadi. $f$ ning ildizi $f\'$ ning ildiziga tushadigan $s$ ni toping.'),
     },
   });
 

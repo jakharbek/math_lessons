@@ -75,7 +75,7 @@
       noteN1: 'For n = 1 the number (1!)² + 1 = 2 is even — this is why the proof of Theorem 5.5 takes n > 1.',
     },
     uz: {
-      fig: (n) => 'Rasm ' + n,
+      fig: (n) => n + '-rasm',
       title1: '$\\pi(x)$ funksiya va Chebishev tengsizliklari',
       title2: 'Arifmetik progressiyalardagi tub sonlar',
       range: '$x$ gacha',

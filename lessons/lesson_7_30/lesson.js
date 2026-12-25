@@ -110,7 +110,7 @@
       rowI: '$i$-satr', rowK: '$k$-satr', lam: '$\\lambda$ skalyar',
       matrix: 'matritsa', changed: 'o‘zgardi', inverse: 'teskari',
       row: (i) => i + '-satr', col: (i) => i + '-ustun',
-      zero: 'λ = 0: satrni nolga ko‘paytirish elementar almashtirish emas ((α) da skalyar noldan farqli). E₀₍ᵢ₎ matritsada nol satr bor va u teskarilanmaydi (2.4-lemma); ko‘paytmaning satri (ustuni) nolga aylanadi va uni tiklab bo‘lmaydi.',
+      zero: 'λ = 0: satrni nolga ko‘paytirish elementar almashtirish emas ((α) da skalyar noldan farqli). E₀₍ᵢ₎ matritsada nol satr bor va u teskarilanuvchi emas (2.4-lemma); ko‘paytmaning satri (ustuni) nolga aylanadi va uni tiklab bo‘lmaydi.',
       noteScaleL: (i, l, inv) => 'Eᵩ·A: A ning ' + i + '-satri ' + l + ' ga ko‘paytirildi (2.3-xossa). Eᵩ ga teskari — E' + sub(inv + '(' + i + ')') + ': u satrni qaytadan ' + inv + ' ga ko‘paytiradi.',
       noteScaleR: (i, l) => 'A·Eᵩ: o‘ngdan ko‘paytirish ustunlarga ta’sir qiladi — ' + i + '-ustun ' + l + ' ga ko‘paytirildi (1-§, 7-mashq).',
       noteAddL: (i, k, l) => 'Eᵩ·A: ' + i + '-satrga ' + l + ' ga ko‘paytirilgan ' + k + '-satr qo‘shildi (2.3-xossa). Teskarisi — λ o‘rniga −λ turgan o‘sha matritsa (2.1-xossa).',
@@ -122,10 +122,10 @@
       start: 'Boshlang‘ich (A | E) matritsa. «Qadam» tugmasini bosing.',
       fix: (i, k) => '(β): ' + i + '-satrning yetakchi elementi nol — unga ' + k + '-satrni qo‘shamiz (Kulikovda satrlarni almashtirish yo‘q).',
       scale: (i, c) => '(α): ' + i + '-satr ' + c + ' ga ko‘paytiriladi — yetakchi element 1 ga teng bo‘ladi.',
-      elim: (i, c, k) => '(β): ' + i + '-satrga ' + c + ' ga ko‘paytirilgan ' + k + '-satr qo‘shiladi — yetakchi bir ustunida nol hosil bo‘ladi.',
+      elim: (i, c, k) => '(β): ' + i + '-satrga ' + c + ' ga ko‘paytirilgan ' + k + '-satr qo‘shiladi — yetakchi bir turgan ustunda nol hosil bo‘ladi.',
       leftNote: 'Shu matritsaga chapdan ko‘paytirish — xuddi shu qadam (2.3-xossa).',
       done: 'Tayyor: chapda E, demak, o‘ngda A⁻¹ (2.9-teorema).',
-      singular: (j) => j + '-ustunda ishlangan satrlardan pastda faqat nollar, chap yarmida nol satr paydo bo‘ldi: A satrlari chiziqli bog‘liq, A teskarilanmaydi (2.5-lemma, 2.8-teorema).',
+      singular: (j) => j + '-ustunda ishlangan satrlardan pastda faqat nollar, chap yarmida nol satr paydo bo‘ldi: A satrlari chiziqli bog‘liq, A teskarilanuvchi emas (2.5-lemma, 2.8-teorema).',
     },
   });
 

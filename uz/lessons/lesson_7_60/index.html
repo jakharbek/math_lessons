@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.60">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.60 Chegirmalarning keltirilgan sistemasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n ikkinchi bobining 3-§ i «Chegirmalarning keltirilgan sistemasi» jumlama-jumla: modul bilan o‘zaro tub chegirmalar sinflari, chegirmalarning keltirilgan sistemasi, sinflarning multiplikativ gruppasi, Z/pZ maydon, zanjir kasr orqali modul bo‘yicha teskari element, Eyler funksiyasi va uning multiplikativligi, φ(n) = n∏(1 − 1/p) formula, φ(d) ning bo‘luvchilar bo‘yicha yig‘indisi, Eyler va Ferma teoremalari hamda barcha oltita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_60/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$12$ modul bo‘yicha (soat) $5$ ga «bo‘lish» mumkin: $5 \cdot 5 = 25 \equiv 1$, demak, $5$ o‘ziga o‘zi teskari. $4$ ga esa bo‘lib bo‘lmaydi: $12$ modul bo‘yicha $4x$ faqat $0, 4, 8$ qiymatlarni beradi va hech qachon $1$ ni bermaydi. Farq shundaki, $5$ soni $12$ bilan <span class="term">o‘zaro tub</span>, $4$ esa — yo‘q. Modul bilan o‘zaro tub chegirmalar sinflari <span class="term">chegirmalarning keltirilgan sistemasi</span>ni (reduced residue system) hosil qiladi; ular roppa-rosa $\varphi(m)$ ta — bu <span class="term">Eyler funksiyasi</span> (Euler’s totient function) — va ko‘paytirishga nisbatan gruppa tashkil etadi. Bundan bir harakat bilan <span class="term">Eyler teoremasi</span> $a^{\varphi(m)} \equiv 1\,(\mathrm{mod}\,m)$ va <span class="term">Fermaning kichik teoremasi</span> (Fermat’s little theorem) $a^{p-1} \equiv 1\,(\mathrm{mod}\,p)$ kelib chiqadi.</p>
+  <p>Shu bobning 1–2-§§ iga tayanamiz: taqqoslamalar, 1.4–1.6-xossalar (taqqoslamalarni qo‘shish, ko‘paytirish va modul bilan o‘zaro tub ko‘paytuvchiga bo‘lish mumkin) — <a data-lesson="7.58"></a>; $a \bmod m$ chegirmalar sinflari, chegirmalarning to‘la sistemasi, 2.2-tasdiq ($x$ to‘la sistemadagi barcha qiymatlarni qabul qilsa va $(a, m) = 1$ bo‘lsa, $ax + b$ ham to‘la sistemadagi barcha qiymatlarni qabul qiladi) va $\langle \mathbf{Z}/m\mathbf{Z}, +, -, \cdot, 1 \bmod m\rangle$ chegirmalar sinflari halqasi (2.4-teorema) — <a data-lesson="7.59"></a>. O‘n birinchi bobdan: tub sonlar va kanonik yoyilma — <a data-lesson="7.53"></a>; eng katta umumiy bo‘luvchi, o‘zaro tub sonlar — <a data-lesson="7.54"></a>; Yevklid algoritmi va munosib kasrlar — <a data-lesson="7.55"></a>. Umumiy algebradan: gruppalar — <a data-lesson="7.15"></a>, halqalar, nolning bo‘luvchilari, nol halqa — <a data-lesson="7.16"></a>, maydonlar — <a data-lesson="7.22"></a>, qism gruppaning tartibi haqidagi Lagranj teoremasi — <a data-lesson="7.50"></a>, elementning tartibi va siklik gruppalar — <a data-lesson="7.51"></a>; ekvivalentlik sinflari — <a data-lesson="7.10"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>RSA kriptografiyasi</strong>: ochiq kalit — $(e, n)$, $n = pq$; maxfiy ko‘rsatkich $d$ — $\varphi(n) = (p - 1)(q - 1)$ modul bo‘yicha $e$ ga teskari son, shifrni ochish $(x^e)^d \equiv x\,(\mathrm{mod}\,n)$ esa — Eyler teoremasining o‘zi;</li>
+    <li><strong>teskari element</strong>: Python dagi <code>pow(a, -1, m)</code> modul bo‘yicha teskarisini kengaytirilgan Yevklid algoritmi bilan topadi — 3.8-tasdiqda munosib kasrlar orqali ishlatilgan algoritmning o‘zi; usiz chekli maydonlardagi bo‘lish, Rid — Solomon kodlari, elliptik egri chiziqlar ishlamaydi;</li>
+    <li><strong>tublik testi</strong>: agar $a^{n-1} \not\equiv 1\,(\mathrm{mod}\,n)$ bo‘lsa, $n$ aniq murakkab son (Ferma teoremasi); kalitlar uchun tub sonlar generatsiya qilinadigan Ferma va Miller — Rabin testlari shu g‘oyaga qurilgan;</li>
+    <li><strong>xeshlash va generatorlar</strong>: $m$ o‘lchamli jadvalni aylanib chiqishdagi $a$ qadam (<code>i = (i + a) % m</code>) barcha kataklarga faqat $(a, m) = 1$ bo‘lgandagina kiradi; $x \mapsto ax \bmod m$ multiplikativ generatorning davri $\varphi(m)$ ni bo‘ladi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n ikkinchi bobi «Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari»ning (397-betda, bob matnida shunday; kitob mundarijasida esa «prilojeniyami» — «tatbiqlari» o‘rniga «polojeniyami» — «qoidalari» degan bosma xato bor) 3-§ «Chegirmalarning keltirilgan sistemasi» paragrafi bo‘yicha boradi, 402–409-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan (chiqmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm $1, \ldots, m$ sonlar orasidagi chegirmalarning keltirilgan sistemasini (va $a$ ga ko‘paytirish uning o‘rinlarini qanday almashtirishini) hamda aylanadagi $m$ modul bo‘yicha $a^k$ darajalarni ko‘rsatadi — ularning $1$ ga qaytishi Eyler teoremasining o‘zidir. Oxirida — barcha oltita mashqning yechimlari, har biri hisoblab tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$(a, b)$ — shu paragrafdan boshlab <em>natural</em> son bo‘lgan (ya’ni nomanfiy; $a$ va $b$ ning ikkalasi ham nolga teng bo‘lmasa — musbat) eng katta umumiy bo‘luvchi (o‘n birinchi bobda — $\text{ekub}(a, b)$, dasturlashda $\gcd(a, b)$); $(a, m) = 1$ — «$a$ va $m$ o‘zaro tub». $a \bmod m$ — $a$ sonining $m$ modul bo‘yicha chegirmalar sinfi, ya’ni $\{a + km \mid k \in \mathbf{Z}\}$ to‘plam; $\bar{a}$ — o‘sha sinfning qisqaroq yozuvi. $a \equiv b\,(\mathrm{mod}\,m)$ — taqqoslama: $m \mid a - b$. $G_m$ — $m$ bilan o‘zaro tub sinflar to‘plami, $\mathscr{G}_m$ — undagi gruppa (hozir $(\mathbf{Z}/m\mathbf{Z})^{*}$ yoki $\mathbf{Z}_m^{*}$ deb yoziladi). $\mathfrak{Z}$ — butun sonlar halqasi, $\mathbf{Z}$ — butun sonlar to‘plami; $(0)$ — nol ideal. $\varphi(n)$ — Eyler funksiyasi. $\prod\limits_{p \mid n}$ — $n$ sonining barcha $p$ tub bo‘luvchilari bo‘yicha ko‘paytma, $\alpha_p$ — $p$ ning $n$ ga kirgan ko‘rsatkichi. $\leqslant$, $\geqslant$ belgilari — $\le$, $\ge$ ning o‘zi. «11.3.1-tasdiq», «11.3.5-natija» havolalari — 11-bobning 3-§ iga (<a data-lesson="7.55"></a>); bob raqami yozilmagan «2.2-tasdiq», «1.6-xossa» — shu bobning 2-§ va 1-§ iga. (1), (2)… formula raqamlari har bir kichik paragrafda o‘ziniki.</p>
+  </div>
+</section>
+
+<section id="reduced">
+  <h2>Chegirmalarning keltirilgan sistemasi</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. CHEGIRMALARNING KELTIRILGAN SISTEMASI</p>
+    <p class="reader-h">Chegirmalarning keltirilgan sistemasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402">$n$ — istalgan musbat son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Paragrafning birinchi jumlasi — keyingisi uchun shart: hozir $\varphi(n)$ aniqlanadigan $n$ son kiritilmoqda. Bu yerda «musbat son» — musbat <em>butun</em> $n \geqslant 1$ son (gap bo‘luvchilarni sanash va o‘zaro tublik haqida, ular esa butun sonlar uchun aniqlangan; keyinroq, «Eyler funksiyasi»da, kitob to‘g‘ridan-to‘g‘ri aytadi: funksiya «barcha butun musbat sonlar to‘plamida» aniqlangan).</p>
+        <p>$n$ harfi bejiz tanlanmagan: hozircha bu shunchaki son, taqqoslama moduli emas. Modul $m$ bilan belgilanadi va bog‘lanish 3.2-tasdiqda paydo bo‘ladi: $m$ modul bo‘yicha modul bilan o‘zaro tub chegirmalar sinflari soni $\varphi(m)$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402">$n$ dan katta bo‘lmagan va $n$ bilan o‘zaro tub musbat butun sonlar sonini $\varphi(n)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Bu belgilash — Eyler funksiyasining o‘zi; kitob uni shu yerda kiritadi, «Eyler funksiyasi» nomini esa shu nomli kichik paragrafda beradi (<a href="#s60">№&nbsp;60</a>). Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Sonlar soni»</strong> — miqdor, ya’ni $\varphi(n) = \bigl|\{k \in \mathbf{Z} : 1 \leqslant k \leqslant n,\ (k, n) = 1\}\bigr|$.</li>
+          <li><strong>«$n$ dan katta bo‘lmagan musbat»</strong> — $k = 1, 2, \ldots, n$ ni birma-bir ko‘rib chiqamiz.</li>
+          <li><strong>«$n$ bilan o‘zaro tub»</strong> — $(k, n) = 1$: $k$ va $n$ ning $\pm 1$ dan boshqa umumiy bo‘luvchilari yo‘q (<a data-lesson="7.54"></a>).</li>
+        </ul>
+        <div class="env example" data-name="$\varphi(n)$ qiymatlari">
+          <p><b>(a) Sonlarda.</b> $n = 12$: $1, \ldots, 12$ orasidan $12$ bilan o‘zaro tublari — $1, 5, 7, 11$, demak, $\varphi(12) = 4$. $n = 9$: $1, 2, 4, 5, 7, 8$, $\varphi(9) = 6$. $n = 7$ (tub): $1, \ldots, 6$ ning hammasi, $\varphi(7) = 6$. $n = 1$: $1$ soni $1$ bilan o‘zaro tub (ularning eng katta umumiy bo‘luvchisi $1$), $\varphi(1) = 1$.</p>
+          <p><b>(b) Hayotdan.</b> $12$ bo‘linmali siferblatda har soatda $k$ bo‘linmaga sakraydigan strelka barcha bo‘linmalarni faqat $(k, 12) = 1$ bo‘lgandagina aylanib chiqadi. $1, \ldots, 12$ orasida bunday «to‘la» qadamlar roppa-rosa $\varphi(12) = 4$ ta: $1, 5, 7, 11$.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sum(1 for k in range(1, n + 1) if math.gcd(k, n) == 1)</code> — $\varphi(n)$ ni ta’rif bo‘yicha bevosita hisoblash; <code>sympy.totient(n)</code> shuning o‘zini ko‘paytuvchilarga ajratish orqali qiladi (quyidagi 3.10-teorema).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402">$a$, $b$ butun sonlarning natural son bo‘lgan eng katta umumiy bo‘luvchisini $(a, b)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Belgilash haqida kelishuv. O‘n birinchi bobda $a$, $b$ sonlarning eng katta umumiy bo‘luvchilari ikkita edi: $d$ va $-d$ (ular assotsirlangan, 11.2.2-natija), ulardan musbati $\text{ekub}(a, b)$ bilan belgilanardi (<a data-lesson="7.54"></a>). Endi qisqalik uchun $(a, b)$ deb yozamiz va har doim nomanfiysini nazarda tutamiz.</p>
+        <ul>
+          <li><strong>«Natural son bo‘lgan»</strong> — Kulikovda natural sonlar noldan boshlanadi, shuning uchun bunga $(0, 0) = 0$ hol ham kiradi; qolgan barcha hollarda $(a, b) \geqslant 1$.</li>
+          <li><strong>Misollar:</strong> $(12, 18) = 6$, $(-12, 18) = 6$, $(7, 0) = 7$, $(4, 9) = 1$.</li>
+        </ul>
+        <div class="env warn" data-label="Juftlik va interval bilan adashtirmang">
+          <p>Bu yerda $(a, b)$ yozuvi — son, tartiblangan juftlik ham, $\{x : a &lt; x &lt; b\}$ interval ham emas. Ma’nosi kontekstdan ravshan: «$(a, m) = 1$» — sonlar tengligi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Tayinlangan $a \bmod m$ chegirmalar sinfidagi barcha sonlarning $m$ bilan eng katta umumiy bo‘luvchisi bir xil bo‘lib, u quyidagiga teng:</em> $(a, m)$.</summary>
+      <div class="sent-body">
+        <p>Modul bilan eng katta umumiy bo‘luvchi — alohida sonning emas, butun sinfning xossasi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Tayinlangan $a \bmod m$ chegirmalar sinfi»</strong> — $m$ modul bo‘yicha $a$ bilan taqqoslanadigan barcha sonlarning $\{a + km \mid k \in \mathbf{Z}\}$ to‘plami (<a data-lesson="7.59"></a>).</li>
+          <li><strong>«Eng katta umumiy bo‘luvchisi bir xil»</strong> — sinfdan olingan istalgan $b, b'$ uchun $(b, m) = (b', m)$.</li>
+          <li><strong>«$(a, m)$ ga teng»</strong> — xususan, uni istalgan vakil bo‘yicha, masalan, eng kichik nomanfiy chegirma bo‘yicha hisoblash mumkin.</li>
+        </ul>
+        <div class="env example" data-name="modul bilan EKUB sinfda o‘zgarmaydi">
+          <p><b>(a) Sonlarda.</b> $m = 12$, $4 \bmod 12 = \{\ldots, -8, 4, 16, 28, \ldots\}$ sinf: $(-8, 12) = (4, 12) = (16, 12) = (28, 12) = 4$. $5 \bmod 12 = \{\ldots, -7, 5, 17, 29, \ldots\}$ sinf: bu sonlarning hammasi $12$ bilan o‘zaro tub.</p>
+          <p><b>(b) Hayotdan.</b> Dushanbadan $3, 10, 17, \ldots$ kun keyingi kunlar ($3 \bmod 7$ sinf) — har doim payshanba; ularning «hafta bilan umumiy» istalgan xossasi hammasida bir xil. Xuddi shunday, $(b, 7)$ ham sinfning barcha $b$ lari uchun bir xil.</p>
+          <p><b>(c) Dasturlashda.</b> Istalgan butun <code>k</code> uchun <code>math.gcd(a + k*m, m) == math.gcd(a, m)</code> — shuning uchun modul bo‘yicha teskarilanuvchanlikni tekshiradigan funksiyalar avval <code>a % m</code> ni olib, kichik son bilan ishlashi mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="3.1-tasdiqning isboti"><span class="sp">Isbot.</span> Agar $b$ soni $a \bmod m$ chegirmalar sinfining istalgan soni bo‘lsa, u holda $b = mq + a$, bu yerda $q$ — biror butun son.</summary>
+      <div class="sent-body">
+        <p>1-qadam: «$b$ soni $a \bmod m$ sinfda yotadi» nimani anglatishini ochamiz. Sinf ta’rifiga ko‘ra $b \equiv a\,(\mathrm{mod}\,m)$, ya’ni $m \mid b - a$, ya’ni biror butun $q$ uchun $b - a = mq$. Bundan $b = mq + a$.</p>
+        <p>Misol: $4 \bmod 12$ sinfdagi $b = 28$: $28 = 12 \cdot 2 + 4$, $q = 2$; $b = -8$: $-8 = 12 \cdot (-1) + 4$, $q = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402" data-role="3.1-tasdiqning isboti">Bundan 11.3.1-tasdiqqa ko‘ra $(b, m) = (a, m)$ ekani kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>2-qadam. 11.3.1-tasdiq (<a data-lesson="7.55"></a>): agar $a = bq + r$ bo‘lsa, $\text{ekub}(a, b) = \text{ekub}(b, r)$ — $(a, b)$ va $(b, r)$ juftliklarning umumiy bo‘luvchilari bir xil. Uni $b = m \cdot q + a$ tenglikka qo‘llaymiz (bo‘linuvchi rolini $b$, bo‘luvchi rolini $m$, «qoldiq» rolini $a$ o‘ynaydi): $(b, m) = (m, a) = (a, m)$.</p>
+        <p>11.3.1-tasdiq ifodasidagi $0 \leqslant r &lt; |b|$ shart bu xulosa uchun kerak emas: juftliklar umumiy bo‘luvchilarining tengligi istalgan $a = bq + r$ ko‘rinish uchun isbotlanadi (agar $d \mid b$ va $d \mid m$ bo‘lsa, $d \mid b - mq = a$, va aksincha). Shuning uchun bo‘lishdagi qoldiqgina emas, istalgan $a$ vakil ham yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="402–403">Demak, $(a, m)$ faqat $a \bmod m$ chegirmalar sinfiga bog‘liq va bu sinfda $a$ vakilning tanlanishiga bog‘liq emas.</summary>
+      <div class="sent-body">
+        <p>3.1-tasdiqning sinflar tilidagi xulosasi: $a \bmod m \mapsto (a, m)$ funksiya <em>to‘g‘ri</em> aniqlangan — vakil almashtirilganda uning qiymati o‘zgarmaydi. Bu 2-§ da sinflar ustidagi amallarni aniqlashdagi g‘oyaning o‘zi: sinflarning yig‘indisi va ko‘paytmasi vakillarning tanlanishiga bog‘liq emas (<a data-lesson="7.59"></a>, faktor-to‘plamda to‘g‘ri aniqlanganlik haqida — <a data-lesson="7.10"></a>).</p>
+        <p>Bu nima uchun kerak: keyingi ta’rif «modul bilan o‘zaro tub» sinf haqida gapiradi — bu xulosasiz qaysi vakil bo‘yicha tekshirish kerakligi noma’lum bo‘lardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="Ta’rif (modul bilan o‘zaro tub chegirmalar sinfi)">Xususan, agar $(a, m) = 1$ bo‘lsa, $a \bmod m$ sinf <em>$m$ modul bilan o‘zaro tub chegirmalar sinfi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rif. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Xususan»</strong> — oldingisining alohida holi: butun sinf uchun umumiy bo‘lgan $(a, m)$ qiymat $1$ ga teng.</li>
+          <li><strong>«Modul bilan o‘zaro tub sinf»</strong> — uning barcha sonlari $m$ bilan o‘zaro tub (3.1-tasdiqqa ko‘ra bittasini tekshirish yetarli).</li>
+          <li>Zamonaviy yozuvda bunday sinflar — $\mathbf{Z}/m\mathbf{Z}$ halqaning <em>teskarilanuvchi elementlari</em>; bu 3.5-teoremadan ravshan bo‘ladi.</li>
+        </ul>
+        <div class="env example" data-name="modul bilan o‘zaro tub sinflar">
+          <p><b>(a) Sonlarda.</b> $10$ modul bo‘yicha: $1, 3, 7, 9 \bmod 10$ sinflar modul bilan o‘zaro tub; $0, 2, 4, 5, 6, 8 \bmod 10$ sinflar — yo‘q ($(4, 10) = 2$, $(5, 10) = 5$). $7$ modul bo‘yicha $0 \bmod 7$ dan boshqa barcha sinflar modul bilan o‘zaro tub.</p>
+          <p><b>(b) Hayotdan.</b> $5$ dan katta tub sonning oxirgi raqami har doim $1$, $3$, $7$ yoki $9$: $10$ modul bo‘yicha qolgan sinflar $2$ ga yoki $5$ ga bo‘linadigan sonlardan iborat.</p>
+          <p><b>(c) Dasturlashda.</b> Ikki karra xeshlashning $h_2(x)$ qadamini jadvalning $m$ o‘lchami bilan o‘zaro tub qilib tanlashadi (masalan, $m$ — ikkining darajasi, $h_2(x)$ — toq): shunda $h_1 + i\,h_2 \bmod m$ sinovlar ketma-ketligi barcha kataklarni aylanib chiqadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$6 \bmod 9 = \{\ldots, -3, 6, 15, 24, \ldots\}$ sinf modul bilan o‘zaro tub emas: $(6, 9) = 3$. Unda <em>boshqa</em> sonlar bilan o‘zaro tub sonlar bo‘lsa ham (masalan, $(15, 4) = 1$), uning har bir soni $9$ modul bilan umumiy $3$ bo‘luvchiga ega.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiq">3.2-TASDIQ. <em>$m$ bilan o‘zaro tub chegirmalar sinflari soni $\varphi(m)$ ga teng.</em></summary>
+      <div class="sent-body">
+        <p>Sinflarning $\varphi$ funksiya bilan bog‘lanishi: $m$ modul bo‘yicha $m$ ta chegirmalar sinfidan roppa-rosa $\varphi(m)$ tasi modul bilan o‘zaro tub. Mayda detallarigacha: «sinflar soni» — ularning miqdori; $\varphi(m)$ — $1, \ldots, m$ orasidagi $m$ bilan o‘zaro tub sonlar miqdori (<a href="#s2">№&nbsp;2</a>). $m \geqslant 1$ deb faraz qilinadi: $m = 0$ uchun sinflar cheksiz ko‘p, $\varphi(0)$ esa aniqlanmagan.</p>
+        <div class="env example" data-name="o‘zaro tub sinflar soni">
+          <p><b>(a) Sonlarda.</b> $m = 12$: o‘n ikkita sinfdan to‘rttasi modul bilan o‘zaro tub — $1, 5, 7, 11 \bmod 12$; $\varphi(12) = 4$. $m = 8$: $1, 3, 5, 7 \bmod 8$, $\varphi(8) = 4$.</p>
+          <p><b>(b) Hayotdan.</b> Aylanadagi $12$ ta nuqtani har $k$ uchdan keyin tutashtirib, barcha nuqtalardan o‘tadigan bitta uzluksiz chiziq bilan «yulduz» chizishga nechta $k$ qadam imkon beradi? $k$ qadam $12$ bilan o‘zaro tub bo‘lishi kerak: $k = 1, 5, 7, 11$ — to‘rtta qadam (juft-jufti bilan $k$ va $12 - k$ turli yo‘nalishda aylanib chiqilgan bitta shaklni beradi).</p>
+          <p><b>(c) Dasturlashda.</b> $1, \ldots, m$ orasidagi $m$ modul bo‘yicha teskarilanuvchi $e$ kalitlar soni (<code>pow(e, -1, m)</code> chaqiruvi <code>ValueError</code> xatosini bermaydiganlari) $\varphi(m)$ ga teng ($m \geqslant 2$ da).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiqning isboti"><span class="sp">Isbot.</span> $m$ modul bo‘yicha chegirmalarning to‘la sistemasi $$1, 2, \ldots, m$$ dan $m$ bilan o‘zaro tub barcha chegirmalar sistemasini ajratib olamiz: $$a_1, a_2, \ldots, a_{\varphi(m)}.$$</summary>
+      <div class="sent-body">
+        <p>1-qadam. $1, 2, \ldots, m$ sonlari — $m$ modul bo‘yicha chegirmalarning to‘la sistemasi: ular $m$ ta va juft-jufti bilan taqqoslanmaydi (ulardan istalgan ikkitasining ayirmasi moduli bo‘yicha $m$ dan kichik va nolga teng emas), shuning uchun 2.1-tasdiqqa ko‘ra (<a data-lesson="7.59"></a>) bu to‘la sistema — har bir sinfdan bittadan son.</p>
+        <p>2-qadam. Ular orasidan $m$ bilan o‘zaro tublarini qoldiramiz. $\varphi(m)$ ning ta’rifiga ko‘ra (<a href="#s2">№&nbsp;2</a>) ular roppa-rosa $\varphi(m)$ ta — $a_1, \ldots, a_{\varphi(m)}$ raqamlash shundan. Misol: $m = 12$, $a_1 = 1$, $a_2 = 5$, $a_3 = 7$, $a_4 = 11$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiqning isboti">3.1-tasdiqqa ko‘ra $$\text{(1)}\quad a_1 \bmod m,\ a_2 \bmod m,\ \ldots,\ a_{\varphi(m)} \bmod m$$ chegirmalar sinflari $m$ modul bilan o‘zaro tub.</summary>
+      <div class="sent-body">
+        <p>3-qadam. Har bir $a_i$ soni $m$ bilan o‘zaro tub, 3.1-tasdiqqa ko‘ra esa $m$ bilan eng katta umumiy bo‘luvchi sinfning barcha sonlarida bir xil, — demak, butun $a_i \bmod m$ sinf modul bilan o‘zaro tub (ta’rif — <a href="#s8">№&nbsp;8</a> da). (1) ro‘yxat — javobga nomzodlar: $\varphi(m)$ ta sinf.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiqning isboti">(1) ga kirmagan har qanday boshqa sinf $m$ modul bilan o‘zaro tub emas, chunki u $\{1, 2, \ldots, m\} \setminus \{a_1, a_2, \ldots, a_{\varphi(m)}\}$ to‘plamning elementini o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>4-qadam: boshqa o‘zaro tub sinflar yo‘q. Istalgan sinf $1, \ldots, m$ to‘la sistemadan roppa-rosa bitta sonni o‘z ichiga oladi. Agar sinf (1) ga kirmasa, bu son $a_i$ lardan biri emas, ya’ni u $m$ bilan o‘zaro tub emas; u holda 3.1-tasdiqqa ko‘ra butun sinf ham modul bilan o‘zaro tub emas.</p>
+        <p>Misol: $m = 12$, $9 \bmod 12$ sinfda $9 \in \{2, 3, 4, 6, 8, 9, 10, 12\}$ bor va $(9, 12) = 3$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ko‘p nuqta kitobda satr ko‘chirilganda takrorlangan («$a_2, \ldots$ / $\ldots, a_{\varphi(m)}$»); iqtibosda u bir marta berilgan. To‘plamlar ayirmasining $\setminus$ belgisi yirik qiya chiziq bilan bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiqning isboti">(1) sistemaga kiruvchi sinflar turlicha.</summary>
+      <div class="sent-body">
+        <p>5-qadam: (1) ro‘yxatda takrorlar yo‘q. $a_1, \ldots, a_{\varphi(m)}$ sonlari turlicha va $\{1, \ldots, m\}$ da yotadi, to‘la sistemaning turli sonlari esa juft-jufti bilan taqqoslanmaydi, ya’ni turli sinflarda yotadi. Bu qadamsiz ro‘yxatda turli sinflar $\varphi(m)$ tadan kam bo‘lib chiqishi mumkin edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.2-tasdiqning isboti">Demak, $m$ bilan o‘zaro tub sinflar soni $\varphi(m)$ ga teng. □</summary>
+      <div class="sent-body">
+        <p>Yakun: o‘zaro tub sinflar — roppa-rosa (1) ro‘yxatdagi sinflar (3- va 4-qadamlar), ular esa $\varphi(m)$ ta (5-qadam).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="Ta’rif (chegirmalarning keltirilgan sistemasi)">TA’RIF. $m$ bilan o‘zaro tub har bir chegirmalar sinfidan bittadan vakilni o‘z ichiga olgan butun sonlar majmuasi <em>$m$ modul bo‘yicha chegirmalarning keltirilgan sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning asosiy ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Butun sonlar majmuasi»</strong> — sonlar to‘plami; tartibi muhim emas.</li>
+          <li><strong>«$m$ bilan o‘zaro tub har bir sinfdan bittadan vakil»</strong> — bunday har bir sinfdan roppa-rosa bitta son, $m$ bilan o‘zaro tub bo‘lmagan sinflardan esa — birorta ham emas.</li>
+          <li><strong>Sonlar nechta.</strong> 3.2-tasdiqqa ko‘ra bunday sinflar $\varphi(m)$ ta, demak, keltirilgan sistemada roppa-rosa $\varphi(m)$ ta son bor.</li>
+          <li><strong>Qanday hosil qilinadi.</strong> Chegirmalarning istalgan to‘la sistemasini (<a data-lesson="7.59"></a>) olib, undan $m$ bilan o‘zaro tub bo‘lmagan sonlarni o‘chirish kerak. Nomi shundan: sistema «keltirilgan» — o‘zaro tub sonlargacha qisqartirilgan.</li>
+        </ul>
+        <div class="env example" data-name="chegirmalarning keltirilgan sistemalari">
+          <p><b>(a) Sonlarda.</b> $12$ modul bo‘yicha: $\{1, 5, 7, 11\}$; shuningdek $\{-11, -7, -5, -1\}$, $\{13, 5, 19, -1\}$ (bu — $12$ ga karrali sonlarga surilgan $1, 5, 7, 11$). $9$ modul bo‘yicha: $\{1, 2, 4, 5, 7, 8\}$ yoki simmetrik $\{\pm 1, \pm 2, \pm 4\}$. Tub $p$ modul bo‘yicha: $\{1, 2, \ldots, p - 1\}$.</p>
+          <p><b>(b) Hayotdan.</b> Har safar $k$ minut oldinga suriladigan minut strelkasi vaqt o‘tib soatning istalgan minutini faqat $(k, 60) = 1$ bo‘lgandagina ko‘rsatadi. $60$ modul bo‘yicha keltirilgan sistema — shunday barcha «yaxshi» qadamlar: $\varphi(60) = 16$ ta ($1$, $7$, $11$, $13$, $17$, $19$, $23$, $29$, $31$, $37$, $41$, $43$, $47$, $49$, $53$, $59$).</p>
+          <p><b>(c) Dasturlashda.</b> <code>[k for k in range(m) if math.gcd(k, m) == 1]</code> — eng kichik nomanfiy keltirilgan sistema; bu <code>Z/mZ</code> halqaning teskarilanuvchi elementlari to‘plami bo‘lib, u bo‘yicha, masalan, chiziqli kongruent generatorning barcha mumkin bo‘lgan multiplikatorlari birma-bir ko‘rib chiqiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\{1, 5, 7\}$ — $12$ modul bo‘yicha keltirilgan sistema emas: $11 \bmod 12$ sinfning vakili yo‘q. $\{1, 5, 7, 11, 13\}$ ham emas: $1 \bmod 12$ sinfdan ikkita vakil bor ($13 \equiv 1$). $\{1, 3, 5, 7\}$ ham emas: sonlar roppa-rosa $\varphi(12) = 4$ ta bo‘lsa ham, $3$ soni $12$ bilan o‘zaro tub emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.3-tasdiq">3.3-TASDIQ. <em>$m$ bilan o‘zaro tub va $m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydigan istalgan $\varphi(m)$ ta son</em> $m &gt; 1$ <em>majmuasi $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasidir.</em></summary>
+      <div class="sent-body">
+        <p>Qulay alomat — to‘la sistema uchun 2.1-tasdiqning o‘xshashi (<a data-lesson="7.59"></a>): o‘zaro tub <em>har bir</em> sinf vakilga ega ekanini tekshirish shart emas, uchta shart yetarli:</p>
+        <ul>
+          <li>sonlar roppa-rosa $\varphi(m)$ ta;</li>
+          <li>har biri $m$ bilan o‘zaro tub;</li>
+          <li>hech qaysi ikkitasi $m$ modul bo‘yicha taqqoslanmaydi.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Modulga qo‘yilgan shart jumla o‘rtasiga qavssiz kiritilgan: ruscha matndagi «$m &gt; 1$ sonlar, o‘zaro tub…» xuddi $m &gt; 1$ majmuaning sonlariga tegishlidek o‘qiladi. «($m &gt; 1$ da)» nazarda tutilgan, 2.1-tasdiqdagi «$m$ ta son ($m &gt; 1$)» kabi. Aslida tasdiq $m = 1$ da ham to‘g‘ri: $\varphi(1) = 1$ va istalgan bitta son $1$ modul bo‘yicha keltirilgan sistema hosil qiladi.</p>
+        </div>
+        <div class="env example" data-name="keltirilgan sistema alomati">
+          <p><b>(a) Sonlarda.</b> $10$ modul bo‘yicha $3, 9, 21, 27$ sonlari: ular $\varphi(10) = 4$ ta, hammasi toq va $5$ ga bo‘linmaydi, $3, 9, 1, 7$ qoldiqlari turlicha — demak, bu keltirilgan sistema.</p>
+          <p><b>(b) Hayotdan.</b> Agar qarta dastasidan $4$ ta «yaxshi» turning har biridan bittadan qarta olish kerak bo‘lsa va siz $4$ ta qarta olgan bo‘lsangiz, hammasi yaxshi turdan va hammasi har xil turdan, — birorta yaxshi tur qolib ketmaganini tekshirish shart emas.</p>
+          <p><b>(c) Dasturlashda.</b> «<code>xs</code> ro‘yxat <code>m</code> modul bo‘yicha keltirilgan sistemami» degan tekshiruv: <code>len(xs) == phi(m) and all(gcd(x, m) == 1 for x in xs) and len({x % m for x in xs}) == len(xs)</code> — tasdiqning roppa-rosa uchta sharti.</p>
+        </div>
+        <div class="env warn" data-label="Shartlarning birortasini ham tashlab yuborib bo‘lmaydi">
+          <p>Taqqoslanmaslik bo‘lmasa: $12$ modul bo‘yicha $1, 1, 5, 7$ — to‘rtta o‘zaro tub son, lekin $11 \bmod 12$ ning vakili yo‘q. O‘zaro tublik bo‘lmasa: $1, 3, 5, 7$ — juft-jufti bilan taqqoslanmaydi, lekin $3$ ortiqcha. Sonlar $\varphi(m)$ ta bo‘lmasa: $1, 5, 7$ — bittasi yetishmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.3-tasdiqning isboti"><span class="sp">Isbot.</span> $M$ — $m$ bilan o‘zaro tub va $m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydigan $\varphi(m)$ ta son majmuasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Berilgan majmuani $M$ harfi bilan belgilab, shartlarni takrorlaymiz: $|M| = \varphi(m)$, har bir $x \in M$ soni $m$ bilan o‘zaro tub, $M$ dan olingan $x \neq y$ uchun $x \not\equiv y\,(\mathrm{mod}\,m)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.3-tasdiqning isboti">U holda bu sonlar turli chegirmalar sinflariga tegishli.</summary>
+      <div class="sent-body">
+        <p>Taqqoslanmaydigan sonlar turli sinflarda yotadi: $x \bmod m$ sinf roppa-rosa $x$ bilan taqqoslanadigan sonlardan iborat. Demak, $M$ dagi $\varphi(m)$ ta son $\varphi(m)$ ta turli sinfni beradi. Ularning har biri 3.1-tasdiqqa ko‘ra modul bilan o‘zaro tub, chunki unda $m$ bilan o‘zaro tub son bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.3-tasdiqning isboti">Shuning uchun $M$ to‘plam $m$ modul bilan o‘zaro tub har bir chegirmalar sinfidan bittadan vakilni o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>Kitob o‘quvchiga qoldirgan asosiy sanoq: $M$ $\varphi(m)$ ta turli o‘zaro tub sinfni beradi, 3.2-tasdiqqa ko‘ra esa bunday sinflarning jami ham $\varphi(m)$ ta. $\varphi(m)$ elementli to‘plamning $\varphi(m)$ elementli qism to‘plami butun to‘plam bilan ustma-ust tushadi — demak, har bir o‘zaro tub sinfning vakili bor va u roppa-rosa bitta son ($M$ ning sonlari turli sinflarda yotadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.3-tasdiqning isboti">Demak, $M$ — $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasi. □</summary>
+      <div class="sent-body">
+        <p>Bu ta’rifning aynan o‘zi (<a href="#s15">№&nbsp;15</a>): $m$ bilan o‘zaro tub har bir sinfdan bittadan vakil va boshqa hech qanday son yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.4-tasdiq">3.4-TASDIQ. <em>$a$ — $m$ bilan o‘zaro tub butun son va $b_1, b_2, \ldots, b_{\varphi(m)}$ — $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti: ikkita obyekt — $(a, m) = 1$ shartli $a$ ko‘paytuvchi va $b_1, \ldots, b_{\varphi(m)}$ keltirilgan sistema. Tasdiqning o‘zi — kitobning keyingi jumlasida. Bu 2.2-tasdiqning (<a data-lesson="7.59"></a>) keltirilgan sistema uchun o‘xshashi, lekin $b$ ga surishsiz: surilmani qo‘shish o‘zaro tublikni buzgan bo‘lardi.</p>
+        <p>Shartga misol: $m = 12$, $a = 5$, $b_1, \ldots, b_4 = 1, 5, 7, 11$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403" data-role="3.4-tasdiq"><em>U holda $ab_1, ab_2, \ldots, ab_{\varphi(m)}$ majmua ham $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasidir.</em></summary>
+      <div class="sent-body">
+        <p>Modul bilan o‘zaro tub songa ko‘paytirish o‘zaro tub sinflarning faqat <em>o‘rnini almashtiradi</em>. Gruppalar tilida (3.5-teorema): gruppa elementiga ko‘paytirish — gruppaning o‘ziga biyeksiyasi.</p>
+        <div class="env example" data-name="ko‘paytirish keltirilgan sistemaning o‘rinlarini almashtiradi">
+          <p><b>(a) Sonlarda.</b> $m = 12$, $a = 5$: $5 \cdot 1, 5 \cdot 5, 5 \cdot 7, 5 \cdot 11 = 5, 25, 35, 55 \equiv 5, 1, 11, 7$ — yana $\{1, 5, 7, 11\}$. $a = 7$: $7, 35, 49, 77 \equiv 7, 11, 1, 5$.</p>
+          <p><b>(b) Hayotdan.</b> Agar $12$ soatlik siferblatda har bir «yaxshi» soat $1, 5, 7, 11$ ni $5$ ga ko‘paytirsak (ya’ni o‘n ikkidan boshlab $5 \cdot h$ soat yursak), strelka yana yaxshi soatlarga, buning ustiga to‘rttalasiga ham tushadi: $5, 1, 11, 7$.</p>
+          <p><b>(c) Dasturlashda.</b> $(a, m) = 1$ bo‘lgandagi $h(x) = a x \bmod m$ multiplikativ xeshlash — chegirmalardagi biyeksiya: turli kalitlar hech qachon to‘qnashmaydi, teskari funksiya — $x = a^{-1} h \bmod m$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: $(a, m) \neq 1$">
+          <p>$m = 12$, $a = 2$: $2, 10, 14, 22 \equiv 2, 10, 2, 10$ — sonlar $12$ bilan o‘zaro tub emas va takrorlar bor.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ko‘p nuqta kitobda satr ko‘chirilganda takrorlangan («$ab_2, \ldots$ / $\ldots, ab_{\varphi(m)}$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="403–404" data-role="3.4-tasdiqning isboti"><span class="sp">Isbot.</span> 3.3-tasdiqqa ko‘ra $ab_1, ab_2, \ldots, ab_{\varphi(m)}$ majmua sonlari $m$ modul bo‘yicha juft-jufti bilan taqqoslanmasligini ko‘rsatish yetarli.</summary>
+      <div class="sent-body">
+        <p>Reja: 3.3-tasdiqning uchta shartini tekshirish. $ab_i$ sonlari roppa-rosa $\varphi(m)$ ta — tuzilishiga ko‘ra. O‘zaro tublik va juft-jufti bilan taqqoslanmaslik qoladi; kitob faqat ikkinchisini aytadi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$ab_i$ sonlar $m$ bilan o‘zaro tub» degan shart tushib qolgan, usiz 3.3-tasdiqni qo‘llab bo‘lmaydi. U to‘g‘ri: agar tub $p$ ham $m$ ni, ham $ab_i$ ni bo‘lsa, $p \mid a$ yoki $p \mid b_i$ (11.1.3-teorema, <a data-lesson="7.53"></a>), bu esa $(a, m) = 1$ ga yoki $(b_i, m) = 1$ ga zid. Boshqacha: $ua + vm = 1$ va $u'b_i + v'm = 1$ ni ko‘paytirib, $(uu')ab_i + (\ldots)m = 1$ ni olamiz va 11.2.9-tasdiqqa ko‘ra $(ab_i, m) = 1$ (<a data-lesson="7.54"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.4-tasdiqning isboti">Haqiqatan ham, agar $i \neq k$ da $ab_i \equiv ab_k\,(\mathrm{mod}\,m)$ bo‘lsa, $(a, m) = 1$ shartga ko‘ra $b_i \equiv b_k\,(\mathrm{mod}\,m)$, bunday bo‘lishi mumkin emas, chunki tasdiqning shartiga ko‘ra $b_i$ va $b_k$ — $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasining turli elementlari. □</summary>
+      <div class="sent-body">
+        <p>Teskarisidan faraz qilib isbotlash. Majmuaning ikki soni taqqoslanadi deylik: $ab_i \equiv ab_k$. Ikkala tomonda modul bilan o‘zaro tub umumiy $a$ ko‘paytuvchi bor — 1.6-xossaga ko‘ra (<a data-lesson="7.58"></a>) unga qisqartirish mumkin: $b_i \equiv b_k\,(\mathrm{mod}\,m)$. Ammo keltirilgan sistemaning turli elementlari turli sinflarda yotadi, ya’ni taqqoslanmaydi. Ziddiyat.</p>
+        <p>Nega faqat o‘zaro tub ko‘paytuvchiga qisqartirish mumkin: $2 \cdot 1 \equiv 2 \cdot 7\,(\mathrm{mod}\,12)$ ($2 \equiv 14$), lekin $1 \not\equiv 7$ — $(2, 12) = 2$ bo‘lgan $2$ ga qisqartirish xato.</p>
+      </div>
+    </details>
+
+    <div data-widget="reduced-grid" data-config='{"fig": 1, "m": 12, "a": 5}'>
+      <p class="figcaption">1-rasm. Kataklar — $1, 2, \ldots, m$ sonlari ($m$ modul bo‘yicha chegirmalarning to‘la sistemasi). Ko‘k kataklar — $m$ bilan o‘zaro tub sonlar: bu chegirmalarning keltirilgan sistemasi, ular roppa-rosa $\varphi(m)$ ta; qolgan kataklar — punktir hoshiyali. «$m$ modul» slayderi modulni $2$ dan $40$ gacha, «$a$ ko‘paytuvchi» slayderi esa $a$ sonini $1$ dan $m - 1$ gacha o‘zgartiradi. Agar $(a, m) = 1$ bo‘lsa, har bir ko‘k $b$ son ostida to‘q sariq rangda $ab \bmod m$ yozilgan: bu yozuvlar — yana o‘sha barcha ko‘k sonlar, faqat boshqa tartibda (3.4-tasdiq). Agar $(a, m) \neq 1$ bo‘lsa, yozuvlar ko‘rsatilmaydi, rasm ostidagi izoh esa $(a, m)$ ni bildiradi. Tablo: $\varphi(m)$ — ko‘k kataklar soni, $m \prod (1 - 1/p)$ formula bo‘yicha qiymat (3.10-teorema) va $\frac{1}{2} m\varphi(m)$ yonida ko‘k sonlar yig‘indisi (3-mashq).</p>
+    </div>
+  </div>
+</section>
+
+<section id="group">
+  <h2>Modul bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasi</h2>
+  <div class="reader">
+    <p class="reader-h">Modul bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404">Modul bilan o‘zaro tub chegirmalar sinflarining juda muhim xossasini ifodalovchi teoremani qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: sonlardan sinflarga va ularni ko‘paytirishga o‘tamiz. $\mathbf{Z}/m\mathbf{Z}$ halqa (2.4-teorema, <a data-lesson="7.59"></a>) ko‘paytirish bo‘yicha — faqat monoid: $0 \bmod m$ ning va, masalan, $4 \bmod 12$ ning teskarisi yo‘q. 3.5-teorema halqaning bo‘lish har doim mumkin bo‘lgan qismini ajratadi — va bu gruppa bo‘ladi (<a data-lesson="7.15"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teorema">3.5-TEOREMA. <em>$m$ modul bo‘yicha modul bilan o‘zaro tub chegirmalar sinflari to‘plami ko‘paytirishga nisbatan abel gruppasini tashkil etadi.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Modul bilan o‘zaro tub … sinflar to‘plami»</strong> — $G_m = \{\bar{a} : (a, m) = 1\}$, unda $\varphi(m)$ ta element bor (3.2-tasdiq).</li>
+          <li><strong>«Ko‘paytirishga nisbatan»</strong> — 2-§ dagi $\bar{a} \cdot \bar{b} = \overline{ab}$ amal.</li>
+          <li><strong>«Abel gruppasi»</strong> — ko‘paytirish $G_m$ dan tashqariga chiqarmaydi, assotsiativ va kommutativ, $\bar{1}$ birlik bor va har bir elementning $G_m$ da teskarisi bor (<a data-lesson="7.15"></a>).</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda ega bilan kesim moslashmagan: «Mnojestvo … obrazuyut» («to‘plam … tashkil etadilar»); to‘g‘risi — «obrazuyet» («tashkil etadi»).</p>
+        </div>
+        <div class="env example" data-name="$G_m$ gruppalar">
+          <p><b>(a) Sonlarda.</b> $G_{10} = \{\bar{1}, \bar{3}, \bar{7}, \bar{9}\}$: $\bar{3} \cdot \bar{7} = \overline{21} = \bar{1}$, $\bar{9} \cdot \bar{9} = \overline{81} = \bar{1}$, $\bar{3} \cdot \bar{3} = \bar{9}$. Teskarilari: $\bar{3}^{-1} = \bar{7}$, $\bar{9}^{-1} = \bar{9}$. $\bar{3}$ ning darajalari: $\bar{3}, \bar{9}, \bar{7}, \bar{1}$ — gruppa siklik (<a data-lesson="7.51"></a>). $G_8 = \{\bar{1}, \bar{3}, \bar{5}, \bar{7}\}$ da esa istalgan elementning kvadrati $\bar{1}$ ga teng ($9, 25, 49 \equiv 1$), shuning uchun $G_8$ siklik emas.</p>
+          <p><b>(b) Hayotdan.</b> Siferblat soatlarini «raqamni $5$ ga ko‘paytir» ($12$ modul bo‘yicha) usulida qayta raqamlash $5$ ga takroran ko‘paytirish bilan bekor qilinadi; «$4$ ga ko‘paytir» esa $1$, $4$, $7$, $10$ soatlarni bittaga yopishtiradi va teskarilanuvchan emas.</p>
+          <p><b>(c) Dasturlashda.</b> Python da <code>pow(a, -1, m)</code> aynan <code>gcd(a, m) == 1</code> bo‘lgan $a$ lar uchun mavjud — bu $G_m$ gruppaning teskari elementidir; <code>gcd(a, m) &gt; 1</code> bo‘lganda <code>ValueError: base is not invertible for the given modulus</code> xatosi chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti"><span class="sp">Isbot.</span> $G_m$ — $m$ modul bo‘yicha $m$ bilan o‘zaro tub barcha chegirmalar sinflari to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bo‘lajak gruppaning asosiy to‘plami uchun $G_m$ belgilash kiritilmoqda. Keyin gruppa aksiomalari birin-ketin tekshiriladi: yopiqlik, assotsiativlik va kommutativlik, birlik, teskarilar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">$m$ modul bo‘yicha modul bilan o‘zaro tub istalgan ikki chegirmalar sinfining ko‘paytmasi modul bilan o‘zaro tub chegirmalar sinfidir va, demak, $G_m$ to‘plam ko‘paytirishga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Yopiqlik. $\bar{a} \cdot \bar{b} = \overline{ab}$ va agar $(a, m) = (b, m) = 1$ bo‘lsa, $(ab, m) = 1$ — <a href="#s23">№&nbsp;23</a> tahlilidagi mulohazaning o‘zi ($m$ va $ab$ ning tub bo‘luvchisi $a$ ni yoki $b$ ni bo‘lgan bo‘lardi). Misol: $G_{10}$ da $\bar{3} \cdot \bar{7} = \overline{21} = \bar{1}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$m$ modul bo‘yicha» iborasida (xatboshining uchinchi satri) $m$ harfi to‘liq bosilmagan va «$\imath n$» ga o‘xshaydi; iqtibosda — $m$. Ruscha matnda ikkinchi «modul bilan o‘zaro tub» aniqlovchisi oldida vergul yo‘q; tarjimada bu bilinmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">So‘ngra, sinflarni ko‘paytirish amali kommutativ va assotsiativ.</summary>
+      <div class="sent-body">
+        <p>Bu xossalar chegirmalar sinflari halqasidan meros bo‘lib o‘tadi: 2.4-teoremaga ko‘ra (<a data-lesson="7.59"></a>) $\langle \mathbf{Z}/m\mathbf{Z}, +, -, \cdot, 1 \bmod m\rangle$ — kommutativ halqa, $G_m$ esa — uning o‘sha amalli qism to‘plami. $\bar{a}\bar{b} = \overline{ab} = \overline{ba} = \bar{b}\bar{a}$ va $(\bar{a}\bar{b})\bar{c} = \overline{(ab)c} = \overline{a(bc)} = \bar{a}(\bar{b}\bar{c})$ tengliklarning o‘zi butun sonlardan ko‘chiriladi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «operatsiya» (amal) va «assotsiativna» (assotsiativ) so‘zlarida «ts» dan keyingi «i» harfining qiya chizig‘i bosilmagan va harf kirillcha «n» ga o‘xshab qolgan. Kattalashtirilgan tasvirda o‘rta chiziqdan faqat o‘ng ustun yonida bir parcha qolgan — qo‘shni so‘zlarda «i» ning qiya chizig‘i ustunga tutashadigan balandlikda; shuning uchun so‘zlar odatdagidek o‘qilgan. Bu joy to‘la bir ma’noli emas deb qayd etilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">$\bar{1}$ sinf, $\bar{1} = 1 \bmod m$, ko‘paytirishga nisbatan neytral elementdir.</summary>
+      <div class="sent-body">
+        <p>Birlik: $\bar{a} \cdot \bar{1} = \overline{a \cdot 1} = \bar{a}$ — bu 2-§ da isbotlangan ($(a \bmod m)(1 \bmod m) = a \bmod m$). Va $\bar{1} \in G_m$, chunki $(1, m) = 1$. $\bar{a}$ belgilashi — $a \bmod m$ ning qisqartmasi; u shu yerda yo‘l-yo‘lakay, $\bar{1} = 1 \bmod m$ bilan birga kiritilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">Istalgan $\bar{a} \in G_m$ sinf uchun $G_m$ da teskari sinf mavjudligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Oxirgi va asosiy aksioma. «$G_m$ da» degani muhim: teskari sinfning o‘zi ham modul bilan o‘zaro tub bo‘lishi kerak. (U o‘z-o‘zidan shunday: agar $ab \equiv 1\,(\mathrm{mod}\,m)$ bo‘lsa, biror butun $k$ uchun $ab - km = 1$, va $b$ bilan $m$ ning istalgan umumiy bo‘luvchisi $1$ ni bo‘ladi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">Quyidagicha bo‘lsin: $$G_m = \{\bar{a}_1, \ldots, \bar{a}_{\varphi(m)}\},$$ ya’ni $a_1, a_2, \ldots, a_{\varphi(m)}$ — $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasi.</summary>
+      <div class="sent-body">
+        <p>Gruppa elementlarini vakillar orqali yozib chiqamiz: $G_m$ ning har bir sinfidan bittadan son — bu keltirilgan sistemaning o‘zi (ta’rif — <a href="#s15">№&nbsp;15</a> da). Misol: $G_{10} = \{\bar{1}, \bar{3}, \bar{7}, \bar{9}\}$, $a_1, \ldots, a_4 = 1, 3, 7, 9$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">U holda 3.4-tasdiqqa ko‘ra $aa_1, aa_2, \ldots, aa_{\varphi(m)}$ ham $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasidir; demak, unda 1 bilan taqqoslanadigan son bor.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $a$ — $\bar{a}$ sinfning vakili, $(a, m) = 1$. 3.4-tasdiqqa ko‘ra $aa_i$ sonlar — yana keltirilgan sistema, ya’ni unda <em>har bir</em> o‘zaro tub sinfning, jumladan $\bar{1}$ sinfning vakili bor. Misol: $a = 3$, $m = 10$: $3, 9, 21, 27$, va $21 \equiv 1$.</p>
+        <p>Bu — hisoblashsiz mavjudlik isboti: teskarisi birma-bir ko‘rib chiqish bilan izlanadi. Tez hisoblash usulini 3.8-tasdiq beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">$aa_k \equiv 1\,(\mathrm{mod}\,m)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Oldingi qadamdagi $1$ bilan taqqoslanadigan sonni tayinlaymiz. $a = 3$, $m = 10$ misolida: $k = 3$, $a_3 = 7$, $3 \cdot 7 = 21 \equiv 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">U holda $\bar{a}\bar{a}_k = \bar{1}$, demak, $\bar{a}_k$ — $G_m$ da $\bar{a}$ sinfga teskari sinf.</summary>
+      <div class="sent-body">
+        <p>Sonlar taqqoslamasidan sinflar tengligiga o‘tish: $\bar{a}\bar{a}_k = \overline{aa_k} = \bar{1}$, chunki taqqoslanadigan sonlar bitta sinfda yotadi. Ko‘paytirish kommutativ bo‘lgani uchun $\bar{a}_k\bar{a} = \bar{1}$ ham, va $\bar{a}_k = \bar{a}^{-1}$; bunda tuzilishiga ko‘ra $\bar{a}_k \in G_m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.5-teoremaning isboti">Shunday qilib, $\langle G_m, \cdot, {}^{-1}\rangle$ sistema abel gruppasidir. □</summary>
+      <div class="sent-body">
+        <p>Yakun: abel gruppasining barcha aksiomalari tekshirildi. $\langle G_m, \cdot, {}^{-1}\rangle$ yozuvi — Kulikovda gruppalar uchun qabul qilingani kabi (<a data-lesson="7.15"></a>): asosiy to‘plam va bosh amallar — ko‘paytirish va teskarisini olish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="Ta’rif (m modul bo‘yicha chegirmalar sinflarining multiplikativ gruppasi)">TA’RIF. $\mathscr{G}_m = \langle G_m, \cdot, {}^{-1}\rangle$ gruppa modul bilan o‘zaro tub <em>$m$ modul bo‘yicha chegirmalar sinflarining multiplikativ gruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>3.5-teoremadagi gruppaning nomi. Mayda detallarigacha: «multiplikativ» — amal ko‘paytirish (2-§ dagi $\mathbf{Z}/m\mathbf{Z}$ additiv gruppadagi kabi qo‘shish emas); $\mathscr{G}_m$ (qo‘lyozma G) — gruppa, $G_m$ — uning asosiy to‘plami; gruppaning tartibi $|G_m| = \varphi(m)$. Hozir uni $(\mathbf{Z}/m\mathbf{Z})^{*}$, $\mathbf{Z}_m^{*}$ yoki $U(m)$ bilan belgilashadi — «halqaning teskarilanuvchi elementlari gruppasi».</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda kursiv bilan faqat atamaning o‘zi, undan keyingi vergulgacha (vergul ham kiradi) terilgan; «modul bilan o‘zaro tub» so‘zlari nomga kirsa ham, to‘g‘ri shriftda bosilgan. Iqtibosda ham kursiv shu tarzda taqsimlangan.</p>
+        </div>
+        <div class="env example" data-name="multiplikativ gruppalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{G}_5$: elementlari $\bar{1}, \bar{2}, \bar{3}, \bar{4}$, $\bar{2}^{-1} = \bar{3}$ ($6 \equiv 1$), $\bar{4}^{-1} = \bar{4}$; $\bar{2}$ hammasini yasaydi: $\bar{2}, \bar{4}, \bar{3}, \bar{1}$. $\mathscr{G}_{12} = \{\bar{1}, \bar{5}, \bar{7}, \bar{11}\}$ — har bir element o‘ziga o‘zi teskari.</p>
+          <p><b>(b) Hayotdan.</b> $26$ harfli alifboda «harf raqamini kalitga ko‘paytir» shifri (affin shifr) faqat $\mathscr{G}_{26}$ dan olingan kalitlar bilan ishlaydi: $\varphi(26) = 12$ ta kalit — $1$, $3$, $5$, $7$, $9$, $11$, $15$, $17$, $19$, $21$, $23$, $25$; shifrni ochish — teskarisiga ko‘paytirish ($5^{-1} = 21$, chunki $105 = 4 \cdot 26 + 1$).</p>
+          <p><b>(c) Dasturlashda.</b> $p = 61$, $q = 53$ bo‘lgan RSA da: $n = 3233$, $\varphi(n) = 60 \cdot 52 = 3120$; ochiq ko‘rsatkich $e = 17 \in \mathscr{G}_{3120}$, maxfiysi — $\mathscr{G}_{3120}$ da $d = e^{-1} = 2753$ ($17 \cdot 2753 = 46\,801 = 15 \cdot 3120 + 1$).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$12$ modul bo‘yicha barcha noldan farqli sinflar ko‘paytirishga nisbatan gruppa <em>tashkil etmaydi</em>: $\bar{3} \cdot \bar{4} = \bar{0}$ to‘plamdan chiqib ketadi, $\bar{4}$ ning esa teskarisi yo‘q. Multiplikativ gruppa — noldan farqli $11$ ta sinfdan faqat $\varphi(12) = 4$ tasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.6-natija">3.6-NATIJA. <em>Agar $p$ tub son bo‘lsa, noldan farqli chegirmalar sinflari to‘plami ko‘paytirishga nisbatan abel gruppasidir.</em></summary>
+      <div class="sent-body">
+        <p>Tub modul uchun «$p$ bilan o‘zaro tub» — «$p$ ga bo‘linmaydi» degani: $p$ ning bo‘luvchilari faqat $\pm 1$, $\pm p$. Shuning uchun noldan farqli barcha $\bar{1}, \ldots, \overline{p - 1}$ sinflar modul bilan o‘zaro tub, $G_p$ — noldan farqli barcha sinflar to‘plami va 3.5-teoremaga ko‘ra bu $\varphi(p) = p - 1$ tartibli abel gruppasi. Kitob isbot keltirmaydi: natija bevosita o‘rniga qo‘yish bilan hosil bo‘ladi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Sinflar qaysi modul bo‘yicha olinishi aytilmagan; «$p$ modul bo‘yicha noldan farqli chegirmalar sinflari» nazarda tutiladi. Boshqa modul uchun tasdiq noto‘g‘ri (oldingi tahlildagi $m = 12$ misoli).</p>
+        </div>
+        <div class="env example" data-name="tub modul bo‘yicha noldan farqli sinflar gruppasi">
+          <p><b>(a) Sonlarda.</b> $7$ modul bo‘yicha teskarilar: $1 \leftrightarrow 1$, $2 \leftrightarrow 4$, $3 \leftrightarrow 5$, $6 \leftrightarrow 6$ ($2 \cdot 4 = 8$, $3 \cdot 5 = 15$, $6 \cdot 6 = 36$ — hammasi $\equiv 1$).</p>
+          <p><b>(b) Hayotdan.</b> ISBN-10 kodi tub $11$ modul bo‘yicha tekshiriladi: har bir $1, \ldots, 10$ vazn — noldan farqli sinf, noldan farqli sinflar gruppasida esa noldan farqli sinflarning ko‘paytmasi noldan farqli, shuning uchun bitta raqamdagi istalgan xato nazorat yig‘indisini o‘zgartiradi va aniqlanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Olimpiada masalalaridagi «$10^9 + 7$ modul bo‘yicha» arifmetika: modul tub, shuning uchun noldan farqli istalgan songa bo‘lish mumkin — <code>x * pow(y, MOD - 2, MOD) % MOD</code> (quyidagi Ferma teoremasi bo‘yicha teskarisi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.7-teorema">3.7-TEOREMA. <em>$m$ modul bo‘yicha chegirmalar sinflari halqasi shunda va faqat shunda maydon bo‘ladiki, qachonki $m$ tub son bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Mezon: $\mathbf{Z}/m\mathbf{Z}$ — maydon $\iff$ $m$ tub. Mayda detallarigacha: «chegirmalar sinflari halqasi» — 2.4-teoremadagi $\langle \mathbf{Z}/m\mathbf{Z}, +, -, \cdot, 1 \bmod m\rangle$; «maydon» — $1 \neq 0$ bo‘lgan va noldan farqli har bir elementi teskarilanuvchi kommutativ halqa (<a data-lesson="7.22"></a>); «shunda va faqat shunda» — ikki yo‘nalish, va isbot ikkalasini ham (yana chekka $m = 0$, $m = 1$ hollarni ham) ko‘rib chiqadi.</p>
+        <div class="env example" data-name="chekli $\mathbf{Z}/p\mathbf{Z}$ maydonlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}/5\mathbf{Z}$ — maydon: $3x = 4$ tenglama bo‘lish bilan yechiladi, $x = 4 \cdot 3^{-1} = 4 \cdot 2 = 8 \equiv 3$, tekshirish: $3 \cdot 3 = 9 \equiv 4$. $\mathbf{Z}/6\mathbf{Z}$ da $2x = 1$ tenglamaning yechimi yo‘q: $6$ modul bo‘yicha $2x$ har doim juft.</p>
+          <p><b>(b) Hayotdan.</b> QR-kodlar va CD lar xatolarni Rid — Solomon kodlari bilan tuzatadi, ular esa bo‘lishni, ya’ni maydondagi hisoblashlarni talab qiladi; shuning uchun $\mathbf{Z}/256\mathbf{Z}$ halqani emas, tub modulni yoki $\mathrm{GF}(2^8)$ Galua maydonini olishadi.</p>
+          <p><b>(c) Dasturlashda.</b> «Modul bo‘yicha» Gauss usuli ($\mathbf{Z}/p\mathbf{Z}$ ustidagi chiziqli tenglamalar sistemalarini yechish) $p$ tub bo‘lganda ishlaydi; murakkab modulda yetakchi element teskarilanmaydigan bo‘lib chiqishi mumkin va algoritm buziladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404" data-role="3.7-teoremaning isboti"><span class="sp">Isbot.</span> $m$ — tub son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi yo‘nalish: tub $m$ $\Rightarrow$ maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="404–405" data-role="3.7-teoremaning isboti">U holda 3.6-natijaga ko‘ra $m$ modul bo‘yicha noldan farqli barcha chegirmalar sinflari to‘plami ko‘paytirishga nisbatan gruppadir.</summary>
+      <div class="sent-body">
+        <p>$p = m$ bo‘lganda 3.6-natijaga bevosita havola: noldan farqli har bir sinf teskarilanuvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">Shuning uchun $m$ modul bo‘yicha chegirmalar sinflari halqasi maydondir.</summary>
+      <div class="sent-body">
+        <p>To‘rtinchi bobdagi maydon ta’rifi (<a data-lesson="7.22"></a>): noldan farqli elementlari ko‘paytirish bo‘yicha gruppa tashkil etadigan (va $1 \neq 0$ bo‘lgan) kommutativ halqa. Kommutativlik — 2.4-teorema; noldan farqli elementlar gruppasi — oldingi qadam; $\bar{1} \neq \bar{0}$, chunki $m &gt; 1$ soni $1$ ni bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">$m$ — murakkab son, $m = ab$, $1 &lt; a$, $b &lt; m$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yo‘nalish, kontrapozitsiya bo‘yicha: murakkab $m$ $\Rightarrow$ maydon emas. Murakkab son har biri $1$ va $m$ orasida qat’iy yotadigan ikki ko‘paytuvchining ko‘paytmasiga yoyiladi. «$1 &lt; a$, $b &lt; m$» yozuvi $1 &lt; a &lt; m$ va $1 &lt; b &lt; m$ ni bildiradi («$1 &lt; a, b &lt; m$» ning qisqa yozuvi). Misol: $m = 12 = 3 \cdot 4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">U holda $(a \bmod m)(b \bmod m) = 0 \bmod m$, bunda shartga ko‘ra $$a \bmod m \neq 0 \bmod m,\ b \bmod m \neq 0 \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>Ko‘paytma: $(a \bmod m)(b \bmod m) = ab \bmod m = m \bmod m = 0 \bmod m$. Har bir ko‘paytuvchi noldan farqli: $0 &lt; a &lt; m$, shuning uchun $m \nmid a$ ($b$ uchun ham shunday). Misol: $\mathbf{Z}/12\mathbf{Z}$ da $\bar{3} \cdot \bar{4} = \overline{12} = \bar{0}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">Shunday qilib, chegirmalar sinflari halqasida nolning bo‘luvchilari bor va shuning uchun u maydon bo‘la olmaydi.</summary>
+      <div class="sent-body">
+        <p>$\bar{a}$ va $\bar{b}$ — nolning bo‘luvchilari (<a data-lesson="7.16"></a>): ko‘paytmasi nol bo‘lgan noldan farqli elementlar. Maydonda nolning bo‘luvchilari yo‘q: agar $\bar{a}\bar{b} = \bar{0}$ va $\bar{a}$ teskarilanuvchi bo‘lsa, $\bar{b} = \bar{a}^{-1}\bar{0} = \bar{0}$. Demak, $\bar{a}$ teskarilanmaydi va halqa — maydon emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">Agar $m = 1$ bo‘lsa, $m$ modul bo‘yicha chegirmalar sinflari halqasi nol halqadir.</summary>
+      <div class="sent-body">
+        <p>Chekka hol: $1$ tub ham, murakkab ham emas. $1$ modul bo‘yicha barcha sonlar taqqoslanadi, sinf bitta: $\mathbf{Z}/1\mathbf{Z} = \{\bar{0}\}$ va $\bar{1} = \bar{0}$. Nol halqa (<a data-lesson="7.16"></a>) — maydon emas, chunki maydonda $1 \neq 0$ talab qilinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.7-teoremaning isboti">Agar $m = 0$ bo‘lsa-chi, u holda $m$ modul bo‘yicha chegirmalar sinflari halqasi, $\mathfrak{Z}/(0)$, $\mathfrak{Z}$ halqaga izomorf va shuning uchun maydon emas. □</summary>
+      <div class="sent-body">
+        <p>Yana bir chekka hol: $0$ modul bo‘yicha faqat teng sonlar taqqoslanadi ($0 \mid a - b \iff a = b$), har bir sinf — bitta son, sinflar halqasi esa — $(0)$ nol ideal bo‘yicha faktor-halqa (<a data-lesson="7.53"></a>), ya’ni $\mathfrak{Z}$ ning «nusxasi». $\mathfrak{Z}$ da $2$ soni teskarilanmaydi ($2x = 1$ ning butun yechimlari yo‘q), shuning uchun bu maydon emas.</p>
+        <p>Manfiy modullar alohida qaralmaydi: $a \equiv b\,(\mathrm{mod}\,m) \iff a \equiv b\,(\mathrm{mod}\,{-m})$, shuning uchun $-m$ modul $m$ bergan halqaning o‘zini beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="Ta’rif (m modul bo‘yicha teskari son)">TA’RIF. Agar $ab \equiv 1\,(\mathrm{mod}\,m)$ bo‘lsa, $a$ soni $m$ modul bo‘yicha $b$ <em>soniga teskari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Gruppalar tilidan sonlar tiliga tarjima: $a$ soni $m$ modul bo‘yicha $b$ ga teskari $\iff$ $\mathscr{G}_m$ da $\bar{a} = \bar{b}^{-1}$. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$b$ soniga teskari»</strong> — $\frac{1}{b}$ rolini o‘ynaydi, lekin butunligicha qoladi.</li>
+          <li><strong>«$m$ modul bo‘yicha»</strong> — $ab = 1$ tenglik $ab \equiv 1$ taqqoslama bilan almashtirilgan.</li>
+          <li>Teskarisi mavjud $\iff$ $(b, m) = 1$: «$\Leftarrow$» — 3.5-teorema; «$\Rightarrow$» — agar $ab - km = 1$ bo‘lsa, $b$ va $m$ ning umumiy bo‘luvchisi $1$ ni bo‘ladi. Teskarisi taqqoslama aniqligida bir qiymatli: $a$ bilan birga $a \bmod m$ sinfning barcha sonlari teskari bo‘ladi.</li>
+        </ul>
+        <div class="env example" data-name="modul bo‘yicha teskarilar">
+          <p><b>(a) Sonlarda.</b> $10$ modul bo‘yicha $3$ soni $7$ ga teskari; $26$ modul bo‘yicha $21$ soni $5$ ga teskari ($105 = 4 \cdot 26 + 1$); $43$ modul bo‘yicha $-5$ va $38$ sonlari $17$ ga teskari ($17 \cdot 38 = 646 = 15 \cdot 43 + 1$).</p>
+          <p><b>(b) Hayotdan.</b> $10$ bo‘linmali siferblat strelkasi $7$ bo‘linmadan nechta «sakrash»dan keyin roppa-rosa $1$ bo‘linmaga surilishini bilish uchun $10$ modul bo‘yicha $7$ ga teskari sonni topish kerak: $3$ ta sakrash ($21 = 2 \cdot 10 + 1$).</p>
+          <p><b>(c) Dasturlashda.</b> <code>pow(17, -1, 43)</code> chaqiruvi <code>38</code> ni qaytaradi; modulli arifmetikada <code>a / b</code> bo‘lishni <code>a * pow(b, -1, m) % m</code> deb yozishadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$12$ modul bo‘yicha $4$ ning teskarisi yo‘q: istalgan $x$ uchun $4x \bmod 12 \in \{0, 4, 8\}$. $\frac{1}{4} = 0{,}25$ ham «modul bo‘yicha teskari» emas — bu butun son emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="Ta’rif (m modul bo‘yicha o‘zaro teskari sonlar)">$a$ va $b$ sonlarini <em>$m$ modul bo‘yicha o‘zaro teskari</em> deb ham ataymiz.</summary>
+      <div class="sent-body">
+        <p>Munosabat simmetrik: $ab \equiv 1$ va $ba \equiv 1$ — bitta taqqoslama, shuning uchun «$a$ soni $b$ ga teskari» va «$b$ soni $a$ ga teskari» teng kuchli va qisqacha «o‘zaro teskari» deyishadi.</p>
+        <div class="env example" data-name="o‘zaro teskari juftliklar">
+          <p><b>(a) Sonlarda.</b> $7$ modul bo‘yicha juftliklar — $(2, 4)$, $(3, 5)$; $6$ soni $1$ kabi o‘ziga o‘zi teskari ($36 \equiv 1$).</p>
+          <p><b>(b) Hayotdan.</b> Affin shifr bilan $5$ kalitda shifrlash va $21$ kalitda shifrni ochish ($26$ harfli alifbo) — o‘zaro teskari amallar, chunki $5$ va $21$ sonlari $26$ modul bo‘yicha o‘zaro teskari.</p>
+          <p><b>(c) Dasturlashda.</b> RSA da $e$ va $d$ ko‘rsatkichlar $\varphi(n)$ modul bo‘yicha o‘zaro teskari; shuning uchun kalitlarning rollarini almashtirish mumkin — raqamli imzo shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2$ va $5$ sonlari $11$ modul bo‘yicha o‘zaro teskari emas: $10 \not\equiv 1\,(\mathrm{mod}\,11)$ ($2$ va $6$ esa — o‘zaro teskari: $12 \equiv 1$). $12$ modul bo‘yicha $2$ soniga teskari son umuman yo‘q: $2x - 1$ toq va $12$ ga bo‘linmaydi; faqat modul bilan o‘zaro tub sonlargina o‘zaro teskari bo‘lishi mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.8-tasdiq">3.8-TASDIQ. <em>$a$ soni $m$ modul bilan o‘zaro tub va $P_{n-1}$ — $\frac{m}{a}$ sonining oxirgidan oldingi munosib kasrining surati bo‘lsin $\left(\frac{m}{a} = \frac{P_n}{Q_n}\right)$.</em></summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti: $\frac{m}{a}$ ni zanjir kasrga yoyamiz (<a data-lesson="7.55"></a>), munosib kasrlarning $P_k$ suratlarini sxema bo‘yicha yozib chiqamiz va <em>oxirgidan oldingisini</em> olamiz. Qavs ichidagi $\frac{m}{a} = \frac{P_n}{Q_n}$ yozuvi oxirgi munosib kasr $\frac{m}{a}$ sonining o‘zi, uning raqami esa $n$ ekanini aytadi. $(a, m) = 1$ bo‘lgani uchun $\frac{m}{a}$ kasr qisqarmas va $P_n = m$, $Q_n = a$ (11.3.4-natija: munosib kasrlar qisqarmas; $m, a &gt; 0$).</p>
+        <p>Tasdiqning o‘zi — kitobning keyingi jumlasida.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda yopuvchi qavsdan keyin satr chizig‘ida nuqta bosilgan; uning ustida mayda bo‘yoq dog‘i ko‘rinadi (nuqtadan taxminan ikki marta kichik, chapga surilgan va shu shriftdagi ikki nuqtaning yuqorigi nuqtasidan ko‘ra nuqtaga ikki marta yaqin turibdi). Shuning uchun iqtibosda — ikki nuqta emas, nuqta; bu keyingi «U holda» ning bosh harf bilan boshlanishiga ham mos.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.8-tasdiq"><em>U holda</em> $a(-1)^{n-1}P_{n-1} \equiv 1\,(\mathrm{mod}\,m)$, ya’ni <em>$(-1)^{n-1}P_{n-1}$ soni $m$ modul bo‘yicha $a$ elementga teskaridir.</em></summary>
+      <div class="sent-body">
+        <p>Teskarisini topishning tayyor retsepti: $a^{-1} \equiv (-1)^{n-1}P_{n-1}\,(\mathrm{mod}\,m)$. Bu — zanjir kasr shaklidagi kengaytirilgan Yevklid algoritmi: qadamlar soni birma-bir ko‘rib chiqishdagi kabi $m$ ta emas, $m$ ning raqamlari soni tartibida.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$(-1)^{n-1}$ ishora munosib kasrlar birdan boshlab raqamlangandagina to‘g‘ri — quyidagi misol jadvalidagi kabi ($k = 1, \ldots, 4$, $P_3 = 38$ — oxirgidan oldingi surat, $n = 4$). O‘n birinchi bob raqamlashida (<a data-lesson="7.55"></a>: $A_0 = a_0$, $P_0 = a_0$, …, $P_n = m$) $a(-1)^{n}P_{n-1} \equiv 1\,(\mathrm{mod}\,m)$ to‘g‘ri bo‘ladi. Kitob misolida tekshirish: $\frac{273}{79} = |3;\ 2, 5, 7|$, 11-bob raqamlashida $n = 3$, $P_2 = 38$; kitob formulasi $1$ emas, $79 \cdot (-1)^2 \cdot 38 = 3002 = 11 \cdot 273 - 1 \equiv -1$ ni bergan bo‘lardi. Raqamlashga bog‘liq bo‘lmagan ifoda: agar $\frac{m}{a}$ ning zanjir kasrida jami $s$ ta element bo‘lsa, $a^{-1} \equiv (-1)^{s-1} \cdot (\text{oxirgidan oldingi surat})$. Bu barcha $2 \leqslant m &lt; 200$, $1 \leqslant a &lt; m$, $(a, m) = 1$ uchun birma-bir tekshirib chiqilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\equiv$ belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda — bir marta. $(-1)$ dagi minus, Kulikovda hamma joyda bo‘lgani kabi, uzun tire bilan terilgan.</p>
+        </div>
+        <div class="env example" data-name="zanjir kasr orqali teskarisi">
+          <p><b>(a) Sonlarda.</b> $m = 43$, $a = 17$: $\frac{43}{17} = |2;\ 1, 1, 8|$, suratlar — $2, 3, 5, 43$; elementlar soni $s = 4$, oxirgidan oldingi surat $5$, teskarisi $(-1)^3 \cdot 5 = -5 \equiv 38$. Tekshirish: $17 \cdot 38 = 646 = 15 \cdot 43 + 1$.</p>
+          <p><b>(b) Hayotdan.</b> «$43$ minutlik siklda roppa-rosa $1$ minutga surilish uchun $17$ minutdan necha marta qo‘yish kerak» degan masala — bu $43$ modul bo‘yicha $17^{-1}$ ni izlash: $38$ marta.</p>
+          <p><b>(c) Dasturlashda.</b> Xuddi shu hisobni <code>pow(a, -1, m)</code> bajaradi (kengaytirilgan Yevklid algoritmi): munosib kasrlarning surat va maxrajlari — Bezu koeffitsiyentlari, $Q_{n-1}m - aP_{n-1} = \pm 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.8-tasdiqning isboti"><span class="sp">Isbot.</span> $\frac{P_{n-1}}{Q_{n-1}}$ va $\frac{P_n}{Q_n}$ — $m/a$ sonining oxirgi ikki munosib kasri bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: oxirgi munosib kasr $\frac{P_n}{Q_n}$ va oxirgidan oldingisi $\frac{P_{n-1}}{Q_{n-1}}$. $\frac{273}{79}$ uchun bular — $\frac{273}{79}$ va $\frac{38}{11}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.8-tasdiqning isboti">U holda $m = P_n$, $a = Q_n$ va 11.3.5-natijaga ko‘ra $$\frac{P_n}{Q_n} - \frac{P_{n-1}}{Q_{n-1}} = \frac{(-1)^n}{Q_{n-1}Q_n}.$$</summary>
+      <div class="sent-body">
+        <p>$m = P_n$, $a = Q_n$: oxirgi munosib kasr $\frac{m}{a}$ ga teng (11.3.2-teorema), ikkala kasr ham qisqarmas (11.3.4-natija va $(a, m) = 1$), musbat kasrning musbat maxrajli qisqarmas yozuvi esa yagona.</p>
+        <p>Qo‘shni munosib kasrlar ayirmasining formulasi 11.3.5-natijadan bosilgan ko‘rinishida olingan. 7.55-darsda 11-bob raqamlashida u yerda ko‘rsatkichda bosma xato borligi qayd etilgan: to‘g‘risi $\frac{(-1)^{n-1}}{Q_{n-1}Q_n}$. Misolda tekshirish: $\frac{273}{79} - \frac{38}{11} = \frac{3003 - 3002}{869} = +\frac{1}{869}$, 11-bob raqamlashida esa bu yerda $n = 3$ va $(-1)^3 = -1$. Birdan boshlab raqamlashda ($n = 4$) bosilgan formula to‘g‘ri — 3.8-tasdiqdagi ishora ham shundan (<a href="#s51">№&nbsp;51</a> tahliliga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="3.8-tasdiqning isboti">Demak, $$\frac{m}{a} - \frac{P_{n-1}}{Q_{n-1}} = \frac{(-1)^n}{Q_{n-1}Q_n},\ Q_{n-1}m - aP_{n-1} = (-1)^n\ \text{va}$$ $$a(-1)^{n-1}P_{n-1} \equiv 1\,(\mathrm{mod}\,m).$$ □</summary>
+      <div class="sent-body">
+        <p>Bitta satrda uch qadam:</p>
+        <ol>
+          <li>chap tomonga $P_n = m$, $Q_n = a$ ni qo‘yish;</li>
+          <li>$Q_{n-1}Q_n = Q_{n-1}a$ ga ko‘paytirish: $Q_{n-1}m - aP_{n-1} = (-1)^n$;</li>
+          <li>$m$ modul bo‘yicha taqqoslamaga o‘tish: $Q_{n-1}m \equiv 0$ qo‘shiluvchi, shuning uchun $-aP_{n-1} \equiv (-1)^n$; ikkala tomonni $(-1)^n$ ga ko‘paytiramiz: $(-1)^n(-1)^n = 1$ va $-(-1)^n = (-1)^{n+1} = (-1)^{n-1}$ bo‘lgani uchun $a(-1)^{n-1}P_{n-1} \equiv 1\,(\mathrm{mod}\,m)$ ni olamiz (taqqoslamaning ikkala tomonini bitta songa ko‘paytirish 1.5-xossaga ko‘ra mumkin).</li>
+        </ol>
+        <p>$n = 4$ da (misol raqamlashi) $\frac{273}{79}$ uchun sonlar: $Q_3 = 11$, $P_3 = 38$, $11 \cdot 273 - 79 \cdot 38 = 3003 - 3002 = 1 = (-1)^4$ — to‘g‘ri, va $79 \cdot (-38) \equiv 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="Misol"><span class="sp">Misol.</span> $m = 273$ modul bo‘yicha 79 soniga teskari sonni topamiz.</summary>
+      <div class="sent-body">
+        <p>3.8-tasdiqni qo‘llashga misol. Avval shart: $(79, 273) = 1$ ($273 = 3 \cdot 7 \cdot 13$, $79$ esa — ularning hech biriga teng bo‘lmagan tub son), shuning uchun teskarisi mavjud.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="405" data-role="Misol">$\frac{273}{79}$ sonini zanjir kasrga yoyamiz, u holda $$\frac{273}{79} = |3;\ 2, 5, 7|.$$</summary>
+      <div class="sent-body">
+        <p>Yevklid algoritmi: $273 = 79 \cdot 3 + 36$, $79 = 36 \cdot 2 + 7$, $36 = 7 \cdot 5 + 1$, $7 = 1 \cdot 7$. To‘liqsiz bo‘linmalar $3, 2, 5, 7$ — zanjir kasrning elementlari (<a data-lesson="7.55"></a>). Tekshirish: $|3;\ 2, 5, 7| = 3 + \cfrac{1}{2 + \cfrac{1}{5 + \frac{1}{7}}} = 3 + \frac{36}{79} = \frac{273}{79}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Misol">$\frac{273}{79}$ sonining munosib kasrlari suratlarini quyidagi sxema bo‘yicha hisoblaymiz: $$\begin{array}{|c|c|c|c|c|c|} \hline k &amp; &amp; 1 &amp; 2 &amp; 3 &amp; 4 \\ \hline q_k &amp; &amp; 3 &amp; 2 &amp; 5 &amp; 7 \\ \hline p_k &amp; 1 &amp; 3 &amp; 7 &amp; 38 &amp; 273 \\ \hline \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Suratlar uchun Kulikov sxemasi: $p_k$ satrining boshida $1$ turadi (bu — 11-bobdagi $P_{-1}$), so‘ng $p_k = q_k p_{k-1} + p_{k-2}$, bunda birdan oldin $0$ nazarda tutiladi: $p_1 = 3 \cdot 1 + 0 = 3$, $p_2 = 2 \cdot 3 + 1 = 7$, $p_3 = 5 \cdot 7 + 3 = 38$, $p_4 = 7 \cdot 38 + 7 = 273$. Oxirgi surat $m = 273$ ga teng — hisoblashlarning tekshiruvi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jadvalda to‘liqsiz bo‘linmalar $q_k$ bilan, suratlar — kichik $p_k$ harfi bilan belgilangan, raqamlash esa $1$ dan boshlanadi (o‘n birinchi bobda — $a_k$, $P_k$ va noldan). Darhol quyidagi matnda yana bosh harf: $P_3 = 38$. Jadval kitobdagidek barcha ichki chiziqlari bilan ramkaga olingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Misol">$P_3 = 38$ — 273/79 sonining oxirgidan oldingi munosib kasrining surati.</summary>
+      <div class="sent-body">
+        <p>Oxirgi munosib kasr — $\frac{273}{79}$ ($k = 4$), oxirgidan oldingisi — $\frac{38}{11}$ ($k = 3$; maxrajlar o‘sha sxema bo‘yicha: $1, 2, 11, 79$). Demak, 3.8-tasdiq formulasida $n = 4$, $P_{n-1} = P_3 = 38$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Misol">Demak, $(-1)^3 P_3 = -38$ soni 79 soniga teskaridir, ya’ni $79\,(-38) \equiv 1\,(\mathrm{mod}\,273)$.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: $79 \cdot (-38) = -3002 = -11 \cdot 273 + 1$, chunki $11 \cdot 273 = 3003$. Eng kichik musbat teskarisi: $-38 + 273 = 235$; <code>pow(79, -1, 273)</code> chaqiruvi <code>235</code> ni qaytaradi va $79 \cdot 235 = 18\,565 = 68 \cdot 273 + 1$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="euler-function">
+  <h2>Eyler funksiyasi</h2>
+  <div class="reader">
+    <p class="reader-h">Eyler funksiyasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Ta’rif (Eyler funksiyasi)">$n$ dan katta bo‘lmagan va $n$ bilan o‘zaro tub musbat butun sonlar soni $\varphi(n)$ bilan belgilanadi; barcha butun musbat sonlar to‘plamida aniqlangan $\varphi$ sonli funksiya <em>Eyler funksiyasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>$\varphi(n)$ belgilashi paragraf boshida uchragan edi (<a href="#s2">№&nbsp;2</a>); endi $n \mapsto \varphi(n)$ funksiyaning nomi paydo bo‘ladi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Sonli funksiya»</strong> — musbat butun sonlar to‘plamidan butun sonlarga boradigan funksiya (<a data-lesson="7.9"></a>; 11-bobda $\tau(n)$ va $\sigma(n)$ ham shunday tuzilgan, <a data-lesson="7.53"></a>).</li>
+          <li><strong>«Barcha butun musbat sonlar to‘plamida aniqlangan»</strong> — $\varphi(0)$ va $\varphi(-5)$ aniqlanmagan.</li>
+          <li><strong>Qiymatlari.</strong> $1 \leqslant \varphi(n) \leqslant n$; $\varphi(n) = n - 1$ faqat tub $n$ lar uchun; $n \geqslant 3$ da $\varphi(n)$ qiymat juft ($k$ va $n - k$ sonlari $n$ bilan bir vaqtda o‘zaro tub va $n &gt; 2$ da turlicha).</li>
+          <li>Uni Leonard Eyler 1763-yilda nashr etilgan ishida, Ferma teoremasining umumlashmasini isbotlayotib kiritgan; $\varphi$ belgilashi — Gaussniki (1801). Inglizchasi — totient function.</li>
+        </ul>
+        <div class="env example" data-name="Eyler funksiyasi">
+          <p><b>(a) Sonlarda.</b> $n = 1, \ldots, 12$: $\varphi = 1, 1, 2, 2, 4, 2, 6, 4, 6, 4, 10, 4$. $\varphi(100) = 40$, $\varphi(1000) = 400$, $\varphi(1001) = 720$.</p>
+          <p><b>(b) Hayotdan.</b> $0$ va $1$ orasida maxraji $12$ bo‘lgan nechta qisqarmas kasr bor? $\frac{1}{12}, \frac{5}{12}, \frac{7}{12}, \frac{11}{12}$ — roppa-rosa $\varphi(12) = 4$ ta (bu 2-mashqning g‘oyasi).</p>
+          <p><b>(c) Dasturlashda.</b> Barcha $\varphi(1), \ldots, \varphi(N)$ uchun g‘alvir: <code>phi = list(range(N + 1))</code>; har bir tub <code>p</code> va <code>p</code> soniga karrali har bir <code>k</code> uchun: <code>phi[k] -= phi[k] // p</code> — bu ko‘paytuvchima-ko‘paytuvchi qo‘llangan 3.10-teorema formulasi.</p>
+        </div>
+        <div class="env warn" data-label="Keng tarqalgan noto‘g‘ri ta’rifga kontrmisol">
+          <p>«$\varphi(n)$ — $n$ dan kichik tub sonlar soni» — noto‘g‘ri: bu $\pi(n)$ (<a data-lesson="7.57"></a>). $n = 12$ da: $\pi(12) = 5$ ($2, 3, 5, 7, 11$), holbuki $\varphi(12) = 4$; $\varphi$ hisobiga murakkab sonlar ham kiradi, masalan, $n = 36$ da $25$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406">$\varphi(n)$ ning $n$ dan kichik va $n$ bilan o‘zaro tub nomanfiy butun sonlar soniga teng ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Oraliqni surish: $\{1, \ldots, n\}$ o‘rniga $\{0, \ldots, n - 1\}$ olinadi. Nega bu sanoqni o‘zgartirmaydi: $n$ ni olib tashlab, $0$ ni qo‘shamiz, $(n, n) = n$ va $(0, n) = n$ esa — ular $n$ bilan bir vaqtda, ya’ni faqat $n = 1$ da o‘zaro tub. $n \geqslant 2$ uchun ikkalasi ham hisobga olinmaydi; $n = 1$ uchun ikkala holda ham bitta son ($1$ yoki $0$) hisobga olinadi va javob o‘sha: $1$.</p>
+        <p>Nima uchun: $\{0, \ldots, n - 1\}$ — eng kichik nomanfiy chegirmalar, ular bilan qoldiqli bo‘lishni bajarish qulay; 3.9-teorema isbotida shunday qilingan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Misol"><span class="sp">Misol:</span> $\varphi(1) = 1$, $\varphi(2) = 1$, $\varphi(6) = 2$, $\varphi(5) = 4$, $\varphi(12) = 4$.</summary>
+      <div class="sent-body">
+        <p>Ta’rif bo‘yicha tekshirish:</p>
+        <ul>
+          <li>$\varphi(1) = 1$: $\{1\}$ dan $1$ soni, $(1, 1) = 1$;</li>
+          <li>$\varphi(2) = 1$: $\{1, 2\}$ dan faqat $1$;</li>
+          <li>$\varphi(6) = 2$: $1, \ldots, 6$ dan — $1, 5$;</li>
+          <li>$\varphi(5) = 4$: $5$ tub, $1, 2, 3, 4$ yaraydi;</li>
+          <li>$\varphi(12) = 4$: $1, 5, 7, 11$.</li>
+        </ul>
+        <p>Shu yerdayoq $\varphi(6) = \varphi(2)\varphi(3) = 1 \cdot 2$ ekani, lekin $\varphi(12) = 4 \neq \varphi(2)\varphi(6) = 2$ ekani ko‘rinib turibdi — bu ko‘paytuvchilarning o‘zaro tubligi kerak bo‘ladigan 3.9-teoremaga tayyorgarlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="Ta’rif (multiplikativ funksiya)">Agar istalgan musbat o‘zaro tub $a$ va $b$ butun sonlar uchun $f(ab) = f(a)f(b)$ tenglik bajarilsa, $f$ sonli funksiya <em>multiplikativ</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Istalgan … o‘zaro tub»</strong> — tenglik faqat $(a, b) = 1$ bo‘lganda talab qilinadi; qolgan juftliklar uchun u buzilishi mumkin.</li>
+          <li><strong>$f(ab) = f(a)f(b)$</strong> — ko‘paytmadagi qiymat qiymatlar ko‘paytmasiga teng. Bundan, agar $f$ aynan nolga teng bo‘lmasa, $f(1) = 1$ ($a = 1$ ni oling: $f(b) \neq 0$ da $f(b) = f(1)f(b)$).</li>
+          <li><strong>Natija:</strong> multiplikativ funksiya tub sonlarning darajalaridagi qiymatlari bilan to‘la aniqlanadi: $f(p_1^{\alpha_1} \ldots p_s^{\alpha_s}) = f(p_1^{\alpha_1}) \ldots f(p_s^{\alpha_s})$. 3.10-teoremaning isboti shunga qurilgan.</li>
+        </ul>
+        <div class="env example" data-name="multiplikativ funksiyalar">
+          <p><b>(a) Sonlarda.</b> Bo‘luvchilar soni $\tau$: $\tau(36) = 9 = \tau(4)\tau(9) = 3 \cdot 3$. Bo‘luvchilar yig‘indisi $\sigma$: $\sigma(36) = 91 = \sigma(4)\sigma(9) = 7 \cdot 13$ (<a data-lesson="7.53"></a>).</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta bir xil kvadrat plitkani $d \times \frac{n}{d}$ to‘g‘ri to‘rtburchak qilib terish usullari soni (burilishni hisobga olganda) $\tau(n)$ ga teng; $n = 36 = 4 \cdot 9$ uchun usullar «ko‘paytiriladi»: $36$ ning har bir bo‘luvchisi — $4$ ning bo‘luvchisi bilan $9$ ning bo‘luvchisi ko‘paytmasi.</p>
+          <p><b>(c) Dasturlashda.</b> Qoldiqlar haqidagi xitoy teoremasi $(a, b) = 1$ bo‘lgandagi $ab$ modul bo‘yicha hisoblashlarni $a$ va $b$ modullar bo‘yicha hisoblashlarga ajratadi; shuning uchun modul bo‘yicha ko‘pgina «sanoq» funksiyalari ($x^2 \equiv 1$ ning yechimlari soni, teskarilanuvchi elementlar soni) multiplikativ va $n$ ning yoyilmasi bo‘yicha hisoblanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$f(n) = n + 1$ multiplikativ emas: $f(6) = 7 \neq f(2)f(3) = 12$. $\varphi$ funksiya multiplikativ, lekin <em>to‘la</em> multiplikativ emas: $\varphi(4) = 2 \neq \varphi(2)\varphi(2) = 1$ — $(a, b) \neq 1$ bo‘lganda tenglik bajarilishi shart emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teorema">3.9-TEOREMA. <em>$\varphi$ Eyler funksiyasi multiplikativdir.</em></summary>
+      <div class="sent-body">
+        <p>Ya’ni $(a, b) = 1$, $a, b \geqslant 1$ bo‘lganda $\varphi(ab) = \varphi(a)\varphi(b)$.</p>
+        <div class="env example" data-name="$\varphi$ ning multiplikativligi">
+          <p><b>(a) Sonlarda.</b> $\varphi(36) = \varphi(4)\varphi(9) = 2 \cdot 6 = 12$; $\varphi(1001) = \varphi(7)\varphi(11)\varphi(13) = 6 \cdot 10 \cdot 12 = 720$; $\varphi(15) = \varphi(3)\varphi(5) = 2 \cdot 4 = 8$ ($1, 2, 4, 7, 8, 11, 13, 14$).</p>
+          <p><b>(b) Hayotdan.</b> Ikkita metronom — $4$ va $9$ taktli. Ularning ko‘rsatishlari juftligi $36$ taktli siklning taktini bir qiymatli beradi (qoldiqlar haqidagi xitoy teoremasi) va takt $36$ bilan shunda va faqat shunda o‘zaro tubki, qachonki birinchisining ko‘rsatishi $4$ bilan, ikkinchisiniki esa $9$ bilan o‘zaro tub bo‘lsa; shuning uchun $\varphi(36) = \varphi(4) \cdot \varphi(9)$.</p>
+          <p><b>(c) Dasturlashda.</b> RSA da $\varphi(pq) = (p - 1)(q - 1)$ — 3.9-teoremaning ikkita turli tub son uchun xususiy holi. $\varphi(n)$ va $n$ ni bilgan holda $p$ va $q$ ni topish mumkin ($x^2 - (n - \varphi(n) + 1)x + n = 0$ ning ildizlari), shuning uchun $\varphi(n)$ sir saqlanadi.</p>
+        </div>
+        <div class="env warn" data-label="O‘zaro tublik sharti kerak">
+          <p>$\varphi(2 \cdot 6) = \varphi(12) = 4$, holbuki $\varphi(2)\varphi(6) = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti"><span class="sp">Isbot.</span> $a$ va $b$ — o‘zaro tub musbat butun sonlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Multiplikativlik ta’rifidagi ixtiyoriy juftlikni tayinlaymiz: $a, b \geqslant 1$, $(a, b) = 1$. Isbot davomidagi misol: $a = 4$, $b = 9$, $ab = 36$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">$ab$ dan kichik barcha nomanfiy butun sonlarning $M$ to‘plamini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>$M = \{0, 1, \ldots, ab - 1\}$. <a href="#s61">№&nbsp;61</a> ga ko‘ra $M$ ning $ab$ bilan o‘zaro tub elementlari soni $\varphi(ab)$ ga teng — aynan shuni sanaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">Qoldiqli bo‘lish haqidagi teoremaga ko‘ra $M$ dagi har bir son $bq + r$ ko‘rinishda yagona usulda ifodalanishi mumkin, bu yerda $r \in \{0, 1, \ldots, b - 1\}$, $q \in \{0, 1, \ldots, a - 1\}$.</summary>
+      <div class="sent-body">
+        <p>$x \in M$ ni $b$ ga bo‘lish: $x = bq + r$, $0 \leqslant r &lt; b$ (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>). $q$ ga cheklov: $0 \leqslant x &lt; ab$ dan $0 \leqslant q &lt; a$ kelib chiqadi. Aksincha, ko‘rsatilgan to‘plamlardan olingan har bir $(q, r)$ juftlik $M$ dagi $bq + r$ sonni beradi ($0 \leqslant bq + r \leqslant b(a - 1) + b - 1 = ab - 1$). Demak, $M$ — $a$ ta satrli ($q$ bo‘yicha) va $b$ ta ustunli ($r$ bo‘yicha) «jadval».</p>
+        <p>Misol: $36 = 4 \cdot 9$, $x = 23 = 9 \cdot 2 + 5$, $q = 2$, $r = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">$bq + r$ soni $a$ bilan shunda va faqat shunda o‘zaro tubki, qachonki $(b, r) = 1$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>$b$ bilan o‘zaro tublikni tekshirish ustunga keltiriladi: 11.3.1-tasdiqqa ko‘ra $(bq + r, b) = (r, b)$ (3.1-tasdiqdagi usulning o‘zi). Demak, jadvalning butun $r$ ustuni $b$ bilan yo butunlay o‘zaro tub, yo butunlay o‘zaro tub emas.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a$ bilan o‘zaro tub» deb bosilgan; «$b$ bilan o‘zaro tub» bo‘lishi kerak. Bosilganiga kontrmisol: $a = 4$, $b = 9$, $q = 1$, $r = 1$: $(b, r) = 1$, lekin $bq + r = 10$ soni $a = 4$ bilan o‘zaro tub emas. Keyingi mulohaza («Bunday $r$ lar $\varphi(b)$ ta») aynan tuzatilgan variantga tayanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">Bunday $r$ lar $\varphi(b)$ ta mavjud.</summary>
+      <div class="sent-body">
+        <p>$r$ $0, \ldots, b - 1$ qiymatlarni qabul qiladi va ular orasida $b$ bilan o‘zaro tublari $\varphi(b)$ ta — <a href="#s61">№&nbsp;61</a> ga ko‘ra. $b = 9$ misolida: $r \in \{1, 2, 4, 5, 7, 8\}$, «yaxshi» ustunlar $\varphi(9) = 6$ ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">$r_1$ — shu sonlardan biri bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bitta yaxshi ustunni tayinlaymiz, masalan, $b = 9$ da $r_1 = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">U holda 2.2-tasdiqqa ko‘ra $r_1$, $b + r_1$, $2b + r_1$, $\ldots$, $b(a - 1) + r_1$ sonlari $a$ modul bo‘yicha chegirmalarning to‘la sistemasini tashkil etadi.</summary>
+      <div class="sent-body">
+        <p>2.2-tasdiq (<a data-lesson="7.59"></a>): agar $(b, a) = 1$ bo‘lib, $q$ $a$ modul bo‘yicha chegirmalarning to‘la sistemasidagi barcha qiymatlarni qabul qilsa, $bq + r_1$ ham to‘la sistemadagi barcha qiymatlarni qabul qiladi. Bu yerda $q = 0, 1, \ldots, a - 1$ — $a$ modul bo‘yicha to‘la sistema, $(b, a) = 1$ esa teorema shartiga ko‘ra. Bu $a$ va $b$ ning o‘zaro tubligi kerak bo‘lgan yagona joy.</p>
+        <p>Misol: $r_1 = 5$ ustun: $5, 14, 23, 32$; $4$ modul bo‘yicha bular $1, 2, 3, 0$ — barcha qoldiqlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">Shuning uchun bu sonlar orasida $a$ bilan o‘zaro tub sonlar aniq $\varphi(a)$ ta.</summary>
+      <div class="sent-body">
+        <p>$a$ modul bo‘yicha chegirmalarning to‘la sistemasida har bir sinfdan bittadan son bor, $a$ bilan o‘zaro tub sinflar esa $\varphi(a)$ ta (3.2-tasdiq, 3.1-tasdiq bilan birga). Misolda: $5, 14, 23, 32$ dan $4$ bilan o‘zaro tublari $5$ va $23$ — ikkita, $\varphi(4) = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">Shunday qilib, $b$ bilan o‘zaro tub har bir $r_1$ songa $bq + r_1$ ko‘rinishidagi, $a$ bilan va, demak, $ab$ bilan o‘zaro tub sonlardan aniq $\varphi(a)$ tasi mos keladi.</summary>
+      <div class="sent-body">
+        <p>Yaxshi $r_1$ ustunda barcha sonlar $b$ bilan o‘zaro tub (tuzatilgan ko‘rinishdagi <a href="#s68">№&nbsp;68</a>) va ulardan roppa-rosa $\varphi(a)$ tasi $a$ bilan o‘zaro tub. Son $ab$ bilan o‘zaro tub $\iff$ u $a$ bilan ham, $b$ bilan ham o‘zaro tub ($ab$ ning tub bo‘luvchisi $a$ ni yoki $b$ ni bo‘ladi). Yomon ustunlarda ($(r, b) &gt; 1$ bo‘lganlarida) $ab$ bilan o‘zaro tub sonlar umuman yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="406" data-role="3.9-teoremaning isboti">Shuning uchun $M$ dagi $ab$ bilan o‘zaro tub sonlar soni $\varphi(a)\varphi(b)$ ga teng, ya’ni $\varphi(ab) = \varphi(a)\varphi(b)$.</summary>
+      <div class="sent-body">
+        <p>Sanoq: yaxshi ustunlar $\varphi(b)$ ta, har birida $\varphi(a)$ ta mos son, jami $\varphi(a)\varphi(b)$ ta. Boshqa tomondan, <a href="#s61">№&nbsp;61</a> ga ko‘ra bu son $\varphi(ab)$ ga teng. $36$ uchun: $6 \cdot 2 = 12$ ta son ($1$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $25$, $29$, $31$, $35$).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Isbot oxirida □ belgisi yo‘q — kitob darhol keyingi betdagi 3.10-teoremaga o‘tadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teorema">3.10-TEOREMA. <em>Agar</em> $n = \prod\limits_{p \mid n} p^{\alpha_p}$ <em>$n$ natural sonining kanonik yoyilmasi bo‘lsa, u holda</em> $$\text{(1)}\quad \varphi(n) = n\prod_{p \mid n}\left(1 - \frac{1}{p}\right).$$</summary>
+      <div class="sent-body">
+        <p>$\varphi$ ning yoyilma orqali formulasi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$\prod\limits_{p \mid n}$</strong> — $n$ ning barcha turli tub bo‘luvchilari bo‘yicha; $\alpha_p \geqslant 1$ — $p$ ning $n$ dagi ko‘rsatkichi (kanonik yoyilma, <a data-lesson="7.53"></a>).</li>
+          <li><strong>$1 - \frac{1}{p}$</strong> — $p$ ga bo‘linmaydigan sonlar ulushi. (1) formula shuni aytadi: turli $p$ lar uchun «$p$ ga bo‘linmaydi» ulushlari bog‘liqsiz hodisalarning ehtimolliklari kabi ko‘paytiriladi.</li>
+          <li>$\alpha_p$ ko‘rsatkichlar javobga kirmaydi: $\varphi(n)/n$ faqat tub bo‘luvchilar to‘plamiga bog‘liq.</li>
+          <li>$n = 1$ uchun ko‘paytma bo‘sh ($1$ ga teng) va $\varphi(1) = 1$.</li>
+        </ul>
+        <div class="env example" data-name="$\varphi$ uchun formula">
+          <p><b>(a) Sonlarda.</b> $\varphi(72) = 72 \cdot \frac{1}{2} \cdot \frac{2}{3} = 24$; $\varphi(1000) = 1000 \cdot \frac{1}{2} \cdot \frac{4}{5} = 400$; $\varphi(97) = 96$.</p>
+          <p><b>(b) Hayotdan.</b> $1$ dan $1000$ gacha raqamlar orasida $1, 3, 7$ yoki $9$ bilan tugaydiganlarining (ya’ni $10$ bilan, demak, $1000$ bilan ham o‘zaro tublarining) ulushi — $\frac{400}{1000} = 40\,\%$: bu $\frac{1}{2} \cdot \frac{4}{5}$.</p>
+          <p><b>(c) Dasturlashda.</b> Standart <code>phi(n)</code> funksiyasi: <code>r = n</code>, $\sqrt{n}$ gacha tub <code>p</code> bo‘luvchilarni birma-bir ko‘rib chiqish va har biri uchun <code>r -= r // p</code> (ya’ni butun sonlarda $r \cdot (1 - 1/p)$); bo‘lishlardan keyin qolgan <code>n &gt; 1</code> — yana bitta tub bo‘luvchi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teoremaning isboti"><span class="sp">Isbot.</span> $\varphi$ funksiya multiplikativ bo‘lgani uchun $\varphi(n)$ ni hisoblashda bu funksiyani $p$ tub sonining darajasi uchun hisoblay olish yetarli.</summary>
+      <div class="sent-body">
+        <p>Reja: turli tub sonlarning darajalari juft-jufti bilan o‘zaro tub, shuning uchun 3.9-teoremaga ko‘ra (va ko‘paytuvchilar soni bo‘yicha induksiya bilan) $\varphi(n)$ — $\varphi(p^{\alpha_p})$ larning ko‘paytmasi. $\varphi(p^\alpha)$ ni topish qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teoremaning isboti">$p^\alpha$ dan kichik va $p^\alpha$ bilan o‘zaro tub bo‘lmagan butun nomanfiy sonlar soni $p^{\alpha-1}$ ga teng, chunki faqat $kp$, $0 \leqslant k &lt; p^{\alpha-1}$, sonlari $p^\alpha$ bilan o‘zaro tub emas.</summary>
+      <div class="sent-body">
+        <p>$p^\alpha$ ning yagona tub bo‘luvchisi — $p$, shuning uchun $x$ soni $p^\alpha$ bilan o‘zaro tub emas $\iff$ $p \mid x$. $0, \ldots, p^\alpha - 1$ orasida $p$ ga karralilari: $0, p, 2p, \ldots, (p^{\alpha-1} - 1)p$ — ular $p^{\alpha-1}$ ta. Misol: $p^\alpha = 9$: $0, 3, 6$ — uchta son, $3^1 = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teoremaning isboti">Shuning uchun $p^\alpha$ dan kichik va $p^\alpha$ bilan o‘zaro tub sonlar soni $p^\alpha - p^{\alpha-1}$ ga teng, ya’ni $$\text{(2)}\quad \varphi(p^\alpha) = p^\alpha\left(1 - \frac{1}{p}\right).$$</summary>
+      <div class="sent-body">
+        <p>$p^\alpha$ dan kichik $p^\alpha$ ta nomanfiy sondan $p^{\alpha-1}$ ta «yomon»ini ayiramiz va <a href="#s61">№&nbsp;61</a> dan foydalanamiz. $p^\alpha$ ni qavsdan chiqarsak: $p^\alpha - p^{\alpha-1} = p^\alpha(1 - \frac{1}{p})$. Misollar: $\varphi(9) = 9 - 3 = 6$, $\varphi(8) = 8 - 4 = 4$, $\varphi(p) = p - 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Ya’ni» dan oldingi $p^{\alpha-1}$ da ko‘rsatkichdagi bir raqami ortiqcha chiziqcha bilan bosilgan va «ł» ga o‘xshaydi; iqtibosda — $p^{\alpha-1}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teoremaning isboti">$n = \prod\limits_{p \mid n} p^{\alpha_p}$ va $\varphi$ funksiya multiplikativ bo‘lgani uchun $$\text{(3)}\quad \varphi(n) = \prod_{p \mid n}\varphi(p^{\alpha_p}).$$</summary>
+      <div class="sent-body">
+        <p>Multiplikativlik ko‘p marta qo‘llanadi: $n = p_1^{\alpha_1} \cdot (p_2^{\alpha_2} \ldots p_s^{\alpha_s})$, ko‘paytuvchilar o‘zaro tub, $\varphi(n) = \varphi(p_1^{\alpha_1})\varphi(p_2^{\alpha_2} \ldots p_s^{\alpha_s})$ — va induksiya bo‘yicha shu tarzda davom etadi. Misol: $\varphi(360) = \varphi(8)\varphi(9)\varphi(5) = 4 \cdot 6 \cdot 4 = 96$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.10-teoremaning isboti">(2) va (3) dan $$\varphi(n) = \prod_{p \mid n} p^{\alpha_p}\left(1 - \frac{1}{p}\right) = \prod_{p \mid n} p^{\alpha_p} \prod_{p \mid n}\left(1 - \frac{1}{p}\right) = n\prod_{p \mid n}\left(1 - \frac{1}{p}\right),$$ ekani kelib chiqadi, demak, (1) formula to‘g‘ri. □</summary>
+      <div class="sent-body">
+        <p>$\alpha = \alpha_p$ bilan (2) ni (3) ga qo‘yish, so‘ng ko‘paytuvchilarning o‘rnini almashtirish (ko‘paytmalar ko‘paytmasi — ko‘paytirishning kommutativligi) va $\prod p^{\alpha_p} = n$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$=$ belgisi kitobda formula ko‘chirilganda takrorlangan; iqtibosda formula bitta satrda. $\alpha_p$ ko‘rsatkich $\alpha$ dan sal pastroqdagi $p$ indeks bilan terilgan — bu $p^{\alpha_p}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="Misol"><span class="sp">Misol:</span> $\varphi(30) = 30\left(1 - \frac{1}{2}\right)\left(1 - \frac{1}{3}\right)\left(1 - \frac{1}{5}\right) = 30 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 8.$</summary>
+      <div class="sent-body">
+        <p>$30 = 2 \cdot 3 \cdot 5$. Birma-bir tekshirish: $30$ bilan o‘zaro tub sonlar $1, 7, 11, 13, 17, 19, 23, 29$ — sakkizta. 3.9-teoremaga ko‘ra: $\varphi(2)\varphi(3)\varphi(5) = 1 \cdot 2 \cdot 4 = 8$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$=$ belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407" data-role="3.11-teorema">3.11-TEOREMA. <em>$n$ sonining barcha natural $d$ bo‘luvchilari bo‘yicha $\varphi(d)$ sonlarining yig‘indisi $n$ ga teng, ya’ni</em> $\sum\limits_{d \mid n}\varphi(d) = n$.</summary>
+      <div class="sent-body">
+        <p>Gauss ayniyati. Mayda detallarigacha: $\sum\limits_{d \mid n}$ — $n$ sonining barcha musbat $d$ bo‘luvchilari, jumladan $1$ va $n$ bo‘yicha yig‘indi.</p>
+        <div class="env example" data-name="$\varphi$ ning bo‘luvchilar bo‘yicha yig‘indisi">
+          <p><b>(a) Sonlarda.</b> $n = 12$: $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$. $n = 9$: $1 + 2 + 6 = 9$.</p>
+          <p><b>(b) Hayotdan.</b> $\frac{1}{12}, \frac{2}{12}, \ldots, \frac{12}{12}$ kasrlarni yozing va qisqartiring. $d$ maxrajga roppa-rosa $\varphi(d)$ ta kasr ega bo‘ladi ($(k, d) = 1$ bo‘lgan $\frac{k}{d}$ lar), kasrlarning jami esa $12$ ta — ayniyatning o‘zi shu (boshqa isbot).</p>
+          <p><b>(c) Dasturlashda.</b> $n$ tartibli siklik gruppada (masalan, tez Furye almashtirishidagi birning $n$-darajali ildizlari) har bir $d \mid n$ uchun $d$ tartibli elementlar roppa-rosa $\varphi(d)$ ta; $d$ bo‘yicha yig‘indi — barcha $n$ ta element.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="407–408" data-role="3.11-teoremaning isboti"><span class="sp">Isbot.</span> Agar $n = \prod\limits_i p_i^{\alpha_i}$ — $n$ ning kanonik yoyilmasi bo‘lsa, u holda $$\sum_{d \mid n}\varphi(d) = \prod_i(1 + \varphi(p_i) + \varphi(p_i^2) + \ldots + \varphi\bigl(p_i^{\alpha_i}\bigr)),$$ chunki qavslarni ochganda $\varphi(d)$ ning barcha qiymatlari yig‘indisini olamiz.</summary>
+      <div class="sent-body">
+        <p>$n$ ning bo‘luvchilari — aynan $d = \prod_i p_i^{\beta_i}$, $0 \leqslant \beta_i \leqslant \alpha_i$, sonlari (11.1.7-tasdiq, <a data-lesson="7.53"></a>). Qavslarni ochishda har bir qavsdan bittadan $\varphi(p_i^{\beta_i})$ qo‘shiluvchini olib, ko‘paytiramiz; multiplikativlikka ko‘ra $\prod_i \varphi(p_i^{\beta_i}) = \varphi(d)$. Har bir $(\beta_i)$ to‘plam roppa-rosa bir marta uchraydi — demak, $\varphi(d)$ ning barcha bo‘luvchilar bo‘yicha yig‘indisini olamiz. $n = 12 = 2^2 \cdot 3$ misoli: $(1 + 1 + 2)(1 + 2) = 4 \cdot 3 = 12$.</p>
+        <p>$n = 1$ uchun ko‘paytma bo‘sh va $1 = \varphi(1)$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="3.11-teoremaning isboti">So‘ngra, $$\sum_{d \mid n}\varphi(d) = \prod_i\bigl(1 + (p_i - 1) + (p_i^2 - p_i) + \ldots + \bigl(p_i^{\alpha_i} - p_i^{\alpha_i - 1}\bigr) = \prod_i p_i^{\alpha_i} = n,\quad \text{ya’ni}\quad \sum_{d \mid n}\varphi(d) = n.$$</summary>
+      <div class="sent-body">
+        <p>(2) formulaga ko‘ra $\varphi(p^k) = p^k - p^{k-1}$ (va $\varphi(1) = 1$). Har bir qavsdagi yig‘indi <em>teleskopik</em>: $1 + (p - 1) + (p^2 - p) + \ldots + (p^\alpha - p^{\alpha-1}) = p^\alpha$ — barcha oraliq qo‘shiluvchilar o‘zaro yeyishib ketadi. $p_i^{\alpha_i}$ larning barcha $i$ bo‘yicha ko‘paytmasi $n$ ga teng.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$p_i^{\alpha_i} - p_i^{\alpha_i - 1}$ dan keyin bitta katta qavs turibdi — faqat ichki qavs yopilgan, $\prod_i$ dan keyin ochilgan tashqi qavs yopilmagan. To‘g‘risi: $\prod_i\bigl(1 + (p_i - 1) + \ldots + (p_i^{\alpha_i} - p_i^{\alpha_i - 1})\bigr)$. Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$=$ belgisi kitobda formula ko‘chirilganda takrorlangan; iqtibosda formula bitta satrda. Isbot oxirida □ belgisi yo‘q.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="euler-fermat">
+  <h2>Eyler va Ferma teoremalari</h2>
+  <div class="reader">
+    <p class="reader-h">Eyler va Ferma teoremalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408">Taqqoslamalar nazariyasida Eyler teoremasi muhim rol o‘ynaydi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning asosiy natijasiga bog‘lovchi jumla. Eyler teoremasi — keyingi paragraflarning asosi: sonning modul bo‘yicha tartibi $\varphi(m)$ ni bo‘ladi, boshlang‘ich ildizlar va indekslar (<a data-lesson="7.62"></a>), kasr davrining uzunligi (<a data-lesson="7.63"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teorema">EYLER TEOREMASI. <em>Agar $a$ butun soni $m$ bilan o‘zaro tub bo‘lsa, u holda</em> $$\text{(1)}\quad a^{\varphi(m)} \equiv 1\,(\mathrm{mod}\,m).$$</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: $a$ — istalgan butun son (jumladan manfiy), faqat $(a, m) = 1$ bo‘lsa bas; $m \geqslant 1$; ko‘rsatkich — Eyler funksiyasining qiymati. Gruppalar tilida: $\varphi(m)$ tartibli $\mathscr{G}_m$ gruppada istalgan elementning gruppa tartibiga teng darajasi birlikka teng (Lagranj teoremasining natijasi, <a data-lesson="7.50"></a>).</p>
+        <div class="env example" data-name="Eyler teoremasi">
+          <p><b>(a) Sonlarda.</b> $m = 10$, $\varphi(10) = 4$: $3^4 = 81 \equiv 1$, $7^4 = 2401 \equiv 1$, $9^4 = 6561 \equiv 1\,(\mathrm{mod}\,10)$. $m = 100$, $\varphi(100) = 40$: $7^{40} \equiv 1\,(\mathrm{mod}\,100)$ — $7^{40}$ ning oxirgi ikki raqami — $01$.</p>
+          <p><b>(b) Hayotdan.</b> $3$ darajalarining oxirgi raqamlari: $3, 9, 7, 1, 3, 9, 7, 1, \ldots$ — $4 = \varphi(10)$ davr bilan takrorlanadi. Shuning uchun $3^{2026}$ ning oxirgi raqami $3^2$ niki bilan bir xil ($2026 = 4 \cdot 506 + 2$): $9$.</p>
+          <p><b>(c) Dasturlashda.</b> Ulkan ko‘rsatkichlarni kichraytirish: $(a, m) = 1$ bo‘lganda $a^{N} \equiv a^{N \bmod \varphi(m)}\,(\mathrm{mod}\,m)$. RSA shifrini ochish: $(x, n) = 1$ uchun $(x^e)^d = x^{1 + k\varphi(n)} \equiv x\,(\mathrm{mod}\,n)$.</p>
+        </div>
+        <div class="env warn" data-label="O‘zaro tublik bo‘lmasa, noto‘g‘ri">
+          <p>$a = 2$, $m = 10$: $2^4 = 16 \equiv 6 \not\equiv 1$. Umuman, $(a, m) = d &gt; 1$ bo‘lganda istalgan $a^k$ daraja ($k \geqslant 1$) $d$ ga bo‘linadi, $a^k - 1$ esa — yo‘q, shuning uchun $a^k \not\equiv 1\,(\mathrm{mod}\,m)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti"><span class="sp">Isbot.</span> $$\text{(2)}\quad a_1, a_2, \ldots, a_{\varphi(m)}$$ — $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Istalgan keltirilgan sistemani, masalan, eng kichik musbat chegirmalarni olamiz. Misol: $m = 10$: $1, 3, 7, 9$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(2) da ko‘p nuqta oldidagi vergul xira bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti">U holda 3.4-tasdiqqa ko‘ra $$\text{(3)}\quad aa_1, aa_2, \ldots, aa_{\varphi(m)}$$ ham $m$ modul bo‘yicha chegirmalarning keltirilgan sistemasidir.</summary>
+      <div class="sent-body">
+        <p>Teoremaning $(a, m) = 1$ sharti — 3.4-tasdiq shartining aynan o‘zi. Misol: $a = 3$: $3, 9, 21, 27 \equiv 3, 9, 1, 7$ — o‘sha $1, 3, 7, 9$ boshqa tartibda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti">Shuning uchun (3) sonlarning ko‘paytmasi (2) sonlarning ko‘paytmasi bilan taqqoslanadi, ya’ni $$\text{(4)}\quad a^{\varphi(m)}a_1a_2 \ldots a_{\varphi(m)} \equiv a_1a_2 \ldots a_{\varphi(m)}\,(\mathrm{mod}\,m).$$</summary>
+      <div class="sent-body">
+        <p>Ikkita keltirilgan sistemaning har birida har bir o‘zaro tub sinfdan bittadan vakil bor, demak, har bir $aa_i$ roppa-rosa bitta $a_j$ bilan taqqoslanadi va $i \mapsto j$ — o‘rin almashtirish. Taqqoslamalarni hadma-had ko‘paytirish mumkin (1.5-xossa, <a data-lesson="7.58"></a>), ko‘paytuvchilarning tartibi esa muhim emas, shuning uchun ko‘paytmalar taqqoslanadi. Chap tomonda $a$ $\varphi(m)$ marta ko‘paytuvchi qilib chiqariladi.</p>
+        <p>$m = 10$, $a = 3$ misoli: $3 \cdot 9 \cdot 21 \cdot 27 = 15\,309 \equiv 9$ va $1 \cdot 3 \cdot 7 \cdot 9 = 189 \equiv 9\,(\mathrm{mod}\,10)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti">$a_1a_2 \ldots a_{\varphi(m)}$ ko‘paytma $m$ bilan o‘zaro tub.</summary>
+      <div class="sent-body">
+        <p>Har bir ko‘paytuvchi $m$ bilan o‘zaro tub, $m$ bilan o‘zaro tub sonlarning ko‘paytmasi esa $m$ bilan o‘zaro tub (<a href="#s28">№&nbsp;28</a> dagi kabi). Misolda $189 = 3^3 \cdot 7$ va $(189, 10) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti">Shuning uchun 1.6-xossaga ko‘ra (4) taqqoslamaning ikkala tomonini bu ko‘paytmaga bo‘lish mumkin, u holda $a^{\varphi(m)} \equiv 1\,(\mathrm{mod}\,m)$. □</summary>
+      <div class="sent-body">
+        <p>1.6-xossa (<a data-lesson="7.58"></a>): taqqoslamaning ikkala tomonini modul bilan o‘zaro tub umumiy ko‘paytuvchiga bo‘lish mumkin. Umumiy ko‘paytuvchi $c = a_1 \ldots a_{\varphi(m)}$: $a^{\varphi(m)}c \equiv 1 \cdot c$, qisqartirgandan keyin esa $a^{\varphi(m)} \equiv 1$. Xossaning asoslanishi: $m \mid c(a^{\varphi(m)} - 1)$ va $(c, m) = 1$, demak, $m \mid a^{\varphi(m)} - 1$ (11.2.11-teorema, <a data-lesson="7.54"></a>).</p>
+        <p>Isbotda gruppalar ham, Lagranj teoremasi ham ishlatilmaydi — faqat keltirilgan sistemaning o‘rin almashtirilishi. Xuddi shu usul («o‘rin almashtirilganda ko‘paytma o‘zgarmaydi») Lagranj teoremasini istalgan chekli abel gruppasining elementlari uchun isbotlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teorema">FERMA TEOREMASI. <em>Agar $a$ butun soni $p$ tub soniga bo‘linmasa, u holda</em> $a^{p-1} \equiv 1\,(\mathrm{mod}\,p)$.</summary>
+      <div class="sent-body">
+        <p>Fermaning kichik teoremasi (1640; birinchi nashr etilgan isbot — Eylerniki: ish Peterburg akademiyasiga 1736-yilda taqdim etilgan, 1741-yilda nashr etilgan). Mayda detallarigacha: «$p$ tub soniga bo‘linmaydi» — $(a, p) = 1$ ning o‘zi; ko‘rsatkich $p - 1 = \varphi(p)$.</p>
+        <div class="env example" data-name="Ferma teoremasi">
+          <p><b>(a) Sonlarda.</b> $2^{10} = 1024 = 93 \cdot 11 + 1 \equiv 1\,(\mathrm{mod}\,11)$; $3^6 = 729 = 104 \cdot 7 + 1 \equiv 1\,(\mathrm{mod}\,7)$. Bundan $3^{100} \equiv 3^{100 \bmod 6} = 3^4 = 81 \equiv 4\,(\mathrm{mod}\,7)$.</p>
+          <p><b>(b) Hayotdan.</b> Agar $7$ ta katakdan birining raqamini har kuni uch baravar oshirsangiz ($7$ modul bo‘yicha), $6$ kundan keyin noldan farqli qaysi katakdan boshlagan bo‘lmang, albatta dastlabki katakka qaytasiz.</p>
+          <p><b>(c) Dasturlashda.</b> Tub modul bo‘yicha teskarisi: $a^{-1} \equiv a^{p-2}\,(\mathrm{mod}\,p)$, ya’ni <code>pow(a, p - 2, p)</code>; va Ferma testi: agar <code>pow(a, n - 1, n) != 1</code> bo‘lsa, <code>n</code> murakkab.</p>
+        </div>
+        <div class="env warn" data-label="Teskarisi noto‘g‘ri">
+          <p>$a^{n-1} \equiv 1\,(\mathrm{mod}\,n)$ dan $n$ ning tubligi kelib chiqmaydi: $2^{340} \equiv 1\,(\mathrm{mod}\,341)$, holbuki $341 = 11 \cdot 31$ ($2$ asos bo‘yicha psevdotub).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «delitsya» («bo‘linadi») so‘zida «sya» harflari qisman bosilgan; iqtibosda so‘z to‘liq o‘qilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teoremaning isboti">Bu teorema oldingi teoremaning $m = p$ bo‘lgandagi xususiy holidir.</summary>
+      <div class="sent-body">
+        <p>Qisqacha asoslash: $m = p$ bo‘lganda $(a, p) = 1$ shart $p \nmid a$ ga teng kuchli ($p$ ning bo‘luvchilari — faqat $\pm 1$, $\pm p$), $\varphi(p) = p - 1$ esa $1, \ldots, p - 1$ ning hammasi $p$ bilan o‘zaro tub bo‘lgani uchun to‘g‘ri. (1) ga qo‘yilsa, $a^{p-1} \equiv 1\,(\mathrm{mod}\,p)$ hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408">Ferma teoremasi ko‘pincha boshqacha ifodalanadi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi ifodaga bog‘lovchi jumla. Uning afzalligi — $a$ ga shart qo‘yilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="Teorema">FERMA TEOREMASINING IKKINCHI IFODASI. <em>Agar $p$ — tub va $a$ — istalgan butun son bo‘lsa, u holda $a^p \equiv a\,(\mathrm{mod}\,p)$.</em></summary>
+      <div class="sent-body">
+        <p>Kitob keltirib chiqarishni o‘quvchiga qoldiradi (va 1-mashqda boshqa isbotni taklif qiladi). Ikki ifodaning teng kuchliligi:</p>
+        <ul>
+          <li><strong>Birinchisi $\Rightarrow$ ikkinchisi.</strong> Agar $p \nmid a$ bo‘lsa: $a^{p-1} \equiv 1$ ni $a$ ga ko‘paytiramiz. Agar $p \mid a$ bo‘lsa: ikkala tomon $a^p$ va $a$ $p$ ga bo‘linadi, ya’ni $\equiv 0$.</li>
+          <li><strong>Ikkinchisi $\Rightarrow$ birinchisi.</strong> Agar $p \nmid a$ bo‘lsa, $(a, p) = 1$ va $a^p \equiv a \cdot 1$ ni $a$ ga qisqartirish mumkin (1.6-xossa): $a^{p-1} \equiv 1$.</li>
+        </ul>
+        <div class="env example" data-name="ikkinchi ifoda">
+          <p><b>(a) Sonlarda.</b> $p = 5$: $2^5 = 32 \equiv 2$, $10^5 \equiv 0 \equiv 10$, $(-3)^5 = -243 \equiv 2 \equiv -3\,(\mathrm{mod}\,5)$.</p>
+          <p><b>(b) Hayotdan.</b> Istalgan son beshinchi darajasining oxirgi raqami shu sonning o‘zining oxirgi raqami bilan bir xil: $5$ modul bo‘yicha (Ferma teoremasi) va $2$ modul bo‘yicha ($a^5$ va $a$ ning juft-toqligi bir xil) $a^5 \equiv a$, demak, $10$ modul bo‘yicha ham. Masalan, $7^5 = 16\,807$.</p>
+          <p><b>(c) Dasturlashda.</b> $\mathbf{Z}/p\mathbf{Z}$ maydondagi arifmetika uchun «sanitar» tekshiruv: istalgan <code>x</code> uchun <code>assert pow(x, p, p) == x % p</code>; modulli darajaga ko‘tarishni amalga oshirishdagi xatolarni shunday tutishadi.</p>
+        </div>
+        <div class="env warn" data-label="Murakkab modul uchun noto‘g‘ri">
+          <p>$2^4 = 16 \equiv 0 \not\equiv 2\,(\mathrm{mod}\,4)$ — bu 4-mashq.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="power-cycle" data-config='{"fig": 2, "m": 10, "a": 3}'>
+      <p class="figcaption">2-rasm. Aylanada — $0, 1, \ldots, m - 1$ qoldiqlari; ko‘k nuqtalar — $m$ bilan o‘zaro tublari (keltirilgan sistema), ichi bo‘sh nuqtalar — qolganlari. «$m$ modul» ($2$–$30$) va «$a$ asos» slayderlari modul va sonni tanlaydi. «Qadam» tugmasi navbatdagi darajani qo‘shadi: strelka $a^0 = 1$ dan boshlab $a^k \bmod m$ dan $a^{k+1} \bmod m$ ga olib boradi; «Qaytadan» tugmasi $a^0$ ga qaytaradi. Agar $(a, m) = 1$ bo‘lsa, strelkalar $d$ qadamdan keyin $1$ ga qaytadi — $d$ bu $a$ ning $m$ modul bo‘yicha tartibidir; u $\varphi(m)$ ni bo‘ladi, shuning uchun $a^{\varphi(m)} \equiv 1$ (Eyler teoremasi). Agar $(a, m) &gt; 1$ bo‘lsa, yo‘l $1$ ga qaytmaydi va boshqa qoldiqlarda siklga tushadi. Tablo: $k$ qadam, $a^k \bmod m$ qiymat, $\varphi(m)$ va $d$ tartib (topilganda).</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="1-mashq"><strong>1.</strong> $a^p = (1 + 1 + \ldots + 1)^p$ tenglikdan kelib chiqib, istalgan natural $a$ va tub $p$ uchun $a^p \equiv a\,(\mathrm{mod}\,p)$ taqqoslama bajarilishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu Ferma teoremasi ikkinchi ifodasining Eyler teoremasisiz — Nyuton binomi orqali isboti.</p>
+        <p><em>Lemma.</em> Tub $p$ va $0 &lt; k &lt; p$ uchun $C_p^k = \frac{p!}{k!\,(p - k)!}$ binomial koeffitsiyent $p$ ga bo‘linadi: $p! = C_p^k \cdot k!\,(p - k)!$ soni $p$ ga bo‘linadi, $k!\,(p - k)!$ esa — $p$ dan kichik sonlarning ko‘paytmasi va $p$ bilan o‘zaro tub; 11.2.11-teoremaga ko‘ra (<a data-lesson="7.54"></a>) $p \mid C_p^k$. Misol: $C_5^1, \ldots, C_5^4 = 5, 10, 10, 5$.</p>
+        <p><em>Natija.</em> Istalgan butun $x$, $y$ uchun $(x + y)^p = x^p + \sum_{k=1}^{p-1}C_p^k x^k y^{p-k} + y^p \equiv x^p + y^p\,(\mathrm{mod}\,p)$. Qo‘shiluvchilar soni bo‘yicha induksiya bilan: $(x_1 + \ldots + x_a)^p \equiv x_1^p + \ldots + x_a^p$.</p>
+        <p><em>Xulosa.</em> $a = 1 + 1 + \ldots + 1$ ($a$ ta bir), shuning uchun $a^p = (1 + \ldots + 1)^p \equiv 1^p + \ldots + 1^p = a\,(\mathrm{mod}\,p)$. $a = 0$ uchun $0 \equiv 0$ taqqoslama ravshan (Kulikovda $0$ — natural son). Manfiy $a$ lar uchun ham tasdiq to‘g‘ri: natural $a + kp$ bilan $a \equiv a + kp$, taqqoslanadigan sonlarning darajalari esa taqqoslanadi.</p>
+        <p>Tekshirish: $p = 3$, $a = 4$: $4^3 = 64 = 21 \cdot 3 + 1 \equiv 1 \equiv 4$. $p = 7$, $a = 10$: $10^7 \bmod 7 = 3 = 10 \bmod 7$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\equiv$ belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="2-mashq"><strong>2.</strong> Maxraji $1, 2, \ldots, n$ sonlaridan biri bo‘lgan va birdan katta bo‘lmagan musbat qisqarmas kasrlar soni $\varphi(1) + \varphi(2) + \ldots + \varphi(n)$ ga tengligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Kitobdagi «keltirilgan» («privedyonnaya») kasr — qisqarmas kasr: $(k, d) = 1$, $d \geqslant 1$ bo‘lgan $\frac{k}{d}$. Shartlar: $\frac{k}{d} &gt; 0$ va $\frac{k}{d} \leqslant 1$, ya’ni $1 \leqslant k \leqslant d$, hamda $1 \leqslant d \leqslant n$.</p>
+        <p>Kasrlarni maxraji bo‘yicha guruhlaymiz. Tayinlangan $d$ da mos suratlar — $(k, d) = 1$ bo‘lgan $k \in \{1, \ldots, d\}$, ular ta’rifga ko‘ra roppa-rosa $\varphi(d)$ ta. Turli $(k, d)$ juftliklar turli sonlarni beradi (musbat ratsional sonning qisqarmas yozuvi yagona), shuning uchun har bir son bir marta sanalgan. Jami $\sum_{d=1}^{n}\varphi(d)$.</p>
+        <p>Tekshirish, $n = 5$: kasrlar $\frac{1}{1}$; $\frac{1}{2}$; $\frac{1}{3}, \frac{2}{3}$; $\frac{1}{4}, \frac{3}{4}$; $\frac{1}{5}, \frac{2}{5}, \frac{3}{5}, \frac{4}{5}$ — $10$ ta, va $\varphi(1) + \ldots + \varphi(5) = 1 + 1 + 2 + 2 + 4 = 10$. Barcha $n \leqslant 39$ uchun birma-bir tekshirib chiqilgan. Bu kasrlar ($\frac{0}{1}$ bilan birga) — $n$ tartibli Farey qatori.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="408" data-role="3-mashq"><strong>3.</strong> $n &gt; 1$ bo‘lganda $n$ modul bo‘yicha $1 \leqslant m &lt; n$ chegaralarda yotuvchi $m$ keltirilgan chegirmalar yig‘indisi $\frac{1}{2}n\varphi(n)$ ga tengligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $1 \leqslant m &lt; n$, $(m, n) = 1$ bo‘lgan barcha $m$ bo‘yicha $S = \sum m$ bo‘lsin; ular $\varphi(n)$ ta ($n &gt; 1$ da $n$ soni $n$ bilan o‘zaro tub emas, shuning uchun $1 \leqslant m &lt; n$ oraliq $1 \leqslant m \leqslant n$ oraliq bergan natijaning o‘zini beradi).</p>
+        <p>$m \mapsto n - m$ akslantirish bu chegirmalar to‘plamini o‘ziga o‘tkazadi: $1 \leqslant n - m &lt; n$ va $(n - m, n) = (m, n) = 1$ (11.3.1-tasdiq). U biyektiv (teskarisi — uning o‘zi). Demak, $S = \sum (n - m)$. Qo‘shsak: $2S = \sum \bigl(m + (n - m)\bigr) = n\varphi(n)$ va $S = \frac{1}{2}n\varphi(n)$.</p>
+        <p>Tekshirish: $n = 12$: $1 + 5 + 7 + 11 = 24 = \frac{1}{2} \cdot 12 \cdot 4$; $n = 2$: $1 = \frac{1}{2} \cdot 2 \cdot 1$; $n = 9$: $1 + 2 + 4 + 5 + 7 + 8 = 27 = \frac{1}{2} \cdot 9 \cdot 6$. Barcha $2 \leqslant n &lt; 300$ uchun birma-bir tekshirib chiqilgan. Nega $n &gt; 1$: $n = 1$ da oraliq bo‘sh, yig‘indi $0$, holbuki $\frac{1}{2} \cdot 1 \cdot \varphi(1) = \frac{1}{2}$.</p>
+        <p>Bu yerda $m$ harfi — modul emas, chegirma: bu mashqda modul $n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="4-mashq"><strong>4.</strong> $m$ tub bo‘lganda o‘rinli $a^m \equiv a\,(\mathrm{mod}\,m)$ taqqoslama $m$ murakkab bo‘lganda bajarilmasligi mumkinligini misollarda ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bir nechta murakkab $m$ ning har biri uchun bittadan $a$ yetarli (hisoblab tekshirilgan):</p>
+        <ul>
+          <li>$m = 4$, $a = 2$: $2^4 = 16 \equiv 0 \not\equiv 2\,(\mathrm{mod}\,4)$; $a = 3$: $3^4 = 81 \equiv 1 \not\equiv 3$.</li>
+          <li>$m = 6$, $a = 2$: $2^6 = 64 = 10 \cdot 6 + 4 \equiv 4 \not\equiv 2$; $a = 5$: $5^6 = 15\,625 \equiv 1 \not\equiv 5\,(\mathrm{mod}\,6)$.</li>
+          <li>$m = 9$, $a = 2$: $2^9 = 512 = 56 \cdot 9 + 8 \equiv 8 \not\equiv 2$.</li>
+          <li>$m = 15$, $a = 2$: $2^{15} = 32\,768 = 2184 \cdot 15 + 8 \equiv 8 \not\equiv 2$.</li>
+        </ul>
+        <p>Eslatma: taqqoslama <em>barcha</em> $a$ larda bajariladigan murakkab $m$ lar ham bor — Karmaykl sonlari: $561 = 3 \cdot 11 \cdot 17$ ($0$ dan $560$ gacha barcha $a$ uchun tekshirilgan). Shuning uchun Ferma testi tublikni isbotlamaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="5-mashq"><strong>5.</strong> Agar $a^{n-1} \equiv 1\,(\mathrm{mod}\,n)$ va $(n - 1)$ sonining har qanday musbat $d$ bo‘luvchisi uchun $a^d \not\equiv 1$ bo‘lsa, $n$ tub son ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bosilgan ko‘rinishida shartlar bir-biriga zid: $d = n - 1$ ham $n - 1$ sonining musbat bo‘luvchisi va $a^{n-1} \not\equiv 1$ birinchi shartga zid; rasman tasdiq «bo‘sh holda» to‘g‘ri. $d &lt; n - 1$ bo‘luvchilar nazarda tutilgan, ikkinchi taqqoslamada esa «$(\mathrm{mod}\,n)$» tushib qolgan. Tuzatilgan ifoda: <em>agar $a^{n-1} \equiv 1\,(\mathrm{mod}\,n)$ va $n - 1$ sonining har bir musbat $d &lt; n - 1$ bo‘luvchisi uchun $a^d \not\equiv 1\,(\mathrm{mod}\,n)$ bo‘lsa, $n$ — tub</em> ($n \geqslant 2$).</p>
+        </div>
+        <p><strong>Yechim</strong> (tuzatilgan ifoda uchun).</p>
+        <ol>
+          <li>$(a, n) = 1$: $a \cdot a^{n-2} \equiv 1$ dan $a$ va $n$ ning umumiy bo‘luvchisi $1$ ni bo‘ladi. Demak, $\bar{a} \in \mathscr{G}_n$.</li>
+          <li>$d$ — $\bar{a}$ ning $\mathscr{G}_n$ dagi tartibi ($a^d \equiv 1$ bo‘lgan eng kichik $d \geqslant 1$, <a data-lesson="7.51"></a>) bo‘lsin. $a^{n-1} \equiv 1$ dan $d \mid n - 1$ kelib chiqadi ($n - 1 = dq + r$ deb qoldiqli bo‘lamiz: $a^r \equiv 1$, $r &lt; d$ bo‘lgani uchun esa $r = 0$). Ikkinchi shartga ko‘ra $d$ soni $n - 1$ dan kichik bo‘luvchi bo‘la olmaydi, shuning uchun $d = n - 1$.</li>
+          <li>Elementning tartibi gruppaning tartibini bo‘ladi (Lagranj teoremasi, <a data-lesson="7.50"></a>): $n - 1 \mid \varphi(n)$, xususan $n - 1 \leqslant \varphi(n)$. Ammo $n \geqslant 2$ da $\varphi(n) \leqslant n - 1$ ($n$ soni o‘zi bilan o‘zaro tub emas). Demak, $\varphi(n) = n - 1$: $1, \ldots, n - 1$ ning hammasi $n$ bilan o‘zaro tub, ya’ni $n$ ning $1$ va $n$ orasida bo‘luvchilari yo‘q — $n$ tub.</li>
+        </ol>
+        <p>3-qadamni Lagranj teoremasisiz shunday bajarish mumkin: $a^0, a^1, \ldots, a^{n-2}$ darajalar juft-jufti bilan taqqoslanmaydi (aks holda $0 &lt; j - i &lt; n - 1$ da $a^{j-i} \equiv 1$ bo‘lib, tartib $n - 1$ dan kichik bo‘lardi), hammasi $n$ bilan o‘zaro tub — bu $n - 1$ ta turli o‘zaro tub sinf, bundan $\varphi(n) \geqslant n - 1$.</p>
+        <p>Misol: $n = 7$, $a = 3$: $3^6 \equiv 1$, $3^1 = 3$, $3^2 = 9 \equiv 2$, $3^3 = 27 \equiv 6\,(\mathrm{mod}\,7)$ esa $1$ emas; demak, $7$ tub. Barcha $3 \leqslant n &lt; 3000$ va barcha $a$ uchun birma-bir tekshirib chiqilgan. Bu — Lyuka testi; amalda tub $q \mid n - 1$ lar uchun $d = \frac{n-1}{q}$ ni tekshirish yetarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="6-mashq"><strong>6.</strong> 234&nbsp;000&nbsp;000 sonidan kichik va u bilan o‘zaro tub nechta natural son bor?</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <a href="#s61">№&nbsp;61</a> ga ko‘ra javob — $\varphi(234\,000\,000)$ (Kulikovda natural hisoblanadigan $0$ soni $234\,000\,000$ bilan o‘zaro tub emas va xalaqit bermaydi). Yoyilma: $234\,000\,000 = 234 \cdot 10^6 = (2 \cdot 3^2 \cdot 13) \cdot (2^6 \cdot 5^6) = 2^7 \cdot 3^2 \cdot 5^6 \cdot 13$. 3.10-teoremaga ko‘ra:</p>
+        <div class="eq nonum plain">$$\begin{aligned} \varphi &amp;= 234\,000\,000 \cdot \tfrac{1}{2} \cdot \tfrac{2}{3} \cdot \tfrac{4}{5} \cdot \tfrac{12}{13} \\ &amp;= 117\,000\,000 \cdot \tfrac{2}{3} \cdot \tfrac{4}{5} \cdot \tfrac{12}{13} = 78\,000\,000 \cdot \tfrac{4}{5} \cdot \tfrac{12}{13} \\ &amp;= 62\,400\,000 \cdot \tfrac{12}{13} = 57\,600\,000. \end{aligned}$$</div>
+        <p>Multiplikativlik bo‘yicha tekshirish: $\varphi(2^7)\varphi(3^2)\varphi(5^6)\varphi(13) = 64 \cdot 6 \cdot 12\,500 \cdot 12 = 57\,600\,000$; <code>sympy.totient(234000000)</code> ham shuni beradi. <strong>Javob:</strong> $57\,600\,000$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Keltirilgan sistema — bu «$m$ gacha bo‘lgan tub sonlar» emas">
+    <p>Unga $m$ bilan o‘zaro tub barcha sonlar, jumladan $1$ va murakkab sonlar kiradi: $36$ modul bo‘yicha — $1$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $25$, $29$, $31$, $35$ ($25 = 5^2$, $35 = 5 \cdot 7$), tub $2$ va $3$ esa — yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Taqqoslamani hamma narsaga ham bo‘lib bo‘lmaydi">
+    <p>Ko‘paytuvchiga faqat u modul bilan o‘zaro tub bo‘lgandagina qisqartirish mumkin (1.6-xossa): $2 \cdot 1 \equiv 2 \cdot 7\,(\mathrm{mod}\,12)$, lekin $1 \not\equiv 7$. Shuning uchun Eyler teoremasi isbotida $a_1 \ldots a_{\varphi(m)}$ ko‘paytmaning $m$ bilan o‘zaro tubligi muhim.</p>
+  </div>
+  <div class="env warn" data-label="$\varphi$ to‘la multiplikativ emas">
+    <p>$\varphi(ab) = \varphi(a)\varphi(b)$ faqat $(a, b) = 1$ bo‘lganda: $\varphi(4) = 2$, holbuki $\varphi(2)^2 = 1$; $\varphi(12) = 4$, holbuki $\varphi(2)\varphi(6) = 2$. Tub sonning darajasi uchun $(p - 1)^\alpha$ emas, alohida $\varphi(p^\alpha) = p^\alpha - p^{\alpha-1}$ formula bor.</p>
+  </div>
+  <div class="env warn" data-label="Eyler teoremasi $(a, m) = 1$ ni talab qiladi">
+    <p>$2^{\varphi(10)} = 16 \not\equiv 1\,(\mathrm{mod}\,10)$. Fermaning $a^p \equiv a$ ikkinchi ifodasi istalgan $a$ uchun to‘g‘ri, lekin faqat tub modulda: $2^4 \not\equiv 2\,(\mathrm{mod}\,4)$.</p>
+  </div>
+  <div class="env warn" data-label="Fermaning teskari teoremasi noto‘g‘ri">
+    <p>$2^{340} \equiv 1\,(\mathrm{mod}\,341)$, holbuki $341 = 11 \cdot 31$; Karmaykl soni $561$ barcha $a$ larda $a^{561} \equiv a$ ni qanoatlantiradi. Tublikni faqat kuchaytirilgan test isbotlaydi (tuzatilgan ko‘rinishdagi 5-mashq).</p>
+  </div>
+  <div class="env warn" data-label="$\varphi(m)$ — eng kichik ko‘rsatkich bo‘lishi shart emas">
+    <p>Eyler teoremasi $a^k \equiv 1$ bo‘ladigan <em>qandaydir</em> ko‘rsatkichni beradi, lekin u eng kichigi bo‘lishi shart emas: $12$ modul bo‘yicha $\varphi(12) = 4$, holbuki $5^2 = 25 \equiv 1$. Eng kichik ko‘rsatkich (tartib) $\varphi(m)$ ni bo‘ladi — 2-rasm.</p>
+  </div>
+  <div class="env warn" data-label="3.8-tasdiqdagi ishora raqamlashga bog‘liq">
+    <p>$a^{-1} \equiv (-1)^{n-1}P_{n-1}$ formula to‘liqsiz bo‘linmalar birdan boshlab raqamlanganda to‘g‘ri (misol jadvalidagi kabi). 11-bob raqamlashida ($a_0, a_1, \ldots, a_n$) ishora — $(-1)^n$. Ishonchlisi: $(-1)^{s-1}$, bunda $s$ — zanjir kasr elementlari soni; va har doim ko‘paytmani tekshiring: $79 \cdot (-38) = -3002 \equiv 1\,(\mathrm{mod}\,273)$.</p>
+  </div>
+  <div class="env warn" data-label="Bu paragrafda kitobdagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: ruscha «Mnojestvo … obrazuyut» (<a href="#s26">№&nbsp;26</a>); 3.9-teorema isbotida «$b$ bilan» o‘rniga «$a$ bilan o‘zaro tub» (<a href="#s68">№&nbsp;68</a>); yopilmagan tashqi qavs (<a href="#s84">№&nbsp;84</a>). Noaniqliklar: 3.3-tasdiqda $m &gt; 1$ sharti qavssiz (<a href="#s16">№&nbsp;16</a>); $ab_i$ ning $m$ bilan o‘zaro tubligi tushib qolgan (<a href="#s23">№&nbsp;23</a>); 3.6-natijada $p$ modul ko‘rsatilmagan (<a href="#s38">№&nbsp;38</a>); 3.8-tasdiqdagi $(-1)^{n-1}$ ishora 11-bob raqamlashiga emas, birdan boshlab raqamlashga mos (<a href="#s51">№&nbsp;51</a>); 5-mashqda $d &lt; n - 1$ bo‘luvchilar va «$(\mathrm{mod}\,n)$» kerak (<a href="#s100">№&nbsp;100</a>). Bosma nuqsonlari: <a href="#s28">№&nbsp;28</a>, <a href="#s29">№&nbsp;29</a>, <a href="#s78">№&nbsp;78</a>, <a href="#s92">№&nbsp;92</a>.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>3.1-tasdiq:</strong> $a \bmod m$ sinfdagi barcha $b$ uchun $(b, m) = (a, m)$; $(a, m) = 1$ bo‘lgan sinf modul bilan o‘zaro tub deb ataladi. <strong>3.2-tasdiq:</strong> bunday sinflar $\varphi(m)$ ta.</li>
+      <li><strong>Chegirmalarning keltirilgan sistemasi</strong> — $m$ bilan o‘zaro tub har bir sinfdan bittadan son: $12$ modul bo‘yicha $\{1, 5, 7, 11\}$. Alomati (3.3-tasdiq): $m$ bilan o‘zaro tub va juft-jufti bilan taqqoslanmaydigan $\varphi(m)$ ta son. <strong>3.4-tasdiq:</strong> $(a, m) = 1$ bo‘lgan $a$ ga ko‘paytirish keltirilgan sistemani keltirilgan sistemaga o‘tkazadi.</li>
+      <li><strong>3.5-teorema:</strong> modul bilan o‘zaro tub sinflar — ko‘paytirish bo‘yicha $\varphi(m)$ tartibli $\mathscr{G}_m$ abel gruppasi. <strong>3.7-teorema:</strong> $\mathbf{Z}/m\mathbf{Z}$ — maydon $\iff$ $m$ tub.</li>
+      <li><strong>Modul bo‘yicha teskarisi</strong> ($ab \equiv 1$) mavjud $\iff$ $(b, m) = 1$; <strong>3.8-tasdiq</strong> uni $\frac{m}{a}$ zanjir kasrning oxirgidan oldingi surati bo‘yicha topadi: $79^{-1} \equiv -38\,(\mathrm{mod}\,273)$.</li>
+      <li><strong>Eyler funksiyasi</strong> multiplikativ (3.9-teorema), $\varphi(n) = n\prod\limits_{p \mid n}\left(1 - \frac{1}{p}\right)$ (3.10-teorema), $\sum\limits_{d \mid n}\varphi(d) = n$ (3.11-teorema): $\varphi(30) = 8$, $\varphi(234\,000\,000) = 57\,600\,000$.</li>
+      <li><strong>Eyler teoremasi:</strong> $(a, m) = 1$ bo‘lganda $a^{\varphi(m)} \equiv 1\,(\mathrm{mod}\,m)$; <strong>Ferma teoremasi:</strong> $p \nmid a$ bo‘lganda $a^{p-1} \equiv 1\,(\mathrm{mod}\,p)$ yoki barcha $a$ uchun $a^p \equiv a\,(\mathrm{mod}\,p)$. Bu — RSA ning, darajalarni tez hisoblashning va tublik testlarining asosi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi to‘plam $12$ modul bo‘yicha chegirmalarning keltirilgan sistemasi?", "options": ["$\\{1, 2, 3, 5, 7, 11\\}$", "$\\{1, 5, 7, 11\\}$", "$\\{0, 1, 5, 7, 11\\}$", "$\\{2, 3, 5, 7, 11\\}$"], "answer": 1, "explain": "$12$ bilan o‘zaro tub har bir sinfdan bittadan son: $1, 5, 7, 11$; ular $\\varphi(12) = 4$ ta."},
+      {"q": "$\\varphi(36)$ nimaga teng?", "options": ["$12$", "$18$", "$24$", "$6$"], "answer": 0, "explain": "$36 = 2^2 \\cdot 3^2$, $\\varphi(36) = 36 \\cdot \\frac{1}{2} \\cdot \\frac{2}{3} = 12$; yoki $\\varphi(4)\\varphi(9) = 2 \\cdot 6$."},
+      {"q": "3.9-teoremaga ko‘ra $\\varphi(ab) = \\varphi(a)\\varphi(b)$ qaysi juftlik uchun to‘g‘ri?", "options": ["$a = 2$, $b = 6$", "$a = 4$, $b = 9$", "$a = 2$, $b = 2$", "$a = 6$, $b = 15$"], "answer": 1, "explain": "Multiplikativlik $(a, b) = 1$ ni talab qiladi: $\\varphi(36) = 12 = 2 \\cdot 6$. $2$ va $6$ uchun: $\\varphi(12) = 4 \\neq 1 \\cdot 2$."},
+      {"q": "$10$ modul bo‘yicha qaysi sinfning teskarisi yo‘q?", "options": ["$\\bar{3}$", "$\\bar{7}$", "$\\bar{9}$", "$\\bar{4}$"], "answer": 3, "explain": "Teskarisi aynan modul bilan o‘zaro tub sinflarda mavjud; $(4, 10) = 2$. Vaholanki, $3 \\cdot 7 = 21 \\equiv 1$, $9 \\cdot 9 = 81 \\equiv 1$."},
+      {"q": "Qaysi $m$ da $\\mathbf{Z}/m\\mathbf{Z}$ halqa maydon bo‘ladi?", "options": ["$m = 1$", "$m = 9$", "$m = 13$", "$m = 0$"], "answer": 2, "explain": "3.7-teorema: faqat $m$ tub bo‘lganda maydon. $m = 1$ da halqa nol halqa, $m = 0$ da bu $\\mathfrak{Z}$, $m = 9$ da nolning bo‘luvchilari bor: $3 \\cdot 3 \\equiv 0$."},
+      {"q": "$273$ modul bo‘yicha $79$ ga teskari son (kitob misoli):", "options": ["$38$", "$-38$, ya’ni $235$", "$11$", "$79$"], "answer": 1, "explain": "$\\frac{273}{79} = |3;\\ 2, 5, 7|$, oxirgidan oldingi surat $38$, $79 \\cdot (-38) = -3002 = -11 \\cdot 273 + 1$."},
+      {"q": "$7^{40}$ sonining oxirgi ikki raqami:", "options": ["$07$", "$49$", "$01$", "$43$"], "answer": 2, "explain": "$(7, 100) = 1$, $\\varphi(100) = 40$, Eyler teoremasiga ko‘ra $7^{40} \\equiv 1\\,(\\mathrm{mod}\\,100)$."},
+      {"q": "$3^{100}$ ni $7$ ga bo‘lgandagi qoldiq nimaga teng?", "options": ["$1$", "$3$", "$4$", "$5$"], "answer": 2, "explain": "Ferma teoremasiga ko‘ra $3^6 \\equiv 1$, $100 = 6 \\cdot 16 + 4$, $3^4 = 81 = 11 \\cdot 7 + 4$."},
+      {"q": "$18$ sonining barcha $d$ bo‘luvchilari bo‘yicha $\\varphi(d)$ yig‘indisi nimaga teng?", "options": ["$18$", "$12$", "$6$", "$39$"], "answer": 0, "explain": "3.11-teorema: $\\sum_{d \\mid n}\\varphi(d) = n$. Tekshirish: $1 + 1 + 2 + 2 + 6 + 6 = 18$."},
+      {"q": "$2^{340} \\equiv 1\\,(\\mathrm{mod}\\,341)$ dan nima kelib chiqadi?", "options": ["$341$ tub", "tublik haqida hech narsa: $341 = 11 \\cdot 31$", "$341$ — Karmaykl soni", "$\\varphi(341) = 340$"], "answer": 1, "explain": "Ferma teoremasining teskarisi to‘g‘ri emas: $341$ — $2$ asos bo‘yicha psevdotub; $\\varphi(341) = 10 \\cdot 30 = 300$. U Karmaykl soni ham emas: $3^{340} \\not\\equiv 1\\,(\\mathrm{mod}\\,341)$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
