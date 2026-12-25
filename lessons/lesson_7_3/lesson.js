@@ -26,7 +26,7 @@
     return out;
   }
 
-  /** Приоритеты как у Куликова: ⌉ сильнее ∧, затем ∨, →, ↔; → группируется вправо. */
+  /** Приоритеты как у Куликова: ⌉ сильнее ∧, затем ∨, →, ↔; одинаковые знаки группируются влево (с. 9). */
   function parse(src) {
     const t = tokenize(src);
     let k = 0;
@@ -38,8 +38,9 @@
       return a;
     }
     function impl() {
-      const a = disj();
-      return eat('->') ? { op: 'imp', a, b: impl() } : a;
+      let a = disj();
+      while (eat('->')) a = { op: 'imp', a, b: disj() };
+      return a;
     }
     function disj() {
       let a = conj();
